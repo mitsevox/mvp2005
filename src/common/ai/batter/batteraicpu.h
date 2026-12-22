@@ -10,7 +10,7 @@
 #include "realcore/realmath.h"
 
 class cBatterAI;
-class cScene;
+class cTPScene;
 class cAIManager;
 
 // What the CPU batter has made up its mind to do about a pitch, cBatterAICPU's member at 0x44.
@@ -70,7 +70,7 @@ public:
     cBatterPitchSample mPitchHistory[5]; // 0x00 oldest pitch first
     int mUnk28;         // 0x28 count of retained pitches
     cBatterAI* mBatterAI; // 0x2C the batter AI that holds this one
-    cScene* mScene;     // 0x30
+    cTPScene* mScene;   // 0x30
     cAIManager* mUnk34; // 0x34 the scene's mUnk700
     int mUnk38;         // 0x38 Unk801D5C1C and Unk801D5C7C clear it
     int mUnk3C;         // 0x3C Unk801D5CF0 clears it
@@ -79,7 +79,7 @@ public:
     cExpectedPitchSpeed mExpectedSpeed; // 0x6C
 
     cBatterAICPU();
-    void Unk801D03FC(cBatterAI* batterAI, cScene* scene);
+    void Unk801D03FC(cBatterAI* batterAI, cTPScene* scene);
     void Unk801D043C();
     int GetOtherSceneDifficulty();
     int GetPitchingSideDifficulty();

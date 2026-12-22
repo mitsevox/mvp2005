@@ -7,7 +7,7 @@
 class cAIManager;
 class cBallActor;
 class cPlayer;
-class cScene;
+class cTPScene;
 
 // One pitcher/catcher pairing in the bullpen AI. In progress: its name is inferred from
 // the five 0x48-byte records constructed by cBullpenAI; only the fields used here are known.
@@ -43,7 +43,7 @@ public:
 
     int mState;                 // 0x00 pitching sequence state
     float mUnk4;                // 0x04 timer initialized to -1
-    cScene* mScene;             // 0x08 scene owning the pairing
+    cTPScene* mScene;           // 0x08 scene owning the pairing
     cPlayer* mPitcher;          // 0x0C throws the bullpen pitch
     COORD3 mUnk10;              // 0x10 point used by the bullpen sequence
     COORD3 mUnk1C;              // 0x1C point used by the bullpen sequence
@@ -57,7 +57,7 @@ public:
 // The class name comes from the retail bullpenai.cpp path and the 0x8065FCF0 vtable family.
 class cBullpenAI : public cAIBase {
 public:
-    cBullpenAI(cAIManager* manager, cScene* scene);
+    cBullpenAI(cAIManager* manager, cTPScene* scene);
     void EnterGame();
     virtual ~cBullpenAI();
 
@@ -79,7 +79,7 @@ public:
     bool IsSecondPitcher(cPlayer* player);
 
     cAIManager* mManager;      // 0x04 provides the assigned warm-up pitchers
-    cScene* mScene;            // 0x08 owns the players and pitching pairs
+    cTPScene* mScene;          // 0x08 owns the players and pitching pairs
     cBullpenPair mPairs[5];     // 0x0C two pairs per side followed by the field's pair
     char mPad174[0x4];          // 0x174 unmodeled frame counter
 };

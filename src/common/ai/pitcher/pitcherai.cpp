@@ -40,7 +40,7 @@ extern const COORD3 gUnitZ;
 extern "C" void fn_801896E8(cBallActor* ball, const COORD3* release, const COORD2* target, const COORD3* spin, float speed, float speedFactor);
 void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector);
 
-float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side);
+float GetPitchSpeedFactor(float speed, int difficulty, cTPScene* scene, int side);
 
 // Stops the pitcher's update while set.
 extern int lbl_8061EDCC;
@@ -82,7 +82,7 @@ static cPitcherAIUnk38::PitchEntry gDefaultPitchesMirrored[3] = {
 static COORD3 gUnk8068CA80 = gZeroCoord3;
 
 // Made by the AI manager for the scene: builds the pitcher's state, then resets.
-cPitcherAI::cPitcherAI(cAIManager* manager, cScene* scene)
+cPitcherAI::cPitcherAI(cAIManager* manager, cTPScene* scene)
 {
     mState = new (0) cPitcherAIState(this, scene);
     mManager = manager;
@@ -194,7 +194,7 @@ float cPitcherAI::GetCountdownSeconds()
 // because the pitcher's own delivery calls for it.
 bool cPitcherAI::UseStretch()
 {
-    cScene* scene = mManager->mScene;
+    cTPScene* scene = mManager->mScene;
     cPlayer* pitcher = scene->mPlayers[0];
     if (pitcher) {
         if (scene->mMode == 2)
@@ -345,7 +345,7 @@ void cPitcherAI::SetUnk60(int value)
 }
 
 // Builds the state's members, finds the pitcher's tuning record, then resets.
-cPitcherAIState::cPitcherAIState(cPitcherAI* ai, cScene* scene)
+cPitcherAIState::cPitcherAIState(cPitcherAI* ai, cTPScene* scene)
     : mScene(scene), mAI(ai), mUnk38(this), mUnk440(this, ai, scene), mUnk734(scene), mTunables(0)
 {
     mTunables = cPitcherTunables::Get();
@@ -1240,7 +1240,7 @@ void cPitcherAI::RefreshBullpenPitchers(int side)
 }
 
 // Scales a pitch's speed for the difficulty and the side's pitch speed option.
-float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side)
+float GetPitchSpeedFactor(float speed, int difficulty, cTPScene* scene, int side)
 {
     float milesPerHour = speed * 0.049622864f;
     float low = cSkillTunables::GetPitchSpeedApplyMin(difficulty);
@@ -1985,7 +1985,7 @@ void cPitcherAI::OnReleasePitch(const COORD3& position)
 // Updates the pitching counters of both rosters in the live scene.
 void cPitcherAI::NotifyRosterPitchers(int amount, int value, int skipCurrent)
 {
-    cScene* scene = GetScene();
+    cTPScene* scene = GetScene();
     if (scene->mMode != 0)
         return;
 
@@ -2227,7 +2227,7 @@ void cPitcherAI::Unk80235F7C()
     NotifyRosterPitchers(5, 1, 1);
 }
 
-cScene* cPitcherAI::GetScene()
+cTPScene* cPitcherAI::GetScene()
 {
     return mState->mScene;
 }
@@ -2274,7 +2274,7 @@ void cPitcherAI::OrderPitchList(int* ordered, const int* pitches)
 }
 
 // Keeps the scene for the queries at 0x802361F8 and 0x80236240.
-cPitcherAIUnk734::cPitcherAIUnk734(cScene* scene) : mScene(scene)
+cPitcherAIUnk734::cPitcherAIUnk734(cTPScene* scene) : mScene(scene)
 {
     Reset();
 }

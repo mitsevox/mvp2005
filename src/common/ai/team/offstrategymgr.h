@@ -127,7 +127,7 @@ private:
 // EA's, while the manager's class name and the unreflected fields are inferred.
 class cOffStrategyMgr : public cTeamAI {
 public:
-    cOffStrategyMgr(cAIManager* manager, cScene* scene);
+    cOffStrategyMgr(cAIManager* manager, cTPScene* scene);
     virtual ~cOffStrategyMgr();
     virtual void EnterGame();
 

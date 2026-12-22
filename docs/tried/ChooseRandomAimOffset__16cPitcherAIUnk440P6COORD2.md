@@ -4,4 +4,4 @@ Drawing and clamping both components directly scores 93.40206% in the GV4E69-rev
 
 A local inline draw helper taking the scale, RNG and diagnostic operands by value produced 97 instructions like the target, with 84.536% instruction-sequence similarity on a pinned trial disassembly. The compiler reloaded the helper argument from the outer local on the second draw and scheduled the call setup differently. Keep the direct form until the original shape of the draw is established.
 
-Exact (100% objdiff) with the draws written with the shared `cScene::RandomFloat` and a `const float spread`.
+Exact (100% objdiff) with the draws written with the shared `cTPScene::RandomFloat` and a `const float spread`.

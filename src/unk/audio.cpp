@@ -14,7 +14,7 @@
 #include "unk/speechevents.h"
 
 // Finds one of the first three scenes in the pool.
-cScene* GetSceneAt(unsigned int slot);
+cTPScene* GetSceneAt(unsigned int slot);
 
 extern "C" int TIMER_getticks();
 extern "C" int SNDSYS_vectortoreal();

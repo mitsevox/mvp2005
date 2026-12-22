@@ -855,7 +855,7 @@ int cPlayerPart58C::CanBeChased()
 void cPlayerPart58C::SetRunningFlag(int enabled)
 {
     if (RunnerSlotToBase(mPlayer->mSlot) >= 0 && enabled != mFlag04_0) {
-        cScene* scene = mPlayer->mScene;
+        cTPScene* scene = mPlayer->mScene;
         if (scene) {
             cPlayer* pitcher =
                 scene->GetLineupPlayer(cBackend::GetOtherSide(mPlayer->mInt708), 0);

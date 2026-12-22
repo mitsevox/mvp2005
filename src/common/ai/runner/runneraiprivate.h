@@ -84,11 +84,11 @@ class cBaseSnapshot {
 public:
     float mStartTime;            // 0x00 seconds of the scene's frame count at Start; -1 before
     int mBase[4];                // 0x04 each runner's next base when taken; -1 for none
-    cScene* mScene;              // 0x14 the scene whose frame count times the window
+    cTPScene* mScene;            // 0x14 the scene whose frame count times the window
     cRunnerAIPrivate* mOwner;    // 0x18 the runner AI's private object holding this snapshot
     int mTaken;                  // 0x1C nonzero once the bases are taken
 
-    cBaseSnapshot(cScene* scene, cRunnerAIPrivate* owner);
+    cBaseSnapshot(cTPScene* scene, cRunnerAIPrivate* owner);
     void Reset();
     void Start();
     void CaptureBases();
@@ -124,11 +124,11 @@ public:
 // cleared only when built. The class name is ours.
 class cSteals {
 public:
-    cScene* mScene;              // 0x00 the scene the runners play in
+    cTPScene* mScene;            // 0x00 the scene the runners play in
     int mAnyBroke;               // 0x04 nonzero once a runner has broken this pitch
     cStealRecord mRecords[4];    // 0x08
 
-    cSteals(cScene* scene);
+    cSteals(cTPScene* scene);
     virtual ~cSteals() {}        // vptr at 0x68
     int HasAnyBroken() { return mAnyBroke; }
     // Whether others are stealing on this pitch while this runner isn't.
@@ -236,7 +236,7 @@ public:
         int mReady;             // 0x04 nonzero after the estimate has been cached
     };
 
-    cScene* mScene;            // 0x00 scene supplied at construction
+    cTPScene* mScene;          // 0x00 scene supplied at construction
     cRunnerAIPrivate* mOwner;  // 0x04 private runner AI that embeds the field context
     cAIManager* mManager;      // 0x08 cached scene AI manager
     cRunnerAI* mRunnerAI;      // 0x0C cached runner AI
@@ -245,7 +245,7 @@ public:
     BaseEstimate mBaseEstimates[4]; // 0x18 cached fielding estimates by base
     cRunnerCatchEstimate mCatch;    // 0x38 the catch the runners wait on
 
-    cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner);
+    cRunnerFieldContext(cTPScene* scene, cRunnerAIPrivate* owner);
     void RefreshScenePointers();
     void ClearFieldingEstimates();
     float GetFieldingEstimate(int base);
@@ -330,9 +330,9 @@ public:
     };
     Entry mEntries[4][6];       // 0x000
     int mCount[4];              // 0x120 entries occupied in each group
-    cScene* mScene;             // 0x130 scene supplying runners by slot
+    cTPScene* mScene;           // 0x130 scene supplying runners by slot
 
-    cRunnerTable(cScene* scene) {
+    cRunnerTable(cTPScene* scene) {
         mScene = scene;
         ClearRunnerRecords(-1.0f);
     }
@@ -401,7 +401,7 @@ public:
     cSteals mSteals;               // 0x124
     cRunAssignments mRunAssignments;  // 0x190
     cRunnerBaseCache mBaseCache;    // 0x1CC the runner's base and companion word for each slot
-    cScene* mScene;                // 0x1EC the scene the runners play in
+    cTPScene* mScene;              // 0x1EC the scene the runners play in
     cRunnerAI* mRunnerAI;          // 0x1F0 public runner AI owning this state
     cAIManager* mManager;          // 0x1F4 the manager passed to the constructor
     cFielderAI* mFieldingAI;       // 0x1F8 copied from the manager at the start of a play
@@ -426,7 +426,7 @@ public:
     int mUnk4C4[4];               // 0x4C4 why the runner (slot - 9) holds back, or 0
     cRunnerColorRecord mUnk4D4[4]; // 0x4D4 one record per runner
 
-    cRunnerAIPrivate(cRunnerAI* owner, cAIManager* manager, cScene* scene);
+    cRunnerAIPrivate(cRunnerAI* owner, cAIManager* manager, cTPScene* scene);
     virtual ~cRunnerAIPrivate();
 
     void SetPhase(int phase);

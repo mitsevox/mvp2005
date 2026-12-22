@@ -12,7 +12,7 @@
 #include "common/ai/general/fieldpoints.h"
 #include "common/animation/chooser.h"
 
-class cScene;
+class cTPScene;
 class cPitchMeter;
 class cAIManager;
 class cPitcherAI;
@@ -114,7 +114,7 @@ public:
     virtual ~cPitcherAIUnkEntry() {}
     void FinishSetup();
     void SetZoneBounds(COORD2 first, COORD2 opposite, int zone, int region, int flags);
-    void ChooseTarget(cScene* scene, COORD2* target, bool useBounds);
+    void ChooseTarget(cTPScene* scene, COORD2* target, bool useBounds);
 };
 
 // Part of cPitcherAIUnk440 (0x2D8 bytes, vtable 0x80660E30): where the batter is hot, warm and cold,
@@ -127,11 +127,11 @@ public:
     int mHotCount;                      // 0x084
     int mWarmCount;                     // 0x088
     int mColdCount;                     // 0x08C
-    cScene* mScene;                     // 0x090
+    cTPScene* mScene;                   // 0x090
     cPitcherAIUnkEntry mEntries[11];    // 0x094
     cPitcherAIUnk440* mOwner;           // 0x2D0
 
-    cPitcherAIUnkList(cScene* scene)
+    cPitcherAIUnkList(cTPScene* scene)
     {
         mScene = scene;
         Clear();
@@ -187,11 +187,11 @@ public:
     cPitcherAIUnkList mList;    // 0x004
     cPitcherAIState* mState;    // 0x2DC
     cPitcherAI* mAI;            // 0x2E0
-    cScene* mScene;             // 0x2E4
+    cTPScene* mScene;           // 0x2E4
     float mUnk2E8;              // 0x2E8
     int mUnk2EC;                // 0x2EC
 
-    cPitcherAIUnk440(cPitcherAIState* state, cPitcherAI* ai, cScene* scene);
+    cPitcherAIUnk440(cPitcherAIState* state, cPitcherAI* ai, cTPScene* scene);
     virtual ~cPitcherAIUnk440() {}
 
     // Stores the effectiveness used when mode 7 prepares a delivery.
@@ -313,7 +313,7 @@ public:
 
     cPitcherAIState* mState;    // 0x000
     PitchTable mTables[2];     // 0x004
-    cScene* mScene;             // 0x3F4
+    cTPScene* mScene;           // 0x3F4
 
     cPitcherAIUnk38(cPitcherAIState* state);
     void SetState(cPitcherAIState* state, int side);
@@ -338,9 +338,9 @@ public:
 // The state's member at +0x734 (4 bytes): it keeps the scene. Its constructor is at 0x802361C0.
 class cPitcherAIUnk734 {
 public:
-    cScene* mScene;             // 0x0
+    cTPScene* mScene;           // 0x0
 
-    cPitcherAIUnk734(cScene* scene);
+    cPitcherAIUnk734(cTPScene* scene);
     void Reset();
     void RollPitchInjury(float speed, int spot);
     void CheckPitcherStaminaInjury(float threshold);
@@ -349,7 +349,7 @@ public:
 // The pitcher's state, which cPitcherAI makes and owns (0x73C bytes).
 class cPitcherAIState {
 public:
-    cScene* mScene;             // 0x000
+    cTPScene* mScene;           // 0x000
     cPitcherAI* mAI;            // 0x004
     int mUnk8;                  // 0x008 0 on reset; other pitcherai.cpp code sets it
     int mUnkC;                  // 0x00C
@@ -368,7 +368,7 @@ public:
     cPitcherAIUnk734 mUnk734;   // 0x734
     cPitcherTunables* mTunables; // 0x738 the record named "pitcher"
 
-    cPitcherAIState(cPitcherAI* ai, cScene* scene);
+    cPitcherAIState(cPitcherAI* ai, cTPScene* scene);
     void Clear();
     void Reset();
     void SetUnk8(int value);
@@ -458,7 +458,7 @@ public:
     int mUnk7C;                    // 0x7C
     int mUnk80;                    // 0x80 set once the pitcher has thrown to a base
 
-    cPitcherAI(cAIManager* manager, cScene* scene);
+    cPitcherAI(cAIManager* manager, cTPScene* scene);
     virtual void EnterGame();
     virtual ~cPitcherAI();
 
@@ -538,7 +538,7 @@ public:
     int GetUnkC();
     int GetUnk4C(int unused, int index);
     int FindUnk4C(int unused, int value);
-    cScene* GetScene();
+    cTPScene* GetScene();
 };
 
 // Reads the assigned controller's pitch choice into the delivery input.

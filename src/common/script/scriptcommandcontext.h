@@ -6,7 +6,7 @@
 
 class cPlayer;
 class cPresentationView;
-class cScene;
+class cTPScene;
 class cScriptCommand;
 class cScriptCommandContext;
 class cScriptPlayback;
@@ -181,7 +181,7 @@ public:
             mAnimationBanks[bank][0] = 0;
     }
     virtual ~cScriptCommandContext();
-    void Attach(cScene* scene, cScriptPlayback* playback, cPresentationView* view)
+    void Attach(cTPScene* scene, cScriptPlayback* playback, cPresentationView* view)
     {
         mScene = scene;
         mPlayback = playback;
@@ -222,7 +222,7 @@ public:
     int mPendingReturn;            // Ends the current script and resumes its caller.
     unsigned int mScriptHash;      // Current script in this context, or zero.
     char mAnimationBanks[4][10];   // Banks requested by the script.
-    cScene* mScene;                // Scene used by actor-slot lookups.
+    cTPScene* mScene;              // Scene used by actor-slot lookups.
     cScriptPlayback* mPlayback;    // Executor containing this context.
     cPresentationView* mPresentationView; // View used by presentation commands.
 };
@@ -257,7 +257,7 @@ inline void cScriptPlaybackTrack::SetTopFrameActive(int active)
 // holds the ones that wait their turn.
 class cScriptPlayback {
 public:
-    cScriptPlayback(cScene* scene, cPresentationView* view);
+    cScriptPlayback(cTPScene* scene, cPresentationView* view);
     virtual ~cScriptPlayback();
     void EndReplay();
     void Append(const cScriptRequestList& list);
@@ -301,7 +301,7 @@ public:
     float mAutoSkipTime;                 // 0x0000: updates left before the scripts skip themselves, or -1
     cScriptRequestQueue mQueue;          // 0x0004: lists waiting for the current one to finish
     cScriptCommandContext mContexts[3];  // 0x1E28: primary context and two concurrent contexts
-    cScene* mScene;                      // 0x3D3C
+    cTPScene* mScene;                    // 0x3D3C
     int mDisabled;                       // 0x3D40: nonzero keeps scripts from starting or running
     int mTeam;                           // 0x3D44: side whose bench supplies the script's actors
     ScriptDispatchArguments mArguments;  // 0x3D48: replay events of the current script

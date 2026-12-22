@@ -444,7 +444,7 @@ int cFEDemo::PickTimeOfDay()
 
 // The developers' switches put runners on the three bases, or have the home bullpen warm up. Those for
 // who plays the teams and for the visitors' bullpen are read, but nothing uses them.
-void cFEDemo::SetUpGame(cScene* scene)
+void cFEDemo::SetUpGame(cTPScene* scene)
 {
     if (mIsSetUp == 1)
         return;

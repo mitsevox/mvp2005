@@ -69,7 +69,7 @@ inline void SampleSceneNormalPair(cRandomGenerator* random, float& x, float& y)
     y = v * radius;
 }
 
-float cScene::RandomNormal(float mean, float deviation)
+float cTPScene::RandomNormal(float mean, float deviation)
 {
     float x, y;
     SampleSceneNormalPair(mRandom, x, y);
@@ -78,7 +78,7 @@ float cScene::RandomNormal(float mean, float deviation)
 }
 
 // Apply a random spread toward either endpoint while staying within the tuning range.
-float cScene::RandomizeClampedValue(float value, float scale)
+float cTPScene::RandomizeClampedValue(float value, float scale)
 {
     float result = 0.0f;
     if (RandomFloat(1.0f, "C:/mvp2004/source/common/ai/scenes/scene.cpp", 370) < 0.5f) {
@@ -99,8 +99,8 @@ float cScene::RandomizeClampedValue(float value, float scale)
 
 // How each kind of scene makes its states, and starts them again for another game.
 struct cModeStates {
-    void (*mAdd)(cScene* scene);
-    void (*mReset)(cScene* scene);
+    void (*mAdd)(cTPScene* scene);
+    void (*mReset)(cTPScene* scene);
 };
 
 static const cModeStates sModeStates[13] = {
@@ -123,7 +123,7 @@ extern const char* lbl_80620150;                // The name of the viewport that
 
 // mode is what is played: 0 for a game, 1 for the picture of a player being created, 2 to 11 for
 // the practices and 12 for a scene without the computer's AI.
-cScene::cScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
+cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     : mUnk6C8(0), mMode(mode), mBackend(setup), mUnk700(0)
 {
     int i;
@@ -284,7 +284,7 @@ cScene::cScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
 }
 
 // Empties the field and forgets the ball in play before the next game or practice.
-void cScene::Reset()
+void cTPScene::Reset()
 {
     cSceneBase::Reset();
     for (int i = 0; i < 13; ++i)
@@ -303,7 +303,7 @@ void cScene::Reset()
 }
 
 // The stadium lights read the colour of the ground through this geometry.
-void* cScene::GetLightGeometry()
+void* cTPScene::GetLightGeometry()
 {
     if (mLightCollider)
         return mLightCollider->mUnk0;
@@ -312,7 +312,7 @@ void* cScene::GetLightGeometry()
 
 extern "C" void fn_800AB2B0();
 
-cScene::~cScene()
+cTPScene::~cTPScene()
 {
     int i;
     SAFE_DELETE(mSphereMaps);
@@ -378,7 +378,7 @@ static void ReleasePlayerAnimations(cPlayer* player)
 
 // Every animation comes from one block of memory. When the players share a split screen, one
 // scene must not empty it under the other.
-void cScene::ReleaseAnimations()
+void cTPScene::ReleaseAnimations()
 {
     if (!GetRules()->mSplitScreen) {
         unsigned int i;
@@ -403,19 +403,19 @@ void cScene::ReleaseAnimations()
 }
 
 // Whether this controller slot belongs to the requested side.
-bool cScene::IsControllerAssigned(int side, int slot)
+bool cTPScene::IsControllerAssigned(int side, int slot)
 {
     return GetControllerSlot(side) == slot;
 }
 
-int cScene::GetControllerSlot(int index)
+int cTPScene::GetControllerSlot(int index)
 {
     return mControllerSlots[ResolveSide(index)];
 }
 
 // CPU- and human-controlled sides draw from different tuning settings.
-float cScene::BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
-                                          float low, float high)
+float cTPScene::BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
+                                            float low, float high)
 {
     float value = 0.0f;
     if (GetControllerSlot(side) == -1)
@@ -426,7 +426,7 @@ float cScene::BlendControllerTuningValues(int side, int cpuSelector, int humanSe
 }
 
 // Blend between the endpoint values using the selected gameplay setting.
-float cScene::BlendTuningValues(float low, float high, int selector)
+float cTPScene::BlendTuningValues(float low, float high, int selector)
 {
     float blend = GetTuningBlend(selector);
     float value = InterpolateSceneValue(low, blend, high);
@@ -434,7 +434,7 @@ float cScene::BlendTuningValues(float low, float high, int selector)
 }
 
 // The option controls the blend between tuning endpoints. Without options use the midpoint.
-float cScene::GetTuningBlend(int selector)
+float cTPScene::GetTuningBlend(int selector)
 {
     cGameSettings* options = mBackend->mSettings;
     if (!options)
@@ -454,7 +454,7 @@ float cScene::GetTuningBlend(int selector)
 }
 
 // Side 2 denotes a controller assigned to neither team.
-int cScene::GetSideForController(int slot)
+int cTPScene::GetSideForController(int slot)
 {
     if (mControllerSlots[1] == slot)
         return 1;
@@ -473,7 +473,7 @@ void fn_8018C9C8(cBallActor* ball, const COORD3* position, const COORD3* velocit
 }
 
 // The sphere map holds a small picture of the surroundings from where the camera looks.
-void cScene::UpdateSphereMap(int layer)
+void cTPScene::UpdateSphereMap(int layer)
 {
     if (lbl_80620164) {
         cPresentationView* view = GetLayer(layer);
@@ -486,7 +486,7 @@ void cScene::UpdateSphereMap(int layer)
     }
 }
 
-void cScene::SetIrradiance(const EAGL::Irradiance& source)
+void cTPScene::SetIrradiance(const EAGL::Irradiance& source)
 {
     EAGL::Irradiance& irradiance = lbl_8068F0CC;
     irradiance = source;
@@ -494,7 +494,7 @@ void cScene::SetIrradiance(const EAGL::Irradiance& source)
         irradiance.AddScaled(irradiance, mStadium->GetIrradianceColour(), 1.0f);
 }
 
-void cScene::CopyControllerSlots(int resetPitch)
+void cTPScene::CopyControllerSlots(int resetPitch)
 {
     mControllerSlots[0] = mBackend->mSettings->mControllerSlots[0];
     mControllerSlots[1] = mBackend->mSettings->mControllerSlots[1];
@@ -504,7 +504,7 @@ void cScene::CopyControllerSlots(int resetPitch)
 
 // The camera stays on the play from the pitch on. Around it a menu's inset, a script or the debug
 // camera can look anywhere.
-bool cScene::Unk801A2400()
+bool cTPScene::Unk801A2400()
 {
     return mFrameCount < 10 || mBullpenMenuOpen || mBenchMenuOpen || mPinchHitMenuOpen ||
         mManagerMenuOpen || GetLayerCamera(kMainLayer)->mDebugCameraOn ||
@@ -512,7 +512,7 @@ bool cScene::Unk801A2400()
 }
 
 // Runs the scripts of every layer that has any.
-void cScene::UpdateScripts()
+void cTPScene::UpdateScripts()
 {
     for (int layer = 0; layer < kLayerCount; ++layer) {
         cScriptPlayback* playback = GetLayerPlayback(layer);
@@ -523,7 +523,7 @@ void cScene::UpdateScripts()
 
 // The pinch-hit menu can leave the on-deck circle empty. The first of the lineup who waits in the
 // dugout and isn't sitting on the bench takes it then.
-cPlayer* cScene::GetOnDeckBatter()
+cPlayer* cTPScene::GetOnDeckBatter()
 {
     cPlayer* batter = 0;
     int i;
@@ -555,7 +555,7 @@ cPlayer* cScene::GetOnDeckBatter()
 }
 
 // While someone flies the debug camera, a button throws a ball the way it looks.
-void cScene::ThrowDebugBall()
+void cTPScene::ThrowDebugBall()
 {
     if (GetLayerCamera(kMainLayer)->mDebugCameraOn) {
         cBallActor* ball = ReserveBallFromPool();
@@ -570,13 +570,13 @@ void cScene::ThrowDebugBall()
     }
 }
 
-void cScene::UpdateDebugControls()
+void cTPScene::UpdateDebugControls()
 {
 }
 
 // The first half of a frame at 30 frames a second: samples the controls and moves the batter and
 // the pitcher, who answer them most directly, a sixtieth of a second on.
-void cScene::ClientSlot6()
+void cTPScene::ClientSlot6()
 {
     if (mMode != 1) {
         if (mFrameCount == 0) {
@@ -595,7 +595,7 @@ void cScene::ClientSlot6()
 }
 
 // The second half: the same again, then everything else for both halves at once.
-void cScene::ClientSlot7()
+void cTPScene::ClientSlot7()
 {
     if (mMode != 1) {
         gFrameStep = 1;
@@ -611,7 +611,7 @@ void cScene::ClientSlot7()
 }
 
 // Moves the game on by a frame.
-void cScene::ClientSlot5()
+void cTPScene::ClientSlot5()
 {
     if (mMode != 1) {
         UpdateDebugControls();
@@ -628,7 +628,7 @@ void cScene::ClientSlot5()
 }
 
 // Draws what the scene lays over the picture.
-void cScene::Update()
+void cTPScene::Update()
 {
     if (mMode != 1 && mMode != 12) {
         DrawHitTargets();
@@ -650,8 +650,8 @@ inline float Pow(float base, float exponent)
 }
 
 // A target turns fast as it appears and slower as it grows.
-void cScene::GetTargetCorners(float size, float time, COORD3 center, COORD3* farRight,
-                              COORD3* nearRight, COORD3* farLeft, COORD3* nearLeft)
+void cTPScene::GetTargetCorners(float size, float time, COORD3 center, COORD3* farRight,
+                                COORD3* nearRight, COORD3* farLeft, COORD3* nearLeft)
 {
     COORD3 point = gZeroCoord3;
     farRight->x = point.x + size;
@@ -688,7 +688,7 @@ extern cSharedRenderClient* lbl_8061FF74;
 }
 
 // The targets grow from the moment the ball is hit until it comes down, and then fade.
-void cScene::DrawHitTargets()
+void cTPScene::DrawHitTargets()
 {
     if (mMode == 7) {
         cBallActor* ball = mBall;
@@ -784,7 +784,7 @@ extern float lbl_8061CA38;
 extern float lbl_8061CA3C;
 }
 
-void cScene::DrawDebugStates()
+void cTPScene::DrawDebugStates()
 {
     if (lbl_806204EC) {
         const char* state;
@@ -856,7 +856,7 @@ void cScene::DrawDebugStates()
 }
 
 // Opening the menu ends what the scripts show. Closing it leaves the screen blank for a moment.
-void cScene::SetManagerMenuOpen(int open)
+void cTPScene::SetManagerMenuOpen(int open)
 {
     if (open) {
         if (!mManagerMenuOpen) {
@@ -876,7 +876,7 @@ void cScene::SetManagerMenuOpen(int open)
     mManagerMenuOpen = open;
 }
 
-int cScene::IsPlayHeld()
+int cTPScene::IsPlayHeld()
 {
     bool held = IsScriptHeld();
     held |= mPitchMeter->IsWaiting();
@@ -884,7 +884,7 @@ int cScene::IsPlayHeld()
 }
 
 // Shows the small second picture beside the menus, on the side the batter doesn't stand.
-void cScene::ShowInset()
+void cTPScene::ShowInset()
 {
     cPresentationView* inset = GetLayer(5);
     if (inset) {
@@ -902,7 +902,7 @@ void cScene::ShowInset()
 }
 
 // Puts the picture that a script was showing back when the inset closes.
-void cScene::HideInset()
+void cTPScene::HideInset()
 {
     cPresentationView* inset = GetLayer(5);
     if (inset) {
@@ -916,7 +916,7 @@ void cScene::HideInset()
     }
 }
 
-void cScene::SetBullpenMenuOpen(int open)
+void cTPScene::SetBullpenMenuOpen(int open)
 {
     if (open != mBullpenMenuOpen) {
         if (open && !mBullpenMenuOpen) {
@@ -931,7 +931,7 @@ void cScene::SetBullpenMenuOpen(int open)
     }
 }
 
-void cScene::SetBenchMenuOpen(int open)
+void cTPScene::SetBenchMenuOpen(int open)
 {
     if (open != mBenchMenuOpen) {
         if (open && !mBenchMenuOpen)
@@ -942,7 +942,7 @@ void cScene::SetBenchMenuOpen(int open)
     }
 }
 
-void cScene::SetPinchHitMenuOpen(int open)
+void cTPScene::SetPinchHitMenuOpen(int open)
 {
     if (open != mPinchHitMenuOpen) {
         if (open && !mPinchHitMenuOpen) {
@@ -971,7 +971,7 @@ static void AddSortEntry(cPlayer* player, cSceneSortEntry* entries, int* count, 
 
 // Whether a player can be seen in the game's first moments: a starter, someone on the field, or
 // someone in the dugout.
-bool cScene::NeedsTextures(cPlayer* player)
+bool cTPScene::NeedsTextures(cPlayer* player)
 {
     if ((unsigned int)player->mInt460 <= 8)
         return true;
@@ -1023,7 +1023,7 @@ extern "C" void fn_802B8AFC(cAssetManager* manager, const AssetTextureKey* key);
 extern int lbl_8061FF38;
 
 // The players are sorted by the file their textures come from, so that the disc is read in order.
-void cScene::LoadActorTextures()
+void cTPScene::LoadActorTextures()
 {
     cSceneSortEntry entries[100];
     int count = 0;
@@ -1188,7 +1188,7 @@ static const cSceneRules sMode12Rules = {
 };
 
 // The same scene serves one game after another. Everything in it goes back to the start.
-void cScene::ResetForNewScene()
+void cTPScene::ResetForNewScene()
 {
     if (lbl_806215D8 == 1)
         UpdatePadRecording();
@@ -1295,7 +1295,7 @@ void cScene::ResetForNewScene()
 }
 
 // Refresh the live role settings for each player in the two saved rosters.
-void cScene::RefreshRosterPlayers()
+void cTPScene::RefreshRosterPlayers()
 {
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         unsigned int count = GetRosterCount(side);
@@ -1304,7 +1304,7 @@ void cScene::RefreshRosterPlayers()
     }
 }
 
-void cScene::ResetActors()
+void cTPScene::ResetActors()
 {
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         unsigned int count = GetRosterCount(side);
@@ -1326,7 +1326,7 @@ void cScene::ResetActors()
 }
 
 // Restore the neutral scale for every occupied roster slot.
-void cScene::ResetRosterPlayerScale()
+void cTPScene::ResetRosterPlayerScale()
 {
     for (int side = 0; side < 2; ++side) {
         for (int slot = 0; slot < 25; ++slot) {
@@ -1338,14 +1338,14 @@ void cScene::ResetRosterPlayerScale()
 }
 
 // The roster count bounds the search for available players on this side.
-int cScene::GetRosterCount(int side)
+int cTPScene::GetRosterCount(int side)
 {
     const cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
     return team.mRosterCount;
 }
 
 // Resolves a saved roster slot on the requested side to its live player.
-cPlayer* cScene::GetRosterPlayer(int side, int index)
+cPlayer* cTPScene::GetRosterPlayer(int side, int index)
 {
     if (index == 0xFF)
         return 0;
@@ -1363,7 +1363,7 @@ cPlayer* cScene::GetRosterPlayer(int side, int index)
 }
 
 // Resolves an occupied lineup slot to its live player through the saved roster index.
-cPlayer* cScene::GetLineupPlayer(int side, int index)
+cPlayer* cTPScene::GetLineupPlayer(int side, int index)
 {
     if (side > 2) {
         bool batting = false;
@@ -1383,7 +1383,7 @@ cPlayer* cScene::GetLineupPlayer(int side, int index)
 extern "C" int fn_800A8898(cBackend* setup);
 
 // Finds the live player for a saved roster ID, with the team lookup's first-slot fallback.
-cPlayer* cScene::GetPlayerByID(int side, int playerID)
+cPlayer* cTPScene::GetPlayerByID(int side, int playerID)
 {
     if (side > 2) {
         bool batting = false;
@@ -1399,7 +1399,7 @@ cPlayer* cScene::GetPlayerByID(int side, int playerID)
     return player;
 }
 
-cPlayer* cScene::FindPlayer(int playerID)
+cPlayer* cTPScene::FindPlayer(int playerID)
 {
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         int index = mBackend->mGame.mState->mTeams[side].FindRosterIndex(playerID, 0);
@@ -1409,14 +1409,14 @@ cPlayer* cScene::FindPlayer(int playerID)
     return 0;
 }
 
-cPlayer* cScene::GetCurrentBatter()
+cPlayer* cTPScene::GetCurrentBatter()
 {
     int side = GetBattingSide();
     return mRosterPlayers[side][GetRoster()->GetTeam(side)->GetCurrentBatterIndex()];
 }
 
 // The computer looks ahead to who bats next, or to who leads off its own next inning.
-cPlayer* cScene::GetUpcomingBatter(int offset, int batting)
+cPlayer* cTPScene::GetUpcomingBatter(int offset, int batting)
 {
     int side = batting ? mBackend->mGame.mState->GetBattingSide() : GetPitchingSide();
     cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
@@ -1424,7 +1424,7 @@ cPlayer* cScene::GetUpcomingBatter(int offset, int batting)
 }
 
 // Scene mode 1 uses the first roster player directly instead of a lineup selection.
-cPlayer* cScene::GetSinglePlayer()
+cPlayer* cTPScene::GetSinglePlayer()
 {
     if (mMode == 1)
         return mRosterPlayers[0][0];
@@ -1432,7 +1432,7 @@ cPlayer* cScene::GetSinglePlayer()
 }
 
 // The scene keeps one manager per side in actor group zero.
-cPlayer* cScene::GetTeamManager(int group, int side)
+cPlayer* cTPScene::GetTeamManager(int group, int side)
 {
     if (group == 0)
         return mTeamManagers[side];
@@ -1440,19 +1440,19 @@ cPlayer* cScene::GetTeamManager(int group, int side)
 }
 
 // The catcher assigned to this team's bullpen slot.
-cPlayer* cScene::GetBullpenCatcher(int side, int slot)
+cPlayer* cTPScene::GetBullpenCatcher(int side, int slot)
 {
     return mBullpenCatchers[side][slot];
 }
 
 // The umpire actor assigned to this scene slot.
-cUmpire* cScene::GetUmpire(int slot)
+cUmpire* cTPScene::GetUmpire(int slot)
 {
     return mUmpires[slot];
 }
 
 // Wraps the batting order after a plate appearance and clears the pitch count.
-void cScene::AdvanceBattingOrder()
+void cTPScene::AdvanceBattingOrder()
 {
     cBackend* setup = mBackend;
     int side = fn_800A8898(setup);
@@ -1462,7 +1462,7 @@ void cScene::AdvanceBattingOrder()
 }
 
 // The camera of one of the scene's layers. A layer the scene did not open has none.
-cPresentationCamera* cScene::GetLayerCamera(int index)
+cPresentationCamera* cTPScene::GetLayerCamera(int index)
 {
     cPresentationView* layer = GetLayer(index);
     if (layer)
@@ -1471,11 +1471,11 @@ cPresentationCamera* cScene::GetLayerCamera(int index)
 }
 
 // Shows an event of the scene on the screens over the game.
-extern "C" void fn_800AB8C8(cOverlayManager* overlays, cScene* scene, int event,
+extern "C" void fn_800AB8C8(cOverlayManager* overlays, cTPScene* scene, int event,
                             cGameEvent* payload, int value);
 
 // The practices do not count outs, strikes or balls in the game's record.
-void cScene::OnEvent(int event, cGameEvent* payload, int value)
+void cTPScene::OnEvent(int event, cGameEvent* payload, int value)
 {
     SendEvent(event);
     if (mUnk700)
@@ -1490,7 +1490,7 @@ void cScene::OnEvent(int event, cGameEvent* payload, int value)
 }
 
 // Shows the scene again once the play that was being simulated is over.
-void cScene::CheckSimulateToEndOfPlay()
+void cTPScene::CheckSimulateToEndOfPlay()
 {
     if (mSimulateToEndOfPlay) {
         if (mMode == 0) {
@@ -1507,7 +1507,7 @@ void cScene::CheckSimulateToEndOfPlay()
 }
 
 // The clock jumps half a minute past the last frame, so the play runs unseen until it is over.
-int cScene::SimulateToEndOfPlay()
+int cTPScene::SimulateToEndOfPlay()
 {
     if (mMode != 0 && mMode != 7)
         return 0;
@@ -1524,16 +1524,16 @@ int cScene::SimulateToEndOfPlay()
     return 1;
 }
 
-extern "C" cStadium* fn_802AE374(cAssetManager* manager, cScene* scene, cCollider** collider,
+extern "C" cStadium* fn_802AE374(cAssetManager* manager, cTPScene* scene, cCollider** collider,
                                  cStadiumScoreboard** scoreboard, cAnimActor** actor);
 
-void cScene::CreateStadium()
+void cTPScene::CreateStadium()
 {
     mStadium = fn_802AE374(lbl_8061E978, this, &mCollider, &mScoreboard, &mUnk740);
 }
 
 // The next ball in the pool that nobody has used is best. A ball that has been in play will do.
-void cScene::BringInNextBall()
+void cTPScene::BringInNextBall()
 {
     if (mBall) {
         mBall->DetachLinks();
@@ -1571,7 +1571,7 @@ void cScene::BringInNextBall()
 }
 
 // Take an unused ball first, then reuse the ball with the longest eligible flight.
-cBallActor* cScene::ReserveBallFromPool()
+cBallActor* cTPScene::ReserveBallFromPool()
 {
     float longestTime = -1.0f;
     int selected = 0;
@@ -1594,7 +1594,7 @@ cBallActor* cScene::ReserveBallFromPool()
 }
 
 // Ball snapshots use a pool index. An unlisted ball uses index zero.
-int cScene::GetBallSlot(const cBallActor* ball)
+int cTPScene::GetBallSlot(const cBallActor* ball)
 {
     int count = mBallSlotCount;
     for (int slot = 0; slot < count; ++slot) {
@@ -1605,13 +1605,13 @@ int cScene::GetBallSlot(const cBallActor* ball)
 }
 
 // Retrieve the ball actor that owns this pool slot.
-cBallActor* cScene::GetBallAtSlot(int slot)
+cBallActor* cTPScene::GetBallAtSlot(int slot)
 {
     return mBallSlots[slot].mBall;
 }
 
 // A new scene refreshes all pooled ball tuning before any ball becomes active.
-void cScene::LoadBallPoolTuning()
+void cTPScene::LoadBallPoolTuning()
 {
     for (int slot = 0; slot < mBallSlotCount; ++slot)
         mBallSlots[slot].mBall->LoadSceneTuning();
@@ -1619,10 +1619,10 @@ void cScene::LoadBallPoolTuning()
 }
 
 // Makes a ball with its model. recordFlight keeps the samples a replay needs.
-extern "C" cBallActor* fn_802AE200(cAssetManager* manager, cScene* scene, int recordFlight);
+extern "C" cBallActor* fn_802AE200(cAssetManager* manager, cTPScene* scene, int recordFlight);
 
 // The practices that throw one ball after another need more of them than a game does.
-void cScene::CreateBalls()
+void cTPScene::CreateBalls()
 {
     if (GetMode() == 1)
         mBallSlotCount = 5;
@@ -1650,7 +1650,7 @@ void cScene::CreateBalls()
 }
 
 // Scan backward through the pool and keep the last ball with the required state flag.
-cBallActor* cScene::FindFlaggedBallInPool()
+cBallActor* cTPScene::FindFlaggedBallInPool()
 {
     int slot = mBallPoolCursor;
     cBallActor* found = 0;
@@ -1667,7 +1667,7 @@ cBallActor* cScene::FindFlaggedBallInPool()
 }
 
 // A ball-pool selection can be absent even when a ball is in play.
-cBallActor* cScene::GetSelectedBall()
+cBallActor* cTPScene::GetSelectedBall()
 {
     if (mSelectedBallSlot == -1)
         return 0;
@@ -1676,7 +1676,7 @@ cBallActor* cScene::GetSelectedBall()
 
 // Home plate is the scene's origin. Distances count below zero in foul territory where the rules
 // say so.
-void cScene::UpdateHitDistances()
+void cTPScene::UpdateHitDistances()
 {
     int count = mBallSlotCount;
     for (int i = 0; i < count; ++i) {
@@ -1699,7 +1699,7 @@ void cScene::UpdateHitDistances()
     }
 }
 
-void cScene::CreateBats()
+void cTPScene::CreateBats()
 {
     if (!mBat) {
         mBat = new (0) cBatActor(this);
@@ -1709,7 +1709,7 @@ void cScene::CreateBats()
     }
 }
 
-void cScene::CreateBatPhysics()
+void cTPScene::CreateBatPhysics()
 {
 }
 
@@ -1725,13 +1725,13 @@ inline void ReadDebugPitcher(const char* name, int* playerID, int* stamina)
     *stamina = 0;
 }
 
-int cScene::UsesDebugScenario()
+int cTPScene::UsesDebugScenario()
 {
     char text[128];
     return ReadDebugText("set_debug_scenario", text);
 }
 
-void cScene::LoadDebugPitcher(int side)
+void cTPScene::LoadDebugPitcher(int side)
 {
     if (UsesDebugScenario()) {
         char name[256];
@@ -1756,18 +1756,18 @@ void cScene::LoadDebugPitcher(int side)
     }
 }
 
-void cScene::SetDebugPitcher(int side)
+void cTPScene::SetDebugPitcher(int side)
 {
     if (mMode == 0 && UsesDebugScenario())
         LoadDebugPitcher(side);
 }
 
 // Makes a player with their model and animations.
-extern "C" cPlayer* fn_802AE610(cAssetManager* manager, cScene* scene, int playerID, void* owner,
+extern "C" cPlayer* fn_802AE610(cAssetManager* manager, cTPScene* scene, int playerID, void* owner,
                                 int side, int rosterIndex);
 
 // Everyone on the roster starts out of sight in the dugout.
-void cScene::CreateTeam(int side)
+void cTPScene::CreateTeam(int side)
 {
     fn_8033E958("start cTPScene::CreateTeam\n");
 
@@ -1791,7 +1791,7 @@ void cScene::CreateTeam(int side)
     fn_8033E958("end cTPScene::CreateTeam\n");
 }
 
-void cScene::CreateAPlayer()
+void cTPScene::CreateAPlayer()
 {
     CreateBalls();
     cPlayer* player = fn_802AE610(lbl_8061E978, this, 0, this, 0, 0);
@@ -1802,10 +1802,10 @@ void cScene::CreateAPlayer()
     mRosterPlayers[0][0] = player;
 }
 
-extern "C" cUmpire* fn_802AE7D4(cAssetManager* manager, cScene* scene, int umpireIndex,
+extern "C" cUmpire* fn_802AE7D4(cAssetManager* manager, cTPScene* scene, int umpireIndex,
                                 void* owner);
 
-void cScene::CreateUmpires()
+void cTPScene::CreateUmpires()
 {
     fn_8033E958("start cTPScene::CreateUmpires\n");
     for (int i = 0; i < 4; ++i) {
@@ -1819,7 +1819,7 @@ void cScene::CreateUmpires()
 }
 
 // A bullpen's two catchers are nobody on the roster.
-void cScene::CreateBullpenCatchers()
+void cTPScene::CreateBullpenCatchers()
 {
     fn_8033E958("start cTPScene::CreateBullpenCatchers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
@@ -1833,7 +1833,7 @@ void cScene::CreateBullpenCatchers()
     }
 }
 
-void cScene::CreateTeamManagers()
+void cTPScene::CreateTeamManagers()
 {
     fn_8033E958("start cTPScene::CreateTeamManagers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
@@ -1853,7 +1853,7 @@ extern "C" bool fn_80381E9C(cPlayerNode618* node, unsigned int animation, bool, 
 
 // One player asks for each catch and tag, so that the choosers work out their contact points now
 // and not in the middle of a play.
-void cScene::BuildCatchAndTagCaches()
+void cTPScene::BuildCatchAndTagCaches()
 {
     fn_8033E958("Building Catch Net and Tag Net Caches\n");
     if (mRosterPlayers[0][0]) {
@@ -1903,7 +1903,7 @@ void cScene::BuildCatchAndTagCaches()
 }
 
 // Works out where each of the first baseman's catches and the outfielders' leaps meets the ball.
-void cScene::BuildCatchPoints()
+void cTPScene::BuildCatchPoints()
 {
     cPlayer* player = mRosterPlayers[0][0];
     if (player) {
@@ -1916,7 +1916,7 @@ void cScene::BuildCatchPoints()
     }
 }
 
-void cScene::RefreshLineup(int side)
+void cTPScene::RefreshLineup(int side)
 {
     for (cPositionIterator it(this, POSITIONS_FIELDERS);
          it.GetPosition() != cPositionIterator::END; ++it) {
@@ -1934,7 +1934,7 @@ void cScene::RefreshLineup(int side)
     }
 }
 
-void cScene::FindRosterIndex(cPlayer* player, int side, int* index)
+void cTPScene::FindRosterIndex(cPlayer* player, int side, int* index)
 {
     side = ResolveSide(side);
     for (int i = 0; i < 25; ++i) {
@@ -1948,7 +1948,7 @@ void cScene::FindRosterIndex(cPlayer* player, int side, int* index)
 
 extern "C" int fn_800A8874(cBackend* setup, int range, const char* file, int line);
 
-void cScene::CreateSceneObjects()
+void cTPScene::CreateSceneObjects()
 {
     gAttributeBoost.StartGame(this);
     fn_8033E958("start cTPScene::CreateSceneObjects\n");
@@ -1966,9 +1966,9 @@ void cScene::CreateSceneObjects()
     fn_8033E958("end cTPScene::CreateSceneObjects\n");
 }
 
-extern "C" void fn_801B2538(cScene* scene);
+extern "C" void fn_801B2538(cTPScene* scene);
 
-void cScene::RefreshLineups()
+void cTPScene::RefreshLineups()
 {
     RefreshLineup(TEAM_AWAY);
     RefreshLineup(TEAM_HOME);
@@ -1976,7 +1976,7 @@ void cScene::RefreshLineups()
 }
 
 // A player who takes someone's place sends them to the dugout, and leaves the base they were on.
-void cScene::AssignPlayerSlot(cPlayer* player, int slot)
+void cTPScene::AssignPlayerSlot(cPlayer* player, int slot)
 {
     if (!player || slot == -1 || slot < 0 || slot > kSlotLast)
         return;
@@ -2027,14 +2027,14 @@ void cScene::AssignPlayerSlot(cPlayer* player, int slot)
     OnSlotAssigned();
 }
 
-void cScene::OnSlotAssigned()
+void cTPScene::OnSlotAssigned()
 {
 }
 
 extern "C" void fn_8019A5E0(cBatActor* bat, const COORD3& handle, COORD3 along, int leftHanded);
 
 // The batter keeps the handle. A second bat, in the shape of the barrel, flies away.
-void cScene::BreakBat(const COORD3& handle, const COORD3& along, int leftHanded)
+void cTPScene::BreakBat(const COORD3& handle, const COORD3& along, int leftHanded)
 {
     mBat->SetBatKind(2);
     mSecondBat->SetModelNoPose(0);
@@ -2044,7 +2044,7 @@ void cScene::BreakBat(const COORD3& handle, const COORD3& along, int leftHanded)
     fn_8037893C(&mSceneEventNode, BATEVENT_BROKEN_BAT, 0, 0, 0);
 }
 
-void cScene::SetUpPlayAgain()
+void cTPScene::SetUpPlayAgain()
 {
     int state = GetCurrentID();
     if (state == kStateSetUpPlay || state == kStateStartOfPlay) {
@@ -2056,7 +2056,7 @@ void cScene::SetUpPlayAgain()
 extern int gReplayActive; // a replay is shown
 
 // While a replay is shown its own speed moves the main layer's clock, and the other layers wait.
-void cScene::UpdateLayers()
+void cTPScene::UpdateLayers()
 {
     if (!mReplay->IsActive()) {
         cSceneBase::UpdateLayers();
@@ -2083,7 +2083,7 @@ extern "C" void fn_802B891C(cAssetManager* manager, cInGameTeam* team, int playe
 extern "C" void fn_802B8A20(cAssetManager* manager, cInGameTeam* team, int playerID);
 
 // Loads the batting animations of everyone in the away team's order.
-void cScene::LoadLineupAnimations()
+void cTPScene::LoadLineupAnimations()
 {
     cInGameTeam& team = mBackend->mGame.mState->mTeams[TEAM_AWAY];
     for (unsigned int i = 0; i < team.mLineup.mOrder.GetCount(); ++i) {
@@ -2094,7 +2094,8 @@ void cScene::LoadLineupAnimations()
 
 // Each side keeps the animations of its last three batters. A fourth takes the place of the one
 // who batted longest ago.
-void cScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlayer* batter, cPlayer*)
+void cTPScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlayer* batter,
+                                    cPlayer*)
 {
     if (mMode == 3)
         return;
@@ -2134,7 +2135,8 @@ void cScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlayer
 }
 
 // Only the pitchers who were not loaded before are read from the disc.
-void cScene::LoadPitcherAnimations(cInGameTeam* team, int side, int pitcher, int first, int second)
+void cTPScene::LoadPitcherAnimations(cInGameTeam* team, int side, int pitcher, int first,
+                                     int second)
 {
     cAssetManager* assets = lbl_8061E978;
     int pitchers[3];
@@ -2168,7 +2170,7 @@ void cScene::LoadPitcherAnimations(cInGameTeam* team, int side, int pitcher, int
 }
 
 // The camera and actor scripts running in one of the scene's layers.
-cScriptPlayback* cScene::GetLayerPlayback(int index)
+cScriptPlayback* cTPScene::GetLayerPlayback(int index)
 {
     cPresentationView* layer = GetLayer(index);
     if (layer)
@@ -2176,7 +2178,7 @@ cScriptPlayback* cScene::GetLayerPlayback(int index)
     return 0;
 }
 
-const cSceneRules* cScene::GetRules()
+const cSceneRules* cTPScene::GetRules()
 {
     if (!mRules) {
         switch (mMode) {
@@ -2226,7 +2228,7 @@ extern int lbl_8068BF34[265];
 
 // A control stays latched until the latches are cleared, so that a press in either half of a frame
 // is seen.
-void cScene::SampleControls()
+void cTPScene::SampleControls()
 {
     int pitching = GetControllerSlot(GetPitchingSide());
     int batting = GetControllerSlot(GetBattingSide());
@@ -2241,7 +2243,7 @@ void cScene::SampleControls()
 }
 
 // Clears the scene's shared control latches before the next input sample.
-void cScene::ClearLatchedControls()
+void cTPScene::ClearLatchedControls()
 {
     MEM_fill(lbl_8068BF34, 0, sizeof(lbl_8068BF34));
     lbl_8068BF34[0xC4] = 0;
@@ -2251,19 +2253,19 @@ void cScene::ClearLatchedControls()
 }
 
 // The shared latch has no per-controller selection at this read.
-int cScene::GetLatchedControl(int, int action)
+int cTPScene::GetLatchedControl(int, int action)
 {
     return lbl_8068BF34[action];
 }
 
 // Scenarios keep their bullpen pairing when play would otherwise reset it.
-bool cScene::IsScenarioMode()
+bool cTPScene::IsScenarioMode()
 {
     const cGameSettings* options = mBackend->mSettings;
     return options && options->mGameMode == GAMEMODE_SCENARIOMODE;
 }
 
-int cScene::IsLivePlayShown()
+int cTPScene::IsLivePlayShown()
 {
     if (GetCurrent() && GetCurrentID() == kStateLivePlay) {
         cPresentationCamera* camera = GetLayerCamera(kMainLayer);
@@ -2277,7 +2279,7 @@ int cScene::IsLivePlayShown()
     return 0;
 }
 
-int cScene::IsManagedByCPU(int side)
+int cTPScene::IsManagedByCPU(int side)
 {
     if (mControllerSlots[side] != -1) {
         cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
@@ -2293,7 +2295,7 @@ void cSceneEventNode::OnEvent(int event, cGameEvent* payload, int value)
 }
 
 // Slots 10 through 12 hold the runners on first, second and third.
-bool cScene::HasRunnersOnBase()
+bool cTPScene::HasRunnersOnBase()
 {
     cPlayer** players = mPlayers;
     return players[10] || players[11] || players[12];
@@ -2301,7 +2303,7 @@ bool cScene::HasRunnersOnBase()
 
 // EA's loop goes on to the next runner whatever it finds, so only the runner on the last base
 // counts.
-int cScene::DidBattingSideGain()
+int cTPScene::DidBattingSideGain()
 {
     int outs = mSamples.CountNextEvents(UMPIREEVENT_RUNNEROUT, -1.0f, 1);
     int runs = mSamples.CountNextEvents(PLAYEREVENT_RUNNER_SCORES, -1.0f, 1);
@@ -2324,7 +2326,7 @@ int cScene::DidBattingSideGain()
     return gained;
 }
 
-int cScene::CountRunnersAtHome()
+int cTPScene::CountRunnersAtHome()
 {
     int count = 0;
     for (int i = 0; i < 4; ++i) {
@@ -2338,7 +2340,7 @@ int cScene::CountRunnersAtHome()
     return count;
 }
 
-cSceneReplay::cSceneReplay(cScene* scene)
+cSceneReplay::cSceneReplay(cTPScene* scene)
 {
     mScene = scene;
     mScreen = 0;
@@ -2424,7 +2426,7 @@ void cSceneReplay::SetActive(int active)
         mScreen = cFEManager::Get()->FindScreen("INGAMEREPLAY");
         if (mScreen)
             fn_80107FC8(mScreen, 1);
-        fn_802D5F74(mScene->GetLayerCamera(cScene::kMainLayer));
+        fn_802D5F74(mScene->GetLayerCamera(cTPScene::kMainLayer));
         float time = mScene->mSamples.GetFirstFrame(0) * (1.0f / 60.0f);
         mScene->SetTime(time);
         cPresentationView* layer = mScene->GetLayer(5);
@@ -2438,7 +2440,7 @@ void cSceneReplay::SetActive(int active)
         float time = mScene->mSamples.GetLastFrame(1) * (1.0f / 60.0f);
         mScene->SetTime(time);
         fn_80328E50(GetRegisteredAnimOwnerIndex(mScene), -1, 0);
-        mScene->GetLayerCamera(cScene::kMainLayer)->Snap();
+        mScene->GetLayerCamera(cTPScene::kMainLayer)->Snap();
     }
 }
 
@@ -2478,7 +2480,7 @@ int cSceneReplay::CanReplay()
     cTimelineSamples& samples = mScene->mSamples;
     if (!fn_80326C20(&samples))
         return 0;
-    if (!mScene->GetLayerPlayback(cScene::kMainLayer)->Unk8016AEEC())
+    if (!mScene->GetLayerPlayback(cTPScene::kMainLayer)->Unk8016AEEC())
         return 0;
     float pitchTime = GetPitchTime();
     if (pitchTime < 0.0f)
@@ -2489,7 +2491,7 @@ int cSceneReplay::CanReplay()
     cBallActor* ball = mScene->mBall;
     if (ball->mUnk38C == 2 && ball->GetFlightTime() < ball->GetUnk41C() + 0.2f)
         return 0;
-    if (mScene->GetCurrentID() == kStateLivePlay && !mScene->GetLayerCamera(cScene::kMainLayer)->Slot9())
+    if (mScene->GetCurrentID() == kStateLivePlay && !mScene->GetLayerCamera(cTPScene::kMainLayer)->Slot9())
         return 0;
     return 1;
 }
@@ -2669,7 +2671,7 @@ void cSceneReplay::UpdateCameraControls(int controller)
 extern "C" {
 void fn_80188044(cBallActor* ball, int);
 void fn_801889C0(cBallActor* ball);
-float fn_80301E44(cScene* scene, COORD3 position);
+float fn_80301E44(cTPScene* scene, COORD3 position);
 void fn_802FFAD4(const COORD3* position, int, int, float size);
 }
 
@@ -2717,7 +2719,7 @@ void cSceneReplay::PressPlayButton()
 }
 
 // Returns the player in one named field slot.
-cPlayer* cScene::GetPlayer(ePlayerSlot slot)
+cPlayer* cTPScene::GetPlayer(ePlayerSlot slot)
 {
     if (slot >= 0 && slot <= 12)
         return mPlayers[slot];

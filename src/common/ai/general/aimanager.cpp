@@ -37,8 +37,8 @@ extern "C" void fn_80176884(cBullpenAI* bullpen);
 extern "C" void fn_80176C4C(cBullpenAI* bullpen);
 extern "C" void fn_80176F4C(cBullpenAI* bullpen);
 extern "C" void fn_80178CF8(cBenchAI* bench);
-extern "C" void fn_80179D90(cScene* scene);
-extern "C" void fn_8017A1FC(cScene* scene);
+extern "C" void fn_80179D90(cTPScene* scene);
+extern "C" void fn_8017A1FC(cTPScene* scene);
 extern "C" void fn_801A9724(cDefStrategyMgr* defense);
 extern "C" void fn_801A98C4(cDefStrategyMgr* defense);
 extern "C" void fn_801ABB0C(cDefSubstitutionMgr* defense);
@@ -67,7 +67,7 @@ extern int gDifferentRandomWhenReloading; // debug menu: the play goes another w
 extern cLineupSnapshot gLastPlaySnapshot; // the situation at the start of the last play
 
 // Builds every part of the AI for a scene.
-cAIManager::cAIManager(cScene* scene)
+cAIManager::cAIManager(cTPScene* scene)
     : mScene(scene), mUnk8(scene, this), mEmotions(scene)
 {
     mUnk3A4 = 0;
@@ -1023,7 +1023,7 @@ float cAIManager::GetCallCloseness(int side, TimelineEvent* call)
 // The manager walks out. One without a controller decides on the way how far to take it.
 void cAIManager::StartArgument(int side, int byPlayer)
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     mArgumentSide = side;
     mArgumentHeat = 0.0f;
     mDisputedCall = FindDisputedCall(side);
@@ -1117,7 +1117,7 @@ void cAIManager::VisitMound(int byPlayer)
     const float small = 0.05f;
     const float large = 0.1f;
     float boost = small;
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     if (inning <= 2) {
         boost = large;
         result = kMoundVisitHurt;
@@ -1630,7 +1630,7 @@ int GetLineupPlayerID(cPlayer* player)
 }
 
 // Belongs to one scene and its manager.
-cAIManagerUnk8::cAIManagerUnk8(cScene* scene, cAIManager* manager)
+cAIManagerUnk8::cAIManagerUnk8(cTPScene* scene, cAIManager* manager)
     : mScene(scene), mManager(manager)
 {
     Reset();
@@ -1678,7 +1678,7 @@ cAIInjuryState::cAIInjuryState()
 }
 
 // Clearing the play leaves injury counts in place.
-void cAIInjuryState::OnPlayCleared(cScene*)
+void cAIInjuryState::OnPlayCleared(cTPScene*)
 {
 }
 
@@ -1725,7 +1725,7 @@ void cAIInjuryState::Init()
 }
 
 // All injury storage belongs to the enclosing manager.
-void cAIInjuryState::Shutdown(cScene*)
+void cAIInjuryState::Shutdown(cTPScene*)
 {
 }
 
@@ -1822,7 +1822,7 @@ void cEmotionMixer::Slot8()
 }
 
 // Works out what kind of game this is, and how much the park and the opponent mean to the home team.
-cAIEmotionState::cAIEmotionState(cScene* scene)
+cAIEmotionState::cAIEmotionState(cTPScene* scene)
     : mScene(scene), mManager(0), mBackend(0), mMixer(0), mCue(scene), mBaseIntensity(0.0f),
       mGameIntensity(0.0f), mWindupIntensity(0.0f), mPeakTransientIntensity(0.0f),
       mTransientIntensity(0.0f), mUnk34(0.0f), mUnk38(0.0f), mUnk3C(0.0f), mUnk40(0.0f),
@@ -2101,13 +2101,13 @@ void cAIEmotionState::UpdateIntensity()
 }
 
 // Starts a saved lineup for the scene.
-cLineupSnapshot::cLineupSnapshot(cScene* scene)
+cLineupSnapshot::cLineupSnapshot(cTPScene* scene)
 {
     Init(scene);
 }
 
 // Sets the scene for restoration and clears the saved inning scores and batter selection.
-void cLineupSnapshot::Init(cScene* scene)
+void cLineupSnapshot::Init(cTPScene* scene)
 {
     mScene = scene;
     for (int side = 0; side < 2; ++side) {
@@ -2222,7 +2222,7 @@ int cLineupSnapshot::Restore()
 }
 
 // Searches backward in the batting order for a player without an active slot.
-cPlayer* FindUnassignedLineupPlayer(cScene* scene)
+cPlayer* FindUnassignedLineupPlayer(cTPScene* scene)
 {
     cInGameState* roster = scene->mBackend->mGame.mState;
     int side = 0;
@@ -2242,7 +2242,7 @@ cPlayer* FindUnassignedLineupPlayer(cScene* scene)
 }
 
 // Restores the batter or the runner assigned to the supplied slot.
-cPlayer* RestoreLineupPlayer(cScene* scene, int base, int slot, int playerID)
+cPlayer* RestoreLineupPlayer(cTPScene* scene, int base, int slot, int playerID)
 {
     if (slot != 9)
         return RestoreBaseRunner(scene, base, slot, playerID);
@@ -2267,7 +2267,7 @@ bool ReleaseRestoredRunner(cPlayer* runner)
 
 // Puts a saved runner on a base, in place of whoever is there. Without a saved player the base goes
 // to a player of the club who is not in play. Returns the runner if one was moved.
-cPlayer* RestoreBaseRunner(cScene* scene, int base, int slot, int playerID)
+cPlayer* RestoreBaseRunner(cTPScene* scene, int base, int slot, int playerID)
 {
     if (!scene || scene->mMode != 0)
         return 0;
@@ -2307,7 +2307,7 @@ cPlayer* RestoreBaseRunner(cScene* scene, int base, int slot, int playerID)
 }
 
 // Copies the saved score, count and inning into the scene. Returns whether anything was different.
-int RestoreSituation(cScene* scene, cLineupSnapshot* snapshot)
+int RestoreSituation(cTPScene* scene, cLineupSnapshot* snapshot)
 {
     cBackend* setup = scene->mBackend;
     int changed = 0;
@@ -2347,7 +2347,7 @@ int RestoreSituation(cScene* scene, cLineupSnapshot* snapshot)
 }
 
 // Moves the batting order on until the saved batter is up, and puts everyone it passes away.
-cPlayer* RestoreBatter(cScene* scene, int playerID)
+cPlayer* RestoreBatter(cTPScene* scene, int playerID)
 {
     cInGameState* roster = scene->mBackend->mGame.mState;
     cPlayer* batter = 0;

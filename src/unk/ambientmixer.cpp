@@ -424,7 +424,7 @@ void cAmbientAudioMixer::SetTeam(int side, int unk)
 }
 
 // Starts to work for a game.
-void cAmbientAudioMixer::Start(cScene* scene)
+void cAmbientAudioMixer::Start(cTPScene* scene)
 {
     if (!mActive && scene) {
         mScene = scene;

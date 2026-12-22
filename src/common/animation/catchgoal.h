@@ -100,7 +100,7 @@ private:
     void Plan(cPlayer* player, cChooseTarget* target, cChooseTarget* start);
     void ChooseCatch(cPlayer* player, cChooseTarget* target);
     void SetHoldRunner(cPlayer* player);
-    float RollDrift(cScene* scene);
+    float RollDrift(cTPScene* scene);
     void CheckNear(cPlayer* player, float distanceSquared);
     void GetStartKinds(unsigned int* standing, unsigned int* running);
     void ChooseHighCatch(cPlayer* player);

@@ -8,14 +8,14 @@ class cAIManager;
 class cBallActor;
 class cBlownCallTunables;
 class cPlayer;
-class cScene;
+class cTPScene;
 class cUmpire;
 class cUmpireAI;
 
 // In progress: the pitching and ball-call state allocated by the umpire AI's constructor.
 class cUmpireDecision {
 public:
-    cUmpireDecision(cScene* scene, cUmpireAI* umpire);
+    cUmpireDecision(cTPScene* scene, cUmpireAI* umpire);
     void Reset();
     bool IsBallCallTimerExpired();
     bool IsBallCallTimerRunning();
@@ -31,7 +31,7 @@ public:
     bool IsBallInFairTerritory(cBallActor* ball);
 
     int mBallRuling;           // 0x00 -1 until the umpire has ruled on the ball in play
-    cScene* mScene;            // 0x04 the scene in which the decision is made
+    cTPScene* mScene;          // 0x04 the scene in which the decision is made
     cUmpireAI* mUmpire;        // 0x08 the AI role that owns this state
     int mDecisionPhase;       // 0x0C phase accompanying the saved call
     int mUnk10;               // 0x10 additional pitch state, reset to zero
@@ -48,7 +48,7 @@ public:
 // The umpire cues use the scene's umpire actors for their base assignments.
 class cUmpireSignals {
 public:
-    cUmpireSignals(cScene* scene, cUmpireAI* umpire);
+    cUmpireSignals(cTPScene* scene, cUmpireAI* umpire);
     ~cUmpireSignals();
     void SignalHitByPitch();
     void SignalStrike(int alternateCue);
@@ -66,14 +66,14 @@ private:
     cUmpire* GetUmpireForBase(int base);
     cUmpire* FindNearestUmpire(COORD3 position);
 
-    cScene* mScene;            // 0x00 supplies the umpire actors
+    cTPScene* mScene;          // 0x00 supplies the umpire actors
     cUmpireAI* mUmpire;        // 0x04 back reference to the umpire AI
 };
 
 // In progress: the AI manager's umpire role, with its two owned umpire helpers.
 class cUmpireAI : public cAIBase {
 public:
-    cUmpireAI(cAIManager* manager, cScene* scene);
+    cUmpireAI(cAIManager* manager, cTPScene* scene);
     void EnterGame();
     virtual ~cUmpireAI();
 
@@ -131,7 +131,7 @@ private:
     cUmpireDecision* mDecision; // 0x08 owned pitching and ball-call state
     cUmpireSignals* mSignals;   // 0x0C owned umpire actor cues
     cAIManager* mManager;       // 0x10 the AI manager that owns this role
-    cScene* mScene;             // 0x14 the scene that owns the ball and players
+    cTPScene* mScene;           // 0x14 the scene that owns the ball and players
     int mUnk18;                 // 0x18 reset state, original purpose unresolved
     int mBallPutInPlay;         // 0x1C the ball-in-play notification has run
     int mBatterAwardedFirst;    // 0x20 set when the batter is advanced without a hit

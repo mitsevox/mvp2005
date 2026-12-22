@@ -116,7 +116,7 @@ public:
     int* mBoosts[4];    // 0x10 per level, NUM_ATTRS values each (set when a game starts)
 
     cAttributeBoost();
-    void StartGame(cScene* scene);
+    void StartGame(cTPScene* scene);
     virtual int IsActive() { return mActive; }
     virtual int Adjust(int slot, int value, int side);
 
@@ -431,7 +431,7 @@ struct cPlayerAppearance {
 // The scene: the game's state of play every player reads (batter's class; the scene header is not
 // in this tree yet).
 class cBallActor;
-class cScene;
+class cTPScene;
 class cGameEvent;
 class cCatchGoal;
 class cActorModelPart;
@@ -550,7 +550,7 @@ public:
 // player is in. The class name is ours; cPlayer is its only subclass.
 class cPlayerActor : public cAnimActor {
 public:
-    cPlayerActor(int kind, cScene* scene);
+    cPlayerActor(int kind, cTPScene* scene);
     virtual ~cPlayerActor() {}
 
     virtual void Unk8023F298() = 0;
@@ -572,7 +572,7 @@ public:
     cPlayerAppearance mShownAppearance; // 0x3D4 how the player looked in the pose being shown: a
                                         //       replay shows the dirt as it was
     int mInt448;            // 0x448 unknown use: Init clears it
-    cScene* mScene;         // 0x44C the scene the player is in
+    cTPScene* mScene;       // 0x44C the scene the player is in
     cBallActor* mHeldBall;  // 0x450 the ball in the player's hand, or 0
     int mInt454;            // 0x454 unknown use: Init clears it
     int mSlot;              // 0x458 the player's slot (9 to 12 are the batter-runner and the
@@ -1487,12 +1487,12 @@ public:
     void RefreshHand(int hand);
     // The player's power and contact, 0 to 1. The settings of the game and how often the pitcher
     // has repeated a pitch change them, unless they are asked for on paper.
-    float GetPower(int hand, cScene* scene, int team, int onPaper);
-    float GetContact(int hand, cScene* scene, int team, int onPaper);
+    float GetPower(int hand, cTPScene* scene, int team, int onPaper);
+    float GetContact(int hand, cTPScene* scene, int team, int onPaper);
     // How well the player bunts, 0 to 1.
-    float GetBunting(cScene* scene, int team);
-    int GetChaseChance(int hand, cScene* scene, int group);
-    int GetTakeChance(int hand, cScene* scene, int group);
+    float GetBunting(cTPScene* scene, int team);
+    int GetChaseChance(int hand, cTPScene* scene, int group);
+    int GetTakeChance(int hand, cTPScene* scene, int group);
     float GetPlateDiscipline() { return mPlateDiscipline; }
     virtual ~cBattingRatings() {}
 
@@ -1546,7 +1546,7 @@ class cPlayer : public cPlayerActor,
                 public cLibNodeUser,
                 public cChooseContext {
 public:
-    cPlayer(cScene* scene, int int704, int int708, char byte70C);
+    cPlayer(cTPScene* scene, int int704, int int708, char byte70C);
     virtual ~cPlayer();
 
     // cAnimActor's virtuals.

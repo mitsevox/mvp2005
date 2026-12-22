@@ -9,7 +9,7 @@
 
 class cBallActor;
 class cPlayer;
-class cScene;
+class cTPScene;
 
 // The six infielders in the order the records list them, which is their scorebook number less one.
 // The names are ours.
@@ -98,7 +98,7 @@ struct OutfieldSpot {
 // worked out for; not registered. The names are ours.
 struct OutfieldSpotCache {
     COORD3 Coords;
-    cScene* Scene;     // 0 until the first GetCoords
+    cTPScene* Scene;   // 0 until the first GetCoords
     int DepthSetting;  // 2 until the first GetCoords
 };
 
@@ -126,13 +126,13 @@ public:
     // Where the outfielder at position stands, in inches on the ground, in scene's ballpark.
     // depthSetting 3 adds 10 to the record's depth percent and 4 takes 10 off. The spot is cached
     // per outfielder until the scene or the setting changes.
-    COORD3 GetCoords(cScene* scene, int position, int depthSetting);
+    COORD3 GetCoords(cTPScene* scene, int position, int depthSetting);
     // position's slot in Spots (the outfielders follow the infielders in the position numbers);
     // anything outside the outfield reads center field's.
     static int Index(int position);
     // spot as a point on the ground: spot.AngleDeg degrees off the x axis (a foul line), and
     // spot.Depth percent of the way from 150 feet out to 12 feet short of the fence along that line.
-    COORD3 CalcCoords(cScene* scene, OutfieldSpot spot, int depthSetting);
+    COORD3 CalcCoords(cTPScene* scene, OutfieldSpot spot, int depthSetting);
 
     static const char* sClassName;
 };
@@ -166,12 +166,12 @@ struct FielderSpot {
 // name is ours. In progress: GetJobSpot is not written yet.
 class cDefensiveAlignments {
 public:
-    cScene* mAlignmentScene;                                       // 0x0
+    cTPScene* mAlignmentScene;                                     // 0x0
     cInfieldStrategyCoords* mInfield[NUM_INFIELD_ALIGNMENTS];     // 0x4
     cInfieldOverrideCoords* mOverrides[NUM_INFIELD_OVERRIDES];    // 0x48
     cOutfieldStrategyCoords* mOutfield[NUM_OUTFIELD_ALIGNMENTS];  // 0x60
 
-    cDefensiveAlignments(cScene* scene);
+    cDefensiveAlignments(cTPScene* scene);
     virtual ~cDefensiveAlignments();
 
     // Where the fielder at position stands under the defense's current choices. mode 0 uses only

@@ -5,11 +5,11 @@
 #include "common/animation/chooser.h"
 #include "common/ai/physics/ball.h"
 
-extern "C" cScene* GetMovementRequestScene(cMovementRequest* request);
+extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
 extern "C" unsigned int lbl_806242B4;
 
 // Evaluates the holder-dependent reach option once for this goal.
-void cMoveGoal::RollReach(cPlayer*, cScene* scene) {
+void cMoveGoal::RollReach(cPlayer*, cTPScene* scene) {
     if ((mFlags & 0x00010000) == 0) {
         cChooseContext* holder = scene->mBall->mAttachedPlayer;
         if (holder) {

@@ -5,13 +5,13 @@
 
 class cAIManager;
 class cPlayer;
-class cScene;
+class cTPScene;
 
 // The scene and manager shared by team AI roles. Layout follows the constructor and vtable at
 // 0x801B5A44 and 0x8065FD38. The class name is inferred from its callers.
 class cTeamAI : public cAIBase {
 public:
-    cTeamAI(cAIManager* manager, cScene* scene);
+    cTeamAI(cAIManager* manager, cTPScene* scene);
     virtual ~cTeamAI();
 
 protected:
@@ -19,7 +19,7 @@ protected:
     cPlayer* GetOpposingBatter(int side);
 
     cAIManager* mManager;  // 0x04 the AI manager coordinating the teams
-    cScene* mScene;        // 0x08 the scene supplying players and game state
+    cTPScene* mScene;      // 0x08 the scene supplying players and game state
 };
 
 #endif

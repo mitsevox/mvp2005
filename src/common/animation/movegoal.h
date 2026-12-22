@@ -6,7 +6,7 @@
 #include "common/animation/movementgoal.h"
 
 class cPlayer;
-class cScene;
+class cTPScene;
 class cGoalMovement;
 class cChooseTarget;
 
@@ -38,7 +38,7 @@ public:
     void SetUnk70WithFlag19(float value);
     cMoveGoal* SetUnk78(cPlayer* player);
     cMoveGoal* SetUnk74(float value);
-    void RollReach(cPlayer* player, cScene* scene);
+    void RollReach(cPlayer* player, cTPScene* scene);
     unsigned int GetEventType(int mode);
     bool NeedsMovementAnimation(cPlayer* player);
     int UpdateReachMovement(cPlayer* player, int preserveSelection);

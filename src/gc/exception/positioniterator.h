@@ -2,7 +2,7 @@
 #ifndef GC_EXCEPTION_POSITIONITERATOR_H
 #define GC_EXCEPTION_POSITIONITERATOR_H
 
-class cScene;
+class cTPScene;
 
 // The positions a walk visits.
 enum ePositionSet {
@@ -30,11 +30,11 @@ class cPositionIterator {
 public:
     enum { END = 10 };
 
-    cPositionIterator(cScene* scene, ePositionSet set);
+    cPositionIterator(cTPScene* scene, ePositionSet set);
     cPositionIterator& operator++();
     int GetPosition() const { return mPosition; }
 
-    cScene* mScene;                 // 0x00 the scene whose lineup is walked
+    cTPScene* mScene;               // 0x00 the scene whose lineup is walked
     ePositionSet mSet;              // 0x04 which positions to visit
     int mPosition;                  // 0x08 the current position, or END
     const cPositionMask* mInScene;  // 0x0C the positions the scene's mode uses

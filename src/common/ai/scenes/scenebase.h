@@ -1,5 +1,5 @@
 // scenebase.h: cSceneBase, the part of a scene that shows it and records it: six layers with a
-// camera and a clock each, and the samples a replay plays back. cScene adds the game on top. The
+// camera and a clock each, and the samples a replay plays back. cTPScene adds the game on top. The
 // class name, its members' names and this header's name are ours: the binary names none of them.
 #ifndef SCENEBASE_H
 #define SCENEBASE_H

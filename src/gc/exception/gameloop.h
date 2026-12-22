@@ -4,7 +4,7 @@
 #define GAMELOOP_H
 
 class cAssetManager;
-class cScene;
+class cTPScene;
 struct TimelineChunk;
 class cBackend;
 
@@ -24,7 +24,7 @@ public:
     virtual void Slot1() { Unk80149F6C(); }
     virtual ~cGameLoop();
 
-    void Add(cScene* scene);
+    void Add(cTPScene* scene);
     void Clear();
     int Count() const;
     void StartScenes();
@@ -33,8 +33,8 @@ public:
     void UnloadGameAssets(cBackend* setup);
     void Init();
     void UpdateInput();
-    void TickScene(cScene* scene, int owner, int* timeAdvanced, int* ticked);
-    void TickScripts(cScene* scene, int owner, int* timeAdvanced);
+    void TickScene(cTPScene* scene, int owner, int* timeAdvanced, int* ticked);
+    void TickScripts(cTPScene* scene, int owner, int* timeAdvanced);
     int Run();
     void ResetFrameStatistics();
     void RunFrame();
@@ -44,7 +44,7 @@ public:
     TimelineChunk* GetSampleScratch() const { return mSampleScratch; }
 
     // The scene in a slot, 0 to 2; 0 when the slot is free or past the last one.
-    cScene* GetScene(unsigned int slot) const {
+    cTPScene* GetScene(unsigned int slot) const {
         if (slot <= 2)
             return mScenes[slot];
         return 0;
@@ -65,7 +65,7 @@ public:
     int IsPaused() const { return mPaused; }
 
     cAssetManager* mAssetManager;  // 0x04
-    cScene* mScenes[3];            // 0x08 the scenes being run, owned; the first is the game's
+    cTPScene* mScenes[3];          // 0x08 the scenes being run, owned; the first is the game's
     char mPad14[0xC];              // 0x14 unknown: not read by matched code
     int mExitCode;                 // 0x20 nonzero ends the loop; Run returns it
     int mPaused;                   // 0x24 the scenes stand still, as they do behind a menu

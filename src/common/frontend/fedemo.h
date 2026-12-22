@@ -7,7 +7,7 @@
 #include "common/assetmanager/texturesetsource.h"
 
 class cGameSettings;
-class cScene;
+class cTPScene;
 
 class cFEDemo {
 public:
@@ -32,7 +32,7 @@ public:
     // to start that game or to end this one.
     bool Update();
     // Puts a game that has just begun where the demonstration should start. In progress.
-    void SetUpGame(cScene* scene);
+    void SetUpGame(cTPScene* scene);
     void SetIsSetUp(int isSetUp);
 
 private:

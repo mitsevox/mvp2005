@@ -86,7 +86,7 @@ const ScriptDispatchRequest kNoRequest;
 const ScriptDispatchArguments kNoArguments;
 
 // Follows the scene's events. No script has weights for its variants until they are loaded.
-cScriptManager::cScriptManager(cScene* scene) : mScene(scene)
+cScriptManager::cScriptManager(cTPScene* scene) : mScene(scene)
 {
     for (int i = 0; i < SCRIPT_COUNT; ++i)
         mVariantWeights[i] = 0;
@@ -640,7 +640,7 @@ bool cScriptManager::StartHitByPitchScripts()
 // Has the base umpire rule on the last pitch's swing when it was appealed.
 void cScriptManager::StartSwingAppeal()
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     cTimelineSamples& samples = scene->mSamples;
     TimelineEvent* events;
     int count;
@@ -1592,7 +1592,7 @@ void cScriptManager::PickOnDeckScene()
                    mScene->mBackend->mGame.GetState()->mTeams[1].GetRuns());
     if (lead > 4)
         return;
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     cBackend* game = scene->mBackend;
     int batting = game->GetBattingSide();
     int fielding = game->GetFieldingSide();
@@ -1876,7 +1876,7 @@ void cScriptManager::IgnoreScriptEvent(int, cGameEvent*)
 // Records what a batting practice raises for its replays and readies the next batter.
 void cScriptManager::RouteAlternateScriptEvent(int id, cGameEvent*)
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     cTimelineSamples& samples = scene->mSamples;
     float now = scene->GetLiveTime();
     switch (id) {
@@ -1933,7 +1933,7 @@ void cScriptManager::OnEvent(int event, cGameEvent* payload, int)
 // show.
 void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     cTimelineSamples& samples = scene->mSamples;
     float now = scene->GetLiveTime();
     switch (id) {

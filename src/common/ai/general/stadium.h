@@ -5,7 +5,7 @@
 #include "common/animation/animactor.h"
 #include "eagl/base.h"
 
-class cScene;
+class cTPScene;
 class cStadiumComponentFlags;
 class cStadiumComponentSource;
 
@@ -43,7 +43,7 @@ struct cStadiumLocation {
 // An animated ballpark. In progress: resource registrations and lighting state.
 class cStadium : public cAnimActor {
 public:
-    cStadium(cScene* scene);
+    cStadium(cTPScene* scene);
     void ResetStadium();
     virtual void ClientSlot5();
 
@@ -89,7 +89,7 @@ private:
 // In progress: the animation client driving the stadium's scoreboard.
 class cStadiumScoreboard : public cAnimClient {
 public:
-    cStadiumScoreboard(cScene* scene);
+    cStadiumScoreboard(cTPScene* scene);
     virtual ~cStadiumScoreboard();
     void Reset();
     void SelectGameVariant(int setting);

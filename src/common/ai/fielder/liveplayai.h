@@ -12,11 +12,11 @@ struct cFielderCommandSet;
 
 // In progress: defending-side control history. The names are inferred from the input checks.
 struct cFielderAIUnkC4 {
-    cFielderAIUnkC4(cScene* scene);
-    void Reset(cScene* scene);
+    cFielderAIUnkC4(cTPScene* scene);
+    void Reset(cTPScene* scene);
     void ClearReleasedBaseControl();
 
-    cScene* mScene;              // 0x00 the scene that owns the defensive controller
+    cTPScene* mScene;            // 0x00 the scene that owns the defensive controller
     int mUnk4;                   // 0x04 word cleared on reset
     float mUnk8;                 // 0x08 control calculation result
     float mUnkC;                 // 0x0C decreased with elapsed frames for the controlled fielder
@@ -109,7 +109,7 @@ class cLivePlayAI : public cDefensiveAlignments,
                     public FieldingAssignmentOptions,
                     public FieldingPredictor {
 public:
-    cLivePlayAI(cScene* scene);
+    cLivePlayAI(cTPScene* scene);
     virtual ~cLivePlayAI() {}
 
     void Reset();

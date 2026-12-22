@@ -141,7 +141,7 @@ cBatterAI::~cBatterAI() {
 }
 
 // Sets up the batter's AI for a scene.
-cBatterAI::cBatterAI(cAIManager* manager, cScene* scene) : mUnkE0(scene), mTunable(0) {
+cBatterAI::cBatterAI(cAIManager* manager, cTPScene* scene) : mUnkE0(scene), mTunable(0) {
     mScene = scene;
     mAIManager = manager;
     gSwingRecord.Reset();
@@ -2623,7 +2623,7 @@ void cBatterAI::ResolveSquaredBunt() {
 
 // Varies the player's adjustment for the swing calculation.
 float cBatterAI::DrawBatterAdjustment() {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     return scene->RandomizeClampedValue(GetBuntAbility(), 0.23f);
 }
 

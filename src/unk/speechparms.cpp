@@ -1394,7 +1394,7 @@ int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, i
 
 // Where a hit ball is going: its side of the field and how far, and whether it is on the ground, on a
 // line or in the air. A ball between two fielders close to the infield has no direction.
-int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unknown2, const cScene* scene)
+int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unknown2, const cTPScene* scene)
 {
     int mask = 0;
     float azimuth;
@@ -1526,7 +1526,7 @@ int UnreachableHitToMask(int canReach, int hit)
 
 // Which gap between two infielders the hit goes through. The first angles are where the infielders
 // stood as the ball was pitched.
-int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int area, const cScene* scene,
+int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int area, const cTPScene* scene,
                      const COORD3* point1, const COORD3* point2, const COORD3* point3)
 {
     cBallActor* ball = scene->mBall;
@@ -1756,7 +1756,7 @@ int PitchSpeedToMask(int, int speed)
 // pitcher. A closer counts as one late in a game that the team leads by up to three runs.
 int EntryPositionToMask(cPlayer* player, unsigned int inningLimit, unsigned int inning)
 {
-    cScene* scene = player->mScene;
+    cTPScene* scene = player->mScene;
     int side = player->mInt708;
     cBackend* game = scene->mBackend;
     int position = player->mInt460;
@@ -1802,7 +1802,7 @@ int EntryPositionToMask(cPlayer* player, unsigned int inningLimit, unsigned int 
 // The hand of the batter at the plate or of the pitcher. Nobody else has a line about it.
 int PlayerHandToMask(cPlayer* player)
 {
-    cScene* scene = player->mScene;
+    cTPScene* scene = player->mScene;
     int side = player->mInt708;
     cPlayer* batter = scene->GetCurrentBatter();
     int battingSide = scene->mBackend->mGame.mState->GetBattingSide();
@@ -1950,7 +1950,7 @@ int Unk80046024(int unknown, float quality)
 }
 
 // Remembers the directions in which the four infielders stand, in degrees.
-void SaveInfielderAngles(cScene* scene)
+void SaveInfielderAngles(cTPScene* scene)
 {
     int side = scene->mBackend->mGame.mState->mState.GetFieldingSide();
     cPlayer* firstBaseman = scene->GetLineupPlayer(side, POSITION_FIRST_BASE);
@@ -2686,7 +2686,7 @@ int Unk80047218(int value)
 
 // How tense the game is for the crowd: a close game, a close one near its end, or whether the team at
 // bat is behind.
-int GameTensionToMask(const cScene* scene)
+int GameTensionToMask(const cTPScene* scene)
 {
     cBackend* game = scene->mBackend;
     int homeRuns = game->mGame.mState->GetTeam(TEAM_HOME)->GetRuns();

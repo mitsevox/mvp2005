@@ -115,7 +115,7 @@ void PlayState::GetBatterStrengths(float* power, float* contact)
 // The pitches that the pitcher can throw, the best one first.
 int PlayState::GetPitches(cPitcherAIUnk38::PitchEntry* entries)
 {
-    cScene* scene = mPitcher->mScene;
+    cTPScene* scene = mPitcher->mScene;
     int side = scene->mBackend->mGame.mState->mState.GetFieldingSide();
     cPitcherAIUnk38* tables = scene->mUnk700->mPitcherAI->GetPitchTables();
     int count = tables->GetPitchCount(side);
@@ -958,7 +958,7 @@ int PlayState::GetAccuracyMask()
 int PlayState::GetPitcherControlMask()
 {
     int mask = 0;
-    cScene* scene = mPitcher->mScene;
+    cTPScene* scene = mPitcher->mScene;
     cPitchLog* log = scene->mBackend->mConditions->mPitchLog;
     int side = scene->GetPlayer(kSlotPitcher)->mInt708;
     int pitchCount = log->GetPlayerPitchCount(mPitcher->mInt704, side);
@@ -1099,7 +1099,7 @@ int PlayState::GetBuntMask()
 // The pitcher's hand and the batter's together.
 int PlayState::GetHandsMask()
 {
-    cScene* scene = mPitcher->mScene;
+    cTPScene* scene = mPitcher->mScene;
     cPlayer* batter = scene->GetCurrentBatter();
     cPlayer* pitcher = scene->GetLineupPlayer(scene->mBackend->mGame.mState->mState.GetFieldingSide(),
                                               POSITION_PITCHER);

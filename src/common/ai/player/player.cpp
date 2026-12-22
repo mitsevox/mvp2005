@@ -295,7 +295,7 @@ enum eLeagueLevel {
 extern "C" int fn_80084114(int league);
 
 // Sets the boosts for a new game: none for the majors and the same table for every minor league.
-void cAttributeBoost::StartGame(cScene* scene)
+void cAttributeBoost::StartGame(cTPScene* scene)
 {
     mBoosts[0] = sMajorLeagueBoosts;
     mBoosts[1] = sMinorLeagueBoosts;
@@ -372,7 +372,7 @@ void cTeamAttributeModifier::Set(int slot, int value)
 // speed. 1 for players who don't run in a game.
 float cPlayer::GetRunSkillScale()
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     if (scene->mMode == 1)
         return 1.0f;
     int slot = mSlot;
@@ -474,7 +474,7 @@ cPlayerInjuryTuning* cPlayer::GetInjuryTuning()
 
 // Builds the player's parts, counts it, makes sure the shared action pool exists, clears the
 // per-slot tables and resets the player for play.
-cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
+cPlayer::cPlayer(cTPScene* scene, int int704, int int708, char byte70C)
     : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
       cPlayerStatistics(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
       mInt708(int708), mByte70C(byte70C), mBattingRatings(this)
@@ -666,7 +666,7 @@ void cPlayer::Init()
             mNodes618[i]->Unk803814A4(0.0f, 0, 0);
     }
     SetDefaultAppearance();
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     if (scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
         cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[mInt708];
         int managerID = team->mRecord.mManagerID;
@@ -914,7 +914,7 @@ int cPlayer::SceneSlot5(int track)
 void cPlayer::RefreshHandedness()
 {
     int leftHanded = 0;
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     RefreshHands();
     if (scene) {
         if (scene->mMode == 1) {
@@ -932,7 +932,7 @@ void cPlayer::RefreshHandedness()
 // Gives the chooser a point from the best occupied slot, or zero without a scene or choice.
 void cPlayer::Unk8023ECD4(int index, COORD3* point)
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     point->x = point->y = point->z = 0.0f;
     if (!scene)
         return;
@@ -1021,7 +1021,7 @@ COORD3 cPlayer::GetHeadingVector()
 // Writes lines of text on the screen over the player, one under the other.
 void cPlayer::DrawTextOverPlayer(float x, float y, int count, char** lines, int centred)
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     COORD3 position = GetPose()->mPosition;
     if (count > 0) {
         COORD3 screen = fn_8031EE20(scene->GetLayer(1), position);
@@ -1148,7 +1148,7 @@ int cPlayer::GetBestChoicePriority()
 // playing and the detail level of their model.
 void cPlayer::DrawDebugText()
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     int show = 1;
     int count = 0;
     int centred = 0;
@@ -2238,7 +2238,7 @@ float cPlayer::GetScaledRunSpeed(float scale)
 // Refreshes the player's current reference speed and its three scaled rates.
 void cPlayer::RefreshRunRates()
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     if (scene && scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
         cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[mInt708];
         if (mInt704 != team->mRecord.mManagerID)
@@ -2303,7 +2303,7 @@ void cPlayer::StartDust(const COORD3& point, float start, float end)
 // in the second.
 void cPlayer::AddDust(float time, int show)
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     void* particles = scene->mParticles;
     COORD3 feet = GetGroundPosition();
     feet.y += gParticleYOffset;
@@ -2608,7 +2608,7 @@ void cPlayer::ShowLook()
 {
     if (lbl_8061D2B4)
         return;
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     int hidden = mFlag71C_1000;
     if (scene->mReplay->IsActive() || scene->mDrawnLayer->mReplay)
         hidden = 0;
@@ -2864,7 +2864,7 @@ void cPlayer::LoadAppearance()
 void cPlayer::RefreshHands()
 {
     int noTeam = 1;
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     if (scene && scene->mMode != 1 && mInt708 != 2)
         noTeam = mInt704 == 0;
     if (!noTeam) {
@@ -3142,7 +3142,7 @@ bool cPlayer::CanDive(int byUser, const COORD3* target, const float* heading,
 {
     if (mSlot == 0)
         return false;
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     if (byUser) {
         if (scene->mUnk700->mUnk8.mUnkC) {
             if (!mFlag71C_2000)
@@ -3205,7 +3205,7 @@ bool cPlayer::IsStretchSignature(int signature)
 }
 
 // An actor of the given kind in scene, with nothing playing.
-cPlayerActor::cPlayerActor(int kind, cScene* scene) : cAnimActor(kind, scene), mScene(scene)
+cPlayerActor::cPlayerActor(int kind, cTPScene* scene) : cAnimActor(kind, scene), mScene(scene)
 {
     Init();
 }

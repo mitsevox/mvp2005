@@ -1398,7 +1398,7 @@ void cBackend::CheckPitchingRecord(int rosterIndex, int record)
         records.WriteInt(RECORD_UNK1, record, 0);
     }
     if (near && gGameLoop->Count() > 0) {
-        cScene* scene = gGameLoop->GetScene(0);
+        cTPScene* scene = gGameLoop->GetScene(0);
         cPitchingMilestoneEvent event(record, remaining, unk);
         fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
     }
@@ -1461,7 +1461,7 @@ void cBackend::CheckBattingRecord(int rosterIndex, int record)
         records.WriteInt(RECORD_UNK1, record, 0);
     }
     if (near && gGameLoop->Count() > 0) {
-        cScene* scene = gGameLoop->GetScene(0);
+        cTPScene* scene = gGameLoop->GetScene(0);
         cBattingMilestoneEvent event(record, remaining, unk, playerID);
         fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
     }

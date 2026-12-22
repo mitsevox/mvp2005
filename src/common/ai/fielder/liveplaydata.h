@@ -9,7 +9,7 @@
 class cBallActor;
 class cFielderAIPrivate;
 class cPlayer;
-class cScene;
+class cTPScene;
 
 // The position and arrival time stored for one of the nine defensive slots.
 // In progress: the purposes of the other reset fields remain open.
@@ -437,14 +437,14 @@ struct LivePlaySituation {
 class cDefensiveLineup {
 public:
     cDefensiveLineup() : mScene(0) { ResetDefensiveRoster(); }
-    cDefensiveLineup(cScene* scene) : mScene(scene) { ResetDefensiveRoster(); }
+    cDefensiveLineup(cTPScene* scene) : mScene(scene) { ResetDefensiveRoster(); }
 
     cPlayer* GetDefender(int slot) const { return mDefenders[slot]; }
     void SetDefender(int slot, cPlayer* player) { *(mDefenders + slot) = player; }
     void LoadDefensiveRoster();
     void ResetDefensiveRoster();
 
-    cScene* mScene;               // 0x00 the scene the play is in
+    cTPScene* mScene;             // 0x00 the scene the play is in
     cBallActor* mBall;            // 0x04 the ball in play
     cPlayer* mDefenders[9];       // 0x08 by defensive slot
 };
@@ -454,7 +454,7 @@ public:
 class cLivePlayData : public cDefensiveLineup, public FielderSlotRules {
 public:
     cLivePlayData() : mPlay(0), mFielderAI(0), mUnk3A68(0), mUnk3A6C(0) {}
-    cLivePlayData(cScene* scene);
+    cLivePlayData(cTPScene* scene);
     virtual ~cLivePlayData() {}
 
     void Reset();

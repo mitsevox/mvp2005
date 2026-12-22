@@ -92,7 +92,7 @@ cGameLoop::cGameLoop()
 cGameLoop::~cGameLoop() {}
 
 // Puts a scene in the first free slot.
-void cGameLoop::Add(cScene* scene)
+void cGameLoop::Add(cTPScene* scene)
 {
     if (scene) {
         for (int index = 0; index < 3; ++index) {
@@ -226,7 +226,7 @@ void cGameLoop::UpdateInput()
 
 // Moves one scene forward a sixtieth of a second, unless its frame count is already ahead of its
 // clock or an earlier tick this frame moved the time. Every second tick is recorded for replays.
-void cGameLoop::TickScene(cScene* scene, int owner, int* timeAdvanced, int* ticked)
+void cGameLoop::TickScene(cTPScene* scene, int owner, int* timeAdvanced, int* ticked)
 {
     float time = scene->GetTime();
     if (!scene->IsBehind() && !*timeAdvanced) {
@@ -248,7 +248,7 @@ void cGameLoop::TickScene(cScene* scene, int owner, int* timeAdvanced, int* tick
 }
 
 // Runs a scene's scripts, unless a replay is showing or the scene is holding them back.
-void cGameLoop::TickScripts(cScene* scene, int, int* timeAdvanced)
+void cGameLoop::TickScripts(cTPScene* scene, int, int* timeAdvanced)
 {
     if (!scene->mReplay->IsActive() && !scene->IsScriptHeld()) {
         float before = scene->GetTime();

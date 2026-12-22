@@ -140,7 +140,7 @@ cBenchTeam::cBenchTeam() {
 }
 
 // Registers the record with its scene and team before collecting bench candidates.
-void cBenchTeam::Init(int side, cScene* scene) {
+void cBenchTeam::Init(int side, cTPScene* scene) {
     mSide = side;
     mScene = scene;
     Reset();
@@ -227,7 +227,7 @@ cBenchPlayer::cBenchPlayer() {
 }
 
 // Keeps the scene and side used by later role changes.
-void cBenchPlayer::Init(int side, cScene* scene) {
+void cBenchPlayer::Init(int side, cTPScene* scene) {
     mSide = side;
     mScene = scene;
     Reset();

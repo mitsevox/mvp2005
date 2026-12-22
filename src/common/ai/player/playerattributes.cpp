@@ -282,7 +282,7 @@ void cBattingRatings::RefreshHand(int hand)
 }
 
 // How well the player bunts, 0 to 1, with the bunting slider for whoever controls the team.
-float cBattingRatings::GetBunting(cScene* scene, int team)
+float cBattingRatings::GetBunting(cTPScene* scene, int team)
 {
     float bunting = 0.0f;
     if (gOverrideBatterAttributes) {
@@ -302,7 +302,7 @@ float cBattingRatings::GetBunting(cScene* scene, int team)
 }
 
 // The player's power against a pitcher of one hand, 0 to 1.
-float cBattingRatings::GetPower(int hand, cScene* scene, int team, int onPaper)
+float cBattingRatings::GetPower(int hand, cTPScene* scene, int team, int onPaper)
 {
     float power = 0.0f;
     if (gOverrideBatterAttributes)
@@ -330,7 +330,7 @@ float cBattingRatings::GetPower(int hand, cScene* scene, int team, int onPaper)
 }
 
 // The player's contact hitting against a pitcher of one hand, 0 to 1.
-float cBattingRatings::GetContact(int hand, cScene* scene, int team, int onPaper)
+float cBattingRatings::GetContact(int hand, cTPScene* scene, int team, int onPaper)
 {
     float contact = 0.0f;
     if (gOverrideBatterAttributes)
@@ -359,14 +359,14 @@ float cBattingRatings::GetContact(int hand, cScene* scene, int team, int onPaper
 }
 
 // The chance out of 100 that the player chases a pitch of the group off the plate.
-int cBattingRatings::GetChaseChance(int hand, cScene* scene, int group)
+int cBattingRatings::GetChaseChance(int hand, cTPScene* scene, int group)
 {
     float rest = 1.0f - scene->mBackend->mConditions->mPitchLog->GetPitchRepetition();
     return (int)(mRecords[hand].mChase[group] * rest);
 }
 
 // The chance out of 100 that the player takes a pitch of the group in the zone.
-int cBattingRatings::GetTakeChance(int hand, cScene* scene, int group)
+int cBattingRatings::GetTakeChance(int hand, cTPScene* scene, int group)
 {
     float rest = 1.0f - scene->mBackend->mConditions->mPitchLog->GetPitchRepetition();
     return (int)(mRecords[hand].mTake[group] * rest);
@@ -661,7 +661,7 @@ void cWatchedRunner::Reached(int base)
 void cWatchedRunner::ChargeMisplay(int misplay)
 {
     cPlayer* player = mWatch->mPlayer;
-    cScene* scene = player->mScene;
+    cTPScene* scene = player->mScene;
     int errors = 1;
     if (scene && scene->mBackend->mSettings && !scene->mBackend->mSettings->mFieldingErrors)
         errors = 0;

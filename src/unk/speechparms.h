@@ -7,7 +7,7 @@
 #include "realcore/realmath.h"
 
 class cPlayer;
-class cScene;
+class cTPScene;
 class PlayState;
 class cBackend;
 
@@ -82,7 +82,7 @@ int Unk80044B2C(int value);
 void SaveParameterValue(void*, int parameter, int value);
 int Unk80044C10();
 int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, int unknown4, int area);
-int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unknown2, const cScene* scene);
+int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unknown2, const cTPScene* scene);
 int UnreachableHitToMask(int canReach, int hit);
 int RunsToMask(unsigned int runs);
 int Unk80045740(unsigned int count);
@@ -103,7 +103,7 @@ int SpeedToMask(float speed);
 int Unk80045F88(float rating);
 int Unk80045FEC(int value);
 int Unk80046024(int unknown, float quality);
-void SaveInfielderAngles(cScene* scene);
+void SaveInfielderAngles(cTPScene* scene);
 int InningsLeftToMask(unsigned int inning, unsigned int inningLimit);
 int HasRecordedNameToMask(int recorded);
 int Unk800461A0(int value);
@@ -143,7 +143,7 @@ int TemperatureToMask(float temperature);
 int MowPatternToMask(int pattern);
 int Unk800471DC(int a, int b, int c);
 int Unk80047218(int value);
-int GameTensionToMask(const cScene* scene);
+int GameTensionToMask(const cTPScene* scene);
 int Unk800473D4(int value);
 int SeasonStatToMask(int stat);
 int ScoreSituationToMask(const PlayState* play);
@@ -151,7 +151,7 @@ int DoublePlaysToMask(int doublePlays);
 int PitchRatingToMask(int rating);
 int BaseAreaToMask(const COORD3& point);
 int EntryPositionToMask(cPlayer* player, unsigned int inningLimit, unsigned int inning);
-int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int area, const cScene* scene,
+int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int area, const cTPScene* scene,
                      const COORD3* point1, const COORD3* point2, const COORD3* point3);
 
 #endif

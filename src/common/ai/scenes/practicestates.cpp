@@ -25,7 +25,7 @@ extern int lbl_8061CA18;
 // Starts the practice's scripts and, with two players side by side, splits the screen for them.
 class cPracticeStartState : public cSceneState {
 public:
-    cPracticeStartState(cScene* scene);
+    cPracticeStartState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
@@ -34,7 +34,7 @@ private:
     float mUnk1C; // 0x1C cleared on entry
 };
 
-cPracticeStartState::cPracticeStartState(cScene* scene)
+cPracticeStartState::cPracticeStartState(cTPScene* scene)
     : cSceneState(kStatePracticeStart, scene)
 {
 }
@@ -70,13 +70,13 @@ void cPracticeStartState::Leave()
 // Puts the players in place for the next pitch.
 class cPracticeSetUpPlayState : public cSceneState {
 public:
-    cPracticeSetUpPlayState(cScene* scene);
+    cPracticeSetUpPlayState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cPracticeSetUpPlayState::cPracticeSetUpPlayState(cScene* scene)
+cPracticeSetUpPlayState::cPracticeSetUpPlayState(cTPScene* scene)
     : cSceneState(kStatePracticeSetUpPlay, scene)
 {
 }
@@ -109,7 +109,7 @@ void cPracticeSetUpPlayState::Leave()
 // not leads to the next pitch after a pause.
 class cPracticeStartOfPlayState : public cSceneState {
 public:
-    cPracticeStartOfPlayState(cScene* scene);
+    cPracticeStartOfPlayState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
@@ -121,7 +121,7 @@ private:
     int mResultSettled;  // 0x28 the frames of the pause are being counted
 };
 
-cPracticeStartOfPlayState::cPracticeStartOfPlayState(cScene* scene)
+cPracticeStartOfPlayState::cPracticeStartOfPlayState(cTPScene* scene)
     : cSceneState(kStatePracticeStartOfPlay, scene)
 {
 }
@@ -234,7 +234,7 @@ void cPracticeStartOfPlayState::Leave()
 // Lets a play run until its result is clear, then ends it.
 class cPracticeLivePlayState : public cSceneState {
 public:
-    cPracticeLivePlayState(cScene* scene);
+    cPracticeLivePlayState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
@@ -243,7 +243,7 @@ private:
     int mFramesLeft; // 0x1C frames until the play is checked for its end
 };
 
-cPracticeLivePlayState::cPracticeLivePlayState(cScene* scene)
+cPracticeLivePlayState::cPracticeLivePlayState(cTPScene* scene)
     : cSceneState(kStatePracticeLivePlay, scene)
 {
 }
@@ -329,13 +329,13 @@ void cPracticeLivePlayState::Leave()
 // Puts the ball away and clears the play for the next one.
 class cPracticeEndOfPlayState : public cSceneState {
 public:
-    cPracticeEndOfPlayState(cScene* scene);
+    cPracticeEndOfPlayState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cPracticeEndOfPlayState::cPracticeEndOfPlayState(cScene* scene)
+cPracticeEndOfPlayState::cPracticeEndOfPlayState(cTPScene* scene)
     : cSceneState(kStatePracticeEndOfPlay, scene)
 {
 }
@@ -373,7 +373,7 @@ void cPracticeEndOfPlayState::Leave()
 // The practice is over: after two seconds its closing script runs, and the result screens follow.
 class cPracticeOverState : public cSceneState {
 public:
-    cPracticeOverState(cScene* scene);
+    cPracticeOverState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
@@ -383,7 +383,7 @@ private:
     int mScreensShown; // 0x20 the result screens are up
 };
 
-cPracticeOverState::cPracticeOverState(cScene* scene)
+cPracticeOverState::cPracticeOverState(cTPScene* scene)
     : cSceneState(kStatePracticeOver, scene)
 {
     mScreensShown = 0;
@@ -417,7 +417,7 @@ void cPracticeOverState::Leave()
 {
 }
 
-void AddPracticeStates(cScene* scene)
+void AddPracticeStates(cTPScene* scene)
 {
     scene->Append(new ((cMemHeap*)0) cPracticeStartState(scene));
     scene->Append(new ((cMemHeap*)0) cPracticeSetUpPlayState(scene));
@@ -428,7 +428,7 @@ void AddPracticeStates(cScene* scene)
 }
 
 // Leaves whatever step the practice was in without running its exit, and starts over.
-void ResetPracticeStates(cScene* scene)
+void ResetPracticeStates(cTPScene* scene)
 {
     scene->SetCurrent(0);
     scene->Select(kStatePracticeStart);

@@ -57,7 +57,7 @@ extern void (cLivePlayAI::*gPlayCoverage[70])();
 extern int gPlayOptions[70];
 
 // Starts with nobody on the ball.
-cLivePlayAI::cLivePlayAI(cScene* scene) : cDefensiveAlignments(scene), mBaseControls(scene)
+cLivePlayAI::cLivePlayAI(cTPScene* scene) : cDefensiveAlignments(scene), mBaseControls(scene)
 {
     Reset();
 }
@@ -79,13 +79,13 @@ void cLivePlayAI::Reset()
 }
 
 // Starts defensive input tracking with no active fielder or base control.
-cFielderAIUnkC4::cFielderAIUnkC4(cScene* scene)
+cFielderAIUnkC4::cFielderAIUnkC4(cTPScene* scene)
 {
     Reset(scene);
 }
 
 // Clears the defending side's previous input before processing the next assignment.
-void cFielderAIUnkC4::Reset(cScene* scene)
+void cFielderAIUnkC4::Reset(cTPScene* scene)
 {
     mScene = scene;
     mUnk4 = 0;

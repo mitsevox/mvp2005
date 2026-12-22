@@ -32,7 +32,7 @@ cTunables* cPitchChooser::Create() {
 int cPitchChooser::Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) {
     cPlayer* player = context->GetPlayer();
     int stretch = 0;
-    cScene* scene = ((cPlayerNode618*)player->mNodes618[0])->mScene;
+    cTPScene* scene = ((cPlayerNode618*)player->mNodes618[0])->mScene;
     if (scene->mMode == 1) {
         if (cPlayer::IsStretchSignature(player->mFixedPitchingSignature))
             stretch = 1;

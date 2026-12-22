@@ -29,13 +29,14 @@
 float ReadControllerAngle(int slot, int control);
 bool IsPadAngleWithinEighthTurn(float from, float to);
 bool IsPadAngleWithinTolerance(float from, float to, float tolerance);
-cPlayerAction* CreateTeleportAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
-cPlayerAction* CreateFlyBallBatterRoundAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
-cPlayerAction* CreateAdvanceAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
-cPlayerAction* CreateRetreatAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
-cPlayerAction* CreateLeadOffSecondaryAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
-cPlayerAction* CreateLeadOffRetreatAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
-cPlayerAction* CreateFlyBallAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
+cPlayerAction* CreateTeleportAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
+cPlayerAction* CreateFlyBallBatterRoundAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
+cPlayerAction* CreateAdvanceAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
+cPlayerAction* CreateRetreatAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
+cPlayerAction* CreateLeadOffSecondaryAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
+cPlayerAction* CreateLeadOffRetreatAction(cTPScene* scene, cPlayer* runner,
+                                          cRunnerCommand* command);
+cPlayerAction* CreateFlyBallAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
 
 extern "C" {
 float fn_80379F1C(const COORD3& from, const COORD3& to, const COORD3& point, COORD3& nearest);
@@ -77,7 +78,7 @@ static inline int Clamp(int value, int low, int high) {
 
 // The batting side's setting for how slowly its runners break for a steal, from none to half a
 // second.
-static inline float GetStealDelayTuning(cScene* scene, int cpuSelector, int userSelector) {
+static inline float GetStealDelayTuning(cTPScene* scene, int cpuSelector, int userSelector) {
     const float high = 0.5f;
     const float low = 0.0f;
     if (scene)
@@ -172,14 +173,14 @@ extern "C" void ConfigureRunnerBaseDirection(cActionGoalUnk2* goal, cPlayer* run
 }
 
 // An idle command leaves the runner's current action alone.
-extern "C" cPlayerAction* NoRunnerCommandAction(cScene*, cPlayer*, cRunnerCommand*)
+extern "C" cPlayerAction* NoRunnerCommandAction(cTPScene*, cPlayer*, cRunnerCommand*)
 {
     return 0;
 }
 
 // Puts the runner straight where the command says, standing: the batter in the box where their AI
 // says to stand and face, a runner at the command's point facing the next base.
-cPlayerAction* CreateTeleportAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateTeleportAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command)
 {
     runner->mInt30 = command->mBase;
     cPlayerAction* action = runner->TakePooledActions(1);
@@ -207,7 +208,7 @@ cPlayerAction* CreateTeleportAction(cScene* scene, cPlayer* runner, cRunnerComma
 }
 
 // Takes a single runner action for the command that selects animation key 10.
-extern "C" cPlayerAction* CreateRunnerActionWithKey10(cScene*, cPlayer* runner, cRunnerCommand* command)
+extern "C" cPlayerAction* CreateRunnerActionWithKey10(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(1);
     fn_80287DB8(action->StartStand(), 10);
@@ -218,7 +219,7 @@ extern "C" cPlayerAction* CreateRunnerActionWithKey10(cScene*, cPlayer* runner, 
 // Has the batter round the base they are running to on a fly ball, then stand and watch it: they run
 // to first if they are not there yet, turn towards the next base unless they are already near the
 // one asked for, and stand facing the ball.
-cPlayerAction* CreateFlyBallBatterRoundAction(cScene*, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateFlyBallBatterRoundAction(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
     int base = command->mBase;
     bool atBase = base == runner->mTargetBase;
@@ -256,7 +257,7 @@ cPlayerAction* CreateFlyBallBatterRoundAction(cScene*, cPlayer* runner, cRunnerC
 
 // Runs a runner through the bases up to the command's and round it, then brings them back to stand
 // on it: count more actions than that are taken from the pool.
-cPlayerAction* CreateRoundBaseAction(int count, cScene*, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateRoundBaseAction(int count, cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerPart58C& movement = *runner;
     int base = command->mBase;
@@ -306,7 +307,7 @@ cPlayerAction* CreateRoundBaseAction(int count, cScene*, cPlayer* runner, cRunne
 // Runs the runner up to the command's base, through any bases on the way. A runner already at it
 // just stands there, and one told to round it is handed to the function above. After the play is
 // over a runner coming home runs through the plate.
-cPlayerAction* CreateAdvanceAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateAdvanceAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* first;
     cPlayerAction* action;
@@ -381,7 +382,7 @@ cPlayerAction* CreateAdvanceAction(cScene* scene, cPlayer* runner, cRunnerComman
 
 // Walks the runner back after a foul ball, then stands them there: a runner to their base, the batter
 // to the box, where the batter's AI says to stand and face.
-cPlayerAction* CreateFoulBallAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateFoulBallAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* first = runner->TakePooledActions(2);
     cPlayerAction* action = first;
@@ -410,7 +411,7 @@ cPlayerAction* CreateFoulBallAction(cScene* scene, cPlayer* runner, cRunnerComma
 // Brings the runner back to the command's base, through any bases on the way; past first that is
 // the batter's box, where the batter's AI says to stand and face. A runner standing on the base they
 // are leaving does not have to run to it first.
-cPlayerAction* CreateRetreatAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateRetreatAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerPart58C& movement = *runner;
     int from = movement.mTargetBase;
@@ -482,7 +483,7 @@ cPlayerAction* CreateRetreatAction(cScene* scene, cPlayer* runner, cRunnerComman
 }
 
 // Takes a single action to follow the runner's destination base.
-extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cScene*, cPlayer* runner,
+extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cTPScene*, cPlayer* runner,
                                                           cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(1);
@@ -493,7 +494,7 @@ extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cScene*, cPlayer* runn
 
 // Puts the runner at the first lead before a pitch, standing at the command's point and facing the
 // base they are bound for. Does nothing when they stand within a foot of it already.
-cPlayerAction* CreateLeadOffInitialAction(cScene*, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateLeadOffInitialAction(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
     if (((cPlayerNode618*)runner->mNodes618[0])->mKindId &&
         FlatLengthSquared(Subtract(runner->GetPosition(), command->GetTarget())) < 144.0f)
@@ -510,7 +511,7 @@ cPlayerAction* CreateLeadOffInitialAction(cScene*, cPlayer* runner, cRunnerComma
 }
 
 // Takes the runner a few steps further from the base as the pitch is thrown, facing the next one.
-cPlayerAction* CreateLeadOffSecondaryAction(cScene*, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateLeadOffSecondaryAction(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
     int base = RunnerSlotToBase(runner->mSlot);
     int next = base + 1;
@@ -535,7 +536,7 @@ cPlayerAction* CreateLeadOffSecondaryAction(cScene*, cPlayer* runner, cRunnerCom
 
 // Walks the runner back to the command's point at the end of a pitch, facing the base they are bound
 // for.
-cPlayerAction* CreateLeadOffEndPitchAction(cScene*, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateLeadOffEndPitchAction(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(2);
     cActionGoal12* goal = fn_80289B14(action->StartGoal12(), command->GetTarget(), -1.0f);
@@ -550,7 +551,7 @@ cPlayerAction* CreateLeadOffEndPitchAction(cScene*, cPlayer* runner, cRunnerComm
 
 // Sends the runner back to the base from a lead: walking when the command says they have all the
 // time they need, else sliding or diving back, faster the closer the throw will be.
-cPlayerAction* CreateLeadOffRetreatAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateLeadOffRetreatAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* first;
     cPlayerAction* action;
@@ -592,7 +593,7 @@ cPlayerAction* CreateLeadOffRetreatAction(cScene* scene, cPlayer* runner, cRunne
 
 // Moves the runner a step further off the base, then stands them there, and tells the pitcher that
 // the lead has grown.
-cPlayerAction* CreateLeadOffAdvAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateLeadOffAdvAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(2);
     COORD3 destination = command->GetTarget();
@@ -609,7 +610,7 @@ cPlayerAction* CreateLeadOffAdvAction(cScene* scene, cPlayer* runner, cRunnerCom
 }
 
 // Moves the runner a step back towards the base, then stands them there.
-cPlayerAction* CreateLeadOffRetAction(cScene*, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateLeadOffRetAction(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(2);
     COORD3 destination = command->GetTarget();
@@ -625,7 +626,7 @@ cPlayerAction* CreateLeadOffRetAction(cScene*, cPlayer* runner, cRunnerCommand* 
 }
 
 // Keeps the current approach unless there is already an eligible action to follow.
-extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cScene*, cPlayer* runner,
+extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cTPScene*, cPlayer* runner,
                                                               cRunnerCommand* command)
 {
     cPlayerAction* action = 0;
@@ -640,7 +641,7 @@ extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cScene*, cPlayer* 
 // Has the runner wait part way to the next base while a fly ball is in the air: as far as they can
 // run in the time the command gives, up to 80 feet, or where they are when it gives none. They walk
 // there if they are not close already, then stand facing the ball.
-cPlayerAction* CreateFlyBallAction(cScene*, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateFlyBallAction(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
     float time = command->mUnk1C;
     cPlayerPart58C& movement = *runner;
@@ -681,7 +682,7 @@ cPlayerAction* CreateFlyBallAction(cScene*, cPlayer* runner, cRunnerCommand* com
     return first;
 }
 
-typedef cPlayerAction* (*cRunnerActionMaker)(cScene*, cPlayer*, cRunnerCommand*);
+typedef cPlayerAction* (*cRunnerActionMaker)(cTPScene*, cPlayer*, cRunnerCommand*);
 
 // The function that makes the action for each runner state.
 struct cRunnerActionEntry {
@@ -712,7 +713,7 @@ static int sRunnerActionsReady = 0;
 static cRunnerActionMaker sRunnerActionMakers[18];
 
 // Makes the action for a command, unless it has one. The table by state is filled on the first call.
-cPlayerAction* CreateRunnerCommandAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+cPlayerAction* CreateRunnerCommandAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command)
 {
     if (!sRunnerActionsReady) {
         sRunnerActionsReady = 1;
@@ -726,7 +727,7 @@ cPlayerAction* CreateRunnerCommandAction(cScene* scene, cPlayer* runner, cRunner
     return sRunnerActionMakers[command->mState](scene, runner, command);
 }
 
-cBaseSnapshot::cBaseSnapshot(cScene* scene, cRunnerAIPrivate* owner) {
+cBaseSnapshot::cBaseSnapshot(cTPScene* scene, cRunnerAIPrivate* owner) {
     mScene = scene;
     mOwner = owner;
     Reset();
@@ -839,7 +840,7 @@ bool IsBaseMove(int move) {
 }
 
 // Builds the parts of the private object and starts it afresh.
-cRunnerAIPrivate::cRunnerAIPrivate(cRunnerAI* owner, cAIManager* manager, cScene* scene)
+cRunnerAIPrivate::cRunnerAIPrivate(cRunnerAI* owner, cAIManager* manager, cTPScene* scene)
     : cRunnerFieldContext(scene, this), cBaseSnapshot(scene, this), mLeadTuning(this),
       mSteals(scene), mRunnerTable(scene) {
     mScene = scene;
@@ -2402,7 +2403,7 @@ bool cRunnerAIPrivate::IsRunnerExcludedFromBaseSearch(cPlayer* runner) {
     int state = movement.mInt44;
     if (state == 2)
         return true;
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     int outs = scene->mBackend->mGame.mState->mState.mOuts;
     if (outs > 2)
         return true;
@@ -3257,7 +3258,7 @@ void cInjuryChecks::AddByMove(cPlayer* runner) {
 }
 
 // Builds the private field estimates before there are any cached scene actors.
-cRunnerFieldContext::cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner) {
+cRunnerFieldContext::cRunnerFieldContext(cTPScene* scene, cRunnerAIPrivate* owner) {
     mScene = scene;
     mOwner = owner;
     mManager = 0;
@@ -3269,7 +3270,7 @@ cRunnerFieldContext::cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner)
 
 // Takes the current ball and AI pointers from the scene at the start of the play.
 void cRunnerFieldContext::RefreshScenePointers() {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     mBall = scene->mBall;
     mManager = scene->mUnk700;
     mRunnerAI = mManager->mRunnerAI;
@@ -3813,7 +3814,7 @@ bool cRunnerFieldContext::HasBallHandlerInSlots6To8() {
 }
 
 // Clears the batter-runner's record, which Reset leaves alone, and the runners'.
-cSteals::cSteals(cScene* scene) : mScene(scene), mAnyBroke(0) {
+cSteals::cSteals(cTPScene* scene) : mScene(scene), mAnyBroke(0) {
     mRecords[0].Clear();
     Reset();
 }

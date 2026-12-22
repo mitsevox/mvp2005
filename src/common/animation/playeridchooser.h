@@ -59,9 +59,9 @@ public:
     // Puts the entries tagged playerID in mMatches; returns how many.
     int FindMatches(int count, int playerID);
     // One of the count matches, at random.
-    cAnimAsset* PickMatch(cScene* scene, int count);
+    cAnimAsset* PickMatch(cTPScene* scene, int count);
     // One of the untagged entries at random, or any of the count when there are none.
-    cAnimAsset* PickDefault(cScene* scene, int count);
+    cAnimAsset* PickDefault(cTPScene* scene, int count);
 
     // "ICommonPlayerID".
     static const char* sName;

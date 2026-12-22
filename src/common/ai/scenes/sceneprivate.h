@@ -6,7 +6,7 @@
 #include "realcore/realmath.h"
 
 class cPlayer;
-class cScene;
+class cTPScene;
 
 // A scene actor and the art asset key used to order it.
 struct cSceneSortEntry {
@@ -18,7 +18,7 @@ struct cSceneSortEntry {
 // still in assembly.
 class cColliderManager : public cAnimClient {
 public:
-    cColliderManager(cScene* scene);
+    cColliderManager(cTPScene* scene);
     virtual ~cColliderManager();
     virtual void Slot17();
 
@@ -37,7 +37,7 @@ public:
 // The scene-owned replay state. In progress: only the fields used here are described.
 class cSceneReplay {
 public:
-    cSceneReplay(cScene* scene);
+    cSceneReplay(cTPScene* scene);
     virtual ~cSceneReplay();
 
     void Reset();
@@ -78,7 +78,7 @@ private:
     void DrawCameraMarker();
     void SetSpeed(float speed) { mSpeed = speed; }
 
-    cScene* mScene;        // 0x00 owns this replay state
+    cTPScene* mScene;      // 0x00 owns this replay state
     COORD3 mPosition;      // 0x04 replay position
     int mUnk10;            // 0x10 written by the camera update
     int mUnk14;            // 0x14 read by the camera update

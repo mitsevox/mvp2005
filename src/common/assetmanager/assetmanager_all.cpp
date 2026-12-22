@@ -1109,7 +1109,7 @@ ResourceArchiveRecord* FindArchiveRecordByEntryName(ResourceArchiveCache* cache,
 }
 
 // Initializes all three tracks and marks the previous time as unsampled.
-ResourcePoller::ResourcePoller(cScene* owner)
+ResourcePoller::ResourcePoller(cTPScene* owner)
 {
     mTracks[0].mFlags = 0;
     mTracks[1].mFlags = 0;
@@ -1126,7 +1126,7 @@ ResourcePoller::ResourcePoller(cScene* owner)
 }
 
 // Creates the poller on the first request and retains it for subsequent requests.
-ResourcePoller* GetResourcePoller(cScene* scene)
+ResourcePoller* GetResourcePoller(cTPScene* scene)
 {
     if (!lbl_8061EAE4)
         lbl_8061EAE4 = new ((cMemHeap*)0x400) ResourcePoller(scene);

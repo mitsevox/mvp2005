@@ -26,7 +26,7 @@ extern "C" void fn_801BDB84(cUmpireDecision* decision, cBallActor* ball, int rul
 bool IsOutsideFoulLines(const COORD3& position);
 
 // Associates the decision with the scene and starts without a call.
-cUmpireDecision::cUmpireDecision(cScene* scene, cUmpireAI* umpire) {
+cUmpireDecision::cUmpireDecision(cTPScene* scene, cUmpireAI* umpire) {
     mScene = scene;
     mUmpire = umpire;
     Reset();
@@ -68,7 +68,7 @@ bool cUmpireDecision::IsRulingStateTwo() {
 }
 
 // Connects the umpire role to the scene and gives it separate decision and signal helpers.
-cUmpireAI::cUmpireAI(cAIManager* manager, cScene* scene) {
+cUmpireAI::cUmpireAI(cAIManager* manager, cTPScene* scene) {
     mManager = manager;
     mScene = scene;
     mDecision = new (0) cUmpireDecision(scene, this);
@@ -399,7 +399,7 @@ bool IsOutsideUmpireFieldBounds(const COORD3& position) {
 }
 
 // Keeps the scene used to resolve umpire actors and the AI used for their rulings.
-cUmpireSignals::cUmpireSignals(cScene* scene, cUmpireAI* umpire) {
+cUmpireSignals::cUmpireSignals(cTPScene* scene, cUmpireAI* umpire) {
     mScene = scene;
     mUmpire = umpire;
 }

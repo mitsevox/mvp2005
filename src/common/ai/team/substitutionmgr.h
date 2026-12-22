@@ -11,7 +11,7 @@ class cPlayer;
 // 0x8065FD10 vtable and the two manager constructors that build this base.
 class cSubstitutionMgr : public cTeamAI {
 public:
-    cSubstitutionMgr(cAIManager* manager, cScene* scene);
+    cSubstitutionMgr(cAIManager* manager, cTPScene* scene);
     virtual ~cSubstitutionMgr();
 
     void Init();
@@ -71,7 +71,7 @@ extern "C" void fn_801B25E4(cSubstitutionMgr* manager, int side);
 // The two observed lineup positions sit at the end of the allocation made at 0x8017A5CC.
 class cOffSubstitutionMgr : public cSubstitutionMgr {
 public:
-    cOffSubstitutionMgr(cAIManager* manager, cScene* scene);
+    cOffSubstitutionMgr(cAIManager* manager, cTPScene* scene);
     virtual ~cOffSubstitutionMgr();
 
     void Init();

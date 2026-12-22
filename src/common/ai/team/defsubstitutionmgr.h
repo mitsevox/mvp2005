@@ -44,7 +44,7 @@ private:
 // In progress: some lineup fields still belong to the shared base's unknown layout.
 class cDefSubstitutionMgr : public cSubstitutionMgr {
 public:
-    cDefSubstitutionMgr(cAIManager* manager, cScene* scene);
+    cDefSubstitutionMgr(cAIManager* manager, cTPScene* scene);
     virtual ~cDefSubstitutionMgr();
 
     void Init();

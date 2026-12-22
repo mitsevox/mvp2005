@@ -1,4 +1,4 @@
-# cScene::LoadDebugPitcher (0x801A57C8)
+# cTPScene::LoadDebugPitcher (0x801A57C8)
 
 Puts the programmer's own pitcher on the mound of a debug scenario. **Committed: 83.16883% (objdiff),
 50.7% by `trial.py`**, 73 instructions of 77. The calls, their order and the strings are the

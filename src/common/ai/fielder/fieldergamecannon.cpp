@@ -34,7 +34,7 @@ static inline COORD4 MakeCoords(float x, float y, float z, float w)
     return v;
 }
 
-cThrowTargets::cThrowTargets(cScene* scene) : cAnimClient(scene)
+cThrowTargets::cThrowTargets(cTPScene* scene) : cAnimClient(scene)
 {
     mScene = scene;
     Reset();
@@ -174,7 +174,7 @@ COORD3 cThrowTargets::GetTargetForBase(int base)
     return mTargets[target].mPosition;
 }
 
-cFielderGameCannon::cFielderGameCannon(cScene* scene) : cAnimClient(scene)
+cFielderGameCannon::cFielderGameCannon(cTPScene* scene) : cAnimClient(scene)
 {
     mScene = scene;
     Reset();

@@ -154,7 +154,7 @@ inline void cFielderCommand::Reset()
 }
 
 // Builds the actions for a command, from the table of creators by command code.
-cPlayerAction* CreateFielderAction(cScene* scene, cPlayer* fielder, cFielderCommand* command);
+cPlayerAction* CreateFielderAction(cTPScene* scene, cPlayer* fielder, cFielderCommand* command);
 
 // Whether the player catches the ball within a frame.
 bool IsCatchDue(cPlayer* player);
@@ -182,7 +182,7 @@ struct cFielderCommandSet {
 // parts of the selection lists are unmodeled.
 class cFielderAIPrivate : public cLivePlayAI, public PickoffPlan, public FielderReadyStances {
 public:
-    cFielderAIPrivate(cScene* scene, cFielderAI* owner);
+    cFielderAIPrivate(cTPScene* scene, cFielderAI* owner);
 
     void Reset();
     void ResetForPlay();

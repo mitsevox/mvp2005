@@ -1,4 +1,4 @@
-# RollReach__9cMoveGoalP7cPlayerP6cScene (0x8028D0EC)
+# RollReach__9cMoveGoalP7cPlayerP8cTPScene (0x8028D0EC)
 
 Retail converts the ball's holder to its player context, derives an affine threshold from the
 returned player's +0x540 float, then compares an unsigned random draw normalized by 1,000,000.

@@ -199,7 +199,7 @@ static float SnapToRange(float value, float min, float max) {
 // True when the ball is farther than the player from the camera of the layer being drawn.
 int cLinearChooser::IsPlayerCloser(cChooseContext* context) {
     cPlayer* player = context->GetPlayer();
-    cScene* scene = player->mScene;
+    cTPScene* scene = player->mScene;
     cCameraView* camera = scene->mDrawnLayer->mCameraView;
     COORD3 from = scene->mBall->mPosition;
     float ballDistance = Length(Subtract(from, camera->mPosition));

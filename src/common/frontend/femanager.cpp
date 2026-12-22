@@ -62,7 +62,7 @@ extern "C" int fn_80580140();
 extern "C" int fn_805806CC();
 extern "C" int fn_80580C50();
 
-cScene* GetSceneAt(unsigned int slot);
+cTPScene* GetSceneAt(unsigned int slot);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_800E1EF8();
 
@@ -454,7 +454,7 @@ void cFEManager::Init(int gameState)
     lbl_8061FEDC->Unk80316B8C(3);
     mUnkC0 = !mInGame;
     SetUnk8061AC54(2);
-    cScene* scene = gFirstGameLoop->GetScene(0);
+    cTPScene* scene = gFirstGameLoop->GetScene(0);
     if (scene
         && (scene->GetMode() == 5 || scene->GetMode() == 6
             || (scene->GetMode() == 4 && !scene->mBackend->mSettings->mIsDemo))) {
@@ -612,7 +612,7 @@ void cFEManager::Update()
     bool cameraActive = false;
     bool sceneAsks = false;
     if (mInGame) {
-        cScene* scene = gFirstGameLoop->GetScene(0);
+        cTPScene* scene = gFirstGameLoop->GetScene(0);
         if (scene) {
             if (scene->GetLayerCamera(1)->Slot9())
                 cameraActive = true;

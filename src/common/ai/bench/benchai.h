@@ -4,7 +4,7 @@
 #include "common/ai/general/aibase.h"
 
 class cPlayer;
-class cScene;
+class cTPScene;
 struct TimelineEvent;
 
 // In progress: one of the two team records constructed at +0xC of the bench AI. The name
@@ -12,7 +12,7 @@ struct TimelineEvent;
 class cBenchTeam {
 public:
     cBenchTeam();
-    void Init(int side, cScene* scene);
+    void Init(int side, cTPScene* scene);
     void Clear();
     void Reset();
     bool HasPlayerID(cPlayer* player);
@@ -35,7 +35,7 @@ public:
     cPlayer* mPlayers[8];  // 0x00 bench actor slots; slot zero is assigned separately
     int mPlayerIDs[25];    // 0x20 roster identifiers considered for the bench
     int mSide;             // 0x84 scene team index
-    cScene* mScene;        // 0x88 scene supplying the roster and actors
+    cTPScene* mScene;      // 0x88 scene supplying the roster and actors
     int mUnk8C;            // 0x8C set by a scene request, purpose unresolved
     int mUnk90;            // 0x90 set from team state, purpose unresolved
 };
@@ -45,13 +45,13 @@ public:
 class cBenchPlayer {
 public:
     cBenchPlayer();
-    void Init(int side, cScene* scene);
+    void Init(int side, cTPScene* scene);
     void Reset();
     void OnReset();
 
     cPlayer* mPlayer;  // 0x00 the actor updated by the role-change handlers
     int mSide;         // 0x04 scene team index
-    cScene* mScene;    // 0x08 scene used to locate the actor's setup
+    cTPScene* mScene;  // 0x08 scene used to locate the actor's setup
 };
 
 // In progress: the bench AI, inferred from benchai.cpp, the 0x8065FBC8 role vtable and
@@ -59,7 +59,7 @@ public:
 class cBenchAI : public cAIBase {
 public:
     void EnterGame();
-    cBenchAI(cAIManager* manager, cScene* scene);
+    cBenchAI(cAIManager* manager, cTPScene* scene);
     virtual ~cBenchAI();
 
     void RefreshBench();
@@ -80,7 +80,7 @@ public:
     int GetPlacementFlag(int side);
 
     char mPad4[4];                 // 0x04 AI manager link is unmodeled here
-    cScene* mScene;                // 0x08 scene supplying the batting side
+    cTPScene* mScene;              // 0x08 scene supplying the batting side
     cBenchTeam mTeams[2];           // 0x0C one bench group per side
     cBenchPlayer mBenchPlayers[2];  // 0x134 one other role record per side
     int mEnabled;                  // 0x14C enables the roster/actor refresh callbacks

@@ -11,7 +11,7 @@
 #include "realcore/realmath.h"
 
 class cPickoffThrowEvent;
-class cScene;
+class cTPScene;
 class cPlayer;
 class cPlayerAction;
 class cAIManager;
@@ -40,7 +40,7 @@ public:
     void Unk801D7A5C(int key, COORD2 a, COORD2 b);
     void Unk801D7A88(int key, COORD2* a, COORD2* b);
     void Unk801D7AB4(int key, int value);
-    void SetUpZones(cScene* scene);
+    void SetUpZones(cTPScene* scene);
 
     void SetUnk24(int i, int value) {
         mUnk24[i] = value;
@@ -100,7 +100,7 @@ struct cBatterAIUnkPair {
 // ours; what the words still named by offset mean is not yet read.
 class cBatterAIUnkE0 {
 public:
-    cScene* mScene;     // 0x00
+    cTPScene* mScene;   // 0x00
     int mUnk4;          // 0x04 Unk801D7FD8 sets 6; Unk801D801C sets its argument
     int mSacrificeBunt; // 0x08 1 for a bunt with a runner on and fewer than two out
     int mSacrificeFly;  // 0x0C 1 for a deep fly ball caught with a runner on third
@@ -116,7 +116,7 @@ public:
     int mUnk34;         // 0x34 Unk801D7FCC clears it
     int mUnk38;         // 0x38
 
-    cBatterAIUnkE0(cScene* scene);
+    cBatterAIUnkE0(cTPScene* scene);
     void Unk801D7FC8();
     void Unk801D7FCC();
     void Unk801D7FD8();
@@ -380,7 +380,7 @@ public:
     float mPitchContact;    // 0x1FC the batter's ability against this pitch, the ContactAttr4Pitch
                             //       factor
     int mUnk200;            // 0x200 mSwing's result, kept after the swing is cleared
-    cScene* mScene;         // 0x204
+    cTPScene* mScene;       // 0x204
     int mState;             // 0x208 Init sets 10
     cBatterAICPU mCPU;      // 0x20C
     int mUnk288;            // 0x288 a code UpdateState acts on in state 4
@@ -390,7 +390,7 @@ public:
     cBatterAIUnkPoints mUnk29C[3]; // 0x29C
 
     virtual void EnterGame();
-    cBatterAI(cAIManager* manager, cScene* scene);
+    cBatterAI(cAIManager* manager, cTPScene* scene);
     virtual ~cBatterAI();
 
     void Reset();
