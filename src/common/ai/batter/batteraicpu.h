@@ -117,6 +117,11 @@ public:
     void Unk801D5D00();     // not yet read
     void ResetExpectedPitchSpeed();
     void MaybeDelayNextSwing(int running, int value);
+    float GetSwingChance(const COORD2& point);
+    bool DecideToSwing();
+    float Unk801D1994(const COORD2& point);
+    float Unk801D15C0(const COORD2& point);
+    void Unk801D0C38(COORD2* target, COORD2* expected);
     int IsPitchAccuracyLow();
     bool IsPitchTargetNearCenter();
     void CheckPitchFlightTime();
@@ -186,7 +191,7 @@ public:
     virtual cTunables* Create();
     virtual void Slot8();
 
-    // The record named by sNameHash.
+    // The batter's record.
     static cBatterTunable* Get();
 
     float ContactQualityWeight(int i);
@@ -201,8 +206,6 @@ public:
     float BallSpeedTotal();
 
     static const char* sClassName;
-    // HashString of the record's name, which Get finds it by.
-    static unsigned int sNameHash;
 };
 
 #endif

@@ -4,6 +4,7 @@
 class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class DatabaseNodeTreeOwner;
+class DatabaseWeightCollection;
 struct DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
 class cHashTable;
@@ -652,6 +653,8 @@ public:
         cDatabaseIndex* mTailIndex;
     };
 
+    DatabaseWeightCollection* GetWeightCollection() { return mWeightCollection; }
+
 private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
@@ -674,7 +677,8 @@ private:
     DatabaseCompactRows* mCompactRows; // 0x20
     char mUnknown024[4]; // Unresolved word before the scalar store.
     DatabaseScalarStore* mScalarStore; // 0x28
-    char mUnknown02C[0xC]; // Unresolved fields before the payload descriptor.
+    char mUnknown02C[8]; // Unresolved fields before the weight collection.
+    DatabaseWeightCollection* mWeightCollection; // 0x34
     DatabaseIndexedDescriptorView mPayloadTable; // 0x38
     cDatabaseIndex* mSecondaryPayloadIndex; // 0x44
     DatabasePayloadStore* mPayloadStore;   // 0x48

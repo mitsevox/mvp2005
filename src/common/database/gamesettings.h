@@ -57,7 +57,9 @@ public:
                          //       +0x0C)
     char mPad024[4];     // 0x024 layout unknown
     int mFieldingErrors; // 0x028 fielders can misplay the ball
-    char mPad02C[0xF4];  // 0x02C layout unknown
+    char mPad02C[0x40];  // 0x02C layout unknown
+    int mControllerSlots[2]; // 0x06C the controller that plays each team, or -1
+    char mPad074[0xAC];  // 0x074 layout unknown
     int mAutoSkipScripts; // 0x120 scripts skip themselves when their time runs out
     char mPad124[0xD0];  // 0x124 layout unknown
     int mUseRatingBoost; // 0x1F4 whether a game may raise or lower the clubs' ratings
