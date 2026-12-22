@@ -10,13 +10,6 @@
 static const unsigned int kCameraBasicTypeId = 0xB38E54D3;
 extern unsigned int lbl_8061EDB8;
 
-inline COORD3& operator*=(COORD3& v, float s) {
-    v.x *= s;
-    v.y *= s;
-    v.z *= s;
-    return v;
-}
-
 class cCameraView;
 
 // Common camera tuning record. In progress: the base table is at 0x806646F0.
@@ -44,7 +37,8 @@ public:
                             bool snap) = 0;
     virtual void DampAngles(const COORD3& last, COORD3* angles, float* scale, float lastScale,
                             float time) = 0;
-    // What the camera looks at, a place in the list of objects.
+    // What the camera is about, a place in the list of objects: what it looks at, or what its pole
+    // stands at.
     virtual int GetTargetObject() = 0;
     // Places a view by these settings.
     virtual void PlaceView(int track, cCameraView* view, float time, bool snap, bool isNew);

@@ -121,10 +121,10 @@ void cCameraView::DrawDebug() {
         mTunables->DrawDebug(this);
 }
 
-// The field slot of each object a camera can look at, or -1.
+// The field slot of each object a camera can look at or stand by, or -1.
 extern int lbl_8061ECAC[];
 
-// The slot of the player the view looks at, or -1.
+// The slot of the player that the view's settings are about, or -1.
 int cCameraView::GetTargetSlot() {
     int slot = -1;
     if (mTunables) {
@@ -395,7 +395,7 @@ cTunables* cCameraPole::Create() {
 // Turns the lengths, which are set in feet, into inches.
 void cCameraPole::Slot8() {
     mPoleLength *= 12.0f;
-    mOffset *= 12.0f;
+    ScaleBy(mOffset, 12.0f);
     mMinLength *= 12.0f;
     mMaxLength *= 12.0f;
     mRelativeDomain *= 12.0f;
@@ -435,7 +435,7 @@ void cRunnerCam::DrawDebug(cCameraView*) {}
 
 // Turns the offset, which is set in feet, into inches.
 void cRunnerCam::Slot8() {
-    mOffsetPos *= 12.0f;
+    ScaleBy(mOffsetPos, 12.0f);
 }
 
 // Registers this record's position, damping, rotation, and field of view.
@@ -474,7 +474,7 @@ void cRunnerCam::FindPosition(int, COORD3* position, cCameraView* view, bool) {
     *position = Add(place, mOffsetPos);
 }
 
-// Takes the camera a part of the way to the place it goes to.
+// Takes the camera past the place it goes to, by a part of the way there.
 void cRunnerCam::DampPosition(const COORD3& last, COORD3* position, float) {
     COORD3 move = Subtract(*position, last);
     AddTo(*position, Scale(move, mPosDamp));

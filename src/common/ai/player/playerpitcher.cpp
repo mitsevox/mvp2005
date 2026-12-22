@@ -5,7 +5,6 @@
 #include "common/ai/general/gameevent.h"
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runnerai.h"
-#include "common/ai/runner/runneraiprivate.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/chooser.h"

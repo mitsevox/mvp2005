@@ -11,8 +11,8 @@
 // The hash of the name of one of the pitchers' animations; the name itself is not known.
 #define EXTREME_INJURY_ANIM 0x559BE1
 
-// The injuries each event can cause, by number: the minor ones, then the major ones. A row ends at
-// its first zero, or after ten.
+// The injuries each event can cause, by number: the minor ones, then the major ones. A 0 is an
+// empty place, which the roll leaves out.
 int gMinorInjuries[NUM_INJURIES][10] = {
     { 1, 16, 2, 3, 17, 19, 18, 21 },
     { 17, 19, 18, 21, 1, 2, 3 },
