@@ -394,8 +394,8 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store", "-ffast-math"]
 # inlining does) has them there in the original, and at -O2 none does; the functions measured before
 # that at -O2 give the same bytes (docs/compiler.md "EAGL").
 cflags_eagl = ["-O3", "-G0"]
-# EAGLAnim, EAGL's animation library (eagl/Unk803BD944.cpp), measures at -O2: 148 of its functions
-# are exact there and 118 at -O3 (docs/compiler.md "EAGL").
+# EAGLAnim, EAGL's animation library (eagl/Unk803BD944.cpp), measures at -O2: 187 of its functions
+# are exact there and 152 at -O3 (docs/compiler.md "EAGL").
 cflags_eaglanim = ["-O2", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
@@ -726,17 +726,17 @@ config.libs = [
             Object(NonMatching, "eagl/rendercontext.cpp"),
             GameObject(Matching, "eagl/rendercontext_cmn.cpp"),
             GameObject(Matching, "eagl/rendermethod.cpp"),
-            Object(NonMatching, "eagl/state.cpp"),
+            GameObject(Matching, "eagl/state.cpp"),
             GameObject(Matching, "eagl/tar.cpp"),
             GameObject(Matching, "eagl/tevstage.cpp"),
-            GameObject(NonMatching, "eagl/transform.cpp"),
+            GameObject(Matching, "eagl/transform.cpp"),
             GameObject(Matching, "eagl/texturerc.cpp"),
             GameObject(Matching, "eagl/texturerc_cmn.cpp"),
             GameObject(Matching, "eagl/viewport.cpp"),
             GameObject(Matching, "eagl/viewport_cmn.cpp"),
             Object(NonMatching, "eagl/profiler_cmn.cpp"),
             Object(NonMatching, "eagl/fonteagl.cpp"),
-            Object(NonMatching, "eagl/irradiance.cpp"),
+            GameObject(Matching, "eagl/irradiance.cpp"),
             GameObject(Matching, "eagl/singledraw.cpp"),
             GameObject(Matching, "eagl/conspool.cpp"),
             GameObject(Matching, "eagl/printmessage.cpp"),
@@ -749,9 +749,9 @@ config.libs = [
             Object(NonMatching, "eagl/Unk803D7868.cpp"),
             GameObject(Matching, "eagl/pcode.cpp"),
             GameObject(Matching, "eagl/base.cpp"),
-            Object(NonMatching, "eagl/Unk803EA338.s"),
+            Object(Matching, "eagl/Unk803EA338.s"),
             GameObject(Matching, "eagl/SingleDrawTexture.cpp"),
-            Object(NonMatching, "eagl/SkinGenerateMatrices.cpp"),
+            Object(Matching, "eagl/SkinGenerateMatrices.s"),
             EaglAnimObject(NonMatching, "eagl/Unk803BD944.cpp"),
             GameObject(Matching, "rendermethods/MVPTextureAnimationAdd.cpp"),
             GameObject(Matching, "rendermethods/MVPFieldTextureAnimationAdd.cpp"),
