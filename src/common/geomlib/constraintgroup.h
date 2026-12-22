@@ -6,6 +6,12 @@
 
 #include "common/geomlib/geom.h"
 
+// This header's path in the asserts below: with the drive in the game's code, without it in the
+// library's own (geomray.h).
+#ifndef CONSTRAINTGROUP_PATH
+#define CONSTRAINTGROUP_PATH "C:/mvp2004/source/common/geomlib/constraintgroup.h"
+#endif
+
 // The results of a round of intersection tests: the tests add what they find.
 struct GeomIntersectionList {
     GeomIntersection* mHead;  // 0x00 the first result
@@ -21,7 +27,7 @@ struct GeomIntersectionList {
 
     // Puts a filled-in result in the list, before the first one farther away.
     void Add(GeomIntersection* result) {
-#line 114 "/mvp2004/source/common/geomlib/constraintgroup.h"
+#line 114 CONSTRAINTGROUP_PATH
         GEOM_ASSERT(result != 0);
         GEOM_ASSERT(result->mMaterialA != 0);
         GEOM_ASSERT(result->mMaterialB != 0);

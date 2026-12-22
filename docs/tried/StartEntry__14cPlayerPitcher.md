@@ -15,4 +15,5 @@ r11 here.
 | the counter first | 9 / 9 | 77.8%, but the zero and its store move to the top |
 | a local for the scene, game, roster or roster state, counter first | 9 / 9 | 77.8%, the zero in r0 and its store too early |
 | a copy of the roster state | 35 / 9 | 31.8% |
+| the inning capped by `Min(inning, 0)`, read twice, for the counter | 9 / 9 | 77.8%, the closest of the forms generated on 2026-12-22 |
 | SetEntryInning by reference | 12 / 9 | 66.7% |
