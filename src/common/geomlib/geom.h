@@ -82,8 +82,8 @@ inline float& GeomMaterial::Unk20() { return mUnk20; }
 extern GeomMaterial gMaterials[3];
 // Set when GeomGetMaterial has set the materials up.
 extern int gMaterialsReady;
-// What a new shape's mUserValue starts as.
-extern int gGeomDefaultUserValue;
+// The name a new shape starts with, "unnamed".
+extern const char* gGeomDefaultName;
 
 // GeomLib's vector maths on realmath's plain COORD4 and COORD3 structs. All names here are ours
 // (T4): everything inlines, no v4 function is linked in MVP or the FIFA 2005 map, and the
@@ -146,6 +146,9 @@ inline float& v4comp(COORD4& v, int i) {
 // Row i of m.
 inline COORD3& m3row(MATRIX3& m, int i) {
     return ((COORD3*)m.m33)[i];
+}
+inline const COORD3& m3row(const MATRIX3& m, int i) {
+    return ((const COORD3*)m.m33)[i];
 }
 
 // Copies v into *r component by component (lfs/stfs, never a block of words) and returns *r.
@@ -367,8 +370,8 @@ struct GeomPlane {
     GeomPlane(float a, float b, float c, float d) {
         Set(a, b, c, d);
     }
-    // Sets the four coefficients. Defined out of line (0x8035F4A4).
-    void Set(float a, float b, float c, float d);
+    // Sets the four coefficients and returns the plane. Defined out of line (0x8035F4A4).
+    GeomPlane& Set(float a, float b, float c, float d);
     GeomPlane& operator=(const GeomPlane& plane);
 };
 
@@ -384,9 +387,10 @@ inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
 
 // The plane's normal (a, b, c) times m, the normal a row vector.
 inline GeomVec3 v3mult(const GeomPlane& plane, const MATRIX3& m) {
-    return GeomVec3(m.m33[0][0] * plane.a + m.m33[1][0] * plane.b + m.m33[2][0] * plane.c,
-                    m.m33[0][1] * plane.a + m.m33[1][1] * plane.b + m.m33[2][1] * plane.c,
-                    m.m33[0][2] * plane.a + m.m33[1][2] * plane.b + m.m33[2][2] * plane.c);
+    const COORD3* rows = &m3row(m, 0);
+    return GeomVec3(rows[0].x * plane.a + rows[1].x * plane.b + rows[2].x * plane.c,
+                    rows[0].y * plane.a + rows[1].y * plane.b + rows[2].y * plane.c,
+                    rows[0].z * plane.a + rows[1].z * plane.b + rows[2].z * plane.c);
 }
 
 // The plane's normal turned by m, the normal a row vector.
@@ -506,7 +510,7 @@ public:
     unsigned char mFirstTransform;  // 0x02 1 until the first Transform (GeomObb's sets no motion then)
     unsigned char mPrepared;  // 0x03 0 after Transform; set by Prepare
     Geom* mParent;            // 0x04 the shape holding this one (a group, skeleton or sphere mesh), or NULL
-    int mUserValue;           // 0x08 gGeomDefaultUserValue when built, copied by CopyProperties
+    const char* mName;        // 0x08 gGeomDefaultName until the shape file names it
     GeomMaterial* mMaterial;  // 0x0C the default material when built
     GeomBox mLocalBounds;     // 0x10 the box around the shape in its own space
     GeomBox mBounds;          // 0x30 the box around the shape, recomputed by Transform
@@ -515,7 +519,7 @@ public:
 
     Geom() {
         Parent() = 0;
-        UserValue() = gGeomDefaultUserValue;
+        Name() = gGeomDefaultName;
         UserTag() = 0;
         mPrepared = 0;
         Material() = gMaterials;
@@ -535,7 +539,7 @@ public:
     virtual void Transform(const MATRIX4* matrix, bool keepPrevious) = 0;
 
     Geom*& Parent();
-    int& UserValue();
+    const char*& Name();
     unsigned char& UserTag();
     GeomMaterial*& Material();
     GeomBox& LocalBounds();
@@ -551,7 +555,7 @@ public:
 };
 
 inline Geom*& Geom::Parent() { return mParent; }
-inline int& Geom::UserValue() { return mUserValue; }
+inline const char*& Geom::Name() { return mName; }
 inline unsigned char& Geom::UserTag() { return mUserTag; }
 inline GeomMaterial*& Geom::Material() { return mMaterial; }
 inline GeomBox& Geom::LocalBounds() { return mLocalBounds; }

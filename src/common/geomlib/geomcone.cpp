@@ -10,10 +10,10 @@
 GeomCone::~GeomCone() {
 }
 
-// Gives both end spheres this cone's user value and material.
+// Gives both end spheres this cone's name and material.
 void GeomCone::CopySphereProperties() {
     for (int i = 0; i < 2; i++) {
-        mSpheres[i].UserValue() = UserValue();
+        mSpheres[i].Name() = Name();
         mSpheres[i].Material() = Material();
     }
 }
