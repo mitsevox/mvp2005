@@ -5,6 +5,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "gc/exception/gameloop.h"
+#include "unk/screeneffects.h"
 
 // The controls read while a script plays.
 enum {
@@ -13,10 +14,6 @@ enum {
     CONTROL_SWING = 0xB8
 };
 
-class cPresentationTransition;
-
-extern "C" cPresentationTransition* fn_8031C6A8();
-extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
 void AdvanceControllerSamplesWithoutInput();
 
 // Lets the controllers skip the scripts of one scene.
@@ -41,7 +38,7 @@ void cScriptInput::ClientSlot5()
         }
         if (skip && mScene->GetLayerPlayback(cTPScene::kMainLayer)->GetPlaybackActive() &&
             !mScene->GetLayerPlayback(cTPScene::kMainLayer)->mQueue.HasLists())
-            fn_8031C6C0(fn_8031C6A8(), 1, 12, 0);
+            cPresentationTransition::Get()->Start(ttCrossFade, 12, 0);
         if (side != NUM_TEAM_SIDES)
             mScene->mUnk700->StartArgument(side, 0);
     }

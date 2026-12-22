@@ -7,7 +7,7 @@
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
 
-struct SHAPE;
+namespace EAGL { class TAR; }
 
 // A rectangle of one colour, with or without a border of another. Both are drawn by stretching a
 // texture of a single white area.
@@ -35,7 +35,7 @@ private:
     int mBorderHeight;        // 0x64 how thick the border is above and below
     int mBorderWidth;         // 0x68 and at the sides
     float mFullAlpha;         // 0x6C
-    SHAPE* mImage;            // 0x70
+    EAGL::TAR* mImage;        // 0x70
     COORD4 mImageArea;        // 0x74 the part of the texture that is drawn
 };
 
