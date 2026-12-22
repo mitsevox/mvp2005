@@ -5,8 +5,7 @@
 
 class cPlayer;
 class cScene;
-// Argument state passed by the AI manager from its +0x3E8 record.
-struct cManagerArgumentContext;
+struct TimelineEvent;
 
 // In progress: one of the two team records constructed at +0xC of the bench AI. The name
 // is inferred from the use of this 0x94-byte record with one scene team per side.
@@ -59,7 +58,8 @@ public:
 // two independent per-side record arrays built by the constructor at 0x80178A98.
 class cBenchAI : public cAIBase {
 public:
-    void Update();
+    void EnterGame();
+    cBenchAI(cAIManager* manager, cScene* scene);
     virtual ~cBenchAI();
 
     void RefreshBench();
@@ -75,7 +75,7 @@ public:
     void AssignOnDeckBatter(cPlayer* player);
     void ReleaseOnDeckBatter();
     int ApplyArgumentRatingAdjustment(unsigned int side, float argumentValue,
-                                      cManagerArgumentContext* context);
+                                      TimelineEvent* call);
     void RequestPlacementUpdate(int side);
     int GetPlacementFlag(int side);
 

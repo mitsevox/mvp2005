@@ -56,10 +56,7 @@ extern "C" {
 // Reads where a node of the player's animation is and how it is turned.
 int fn_80389B34(cLibNode* node, int nodeIndex, COORD3* position, MATRIX3* rotation, COORD4* quat,
                 int kind);
-void fn_8017B1A4(cAIManager* manager);
 void fn_802D7B88(int controller, int kind, int frames, float strength);
-// The batter goes for the pitcher; the umpire is told.
-void fn_8017C864(cAIManager* manager);
 void InstallOwnedAction(cPlayerAction* action);
 void ReturnOwnedActionChain(cPlayerAction* action);
 // Drops the bat's broken pieces: from the hands' end, along the bat, for a left-handed batter or
@@ -93,7 +90,7 @@ extern float lbl_806203C4;    // editable speed, mph
 extern COORD3 lbl_80691AF4;   // spin
 extern int lbl_806203C8;      // use the contact point below
 extern COORD3 lbl_806203CC;   // contact point
-extern int lbl_80691CA4;      // vary the override: 1 at random, 2 step by step
+extern int gDebugHitVariance; // vary the override: 1 at random, 2 step by step
 extern float lbl_806203DC;    // how far it varies the left/right angle, degrees
 extern float lbl_806203E0;    // the up/down angle, degrees
 extern float lbl_806203E4;    // the speed, mph
@@ -131,8 +128,8 @@ void cBatterAI::Reset() {
     Init();
 }
 
-// Passes the manager's refresh of every role's AI on to the CPU batter.
-void cBatterAI::Update() {
+// Gives the CPU batter a first update when the game is entered.
+void cBatterAI::EnterGame() {
     mCPU.Update();
 }
 
@@ -157,7 +154,7 @@ void cBatterAI::SetUpCurrentBatter() {
         batter = mScene->GetCurrentBatter();
         if (batter->mSlot != 9) {
             mScene->AssignPlayerSlot(batter, 9);
-            fn_8017B1A4(mAIManager);
+            mAIManager->OnBatterChange();
         }
     }
     if (batter)
@@ -181,8 +178,8 @@ void cBatterAI::OnPitchCountdownStarted() {
         SetUpBatter(batter);
 }
 
-// The manager's event 0x8017B4A0: waits 2 seconds in state 7.
-void cBatterAI::OnEvent8017B4A0(int unused) {
+// The pitcher has thrown to a base: waits 2 seconds in state 7.
+void cBatterAI::OnPickoffThrow(const cPickoffThrowEvent*) {
     StartWait(2.0f);
 }
 
@@ -616,7 +613,7 @@ void cBatterAI::UpdateState() {
         break;
     case 8:
         if (IsSwingInputActive()) {
-            fn_8017C864(mScene->mUnk700);
+            mScene->mUnk700->OnBatterChargesMound();
             SetState(9);
         }
         break;
@@ -2414,13 +2411,13 @@ void cBatterAI::HitBall(float timing, float leftRight) {
             contact = lbl_806203CC;
         velocity = GetLaunchVelocity(elevation, direction, speed);
         spin = lbl_80691AF4;
-        if (lbl_80691CA4) {
-            if (lbl_80691CA4 == 1) {
+        if (gDebugHitVariance) {
+            if (gDebugHitVariance == 1) {
 #line 6533
                 direction += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203DC;
                 elevation += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203E0;
                 speed += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203E4;
-            } else if (lbl_80691CA4 == 2) {
+            } else if (gDebugHitVariance == 2) {
                 int step = lbl_806203FC++;
                 int directionStep = step % lbl_806203F0;
                 step /= lbl_806203F4;

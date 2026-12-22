@@ -98,8 +98,8 @@ void cRunnerAI::SetRunFlag(int flag) {
     }
 }
 
-// Starts a fresh play phase for the baserunning AI.
-void cRunnerAI::Update() {
+// Starts a fresh play phase when the game is entered.
+void cRunnerAI::EnterGame() {
     mPrivate->StartPlay();
 }
 
@@ -895,7 +895,7 @@ void cRunnerAI::GetBasePair(cPlayer* runner, int* current, int* next) {
 
 // Updates the plan of a runner who has got to a base: whether they go on, and what the runners
 // behind them may now do.
-void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base) {
+void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base, int) {
     cPlayerPart58C& movement = *runner;
     if (movement.mFlag04_2 || GetScene()->mMode || base == -1 ||
         mManager->mUmpireAI->GetPlayEndCode() == 5)
