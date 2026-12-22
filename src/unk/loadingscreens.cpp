@@ -8,6 +8,7 @@
 // A random one of the numbers that start at first.
 #define RANDOM_FROM(first, count) ((count) > 0 ? (first) + rand() % (count) : (first))
 
+// No picture has been shown yet.
 cLoadingScreenManager::cLoadingScreenManager()
 {
     mGameScreen = -1;
@@ -35,12 +36,14 @@ void cLoadingScreenManager::GetBootScreen(char* archive, int, char* picture, int
     sprintf(picture, "splash.%s", "gsh");
 }
 
+// A numbered picture is alone in an archive of the same number.
 void cLoadingScreenManager::GetScreenFiles(int screen, char* archive, int, char* picture, int)
 {
     sprintf(archive, "frontend/load%d.big", screen);
     sprintf(picture, "load%d.%s", screen, "gsh");
 }
 
+// A random picture the first time, then the next one in order. After the last comes the first.
 int cLoadingScreenManager::GetNextGameScreen()
 {
     if (mGameScreen == -1) {
@@ -54,6 +57,7 @@ int cLoadingScreenManager::GetNextGameScreen()
     return mGameScreen;
 }
 
+// The same for the pictures shown on the way back to the menus.
 int cLoadingScreenManager::GetNextFrontendScreen()
 {
     if (mFrontendScreen == -1) {
@@ -68,21 +72,25 @@ int cLoadingScreenManager::GetNextFrontendScreen()
     return mFrontendScreen;
 }
 
+// Pictures 0 to 7 are shown on the way into a game.
 int cLoadingScreenManager::GetFirstGameScreen()
 {
     return 0;
 }
 
+// The last of the pictures shown on the way into a game.
 int cLoadingScreenManager::GetLastGameScreen()
 {
     return 7;
 }
 
+// Pictures 8 to 48 are shown on the way back to the menus.
 int cLoadingScreenManager::GetFirstFrontendScreen()
 {
     return 8;
 }
 
+// The last of the pictures shown on the way back to the menus.
 int cLoadingScreenManager::GetLastFrontendScreen()
 {
     return 48;

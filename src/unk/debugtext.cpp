@@ -8,11 +8,13 @@
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
+// The one list of lines drawn over the game.
 cDebugLines* GetDebugLines()
 {
     return lbl_8068F1F4;
 }
 
+// The one list of lines of text.
 cDebugText* GetDebugText()
 {
     return lbl_8068F1FC;
@@ -58,6 +60,8 @@ void ShowDebugText(float seconds, float x, float y, const char* format, ...)
     }
 }
 
+// Draws the lines over the finished picture, on the dark box while the numbers of a swing are shown.
+// They are not written to the depth buffer.
 void cDebugText::Update()
 {
     if (lbl_8068B4BC) {
@@ -111,6 +115,7 @@ void cDebugText::ClientSlot5()
     }
 }
 
+// Forgets every line.
 void cDebugText::Clear()
 {
     mCount = 0;

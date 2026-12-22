@@ -219,6 +219,7 @@ Unk80308C74::Unk80308C74()
     mUnkCC = 6;
 }
 
+// Holds nothing that needs freeing.
 Unk80308C74::~Unk80308C74()
 {
 }
