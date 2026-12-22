@@ -14,7 +14,7 @@ struct PackedCalendarDate {
     unsigned short year;
 };
 
-// The first day of the calendar.
+// The trade deadline: July 31, 2005.
 extern PackedCalendarDate lbl_806877AC;
 
 extern "C" int HoursAndMinutesToMinutes(HoursAndMinutes time);

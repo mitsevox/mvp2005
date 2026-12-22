@@ -5,6 +5,7 @@ class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class DatabaseNodeTreeOwner;
 class DatabaseEmailInbox;
+class cTeamRivals;
 class cOwnerFinances;
 class cOwnerStadium;
 union DatabaseTreeAttachmentPayload;
@@ -12,7 +13,7 @@ class DatabasePairedRowArray;
 class cHashTable;
 class cGameSettings;
 struct DatabaseStoredRow;
-struct DatabaseStoredRowPayload;
+class cHighScores;
 struct DatabaseStoredRows;
 struct DatabaseLabelRows;
 struct DatabaseLinkRow;
@@ -472,7 +473,7 @@ public:
     void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
     void SetRowLabel(unsigned int row, const unsigned short* text);
     DatabaseStoredRow* GetRow(unsigned int row) const;
-    DatabaseStoredRowPayload* GetStoredRowPayload(int row) const;
+    cHighScores* GetStoredRowPayload(int row) const;
     void SetRowWord(unsigned int row, int field, unsigned int value);
     unsigned int GetRowColumn(unsigned int row, int field) const;
     unsigned int GetRowWord(unsigned int row, int field) const;
@@ -661,8 +662,8 @@ public:
     DatabaseEmailInbox* GetEmailInbox() { return mEmailInbox; }
     cOwnerFinances* GetOwnerFinances() { return mOwnerFinances; }
     cOwnerStadium* GetOwnerStadium() { return mOwnerStadium; }
+    cTeamRivals* GetRivals() { return mRivals; }
 
-private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
     unsigned int CountTable1Rows() const;
@@ -676,6 +677,7 @@ private:
     unsigned int GetTable3RowKey(int row) const;
     unsigned int GetTable4RowKey(int row) const;
 
+private:
     char mUnknown000[4];                  // Unresolved word before the label store.
     DatabaseLabelRows* mLabelRows;        // 0x04
     DatabaseStoredRows* mRows;
@@ -694,7 +696,7 @@ private:
     DatabaseIndexedRowStore* mIndexedRows; // 0x58
     cDatabaseIndex* mLookupPairIndexes[2];
     cDatabaseIndex* mLookupTailIndex; // 0x64
-    char mUnknown068[4]; // Unresolved word before the first counted table.
+    cTeamRivals* mRivals; // 0x68
     DatabaseTable0PrimaryDescriptor mTable0; // 0x6C
     DatabaseTable0PrimaryDescriptor mManagerTable; // 0x8C
     DatabaseTable0SecondaryDescriptor mTable0Storage; // 0xAC

@@ -3,6 +3,7 @@
 // functions run from 0x800962B4 to 0x8009DA60; neither end is marked by a file name in the binary.
 #include "common/database/ingamedata/ingameteam.h"
 
+#include "common/database/season.h"
 #include "common/frontend/fesettings.h"
 
 // Starts empty, with one injury allowed.
@@ -1195,13 +1196,13 @@ void cInGameTeam::LoadStandings()
     int teamID = record.mKey;
     int level = record.mLevel;
     if (cFESettings::Get()->IsFranchise() == 1 && cSeason::Get()->IsRegularSeason() == 1) {
-        const cStandingList& standings = fn_8057CFA8(database->ReadLookupIntByKey(1, teamID), 0);
-        int last = standings.mCount - 1;
-        record.mInFirstPlace = teamID == standings[0].mTeamID;
-        record.mInLastPlace = teamID == standings[last].mTeamID;
+        cDivisionStandings& standings = fn_8057CFA8(database->ReadLookupIntByKey(1, teamID), 0);
+        int last = standings.GetCount() - 1;
+        record.mInFirstPlace = teamID == standings[0].mTeam;
+        record.mInLastPlace = teamID == standings[last].mTeam;
         // The runner-up's line is read and not used.
         if (record.mInFirstPlace == 1) {
-            cStanding second = standings[1];
+            cDivisionStanding second = standings[1];
         }
         record.mUnknown18 = int(database->ReadLookupPairFloatByKey(2, teamID, 1));
     }

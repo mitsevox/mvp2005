@@ -226,9 +226,10 @@ public:
         return !mState.mBattingSide;
     }
 
+    void ChooseFavorite();
+
 private:
     void LoadRecordHolders();
-    void ChooseFavorite();
 
 public:
     cInGameTeam mTeams[NUM_TEAM_SIDES];   // 0x0000

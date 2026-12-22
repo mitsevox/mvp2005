@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefrightbar.h"
 
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"

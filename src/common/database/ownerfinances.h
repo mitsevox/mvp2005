@@ -24,7 +24,7 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     // Fills the sections for the game that is set up. Returns the part of the seats that is taken.
-    float Fill();
+    float Fill(int level);
 
     int GetSection(int section) { return mSections[section]; }
     int GetTotal()
@@ -122,6 +122,7 @@ public:
     void UpdatePayrollRevenue(int isNewSeason);
 
     cOwnerLedger* GetLedger() { return mLedger; }
+    cOwnerAttendance* GetAttendance() { return mAttendance; }
     cConcessionStands* GetStands() { return mStands; }
 
 private:

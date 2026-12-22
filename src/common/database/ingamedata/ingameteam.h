@@ -9,6 +9,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/picklist.h"
+#include "common/database/standings.h"
 
 #include <stdlib.h>
 
@@ -615,9 +616,10 @@ public:
         mPlayers.mStats[STATS_THIS_GAME].mPitchingSplits[split]->WriteInt(field, row, count + 1);
     }
 
-    // A number from the manager's row.
-    // The database key of the club's manager.
+    // The database keys of the club and of its manager.
+    unsigned int GetTeamID() const { return mRecord.mKey; }
     int GetManagerID() const { return mRecord.mManagerID; }
+    // A number from the manager's row.
     int GetManagerInt(int field) { return mManager.DatabaseWideRowIndex::ReadInt(field, 0); }
 
     // The lineup.
@@ -771,22 +773,9 @@ public:
     unsigned char mSavedStamina[MAX_ROSTER_PLAYERS];      // 0xE48 part of the snapshot
 };
 
-// One club's line in the standings. In progress: the rest of the line is unknown.
-struct cStanding {
-    int mTeamID;    // 0x00
-    int mUnk04[8];  // 0x04 unknown
-};
-
-// A division's clubs, first place first.
-struct cStandingList {
-    const cStanding& operator[](int index) const { return mItems[index]; }
-
-    cStanding* mItems;  // 0x0
-    int mCount;         // 0x4
-};
-
 extern "C" {
-const cStandingList& fn_8057CFA8(int division, int);
+// The standings of a division, up to date.
+cDivisionStandings& fn_8057CFA8(int division, int);
 
 // The game's own random numbers, from 0 to 1.
 float fn_8056FFB0();

@@ -3,6 +3,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 
 extern "C" void ClearDatabaseLinkRow(DatabaseLinkRow* row);
 // Reads the payload value a team keeps under one of its keys.

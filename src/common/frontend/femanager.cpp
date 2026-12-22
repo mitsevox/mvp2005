@@ -11,6 +11,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/database/season.h"
 #include "common/inifile.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femovieplayer.h"
@@ -43,9 +44,6 @@ extern "C" void fn_800C6624(void* loader);
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern cRenderClientPool* lbl_8061FF44;
 
-extern "C" void fn_800A188C(cSeason* season);
-extern "C" void fn_800A18C0(cSeason* season);
-extern "C" int fn_800A2EB4(cSeason* season);
 extern "C" int fn_8057CF60(int row, unsigned int level);
 extern "C" void fn_804CE2AC(int, int level);
 extern "C" int fn_805560A8(unsigned int row, int level);
@@ -220,7 +218,7 @@ void cFEManager::Purge()
     cFEPictureLoader::Get()->ReleaseFinished();
     fn_802B0778(lbl_8061E978);
     if (!sFirstMenus) {
-        fn_800A18C0(cSeason::Get());
+        cSeason::Get()->DeleteData();
         lbl_8061977C->ReleaseSources(1, 0);
     }
 }
@@ -256,7 +254,7 @@ void cFEManager::RecordResult()
             row = database->GetSelectedStoredRow();
         if (row != -1)
             database->IncrementRowCounterPairs(row, awayRuns > homeRuns, homeIsComputer,
-                                               fn_800A2EB4(cSeason::Get()));
+                                               cSeason::Get()->IsPlayoffs());
     }
     if (!homeIsComputer) {
         int row = fn_8007DA34(database, homeUser);
@@ -264,7 +262,7 @@ void cFEManager::RecordResult()
             row = database->GetSelectedStoredRow();
         if (row != -1)
             database->IncrementRowCounterPairs(row, homeRuns > awayRuns, awayIsComputer,
-                                               fn_800A2EB4(cSeason::Get()));
+                                               cSeason::Get()->IsPlayoffs());
     }
 }
 
@@ -403,7 +401,7 @@ void cFEManager::Init(int gameState)
         }
         if (gameState == FE_GAMESTATE_FRONTEND_START || gameState == FE_GAMESTATE_FRONTEND) {
             lbl_8061FEDC->DrawLoadingProgress(4, 0.15f);
-            fn_800A188C(cSeason::Get());
+            cSeason::Get()->CreateData();
             lbl_8061FEDC->DrawLoadingProgress(4, 0.25f);
         }
     }
@@ -708,7 +706,7 @@ void cFEManager::PrepareGame()
     if (cFESettings::Get()->IsFranchise() && mSubGameMode != GAMEMODE_PREVIEW_STADIUM) {
         unsigned int row = lbl_8061930C->GetLabelRowWord(0);
         int payload = fn_8057CF60(row, level);
-        if (fn_800A2EB4(cSeason::Get())) {
+        if (cSeason::Get()->IsPlayoffs()) {
             fn_804CE2AC(game->mConditions->mSeasonGame, level);
             cFESettings::Get()->SetUnk698(4, payload);
         } else {

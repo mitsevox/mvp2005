@@ -7,22 +7,14 @@
 #include "common/ai/general/gameevent.h"
 #include "common/animation/animationevent.h"
 #include "common/database/databaserows.h"
+#include "common/database/highscores.h"
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/animation/randomgenerator.h"
 #include "unk/calendar.h"
 
 class cBackend;
 class cPitchLog;
-
-// Unknown: three sets of four lists of five short texts, and numbers that go with them. In
-// progress: the layout is unknown.
-class Unk800A6D30 {
-public:
-    Unk800A6D30();
-
-private:
-    char mUnk00[0x560];
-};
+struct cSeasonAwards;
 
 // The park an owner builds and improves, among the parks of cGameConditions::mPark.
 enum {
@@ -41,6 +33,12 @@ public:
     void SetStadium(int stadium);
     void Unk8006F918(int roll);
     int* GetUnk44(int* count);
+    void SetAttendance(float attendance) { mAttendance = attendance; }
+    void SetVisitorStrength(float strength) { mVisitorStrength = strength; }
+    void SetUnk90(float value) { mUnk90 = value; }
+    void SetUnk94(float value) { mUnk94 = value; }
+    void SetUnk98(float value) { mUnk98 = value; }
+    void SetUnk9C(float value) { mUnk9C = value; }
 
     cPitchLog* mPitchLog;              // 0x00C the pitches that have been thrown
     float mAttendance;                 // 0x010 the part of the park that is full
@@ -69,7 +67,8 @@ public:
     float mUnk94;                      // 0x094
     float mUnk98;                      // 0x098
     float mUnk9C;                      // 0x09C
-    Unk800A6D30 mUnkA0;                // 0x0A0
+    cHighScores mHighScores;           // 0x0A0
+    unsigned short mScoreName[9];      // 0x5EC whose name goes on the list of high scores
     int mShortGame;                    // 0x600 1 when the game is set to fewer than nine innings
 };
 
@@ -133,8 +132,16 @@ public:
         mRandom.SetSeed(seed);
     }
 
+    void SetAttendance(float attendance) { mConditions->SetAttendance(attendance); }
+    void SetVisitorStrength(float strength) { mConditions->SetVisitorStrength(strength); }
+    void SetUnk90(float value) { mConditions->SetUnk90(value); }
+    void SetUnk94(float value) { mConditions->SetUnk94(value); }
+    void SetUnk98(float value) { mConditions->SetUnk98(value); }
+    void SetUnk9C(float value) { mConditions->SetUnk9C(value); }
+
     static int GetOtherTeam(int team) { return team ^ 1; }
     // The side at bat and the side in the field.
+    cInGameTeam* GetTeam(int side) { return mGame.GetState()->GetTeam(side); }
     int GetBattingSide() const { return mGame.GetState()->mState.GetBattingSide(); }
     int GetFieldingSide() const { return mGame.GetState()->mState.GetFieldingSide(); }
     // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
@@ -216,13 +223,8 @@ public:
     int mGameStarted;              // 0x58
 };
 
-// The award fn_8053EB90 gives for the season's all-star game. The others are unknown.
-enum {
-    AWARD_ALL_STAR_GAME = 4
-};
-
 extern "C" {
-// Picks the player for one of the season's awards (an AWARD_ value), and records who won it.
+// Picks the player for one of the season's awards (an eAward), and records who won it.
 int fn_8053EB90(cSeasonAwards* awards, int award);
 void fn_8053FCC4(cSeasonAwards* awards, int award, int playerID);
 
