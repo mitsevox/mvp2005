@@ -142,8 +142,8 @@ void cSpeechDB::SayBuntRunnerOut(SpeechRequest* request, PlayState* play)
 }
 
 // Up to three numbers of this season that put the player among the best ten of the league. Only the
-// best places count: the first, else the first five, else all ten. The line is the batter's, but it is the
-// pitcher who is looked up.
+// best places count: the first, else the first five, else all ten; -1 stands for no place. The line is the
+// batter's, but it is the pitcher who is looked up.
 void cSpeechDB::SayBatterCurrentSeasonStat(SpeechRequest* request, PlayState* play)
 {
     cPlayer* pitcher = play->mPitcher;
@@ -161,7 +161,8 @@ void cSpeechDB::SayBatterCurrentSeasonStat(SpeechRequest* request, PlayState* pl
     }
     if (count == 0) {
         for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-            if ((unsigned char)team->Unk8009DC00(index, i, 1) <= 4) {
+            signed char place = team->Unk8009DC00(index, i, 1);
+            if (place >= 0 && place <= 4) {
                 rank = 2;
                 categories[count++] = i;
             }
@@ -169,13 +170,15 @@ void cSpeechDB::SayBatterCurrentSeasonStat(SpeechRequest* request, PlayState* pl
     }
     if (count == 0) {
         for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-            if ((unsigned char)team->Unk8009DC00(index, i, 1) <= 9) {
+            signed char place = team->Unk8009DC00(index, i, 1);
+            if (place >= 0 && place <= 9) {
                 rank = 4;
                 categories[count++] = i;
             }
         }
     }
     if (count > 0) {
+        // With fewer than three to pick from, a pick stays -1, and the game reads in front of the list.
         int picks[3] = { -1, -1, -1 };
         int picked = 0;
         while (picked < count) {
@@ -218,7 +221,8 @@ void cSpeechDB::SayBatterPreviousSeasonStat(SpeechRequest* request, PlayState* p
     }
     if (count == 0) {
         for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-            if ((unsigned char)team->Unk8009DC00(index, i, 0) <= 4) {
+            signed char place = team->Unk8009DC00(index, i, 0);
+            if (place >= 0 && place <= 4) {
                 rank = 2;
                 categories[count++] = i;
             }
@@ -226,13 +230,15 @@ void cSpeechDB::SayBatterPreviousSeasonStat(SpeechRequest* request, PlayState* p
     }
     if (count == 0) {
         for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-            if ((unsigned char)team->Unk8009DC00(index, i, 0) <= 9) {
+            signed char place = team->Unk8009DC00(index, i, 0);
+            if (place >= 0 && place <= 9) {
                 rank = 4;
                 categories[count++] = i;
             }
         }
     }
     if (count > 0) {
+        // With fewer than three to pick from, a pick stays -1, and the game reads in front of the list.
         int picks[3] = { -1, -1, -1 };
         int picked = 0;
         while (picked < count) {
@@ -382,8 +388,8 @@ void cSpeechDB::SayBatterPrevAvgHrRbi(SpeechRequest* request, PlayState* play)
     Speech_batter_previous_avg_hr_rbi(0x260, average - 200, runsBattedIn, homeRuns);
 }
 
-// The next pitch, before the count matters. Early in an at-bat, unless the inning just began, the runners
-// and outs come after it.
+// The next pitch, with the count, the pitcher's name and the kind of pitch. Early in an at-bat, unless the
+// inning just began, the runners and outs come after it.
 void cSpeechDB::SayPitchIntroLevel1(SpeechRequest* request, PlayState* play)
 {
     Speech_pitch_intro_level_1(1, play->GetCountBit(), play->GetPitcherName(), play->GetCountMask(),
@@ -849,7 +855,8 @@ void cSpeechDB::SayPitcherBestPitch(SpeechRequest* request, PlayState* play)
     }
 }
 
-// The fastball and two other pitches that the pitcher has, with how good each is.
+// The fastball and two other pitches that the pitcher has, with how good each is. With only two pitches the
+// third pick stays -1, and the game reads in front of the lists.
 void cSpeechDB::SayPitcherPitchList(SpeechRequest* request, PlayState* play)
 {
     request->mEvent = SPEECH_EVENT_pitcherPitchList;
@@ -868,7 +875,7 @@ void cSpeechDB::SayPitcherPitchList(SpeechRequest* request, PlayState* play)
     if (i < count && count > 1) {
         int picks[3] = { -1, -1, -1 };
         picks[0] = i;
-        picks[1] = (i + 1 + RANDOM_BELOW(count - 1)) % count;
+        picks[1] = (picks[0] + 1 + RANDOM_BELOW(count - 1)) % count;
         if (count > 2) {
             do {
                 picks[2] = (picks[0] + 1 + RANDOM_BELOW(count - 1)) % count;

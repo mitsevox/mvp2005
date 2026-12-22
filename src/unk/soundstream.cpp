@@ -81,7 +81,7 @@ bool SoundStream::SetGreedy(float greedy)
 {
     bool result = false;
     if (mType == STREAM_TYPE_FILE) {
-        result = SNDSTRM_setgreedylevel(mHandle, (int)(greedy * mSize)) >= 0;
+        result = SNDSTRM_setgreedylevel(mHandle, greedy * mSize) >= 0;
     }
     return result;
 }

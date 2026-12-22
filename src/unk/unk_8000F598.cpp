@@ -132,7 +132,8 @@ RingEntry* EntryRing::FindLatest(int key, const unsigned int* firstIndex)
 }
 
 // The part of the history to search for the play that is on: from the newest entry back to the last play that was
-// left to the computer, or, without one, to the last start of a play.
+// left to the computer, or, without one, to the last start of a play. When the newest entry is itself such a play,
+// the search starts before it. An empty history goes the same way and is read through a null pointer.
 void EntryRing::FindPlayRange(RingEntry** stop, RingEntry** current)
 {
     *stop = 0;

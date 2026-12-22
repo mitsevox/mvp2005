@@ -10,7 +10,7 @@
 
 #include <math.h>
 
-// An angle in radians.
+// Turns degrees into radians.
 #define DEGREES(angle) ((angle) * (3.14159265358979323846f / 180.0f))
 
 // What the lines have said about one subject, as bits. What a line says counts from the next line on.

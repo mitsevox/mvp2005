@@ -56,5 +56,4 @@ private:
 extern EntryRing* lbl_80687600;
 extern EntryRing* lbl_80687604;
 
-
 #endif

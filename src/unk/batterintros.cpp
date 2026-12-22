@@ -65,10 +65,8 @@ void BatterIntros::Say(PlayState* play)
         int atBats = (int)play->mBatter->Unk80253F54(BATTING_AT_BATS, ALL_STAT_SPLITS, STATS_THIS_GAME);
         if (fact == FACT_HITS && atBats > 1) {
             isDone = true;
-            int hitsMask = play->GetHitsMask();
-            int atBatsMask = play->GetAtBatsMask();
-            int batter = play->GetBatterName();
-            Speech_batter_intro_w_hits_atbats(hitsMask, atBatsMask, batter, play->GetBatterHasNameMask());
+            Speech_batter_intro_w_hits_atbats(play->GetHitsMask(), play->GetAtBatsMask(), play->GetBatterName(),
+                                              play->GetBatterHasNameMask());
             mBatter = index;
             mFact = FACT_HITS;
             fact = PickFact(index, play);
@@ -79,19 +77,14 @@ void BatterIntros::Say(PlayState* play)
             if (mask == 1) {
                 hits = value;
             }
-            int number = value;
-            int batter = play->GetBatterName();
             isDone = true;
-            Speech_batter_intro_w_solo_stat(number, mask, batter, play->GetBatterHasNameMask(), hits);
+            Speech_batter_intro_w_solo_stat(value, mask, play->GetBatterName(), play->GetBatterHasNameMask(), hits);
             mBatter = index;
             mFact = fact;
         } else {
             hasFact = false;
-            int hasName = play->GetHasNameMask(play->mBatter);
-            int batter = play->GetBatterName();
-            int intro = play->GetBatterIntroMask();
-            int inning = play->GetInningBit();
-            Speech_batter_intro(hasName, batter, intro, inning, play->GetInningStateMask());
+            Speech_batter_intro(play->GetHasNameMask(play->mBatter), play->GetBatterName(), play->GetBatterIntroMask(),
+                                play->GetInningBit(), play->GetInningStateMask());
         }
         if (hasFact && !isDone) {
             int hits = play->GetBatterHits();
@@ -99,8 +92,7 @@ void BatterIntros::Say(PlayState* play)
                 if (rand() % 100 > 50) {
                     Speech_batter_hits_in_game(play->GetBatterName(), hits);
                 } else {
-                    int hitsMask = play->GetHitsMask();
-                    Speech_batter_hits_and_at_bats(hitsMask, play->GetAtBatsMask());
+                    Speech_batter_hits_and_at_bats(play->GetHitsMask(), play->GetAtBatsMask());
                 }
                 mBatter = index;
                 mSecondFact = fact;

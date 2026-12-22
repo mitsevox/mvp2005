@@ -898,7 +898,7 @@ public:
     // Remembers that a play starts, or that one the game played on its own is over.
     void RecordPlay(int started);
     // Remembers which replay is shown.
-    void RecordReplay(ReplayReason reason, PlayState* state);
+    void RecordReplay(ReplayReason reason, PlayState* play);
 
     bool HasTrackerStorage() const;
     cSpeechTracker* FindTracker(int category, int kind);
