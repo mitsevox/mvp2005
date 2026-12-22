@@ -307,7 +307,7 @@ void cTPScene::Reset()
 void* cTPScene::GetLightGeometry()
 {
     if (mLightCollider)
-        return mLightCollider->mUnk0;
+        return mLightCollider->mGeometry;
     return 0;
 }
 

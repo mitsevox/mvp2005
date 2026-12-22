@@ -13,6 +13,7 @@ namespace EAGL { class Model; class TAR; }
 class cFloatColor;
 class cBallActor;
 class cBeastLight;
+class cBallparkGeometry;
 class cCollider;
 class cPlayer;
 class cStadium;
@@ -429,6 +430,7 @@ public:
     void Release();
 
     void* GetUnkAEC() { return mUnkAEC; }
+    cBallparkGeometry* GetBallparkGeometry() const { return mBallparkGeometry; }
     EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
 
@@ -437,7 +439,9 @@ private:
 
     char mUnknown0000[0xAEC]; // Unmodeled fields.
     char mUnkAEC[0x24]; // Told when a home run goes over the wall (0x802B2ED0).
-    char mUnknown0B10[0x2B40]; // Unmodeled fields before the shape files.
+    char mUnknown0B10[0x2B38]; // Unmodeled fields before the ballpark's walls.
+    cBallparkGeometry* mBallparkGeometry; // 0x3648 what the ball and the players run into
+    char mUnknown364C[4]; // Unmodeled word before the shape files.
     SHAPEFILE* mShapeFiles[6]; // 0x3650 the textures of the ballpark's models
     char mUnknown3668[0x84]; // Unmodeled fields before the target's textures.
     EAGL::TAR* mTargetTexture; // 0x36EC
@@ -551,6 +555,7 @@ public:
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     cPackedAssetCache* GetPackedAssetCache() { return &mPackedAssetCache; }
     void* GetUnk0AF4() { return mStadium.GetUnkAEC(); }
+    cBallparkGeometry* GetBallparkGeometry() const { return mStadium.GetBallparkGeometry(); }
     FONT* GetReservedFont() const { return mFonts[kReservedFont]; }
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }

@@ -162,16 +162,6 @@ extern "C" {
 // The matrix that flattens the world to the ground, as light shines from a point.
 void fn_80305AAC(const COORD3* light, MATRIX4* projection, float ground);
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
-// Where the foul poles stand.
-const COORD3* fn_8019CF24(cCollider* ballpark);
-const COORD3* fn_8019CF30(cCollider* ballpark);
-// Whether something that moves in the ballpark is between two points, when and where the ball
-// meets it, and which way it faces there.
-int fn_8019BA5C(cCollider* ballpark, const COORD3& from, const COORD3& to, int hasBounced,
-                int testsAll, float* share, COORD3* point, COORD3* normal, float radius,
-                int* isBallpark, int* isNearWalls, float* fence);
-int fn_8019BBC0(cCollider* ballpark, const COORD3& from, const COORD3& to, float* time,
-                COORD3* point, COORD3* normal, float radius);
 // The umpires rule on a hit that has come down.
 void fn_801BC02C(cUmpireAI* umpireAI, cBallActor* ball);
 // The umpires signal for a hit that has met something: what it met and where.
@@ -1136,8 +1126,8 @@ bool cBallActor::CheckPlayable()
             return true;
         }
         const float reach = 100.0f;
-        float left = FlatLengthSquared(Subtract(landing, *fn_8019CF24(mScene->mCollider)));
-        float right = FlatLengthSquared(Subtract(landing, *fn_8019CF30(mScene->mCollider)));
+        float left = FlatLengthSquared(Subtract(landing, *mScene->mCollider->GetLeftFoulPole()));
+        float right = FlatLengthSquared(Subtract(landing, *mScene->mCollider->GetRightFoulPole()));
         if (left < 1440000.0f || right < 1440000.0f) {
             mPlayable = 1;
             return true;
@@ -1984,7 +1974,7 @@ int cBallActor::TryDeflection(const COORD3& from, const COORD3& to)
     float time = 0.0f;
     COORD3 point;
     COORD3 normal;
-    int isHit = fn_8019BBC0(mScene->mCollider, from, to, &time, &point, &normal, 1.5f);
+    int isHit = mScene->mCollider->CastRayAtBases(&from, &to, &time, &point, &normal, 1.5f);
     if (isHit) {
         COORD3 spin = gUnitX;
         COORD3 velocity = GetVelocityAfter(0.0f);
@@ -3000,8 +2990,9 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
             COORD3 facing;
             COORD3 point;
             float fence;
-            int found = fn_8019BA5C(scene->mCollider, start, end, mHasBounced, testsAll, &share,
-                                    &point, &facing, 1.5f, &isBallpark, &mNearWalls, &fence);
+            int found = scene->mCollider->CastBallRay(&start, &end, 1.5f, mHasBounced, testsAll,
+                                                       &share, &point, &facing, &isBallpark,
+                                                       &mNearWalls, &fence);
             if (found != -1) {
                 hitTime = (endTime - startTime) * share;
                 surface = found;

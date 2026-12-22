@@ -15,22 +15,6 @@ struct cSceneSortEntry {
     char mKey[16];
 };
 
-// Keeps what the ballpark's collision tests find (constructor 0x8019B24C). In progress: its code is
-// still in assembly.
-class cColliderManager : public cAnimClient {
-public:
-    cColliderManager(cTPScene* scene);
-    virtual ~cColliderManager();
-    virtual void ClientSlot5();
-    virtual void Update();
-    virtual void Slot17();
-
-    void Reset();
-
-private:
-    char mPad24[0x3C8];
-};
-
 // The scene-owned replay state. In progress: only the fields used here are described.
 class cSceneReplay {
 public:

@@ -33,8 +33,6 @@
 
 extern "C" {
 // Where the two foul poles of a ballpark stand.
-const COORD3* fn_8019CF24(cCollider* ballpark);
-const COORD3* fn_8019CF30(cCollider* ballpark);
 
 // How high the ball is above the ground for a target of 1.
 float fn_801C17EC(cBallActor* ball);
@@ -4184,8 +4182,8 @@ void BaseballSounds::Reset()
     ResetSide(1);
     ResetPitcher(0);
     ResetPitcher(1);
-    mUnk6C0 = FlatLength(*fn_8019CF24(mScenes[0]->mCollider)) * (1.0f / 12.0f);
-    mUnk6C4 = FlatLength(*fn_8019CF30(mScenes[0]->mCollider)) * (1.0f / 12.0f);
+    mUnk6C0 = FlatLength(*mScenes[0]->mCollider->GetLeftFoulPole()) * (1.0f / 12.0f);
+    mUnk6C4 = FlatLength(*mScenes[0]->mCollider->GetRightFoulPole()) * (1.0f / 12.0f);
     ResetHalfInning();
     StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_SPEECH, 300);
     StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_MUSIC, 300);

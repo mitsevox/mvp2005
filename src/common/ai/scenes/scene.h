@@ -10,27 +10,12 @@
 #include "common/ai/player/player.h"
 #include "common/ai/general/aibase.h"
 #include "common/ai/general/aimanager.h"
+#include "common/ai/physics/collider.h"
 #include "common/ai/scenes/scenebase.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "unk/stateregistry.h"
-
-// The ballpark's collision geometry as the AI sees it. The class and member names are ours.
-// In progress: only the ray test fielder code calls is declared.
-class cCollider {
-public:
-    virtual ~cCollider();
-
-    // Casts a ray between the points from and to and returns the first hit in hit, in inches. The
-    // point after it is the way the surface that was hit faces, and the int whether it is a wall.
-    // The two floats that are written are unknown; nothing we have reads them.
-    int CastRay(const COORD3* from, const COORD3* to, float*, COORD3* hit, COORD3*, int*, float*,
-                float);
-
-    void* mUnk0;  // 0x0 passed on to the ray test (0x802C0888); what it points to is unknown
-    int mUnk4;    // 0x4 layout unknown
-};
 
 class cBackend;
 class cRandomGenerator;
