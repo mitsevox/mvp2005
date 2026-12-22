@@ -1270,3 +1270,396 @@ bool cSpeechDB::Say(int trigger, PlayState* play)
     }
     return true;
 }
+
+// A comment of a kind that stands for more than one event: picks the event now, and says it.
+void cSpeechDB::SayVirtual(SpeechRequest* request, PlayState* play)
+{
+    switch (request->mVirtualEvent) {
+    case VIRTUAL_SPEECH_EVENT_OUTFIELDER_ARM_POWER_RIGHT:
+        SayOutfielderArmPowerRight(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_OUTFIELDER_ARM_POWER_CENTER:
+        SayOutfielderArmPowerCenter(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_OUTFIELDER_ARM_POWER_LEFT:
+        SayOutfielderArmPowerLeft(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BUNT_PRE_CC_1:
+        SayBuntPreCc1(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BUNT_PRE_CC_2:
+        SayBuntPreCc2(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_HIT_BEHIND_RUNNER_CC_OFFENCE:
+        SayHitBehindRunnerCcOffence(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_HIT_BEHIND_RUNNER_CC_DEFENCE:
+        SayHitBehindRunnerCcDefence(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STEAL_PRE_CC_BASE_STEALING:
+        SayStealPreCcBaseStealing(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STEAL_PRE_CC_OFFENCE:
+        SayStealPreCcOffence(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_SACFLY_PRE_CC:
+        SaySacflyPreCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_HIT_BY_PTCH:
+        SayHitByPtch(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BUNT_FOR_HIT_BUNTER_PUTOUT_CC:
+        SayBuntForHitBunterPutoutCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BUNT_RUNNER_OUT:
+        SayBuntRunnerOut(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BUNT_WITH_PUTOUT:
+        SayBuntWithPutout(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_WILD_PITCH:
+        SayWildPitch(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTERCURRENTSEASONSTAT:
+        SayBatterCurrentSeasonStat(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTERPREVIOUSSEASONSTAT:
+        SayBatterPreviousSeasonStat(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_RUN_SCORED_CC:
+        SayGeneralRunScoredCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_CATCH_FOR_OUT_CC:
+        SayGeneralCatchForOutCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_HOME_PLATE_COLLISION_CC:
+        SayHomePlateCollisionCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_SACRIFICE_FLY_CC:
+        SayGeneralSacrificeFlyCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_STEALING_CC:
+        SayGeneralStealingCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_STRIKEOUT_CC:
+        SayGeneralStrikeoutCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_PITCHER_THREE_HUNDRED_STRIKEOUTS_IN_SEASON:
+        SayPitcherThreeHundredStrikeoutsInSeason(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_NO_HITTER_POSSIBLE:
+        SayNoHitterPossible(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_MISEXECUTED_SWING_INTENT:
+        SayMisexecutedSwingIntent(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_HIT_AND_OUTCOME_CC:
+        SayGeneralHitAndOutcomeCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_FORCED_OR_TAGGED_OUT_CC:
+        SayGeneralForcedOrTaggedOutCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_PICKED_OFF_CC:
+        SayGeneralPickedOffCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_ALL_POST_PLAY_CC:
+        SayAllPostPlayCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_DOUBLEPLAY_CC:
+        SayGeneralDoubleplayCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_HIT_BY_PITCH_CC:
+        SayGeneralHitByPitchCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_INFLDR_ERR_CATCH:
+        SayInfldrErrCatch(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTER_PREV_STOLEN_BASES:
+        SayBatterPrevStolenBases(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_PITCH_INTRO_LEVEL_1:
+        SayPitchIntroLevel1(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_PITCH_INTRO_LTT:
+        SayPitchIntroLtt(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTER_FOOTSPEED:
+        SayBatterFootspeed(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_FIELDING_HIT_BALL_CC:
+        SayGeneralFieldingHitBallCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_BUNTING_CC:
+        SayGeneralBuntingCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKEOUT_FOCUS_ON_BATTER:
+        SayStrikeoutFocusOnBatter(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKEOUT_FOCUS_ON_PITCHER:
+        SayStrikeoutFocusOnPitcher(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_ALL_RUNNER_ADVANCING_CC:
+        SayAllRunnerAdvancingCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_WALK_CC:
+        SayGeneralWalkCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKE_FOCUS_ON_PITCHER:
+        SayStrikeFocusOnPitcher(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKE_FOCUS_ON_BATTER:
+        SayStrikeFocusOnBatter(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKE_LTT_FOCUS_ON_PITCHER:
+        SayStrikeLttFocusOnPitcher(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKE_LTT_FOCUS_ON_BATTER:
+        SayStrikeLttFocusOnBatter(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKEOUT_CC_FOCUS_ON_BATTER:
+        SayStrikeoutCcFocusOnBatter(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKEOUT_CC_FOCUS_ON_PITCHER:
+        SayStrikeoutCcFocusOnPitcher(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BALL_FOCUS_ON_PITCHER:
+        SayBallFocusOnPitcher(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BALL_FOCUS_ON_BATTER:
+        SayBallFocusOnBatter(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BALL_LTT_FOCUS_ON_PITCHER:
+        SayBallLttFocusOnPitcher(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BALL_LTT_FOCUS_ON_BATTER:
+        SayBallLttFocusOnBatter(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BALL_CC_FOCUS_ON_BATTER:
+        SayBallCcFocusOnBatter(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BALL_CC_FOCUS_ON_PITCHER:
+        SayBallCcFocusOnPitcher(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKE_CC_FOCUS_ON_BATTER:
+        SayStrikeCcFocusOnBatter(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKE_CC_FOCUS_ON_PITCHER:
+        SayStrikeCcFocusOnPitcher(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_STRIKEOUT_MISSED_BUNT:
+        SayStrikeoutMissedBunt(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_SAFE_IN_REPLAY_CC:
+        SayGeneralSafeInReplayCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_RBI_CC:
+        SayGeneralRbiCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_RUN_SCORED_IN_REPLAY_CC:
+        SayGeneralRunScoredInReplayCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_PITCHER_RATED_PITCH:
+        SayPitcherRatedPitch(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_PITCHER_BEST_PITCH:
+        SayPitcherBestPitch(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_PITCHER_PITCH_LIST:
+        SayPitcherPitchList(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_PHASE_ONE_PITCHER_COMMENT:
+        SayPhaseOnePitcherComment(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_PITCHERERA:
+        SayPitcherEra(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTER_PREV_AVG_HR_RBI:
+        SayBatterPrevAvgHrRbi(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_COUNT:
+        SayCount(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_COUNT_LTT:
+        SayCountLtt(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_GENERAL_CUTOFF_PLAY_NO_OUT_CC:
+        SayGeneralCutoffPlayNoOutCc(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTER_CURRENT_2B:
+        SayBatterCurrent2b(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTER_CURRENT_3B:
+        SayBatterCurrent3b(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTER_CURRENT_HITS:
+        SayBatterCurrentHits(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTER_CURRENT_RUNS_SCORED:
+        SayBatterCurrentRunsScored(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTER_CURRENT_STOLEN_BASES:
+        SayBatterCurrentStolenBases(request, play);
+        break;
+    case VIRTUAL_SPEECH_EVENT_BATTER_CURRENT_AVG_HR_RBI:
+        SayBatterCurrentAvgHrRbi(request, play);
+        break;
+    }
+}
+
+// A replay starts: what it shows decides what may be said over it.
+void cSpeechDB::RecordReplay(ReplayReason reason, PlayState* play)
+{
+    int trigger = NUM_SPEECH_TRIGGERS;
+    switch (reason) {
+    case REPLAY_BAD_SWING:
+        trigger = SPEECH_TRIGGER_DURING_MISEXECUTED_SWING_AR;
+        break;
+    case REPLAY_CHECKED_SWING:
+        trigger = SPEECH_TRIGGER_DURING_CHECK_SWING_CONTACT_AR;
+        break;
+    case REPLAY_HIT_AND_PLAY:
+        trigger = SPEECH_TRIGGER_DURING_BUNT_FOR_BASE_HIT_AR;
+        break;
+    case REPLAY_HIT:
+        trigger = SPEECH_TRIGGER_DURING_HIT_ISOLATION_AR;
+        break;
+    case REPLAY_RUN_SCORES:
+        trigger = SPEECH_TRIGGER_DURING_HIT_ISOLATION_AR;
+        break;
+    case REPLAY_HOMERUN:
+        trigger = SPEECH_TRIGGER_DURING_HOMERUN_WATCHING_BALL_AR;
+        break;
+    case REPLAY_HOMERUN_BATTER:
+        trigger = SPEECH_TRIGGER_DURING_HOMERUN_WATCHING_BATTER_AR;
+        break;
+    case REPLAY_OUT_AT_1ST:
+        trigger = SPEECH_TRIGGER_DURING_CLOSE_OUT_AT_FIRST_AR;
+        break;
+    case REPLAY_OUT_AT_2ND:
+        trigger = SPEECH_TRIGGER_DURING_CLOSE_OUT_AT_SECOND_AR;
+        break;
+    case REPLAY_OUT_AT_3RD:
+        trigger = SPEECH_TRIGGER_DURING_CLOSE_OUT_AT_THIRD_AR;
+        break;
+    case REPLAY_OUT_AT_HOME:
+        trigger = SPEECH_TRIGGER_DURING_CLOSE_OUT_AT_HOME_AR;
+        break;
+    case REPLAY_SAFE_AT_1ST:
+        trigger = SPEECH_TRIGGER_DURING_CLOSE_SAFE_AT_FIRST_AR;
+        break;
+    case REPLAY_SAFE_AT_2ND:
+        trigger = SPEECH_TRIGGER_DURING_CLOSE_SAFE_AT_SECOND_AR;
+        break;
+    case REPLAY_SAFE_AT_3RD:
+        trigger = SPEECH_TRIGGER_DURING_CLOSE_SAFE_AT_THIRD_AR;
+        break;
+    case REPLAY_SAFE_AT_HOME:
+        trigger = SPEECH_TRIGGER_DURING_CLOSE_SAFE_AT_HOME_AR;
+        break;
+    case REPLAY_SPECTACULAR_CATCH:
+        trigger = SPEECH_TRIGGER_DURING_SPECTACULAR_CATCH_AR;
+        break;
+    case REPLAY_STRIKEOUT:
+        trigger = SPEECH_TRIGGER_DURING_GENERIC_STRIKEOUT_AR;
+        break;
+    case REPLAY_STRIKEOUT_BATTER:
+        trigger = SPEECH_TRIGGER_DURING_STRIKEOUT_WATCHING_BATTER_AR;
+        break;
+    case REPLAY_STRIKEOUT_PITCHER:
+        trigger = SPEECH_TRIGGER_DURING_STRIKEOUT_WATCHING_PITCHER_AR;
+        break;
+    case REPLAY_STRIKE_HIGH_OR_LOW:
+        trigger = SPEECH_TRIGGER_DURING_STRIKEOUT_LOOKING_HIGH_LOW_PITCH_AR;
+        break;
+    case REPLAY_STRIKE_CORNER:
+        trigger = SPEECH_TRIGGER_DURING_STRIKEOUT_LOOKING_CORNER_PITCH_AR;
+        break;
+    case REPLAY_BALL_HIGH_OR_LOW:
+        trigger = SPEECH_TRIGGER_DURING_WALK_HIGH_LOW_PITCH_AR;
+        break;
+    case REPLAY_BALL_CORNER:
+        trigger = SPEECH_TRIGGER_DURING_WALK_CORNER_PITCH_AR;
+        break;
+    case REPLAY_HARD_HIT_CAUGHT:
+        trigger = SPEECH_TRIGGER_DURING_PITCHER_CATCHES_COMEBACKER_AR;
+        break;
+    case REPLAY_HARD_HIT_MISSED:
+        trigger = SPEECH_TRIGGER_DURING_PITCHER_MISSES_COMEBACKER_AR;
+        break;
+    case REPLAY_HITS_PITCHER:
+        trigger = SPEECH_TRIGGER_DURING_PITCHER_HIT_BY_COMEBACKER_AR;
+        break;
+    case REPLAY_PITCHER_GETS_OUT:
+        trigger = SPEECH_TRIGGER_DURING_PITCHER_GETS_BATTER_OUT_AR;
+        break;
+    case REPLAY_FIELDS_BALL:
+        trigger = SPEECH_TRIGGER_DURING_INFIELDER_FIELDS_BALL_AR;
+        break;
+    case REPLAY_CATCH_AND_THROW:
+        trigger = SPEECH_TRIGGER_DURING_INFIELDER_FIELDS_BALL_AND_THROWS_AR;
+        break;
+    case REPLAY_CUTOFF_OUT:
+        trigger = SPEECH_TRIGGER_DURING_CUTOFF_MAN_FOR_OUT_AR;
+        break;
+    case REPLAY_CUTOFF_PLAY:
+        trigger = SPEECH_TRIGGER_DURING_CUTOFF_MAN_NO_OUT_AR;
+        break;
+    case REPLAY_CATCH:
+        trigger = SPEECH_TRIGGER_DURING_FIELDER_CATCHING_AR;
+        break;
+    case REPLAY_SLIDE:
+        trigger = SPEECH_TRIGGER_DURING_DOUBLEPLAY_KILLED_BY_SLIDE_AR;
+        break;
+    case REPLAY_DOUBLE_PLAY:
+        trigger = SPEECH_TRIGGER_DURING_STANDARD_DOUBLE_PLAY_AR;
+        break;
+    case REPLAY_STEALS_2ND:
+        trigger = SPEECH_TRIGGER_DURING_STEAL_SECOND_AR;
+        break;
+    case REPLAY_STEALS_3RD:
+        trigger = SPEECH_TRIGGER_DURING_STEAL_THIRD_AR;
+        break;
+    case REPLAY_STEALS_HOME:
+        trigger = SPEECH_TRIGGER_DURING_STEAL_HOME_AR;
+        break;
+    case REPLAY_HOME_PLATE_COLLISION:
+        trigger = SPEECH_TRIGGER_DURING_HOME_PLATE_COLLISION_AR;
+        break;
+    case REPLAY_HIT_BY_PITCH:
+        trigger = SPEECH_TRIGGER_DURING_HIT_BY_PITCH_AR;
+        break;
+    case REPLAY_WILD_PITCH:
+        trigger = SPEECH_TRIGGER_DURING_WILD_PITCH_AR;
+        break;
+    case REPLAY_SACRIFICE_FLY:
+        trigger = SPEECH_TRIGGER_DURING_SACRIFICE_FLY_AR;
+        break;
+    case REPLAY_FULL_HIT:
+        trigger = SPEECH_TRIGGER_DURING_FULL_PLAY_AR;
+        break;
+    case REPLAY_PARTIAL_HIT:
+        trigger = SPEECH_TRIGGER_DURING_FULL_PLAY_AR;
+        break;
+    case REPLAY_OVER_WALL:
+        trigger = SPEECH_TRIGGER_DURING_FULL_PLAY_AR;
+        break;
+    case REPLAY_THROW_START:
+        trigger = SPEECH_TRIGGER_DURING_FIRST_OF_TWO_PART_FULL_PLAY_AR;
+        break;
+    case REPLAY_THROW_END:
+        trigger = SPEECH_TRIGGER_DURING_SECOND_OF_TWO_PART_FULL_PLAY_AR;
+        break;
+    case REPLAY_CAUGHT_STEALING_2ND:
+        trigger = SPEECH_TRIGGER_DURING_CAUGHT_STEALING_SECOND_AR;
+        break;
+    case REPLAY_CAUGHT_STEALING_3RD:
+        trigger = SPEECH_TRIGGER_DURING_CAUGHT_STEALING_THIRD_AR;
+        break;
+    case REPLAY_CAUGHT_STEALING_HOME:
+        trigger = SPEECH_TRIGGER_DURING_CAUGHT_STEALING_HOME_AR;
+        break;
+    }
+    if (trigger != NUM_SPEECH_TRIGGERS) {
+        Say(trigger, play);
+    }
+}

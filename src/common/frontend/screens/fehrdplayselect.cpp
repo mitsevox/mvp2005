@@ -14,8 +14,6 @@
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fecontrollerselect.h"
 
-void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
-
 // Gives each side its four panels.
 cFEHrdPlaySelect::cFEHrdPlaySelect(const char* name, bool visible, bool enabled, int x, int y,
                                    int width, int height, int layer)
@@ -48,7 +46,7 @@ cFEHrdPlaySelect::~cFEHrdPlaySelect()
 // Rates the clubs of the majors. The first user starts on the home side, alone.
 void cFEHrdPlaySelect::Init()
 {
-    fn_8055AC44(&mRatings, 0);
+    mRatings.Load(kTeamLevelMajor);
     cFETwoTeamScreen::Init();
     mAwayPanels.SetController(-1);
     mHomePanels.SetController(0);

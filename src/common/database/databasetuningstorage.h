@@ -46,8 +46,17 @@ private:
 // A .csv table the random player generator rolls against.
 class PlayerGenTable {
 public:
+    PlayerGenTable() : mLoaded(0) {}
+
     virtual void Clear() = 0;
     virtual void LoadFromText(const char* path) = 0;
+
+    void Fill(const char* path)
+    {
+        Clear();
+        LoadFromText(path);
+        mLoaded = 1;
+    }
 
 private:
     int mLoaded;
@@ -57,23 +66,23 @@ private:
 // the batter's rating.
 class HotColdZoneTable : public PlayerGenTable {
 public:
-    int GetZone(int bats, int throws, int rating, int zone) const;
-    int GetFirstSplitLeft(int bats, int throws, int rating) const;
-    int GetFirstSplitCenter(int bats, int throws, int rating) const;
-    int GetFirstSplitRight(int bats, int throws, int rating) const;
-    int GetFlag(int bats, int throws, int rating) const;
-    int GetSecondSplitLeft(int bats, int throws, int rating) const;
-    int GetSecondSplitCenter(int bats, int throws, int rating) const;
-    int GetSecondSplitRight(int bats, int throws, int rating) const;
+    int GetZone(int split, int bats, int rating, int zone) const;
+    int GetLeftFieldPercent(int split, int bats, int rating) const;
+    int GetCenterFieldPercent(int split, int bats, int rating) const;
+    int GetRightFieldPercent(int split, int bats, int rating) const;
+    int GetHomeRunPercent(int split, int bats, int rating) const;
+    int GetFlyBallPercent(int split, int bats, int rating) const;
+    int GetLineDrivePercent(int split, int bats, int rating) const;
+    int GetGroundBallPercent(int split, int bats, int rating) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
 private:
     struct Entry {
         unsigned char mZones[9];
-        unsigned char mFirstSplit[3];
-        unsigned char mFlag;
-        unsigned char mSecondSplit[3];
+        unsigned char mFields[3]; // how many percent go to left, center and right field
+        unsigned char mHomeRuns;  // percent
+        unsigned char mHits[3];   // how many percent are fly balls, line drives and ground balls
     };
 
     Entry mEntries[2][2][3];
@@ -92,10 +101,24 @@ private:
     float mValues[14][5];
 };
 
+// The groups of positions that the rating tables tell apart. The last two are for how well a pitcher throws.
+enum eRatingGroup {
+    RATING_GROUP_FIRST_BASE,
+    RATING_GROUP_THIRD_BASE_CATCHER,
+    RATING_GROUP_LEFT_FIELD,
+    RATING_GROUP_OTHER,
+    RATING_GROUP_RIGHT_FIELD,
+    RATING_GROUP_PITCHER,
+    RATING_GROUP_RELIEVER_PITCHES,
+    RATING_GROUP_STARTER_PITCHES
+};
+
 // The odds of a rating landing in each five-point bucket, by star rating and position group. The
 // seven copies hold power, contact, baserun, fielding, movement, stamina and control.
 class RatingDistributionTable : public PlayerGenTable {
 public:
+    RatingDistributionTable() {}
+
     float GetValue(unsigned int stars, unsigned int position, unsigned int bucket) const;
     void SetValue(unsigned int stars, unsigned int position, unsigned int bucket, float value);
     unsigned int PickBucket(unsigned int stars, unsigned int position, float roll) const;
@@ -109,6 +132,8 @@ private:
 // buntgen.csv. The odds of each bunting bucket in three columns.
 class BuntRatingTable : public PlayerGenTable {
 public:
+    BuntRatingTable() {}
+
     void SetValue(int bucket, int column, float value);
     unsigned int PickBucket(int column, float roll) const;
     virtual void Clear();
@@ -121,6 +146,8 @@ private:
 // discipli.csv. The odds of each plate discipline bucket in five columns.
 class PlateDisciplineTable : public PlayerGenTable {
 public:
+    PlateDisciplineTable() {}
+
     void SetValue(int bucket, int column, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
@@ -132,6 +159,8 @@ private:
 // platepit.csv and durable.csv. The odds of each rating bucket.
 class RatingSeriesTable : public PlayerGenTable {
 public:
+    RatingSeriesTable() {}
+
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -142,6 +171,8 @@ private:
 // pickoff.csv. The odds of each pickoff bucket for left and right-handers.
 class PickoffRatingTable : public PlayerGenTable {
 public:
+    PickoffRatingTable() {}
+
     void SetValue(int bucket, int hand, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
@@ -153,6 +184,8 @@ private:
 // hittend.csv. The odds of the three hitter tendencies by rating and two two-way columns.
 class HitterTendencyTable : public PlayerGenTable {
 public:
+    HitterTendencyTable() {}
+
     void SetValue(int first, int second, int tendency, int rating, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
@@ -164,8 +197,13 @@ private:
 // ethnic.csv. The odds of each player background.
 class EthnicityTable : public PlayerGenTable {
 public:
+    EthnicityTable() {}
+
     float GetValue(unsigned int index) const;
-    void SetRow(unsigned int index, unsigned int ethnicity, unsigned int second, unsigned int third, float value);
+    unsigned int GetEthnicity(unsigned int index) const { return mRows[index].mEthnicity; }
+    unsigned int GetSkinTone(unsigned int index) const { return mRows[index].mSkinTone; }
+    unsigned int GetFace(unsigned int index) const { return mRows[index].mFace; }
+    void SetRow(unsigned int index, unsigned int ethnicity, unsigned int skinTone, unsigned int face, float value);
     unsigned int PickRow(float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
@@ -174,8 +212,8 @@ private:
     struct Row {
         unsigned int mEthnicity;
         float mValue;
-        unsigned int mWord8;
-        unsigned int mWordC;
+        unsigned int mSkinTone;
+        unsigned int mFace;
     };
 
     Row mRows[15];
@@ -184,6 +222,8 @@ private:
 // hair.csv. The odds of each hair style in four columns.
 class HairStyleTable : public PlayerGenTable {
 public:
+    HairStyleTable() {}
+
     float GetValue(unsigned int row, unsigned int column) const;
     void SetValue(unsigned int row, unsigned int column, float value);
     unsigned int PickStyle(unsigned int column, float roll) const;
@@ -197,6 +237,8 @@ private:
 // height.csv. The odds of each height from 66 to 84 inches, with the build that goes with it.
 class HeightTable : public PlayerGenTable {
 public:
+    HeightTable() {}
+
     void SetHeight(int build, int inches, float value);
     unsigned int GetBuild(unsigned int index) const;
     unsigned int GetInches(unsigned int index) const;
@@ -217,6 +259,8 @@ private:
 // weight.csv. The odds of each weight from 150 pounds up in ten-pound steps, for each build.
 class WeightTable : public PlayerGenTable {
 public:
+    WeightTable() {}
+
     void SetWeight(unsigned int pounds, int build, float value);
     unsigned int GetPounds(int build, unsigned int index) const;
     unsigned int PickRow(int build, float roll) const;
@@ -235,6 +279,8 @@ private:
 // body.csv. The body type for each height and weight.
 class BodyTypeTable : public PlayerGenTable {
 public:
+    BodyTypeTable() {}
+
     void SetBodyType(unsigned int pounds, int inches, unsigned int bodyType);
     unsigned int GetBodyType(unsigned int pounds, int inches) const;
     virtual void Clear();
@@ -247,6 +293,8 @@ private:
 // secpos.csv. The odds of each secondary position for each primary position.
 class SecondaryPositionTable : public PlayerGenTable {
 public:
+    SecondaryPositionTable() {}
+
     unsigned int PickPosition(int primary, float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
@@ -258,6 +306,8 @@ private:
 // 4sfbvel.csv. The odds of each four-seam fastball speed, from 98 mph down, in five rows.
 class FastballVelocityTable : public PlayerGenTable {
 public:
+    FastballVelocityTable() {}
+
     int PickSpeed(int row, float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
@@ -269,12 +319,60 @@ private:
 // knuckle.csv. The odds of each knuckleball speed, from 70 mph down.
 class KnuckleballVelocityTable : public PlayerGenTable {
 public:
+    KnuckleballVelocityTable() {}
+
     int PickSpeed(float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
 private:
     float mValues[13];
+};
+
+// contract.csv. What a player of an age and a star rating asks for.
+class ContractTable : public PlayerGenTable {
+public:
+    enum { kNumAges = 28 };
+
+    void SetFirstSalary(int age, int stars, int steps);
+    void SetSecondSalary(int age, int stars, int steps);
+    void SetThirdSalary(int age, int stars, int steps);
+    void SetYears(int age, int stars, int years);
+    void SetFewestYears(int age, int stars, int years);
+    void SetMostYears(int age, int stars, int years);
+    int GetYears(int age, int stars) const;
+    int GetFewestYears(int age, int stars) const;
+    int GetMostYears(int age, int stars) const;
+    virtual void Clear();
+    virtual void LoadFromText(const char* path);
+    virtual void Load(const char* path);
+
+private:
+    struct Entry {
+        int mSalaries[3]; // in steps
+        int mYears;
+        int mFewestYears;
+        int mMostYears;
+    };
+
+    Entry mEntries[kNumAges][5];
+};
+
+// resign.csv. The odds that a club gives a player a new contract, by age and star rating.
+class ResignTable : public PlayerGenTable {
+public:
+    enum { kNumAges = 28 };
+
+    ResignTable() {}
+
+    float GetValue(int age, int stars) const;
+    virtual void Clear();
+    virtual void LoadFromText(const char* path);
+    virtual ~ResignTable() {}
+    virtual void Load(const char* path) { LoadFromText(path); }
+
+private:
+    float mValues[kNumAges][5];
 };
 
 #endif

@@ -606,7 +606,7 @@ void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
 
     int mode = mMode;
     if ((unsigned int)mode <= 1) {
-        if (mMovement->mUnk0C > 1 && mMovement->mUnk4C == 8)
+        if (mMovement->mUnk0C > 1 && mMovement->mMode == kModeJog)
             mode = 20;
         if (mFlag20)
             mode = 20;
@@ -691,7 +691,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
         planned = 1;
         cChooseTarget plan;
         plan.Set(target);
-        fn_802977FC(mMovement, player, &plan, 1, time, points, selection, pointCount);
+        mMovement->SelectMovement(player, &plan, 1, time, points, selection, pointCount);
         float left = FlatLengthSquared(Subtract(plan.GetPoint(), GetDestination()));
         COORD3 reach = mTimeCache->GetPosition(0);
         if (left < GroundLengthSquared(reach))
@@ -833,7 +833,7 @@ void cMoveGoal::PrepareReachDestination(cPlayer* player)
     if (mHasDirection && mSelectedMode != 2 && mSelectedMode != 22 && mSelectedMode != 23
         && mSelectedMode != 24 && mSelectedMode != 25)
         mMovement->SetDirection(GetDirection());
-    mMovement->mUnk98 = mUnk78;
+    mMovement->mRunnerToTag = mUnk78;
     PassUnk38(mUnk38);
     PassUnk34(mUnk34);
     PassUnk40(10);
@@ -847,7 +847,7 @@ void cMoveGoal::PrepareReachDestination(cPlayer* player)
         mMovement->SetUnk78(rate);
     }
     if (mFlag14) {
-        mMovement->mUnk54 = 8;
+        mMovement->mExtraModes = kModeJog;
         PassFlag12(mFlag13);
     }
 }

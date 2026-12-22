@@ -45,12 +45,6 @@
 
 extern "C" {
 int GregorianWeekday(int month, int day, int year);
-int fn_8055ADD4(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AE1C(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AE68(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AEB4(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AF00(DatabaseTeamRatings* ratings, unsigned int team);
-void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
 float fn_80551A80(unsigned int team, int unk);
 char* BIG_entryname(const void* header, int index, char* destination);
 float fn_805520E4(unsigned int player, float*, float*, float*, float*);
@@ -382,11 +376,11 @@ void ShowTeamRatings(cFEGroup* group, DatabaseTeamRatings* ratings, unsigned int
     float height = group->Get("METERSIZE", true)->mHeight;
     float y = group->Get("METERSIZE", true)->mY;
     int teamCount = ratings->mTeamCount;
-    int batting = fn_8055ADD4(ratings, team);
-    int pitching = fn_8055AE1C(ratings, team);
-    int fielding = fn_8055AE68(ratings, team);
-    int running = fn_8055AEB4(ratings, team);
-    int overall = fn_8055AF00(ratings, team);
+    int batting = ratings->GetBattingRank(team);
+    int pitching = ratings->GetPitchingRank(team);
+    int fielding = ratings->GetFieldingRank(team);
+    int running = ratings->GetRunningRank(team);
+    int overall = ratings->GetOverallRank(team);
 
     float pitchingValue = (float)(teamCount - pitching) / (float)(teamCount - 1);
     cFEElement* bar = group->Get("PITCHING", true)->AsGroup()->Get("METERBAR", true);
@@ -2567,11 +2561,11 @@ void ShowHomeGame(cFEGroup* group, int game, unsigned int team)
         element->SetVisible(game >= 0);
     }
 
-    fn_8055AC44(&ratings, kTeamLevelMajor);
+    ratings.Load(kTeamLevelMajor);
     element = group->Find("TEAMRANK", true);
     if (element) {
         if (game >= 0) {
-            int rank = fn_8055AF00(&ratings, opponent);
+            int rank = ratings.GetOverallRank(opponent);
             element->AsText()->SetText(GetOrdinalText(rank));
         } else {
             element->AsText()->SetTextId(0x1A4B);

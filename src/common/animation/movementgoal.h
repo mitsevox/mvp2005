@@ -1,6 +1,7 @@
 #ifndef MOVEMENTGOAL_H
 #define MOVEMENTGOAL_H
 
+#include "common/hermitecurve.h"
 #include "realcore/realmath.h"
 
 class cPlayer;
@@ -106,6 +107,30 @@ public:
 
 extern "C" COORD3 GetMovementBasePoint(cMovementRequest* request, int base);
 
+// How a movement goes. The values are bits: the choice of a mode starts from all those that suit
+// the distance.
+enum eMovementMode {
+    kModeStand = 1,
+    kModeTurn = 2,     // turn, with a step or two to the point
+    kModeStep = 4,     // a short step
+    kModeJog = 8,
+    kModeRun = 16,
+    kModeBaseRun = 32, // a run along a curve, for the runners
+    kModeFacing = 64,  // a run facing another way
+    kModeNone = 128    // no move: the player is there at once
+};
+
+// What a movement plays before the move itself.
+enum eStartKind {
+    kStartNone,
+    kStartTurn,        // the turn to set off by
+    kStartShortTurn,   // the same with a short step
+    kStartFace,        // a turn on the spot
+    kStartStop,        // a stop, before a turn that would be too close or in no hurry
+    kStartRunOn,       // the run, for a fielder who no longer has the ball after a throw
+    kStartStopAtBase
+};
+
 // The inner movement request prepared in every animation action. In progress.
 class cGoalMovement : public cMovementRequest {
 public:
@@ -119,11 +144,16 @@ public:
     // The value given, or -1 without one.
     float GetUnk74() const { return mUseUnk74 ? mUnk74 : -1.0f; }
     cGoalMovement* SetUnk80(float value);
+    float GetUnk80() const { return mUseUnk80 ? mUnk80 : -1.0f; }
     void SetFlag13(int value) { mFlag13 = value; }
     cGoalMovement* SetUnk84(float value);
+    bool IsFinished(cPlayer* player, cChooseTarget* target);
     bool HasUnkNodeKind();
+    bool HasSameMovement(cGoalMovement* other, cPlayer* player, cChooseTarget* target);
     int Update(cPlayer* player);
     int UpdateMode64(cPlayer* player);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     int GetCandidateAnimationIds(int mode, unsigned int* animationIds);
     void AddCandidateAnimationId(unsigned int* animationIds, unsigned int animationId, int* count);
     COORD3 GetMovementDestination();
@@ -137,60 +167,80 @@ public:
     unsigned int GetAnimationForMode(int mode, unsigned int kind);
 
     cMovementRequest* mGoal; // 0x48: the goal that asked for the movement
-    int mUnk4C;          // 0x4C: movement selection result
-    int mUnk50;          // 0x50: cleared before selecting a movement
-    int mUnk54;          // 0x54: cleared before selecting a movement
-    int mUnk58;          // 0x58: cleared before selecting a movement
+    int mMode;           // 0x4C: an eMovementMode, or 0 until one is chosen
+    int mStartKind;      // 0x50: an eStartKind, -1 in a new request
+    int mExtraModes;     // 0x54: modes to choose from as well
+    int mBarredModes;    // 0x58: modes not to choose
     int mBase;           // 0x5C: destination base, -1 when absent
-    char mPad60[0x10];   // 0x60: remaining movement state
-    float mUnk70;        // 0x70: initially -1
+    char mPad60[0xC];    // 0x60: remaining movement state
+    float mStartTime;    // 0x6C: when the movement started, in seconds
+    float mSetOffTime;   // 0x70: when to set off to be there on time, -1 when not asked for
     float mUnk74;        // 0x74: positive override used in request comparison
     float mUnk78;        // 0x78: movement measure copied from the owning player
     float mUnk7C;        // 0x7C: initially -1
     float mUnk80;        // 0x80: value propagated from a goal that supplies the override
     float mUnk84;        // 0x84: movement measure used in request comparison
-    float mUnk88;        // 0x88: initially 0
-    char mPad8C[0xC];   // 0x8C: remaining movement state
-    cPlayer* mUnk98;     // 0x98: the player a fielder moves with, 0 at first
-    char mPad9C[0xBC];  // 0x9C: remaining movement state
-    float mUnk158;       // 0x158: initially 0
-    float mUnk15C;       // 0x15C: initially 0
-    int mUnk160;         // 0x160: initially 0
-    COORD3 mUnk164;     // 0x164: vector cleared before use
-    COORD3 mUnk170;     // 0x170: second vector cleared before use
-    int mUnk17C;         // 0x17C: initially 5
-    int mUnk180;         // 0x180: initially 2
-    float mUnk184;       // 0x184: initially 0
-    float mUnk188;       // 0x188: initially 1
+    float mAnimationSpeed; // 0x88: how fast the mode's animation moves by itself, in inches a second
+    COORD3 mUnk8C;       // 0x8C: a direction, used while mUnkFlag11 is set
+    cPlayer* mRunnerToTag; // 0x98: the runner a fielder tags on the way, or 0
+    VectorHermiteCurve mCurve; // 0x9C: a runner's path
+    float mPathPlace;    // 0x158: how far along the path the runner is, by the curve's parameter
+    float mLean;         // 0x15C: how far the runner leans into the turn
+    int mAlternateCount; // 0x160: how many detours have been made
+    // The point, direction, allowance and setup of a detour, used while mAlternateMovement is set.
+    COORD3 mAlternatePoint;     // 0x164
+    COORD3 mAlternateDirection; // 0x170
+    int mAlternateAllowance;    // 0x17C
+    int mAlternateSetup;        // 0x180
+    float mStrideLength; // 0x184: the length of the runner's stride, in inches
+    float mStrideStretch; // 0x188: what the strides are stretched by to fit the path
     // 0x18C: movement choices and overrides, observed in retail's bit loads and stores.
-    signed int mUnkMode : 8;
+    signed int mIsLanding : 8; // whether a runner's foot is about to come down, -1 at first
     unsigned int mAlternateMovement : 1;
     unsigned int mSuppressAlternateMovement : 1;
     unsigned int mHasAlternateDirection : 1;
     unsigned int mUnkFlag11 : 1;
     unsigned int mUseUnk74 : 1;
     unsigned int mUseUnk80 : 1;
-    unsigned int mUnkFlags15 : 2;
+    unsigned int mUnkFlag14 : 1;
+    unsigned int mUnkFlag15 : 1;
     unsigned int mUnkFlag17 : 1;
     unsigned int mUseUnk7C : 1;
-    unsigned int mFlag13 : 1;
+    unsigned int mFlag13 : 1; // a runner leaves the field: go round the infield
     unsigned int mFlag12 : 1;
     unsigned int : 12;
 
 private:
     COORD3 GetStartTangent(cPlayer* player, cChooseTarget* target, float speed);
     COORD3 GetEndTangent(cPlayer* player, cChooseTarget* target, float speed);
+    float GetEndHeading(cPlayer* player, cChooseTarget* target);
     COORD3 MakeTangent(float heading, float speed, float distance);
+    int ChooseMode(cPlayer* player, cChooseTarget* target);
+    int GetStartKind(int mode, cPlayer* player, cChooseTarget* target);
+    int PlanMode(cPlayer* player);
+    int StopWrongStart(cPlayer* player);
+    int StopNearEnd(cPlayer* player);
+    float GetTurnLimit(cPlayer* player);
     void SetStartTime(cPlayer* player);
     int GetGait(cPlayer* player, float speed);
+    float SetRunValues(cPlayer* player, float heading, float startHeading, float finalHeading,
+                       float wayHeading, float speed, float);
     float GetHeadingToDestination(cPlayer* player, cChooseTarget* target);
     float GetFinalHeading(cPlayer* player, cChooseTarget* target, float heading);
     float GetHeadingAfterStep(COORD3 from, COORD3 to, float heading, float step);
     float GetTurnForCurvature(float curvature);
     int SelectMovementForPlayer(cPlayer* player);
+    int UpdateTurn(cPlayer* player);
+    int UpdateStep(cPlayer* player);
+    int UpdateJog(cPlayer* player);
+    int UpdateRun(cPlayer* player);
+    int UpdateBaseRun(cPlayer* player);
+    void TurnToFace(cPlayer* player);
+    int PlayStart(cPlayer* player);
+    void AvoidTeammate(cPlayer* player, cTPScene* scene);
     int EvaluateMode64(cPlayer* player);
     int SelectMovementForCurrentAnimation(cPlayer* player);
-    int SelectSpecialMovement(cPlayer* player);
+    int TurnAtEnd(cPlayer* player);
     void SetFallbackMovementAnimation(cPlayer* player);
     float GetMovementSpeed(cPlayer* player, cChooseTarget* target);
     float CalculateMovementSpeed(cPlayer* player, cChooseTarget* target, int setup, float* measurement);
@@ -390,6 +440,7 @@ public:
                         int pointCount);
 
 private:
+    int UpdateAtBase(cPlayer* player, cPlayer* otherPlayer);
     int EvaluateAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
 
     int mUnk48;            // 0x48: enables the alternate movement path
@@ -436,7 +487,7 @@ public:
     cMovementGoal4* SetUnk4C(float value);
     cMovementGoal4* SetUnk54(float value);
     cMovementGoal4* SetUnk5C(float value);
-    bool IsEligible(cPlayer* player);
+    bool IsFinished(cPlayer* player, cChooseTarget* target);
     bool HasUnkNodeKind();
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,

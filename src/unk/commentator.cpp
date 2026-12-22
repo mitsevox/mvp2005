@@ -21,8 +21,6 @@ bool IsKeyAbsentFromHistories(int key);
 
 // How many strikes make an out.
 extern const int* lbl_8061B9C4;
-// Where the pitcher stands.
-extern const COORD3 gMoundGroundPoint;
 // The zones of the strike zone, as the pitcher sees them: from the top down, and in each row from left to
 // right.
 extern const int gZoneGrid[3][3];
@@ -453,10 +451,10 @@ void Commentator::OnNewBatter(int entry, PlayState* play)
             Speech_bunt_pre_pitcher_at_bat_cc(play->GetRunnersMask(), play->GetBuntMask());
         }
     }
-    bool needsSingle = play->Unk8001FAF8() == 0;
-    bool needsDouble = play->Unk8001FB2C() == 0;
-    bool needsTriple = play->Unk8001FB60() == 0;
-    bool needsHomer = play->Unk8001FA90() == 0;
+    bool needsSingle = play->GetBatterSingles() == 0;
+    bool needsDouble = play->GetBatterDoubles() == 0;
+    bool needsTriple = play->GetBatterTriples() == 0;
+    bool needsHomer = play->GetBatterHomeRuns() == 0;
     int kinds = 0;
     if (!needsSingle) {
         kinds++;
@@ -535,7 +533,7 @@ void Commentator::OnStrike(int entry, PlayState* play)
 void Commentator::OnBallBounce(int entry, PlayState* play)
 {
     COORD3 position = mEvents[entry].mScene->mBall->GetPosition();
-    float distance = GetFlatDistance(gMoundGroundPoint, position);
+    float distance = GetFlatDistance(kMoundPosition, position);
     if (distance > mInField) {
         mPastInfield = 1;
     }
@@ -863,7 +861,7 @@ void Commentator::OnCatch(int entry, PlayState* play)
     }
     mCatches++;
     if (!mPastInfield) {
-        float distance = GetFlatDistance(gMoundGroundPoint, fielder->GetPosition());
+        float distance = GetFlatDistance(kMoundPosition, fielder->GetPosition());
         if (distance > mInField) {
             mPastInfield = 1;
         }
