@@ -9,15 +9,11 @@
 #include "common/database/databaserows.h"
 #include "common/database/gamesettings.h"
 #include "common/database/picklist.h"
+#include "common/database/seasoncalendar.h"
 #include "common/database/standings.h"
 #include "gamelib/corelib/hashtable.h"
 
 struct cSeasonAwards;
-
-// Whether day is the last one of its month in one of the calendar's schedules.
-extern "C" int fn_8056AA08(cSeasonCalendar* calendar, int day, int schedule);
-// The round of a level's playoffs that is played now, or -1 in the regular season.
-extern "C" int fn_8057CE00(int level);
 
 // The awards of a season. A league gives each one, but the all-star game's, to a player of its own.
 enum eAward {
@@ -144,15 +140,6 @@ struct cSeasonPoints {
 
     int mUnk0;
     cSeasonTeamPoints mTeams[4]; // 0x4
-};
-
-// The season's days: which are played, and when a month or a round starts. In progress.
-class cSeasonCalendar {
-public:
-    cSeasonCalendar(cDatabaseTableManager* manager);
-
-private:
-    char mPad00[0x30];
 };
 
 // The season's schedule of games for the four levels. In progress.
@@ -332,15 +319,6 @@ public:
     char mPad3304[0xF0];
 };
 
-// The clubs of a set with a value for each, best first.
-struct cTeamRanking {
-    cTeamRanking(unsigned int teams);
-    ~cTeamRanking();
-
-    cTeamList<130> mTeams;
-    float mValues[126]; // 0x220
-};
-
 // What a club's owner asks for in a season. In progress.
 class cTeamGoals {
 public:
@@ -495,7 +473,7 @@ public:
     int GetCurrentDay() const;
     // The day that is played now.
     int GetDay() const { return mDay; }
-    int IsLastDayOfMonth(int day) const { return fn_8056AA08(mCalendar, day, 0); }
+    int IsLastDayOfMonth(int day) const { return mCalendar->IsLastDayOfMonth(day, 0); }
     bool IsSpringTraining() const;
     bool IsRegularSeason() const;
     int IsPlayoffs() const;
@@ -592,7 +570,7 @@ public:
     int mIsStrengthForced;        // 0x9C every club is as strong as the next number says
     float mForcedStrength;        // 0xA0
     unsigned int mPlayer;         // 0xA4 the player the season stopped for
-    DatabaseLinkRow mLinkRow;     // 0xA8
+    DatabaseLinkRow mTradeOffer;  // 0xA8 the trade that another club offers
     int mIsFantasyDraftPending;   // 0xD4 the fantasy draft waits for the user to choose a club
     int mIsStaffDraftPending;     // 0xD8 the same for the draft of the staff
     int mUnkDC;                   // 0xDC

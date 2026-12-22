@@ -259,8 +259,14 @@ public:
     static void SetRenderContextStates();
     // Marks the cache of GX state stale, so the next primitive sets everything again.
     static void InvalidateGlobalCachedState() { gStateInitialized = false; }
+    static void SetAttributeFormat(int formatnumber, GXAttr attribute, GXCompCnt count,
+                                   GXCompType type, unsigned char frac);
+    // The same with EAGL's own names for the attributes.
     static void SetAttributeFormat(int formatnumber, GCAttr attribute, GCCompCnt count,
-                                   GCCompType type, unsigned char frac);
+                                   GCCompType type, unsigned char frac) {
+        SetAttributeFormat(formatnumber, (GXAttr)attribute, (GXCompCnt)count, (GXCompType)type,
+                           frac);
+    }
     static void EnableCoPlanarZMode(const COORD3* triangle);
     static void DisableCoPlanarZMode();
     void SetZWritesEnable(bool enable);

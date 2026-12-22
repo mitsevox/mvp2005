@@ -583,6 +583,23 @@ public:
         return runs;
     }
 
+    // The bases the club has stolen in this game.
+    int GetSteals()
+    {
+        int steals = 0;
+        for (unsigned char row = 0; row < mRosterCount; ++row)
+            steals += GetBattingStat(BATTING_STEALS, row, STATS_THIS_GAME);
+        return steals;
+    }
+
+    // What a player has done in this game.
+    int GetGrandSlams(int rosterIndex) const { return mPlayers.mEntries[rosterIndex].mGrandSlams; }
+    int GetStealsOfHome(int rosterIndex) const { return mPlayers.mEntries[rosterIndex].mStealsOfHome; }
+    int GetRunnersThrownOutAtHome(int rosterIndex) const
+    {
+        return mPlayers.mEntries[rosterIndex].mRunnersThrownOutAtHome;
+    }
+
     void AddRun(unsigned char inning)
     {
         if (mRecord.mBytes[inning] < 255)
@@ -763,7 +780,7 @@ public:
     cInGameBatterLine mBattersUsed[MAX_ROSTER_PLAYERS];   // 0x2B8
     unsigned char mRosterCount;                           // 0x3E4
     cInGamePlayers mPlayers;                              // 0x3E8
-    int mPracticeHitterID;                                // 0xD6C the hitter of a practice
+    int mPracticeHitterID;                                // 0xD6C the hitter of a home run showdown
     int mGameStakes;                                      // 0xD70 what a win is worth to the club: 1 a game
                                                           //       of the season, 2 of a playoff series, 4 of
                                                           //       the last one, and 1 more when it settles
@@ -774,9 +791,6 @@ public:
 };
 
 extern "C" {
-// The standings of a division, up to date.
-cDivisionStandings& fn_8057CFA8(int division, int);
-
 // The game's own random numbers, from 0 to 1.
 float fn_8056FFB0();
 

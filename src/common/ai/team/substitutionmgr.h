@@ -125,7 +125,6 @@ private:
 class cManagerArgumentTunables : public cTunables {
 public:
     cManagerArgumentTunables();
-    virtual ~cManagerArgumentTunables();
 
     void Register();
     const char* GetName();

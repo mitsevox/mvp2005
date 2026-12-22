@@ -106,6 +106,7 @@ public:
     }
 
     unsigned int GetCount() const { return mCount; }
+    unsigned int GetCapacity() const { return mCapacity; }
     T GetPicked() const { return mValues[mPosition]; }
     int IsFull() const { return mCount >= mCapacity; }
     const T& operator[](unsigned int index) const { return mValues[index]; }
@@ -136,16 +137,34 @@ public:
         mValues[index] = value;
     }
 
-    // Takes one value out and closes the gap. Returns the value.
-    T RemoveAt(unsigned int index)
+    // Takes one value out and closes the gap.
+    void Remove(unsigned int index)
     {
-        T value = (*this)[index];
         if (index < mCount) {
             for (unsigned int i = index; i < mCount; ++i)
                 mValues[i] = mValues[i + 1];
             --mCount;
         }
+    }
+
+    // The same, and returns the value.
+    T RemoveAt(unsigned int index)
+    {
+        T value = (*this)[index];
+        Remove(index);
         return value;
+    }
+
+    // Puts a value at an index and moves the ones from there on one place up. A full list
+    // ignores the value.
+    void InsertAt(unsigned int index, T value)
+    {
+        if (mCount < GetCapacity()) {
+            for (unsigned int i = mCount; i > index; --i)
+                mValues[i] = mValues[i - 1];
+            mValues[index] = value;
+            ++mCount;
+        }
     }
 
     // The place of a value chosen at random.

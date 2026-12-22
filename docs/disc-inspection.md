@@ -14,12 +14,17 @@ loaded sections are byte-identical to `main.dol`. It keeps section names the DOL
 
 `files/data/libmatd.a` (SHA-1 `91b461b8382ab3309cbf5b6687f95622a02edaa2`) holds 25 of the
 game's render-method objects (`InstanceCrowd.o`, `Texture.o` and so on, compiled from
-`C:/mvp2004/source/GC/rendermethods/`) with symbols and full DWARF1 debug data from
-`GNU C++ 2.95.3 SN BUILD v1.76`. `libmatz.a` has the same members with symbols only.
+`C:/mvp2004/source/GC/rendermethods/compile/objrms.gcSN/`) with symbols and full DWARF1 debug
+data from `GNU C++ 2.95.3 SN BUILD v1.76`. `libmatz.a` has the same members with symbols only, and
+is the build the game links: the 25 files in `src/rendermethods/` compile to `.text`, `.rodata`
+and `.data` sections with the SHA-256 of its objects' sections, and fill 0x80365C10..0x80377048
+in `main.dol`. Its symbol tables are T1 for every name these objects define or call.
+Each `libmatd.a` object also lists its source files with line numbers (`.debug_sfnames`,
+`.debug_srcinfo`, `.line`): `<Name>0.inl` holds CompBlock000 and `<Name>.cpp` the rest.
 
-These objects are not part of `main.dol`'s own code map, but they include EA's shared headers, so
-their DWARF gives EA's layouts and member names for every type they use: realmath (`COORD3`,
-`COORD4`, `MATRIX4`), EAGL (`ViewPort`, `Transform`, `RenderContextBase`, `Colour`...) and
+The `libmatd.a` objects are a debug build and not in `main.dol`, but they include EA's shared
+headers, so their DWARF gives EA's layouts and member names for every type they use: realmath
+(`COORD3`, `COORD4`, `MATRIX4`), EAGL (`ViewPort`, `Transform`, `RenderContextBase`, `Colour`...) and
 Dolphin SDK types. It is the strongest evidence the project has for a type (tier T1).
 
 What DWARF1 from this compiler does and does not record:

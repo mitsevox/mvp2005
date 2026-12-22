@@ -61,6 +61,7 @@ class Object:
             "extra_asflags": [],
             "extra_cflags": [],
             "extra_clang_flags": [],
+            "gathered_by": None,
             "lib": None,
             "mw_version": None,
             "mwcc_depflag": None,
@@ -841,6 +842,18 @@ def generate_build_ninja(
     )
     n.newline()
 
+    # An object with no source of its own, put together from the compiled ones (Object option
+    # "gathered_by": the script that does it, given their paths in link order).
+    n.comment("Gather an object from compiled ones")
+    n.rule(
+        name="gather",
+        command=f"{CHAIN}$python $script --out $out @$out.rsp",
+        description="GATHER $out",
+        rspfile="$out.rsp",
+        rspfile_content="$in_newline",
+    )
+    n.newline()
+
     n.comment("Build precompiled header")
     n.rule(
         name="mwcc_pch",
@@ -1198,6 +1211,9 @@ def generate_build_ninja(
 
             return obj_path
 
+        # The ProDG objects in link order, for "gathered_by"
+        prodg_objects: List[Path] = []
+
         def add_unit(build_obj: BuildConfigUnit, link_step: LinkStep):
             obj_path, obj_name = build_obj["object"], build_obj["name"]
             obj = objects.get(obj_name)
@@ -1215,6 +1231,8 @@ def generate_build_ninja(
                 if file_is_c_cpp(obj.src_path):
                     # Add C/C++ build rule
                     built_obj_path = c_build(obj, obj.src_path)
+                    if built_obj_path is not None and is_prodg(obj.options["mw_version"]):
+                        prodg_objects.append(built_obj_path)
                 elif file_is_asm(obj.src_path):
                     # Add assembler build rule
                     built_obj_path = asm_build(obj, obj.src_path, obj.src_obj_path)
@@ -1247,6 +1265,23 @@ def generate_build_ninja(
         for unit in build_config["units"]:
             add_unit(unit, link_step)
         link_steps.append(link_step)
+
+        for unit in build_config["units"]:
+            obj = objects.get(unit["name"])
+            if obj is not None and obj.options["gathered_by"] is not None:
+                n.comment(f"{obj.name}: gathered from the objects above")
+                n.build(
+                    outputs=obj.src_obj_path,
+                    rule="gather",
+                    inputs=prodg_objects,
+                    variables={"script": obj.options["gathered_by"]},
+                    implicit=[
+                        obj.options["gathered_by"],
+                        *(obj.options["post_build_implicit"] or []),
+                    ],
+                )
+                n.newline()
+                source_inputs.append(obj.src_obj_path)
 
         if config.build_rels:
             # Add REL link steps
@@ -1747,6 +1782,8 @@ def generate_objdiff_config(
         if src_exists:
             unit_config["base_path"] = obj.src_obj_path
             unit_config["metadata"]["source_path"] = obj.src_path
+        elif obj.options["gathered_by"] is not None:
+            unit_config["base_path"] = obj.src_obj_path
 
         # Filter out include directories
         def keep_flag(flag):

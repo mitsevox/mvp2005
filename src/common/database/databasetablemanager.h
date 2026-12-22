@@ -10,6 +10,7 @@ class cOwnerFinances;
 class cOwnerStadium;
 union DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
+class cTeamRivals;
 class cHashTable;
 class cGameSettings;
 struct DatabaseStoredRow;
@@ -662,7 +663,8 @@ public:
     DatabaseEmailInbox* GetEmailInbox() { return mEmailInbox; }
     cOwnerFinances* GetOwnerFinances() { return mOwnerFinances; }
     cOwnerStadium* GetOwnerStadium() { return mOwnerStadium; }
-    cTeamRivals* GetRivals() { return mRivals; }
+    DatabasePairedRowArray* GetPairedRows(int array) { return mPairedRows[array]; }
+    cTeamRivals* GetTeamRivals() { return mTeamRivals; }
 
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
@@ -696,7 +698,7 @@ private:
     DatabaseIndexedRowStore* mIndexedRows; // 0x58
     cDatabaseIndex* mLookupPairIndexes[2];
     cDatabaseIndex* mLookupTailIndex; // 0x64
-    cTeamRivals* mRivals; // 0x68
+    cTeamRivals* mTeamRivals; // 0x68
     DatabaseTable0PrimaryDescriptor mTable0; // 0x6C
     DatabaseTable0PrimaryDescriptor mManagerTable; // 0x8C
     DatabaseTable0SecondaryDescriptor mTable0Storage; // 0xAC
@@ -719,6 +721,8 @@ private:
 
 public:
     int mUnk1F0; // 0x1F0 unknown use: 1 while a club's players are copied for a game
+    float mSalaryBase; // 0x1F4 a salary is this plus the stored byte times the step
+    float mSalaryStep; // 0x1F8
 };
 
 // In progress. Owns the auxiliary indexes and their key table.

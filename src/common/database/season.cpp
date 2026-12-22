@@ -7,8 +7,10 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/ingameteam.h"
+#include "common/database/mvppoints.h"
 #include "common/database/ownerfinances.h"
 #include "common/database/ownerstadium.h"
+#include "common/database/teamrecords.h"
 #include "common/deleteandclear.h"
 #include "common/frontend/fesettings.h"
 #include "realcore/realstd/ustr.h"
@@ -102,7 +104,7 @@ void fn_8054F3CC(cTeamGoals* goals);
 int fn_8055B078(cTeamRivals* rivals, unsigned int team, unsigned int opponent);
 void* fn_800D6FA0();
 int fn_800D7160(void* tuning, int game, int level, int isPlayoffs, int isSpringTraining, unsigned int team,
-                int streak, cStandings* standings, int opponentKind);
+                int numGames, cStandings* standings, int opponentKind);
 
 // The club of a player.
 unsigned int fn_80077BC4(cDatabaseTableManager* manager, unsigned int player);
@@ -182,12 +184,6 @@ float fn_80574798(cTeamStrengths* strengths, unsigned int team);
 float fn_805747E4(cTeamStrengths* strengths, unsigned int team);
 float fn_80574830(cTeamStrengths* strengths, unsigned int team);
 
-// A club's place in a ranking, ranking by strength or by payroll, and storing the places.
-void fn_8057C9D0(cTeamRanking* ranking, int byStrength);
-void fn_8057CAF8(cTeamRanking* ranking);
-void fn_8057CBA4(cTeamRanking* ranking);
-int fn_8057CCA4(cTeamRanking* ranking, unsigned int team);
-
 // The schedule.
 void fn_80564E6C(cSeasonSchedule* schedule);
 void fn_80564EB0(cSeasonSchedule* schedule);
@@ -210,14 +206,6 @@ int fn_80569128(cSeasonSchedule* schedule);
 
 // How many games a club is behind the first of its division.
 float fn_80574A04(cStandings* standings, int division, unsigned int team);
-
-// The calendar.
-int fn_8056A2F8(cSeasonCalendar* calendar, unsigned int game, int unk2, int unk3, int level,
-                unsigned int team, int unk6, int unk7, unsigned int opponent, int unk9);
-unsigned int fn_8056A5F4(cSeasonCalendar* calendar, int level, int game, unsigned int team);
-int fn_8056AC44(cSeasonCalendar* calendar, int game, int level);
-int fn_8056B3CC(cSeasonCalendar* calendar, unsigned int team);
-void fn_8056B8C0(cSeasonCalendar* calendar, cDatabaseTableManager* manager);
 
 int fn_805421B8(cAudioNames* names, const char* name);
 void fn_804EAEE0(cSeasonPoints* points);
@@ -251,7 +239,6 @@ void fn_80563140(unsigned int team, unsigned int player);
 void fn_8056350C(unsigned int organization);
 
 float fn_8056FFB0();
-void fn_8057FF38(int unk);
 int fn_8032A278(int time);
 int fn_8032A2CC(int month, int year);
 int GregorianWeekday(int month, int day, int year);
@@ -570,13 +557,13 @@ void cSeason::RankTeams(unsigned int teams, int byPayroll)
 {
     cTeamRanking ranking(teams);
     if (byPayroll) {
-        fn_8057CBA4(&ranking);
-        fn_8057C9D0(&ranking, 0);
-        fn_8057CAF8(&ranking);
-        fn_8057C9D0(&ranking, 1);
+        ranking.SortByPayroll();
+        ranking.StoreTiers(0);
+        ranking.SortByStrength();
+        ranking.StoreTiers(1);
     } else {
-        fn_8057CAF8(&ranking);
-        fn_8057C9D0(&ranking, 1);
+        ranking.SortByStrength();
+        ranking.StoreTiers(1);
     }
 }
 
@@ -1399,7 +1386,7 @@ void cSeason::FinishGame()
     fn_80570138(data.mSimulator);
     for (int side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
         if (!data.mIsSimulated)
-            fn_8057FF38(side);
+            AwardGameStatistics(side);
     }
     data.mIsSimulated = 0;
     ReportInjuries(wasHurt);
@@ -1539,7 +1526,7 @@ int cSeason::GetSeasonPart(int game, unsigned int team)
 }
 
 // How much a club's fans care about a game, up to 10: about a rival or a club of the same league,
-// a race in the standings, a streak. A setting of the programmers' menu forces it.
+// and about a race in the standings. A setting of the programmers' menu forces it.
 int cSeason::GetFanInterest(int game, unsigned int team)
 {
     if (!lbl_80619954) {
@@ -1549,8 +1536,8 @@ int cSeason::GetFanInterest(int game, unsigned int team)
             return 10;
         cStandings* standings = GetStandings(level);
         int opponentKind = OPPONENT_OTHER_LEAGUE;
-        unsigned int opponent = fn_8056A5F4(mCalendar, level, game, team);
-        int isRival = fn_8055B078(database->GetRivals(), team, opponent);
+        unsigned int opponent = mCalendar->GetOpponent(level, game, team);
+        int isRival = fn_8055B078(database->GetTeamRivals(), team, opponent);
         int isSameLeague = database->ReadLookupIntByKey(1, team) == database->ReadLookupIntByKey(1, opponent);
         int isPlayoffs = IsPlayoffs();
         int isSpringTraining = Get()->IsSpringTraining();
@@ -1558,8 +1545,8 @@ int cSeason::GetFanInterest(int game, unsigned int team)
             opponentKind = isSameLeague ? OPPONENT_LEAGUE_RIVAL : OPPONENT_RIVAL;
         else if (isSameLeague)
             opponentKind = OPPONENT_SAME_LEAGUE;
-        int streak = fn_8056B3CC(mCalendar, team);
-        return fn_800D7160(fn_800D6FA0(), game, level, isPlayoffs, isSpringTraining, team, streak, standings,
+        int numGames = mCalendar->CountGames(team);
+        return fn_800D7160(fn_800D6FA0(), game, level, isPlayoffs, isSpringTraining, team, numGames, standings,
                            opponentKind);
     }
     return lbl_80619958;
@@ -1624,7 +1611,7 @@ void cSeason::StartDay()
         mWasDeadlineShown = 0;
         if (mPhase == SEASON_PHASE_REGULAR) {
             unsigned int game = database->FindPairedRowCodeBoundary(kTeamLevelMajor);
-            if (fn_8056AC44(mCalendar, game, kTeamLevelMajor) == 1
+            if (mCalendar->IsAllStarGame(game, kTeamLevelMajor) == 1
                 && database->GetPairedRowSortKey(game, kTeamLevelMajor) == day) {
                 fn_805404C8();
                 mState = SEASON_STOPPED;
@@ -1821,7 +1808,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     unsigned int home = database->GetPairedRowTag(seasonGame, 0, level);
     unsigned int away = database->GetPairedRowTag(seasonGame, 1, level);
     int city = database->ReadLookupIntByKey(0, home);
-    if (!fn_8056AC44(calendar, seasonGame, level)) {
+    if (!calendar->IsAllStarGame(seasonGame, level)) {
         cSeasonData& data = mData;
         if (fn_80565FD4(data.mSchedule, city, seasonGame) == 1) {
             mMovedGame.mDay = database->GetPairedRowSortKey(seasonGame, level);
@@ -2234,7 +2221,7 @@ int cSeason::CheckTeam(unsigned int team)
 // Reads the calendar again.
 void cSeason::ResetCalendar()
 {
-    fn_8056B8C0(mCalendar, lbl_8061930C);
+    mCalendar->SetSchedules(lbl_8061930C);
 }
 
 // How good the pitcher is that a club starts next, up to 1, weighed against the rest of its
@@ -2319,8 +2306,8 @@ void cSeason::SetAttendance()
         unsigned int away = game->GetTeam(TEAM_AWAY)->GetTeamID();
         int level = fn_80078A38(database, home);
         cTeamRanking homeRanking(fn_80539A84(level));
-        fn_8057CBA4(&homeRanking);
-        float homePayroll = (6 - fn_8057CCA4(&homeRanking, home)) / 6.0f;
+        homeRanking.SortByPayroll();
+        float homePayroll = (6 - homeRanking.GetTier(home)) / 6.0f;
         int isOwnersPark = mKind == SEASON_OWNER && level == kTeamLevelMajor
             && (fn_80075948(database, home) == user || game->IsSeasonAllStarGame() == 1);
         if (isOwnersPark == 1) {
@@ -2330,8 +2317,8 @@ void cSeason::SetAttendance()
         } else {
             cStandings* standings = 0;
             cTeamRanking awayRanking(fn_80539A84(fn_80078A38(database, away)));
-            fn_8057CBA4(&awayRanking);
-            float awayPayroll = (6 - fn_8057CCA4(&awayRanking, away)) / 6.0f;
+            awayRanking.SortByPayroll();
+            float awayPayroll = (6 - awayRanking.GetTier(away)) / 6.0f;
             float interest = GetFanInterest(game->mConditions->mSeasonGame, home) / 10.0f;
             float race = 0.0f;
             switch (level) {
@@ -2419,8 +2406,9 @@ void cSeason::SetNextVisitor()
     cDatabaseTableManager* database = lbl_8061930C;
     int level = game->mConditions->mLevel;
     unsigned int home = game->GetTeam(TEAM_HOME)->GetTeamID();
-    int next = fn_8056A2F8(mCalendar, database->FindPairedRowCodeBoundary(level) + 1, 0, 1, level, home, 0, 0, 0, 26);
-    if (next != -1 && next < database->CountPairedRows(level))
+    int next = mCalendar->FindGame(database->FindPairedRowCodeBoundary(level) + 1, kSearchForward, kGameNotPlayed,
+                                   level, home, kOpponentAny, TEAM_HOME, 0, kNoDivision);
+    if (next != kNoGame && next < database->CountPairedRows(level))
         game->mGame.mState->mNextVisitor =
             database->ReadLookupIntByKey(2, database->GetPairedRowTag(next, 1, level));
 }
@@ -2506,35 +2494,35 @@ void cSeason::CountAwards(int isEndOfYear)
             if (fn_805564DC(&series[i]))
                 CountAward(database, HONOR_DIVISION_SERIES, fn_8055645C(&series[i], &wins));
         }
-        if (fn_8057CE00(kTeamLevelMajor) > 0) {
+        if (::GetPlayoffRound(kTeamLevelMajor) > 0) {
             count = fn_805559D4(1, series, 12, kTeamLevelMajor);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))
                     CountAward(database, HONOR_LEAGUE_SERIES, fn_8055645C(&series[i], &wins));
             }
         }
-        if (fn_8057CE00(kTeamLevelMajor) > 1) {
+        if (::GetPlayoffRound(kTeamLevelMajor) > 1) {
             count = fn_805559D4(2, series, 12, kTeamLevelMajor);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))
                     CountAward(database, HONOR_WORLD_SERIES, fn_8055645C(&series[i], &wins));
             }
         }
-        if (fn_8057CE00(kTeamLevelAAA) > 1) {
+        if (::GetPlayoffRound(kTeamLevelAAA) > 1) {
             count = fn_805559D4(2, series, 12, kTeamLevelAAA);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))
                     CountAward(database, HONOR_AAA_TITLE, fn_8055645C(&series[i], &wins));
             }
         }
-        if (fn_8057CE00(kTeamLevelAA) > 1) {
+        if (::GetPlayoffRound(kTeamLevelAA) > 1) {
             count = fn_805559D4(2, series, 12, kTeamLevelAA);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))
                     CountAward(database, HONOR_AA_TITLE, fn_8055645C(&series[i], &wins));
             }
         }
-        if (fn_8057CE00(kTeamLevelA) > 1) {
+        if (::GetPlayoffRound(kTeamLevelA) > 1) {
             count = fn_805559D4(2, series, 12, kTeamLevelA);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))

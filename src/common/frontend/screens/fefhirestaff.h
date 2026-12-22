@@ -3,6 +3,7 @@
 #ifndef FEFHIRESTAFF_H
 #define FEFHIRESTAFF_H
 
+#include "common/database/picklist.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -87,7 +88,7 @@ private:
     cFEGroup* mTrainerInfo;
     cFEShapeList* mTeamLogo;
     int mTeamStaff;
-    char mPad190[0x710]; // Not read yet.
+    cPickListOf<int, 446> mUnk190; // 0x190 a list of its own
 };
 
 #endif

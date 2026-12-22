@@ -6,7 +6,9 @@
 #include "common/animation/animactor.h"
 #include "common/assetmanager/texturesetsource.h"
 #include "common/database/databaseindex.h"
+#include "common/database/databaserows.h"
 #include "common/database/gametuning.h"
+#include "common/database/seasoncalendar.h"
 
 class cDatabaseTableManager;
 class cBackend;

@@ -160,8 +160,9 @@ public:
     virtual cWildCardStandings* GetWildCardRace(int league) { return &mWildCards[league - 2]; }
 };
 
-// A level that plays its season in two halves, with standings for each of them. In progress: what
-// the last three functions do is unknown.
+// A level that plays its season in two halves, with standings for each of them. In one league of
+// Single-A the clubs of a division that won neither half race for a wild card. In progress: what two
+// of the functions do is unknown.
 class cSplitSeasonStandings : public cStandings {
 public:
     cSplitSeasonStandings(int level, cDatabaseTableManager* manager, cSeasonCalendar* calendar)
@@ -170,19 +171,19 @@ public:
         Clear();
     }
     virtual void Clear();
-    virtual cDivisionStandings* GetDivision(int division) { return GetWholeSeason(division); }
+    virtual cDivisionStandings* GetDivision(int division) { return GetFirstHalf(division); }
     virtual void UpdateDivision(cPickList<int>* teams, int division);
-    virtual cDivisionStandings* GetWholeSeason(int division) = 0;
     virtual cDivisionStandings* GetFirstHalf(int division) = 0;
     virtual cDivisionStandings* GetSecondHalf(int division) = 0;
-    virtual void UpdateWholeSeason(cPickList<int>* teams, int division);
+    virtual cDivisionStandings* GetWildCard(int division) = 0;
     virtual void UpdateFirstHalf(cPickList<int>* teams, int division);
+    virtual void UpdateSecondHalf(cPickList<int>* teams, int division);
     virtual void Unk68();
-    virtual void Unk70();
+    virtual void UpdateWildCard(cPickList<int>* teams, int division);
     virtual void Unk78();
 
-    cDivisionStandings mFirstHalf[NUM_DIVISIONS];  // 0x0DC0
-    cDivisionStandings mSecondHalf[NUM_DIVISIONS]; // 0x1990
+    cDivisionStandings mSecondHalf[NUM_DIVISIONS];        // 0x0DC0 the first half's are in mDivisions
+    cDivisionStandings mDivisionWildCards[NUM_DIVISIONS]; // 0x1990
 };
 
 // Double-A, from division 13 on. It has no wild card.
@@ -194,12 +195,12 @@ public:
     }
     virtual void Update();
     virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
-    virtual cDivisionStandings* GetWholeSeason(int division) { return &mDivisions[division - 13]; }
-    virtual cDivisionStandings* GetFirstHalf(int division) { return &mFirstHalf[division - 13]; }
-    virtual cDivisionStandings* GetSecondHalf(int) { return 0; }
+    virtual cDivisionStandings* GetFirstHalf(int division) { return &mDivisions[division - 13]; }
+    virtual cDivisionStandings* GetSecondHalf(int division) { return &mSecondHalf[division - 13]; }
+    virtual cDivisionStandings* GetWildCard(int) { return 0; }
 };
 
-// Single-A, from division 19 on. It has no wild card.
+// Single-A, from division 19 on. It has no wild card for a whole league.
 class cSingleAStandings : public cSplitSeasonStandings {
 public:
     cSingleAStandings(cDatabaseTableManager* manager, cSeasonCalendar* calendar)
@@ -208,9 +209,9 @@ public:
     }
     virtual void Update();
     virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
-    virtual cDivisionStandings* GetWholeSeason(int division) { return &mDivisions[division - 19]; }
-    virtual cDivisionStandings* GetFirstHalf(int division) { return &mFirstHalf[division - 19]; }
+    virtual cDivisionStandings* GetFirstHalf(int division) { return &mDivisions[division - 19]; }
     virtual cDivisionStandings* GetSecondHalf(int division) { return &mSecondHalf[division - 19]; }
+    virtual cDivisionStandings* GetWildCard(int division) { return &mDivisionWildCards[division - 19]; }
 };
 
 #endif

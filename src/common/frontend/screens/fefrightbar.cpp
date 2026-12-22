@@ -2,6 +2,7 @@
 
 #include "common/database/gamesettings.h"
 #include "common/database/season.h"
+#include "common/database/teamrecords.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
@@ -43,7 +44,7 @@ void cFEFRightBar::Unk230(int value, int value2) {
 
 // Whether no playoff series is being played.
 bool cFEFRightBar::IsRegularSeason() {
-    return fn_8057CE00(0) == -1;
+    return GetPlayoffRound(0) == -1;
 }
 
 // Whether the franchise is in owner mode.

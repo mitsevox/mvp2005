@@ -4,10 +4,9 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/season.h"
+#include "common/database/teamrecords.h"
 
 extern "C" void ClearDatabaseLinkRow(DatabaseLinkRow* row);
-// Reads the payload value a team keeps under one of its keys.
-extern "C" int fn_8057CF60(int index, unsigned int team);
 
 // Every choice at its default. mController is the one member that SetToDefaults leaves alone.
 cFEScreenData::cFEScreenData()
@@ -187,7 +186,7 @@ void cFEScreenData::SetUnk600(int value)
 // Looks the number up in the database's first label row.
 int cFEScreenData::GetUnk600Payload()
 {
-    return fn_8057CF60(lbl_8061930C->GetLabelRowWord(0), mUnk600);
+    return GetAffiliate(lbl_8061930C->GetLabelRowWord(0), mUnk600);
 }
 
 // Clears the value beside the date.
