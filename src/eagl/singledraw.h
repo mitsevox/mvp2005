@@ -1,5 +1,5 @@
-// singledraw.o is named in the FIFA 2005 and UEFA maps. The Draw classes are in progress.
-// The maps name their methods, and the retail constructors and draw paths establish the fields.
+// singledraw.o is named in the FIFA 2005 and UEFA maps, which name
+// the methods. The constructors and draw paths establish the fields.
 #ifndef EAGL_SINGLEDRAW_H
 #define EAGL_SINGLEDRAW_H
 
