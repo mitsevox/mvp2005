@@ -3,7 +3,7 @@
 // The asserts' __LINE__ values are EA's, set with #line. Built inside geomlib_all.cpp (geomlib is
 // one unit). Its place there (the map's edges are open): from the destructor at 0x802E6124 (vtable
 // slot 2), after geommesh.cpp's last assert, to Prepare at 0x802E715C (slot 1), before GeomRay's
-// destructor. Transform (0x802E66DC) is not written yet.
+// destructor.
 #include "common/geomlib/geomobb.h"
 
 // Frees the carried shape with the box.
@@ -53,6 +53,28 @@ Geom* GeomObb::Clone(const COORD4* scale) {
     GEOM_ASSERT(copy != 0);
     copy->CopyFrom(this, scale);
     return copy;
+}
+
+// Places the box at its own matrix times `matrix`. mPrevMatrix records where the box was before,
+// when keepPrevious asks for it; a box placed for the first time has not moved, so it takes the
+// new place as its previous one too.
+void GeomObb::Transform(const MATRIX4* matrix, bool keepPrevious) {
+    if (mFirstTransform) {
+        m4copy(&mMatrix, m4mult(mLocalMatrix, *matrix));
+        m4copy(&mPrevMatrix, mMatrix);
+        m4invertrigid(&mPrevInverse, mPrevMatrix);
+        mFirstTransform = false;
+    } else if (keepPrevious) {
+        m4copy(&mPrevMatrix, mMatrix);
+        m4invertrigid(&mPrevInverse, mPrevMatrix);
+        m4copy(&mMatrix, m4mult(mLocalMatrix, *matrix));
+    } else {
+        m4copy(&mMatrix, m4mult(mLocalMatrix, *matrix));
+    }
+    mPrepared = 0;
+    v4copy(&mLocalBounds.Min(), v4neg(mHalfSize));
+    v4copy(&mLocalBounds.Max(), mHalfSize);
+    TransformBox(&mBounds, mLocalBounds, mMatrix);
 }
 
 // Moves the carried shape onto the box (the box itself needs nothing more).
