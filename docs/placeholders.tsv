@@ -194,7 +194,6 @@ declared	cPlayerAction::SetUnk38	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
 declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
-declared	cPoseNode::PoseSlot9	src/gamelib/animlib/posenode.h
 declared	cPresentationCamera::Slot10	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot3	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot4	src/common/camera/presentationcamera.h
@@ -817,6 +816,7 @@ symbol	AssetSlot17__10cAnimAsset	0x80362EF8
 symbol	AssetSlot19__10cAnimAsset	0x80362F08
 symbol	AssetSlot20__10cAnimAsset	0x80362F10
 symbol	AssetSlot21__10cAnimAsset	0x80362F18
+symbol	PoseSlot9__9cPoseNode	0x80362F7C
 symbol	Slot2__24cTokenizedCommandFactory	0x8037B378
 symbol	Slot3__24cTokenizedCommandFactory	0x8037B37C
 symbol	Slot6__9cTunables	0x8037D750
@@ -836,7 +836,6 @@ symbol	ChooserSlot15__8cChooser	0x8038B89C
 symbol	ChooserSlot16__8cChooseri	0x8038B8A4
 symbol	AssetSlot17__10cAnimation	0x8038BAD8
 symbol	AssetSlot21__13cSubContainer	0x8038BB94
-symbol	PoseSlot15__11cWarpObject	0x8038BBF8
 symbol	UpdateTaskUnk8__Q26Realmc11GCInterface	0x803F4EE4
 symbol	Unk238__13cFEDraftOrder	0x804481C0
 symbol	Unk240__13cFEDraftOrder	0x80448214
