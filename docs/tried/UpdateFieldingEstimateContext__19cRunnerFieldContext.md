@@ -8,3 +8,5 @@ The comparison body uses the existing `cCatchGoal::HasFlag12()` interface and
 scores 77.830185% for GV4E69-rev0. Retail tests the bit in place. The out-of-line
 calls and branch allocation differ in the current unit. The linked build keeps
 retail code.
+
+Exact (100% objdiff) with an inline test over `cCatchGoal::GetFlag12()`, and the four values as `cRunnerCatchEstimate`.

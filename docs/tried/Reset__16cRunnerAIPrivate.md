@@ -12,3 +12,5 @@ per-runner values and countdowns before reinitializing steals.
 
 The grouped calls and four-entry loop are retained. The unit remains
 `NonMatching` and the verified build uses the original body.
+
+Exact (100% objdiff) with `cInjuryChecks` and `cBaseSnapshot` as base classes and the word at +0x4BC cleared in its place among the others.

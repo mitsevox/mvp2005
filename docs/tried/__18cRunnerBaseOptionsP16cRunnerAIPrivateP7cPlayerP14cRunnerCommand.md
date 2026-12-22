@@ -9,3 +9,5 @@ fields, and prepares the current base and up to two farther ones.
 | Index the three records and name the current option by reference | 84.333336%. The loop uses the count register, but the member stores and base-cap loads differ from retail. |
 
 The indexed form stays in the comparison-only runner object.
+
+Exact (100% objdiff) with the indexed records and an inline `Option::Set` for the two leading words.
