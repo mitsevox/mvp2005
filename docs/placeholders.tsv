@@ -44,8 +44,6 @@ class	cRecordA0CSub0C	src/common/ai/player/player.h
 class	cSceneUnk54C	src/common/ai/scenes/scenebase.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8UnkC	src/common/ai/scenes/scene.h
-class	cSceneUnk718	src/common/ai/scenes/scene.h
-class	cSceneUnk71C	src/common/ai/scenes/scene.h
 class	cSceneUnkUnkC	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk80619D10	src/common/ai/scenes/scenestates.h
@@ -58,6 +56,7 @@ declared	GeomIntersectionRecord::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk18	src/common/geomlib/geom.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	cActionGoal16::SetUnk48	src/common/animation/movementgoal.h
+declared	cActionGoalUnk2::IsUnk4CSet	src/common/animation/actiongoal2.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
 declared	cAnimAsset::AssetSlot11	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot13	src/common/animation/chooser.h
@@ -338,7 +337,6 @@ declared	cScene::ClientSlot5	src/common/ai/scenes/scene.h
 declared	cScene::ClientSlot6	src/common/ai/scenes/scene.h
 declared	cScene::ClientSlot7	src/common/ai/scenes/scene.h
 declared	cScene::Slot3	src/common/ai/scenes/scene.h
-declared	cSceneUnk718::IsUnk1A4Set	src/common/ai/scenes/scene.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
 declared	cUnk80619D10::Slot17	src/common/ai/scenes/scenestates.h
 declared	cUnk80619D10::Slot18	src/common/ai/scenes/scenestates.h
@@ -572,6 +570,10 @@ symbol	Unk801D7FCC__14cBatterAIUnkE0	0x801D7FCC
 symbol	Unk801D7FD8__14cBatterAIUnkE0	0x801D7FD8
 symbol	Unk801D801C__14cBatterAIUnkE0i	0x801D801C
 symbol	Unk801D865C__14cBatterAIUnkE0	0x801D865C
+symbol	ClientSlot5__13cThrowTargets	0x801D9B48
+symbol	ClientSlot13__13cThrowTargets	0x801DA094
+symbol	ClientSlot5__18cFielderGameCannon	0x801DA37C
+symbol	ClientSlot13__18cFielderGameCannon	0x801DA3A8
 symbol	Unk801DBB08__10cFielderAI	0x801DBB08
 symbol	Unk801DBC48__10cFielderAI	0x801DBC48
 symbol	Unk801DBC6C__10cFielderAI	0x801DBC6C
@@ -593,12 +595,15 @@ symbol	Slot8__23cOutfieldStrategyCoords	0x801E68F0
 symbol	Unk801E914C__17cFielderAIPrivate	0x801E914C
 symbol	SetUnkBC__17cFielderAIPrivate	0x801E9BFC
 symbol	Unk801EA03C__17cFielderAIPrivateP7cPlayerT1i	0x801EA03C
+symbol	Unk801EA36C__17cFielderAIPrivateP10cBallActorP7cPlayer	0x801EA36C
 symbol	Unk801EA458__17cFielderAIPrivate	0x801EA458
+symbol	Unk801F1CA0__17cFielderAIPrivate	0x801F1CA0
 symbol	Unk801F5E18__17cFielderAIPrivate	0x801F5E18
 symbol	Unk801F5EF0__17cFielderAIPrivate	0x801F5EF0
 symbol	Unk801F67E0__17cFielderAIPrivate	0x801F67E0
 symbol	Unk801F683C__17cFielderAIPrivateP7cPlayer	0x801F683C
-symbol	Unk802055F4__11cLivePlayAI	0x802055F4
+symbol	Unk801F7EA4__17cFielderAIPrivate	0x801F7EA4
+symbol	Unk80205684__11cLivePlayAI	0x80205684
 symbol	Unk8020D028__12cUnk8065F9B0P7cPlayerG6COORD3T2	0x8020D028
 symbol	ClearUnk20__16cCatchCandidates	0x80211D14
 symbol	GetUnk4__16cCatchCandidates	0x80211DB8
