@@ -10,9 +10,6 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
 
-// Fills in the ratings of all clubs.
-void fn_8055AC44(DatabaseTeamRatings* ratings, int unk);
-
 // The parts are found when the screen comes up.
 cFEPSTeamSelect::cFEPSTeamSelect(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
@@ -42,7 +39,7 @@ void cFEPSTeamSelect::OnEnter() {
     mRatingsGroup = mTeam->GetPath("AWAYINFO/AWAYRATINGS")->AsGroup();
     mProfilePopup = cFEManager::Get()->GetScreen("USERPROFPOPUP");
     mProfilePopup->SetVisible(false);
-    fn_8055AC44(&mRatings, 0);
+    mRatings.Load(kTeamLevelMajor);
     if (cFESettings::Get()->mStampFlags & 0x2)
         SelectTeam(cFESettings::GetTeamKey(rand() % 30));
     else

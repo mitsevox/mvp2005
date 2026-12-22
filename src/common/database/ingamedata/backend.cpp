@@ -1476,7 +1476,7 @@ int cBackend::GetSuspensionDays(int playerID, int teamID)
 {
     int days = 0;
     const float chance = 0.16f;
-    float roll = fn_8056FFB0();
+    float roll = GetRandomFraction();
     int allowed = 0;
     if (mSettings->mSuspensions == 1 || (mSettings->mSuspensions == 2 && !mConditions->mLevel))
         allowed = 1;
@@ -1492,7 +1492,7 @@ int cBackend::GetSuspensionDays(int playerID, int teamID)
                 break;
             }
         }
-        float second = fn_8056FFB0();
+        float second = GetRandomFraction();
         for (i = 0; i < 3; ++i) {
             if (second < chances[group][i]) {
                 unsigned int spread = ranges[i][1] - ranges[i][0];

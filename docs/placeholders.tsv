@@ -27,7 +27,6 @@ class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
 class	Unk80357A80	src/gamelib/gamelibhooks.h
 class	Unk80377798	src/gamelib/corelib/heapregistry.h
-class	Unk80548934	src/common/database/season.h
 class	Unk8065D448	src/gc/exception/main.cpp
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h

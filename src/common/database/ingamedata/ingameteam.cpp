@@ -1630,7 +1630,7 @@ void cInGameTeam::RestTiredPlayers(int seasonPart)
     GetRestChances(chances, seasonPart);
     PlayerPosition position;
     while ((position = FindHighestChance(chances)) != POSITION_NONE && rested.GetCount() < 2) {
-        if (int(fn_8056FFB0() * 100.0f) <= chances[position])
+        if (int(GetRandomFraction() * 100.0f) <= chances[position])
             RestPlayer(position, chances, rested);
         chances[position] = 0;
     }
@@ -1713,7 +1713,7 @@ void cInGameTeam::RestPlayersByDurability(int)
             float durability = ReadNormalizedDatabaseField(
                 &mPlayers.mPlayerRatings, PLAYERATTRIB_DURABILITY, rosterIndex);
             float games = durability * 91.31f + 70.69f;
-            float roll = fn_8056FFB0();
+            float roll = GetRandomFraction();
             float chance = 1.0f - games / 162.0f;
             if (chance < 0.01f)
                 chance = 0.01f;
@@ -1746,7 +1746,7 @@ void cInGameTeam::RestTiredStarter()
         if (ratio < 0.7f)
             chance = 1.0f;
     }
-    float roll = fn_8056FFB0();
+    float roll = GetRandomFraction();
     if (roll < chance)
         StartReliever();
 }

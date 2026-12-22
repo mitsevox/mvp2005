@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 class cFEText;
-class Unk80548934;
+class cFreeAgentOffers;
 
 // The franchise menu for the time in which free agents are signed. In progress.
 class cFEFFreeAgentSign : public cFEMenuScreen {
@@ -46,7 +46,7 @@ private:
     cFEGridGroup* mCell;
     cFEText* mStatus;
     int mRound;
-    Unk80548934* mBids;
+    cFreeAgentOffers* mOffers;
 };
 
 #endif

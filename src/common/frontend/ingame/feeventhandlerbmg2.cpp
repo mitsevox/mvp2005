@@ -8,6 +8,7 @@
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/database/pitches.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
@@ -25,26 +26,6 @@
 extern "C" void fn_802F6294(cPitchMeter* meter);
 
 extern ResourcePoller* lbl_8061EAE4;
-
-// The pitches by their code, after EA's names for them.
-enum ePitch {
-    PITCH_NONE,
-    PITCH_CHANGEUP,
-    PITCH_CURVE,
-    PITCH_KNUCKLE,
-    PITCH_SCREWBALL,
-    PITCH_SINKER,
-    PITCH_SLIDER,
-    PITCH_SPLITFINGER,
-    PITCH_TWOSEAM,
-    PITCH_CUTTER,
-    PITCH_CIRCLECHANGE,
-    PITCH_FORKBALL,
-    PITCH_KNUCKLECURVE,
-    PITCH_PALMBALL,
-    PITCH_SLURVE,
-    PITCH_FASTBALL
-};
 
 // A pitch the pitcher of the minigame can have, and how good it is.
 struct cMiniGamePitch {
