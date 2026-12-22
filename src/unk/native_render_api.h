@@ -80,6 +80,8 @@ class cRenderManager
 {
 public:
     void ReleaseTextureTarget();
+    // Draws the loading bar, filled up to the given part.
+    void DrawLoadingProgress(float progress, int step);
     cRenderView* GetDefaultView();
     float MeasureTextHeightFraction(const unsigned char* text) const;
     float MeasureTextWidthFraction(const unsigned char* text) const;

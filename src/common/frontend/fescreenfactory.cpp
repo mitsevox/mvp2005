@@ -35,7 +35,6 @@ extern "C" int fn_80076270(int stadium);
 // Which side of the screen the score overlay is on.
 extern "C" int fn_8011B5A4();
 extern int lbl_8061B3B8;
-extern "C" void fn_80316614(cRenderManager* manager, int, float done);
 extern "C" void fn_80316B8C(cRenderManager* manager, int);
 
 extern "C" void MEMCLASS_purge(int memoryClass);
@@ -113,7 +112,7 @@ void cFEScreenFactory::Init(int gameState)
     case FE_GAMESTATE_FRONTEND:
         kilobytes = 1125;
         fn_802B0C44(lbl_8061E978, 20);
-        fn_80316614(lbl_8061FEDC, 4, 0.7f);
+        lbl_8061FEDC->DrawLoadingProgress(0.7f, 4);
         if (gameState != FE_GAMESTATE_FRONTEND_START) {
             fn_802B0C44(lbl_8061E978, 21);
             fn_802B0C44(lbl_8061E978, 23);
@@ -152,7 +151,7 @@ void cFEScreenFactory::Init(int gameState)
     }
     if (gameState != FE_GAMESTATE_INGAME && gameState != FE_GAMESTATE_TITLE)
         fn_800E2A58(0x500);
-    fn_80316614(lbl_8061FEDC, 4, 1.0f);
+    lbl_8061FEDC->DrawLoadingProgress(1.0f, 4);
     fn_80316B8C(lbl_8061FEDC, 4);
     if (sFirstInit && gameState == FE_GAMESTATE_FRONTEND_START)
         sFirstInit = 0;
@@ -223,7 +222,7 @@ void cFEScreenFactory::LoadLayouts(int gameState)
             path = sMiniGameLayouts;
             break;
         default:
-            if (fn_80076270(lbl_806192E0->mGames[0]->mSchedule->mStadium))
+            if (fn_80076270(lbl_806192E0->mGames[0]->mBallpark->mStadium))
                 path = sGameLayouts2;
             else
                 path = sGameLayouts;
@@ -306,7 +305,7 @@ void LoadShapes(int gameState)
         fn_800E2C80("frontend/feonlycm.big", 0x400);
         break;
     case FE_GAMESTATE_INGAME: {
-        if (fn_80076270(lbl_806192E0->mGames[0]->mSchedule->mStadium))
+        if (fn_80076270(lbl_806192E0->mGames[0]->mBallpark->mStadium))
             fn_800E2C80("frontend/coopov.big", 0x400);
         else
             fn_800E2C80("frontend/igonly.big", 0x400);

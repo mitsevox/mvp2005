@@ -2,15 +2,9 @@
 #include "common/frontend/femovieplayer.h"
 
 #include "gamelib/gamelib.h"
+#include "snd/sndo.h"
 
 #include <stdio.h>
-
-namespace Snd {
-class System {
-public:
-    static bool IsInited();
-};
-}
 
 namespace RCMP {
 // The library's player for one movie with its sound.

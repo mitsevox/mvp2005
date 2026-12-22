@@ -53,16 +53,19 @@ class cGameSettings {
 public:
     int GetGameMode() const { return mGameMode; }
     int GetMiniGame() const { return mMiniGame; }
-    unsigned int GetVolume(int kind) const { return mVolumes[kind]; }
+    unsigned int GetVolume(int group) const { return mVolumes[group]; }
     bool IsMode2() const { return mMode == 2; }
     int GetDifficulty(int side) const {
         return mDifficulty[side];
     }
 
+    // Stores the volume, from 0 to 1, as a byte.
+    void SetVolume(int group, float volume);
+
     char mPad000[4];     // 0x000 layout unknown
-    unsigned char mVolumes[5]; // 0x004 of the five kinds of sound, 255 the loudest
+    unsigned char mVolumes[5]; // 0x004 the volumes set in the options menu, by volume group
     char mPad009[1];     // 0x009 layout unknown
-    unsigned short mUnk00A; // 0x00A
+    unsigned short mSongs; // 0x00A the songs the menus may play, a bit for each
     int mMode;           // 0x00C mode compared by the live-play AI
     int mUnk10;          // 0x010 unknown use: at 0 a pickoff leaves the runner no delay
     int mDifficulty[2];  // 0x014 the difficulty each side's user plays at
@@ -86,13 +89,17 @@ public:
     int mGameMode;       // 0x22C an eGameMode
 };
 
-// The game's place in the season. In progress.
-struct cGameSchedule {
-    char mPad00[0x24];
-    int mStadium;       // 0x24
-    char mPad28[0x5C];
-    int mGame;          // 0x84
-    void* mUnk88;       // 0x88
+// The ballpark a game is played in, and the game's place in the season. In progress.
+struct BallparkInfo {
+    char mPad00[0x10];   // 0x00 layout unknown
+    float mAttendance;   // 0x10 the part of the ballpark that is full
+    char mPad14[0x10];   // 0x14 layout unknown
+    int mStadium;        // 0x24 the ballpark's number
+    char mPad28[0x14];   // 0x28 layout unknown
+    int mCapacity;       // 0x3C
+    char mPad40[0x44];   // 0x40 layout unknown
+    int mGame;           // 0x84 which of the day's games
+    void* mUnk88;        // 0x88
 };
 
 class cInGameState;
@@ -100,7 +107,7 @@ class cInGameState;
 // Everything one game is played with. In progress.
 struct cGameSettingsSlot {
     char mPad00[0xC];
-    cGameSchedule* mSchedule; // 0x0C
+    BallparkInfo* mBallpark;  // 0x0C
     cGameSettings* mSettings; // 0x10
     cInGameState* mRoster;    // 0x14 both clubs and the situation
     char mPad18[0x3C];
