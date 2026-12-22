@@ -229,8 +229,7 @@ void cFETeamSelect::PlaceGame(cBackend* game)
         if (springLeague == 0)
             park = PARK_SPRING_1;
     } else if (game->IsSeasonAllStarGame() == 1) {
-        PackedCalendarDate date;
-        date = game->mConditions->mDate;
+        PackedCalendarDate date(game->mConditions->mDate);
         park = GetAllStarBallpark(date.year);
         if (GetTeamBallpark(cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(
                 ORG_TEAM_MLB, lbl_8061930C->GetLabelRowWord(0)))) == park)

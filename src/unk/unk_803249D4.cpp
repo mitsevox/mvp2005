@@ -353,7 +353,7 @@ cPlayer* cTimelineSamples::GetCachedPlayer(unsigned int slot) const
 }
 
 // Starts a scratch sample with an empty header and no continuation chunks.
-TimelineChunk* BeginTimelineSample()
+TimelineChunk* cTimelineSamples::BeginSample()
 {
     TimelineChunk* chunk = gFirstGameLoop->GetSampleScratch();
     chunk->mNextOffset = 0;

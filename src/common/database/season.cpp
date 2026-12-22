@@ -151,8 +151,6 @@ void fn_80562E34(unsigned int team);
 void fn_80563140(unsigned int team, unsigned int player);
 void fn_8056350C(unsigned int organization);
 
-int fn_8032A278(int time);
-int GregorianWeekday(int month, int day, int year);
 }
 
 // Nothing is made before the season is played.
@@ -1517,7 +1515,7 @@ void cSeason::StartDay()
             if ((unsigned int)mDaysToGo > 5)
                 mDaysToGo = 1;
         }
-        PackedCalendarDate date = fn_80329FA0(day);
+        PackedCalendarDate date = GetDayDate(day);
         if (database->GetSavedGameOptions()->mUnk1D4 == 1 && date.month == kTradeDeadline.month
             && date.day == kTradeDeadline.day && !mWasDeadlineShown) {
             mState = SEASON_STOPPED;
@@ -1539,7 +1537,7 @@ void cSeason::StartDay()
         lbl_8061930C->GetEmailInbox()->RemoveExpired(day);
         lbl_8061930C->GetEmailInbox()->Update(sWeekdayEvents[GregorianWeekday(date.month - 1, date.day, date.year)],
                                               day);
-        unsigned char daysInMonth = fn_8032A2CC(date.month - 1, date.year);
+        unsigned char daysInMonth = GetDaysInMonth(date.month - 1, date.year);
         if (daysInMonth == date.day)
             lbl_8061930C->GetEmailInbox()->Update(kEmailEventMonthEnd, day);
         else if (date.day == 15)
@@ -1717,7 +1715,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     int seasonGame = database->GetNextGame(level);
     int count = database->CountGames(level);
     int day = database->GetGameDay(seasonGame, level);
-    int timeOfDay = fn_8032A278(database->GetGameTime(seasonGame, level));
+    int timeOfDay = GetTimeOfDay(database->GetGameTime(seasonGame, level));
     if (count == seasonGame) {
         EndDay();
         return 0;
@@ -1904,7 +1902,7 @@ void cSeason::PlayNextGame()
 int cSeason::IsTradeDeadlineOver() const
 {
     int day = GetCurrentDay();
-    return fn_80329FA0(day).month > 7;
+    return GetDayDate(day).month > 7;
 }
 
 // Sets the length of the games for the kind of season: always nine innings.

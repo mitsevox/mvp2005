@@ -5,10 +5,9 @@
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
 #include "gc/exception/gameloop.h"
+#include "unk/animclientregistry.h"
 
 #include <string.h>
-
-extern "C" void UnregisterAnimOwner(cAnimClient* client);
 
 // The controller that moves the replay's clock with its stick, or -1.
 extern int lbl_80620418;
@@ -44,7 +43,7 @@ void cSceneBase::ResetForNewScene()
 {
     Reset();
     mSamples.ResetForNewScene();
-    fn_803296AC();
+    MarkAnimModelsChanged();
 }
 
 void cSceneBase::Reset()

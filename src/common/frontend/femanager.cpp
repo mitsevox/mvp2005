@@ -35,7 +35,7 @@ extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
 extern "C" void fn_802CA3E4(void* skeletons);
 
 // Prints to the debug output; a retail game has none.
-extern "C" void fn_8033E884(const char* text);
+extern "C" void TraceProgress(const char* text);
 
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern cRenderClientPool* lbl_8061FF44;
@@ -349,12 +349,12 @@ bool cFEManager::AwardPoints()
 // itself goes on to the match-up of the two teams.
 void cFEManager::Init(int gameState)
 {
-    fn_8033E884("start of cFEManager::Init");
+    TraceProgress("start of cFEManager::Init");
     if (lbl_80621580->GetInt("fe_movie_off", 0))
         cFEMoviePlayer::Get()->mDisabled = 1;
-    fn_8033E884("cFEManager::Init before purge");
+    TraceProgress("cFEManager::Init before purge");
     Purge();
-    fn_8033E884("cFEManager::Init after purge");
+    TraceProgress("cFEManager::Init after purge");
     mIsDemo = 0;
     if (gameState == FE_GAMESTATE_INGAME) {
         mDemo.Start();
@@ -385,7 +385,7 @@ void cFEManager::Init(int gameState)
     }
     ClearControllerSamples();
     sFrameCount = 0;
-    fn_8033E884("cFEManager::Init before mode specific stuff");
+    TraceProgress("cFEManager::Init before mode specific stuff");
     switch (gameState) {
     case FE_GAMESTATE_TITLE:
         break;
@@ -401,9 +401,9 @@ void cFEManager::Init(int gameState)
         break;
     case FE_GAMESTATE_INGAME: {
         FrontendAudio::Get()->Play(0xB4);
-        fn_8033E884("cFEManager::Init InitOnDemandManager");
+        TraceProgress("cFEManager::Init InitOnDemandManager");
         cOnDemandManager::Get()->SetMode(cOnDemandManager::MODE_GAME);
-        fn_8033E884("cFEManager::Init after InitOnDemandManager");
+        TraceProgress("cFEManager::Init after InitOnDemandManager");
         cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
         if (!settings->mIsDemo) {
             FrontendAudio* audio = FrontendAudio::Get();
@@ -416,9 +416,9 @@ void cFEManager::Init(int gameState)
     cFEState* state = GetFirstState(gameState);
     lbl_8061FEDC->DrawLoadingProgress(4, 0.6f);
     if (!sFirstMenus || gameState != FE_GAMESTATE_FRONTEND_START) {
-        fn_8033E884("cFEManager::Init() before mScreenFactory.Init");
+        TraceProgress("cFEManager::Init() before mScreenFactory.Init");
         mScreenFactory.Init(gameState);
-        fn_8033E884("cFEManager::Init() after mScreenFactory.Init");
+        TraceProgress("cFEManager::Init() after mScreenFactory.Init");
     } else {
         mScreenFactory.InitFirst(gameState);
     }
@@ -439,7 +439,7 @@ void cFEManager::Init(int gameState)
         control = "ADVANCE";
         cFEManager::Get()->GoToScreen(control, (cFEMenuScreen*)screen);
     }
-    fn_8033E884("cFEManager::Init done");
+    TraceProgress("cFEManager::Init done");
 }
 
 // The rest of the menus' files, which the first Init left for later so that the menus come up
@@ -451,7 +451,7 @@ void cFEManager::PostInit(int gameState)
         mScreenFactory.Init(gameState);
         sFirstMenus = 0;
     }
-    fn_8033E884("cFEManager::PostInit");
+    TraceProgress("cFEManager::PostInit");
 }
 
 // Runs once a frame, before anything is drawn. A demonstration ends when its time is up or when it

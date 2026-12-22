@@ -18,7 +18,7 @@ extern "C" void fn_8020A90C(FieldingPredictor* predictor, int option);
 extern "C" void fn_8020B00C(FieldingPredictor* predictor, int option);
 extern "C" int fn_8020B944(FieldingPredictor* predictor, cFielderCommandSet* commands);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
 
 // Uses the shared play evaluation for a half-inning with no outs.
 void FieldingPredictor::EvaluateNoOutsPlay(int mode)
@@ -301,11 +301,11 @@ float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const 
                                        int animation, COORD3* point, float* throwSpeed)
 {
     if (animation == 1) {
-        fn_8033E958("BUG_HUNT! throw_style = ANIM_THROW_UNKNOWN\n");
+        ReportDebugMessage("BUG_HUNT! throw_style = ANIM_THROW_UNKNOWN\n");
         *(int*)5 = 6;
     }
     if (animation == 0) {
-        fn_8033E958("BUG_HUNT! throw_style = ANIM_THROW_NONE\n");
+        ReportDebugMessage("BUG_HUNT! throw_style = ANIM_THROW_NONE\n");
         *(int*)7 = 8;
     }
     float result = 0.0f;

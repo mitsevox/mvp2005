@@ -23,6 +23,7 @@
 #include "eagl/tevstage.h"
 #include "gc/exception/floatcolor.h"
 #include "unk/actorrenderclient.h"
+#include "unk/animclientregistry.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
@@ -30,7 +31,6 @@
 #include "unk/scenerender.h"
 #include <math.h>
 
-extern "C" int FindAnimOwnerSlot(void* owner);
 // The tuning of throws and of the way the ball is turned in the hand, and the name it is found by.
 extern cBallTunables* gBallTuning;
 extern unsigned int gBallTuningHash;

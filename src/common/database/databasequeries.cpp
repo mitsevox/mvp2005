@@ -64,7 +64,6 @@ enum {
     MINOR_LEAGUE_TEAM = 41,
     NUM_ALL_STAR_BALLPARKS = 32
 };
-enum { TIME_DAY, TIME_EVENING, TIME_NIGHT };
 extern const int gAllStarBallparks[NUM_ALL_STAR_BALLPARKS];
 extern const int gTeamBallparks[NUM_TEAMS];
 extern const int gTeamSecondBallparks[NUM_TEAMS];
@@ -589,8 +588,8 @@ void cDatabaseTableManager::UpdateUnlockedPlayer(int profile, int player)
         if (ReadAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, row) != 0) {
             WriteAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, row, 0);
             int birthday = ReadAuxiliaryIntByRow(PLAYERATTRIB_BIRTHDAY, row);
-            unsigned short birthYear = fn_80329FA0(birthday).year;
-            unsigned short year = fn_80329FA0(GetCurrentDay()).year;
+            unsigned short birthYear = GetDayDate(birthday).year;
+            unsigned short year = GetDayDate(GetCurrentDay()).year;
             unsigned short age = year - birthYear;
             if (age > UNLOCKED_PLAYER_AGE) {
                 unsigned short years = age - UNLOCKED_PLAYER_AGE;
@@ -618,7 +617,7 @@ inline int GetDateYear(const PackedCalendarDate& date) { return date.year; }
 // Whether the all-star game of a day's year is in a team's ballpark.
 int HostsAllStarGame(int team, int day)
 {
-    return GetTeamBallpark(team) == GetAllStarBallpark(GetDateYear(fn_80329FA0(day)));
+    return GetTeamBallpark(team) == GetAllStarBallpark(GetDateYear(GetDayDate(day)));
 }
 
 // Whether a team has a ballpark.
@@ -2026,7 +2025,7 @@ int cDatabaseTableManager::GetYear() const
 {
     int year = FIRST_YEAR;
     if (mPairedRows[0])
-        year = fn_80329FA0(mPairedRows[0]->GetDay(0)).year;
+        year = GetDayDate(mPairedRows[0]->GetDay(0)).year;
     return year;
 }
 
