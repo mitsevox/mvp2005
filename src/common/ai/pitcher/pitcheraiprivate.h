@@ -16,17 +16,17 @@ extern int gPitchType;
 // "Hot/Cold Zone Lock": the region every CPU pitch goes to, or none.
 extern int gHotColdZoneLock;
 // "Force Wild Pitches".
-extern int gForceWildPitches;
+extern bool gForceWildPitches;
 // "Specify Absolute Target and Speed", with its "Pitch Speed" in miles per hour and "Pitch Target".
 // While it is off, both show the last pitch's.
-extern int gSpecifyTargetAndSpeed;
+extern bool gSpecifyTargetAndSpeed;
 extern float gPitchSpeed;
 extern COORD2 gPitchTarget;
 // "UseHittable Region Lock" keeps pitches in the regions that are switched on, "Region Upper Left"
 // to "Region Lower Right". "Lock Hittable Regions To Strike Zone" cuts the regions from the strike
 // zone and not from what the batter can reach.
-extern int gUseHittableRegionLock;
-extern int gLockHittableRegionsToStrikeZone;
+extern bool gUseHittableRegionLock;
+extern bool gLockHittableRegionsToStrikeZone;
 extern int gHittableRegions[9];
 
 // Tuning the pitch meter registers. The curve "GoodAccuracyXlat" turns a draw into an accuracy.

@@ -34,7 +34,7 @@ cDatabaseIndex::cDatabaseIndex(const char* sourceName, cHashTable* lookup, unsig
       mChecksum(0),
       mRowCapacity(rowCount)
 {
-    strcpy(mUnknown00, sourceName);
+    strcpy(mSourceName, sourceName);
     if (!lbl_80619300) {
         cHashTable* storage = (cHashTable*)operator new(sizeof(cHashTable), (cMemHeap*)0);
         lbl_80619300 = fn_8052AE7C(storage);
@@ -135,7 +135,7 @@ unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
 float cDatabaseTableManager::ReadAuxiliaryGroupFloatByKey(int field, unsigned int key, int group) const
 {
     if (group <= 1) {
-        cDatabaseIndex* index = mAuxiliaryGroups[group].mIndex;
+        cDatabaseIndex* index = mAuxiliaryTable.mGroups[group].mIndex;
         return index->ReadFloat(field, index->FindIndexOrDefault(key));
     }
     return 0.0f;
@@ -145,7 +145,7 @@ float cDatabaseTableManager::ReadAuxiliaryGroupFloatByKey(int field, unsigned in
 float cDatabaseTableManager::ReadAuxiliarySlotFloatByKey(int field, unsigned int key, int slot) const
 {
     if (slot <= 4) {
-        cDatabaseIndex* index = mAuxiliarySlots[slot];
+        cDatabaseIndex* index = mAuxiliaryTable.mSlots[slot];
         return index->ReadFloat(field, index->FindIndexOrDefault(key));
     }
     return 0.0f;
@@ -155,7 +155,7 @@ float cDatabaseTableManager::ReadAuxiliarySlotFloatByKey(int field, unsigned int
 void cDatabaseTableManager::WriteAuxiliaryGroupIntByKey(int field, unsigned int key, int group, int value)
 {
     if (group <= 1) {
-        cDatabaseIndex* index = mAuxiliaryGroups[group].mIndex;
+        cDatabaseIndex* index = mAuxiliaryTable.mGroups[group].mIndex;
         index->WriteInt(field, index->FindIndexOrDefault(key), value);
     }
 }
@@ -164,7 +164,7 @@ void cDatabaseTableManager::WriteAuxiliaryGroupIntByKey(int field, unsigned int 
 void cDatabaseTableManager::WriteAuxiliaryGroupSubindexIntByKey(int field, unsigned int key, int group, int subindex, int value)
 {
     if (subindex <= 1 && group <= 1) {
-        cDatabaseIndex* index = mAuxiliaryGroups[group].mSubindexes[subindex];
+        cDatabaseIndex* index = mAuxiliaryTable.mGroups[group].mSubindexes[subindex];
         index->WriteInt(field, index->FindIndexOrDefault(key), value);
     }
 }
@@ -172,7 +172,7 @@ void cDatabaseTableManager::WriteAuxiliaryGroupSubindexIntByKey(int field, unsig
 // Reads an integer from one of the five auxiliary slots.
 int cDatabaseTableManager::ReadAuxiliarySlotIntByKey(int field, unsigned int key, int slot) const
 {
-    cDatabaseIndex* index = mAuxiliarySlots[slot];
+    cDatabaseIndex* index = mAuxiliaryTable.mSlots[slot];
     return index->ReadInt(field, index->FindIndexOrDefault(key));
 }
 
@@ -180,7 +180,7 @@ int cDatabaseTableManager::ReadAuxiliarySlotIntByKey(int field, unsigned int key
 void cDatabaseTableManager::WriteAuxiliarySlotIntByKey(int field, unsigned int key, int slot, int value)
 {
     if (slot <= 4) {
-        cDatabaseIndex* index = mAuxiliarySlots[slot];
+        cDatabaseIndex* index = mAuxiliaryTable.mSlots[slot];
         index->WriteInt(field, index->FindIndexOrDefault(key), value);
     }
 }
@@ -206,21 +206,21 @@ void cDatabaseTableManager::WriteExtendedGroupSubindexIntByKey(int field, unsign
 // Reads an integer from one of the paired lookup indexes.
 int cDatabaseTableManager::ReadLookupPairIntByKey(int field, unsigned int key, int second) const
 {
-    cDatabaseIndex* index = mLookupPairIndexes[second ? 1 : 0];
+    cDatabaseIndex* index = mKeyLookupTable.mPairIndexes[second ? 1 : 0];
     return index->ReadInt(field, index->FindIndexOrDefault(key));
 }
 
 // Updates an integer in the selected lookup index.
 void cDatabaseTableManager::WriteLookupPairIntByKey(int field, unsigned int key, int second, int value)
 {
-    cDatabaseIndex* index = mLookupPairIndexes[second ? 1 : 0];
+    cDatabaseIndex* index = mKeyLookupTable.mPairIndexes[second ? 1 : 0];
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
 // Reads a float from one of the paired lookup indexes.
 float cDatabaseTableManager::ReadLookupPairFloatByKey(int field, unsigned int key, int second) const
 {
-    cDatabaseIndex* index = mLookupPairIndexes[second ? 1 : 0];
+    cDatabaseIndex* index = mKeyLookupTable.mPairIndexes[second ? 1 : 0];
     return index->ReadFloat(field, index->FindIndexOrDefault(key));
 }
 
@@ -228,21 +228,21 @@ float cDatabaseTableManager::ReadLookupPairFloatByKey(int field, unsigned int ke
 void cDatabaseTableManager::WriteAuxiliaryGroupIntByRow(int field, unsigned int row, int group, int value)
 {
     if (group <= 1)
-        mAuxiliaryGroups[group].mIndex->WriteInt(field, row, value);
+        mAuxiliaryTable.mGroups[group].mIndex->WriteInt(field, row, value);
 }
 
 // Writes the supplied row in an auxiliary group’s companion index.
 void cDatabaseTableManager::WriteAuxiliaryGroupSubindexIntByRow(int field, unsigned int row, int group, int subindex, int value)
 {
     if (subindex <= 1 && group <= 1)
-        mAuxiliaryGroups[group].mSubindexes[subindex]->WriteInt(field, row, value);
+        mAuxiliaryTable.mGroups[group].mSubindexes[subindex]->WriteInt(field, row, value);
 }
 
 // Writes the supplied row of one of the five auxiliary slots.
 void cDatabaseTableManager::WriteAuxiliarySlotIntByRow(int field, unsigned int row, int slot, int value)
 {
     if (slot <= 4)
-        mAuxiliarySlots[slot]->WriteInt(field, row, value);
+        mAuxiliaryTable.mSlots[slot]->WriteInt(field, row, value);
 }
 
 // Writes the supplied row of the selected extended group.
@@ -299,23 +299,6 @@ void DatabaseTableDescriptor::InsertKey(unsigned int key)
         if (row < mState->GetCapacity())
             mState->SetEntry(row, row, key);
     }
-}
-
-// Tests whether the descriptor's hash table contains the key.
-bool DatabaseTableDescriptor::HasKey(unsigned int key) const
-{
-    int index;
-    if (fn_800A883C(this)->Find(index, key))
-        return true;
-    return false;
-}
-
-// Returns the first value for the key, or -1 when the key is missing.
-int DatabaseTableDescriptor::FindFirstValue(unsigned int key) const
-{
-    int first, second;
-    fn_800A883C(this)->FindValues(first, second, key);
-    return first;
 }
 
 // Reads the normalized auxiliary field for a key, using the fallback row on a miss.
@@ -534,34 +517,34 @@ void cDatabaseTableManager::WriteTable4IntByRow(int field, unsigned int row, int
 // Reads a normalized field from the selected auxiliary index.
 float cDatabaseTableManager::GetAuxiliarySecondaryNormalizedFieldByKey(int field, unsigned int key, int secondary) const
 {
-    cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
+    cDatabaseIndex* index = mAuxiliaryTable.mSecondaryIndexes[secondary];
     return ReadNormalizedDatabaseField(index, field, index->FindIndexOrDefault(key));
 }
 
 // Reads the selected auxiliary index with its fallback row on a missing key.
 int cDatabaseTableManager::ReadAuxiliarySecondaryIntByKey(int field, unsigned int key, int secondary) const
 {
-    cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
+    cDatabaseIndex* index = mAuxiliaryTable.mSecondaryIndexes[secondary];
     return index->ReadInt(field, index->FindIndexOrDefault(key));
 }
 
 // Updates the selected auxiliary index with its fallback row on a missing key.
 void cDatabaseTableManager::WriteAuxiliarySecondaryIntByKey(int field, unsigned int key, int secondary, int value)
 {
-    cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
+    cDatabaseIndex* index = mAuxiliaryTable.mSecondaryIndexes[secondary];
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
 // Returns the secondary auxiliary field's maximum.
 int cDatabaseTableManager::GetAuxiliarySecondaryFieldMaximum(int field) const
 {
-    return mAuxiliarySecondaryIndexes[1]->GetFieldMaximum(field);
+    return mAuxiliaryTable.mSecondaryIndexes[1]->GetFieldMaximum(field);
 }
 
 // Returns the secondary auxiliary field's minimum.
 int cDatabaseTableManager::GetAuxiliarySecondaryFieldMinimum(int field) const
 {
-    return mAuxiliarySecondaryIndexes[1]->GetFieldMinimum(field);
+    return mAuxiliaryTable.mSecondaryIndexes[1]->GetFieldMinimum(field);
 }
 
 // Decodes the auxiliary table's encoded text into the supplied wide-character buffer.
@@ -634,34 +617,34 @@ void cDatabaseTableManager::WriteExtendedIntByRow(int field, unsigned int row, i
 // Reads an integer field in the last auxiliary index for the key, using the fallback row on a miss.
 int cDatabaseTableManager::ReadAuxiliaryTailIntByKey(int field, unsigned int key) const
 {
-    cDatabaseIndex* index = mAuxiliaryTailIndex;
+    cDatabaseIndex* index = mAuxiliaryTable.mTailIndex;
     return index->ReadInt(field, index->FindIndexOrDefault(key));
 }
 
 // Reads a floating-point field in the last auxiliary index for the key, using the fallback row on a miss.
 float cDatabaseTableManager::ReadAuxiliaryTailFloatByKey(int field, unsigned int key) const
 {
-    cDatabaseIndex* index = mAuxiliaryTailIndex;
+    cDatabaseIndex* index = mAuxiliaryTable.mTailIndex;
     return index->ReadFloat(field, index->FindIndexOrDefault(key));
 }
 
 // Writes an integer field in the last auxiliary index for the key, using the fallback row on a miss.
 void cDatabaseTableManager::WriteAuxiliaryTailIntByKey(int field, unsigned int key, int value)
 {
-    cDatabaseIndex* index = mAuxiliaryTailIndex;
+    cDatabaseIndex* index = mAuxiliaryTable.mTailIndex;
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
 // Reads an integer field in the last auxiliary index at the supplied row index.
 int cDatabaseTableManager::ReadAuxiliaryTailIntByRow(int field, unsigned int row) const
 {
-    return mAuxiliaryTailIndex->ReadInt(field, row);
+    return mAuxiliaryTable.mTailIndex->ReadInt(field, row);
 }
 
 // Writes an integer field in the last auxiliary index at the supplied row index.
 void cDatabaseTableManager::WriteAuxiliaryTailIntByRow(int field, unsigned int row, int value)
 {
-    mAuxiliaryTailIndex->WriteInt(field, row, value);
+    mAuxiliaryTable.mTailIndex->WriteInt(field, row, value);
 }
 
 // Reads an integer field in the last extended index for the key, using the fallback row on a miss.
@@ -730,8 +713,6 @@ int cDatabaseTableManager::ReadManagerIntByRow(int field, unsigned int row) cons
     return mManagerTable.mIndex->ReadInt(field, row);
 }
 
-extern "C" unsigned int fn_80071784(const cDatabaseIndex* index, int row);
-
 // Returns zero until the payload table has a hash state.
 unsigned int cDatabaseTableManager::CountPayloadRows() const
 {
@@ -743,7 +724,7 @@ unsigned int cDatabaseTableManager::CountPayloadRows() const
 // Reads a key from the selected auxiliary index by row.
 unsigned int cDatabaseTableManager::GetAuxiliaryGroupRowKey(int row, int group) const
 {
-    return fn_80071784(mAuxiliaryGroups[group].mIndex, row);
+    return mAuxiliaryTable.mGroups[group].mIndex->GetRowKey(row);
 }
 
 // Reads a reference field for the resolved payload row.
@@ -788,7 +769,7 @@ void cDatabaseTableManager::WritePayloadValueByRow(int field, unsigned int row, 
 // Reads the key at the supplied row of the payload table.
 unsigned int cDatabaseTableManager::GetPayloadRowKey(int row) const
 {
-    return fn_80071784(mPayloadTable.mIndex, row);
+    return mPayloadTable.mIndex->GetRowKey(row);
 }
 
 // Reads an integer field of the payload index using the fallback row on a miss.
@@ -808,14 +789,14 @@ void cDatabaseTableManager::WritePayloadIntByKey(int field, unsigned int key, in
 // Reads an integer field of the secondary payload index using the fallback row on a miss.
 int cDatabaseTableManager::ReadSecondaryPayloadIntByKey(int field, unsigned int key) const
 {
-    cDatabaseIndex* index = mSecondaryPayloadIndex;
+    cDatabaseIndex* index = mPayloadTable.mSecondaryIndex;
     return index->ReadInt(field, index->FindIndexOrDefault(key));
 }
 
 // Writes an integer field of the secondary payload index using the fallback row on a miss.
 void cDatabaseTableManager::WriteSecondaryPayloadIntByKey(int field, unsigned int key, int value)
 {
-    cDatabaseIndex* index = mSecondaryPayloadIndex;
+    cDatabaseIndex* index = mPayloadTable.mSecondaryIndex;
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
@@ -835,88 +816,88 @@ void cDatabaseTableManager::WritePayloadIntByRow(int field, unsigned int row, in
 unsigned int cDatabaseTableManager::ReadPayloadRowWord(int forwarded, unsigned int row,
                                                        unsigned char field) const
 {
-    return ReadDatabasePayloadRowWord(mPayloadStore, forwarded, row, field);
+    return ReadDatabasePayloadRowWord(mPayloadTable.mPayloadStore, forwarded, row, field);
 }
 
 // Writes the word selected by row and field.
 void cDatabaseTableManager::WritePayloadRowWord(int forwarded, unsigned int row, unsigned char field,
                                                 unsigned int value)
 {
-    WriteDatabasePayloadRowWord(mPayloadStore, forwarded, row, field, value);
+    WriteDatabasePayloadRowWord(mPayloadTable.mPayloadStore, forwarded, row, field, value);
 }
 
 // Returns the high flag from the packed payload status word.
 unsigned int cDatabaseTableManager::GetPayloadHighFlag(int forwarded) const
 {
-    return GetDatabasePayloadHighFlag(mPayloadStore, forwarded);
+    return GetDatabasePayloadHighFlag(mPayloadTable.mPayloadStore, forwarded);
 }
 
 // Sets the high flag from the supplied nonzero test.
 void cDatabaseTableManager::SetPayloadHighFlag(int forwarded, int enabled)
 {
-    SetDatabasePayloadHighFlag(mPayloadStore, forwarded, enabled);
+    SetDatabasePayloadHighFlag(mPayloadTable.mPayloadStore, forwarded, enabled);
 }
 
 // Reads the active entry count from the packed payload status word.
 unsigned int cDatabaseTableManager::CountPayloadEntries(int forwarded) const
 {
-    return CountDatabasePayloadEntries(mPayloadStore, forwarded);
+    return CountDatabasePayloadEntries(mPayloadTable.mPayloadStore, forwarded);
 }
 
 // Reads the first stored word at the supplied entry index.
 unsigned int cDatabaseTableManager::GetPayloadEntryFirstWord(int forwarded, unsigned int entry) const
 {
-    return GetDatabasePayloadEntryFirstWord(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntryFirstWord(mPayloadTable.mPayloadStore, forwarded, entry);
 }
 
 // Reads the second stored word at the supplied entry index.
 unsigned int cDatabaseTableManager::GetPayloadEntrySecondWord(int forwarded, unsigned int entry) const
 {
-    return GetDatabasePayloadEntrySecondWord(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntrySecondWord(mPayloadTable.mPayloadStore, forwarded, entry);
 }
 
 // Reads the third stored word as a signed value.
 int cDatabaseTableManager::GetPayloadEntryThirdWord(int forwarded, unsigned int entry) const
 {
-    return GetDatabasePayloadEntryThirdWord(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntryThirdWord(mPayloadTable.mPayloadStore, forwarded, entry);
 }
 
 // Reads the fourth stored word as a signed value.
 int cDatabaseTableManager::GetPayloadEntryFourthWord(int forwarded, unsigned int entry) const
 {
-    return GetDatabasePayloadEntryFourthWord(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntryFourthWord(mPayloadTable.mPayloadStore, forwarded, entry);
 }
 
 // Reads the fifth stored word at the supplied entry index.
 unsigned int cDatabaseTableManager::GetPayloadEntryFifthWord(int forwarded, unsigned int entry) const
 {
-    return GetDatabasePayloadEntryFifthWord(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntryFifthWord(mPayloadTable.mPayloadStore, forwarded, entry);
 }
 
 // Resets the entry count and reinitializes the entry fields.
 void cDatabaseTableManager::ResetPayloadEntries(int forwarded)
 {
-    ResetDatabasePayloadEntries(mPayloadStore, forwarded);
+    ResetDatabasePayloadEntries(mPayloadTable.mPayloadStore, forwarded);
 }
 
 // Appends an entry while the payload has spare capacity.
 void cDatabaseTableManager::AppendPayloadEntry(int forwarded, unsigned int first, unsigned int second,
                                                int third, unsigned int fifth, int fourth)
 {
-    AppendDatabasePayloadEntry(mPayloadStore, forwarded, first, second, third, fifth, fourth);
+    AppendDatabasePayloadEntry(mPayloadTable.mPayloadStore, forwarded, first, second, third, fifth, fourth);
 }
 
 // Reads an integer field of the lookup tail index using the fallback row on a miss.
 int cDatabaseTableManager::ReadLookupTailIntByKey(int field, unsigned int key) const
 {
-    cDatabaseIndex* index = mLookupTailIndex;
+    cDatabaseIndex* index = mKeyLookupTable.mTailIndex;
     return index->ReadInt(field, index->FindIndexOrDefault(key));
 }
 
 // Writes an integer field of the lookup tail index using the fallback row on a miss.
 void cDatabaseTableManager::WriteLookupTailIntByKey(int field, unsigned int key, int value)
 {
-    cDatabaseIndex* index = mLookupTailIndex;
+    cDatabaseIndex* index = mKeyLookupTable.mTailIndex;
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
@@ -1068,32 +1049,32 @@ unsigned int cDatabaseTableManager::InsertTable4StorageRow(unsigned int firstKey
 // Each descriptor looks up row keys in its own index, independent of the other tables.
 unsigned int cDatabaseTableManager::GetTable0RowKey(int row) const
 {
-    return fn_80071784(mTable0.mIndex, row);
+    return mTable0.mIndex->GetRowKey(row);
 }
 
 unsigned int cDatabaseTableManager::GetManagerRowKey(int row) const
 {
-    return fn_80071784(mManagerTable.mIndex, row);
+    return mManagerTable.mIndex->GetRowKey(row);
 }
 
 unsigned int cDatabaseTableManager::GetTable1RowKey(int row) const
 {
-    return fn_80071784(mTable1.mIndex, row);
+    return mTable1.mIndex->GetRowKey(row);
 }
 
 unsigned int cDatabaseTableManager::GetTable2RowKey(int row) const
 {
-    return fn_80071784(mTable2.mIndex, row);
+    return mTable2.mIndex->GetRowKey(row);
 }
 
 unsigned int cDatabaseTableManager::GetTable3RowKey(int row) const
 {
-    return fn_80071784(mTable3.mIndex, row);
+    return mTable3.mIndex->GetRowKey(row);
 }
 
 unsigned int cDatabaseTableManager::GetTable4RowKey(int row) const
 {
-    return fn_80071784(mTable4.mIndex, row);
+    return mTable4.mIndex->GetRowKey(row);
 }
 
 // Reads the row count from the second descriptor for table 0.
@@ -1205,22 +1186,22 @@ private:
 // Normalizes the selected field in an auxiliary secondary row.
 float cDatabaseTableManager::GetAuxiliarySecondaryNormalizedFieldByRow(int field, unsigned int row, int secondary) const
 {
-    return ReadNormalizedDatabaseField(mAuxiliarySecondaryIndexes[secondary], field, row);
+    return ReadNormalizedDatabaseField(mAuxiliaryTable.mSecondaryIndexes[secondary], field, row);
 }
 
 // Reads an integer field in the selected auxiliary secondary table.
 int cDatabaseTableManager::ReadAuxiliarySecondaryIntByRow(int field, unsigned int row, int secondary) const
 {
-    return mAuxiliarySecondaryIndexes[secondary]->ReadInt(field, row);
+    return mAuxiliaryTable.mSecondaryIndexes[secondary]->ReadInt(field, row);
 }
 
-// Tests whether a pair list contains the given first word.
-int cDatabaseTableManager::HasIndexedRowPairFirstWord(unsigned int key, unsigned int pairList, unsigned int word) const
+// Whether a player is on one of the two disabled lists of a team.
+int cDatabaseTableManager::IsDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int playerID) const
 {
     unsigned int index = 0;
-    unsigned int count = CountIndexedRowPairs(key, pairList);
+    unsigned int count = CountDisabledPlayers(teamID, list);
     for (; index < count; ++index) {
-        if (GetIndexedRowPairFirstWord(key, pairList, index) == word)
+        if (GetDisabledPlayer(teamID, list, index) == playerID)
             return 1;
     }
     return 0;
@@ -4230,7 +4211,7 @@ void DatabaseRecordBuffer::Reset()
 void DatabaseRecordBuffer::SetKey(unsigned int key)
 {
     mKey = key;
-    mLevel = fn_80078A38(lbl_8061930C, key);
+    mLevel = lbl_8061930C->GetTeamLevel(key);
 }
 
 // Clears the inline byte array without touching the leading words.
@@ -4435,7 +4416,7 @@ void DatabaseTable0PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable0Se
         if (row >= count)
             break;
 
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseCompactIndexRow* data = sourceIndex->GetRow(row);
@@ -4535,7 +4516,7 @@ void DatabaseTable1PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable1Se
         if (row >= count)
             break;
 
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable1StorageRow* data = sourceIndex->GetRow(row);
@@ -4585,7 +4566,7 @@ void DatabaseTable2PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable2Se
         if (row >= count)
             break;
 
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable2StorageRow* data = sourceIndex->GetRow(row);
@@ -4635,7 +4616,7 @@ void DatabaseTable3PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable3Se
         if (row >= count)
             break;
 
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable3StorageRow* data = sourceIndex->GetRow(row);
@@ -4685,7 +4666,7 @@ void DatabaseTable4PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable4Se
         if (row >= count)
             break;
 
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable4StorageRow* data = sourceIndex->GetRow(row);
@@ -5067,7 +5048,7 @@ int cDatabaseTableManager::ExtendedDescriptor::EraseRow(unsigned int key)
 // Moves source names to the secondary indexes after exchanging the two groups.
 void cDatabaseTableManager::ExtendedDescriptor::PrepareSecondaryRows()
 {
-    IndexGroup group = mGroups[0];
+    DatabaseIndexGroup group = mGroups[0];
     char sourceName[16];
     mGroups[0] = mGroups[1];
     mGroups[1] = group;
@@ -5642,100 +5623,99 @@ int cDatabaseTableManager::HasLabelRowWord(unsigned int word) const
     return 0;
 }
 
-// Clears the selected paired-row store and its active count.
-void cDatabaseTableManager::ClearPairedRows(int array)
+// Takes all games off the schedule of a level.
+void cDatabaseTableManager::ClearSchedule(int level)
 {
-    mPairedRows[array]->Clear();
+    mPairedRows[level]->Clear();
 }
 
-// Appends a record to the selected store and returns its insertion index.
-unsigned int cDatabaseTableManager::AppendPairedRow(int array, unsigned int firstTag, unsigned int secondTag,
-                                                    int sortKey, int value, int flag)
+// Puts a game at the end of the schedule of a level, and gives its place there.
+unsigned int cDatabaseTableManager::AddGame(int level, unsigned int homeTeam, unsigned int awayTeam,
+                                                    int day, int time, int mark)
 {
-    return mPairedRows[array]->Append(firstTag, secondTag, sortKey, value, flag);
+    return mPairedRows[level]->Append(homeTeam, awayTeam, day, time, mark);
 }
 
-// Marks an existing row in the selected paired-row store.
-void cDatabaseTableManager::MarkPairedRow(int array, unsigned int row)
+// Marks a game as one whose result has been taken in.
+void cDatabaseTableManager::MarkGamePlayed(int level, unsigned int game)
 {
-    mPairedRows[array]->MarkRow(row);
+    mPairedRows[level]->MarkRow(game);
 }
 
-// Reports whether the selected store falls back at its code boundary.
-int cDatabaseTableManager::UsesPairedRowFallback(int array) const
+// Whether all games of a level have been played.
+int cDatabaseTableManager::IsScheduleOver(int level) const
 {
-    return mPairedRows[array]->GetCodeBoundary().mUsedFallback;
+    return mPairedRows[level]->GetCodeBoundary().mIsOver;
 }
 
-// Reads the key chosen across all paired-row stores.
-int cDatabaseTableManager::GetPairedRowBoundaryKey() const
+// The day of the next game that is played at any level.
+int cDatabaseTableManager::GetCurrentDay() const
 {
-    int sortKey = 0;
-    GetPairedRowBoundary(&sortKey, 0);
-    return sortKey;
+    int day = 0;
+    GetCurrentDayAndTime(&day, 0);
+    return day;
 }
 
-// Reads the value chosen across all paired-row stores.
-int cDatabaseTableManager::GetPairedRowBoundaryValue() const
+// The time of day of that game.
+int cDatabaseTableManager::GetCurrentTime() const
 {
-    int value = 0;
-    GetPairedRowBoundary(0, &value);
-    return value;
+    int time = 0;
+    GetCurrentDayAndTime(0, &time);
+    return time;
 }
 
-// Finds the end of the selected store's initial run of coded rows.
-unsigned int cDatabaseTableManager::FindPairedRowCodeBoundary(int array) const
+// The first game of a level that has not been played.
+unsigned int cDatabaseTableManager::GetNextGame(int level) const
 {
-    return mPairedRows[array]->FindCodeBoundary();
+    return mPairedRows[level]->FindCodeBoundary();
 }
 
-// Counts the active rows in the selected paired-row store.
-unsigned int cDatabaseTableManager::CountPairedRows(int array) const
+// How many games a level has.
+unsigned int cDatabaseTableManager::CountGames(int level) const
 {
-    return mPairedRows[array]->GetCount();
+    return mPairedRows[level]->GetCount();
 }
 
-// Supplies the active row's final index, or -1 for an empty store.
-int cDatabaseTableManager::GetLastPairedRowIndex(int array) const
+// The last game of a level, or -1 when it has none.
+int cDatabaseTableManager::GetLastGame(int level) const
 {
-    return mPairedRows[array]->GetLastIndex();
+    return mPairedRows[level]->GetLastIndex();
 }
 
-// Reads a packed element's lookup tag.
-unsigned int cDatabaseTableManager::GetPairedRowTag(unsigned int row, int element, int array) const
+// One of the two teams of a game: 0 for the one at home.
+unsigned int cDatabaseTableManager::GetGameTeam(unsigned int game, int side, int level) const
 {
-    return mPairedRows[array]->GetRow(row).mValues[element].mTag;
+    return mPairedRows[level]->GetTeam(game, side);
 }
 
-// Reads a row's unsigned sort key.
-unsigned short cDatabaseTableManager::GetPairedRowSortKey(unsigned int row, int array) const
+// The day a game is on.
+unsigned short cDatabaseTableManager::GetGameDay(unsigned int game, int level) const
 {
-    return mPairedRows[array]->GetRow(row).mHeaderFields.mSortKey;
+    return mPairedRows[level]->GetDay(game);
 }
 
-// Decodes the row's biased ten-bit header value.
-unsigned int cDatabaseTableManager::GetPairedRowHeaderValue(unsigned int row, int array) const
+// The time of day a game starts, in minutes.
+unsigned int cDatabaseTableManager::GetGameTime(unsigned int game, int level) const
 {
-    unsigned int header = mPairedRows[array]->GetRow(row).mPackedHeader;
-    return ((header >> 6) & 0x3FF) + 0x21C;
+    return mPairedRows[level]->GetTime(game);
 }
 
-// Reads the single-bit header flag separately from the row code.
-unsigned int cDatabaseTableManager::GetPairedRowHeaderFlag(unsigned int row, int array) const
+// Whether a game was marked when it was put on the schedule.
+unsigned int cDatabaseTableManager::GetGameMark(unsigned int game, int level) const
 {
-    return (mPairedRows[array]->GetRow(row).mPackedHeader >> 5) & 1;
+    return mPairedRows[level]->GetMark(game);
 }
 
-// Reads the row's five-bit header code.
-unsigned int cDatabaseTableManager::GetPairedRowHeaderCode(unsigned int row, int array) const
+// How many innings a game took, or 0 when it has not been played.
+unsigned int cDatabaseTableManager::GetGameInnings(unsigned int game, int level) const
 {
-    return mPairedRows[array]->GetRow(row).mPackedHeader & 0x1F;
+    return mPairedRows[level]->GetInnings(game);
 }
 
-// Checks whether the row's five-bit header code is present.
-int cDatabaseTableManager::HasPairedRowHeaderCode(unsigned int row, int array) const
+// Whether a game has been played.
+int cDatabaseTableManager::IsGamePlayed(unsigned int game, int level) const
 {
-    return (mPairedRows[array]->GetRow(row).mPackedHeader & 0x1F) != 0;
+    return mPairedRows[level]->IsPlayed(game);
 }
 
 // Returns the active count in the link store.
@@ -5771,7 +5751,8 @@ unsigned int cDatabaseTableManager::CountLinkRowSectionValues(unsigned int row, 
 }
 
 // Reads a section value, returning zero for an absent row or value.
-unsigned int cDatabaseTableManager::GetLinkRowSectionValue(unsigned int row, unsigned int section, unsigned int index) const
+unsigned int cDatabaseTableManager::GetLinkRowSectionValue(unsigned int row, unsigned int section,
+                                                           unsigned char index) const
 {
     return GetDatabaseLinkRowSectionWord(mLinkRows, row, section, index);
 }
@@ -5878,11 +5859,6 @@ void cDatabaseTableManager::ClearCompactRows()
     mCompactRows->Clear();
 }
 
-extern "C" {
-int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
-void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
-}
-
 // The callers supply a key that resolves to an existing row.
 inline DatabaseIndexedRow* DatabaseIndexedRowStore::GetRow(unsigned int key) const
 {
@@ -5890,290 +5866,281 @@ inline DatabaseIndexedRow* DatabaseIndexedRowStore::GetRow(unsigned int key) con
     return mRows + index;
 }
 
-// Returns the number of byte positions in one indexed section.
-int cDatabaseTableManager::GetIndexedRowSectionByteCapacity(unsigned int key, unsigned int) const
+// How many positions a lineup has, the designated hitter included.
+int cDatabaseTableManager::CountPositions(unsigned int teamID, unsigned int) const
 {
-    mIndexedRows->FindRowIndex(key);
+    mKeyLookupTable.mIndexedRows->FindRowIndex(teamID);
     return 10;
 }
 
-// Returns the number of mapped positions in one indexed section.
-int cDatabaseTableManager::GetIndexedRowSectionMappingCapacity(unsigned int key, unsigned int) const
+// How many batters a lineup has.
+int cDatabaseTableManager::CountBatters(unsigned int teamID, unsigned int) const
 {
-    mIndexedRows->FindRowIndex(key);
+    mKeyLookupTable.mIndexedRows->FindRowIndex(teamID);
     return 9;
 }
 
-// Tests whether a section contains the requested word.
-int cDatabaseTableManager::HasIndexedRowSectionWord(unsigned int key, unsigned int word, unsigned int section) const
+// Whether a player has a position in a lineup.
+int cDatabaseTableManager::IsFielder(unsigned int teamID, unsigned int playerID, unsigned int lineup) const
 {
-    int position;
-    return fn_8007DC08(this, key, word, section, &position);
+    PlayerPosition position;
+    return FindFielder(teamID, playerID, lineup, &position);
 }
 
-// Finds a word and its position in a section’s mapped slots.
-int cDatabaseTableManager::FindIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section, int* position) const
+// Finds the place in the batting order where a player bats in a lineup.
+int cDatabaseTableManager::FindBatter(unsigned int teamID, unsigned int playerID, unsigned int lineup, int* spot) const
 {
-    int count = GetIndexedRowSectionMappingCapacity(key, section);
-    *position = 0;
-    while (*position < count) {
-        if (fn_8007DF5C(this, key, section, *position) == word)
+    int count = CountBatters(teamID, lineup);
+    *spot = 0;
+    while (*spot < count) {
+        if (GetBatter(teamID, lineup, *spot) == playerID)
             return 1;
-        ++*position;
+        ++*spot;
     }
     return 0;
 }
 
-// Tests whether a section’s mapped positions contain the requested word.
-int cDatabaseTableManager::HasIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section) const
+// Whether a player bats in a lineup.
+int cDatabaseTableManager::IsBatter(unsigned int teamID, unsigned int playerID, unsigned int lineup) const
 {
-    int position;
-    return FindIndexedRowSectionMappedWord(key, word, section, &position);
+    int spot;
+    return FindBatter(teamID, playerID, lineup, &spot);
 }
 
-// Returns every indexed row to the start of its sequence.
-void cDatabaseTableManager::ResetIndexedRowSequenceCursors()
+// Starts every team's rotation over with its first starter.
+void cDatabaseTableManager::ResetRotations()
 {
-    DatabaseIndexedRowStore* rows = mIndexedRows;
+    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     for (unsigned int index = 0; index < rows->mCount; ++index)
         DatabaseIndexedRowResetSequenceCursor(&rows->mRows[index]);
 }
 
-// Counts the occupied entries in the five-slot sequence.
-unsigned int cDatabaseTableManager::CountIndexedRowSequence(unsigned int key) const
+// How many of the five places in the rotation are taken.
+unsigned int cDatabaseTableManager::CountStarters(unsigned int teamID) const
 {
-    return DatabaseIndexedRowCountSequenceWords(mIndexedRows->GetRow(key));
+    return DatabaseIndexedRowCountSequenceWords(mKeyLookupTable.mIndexedRows->GetRow(teamID));
 }
 
-// Reads the word selected by a sequence position, or zero for an unused slot.
-unsigned int cDatabaseTableManager::GetIndexedRowSequenceWord(unsigned int key, unsigned int position) const
+// The pitcher at a place in the rotation, or 0 for none.
+unsigned int cDatabaseTableManager::GetStarter(unsigned int teamID, unsigned int place) const
 {
-    return ReadDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), position);
+    return ReadDatabaseIndexedRowSequenceWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), place);
 }
 
-// Reads a sequence entry's stored byte index.
-unsigned char cDatabaseTableManager::GetIndexedRowSequenceIndex(unsigned int key, unsigned int position) const
+// The roster place of the pitcher at a place in the rotation.
+unsigned char cDatabaseTableManager::GetStarterIndex(unsigned int teamID, unsigned int place) const
 {
-    return static_cast<unsigned char>(DatabaseIndexedRowGetSequenceIndex(mIndexedRows->GetRow(key), position));
+    return static_cast<unsigned char>(
+        DatabaseIndexedRowGetSequenceIndex(mKeyLookupTable.mIndexedRows->GetRow(teamID), place));
 }
 
-// Reads the word at the current sequence position, or zero when it is absent.
-unsigned int cDatabaseTableManager::GetIndexedRowCurrentWord(unsigned int key) const
+// The pitcher who starts the next game, or 0 for none.
+unsigned int cDatabaseTableManager::GetNextStarter(unsigned int teamID) const
 {
-    return ReadDatabaseIndexedRowCurrentWord(mIndexedRows->GetRow(key));
+    return ReadDatabaseIndexedRowCurrentWord(mKeyLookupTable.mIndexedRows->GetRow(teamID));
 }
 
-// Reads the backing index at the current cursor, including the unused-slot marker.
-unsigned char cDatabaseTableManager::GetIndexedRowCurrentSequenceIndex(unsigned int key) const
+// The roster place of the pitcher who starts the next game, or 0xFF for none.
+unsigned char cDatabaseTableManager::GetNextStarterIndex(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mSequence.mIndexes[rows->mRows[index].mSequence.mPosition];
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mRotation.mValues[rows->mRows[index].mRotation.mPosition];
 }
 
-// Appends a word's index to the first unused sequence slot.
-void cDatabaseTableManager::AppendIndexedRowSequenceWord(unsigned int key, unsigned int word)
+// Puts a pitcher at the first free place in the rotation.
+void cDatabaseTableManager::AddStarter(unsigned int teamID, unsigned int playerID)
 {
-    AppendDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), word);
+    AppendDatabaseIndexedRowSequenceWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID);
 }
 
-// Stores a word's index at the given position, using the empty marker for a zero word.
-void cDatabaseTableManager::SetIndexedRowSequenceWord(unsigned int key, unsigned int word, unsigned int position)
+// Puts a pitcher at a place in the rotation, or nobody for 0.
+void cDatabaseTableManager::SetStarter(unsigned int teamID, unsigned int playerID, unsigned int place)
 {
-    SetDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), word, position);
+    SetDatabaseIndexedRowSequenceWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID, place);
 }
 
-// Advances the sequence cursor and wraps at the stored count.
-void cDatabaseTableManager::AdvanceIndexedRowSequence(unsigned int key)
+// Makes the next pitcher in the rotation the next starter. The first follows the last.
+void cDatabaseTableManager::AdvanceRotation(unsigned int teamID)
 {
-    AdvanceDatabaseIndexedRowSequence(mIndexedRows->GetRow(key));
+    AdvanceDatabaseIndexedRowSequence(mKeyLookupTable.mIndexedRows->GetRow(teamID));
 }
 
-// Moves the sequence cursor to the first occurrence of the requested word.
-void cDatabaseTableManager::SelectIndexedRowSequenceWord(unsigned int key, unsigned int word)
+// Makes a pitcher of the rotation the next starter.
+void cDatabaseTableManager::SetNextStarter(unsigned int teamID, unsigned int playerID)
 {
-    SelectDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), word);
+    SelectDatabaseIndexedRowSequenceWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID);
 }
 
-// Finds a word and its position in the fixed five-slot sequence.
-int cDatabaseTableManager::FindIndexedRowSequenceWord(unsigned int key, unsigned int word, int* position) const
+// Finds a pitcher's place in the rotation.
+int cDatabaseTableManager::FindStarter(unsigned int teamID, unsigned int playerID, int* place) const
 {
-    for (*position = 0; *position < 5; ++*position) {
-        if (GetIndexedRowSequenceWord(key, *position) == word)
+    for (*place = 0; *place < NUM_ROTATION_PLACES; ++*place) {
+        if (GetStarter(teamID, *place) == playerID)
             return 1;
     }
     return 0;
 }
 
-// Tests whether the sequence contains the requested word.
-bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const
+// Whether a pitcher is in the rotation.
+bool cDatabaseTableManager::IsStarter(unsigned int teamID, unsigned int playerID) const
 {
-    return FindDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), word) != -1;
+    return FindDatabaseIndexedRowSequenceWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID) != -1;
 }
 
-// Adds the backing-word index to the first list if there is room.
-void cDatabaseTableManager::AppendIndexedRowFirstListWord(unsigned int key, unsigned int word)
+// Puts a pitcher at the end of a team's long relievers if there is room.
+void cDatabaseTableManager::AddLongReliever(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRow& row = *mIndexedRows->GetRow(key);
-    unsigned char wordIndex = static_cast<unsigned char>(IndexedRowFindBackingWord(&row, word));
-    DatabaseIndexedWordList& list = row.mLists[0];
-    if (list.mCount < list.mCapacity) {
-        list.mIndexes[list.mCount] = wordIndex;
-        ++list.mCount;
-    }
+    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    rows->mRows[index].AddReliever(RELIEF_LONG, playerID);
 }
 
-// Finds a word and its position in the first indexed list.
-int cDatabaseTableManager::FindIndexedRowFirstListWord(unsigned int key, unsigned int word, int* position) const
+// Finds a pitcher's place among the long relievers.
+int cDatabaseTableManager::FindLongReliever(unsigned int teamID, unsigned int playerID, int* place) const
 {
-    for (*position = 0; *position < CountIndexedRowFirstListWords(key); ++*position) {
-        if (fn_8007E74C(this, key, *position) == word)
+    for (*place = 0; *place < CountLongRelievers(teamID); ++*place) {
+        if (GetLongReliever(teamID, *place) == playerID)
             return 1;
     }
     return 0;
 }
 
-// Tests whether the first list contains the requested word.
-int cDatabaseTableManager::HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const
+// Whether a pitcher is a long reliever.
+int cDatabaseTableManager::IsLongReliever(unsigned int teamID, unsigned int playerID) const
 {
-    int position;
-    return FindIndexedRowFirstListWord(key, word, &position);
+    int place;
+    return FindLongReliever(teamID, playerID, &place);
 }
 
-// Finds a word and its position in the second indexed list.
-int cDatabaseTableManager::FindIndexedRowSecondListWord(unsigned int key, unsigned int word, int* position) const
+// Finds a pitcher's place among the middle relievers.
+int cDatabaseTableManager::FindMiddleReliever(unsigned int teamID, unsigned int playerID, int* place) const
 {
-    for (*position = 0; *position < CountIndexedRowSecondListWords(key); ++*position) {
-        if (fn_8007EA4C(this, key, *position) == word)
+    for (*place = 0; *place < CountMiddleRelievers(teamID); ++*place) {
+        if (GetMiddleReliever(teamID, *place) == playerID)
             return 1;
     }
     return 0;
 }
 
-// Tests whether the second list contains the requested word.
-int cDatabaseTableManager::HasIndexedRowSecondListWord(unsigned int key, unsigned int word) const
+// Whether a pitcher is a middle reliever.
+int cDatabaseTableManager::IsMiddleReliever(unsigned int teamID, unsigned int playerID) const
 {
-    int position;
-    return FindIndexedRowSecondListWord(key, word, &position);
+    int place;
+    return FindMiddleReliever(teamID, playerID, &place);
 }
 
-// Finds a word and its position in the third indexed list.
-int cDatabaseTableManager::FindIndexedRowThirdListWord(unsigned int key, unsigned int word, int* position) const
+// Finds a pitcher's place among the setup men.
+int cDatabaseTableManager::FindSetupMan(unsigned int teamID, unsigned int playerID, int* place) const
 {
-    for (*position = 0; *position < CountIndexedRowThirdListWords(key); ++*position) {
-        if (fn_8007ED4C(this, key, *position) == word)
+    for (*place = 0; *place < CountSetupMen(teamID); ++*place) {
+        if (GetSetupMan(teamID, *place) == playerID)
             return 1;
     }
     return 0;
 }
 
-// Tests whether the third list contains the requested word.
-int cDatabaseTableManager::HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const
+// Whether a pitcher is a setup man.
+int cDatabaseTableManager::IsSetupMan(unsigned int teamID, unsigned int playerID) const
 {
-    int position;
-    return FindIndexedRowThirdListWord(key, word, &position);
+    int place;
+    return FindSetupMan(teamID, playerID, &place);
 }
 
-// Finds a word and its position in the fourth indexed list.
-int cDatabaseTableManager::FindIndexedRowFourthListWord(unsigned int key, unsigned int word, int* position) const
+// Finds a pitcher's place among the closers.
+int cDatabaseTableManager::FindCloser(unsigned int teamID, unsigned int playerID, int* place) const
 {
-    for (*position = 0; *position < CountIndexedRowFourthListWords(key); ++*position) {
-        if (fn_8007F04C(this, key, *position) == word)
+    for (*place = 0; *place < CountClosers(teamID); ++*place) {
+        if (GetCloser(teamID, *place) == playerID)
             return 1;
     }
     return 0;
 }
 
-// Tests whether the fourth list contains the requested word.
-int cDatabaseTableManager::HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const
+// Whether a pitcher is a closer.
+int cDatabaseTableManager::IsCloser(unsigned int teamID, unsigned int playerID) const
 {
-    int position;
-    return FindIndexedRowFourthListWord(key, word, &position);
+    int place;
+    return FindCloser(teamID, playerID, &place);
 }
 
-// Removes the first matching word while keeping the remaining entries in order.
-void cDatabaseTableManager::RemoveIndexedRowThirdListWord(unsigned int key, unsigned int word)
+// Takes a pitcher out of a team's setup men. The ones behind move up.
+void cDatabaseTableManager::RemoveSetupMan(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
-    for (int position = 0; position < CountDatabaseIndexedRowThirdListWords(row); ++position) {
-        if (ReadDatabaseIndexedRowThirdListWord(row, static_cast<unsigned char>(position)) == word) {
-            DatabaseIndexedWordList& list = row->mLists[2];
-            if (static_cast<unsigned int>(position) < list.mCount) {
-                for (unsigned int next = position; next < list.mCount; ++next)
-                    list.mIndexes[next] = list.mIndexes[next + 1];
-                --list.mCount;
-            }
-            return;
-        }
-    }
+    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    rows->mRows[index].RemoveSetupMan(playerID);
 }
 
-// Tests whether the row's backing array contains the requested word.
-bool cDatabaseTableManager::HasIndexedRowWord(unsigned int word, unsigned int key) const
+// Whether a player is on the roster of a team.
+bool cDatabaseTableManager::IsOnTeam(unsigned int playerID, unsigned int teamID) const
 {
-    return static_cast<unsigned char>(FindDatabaseIndexedRowByteIndex(mIndexedRows->GetRow(key), word)) != 0xFF;
+    return static_cast<unsigned char>(
+               FindDatabaseIndexedRowByteIndex(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID))
+        != NO_ROSTER_INDEX;
 }
 
-// Removes a word from the backing array and its associated lists.
-void cDatabaseTableManager::RemoveIndexedRowWord(unsigned int key, unsigned int word)
+// Takes a player off a team's roster and out of its lineups and lists.
+void cDatabaseTableManager::RemoveTeamPlayer(unsigned int teamID, unsigned int playerID)
 {
-    fn_8053B450(mIndexedRows->GetRow(key), word);
+    fn_8053B450(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID);
 }
 
-// Resets the indexed row and optionally preserves its two pair groups.
-void cDatabaseTableManager::ResetIndexedRow(unsigned int key, int keepPairs)
+// Takes everybody off a team. The two disabled lists can stay as they are.
+void cDatabaseTableManager::ClearRoster(unsigned int teamID, int keepDisabled)
 {
-    DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    ResetDatabaseIndexedRowAt(rows, index, keepPairs);
+    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    ResetDatabaseIndexedRowAt(rows, index, keepDisabled);
 }
 
-// Appends a word to the first empty tail slot and reports whether it fit.
-int cDatabaseTableManager::AppendIndexedRowTailWord(unsigned int key, unsigned int word)
+// Offers a player to other teams, if fewer than three are offered already.
+int cDatabaseTableManager::AddToTradeBlock(unsigned int teamID, unsigned int playerID)
 {
-    return IndexedRowAppendTailWord(mIndexedRows->GetRow(key), word);
+    return IndexedRowAppendTailWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID);
 }
 
-// Removes a matching tail word and closes the gap.
-void cDatabaseTableManager::RemoveIndexedRowTailWord(unsigned int key, unsigned int word)
+// Stops offering a player to other teams.
+void cDatabaseTableManager::RemoveFromTradeBlock(unsigned int teamID, unsigned int playerID)
 {
-    IndexedRowRemoveTailWord(mIndexedRows->GetRow(key), word);
+    IndexedRowRemoveTailWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID);
 }
 
-// Counts the occupied words at the front of the tail list.
-unsigned int cDatabaseTableManager::CountIndexedRowTailWords(unsigned int key) const
+// How many players a team offers to others.
+unsigned int cDatabaseTableManager::CountTradeBlock(unsigned int teamID) const
 {
-    return IndexedRowCountTailWords(mIndexedRows->GetRow(key));
+    return IndexedRowCountTailWords(mKeyLookupTable.mIndexedRows->GetRow(teamID));
 }
 
-// Clears the three tail words.
-void cDatabaseTableManager::ClearIndexedRowTailWords(unsigned int key)
+// Stops offering all players of a team.
+void cDatabaseTableManager::ClearTradeBlock(unsigned int teamID)
 {
-    IndexedRowClearTailWords(mIndexedRows->GetRow(key));
+    IndexedRowClearTailWords(mKeyLookupTable.mIndexedRows->GetRow(teamID));
 }
 
-// Tests whether the fixed tail contains the requested word.
-int cDatabaseTableManager::HasIndexedRowTailWord(unsigned int key, unsigned int word) const
+// Whether a team offers a player to others.
+int cDatabaseTableManager::IsOnTradeBlock(unsigned int teamID, unsigned int playerID) const
 {
-    return IndexedRowHasTailWord(mIndexedRows->GetRow(key), word);
+    return IndexedRowHasTailWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID);
 }
 
-// Appends two words to one group of pairs and reports whether they fit.
-int cDatabaseTableManager::AppendIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord, unsigned int secondWord)
+// Puts a player on one of the two disabled lists of a team, from a day on, if there is room.
+int cDatabaseTableManager::AddDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int playerID,
+                                             unsigned int day)
 {
-    return IndexedRowAppendPair(mIndexedRows->GetRow(key), group, firstWord, secondWord);
+    return IndexedRowAppendPair(mKeyLookupTable.mIndexedRows->GetRow(teamID), list, playerID, day);
 }
 
-// Removes a pair by its first word and compacts the selected group.
-void cDatabaseTableManager::RemoveIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord)
+// Takes a player off a disabled list.
+void cDatabaseTableManager::RemoveDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int playerID)
 {
-    IndexedRowRemovePair(mIndexedRows->GetRow(key), group, firstWord);
+    IndexedRowRemovePair(mKeyLookupTable.mIndexedRows->GetRow(teamID), list, playerID);
 }
 
-// Counts leading occupied pairs, up to two per group.
-unsigned int cDatabaseTableManager::CountIndexedRowPairs(unsigned int key, unsigned int group) const
+// How many players are on a disabled list.
+unsigned int cDatabaseTableManager::CountDisabledPlayers(unsigned int teamID, unsigned int list) const
 {
-    return IndexedRowCountPairs(mIndexedRows->GetRow(key), group);
+    return IndexedRowCountPairs(mKeyLookupTable.mIndexedRows->GetRow(teamID), list);
 }
 
 // Writes the stored scalar for its supported field selector.
@@ -8050,7 +8017,7 @@ void DatabaseAuxiliaryDescriptor::ClearRow(unsigned int key)
 // Moves source names to the secondary indexes after exchanging the groups and first two slots.
 void DatabaseAuxiliaryDescriptor::PrepareSecondaryRows()
 {
-    cDatabaseTableManager::IndexGroup group = mGroups[0];
+    DatabaseIndexGroup group = mGroups[0];
     char sourceName[16];
     mGroups[0] = mGroups[1];
     mGroups[1] = group;
@@ -8719,104 +8686,103 @@ float DatabaseRow28Index::ReadFloat(int, unsigned int)
     return 0.0f;
 }
 
-// Reads the stored word index at a section position.
-unsigned char cDatabaseTableManager::GetIndexedRowSectionIndex(unsigned int key, unsigned int section, unsigned int position) const
+// The roster place of the player at a position in a lineup, or 0xFF for none.
+unsigned char cDatabaseTableManager::GetFielderIndex(unsigned int teamID, unsigned int lineup,
+                                                     unsigned int position) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mSections[section].mIndexes[position];
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mSections[lineup].mIndexes[position];
 }
 
-// Selects a backing word for a section position. A zero word clears the position.
-void cDatabaseTableManager::SetIndexedRowSectionWord(unsigned int key, unsigned int section, unsigned int position, unsigned int word)
+// Puts a player at a position in one of a team's four lineups, or nobody for 0.
+void cDatabaseTableManager::SetFielder(unsigned int teamID, unsigned int lineup, unsigned int position,
+                                       unsigned int playerID)
 {
-    DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
-    if (word != 0) {
-        unsigned char index = static_cast<unsigned char>(IndexedRowFindBackingWord(row, word));
-        SetDatabaseIndexedRowSectionIndex(row, section, position, index);
-    } else {
-        SetDatabaseIndexedRowSectionIndex(row, section, position, 0xFF);
-    }
+    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    rows->mRows[index].SetFielder(lineup, position, playerID);
 }
 
-// Reads the position of the sequence cursor.
-unsigned int cDatabaseTableManager::GetIndexedRowSequencePosition(unsigned int key) const
+// The place in the rotation of the next starter.
+unsigned int cDatabaseTableManager::GetRotationPlace(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mSequence.mPosition;
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mRotation.mPosition;
 }
 
-// Returns the low byte of the backing word count.
-unsigned char cDatabaseTableManager::GetIndexedRowWordCount(unsigned int key) const
+// How many players are on the roster of a team.
+unsigned char cDatabaseTableManager::CountTeamPlayers(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return static_cast<unsigned char>(rows->mRows[index].mWordCount);
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return static_cast<unsigned char>(rows->mRows[index].mPlayers.GetCount());
 }
 
-// Returns the number of occupied entries in the first word list.
-int cDatabaseTableManager::CountIndexedRowFirstListWords(unsigned int key) const
+// How many long relievers a team has.
+int cDatabaseTableManager::CountLongRelievers(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mLists[0].mCount;
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mLists[RELIEF_LONG].GetCount();
 }
 
-// Returns the number of occupied entries in the second word list.
-int cDatabaseTableManager::CountIndexedRowSecondListWords(unsigned int key) const
+// How many middle relievers a team has.
+int cDatabaseTableManager::CountMiddleRelievers(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mLists[1].mCount;
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mLists[RELIEF_MIDDLE].GetCount();
 }
 
-// Returns the number of occupied entries in the third word list.
-int cDatabaseTableManager::CountIndexedRowThirdListWords(unsigned int key) const
+// How many setup men a team has.
+int cDatabaseTableManager::CountSetupMen(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mLists[2].mCount;
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mLists[RELIEF_SETUP].GetCount();
 }
 
-// Returns the number of occupied entries in the fourth word list.
-int cDatabaseTableManager::CountIndexedRowFourthListWords(unsigned int key) const
+// How many closers a team has.
+int cDatabaseTableManager::CountClosers(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mLists[3].mCount;
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mLists[RELIEF_CLOSER].GetCount();
 }
 
-// Writes the mapping used at the requested section position.
-void cDatabaseTableManager::SetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position, unsigned int mapping)
+// Sets the position of the player who bats at a place in a lineup.
+void cDatabaseTableManager::SetBatterPosition(unsigned int teamID, unsigned int lineup, unsigned int spot,
+                                              unsigned int position)
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    rows->mRows[index].mSections[section].mMappings[position] = mapping;
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    rows->mRows[index].mSections[lineup].mMappings[spot] = position;
 }
 
-// Reads the mapping used at the requested section position.
-unsigned int cDatabaseTableManager::GetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position) const
+// The position of the player who bats at a place in a lineup.
+unsigned int cDatabaseTableManager::GetBatterPosition(unsigned int teamID, unsigned int lineup, unsigned int spot) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mSections[section].mMappings[position];
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mSections[lineup].mMappings[spot];
 }
 
-// Reads a word from the row's three-entry tail array.
-unsigned int cDatabaseTableManager::GetIndexedRowTailWord(unsigned int key, unsigned int position) const
+// One of the three players that a team can offer to others, or 0 for none.
+unsigned int cDatabaseTableManager::GetTradeBlockPlayer(unsigned int teamID, unsigned int place) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mTailWords[position];
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mTailWords[place];
 }
 
-// Reads the first word of a pair in a tail group.
-unsigned int cDatabaseTableManager::GetIndexedRowPairFirstWord(unsigned int key, unsigned int group, unsigned int position) const
+// The player at a place in a disabled list, or 0 for none.
+unsigned int cDatabaseTableManager::GetDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int place) const
 {
-    const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mPairs[group][position].mFirst;
+    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
+    int index = rows->FindRowIndex(teamID);
+    return rows->mRows[index].mPairs[list][place].mFirst;
 }
 
 // Captures capacity before table 0's backing stores are allocated.
@@ -8958,7 +8924,7 @@ void DatabaseTable0SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable0
 
         if (sourceIndex->ReadInt(17, row) != 0)
             continue;
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
         mState->FindValues(first, second, key);
         const DatabaseWideRowIndex::Row* sourceRow = &sourceIndex->mRows[row];
@@ -8985,7 +8951,7 @@ void DatabaseTable1SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable1
 
         if (sourceIndex->ReadInt(9, row) != 0)
             continue;
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
         mState->FindValues(first, second, key);
         const DatabaseTable1Index::Row* sourceRow = &sourceIndex->mRows[row];
@@ -9012,7 +8978,7 @@ void DatabaseTable2SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable2
 
         if (sourceIndex->ReadInt(9, row) != 0)
             continue;
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
         mState->FindValues(first, second, key);
         const DatabaseTable2Index::Row* sourceRow = &sourceIndex->mRows[row];
@@ -9039,7 +9005,7 @@ void DatabaseTable3SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable3
 
         if (sourceIndex->ReadInt(3, row) != 0)
             continue;
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
         mState->FindValues(first, second, key);
         const DatabaseTable3Index::Row* sourceRow = &sourceIndex->mRows[row];
@@ -9066,7 +9032,7 @@ void DatabaseTable4SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable4
 
         if (sourceIndex->ReadInt(6, row) != 0)
             continue;
-        unsigned int key = fn_80071784(sourceIndex, row);
+        unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
         mState->FindValues(first, second, key);
         const DatabaseTable4Index::Row* sourceRow = &sourceIndex->mRows[row];
@@ -9463,7 +9429,6 @@ void DatabaseNodeTreeOwner::Transfer(char*& cursor, DatabaseBufferTransfer& tran
     }
 }
 
-extern "C" int fn_8007A0D0(const cDatabaseTableManager* manager, unsigned int key);
 extern "C" int fn_8035300C(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int filter,
                            DatabaseTreeAttachmentPayload& output);
 extern "C" int fn_80353110(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int filter,
@@ -9495,7 +9460,7 @@ void DatabaseNodeTreeOwner::WriteAttachmentKind1(int key, int attachmentKey, int
                                                  const DatabaseTreeAttachmentPayload& input)
 {
     if (input.mWords[0] || input.mWords[1]) {
-        int byteKey = fn_8007A0D0(lbl_8061930C, relatedKey);
+        int byteKey = lbl_8061930C->GetTeamRow(relatedKey);
         DatabaseTreeNode* node = mTree->FindNode(key);
         DatabaseTreeAttachment* attachment = node ? node->FindAttachment(attachmentKey, byteKey, 1) : 0;
         if (!attachment) {
@@ -9511,7 +9476,7 @@ void DatabaseNodeTreeOwner::WriteAttachmentKind2(int key, int attachmentKey, int
                                                  const DatabaseTreeAttachmentPayload& input)
 {
     if (input.mWords[0] || input.mWords[1]) {
-        int byteKey = fn_8007A0D0(lbl_8061930C, relatedKey);
+        int byteKey = lbl_8061930C->GetTeamRow(relatedKey);
         DatabaseTreeNode* node = mTree->FindNode(key);
         DatabaseTreeAttachment* attachment = node ? node->FindAttachment(attachmentKey, byteKey, 2) : 0;
         if (!attachment) {
@@ -9670,7 +9635,7 @@ int DatabaseNodeTreeOwner::CollectFilteredRelatedKeys(int nodeKey, int attachmen
 {
     int count = CollectRelatedKeys(nodeKey, attachmentKey, output);
     for (int i = 0; i < count; ++i) {
-        if (output[i] && filter != fn_80078A38(lbl_8061930C, output[i]))
+        if (output[i] && filter != lbl_8061930C->GetTeamLevel(output[i]))
             output[i] = 0;
     }
     return count;
@@ -9868,9 +9833,6 @@ void cDatabaseTableManager::EraseTreeNode(int key)
     mNodeTreeOwner->EraseNode(key);
 }
 
-extern "C" unsigned int fn_800734D4(cDatabaseTableManager* manager, unsigned int sections);
-extern "C" void fn_800759F8(cDatabaseTableManager* manager, int row);
-extern "C" int fn_8007DA34(const cDatabaseTableManager* manager, int slot);
 extern "C" void fn_8009010C();
 extern "C" void fn_80090164();
 
@@ -9918,7 +9880,7 @@ void cDatabaseTableManager::PopulateSecondaryTableStorage()
 char* cDatabaseTableManager::AllocateTransferScratch(unsigned int* size, unsigned int sections)
 {
     char* scratch = 0;
-    if ((*size = fn_800734D4(this, sections)) != 0) {
+    if ((*size = GetTransferSize(sections)) != 0) {
         int heap = GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x100;
         scratch = new ((cMemHeap*)heap) char[*size];
     }
@@ -9929,7 +9891,7 @@ char* cDatabaseTableManager::AllocateTransferScratch(unsigned int* size, unsigne
 int cDatabaseTableManager::ReadAuxiliarySlotIntByRow(int field, unsigned int row, int slot) const
 {
     if (slot <= 4)
-        return mAuxiliarySlots[slot]->ReadInt(field, row);
+        return mAuxiliaryTable.mSlots[slot]->ReadInt(field, row);
     return 0;
 }
 
@@ -9944,7 +9906,7 @@ void cDatabaseTableManager::WriteExtendedGroupSubindexIntByRow(int field, unsign
 int cDatabaseTableManager::FindStoredSelectionSlot(int row) const
 {
     for (int slot = 0; slot < 4; ++slot) {
-        if (fn_8007DA34(this, slot) == row)
+        if (GetControllerProfile(slot) == row)
             return slot;
     }
     return 5;
@@ -9970,7 +9932,7 @@ void cDatabaseTableManager::SetSelectedStoredRow(int row)
 {
     if (row < (int)mRows->mCount)
         mRows->mSelectedRow = row;
-    fn_800759F8(this, row);
+    UpdateUnlockedPlayers(row);
 }
 
 // Records the row designated for replacement.
@@ -9985,6 +9947,10 @@ int cDatabaseTableManager::GetStoredReplacementRow() const
     return mRows->mReplacementRow;
 }
 
+#include "common/database/databaseload.cpp"
+#include "common/database/databasequeries.cpp"
+#include "common/database/leagues.cpp"
+#include "common/database/staff.cpp"
 #include "common/database/ingamedata/backend.cpp"
 #include "common/database/ingamedata/ingamestate.cpp"
 #include "common/database/gamesettings.cpp"

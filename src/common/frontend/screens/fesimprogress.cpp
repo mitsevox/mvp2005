@@ -88,19 +88,20 @@ void cFESimProgress::SetupNextPlayoffScheduleIfPossible() {
     bool allDone = true;
     bool isRoundLeft = false;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
-        // Nobody plays on when the round is over, or when the clubs of all users are out.
+        // Nobody plays on when the round is over, or when the clubs of all users are done with it:
+        // the status is 2 for a club that is out and 4 for one that has won its series.
         bool isDone = false;
         if (IsPlayoffRoundOver(level) == 1) {
             isDone = true;
         } else {
-            bool isOut = true;
+            bool isFinished = true;
             unsigned int count = manager->CountLabelRows();
             for (unsigned int i = 0; i < count; i++) {
                 int status = GetPlayoffStatus(manager->GetLabelRowWord(i), level);
                 if (status != 2 && status != 4)
-                    isOut = false;
+                    isFinished = false;
             }
-            if (isOut == true)
+            if (isFinished == true)
                 isDone = true;
         }
         allDone = allDone && isDone;
@@ -109,9 +110,9 @@ void cFESimProgress::SetupNextPlayoffScheduleIfPossible() {
     if (allDone == true && isRoundLeft == true) {
         int lastDay = -1;
         for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
-            int row = manager->GetLastPairedRowIndex(level);
+            int row = manager->GetLastGame(level);
             if (row != -1) {
-                int day = manager->GetPairedRowSortKey(row, level);
+                int day = manager->GetGameDay(row, level);
                 if (day > lastDay)
                     lastDay = day;
             }
@@ -173,7 +174,7 @@ void cFESimProgress::ShowPlayoffResults() {
                  locale->GetText(doubleA), locale->GetText(singleA));
     cFEPopup* popup = mPopup;
     popup->Set(this, OnResultsClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0, 1,
-                false);
+               0);
     mPopup->Open();
 }
 

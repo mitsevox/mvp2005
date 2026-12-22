@@ -164,14 +164,14 @@ void cFEFinanceTrends::UpdateGraph() {
         mGraph.SetBar(0, game, value);
 
         PackedCalendarDate date =
-            fn_80329FA0(lbl_8061930C->GetPairedRowSortKey(mLedger->GetGame(game), 0));
+            fn_80329FA0(lbl_8061930C->GetGameDay(mLedger->GetGame(game), 0));
         if (month != date.month && !cSeason::Get()->IsPlayoffs()) {
             mGraph.SetBarName(GetMonthAbbreviationId(date.month - 1), game);
             month = date.month;
         } else if (cSeason::Get()->IsPlayoffs()) {
             mGraph.SetBarName(
                 GetTeamName2Id(cFESettings::FindTeam(
-                    lbl_8061930C->GetPairedRowTag(mLedger->GetGame(game), 1, 0))),
+                    lbl_8061930C->GetGameTeam(mLedger->GetGame(game), 1, 0))),
                 game);
         } else {
             mGraph.SetBarName("", game);
@@ -181,12 +181,10 @@ void cFEFinanceTrends::UpdateGraph() {
     for (game = 0; game < mLedger->GetGameCount(); ++game) {
         value = GetGameRevenue(game, mCategoryList->GetValue()) /
                       (mUsesTotalScale ? mTopRevenue : mTopCategoryRevenue) * 255.0f;
-        mGraph.SetBarColor(cFloatColor(static_cast<int>(255.0f - value * value * (1.0f / 255.0f)),
-                                       static_cast<int>(255.0f - (value - 255.0f) *
-                                                                     (value - 255.0f) *
-                                                                     (1.0f / 255.0f)),
-                                       0, 255),
-                           0, game);
+        mGraph.SetBarColor(
+            cFloatColor(255.0f - value * value * (1.0f / 255.0f),
+                        255.0f - (value - 255.0f) * (value - 255.0f) * (1.0f / 255.0f), 0, 255),
+            0, game);
     }
     for (game = mLedger->GetGameCount(); game < mGraph.GetPointCount(0); ++game) {
         mGraph.SetBar(0, game, 0.0f);

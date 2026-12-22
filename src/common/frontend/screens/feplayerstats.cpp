@@ -1,3 +1,4 @@
+#include "common/database/leagues.h"
 #include "common/frontend/screens/feplayerstats.h"
 
 #include "common/frontend/fegridgroup.h"
@@ -6,8 +7,6 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "unk/audio.h"
-
-extern "C" int fn_80084014(int kind, int row);
 
 // Starts with nothing looked up or chosen.
 cFEPlayerStats::cFEPlayerStats(const char* name, bool visible, bool enabled, int x, int y,
@@ -221,5 +220,5 @@ int cFEPlayerStats::GetStatsPeriod(int page) {
 
 // The number of a statistic, from the row it has in its list.
 int cFEPlayerStats::Unk8050544C(int kind, int row) {
-    return fn_80084014(kind, Unk80505400(kind, row));
+    return GetLevelStatSet(kind, Unk80505400(kind, row));
 }

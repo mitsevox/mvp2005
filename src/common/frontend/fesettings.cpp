@@ -93,7 +93,7 @@ bool cFESettings::IsPlayNow()
     if (cFEManager::Get()->IsInGame())
         result = lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_PLAYNOW;
     else
-        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_PLAYNOW;
+        result = lbl_8061930C->GetGameMode() == GAMEMODE_PLAYNOW;
     return result;
 }
 
@@ -104,7 +104,7 @@ bool cFESettings::IsExhibition()
     if (cFEManager::Get()->IsInGame())
         result = lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_PLAYNOW;
     else
-        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_EXHIBITION;
+        result = lbl_8061930C->GetGameMode() == GAMEMODE_EXHIBITION;
     return result;
 }
 
@@ -115,7 +115,7 @@ bool cFESettings::IsDynasty()
     if (cFEManager::Get()->IsInGame())
         result = lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_DYNASTYMODE;
     else
-        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE;
+        result = lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE;
     return result;
 }
 
@@ -125,7 +125,7 @@ bool cFESettings::IsOwner()
     if (cFEManager::Get()->IsInGame())
         result = lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_OWNERMODE;
     else
-        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_OWNERMODE;
+        result = lbl_8061930C->GetGameMode() == GAMEMODE_OWNERMODE;
     return result;
 }
 
@@ -138,7 +138,7 @@ bool cFESettings::IsFranchise()
             || lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_OWNERMODE)
             franchise = true;
     } else {
-        if (fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE || fn_8007FDF8(lbl_8061930C) == GAMEMODE_OWNERMODE)
+        if (lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE || lbl_8061930C->GetGameMode() == GAMEMODE_OWNERMODE)
             franchise = true;
     }
     return franchise;
@@ -152,8 +152,8 @@ bool cFESettings::IsTournament()
         tournament = lbl_806192E0->mGames[0]->mSettings->GetGameMode() >= GAMEMODE_TOURNAMENT_1
             && lbl_806192E0->mGames[0]->mSettings->GetGameMode() <= GAMEMODE_TOURNAMENT_8;
     } else {
-        tournament = fn_8007FDF8(lbl_8061930C) >= GAMEMODE_TOURNAMENT_1
-            && fn_8007FDF8(lbl_8061930C) <= GAMEMODE_TOURNAMENT_8;
+        tournament = lbl_8061930C->GetGameMode() >= GAMEMODE_TOURNAMENT_1
+            && lbl_8061930C->GetGameMode() <= GAMEMODE_TOURNAMENT_8;
     }
     return tournament;
 }
@@ -164,7 +164,7 @@ bool cFESettings::IsScenario()
     if (cFEManager::Get()->IsInGame())
         result = lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_SCENARIOMODE;
     else
-        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_SCENARIOMODE;
+        result = lbl_8061930C->GetGameMode() == GAMEMODE_SCENARIOMODE;
     return result;
 }
 
@@ -174,7 +174,7 @@ bool cFESettings::IsHomeRunDerby()
     if (cFEManager::Get()->IsInGame())
         result = lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_HRDERBY;
     else
-        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_HRDERBY;
+        result = lbl_8061930C->GetGameMode() == GAMEMODE_HRDERBY;
     return result;
 }
 
@@ -184,7 +184,7 @@ bool cFESettings::IsPitcherShowdown()
     if (cFEManager::Get()->IsInGame())
         result = lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN;
     else
-        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_PITCHERSHOWDOWN;
+        result = lbl_8061930C->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN;
     return result;
 }
 
@@ -204,7 +204,7 @@ bool cFESettings::IsBatterPitcherDuel()
     if (cFEManager::Get()->IsInGame())
         result = lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_BATTERPITCHERDUEL;
     else
-        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_BATTERPITCHERDUEL;
+        result = lbl_8061930C->GetGameMode() == GAMEMODE_BATTERPITCHERDUEL;
     return result;
 }
 
@@ -214,14 +214,14 @@ bool cFESettings::IsManagerMode()
     if (cFEManager::Get()->IsInGame())
         result = lbl_806192E0->mGames[0]->mSettings->GetGameMode() == GAMEMODE_MANAGERMODE;
     else
-        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_MANAGERMODE;
+        result = lbl_8061930C->GetGameMode() == GAMEMODE_MANAGERMODE;
     return result;
 }
 
 // Asks only what the menus set up, also during a game.
 bool cFESettings::IsNetworkGame()
 {
-    return fn_8007FDF8(lbl_8061930C) == GAMEMODE_NETWORKGAME;
+    return lbl_8061930C->GetGameMode() == GAMEMODE_NETWORKGAME;
 }
 
 // The user's team when none is chosen: the default visitors.

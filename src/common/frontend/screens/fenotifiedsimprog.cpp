@@ -40,8 +40,8 @@ void AddDiagnosticSample(float major, float tripleA, float doubleA, float single
                          float majorWinning, float tripleAWinning, float doubleAWinning,
                          float singleAWinning, const unsigned short* grade);
 
-// Whether the programmers have the chemistry of the clubs written down.
-static inline bool IsLoggingHappiness() {
+// Whether samples of how the clubs do are kept, for the programmers.
+static inline bool HasDiagnosticSamples() {
     return lbl_806215DC != 0;
 }
 
@@ -100,7 +100,7 @@ void cFENotifiedSimProg::OnEnter() {
         Get("X0Y3", true)->SetVisible(false);
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned short text[64];
-        int league = manager->ReadPayloadValueByKey(20, manager->GetLabelRowWord(0));
+        int league = manager->ReadPayloadValueByKey(ORG_SPRING, manager->GetLabelRowWord(0));
         USTR_strcpy(text, lbl_8061977C->GetText(league ? 16472 : 16471));
         text[3] = 0;
         Get("CELL", true)->AsGridGroup()->Get("X0Y0", true)->AsGroup()->Get("LEAGUE", true)
@@ -128,7 +128,7 @@ void cFENotifiedSimProg::PlayPastDay(int day, int withDates, int value2, int tit
     Start(withDates, value2, title, value4);
 }
 
-// Plays what is left of the schedule.
+// Plays without a day to stop on: the season stops by itself before the next game of a user.
 void cFENotifiedSimProg::PlaySchedule(int withDates, int value2, int title, int value4) {
     mTarget = SIM_TARGET_SCHEDULE;
     cSeason::Get()->Play();
@@ -163,8 +163,8 @@ void cFENotifiedSimProg::PlayToYearEnd(int withDates, int value2, int value3) {
         season->Play();
         ShowStart();
     }
-    int lastRow = lbl_8061930C->CountPairedRows(0) - 1;
-    PackedCalendarDate lastDate = fn_80329FA0(lbl_8061930C->GetPairedRowSortKey(lastRow, 0));
+    int lastRow = lbl_8061930C->CountGames(0) - 1;
+    PackedCalendarDate lastDate = fn_80329FA0(lbl_8061930C->GetGameDay(lastRow, 0));
     PackedCalendarDate date = fn_80329FA0(mTargetDay);
     date.day = 1;
     date.month = 1;
@@ -343,14 +343,14 @@ void cFENotifiedSimProg::ShowStart() {
 
     if (season->IsRegularSeason()) {
         cDatabaseTableManager* manager = lbl_8061930C;
-        int major = manager->CountPairedRows(kTeamLevelMajor) - 1;
-        int tripleA = manager->CountPairedRows(kTeamLevelAAA) - 1;
-        int doubleA = manager->CountPairedRows(kTeamLevelAA) - 1;
-        int singleA = manager->CountPairedRows(kTeamLevelA) - 1;
-        mLastDays[kTeamLevelMajor] = manager->GetPairedRowSortKey(major, kTeamLevelMajor);
-        mLastDays[kTeamLevelAAA] = manager->GetPairedRowSortKey(tripleA, kTeamLevelAAA);
-        mLastDays[kTeamLevelAA] = manager->GetPairedRowSortKey(doubleA, kTeamLevelAA);
-        mLastDays[kTeamLevelA] = manager->GetPairedRowSortKey(singleA, kTeamLevelA);
+        int major = manager->CountGames(kTeamLevelMajor) - 1;
+        int tripleA = manager->CountGames(kTeamLevelAAA) - 1;
+        int doubleA = manager->CountGames(kTeamLevelAA) - 1;
+        int singleA = manager->CountGames(kTeamLevelA) - 1;
+        mLastDays[kTeamLevelMajor] = manager->GetGameDay(major, kTeamLevelMajor);
+        mLastDays[kTeamLevelAAA] = manager->GetGameDay(tripleA, kTeamLevelAAA);
+        mLastDays[kTeamLevelAA] = manager->GetGameDay(doubleA, kTeamLevelAA);
+        mLastDays[kTeamLevelA] = manager->GetGameDay(singleA, kTeamLevelA);
     }
     if (mWithDates == 1) {
         unsigned short dateText[100];
@@ -376,10 +376,10 @@ void cFENotifiedSimProg::ShowChemistry(int row, int day, int level, int* lastDay
     *lastDay = day;
     float chemistry = season->GetTeamStrength(team);
     SetMeterValue(mCell->GetCell(row, 0)->Get("METER", true)->AsGroup(), chemistry);
-    if (IsLoggingHappiness() && level == 0) {
-        unsigned int tripleA = lbl_8061930C->ReadPayloadIntByKey(1, major);
-        unsigned int doubleA = lbl_8061930C->ReadPayloadIntByKey(2, major);
-        unsigned int singleA = lbl_8061930C->ReadPayloadIntByKey(3, major);
+    if (HasDiagnosticSamples() && level == 0) {
+        unsigned int tripleA = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_AAA, major);
+        unsigned int doubleA = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_AA, major);
+        unsigned int singleA = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_A, major);
         float chemistryAAA = season->GetTeamStrength(tripleA);
         float chemistryAA = season->GetTeamStrength(doubleA);
         float chemistryA = season->GetTeamStrength(singleA);
@@ -433,8 +433,8 @@ void cFENotifiedSimProg::ShowProgress() {
         Get("MGRRATINGVAL", true)->AsText()->SetTextId(rating);
     } else if (cFESettings::Get()->IsOwner()) {
         if (day != mRatingDay) {
-            mRatingText =
-                GetFanInterestText(manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0)));
+            mRatingText = GetFanInterestText(
+                manager->ReadPayloadIntByKey(ORG_TEAM_MLB, manager->GetLabelRowWord(0)));
             mRatingDay = day;
         }
         Get("MGRRATINGVAL", true)->AsText()->SetTextId(mRatingText);
@@ -496,14 +496,14 @@ void cFENotifiedSimProg::Update() {
         return;
     int targetDay = season->mTargetDay;
     int day = season->GetCurrentDay();
-    bool unk = mUnk338 == 0;
+    bool skipsPopups = !mUnk338;
     if ((GetState() == SIMSTATE_SIMMING && mTargetDay != day && targetDay != -1 && !mUnk338) ||
         GetState() == SIMSTATE_CHECKING_START_DAY_TASKS || mTarget == SIM_TARGET_YEAR_END) {
-        if (Unk800E8C3C(unk))
+        if (Unk800E8C3C(skipsPopups))
             return;
     }
-    if (mState != SIMSTATE_CHECKING_START_DAY_TASKS) {
-        if (Unk800E8E18(unk))
+    if (GetState() != SIMSTATE_CHECKING_START_DAY_TASKS) {
+        if (Unk800E8E18(skipsPopups))
             return;
     }
     if (GetState() == SIMSTATE_YEAR_END) {

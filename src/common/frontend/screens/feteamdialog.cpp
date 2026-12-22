@@ -108,7 +108,7 @@ void cFETeamDialog::ShowTeam()
 {
     char text[56];
     lbl_8061930C->ReadLookupTextByKey(1, mTeams.GetPicked(), text);
-    Get("TEAMNAME", true)->AsText();
+    cFEText* name = Get("TEAMNAME", true)->AsText();
     lbl_8061930C->ReadLookupTextByKey(3, mTeams.GetPicked(), text);
-    Get("TEAMCITY", true)->AsText();
+    cFEText* city = Get("TEAMCITY", true)->AsText();
 }

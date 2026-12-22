@@ -4,6 +4,7 @@
 #define INIFILE_H
 
 #include <stdlib.h>
+#include <string.h>
 
 // The options in the start-up settings file. The shipping game ignores the file: no option is ever
 // found, so every switch is off and every number is the one the caller gives.
@@ -36,6 +37,16 @@ public:
     {
         Read(name, &value);
         return value;
+    }
+
+    // Copies the option's text, or an empty one when the file has none.
+    void GetString(const char* name, char* text) const
+    {
+        const char* found = Find(name);
+        if (found)
+            strcpy(text, found);
+        else
+            text[0] = 0;
     }
 };
 

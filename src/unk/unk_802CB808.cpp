@@ -281,7 +281,7 @@ void cPresentationCamera::RequestNamedCamera(int useName, const char* name)
         mCameraName[sizeof(mCameraName) - 1] = 0;
         if (name) {
             mCameraKey = HashString(name, 0);
-            mRequestPending = 1;
+            mShowName = 1;
         }
     }
 }

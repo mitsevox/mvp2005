@@ -79,7 +79,8 @@ void cFEPitcherPanel::Open()
     }
 }
 
-// The selected pitcher starts, with the batting order the club has against the other one's hand.
+// The selected pitcher starts, and the other club gets the batting order that it has against his
+// hand.
 void cFEPitcherPanel::Confirm()
 {
     unsigned int pitcher = mPitchers[mList->GetRow()];
@@ -87,7 +88,7 @@ void cFEPitcherPanel::Confirm()
         mGameTeam->SetPitcher(pitcher);
         cBackend* game = lbl_806192E0->mGames[0];
         unsigned int homeTeam = game->mGame.mState->GetTeam(TEAM_HOME)->GetTeamID();
-        int isLefty = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYER_THROWS, pitcher);
+        int isLefty = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, pitcher);
         int side = TEAM_HOME;
         if (homeTeam == mGameTeam->GetTeamID())
             side = TEAM_AWAY;
@@ -206,11 +207,11 @@ void cFEPitcherPanel::FillList()
     ShowPitcher();
 }
 
-// Two of the statuses keep a player out.
+// A player who is hurt or was sent out of the game cannot.
 bool cFEPitcherPanel::MayPlay(int rosterIndex)
 {
     int status = mGameTeam->GetPlayerStatus(rosterIndex);
-    if (status == 1 || status == 3)
+    if (status == ROSTER_INJURED || status == ROSTER_EJECTED)
         return false;
     return true;
 }

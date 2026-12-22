@@ -30,7 +30,7 @@ public:
 private:
     // Picks the stadium, the time of the day and the weather of the game.
     void PlaceGame(cBackend* game);
-    static void OnNoControllerAnswer(int choice, cFEMenuScreen* owner);
+    static void OnTwoUsersAnswer(int choice, cFEMenuScreen* owner);
 
     cFETeamPanel mAwayTeam;
     cFETeamPanel mHomeTeam;

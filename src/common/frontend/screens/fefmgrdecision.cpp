@@ -191,11 +191,11 @@ void cFEFMgrDecision::ShowPlayerProgress() {
     mSimulation->Unk8049A7E4();
 }
 
-// The simulation is over: goes on, to the end of the season when that was the last day of a
-// dynasty.
-void cFEFMgrDecision::OnSimulationDone(int unused, int finished) {
+// The simulation is over: goes on unless it was started with the value 0, and to the end of the
+// season when that was the last day of a dynasty.
+void cFEFMgrDecision::OnSimulationDone(int cancelled, int value) {
     cFEFMgrDecision* screen = (cFEFMgrDecision*)cFEManager::Get()->GetScreen("FMGRDECISION");
-    if (finished) {
+    if (value) {
         if (cFESettings::Get()->IsDynasty()) {
             cFEScreenName name;
             screen->GetNextScreen(name.mText);

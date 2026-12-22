@@ -244,6 +244,15 @@ void cDepthOfField::Release()
     mClient = 0;
 }
 
+// The debug menu's settings go before those of the scripts.
+void cDepthOfField::Force(int on, const cDepthOfFieldParameters* parameters)
+{
+    if (on)
+        mState.mForced = parameters;
+    else
+        mState.mForced = 0;
+}
+
 // Creates the shared pool with the capacities requested by the startup mode.
 extern "C" void EnsureRenderClientPool(int alternate)
 {

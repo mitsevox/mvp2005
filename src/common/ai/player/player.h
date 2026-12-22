@@ -6,6 +6,7 @@
 #define PLAYER_H
 
 #include <string.h>
+#include "common/database/databasecolumns.h"
 #include "common/animation/animactor.h"
 #include "common/animation/animtimecache.h"
 #include "common/animation/movementgoal.h"
@@ -74,7 +75,7 @@ struct cAttributeSet {
 // slots above, and ids with no slot are left alone. side is the team (0 or 1).
 class cAttributeModifier {
 public:
-    int mOn;    // 0x00 the debug menu's on switch
+    bool mOn;   // 0x00 the debug menu's on switch
 
     cAttributeModifier();
 
@@ -83,9 +84,9 @@ public:
     virtual int AdjustPlayerAttribute(int id, int value, int side);
     virtual int AdjustBatterAttribute(int id, int value, int side);
     virtual int Adjust(int slot, int value, int side) = 0;
-    virtual int IsOn();
+    virtual bool IsOn();
 
-    void SetOn(int on);
+    void SetOn(bool on);
     int PitcherSlot(int id);
     int PlayerSlot(int id);
     int BatterSlot(int id);
@@ -102,7 +103,7 @@ class cAttributeOverride : public cAttributeModifier {
 public:
     cAttributeSet mSets[2];  // 0x08 home team, then away team
     int mUnk80;              // 0x80 unknown: no matched code reads it
-    int mActive;             // 0x84
+    bool mActive;            // 0x84
 
     cAttributeOverride();
     virtual int IsActive() { return mActive; }
@@ -116,7 +117,7 @@ public:
 // teams' levels.
 class cAttributeBoost : public cAttributeModifier {
 public:
-    int mActive;        // 0x08 the level is 1 to 3
+    bool mActive;       // 0x08 the level is 1 to 3
     int mLevel;         // 0x0C 0 to 3
     int* mBoosts[4];    // 0x10 per level, NUM_ATTRS values each (set when a game starts)
 
@@ -131,7 +132,7 @@ public:
 };
 
 // Debug menu: every fielder gets every dive in.
-extern int gEverybodyCanAlwaysDive;
+extern bool gEverybodyCanAlwaysDive;
 
 // The menu's override and the minor-league boost the game applies.
 extern cAttributeOverride gAttributeOverride;
@@ -150,140 +151,6 @@ public:
 
     void Reset();
     void Set(int slot, int value);
-};
-
-// The columns of a player's row in the game's database, in EA's order: the database's own column
-// list names them playerattrib_<name>.
-enum ePlayerAttrib {
-    PLAYERATTRIB_AUDIOID,
-    PLAYERATTRIB_BIRTHDAY,
-    PLAYERATTRIB_HEIGHT,
-    PLAYERATTRIB_WEIGHT,
-    PLAYERATTRIB_JERSEYNUM,
-    PLAYERATTRIB_PRIMARY_POSITION,
-    PLAYERATTRIB_SECONDARY_POSITION,
-    PLAYERATTRIB_PHOTO,
-    PLAYERATTRIB_BATS,
-    PLAYERATTRIB_THROWS,
-    PLAYERATTRIB_DITTY,
-    PLAYERATTRIB_HIDDEN,
-    PLAYERATTRIB_BUNTING,
-    PLAYERATTRIB_SPEED,
-    PLAYERATTRIB_THROWSTRENGTH,
-    PLAYERATTRIB_THROWACCURACY,
-    PLAYERATTRIB_FIELDING,
-    PLAYERATTRIB_RANGE,
-    PLAYERATTRIB_DURABILITY,
-    PLAYERATTRIB_PLATEDISCIPLINE,
-    PLAYERATTRIB_STEALING_AGGRESSIVE,
-    PLAYERATTRIB_BASERUNNING,
-    PLAYERATTRIB_STARPOWER,
-    PLAYERATTRIB_TOPPROSPECT,
-    PLAYERATTRIB_SALARY,
-    PLAYERATTRIB_CONTRACT_LENGTH,
-    PLAYERATTRIB_OFFERCOUNT,
-    PLAYERATTRIB_PERSONALITY,
-    PLAYERATTRIB_PLAYEDTODAY,
-    PLAYERATTRIB_ENERGYLEVEL,
-    PLAYERATTRIB_INJURYTYPE,
-    PLAYERATTRIB_INJURYDURATION,
-    PLAYERATTRIB_SWINGTYPE,
-    PLAYERATTRIB_BATTINGSTANCE,
-    PLAYERATTRIB_CATCHERMASK,
-    PLAYERATTRIB_HAIRSTYLE,
-    PLAYERATTRIB_SKIN_TONE,
-    PLAYERATTRIB_HAIRCOLOUR,
-    PLAYERATTRIB_FIELDGLOVECOLOUR,
-    PLAYERATTRIB_BATCOLOUR,
-    PLAYERATTRIB_FACIALHAIR,
-    PLAYERATTRIB_ELBOWGUARD,
-    PLAYERATTRIB_SHINGUARD,
-    PLAYERATTRIB_WRISTBAND,
-    PLAYERATTRIB_FACE,
-    PLAYERATTRIB_FACE2004STYLE,
-    PLAYERATTRIB_BODYTYPE,
-    PLAYERATTRIB_SOCKS,
-    PLAYERATTRIB_BATGLOVE,
-    PLAYERATTRIB_BONEPROFILE
-};
-
-// The columns of a pitcher's row in the game's database, in EA's order: the database's own column
-// names (0x806194E0), in capitals. Each pitch has a type, movement, description, control and
-// velocity; the fastball has no type.
-enum ePitchAttrib {
-    PITCHATTRIB_STAMINA,
-    PITCHATTRIB_PICKOFF,
-    PITCHATTRIB_FASTBALL_MOVEMENT,
-    PITCHATTRIB_FASTBALL_DESCRIPTION,
-    PITCHATTRIB_FASTBALL_CONTROL,
-    PITCHATTRIB_FASTBALL_VELOCITY,
-    PITCHATTRIB_PITCH2_TYPE,
-    PITCHATTRIB_PITCH2_MOVEMENT,
-    PITCHATTRIB_PITCH2_DESCRIPTION,
-    PITCHATTRIB_PITCH2_CONTROL,
-    PITCHATTRIB_PITCH2_VELOCITY,
-    PITCHATTRIB_PITCH3_TYPE,
-    PITCHATTRIB_PITCH3_MOVEMENT,
-    PITCHATTRIB_PITCH3_DESCRIPTION,
-    PITCHATTRIB_PITCH3_CONTROL,
-    PITCHATTRIB_PITCH3_VELOCITY,
-    PITCHATTRIB_PITCH4_TYPE,
-    PITCHATTRIB_PITCH4_MOVEMENT,
-    PITCHATTRIB_PITCH4_DESCRIPTION,
-    PITCHATTRIB_PITCH4_CONTROL,
-    PITCHATTRIB_PITCH4_VELOCITY,
-    PITCHATTRIB_PITCH5_TYPE,
-    PITCHATTRIB_PITCH5_MOVEMENT,
-    PITCHATTRIB_PITCH5_DESCRIPTION,
-    PITCHATTRIB_PITCH5_CONTROL,
-    PITCHATTRIB_PITCH5_VELOCITY,
-    PITCHATTRIB_PITCHER_DELIVERY,
-    PITCHATTRIB_CURRENT_STAMINA_NL
-};
-
-// The columns of a batter's row for one pitching hand, named the same way (0x806196BC): how well they
-// hit, where in the strike zone, what they chase, take and miss, and where the ball goes.
-enum eLRAttrib {
-    LRATTRIB_CONTACT,
-    LRATTRIB_POWER,
-    LRATTRIB_HIT_UL,
-    LRATTRIB_HIT_CL,
-    LRATTRIB_HIT_LL,
-    LRATTRIB_HIT_UM,
-    LRATTRIB_HIT_CM,
-    LRATTRIB_HIT_LM,
-    LRATTRIB_HIT_UR,
-    LRATTRIB_HIT_CR,
-    LRATTRIB_HIT_LR,
-    LRATTRIB_CHASEFB,
-    LRATTRIB_CHASESLOWBREAK,
-    LRATTRIB_CHASEHARDBREAK,
-    LRATTRIB_TAKEFB,
-    LRATTRIB_TAKESLOWBREAK,
-    LRATTRIB_TAKEHARDBREAK,
-    LRATTRIB_MISSFB,
-    LRATTRIB_MISSSLOWBREAK,
-    LRATTRIB_MISSHARDBREAK,
-    LRATTRIB_LF_PCT,
-    LRATTRIB_CF_PCT,
-    LRATTRIB_RF_PCT,
-    LRATTRIB_HR_PCT,
-    LRATTRIB_FB_PCT,
-    LRATTRIB_LD_PCT,
-    LRATTRIB_GB_PCT
-};
-
-// The columns of a manager's row that describe how they look, named the same way (manager_<name>).
-enum eManagerAttrib {
-    MANAGER_JERSEYNUM = 5,
-    MANAGER_FACE,
-    MANAGER_FACE2004STYLE,
-    MANAGER_BONEPROFILE,
-    MANAGER_SKINTONE,
-    MANAGER_BODYTYPE,
-    MANAGER_HAIRSTYLE,
-    MANAGER_HAIRCOLOUR,
-    MANAGER_FACIALHAIR
 };
 
 // The pieces of a player's model that can be shown or hidden. The names are EA's: the model files
@@ -348,19 +215,20 @@ enum { HEAD_PART_HAIR };
 #define LAST_FREE_BONE_PROFILE 25
 
 // The debug menu's "Override Player Head": every player wears one chosen head.
-extern int gOverrideHead;
+extern bool gOverrideHead;
 extern int gOverrideHeadIndex;
 
 // The debug menu's "Everybody Break Bat Cheat Player": every player has the break-bat cheat.
-extern int lbl_80620378;
+extern bool gEverybodyBreakBatCheatPlayer;
 // The debug menu's "Everybody Power Hitter Cheat Player": every player has the power hitter cheat.
-extern int lbl_8062037C;
+extern bool gEverybodyPowerHitterCheatPlayer;
 
 // Nonzero while the game's debug features are on.
 extern int gDebugEnabled;
 
-// Whether a head is modelled as it was in the 2004 game.
-extern "C" int fn_80337844(int head);
+// A head's skin tone, and whether it is modelled as it was in the 2004 game.
+int GetHeadSkinTone(int head);
+int GetHeadFace2004Style(int head);
 
 // How the player wears their trousers. In progress: only the last is known.
 enum eSocks {
@@ -488,7 +356,7 @@ enum eInjury {
 
 // The debug switch that makes every injury roll succeed, and the one for each kind.
 extern int gForceInjuries;
-extern int gForceInjury[NUM_INJURIES];
+extern bool gForceInjury[NUM_INJURIES];
 
 // The injuries each event can cause, up to ten each: the minor ones and the major ones.
 extern int gMinorInjuries[NUM_INJURIES][10];
@@ -1823,7 +1691,7 @@ public:
         if (gOverrideHead) {
             mAppearance.mFace = gOverrideHeadIndex;
             if (gDebugEnabled)
-                mAppearance.mFace2004Style = fn_80337844(gOverrideHeadIndex);
+                mAppearance.mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex);
         }
     }
 
@@ -1984,14 +1852,14 @@ public:
     void Unk8023ECD4(int index, COORD3* point);
     // Whether the player breaks the bat when they hit, by their own cheat or the debug menu's.
     int HasBreakBatCheat() const {
-        if (lbl_80620378)
+        if (gEverybodyBreakBatCheatPlayer)
             return 1;
         return mBreakBatCheat;
     }
     // Whether the player is a power hitter whatever their ratings, by their own cheat or the debug
     // menu's.
     int HasPowerHitterCheat() const {
-        if (lbl_8062037C)
+        if (gEverybodyPowerHitterCheatPlayer)
             return 1;
         return mPowerHitterCheat;
     }

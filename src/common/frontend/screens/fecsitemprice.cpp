@@ -15,8 +15,8 @@
 #include <stdio.h>
 
 // The pictures of the food and of the souvenirs.
-extern "C" int lbl_806218BC[13];
-extern "C" int lbl_806218F0[14];
+extern "C" int lbl_806218BC[kNumConcessions];
+extern "C" int lbl_806218F0[kNumSouvenirs];
 
 // The last kind of food is the one that the club's fans know, so its picture depends on the club.
 cFECsItemPrice::cFECsItemPrice(const char* name, bool visible, bool enabled, int x, int y,
@@ -32,7 +32,7 @@ cFECsItemPrice::cFECsItemPrice(const char* name, bool visible, bool enabled, int
                              50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 };
         for (int i = 0; i < 30; i++) {
             if (cFESettings::FindTeam(GetTeam()) == teams[i]) {
-                lbl_806218BC[12] = pictures[i];
+                lbl_806218BC[kNumConcessions - 1] = pictures[i];
                 break;
             }
         }

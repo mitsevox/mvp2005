@@ -255,8 +255,5 @@ bool cFELineupPinchRunner::IsActivePlayerShown() {
 
 // Whether the player information bar is open for one of the two lists.
 int cFELineupPinchRunner::IsPlayerInfoShown() {
-    int isShown = 0;
-    if (mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2())
-        isShown = 1;
-    return isShown;
+    return mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2();
 }

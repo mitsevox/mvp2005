@@ -42,11 +42,6 @@ extern cRenderClientPool* lbl_8061FF44;
 
 extern "C" void fn_804CE2AC(int, int level);
 
-// The database row of a user.
-extern "C" int fn_8007DA34(const cDatabaseTableManager* manager, int user);
-extern "C" void fn_800804D8(cDatabaseTableManager* manager);
-
-
 int IsControllerControlActive(int pad, int control);
 void ClearControllerSamples();
 void EnableControllerRumble();
@@ -232,7 +227,7 @@ void cFEManager::RecordResult()
     if (awayIsComputer && homeIsComputer)
         return;
     if (!awayIsComputer) {
-        int row = fn_8007DA34(database, awayUser);
+        int row = database->GetControllerProfile(awayUser);
         if (cFESettings::Get()->IsFranchise())
             row = database->GetSelectedStoredRow();
         if (row != -1)
@@ -240,7 +235,7 @@ void cFEManager::RecordResult()
                                                cSeason::Get()->IsPlayoffs());
     }
     if (!homeIsComputer) {
-        int row = fn_8007DA34(database, homeUser);
+        int row = database->GetControllerProfile(homeUser);
         if (cFESettings::Get()->IsFranchise())
             row = database->GetSelectedStoredRow();
         if (row != -1)
@@ -288,7 +283,7 @@ cFEState* cFEManager::GetFirstState(int gameState)
         cTunablesList::Get()->LoadFallback();
         if (lbl_806192E0->mGames[0]->mGameOver) {
             RecordResult();
-            fn_800804D8(lbl_8061930C);
+            lbl_8061930C->SaveHighScores();
             if (AwardPoints())
                 return cFEStateMachine::Get()->GetReturnState(FE_GAMEEND_POINTS);
             return cFEStateMachine::Get()->GetReturnState(FE_GAMEEND_PLAYED);
@@ -715,7 +710,7 @@ void cFEManager::PrepareGame()
     if (cFESettings::Get()->IsExhibition() == true || cFESettings::Get()->IsNetworkGame() == true)
         settings->SetGameMode(GAMEMODE_PLAYNOW);
     else
-        settings->SetGameMode(fn_8007FDF8(lbl_8061930C));
+        settings->SetGameMode(lbl_8061930C->GetGameMode());
     if (mSubGameModeSet)
         SetMiniGame(mSubGameMode);
     if (game->mConditions->mStadium == 0x22 || game->mConditions->mStadium == 0x55)

@@ -1,7 +1,7 @@
 #ifndef DATABASE_INDEX_H
 #define DATABASE_INDEX_H
 
-class cHashTable;
+#include "gamelib/corelib/hashtable.h"
 
 // In progress. The binary index transfer uses this shared byte cursor interface.
 class DatabaseBufferTransfer {
@@ -53,18 +53,21 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const = 0;
 
-    // Descriptor preparation reads and replaces this inline source name.
-    char* GetSourceName() { return mUnknown00; }
+    // The text file that the table is loaded from.
+    char* GetSourceName() { return mSourceName; }
     void ClearRows();
     int FindIndex(unsigned int key) const;
     int FindIndexOrDefault(unsigned int key) const;
+
+    unsigned int GetRowKey(int row) const;
+    unsigned int GetKeyCount() const { return mLookup->GetCount(); }
 
 protected:
     cDatabaseIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     unsigned int GetRowCapacity() const { return mRowCapacity; }
 
 private:
-    char mUnknown00[0x10]; // Starts with the inline source name. Its capacity and trailing bytes are unresolved.
+    char mSourceName[0x10]; // The text file that the table is loaded from.
     cHashTable* mLookup;
 
 protected:

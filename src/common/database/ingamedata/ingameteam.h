@@ -3,8 +3,10 @@
 #ifndef COMMON_DATABASE_INGAMEDATA_INGAMETEAM_H
 #define COMMON_DATABASE_INGAMEDATA_INGAMETEAM_H
 
+#include "common/database/playerposition.h"
 #include "common/ai/player/player.h"
 #include "common/clamp.h"
+#include "common/database/databasecolumns.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
@@ -21,38 +23,11 @@ enum {
     MAX_LEAGUE_PLAYERS = 3250,
     NUM_LINEUP_SPOTS = 9,
     NUM_LEADERS = 10,
-    NO_ROSTER_INDEX = 0xFF,
+    SPLIT_LEFT = 0,   // against left-handers
+    SPLIT_RIGHT = 1,
     NUM_STAT_SPLITS = 2,
     ALL_STAT_SPLITS = 2  // reads the two splits together
 };
-
-// Where a player stands, in the scoring order. A lineup uses the first ten; a player's rating can
-// also be one of the last four, which cover several positions.
-enum PlayerPosition {
-    POSITION_PITCHER = 0,
-    POSITION_CATCHER = 1,
-    POSITION_FIRST_BASE = 2,
-    POSITION_SECOND_BASE = 3,
-    POSITION_THIRD_BASE = 4,
-    POSITION_SHORTSTOP = 5,
-    POSITION_LEFT_FIELD = 6,
-    POSITION_CENTER_FIELD = 7,
-    POSITION_RIGHT_FIELD = 8,
-    POSITION_DESIGNATED_HITTER = 9,
-    NUM_LINEUP_POSITIONS = 10,
-    POSITION_RELIEVER = 10,
-    POSITION_OUTFIELD = 11,
-    POSITION_INFIELD = 12,
-    POSITION_UTILITY = 13
-};
-
-#define POSITION_NONE PlayerPosition(-1)
-
-inline PlayerPosition operator++(PlayerPosition& position)
-{
-    position = position < NUM_LINEUP_POSITIONS ? PlayerPosition(position + 1) : position;
-    return position;
-}
 
 // The three sets of statistics a club carries.
 enum StatSet {
@@ -87,29 +62,6 @@ enum RestMode {
     REST_BY_DURABILITY
 };
 
-// Columns of a player's ratings that game code uses by name.
-enum PlayerRating {
-    PLAYER_BIRTH_DAY = 1,  // a day number
-    PLAYER_POSITION = 5,
-    PLAYER_SECOND_POSITION = 6,
-    PLAYER_IS_LEGEND = 7,
-    PLAYER_BATS = 8,    // a PlayerHand
-    PLAYER_THROWS = 9,  // the same
-    PLAYER_IS_HIDDEN = 11,  // a legend who is still locked, or a created player not made yet
-    PLAYER_FIELDING_1 = 14,
-    PLAYER_FIELDING_2 = 15,
-    PLAYER_FIELDING_3 = 16,
-    PLAYER_DURABILITY = 18,
-    PLAYER_POTENTIAL = 22,
-    PLAYER_SALARY = 24,  // a code, see fn_800799D0
-    PLAYER_CONTRACT_YEARS = 25,
-    PLAYER_FATIGUE = 28,  // in sixteenths of a point
-    PLAYER_FRESHNESS = 29,
-    PLAYER_INJURY = 30,
-    PLAYER_INJURY_DAYS = 31,
-    PLAYER_BATTING_ANIMATIONS = 33
-};
-
 // Names among the columns of text.
 enum PlayerText {
     PLAYER_FIRST_NAME = 0,
@@ -131,26 +83,6 @@ enum PlayerHand {
     HAND_RIGHT,
     HAND_LEFT,
     HAND_BOTH
-};
-
-// Columns of a pitcher's ratings that game code uses by name. Each of the five pitches has a run of
-// five columns, the first of them at 4. EA's column list calls the ones with a movement
-// pitchattrib_fastball_movement and pitchattrib_pitch2_movement to pitchattrib_pitch5_movement.
-enum PitcherRating {
-    PITCHER_STAMINA = 0,
-    PITCHER_PICKOFF = 1,
-    PITCHER_FASTBALL_MOVEMENT = 2,
-    PITCHER_FIRST_PITCH = 4,
-    PITCHER_PITCH2_MOVEMENT = 7,
-    PITCHER_SECOND_PITCH = 9,
-    PITCHER_PITCH3_MOVEMENT = 12,
-    PITCHER_THIRD_PITCH = 14,
-    PITCHER_PITCH4_MOVEMENT = 17,
-    PITCHER_FOURTH_PITCH = 19,
-    PITCHER_PITCH5_MOVEMENT = 22,
-    PITCHER_FIFTH_PITCH = 24,
-    PITCHER_ANIMATIONS = 26,
-    PITCHER_ENERGY = 27
 };
 
 // Batting statistics kept as one number a player.
@@ -186,7 +118,8 @@ enum BattingSplitAverage {
     BATTING_ON_BASE = 3,
     BATTING_TOTAL_BASES = 4,
     BATTING_SLUGGING = 5,
-    BATTING_ON_BASE_PLUS_SLUGGING = 6
+    BATTING_ON_BASE_PLUS_SLUGGING = 6,
+    BATTING_WALKS_DRAWN = 7
 };
 
 // Batting statistics of a career.
@@ -233,10 +166,11 @@ enum PitchingStat {
 };
 
 enum PitchingAverage {
-    PITCHING_INNINGS_PITCHED = 0,
+    PITCHING_INNINGS_PITCHED = 0,  // with the outs past the last one as thirds
     PITCHING_EARNED_RUN_AVERAGE = 1,
     PITCHING_WIN_PERCENTAGE = 2,
     PITCHING_WALKS_HITS_PER_INNING = 3,
+    PITCHING_SAVE_CHANCES = 4,
     PITCHING_WALKS_PER_NINE = 5,
     PITCHING_STRIKEOUTS_PER_NINE = 6,
     PITCHING_HITS_PER_NINE = 7
@@ -507,8 +441,8 @@ struct cInGamePlayers {
 
     cInGameRosterEntry mEntries[MAX_ROSTER_PLAYERS];     // 0x000
     cInGameStatSet mStats[NUM_STAT_SETS];                // 0x514
-    DatabaseAuxiliaryMainRowIndex mPitcherRatings;       // 0x88C columns: PitcherRating
-    DatabaseExtendedMainRowIndex mPlayerRatings;         // 0x8B4 columns: PlayerRating
+    DatabaseAuxiliaryMainRowIndex mPitcherRatings;       // 0x88C columns: ePitchAttrib
+    DatabaseExtendedMainRowIndex mPlayerRatings;         // 0x8B4 columns: ePlayerAttrib
     cDatabaseIndex* mHandRatings[NUM_STAT_SPLITS];       // 0x8DC the two below: ratings that
                                                          //       depend on the opponent's hand
     DatabaseExtendedSideRowIndex mHandRating1;           // 0x8E4
@@ -576,21 +510,43 @@ public:
     }
     int GetPrimaryPosition(unsigned char rosterIndex)
     {
-        return mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, rosterIndex);
+        return mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, rosterIndex);
     }
     int GetSecondaryPosition(unsigned char rosterIndex)
     {
-        return mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, rosterIndex);
+        return mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_SECONDARY_POSITION, rosterIndex);
+    }
+
+    // A rating, as a number or as a fraction of the most it can be. A split is 0 or 1.
+    int GetPitcherRating(int field, unsigned char rosterIndex)
+    {
+        return mPlayers.mPitcherRatings.ReadInt(field, rosterIndex);
+    }
+    int GetPlayerRating(int field, unsigned char rosterIndex)
+    {
+        return mPlayers.mPlayerRatings.ReadInt(field, rosterIndex);
+    }
+    float GetPitcherNormalized(int field, unsigned char rosterIndex)
+    {
+        return ReadNormalizedDatabaseField(&mPlayers.mPitcherRatings, field, rosterIndex);
+    }
+    float GetPlayerNormalized(int field, unsigned char rosterIndex)
+    {
+        return ReadNormalizedDatabaseField(&mPlayers.mPlayerRatings, field, rosterIndex);
+    }
+    float GetHandNormalized(int field, unsigned char rosterIndex, int split)
+    {
+        return ReadNormalizedDatabaseField(mPlayers.mHandRatings[split], field, rosterIndex);
     }
 
     // The numbers of the animations that only one player has.
     int GetBatterAnimations(unsigned int rosterIndex)
     {
-        return mPlayers.mPlayerRatings.ReadInt(PLAYER_BATTING_ANIMATIONS, rosterIndex);
+        return mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_BATTINGSTANCE, rosterIndex);
     }
     int GetPitcherAnimations(unsigned int rosterIndex)
     {
-        return mPlayers.mPitcherRatings.ReadInt(PITCHER_ANIMATIONS, rosterIndex);
+        return mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_PITCHER_DELIVERY, rosterIndex);
     }
 
     void SetPitcherRating(int field, unsigned int rosterIndex, int value)
@@ -609,12 +565,14 @@ public:
     // The hands the players use, which decide the split a statistic goes to.
     int GetBattingHand(unsigned int row)
     {
-        return mPlayers.mPlayerRatings.ReadInt(PLAYER_BATS, row);
+        return mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_BATS, row);
     }
     int GetThrowingHand(unsigned int row)
     {
-        return mPlayers.mPlayerRatings.ReadInt(PLAYER_THROWS, row);
+        return mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_THROWS, row);
     }
+
+    int GetPitchingHand() { return GetThrowingHand(mLineup.mPositions[POSITION_PITCHER]); }
 
     // The runs the club has scored, in one inning and over all of them. An inning is counted from 0.
     int GetInningRuns(unsigned char inning) const { return mRecord.mBytes[inning]; }
@@ -634,6 +592,15 @@ public:
         for (unsigned char row = 0; row < mRosterCount; ++row)
             steals += GetBattingStat(BATTING_STEALS, row, STATS_THIS_GAME);
         return steals;
+    }
+
+    // The hits of the club in this game.
+    int GetHits()
+    {
+        int hits = 0;
+        for (unsigned char row = 0; row < mRosterCount; ++row)
+            hits += (int)GetBattingSplitAverage(BATTING_HITS, row, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        return hits;
     }
 
     // What a player has done in this game.
@@ -777,6 +744,9 @@ public:
         ++mBattersUsedCount;
     }
 
+    // An argument of the manager moves some of the team's ratings by this much.
+    void SetMoodBoost(int boost);
+
 private:
     void AddToLineup(int playerID);
     int IsInList(const cPickListBase<unsigned char>& list, int playerID);
@@ -828,7 +798,8 @@ public:
     int mUnk10C;                                          // 0x10C cleared by the umpire at the
                                                           //       start of the pitch sequence
     int mUnk110;                                          // 0x110 keeps a manager without a controller from arguing
-    int mUnk114;                                          // 0x114 unknown use: 0 for a new game
+    int mMoodBoost;                                       // 0x114 how far an argument of the manager moves
+                                                          //       the team's ratings
     cTeamAttributeModifier mAttributeModifier;            // 0x118 changes to ratings in this game
     cInGameLineup mLineup;                                // 0x164
     DatabaseRecordBuffer mRecord;                         // 0x198 the club's key and line score
@@ -870,12 +841,12 @@ inline void SortByBattingSplit(cDatabaseTableManager* database, cPickList<int>& 
     list.Clear();
     int count = 0;
     for (int team = 0; team < teamCount; ++team) {
-        int players = database->GetIndexedRowWordCount(teams[team]);
+        int players = database->CountTeamPlayers(teams[team]);
         for (int i = 0; i < players; ++i) {
-            int playerID = fn_8007F24C(database, teams[team], i);
+            int playerID = database->GetTeamPlayer(teams[team], i);
             if (!filter || filter(playerID, level)) {
                 list.Append(playerID);
-                values[count++] = fn_800739E0(database, field, playerID, level, ALL_STAT_SPLITS);
+                values[count++] = database->GetBattingSplitStat(field, playerID, level, ALL_STAT_SPLITS);
             }
         }
     }
@@ -889,12 +860,12 @@ inline void SortByBattingAverage(cDatabaseTableManager* database, cPickList<int>
     list.Clear();
     int count = 0;
     for (int team = 0; team < teamCount; ++team) {
-        int players = database->GetIndexedRowWordCount(teams[team]);
+        int players = database->CountTeamPlayers(teams[team]);
         for (int i = 0; i < players; ++i) {
-            int playerID = fn_8007F24C(database, teams[team], i);
+            int playerID = database->GetTeamPlayer(teams[team], i);
             if (!filter || filter(playerID, level)) {
                 list.Append(playerID);
-                values[count++] = fn_80073C10(database, field, playerID, level, ALL_STAT_SPLITS);
+                values[count++] = database->GetBattingAverage(field, playerID, level, ALL_STAT_SPLITS);
             }
         }
     }
@@ -908,12 +879,12 @@ inline void SortByBattingTotal(cDatabaseTableManager* database, cPickList<int>& 
     list.Clear();
     int count = 0;
     for (int team = 0; team < teamCount; ++team) {
-        int players = database->GetIndexedRowWordCount(teams[team]);
+        int players = database->CountTeamPlayers(teams[team]);
         for (int i = 0; i < players; ++i) {
-            int playerID = fn_8007F24C(database, teams[team], i);
+            int playerID = database->GetTeamPlayer(teams[team], i);
             if (!filter || filter(playerID, level)) {
                 list.Append(playerID);
-                values[count++] = fn_80073710(database, field, playerID, level);
+                values[count++] = database->GetBattingStat(field, playerID, level);
             }
         }
     }
@@ -927,12 +898,12 @@ inline void SortByPitchingTotal(cDatabaseTableManager* database, cPickList<int>&
     list.Clear();
     int count = 0;
     for (int team = 0; team < teamCount; ++team) {
-        int players = database->GetIndexedRowWordCount(teams[team]);
+        int players = database->CountTeamPlayers(teams[team]);
         for (int i = 0; i < players; ++i) {
-            int playerID = fn_8007F24C(database, teams[team], i);
+            int playerID = database->GetTeamPlayer(teams[team], i);
             if (!filter || filter(playerID, level)) {
                 list.Append(playerID);
-                values[count++] = fn_80074754(database, field, playerID, level);
+                values[count++] = database->GetPitchingStat(field, playerID, level);
             }
         }
     }
@@ -946,12 +917,12 @@ inline void SortByPitchingSplit(cDatabaseTableManager* database, cPickList<int>&
     list.Clear();
     int count = 0;
     for (int team = 0; team < teamCount; ++team) {
-        int players = database->GetIndexedRowWordCount(teams[team]);
+        int players = database->CountTeamPlayers(teams[team]);
         for (int i = 0; i < players; ++i) {
-            int playerID = fn_8007F24C(database, teams[team], i);
+            int playerID = database->GetTeamPlayer(teams[team], i);
             if (!filter || filter(playerID, level)) {
                 list.Append(playerID);
-                values[count++] = fn_80075094(database, field, playerID, level, ALL_STAT_SPLITS);
+                values[count++] = database->GetPitchingSplitStat(field, playerID, level, ALL_STAT_SPLITS);
             }
         }
     }
@@ -965,12 +936,12 @@ inline void SortByPitchingAverage(cDatabaseTableManager* database, cPickList<int
     list.Clear();
     int count = 0;
     for (int team = 0; team < teamCount; ++team) {
-        int players = database->GetIndexedRowWordCount(teams[team]);
+        int players = database->CountTeamPlayers(teams[team]);
         for (int i = 0; i < players; ++i) {
-            int playerID = fn_8007F24C(database, teams[team], i);
+            int playerID = database->GetTeamPlayer(teams[team], i);
             if (!filter || filter(playerID, level)) {
                 list.Append(playerID);
-                values[count++] = fn_800748D4(database, field, playerID, level);
+                values[count++] = database->GetPitchingAverage(field, playerID, level);
             }
         }
     }

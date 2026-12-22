@@ -43,14 +43,14 @@ cRunnerAI::cRunnerAI(cAIManager* manager, cTPScene* scene) {
 
 // Restores the public runner state before delegating to the private play reset.
 void cRunnerAI::Reset() {
-    mUnk1C = 0;
+    mRunAuditor = false;
     mUnkC = 0;
     mUnk14 = 0;
     mUnk18 = 0;
     mUnk20 = -1;
     mUnk8 = 1;
     mPrivate->Reset();
-    mUnk1C = 0;
+    mRunAuditor = false;
 }
 
 // The scene that owns this baserunning AI.

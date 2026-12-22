@@ -82,7 +82,8 @@ void cFEDifficultyPanel::Refresh()
 {
 }
 
-// The computer's side has no difficulty to pick, except in the minigames.
+// A side without a controller has no difficulty to pick, except in the minigames. The list goes by
+// the controller that the side had before this one.
 void cFEDifficultyPanel::SetController(int pad)
 {
     if (mList && mIsOpen && !cFESettings::Get()->IsMiniGame()) {

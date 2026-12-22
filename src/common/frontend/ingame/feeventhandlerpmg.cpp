@@ -3,6 +3,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/clamp.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
@@ -23,12 +24,6 @@ extern int gForcePMGScore;
 inline float Max(float a, float b)
 {
     return a > b ? a : b;
-}
-
-// The larger of two whole numbers.
-inline int Max(int a, int b)
-{
-    return a < b ? b : a;
 }
 
 // A new game: the first round, with nothing scored.

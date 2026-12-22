@@ -24,7 +24,7 @@ bool fn_802FDAB4(cSceneUnk724* views);
 void fn_802F6294(cPitchMeter* meter);
 }
 
-extern int lbl_8061F82C;
+extern bool gDrawGameStatus;
 
 // How much of the next fielder's mark shows.
 static float sNextFielderAlpha = 0.5f;
@@ -413,7 +413,7 @@ int cFEEventHandlerGame::Show(int view) {
         break;
     case FEHANDLER_VIEW_GAME_STATUS:
         if (mScreen) {
-            if (!mScene->GetLayerCamera(1)->Slot9() || mScreen->IsMessageShown() || !lbl_8061F82C
+            if (!mScene->GetLayerCamera(1)->Slot9() || mScreen->IsMessageShown() || !gDrawGameStatus
                 || mScene->mPitchMeter->IsWaiting()) {
                 mScreen->SetGameStatusShown(false);
             } else {

@@ -74,8 +74,8 @@ void cFEFFreeAgentSign::PlayNextRound() {
     simProgress->WaitForFreeAgents();
 }
 
-// The popup about the free agents was answered: checks the teams again.
-void cFEFFreeAgentSign::OnFreeAgentsDone(int choice, int screen) {
+// The clubs have made their offers: checks the teams again.
+void cFEFFreeAgentSign::OnFreeAgentsDone(int cancelled, int value) {
     ((cFEFFreeAgentSign*)cFEManager::Get()->GetScreen("FFREEAGENTSIGN"))->CheckRequirements();
 }
 
@@ -88,7 +88,7 @@ void cFEFFreeAgentSign::WaitForNextStage() {
 }
 
 // The days are over: goes on to the screen that the layout calls DONE.
-void cFEFFreeAgentSign::OnSimulationDone(int unused1, int unused2) {
+void cFEFFreeAgentSign::OnSimulationDone(int cancelled, int value) {
     cFEFFreeAgentSign* screen = (cFEFFreeAgentSign*)cFEManager::Get()->GetScreen("FFREEAGENTSIGN");
     cFEScreenName name;
     name = "DONE";

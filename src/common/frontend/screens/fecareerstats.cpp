@@ -225,9 +225,7 @@ bool cFECareerStats::HasPlayer1() {
 
 // Whether the bar shows a player on its right side.
 bool cFECareerStats::HasPlayer2() {
-    if (mPlayerInfoBar->GetPlayer2())
-        return true;
-    return false;
+    return mPlayerInfoBar->GetPlayer2() != 0;
 }
 
 // Asks one thing of the first list and another of the second, for the list that is in use.

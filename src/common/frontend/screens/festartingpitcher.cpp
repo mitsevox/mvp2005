@@ -10,10 +10,6 @@
 #include "common/frontend/festamps.h"
 #include "common/frontend/ondemandmanager.h"
 
-// The lineups that the clubs of a game start with, by who pitches for the other club.
-void fn_80078E10(const cDatabaseTableManager* manager, unsigned int away, unsigned int home,
-                 int unk3, int* awayLineup, int* homeLineup);
-
 // Nothing was changed that has to be put back.
 void cFEStartingPitcher::OnCancel()
 {
@@ -34,8 +30,9 @@ void cFEStartingPitcher::Init()
     mHomeGradient = Get("HOMESIDE", true)->AsGroup()->GetPath("LOWERART/TEAMGRAD")->AsShapeList();
 }
 
-// Sets the clubs up again after a game, and shows their colours. In a season the rotation can be
-// changed from here. A side without a user is ready at once.
+// Shows the colours of the clubs, which are set up anew when the screen is to start with the
+// defaults. In a season the rotation can be changed from here. The panels of a side without a
+// controller are off.
 void cFEStartingPitcher::OnEnter()
 {
     cFETwoTeamScreen::OnEnter();
@@ -43,10 +40,10 @@ void cFEStartingPitcher::OnEnter()
     unsigned int away = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_AWAY].GetTeamID();
     unsigned int home = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_HOME].GetTeamID();
     if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
-        int setting = lbl_806192E0->mGames[0]->mSettings->mUnk2C;
+        int designatedHitterRule = lbl_806192E0->mGames[0]->mSettings->mDesignatedHitterRule;
         int awayLineup = 0;
         int homeLineup = 0;
-        fn_80078E10(manager, away, home, setting, &awayLineup, &homeLineup);
+        manager->GetGameLineupTypes(away, home, designatedHitterRule, &awayLineup, &homeLineup);
         cTeamSetup homeSetup(home, homeLineup, REST_NOBODY, 0);
         cTeamSetup awaySetup(away, awayLineup, REST_NOBODY, 0);
         lbl_806192E0->mGames[0]->mGame.mState->Setup(&homeSetup, &awaySetup, 0, 0, 0.0f);

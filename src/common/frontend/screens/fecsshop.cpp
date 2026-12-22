@@ -147,7 +147,7 @@ void cFECsShop::Trade(int item, int isSale)
         mShop->Buy(item, -1.0f, -1.0f, 1);
 }
 
-// A row with nothing left to buy is marked.
+// A row with nothing left to buy is marked, and one that the owner cannot afford is dimmed.
 void cFECsShop::UpdateRows()
 {
     for (int i = 0; i < mGrid->GetRowCount(); ++i) {

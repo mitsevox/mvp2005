@@ -5,7 +5,8 @@
 
 #include "common/frontend/screens/fecsshop.h"
 
-// The stands that sell food, or with FE_STAMP 92 the stores that sell souvenirs.
+// The stands that sell food, or with FE_STAMP_OWNERSBOX_STORE_ITEMS the stores
+// that sell souvenirs.
 class cFECsVendors : public cFECsShop {
 public:
     cFECsVendors(const char* name, bool visible, bool enabled, int x, int y, int width, int height,

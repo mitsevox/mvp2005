@@ -232,9 +232,9 @@ void cFELineupBatting::PickFromList2(int row) {
         if (mPick1 == -1) {
             mPick2 = row;
             mCell2->SetCellSelected(row, 1, true);
-            int count = lbl_8061930C->GetIndexedRowSectionMappingCapacity(mUnk134, mLineup);
+            int count = lbl_8061930C->CountBatters(mUnk134, mLineup);
             for (int i = 0; i < count; i++) {
-                if (!lbl_8061930C->GetIndexedRowSectionMapping(mUnk134, mLineup, i)) {
+                if (!lbl_8061930C->GetBatterPosition(mUnk134, mLineup, i)) {
                     mCell1->SetRowEnabled(i, false);
                     SetActiveGrid(mCell2);
                     mUnk174 = i;

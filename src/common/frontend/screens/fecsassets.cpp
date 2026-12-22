@@ -40,9 +40,8 @@ void cFECsAssets::OnEnter()
 {
     cFEMenuScreen::OnEnter();
     PlaceTitle(Get("TITLE", true)->AsText(), Get("SH1", true)->AsShape());
-    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
-    mNavBar = navBar;
-    navBar->Attach(this);
+    mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
+    mNavBar->Attach(this);
     FillGrid();
     UpdateSelected();
 }
@@ -103,6 +102,7 @@ void cFECsAssets::AskToSell(int row)
     switch (mAssets[row].mKind) {
     case ASSET_STAND:
         shop = lbl_8061930C->GetOwnerFinances()->GetStands();
+        // fall through
     case ASSET_STORE:
         if (!shop)
             shop = lbl_8061930C->GetOwnerFinances()->GetStores();

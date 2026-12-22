@@ -41,7 +41,7 @@ private:
     void ShowPitcher();
     // Writes the pitchers into the list, the starters first.
     void FillList();
-    // Not when hurt or out of the game.
+    // Not when hurt or sent out of the game.
     bool MayPlay(int rosterIndex);
 
     cFEShape* mFace;

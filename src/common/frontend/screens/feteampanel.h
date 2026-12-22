@@ -43,7 +43,7 @@ private:
     void SelectTeam(unsigned int team);
     void SelectLeague(int league);
     void UpdateLeagueArrows();
-    // The picture next to the logo that asks for a controller.
+    // The arrows next to the logo, for a side that a user has.
     void UpdateArrows();
     unsigned int GetSelectedTeam() { return mLogo->GetTeam(); }
 

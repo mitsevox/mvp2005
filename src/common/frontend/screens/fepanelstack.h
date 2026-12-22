@@ -57,7 +57,7 @@ private:
     int mExtraCount;
     int mCurrent;
     int mExtra; // the one that is open, or -1
-    int mController; // of the user, or -1
+    int mController; // of the user; 5 is the computer and -1 is nobody
     cFEPanelScreen* mOwner; // told when the extra panel is closed
 };
 

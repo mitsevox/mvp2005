@@ -801,7 +801,7 @@ void cScriptReplay::Begin(cScriptCommandContext* context, int, float, float, flo
             int kind = lbl_8061BD88[mEvent];
             switch (kind) {
             case DEBUGEVENT_SELECTED_EVENT:
-                event = *fn_8033ACE8();
+                event = *GetCurrentScriptEvent();
                 break;
             case SCRIPTEVENT_FIRST_EVENT_PARAMETER:
                 event = arguments.mEvents[0];

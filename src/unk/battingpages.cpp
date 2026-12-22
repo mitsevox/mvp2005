@@ -1,0 +1,792 @@
+// battingpages.cpp: the debug menu's pages for batting, for the defense's choices and for hits and
+// pitches with set values. Included by unk_80328234.cpp. The file name is ours.
+#include "unk/debugpages.h"
+#include "unk/debugtext.h"
+
+#include "common/ai/batter/batterai.h"
+#include "common/ai/general/stadium.h"
+#include "common/ai/pitcher/pitcheraiprivate.h"
+#include "common/ai/scenes/sceneprivate.h"
+#include "common/ai/team/defstrategymgr.h"
+#include "common/ai/fielder/defensivealignments.h"
+#include "common/database/ingamedata/pitchlog.h"
+
+// The game's own switches and numbers that the pages change.
+extern bool gAbbrvSwingCalcs;
+extern int gBatBallContactTry;
+extern int gBatPredictionTestNumber;
+extern int gBatterZoneRatings[9];
+extern float gCPUTimingMax;
+extern float gCPUTimingMin;
+extern float gContactQuality;
+extern bool gDisplayBatBallContactLines;
+extern bool gDisplayCheckSwingLines;
+extern bool gDisplaySwingLines;
+extern bool gDoBattingPredictionTest;
+extern bool gForceDefensiveStrategy;
+extern unsigned int gForcedInfieldAlignment;
+extern unsigned int gForcedInfieldJobs[4];
+extern unsigned int gForcedInfieldOverride;
+extern unsigned int gForcedOutfieldAlignment;
+extern unsigned int gForcedOutfieldDepth;
+extern bool gIgnorePowerAttribute;
+extern float gLRIntent;
+extern float gOverriddenBuntingAbility;
+extern float gOverriddenContact;
+extern float gOverriddenPower;
+extern bool gOverrideBatterAttributes;
+extern bool gOverrideCPUBatterLRIntent;
+extern bool gOverrideCPUBatterTiming;
+extern bool gOverrideCPUBatterUDIntent;
+extern bool gOverrideContactQuality;
+extern bool gOverrideSwingClass;
+extern bool gOverrideSwingTimingWindow;
+extern bool gOverrideSwingWarp;
+extern bool gOverrideTimingWindowSweetSpot;
+extern float gPitchSpeed;
+extern COORD2 gPitchTarget;
+extern float gPitchTuningIncrement;
+extern COORD2 gPredictionTestSwingTarget;
+extern int gRandomSeed;
+extern bool gSpecificBatBallContactTry;
+extern int gSweepStep;
+extern int gSwingClass;
+extern float gSwingTimingWindow;
+extern float gSwingWarp;
+extern float gTimingWindowSweetSpot;
+extern float gUDIntent;
+extern const char* gZoneRatingNames[3];
+
+// The furthest that the prediction test's target can be moved.
+static const COORD2 kHighestTarget = {3.0f, 3.0f};
+static const COORD2 kLowestTarget = {-3.0f, -3.0f};
+
+// Lays out the page.
+cBatterAttributesPage::cBatterAttributesPage(cMenuPages* parent)
+    : cMenuPages(parent),
+      mOverrideBatterAttributes("Override Batter Attributes", false),
+      mPower("Power", 0.0f, 0.01f, 0.0f, 1.0f),
+      mContact("Contact", 0.0f, 0.01f, 0.0f, 1.0f),
+      mBuntingAbility("Bunting Ability", 0.0f, 0.01f, 0.0f, 1.0f),
+      mUpLeft("Up Left", gZoneRatingNames, 3, 0),
+      mCenterLeft("Center Left", gZoneRatingNames, 3, 0),
+      mLowLeft("Low Left", gZoneRatingNames, 3, 0),
+      mUpMid("Up Mid", gZoneRatingNames, 3, 0),
+      mCenterMid("Center Mid", gZoneRatingNames, 3, 0),
+      mLowMid("Low Mid", gZoneRatingNames, 3, 0),
+      mUpRight("Up Right", gZoneRatingNames, 3, 0),
+      mCenterRight("Center Right", gZoneRatingNames, 3, 0),
+      mLowRight("Low Right", gZoneRatingNames, 3, 0),
+      mOverrideCPUBatterTiming("Override CPU Batter Timing", false),
+      mCPUTimingMin("CPU Timing Min", -1.0f, 0.01f, -1.0f, 1.0f),
+      mCPUTimingMax("CPU Timing Max", 1.0f, 0.01f, -1.0f, 1.0f),
+      mOverrideCPUBatterLRIntent("Override CPU Batter LR Intent", false),
+      mLRIntent("LR Intent", 0.0f, 0.01f, -1.0f, 1.0f),
+      mOverrideCPUBatterUDIntent("Override CPU Batter UD Intent", false),
+      mUDIntent("UD Intent", 0.0f, 0.01f, -1.0f, 1.0f)
+{
+    AddItem(&mOverrideBatterAttributes);
+    AddItem(&mPower);
+    AddItem(&mContact);
+    AddItem(&mBuntingAbility);
+    mZones[0] = &mUpLeft;
+    mZones[1] = &mCenterLeft;
+    mZones[2] = &mLowLeft;
+    mZones[3] = &mUpMid;
+    mZones[4] = &mCenterMid;
+    mZones[5] = &mLowMid;
+    mZones[6] = &mUpRight;
+    mZones[7] = &mCenterRight;
+    mZones[8] = &mLowRight;
+    for (int i = 0; i < 9; i++)
+        AddItem(mZones[i]);
+    AddItem(&mOverrideCPUBatterTiming);
+    AddItem(&mCPUTimingMin);
+    AddItem(&mCPUTimingMax);
+    AddItem(&mOverrideCPUBatterLRIntent);
+    AddItem(&mLRIntent);
+    AddItem(&mOverrideCPUBatterUDIntent);
+    AddItem(&mUDIntent);
+}
+
+// Takes a button and hands the ratings on to the game. The batter's zones are set up again.
+void cBatterAttributesPage::HandleButton(int button)
+{
+    gOverrideBatterAttributes = mOverrideBatterAttributes.GetValue();
+    gOverriddenPower = mPower.GetValue();
+    gOverriddenContact = mContact.GetValue();
+    gOverriddenBuntingAbility = mBuntingAbility.GetValue();
+    for (int i = 0; i < 9; i++)
+        gBatterZoneRatings[i] = mZones[i]->GetChoice();
+    cTPScene* scene = gGameLoop->GetScene(0);
+    if (scene) {
+        cHotColdZones* zones = &scene->mUnk700->mUnk3A4->mZones;
+        if (zones)
+            zones->SetUpZones(scene);
+    }
+    gOverrideCPUBatterTiming = mOverrideCPUBatterTiming.GetValue();
+    gCPUTimingMin = mCPUTimingMin.GetValue();
+    gCPUTimingMax = mCPUTimingMax.GetValue();
+    gOverrideCPUBatterLRIntent = mOverrideCPUBatterLRIntent.GetValue();
+    gLRIntent = mLRIntent.GetValue();
+    gOverrideCPUBatterUDIntent = mOverrideCPUBatterUDIntent.GetValue();
+    gUDIntent = mUDIntent.GetValue();
+    cMenuPages::HandleButton(button);
+}
+
+// Shows the ratings of the batter who is up, unless the page's own are in use.
+void cBatterAttributesPage::Enter()
+{
+    cMenuPages::Enter();
+    if (!gOverrideBatterAttributes) {
+        cPlayer* batter = gGameLoop->GetScene(0)->GetCurrentBatter();
+        cHotColdZones* zones = &gGameLoop->GetScene(0)->mUnk700->mUnk3A4->mZones;
+        if (batter) {
+            mPower.SetValue(batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene,
+                                                             batter->mInt708, 1));
+            mContact.SetValue(batter->mBattingRatings.GetContact(batter->mPitcherHand,
+                              batter->mScene,
+                                                                 batter->mInt708, 1));
+            mBuntingAbility.SetValue(batter->mBattingRatings.GetBunting(batter->mScene,
+                                                                        batter->mInt708));
+        }
+        if (zones) {
+            for (int i = 0; i < 9; i++)
+                mZones[i]->Choose(zones->GetRating(i + 2));
+        }
+    }
+}
+
+// Goes to the moment of the last swing that a batting prediction test was made for.
+void ShowPredictionTestTime()
+{
+    cTPScene* scene = gFirstGameLoop->GetScene(0);
+    if (!scene->mReplay->IsActive())
+        scene->mReplay->SetActive(1);
+    scene->SetTime(scene->mUnk700->mUnk3A4->GetSwingReplayTime(gBatPredictionTestNumber)
+                   - 1.0f / 60.0f);
+    HideDebugMenu();
+}
+
+// Lays out the page.
+cSwingCalcsPage::cSwingCalcsPage(cMenuPages* parent)
+    : cMenuPages(parent),
+      mDisplaySwingCalcs("Display Swing Calcs", false),
+      mOverrideSwingClass("Override Swing Class", false),
+      mSwingClass("Swing Class", 0, 1, 0, 5),
+      mDisplaySwingLines("Display Swing Lines", false),
+      mDisplayCheckSwingLines("Display Check Swing Lines", false),
+      mDisplayBatBallContactLines("Display Bat Ball Contact Lines", false),
+      mSpecificBatBallContactTry("Specific Bat Ball Contact Try", false),
+      mBatBallContactTry("Bat Ball Contact Try", 0, 1, 0, 2),
+      mDoBattingPredictionTest("Do Batting Prediction Test", false),
+      mPredictionTestSwingTarget("Prediction Test Swing Target", 0, gZeroCoord2, kLowestTarget,
+                                 kHighestTarget, 0.05f),
+      mBatPredictionTestNumber("Bat Prediction Test Number", 0, 1, 0, 2),
+      mGoToPredictionTestTime("Go to Prediction Test Time", ShowPredictionTestTime),
+      mOverrideSwingWarp("Override Swing Warp", false),
+      mSwingWarp("Swing Warp", 1.0f, 0.01f, 0.0f, 3.0f),
+      mOverrideContactQuality("Override Contact Quality", false),
+      mContactQuality("ContactQuality", 0.0f, 0.01f, 0.0f, 1.0f),
+      mOverrideSwingTimingWindow("Override Swing Timing Window", false),
+      mSwingTimingWindow("Swing Timing Window", 0.0f, 0.001f, 0.0f, 1.0f),
+      mOverrideTimingWindowSweetSpot("Override Timing Window SweetSpot", false),
+      mTimingWindowSweetSpot("Timing Window Sweet Spot", 0.0f, 0.001f, 0.0f, 1.0f),
+      mIgnorePowerAttribute("Ignore power attribute", false),
+      mEverybodyBreakBatCheatPlayer("Everybody Break Bat Cheat Player", false),
+      mEverybodyPowerHitterCheatPlayer("Everybody Power Hitter Cheat Player", false)
+{
+    AddItem(&mDisplaySwingCalcs);
+    AddItem(&mOverrideSwingClass);
+    AddItem(&mSwingClass);
+    AddItem(&mDisplaySwingLines);
+    AddItem(&mDisplayCheckSwingLines);
+    AddItem(&mDisplayBatBallContactLines);
+    AddItem(&mSpecificBatBallContactTry);
+    AddItem(&mBatBallContactTry);
+    AddItem(&mDoBattingPredictionTest);
+    AddItem(&mPredictionTestSwingTarget);
+    AddItem(&mBatPredictionTestNumber);
+    AddItem(&mGoToPredictionTestTime);
+    AddItem(&mOverrideSwingWarp);
+    AddItem(&mSwingWarp);
+    AddItem(&mOverrideContactQuality);
+    AddItem(&mContactQuality);
+    AddItem(&mOverrideSwingTimingWindow);
+    AddItem(&mSwingTimingWindow);
+    AddItem(&mOverrideTimingWindowSweetSpot);
+    AddItem(&mTimingWindowSweetSpot);
+    AddItem(&mIgnorePowerAttribute);
+    AddItem(&mEverybodyBreakBatCheatPlayer);
+    AddItem(&mEverybodyPowerHitterCheatPlayer);
+}
+
+// Takes a button and hands the values on to the game.
+void cSwingCalcsPage::HandleButton(int button)
+{
+    gDisplaySwingCalcs = mDisplaySwingCalcs.GetValue();
+    gOverrideSwingClass = mOverrideSwingClass.GetValue();
+    gSwingClass = mSwingClass.GetValue();
+    gDisplaySwingLines = mDisplaySwingLines.GetValue();
+    gDisplayCheckSwingLines = mDisplayCheckSwingLines.GetValue();
+    gDisplayBatBallContactLines = mDisplayBatBallContactLines.GetValue();
+    gSpecificBatBallContactTry = mSpecificBatBallContactTry.GetValue();
+    gBatBallContactTry = mBatBallContactTry.GetValue();
+    gDoBattingPredictionTest = mDoBattingPredictionTest.GetValue();
+    gPredictionTestSwingTarget.x = mPredictionTestSwingTarget.GetValue().x;
+    gPredictionTestSwingTarget.y = mPredictionTestSwingTarget.GetValue().y;
+    gBatPredictionTestNumber = mBatPredictionTestNumber.GetValue();
+    gOverrideContactQuality = mOverrideContactQuality.GetValue();
+    gContactQuality = mContactQuality.GetValue();
+    gOverrideSwingTimingWindow = mOverrideSwingTimingWindow.GetValue();
+    gSwingTimingWindow = mSwingTimingWindow.GetValue();
+    gOverrideTimingWindowSweetSpot = mOverrideTimingWindowSweetSpot.GetValue();
+    gTimingWindowSweetSpot = mTimingWindowSweetSpot.GetValue();
+    gIgnorePowerAttribute = mIgnorePowerAttribute.GetValue();
+    gEverybodyBreakBatCheatPlayer = mEverybodyBreakBatCheatPlayer.GetValue();
+    gEverybodyPowerHitterCheatPlayer = mEverybodyPowerHitterCheatPlayer.GetValue();
+    gOverrideSwingWarp = mOverrideSwingWarp.GetValue();
+    gSwingWarp = mSwingWarp.GetValue();
+    cMenuPages::HandleButton(button);
+}
+
+// Shows what is displayed, the forced swing class, the target of the test swing and the timing
+// window with its sweet spot. The other lines keep what they had.
+void cSwingCalcsPage::Enter()
+{
+    cMenuPages::Enter();
+    mDisplaySwingCalcs.SetValue(gDisplaySwingCalcs);
+    mOverrideSwingClass.SetValue(gOverrideSwingClass);
+    mSwingClass.SetValue(gSwingClass);
+    mDisplaySwingLines.SetValue(gDisplaySwingLines);
+    mDisplayCheckSwingLines.SetValue(gDisplayCheckSwingLines);
+    mDisplayBatBallContactLines.SetValue(gDisplayBatBallContactLines);
+    COORD2 target;
+    target.x = gPredictionTestSwingTarget.x;
+    target.y = gPredictionTestSwingTarget.y;
+    mPredictionTestSwingTarget.SetValue(target);
+    mOverrideSwingTimingWindow.SetValue(gOverrideSwingTimingWindow);
+    mSwingTimingWindow.SetValue(gSwingTimingWindow);
+    mOverrideTimingWindowSweetSpot.SetValue(gOverrideTimingWindowSweetSpot);
+    mTimingWindowSweetSpot.SetValue(gTimingWindowSweetSpot);
+}
+
+// Goes to the frame before the bat last met the ball.
+void ReplayBatBallContact()
+{
+    cTPScene* scene = gFirstGameLoop->GetScene(0);
+    if (!scene->mReplay->IsActive())
+        scene->mReplay->SetActive(1);
+    scene->SetTime(scene->mUnk700->mUnk3A4->GetStoredSwingTime() - 1.0f / 60.0f);
+    HideDebugMenu();
+}
+
+// Moves the replay back by a frame.
+void ReplaySubtractOneTick()
+{
+    cTPScene* scene = gFirstGameLoop->GetScene(0);
+    scene->SetTime(scene->GetTime() - 1.0f / 60.0f);
+    HideDebugMenu();
+}
+
+// Moves the replay on by a frame.
+void ReplayAddOneTick()
+{
+    cTPScene* scene = gFirstGameLoop->GetScene(0);
+    scene->SetTime(scene->GetTime() + 1.0f / 60.0f);
+    HideDebugMenu();
+}
+
+// Lays out the page.
+cBattingPage::cBattingPage(cMenuPages* parent)
+    : cMenuPages(parent),
+      mSwingCalcs("Swing_Calcs", &mSwingCalcsPage),
+      mBatterAttribs("Batter_Attribs", &mBatterAttributesPage),
+      mSwingCalcsPage(this),
+      mBatterAttributesPage(this),
+      mBatBallContactReplay("Bat Ball Contact Replay", ReplayBatBallContact),
+      mReplaySubtractOneTick("Replay Subtract one tick ", ReplaySubtractOneTick),
+      mReplayAddOneTick("Replay Add one tick ", ReplayAddOneTick),
+      mAbbrvSwingCalcs("Abbrv Swing Calcs", &gAbbrvSwingCalcs, gAbbrvSwingCalcs)
+{
+    AddItem(&mSwingCalcs);
+    AddItem(&mBatterAttribs);
+    AddItem(&mBatBallContactReplay);
+    AddItem(&mReplaySubtractOneTick);
+    AddItem(&mReplayAddOneTick);
+    AddItem(&mAbbrvSwingCalcs);
+}
+
+// The lines work on the game themselves.
+void cBattingPage::HandleButton(int button)
+{
+    cMenuPages::HandleButton(button);
+}
+
+// Goes back to the first line.
+void cBattingPage::Enter()
+{
+    cMenuPages::Enter();
+}
+
+// Lays out the page.
+cDefensiveStrategiesPage::cDefensiveStrategiesPage(cMenuPages* parent)
+    : cMenuPages(parent),
+      mDebugStrategiesActive("Debug Strategies Active", false),
+      mIFStrat("IF Strat", 1, 1, 1, 16),
+      mIFOverride("IF Override", 1, 1, 1, 5),
+      mIFDefendBase1B("IF DefendBase 1B", 1, 1, 1, 3),
+      mIFDefendBase2B("IF DefendBase 2B", 1, 1, 1, 2),
+      mIFDefendBase3B("IF DefendBase 3B", 1, 1, 1, 2),
+      mIFDefendBaseSS("IF DefendBase SS", 1, 1, 1, 2),
+      mOFStrat("OF Strat", 1, 1, 1, 13),
+      mOFAdjustment("OF Adjustment", 1, 1, 1, 4)
+{
+    AddItem(&mDebugStrategiesActive);
+    AddItem(&mIFStrat);
+    AddItem(&mIFOverride);
+    AddItem(&mIFDefendBase1B);
+    AddItem(&mIFDefendBase2B);
+    AddItem(&mIFDefendBase3B);
+    AddItem(&mIFDefendBaseSS);
+    AddItem(&mOFStrat);
+    AddItem(&mOFAdjustment);
+    mCurrent = 0;
+}
+
+// Takes a button. A change to any of the choices puts them into effect.
+void cDefensiveStrategiesPage::HandleButton(int button)
+{
+    if (gForcedInfieldAlignment != mIFStrat.GetValue()
+        || gForcedInfieldOverride != mIFOverride.GetValue()
+        || gForcedInfieldJobs[0] != mIFDefendBase1B.GetValue()
+        || gForcedInfieldJobs[1] != mIFDefendBase2B.GetValue()
+        || gForcedInfieldJobs[2] != mIFDefendBase3B.GetValue()
+        || gForcedInfieldJobs[3] != mIFDefendBaseSS.GetValue()
+        || gForcedOutfieldAlignment != mOFStrat.GetValue()
+        || gForcedOutfieldDepth != mOFAdjustment.GetValue())
+        mDebugStrategiesActive.SetValue(true);
+    gForceDefensiveStrategy = mDebugStrategiesActive.GetValue();
+    gForcedInfieldAlignment = mIFStrat.GetValue();
+    gForcedInfieldOverride = mIFOverride.GetValue();
+    gForcedInfieldJobs[0] = mIFDefendBase1B.GetValue();
+    gForcedInfieldJobs[1] = mIFDefendBase2B.GetValue();
+    gForcedInfieldJobs[2] = mIFDefendBase3B.GetValue();
+    gForcedInfieldJobs[3] = mIFDefendBaseSS.GetValue();
+    gForcedOutfieldAlignment = mOFStrat.GetValue();
+    gForcedOutfieldDepth = mOFAdjustment.GetValue();
+    cMenuPages::HandleButton(button);
+}
+
+// Opens the page with the game's values.
+void cDefensiveStrategiesPage::Enter()
+{
+    mDebugStrategiesActive.SetValue(gForceDefensiveStrategy);
+    mIFStrat.SetValue(gForcedInfieldAlignment);
+    mIFOverride.SetValue(gForcedInfieldOverride);
+    mIFDefendBase1B.SetValue(gForcedInfieldJobs[0]);
+    mIFDefendBase2B.SetValue(gForcedInfieldJobs[1]);
+    mIFDefendBase3B.SetValue(gForcedInfieldJobs[2]);
+    mIFDefendBaseSS.SetValue(gForcedInfieldJobs[3]);
+    mOFStrat.SetValue(gForcedOutfieldAlignment);
+    mOFAdjustment.SetValue(gForcedOutfieldDepth);
+    cMenuPages::Enter();
+}
+
+// Nothing has to be done when the page is left.
+void cDefensiveStrategiesPage::Leave()
+{
+}
+
+// Writes down everything that a hit and a pitch depend on, as settings for the file that starts a
+// debug game.
+void WriteDebugSettings(char* text)
+{
+    char awayPitcherName[32];
+    char homePitcherName[32];
+    char batterName[32];
+    char firstRunnerName[128];
+    char secondRunnerName[128];
+    char thirdRunnerName[128];
+
+    cTPScene* scene = gFirstGameLoop->GetScene(0);
+    if (!scene)
+        return;
+    cBackend* backend = scene->mBackend;
+    if (!backend)
+        return;
+    cGameSettings* settings = backend->mSettings;
+    if (!settings)
+        return;
+
+    cPlayer** players = scene->mPlayers;
+    cPlayer* batter = players[kSlotBatter];
+    cPlayer* first = players[kSlotRunnerFirst];
+    cPlayer* second = players[kSlotRunnerSecond];
+    cPlayer* third = players[kSlotRunnerThird];
+    int homeEnergy = 100;
+    int awayEnergy = 100;
+    cPlayer* homePitcher = scene->GetLineupPlayer(TEAM_HOME, POSITION_PITCHER);
+    cPlayer* awayPitcher = scene->GetLineupPlayer(TEAM_AWAY, POSITION_PITCHER);
+    int homePitcherID = 0;
+    int awayPitcherID = 0;
+    int batterID = 0;
+    int secondRunnerID = 0;
+    int firstRunnerID = 0;
+    int thirdRunnerID = 0;
+    if (homePitcher) {
+        homePitcherID = homePitcher->mInt704;
+        homeEnergy = (int)(homePitcher->GetEffectiveStamina() * 100.0f);
+        homePitcher->CopyRosterName(1, homePitcherName);
+    }
+    if (awayPitcher) {
+        awayPitcherID = awayPitcher->mInt704;
+        awayEnergy = (int)(awayPitcher->GetEffectiveStamina() * 100.0f);
+        awayPitcher->CopyRosterName(1, awayPitcherName);
+    }
+    if (batter) {
+        batterID = batter->mInt704;
+        batter->CopyRosterName(1, batterName);
+    }
+    if (first) {
+        char* name = firstRunnerName;
+        sprintf(name, " - ");
+        name += strlen(name);
+        first->CopyRosterName(1, name);
+        firstRunnerID = first->mInt704;
+    } else {
+        firstRunnerName[0] = '\0';
+        firstRunnerID = 0;
+    }
+    if (second) {
+        char* name = secondRunnerName;
+        sprintf(name, " - ");
+        name += strlen(name);
+        second->CopyRosterName(1, name);
+        secondRunnerID = second->mInt704;
+    } else {
+        secondRunnerName[0] = '\0';
+        secondRunnerID = 0;
+    }
+    if (third) {
+        char* name = thirdRunnerName;
+        sprintf(name, " - ");
+        name += strlen(name);
+        third->CopyRosterName(1, name);
+        thirdRunnerID = third->mInt704;
+    } else {
+        thirdRunnerName[0] = '\0';
+        thirdRunnerID = 0;
+    }
+
+    float windSpeed = 0.0f;
+    float windDirection = 0.0f;
+    float baseWindSpeed = 0.0f;
+    float baseWindDirection = 0.0f;
+    cStadium* stadium = scene->mStadium;
+    if (stadium) {
+        stadium->GetWind(windSpeed, windDirection);
+        stadium->GetBaseWind(baseWindSpeed, baseWindDirection);
+    }
+
+    int pitch = scene->mUnk700->mPitcherAI->GetUnkC();
+    if (pitch < 1 || pitch > 15) {
+        pitch = 15;
+        int pitches = scene->mBackend->mConditions->mPitchLog->GetCount();
+    }
+
+    cDefStrategyMgr* defense = scene->mUnk700->mDefStrategy;
+    cInGameTeam* home = backend->mGame.mState->GetTeam(TEAM_HOME);
+    cInGameTeam* away = backend->mGame.mState->GetTeam(TEAM_AWAY);
+    char line[1024] = "";
+    line[sizeof(line) - 1] = 1;
+    char name[32];
+    char team[8] = "";
+    team[sizeof(team) - 1] = 1;
+
+    sprintf(line, "\n");
+    strcat(text, line);
+    sprintf(line, "; ;;;;;;;;;;;;;;;;;;;; BEGIN HIT/PITCH DUMP ;;;;;;;;;;;;;;;;;;;;\n");
+    strcat(text, line);
+    sprintf(line, "; copy and paste this data into the INI file to reproduce the last hit/pitch\n");
+    strcat(text, line);
+    sprintf(line, "\n");
+    strcat(text, line);
+    sprintf(line, "; Debug Game\n");
+    strcat(text, line);
+    sprintf(line, "force_set_stadium = 1\n");
+    strcat(text, line);
+    sprintf(line, "set_stadium = %d\n", backend->mConditions->mStadium);
+    strcat(text, line);
+    home->mTeamInfo.ReadText(0, 0, team);
+    sprintf(line, "home_team = %s\n", team);
+    strcat(text, line);
+    away->mTeamInfo.ReadText(0, 0, team);
+    sprintf(line, "away_team = %s\n", team);
+    strcat(text, line);
+    sprintf(line, "use_controller_settings = 1\n");
+    strcat(text, line);
+    sprintf(line, "home_controller = %d\n", settings->GetController(TEAM_HOME) == -1 ? 0 : 1);
+    strcat(text, line);
+    sprintf(line, "away_controller = %d\n", settings->GetController(TEAM_AWAY) == -1 ? 0 : 1);
+    strcat(text, line);
+    sprintf(line, "; fielding_mode = %d\n", settings->mMode);
+    strcat(text, line);
+    sprintf(line, "home_skill_level = %d\n", settings->GetDifficulty(TEAM_HOME) + 1);
+    strcat(text, line);
+    sprintf(line, "away_skill_level = %d\n", settings->GetDifficulty(TEAM_AWAY) + 1);
+    strcat(text, line);
+    sprintf(line, "set_random_seed = %d - 0x%x\n", gRandomSeed, gRandomSeed);
+    strcat(text, line);
+    sprintf(line, "\n");
+    strcat(text, line);
+    sprintf(line, "; Debug Hit\n");
+    strcat(text, line);
+    sprintf(line, "set_debug_hit = 1\n");
+    strcat(text, line);
+    sprintf(line, "debug_hit_yaw = %f\n", gLastLeftRightAngle);
+    strcat(text, line);
+    sprintf(line, "debug_hit_pitch = %f\n", gLastUpDownAngle);
+    strcat(text, line);
+    sprintf(line, "debug_hit_velocity = %f\n", gLastVelocityMPH);
+    strcat(text, line);
+    sprintf(line, "debug_hit_increment = %f\n", gDebugHitIncrement);
+    strcat(text, line);
+    sprintf(line, "debug_hit_usecontactpoint = 1\n");
+    strcat(text, line);
+    sprintf(line, "debug_hit_contactpoint_x = %f\n", gContactPt.x);
+    strcat(text, line);
+    sprintf(line, "debug_hit_contactpoint_y = %f\n", gContactPt.y);
+    strcat(text, line);
+    sprintf(line, "debug_hit_contactpoint_z = %f\n", gContactPt.z);
+    strcat(text, line);
+    sprintf(line, "debug_hit_spin_x = %f\n", gHitSpin.x);
+    strcat(text, line);
+    sprintf(line, "debug_hit_spin_y = %f\n", gHitSpin.y);
+    strcat(text, line);
+    sprintf(line, "debug_hit_spin_z = %f\n", gHitSpin.z);
+    strcat(text, line);
+    sprintf(line, "\n");
+    strcat(text, line);
+    sprintf(line, "; Debug Wind\n");
+    strcat(text, line);
+    sprintf(line, "set_debug_wind = 1\n");
+    strcat(text, line);
+    sprintf(line, "debug_wind_curspeed = %f\n", windSpeed);
+    strcat(text, line);
+    sprintf(line, "debug_wind_curdir = %f\n", windDirection);
+    strcat(text, line);
+    sprintf(line, "debug_wind_basespeed = %f\n", baseWindSpeed);
+    strcat(text, line);
+    sprintf(line, "debug_wind_basedir = %f\n", baseWindDirection);
+    strcat(text, line);
+    sprintf(line, "\n");
+    strcat(text, line);
+    sprintf(line, "; Debug Pitch\n");
+    strcat(text, line);
+    sprintf(line, "set_debug_pitch = 1\n");
+    strcat(text, line);
+    sprintf(line, "debug_pitch_type = %d\n", pitch);
+    strcat(text, line);
+    sprintf(line, "debug_pitch_speed = %f\n", gPitchSpeed);
+    strcat(text, line);
+    sprintf(line, "debug_pitch_target_x = %f\n", gPitchTarget.x);
+    strcat(text, line);
+    sprintf(line, "debug_pitch_target_y = %f\n", gPitchTarget.y);
+    strcat(text, line);
+    sprintf(line, "debug_pitch_increment = %f\n", gPitchTuningIncrement);
+    strcat(text, line);
+    sprintf(line, "\n");
+    strcat(text, line);
+    sprintf(line, "; Debug Scenario\n");
+    strcat(text, line);
+    sprintf(line, "set_debug_scenario = 1\n");
+    strcat(text, line);
+    sprintf(line, "debug_pitcher_home = %d - %s\n", homePitcherID, homePitcherName);
+    strcat(text, line);
+    sprintf(line, "debug_pitcher_energy_home = %d\n", homeEnergy);
+    strcat(text, line);
+    if (home) {
+        // All but the one who is pitching now.
+        int count = home->mPitchersUsedCount;
+        --count;
+        sprintf(line, "debug_pitcher_historic_home_num = %d\n", count);
+        strcat(text, line);
+        for (int i = 0; i < count; i++) {
+            int playerID = home->mPitchersUsed[(unsigned char)i].mPlayerID;
+            scene->GetPlayerByID(TEAM_HOME, playerID)->CopyRosterName(1, name);
+            sprintf(line, "debug_pitcher_home_%d = %d - %s\n", i, playerID, name);
+            strcat(text, line);
+        }
+    }
+    sprintf(line, "debug_pitcher_away = %d - %s\n", awayPitcherID, awayPitcherName);
+    strcat(text, line);
+    sprintf(line, "debug_pitcher_energy_away = %d\n", awayEnergy);
+    strcat(text, line);
+    if (away) {
+        // All but the one who is pitching now.
+        int count = away->mPitchersUsedCount;
+        --count;
+        sprintf(line, "debug_pitcher_historic_away_num = %d\n", count);
+        strcat(text, line);
+        for (int i = 0; i < count; i++) {
+            int playerID = away->mPitchersUsed[(unsigned char)i].mPlayerID;
+            scene->GetPlayerByID(TEAM_AWAY, playerID)->CopyRosterName(1, name);
+            sprintf(line, "debug_pitcher_away_%d = %d - %s\n", i, playerID, name);
+            strcat(text, line);
+        }
+    }
+    sprintf(line, "debug_batter = %d - %s\n", batterID, batterName);
+    strcat(text, line);
+    sprintf(line, "debug_runner_on_first = %d%s\n", firstRunnerID, firstRunnerName);
+    strcat(text, line);
+    sprintf(line, "debug_runner_on_second = %d%s\n", secondRunnerID, secondRunnerName);
+    strcat(text, line);
+    sprintf(line, "debug_runner_on_third = %d%s\n", thirdRunnerID, thirdRunnerName);
+    strcat(text, line);
+    sprintf(line, "debug_home_score = %d\n", backend->mGame.mState->GetTeam(TEAM_HOME)->GetRuns());
+    strcat(text, line);
+    sprintf(line, "debug_away_score = %d\n", backend->mGame.mState->GetTeam(TEAM_AWAY)->GetRuns());
+    strcat(text, line);
+    sprintf(line, "debug_inning = %d\n", backend->mGame.mState->GetInning());
+    strcat(text, line);
+    sprintf(line, "debug_half_inning = %d\n", backend->mGame.mState->mState.GetFieldingSide());
+    strcat(text, line);
+    sprintf(line, "debug_outs = %d\n", backend->mGame.mState->GetOuts());
+    strcat(text, line);
+    sprintf(line, "debug_balls = %d\n", backend->mGame.mState->GetBalls());
+    strcat(text, line);
+    sprintf(line, "debug_strikes = %d\n", backend->mGame.mState->GetStrikes());
+    strcat(text, line);
+    sprintf(line, "\n");
+    strcat(text, line);
+    sprintf(line, "; Debug Defensive Strategies\n");
+    strcat(text, line);
+    sprintf(line, "set_debug_defstrat        = 01\n");
+    strcat(text, line);
+    sprintf(line, "defstrat_if_strat         = %02d ;(%s)\n",
+            defense->GetInfieldAlignment(),
+            GetInfieldAlignmentName(defense->GetInfieldAlignment()));
+    strcat(text, line);
+    sprintf(line, "defstrat_if_override      = %02d ;(%s)\n",
+            defense->GetInfieldOverride(),
+            GetInfieldOverrideName(defense->GetInfieldOverride()));
+    strcat(text, line);
+    sprintf(line, "defstrat_if_defendbase_1b = %02d ;(%s)\n",
+            defense->GetFielderJob(POSITION_FIRST_BASE),
+            GetInfieldJobName(defense->GetFielderJob(POSITION_FIRST_BASE)));
+    strcat(text, line);
+    sprintf(line, "defstrat_if_defendbase_2b = %02d ;(%s)\n",
+            defense->GetFielderJob(POSITION_SECOND_BASE),
+            GetInfieldJobName(defense->GetFielderJob(POSITION_SECOND_BASE)));
+    strcat(text, line);
+    sprintf(line, "defstrat_if_defendbase_3b = %02d ;(%s)\n",
+            defense->GetFielderJob(POSITION_THIRD_BASE),
+            GetInfieldJobName(defense->GetFielderJob(POSITION_THIRD_BASE)));
+    strcat(text, line);
+    sprintf(line, "defstrat_if_defendbase_ss = %02d ;(%s)\n",
+            defense->GetFielderJob(POSITION_SHORTSTOP),
+            GetInfieldJobName(defense->GetFielderJob(POSITION_SHORTSTOP)));
+    strcat(text, line);
+    sprintf(line, "defstrat_of_strat         = %02d ;(%s)\n",
+            defense->GetOutfieldAlignment(),
+            GetOutfieldAlignmentName(defense->GetOutfieldAlignment()));
+    strcat(text, line);
+    sprintf(line, "defstrat_of_adjustment    = %02d ;(%s)\n",
+            defense->GetOutfieldDepth(),
+            GetOutfieldDepthName(defense->GetOutfieldDepth()));
+    strcat(text, line);
+    sprintf(line, "\n");
+    strcat(text, line);
+    sprintf(line, "; ;;;;;;;;;;;;;;;;;;;;; END HIT/PITCH DUMP ;;;;;;;;;;;;;;;;;;;;;\n");
+    strcat(text, line);
+    sprintf(line, "\n");
+    strcat(text, line);
+}
+
+// Prints the settings that would play the last hit and pitch again, in pieces that are short enough
+// for the debugger's output.
+void DumpCurrentValues()
+{
+    char text[10240] = "";
+    char piece[513] = "";
+    WriteDebugSettings(text);
+    int length = strlen(text);
+    for (int start = 0; start < length;) {
+        int count = strlen(text + start);
+        if (count > 512)
+            count = 512;
+        strncpy(piece, text + start, count);
+        start += count;
+        piece[count] = '\0';
+        fn_8033E958(piece);
+    }
+}
+
+// Starts the sweep again when one of its sizes has changed.
+void cDebugHitVariancePage::HandleButton(int button)
+{
+    int leftRightSteps = gLeftRightSweepSteps;
+    int upDownSteps = gUpDownSweepSteps;
+    int velocitySteps = gVelocitySweepSteps;
+    cMenuPages::HandleButton(button);
+    if (leftRightSteps != gLeftRightSweepSteps || upDownSteps != gUpDownSweepSteps
+        || velocitySteps != gVelocitySweepSteps)
+        gSweepStep = 0;
+}
+
+// Turns the set hit or the set wind on when one of its numbers has changed: the hit's are the lines
+// 3 to 5. The wind of the moment is compared twice, so a change of the baseline wind alone does not
+// turn the wind on.
+void cDebugHitPage::HandleButton(int button)
+{
+    cMenuFloat* leftRight = (cMenuFloat*)mItems[3];
+    cMenuFloat* upDown = (cMenuFloat*)mItems[4];
+    cMenuFloat* velocity = (cMenuFloat*)mItems[5];
+    COORD3 before = MakeCoords(leftRight->GetValue(), upDown->GetValue(), velocity->GetValue());
+    cMenuPages::HandleButton(button);
+    COORD3 after = MakeCoords(leftRight->GetValue(), upDown->GetValue(), velocity->GetValue());
+    if (Abs(Length(before) - Length(after)) > 0.001f)
+        gDebugHitActive = true;
+
+    cTPScene* scene = gFirstGameLoop->GetScene(0);
+    COORD2 stadiumWind;
+    COORD2 wind;
+    COORD2 menuWind;
+    COORD2 stadiumBaseWind;
+    COORD2 menuBaseWind;
+    scene->mStadium->GetWind(stadiumWind.x, stadiumWind.y);
+    wind = gCurrentWind;
+    menuWind.x = wind.x;
+    menuWind.y = wind.y;
+    scene->mStadium->GetWind(stadiumBaseWind.x, stadiumBaseWind.y);
+    wind = gCurrentWind;
+    menuBaseWind.x = wind.x;
+    menuBaseWind.y = wind.y;
+    if (Length(Subtract(stadiumWind, menuWind)) > 0.01f
+        || Length(Subtract(stadiumBaseWind, menuBaseWind)) > 0.01f)
+        gWindActive = true;
+}
+
+// Shows the wind of the ballpark.
+void cDebugHitPage::Enter()
+{
+    cTPScene* scene = gFirstGameLoop->GetScene(0);
+    COORD2 wind;
+    scene->mStadium->GetWind(wind.x, wind.y);
+    gCurrentWind = wind;
+    scene->mStadium->GetBaseWind(wind.x, wind.y);
+    gBaselineWind = wind;
+    cMenuPages::Enter();
+}
+
+// Gives the ballpark the wind of the page.
+void cDebugHitPage::Leave()
+{
+    cTPScene* scene = gFirstGameLoop->GetScene(0);
+    COORD2 wind;
+    COORD2 baseWind;
+    wind = gCurrentWind;
+    baseWind = gBaselineWind;
+    scene->mStadium->SetWind(wind.x, wind.y, baseWind.x, baseWind.y);
+}

@@ -55,7 +55,7 @@ public:
     bool Unk804C7F30();
     void AskContinue();
     static void Unk804C8544(int choice, cFEMenuScreen* owner);
-    static void OnSimulationDone(int unused1, int unused2);
+    static void OnSimulationDone(int cancelled, int value);
     void WaitForNextStage();
 
 private:

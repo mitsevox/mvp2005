@@ -27,9 +27,8 @@
 #include "common/script/scriptcommandcontext.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
+#include "unk/debugpages.h"
 #include <stdlib.h>
-
-class cUnk806204F0;
 
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
 extern unsigned int lbl_8068BE9C; // name hash of the mixer in use
@@ -49,15 +48,12 @@ extern "C" void fn_801BB544(cUmpireAI* umpire, int hitByPitch, int intentional);
 extern "C" void fn_801BB994(cUmpireAI* umpire);
 extern "C" void fn_801BB800(cUmpireAI* umpire, int event, cBallActor* ball, cPlayer* player, int detail);
 extern "C" void fn_803295F0();
-extern "C" void fn_80339F60(cUnk806204F0* unknown);
 
 extern const float lbl_805EBA04;          // the margin of a call that anyone could see, for a pitch
 extern const float lbl_805EBA08;          // and for a play at a base
-extern int gReloadCurrentPlayOnRestart;   // debug menu: a restart goes back to the last play
+extern bool gReloadCurrentPlayOnRestart;  // debug menu: a restart goes back to the last play
 extern int lbl_8061F92C;                  // holds the AI still
-extern cUnk806204F0* lbl_806204F0;
-extern int gDebugHitVariance;             // debug menu: hits vary, 1 at random, 2 step by step
-extern int gDifferentRandomWhenReloading; // debug menu: the play goes another way each time
+extern bool gDifferentRandomWhenReloading; // debug menu: the play goes another way each time
 extern cLineupSnapshot gLastPlaySnapshot; // the situation at the start of the last play
 
 // Builds every part of the AI for a scene.
@@ -192,7 +188,7 @@ void cAIManager::Update()
         } else if (gReloadCurrentPlayOnRestart) {
             gLastPlaySnapshot.Restore();
         } else {
-            fn_80339F60(lbl_806204F0);
+            gScenarioPage->ResetSituation();
         }
         mLineupRestored = 1;
     }
@@ -2301,41 +2297,41 @@ cPlayer* RestoreBaseRunner(cTPScene* scene, int base, int slot, int playerID)
 }
 
 // Copies the saved score, count and inning into the scene. Returns whether anything was different.
-int RestoreSituation(cTPScene* scene, cLineupSnapshot* snapshot)
+bool RestoreSituation(cTPScene* scene, cLineupSnapshot* snapshot)
 {
     cBackend* setup = scene->mBackend;
-    int changed = 0;
+    bool changed = false;
     cInGameTeam* teams[2] = { &setup->mGame.mState->mTeams[TEAM_HOME], &setup->mGame.mState->mTeams[TEAM_AWAY] };
     for (int side = 0; side < 2; ++side) {
         if (snapshot->CountRuns(side) != teams[side]->GetRuns()) {
             for (unsigned char inning = 0; inning < 10; ++inning) {
                 if (snapshot->mRunsByInning[side][inning] != teams[side]->GetInningRuns(inning)) {
                     teams[side]->SetInningRuns(inning, snapshot->mRunsByInning[side][inning]);
-                    changed = 1;
+                    changed = true;
                 }
             }
         }
     }
     if (snapshot->mOuts != setup->mGame.mState->mState.mOuts) {
         setup->mGame.mState->mState.mOuts = snapshot->mOuts;
-        changed = 1;
+        changed = true;
     }
     if (snapshot->mBalls != setup->mGame.mState->mState.mBalls) {
         setup->mGame.mState->mState.mBalls = snapshot->mBalls;
-        changed = 1;
+        changed = true;
     }
     if (snapshot->mStrikes != setup->mGame.mState->mState.mStrikes) {
         setup->mGame.mState->mState.mStrikes = snapshot->mStrikes;
-        changed = 1;
+        changed = true;
     }
     if (snapshot->mInning != setup->mGame.mState->mState.mInning) {
         setup->mGame.mState->mState.mInning = snapshot->mInning;
-        changed = 1;
+        changed = true;
     }
     int battingSide = snapshot->mHalfInning == 0;
     if (battingSide != setup->mGame.mState->mState.mBattingSide) {
         setup->mGame.mState->mState.mBattingSide = battingSide == 1 ? TEAM_HOME : TEAM_AWAY;
-        changed = 1;
+        changed = true;
     }
     return changed;
 }

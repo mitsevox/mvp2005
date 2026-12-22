@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefhirestaff.h"
 
 #include "common/database/databasetablemanager.h"
+#include "common/database/staff.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -12,16 +13,8 @@
 #include "common/frontend/ondemandmanager.h"
 #include "unk/audio.h"
 
-// The kind of work that belongs to a position of the staff.
-extern "C" int fn_8008FD78(int position);
-
-// The field of an organization that holds the person in a position of the staff.
-extern "C" int fn_8008FE14(int position);
-
 // Undoes the choice of a mode when the screens of a new season are left.
 extern "C" void fn_800E4B70(void);
-
-extern "C" void fn_8007C328(cDatabaseTableManager* manager, int staff, unsigned int team);
 
 // Stops loading pictures.
 void cFEFHireStaff::OnExit() {
@@ -181,7 +174,7 @@ void cFEFHireStaff::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
 // up to date.
 void cFEFHireStaff::ReleaseStaff() {
     if (mTeamStaff && lbl_8061930C->GetLabelRowWord(0) == mTeamKey) {
-        fn_8007C328(lbl_8061930C, mTeamStaff, lbl_8061930C->GetLabelRowWord(0));
+        lbl_8061930C->ReleaseStaff(mTeamStaff, lbl_8061930C->GetLabelRowWord(0));
         UpdateUnsigned();
         UpdateTeamStaff();
         UpdateCounts();
@@ -201,8 +194,8 @@ int cFEFHireStaff::GetPosition() {
 
 // Shows who holds the chosen position in the team.
 void cFEFHireStaff::UpdateTeamStaff() {
-    int field = fn_8008FE14(GetPosition());
-    int role = fn_8008FD78(GetPosition());
+    int field = GetStaffField(GetPosition());
+    int role = GetStaffKind(GetPosition());
     mTeamStaff = lbl_8061930C->ReadPayloadReferenceByKey(field, mTeamKey);
     Unk804C6D00(mTeamGrid, 0, mTeamStaff, role);
     mTeamGrid->SetHighlighted(true);

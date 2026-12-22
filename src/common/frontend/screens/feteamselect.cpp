@@ -17,21 +17,10 @@
 #include "common/frontend/screens/feunpluggedctrl.h"
 
 void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
-extern "C" void fn_8007DA8C(cDatabaseTableManager* manager, int controller, int row);
-// The lineups that the clubs of a game start with, by who pitches for the other club.
-void fn_80078E10(const cDatabaseTableManager* manager, unsigned int away, unsigned int home,
-                 int unk3, int* awayLineup, int* homeLineup);
 // Starts a season for the manager mode with a game of two clubs.
 void SetUpGame(unsigned int home, unsigned int away, int homeController, int awayController);
 // Puts some of the options where they belong for the difficulty of the game.
 extern "C" void fn_800E63A4(cGameSettings* settings);
-// The park of a club.
-extern "C" int fn_80075D80(int team);
-// The park of an all-star game by its year.
-extern "C" int fn_80075CC0(int year);
-// A park at a time of the day.
-extern "C" int fn_80076058(int park, int timeOfDay);
-unsigned int fn_80075948(const cDatabaseTableManager* manager, unsigned int key);
 // Two values of the weather of a park.
 extern "C" int fn_8014013C(int park);
 extern "C" int fn_8014014C(int park);
@@ -82,8 +71,8 @@ void cFETeamSelect::OnEnter()
         && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
         cDatabaseTableManager* manager = lbl_8061930C;
         for (int i = 0; i < 4; ++i)
-            fn_8007DA8C(manager, i, -1);
-        fn_8007DA8C(manager, mHomePanels.GetController(), manager->GetSelectedStoredRow());
+            manager->SetControllerProfile(i, -1);
+        manager->SetControllerProfile(mHomePanels.GetController(), manager->GetSelectedStoredRow());
     }
     cFEMoviePlayer::Get()->Pause(1, 1);
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
@@ -124,8 +113,9 @@ void cFETeamSelect::OnEnter()
         anim->Start();
 }
 
-// The bar offers to go on only while no jersey is locked. A profile is for a side with a user, and
-// nothing works without one.
+// The bar offers to go on only while no jersey is locked. The buttons for a profile and for a
+// random pick go while the only user has the popup for the profiles open, and every button but the
+// one back goes when no side has a user.
 void cFETeamSelect::Update()
 {
     cFETwoTeamScreen::Update();
@@ -181,7 +171,8 @@ void cFETeamSelect::OnConfirm()
         settings->mSceneType = kSceneTypeBaseball;
         int awayLineup;
         int homeLineup;
-        fn_80078E10(lbl_8061930C, away, home, settings->mUnk2C, &awayLineup, &homeLineup);
+        lbl_8061930C->GetGameLineupTypes(away, home, settings->mDesignatedHitterRule, &awayLineup,
+                                         &homeLineup);
         cTeamSetup homeSetup(home, homeLineup, REST_NOBODY, 0);
         cTeamSetup awaySetup(away, awayLineup, REST_NOBODY, 0);
         game->mGame.mState->Setup(&homeSetup, &awaySetup, 0, 0, 0.0f);
@@ -207,14 +198,14 @@ void cFETeamSelect::OnExit()
     cOnDemandManager::Get()->CancelLoads();
 }
 
-// The manager mode needs a user on one of the sides at least, and says so.
+// The manager mode is for one user: with a controller on both sides a popup says so.
 void cFETeamSelect::OnNavBar(int command, int pad)
 {
     if (cFESettings::Get()->IsManagerMode() && command == PANEL_COMMAND_FORWARD) {
         if (mAwayPanels.GetController() != 5 && mAwayPanels.GetController() != -1
             && mHomePanels.GetController() != 5 && mHomePanels.GetController() != -1) {
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-            popup->Set(this, OnNoControllerAnswer, 0, 20384, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
+            popup->Set(this, OnTwoUsersAnswer, 0, 20384, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
             popup->Open();
         } else {
             cFETwoTeamScreen::OnNavBar(command, pad);
@@ -224,48 +215,50 @@ void cFETeamSelect::OnNavBar(int command, int pad)
     }
 }
 
-// The home club has a park. A spring game is in one of two others, the all-star game goes round,
-// and an owner has the park that was built. The weather goes with the city.
+// The home club has a park. A spring game is in one of two others, by the league the club trains
+// in, the all-star game goes round, and an owner has the park that was built. The weather goes
+// with the city.
 void cFETeamSelect::PlaceGame(cBackend* game)
 {
-    int introduction = 2;
+    int springLeague = 2; // the game is in neither
     unsigned int home = game->mGame.mState->mTeams[TEAM_HOME].GetTeamID();
     int team = cFESettings::FindTeam(home);
     int park;
-    if (cFESettings::Get()->IsFranchise() == 1 && cSeason::Get()->IsSpringTraining() == true) {
-        park = 54;
-        unsigned int organization = fn_80075948(lbl_8061930C, home);
-        introduction = lbl_8061930C->ReadPayloadValueByKey(20, organization);
-        if (introduction == 0)
-            park = 53;
+    if (cFESettings::Get()->IsFranchise() == 1 && cSeason::Get()->IsSpringTraining() == 1) {
+        park = PARK_SPRING_2;
+        unsigned int organization = lbl_8061930C->GetOrganization(home);
+        springLeague = lbl_8061930C->ReadPayloadValueByKey(ORG_SPRING, organization);
+        if (springLeague == 0)
+            park = PARK_SPRING_1;
     } else if (game->IsSeasonAllStarGame() == 1) {
         PackedCalendarDate date;
         date = game->mConditions->mDate;
-        park = fn_80075CC0(date.year);
-        if (fn_80075D80(cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(
-                0, lbl_8061930C->GetLabelRowWord(0)))) == park)
+        park = GetAllStarBallpark(date.year);
+        if (GetTeamBallpark(cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(
+                ORG_TEAM_MLB, lbl_8061930C->GetLabelRowWord(0)))) == park)
             park = PARK_OWNER;
     } else if (cFESettings::Get()->IsOwner() == 1
-               && home == lbl_8061930C->ReadPayloadIntByKey(0, lbl_8061930C->GetLabelRowWord(0))) {
+               && home == lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB,
+                                                            lbl_8061930C->GetLabelRowWord(0))) {
         park = PARK_OWNER;
     } else {
-        park = fn_80075D80(team);
+        park = GetTeamBallpark(team);
     }
     int timeOfDay;
     if (cFESettings::Get()->IsPlayNow() == 1)
         timeOfDay = GetRandom(3);
     else
         timeOfDay = game->mConditions->mTimeOfDay;
-    int stadium = fn_80076058(park, timeOfDay);
-    game->mConditions->mClimate = lbl_8061930C->ReadLookupIntByKey(5, home);
+    int stadium = GetStadium(park, timeOfDay);
+    game->mConditions->mClimate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
     game->mConditions->SetStadium(stadium);
     game->SetTimeOfDay(timeOfDay);
     game->mConditions->mUnk30 = fn_8014013C(park);
     game->mConditions->mUnk34 = fn_8014014C(park);
-    game->mConditions->mUnk1C = introduction;
+    game->mConditions->mUnk1C = springLeague;
 }
 
-// There is nothing to choose.
-void cFETeamSelect::OnNoControllerAnswer(int choice, cFEMenuScreen* owner)
+// The popup has one answer, and the user stays on the screen.
+void cFETeamSelect::OnTwoUsersAnswer(int choice, cFEMenuScreen* owner)
 {
 }

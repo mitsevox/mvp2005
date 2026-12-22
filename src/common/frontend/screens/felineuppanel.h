@@ -61,7 +61,7 @@ private:
 
     void ShowPlayer();
     void FillList(int isNew);
-    // Not when hurt or out of the game.
+    // Not when hurt or sent out of the game.
     bool MayPlay(int rosterIndex);
     // The warning keeps the user out of the list.
     void ShowWarning(int textId);

@@ -6,9 +6,6 @@
 #include "common/frontend/fetext.h"
 #include "unk/audio.h"
 
-extern "C" int fn_8007DA34(const cDatabaseTableManager* manager, int controller);
-extern "C" void fn_8007DA8C(cDatabaseTableManager* manager, int controller, int row);
-
 // Starts without the parts of the layout.
 cFEProfilePanel::cFEProfilePanel(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
@@ -99,7 +96,7 @@ void cFEProfilePanel::FillList()
     mList->SetRowCount(count + 1, false);
     mList->Init();
     mList->SetCellText(0, 0, lbl_8061977C->GetText(16309), FEELEMENT_TEXT_BUTTON);
-    int profile = fn_8007DA34(manager, mController);
+    int profile = manager->GetControllerProfile(mController);
     for (unsigned int i = 0; i < count; ++i) {
         unsigned short text[10];
         manager->CopyRowLabel(i, text, 9);
@@ -123,7 +120,7 @@ void cFEProfilePanel::UpdateRows()
             mList->SetCellEnabled(i, 0, true);
         for (i = 0; i < 4; ++i) {
             if (i != mController) {
-                int profile = fn_8007DA34(manager, i);
+                int profile = manager->GetControllerProfile(i);
                 if (profile != -1)
                     mList->SetCellEnabled(profile + 1, 0, false);
             }
@@ -159,20 +156,20 @@ void cFEProfilePanel::ShowUserName()
 void cFEProfilePanel::Store()
 {
     if (mList->GetRow() == 0) {
-        fn_8007DA8C(lbl_8061930C, mController, -1);
+        lbl_8061930C->SetControllerProfile(mController, -1);
     } else {
         int profile = mList->GetRow() - 1;
         cDatabaseTableManager* manager = lbl_8061930C;
         for (int i = 0; i < 4; ++i) {
             if (i != mController) {
-                int other = fn_8007DA34(manager, i);
+                int other = manager->GetControllerProfile(i);
                 if (other != -1 && profile == other) {
                     profile = -1;
                     break;
                 }
             }
         }
-        fn_8007DA8C(lbl_8061930C, mController, profile);
+        lbl_8061930C->SetControllerProfile(mController, profile);
     }
 }
 

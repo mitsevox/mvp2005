@@ -109,7 +109,7 @@ void cFEFPromoteDemote::OnSpin(cFESpinGroup* spin, bool next) {
             mUnk250 = 0;
         }
     } else if (spin == mOrganizationSpin) {
-        mUnk254 = fn_80075948(lbl_8061930C, cFESettings::GetTeamKey(mTeamLogos->GetIndex()));
+        mUnk254 = lbl_8061930C->GetOrganization(cFESettings::GetTeamKey(mTeamLogos->GetIndex()));
     }
     Unk80486800();
     Unk80486D7C();
@@ -230,7 +230,7 @@ void cFEFPromoteDemote::PickFromLeft(int row) {
             if (mUnk158 == -1) {
                 mUnk154 = row;
                 mLeftGrid->SetCellSelected(row, 1, true);
-                if (lbl_8061930C->GetIndexedRowWordCount(mUnk25C) < 25)
+                if (lbl_8061930C->CountTeamPlayers(mUnk25C) < MAX_ROSTER_PLAYERS)
                     AskMoveRight();
                 else
                     Unk80488A14();
@@ -258,7 +258,7 @@ void cFEFPromoteDemote::PickFromRight(int row) {
             if (mUnk154 == -1) {
                 mUnk158 = row;
                 mRightGrid->SetCellSelected(row, 1, true);
-                if (lbl_8061930C->GetIndexedRowWordCount(mUnk258) < 25)
+                if (lbl_8061930C->CountTeamPlayers(mUnk258) < MAX_ROSTER_PLAYERS)
                     AskMoveLeft();
                 else
                     Unk80488B74();
@@ -303,10 +303,7 @@ bool cFEFPromoteDemote::IsActivePlayerShown() {
 
 // Whether the player information bar is open for one of the two lists.
 int cFEFPromoteDemote::IsPlayerInfoShown() {
-    int isShown = 0;
-    if (mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2())
-        isShown = 1;
-    return isShown;
+    return mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2();
 }
 
 // The answer to the question whether to move the players: with no the last pick is taken back.
@@ -328,7 +325,7 @@ void cFEFPromoteDemote::AskMoveRight() {
     unsigned short text[500];
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    int level = fn_80078A38(lbl_8061930C, mUnk25C);
+    int level = lbl_8061930C->GetTeamLevel(mUnk25C);
     int levelText = level == 0   ? 16311
                     : level == 1 ? 15330
                     : level == 2 ? 15331
@@ -345,7 +342,7 @@ void cFEFPromoteDemote::AskMoveLeft() {
     unsigned short text[500];
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    int level = fn_80078A38(lbl_8061930C, mUnk258);
+    int level = lbl_8061930C->GetTeamLevel(mUnk258);
     int levelText = level == 0   ? 16311
                     : level == 1 ? 15330
                     : level == 2 ? 15331

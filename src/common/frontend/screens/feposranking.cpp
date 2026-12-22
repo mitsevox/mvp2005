@@ -103,16 +103,12 @@ bool cFEPosRanking::OnNext2Released(int pad) {
 
 // Whether the bar shows a player on its left side.
 bool cFEPosRanking::HasPlayer1() {
-    if (mPlayerInfoBar->GetPlayer1())
-        return true;
-    return false;
+    return mPlayerInfoBar->GetPlayer1() != 0;
 }
 
 // Whether the bar shows a player on its right side.
 bool cFEPosRanking::HasPlayer2() {
-    if (mPlayerInfoBar->GetPlayer2())
-        return true;
-    return false;
+    return mPlayerInfoBar->GetPlayer2() != 0;
 }
 
 // Moves the list in use on by itself where it can.

@@ -50,7 +50,7 @@ void cFETSCelebrate::ShowTeams() {
     if (cFESettings::Get()->mUnk678 < 0)
         mOrganization = lbl_8061930C->GetLabelRowWord(0);
     else
-        mOrganization = fn_80075948(lbl_8061930C, cFESettings::Get()->mTeamKey);
+        mOrganization = lbl_8061930C->GetOrganization(cFESettings::Get()->mTeamKey);
     for (cFEElement* element = mFirstChild; element; element = element->mNextSibling)
         FillElement(element);
     SetVisible(true);

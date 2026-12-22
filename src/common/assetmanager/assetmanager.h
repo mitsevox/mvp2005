@@ -1008,6 +1008,9 @@ public:
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     cPackedAssetCache* GetPackedAssetCache() { return &mPackedAssetCache; }
     cJumbotronPicture* GetJumbotronPicture() { return mStadium.GetJumbotronPicture(); }
+    // The ballpark that is loaded.
+    int GetLoadedStadium() const { return mStadium.GetStadium(); }
+    void ShowStadiumGroups() { mStadium.ShowTaggedGroups(); }
     FONT* GetReservedFont() const { return mFonts[kReservedFont]; }
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }

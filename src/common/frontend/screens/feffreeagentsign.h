@@ -27,7 +27,7 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
     static void AskToFinish(cFEMenuScreen* screen);
-    static void OnFreeAgentsDone(int choice, int screen);
+    static void OnFreeAgentsDone(int cancelled, int value);
 
     // Looks for what the team still needs before the season can go on.
     void CheckRequirements();
@@ -37,7 +37,7 @@ public:
     static void Unk8046488C(int choice, cFEMenuScreen* owner);
     void AskEndSigning();
     static void Unk80464A0C(int choice, cFEMenuScreen* owner);
-    static void OnSimulationDone(int unused1, int unused2);
+    static void OnSimulationDone(int cancelled, int value);
     void PlayNextRound();
     static void WaitForNextStage();
 

@@ -17,16 +17,13 @@
 #include <stdlib.h>
 
 const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
-// The stadium a team plays in, and the one that is the same place at a time of the day.
-extern "C" int fn_80075D80(int team);
-extern "C" int fn_80076058(int stadium, int timeOfDay);
 
 // Whether the front end shows how long the demonstration has gone on.
-extern int lbl_8061B88C;
+extern bool gDrawFPSCounter;
 // The step of a soak test of the scripted scenes.
-extern int lbl_8062151C;
+extern bool gScriptDemoLoopOn;
 
-enum { FRAMES_PER_SECOND = 60, NUM_TEAMS = 124 };
+enum { FRAMES_PER_SECOND = 60 };
 
 // The soak test of the scripted scenes, which nothing turns on, and whether its scenes run now.
 static int sSceneSoak = 0;
@@ -100,7 +97,7 @@ inline int cFEDemo::GetMinutes()
 bool cFEDemo::IsTimeUp()
 {
     if (sSceneSoak) {
-        if (sSceneSoakRuns && !lbl_8062151C) {
+        if (sSceneSoakRuns && !gScriptDemoLoopOn) {
             char path[24];
             HANDLE_def* file = 0;
             sSceneSoakRuns = 0;
@@ -128,7 +125,7 @@ bool cFEDemo::Update()
     int endMinutes = GetMinutes();
     int endHours = endMinutes / 60;
     endMinutes %= 60;
-    if (lbl_8061B88C)
+    if (gDrawFPSCounter)
         PrintDebugText(sTimeX, sTimeY, "dmo tm: %d:%02d:%02d / %d:%02d", hours, minutes, seconds,
                        endHours, endMinutes);
     if (mIdleStart == -1 && mGameStart == -1)
@@ -229,7 +226,7 @@ int cFEDemo::PickUserStadium()
         return PickRandomStadium();
     unsigned int team = PickUserTeam(0);
     int timeOfDay = PickTimeOfDay();
-    return fn_80076058(fn_80075D80(cFESettings::FindTeam(team)), timeOfDay);
+    return GetStadium(GetTeamBallpark(cFESettings::FindTeam(team)), timeOfDay);
 }
 
 // The stadiums that can be picked when any will do: all but four.
@@ -394,28 +391,28 @@ unsigned int cFEDemo::PickTeam(int side)
     return PickRandomTeam(side);
 }
 
-// The number the user's settings have.
-int cFEDemo::GetUnk02C(cGameSettings* settings)
+// The designated hitter rule of the user's settings.
+int cFEDemo::GetDesignatedHitterRule(cGameSettings* settings)
 {
-    return settings->mUnk2C;
+    return settings->mDesignatedHitterRule;
 }
 
-// One of the four numbers there are.
-int cFEDemo::PickRandomUnk02C(cGameSettings* settings)
+// One of the four rules.
+int cFEDemo::PickRandomDesignatedHitterRule(cGameSettings* settings)
 {
-    return rand() % 4;
+    return rand() % NUM_DH_RULES;
 }
 
 // The user's settings are kept when the user's team is.
-int cFEDemo::PickUnk02C(cGameSettings* settings)
+int cFEDemo::PickDesignatedHitterRule(cGameSettings* settings)
 {
     switch (mChoice) {
     case DEMO_CHOICE_RANDOM:
     case DEMO_CHOICE_NEXT:
-        return PickRandomUnk02C(settings);
+        return PickRandomDesignatedHitterRule(settings);
     case DEMO_CHOICE_USER:
     default:
-        return GetUnk02C(settings);
+        return GetDesignatedHitterRule(settings);
     }
 }
 
@@ -455,7 +452,7 @@ void cFEDemo::SetUpGame(cTPScene* scene)
     if (loadHomeBullpen)
         WarmUpBullpen(0);
     if (sSceneSoak && !sSceneSoakRuns) {
-        lbl_8062151C = 1;
+        gScriptDemoLoopOn = true;
         sSceneSoakRuns = 1;
     }
     SetIsSetUp(1);

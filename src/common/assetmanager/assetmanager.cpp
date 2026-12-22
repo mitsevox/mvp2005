@@ -163,7 +163,7 @@ extern ResourceTagStore* lbl_8061EA68;
 
 // The debug switch that goes through the values of the tags: whether it is on, the value it has reached
 // and the frames since then.
-extern int lbl_80621578;
+extern bool gCycleGeometry;
 extern int lbl_8061EA6C;
 extern int lbl_8061EA70;
 
@@ -171,7 +171,6 @@ extern int lbl_8061EA70;
 extern const COORD2 lbl_8061EA78[4];
 extern const char lbl_8061EA98[1][5];
 
-extern "C" int fn_80075E7C(int stadium);
 extern "C" int fn_8030A838(const cViewVolume* view, const COORD3& min, const COORD3& max);
 
 // The headings of a bank's list, and the folder of the animation files.
@@ -1848,7 +1847,7 @@ void ResourceTagStore::CullModel(EAGL::Model* model, ResourceModelVisibility* vi
 {
     if (mUnk328) {
         int count = model->GetGroupCount();
-        if (lbl_80621578)
+        if (gCycleGeometry)
             lbl_8061E978->mStadium.StepModelTags();
         for (int i = 0; i < count; ++i) {
             EAGL::Model::Group* group = model->GetGroup(i);
@@ -1894,7 +1893,7 @@ cCameraFlashes::cCameraFlashes(cTPScene* scene)
 // Lets the spectators' cameras flash for a time. Only the ballparks of the thirty teams do it.
 void cCameraFlashes::Start(int amount, float duration)
 {
-    if (fn_80075E7C(lbl_8061E978->mStadium.GetStadium()) <= 29) {
+    if (GetStadiumBallpark(lbl_8061E978->mStadium.GetStadium()) < FIRST_NEUTRAL_BALLPARK) {
         mFlashesPerFrame = amount / 2;
         mDuration = duration;
         mPlayed = 0.0f;
@@ -2457,7 +2456,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
 
     float windSpeed = 0.0f;
     float windDirection = 0.0f;
-    stadium->GetWind(windSpeed, windDirection);
+    stadium->GetBaseWind(windSpeed, windDirection);
     fn_80308FF4(flags, windSpeed);
     if (scene->mParticles)
         scene->mParticles->LoadSystems();

@@ -19,8 +19,6 @@ bool fn_802F92A4(cPitchMeter* meter);
 // Lists a pitcher's pitches and how well each is rated, and returns how many there are.
 int fn_800638F0(cBackend* game, cInGameState* state, int side, int playerID, int** pitches,
                 int** ratings);
-// The ballpark that a number belongs to. Each of the 56 has up to three.
-int fn_80075E7C(int number);
 }
 
 // The coldest and the warmest a month gets in a city, in degrees Fahrenheit.
@@ -611,7 +609,7 @@ int PlayState::GetTemperatureMask()
 // What the sky is like above this ballpark.
 int PlayState::GetCloudCoverMask()
 {
-    int ballpark = fn_80075E7C(mPitcher->mScene->mBackend->mConditions->mStadium);
+    int ballpark = GetStadiumBallpark(mPitcher->mScene->mBackend->mConditions->mStadium);
     return CloudCoverToMask(ballpark, mPitcher->mScene->mBackend->mConditions->mTimeOfDay);
 }
 

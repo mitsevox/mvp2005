@@ -55,7 +55,7 @@ void cFELineupPanel::Init()
 // Two players of the bench cannot trade places, so the buttons for it go.
 void cFELineupPanel::Unk240()
 {
-    if (mPicked > 8 && mList->GetRow() > 8) {
+    if (mPicked >= NUM_BATTERS && mList->GetRow() >= NUM_BATTERS) {
         mNavBar->Remove(2);
         mNavBar->Remove(0);
     }
@@ -224,11 +224,11 @@ void cFELineupPanel::FillList(int isNew)
     ShowPlayer();
 }
 
-// Two of the statuses keep a player out.
+// A player who is hurt or was sent out of the game cannot.
 bool cFELineupPanel::MayPlay(int rosterIndex)
 {
     int status = mGameTeam->GetPlayerStatus(rosterIndex);
-    if (status == 1 || status == 3)
+    if (status == ROSTER_INJURED || status == ROSTER_EJECTED)
         return false;
     return true;
 }
@@ -298,8 +298,8 @@ bool cFELineupPanel::IsWarningShown()
     return false;
 }
 
-// The first button trades the spots of two players or puts one of the bench into the batting order,
-// the second trades their positions in the field, and the third closes the warning.
+// Command 0 trades the spots of two players or puts one of the bench into the batting order, 1
+// trades their positions in the field, and 2 closes the warning.
 void cFELineupPanel::OnNavBar(int command, int pad)
 {
     if (IsWarningShown()) {
@@ -321,7 +321,7 @@ void cFELineupPanel::OnNavBar(int command, int pad)
             mList->SetRowSelected(mList->GetRow(), true);
             break;
         }
-        if (mPicked > 8 && selected > 8) {
+        if (mPicked >= NUM_BATTERS && selected >= NUM_BATTERS) {
             if (mPicked != selected) {
                 mList->SetRowSelected(GetRowOf(mPicked), false);
                 mPicked = -1;
@@ -331,19 +331,19 @@ void cFELineupPanel::OnNavBar(int command, int pad)
                 break;
             }
         } else if (mPicked != selected) {
-            if (mPositions[mPicked] == POSITION_PITCHER && selected > 8
-                || mPositions[selected] == POSITION_PITCHER && mPicked > 8) {
+            if (mPositions[mPicked] == POSITION_PITCHER && selected >= NUM_BATTERS
+                || mPositions[selected] == POSITION_PITCHER && mPicked >= NUM_BATTERS) {
                 ShowWarning(15345);
             } else {
                 unsigned int other = mPlayers[selected];
                 mPlayers[selected] = mPlayers[mPicked];
                 mPlayers[mPicked] = other;
-                if (mPicked <= 8 && selected <= 8) {
+                if (mPicked < NUM_BATTERS && selected < NUM_BATTERS) {
                     mGameTeam->SwapLineupSpots((unsigned char)selected, (unsigned char)mPicked);
-                } else if (mPicked <= 8 || selected <= 8) {
+                } else if (mPicked < NUM_BATTERS || selected < NUM_BATTERS) {
                     unsigned int player;
                     int position;
-                    if (mPicked <= 8) {
+                    if (mPicked < NUM_BATTERS) {
                         player = mPlayers[mPicked];
                         position = mPositions[mPicked];
                     } else {
@@ -352,16 +352,17 @@ void cFELineupPanel::OnNavBar(int command, int pad)
                     }
                     mGameTeam->AssignPosition(mGameTeam->GetRosterIndex(player), position);
                 }
-                if (mPicked <= 8 && selected <= 8 || mPicked > 8 && selected > 8) {
+                if (mPicked < NUM_BATTERS && selected < NUM_BATTERS
+                    || mPicked >= NUM_BATTERS && selected >= NUM_BATTERS) {
                     int otherPosition = mPositions[selected];
                     mPositions[selected] = mPositions[mPicked];
                     mPositions[mPicked] = otherPosition;
-                } else if (mPicked > 8) {
-                    mPositions[mPicked] =
-                        lbl_8061930C->ReadAuxiliaryIntByKey(PLAYER_POSITION, mPlayers[mPicked]);
+                } else if (mPicked >= NUM_BATTERS) {
+                    mPositions[mPicked] = lbl_8061930C->ReadAuxiliaryIntByKey(
+                        PLAYERATTRIB_PRIMARY_POSITION, mPlayers[mPicked]);
                 } else {
-                    mPositions[selected] =
-                        lbl_8061930C->ReadAuxiliaryIntByKey(PLAYER_POSITION, mPlayers[selected]);
+                    mPositions[selected] = lbl_8061930C->ReadAuxiliaryIntByKey(
+                        PLAYERATTRIB_PRIMARY_POSITION, mPlayers[selected]);
                 }
             }
         }
@@ -383,7 +384,7 @@ void cFELineupPanel::OnNavBar(int command, int pad)
             break;
         }
         if (mPicked != selected) {
-            if (mPicked > 8 || selected > 8) {
+            if (mPicked >= NUM_BATTERS || selected >= NUM_BATTERS) {
                 OnNavBar(0, 0);
                 break;
             }

@@ -15,8 +15,6 @@
 #include "common/frontend/screens/fecontrollerselect.h"
 
 void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
-// Gives the user of a controller a profile; -1 takes it away.
-extern "C" void fn_8007DA8C(cDatabaseTableManager* manager, int controller, int row);
 
 // Gives each side its four panels.
 cFEHrdPlaySelect::cFEHrdPlaySelect(const char* name, bool visible, bool enabled, int x, int y,
@@ -65,8 +63,8 @@ void cFEHrdPlaySelect::OnEnter()
         && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
         cDatabaseTableManager* manager = lbl_8061930C;
         for (int i = 0; i < 4; ++i)
-            fn_8007DA8C(manager, i, -1);
-        fn_8007DA8C(manager, mHomePanels.GetController(), manager->GetSelectedStoredRow());
+            manager->SetControllerProfile(i, -1);
+        manager->SetControllerProfile(mHomePanels.GetController(), manager->GetSelectedStoredRow());
     }
     cFEMoviePlayer::Get()->Pause(1, 1);
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
@@ -97,8 +95,9 @@ void cFEHrdPlaySelect::OnEnter()
     mHomePanels.GoToFirst();
 }
 
-// The bar offers to go on only while no jersey is locked. A profile is for a side with a user, and
-// nothing works without one.
+// The bar offers to go on only while no jersey is locked. The buttons for a profile and for a
+// random pick go while the only user has the popup for the profiles open, and every button but the
+// one back goes when no side has a user.
 void cFEHrdPlaySelect::Update()
 {
     cFETwoTeamScreen::Update();

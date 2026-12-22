@@ -62,7 +62,7 @@ public:
 
 protected:
     int mIsAllowed; // 0 while what shows is locked
-    int mController;
+    int mController; // who has the panel: 5 is the computer and -1 is nobody
     int mIsHome;
     cFEScreen* mScreen;
     unsigned int mTeam;

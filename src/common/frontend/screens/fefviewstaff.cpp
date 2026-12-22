@@ -32,7 +32,7 @@ cFEFViewStaff::cFEFViewStaff(const char* name, bool visible, bool enabled, int x
     mStaffContract = 0;
     mBlackBar = 0;
     mUnk174 = 0;
-    for (eStaffPosition position = STAFF_MANAGER; position < STAFF_POSITION_COUNT; ++position)
+    for (eStaffPosition position = STAFF_MLB_MANAGER; position < STAFF_POSITION_COUNT; ++position)
         mStaffIds[position] = 0;
 }
 
@@ -143,23 +143,23 @@ void cFEFViewStaff::SetEnabled(bool enabled) {
 eStaffPosition cFEFViewStaff::GetSelectedPosition() {
     switch (mCell->GetRow()) {
     case 0:
-        return STAFF_MANAGER;
+        return STAFF_MLB_MANAGER;
     case 1:
-        return STAFF_MANAGER_2;
+        return STAFF_MINORS_MANAGER;
     case 2:
-        return STAFF_HITTING_COACH;
+        return STAFF_MLB_HITTINGCOACH;
     case 3:
-        return STAFF_HITTING_COACH_2;
+        return STAFF_MINORS_HITTINGCOACH;
     case 4:
-        return STAFF_PITCHING_COACH;
+        return STAFF_MLB_PITCHINGCOACH;
     case 5:
-        return STAFF_PITCHING_COACH_2;
+        return STAFF_MINORS_PITCHINGCOACH;
     case 6:
-        return STAFF_SCOUT;
+        return STAFF_MLB_SCOUT;
     case 7:
-        return STAFF_SCOUT_2;
+        return STAFF_MINORS_SCOUT;
     case 8:
-        return STAFF_SCOUT_3;
+        return STAFF_AMATEUR_SCOUT;
     case 9:
         return STAFF_TRAINER;
     }
@@ -222,7 +222,7 @@ void cFEFViewStaff::WaitForNextStage() {
 }
 
 // The days are over: goes back to the off-season.
-void cFEFViewStaff::OnSimulationDone(int unused1, int unused2) {
+void cFEFViewStaff::OnSimulationDone(int cancelled, int value) {
     cFEFViewStaff* screen = (cFEFViewStaff*)cFEManager::Get()->GetScreen("FVIEWSTAFF");
     cFEScreenName name;
     name = "OS_BACK";

@@ -1,14 +1,12 @@
 #include "common/frontend/screens/fefstaffcontract.h"
 
 #include "common/database/databaselocale.h"
+#include "common/database/staff.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "realcore/realstd/ustr.h"
-
-// The kind of work that belongs to a position of the staff.
-extern "C" int fn_8008FD78(int position);
 
 // Has no state of its own.
 cFEFStaffContract::cFEFStaffContract(const char* name, bool visible, bool enabled, int x, int y,
@@ -104,7 +102,7 @@ void cFEFStaffContract::GoBack() {
 void cFEFStaffContract::AskToRelease() {
     unsigned short text[256];
     unsigned short name[64];
-    FormatPersonName(name, fn_8008FD78(mUnk13C), mUnk138, 1);
+    FormatPersonName(name, GetStaffKind(mUnk13C), mUnk138, 1);
     USTR_substitute(text, lbl_8061977C->GetText(6727), name);
     mPopup->Set(this, Unk804CA12C, cFEPopup::MayAlwaysStay, text, 2, -1, 1,
                 lbl_8061977C->GetText(1001), lbl_8061977C->GetText(1000), 0, 0, 0, 0);
@@ -124,7 +122,9 @@ int cFEFStaffContract::GetSelectedButton() {
         return 1;
     if (group->Find("RESIGNPLAYERST", true))
         return 4;
-    group->Find("RELEASEPLAYERST", true);
+    // The last button is what is left, whether or not it is found.
+    if (group->Find("RELEASEPLAYERST", true))
+        return 5;
     return 5;
 }
 

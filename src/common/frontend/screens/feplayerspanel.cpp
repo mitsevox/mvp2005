@@ -144,8 +144,8 @@ bool cFEPlayersPanel::OnNext2Released(int pad)
     return true;
 }
 
-// In a minigame the titles over the list are only for a franchise, and the arrows between them only
-// for a side that has a user.
+// In a minigame the home run title over the list is only for a franchise, and the strikeouts title
+// never shows. The arrows are for a franchise that bats too, on a side that has a user.
 void cFEPlayersPanel::Update()
 {
     cFEPanel::Update();

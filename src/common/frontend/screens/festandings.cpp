@@ -25,8 +25,8 @@ cFEStandings::cFEStandings(const char* name, bool visible, bool enabled, int x, 
     mUnk15C = 0;
 }
 
-// Shows the standings. In a dynasty the teams can be turned through; otherwise only the season's
-// table is there.
+// Shows the standings. The stamp FE_STAMP_STANDINGS_FRANCHISE has a table that the teams can be
+// turned through; every other stamp has the one that stays as it is.
 void cFEStandings::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFESettings* settings = cFESettings::Get();

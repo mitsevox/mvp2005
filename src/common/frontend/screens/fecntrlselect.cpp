@@ -8,8 +8,6 @@
 #include "unk/audio.h"
 
 int CheckControllerAvailable(int slot, int checkMode);
-extern "C" int fn_8007DA34(const cDatabaseTableManager* manager, int user);
-void fn_8007DA8C(cDatabaseTableManager* database, int slot, int row);
 
 // The places are read from the layout when the screen is set up.
 cFECntrlSelect::cFECntrlSelect(const char* name, bool visible, bool enabled, int x, int y,
@@ -303,8 +301,8 @@ void cFECntrlSelect::Update() {
             label->SetX(mControllers[i].mLabelX);
             label->SetY(mControllers[i].mLabelY);
             SetSide(i, -1);
-            if (fn_8007DA34(lbl_8061930C, i) != -1)
-                fn_8007DA8C(lbl_8061930C, i, -1);
+            if (lbl_8061930C->GetControllerProfile(i) != -1)
+                lbl_8061930C->SetControllerProfile(i, -1);
         }
     }
 }

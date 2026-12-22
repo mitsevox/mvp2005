@@ -12,11 +12,6 @@
 #include "common/frontend/screens/feuserprofpopup.h"
 #include "unk/audio.h"
 
-// The profile of the user of a controller.
-extern "C" int fn_8007DA34(const cDatabaseTableManager* manager, int controller);
-// Gives the user of a controller a profile; -1 takes it away.
-extern "C" void fn_8007DA8C(cDatabaseTableManager* manager, int controller, int row);
-
 int CheckControllerAvailable(int slot, int checkMode);
 
 // The names of the screens that come after a screen and before it.
@@ -161,7 +156,8 @@ void cFETwoTeamScreen::GoBack()
     cFEManager::Get()->GoToScreen(name.mText, this);
 }
 
-// Ends the game when a controller of a side was pulled out, and keeps the panels up to date.
+// Keeps the panels up to date. Where the user cannot switch sides, a side whose controller was
+// pulled out is not ready any more, loses its profile and starts at its first panel again.
 void cFETwoTeamScreen::Update()
 {
     cFEPanelScreen::Update();
@@ -385,7 +381,7 @@ void cFETwoTeamScreen::OnGridMove(cFEGridGroup* grid)
 bool cFETwoTeamScreen::Unk248(cFEElement* element)
 {
     mHomePanels.GetCurrent()->Unk248(element);
-    mAwayPanels.GetCurrent()->Unk248(element);
+    return mAwayPanels.GetCurrent()->Unk248(element);
 }
 
 // The pointer does nothing.
@@ -491,7 +487,8 @@ bool cFETwoTeamScreen::IsPlayerInfoShown(int side)
     return false;
 }
 
-// A side whose controller went away goes back to its first panel.
+// Gives the sides the controllers that the bar has for them now. When one went away, the sign and
+// the profile of the other side are cleared.
 void cFETwoTeamScreen::UpdateControllers()
 {
     if (mControllerSelect && !AreControllersStored()) {
@@ -506,7 +503,7 @@ void cFETwoTeamScreen::UpdateControllers()
     }
 }
 
-// Closes the side on the bar with the controllers, so that the controller there stays.
+// Closes the side on the bar with the controllers.
 void cFETwoTeamScreen::LockController(int side)
 {
     mControllerSelect->SetSideOpen(side == TEAM_AWAY, false);
@@ -532,9 +529,9 @@ void cFETwoTeamScreen::OnExtraClosed(int id, int isHome, bool confirmed)
 void cFETwoTeamScreen::ClearProfile(int side)
 {
     if (side == TEAM_AWAY)
-        fn_8007DA8C(lbl_8061930C, mAwayPanels.GetController(), -1);
+        lbl_8061930C->SetControllerProfile(mAwayPanels.GetController(), -1);
     else
-        fn_8007DA8C(lbl_8061930C, mHomePanels.GetController(), -1);
+        lbl_8061930C->SetControllerProfile(mHomePanels.GetController(), -1);
 }
 
 // Shows the name, or a text when there is no profile, and a mark when it was not saved.
@@ -546,11 +543,11 @@ void cFETwoTeamScreen::ShowProfile(int side, int usesTeam)
     if (side == TEAM_HOME) {
         name = GetPath("HOMETEAM/USERNAME")->AsText();
         mark = FindPath("HOMETEAM/PROFDIRTY");
-        profile = fn_8007DA34(lbl_8061930C, mHomePanels.GetController());
+        profile = lbl_8061930C->GetControllerProfile(mHomePanels.GetController());
     } else {
         name = GetPath("AWAYTEAM/USERNAME")->AsText();
         mark = FindPath("AWAYTEAM/PROFDIRTY");
-        profile = fn_8007DA34(lbl_8061930C, mAwayPanels.GetController());
+        profile = lbl_8061930C->GetControllerProfile(mAwayPanels.GetController());
     }
     if (profile != -1) {
         unsigned short text[12];

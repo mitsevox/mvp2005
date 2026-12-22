@@ -13,7 +13,7 @@ extern const int lbl_80621A88[10];
 
 // Starts on no club.
 cOrganizationWalk::cOrganizationWalk() {
-    mLevel = 35;
+    mLevel = 35; // no level: Start and GetNext set one
     mMajorTeam = 0;
 }
 

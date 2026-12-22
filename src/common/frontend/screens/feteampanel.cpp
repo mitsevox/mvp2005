@@ -16,10 +16,6 @@
 void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
 unsigned int HashTableKey(const char* name);
 
-// The codes of the clubs the minigames start with, for the home side and for the visitors.
-extern const char* lbl_80622810;
-extern const char* lbl_80622814;
-
 // Starts without the parts of the layout.
 cFETeamPanel::cFETeamPanel(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)
@@ -71,7 +67,7 @@ void cFETeamPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
             if (cFESettings::Get()->IsHomeRunDerby() == 1
                 || cFESettings::Get()->IsPitcherShowdown() == 1
                 || cFESettings::Get()->IsBatterPitcherDuel() == 1)
-                mTeam = HashTableKey(lbl_80622810);
+                mTeam = HashTableKey(gAmericanLeagueName);
             else
                 mTeam = cFESettings::GetDefaultHomeTeamKey();
         }
@@ -96,7 +92,7 @@ void cFETeamPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
             if (cFESettings::Get()->IsHomeRunDerby() == 1
                 || cFESettings::Get()->IsPitcherShowdown() == 1
                 || cFESettings::Get()->IsBatterPitcherDuel() == 1)
-                mTeam = HashTableKey(lbl_80622814);
+                mTeam = HashTableKey(gNationalLeagueName);
             else
                 mTeam = cFESettings::GetDefaultAwayTeamKey();
         }
@@ -169,7 +165,7 @@ void cFETeamPanel::UpdateRatings()
 {
     unsigned int team = GetSelectedTeam();
     DatabaseTeamRatings ratings;
-    fn_8055AC44(&ratings, fn_80078A38(lbl_8061930C, team));
+    fn_8055AC44(&ratings, lbl_8061930C->GetTeamLevel(team));
     ShowTeamRatings(mRatings, &ratings, team, 1);
 }
 
@@ -226,13 +222,13 @@ void cFETeamPanel::UpdateLeagueArrows()
         return;
     }
     unsigned int team = GetSelectedTeam();
-    unsigned int organization = fn_80075948(lbl_8061930C, team);
+    unsigned int organization = lbl_8061930C->GetOrganization(team);
     if (mController == 5 || mController == -1) {
         mLeagueSpin->SetEnabled(false);
         return;
     }
     if (!mCanChangeLeague || !mCanChangeTeam
-        || !lbl_8061930C->ReadPayloadValueByKey(14, organization)) {
+        || !lbl_8061930C->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
         mLeagueSpin->SetEnabled(false);
         mLeagueSpin->SetArrowsVisible(false);
         return;
@@ -338,8 +334,8 @@ bool cFETeamPanel::OnPrevious(int pad)
     if ((!cFESettings::Get()->IsFranchise() || cFESettings::Get()->IsMiniGame()) && mCanChangeTeam
         && mCanChangeLeague) {
         cDatabaseTableManager* manager = lbl_8061930C;
-        unsigned int organization = fn_80075948(manager, GetSelectedTeam());
-        if (manager->ReadPayloadValueByKey(14, organization)) {
+        unsigned int organization = manager->GetOrganization(GetSelectedTeam());
+        if (manager->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
             mLeagueSpin->OnPrevious(true);
             SelectLeague(mLeagueSpin->Get("LEAGUE", true)->AsTextList()->GetIndex());
             SelectTeam(GetAffiliate(
@@ -355,8 +351,8 @@ bool cFETeamPanel::OnPreviousReleased(int pad)
     if ((!cFESettings::Get()->IsFranchise() || cFESettings::Get()->IsMiniGame()) && mCanChangeTeam
         && mCanChangeLeague) {
         cDatabaseTableManager* manager = lbl_8061930C;
-        unsigned int organization = fn_80075948(manager, GetSelectedTeam());
-        if (manager->ReadPayloadValueByKey(14, organization)) {
+        unsigned int organization = manager->GetOrganization(GetSelectedTeam());
+        if (manager->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
             mLeagueSpin->OnPreviousReleased();
             SelectLeague(mLeagueSpin->Get("LEAGUE", true)->AsTextList()->GetIndex());
             SelectTeam(GetAffiliate(
@@ -372,8 +368,8 @@ bool cFETeamPanel::OnNext(int pad)
     if ((!cFESettings::Get()->IsFranchise() || cFESettings::Get()->IsMiniGame()) && mCanChangeTeam
         && mCanChangeLeague) {
         cDatabaseTableManager* manager = lbl_8061930C;
-        unsigned int organization = fn_80075948(manager, GetSelectedTeam());
-        if (manager->ReadPayloadValueByKey(14, organization)) {
+        unsigned int organization = manager->GetOrganization(GetSelectedTeam());
+        if (manager->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
             mLeagueSpin->OnNext(true);
             SelectLeague(mLeagueSpin->Get("LEAGUE", true)->AsTextList()->GetIndex());
             SelectTeam(GetAffiliate(
@@ -389,8 +385,8 @@ bool cFETeamPanel::OnNextReleased(int pad)
     if ((!cFESettings::Get()->IsFranchise() || cFESettings::Get()->IsMiniGame()) && mCanChangeTeam
         && mCanChangeLeague) {
         cDatabaseTableManager* manager = lbl_8061930C;
-        unsigned int organization = fn_80075948(manager, GetSelectedTeam());
-        if (manager->ReadPayloadValueByKey(14, organization)) {
+        unsigned int organization = manager->GetOrganization(GetSelectedTeam());
+        if (manager->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
             mLeagueSpin->OnNextReleased();
             SelectLeague(mLeagueSpin->Get("LEAGUE", true)->AsTextList()->GetIndex());
             SelectTeam(GetAffiliate(
@@ -413,7 +409,7 @@ void cFETeamPanel::SelectLeague(int league)
     mGradient->SetLeague(league, false);
 }
 
-// The club stays when a profile was picked.
+// Nothing to do: the screen itself sets the club that a picked profile likes.
 void cFETeamPanel::Refresh()
 {
 }

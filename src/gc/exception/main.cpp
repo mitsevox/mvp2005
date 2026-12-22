@@ -34,7 +34,7 @@
 #include "realcore/realsystem/inittmr.h"
 #include "unk/audio.h"
 #include "unk/beastscalability.h"
-#include "unk/debugmenu.h"
+#include "unk/debugpages.h"
 #include "unk/debugtext.h"
 #include "unk/gamesounds.h"
 #include "unk/movieplayer.h"
@@ -109,17 +109,7 @@ void StartResetPolling();
 void fn_802D3804();
 void fn_802D75D4(cCameraView* view);
 void fn_802D7AC4(int port, int player);
-unsigned int fn_800734D4(cDatabaseTableManager* manager, unsigned int sections);
-void fn_80071F00();
-void fn_80071F48();
-void fn_80072B98(cDatabaseTableManager* manager);
-void fn_80072B60(cDatabaseTableManager* manager);
 void REAL_addexit(void (*callback)());
-void fn_80337598();
-void fn_80070E38();
-void fn_80070E80();
-void fn_8007295C(cDatabaseTableManager* manager);
-void fn_800766B8(cDatabaseTableManager* manager, int unk);
 void fn_80322450();
 void fn_803224C8();
 void fn_80329988();
@@ -133,29 +123,27 @@ void EnsureRenderClientPool(int alternate);
 void RegisterAnimationEvents();
 void RegisterAnimationRecords();
 int QueryControllerManagerStatus(int* status);
-
-// The parts of the database that a game has no use for, a bit each.
-static const unsigned int kMenuSections = 0x3531311;
+void ReadHeadLooks();
 
 static const int kMainHeapSize = 0x181BE0;
 
 extern char* lbl_806EF9C0;
 extern unsigned int g_nDvdDiscSize;
 extern unsigned char lbl_8068A3CC[0x1000];
-extern int lbl_8061B88C;
+extern bool gDrawFPSCounter;
 extern const char* lbl_8061B9A8;
 extern int lbl_8061B988;
 extern int lbl_8061B9AC;
-extern int lbl_8061BE30;
+extern bool gDisableJumbotronContent;
 extern int gDisableCheckSwings;
-extern int lbl_80620338;
-extern int lbl_8062033C;
-extern int lbl_80620340;
-extern int lbl_80621548;
+extern bool gDisplaySwingLines;
+extern bool gDisplayCheckSwingLines;
+extern bool gDisplayBatBallContactLines;
+extern bool gDisplayStadiumMarkers;
 extern unsigned int lbl_8061B9B0;
 extern char* lbl_8061B9B4;
 extern int lbl_8061B9A4;
-extern int lbl_8061B994;
+extern int gRandomSeed;
 extern int lbl_8061B990;
 extern int lbl_8061FF3C;
 extern int lbl_806221E0;
@@ -164,9 +152,9 @@ extern cCollisionResource* lbl_8068DA4C;
 extern cLevelOfDetail* lbl_8068F1F8;
 extern cControllerSystem* lbl_8061B984;
 extern int lbl_8061B9B8;
-extern int gReloadCurrentPlayOnRestart;
+extern bool gReloadCurrentPlayOnRestart;
 extern int lbl_8061FE20;
-extern int lbl_8061D45C;
+extern bool gOrbitCamera;
 extern const char* lbl_80620150;
 extern cGameLoop* lbl_80624270;
 
@@ -183,11 +171,11 @@ inline unsigned int GetRandomSeed()
 void CreateGameSystems()
 {
     ReadPadBackendWord();
-    fn_80071F00();
+    cDatabaseTableManager::Create();
     InitializeDatabaseLocaleResources();
-    fn_8007295C(lbl_8061930C);
-    fn_800766B8(lbl_8061930C, 0);
-    fn_80070E38();
+    lbl_8061930C->LoadRosters();
+    lbl_8061930C->LoadSchedule(kTeamLevelMajor);
+    cGameSettingsStore::Create();
     cSeason::Create();
     gGameLoop = new ((cMemHeap*)0) cGameLoop;
     lbl_8061E978 = new ((cMemHeap*)0) cAssetManager;
@@ -223,9 +211,9 @@ void DestroyGameSystems()
     DELETE_AND_CLEAR(lbl_80620140);
     cRenderManager::Destroy();
     cSeason::Destroy();
-    fn_80070E80();
+    cGameSettingsStore::Destroy();
     ShutdownDatabaseLocaleResources();
-    fn_80071F48();
+    cDatabaseTableManager::Destroy();
     DELETE_AND_CLEAR(gGameLoop);
 }
 
@@ -242,8 +230,8 @@ void CreateMainHeap()
 // the whole program needs behind the first loading picture.
 void InitializeSystem(int argc, char** argv)
 {
-    int unkB88C = lbl_8061B88C;
-    lbl_8061B88C = 0;
+    bool drawFPSCounter = gDrawFPSCounter;
+    gDrawFPSCounter = false;
     g_nDvdDiscSize = 0x80000000;
     OSInit();
     DVDInit();
@@ -282,7 +270,7 @@ void InitializeSystem(int argc, char** argv)
     FILESYS_init(32, 0x800, 48);
     GetResourceMemoryPools();
     CreateMainHeap();
-    lbl_8061B88C = unkB88C;
+    gDrawFPSCounter = drawFPSCounter;
     fn_8033E958("Beast memory initialized\n");
     fn_8033E958("total free mem: %d\n", MEM_totalunused(0));
     SetMemoryTags(95, 50, 60, 70, 110);
@@ -322,13 +310,13 @@ void InitializeSystem(int argc, char** argv)
     lbl_8061FEDC->ShowBootScreen();
 
     fn_8033E958("About to instantiate singletons!\n");
-    lbl_80621548 = ini->GetInt("display_stadium_markers", 0);
-    lbl_80620334 = ini->GetInt("display_batting_swing_calcs", 0);
-    lbl_80620338 = ini->GetInt("display_batting_swing_lines", 0);
-    lbl_8062033C = ini->GetInt("display_batting_check_swing_lines", 0);
-    lbl_80620340 = ini->GetInt("display_batting_bat_ball_contact_lines", 0);
+    gDisplayStadiumMarkers = ini->GetInt("display_stadium_markers", 0);
+    gDisplaySwingCalcs = ini->GetInt("display_batting_swing_calcs", 0);
+    gDisplaySwingLines = ini->GetInt("display_batting_swing_lines", 0);
+    gDisplayCheckSwingLines = ini->GetInt("display_batting_check_swing_lines", 0);
+    gDisplayBatBallContactLines = ini->GetInt("display_batting_bat_ball_contact_lines", 0);
     gDisableCheckSwings = ini->GetInt("disable_check_swings", 0);
-    lbl_8061BE30 = 1;
+    gDisableJumbotronContent = true;
     AudioSystem::Get();
     DVDChangeDir("DATA");
     lbl_8061FEDC->mLoadingBar = 2;
@@ -362,19 +350,19 @@ void InitializeNewGame()
 // Moves what a game has no use for out of the database into one block, and closes the database.
 void SaveMenuDatabase()
 {
-    lbl_8061B9B0 = fn_800734D4(lbl_8061930C, kMenuSections);
+    lbl_8061B9B0 = lbl_8061930C->GetTransferSize(MENU_SECTIONS);
     lbl_8061B9B4 = new ((cMemHeap*)(GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x500)) char[lbl_8061B9B0];
     DatabaseBufferWriter writer;
-    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, kMenuSections, 0, writer);
-    fn_80071F48();
+    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, writer);
+    cDatabaseTableManager::Destroy();
 }
 
 // Opens the database again and puts back what SaveMenuDatabase kept.
 void RestoreMenuDatabase()
 {
-    fn_80071F00();
+    cDatabaseTableManager::Create();
     DatabaseBufferReader reader;
-    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, kMenuSections, 0, reader);
+    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, reader);
     cSeason::Get()->ResetCalendar();
     delete[] lbl_8061B9B4;
     lbl_8061B9B4 = 0;
@@ -390,7 +378,7 @@ void EnterFrontendMode()
 // A game is about to be loaded, and needs the memory.
 void EnterGameMode()
 {
-    fn_80072B98(lbl_8061930C);
+    lbl_8061930C->CloseStaffTables();
     SaveMenuDatabase();
     cFEManager::Get()->SetInGame(1);
 }
@@ -451,14 +439,14 @@ void RunFrontend()
     fn_8033E958("  Referencing INI file for the first time.\n");
     fn_8033E958("  Run Frontend...\n");
     if (lbl_80621580->GetInt("use_ini_seed", 0))
-        lbl_8061B994 = lbl_80621580->GetInt("random_seed_to_use", 0);
+        gRandomSeed = lbl_80621580->GetInt("random_seed_to_use", 0);
     else
-        lbl_8061B994 = GetRandomSeed();
-    srand(lbl_8061B994);
+        gRandomSeed = GetRandomSeed();
+    srand(gRandomSeed);
     fn_8033E958("  Enter normal frontend.\n");
-    fn_80072B60(lbl_8061930C);
+    lbl_8061930C->OpenStaffTables();
     if (gDebugEnabled)
-        fn_80337598();
+        ReadHeadLooks();
 
     if (lbl_8061B9A4) {
         while (lbl_8061FF3C + 240 > TIMER_getticks()) {
@@ -632,7 +620,7 @@ int StartGame()
         return 0;
     cSkillTunables::CacheProfiles();
     CreateScenes(setup, lbl_806192E0->mGames[1]);
-    if (lbl_8061D45C)
+    if (gOrbitCamera)
         gFirstGameLoop->GetScene(0)->GetLayerCamera(1)->RequestNamedCamera(1, "HeadViewer");
     gGameLoop->mPaused = 0;
     EnableControllerRumble();

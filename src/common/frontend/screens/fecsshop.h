@@ -32,7 +32,7 @@ public:
     virtual void FillGrid() = 0;
     // Writes one thing about an item into a cell.
     virtual void ShowCell(int what, cFEGridGroup* grid, int row, int column, int item);
-    // Dims the rows that the owner can neither buy nor sell.
+    // Dims the rows that the owner cannot afford, and marks those with nothing left to buy.
     virtual void UpdateRows();
     // The bar has a button to buy and one to sell when that is possible.
     virtual void UpdateNavBar();

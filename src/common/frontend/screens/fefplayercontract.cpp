@@ -7,9 +7,6 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fetext.h"
 
-// Releases a player from the team.
-extern "C" void fn_80079564(cDatabaseTableManager* manager, unsigned int player, int);
-
 extern const int gInterestTexts[];
 
 // Has no state of its own.
@@ -105,7 +102,7 @@ void cFEFPlayerContract::GoBack() {
 // Releases the player and says so. The screen is brought up to date behind the message and takes no
 // input until it is closed.
 void cFEFPlayerContract::ReleasePlayer() {
-    fn_80079564(lbl_8061930C, mUnk138, 0);
+    lbl_8061930C->ReleasePlayer(mUnk138, 0);
     mPopup->Set(this, Unk80476C24, cFEPopup::MayAlwaysStay, 7260, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
     Unk804766FC();
     Unk80476258();
@@ -144,7 +141,9 @@ int cFEFPlayerContract::GetSelectedButton() {
         return 3;
     if (group->Find("RESIGNPLAYERST", true))
         return 4;
-    group->Find("RELEASEPLAYERST", true);
+    // The last button is what is left, whether or not it is found.
+    if (group->Find("RELEASEPLAYERST", true))
+        return 5;
     return 5;
 }
 

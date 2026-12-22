@@ -199,7 +199,7 @@ void cFECsPriceList::ShowSales(int item)
         }
         if (mPage == PAGE_OPPONENT_GAMES) {
             PackedCalendarDate date =
-                fn_80329FA0(lbl_8061930C->GetPairedRowSortKey(mLedger->GetGame(games[row - 1]), 0));
+                fn_80329FA0(lbl_8061930C->GetGameDay(mLedger->GetGame(games[row - 1]), 0));
             FormatDate(&date, text, FEDATE_SHORT);
             grid->SetCellText(row, 0, text, FEELEMENT_TEXT);
         }
@@ -227,8 +227,8 @@ void cFECsPriceList::ShowMonth(int item)
     cFEGroup* group = mPages->Get("LASTSEVEN", true)->AsGroup();
     int game = mLedger->GetLastGame();
     while (game >= 0
-           && lbl_8061930C->GetPairedRowBoundaryKey()
-                      - lbl_8061930C->GetPairedRowSortKey(mLedger->GetGame(game), 0)
+           && lbl_8061930C->GetCurrentDay()
+                      - lbl_8061930C->GetGameDay(mLedger->GetGame(game), 0)
                   <= 30)
         --game;
     int count = mLedger->GetLastGame() - game;
@@ -304,7 +304,7 @@ void cFECsPriceList::ShowSalesGraph(int item)
             mGraph.SetBar(0, i, sold);
             mGraph.SetBar(1, i, average);
             PackedCalendarDate date =
-                fn_80329FA0(lbl_8061930C->GetPairedRowSortKey(mLedger->GetGame(games[i]), 0));
+                fn_80329FA0(lbl_8061930C->GetGameDay(mLedger->GetGame(games[i]), 0));
             if (mLedger->GetSale(GetAccount(), item, games[i])->mAvailable > 0) {
                 unsigned short money[52];
                 unsigned short day[52];
@@ -529,12 +529,12 @@ bool cFECsPriceList::OnPreviousReleased(int pad)
     return true;
 }
 
-// Only an owner's season has a next home game. A season of any other kind has none here.
+// The next home game of the club. Only the season of a franchise has one here.
 int cFECsPriceList::GetNextGame()
 {
     int game = 0;
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-    if (cFESettings::Get()->IsFranchise() == true)
+    if (cFESettings::Get()->IsFranchise() == 1)
         game = calendar->FindGame(0, kSearchForward, kGameNotPlayed, 0, GetTeam(), kOpponentAny,
                                   TEAM_HOME, 0, kNoDivision);
     else
@@ -584,13 +584,7 @@ int cFECsPriceList::GetGames(int* games, unsigned int opponent, int count, bool 
 {
     int found = 0;
     if (opponent == 0) {
-        if (count > mLedger->GetGameCount()) {
-            found = mLedger->GetGameCount();
-        } else {
-            found = count;
-            if (found < 0)
-                found = 0;
-        }
+        found = CLAMP(count, 0, mLedger->GetGameCount());
         games[0] = mLedger->GetLastGame();
         for (int i = 1; i < found; i++)
             games[i] = games[i - 1] - 1;

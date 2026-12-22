@@ -22,6 +22,9 @@ class	Unk802FF6B4	src/unk/scenerender.h
 class	Unk80308C74	src/unk/native_render_api.h
 class	Unk8030B000	src/unk/scenerender.h
 class	Unk8031F0C4	src/common/ai/scenes/scene.h
+class	Unk8033CAB4	src/unk/unk_80328234.cpp
+class	Unk8033CB30	src/unk/unk_80328234.cpp
+class	Unk8033CC0C	src/unk/unk_80328234.cpp
 class	Unk80353BF8	src/common/database/season.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
@@ -115,7 +118,6 @@ declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
 declared	cColliderManager::ClientSlot5	src/common/ai/scenes/sceneprivate.h
 declared	cColliderManager::Slot17	src/common/ai/scenes/sceneprivate.h
 declared	cCrowdRender::ClientSlot5	src/unk/scenerender.h
-declared	cDebugMenuDisplay::ClientSlot5	src/unk/debugmenu.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
 declared	cFECreateaplayer::Unk240	src/common/frontend/screens/fecreateaplayer.h
@@ -363,7 +365,6 @@ symbol	Unk80047218__Fi	0x80047218
 symbol	Unk800473D4__Fi	0x800473D4
 symbol	Unk8005C250__12StreamPlayeri	0x8005C250
 symbol	Unk8006A1F4__8cBackend	0x8006A1F4
-symbol	Unk8006C038__8cBackendi	0x8006C038
 symbol	Unk8006F918__15cGameConditionsi	0x8006F918
 symbol	GetUnk44__15cGameConditionsPi	0x8006F9EC
 symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
@@ -404,9 +405,6 @@ symbol	Unk3C0__12cFEGridGroup	0x800CEBB8
 symbol	Unk0A8__8cFEGroupf	0x800CF378
 symbol	Unk0D0__7cFERecti	0x800D0C84
 symbol	Unk0B8__7cFETexti	0x800D4578
-symbol	GetUnk02C__7cFEDemoP13cGameSettings	0x800DA12C
-symbol	PickRandomUnk02C__7cFEDemoP13cGameSettings	0x800DA134
-symbol	PickUnk02C__7cFEDemoP13cGameSettings	0x800DA16C
 symbol	Unk800E8C3C__16cFESeasonOverlayb	0x800E8C3C
 symbol	Unk800E8E18__16cFESeasonOverlayb	0x800E8E18
 symbol	Unk2C8__10cFEOverlayb	0x800EC2B0
@@ -800,9 +798,11 @@ symbol	Slot1__14cRenderManager	0x803239C4
 symbol	Slot2__14cRenderManager	0x803239E8
 symbol	Slot3__14cRenderManager	0x80323A0C
 symbol	Slot4__14cRenderManager	0x80323A2C
+symbol	Unk8033CB2C__11Unk8033CAB4	0x8033CB2C
 symbol	ClientSlot6__11cAnimClient	0x8033FA6C
 symbol	ClientSlot7__11cAnimClient	0x8033FAA0
 symbol	ClientSlot13__11cAnimClient	0x8033FAF4
+symbol	ClientSlot5__17cDebugMenuDisplay	0x803413B0
 symbol	Unk30__t13cPickListBase1ZUi	0x80353ECC
 symbol	Unk38__t13cPickListBase1ZUi	0x80353F24
 symbol	Unk30__t13cPickListBase1Z17cDivisionStanding	0x803543A4

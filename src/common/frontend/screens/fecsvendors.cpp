@@ -44,7 +44,7 @@ void cFECsVendors::OnEnter()
     cFECsShop::OnEnter();
 }
 
-// Five columns: the name, the price, what one costs in a year, how many there are, and what they
+// Five columns: the name, the price, how many there are, what one costs in a year, and what they
 // have cost so far.
 void cFECsVendors::FillGrid()
 {

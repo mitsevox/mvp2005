@@ -129,7 +129,7 @@ void cFEFRightBar::ShowPanel() {
 // Shows the rating of the user as an owner in words.
 void cFEFRightBar::ShowOwnerRating() {
     unsigned int team = lbl_8061930C->GetLabelRowWord(0);
-    int textId = GetFanInterestText(lbl_8061930C->ReadPayloadIntByKey(0, team));
+    int textId = GetFanInterestText(lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, team));
     Get("OWNERRATINGVAL", true)->AsText()->SetTextId(textId);
 }
 
@@ -140,7 +140,7 @@ bool cFEFRightBar::IsRegularSeason() {
 
 // Whether the option at 0x1E0 is on and the user is not in the owner mode.
 bool cFEFRightBar::Unk8048E480() {
-    return lbl_8061930C->GetSavedGameOptions()->mUnk1E0 == 1 && !IsOwner();
+    return lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1 && !IsOwner();
 }
 
 // Whether the franchise is in owner mode.

@@ -16,23 +16,23 @@
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/frontend/ingame/feshowdownscore.h"
 #include "gc/exception/gameloop.h"
+#include "unk/debugpages.h"
 #include "unk/debugtext.h"
 #include <stdio.h>
 #include <string.h>
 
 // The debug menu's own hot and cold zones for every batter, and whether they are used.
-extern int gOverrideBatterAttributes;
+extern bool gOverrideBatterAttributes;
 extern int gBatterZoneRatings[9];
 
 // The debug menu's own aim and timing for the CPU batter, each with its switch. With the timing
 // taken over the batter always swings, off by a draw between the two ends.
-extern int gDebugHitActive;
-extern int gOverrideCPUBatterTiming;
+extern bool gOverrideCPUBatterTiming;
 extern float gCPUTimingMin;
 extern float gCPUTimingMax;
-extern int gOverrideCPUBatterLRIntent;
+extern bool gOverrideCPUBatterLRIntent;
 extern float gLRIntent;
-extern int gOverrideCPUBatterUDIntent;
+extern bool gOverrideCPUBatterUDIntent;
 extern float gUDIntent;
 
 // The name the batter's tuning record is filed under.

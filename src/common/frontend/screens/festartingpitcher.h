@@ -8,8 +8,8 @@
 
 class cFEShapeList;
 
-// Each side has one panel, and a user without an opponent does both. The first button opens the
-// rotation of the club.
+// Each side has one panel, and a user without an opponent does both. In a season a button
+// of the bar opens the rotation of the club.
 class cFEStartingPitcher : public cFETwoTeamScreen {
 public:
     cFEStartingPitcher(const char* name, bool visible, bool enabled, int x, int y, int width,

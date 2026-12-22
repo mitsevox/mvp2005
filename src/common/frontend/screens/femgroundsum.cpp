@@ -54,13 +54,13 @@ void cFEMGRoundSum::KeepTotal() {
     switch (mSceneType) {
     case kSceneTypeBattingMinigame: {
         cBattingScores* scores = cOverlayManager::sManager->GetBattingScores(GetSceneAt(0));
-        lbl_806192E0->mGames[0]->mGame.mUnkC = scores->mTotal;
+        lbl_806192E0->mGames[0]->mGame.mScore = scores->mTotal;
         break;
     }
     case kSceneTypePitchingMinigame: {
         cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
         cBackend* backend = lbl_806192E0->mGames[0];
-        backend->mGame.mUnkC = handler->GetTotal();
+        backend->mGame.mScore = handler->GetTotal();
         break;
     }
     }

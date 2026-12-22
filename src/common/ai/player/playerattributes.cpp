@@ -19,10 +19,10 @@ extern const float lbl_8061DC50;
 extern "C" cBallTunables* lbl_8068BF0C;
 
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
-extern int gOverrideBatterAttributes;
-extern float lbl_8062030C;
-extern float lbl_80620310;
-extern float lbl_80620314;
+extern bool gOverrideBatterAttributes;
+extern float gOverriddenPower;
+extern float gOverriddenContact;
+extern float gOverriddenBuntingAbility;
 
 // The squared distance between a and b on the ground (x and z).
 static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b)
@@ -286,7 +286,7 @@ float cBattingRatings::GetBunting(cTPScene* scene, int team)
 {
     float bunting = 0.0f;
     if (gOverrideBatterAttributes) {
-        bunting = lbl_80620314;
+        bunting = gOverriddenBuntingAbility;
     } else {
         bunting = mBunting;
         float tuning;
@@ -306,7 +306,7 @@ float cBattingRatings::GetPower(int hand, cTPScene* scene, int team, int onPaper
 {
     float power = 0.0f;
     if (gOverrideBatterAttributes)
-        power = lbl_8062030C;
+        power = gOverriddenPower;
     else
         power = mRecords[hand].mPower;
     float familiarity = 1.0f;
@@ -334,7 +334,7 @@ float cBattingRatings::GetContact(int hand, cTPScene* scene, int team, int onPap
 {
     float contact = 0.0f;
     if (gOverrideBatterAttributes)
-        contact = lbl_80620310;
+        contact = gOverriddenContact;
     else
         contact = mRecords[hand].mContact;
     float familiarity = 1.0f;

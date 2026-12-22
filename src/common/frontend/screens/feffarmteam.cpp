@@ -135,10 +135,7 @@ void cFEFFarmTeam::OnMessageClosed(int choice, cFEMenuScreen* owner) {
 
 // Whether the player information bar is open for one of the two lists.
 int cFEFFarmTeam::IsPlayerInfoShown() {
-    int isShown = 0;
-    if (mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2())
-        isShown = 1;
-    return isShown;
+    return mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2();
 }
 
 // Goes to one of the two lists and, when the player information bar is open, to its side.

@@ -55,7 +55,7 @@ public:
     void StartOffseason();
     void StartPlayoffs();
     void ShowPlayerProgress();
-    static void OnSimulationDone(int unused, int finished);
+    static void OnSimulationDone(int cancelled, int value);
     // The question of AskToQuit has to be answered.
     static bool MayNotLeave() { return false; }
     void AskFixRoster(int team, int problem);

@@ -16,8 +16,6 @@
 
 #include <string.h>
 
-// The profile of the user of a controller.
-extern "C" int fn_8007DA34(const cDatabaseTableManager* manager, int controller);
 // Whether the user of a profile may wear the special uniform of a club.
 extern "C" int fn_800E62C4(int profile, int team);
 
@@ -307,7 +305,8 @@ bool cFEJerseyPanel::OnUp(int pad)
     if (!mIsReady) {
         mSpin->OnPrevious(true);
         const char* picture = GetPicture();
-        if (picture[3] == 'p' && !fn_800E62C4(fn_8007DA34(lbl_8061930C, mController), mTeamID))
+        if (picture[3] == 'p'
+            && !fn_800E62C4(lbl_8061930C->GetControllerProfile(mController), mTeamID))
             mSpin->SpinPrevious();
         ShowJerseyName();
     }
@@ -330,7 +329,8 @@ bool cFEJerseyPanel::OnDown(int pad)
     if (!mIsReady) {
         mSpin->OnNext(true);
         const char* picture = GetPicture();
-        if (picture[3] == 'p' && !fn_800E62C4(fn_8007DA34(lbl_8061930C, mController), mTeamID))
+        if (picture[3] == 'p'
+            && !fn_800E62C4(lbl_8061930C->GetControllerProfile(mController), mTeamID))
             mSpin->SpinNext();
         ShowJerseyName();
     }
@@ -375,7 +375,8 @@ void cFEJerseyPanel::OnSpin(cFESpinGroup* spin, bool next)
 {
     if (spin == mSpin && !mScreen->FindAnim("ENTER")->mPlaying) {
         const char* picture = GetPicture();
-        if (picture[3] == 'p' && !fn_800E62C4(fn_8007DA34(lbl_8061930C, mController), mTeamID)) {
+        if (picture[3] == 'p'
+            && !fn_800E62C4(lbl_8061930C->GetControllerProfile(mController), mTeamID)) {
             if (!next)
                 mSpin->SpinPrevious();
             else
@@ -418,7 +419,7 @@ void cFEJerseyPanel::ShowJerseyName()
     mJerseyName->SetTextId(lbl_805FCADC[name]);
 }
 
-// The first button picks one at random, but not a locked one or the one that shows.
+// Command 0 picks one at random, but not a locked one or the one that shows.
 void cFEJerseyPanel::OnNavBar(int command, int pad)
 {
     if (command == 0) {

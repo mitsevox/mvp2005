@@ -172,13 +172,13 @@ void cFEMGPauseMenu::Leave() {
                 switch (GetSceneType()) {
                 case kSceneTypeBattingMinigame: {
                     cBattingScores* scores = cOverlayManager::sManager->GetBattingScores(GetSceneAt(0));
-                    lbl_806192E0->mGames[0]->mGame.mUnkC = scores->mTotal + scores->mRoundPoints;
+                    lbl_806192E0->mGames[0]->mGame.mScore = scores->mTotal + scores->mRoundPoints;
                     break;
                 }
                 case kSceneTypePitchingMinigame: {
                     cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
                     cBackend* backend = lbl_806192E0->mGames[0];
-                    backend->mGame.mUnkC = handler->GetTotal();
+                    backend->mGame.mScore = handler->GetTotal();
                     break;
                 }
                 }

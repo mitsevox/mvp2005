@@ -31,7 +31,7 @@ extern "C" float fn_802D7F40(int controller);
 extern "C" void fn_802D7B88(int controller, float strength, int kind, int frames);
 
 // The debug setting that has every leading runner draw a pickoff. The setting's name is unknown.
-extern int lbl_8061CC00;
+extern bool gAlwaysPickoff;
 // The strikes that put a batter out.
 extern const int* lbl_8061B9C4;
 
@@ -243,7 +243,7 @@ int PickoffPlan::ChooseBase()
                     if (steps > 0)
                         chance = trailingChance;
                 }
-                if (lbl_8061CC00 == 1)
+                if (gAlwaysPickoff == true)
                     chance = 1.0f;
 #line 222
                 float roll = mOwner->mScene->RandomFloat(1.0f, __FILE__, __LINE__);

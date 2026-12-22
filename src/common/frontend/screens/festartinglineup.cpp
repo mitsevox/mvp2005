@@ -99,7 +99,7 @@ void cFEStartingLineup::OnExit()
     cFESettings::Get()->mData.SetUnk648(0);
 }
 
-// The day of the season goes on with this game.
+// A game that is simulated in front of the user goes on with these batting orders.
 void cFEStartingLineup::OnConfirm()
 {
     if (cFESettings::Get()->IsFranchise() == 1 || cFESettings::Get()->IsManagerMode() == 1)
