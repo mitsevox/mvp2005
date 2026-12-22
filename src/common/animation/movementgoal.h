@@ -20,8 +20,8 @@ public:
     void SetDirection(COORD3 direction);
     cPlayerAction* GetNextAction();
     float GetUnk38Fraction();
-    void MeasureFromStart(cPlayer* player, unsigned int animation, unsigned int event, float* time,
-                          COORD3* position, COORD3* angles, int option);
+    int MeasureFromStart(cPlayer* player, unsigned int animation, unsigned int event, float* time,
+                         COORD3* position, COORD3* angles, int option);
     int MeasureFromPlayer(cPlayer* player, unsigned int animation, unsigned int event, float* time,
                           COORD3* position, float* heading, int option);
     void FillPoints(cChooseTarget* target, int count, int* selection, COORD3* points);
@@ -66,6 +66,10 @@ public:
     void PassUnk34(int value);
     void PassUnk38(int value);
     void PassUnk40(int value);
+    void PassUnk54(int value);
+    void PassUnk98(cPlayer* player);
+    void PassFlag12(int value);
+    void PassFlag13(int value);
     void PassUseUnk7C(int value);
     void PassUnk7C(float value);
     void SetUnk34(int value) { mUnk34 = value; }
@@ -145,7 +149,7 @@ public:
     float mUnk84;        // 0x84: movement measure used in request comparison
     float mUnk88;        // 0x88: initially 0
     char mPad8C[0xC];   // 0x8C: remaining movement state
-    int mUnk98;          // 0x98: initially 0
+    cPlayer* mUnk98;     // 0x98: the player a fielder moves with, 0 at first
     char mPad9C[0xBC];  // 0x9C: remaining movement state
     float mUnk158;       // 0x158: initially 0
     float mUnk15C;       // 0x15C: initially 0
@@ -184,6 +188,10 @@ private:
 inline void cMovementRequest::PassUnk34(int value) { mMovement->mUnk34 = value; }
 inline void cMovementRequest::PassUnk38(int value) { mMovement->mUnk38 = value; }
 inline void cMovementRequest::PassUnk40(int value) { mMovement->mUnk40 = value; }
+inline void cMovementRequest::PassUnk54(int value) { mMovement->mUnk54 = value; }
+inline void cMovementRequest::PassUnk98(cPlayer* player) { mMovement->mUnk98 = player; }
+inline void cMovementRequest::PassFlag12(int value) { mMovement->mFlag12 = value; }
+inline void cMovementRequest::PassFlag13(int value) { mMovement->mFlag13 = value; }
 inline void cMovementRequest::PassUseUnk7C(int value) { mMovement->mUseUnk7C = value; }
 inline void cMovementRequest::PassUnk7C(float value) { mMovement->mUnk7C = value; }
 

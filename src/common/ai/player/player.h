@@ -1149,7 +1149,7 @@ public:
     int PredictEvent(float* time, COORD3* hips, COORD3* position, float* heading);
     int PredictEvent(int event, float* time, COORD3* hips, COORD3* position, float* heading);
     int IsSliding(int* mode);
-    int IsFinished(cPlayer* player, int);
+    int IsFinished(cPlayer* player, cChooseTarget* target);
 
     // Prepare the action for a kind of goal and return the goal.
     void Start(int kind) {
