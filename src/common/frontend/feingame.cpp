@@ -1,7 +1,9 @@
 #include "common/frontend/feingame.h"
 
 #include "common/ai/scenes/scenestates.h"
+#include "common/ai/team/defstrategymgr.h"
 #include "common/ai/team/defsubstitutionmgr.h"
+#include "common/ai/team/offsubstitutionmgr.h"
 #include "common/ai/team/offstrategymgr.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
@@ -24,8 +26,6 @@
 
 // The letters of a position, such as "SS".
 extern "C" const char* fn_800E5E4C(int position);
-// Whether the batter whom a club faces bats left-handed.
-extern "C" int fn_801B5AD0(cDefStrategyMgr* strategy, int side);
 
 static int FindPitcherWith(int stat, cInGameTeam* team, int* playerID);
 static int CountPlayersLeft(cTPScene* scene, int side, int pitchers);
@@ -539,7 +539,7 @@ bool AreRunnersOn() {
 
 // The defence knows whom it plays against.
 int IsBatterLeftHanded() {
-    return fn_801B5AD0(GetSceneAt(0)->mUnk700->mDefStrategy, 2);
+    return GetSceneAt(0)->mUnk700->mDefStrategy->IsOpposingBatterLeftHanded(2);
 }
 
 // The pitcher who gets the save.
