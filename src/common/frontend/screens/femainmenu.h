@@ -29,6 +29,8 @@ public:
     virtual void GetNextScreen(char* name);
     virtual void Unk290();
 
+    void Unk804DEA24();
+
 private:
     char mPad134[0x28]; // Not read yet.
 };

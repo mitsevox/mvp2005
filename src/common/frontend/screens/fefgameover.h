@@ -5,7 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
-// The end of a franchise. The only way on is ADVANCE. In progress.
+// The end of a franchise. The only way on is ADVANCE.
 class cFEFGameOver : public cFEMenuScreen {
 public:
     cFEFGameOver(const char* name, bool visible, bool enabled, int x, int y, int width, int height,

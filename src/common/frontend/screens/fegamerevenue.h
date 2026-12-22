@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 
 // What the owner earned with one game. In progress.
 class cFEGameRevenue : public cFEMenuScreen {
@@ -20,9 +21,12 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
 
+    // Lists the amounts of the given page.
+    void ShowPage(int page);
+
 private:
     cFEGridGroup* mGrid;
-    int mUnk138;
+    cFENavBar* mNavBar;
 };
 
 #endif

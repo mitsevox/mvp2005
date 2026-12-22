@@ -25,6 +25,9 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual void GetNextScreen(char* name);
 
+    // Loads, saves, deletes or resets the rosters, as the selected entry says.
+    bool RunSelected();
+
 private:
     cFEGridGroup* mCell;
     char mPad138[0x64]; // Not read yet.

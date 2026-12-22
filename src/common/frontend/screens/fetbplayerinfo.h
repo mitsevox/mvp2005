@@ -21,6 +21,8 @@ public:
     virtual void Update();
     virtual void OnExit();
 
+    void Hide();
+
 private:
     cFEText* mName;
     cFEShape* mFace;

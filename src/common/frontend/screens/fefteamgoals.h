@@ -5,6 +5,8 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEShapeList;
+
 // The goals that a franchise sets for its team and the farm teams under it: rivals, budget, a bar
 // for the season and one for the month. In progress.
 class cFEFTeamGoals : public cFEMenuScreen {
@@ -33,12 +35,25 @@ public:
     virtual bool Unk248(int value);
     virtual void GetNextScreen(char* name);
 
+    void HideLeftBar();
+    void SelectTeamShapes(int team);
+    void HideBars();
+    static void OnGoalsAccepted(int choice, cFEMenuScreen* screen);
+
+    // Shows the goals of the chosen team.
+    void ShowTeam();
+
 private:
-    char mPad134[0x18]; // Not read yet.
-    int mUnk14C;
+    char mPad134[0x8]; // Not read yet.
+    int mUnk13C;
+    char mPad140[0x8]; // Not read yet.
+    int mUnk148;
+    bool mCanChangeTeam;
     char mPad150[0x1c]; // Not read yet.
     int mUnk16C;
-    char mPad170[0x10]; // Not read yet.
+    char mPad170[0x8]; // Not read yet.
+    int mTeam;
+    int mUnk17C;
     cFEGroup* mLeftBarMlb;
     char mPad184[0x8]; // Not read yet.
     cFEGroup* mLeftBarMlbGroup;
@@ -48,7 +63,11 @@ private:
     cFEGroup* mLeftBarAa;
     char mPad1E0[0x24]; // Not read yet.
     cFEGroup* mLeftBarA;
-    char mPad208[0x11a8]; // Not read yet.
+    char mPad208[0x1c]; // Not read yet.
+    cFEShapeList* mTeamShapes1;
+    cFEShapeList* mTeamShapes2;
+    cFEShapeList* mTeamShapes3;
+    char mPad230[0x1180]; // Not read yet.
 };
 
 #endif

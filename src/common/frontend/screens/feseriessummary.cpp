@@ -15,9 +15,8 @@ cFESeriesSummary::cFESeriesSummary(const char* name, bool visible, bool enabled,
 void cFESeriesSummary::Init() {
     cFEMenuScreen::Init();
     mCell = Get("CELL", true)->AsGridGroup();
-    cFEGridGroup* grid = Get("LHSGRID", true)->AsGridGroup();
-    mTeamsGrid = grid;
-    grid->SetSoundEnabled(false);
+    mTeamsGrid = Get("LHSGRID", true)->AsGridGroup();
+    mTeamsGrid->SetSoundEnabled(false);
 }
 
 // Moves up in both lists.

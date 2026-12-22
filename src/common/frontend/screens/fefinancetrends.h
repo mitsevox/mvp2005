@@ -22,6 +22,11 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
 
+    void FillCategories();
+
+    // Draws the bars of the chosen category.
+    void UpdateGraph();
+
 private:
     char mPad134[0xcd8]; // Not read yet.
     cFESpinGroup* mCategorySpin;

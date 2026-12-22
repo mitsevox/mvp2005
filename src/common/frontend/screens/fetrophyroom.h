@@ -24,6 +24,9 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
 
+    // Shows the picture of the trophy and when it was won.
+    void ShowTrophy();
+
 private:
     cFEGroup* mUser;
     cFESpinGroup* mTrophySpin;
@@ -32,7 +35,8 @@ private:
     cFEShape* mTrophyShape;
     cFEGroup* mHistory;
     cFEGroup* mTotal;
-    char mPad150[0x8]; // Not read yet.
+    char mPad150[0x4]; // Not read yet.
+    int mShownTrophy;
 };
 
 #endif

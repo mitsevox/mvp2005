@@ -25,6 +25,14 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    static void AskToFinish(cFEMenuScreen* screen);
+    static void OnFreeAgentsDone(int choice, int screen);
+
+    // Looks for what the team still needs before the season can go on.
+    void CheckRequirements();
+    // Goes on to the screen that the layout calls DONE.
+    static void OnFinished(cFEMenuScreen* screen);
+
 private:
     char mPad134[0x4]; // Not read yet.
     cFEGridGroup* mCell;

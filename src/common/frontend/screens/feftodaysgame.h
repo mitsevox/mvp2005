@@ -34,6 +34,8 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual void GetNextScreen(char* name);
 
+    static void Unk804A7284(int choice, int screen);
+
 private:
     int mUnk134;
     int mUnk138;

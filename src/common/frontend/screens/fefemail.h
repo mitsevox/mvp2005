@@ -32,7 +32,9 @@ public:
 private:
     cFEGridGroup* mCell;
     cFEGridGroup* mTitles;
-    char mPad13C[0x90]; // Not read yet.
+    char mPad13C[0x4]; // Not read yet.
+    int mFolder;
+    char mPad144[0x88]; // Not read yet.
 };
 
 #endif

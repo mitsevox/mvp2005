@@ -23,8 +23,12 @@ public:
     virtual bool Unk248(int value);
     virtual void GetNextScreen(char* name);
 
+    static void OnPopupClosed(int choice, cFEMenuScreen* screen);
+    static bool Unk804A334C(int choice, int screen);
+
 private:
-    char mPad134[0x8]; // Not read yet.
+    char mPad134[0x4]; // Not read yet.
+    bool mHasOffer;
 };
 
 #endif

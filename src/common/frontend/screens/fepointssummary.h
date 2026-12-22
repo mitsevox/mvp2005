@@ -27,6 +27,9 @@ public:
     virtual bool Unk248(int value);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    // Lists what the points of the selected row were given for.
+    void ShowDetails(int row);
+
 private:
     int mUnk134;
     cFEGridGroup* mPoints;
