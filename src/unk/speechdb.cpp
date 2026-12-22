@@ -13,12 +13,7 @@ extern "C" int fn_8033E958(const char* format, ...);
 void LoadUnk802B912C(const char* path);
 void ReleaseUnk802B9180();
 
-extern "C" void fn_800653A4(void*);
-void FillSpeechRequest(SpeechRequest* request, PlayState* play);
 // The way an event is rated. 0 for almost all, which only the constraints rate.
-extern "C" int fn_80054DEC(SpeechEvent event);
-void SetVirtualEvent(SpeechRequest* request, VirtualSpeechEvent event);
-void PlaySpeechRequest(const SpeechRequest* request);
 
 static const char* gSpeechDBPath = "AUDIO/SPEECHDB/SPEECHDB.BIG";
 
@@ -506,7 +501,7 @@ cSpeechTracker* CreateSpeechTracker(int kind)
     return 0;
 }
 
-cSpeechDB::cSpeechDB(Unk80048A10* commentary)
+cSpeechDB::cSpeechDB(Commentator* commentary)
     : mpCommentary(commentary),
       mTriggers(NUM_SPEECH_TRIGGERS),
       mCategories(NUM_SPEECH_CATEGORIES),
@@ -694,7 +689,7 @@ void cSpeechDB::OnEventSaid(int eventId)
     } else {
         if (event == SPEECH_EVENT_batter_intro || event == SPEECH_EVENT_batter_intro_w_hits_atbats
             || event == SPEECH_EVENT_batter_intro_w_solo_stat) {
-            fn_800653A4(mpCommentary->GetUnkADC());
+            mpCommentary->GetIntros()->MarkSaid();
         }
         mLastIsVirtual = 0;
         mLastVirtualEvent = NUM_VIRTUAL_SPEECH_EVENTS;
@@ -1192,11 +1187,11 @@ bool cSpeechDB::Say(int trigger, PlayState* play)
         SpeechEvent event = mEventsAtTriggers.mpValues[i];
         if (mEventsAtTriggers.mpColumns->IsValid(event)) {
             SpeechCandidate candidate;
-            if (fn_80054DEC(event) != 0) {
+            if (GetOpenParameterCount(event) != 0) {
                 candidate = RateEvent(event, trigger, play);
             } else {
                 candidate.mScore = 100.0f;
-                SPEECH_CHECK(fn_80054DEC(event) == 0);
+                SPEECH_CHECK(GetOpenParameterCount(event) == 0);
                 candidate.mRequest.mEvent = event;
             }
             SpeechRange categories = mCategoriesOfEvents.mpRanges[event];

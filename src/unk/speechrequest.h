@@ -3,6 +3,8 @@
 
 #include "unk/speechevents.h"
 
+class PlayState;
+
 // The kinds of comment that can stand for more than one event. Which of its events is said, the
 // commentary decides at the last moment. EA's names, from gVirtualSpeechEventNames.
 enum VirtualSpeechEvent
@@ -86,8 +88,11 @@ enum VirtualSpeechEvent
     NUM_VIRTUAL_SPEECH_EVENTS
 };
 
-// One line that the commentary may say, with what goes with it. In progress: the numbers that the
-// line itself names are not worked out yet.
+// What a line is told, by the number of the parameter in the event's own Speech_ function. They count
+// from 1.
+typedef int SpeechParms[12];
+
+// One line that the commentary may say, with what goes with it.
 struct SpeechRequest
 {
     SpeechRequest() { Clear(); }
@@ -102,13 +107,19 @@ struct SpeechRequest
     int mIsVirtual; // mVirtualEvent counts, not mEvent.
     int mEvent;
     int mVirtualEvent;
-    int mParms[12];
+    SpeechParms mParms;
     // Who was up, who pitched and what the count was.
     int mBatterId;
     int mPitcherId;
     int mStrikes;
     int mBalls;
 };
+
+int GetOpenParameterCount(SpeechEvent event);
+void FillSpeechRequest(SpeechRequest* request, PlayState* play);
+void PlaySpeechRequest(const SpeechRequest* request);
+void SetReplayLine(SpeechRequest* request);
+void SetVirtualEvent(SpeechRequest* request, VirtualSpeechEvent event);
 
 // What a new line starts from.
 extern SpeechRequest gNoSpeechRequest;

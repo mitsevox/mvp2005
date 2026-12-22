@@ -683,11 +683,11 @@ extern "C" int ReleaseArchiveBuffer(void* bytes)
 }
 
 // Loads a packed archive entry into the caller's buffer slot when the path exists.
-extern "C" int LoadArchiveBuffer(const char* path, void** bytes, int* length)
+extern "C" int LoadArchiveBuffer(const char* path, void** bytes, unsigned int* length)
 {
     if (!ResourceFileExists(path, 0))
         return 0;
-    *bytes = fn_802B9300(path, 0x500, 14, length);
+    *bytes = fn_802B9300(path, 0x500, 14, (int*)length);
     return 1;
 }
 
