@@ -20,6 +20,10 @@ public:
     bool IsInInfield(const COORD3& point);
     // Returns a point from player and the two points (0x8020D028).
     COORD3 Unk8020D028(cPlayer* player, COORD3 from, COORD3 to);
+    // Whether something at from that moves in this direction, of length 1, is within 75 degrees of
+    // going to target. Gives the distance to it along the ground and the cosine of the angle.
+    bool IsHeadedToward(COORD3 from, COORD3 direction, COORD3 target, float* distance,
+                        float* cosine);
 };
 
 #endif

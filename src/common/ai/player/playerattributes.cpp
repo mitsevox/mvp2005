@@ -18,7 +18,6 @@
 extern const float lbl_8061DC50;
 extern cBallTunables* gBallTuning;
 
-extern "C" void fn_801BA4AC(cUmpireAI* umpire);
 extern bool gOverrideBatterAttributes;
 extern float gOverriddenPower;
 extern float gOverriddenContact;
@@ -841,7 +840,7 @@ void cPlayerRunnerWatch::NotifyFieldingEvent()
     cPlayer* player = mOwner;
     mInt98 = 1;
     if (player != 0)
-        fn_801BA4AC(player->mScene->mUnk700->mUmpireAI);
+        player->mScene->mUnk700->mUmpireAI->OnFieldingEvent();
 }
 
 // Which side of second base the player is on as they turn a double play: 1 on the bag, 2 past it and

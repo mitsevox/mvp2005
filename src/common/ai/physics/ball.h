@@ -404,9 +404,6 @@ struct cPitchPathPoint {
     cQuat mOrientation;   // 0x10
 };
 
-// How tall the batter's model is, 1 for the usual height or without a batter.
-extern "C" float fn_801C17EC(cBallActor* ball);
-
 // Bounces the ball off a surface: changes its velocity, and its spin with it. surface is what it
 // hits, an eBallSurface.
 bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, COORD3& spin,
@@ -574,9 +571,11 @@ public:
     // The middle of the strike zone of the batter at the plate.
     COORD3 GetBatterZoneCenter() {
         COORD3 center = mZoneBottom;
-        center.y *= fn_801C17EC(this);
+        center.y *= GetBatterScale();
         return center;
     }
+    // How tall the batter's model is, 1 for the usual height or without a batter.
+    float GetBatterScale();
     // Tells the scene what the ball hits this frame.
     void RaiseCollisionEvents();
     void CheckIvyDouble();

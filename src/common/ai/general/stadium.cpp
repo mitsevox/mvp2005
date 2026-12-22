@@ -5,6 +5,7 @@
 #include "common/ai/general/locationobject.h"
 #include "common/ai/scenes/scene.h"
 #include "unk/native_render_api.h"
+#include "unk/stadiumanims.h"
 #include <string.h>
 
 extern "C" int fn_80183EA0(cStadium* stadium, cStadiumComponentSource* source, int component);
@@ -74,6 +75,16 @@ void cStadium::SetNetScale(float scale)
 bool cStadium::IsPositiveXZTriangle(const COORD3& a, const COORD3& b, const COORD3& c)
 {
     return (b.x * c.z - b.z * c.x - a.x * c.z + a.z * c.x + a.x * b.z - a.z * b.x) > 0.0f;
+}
+
+cSceneObject* cStadium::GetPose()
+{
+    return this;
+}
+
+const cSceneObject* cStadium::GetPose() const
+{
+    return this;
 }
 
 // The packed tint the scene passes to the irradiance blend.
@@ -210,6 +221,15 @@ int StadiumFrameDistance(int difference)
     return -difference;
 }
 
+cStadiumScoreboard::cStadiumScoreboard(cTPScene* scene) : cAnimClient(scene)
+{
+    ResetDisplay();
+}
+
+cStadiumScoreboard::~cStadiumScoreboard()
+{
+}
+
 // Starts the scoreboard at its reset display with an empty timer.
 void cStadiumScoreboard::ResetDisplay()
 {
@@ -221,6 +241,21 @@ void cStadiumScoreboard::ResetDisplay()
 void cStadiumScoreboard::Reset()
 {
     ResetDisplay();
+}
+
+// Sets off what moves in the ballpark for a home run, and times the celebration from this frame.
+void cStadiumScoreboard::StartCelebration()
+{
+    mDisplayTime = GetScene()->GetFrameTime();
+    mDisplayState = 0;
+    GetScene()->mGeometryAnims->Start(saHOME_HR_CELEBRATION);
+}
+
+void cStadiumScoreboard::StopCelebration()
+{
+    mDisplayState = 1;
+    mDisplayTime = 0.0f;
+    GetScene()->mGeometryAnims->Stop(saHOME_HR_CELEBRATION);
 }
 
 // Chooses one of four scoreboard variants from the scene's setting.

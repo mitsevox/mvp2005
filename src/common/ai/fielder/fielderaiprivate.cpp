@@ -20,7 +20,6 @@
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 // Where a team's players leave the field. 0x801837F4 picks between two located objects by side.
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
-extern "C" int fn_801BCA0C(cUmpireAI* umpire, cPlayer* fielder);
 extern "C" void fn_801DF7A0(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* catcher);
 extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* fielder);
 // Finds the point the ball will come from for a fielder waiting at a base.
@@ -581,7 +580,7 @@ bool cFielderAIPrivate::PassesRunnerLivePlayCheck()
 // there and the fielder is within five feet of it.
 bool cFielderAIPrivate::IsRunnerPlayAtBase(cPlayer* fielder, int base)
 {
-    if (fn_801BCA0C(mScene->mUnk700->mUmpireAI, fielder) == base)
+    if (mScene->mUnk700->mUmpireAI->GetTouchedBase(fielder) == base)
         return true;
     bool hasRunner = false;
     for (ePlayerSlot slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {

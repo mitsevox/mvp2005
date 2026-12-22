@@ -188,7 +188,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         break;
     case BALLEVENT_STRIKEOUT: {
         cStrikeoutEvent* strikeout = GAME_EVENT(cStrikeoutEvent, payload, BALLEVENT_STRIKEOUT);
-        if (!strikeout->mDropped) {
+        if (!strikeout->mBlownCall) {
             if (mScreen) {
                 ShowMessage(FE_MESSAGE_STRIKEOUT, TEAM_IN_FIELD);
             } else {

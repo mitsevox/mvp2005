@@ -937,7 +937,6 @@ void cPlayer::UpdateRepeatedCatch(cPlayer* player)
 extern "C" {
 COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
-void fn_801BA4A8(cUmpireAI* umpire, const void* event);
 }
 
 // Works out how high the ground is where the player starts.
@@ -3573,10 +3572,6 @@ extern float gCatchTipUp;
 extern float gCatchTipSpeedKept;
 extern float gCatchTipSpeed;
 
-extern "C" {
-int fn_801BCD3C(cUmpireAI* umpire, cBallActor* ball, cPlayer* player, int* base);
-}
-
 // The number an event has for a way of catching the ball.
 static inline int GetCatchEventKind(int kind)
 {
@@ -3827,7 +3822,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
             mScene->mUnk700->mFielderAI->UpdateRunnerWatchNearBase(this, ball);
         LookAt((cSceneObject*)0, 1.0f / 12.0f, 0, 0);
         int outBase = -1;
-        int isOut = fn_801BCD3C(mScene->mUnk700->mUmpireAI, ball, this, &outBase);
+        int isOut = mScene->mUnk700->mUmpireAI->OnBallCaught(ball, this, &outBase);
         ball->Catch(this, fraction);
         SetFloat74(mScene->GetFrameTime());
         mRecord734.SetInUse(kValue15, 1);
@@ -4066,7 +4061,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
             RaiseEvent(&mScene->mSceneEventNode, slide.mCode, &slide, 0, 0);
         }
         mScene->mUnk700->mRunnerAI->Unk802591CC(&event);
-        fn_801BA4A8(mScene->mUnk700->mUmpireAI, &event);
+        mScene->mUnk700->mUmpireAI->OnThrow(&event);
     }
     mThrowKind = kThrowNone;
     return 1;

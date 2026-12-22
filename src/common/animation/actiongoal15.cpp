@@ -13,7 +13,7 @@ int cActionGoal15::Update(cPlayer* player)
 {
     unsigned int animation = 0;
     cAnimationNode* node = player->mNodes618[0];
-    switch (mUnk48) {
+    switch (mSignal) {
     case 0:
     case 15:
     case 18:
@@ -44,10 +44,10 @@ int cActionGoal15::Update(cPlayer* player)
         animation = 0x64E185D4;
         break;
     }
-    player->mRecord734.SetInUse(kValue18, mUnk48);
+    player->mRecord734.SetInUse(kValue18, mSignal);
     node->SetState(animation, false, 0);
     if (node->mKindId == animation) {
-        mUnk48 = 0;
+        mSignal = 0;
         return 0;
     }
     return 1;

@@ -15,6 +15,7 @@
 #include "common/ai/physics/collider.cpp"
 #include "common/ai/physics/throwsolver.cpp"
 #include "common/ai/scenes/practicestates.cpp"
+#include "common/ai/scenes/scenepair.cpp"
 #include "common/ai/scenes/gamestates.cpp"
 #include "common/ai/scenes/scenebase.cpp"
 #include "common/ai/scenes/scene.cpp"

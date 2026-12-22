@@ -209,6 +209,17 @@ add_relocations:
 - source: .text:0x80541808
   type: ha
   target: lbl_805FEE74
+# The start-up function of ai_all keeps the high half of kZeroPoint3's address in the count register
+# for a while, and dtk loses it there.
+- source: .text:0x801C1324
+  type: ha
+  target: kZeroPoint3
+- source: .text:0x801C134C
+  type: l
+  target: kZeroPoint3
+- source: .text:0x801C13A0
+  type: l
+  target: kZeroPoint3
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

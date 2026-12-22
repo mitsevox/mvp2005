@@ -4,15 +4,13 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/umpire/umpireactor.h"
 #include "common/animation/chooser.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptflow.h"
 
 extern const char* lbl_8061BD80;
 extern const char* lbl_8061BD84;
-
-// Builds the action that makes an umpire turn to a point and give a signal.
-extern "C" cPlayerAction* fn_801B9438(cPlayer* umpire, int signal, COORD3 facing);
 
 // Registers the on-deck assignment with the tuning system.
 cAssignOnDeckBatter::cAssignOnDeckBatter() : cScriptCommand(TYPE_ID)
@@ -190,7 +188,7 @@ void cScriptUmpireSignal::Begin(cScriptCommandContext* context, int track, float
     if (mUmpireSignal) {
         cPlayer* umpire = context->GetTrackPlayer(track);
         if (umpire)
-            SubmitScriptAction(umpire, fn_801B9438(umpire, mUmpireSignal, GetBasePosition(3)));
+            SubmitScriptAction(umpire, CreateUmpireSignal(umpire, mUmpireSignal, GetBasePosition(3)));
     }
 }
 

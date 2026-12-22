@@ -196,7 +196,7 @@ int cBenchTeam::GetBenchLimit() {
 // Keeps the placement request pending as the bench refreshes for the next pitch.
 void cBenchTeam::RefreshForPitch() {
     const cInGameTeam& team = mScene->mBackend->mGame.mState->mTeams[mSide];
-    if (team.mUnk108)
+    if (team.mManagerEjected)
         mUnk90 = 1;
     RefreshPlayers();
 }

@@ -7,8 +7,8 @@
 #include "realcore/realmath.h"
 
 // How much a slow throw and a fast throw are aimed above their target, as a part of the distance.
-extern float gSlowThrowLob;
-extern float gFastThrowLob;
+static const float gSlowThrowLob = tanf(18.0f * 0.017453294f);
+static const float gFastThrowLob = tanf(11.0f * 0.017453294f);
 // The ball is to roll until it stops, not only to come down.
 extern int gThrowRollsToStop;
 // Where the throws of the table start.

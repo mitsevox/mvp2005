@@ -54,6 +54,8 @@ public:
         mDestination = destination;
         mHasDestination = 1;
     }
+    // Records which way to face, from a heading in radians.
+    void StoreHeading(float heading);
     // Records a point to move to, brought down to the ground.
     void SetGroundDestination(COORD3 destination) {
         mDestination.x = destination.x;
@@ -341,16 +343,17 @@ private:
     float mUnk4C;          // 0x4C: set with mUnk48 at reset
 };
 
-// The payload initialized by animation action kind 15. In progress.
+// The goal of action kind 15: an umpire gives a signal. In progress.
 class cActionGoal15 : public cMovementRequest {
 public:
-    void Reset() { mUnk48 = 0; }
+    void Reset() { mSignal = 0; }
     int Update(cPlayer* player);
+    void SetSignal(int signal) { mSignal = signal; }
     // Nothing to work out for this goal.
     void SelectMovement(cPlayer*, cChooseTarget*, int, float, COORD3*, int*, int) {}
 
 private:
-    int mUnk48;            // 0x48: cleared at reset
+    int mSignal;           // 0x48: an UmpireSignal, 0 once it is given
 };
 
 // The payload initialized by animation action kind 17, a batter's step in the box. In progress.

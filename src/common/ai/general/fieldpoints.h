@@ -6,6 +6,9 @@
 
 #include "realcore/realmath.h"
 
+// The square of a distance that is given in feet, to compare with a squared distance in inches.
+#define FEET_SQUARED(feet) (((feet) * 12.0f) * ((feet) * 12.0f))
+
 // A calendar date in the packed form of src/unk/calendar.h, set as the game starts.
 struct SeasonDate {
     unsigned char mMonth;    // 0x00 1 for January

@@ -146,6 +146,10 @@ public:
     int HasNoTargetBase();
     void SendAtBatResult();
     int GetAtBatResult();
+
+    // Whether a fielder's mistake, on this ball or before it, is why the batter is on base.
+    int IsMisplay() { return mMisplayed || HasReachedOnMisplay(); }
+    int HasReachedOnMisplay() { return mReachedOnMisplay; }
 };
 
 // One of the three samples of the swing path kept in cSwingRecord. In progress: the name is ours.
