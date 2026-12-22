@@ -38,11 +38,6 @@
 
 extern "C" {
 int GregorianWeekday(int month, int day, int year);
-int fn_8055ADD4(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AE1C(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AE68(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AEB4(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AF00(DatabaseTeamRatings* ratings, unsigned int team);
 const char* fn_800E5F38(int position);
 int fn_800E60E0(int hand);
 char* BIG_entryname(const void* header, int index, char* destination);
@@ -370,11 +365,11 @@ void ShowTeamRatings(cFEGroup* group, DatabaseTeamRatings* ratings, unsigned int
     float height = group->Get("METERSIZE", true)->mHeight;
     float y = group->Get("METERSIZE", true)->mY;
     int teamCount = ratings->mTeamCount;
-    int batting = fn_8055ADD4(ratings, team);
-    int pitching = fn_8055AE1C(ratings, team);
-    int fielding = fn_8055AE68(ratings, team);
-    int running = fn_8055AEB4(ratings, team);
-    int overall = fn_8055AF00(ratings, team);
+    int batting = ratings->GetBattingRank(team);
+    int pitching = ratings->GetPitchingRank(team);
+    int fielding = ratings->GetFieldingRank(team);
+    int running = ratings->GetRunningRank(team);
+    int overall = ratings->GetOverallRank(team);
 
     float pitchingValue = (float)(teamCount - pitching) / (float)(teamCount - 1);
     cFEElement* bar = group->Get("PITCHING", true)->AsGroup()->Get("METERBAR", true);

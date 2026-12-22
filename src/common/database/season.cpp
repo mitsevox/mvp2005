@@ -56,8 +56,7 @@ enum {
 };
 
 extern "C" {
-// Whether two clubs are rivals, and how much the fans care about a game.
-int fn_8055B078(cTeamRivals* rivals, unsigned int team, unsigned int opponent);
+// How much the fans care about a game.
 void* fn_800D6FA0();
 int fn_800D7160(void* tuning, int game, int level, int isPlayoffs, int isSpringTraining, unsigned int team,
                 int numGames, cStandings* standings, int opponentKind);
@@ -161,7 +160,6 @@ void fn_80562E34(unsigned int team);
 void fn_80563140(unsigned int team, unsigned int player);
 void fn_8056350C(unsigned int organization);
 
-float fn_8056FFB0();
 int fn_8032A278(int time);
 int fn_8032A2CC(int month, int year);
 int GregorianWeekday(int month, int day, int year);
@@ -180,7 +178,7 @@ cSeasonData::cSeasonData()
       mSimulator(0),
       mRosterMoves(0),
       mStrengths(0),
-      mUnk2C(0),
+      mOffers(0),
       mAwards(0),
       mAudioNames(0),
       mPoints(0),
@@ -215,8 +213,8 @@ void cSeasonData::Create(cDatabaseTableManager* manager, cSeasonCalendar* calend
         mRosterMoves = new ((cMemHeap*)0) cRosterMoves;
     if (!mStrengths)
         mStrengths = new ((cMemHeap*)0) cTeamStrengths;
-    if (!mUnk2C)
-        mUnk2C = new ((cMemHeap*)0) Unk80548934;
+    if (!mOffers)
+        mOffers = new ((cMemHeap*)0) cFreeAgentOffers;
     if (!mAwards)
         mAwards = new ((cMemHeap*)0) cSeasonAwards;
     if (!mPlayerDemands)
@@ -239,7 +237,7 @@ void cSeasonData::Delete()
     DELETE_AND_CLEAR(mStaffDemands);
     DELETE_AND_CLEAR(mPlayerDemands);
     DELETE_AND_CLEAR(mAwards);
-    DELETE_AND_CLEAR(mUnk2C);
+    DELETE_AND_CLEAR(mOffers);
     DELETE_AND_CLEAR(mStrengths);
     DELETE_AND_CLEAR(mRosterMoves);
     DELETE_AND_CLEAR(mSimulator);
@@ -779,10 +777,11 @@ void cSeason::StartSpringTraining(int)
     if (database->ReadPayloadValueByKey(0xF, user) % 3 == 0) {
         database->WritePayloadValueByKey(0x22, user, 0);
         for (int row = 0; row < count; ++row) {
-            if (database->ReadPayloadIntByRow(0xE, row)) {
+            if (database->ReadPayloadIntByRow(ORG_IS_FRANCHISE, row)) {
                 unsigned int organization = database->GetPayloadRowKey(row);
-                unsigned int team = database->ReadPayloadIntByKey(0, organization);
-                database->WritePayloadValueByKey(0x10, organization, database->ReadLookupIntByKey(0x36, team));
+                unsigned int team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+                database->WritePayloadValueByKey(ORG_TIERATSTART, organization,
+                                                 database->ReadLookupIntByKey(TEAM_PAYROLLTIER, team));
             }
         }
     }
@@ -1464,7 +1463,7 @@ int cSeason::GetFanInterest(int game, unsigned int team)
         cStandings* standings = GetStandings(level);
         int opponentKind = OPPONENT_OTHER_LEAGUE;
         unsigned int opponent = mCalendar->GetOpponent(level, game, team);
-        int isRival = fn_8055B078(database->GetTeamRivals(), team, opponent);
+        int isRival = database->GetTeamRivals()->IsRival(team, opponent);
         int isSameLeague = database->ReadLookupIntByKey(1, team) == database->ReadLookupIntByKey(1, opponent);
         int isPlayoffs = IsPlayoffs();
         int isSpringTraining = Get()->IsSpringTraining();
@@ -2021,7 +2020,7 @@ void cSeason::ReportInjuries(int (*wasHurt)[2])
                                 TRAINER_RECOVERY,
                                 database->ReadPayloadReferenceByKey(ORG_TRAINER_NL, database->GetOrganization(club)));
                         float skill = trainer >= 70 ? (trainer - 70) / 30.0f : (trainer - 70) / 34.0f;
-                        float chance = fn_8056FFB0() * 0.4f;
+                        float chance = GetRandomFraction() * 0.4f;
                         days -= int(days * skill * chance);
                         if (days <= 0)
                             days = 1;

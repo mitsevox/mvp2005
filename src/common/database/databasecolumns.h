@@ -293,7 +293,10 @@ enum eTeamAttrib {
     TEAM_VS_NYM,
     TEAM_VS_PHI,
     TEAM_VS_AL,
-    TEAM_VS_NL
+    TEAM_VS_NL,
+    // Two that EA's list leaves out: which fifth of the league the club is in by payroll and by strength.
+    TEAM_PAYROLLTIER,
+    TEAM_STRENGTHTIER
 };
 
 // The columns of an organization's row (0x8062294C): its teams, its staff, whether it is one of the

@@ -209,6 +209,11 @@ add_relocations:
 - source: .text:0x80541808
   type: ha
   target: lbl_805FEE74
+# ChooseFreeAgent loads the high half of the list's table before it returns with no player; the low half
+# comes after the branches meet, and dtk does not follow it.
+- source: .text:0x8056217C
+  type: ha
+  target: _vt.t9cPickList1Zi
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

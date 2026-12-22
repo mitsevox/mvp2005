@@ -10,12 +10,6 @@
 #include "common/frontend/screens/fesimprogress.h"
 #include "unk/audio.h"
 
-// Forgets all the offers to the free agents.
-extern "C" void fn_8054899C(Unk80548934* bids);
-
-// Starts a round of offers to the free agents.
-extern "C" void fn_80548E68(Unk80548934* bids, int round);
-
 // Starts with nothing looked up or chosen.
 cFEFFreeAgentSign::cFEFFreeAgentSign(const char* name, bool visible, bool enabled, int x, int y,
                                      int width, int height, int layer)
@@ -23,7 +17,7 @@ cFEFFreeAgentSign::cFEFFreeAgentSign(const char* name, bool visible, bool enable
     mCell = 0;
     mStatus = 0;
     mRound = 1;
-    mBids = 0;
+    mOffers = 0;
 }
 
 // The selection in the menu is lit only while the screen has the controller.
@@ -60,7 +54,7 @@ void cFEFFreeAgentSign::OnFinished(cFEMenuScreen* screen) {
 
     name = "DONE";
     cFEManager::Get()->GoToScreen(name.mText, screen);
-    fn_8054899C(cSeason::Get()->mData.mUnk2C);
+    cSeason::Get()->mData.mOffers->Clear();
 }
 
 // Has the clubs make their offers of the next round.
@@ -68,7 +62,7 @@ void cFEFFreeAgentSign::PlayNextRound() {
     FrontendAudio::Get()->Play(157);
     ++mRound;
     cFESettings::Get()->mData.mUnk630 = mRound;
-    fn_80548E68(mBids, mRound);
+    mOffers->StartRound(mRound);
     cFESimProgress* simProgress = (cFESimProgress*)cFEManager::Get()->GetScreen("SIMPROGRESS");
     simProgress->SetEndCallback(OnFreeAgentsDone);
     simProgress->WaitForFreeAgents();

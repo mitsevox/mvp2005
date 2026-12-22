@@ -9,11 +9,13 @@
 #include "common/database/databaseemailkinds.h"
 #include "common/database/databaserows.h"
 #include "common/database/draft.h"
+#include "common/database/freeagents.h"
 #include "common/database/gamesettings.h"
 #include "common/database/picklist.h"
 #include "common/database/seasoncalendar.h"
 #include "common/database/standings.h"
 #include "common/database/teamgoals.h"
+#include "common/database/tradeteam.h"
 #include "gamelib/corelib/hashtable.h"
 
 // The honors an organization collects over the years.
@@ -179,27 +181,62 @@ private:
     float mStrengths[126][4];
 };
 
-// What a player asks for when he signs. In progress.
+// A role that a player is promised. Every level has the same roles, four for the hitters and five for
+// the pitchers, and the best role of the majors is 0.
+struct cRole {
+    cRole(int role) { mRole = role; }
+
+    int mRole;
+};
+
+// What a player asks for when he signs, and the least he takes.
 class cPlayerDemands {
 public:
     cPlayerDemands();
 
-    char mPad00[8];
-    float mUnk08; // the salary, the years and mUnk8 of the third contract of a pick (cPlayerDraft::Pick)
-    char mPad0C[4];
-    int mUnk10;
-    char mPad14[4];
-    int mUnk18;
-    char mPad1C[4];
+    // Works out what a player asks of a team.
+    void Ask(unsigned int team, unsigned int player, float* salary, unsigned int* years, int* role,
+             int isAnyLevel, int isForTeam);
+    // Whether the player takes a contract.
+    int IsAcceptable(unsigned int player, unsigned int team, float salary, unsigned int years, int role,
+                     float markup) const;
+
+    void Clear()
+    {
+        mSalary = 0.0f;
+        mLowestSalary = 0.0f;
+        mYears = 0;
+        mFewestYears = 0;
+        mLowestRole = 0;
+        mRole = 0;
+    }
+
+    unsigned int mPlayer; // 0x00
+    float mSalary;        // 0x04
+    float mLowestSalary;  // 0x08
+    unsigned int mYears;       // 0x0C
+    unsigned int mFewestYears; // 0x10
+    unsigned int mMostYears;   // 0x14
+    int mLowestRole;      // 0x18
+    int mRole;            // 0x1C
 };
 
-// What a manager or a coach asks for. In progress.
+// What a manager, a coach, a scout or a trainer asks for in a contract.
 class cStaffDemands {
 public:
     cStaffDemands();
 
+    // Works out what a member of the staff asks for in a job.
+    void Ask(unsigned int organization, unsigned int staff, int position, float* salary, int* years, int isUser);
+    // Whether he takes a contract.
+    int IsAcceptable(unsigned int organization, unsigned int staff, int position, float salary, unsigned int years,
+                     float markup) const;
+
 private:
-    char mPad00[0x10];
+    unsigned int mStaff; // 0x0
+    float mSalary;       // 0x4
+    float mLowestSalary; // 0x8
+    unsigned int mYears; // 0xC
 };
 
 // Which recorded name the announcers say for a player. In progress.
@@ -226,16 +263,6 @@ private:
     int mUnk2538;
 };
 
-// Unknown use. In progress.
-class Unk80548934 {
-public:
-    Unk80548934();
-    virtual ~Unk80548934();
-
-private:
-    char mPad0000[0x3FD4];
-};
-
 // How far the offseason is.
 enum eOffseasonStage {
     OFFSEASON_PREPARE,
@@ -251,6 +278,20 @@ enum eOffseasonStage {
     OFFSEASON_START
 };
 
+// A club in the offseason, which decides who stays.
+class cOffseasonTeam : public cTradeTeam {
+public:
+    cOffseasonTeam();
+
+    void Load(unsigned int team, int day);
+    void ResignPlayers();
+
+private:
+    int mToday;                       // 0x634
+    cPickListOf<int, 250> mUnk638;    // 0x638
+    ResignTable mResignOdds;          // 0xA38
+};
+
 // The offseason: the draft, the free agents and the new staff. In progress.
 class cOffseason {
 public:
@@ -262,7 +303,7 @@ public:
     int mUnk00;
     void* mPlayerGenerator;     // 0x04
     cPlayerDraft* mDraft;       // 0x08
-    int mUnk0C;
+    cOffseasonTeam* mTeam;      // 0x0C
     int mStage;                 // 0x10 an eOffseasonStage
     int mUnk14;
     int mUnk18;
@@ -300,7 +341,7 @@ struct cSeasonData {
     cGameSimulator* mSimulator;        // 0x20
     cRosterMoves* mRosterMoves;        // 0x24
     cTeamStrengths* mStrengths;        // 0x28
-    Unk80548934* mUnk2C;               // 0x2C
+    cFreeAgentOffers* mOffers;         // 0x2C
     cSeasonAwards* mAwards;            // 0x30
     cAudioNames* mAudioNames;          // 0x34
     cSeasonPoints* mPoints;            // 0x38

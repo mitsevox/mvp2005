@@ -820,10 +820,8 @@ public:
     unsigned char mSavedStamina[MAX_ROSTER_PLAYERS];      // 0xE48 part of the snapshot
 };
 
-extern "C" {
-// The game's own random numbers, from 0 to 1.
-float fn_8056FFB0();
-}
+// A random number from zero up to one.
+float GetRandomFraction();
 
 // The chance in percent that a player sits out, by his freshness in tens and the club's rest days
 // in pairs.

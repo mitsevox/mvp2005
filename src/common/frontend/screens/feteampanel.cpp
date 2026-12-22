@@ -13,7 +13,6 @@
 #include "common/frontend/feutil.h"
 #include "unk/audio.h"
 
-void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
 unsigned int HashTableKey(const char* name);
 
 // Starts without the parts of the layout.
@@ -165,7 +164,7 @@ void cFETeamPanel::UpdateRatings()
 {
     unsigned int team = GetSelectedTeam();
     DatabaseTeamRatings ratings;
-    fn_8055AC44(&ratings, lbl_8061930C->GetTeamLevel(team));
+    ratings.Load(lbl_8061930C->GetTeamLevel(team));
     ShowTeamRatings(mRatings, &ratings, team, 1);
 }
 

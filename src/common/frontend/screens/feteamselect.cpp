@@ -16,7 +16,6 @@
 #include "common/frontend/screens/fesmartoptions.h"
 #include "common/frontend/screens/feunpluggedctrl.h"
 
-void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
 // Starts a season for the manager mode with a game of two clubs.
 void SetUpGame(unsigned int home, unsigned int away, int homeController, int awayController);
 // Puts some of the options where they belong for the difficulty of the game.
@@ -58,7 +57,7 @@ cFETeamSelect::~cFETeamSelect()
 // Rates the clubs of the majors.
 void cFETeamSelect::Init()
 {
-    fn_8055AC44(&mRatings, 0);
+    mRatings.Load(kTeamLevelMajor);
     cFETwoTeamScreen::Init();
 }
 
