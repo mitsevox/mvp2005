@@ -245,7 +245,7 @@ void cFEPauseMenu::OnNavBar(int command, int pad) {
             cFESettings::Get()->mData.mController = -1;
             ClearId();
             cReturnFromPauseMenuEvent event;
-            fn_8037893C(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
+            RaiseEvent(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
             break;
         }
         case 1:

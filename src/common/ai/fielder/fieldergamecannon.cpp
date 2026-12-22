@@ -6,17 +6,12 @@
 #include "common/animation/chooser.h"
 #include "eagl/singledraw.h"
 #include "eagl/transform.h"
+#include "gamelib/corelib/geometry.h"
 
 #include <cmath>
 
 extern const COORD3 gNoCoords;
 
-// The plane through a point that faces along a normal.
-extern "C" COORD4 fn_80379B34(const COORD3& point, const COORD3& normal);
-// Where the path between two points crosses a plane, and when. The path runs from start to end
-// seconds. Returns whether it crosses.
-extern "C" int fn_803797AC(const COORD3& from, const COORD3& to, const COORD4& plane, COORD3& point,
-                           float start, float end, float* time);
 // Sends the ball off from a point, or from where it is without one.
 extern "C" void fn_8018A930(cBallActor* ball, float time, int bounced, const COORD3& velocity,
                             const COORD3& spin, const COORD3* from);
@@ -81,7 +76,7 @@ void cThrowTargets::Reset()
         mTargets[i].mPosition = positions[i];
         mTargets[i].mSize = sizes[i];
         mTargets[i].mColour = cFloatColor(colours[i].x, colours[i].y, colours[i].z, colours[i].w, 255.0f);
-        mTargets[i].mPlane = fn_80379B34(positions[i], normals[i]);
+        mTargets[i].mPlane = MakePlane(positions[i], normals[i]);
         mTargets[i].mShown = 1;
         mTargets[i].mHitTime = never;
         mTargets[i].mHitPoint = gNoCoords;
@@ -103,8 +98,9 @@ void cThrowTargets::ClientSlot5()
         float delay = 0.0f;
         if (mTargets[i].mShown == 1) {
             COORD3 hit;
-            if (fn_803797AC(ball->mPosition, ball->Unk8018959C(3.0f * (1.0f / 60.0f)),
-                            mTargets[i].mPlane, hit, 0.0f, 3.0f * (1.0f / 60.0f), &delay) == 1) {
+            if (FindSegmentPlaneCrossing(ball->mPosition, ball->Unk8018959C(3.0f * (1.0f / 60.0f)),
+                                         mTargets[i].mPlane, hit, 0.0f, 3.0f * (1.0f / 60.0f),
+                                         &delay) == 1) {
                 COORD3 local = gNoCoords;
                 EAGL::Transform transform;
                 transform.BuildTranslate(-mTargets[i].mPosition.x, -mTargets[i].mPosition.y,

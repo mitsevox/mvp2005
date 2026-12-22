@@ -141,7 +141,7 @@ void cFEBullpen::OnNavBar(int command, int pad) {
     case 4:
         if (cFESettings::Get()->mData.mController == pad) {
             cReturnFromPauseMenuEvent event;
-            fn_8037893C(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
+            RaiseEvent(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
             cFEScreenName name;
             name = "START";
             cFEManager::Get()->GoToScreen(name.mText, this);

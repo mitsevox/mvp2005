@@ -10,10 +10,10 @@
 // wait has to be 98% through.
 int cActionGoal1::Update(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     player->LookAt((cSceneObject*)0, 0.1f, 0, 0);
     if (mUnk48 == 3) {
-        fn_80381E9C(node, 0xA1183B01, 0, 0);
+        node->SetState(0xA1183B01, false, 0);
         return player == player->mScene->mBall->mAttachedPlayer;
     }
     unsigned int kind = node->mKindId;
@@ -23,12 +23,12 @@ int cActionGoal1::Update(cPlayer* player)
                 player->mRecord734.Set(kValue31, 0.0f);
             else
                 player->mRecord734.Set(kValue31, 1.0f);
-            fn_80381E9C(node, 0x225A007B, 0, 0);
+            node->SetState(0x225A007B, false, 0);
             return 0;
         }
-        fn_80381E9C(node, 0xCE8E4E29, 0, 0);
+        node->SetState(0xCE8E4E29, false, 0);
     } else if (kind != 0xCE8E4E29 && kind != 0x225A007B) {
-        fn_80381E9C(node, 0xA1183B01, 0, 0);
+        node->SetState(0xA1183B01, false, 0);
     }
     if (kind == 0xCE8E4E29) {
         if (GetNextAction()->mKind == 4) {
@@ -50,8 +50,8 @@ int cActionGoal1::GetReleaseTime(float* time)
     state.mFlags = 0;
     if (!GetMovementRequestOwner(this) || !GetMovementRequestOwner(this)->mNodes618[0])
         return 0;
-    int result = fn_80386110((cPlayerNode618*)GetMovementRequestOwner(this)->mNodes618[0], &state,
-                             0xA1183B01, 0x2F71A764, time, 0);
+    int result = GetMovementRequestOwner(this)->mNodes618[0]->PlayAhead(&state, 0xA1183B01,
+                                                                        0x2F71A764, time, 0);
     return !(result & 0x10000);
 }
 

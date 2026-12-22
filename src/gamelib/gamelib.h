@@ -10,6 +10,9 @@
 // The memory heap game objects are allocated from. Its layout is unknown; code only passes it on.
 class cMemHeap;
 
+// Starts the pools for small blocks. Empty in this build.
+void InitHeapPools();
+
 // The heap every game object is allocated from.
 extern cMemHeap* gMainHeap;
 extern cMemHeap* lbl_8061A5A8;
@@ -26,10 +29,16 @@ unsigned int HashString(const char* str, int len);
 // sep or the end, *str and *len move past that text, and *str then steps over sep (*len does not).
 void SplitToken(const char** str, int* len, char sep, const char** token, int* tokenLen);
 
-// Copies the text up to a separator (or the end of size bytes) into output, at most capacity bytes
-// with the terminator, and tells how many characters were copied.
-extern "C" void fn_80378B68(const char* text, unsigned int size, char* output, int capacity,
-                            const char* separator, unsigned int separatorLength, unsigned int* copied);
+// Copies the text up to a separator into output, at most capacity bytes with the terminator, and
+// tells how many characters were copied. size only has to have room for the separator.
+void CopyTextToSeparator(const char* text, unsigned int size, char* output, int capacity,
+                         const char* separator, unsigned int separatorLength, unsigned int* copied);
+
+// The same up to any of a list of separator characters. separatorCount is one less than how many
+// of them are tried.
+void CopyTextToAnySeparator(const char* text, unsigned int size, char* output,
+                            unsigned int capacity,
+                            const char* separators, unsigned int separatorCount, int* copied);
 
 // Advances the cursor to a separator found within the supplied span.
 void FindTokenSeparator(const char** str, unsigned int len, char sep);

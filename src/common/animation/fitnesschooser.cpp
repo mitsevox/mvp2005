@@ -8,17 +8,13 @@
 #include "common/clamp.h"
 #include "gamelib/gamelib.h"
 #include "gamelib/animlib/animinfo.h"
+#include "gamelib/corelib/geometry.h"
 #include "eagl/transform.h"
 #include "realcore/realmath.h"
 #include <cmath>
 #include <stdlib.h>
 
 extern "C" {
-float fn_8037AF10(const COORD3* point, const COORD3* start, const COORD3* end, int, int);
-float fn_8037AC20(const COORD3* point, const COORD3* from, const COORD3* to, int flat,
-                  int* between);
-float fn_8037A06C(const COORD3* start, const COORD3* end, const COORD3* otherStart,
-                  const COORD3* otherEnd, float* fraction, float* otherFraction);
 void fn_8018C4D0(cBallActor* ball, const COORD3* position, int, float, float time, float);
 void MATRIX4_multyrot(const MATRIX4* matrix, float turns, MATRIX4* result);
 }
@@ -470,14 +466,14 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
     // A player already running into the catch, in one of two animations (their name hashes), enters
     // it late.
     bool entersLate = false;
-    unsigned int kind = ((cPlayerNode618*)player->mNodes618[0])->mKindId;
+    unsigned int kind = player->mNodes618[0]->mKindId;
     if (kind == 0xBC3E4517 || kind == 0x12A7B064)
         entersLate = true;
     position = player->mPosition;
     halfFrame = gFrameStep * (1.0f / 120.0f);
     int index = 0;
     int count = 0;
-    heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+    heading = player->mNodes618[0]->GetHeading();
     COORD3 scale = player->mScale;
     placement.BuildSRT(scale.x, scale.y, scale.z, 0.0f, heading * 57.295773f, 0.0f, position.x,
                        position.y, position.z);
@@ -557,7 +553,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
         flatLengthSquared = DotProduct(travel, travel);
         if (first) {
             first = false;
-            heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+            heading = player->mNodes618[0]->GetHeading();
             ballDirection = AngleBetween(Heading(Negate(travel)), heading);
         }
         for (int i = index; i < index + count; i++) {
@@ -587,7 +583,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
             float bottom = glove.y - lbl_8061E678;
             if ((ballStart.y > bottom && ballEnd.y < top) ||
                 (ballEnd.y > bottom && ballStart.y < top)) {
-                distance = fn_8037AC20(&glove, &ballStart, &ballEnd, 1, 0);
+                distance = DistanceToGroundSegment(glove, ballStart, ballEnd, 1, 0);
                 if (distance < reach) {
                     score = 1.0f - distance / reach;
                     if (score > bestScore) {
@@ -626,30 +622,30 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
         mAnimations.GetCatch(bestIndex, player, &asset, &entry);
         choice->mAssets[0] = asset;
         if (entry.mTurn) {
-            choice->mGroups.mHas44 = 1;
-            choice->mFloats44[1] = choice->mFloats44[2] = 0.0f;
-            choice->mFloats44[0] = entry.mTurn * 0.017453294f;
+            choice->mFit.mHasTurn = 1;
+            choice->mFit.mTurnStart = choice->mFit.mTurnEnd = 0.0f;
+            choice->mFit.mTurn = entry.mTurn * 0.017453294f;
         }
         float time = entry.mTime;
         if (entersLate)
             time -= entry.mEnterTime;
-        choice->mFloats50[0] = time / bestTime;
-        choice->mFloats50[1] = 0.0f;
-        choice->mFloats50[2] = entry.mFraction;
-        choice->mGroups.mHas50 = choice->mFloats50[0] > 1.0001f || choice->mFloats50[0] < 0.9999f;
+        choice->mFit.mRate = time / bestTime;
+        choice->mFit.mRateStart = 0.0f;
+        choice->mFit.mRateEnd = entry.mFraction;
+        choice->mFit.mHasRate = choice->mFit.mRate > 1.0001f || choice->mFit.mRate < 0.9999f;
 
         placement.Inverse();
         ballEnd = ball->Unk8018959C(bestTime);
         placement.TransformPoint(ballEnd, ballStart);
-        choice->mPosition30 = Subtract(ballStart, entry.mPosition);
+        choice->mFit.mOffset = Subtract(ballStart, entry.mPosition);
         if (player->SceneSlot4())
-            choice->mPosition30.x = -choice->mPosition30.x;
+            choice->mFit.mOffset.x = -choice->mFit.mOffset.x;
         else
-            choice->mFloats44[0] = -choice->mFloats44[0];
-        choice->mPosition30.y = 0.0f;
-        choice->mGroups.mHas30 = 1;
-        choice->mFloat3C = 0.0f;
-        choice->mFloat40 = entry.mFraction;
+            choice->mFit.mTurn = -choice->mFit.mTurn;
+        choice->mFit.mOffset.y = 0.0f;
+        choice->mFit.mHasOffset = 1;
+        choice->mFit.mOffsetStart = 0.0f;
+        choice->mFit.mOffsetEnd = entry.mFraction;
         if (bestState == 3 && ball->GetPoseStateAtOffset(bestTime + 1.0f / 60.0f) == 3) {
             if (mCatchAtWall)
                 ballEnd = bestGlove;
@@ -793,7 +789,7 @@ void cFitnessChooser::PredictNodes(cChooseContext* context, float time, int coun
 
 // The squared distance from point to the segment from start to end, when that is under nearest.
 static float GetNearer(float nearest, const COORD3* point, const COORD3* start, const COORD3* end) {
-    float distance = fn_8037AF10(point, start, end, 1, 0);
+    float distance = DistanceToSegment(*point, *start, *end, 1, 0);
     if (distance < nearest)
         nearest = distance;
     return nearest;
@@ -809,14 +805,14 @@ static float GetPoseDistance(int* single, const COORD3* point, const COORD3* nod
     *single = nodes[0].x == nodes[5].x && nodes[0].z == nodes[5].z;
     if (*single) {
         if (others) {
-            nearest = fn_8037AC20(point, nodes, others, 1, 0);
+            nearest = DistanceToGroundSegment(*point, *nodes, *others, 1, 0);
         } else {
             nearest = (nodes->x - point->x) * (nodes->x - point->x) +
                       (nodes->z - point->z) * (nodes->z - point->z);
         }
     } else if (others) {
         for (int i = 0; i < 6; i++) {
-            distance = fn_8037AF10(point, &nodes[i], &others[i], 1, 0);
+            distance = DistanceToSegment(*point, nodes[i], others[i], 1, 0);
             if (distance < nearest)
                 nearest = distance;
         }
@@ -857,11 +853,12 @@ static float GetPoseDistance(int* single, const COORD3* start, const COORD3* end
             flatOther = *nodes;
             flatOther.y = 1.0f;
         }
-        nearest = fn_8037A06C(&flatStart, &flatEnd, &flatNode, &flatOther, fraction,
+        nearest = SegmentDistanceSquared(flatStart, flatEnd, flatNode, flatOther, fraction,
                               &otherFraction);
     } else if (others) {
         for (int i = 0; i < 6; i++) {
-            distance = fn_8037A06C(start, end, &nodes[i], &others[i], &along, &otherFraction);
+            distance = SegmentDistanceSquared(*start, *end, nodes[i], others[i], &along,
+                                              &otherFraction);
             if (distance < nearest) {
                 nearest = distance;
                 *fraction = along;
@@ -870,7 +867,8 @@ static float GetPoseDistance(int* single, const COORD3* start, const COORD3* end
     } else {
         for (int i = 1; i < 6; i++) {
             const COORD3* from = i > 3 ? &nodes[1] : &nodes[0];
-            distance = fn_8037A06C(start, end, from, &others[i], &along, &otherFraction);
+            distance = SegmentDistanceSquared(*start, *end, *from, others[i], &along,
+                                              &otherFraction);
             if (distance < nearest) {
                 nearest = distance;
                 *fraction = along;
@@ -972,7 +970,7 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
         }
         if (first) {
             first = false;
-            heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+            heading = player->mNodes618[0]->GetHeading();
             COORD3 scale = player->mScale;
             placement.BuildSRT(scale.x, scale.y, scale.z, 0.0f, heading * 57.295773f, 0.0f,
                                position.x, position.y, position.z);
@@ -1025,11 +1023,11 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
         mAnimations.GetTag(bestIndex, player, &asset, &tag);
         choice->mAssets[0] = asset;
         if (bestTurn != 0.0f) {
-            choice->mGroups.mHas44 = 1;
-            choice->mFloats44[1] = choice->mFloats44[2] = 0.0f;
-            choice->mFloats44[0] = bestTurn * 0.017453294f;
+            choice->mFit.mHasTurn = 1;
+            choice->mFit.mTurnStart = choice->mFit.mTurnEnd = 0.0f;
+            choice->mFit.mTurn = bestTurn * 0.017453294f;
         }
         if (!player->SceneSlot4())
-            choice->mFloats44[0] = -choice->mFloats44[0];
+            choice->mFit.mTurn = -choice->mFit.mTurn;
     }
 }

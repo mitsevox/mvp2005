@@ -43,6 +43,7 @@
 #include "common/geomlib/geomray.h"
 #include "common/geomlib/geomskeleton.h"
 #include "common/spline.h"
+#include "eagl/skeleton.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/basepositions.h"
@@ -52,14 +53,6 @@
 #include "unk/unk_803249D4.h"
 #include <math.h>
 #include <stdio.h>
-
-extern "C" {
-// Stops the animations playing on a node.
-void fn_8037EBE8(cLibNode* node);
-// How long until an animation reaches an event, and what was found.
-int fn_80386110(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
-                unsigned int event, float* time, int flags);
-}
 
 // The highest rating, and the highest level of a rating kept on the level scale.
 #define MAX_RATING 99
@@ -696,7 +689,7 @@ void cPlayer::Init()
     mFloatB78 = 1.0f;
     for (i = 0; i < 3; i++) {
         if (mNodes618[i])
-            mNodes618[i]->Unk803814A4(0.0f, 0, 0);
+            mNodes618[i]->StartState(0.0f, 0, 0);
     }
     SetDefaultAppearance();
     cTPScene* scene = mScene;
@@ -818,9 +811,7 @@ void cPlayer::ClientSlot7()
 }
 
 extern "C" {
-void fn_8037F3E4(cLibNode* node, int);
-void fn_8037FCE4(cLibNode* node, int);
-void fn_8037FD1C(cLibNode* node);
+void fn_8037F3E4(cAnimationNode* node, int);
 }
 
 // Moves the player on by a frame. Everyone in the dugout or the bullpen stands still while no
@@ -845,7 +836,7 @@ void cPlayer::ClientSlot5()
         }
         AdvanceCounter8D4();
         AdvanceCounter8E0();
-        ((cPlayerNode618*)mNodes618[0])->mUnk85C = 0;
+        mNodes618[0]->mUnk85C = 0;
         for (int i = 0; i < 8; i++)
             mInt97C[i] = 0;
         if (mScene && !mModelNoPose) {
@@ -887,7 +878,7 @@ void cPlayer::ClientSlot5()
                     } else
                         fn_8037F3E4(mNodes618[i], 0);
                 }
-                fn_8037FCE4(mNodes618[0], 0);
+                mNodes618[0]->FinishPose(0);
                 UpdateLook();
                 UpdateDust();
                 UpdateQueuedAnimation();
@@ -942,8 +933,7 @@ void cPlayer::UpdateDelayedCatch(cPlayer* player)
 extern "C" {
 COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
-int fn_8037F2C4(cPlayerNode618* node, char** lines, int count);
-int fn_8037EDFC(cPlayerNode618* node, int bone, int, COORD3* position, MATRIX3* rotation,
+int fn_8037EDFC(cAnimationNode* node, int bone, int, COORD3* position, MATRIX3* rotation,
                 float time, float rate);
 bool fn_80245868(cPlayer* player, const COORD3* hand, int kind, int value8, int valueC, int value10,
                  int value14, int value18, int value1C, int delayed);
@@ -1392,7 +1382,7 @@ static inline COORD3 HeadingToDirection(float heading)
 // Returns the horizontal unit vector for the primary animation node's heading.
 COORD3 cPlayer::GetHeadingVector()
 {
-    float heading = ((cPlayerNode618*)mNodes618[0])->GetHeading();
+    float heading = mNodes618[0]->GetHeading();
     COORD3 forward = HeadingToDirection(heading);
     return forward;
 }
@@ -1405,13 +1395,11 @@ extern signed char lbl_806EF9CA; // LFoot
 extern signed char lbl_806EF9CB; // RFoot
 extern signed char lbl_806EF9CC; // LowerSpine
 extern signed char lbl_806EF9CD; // Neck
-extern MATRIX4 EAGLAnimationBuffer[90];
+extern EAGL::Transform EAGLAnimationBuffer[90];
 
 extern "C" {
 void MATRIX4_mult(const MATRIX4* left, const MATRIX4* right, MATRIX4* result);
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
-void fn_803BB02C(EAGLAnim::Skeleton* skeleton, const float* pose, MATRIX4* matrices,
-                 const unsigned int* mask);
 }
 
 // Where the player's hands, feet and other parts of the body are in the ballpark. Any of the points
@@ -1421,7 +1409,7 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
                            COORD3* leftConstraint, COORD3* neck)
 {
     mInt938 = 1;
-    if (!((cPlayerNode618*)mNodes618[0])->mUnk85C)
+    if (!mNodes618[0]->mUnk85C)
         return 0;
     COORD3* points[8] = { leftHand, rightHand, leftFoot, rightFoot, lowerSpine, rightConstraint,
                           leftConstraint, neck };
@@ -1444,8 +1432,8 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
         if (SceneSlot4())
             scale.m[0] = -scale.m[0];
         MATRIX4_mult(&scale, &place.m, &place.m);
-        const float* pose = mNodeAB8->GetPose();
-        fn_803BB02C(mNodeAB8->mSkeleton, pose, EAGLAnimationBuffer, 0);
+        float* pose = mNodeAB8->GetPose();
+        mNodeAB8->GetSkeleton()->PoseSQTToGlobal(pose, EAGLAnimationBuffer, 0);
         const signed char* nodes[8] = { &lbl_806EF9C6, &lbl_806EF9C9, &lbl_806EF9CA,
                                         &lbl_806EF9CB, &lbl_806EF9CC, &lbl_806EF9C5,
                                         &lbl_806EF9C4, &lbl_806EF9CD };
@@ -1457,7 +1445,7 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
             if (points[i] && !mInt97C[i]) {
                 MATRIX4 matrix;
                 MATRIX4 product;
-                MATRIX4_mult(&EAGLAnimationBuffer[node], &place.m, &product);
+                MATRIX4_mult(&EAGLAnimationBuffer[node].m, &place.m, &product);
                 v4copy(&m4row(matrix, 0), m4row(product, 0));
                 v4copy(&m4row(matrix, 1), m4row(product, 1));
                 v4copy(&m4row(matrix, 2), m4row(product, 2));
@@ -1522,14 +1510,14 @@ void cPlayer::PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place
         mirror.m[15] = 1.0f;
         MATRIX4_mult(&mirror, &world, &world);
     }
-    const float* pose = mNodeAB8->GetPose();
-    fn_803BB02C(mNodeAB8->mSkeleton, pose, EAGLAnimationBuffer, 0);
+    float* pose = mNodeAB8->GetPose();
+    mNodeAB8->GetSkeleton()->PoseSQTToGlobal(pose, EAGLAnimationBuffer, 0);
     cJointMatrix matrices[90];
     const int* joints = lbl_806E03EC;
     for (int i = 0; i < lbl_8061EAF4; i++) {
         int joint = joints[i];
         MATRIX4 product;
-        MATRIX4_mult(&EAGLAnimationBuffer[joint], &world, &product);
+        MATRIX4_mult(&EAGLAnimationBuffer[joint].m, &world, &product);
         v4copy(&m4row(matrices[joint].matrix, 0), v4normalized(m4row(product, 0)));
         v4copy(&m4row(matrices[joint].matrix, 1), v4normalized(m4row(product, 1)));
         v4copy(&m4row(matrices[joint].matrix, 2), v4normalized(m4row(product, 2)));
@@ -1558,7 +1546,7 @@ GeomIntersection* cPlayer::FindHit(const COORD3& from, const COORD3& to, GeomInt
 {
     GeomRay ray;
     mInt938 = 1;
-    if (!((cPlayerNode618*)mNodes618[0])->mUnk85C)
+    if (!mNodes618[0]->mUnk85C)
         return 0;
     COORD4 dir;
     float length;
@@ -1724,15 +1712,15 @@ void cPlayer::Update()
                 if (mLookedTime != time || gFirstGameLoop->IsPaused()) {
                     if (isAnimated) {
                         for (int i = 0; i < 3; ++i)
-                            fn_8037FD1C(mNodes618[i]);
-                        fn_8037FCE4(mNodes618[0], 8);
+                            mNodes618[i]->ShowSavedPose();
+                        mNodes618[0]->FinishPose(cWarpObject::kAlternateBank);
                         if (!isFar)
                             ShowLook();
                     }
                     mLookedTime = time;
                 }
-                mNodeAB8->Slot10(choice->mPriority);
-                if (((cPlayerNode618*)mNodes618[0])->IsPlaying()) {
+                mNodeAB8->PlaceFace(choice->mPriority);
+                if (mNodes618[0]->IsPlaying()) {
                     EAGL::TevStage::SetPS2StyleOverBright(true, false);
                     if (hasBat)
                         bat->Draw();
@@ -1799,7 +1787,7 @@ int cPlayer::IsAnimatedThisFrame(int level)
         return 1;
     if (mSlot == 14) {
         int isCalling = 0;
-        unsigned int kind = ((cPlayerNode618*)mNodes618[0])->mKindId;
+        unsigned int kind = mNodes618[0]->mKindId;
         if (kind == 0x64E185D4 || kind == 0x64FBD939)
             isCalling = 1;
         if (level && !isCalling && lbl_8061E9F4 % 2 == 1)
@@ -2200,7 +2188,7 @@ void cPlayer::DrawDebugText()
             centred = 1;
         }
         if (lbl_8068CD0C) {
-            count += fn_8037F2C4((cPlayerNode618*)mNodes618[lbl_8068CD0C - 1], &lines[count], 32 - count);
+            count += mNodes618[lbl_8068CD0C - 1]->ListPlaybacks(&lines[count], 32 - count);
             centred = 0;
         }
     }
@@ -2762,12 +2750,9 @@ struct cPlayerPoseState {
 };
 
 extern "C" {
-int fn_80382C8C(cLibNode* node);
-int fn_80382C94(cLibNode* node);
-void fn_8037FE00(cLibNode* node, unsigned int** stream);
 // Moves the animations a node shows between two recorded sets of them.
-void fn_803802A0(cLibNode* node, int fromCount, int toCount, const unsigned int** from,
-                 const unsigned int** to, float weight);
+void fn_803802A0(cAnimationNode* node, int fromCount, int toCount,
+                 const unsigned int** from, const unsigned int** to, float weight);
 }
 
 static inline void WritePosition(unsigned int** stream, COORD3 position)
@@ -2835,14 +2820,14 @@ int cPlayer::SavePose(unsigned int** stream)
             header.mHoldsBall = 0;
             header.mBallSlot = 0;
         }
-        cLibNode** nodes = mNodes618;
-        cLibNode* node0 = nodes[0];
-        state.mAnimations0 = fn_80382C8C(node0);
-        cLibNode* node1 = nodes[1];
-        state.mAnimations1 = fn_80382C8C(node1);
-        cLibNode* node2 = nodes[2];
-        state.mAnimations2 = fn_80382C8C(node2);
-        if (fn_80382C94(node0))
+        cAnimationNode** nodes = mNodes618;
+        cAnimationNode* node0 = nodes[0];
+        state.mAnimations0 = node0->GetPlaybackCount();
+        cAnimationNode* node1 = nodes[1];
+        state.mAnimations1 = node1->GetPlaybackCount();
+        cAnimationNode* node2 = nodes[2];
+        state.mAnimations2 = node2->GetPlaybackCount();
+        if (node0->HasAbsoluteTranslation())
             state.mBit10 = 1;
         else
             state.mBit10 = 0;
@@ -2859,9 +2844,9 @@ int cPlayer::SavePose(unsigned int** stream)
             if (state.mHasLastLook)
                 *out++ = lastLook.mWord;
         }
-        fn_8037FE00(node0, &out);
-        fn_8037FE00(node1, &out);
-        fn_8037FE00(node2, &out);
+        node0->SavePlaybacks(&out);
+        node1->SavePlaybacks(&out);
+        node2->SavePlaybacks(&out);
         *stream = out;
         return 1;
     }
@@ -2980,13 +2965,13 @@ void cPlayer::UpdatePose(int track)
     if (shown->mFrame == 13 || shown->mFrame == 17 || shown->mFrame == 16 || lbl_8061D2B0) {
         mShownAppearance = mAppearance;
         shown->mFlag = SceneSlot4();
-        cPlayerNode618** nodes = (cPlayerNode618**)mNodes618;
-        cPlayerNode618* node0 = nodes[0];
-        cPlayerNode618* node1 = nodes[1];
-        cPlayerNode618* node2 = nodes[2];
-        node0->mShownMix = node0->mMix;
-        node1->mShownMix = node1->mMix;
-        node2->mShownMix = node2->mMix;
+        cAnimationNode** nodes = mNodes618;
+        cAnimationNode* node0 = nodes[0];
+        cAnimationNode* node1 = nodes[1];
+        cAnimationNode* node2 = nodes[2];
+        node0->mSavedPlaybacks = node0->mPlaybacks;
+        node1->mSavedPlaybacks = node1->mPlaybacks;
+        node2->mSavedPlaybacks = node2->mPlaybacks;
         mShownBall = mHeldBall;
         SetVec338(GetVec320());
         SetVec344(GetVec344());
@@ -3026,10 +3011,10 @@ void cPlayer::UpdatePose(int track)
             if (toState.mHasLastLook)
                 toLastLook.mWord = *(*toStream)++;
         }
-        cLibNode** nodes = mNodes618;
-        cLibNode* node0 = nodes[0];
-        cLibNode* node1 = nodes[1];
-        cLibNode* node2 = nodes[2];
+        cAnimationNode** nodes = mNodes618;
+        cAnimationNode* node0 = nodes[0];
+        cAnimationNode* node1 = nodes[1];
+        cAnimationNode* node2 = nodes[2];
         fn_803802A0(node0, state.mAnimations0, toState.mAnimations0, &from, toStream, weight);
         fn_803802A0(node1, state.mAnimations1, toState.mAnimations1, &from, toStream, weight);
         fn_803802A0(node2, state.mAnimations2, toState.mAnimations2, &from, toStream, weight);
@@ -3102,7 +3087,7 @@ void cPlayer::UpdatePose(int track)
 void cPlayer::Unk80244858(float angle)
 {
     float heading = AngleBetween(angle, 0.0f);
-    ((cPlayerNode618*)mNodes618[0])->SetHeading(heading);
+    mNodes618[0]->SetHeading(heading);
 }
 
 // Takes a chain of actions from the free list and assigns each to this player.
@@ -3279,7 +3264,7 @@ void cPlayer::GetNodesAtTime(float time, int count, int* nodes, COORD3* position
 // player has a swing to look at.
 int cPlayer::GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rotation)
 {
-    cPlayerNode618* node = (cPlayerNode618*)mNodes618[0];
+    cAnimationNode* node = mNodes618[0];
     if (node->mKindId != 0x53CFCF84 && node->mKindId != 0x294A8535)
         return 0;
     return fn_8037EDFC(node, lbl_806EF9C4, 0, position, rotation, time, rate);
@@ -3288,7 +3273,7 @@ int cPlayer::GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rot
 // Copies the player's position when its current animation is of batter kind.
 bool cPlayer::GetBatterAnimationPosition(COORD3* position)
 {
-    if (((cPlayerNode618*)mNodes618[0])->mKindId == 0x94C34DBD) {
+    if (mNodes618[0]->mKindId == 0x94C34DBD) {
         *position = mPosition;
         return true;
     }
@@ -3296,7 +3281,7 @@ bool cPlayer::GetBatterAnimationPosition(COORD3* position)
 }
 
 // Stores an animation node in the requested slot and links it to this player.
-void cPlayer::SetAnimationNode(cLibNode* node, int index)
+void cPlayer::SetAnimationNode(cAnimationNode* node, int index)
 {
     mNodes618[index] = node;
     ConnectLibNodes(this, node);
@@ -3630,7 +3615,7 @@ int cPlayer::MustSlowDownFor(const COORD3& point)
     if (isRunning) {
         COORD3 direction = Subtract(point, GetGroundPosition());
         float wanted = Heading(direction);
-        float turn = Abs(AngleBetween(wanted, ((cPlayerNode618*)mNodes618[0])->GetHeading()));
+        float turn = Abs(AngleBetween(wanted, mNodes618[0]->GetHeading()));
         if (turn >= 45.0f * (3.141593f / 180.0f)) {
             const float farthest = 20736.0f;
             float distance = GroundLengthSquared(direction);
@@ -3653,7 +3638,7 @@ float cPlayer::GetTimeToBase(int base, int mode, int)
     COORD3 direction = Subtract(point, from);
     float time = 0.0f;
     float part = 0.0f;
-    cPlayerNode618* node = (cPlayerNode618*)mNodes618[0];
+    cAnimationNode* node = mNodes618[0];
     cChooseTarget start(this);
     const float nearest = 20736.0f;
     float distance = GroundLengthSquared(direction);
@@ -3667,7 +3652,7 @@ float cPlayer::GetTimeToBase(int base, int mode, int)
             SetValue02(heading);
             SetValue03(2);
         }
-        fn_80386110(node, &start, 0x2D9F492A, lbl_806242B0, &part, 2);
+        node->PlayAhead(&start, 0x2D9F492A, lbl_806242B0, &part, 2);
         start.SetAnimationCode(9);
         time += part;
         part = GetRunTime(&start, point, mode, 6, 0);
@@ -3887,7 +3872,7 @@ void cPlayer::UpdateQueuedAnimation()
 // sixth of a second later. It plays faster the longer it has waited.
 void cPlayer::PlayQueuedAnimation()
 {
-    cPlayerNode618* node = (cPlayerNode618*)mNodes618[0];
+    cAnimationNode* node = mNodes618[0];
     float now = mScene->GetFrameTime();
     float speed = -1.0f;
     float length = 2.0f / 3.0f;
@@ -3907,12 +3892,12 @@ void cPlayer::PlayQueuedAnimation()
     if (ready) {
         speed = CLAMP(speed, 1.0f, 1.5f);
         SetPlaySpeed(speed);
-        node->Unk803814A4(4.0f, mQueuedAnimation, 1);
+        node->StartState(4.0f, mQueuedAnimation, 1);
         mAnimationQueued = 0;
         mQueuedTime = -1.0f;
         mQueuedAnimation = 0;
     } else if (IsAnimationCode30(this, 0)) {
-        node->Unk803814A4(4.0f, 0xEA68D008, 1);
+        node->StartState(4.0f, 0xEA68D008, 1);
     }
 }
 
@@ -4045,7 +4030,7 @@ void cPlayer::SetWatchingBall(int enabled)
 extern float lbl_8061D4C8;
 extern float lbl_8061D4CC;
 extern int lbl_8061D2B4;
-extern "C" void fn_8038AC30(cPoseNode* node, float weight, const COORD3& point, int,
+extern "C" void fn_8038AC30(cWarpObject* node, float weight, const COORD3& point, int,
                             COORD3* angles);
 
 // Moves the player's look on by a frame. A player does not look at what is behind them: the head
@@ -4068,7 +4053,7 @@ void cPlayer::UpdateLook()
     if (mLookKind == LOOK_KIND_OBJECT)
         mLookPoint = mLookObject->mPosition;
     if (mLookOverShoulder) {
-        float facing = ((cPlayerNode618*)mNodes618[0])->GetHeading();
+        float facing = mNodes618[0]->GetHeading();
         COORD3 ground = GetGroundPosition();
         float heading = Heading(Subtract(mLookPoint, ground));
         float turn = AngleBetween(heading, facing - 3.1415927f);
@@ -4086,9 +4071,9 @@ void cPlayer::UpdateLook()
         const COORD3& position = mPosition;
         COORD3 way = Subtract(mLookPoint, position);
         COORD3 facing;
-        facing.z = cosf(((cPlayerNode618*)mNodes618[0])->GetHeading());
+        facing.z = cosf(mNodes618[0]->GetHeading());
         facing.y = 0.0f;
-        facing.x = sinf(((cPlayerNode618*)mNodes618[0])->GetHeading());
+        facing.x = sinf(mNodes618[0]->GetHeading());
         float ahead = DotProduct(Normalize(way), facing);
         if (!mLookOverShoulder) {
             float distance = way.x * way.x + way.z * way.z;
@@ -4167,9 +4152,9 @@ void cPlayer::SetModelNoPose(int noPose)
         if (noPose) {
             SetActions(0, 0);
             for (int i = 0; i < 3; i++) {
-                cLibNode* node = mNodes618[i];
-                fn_8037EBE8(node);
-                node->Unk803814A4(0.0f, 0, 0);
+                cAnimationNode* node = mNodes618[i];
+                node->ReleaseAnimations();
+                node->StartState(0.0f, 0, 0);
             }
         }
         mModelNoPose = noPose;
@@ -4853,9 +4838,9 @@ int cPlayer::IsStepping(int* closer, float* timeLeft)
                 isStepping = 1;
                 if (timeLeft) {
                     cChooseTarget start(this);
-                    cPlayerNode618* node = (cPlayerNode618*)mNodes618[0];
+                    cAnimationNode* node = mNodes618[0];
                     float time;
-                    if (fn_80386110(node, &start, node->mKindId, cEndWarp::TYPE_ID, &time, 0)
+                    if (node->PlayAhead(&start, node->mKindId, cEndWarp::TYPE_ID, &time, 0)
                             & 0x10000)
                         *timeLeft = time;
                 }
@@ -4946,7 +4931,7 @@ inline void cPlayer::StartLeanBlend(float lean)
 // The speed is a level from 1 for walking to 4 for running flat out, and a fraction blends the two
 // rates it lies between. The player's speed and lean start from there and blend to what they are
 // doing.
-void cPlayer::OnAnimationEvent(int event, const float* values)
+void cPlayer::OnAnimationEvent(int event, const float* values, int)
 {
     float level = 0.0f;
     float lean = 0.0f;
@@ -5085,7 +5070,7 @@ void cPlayer::SetHeading(const COORD3& angles)
 COORD3 cPlayer::GetHeadingAngles()
 {
     COORD3 angles = gZeroCoord3;
-    angles.y = ((cPlayerNode618*)mNodes618[0])->GetHeading();
+    angles.y = mNodes618[0]->GetHeading();
     return angles;
 }
 
@@ -5204,7 +5189,7 @@ const COORD3& cPlayer::GetModelPosition() const
 }
 
 // Applies the position supplied by the chooser through the scene object.
-void cPlayer::SetChooserPosition(const COORD3& position)
+void cPlayer::SetChooserPosition(COORD3 position)
 {
     SetPosition(position);
 }
@@ -5248,7 +5233,7 @@ const EAGL::Transform* cPlayer::GetPoseTransform()
 // Returns the animation node's present heading in radians.
 float cPlayer::GetHeading()
 {
-    return ((cPlayerNode618*)mNodes618[0])->GetHeading();
+    return mNodes618[0]->GetHeading();
 }
 
 // Supplies the separately owned animation node when one is bound.
@@ -5293,11 +5278,9 @@ int cPlayer::Unk80256EBC()
     return 0;
 }
 
-extern "C" void fn_8037EB3C(cPlayerNode618* node, int enabled);
-
 // Keeps the primary animation node in step with the player's pose visibility.
 void cPlayer::SetNoPose(int noPose)
 {
     mNoPose = noPose;
-    fn_8037EB3C((cPlayerNode618*)mNodes618[0], noPose ^ 1);
+    mNodes618[0]->SetPosing(noPose ^ 1);
 }

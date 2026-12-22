@@ -127,7 +127,7 @@ int FieldingPredictor::ChooseMode2Action()
         play = plays[base];
         cStealPlayStartedEvent event;
         event.SetBase(base);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     } else if (mScene->mUnk700->GetBatterRunning() == 1) {
         play = 68;
         if (mScene->mBall->mAttachedPlayer == mScene->mPlayers[INFIELD_CATCHER])
@@ -326,7 +326,7 @@ float cLivePlayAI::TabulateThrowRelease(cBallActor* ball, cPlayer* player, const
         *throwSpeed = goal->GetSelectionTime();
     ReturnOwnedActionChain(action);
 
-    float heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+    float heading = player->mNodes618[0]->GetHeading();
     COORD3 facing = Normalize(HeadingDirection(heading));
     const float reach = 18.0f;
     *point = Add(player->GetPosition(), Scale(facing, reach));

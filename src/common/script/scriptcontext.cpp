@@ -30,7 +30,6 @@ extern int lbl_80621518;                      // The debug menu or the demo star
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" void fn_802D7ADC();
 extern "C" void fn_803295F0();
-extern "C" void fn_8037EBE8(cLibNode* node);
 void EnableControllerRumble();
 
 // Starts with nothing to play on the view.
@@ -152,7 +151,7 @@ void cScriptPlayback::Cleanup()
     }
     cScriptCleanupEvent event;
     event.mView = mView;
-    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
 }
 
 // Releases the animation banks recorded by this context.
@@ -577,7 +576,7 @@ bool cScriptPlayback::StartNextRequest()
                 cScriptStartEvent event(request.mDetails.mReason, mView,
                                             request.mDetails.mTeam,
                                             request.mScriptId);
-                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             }
             if (request.mDetails.mReason == 5) {
                 mTeamCanSkip[!mScene->mBackend->mGame.mState->GetBattingSide()] = 0;
@@ -1013,8 +1012,8 @@ void cScriptCommandContext::ReleaseActor(cPlayer* actor)
 {
     if (actor) {
         actor->SetActions(0, 0);
-        fn_8037EBE8(actor->mNodes618[0]);
-        actor->mNodes618[0]->Unk803814A4(0.0f, 0, 0);
+        actor->mNodes618[0]->ReleaseAnimations();
+        actor->mNodes618[0]->StartState(0.0f, 0, 0);
         actor->mFlag71C_1000 = 0;
         if (mScene->mUnk700)
             actor->mScene->mUnk700->RefreshPlayer(actor);

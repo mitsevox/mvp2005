@@ -15,7 +15,7 @@ struct cThrowTarget {
     COORD3 mPosition;            // 0x00 the middle of the target, in inches
     COORD2 mSize;                // 0x0C y is how far from the middle a hit counts
     cFloatColor mColour;         // 0x14
-    COORD4 mPlane;               // 0x24 the plane the ball crosses to hit it
+    cPlane mPlane;               // 0x24 the plane the ball crosses to hit it
     int mShown;                  // 0x34 cleared while the target is down
     COORD3 mHitPoint;            // 0x38 where the last throw crossed the plane
     float mHitTime;              // 0x44 when that throw arrives, in scene seconds, or -99

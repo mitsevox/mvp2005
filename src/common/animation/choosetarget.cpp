@@ -6,12 +6,12 @@
 cChooseTarget::cChooseTarget(cPlayer* player)
 {
     mSpeed = player->GetSpeed();
-    mAnimationCode = ((cPlayerNode618*)player->mNodes618[0])->mAnimationCode;
+    mAnimationCode = player->mNodes618[0]->mAnimationCode;
     mPlanTime = 0.0f;
     mFlags = 0;
     mPositionA4 = player->GetPos93C();
     PlaceAs(player);
-    Face(((cPlayerNode618*)player->mNodes618[0])->GetHeading());
+    Face(player->mNodes618[0]->GetHeading());
     mUnkD8 = 0;
 }
 
@@ -35,11 +35,11 @@ void cChooseTarget::Set(cPlayer* player)
     mFlags = 0;
     mPositionA4 = player->GetPos93C();
     mSpeed = player->GetSpeed();
-    mAnimationCode = ((cPlayerNode618*)player->mNodes618[0])->mAnimationCode;
+    mAnimationCode = player->mNodes618[0]->mAnimationCode;
     mPlanTime = 0.0f;
     mTransform = *player->GetCachedTransform();
     mFlags |= kHasTransform;
-    Face(((cPlayerNode618*)player->mNodes618[0])->GetHeading());
+    Face(player->mNodes618[0]->GetHeading());
 }
 
 // Copies another planned position, with its pose.

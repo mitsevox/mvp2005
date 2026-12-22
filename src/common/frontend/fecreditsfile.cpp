@@ -2,14 +2,12 @@
 
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/databaselocale.h"
+#include "gamelib/gamelib.h"
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
 #include <string.h>
 
-extern "C" void fn_80378C5C(const char* text, unsigned int count, char* output,
-                            unsigned int capacity, const char* separators,
-                            unsigned int finalSeparator, int* copied);
 extern const char lbl_805C2E58[];
 
 // The first word of a line says what the line is.
@@ -34,7 +32,7 @@ int ReadCreditsLine(const char*& cursor, char* output, unsigned int)
 {
     unsigned int copied = 0;
     do {
-        fn_80378B68(cursor, 256, output, 256, lbl_805C2E58, 1, &copied);
+        CopyTextToSeparator(cursor, 256, output, 256, lbl_805C2E58, 1, &copied);
         if (!copied)
             return 0;
         cursor += copied + 1;
@@ -47,7 +45,7 @@ int ReadCreditsLine(const char*& cursor, char* output, unsigned int)
 int ReadCreditsField(const char*& cursor, char* output, unsigned int capacity)
 {
     int copied = 0;
-    fn_80378C5C(cursor, capacity, output, capacity, sFieldSeparators, 2, &copied);
+    CopyTextToAnySeparator(cursor, capacity, output, capacity, sFieldSeparators, 2, &copied);
     if (!copied)
         return 0;
     cursor += copied + 1;

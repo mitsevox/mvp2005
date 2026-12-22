@@ -96,7 +96,7 @@ public:
 // Gives the library the game's cubic curves.
 class cGameCurveInterpolator : public cCurveInterpolator {
 public:
-    virtual float Interpolate(float from, float fromSlope, float to, float toSlope, float fraction);
+    virtual float Interpolate(float from, float to, float fromSlope, float toSlope, float fraction);
 };
 
 extern "C" {
@@ -114,7 +114,6 @@ void fn_800057F0();
 void fn_8014B514();
 void RegisterScriptCommands();
 void StartResetPolling();
-void fn_80377048();
 void fn_802D3804();
 void fn_802D75D4(cCameraView* view);
 void fn_802D7AC4(int port, int player);
@@ -179,7 +178,6 @@ extern int gReloadCurrentPlayOnRestart;
 extern int lbl_8061FE20;
 extern int lbl_8061D45C;
 extern const char* lbl_80620150;
-extern cAssetManager* lbl_80624278;
 extern cGameLoop* lbl_80624270;
 
 // The processor's clock, which is as good as random by the time a player has pressed a button.
@@ -269,7 +267,7 @@ void InitializeSystem(int argc, char** argv)
 
     static Unk8065D448 table;
     lbl_80624230 = &table;
-    fn_80377048();
+    InitHeapPools();
     static cGameTuningArchiveAccess tuningAccess;
     lbl_8062426C = &tuningAccess;
     static cGameCurveInterpolator interpolator;

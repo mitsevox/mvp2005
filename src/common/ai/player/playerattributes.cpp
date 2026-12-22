@@ -859,11 +859,11 @@ int cPlayerRunnerWatch::GetPivotSide()
     if (!(IsAnimationCode32(mOwner, 0) || IsAnimationCode20(mOwner, 0)) || !(distance <= nearBag))
         return 0;
     if (!IsAnimationCode20(mOwner, 0)) {
-        float heading = ((cPlayerNode618*)mOwner->mNodes618[0])->GetHeading();
+        float heading = mOwner->mNodes618[0]->GetHeading();
         float towardFirst = -1.5707964f;
         float turn = GetAngleApart(towardFirst, heading);
         COORD3 direction = Normalize(
-            HeadingToDirection(((cPlayerNode618*)mOwner->mNodes618[0])->GetHeading()));
+            HeadingToDirection(mOwner->mNodes618[0]->GetHeading()));
         const float widest = 60.0f * (3.141593f / 180.0f);
         if (!IsAnimationCode20(mOwner, 0) && turn < widest)
             return 1;

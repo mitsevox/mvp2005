@@ -354,7 +354,7 @@ void DerbySounds::OnAudioTrigger(int scene, cGameEvent* payload)
             signal = UMPIRE_SIGNAL_OUT_CLOSE;
         }
         event.Set(umpire, signal);
-        fn_8037893C(&umpire->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+        RaiseEvent(&umpire->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     }
 }
 
@@ -936,7 +936,7 @@ void BattingSounds::OnAudioTrigger(int scene, cGameEvent* payload)
             signal = UMPIRE_SIGNAL_OUT_CLOSE;
         }
         event.Set(umpire, signal);
-        fn_8037893C(&umpire->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+        RaiseEvent(&umpire->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     }
 }
 
@@ -1339,7 +1339,7 @@ void PitchingSounds::OnAudioTrigger(int scene, cGameEvent* payload)
             signal = UMPIRE_SIGNAL_OUT_CLOSE;
         }
         event.Set(umpire, signal);
-        fn_8037893C(&umpire->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+        RaiseEvent(&umpire->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     }
 }
 

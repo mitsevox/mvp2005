@@ -5,36 +5,31 @@
 #include "gamelib/corelib/libnode.h"
 #include "realcore/realmath.h"
 
-namespace EAGLAnim { class Skeleton; }
+class cSceneObject;
+struct cWarpPlayback;
 
 // Tells where the nodes of a skeleton are.
 class cNodeSource {
 public:
-    virtual ~cNodeSource();
+    virtual ~cNodeSource() {}
     // Any of the three results can be left out.
     virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat) = 0;
 };
 
-// The node that holds a model's finished pose (vtables 0x80685118 and 0x80685138). In progress: the
-// layout after mSkeleton is unknown.
+// Holds a body's finished pose. A pose is made in three steps: Begin, any number of Pose calls,
+// and Finish. flags tells which of two sets of animations the step is about (kAlternateBank).
 class cPoseNode : public cLibNode, public cNodeSource {
 public:
-    virtual ~cPoseNode();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    // Called with the detail level just before the model is drawn.
-    virtual void Slot10(int level);
-    // The pose as the renderer takes it: scale, rotation and position of each node.
-    virtual const float* GetPose();
-    virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat);
-
-    int mUnk10;                    // 0x10 unknown use
-    EAGLAnim::Skeleton* mSkeleton; // 0x14 the nodes and what each hangs from
+    // Finds the animations and moves their time on.
+    virtual void Advance(cWarpPlayback* playbacks, int count, int flags) = 0;
+    virtual void Pose(cWarpPlayback* playbacks, int count, int flags, int unk862) = 0;
+    // How far the pose moves in a time; every pose answers with an object that has not moved.
+    virtual cSceneObject GetMovement(float time) = 0;
+    virtual void Begin(int flags) = 0;
+    virtual void Finish(int flags) = 0;
+    // Goes back to the skeleton's own pose.
+    virtual void ResetPose() {}
+    virtual void PoseSlot9() {}
 };
 
 #endif

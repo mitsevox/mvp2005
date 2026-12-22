@@ -9,7 +9,8 @@ class cTuningArchiveAccess;
 // Finds a value on the curve between two points, for the library's animation blends.
 class cCurveInterpolator {
 public:
-    virtual float Interpolate(float from, float fromSlope, float to, float toSlope, float fraction) = 0;
+    virtual float Interpolate(float from, float to, float fromSlope, float toSlope,
+                              float fraction) = 0;
 };
 
 // One entry of the table below. In progress.

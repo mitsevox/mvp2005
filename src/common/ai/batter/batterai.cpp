@@ -51,9 +51,6 @@ extern const COORD4 lbl_80605618;
 extern signed char lbl_806EF9C4;
 
 extern "C" {
-// Reads where a node of the player's animation is and how it is turned.
-int fn_80389B34(cLibNode* node, int nodeIndex, COORD3* position, MATRIX3* rotation, COORD4* quat,
-                int kind);
 void fn_802D7B88(int controller, int kind, int frames, float strength);
 void InstallOwnedAction(cPlayerAction* action);
 void ReturnOwnedActionChain(cPlayerAction* action);
@@ -62,8 +59,6 @@ void fn_8018C4D0(cBallActor* ball, const COORD3& position, int unknown, float st
                  float end);
 // How tall the batter's model is, 1 for the usual height or without a batter.
 float fn_801C17EC(cBallActor* ball);
-// How far a point is from a line through two others, and where on the line is nearest to it.
-float fn_80379F1C(const COORD3& from, const COORD3& to, const COORD3& point, COORD3& nearest);
 // Sends the ball off the bat.
 void fn_8018B738(cBallActor* ball, const COORD3& contact, float time, const COORD3& velocity,
                  const COORD3& spin, float timing, float leftRight);
@@ -261,7 +256,7 @@ void cBatterAI::OnNewBatter() {
         if (pitcher)
             pitcherIndex = (unsigned char)pitcher->mByte70C;
         cNewBatterEvent event(batterIndex, pitcherIndex);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mFinishReason = 0;
     }
     cInGameTeam* lineup = mScene->mBackend->mGame.mState->GetTeam(side);
@@ -640,7 +635,7 @@ int cBatterAI::GetTimingBand() {
 bool cBatterAI::IsReadyForPitch() {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
-        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+        unsigned int kind = batter->mNodes618[0]->mKindId;
         if (IsBatterKind() || kind == 0x94C34DBD || kind == 0x18A18DEB) {
             batter->LookAt(0, 0.2f, 0, 0);
             return true;
@@ -653,7 +648,7 @@ bool cBatterAI::IsReadyForPitch() {
 bool cBatterAI::IsBatterKind() {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
-        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+        unsigned int kind = batter->mNodes618[0]->mKindId;
         if (kind == 0x294A8535 || kind == 0xCF78E0F8)
             return true;
     }
@@ -664,7 +659,7 @@ bool cBatterAI::IsBatterKind() {
 bool cBatterAI::IsOtherBatterKind() {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
-        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+        unsigned int kind = batter->mNodes618[0]->mKindId;
         if (kind == 0x18A18DEB || kind == 0x0AB6992B || kind == 0x128EDBC5)
             return true;
     }
@@ -683,7 +678,7 @@ bool cBatterAI::CanSetUpBatter(cPlayer* batter) {
         return true;
     if (IsBatterKind())
         return false;
-    int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+    int kind = batter->mNodes618[0]->mKindId;
     if (kind == 0x94C34DBD || kind == 0x18A18DEB || kind == 0x53CFCF84 ||
         kind == 0x18AC23C2 || kind == 0x0E29BCC7 || kind == 0x0AB6992B ||
         kind == 0xB8C36BDD || kind == 0x85882CD7 || kind == 0xBB8F4C9B ||
@@ -728,7 +723,7 @@ bool cBatterAI::IsWaitOver() {
         return false;
     if (mWaitUntil >= mScene->GetFrameTime())
         return false;
-    unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+    unsigned int kind = batter->mNodes618[0]->mKindId;
     if (kind == 0x62F631D0)
         return true;
     if (kind == 0x94C34DBD || kind == 0x0AB6992B || kind == 0xBB8F4C9B || kind == 0x18AC23C2 ||
@@ -780,7 +775,7 @@ void cBatterAI::UpdateState() {
         mSwing.Reset();
         if (IsReadyForPitch()) {
             cBatterReadyEvent event(mScene->GetCurrentBatter());
-            fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             SetState(1);
         }
         break;
@@ -988,7 +983,7 @@ void cBatterAI::CheckBallHitsBat() {
     crossing -= ball->mFlightTime;
     if (crossing >= 0.0f && crossing < 1.0f / 60.0f) {
         COORD3 nearest;
-        float distance = fn_80379F1C(handle, tip, position, nearest);
+        float distance = DistanceToLine(handle, tip, position, nearest);
         if (distance < 3.0f) {
             float length = Length(Subtract(handle, tip));
             float fromHandle = Length(Subtract(handle, nearest));
@@ -1005,7 +1000,7 @@ void cBatterAI::CheckBallHitsBat() {
                 mSwing.mTip = tip;
                 LaunchCheckedSwing();
                 HitBall(0.0f, 0.0f);
-                fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_CHECKSWINGCONTACT, 0, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_CHECKSWINGCONTACT, 0, 0, 0);
                 gSwingRecord.mUnkB4 = nearest;
                 gSwingRecord.mUnkA8 = position;
                 gSwingRecord.mUnkC0 = handle;
@@ -1070,13 +1065,13 @@ cPlane cBatterAI::GetBatPlane(cPlayer* batter, COORD3* handle, COORD3* tip) {
     COORD3 along;
     COORD3 side;
     COORD3 up;
-    fn_80389B34(batter->mNodeAB8, lbl_806EF9C4, &position, &rotation, 0, 3);
+    batter->mNodeAB8->GetNode(lbl_806EF9C4, &position, &rotation, 0, 3);
     PlaceBat(batter, position, rotation, handle, tip, &along, &side, &up);
     plane.mDistance = 0.0f;
     plane.mNormal = gZeroCoord3;
     COORD3 ground = *handle;
     ground.y = 0.0f;
-    plane = fn_80379C80(*handle, ground, *tip);
+    plane = MakePlane(*handle, ground, *tip);
     return plane;
 }
 
@@ -1646,14 +1641,14 @@ void cBatterAI::CheckSwingChoice() {
                 else
                     mSwing.mSwingClass = 1;
                 cBatterMisexecuteSwingEvent event(0);
-                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             } else if (outside) {
                 if (target.y > 0.0f)
                     mSwing.mSwingClass = 4;
                 else
                     mSwing.mSwingClass = 3;
                 cBatterMisexecuteSwingEvent event(1);
-                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             }
         }
     }
@@ -2175,7 +2170,7 @@ void cBatterAI::MissBall() {
             gSwingRecord.mSamples[i].mUnk28 = tip;
             gSwingRecord.mSamples[i].mUnk1C = handle;
             COORD3 nearest;
-            float distance = fn_80379F1C(handle, tip, mSwing.mPlaneCrossing, nearest);
+            float distance = DistanceToLine(handle, tip, mSwing.mPlaneCrossing, nearest);
             if (distance > reach)
                 return;
             float length = Length(Subtract(handle, tip));
@@ -2744,7 +2739,7 @@ bool cBatterAI::IsCurrentBatterInAnimationKind() {
 
 // Holds state 6 while the current or previous animation slot carries its batter kind.
 bool cBatterAI::IsState6AnimationFinished() {
-    cPlayerNode618* node = (cPlayerNode618*)mScene->GetCurrentBatter()->mNodes618[0];
+    cAnimationNode* node = mScene->GetCurrentBatter()->mNodes618[0];
     unsigned int current = node->mKindId;
     unsigned int previous = node->GetPreviousAnimationKind();
     if (current != 0x294A8535 && previous != 0x294A8535)
@@ -2769,7 +2764,7 @@ int cBatterAI::UpdateSwing() {
                     float pitchX = GetAdjustedPitchTarget().x;
                     float leftRight = mSwing.mLeftRight;
                     cBatterSwingsAtPitchEvent event(window, error, pitchX, leftRight);
-                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                 }
             } else if (mSwing.mKind == 2) {
                 ResolveSquaredBunt();
@@ -2927,7 +2922,7 @@ void cBatterAI::OnSwingMissed() {
     if (mSwing.mKind != 2) {
         mSwing.mMissed = 1;
         if (!mSwing.mHitBall)
-            fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_SWING_MISS, 0, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_SWING_MISS, 0, 0, 0);
     }
 }
 
@@ -3097,7 +3092,7 @@ int cBatterAI::CheckForSwing() {
                 mSwing.mSwingClass = 0;
         }
     }
-    cPlayerNode618* node = (cPlayerNode618*)mScene->GetCurrentBatter()->mNodes618[0];
+    cAnimationNode* node = mScene->GetCurrentBatter()->mNodes618[0];
     if (node->mKindId == 0x0AB6992B && mSwing.mKind == 2) {
         swung = 0;
         mSwing.mKind = 0;
@@ -3139,13 +3134,13 @@ void cBatterAI::AbortBunt() {
             const float lateTime = 0.2f;
             if (ball->GetUnk41C() - ball->mFlightTime >= lateTime) {
                 offer->ChangeKind(OFFER_BUNT_PULLED_BACK);
-                fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
             } else {
                 offer->ChangeKind(OFFER_BUNT_PULLED_BACK_TOO_LATE);
             }
         } else {
             offer->ChangeKind(OFFER_BUNT_PULLED_BACK);
-            fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
         }
     }
     cPlayerAction* action = batter->TakePooledActions(1);
@@ -3173,7 +3168,7 @@ void cBatterAI::CheckSwing() {
     stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     InstallOwnedAction(first);
-    fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_CHECKSWING, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_CHECKSWING, 0, 0, 0);
 }
 
 // Starts the batter's swing or bunt animation, with the stance to follow it, and notes when it
@@ -3220,7 +3215,7 @@ bool cBatterAI::GetUprightBatPlane(cPlane* plane, float time, COORD3* handle, CO
         return false;
     COORD3 ground = *handle;
     ground.y = 0.0f;
-    *plane = fn_80379C80(*handle, ground, *tip);
+    *plane = MakePlane(*handle, ground, *tip);
     return true;
 }
 
@@ -3369,7 +3364,7 @@ void cBatterAI::JudgeTiming() {
                 fifth = 0.31666666f;
             }
         }
-        cPlayerNode618* node = (cPlayerNode618*)batter->mNodes618[0];
+        cAnimationNode* node = batter->mNodes618[0];
         bool cached = node->GetPreviousAnimationKind() == 0x18A18DEB;
         if (!cached) {
             ShowDebugText(2.0f, 0.3f, 0.2f, "Using non-cached values for swing");

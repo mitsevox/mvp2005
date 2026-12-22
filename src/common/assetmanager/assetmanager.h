@@ -3,6 +3,7 @@
 
 #include "common/ai/general/stadium.h"
 #include "common/assetmanager/texturesetsource.h"
+#include "gamelib/animlib/animationprovider.h"
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmath.h"
 #include "common/assetmanager/assetmanager_io.h"
@@ -18,7 +19,7 @@ class cStadium;
 class cStadiumScoreboard;
 class cTPScene;
 class cUmpire;
-namespace EAGLAnim { class FnAnim; }
+namespace EAGLAnim { class FnAnim; class Skeleton; }
 struct SHAPE;
 struct SHAPEFILE;
 struct HANDLE_def;
@@ -411,37 +412,11 @@ public:
     Entry* GetEntry(int index);
     int FindDummyBoneIndex(const char* name, const EAGL::DynamicLoader& loader);
     void FindSkeleton(const EAGL::DynamicLoader& loader);
-    void* GetSkeleton() const { return mSkeleton; }
+    EAGLAnim::Skeleton* GetSkeleton() const { return mSkeleton; }
 
 private:
     Entry mEntries[38];
-    void* mSkeleton;
-};
-
-// What the animation library asks the game for: animations by name, and the skeleton's numbers.
-class cAnimationProvider {
-public:
-    virtual float QueryAnimationDuration(unsigned int hash) = 0;
-    virtual void Slot2() = 0;
-    virtual void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
-                                          EAGLAnim::FnAnim* auxiliary) = 0;
-    virtual bool AcquireAnimationResource(unsigned int hash, float* duration,
-                                          EAGLAnim::FnAnim** animation,
-                                          EAGLAnim::FnAnim** auxiliary) = 0;
-    virtual int GetHatNodeIndex() = 0;
-    virtual int GetHeadNodeIndex() = 0;
-    virtual int GetNeckNodeIndex() = 0;
-    virtual int Unk802CB768() = 0;
-    virtual int GetLeftEyeNodeIndex() = 0;
-    virtual int GetRightEyeNodeIndex() = 0;
-    virtual int GetHipsNodeIndex() = 0;
-    virtual int GetTrajectoryNodeIndex() = 0;
-    virtual int GetChooserRecordIndex() = 0;
-    virtual int GetLeftThumbNodeIndex() = 0;
-    virtual int GetRightThumbNodeIndex() = 0;
-    virtual int Unk802CB778() = 0;
-    virtual int Unk802CB7A8() = 0;
-    virtual int Unk802CB790() = 0;
+    EAGLAnim::Skeleton* mSkeleton;
 };
 
 // In progress: what is loaded for the ballpark of a game.

@@ -17,6 +17,7 @@
 #include "common/animation/movegoal.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/userpickupballgoal.h"
+#include "gamelib/corelib/geometry.h"
 #include "gc/exception/positioniterator.h"
 
 extern "C" void fn_801EB200(cLivePlayAI* ai, cFielderCommandSet* commands);
@@ -56,9 +57,6 @@ extern "C" void fn_8021B6EC(cLivePlayAI* ai, int mode, int option);
 extern "C" void fn_8021BA44(cLivePlayAI* ai);
 extern "C" void fn_8021C4E0(cLivePlayAI* ai);
 extern "C" void fn_8021CE28(cLivePlayAI* ai, float time);
-// The point on the line from start to end nearest to point.
-extern "C" COORD3 fn_80379530(const COORD3* start, const COORD3* end, const COORD3* point, float,
-                              float, int);
 
 // What the fielders do in each play, and the options that go with it.
 extern void (cLivePlayAI::*gPlayCoverage[70])();
@@ -799,7 +797,7 @@ float cLivePlayAI::FindNearestBaseLinePoint(int base, int nextBase, const COORD3
 {
     COORD3 from = GetBasePosition(base);
     COORD3 to = GetBasePosition(nextBase);
-    *nearest = fn_80379530(&from, &to, point, 0.0f, 0.0f, 0);
+    *nearest = NearestPointOnSegment(from, to, *point, 0.0f, 0.0f, 0);
     return LengthSquared(Subtract(*nearest, *point));
 }
 

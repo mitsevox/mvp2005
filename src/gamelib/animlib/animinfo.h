@@ -5,6 +5,9 @@
 #include "gamelib/tunables.h"
 
 class cAnimationEvent;
+class cLibNode;
+class cNodeSource;
+class cWarpObject;
 
 // A marker's two name hashes and the playback window associated with it.
 struct cAnimationEventEntry {
@@ -24,6 +27,13 @@ public:
     cAnimationEvent* GetEvent(int index);
     // Returns the first event of this type or -1.
     int FindEventType(unsigned int type);
+    // Delivers the events at these indices to the listener, -1 and -2 being the animation's end
+    // and start. An event with a place first gets where its limb is.
+    void DispatchEvents(cWarpObject* target, const int* indices, int count, cNodeSource* nodes,
+                        cLibNode* listener);
+    void Slot8037E738(cWarpObject* target);
+    int GetCount() const { return mCount; }
+    unsigned int GetEventType(int index) const { return mEntries[index].mEventType; }
     // When the event at index happens, in frames.
     float GetEventTime(int index) const { return mEntries[index].mTime; }
     // How long it lasts, in frames.
@@ -62,6 +72,8 @@ public:
 
     // Frames per second.
     float GetDataRate() const { return mPlayback.mDataRate; }
+    const cAnimPlaybackSettings* GetPlayback() const { return &mPlayback; }
+    bool IsMirrored() const { return mPlayback.mMirror; }
     cAnimationEventList& GetEvents() { return mEvents; }
 
 private:

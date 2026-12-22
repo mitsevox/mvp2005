@@ -20,6 +20,7 @@
 #include "common/animation/catchgoal.h"
 #include "common/animation/userpickupballgoal.h"
 #include "common/database/ingamedata/pitchlog.h"
+#include "gamelib/corelib/geometry.h"
 #include "gc/exception/basepositions.h"
 #include "gc/exception/positioniterator.h"
 #include "realcore/realmem.h"
@@ -40,7 +41,6 @@ cPlayerAction* CreateLeadOffRetreatAction(cTPScene* scene, cPlayer* runner,
 cPlayerAction* CreateFlyBallAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
 
 extern "C" {
-float fn_80379F1C(const COORD3& from, const COORD3& to, const COORD3& point, COORD3& nearest);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
@@ -501,7 +501,7 @@ extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cTPScene*, cPlayer* ru
 // base they are bound for. Does nothing when they stand within a foot of it already.
 cPlayerAction* CreateLeadOffInitialAction(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
-    if (((cPlayerNode618*)runner->mNodes618[0])->mKindId &&
+    if (runner->mNodes618[0]->mKindId &&
         FlatLengthSquared(Subtract(runner->GetPosition(), command->GetTarget())) < 144.0f)
         return 0;
 
@@ -1164,7 +1164,7 @@ void cRunnerAIPrivate::SteerLeads(cPlayer* selected) {
     int controller = mScene->GetControllerSlot(3);
     if (IsAnimationCode17(selected, 0))
         return;
-    if (((cPlayerNode618*)selected->mNodes618[0])->mKindId != 0x8BE34829)
+    if (selected->mNodes618[0]->mKindId != 0x8BE34829)
         return;
     if (IsControllerControlActive(controller, 0xB5) || IsControllerControlActive(controller, 0xB6))
         return;
@@ -1412,7 +1412,7 @@ void cRunnerAIPrivate::ResetRunnerOnBase(cPlayer* runner, bool changedSlot) {
         place = true;
     if (mScene->mUnk700->mUnk418 || mScene->mBall->Unk8018AD20())
         place = true;
-    if (runner->mModelNoPose || !((cPlayerNode618*)runner->mNodes618[0])->mKindId ||
+    if (runner->mModelNoPose || !runner->mNodes618[0]->mKindId ||
         Sqrt(GroundDistanceSquared(kBasePositions[base], runner->mPosition)) > 360.0f)
         place = true;
     if (!mScene->mBall->Unk8018AD2C())
@@ -1967,7 +1967,7 @@ int cRunnerAIPrivate::ChooseSlide(cRunnerCommand* command, float margin) {
             COORD3 nearest;
             COORD3 ball;
             GetBallFieldingPoint(&ball);
-            fn_80379F1C(from, to, ball, nearest);
+            DistanceToLine(from, to, ball, nearest);
             COORD3 right = gZeroCoord3;
             switch (move) {
             case 0:
@@ -3221,7 +3221,7 @@ inline void cRunnerAIPrivate::UpdateLiveBall(cRunnerCommands* commands) {
 
 // Whether the runner is playing the animation 0x53CFCF84.
 static inline bool IsInPose(cPlayer* runner) {
-    return ((cPlayerNode618*)runner->mNodes618[0])->mKindId == 0x53CFCF84;
+    return runner->mNodes618[0]->mKindId == 0x53CFCF84;
 }
 
 // After a foul ball: a second later the runners walk back to their bases, and the play ends once
@@ -3583,7 +3583,7 @@ void cRunnerAIPrivate::RestoreRunnerToBase(cPlayer* runner) {
 void cRunnerAIPrivate::NotifyPossiblePlayEnd() {
     if (!(mPlayFlags & 0x40000000u)) {
         mPlayFlags |= 0x40000000u;
-        fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_END, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_END, 0, 0, 0);
     }
     mPlayFlags &= ~0x20000000u;
 }
@@ -3592,7 +3592,7 @@ void cRunnerAIPrivate::NotifyPossiblePlayEnd() {
 void cRunnerAIPrivate::NotifyPossiblePlayRestart() {
     if (mPlayFlags & 0x40000000u) {
         mPlayFlags &= ~0x40000000u;
-        fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_RESTART, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_RESTART, 0, 0, 0);
     }
     mPlayFlags |= 0x20000000u;
 }
@@ -4349,7 +4349,7 @@ void cSteals::NotifyBreak(cPlayer* runner) {
     int i = runner->mSlot - 9;
     if (!mRecords[i].mNotified) {
         cStealAttemptEvent event(runner, runner->cPlayerPart58C::mInt30);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mRecords[i].mNotified = 1;
     }
 }
@@ -4374,7 +4374,7 @@ void cSteals::FinishSteal(cPlayer* runner, int base, bool safe) {
                     lbl_8068BEF0 = event;
                     gUmpireCall34Pending = 1;
                 } else {
-                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                 }
             }
         }
@@ -4552,7 +4552,7 @@ void cRunnerLeadTuning::UpdateValues(int slot, cPlayer* runner) {
         int lastBase = current;
         int nextBase = next;
         float heading = GetHeadingTo(runner->mPosition, kBasePositions[current]);
-        int code = ((cPlayerNode618*)runner->mNodes618[0])->mAnimationCode;
+        int code = runner->mNodes618[0]->mAnimationCode;
         int nearest = runner->GetNearestBase(0);
         bool leading = false;
         if (code == 13 || code == 14)
@@ -4998,7 +4998,7 @@ bool cRunAssignments::SetState(cPlayer* runner, int state) {
     }
     if (posted) {
         mRunners[i].mState = state;
-        fn_8037893C(&runner->mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&runner->mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     }
     return posted;
 }
@@ -5341,19 +5341,19 @@ void cRunnerAIPrivate::NotifyCommandChanges(cRunnerCommands* commands) {
                         mLeadTuning.ClearValues(slot);
                     cRunnerAdvanceEvent event;
                     event.Set(command->mBase, command->mRunner);
-                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                 } else if (turned) {
                     if (command->mBase != previous->mBase) {
                         mLeadTuning.ClearValues(slot);
                         cRunnerRetreatEvent event;
                         event.Set(command->mBase, command->mRunner);
-                        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                     }
                 } else if (command->mState == RUNASSIGNMENT_USERSTOP &&
                            previous->mState == RUNASSIGNMENT_ADVANCE) {
                     cRunnerStopEvent event;
                     event.Set(command->mRunner);
-                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                 }
             }
         }

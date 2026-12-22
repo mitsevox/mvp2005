@@ -85,7 +85,7 @@ void cDefStrategyMgr::SetUpForPlay() {
         oldDepth != depth) {
         cNewDefensiveStrategyEvent event(0, oldInfield, infield, oldOverride, override, oldOutfield,
                                          outfield, oldDepth, depth);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     }
     mPreviousInfield = infield;
     mPreviousInfieldOverride = override;
@@ -330,7 +330,7 @@ void cDefStrategyMgr::DetectAlignmentChanges() {
         cNewDefensiveStrategyEvent event(1, mPreviousInfield, infield, mPreviousInfieldOverride,
                                          override, mPreviousOutfield, outfield,
                                          mPreviousOutfieldDepth, depth);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     }
     mPreviousInfield = GetInfieldAlignment();
     mPreviousInfieldOverride = GetInfieldOverride();

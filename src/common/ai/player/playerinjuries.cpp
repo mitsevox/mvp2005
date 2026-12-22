@@ -101,7 +101,7 @@ void cPlayer::ApplyInjury(int event)
 
     if (injury) {
         cInjuryEvent data(injury, minDays, maxDays, mInt704, mInt708);
-        fn_8037893C(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
     }
     mIntB6C = injury;
 }
@@ -284,8 +284,9 @@ void cPlayer::RollComebackerInjury(float speed, int spot)
                 roll = 0.0f;
             if (roll < threshold) {
                 int extreme = 0;
-                cPlayerNode618::Playback playback = ((cPlayerNode618*)mNodes618[0])->GetPlayback();
-                if (playback.mAsset->GetAsset()->GetAnimation()->GetAnimName() == EXTREME_INJURY_ANIM &&
+                cChoice playback = mNodes618[0]->GetPlayback();
+                if (playback.mAssets[0]->GetAsset()->GetAnimation()->GetAnimName() ==
+                    EXTREME_INJURY_ANIM &&
                     (injury == INJURY_PITCHER_COMEBACKER_11 ||
                      injury == INJURY_PITCHER_COMEBACKER_7))
                     extreme = 1;
@@ -295,7 +296,7 @@ void cPlayer::RollComebackerInjury(float speed, int spot)
                 if (extreme == 1)
                     data.SetUnkC(1);
                 ApplyInjury(injury);
-                fn_8037893C(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
             }
         }
     }

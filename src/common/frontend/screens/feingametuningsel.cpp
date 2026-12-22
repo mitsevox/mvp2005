@@ -21,7 +21,7 @@ bool cFEIngameTuningSel::OnButton4(int pad) {
         name = "START";
         cFEManager::Get()->GoToScreen(name.mText, this);
         cReturnFromPauseMenuEvent event;
-        fn_8037893C(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
     }
     return true;
 }

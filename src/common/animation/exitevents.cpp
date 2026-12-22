@@ -105,7 +105,7 @@ cTunables* cNoPlayerCollisions::Create()
 // Sends twice the whole-unit duration to the event listeners.
 void cNoPlayerCollisions::Dispatch(cWarpObject* target, cLibNode* listener, float, float duration)
 {
-    fn_8037893C(target, MARKER_KIND, this, (int)duration * 2, listener);
+    RaiseEvent(target, MARKER_KIND, this, (int)duration * 2, listener);
 }
 
 // Registers the named marker with the animation tuning system.
@@ -122,7 +122,7 @@ cTunables* cLooseBall::Create()
 // Sends twice the whole-unit duration to the event listeners.
 void cLooseBall::Dispatch(cWarpObject* target, cLibNode* listener, float, float duration)
 {
-    fn_8037893C(target, MARKER_KIND, this, (int)duration * 2, listener);
+    RaiseEvent(target, MARKER_KIND, this, (int)duration * 2, listener);
 }
 
 // Registers the named marker with the animation tuning system.
@@ -145,7 +145,7 @@ void cLaunchTwoManMove::Register()
 // Passes the selected animation state to the event listeners.
 void cLaunchTwoManMove::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, mAnimState, listener);
+    RaiseEvent(target, MARKER_KIND, this, mAnimState, listener);
 }
 
 extern const char lbl_805DE84C[];
@@ -171,7 +171,7 @@ void cAudioTrigger::Register()
 // Notifies listeners with the audio trigger record as the payload.
 void cAudioTrigger::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+    RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
 
 extern const char lbl_805DE904[];
@@ -197,7 +197,7 @@ void cChangeActionState::Register()
 // Sends the selected action state as the notification's value.
 void cChangeActionState::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, mActionState, listener);
+    RaiseEvent(target, MARKER_KIND, this, mActionState, listener);
 }
 
 // Registers this marker's type with the animation tuning system.

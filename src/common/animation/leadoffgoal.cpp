@@ -95,12 +95,12 @@ bool cActionGoal12::IsDivingBack() const
 // shift the lead.
 int cActionGoal12::Update(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     COORD3 position = player->GetGroundPosition();
     float now = player->mScene->GetFrameTime();
     if (mUnk0C <= 2) {
         mStart = player->GetGroundPosition();
-        mStartHeading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+        mStartHeading = player->mNodes618[0]->GetHeading();
         mStartTime = now;
         mLengthSquared = FlatLengthSquared(Subtract(GetDestination(), mStart));
     }
@@ -154,12 +154,12 @@ int cActionGoal12::Update(cPlayer* player)
 // Turns the runner to the goal's direction.
 void cActionGoal12::UpdateTurn(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     if (mUnk0C <= 2 && !mUnk70) {
         float heading = GetHeading(mDirection);
         player->Unk80244858(heading);
     }
-    fn_80381E9C(node, 0x75027FEF, 0, 0);
+    node->SetState(0x75027FEF, false, 0);
     if (node->mKindId == 0x75027FEF)
         RaiseUnk0C(4);
 }
@@ -167,7 +167,7 @@ void cActionGoal12::UpdateTurn(cPlayer* player)
 // Moves the runner further off the base, facing the goal's direction.
 void cActionGoal12::UpdateLead(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     unsigned int animation = GetAnimation(player, 0);
     if (mHasDestination)
         player->SetPos93C(GetDestination());
@@ -177,7 +177,7 @@ void cActionGoal12::UpdateLead(cPlayer* player)
         float heading = GetHeading(mDirection);
         player->Unk80244858(heading);
     }
-    fn_80381E9C(node, animation, 0, 0);
+    node->SetState(animation, false, 0);
     if (node->mKindId == animation)
         RaiseUnk0C(4);
 }
@@ -186,7 +186,7 @@ void cActionGoal12::UpdateLead(cPlayer* player)
 void cActionGoal12::UpdateStepBack(cPlayer* player)
 {
     unsigned int animation = GetAnimation(player, 0);
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     if (mHasDestination)
         player->SetPos93C(GetDestination());
     else
@@ -195,7 +195,7 @@ void cActionGoal12::UpdateStepBack(cPlayer* player)
         float heading = GetHeading(mDirection);
         player->Unk80244858(heading);
     }
-    fn_80381E9C(node, animation, 0, 0);
+    node->SetState(animation, false, 0);
     if (node->mKindId == animation)
         RaiseUnk0C(4);
 }
@@ -204,14 +204,14 @@ void cActionGoal12::UpdateStepBack(cPlayer* player)
 void cActionGoal12::UpdateReturn(cPlayer* player)
 {
     unsigned int animation = GetAnimation(player, 0);
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     if (mUnk0C <= 2) {
         if (mHasDestination)
             player->SetPos93C(GetDestination());
         else
             player->ClearPos93C();
     }
-    fn_80381E9C(node, animation, 0, 0);
+    node->SetState(animation, false, 0);
     if (node->mKindId == animation)
         RaiseUnk0C(4);
 }
@@ -386,8 +386,8 @@ float cActionGoal12::PlanMove(cPlayer* player, cChooseTarget* target, int event,
         flags = 0x20;
     }
     float part = left;
-    fn_80386188((cPlayerNode618*)player->mNodes618[0], target, animation, lbl_806242B0, &part,
-                pointCount, selection, points, 0, 0, flags | 2);
+    player->mNodes618[0]->PlayAhead(target, animation, lbl_806242B0, &part, pointCount, selection,
+                                    points, 0, 0, flags | 2);
     left -= part;
     target->AddPlanTime(part);
     if (time < 0.0f || (time >= 0.0f && left > 0.0001f)) {
@@ -396,8 +396,8 @@ float cActionGoal12::PlanMove(cPlayer* player, cChooseTarget* target, int event,
             target->mFlags |= 0x10;
             flags |= 0x10;
         }
-        fn_80386188((cPlayerNode618*)player->mNodes618[0], target, animation, key, &left,
-                    pointCount, selection, points, 0, 0, flags | 0xA);
+        player->mNodes618[0]->PlayAhead(target, animation, key, &left, pointCount, selection,
+                                        points, 0, 0, flags | 0xA);
         target->mFlags &= ~0x10;
         target->AddPlanTime(left);
     }

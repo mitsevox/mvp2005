@@ -1,8 +1,112 @@
 #ifndef CORELIB_HEAPREGISTRY_H
 #define CORELIB_HEAPREGISTRY_H
 
-class cAllocationPool;
+#include "realcore/realmem.h"
+
 class cMemHeap;
+
+// The memory class of the heap every allocation can fall back on.
+const int MEMORY_DEFAULT_HEAP = 0x100;
+
+// The largest block a pool hands out.
+const unsigned int POOL_BLOCK_LIMIT = 0x2300;
+
+extern int lbl_80624234;
+
+void* AllocateFromHeapSlot(int tag, const char* name, unsigned int size, int slot, int usePool);
+
+// EA's small object allocator ("soa allocator" in its allocations' name): free lists of blocks in
+// a few sizes, all cut from one piece of memory. In progress.
+class cAllocationPool {
+private:
+    // Finds the list whose blocks a size fits in.
+    int FindListForSize(unsigned int size)
+    {
+        int list = 0;
+        while (size > mBlockSize[list]) {
+            ++list;
+        }
+        return list;
+    }
+
+    // Finds the list for a size, and takes a block from a heap slot when that list is empty.
+    void* AllocateIfEmpty(unsigned int size, int& list)
+    {
+        list = FindListForSize(size);
+        if (!mFree[list]) {
+            ++mMisses[list];
+            return AllocateFromHeapSlot(lbl_80624234, "soa allocator NEW", size, mEmptyListSlot, 0);
+        }
+        return 0;
+    }
+
+    // Each list's blocks lie together: finds the list by the place in the pool's memory.
+    int FindList(unsigned int offset)
+    {
+        for (int list = 15; list > 0; --list) {
+            if (mListEnd[list - 1] <= offset) {
+                return list;
+            }
+        }
+        return 0;
+    }
+
+public:
+    int Contains(const void* block)
+    {
+        bool inside = (char*)block >= mMemory && (char*)block < mMemory + mMemorySize;
+        return inside ? 1 : 0;
+    }
+
+    // Takes a block off the list for its size. A larger block, and one whose list has run out,
+    // comes from a heap slot.
+    void* Allocate(unsigned int size)
+    {
+        if (size > POOL_BLOCK_LIMIT) {
+            return AllocateFromHeapSlot(lbl_80624234, "soa allocator NEW", size, mLargeBlockSlot,
+                                        0);
+        }
+        int odd = size & 3;
+        if (odd) {
+            size += 4 - odd;
+        }
+        int list;
+        void* block = AllocateIfEmpty(size, list);
+        if (!block) {
+            block = mFree[list];
+            mFree[list] = *(void**)block;
+        }
+        return block;
+    }
+
+    // Puts a block back on the list for the part of the pool it lies in. A block from outside the
+    // pool goes back to its heap.
+    void Free(void* block)
+    {
+        if ((char*)block < mMemory || (char*)block >= mMemory + mMemorySize) {
+            delete[] (char*)block;
+            return;
+        }
+        int list = FindList((char*)block - mMemory);
+        *(void**)block = mFree[list];
+        mFree[list] = block;
+    }
+
+private:
+    int mUnk000;                // 0x000
+    unsigned int mBlockSize[16]; // 0x004 from the smallest
+    char mPad044[0x40];         // 0x044 unresolved
+    void* mFree[16];            // 0x084 each free block starts with the address of the next
+    unsigned int mListEnd[16];  // 0x0C4 where each list's blocks end, from mMemory
+    char* mMemory;              // 0x104
+    unsigned int mMemorySize;   // 0x108
+    char mPad10C[0xC0];         // 0x10C unresolved
+    int mMisses[16];            // 0x1CC how often each list had run out
+    char mPad20C[0xC];          // 0x20C unresolved
+    int mEmptyListSlot;         // 0x218
+    int mUnk21C;                // 0x21C
+    int mLargeBlockSlot;        // 0x220
+};
 
 // In progress: the allocator's memory class selector and pool, as read by the registry lookups.
 struct cHeapRegistryEntry {
@@ -29,13 +133,36 @@ public:
     int FindSlot(int key);
     cMemHeap* GetHeap(int index);
     int FindHeapSlot(cMemHeap* heap);
+    cAllocationPool* FindPool(const void* block);
 
 private:
     unsigned int mPoolState;    // 0x00 nonzero when pooling is active
-    char mPad04[0xC];           // 0x04..0x0F between pool state and keys, layout unresolved
+    char mPad04[8];             // 0x04 unresolved
+    unsigned int mCount;        // 0x0C how many keys can have a pool
     int* mKeys;                 // 0x10
     char mPad14[4];             // 0x14 word between keys and table, purpose unresolved
     cHeapRegistryTable* mTable; // 0x18
+};
+
+extern cHeapRegistry* lbl_8062421C;
+
+cHeapRegistry* GetHeapRegistry();
+
+// Tells whether the game set up pools for its heaps.
+inline int HasHeapRegistry()
+{
+    return lbl_8062421C ? 1 : 0;
+}
+
+// An object that owns an array. In progress: only its destructor is left in this build.
+class Unk80377798 {
+public:
+    virtual ~Unk80377798();
+
+private:
+    char mPad00[0x10];          // 0x00 unresolved
+    int* mUnk10;                // 0x10
+    int mUnk14;                 // 0x14
 };
 
 #endif

@@ -52,7 +52,7 @@ bool cFECondition::ParseEnabled(const char*& text, int size)
     unsigned int copied = 0;
     if (strlen(text) != 0) {
         char enabled[4];
-        fn_80378B68(text, size, enabled, sizeof(enabled), sConditionSeparator, 1, &copied);
+        CopyTextToSeparator(text, size, enabled, sizeof(enabled), sConditionSeparator, 1, &copied);
         if (copied + 1 < size)
             text += copied + 1;
         else
@@ -90,7 +90,7 @@ void cFEExcludeSKUList::Parse(const char* text, int size)
     if (strlen(text) != 0) {
         do {
             char name[20];
-            fn_80378B68(text, size, name, sizeof(name), sConditionSeparator, 1, &copied);
+            CopyTextToSeparator(text, size, name, sizeof(name), sConditionSeparator, 1, &copied);
             size -= copied + 1;
             if (size > 0)
                 text += copied + 1;
@@ -311,7 +311,7 @@ void cFECheckList::Parse(const char* text, int size)
     if (strlen(text) != 0) {
         do {
             char name[20];
-            fn_80378B68(text, size, name, sizeof(name), sConditionSeparator, 1, &copied);
+            CopyTextToSeparator(text, size, name, sizeof(name), sConditionSeparator, 1, &copied);
             size -= copied + 1;
             if (size > 0)
                 text += copied + 1;

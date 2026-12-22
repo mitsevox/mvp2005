@@ -41,7 +41,7 @@ cUserPickupBallGoal* cUserPickupBallGoal::SetFlag23(int enabled)
 }
 
 // Groups the fielding node's animation kind for pickup selection.
-int cUserPickupBallGoal::GetPickupGroup(const cPlayerNode618* node)
+int cUserPickupBallGoal::GetPickupGroup(const cAnimationNode* node)
 {
     switch ((int)node->mKindId) {
     case (int)0xEE1B6C46:

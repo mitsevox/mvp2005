@@ -31,9 +31,6 @@
 #include "unk/speechstate.h"
 
 extern "C" {
-// Undoes ConnectLibNodes in EA's own builds. Empty in this one.
-void fn_80378ACC(cLibNode* source, cLibNode* destination);
-
 // Where the two foul poles of a ballpark stand.
 const COORD3* fn_8019CF24(cCollider* ballpark);
 const COORD3* fn_8019CF30(cCollider* ballpark);
@@ -325,8 +322,8 @@ int BaseballSounds::AddScene(cTPScene* scene)
 void BaseballSounds::RemoveScene(int scene)
 {
     if (scene == 0) {
-        fn_80378ACC(this, mScenes[scene]->GetLayerCamera(cTPScene::kMainLayer));
-        fn_80378ACC(this, mScenes[scene]->mBat);
+        DisconnectLibNodes(this, mScenes[scene]->GetLayerCamera(cTPScene::kMainLayer));
+        DisconnectLibNodes(this, mScenes[scene]->mBat);
         CrowdSounds::Get()->RemoveScene(0);
         mScenes[scene] = 0;
         mBackend = 0;
@@ -1387,7 +1384,7 @@ void BaseballSounds::OnRunnerOut()
         } else if (mState.mUnk40C) {
             cUmpireSignalEvent signal;
             signal.Set(mScenes[0]->GetUmpire(0), UMPIRE_SIGNAL_THIRD_STRIKE_LOOKING);
-            fn_8037893C(&mScenes[0]->mSceneEventNode, signal.GetCode(), &signal, 0, 0);
+            RaiseEvent(&mScenes[0]->mSceneEventNode, signal.GetCode(), &signal, 0, 0);
             AddCue(CUE_STRIKEOUT, 1, 0);
         } else {
             AddCue(CUE_STRIKEOUT, 8, 0);
@@ -3940,7 +3937,7 @@ void BaseballSounds::OnAudioTrigger(cGameEvent* payload)
         }
         if (signal) {
             event.Set(umpire, signal);
-            fn_8037893C(&umpire->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+            RaiseEvent(&umpire->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
         }
     }
 }

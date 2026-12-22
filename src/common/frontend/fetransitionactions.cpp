@@ -112,7 +112,7 @@ bool cFEAction::ParseEnabled(const char*& text, int size)
     unsigned int copied = 0;
     if (strlen(text) != 0) {
         char enabled[4];
-        fn_80378B68(text, size, enabled, sizeof(enabled), sActionSeparator, 1, &copied);
+        CopyTextToSeparator(text, size, enabled, sizeof(enabled), sActionSeparator, 1, &copied);
         if (copied + 1 < size)
             text += copied + 1;
         else
@@ -208,10 +208,11 @@ void cFESetReturnStates::Parse(const char* text, int size)
         if (ParseEnabled(names, size)) {
             char played[40];
             char quit[40];
-            fn_80378B68(names, size, played, sizeof(played), sActionSeparator, 1, &copied);
+            CopyTextToSeparator(names, size, played, sizeof(played), sActionSeparator, 1, &copied);
             if (copied + 1 < size) {
                 names += copied + 1;
-                fn_80378B68(names, size - (copied + 1), quit, sizeof(quit), sActionSeparator, 1, &copied);
+                CopyTextToSeparator(names, size - (copied + 1), quit, sizeof(quit),
+                                    sActionSeparator, 1, &copied);
                 if (copied + 1 < size)
                     names += copied + 1;
                 else
@@ -300,7 +301,7 @@ void cFEChangeMovie::Parse(const char* text, int size)
         int movie = 0;
         if (ParseEnabled(choice, size)) {
             char name[20];
-            fn_80378B68(choice, size, name, sizeof(name), sActionSeparator, 1, &copied);
+            CopyTextToSeparator(choice, size, name, sizeof(name), sActionSeparator, 1, &copied);
             for (; movie < FE_NUM_ELEMENTS(sMovieNames); ++movie) {
                 if (strcmp(name, sMovieNames[movie]) == 0) {
                     mMovie = sMovies[movie];
@@ -349,7 +350,7 @@ void cFEActionList::Parse(const char* text, int size)
     if (strlen(text) != 0) {
         do {
             char name[20];
-            fn_80378B68(text, size, name, sizeof(name), sActionSeparator, 1, &copied);
+            CopyTextToSeparator(text, size, name, sizeof(name), sActionSeparator, 1, &copied);
             size -= copied + 1;
             if (size > 0)
                 text += copied + 1;
@@ -394,7 +395,7 @@ void cFEStampFlags::Parse(const char* text, int size)
     if (strlen(text) != 0) {
         do {
             char name[40];
-            fn_80378B68(text, size, name, sizeof(name), sActionSeparator, 1, &copied);
+            CopyTextToSeparator(text, size, name, sizeof(name), sActionSeparator, 1, &copied);
             size -= copied + 1;
             if (size > 0)
                 text += copied + 1;

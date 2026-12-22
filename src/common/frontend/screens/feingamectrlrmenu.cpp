@@ -100,7 +100,7 @@ void cFEIngameCtrlrMenu::OnNavBar(int command, int pad) {
             gFirstGameLoop->mPaused = false;
             EnableControllerRumble();
             cReturnFromPauseMenuEvent event;
-            fn_8037893C(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
+            RaiseEvent(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
             name = "EVENT_GOTOGAME";
         }
         cFEManager::Get()->GoToScreen(name.mText, this);
@@ -223,6 +223,6 @@ void cFEIngameCtrlrMenu::GoToMenu() {
     cFEManager::Get()->GoToScreen(name.mText, this);
     if (unplugged) {
         cReturnFromPauseMenuEvent event;
-        fn_8037893C(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
     }
 }

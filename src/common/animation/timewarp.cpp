@@ -109,7 +109,7 @@ void cCycleTimeSpaceWarp::Begin(cWarpPlaybackState*, cChooseContext* context)
 {
     cPlayer* player = context->GetPlayer();
     mStartPosition = player->mPosition;
-    mStartHeading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+    mStartHeading = player->mNodes618[0]->GetHeading();
 }
 
 // Creates a cycle time and space warp on the game's main heap.

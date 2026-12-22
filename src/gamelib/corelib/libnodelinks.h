@@ -14,5 +14,7 @@ struct cLibNodeLink {
 
 // Connects the two nodes with reciprocal entries in their link lists.
 void ConnectLibNodes(cLibNode* source, cLibNode* destination);
+// Would undo it, but is empty in this build.
+void DisconnectLibNodes(cLibNode* source, cLibNode* destination);
 
 #endif

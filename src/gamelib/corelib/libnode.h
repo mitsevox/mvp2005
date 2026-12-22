@@ -9,15 +9,13 @@ class cLibNode {
 public:
     cLibNode();
     virtual ~cLibNode();
-    virtual void Slot2(int event, cGameEvent* payload, int value);
+    // Hears an event raised on a node this one is linked to. A plain node ignores it.
+    virtual void HandleEvent(int event, void* payload, int value) {}
 
     void DetachLinks();
     void ClearLinks();
     void RemoveIncomingLink(int index);
     void RemoveOutgoingLink(int index);
-
-    // Unknown; cPlayer's Init calls it with (0.0f, 0, 0) on each node it holds (0x803814A4).
-    void Unk803814A4(float, int, int);
 
     int mInt00;             // 0x00 outgoing link-list head
     int mInt04;             // 0x04 incoming link-list head
@@ -30,9 +28,14 @@ public:
     cLibNodeUser() {}
     virtual ~cLibNodeUser() {}
     // Passes the event on to OnEvent.
-    virtual void Slot2(int event, cGameEvent* payload, int value) { OnEvent(event, payload, value); }
+    virtual void HandleEvent(int event, void* payload, int value) {
+        OnEvent(event, (cGameEvent*)payload, value);
+    }
     // event is an eGameEvent; what payload and value hold depends on it.
     virtual void OnEvent(int event, cGameEvent* payload, int value) {}
 };
+
+// Tells every node linked to source about an event, and then listener, if there is one.
+void RaiseEvent(cLibNode* source, int event, void* payload, int value, cLibNode* listener);
 
 #endif

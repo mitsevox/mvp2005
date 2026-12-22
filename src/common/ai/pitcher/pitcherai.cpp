@@ -1079,7 +1079,7 @@ void cPitcherAIState::InitiatePitch()
     GetBall()->SetUnk394(mUnkC);
     InstallOwnedAction(CreateWindupActions());
     pitcher->mInt8F0 = 1;
-    fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_PITCH_INITIATED, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_PITCH_INITIATED, 0, 0, 0);
     mAI->mManager->StartWindup();
 }
 
@@ -1111,7 +1111,7 @@ int cPitcherAIState::UpdatePitchSelection()
                 } else {
                     selected = mUnk440.CheckUnk7C(&mUnkC);
                     if (selected) {
-                        fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_PITCH_SELECTED, 0, 0, 0);
+                        RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_PITCH_SELECTED, 0, 0, 0);
                         input.mPitchSelected = 1;
                     }
                 }

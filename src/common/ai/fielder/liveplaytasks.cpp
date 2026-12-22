@@ -32,8 +32,6 @@ extern "C" void fn_8022A71C(cLivePlayAI* ai, int base, cPlayer* player);
 extern "C" void fn_8022AB14(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
 extern "C" void fn_802296D0(cLivePlayAI* ai, int option);
 extern "C" void fn_80229EF8(cLivePlayAI* fielder, int slot, int base, int otherSlot, int option);
-extern "C" int fn_80386110(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
-                           unsigned int event, float* time, int flags);
 
 // Sorts candidate slots by the primary score alone.
 int CompareLivePlayScores(const void* left, const void* right)
@@ -801,7 +799,7 @@ bool cLivePlayAI::Unk80216134(cPlayer* player, COORD3 point, int depth, int user
         return false;
     if (hurry != 0 && player->mInt460 != INFIELD_PITCHER)
         return false;
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     unsigned int animation = node->mKindId;
     COORD3 position = player->mPosition;
     COORD3 target = point;
@@ -819,7 +817,7 @@ bool cLivePlayAI::Unk80216134(cPlayer* player, COORD3 point, int depth, int user
     float time = 0.0f;
     cChooseTarget start;
     start.Set(player);
-    if (!(fn_80386110(node, &start, animation, 0xFF18E0CC, &time, 0) & 0x10000))
+    if (!(node->PlayAhead(&start, animation, 0xFF18E0CC, &time, 0) & 0x10000))
         return false;
     return true;
 }
@@ -940,7 +938,7 @@ int cLivePlayAI::ChooseThrowAnimation(cPlayer* player, COORD3 target, int base, 
     } else if (kind == 5) {
         animation = 9;
         if (player->mSlot == INFIELD_CATCHER &&
-            ((cPlayerNode618*)player->mNodes618[0])->mKindId == 0xC3FB7E21)
+            player->mNodes618[0]->mKindId == 0xC3FB7E21)
             animation = 27;
     } else if (kind == 6) {
         animation = 30;
@@ -1154,7 +1152,7 @@ void cLivePlayAI::RaiseChaseRunner(cPlayer* fielder, cPlayer* runner)
         cChaseRunnerEvent event;
         event.SetRunner(runner);
         event.SetFielder(fielder);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mSituation.mUnk44 = 1;
     }
 }

@@ -4,7 +4,6 @@
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 
-extern "C" bool fn_80381E9C(cPlayerNode618*, unsigned int, bool, unsigned int);
 
 extern "C" cPlayer* GetMovementRequestOwner(const cMovementRequest* request);
 extern "C" int fn_80299100(cActionGoal13* goal, cPlayer* player, cPlayer* otherPlayer);
@@ -224,7 +223,7 @@ cGoalMovement* cGoalMovement::SetUnk84(float value) {
 bool cGoalMovement::HasUnkNodeKind() {
     cPlayer* player = GetMovementRequestOwner(this);
     if (player) {
-        cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+        cAnimationNode* node = player->mNodes618[0];
         if (node && node->mKindId == 0x998C3D11) {
             return true;
         }
@@ -266,14 +265,14 @@ float cGoalMovement::GetMovementSpeed(cPlayer* player, cChooseTarget* target) {
 
 // Chooses a fallback animation from the player's slot and recorded base.
 void cGoalMovement::SetFallbackMovementAnimation(cPlayer* player) {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     if (player->mSlot == 9) {
         if (player->cPlayerPart58C::mInt30 == -1)
-            fn_80381E9C(node, 0x94C34DBD, false, 0);
+            node->SetState(0x94C34DBD, false, 0);
         else
-            fn_80381E9C(node, 0x0E42832C, false, 0);
+            node->SetState(0x0E42832C, false, 0);
     } else {
-        fn_80381E9C(node, 0xEA68D008, false, 0);
+        node->SetState(0xEA68D008, false, 0);
     }
 }
 
@@ -394,24 +393,24 @@ void cActionGoal0::Reset() {
 // Swings the bat (0), or checks the swing: 1 plays the check over the swing first, 2 goes straight
 // to bringing the bat back.
 int cActionGoal0::Update(cPlayer* player) {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     switch (mUnk48) {
     case -1:
         break;
     case 0:
-        fn_80381E9C(node, 0x53CFCF84, 0, 0);
+        node->SetState(0x53CFCF84, false, 0);
         if (node->mKindId == 0x53CFCF84)
             return 0;
         break;
     case 1:
-        fn_80381E9C(node, 0x294A8535, 0, 0);
+        node->SetState(0x294A8535, false, 0);
         if (node->mUnk83C == 0x294A8535)
             break;
         // Falls through: once the check has played, the bat comes back.
     case 2:
         switch (mUnk4C) {
         case 0:
-            fn_80381E9C(node, 0x18AC23C2, 0, 0);
+            node->SetState(0x18AC23C2, false, 0);
             if (node->mUnk83C == 0x18AC23C2) {
                 mUnk4C = 1;
                 return 1;
@@ -442,7 +441,7 @@ void cActionGoal0::SelectMovement(cPlayer* player, cChooseTarget* target, int ev
     if (mUnk48 == 0)
         target->SetKind(0x53CFCF84);
     float left = 0.0f;
-    fn_80386110((cPlayerNode618*)player->mNodes618[0], target, 0x53CFCF84, key, &left, flags | 2);
+    player->mNodes618[0]->PlayAhead(target, 0x53CFCF84, key, &left, flags | 2);
     target->mUnkD8 = 1;
     target->AddPlanTime(left);
     FillPoints(target, pointCount, selection, points);
@@ -603,11 +602,11 @@ bool cActionGoal7::HasSameGoal(const cActionGoal7& other) {
 // Stops everything the player is playing, moves them there and has them look straight ahead. In
 // scene mode 7 the pitcher is put on the ground at that spot, so that they stand on the mound.
 void PlacePlayer(cPlayer* player, const COORD3& position, const float* heading) {
-    cPlayerNode618** nodes = (cPlayerNode618**)player->mNodes618;
-    fn_80381E9C(nodes[2], 0, 0, 0);
-    fn_80381E9C(nodes[1], 0, 0, 0);
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
-    node->Unk803814A4(0.0f, GetStandAnimation(player), 0);
+    cAnimationNode** nodes = player->mNodes618;
+    nodes[2]->SetState(0, false, 0);
+    nodes[1]->SetState(0, false, 0);
+    cAnimationNode* node = player->mNodes618[0];
+    node->StartState(0.0f, GetStandAnimation(player), 0);
     player->mRecord734.SetValue(kValue01, 0.0f);
     if (player->mSlot == kSlotPitcher && player->mScene->mMode == 7) {
         COORD3 ground = position;

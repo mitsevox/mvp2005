@@ -63,7 +63,7 @@ cTunables* cEndCheckSwing::Create()
 // Sends the end-of-check-swing marker without an extra event value.
 void cEndCheckSwing::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+    RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
 
 // Registers the named marker with the animation tuning system.

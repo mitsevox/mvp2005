@@ -23,7 +23,7 @@ void cActionGoal3::Reset()
 // Hides the player. A goal told to wait first lets the current animation play to its end.
 int cActionGoal3::Update(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     if (mUnk48 == 1 && node->GetAnimationTime(0) < 1.0f)
         return 1;
     player->SetModelNoPose(1);
@@ -40,13 +40,13 @@ void cActionGoal11::Reset()
 // next action then starts in the same frame.
 int cActionGoal11::Update(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     if (!mStarted) {
         mStarted = 1;
         if (node->mKindId == mAnimation)
-            node->Unk803814A4(0.0f, mAnimation, 0);
+            node->StartState(0.0f, mAnimation, 0);
         else
-            fn_80381E9C(node, mAnimation, 0, 0);
+            node->SetState(mAnimation, false, 0);
     }
     if (node->mKindId != mAnimation)
         return 1;
@@ -68,8 +68,8 @@ void cActionGoal11::SelectMovement(cPlayer* player, cChooseTarget* target, int, 
         }
         flags = 0x20;
     }
-    fn_80386188((cPlayerNode618*)player->mNodes618[0], target, mAnimation, event, &left,
-                pointCount, selection, points, 0, 0, flags | 2);
+    player->mNodes618[0]->PlayAhead(target, mAnimation, event, &left, pointCount, selection,
+                                    points, 0, 0, flags | 2);
     target->mUnkD8 = 1;
     target->AddPlanTime(left);
 }
@@ -116,7 +116,7 @@ void cActionGoalUnk2::Unk80287E0C(int value, const COORD3& point)
 // the way the goal faces, and stands them in the pose.
 int cActionGoalUnk2::Update(cPlayer* player)
 {
-    if (((cPlayerNode618*)player->mNodes618[0])->GetPreviousAnimationKind() == 0) {
+    if (player->mNodes618[0]->GetPreviousAnimationKind() == 0) {
         if (mKey == 0)
             mKey = GetPose();
         if (player->mSlot >= 0 && player->mSlot <= 8)
@@ -148,7 +148,7 @@ float cActionGoalUnk2::GetFacing(cPlayer* player)
 // ended keeps it in the plain poses.
 unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     unsigned int kind = node->mKindId;
     unsigned int over = node->mUnk83C;
     unsigned int animation;
@@ -239,7 +239,7 @@ unsigned int cActionGoalUnk2::GetTurnAnimation(cPlayer*, int pose)
 // Whether the player stands at the plate waiting for a pitch.
 int IsBatterAnimationKind(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     return node->mKindId == 0x94C34DBD;
 }
 
@@ -329,8 +329,7 @@ void cActionGoalUnk2::SelectMovement(cPlayer* player, cChooseTarget* target, int
             float turnTime = 0.0f;
             cAnimationState state;
             state.mFlags = 0;
-            fn_80386110((cPlayerNode618*)player->mNodes618[0], &state, 0xB4F5C907, lbl_806242B4,
-                        &turnTime, 1);
+            player->mNodes618[0]->PlayAhead(&state, 0xB4F5C907, lbl_806242B4, &turnTime, 1);
             target->AddPlanTime(turnTime);
             target->Face(facing);
         }
@@ -350,8 +349,8 @@ void cActionGoalUnk2::SelectMovement(cPlayer* player, cChooseTarget* target, int
         }
         flags = 0x20;
     }
-    fn_80386188((cPlayerNode618*)player->mNodes618[0], target, animation, lbl_806242B0, &left,
-                pointCount, selection, points, 0, 0, flags | 2);
+    player->mNodes618[0]->PlayAhead(target, animation, lbl_806242B0, &left, pointCount, selection,
+                                    points, 0, 0, flags | 2);
     target->mUnkD8 = 1;
     target->SetSpeed(0.0f);
     target->SetAnimationCode(3);

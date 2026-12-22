@@ -49,8 +49,8 @@ int cActionGoalUnk5::Update(cPlayer* player)
 // before it.
 int cActionGoalUnk5::UpdateAnimationC331A6BF(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
-    fn_80381E9C(node, 0xC331A6BF, 0, 0);
+    cAnimationNode* node = player->mNodes618[0];
+    node->SetState(0xC331A6BF, false, 0);
     if (node->mKindId == 0xC331A6BF && !node->GetPreviousAnimationKind()) {
         player->mInt98 = 0;
         return 0;

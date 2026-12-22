@@ -8,6 +8,7 @@
 #include "common/ai/batter/batteraicpu.h"
 #include "common/ai/general/aibase.h"
 #include "common/ai/general/fieldpoints.h"
+#include "gamelib/corelib/geometry.h"
 #include "realcore/realmath.h"
 
 class cPickoffThrowEvent;
@@ -146,10 +147,6 @@ public:
     void SendAtBatResult();
     int GetAtBatResult();
 };
-
-// The corelib plane helpers.
-float SignedPlaneOffset(const COORD3& point, const cPlane& plane);
-extern "C" cPlane fn_80379C80(const COORD3& a, const COORD3& b, const COORD3& c);
 
 // One of the three samples of the swing path kept in cSwingRecord. In progress: the name is ours.
 struct cSwingSample {

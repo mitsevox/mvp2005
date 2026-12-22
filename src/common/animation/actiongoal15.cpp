@@ -10,7 +10,7 @@
 int cActionGoal15::Update(cPlayer* player)
 {
     unsigned int animation = 0;
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     switch (mUnk48) {
     case 0:
     case 15:
@@ -43,7 +43,7 @@ int cActionGoal15::Update(cPlayer* player)
         break;
     }
     player->mRecord734.SetInUse(kValue18, mUnk48);
-    fn_80381E9C(node, animation, 0, 0);
+    node->SetState(animation, false, 0);
     if (node->mKindId == animation) {
         mUnk48 = 0;
         return 0;
@@ -105,7 +105,7 @@ void cActionGoal16::Reset()
 // Plays the animation for the goal's number. Numbers 3 and 7 play only out of a swing.
 int cActionGoal16::Update(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     unsigned int animation;
     switch (mUnk48) {
     case 1:
@@ -148,7 +148,7 @@ int cActionGoal16::Update(cPlayer* player)
         mUnk48 = 0;
         return player->mScene->mMode == 3 ? 2 : 0;
     }
-    fn_80381E9C(node, animation, 0, 0);
+    node->SetState(animation, false, 0);
     return 1;
 }
 

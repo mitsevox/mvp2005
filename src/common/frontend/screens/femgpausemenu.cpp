@@ -43,7 +43,7 @@ void cFEMGPauseMenu::OnEnter() {
         if (cFESettings::Get()->IsFranchise())
             normalMenu->SetCellEnabled(CHOICE_REMATCH, 0, false);
         cGamePausedEvent event;
-        fn_8037893C(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
     }
     mMenu->SetVisible(true);
     Get("PAUSEMENU", true)->AsGroup()->Get("PAUSE", true)->AsText()->SetTextId(title);
@@ -96,7 +96,7 @@ void cFEMGPauseMenu::OnNavBar(int command, int pad) {
         switch (command) {
         case 0: {
             cReturnFromPauseMenuEvent event;
-            fn_8037893C(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
+            RaiseEvent(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
             cFEScreenName name;
             name = "START";
             cFEManager::Get()->GoToScreen(name.mText, 0);

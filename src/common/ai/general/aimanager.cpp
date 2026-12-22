@@ -292,7 +292,7 @@ void cAIManager::EnterGame()
     if (mScene->mMode == 0)
         mBullpenAI->EnterGame();
     mBenchAI->EnterGame();
-    fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_ENTER_GAME, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_ENTER_GAME, 0, 0, 0);
     mEnterGameTime = GetProcessorClock();
 }
 
@@ -360,7 +360,7 @@ void cAIManager::SetUpPlay()
     mBullpenAI->ResetForPlay();
     mBenchAI->ResetForPlay();
     mUnk418 = 0;
-    fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_SETUP_PLAY, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_SETUP_PLAY, 0, 0, 0);
     fn_803295F0();
 }
 
@@ -416,7 +416,7 @@ void cAIManager::StartPlay()
     mBatterRunning = 0;
     mUnk418 = 0;
     mInjuryState.ResetForPitch();
-    fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_START_OF_PLAY, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_START_OF_PLAY, 0, 0, 0);
     mScene->ReleaseAnimations();
     if (mScene->mMode == 0)
         SaveLineup(&gLastPlaySnapshot);
@@ -502,7 +502,7 @@ void cAIManager::EndPlay(int code)
 void cAIManager::WalkBatter(int hitByPitch, int intentional)
 {
     if (intentional == 1)
-        fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_UNCONVENTIONAL_START_OF_PLAY, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_UNCONVENTIONAL_START_OF_PLAY, 0, 0, 0);
     fn_801BB544(mUmpireAI, hitByPitch, intentional);
     mFielderAI->EnterMode8IfRequested(hitByPitch, intentional);
     mRunnerAI->OnBatterRunDecision(hitByPitch, intentional);
@@ -517,7 +517,7 @@ void cAIManager::WalkBatter(int hitByPitch, int intentional)
     cPlayer* pitcher = mScene->mPlayers[0];
     event.Set(batter->mInt704, pitcher->mInt704, pitcherWalks, hitByPitch, mPitcherAI->GetTarget(),
               mUmpireAI->GetBlownCall());
-    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
 }
 
 // Puts the ball in play after a pitch. The code says how the catcher took it.
@@ -539,19 +539,19 @@ void cAIManager::StartBallInPlay(int code)
     }
     switch (code) {
     case 12:
-        fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_PITCH_PASSEDBALL, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_PITCH_PASSEDBALL, 0, 0, 0);
         break;
     case 15:
-        fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_PITCH_INDIRT_WILD, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_PITCH_INDIRT_WILD, 0, 0, 0);
         break;
     case 16:
-        fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_PITCH_WILD, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_PITCH_WILD, 0, 0, 0);
         break;
     case 14:
-        fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_PITCH_INDIRT, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_PITCH_INDIRT, 0, 0, 0);
         break;
     case 17:
-        fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_PITCH_PITCHOUT, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_PITCH_PITCHOUT, 0, 0, 0);
         break;
     }
 }
@@ -563,7 +563,7 @@ void cAIManager::StartBatterRunning()
     mUmpireAI->OnBatterStartsRunning();
     mFielderAI->Unk801DBC48();
     mRunnerAI->StartBatterRunning();
-    fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE, 0, 0, 0);
 }
 
 // Changes the role AIs from handling a pitch to handling a ball in play.
@@ -615,7 +615,7 @@ void cAIManager::FinishPlay()
     mPitcherAI->OnEndOfPlay();
     fn_801BB994(mUmpireAI);
     mUnk410 = 0;
-    fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_END_OF_PLAY, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_END_OF_PLAY, 0, 0, 0);
     mInjuryState.OnPlayCleared(mScene);
     mScene->ReleaseAnimations();
     fn_803295F0();
@@ -636,7 +636,7 @@ void cAIManager::CleanUpPlay()
         mDefSubstitution->FinishPlay();
         mOffSubstitution->FinishPlay();
     }
-    fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_CLEANUP_PLAY, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_CLEANUP_PLAY, 0, 0, 0);
     mScene->ReleaseAnimations();
     fn_803295F0();
 }
@@ -657,7 +657,7 @@ void cAIManager::EndHalfInning()
         mScene->mBall->SetModelNoPose(1);
     }
     cEndOfHalfInningEvent event(&mScene->mSceneEventNode);
-    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     fn_803295F0();
 }
 
@@ -1026,7 +1026,7 @@ void cAIManager::StartArgument(int side, int byPlayer)
         mCPUArgumentHeat = scene->RandomFloat(1.0f, __FILE__, __LINE__);
     cManagerApproachesUmpEvent event;
     event.Set(side, mDisputedCall, byPlayer ^ 1);
-    fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
+    RaiseEvent(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
     if (byPlayer)
         mScene->SetUpPlayAgain();
 }
@@ -1067,7 +1067,7 @@ void cAIManager::RaiseArgument()
     const float amount = 0.01f;
     mArgumentHeat += amount;
     mArgumentHeat = ClampSceneValue(0.0f, mArgumentHeat, 1.0f);
-    fn_8037893C(&mScene->mSceneEventNode, TEAMEVENT_MANAGER_KICKS_IT_UP_A_NOTCH, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, TEAMEVENT_MANAGER_KICKS_IT_UP_A_NOTCH, 0, 0, 0);
 }
 
 // A manager without a controller pushes harder.
@@ -1076,7 +1076,7 @@ void cAIManager::RaiseCPUArgument()
     const float amount = 0.07f;
     mArgumentHeat += amount;
     mArgumentHeat = ClampSceneValue(0.0f, mArgumentHeat, 1.0f);
-    fn_8037893C(&mScene->mSceneEventNode, TEAMEVENT_MANAGER_KICKS_IT_UP_A_NOTCH, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, TEAMEVENT_MANAGER_KICKS_IT_UP_A_NOTCH, 0, 0, 0);
 }
 
 // The argument dies down when nobody pushes it.
@@ -1092,7 +1092,7 @@ void cAIManager::FinishArgument(float heat, int* umpireResult, int* playerResult
 {
     cManagerArguesCallEvent event;
     event.Set(heat, mArguingSide);
-    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     *umpireResult = fn_801BAC74(mUmpireAI, mArguingSide, heat, &mDisputedCall);
     *playerResult = mBenchAI->ApplyArgumentRatingAdjustment(mArguingSide, heat, &mDisputedCall);
     mArgumentHeat = 0.0f;
@@ -1144,7 +1144,7 @@ void cAIManager::VisitMound(int byPlayer)
     scene->GetPlayer(kSlotPitcher)->SetMoundVisitBoost(boost);
     cMoundVisitEvent event;
     event.Set(result, byPlayer);
-    fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
+    RaiseEvent(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
     scene->SetUpPlayAgain();
     mVisitPitcher = scene->GetPlayer(kSlotPitcher);
     mVisitBatter = scene->GetCurrentBatter();
@@ -1216,18 +1216,18 @@ int cAIManager::MakeDoubleSwitch(int side, cPlayer* firstIn, cPlayer* firstOut, 
 
     if (status == 0) {
         cDoubleSwitchEvent event(firstOut, firstIn, secondOut, secondIn, firstPlace, secondPlace);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mScene->SetUpPlayAgain();
     } else {
         if (firstChanged == 1) {
             firstIn->StartEntry();
             cPlayerSubstitutionEvent event(firstOut, firstIn, 0);
-            fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             mScene->SetUpPlayAgain();
         }
         if (secondChanged == 1) {
             cPlayerSubstitutionEvent event(secondOut, secondIn, 0);
-            fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             mScene->SetUpPlayAgain();
         }
     }
@@ -1268,7 +1268,7 @@ int cAIManager::SwitchFielders(int side, cPlayer* first, cPlayer* second)
             second->SetModelNoPose(0);
         }
         cFielderSwitchEvent event(first, second, secondPosition, firstPosition);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mScene->SetUpPlayAgain();
         return 1;
     }
@@ -1326,7 +1326,7 @@ void cAIManager::StartWarmingUp(cPlayer* pitcher)
             pitcher->SetReferencePlayer(0);
             pitcher->StartEntry();
             cBullpenPlayerChangeEvent event(1, pitcher);
-            fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             mPitcherAI->RefreshBullpenPitchers(pitcher->mInt708);
         }
     }
@@ -1475,7 +1475,7 @@ int cAIManager::ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPl
         games.mPlayerID = incoming->mInt704;
         games.mPosition = position;
         games.mSide = side;
-        fn_8037893C(&mScene->mSceneEventNode, games.mCode, &games, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, games.mCode, &games, 0, 0);
         if (position == POSITION_PITCHER)
             mPitcherAI->RefreshPitcher(side);
         mDefSubstitution->RemoveBullpenReference(incoming, leaving);
@@ -1517,7 +1517,7 @@ int cAIManager::ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPl
         event.mIn = incoming;
         event.mPosition = position;
         event.mDetail = eventDetail;
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         fn_803295F0();
         return 1;
     }

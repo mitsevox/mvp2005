@@ -12,6 +12,7 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
+#include "common/animation/chooser.h"
 #include "common/database/databaselocale.h"
 #include "eagl/dlopen.h"
 #include "eagl/eaglanim.h"
@@ -19,7 +20,6 @@
 #include "eagl/state.h"
 #include "eagl/tar.h"
 #include "gc/exception/exceptionreport.h"
-#include "gamelib/animlib/animationnode.h"
 #include "gamelib/animlib/warpslots.h"
 #include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
@@ -422,7 +422,8 @@ void cAssetManager::ClearTextureCaches()
 cPlayer* cAssetManager::CreatePlayer(cTPScene* scene, int playerID, cTPScene* owner, int side, int rosterIndex)
 {
     cPlayer* player = new ((cMemHeap*)0) cPlayer(scene, playerID, side, rosterIndex);
-    cPoseNode* pose = new ((cMemHeap*)0) cWarpObject(player, mSkeletonCache.GetSkeleton(), lbl_806EF9C7);
+    cWarpObject* pose = new ((cMemHeap*)0)
+        cWarpObject(player, mSkeletonCache.GetSkeleton(), lbl_806EF9C7);
     player->mNodeAB8 = pose;
     player->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 0, owner, player), 0);
     player->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 1, owner, player), 1);
@@ -437,7 +438,8 @@ cPlayer* cAssetManager::CreatePlayer(cTPScene* scene, int playerID, cTPScene* ow
 cUmpire* cAssetManager::CreateUmpire(cTPScene* scene, int umpireIndex, cTPScene* owner)
 {
     cUmpire* umpire = new ((cMemHeap*)0) cUmpire(scene, umpireIndex);
-    cPoseNode* pose = new ((cMemHeap*)0) cWarpObject(umpire, mSkeletonCache.GetSkeleton(), lbl_806EF9C7);
+    cWarpObject* pose = new ((cMemHeap*)0)
+        cWarpObject(umpire, mSkeletonCache.GetSkeleton(), lbl_806EF9C7);
     umpire->mNodeAB8 = pose;
     umpire->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 0, owner, umpire), 0);
     umpire->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 1, owner, umpire), 1);

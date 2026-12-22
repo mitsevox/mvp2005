@@ -2070,7 +2070,7 @@ void cAssetSkeletonCache::FindSkeleton(const EAGL::DynamicLoader& loader)
     int index = 0;
     void* skeleton;
     loader.GetNextAddr(lbl_8060D1CC, index, skeleton);
-    mSkeleton = skeleton;
+    mSkeleton = static_cast<EAGLAnim::Skeleton*>(skeleton);
 }
 
 extern signed char lbl_806EF9C8, lbl_806EF9CD, lbl_806EF9DD;

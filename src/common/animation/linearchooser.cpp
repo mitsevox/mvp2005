@@ -87,7 +87,7 @@ int cLinearList::Choose(cPlayer* player, float value, cChoice* choice, int place
             const COORD3& position = player->mPosition;
             const float distance = 1080.0f;
             float heading = (value + value - 1.0f) * 3.1415927f;
-            float turn = AngleBetween(((cPlayerNode618*)player->mNodes618[0])->GetHeading(), heading);
+            float turn = AngleBetween(player->mNodes618[0]->GetHeading(), heading);
             COORD3 point = Add(position, Scale(HeadingDirection(turn), distance));
             player->Unk8024D178(player);
             player->Unk8024D1A4(point);
@@ -628,8 +628,8 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         if (wall == 1) {
             float angle = HeadingTo(player->mPosition, GetBasePosition(1));
-            float turn = ((cPlayerNode618*)player->mNodes618[0])->GetHeading() +
-                         AngleBetween(angle, ((cPlayerNode618*)player->mNodes618[0])->GetHeading());
+            float turn = player->mNodes618[0]->GetHeading() +
+                         AngleBetween(angle, player->mNodes618[0]->GetHeading());
             player->Unk80244858(turn);
             if (stick >= 6 && stick <= 7)
                 value = 0.563f;

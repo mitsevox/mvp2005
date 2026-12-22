@@ -702,7 +702,7 @@ void cPitcherAIUnk440::RaisePitchTipOff(COORD2* target)
         else
             event.SetThird(2);
     }
-    fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
 }
 
 // Samples each aim axis independently across the full normalized range.

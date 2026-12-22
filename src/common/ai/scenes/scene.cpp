@@ -366,14 +366,13 @@ cTPScene::~cTPScene()
     fn_800AB2B0();
 }
 
-extern "C" void fn_8037EBE8(cLibNode* node);
 
 // Stops the animations on each of a player's tracks.
 static void ReleasePlayerAnimations(cPlayer* player)
 {
     if (player) {
         for (int i = 0; i < 3; ++i)
-            fn_8037EBE8(player->mNodes618[i]);
+            player->mNodes618[i]->ReleaseAnimations();
     }
 }
 
@@ -1837,7 +1836,6 @@ void cTPScene::CreateTeamManagers()
     }
 }
 
-extern "C" bool fn_80381E9C(cPlayerNode618* node, unsigned int animation, bool, unsigned int);
 
 // One player asks for each catch and tag, so that the choosers work out their contact points now
 // and not in the middle of a play.
@@ -1845,46 +1843,46 @@ void cTPScene::BuildCatchAndTagCaches()
 {
     fn_8033E958("Building Catch Net and Tag Net Caches\n");
     if (mRosterPlayers[0][0]) {
-        cPlayerNode618* node = (cPlayerNode618*)mRosterPlayers[0][0]->mNodes618[0];
+        cAnimationNode* node = mRosterPlayers[0][0]->mNodes618[0];
         if (node) {
-            fn_80381E9C(node, 0xDB7AB022, false, 0);
-            fn_80381E9C(node, 0x0E246B08, false, 0);
-            fn_80381E9C(node, 0x7BF65171, false, 0);
-            fn_80381E9C(node, 0xF4318E1D, false, 0);
-            fn_80381E9C(node, 0x4C226115, false, 0);
-            fn_80381E9C(node, 0x512ADB3C, false, 0);
-            fn_80381E9C(node, 0xEE1B6C46, false, 0);
-            fn_80381E9C(node, 0x8CFB37B7, false, 0);
-            fn_80381E9C(node, 0x1F8D6080, false, 0);
-            fn_80381E9C(node, 0x9D44D7EE, false, 0);
-            fn_80381E9C(node, 0x5C53C627, false, 0);
-            fn_80381E9C(node, 0xC0F46231, false, 0);
-            fn_80381E9C(node, 0xE14981C4, false, 0);
-            fn_80381E9C(node, 0x9D803AF7, false, 0);
-            fn_80381E9C(node, 0xD484ACC6, false, 0);
-            fn_80381E9C(node, 0x8249F53C, false, 0);
-            fn_80381E9C(node, 0xE433AA50, false, 0);
-            fn_80381E9C(node, 0x9CEA8000, false, 0);
-            fn_80381E9C(node, 0x8C1988B6, false, 0);
-            fn_80381E9C(node, 0xFA01EA4A, false, 0);
-            fn_80381E9C(node, 0x34CFAED1, false, 0);
-            fn_80381E9C(node, 0xA68012D3, false, 0);
-            fn_80381E9C(node, 0x0C0032D1, false, 0);
-            fn_80381E9C(node, 0x1407B459, false, 0);
-            fn_80381E9C(node, 0x07CBFA4B, false, 0);
-            fn_80381E9C(node, 0x36E74862, false, 0);
-            fn_80381E9C(node, 0xE9868307, false, 0);
-            fn_80381E9C(node, 0x8CFF6EBE, false, 0);
-            fn_80381E9C(node, 0xC7BBCB74, false, 0);
-            fn_80381E9C(node, 0x7455EBC7, false, 0);
-            fn_80381E9C(node, 0x2F83EEFC, false, 0);
-            fn_80381E9C(node, 0x7BEFBEB9, false, 0);
-            fn_80381E9C(node, 0x9EF2CB16, false, 0);
-            fn_80381E9C(node, 0x15EA1EBD, false, 0);
-            fn_80381E9C(node, 0xA87C30D2, false, 0);
-            fn_80381E9C(node, 0x4F7CB175, false, 0);
-            fn_80381E9C(node, 0x9EF2CB16, false, 0);
-            node->Unk803814A4(0.0f, 0, 0);
+            node->SetState(0xDB7AB022, false, 0);
+            node->SetState(0x0E246B08, false, 0);
+            node->SetState(0x7BF65171, false, 0);
+            node->SetState(0xF4318E1D, false, 0);
+            node->SetState(0x4C226115, false, 0);
+            node->SetState(0x512ADB3C, false, 0);
+            node->SetState(0xEE1B6C46, false, 0);
+            node->SetState(0x8CFB37B7, false, 0);
+            node->SetState(0x1F8D6080, false, 0);
+            node->SetState(0x9D44D7EE, false, 0);
+            node->SetState(0x5C53C627, false, 0);
+            node->SetState(0xC0F46231, false, 0);
+            node->SetState(0xE14981C4, false, 0);
+            node->SetState(0x9D803AF7, false, 0);
+            node->SetState(0xD484ACC6, false, 0);
+            node->SetState(0x8249F53C, false, 0);
+            node->SetState(0xE433AA50, false, 0);
+            node->SetState(0x9CEA8000, false, 0);
+            node->SetState(0x8C1988B6, false, 0);
+            node->SetState(0xFA01EA4A, false, 0);
+            node->SetState(0x34CFAED1, false, 0);
+            node->SetState(0xA68012D3, false, 0);
+            node->SetState(0x0C0032D1, false, 0);
+            node->SetState(0x1407B459, false, 0);
+            node->SetState(0x07CBFA4B, false, 0);
+            node->SetState(0x36E74862, false, 0);
+            node->SetState(0xE9868307, false, 0);
+            node->SetState(0x8CFF6EBE, false, 0);
+            node->SetState(0xC7BBCB74, false, 0);
+            node->SetState(0x7455EBC7, false, 0);
+            node->SetState(0x2F83EEFC, false, 0);
+            node->SetState(0x7BEFBEB9, false, 0);
+            node->SetState(0x9EF2CB16, false, 0);
+            node->SetState(0x15EA1EBD, false, 0);
+            node->SetState(0xA87C30D2, false, 0);
+            node->SetState(0x4F7CB175, false, 0);
+            node->SetState(0x9EF2CB16, false, 0);
+            node->StartState(0.0f, 0, 0);
         }
     }
     fn_8033E958("Done Building Catch Net and Tag Net Caches\n");
@@ -2027,7 +2025,7 @@ void cTPScene::BreakBat(const COORD3& handle, const COORD3& along, int leftHande
     mSecondBat->SetBatKind(3);
     mSecondBat->mUnk380 = mBat->mUnk380 > 7 ? 7 : mBat->mUnk380;
     fn_8019A5E0(mSecondBat, handle, along, leftHanded);
-    fn_8037893C(&mSceneEventNode, BATEVENT_BROKEN_BAT, 0, 0, 0);
+    RaiseEvent(&mSceneEventNode, BATEVENT_BROKEN_BAT, 0, 0, 0);
 }
 
 void cTPScene::SetUpPlayAgain()
@@ -2109,7 +2107,7 @@ void cTPScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlay
         mLoadedBatters[side][count - 1] = batter;
     } else {
         if (count == 3) {
-            fn_8037EBE8(mLoadedBatters[side][0]->mNodes618[0]);
+            mLoadedBatters[side][0]->mNodes618[0]->ReleaseAnimations();
             fn_802B898C(assets, team, mLoadedBatters[side][0]->mInt704);
             for (i = 0; i < 2; ++i)
                 mLoadedBatters[side][i] = mLoadedBatters[side][i + 1];
@@ -2277,7 +2275,7 @@ int cTPScene::IsManagedByCPU(int side)
 // Everyone who listens to the scene hears it as if the scene itself had raised it.
 void cSceneEventNode::OnEvent(int event, cGameEvent* payload, int value)
 {
-    fn_8037893C(this, event, payload, value, 0);
+    RaiseEvent(this, event, payload, value, 0);
 }
 
 // Slots 10 through 12 hold the runners on first, second and third.
