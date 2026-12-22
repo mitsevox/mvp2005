@@ -3,10 +3,8 @@
 #define SCRIPT_STATICS_H
 
 #include "common/ai/general/fieldpoints.h"
+#include "common/testhash.h"
 #include "gamelib/gamelib.h"
-
-// The hash of the word "test". No script code reads it.
-static const unsigned int kTestHash = HashString("test", 0);
 
 // Two points at the origin that no script code reads.
 static COORD2 gUnk8068B7BC = gZeroCoord2;
