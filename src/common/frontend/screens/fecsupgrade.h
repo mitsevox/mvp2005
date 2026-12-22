@@ -5,7 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
-class DatabaseWeightCollection;
+class cOwnerStadium;
 class cFEGridGroup;
 
 // One part of the user's own stadium: the levels it can be built up to and what they cost. In
@@ -31,7 +31,7 @@ public:
 private:
     cFEGridGroup* mLevels;
     cFEGroup* mInfo;
-    DatabaseWeightCollection* mCollection;
+    cOwnerStadium* mCollection;
     int mUnk140;
     int mUnk144;
 };

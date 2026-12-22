@@ -4,7 +4,9 @@
 class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class DatabaseNodeTreeOwner;
-class DatabaseWeightCollection;
+class DatabaseEmailInbox;
+class cOwnerFinances;
+class cOwnerStadium;
 struct DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
 class cHashTable;
@@ -21,13 +23,6 @@ struct DatabaseCompactRows;
 struct DatabasePayloadStore;
 struct DatabaseIndexedRowStore;
 struct DatabaseScalarStore;
-class DatabaseWeightSet;
-
-// In progress: only the second word is known.
-struct DatabaseParkItems {
-    int mUnk0;
-    DatabaseWeightSet* mUnk4; // 0x4 nine rows of thirteen items
-};
 
 // Common descriptor owner for the lookup table. Derived descriptors own their row indexes.
 class DatabaseTableDescriptor {
@@ -663,8 +658,9 @@ public:
         cDatabaseIndex* mTailIndex;
     };
 
-    DatabaseParkItems* GetParkItems() { return mParkItems; }
-    DatabaseWeightCollection* GetWeightCollection() { return mWeightCollection; }
+    DatabaseEmailInbox* GetEmailInbox() { return mEmailInbox; }
+    cOwnerFinances* GetOwnerFinances() { return mOwnerFinances; }
+    cOwnerStadium* GetOwnerStadium() { return mOwnerStadium; }
 
 private:
     unsigned int CountTable0Rows() const;
@@ -688,9 +684,9 @@ private:
     DatabaseCompactRows* mCompactRows; // 0x20
     char mUnknown024[4]; // Unresolved word before the scalar store.
     DatabaseScalarStore* mScalarStore; // 0x28
-    char mUnknown02C[4]; // Unresolved word before the park items.
-    DatabaseParkItems* mParkItems; // 0x30
-    DatabaseWeightCollection* mWeightCollection; // 0x34
+    DatabaseEmailInbox* mEmailInbox; // 0x2C
+    cOwnerFinances* mOwnerFinances; // 0x30
+    cOwnerStadium* mOwnerStadium; // 0x34
     DatabaseIndexedDescriptorView mPayloadTable; // 0x38
     cDatabaseIndex* mSecondaryPayloadIndex; // 0x44
     DatabasePayloadStore* mPayloadStore;   // 0x48
@@ -793,6 +789,7 @@ float fn_80073C10(const cDatabaseTableManager* manager, int field, int playerID,
                   int split);
 int fn_80073710(const cDatabaseTableManager* manager, int field, int playerID, int level);
 int fn_80074754(const cDatabaseTableManager* manager, int field, int playerID, int level);
+float fn_800748D4(const cDatabaseTableManager* manager, int field, int playerID, int level);
 int fn_80075094(const cDatabaseTableManager* manager, int field, int playerID, int level, int split);
 
 // A rating with the player's current condition taken into account: one that depends on the
