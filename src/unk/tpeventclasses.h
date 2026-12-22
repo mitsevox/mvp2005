@@ -7,7 +7,8 @@
 // keeps the event's parameters, each held to its range, and lets go of the event when it is
 // deleted. The class names are EA's names for the events. The names inside them are ours.
 
-class bat_hit
+// What all of them share: the memory comes from the sound engine, under its lock.
+class cSoundEvent
 {
 public:
     static void* operator new(size_t size)
@@ -29,6 +30,22 @@ public:
         Csis::System::Unlock();
     }
 
+    int GetRefCount()
+    {
+        int count = 0;
+        if (mpClass) {
+            mpClass->GetRefCount(&count);
+        }
+        return count;
+    }
+
+protected:
+    Csis::Class* mpClass;
+};
+
+class bat_hit : public cSoundEvent
+{
+public:
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -81,15 +98,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -98,32 +106,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class bat_swing
+class bat_swing : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -176,15 +164,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -193,32 +172,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class pitcher_throw
+class pitcher_throw : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -271,15 +230,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -288,32 +238,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class reg_throw
+class reg_throw : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -366,15 +296,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -383,32 +304,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class backcatcher_catch_pitch
+class backcatcher_catch_pitch : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -461,15 +362,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -478,32 +370,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class collision
+class collision : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -545,15 +417,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -561,32 +424,12 @@ private:
         int mAngle;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class reg_catch
+class reg_catch : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -639,15 +482,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -656,32 +490,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ball_hit_stadium_wall
+class ball_hit_stadium_wall : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -745,15 +559,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -763,32 +568,12 @@ private:
         int mParm4;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class hit_by_pitch
+class hit_by_pitch : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -841,15 +626,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -858,32 +634,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class helmet_hit
+class helmet_hit : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -936,15 +692,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -953,32 +700,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class crowds
+class crowds : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     crowds()
     {
         Csis::Class::CreateInstance(&crowdsHandle, &mData, &mpClass);
@@ -991,46 +718,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class crowd_reset
+class crowd_reset : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     crowd_reset()
     {
         Csis::Class::CreateInstance(&crowd_resetHandle, &mData, &mpClass);
@@ -1043,46 +741,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class game_start
+class game_start : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     game_start()
     {
         Csis::Class::CreateInstance(&game_startHandle, &mData, &mpClass);
@@ -1095,46 +764,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class bat_bunt
+class bat_bunt : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -1187,15 +827,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -1204,32 +835,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class slide
+class slide : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -1271,15 +882,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -1287,32 +889,12 @@ private:
         int mAngle;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ball_bounce
+class ball_bounce : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -1365,15 +947,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -1382,32 +955,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class bat_drop
+class bat_drop : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -1460,15 +1013,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -1477,32 +1021,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class applause
+class applause : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetStrength(int strength)
     {
         if (strength < 0) {
@@ -1533,47 +1057,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mStrength;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class cheer
+class cheer : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetStrength(int strength)
     {
         if (strength < 0) {
@@ -1604,47 +1099,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mStrength;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class anticipation
+class anticipation : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetFlightTicks(int flightTicks)
     {
         if (flightTicks < 0) {
@@ -1675,47 +1141,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mFlightTicks;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class boo
+class boo : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetStrength(int strength)
     {
         if (strength < 0) {
@@ -1746,47 +1183,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mStrength;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class oh
+class oh : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetStrength(int strength)
     {
         if (strength < 0) {
@@ -1817,47 +1225,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mStrength;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ohboos
+class ohboos : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetStrength(int strength)
     {
         if (strength < 0) {
@@ -1888,47 +1267,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mStrength;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class angry
+class angry : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     angry()
     {
         Csis::Class::CreateInstance(&angryHandle, &mData, &mpClass);
@@ -1941,46 +1291,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class cheerapls
+class cheerapls : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetStrength(int strength)
     {
         if (strength < 0) {
@@ -2011,47 +1332,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mStrength;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ohappls
+class ohappls : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetStrength(int strength)
     {
         if (strength < 0) {
@@ -2082,47 +1374,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mStrength;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ohcheers
+class ohcheers : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetStrength(int strength)
     {
         if (strength < 0) {
@@ -2153,47 +1416,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mStrength;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class cheerapplsSHORT
+class cheerapplsSHORT : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     cheerapplsSHORT()
     {
         Csis::Class::CreateInstance(&cheerapplsSHORTHandle, &mData, &mpClass);
@@ -2206,46 +1440,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class Umpire
+class Umpire : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -2298,15 +1503,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -2315,32 +1511,12 @@ private:
         int mCall;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class bat_break
+class bat_break : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -2382,15 +1558,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -2398,32 +1565,12 @@ private:
         int mAngle;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class full_count
+class full_count : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetStrength(int strength)
     {
         if (strength < 0) {
@@ -2454,47 +1601,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mStrength;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class speech
+class speech : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     speech()
     {
         Csis::Class::CreateInstance(&speechHandle, &mData, &mpClass);
@@ -2507,46 +1625,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class broadcast_music
+class broadcast_music : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     broadcast_music()
     {
         Csis::Class::CreateInstance(&broadcast_musicHandle, &mData, &mpClass);
@@ -2559,46 +1648,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class batter_dit
+class batter_dit : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDitty(int ditty)
     {
         if (ditty < 0) {
@@ -2629,47 +1689,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mDitty;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class batter_ditty_kill
+class batter_ditty_kill : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     batter_ditty_kill()
     {
         Csis::Class::CreateInstance(&batter_ditty_killHandle, &mData, &mpClass);
@@ -2682,46 +1713,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class excited_stay
+class excited_stay : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     excited_stay()
     {
         Csis::Class::CreateInstance(&excited_stayHandle, &mData, &mpClass);
@@ -2734,46 +1736,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class angry_stay
+class angry_stay : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     angry_stay()
     {
         Csis::Class::CreateInstance(&angry_stayHandle, &mData, &mpClass);
@@ -2786,46 +1759,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class vendor_generic
+class vendor_generic : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     vendor_generic()
     {
         Csis::Class::CreateInstance(&vendor_genericHandle, &mData, &mpClass);
@@ -2838,46 +1782,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class vendor_specific
+class vendor_specific : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetTeam(int team)
     {
         if (team < 0) {
@@ -2908,47 +1823,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mTeam;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class vendor_create_ballpark
+class vendor_create_ballpark : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetItem(int item)
     {
         if (item < 100) {
@@ -2979,47 +1865,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mItem;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_ball_pos
+class home_batter_ball_pos : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_ball_pos()
     {
         Csis::Class::CreateInstance(&home_batter_ball_posHandle, &mData, &mpClass);
@@ -3032,46 +1889,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_pitcher_ball_neg
+class home_pitcher_ball_neg : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_pitcher_ball_neg()
     {
         Csis::Class::CreateInstance(&home_pitcher_ball_negHandle, &mData, &mpClass);
@@ -3084,46 +1912,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_walk
+class home_batter_walk : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_walk()
     {
         Csis::Class::CreateInstance(&home_batter_walkHandle, &mData, &mpClass);
@@ -3136,46 +1935,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_batter_walk
+class road_batter_walk : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_batter_walk()
     {
         Csis::Class::CreateInstance(&road_batter_walkHandle, &mData, &mpClass);
@@ -3188,46 +1958,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_looking_strikeout
+class home_batter_looking_strikeout : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_looking_strikeout()
     {
         Csis::Class::CreateInstance(&home_batter_looking_strikeoutHandle, &mData, &mpClass);
@@ -3240,46 +1981,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_batter_looking_strikeout
+class road_batter_looking_strikeout : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetAudioId(int audioId)
     {
         if (audioId < 0) {
@@ -3310,47 +2022,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mAudioId;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_reached_base_specific
+class home_reached_base_specific : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetTeam(int team)
     {
         if (team < 0) {
@@ -3381,47 +2064,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mTeam;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_looking_strike
+class home_batter_looking_strike : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_looking_strike()
     {
         Csis::Class::CreateInstance(&home_batter_looking_strikeHandle, &mData, &mpClass);
@@ -3434,46 +2088,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_batter_looking_strike
+class road_batter_looking_strike : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_batter_looking_strike()
     {
         Csis::Class::CreateInstance(&road_batter_looking_strikeHandle, &mData, &mpClass);
@@ -3486,46 +2111,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class end_of_game_neg_generic
+class end_of_game_neg_generic : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     end_of_game_neg_generic()
     {
         Csis::Class::CreateInstance(&end_of_game_neg_genericHandle, &mData, &mpClass);
@@ -3538,46 +2134,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class end_of_game_pos_generic
+class end_of_game_pos_generic : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     end_of_game_pos_generic()
     {
         Csis::Class::CreateInstance(&end_of_game_pos_genericHandle, &mData, &mpClass);
@@ -3590,46 +2157,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class fielding_error
+class fielding_error : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     fielding_error()
     {
         Csis::Class::CreateInstance(&fielding_errorHandle, &mData, &mpClass);
@@ -3642,46 +2180,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_spectacular_catch
+class home_spectacular_catch : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_spectacular_catch()
     {
         Csis::Class::CreateInstance(&home_spectacular_catchHandle, &mData, &mpClass);
@@ -3694,46 +2203,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_spectacular_throw
+class home_spectacular_throw : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_spectacular_throw()
     {
         Csis::Class::CreateInstance(&home_spectacular_throwHandle, &mData, &mpClass);
@@ -3746,46 +2226,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_bean
+class home_batter_bean : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_bean()
     {
         Csis::Class::CreateInstance(&home_batter_beanHandle, &mData, &mpClass);
@@ -3798,46 +2249,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_batter_bean
+class road_batter_bean : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_batter_bean()
     {
         Csis::Class::CreateInstance(&road_batter_beanHandle, &mData, &mpClass);
@@ -3850,46 +2272,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_general
+class home_batter_general : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_general()
     {
         Csis::Class::CreateInstance(&home_batter_generalHandle, &mData, &mpClass);
@@ -3902,46 +2295,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_pitcher_general
+class home_pitcher_general : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_pitcher_general()
     {
         Csis::Class::CreateInstance(&home_pitcher_generalHandle, &mData, &mpClass);
@@ -3954,46 +2318,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_specific
+class home_batter_specific : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetAudioId(int audioId)
     {
         if (audioId < 0) {
@@ -4024,47 +2359,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mAudioId;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_homerun
+class home_homerun : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_homerun()
     {
         Csis::Class::CreateInstance(&home_homerunHandle, &mData, &mpClass);
@@ -4077,46 +2383,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_homerun
+class road_homerun : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_homerun()
     {
         Csis::Class::CreateInstance(&road_homerunHandle, &mData, &mpClass);
@@ -4129,46 +2406,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_team_jeering
+class home_team_jeering : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_team_jeering()
     {
         Csis::Class::CreateInstance(&home_team_jeeringHandle, &mData, &mpClass);
@@ -4181,46 +2429,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_reached_base_general
+class home_reached_base_general : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_reached_base_general()
     {
         Csis::Class::CreateInstance(&home_reached_base_generalHandle, &mData, &mpClass);
@@ -4233,46 +2452,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_intentional_walk
+class home_batter_intentional_walk : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_intentional_walk()
     {
         Csis::Class::CreateInstance(&home_batter_intentional_walkHandle, &mData, &mpClass);
@@ -4285,46 +2475,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_batter_intentional_walk
+class road_batter_intentional_walk : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_batter_intentional_walk()
     {
         Csis::Class::CreateInstance(&road_batter_intentional_walkHandle, &mData, &mpClass);
@@ -4337,46 +2498,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_player_injured
+class road_player_injured : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_player_injured()
     {
         Csis::Class::CreateInstance(&road_player_injuredHandle, &mData, &mpClass);
@@ -4389,46 +2521,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_player_injured
+class home_player_injured : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_player_injured()
     {
         Csis::Class::CreateInstance(&home_player_injuredHandle, &mData, &mpClass);
@@ -4441,46 +2544,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_batter_strikeout
+class road_batter_strikeout : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetAudioId(int audioId)
     {
         if (audioId < 0) {
@@ -4511,47 +2585,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mAudioId;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_player_taunting_specific
+class road_player_taunting_specific : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetAudioId(int audioId)
     {
         if (audioId < 0) {
@@ -4582,47 +2627,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mAudioId;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_nearly_bean
+class home_batter_nearly_bean : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_nearly_bean()
     {
         Csis::Class::CreateInstance(&home_batter_nearly_beanHandle, &mData, &mpClass);
@@ -4635,46 +2651,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_batter_nearly_bean
+class road_batter_nearly_bean : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_batter_nearly_bean()
     {
         Csis::Class::CreateInstance(&road_batter_nearly_beanHandle, &mData, &mpClass);
@@ -4687,46 +2674,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class poor_runner
+class poor_runner : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     poor_runner()
     {
         Csis::Class::CreateInstance(&poor_runnerHandle, &mData, &mpClass);
@@ -4739,46 +2697,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class poor_hitter
+class poor_hitter : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     poor_hitter()
     {
         Csis::Class::CreateInstance(&poor_hitterHandle, &mData, &mpClass);
@@ -4791,46 +2720,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class poor_fielding
+class poor_fielding : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     poor_fielding()
     {
         Csis::Class::CreateInstance(&poor_fieldingHandle, &mData, &mpClass);
@@ -4843,46 +2743,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class poor_pitcher
+class poor_pitcher : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     poor_pitcher()
     {
         Csis::Class::CreateInstance(&poor_pitcherHandle, &mData, &mpClass);
@@ -4895,46 +2766,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_pitcher_specific
+class home_pitcher_specific : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetAudioId(int audioId)
     {
         if (audioId < 0) {
@@ -4965,47 +2807,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mAudioId;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_intentional_ball
+class home_batter_intentional_ball : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_intentional_ball()
     {
         Csis::Class::CreateInstance(&home_batter_intentional_ballHandle, &mData, &mpClass);
@@ -5018,46 +2831,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_batter_intentional_ball
+class road_batter_intentional_ball : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_batter_intentional_ball()
     {
         Csis::Class::CreateInstance(&road_batter_intentional_ballHandle, &mData, &mpClass);
@@ -5070,46 +2854,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class intentional_ball_generic
+class intentional_ball_generic : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     intentional_ball_generic()
     {
         Csis::Class::CreateInstance(&intentional_ball_genericHandle, &mData, &mpClass);
@@ -5122,46 +2877,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_run_scored
+class home_run_scored : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_run_scored()
     {
         Csis::Class::CreateInstance(&home_run_scoredHandle, &mData, &mpClass);
@@ -5174,46 +2900,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_run_scored
+class road_run_scored : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_run_scored()
     {
         Csis::Class::CreateInstance(&road_run_scoredHandle, &mData, &mpClass);
@@ -5226,46 +2923,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_player_general_out
+class road_player_general_out : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_player_general_out()
     {
         Csis::Class::CreateInstance(&road_player_general_outHandle, &mData, &mpClass);
@@ -5278,46 +2946,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_team_general_out
+class road_team_general_out : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_team_general_out()
     {
         Csis::Class::CreateInstance(&road_team_general_outHandle, &mData, &mpClass);
@@ -5330,46 +2969,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_attempt_steal
+class home_attempt_steal : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_attempt_steal()
     {
         Csis::Class::CreateInstance(&home_attempt_stealHandle, &mData, &mpClass);
@@ -5382,46 +2992,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_attempt_steal
+class road_attempt_steal : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_attempt_steal()
     {
         Csis::Class::CreateInstance(&road_attempt_stealHandle, &mData, &mpClass);
@@ -5434,46 +3015,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_batter_swinging_strike
+class home_batter_swinging_strike : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_batter_swinging_strike()
     {
         Csis::Class::CreateInstance(&home_batter_swinging_strikeHandle, &mData, &mpClass);
@@ -5486,46 +3038,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_subbed_relief
+class home_subbed_relief : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_subbed_relief()
     {
         Csis::Class::CreateInstance(&home_subbed_reliefHandle, &mData, &mpClass);
@@ -5538,46 +3061,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_subbed_starter_neg
+class home_subbed_starter_neg : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_subbed_starter_neg()
     {
         Csis::Class::CreateInstance(&home_subbed_starter_negHandle, &mData, &mpClass);
@@ -5590,46 +3084,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_subbed_starter
+class home_subbed_starter : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_subbed_starter()
     {
         Csis::Class::CreateInstance(&home_subbed_starterHandle, &mData, &mpClass);
@@ -5642,46 +3107,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_subbed_relief
+class road_subbed_relief : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_subbed_relief()
     {
         Csis::Class::CreateInstance(&road_subbed_reliefHandle, &mData, &mpClass);
@@ -5694,46 +3130,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_subbed_starter
+class road_subbed_starter : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_subbed_starter()
     {
         Csis::Class::CreateInstance(&road_subbed_starterHandle, &mData, &mpClass);
@@ -5746,46 +3153,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class throw_error
+class throw_error : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     throw_error()
     {
         Csis::Class::CreateInstance(&throw_errorHandle, &mData, &mpClass);
@@ -5798,46 +3176,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class home_plyr_ump_argue
+class home_plyr_ump_argue : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     home_plyr_ump_argue()
     {
         Csis::Class::CreateInstance(&home_plyr_ump_argueHandle, &mData, &mpClass);
@@ -5850,46 +3199,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ump_bad_call_generic
+class ump_bad_call_generic : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     ump_bad_call_generic()
     {
         Csis::Class::CreateInstance(&ump_bad_call_genericHandle, &mData, &mpClass);
@@ -5902,46 +3222,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class pitch_ump_bad_call
+class pitch_ump_bad_call : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     pitch_ump_bad_call()
     {
         Csis::Class::CreateInstance(&pitch_ump_bad_callHandle, &mData, &mpClass);
@@ -5954,46 +3245,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class road_plyr_ump_argue
+class road_plyr_ump_argue : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     road_plyr_ump_argue()
     {
         Csis::Class::CreateInstance(&road_plyr_ump_argueHandle, &mData, &mpClass);
@@ -6006,46 +3268,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class wild_pitch_road
+class wild_pitch_road : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     wild_pitch_road()
     {
         Csis::Class::CreateInstance(&wild_pitch_roadHandle, &mData, &mpClass);
@@ -6058,46 +3291,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class wild_pitch_home
+class wild_pitch_home : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     wild_pitch_home()
     {
         Csis::Class::CreateInstance(&wild_pitch_homeHandle, &mData, &mpClass);
@@ -6110,46 +3314,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class mound_visit_home_neg
+class mound_visit_home_neg : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     mound_visit_home_neg()
     {
         Csis::Class::CreateInstance(&mound_visit_home_negHandle, &mData, &mpClass);
@@ -6162,46 +3337,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class mound_visit_home_pos
+class mound_visit_home_pos : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     mound_visit_home_pos()
     {
         Csis::Class::CreateInstance(&mound_visit_home_posHandle, &mData, &mpClass);
@@ -6214,46 +3360,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class mound_visit_home_neutral
+class mound_visit_home_neutral : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     mound_visit_home_neutral()
     {
         Csis::Class::CreateInstance(&mound_visit_home_neutralHandle, &mData, &mpClass);
@@ -6266,46 +3383,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class mound_visit_road_neg
+class mound_visit_road_neg : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     mound_visit_road_neg()
     {
         Csis::Class::CreateInstance(&mound_visit_road_negHandle, &mData, &mpClass);
@@ -6318,46 +3406,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class mound_visit_road_pos
+class mound_visit_road_pos : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     mound_visit_road_pos()
     {
         Csis::Class::CreateInstance(&mound_visit_road_posHandle, &mData, &mpClass);
@@ -6370,46 +3429,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class mound_visit_road_neutral
+class mound_visit_road_neutral : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     mound_visit_road_neutral()
     {
         Csis::Class::CreateInstance(&mound_visit_road_neutralHandle, &mData, &mpClass);
@@ -6422,46 +3452,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class check_swing_home_pos
+class check_swing_home_pos : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     check_swing_home_pos()
     {
         Csis::Class::CreateInstance(&check_swing_home_posHandle, &mData, &mpClass);
@@ -6474,46 +3475,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class check_swing_home_neg
+class check_swing_home_neg : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     check_swing_home_neg()
     {
         Csis::Class::CreateInstance(&check_swing_home_negHandle, &mData, &mpClass);
@@ -6526,46 +3498,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class check_swing_road_pos
+class check_swing_road_pos : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     check_swing_road_pos()
     {
         Csis::Class::CreateInstance(&check_swing_road_posHandle, &mData, &mpClass);
@@ -6578,46 +3521,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class check_swing_road_neg
+class check_swing_road_neg : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     check_swing_road_neg()
     {
         Csis::Class::CreateInstance(&check_swing_road_negHandle, &mData, &mpClass);
@@ -6630,46 +3544,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ejection_home
+class ejection_home : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     ejection_home()
     {
         Csis::Class::CreateInstance(&ejection_homeHandle, &mData, &mpClass);
@@ -6682,46 +3567,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ejection_road
+class ejection_road : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     ejection_road()
     {
         Csis::Class::CreateInstance(&ejection_roadHandle, &mData, &mpClass);
@@ -6734,46 +3590,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class warning_home
+class warning_home : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     warning_home()
     {
         Csis::Class::CreateInstance(&warning_homeHandle, &mData, &mpClass);
@@ -6786,46 +3613,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class warning_road
+class warning_road : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     warning_road()
     {
         Csis::Class::CreateInstance(&warning_roadHandle, &mData, &mpClass);
@@ -6838,46 +3636,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class pickoff_attempt_homebatting
+class pickoff_attempt_homebatting : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     pickoff_attempt_homebatting()
     {
         Csis::Class::CreateInstance(&pickoff_attempt_homebattingHandle, &mData, &mpClass);
@@ -6890,46 +3659,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class pickoff_attempt_roadbatting
+class pickoff_attempt_roadbatting : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     pickoff_attempt_roadbatting()
     {
         Csis::Class::CreateInstance(&pickoff_attempt_roadbattingHandle, &mData, &mpClass);
@@ -6942,46 +3682,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class doubleplay_homebatting
+class doubleplay_homebatting : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     doubleplay_homebatting()
     {
         Csis::Class::CreateInstance(&doubleplay_homebattingHandle, &mData, &mpClass);
@@ -6994,46 +3705,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class doubleplay_roadbatting
+class doubleplay_roadbatting : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     doubleplay_roadbatting()
     {
         Csis::Class::CreateInstance(&doubleplay_roadbattingHandle, &mData, &mpClass);
@@ -7046,46 +3728,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class wood_impact
+class wood_impact : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -7138,15 +3791,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -7155,32 +3799,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class metal_impact
+class metal_impact : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -7233,15 +3857,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -7250,32 +3865,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class reward_sfx
+class reward_sfx : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetReward(int reward)
     {
         if (reward < 0) {
@@ -7306,47 +3901,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mReward;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class chainlinkfence_impact
+class chainlinkfence_impact : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -7399,15 +3965,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -7416,32 +3973,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class trampoline_impact
+class trampoline_impact : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -7494,15 +4031,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -7511,32 +4039,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ball_hit_ground
+class ball_hit_ground : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -7589,15 +4097,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -7606,32 +4105,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class lawnmower1
+class lawnmower1 : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -7684,15 +4163,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -7701,32 +4171,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class lawnmower2
+class lawnmower2 : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -7779,15 +4229,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -7796,32 +4237,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class lawnmower3
+class lawnmower3 : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -7874,15 +4295,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -7891,32 +4303,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class ambience
+class ambience : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     ambience()
     {
         Csis::Class::CreateInstance(&ambienceHandle, &mData, &mpClass);
@@ -7929,46 +4321,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class numbersup
+class numbersup : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetParm1(int parm1)
     {
         if (parm1 < 0) {
@@ -7999,47 +4362,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mParm1;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class numbersdown
+class numbersdown : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetParm1(int parm1)
     {
         if (parm1 < 0) {
@@ -8070,47 +4404,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mParm1;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class numbersred
+class numbersred : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetParm1(int parm1)
     {
         if (parm1 < 0) {
@@ -8141,47 +4446,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mParm1;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class round_passed
+class round_passed : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     round_passed()
     {
         Csis::Class::CreateInstance(&round_passedHandle, &mData, &mpClass);
@@ -8194,46 +4470,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class round_failed
+class round_failed : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     round_failed()
     {
         Csis::Class::CreateInstance(&round_failedHandle, &mData, &mpClass);
@@ -8246,46 +4493,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class pitchcount
+class pitchcount : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     pitchcount()
     {
         Csis::Class::CreateInstance(&pitchcountHandle, &mData, &mpClass);
@@ -8298,46 +4516,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class zone
+class zone : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     zone()
     {
         Csis::Class::CreateInstance(&zoneHandle, &mData, &mpClass);
@@ -8350,46 +4539,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class foulball
+class foulball : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     foulball()
     {
         Csis::Class::CreateInstance(&foulballHandle, &mData, &mpClass);
@@ -8402,46 +4562,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class foul_pole
+class foul_pole : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -8494,15 +4625,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -8511,32 +4633,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class foul_wall
+class foul_wall : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetDistance(int distance)
     {
         if (distance < 0) {
@@ -8589,15 +4691,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -8606,32 +4699,12 @@ private:
         int mSpeed;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class scorebarappear
+class scorebarappear : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     scorebarappear()
     {
         Csis::Class::CreateInstance(&scorebarappearHandle, &mData, &mpClass);
@@ -8644,46 +4717,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class scorebarup
+class scorebarup : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetFrom(int from)
     {
         if (from < 0) {
@@ -8736,15 +4780,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -8753,32 +4788,12 @@ private:
         int mRate;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class scorebardown
+class scorebardown : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetFrom(int from)
     {
         if (from < 0) {
@@ -8831,15 +4846,6 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
@@ -8848,32 +4854,12 @@ private:
         int mRate;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class grid_hit
+class grid_hit : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     grid_hit()
     {
         Csis::Class::CreateInstance(&grid_hitHandle, &mData, &mpClass);
@@ -8886,46 +4872,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class lowscoreIN
+class lowscoreIN : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetScore(int score)
     {
         if (score < 1) {
@@ -8956,47 +4913,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mScore;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class hiscore
+class hiscore : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     void SetScore(int score)
     {
         if (score < 1) {
@@ -9027,47 +4955,18 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
         int mScore;
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class blocks1_move
+class blocks1_move : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     blocks1_move()
     {
         Csis::Class::CreateInstance(&blocks1_moveHandle, &mData, &mpClass);
@@ -9080,46 +4979,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class blocks2_move
+class blocks2_move : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     blocks2_move()
     {
         Csis::Class::CreateInstance(&blocks2_moveHandle, &mData, &mpClass);
@@ -9132,46 +5002,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class wrong_pitch
+class wrong_pitch : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     wrong_pitch()
     {
         Csis::Class::CreateInstance(&wrong_pitchHandle, &mData, &mpClass);
@@ -9184,46 +5025,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class miss_grid
+class miss_grid : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     miss_grid()
     {
         Csis::Class::CreateInstance(&miss_gridHandle, &mData, &mpClass);
@@ -9236,46 +5048,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class timer
+class timer : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     timer()
     {
         Csis::Class::CreateInstance(&timerHandle, &mData, &mpClass);
@@ -9288,46 +5071,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class timerfive
+class timerfive : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     timerfive()
     {
         Csis::Class::CreateInstance(&timerfiveHandle, &mData, &mpClass);
@@ -9340,46 +5094,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class checkpoint
+class checkpoint : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     checkpoint()
     {
         Csis::Class::CreateInstance(&checkpointHandle, &mData, &mpClass);
@@ -9392,46 +5117,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class crowd_ambience_pitchmini
+class crowd_ambience_pitchmini : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     crowd_ambience_pitchmini()
     {
         Csis::Class::CreateInstance(&crowd_ambience_pitchminiHandle, &mData, &mpClass);
@@ -9444,46 +5140,17 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 
-class randompen
+class randompen : public cSoundEvent
 {
 public:
-    static void* operator new(size_t size)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        void* event = allocator->Alloc(size, NULLALLOCTVP);
-        Csis::System::Unlock();
-        return event;
-    }
-
-    static void operator delete(void* event)
-    {
-        EA::Allocator::IAllocator* allocator;
-        Csis::System::GetAllocator(&allocator);
-        Csis::System::Lock();
-        allocator->Free(event, 0);
-        Csis::System::Unlock();
-    }
-
     randompen()
     {
         Csis::Class::CreateInstance(&randompenHandle, &mData, &mpClass);
@@ -9496,21 +5163,11 @@ public:
         }
     }
 
-    int GetRefCount()
-    {
-        int count = 0;
-        if (mpClass) {
-            mpClass->GetRefCount(&count);
-        }
-        return count;
-    }
-
 private:
     struct MemberData
     {
     };
 
-    Csis::Class* mpClass;
     MemberData mData;
 };
 

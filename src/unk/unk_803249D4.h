@@ -4,6 +4,19 @@
 // The kind of a record that holds no event: one past the last game event code.
 enum { TIMELINE_EVENT_NONE = 199 };
 
+// The flags that a catch or a call of a pitch has in the word of its record.
+enum
+{
+    CATCH_ERROR = 2,
+    CATCH_BOBBLED = 4,
+    CATCH_BAREHANDED = 8,
+    CATCH_TIPPED = 0x200,
+    PITCH_NEAR_UPPER_EDGE = 0x1000,
+    PITCH_NEAR_LOWER_EDGE = 0x2000,
+    PITCH_NEAR_INSIDE_CORNER = 0x4000,
+    PITCH_NEAR_OUTSIDE_CORNER = 0x8000
+};
+
 // An event entry records a key, its time range, and a caller-supplied word.
 struct TimelineEvent
 {

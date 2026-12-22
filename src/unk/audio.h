@@ -202,6 +202,16 @@ union SpeechDetails
     int mPosition; // Of a fielder.
 };
 
+// The kinds of situations that the rules for the lines look for.
+enum
+{
+    SITUATION_FOUL = 0x10,
+    SITUATION_PLAY_RESTART = 0x2A,
+    SITUATION_HIT_BY_BALL = 0x48,
+    SITUATION_PITCH_DODGED = 0x4E,
+    SITUATION_BALL_LOST = 0x57
+};
+
 // Something that the commentators could talk about.
 struct Situation
 {

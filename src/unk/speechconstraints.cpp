@@ -96,7 +96,7 @@ float cSpeechDB::BatterIsNotAPitcher(int trigger, int category, PlayState* play)
 
 float cSpeechDB::BatterIsASwitchHitter(int trigger, int category, PlayState* play)
 {
-    if (play->mBatter->mAppearance.mBats == 2) {
+    if (play->mBatter->mAppearance.mBats == HAND_BOTH) {
         return 100.0f;
     }
     return 0.0f;
@@ -104,7 +104,7 @@ float cSpeechDB::BatterIsASwitchHitter(int trigger, int category, PlayState* pla
 
 float cSpeechDB::LeftHandedPitcher(int trigger, int category, PlayState* play)
 {
-    if (play->mPitcher->GetThrowHand() == 1) {
+    if (play->mPitcher->GetThrowHand() == HAND_LEFT) {
         return 100.0f;
     }
     return 0.0f;
@@ -112,7 +112,7 @@ float cSpeechDB::LeftHandedPitcher(int trigger, int category, PlayState* play)
 
 float cSpeechDB::RightHandedPitcher(int trigger, int category, PlayState* play)
 {
-    if (play->mPitcher->GetThrowHand() == 0) {
+    if (play->mPitcher->GetThrowHand() == HAND_RIGHT) {
         return 100.0f;
     }
     return 0.0f;
@@ -249,7 +249,7 @@ float cSpeechDB::LateInTheGame(int trigger, int category, PlayState* play)
     return 0.0f;
 }
 
-// First base is open, so that a walk costs little.
+// First base is open and there is a runner on second, so that a walk costs little.
 float cSpeechDB::IntentionalWalk(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
@@ -283,7 +283,7 @@ float cSpeechDB::RunnersAdvancedInPlay(int trigger, int category, PlayState* pla
 // His arm is worth talking about: it is very strong or very weak.
 float cSpeechDB::PlayLeftFielderArmPower(int trigger, int category, PlayState* play)
 {
-    cPlayer* fielder = play->mPitcher->mScene->GetLineupPlayer(play->mBattingSide == 0, POSITION_LEFT_FIELD);
+    cPlayer* fielder = play->mPitcher->mScene->GetLineupPlayer(play->mBattingSide == TEAM_HOME, POSITION_LEFT_FIELD);
     int power = SpeedToMask(fielder->GetNormalized(PLAYERATTRIB_THROWSTRENGTH));
     if (power == 1 || power == 4) {
         return 100.0f;
@@ -293,7 +293,7 @@ float cSpeechDB::PlayLeftFielderArmPower(int trigger, int category, PlayState* p
 
 float cSpeechDB::PlayCenterFielderArmPower(int trigger, int category, PlayState* play)
 {
-    cPlayer* fielder = play->mPitcher->mScene->GetLineupPlayer(play->mBattingSide == 0, POSITION_CENTER_FIELD);
+    cPlayer* fielder = play->mPitcher->mScene->GetLineupPlayer(play->mBattingSide == TEAM_HOME, POSITION_CENTER_FIELD);
     int power = SpeedToMask(fielder->GetNormalized(PLAYERATTRIB_THROWSTRENGTH));
     if (power == 1 || power == 4) {
         return 100.0f;
@@ -303,7 +303,7 @@ float cSpeechDB::PlayCenterFielderArmPower(int trigger, int category, PlayState*
 
 float cSpeechDB::PlayRightFielderArmPower(int trigger, int category, PlayState* play)
 {
-    cPlayer* fielder = play->mPitcher->mScene->GetLineupPlayer(play->mBattingSide == 0, POSITION_RIGHT_FIELD);
+    cPlayer* fielder = play->mPitcher->mScene->GetLineupPlayer(play->mBattingSide == TEAM_HOME, POSITION_RIGHT_FIELD);
     int power = SpeedToMask(fielder->GetNormalized(PLAYERATTRIB_THROWSTRENGTH));
     if (power == 1 || power == 4) {
         return 100.0f;
@@ -353,8 +353,10 @@ float cSpeechDB::PlayTooManyBallsCc(int trigger, int category, PlayState* play)
     return 0.0f;
 }
 
-// Finds the kind of pitch that the pitcher throws most, and the one that led before it. Both counts
-// start with the pitcher's last pitch and go back until the lead has changed fifty times.
+// Finds the kind of pitch that the pitcher throws most. The second result is meant for the runner-up,
+// but it is written each time the highest count goes up, also by the same kind: it is always one less
+// than the first. The place to start is the pitcher's own number of pitches, in a log that has both
+// teams' pitches, so the newest ones are left out.
 void FindUsualPitches(PlayState* play, int* count, int* type, int* secondCount, int* secondType)
 {
     cPlayer* pitcher = play->mPitcher;
@@ -386,8 +388,9 @@ void FindUsualPitches(PlayState* play, int* count, int* type, int* secondCount, 
     }
 }
 
-// The pitcher has thrown fifty pitches, and the last one was of the kind that he throws twice as often
-// as any other.
+// On the pitcher's fiftieth pitch, if it was of the pitcher's most usual kind. The test for twice as
+// many as the runner-up can only pass up to a count of two, because FindUsualPitches gives one less than
+// the highest count for the runner-up, so this rule hardly ever holds.
 float cSpeechDB::PlayTooManyOfPitchType(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
@@ -399,7 +402,7 @@ float cSpeechDB::PlayTooManyOfPitchType(int trigger, int category, PlayState* pl
         int secondCount;
         int secondType;
         FindUsualPitches(play, &count, &type, &secondCount, &secondType);
-        if (log->GetPitch(-1) == type && (float)count >= (float)secondCount * 2.0f) {
+        if (log->GetPitch(-1) == type && count >= secondCount * 2.0f) {
             score = 100.0f;
         }
     }
@@ -427,7 +430,7 @@ float cSpeechDB::DynastyModeInactive(int trigger, int category, PlayState* play)
 // The batter had to dodge a pitch.
 float cSpeechDB::PlayBeanAlmostCc(int trigger, int category, PlayState* play)
 {
-    if (mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), 0x4E) >= 0) {
+    if (mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_PITCH_DODGED) >= 0) {
         return 100.0f;
     }
     return 0.0f;
@@ -524,7 +527,7 @@ float cSpeechDB::PlayTooManyOfPitchTypePostBall(int trigger, int category, PlayS
         int secondCount;
         int secondType;
         FindUsualPitches(play, &count, &type, &secondCount, &secondType);
-        if (log->GetPitch(-1) == type && (float)count >= (float)secondCount * 2.0f) {
+        if (log->GetPitch(-1) == type && count >= secondCount * 2.0f) {
             score = 100.0f;
         }
     }
@@ -542,7 +545,7 @@ float cSpeechDB::PlayTooManyOfPitchTypePostStrike(int trigger, int category, Pla
         int secondCount;
         int secondType;
         FindUsualPitches(play, &count, &type, &secondCount, &secondType);
-        if (log->GetPitch(-1) == type && (float)count >= (float)secondCount * 2.0f) {
+        if (log->GetPitch(-1) == type && count >= secondCount * 2.0f) {
             score = 100.0f;
         }
     }
@@ -671,7 +674,7 @@ float cSpeechDB::MisexecutedSwing(int trigger, int category, PlayState* play)
 float cSpeechDB::NoRestartDuringPlay(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    if (mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), 0x2A) == -1) {
+    if (mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_PLAY_RESTART) == -1) {
         score = 100.0f;
     }
     return score;
@@ -733,12 +736,12 @@ float cSpeechDB::RunnerOnFirst(int trigger, int category, PlayState* play)
     return score;
 }
 
-// The home team comes up in the inning before the last one.
+// The away team comes up in the last inning. The name says the one before it.
 float cSpeechDB::PlayPenultimateInning(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
     cBackend* game = play->mPitcher->mScene->mBackend;
-    if (play->mUnk3B8 && play->mBattingSide == 1 && play->mBalls + play->mStrikes == 0
+    if (play->mUnk3B8 && play->mBattingSide == TEAM_AWAY && play->mBalls + play->mStrikes == 0
         && play->mInning == game->mSettings->mInningLimit && play->mOuts == 0) {
         score = 100.0f;
     }
@@ -775,7 +778,7 @@ float cSpeechDB::DidNotAttemptSacrificeBunt(int trigger, int category, PlayState
 float cSpeechDB::FoulOccurred(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    if (mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), 0x10) >= 0) {
+    if (mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_FOUL) >= 0) {
         score = 100.0f;
     }
     return score;
@@ -910,22 +913,22 @@ float RateReplayEvents(PlayState* play, bool (*test)(const TimelineEvent* event,
 // What a catch looked like, from the flags of its event.
 bool IsErrorCatch(const TimelineEvent* event, int)
 {
-    return event->HasFlag(2);
+    return event->HasFlag(CATCH_ERROR);
 }
 
 bool IsTippedCatch(const TimelineEvent* event, int)
 {
-    return event->HasFlag(0x200);
+    return event->HasFlag(CATCH_TIPPED);
 }
 
 bool IsBobbledCatch(const TimelineEvent* event, int)
 {
-    return event->HasFlag(4);
+    return event->HasFlag(CATCH_BOBBLED);
 }
 
 bool IsBarehandedCatch(const TimelineEvent* event, int)
 {
-    return event->HasFlag(8);
+    return event->HasFlag(CATCH_BAREHANDED);
 }
 
 bool IsMissedCatch(const TimelineEvent* event, int)
@@ -1024,10 +1027,8 @@ float cSpeechDB::LeadRunnerOut(int trigger, int category, PlayState* play)
         if (play->mRunners[0].mPlayer->GetFlag04_2()) {
             score = 100.0f;
         }
-    } else {
-        if (play->mBatter->GetFlag04_2()) {
-            score = 100.0f;
-        }
+    } else if (play->mBatter->GetFlag04_2()) {
+        score = 100.0f;
     }
     return score;
 }
@@ -1128,7 +1129,7 @@ float cSpeechDB::GameNotOver(int trigger, int category, PlayState* play)
 float cSpeechDB::NoHitterPossible(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    cInGameTeam* team = play->mPitcher->mScene->mBackend->mGame.mState->GetTeam(play->mBattingSide == 0);
+    cInGameTeam* team = play->mPitcher->mScene->mBackend->mGame.mState->GetTeam(play->mBattingSide == TEAM_HOME);
     unsigned int hits = play->mPitcher->Unk80253EC4(PITCHING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME);
     unsigned int innings = play->mPitcher->mScene->mBackend->mSettings->mInningLimit;
     if (innings > 8 && team->mPitchersUsedCount == 1 && hits == 0) {
@@ -1188,7 +1189,7 @@ float cSpeechDB::BatterStruckOutMoreThanTwice(int trigger, int category, PlaySta
 float cSpeechDB::ComebackerHitPitcher(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    int i = mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), 0x48);
+    int i = mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_HIT_BY_BALL);
     if (i >= 0 && mpCommentary->mSituations[i].mDetails.mBallHit.mPlayer->mSlot == kSlotPitcher) {
         score = 100.0f;
     }
@@ -1198,7 +1199,7 @@ float cSpeechDB::ComebackerHitPitcher(int trigger, int category, PlayState* play
 float cSpeechDB::ComebackerHitPitcherInHead(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    int i = mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), 0x48);
+    int i = mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_HIT_BY_BALL);
     if (i >= 0) {
         cPlayer* player = mpCommentary->mSituations[i].mDetails.mBallHit.mPlayer;
         int part = mpCommentary->mSituations[i].mDetails.mBallHit.mUnk0C;
@@ -1255,10 +1256,8 @@ float cSpeechDB::GeneralPitcherCommentValid(int trigger, int category, PlayState
                 if (games > 0) {
                     score = 100.0f;
                 }
-            } else {
-                if (innings > 0.0f) {
-                    score = 100.0f;
-                }
+            } else if (innings > 0.0f) {
+                score = 100.0f;
             }
         }
     }
@@ -1284,17 +1283,15 @@ float cSpeechDB::CurrentSeasonPitcherCommentValid(int trigger, int category, Pla
                 if (games > 0) {
                     score = 100.0f;
                 }
-            } else {
-                if (innings > 0.0f) {
-                    score = 100.0f;
-                }
+            } else if (innings > 0.0f) {
+                score = 100.0f;
             }
         }
     }
     return score;
 }
 
-// Only in the regular season.
+// In the playoffs of a franchise the comment is never invalid.
 float cSpeechDB::CurrentSeasonPitcherCommentInvalid(int trigger, int category, PlayState* play)
 {
     float score = 100.0f;
@@ -1317,10 +1314,8 @@ float cSpeechDB::CurrentSeasonBatterCommentValid(int trigger, int category, Play
             if (play->mBatter->Unk80253F9C(0) > 4) {
                 score = 100.0f;
             }
-        } else {
-            if ((int)play->mBatter->Unk80254128(1, ALL_STAT_SPLITS) > 0) {
-                score = 100.0f;
-            }
+        } else if ((int)play->mBatter->Unk80254128(1, ALL_STAT_SPLITS) > 0) {
+            score = 100.0f;
         }
     }
     return score;
@@ -1412,12 +1407,12 @@ float cSpeechDB::WidgetRatingMoreImportant(int trigger, int category, PlayState*
     return 86.0f;
 }
 
-// The home team's first batter saw the first pitch.
+// The away team's first batter saw the first pitch.
 float cSpeechDB::FirstPitchOfGame(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
     int numPitches = play->mPitcher->mScene->mBackend->mConditions->mPitchLog->GetCount();
-    if (play->mUnk3B8 && play->mInning == 1 && play->mBattingSide == 1 && play->mUnk3C == 1 && numPitches == 1
+    if (play->mUnk3B8 && play->mInning == 1 && play->mBattingSide == TEAM_AWAY && play->mUnk3C == 1 && numPitches == 1
         && play->mOuts == 0 && play->mRunnersOn == 0) {
         score = 100.0f;
     }
@@ -1445,7 +1440,7 @@ float cSpeechDB::TwentyFivePercent(int trigger, int category, PlayState* play)
 float cSpeechDB::PlayGenericBallPbp(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    int i = mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), 0x57);
+    int i = mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_BALL_LOST);
     if (i == -1 || mpCommentary->mSituations[i].mDetails.mLoss.mReason != 2 || !play->mPitches[play->mLastPitch].mAimedOutside) {
         score = 100.0f;
     }
@@ -1518,7 +1513,7 @@ float cSpeechDB::LastPitchCloseToUpperEdge(int trigger, int category, PlayState*
 {
     float score = 0.0f;
     TimelineEvent call = FindPitchCall(play);
-    if (call.HasFlag(0x1000)) {
+    if (call.HasFlag(PITCH_NEAR_UPPER_EDGE)) {
         score = 100.0f;
     }
     return score;
@@ -1528,7 +1523,7 @@ float cSpeechDB::LastPitchCloseToLowerEdge(int trigger, int category, PlayState*
 {
     float score = 0.0f;
     TimelineEvent call = FindPitchCall(play);
-    if (call.HasFlag(0x2000)) {
+    if (call.HasFlag(PITCH_NEAR_LOWER_EDGE)) {
         score = 100.0f;
     }
     return score;
@@ -1538,7 +1533,7 @@ float cSpeechDB::LastPitchCloseToInsideCorner(int trigger, int category, PlaySta
 {
     float score = 0.0f;
     TimelineEvent call = FindPitchCall(play);
-    if (call.HasFlag(0x4000)) {
+    if (call.HasFlag(PITCH_NEAR_INSIDE_CORNER)) {
         score = 100.0f;
     }
     return score;
@@ -1548,7 +1543,7 @@ float cSpeechDB::LastPitchCloseToOutsideCorner(int trigger, int category, PlaySt
 {
     float score = 0.0f;
     TimelineEvent call = FindPitchCall(play);
-    if (call.HasFlag(0x8000)) {
+    if (call.HasFlag(PITCH_NEAR_OUTSIDE_CORNER)) {
         score = 100.0f;
     }
     return score;
@@ -1661,7 +1656,7 @@ float cSpeechDB::PlayWorldSeriesPenultimateInning(int trigger, int category, Pla
             if ((homeRuns >= awayRuns && series.mWins[1] == winsNeeded - 1)
                 || (awayRuns >= homeRuns && series.mWins[0] == winsNeeded - 1)) {
                 cBackend* game = play->mPitcher->mScene->mBackend;
-                if (play->mUnk3B8 && play->mBattingSide == 1 && play->mOuts == 0 && play->mBalls + play->mStrikes == 0
+                if (play->mUnk3B8 && play->mBattingSide == TEAM_AWAY && play->mOuts == 0 && play->mBalls + play->mStrikes == 0
                     && play->mInning == game->mSettings->mInningLimit) {
                     score = 100.0f;
                 }
@@ -1676,14 +1671,14 @@ float cSpeechDB::PlayWorldSeriesPenultimateInning(int trigger, int category, Pla
 float cSpeechDB::PlayCount(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    int chance = (float)(1 << (play->mBalls + play->mStrikes)) * 3.125f;
+    int chance = (1 << (play->mBalls + play->mStrikes)) * 3.125f;
     if (rand() % 100 < chance) {
         score = 100.0f;
     }
     return score;
 }
 
-// The loop leaves the numbers of the last inning but one, so only those count.
+// The loop leaves the numbers of the pitcher's previous inning, so the one being played does not count.
 float cSpeechDB::PlayPitcherHasNoStuff(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
@@ -1715,7 +1710,7 @@ float cSpeechDB::PlayPitcherHasHisStuff(int trigger, int category, PlayState* pl
     int side = play->mPitcher->mInt708;
     int strikes = play->mThrownStrikes[side];
     int numPitches = strikes + play->mThrownBalls[side];
-    float strikeShare = (float)strikes / (float)numPitches;
+    float strikeShare = (float)strikes / numPitches;
     int runs;
     int hits;
     for (int i = 0; i < 2; i++) {
