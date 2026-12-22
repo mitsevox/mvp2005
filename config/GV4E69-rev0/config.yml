@@ -20,6 +20,16 @@ add_relocations:
   type: l
   target: lbl_8061EC28
   addend: -3
+# Two loads of the 0.0 at 0x805DD548 in GetSpot__10cCatchGoaliUiii: the low halves sit after a
+# branch, so dtk leaves these two high halves as plain numbers.
+- source: .text:0x80287474
+  type: ha
+  target: lbl_805DD548
+  addend: 0
+- source: .text:0x802874E8
+  type: ha
+  target: lbl_805DD548
+  addend: 0
 # The entry code clears .sbss up to its end (0x806EFC40, where .sdata2 starts). dtk names the low
 # half after the CodeWarrior linker symbol _stack_end, which SN's link script does not define.
 - source: .init:0x80003160

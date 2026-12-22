@@ -22,7 +22,6 @@
 
 // Where a team's players leave the field. 0x801837F4 picks between two located objects by side.
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
-extern "C" void fn_80286FAC(cPlayer* pitcher);
 extern "C" void fn_801DF7A0(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* catcher);
 extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* fielder);
 extern "C" void fn_801E0BE0(cFielderAIPrivate* ai);
@@ -42,7 +41,6 @@ extern "C" int fn_801E1758(cScene* scene, cPlayer* fielder, cFielderCommand* com
 extern "C" void fn_80299B98(cPlayer* player, const COORD3& point, const float* heading);
 extern "C" void fn_801EA390(cFielderAIPrivate* fielder, cPlayer* runner, int mode);
 extern "C" void fn_801F0194(cFielderAIPrivate* fielder, int slot, int option);
-extern "C" float fn_802855C4(cCatchGoal* goal);
 extern "C" int fn_801E8328(cFielderAIPrivate* ai, COORD3* direction, float deadZone);
 extern "C" int fn_801EC5F8(cFielderAIPrivate* ai, int slot);
 extern "C" void fn_801EDEF4(cFielderAIPrivate* ai, int base, int option);
@@ -154,7 +152,7 @@ void cFielderAIPrivate::ResetForPlay()
     ClearSecondaryFielderSlots();
     ClearRecentFielderSlots();
     mReadyStances.Reset();
-    fn_80286FAC(mLivePlay->mScene->GetLineupPlayer(4, INFIELD_PITCHER));
+    cCatchGoal::LoadCatchPoints(mLivePlay->mScene->GetLineupPlayer(4, INFIELD_PITCHER));
     if (mLivePlay->mScene->IsGameCannon() == true)
         mMode = 9;
     else
@@ -1331,8 +1329,8 @@ cPlayerAction* CatchBallAction14(cScene* scene, cPlayer* fielder, cFielderComman
         scene->mBall->Unk80189618(command->mTime - scene->mFrameCount * (1.0f / 60.0f));
     cCatchGoal* catchGoal = action->StartCatch();
     catchGoal->SetDestination(command->GetCatchPoint());
-    fn_8027DD54(catchGoal, command->mTime);
-    fn_8027DB38(catchGoal, command->GetDirection(), velocity);
+    catchGoal->SetTime(command->mTime);
+    catchGoal->SetFacing(command->GetDirection(), velocity);
     int animation = 0;
     switch (command->GetUnk24()) {
     case 11:
@@ -1378,9 +1376,9 @@ cPlayerAction* CatchBallAction15(cScene*, cPlayer* fielder, cFielderCommand* com
     cPlayerAction* first = fielder->TakePooledActions(2);
     COORD3 point = command->GetCatchPoint();
     int flag18 = command->GetUnk88() == 7;
-    cCatchGoal* catchGoal = fn_8027DD54(first->StartCatch(), command->mTime)->SetDestination(point);
+    cCatchGoal* catchGoal = first->StartCatch()->SetTime(command->mTime)->SetDestination(point);
     if (command->mHasDirection == 1)
-        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+        catchGoal->SetFacing(command->GetDirection(), command->GetVelocity());
     if (flag18 == 1)
         catchGoal->EnableFlag18();
     first->SetUnk38(command->mUnk0C);
@@ -1399,10 +1397,10 @@ cPlayerAction* CatchBallAction(cScene*, cPlayer* fielder, cFielderCommand* comma
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cCatchGoal* catchGoal = first->StartCatch();
-    fn_8027DD54(catchGoal, command->mTime);
+    catchGoal->SetTime(command->mTime);
     catchGoal->SetDestination(command->GetCatchPoint());
     if (command->mHasDirection == 1)
-        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+        catchGoal->SetFacing(command->GetDirection(), command->GetVelocity());
     if (command->GetUnk88() == 9)
         catchGoal->Unk8027DF1C(command->mUnk94);
     catchGoal->SetFlag23(command->GetUnk24() == 20);
@@ -1427,7 +1425,7 @@ cPlayerAction* CatchBallAction20(cScene*, cPlayer* fielder, cFielderCommand* com
     COORD3 firstPoint = command->GetUnk4C();
     COORD3 secondPoint = command->GetUnk58();
     cCatchGoal* catchGoal = first->StartCatch();
-    fn_8027DD54(catchGoal, command->mTime);
+    catchGoal->SetTime(command->mTime);
     catchGoal->SetDestination(command->GetCatchPoint());
     catchGoal->Unk8027DE88(firstPoint, secondPoint);
     catchGoal->SetFlag23(command->GetUnk24() == 20);
@@ -1437,7 +1435,7 @@ cPlayerAction* CatchBallAction20(cScene*, cPlayer* fielder, cFielderCommand* com
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
     if (command->mHasDirection)
-        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+        catchGoal->SetFacing(command->GetDirection(), command->GetVelocity());
 
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal =
@@ -1454,10 +1452,10 @@ cPlayerAction* CatchBallAction21(cScene*, cPlayer* fielder, cFielderCommand* com
     COORD3 firstPoint = command->GetUnk4C();
     COORD3 secondPoint = command->GetUnk58();
     cCatchGoal* catchGoal = first->StartCatch();
-    fn_8027DD54(catchGoal, command->mTime)->SetDestination(command->GetCatchPoint())
+    catchGoal->SetTime(command->mTime)->SetDestination(command->GetCatchPoint())
         ->Unk8027DE3C(firstPoint, secondPoint);
     if (command->mHasDirection == 1)
-        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+        catchGoal->SetFacing(command->GetDirection(), command->GetVelocity());
     if (command->mUnk94)
         catchGoal->EnableFlag12();
     first->SetUnk38(command->mUnk0C);
@@ -1500,9 +1498,9 @@ cPlayerAction* CatchBallAction23(cScene*, cPlayer* fielder, cFielderCommand* com
     COORD3 point = command->GetCatchPoint();
     cPlayerAction* first = fielder->TakePooledActions(2);
     cCatchGoal* catchGoal =
-        fn_8027DD54(first->StartCatch(), command->mTime)->SetDestination(point)->EnableFlag12();
+        first->StartCatch()->SetTime(command->mTime)->SetDestination(point)->EnableFlag12();
     if (command->mHasDirection)
-        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+        catchGoal->SetFacing(command->GetDirection(), command->GetVelocity());
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
@@ -1610,12 +1608,12 @@ cPlayerAction* PlayAtBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comm
     setup.mHeading = GetHeading(command->GetDirection());
     setup.mBasePoint = command->GetDestination();
     setup.mUnk10 = gNoCoords;
-    fn_802859A4(catchGoal, &setup);
+    catchGoal->SetBasePlay(setup);
     if (command->GetUnk24() == 3 || command->GetUnk24() == 2)
         catchGoal->SetUnkA0(command->mBase);
     else if (flag18 == 1)
         catchGoal->EnableFlag18();
-    fn_8027DD54(catchGoal, command->mTime);
+    catchGoal->SetTime(command->mTime);
     catchGoal->SetDestination(command->GetCatchPoint());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
@@ -1677,9 +1675,9 @@ cPlayerAction* MoveAndCatchAction(cScene*, cPlayer* fielder, cFielderCommand* co
 
     action = action->mNext;
     cCatchGoal* catchGoal = action->StartCatch();
-    fn_8027DD54(catchGoal, command->mTime);
+    catchGoal->SetTime(command->mTime);
     catchGoal->SetDestination(command->GetCatchPoint());
-    fn_8027DB38(catchGoal, command->GetDirection(), gZeroCoord3);
+    catchGoal->SetFacing(command->GetDirection(), gZeroCoord3);
     if (command->mUnk94)
         catchGoal->EnableFlag12();
     int base = command->mBase;
@@ -1982,9 +1980,9 @@ cPlayerAction* CatchBallAction41(cScene*, cPlayer* fielder, cFielderCommand* com
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
     cCatchGoal* catchGoal =
-        fn_8027DD54(action->StartCatch(), command->mTime)->SetDestination(command->GetCatchPoint());
+        action->StartCatch()->SetTime(command->mTime)->SetDestination(command->GetCatchPoint());
     if (command->mHasDirection)
-        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+        catchGoal->SetFacing(command->GetDirection(), command->GetVelocity());
     if (command->mRunSpeed > 0.5f)
         action->SetUnk38(4);
     else
@@ -2028,9 +2026,9 @@ cPlayerAction* CatchBallAction43(cScene*, cPlayer* fielder, cFielderCommand* com
     cPlayerAction* first = action = fielder->TakePooledActions(2);
     cCatchGoal* catchGoal = action->StartCatch()->SelectAnimation(14);
     if (command->mTime > 0.0f)
-        fn_8027DD54(catchGoal, command->mTime)->SetDestination(command->GetCatchPoint());
+        catchGoal->SetTime(command->mTime)->SetDestination(command->GetCatchPoint());
     if (command->mHasDirection == 1)
-        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+        catchGoal->SetFacing(command->GetDirection(), command->GetVelocity());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -3231,7 +3229,7 @@ bool IsCatchDue(cPlayer* player)
     if (action != 0) {
         cCatchGoal* goal = action->mKind == 6 ? (cCatchGoal*)action->mPayload : 0;
         if (goal != 0) {
-            float time = fn_802855C4(goal);
+            float time = goal->GetTimeToSpare();
             if (time < 1.0f / 60.0f)
                 return true;
         }
