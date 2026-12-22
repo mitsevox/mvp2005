@@ -1308,10 +1308,6 @@ void KnuckleballVelocityTable::LoadFromText(const char* path)
     ReleaseResourceArchiveBuffer(text, 6);
 }
 
-extern "C" {
-int fn_800E6058(int injury);
-}
-
 // Transfers the slot state and the email it accompanies.
 void DatabaseEmailSlot::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -1824,7 +1820,7 @@ static void WriteTextLowerM(unsigned short* text, const int* value)
 static void WriteInjury(unsigned short* text, const int* value)
 {
     if (*value <= 0x31)
-        USTR_strcpy(text, lbl_8061977C->GetText(fn_800E6058(*value)));
+        USTR_strcpy(text, lbl_8061977C->GetText(GetInjuryTextId(*value)));
 }
 
 // Writes the text for one of eight codes.

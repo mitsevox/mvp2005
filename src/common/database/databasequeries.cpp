@@ -75,9 +75,6 @@ extern const int gNightStadiums[NUM_BALLPARKS];
 // hitter, a bit for each.
 extern const int gPositionMasks[NUM_LINEUP_POSITIONS];
 
-// What the user's players do in spring training, as the list of results has it.
-enum { MINIGAME_BATTING = 7, MINIGAME_PITCHING = 8, MINIGAME_NONE = 13 };
-
 // The file that the schedules are read from (common/assetmanager/assetmanager_all.cpp).
 void LoadScheduleBuffer();
 void ReleaseScheduleBuffer();
