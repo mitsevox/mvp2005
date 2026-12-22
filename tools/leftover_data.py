@@ -5,18 +5,24 @@ SN's ngcld dropped the functions the game never uses but kept their strings and 
 is left to say what those functions did, so our C cannot make this data and does not pretend to
 (docs/fidelity.md rule 4); without it, though, everything after it in the section would move.
 config/<ver>/leftover_data.tsv lists each piece, one row each, and this tool copies its bytes from
-the original main.dol into the object (owner, 2026-12-22). Nothing else comes from main.dol: every
-other byte of the section is what our C compiled to, and main.dol: OK holds only if it is right.
+the original main.dol into the object (owner, 2026-12-22). They are put in between our bytes and never
+over them: every other byte of the section is what our C compiled to, and main.dol: OK holds only if it
+is right.
 
 The rows, in address order for each section:
-  leftover  the bytes start..end that no code reads, copied from main.dol.
+  leftover  the bytes start..end that no code reads, copied from main.dol. They are whole objects of
+            symbols.txt, each with the alignment after it.
   filler    (start = end) the 4 zero bytes our object has before the 8-byte constant at start, only
             because the leftovers before it are missing. They are dropped.
 
 The build fails when a listed leftover is read. The tool looks through all of main.dol's code for
-instructions that make or use an address in it, and through the data for pointers to it. It also
-fails when a row lies outside the unit's range in splits.txt, when a filler is not 4 zero bytes, when
-something in the object points at one, or when the section does not end up at the size in splits.txt.
+instructions that make or use an address in it, and through the data for pointers to it. Code that
+indexes a table makes only the address of its start, so a row may not start or end inside an object:
+the start of every object a row covers is a listed byte, and is searched for with the rest.
+
+It also fails when a row lies outside the unit's range in splits.txt, when a filler is not 4 zero
+bytes, when something in the object points at one, or when the section does not end up at the size in
+splits.txt. configure.py refuses rows for a unit that is not Matching.
 
 usage: leftover_data.py --unit <unit> <object>   (configure.py runs it for Matching game units)
        leftover_data.py check                    (the list's form and the reads, without an object)
@@ -24,6 +30,7 @@ usage: leftover_data.py --unit <unit> <object>   (configure.py runs it for Match
 import argparse
 import csv
 import os
+import re
 import struct
 import sys
 
@@ -68,7 +75,9 @@ class Dol:
                 for i, word in enumerate(words):
                     refer(base + 4 * i, word)
                 continue
-            known = {}  # register: the address, or the high half of one, that it holds
+            # register: the address, or the high half of one, that it holds. It is kept past branches
+            # and returns: a value that no longer holds can only report a read too many.
+            known = {}
             for i, word in enumerate(words):
                 op, d, a = word >> 26, word >> 21 & 31, word >> 16 & 31
                 imm = (word & 0xFFFF) - (word << 1 & 0x10000)
@@ -95,15 +104,39 @@ class Dol:
                 elif op == 18 and word & 1:  # bl: the callee may change these
                     for r in (0, *range(3, 13)):
                         known[r] = None
-                elif word == 0x4E800020:  # blr
-                    known.clear()
         return found
+
+
+def objects(section):
+    """{address: (name, end)} of the section's symbols in symbols.txt."""
+    pattern = re.compile(rf"^(\S+) = {re.escape(section)}:0x([0-9A-Fa-f]+);(?:.*size:0x([0-9A-Fa-f]+))?")
+    found = {}
+    with open(os.path.join(CONFIG, "symbols.txt")) as f:
+        for match in filter(None, map(pattern.match, f)):
+            address = int(match[2], 16)
+            end = address + int(match[3] or "0", 16)
+            if address not in found or found[address][1] < end:
+                found[address] = match[1], end
+    return found
+
+
+def split_object(edges, known, extent):
+    """What is wrong with the edges of a row: each must be the start of an object, or the end of the
+    unit's range, with no object running across it."""
+    for edge in edges:
+        for start, (name, end) in known.items():
+            if start < edge < end:
+                return f"{edge:#x} is inside {name} ({start:#x}..{end:#x})"
+        if edge not in known and edge != extent[1]:
+            return f"no object of symbols.txt starts at {edge:#x}"
+    return None
 
 
 def load():
     """{unit: {section: [(kind, start, end)]}}, checked."""
     problems = []
     rows = {}
+    known = {}
     with open(LIST, newline="") as f:
         reader = csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
         if next(reader, None) != COLUMNS:
@@ -124,6 +157,12 @@ def load():
             extents = (unit_ranges(unit) or {}).get(section, [])
             if len(extents) != 1 or not extents[0][0] <= start <= end <= extents[0][1]:
                 problems.append(where + f"not inside {unit}'s one {section} range in splits.txt")
+                continue
+            if section not in known:
+                known[section] = objects(section)
+            wrong = split_object((start, end), known[section], extents[0])
+            if wrong:
+                problems.append(where + wrong)
             previous = rows.setdefault(unit, {}).setdefault(section, [])
             if previous and start < previous[-1][2]:
                 problems.append(where + "out of address order, or overlaps the row before")

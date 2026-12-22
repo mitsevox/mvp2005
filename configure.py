@@ -426,6 +426,13 @@ cflags_realmemcard = ["-O2", "-fno-weak"]
 cflags_spch = ["-O2", "-G0", "-fno-strength-reduce"]
 
 
+# The units whose object gets data of dropped functions from the original (see GameObject).
+LEFTOVER_UNITS = {
+    line.split("\t")[0]
+    for line in (Path("config") / config.version / "leftover_data.tsv").read_text().splitlines()[1:]
+}
+
+
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
 # vtable and the functions the compiler writes itself stay in the DOL's asm and the object links
 # against them (tools/linkonce_data.py, which checks those functions against the original first,
@@ -434,6 +441,8 @@ cflags_spch = ["-O2", "-G0", "-fno-strength-reduce"]
 # and constants it kept of the functions it dropped have no source: a Matching unit gets the ones
 # config/<ver>/leftover_data.tsv lists from the original (tools/leftover_data.py).
 def GameObject(status: bool, unit: str) -> Object:
+    if not status and unit in LEFTOVER_UNITS:
+        sys.exit(f"{unit} has rows in leftover_data.tsv, which only a Matching unit may have")
     strict = "--strict " if status else ""
     return Object(
         status,

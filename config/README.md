@@ -71,5 +71,6 @@ it dropped, for the units that link with them ([fidelity.md](../docs/fidelity.md
 row each: `unit`, `section`, `kind`, `start`, `end` and `reason`, in address order. A `leftover` row's bytes are
 copied from the original executable when the unit is built; a `filler` row (`start` = `end`) marks 4 bytes of
 alignment that our object has only while the leftovers are missing. `python3 tools/leftover_data.py check`
-checks the list and that nothing in the game refers to a listed byte; the build runs the same check.
+checks the list, that each row covers whole objects of `symbols.txt`, and that no instruction forms an
+address in a row and no data points into one; the build runs the same checks. Only a `Matching` unit has rows.
 Reviewers treat a row like an evidence row.

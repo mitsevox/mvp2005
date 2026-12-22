@@ -61,12 +61,15 @@ class Leftover(unittest.TestCase):
     def reads(self, *words, data=ORIGINAL):
         return leftover_data.Dol.reads(dol(self.dir / "main.dol", code(*words), data), [(BASE + 4, BASE + 8)])
 
-    def rows(self, *rows):
+    def rows(self, *rows, symbols=((0, 4), (4, 4), (8, 8))):
         path = self.dir / "leftover_data.tsv"
+        (self.dir / "symbols.txt").write_text("".join(
+            f"lbl_{BASE + at:X} = .rodata:0x{BASE + at:X}; // type:object size:0x{size:X} data:float\n"
+            for at, size in symbols))
         path.write_text("\n".join("\t".join(r) for r in (leftover_data.COLUMNS, *rows)) + "\n")
         with mock.patch.object(leftover_data, "LIST", path), mock.patch.object(
             leftover_data, "unit_ranges", lambda unit: {".rodata": [EXTENT]} if unit == "a.cpp" else None
-        ):
+        ), mock.patch.object(leftover_data, "CONFIG", str(self.dir)):
             return leftover_data.load()
 
     def test_the_bytes_go_in_and_references_follow(self):
@@ -120,6 +123,22 @@ class Leftover(unittest.TestCase):
         ]:
             self.assertIn(message, self.fails(self.rows, bad))
         self.assertIn("out of address order", self.fails(self.rows, good, good))
+
+    def test_a_row_covers_whole_objects(self):
+        row = ["a.cpp", ".rodata", "leftover", "0x80300004", "0x80300008", "why"]
+        # the tail of a table: code that indexes it only makes the address of its start
+        self.assertIn("0x80300004 is inside lbl_80300000", self.fails(self.rows, row, symbols=((0, 8), (8, 8))))
+        # the head of a table
+        self.assertIn("0x80300008 is inside lbl_80300004", self.fails(self.rows, row, symbols=((0, 4), (4, 12))))
+        # bytes symbols.txt has no object for
+        self.assertIn("no object", self.fails(self.rows, row, symbols=((0, 4), (8, 8))))
+        # a string and the alignment after it are one piece, and a row may end with the unit
+        self.rows(row, symbols=((0, 4), (4, 2), (8, 8)))
+        self.rows(row[:4] + ["0x80300010", "why"])
+
+    def test_a_table_that_is_indexed_is_read(self):
+        # lis r9; addi r4,r9,4; lfsx f1,r4,r5: a row that covers the table holds the address of its start
+        self.assertEqual(self.reads(LIS_R9, ADDI_R4 | 4, 0x7C242C2E), [(0x80010004, BASE + 4)])
 
     def test_a_listed_byte_that_is_read_fails(self):
         read = dol(self.dir / "main.dol", code(LIS_R9, LWZ_R4 | 4), ORIGINAL)

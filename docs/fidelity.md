@@ -133,11 +133,19 @@ other code would call, around something that could be called directly).
 **Data of dropped functions** (owner, 2026-12-22). EA's linker dropped the functions the game never
 uses but kept their strings and constants, in every game object. Their source is gone, and a
 function invented to make them is dead code kept for its bytes, so it is banned. A unit whose C is
-otherwise complete may link with them copied from the original: each piece is a row in
-`config/<target id>/leftover_data.tsv` that says what it is, and `tools/leftover_data.py` puts it in
-place, and fails the build if any code or data in the game refers to it. A string or constant that
-our C should have made is never listed: find the source form. The linked bytes the progress report
-counts as data include the copied ones, so the PR that links a unit says how many there are.
+otherwise complete may link with them copied from the original. Each piece is a row in
+`config/<target id>/leftover_data.tsv` that says what it is, reviewed like an evidence row, and only a
+`Matching` unit may have rows. `tools/leftover_data.py` inserts the listed bytes when the unit is built:
+
+- It never replaces a byte our C compiled. The one thing it removes is a `filler` row's 4 zero bytes,
+  alignment our object has only because the leftovers before it are missing.
+- Each row covers whole objects of `symbols.txt`, so none is a piece of a table that code indexes.
+- The build fails if an instruction in `main.dol` forms or uses an address inside a row, or a word of
+  its data points into one. The search follows addresses through registers, base registers included.
+
+A string or constant that our C should have made is never listed: find the source form. The linked bytes
+the progress report counts as data include the copied ones, so the PR that links a unit says how many
+there are.
 
 **Partial units.** A unit can land with some functions not yet exact (its object stays
 `NonMatching` in `configure.py`, so the game still links the asm). Every rule here applies to the
