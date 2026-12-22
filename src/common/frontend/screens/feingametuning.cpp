@@ -82,7 +82,7 @@ void cFEIngameTuning::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
     }
 }
 
-// The question can always be left.
+// The question has to be answered.
 bool cFEIngameTuning::MayLeave() {
     return false;
 }
@@ -199,8 +199,7 @@ void cFEIngameTuning::FillSliders() {
         mSliders->SetCellText(i, 0, lbl_8061977C->GetText(sliders[i].mTextId),
                               FEELEMENT_TEXT_BUTTON);
         int side = cFEPauseMenu::GetPausedSide();
-        int value =
-            GetSceneAt(0)->mBackend->mSettings->GetTuning(sliders[i].mTuning, side, 0);
+        int value = GetSceneAt(0)->mBackend->mSettings->GetTuning(sliders[i].mTuning, side, 0);
         cFETextList* list =
             mSliders->GetCell(i, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
         list->SetRange("%.0f", -50.0f, 50.0f, 1.0f);

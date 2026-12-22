@@ -177,7 +177,7 @@ void cFEIngameReplay::Unk238() {
 // What the pointer picked. The fixed cameras can only play, stop and wind.
 bool cFEIngameReplay::Unk248(int value) {
     cFEElement* element = (cFEElement*)value;
-    int isUsed = 0;
+    bool isUsed = false;
     if (mControls->IsVisible()) {
         if (element == mControls) {
             mClicked = 1;
@@ -186,16 +186,16 @@ bool cFEIngameReplay::Unk248(int value) {
                 element == mButtons[BUTTON_PAUSE] || element == mButtons[BUTTON_FORWARD] ||
                 element == mButtons[BUTTON_FASTFORWARD] || element == mButtons[BUTTON_REWIND] ||
                 element == mButtons[BUTTON_FASTREWIND])
-                isUsed = 1;
+                isUsed = true;
             if (element == mButtons[BUTTON_HIDE]) {
                 ShowControls(false);
-                isUsed = 1;
+                isUsed = true;
             } else if (element == mButtons[BUTTON_EXIT]) {
-                isUsed = 1;
+                isUsed = true;
                 OnButton4(cFESettings::Get()->mData.mController);
             }
         } else if (element == mButtons[BUTTON_BAR] || element == mButtons[BUTTON_CAMERA]) {
-            isUsed = 1;
+            isUsed = true;
         }
     } else if (element->GetElementType() == FEELEMENT_TEXT_BUTTON &&
                element->AsTextButton() == mShowButton) {

@@ -58,7 +58,8 @@ void cFETSCelebrate::ShowTeams() {
 
 // Fills in one element by its name, and those of a group.
 void cFETSCelebrate::FillElement(cFEElement* element) {
-    if (element->GetElementType() == FEELEMENT_SHAPE_LIST || element->GetElementType() == FEELEMENT_TEXT_LIST) {
+    if (element->GetElementType() == FEELEMENT_SHAPE_LIST ||
+        element->GetElementType() == FEELEMENT_TEXT_LIST) {
         unsigned int team = 0;
         if (strncmp(sMajorTeamName, element->mName, strlen(sMajorTeamName)) == 0)
             team = lbl_8061930C->ReadPayloadIntByKey(0, mOrganization);
@@ -93,7 +94,8 @@ void cFETSCelebrate::FillElement(cFEElement* element) {
             sprintf(text, "%d", fn_80329FA0(cSeason::Get()->GetCurrentDay()).year);
             element->AsText()->SetText(text);
         }
-    } else if (element->GetElementType() == FEELEMENT_GROUP || element->GetElementType() == FEELEMENT_GRID_GROUP) {
+    } else if (element->GetElementType() == FEELEMENT_GROUP ||
+               element->GetElementType() == FEELEMENT_GRID_GROUP) {
         for (cFEElement* child = ((cFEGroup*)element)->mFirstChild; child;
              child = child->mNextSibling)
             FillElement(child);

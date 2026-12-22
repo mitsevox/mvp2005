@@ -259,9 +259,7 @@ void cFETKeyboard::ShowKeys(bool isUpper) {
                     }
                     bool isAllowed = IsAllowed(letter);
                     key->SetEnabled(isAllowed);
-                    unsigned short label[2];
-                    label[0] = letter;
-                    label[1] = 0;
+                    unsigned short label[2] = {letter, 0};
                     key->SetText(label);
                 } else if (strcmp(key->mName, "SPACE") == 0) {
                     key->SetEnabled(IsAllowed(' '));

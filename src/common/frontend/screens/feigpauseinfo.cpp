@@ -99,8 +99,7 @@ void cFEIGPauseInfo::ShowShowdown(cFEGroup* group) {
         cOnDemandManager::Get()->SetFileLimit(2);
         int gameOver = GetSceneAt(0)->mBackend->mGameOver;
         fn_8011989C(group->Get("MINI", true)->AsGroup(),
-                    GetSceneAt(0)->mBackend->mSettings->GetSceneType(),
-                    gameOver);
+                    GetSceneAt(0)->mBackend->mSettings->GetSceneType(), gameOver);
     }
 }
 
@@ -114,10 +113,10 @@ void cFEIGPauseInfo::ShowBatting(cFEGroup* group) {
     cPlayer* batter = scene->GetCurrentBatter();
     ShowPlayerName(batter, playerGroup, "NAME", false);
     cOnDemandManager::Get()->LoadFace(playerGroup->Get("SH1", true)->AsShape(), batter);
-    unsigned int team = scene->mBackend->mGame.GetState()->GetTeam(scene->mBackend->mGame.GetState()->GetBattingSide())->mRecord.mKey;
-    playerGroup->Get("TEAM", true)
-        ->AsShapeList()
-        ->SelectTeam(team, false);
+    unsigned int team = scene->mBackend->mGame.GetState()
+                            ->GetTeam(scene->mBackend->mGame.GetState()->GetBattingSide())
+                            ->mRecord.mKey;
+    playerGroup->Get("TEAM", true)->AsShapeList()->SelectTeam(team, false);
     cBattingScores* scores = fn_800ABF3C(lbl_80619D10, GetSceneAt(0));
     int roundNumber;
     if (mIsGameOver != 1) {
@@ -149,10 +148,10 @@ void cFEIGPauseInfo::ShowPitching(cFEGroup* group) {
     cPlayer* pitcher = scene->GetPlayer(kSlotPitcher);
     ShowPlayerName(pitcher, playerGroup, "NAME", false);
     cOnDemandManager::Get()->LoadFace(playerGroup->Get("SH1", true)->AsShape(), pitcher);
-    unsigned int team = scene->mBackend->mGame.GetState()->GetTeam(scene->mBackend->mGame.GetState()->mState.mBattingSide == 0)->mRecord.mKey;
-    playerGroup->Get("TEAM", true)
-        ->AsShapeList()
-        ->SelectTeam(team, false);
+    unsigned int team = scene->mBackend->mGame.GetState()
+                            ->GetTeam(scene->mBackend->mGame.GetState()->mState.GetFieldingSide())
+                            ->mRecord.mKey;
+    playerGroup->Get("TEAM", true)->AsShapeList()->SelectTeam(team, false);
     cPitchingScores* scores = fn_800AEC80(fn_800AB5C8(lbl_80619D10));
     cFEGroup* timed = group->Get("TIMED", true)->AsGroup();
     cFEGroup* untimed = group->Get("UNTIMED", true)->AsGroup();

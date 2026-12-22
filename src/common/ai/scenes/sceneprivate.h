@@ -92,8 +92,7 @@ private:
     int mAutoPlay;         // 0x1C runs slowly by itself until someone moves it
     int mActive;           // 0x20 replay activation state
     float mSpeed;          // 0x24 how fast it is moved: 1 is as fast as the game
-    // The replay's controls on the screen, or 0.
-    cFEIngameReplay* mScreen; // 0x28
+    cFEIngameReplay* mScreen; // 0x28 the replay's controls on the screen, or 0
     bool mPlaying;         // 0x2C runs at full speed by itself
     int mButtonDeadline;   // 0x30 timer tick when the play button lets go
     int mButtonPressed;    // 0x34 the play button is shown pressed

@@ -290,6 +290,7 @@ void cFEIGRosterPOpt::ShowProblem() {
     SetOwnId(controller);
     int problem = scene->mUnk700->GetLineupProblem(side, 0);
     cFEGridGroup* menu = mMenu;
+    unsigned short text[500];
     switch (problem) {
     case LINEUP_OK:
         break;
@@ -298,42 +299,34 @@ void cFEIGRosterPOpt::ShowProblem() {
         menu->SetSelection(CHOICE_PITCHER, 0);
         ShowMessage(lbl_8061977C->GetText(14241), "PITCHERSUB");
         break;
-    case LINEUP_FIELDER_INJURED: {
+    case LINEUP_FIELDER_INJURED:
         menu->SetCellEnabled(CHOICE_FIELDERS, 0, true);
         menu->SetSelection(CHOICE_FIELDERS, 0);
-        unsigned short text[500];
         text[0] = 0;
         FormatInjury(text, 0);
         ShowMessage(text, "DEFENSIVESUB");
         break;
-    }
-    case LINEUP_PITCHER_INJURED: {
+    case LINEUP_PITCHER_INJURED:
         menu->SetCellEnabled(CHOICE_PITCHER, 0, true);
         menu->SetSelection(CHOICE_PITCHER, 0);
-        unsigned short text[500];
         text[0] = 0;
         FormatInjury(text, 0);
         ShowMessage(text, "PITCHERSUB");
         break;
-    }
-    case LINEUP_PITCHER_EJECTED: {
+    case LINEUP_PITCHER_EJECTED:
         menu->SetCellEnabled(CHOICE_PITCHER, 0, true);
         menu->SetSelection(CHOICE_PITCHER, 0);
-        unsigned short text[500];
         text[0] = 0;
         FormatEjection(text, 0);
         ShowMessage(text, "PITCHERSUB");
         break;
-    }
-    case LINEUP_FIELDER_EJECTED: {
+    case LINEUP_FIELDER_EJECTED:
         menu->SetCellEnabled(CHOICE_FIELDERS, 0, true);
         menu->SetSelection(CHOICE_FIELDERS, 0);
-        unsigned short text[500];
         text[0] = 0;
         FormatEjection(text, 0);
         ShowMessage(text, "DEFENSIVESUB");
         break;
-    }
     }
 }
 

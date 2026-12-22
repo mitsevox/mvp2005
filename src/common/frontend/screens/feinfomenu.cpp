@@ -116,8 +116,7 @@ bool cFEInfoMenu::OnPointer(cFEElement* element, int row, int column, int value)
 // standings.
 void cFEInfoMenu::GetNextScreen(char* name) {
     int round = GetPlayoffRound(cFESettings::Get()->mData.mUnk600);
-    if (!cFESettings::Get()->IsTournament() && !mMenu->GetRow() &&
-        round > -1)
+    if (!cFESettings::Get()->IsTournament() && !mMenu->GetRow() && round > -1)
         strncpy(name, "PLAYOFFTREE", 16);
     else
         strncpy(name, mMenu->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName, 16);

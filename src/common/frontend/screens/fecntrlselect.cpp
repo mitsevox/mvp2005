@@ -112,7 +112,7 @@ void cFECntrlSelect::SetUp(cBackend* game) {
     char name[20];
     if (!game) {
         int pad = cFESettings::Get()->mData.mController;
-        int side = !IsSideOpen(TEAM_HOME);
+        int side = IsSideOpen(TEAM_HOME) ? TEAM_HOME : TEAM_AWAY;
         cFEElement* place;
         cFEElement* labelPlace;
         if (side == TEAM_HOME) {
