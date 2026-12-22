@@ -196,7 +196,8 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         CopyControllerSlots(0);
 
     if (mMode == 1) {
-        mLayers[kMainLayer] = new (0) cPresentationView(this, "createaplayer", 3, 0);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, "createaplayer",
+                                                         cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->CreatePlayback(this);
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->mVisible = 1;
@@ -204,7 +205,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         CreateBats();
         CreateBatPhysics();
     } else if (mMode == 12) {
-        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->CreatePlayback(this);
@@ -221,23 +222,23 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     } else {
         mUnk700 = new ((cMemHeap*)0x400) cAIManager(this);
 
-        mLayers[5] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
-        mLayers[5]->mVisible = 0;
-        mLayers[5]->CreateCamera(this);
-        mLayers[5]->CreatePlayback(this);
-        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[kInsetLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+        mLayers[kInsetLayer]->mVisible = 0;
+        mLayers[kInsetLayer]->CreateCamera(this);
+        mLayers[kInsetLayer]->CreatePlayback(this);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->CreatePlayback(this);
-        mLayers[2] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[2] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[2]->mVisible = 0;
         mLayers[2]->mUnk38 = 1;
         mLayers[2]->CreateBaseCamera(this);
-        mLayers[3] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[3] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[3]->mVisible = 0;
         mLayers[3]->mUnk38 = 1;
         mLayers[3]->CreateBaseCamera(this);
-        mLayers[4] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[4] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[4]->mVisible = 0;
         mLayers[4]->mUnk38 = 1;
         mLayers[4]->CreateBaseCamera(this);
@@ -283,7 +284,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     mSphereMaps->SetSphereMapSize(64);
     mSphereMaps->SetupSphereMaps();
     mSphereMaps->SetIrradBlock(0, &lbl_8068F0CC);
-    SetIrradiance(cBeastLight::Get()->mIrradiance[0]);
+    SetIrradiance(cBeastLight::Get()->mIrradiance[LIGHT_AREA_FIELD]);
     EAGL::DynamicLoader::UnRegisterVar("SphereMap");
 }
 
@@ -860,7 +861,7 @@ void cTPScene::SetManagerMenuOpen(int open)
 {
     if (open) {
         if (!mManagerMenuOpen) {
-            cPresentationView* layer = GetLayer(5);
+            cPresentationView* layer = GetLayer(kInsetLayer);
             if (layer && layer->mPlayback)
                 layer->mPlayback->StopAll();
             layer = GetLayer(0);
@@ -886,7 +887,7 @@ int cTPScene::IsPlayHeld()
 // Shows the small second picture beside the menus, on the side the batter doesn't stand.
 void cTPScene::ShowInset()
 {
-    cPresentationView* inset = GetLayer(5);
+    cPresentationView* inset = GetLayer(kInsetLayer);
     if (inset) {
         cPlayer* batter = GetCurrentBatter();
         if (batter && batter->SceneSlot4())
@@ -904,7 +905,7 @@ void cTPScene::ShowInset()
 // Puts the picture that a script was showing back when the inset closes.
 void cTPScene::HideInset()
 {
-    cPresentationView* inset = GetLayer(5);
+    cPresentationView* inset = GetLayer(kInsetLayer);
     if (inset) {
         inset->mVisible = 0;
         if (GetLayerPlayback(0) && GetLayerPlayback(0)->mPlaybackActive) {
@@ -1378,8 +1379,6 @@ cPlayer* cTPScene::GetLineupPlayer(int side, int index)
         return 0;
 }
 
-extern "C" int fn_800A8898(cBackend* setup);
-
 // Finds the live player for a saved roster ID, with the team lookup's first-slot fallback.
 cPlayer* cTPScene::GetPlayerByID(int side, int playerID)
 {
@@ -1453,7 +1452,7 @@ cUmpire* cTPScene::GetUmpire(int slot)
 void cTPScene::AdvanceBattingOrder()
 {
     cBackend* setup = mBackend;
-    int side = fn_800A8898(setup);
+    int side = setup->GetTeamAtBat();
     cInGameTeam& team = setup->mGame.mState->mTeams[side];
     team.mLineup.mOrder.Step();
     setup->mGame.mState->ResetCount();
@@ -1926,8 +1925,6 @@ void cTPScene::FindRosterIndex(cPlayer* player, int side, int* index)
     *index = NO_ROSTER_INDEX;
 }
 
-extern "C" int fn_800A8874(cBackend* setup, int range, const char* file, int line);
-
 void cTPScene::CreateSceneObjects()
 {
     gAttributeBoost.StartGame(this);
@@ -1936,7 +1933,7 @@ void cTPScene::CreateSceneObjects()
     CreateBats();
     CreateBatPhysics();
     CreateStadium();
-    mBackend->mConditions->Unk8006F918(fn_800A8874(mBackend, 100, 0, 0));
+    mBackend->mConditions->Unk8006F918(mBackend->GetRandomNumber(100, 0, 0));
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side)
         CreateTeam(side);
     CreateTeamManagers();
@@ -2393,7 +2390,7 @@ void cSceneReplay::SetActive(int active)
         fn_802D5F74(mScene->GetLayerCamera(cTPScene::kMainLayer));
         float time = mScene->mSamples.GetFirstFrame(0) * (1.0f / 60.0f);
         mScene->SetTime(time);
-        cPresentationView* layer = mScene->GetLayer(5);
+        cPresentationView* layer = mScene->GetLayer(cTPScene::kInsetLayer);
         if (layer && layer->mPlayback)
             layer->mPlayback->StopAll();
         layer = mScene->GetLayer(0);
@@ -2656,7 +2653,7 @@ void cSceneReplay::Draw()
     }
 
     cPresentationView* view = mScene->mDrawnLayer;
-    if (!mScene->mUnk700->mUmpireAI->GetBlownCall() && view == mScene->GetLayer(5)
+    if (!mScene->mUnk700->mUmpireAI->GetBlownCall() && view == mScene->GetLayer(cTPScene::kInsetLayer)
         && view->mPlayback->Unk8016AD44())
         mScene->mBall->DrawPath(0);
 }

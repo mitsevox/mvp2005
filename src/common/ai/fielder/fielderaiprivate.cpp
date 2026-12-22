@@ -58,29 +58,6 @@ static inline bool IsLeftOf(COORD3 line, COORD3 point)
     return line.x * point.z - line.z * point.x < 0.0f;
 }
 
-// A point on the ground.
-static inline COORD3 MakeGroundPoint(const float& x, const float& z)
-{
-    COORD3 ground = { 0.0f };
-    ground.x = x;
-    ground.z = z;
-    return ground;
-}
-
-// The point on the ground below another.
-static inline COORD3 GetGroundPoint(const COORD3& point)
-{
-    COORD3 ground;
-    ground = MakeGroundPoint(point.x, point.z);
-    return ground;
-}
-
-// The squared length of a vector's ground part (x and z).
-static inline float GroundLengthSquared(const COORD3& v)
-{
-    return v.x * v.x + v.z * v.z;
-}
-
 // The goal of a standing player's action, or 0 when the player is doing something else.
 static inline cActionGoalUnk2* GetStandGoal(cPlayerAction* action)
 {

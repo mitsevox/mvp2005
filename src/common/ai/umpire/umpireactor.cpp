@@ -30,31 +30,6 @@ static inline float GetHeadingTo(const COORD3& from, const COORD3& to) {
     return atan2f(to.x - from.x, to.z - from.z);
 }
 
-// The square of a vector's length along the ground.
-static inline float GetFlatSquare(const COORD3& v) {
-    return v.x * v.x + v.z * v.z;
-}
-
-// The same vector along the ground.
-static inline COORD3 MakeFlat(const COORD3& v) {
-    COORD3 flat = { 0.0f };
-    flat.x = v.x;
-    flat.z = v.z;
-    return flat;
-}
-
-// How a ball with this velocity moves along the ground.
-static inline COORD3 GetGroundVelocity(const COORD3& velocity) {
-    COORD3 ground = MakeFlat(velocity);
-    return ground;
-}
-
-// The direction to follow a ball in, not yet at length 1.
-static inline COORD3 GetGroundPath(const COORD3& velocity) {
-    COORD3 path = GetGroundVelocity(velocity);
-    return path;
-}
-
 // Prepares the player that shows the umpire and the helper that moves them.
 cUmpire::cUmpire(cTPScene* scene, int umpireIndex) : cPlayer(scene, 0, 2, umpireIndex) {
     mMotion = new (0) cUmpireMotion(this);
@@ -212,9 +187,9 @@ void cUmpire::TrackFieldUmpireBall() {
                 if (!IsSamePoint(start, end)) {
                     COORD3 nearest = rules.Unk8020D028(this, start, end);
                     COORD3 offset = Subtract(position, nearest);
-                    if (GetFlatSquare(offset) < range) {
+                    if (GroundLengthSquared(offset) < range) {
                         COORD3 direction = Normalize(offset);
-                        float length = GetFlatSquare(direction);
+                        float length = GroundLengthSquared(direction);
                         start.y = 0.0f;
                         end.y = 0.0f;
                         if (length <= 0.0f || IsSamePoint(nearest, start) ||
@@ -275,7 +250,7 @@ void cUmpire::TrackLivePlayActors() {
                     if (!IsSamePoint(start, end)) {
                         COORD3 nearest = rules.Unk8020D028(this, start, end);
                         COORD3 offset = Subtract(position, nearest);
-                        if (GetFlatSquare(offset) < FEET_SQUARED(6.0f)) {
+                        if (GroundLengthSquared(offset) < FEET_SQUARED(6.0f)) {
                             if (mPositionInWay == -1) {
                                 mPositionInWay = player->mInt460;
                                 --mWatchedSlot;
@@ -283,7 +258,7 @@ void cUmpire::TrackLivePlayActors() {
                                     mWatchedSlot = kSlotRunnerThird;
                             } else if (mPositionInWay == player->mInt460) {
                                 COORD3 direction = Normalize(offset);
-                                if (GetFlatSquare(direction) <= 0.0f) {
+                                if (GroundLengthSquared(direction) <= 0.0f) {
                                     COORD3 path = Subtract(end, start);
                                     direction.x = path.z;
                                     direction.y = 0.0f;
@@ -484,7 +459,7 @@ void cUmpire::SignalFoulLeft() {
         if (landing.z < GetBasePosition(BASE_FIRST).z) {
             FielderSlotRules rules;
             COORD3 direction =
-                Normalize(GetGroundPath(ball->GetVelocityAfter(time - ball->GetFlightTime())));
+                Normalize(GetGroundPoint(ball->GetVelocityAfter(time - ball->GetFlightTime())));
             float distance;
             float cosine;
             if (rules.IsHeadedFor(landing, direction, GetBasePosition(BASE_FIRST), &distance,
@@ -514,7 +489,7 @@ void cUmpire::SignalFoulRight() {
         if (landing.x < GetBasePosition(BASE_THIRD).x) {
             FielderSlotRules rules;
             COORD3 direction =
-                Normalize(GetGroundPath(ball->GetVelocityAfter(time - ball->GetFlightTime())));
+                Normalize(GetGroundPoint(ball->GetVelocityAfter(time - ball->GetFlightTime())));
             float distance;
             float cosine;
             if (rules.IsHeadedFor(landing, direction, GetBasePosition(BASE_THIRD), &distance,

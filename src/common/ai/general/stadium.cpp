@@ -221,11 +221,13 @@ int StadiumFrameDistance(int difference)
     return -difference;
 }
 
+// Joins the scoreboard to the scene, with nothing on it yet.
 cStadiumScoreboard::cStadiumScoreboard(cTPScene* scene) : cAnimClient(scene)
 {
     ResetDisplay();
 }
 
+// Takes the scoreboard out of the scene.
 cStadiumScoreboard::~cStadiumScoreboard()
 {
 }

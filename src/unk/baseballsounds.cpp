@@ -31,12 +31,6 @@
 #include "unk/speechparms.h"
 #include "unk/speechstate.h"
 
-extern "C" {
-// Where the two foul poles of a ballpark stand.
-
-// How high the ball is above the ground for a target of 1.
-}
-
 extern int lbl_806204E4;
 
 // What a full game's listener does for each event.

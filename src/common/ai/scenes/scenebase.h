@@ -15,7 +15,8 @@ class cRandomGenerator;
 // In progress: what several members and three of the virtual functions are for is unknown.
 class cSceneBase : public cAnimClient, public cLibNodeUser {
 public:
-    enum { kLayerCount = 6, kMainLayer = 1 };
+    // The inset is the small second picture beside the menus.
+    enum { kLayerCount = 6, kMainLayer = 1, kInsetLayer = 5 };
 
     cSceneBase();
     virtual ~cSceneBase();

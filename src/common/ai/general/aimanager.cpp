@@ -1732,10 +1732,10 @@ cAIEmotionState::EventHandler cAIEmotionState::sEventHandlers[10] = {
 // The mixer tag used to file its registered knobs.
 static const char* gEmotionMixerTag = "emo";
 
-// Enrolls the record under the emotion mixer's tuning type.
 // The name the mixer in use is filed under.
 static unsigned int gEmotionMixerName = HashString("emotion", 0);
 
+// Enrolls the record under the emotion mixer's tuning type.
 cEmotionMixer::cEmotionMixer() : cTunables(0xEF8A9748)
 {
 }

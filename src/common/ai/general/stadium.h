@@ -4,6 +4,7 @@
 
 #include "common/animation/animactor.h"
 #include "eagl/base.h"
+#include "eagl/transform.h"
 
 class cTPScene;
 class cStadiumComponentFlags;
@@ -86,6 +87,11 @@ class cStadium;
 extern "C" float fn_8018514C(cStadium* stadium, COORD3 point, COORD3* normal);
 // The way into a side's dugout.
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
+// Draw the parts of the ballpark that one can see through, after everything else: the flat pictures
+// that always face the camera, the parts that are placed at the bases, and the net.
+extern "C" void fn_80182BE0(cStadium* stadium, const EAGL::Transform* facing);
+extern "C" void fn_80186FD4(cStadium* stadium, const EAGL::Transform* facing);
+extern "C" void fn_80182E54(cStadium* stadium);
 // Sets the colour behind the scene.
 extern "C" void fn_8018542C(cStadium* stadium, int);
 

@@ -42,7 +42,7 @@ enum eBaseReach {
     BASE_REACH_AWAY = 4     // a runner who is not at the base they last held
 };
 
-// How a runner's steal came out, held back until the catcher's throw has been seen.
+// How a runner's steal came out, held back until the catcher's tag has been seen.
 cRunnerOutEvent gHeldRunnerOut;
 cStolenBaseEvent gHeldStolenBase;
 
@@ -1001,9 +1001,7 @@ void cUmpireAI::OnBallLeftField(cBallActor* ball) {
                 cPlayer* third = players[kSlotRunnerThird];
                 if (first && second && third)
                     grandSlam = 1;
-                playEnd = PLAY_END_HOME_RUN;
-                if (bounced)
-                    playEnd = PLAY_END_GROUND_RULE_DOUBLE;
+                playEnd = bounced ? PLAY_END_GROUND_RULE_DOUBLE : PLAY_END_HOME_RUN;
             }
         } else {
             playEnd = PLAY_END_THROWN_AWAY;
@@ -1073,8 +1071,8 @@ void cUmpireAI::AwardGroundRuleDouble() {
     }
 }
 
-// A throw has gone out of play. The runners get two bases from the one they were going to, or one
-// after a pitcher's throw.
+// A throw has gone out of play. The runners get two bases from the last one they reached, or one
+// after a pitcher's throw. A batter who has not reached first yet gets at least second.
 void cUmpireAI::AwardThrowError() {
     int oneBase = mManager->mFielderAI->HasBothLivePlayFlags();
     for (ePlayerSlot slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
@@ -1094,7 +1092,7 @@ void cUmpireAI::AwardThrowError() {
                 }
                 int base = target + bases;
                 if (base <= 0)
-                    base = 1;
+                    base = BASE_SECOND;
                 if (base > BASE_HOME)
                     movement.mInt40 = BASE_HOME;
                 else
@@ -1118,7 +1116,8 @@ void cUmpireAI::OnBallHitBallpark(cBallActor* ball, int kind, const COORD3& posi
 }
 
 // Puts a runner out, unless the side is out already or they are on a base. force is for the outs
-// that being on a base does not prevent. Returns whether the runner could be put out.
+// that being on a base does not prevent. Returns whether the runner was not out before, which is so
+// for one who is left alone on a base too.
 int cUmpireAI::PutOut(cPlayer* runner, cPlayer* fielder, int kind, int force) {
     if (mScene->mBackend->mGame.mState->GetOuts() > 2)
         return 0;
@@ -1188,8 +1187,8 @@ static bool IsOnBase(cPlayer* player, const COORD3& point, const COORD3& base, i
     return Abs(offset.x) < reach && Abs(offset.z) < reach && Abs(offset.y) < height;
 }
 
-// The base a player is on, or -1. With the ball near, or for a fielder, any part of the body
-// counts and not just where they stand.
+// The base a player is on, or -1. Any part of the body counts, and not just where they stand, when
+// the ball is near, when the player is a runner who has that base already, or while they slide.
 int cUmpireAI::GetTouchedBase(cPlayer* player) {
     float distance = 0.0f;
     int base = player->GetNearestBase(&distance);
@@ -1215,7 +1214,7 @@ int cUmpireAI::GetTouchedBase(cPlayer* player) {
                 if (holder)
                     ballPosition = holder->mPosition;
                 COORD3 offset = Subtract(ballPosition, position);
-                if (GetFlatSquare(offset) < FEET_SQUARED(gBaseTouchRange))
+                if (GroundLengthSquared(offset) < FEET_SQUARED(gBaseTouchRange))
                     checkBody = 1;
             }
             if (!checkBody && IsAnimationCode14Or19(player, 0))
@@ -1286,11 +1285,9 @@ int cUmpireAI::OnBallCaught(cBallActor* ball, cPlayer* fielder, int* base) {
         mManager->mRunnerAI->SetRunOutState(0);
         if (isOut == 1)
             mSignals->SignalOutAtBall(ball);
-    } else {
-        if (isStrike) {
-            mDecision->UseLiveBallRuling(ball);
-            CallStrike(ball);
-        }
+    } else if (isStrike) {
+        mDecision->UseLiveBallRuling(ball);
+        CallStrike(ball);
     }
     int touched = GetTouchedBase(fielder);
     if (base)
@@ -1385,7 +1382,7 @@ void cUmpireAI::RuleTagOut(cPlayer* fielder, cPlayer* runner) {
                 int base;
                 if (forceBase != -1) {
                     base = forceBase;
-                    distance = GetFlatSquare(
+                    distance = FlatLengthSquared(
                         Subtract(Flatten(runner->mPosition), GetBasePosition(base)));
                 } else {
                     base = runner->GetNearestBase(&distance);
@@ -1582,8 +1579,9 @@ void cUmpireDecision::CallFoul(cBallActor* ball, int caught) {
         mUmpire->mSignals->SignalFoul(ball);
 }
 
-// Counts the runs of the runners who have reached home. None counts while an out that would end
-// the inning can still be made on a runner who is forced to move, or on a ball in the air.
+// Counts the runs of the runners who have reached home. None counts while a runner is still forced
+// to move or a hit ball is in the air. If those outs would end the inning, a runner who is home
+// leaves the play.
 void cUmpireDecision::SettleRuns() {
     int outs = mScene->mBackend->mGame.mState->GetOuts();
     if (mPlayEndCode == PLAY_END_HIT_BATTER ||
@@ -1592,12 +1590,14 @@ void cUmpireDecision::SettleRuns() {
         ePlayerSlot slot;
         for (slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
             cPlayer* runner = mScene->GetPlayer((int)slot);
-            if (runner && runner->HasScored()) {
-                atHome = true;
-                goto found;
+            if (runner) {
+                cPlayerPart58C* movement = runner;
+                if (movement->HasScored()) {
+                    atHome = true;
+                    break;
+                }
             }
         }
-    found:
         if (atHome) {
             int forced = 0;
             cBallActor* ball = mScene->mBall;
@@ -1629,12 +1629,11 @@ void cUmpireDecision::SettleRuns() {
                             int unearned = 0;
                             if (!movement.mFlag04_0)
                                 unearned = 1;
-                            if (mUmpire->GetBallPutInPlay() == 1 ||
-                                mUmpire->GetBatterAwardedFirst() == 1) {
-                                if (!mScene->mUnk700->mUnk3A4->mOutcome.IsMisplay() &&
-                                    !mScene->mUnk700->mUnk3A4->mOutcome.HasNoTargetBase())
-                                    battedIn = 1;
-                            }
+                            if ((mUmpire->GetBallPutInPlay() == 1 ||
+                                 mUmpire->GetBatterAwardedFirst() == 1) &&
+                                !mScene->mUnk700->mUnk3A4->mOutcome.IsMisplay() &&
+                                !mScene->mUnk700->mUnk3A4->mOutcome.HasNoTargetBase())
+                                battedIn = 1;
                             cRunnerScoresEvent event;
                             int side = runner->mInt708;
                             event.Set(side, runner->mByte70C,

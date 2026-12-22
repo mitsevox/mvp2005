@@ -114,11 +114,6 @@ static inline float GetStealDelayTuning(cTPScene* scene, int cpuSelector, int us
     return (low + high) * 0.5f;
 }
 
-// The squared length of a vector's ground part (x and z).
-static inline float GroundLengthSquared(const COORD3& v) {
-    return v.x * v.x + v.z * v.z;
-}
-
 // The heading from one point to another along the ground.
 static inline float GetHeadingTo(const COORD3& from, const COORD3& to) {
     return atan2f(to.x - from.x, to.z - from.z);

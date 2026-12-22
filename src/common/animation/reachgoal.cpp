@@ -16,12 +16,6 @@ extern signed char lbl_8061EC9C[];
 extern float lbl_8061E700[];
 extern int lbl_8061E76C;
 
-// The squared length of a vector's ground part (x and z).
-static inline float GroundLengthSquared(const COORD3& v)
-{
-    return v.x * v.x + v.z * v.z;
-}
-
 // Runs the player to the goal's point, or through its animation when there is no point, one frame at
 // a time. Returns 1 while there is more to do, 2 when it is done and 3 when the way is blocked.
 int cMoveGoal::Update(cPlayer* player)
