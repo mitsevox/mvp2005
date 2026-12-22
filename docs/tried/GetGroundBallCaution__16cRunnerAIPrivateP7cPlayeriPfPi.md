@@ -17,6 +17,10 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | `GetSlot()` for either test or both | 97.8%, 230 instructions. |
 | `decided` set in each branch on the slot | 96.5%, 230 instructions. |
 | `decided` declared at the top and returned early | 96.5%, 230 instructions. |
+| The lead from an inline, through the backend, or with the runs or the teams in locals, eleven forms | 97.8%, 230 instructions; both teams first 84.3%. |
+| `ball` or the direction of the hit from an inline | 97.8% and 93.5%, 230 instructions. |
+| The two first tests as two ifs, and the alignment in a local | 97.8%, 230 instructions. |
+| The alignment as `>= 9 && <= 14` in place | 74.4%, 224 instructions of 230. |
 | `return true` in the block | 70.1%, 232 instructions of 230. |
 
 The first form is kept.
