@@ -1,6 +1,7 @@
 #ifndef ASSET_MANAGER_H
 #define ASSET_MANAGER_H
 
+#include "common/ai/general/stadium.h"
 #include "common/assetmanager/texturesetsource.h"
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmath.h"
@@ -8,6 +9,15 @@
 #include "common/assetmanager/resource_model_banks.h"
 
 namespace EAGL { class Model; class TAR; }
+class cFloatColor;
+class cBallActor;
+class cBeastLight;
+class cCollider;
+class cPlayer;
+class cStadium;
+class cStadiumScoreboard;
+class cTPScene;
+class cUmpire;
 namespace EAGLAnim { class FnAnim; }
 struct SHAPE;
 struct SHAPEFILE;
@@ -300,6 +310,7 @@ public:
     Entry* GetEntry(int index);
     int FindDummyBoneIndex(const char* name, const EAGL::DynamicLoader& loader);
     void FindSkeleton(const EAGL::DynamicLoader& loader);
+    void* GetSkeleton() const { return mSkeleton; }
 
 private:
     Entry mEntries[38];
@@ -332,8 +343,36 @@ public:
     virtual int Unk802CB790() = 0;
 };
 
+// In progress: what is loaded for the ballpark of a game.
+class cStadiumAssets {
+public:
+    cStadium* CreateStadium(cTPScene* scene, cCollider** collider, cStadiumScoreboard** scoreboard,
+                            cAnimActor** actor);
+    int Load(int stadium, float attendance);
+    void LoadLighting(int stadium);
+    void Release();
+
+    void* GetUnkAEC() { return mUnkAEC; }
+    EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
+    EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
+
+private:
+    friend class cAssetManager;
+
+    char mUnknown0000[0xAEC]; // Unmodeled fields.
+    char mUnkAEC[0x24]; // Told when a home run goes over the wall (0x802B2ED0).
+    char mUnknown0B10[0x2B40]; // Unmodeled fields before the shape files.
+    SHAPEFILE* mShapeFiles[6]; // 0x3650 the textures of the ballpark's models
+    char mUnknown3668[0x84]; // Unmodeled fields before the target's textures.
+    EAGL::TAR* mTargetTexture; // 0x36EC
+    char mUnknown36F0[4]; // Not used by the code that is written so far.
+    EAGL::TAR* mGrownTargetTexture; // 0x36F4
+};
+
 // In progress. The slot searches establish the three array bases and strides.
 class cAssetManager : public cAnimationProvider {
+    friend class cStadiumAssets;
+
 public:
     cAssetManager();
     virtual float QueryAnimationDuration(unsigned int hash);
@@ -359,7 +398,26 @@ public:
     virtual int Unk802CB790();
     virtual ~cAssetManager();
 
+    void LoadPreloadAssets();
+    void LoadBallModel();
+    int GetStadiumIndex(const char* name);
+    void ReadStadiumLightingIndex(const char* text, unsigned int length);
     void LoadStadiumLightingIndex();
+    // Computes the light on the players and the ball: from the ballpark's record without a light.
+    void SetActorLighting(cBeastLight* light);
+
+    // recordFlight keeps the samples a replay needs.
+    cBallActor* CreateBall(cTPScene* scene, int recordFlight);
+    cPlayer* CreatePlayer(cTPScene* scene, int playerID, cTPScene* owner, int side, int rosterIndex);
+    cUmpire* CreateUmpire(cTPScene* scene, int umpireIndex, cTPScene* owner);
+    cStadium* CreateStadium(cTPScene* scene, cCollider** collider, cStadiumScoreboard** scoreboard,
+                            cAnimActor** actor);
+    int LoadStadium(int stadium, float attendance);
+    void LoadStadiumLighting(int stadium);
+    void ReleaseStadium();
+
+    void BindFirstTextureSet(const TextureSetSource* source);
+    void BindSecondTextureSet(const TextureSetSource* source);
 
     void BindOverrideTextureSet(const TextureSetSource* source);
     void BindFallbackTextureSet(int useAlternateBank);
@@ -372,17 +430,29 @@ public:
     bool HasLoadedAnimation(unsigned int hash);
     float GetAnimationDuration(unsigned int hash);
     bool LoadAnimationBankList();
+    bool ApplyAnimationBankList(const char* name, int permanent, int load);
+    bool LoadAnimationBanks(char* names, int permanent);
+    bool LoadAnimationBankFile(const char* name, int permanent);
+    bool ReleaseAnimationBanks(char* names, int permanent);
+    bool UnloadAnimationBankFile(const char* name, int permanent);
 
+    // The picture with a name in the stadium's files, or 0.
+    SHAPE* FindStadiumShape(const char* name);
     int FindFreeShapeSlot();
     int FindFreeResourceSlot();
-    int FindFreeShapeWorkspaceSlot();
+    int FindFreeTextureSlot();
     void RegisterResourceImage(const char* name, SHAPEFILE* archive);
     bool LoadCachedShape(const char* name);
+    void LoadShapeFile(const char* path, int packed, int memoryClass, int);
+    void LoadLogoFile(const char* path, int memoryClass);
+    void ReleaseShapeFile(const char* path, int releaseBuffer);
+    void ReleaseAllShapes();
     // The texture with a name, or the stand-in for one that is missing. Sets isCached when it comes from
     // the archive cache, which drops what is not used.
     EAGL::TAR* FindShape(const char* name, int* isCached); // 0x802B0850
+    void SetShapePalette(const char* name, int first, int count, const cFloatColor* colors);
     COORD4 GetShapeCoordinates(const char* name);      // 0x802B0ACC
-    EAGL::TAR* GetWhiteTexture() const { return mWhiteTexture; }
+    EAGL::TAR* GetWhiteTexture() const { return mPreloadAssets.mWhiteTexture; }
     void SetShapeCoordinates(const char* name, const COORD4* coordinates);
     RenderModelSnapshot CopyFirstResourceModel(int index) const;
     RenderModelSnapshot CopySecondResourceModel(int index) const;
@@ -390,7 +460,7 @@ public:
     void PrimeArchiveRecord(const char* name, int load);
     void AllocateArchiveBuffers();
     void ClearArchiveCache();
-    void StampArchiveGroup(int entry, int stamp);
+    void StampArchiveGroup(EAGL::TAR* texture, int stamp);
     void MountModelArchives();
     void MountMiscModelArchive();
     void MountFontArchive();
@@ -402,22 +472,34 @@ public:
     void ReleaseTrackedAnimationBank(char* name);
     void ReleaseAllTrackedAnimationBanks();
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
-    void* GetUnk0AF4() { return mUnk0AF4; }
-    FONT* GetReservedFont() const { return mFonts[22]; }
+    void* GetUnk0AF4() { return mStadium.GetUnkAEC(); }
+    FONT* GetReservedFont() const { return mFonts[kReservedFont]; }
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }
     EAGL::TAR* GetJumbotronTexture() const { return mJumbotronTexture; }
     ResourceArchiveCache* GetArchiveCache() { return &mArchiveCache; }
-    // The skeletons are not modeled yet, so this is only where they start.
-    void* GetSkeletonCache() { return mUnknown125E0; }
+    cAssetSkeletonCache* GetSkeletonCache() { return &mSkeletonCache; }
     int GetMowPattern() const { return mMowPattern; }
     // The batting minigame's targets: one picture as they appear, and one they fade into.
-    EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
-    EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
+    EAGL::TAR* GetTargetTexture() const { return mStadium.GetTargetTexture(); }
+    EAGL::TAR* GetGrownTargetTexture() const { return mStadium.GetGrownTargetTexture(); }
+    void LoadFont(int font);
+    int FindFont(const char* name) const;
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
 
 private:
+    // How a bank keeps its animations.
+    enum {
+        kAnimationsInOneFile = 1,
+        kAnimationsInOwnFiles = 2
+    };
+
+    // The font that is always in memory and not in a file.
+    enum { kReservedFont = 22 };
+
+    void RegisterShapes(SHAPE* first, int file, int index, ResourceLoadGroup* group);
+    bool RegisterAnimationBank(const char* name, int storage, int permanent);
     bool AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
                                    EAGLAnim::FnAnim** auxiliary);
     void ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
@@ -427,40 +509,61 @@ private:
         char mName[32];
     };
 
+    struct PreloadedModel {
+        EAGL::Model* mModel;
+        ResourceLoaderHandle mLoader;
+    };
+
+    // What is in memory from the start of the game to its end. The name is ours, after the member's.
+    struct PreloadAssets {
+        SHAPEFILE* mBallShapeFile;
+        PreloadedModel mBall;
+        PreloadedModel mUnk14[3]; // Unknown use.
+        SHAPEFILE* mDefaultHelmetEnvMapShapeFile; // 0x44 (EA's name)
+        SHAPEFILE* mBallShadowShapeFile; // (EA's name)
+        int mUnk4C; // Not used by the code that is written so far.
+        EAGL::TAR* mWhiteTexture; // 0x50 what plain colours are drawn with
+        EAGL::TAR* mBallShadowTexture;
+        int mUnk58; // Not used by the code that is written so far.
+        EAGL::TAR* mBallSpriteTexture; // 0x5C
+        SHAPEFILE* mWhiteShapeFile;
+        SHAPEFILE* mBallSpriteFile; // (EA's name)
+    };
+
     struct ShapeEntry {
+        // Makes the slot free again.
+        void Clear() { mShape = 0; }
+
         SHAPE* mShape;
-        char mUnknown04[0x8]; // Unmodeled fields before the coordinates.
-        COORD4 mCoordinates;
+        int mTexture; // The numbers of its texture and of its file in the asset manager.
+        int mFile;
+        COORD4 mCoordinates; // The corners of the picture in the texture: x, y to z, w.
     };
 
     int mMowPattern; // 0x0004 the pattern that the ballpark's grass is mowed in
-    char mUnknown0008[0xAEC]; // Unmodeled fields.
-    char mUnk0AF4[0x24]; // Told when a home run goes over the wall (0x802B2ED0).
-    char mUnknown0B18[0x2BDC]; // Unmodeled fields before the target's textures.
-    EAGL::TAR* mTargetTexture; // 0x36F4
-    char mUnknown36F8[4];
-    EAGL::TAR* mGrownTargetTexture; // 0x36FC
-    char mUnknown3700[0x408]; // Unmodeled fields before the bank status.
+    cStadiumAssets mStadium;
+    char mUnknown3700[0xF8]; // Unmodeled fields before the lighting names.
+    char mStadiumLighting[NUM_STADIUM_ASSETS][9]; // 0x37F8 the file with the light of each ballpark
     int mBankListLoaded;
-    char mUnknown3B0C[0x50]; // Unknown fields before the white texture.
-    EAGL::TAR* mWhiteTexture; // 0x3B5C "models/textures/white", what plain colours are drawn with
-    char mUnknown3B60[0x18]; // Unknown fields before the animation index.
+    PreloadAssets mPreloadAssets; // 0x3B0C
+    HANDLE_def* mAnimationArchive;
     cHashTable mAnimationIndex;
-    char mUnknown3B90[0x1C]; // Unknown fields before the retained banks.
+    cHashTable mLoaderIndex;
+    char mUnknown3BA8[4]; // Unknown word before the retained banks.
     TrackedAnimationBank mTrackedBanks[32];
     ShapeEntry mShapes[1475];
     void* mResources[150];
-    void* mShapeWorkspace[1450];
+    EAGL::TAR* mTextures[1450];
     cHashTable mShapeIndex;
     cHashTable mResourceIndex;
     ResourceArchiveCache mArchiveCache; // 0xFAB0
     char mUnknown11E08[8]; // Unmodeled fields before the font buffers.
     void* mFontBuffers[30];
     FONT* mFonts[30];
-    char mUnknown11F00[0x78]; // Unmodeled fields before the texture cache.
+    unsigned int mFontNames[30]; // The hashed names of the fonts.
     cAssetTextureCache mTextureCache;
     cPackedAssetCache mPackedAssetCache;
-    char mUnknown125E0[0x4910]; // Existing skeleton cache storage before the model banks.
+    cAssetSkeletonCache mSkeletonCache; // 0x125E0
     ResourceModelBanks mModelBanks;
     EAGL::TAR* mSpecularTexture; // 0x18700 what the shine on the models is drawn with
     HANDLE_def* mModelArchive;

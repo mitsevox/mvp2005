@@ -1,42 +1,8 @@
-#include "common/assetmanager/assetmanager.h"
-#include "common/assetmanager/assetmanager_io.h"
-#include "common/ai/player/player.h"
-#include "common/ai/scenes/scene.h"
-#include "eagl/dlopen.h"
-#include "eagl/eaglanim.h"
-#include "eagl/model.h"
-#include "gc/exception/exceptionreport.h"
-#include "gamelib/gamelib.h"
-#include "realcore/realcodec/refpack.h"
-#include "realcore/realfile/hlafile.h"
-#include "realcore/realfile/hlsfile.h"
-#include "realcore/realfile/locatbig.h"
-#include "realcore/realfile/syncfile.h"
-#include "realcore/realmem.h"
-#include "realgraph/realfont/font.h"
-#include "realgraph/realshape/shape.h"
-#include "realgraph/realshape/swizzle.h"
-#include "unk/platformruntime.h"
-#include <stdio.h>
-#include <string.h>
+// assetmanager_all.cpp: the asset manager's folder as EA built it, one object. The name is ours.
+// assetmanager.cpp is the one .cpp file that the binary names; the rest is not split into its files yet.
+#include "common/assetmanager/assetmanager.cpp"
 
-extern "C" void fn_802ACE20(cAssetManager* manager, void* entries, int length);
-extern "C" int fn_802AEC14(cAssetManager* manager, const char* name, int mode, int load);
-extern "C" bool fn_802AED2C(cAssetManager* manager, char* name, int mode);
-extern "C" bool fn_802AF1C4(cAssetManager* manager, const char* name, int mode);
-extern "C" bool fn_802AF624(cAssetManager* manager, char* name, int mode);
-extern "C" void* LoadPackedResourceFile(const char* path, int allocationFlags);
-extern "C" int MEM_free(void* allocation);
-extern "C" int MEMCLASS_purge(int memoryClass);
-extern "C" void DCStoreRange(void* address, unsigned int size);
-
-extern const char lbl_805DFC08[];
-extern const char lbl_805E0004[];
 extern const char lbl_805E0138[];
-extern const char lbl_805E0E44[];
-extern const char lbl_805E0E50[];
-extern const char lbl_805E0E5C[];
-extern const char lbl_805E0E78[];
 extern const char lbl_805E0EAC[];
 extern const char lbl_805E0EBC[];
 extern const char lbl_805E0ECC[];
@@ -59,243 +25,6 @@ extern char* lbl_8061EAD4;
 extern void* lbl_8061EAD8;
 extern void* lbl_8061EADC;
 extern void* lbl_8061EAE0;
-
-// Pass the lighting index bytes and their length to the existing parser.
-void cAssetManager::LoadStadiumLightingIndex()
-{
-    int length = 0;
-    void* entries = fn_802B9300(lbl_805DFC08, 0, 14, &length);
-    fn_802ACE20(this, entries, length);
-}
-
-// Applies a source override to the resident texture cache.
-void cAssetManager::BindOverrideTextureSet(const TextureSetSource* source)
-{
-    mTextureCache.BindOverrideSet(source);
-}
-
-// Selects the resident cache's fallback texture bank.
-void cAssetManager::BindFallbackTextureSet(int useAlternateBank)
-{
-    mTextureCache.BindFallbackSet(useAlternateBank);
-}
-
-// Reserves texture records and the packed working buffers for the selected capacity.
-void cAssetManager::AllocateTextureCaches(int useSmallCache)
-{
-    mTextureCache.AllocateCacheRecords(35);
-    mPackedAssetCache.AllocateBuffers(useSmallCache);
-}
-
-// Releases the packed working buffers before dropping the texture records.
-void cAssetManager::ReleaseTextureCaches()
-{
-    mPackedAssetCache.ReleaseBuffers();
-    mTextureCache.ReleaseCacheRecords();
-}
-
-// Invalidates packed assets and the texture lookup keys.
-void cAssetManager::ClearTextureCaches()
-{
-    mPackedAssetCache.ResetCachedResources();
-    mTextureCache.ClearRecordKeys();
-}
-
-// Registered animations may still await a loaded handle.
-bool cAssetManager::HasLoadedAnimation(unsigned int hash)
-{
-    int value = mAnimationIndex.GetFirstValue(hash);
-    return value != -1 && reinterpret_cast<ResourceRegistryEntry*>(value)->mAnimationHandle != 0;
-}
-
-// Loads the bank on demand and allocates its playback instances.
-bool cAssetManager::AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
-                                              EAGLAnim::FnAnim** auxiliary)
-{
-    int index = mAnimationIndex.GetFirstValue(hash);
-    if (index != -1) {
-        ResourceRegistryEntry* entry = reinterpret_cast<ResourceRegistryEntry*>(index);
-        if (!entry->mAnimationHandle)
-            fn_802AF1C4(this, entry->mLoaderRecord->GetName(), 0);
-
-        entry->mLoaderRecord->AddReference();
-        *animation = lbl_80626DD0->NewFnAnimAux(entry->mAnimationHandle);
-        *duration = entry->mDuration;
-        *auxiliary = lbl_80626DD0->NewFnAnimAux(entry->mAuxiliaryHandle);
-        return true;
-    }
-    return false;
-}
-
-// Returns the playback instances to the pool before releasing the backing record.
-void cAssetManager::ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation,
-                                              EAGLAnim::FnAnim* auxiliary)
-{
-    int index = mAnimationIndex.GetFirstValue(hash);
-    ResourceLoaderRecord* record = 0;
-    if (index != -1)
-        record = reinterpret_cast<ResourceRegistryEntry*>(index)->mLoaderRecord;
-
-    if (animation)
-        lbl_80626DD0->DeleteFnAnimAux(animation);
-    if (auxiliary)
-        lbl_80626DD0->DeleteFnAnimAux(auxiliary);
-    if (record)
-        record->ReleaseReference();
-}
-
-// The animation has already been found by the caller.
-float cAssetManager::GetAnimationDuration(unsigned int hash)
-{
-    int value = mAnimationIndex.GetFirstValue(hash);
-    float duration = reinterpret_cast<ResourceRegistryEntry*>(value)->mDuration;
-    return duration;
-}
-
-// Retry the bank list when an earlier load failed.
-bool cAssetManager::LoadAnimationBankList()
-{
-    if (!mBankListLoaded)
-        mBankListLoaded = fn_802AEC14(this, lbl_805E0004, 1, 1);
-    return true;
-}
-
-// Script playback uses the default bank load mode.
-bool cAssetManager::LoadAnimationBank(char* name)
-{
-    return fn_802AED2C(this, name, 0);
-}
-
-// Script teardown uses the default bank release mode.
-bool cAssetManager::ReleaseAnimationBank(char* name)
-{
-    return fn_802AF624(this, name, 0);
-}
-
-// A full table falls back to slot zero.
-int cAssetManager::FindFreeShapeSlot()
-{
-    for (int index = 0; index < 1475; ++index) {
-        if (!mShapes[index].mShape)
-            return index;
-    }
-    return 0;
-}
-
-// The first empty resource pointer marks the slot available to the loader.
-int cAssetManager::FindFreeResourceSlot()
-{
-    for (int index = 0; index < 150; ++index) {
-        if (!mResources[index])
-            return index;
-    }
-    return 0;
-}
-
-// Shape loading allocates its workspace separately from the registered shape.
-int cAssetManager::FindFreeShapeWorkspaceSlot()
-{
-    for (int index = 0; index < 1450; ++index) {
-        if (!mShapeWorkspace[index])
-            return index;
-    }
-    return 0;
-}
-
-// Model and head assets can be resolved while these archives are mounted.
-void cAssetManager::MountModelArchives()
-{
-    FILESYS_addbigsync(lbl_805E0E44, 0, 0, &mModelArchive);
-    FILESYS_addbigsync(lbl_805E0E50, 0, 0, &mHeadArchive);
-}
-
-// Keep the miscellaneous model archive mounted while assets reference it.
-void cAssetManager::MountMiscModelArchive()
-{
-    FILESYS_addbigsync(lbl_805E0E5C, 0, 0, &mMiscModelArchive);
-}
-
-// Mount the font archive during resource startup.
-void cAssetManager::MountFontArchive()
-{
-    FILESYS_addbigsync(lbl_805E0E78, 0, 0, &mFontArchive);
-}
-
-// The main model and head archives are closed in mounting order.
-void cAssetManager::UnmountModelArchives()
-{
-    FILESYS_delbigsync(mModelArchive, 0);
-    mModelArchive = 0;
-    FILESYS_delbigsync(mHeadArchive, 0);
-    mHeadArchive = 0;
-}
-
-// Discard the miscellaneous archive handle after closing it.
-void cAssetManager::UnmountMiscModelArchive()
-{
-    FILESYS_delbigsync(mMiscModelArchive, 0);
-    mMiscModelArchive = 0;
-}
-
-// Close the font archive at resource shutdown.
-void cAssetManager::UnmountFontArchive()
-{
-    FILESYS_delbigsync(mFontArchive, 0);
-    mFontArchive = 0;
-}
-
-// Only retained entries participate in the bank lookup.
-bool cAssetManager::FindTrackedAnimationBank(const char* name, int& index)
-{
-    for (int i = 0; i < 32; ++i) {
-        if (mTrackedBanks[i].mReferences && !strcmp(mTrackedBanks[i].mName, name)) {
-            index = i;
-            return true;
-        }
-    }
-    index = 0;
-    return false;
-}
-
-// Loads a bank when it first enters the tracked registry.
-void cAssetManager::RetainTrackedAnimationBank(char* name)
-{
-    int index;
-    if (FindTrackedAnimationBank(name, index)) {
-        ++mTrackedBanks[index].mReferences;
-        return;
-    }
-
-    for (index = 0; index < 32; ++index) {
-        if (!mTrackedBanks[index].mReferences) {
-            mTrackedBanks[index].mReferences = 1;
-            strcpy(mTrackedBanks[index].mName, name);
-            lbl_8061E978->LoadAnimationBank(name);
-            return;
-        }
-    }
-}
-
-// The underlying bank is unloaded when its final retained reference is released.
-void cAssetManager::ReleaseTrackedAnimationBank(char* name)
-{
-    int index;
-    if (FindTrackedAnimationBank(name, index)) {
-        if (!--mTrackedBanks[index].mReferences)
-            lbl_8061E978->ReleaseAnimationBank(name);
-    }
-}
-
-// Resource teardown releases each active bank once, regardless of its count.
-void cAssetManager::ReleaseAllTrackedAnimationBanks()
-{
-    for (int index = 0; index < 32; ++index) {
-        if (mTrackedBanks[index].mReferences > 0) {
-            mTrackedBanks[index].mReferences = 0;
-            lbl_8061E978->ReleaseAnimationBank(mTrackedBanks[index].mName);
-        }
-    }
-}
 
 // The startup archive is needed only while the nested archive is read.
 void LoadStartupArchiveBuffer()
@@ -507,7 +236,6 @@ int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
     return ASYNCFILE_loadat(path, buffer, length);
 }
 
-extern "C" void fn_802B0638(cAssetManager* manager, const char* path, int releaseBuffer);
 extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group);
 extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);
 extern "C" void SetResourceReadError(ResourceReadStatus* status, int error);
@@ -515,10 +243,7 @@ extern "C" void PollMediaAfterResourceError(const char* path);
 
 extern ResourceReadStatus lbl_8068B4F8;
 extern ResourcePoller* lbl_8061EAE4;
-extern ResourceTagStore* lbl_8061EA68;
-extern "C" void fn_802B1D44(ResourceTagStore* store);
 extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length);
-extern const char lbl_805E02C0[];
 extern const int lbl_805E101C[2];
 extern cResourceMemoryPools* lbl_8061EAEC;
 extern const char lbl_805E10B8[];
@@ -916,25 +641,25 @@ extern "C" void AllocateResourceLoadGroupBuffers(ResourceArchiveCache* cache)
     cache->bufferPoolReady = 1;
 }
 
-// Find the first active group containing the requested item.
-extern "C" ResourceLoadGroup* FindResourceLoadGroup(ResourceArchiveCache* cache, int entry)
+// Find the first active group containing the requested texture.
+extern "C" ResourceLoadGroup* FindResourceLoadGroup(ResourceArchiveCache* cache, EAGL::TAR* texture)
 {
     for (int i = 0; i < 20; ++i) {
         ResourceLoadGroup& group = cache->groups[i];
         if (group.id == -1)
             continue;
         for (int j = 0; j < group.count; ++j) {
-            if (group.entries[j] == entry)
+            if (group.entries[j] == texture)
                 return &group;
         }
     }
     return 0;
 }
 
-// Append an entry to the group's assigned list.
-extern "C" void AddResourceLoadGroupEntry(ResourceLoadGroup* group, int entry)
+// Append a texture to the group's assigned list.
+extern "C" void AddResourceLoadGroupEntry(ResourceLoadGroup* group, EAGL::TAR* texture)
 {
-    group->entries[group->count++] = entry;
+    group->entries[group->count++] = texture;
 }
 
 // Reuse a free group first, or recycle the group with the oldest stamp.
@@ -959,7 +684,7 @@ extern "C" ResourceLoadGroup* AcquireResourceLoadGroup(ResourceArchiveCache* cac
 extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group)
 {
     if (group->id != -1)
-        fn_802B0638(lbl_8061E978, group->path, 0);
+        lbl_8061E978->ReleaseShapeFile(group->path, 0);
     group->id = -1;
     group->count = 0;
     group->path[0] = 0;
@@ -1013,54 +738,6 @@ void ReleaseResourceArchiveCache(ResourceArchiveCache* cache)
 extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int stamp)
 {
     cache->stamp = stamp;
-}
-
-extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const char* name);
-
-// Prepares an entry only when it is absent from the resource name index.
-void cAssetManager::PrimeArchiveRecord(const char* name, int load)
-{
-    int index;
-    int value;
-    unsigned int key = HashString(name, 0);
-    if (!mResourceIndex.FindValues(index, value, key) && load)
-        PrimeResourceArchiveRecord(&mArchiveCache, name);
-}
-
-extern "C" void fn_802AFC7C(cAssetManager* manager, SHAPE* shape, int slot, int previous,
-                              ResourceLoadGroup* group);
-
-// Indexes the supplied directory and registers its shapes when the name is new.
-void cAssetManager::RegisterResourceImage(const char* name, SHAPEFILE* archive)
-{
-    unsigned int hash = HashString(name, 0);
-    int previous;
-    int flags;
-    if (!mResourceIndex.FindValues(previous, flags, hash)) {
-        int slot = FindFreeResourceSlot();
-        mResources[slot] = archive;
-        mResourceIndex.SetEntry(slot, 0, hash);
-        fn_802AFC7C(this, INLINESHAPE_pointer(mResources[slot], 0), slot, previous, 0);
-    }
-}
-
-// Allocates the backing buffers for the archive's reusable load groups.
-void cAssetManager::AllocateArchiveBuffers()
-{
-    AllocateResourceLoadGroupBuffers(&mArchiveCache);
-}
-
-// Releases the cached records and their backing buffers.
-void cAssetManager::ClearArchiveCache()
-{
-    ReleaseResourceArchiveCache(&mArchiveCache);
-}
-
-// Applies the current stamp to the archive and the group containing this entry.
-void cAssetManager::StampArchiveGroup(int entry, int stamp)
-{
-    SetResourceArchiveCacheStamp(&mArchiveCache, stamp);
-    FindResourceLoadGroup(&mArchiveCache, entry)->stamp = stamp;
 }
 
 // Copies both buffers, allocating the backing storage for an empty record.
@@ -1150,7 +827,28 @@ void UpdateResourcePollerTime(ResourcePoller* poller)
     poller->previousTime = time;
 }
 
-extern "C" void fn_802B9FF0(void* destination, const void* source);
+// Puts together the two halves of each picture: the destination has the transparency, and the source
+// the colours, as numbers into a palette.
+void CopyPictureColors(void* destination, void* source)
+{
+    int count = ((SHAPEFILE*)source)->num;
+    for (int i = 0; i < count; ++i) {
+        SHAPE* picture = GetShape(source, i);
+        SHAPE* target = SHAPE_find(destination, SHAPE_longname(picture));
+        int width = picture->width;
+        int height = picture->height;
+        const SHAPE* palette = SHAPE_clut(picture);
+        for (int x = 0; x < width; ++x) {
+            for (int y = 0; y < height; ++y) {
+                int index = SHAPE_readpixel(picture, x, y, 0);
+                unsigned short packed = ((const unsigned short*)INLINESHAPE_data(palette))[index];
+                unsigned int color = ExpandRGB5A3(packed) & 0x00ffffff;
+                unsigned int alpha = SHAPE_readpixel(target, x, y, 0) & 0xff000000;
+                SHAPE_writepixel(target, x, y, 0, color | alpha);
+            }
+        }
+    }
+}
 
 // Unpacks the companion buffers, then flushes the assembled resource range.
 extern "C" void UnpackArchiveRecordBuffers(void* destination, const ResourceArchiveRecord* record)
@@ -1158,32 +856,9 @@ extern "C" void UnpackArchiveRecordBuffers(void* destination, const ResourceArch
     unpack(record->buffer, destination);
     char* source = new (reinterpret_cast<cMemHeap*>(0x100)) char[unpacksize(record->data)];
     unpack(record->data, source);
-    fn_802B9FF0(destination, source);
+    CopyPictureColors(destination, source);
     delete[] source;
     DCStoreRange(destination, 0x19260);
-}
-
-// Registers shapes from a cached archive, using the selected group's unpack buffer.
-bool cAssetManager::LoadCachedShape(const char* name)
-{
-    ResourceArchiveRecord* record = FindArchiveRecordByEntryName(&mArchiveCache, name);
-    if (record) {
-        ResourceLoadGroup* group = AcquireResourceLoadGroup(&mArchiveCache);
-        int slot = FindFreeResourceSlot();
-        group->id = slot;
-        strcpy(group->path, record->path);
-        unsigned int hash = HashString(record->path, 0);
-        int previous;
-        int flags;
-        if (!mResourceIndex.FindValues(previous, flags, hash)) {
-            UnpackArchiveRecordBuffers(group->buffer, record);
-            mResources[slot] = group->buffer;
-            mResourceIndex.SetEntry(slot, 0, hash);
-            fn_802AFC7C(this, INLINESHAPE_pointer(mResources[slot], 0), slot, previous, group);
-            return true;
-        }
-    }
-    return false;
 }
 
 // Copies the directory entries when its first shape has no comment block.
@@ -1234,50 +909,6 @@ extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const ch
     }
 }
 
-// Clears the font slot skipped by ordinary font cleanup.
-void cAssetManager::ClearReservedFontSlot()
-{
-    mFontBuffers[22] = 0;
-    mFonts[22] = 0;
-}
-
-// Releases the manager's fonts and the backing buffers that belong to them.
-void cAssetManager::ReleaseOwnedFonts()
-{
-    for (int i = 0; i < 30; ++i) {
-        if (i == 22)
-            continue;
-        if (mFonts[i])
-            FONT_destroy(mFonts[i]);
-        if (mFontBuffers[i]) {
-            ::operator delete(mFontBuffers[i]);
-            mFontBuffers[i] = 0;
-        }
-        mFonts[i] = 0;
-    }
-}
-
-// Replaces the four coordinates only when the shape name has a registered slot.
-void cAssetManager::SetShapeCoordinates(const char* name, const COORD4* coordinates)
-{
-    int index = -1;
-    int auxiliary = -1;
-    if (mShapeIndex.FindValues(index, auxiliary, name, 0))
-        mShapes[index].mCoordinates = *coordinates;
-}
-
-// Supplies a copy from the first loaded model set for a separate instance.
-RenderModelSnapshot cAssetManager::CopyFirstResourceModel(int index) const
-{
-    return mModelBanks.CopyFirst(index);
-}
-
-// Supplies a copy from the second loaded model set for a separate instance.
-RenderModelSnapshot cAssetManager::CopySecondResourceModel(int index) const
-{
-    return mModelBanks.CopySecond(index);
-}
-
 // Copies one model's bindings out of the first archive list.
 RenderModelSnapshot ResourceModelBanks::CopyFirst(int index) const
 {
@@ -1288,63 +919,6 @@ RenderModelSnapshot ResourceModelBanks::CopyFirst(int index) const
 RenderModelSnapshot ResourceModelBanks::CopySecond(int index) const
 {
     return mSecond[index];
-}
-
-// Reserves one visibility flag per model group, initially visible.
-void ResourceTagStore::AllocateModelVisibility(const EAGL::Model* model, ResourceModelVisibility* visibility)
-{
-    int count = model->GetGroupCount();
-    if (count)
-        visibility->mGroupFlags = new ((cMemHeap*)0) int[count];
-    else
-        visibility->mGroupFlags = 0;
-    for (int i = 0; i < count; ++i)
-        visibility->mGroupFlags[i] = 1;
-}
-
-// Allocates the tag store on demand before installing its default tags.
-void AllocateResourceTagStore()
-{
-    if (!lbl_8061EA68) {
-        lbl_8061EA68 = (ResourceTagStore*)::operator new(sizeof(ResourceTagStore), (cMemHeap*)0);
-        if (lbl_8061EA68)
-            fn_802B1D44(lbl_8061EA68);
-    }
-}
-
-// Releases the tag store and clears the shared slot.
-void ReleaseResourceTagStore()
-{
-    if (lbl_8061EA68) {
-        ::operator delete(lbl_8061EA68);
-        lbl_8061EA68 = 0;
-    }
-}
-
-// Updates a registered tag or adds its first value.
-void RegisterResourceTag(ResourceTagStore* store, const char* name, int value)
-{
-    for (int index = 0; index < store->count; ++index) {
-        if (!strcmp(name, store->tags[index].name)) {
-            store->tags[index].value = value;
-            return;
-        }
-    }
-    strcpy(store->tags[store->count].name, name);
-    store->tags[store->count].value = value;
-    ++store->count;
-}
-
-// Looks up a registered tag and supplies the original defaults for missing tags.
-int GetResourceTagValue(ResourceTagStore* store, const char* name)
-{
-    for (int index = 0; index < store->count; ++index) {
-        if (!strcmp(name, store->tags[index].name))
-            return store->tags[index].value;
-        if (!strcmp(name, lbl_805E02C0))
-            return 0;
-    }
-    return 5;
 }
 
 // Return the usable capacity established when the pool was created.
@@ -1519,10 +1093,15 @@ ResourceRegistryEntry::~ResourceRegistryEntry()
 {
 }
 
+// The name is not kept in the finished game.
+void ResourceRegistryEntry::SetName(const char*)
+{
+}
+
 // Bind fills the loader and backing pointers after construction.
 ResourceLoaderRecord::ResourceLoaderRecord()
 {
-    mUnknown0C = 0;
+    mAnimationCount = 0;
     mReferenceCount = 0;
     mReleasePending = 0;
 }
@@ -1541,15 +1120,13 @@ void ResourceLoaderRecord::Bind(const char* name, void* data, void* relocations,
     mLoader = loader;
 }
 
-extern "C" bool fn_802AF6F8(cAssetManager* manager, const char* name, int mode);
-
 // Completes a pending release when the last reference is dropped.
 void ResourceLoaderRecord::ReleaseReference()
 {
     --mReferenceCount;
     if (mReleasePending && mReferenceCount == 0) {
         mReleasePending = 0;
-        fn_802AF6F8(lbl_8061E978, mName, 0);
+        lbl_8061E978->UnloadAnimationBankFile(mName, 0);
     }
 }
 
@@ -2496,7 +2073,7 @@ void cAssetSkeletonCache::FindSkeleton(const EAGL::DynamicLoader& loader)
     mSkeleton = skeleton;
 }
 
-extern signed char lbl_806EF9C7, lbl_806EF9C8, lbl_806EF9CD, lbl_806EF9DD;
+extern signed char lbl_806EF9C8, lbl_806EF9CD, lbl_806EF9DD;
 extern signed char lbl_806EF9E7, lbl_806EF9E8, lbl_806EF9E9, lbl_806EF9F5, lbl_806EF9F6;
 extern signed char lbl_8061EC9C[];
 
