@@ -402,25 +402,6 @@ void cScene::ReleaseAnimations()
     }
 }
 
-// The shared input latches hold one full word per action.
-extern int lbl_8068BF34[265];
-
-// Clears the scene's shared control latches before the next input sample.
-void cScene::ClearLatchedControls()
-{
-    MEM_fill(lbl_8068BF34, 0, sizeof(lbl_8068BF34));
-    lbl_8068BF34[0xC4] = 0;
-    lbl_8068BF34[0xC7] = 0;
-    lbl_8068BF34[0xC5] = 0;
-    lbl_8068BF34[0xC6] = 0;
-}
-
-// The shared latch has no per-controller selection at this read.
-int cScene::GetLatchedControl(int, int action)
-{
-    return lbl_8068BF34[action];
-}
-
 // Whether this controller slot belongs to the requested side.
 bool cScene::IsControllerAssigned(int side, int slot)
 {
@@ -650,6 +631,19 @@ void cScene::ClientSlot5()
     }
 }
 
+// Draws what the scene lays over the picture.
+void cScene::Update()
+{
+    if (mMode != 1 && mMode != 12) {
+        DrawHitTargets();
+        if (mUnk700)
+            mUnk700->DrawDebugText();
+        GetLayerCamera(kMainLayer)->Slot5();
+        DrawDebugStates();
+        mReplay->Draw();
+    }
+}
+
 inline float Log(float x) { return log(x); }
 inline float Exp(float x) { return exp(x); }
 
@@ -862,19 +856,6 @@ void cScene::DrawDebugStates()
             y -= line;
             PrintDebugText(x, y, state);
         }
-    }
-}
-
-// Draws what the scene lays over the picture.
-void cScene::Update()
-{
-    if (mMode != 1 && mMode != 12) {
-        DrawHitTargets();
-        if (mUnk700)
-            mUnk700->DrawDebugText();
-        GetLayerCamera(kMainLayer)->Slot5();
-        DrawDebugStates();
-        mReplay->Draw();
     }
 }
 
@@ -2245,6 +2226,9 @@ const cSceneRules* cScene::GetRules()
     return mRules;
 }
 
+// The shared input latches hold one full word per action.
+extern int lbl_8068BF34[265];
+
 // A control stays latched until the latches are cleared, so that a press in either half of a frame
 // is seen.
 void cScene::SampleControls()
@@ -2259,6 +2243,22 @@ void cScene::SampleControls()
         lbl_8068BF34[0xC5] = IsControllerControlActive(pitching, 0xC5);
     if (!lbl_8068BF34[0x76])
         lbl_8068BF34[0x76] = IsControllerControlActive(batting, 0x76);
+}
+
+// Clears the scene's shared control latches before the next input sample.
+void cScene::ClearLatchedControls()
+{
+    MEM_fill(lbl_8068BF34, 0, sizeof(lbl_8068BF34));
+    lbl_8068BF34[0xC4] = 0;
+    lbl_8068BF34[0xC7] = 0;
+    lbl_8068BF34[0xC5] = 0;
+    lbl_8068BF34[0xC6] = 0;
+}
+
+// The shared latch has no per-controller selection at this read.
+int cScene::GetLatchedControl(int, int action)
+{
+    return lbl_8068BF34[action];
 }
 
 // Scenarios keep their bullpen pairing when play would otherwise reset it.
@@ -2671,18 +2671,6 @@ void cSceneReplay::UpdateCameraControls(int controller)
         UpdateManualCameraPosition(controller);
 }
 
-// The button on the screen stays pressed for a tenth of a second.
-void cSceneReplay::PressPlayButton()
-{
-    mButtonPressed = 1;
-    int delay = TIMER_getfrequency() / 10;
-    mButtonDeadline = TIMER_getticks() + delay;
-    if (mScreen) {
-        fn_80107F74(mScreen, 1, mPlaying);
-        fn_80107F74(mScreen, 0, mPlaying ^ 1);
-    }
-}
-
 extern "C" {
 void fn_80188044(cBallActor* ball, int);
 void fn_801889C0(cBallActor* ball);
@@ -2718,6 +2706,18 @@ void cSceneReplay::DrawCameraMarker()
         COORD3 position = mPosition;
         position.y = fn_80301E44(mScene, position);
         fn_802FFAD4(&position, 0, 0, 1.0f);
+    }
+}
+
+// The button on the screen stays pressed for a tenth of a second.
+void cSceneReplay::PressPlayButton()
+{
+    mButtonPressed = 1;
+    int delay = TIMER_getfrequency() / 10;
+    mButtonDeadline = TIMER_getticks() + delay;
+    if (mScreen) {
+        fn_80107F74(mScreen, 1, mPlaying);
+        fn_80107F74(mScreen, 0, mPlaying ^ 1);
     }
 }
 
