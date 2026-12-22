@@ -22,7 +22,7 @@ class cPoseNode : public cLibNode, public cNodeSource {
 public:
     // Finds the animations and moves their time on.
     virtual void Advance(cWarpPlayback* playbacks, int count, int flags) = 0;
-    virtual void Pose(cWarpPlayback* playbacks, int count, int flags, int unk862) = 0;
+    virtual void Pose(cWarpPlayback* playbacks, int count, int flags, int part) = 0;
     // How far the pose moves in a time; every pose answers with an object that has not moved.
     virtual cSceneObject GetMovement(float time) = 0;
     virtual void Begin(int flags) = 0;
