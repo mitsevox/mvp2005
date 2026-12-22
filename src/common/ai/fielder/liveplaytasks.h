@@ -70,6 +70,9 @@ public:
     void ClearUnkB4() { mUnkB4 = 0; }
     int GetUnkB8() { return mUnkB8; }
 
+private:
+    friend class FieldingPredictor;
+
     float mUnk0;                 // 0x00 -99.0 on full reset
     int mCount;                  // 0x04 number of current candidates
     int mCurrent;                // 0x08 index of the chosen candidate

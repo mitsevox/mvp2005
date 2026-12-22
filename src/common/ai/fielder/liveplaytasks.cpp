@@ -1155,8 +1155,8 @@ void cLivePlayAI::QueueCancelThrowTask(int kind)
     RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
 }
 
-// Has a fielder other than the user's come out to relay a ball hit past the infield, when nobody
-// is doing so yet. Returns whether they go.
+// Has a fielder the user does not control come out to relay a ball hit past the infield, when
+// nobody is doing so yet. Returns whether they go.
 int cLivePlayAI::QueueRelayTask(int slot)
 {
     int current = -1;
@@ -2453,7 +2453,7 @@ void cLivePlayAI::UpdateTask30(int slot, FielderTaskRecord* record)
         FlatLengthSquared(Subtract(Flatten(fielder->GetPosition()), task.mUnk38));
     if (distance < near) {
         task.ResetOptions();
-        mScene->AssignPlayerSlot(fielder, 13);
+        mScene->AssignPlayerSlot(fielder, kSlotDugout);
         if (IsOneFielderBusyAtMost() == 1) {
             task.ResetOptions();
             SelectTaskFielder(slot);

@@ -669,7 +669,7 @@ bool cLivePlayAI::ClearBothBaseAssignments(int slot)
     return cleared;
 }
 
-// Whether a fielder can cover a base. One with no tasks can. One who is on the ball cannot, and a
+// Whether a fielder can cover a base. One with no tasks can. One the user controls cannot, and a
 // task that comes first rules it out unless it is to go to that base.
 bool cLivePlayAI::IsFreeToCover(int slot, int base)
 {
@@ -742,8 +742,9 @@ bool cLivePlayAI::FirstTaskUsesSelectedCatchPoint(int slot)
 }
 
 // Whether the fielder with the ball looks the runner on third back before the play on another
-// runner. With at most one out they do when the other runner is forced or has to tag up and there
-// are 0.6 seconds to spare, or 0.9 seconds in one kind of animation. Gives the runner in selected.
+// runner. With at most one out they do when that is the batter, forced to first, or a runner who has
+// to tag up, and there are 0.6 seconds to spare, or 0.9 seconds in one kind of animation. For the
+// batter they look only while the runner is off third. Gives the runner in selected.
 bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
 {
     BaseTaskRecord2C& record =
@@ -757,10 +758,10 @@ bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
             if (mSituation.mRunnerSelection.mSavedRunners[kSlotRunnerThird - kSlotBatter].mUnk1C) {
                 cPlayer* runner = mSituation.mCatchCandidates.GetFielder();
                 if (runner) {
-                    cPlayerPart58C* base = runner;
-                    if (base->GetForceBase(0) == -1)
+                    cPlayerPart58C* state = runner;
+                    if (state->GetForceBase(0) == -1)
                         return false;
-                    if (runner->mSlot != kSlotBatter && base->mTagUpBase == -1)
+                    if (runner->mSlot != kSlotBatter && state->mTagUpBase == -1)
                         return false;
                     if (mSituation.mCatchCandidates.GetFielder()->mSlot != kSlotBatter
                         || record.mPlayer->mInt3C != 2) {

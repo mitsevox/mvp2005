@@ -45,7 +45,8 @@ void cLivePlayAI::CoverBaseLeftForBall(int slot, const COORD3* point, float)
     }
 }
 
-// Has a fielder cover a base in place of the one who leaves it, unless they are on the ball.
+// Has a fielder cover a base in place of the one who leaves it, unless they are on the ball or the
+// user controls them.
 void cLivePlayAI::HaveFielderCoverFor(int slot, int base, int leavingSlot, const COORD3*)
 {
     int secondary = mFielderAI->mSecondaryFielderCount > 0 ? mFielderAI->GetSecondaryFielderSlot(0)
