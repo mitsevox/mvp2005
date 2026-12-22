@@ -8,6 +8,7 @@
 #include <string.h>
 #include "common/database/databasecolumns.h"
 #include "common/animation/animactor.h"
+#include "common/animation/animationnode.h"
 #include "common/animation/animtimecache.h"
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/assetmanager.h"
@@ -32,14 +33,6 @@ int GetPitchGroup(int pitch);
 // Maps the raw rating index onto the approach table's integer settings.
 int Unk8024F59C(int rating);
 int Unk8024F5CC(int rating);
-
-// Player tables and the alternate run-speed setting loaded from the game's data.
-extern const int lbl_8061D4DC[16];
-extern const int lbl_8061D51C[16];
-extern const float lbl_8061D4B4;
-// How many updates a step of an animation takes to blend its speed and lean to the player's own.
-extern const int gSpeedBlendFrames;
-extern const int gLeanBlendFrames;
 
 // The 15 ratings a modifier can change, one per slot. Their order is EA's: the debug menu's
 // option ids list them as HOME_<name> and AWAY_<name> in this order.
@@ -104,6 +97,7 @@ public:
     cAttributeSet mSets[2];  // 0x08 home team, then away team
     int mUnk80;              // 0x80 unknown: no matched code reads it
     bool mActive;            // 0x84
+    int mUnk88[2];           // 0x88 unknown: nothing reads them
 
     cAttributeOverride();
     virtual int IsActive() { return mActive; }
@@ -304,7 +298,6 @@ struct cPlayerAppearance {
 // The scene: the game's state of play every player reads (batter's class; the scene header is not
 // in this tree yet).
 class cBallActor;
-class cAnimationNode;
 class cTPScene;
 class cGameEvent;
 class cCatchGoal;
@@ -411,6 +404,8 @@ public:
     static float sComebackerBody;
     static float sComebackerLimbs;
     static float sDiveCatch;
+    static float sNearWall;
+    static float sNearDugout;
     static float sHomeTag;
     static float sWallCatch;
     static float sHitByPitch;
@@ -465,18 +460,57 @@ public:
 
 class cPlayer;
 
-// The settings for how the fielders play the ball, all shared. In progress: only these two of its
-// values have a known use.
+// The settings for how the fielders play the ball, all shared. In progress: only four of its values
+// have a known use; the others are named by address.
 class cPlayerFieldingTuning {
 public:
     cPlayerFieldingTuning() {}
     virtual ~cPlayerFieldingTuning() {}
 
     float GetAssistTimeScale() { return sAssistTimeScale; }
+    float GetStickAimCosine() { return sStickAimCosine; }
     float GetPlayTimeLimit() { return sPlayTimeLimit; }
+    float GetRelayFeet() { return sRelayFeet; }
 
+    static float sUnkD55C;
+    static float sUnkD560;
+    static float sUnkD564;
+    static float sUnkD568;
+    static float sUnkD56C;
+    static float sUnkD570;
     static float sAssistTimeScale;
+    static float sUnkD578;
+    static float sUnkD57C;
+    static float sUnkD580;
+    static float sUnkD584;
+    static float sUnkD588;
+    static float sUnkD58C;
+    static float sUnkD590;
+    static float sUnkD594;
+    static float sUnkD598;
+    static float sUnkD59C;
+    static float sUnkD5A0;
+    static float sUnkD5A4;
+    static float sUnkD5A8;
+    static float sUnkD5AC;
+    static float sStickAimCosine;
+    static float sUnkD5B4;
     static float sPlayTimeLimit;
+    static float sUnkD5BC;
+    static float sUnkD5C0;
+    static float sUnkD5C4;
+    static float sUnkD5C8;
+    static float sUnkD5CC;
+    static float sUnkD5D0;
+    static float sUnkD5D4;
+    static float sUnkD5D8;
+    static float sUnkD5DC;
+    static float sUnkD5E0;
+    static float sUnkD5E4;
+    static float sUnkD5E8;
+    static float sUnkD5EC;
+    static float sUnkD5F0;
+    static float sRelayFeet;
 };
 
 // The settings for how soon a fielder reacts to a batted ball, all shared. A fielding rating picks
@@ -529,6 +563,17 @@ class cPlayerTuningUnkCCF0 {
 public:
     cPlayerTuningUnkCCF0();
     virtual ~cPlayerTuningUnkCCF0() {}
+
+    // Nothing reads any of these.
+    static float sUnkD790;
+    static float sUnkD794;
+    static float sUnkD798;
+    static float sUnkD79C;
+    static float sUnkD7A0;
+    static float sUnkD7A4;
+    static float sUnkD7A8[4];
+    static float sUnkD7B8[4];
+    static float sUnkD7C8[4];
 };
 
 // The settings object consulted before reading the throw-rating band and scale tables.
@@ -1348,25 +1393,6 @@ struct cBattingHandRatings {
     int mMiss[3];             // 0x40 how often the player swings and misses
 };
 
-// The tuning record registered under "Throw_Meter". The error curve lives separately.
-class cThrowMeterTunables : public cTunables {
-public:
-    cThrowMeterTunables();
-    virtual ~cThrowMeterTunables() {}
-    virtual void Register();
-    virtual const char* GetName() { return sClassName; }
-    virtual unsigned int GetTypeId() { return 0x4DACE415; }
-    virtual cTunables* Create();
-    // The throw meter has no extra work for this tuning hook.
-    virtual void Slot8() {}
-
-    float GetHighestMeter() { return sHighestMeter; }
-
-private:
-    static const char* sClassName; // the name the game looks the settings up by
-    static float sHighestMeter;    // the most the throw meter counts for
-};
-
 // The player's batting ratings, by the hand of the pitcher they face.
 class cBattingRatings {
 public:
@@ -1426,6 +1452,14 @@ struct cBallReaction {
     int mAlternate;   // 0xC use the alternate delays
 };
 
+// Which nodes of the skeleton the player's points and sounds hang on, by the names of the nodes.
+extern signed char lbl_806EF9C4; // LConstraint
+extern signed char lbl_806EF9C7; // Hips
+extern signed char lbl_806EF9C8; // Trajectory
+extern signed char lbl_8061EC9C[];
+
+class cThrowMeterTunables;
+
 // A player on the field, of any role: the batter, the fielders, the pitcher and the runners
 // all build on it. In progress: the layout is read from the constructor (0x8023CB50); Init
 // (0x8023CD70) also writes +0xB64..+0xB7B, which are not declared yet.
@@ -1442,12 +1476,9 @@ public:
     virtual ~cPlayer();
 
     // cAnimActor's virtuals.
-    // Whether the player is batting or throwing left-handed.
-    virtual int SceneSlot4();
-    // The same, for the pose a track is showing.
+    // SceneSlot4 below, for the pose a track is showing.
     virtual int SceneSlot5(int track);
     virtual void SetModelNoPose(int noPose);
-    virtual void SetNoPose(int noPose);
 
     // cPlayerActor's virtuals.
     virtual void Unk8023F298();
@@ -1459,17 +1490,34 @@ public:
     virtual void DrawMoundShadow();
     virtual void ClearAnimationChoice(cPlayerChoice628* choice);
     virtual void ClearAnimationChoicesForOwner(AssetTextureCacheRecord* owner);
-    virtual void SetFaceTextures(AssetTextureCacheRecord* value);
-    virtual void SetHeading(float x, float heading, float z);
-    virtual void SetHeading(float heading);
-    virtual void SetHeading(const COORD3& angles);
-    virtual COORD3 GetHeadingAngles();
-    virtual int Unk80256A90();
-    virtual int Unk80256AC4();
-    virtual int Unk80256AF8();
+    // Sets the textures that the player's face is drawn with.
+    virtual void SetFaceTextures(AssetTextureCacheRecord* value) { mFaceTextures = value; }
+    // The player turns about the vertical axis only.
+    virtual void SetHeading(float x, float heading, float z) { Unk80244858(heading); }
+    // Turns the player to the supplied angle in radians.
+    virtual void SetHeading(float heading) { Unk80244858(heading); }
+    // Only the vertical component of the facing angles affects the player.
+    virtual void SetHeading(const COORD3& angles) { Unk80244858(angles.y); }
+    // Returns the heading as the yaw of an otherwise unrotated orientation.
+    virtual COORD3 GetHeadingAngles()
+    {
+        COORD3 angles = gZeroCoord3;
+        angles.y = mNodes618[0]->GetHeading();
+        return angles;
+    }
+    // Whether the player is batting or throwing left-handed.
+    virtual int SceneSlot4() { return mLeftHanded; }
+    // Which hand the player throws with: 1 for the left.
+    virtual int Unk80256A90() { return Unk80256AC4(); }
+    // Reports the current player state through the scene virtual.
+    virtual int Unk80256AC4() { return SceneSlot4(); }
+    // Reports the current player state through the scene virtual.
+    virtual int Unk80256AF8() { return SceneSlot4(); }
     virtual void ResetPlayer();
-    virtual float GetUnk6D4(int slot);
-    virtual void SetUnk6D4(int slot, float value);
+    // Gets the indexed value, initially set to the large sentinel in the constructor.
+    virtual float GetUnk6D4(int slot) { return mFloat6D4[slot]; }
+    // Replaces the indexed value without changing the other slots.
+    virtual void SetUnk6D4(int slot, float value) { mFloat6D4[slot] = value; }
     // The best detail level of the choices the tracks show.
     virtual int GetBestChoicePriority();
     virtual int GetDrawnLevel() const;
@@ -1493,35 +1541,69 @@ public:
     // cChooseContext's virtuals. The chooser treats this body as the player implementing its
     // context.
     virtual cPlayer* GetPlayer() { return this; }
-    virtual int GetHipsNodeIndex();
-    virtual int GetTrajectoryNodeIndex();
-    virtual int GetLeftConstraintNodeIndex();
-    virtual int Unk80256B90(int value);
-    virtual int Unk80256B98(int value);
-    virtual int Unk80256BA0();
-    virtual int Unk80256BB0();
-    virtual int IsUnk71CPositive();
-    virtual int Unk80256BFC();
-    virtual int Unk80256C30();
-    virtual const COORD3& GetModelScale() const;
-    virtual float GetModelScaleFactor() const;
-    virtual const COORD3& GetModelPosition() const;
-    virtual void SetChooserPosition(COORD3 position);
-    virtual void Unk80256CB4(float value);
-    virtual COORD3 GetAnimVector320();
-    virtual COORD3 GetAnimVector338();
-    virtual COORD3 GetAnimVector32C();
-    virtual const EAGL::Transform* GetChooserTransform();
-    virtual const EAGL::Transform* GetPoseTransform();
-    virtual float GetHeading();
-    virtual cLibNode* GetAuxiliaryAnimationNode();
-    virtual cLibNode* GetAnimationNode(int index);
+    // Returns the index assigned to the Hips animation node.
+    virtual int GetHipsNodeIndex() { return lbl_806EF9C7; }
+    // Returns the index assigned to the Trajectory animation node.
+    virtual int GetTrajectoryNodeIndex() { return lbl_806EF9C8; }
+    // Returns the index assigned to the LConstraint animation node.
+    virtual int GetLeftConstraintNodeIndex() { return lbl_806EF9C4; }
+    // The chooser gets back the value it gave.
+    virtual int Unk80256B90(int value) { return value; }
+    // The chooser gets back the value it gave.
+    virtual int Unk80256B98(int value) { return value; }
+    // Returns the signed index at the start of the chooser record.
+    virtual int Unk80256BA0() { return lbl_8061EC9C[0]; }
+    // Gives the animation chooser the best detail level the tracks show.
+    virtual int Unk80256BB0() { return GetBestChoicePriority(); }
+    // Tests the signed halfword of player state that the chooser reads.
+    virtual int IsUnk71CPositive() { return (short)mBits71C > 0; }
+    // Gives the animation chooser the state returned by the scene virtual.
+    virtual int Unk80256BFC() { return SceneSlot4(); }
+    // Gives the animation chooser the hand the player is shown using in the second track.
+    virtual int Unk80256C30() { return SceneSlot5(1); }
+    // The scale of the player's placed model.
+    virtual const COORD3& GetModelScale() const { return mScale; }
+    // The common factor used on each model axis.
+    virtual float GetModelScaleFactor() const { return mModelScaleFactor; }
+    // The model position in field coordinates.
+    virtual const COORD3& GetModelPosition() const { return mPosition; }
+    // Applies the position supplied by the chooser through the scene object.
+    virtual void SetChooserPosition(COORD3 position) { SetPosition(position); }
+    // Takes a value the animation chooser sets on the actor.
+    virtual void Unk80256CB4(float value) { SetFloat350(value); }
+    // Supplies the first of the actor's auxiliary animation vectors.
+    virtual COORD3 GetAnimVector320() { return mVec320; }
+    // Supplies the third auxiliary animation vector.
+    virtual COORD3 GetAnimVector338() { return mVec338; }
+    // Supplies the second auxiliary animation vector.
+    virtual COORD3 GetAnimVector32C() { return mVec32C; }
+    // Supplies the chooser with the transform of the player in the scene.
+    virtual const EAGL::Transform* GetChooserTransform() { return GetCachedTransform(); }
+    // Supplies the chooser with the separate pose transform.
+    virtual const EAGL::Transform* GetPoseTransform() { return GetPose()->GetCachedTransform(); }
+    // Returns the animation node's present heading in radians.
+    virtual float GetHeading() { return mNodes618[0]->GetHeading(); }
+    // Supplies the separately owned animation node when one is bound.
+    virtual cLibNode* GetAuxiliaryAnimationNode() { return mNodeAB8; }
+    // Selects the animation node bound to this player at the requested index.
+    virtual cLibNode* GetAnimationNode(int index) { return mNodes618[index]; }
     virtual void OnAnimationEvent(int event, const float* values, int value);
-    virtual void GetChoicePoint0(COORD3* point);
-    virtual void GetChoicePoint1(COORD3* point);
-    virtual void GetChoicePoint2(COORD3* point);
-    virtual void GetChoicePoint3(COORD3* point);
-    virtual int Unk80256EBC();
+    // Gives the chooser the selected slot's first point.
+    virtual void GetChoicePoint0(COORD3* point) { Unk8023ECD4(0, point); }
+    // Gives the chooser the selected slot's second point.
+    virtual void GetChoicePoint1(COORD3* point) { Unk8023ECD4(1, point); }
+    // Gives the chooser the selected slot's third point.
+    virtual void GetChoicePoint2(COORD3* point) { Unk8023ECD4(2, point); }
+    // Gives the chooser the selected slot's fourth point.
+    virtual void GetChoicePoint3(COORD3* point) { Unk8023ECD4(3, point); }
+    // The player supplies no value for this chooser query.
+    virtual int Unk80256EBC() { return 0; }
+    // Keeps the primary animation node in step with the player's pose visibility.
+    virtual void SetNoPose(int noPose)
+    {
+        mNoPose = noPose;
+        mNodes618[0]->SetPosing(noPose ^ 1);
+    }
 
     // Sets the player's state to its starting values; the constructor calls it.
     void Init();
@@ -1636,8 +1718,6 @@ public:
     float GetAlternateRunSpeed();
     float GetRunSpeed();
     float GetScaledRunSpeed(float scale);
-    // How fast the player is moving over the ground now, in inches a second.
-    float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
     COORD3 GetPos93C() const { return mPos93C; }
     COORD3 GetPos948() const { return mPos948; }
     COORD3 GetPos960() const { return mPos960; }
@@ -1646,6 +1726,8 @@ public:
     // Marks the point as unused.
     void ClearPos93C() { mPos93C.y = -1000.0f; }
     void ClearPos948() { mPos948.y = -1000.0f; }
+    // How fast the player is moving over the ground now, in inches a second.
+    float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
     void SetPlayRate(float rate) { mRecord734.SetInUse(kValue09, rate); }
     // Turns the player by an angle a frame, for a number of frames.
     void TurnBy(float angle, int frames) {
@@ -2021,6 +2103,37 @@ public:
     int mIntB74;                // 0xB74 set once a script has shown the pitcher warm up; 0 after Init
     float mFloatB78;            // 0xB78 unknown use: 1 after Init
     int mIntB7C;                // 0xB7C unknown use: not read by matched code
+};
+
+// The tuning record registered under "Throw_Meter". The error curve lives separately.
+class cThrowMeterTunables : public cTunables {
+public:
+    cThrowMeterTunables();
+    virtual ~cThrowMeterTunables() {}
+    virtual void Register();
+    virtual const char* GetName() { return sClassName; }
+    virtual unsigned int GetTypeId() { return 0x4DACE415; }
+    virtual cTunables* Create();
+    // The throw meter has no extra work for this tuning hook.
+    virtual void Slot8() {}
+
+    float GetHighestMeter() { return sHighestMeter; }
+
+private:
+    static const char* sClassName; // the name the game looks the settings up by
+    static float sUnkD600;
+    static float sUnkD604;
+    static float sUnkD608;
+    static float sUnkD60C;
+    static float sUnkD610;
+    static float sUnkD614;
+    static float sUnkD618;
+    static float sUnkD61C;
+    static float sUnkD620;
+    static float sUnkD624;
+    static float sUnkD628;
+    static float sUnkD62C;
+    static float sHighestMeter;    // the most the throw meter counts for
 };
 
 // How many players exist.

@@ -17,9 +17,6 @@
 #include "realcore/realstd/ustr.h"
 #include "unk/audio.h"
 
-// Undoes the choice of a mode when the screens of a new season are left.
-extern "C" void fn_800E4B70(void);
-
 // Remembers the position that was looked at.
 void cFEFDraftPlayer::OnExited() {
     int position = mPositionList->GetIndex();
@@ -240,7 +237,7 @@ void cFEFDraftPlayer::OnDraftAnswer(int choice, cFEMenuScreen* owner) {
 void cFEFDraftPlayer::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
     cFEFDraftPlayer* screen = (cFEFDraftPlayer*)owner;
     if (choice == 1) {
-        fn_800E4B70();
+        StartSeasonDrafts();
         cFEScreenName name;
         screen->mPositionList->SetIndex(screen->mPositionList->GetCount() - 1);
         name = "BACK";

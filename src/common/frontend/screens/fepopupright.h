@@ -18,7 +18,7 @@ public:
     virtual void Draw();
     virtual void Update();
     virtual bool OnBack(int pad);
-    virtual void Unk2C8(bool isDone);
+    virtual void SetClosed(bool closed);
 };
 
 #endif

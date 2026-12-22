@@ -7,11 +7,9 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
 
 #include <string.h>
-
-// Undoes the choice of a mode when the screens of a new season are left.
-extern "C" void fn_800E4B70(void);
 
 // How well a team is liked in its town, from 0 to 1.
 extern "C" float fn_80551A80(unsigned int team, int);
@@ -82,7 +80,7 @@ bool cFEFSplashCs::OnBack(int pad) {
 // The answer to the question OnBack asked.
 void cFEFSplashCs::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
     if (choice) {
-        fn_800E4B70();
+        StartSeasonDrafts();
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, owner);

@@ -33,9 +33,9 @@ bool cFEPopupRight::OnBack(int pad) {
     return false;
 }
 
-// Goes away once the popup is done, else comes up.
-void cFEPopupRight::Unk2C8(bool isDone) {
-    if (isDone) {
+// Goes away, or comes up. The screens under it stay as they are.
+void cFEPopupRight::SetClosed(bool closed) {
+    if (closed) {
         SetEnabled(false);
         SetVisible(false);
     } else {

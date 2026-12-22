@@ -21,7 +21,6 @@
 
 // Another cast of an element, which returns the element itself.
 extern "C" cFEElement* fn_800C806C(cFEElement* element);
-extern "C" const char* fn_800E5F38(int position);
 
 // The day that ages are counted on outside franchise mode: March 29, 2005.
 extern PackedCalendarDate lbl_80691FA0;
@@ -235,7 +234,7 @@ bool cFETradeConfirm::OnPointer(cFEElement* element, int row, int column, int va
 void cFETradeConfirm::Answer(int button) {
     FrontendAudio::Get()->Play(157);
     int answer = 1;
-    Unk2C8(true);
+    SetClosed(true);
     ShowScreensBelow(true);
     switch (button) {
     case 0:
@@ -292,7 +291,7 @@ void cFETradeConfirm::ShowPlayer(unsigned int player, int side, int row, unsigne
     FormatPlayerName(text, player, 3);
     group->Get("PLAYERNAME", true)->AsText()->SetText(text);
     int position = GetPlayerAttribute(0, PLAYERATTRIB_PRIMARY_POSITION, NO_TEAM_SIDE, player);
-    group->Get("POSITION", true)->AsText()->SetText(fn_800E5F38(position));
+    group->Get("POSITION", true)->AsText()->SetText(GetPositionName(position));
     int birthday = GetPlayerAttribute(0, PLAYERATTRIB_BIRTHDAY, NO_TEAM_SIDE, player);
     int today;
     if (cFESettings::Get()->IsFranchise())

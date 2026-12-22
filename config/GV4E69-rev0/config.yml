@@ -101,13 +101,31 @@ add_relocations:
 # after the branches meet; dtk does not follow the register there.
 - source: .text:0x803F13E4
   type: ha
-  target: lbl_806AB158
+  target: gTaskCardExists
 - source: .text:0x803F13F0
   type: ha
-  target: lbl_806AB170
+  target: gTaskCardExists
+  addend: 0x18
 - source: .text:0x803F2074
   type: ha
-  target: lbl_806AB364
+  target: gTaskFind
+# The memory-card dialogs share the end of a case between branches in the same way: the high half of
+# the request's address is loaded on each branch, the low half after they meet.
+- source: .text:0x803F33E4
+  type: ha
+  target: gTaskTrcLoadFile
+- source: .text:0x803F3FE0
+  type: ha
+  target: gTaskTrcSaveFile
+- source: .text:0x803F4074
+  type: ha
+  target: gTaskTrcSaveFile
+- source: .text:0x803F4390
+  type: ha
+  target: gTaskTrcSaveFile
+- source: .text:0x803F4800
+  type: ha
+  target: gTaskTrcDeleteFile
 # Device::RemoveRenderContext loads the high half of gpCurrentContext's address early on its first
 # branch and stores through it at the end; dtk does not follow the register across the branches.
 - source: .text:0x803D80BC
@@ -209,6 +227,21 @@ add_relocations:
 - source: .text:0x80541808
   type: ha
   target: lbl_805FEE74
+# The box score prints a whole number in two branches that load the high half of the "%d" text and share
+# one load of the low half (ShowPitchers); dtk follows only the second.
+- source: .text:0x800E868C
+  type: ha
+  target: lbl_805BC1A8
+# cFEOneTeamScreen::OnNavBar loads the high half of the manager's pointer in two branches that share
+# the code that reads it; dtk follows only the second.
+- source: .text:0x800EBA80
+  type: ha
+  target: _10cFEManager.sManager
+# The rundown in UpdateTask26 works out how far from the base to throw in two branches that share
+# their end: this one loads the high half of 144.0's address and jumps to the code that reads it.
+- source: .text:0x80221638
+  type: ha
+  target: lbl_805D630C
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

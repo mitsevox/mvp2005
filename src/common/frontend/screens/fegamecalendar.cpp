@@ -257,10 +257,10 @@ void cFEGameCalendar::OnEnter() {
     }
     mSimulation = (cFENotifiedSimProg*)cFEManager::Get()->FindScreen("NOTIFIEDSIMPROG");
     mSimulation->SetEndCallback(OnSimulationDone);
-    mSimulation->SetLeaveCallback(OnSeasonPartOver);
+    mSimulation->SetDoneCallback(OnSeasonPartOver);
     mSimulation->SetStopCallback(OnSimulationStopped);
     if (cFESettings::Get()->GetStamp() == FE_STAMP_ROSTER_INVALID)
-        mSimulation->Unk318();
+        mSimulation->ShowRosters();
     if (cSeason::Get()->IsSpringTraining())
         ((cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR"))->LockLeague(true);
 }

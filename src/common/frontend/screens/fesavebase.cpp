@@ -55,7 +55,7 @@ void cFESaveBase::Ask(cTextRecordSource* question) {
     mPopup->SetVisible(true);
     mPopup->Set(this, OnAnswer, MayLeave, question->GetText(), count, -1, 1, choices[0], choices[1],
                 choices[2], 0, 0, count == 0);
-    mPopup->Unk2A0(0);
+    mPopup->SetOpenSound(0);
     mPopup->Open();
     mIsAsking = 1;
 }

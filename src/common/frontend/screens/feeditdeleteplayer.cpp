@@ -135,7 +135,7 @@ void cFEEditDeletePlayer::OnDeleteAnswer(int choice, cFEMenuScreen* owner) {
 void cFEEditDeletePlayer::SayDeleted() {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
     popup->Set(this, IgnoreAnswer, 0, 8173, 1, -1, 1, 9950, 0, 0, 0, 0, false);
-    popup->Unk2A0(0);
+    popup->SetOpenSound(0);
     popup->Open();
 }
 
@@ -148,10 +148,10 @@ void cFEEditDeletePlayer::SetEnabled(bool enabled) {
         mGrid->SetHighlighted(false);
 }
 
-// Lets the box close.
+// Closes the box without a sound.
 void cFEEditDeletePlayer::OnEditWaitOver(cFEMenuScreen* owner) {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Unk2A8(0);
+    popup->SetCloseSound(0);
     popup->EndWait();
 }
 

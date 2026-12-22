@@ -25,9 +25,6 @@
 
 #include <stdio.h>
 
-// How many people came to the club's last home games, on average.
-extern "C" int fn_800E52F8(int games);
-
 // Takes the ledger and the seats of the user's club.
 cFECsPriceList::cFECsPriceList(cOwnerPrices* prices, const char* name, bool visible, bool enabled,
                                int x, int y, int width, int height, int layer)
@@ -242,7 +239,7 @@ void cFECsPriceList::ShowMonth(int item)
         unsigned short money[52];
         sprintf(number, "%d", count);
         group->Get("NUMGAMES", true)->AsText()->SetText(number);
-        sprintf(number, "%d", fn_800E52F8(count));
+        sprintf(number, "%d", GetAverageAttendance(count));
         group->Get("AVGATTEND", true)->AsText()->SetText(number);
         sprintf(number, "%3d%%", mLedger->GetAveragePercentSold(GetAccount(), item, count));
         group->Get("AVGSOLD", true)->AsText()->SetText(number);

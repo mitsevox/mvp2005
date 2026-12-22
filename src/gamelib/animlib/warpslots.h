@@ -2,7 +2,6 @@
 #ifndef GAMELIB_ANIMLIB_WARPSLOTS_H
 #define GAMELIB_ANIMLIB_WARPSLOTS_H
 
-#include "gamelib/animlib/animinfo.h"
 #include "gamelib/animlib/posenode.h"
 
 class cAnimInfo;

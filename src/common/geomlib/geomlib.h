@@ -7,6 +7,12 @@
 
 #include "common/geomlib/geom.h"
 
+// This header's path in the asserts below: with the drive in the game's code, without it in the
+// library's own (geomray.h).
+#ifndef GEOMLIB_PATH
+#define GEOMLIB_PATH "C:/mvp2004/source/common/geomlib/geomlib.h"
+#endif
+
 // The header of a shape file GeomLib loads: "GLIB", version 0x00010100, then the offsets of the
 // file's two tables from the start of the file. Load turns the offsets into pointers.
 struct GeomFileHeader {
@@ -52,7 +58,7 @@ public:
 
     // Takes every record back. They must all have been returned.
     void ResetRecords() {
-#line 206 "/mvp2004/source/common/geomlib/geomlib.h"
+#line 206 GEOMLIB_PATH
         GEOM_ASSERT(mNumUsed == 0);
         mNext = mRecords;
         mNumUsed = 0;

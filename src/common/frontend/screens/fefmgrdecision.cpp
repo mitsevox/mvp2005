@@ -77,7 +77,7 @@ void cFEFMgrDecision::AskFixRoster(int team, int problem) {
     FormatRosterProblem(team, problem, text);
     AppendText(text, lbl_8061977C->GetText(17617));
     mUnk134 = team;
-    mPopup->Unk2A0(1);
+    mPopup->SetOpenSound(1);
     mPopup->Set(this, Unk8046E2A8, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
                 lbl_8061977C->GetText(1000), 0, 0, 0, 0);
     mPopup->Open();
@@ -86,7 +86,7 @@ void cFEFMgrDecision::AskFixRoster(int team, int problem) {
 // Asks one more question before the day begins. Both answers go on with it; the first also turns an
 // option of the saved game off.
 void cFEFMgrDecision::AskBeforeDay() {
-    mPopup->Unk2A0(0);
+    mPopup->SetOpenSound(0);
     mPopup->Set(this, Unk8046E354, 0, 19790, 2, -1, 1, 1000, 1001, 0, 0, 0, 0);
     mPopup->Open();
 }
@@ -94,7 +94,7 @@ void cFEFMgrDecision::AskBeforeDay() {
 // Asks what to do about the rosters before the day begins: leave them to the user, or have the
 // computer set them.
 void cFEFMgrDecision::AskRosters() {
-    mPopup->Unk2A0(0);
+    mPopup->SetOpenSound(0);
     mPopup->Set(this, Unk8046E39C, 0, 23752, 3, -1, 1, 1000, 1001, 19878, 0, 0, 0);
     mPopup->Open();
 }
@@ -125,28 +125,28 @@ void cFEFMgrDecision::AskToQuit() {
     } else if (cFESettings::Get()->IsOwner()) {
         textId = 22336;
     }
-    mPopup->Unk2A0(1);
+    mPopup->SetOpenSound(1);
     mPopup->Set(this, Unk8046EC60, MayNotLeave, textId, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
     mPopup->Open();
 }
 
 // Asks whether to simulate the playoffs.
 void cFEFMgrDecision::AskSimulatePlayoffs() {
-    mPopup->Unk2A0(1);
+    mPopup->SetOpenSound(1);
     mPopup->Set(this, Unk8046EFB8, 0, 14610, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
     mPopup->Open();
 }
 
 // Asks whether to go on once the regular season is over.
 void cFEFMgrDecision::AskEndSeason() {
-    mPopup->Unk2A0(1);
+    mPopup->SetOpenSound(1);
     mPopup->Set(this, Unk8046ED34, 0, 14802, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
     mPopup->Open();
 }
 
 // The same once the playoffs are over.
 void cFEFMgrDecision::AskEndPlayoffs() {
-    mPopup->Unk2A0(1);
+    mPopup->SetOpenSound(1);
     mPopup->Set(this, Unk8046ED34, 0, 14791, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
     mPopup->Open();
 }
@@ -196,7 +196,7 @@ void cFEFMgrDecision::FindPopups() {
     mSimulation = (cFESimProgress*)cFEManager::Get()->FindScreen("SIMPROGRESS");
     mSimulation->SetEndCallback(OnSimulationDone);
     mPopup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    mPopup->Unk2A0(0);
+    mPopup->SetOpenSound(0);
 }
 
 // The simulation is over: goes on unless it was started with the value 0, and to the end of the

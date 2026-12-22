@@ -114,10 +114,10 @@ void cFEPopup::ChooseSelected() {
 // Closes the box if its owner lets it go without an answer.
 bool cFEPopup::OnBack(int pad) {
     if (IsPadAllowed(pad) && mKind != KIND_WAIT && Leave()) {
-        if (!mSkipSound && Unk2D8())
+        if (!mSkipSound && HasCloseSound())
             FrontendAudio::Get()->Play(160);
         mSkipSound = 0;
-        Unk2C8(true);
+        SetClosed(true);
     }
     return true;
 }
@@ -125,8 +125,8 @@ bool cFEPopup::OnBack(int pad) {
 // Hides the box and hands the owner the answer.
 void cFEPopup::Choose(int choice, int pad) {
     mAnswerPad = pad;
-    Unk2C8(true);
-    if (!mSkipSound && Unk2D8())
+    SetClosed(true);
+    if (!mSkipSound && HasCloseSound())
         FrontendAudio::Get()->Play(157);
     mSkipSound = 0;
     mCallback(choice, mOwner);
@@ -331,10 +331,10 @@ void cFEPopup::ShowTexts() {
 // Shows the box with its first line selected.
 void cFEPopup::Open() {
     ReadPadBackendWord();
-    if (!mSkipSound && Unk2D0())
+    if (!mSkipSound && HasOpenSound())
         FrontendAudio::Get()->Play(157);
     mSkipSound = 0;
-    Unk2C8(false);
+    SetClosed(false);
     if (Find("ART", true))
         Get("FRAME", true)->AsFrame()->SetHighlighted(true);
     cFEGridGroup* grid = Get("GRID", true)->AsGridGroup();

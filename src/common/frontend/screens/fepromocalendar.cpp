@@ -12,13 +12,9 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feutil.h"
 
 #include <string.h>
-
-extern "C" {
-// Fills the bar on the right with the details of a game of the team.
-void fn_800E5404(cFEGroup* bar, int game, unsigned int team);
-}
 
 // Gives the square its elements, and finds what all squares share.
 void cFEPromoCalendarCell::SetElements(cFEGroup* group, cFEButton* highlight) {
@@ -95,7 +91,7 @@ int cFEPromoCalendarCell::CheckKind(int game) {
 // Shows the details of the game, and the button when a promotion can be booked for it.
 void cFEPromoCalendarCell::OnSelected() {
     cFECalendarCell::OnSelected();
-    fn_800E5404(sDetails, GetShownGame(), sTeam);
+    ::ShowHomeGame(sDetails, GetShownGame(), sTeam);
     if (CanBook())
         sNavBar->Add(0, 16, -1);
     else
@@ -118,7 +114,7 @@ bool cFEPromoCalendarCell::CanBook() {
 
 // Shows the details of the other game of a doubleheader.
 void cFEPromoCalendarCell::OnGameChanged() {
-    fn_800E5404(sDetails, GetShownGame(), sTeam);
+    ::ShowHomeGame(sDetails, GetShownGame(), sTeam);
 }
 
 // Turns the menus to the major league club until the screen is gone.

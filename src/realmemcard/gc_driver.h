@@ -45,21 +45,21 @@ struct BannerInfo {
 class FileInfo {
 public:
     FileInfo()
-        : mName(0), mSize(0), mUnk08(0), mTitle(0), mTitleLength(0), mComment(0), mCommentLength(0), mIcon(0),
-          mBanner(0), mUnk24(0), mUnk28(0), mUnk2C(0) {}
+        : mName(0), mSize(0), mGameTitle(0), mTitle(0), mTitleLength(0), mComment(0), mCommentLength(0), mIcon(0),
+          mBanner(0), mTypeText(0), mNameText(0), mGameAddsSizes(false) {}
 
     char* mName;
     unsigned int mSize;
-    int mUnk08; // Role of the word before the title is unresolved.
+    const unsigned short* mGameTitle; // The game, the kind of save and its name, for the dialogs.
     char* mTitle; // The two lines that the GameCube's card menu shows for the save.
     int mTitleLength;
     char* mComment;
     int mCommentLength;
     IconInfo* mIcon;
     BannerInfo* mBanner;
-    int mUnk24; // Roles of the three words after the banner pointer are unresolved.
-    int mUnk28;
-    int mUnk2C;
+    const unsigned short* mTypeText;
+    const unsigned short* mNameText;
+    bool mGameAddsSizes; // The game itself adds the sizes to the text of a full card.
 };
 
 enum FileOpenMode {
@@ -240,7 +240,7 @@ public:
 
 }
 
-extern Realmc::ThreadInterface* lbl_806EEA34;
+extern Realmc::ThreadInterface* gWorkerThread;
 extern int lbl_806EEA80;
 extern int lbl_806EEA84;
 extern int lbl_806EEA88;
