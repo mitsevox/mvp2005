@@ -70,7 +70,7 @@ void Device::RemoveRenderContext(RenderContextBase* renderContext) {
 }
 
 // The current screen.
-RenderContext* Device::GetCurrentRenderContext() {
+RenderContext* Device::GetCurrentRenderContext() const {
     return DevicePrivate::gpCurrentRenderContext;
 }
 
@@ -80,7 +80,7 @@ TextureRenderContext* Device::GetCurrentTextureRenderContext() {
 }
 
 // The target being drawn into: the current texture target if there is one, else the screen.
-RenderContextBase* Device::GetCurrentContext() {
+RenderContextBase* Device::GetCurrentContext() const {
     return DevicePrivate::gpCurrentContext;
 }
 
@@ -100,17 +100,17 @@ void DevicePrivate::SetCurrentTextureRenderContext(TextureRenderContext* texture
 }
 
 // Lets the game supply the function EAGL allocates its memory with.
-void Device::SetMallocFunction(void* (*mallocFunction)(unsigned int size, const char* msg)) {
-    EAGLMalloc = mallocFunction;
+void Device::SetNewOverride(void* (*newOverride)(unsigned int size, const char* msg)) {
+    EAGLMalloc = newOverride;
 }
 
 // Lets the game supply the function EAGL frees its memory with.
-void Device::SetFreeFunction(void (*freeFunction)(void* ptr, unsigned int size)) {
-    EAGLFree = freeFunction;
+void Device::SetDeleteOverride(void (*deleteOverride)(void* ptr, unsigned int size)) {
+    EAGLFree = deleteOverride;
 }
 
 // The device made last.
-Device* Device::GetCurrentDevice() {
+Device* Device::Get() {
     return DevicePrivate::gpCurrentDevice;
 }
 

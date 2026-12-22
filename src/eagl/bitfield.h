@@ -13,8 +13,8 @@ public:
     unsigned char mBits[1];  // 0x2; the allocation holds (mNumBits + 7) / 8 bytes here
 
     bool GetBit(int bit) const;
-    int GetSizeInBytes() const;
-    static int GetSizeInBytes(int numBits);
+    int GetMemoryImageSize() const;
+    static int GetMemoryImageSize(int numBits);
 };
 
 } // namespace EAGLInternal

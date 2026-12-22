@@ -192,7 +192,7 @@ bool GeoPrimState::SetTransparencyMethod(TransparencyMethod method) {
 }
 
 // Rejects the common chroma-key colour setting on GX.
-bool GeoPrimState::SetChromaColour(const Colour&) { return false; }
+bool GeoPrimState::SetChromaColour(Colour) { return false; }
 
 // Gives primitives the default modes before their properties are applied.
 GeoPrimStateExtension::GeoPrimStateExtension() {
