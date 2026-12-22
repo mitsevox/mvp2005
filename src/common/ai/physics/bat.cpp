@@ -114,7 +114,7 @@ void cBatMotion::Update()
         AddGravity(&mPose);
 }
 
-// Advances the swept-contact pose and keeps its angle in the signed half-turn range.
+// Moves the bat on by some seconds, and keeps its angle within half a turn.
 void cBatMotion::AdvancePose(cBatMotionPose* pose, float time)
 {
     AddTo(pose->mPosition, Scale(pose->mVelocity, time));
@@ -122,7 +122,7 @@ void cBatMotion::AdvancePose(cBatMotionPose* pose, float time)
     pose->mAngle = AngleBetween(pose->mAngle, 0.0f);
 }
 
-// Moves each local sample point into the bat's current position and orientation.
+// Where the points of the bat are in a pose.
 void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results)
 {
     EAGL::Transform transform;
@@ -154,7 +154,7 @@ int cBatMotion::FindContacts(const COORD3* from, const COORD3* to, int* count, B
     return *count > 0;
 }
 
-// Orders sampled contacts so the earliest contact time is first.
+// Orders contacts by time, for qsort.
 int CompareBatContactTimes(const void* left, const void* right)
 {
     const BatContact* first = (const BatContact*)left;
@@ -323,13 +323,13 @@ void cBatActor::Init()
     mHistory.Reset();
 }
 
-// Restarts this bat when the scene is reset.
+// Puts the bat back when the scene is reset.
 void cBatActor::Reset()
 {
     Init();
 }
 
-// A holder supplies the bat's pose until it is detached.
+// Puts the bat in a player's hands; 0 takes it out of them.
 void cBatActor::AttachToPlayer(cPlayer* player)
 {
     if (player != 0)
@@ -567,7 +567,7 @@ void cBatActor::BounceEnd(const COORD4* from, const COORD4* fromOther, const COO
     }
 }
 
-// Turns the two contact points around the bat's pivot by one frame of its spin.
+// Turns the two ends of the bat around its balance point by one frame of its spin.
 void cBatActor::RotateContactPoints(const COORD4* pivot, COORD4* first, COORD4* second)
 {
     const COORD3& spin = mSpin;
@@ -585,7 +585,7 @@ void cBatActor::RotateContactPoints(const COORD4* pivot, COORD4* first, COORD4* 
 
 void ExtractBatRotation(const MATRIX4* matrix, cQuat* rotation);
 
-// Takes the rotation of the bat's local axis and its location from the pose transform.
+// The bat's place and turn in a transform.
 void ExtractBatPose(const MATRIX4* matrix, cQuat* rotation, COORD3* position)
 {
     ExtractBatRotation(matrix, rotation);
@@ -725,7 +725,7 @@ void cBatActor::Draw()
     cAnimActor::Update();
 }
 
-// Records the track streams and blend weight in the animation base.
+// Takes the two poses that a layer's pose lies between.
 void cBatActor::SetTrack(int track, const unsigned int* from, const unsigned int* to,
                          float weight)
 {
@@ -768,14 +768,14 @@ void cBatActor::ApplyTrack(int track)
         mDrawnPlayer = scene->GetRosterPlayer(side, player);
 }
 
-// Clearing a track also marks the bat as having no pose.
+// Clears one layer's pose, so that the bat does not show there.
 void cBatActor::ClearTrack(int track)
 {
     ResetTrack(track);
     SetNoPose(1);
 }
 
-// Saves the bat kind and the holder's roster identity with the animation pose.
+// Writes which bat it is and who holds it, after the base pose.
 int cBatActor::SavePose(unsigned int** stream)
 {
     if (!mModelNoPose) {
@@ -801,55 +801,55 @@ cBatPhysicsActor::~cBatPhysicsActor()
 {
 }
 
-// Stores the word the scene clears at reset.
+// Sets the word that the scene clears when it is reset.
 void cBatPhysicsActor::SetResetWord(int value)
 {
     mUnk404 = value;
 }
 
-// Stores model-pose availability for the motion actor.
+// Shows or hides the bat.
 void cBatPhysicsActor::SetModelNoPose(int noPose)
 {
     mModelNoPose = noPose;
 }
 
-// Advances the bat's motion before rendering the resulting pose.
+// Moves the bat by one frame and puts the actor where the bat is.
 void cBatPhysicsActor::ClientSlot5()
 {
     cBatMotion::Update();
 }
 
-// Clears the motion actor's reset word when the scene resets.
+// Puts the bat back when the scene is reset.
 void cBatPhysicsActor::Reset()
 {
     SetResetWord(0);
 }
 
-// The physics actor's update slot has no additional animation work.
+// The bat is not drawn from here.
 void cBatPhysicsActor::Update()
 {
 }
 
-// Records the track streams and blend weight in the animation base.
+// Takes the two poses that a layer's pose lies between.
 void cBatPhysicsActor::SetTrack(int track, const unsigned int* from, const unsigned int* to,
                                 float weight)
 {
     cAnimActor::SetTrack(track, from, to, weight);
 }
 
-// The motion actor does not take its pose from an animation track.
+// The bat's motion does not come from recorded poses.
 void cBatPhysicsActor::ApplyTrack(int)
 {
 }
 
-// Clearing a track also marks the motion actor as having no pose.
+// Clears one layer's pose, so that the bat does not show there.
 void cBatPhysicsActor::ClearTrack(int track)
 {
     ResetTrack(track);
     SetNoPose(1);
 }
 
-// The motion actor writes no pose to the animation stream.
+// Nothing of this bat is recorded.
 int cBatPhysicsActor::SavePose(unsigned int**)
 {
     return 0;

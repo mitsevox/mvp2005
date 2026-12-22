@@ -286,7 +286,7 @@ void cBallActor::LoadSceneTuning()
     mTrailStrength = 0.0f;
 }
 
-// Advances motion one frame through the animation client's update slot.
+// Moves the ball by one frame.
 void cBallActor::ClientSlot5()
 {
     Advance(0, 1.0f / 60.0f);
@@ -491,19 +491,19 @@ float cBallActor::DrawPath(int isTrail)
     return glow;
 }
 
-// Stores the float supplied by the pitcher AI.
+// How strongly the trail of a pitch shows.
 void cBallActor::SetTrailStrength(float value)
 {
     mTrailStrength = value;
 }
 
-// Returns the integer setting at +0x4B4.
+// How many points of the path the trail covers.
 int cBallActor::GetTrailLength()
 {
     return mTrailLength;
 }
 
-// Stores the integer setting at +0x4B4.
+// How many points of the path to draw as a trail.
 void cBallActor::SetTrailLength(int value)
 {
     mTrailLength = value;
@@ -568,7 +568,7 @@ int cBallActor::GetDefaultTrailLength()
     return length;
 }
 
-// Checks the four rating codes singled out by the ball's pitcher adjustment.
+// Whether the pitcher's rating is one of the four that the ball's own adjustment is for.
 bool cBallActor::HasPitcherRatingKind()
 {
     int code = mScene->GetPlayer(kSlotPitcher)->cPlayerRatings::Get(0);
@@ -577,7 +577,7 @@ bool cBallActor::HasPitcherRatingKind()
     return false;
 }
 
-// Returns the stored vector at +0xC04.
+// How far the path that is shown lies from the one the ball flies.
 COORD3 cBallActor::GetPathOffset()
 {
     return mPathOffset;
@@ -652,7 +652,7 @@ void cBallActor::SetLooseInHand(float seconds)
 
 void cBallActor::Slot11() {}
 
-// Clears the holder when the animated model is set to have no pose.
+// A ball that is not shown is in nobody's hand.
 void cBallActor::SetModelNoPose(int noPose)
 {
     mModelNoPose = noPose;
@@ -752,7 +752,7 @@ void cBallActor::HoldInBareHand(cPlayer* player, float seconds)
     }
 }
 
-// Uses the held position or samples the predicted path after the given offset.
+// Where the ball will be some seconds from now.
 COORD3 cBallActor::GetPositionAfter(float time)
 {
     if (mAttachedPlayer != 0)
@@ -761,7 +761,7 @@ COORD3 cBallActor::GetPositionAfter(float time)
     return mFlight->SamplePosition(time);
 }
 
-// While held, the ball has no free-flight velocity.
+// How it will move then. A ball in a hand does not.
 COORD3 cBallActor::GetVelocityAfter(float time)
 {
     if (mAttachedPlayer != 0)
@@ -770,7 +770,7 @@ COORD3 cBallActor::GetVelocityAfter(float time)
     return mFlight->SampleVelocity(time);
 }
 
-// The held ball uses its saved pose state instead of looking forward along the flight model.
+// What state it will be in then.
 int cBallActor::GetPoseStateAtOffset(float time)
 {
     if (mAttachedPlayer)
@@ -856,7 +856,7 @@ void cBallActor::RecordPitchPath()
     }
 }
 
-// Returns the final stored entry's scalar with the actor's offset, or -1 without a track.
+// The scene time at which the kept path of the pitch ends, or -1 when none is kept.
 float cBallActor::GetPathEndTime()
 {
     if (mPitchPath == 0)
@@ -893,8 +893,6 @@ void cBallActor::Init()
     mBareHandPlayer = 0;
     mBareHandUntil = 0.0f;
     mPathOffset = gZeroCoord3;
-    mLastAction = BALL_HELD;
-    mPitch = 15;
     mPathOffsetUntil = 0.0f;
     mSwingRange.x = 0.0f;
     mSwingRange.y = 0.0f;
@@ -902,6 +900,8 @@ void cBallActor::Init()
     mReleaseTime = 0.0f;
     mPoseState = 0;
     mAction = BALL_HELD;
+    mLastAction = BALL_HELD;
+    mPitch = 15;
     mPitchTarget = gZeroCoord3;
     mZonePoint = gZeroCoord2;
     mPlateSpeed = 0.0f;
@@ -950,12 +950,11 @@ void cBallActor::Init()
     ClearPlayback();
 }
 
-// Detaches the ball and clears the state used by its current prediction.
+// Lets go of the ball and forgets where it was going.
 void cBallActor::ResetPrediction()
 {
     mFlightTime = 0.0f;
     AttachToPlayer(0);
-    mUnk4E0 = 0;
     mBareHandPlayer = 0;
     mBareHandUntil = 0.0f;
     mReceiver = 0;
@@ -963,11 +962,11 @@ void cBallActor::ResetPrediction()
     mThrowTime = 0.0f;
     mReleaseSpeed = 0.0f;
     mThrowTimeKnown = 0;
-    mHitDistance = 0;
+    mUnk4E0 = mHitDistance = 0;
     mFlags &= 0xC9FFFFFFu;
 }
 
-// Time left in the flight model, held at zero once it has elapsed.
+// How long the ball still has until it comes down or arrives.
 float cBallActor::GetRemainingTime()
 {
     float remaining = mFlight->mEndTime - mFlightTime;
@@ -1017,7 +1016,7 @@ cBallPrediction cBallActor::Launch(const COORD3& from, const COORD3& target, con
     return prediction;
 }
 
-// Adjusts a prediction interval relative to the ball's current time.
+// Bends the path between two times from now.
 void cBallActor::BendPath(float start, float end, float limit, const COORD3& point, int mode)
 {
     if (limit > 0.0f)
@@ -1040,7 +1039,7 @@ void cBallActor::Deflect(int isDeflected, const COORD3& velocity, const COORD3& 
     Launch(position, gZeroCoord3, velocity, spin, mAction, 1);
 }
 
-// Identifies the pitch group the pitch-target code handles together.
+// Whether the pitch belongs to the group that the pitch target code handles together.
 bool Unk8018AA44(int pitch)
 {
     return pitch == 1 || pitch == 2 || pitch == 4 || pitch == 3 || pitch == 5 ||
@@ -1068,41 +1067,41 @@ bool cBallActor::CheckFoul()
                       speed > 10.0f * 17.6;
         bool isDriven = isWide && elevation > -60.0f * 0.017453294f &&
                         elevation < 60.0f * 0.017453294f;
-        if (isDriven || mFlagBits.mHitBatter)
+        if (isDriven || mFlagBits.mHitBatter) {
             isFoul = true;
-        else {
-        int kinds[] = { FLIGHT_STOPPED, FLIGHT_BOUNCE, FLIGHT_GROUND, FLIGHT_BALLPARK,
-                        FLIGHT_FIRST_BOUNCE, FLIGHT_CAUGHT_UP };
-        for (int i = 0; i < 6; i++) {
-            float now = mFlightTime;
-            float time = FindNextEventTime(0.0f, kinds[i]);
-            if (time > 0.0f) {
-                float ahead = time - now;
-                COORD3 position = GetPositionAfter(ahead);
-                const float nearHome = 1680.0f;
-                const float nearLimit = -48.0f;
-                const float farLimit = -240.0f;
-                float distance = FlatLengthSquared(Subtract(position, GetBasePosition(3)));
-                float limit = farLimit;
-                if (distance < nearHome)
-                    limit = nearLimit;
-                isFoul = position.x < limit || position.z < limit;
-                if (isFoul)
-                    break;
+        } else {
+            int kinds[] = { FLIGHT_STOPPED, FLIGHT_BOUNCE, FLIGHT_GROUND, FLIGHT_BALLPARK,
+                            FLIGHT_FIRST_BOUNCE, FLIGHT_CAUGHT_UP };
+            for (int i = 0; i < 6; i++) {
+                float now = mFlightTime;
+                float time = FindNextEventTime(0.0f, kinds[i]);
+                if (time > 0.0f) {
+                    float ahead = time - now;
+                    COORD3 position = GetPositionAfter(ahead);
+                    const float nearHome = 1680.0f;
+                    const float nearLimit = -48.0f;
+                    const float farLimit = -240.0f;
+                    float distance = FlatLengthSquared(Subtract(position, GetBasePosition(3)));
+                    float limit = farLimit;
+                    if (distance < nearHome)
+                        limit = nearLimit;
+                    isFoul = position.x < limit || position.z < limit;
+                    if (isFoul)
+                        break;
+                }
             }
-        }
         }
     }
     return isFoul;
 }
 
-// Returns the saved state flag in bit 21.
+// Whether the hit ball lands foul, as CheckFoul found.
 bool cBallActor::IsFoul()
 {
     return (mFlags >> 21) & 1;
 }
 
-// State 1 and exits from state 1 to state 4 are subject to an extra test in scene mode 0.
+// Only a hit in a game, or a ball that got loose after one, can be out of everybody's reach.
 bool cBallActor::IsPlayable()
 {
     if (!(mAction == 1 || (mAction == 4 && mLastAction == 1)))
@@ -1289,7 +1288,7 @@ bool cBallActor::CheckHomeRun()
     return isHomeRun;
 }
 
-// Returns the saved state flag in bit 22.
+// Whether the hit ball leaves the ballpark, as CheckHomeRun found.
 bool cBallActor::IsHomeRun()
 {
     return (mFlags >> 22) & 1;
@@ -1448,7 +1447,7 @@ void cBallActor::LaunchDebugBall(const COORD3& from, const COORD3& velocity, con
     Launch(from, gZeroCoord3, velocity, spin, BALL_HIT, 0);
 }
 
-// Supplies the stored launch angles in radians and launch speed.
+// The angles and the speed that the ball left the bat with.
 void cBallActor::GetLaunchParameters(float& azimuth, float& elevation, float& speed)
 {
     azimuth = mLaunchAzimuth;
@@ -1456,43 +1455,43 @@ void cBallActor::GetLaunchParameters(float& azimuth, float& elevation, float& sp
     speed = mLaunchSpeed;
 }
 
-// Finds the first kind-3 event on the current predicted path.
+// When the ball first comes down, along its path. -1 when it does not, as for the next three.
 float cBallActor::GetFirstBounceTime()
 {
     return mFlight->FindNextEventTime(0.0f, 3);
 }
 
-// Finds the first kind-6 event on the current predicted path.
+// When it first comes down past ten feet.
 float cBallActor::GetFallBelowTenFeetTime()
 {
     return mFlight->FindNextEventTime(0.0f, 6);
 }
 
-// Finds the first kind-11 event on the current predicted path.
+// When it first hits the ground.
 float cBallActor::GetFirstGroundTime()
 {
     return mFlight->FindNextEventTime(0.0f, 11);
 }
 
-// Finds the first kind-10 event on the current predicted path.
+// When it first hits something in the ballpark other than the ground.
 float cBallActor::GetFirstWallTime()
 {
     return mFlight->FindNextEventTime(0.0f, 10);
 }
 
-// Queries kind 3 from the beginning of the prediction.
+// How long the ball stays in the air before it first comes down.
 float cBallActor::GetHangTime()
 {
     return mFlight->FindNextEventTime(0.0f, 3);
 }
 
-// Returns the first scalar in the flight model's auxiliary record.
+// How high a hit goes.
 float cBallActor::GetPeakHeight()
 {
     return mFlight->mPrediction.mOutcome.mPeakHeight;
 }
 
-// Time from the ball to the first kind-6 event, preserving a nonpositive result.
+// How long until the ball comes down past ten feet, or not above 0 when that is over.
 float cBallActor::GetRemainingEvent6Time()
 {
     float eventTime = mFlight->FindNextEventTime(0.0f, 6);
@@ -1501,7 +1500,7 @@ float cBallActor::GetRemainingEvent6Time()
     return eventTime;
 }
 
-// Time from the ball to the first kind-7 event, preserving a nonpositive result.
+// The same for six feet, before the first bounce.
 float cBallActor::GetRemainingEvent7Time()
 {
     float eventTime = mFlight->FindNextEventTime(0.0f, 7);
@@ -1510,7 +1509,7 @@ float cBallActor::GetRemainingEvent7Time()
     return eventTime;
 }
 
-// Time from the ball to the first kind-8 event, preserving a nonpositive result.
+// The same for ten feet after any bounce.
 float cBallActor::GetRemainingEvent8Time()
 {
     float eventTime = mFlight->FindNextEventTime(0.0f, 8);
@@ -1519,7 +1518,7 @@ float cBallActor::GetRemainingEvent8Time()
     return eventTime;
 }
 
-// Time from the ball to the first kind-9 event, preserving a nonpositive result.
+// The same for five feet after any bounce.
 float cBallActor::GetRemainingEvent9Time()
 {
     float eventTime = mFlight->FindNextEventTime(0.0f, 9);
@@ -1534,7 +1533,7 @@ const cBallFlightEntry* cBallActor::FindNextEvent(float time)
     return mFlight->FindNextEvent(time);
 }
 
-// Finds the next time of the requested kind on the predicted path.
+// When the ball next has an event of this kind on its path.
 float cBallActor::FindNextEventTime(float time, int kind)
 {
     return mFlight->FindNextEventTime(time, kind);
@@ -1546,7 +1545,7 @@ const cBallFlightEntry* cBallActor::FindPreviousEvent(float time)
     return mFlight->FindPreviousEvent(time);
 }
 
-// Selects one of nine zones, mirroring the horizontal coordinate when requested.
+// Which of the nine parts of the strike zone the pitch is aimed at. flip mirrors left and right.
 int cBallActor::GetZoneIndex(int flip, const COORD2* point)
 {
     int zone[] = {1, 0, 2, 4, 3, 5, 7, 6, 8};
@@ -1571,7 +1570,7 @@ int cBallActor::GetZoneIndex(int flip, const COORD2* point)
     return zone[row * 3 + column];
 }
 
-// Whether the stored two-dimensional location falls in one of four selected zones.
+// Whether the pitch is aimed at a corner of the strike zone.
 bool cBallActor::IsInZoneCorner()
 {
     int zone = GetZoneIndex(0, 0);
@@ -1594,7 +1593,7 @@ COORD3 cBallActor::GetPlatePoint(const COORD2& zonePoint)
     return point;
 }
 
-// The per-step call before attachment handling has no work in this build.
+// Does nothing in this build. Every step of the ball calls it first.
 void cBallActor::Unk8018D254()
 {
 }
@@ -1608,7 +1607,7 @@ void cBallActor::BreakLoose()
     RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_LOOSE, 0, 0, 0);
 }
 
-// Selects the earliest positive time among the five event kinds of interest.
+// The first of five kinds of events that the ball still has ahead of it, and when that is.
 float cBallActor::GetFirstSelectedEventTime(int* kind)
 {
     float earliest = -1.0f;
@@ -1921,7 +1920,7 @@ void cBallActor::CheckIvyDouble()
     }
 }
 
-// Dispatches play events for the scene's active ball while its event flag is set.
+// Tests what the ball of the play may have met in the frame it just moved.
 void cBallActor::UpdatePrimaryBallEvents()
 {
     cBallActor* ball = mScene->mBall;
@@ -1969,7 +1968,7 @@ void cBallActor::CheckMiniGameTargets()
     }
 }
 
-// Runs the ball update for scene mode 7 only.
+// The batting mini game has things that move in its ballpark.
 void cBallActor::UpdateMiniGame()
 {
     if (mScene->mMode == 7)
@@ -1996,7 +1995,8 @@ int cBallActor::TryDeflection(const COORD3& from, const COORD3& to)
     return 0;
 }
 
-// Checks the last frame for a deflection and splits the path at a recorded flight event.
+// Tests the last frame for something that moves in the ballpark, in two parts when an event of the
+// path lies in it.
 void cBallActor::CheckFlightDeflection()
 {
     if (mAction == 1 && mScene->mMode == 0) {
@@ -2066,7 +2066,7 @@ void cBallActor::CheckHitBatter()
     }
 }
 
-// Maps a collision surface kind to the ball's saved surface group.
+// Which part of the body a surface of a player's model belongs to.
 int cBallActor::GetSurfaceGroup(int kind)
 {
     int group = 2;
@@ -2274,7 +2274,7 @@ bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreG
     return false;
 }
 
-// Consults the scene before updating a secondary ball in normal play.
+// In a game, a ball other than the one in play does not move unless the scene lets it.
 bool cBallActor::ShouldUpdateBall()
 {
     cTPScene* scene = mScene;
@@ -2482,7 +2482,8 @@ void cBallActor::ApplyTrack(int track)
     }
 }
 
-// Saves the holder, pending player and threshold state after the base animation pose.
+// Writes who holds the ball, who has it in the bare hand and whether it is loose there, after the
+// base pose.
 int cBallActor::SavePose(unsigned int** stream)
 {
     if (mModelNoPose != 0)
@@ -2498,7 +2499,7 @@ int cBallActor::SavePose(unsigned int** stream)
     return 1;
 }
 
-// Clears the animation track and disables its pose before clearing the ball's track state.
+// Clears one layer's pose, so that the ball does not show there.
 void cBallActor::ClearTrack(int track)
 {
     ResetTrack(track);
@@ -2506,19 +2507,19 @@ void cBallActor::ClearTrack(int track)
     mDrawingPlayer = 0;
 }
 
-// Stores the integer supplied by the pitcher AI.
+// Which pitch the pitcher throws.
 void cBallActor::SetPitch(int value)
 {
     mPitch = value;
 }
 
-// Returns the stored scalar read by batter and animation code.
+// How long the pitch takes to reach the plate, in seconds.
 float cBallActor::GetPlateTime()
 {
     return mPlateTime;
 }
 
-// Queries the predicted path for a plane crossing and writes the point and time.
+// Where and when the path goes through a plane.
 int cBallActor::FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time)
 {
     return mFlight->FindPlaneCrossing(plane, position, time);
@@ -2596,13 +2597,13 @@ float cBallActor::FindNearestTime(const COORD3& point, COORD3* meeting, float fr
     return nearest;
 }
 
-// Clears the secondary state word on the ball reset path.
+// Forgets the samples kept for the replay.
 void cBallActor::ClearPlayback()
 {
     mPlaybackSampleCount = 0;
 }
 
-// Writing a sample discards any later samples for the same playback track.
+// Keeps where the ball is for the replay. Samples of a later time are dropped.
 void cBallActor::RecordPlaybackSample(COORD3 position, float time, COORD3 flightPosition,
                                       int mode, int flag)
 {
@@ -2624,7 +2625,8 @@ void cBallActor::RecordPlaybackSample(COORD3 position, float time, COORD3 flight
     }
 }
 
-// Brackets playback time with samples whose mode is set and finds their blend weights.
+// Finds the samples on both sides of a time and how far it is between them, and the same for the
+// samples whose mode is not 0.
 int cBallActor::FindPlaybackSamples(float time, int* fromMarked, int* from, int* to,
                                    float* markedBlend, float* blend)
 {
@@ -2644,14 +2646,14 @@ int cBallActor::FindPlaybackSamples(float time, int* fromMarked, int* from, int*
                 continue;
 
             *to = i;
-            float markedTime = mPlaybackSamples[*fromMarked].mTime;
-            *markedBlend = (time - markedTime) / (sampleTime - markedTime);
+            *markedBlend = (time - mPlaybackSamples[*fromMarked].mTime) /
+                           (sampleTime - mPlaybackSamples[*fromMarked].mTime);
             *markedBlend = *markedBlend > 1.0f ? 1.0f
                          : *markedBlend >= 0.0f ? *markedBlend : 0.0f;
 
             if (*from == *to - 1) {
-                float previousTime = mPlaybackSamples[*from].mTime;
-                *blend = (time - previousTime) / (sampleTime - previousTime);
+                *blend = (time - mPlaybackSamples[*from].mTime) /
+                         (sampleTime - mPlaybackSamples[*from].mTime);
                 *blend = *blend > 1.0f ? 1.0f : *blend >= 0.0f ? *blend : 0.0f;
             } else {
                 *blend = 0.0f;
@@ -2768,7 +2770,7 @@ void cBallState::Reset(cBallFlight* flight)
     mFinished = 0;
 }
 
-// Finds the first entry at or after the requested time.
+// The first event at a time or after it.
 const cBallFlightEntry* cBallState::FindNextEvent(float time)
 {
     if (mEntries == 0)
@@ -2780,7 +2782,7 @@ const cBallFlightEntry* cBallState::FindNextEvent(float time)
     return 0;
 }
 
-// The next timestamp matching the requested category, or -1 when none qualifies.
+// When the next event of this kind is, or -1 without one.
 float cBallState::FindNextEventTime(int kind, float time)
 {
     if (mEntries == 0)
@@ -2792,7 +2794,7 @@ float cBallState::FindNextEventTime(int kind, float time)
     return -1.0f;
 }
 
-// Finds the latest chronological entry strictly before the requested time.
+// The last event before a time.
 const cBallFlightEntry* cBallState::FindPreviousEvent(float time)
 {
     if (mEntries == 0)
@@ -2825,10 +2827,8 @@ int BounceInRings(float time, int action, int state, int& isRolling, COORD3& vel
     if (action == BALL_HIT) {
         float distance = 0.0f;
         int nearest = 0;
-        if (state != BALL_IN_AIR || surface != SURFACE_GROUND)
-            return 0;
         int i;
-        {
+        if (state == BALL_IN_AIR && surface == SURFACE_GROUND) {
             float distances[3];
             for (i = 0; i < 3; i++)
                 distances[i] = FlatDistance(position, gHitTargetPlaces[i]);
@@ -2837,6 +2837,8 @@ int BounceInRings(float time, int action, int state, int& isRolling, COORD3& vel
                     nearest = i;
             }
             distance = distances[nearest];
+        } else {
+            return 0;
         }
         int ring = 4;
         for (i = 3; i >= 0; i--) {
@@ -3123,7 +3125,7 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
     return hasHit;
 }
 
-// The previous timestamp matching the requested category, or -1 when none qualifies.
+// When the last event of this kind was, or -1 without one.
 float cBallState::FindPreviousEventTime(int kind, float time)
 {
     if (mEntries == 0)
@@ -3135,7 +3137,7 @@ float cBallState::FindPreviousEventTime(int kind, float time)
     return -1.0f;
 }
 
-// Keeps the flight events in time order while room is available in the prediction table.
+// Keeps an event in the order of time while there is room.
 void cBallState::InsertEvent(const cBallFlightEntry& event)
 {
     if (mEntries == 0)
@@ -3163,7 +3165,7 @@ void cBallState::InsertEvent(const cBallFlightEntry& event)
     }
 }
 
-// Records the position and pose state at a flight event.
+// Keeps where the ball is and what state it is in as an event.
 void cBallState::RecordPoseEvent(const cBallPose& pose, int kind, float time)
 {
     cBallFlightEntry event(pose, kind, time);
@@ -3273,7 +3275,7 @@ void cBallState::AccelerateStep()
     }
 }
 
-// Updates the current prediction and advances its time by one frame.
+// Looks at the prediction and moves the ball by one frame.
 int cBallState::AdvancePredictionStep()
 {
     int result = MoveStep();
@@ -3512,7 +3514,8 @@ cBallPrediction cBallFlight::Predict(float timeScale, const COORD3& from, const 
     return prediction;
 }
 
-// Checks the current state and the auxiliary record before selecting a flight time limit.
+// Once the prediction has all it was asked about, a ball that bounced, is near the walls, is a pitch
+// or is a throw that did not stop is predicted a short stretch at a time.
 bool cBallFlight::NeedsShortSteps(const cBallPrediction& prediction)
 {
     if (mReachedTarget == 0)
@@ -3529,7 +3532,7 @@ bool cBallFlight::NeedsShortSteps(const cBallPrediction& prediction)
     return mCurrent.GetAction() == BALL_PITCHED;
 }
 
-// Returns the shorter time limit for the active state, or the flight model's default.
+// How many seconds are predicted in one go.
 float cBallFlight::GetStepSeconds()
 {
     if (NeedsShortSteps(mPrediction)) {
@@ -3541,7 +3544,7 @@ float cBallFlight::GetStepSeconds()
     return mMaxStep;
 }
 
-// Refreshes the prediction within its time limit when the current state allows it.
+// Predicts more of the path when little of it is left after a time.
 void cBallFlight::KeepAhead(float time)
 {
     float limit = GetStepSeconds();
@@ -3611,7 +3614,7 @@ cBallPrediction cBallFlight::Extend(float seconds)
     return prediction;
 }
 
-// Gives the ring-buffer sample and optional fractional frame for a prediction time.
+// The sample just before a time, and how far on the way to the next one the time is.
 int cBallFlight::FindSampleIndex(float time, float* blend)
 {
     time -= mStartTime;
@@ -3681,7 +3684,7 @@ void cBallFlight::BendPath(float start, float end, float limit, const COORD3& po
     }
 }
 
-// Gets two poses around the time. At the last sample both outputs use that pose.
+// The two samples around a time. At the end of the path both are the last one.
 float cBallFlight::GetSamplePair(cBallPose& from, cBallPose& to, float time)
 {
     float blend;
@@ -3694,7 +3697,7 @@ float cBallFlight::GetSamplePair(cBallPose& from, cBallPose& to, float time)
     return blend;
 }
 
-// Interpolates the predicted position between the adjacent sampled poses.
+// Where the ball is on its path at a time.
 COORD3 cBallFlight::SamplePosition(float time)
 {
     cBallPose from;
@@ -3764,7 +3767,7 @@ cQuat cBallFlight::SampleOrientation(float time)
     return result;
 }
 
-// Chooses the state from the nearer predicted pose, with ties going to the later pose.
+// What state the ball is in at a time: that of the nearer sample.
 int cBallFlight::GetPoseState(float time)
 {
     cBallPose from;

@@ -308,8 +308,7 @@ static COORD2 FindNearestHit(const COORD2& from, const COORD2& to, cBallparkGeom
         if (found != -1) {
             last.x = hit.x;
             last.y = hit.z;
-            COORD3 nearer = Add(hit, Scale(Scale(Normalize(Subtract(start, hit)), 2.0f), 1.0f));
-            end = nearer;
+            end = Add(hit, Scale(Scale(Normalize(Subtract(start, hit)), 2.0f), 1.0f));
         }
     } while (found != -1);
     return last;
