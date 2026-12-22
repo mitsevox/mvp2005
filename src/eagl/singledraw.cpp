@@ -4,6 +4,7 @@
 
 #include "eagl/dlopen.h"
 #include "eagl/model.h"
+#include "eagl/pcode.h"
 #include "eagl/printmessage.h"
 #include "eagl/rendercontext.h"
 #include "eagl/rendermethod.h"
@@ -15,13 +16,11 @@
 
 extern "C" int lbl_806AAB5C;
 
-extern EAGL::RenderMethod rm_SingleDrawGouraud;
-extern EAGL::RenderMethod rm_SingleDrawTexture;
-
 namespace EAGL {
 
 using EAGLInternal::EAGLFree;
 using EAGLInternal::EAGLMalloc;
+using EAGLInternal::GeoPrimPair;
 
 enum { SingleDrawCapacity = 192 };
 
@@ -50,19 +49,19 @@ void DrawArray::SetUpGeoPrim(int batch)
     if (lbl_806AAB5C > mBatchVertexLimit)
         lbl_806AAB5C = mBatchVertexLimit;
 
-    SingleDrawVar* vars = (SingleDrawVar*)(mpGeoPrim + 1);
+    GeoPrimPair* vars = (GeoPrimPair*)(mpGeoPrim + 1);
     for (int i = 0; i < mUserVarCount; ++i) {
         if (mUserVarData[i].mStride) {
-            vars[i].mpData = (char*)mUserVarData[i].mpData + first * mUserVarData[i].mStride;
+            vars[i].data = (char*)mUserVarData[i].mpData + first * mUserVarData[i].mStride;
             if (mUserVarData[i].mCount == -1)
-                vars[i].mCount = lbl_806AAB5C;
+                vars[i].count = lbl_806AAB5C;
             else
-                vars[i].mCount = mUserVarData[i].mCount;
+                vars[i].count = mUserVarData[i].mCount;
         }
     }
     if (mParamIndex != -1) {
-        vars[mParamIndex].mpData = &lbl_806AAB5C;
-        vars[mParamIndex].mCount = 1;
+        vars[mParamIndex].data = &lbl_806AAB5C;
+        vars[mParamIndex].count = 1;
     }
 }
 
@@ -189,10 +188,10 @@ bool DrawArray::SetVar(int index, void* data, int stride, int count)
                          mpGeoPrim->mpRenderMethod->mFieldNames[index], 4);
         mUserVarData[index].mpData = data;
         mUserVarData[index].mStride = stride;
-        SingleDrawVar* value = (SingleDrawVar*)(mpGeoPrim + 1) + index;
+        GeoPrimPair* value = (GeoPrimPair*)(mpGeoPrim + 1) + index;
         if (stride == 0) {
-            value->mpData = mUserVarData[index].mpData;
-            value->mCount = 1;
+            value->data = mUserVarData[index].mpData;
+            value->count = 1;
         } else {
             mUserVarData[index].mCount = count;
         }
@@ -256,19 +255,9 @@ bool DrawArray::SetLocalMatrix(MATRIX4& matrix)
     return true;
 }
 
-// Single-draw primitives take their model-view matrix from the current viewport.
-inline SingleDrawGeoPrim::SingleDrawGeoPrim(RenderMethod* method)
-{
-    bool exported;
-    mpRenderMethod = method;
-    mpcode = 0;
-    mModelViewMatrix.mpData = DynamicLoader::GetRegisteredVar("EAGL::ViewPort::gpModelViewMatrix", exported);
-    mModelViewMatrix.mCount = 1;
-}
-
 // Gives the colour buffer its render method and state.
 DrawGouraud::DrawGouraud()
-    : mpCoordinates(0), mpColours(0), mVertexCount(0), mPrimitive(PT_POINTLIST), mGeoPrim(&rm_SingleDrawGouraud)
+    : mpCoordinates(0), mpColours(0), mVertexCount(0), mPrimitive(PT_POINTLIST)
 {
 }
 
@@ -372,8 +361,7 @@ void DrawGouraud::SetModelMatrix(MATRIX4& matrix)
 
 // Gives the texture buffers their render method and state.
 DrawTextured::DrawTextured()
-    : mpCoordinates(0), mpColours(0), mpTexCoords(0), mVertexCount(0), mPrimitive(PT_TRIANGLESTRIP),
-      mGeoPrim(&rm_SingleDrawTexture)
+    : mpCoordinates(0), mpColours(0), mpTexCoords(0), mVertexCount(0), mPrimitive(PT_TRIANGLESTRIP)
 {
 }
 

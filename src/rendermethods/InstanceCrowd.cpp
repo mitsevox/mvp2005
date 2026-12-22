@@ -3,6 +3,8 @@
 // colour and place in the texture.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_InstanceCrowd;
+
 // The primitive this method draws: 8 inputs, matched to a model's data by name.
 struct GeoPrim_InstanceCrowd : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -14,15 +16,19 @@ struct GeoPrim_InstanceCrowd : GeoPrim {
     struct { int nElem; COORD4* data; } GeomName_InstanceColour;
     struct { int nElem; COORD4* data; } GeomName_UVOffset;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_InstanceCrowd() {
         bool valid;
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
-        Texture.data = (TAR*)DynamicLoader::gSymbolPool.Search("InstanceTexture", valid);
+        mpRenderMethod = &rm_InstanceCrowd;
+        mpcode = 0;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
+        Texture.data = (TAR*)DynamicLoader::GetRegisteredVar("InstanceTexture", valid);
+        Texture.nElem = 1;
         GeoPrimState.data =
-            (EAGL::GeoPrimState*)DynamicLoader::gSymbolPool.Search("InstanceState", valid);
+            (EAGL::GeoPrimState*)DynamicLoader::GetRegisteredVar("InstanceState", valid);
+        GeoPrimState.nElem = 1;
     }
 
     static const int MaxElem;

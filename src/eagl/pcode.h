@@ -65,6 +65,14 @@ struct StaticData {
     bool hasColours;             // 0x70
 };
 
+} // namespace EAGLInternal
+
+// The display list the next render method fills with vertex indices, and its size.
+extern unsigned char* gpDisplayList;
+extern int gDisplayListSize;
+
+namespace EAGLInternal {
+
 void ProcessPCode(PCodeData& data, EAGL::GeoPrim* prim, int compBlockPair);
 
 } // namespace EAGLInternal

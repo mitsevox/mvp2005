@@ -3,13 +3,13 @@
 #ifndef EAGL_SINGLEDRAW_H
 #define EAGL_SINGLEDRAW_H
 
+#include "eagl/gcbuffer.h"
 #include "eagl/geoprim.h"
 #include "eagl/state.h"
 #include "realcore/realmath.h"
 
-// The display list the next render method fills, and its size.
-extern unsigned char* gpDisplayList;
-extern int gDisplayListSize;
+#include "eagl/SingleDrawTexture.h"
+#include "rendermethods/SingleDrawGouraud.h"
 
 namespace EAGL {
 
@@ -19,20 +19,6 @@ class TAR;
 // Vertex buffers and variable bindings carry their payload size before the first entry.
 struct DrawBufferHeader {
     int mSize;
-};
-
-// The argument records immediately following the GeoPrim header for a single draw.
-struct SingleDrawVar {
-    int mCount;
-    void* mpData;
-};
-
-// The two render inputs common to the single-draw primitives.
-struct SingleDrawGeoPrim : GeoPrim {
-    SingleDrawGeoPrim(RenderMethod* method);
-
-    SingleDrawVar mParameters;
-    SingleDrawVar mModelViewMatrix;
 };
 
 // Draws one geometry primitive over a set of vertex arrays, breaking large submissions into batches.
@@ -114,8 +100,7 @@ private:
     int mVertexCount;            // 0x08
     DrawArray mDrawArray;        // 0x0C
     PrimitiveType mPrimitive;    // 0x48
-    SingleDrawGeoPrim mGeoPrim;   // 0x4C
-    SingleDrawVar mArgs[3];       // 0x64
+    GeoPrim_SingleDrawGouraud mGeoPrim; // 0x4C
     GeoPrimState mState;         // 0x7C
     char mParameters[0x10];      // 0xB8: initial Parameters binding, contents unknown
 };
@@ -143,8 +128,7 @@ private:
     int mVertexCount;            // 0x0C
     DrawArray mDrawArray;        // 0x10
     PrimitiveType mPrimitive;    // 0x4C
-    SingleDrawGeoPrim mGeoPrim;   // 0x50
-    SingleDrawVar mArgs[5];       // 0x68
+    GeoPrim_SingleDrawTexture mGeoPrim; // 0x50
     GeoPrimState mState;         // 0x90
     char mParameters[0x10];      // 0xCC: initial Parameters binding, contents unknown
 };

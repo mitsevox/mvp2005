@@ -2,6 +2,8 @@
 // field: the texture times the vertex colours.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_MVPField;
+
 // The primitive this method draws: 7 inputs, matched to a model's data by name.
 struct GeoPrim_MVPField : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -12,12 +14,14 @@ struct GeoPrim_MVPField : GeoPrim {
     struct { int nElem; TAR* data; } Texture;
     struct { int nElem; GeoPrimState* data; } State;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_MVPField() {
         bool valid;
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
+        mpRenderMethod = &rm_MVPField;
+        mpcode = 0;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
     }
 
     static const int MaxElem;

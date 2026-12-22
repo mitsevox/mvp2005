@@ -2,6 +2,8 @@
 // flat crowd whose texture slides, with the drawing state the game sets for crowds.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_MVPCrowdScrollTexture;
+
 // The primitive this method draws: 8 inputs, matched to a model's data by name.
 struct GeoPrim_MVPCrowdScrollTexture : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -13,13 +15,16 @@ struct GeoPrim_MVPCrowdScrollTexture : GeoPrim {
     struct { int nElem; COORD4* data; } GeomName_UVOffset;
     struct { int nElem; GeoPrimState* data; } State;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_MVPCrowdScrollTexture() {
         bool valid;
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
-        State.data = (GeoPrimState*)DynamicLoader::gSymbolPool.Search("crowd_state", valid);
+        mpRenderMethod = &rm_MVPCrowdScrollTexture;
+        mpcode = 0;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
+        State.data = (GeoPrimState*)DynamicLoader::GetRegisteredVar("crowd_state", valid);
+        State.nElem = 1;
     }
 
     static const int MaxElem;

@@ -3,6 +3,8 @@
 // an environment map added on top.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_MVPLitTextureEnvIrradEnvmap_Skin;
+
 // The primitive this method draws: 15 inputs, matched to a model's data by name.
 struct GeoPrim_MVPLitTextureEnvIrradEnvmap_Skin : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -21,18 +23,25 @@ struct GeoPrim_MVPLitTextureEnvIrradEnvmap_Skin : GeoPrim {
     struct { int nElem; GeoPrimState* data; } State;
     struct { int nElem; COORD4* data; } SphereMapScaleOffset;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_MVPLitTextureEnvIrradEnvmap_Skin() {
         bool valid;
+        mpRenderMethod = &rm_MVPLitTextureEnvIrradEnvmap_Skin;
+        mpcode = 0;
         PalletMatrix.data =
-            (MATRIX4**)DynamicLoader::gSymbolPool.Search("EAGLAnimationBuffer", valid);
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
-        SphereMap.data = (TAR*)DynamicLoader::gSymbolPool.Search("SphereMap", valid);
-        EnvMap.data = (TAR*)DynamicLoader::gSymbolPool.Search("spectexture", valid);
-        EnvmapColour.data = (COORD4*)DynamicLoader::gSymbolPool.Search("EnvmapColour", valid);
-        GlobalDiffuse.data = (COORD4*)DynamicLoader::gSymbolPool.Search("GlobalDiffuse", valid);
+            (MATRIX4**)DynamicLoader::GetRegisteredVar("EAGLAnimationBuffer", valid);
+        PalletMatrix.nElem = 1;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
+        SphereMap.data = (TAR*)DynamicLoader::GetRegisteredVar("SphereMap", valid);
+        SphereMap.nElem = 1;
+        EnvMap.data = (TAR*)DynamicLoader::GetRegisteredVar("spectexture", valid);
+        EnvMap.nElem = 1;
+        EnvmapColour.data = (COORD4*)DynamicLoader::GetRegisteredVar("EnvmapColour", valid);
+        EnvmapColour.nElem = 1;
+        GlobalDiffuse.data = (COORD4*)DynamicLoader::GetRegisteredVar("GlobalDiffuse", valid);
+        GlobalDiffuse.nElem = 1;
     }
 
     static const int MaxElem;

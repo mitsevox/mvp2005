@@ -3,6 +3,8 @@
 // works out each vertex's colour from the light's ten coefficients and the vertex normal.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_IrradGouraudOnHemisphere;
+
 // The primitive this method draws: 6 inputs, matched to a model's data by name.
 struct GeoPrim_IrradGouraudOnHemisphere : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -12,12 +14,14 @@ struct GeoPrim_IrradGouraudOnHemisphere : GeoPrim {
     struct { int nElem; COORD4* data; } Normals;
     struct { int nElem; GeoPrimState* data; } State;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_IrradGouraudOnHemisphere() {
         bool valid;
+        mpRenderMethod = &rm_IrradGouraudOnHemisphere;
+        mpcode = 0;
         ViewMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpViewMatrix",
-                                                              valid);
+            (const MATRIX4*)DynamicLoader::GetRegisteredVar("EAGL::ViewPort::gpViewMatrix", valid);
+        ViewMatrix.nElem = 1;
     }
 
     static const int MaxElem;

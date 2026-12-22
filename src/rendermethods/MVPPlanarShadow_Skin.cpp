@@ -2,6 +2,8 @@
 // flat shadow of a shape that bends with a skeleton, such as a player, in one colour.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_MVPPlanarShadow_Skin;
+
 // The primitive this method draws: 10 inputs, matched to a model's data by name.
 struct GeoPrim_MVPPlanarShadow_Skin : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -15,20 +17,25 @@ struct GeoPrim_MVPPlanarShadow_Skin : GeoPrim {
     struct { int nElem; COORD4* data; } ShadowColour;
     struct { int nElem; GeoPrimState* data; } State;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_MVPPlanarShadow_Skin() {
         bool valid;
+        mpRenderMethod = &rm_MVPPlanarShadow_Skin;
+        mpcode = 0;
         PalletMatrix.data =
-            (MATRIX4**)DynamicLoader::gSymbolPool.Search("EAGLAnimationBuffer", valid);
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
+            (MATRIX4**)DynamicLoader::GetRegisteredVar("EAGLAnimationBuffer", valid);
+        PalletMatrix.nElem = 1;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
         ViewMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpViewMatrix",
-                                                              valid);
+            (const MATRIX4*)DynamicLoader::GetRegisteredVar("EAGL::ViewPort::gpViewMatrix", valid);
+        ViewMatrix.nElem = 1;
         ReferenceTriangle.data =
-            (COORD3*)DynamicLoader::gSymbolPool.Search("ReferenceTriangle", valid);
-        ShadowColour.data = (COORD4*)DynamicLoader::gSymbolPool.Search("gShadowColour", valid);
+            (COORD3*)DynamicLoader::GetRegisteredVar("ReferenceTriangle", valid);
+        ReferenceTriangle.nElem = 1;
+        ShadowColour.data = (COORD4*)DynamicLoader::GetRegisteredVar("gShadowColour", valid);
+        ShadowColour.nElem = 1;
     }
 
     static const int MaxElem;

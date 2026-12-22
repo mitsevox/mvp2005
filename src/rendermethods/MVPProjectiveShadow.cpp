@@ -2,6 +2,8 @@
 // surface with a shadow picture projected on it, the way a slide projector would.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_MVPProjectiveShadow;
+
 // The primitive this method draws: 9 inputs, matched to a model's data by name.
 struct GeoPrim_MVPProjectiveShadow : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -14,17 +16,22 @@ struct GeoPrim_MVPProjectiveShadow : GeoPrim {
     struct { int nElem; GeoPrimState* data; } State;
     struct { int nElem; TAR* data; } Texture;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_MVPProjectiveShadow() {
         bool valid;
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
+        mpRenderMethod = &rm_MVPProjectiveShadow;
+        mpcode = 0;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
         TextureProjectionMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("TextureProjectionMatrix", valid);
+            (const MATRIX4*)DynamicLoader::GetRegisteredVar("TextureProjectionMatrix", valid);
+        TextureProjectionMatrix.nElem = 1;
         LocalLightDirection.data =
-            (COORD3*)DynamicLoader::gSymbolPool.Search("LocalLightDirection", valid);
-        Texture.data = (TAR*)DynamicLoader::gSymbolPool.Search("ProjectiveTextureTAR", valid);
+            (COORD3*)DynamicLoader::GetRegisteredVar("LocalLightDirection", valid);
+        LocalLightDirection.nElem = 1;
+        Texture.data = (TAR*)DynamicLoader::GetRegisteredVar("ProjectiveTextureTAR", valid);
+        Texture.nElem = 1;
     }
 
     static const int MaxElem;

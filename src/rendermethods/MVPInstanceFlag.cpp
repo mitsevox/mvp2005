@@ -3,6 +3,8 @@
 // own matrix, colour and place in the texture.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_MVPInstanceFlag;
+
 // The primitive this method draws: 11 inputs, matched to a model's data by name.
 struct GeoPrim_MVPInstanceFlag : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -17,19 +19,24 @@ struct GeoPrim_MVPInstanceFlag : GeoPrim {
     struct { int nElem; COORD4* data; } GeomName_UVOffset;
     struct { int nElem; LightBlock* data; } LightSources;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_MVPInstanceFlag() {
         bool valid;
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
+        mpRenderMethod = &rm_MVPInstanceFlag;
+        mpcode = 0;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
         ViewMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpViewMatrix",
-                                                              valid);
-        Texture.data = (TAR*)DynamicLoader::gSymbolPool.Search("FlagTexture", valid);
+            (const MATRIX4*)DynamicLoader::GetRegisteredVar("EAGL::ViewPort::gpViewMatrix", valid);
+        ViewMatrix.nElem = 1;
+        Texture.data = (TAR*)DynamicLoader::GetRegisteredVar("FlagTexture", valid);
+        Texture.nElem = 1;
         GeoPrimState.data =
-            (EAGL::GeoPrimState*)DynamicLoader::gSymbolPool.Search("InstanceState", valid);
-        LightSources.data = (LightBlock*)DynamicLoader::gSymbolPool.Search("FlagLightBlock", valid);
+            (EAGL::GeoPrimState*)DynamicLoader::GetRegisteredVar("InstanceState", valid);
+        GeoPrimState.nElem = 1;
+        LightSources.data = (LightBlock*)DynamicLoader::GetRegisteredVar("FlagLightBlock", valid);
+        LightSources.nElem = 1;
     }
 
     static const int MaxElem;

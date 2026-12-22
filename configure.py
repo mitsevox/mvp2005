@@ -719,7 +719,7 @@ config.libs = [
     EaglLib(
         [
             Object(NonMatching, "eagl/spheremapmanager.cpp"),
-            Object(NonMatching, "eagl/model.cpp"),
+            GameObject(Matching, "eagl/model.cpp"),
             GameObject(Matching, "eagl/platform_model.cpp"),
             GameObject(Matching, "eagl/device.cpp"),
             GameObject(Matching, "eagl/device_cmn.cpp"),
@@ -732,7 +732,7 @@ config.libs = [
             GameObject(NonMatching, "eagl/transform.cpp"),
             GameObject(Matching, "eagl/texturerc.cpp"),
             GameObject(Matching, "eagl/texturerc_cmn.cpp"),
-            GameObject(NonMatching, "eagl/viewport.cpp"),
+            GameObject(Matching, "eagl/viewport.cpp"),
             GameObject(Matching, "eagl/viewport_cmn.cpp"),
             Object(NonMatching, "eagl/profiler_cmn.cpp"),
             Object(NonMatching, "eagl/fonteagl.cpp"),
@@ -747,7 +747,7 @@ config.libs = [
             GameObject(Matching, "eagl/symbolinit.cpp"),
             GameObject(Matching, "eagl/gcbuffer.cpp"),
             Object(NonMatching, "eagl/Unk803D7868.cpp"),
-            Object(NonMatching, "eagl/pcode.cpp"),
+            GameObject(Matching, "eagl/pcode.cpp"),
             GameObject(Matching, "eagl/base.cpp"),
             Object(NonMatching, "eagl/Unk803EA338.s"),
             GameObject(Matching, "eagl/SingleDrawTexture.cpp"),

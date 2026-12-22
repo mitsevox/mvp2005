@@ -9,7 +9,6 @@
 #include "eagl/pcode.h"
 #include "eagl/rendercontext.h"
 #include "eagl/rendermethod.h"
-#include "eagl/singledraw.h"
 #include "eagl/tar.h"
 #include "eagl/tevstage.h"
 #include "eagl/transform.h"

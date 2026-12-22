@@ -2,6 +2,8 @@
 // surface whose texture slides: the offset comes from the model's data.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_MVPTextureAnimation;
+
 // The primitive this method draws: 8 inputs, matched to a model's data by name.
 struct GeoPrim_MVPTextureAnimation : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -13,12 +15,14 @@ struct GeoPrim_MVPTextureAnimation : GeoPrim {
     struct { int nElem; COORD4* data; } GeomName_UVOffset;
     struct { int nElem; GeoPrimState* data; } State;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_MVPTextureAnimation() {
         bool valid;
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
+        mpRenderMethod = &rm_MVPTextureAnimation;
+        mpcode = 0;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
     }
 
     static const int MaxElem;

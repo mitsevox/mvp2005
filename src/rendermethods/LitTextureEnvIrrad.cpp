@@ -3,6 +3,8 @@
 // with the vertex normal.
 #include "rendermethods/rendermethods.h"
 
+extern RenderMethod rm_LitTextureEnvIrrad;
+
 // The primitive this method draws: 9 inputs, matched to a model's data by name.
 struct GeoPrim_LitTextureEnvIrrad : GeoPrim {
     struct { int nElem; int (*data)[4]; } Parameters;
@@ -15,13 +17,16 @@ struct GeoPrim_LitTextureEnvIrrad : GeoPrim {
     struct { int nElem; GeoPrimState* data; } State;
     struct { int nElem; COORD4* data; } SphereMapScaleOffset;
 
-    // Points the inputs the game supplies by name at their data.
+    // Points the inputs that have a registered name at their variables.
     GeoPrim_LitTextureEnvIrrad() {
         bool valid;
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
-        SphereMap.data = (TAR*)DynamicLoader::gSymbolPool.Search("SphereMap", valid);
+        mpRenderMethod = &rm_LitTextureEnvIrrad;
+        mpcode = 0;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
+        SphereMap.data = (TAR*)DynamicLoader::GetRegisteredVar("SphereMap", valid);
+        SphereMap.nElem = 1;
     }
 
     static const int MaxElem;

@@ -12,7 +12,7 @@ using namespace EAGL;
 namespace EAGLInternal {
 
 // How far each command reaches in the byte stream. Zero marks the ones that end in a list.
-unsigned char pcodestride[NUM_PCODE_INSTRUCTIONS + 1] = {1, 1, 6, 0, 0, 0, 2, 0, 0, 9};
+unsigned char pcodestride[NUM_PCODE_INSTRUCTIONS + 1] = {1, 1, 6, 0, 2, 0, 0, 9, 2, 0};
 
 // Works out what a primitive needs before it can be drawn: which of its arrays moved, which go
 // through the volatile buffer this frame, and whether the last primitive left the GPU set up for it.

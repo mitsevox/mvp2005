@@ -919,6 +919,9 @@ eagl/spheremapmanager.cpp:
 
 eagl/model.cpp:
 	.text       start:0x803D6144 end:0x803D7830
+	.ctordtor   start:0x805A2CCC end:0x805A2CD0 align:4
+	.rodata     start:0x8060AC70 end:0x8060AD70
+	.bss        start:0x806AA900 end:0x806AA90C
 
 eagl/platform_model.cpp:
 	.text       start:0x803D7830 end:0x803D7868
@@ -936,7 +939,7 @@ eagl/device_cmn.cpp:
 	.text       start:0x803D7ED4 end:0x803D8234
 	.ctordtor   start:0x805A2CD4 end:0x805A2CD8 align:4
 	.rodata     start:0x8060AF74 end:0x8060B110
-	.bss        start:0x806AA910 end:0x806AA91C
+	.bss        start:0x806AA910 end:0x806AA91C align:4
 
 eagl/rendercontext.cpp:
 	.text       start:0x803D8234 end:0x803D9FE8
@@ -1007,6 +1010,8 @@ eagl/fonteagl.cpp:
 
 eagl/pcode.cpp:
 	.text       start:0x803E3C08 end:0x803E4164
+	.rodata     start:0x8060CA28 end:0x8060CA40
+	.data       start:0x8062C650 end:0x8062C65C
 
 eagl/irradiance.cpp:
 	.text       start:0x803E4164 end:0x803E4964

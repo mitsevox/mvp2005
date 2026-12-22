@@ -1,32 +1,7 @@
 // SingleDrawGouraud.cpp: EA's render method of that name, from the disc's libmatz.a. Draws the
 // untextured shapes of EAGL's SingleDraw calls, coloured by their vertices.
 #include "rendermethods/rendermethods.h"
-
-// The primitive this method draws: 5 inputs, matched to a model's data by name.
-struct GeoPrim_SingleDrawGouraud : GeoPrim {
-    struct { int nElem; int (*data)[4]; } Parameters;
-    struct { int nElem; const MATRIX4* data; } MVMatrix;
-    struct { int nElem; COORD3* data; } Coordinates;
-    struct { int nElem; Colour* data; } Colours;
-    struct { int nElem; GeoPrimState* data; } State;
-
-    // Points the inputs the game supplies by name at their data.
-    GeoPrim_SingleDrawGouraud() {
-        bool valid;
-        MVMatrix.data =
-            (const MATRIX4*)DynamicLoader::gSymbolPool.Search("EAGL::ViewPort::gpModelViewMatrix",
-                                                              valid);
-    }
-
-    static const int MaxElem;
-    static int gIdentifier;
-    static void* gVolatileData[2];
-    static void* gLastVolatileSource[2];
-    static int gNumVolatiles;
-    static void* gNoUploadsConstantSize[1];
-    static void* gNoUploadsVariableSize[1];
-    static unsigned char gDefaultPCode[];
-};
+#include "rendermethods/SingleDrawGouraud.h"
 
 static char* SingleDrawGouraud_FieldNames[] = {
     "Parameters", "MVMatrix", "Coordinates", "Colours", "State", 0
