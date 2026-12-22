@@ -239,17 +239,17 @@ public:
 
     State mState; // 0x00
 
-    static VerbosityControl sVerbosityControl;
-    static unsigned int gVertexFormat;
-    static unsigned int gVertexDataType;
-    static State gCurrentState;
-    static bool gStateInitialized;
-    static bool gCoPlanarZModeEnabled;
-    static bool gCullClockwise;
-    static bool gZWritesEnable;
-    static bool gColourWritesEnable;
+    static VerbosityControl sVerbosityControl EAGL_DATA;
+    static unsigned int gVertexFormat EAGL_DATA;
+    static unsigned int gVertexDataType EAGL_DATA;
+    static State gCurrentState EAGL_DATA;
+    static bool gStateInitialized EAGL_DATA;
+    static bool gCoPlanarZModeEnabled EAGL_DATA;
+    static bool gCullClockwise EAGL_DATA;
+    static bool gZWritesEnable EAGL_DATA;
+    static bool gColourWritesEnable EAGL_DATA;
     static bool gShowReferenceTriangle;
-    static const int DEFAULT_BASE_VERBOSITY;
+    static const int DEFAULT_BASE_VERBOSITY EAGL_DATA;
 
     GeoPrimStateExtension();
     ~GeoPrimStateExtension();

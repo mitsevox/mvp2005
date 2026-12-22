@@ -15,22 +15,38 @@ class FnAnim;
 class FnStatelessF3;
 class AttributeBlock;
 class EventHandler;
-class MatchPhaseInput;
 class PhaseChannel;
-class PhaseValue;
 class PosePaletteBank;
+class Skeleton;
 class State;
-class StateTest;
 
 // Recycled storage uses its first word for the next free block.
 struct FreeBlock {
     FreeBlock* next;
 };
 
-// Animation-channel kind. In progress: the factory's full enumeration is unresolved.
+// The kind of a player and of the map it plays. The kinds without a map of their own are the
+// ones that mix or change other players.
 class AnimTypeId {
 public:
     enum Type {
+        RawPose = 0,
+        RawEvent = 1,
+        RawLinear = 2,
+        Cycle = 3, // Repeats a stretch of another player.
+        EventBlend = 4,
+        Graft = 5,
+        PoseBlend = 6,
+        PoseMirror = 7,
+        RunBlend = 8,
+        TurnBlend = 9,
+        DeltaLerp = 10,
+        DeltaQuat = 11,
+        KeyLerp = 12,
+        KeyQuat = 13,
+        Phase = 14,
+        Compound = 15,
+        RawState = 16,
         DeltaQuaternion = 17,
         DeltaFastQuaternion = 18,
         DeltaSingleQuaternion = 19,
@@ -38,8 +54,16 @@ public:
         DeltaSingleComponent = 21,
         StatelessQuaternion = 22,
         StatelessThreeComponent = 23,
+        CsisEvent = 24,
         PalettePose = 25
     };
+
+    AnimTypeId(unsigned short id) : mId(id) {}
+    AnimTypeId(const AnimTypeId& other) : mId(other.mId) {}
+    operator Type() const { return (Type)mId; }
+
+private:
+    unsigned short mId;
 };
 
 // Owns the interface for allocating animation channels and their playback data.
@@ -157,6 +181,8 @@ private:
 // The common prefix of a loaded channel. In progress: each channel stores its own payload.
 class AnimMemoryMap {
 public:
+    AnimTypeId GetTypeId() const { return mKind; }
+
     unsigned short mKind;
     unsigned short mDimension;
 };
@@ -164,7 +190,7 @@ public:
 // A channel with other animation maps stored after its header.
 class CompoundChannel : public AnimMemoryMap {
 public:
-    void InitAnimMemoryMap(AnimMemoryMap* map);
+    static void InitAnimMemoryMap(AnimMemoryMap* map);
 
 private:
     friend class FnCompoundChannel;
@@ -176,13 +202,54 @@ private:
 
 // A key in the sorted animation attribute table. The target passes its 16-bit payload by address.
 struct AttributeId {
-    unsigned short value;
+    // The attributes known so far.
+    enum {
+        FramesPerSecond = 1
+    };
+
+    AttributeId(unsigned short id) : mId(id) {}
+    AttributeId(const AttributeId& other) : mId(other.mId) {}
+    operator unsigned int() const { return mId; }
+
+private:
+    unsigned short mId;
+};
+
+// A point of the stride, as the phase track gives it: an angle from -180 to 180 degrees.
+class PhaseValue {
+public:
+    PhaseValue() : mValue(0.0f) {}
+
+    float mValue;
+};
+
+// The point of the stride that another animation should be entered at.
+class MatchPhaseInput {
+public:
+    float mPhase;
+    float mDirection; // Its sign says whether the phase should be growing or shrinking.
+    float mMaxTime;   // How far to look, in frames. Zero or less looks at the whole cycle.
+};
+
+// A condition on the state of a state track.
+class StateTest {
+public:
+    virtual bool Test(const State* state) const = 0;
 };
 
 // Variable-sized animation metadata followed by a sorted array of entries.
 class AttributeBlock {
 public:
     bool GetAttribute(AttributeId id, void*& value) const;
+    // A byte attribute is stored in the entry itself, in the first byte of its value word.
+    bool GetAttribute(AttributeId id, unsigned char& value) const {
+        void* data;
+        if (GetAttribute(id, data)) {
+            value = *(unsigned char*)&data;
+            return true;
+        }
+        return false;
+    }
 
 private:
     struct Entry {
@@ -228,6 +295,15 @@ public:
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
 
 protected:
+    // Reads a byte attribute of the player's map, when it has any.
+    bool GetAttribute(AttributeId id, unsigned char& value) {
+        const AttributeBlock* block = GetAttributeBlock();
+        if (block == 0) {
+            return false;
+        }
+        return block->GetAttribute(id, value);
+    }
+
     unsigned int mUnk04; // Cleared by the mapped player constructor.
     AnimTypeId::Type mKind;
 };
@@ -249,7 +325,31 @@ protected:
 // The state channel stores keys over a fixed frame count.
 class RawStateChannel : public AnimMemoryMap {
 public:
+    // How one field of the state is packed in a key: 3 bits for the packing, 2 for the size less
+    // one, 3 unused and 8 for the offset.
+    struct Field {
+        unsigned char mPacking; // 0 to 2: 1, 2 or 4 bits. 3 to 5: 1, 2 or 4 bytes.
+        unsigned char mSize;    // Of the field in the state, in bytes.
+        unsigned char mOffset;  // Where the field lies in the state.
+    };
+
+    unsigned char* GetFieldsEnd() const { return (unsigned char*)&mFields[mNumFields]; }
+
+    // The keys follow the field descriptions, from the next 4-byte boundary on. Each key starts
+    // with its time.
+    unsigned char* GetKeys() const {
+        if (mNumFields & 1) {
+            return GetFieldsEnd();
+        }
+        return GetFieldsEnd() + 2;
+    }
+    unsigned char* GetKey(int key) const { return GetKeys() + key * mKeySize; }
+
     unsigned short mNumFrames;
+    unsigned short mNumKeys;
+    unsigned char mNumFields;
+    unsigned char mKeySize; // In bytes, the time included.
+    unsigned short mFields[1];
 };
 
 // The raw state channel evaluates the state at the interval's end. In progress.
@@ -267,12 +367,15 @@ public:
     }
 
 private:
+    void Decode(unsigned char* key, unsigned char* state) const;
+
     int mCurrentKey;
 };
 
 // The raw pose track stores the sample count alongside the sample data. In progress.
 class RawPoseChannel : public AnimMemoryMap {
 public:
+    static void InitAnimMemoryMap(AnimMemoryMap* map);
     void Eval(float time, float* pose, bool interpolate, const BoneMask* mask);
 
     char mPad04[8]; // Track metadata before the sample count.
@@ -292,12 +395,15 @@ private:
     bool mInterpolate;
 };
 
-// Phase track metadata used when binding playback. In progress: the packed keys follow this prefix.
+// The stride track of a run: when the first step starts and how long the steps take. In progress:
+// the packed angles that follow the step lengths aren't declared.
 class PhaseChannel : public AnimMemoryMap {
 public:
     unsigned short mNumFrames;
-    unsigned short mNumKeys;
-    unsigned char mFlags;
+    unsigned short mStartFrame;
+    unsigned char mFlags; // Bit 0: the steps count from mStartFrame, else from the second step.
+    unsigned char mNumSteps;
+    unsigned char mStepLengths[2]; // In frames. There is room for two even when mNumSteps is 1.
 };
 
 // Phase playback caches the key count and the number of phase lanes. In progress.
@@ -310,16 +416,24 @@ public:
 
 private:
     unsigned short mUnk10; // Cleared when the player binds a map.
-    unsigned short mNumKeys;
+    unsigned short mStartFrame;
     bool mFlag14; // Inverse of the map's low flag bit.
     unsigned char mNumLanes;
+};
+
+// A track of poses taken from a palette. In progress: the keys aren't declared.
+class PoseAnim : public AnimMemoryMap {
+public:
+    static void InitAnimMemoryMap(AnimMemoryMap* map);
 };
 
 // Map binding and sample width are recovered. In progress.
 class FnPoseAnim : public FnAnimWithMap {
 public:
     FnPoseAnim();
-    virtual ~FnPoseAnim();
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
     virtual int GetDimension() const;
     virtual bool EvalPose(float time, const PosePaletteBank* palette, float* pose);
     virtual bool GetLength(float& length) const;
@@ -364,6 +478,8 @@ private:
 // Stateless quaternion sample data. In progress: only frame timing and attributes are declared.
 class StatelessQ : public AnimMemoryMap {
 public:
+    static void InitAnimMemoryMap(AnimMemoryMap* map);
+
     const AttributeBlock* mAttributes;
     const unsigned short* mFrameNumbers;
     const unsigned char* mBoneIndices;
@@ -375,6 +491,8 @@ public:
 // Stateless three-component sample data. In progress: only frame timing and attributes are declared.
 class StatelessF3 : public AnimMemoryMap {
 public:
+    static void InitAnimMemoryMap(AnimMemoryMap* map);
+
     const AttributeBlock* mAttributes;
     const unsigned short* mFrameNumbers;
     const unsigned short* mComponentOffsets;
@@ -405,7 +523,9 @@ public:
 
 private:
     unsigned short mKeyIndex;
-    char mPad12[6]; // Remaining stateless playback controls.
+    unsigned char mUseFPS;
+    unsigned char mFramesPerSecond;
+    char mPad14[4]; // Remaining stateless playback controls.
 };
 
 // Frame timing and attributes from a stateless three-component map. In progress.
@@ -430,16 +550,19 @@ public:
     }
 
 private:
-    char mPad10[8]; // Stateless playback controls after the map pointer.
+    unsigned short mKeyIndex;
+    unsigned char mUseFPS;
+    unsigned char mFramesPerSecond;
+    char mPad14[4]; // Remaining stateless playback controls.
 };
 
 // Fast quaternion map prefix. In progress: playback uses its packed bone list.
 class DeltaQFast : public AnimMemoryMap {
 public:
-    char mPad04[2]; // Frame metadata before the animated-bone count.
+    unsigned short mNumFrames;
     unsigned char mNumBones;
     char mPad07[1]; // Unresolved metadata before the frame indices.
-    char mPad08[4]; // Frame index metadata outside the bone list.
+    const unsigned short* mFrameNumbers;
     const unsigned char* mBones;
 };
 
@@ -748,37 +871,100 @@ public:
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
 };
 
-// In progress. Shared prefix of the run-cycle blender.
+// Plays two neighbouring runs of a set at once, for example a jog and a sprint. The weight picks
+// the two runs and how much each counts, their strides are kept in step, and the direction the
+// runner faces carries on from one stride to the next.
 class FnRunBlender : public FnAnim {
 public:
+    FnRunBlender();
     virtual ~FnRunBlender();
     virtual void Eval(float previousTime, float time, float* values);
+    virtual bool FindMatchTime(const MatchPhaseInput& input, float& time) const;
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool EvalPhase(float time, PhaseValue& phase);
-    float GetCycleDuration() const;
+    virtual bool EvalVel2D(float time, float* velocity);
+
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+    void SetWeight(float weight);
+    float GetFrequency() const;
+    float GetTimeOffset() const { return mTimeOffset; }
     void ComputeStartRootQ(COORD4& root) const;
     void ComputeEndRootQ(COORD4& root) const;
 
 private:
+    bool BlendVel2D(float time0, float time1, float* velocity) const;
+    void AlignCycleBeginEnd(int cycle);
+    bool BlendFacing(float time0, float time1, float* facing) const;
+    void ComputeRootQ(float time0, float time1, COORD4& root) const;
+    float WrapTime(float time, float start, float end) const;
     int CountCycles(float time, float start, float end) const;
-    void ComputeRootQ(float start, float end, COORD4& root) const;
+    void AlignRootQ(float* pose) const;
+    void AlignVel2D(float* velocity) const;
 
-    char mPad0C[4]; // Other run blend tracks.
-    const PhaseChannel** mPhaseTracks;
-    char mPad14[0x1C]; // Other playback state.
-    int mTrackIndex;
-    char mPad34[0x14]; // State before the blended cycle duration.
-    float mCycleDuration;
+    AnimMemoryMap** mPoseMaps;     // One pose track for each run.
+    PhaseChannel** mPhaseTracks;   // One stride track for each run.
+    AnimMemoryMap** mVelocityMaps; // One ground speed track for each run, or none at all.
+    FnAnim* mPoses[2];             // The players of the two runs in use.
+    FnAnim* mVelocities[2];
+    float mWeight; // How far from the first of the two runs to the second, 0 to 1.
+    int mNumRuns;
+    int mRunIndex; // The first of the two runs in use, -100 before the first SetWeight.
+    Skeleton* mSkeleton;
+    float mStartFrames[2]; // Where the counted strides start in each run.
+    float mStepLengths[2]; // The average length of a step in each run, in frames.
+    float mFrequency;      // Steps per frame of the blend.
+    float mTime;
+    float mTimeOffset; // Added to the time, so that a new weight doesn't make the feet jump.
+    int mCycle;        // The cycle that mAlignQ is for.
+    COORD4 mAlignQ;    // The turn collected over the cycles played so far.
+    int mAlignReady;
+    char mPad6C[0x10]; // Not used by the functions known so far.
+    void* mUnk7C;      // A pool block of its own, released with the player.
 };
 
-// In progress. Shared prefix of the turn-cycle blender.
+// Plays two neighbouring run blenders of a set at once, for example a slight and a sharp turn.
 class FnTurnBlender : public FnAnim {
 public:
+    FnTurnBlender();
     virtual ~FnTurnBlender();
     virtual void Eval(float previousTime, float time, float* values);
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool EvalPhase(float time, PhaseValue& phase);
+    virtual bool EvalVel2D(float time, float* velocity);
+
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+    void SetWeight(float weight);
 
 private:
+    bool BlendVel2D(float time0, float time1, float* velocity) const;
+    void AlignCycleBeginEnd(int cycle);
+    void AlignVel2D(float* velocity) const;
+    bool ComputeStartFacing(float* facing) const;
+    bool ComputeEndFacing(float* facing) const;
+    void AlignRootQ(float* pose) const;
+    float WrapTime(float time, float start, float end) const;
     int CountCycles(float time, float start, float end) const;
+
+    FnRunBlender** mRunBlenders;
+    FnRunBlender* mRuns[2]; // The two run blenders in use.
+    float mWeight;          // How far from the first of the two to the second, 0 to 1.
+    int mNumRunBlenders;
+    int mRunIndex; // The first of the two in use, -100 before the first SetWeight.
+    Skeleton* mSkeleton;
+    float mStepLengths[2]; // The length of a step in each of the two, in frames.
+    float mTimeOffsets[2]; // The time offset of each of the two.
+    float mFrequency;      // Steps per frame of the blend.
+    float mTime;
+    float mTimeOffset; // Added to the time, so that a new weight doesn't make the feet jump.
+    int mCycle;        // The cycle that mAlignQ is for.
+    COORD4 mAlignQ;    // The turn collected over the cycles played so far.
+    int mAlignReady;
 };
 
 // Blends the source tracks' events. In progress.

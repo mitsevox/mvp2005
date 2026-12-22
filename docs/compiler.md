@@ -143,19 +143,19 @@ two orders can be told apart and whose functions are all written, the original h
 | viewport.cpp | 16/17 | 17/17 | differs | same |
 | viewport_cmn.cpp | 10/10 | 10/10 | differs | same |
 
-The rest of the files, with some functions unwritten or not exact yet (the order compares the
-functions both objects have):
+The rest of the files, measured again on 2026-12-22 with objdiff (the order compares the functions
+both objects have):
 
 | File | Exact at `-O2 -G0` | Exact at `-O3 -G0` | Order at `-O2` | Order at `-O3` |
 | --- | ---: | ---: | --- | --- |
-| dlopen.cpp | 18/21 | 20/21 | differs | same |
+| dlopen.cpp | 16/21 | 20/21 | differs | same |
 | fonteagl.cpp | 7/9 | 7/9 | differs | same |
 | profiler_cmn.cpp | 11/13 | 13/13 | differs | differs |
-| rendercontext.cpp | 53/61 | 60/61 | differs | same |
-| singledraw.cpp | 14/31 | 25/31 | differs | differs |
-| state.cpp | 31/32 | 31/32 | differs | differs |
-| transform.cpp | 24/31 | 30/31 | differs | same |
-| Unk803BD944.cpp (EAGLAnim) | 148/234 | 118/234 | differs | differs |
+| rendercontext.cpp | 54/61 | 61/61 | differs | same |
+| singledraw.cpp | 16/31 | 31/31 | differs | same |
+| state.cpp | 32/32 | 32/32 | differs | same |
+| transform.cpp | 25/31 | 31/31 | differs | same |
+| Unk803BD944.cpp (EAGLAnim) | 187/234 | 152/234 | differs | differs |
 
 Unk803D7868, base, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
 printmessage, spheremapmanager (from the utility library `libeaglutilSNz.a`), symbolinit and
