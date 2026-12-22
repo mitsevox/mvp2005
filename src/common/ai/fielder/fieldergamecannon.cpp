@@ -82,7 +82,8 @@ void cThrowTargets::ClientSlot5()
         float delay = 0.0f;
         if (mTargets[i].mShown == 1) {
             COORD3 hit;
-            if (FindSegmentPlaneCrossing(ball->mPosition, ball->GetPositionAfter(3.0f * (1.0f / 60.0f)),
+            if (FindSegmentPlaneCrossing(ball->mPosition,
+                                         ball->GetPositionAfter(3.0f * (1.0f / 60.0f)),
                                          mTargets[i].mPlane, hit, 0.0f, 3.0f * (1.0f / 60.0f),
                                          &delay) == 1) {
                 COORD3 local = gNoCoords;

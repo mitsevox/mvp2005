@@ -374,7 +374,8 @@ void BaseballSounds::OnPitchReleased()
     mState.mPitches[mState.mLastPitch].mAimedOutside = 0;
     COORD2 target = mScenes[0]->mUnk700->mPitcherAI->GetPitchTarget();
     target.x = Abs(target.x * ball->mZoneHalfWidth) - ball->mZoneHalfWidth;
-    target.y = Abs(target.y * (ball->mZoneHalfHeight * fn_801C17EC(ball))) - ball->mZoneHalfHeight * fn_801C17EC(ball);
+    target.y = Abs(target.y * (ball->mZoneHalfHeight * fn_801C17EC(ball))) -
+               ball->mZoneHalfHeight * fn_801C17EC(ball);
     if (target.x >= 9.0f || target.y >= 9.0f) {
         mState.mPitches[mState.mLastPitch].mAimedOutside = 1;
     }
@@ -660,7 +661,8 @@ void BaseballSounds::JudgeHit()
             }
         }
     }
-    if (mState.mHitType == 2 || mState.mHitType == 3 || (mState.mHitType == 1 && ball->mLandingTime > 1.7f)) {
+    if (mState.mHitType == 2 || mState.mHitType == 3 ||
+        (mState.mHitType == 1 && ball->mLandingTime > 1.7f)) {
         AddCue(CUE_BALL_IN_FLIGHT, (int)(flightTime * 20.0f), 0);
     }
     if (mState.mFair == 1 && mState.mUnk410 == 1 && canSay) {
@@ -853,7 +855,8 @@ void BaseballSounds::OnCaught()
                 SaveCatch(event);
                 mDetails.mCatch.mAfterWall = 0;
                 const cBallFlightEntry* last = ball->FindPreviousEvent(ball->mFlightTime);
-                if (last && last->mKind == 11 && (last->GetPoseState() == 3 || last->GetPoseState() == 4)) {
+                if (last && last->mKind == 11 &&
+                    (last->GetPoseState() == 3 || last->GetPoseState() == 4)) {
                     if (ball->mFlightTime - last->mTime < 1.0f) {
                         float distance = FlatDistanceSquared(last->mPosition, player->GetPosition());
                         if (distance <= 9216.0f) {
@@ -1862,7 +1865,8 @@ void BaseballSounds::SayStrikeout()
     if (!pitcherAI->IsWithin(&target, 1.0f) && mState.mUnk410) {
         checkedSwing = 1;
     }
-    mAmbience->PlayStrikeout(mState.mUnk40C, strikeouts, checkedSwing, mScenes[0]->mBall->IsOnZoneEdge());
+    mAmbience->PlayStrikeout(mState.mUnk40C, strikeouts, checkedSwing,
+                             mScenes[0]->mBall->IsOnZoneEdge());
 }
 
 // A strike that is not the last one.
@@ -1946,7 +1950,8 @@ void BaseballSounds::SayStrike()
         if (!pitcherAI->IsWithin(&target, 1.0f) && mState.mUnk410) {
             checkedSwing = 1;
         }
-        mAmbience->PlayStrike(mState.mStrikes, mState.mUnk40C, checkedSwing, mScenes[0]->mBall->IsOnZoneEdge());
+        mAmbience->PlayStrike(mState.mStrikes, mState.mUnk40C, checkedSwing,
+                              mScenes[0]->mBall->IsOnZoneEdge());
     }
 }
 
@@ -2019,7 +2024,8 @@ void BaseballSounds::SayBall()
             if (pitcherAI->IsGoodAimOutTargetOut() && mState.mBalls == 3) {
                 mAmbience->PlayIntentionalBall(mState.mUnk410, mScenes[0]->mBall->IsOnZoneEdge());
             } else {
-                mAmbience->PlayBall(walks, mState.mBalls, mState.mUnk410, mScenes[0]->mBall->IsOnZoneEdge());
+                mAmbience->PlayBall(walks, mState.mBalls, mState.mUnk410,
+                                    mScenes[0]->mBall->IsOnZoneEdge());
             }
         }
     }
@@ -2443,7 +2449,9 @@ void BaseballSounds::OnRunnerReachedBase()
         } else if (poseState >= 3 && poseState <= 5) {
             bool thrown = ball->mAction == 3;
             if (thrown == true && ball->mReceiver) {
-                float receiverDistance = FlatLength(Subtract(ball->mReceiver->GetPosition(), gBasePoints[base])) * (1.0f / 12.0f);
+                float receiverDistance =
+                    FlatLength(Subtract(ball->mReceiver->GetPosition(), gBasePoints[base])) *
+                    (1.0f / 12.0f);
                 if (receiverDistance <= mTuning->GetHeldBallSafeDist() && distance <= mTuning->GetInAinBallSafeDist()) {
                     mState.mRunners[i].mUnkC = 1;
                 }
@@ -4263,7 +4271,9 @@ int BaseballSounds::IsBallAtBase(cPlayer* runner, int base)
     int result = 0;
     if (ball->mPoseState >= 3 && ball->mPoseState <= 5) {
         if (ball->mAction == 3 && ball->mReceiver) {
-            float distance = FlatLength(Subtract(ball->mReceiver->GetPosition(), gBasePoints[base])) * (1.0f / 12.0f);
+            float distance =
+                FlatLength(Subtract(ball->mReceiver->GetPosition(), gBasePoints[base])) *
+                (1.0f / 12.0f);
             result = distance <= limit;
         }
     } else if (ball->mPoseState == 1) {

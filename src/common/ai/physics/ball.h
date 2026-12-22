@@ -133,7 +133,7 @@ public:
 // One event in the flight model's table of 100. The event retains its pose state and position.
 class cBallFlightEntry {
 public:
-    // Flight events preserve the pose position and state for later queries.
+    // Keeps where the ball was and what it was doing when the thing happened.
     cBallFlightEntry(const cBallPose& pose, int kind, float time)
         : mKind(kind), mTime(time), mPosition(pose.mPosition), mPoseState(pose.mState) {}
     cBallFlightEntry() : mKind(0), mTime(-1.0f) {}
@@ -302,7 +302,8 @@ public:
 class cBallActor;
 
 // The ball's flight model, 0xB04 bytes, which the ball actor points to. It keeps the ball's path
-// predicted for some seconds ahead. mode (nonzero or not) picks one of two sets of six times.
+// predicted for some seconds ahead. mode picks between two sets of times: how much path it keeps,
+// how far ahead it looks and how long its steps are.
 class cBallFlight {
 public:
     cBallFlight(cBallActor* actor, int mode);
@@ -354,7 +355,7 @@ public:
 
     cBallActor* mActor;                 // 0x00
     cBallConditions mConditions;        // 0x04 what the ballpark does to the ball
-    float mUnk28;                       // 0x28 0.5, or 2 with mode
+    float mUnk28;                       // 0x28 0.5, or 2: seconds of path kept besides those
     float mMaxAhead;                    // 0x2C 2.5, or 12.25: more is predicted when less is left
     float mTargetAhead;                 // 0x30 3.5, or 13: how far ahead that takes it
     float mMaxStep;                     // 0x34 0.5, or 2: most seconds predicted in one go
@@ -679,8 +680,8 @@ public:
     int mOwnerSlot;         // 0x4E4 0 for the ball of the first scene, else 5
     float mLooseInHandUntil; // 0x4E8 scene time
     int mSmoothing;         // 0x4EC in a hand it is shown between there and where it last was
-    cBallPlaybackSample mPlaybackSamples[50]; // 0x4F0 samples indexed by mPlaybackSampleCount
-    int mPlaybackSampleCount; // 0xBF8 cleared by the reset path
+    cBallPlaybackSample mPlaybackSamples[50]; // 0x4F0 the ball on tape, sorted by time
+    int mPlaybackSampleCount; // 0xBF8 how many of them are in use
     cPitchPathPoint* mPitchPath; // 0xBFC the path of the last pitch, or 0
     int mUnkC00;            // 0xC00 cleared by Init
     COORD3 mPathOffset;     // 0xC04 moves the shown path

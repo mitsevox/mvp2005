@@ -759,7 +759,8 @@ void cTPScene::DrawHitTargets()
                 float size = distance * 1.12f;
                 GetTargetCorners(size * 0.5f, time, gHitTargetPlaces[i], &innerA, &innerB, &innerC,
                                  &innerD);
-                GetTargetCorners(size, time, gHitTargetPlaces[i], &outerA, &outerB, &outerC, &outerD);
+                GetTargetCorners(size, time, gHitTargetPlaces[i], &outerA, &outerB, &outerC,
+                                 &outerD);
                 float grown = time / lbl_8061CA30;
                 grown = CLAMP(grown, 0.0f, 1.0f);
                 float left = 1.0f - grown;

@@ -816,7 +816,8 @@ float cPlayerRunnerWatch::GetThrowSpeed(float meter, float distance, float speed
     }
     base = MAX(base, gBallTuning->GetMinThrowSpeed() * 17.6f);
     float result = base;
-    result += (gBallTuning->mLowRangeThrowSpeed + gBallTuning->mHighRangeThrowSpeed) * strength * 17.6f;
+    result += (gBallTuning->mLowRangeThrowSpeed + gBallTuning->mHighRangeThrowSpeed) * strength *
+              17.6f;
     int selector = TUNING_USER_THROW_SPEED;
     if (mOwner->HasNoController() == 1)
         selector = TUNING_CPU_THROW_SPEED;

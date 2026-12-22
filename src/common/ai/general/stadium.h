@@ -153,7 +153,7 @@ private:
     void UpdateComponentFlag(int component, cStadiumComponentFlags* destination,
                              cStadiumComponentSource* source, bool publish);
 
-    int mHasLight;                                 // 0x360 the ballpark's file says where the light is
+    int mHasLight;                                 // 0x360 the park's file says where the light is
     COORD3 mLightPosition;                         // 0x364 of the light that throws the shadows
     EAGL::Colour mIrradianceColour;                 // 0x370 stadium's lighting contribution
     void* mNetGroup;                               // 0x374 the group of the net's model that moves

@@ -1064,7 +1064,7 @@ bool cBallActor::CheckFoul()
         float speed;
         GetLaunchParameters(azimuth, elevation, speed);
         bool isWide = (azimuth > 110.0f * 0.017453294f || azimuth < -20.0f * 0.017453294f) &&
-                      speed > 10.0f * 17.6;
+                      speed > 10.0 * 17.6f;
         bool isDriven = isWide && elevation > -60.0f * 0.017453294f &&
                         elevation < 60.0f * 0.017453294f;
         if (isDriven || mFlagBits.mHitBatter) {
@@ -1422,7 +1422,7 @@ void cBallActor::BendToCatch(const COORD3& point, int movesTrail, float start, f
         if (endTime < 0.0f || (wallTime < endTime && wallTime >= 0.0f))
             endTime = wallTime;
         if (endTime > mFlight->mEndTime)
-            endTime = mFlight->mEndTime - 0.05f;
+            endTime = mFlight->mEndTime - 3.0f * (1.0f / 60.0f);
         endTime -= mFlightTime;
         if (endTime <= 0.0f)
             endTime = 0.0f;
@@ -3514,8 +3514,8 @@ cBallPrediction cBallFlight::Predict(float timeScale, const COORD3& from, const 
     return prediction;
 }
 
-// Once the prediction has all it was asked about, a ball that bounced, is near the walls, is a pitch
-// or is a throw that did not stop is predicted a short stretch at a time.
+// Once the prediction has all it was asked about, a ball that bounced, is near the walls, is a
+// pitch or is a throw that did not stop is predicted a short stretch at a time.
 bool cBallFlight::NeedsShortSteps(const cBallPrediction& prediction)
 {
     if (mReachedTarget == 0)

@@ -2795,8 +2795,8 @@ inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* comm
     float fromHome = GroundLengthSquared(spot);
     if (fromBase < 1166400.0f || fromHome < 3686400.0f) {
         float margin = throwBack + fielderTime - backTime;
-        if ((longHit || ball->GetPeakHeight() < 120.0f) && mFieldingAI->AllowsRunnerFieldingCheck() &&
-            !mRunnerAI->mUnk8) {
+        if ((longHit || ball->GetPeakHeight() < 120.0f) &&
+            mFieldingAI->AllowsRunnerFieldingCheck() && !mRunnerAI->mUnk8) {
             if (margin > 0.0f) {
 #line 3396
                 command->SetState(RUNASSIGNMENT_LINEDRIVE, __FILE__, __LINE__);
@@ -4076,7 +4076,8 @@ bool cRunnerFieldContext::IsLongHit() {
     if (speed < 60.0 * 17.6f)
         return false;
 
-    COORD3 position = ball->GetPositionAfter(ball->GetFirstSelectedEventTime(0) - ball->mFlightTime);
+    COORD3 position =
+        ball->GetPositionAfter(ball->GetFirstSelectedEventTime(0) - ball->mFlightTime);
     float scale = ball->GetPeakHeight();
     float distance = Sqrt(position.x * position.x + position.y * position.y + position.z * position.z);
     if (distance < 60.0 * 12.0)
@@ -4937,7 +4938,8 @@ bool cRunnerBaseOptions::IsThrowSlower(Option* option, cPlayer* runner, cPlayer*
     if (option->mBase != -1) {
         cBallActor* ball = mRunner->mScene->mBall;
         float throwTime =
-            ball->GetThrowTime(receiver, receiver->mPosition, GetBasePosition(option->mBase), 1320.0f);
+            ball->GetThrowTime(receiver, receiver->mPosition, GetBasePosition(option->mBase),
+                               1320.0f);
         option->mEstimates[1] += throwTime;
         option->mEstimates[0] = mRunner->mScene->mUnk700->mRunnerAI->EstimateRunnerTime(
             mRunner->mSlot, option->mBase);
