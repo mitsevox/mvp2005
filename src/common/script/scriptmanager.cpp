@@ -375,7 +375,7 @@ void cScriptManager::StartPracticeReplay()
     samples.GetEvents(&events, &count);
     if (!samples.HasEvent(ANIMEVENT_STARTSWING))
         return;
-    if (mScene->mUnk700->mUnk3A4->mUnk28C.Unk801D0314() == 2)
+    if (mScene->mUnk700->mUnk3A4->mOffer.GetStyle() == 2)
         return;
     if (samples.HasEvent(BALLEVENT_CHECKSWINGCONTACT))
         return;
@@ -450,7 +450,7 @@ bool cScriptManager::StartPitchReplay()
     int count;
     cTimelineSamples& samples = mScene->mSamples;
     samples.GetEvents(&events, &count);
-    if (mScene->mUnk700->mUnk3A4->mUnk28C.Unk801D0314() == 2)
+    if (mScene->mUnk700->mUnk3A4->mOffer.GetStyle() == 2)
         return false;
     if (!samples.HasEvent(ANIMEVENT_STARTSWING))
         return false;
@@ -504,7 +504,7 @@ bool cScriptManager::StartPitchReplay()
 // swing was mistimed or the pitch was off to the side, else from the side.
 void cScriptManager::PickPitchReplay(int* show, int* fromTop)
 {
-    switch (mScene->mUnk700->mUnk3A4->mUnk200) {
+    switch (mScene->mUnk700->mUnk3A4->mLastResult) {
     case 0:
     case 3:
         *show = 1;
@@ -647,7 +647,7 @@ void cScriptManager::StartSwingAppeal()
     samples.GetEvents(&events, &count);
     int strikeouts = samples.CountNextEvents(BALLEVENT_STRIKEOUT, -1.0f, 1);
     if (scene->mUnk700->mUmpireAI->GetBlownCall())
-        StartCheckSwingCall(scene->mUnk700->mUnk3A4->mUnk28C.Unk801D0294(), strikeouts > 0);
+        StartCheckSwingCall(scene->mUnk700->mUnk3A4->mOffer.CountsAsSwing(), strikeouts > 0);
 }
 
 // Adds a replay the play is worth, unless there are ten already.
@@ -932,7 +932,7 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
         }
         if (samples.HasEvent(BATEVENT_BROKEN_BAT))
             candidates.Add(REPLAY_HIT, 6);
-        if (mScene->mUnk700->mUnk3A4->mUnk28C.Unk801D02E0()) {
+        if (mScene->mUnk700->mUnk3A4->mOffer.IsBunt()) {
             TimelineEvent play = lbl_805EBA10;
             if (runs > 0) {
                 TimelineEvent score = samples.FindPreviousEvent(PLAYEREVENT_RUNNER_SCORES, 2000000.0f, 1);

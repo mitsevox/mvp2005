@@ -1,4 +1,4 @@
-# cBatterAICPU::Unk801D18B4 (0x801D18B4)
+# cBatterAICPU::GetTimingBonus (0x801D18B4)
 
 A chance `TimeSwing` weighs in with the others; it is always 0. **Committed: 60.0% (objdiff), 3
 instructions against 5.** The target opens a 24-byte stack frame, loads 0 and closes the frame

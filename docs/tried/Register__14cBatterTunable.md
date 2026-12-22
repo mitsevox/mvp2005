@@ -17,3 +17,12 @@ the first `EndGroup` differs.
 | 2 | `AddSpline(name, spline, desc)` inline in tunables.h passing "splinedata" | 93.9 | no change |
 | 3 | `const char* spline = "splinedata";` local | 91.8 | one more instruction |
 | 4 | `char name[128]` | 92.2 | frame differs; 100 is the target's size |
+| 5 | Each group of names registered through an inline helper | 85.0 | 356 instructions against 345; 85.9 with the kind in a local |
+| 6 | The group in a local | 92.9 to 93.5 | 348 instructions |
+| 7 | A loop counter of its own in each loop | 92.8 | |
+| 8 | An unsigned counter | 88.5 | |
+| 9 | `BeginGroup` before the names are filled in | 83.5 | |
+
+After #326 the committed form reads 96.2 by the same count. The two names tie in the compiler's
+register choice: the group's name has 3 uses over 32 instructions and "splinedata" 8 over 80.
+One instruction fewer in the group name's life would settle it the target's way.

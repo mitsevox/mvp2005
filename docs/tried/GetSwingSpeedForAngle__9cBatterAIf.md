@@ -9,6 +9,11 @@
 | Same search with a `short` index and no byte index beside it | 94.7% by trial.py, with a sign extension the target does not have. |
 | Same search as an inline finder, or with an unsigned or short index | 88.4% to 90.5% instruction likeness; the byte index still advances beside the record index. |
 
-All variants copy the retail pairs. The surviving gap in the measured source is
-the compiler's loop strength reduction, which advances a byte index alongside
-the record index. Retail scales the record index at every lookup.
+| `lower` zeroed at the top beside `upper`, and `i` declared in the `for` | 98.9% instruction likeness, 95 instructions. |
+
+Those variants let the compiler's loop strength reduction advance a byte index alongside the record
+index. The target scales the record index at every lookup.
+
+Exact (100% objdiff) with `upper`, `lower` and `i` all set to 0 at the top and the `for` setting `i`
+to 0 again. The second zero becomes a copy between registers ahead of the loop, and with it the
+compiler leaves the index alone.
