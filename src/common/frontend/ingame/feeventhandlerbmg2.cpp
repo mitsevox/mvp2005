@@ -16,6 +16,7 @@
 #include "gc/exception/gameloop.h"
 #include "unk/scenerender.h"
 #include "unk/soundbank.h"
+#include "unk/stadiumanims.h"
 
 #include "realcore/realstd/ustr.h"
 
@@ -633,11 +634,11 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
         ShowMessage(MESSAGE_HIT_BY_PITCH, TEAM_AT_BAT);
         break;
     case BASEBALLEVENT_SETUP_PLAY: {
-        Unk8031B4EC* things = mScene->mUnk730;
-        Unk8031C228* props[3];
-        props[0] = fn_8031C228(things, "bernie");
-        props[1] = fn_8031C228(things, "lawn");
-        props[2] = fn_8031C228(things, "bli1");
+        cGeometryAnims* things = mScene->mGeometryAnims;
+        cGeometryAnimRecord* props[3];
+        props[0] = things->Find("bernie");
+        props[1] = things->Find("lawn");
+        props[2] = things->Find("bli1");
         for (int i = 0; i < 3; ++i) {
             if (props[i])
                 props[i]->mActor->SetModelNoPose(false);

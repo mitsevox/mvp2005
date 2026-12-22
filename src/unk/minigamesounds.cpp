@@ -12,6 +12,7 @@
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
 #include "unk/scenerender.h"
+#include "unk/stadiumanims.h"
 
 enum
 {
@@ -242,7 +243,7 @@ void DerbySounds::OnEvent(int scene, int event, cGameEvent* payload, int value)
             break;
         case BALLEVENT_OVER_WALL: {
             overWall = GAME_EVENT(cOverWallEvent, payload, event);
-            if (overWall->mRuling == 1) {
+            if (overWall->mRuling == cOverWallEvent::RULING_HOME_RUN) {
                 cBallActor* ball = mBallActors[scene];
                 float time = ball->mUnk3F0 - ball->mFlightTime;
                 COORD3 landing = ball->Unk8018959C(time);
@@ -250,7 +251,7 @@ void DerbySounds::OnEvent(int scene, int event, cGameEvent* payload, int value)
                     CrowdSounds::React(GetCrowdKind(scene, CROWD_CHEER_APPLAUSE), CROWD_HIGH, 0);
                     OnFairHomeRun();
                 }
-            } else if (overWall->mRuling == 4) {
+            } else if (overWall->mRuling == cOverWallEvent::RULING_FOUL) {
                 COORD3 position = Scale(mBallActors[scene]->GetPosition(), 1.0f / 12.0f);
             }
             mOverWall[scene] = true;
@@ -839,18 +840,18 @@ void BattingSounds::OnTargetCollision(int scene, cGameEvent* payload)
     case TARGET_FENCE:
         SoundBankManager::Get()->Play(SOUND_chainlinkfence_impact, distance, angle, speed, 0);
         break;
-    case 0:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
+    case TARGET_1000:
+    case TARGET_50:
+    case TARGET_100:
+    case TARGET_100_B:
+    case TARGET_200:
+    case TARGET_400:
     case TARGET_UNK_D:
         SoundBankManager::Get()->Play(SOUND_metal_impact, distance, angle, speed, 0);
         break;
-    case 1:
-    case 2:
-    case 3:
+    case TARGET_UNK_1:
+    case TARGET_UNK_2:
+    case TARGET_UNK_3:
         SoundBankManager::Get()->Play(SOUND_wood_impact, distance, angle, speed, 0);
         break;
     case TARGET_TRAMPOLINE:
@@ -1047,11 +1048,11 @@ void BattingSounds::Update()
 {
     if (mReady == true) {
         cTPScene* scene = gFirstGameLoop->mScenes[0];
-        Unk8031B4EC* things = scene->mUnk730;
-        Unk8031C228* props[NUM_SOUND_PROPS];
-        props[0] = fn_8031C228(things, "bernie");
-        props[1] = fn_8031C228(things, "lawn");
-        props[2] = fn_8031C228(things, "bli1");
+        cGeometryAnims* things = scene->mGeometryAnims;
+        cGeometryAnimRecord* props[NUM_SOUND_PROPS];
+        props[0] = things->Find("bernie");
+        props[1] = things->Find("lawn");
+        props[2] = things->Find("bli1");
         for (int i = 0; i < NUM_SOUND_PROPS; ++i) {
             if (props[i]) {
                 cAnimActor* actor = props[i]->mActor;

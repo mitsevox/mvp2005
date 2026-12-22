@@ -391,7 +391,7 @@ int cFEEventHandlerPMG::OnEvent(int event, cGameEvent* payload, int value) {
     return result;
 }
 
-// Only a demonstration ends here. The screen is told too, but does nothing about it.
+// Only a demonstration ends here. Otherwise the screen is told, which does nothing about it.
 int cFEEventHandlerPMG::Show(int view) {
     int result = FEHANDLER_DONE;
     switch (view) {

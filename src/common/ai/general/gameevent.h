@@ -780,11 +780,16 @@ public:
 // A batted ball goes over the wall.
 class cOverWallEvent : public cGameEvent {
 public:
-    enum { RULING_HOME_RUN = 1, RULING_GROUND_RULE_DOUBLE = 2 };
+    enum eRuling {
+        RULING_HOME_RUN = 1,
+        RULING_GROUND_RULE_DOUBLE,
+        RULING_UNK_3,
+        RULING_FOUL
+    };
 
     cOverWallEvent();
 
-    int mRuling;                // 0x08
+    int mRuling;                // 0x08 an eRuling
     int mUnk0C;                 // 0x0C
     int mUnk10;                 // 0x10 1 for a home run with a message of its own
     cBallActor* mBall;          // 0x14

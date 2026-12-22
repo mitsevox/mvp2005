@@ -9,6 +9,7 @@
 #include "realcore/realmath.h"
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/assetmanager/resource_model_banks.h"
+#include "unk/stadiumanims.h"
 
 namespace EAGL { class Model; class TAR; }
 class cFloatColor;
@@ -30,31 +31,9 @@ class cMemHeap;
 class Geom;
 struct GeomFileHeader;
 
-// One of the pictures in the ballpark that change with time, from its file tanim.csv. In progress.
-struct Unk8031AC48 {
-    char mName[40];
-    int mUnk28;
-    int mUnk2C;
-    char mPad30[8]; // Not used by the code that is written so far.
-    int mUnk38;
-    int mUnk3C;
-
-    Unk8031AC48();
-    void Clear()
-    {
-        mUnk3C = 0;
-        strcpy(mName, "");
-    }
-};
-
-// One of the models in the ballpark that move, from its file ganim.csv. In progress.
-struct Unk8031B880 {
-    char mName[32];
-    char mPad20[0x108]; // Not used by the code that is written so far.
-
-    Unk8031B880();
-    ~Unk8031B880();
-    void Release();
+// Where a camera in the stands can flash, from the ballpark's file render.ifo.
+struct StadiumFlashPlace {
+    COORD3 mPosition;
 };
 
 // The triangles of the ballpark's walls, from its file wall.dat.
@@ -721,6 +700,8 @@ public:
     SHAPE* GetJumbotronShape() const { return mJumbotronPicture.mShape; }
     EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
+    // Whether the ballpark's textures are loaded.
+    bool HasShapes() const { return mStadiumShapeFile != 0; }
 
 private:
     friend class cAssetManager;
@@ -816,9 +797,6 @@ private:
         kFileCount
     };
 
-    // How many pictures and models can move in a ballpark.
-    enum { kMaximumTextureAnimations = 80, kMaximumModelAnimations = 20 };
-
     int IsFileUsed(int file);
     void FindCrowdUVOffsets(CrowdModelBinding* binding);
 
@@ -890,8 +868,8 @@ private:
     ResourceLoaderHandle mUserAlignedLoader;
     EAGL::Model* mUserAlignedModel; // 0x0AE8
     cJumbotronPicture mJumbotronPicture; // 0x0AEC
-    Unk8031AC48 mTextureAnimations[kMaximumTextureAnimations]; // 0x0B28
-    Unk8031B880 mModelAnimations[kMaximumModelAnimations]; // 0x1F28
+    cTextureAnimRecord mTextureAnimations[MAX_TEXTURE_ANIMS]; // 0x0B28
+    cGeometryAnimRecord mModelAnimations[MAX_GEOMETRY_ANIMS]; // 0x1F28
     Unk802BE478* mCollision; // 0x3648 the walls and what else the ball bounces off
     ResourceByteStorage* mShadowMap; // 0x364C
     SHAPEFILE* mStadiumShapeFile; // 0x3650 the textures of the ballpark's models
@@ -906,7 +884,7 @@ private:
     SHAPEFILE* mBackground1ShapeFile;
     SHAPEFILE* mBackground2ShapeFile;
     int mFlashPositionCount; // 0x367C where the spectators' cameras can flash
-    COORD3* mFlashPositions;
+    StadiumFlashPlace* mFlashPositions;
     int mUnk3684; // Not used by the code that is written so far.
     int mAnimatedModelCount; // 0x3688
     StadiumAnimatedModel mAnimatedModels[5];
@@ -1050,6 +1028,7 @@ public:
     // The batting minigame's targets: one picture as they appear, and one they fade into.
     EAGL::TAR* GetTargetTexture() const { return mStadium.GetTargetTexture(); }
     EAGL::TAR* GetGrownTargetTexture() const { return mStadium.GetGrownTargetTexture(); }
+    bool HasStadiumShapes() const { return mStadium.HasShapes(); }
     void LoadFont(int font);
     int FindFont(const char* name) const;
     void ClearReservedFontSlot();

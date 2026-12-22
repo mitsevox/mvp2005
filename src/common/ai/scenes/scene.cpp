@@ -43,7 +43,9 @@
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
 #include "unk/padrecord.h"
+#include "unk/particles.h"
 #include "unk/scenerender.h"
+#include "unk/stadiumanims.h"
 #include "unk/screeneffects.h"
 #include <math.h>
 #include <stdio.h>
@@ -172,8 +174,8 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     mCrowd580 = 0;
     mCrowd584 = 0;
     mFlags = 0;
-    mUnk72C = 0;
-    mUnk730 = 0;
+    mTextureAnims = 0;
+    mGeometryAnims = 0;
     mParticles = 0;
     mLightCollider = 0;
     mColliderManager = 0;
@@ -211,8 +213,8 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mCrowd->mUnk24 = 1;
         mFlags = new (0) cFlagRender(this);
         mParticles = new (0) cParticleManager(this);
-        mUnk72C = new (0) Unk8031A7CC(this);
-        mUnk730 = new (0) Unk8031B4EC(this);
+        mTextureAnims = new (0) cTextureAnims(this);
+        mGeometryAnims = new (0) cGeometryAnims(this);
         CreateSceneObjects();
         sModeStates[mMode].mAdd(this);
         mUnk728 = new (0) Unk802FF6B4(this);
@@ -244,8 +246,8 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mCrowd->mUnk24 = 1;
         mFlags = new (0) cFlagRender(this);
         mParticles = new (0) cParticleManager(this);
-        mUnk72C = new (0) Unk8031A7CC(this);
-        mUnk730 = new (0) Unk8031B4EC(this);
+        mTextureAnims = new (0) cTextureAnims(this);
+        mGeometryAnims = new (0) cGeometryAnims(this);
         CreateSceneObjects();
         sModeStates[mMode].mAdd(this);
         if (mMode == 9) {
@@ -350,8 +352,8 @@ cTPScene::~cTPScene()
     SAFE_DELETE(mPitchMeter);
     SAFE_DELETE(mUnk724);
     SAFE_DELETE(mUnk728);
-    SAFE_DELETE(mUnk72C);
-    SAFE_DELETE(mUnk730);
+    SAFE_DELETE(mTextureAnims);
+    SAFE_DELETE(mGeometryAnims);
     SAFE_DELETE(mParticles);
     SAFE_DELETE(mCrowd);
     SAFE_DELETE(mCrowd570);
@@ -683,7 +685,6 @@ void cTPScene::GetTargetCorners(float size, float time, COORD3 center, COORD3* f
 extern "C" {
 extern const COORD3 lbl_8061C9AC[3];           // Where the targets are.
 extern float lbl_8061CA30;                     // Seconds until a target has grown.
-extern cSharedRenderClient* lbl_8061FF74;
 }
 
 // The targets grow from the moment the ball is hit until it comes down, and then fade.
@@ -766,7 +767,7 @@ void cTPScene::DrawHitTargets()
                 float left = 1.0f - grown;
                 cFloatColor color(1.0f, 1.0f, 1.0f, alpha * left, 1.0f);
                 cFloatColor grownColor(1.0f, 1.0f, 1.0f, alpha * 0.45f * grown, 1.0f);
-                lbl_8061FF74->mUnk28 = 0;
+                lbl_8061FF74->mGroup = 0;
                 lbl_8061FEDC->GetDepthOfField().DrawQuad(lbl_8061E978->GetTargetTexture(), area,
                                                          innerA, innerB, innerC, innerD, color);
                 lbl_8061FEDC->GetDepthOfField().DrawQuad(lbl_8061E978->GetGrownTargetTexture(), area,

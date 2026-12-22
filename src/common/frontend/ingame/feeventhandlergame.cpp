@@ -93,7 +93,7 @@ void cFEEventHandlerGame::SetReplayViewShown(bool shown) {
         mScreen->SetReplayViewShown(shown);
 }
 
-// The edges of the hole in that frame, with a guess for when the screen is not up.
+// The edges of the hole in that frame, or fixed ones while the screen is not up.
 void cFEEventHandlerGame::GetReplayView(float* left, float* top, float* right, float* bottom) {
     *left = 100.0f;
     *top = 100.0f;
