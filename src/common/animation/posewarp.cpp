@@ -33,7 +33,7 @@ void cLimbLockWarp::Begin(cWarpPlaybackState*, cChooseContext* context) {
     if (mEnabled) {
         cPlayer* player = context->GetPlayer();
         if (mHeadingWarp && player->mInt95C < player->mInt958) {
-            cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+            cAnimationNode* node = player->mNodes618[0];
             player->Unk80244858(node->GetHeading() + player->mFloat954);
             ++player->mInt95C;
         }
@@ -64,12 +64,12 @@ void cHeadingWarp::Begin(cWarpPlaybackState*, cChooseContext* context) {
     if (mEnabled) {
         cPlayer* player = context->GetPlayer();
         if (player->mInt95C < player->mInt958) {
-            cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+            cAnimationNode* node = player->mNodes618[0];
             player->Unk80244858(node->GetHeading() + player->mFloat954);
             ++player->mInt95C;
         }
         mStartPosition = player->mPosition;
-        mStartHeading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+        mStartHeading = player->mNodes618[0]->GetHeading();
     }
 }
 

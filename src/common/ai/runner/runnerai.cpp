@@ -950,7 +950,7 @@ bool cRunnerAI::ShouldBoostBatterRunner() {
 
 // Clears the batter-runner's move for the umpire, with a model-kind exception.
 void cRunnerAI::ClearBatterMove(cPlayer* runner, int) {
-    if (runner->mSlot == 9 && ((cPlayerNode618*)runner->mNodes618[0])->mKindId != 0x1463E9BA)
+    if (runner->mSlot == 9 && runner->mNodes618[0]->mKindId != 0x1463E9BA)
         runner->SetMoveId(0);
 }
 
@@ -975,7 +975,7 @@ void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base, int) {
         if (GetScene()->GetControllerSlot(3) != -1) {
             if (mPrivate->mBaseCache.GetBase(slot) == base)
                 mPrivate->mBaseCache.SetBase(slot, base);
-            bool special = ((cPlayerNode618*)runner->mNodes618[0])->mKindId == 0x998C3D11;
+            bool special = runner->mNodes618[0]->mKindId == 0x998C3D11;
             if (movement.mInt30 < base && !special && movement.mTagUpBase == -1 &&
                 !mPrivate->IsCodeSixBallInPlay()) {
                 movement.mInt30 = base;

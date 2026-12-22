@@ -2,39 +2,12 @@
 #ifndef GAMELIB_ANIMLIB_WARPSLOTS_H
 #define GAMELIB_ANIMLIB_WARPSLOTS_H
 
-#include "gamelib/corelib/libnode.h"
-#include "realcore/realmath.h"
+#include "gamelib/animlib/posenode.h"
 
-class cChooseContext;
 class cAnimInfo;
-class cSceneObject;
-struct cWarpPlayback;
+class cChooseContext;
 namespace EAGL { class Transform; }
 namespace EAGLAnim { class FnAnim; class Skeleton; }
-
-// Tells where the nodes of a skeleton are.
-class cNodeSource {
-public:
-    virtual ~cNodeSource() {}
-    // Any of the three results can be left out.
-    virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat) = 0;
-};
-
-// Holds a body's finished pose. A pose is made in three steps: Begin, any number of Pose calls,
-// and Finish. flags tells which of two sets of animations the step is about (kAlternateBank).
-class cPoseNode : public cLibNode, public cNodeSource {
-public:
-    // Finds the animations and moves their time on.
-    virtual void Advance(cWarpPlayback* playbacks, int count, int flags) = 0;
-    virtual void Pose(cWarpPlayback* playbacks, int count, int flags, int unk862) = 0;
-    // How far the pose moves in a time; every pose answers with an object that has not moved.
-    virtual cSceneObject GetMovement(float time) = 0;
-    virtual void Begin(int flags) = 0;
-    virtual void Finish(int flags) = 0;
-    // Goes back to the skeleton's own pose.
-    virtual void ResetPose() {}
-    virtual void PoseSlot9() {}
-};
 
 // The pose of a player, made from animations of the game's animation files. In progress.
 class cWarpObject : public cPoseNode
@@ -42,6 +15,8 @@ class cWarpObject : public cPoseNode
 public:
     enum { kSlotCount = 15, kAlternateBank = 8 };
 
+    // hipsNode is the number of the hips in the skeleton.
+    cWarpObject(cChooseContext* context, EAGLAnim::Skeleton* skeleton, int hipsNode);
     virtual ~cWarpObject();
     virtual void Advance(cWarpPlayback* playbacks, int count, int flags);
     virtual void Pose(cWarpPlayback* playbacks, int count, int flags, int unk862);
@@ -98,7 +73,7 @@ private:
     };
 
     int mUnk10;                          // 0x10 zero for the second set of animations
-    EAGLAnim::Skeleton* mSkeleton;                 // 0x14
+    EAGLAnim::Skeleton* mSkeleton;       // 0x14
     cChooseContext* mContext;            // 0x18
     Slot mSlots[kSlotCount];             // 0x1C
     Slot mAlternateSlots[kSlotCount];    // 0x148
@@ -107,7 +82,7 @@ private:
     signed char mBoneCount;              // 0x289
     float* mPose;                        // 0x28C twelve numbers for each bone
     float* mShownPose;                   // 0x290 the same, as the player's model shows it
-    char mUnk294[4];                     // 0x294 size unknown
+    char mUnk294[0xC];                   // 0x294 use unknown
 };
 
 #endif

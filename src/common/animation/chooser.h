@@ -204,10 +204,10 @@ class cAnimationState;
 
 // Plays the animation states of a player: picks an animation for each state, blends from one to
 // the next and hands the result to the pose. In progress: its original name is unknown.
-class cPlayerNode618 : public cLibNode {
+class cAnimationNode : public cLibNode {
 public:
-    cPlayerNode618(cWarpObject* pose, int unk862, cTPScene* scene, cChooseContext* context);
-    virtual ~cPlayerNode618() {}
+    cAnimationNode(cWarpObject* pose, int unk862, cTPScene* scene, cChooseContext* context);
+    virtual ~cAnimationNode() {}
     // Starts the transition that waits for this event of the animation, then tells the context.
     virtual void HandleEvent(int event, void* payload, int value);
 

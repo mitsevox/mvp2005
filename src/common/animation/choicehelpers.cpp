@@ -148,14 +148,14 @@ float GetTargetHeading(cPlayer* player, cChooseTarget* target) {
     if (target && (target->mFlags & 1))
         heading = target->GetHeading();
     else
-        heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+        heading = player->mNodes618[0]->GetHeading();
     return heading;
 }
 
 // A supplied target takes precedence over the player's current animation code.
 int GetAnimationCode(cPlayer* player, cChooseTarget* target) {
     if (!target)
-        return ((cPlayerNode618*)player->mNodes618[0])->mAnimationCode;
+        return player->mNodes618[0]->mAnimationCode;
     return target->mAnimationCode;
 }
 
@@ -365,7 +365,7 @@ bool Unk8026DB3C(cPlayer* player, cChooseTarget* target) {
     int code = GetAnimationCode(player, target);
     float time = 0.0f;
     if (!target)
-        time = ((cPlayerNode618*)player->mNodes618[0])->GetAnimationTime(0);
+        time = player->mNodes618[0]->GetAnimationTime(0);
     switch (code) {
     case 3:
     case 4:
@@ -399,7 +399,7 @@ bool Unk8026DC5C(cPlayer* player, cChooseTarget* target) {
     int code = GetAnimationCode(player, target);
     float time = 0.0f;
     if (!target)
-        time = ((cPlayerNode618*)player->mNodes618[0])->GetAnimationTime(0);
+        time = player->mNodes618[0]->GetAnimationTime(0);
     switch (code) {
     case 9:
     case 10:

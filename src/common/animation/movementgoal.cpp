@@ -211,7 +211,7 @@ cGoalMovement* cGoalMovement::SetUnk84(float value) {
 bool cGoalMovement::HasUnkNodeKind() {
     cPlayer* player = GetMovementRequestOwner(this);
     if (player) {
-        cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+        cAnimationNode* node = player->mNodes618[0];
         if (node && node->mKindId == 0x998C3D11) {
             return true;
         }
@@ -423,7 +423,7 @@ int cGoalMovement::SelectMovementForCurrentAnimation(cPlayer* player) {
 
 // Chooses a fallback animation from the player's slot and recorded base.
 void cGoalMovement::SetFallbackMovementAnimation(cPlayer* player) {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     if (player->mSlot == 9) {
         if (player->cPlayerPart58C::mInt30 == -1)
             node->SetState(0x94C34DBD, false, 0);
@@ -447,6 +447,6 @@ float cGoalMovement::GetMovementSpeed(cPlayer* player, cChooseTarget* target) {
 // Tests for the batter animation kind recognized by the swing state.
 int IsBatterAnimationKind(cPlayer* player)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     return node->mKindId == 0x94C34DBD;
 }

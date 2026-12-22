@@ -995,7 +995,7 @@ void cAnimInfo::Slot6()
 }
 
 // Starts empty, for the body of one player.
-cPlayerNode618::cPlayerNode618(cWarpObject* pose, int unk862, cTPScene* scene,
+cAnimationNode::cAnimationNode(cWarpObject* pose, int unk862, cTPScene* scene,
                                cChooseContext* context)
     : mPose(pose), mUnk862(unk862), mScene(scene), mContext(context)
 {
@@ -1005,7 +1005,7 @@ cPlayerNode618::cPlayerNode618(cWarpObject* pose, int unk862, cTPScene* scene,
 }
 
 // Stops playing and forgets the state.
-void cPlayerNode618::Reset()
+void cAnimationNode::Reset()
 {
     mState = 0;
     mKindId = 0;
@@ -1031,7 +1031,7 @@ void cPlayerNode618::Reset()
 
 // Hands the body over: its own pose is kept when a state starts, and shown again when the last
 // one stops.
-void cPlayerNode618::SetActive(int active)
+void cAnimationNode::SetActive(int active)
 {
     if (active && !mActive) {
         if (!mUnk862)
@@ -1044,7 +1044,7 @@ void cPlayerNode618::SetActive(int active)
 }
 
 // Clears the pose's second set of animations when the posing stops.
-void cPlayerNode618::SetPosing(int posing)
+void cAnimationNode::SetPosing(int posing)
 {
     if (posing && !mPosing && !mUnk862) {
         // Nothing is left here: the start of the posing needs no work.
@@ -1056,7 +1056,7 @@ void cPlayerNode618::SetPosing(int posing)
 }
 
 // Lets go of every animation the pose uses, in both of its sets.
-void cPlayerNode618::ShowRestPose()
+void cAnimationNode::ShowRestPose()
 {
     mPose->Begin(0);
     mPose->Finish(0);
@@ -1067,7 +1067,7 @@ void cPlayerNode618::ShowRestPose()
 }
 
 // An empty slot plays nothing, so it does not bend anything either.
-void cPlayerNode618::Slot::SetInUse(int inUse)
+void cAnimationNode::Slot::SetInUse(int inUse)
 {
     mInUse = inUse;
     if (!inUse) {
@@ -1078,7 +1078,7 @@ void cPlayerNode618::Slot::SetInUse(int inUse)
 }
 
 // The two shares make 1. When the blend is over, the slot blended from is free again.
-void cPlayerNode618::UpdateBlend(float* weights)
+void cAnimationNode::UpdateBlend(float* weights)
 {
     float weight;
     float fraction;
@@ -1100,7 +1100,7 @@ void cPlayerNode618::UpdateBlend(float* weights)
 }
 
 // The player's debug page shows these: weight, name, time and frame rate.
-int cPlayerNode618::ListPlaybacks(char** lines, int capacity)
+int cAnimationNode::ListPlaybacks(char** lines, int capacity)
 {
     int i;
     for (i = 0; i < mSavedPlaybacks.mCount && i < capacity; ++i) {
@@ -1115,13 +1115,13 @@ int cPlayerNode618::ListPlaybacks(char** lines, int capacity)
 }
 
 // The pose lets go of the animations that were not used.
-void cPlayerNode618::FinishPose(int flags)
+void cAnimationNode::FinishPose(int flags)
 {
     mPose->Finish(flags);
 }
 
 // Shows what LoadPlaybacks read back. A second body only does so while the context asks for it.
-void cPlayerNode618::ShowSavedPose()
+void cAnimationNode::ShowSavedPose()
 {
     if (!mUnk862)
         mPose->Begin(8);
@@ -1141,7 +1141,7 @@ inline void WriteHalf(unsigned int** stream, unsigned short value)
 }
 
 // Fractions and weights take 16 bits each. The pointer's lowest bit holds mAbsTrans.
-void cPlayerNode618::SavePlaybacks(unsigned int** stream)
+void cAnimationNode::SavePlaybacks(unsigned int** stream)
 {
     unsigned int* out = *stream;
     unsigned int** cursor = &out;
@@ -1180,7 +1180,7 @@ void cPlayerNode618::SavePlaybacks(unsigned int** stream)
 }
 
 // Reads what SavePlaybacks wrote. The list tells how many there are.
-void cPlayerNode618::LoadPlaybacks(unsigned int** stream, cPlaybackList* list)
+void cAnimationNode::LoadPlaybacks(unsigned int** stream, cPlaybackList* list)
 {
     int count = list->mCount;
     if (count > cPlaybackList::kCapacity)
@@ -1227,14 +1227,14 @@ void cPlayerNode618::LoadPlaybacks(unsigned int** stream, cPlaybackList* list)
 }
 
 // None of the three plays any longer.
-void cPlayerNode618::ClearSlots()
+void cAnimationNode::ClearSlots()
 {
     for (int i = 0; i < 3; ++i)
         mSlots[i].SetInUse(0);
 }
 
 // The slot before the current one, around the ring of three.
-unsigned int cPlayerNode618::GetPreviousAnimationKind()
+unsigned int cAnimationNode::GetPreviousAnimationKind()
 {
     unsigned int kind = 0;
     if (mSlots[(mSlot + 2) % 3].GetInUse())
@@ -1243,7 +1243,7 @@ unsigned int cPlayerNode618::GetPreviousAnimationKind()
 }
 
 // Asks the state's chooser for an animation and copies the state's settings beside it.
-int cPlayerNode618::LoadSlot(unsigned int state, Slot* slot, cChooseContext* context, int b, int c)
+int cAnimationNode::LoadSlot(unsigned int state, Slot* slot, cChooseContext* context, int b, int c)
 {
     SetSlotAge((mSlot + 1) % 3);
     cState* record = FindState(state);
@@ -1272,14 +1272,14 @@ int cPlayerNode618::LoadSlot(unsigned int state, Slot* slot, cChooseContext* con
 }
 
 // Loads the slot after the current one, for the player's own context.
-int cPlayerNode618::LoadNextSlot(unsigned int state)
+int cAnimationNode::LoadNextSlot(unsigned int state)
 {
     return LoadSlot(state, &mSlots[(mSlot + 1) % 3], mContext, 0, 0);
 }
 
 // Makes the slot after the current one the current one and works out where in its animation to
 // start: some frames in, at one of its events, or as far as the previous animation has got.
-void cPlayerNode618::StartSlot(float offset, unsigned int state, int mode, unsigned int fromEvent,
+void cAnimationNode::StartSlot(float offset, unsigned int state, int mode, unsigned int fromEvent,
                                unsigned int toEvent)
 {
     if (!state)
@@ -1363,7 +1363,7 @@ void cPlayerNode618::StartSlot(float offset, unsigned int state, int mode, unsig
 }
 
 // Keeps what StartState and GoToState change.
-void cPlayerNode618::Save(SavedState* saved)
+void cAnimationNode::Save(SavedState* saved)
 {
     saved->mActive = mActive;
     saved->mStateConnection = mStateConnection;
@@ -1385,7 +1385,7 @@ void cPlayerNode618::Save(SavedState* saved)
 }
 
 // Puts all of it back.
-void cPlayerNode618::Restore(const SavedState* saved)
+void cAnimationNode::Restore(const SavedState* saved)
 {
     SetActive(saved->mActive);
     mStateConnection = saved->mStateConnection;
@@ -1403,7 +1403,7 @@ void cPlayerNode618::Restore(const SavedState* saved)
 }
 
 // When the new state has nothing to play, the old one goes on.
-bool cPlayerNode618::StartState(float frames, unsigned int state, int lock)
+bool cAnimationNode::StartState(float frames, unsigned int state, int lock)
 {
     bool started = true;
     if (state) {
@@ -1548,7 +1548,7 @@ cTransition* FindBlendTransition(cAnimationConnection* connection, cAnimInfo* in
 
 // The connection from the current animation to the one in the next slot; without one of its own,
 // the state's.
-void cPlayerNode618::FindSlotConnection()
+void cAnimationNode::FindSlotConnection()
 {
     cAnimation* current = mSlots[mSlot].mChoice.mAssets[0]->GetAsset()->GetAnimation();
     cAnimAsset* next = mSlots[(mSlot + 1) % 3].mChoice.mAssets[0]->GetAsset();
@@ -1558,7 +1558,7 @@ void cPlayerNode618::FindSlotConnection()
 }
 
 // Loads the state a second time and lets the next frame blend to it.
-void cPlayerNode618::RepeatState()
+void cAnimationNode::RepeatState()
 {
     mStateConnection = FindStateConnection(mState, mKindId);
     if (LoadNextSlot(mKindId)) {
@@ -1574,7 +1574,7 @@ void cPlayerNode618::RepeatState()
 
 // Loads the state the connection leads to, or finds the connection the state's animation reaches
 // first. When there is nothing to play, everything stays as it was.
-int cPlayerNode618::GoToState(cAnimationConnection* connection)
+int cAnimationNode::GoToState(cAnimationConnection* connection)
 {
     int loaded = 1;
     SavedState saved;
@@ -1624,7 +1624,7 @@ int cPlayerNode618::GoToState(cAnimationConnection* connection)
 }
 
 // Asks each of the state's connections in turn; only one that really leads there counts.
-cAnimationConnection* cPlayerNode618::FindStateConnection(cState* from, unsigned int to)
+cAnimationConnection* cAnimationNode::FindStateConnection(cState* from, unsigned int to)
 {
     if (!from)
         from = cState::Find(to);
@@ -1636,7 +1636,7 @@ cAnimationConnection* cPlayerNode618::FindStateConnection(cState* from, unsigned
 }
 
 // A state that cannot be reached leaves the one asked for before it.
-bool cPlayerNode618::SetState(unsigned int state, bool lock, unsigned int connection)
+bool cAnimationNode::SetState(unsigned int state, bool lock, unsigned int connection)
 {
     if (state) {
         if (!mKindId || (mPlaybackIndex == -1 && !mLockedState))
@@ -1661,7 +1661,7 @@ bool cPlayerNode618::SetState(unsigned int state, bool lock, unsigned int connec
 }
 
 // Blends as the transition says; without one, over four frames.
-void cPlayerNode618::StartTransition(cTransition* transition)
+void cAnimationNode::StartTransition(cTransition* transition)
 {
     if (mUnk83C && mState) {
         float duration = 0.0f;
@@ -1704,7 +1704,7 @@ void cPlayerNode618::StartTransition(cTransition* transition)
 
 // The end of an animation starts the next state; other events do when the connection has a
 // transition for them.
-void cPlayerNode618::HandleEvent(int event, void* payload, int value)
+void cAnimationNode::HandleEvent(int event, void* payload, int value)
 {
     if (mTransitionDue)
         return;
@@ -1738,7 +1738,7 @@ void cPlayerNode618::HandleEvent(int event, void* payload, int value)
 }
 
 // The animations count by their share of the player's movement.
-float cPlayerNode618::GetTimeToEvent(unsigned int event, int ignoreRate)
+float cAnimationNode::GetTimeToEvent(unsigned int event, int ignoreRate)
 {
     float lengths[4];
     float weights[4];
@@ -1779,7 +1779,7 @@ float cPlayerNode618::GetTimeToEvent(unsigned int event, int ignoreRate)
 
 // Goes on after *last. An event counts if the average of when it comes in the animations, as a
 // fraction of each, is between from and to; one at the end of the animation needs includeLast.
-int cPlayerNode618::FindEvents(float from, float to, const float* lengths, const float* weights,
+int cAnimationNode::FindEvents(float from, float to, const float* lengths, const float* weights,
                                cAnimInfo** infos, int count, int* last, int* found, int,
                                int* foundCount, int includeEnd)
 {
@@ -1821,25 +1821,25 @@ int cPlayerNode618::FindEvents(float from, float to, const float* lengths, const
 }
 
 // The state record with this name hash.
-cState* cPlayerNode618::FindState(unsigned int state)
+cState* cAnimationNode::FindState(unsigned int state)
 {
     return cState::Find(state);
 }
 
 // Supplies the heading in radians for comparing animation directions.
-float cPlayerNode618::GetHeading()
+float cAnimationNode::GetHeading()
 {
     return mHeading;
 }
 
 // Updates the heading used by animation selection.
-void cPlayerNode618::SetHeading(float heading)
+void cAnimationNode::SetHeading(float heading)
 {
     mHeading = heading;
 }
 
 // An idle node counts as empty.
-float cPlayerNode618::GetAnimationTime(int entry)
+float cAnimationNode::GetAnimationTime(int entry)
 {
     switch (entry) {
     case 1:
@@ -1858,13 +1858,13 @@ float cPlayerNode618::GetAnimationTime(int entry)
 }
 
 // How many animations the last update played.
-int cPlayerNode618::GetPlaybackCount()
+int cAnimationNode::GetPlaybackCount()
 {
     return mPlaybacks.mCount;
 }
 
 // Only looks at the first animation, whatever the count.
-int cPlayerNode618::HasAbsoluteTranslation()
+int cAnimationNode::HasAbsoluteTranslation()
 {
     int count = mPlaybacks.mCount;
     const cWarpPlayback* playback = mPlaybacks.mEntries;
@@ -1876,7 +1876,7 @@ int cPlayerNode618::HasAbsoluteTranslation()
 }
 
 // The choosers read it through the player.
-void cPlayerNode618::SetSlotAge(int slot)
+void cAnimationNode::SetSlotAge(int slot)
 {
     if (slot == mSlot)
         mSlotAge = 0;
@@ -1889,7 +1889,7 @@ void cPlayerNode618::SetSlotAge(int slot)
 }
 
 // A zero input leaves the current animation selection code in place.
-void cPlayerNode618::SetAnimationCode(int code)
+void cAnimationNode::SetAnimationCode(int code)
 {
     if (code) {
         mAnimationCode = code;
@@ -2632,13 +2632,13 @@ void GetFitStep(const cChoiceFit* fit, COORD3* offset, float* turn, float start,
     }
 }
 
-int cPlayerNode618::PlayAhead(cAnimationState* state, unsigned int animation, unsigned int event,
+int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, unsigned int event,
                               float* time, int flags)
 {
     return PlayAhead(state, animation, event, time, 0, 0, 0, 0, 0, flags);
 }
 
-int cPlayerNode618::PlayAhead(cAnimationState* state, unsigned int animation, unsigned int event,
+int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, unsigned int event,
                               float* time, COORD3* position, COORD3* angles, COORD3* unk, int flags)
 {
     return PlayAhead(state, animation, event, time, 0, 0, position, angles, unk, flags);

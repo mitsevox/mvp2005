@@ -58,6 +58,9 @@ public:
     void Disable();
     void Begin();
     void Unk801F7F60(int, int);
+    void AssignOption(AssignmentOption* option);
+    void AssignWaits();
+    void Unk801FB084();
 
     float mScheduledTime;  // 0x04 time updated when the option list is built
 };
@@ -69,6 +72,26 @@ public:
     virtual ~FieldingPredictor() {}
 
     void ResetPositions();
+    void EvaluateNoOutsPlay(int mode);
+    int FindQualifyingSavedRunner();
+    int FindLastEligibleRunnerSlot();
+    int ChooseMode4Action();
+    void Unk802099F8(int option);
+    bool ChoosePlay(cFielderCommandSet* commands);
+    int ChooseMode2Action();
+    int FindStealBase();
+    int FindLeadingRunnerBase(int* occupied);
+    int ChooseMode3Action();
+};
+
+// Where a fielder goes for a job at a base. The name is ours. In progress: the last three members'
+// roles are unknown.
+struct CoverageJobSpot {
+    COORD3 mPoint;               // 0x00 in inches on the field
+    COORD3 mFrom;                // 0x0C from the base to where the ball is
+    int mUnk18;                  // 0x18 role unknown
+    int mUnk1C;                  // 0x1C role unknown
+    int mUnk20;                  // 0x20 role unknown
 };
 
 // How long the fielders have had the play, and other times kept with it. The name is ours.
@@ -199,6 +222,33 @@ public:
     float EstimateBallControlTime(COORD3* position);
     float EstimateFielderArrivalTime(cPlayer* player, const COORD3* point, int mode);
     float EstimateFielderTravelTime(cPlayer* fielder);
+    float EstimateThrowRelease(cBallActor* ball, cPlayer* player, int base, const COORD3& target,
+                               int hurry, int kind, COORD3* point, float* throwSpeed);
+    float PredictThrowRelease(cBallActor* ball, cPlayer* player, const COORD3& target,
+                              int animation, COORD3* point, float* throwSpeed);
+    float ApproximateThrowRelease(cBallActor* ball, cPlayer* player, int base,
+                                  const COORD3& target, int hurry, int kind, COORD3* point,
+                                  float* throwSpeed);
+    float TabulateThrowRelease(cBallActor* ball, cPlayer* player, const COORD3& target,
+                               int animation, COORD3* point, float* throwSpeed,
+                               const COORD3* offset);
+    float PredictBallTransferTime(cBallActor* ball, cPlayer* player, int base,
+                                  const COORD3& target, int hurry, int kind);
+    float PredictBallTransferTime(cBallActor* ball, cPlayer* player, const COORD3& target,
+                                  int animation);
+    float EstimateBallTransferTime(cBallActor* ball, cPlayer* player, int base,
+                                   const COORD3& target, int hurry, int kind,
+                                   const COORD3* offset);
+    float EstimateBallTransferTime(cBallActor* ball, cPlayer* player, const COORD3& target,
+                                   int animation, const COORD3* offset);
+    float GetBaseTossTime(cPlayer* player, int base, COORD3* point, float* throwSpeed);
+    float PredictPickoffTime(int base);
+    float GetThrowTime(cBallActor* ball, cPlayer* player, const COORD3& from, const COORD3& to,
+                       float* throwSpeed);
+    int ChooseThrowAnimation(cPlayer* player, COORD3 target, int base, int hurry, int kind);
+    cPlayer* FindNearestOtherFielder(const COORD3& point, cPlayer** excluded, int count);
+    void TrimOutfieldBackups();
+    int ChooseFirstCatchSlot();
     bool GetLiveBallCatchPoint(COORD3* position);
     bool HasTimelyFielderPrediction(int slot);
     bool PassesControlledFielderCheck();
@@ -234,6 +284,11 @@ public:
     void Unk801F5EF0();
     void Unk801F683C(cPlayer* player);
     void Unk801F67E0();
+    COORD3 GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job, int team, int context);
+    bool GetTimedFieldingPoint(COORD3* point, float* secondsRemaining);
+    bool IsBallControlImminent();
+    void QueueFacingTaskIfReady(float time, int mode, const COORD3* point, int first,
+                                int second);
 
 protected:
     void Unk801EA36C(cBallActor* ball, cPlayer* fielder);
@@ -245,6 +300,12 @@ protected:
     void CoverPlay(int play);
     void SetAssistTime(float time) { mAssistTime = time; }
     void UpdateAssistTime();
+    void Unk801F174C(int state);
+    void EndPlayForThirdOut(int slot);
+    cPlayer* GetBallPlayerFor(cBallActor* ball, cPlayer* player);
+    float FindNearestBaseLinePoint(int base, int nextBase, const COORD3* point, COORD3* nearest);
+    COORD3 Unk801F492C(const COORD3& point, const COORD3* from, float distance);
+    int Unk801F4EF4(int base, int slot);
     void UpdatePlayTimeLimit();
     void ClearSelectedTasks(int clearCoverage, int);
     bool SwitchFielder(int slot, int manual);
@@ -263,6 +324,29 @@ protected:
     bool IsHardHitBall(int unused, COORD3 velocity);
     float GetBallDistanceFromHome();
     bool IsAnyFielderInCode20To27();
+    void QueueTask1();
+    void Unk802138AC(float distance, int mode, int option);
+    bool Unk802142C8(int base);
+    void CoverBaseOrFallback(int base, int fallbackBase);
+    void QueueFacingTask(float time, int mode, const COORD3* point, int first, int second);
+    void QueueWatchTask(float time, int first, int second);
+    int GetThrowDepth(cPlayer* player, COORD3 point);
+    bool IsWithinFieldingRange(const cPlayer* player, COORD3 target, int wide);
+    int Unk80215F40(cPlayer* player, int user, int hurry, int kind, int* choice);
+    bool Unk80216014(cPlayer* player, COORD3 point, int depth, int user, int hurry, int wide);
+    bool Unk80216134(cPlayer* player, COORD3 point, int depth, int user, int hurry, int wide);
+    int Unk8021638C(cPlayer* player, int hurry, int depth, int wide);
+    int Unk8021646C(cPlayer* player, int hurry, int depth, int wide);
+    bool CanTurnDoublePlay(cPlayer* player, int play);
+    int ChooseDoublePlayTurn(cPlayer* player, cPlayer* runner);
+    void RaiseChaseRunner(cPlayer* fielder, cPlayer* runner);
+    bool IsMiddleInfielderReceiving(cPlayer* player, int wide);
+    void QueueTask3(int slot, int base, int otherSlot);
+    void Unk8021A4A0(int base);
+    void QueueHurtTask(int kind);
+    void QueueTask38(float time);
+    void QueueTask41();
+    void QueueTask43(int start);
     void ResetFirstTaskOptions();
     void AssignSelectedFielderToBase(int base);
     void AssignSelectedFielderToCoverBase(int base);
@@ -290,6 +374,13 @@ protected:
     void UpdateTask5(int slot, FielderTaskRecord* record);
     void UpdateTask15(int slot, FielderTaskRecord* record);
     void UpdateTask21(int slot, FielderTaskRecord* record);
+    void UpdateTask27(int slot, FielderTaskRecord* record);
+    void UpdateTask28(int slot, FielderTaskRecord* record);
+    void UpdateTask32(int slot, FielderTaskRecord* record);
+    bool FollowThrowToBase(int slot);
+    bool GiveBallHolderToUser(int start);
+    bool ApplyUserBaseCommand(int slot);
+    int Unk80229E50(int slot, int, int otherSlot, int option);
     void UpdateTask31(int slot, FielderTaskRecord* record);
     void UpdateTask39(int slot, FielderTaskRecord* record);
 

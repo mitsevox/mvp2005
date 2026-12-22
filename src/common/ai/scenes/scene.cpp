@@ -1523,12 +1523,9 @@ int cTPScene::SimulateToEndOfPlay()
     return 1;
 }
 
-extern "C" cStadium* fn_802AE374(cAssetManager* manager, cTPScene* scene, cCollider** collider,
-                                 cStadiumScoreboard** scoreboard, cAnimActor** actor);
-
 void cTPScene::CreateStadium()
 {
-    mStadium = fn_802AE374(lbl_8061E978, this, &mCollider, &mScoreboard, &mUnk740);
+    mStadium = lbl_8061E978->CreateStadium(this, &mCollider, &mScoreboard, &mUnk740);
 }
 
 // The next ball in the pool that nobody has used is best. A ball that has been in play will do.
@@ -1617,9 +1614,6 @@ void cTPScene::LoadBallPoolTuning()
     mBall = 0;
 }
 
-// Makes a ball with its model. recordFlight keeps the samples a replay needs.
-extern "C" cBallActor* fn_802AE200(cAssetManager* manager, cTPScene* scene, int recordFlight);
-
 // The practices that throw one ball after another need more of them than a game does.
 void cTPScene::CreateBalls()
 {
@@ -1641,7 +1635,7 @@ void cTPScene::CreateBalls()
         if ((mMode == 0 && i == 0) || mMode == 9 || mMode == 7)
             recordFlight = 1;
         mBallSlots[i].mState = 0;
-        mBallSlots[i].mBall = fn_802AE200(lbl_8061E978, this, recordFlight);
+        mBallSlots[i].mBall = lbl_8061E978->CreateBall(this, recordFlight);
         mBallSlots[i].mBall->SetModelNoPose(1);
         mBallSlots[i].mBall->SetName(name);
     }
@@ -1761,10 +1755,6 @@ void cTPScene::SetDebugPitcher(int side)
         LoadDebugPitcher(side);
 }
 
-// Makes a player with their model and animations.
-extern "C" cPlayer* fn_802AE610(cAssetManager* manager, cTPScene* scene, int playerID, void* owner,
-                                int side, int rosterIndex);
-
 // Everyone on the roster starts out of sight in the dugout.
 void cTPScene::CreateTeam(int side)
 {
@@ -1777,7 +1767,7 @@ void cTPScene::CreateTeam(int side)
         mRosterPlayers[side][i] = 0;
         int playerID = team.mPlayers.mEntries[(unsigned char)i].mPlayerID;
         if (playerID) {
-            mRosterPlayers[side][i] = fn_802AE610(lbl_8061E978, this, playerID, this, side, i);
+            mRosterPlayers[side][i] = lbl_8061E978->CreatePlayer(this, playerID, this, side, i);
             char name[16];
             sprintf(name, "player%d", i + first);
             mRosterPlayers[side][i]->SetName(name);
@@ -1793,7 +1783,7 @@ void cTPScene::CreateTeam(int side)
 void cTPScene::CreateAPlayer()
 {
     CreateBalls();
-    cPlayer* player = fn_802AE610(lbl_8061E978, this, 0, this, 0, 0);
+    cPlayer* player = lbl_8061E978->CreatePlayer(this, 0, this, 0, 0);
     player->SetName("CreateAPlayer");
     player->mInt708 = 0;
     player->SetFieldSlot(kSlotPitcher);
@@ -1801,14 +1791,11 @@ void cTPScene::CreateAPlayer()
     mRosterPlayers[0][0] = player;
 }
 
-extern "C" cUmpire* fn_802AE7D4(cAssetManager* manager, cTPScene* scene, int umpireIndex,
-                                void* owner);
-
 void cTPScene::CreateUmpires()
 {
     fn_8033E958("start cTPScene::CreateUmpires\n");
     for (int i = 0; i < 4; ++i) {
-        mUmpires[i] = fn_802AE7D4(lbl_8061E978, this, i, this);
+        mUmpires[i] = lbl_8061E978->CreateUmpire(this, i, this);
         char name[16];
         sprintf(name, "umpire%d", i);
         mUmpires[i]->SetName(name);
@@ -1823,7 +1810,7 @@ void cTPScene::CreateBullpenCatchers()
     fn_8033E958("start cTPScene::CreateBullpenCatchers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         for (int i = 0; i < 2; ++i) {
-            mBullpenCatchers[side][i] = fn_802AE610(lbl_8061E978, this, 0, this, side, 0);
+            mBullpenCatchers[side][i] = lbl_8061E978->CreatePlayer(this, 0, this, side, 0);
             char name[16];
             sprintf(name, "bp_catch%d%d", side, i);
             mBullpenCatchers[side][i]->SetName(name);
@@ -1837,9 +1824,9 @@ void cTPScene::CreateTeamManagers()
     fn_8033E958("start cTPScene::CreateTeamManagers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         if (GetRoster()->GetTeam(side)->GetManagerID()) {
-            mTeamManagers[side] = fn_802AE610(lbl_8061E978, this,
-                                              GetRoster()->GetTeam(side)->GetManagerID(), this,
-                                              side, NO_ROSTER_INDEX);
+            mTeamManagers[side] = lbl_8061E978->CreatePlayer(this,
+                                                             GetRoster()->GetTeam(side)->GetManagerID(),
+                                                             this, side, NO_ROSTER_INDEX);
             char name[16];
             sprintf(name, "teammgr%d", side);
             mTeamManagers[side]->SetName(name);
@@ -1855,7 +1842,7 @@ void cTPScene::BuildCatchAndTagCaches()
 {
     fn_8033E958("Building Catch Net and Tag Net Caches\n");
     if (mRosterPlayers[0][0]) {
-        cPlayerNode618* node = (cPlayerNode618*)mRosterPlayers[0][0]->mNodes618[0];
+        cAnimationNode* node = mRosterPlayers[0][0]->mNodes618[0];
         if (node) {
             node->SetState(0xDB7AB022, false, 0);
             node->SetState(0x0E246B08, false, 0);

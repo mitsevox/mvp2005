@@ -459,7 +459,7 @@ void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes)
 {
     int count = shapes->num;
     for (int i = 0; i < count; ++i) {
-        SHAPE* shape = (SHAPE*)((char*)shapes + (shapes->tbl + i)->offset);
+        SHAPE* shape = GetShape(shapes, i);
         char* name = SHAPE_longname(shape);
         if (!name || strlen(name) > 4) {
             char shortName[5];

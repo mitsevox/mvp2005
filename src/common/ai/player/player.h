@@ -432,7 +432,7 @@ struct cPlayerAppearance {
 // The scene: the game's state of play every player reads (batter's class; the scene header is not
 // in this tree yet).
 class cBallActor;
-class cPlayerNode618;
+class cAnimationNode;
 class cTPScene;
 class cGameEvent;
 class cCatchGoal;
@@ -1048,6 +1048,7 @@ public:
     bool HasScored() { return mInt44 == 1; }
     bool IsOut() { return mInt44 == 2; }
     bool GetFlag04_2() { return mFlag04_2; }
+    bool GetFlag04_3() { return mFlag04_3; }
     int GetTargetBase() { return mTargetBase; }
     // Whether the runner is bound for the base they already have.
     bool IsStaying() { return mInt30 == mTargetBase; }
@@ -1532,7 +1533,7 @@ class cPlayer : public cPlayerActor,
                 public cLibNodeUser,
                 public cChooseContext {
 public:
-    cPlayer(cTPScene* scene, int int704, int int708, char byte70C);
+    cPlayer(cTPScene* scene, int int704, int int708, unsigned char byte70C);
     virtual ~cPlayer();
 
     // cAnimActor's virtuals.
@@ -1645,7 +1646,7 @@ public:
     void CompleteRunnerLead(int style);
     COORD3 GetHeadingVector();
     float GetMovementRange(int allowance, int squareDistance);
-    void SetAnimationNode(cPlayerNode618* node, int index);
+    void SetAnimationNode(cAnimationNode* node, int index);
     cActorModelPart* GetModelPart24();
     cActorModelPart* GetModelPart25();
     cActorModelPart* GetModelPart26();
@@ -1922,7 +1923,7 @@ public:
 
     cSub5F4 m5F4;               // 0x5F4 unknown: cleared by Init
     float mFloat614;            // 0x614 unknown use: 0 after Init
-    cPlayerNode618* mNodes618[3]; // 0x618 play the player's animations: the first the body's, the
+    cAnimationNode* mNodes618[3]; // 0x618 play the player's animations: the first the body's, the
                                 //       others unknown; deleted with the player
     float mFloat624;            // 0x624 unknown use: 0 after Init
     cPlayerChoice628* mChoices628[6]; // 0x628 one selection record per slot, or 0
@@ -2059,6 +2060,7 @@ public:
     int mIntB70;                // 0xB70 unknown use: 0 after Init
     int mIntB74;                // 0xB74 set once a script has shown the pitcher warm up; 0 after Init
     float mFloatB78;            // 0xB78 unknown use: 1 after Init
+    int mIntB7C;                // 0xB7C unknown use: not read by matched code
 };
 
 // How many players exist.

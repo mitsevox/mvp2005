@@ -4,7 +4,7 @@
 #include "common/animation/movementgoal.h"
 
 class cPlayer;
-class cPlayerNode618;
+class cAnimationNode;
 class cBallActor;
 
 // The fielding action's pickup request. In progress: the retail pickup source
@@ -19,7 +19,7 @@ public:
     cUserPickupBallGoal* SetRunSpeedScale(float scale);
     void SetUnk60(int value);
     cUserPickupBallGoal* SetFlag23(int enabled);
-    int GetPickupGroup(const cPlayerNode618* node);
+    int GetPickupGroup(const cAnimationNode* node);
     bool IsUnkCCZero();
     int GetRunupSelection(cPlayer* player, cBallActor* ball, bool mode3Or4,
                          bool option1, bool option2);

@@ -246,7 +246,7 @@ int cWaitForActiveActors::Update(cScriptCommandContext* context, int, float, flo
                 return 0;
             cPlayer* player = context->GetTrackPlayer(track);
             if (player && (player->mActions
-                    || ((cPlayerNode618*)player->mNodes618[0])->GetAnimationTime(0) < 1.0f))
+                    || player->mNodes618[0]->GetAnimationTime(0) < 1.0f))
                 return 0;
         }
         return 1;
@@ -256,7 +256,7 @@ int cWaitForActiveActors::Update(cScriptCommandContext* context, int, float, flo
         if (context->GetTrackActorSelector(track) == mWaitActor) {
             if (!context->IsTrackActive(track)) {
                 cPlayer* player = context->GetTrackPlayer(track);
-                if (player && !player->mActions && ((cPlayerNode618*)player->mNodes618[0])->GetAnimationTime(0) >= 1.0f)
+                if (player && !player->mActions && player->mNodes618[0]->GetAnimationTime(0) >= 1.0f)
                     return 1;
             }
             break;

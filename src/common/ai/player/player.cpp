@@ -474,7 +474,7 @@ cPlayerInjuryTuning* cPlayer::GetInjuryTuning()
 
 // Builds the player's parts, counts it, makes sure the shared action pool exists, clears the
 // per-slot tables and resets the player for play.
-cPlayer::cPlayer(cTPScene* scene, int int704, int int708, char byte70C)
+cPlayer::cPlayer(cTPScene* scene, int int704, int int708, unsigned char byte70C)
     : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
       cPlayerStatistics(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
       mInt708(int708), mByte70C(byte70C), mBattingRatings(this)
@@ -815,7 +815,7 @@ void cPlayer::UpdateDelayedCatch(cPlayer* player)
 extern "C" {
 COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
-int fn_8037EDFC(cPlayerNode618* node, int bone, int, COORD3* position, MATRIX3* rotation,
+int fn_8037EDFC(cAnimationNode* node, int bone, int, COORD3* position, MATRIX3* rotation,
                 float time, float rate);
 bool fn_80245868(cPlayer* player, const COORD3* hand, int kind, int value8, int valueC, int value10,
                  int value14, int value18, int value1C, int delayed);
@@ -1638,12 +1638,12 @@ int cPlayer::SavePose(unsigned int** stream)
             header.mHoldsBall = 0;
             header.mBallSlot = 0;
         }
-        cPlayerNode618** nodes = mNodes618;
-        cPlayerNode618* node0 = nodes[0];
+        cAnimationNode** nodes = mNodes618;
+        cAnimationNode* node0 = nodes[0];
         state.mAnimations0 = node0->GetPlaybackCount();
-        cPlayerNode618* node1 = nodes[1];
+        cAnimationNode* node1 = nodes[1];
         state.mAnimations1 = node1->GetPlaybackCount();
-        cPlayerNode618* node2 = nodes[2];
+        cAnimationNode* node2 = nodes[2];
         state.mAnimations2 = node2->GetPlaybackCount();
         if (node0->HasAbsoluteTranslation())
             state.mBit10 = 1;
@@ -1949,7 +1949,7 @@ void cPlayer::GetNodesAtTime(float time, int count, int* nodes, COORD3* position
 // player has a swing to look at.
 int cPlayer::GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rotation)
 {
-    cPlayerNode618* node = (cPlayerNode618*)mNodes618[0];
+    cAnimationNode* node = mNodes618[0];
     if (node->mKindId != 0x53CFCF84 && node->mKindId != 0x294A8535)
         return 0;
     return fn_8037EDFC(node, lbl_806EF9C4, 0, position, rotation, time, rate);
@@ -1966,7 +1966,7 @@ bool cPlayer::GetBatterAnimationPosition(COORD3* position)
 }
 
 // Stores an animation node in the requested slot and links it to this player.
-void cPlayer::SetAnimationNode(cPlayerNode618* node, int index)
+void cPlayer::SetAnimationNode(cAnimationNode* node, int index)
 {
     mNodes618[index] = node;
     ConnectLibNodes(this, node);
@@ -2352,7 +2352,7 @@ void cPlayer::UpdateQueuedAnimation()
 // sixth of a second later. It plays faster the longer it has waited.
 void cPlayer::PlayQueuedAnimation()
 {
-    cPlayerNode618* node = (cPlayerNode618*)mNodes618[0];
+    cAnimationNode* node = mNodes618[0];
     float now = mScene->GetFrameTime();
     float speed = -1.0f;
     float length = 2.0f / 3.0f;

@@ -2740,7 +2740,7 @@ bool cBatterAI::IsCurrentBatterInAnimationKind() {
 
 // Holds state 6 while the current or previous animation slot carries its batter kind.
 bool cBatterAI::IsState6AnimationFinished() {
-    cPlayerNode618* node = (cPlayerNode618*)mScene->GetCurrentBatter()->mNodes618[0];
+    cAnimationNode* node = mScene->GetCurrentBatter()->mNodes618[0];
     unsigned int current = node->mKindId;
     unsigned int previous = node->GetPreviousAnimationKind();
     if (current != 0x294A8535 && previous != 0x294A8535)
@@ -3093,7 +3093,7 @@ int cBatterAI::CheckForSwing() {
                 mSwing.mSwingClass = 0;
         }
     }
-    cPlayerNode618* node = (cPlayerNode618*)mScene->GetCurrentBatter()->mNodes618[0];
+    cAnimationNode* node = mScene->GetCurrentBatter()->mNodes618[0];
     if (node->mKindId == 0x0AB6992B && mSwing.mKind == 2) {
         swung = 0;
         mSwing.mKind = 0;
@@ -3365,7 +3365,7 @@ void cBatterAI::JudgeTiming() {
                 fifth = 0.31666666f;
             }
         }
-        cPlayerNode618* node = (cPlayerNode618*)batter->mNodes618[0];
+        cAnimationNode* node = batter->mNodes618[0];
         bool cached = node->GetPreviousAnimationKind() == 0x18A18DEB;
         if (!cached) {
             ShowDebugText(2.0f, 0.3f, 0.2f, "Using non-cached values for swing");

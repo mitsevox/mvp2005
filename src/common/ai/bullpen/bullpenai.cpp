@@ -120,7 +120,7 @@ void cBullpenAI::AssignPitcher(cPlayer* pitcher, int pairIndex) {
     cPlayer* current = mPairs[pairIndex].GetPitcher();
     if (current != pitcher) {
         mPairs[pairIndex].StartPitcher(pitcher, 1);
-    } else if (((cPlayerNode618*)current->mNodes618[0])->mKindId == 0 || current->mModelNoPose) {
+    } else if (current->mNodes618[0]->mKindId == 0 || current->mModelNoPose) {
         mPairs[pairIndex].StartPitcher(current, 1);
     }
 }

@@ -197,7 +197,7 @@ void cMovementRequest::GetStart(cPlayer* player, cChooseTarget* target, COORD3* 
             if (previousKind)
                 *previousKind = 0;
         } else {
-            cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+            cAnimationNode* node = player->mNodes618[0];
             if (kind)
                 *kind = node->mKindId;
             if (previousKind)
@@ -447,7 +447,7 @@ unsigned int cMovementRequest::TryTag(cPlayer* player, cPlayer* runner, int catc
 unsigned int cMovementRequest::PlayTag(cPlayer* player, cPlayer* runner, int catchTag, int tag,
                                        int reach)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     unsigned int playing = node->mUnk83C;
     if (player->mAnimationQueued == 0 && runner && runner->mModelNoPose == 0 && playing != 0x8CFF6EBE
         && playing != 0xC7BBCB74 && playing != 0x7455EBC7 && playing != 0x2F83EEFC
@@ -541,7 +541,7 @@ bool cMovementRequest::TagRunner(cPlayer* player, cPlayer* runner)
 {
     if (!runner)
         return false;
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     unsigned int kind = node->mKindId;
     float time = node->GetAnimationTime(0);
     bool tagged;

@@ -285,7 +285,7 @@ cCatchGoal* cCatchGoal::SetFlag23(int enabled)
 int cCatchGoal::Update(cPlayer* player)
 {
     cTPScene* scene = player->mScene;
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     unsigned int kind = node->mKindId;
     float now = scene->GetFrameTime();
     COORD3 position = player->GetGroundPosition();
@@ -523,7 +523,7 @@ void cCatchGoal::SetReachPoints(int animation, cPlayer* player)
 // comes near or leaves while the player waits under a fly ball.
 void cCatchGoal::PlayWaiting(cPlayer* player, unsigned int kind)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     int wasNear = player->mRecord734.GetInt(kValue36);
     int near = 0;
     unsigned int waiting;
@@ -745,7 +745,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
 {
     if (event == 1)
         event = mEvent;
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     if ((mUnk7C == 0 || mAnimation == 0) && !mUseAnimation) {
         ChooseCatch(player, target);
         if (mFlag10 && mMovement->mHasDestination) {
@@ -998,7 +998,7 @@ unsigned int cCatchGoal::GetState(int animation, cPlayer* player, cChooseTarget*
 // Seconds until the goal's event if this state plays now, with the state that has to come first.
 float cCatchGoal::GetTimeToEvent(cPlayer* player, unsigned int state)
 {
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     float time = 0.0f;
     float before = 0.0f;
     cAnimationState start;
@@ -1069,7 +1069,7 @@ void cCatchGoal::ChooseCatch(cPlayer* player, cChooseTarget* target)
     COORD3 position;
     float heading;
     GetStart(player, target, &position, &heading, 0, 0, &kind, 0);
-    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    cAnimationNode* node = player->mNodes618[0];
     if (IsAnimationCode13To15(player, target)) {
         float time = 0.0f;
         cChooseTarget end(player);
