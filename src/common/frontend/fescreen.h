@@ -50,7 +50,7 @@ public:
     virtual void Update();
     virtual void SetVisible(bool visible);
     virtual void SetEnabled(bool enabled);
-    virtual bool Unk0B0(int value);
+    virtual bool CheckPointer(cFEScreen* screen);
     virtual bool Unk0B8(int value);
 
     virtual void AddElement(cFEElement* element);
@@ -101,7 +101,8 @@ public:
     virtual void OnNavBar(int command, int pad) {}
     // A spin group of the screen moved on (next) or back.
     virtual void OnSpin(cFESpinGroup* spin, bool next) {}
-    virtual void Unk228(int value) {}
+    // The selection of a table of the screen moved.
+    virtual void OnGridMove(cFEGridGroup* grid) {}
     virtual void Unk230(int value, int value2) {}
     virtual void Unk238() {}
     virtual void Unk240() {}

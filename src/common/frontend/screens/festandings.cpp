@@ -24,7 +24,7 @@ void cFEStandings::OnSpin(cFESpinGroup* spin, bool next) {
 }
 
 // Nothing to do.
-void cFEStandings::Unk228(int value) {}
+void cFEStandings::OnGridMove(cFEGridGroup* grid) {}
 
 // Turns the group of teams back.
 bool cFEStandings::OnPrevious(int pad) {

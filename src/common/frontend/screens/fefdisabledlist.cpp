@@ -50,9 +50,9 @@ bool cFEFDisabledList::OnBack(int pad) {
 bool cFEFDisabledList::OnUp(int pad) {
     mCell->OnUp();
     if (mCell->GetRow() == 1) {
-        mCell->Unk328(0, true);
+        mCell->SetRowEnabled(0, true);
         mCell->SetRow(0);
-        mCell->Unk328(0, false);
+        mCell->SetRowEnabled(0, false);
         mCell->SetRow(1);
     }
     UpdateNavBar();

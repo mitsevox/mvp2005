@@ -35,7 +35,7 @@ public:
     virtual bool OnNextReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk228(int value);
+    virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk238();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 

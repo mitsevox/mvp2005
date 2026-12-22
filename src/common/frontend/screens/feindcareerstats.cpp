@@ -85,4 +85,4 @@ bool cFEIndCareerStats::OnPointer(cFEElement* element, int row, int column, int 
 }
 
 // Nothing to do.
-void cFEIndCareerStats::Unk228(int value) {}
+void cFEIndCareerStats::OnGridMove(cFEGridGroup* grid) {}

@@ -40,7 +40,7 @@ bool cFEFSuspendedList::OnDownReleased(int pad) {
 }
 
 // Another player was selected: shows the card.
-void cFEFSuspendedList::Unk228(int value) {
+void cFEFSuspendedList::OnGridMove(cFEGridGroup* grid) {
     ShowSelectedPlayer();
     UpdateNavBar();
 }

@@ -28,7 +28,7 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk228(int value);
+    virtual void OnGridMove(cFEGridGroup* grid);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
     static int Unk80476220(int value, bool byFive);

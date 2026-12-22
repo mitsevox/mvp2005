@@ -26,9 +26,9 @@ void cFEFinances::OnEnter() {
     navBar->AddAccept(1);
     mCell = Get("CELL", true)->AsGridGroup();
     if (cFESettings::Get()->IsFranchise() && cSeason::Get()->IsSpringTraining()) {
-        mCell->Unk328(1, false);
-        mCell->Unk328(2, false);
-        mCell->Unk328(3, false);
+        mCell->SetRowEnabled(1, false);
+        mCell->SetRowEnabled(2, false);
+        mCell->SetRowEnabled(3, false);
     }
 }
 

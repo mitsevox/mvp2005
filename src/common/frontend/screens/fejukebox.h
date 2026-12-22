@@ -27,7 +27,7 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk228(int value);
+    virtual void OnGridMove(cFEGridGroup* grid);
 
     void ToggleSelectedSong();
     static bool Unk804E2108(int choice, int screen);

@@ -21,7 +21,7 @@ public:
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
-    virtual void Unk228(int value);
+    virtual void OnGridMove(cFEGridGroup* grid);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
 private:

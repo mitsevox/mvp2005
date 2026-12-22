@@ -4,6 +4,7 @@
 #define FESPINGROUP_H
 
 #include "common/frontend/feelement.h"
+#include "common/frontend/ferepeat.h"
 
 // The two arrows around a choice. The screen passes its buttons on, the group moves the arrows and
 // calls cFEScreen::OnSpin, and the screen changes what is shown.
@@ -14,7 +15,7 @@ public:
 
     virtual void Init();
     virtual void Update();
-    virtual bool Unk0B0(int value);
+    virtual bool CheckPointer(cFEScreen* screen);
 
     // Tell the screen that the choice moved on or back.
     virtual void SpinNext();
@@ -35,7 +36,8 @@ public:
 private:
     cFEElement* mNextArrow;
     cFEElement* mPreviousArrow;
-    char mPad4C[0x28]; // Two timers that repeat a held button, not read yet.
+    cFERepeatTimer mNextRepeat;
+    cFERepeatTimer mPreviousRepeat;
     cFEScreen* mScreen;
 };
 

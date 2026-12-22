@@ -158,7 +158,7 @@ void cFEPlayerStats::OnSpin(cFESpinGroup* spin, bool next) {
 }
 
 // Another player was selected: shows the panel.
-void cFEPlayerStats::Unk228(int value) {
+void cFEPlayerStats::OnGridMove(cFEGridGroup* grid) {
     ShowSelectedPlayer();
 }
 

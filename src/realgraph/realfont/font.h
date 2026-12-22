@@ -81,6 +81,28 @@ extern "C" {
     void FONT_drawtextfa(FONT* font, float x, float y, const char* format, ...);
     int FONT_getkern(const FONT* font, const FONTCHAR* ch, int previouscode);
     int FONT_getlineadvance(const FONT* font);
+    void FONT_getrect16(FONT* font, const unsigned short* text, float* x, float* y, float* width,
+                        float* height);
+    const void* FONT_bsearch(int code, const void* table, int count, int stride);
+}
+
+// The picture of a letter. In most fonts the letters stand in the order of their codes from the
+// space on, so it is looked for there first.
+inline const FONTCHAR* FONT_getchar(const FONT* font, int code) {
+    const char* table = (const char*)font + font->chartbl;
+    int stride = font->flags & 0x40000 ? 16 : 12;
+    int index = code - ' ';
+    if (index < font->num) {
+        const FONTCHAR* ch = (const FONTCHAR*)(table + index * stride);
+        if (ch->index == code)
+            return ch;
+    }
+    return (const FONTCHAR*)FONT_bsearch(code, table, font->num, stride);
+}
+
+// How far the next letter is from this one.
+inline int FONT_getadvance(const FONT* font, const FONTCHAR* ch) {
+    return font->flags & 0x40000 ? ch->advancex : ch->advancey;
 }
 
 #endif

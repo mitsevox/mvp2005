@@ -378,6 +378,10 @@ public:
     int FindFreeShapeWorkspaceSlot();
     void RegisterResourceImage(const char* name, SHAPEFILE* archive);
     bool LoadCachedShape(const char* name);
+    // The shape with a name, or the stand-in for one that is missing. Sets isCached when it comes from
+    // the archive cache, which drops what is not used.
+    SHAPE* FindShape(const char* name, int* isCached); // 0x802B0850
+    COORD4 GetShapeCoordinates(const char* name);      // 0x802B0ACC
     void SetShapeCoordinates(const char* name, const COORD4* coordinates);
     RenderModelSnapshot CopyFirstResourceModel(int index) const;
     RenderModelSnapshot CopySecondResourceModel(int index) const;

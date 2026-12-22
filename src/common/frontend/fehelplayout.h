@@ -15,6 +15,8 @@ public:
     // Does what CallUntilUsed does.
     virtual void Unk030(int pad, ButtonFunction function);
 
+    cFEText* GetHelpText() { return mHelpText; }
+
 private:
     cFEText* mHelpText; // 0x1CC the line itself, or 0 when the layout has none
 };

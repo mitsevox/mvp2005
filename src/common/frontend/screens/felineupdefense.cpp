@@ -158,15 +158,15 @@ void cFELineupDefense::PickFromList1(int row) {
     if (mPick1 == -1) {
         if (mPick2 == -1) {
             mPick1 = row;
-            mCell1->Unk2D0(row, 1, true);
+            mCell1->SetCellSelected(row, 1, true);
         } else {
             SwapWithBench(row, mPick2);
         }
     } else if (row == mPick1) {
-        mCell1->Unk2D0(row, 1, false);
+        mCell1->SetCellSelected(row, 1, false);
         mPick1 = -1;
     } else {
-        mCell1->Unk2D0(mPick1, 1, false);
+        mCell1->SetCellSelected(mPick1, 1, false);
         SwapFielders(row, mPick1);
         mPick1 = -1;
         UpdateLists();
@@ -181,17 +181,17 @@ void cFELineupDefense::PickFromList2(int row) {
         if (mPick1 == -1) {
             if (mBenchPlayers[row]) {
                 mPick2 = row;
-                mCell2->Unk2D0(row, 1, true);
+                mCell2->SetCellSelected(row, 1, true);
             }
         } else if (mBenchPlayers[row]) {
             SwapWithBench(mPick1, row);
         }
     } else if (row == mPick2) {
-        mCell2->Unk2D0(row, 1, false);
+        mCell2->SetCellSelected(row, 1, false);
         mPick2 = -1;
     } else {
-        mCell2->Unk2D0(mPick2, 1, false);
+        mCell2->SetCellSelected(mPick2, 1, false);
         mPick2 = row;
-        mCell2->Unk2D0(row, 1, true);
+        mCell2->SetCellSelected(row, 1, true);
     }
 }
