@@ -211,7 +211,8 @@ public:
     int CollideWithBallpark(const COORD3& from, const COORD3& to);
     int MoveStep();
     void AccelerateStep();
-    // Fills in the prediction as the ball passes the moments it asks for. 1 once it has passed them.
+    // Fills in the prediction as the ball passes the moments it asks for. 1 once it has passed
+    // them.
     int UpdatePrediction(cBallPrediction* prediction, const cBallState* previous);
     void InsertEvent(const cBallFlightEntry& event);
     void RecordPoseEvent(const cBallPose& pose, int kind, float time);
@@ -301,7 +302,10 @@ public:
     // Event lookups use the current prediction's state.
     const cBallFlightEntry* FindNextEvent(float time) { return mCurrent.FindNextEvent(time); }
     float FindNextEventTime(float time, int kind) { return mCurrent.FindNextEventTime(kind, time); }
-    const cBallFlightEntry* FindPreviousEvent(float time) { return mCurrent.FindPreviousEvent(time); }
+    const cBallFlightEntry* FindPreviousEvent(float time)
+    {
+        return mCurrent.FindPreviousEvent(time);
+    }
     float FindPreviousEventTime(float time, int kind) {
         return mCurrent.FindPreviousEventTime(kind, time);
     }
@@ -350,7 +354,7 @@ public:
     int mUsesBallpark;                  // 0xAF0 the ballpark's walls are tested; 1 when built
     float mHeightAtFence;               // 0xAF4 written at the first bounce off the ballpark; over
                                         //       180 counts toward a home run
-    int mHardWalls[3];                // 0xAF8 the ball comes off one of the three better (SelectHardWall)
+    int mHardWalls[3];                // 0xAF8 one of the three is hard (SelectHardWall)
 };
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
@@ -404,7 +408,8 @@ public:
     virtual ~cBallActor();
     virtual void ClientSlot5();
     virtual int SavePose(unsigned int** stream);
-    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
+    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to,
+                          float weight);
     virtual void ApplyTrack(int track);
     virtual void ClearTrack(int track);
     virtual void Update();
@@ -483,7 +488,8 @@ public:
     void CheckFlightDeflection();
     int TryDeflection(const COORD3& from, const COORD3& to);
     void LoadSceneTuning();
-    void RecordPlaybackSample(COORD3 position, float time, COORD3 flightPosition, int mode, int flag);
+    void RecordPlaybackSample(COORD3 position, float time, COORD3 flightPosition, int mode,
+                              int flag);
     int FindPlaybackSamples(float time, int* fromMarked, int* from, int* to,
                             float* markedBlend, float* blend);
     void AttachToPlayer(cPlayer* player);
@@ -525,9 +531,9 @@ public:
     // The ball leaves the bat.
     void Hit(const COORD3& from, float contactOffset, const COORD3& velocity, const COORD3& spin,
              float timing, float leftRight);
-    // Sends the ball off on another path. It counts as loose from then on, except for a hit that has
-    // not come down yet and only touches somebody (isDeflected). from is 0 for where the ball is
-    // now.
+    // Sends the ball off on another path. It counts as loose from then on, except for a hit that
+    // has not come down yet and only touches somebody (isDeflected). from is 0 for where the ball
+    // is now.
     void Deflect(int isDeflected, const COORD3& velocity, const COORD3& spin, const COORD3* from,
                  float time);
     // Hits the ball as the debug menu asks for.
@@ -640,7 +646,7 @@ public:
             unsigned int : 21;
         } mFlagBits;
     };
-    int mHitBatterCheck;    // 0x4A8 whether the pitch will hit the batter: 0 not known yet, 1 yes, 2 no
+    int mHitBatterCheck;    // 0x4A8 will the pitch hit the batter: 0 not known yet, 1 yes, 2 no
     int mHitBatterPart;     // 0x4AC the part of the body, as GetSurfaceGroup gives it
     float mTrailStrength;   // 0x4B0 how strongly the trail shows
     int mTrailLength;       // 0x4B4 how many points of the path the trail covers
@@ -648,7 +654,7 @@ public:
     int mPlayable;          // 0x4C4 0 not worked out, 1 the hit ball can be played, 2 it cannot
     int mHitTargets[3];     // 0x4C8 the batting mini game's moving targets it has hit
     cPlayer* mBareHandPlayer; // 0x4D4 who has the ball in the bare hand, or 0
-    cPlayer* mShownBareHandPlayer;       // 0x4D8 who has it in the bare hand in the pose that is drawn, or 0
+    cPlayer* mShownBareHandPlayer; // 0x4D8 the same for the pose that is drawn
     int mHitDistance;       // 0x4DC feet from home plate once the ball is hit, 0 before that
     int mUnk4E0;            // 0x4E0 cleared on prediction reset
     int mOwnerSlot;         // 0x4E4 0 for the ball of the first scene, else 5

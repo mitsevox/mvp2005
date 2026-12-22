@@ -129,17 +129,8 @@ void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results
     transform.BuildRotate(pose->mAngle * sBatRadiansToDegrees,
                           pose->mAxis.x, pose->mAxis.y, pose->mAxis.z);
     transform.AppendTranslate(pose->mPosition.x, pose->mPosition.y, pose->mPosition.z);
-    transform.TransformPoints(mPointCount, (const COORD3*)mPoints, sizeof(COORD3), results, sizeof(COORD3));
-}
-
-// Orders sampled contacts so the earliest contact time is first.
-int CompareBatContactTimes(const void* left, const void* right)
-{
-    const BatContact* first = (const BatContact*)left;
-    const BatContact* second = (const BatContact*)right;
-    if (first->mTime < second->mTime)
-        return -1;
-    return first->mTime > second->mTime;
+    transform.TransformPoints(mPointCount, (const COORD3*)mPoints, sizeof(COORD3), results,
+                              sizeof(COORD3));
 }
 
 // Finds the points that go through the ground between two poses. Returns whether any does.
@@ -163,8 +154,18 @@ int cBatMotion::FindContacts(const COORD3* from, const COORD3* to, int* count, B
     return *count > 0;
 }
 
-// Bounces the bat off the ground at the first of its contacts. The more of them lie straight below or
-// above its middle, the higher it goes.
+// Orders sampled contacts so the earliest contact time is first.
+int CompareBatContactTimes(const void* left, const void* right)
+{
+    const BatContact* first = (const BatContact*)left;
+    const BatContact* second = (const BatContact*)right;
+    if (first->mTime < second->mTime)
+        return -1;
+    return first->mTime > second->mTime;
+}
+
+// Bounces the bat off the ground at the first of its contacts. The more of them lie straight below
+// or above its middle, the higher it goes.
 int cBatMotion::Bounce(cBatMotionPose* from, cBatMotionPose to, int count, BatContact* contacts,
                        float* time)
 {
@@ -206,7 +207,8 @@ int cBatPoseHistory::GetOldestIndex()
     return 0;
 }
 
-// Works out how a bat moved between two places. balance, handle and tip are points of the bat itself.
+// Works out how a bat moved between two places. balance, handle and tip are points of the bat
+// itself.
 void cBatPoseHistory::MeasureMove(const COORD4* balance, const COORD4* handle, const COORD4* tip,
                                   const cSample& from, const cSample& to, cMove& move)
 {
@@ -230,8 +232,8 @@ void cBatPoseHistory::MeasureMove(const COORD4* balance, const COORD4* handle, c
     move.mValid = 1;
 }
 
-// The spin that turns one direction into another: the axis, as long as the turn is fast in radians a
-// second. rate is how many times a second the turn is made.
+// The spin that turns one direction into another: the axis, as long as the turn is fast in radians
+// a second. rate is how many times a second the turn is made.
 COORD3 GetSpinBetween(const COORD3& from, const COORD3& to, float rate)
 {
     COORD3 axis;
@@ -461,8 +463,8 @@ void cBatActor::UpdateStationaryPose()
 {
 }
 
-// Whether an end of the bat is down on the ground. The first time that one is, the scene's listeners
-// hear of it.
+// Whether an end of the bat is down on the ground. The first time that one is, the scene's
+// listeners hear of it.
 int cBatActor::TouchesGround(const COORD4* point, float radius)
 {
     cStadium* stadium = mScene->mStadium;
@@ -504,10 +506,11 @@ void cBatActor::UpdateLoosePose()
     SetQuat(turn);
 }
 
-// Lets the ground throw back the ends of a loose bat that are on it. With both ends down the bat loses
-// most of its speed and comes to rest once it hardly bounces.
-void cBatActor::HitGround(const COORD4* fromBalance, const COORD4* fromHandle, const COORD4* fromTip,
-                          COORD4* balance, COORD4* handle, COORD4* tip)
+// Lets the ground throw back the ends of a loose bat that are on it. With both ends down the bat
+// loses most of its speed and comes to rest once it hardly bounces.
+void cBatActor::HitGround(const COORD4* fromBalance, const COORD4* fromHandle,
+                          const COORD4* fromTip, COORD4* balance, COORD4* handle,
+                          COORD4* tip)
 {
     int isHandleDown = TouchesGround(handle, GetHandleRadius());
     int isTipDown = TouchesGround(tip, GetTipRadius());
@@ -609,8 +612,8 @@ cQuat QuatBetween(const COORD3& from, const COORD3& to)
     return QuatFromAxisAngle(CrossProduct(from, to), angle);
 }
 
-// Lets the barrel of a broken bat fly off, to the side that the batter faces. handle is where it broke
-// and along the way to its end.
+// Lets the barrel of a broken bat fly off, to the side that the batter faces. handle is where it
+// broke and along the way to its end.
 void cBatActor::BreakOff(const COORD3& handle, COORD3 along, int leftHanded)
 {
     mHasHitGround = 0;
@@ -651,8 +654,8 @@ void cBatActor::Drop()
     mHistory.GetMotion(GetBalancePoint(), GetHandlePoint(), GetTipPoint(), &mVelocity, &mSpin);
 }
 
-// Shows the part of the model that this bat is. A broken bat's model has two: the handle's end and the
-// barrel.
+// Shows the part of the model that this bat is. A broken bat's model has two: the handle's end and
+// the barrel.
 void cBatActor::ShowPart(RenderModelGroupSlots* groups)
 {
     if (mDrawnBatKind == BAT_WHOLE) {
@@ -690,7 +693,8 @@ void cBatActor::SetUpModels()
 void cBatActor::Light()
 {
     cActorRenderClient* bat = (cActorRenderClient*)mModel.FindPart(23);
-    cBeastLight::Get()->LightPlayer(bat, 0, 0, 1, mScene->mDrawnLayer, mScene->mDrawnTrack, 0, 0.0f);
+    cBeastLight::Get()->LightPlayer(bat, 0, 0, 1, mScene->mDrawnLayer, mScene->mDrawnTrack, 0,
+                                    0.0f);
 }
 
 // Draws the bat when nobody holds it in the layer being drawn.
@@ -722,7 +726,8 @@ void cBatActor::Draw()
 }
 
 // Records the track streams and blend weight in the animation base.
-void cBatActor::SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight)
+void cBatActor::SetTrack(int track, const unsigned int* from, const unsigned int* to,
+                         float weight)
 {
     cAnimActor::SetTrack(track, from, to, weight);
 }
@@ -826,7 +831,8 @@ void cBatPhysicsActor::Update()
 }
 
 // Records the track streams and blend weight in the animation base.
-void cBatPhysicsActor::SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight)
+void cBatPhysicsActor::SetTrack(int track, const unsigned int* from, const unsigned int* to,
+                                float weight)
 {
     cAnimActor::SetTrack(track, from, to, weight);
 }

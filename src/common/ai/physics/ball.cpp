@@ -1,8 +1,5 @@
-// ball.cpp: the baseball: its flight, bounces and spin (EA's C:/mvp2004/source/common/ai/physics/ball.cpp).
-// Tuning records, the flight model, and the ball actor's controls and queries.
-// The actor constructor at 0x80187190 builds the flight object through 0x80195404. The actor
-// update call at 0x801873BC and event search call at 0x8018CDA4 link these groups across the
-// path references at 0x8018B9D8 and 0x8018E0CC. Placement here is provisional, with both inner edges open.
+// ball.cpp: the baseball: its flight, its bounces and spin, and how it is drawn (EA's
+// C:/mvp2004/source/common/ai/physics/ball.cpp).
 #include "common/ai/physics/ball.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/fielder/fielderai.h"
@@ -578,7 +575,8 @@ COORD3 cBallActor::GetPathOffset()
 // feels where the pitch is going.
 bool cBallActor::ShowsTrail()
 {
-    if (mScene->GetMode() == 1 || mScene->GetMode() == 2 || mScene->GetMode() == 3 || mScene->GetMode() == 8 || mScene->GetMode() == 12 ||
+    if (mScene->GetMode() == 1 || mScene->GetMode() == 2 || mScene->GetMode() == 3 ||
+        mScene->GetMode() == 8 || mScene->GetMode() == 12 ||
         !mScene->mBackend->mSettings->mShowPitchTrail)
         return false;
     return !mScene->mUnk700->mUnk3A4->HasNoBatterPad();
@@ -1237,8 +1235,9 @@ int cBallActor::IsLineupPlayerInRange(int index, COORD3 position, float radius)
 {
     cPlayer* player = mScene->GetLineupPlayer(4, index);
     if (player) {
-        float distanceSquared = (position.x - player->mPosition.x) * (position.x - player->mPosition.x)
-                              + (position.z - player->mPosition.z) * (position.z - player->mPosition.z);
+        float distanceSquared =
+            (position.x - player->mPosition.x) * (position.x - player->mPosition.x) +
+            (position.z - player->mPosition.z) * (position.z - player->mPosition.z);
         if (distanceSquared <= (12.0f * radius) * (12.0f * radius))
             return 1;
     }
@@ -1717,8 +1716,8 @@ void cBallActor::RaiseCollisionEvents()
     }
 }
 
-// Moves the ball on by some seconds. mode is 0 for the ball of a play and not 0 for one that is only
-// run ahead: that one meets nothing on its way.
+// Moves the ball on by some seconds. mode is 0 for the ball of a play and not 0 for one that is
+// only run ahead: that one meets nothing on its way.
 void cBallActor::Advance(int mode, float seconds)
 {
     if (!ShouldUpdateBall())
@@ -2364,10 +2363,10 @@ void cBallActor::FindShadowPoint(const COORD3& light, const COORD3& point, COORD
     shadow.y = height + above;
 }
 
-// The corners of the square that the ball's shadow is drawn on. It grows as the ball rises, and more
-// so outside a replay, where it helps the players to judge a fly ball.
-void cBallActor::GetShadowCorners(float height, const COORD3& center, COORD3& a, COORD3& b, COORD3& c,
-                                  COORD3& d)
+// The corners of the square that the ball's shadow is drawn on. It grows as the ball rises, and
+// more so outside a replay, where it helps the players to judge a fly ball.
+void cBallActor::GetShadowCorners(float height, const COORD3& center, COORD3& a, COORD3& b,
+                                  COORD3& c, COORD3& d)
 {
     const float maxSize = 5.0f;
     const float minSize = 2.4f;
@@ -2592,7 +2591,8 @@ void cBallActor::ClearPlayback()
 }
 
 // Writing a sample discards any later samples for the same playback track.
-void cBallActor::RecordPlaybackSample(COORD3 position, float time, COORD3 flightPosition, int mode, int flag)
+void cBallActor::RecordPlaybackSample(COORD3 position, float time, COORD3 flightPosition,
+                                      int mode, int flag)
 {
     int index = mPlaybackSampleCount;
     for (int i = 0; i < mPlaybackSampleCount; ++i) {
@@ -2654,6 +2654,8 @@ int cBallActor::FindPlaybackSamples(float time, int* fromMarked, int* from, int*
     *blend = 0.0f;
     return 0;
 }
+
+cBall::cBall() : cTunables(0x0F245603) {}
 
 void cBall::Register()
 {
@@ -2790,8 +2792,6 @@ const cBallFlightEntry* cBallState::FindPreviousEvent(float time)
     return 0;
 }
 
-cBall::cBall() : cTunables(0x0F245603) {}
-
 float LevelDistance(int level, float t)
 {
     int i = level > 3 ? 3 : level < 0 ? 0 : level;
@@ -2867,7 +2867,8 @@ bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, 
     float into = DotProduct(velocity, normal);
     into = Abs(into);
     float least = 38.58268f;
-    if ((surface == SURFACE_LEFT_WALL || surface == SURFACE_CENTER_WALL || surface == SURFACE_RIGHT_WALL) && !isHard)
+    if ((surface == SURFACE_LEFT_WALL || surface == SURFACE_CENTER_WALL ||
+         surface == SURFACE_RIGHT_WALL) && !isHard)
         least = 96.456703f;
     if (into < least) {
         velocity = Add(velocity, Scale(normal, into));
@@ -3190,15 +3191,16 @@ int cBallState::MoveStep()
             RecordPoseEvent(mPose, FLIGHT_BELOW_FIVE_FEET, time);
     }
     const cQuat& orientation = mPose.mOrientation;
-    const cQuat& turned = Add(orientation, Scale(SpinRate(Scale(GetSpin(), 0.104816f), orientation), 1.0f / 60.0f));
+    const cQuat& turned = Add(
+        orientation, Scale(SpinRate(Scale(GetSpin(), 0.104816f), orientation), 1.0f / 60.0f));
     SetOrientation(Normalize(turned));
     return hasHit;
 }
 
 // Changes the velocity by one frame of the ball's weight, the air it flies through and its spin.
 // The wind blows less near the ground, and only on a hit. A fast spin pulls the ball across its
-// path and wears off; a pitch that turns around the way it flies is pulled along the ball's own axis.
-// A rolling ball that has slowed enough stops.
+// path and wears off; a pitch that turns around the way it flies is pulled along the ball's own
+// axis. A rolling ball that has slowed enough stops.
 void cBallState::AccelerateStep()
 {
     const cBallAir& air = mFlight->mConditions.mAir;
@@ -3330,7 +3332,8 @@ int cBallState::UpdatePrediction(cBallPrediction* prediction, const cBallState* 
             if (lbl_8061CA10) {
                 if (mVelocity.x * mVelocity.x + mVelocity.z * mVelocity.z < lbl_8061CA14)
                     hasStopped = 1;
-            } else if (previous->mPose.GetState() != BALL_ROLLING && mPose.GetState() == BALL_ROLLING) {
+            } else if (previous->mPose.GetState() != BALL_ROLLING &&
+                       mPose.GetState() == BALL_ROLLING) {
                 hasStopped = 1;
             }
             if (mPose.mState != BALL_IN_AIR && DotProduct(after, back) < 0.0f)
@@ -3399,7 +3402,8 @@ void cBallFlight::InitSceneFlight()
     mConditions.mWall = lbl_805D0084;
     mConditions.mAir = lbl_805D0088;
     for (int i = 0; i < 58; i++) {
-        if (lbl_805D0094[i].mStadium == stadium || lbl_805D0094[i].mNightStadium == stadium || i == 58) {
+        if (lbl_805D0094[i].mStadium == stadium || lbl_805D0094[i].mNightStadium == stadium ||
+            i == 58) {
             mConditions.mSurface = *lbl_805D0094[i].mSurface;
             mConditions.mWall = *lbl_805D0094[i].mWall;
             mConditions.mAir = *lbl_805D0094[i].mAir;
@@ -3442,7 +3446,8 @@ void cBallFlight::SelectHardWall(int index)
 }
 
 void cBallFlight::SetStart(const COORD3& position, const COORD3& target, const COORD3& velocity,
-                           const COORD3& spin, const cQuat& orientation, int action, float timeScale)
+                           const COORD3& spin, const cQuat& orientation, int action,
+                           float timeScale)
 {
     mStart.Reset(this);
     mStart.mPose.SetInAir(position);

@@ -1,5 +1,5 @@
-// throwsolver.cpp: how fast and how high a ball has to be thrown to get somewhere, and how long that
-// takes. The file name is ours; that it is a file of its own is inferred from the class, which
+// throwsolver.cpp: how fast and how high a ball has to be thrown to get somewhere, and how long
+// that takes. The file name is ours; that it is a file of its own is inferred from the class, which
 // follows the ballpark's collision shapes and comes before the scene.
 #include "common/ai/physics/throwsolver.h"
 #include "common/ai/physics/ball.h"

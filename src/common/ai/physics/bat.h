@@ -185,7 +185,8 @@ public:
     void SetUpModels();
     void Light();
     virtual void Update();
-    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
+    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to,
+                          float weight);
     virtual void ApplyTrack(int track);
     virtual void ClearTrack(int track);
     virtual int SavePose(unsigned int** stream);
@@ -265,7 +266,8 @@ public:
     virtual void ClientSlot5();
     void Reset();
     virtual void Update();
-    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
+    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to,
+                          float weight);
     virtual void ApplyTrack(int track);
     virtual void ClearTrack(int track);
     virtual int SavePose(unsigned int** stream);
