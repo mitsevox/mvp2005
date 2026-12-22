@@ -16,7 +16,7 @@
 #include "common/spline.h"
 
 extern const float lbl_8061DC50;
-extern "C" cBallTunables* lbl_8068BF0C;
+extern cBallTunables* gBallTuning;
 
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
 extern bool gOverrideBatterAttributes;
@@ -811,12 +811,12 @@ float cPlayerRunnerWatch::GetThrowSpeed(float meter, float distance, float speed
     scale = Interpolate(least, scale, most);
     float base = 0.0f;
     if (speed > 10.0f) {
-        base = speed - lbl_8068BF0C->mLowRangeThrowSpeed;
+        base = speed - gBallTuning->mLowRangeThrowSpeed;
         base *= 17.6f;
     }
-    base = MAX(base, lbl_8068BF0C->GetMinThrowSpeed() * 17.6f);
+    base = MAX(base, gBallTuning->GetMinThrowSpeed() * 17.6f);
     float result = base;
-    result += (lbl_8068BF0C->mLowRangeThrowSpeed + lbl_8068BF0C->mHighRangeThrowSpeed) * strength * 17.6f;
+    result += (gBallTuning->mLowRangeThrowSpeed + gBallTuning->mHighRangeThrowSpeed) * strength * 17.6f;
     int selector = TUNING_USER_THROW_SPEED;
     if (mOwner->HasNoController() == 1)
         selector = TUNING_CPU_THROW_SPEED;

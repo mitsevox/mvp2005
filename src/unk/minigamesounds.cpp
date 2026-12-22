@@ -849,8 +849,8 @@ void BattingSounds::OnTargetCollision(int scene, cGameEvent* payload)
     case TARGET_UNK_D:
         SoundBankManager::Get()->Play(SOUND_metal_impact, distance, angle, speed, 0);
         break;
-    case TARGET_UNK_1:
-    case TARGET_UNK_2:
+    case TARGET_HARD_WALL:
+    case TARGET_PLAIN_WALL:
     case TARGET_UNK_3:
         SoundBankManager::Get()->Play(SOUND_wood_impact, distance, angle, speed, 0);
         break;

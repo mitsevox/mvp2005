@@ -1020,8 +1020,8 @@ public:
 // What the ball of the batting mini-game can hit. The targets are named after their points.
 enum eTargetSurface {
     TARGET_1000,
-    TARGET_UNK_1,
-    TARGET_UNK_2,
+    TARGET_HARD_WALL,
+    TARGET_PLAIN_WALL,
     TARGET_UNK_3,
     TARGET_50,
     TARGET_100,

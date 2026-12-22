@@ -15,7 +15,7 @@ extern const COORD3 gUnitX;
 extern const COORD3 gUnitY;
 extern "C" signed char lbl_806EF9C4;
 extern bool gDrawPlayers;
-extern "C" int lbl_8061C9F8;
+extern int gHideLooseBat;
 
 float AngleBetweenVectors(const COORD3& first, const COORD3& second);
 extern "C" void v3unit(const COORD3* source, COORD3* result);
@@ -705,7 +705,7 @@ void cBatActor::Update()
         return;
     SetUpModels();
     Light();
-    if (!lbl_8061C9F8) {
+    if (!gHideLooseBat) {
         EAGL::TevStage::SetPS2StyleOverBright(true, false);
         cAnimActor::Update();
         EAGL::TevStage::SetPS2StyleOverBright(false, false);

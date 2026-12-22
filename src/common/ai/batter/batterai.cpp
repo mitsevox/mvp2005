@@ -3149,7 +3149,7 @@ void cBatterAI::CheckSwing() {
     if (!batter || mSwing.mKind == 2)
         return;
     if (mScene->mBall->mAction == 2)
-        mScene->mBall->SetSwingPoint(0, 0.0f, 0.0f, 0.0f);
+        mScene->mBall->SetSwingRange(0, 0.0f, 0.0f, 0.0f);
     if (!mSwing.mBrokeStrikePlane)
         mOffer.ChangeKind(OFFER_CHECKED);
     else
@@ -3301,7 +3301,7 @@ void cBatterAI::ApplyBallCrossingOffsets(float first, float second, float third)
     int secondFound = GetCrossingOffset(second, &secondResult);
     int thirdFound = GetCrossingOffset(third, &thirdResult);
     if (firstFound && secondFound && thirdFound)
-        mScene->mBall->SetSwingPoint(1, firstResult, secondResult, thirdResult);
+        mScene->mBall->SetSwingRange(1, firstResult, secondResult, thirdResult);
 }
 
 // Reads when the batter's swing animation reaches each of its five events, 8 to 12.

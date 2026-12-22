@@ -7,19 +7,19 @@
 #include "realcore/realmath.h"
 
 // How much a slow throw and a fast throw are aimed above their target, as a part of the distance.
-extern "C" float lbl_8068BEB0;
-extern "C" float lbl_8068BEB4;
+extern float gSlowThrowLob;
+extern float gFastThrowLob;
 // The ball is to roll until it stops, not only to come down.
-extern "C" int lbl_8061CA10;
+extern int gThrowRollsToStop;
 // Where the throws of the table start.
-extern "C" const COORD3 lbl_805CE55C;
+extern const COORD3 kThrowTableStart;
 
 // The lob goes from that of a 35 mph throw to that of an 80 mph one.
 float GetThrowLob(float speed)
 {
     float fraction = RangePosition(35.0f * 17.6f, speed, 80.0f * 17.6f);
     fraction = CLAMP(fraction, 0.0f, 1.0f);
-    return Interpolate(lbl_8068BEB0, fraction, lbl_8068BEB4);
+    return Interpolate(gSlowThrowLob, fraction, gFastThrowLob);
 }
 
 cThrowSolver::cThrowSolver() {}
@@ -97,9 +97,9 @@ void cThrowSolver::BuildTable(cBallActor* ball, cPlayer* player)
         float step = 0.0f;
         float speed = (120.0f - i * 5.0f) * 17.6f;
         for (int j = 0; j < kDistances; j++) {
-            lbl_8061CA10 = j == 0;
+            gThrowRollsToStop = j == 0;
             row->mSpeed = speed;
-            COORD3 from = lbl_805CE55C;
+            COORD3 from = kThrowTableStart;
             float reach = distance;
             COORD3 to = (COORD3){reach, 0.0f, 0.0f};
             to = Add(to, from);

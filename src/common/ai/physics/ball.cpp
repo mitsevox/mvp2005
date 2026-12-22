@@ -30,26 +30,32 @@
 #include "unk/scenerender.h"
 #include <math.h>
 
-extern "C" unsigned int lbl_8068BEAC;
-extern "C" cBallTunables* lbl_8068BF0C;
-extern "C" int lbl_8061C954;
 extern "C" int FindAnimOwnerSlot(void* owner);
-extern "C" COORD3 lbl_8068BEA0;
-extern "C" int lbl_8061C940;
-extern "C" int lbl_8061CA10;
-extern "C" const COORD3 lbl_8061C998;
-extern "C" float lbl_8061C9A4;
-extern "C" float lbl_8061C9A8;
-extern "C" const COORD3 lbl_8061C9AC[3];
-extern "C" float lbl_8061C9D0[4];
-extern "C" float lbl_8061C9E0;
-extern "C" float lbl_8061C9E4;
-extern "C" float lbl_8061C9E8;
-extern "C" float lbl_8061C9EC;
-extern "C" float lbl_8061CA14;
-extern "C" const cBallSurface lbl_805D0070;
-extern "C" const cBallWall lbl_805D0084;
-extern "C" const cBallAir lbl_805D0088;
+// The tuning of throws and of the way the ball is turned in the hand, and the name it is found by.
+extern cBallTunables* gBallTuning;
+extern unsigned int gBallTuningHash;
+// Whether the ball of a replay looks for the samples that the play left.
+extern int gFindsPlaybackSamples;
+// Whether the last hit has come down, and where.
+extern int gHitHasLanded;
+extern COORD3 gHitLandingPoint;
+// A throw on its way in the table of throws goes on until the ball stops.
+extern int gThrowRollsToStop;
+extern float gStoppedSpeedSquared;
+extern const COORD3 gGravity;
+// How much of the change of spin in a bounce there is, and how much of it pushes the ball.
+extern float gBounceSpinScale;
+extern float gBouncePushScale;
+// The three trampolines of the batting mini game, and what a bounce takes from the ball in the four
+// rings around them.
+extern const COORD3 gHitTargetPlaces[3];
+extern float gRingDamping[4];
+// How much of its spin the ball keeps in a frame of flight when it spins fast and slow, and how
+// fast that is, in radians a second.
+extern float gFastSpinKept;
+extern float gSlowSpinKept;
+extern float gFastSpin;
+extern float gSlowSpin;
 
 // What a ballpark does to the ball, by day and by night.
 struct cBallparkConditions {
@@ -59,7 +65,10 @@ struct cBallparkConditions {
     const cBallWall* mWall;         // 0x0C
     const cBallAir* mAir;           // 0x10
 };
-extern "C" const cBallparkConditions lbl_805D0094[58];
+extern const cBallparkConditions kBallparkConditions[58];
+extern const cBallSurface kDefaultBallSurface;
+extern const cBallWall kDefaultBallWall;
+extern const cBallAir kDefaultBallAir;
 
 // 1 for a number above 0, -1 for one below it.
 static inline float SignOrZero(float value)
@@ -138,11 +147,12 @@ static inline void Interpolate(cQuat& result, const cQuat& from, const cQuat& to
 {
     BlendQuats(result, from, to, t);
 }
-extern "C" float lbl_8061C944;
-extern "C" float lbl_8061C948;
+// A throw at a target below the ground bounces after this share of the way, and at most so many
+// inches short of it.
+extern float gShortThrowShare;
+extern float gShortThrowLimit;
 extern "C" signed char lbl_806EF9C4;
 extern "C" signed char lbl_806EF9C5;
-extern "C" COORD3 lbl_8068BD7C;
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitY;
 extern const COORD3 gUnitZ;
@@ -153,7 +163,8 @@ extern bool gHideBall;
 extern COORD4 GlobalDiffuse;
 extern bool gDrawPlayers;
 extern "C" int lbl_8061B928;
-extern "C" float lbl_8061C94C;
+// How much of the way to its new place the ball in a hand is drawn, when it is smoothed.
+extern float gHeldBallSmoothing;
 extern cSharedRenderClient* lbl_8061FF74;
 
 extern "C" {
@@ -270,7 +281,7 @@ cBallActor::~cBallActor()
 // Reloads ball tuning and prepares the flight model for the scene.
 void cBallActor::LoadSceneTuning()
 {
-    lbl_8068BF0C = cBallTunables::Find(lbl_8068BEAC);
+    gBallTuning = cBallTunables::Find(gBallTuningHash);
     mFlight->InitSceneFlight();
     mTrailStrength = 0.0f;
 }
@@ -353,7 +364,7 @@ void cBallActor::Update()
 // reach, yellow at both ends of the swing and green where it meets the ball best.
 void cBallActor::TintNearSwing(const COORD3& point)
 {
-    if (!mFlagBits.mHasSwingPoint)
+    if (!mFlagBits.mHasSwingRange)
         return;
     const COORD4 grey = {0.5f, 0.5f, 0.5f, 1.0f};
     const COORD4 yellow = {0.5f, 0.5f, 0.0f, 1.0f};
@@ -363,24 +374,25 @@ void cBallActor::TintNearSwing(const COORD3& point)
     plane.mNormal = Normalize(MakeCoords(1.0f, 0.0f, 1.0f));
     float offset = SignedPlaneOffset(point, plane);
     GlobalDiffuse = grey;
-    if (offset > mSwingPoint.x && offset < mSwingPoint.z) {
+    if (offset > mSwingRange.x && offset < mSwingRange.z) {
         float share = 0.0f;
-        if (offset >= mSwingPoint.y)
-            share = (mSwingPoint.z - offset) / (mSwingPoint.z - mSwingPoint.y);
+        if (offset >= mSwingRange.y)
+            share = (mSwingRange.z - offset) / (mSwingRange.z - mSwingRange.y);
         else
-            share = (offset - mSwingPoint.x) / (mSwingPoint.y - mSwingPoint.x);
+            share = (offset - mSwingRange.x) / (mSwingRange.y - mSwingRange.x);
         share = CLAMP(share, 0.0f, 1.0f);
         GlobalDiffuse = green * share + yellow * (1.0f - share);
     }
 }
 
-// Keeps the three components supplied by the batter's swing code with state flag 23.
-void cBallActor::SetSwingPoint(int enabled, float x, float y, float z)
+// The batter tells where a swing would meet the pitch: from, best and to are distances from home
+// plate along the way to the mound.
+void cBallActor::SetSwingRange(int enabled, float from, float best, float to)
 {
-    mFlagBits.mHasSwingPoint = enabled;
-    mSwingPoint.x = x;
-    mSwingPoint.y = y;
-    mSwingPoint.z = z;
+    mFlagBits.mHasSwingRange = enabled;
+    mSwingRange.x = from;
+    mSwingRange.y = best;
+    mSwingRange.z = to;
 }
 
 // Where the pitch is on the path that is shown for it, which a bend may have moved. 0 when it is
@@ -786,7 +798,7 @@ void cBallActor::Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3
         float depth = -mPitchTarget.y;
         mPitchTarget.y = 0.0f;
         depth = CLAMP(depth, 0.0f, 12.0f);
-        AddTo(mPitchTarget, Scale(lbl_8068BD7C, depth));
+        AddTo(mPitchTarget, Scale(kMoundToHome, depth));
     }
     float lob = tanf(12.0f * 0.017453294f);
     const float maxError = 6.0f;
@@ -824,7 +836,7 @@ void cBallActor::Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3
     mContactOffset = 0.0f;
     mReleaseTime = mScene->GetLiveTime();
     RecordPitchPath();
-    SetSwingPoint(0, 0.0f, 0.0f, 0.0f);
+    SetSwingRange(0, 0.0f, 0.0f, 0.0f);
     mPathOffset = gZeroCoord3;
     mPathOffsetUntil = 0.0f;
 }
@@ -871,7 +883,7 @@ void cBallActor::Init()
 {
     cAnimActor::Init();
     AttachToPlayer(0);
-    mFlagBits.mHasSwingPoint = 0;
+    mFlagBits.mHasSwingRange = 0;
     mThrower = 0;
     mReceiver = 0;
     mDrawingPlayer = 0;
@@ -884,9 +896,9 @@ void cBallActor::Init()
     mLastAction = BALL_HELD;
     mPitch = 15;
     mPathOffsetUntil = 0.0f;
-    mSwingPoint.x = 0.0f;
-    mSwingPoint.y = 0.0f;
-    mSwingPoint.z = 0.0f;
+    mSwingRange.x = 0.0f;
+    mSwingRange.y = 0.0f;
+    mSwingRange.z = 0.0f;
     mReleaseTime = 0.0f;
     mPoseState = 0;
     mAction = BALL_HELD;
@@ -1300,8 +1312,8 @@ int cBallActor::IsOnZoneEdge()
 void cBallActor::Hit(const COORD3& from, float contactOffset, const COORD3& velocity,
                      const COORD3& spin, float timing, float leftRight)
 {
-    lbl_8068BEA0 = gZeroCoord3;
-    lbl_8061C940 = 0;
+    gHitLandingPoint = gZeroCoord3;
+    gHitHasLanded = 0;
     mFlagBits.mHitSomebody = 0;
     mFlagBits.mHitBatter = 0;
     for (int i = 0; i < 3; i++)
@@ -1361,8 +1373,8 @@ void cBallActor::Throw(const COORD3& target, cPlayer* thrower, cPlayer* receiver
     int isBounced = isBelowGround;
     if (isBelowGround) {
         float distance = Length(Subtract(from, target));
-        float gap = distance * (1.0f - lbl_8061C944);
-        gap = CLAMP(gap, 0.0f, lbl_8061C948);
+        float gap = distance * (1.0f - gShortThrowShare);
+        gap = CLAMP(gap, 0.0f, gShortThrowLimit);
         aim = Subtract(target, Scale(Normalize(Subtract(target, from)), gap));
         aim.y = 3.0f;
     }
@@ -1632,66 +1644,66 @@ void cBallActor::SetPosition(float x, float y, float z)
 void cBallActor::RaiseCollisionEvents()
 {
     if (mScene->mMode == 7) {
-        for (int kind = 10; kind <= 24; kind++) {
+        for (int kind = FLIGHT_BALLPARK; kind <= FLIGHT_TRAMPOLINE; kind++) {
             float time = mFlight->FindNextEventTime(mFlightTime, kind);
             if (time > -1.0f) {
                 float ahead = time - mFlightTime;
                 if (ahead > 0.0f && ahead <= 1.0f / 60.0f) {
                     cTargetCollisionEvent event;
                     switch (kind) {
-                    case 12:
-                        event.SetSurface(14);
+                    case FLIGHT_FOUL_POLE:
+                        event.SetSurface(TARGET_RIGHT_FOUL_POLE);
                         break;
-                    case 13:
-                        event.SetSurface(1);
+                    case FLIGHT_HARD_WALL:
+                        event.SetSurface(TARGET_HARD_WALL);
                         break;
-                    case 14:
-                        event.SetSurface(2);
+                    case FLIGHT_WALL:
+                        event.SetSurface(TARGET_PLAIN_WALL);
                         break;
-                    case 15:
-                        event.SetSurface(3);
+                    case FLIGHT_UNK_15:
+                        event.SetSurface(TARGET_UNK_3);
                         break;
-                    case 16:
+                    case FLIGHT_TARGET_50:
                         mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
-                        event.SetSurface(4);
+                        event.SetSurface(TARGET_50);
                         break;
-                    case 17:
+                    case FLIGHT_TARGET_100:
                         mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
-                        event.SetSurface(5);
+                        event.SetSurface(TARGET_100);
                         break;
-                    case 18:
+                    case FLIGHT_TARGET_100_B:
                         mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
-                        event.SetSurface(6);
+                        event.SetSurface(TARGET_100_B);
                         break;
-                    case 19:
+                    case FLIGHT_TARGET_200:
                         mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
-                        event.SetSurface(7);
+                        event.SetSurface(TARGET_200);
                         break;
-                    case 20:
+                    case FLIGHT_TARGET_400:
                         mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
-                        event.SetSurface(8);
+                        event.SetSurface(TARGET_400);
                         break;
-                    case 24:
-                        event.SetSurface(9);
+                    case FLIGHT_TRAMPOLINE:
+                        event.SetSurface(TARGET_TRAMPOLINE);
                         break;
-                    case 10:
-                        event.SetSurface(11);
+                    case FLIGHT_BALLPARK:
+                        event.SetSurface(TARGET_WALL);
                         break;
-                    case 11:
-                        event.SetSurface(10);
+                    case FLIGHT_GROUND:
+                        event.SetSurface(TARGET_GROUND);
                         break;
-                    case 21:
-                        event.SetSurface(12);
+                    case FLIGHT_FENCE:
+                        event.SetSurface(TARGET_FENCE);
                         break;
-                    case 22:
-                        event.SetSurface(13);
+                    case FLIGHT_UNK_22:
+                        event.SetSurface(TARGET_UNK_D);
                         break;
-                    case 23:
-                        event.SetSurface(15);
+                    case FLIGHT_SECOND_FOUL_POLE:
+                        event.SetSurface(TARGET_LEFT_FOUL_POLE);
                         break;
                     }
                     bool isNew = true;
-                    if (kind >= 16 && kind <= 20) {
+                    if (kind >= FLIGHT_TARGET_50 && kind <= FLIGHT_TARGET_400) {
                         float last = mFlight->FindPreviousEventTime(time, kind);
                         if (last > 0.0f)
                             isNew = time - last >= 0.5f;
@@ -2291,12 +2303,12 @@ void cBallActor::Draw(cPlayer* player)
         node = lbl_806EF9C5;
     mDrawingPlayer->mNodeAB8->GetNodeTransform(node, &place, 1);
     if (mSmoothing && mShownTransform.m.m44[3][0] != 0.0f) {
-        place.m.m44[3][0] = place.m.m44[3][0] * lbl_8061C94C +
-                            mShownTransform.m.m44[3][0] * (1.0f - lbl_8061C94C);
-        place.m.m44[3][1] = place.m.m44[3][1] * lbl_8061C94C +
-                            mShownTransform.m.m44[3][1] * (1.0f - lbl_8061C94C);
-        place.m.m44[3][2] = place.m.m44[3][2] * lbl_8061C94C +
-                            mShownTransform.m.m44[3][2] * (1.0f - lbl_8061C94C);
+        place.m.m44[3][0] = place.m.m44[3][0] * gHeldBallSmoothing +
+                            mShownTransform.m.m44[3][0] * (1.0f - gHeldBallSmoothing);
+        place.m.m44[3][1] = place.m.m44[3][1] * gHeldBallSmoothing +
+                            mShownTransform.m.m44[3][1] * (1.0f - gHeldBallSmoothing);
+        place.m.m44[3][2] = place.m.m44[3][2] * gHeldBallSmoothing +
+                            mShownTransform.m.m44[3][2] * (1.0f - gHeldBallSmoothing);
     }
     mShownTransform = place;
     if (track == 1 && place.m.m44[3][1] < 14.0f)
@@ -2437,9 +2449,9 @@ void cBallActor::ApplyTrack(int track)
         mDrawingPlayer = 0;
         return;
     }
-    if (lbl_8068BF0C->Override) {
+    if (gBallTuning->Override) {
         cQuat orientation =
-            QuatFromAxisAngle(*(const COORD3*)&lbl_8068BF0C->X, lbl_8068BF0C->R);
+            QuatFromAxisAngle(*(const COORD3*)&gBallTuning->X, gBallTuning->R);
         GetPose()->SetQuat(orientation);
     }
     const unsigned int* fromWord = from;
@@ -2616,7 +2628,7 @@ void cBallActor::RecordPlaybackSample(COORD3 position, float time, COORD3 flight
 int cBallActor::FindPlaybackSamples(float time, int* fromMarked, int* from, int* to,
                                    float* markedBlend, float* blend)
 {
-    if (lbl_8061C954) {
+    if (gFindsPlaybackSamples) {
         *fromMarked = -1;
         *from = -1;
         for (int i = 0; i < mPlaybackSampleCount; ++i) {
@@ -2802,7 +2814,7 @@ float LevelDistance(int level, float t)
     return scale * distance[i];
 }
 
-// In the batting mini game, a hit that comes down on the grass near one of the three target pools
+// In the batting mini game, a hit that comes down on the grass near one of the three trampolines
 // springs back, the less the further out it lands. How far out each ring goes depends on how long
 // the ball was in the air. 1 when it was such a bounce.
 int BounceInRings(float time, int action, int state, int& isRolling, COORD3& velocity,
@@ -2819,7 +2831,7 @@ int BounceInRings(float time, int action, int state, int& isRolling, COORD3& vel
         {
             float distances[3];
             for (i = 0; i < 3; i++)
-                distances[i] = FlatDistance(position, lbl_8061C9AC[i]);
+                distances[i] = FlatDistance(position, gHitTargetPlaces[i]);
             for (i = 0; i < 3; i++) {
                 if (distances[i] < distances[nearest])
                     nearest = i;
@@ -2832,9 +2844,9 @@ int BounceInRings(float time, int action, int state, int& isRolling, COORD3& vel
                 ring = i;
         }
         if (ring <= 3) {
-            float damping = lbl_8061C9D0[ring];
+            float damping = gRingDamping[ring];
             COORD3 roll = CrossProduct(normal, velocity);
-            float scale = lbl_8061C9A4 * (1.0f - conditions.mSurface.mSpinKept);
+            float scale = gBounceSpinScale * (1.0f - conditions.mSurface.mSpinKept);
             scale *= 1.0f - conditions.mSurface.mGrip;
             ScaleBy(roll, scale);
             COORD3 change = Subtract(spin, roll);
@@ -2847,7 +2859,7 @@ int BounceInRings(float time, int action, int state, int& isRolling, COORD3& vel
             SubtractFrom(velocity, loss);
             velocity.x = -velocity.x;
             velocity.z = -velocity.z;
-            scale = (1.0f - conditions.mSurface.mSpinKept) * lbl_8061C9A8;
+            scale = (1.0f - conditions.mSurface.mSpinKept) * gBouncePushScale;
             AddTo(velocity, Scale(push, scale));
             scale = conditions.mSurface.mSpinKept;
             spin = Scale(spin, scale);
@@ -2879,7 +2891,7 @@ bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, 
                 kept = conditions.mSurface.mLeastRoll;
             ScaleBy(velocity, kept / speed);
             spin = CrossProduct(normal, velocity);
-            spin = Scale(spin, lbl_8061C9A4);
+            spin = Scale(spin, gBounceSpinScale);
         } else {
             velocity = gZeroCoord3;
             spin = gZeroCoord3;
@@ -2887,7 +2899,7 @@ bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, 
         isRolling = true;
     } else {
         int isDead = 0;
-        float scale = lbl_8061C9A4 * (1.0f - conditions.mSurface.mSpinKept);
+        float scale = gBounceSpinScale * (1.0f - conditions.mSurface.mSpinKept);
         COORD3 roll = CrossProduct(normal, velocity);
         scale *= 1.0f - conditions.mSurface.mGrip;
         ScaleBy(roll, scale);
@@ -2902,7 +2914,7 @@ bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, 
                 damping = conditions.mSurface.mInfieldDamping;
             else
                 damping = conditions.mSurface.mOutfieldDamping;
-        } else if (surface == SURFACE_TARGET) {
+        } else if (surface == SURFACE_MOVING) {
             damping = 1.5f;
         } else if (surface == SURFACE_LEFT_WALL) {
             damping = isHard ? 0.6f : 0.99f;
@@ -2921,7 +2933,7 @@ bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, 
         scale = -scale * damping;
         COORD3 loss = Add(Scale(normal, scale), Scale(velocity, grip));
         SubtractFrom(velocity, loss);
-        scale = (1.0f - conditions.mSurface.mSpinKept) * lbl_8061C9A8;
+        scale = (1.0f - conditions.mSurface.mSpinKept) * gBouncePushScale;
         AddTo(velocity, Scale(push, scale));
         if (isDead && Length(velocity) > 968.0f)
             ScaleBy(velocity, 0.8f);
@@ -3009,16 +3021,16 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
                     end = hit;
                 } else if (surface == SURFACE_FOUL_POLE) {
                     event = FLIGHT_FOUL_POLE;
-                } else if (surface == 10) {
-                    event = 16;
-                } else if (surface == 11) {
-                    event = 17;
-                } else if (surface == 12) {
-                    event = 18;
-                } else if (surface == 13) {
-                    event = 19;
-                } else if (surface == 14) {
-                    event = 20;
+                } else if (surface == SURFACE_TARGET_50) {
+                    event = FLIGHT_TARGET_50;
+                } else if (surface == SURFACE_TARGET_100) {
+                    event = FLIGHT_TARGET_100;
+                } else if (surface == SURFACE_TARGET_100_B) {
+                    event = FLIGHT_TARGET_100_B;
+                } else if (surface == SURFACE_TARGET_200) {
+                    event = FLIGHT_TARGET_200;
+                } else if (surface == SURFACE_TARGET_400) {
+                    event = FLIGHT_TARGET_400;
                 } else if (surface == SURFACE_LEFT_WALL) {
                     if (mFlight->mHardWalls[0]) {
                         isHard = true;
@@ -3040,14 +3052,14 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
                     } else {
                         event = FLIGHT_WALL;
                     }
-                } else if (surface == 9) {
-                    event = 15;
-                } else if (surface == 15) {
-                    event = 21;
-                } else if (surface == 16) {
-                    event = 22;
-                } else if (surface == 17) {
-                    event = 23;
+                } else if (surface == SURFACE_UNK_9) {
+                    event = FLIGHT_UNK_15;
+                } else if (surface == SURFACE_FENCE) {
+                    event = FLIGHT_FENCE;
+                } else if (surface == SURFACE_UNK_16) {
+                    event = FLIGHT_UNK_22;
+                } else if (surface == SURFACE_SECOND_FOUL_POLE) {
+                    event = FLIGHT_SECOND_FOUL_POLE;
                 }
             }
             if (isBallpark && !mFlight->HasEvent(FLIGHT_FIRST_BOUNCE)) {
@@ -3069,7 +3081,7 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
                 if (BounceInRings(mTime, mAction, mPose.mState, isRolling, velocity, hit, normal,
                                   spin, mFlight->mConditions, surface)) {
                     isPlain = 0;
-                    event = 24;
+                    event = FLIGHT_TRAMPOLINE;
                 }
             }
             if (isPlain)
@@ -3208,7 +3220,7 @@ void cBallState::AccelerateStep()
     int state = pose.mState;
     if (state == BALL_IN_HAND || state == BALL_STOPPED || state == BALL_CAUGHT_UP)
         return;
-    COORD3 change = Scale(lbl_8061C998, mTimeScale);
+    COORD3 change = Scale(gGravity, mTimeScale);
     if (state == BALL_IN_AIR) {
         COORD3 wind = gZeroCoord3;
         cTPScene* scene = mFlight->mActor->mScene;
@@ -3230,9 +3242,9 @@ void cBallState::AccelerateStep()
         if (spinSpeed > 120.0f) {
             COORD3 lift = Scale(CrossProduct(stream, spin), air.mLift);
             AddTo(change, lift);
-            float share = RangePosition(lbl_8061C9EC, spinSpeed, lbl_8061C9E8);
+            float share = RangePosition(gSlowSpin, spinSpeed, gFastSpin);
             share = CLAMP(share, 0.0f, 1.0f);
-            float kept = Interpolate(lbl_8061C9E4, share, lbl_8061C9E0);
+            float kept = Interpolate(gSlowSpinKept, share, gFastSpinKept);
             spin = Scale(spin, kept);
             SetSpin(spin);
         } else if (spinSpeed > 30.0f && mAction == BALL_PITCHED) {
@@ -3303,9 +3315,9 @@ int cBallState::UpdatePrediction(cBallPrediction* prediction, const cBallState* 
             (mFlight->mActor->mScene->GetRules()->mUnk78 && mTime > 1.0f))
             isDown = 1;
         if (isDown) {
-            if (!lbl_8061C940) {
-                lbl_8068BEA0 = GetPosition();
-                lbl_8061C940 = 1;
+            if (!gHitHasLanded) {
+                gHitLandingPoint = GetPosition();
+                gHitHasLanded = 1;
             }
             isDone = 1;
             prediction->mPosition = GetPosition();
@@ -3329,8 +3341,8 @@ int cBallState::UpdatePrediction(cBallPrediction* prediction, const cBallState* 
             int hasStopped = 0;
             if (mPose.GetState() == BALL_IN_HAND || mPose.GetState() == BALL_CAUGHT_UP)
                 hasStopped = 1;
-            if (lbl_8061CA10) {
-                if (mVelocity.x * mVelocity.x + mVelocity.z * mVelocity.z < lbl_8061CA14)
+            if (gThrowRollsToStop) {
+                if (mVelocity.x * mVelocity.x + mVelocity.z * mVelocity.z < gStoppedSpeedSquared)
                     hasStopped = 1;
             } else if (previous->mPose.GetState() != BALL_ROLLING &&
                        mPose.GetState() == BALL_ROLLING) {
@@ -3398,15 +3410,15 @@ cBallFlight::~cBallFlight()
 void cBallFlight::InitSceneFlight()
 {
     int stadium = mActor->mScene->mBackend->mConditions->mStadium;
-    mConditions.mSurface = lbl_805D0070;
-    mConditions.mWall = lbl_805D0084;
-    mConditions.mAir = lbl_805D0088;
+    mConditions.mSurface = kDefaultBallSurface;
+    mConditions.mWall = kDefaultBallWall;
+    mConditions.mAir = kDefaultBallAir;
     for (int i = 0; i < 58; i++) {
-        if (lbl_805D0094[i].mStadium == stadium || lbl_805D0094[i].mNightStadium == stadium ||
-            i == 58) {
-            mConditions.mSurface = *lbl_805D0094[i].mSurface;
-            mConditions.mWall = *lbl_805D0094[i].mWall;
-            mConditions.mAir = *lbl_805D0094[i].mAir;
+        if (kBallparkConditions[i].mStadium == stadium ||
+            kBallparkConditions[i].mNightStadium == stadium || i == 58) {
+            mConditions.mSurface = *kBallparkConditions[i].mSurface;
+            mConditions.mWall = *kBallparkConditions[i].mWall;
+            mConditions.mAir = *kBallparkConditions[i].mAir;
             break;
         }
     }

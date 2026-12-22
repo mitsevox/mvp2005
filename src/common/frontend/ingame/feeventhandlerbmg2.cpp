@@ -519,8 +519,8 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
                     mScreen->ShowTargetPoints(1000);
             }
             break;
-        case TARGET_UNK_1:
-        case TARGET_UNK_2:
+        case TARGET_HARD_WALL:
+        case TARGET_PLAIN_WALL:
             break;
         case TARGET_50:
             if (!mHit.IsFoul())

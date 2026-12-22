@@ -1,7 +1,7 @@
-// ball.h: the baseball's tuning records and its flight model. The folder is ball.cpp's (EA's path
-// string); this header's own path is not in the binary. The tuning records' class and data member
-// names are EA's: the type ids and the names each record registers. The flight model's names are
-// ours (evidence.tsv).
+// ball.h: the baseball: its tuning records, its flight model and the ball in play. The folder is
+// ball.cpp's (EA's path string); this header's own path is not in the binary. The names of the
+// tuning records and of their members are EA's: the type ids and the names each record registers.
+// The other names are ours (evidence.tsv).
 #ifndef BALL_H
 #define BALL_H
 
@@ -100,6 +100,16 @@ enum eBallFlightEvent {
     FLIGHT_FOUL_POLE = 12,
     FLIGHT_HARD_WALL = 13,
     FLIGHT_WALL = 14,
+    FLIGHT_UNK_15 = 15,                 // something of wood in the batting mini game
+    FLIGHT_TARGET_50 = 16,              // the batting mini game's targets, by their points
+    FLIGHT_TARGET_100 = 17,
+    FLIGHT_TARGET_100_B = 18,
+    FLIGHT_TARGET_200 = 19,
+    FLIGHT_TARGET_400 = 20,
+    FLIGHT_FENCE = 21,
+    FLIGHT_UNK_22 = 22,                 // something of metal in the batting mini game
+    FLIGHT_SECOND_FOUL_POLE = 23,
+    FLIGHT_TRAMPOLINE = 24,
     FLIGHT_PEAK = 25
 };
 
@@ -143,10 +153,20 @@ enum eBallSurface {
     SURFACE_BODY = 2,
     SURFACE_NET = 3,
     SURFACE_FOUL_POLE = 4,
-    SURFACE_TARGET = 5,     // something that moves in the ballpark
+    SURFACE_MOVING = 5,     // something that moves in the ballpark
     SURFACE_LEFT_WALL = 6,
     SURFACE_CENTER_WALL = 7,
-    SURFACE_RIGHT_WALL = 8
+    SURFACE_RIGHT_WALL = 8,
+    // Only the batting mini game's ballpark has these.
+    SURFACE_UNK_9 = 9,      // of wood
+    SURFACE_TARGET_50 = 10, // the targets, by their points
+    SURFACE_TARGET_100 = 11,
+    SURFACE_TARGET_100_B = 12,
+    SURFACE_TARGET_200 = 13,
+    SURFACE_TARGET_400 = 14,
+    SURFACE_FENCE = 15,
+    SURFACE_UNK_16 = 16,    // of metal
+    SURFACE_SECOND_FOUL_POLE = 17
 };
 
 // How a ballpark's ground takes a bounce.
@@ -154,7 +174,7 @@ struct cBallSurface {
     float mInfieldDamping;  // 0x00 part of the speed into the ground that is lost
     float mOutfieldDamping; // 0x04
     float mGrip;            // 0x08 part of the ball's slide that a bounce takes away
-    float mLeastRoll;         // 0x0C the least a sliding ball keeps, in inches a second
+    float mLeastRoll;       // 0x0C the least a sliding ball keeps, in inches a second
     float mSpinKept;        // 0x10 part of the spin that a bounce leaves
 };
 
@@ -186,7 +206,6 @@ public:
     cBallState(cBallFlight* flight);
     // Back to the starting values, owned by flight.
     void Reset(cBallFlight* flight);
-    // Called right after the velocity and the spin are set. Both are empty in this build.
     int GetAction() const { return mAction; }
     int HasBounced() const { return mHasBounced; }
     const COORD3& GetPosition() const { return mPose.GetPosition(); }
@@ -195,6 +214,7 @@ public:
     const COORD3& GetVelocity() const { return mVelocity; }
     const COORD3& GetSpin() const { return mSpin; }
     int IsNearWalls() const { return mNearWalls; }
+    // Called right after the velocity and the spin are set. Both are empty in this build.
     void OnSetVelocity();
     void OnSetSpin();
     void SetPosition(const COORD3& position) { mPose.mPosition = position; }
@@ -340,7 +360,7 @@ public:
     float mMaxStep;                     // 0x34 0.5, or 2: most seconds predicted in one go
     float mFirstStep;                   // 0x38 2.75, or 6: seconds predicted when it sets off
     float mFirstLooseStep;              // 0x3C 2.75, or 4: the same for a loose ball
-    int mSampleCapacity;                 // 0x40 number of positions in the sample buffer
+    int mSampleCapacity;                // 0x40 number of positions in the sample buffer
     float mStartTime;                   // 0x44 time of the oldest sample
     float mEndTime;                     // 0x48 time of the newest
     int mReachedTarget;                 // 0x4C the prediction has passed all it was asked about
@@ -354,7 +374,7 @@ public:
     int mUsesBallpark;                  // 0xAF0 the ballpark's walls are tested; 1 when built
     float mHeightAtFence;               // 0xAF4 written at the first bounce off the ballpark; over
                                         //       180 counts toward a home run
-    int mHardWalls[3];                // 0xAF8 one of the three is hard (SelectHardWall)
+    int mHardWalls[3];                  // 0xAF8 one of the three is hard (SelectHardWall)
 };
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
@@ -362,13 +382,13 @@ float LevelDistance(int level, float t);
 bool Unk8018AA44(int pitch);
 bool Unk8018AA98(int pitch);
 
-// One sample in the ball's playback track. In progress: the second vector's role is unknown.
+// Where the ball was at a moment of the play, kept for its replay.
 struct cBallPlaybackSample {
     float mTime;          // 0x00
     COORD3 mPosition;     // 0x04
-    COORD3 mFlightPosition;// 0x10 where the flight model has it
+    COORD3 mFlightPosition; // 0x10 where the flight model has it
     int mFlag;            // 0x1C the ball is on the ground
-    int mMode;            // 0x20
+    int mMode;            // 0x20 not 0 for the samples that a replay takes its place from
 };
 
 // One point of a pitch's path, kept so that the trail and the replays can draw the path again.
@@ -395,9 +415,8 @@ bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, 
 // How steeply a throw is aimed above its target for its speed: more for the slow ones.
 float GetThrowLob(float speed);
 
-// The ball in play: the actor at the scene's +0x6CC (constructor 0x80187190, which builds the
-// cAnimActor base first). The name is ours. In progress: only the fields accessed by the current
-// declarations and implementations are identified.
+// The ball in play. It is in somebody's hand, or it follows the path that its flight model
+// predicts.
 class cBallActor : public cAnimActor, public cLibNodeUser {
 public:
     // Points in the path of a pitch.
@@ -439,7 +458,7 @@ public:
     void SetTrailStrength(float value);
     int GetTrailLength();
     void SetTrailLength(int value);
-    void SetSwingPoint(int enabled, float x, float y, float z);
+    void SetSwingRange(int enabled, float from, float best, float to);
     bool HasPitcherRatingKind();
     COORD3 GetPathOffset();
     // It is loose in the hand for some seconds from now (EA's event ANIMEVENT_LOOSEBALL).
@@ -640,7 +659,7 @@ public:
             unsigned int mMeasured : 1;       // a hit ball whose distance is not counted yet
             unsigned int mHomeRunCounted : 1;
             unsigned int mHasMoved : 1;       // it may meet something this frame
-            unsigned int mHasSwingPoint : 1;  // mSwingPoint is set
+            unsigned int mHasSwingRange : 1;  // mSwingRange is set
             unsigned int mIsHomeRun : 1;
             unsigned int mIsFoul : 1;
             unsigned int : 21;
@@ -650,7 +669,7 @@ public:
     int mHitBatterPart;     // 0x4AC the part of the body, as GetSurfaceGroup gives it
     float mTrailStrength;   // 0x4B0 how strongly the trail shows
     int mTrailLength;       // 0x4B4 how many points of the path the trail covers
-    COORD3 mSwingPoint;     // 0x4B8 where the bat will be, which colours the path
+    COORD3 mSwingRange;     // 0x4B8 where a swing meets the pitch: from x to z, and best at y
     int mPlayable;          // 0x4C4 0 not worked out, 1 the hit ball can be played, 2 it cannot
     int mHitTargets[3];     // 0x4C8 the batting mini game's moving targets it has hit
     cPlayer* mBareHandPlayer; // 0x4D4 who has the ball in the bare hand, or 0
@@ -658,7 +677,7 @@ public:
     int mHitDistance;       // 0x4DC feet from home plate once the ball is hit, 0 before that
     int mUnk4E0;            // 0x4E0 cleared on prediction reset
     int mOwnerSlot;         // 0x4E4 0 for the ball of the first scene, else 5
-    float mLooseInHandUntil;          // 0x4E8 scene time
+    float mLooseInHandUntil; // 0x4E8 scene time
     int mSmoothing;         // 0x4EC in a hand it is shown between there and where it last was
     cBallPlaybackSample mPlaybackSamples[50]; // 0x4F0 samples indexed by mPlaybackSampleCount
     int mPlaybackSampleCount; // 0xBF8 cleared by the reset path

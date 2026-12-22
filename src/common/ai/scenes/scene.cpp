@@ -681,8 +681,8 @@ void cTPScene::GetTargetCorners(float size, float time, COORD3 center, COORD3* f
 }
 
 extern "C" {
-extern const COORD3 lbl_8061C9AC[3];           // Where the targets are.
-extern float lbl_8061CA30;                     // Seconds until a target has grown.
+extern const COORD3 gHitTargetPlaces[3]; // Where the targets are.
+extern float lbl_8061CA30;               // Seconds until a target has grown.
 }
 
 // The targets grow from the moment the ball is hit until it comes down, and then fade.
@@ -757,9 +757,9 @@ void cTPScene::DrawHitTargets()
                 area.w = 1.0f;
                 float distance = LevelDistance(3, time);
                 float size = distance * 1.12f;
-                GetTargetCorners(size * 0.5f, time, lbl_8061C9AC[i], &innerA, &innerB, &innerC,
+                GetTargetCorners(size * 0.5f, time, gHitTargetPlaces[i], &innerA, &innerB, &innerC,
                                  &innerD);
-                GetTargetCorners(size, time, lbl_8061C9AC[i], &outerA, &outerB, &outerC, &outerD);
+                GetTargetCorners(size, time, gHitTargetPlaces[i], &outerA, &outerB, &outerC, &outerD);
                 float grown = time / lbl_8061CA30;
                 grown = CLAMP(grown, 0.0f, 1.0f);
                 float left = 1.0f - grown;
