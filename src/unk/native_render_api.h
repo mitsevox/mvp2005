@@ -75,6 +75,8 @@ inline void cDepthOfFieldBlend::Clear()
     mUnk10 = 0;
 }
 
+class cRenderClientPool;
+
 // In progress. Stores render dimensions, target resources and aspect controls.
 class cRenderManager
 {
@@ -91,6 +93,7 @@ public:
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
     cDepthOfField& GetDepthOfField() { return mDepthOfField; }
+    cRenderClientPool* GetClientPool() { return mClientPool; }
 
 private:
     char mPad00[0x14]; // Virtual dispatch prefix and unresolved state.
@@ -98,7 +101,7 @@ private:
     int mRenderHeight;
     char mPad1C[0x1C]; // Unmodeled state before the device targets.
     RenderDeviceTargets* mpTargets;
-    char mPad3C[4]; // Unmodeled word between the targets and the depth of field.
+    cRenderClientPool* mClientPool; // 0x3C
     cDepthOfField mDepthOfField;
     char mPad58[0x1AC]; // Unmodeled state between the depth of field and the aspect controls.
     int mWideAspectMode;

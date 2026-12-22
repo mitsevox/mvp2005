@@ -6,6 +6,7 @@
 
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/backend.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 #include "snd/cmn/sndevents.h"
@@ -445,7 +446,7 @@ int SoundBankManager::EnterMode(int mode)
         if (mode == AUDIOMODE_FE) {
             gCrowdAttendanceLevel = CROWD_LEVEL_FULL;
         } else if (game) {
-            gCrowdAttendanceLevel = GetCrowdLevel(game->mBallpark->mAttendance, game->mBallpark->mCapacity);
+            gCrowdAttendanceLevel = GetCrowdLevel(game->mConditions->mAttendance, game->mConditions->mCapacity);
         }
         mModeStates[mode] = ToAudioState(LoadModeBanks(mode));
         for (int i = 0; i < NUM_AUDIO_MODES; i++) {

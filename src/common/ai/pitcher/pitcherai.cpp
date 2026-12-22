@@ -1188,7 +1188,7 @@ void cPitcherAIState::OnPitcherSubstitution(int side, cPlayer* incoming, cPlayer
     RefreshPitcher(side, false);
     int status =
         mScene->mUnk6F8->mRoster->mTeams[side].GetPlayerStatus((unsigned char)outgoing->mByte70C);
-    if (status == ROSTER_INJURED || status == ROSTER_UNK3) {
+    if (status == ROSTER_INJURED || status == ROSTER_EJECTED) {
         cPlayerPitcher& pitching = *incoming;
         pitching.StartEntry();
         pitching.mFlag44_2 = 1;

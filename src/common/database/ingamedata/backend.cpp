@@ -1,0 +1,1371 @@
+// backend.cpp: the game's scorekeeper (backend.h). Part of the database object.
+#include "common/database/ingamedata/backend.h"
+
+#include "common/ai/scenes/scene.h"
+#include "common/database/databaseweightedrecords.h"
+#include "gc/exception/gameloop.h"
+
+// Builds the scorekeeper with a fresh game and default settings.
+cBackend::cBackend(cGameConditions* conditions) : mConditions(conditions), mSettings(0)
+{
+    mRandom.Reset();
+    if (!mSettings)
+        mSettings = new ((cMemHeap*)0) cGameSettings;
+    Reset();
+}
+
+cBackend::~cBackend()
+{
+    if (mSettings) {
+        delete mSettings;
+        mSettings = 0;
+    }
+}
+
+// Clears everything for a new game.
+void cBackend::Reset()
+{
+    mGame.GetState()->Reset();
+    mGame.Reset();
+    mConditions->Reset();
+    ClearPlay();
+    if (lbl_8061FEDC)
+        lbl_8061FEDC->GetClientPool()->ResetQueues();
+    mUnk24 = 0;
+}
+
+// Starts the same game over from the first pitch.
+void cBackend::Restart()
+{
+    mGame.GetState()->RestoreSnapshot();
+    mGame.Reset();
+    mConditions->ClearLog();
+    ClearPlay();
+    OnStartOfGame();
+}
+
+// Sets the day the game is played on and its place in the schedule.
+void cBackend::SetDate(int unk84, int unk88, int day, int unk80)
+{
+    mConditions->mDate = fn_80329FA0(day);
+    mConditions->mUnk84 = unk84;
+    mConditions->mUnk88 = unk88;
+    mConditions->mUnk80 = unk80;
+}
+
+void cBackend::SetUnk80(int value)
+{
+    mConditions->mUnk80 = value;
+}
+
+// Whether both clubs are all-star teams.
+int cBackend::IsAllStarGame()
+{
+    int allStars = 1;
+    for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
+        cInGameTeam& team = mGame.GetState()->mTeams[side];
+        if (!fn_80075808(team.mRecord.mKey))
+            allStars = 0;
+    }
+    return allStars;
+}
+
+// Whether this is the all-star game of a dynasty or owner mode season.
+int cBackend::IsSeasonAllStarGame()
+{
+    if (mSettings->GetGameMode() == GAMEMODE_DYNASTYMODE
+        || mSettings->GetGameMode() == GAMEMODE_OWNERMODE)
+        return IsAllStarGame();
+    return 0;
+}
+
+// Whether this is the game the conditions are for.
+int cBackend::OwnsConditions()
+{
+    return this == mConditions->mBackend;
+}
+
+void cBackend::ClaimConditions()
+{
+    mConditions->mBackend = this;
+}
+
+// The batters the club's pitchers have walked.
+int cBackend::GetWalks(int side)
+{
+    cInGameTeam& team = mGame.GetState()->mTeams[side];
+    int walks = 0;
+    for (int i = 0; i < team.mPitchersUsedCount; ++i) {
+        int row = team.FindRosterIndex(team.mPitchersUsed[(unsigned char)i].mPlayerID, 1);
+        walks += team.GetPitchingSplitStat(PITCHING_WALKS, row, ALL_STAT_SPLITS, STATS_THIS_GAME);
+    }
+    return walks;
+}
+
+// Hands each event of play to the function that scores it.
+void cBackend::OnEvent(int code, void* payload)
+{
+    switch (code) {
+    case BALLEVENT_PITCH_RELEASED:
+        OnPitchReleased(GAME_EVENT(cPitchReleasedEvent, payload, code));
+        break;
+    case BALLEVENT_STRIKE:
+        OnStrike();
+        break;
+    case BALLEVENT_BALL:
+        OnBall(GAME_EVENT(cBallEvent, payload, code));
+        break;
+    case BALLEVENT_FOUL:
+        OnFoul();
+        break;
+    case BALLEVENT_HIT:
+        OnHit();
+        break;
+    case UMPIREEVENT_WALK:
+        OnWalk(GAME_EVENT(cWalkEvent, payload, code));
+        break;
+    case UMPIREEVENT_RUNNEROUT:
+        OnRunnerOut(GAME_EVENT(cRunnerOutEvent, payload, code));
+        break;
+    case PLAYEREVENT_NEW_BATTER:
+        OnNewBatter(GAME_EVENT(cNewBatterEvent, payload, code));
+        break;
+    case PLAYEREVENT_NEW_PITCHER:
+        OnNewPitcher(GAME_EVENT(cGameEvent, payload, code));
+        break;
+    case PLAYEREVENT_STOLENBASE:
+        OnStolenBase(GAME_EVENT(cStolenBaseEvent, payload, code));
+        break;
+    case PLAYEREVENT_RUNNER_SCORES:
+        OnRunnerScores(GAME_EVENT(cRunnerScoresEvent, payload, code));
+        break;
+    case PLAYEREVENT_PICKEDOFFRUNNER:
+        OnPickedOffRunner(GAME_EVENT(cPickedOffRunnerEvent, payload, code));
+        break;
+    case PLAYEREVENT_INJURY:
+        OnInjury(GAME_EVENT(cInjuryEvent, payload, code));
+        break;
+    case PLAYEREVENT_EJECTION:
+        OnEjection(GAME_EVENT(cEjectionEvent, payload, code));
+        break;
+    case PLAYEREVENT_HITRESULT:
+        OnHitResult(GAME_EVENT(cHitResultEvent, payload, code));
+        break;
+    case PLAYEREVENT_SACRIFICEHIT:
+        OnSacrificeHit(GAME_EVENT(cSacrificeHitEvent, payload, code));
+        break;
+    case PLAYEREVENT_STATISTIC_PUT_OUT:
+        OnPutOut(GAME_EVENT(cPutOutEvent, payload, code));
+        break;
+    case PLAYEREVENT_STATISTIC_ERROR:
+        OnError(GAME_EVENT(cErrorEvent, payload, PLAYEREVENT_STATISTIC_ERROR));
+        break;
+    case PLAYEREVENT_STATISTIC_ASSIST:
+        OnAssist(GAME_EVENT(cAssistEvent, payload, code));
+        break;
+    case PLAYEREVENT_STATISTIC_GAMES:
+        OnGames(GAME_EVENT(cGamesEvent, payload, code));
+        break;
+    case BASEBALLEVENT_START_OF_GAME:
+        OnStartOfGame();
+        break;
+    case BASEBALLEVENT_START_OF_HALF_INNING:
+        OnStartOfHalfInning(GAME_EVENT(cStartOfHalfInningEvent, payload, code));
+        break;
+    case BASEBALLEVENT_END_OF_PLAY:
+        OnEndOfPlay();
+        break;
+    case BASEBALLEVENT_END_OF_HALF_INNING:
+        OnEndOfHalfInning(GAME_EVENT(cEndOfHalfInningEvent, payload, code));
+        break;
+    case BASEBALLEVENT_END_OF_INNING:
+        OnEndOfInning();
+        break;
+    case BASEBALLEVENT_END_OF_GAME:
+        OnEndOfGame();
+        break;
+    case STATEVENT_PITCH_DROPPED3RDSTRIKE:
+        OnDroppedThirdStrike();
+        break;
+    case STATEVENT_PITCH_WILD:
+        OnWildPitch();
+        break;
+    case STATEVENT_PITCH_PASSEDBALL:
+        OnWildPitch();
+        break;
+    case TEAMEVENT_PLAYER_SUBSTITUTION:
+        OnSubstitution(GAME_EVENT(cSubstitutionEvent, payload, code));
+        break;
+    case TEAMEVENT_PLAYER_DOUBLESWITCH:
+        OnDoubleSwitch(GAME_EVENT(cDoubleSwitchEvent, payload, code));
+        break;
+    }
+}
+
+// Copies the injuries players came out of the game with to the database.
+void cBackend::SaveInjuries()
+{
+    cDatabaseTableManager* database = lbl_8061930C;
+    for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
+        cInGameTeam& team = mGame.GetState()->mTeams[side];
+        unsigned int count = team.mRosterCount;
+        for (unsigned char i = 0; i < count; ++i) {
+            int injury = team.mPlayers.mPlayerRatings.ReadInt(PLAYER_INJURY, i);
+            int days = team.mPlayers.mPlayerRatings.ReadInt(PLAYER_INJURY_DAYS, i);
+            if (injury != 0 && injury != INJURY_SUSPENDED && days > 0) {
+                int row = fn_8007A11C(database, team.mPlayers.mEntries[i].mPlayerID);
+                database->WriteAuxiliaryIntByRow(PLAYER_INJURY, row, injury);
+                database->WriteAuxiliaryIntByRow(PLAYER_INJURY_DAYS, row, days);
+            }
+        }
+    }
+}
+
+// Takes a game off the suspensions of both clubs' players.
+void cBackend::AgeInjuries()
+{
+    cDatabaseTableManager* database = lbl_8061930C;
+    for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
+        cInGameTeam& team = mGame.GetState()->mTeams[side];
+        unsigned int teamID = team.mRecord.mKey;
+        unsigned int count = database->GetIndexedRowWordCount(teamID);
+        for (unsigned char i = 0; i < count; ++i) {
+            int row = fn_8007A11C(database, fn_8007F24C(database, teamID, i));
+            if (database->ReadAuxiliaryIntByRow(PLAYER_INJURY, row) == INJURY_SUSPENDED)
+                database->WriteAuxiliaryIntByRow(
+                    PLAYER_INJURY_DAYS, row,
+                    database->ReadAuxiliaryIntByRow(PLAYER_INJURY_DAYS, row) - 1);
+        }
+    }
+}
+
+// The innings at each position that tire a player by one point, for the least and the most durable.
+static const float kInningsLimits[NUM_LINEUP_POSITIONS][2] = {
+    {1.5f, 3.0f}, {1.5f, 3.5f}, {3.5f, 6.0f}, {2.5f, 5.0f}, {3.0f, 5.5f},
+    {2.5f, 5.0f}, {3.5f, 6.0f}, {3.5f, 6.0f}, {3.5f, 6.0f}, {6.0f, 9.0f}};
+
+// A player tires for each position he played today, by his share of the innings he can stand
+// there, which grows with his durability. Fatigue is kept in sixteenths of a point.
+void cBackend::SaveFatigue(cInGameTeam* team, int rosterIndex, int row)
+{
+    float durability = ReadNormalizedDatabaseField(&team->mPlayers.mPlayerRatings,
+                                                   PLAYER_DURABILITY, rosterIndex);
+    float scale = CLAMP((durability - 0.4f) / (0.99f - 0.4f), 0.0f, 1.0f);
+    float fatigue = 0.0f;
+    for (PlayerPosition position = POSITION_PITCHER; position < NUM_LINEUP_POSITIONS; ++position) {
+        int innings = team->mPlayers.mEntries[rosterIndex].mPositionsPlayed[position];
+        if (innings > 0) {
+            float range = kInningsLimits[position][1] - kInningsLimits[position][0];
+            float limit = kInningsLimits[position][0] + range * scale;
+            float share = innings / limit;
+            fatigue += share;
+        }
+    }
+    cDatabaseTableManager* database = lbl_8061930C;
+    float before = database->ReadAuxiliaryIntByRow(PLAYER_FATIGUE, row) * 0.0625f;
+    float after = before + fatigue;
+    database->WriteAuxiliaryIntByRow(PLAYER_FATIGUE, row, int(after * 16.0f));
+}
+
+// Whether the club at side may take its pitcher out. He has to face a batter first, unless he is
+// hurt, thrown out or no pitcher, or his club is at bat. A starter may also go before the first
+// pitch of a single game.
+int cBackend::CanChangePitcher(int side)
+{
+    int canChange = 0;
+    if (!IsGameOver()) {
+        cInGameTeam& team = mGame.GetState()->mTeams[side];
+        unsigned char pitcher = team.mLineup.mPositions[POSITION_PITCHER];
+        int primary = team.GetPrimaryPosition(pitcher);
+        int secondary = team.GetSecondaryPosition(pitcher);
+        int battersFaced = team.GetPitchingSplitStat(PITCHING_BATTERS_FACED, pitcher,
+                                                     ALL_STAT_SPLITS, STATS_THIS_GAME);
+        cInGameState* state = mGame.GetState();
+        if (!fn_80076644(POSITION_PITCHER, primary, secondary) || battersFaced > 0
+            || team.GetPlayerStatus(pitcher) == ROSTER_INJURED
+            || team.GetPlayerStatus(pitcher) == ROSTER_EJECTED
+            || (team.mPitchersUsedCount > 1 && state && state->GetBattingSide() == side))
+            canChange = 1;
+        else if (mSettings->GetGameMode() == GAMEMODE_PLAYNOW && team.mPitchersUsedCount <= 1
+                 && battersFaced <= 0 && mGame.GetState()->GetStrikes() <= 0
+                 && mGame.GetState()->GetBalls() <= 0)
+            canChange = 1;
+    }
+    return canChange;
+}
+
+// The point (x, y). The name is ours.
+static inline COORD2 MakeCoord2(float x, float y)
+{
+    COORD2 c;
+    c.x = x;
+    c.y = y;
+    return c;
+}
+
+// Whether the side at bat is done.
+int cBackend::IsHalfInningOver()
+{
+    int over = 0;
+    if (mGame.GetState()->GetOuts() >= 3 || IsGameOver() == 1)
+        over = 1;
+    return over;
+}
+
+// Whether the game is decided: the last scheduled inning or a later one has been played with one
+// club ahead, or the home club has taken the lead in it.
+int cBackend::IsGameOver()
+{
+    int lastInning = mGame.GetState()->GetInning() >= mSettings->mInningLimit - 1;
+    int homeMayWin = mGame.GetState()->mState.mBattingSide == TEAM_HOME
+        || mGame.GetState()->GetOuts() >= 3;
+    int inningOver = mGame.GetState()->mState.mBattingSide == TEAM_HOME
+        && mGame.GetState()->GetOuts() >= 3;
+    int homeRuns = mGame.GetState()->mTeams[TEAM_HOME].GetRuns();
+    int awayRuns = mGame.GetState()->mTeams[TEAM_AWAY].GetRuns();
+    int over = 0;
+    if (lastInning == 1) {
+        if (inningOver == 1) {
+            if (homeRuns != awayRuns)
+                over = 1;
+        } else if (homeMayWin == 1 && homeRuns > awayRuns) {
+            over = 1;
+        }
+    }
+    return over;
+}
+
+// Whether anything has happened in the game yet.
+int cBackend::IsUnderWay() const
+{
+    if (mGame.GetState()->GetInning() > 0 || mGame.GetState()->mState.mBattingSide == TEAM_HOME
+        || mGame.GetState()->mTeams[TEAM_AWAY].GetRuns() > 0
+        || mGame.GetState()->mTeams[TEAM_HOME].GetRuns() > 0 || mGame.GetState()->GetOuts() > 0
+        || mGame.GetState()->GetBalls() > 0 || mGame.GetState()->GetStrikes() > 0
+        || mGame.GetState()->GetBaseRunner(BASE_FIRST)->mRosterIndex != NO_ROSTER_INDEX
+        || mGame.GetState()->GetBaseRunner(BASE_SECOND)->mRosterIndex != NO_ROSTER_INDEX
+        || mGame.GetState()->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX)
+        return 1;
+    return 0;
+}
+
+void cBackend::ClearGameOver()
+{
+    mGameOver = 0;
+}
+
+void cBackend::Unk8006C038(int value)
+{
+    fn_8007824C(value, this);
+}
+
+void cBackend::ClearPlay()
+{
+    mErrorMade = 0;
+    mErrorPosition = -1;
+    mUnk4C = 0;
+    mUnk50 = 0;
+    mGameOver = 0;
+    mGameStarted = 0;
+}
+
+// A player is hurt: he misses a number of days between the event's two limits and cannot return.
+void cBackend::OnInjury(cInjuryEvent* event)
+{
+    int side = event->mSide;
+    int playerID = event->mPlayerId;
+    if (mGame.GetState()->mTeams[side].mInjuriesLeft) {
+        int range = event->mMaxDays - event->mMinDays;
+        int minDays = event->mMinDays;
+        int injury = event->mInjury;
+        int days;
+        if (range > 0)
+#line 1216 "C:/mvp2004/source/common/database/ingamedata/backend.cpp"
+            days = minDays + mRandom.Random(range, __FILE__, __LINE__);
+        else
+            days = minDays;
+        int index = mGame.GetState()->mTeams[side].FindRosterIndex(playerID, 1);
+        unsigned char row = index;
+        mGame.GetState()->mTeams[side].mPlayers.mPlayerRatings.WriteInt(PLAYER_INJURY, row, injury);
+        mGame.GetState()->mTeams[side].mPlayers.mPlayerRatings.WriteInt(PLAYER_INJURY_DAYS, row,
+                                                                       days);
+        mGame.GetState()->mTeams[side].SetPlayerStatus(row, ROSTER_INJURED);
+        --mGame.GetState()->mTeams[side].mInjuriesLeft;
+    }
+}
+
+// A player is thrown out of the game, if his club has somebody to replace him.
+void cBackend::OnEjection(cEjectionEvent* event)
+{
+    cInGameTeam& team = mGame.GetState()->mTeams[event->mSide];
+    unsigned char row = team.FindRosterIndex(event->mPlayerID, 1);
+    int canReplace;
+    if (team.IsPitcher(row) == 1)
+        canReplace = team.HasReliever();
+    else
+        canReplace = team.HasBenchPlayer();
+    if (canReplace) {
+        team.SetPlayerStatus(row, ROSTER_EJECTED);
+        if (!team.HasBenchAndBullpen())
+            team.mInjuriesLeft = 0;
+    }
+}
+
+// An out: the pitcher gets it, and the way it was made decides the rest of the scoring.
+void cBackend::OnRunnerOut(cRunnerOutEvent* event)
+{
+    if (event) {
+        cInGameState* state = mGame.GetState();
+        bool battingSide = state->GetBattingSide();
+        int fieldingSide = state->GetFieldingSide();
+        cInGameTeam& batting = state->mTeams[battingSide];
+        cInGameTeam& fielding = state->mTeams[fieldingSide];
+        unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
+        unsigned char batter = batting.GetCurrentBatterIndex();
+        int bats = batting.GetBattingHand(batter);
+        int throws = fielding.GetThrowingHand(pitcher);
+        int battingSplit = fn_80076584(throws, bats);
+        int pitchingSplit = bats == HAND_RIGHT;
+        if (bats == HAND_BOTH)
+            pitchingSplit = 1;
+        fielding.AddPitcherOut(pitcher);
+        int result = PLAY_NONE;
+        int log = 1;
+        state->mState.mOuts = mGame.GetState()->mState.mOuts + 1;
+        if (event->mKind == OUT_PICKED_OFF) {
+            log = 0;
+            fielding.AddPitchingStat(PITCHING_PICKOFFS, pitcher);
+            AddCaughtStealing(event);
+            cPitchReleasedEvent pitch;
+            pitch.Set(MakeCoord2(0.0f, 0.0f), 0, 0.0f, 0.0f, 0.0f, 0, 0);
+            OnPitchReleased(&pitch);
+        } else if (event->mKind == OUT_AT_BASE) {
+            if (event->mBatterOut == 1)
+                AddPlateAppearance();
+            if (event->mBase == BASE_HOME
+                && (state->GetBaseRunner(BASE_FIRST)->mRosterIndex == NO_ROSTER_INDEX
+                    || state->GetBaseRunner(BASE_SECOND)->mRosterIndex == NO_ROSTER_INDEX
+                    || state->GetBaseRunner(BASE_THIRD)->mRosterIndex == NO_ROSTER_INDEX)) {
+                if (event->mFielderIndex != NO_ROSTER_INDEX)
+                    ++fielding.mPlayers.mEntries[event->mFielderIndex].mRunnersThrownOutAtHome;
+                else if (event->mThrowerIndex != NO_ROSTER_INDEX)
+                    ++fielding.mPlayers.mEntries[event->mThrowerIndex].mRunnersThrownOutAtHome;
+            }
+            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+        } else if (event->mKind == OUT_CAUGHT_STEALING) {
+            log = 0;
+            AddCaughtStealing(event);
+        } else if (event->mKind == OUT_TAGGED) {
+            cInGameTeam& team = mGame.GetState()->mTeams[battingSide];
+            if (event->mRunnerIndex == team.GetCurrentBatterIndex()) {
+                AddPlateAppearance();
+                result = PLAY_BATTER_TAGGED;
+            } else {
+                result = PLAY_RUNNER_TAGGED;
+            }
+            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+        } else if (event->mKind == OUT_FLY) {
+            result = PLAY_FLY_OUT;
+            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+            AddPlateAppearance();
+        } else if (event->mKind == OUT_STRIKEOUT) {
+            fn_80353C60(mConditions->mPlayLog, PITCH_STRIKE);
+            result = PLAY_STRIKEOUT;
+            AddPlateAppearance();
+            batting.AddBattingSplitStat(BATTING_STRIKEOUTS, batter, battingSplit);
+            CheckBattingRecord(batter, RECORD_SEASON_STRIKEOUTS);
+            fielding.AddPitchingSplitStat(PITCHING_STRIKEOUTS, pitcher, pitchingSplit);
+            CheckPitchingRecord(pitcher, RECORD_CAREER_PITCHER_STRIKEOUTS);
+            CheckPitchingRecord(pitcher, RECORD_SEASON_PITCHER_STRIKEOUTS);
+            fielding.AddFieldingStat(
+                FIELDING_PUT_OUTS,
+                mGame.GetState()->mTeams[fieldingSide].mLineup.mPositions[POSITION_CATCHER]);
+        } else if (event->mKind == OUT_FOUL_FLY) {
+            result = PLAY_FLY_OUT;
+            AddPlateAppearance();
+            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+        } else if (event->mKind == OUT_UNK8) {
+            result = PLAY_UNK17;
+            AddPlateAppearance();
+            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+        }
+        if (log == 1) {
+            fn_80353CB4(mConditions->mPlayLog, result);
+            fn_80089164(mConditions->mPlayLog);
+        }
+    }
+}
+
+// Saves the state that Restart goes back to and opens both clubs' statistics for the game.
+void cBackend::OnStartOfGame()
+{
+    mGame.GetState()->SaveSnapshot();
+    for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
+        cInGameTeam& team = mGame.GetState()->mTeams[side];
+        if (team.mRecord.mKey)
+            team.StartGame(mSettings->mUnk74, mSettings->mGameMode);
+    }
+    if (mSettings->mUnk74 != 5 && mSettings->mUnk74 != 6 && mSettings->mUnk74 != 1
+        && mSettings->mInningLimit < 9)
+        mConditions->mShortGame = 1;
+    mGameStarted = 1;
+}
+
+// Clears the bases and the count, and announces the top of an inning.
+void cBackend::OnStartOfHalfInning(cStartOfHalfInningEvent* event)
+{
+    mGame.GetState()->ClearBaseRunner(BASE_FIRST);
+    mGame.GetState()->ClearBaseRunner(BASE_SECOND);
+    mGame.GetState()->ClearBaseRunner(BASE_THIRD);
+    mGame.GetState()->ResetCount();
+    mGame.GetState()->mState.mOuts = 0;
+    if (mGame.GetState()->mState.mBattingSide == TEAM_AWAY)
+        fn_8037893C(event->mSource, BASEBALLEVENT_START_OF_INNING, 0, 0, 0);
+}
+
+void cBackend::OnEndOfPlay()
+{
+    fn_80089108(mConditions->mPlayLog);
+}
+
+// Credits the fielders with the half-inning and sends the other club to bat.
+void cBackend::OnEndOfHalfInning(cEndOfHalfInningEvent* event)
+{
+    mGame.GetState()->ClearBaseRunner(BASE_FIRST);
+    mGame.GetState()->ClearBaseRunner(BASE_SECOND);
+    mGame.GetState()->ClearBaseRunner(BASE_THIRD);
+    cInGameTeam& team = mGame.GetState()->mTeams[mGame.GetState()->mState.GetFieldingSide()];
+    for (PlayerPosition position = POSITION_PITCHER; position < NUM_LINEUP_POSITIONS; ++position) {
+        unsigned char row = team.mLineup.mPositions[position];
+        if (row != NO_ROSTER_INDEX)
+            ++team.mPlayers.mEntries[row].mPositionsPlayed[position];
+    }
+    if (!IsGameOver()) {
+        mGame.GetState()->ResetCount();
+        mGame.GetState()->mState.mOuts = 0;
+        if (mGame.GetState()->mState.GetFieldingSide() == 1) {
+            fn_8037893C(event->mSource, BASEBALLEVENT_END_OF_INNING, 0, 0, 0);
+            mGame.GetState()->mState.mBattingSide = TEAM_AWAY;
+        } else {
+            mGame.GetState()->mState.mBattingSide = TEAM_HOME;
+        }
+    }
+}
+
+void cBackend::OnEndOfInning()
+{
+    if (!IsGameOver())
+        ++mGame.GetState()->mState.mInning;
+}
+
+// Settles what only the final score decides: starts, complete games, shutouts, wins, losses, saves
+// and blown saves.
+void cBackend::OnEndOfGame()
+{
+    for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
+        int otherSide = side == TEAM_HOME;
+        cInGameTeam& team = mGame.GetState()->mTeams[side];
+        cInGameTeam& opponent = mGame.GetState()->mTeams[otherSide];
+        if (team.mPitchersUsedCount == 1) {
+            int row = team.FindRosterIndex(team.mPitchersUsed[0].mPlayerID, 1);
+            team.SetPitchingStat(PITCHING_STARTS, row, 1, STATS_THIS_GAME);
+            CheckPitchingRecord(row, RECORD_SEASON_STARTS);
+            team.AddPitchingStat(PITCHING_COMPLETE_GAMES, row);
+            CheckPitchingRecord(row, RECORD_SEASON_COMPLETE_GAMES);
+            if (opponent.GetRuns() == 0) {
+                team.AddPitchingStat(PITCHING_SHUTOUTS, row);
+                CheckPitchingRecord(row, RECORD_SEASON_SHUTOUTS);
+            }
+            if (team.GetRuns() > opponent.GetRuns()) {
+                team.AddPitchingStat(PITCHING_WINS, row);
+                CheckPitchingRecord(row, RECORD_CAREER_WINS);
+                CheckPitchingRecord(row, RECORD_SEASON_WINS);
+            } else {
+                team.AddPitchingStat(PITCHING_LOSSES, row);
+            }
+            if (team.GetPitchingStat(PITCHING_GAMES, row, STATS_THIS_GAME) == 0) {
+                team.SetPitchingStat(PITCHING_GAMES, row, 1, STATS_THIS_GAME);
+                CheckPitchingRecord(row, RECORD_CAREER_PITCHER_GAMES);
+                CheckPitchingRecord(row, RECORD_SEASON_PITCHER_GAMES);
+            }
+        } else {
+            if (team.GetRuns() > opponent.GetRuns()) {
+                int winnerID = mGame.GetWinningPitcherID();
+                int row = team.FindRosterIndex(winnerID, 1);
+                cInGamePitcherLine* pitchers = team.mPitchersUsed;
+                // A starter needs five innings for the win.
+                if (winnerID == pitchers[0].mPlayerID && mSettings->mInningLimit == 9
+                    && team.GetPitchingStat(PITCHING_INNINGS, row, STATS_THIS_GAME) < 5) {
+                    int relieverID = pitchers[1].mPlayerID;
+                    if (relieverID) {
+                        mGame.SetWinningPitcherID(relieverID);
+                        row = team.FindRosterIndex(relieverID, 1);
+                    }
+                }
+                team.AddPitchingStat(PITCHING_WINS, row);
+            } else {
+                int row = team.FindRosterIndex(mGame.GetLosingPitcherID(), 1);
+                team.AddPitchingStat(PITCHING_LOSSES, row);
+            }
+            unsigned char count = mGame.GetState()->mTeams[side].mPitchersUsedCount;
+            for (unsigned char i = 0; i < count; ++i) {
+                int row = team.FindRosterIndex(team.mPitchersUsed[i].mPlayerID, 1);
+                if (team.GetPitchingStat(PITCHING_GAMES, row, STATS_THIS_GAME) == 0) {
+                    team.SetPitchingStat(PITCHING_GAMES, row, 1, STATS_THIS_GAME);
+                    CheckPitchingRecord(row, RECORD_CAREER_PITCHER_GAMES);
+                    CheckPitchingRecord(row, RECORD_SEASON_PITCHER_GAMES);
+                }
+                if (team.GetBattingStat(BATTING_GAMES, row, STATS_THIS_GAME) == 0)
+                    team.SetBattingStat(BATTING_GAMES, row, 1, STATS_THIS_GAME);
+                if (i == 0) {
+                    team.AddPitchingStat(PITCHING_STARTS, row);
+                    CheckPitchingRecord(row, RECORD_SEASON_STARTS);
+                }
+            }
+            if (count != 1) {
+                unsigned char last = count - 1;
+                int playerID = team.mPitchersUsed[last].mPlayerID;
+                int row = team.FindRosterIndex(playerID, 1);
+                int runnersOnBase = team.mPitchersUsed[last].mRunnersOnBase;
+                int lead = team.mPitchersUsed[(unsigned char)(last - 1)].mLead;
+                int innings = team.GetPitchingStat(PITCHING_INNINGS, row, STATS_THIS_GAME);
+                int runs = team.GetRuns();
+                int opponentRuns = opponent.GetRuns();
+                if (lead > 0
+                    && ((lead <= 3 && innings > 0) || (lead >= 1 && lead <= 2)
+                        || lead - runnersOnBase < 2 || innings > 2)) {
+                    if (runs > opponentRuns && playerID != mGame.GetWinningPitcherID()) {
+                        team.AddPitchingStat(PITCHING_SAVES, row);
+                        CheckPitchingRecord(row, RECORD_CAREER_SAVES);
+                        CheckPitchingRecord(row, RECORD_SEASON_SAVES);
+                    } else {
+                        team.AddPitchingStat(PITCHING_BLOWN_SAVES, row);
+                    }
+                }
+            }
+        }
+    }
+    mGameOver = 1;
+}
+
+// A runner steals a base.
+void cBackend::OnStolenBase(cStolenBaseEvent* event)
+{
+    cInGameTeam& team = mGame.GetState()->mTeams[mGame.GetState()->GetBattingSide()];
+    unsigned char runner = event->mRunnerIndex;
+    team.AddBattingStat(BATTING_STEALS, runner);
+    if (event->mBase == BASE_HOME)
+        ++team.mPlayers.mEntries[runner].mStealsOfHome;
+    CheckBattingRecord(runner, RECORD_SEASON_STEALS);
+    CheckBattingRecord(runner, RECORD_CAREER_STEALS);
+}
+
+// A run scores. It is charged to the pitcher who let the runner on, earned or not, and credited to
+// the runner and to the batter who drove him in. A run that ties the game makes new pitchers of
+// record.
+void cBackend::OnRunnerScores(cRunnerScoresEvent* event)
+{
+    cInGameState* state = mGame.GetState();
+    int side = event->mSide;
+    int fieldingSide = side == TEAM_HOME;
+    cInGameTeam& batting = state->mTeams[side];
+    cInGameTeam& fielding = state->mTeams[fieldingSide];
+    unsigned char runner = event->mRunnerIndex;
+    unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
+    unsigned char batter = batting.GetCurrentBatterIndex();
+    int found = 0;
+    for (unsigned int base = BASE_FIRST; base < BASE_HOME && !found; ++base) {
+        if (state->GetBaseRunner(FieldBase(base))->mRosterIndex == runner) {
+            found = 1;
+            unsigned char charged = state->GetBaseRunner(FieldBase(base))->mPitcherIndex;
+            if (batting.GetRuns() == fielding.GetRuns()) {
+                unsigned char last = batting.mPitchersUsedCount - 1;
+                mGame.SetPitchersOfRecord(batting.mPitchersUsed[last].mPlayerID,
+                                          fielding.mPlayers.mEntries[charged].mPlayerID);
+            }
+            if (state->GetBaseRunner(FieldBase(base))->mEarned == 1 && charged != NO_ROSTER_INDEX)
+                AddPitchingStat(fieldingSide, PITCHING_EARNED_RUNS, charged);
+            AddPitchingStat(fieldingSide, PITCHING_RUNS, charged);
+        }
+    }
+    if (!found) {
+        if (!event->mUnearned)
+            AddPitchingStat(fieldingSide, PITCHING_EARNED_RUNS, pitcher);
+        AddPitchingStat(fieldingSide, PITCHING_RUNS, pitcher);
+        if (batting.GetRuns() == fielding.GetRuns()) {
+            unsigned char last = batting.mPitchersUsedCount - 1;
+            int winnerID = batting.mPitchersUsed[last].mPlayerID;
+            int loserID = fielding.GetPlayerAtPosition(POSITION_PITCHER);
+            mGame.SetPitchersOfRecord(winnerID, loserID);
+        }
+    }
+    if (event->mBattedIn == 1) {
+        batting.AddBattingSplitStat(BATTING_RUNS_BATTED_IN, batter,
+                                    fielding.GetThrowingHand(pitcher) == HAND_RIGHT);
+        CheckBattingRecord(batter, RECORD_SEASON_RUNS_BATTED_IN);
+        CheckBattingRecord(batter, RECORD_CAREER_RUNS_BATTED_IN);
+    }
+    batting.AddBattingStat(BATTING_RUNS, runner);
+    batting.AddRun(mGame.GetState()->GetInning());
+    CheckBattingRecord(runner, RECORD_SEASON_RUNS);
+    CheckBattingRecord(runner, RECORD_CAREER_RUNS);
+}
+
+// Notes the state of the game that the new pitcher takes over.
+void cBackend::OnNewPitcher(cGameEvent* event)
+{
+    cInGameState* state = mGame.GetState();
+    bool battingSide = state->GetBattingSide();
+    cInGameTeam& fielding = state->mTeams[!battingSide];
+    cInGameTeam& batting = state->mTeams[battingSide];
+    int runnersOnBase = 0;
+    for (unsigned int base = BASE_FIRST; base < BASE_HOME; ++base) {
+        if (state->GetBaseRunner(FieldBase(base))->mRosterIndex != NO_ROSTER_INDEX)
+            ++runnersOnBase;
+    }
+    fielding.ChangePitcher(fielding.GetPlayerAtPosition(POSITION_PITCHER), fielding.GetRuns(),
+                           batting.GetRuns(), mGame.GetState()->mState.mInning, runnersOnBase);
+}
+
+// Clears what the last plate appearance left and starts the next in the log.
+void cBackend::OnNewBatter(cNewBatterEvent* event)
+{
+    cInGameState* state = mGame.GetState();
+    mErrorMade = 0;
+    mUnk4C = 0;
+    mUnk50 = 0;
+    mErrorPosition = -1;
+    cInGameTeam& team = state->mTeams[state->GetBattingSide()];
+    int playerID = team.GetCurrentBatterID();
+    if (mConditions->mPlayLog)
+        fn_80089094(mConditions->mPlayLog, playerID);
+}
+
+// What the batter made of the ball he put in play: his hit, or how else he reached base.
+void cBackend::OnHitResult(cHitResultEvent* event)
+{
+    int hit = event->mResult;
+    if (hit == HIT_NONE) {
+        AddPlateAppearance();
+        return;
+    }
+    cInGameState* state = mGame.GetState();
+    bool battingSide = state->GetBattingSide();
+    cInGameTeam& batting = state->mTeams[battingSide];
+    cInGameTeam& fielding = state->mTeams[!battingSide];
+    unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
+    unsigned char batter = batting.GetCurrentBatterIndex();
+    int bats = batting.GetBattingHand(batter);
+    int throws = fielding.GetThrowingHand(pitcher);
+    int battingSplit = throws == HAND_RIGHT;
+    int pitchingSplit = fn_80076584(throws, bats);
+    if (hit != HIT_UNK9)
+        AddPlateAppearance();
+    int result = PLAY_NONE;
+    switch (hit) {
+    case HIT_SINGLE:
+        result = PLAY_SINGLE;
+        batting.AddBattingSplitStat(BATTING_SINGLES, batter, battingSplit);
+        fielding.AddPitchingSplitStat(PITCHING_SINGLES, pitcher, pitchingSplit);
+        break;
+    case HIT_DOUBLE:
+    case HIT_GROUND_RULE_DOUBLE:
+        result = PLAY_DOUBLE;
+        batting.AddBattingSplitStat(BATTING_DOUBLES, batter, battingSplit);
+        CheckBattingRecord(batter, RECORD_SEASON_DOUBLES);
+        fielding.AddPitchingSplitStat(PITCHING_DOUBLES, pitcher, pitchingSplit);
+        break;
+    case HIT_TRIPLE:
+        result = PLAY_TRIPLE;
+        batting.AddBattingSplitStat(BATTING_TRIPLES, batter, battingSplit);
+        CheckBattingRecord(batter, RECORD_SEASON_TRIPLES);
+        fielding.AddPitchingSplitStat(PITCHING_TRIPLES, pitcher, pitchingSplit);
+        break;
+    case HIT_HOME_RUN:
+    case HIT_INSIDE_THE_PARK_HOME_RUN:
+        result = PLAY_HOME_RUN;
+        batting.AddBattingSplitStat(BATTING_HOME_RUNS, batter, battingSplit);
+        fielding.AddPitchingSplitStat(PITCHING_HOME_RUNS, pitcher, pitchingSplit);
+        CheckBattingRecord(batter, RECORD_SEASON_HOME_RUNS);
+        CheckBattingRecord(batter, RECORD_CAREER_HOME_RUNS);
+        CheckBattingRecord(batter, RECORD_CAREER_HOME_RUNS_MILESTONE);
+        if (state->GetBaseRunner(BASE_FIRST)->mRosterIndex != NO_ROSTER_INDEX
+            && state->GetBaseRunner(BASE_SECOND)->mRosterIndex != NO_ROSTER_INDEX
+            && state->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX)
+            ++batting.mPlayers.mEntries[batter].mGrandSlams;
+        if (hit == HIT_INSIDE_THE_PARK_HOME_RUN)
+            ++batting.mPlayers.mEntries[batter].mInsideTheParkHomeRuns;
+        break;
+    case HIT_FIELDERS_CHOICE:
+        result = PLAY_RUNNER_TAGGED;
+        break;
+    case HIT_UNK9:
+        result = PLAY_UNK6;
+        break;
+    case HIT_ERROR:
+        for (FieldBase base = BASE_FIRST; base < BASE_HOME; ++base) {
+            cInGameBaseRunner* runner = state->GetBaseRunner(base);
+            if (runner->mRosterIndex != NO_ROSTER_INDEX)
+                runner->Set(runner->mRosterIndex, runner->mPitcherIndex, 0);
+        }
+        result = PLAY_ERROR;
+        break;
+    }
+    CheckBattingRecord(batter, RECORD_SEASON_HITS);
+    CheckBattingRecord(batter, RECORD_CAREER_HITS);
+    CheckBattingRecord(batter, RECORD_CAREER_HITS_MILESTONE);
+    fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+    fn_80353CB4(mConditions->mPlayLog, result);
+    fn_80089164(mConditions->mPlayLog);
+}
+
+// The batter is given first base, by four balls, on purpose, or because the pitch hit him.
+void cBackend::OnWalk(cWalkEvent* event)
+{
+    cInGameState* state = mGame.GetState();
+    bool battingSide = state->GetBattingSide();
+    cInGameTeam& batting = state->mTeams[battingSide];
+    cInGameTeam& fielding = state->mTeams[!battingSide];
+    unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
+    unsigned char batter = batting.GetCurrentBatterIndex();
+    int throws = fielding.GetThrowingHand(pitcher);
+    int bats = batting.GetBattingHand(batter);
+    int battingSplit = throws == HAND_RIGHT;
+    int pitchingSplit = fn_80076584(throws, bats);
+    AddPlateAppearance();
+    if (event->mHitByPitch == 1) {
+        AddHitByPitch();
+        return;
+    }
+    fn_80353C60(mConditions->mPlayLog, PITCH_BALL);
+    if (event->mIntentional == 1) {
+        batting.AddBattingSplitStat(BATTING_INTENTIONAL_WALKS, batter, battingSplit);
+        fielding.AddPitchingSplitStat(PITCHING_INTENTIONAL_WALKS, pitcher, pitchingSplit);
+        fn_80353CB4(mConditions->mPlayLog, PLAY_INTENTIONAL_WALK);
+    } else {
+        fn_80353CB4(mConditions->mPlayLog, PLAY_WALK);
+    }
+    fn_80089164(mConditions->mPlayLog);
+    batting.AddBattingSplitStat(BATTING_WALKS, batter, battingSplit);
+    CheckBattingRecord(batter, RECORD_SEASON_WALKS);
+    fielding.AddPitchingSplitStat(PITCHING_WALKS, pitcher, pitchingSplit);
+    CheckPitchingRecord(pitcher, RECORD_CAREER_PITCHER_WALKS);
+    CheckPitchingRecord(pitcher, RECORD_SEASON_PITCHER_WALKS);
+}
+
+void cBackend::OnHit()
+{
+}
+
+// Logs the pitch with who threw it and who is at bat.
+void cBackend::OnPitchReleased(cPitchReleasedEvent* event)
+{
+    cInGameState* state = mGame.GetState();
+    bool battingSide = state->GetBattingSide();
+    cInGameTeam& batting = state->mTeams[battingSide];
+    cInGameTeam& fielding = state->mTeams[!battingSide];
+    int pitcherID = fielding.GetPlayerAtPosition(POSITION_PITCHER);
+    int batterID = batting.GetCurrentBatterID();
+    fn_800881FC(mConditions->mPlayLog, battingSide, pitcherID, batterID, event);
+}
+
+// A foul ball is a strike until there are two.
+void cBackend::OnFoul()
+{
+    fn_80353C60(mConditions->mPlayLog, PITCH_FOUL);
+    fn_80089164(mConditions->mPlayLog);
+    int strikes = mGame.GetState()->GetStrikes();
+    mGame.GetState()->AddFoul();
+    if (strikes < 2)
+        mGame.GetState()->mState.mStrikes = strikes + 1;
+    else
+        mGame.GetState()->AddTwoStrikeFoul();
+}
+
+void cBackend::OnBall(cBallEvent* event)
+{
+    if (event && !event->mIntentional) {
+        fn_80353C60(mConditions->mPlayLog, PITCH_BALL);
+        fn_80089164(mConditions->mPlayLog);
+    } else {
+        mConditions->mPlayLog->SkipPitch();
+    }
+    ++mGame.GetState()->mState.mBalls;
+}
+
+void cBackend::OnStrike()
+{
+    fn_80353C60(mConditions->mPlayLog, PITCH_STRIKE);
+    if (mGame.GetState()->GetStrikes() == *lbl_8061B9C4)
+        fn_80353CB4(mConditions->mPlayLog, PLAY_STRIKEOUT);
+    fn_80089164(mConditions->mPlayLog);
+    ++mGame.GetState()->mState.mStrikes;
+}
+
+// Counts and logs a batter hit by a pitch.
+void cBackend::AddHitByPitch()
+{
+    cInGameState* state = mGame.GetState();
+    bool battingSide = state->GetBattingSide();
+    int fieldingSide = state->GetFieldingSide();
+    cInGameTeam& batting = state->mTeams[battingSide];
+    cInGameTeam& fielding = state->mTeams[fieldingSide];
+    unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
+    unsigned char batter = batting.GetCurrentBatterIndex();
+    int battingSplit = fielding.GetThrowingHand(pitcher) == HAND_RIGHT;
+    int bats = batting.GetBattingHand(batter);
+    int pitchingSplit = bats == HAND_RIGHT;
+    if (bats == HAND_BOTH)
+        pitchingSplit = 1;
+    fielding.AddPitchingSplitStat(PITCHING_HIT_BATTERS, pitcher, pitchingSplit);
+    batting.AddBattingSplitStat(BATTING_HIT_BY_PITCH, batter, battingSplit);
+    fn_80353C60(mConditions->mPlayLog, PITCH_BALL);
+    fn_80353CB4(mConditions->mPlayLog, PLAY_HIT_BY_PITCH);
+    fn_80089164(mConditions->mPlayLog);
+}
+
+void cBackend::OnPutOut(cPutOutEvent* event)
+{
+    cInGameTeam& team = mGame.GetState()->mTeams[mGame.GetState()->mState.GetFieldingSide()];
+    team.AddFieldingStat(FIELDING_PUT_OUTS, team.mLineup.mPositions[event->mFielder]);
+}
+
+// An error counts against the fielder and as a plate appearance for the batter.
+void cBackend::OnError(cErrorEvent* event)
+{
+    AddPlateAppearance();
+    mErrorMade = 1;
+    int position = event->mFielder;
+    mErrorPosition = position;
+    cInGameTeam& team = mGame.GetState()->mTeams[!mGame.GetState()->GetBattingSide()];
+    team.AddFieldingStat(FIELDING_ERRORS, team.mLineup.mPositions[position]);
+}
+
+void cBackend::OnAssist(cAssistEvent* event)
+{
+    unsigned int position = event->mFielder;
+    int side = !mGame.GetState()->GetBattingSide();
+    if (position < NUM_LINEUP_POSITIONS) {
+        cInGameTeam& team = mGame.GetState()->mTeams[side];
+        team.AddFieldingStat(FIELDING_ASSISTS, team.mLineup.mPositions[position]);
+    }
+}
+
+// A player enters the game. It counts once as a game played.
+void cBackend::OnGames(cGamesEvent* event)
+{
+    cInGameTeam& team = mGame.GetState()->mTeams[event->mSide];
+    unsigned char row = team.FindRosterIndex(event->mPlayerID, 1);
+    if (!team.GetBattingStat(BATTING_GAMES, row, STATS_THIS_GAME))
+        team.SetBattingStat(BATTING_GAMES, row, 1, STATS_THIS_GAME);
+}
+
+void cBackend::AddCaughtStealing(cRunnerOutEvent* event)
+{
+    cInGameState* state = mGame.GetState();
+    cInGameTeam& team = state->mTeams[state->GetBattingSide()];
+    team.AddBattingStat(BATTING_CAUGHT_STEALING, event->mRunnerIndex);
+}
+
+void cBackend::OnPickedOffRunner(cPickedOffRunnerEvent* event)
+{
+    cInGameState* state = mGame.GetState();
+    cInGameTeam& team = state->mTeams[!state->GetBattingSide()];
+    team.AddPitchingStat(PITCHING_PICKOFFS, (unsigned char)event->mPitcherIndex);
+}
+
+// A bunt or a fly that gave up the batter to move a runner.
+void cBackend::OnSacrificeHit(cSacrificeHitEvent* event)
+{
+    cInGameState* state = mGame.GetState();
+    bool battingSide = state->GetBattingSide();
+    cInGameTeam& fielding = state->mTeams[!battingSide];
+    cInGameTeam& batting = state->mTeams[battingSide];
+    unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
+    unsigned char batter = batting.GetCurrentBatterIndex();
+    int throws = fielding.GetThrowingHand(pitcher);
+    int bats = batting.GetBattingHand(batter);
+    int battingSplit = throws == HAND_RIGHT;
+    int pitchingSplit = fn_80076584(throws, bats);
+    switch (event->mKind) {
+    case SACRIFICE_BUNT:
+        batting.AddBattingSplitStat(BATTING_SACRIFICE_BUNTS, batter, battingSplit);
+        fielding.AddPitchingSplitStat(PITCHING_SACRIFICE_BUNTS, pitcher, battingSplit);
+        break;
+    case SACRIFICE_FLY:
+        batting.AddBattingSplitStat(BATTING_SACRIFICE_FLIES, batter, battingSplit);
+        fielding.AddPitchingSplitStat(PITCHING_SACRIFICE_FLIES, pitcher, pitchingSplit);
+        break;
+    }
+    fn_80353CB4(mConditions->mPlayLog, PLAY_SACRIFICE);
+}
+
+// A club that has run out of substitutes gets no more injuries.
+void cBackend::OnSubstitution(cSubstitutionEvent* event)
+{
+    int side = event->mEntering->mInt708;
+    if (!mGame.GetState()->mTeams[side].HasBenchAndBullpen())
+        mGame.GetState()->mTeams[side].mInjuriesLeft = 0;
+}
+
+void cBackend::OnDoubleSwitch(cDoubleSwitchEvent* event)
+{
+    int side = event->mSecondEntering->mInt708;
+    if (!mGame.GetState()->mTeams[side].HasBenchAndBullpen())
+        mGame.GetState()->mTeams[side].mInjuriesLeft = 0;
+}
+
+void cBackend::OnWildPitch()
+{
+    cInGameTeam& team = mGame.GetState()->mTeams[mGame.GetState()->mState.GetFieldingSide()];
+    unsigned char pitcher = team.mLineup.mPositions[POSITION_PITCHER];
+    team.SetPitchingStat(PITCHING_WILD_PITCHES, pitcher,
+                         team.GetPitchingStat(PITCHING_WILD_PITCHES, pitcher, STATS_THIS_GAME) + 1,
+                         STATS_THIS_GAME);
+}
+
+// The catcher drops the third strike: a strikeout, but no out yet.
+void cBackend::OnDroppedThirdStrike()
+{
+    cInGameState* state = mGame.GetState();
+    bool battingSide = state->GetBattingSide();
+    int fieldingSide = state->GetFieldingSide();
+    cInGameTeam& batting = state->mTeams[battingSide];
+    cInGameTeam& fielding = state->mTeams[fieldingSide];
+    unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
+    unsigned char batter = batting.GetCurrentBatterIndex();
+    int throws = fielding.GetThrowingHand(pitcher);
+    int bats = batting.GetBattingHand(batter);
+    int battingSplit = fn_80076584(throws, bats);
+    int pitchingSplit = bats == HAND_RIGHT;
+    if (bats == HAND_BOTH)
+        pitchingSplit = 1;
+    batting.AddBattingSplitStat(BATTING_STRIKEOUTS, batter, battingSplit);
+    CheckBattingRecord(batter, RECORD_SEASON_STRIKEOUTS);
+    fielding.AddPitchingSplitStat(PITCHING_STRIKEOUTS, pitcher, pitchingSplit);
+    CheckPitchingRecord(pitcher, RECORD_CAREER_PITCHER_STRIKEOUTS);
+    CheckPitchingRecord(pitcher, RECORD_SEASON_PITCHER_STRIKEOUTS);
+    fielding.AddFieldingStat(
+        FIELDING_PUT_OUTS,
+        mGame.GetState()->mTeams[fieldingSide].mLineup.mPositions[POSITION_CATCHER]);
+    if (fieldingSide == TEAM_HOME)
+        state->mState.mBattingSide = TEAM_AWAY;
+    else
+        state->mState.mBattingSide = TEAM_HOME;
+    fn_80353C60(mConditions->mPlayLog, PITCH_STRIKE);
+    fn_80353CB4(mConditions->mPlayLog, PLAY_STRIKEOUT);
+    fn_80089164(mConditions->mPlayLog);
+}
+
+// Compares a pitcher with one of the league's pitching records after his total grew. Past the
+// record it becomes his; within one of it the game is told, so that the announcers can say so.
+void cBackend::CheckPitchingRecord(int rosterIndex, int record)
+{
+    cInGameState* state = mGame.GetState();
+    cInGameTeam& team = state->mTeams[state->GetFieldingSide()];
+    int playerID = team.mPlayers.mEntries[rosterIndex].mPlayerID;
+    int near = 0;
+    int values[NUM_PITCHING_RECORDS];
+    values[RECORD_CAREER_PITCHER_STRIKEOUTS] =
+        team.GetCareerPitchingStat(CAREER_PITCHER_STRIKEOUTS, rosterIndex);
+    values[RECORD_CAREER_PITCHER_GAMES] =
+        team.GetCareerPitchingStat(CAREER_PITCHER_GAMES, rosterIndex);
+    values[RECORD_CAREER_SAVES] = team.GetCareerPitchingStat(CAREER_SAVES, rosterIndex);
+    values[RECORD_CAREER_PITCHER_WALKS] =
+        team.GetCareerPitchingStat(CAREER_PITCHER_WALKS, rosterIndex);
+    values[RECORD_CAREER_WINS] = team.GetCareerPitchingStat(CAREER_WINS, rosterIndex);
+    values[RECORD_SEASON_PITCHER_STRIKEOUTS] =
+        team.GetSeasonPitchingSplitStat(PITCHING_STRIKEOUTS, rosterIndex, ALL_STAT_SPLITS);
+    values[RECORD_SEASON_PITCHER_GAMES] = team.GetSeasonPitchingStat(PITCHING_GAMES, rosterIndex);
+    values[RECORD_SEASON_SAVES] = team.GetSeasonPitchingStat(PITCHING_SAVES, rosterIndex);
+    values[RECORD_SEASON_PITCHER_WALKS] =
+        team.GetSeasonPitchingSplitStat(PITCHING_WALKS, rosterIndex, ALL_STAT_SPLITS);
+    values[RECORD_SEASON_STARTS] = team.GetSeasonPitchingStat(PITCHING_STARTS, rosterIndex);
+    values[RECORD_SEASON_COMPLETE_GAMES] =
+        team.GetSeasonPitchingStat(PITCHING_COMPLETE_GAMES, rosterIndex);
+    values[RECORD_SEASON_SHUTOUTS] = team.GetSeasonPitchingStat(PITCHING_SHUTOUTS, rosterIndex);
+    values[RECORD_SEASON_WINS] = team.GetSeasonPitchingStat(PITCHING_WINS, rosterIndex);
+    DatabaseRow28Index& records = mGame.GetState()->mPitchingRecords;
+    int recordValue = records.ReadInt(RECORD_VALUE, record);
+    int unk = records.ReadInt(RECORD_UNK1, record) == 1;
+    int remaining = recordValue - values[record];
+    char firstName[13];
+    char lastName[16];
+    records.ReadText(RECORD_FIRST_NAME, record, firstName);
+    records.ReadText(RECORD_LAST_NAME, record, lastName);
+    if (HashScopedTableKey(firstName, lastName) != playerID) {
+        int distance = remaining < 0 ? -remaining : remaining;
+        near = distance <= 1;
+    }
+    if (remaining < 0) {
+        team.mPlayers.mPlayerRatings.ReadText(PLAYER_FIRST_NAME, rosterIndex, firstName);
+        team.mPlayers.mPlayerRatings.ReadText(PLAYER_LAST_NAME, rosterIndex, lastName);
+        records.WriteText(RECORD_FIRST_NAME, record, firstName, 0);
+        records.WriteText(RECORD_LAST_NAME, record, lastName, 0);
+        records.WriteInt(RECORD_VALUE, record, values[record]);
+        records.WriteInt(RECORD_UNK1, record, 0);
+    }
+    if (near && gGameLoop->Count() > 0) {
+        cScene* scene = gGameLoop->GetScene(0);
+        cPitchingMilestoneEvent event(record, remaining, unk);
+        fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
+    }
+}
+
+// The same for a batting record of the league. The two career milestones are only announced, since
+// nobody owns them.
+void cBackend::CheckBattingRecord(int rosterIndex, int record)
+{
+    cInGameState* state = mGame.GetState();
+    cInGameTeam& team = state->mTeams[state->GetBattingSide()];
+    int playerID = team.mPlayers.mEntries[rosterIndex].mPlayerID;
+    int near = 0;
+    int values[NUM_BATTING_RECORDS];
+    values[RECORD_CAREER_HITS] = team.GetCareerBattingStat(CAREER_HITS, rosterIndex);
+    values[RECORD_CAREER_RUNS] = team.GetCareerBattingStat(CAREER_RUNS, rosterIndex);
+    values[RECORD_CAREER_STEALS] = team.GetCareerBattingStat(CAREER_STEALS, rosterIndex);
+    values[RECORD_CAREER_HOME_RUNS] = team.GetCareerBattingStat(CAREER_HOME_RUNS, rosterIndex);
+    values[RECORD_CAREER_RUNS_BATTED_IN] =
+        team.GetCareerBattingStat(CAREER_RUNS_BATTED_IN, rosterIndex);
+    values[RECORD_CAREER_HITS_MILESTONE] = team.GetCareerBattingStat(CAREER_HITS, rosterIndex);
+    values[RECORD_CAREER_HOME_RUNS_MILESTONE] =
+        team.GetCareerBattingStat(CAREER_HOME_RUNS, rosterIndex);
+    values[RECORD_SEASON_HITS] =
+        int(team.GetSeasonBattingSplitAverage(BATTING_HITS, rosterIndex, ALL_STAT_SPLITS));
+    values[RECORD_SEASON_RUNS] = team.GetSeasonBattingStat(BATTING_RUNS, rosterIndex);
+    values[RECORD_SEASON_STEALS] = team.GetSeasonBattingStat(BATTING_STEALS, rosterIndex);
+    values[RECORD_SEASON_HOME_RUNS] =
+        team.GetSeasonBattingSplitStat(BATTING_HOME_RUNS, rosterIndex, ALL_STAT_SPLITS);
+    values[RECORD_SEASON_RUNS_BATTED_IN] =
+        team.GetSeasonBattingSplitStat(BATTING_RUNS_BATTED_IN, rosterIndex, ALL_STAT_SPLITS);
+    values[RECORD_SEASON_DOUBLES] =
+        team.GetSeasonBattingSplitStat(BATTING_DOUBLES, rosterIndex, ALL_STAT_SPLITS);
+    values[RECORD_SEASON_TRIPLES] =
+        team.GetSeasonBattingSplitStat(BATTING_TRIPLES, rosterIndex, ALL_STAT_SPLITS);
+    values[RECORD_SEASON_WALKS] =
+        team.GetSeasonBattingSplitStat(BATTING_WALKS, rosterIndex, ALL_STAT_SPLITS);
+    values[RECORD_SEASON_STRIKEOUTS] =
+        team.GetSeasonBattingSplitStat(BATTING_STRIKEOUTS, rosterIndex, ALL_STAT_SPLITS);
+    DatabaseRow28Index& records = mGame.GetState()->mBattingRecords;
+    int recordValue = records.ReadInt(RECORD_VALUE, record);
+    int unk = records.ReadInt(RECORD_UNK1, record) == 1;
+    int remaining = recordValue - values[record];
+    char firstName[13];
+    char lastName[16];
+    records.ReadText(RECORD_FIRST_NAME, record, firstName);
+    records.ReadText(RECORD_LAST_NAME, record, lastName);
+    if (HashScopedTableKey(firstName, lastName) != playerID) {
+        int distance = remaining < 0 ? -remaining : remaining;
+        near = distance <= 1;
+    }
+    if (remaining < 0) {
+        if (record == RECORD_CAREER_HITS_MILESTONE || record == RECORD_CAREER_HOME_RUNS_MILESTONE)
+            return;
+        team.mPlayers.mPlayerRatings.ReadText(PLAYER_FIRST_NAME, rosterIndex, firstName);
+        team.mPlayers.mPlayerRatings.ReadText(PLAYER_LAST_NAME, rosterIndex, lastName);
+        records.WriteText(RECORD_FIRST_NAME, record, firstName, 0);
+        records.WriteText(RECORD_LAST_NAME, record, lastName, 0);
+        records.WriteInt(RECORD_VALUE, record, values[record]);
+        records.WriteInt(RECORD_UNK1, record, 0);
+    }
+    if (near && gGameLoop->Count() > 0) {
+        cScene* scene = gGameLoop->GetScene(0);
+        cBattingMilestoneEvent event(record, remaining, unk, playerID);
+        fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
+    }
+}
+
+// The games a player is suspended for after an ejection: usually none. Half the time a pitcher of
+// the starting rotation gets one to three. Everybody else sits out five or six, or eight or nine.
+int cBackend::GetSuspensionDays(int playerID, int teamID)
+{
+    int days = 0;
+    const float chance = 0.16f;
+    float roll = fn_8056FFB0();
+    int allowed = 0;
+    if (mSettings->mUnk24 == 1 || (mSettings->mUnk24 == 2 && !mConditions->mUnk84))
+        allowed = 1;
+    if (allowed == 1 && roll < chance) {
+        float chances[2][3] = {{0.5f, 0.9f, 1.0f}, {0.0f, 0.8f, 1.0f}};
+        int ranges[3][2] = {{1, 4}, {5, 7}, {8, 10}};
+        unsigned int i = 0;
+        int group = 1;  // 0 for a starting pitcher
+        cDatabaseTableManager* database = lbl_8061930C;
+        for (; i < 5; ++i) {
+            if (database->GetIndexedRowSequenceWord(teamID, i) == playerID) {
+                group = 0;
+                break;
+            }
+        }
+        float second = fn_8056FFB0();
+        for (i = 0; i < 3; ++i) {
+            if (second < chances[group][i]) {
+                unsigned int spread = ranges[i][1] - ranges[i][0];
+                days = spread ? ranges[i][0] + rand() % spread : ranges[i][0];
+                break;
+            }
+        }
+    }
+    return days;
+}
+
+// Counts the batter's plate appearance: his game played, his line in the box score, and a batter
+// faced for the pitcher. An error made during it leaves the last two to the error.
+void cBackend::AddPlateAppearance()
+{
+    cInGameState* state = mGame.GetState();
+    bool battingSide = state->GetBattingSide();
+    int fieldingSide = state->GetFieldingSide();
+    cInGameTeam& batting = state->mTeams[battingSide];
+    unsigned char batter = batting.GetCurrentBatterIndex();
+    int playerID = batting.mPlayers.mEntries[batter].mPlayerID;
+    if (!batting.GetBattingStat(BATTING_GAMES, batter, STATS_THIS_GAME))
+        batting.AddBattingStat(BATTING_GAMES, batter);
+    int found = 0;
+    for (int i = 0; i < batting.mBattersUsedCount; ++i) {
+        if (batting.mBattersUsed[(unsigned char)i].mPlayerID == playerID) {
+            found = 1;
+            break;
+        }
+    }
+    if (!found) {
+        int position;
+        if (!mSettings->mUnk74)
+            position = batting.FindPositionByPlayer(playerID);
+        else {
+            cInGameTeam& team = mGame.GetState()->mTeams[battingSide];
+            position = DatabasePositionToFieldPosition(team.GetPrimaryPosition(batter));
+        }
+        batting.AddBatterUsed(playerID, position, 0);
+    }
+    if (!mErrorMade) {
+        cInGameTeam& fielding = mGame.GetState()->mTeams[fieldingSide];
+        unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
+        int throws = fielding.GetThrowingHand(pitcher);
+        int bats = batting.GetBattingHand(batter);
+        int battingSplit = throws == HAND_RIGHT;
+        int pitchingSplit = fn_80076584(throws, bats);
+        batting.AddBattingSplitStat(BATTING_PLATE_APPEARANCES, batter, battingSplit);
+        fielding.AddPitchingSplitStat(PITCHING_BATTERS_FACED, pitcher, pitchingSplit);
+    }
+}
+
+// Forgets the pitchers of record.
+inline void cInGameData::Reset()
+{
+    mWinningPitcherID = 0;
+    mLosingPitcherID = 0;
+    mUnkC = 0;
+}
+
+cInGameData::cInGameData() : mState(0), mWinningPitcherID(0), mLosingPitcherID(0)
+{
+    mState = new ((cMemHeap*)0) cInGameState;
+    Reset();
+}
+
+cGameConditions::cGameConditions()
+    : mPlayLog(0), mAttendance(1.0f), mUnk14(0), mUnk18(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
+      mPark(0x38), mUnk2C(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(lbl_806877AC), mUnk80(0),
+      mUnk84(4), mUnk88(-1), mUnk8C(0), mUnk90(0.0f), mUnk94(0.0f), mUnk98(0.0f), mUnk9C(0.0f)
+{
+    mShortGame = 0;
+    if (!mPlayLog)
+        mPlayLog = new ((cMemHeap*)0) DatabaseCountedRecords;
+    Reset();
+}
+
+cGameConditions::~cGameConditions()
+{
+}
+
+// Sets up the default stadium and date for a new game.
+void cGameConditions::Reset()
+{
+    mStadium = 9;
+    mPark = fn_80075E7C(mStadium);
+    mUnk30 = 10;
+    mUnk2C = 0;
+    mUnk80 = 0;
+    mUnk34 = 0;
+    PackedCalendarDate date;
+    date.month = lbl_806877AC.month;
+    date.day = lbl_806877AC.day;
+    date.year = 2005;
+    mShortGame = 0;
+    mDate = date;
+    ClearLog();
+}
+
+void cGameConditions::ClearLog()
+{
+    fn_8008928C(mPlayLog);
+    mBackend = 0;
+}
+
+// Moves the game to a stadium. The owner's own park has the seats and the additions bought for it.
+void cGameConditions::SetStadium(int stadium)
+{
+    mStadium = stadium;
+    mPark = fn_80075E7C(stadium);
+    mCapacity = 0;
+    mUnk40 = 0;
+    mUnk78 = 0;
+    if (mPark == PARK_OWNER) {
+        if (lbl_8061930C->GetWeightCollection()->IsInitialized()) {
+            mUnk78 = lbl_8061930C->GetWeightCollection()->GetIdList(0)->GetSelection();
+            DatabaseWeightBundle* seats =
+                (DatabaseWeightBundle*)lbl_8061930C->GetWeightCollection()->GetWeightSelection(1);
+            int i;
+            for (i = 0; i < 5; ++i)
+                mCapacity += seats->GetCompanionValue(i);
+            int found[13];
+            for (i = 0; i < 13; ++i)
+                found[i] = 0;
+            for (i = 0; i < 13; ++i) {
+                for (int j = 0; j < 9; ++j) {
+                    if (lbl_8061930C->GetParkItems()->mUnk4->GetSavedValue(j) > 0
+                        && fn_805948D0(lbl_8061930C->GetParkItems()->mUnk4, i, j) > 0
+                        && !found[i]) {
+                        found[i] = 1;
+                        mUnk44[mUnk40] = i;
+                        ++mUnk40;
+                    }
+                }
+            }
+        }
+    } else {
+        mCapacity = lbl_805B62F8[mPark];
+    }
+}
+
+// Draws something about the game by the stadium and the month. roll is from 0 to 99.
+void cGameConditions::Unk8006F918(int roll)
+{
+    int chance = -1;
+    for (unsigned int i = 0; i < 90; ++i) {
+        if (lbl_80618FD0[i].mStadium == mStadium) {
+            if (mDate.month >= 3 && mDate.month <= 4) {
+                chance = lbl_80618FD0[i].mChances[0];
+                break;
+            }
+            if (mDate.month >= 5 && mDate.month <= 6) {
+                chance = lbl_80618FD0[i].mChances[1];
+                break;
+            }
+            if (mDate.month >= 7 && mDate.month <= 8) {
+                chance = lbl_80618FD0[i].mChances[2];
+                break;
+            }
+            chance = lbl_80618FD0[i].mChances[3];
+            break;
+        }
+    }
+    mUnk38 = roll < chance;
+}
+
+int* cGameConditions::GetUnk44(int* count)
+{
+    *count = mUnk40;
+    return mUnk44;
+}

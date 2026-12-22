@@ -105,6 +105,7 @@ public:
     }
 
     unsigned int GetCount() const { return mCount; }
+    T GetPicked() const { return mValues[mPosition]; }
     int IsFull() const { return mCount >= mCapacity; }
     const T& operator[](unsigned int index) const { return mValues[index]; }
 

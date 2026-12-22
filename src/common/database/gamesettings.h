@@ -4,6 +4,7 @@
 #define GAMESETTINGS_H
 
 class cDatabaseTableManager;
+class cGameConditions;
 
 // The kinds of game. The names are EA's (the choices of the transition records' SetGameMode).
 enum eGameMode {
@@ -37,6 +38,8 @@ enum eGameMode {
 // In progress: only the settings that matched code reads are declared.
 class cGameSettings {
 public:
+    cGameSettings();
+
     int GetGameMode() const { return mGameMode; }
     bool IsMode2() const { return mMode == 2; }
     int GetDifficulty(int side) const {
@@ -55,31 +58,25 @@ public:
     int mInningLimit;    // 0x01C number of scheduled innings
     int mUnk20;          // 0x020 players can be hurt when it is 1, or 2 (then see cSceneUnk6F8's
                          //       +0x0C)
-    char mPad024[4];     // 0x024 layout unknown
+    int mUnk24;          // 0x024 players can be suspended when it is 1, or 2 (as above)
     int mFieldingErrors; // 0x028 fielders can misplay the ball
     char mPad02C[0x40];  // 0x02C layout unknown
     int mControllerSlots[2]; // 0x06C the controller that plays each team, or -1
-    char mPad074[0xAC];  // 0x074 layout unknown
+    int mUnk74;          // 0x074 what is played: 0 for a game, 1, 5 and 6 for the practices
+    char mPad078[0xA8];  // 0x078 layout unknown
     int mAutoSkipScripts; // 0x120 scripts skip themselves when their time runs out
     char mPad124[0xD0];  // 0x124 layout unknown
     int mUseRatingBoost; // 0x1F4 whether a game may raise or lower the clubs' ratings
     char mPad1F8[0x34];  // 0x1F8 layout unknown
     int mGameMode;       // 0x22C an eGameMode
+    char mPad230[0x170]; // 0x230 layout unknown
 };
 
-// The ballpark a game is played in. In progress: only what the choice of the crowd's sounds reads.
-struct BallparkInfo {
-    char mPad00[0x10];   // 0x00 layout unknown
-    float mAttendance;   // 0x10 the part of the ballpark that is full
-    char mPad14[0x28];   // 0x14 layout unknown
-    int mCapacity;       // 0x3C
-};
-
-// The holder of one set of settings. In progress.
+// The members of cBackend (common/database/ingamedata/backend.h) that the menus read. In progress.
 struct cGameSettingsSlot {
     char mPad00[0xC];
-    BallparkInfo* mBallpark;  // 0x0C
-    cGameSettings* mSettings; // 0x10
+    cGameConditions* mConditions; // 0x0C
+    cGameSettings* mSettings;     // 0x10
 };
 
 // The settings of the game being played and the ones the menus edit. In progress.

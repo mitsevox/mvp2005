@@ -7,6 +7,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
+#include "common/database/ingamedata/backend.h"
 
 extern "C" {
 int fn_801B5298(cSubstitutionMgr* manager, cPlayer* player);
@@ -22,7 +23,6 @@ cPlayer* fn_801B1DD8(cOffSubstitutionMgr* manager, cPlayer* player, int reason, 
 bool fn_801B350C(cSubstitutionMgr* manager, cPlayer* candidate, cPlayer* player, bool alternateScore);
 int fn_801B13D0(cOffSubstitutionMgr* manager, cPlayer* player, cPlayer* replacement, int reason);
 int fn_801B5FC4(cSubstitutionMgr* manager, int side);
-int fn_8006BE18(cSceneUnk6F8* setup);
 void fn_801B185C(cOffSubstitutionMgr* manager);
 void fn_801B1FE8(cOffSubstitutionMgr* manager);
 void fn_801AE180(cDefSubstitutionMgr* manager, cPlayer* pitcher, int position);
@@ -276,7 +276,7 @@ void cOffSubstitutionMgr::FinishPlay() {
 
 // Applies the batting team's pending changes while play can continue.
 void cOffSubstitutionMgr::ApplyBattingSideLineupChanges() {
-    if (fn_8006BE18(mScene->mUnk6F8) == 0) {
+    if (mScene->GetBackend()->IsGameOver() == 0) {
         int side = 0;
         if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
             side = 1;

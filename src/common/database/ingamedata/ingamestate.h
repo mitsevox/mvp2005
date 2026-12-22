@@ -51,13 +51,15 @@ enum BattingRecord {
     RECORD_SEASON_DOUBLES,
     RECORD_SEASON_TRIPLES,
     RECORD_SEASON_WALKS,
-    RECORD_SEASON_STRIKEOUTS
+    RECORD_SEASON_STRIKEOUTS,
+    NUM_BATTING_RECORDS
 };
 
-// The rows of the pitching records. Row 1 is left empty.
+// The rows of the pitching records. Career games have no holder at the start.
 enum PitchingRecord {
-    RECORD_CAREER_PITCHER_STRIKEOUTS = 0,
-    RECORD_CAREER_SAVES = 2,
+    RECORD_CAREER_PITCHER_STRIKEOUTS,
+    RECORD_CAREER_PITCHER_GAMES,
+    RECORD_CAREER_SAVES,
     RECORD_CAREER_PITCHER_WALKS,
     RECORD_CAREER_WINS,
     RECORD_SEASON_PITCHER_STRIKEOUTS,
@@ -67,7 +69,8 @@ enum PitchingRecord {
     RECORD_SEASON_STARTS,
     RECORD_SEASON_COMPLETE_GAMES,
     RECORD_SEASON_SHUTOUTS,
-    RECORD_SEASON_WINS
+    RECORD_SEASON_WINS,
+    NUM_PITCHING_RECORDS
 };
 
 // The columns of a record: the holder's names, and its numbers.
@@ -89,6 +92,8 @@ inline float WinningPercentage(int wins, int games)
 
 // Who is on a base. In progress: one member is unknown.
 struct cInGameBaseRunner {
+    cInGameBaseRunner() { Clear(); }
+
     void Clear();
     void Set(int rosterIndex, int pitcherIndex, int earned);
 
@@ -100,6 +105,8 @@ struct cInGameBaseRunner {
 
 // The situation of a game.
 struct cInGameSituation {
+    cInGameSituation();
+
     void ResetCount()
     {
         mBalls = 0;
@@ -108,15 +115,7 @@ struct cInGameSituation {
         mTwoStrikeFouls = 0;
     }
 
-    void Reset()
-    {
-        mInning = 0;
-        mBattingSide = TEAM_AWAY;
-        mOuts = 0;
-        ResetCount();
-        for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base)
-            mBases[base].Clear();
-    }
+    void Reset();
 
     // The team at bat and the one in the field: 0 or 1.
     int GetBattingSide() const
@@ -141,6 +140,8 @@ struct cInGameSituation {
 // In progress: one member is unknown.
 class cInGameState {
 public:
+    cInGameState();
+
     void Reset();
     void RestoreSnapshot();
     void SaveSnapshot();
@@ -172,7 +173,20 @@ public:
 
     int GetInning() const { return mState.mInning; }
     int GetOuts() const { return mState.mOuts; }
+    int GetBalls() const { return mState.mBalls; }
     int GetStrikes() const { return mState.mStrikes; }
+    void AddFoul()
+    {
+        int fouls = mState.mFouls;
+        if (fouls < 255)
+            mState.mFouls = fouls + 1;
+    }
+    void AddTwoStrikeFoul()
+    {
+        int fouls = mState.mTwoStrikeFouls;
+        if (fouls < 255)
+            mState.mTwoStrikeFouls = fouls + 1;
+    }
 
     // The side at bat, as an index into the teams.
     bool GetBattingSide() const
@@ -181,6 +195,11 @@ public:
         if (mState.mBattingSide)
             side = true;
         return side;
+    }
+
+    bool GetFieldingSide() const
+    {
+        return !mState.mBattingSide;
     }
 
 private:
@@ -199,6 +218,27 @@ public:
     DatabaseRow28Index mBattingRecords;   // 0x1D54 rows: BattingRecord
     DatabaseRow28Index mPitchingRecords;  // 0x1D7C rows: PitchingRecord
 };
+
+inline cInGameState::cInGameState()
+    : mBattingRecords("", 0, NUM_BATTING_RECORDS), mPitchingRecords("", 0, NUM_PITCHING_RECORDS)
+{
+    Reset();
+}
+
+inline cInGameSituation::cInGameSituation()
+{
+    Reset();
+}
+
+inline void cInGameSituation::Reset()
+{
+    mInning = 0;
+    mBattingSide = TEAM_AWAY;
+    mOuts = 0;
+    ResetCount();
+    for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base)
+        mBases[base].Clear();
+}
 
 // The odds of winning for a club with this record against one with this winning percentage.
 extern "C" float fn_8057BC94(int games, int wins, float percentage);

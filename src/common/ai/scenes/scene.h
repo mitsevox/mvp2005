@@ -28,6 +28,7 @@ public:
     void* mUnk0;  // 0x0 passed on to the ray test (0x802C0888); what it points to is unknown
 };
 
+class cBackend;
 class cRandomGenerator;
 class cScene;
 class cBenchAI;
@@ -98,8 +99,8 @@ struct cSceneUnkUnkC {
     char mPad10[0x173C];         // 0x0010 layout unknown
     int mUnk174C;                // 0x174C set when the same pitch comes again and again
 };
-// What +0x0C of the record below points to. In progress: the event log and the word the injury
-// check reads.
+// The members of cGameConditions (common/database/ingamedata/backend.h) that game code reads
+// through the record below.
 struct cSceneUnk6F8UnkC {
     char mPad0[0xC];             // 0x000 layout unknown
     cSceneUnkUnkC* mUnkC;        // 0x00C
@@ -107,8 +108,8 @@ struct cSceneUnk6F8UnkC {
     int mUnk84;                  // 0x084 nonzero: no injuries when the settings' +0x20 is 2
 };
 
-// What the scene's +0x6F8 points to. In progress: its original type name and other fields
-// remain unknown.
+// The members of cBackend (common/database/ingamedata/backend.h) that game code reads through the
+// scene's +0x6F8. New code reaches the class itself with cScene::GetBackend.
 struct cSceneUnk6F8 {
     static int GetOtherTeam(int team) { return team ^ 1; }
     // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
@@ -268,13 +269,16 @@ public:
     virtual void ResetForNewScene();
     virtual void UpdateScripts();
     virtual void UpdateLayers();
-    virtual void Slot3();
+    virtual void OnEvent(int event, void* payload);
     virtual void SceneSlotB8();
     virtual void SceneSlotC0();
 
     // The camera and the script playback of one of the scene's layers, or 0 without that layer.
     cPresentationCamera* GetLayerCamera(int layer);
     cScriptPlayback* GetLayerPlayback(int layer);
+
+    // The scorekeeper of the game played here.
+    cBackend* GetBackend() const { return (cBackend*)mUnk6F8; }
 
     // Something is keeping the scene's scripts from running.
     bool IsScriptHeld() const { return mUnk780 || mUnk784; }
@@ -305,7 +309,7 @@ public:
     char mPad6E8[0xC];          // 0x6E8 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
-    cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
+    cSceneUnk6F8* mUnk6F8;       // 0x6F8 the scorekeeper
     int mSimulateToEndOfPlay;    // 0x6FC the current play is being simulated to its end
     cAIManager* mUnk700;         // 0x700 the scene's AI manager
     cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events
