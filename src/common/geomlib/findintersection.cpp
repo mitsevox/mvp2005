@@ -202,6 +202,12 @@ GeomIntersection* UnusedTest(Geom* a, Geom* b, GeomIntersectionList* results) {
     return 0;
 }
 
+// Set when InitIntersectionTests has run.
+int gIntersectionTestsReady = 0;
+
+// What a shape is called until the shape file names it.
+const char* gGeomDefaultName = "unnamed";
+
 // Fills both tables with their defaults, then reports that the library is up.
 void InitIntersectionTests() {
     for (int i = 0; i < 12; i++) {
