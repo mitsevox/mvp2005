@@ -2,11 +2,43 @@
 // file edges are provisional. These routines sit together after the goal setup at 0x8028B13C.
 #include "common/animation/movegoal.h"
 
+// Clears what the last move left behind: no base, no speed and no mode picked yet (26).
+void cMoveGoal::Reset() {
+    mMode = 0;
+    mEvent = 5;
+    mFlag31 = 0;
+    mFlag30 = 0;
+    mFlag29 = 0;
+    mFlag28 = 0;
+    mFlag27 = 0;
+    mFlag26 = 0;
+    mFlag25 = 0;
+    mFlag24 = 0;
+    mFlag23 = 0;
+    mFlag22 = 0;
+    mFlag21 = 0;
+    mFlag20 = 0;
+    mFlag19 = 0;
+    mFlag18 = 0;
+    mFlag17 = 0;
+    mFlag16 = 0;
+    mFlag15 = 0;
+    mFlag14 = 0;
+    mUnk5C = -1000.0f;
+    mUnk60 = -1000.0f;
+    mSelectedMode = 26;
+    mUnk78 = 0;
+    mBase = -1;
+    mUnk64 = -1000.0f;
+    mUnk70 = -1.0f;
+    mUnk90 = 0;
+    mFlag13 = 0;
+}
+
 // Copies a destination onto the field plane for later movement selection.
 cMoveGoal* cMoveGoal::SetDestination(COORD3 destination) {
     destination.y = 0.0f;
-    mDestination = destination;
-    mHasDestination = 1;
+    StoreDestination(destination);
     return this;
 }
 
@@ -15,6 +47,23 @@ cMoveGoal* cMoveGoal::SetBase(int base) {
     mBase = base;
     COORD3 destination = GetMovementBasePoint(this, base);
     SetDestination(destination);
+    return this;
+}
+
+// Sends the player to a side's dugout, or to a point when one is given.
+cMoveGoal* cMoveGoal::SetDugoutDestination(int side, const COORD3* point) {
+    if (point) {
+        SetDestination(*point);
+    } else {
+        COORD3 dugout = fn_801837F4(GetMovementRequestOwner(this)->mScene->mStadium, side);
+        SetDestination(dugout);
+    }
+    return this;
+}
+
+// Enables the option the runner sets when building this movement goal.
+cMoveGoal* cMoveGoal::EnableFlag26() {
+    mFlag26 = 1;
     return this;
 }
 
@@ -56,6 +105,12 @@ cMoveGoal* cMoveGoal::SetMode4() {
     return SetMode(4);
 }
 
+// Enables the runner's second movement option without clearing the other switches.
+cMoveGoal* cMoveGoal::EnableFlag15() {
+    mFlag15 = 1;
+    return this;
+}
+
 // Selects movement mode 2 for the fielding AI.
 cMoveGoal* cMoveGoal::SetMode2() {
     return SetMode(2);
@@ -81,23 +136,13 @@ cMoveGoal* cMoveGoal::SetMode3() {
     return SetMode(3);
 }
 
-// Enables the option the runner sets when building this movement goal.
-void cMoveGoal::EnableFlag26() {
-    mFlags |= 0x04000000;
-}
-
-// Enables the runner's second movement option without clearing the other switches.
-void cMoveGoal::EnableFlag15() {
-    mFlags |= 0x00008000;
-}
-
 // Records a positive fielding value and enables its use, or clears that enable bit.
 void cMoveGoal::SetUnk70(float value) {
     if (value > 0.0f) {
         mUnk70 = value;
-        mFlags |= 0x00100000;
+        mFlag20 = 1;
     } else {
-        mFlags &= ~0x00100000;
+        mFlag20 = 0;
     }
 }
 
@@ -105,9 +150,10 @@ void cMoveGoal::SetUnk70(float value) {
 void cMoveGoal::SetUnk70WithFlag19(float value) {
     if (value > 0.0f) {
         mUnk70 = value;
-        mFlags |= 0x00180000;
+        mFlag20 = 1;
+        mFlag19 = 1;
     } else {
-        mFlags &= ~0x00100000;
+        mFlag20 = 0;
     }
 }
 
@@ -119,7 +165,7 @@ cMoveGoal* cMoveGoal::SetUnk78(cPlayer* player) {
 
 // Supplies the same motion override to both this goal and the embedded movement request.
 cMoveGoal* cMoveGoal::SetUnk74(float value) {
-    mFlags |= 0x20000000;
+    mFlag29 = 1;
     mUnk74 = value;
     mMovement->SetUnk80(value);
     return this;
