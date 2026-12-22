@@ -198,7 +198,7 @@ bool cFEPauseMenu::Leave() {
             cFEManager::Get()->GoToScreen(name.mText, this);
         }
         return true;
-    case 0:
+    case CHOICE_REPLAY:
     case 3:
     case 4:
     case 5: {
@@ -207,7 +207,7 @@ bool cFEPauseMenu::Leave() {
         cFEManager::Get()->GoToScreen(name.mText, this);
         return true;
     }
-    case 2: {
+    case CHOICE_MANAGER: {
         cFEScreenName name;
         name = GetRowName();
         cFEManager::Get()->GoToScreen(name.mText, this);
