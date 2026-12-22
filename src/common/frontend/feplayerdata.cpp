@@ -8,6 +8,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
@@ -65,19 +66,10 @@ void ShowLineScore(cBackend* game, int over, cFEGridGroup* grid, int userAtBat, 
         sprintf(text, "%d", lines[i].mTeam->GetRuns());
         grid->GetCell(lines[i].mRow, 10)->GetType(FEELEMENT_TEXT, true)->AsText()->SetText(text);
 
-        int hits = 0;
-        cInGameTeam* team = lines[i].mTeam;
-        for (unsigned char player = 0; player < team->mRosterCount; player++)
-            hits += (int)team->GetBattingSplitAverage(BATTING_HITS, player, ALL_STAT_SPLITS,
-                                                      STATS_THIS_GAME);
-        sprintf(text, "%d", hits);
+        sprintf(text, "%d", GetTeamHits(lines[i].mTeam));
         grid->GetCell(lines[i].mRow, 11)->GetType(FEELEMENT_TEXT, true)->AsText()->SetText(text);
 
-        int errors = 0;
-        team = lines[i].mTeam;
-        for (unsigned char player = 0; player < team->mRosterCount; player++)
-            errors += team->GetFieldingStat(FIELDING_ERRORS, player, STATS_THIS_GAME);
-        sprintf(text, "%d", errors);
+        sprintf(text, "%d", GetTeamErrors(lines[i].mTeam));
         grid->GetCell(lines[i].mRow, 12)->GetType(FEELEMENT_TEXT, true)->AsText()->SetText(text);
     }
 

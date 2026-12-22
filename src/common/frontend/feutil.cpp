@@ -12,6 +12,7 @@
 #include "common/database/ownerstadium.h"
 #include "common/frontend/feelement.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/femeter.h"
 #include "common/frontend/fenavbar.h"
@@ -49,16 +50,10 @@ char* BIG_entryname(const void* header, int index, char* destination);
 void fn_800E5380(cFEGroup* group);
 void fn_800E633C(char* text);
 void fn_8007DA8C(cDatabaseTableManager* database, int slot, int row);
-void fn_80125C84(cFENavBar* navBar, int);
-void fn_80125CF8(cFENavBar* navBar);
-bool fn_80125490(cFENavBar* navBar, int button, int action, int textId, int command);
-bool fn_801254EC(cFENavBar* navBar, int button, int action, const unsigned short* text,
-                 int command);
 void fn_802B1FC0(ResourceTagStore* store);
 float fn_800799D0(cDatabaseTableManager* database, int years);
 unsigned int fn_80077BC4(cDatabaseTableManager* database, unsigned int player);
 int fn_8008FE14(int role);
-void fn_80119FF0(char* text, float value);
 float fn_805520E4(unsigned int player, float*, float*, float*, float*);
 }
 
@@ -68,8 +63,6 @@ extern ResourceTagStore* lbl_8061EA68;
 void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
 void LoadTemporaryArchiveBuffer();
 void ReleaseTemporaryArchiveBuffer();
-
-cTPScene* GetSceneAt(unsigned int slot);
 
 void MeasureText(const unsigned short* text, FONT* font, float* left, float* width);
 
@@ -1652,16 +1645,16 @@ void AddProfileButton(cFENavBar* navBar, int command)
     if (profile != -1) {
         unsigned short name[12];
         database->CopyRowLabel(profile, name, 0);
-        fn_801254EC(navBar, 1, 3, name, command);
+        navBar->AddAt(1, 3, name, command);
         if (database->IsStoredRowDirty(profile)) {
-            fn_80125C84(navBar, 1);
-            fn_80125CF8(navBar);
+            navBar->ShowProfileMark(true);
+            navBar->PlaceProfileMark();
         } else {
-            fn_80125C84(navBar, 0);
+            navBar->ShowProfileMark(false);
         }
     } else {
-        fn_80125C84(navBar, 0);
-        fn_80125490(navBar, 1, 3, 0x3FB4, command);
+        navBar->ShowProfileMark(false);
+        navBar->AddAt(1, 3, 0x3FB4, command);
     }
 }
 
@@ -2017,7 +2010,7 @@ int ShowPitchingStaff(cFEGroup* group, unsigned int key, int fillTable, int row)
     sprintf(number, "%d-%d", wins, losses);
     numbers->Get("WLVAL", true)->AsText()->SetText(number);
     float average = fn_800748D4(database, PITCHING_EARNED_RUN_AVERAGE, player, level);
-    fn_80119FF0(number, average);
+    FormatEarnedRunAverage(number, average);
     numbers->Get("ERAVAL", true)->AsText()->SetText(number);
     sprintf(number, "%d",
             fn_80075094(database, PITCHING_STRIKEOUTS, player, level, ALL_STAT_SPLITS));
@@ -2073,7 +2066,7 @@ void ShowPitchingStaffRow(cFEGridGroup* grid, int row, unsigned int player, bool
     sprintf(number, "%d-%d", wins, losses);
     grid->SetCellText(row, 1, number, FEELEMENT_TEXT_BUTTON);
     float average = fn_800748D4(lbl_8061930C, PITCHING_EARNED_RUN_AVERAGE, player, level);
-    fn_80119FF0(number, average);
+    FormatEarnedRunAverage(number, average);
     grid->SetCellText(row, 2, number, FEELEMENT_TEXT_BUTTON);
     int energy = GetPitcherAttribute(teams, PITCHER_ENERGY, side, player);
     int stamina = GetPitcherAttribute(teams, PITCHER_STAMINA, side, player);

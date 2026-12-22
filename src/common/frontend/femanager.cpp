@@ -14,6 +14,7 @@
 #include "common/database/mvppoints.h"
 #include "common/database/teamrecords.h"
 #include "common/inifile.h"
+#include "common/frontend/feingame.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/ondemandmanager.h"
@@ -48,8 +49,6 @@ extern "C" int fn_805560A8(unsigned int row, int level);
 extern "C" int fn_8007DA34(cDatabaseTableManager* manager, int user);
 extern "C" void fn_800804D8(cDatabaseTableManager* manager);
 
-cTPScene* GetSceneAt(unsigned int slot);
-extern "C" int fn_8011AA4C();
 
 int IsControllerControlActive(int pad, int control);
 void ClearControllerSamples();
@@ -724,7 +723,7 @@ void cFEManager::PrepareGame()
         SetMiniGame(mSubGameMode);
     if (game->mConditions->mStadium == 0x22 || game->mConditions->mStadium == 0x55)
         ApplyOwnerStadium();
-    if (fn_8011AA4C() != kSceneTypePreviewStadium) {
+    if (GetSceneType() != kSceneTypePreviewStadium) {
         game->mGame.mState->mTeams[0].LoadStandings();
         game->mGame.mState->mTeams[1].LoadStandings();
     }
