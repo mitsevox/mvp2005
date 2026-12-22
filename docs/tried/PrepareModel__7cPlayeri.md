@@ -1,6 +1,6 @@
 # cPlayer::PrepareModel (0x80240E34)
 
-**REPORT, 2026-12-22, player lane.** All 349 instructions are there and in order. What is left is one
+**99.99% in the report, 2026-12-22, player lane.** All 349 instructions are there and in order. What is left is one
 stack slot: the target keeps the limit of the mound test at 0x60(r1) and the first search result
 (`variable`) at 0x64(r1), and the C has them the other way round.
 
