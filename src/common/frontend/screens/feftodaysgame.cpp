@@ -1,7 +1,7 @@
 #include "common/frontend/screens/feftodaysgame.h"
 
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 
@@ -39,7 +39,7 @@ void cFEFTodaysGame::Init() {
 // Stops loading pictures.
 void cFEFTodaysGame::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Shows the game of the given day.

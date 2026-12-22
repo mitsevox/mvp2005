@@ -254,6 +254,14 @@ struct cSeasonPoints {
     cSeasonTeamPoints mTeams[4]; // 0x8
 };
 
+class cSeason;
+extern "C" {
+// Starts a season of this many games. The other choices are unknown.
+void fn_800A1C54(cSeason* season, int a, int b, int c, int d, int games);
+// Gives the controllers of the game that is next to the managers who are users.
+void fn_800A3490(cSeason* season, int a, int b, int c);
+}
+
 // The season being played: its calendar and what its teams have earned. In progress.
 class cSeason : public cAnimClient {
 public:

@@ -3,9 +3,9 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFEFViewStaff::cFEFViewStaff(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -40,7 +40,7 @@ void cFEFViewStaff::Update() {
 // Stops loading pictures.
 void cFEFViewStaff::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Runs the command that was picked on the navigation bar.

@@ -9,6 +9,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "unk/native_render_api.h"
 
 #include <stdio.h>
@@ -17,9 +18,6 @@
 
 // The element that the pointer is being tested against.
 extern cFEElement* lbl_8061ABE4;
-
-// Makes a shape as wide as a line of text.
-extern "C" void fn_800DD204(cFEText* text, cFEShape* shape);
 
 // Starts without elements and animations, as the screen that is seen.
 cFEScreen::cFEScreen(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -211,7 +209,7 @@ void cFEScreen::Init() {
         cFEElement* text = group->FindType(FEELEMENT_TEXT, true);
         cFEElement* shape = group->FindType(FEELEMENT_SHAPE, true);
         if (shape && text)
-            fn_800DD204(text->AsText(), shape->AsShape());
+            PlaceTitle(text->AsText(), shape->AsShape());
     }
 }
 

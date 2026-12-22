@@ -43,7 +43,8 @@ enum DatabaseEmailEvent {
 
 // In progress. Four ratings for every team of a level.
 struct DatabaseTeamRatings {
-    char mUnknown000[0x460];
+    char mUnknown000[0x45c];
+    int mTeamCount; // 0x45C
 };
 
 // A scout's report on the next opponent. The player can ask for one on each of his four teams.

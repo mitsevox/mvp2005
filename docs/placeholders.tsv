@@ -142,6 +142,7 @@ declared	cFEPointsSummary::Unk248	src/common/frontend/screens/fepointssummary.h
 declared	cFEPosRanking::Unk240	src/common/frontend/screens/feposranking.h
 declared	cFEPosRanking::Unk258	src/common/frontend/screens/feposranking.h
 declared	cFEScreenData::GetUnk644	src/common/frontend/fesettings.h
+declared	cFEScreenData::SetUnk4C4	src/common/frontend/fesettings.h
 declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnkBit6	src/common/frontend/feshape.h
 declared	cFETradePlayers::Unk240	src/common/frontend/screens/fetradeplayers.h
@@ -403,6 +404,7 @@ symbol	Unk2A0__10cFEOverlayi	0x80145860
 symbol	Unk2A8__10cFEOverlayi	0x80145868
 symbol	Unk2D0__10cFEOverlay	0x80145878
 symbol	Unk2D8__10cFEOverlay	0x80145880
+symbol	Unk030__16cFECreditsRecord	0x80145C20
 symbol	Unk030__12cFEGridGroup	0x8014628C
 symbol	Unk0A8__7cFERectf	0x80146404
 symbol	Slot8__13cBeastGlobals	0x8014827C

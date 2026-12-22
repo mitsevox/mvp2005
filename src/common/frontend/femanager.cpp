@@ -17,10 +17,11 @@
 #include "common/frontend/feingame.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femovieplayer.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festate.h"
 #include "common/frontend/festatemachine.h"
+#include "common/frontend/feutil.h"
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
 #include "unk/debugmenu.h"
@@ -35,13 +36,6 @@ extern "C" void fn_802CA3E4(void* skeletons);
 // Prints to the debug output; a retail game has none.
 extern "C" void fn_8033E884(const char* text);
 
-// The loader of portraits and other pictures the screens ask for, and a second one.
-extern "C" void fn_800C355C(cFEPictureLoader* loader, int);
-extern "C" void fn_800C3774(cFEPictureLoader* loader);
-extern "C" void* fn_800C5E28();
-extern "C" void fn_800C5F40(void* loader);
-extern "C" void fn_800C6624(void* loader);
-
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern cRenderClientPool* lbl_8061FF44;
 
@@ -55,7 +49,6 @@ extern "C" int fn_805560A8(unsigned int row, int level);
 extern "C" int fn_8007DA34(cDatabaseTableManager* manager, int user);
 extern "C" void fn_800804D8(cDatabaseTableManager* manager);
 
-extern "C" void fn_800E1EF8();
 
 int IsControllerControlActive(int pad, int control);
 void ClearControllerSamples();
@@ -205,10 +198,10 @@ void cFEManager::Purge()
     cFEMoviePlayer::Get()->Play(FE_MOVIE_NONE, 1);
     FrontendAudio::Get()->Play(0xB2);
     FrontendAudio::Get()->LeaveFrontend();
-    fn_800C3774(cFEPictureLoader::Get());
-    cFEPictureLoader::Get()->CancelLoads();
-    fn_800C6624(fn_800C5E28());
-    cFEPictureLoader::Get()->ReleaseFinished();
+    cOnDemandManager::Get()->Close();
+    cOnDemandManager::Get()->CancelLoads();
+    cFEPictureFader::Get()->Destroy();
+    cOnDemandManager::Get()->ReleaseFinished();
     lbl_8061E978->ReleaseAllShapes();
     if (!sFirstMenus) {
         fn_800A18C0(cSeason::Get());
@@ -408,7 +401,7 @@ void cFEManager::Init(int gameState)
     case FE_GAMESTATE_FRONTEND:
         FrontendAudio::Get()->EnterFrontend();
         lbl_8061FEDC->DrawLoadingProgress(4, 0.4f);
-        fn_800C355C(cFEPictureLoader::Get(), 1);
+        cOnDemandManager::Get()->SetMode(cOnDemandManager::MODE_MENUS);
         lbl_8061FEDC->DrawLoadingProgress(4, 0.55f);
         lbl_8061B9A0 = new ((cMemHeap*)0) cFEDebugMenu(0);
         lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B9A0, 0);
@@ -417,7 +410,7 @@ void cFEManager::Init(int gameState)
     case FE_GAMESTATE_INGAME: {
         FrontendAudio::Get()->Play(0xB4);
         fn_8033E884("cFEManager::Init InitOnDemandManager");
-        fn_800C355C(cFEPictureLoader::Get(), 2);
+        cOnDemandManager::Get()->SetMode(cOnDemandManager::MODE_GAME);
         fn_8033E884("cFEManager::Init after InitOnDemandManager");
         cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
         if (!settings->mIsDemo) {
@@ -462,7 +455,7 @@ void cFEManager::Init(int gameState)
 void cFEManager::PostInit(int gameState)
 {
     if (sFirstMenus) {
-        fn_800C355C(cFEPictureLoader::Get(), 1);
+        cOnDemandManager::Get()->SetMode(cOnDemandManager::MODE_MENUS);
         mScreenFactory.Init(gameState);
         sFirstMenus = 0;
     }
@@ -479,8 +472,8 @@ void cFEManager::ClientSlot5()
             ++sFrameCount;
         cFEManager::Get()->mKeepDrawing = 0;
         mLayout->BeginFrame();
-        cFEPictureLoader::Get()->Poll();
-        fn_800C5F40(fn_800C5E28());
+        cOnDemandManager::Get()->Update();
+        cFEPictureFader::Get()->Update();
         mLayout->Update();
         if (!lbl_80620414)
             CheckButtons();
@@ -729,7 +722,7 @@ void cFEManager::PrepareGame()
     if (mSubGameModeSet)
         SetMiniGame(mSubGameMode);
     if (game->mConditions->mStadium == 0x22 || game->mConditions->mStadium == 0x55)
-        fn_800E1EF8();
+        ApplyOwnerStadium();
     if (GetSceneType() != kSceneTypePreviewStadium) {
         game->mGame.mState->mTeams[0].LoadStandings();
         game->mGame.mState->mTeams[1].LoadStandings();

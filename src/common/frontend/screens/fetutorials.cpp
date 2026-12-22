@@ -3,11 +3,9 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feutil.h"
 
 #include <string.h>
-
-// Empties the cache of loaded archives.
-extern "C" void fn_800E2BAC();
 
 // Has no state of its own.
 cFETutorials::cFETutorials(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -49,7 +47,7 @@ bool cFETutorials::OnDownReleased(int pad) {
 
 // Opens the tutorial that is selected, once the loaded archives are dropped.
 bool cFETutorials::OnAccept(int pad) {
-    fn_800E2BAC();
+    ReleaseMenuLogos();
     cFEManager::Get()->GoToNextScreen(this);
     return true;
 }

@@ -3,9 +3,9 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/ondemandmanager.h"
 
 #include <string.h>
 
@@ -15,7 +15,7 @@ extern int gOdmTest;
 // Offers the back and accept buttons. On the disc of a magazine the faces of players show too.
 void cFEGameModes::OnEnter() {
     if (gOdmTest) {
-        cFEPictureLoader::Get()->SetSlotCount(9);
+        cOnDemandManager::Get()->SetFileLimit(9);
         Get("ODMTEST", true)->SetVisible(true);
     }
     cFEMenuScreen::OnEnter();
@@ -110,5 +110,5 @@ void cFEGameModes::Update() {
 
 // Stops loading the faces.
 void cFEGameModes::OnExit() {
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }

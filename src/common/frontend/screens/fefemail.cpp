@@ -4,10 +4,8 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fepopup.h"
+#include "common/frontend/feutil.h"
 #include "realcore/realstd/ustr.h"
-
-// Appends one text to another.
-extern "C" void fn_800DFF0C(unsigned short* text, const unsigned short* suffix);
 
 int CountEmails(int folder);
 
@@ -131,7 +129,7 @@ void cFEFEmail::ShowFolderTitles() {
         if (count) {
             USTR_frombytes(format, (const unsigned char*)"(%d)");
             USTR_sprintf(number, format, count);
-            fn_800DFF0C(title, number);
+            AppendText(title, number);
         }
         mTitles->SetCellText(0, i, title, FEELEMENT_TEXT_BUTTON);
     }
