@@ -21,6 +21,7 @@
 #include "gc/exception/bigfilesizes.cpp"
 #include "gc/exception/stadiumcapture.cpp"
 #include "gc/exception/framerategraph.cpp"
+#include "gc/exception/main.cpp"
 
 extern const unsigned int lbl_805C5F90[6];
 
@@ -218,6 +219,8 @@ unsigned int cFloatColor::PackBgra() const
     packed.bytes.fourth = (int)(mColor.w * scale);
     return packed.word;
 }
+
+#include "gc/exception/positioniterator.cpp"
 
 // The runner slot for a base: 10, 11 and 12 for first, second and third, 18 for home and 9, the
 // batter, for no base.

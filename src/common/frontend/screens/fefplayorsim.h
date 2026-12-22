@@ -24,8 +24,10 @@ public:
     virtual bool Unk210(int pad);
     virtual bool Unk248(int value);
 
+    void ReadMeterWidth();
+
 private:
-    int mUnk134;
+    int mMeterWidth;
     int mUnk138;
     int mUnk13C;
     int mUnk140;

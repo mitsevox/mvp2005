@@ -16,7 +16,7 @@ public:
     // The name of the gameplay camera that shows a camera state.
     virtual const char* GetStateCameraName(int state);
     virtual int Slot9();
-    virtual void Slot10();
+    virtual int Slot10();
 
     void RequestNamedCamera(int useName, const char* name);
 

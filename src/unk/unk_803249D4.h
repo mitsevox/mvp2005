@@ -24,6 +24,8 @@ struct TimelineEvent
         mPayload = payload;
     }
     bool SameKey(const TimelineEvent& other) const;
+    // Whether the umpire got the call wrong: its margin is negative.
+    bool IsBlownCall(int side) const;
 
     // Reports whether the record holds an event.
     bool IsSet() const { return mKind != TIMELINE_EVENT_NONE; }

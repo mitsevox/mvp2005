@@ -14,8 +14,10 @@
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
-#include "common/developmentswitches.h"
+#include "common/inifile.h"
 #include "gc/exception/gameloop.h"
+#include "unk/audio.h"
+#include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
@@ -23,12 +25,8 @@
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // A manager is arguing with the umpire.
 
-class cSpeechManager;
-
-extern "C" cSpeechManager* fn_80030938();
-extern "C" void fn_80031088(cSpeechManager* speech);
+extern "C" void fn_80031088(GameSounds* sounds);
 extern "C" int fn_8011AA4C();
-extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
 extern "C" void fn_801A6820(cScene* scene);
@@ -51,8 +49,8 @@ cScriptPlayback::cScriptPlayback(cScene* scene, cPresentationView* view)
     mAutoSkipTime = -1.0f;
     for (int i = 0; i < 3; ++i)
         mContexts[i].Attach(scene, this, view);
-    mDisabled = IsDevelopmentSwitchOn("disable_scripting") ||
-                IsDevelopmentSwitchOn("stadium_viewer");
+    mDisabled = lbl_80621580->GetInt("disable_scripting", 0) ||
+                lbl_80621580->GetInt("stadium_viewer", 0);
     Reset();
 }
 
@@ -371,7 +369,7 @@ void cScriptPlayback::Update()
         if (--mSkipCountdown > 0)
             return;
         SkipToNextList();
-        fn_80031088(fn_80030938());
+        fn_80031088(GameSounds::Get());
     }
     bool wasActive = HasActiveControlTracks();
     UpdateContexts();
@@ -652,7 +650,7 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
         }
     }
     mScriptHash = scriptHash;
-    if (IsDevelopmentSwitchOn("demo_mode_button_through_scripts") ||
+    if (lbl_80621580->GetInt("demo_mode_button_through_scripts", 0) ||
         lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts == 1)
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
@@ -1025,7 +1023,7 @@ void cScriptCommandContext::ReleaseActor(cPlayer* actor)
         actor->mNodes618[0]->Unk803814A4(0.0f, 0, 0);
         actor->mFlag71C_1000 = 0;
         if (mScene->mUnk700)
-            fn_8017C75C(actor->mScene->mUnk700, actor);
+            actor->mScene->mUnk700->RefreshPlayer(actor);
     }
 }
 
@@ -1104,7 +1102,7 @@ void cScriptCommandContext::DrawScriptId(float* y)
     if (mScriptHash) {
         char text[32];
         sprintf(text, "Script ID: %X", mScriptHash);
-        Unk80303BC4(text, 0.44f, *y);
+        PrintDebugText(0.44f, *y, text);
     }
     *y += 0.04f;
 }

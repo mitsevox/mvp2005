@@ -11,6 +11,10 @@ class cBallActor;
 // path and action kind 14 identify the family; fields come from the used offsets.
 class cUserPickupBallGoal : public cMovementRequest {
 public:
+    void Reset();
+    int Update(cPlayer* player);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
+                        int* selection, int pointCount, float time);
     cUserPickupBallGoal* SetHeading(const COORD3& direction);
     cUserPickupBallGoal* SetRunSpeedScale(float scale);
     void SetUnk60(int value);

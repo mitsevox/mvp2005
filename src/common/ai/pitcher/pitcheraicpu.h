@@ -26,6 +26,7 @@ public:
     float RunnerIncreasesLead[4];       // 0x68 CPU-CPU, CPU-user, user-CPU, user-user
 
     cPitcherTunables();
+    float GetPitchBias(float score) { return CPUPitch_PitchBias.Evaluate(score); }
     virtual void Register();
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0x1011A855; }

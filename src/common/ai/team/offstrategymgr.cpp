@@ -52,8 +52,8 @@ void cOffStrategyMgr::ResetPitchStrategy()
 // Reset notification from the AI manager. The offense has no extra play-reset work.
 void cOffStrategyMgr::ResetForPlay() {}
 
-// The AI manager drives offense strategy through its separate per-frame entry.
-void cOffStrategyMgr::Update() {}
+// Nothing to do when the game is entered.
+void cOffStrategyMgr::EnterGame() {}
 
 // Discard the last pitch's action and draw chances for the next pitch.
 void cOffStrategyMgr::OnNextPitch()

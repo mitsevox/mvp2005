@@ -12,9 +12,6 @@ extern unsigned int lbl_8061BE20;
 extern unsigned int lbl_8068B7D0;
 extern unsigned int lbl_8068B7D8;
 extern "C" int fn_801A4F40(cScene* scene);
-// Gives whether the manager is thrown out of the game for an argument, and which dugout script goes
-// with it: the happy one above zero, the upset one below, none at zero.
-extern "C" void fn_8017D298(cAIManager* manager, int* ejected, int* dugoutReaction, float heat);
 
 extern int lbl_80621518;           // A manager is arguing with the umpire.
 
@@ -22,7 +19,7 @@ extern int lbl_80621518;           // A manager is arguing with the umpire.
 void SubmitScriptAction(cPlayer* player, cPlayerAction* action)
 {
     cPlayerAction* active = player->mActions;
-    if (active && CountLinkedActions(active) == 1 && fn_8027D670(active, player, 0))
+    if (active && CountLinkedActions(active) == 1 && active->IsFinished(player, 0))
         player->SetActions(0, 0);
 
     player->AppendActions(action, 1);
@@ -164,12 +161,12 @@ void cPlayManagerArgumentScript::Begin(cScriptCommandContext* context, int, floa
         cScene* scene = context->mScene;
         cScriptManager* scripts = scene->mScriptManager;
         cAIManager* manager = scene->mUnk700;
-        int side = manager->mArgumentSide;
+        int side = manager->mArguingSide;
         float heat = manager->mArgumentHeat;
-        int base = manager->mArgumentBase;
+        int base = manager->mDisputedCall.mArgument2;
         int ejected = 0;
         int dugoutReaction = 0;
-        fn_8017D298(manager, &ejected, &dugoutReaction, heat);
+        manager->FinishArgument(heat, &ejected, &dugoutReaction);
 
         // By heat, whether the manager is thrown out, and the base the umpire works.
         ScriptId outbursts[3][2][4] = {
@@ -623,7 +620,7 @@ int cWaitForAnimation::Update(cScriptCommandContext* context, int track, float, 
     cPlayer* player = context->GetTrackPlayer(track);
     if (player) {
         cPlayerAction* action = player->mActions;
-        if (action && (CountLinkedActions(action) != 1 || !fn_8027D670(action, player, 0)))
+        if (action && (CountLinkedActions(action) != 1 || !action->IsFinished(player, 0)))
             return 0;
     }
     return 1;

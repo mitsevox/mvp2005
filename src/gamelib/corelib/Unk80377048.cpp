@@ -118,45 +118,45 @@ unsigned int cHeapRegistry::GetPoolLimit(int)
 }
 
 // Stores the location supplied for this choice.
-void cChooseTarget::SetPosition(const COORD3& position)
+void cAnimationState::SetPosition(const COORD3& position)
 {
-    mPosition.x = position.x;
-    mPosition.y = position.y;
-    mPosition.z = position.z;
+    mTransform.m.m44[3][0] = position.x;
+    mTransform.m.m44[3][1] = position.y;
+    mTransform.m.m44[3][2] = position.z;
 }
 
 // Returns a three-component copy of the location.
-COORD3 cChooseTarget::GetPosition()
+COORD3 cAnimationState::GetPosition()
 {
     COORD3 position;
-    position.x = mPosition.x;
-    position.y = mPosition.y;
-    position.z = mPosition.z;
+    position.x = mTransform.m.m44[3][0];
+    position.y = mTransform.m.m44[3][1];
+    position.z = mTransform.m.m44[3][2];
     return position;
 }
 
 extern const float lbl_80605708;
 
 // Rebuilds the three basis vectors for this heading in radians.
-void cChooseTarget::SetHeading(float heading)
+void cAnimationState::SetHeading(float heading)
 {
     float sine = sinf(heading);
     float cosine = cosf(heading);
-    mXAxis.x = cosine;
-    mXAxis.y = 0.0f;
-    mXAxis.z = -sine;
-    mYAxis.x = 0.0f;
-    mYAxis.y = lbl_80605708;
-    mYAxis.z = 0.0f;
-    mZAxis.x = sine;
-    mZAxis.y = 0.0f;
-    mZAxis.z = cosine;
+    mTransform.m.m44[0][0] = cosine;
+    mTransform.m.m44[0][1] = 0.0f;
+    mTransform.m.m44[0][2] = -sine;
+    mTransform.m.m44[1][0] = 0.0f;
+    mTransform.m.m44[1][1] = lbl_80605708;
+    mTransform.m.m44[1][2] = 0.0f;
+    mTransform.m.m44[2][0] = sine;
+    mTransform.m.m44[2][1] = 0.0f;
+    mTransform.m.m44[2][2] = cosine;
 }
 
 // Reads the heading in radians from the first axis.
-float cChooseTarget::GetHeading()
+float cAnimationState::GetHeading()
 {
-    float heading = -atan2f(mXAxis.z, mXAxis.x);
+    float heading = -atan2f(mTransform.m.m44[0][2], mTransform.m.m44[0][0]);
     return heading;
 }
 
@@ -857,10 +857,11 @@ int Factorial(int n)
     return result;
 }
 
-// Evaluates the plane's normal dot product minus its stored offset.
-float SignedPlaneOffset(const COORD3& point, const COORD4& plane)
+// How far the point is in front of the plane, below 0 behind it.
+float SignedPlaneOffset(const COORD3& point, const cPlane& plane)
 {
-    float offset = point.x * plane.x + point.y * plane.y + point.z * plane.z - plane.w;
+    float offset = point.x * plane.mNormal.x + point.y * plane.mNormal.y +
+                   point.z * plane.mNormal.z - plane.mDistance;
     return offset;
 }
 

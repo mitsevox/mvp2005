@@ -13,6 +13,14 @@ enum TeamSide {
     NUM_TEAM_SIDES
 };
 
+// The club a side plays against. Sides above the two clubs come in a pair of their own.
+inline int GetOpponent(int side)
+{
+    if (side > NUM_TEAM_SIDES)
+        return side == 3 ? 4 : 3;
+    return side == 0;
+}
+
 inline TeamSide operator++(TeamSide& side)
 {
     side = side < NUM_TEAM_SIDES ? TeamSide(side + 1) : side;
@@ -100,6 +108,7 @@ struct cInGameBaseRunner {
 
 // The situation of a game.
 struct cInGameSituation {
+
     void ResetCount()
     {
         mBalls = 0;
@@ -126,6 +135,7 @@ struct cInGameSituation {
         return 0;
     }
     int GetFieldingSide() const { return mBattingSide == 0; }
+    int GetOuts() const { return mOuts; }
 
     unsigned char mInning;                // 0x00 counted from 0
     unsigned char mOuts;                  // 0x01 in this half-inning
@@ -167,7 +177,20 @@ public:
     void ResetCount();
     void ResetSituation();
 
-    cInGameTeam* GetTeam(int team) { return &mTeams[team]; }
+    int CountBaseRunners()
+    {
+        int runners = 0;
+        for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+            if (GetBaseRunner(base)->mRosterIndex != NO_ROSTER_INDEX)
+                ++runners;
+        }
+        return runners;
+    }
+    cInGameTeam* GetTeam(int side) { return &mTeams[side]; }
+
+    int GetInning() const { return mState.mInning; }
+    int GetOuts() const { return mState.mOuts; }
+    int GetStrikes() const { return mState.mStrikes; }
 
     // The side at bat, as an index into the teams.
     bool GetBattingSide() const

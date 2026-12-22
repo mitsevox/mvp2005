@@ -178,7 +178,7 @@ void cScriptReachGoal::Begin(cScriptCommandContext* context, int track, float, f
         else
             goal->SetDestination(mDestination);
         COORD3 direction = HeadingDirection(DEG_TO_RAD(mRotation));
-        fn_8027A898(goal, direction);
+        goal->SetDirection(direction);
         if (mStyle == 26)
             goal->SetMode(0);
         else

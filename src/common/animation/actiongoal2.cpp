@@ -1,16 +1,22 @@
 #include "common/animation/actiongoal2.h"
 #include "common/animation/sceneobject.h"
 
-// Checks whether an existing request uses the same action key.
-bool cActionGoalUnk2::HasSameActionKey(const cActionGoalUnk2& other)
+// Records the key the action dispatcher uses to compare two requests.
+void cActionGoal11::SetActionKey(unsigned int key)
 {
-    return other.mKey == mKey;
+    mAnimation = key;
+}
+
+// Checks whether an existing request uses the same action key.
+bool cActionGoal11::HasSameActionKey(const cActionGoal11& other)
+{
+    return other.mAnimation == mAnimation;
 }
 
 // Starts a kind-2 action without a key or an explicit point.
 void cActionGoalUnk2::Reset()
 {
-    mKind = 0;
+    mEvent = 0;
     mKey = 0;
     mUnk4C = -1;
     mUnk50 = -1;

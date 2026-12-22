@@ -117,7 +117,7 @@ unsigned char cInGameTeam::FindRosterIndex(int playerID, int useFirst)
 }
 
 // The player's spot in the batting order, or NO_ROSTER_INDEX when he is not in it.
-unsigned char cInGameTeam::FindLineupSpot(int rosterIndex)
+int cInGameTeam::FindLineupSpot(int rosterIndex)
 {
     unsigned char found = NO_ROSTER_INDEX;
     for (unsigned char i = 0; i < mLineup.mOrder.GetCount(); ++i) {
@@ -173,7 +173,7 @@ void cInGameTeam::Reset()
     mLineup.Reset();
     mRecord.Reset();
     mPracticePitcherID = 0;
-    mUnkD70 = 0;
+    mArguments = 0;
     mUnkD74 = 0;
     for (int j = 0; j < MAX_ROSTER_PLAYERS; ++j) {
         mPlayers.mEntries[j].mPlayerID = 0;
@@ -1385,7 +1385,7 @@ void cInGameTeam::ApplyRatingBoost(float boost)
 {
     if (cFESettings::Get()->IsFranchise() && cSeason::Get()->IsSpringTraining())
         return;
-    if (!fn_8007FE04(lbl_8061930C)->mUseRatingBoost)
+    if (!lbl_8061930C->GetSavedGameOptions()->mUseRatingBoost)
         return;
     float scale = boost * 0.1f;
     scale = scale * 0.7f;

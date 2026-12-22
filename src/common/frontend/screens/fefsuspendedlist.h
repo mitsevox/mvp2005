@@ -25,8 +25,16 @@ public:
     virtual void Unk228(int value);
     virtual void Unk230(int value, int value2);
 
+    // Fills the list with the suspended players of the team.
+    void UpdateList();
+    // Fills the card with the selected player and the suspension.
+    void ShowSelectedPlayer();
+    // Offers the buttons that fit what is shown.
+    void UpdateNavBar();
+
 private:
-    char mPad134[0x68]; // Not read yet.
+    int mTeam;
+    char mPad138[0x64]; // Not read yet.
     cFEGridGroup* mCell;
     cFENavBar* mNavBar;
     cFEScreen* mPlayerInfoBar;

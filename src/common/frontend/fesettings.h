@@ -17,6 +17,13 @@ struct cFEDate {
     unsigned short mYear;
 };
 
+// The playoff series the game belongs to.
+struct cFESeries {
+    int mRound;      // -1 no playoffs, 0 division series, 1 championship series, 2 World Series
+    int mWins[2];    // the games each of the two teams has won
+    int mLength;     // the most games it can take
+};
+
 // The choices made in the menus, read by the next screen. In progress: members are named as the
 // screens that use them are matched.
 class cFEScreenData {
@@ -241,7 +248,8 @@ public:
     unsigned int mTeamKey; // 0x67C
     float mUnk680;
     int mUnk684;
-    char mPad688[0x18];
+    cFESeries mSeries;     // 0x688
+    char mPad698[8];
 };
 
 #endif

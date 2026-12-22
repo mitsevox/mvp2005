@@ -2,9 +2,6 @@
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 
-// Sets how long a wait goal lasts, in seconds.
-extern "C" void fn_802A2DC0(cMovementRequest* goal, float seconds);
-
 // Starts with zero wait bounds and no selected delay.
 cScriptWaitGoal::cScriptWaitGoal() : cScriptCommand(0x243A95F5)
 {
@@ -47,7 +44,7 @@ void cScriptWaitGoal::Begin(cScriptCommandContext* context, int track, float, fl
     cPlayer* player = context->GetTrackPlayer(track);
     if (player) {
         cPlayerAction* action = player->TakePooledActions(1);
-        fn_802A2DC0(action->StartWait(), mSeconds);
+        fn_802A2DC0(action->StartGoal9(), mSeconds);
         SubmitScriptAction(player, action);
     }
 }

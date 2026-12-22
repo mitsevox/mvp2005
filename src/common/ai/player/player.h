@@ -7,6 +7,7 @@
 
 #include <string.h>
 #include "common/animation/animactor.h"
+#include "common/animation/animtimecache.h"
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/clamp.h"
@@ -425,6 +426,8 @@ extern int gOverrideHeadIndex;
 
 // The debug menu's "Everybody Break Bat Cheat Player": every player has the break-bat cheat.
 extern int lbl_80620378;
+// The debug menu's "Everybody Power Hitter Cheat Player": every player has the power hitter cheat.
+extern int lbl_8062037C;
 
 // Nonzero while the game's debug features are on.
 extern int gDebugEnabled;
@@ -857,6 +860,10 @@ public:
     // Inactive, with every watched runner cleared (0x8024F7C8).
     void Reset();
 
+    // Unknown: called as a pitch gets past the catcher, and does nothing while the watch is
+    // active (0x8024F930).
+    void Unk8024F930(int code, int detail);
+
     // Calls Unk8024FD38(arg) on each record; when none returned nonzero, clears mActive
     // (0x8024FBEC).
     void Unk8024FBEC(int arg);
@@ -1074,6 +1081,9 @@ public:
 
     bool HasScored() { return mInt44 == 1; }
     bool IsOut() { return mInt44 == 2; }
+    bool GetFlag04_2() { return mFlag04_2; }
+    int GetTargetBase() { return mTargetBase; }
+    int GetInt40() { return mInt40; }
     void SetFlag04_1(int value) { mFlag04_1 = value; }
     void SetFlag04_3(int value) { mFlag04_3 = value; }
 
@@ -1117,15 +1127,11 @@ class cCatchGoal;
 class cMoveGoal;
 class cUserPickupBallGoal;
 
-// Initializes the pooled action's common movement and selected goal.
-extern "C" void fn_8027C728(cPlayerAction* action);
-// The goal an action's kind selects.
-extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
-
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).
 // The players share one pool of them. In progress: the links and action header are known.
 class cPlayerActionLink {
 public:
+    cPlayerActionLink() : mNext(0), mPrev(0) {}
     virtual ~cPlayerActionLink() {}
 
     class cPlayerAction* mNext;     // 0x00
@@ -1137,36 +1143,61 @@ public:
     cPlayerAction();
     virtual ~cPlayerAction();
 
+    // The goal the action's kind selects.
+    cMovementRequest* GetGoal();
+    // Prepares the goal the action's kind selects.
+    void Reset();
+    // Works at the goal for one step; 2 when there is nothing left to do.
+    int Update();
+    void SelectMovement(cChooseTarget* target, int event, float time, COORD3* points,
+                        int* selection, int pointCount);
+    int HasSameGoal(cPlayerAction* other, cPlayer* player, cChooseTarget* target);
+    void Predict(int event, cChooseTarget* target, float time, COORD3* points, int* selection,
+                 int pointCount);
+    int PredictEvent(float* time, COORD3* hips, COORD3* position, float* heading);
+    int PredictEvent(int event, float* time, COORD3* hips, COORD3* position, float* heading);
+    int IsSliding(int* mode);
+    int IsFinished(cPlayer* player, int);
+
     // Prepare the action for a kind of goal and return the goal.
     void Start(int kind) {
         mKind = kind;
-        fn_8027C728(this);
+        Reset();
     }
+    cActionGoal0* StartSwing() { Start(0); return (cActionGoal0*)mPayload; }
     cActionGoalUnk2* StartStand() { Start(2); return (cActionGoalUnk2*)mPayload; }
+    cActionGoal3* StartGoal3() { Start(3); return (cActionGoal3*)mPayload; }
     cMovementGoal4* StartMovement4() { Start(4); return (cMovementGoal4*)mPayload; }
     cActionGoalUnk5* StartThrow() { Start(5); return (cActionGoalUnk5*)mPayload; }
     cCatchGoal* StartCatch() { Start(6); return (cCatchGoal*)mPayload; }
-    cMovementRequest* StartWait() { Start(9); return (cMovementRequest*)mPayload; }
+    cActionGoal9* StartGoal9() { Start(9); return (cActionGoal9*)mPayload; }
     cMoveGoal* StartMove() { Start(10); return (cMoveGoal*)mPayload; }
+    cActionGoal11* StartGoal11() { Start(11); return (cActionGoal11*)mPayload; }
     void StartAnimation(unsigned int animation) {
         Start(11);
-        ((cActionGoal11*)mPayload)->SetAnimation(animation);
+        ((cActionGoal11*)mPayload)->SetActionKey(animation);
     }
     cActionGoal13* StartPlayerMove() { Start(13); return (cActionGoal13*)mPayload; }
     cUserPickupBallGoal* StartPickup() { Start(14); return (cUserPickupBallGoal*)mPayload; }
     cActionGoal16* StartGoal16() { Start(16); return (cActionGoal16*)mPayload; }
+    cActionGoal17* StartStep() { Start(17); return (cActionGoal17*)mPayload; }
+
+    // The goal when it is of this kind, else 0.
+    cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
+    cActionGoal12* GetGoal12() { return mKind == 12 ? (cActionGoal12*)mPayload : 0; }
+    cActionGoal13* GetPlayerMove() { return mKind == 13 ? (cActionGoal13*)mPayload : 0; }
 
     // Set the shared values on the action's goal and on the movement request paired with it.
     void SetUnk34(int value) {
-        fn_8027C67C(this)->SetUnk34(value);
+        GetGoal()->SetUnk34(value);
         mMovement.SetUnk34(value);
     }
     void SetUnk38(int value) {
-        fn_8027C67C(this)->SetUnk38(value);
+        GetGoal()->SetUnk38(value);
         mMovement.SetUnk38(value);
     }
     void SetUnk40(int value) {
-        fn_8027C67C(this)->SetUnk40(value);
+        GetGoal()->SetUnk40(value);
         mMovement.SetUnk40(value);
     }
 
@@ -1175,10 +1206,7 @@ public:
     int mSkip;              // 0x14 actions with value 1 do not count as the first action
     char mPayload[0xEC];    // 0x18 the goal; its class depends on the action kind
     cGoalMovement mMovement; // 0x104 the movement request the goal drives
-    char mPad294[0xA8];     // 0x294 layout unknown
-
-    // The movement goal of a kind-10 action; 0 for any other kind.
-    cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
+    cAnimationTimeCache mTimeCache; // 0x294
 };
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
@@ -1381,6 +1409,21 @@ public:
     // Sets both of key's values to v.
     void Set(int key, float v) { SetAll(key, v); }
     void Set(int key, int v) { SetAll(key, v); }
+    // Sets key's value in use, and the other one too when that is the second.
+    void SetInUse(int key, float v)
+    {
+        if (mInt190 == 1)
+            mValues[key][0].f = v;
+        mValues[key][mInt190].f = v;
+    }
+
+    // Uses the set kept for planning until Restore, so that a plan leaves the live values alone.
+    void UsePlan() {
+        mInt194 = mInt190;
+        mInt190 = 0;
+    }
+    void Restore() { mInt190 = mInt194; }
+
     // Key's value in use (mInt190 picks one of the two).
     float Get(int key) { return mValues[key][mInt190].f; }
     // The same, for a key that holds an int.
@@ -1388,7 +1431,7 @@ public:
 
     cPlayerValue734 mValues[kNumPlayerValues734][2];    // 0x000 two per key; cleared when built
     int mInt190;            // 0x190 which value of each pair is in use: 1 when built
-    int mInt194;            // 0x194 unknown use
+    int mInt194;            // 0x194 mInt190 as it was before UsePlan
 };
 
 // Seven values at +0x0C of each +0xA0C record, cleared when built. In progress: their use is
@@ -1472,6 +1515,10 @@ public:
     float mFloat9C;         // 0x9C unknown use: 0 after Reset
     cPlayer* mPlayer;       // 0xA0 the player it belongs to
 };
+
+// Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
+// Read across the game code; declared here until its owner is known.
+extern int gFrameStep;
 
 // What a fielder has to react to, worked out from the ball as it leaves the bat.
 struct cBallReaction {
@@ -1634,6 +1681,9 @@ public:
     float GetAlternateRunSpeed();
     float Unk80249070();
     float GetScaledRunSpeed(float scale);
+    // How fast the player is moving over the ground now, in inches a second.
+    float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
+    COORD3 GetPos93C() const { return mPos93C; }
     int Unk8023EB80(int index);
     void Unk802456C8(float delay, int active, cCatchGoal* goal);
     void Unk80249724();
@@ -1731,6 +1781,8 @@ public:
                          const AssetTextureKey* key);
     void RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* choice);
 
+    // Sets how fast the player runs, in inches a second.
+    void SetRunSpeed(float speed) { mRecord734.SetInUse(kValue01, speed); }
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
     void RefreshRunRates();
 
@@ -1771,6 +1823,11 @@ public:
     bool Unk8024D4C0();
     float GetThrowRatingScale();
     COORD3 GetVec320() const { return mVec320; }
+    int GetRosterID() const { return mInt704; }
+    COORD3 GetVec32C() const { return mVec32C; }
+    void SetHeadingAngles(COORD3 angles) { SetHeading(angles); }
+    void SetVec320(COORD3 value) { mVec320 = value; }
+    void SetVec32C(COORD3 value) { mVec32C = value; }
     int GetThrowRatingBand(float rating);
     float GetRatingBandValue(int band, int selector);
     int RollReactionBand(int band);
@@ -1802,6 +1859,13 @@ public:
         if (lbl_80620378)
             return 1;
         return mBreakBatCheat;
+    }
+    // Whether the player is a power hitter whatever their ratings, by their own cheat or the debug
+    // menu's.
+    int HasPowerHitterCheat() const {
+        if (lbl_8062037C)
+            return 1;
+        return mPowerHitterCheat;
     }
     // The hand the player throws with: 0 right, 1 left. Catchers always throw right-handed.
     int GetThrowHand() { return mSlot == 1 ? 0 : mAppearance.mThrows; }
@@ -1847,7 +1911,7 @@ public:
     int mInt708;                // 0x708 unknown use: constructor argument; Init picks the team
                                 //       record with it (2: none); above 1, the signature
                                 //       chooser skips the ratings
-    char mByte70C;              // 0x70C unknown use: constructor argument
+    unsigned char mByte70C;     // 0x70C unknown use: constructor argument
     COORD3 mPos710;             // 0x710 unknown use: zero after Init
     unsigned int mBits71C : 16;     // 0x71C unknown use: 0 after Init
     unsigned int mFlag71C_8000 : 1; //       unknown use: 0 after Init

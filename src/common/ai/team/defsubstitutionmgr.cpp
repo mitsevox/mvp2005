@@ -8,10 +8,6 @@
 
 extern "C" {
 int fn_801ADC44(cDefSubstitutionMgr* manager, cPlayer* pitcher, cPlayer* batter);
-bool fn_8017DCCC(cAIManager* manager, cPlayer* pitcher);
-int fn_8017D6B8(cAIManager* manager, int side, cPlayer* incoming, cPlayer* outgoing,
-                cPlayer* alternatePitcher, cPlayer* currentPitcher);
-void fn_8017DF2C(cAIManager* manager, cPlayer* pitcher);
 void fn_801AB748(cDefSubstitutionMgr* manager, cPlayer* pitcher);
 void fn_801ACF2C(cDefSubstitutionMgr* manager);
 void fn_801AD118(cDefSubstitutionMgr* manager);
@@ -46,8 +42,8 @@ void cDefSubstitutionMgr::Restart() {
     Init();
 }
 
-// Match updates do not trigger substitutions. The game events perform the checks.
-void cDefSubstitutionMgr::Update() {}
+// Nothing to do when the game is entered: the game events perform the checks.
+void cDefSubstitutionMgr::EnterGame() {}
 
 // Apply the defensive change and pass its context on to the manager.
 int cDefSubstitutionMgr::ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* incoming,
@@ -58,8 +54,8 @@ int cDefSubstitutionMgr::ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* 
 // Tries the paired change with the selected alternate pitcher.
 bool cDefSubstitutionMgr::TryPairedSubstitution(cPlayer* outgoing, cPlayer* incoming,
                                                 cPlayer* currentPitcher, cPlayer* alternatePitcher) {
-    int status = fn_8017D6B8(mManager, incoming->mInt708, incoming, outgoing, alternatePitcher,
-                            currentPitcher);
+    int status = mManager->MakeDoubleSwitch(incoming->mInt708, incoming, outgoing, alternatePitcher,
+                                            currentPitcher);
     if (status != 2)
         return true;
     return false;
@@ -128,9 +124,9 @@ void cDefSubstitutionMgr::RemoveTeamBullpenPitchers(cPlayer* player) {
     cPlayer* second;
     manager->GetBullpenPitchers(player->mInt708, &first, &second);
     if (first)
-        fn_8017DF2C(manager, first);
+        manager->StopWarmingUp(first);
     if (second)
-        fn_8017DF2C(manager, second);
+        manager->StopWarmingUp(second);
 }
 
 // Checks the value used to choose a defensive replacement.
@@ -155,7 +151,7 @@ bool cDefSubstitutionMgr::HasBullpenReferenceForBatter(cPlayer* pitcher) {
 }
 
 // Removes the saved pair for a pitcher with a recorded bullpen reference.
-void cDefSubstitutionMgr::RemoveBullpenReference(cPlayer* pitcher, int) {
+void cDefSubstitutionMgr::RemoveBullpenReference(cPlayer* pitcher, cPlayer*) {
     if (GetBullpenReference(pitcher))
         mReferences[pitcher->mInt708].Remove(pitcher);
 }
@@ -163,7 +159,7 @@ void cDefSubstitutionMgr::RemoveBullpenReference(cPlayer* pitcher, int) {
 // Returns the reference player ID for a listed bullpen pitcher.
 int cDefSubstitutionMgr::GetBullpenReference(cPlayer* pitcher) {
     int reference = 0;
-    if (pitcher && fn_8017DCCC(mManager, pitcher))
+    if (pitcher && mManager->IsWarmingUp(pitcher))
         reference = pitcher->cPlayerPitcher::mInt50;
     return reference;
 }
