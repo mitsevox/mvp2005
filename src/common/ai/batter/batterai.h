@@ -526,8 +526,8 @@ public:
     int ReadSwingModeInput(int* mode, int* latePitch);
     void RotatePoint(COORD3& point, const COORD3& axis, float degrees);
     void UpdateUnk150();
-    float ReadBatterUnk8024F20C();
-    float ReadBatterUnk8024F048();
+    float ReadBatterContact();
+    float ReadBatterPower();
     float GetBuntAbility();
     float DrawBatterAdjustment();
     bool IsCurrentBatterInAnimationKind();

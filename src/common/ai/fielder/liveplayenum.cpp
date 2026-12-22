@@ -7,7 +7,6 @@
 #include "common/ai/runner/runnerai.h"
 
 extern "C" void fn_80205A5C(FielderPlaySelection* selection, int mode);
-extern "C" int fn_80254BEC(cPlayerPart58C& runner);
 extern "C" int fn_802110F8(FielderPlaySelection* selection, int mode, cPlayer* runner, int base);
 
 // Returns the saved slot in the first qualifying entry, starting at the highest index.
@@ -108,10 +107,10 @@ int FielderPlaySelection::MatchesRunnerTest(int mode, cPlayer* player)
 {
     switch (mode) {
     case 0:
-        return player->Unk80254984();
+        return player->IsLiveRunner();
     case 1: {
         bool qualifies = false;
-        if (player->Unk80254984() == 1 && player->mSlot != 9)
+        if (player->IsLiveRunner() == 1 && player->mSlot != 9)
             qualifies = true;
         return qualifies;
     }
@@ -120,7 +119,7 @@ int FielderPlaySelection::MatchesRunnerTest(int mode, cPlayer* player)
     case 3:
         return player->Unk80254B60();
     case 4:
-        return fn_80254BEC(*player);
+        return player->CanBeChased();
     }
     return 0;
 }

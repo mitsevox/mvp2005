@@ -869,10 +869,10 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
                 obvious = 1;
             else {
                 float rating =
-                    player->mPartA0C.Unk8024F048(1, player->mScene, player->mInt708, 1) >
-                            player->mPartA0C.Unk8024F048(0, player->mScene, player->mInt708, 1)
-                        ? player->mPartA0C.Unk8024F048(1, player->mScene, player->mInt708, 1)
-                        : player->mPartA0C.Unk8024F048(0, player->mScene, player->mInt708, 1);
+                    player->mBattingRatings.GetPower(1, player->mScene, player->mInt708, 1) >
+                            player->mBattingRatings.GetPower(0, player->mScene, player->mInt708, 1)
+                        ? player->mBattingRatings.GetPower(1, player->mScene, player->mInt708, 1)
+                        : player->mBattingRatings.GetPower(0, player->mScene, player->mInt708, 1);
                 if (rating > 0.8f)
                     obvious = 1;
             }

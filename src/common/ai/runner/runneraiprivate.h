@@ -507,8 +507,8 @@ public:
     void UpdateBallWatch();
     void UpdateBatterBases();
     void UpdateTagUp(cPlayer* runner, cRunnerCommand* command);
-    void UpdateLeadOff(cPlayer* runner, cRunnerCommand* command, int* changed);
-    void UpdateFollowingRunners(cRunnerCommands* commands, int* changed, int phase);
+    void UpdateLeadOff(cPlayer* runner, cRunnerCommand* command, int* settled);
+    void UpdateFollowingRunners(cRunnerCommands* commands, int* settled, int phase);
     bool EstimatePlay(cPlayer* runner, int base, float* runTime, float* fieldTime, float* margin,
                       int careful);
     void GetCaution(cPlayer* runner, int base, float* caution);
@@ -522,7 +522,7 @@ public:
     void UpdatePitchRunner(cRunnerCommand* command, int phase);
     void SteerAllRunners(int phase);
     void SteerSelectedRunner(int phase);
-    int FinishCommand(cPlayer* runner, cRunnerCommand* command, int* changed);
+    int FinishCommand(cPlayer* runner, cRunnerCommand* command, int* settled);
     void ChooseMove(cRunnerCommand* command, float margin);
     void ChooseCloserBase(cPlayer* runner, cRunnerCommand* command);
     void NotifyCommandChanges(cRunnerCommands* commands);
