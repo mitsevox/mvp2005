@@ -154,10 +154,24 @@ struct ResourceTagStore {
 
     Tag tags[32];
     int count;
-    char mUnknown304[0x20]; // Unmodeled state following the tag count.
+    int mUnknown304;
+    // How the ballpark of owner mode looks, from the choices in cOwnerStadium.
+    int mUnk308;
+    int mUnk30C;
+    int mUnk310;
+    int mUnk314;
+    int mGrass; // 0 or 1; mUnk3E4 is set for the choice that is neither
+    int mMowPattern;
+    int mBackground;
     int mUnk324; // How big a home run is celebrated, 1 to 5, when mUnk328 is set.
     int mUnk328;
-    char mUnknown32C[0xCC]; // Unmodeled state.
+    char mUnknown32C[0xA0]; // Unmodeled state.
+    char mStadiumName[24]; // 0x3CC
+    int mUnk3E4;
+    int mUnknown3E8;
+    int mDirt;
+    int mFieldLogo;
+    int mUnk3F4;
 };
 
 #endif

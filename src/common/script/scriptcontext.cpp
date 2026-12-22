@@ -19,6 +19,7 @@
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
 #include "unk/debugtext.h"
+#include "unk/gamesounds.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
@@ -26,7 +27,6 @@
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // The debug menu or the demo started the script.
 
-extern "C" void fn_80031088(GameSounds* sounds);
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" void fn_802D7ADC();
 extern "C" void fn_803295F0();
@@ -363,7 +363,7 @@ void cScriptPlayback::Update()
         if (--mSkipCountdown > 0)
             return;
         SkipToNextList();
-        fn_80031088(GameSounds::Get());
+        GameSounds::Get()->OnSkip();
     }
     bool wasActive = HasActiveControlTracks();
     UpdateContexts();

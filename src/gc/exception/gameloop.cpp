@@ -5,7 +5,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/gamesettings.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/inifile.h"
 #include "gamelib/gamelib.h"
@@ -312,7 +312,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
 {
     mBlankFrames = 0;
     ReleaseRenderClientPool();
-    cFEPictureLoader::Get()->ReleaseFinished();
+    cOnDemandManager::Get()->ReleaseFinished();
 
     int sceneType = setup->mSettings->mSceneType;
     bool isShowdown = sceneType == kSceneTypeHomeRunShowdown;
@@ -424,7 +424,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
 // Lets go of everything LoadGameAssets loaded, and shows the picture for the way back to the menus.
 void cGameLoop::UnloadGameAssets(cBackend* setup)
 {
-    cFEPictureLoader::Get()->ReleaseFinished();
+    cOnDemandManager::Get()->ReleaseFinished();
     lbl_8061B934 = TIMER_getticks();
     int sceneType = setup->mSettings->mSceneType;
     cAssetManager* assetManager = lbl_8061E978;

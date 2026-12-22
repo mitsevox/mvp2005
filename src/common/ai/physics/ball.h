@@ -83,6 +83,8 @@ public:
         : mKind(kind), mTime(time), mPosition(pose.mPosition), mPoseKind(pose.mUnk1C) {}
     cBallFlightEntry() : mKind(0), mTime(-1.0f) {}
 
+    int GetPoseKind() const { return mPoseKind; }
+
     int mKind;           // 0x00
     float mTime;         // 0x04
     COORD3 mPosition;    // 0x08 position at the event
@@ -290,8 +292,11 @@ public:
     void SetUnk4E8(float seconds);
     bool Unk8018AD20();
     void GetLaunchParameters(float& azimuth, float& elevation, float& speed);
+    // How fast the pitch is, in miles an hour.
+    float GetPitchSpeed() const { return mUnk3F8 * (1.0f / 17.6f); }
     // The saved state of the ball's pose: rolling, thrown and so on.
     int GetPoseState() const { return mPoseState; }
+    int GetUnk38C() const { return mUnk38C; }
     // The time along the current prediction, in seconds.
     float GetFlightTime() { return mFlightTime; }
 
@@ -335,6 +340,7 @@ public:
     void Unk8018D254();
     void Unk8018D894(float seconds, int mode);
     void Unk8018E4CC();
+    int Unk8018B654();
     void Unk8018E8C4();
     int GetSurfaceGroup(int kind);
     int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);

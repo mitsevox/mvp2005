@@ -10,14 +10,12 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 
 #include <string.h>
 
 // Whether the time for trades and signings is over.
 extern "C" int fn_800A4EA4(cSeason* season);
-
-// Makes a shape as wide as a line of text.
-extern "C" void fn_800DD204(cFEText* text, cFEShape* shape);
 
 // Always 1.
 extern "C" int fn_800E4FDC(void);
@@ -71,7 +69,7 @@ void cFEFOptions::OnEnter() {
             mCell->SetCellEnabled(4, 0, false);
         }
     }
-    fn_800DD204(
+    PlaceTitle(
         text, cFEManager::Get()->GetScreen("TITLETEXT")->GetType(FEELEMENT_SHAPE, true)->AsShape());
     mCell->SetVisible(true);
     cFEMoviePlayer::Get()->Play(4, 1);

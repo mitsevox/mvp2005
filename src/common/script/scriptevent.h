@@ -30,6 +30,14 @@ public:
     ScriptId mScriptId;             // 0x14: SCRIPT_COUNT for a script outside the name table
 };
 
+// A caption appears over the scene.
+class cScriptOverlayEvent : public cGameEvent {
+public:
+    cScriptOverlayEvent();
+
+    int mOverlay;                   // 0x08 which one
+};
+
 // Tells the listeners that a view has played its last script.
 class cScriptCleanupEvent : public cGameEvent {
 public:

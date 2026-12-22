@@ -189,20 +189,20 @@ private:
 class cAIManager;
 class cBackend;
 
-// The audio cue that follows the intensity of the game (vtable 0x80649D70). In progress: its code is
-// outside the gameplay objects, and its name is unknown.
-class cUnk80649D70 {
+// The link between a scene and the game's audio, which turns its events and its intensity into sounds.
+// The name is ours; its code is with the audio (src/unk/minigamesounds.cpp).
+class GameSoundsClient {
 public:
-    cUnk80649D70(cTPScene* scene);
-    virtual ~cUnk80649D70();
+    GameSoundsClient(cTPScene* scene);
+    virtual ~GameSoundsClient();
 
     void OnEvent(int event, cGameEvent* payload, int value);
     void SetIntensity(float intensity);
     void Start();
 
-    int mCue;       // 0x0 the audio system's number for it, or -1
+    int mSlot;        // 0x0 the audio's number for the scene, or -1
     cTPScene* mScene; // 0x4
-    int mStarted;   // 0x8
+    int mAdded;       // 0x8 the audio listens to the scene
 };
 
 // How tense the game is, from the inning, the score, the count and the runners. Certain game events
@@ -227,6 +227,8 @@ public:
     void OnEndOfInning();
     void OnPitcherWindup();
 
+    float CalculateBaseIntensity();
+
 private:
     // One of the game events that change the intensity, and what it does.
     struct EventHandler {
@@ -235,7 +237,6 @@ private:
     };
 
     float AverageSamples(unsigned int count);
-    float CalculateBaseIntensity();
     float CalculateMultiplier();
     float CalculateSituationIntensity();
     void UpdateIntensity();
@@ -246,7 +247,7 @@ private:
     cAIManager* mManager;          // 0x004
     cBackend* mBackend;          // 0x008
     cEmotionMixer* mMixer;         // 0x00C
-    cUnk80649D70 mCue;             // 0x010 told the intensity and the events
+    GameSoundsClient mSounds;      // 0x010 told the intensity and the events
     float mBaseIntensity;          // 0x020 from the kind of game and the two teams
     float mGameIntensity;          // 0x024 average over the longer window
     float mWindupIntensity;        // 0x028 transient intensity at the start of the windup

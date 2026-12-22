@@ -3,10 +3,10 @@
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/ondemandmanager.h"
 #include "unk/audio.h"
 
 // Starts with nothing looked up or chosen.
@@ -34,13 +34,13 @@ cFEFPromoteDemote::cFEFPromoteDemote(const char* name, bool visible, bool enable
 // Makes room for nine pictures of players.
 void cFEFPromoteDemote::Init() {
     cFEMenuScreen::Init();
-    cFEPictureLoader::Get()->SetSlotCount(9);
+    cOnDemandManager::Get()->SetFileLimit(9);
 }
 
 // Stops loading pictures.
 void cFEFPromoteDemote::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Goes back to the depth chart when that opened the screen.

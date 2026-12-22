@@ -6,6 +6,7 @@
 #include "gamelib/tunables.h"
 #include "unk/soundbank.h"
 
+class cDefenseChangeEvent;
 class cPlayer;
 class cTPScene;
 
@@ -65,20 +66,6 @@ struct AmbientDelay
     int mSide;       // The side that was at bat when it was asked for.
     cPlayer* mBatter;
     int mTicks;      // 0 for an entry that is free.
-};
-
-// How the defense stood before and after a change.
-struct DefenseChange
-{
-    char mPad00[0xC]; // 0x00 layout unknown
-    int mOldInfield;
-    int mInfield;
-    int mOldUnk14;
-    int mUnk18;
-    int mOldOutfield;
-    int mOutfield;
-    int mOldUnk24;
-    int mUnk28;
 };
 
 class cAmbientAudioMixer : public cTunables
@@ -151,14 +138,14 @@ public:
     void PlayHitAllowed(unsigned int hits);
     void PlayMoundVisit(int script);
     void PlayMoundVisitStart();
-    void PlayEjectionStart();
+    void PlayEjectionStart(int side);
     void PlayWarning();
     void PlayPickoffAttempt();
     void PlayDoublePlay();
     void PlayWildPitch();
     void PlayBadCall();
     void PlaySeventhInning();
-    void CallDefense(const DefenseChange* change);
+    void CallDefense(const cDefenseChangeEvent* change);
 
     static cAmbientAudioMixer* Find(unsigned int nameHash);
     static const char* GetClassName() { return "cAmbientAudioMixer"; }

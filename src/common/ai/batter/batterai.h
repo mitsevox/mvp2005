@@ -61,20 +61,30 @@ struct cBatterBoxPlace {
     }
 };
 
+// What a batter can offer at a pitch.
+enum {
+    OFFER_NONE,
+    OFFER_SWING,
+    OFFER_CHECKED_TOO_LATE,
+    OFFER_CHECKED,
+    OFFER_BUNT,
+    OFFER_BUNT_PULLED_BACK,
+    OFFER_BUNT_PULLED_BACK_TOO_LATE,
+    OFFER_BUNT_OFF_SWING
+};
+
 // What the batter has offered at this pitch, for the rest of the game to ask about: the umpire's
 // call, the runners, the catcher and the commentary. The names are ours.
 struct cBatterOffer {
     int mOpen;  // 0x0 1 from the windup until the pitch is over
-    int mKind;  // 0x4 0 for nothing, 1 for a swing, 2 for a swing checked too late, 3 for one
-                //     checked in time, 4 for a bunt, 5 for a bunt pulled back in time, 6 for one
-                //     pulled back too late, 7 for a bunt off a swing
+    int mKind;  // 0x4
 
     cBatterOffer() {
         Clear();
     }
     void Clear() {
         mOpen = 0;
-        mKind = 0;
+        mKind = OFFER_NONE;
     }
     void Set(int open, int kind) {
         mOpen = open;
@@ -89,6 +99,7 @@ struct cBatterOffer {
             mKind = kind;
     }
     int IsOpen() const;
+    int GetKind() const;
     int CountsAsSwing();
     int IsBunt();
     int GetStyle();

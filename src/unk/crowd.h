@@ -251,10 +251,10 @@ public:
     void PlayCatchOut(unsigned int side, unsigned int outs, int unk, int gameState, int situation);
     void PlayNewBatter(unsigned int side, unsigned int runners, int situation);
     void PlayLandFair(unsigned int side, int depth, int situation);
-    void PlayLandFoul(unsigned int side, int hitType, int area, int foul);
+    void PlayLandFoul(unsigned int side, int hitType, int area, int obvious);
     void PlayHitContact(unsigned int side, int hitType, int depth, int catchable, int flightTicks,
                         int situation);
-    void PlayFoulContact(unsigned int side, int hitType, int area, int foul, int catchable, int flightTicks,
+    void PlayFoulContact(unsigned int side, int hitType, int area, int obvious, int catchable, int flightTicks,
                          int situation);
     void PlayForceOut(unsigned int side, unsigned int outs, int unk, int gameState, int runScored,
                       int situation);
@@ -613,7 +613,7 @@ public:
     void Update();
     void StartNoise(int mode);
     void Unload();
-    void Reload();
+    void Reload(int mode);
     void StopNoise(bool stopGameStart);
     void RaiseIntensity(float intensity);
     void SetIntensity(float intensity, bool apply);

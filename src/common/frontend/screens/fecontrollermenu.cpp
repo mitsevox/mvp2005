@@ -6,15 +6,12 @@
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/feingamectrlrmenu.h"
-
-// Has the picture of a player drawn on a shape as soon as it is loaded.
-extern "C" void fn_800C3DCC(cFEPictureLoader* loader, cFEShape* shape, cPlayer* player);
 
 // Both sides are open.
 cFEControllerMenu::cFEControllerMenu(const char* name, bool visible, bool enabled, int x, int y,
@@ -86,14 +83,14 @@ void cFEControllerMenu::Show() {
     if (showPlayers) {
         if (sceneType != kSceneTypeHomeRunShowdown)
             mNeedsPlayer = 1;
-        cFEPictureLoader* pictures = cFEPictureLoader::Get();
-        pictures->SetSlotCount(2);
+        cOnDemandManager* pictures = cOnDemandManager::Get();
+        pictures->SetFileLimit(2);
         cFEGroup* group = rightGroup->Get("PLAYER", true)->AsGroup();
         ShowPlayerName(right, group, "NAME", true);
-        fn_800C3DCC(pictures, group->Get("FACE", true)->AsShape(), right);
+        pictures->LoadFace(group->Get("FACE", true)->AsShape(), right);
         group = leftGroup->Get("PLAYER", true)->AsGroup();
         ShowPlayerName(left, group, "NAME", true);
-        fn_800C3DCC(pictures, group->Get("FACE", true)->AsShape(), left);
+        pictures->LoadFace(group->Get("FACE", true)->AsShape(), left);
         ShowModeName(Get("MODE", true)->AsText());
     }
     leftGroup->Get("MEDIUMLOGOS", true)->AsShapeList()->SelectTeam(awayKey, false);
@@ -113,7 +110,7 @@ void cFEControllerMenu::OnExit() {
     case kSceneTypeBattingPractice:
     case kSceneTypeBattingMinigame:
     case kSceneTypePitchingMinigame:
-        cFEPictureLoader::Get()->CancelLoads();
+        cOnDemandManager::Get()->CancelLoads();
         break;
     }
 }

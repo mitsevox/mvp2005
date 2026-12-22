@@ -214,14 +214,14 @@ int PlayState::GetBatterIntroMask()
     int battingRuns = state->GetTeam(mBattingSide)->GetRuns();
     int fieldingRuns = state->GetTeam(mBattingSide == 0)->GetRuns();
     int isSecond = 0;
-    if (mUnk3B8 && mInning == 1 && mBattingSide == 1 && mUnk3C == 1 && mOuts == 0 && mUnk104 == 0 &&
+    if (mUnk3B8 && mInning == 1 && mBattingSide == 1 && mUnk3C == 1 && mOuts == 0 && mRunnersOn == 0 &&
         battingRuns == 0 && fieldingRuns == 0) {
         isSecond = 1;
     }
     if (isSecond) {
         mask |= 2;
     }
-    if (mUnk3B8 && mHalf == 0 && battingRuns == 0 && fieldingRuns == 0 && mUnk104 == 0 && mOuts == 0) {
+    if (mUnk3B8 && mHalf == 0 && battingRuns == 0 && fieldingRuns == 0 && mRunnersOn == 0 && mOuts == 0) {
         mask |= 1;
     }
     if (GetAtBatsMask() == 0x4000) {
@@ -307,20 +307,20 @@ int PlayState::GetGameProgressMask()
 // Where on the field the ball was hit to.
 int PlayState::GetHitDirectionMask()
 {
-    return HitDirectionToMask(mHitDistance, mHitKind, mHitSide, mUnk3E0, mUnk3E4, mPitcher->mScene);
+    return HitDirectionToMask(mHitDepth, mLandingArea, mHitSide, mAtWall, mCloseToWall, mPitcher->mScene);
 }
 
 // Which gap between two infielders the ball was hit through.
 int PlayState::GetInfieldGapMask()
 {
-    return InfieldGapToMask(mHitDistance, mUnk450, mHitKind, mUnk448, mLandingArea, mPitcher->mScene, &mUnk468,
+    return InfieldGapToMask(mHitDepth, mCatchDepth, mLandingArea, mHitType, mHitKind, mPitcher->mScene, &mUnk468,
                             &mUnk474, &mUnk480);
 }
 
-// Turns the word at +0x45C into a line's parameter. What the word says is unknown.
-int PlayState::Unk8001D75C()
+// Whether the ball was hit hard or weakly.
+int PlayState::GetHitStrengthMask()
 {
-    return Unk80043628(mUnk45C);
+    return HitStrengthToMask(mHitStrength);
 }
 
 // Whether the batter pulled the ball or went the other way.
@@ -332,7 +332,7 @@ int PlayState::GetHitSideMask()
 // Turns the words at +0x3C4 and +0x3C8 into a line's parameter. What they say is unknown.
 int PlayState::Unk8001D7D0()
 {
-    return Unk80046024(mUnk3C4, mUnk3C8);
+    return Unk80046024(mUnk3C4, mBatShare);
 }
 
 // How tired the pitcher is, once warmed up.
@@ -369,7 +369,7 @@ int PlayState::GetUnreachableHitMask()
         canReach = fielderAI->CanReachFieldingPlay(fielder);
     }
     int mask = UnreachableHitToMask(canReach, hit);
-    if (canReach == 0 && hit == 1 && mLandingArea == 12 && mHitDistance == 1) {
+    if (canReach == 0 && hit == 1 && mHitKind == HIT_BLOOP && mHitDepth == 1) {
         mask = 0;
     }
     return mask;
@@ -388,27 +388,27 @@ int PlayState::GetMultiplePlayMask()
     if (runner) {
         int isLine = 0;
         int didSwing = 0;
-        if (mUnk408 >= 4 && mUnk408 <= 7) {
+        if (IsBunt()) {
             didSwing = 1;
         }
-        if (mHitKind == 4 || mHitKind == 6) {
+        if (mLandingArea == 4 || mLandingArea == 6) {
             isLine = 1;
         }
-        return MultiplePlayToMask(runner->mUnk10, mUnk3B8, didSwing, isLine, runner->mUnkC, mLandingArea);
+        return MultiplePlayToMask(runner->mUnk10, mUnk3B8, didSwing, isLine, runner->mUnkC, mHitKind);
     }
     return 0;
 }
 
-// The part of the field that the ball came down in.
-int PlayState::GetLandingAreaMask()
+// How the ball was hit.
+int PlayState::GetHitKindMask()
 {
-    return LandingAreaToMask(mLandingArea);
+    return HitKindToMask(mHitKind);
 }
 
 // The part of foul ground that the ball came down in.
 int PlayState::GetFoulAreaMask()
 {
-    return FoulAreaToMask(mHitKind, mHitDistance, mUnk3F8);
+    return FoulAreaToMask(mLandingArea, mHitDepth, mInStands);
 }
 
 // Whether a half-inning is over, and which one, for the lines between the innings.
@@ -493,7 +493,7 @@ int PlayState::GetPitchZoneMask()
         taken = ball->HasUnkZoneKind();
     }
     bool unknown = false;
-    if (mUnk408 >= 4 && mUnk408 <= 7 && mUnk40C) {
+    if (IsBunt() && mUnk40C) {
         unknown = true;
     }
     return PitchZoneToMask(zone, taken, unknown);
@@ -527,15 +527,15 @@ int PlayState::GetReachedRunnersMask()
     cPlayer* runners[4] = {0};
     if (mUnk400 == 1) {
         runners[0] = mBatter;
-        if (mRunnerOnFirst) {
-            runners[1] = mRunnerOnFirst;
+        if (mBases[0].mPlayer) {
+            runners[1] = mBases[0].mPlayer;
         } else {
-            runners[1] = mRunnerOnSecond;
+            runners[1] = mBases[1].mPlayer;
         }
-        if (mRunnerOnFirst && mRunnerOnSecond) {
-            runners[2] = mRunnerOnSecond;
+        if (mBases[0].mPlayer && mBases[1].mPlayer) {
+            runners[2] = mBases[1].mPlayer;
         } else {
-            runners[2] = mRunnerOnThird;
+            runners[2] = mBases[2].mPlayer;
         }
     } else {
         if (mBatter && !mBatter->GetFlag04_2() && !mBatter->IsOut() && mBatter->GetTargetBase() > 0 &&
@@ -560,7 +560,7 @@ int PlayState::GetReachedRunnersMask()
 // Which bases have a runner on them.
 int PlayState::GetRunnersMask()
 {
-    return RunnersToMask(mRunnerOnFirst, mRunnerOnSecond, mRunnerOnThird);
+    return RunnersToMask(mBases[0].mPlayer, mBases[1].mPlayer, mBases[2].mPlayer);
 }
 
 // The runners who are left on base when nobody scored.
@@ -569,7 +569,7 @@ int PlayState::GetStrandedRunnersMask()
     if (mRunsScored > 0) {
         return 0;
     }
-    return RunnersToMask(mRunnerOnFirst, mRunnerOnSecond, mRunnerOnThird);
+    return RunnersToMask(mBases[0].mPlayer, mBases[1].mPlayer, mBases[2].mPlayer);
 }
 
 // Day or night. An evening game counts as a night game.
@@ -866,7 +866,7 @@ int PlayState::GetBatterHandMask()
 // Whether the batter held back a swing.
 int PlayState::GetCheckedSwingMask()
 {
-    if (mUnk408 < 4 || mUnk408 > 7) {
+    if (!IsBunt()) {
         if (mUnk410) {
             return 4;
         }
@@ -1204,13 +1204,13 @@ int PlayState::Unk8001F788()
 int PlayState::GetRepeatedPitchMask()
 {
     int mask = 0;
-    if (mUnk60 >= 2) {
+    if (mUnk60[0] >= 2) {
         mask |= 0x1000000;
     }
-    if (mUnk64 > 1) {
+    if (mUnk60[1] > 1) {
         mask |= 0x2000000;
     }
-    if (mUnk68 > 1) {
+    if (mUnk60[2] > 1) {
         mask |= 0x4000000;
     }
     if (mUnk284 > 2) {

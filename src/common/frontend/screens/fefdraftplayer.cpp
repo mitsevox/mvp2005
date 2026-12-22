@@ -4,12 +4,12 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ondemandmanager.h"
 #include "unk/audio.h"
 
 // Has the user draft a player. Returns 0, or the reason why that is not possible.
@@ -27,7 +27,7 @@ void cFEFDraftPlayer::OnExited() {
 // Stops loading pictures.
 void cFEFDraftPlayer::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Runs the command that was picked on the navigation bar.

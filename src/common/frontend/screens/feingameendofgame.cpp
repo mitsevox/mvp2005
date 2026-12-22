@@ -7,6 +7,7 @@
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feplayerdata.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
@@ -15,9 +16,6 @@
 
 // The names of the buttons, in the order of the choices.
 static const char* sChoices[] = {"BOXSCORE", "REMATCH", "QUIT"};
-
-// Fills the score by innings.
-extern "C" void fn_800DA54C(cBackend* backend, int gameOver, cFEGridGroup* grid, int unk, int unk2);
 
 // No box is up.
 cFEIngameEndOfGame::cFEIngameEndOfGame(const char* name, bool visible, bool enabled, int x, int y,
@@ -78,7 +76,7 @@ void cFEIngameEndOfGame::OnEnter() {
     cTPScene* scene = GetSceneAt(0);
     cBackend* backend = scene->mBackend;
     cFEGridGroup* scoreboard = Get("SCOREBOARD", true)->AsGridGroup();
-    fn_800DA54C(backend, backend->mGameOver, scoreboard, 1, 0);
+    ShowLineScore(backend, backend->mGameOver, scoreboard, 1, 0);
     int awayKey = backend->mGame.GetState()->GetTeam(TEAM_AWAY)->mRecord.mKey;
     Get("SL1", true)->AsShapeList()->SelectTeam(awayKey, false);
     int homeKey = backend->mGame.GetState()->GetTeam(TEAM_HOME)->mRecord.mKey;
