@@ -4181,16 +4181,14 @@ extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(cHashTable* const& hash,
     return FindDatabaseKeyByValue(hash, value, payload);
 }
 
-extern "C" int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
-
 // Restores the record defaults and clears its inline byte array.
 void DatabaseRecordBuffer::Reset()
 {
     mKey = 0;
-    mCachedValue = 4;
-    mUnknown08 = 0;
-    mUnknown0C = 0;
-    mUnknown10 = 0;
+    mLevel = 4;
+    mManagerID = 0;
+    mInFirstPlace = 0;
+    mInLastPlace = 0;
     mUnknown14 = 0;
     ClearBytes();
 }
@@ -4199,7 +4197,7 @@ void DatabaseRecordBuffer::Reset()
 void DatabaseRecordBuffer::SetKey(unsigned int key)
 {
     mKey = key;
-    mCachedValue = fn_80078A38(lbl_8061930C, key);
+    mLevel = fn_80078A38(lbl_8061930C, key);
 }
 
 // Clears the inline byte array without touching the leading words.
@@ -4391,10 +4389,10 @@ COORD2 DatabaseCountedRecords::GetCoordinates(int index) const
 DatabaseRecordBuffer& DatabaseRecordBuffer::CopyFrom(const DatabaseRecordBuffer& other)
 {
     mKey = other.mKey;
-    mCachedValue = other.mCachedValue;
-    mUnknown08 = other.mUnknown08;
-    mUnknown0C = other.mUnknown0C;
-    mUnknown10 = other.mUnknown10;
+    mLevel = other.mLevel;
+    mManagerID = other.mManagerID;
+    mInFirstPlace = other.mInFirstPlace;
+    mInLastPlace = other.mInLastPlace;
     mUnknown14 = other.mUnknown14;
     MEM_copy(mBytes, other.mBytes, sizeof(mBytes));
     return *this;
@@ -5870,11 +5868,6 @@ void cDatabaseTableManager::ClearCompactRows()
 
 extern "C" {
 int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
-unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
-unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
 void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
 }
 
@@ -9954,3 +9947,7 @@ int cDatabaseTableManager::GetStoredReplacementRow() const
 {
     return mRows->mReplacementRow;
 }
+
+#include "common/database/ingamedata/backend.cpp"
+#include "common/database/ingamedata/ingamestate.cpp"
+#include "common/database/ingamedata/ingameteam.cpp"

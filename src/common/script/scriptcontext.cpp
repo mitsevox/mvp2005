@@ -8,80 +8,32 @@
 #include "common/ai/bench/benchai.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/scenes/scenestates.h"
 #include "common/ai/umpire/umpireactor.h"
 #include "common/animation/animationevent.h"
+#include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
-#include "common/developmentswitches.h"
+#include "common/inifile.h"
+#include "gc/exception/gameloop.h"
+#include "unk/audio.h"
+#include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
 
-// The menus and overlays drawn over the game. In progress: only what the scripts use is declared.
-class cOverlayManager {
-public:
-    char mPad00[0x18];
-    virtual ~cOverlayManager();
-    virtual void OverlaySlot2();
-    virtual void OverlaySlot3();
-    virtual void OverlaySlot4();
-    virtual void OverlaySlot5();
-    virtual void OverlaySlot6();
-    virtual void OverlaySlot7();
-    virtual void OverlaySlot8();
-    virtual void OverlaySlot9();
-    virtual void OverlaySlot10();
-    virtual void OverlaySlot11();
-    virtual void OverlaySlot12();
-    virtual void OverlaySlot13();
-    virtual void OverlaySlot14();
-    virtual void OverlaySlot15();
-    virtual void OverlaySlot16();
-    virtual void OverlaySlot17();
-    virtual void OverlaySlot18();
-    virtual void OverlaySlot19();
-    virtual void OverlaySlot20();
-    virtual void OverlaySlot21();
-    virtual void OverlaySlot22();
-    virtual void OverlaySlot23(int message);
-};
-
-// The game being played. In progress: only its setup data is declared.
-struct cGameSession {
-    int mUnk0;
-    cSceneUnk6F8* mSetup;
-};
-
-// Counts down the frames before the main view may change. In progress.
-struct cViewChangeDelay {
-    char mPad00[0x2C];
-    int mFrames;
-};
-
-extern cOverlayManager* lbl_80619D10;
-extern cGameSession* lbl_806192E0;
-extern cViewChangeDelay* lbl_8068B618;
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // A manager is arguing with the umpire.
 
-class cSpeechManager;
-
-extern "C" cSpeechManager* fn_80030938();
-extern "C" void fn_80031088(cSpeechManager* speech);
-extern "C" int fn_80097190(cSceneTeam* team, int relativeIndex);
-extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
-extern "C" void fn_800AB9A8(cOverlayManager* overlays, int message);
+extern "C" void fn_80031088(GameSounds* sounds);
 extern "C" int fn_8011AA4C();
-extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
 extern "C" void fn_801A6820(cScene* scene);
 extern "C" void fn_802D7ADC();
-extern "C" void fn_80303BC4(float x, float y, const char* format, ...);
 extern "C" void fn_80316BC0(cRenderManager* renderer, int);
 extern "C" void fn_8031E194(cPresentationView* view);
 extern "C" void fn_803295F0();
-extern "C" void fn_803296AC();
 extern "C" void fn_8037EBE8(cLibNode* node);
 void EnableControllerRumble();
 
@@ -97,8 +49,8 @@ cScriptPlayback::cScriptPlayback(cScene* scene, cPresentationView* view)
     mAutoSkipTime = -1.0f;
     for (int i = 0; i < 3; ++i)
         mContexts[i].Attach(scene, this, view);
-    mDisabled = IsDevelopmentSwitchOn("disable_scripting") ||
-                IsDevelopmentSwitchOn("stadium_viewer");
+    mDisabled = lbl_80621580->GetInt("disable_scripting", 0) ||
+                lbl_80621580->GetInt("stadium_viewer", 0);
     Reset();
 }
 
@@ -181,10 +133,10 @@ void cScriptPlayback::Cleanup()
     fn_8031E194(mView);
     cPresentationCamera* camera = mView->mCamera;
     if (mScene->GetLayer(cScene::kMainLayer) == mView && camera->IsOverridden())
-        lbl_8068B618->mFrames = 10;
+        gGameLoop->mBlankFrames = 10;
     fn_802D59C0(camera, 0, 0);
     cCameraHandheldSettings handheld;
-    fn_802D5A64(camera, 0, 0, 0, &handheld, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    fn_802D5A64(camera, 0, 0, 0, &handheld, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1);
     camera->Snap();
     if (mScene->GetLayer(cScene::kMainLayer) != mView)
         mView->mVisible = 0;
@@ -417,7 +369,7 @@ void cScriptPlayback::Update()
         if (--mSkipCountdown > 0)
             return;
         SkipToNextList();
-        fn_80031088(fn_80030938());
+        fn_80031088(GameSounds::Get());
     }
     bool wasActive = HasActiveControlTracks();
     UpdateContexts();
@@ -566,7 +518,7 @@ void cScriptPlayback::SkipTransition()
         cPresentationView* view = mScene->GetLayer(5);
         if (view && view->mPlayback && view->mPlayback->mPlaybackActive)
             view->mPlayback->StopAll();
-        lbl_80619D10->OverlaySlot23(14);
+        lbl_80619D10->ShowOverlay(14);
         mQueue.DropTransition();
     }
 }
@@ -589,7 +541,7 @@ void cScriptPlayback::StartScript(unsigned int scriptHash, int unk8, int team,
     if (!keepArguments)
         mArguments = arguments;
     if (unk8 && mScene->GetLayer(cScene::kMainLayer) == mView)
-        lbl_8068B618->mFrames = 10;
+        gGameLoop->mBlankFrames = 10;
     mContexts[0].EnterScript(scriptHash, true);
     mPlaybackActive = IsActive();
 }
@@ -634,7 +586,7 @@ bool cScriptPlayback::StartNextRequest()
                 fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             }
             if (request.mDetails.mReason == 5) {
-                mTeamCanSkip[!mScene->mUnk6F8->mRoster->GetBattingSide()] = 0;
+                mTeamCanSkip[!mScene->mBackend->mGame.mState->GetBattingSide()] = 0;
             }
             if (request.mDetails.mReason == 31) {
                 mTeamCanSkip[0] = 0;
@@ -698,8 +650,8 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
         }
     }
     mScriptHash = scriptHash;
-    if (IsDevelopmentSwitchOn("demo_mode_button_through_scripts") ||
-        lbl_806192E0->mSetup->mGameOptions->mAutoSkipScripts == 1)
+    if (lbl_80621580->GetInt("demo_mode_button_through_scripts", 0) ||
+        lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1)
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
 
@@ -901,8 +853,8 @@ cPlayer* cScriptCommandContext::FindActor(int selector)
         actor = GetScenePlayer(9);
         break;
     case SCRIPTACTOR_OFFENSE_ONDECKBATTER: {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
-        actor = fn_801A4A94(scene, fn_80097300(team, fn_80097190(team, 1)));
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[scene->GetSide(3)];
+        actor = fn_801A4A94(scene, team->GetBatter(team->GetUpcomingBatter(1)));
         break;
     }
     case SCRIPTACTOR_OFFENSE_RUNNERONFIRST:
@@ -1071,7 +1023,7 @@ void cScriptCommandContext::ReleaseActor(cPlayer* actor)
         actor->mNodes618[0]->Unk803814A4(0.0f, 0, 0);
         actor->mFlag71C_1000 = 0;
         if (mScene->mUnk700)
-            fn_8017C75C(actor->mScene->mUnk700, actor);
+            actor->mScene->mUnk700->RefreshPlayer(actor);
     }
 }
 
@@ -1150,7 +1102,7 @@ void cScriptCommandContext::DrawScriptId(float* y)
     if (mScriptHash) {
         char text[32];
         sprintf(text, "Script ID: %X", mScriptHash);
-        fn_80303BC4(0.44f, *y, text);
+        PrintDebugText(0.44f, *y, text);
     }
     *y += 0.04f;
 }

@@ -56,17 +56,12 @@ Geom* GeomMesh::Clone(const COORD4* scale) {
 }
 
 // Sets the mesh up from data at scale. A mesh that can be moved and is not scaled the same along
-// every axis gets its own copies of the points (scaled) and planes (each through its scaled point
-// nearest the origin, its normal scaled by the inverse scale); any other mesh reads the data's
-// arrays. The local box is the box around the points, and the mesh starts at the identity.
+// every axis gets its own copies of the points and planes, at its scale; any other mesh reads the
+// data's arrays. The local box is the box around the points, and the mesh starts at the identity.
 void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
     v4copy(&mScale, *scale);
     mUniformScale = mScale.x == mScale.y && mScale.x == mScale.z;
     if (canTransform && !mUniformScale) {
-        MATRIX3 inverse;
-        COORD4 point;
-        COORD4 normal;
-        int i;
         AllocArrays(data->mNumPlanes, data->mNumPoints);
         if (mData != 0) {
             mData->mRefCount--;
@@ -74,22 +69,7 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
         }
         mData = data;
         data->mRefCount++;
-        const GeomVec4* points = mData->mPoints;
-        for (i = mNumPoints - 1; i >= 0; i--)
-            v4copy(&mPoints[i], GeomVec4(points[i].x * mScale.x, points[i].y * mScale.y,
-                                         points[i].z * mScale.z, points[i].w * mScale.w));
-        v3copy(&m3row(inverse, 0), GeomVec3(1.0f / mScale.x, 0.0f, 0.0f));
-        v3copy(&m3row(inverse, 1), GeomVec3(0.0f, 1.0f / mScale.y, 0.0f));
-        v3copy(&m3row(inverse, 2), GeomVec3(0.0f, 0.0f, 1.0f / mScale.z));
-        const GeomPlane* planes = mData->mPlanes;
-        for (i = mNumPlanes - 1; i >= 0; i--) {
-            const GeomPlane& plane = planes[i];
-            v4copy(&point, GeomVec4(plane.a * -plane.d * mScale.x, plane.b * -plane.d * mScale.y,
-                                    plane.c * -plane.d * mScale.z, 1.0f));
-            v4copy(&normal, GeomVec4(v3mult(plane, inverse), 0.0f));
-            v4normalize(&normal);
-            mPlanes[i] = PlaneThrough(normal, point);
-        }
+        ScaleMeshArrays(this, mData->mPoints);
     } else {
         FreeArrays();
         mData = data;
@@ -109,8 +89,8 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
             LocalBounds().EnclosePoint(points[i]);
     } else {
         GeomVec4 origin(0.0f, 0.0f, 0.0f, 1.0f);
-        v4copy(&LocalBounds().mMax, origin);
-        v4copy(&LocalBounds().mMin, LocalBounds().mMax);
+        v4copy(&mLocalBounds.Max(), origin);
+        v4copy(&mLocalBounds.Min(), mLocalBounds.Max());
     }
     mMatrix = gIdentityMatrix;
     mInverse = gIdentityMatrix;
@@ -162,15 +142,14 @@ void GeomMesh::Transform(const MATRIX4* matrix, bool keepPrevious) {
         v4divby((COORD4*)mInverse.m44[0], mScale.x);
         v4divby((COORD4*)mInverse.m44[1], mScale.y);
         v4divby((COORD4*)mInverse.m44[2], mScale.z);
-        COORD4* rows = (COORD4*)scaled.m44;
-        v4copy(&rows[0], v4scale(*(const COORD4*)matrix->m44[0], mScale.x));
-        v4copy(&rows[1], v4scale(*(const COORD4*)matrix->m44[1], mScale.y));
-        v4copy(&rows[2], v4scale(*(const COORD4*)matrix->m44[2], mScale.z));
-        v4copy(&rows[3], *(const COORD4*)matrix->m44[3]);
+        v4copy(&m4row(scaled, 0), v4scale(m4row(*matrix, 0), mScale.x));
+        v4copy(&m4row(scaled, 1), v4scale(m4row(*matrix, 1), mScale.y));
+        v4copy(&m4row(scaled, 2), v4scale(m4row(*matrix, 2), mScale.z));
+        v4copy(&m4row(scaled, 3), m4row(*matrix, 3));
         TransformBox(&mBounds, mLocalBounds, scaled);
     } else {
         mMatrix = *matrix;
-        m4invertrigid(&mInverse, *matrix);
+        m4invertrigid(&mInverse, mMatrix);
         TransformBox(&mBounds, mLocalBounds, mMatrix);
     }
     mPrepared = mOwnsArrays == false;

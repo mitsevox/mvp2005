@@ -7,3 +7,5 @@ The fielding context estimates travel from the ball's speed and the horizontal d
 | Reuse the vector temporary for player position and use a conditional speed division | 85.508194% objdiff. The frame is 56 bytes instead of 64; the coordinate copy and temporary order differ. |
 
 The runner unit remains NonMatching.
+
+Exact (100% objdiff) with the position copied to a local, the distance and the time in locals, and the allowance in a local of its own.

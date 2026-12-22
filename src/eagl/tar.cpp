@@ -1,8 +1,13 @@
 // libeaglSNz.a(tar.o) in the FIFA 2005 and UEFA CL 04-05 maps.
-// The loader's archive parsers remain in assembly.
+// EAGL's textures: how the loader builds them from a loaded object and how they reach GX.
 #include "eagl/tar.h"
 #include "eagl/device.h"
+#include "eagl/dlopen.h"
+#include "eagl/printmessage.h"
+#include "eagl/propertyparser.h"
 #include "eagl/rendercontext.h"
+#include "libc/stdio.h"
+#include "libc/stdlib.h"
 #include "realgraph/realshape/shape.h"
 
 #include <dolphin/gx/GXGeometry.h>
@@ -12,11 +17,232 @@
 using namespace EAGL;
 using namespace EAGLInternal;
 
+// The "fail" picture shown for a missing texture. It is image data, so it stays in the original.
 extern "C" const SHAPEFILE gDefaultTextureShapeFile;
 
 TARExtension::TexGens TARExtension::gTexGens;
 // Establishes the default diagnostic level for the platform texture archive.
 VerbosityControl TARExtension::sVerbosityControl(4);
+
+// The texture settings common to every platform, by EAGL's names for them.
+inline int StringToCommonTAREnum(const char* name) {
+    if (strncmp(name, "EAGL::CM_", 9) == 0) {
+        if (strcmp(name, "EAGL::CM_CLAMP") == 0) {
+            return CM_CLAMP;
+        }
+        if (strcmp(name, "EAGL::CM_WRAP") == 0) {
+            return CM_WRAP;
+        }
+        if (strcmp(name, "EAGL::CM_MIRROR") == 0) {
+            return CM_MIRROR;
+        }
+    } else if (strncmp(name, "EAGL::FM_", 9) == 0) {
+        if (strcmp(name, "EAGL::FM_POINT") == 0) {
+            return FM_POINT;
+        }
+        if (strcmp(name, "EAGL::FM_BILINEAR") == 0) {
+            return FM_BILINEAR;
+        }
+        if (strcmp(name, "EAGL::FM_ANISOTROPIC") == 0) {
+            return FM_ANISOTROPIC;
+        }
+        if (strcmp(name, "EAGL::FM_QUINCUNX") == 0) {
+            return FM_QUINCUNX;
+        }
+        if (strcmp(name, "EAGL::FM_GAUSSIANCUBIC") == 0) {
+            return FM_GAUSSIANCUBIC;
+        }
+    } else if (strncmp(name, "EAGL::MMM_", 10) == 0) {
+        if (strcmp(name, "EAGL::MMM_OFF") == 0) {
+            return MMM_OFF;
+        }
+        if (strcmp(name, "EAGL::MMM_NEAREST") == 0) {
+            return MMM_NEAREST;
+        }
+        if (strcmp(name, "EAGL::MMM_LINEAR") == 0) {
+            return MMM_LINEAR;
+        }
+    }
+    PrintMessage(0, "INTERNAL ERROR: Invalid TAR api function parameter '%s'\n", name);
+    return 0;
+}
+
+// An argument as a flag.
+inline bool StringToBool(const char* text) { return strcmp(text, "true") == 0; }
+
+// An argument as a hexadecimal number.
+inline unsigned int StringToHex(const char* text) {
+    unsigned int value;
+    sscanf(text, "%x", &value);
+    return value;
+}
+
+// Applies one of the texture settings common to every platform.
+inline void HandleDefaultTARProp(TAR& texture, const Property& property) {
+    if (property.Matches("SetClampMode", 1)) {
+        texture.SetClampMode((ClampMode)StringToCommonTAREnum(property.mArguments[0].mText));
+    } else if (property.Matches("SetFilterMode", 1)) {
+        texture.SetFilterMode((FilterMode)StringToCommonTAREnum(property.mArguments[0].mText));
+    } else if (property.Matches("SetMIPMAPLODBias", 1)) {
+        texture.SetMIPMAPLODBias(atof(property.mArguments[0].mText));
+    } else if (property.Matches("SetMIPMAPMode", 1)) {
+        texture.SetMIPMAPMode((MIPMAPMode)StringToCommonTAREnum(property.mArguments[0].mText));
+    }
+}
+
+// The GameCube's per-axis wrapping modes, by EAGL's names for them.
+inline int StringToPlatformTAREnum(const char* name) {
+    if (strncmp(name, "EAGL::GCCM_", 11) == 0) {
+        if (strcmp(name, "EAGL::GCCM_CLAMP") == 0) {
+            return GCCM_CLAMP;
+        }
+        if (strcmp(name, "EAGL::GCCM_WRAP") == 0) {
+            return GCCM_WRAP;
+        }
+        if (strcmp(name, "EAGL::GCCM_MIRROR") == 0) {
+            return GCCM_MIRROR;
+        }
+    }
+    PrintMessage(0, "INTERNAL ERROR: Invalid TAR value %s\n", name);
+    return 0;
+}
+
+// Builds the textures a loaded object asks for by name. The first one is found by its shape, set
+// up from the property list and then copied for each object that shares it.
+void* EAGLInternal::RuntimeAllocTARConstructor(const char* properties, DynamicLoader* loader,
+                                               int& count, bool& isUnique, const char*) {
+    PropertyParser parser(properties);
+    int numTextures = 1;
+    RuntimeTARSlot* textures = 0;
+    for (int i = 0; i < parser.mNumProperties; i++) {
+        const Property& property = parser.GetProperty(i);
+        if (property.Is("UID")) {
+            isUnique = true;
+        } else if (property.Is("SHAPENAME")) {
+            if (textures == 0) {
+                const char* id = property.mArguments[0].mText;
+                numTextures = atoi(property.mArguments[1].mText);
+                char name[] = "shape_\0\0\0\0\0";
+                name[6] = id[0];
+                name[7] = id[1];
+                name[8] = id[2];
+                name[9] = id[3];
+                name[10] = '\0';
+                bool found;
+                const SHAPE* shape = (const SHAPE*)DynamicLoader::gSymbolPool.Search(name, found);
+                if (!found) {
+                    void* address;
+                    loader->GetAddr(DynamicLoader::ShapeType, name, address);
+                    shape = (const SHAPE*)address;
+                }
+                if (shape == 0) {
+                    shape = (const SHAPE*)((const char*)&gDefaultTextureShapeFile +
+                                           gDefaultTextureShapeFile.tbl[0].offset);
+                }
+                textures = (RuntimeTARSlot*)EAGLMalloc(numTextures * sizeof(RuntimeTARSlot), 0);
+                new (&textures[0].mArchive) TAR(shape);
+                textures[0].mArchive.GetShape();
+            }
+        } else if (textures != 0) {
+            TAR& texture = textures[0].mArchive;
+            if (property.Matches("CLUTNAME", 1)) {
+                const SHAPE* clut = 0;
+                const char* id = property.mArguments[0].mText;
+                char name[] = "shape_\0\0\0\0\0";
+                name[6] = id[0];
+                name[7] = id[1];
+                name[8] = id[2];
+                name[9] = id[3];
+                name[10] = '\0';
+                bool found;
+                clut = (const SHAPE*)DynamicLoader::gSymbolPool.Search(name, found);
+                if (!found) {
+                    void* address;
+                    clut = 0;
+                    loader->GetAddr(DynamicLoader::ShapeType, name, address);
+                }
+                if (clut) {
+                    if (clut->type < GSH_CLUT_AL_88 || clut->type > GSH_CLUT_5A3)
+                        clut = SHAPE_clut(clut);
+                    if (clut)
+                        texture.SwapClut(clut);
+                }
+            } else if (property.HasPrefix("GCEXTOBJ")) {
+                if (property.Matches("GCEXTOBJ_SetLODBiasClamp", 1)) {
+                    texture.EXTENSION_OBJ.SetLODBiasClamp(
+                        StringToBool(property.mArguments[0].mText));
+                } else if (property.Matches("GCEXTOBJ_SetClampModeU", 1)) {
+                    texture.EXTENSION_OBJ.SetClampModeU(
+                        (GCClampMode)StringToPlatformTAREnum(property.mArguments[0].mText));
+                } else if (property.Matches("GCEXTOBJ_SetClampModeV", 1)) {
+                    texture.EXTENSION_OBJ.SetClampModeV(
+                        (GCClampMode)StringToPlatformTAREnum(property.mArguments[0].mText));
+                }
+            } else {
+                HandleDefaultTARProp(texture, property);
+            }
+        }
+    }
+    for (int j = 1; j < numTextures; j++)
+        new (&textures[j].mArchive) TAR(textures[0].mArchive);
+    count = numTextures;
+    return textures;
+}
+
+// Clamps or repeats each axis as the record says.
+inline void SetClampModes(TAR* texture, const TARRecord& record) {
+    if (record.mClampModeU == 0)
+        texture->EXTENSION_OBJ.SetClampModeU(GCCM_CLAMP);
+    else
+        texture->EXTENSION_OBJ.SetClampModeU(GCCM_WRAP);
+    if (record.mClampModeV == 0)
+        texture->EXTENSION_OBJ.SetClampModeV(GCCM_CLAMP);
+    else
+        texture->EXTENSION_OBJ.SetClampModeV(GCCM_WRAP);
+}
+
+// Builds a texture over the record a loaded object stores for it.
+void EAGLInternal::TARConstructor(void* object, DynamicLoader* loader, const char*) {
+    TARRecord record = *(TARRecord*)object;
+    char shapeName[24];
+    sprintf(shapeName, "shape_%.4s", ((TARRecord*)object)->mShapeName);
+    bool shapeFound;
+    const SHAPE* shape = (const SHAPE*)DynamicLoader::gSymbolPool.Search(shapeName, shapeFound);
+    if (!shapeFound) {
+        void* address = 0;
+        loader->GetAddr(DynamicLoader::ShapeType, shapeName, address);
+        shape = (const SHAPE*)address;
+    }
+
+    RuntimeTARSlot* slot = (RuntimeTARSlot*)object;
+    if (shape) {
+        new (&slot->mArchive) TAR(shape);
+    } else {
+        PrintMessage(11, "Shape %4.4s not found. Using dummy texture!\n", record.mShapeName);
+        new (&slot->mArchive) TAR((const SHAPE*)((const char*)&gDefaultTextureShapeFile +
+                                                 gDefaultTextureShapeFile.tbl[0].offset));
+    }
+    TAR* texture = &slot->mArchive;
+    SetClampModes(texture, record);
+
+    if (record.mHasClut) {
+        char clutName[24];
+        sprintf(clutName, "shape_%.4s", record.mClutName);
+        bool clutFound;
+        const SHAPE* clut = (const SHAPE*)DynamicLoader::gSymbolPool.Search(clutName, clutFound);
+        if (!clutFound) {
+            void* address = 0;
+            loader->GetAddr(DynamicLoader::ShapeType, clutName, address);
+            clut = (const SHAPE*)address;
+        }
+        if (clut) {
+            if (clut->type < GSH_CLUT_AL_88 || clut->type > GSH_CLUT_5A3)
+                clut = SHAPE_clut(clut);
+            if (clut)
+                texture->SwapClut(clut);
+        }
+    }
+}
 
 // Initializes the GX texture and uses the default image when the archive is empty.
 int TARExtension::InitFromShape(const SHAPE* shape) {
@@ -91,14 +317,14 @@ int TARExtension::InitFromShape(const SHAPE* shape) {
 // Applies the render context's sampler overrides to this archive's GX texture.
 void TARExtension::SetTextureLODStates() {
     GXTexFilter minFilter = GX_LINEAR;
-    RenderContext* context = Device::GetCurrentDevice()->GetCurrentRenderContext();
+    RenderContext* context = Device::Get()->GetCurrentRenderContext();
     int maxLod = mMipmapLevels - 1;
     if (maxLod != 0) {
         minFilter = GX_LIN_MIP_NEAR;
     }
 
     MipMapModeOverride mipOverride;
-    context->EXTENSION_OBJ.GetOverrideMipMapMode(mipOverride);
+    context->EXTENSION_OBJ.GetMipMapModeOverride(mipOverride);
     MIPMAPMode mipMode;
     if (mipOverride != MMMO_NOOVERRIDE)
         mipMode = (MIPMAPMode)mipOverride;
@@ -122,8 +348,8 @@ void TARExtension::SetTextureLODStates() {
 
     FilterModeOverride filterOverride;
     float biasOverride;
-    context->EXTENSION_OBJ.GetOverrideFilterMode(filterOverride);
-    context->EXTENSION_OBJ.GetOverrideMipmapLODBias(biasOverride);
+    context->EXTENSION_OBJ.GetFilterModeOverride(filterOverride);
+    context->EXTENSION_OBJ.GetMipmapLODBiasOverride(biasOverride);
     int filter = mFilterMode;
     float lodBias = mLODBias;
     switch (filterOverride) {
@@ -143,7 +369,7 @@ void TARExtension::SetTextureLODStates() {
 
     AnisotropyOverride anisoOverride;
     GXAnisotropy maxAniso = GX_ANISO_4;
-    context->EXTENSION_OBJ.GetOverrideMaxAniso(anisoOverride);
+    context->EXTENSION_OBJ.GetMaxAnisotropyOverride(anisoOverride);
     switch (anisoOverride) {
     case AO_ANISO_1:
         maxAniso = GX_ANISO_1;
@@ -216,7 +442,7 @@ void TAR::Use() {
 }
 
 // The source shape associated with this archive.
-const SHAPE* TAR::GetShape() {
+const SHAPE* TAR::GetShape() const {
     return EXTENSION_OBJ.mpShape;
 }
 
@@ -276,7 +502,7 @@ void TARExtension::Use(GXTexMapID map, unsigned int tlut) {
 }
 
 // Sets whether GX clamps the texture's mipmap LOD bias.
-void TARExtension::SetLODBiasClamp(unsigned char enabled) {
+void TARExtension::SetLODBiasClamp(bool enabled) {
     mLODBiasClamp = enabled;
 }
 
@@ -314,7 +540,7 @@ bool TAR::SetMIPMAPMode(MIPMAPMode mode) {
 }
 
 // Replaces the palette associated with the archive.
-bool TAR::SetClut(const SHAPE* shape) {
+bool TAR::SwapClut(const SHAPE* shape) {
     return EXTENSION_OBJ.SetClut(shape);
 }
 
@@ -354,7 +580,7 @@ bool TARExtension::SetClut(const SHAPE* shape) {
 }
 
 // Enables the number of texture coordinate generators used by the pass.
-void TARExtension::SetNumTexGens(unsigned int count) {
+void TARExtension::SetNumTexGens(int count) {
     gNumTexGens = count;
     GXSetNumTexGens(count);
 }

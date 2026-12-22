@@ -7,14 +7,17 @@
 // is unresolved, and only the fields used by the setup and comparison are modeled.
 class cActionGoalUnk2 : public cMovementRequest {
 public:
-    void SetActionKey(unsigned int key);
-    bool HasSameActionKey(const cActionGoalUnk2& other);
     void Reset();
+    int Update(cPlayer* player);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
+    bool HasSameGoal(const cActionGoalUnk2& other);
     void SetUnk50(int value);
     void Unk80287E0C(int value, const COORD3& point);
+    bool IsUnk4CSet() const { return mUnk4C == 1; }
 
 private:
-    unsigned int mKey;   // 0x48: key used to identify equivalent action requests
+    unsigned int mKey;    // 0x48: which pose to stand in, by number; 0 after reset
     int mUnk4C;           // 0x4C: -1 when the goal is prepared
     int mUnk50;           // 0x50: value supplied by fielding setup, initially -1
     COORD3 mPoint;        // 0x54: point supplied by fielding setup

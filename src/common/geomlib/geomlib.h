@@ -83,7 +83,7 @@ public:
         result->mUnk1C = 0;
         result->mMaterialA = 0;
         result->mMaterialB = 0;
-        ((GeomIntersectionRecord*)result)->mUnk88 = GEOM_UNSET;
+        ((GeomIntersectionRecord*)result)->Depth() = GEOM_UNSET;
         return (GeomIntersectionRecord*)result;
     }
 
@@ -172,6 +172,14 @@ GeomIntersection* ObbToObb(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ObbToCone(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ConeToObb(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ConeToCone(Geom* a, Geom* b, GeomIntersectionList* results);
+
+// The parts of a test that have functions of their own.
+// Where a ray meets a cone's side, as if the cone had no ends (raytocone.cpp).
+GeomIntersection* RayToConeSide(Geom* a, Geom* b, GeomIntersectionList* results);
+// Where a thin ray from start along dir meets a sphere (findintersection.cpp).
+bool IntersectRaySphere(const COORD4* start, const COORD4* dir, const COORD4* center, float radius,
+                        COORD4* out, float* t);
+
 // Copies a material (0 the default, 1 glass, 2 rubber) into *material.
 void GeomGetMaterial(GeomMaterial* material, int index);
 

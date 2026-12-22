@@ -7,6 +7,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
+#include "common/database/ingamedata/backend.h"
 
 extern "C" {
 int fn_801B5298(cSubstitutionMgr* manager, cPlayer* player);
@@ -22,10 +23,6 @@ cPlayer* fn_801B1DD8(cOffSubstitutionMgr* manager, cPlayer* player, int reason, 
 bool fn_801B350C(cSubstitutionMgr* manager, cPlayer* candidate, cPlayer* player, bool alternateScore);
 int fn_801B13D0(cOffSubstitutionMgr* manager, cPlayer* player, cPlayer* replacement, int reason);
 int fn_801B5FC4(cSubstitutionMgr* manager, int side);
-int fn_8006BE18(cSceneUnk6F8* setup);
-int fn_80076644(int position, int primaryPosition, int secondaryPosition);
-int fn_80097450(cSceneTeam* team, int rosterId);
-int fn_800974B8(cSceneTeam* team, int rosterId);
 void fn_801B185C(cOffSubstitutionMgr* manager);
 void fn_801B1FE8(cOffSubstitutionMgr* manager);
 void fn_801AE180(cDefSubstitutionMgr* manager, cPlayer* pitcher, int position);
@@ -58,8 +55,8 @@ void cSubstitutionMgr::Init() {
     ResetLineupChanges();
 }
 
-// Substitutions are made at the manager's game events; the regular update has no work.
-void cSubstitutionMgr::Update() {}
+// Nothing to do when the game is entered: substitutions are made at the manager's game events.
+void cSubstitutionMgr::EnterGame() {}
 
 // Neither substitution role has additional work after the manager advances the runners.
 void cSubstitutionMgr::UpdateForPlay() {}
@@ -72,8 +69,8 @@ void cSubstitutionMgr::ResetLineupChanges() {
 // Clears each team's pending changes over its active batting order.
 void cSubstitutionMgr::ClearLineupChanges() {
     for (int side = 0; side < 2; ++side) {
-        cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
-        for (unsigned int slot = 0; slot < team.mBattingOrder.mCount; ++slot)
+        cInGameTeam& team = mScene->mBackend->mGame.mState->mTeams[side];
+        for (unsigned int slot = 0; slot < team.mLineup.mOrder.mCount; ++slot)
             mLineupChanges[side][slot] = 0;
     }
 }
@@ -84,7 +81,7 @@ cPlayer* cSubstitutionMgr::GetPendingLineupPlayer(int side, int slot) {
     int resolvedSide = side;
     if (side > 2) {
         int battingSide = 0;
-        if (scene->mUnk6F8->mRoster->mState.mBattingSide != 0)
+        if (scene->mBackend->mGame.mState->mState.mBattingSide != 0)
             battingSide = 1;
         resolvedSide = battingSide;
         if (side != 3)
@@ -99,7 +96,7 @@ void cSubstitutionMgr::SetPendingLineupPlayer(int side, int slot, cPlayer* playe
     cScene* scene = mScene;
     if (side > 2) {
         int battingSide = 0;
-        if (scene->mUnk6F8->mRoster->mState.mBattingSide)
+        if (scene->mBackend->mGame.mState->mState.mBattingSide)
             battingSide = 1;
         int resolvedSide = battingSide;
         if (side != 3)
@@ -115,8 +112,8 @@ void cSubstitutionMgr::SetPendingLineupPlayer(int side, int slot, cPlayer* playe
 int cSubstitutionMgr::FindPendingLineupSlot(cPlayer* player) {
     if (player) {
         int side = player->mInt708;
-        cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
-        for (unsigned int slot = 0; slot < team.mBattingOrder.mCount; ++slot) {
+        cInGameTeam& team = mScene->mBackend->mGame.mState->mTeams[side];
+        for (unsigned int slot = 0; slot < team.mLineup.mOrder.mCount; ++slot) {
             if (GetPendingLineupPlayer(side, slot) == player)
                 return slot;
         }
@@ -128,21 +125,21 @@ int cSubstitutionMgr::FindPendingLineupSlot(cPlayer* player) {
 bool cSubstitutionMgr::HasPitcherFlag(cPlayer* player) {
     if (player == 0)
         return false;
-    return player->mFlag44_0;
+    return player->mIsPitching;
 }
 
-// Finds the player in the indexed team list at +0x50.
+// Whether the player is his club's closer.
 int cSubstitutionMgr::IsInTeamRosterList50(cPlayer* player) {
     if (!player)
         return 0;
-    return fn_800974B8(&mScene->mUnk6F8->mRoster->mTeams[player->mInt708], player->mInt704);
+    return mScene->mBackend->mGame.mState->mTeams[player->mInt708].IsCloser(player->mInt704);
 }
 
-// Finds the player in the indexed team list at +0x3C.
+// Whether the player sets up his club's closer.
 int cSubstitutionMgr::IsInTeamRosterList3C(cPlayer* player) {
     if (!player)
         return 0;
-    return fn_80097450(&mScene->mUnk6F8->mRoster->mTeams[player->mInt708], player->mInt704);
+    return mScene->mBackend->mGame.mState->mTeams[player->mInt708].IsSetupMan(player->mInt704);
 }
 
 // Accepts the requested position if either recorded player position qualifies.
@@ -238,10 +235,11 @@ void cOffSubstitutionMgr::Restart() {
 // Runs the offensive check when the batting order advances to a new position.
 void cOffSubstitutionMgr::CheckBattingOrderChange() {
     int side = 0;
-    cSceneRoster* roster = mScene->mUnk6F8->mRoster;
+    cInGameState* roster = mScene->mBackend->mGame.mState;
     if (roster->mState.mBattingSide)
         side = 1;
-    int position = (unsigned char)roster->mTeams[side].mBattingOrder.mPosition;
+    cInGameTeam& team = roster->mTeams[side];
+    int position = (unsigned char)team.mLineup.mOrder.GetPosition();
     if (GetLineupPosition(side) != position) {
         SetLineupPosition(side, position);
         if (CanCheckOffensiveSubstitutions() == 1)
@@ -253,7 +251,7 @@ void cOffSubstitutionMgr::CheckBattingOrderChange() {
 void cOffSubstitutionMgr::ResetForPlay() {
     if (CanCheckOffensiveSubstitutions() == 1) {
         int side = 0;
-        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+        if (mScene->mBackend->mGame.mState->mState.mBattingSide)
             side = 1;
         fn_801B25E4(this, side);
     }
@@ -270,7 +268,7 @@ void cOffSubstitutionMgr::PrepareForNextPitch() {
 void cOffSubstitutionMgr::FinishPlay() {
     if (CanCheckOffensiveSubstitutions() == 1) {
         int side = 0;
-        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+        if (mScene->mBackend->mGame.mState->mState.mBattingSide)
             side = 1;
         fn_801B25E4(this, side);
     }
@@ -278,9 +276,9 @@ void cOffSubstitutionMgr::FinishPlay() {
 
 // Applies the batting team's pending changes while play can continue.
 void cOffSubstitutionMgr::ApplyBattingSideLineupChanges() {
-    if (fn_8006BE18(mScene->mUnk6F8) == 0) {
+    if (mScene->mBackend->IsGameOver() == 0) {
         int side = 0;
-        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+        if (mScene->mBackend->mGame.mState->mState.mBattingSide)
             side = 1;
         fn_801B445C(this, side);
     }
@@ -329,7 +327,7 @@ int cOffSubstitutionMgr::GetOffensiveReplacementReason(cPlayer* player) {
 // Applies the scene's offensive substitution gate for the batting team.
 bool cOffSubstitutionMgr::CanCheckOffensiveSubstitutions() {
     int side = 0;
-    if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+    if (mScene->mBackend->mGame.mState->mState.mBattingSide)
         side = 1;
     return fn_801A7130(mScene, side) != 0;
 }
@@ -360,20 +358,20 @@ cPlayer* cSubstitutionMgr::ChooseOtherPlayer(cPlayer* recommended, cPlayer* firs
 
 // Counts the scheduled innings after the current one for substitution decisions.
 int cSubstitutionMgr::GetScheduledInningsRemaining() {
-    const SceneGameOptions* options = mScene->mUnk6F8->mGameOptions;
-    const cSceneRoster* roster = mScene->mUnk6F8->mRoster;
+    const cGameSettings* options = mScene->mBackend->mSettings;
+    const cInGameState* roster = mScene->mBackend->mGame.mState;
     int lastInning = options->mInningLimit - 1;
     return lastInning - roster->mState.mInning;
 }
 
 // Selects the team that is on defense for the substitution decision.
 int cSubstitutionMgr::GetFieldingSide() {
-    return mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    return mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
 }
 
 // Supplies the current outs when comparing substitution candidates.
 unsigned char cSubstitutionMgr::GetOuts() {
-    return mScene->mUnk6F8->mRoster->mState.mOuts;
+    return mScene->mBackend->mGame.mState->mState.mOuts;
 }
 
 // Clears the active candidates but keeps the priority used to build the list.

@@ -19,9 +19,9 @@ using namespace EAGLUtil;
 
 // Releases the target first, then the texture and the geometry backing its views.
 SphereMapManager::~SphereMapManager() {
-    if (Device::GetCurrentDevice()) {
+    if (Device::Get()) {
         if (mTextureContext) {
-            Device::GetCurrentDevice()->DeleteTextureRenderContext(mTextureContext);
+            Device::Get()->DeleteTextureRenderContext(mTextureContext);
             mTextureContext = 0;
             if (mViews) {
                 EAGLInternal::EAGLFree(mViews, mViewCount * sizeof(*mViews));
@@ -145,7 +145,7 @@ void SphereMapManager::GetUVOffset(int view, float& u, float& v) const {
 // Sets the scaled viewing transform on each allocated viewport.
 void SphereMapManager::SetViewMatrix(MATRIX4& matrix) {
     EAGL::Transform transform;
-    transform.SetMatrix(matrix);
+    transform.BuildMatrix(&matrix);
     transform.AppendScale(mViewScale, mViewScale, mViewScale, 1.0f);
     for (int i = 0; i < mViewCount; ++i) {
         if (mViews[i] != 0)

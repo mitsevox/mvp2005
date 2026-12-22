@@ -1,11 +1,10 @@
 // exception_all.cpp: the platform folder as EA built it, one translation unit that includes each of
-// its source files in turn: the start-up and game loop, colours, base positions, the link map
-// reader and the crash handler. The name is ours. Of EA's files only ddtrap.cpp is known.
+// its source files in turn: the game loop, debug tools, start-up, colours, base positions, the link
+// map reader and the crash handler. The name is ours. Of EA's files only ddtrap.cpp is known.
 #include "common/ai/player/player.h"
-#include "common/animation/animactor.h"
-#include "common/animation/animclientpool.h"
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/clamp.h"
 #include "gc/exception/basepositions.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/mapfile.h"
@@ -15,69 +14,14 @@
 #include <dolphin/os/OSThread.h>
 #include <string.h>
 
-#define CLAMP(value, low, high) ((value) > (high) ? (high) : ((value) < (low) ? (low) : (value)))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// Stores an incoming client in the first available slot.
-void cAnimClientPool::Add(cAnimClient* client)
-{
-    if (client) {
-        for (int index = 0; index < 3; ++index) {
-            if (!mClients[index]) {
-                mClients[index] = client;
-                return;
-            }
-        }
-    }
-}
-
-// Destroys owned clients and makes their slots available again.
-void cAnimClientPool::Clear()
-{
-    for (int index = 0; index < 3; ++index) {
-        if (mClients[index]) {
-            delete mClients[index];
-            mClients[index] = 0;
-        }
-    }
-}
-
-// Counts the slots holding an owned client.
-int cAnimClientPool::Count() const
-{
-    int count = 0;
-    for (int index = 0; index < 3; ++index) {
-        if (mClients[index]) {
-            ++count;
-        }
-    }
-    return count;
-}
-
-extern "C" unsigned int fn_8014849C();
-extern unsigned int lbl_8068B5DC[3];
-extern unsigned int lbl_8068B5E8[3];
-extern float lbl_8068B5F4;
-
-// Records the first tick of a measured interval.
-extern "C" void MarkIntervalStart(int index)
-{
-    lbl_8068B5DC[index] = fn_8014849C();
-}
-
-// Records the last tick of a measured interval.
-extern "C" void MarkIntervalEnd(int index)
-{
-    lbl_8068B5E8[index] = fn_8014849C();
-}
-
-// Reports the unsigned tick difference in the configured timing units.
-extern "C" float ReadElapsedInterval(int index)
-{
-    unsigned int elapsed = lbl_8068B5E8[index] - lbl_8068B5DC[index];
-    float cycles = elapsed;
-    return cycles / lbl_8068B5F4;
-}
+#include "gc/exception/beastglobals.cpp"
+#include "gc/exception/gameloop.cpp"
+#include "gc/exception/bigfilesizes.cpp"
+#include "gc/exception/stadiumcapture.cpp"
+#include "gc/exception/framerategraph.cpp"
+#include "gc/exception/main.cpp"
 
 extern const unsigned int lbl_805C5F90[6];
 
@@ -275,6 +219,8 @@ unsigned int cFloatColor::PackBgra() const
     packed.bytes.fourth = (int)(mColor.w * scale);
     return packed.word;
 }
+
+#include "gc/exception/positioniterator.cpp"
 
 // The runner slot for a base: 10, 11 and 12 for first, second and third, 18 for home and 9, the
 // batter, for no base.

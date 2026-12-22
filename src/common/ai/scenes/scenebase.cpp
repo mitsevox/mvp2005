@@ -4,11 +4,11 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
+#include "gc/exception/gameloop.h"
 
 #include <string.h>
 
 extern "C" void UnregisterAnimOwner(cAnimClient* client);
-extern "C" void fn_803296AC();
 
 // The controller that moves the replay's clock with its stick, or -1.
 extern int lbl_80620418;
@@ -16,19 +16,12 @@ extern int lbl_80620418;
 extern float lbl_8061CA1C;
 extern float lbl_8061CA20;
 // Whether the main layer's clock is under the replay's control.
-extern int lbl_80620298;
-
-// The main loop's record of how long recent frames took.
-struct cFrameTimes {
-    float mTimes[6];
-    float mUnk18[2];
-};
-extern cFrameTimes lbl_8068B4CC;
+extern int gReplayActive;
 
 // Replaces the main loop's record.
-static inline void SetFrameTimes(const cFrameTimes& times)
+static inline void SetFrameRates(const cFrameRates& rates)
 {
-    lbl_8068B4CC = times;
+    gFrameRates = rates;
 }
 
 // The layers are made by the scene that derives from this one.
@@ -102,7 +95,7 @@ void cSceneBase::UpdateLayers()
         cPresentationView* layer = GetLayer(i);
         if (layer) {
             if (i == kMainLayer) {
-                if (lbl_80620298) {
+                if (gReplayActive) {
                     float time = ScrubReplayTime(layer);
                     layer->SetTime(time);
                 } else {
@@ -122,7 +115,7 @@ float cSceneBase::GetTime()
 
 void cSceneBase::SetTime(float time)
 {
-    if (!lbl_80620860)
+    if (!gFastForward)
         GetLayer(kMainLayer)->SetTime(time);
 }
 
@@ -152,5 +145,5 @@ void cSceneBase::AdvanceFrame()
     ++mFrameCount;
     if (mFrameCount > mLastFrame)
         mLastFrame = mFrameCount;
-    SetFrameTimes(lbl_8068B4CC);
+    SetFrameRates(gFrameRates);
 }

@@ -20,6 +20,16 @@ add_relocations:
   type: l
   target: lbl_8061EC28
   addend: -3
+# Two loads of the -0.5 at 0x805DD548 in GetSpot__10cCatchGoaliUiii: the low halves sit after a
+# branch, so dtk leaves these two high halves as plain numbers.
+- source: .text:0x80287474
+  type: ha
+  target: lbl_805DD548
+  addend: 0
+- source: .text:0x802874E8
+  type: ha
+  target: lbl_805DD548
+  addend: 0
 # The entry code clears .sbss up to its end (0x806EFC40, where .sdata2 starts). dtk names the low
 # half after the CodeWarrior linker symbol _stack_end, which SN's link script does not define.
 - source: .init:0x80003160
@@ -30,6 +40,11 @@ add_relocations:
 - source: .text:0x803D80BC
   type: ha
   target: _Q212EAGLInternal13DevicePrivate.gpCurrentContext
+# SetLeadTarget loads the high half of the 1.6 at lbl_805DB1B4 in two branches that share one load of
+# the low half; dtk follows only the second.
+- source: .text:0x8025E34C
+  type: ha
+  target: lbl_805DB1B4
 # The practice pitch state sets lbl_8068BD78 in two switch cases that load its high half and jump to
 # a shared store; dtk follows only the case that falls into the store.
 - source: .text:0x8019E8A4
@@ -38,6 +53,22 @@ add_relocations:
 - source: .text:0x8019E8B0
   type: ha
   target: lbl_8068BD78
+# Two scouting reports pick a coach by level. Each branch loads the high half of lbl_8061930C and the
+# branches meet at the load through it; dtk follows only the branch that falls into the load.
+- source: .text:0x8058B7E0
+  type: ha
+  target: lbl_8061930C
+- source: .text:0x8058B998
+  type: ha
+  target: lbl_8061930C
+# One function builds a list of players in each of two branches, and the branches share the end that
+# puts the list's vtable back. dtk loses the high half that each branch loaded.
+- source: .text:0x80589588
+  type: ha
+  target: _vt.t9cPickList1Zi
+- source: .text:0x805896EC
+  type: ha
+  target: _vt.t9cPickList1Zi
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

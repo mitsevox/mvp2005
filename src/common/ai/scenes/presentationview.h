@@ -6,9 +6,12 @@
 #ifndef PRESENTATIONVIEW_H
 #define PRESENTATIONVIEW_H
 
+class cCameraView;
 class cPresentationCamera;
 class cScene;
 class cScriptPlayback;
+
+extern "C" void fn_803296AC();
 
 namespace EAGL { class ViewPort; }
 
@@ -28,6 +31,14 @@ public:
         return mReplay || !mTimeSource ? mTime : mTimeSource->GetTime();
     }
 
+    // Switches the layer between the live game and a replay.
+    void SetReplay(int replay)
+    {
+        if (mReplay != replay)
+            fn_803296AC();
+        mReplay = replay;
+    }
+
     // Places the layer's clock.
     void SetTime(float time) { mTime = time; }
     // Sets how far the clock moves each frame, in seconds.
@@ -36,7 +47,8 @@ public:
     char mPad00[4];                // 0x00 the class's virtual table pointer
     int mVisible;                  // 0x04 whether the layer is drawn
     EAGL::ViewPort* mViewPort;     // 0x08 the renderer's viewport
-    char mPad0C[0x10];             // 0x0C layout unknown
+    cCameraView* mCameraView;      // 0x0C where the layer is seen from
+    char mPad10[0xC];              // 0x10 layout unknown
     cScene* mScene;                // 0x1C the scene the layer shows
     char mPad20[0x1C];             // 0x20 layout unknown
     cPresentationCamera* mCamera;  // 0x3C camera for this layer

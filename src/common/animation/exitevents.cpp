@@ -3,7 +3,7 @@
 // and their inline methods at 0x802AC578 through 0x802AC6B4. The warp end, ball drop
 // and late entry use the same marker interface. Their placement here is provisional,
 // as are the source path and extent within animation_all.
-#include "common/animation/exitevents.h"
+#include "common/animation/animationmarkers.h"
 
 // Registers the standing exit's type with the tuning system.
 cLeaveToStand::cLeaveToStand() : cAnimationMarker(TYPE_ID) {
@@ -176,7 +176,6 @@ void cAudioTrigger::Dispatch(cWarpObject* target, cLibNode* listener, float, flo
 
 extern const char lbl_805DE904[];
 extern const char lbl_805DC180[];
-extern const char lbl_805DC07C[];
 
 // Registers this marker's type with the animation tuning system.
 cChangeActionState::cChangeActionState() : cAnimationMarker(lbl_8068D5E0), mActionState(1)
@@ -201,12 +200,6 @@ void cChangeActionState::Dispatch(cWarpObject* target, cLibNode* listener, float
     fn_8037893C(target, MARKER_KIND, this, mActionState, listener);
 }
 
-// Supplies the name used to identify the tuning record.
-const char* cChangeActionState::ClassName()
-{
-    return "cChangeActionState";
-}
-
 // Registers this marker's type with the animation tuning system.
 cCollisionSyncPoint::cCollisionSyncPoint() : cAnimationMarker(TYPE_ID)
 {
@@ -216,12 +209,6 @@ cCollisionSyncPoint::cCollisionSyncPoint() : cAnimationMarker(TYPE_ID)
 cTunables* cCollisionSyncPoint::Create()
 {
     return new (gMainHeap) cCollisionSyncPoint;
-}
-
-// Supplies the name used to identify the tuning record.
-const char* cCollisionSyncPoint::ClassName()
-{
-    return lbl_805DC07C;
 }
 
 // Registers this marker's type with the animation tuning system.
@@ -235,8 +222,3 @@ cTunables* cBeginWarp::Create()
     return new (gMainHeap) cBeginWarp;
 }
 
-// Supplies the name used to identify the tuning record.
-const char* cBeginWarp::ClassName()
-{
-    return "cBeginWarp";
-}

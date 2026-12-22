@@ -1,0 +1,60 @@
+#include "common/frontend/screens/feoptions.h"
+
+#include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+
+// Starts with nothing looked up or chosen.
+cFEOptions::cFEOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
+                       int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
+    mCell = 0;
+}
+
+// Has nothing of its own to give back.
+cFEOptions::~cFEOptions() {}
+
+// The navigation bar offers the back button and the accept button.
+void cFEOptions::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack();
+    navBar->AddAccept();
+    mCell = Get("CELL", true)->AsGridGroup();
+}
+
+// Has nothing of its own to do each frame.
+void cFEOptions::Update() {
+    cFEMenuScreen::Update();
+}
+
+// Moves up in the menu.
+bool cFEOptions::OnUp(int pad) {
+    mCell->OnUp();
+    return true;
+}
+
+// Up was let go: the menu stops scrolling.
+bool cFEOptions::OnUpReleased(int pad) {
+    mCell->OnUpReleased();
+    return true;
+}
+
+// Moves down in the menu.
+bool cFEOptions::OnDown(int pad) {
+    mCell->OnDown();
+    return true;
+}
+
+// Down was let go: the menu stops scrolling.
+bool cFEOptions::OnDownReleased(int pad) {
+    mCell->OnDownReleased();
+    return true;
+}
+
+// The pointer picks what is lit: goes on to the next screen.
+bool cFEOptions::OnPointer(cFEElement* element, int row, int column, int value) {
+    cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}

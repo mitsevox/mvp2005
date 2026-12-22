@@ -23,13 +23,13 @@ public:
     float x, y, z, w;
 };
 
+// The turn by angle around an axis.
+cQuat QuatFromAxisAngle(const COORD3& axis, float angle);
+
 // The identity rotation (0, 0, 0, 1), filled in at startup.
 extern cQuat gIdentityQuat;
 // The zero quaternion (all four 0), filled in at startup.
 extern cQuat gZeroQuat;
-
-// The zero 2-component vector.
-extern const COORD2 gZeroCoord2;
 
 // An object placed in the world. Code saves and blends its placement through word streams, the
 // recorded poses an animated actor plays back (animactor.h).
@@ -50,10 +50,38 @@ public:
         mPosition = position;
     }
     const COORD3& GetPosition() const { return mPosition; }
+    // The spot on the ground below the object.
+    COORD3 GetGroundPosition() const {
+        COORD3 position = mPosition;
+        position.y = 0.0f;
+        return position;
+    }
+
+    // Turns the object by three angles, in radians.
+    void SetAngles(float x, float y, float z) {
+        mMatrixValid = 0;
+        mUseQuat = 0;
+        mAngles.x = x;
+        mAngles.y = y;
+        mAngles.z = z;
+    }
+
+    // Turns the object to a rotation, which it then holds as a quaternion.
+    void SetQuat(const cQuat& quat) {
+        mMatrixValid = 0;
+        mUseQuat = 1;
+        mQuat = quat;
+    }
 
     void SetScale(const COORD3& scale) {
         mMatrixValid = 0;
         mScale = scale;
+    }
+    void SetScale(float x, float y, float z) {
+        mMatrixValid = 0;
+        mScale.x = x;
+        mScale.y = y;
+        mScale.z = z;
     }
 
     // Builds the transform when its position, rotation or scale has changed.

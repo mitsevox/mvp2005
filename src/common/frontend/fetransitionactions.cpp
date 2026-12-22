@@ -4,19 +4,17 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/backend.h"
 #include "common/frontend/fechoices.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/femovieplayer.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/festatemachine.h"
+#include "unk/audio.h"
 
 #include <string.h>
 
-// The game's sound player and the movie player behind the menus.
-extern "C" void* fn_8001BC4C();
-extern "C" void fn_8001BDAC(void* player, int sound);
-extern "C" void* fn_800B8144();
-extern "C" void fn_800B82D0(void* player, int movie, int immediate);
 // Two steps of putting the default database in place.
 extern "C" void fn_8007295C(cDatabaseTableManager* manager);
 extern "C" void fn_800766B8(cDatabaseTableManager* manager, int);
@@ -100,23 +98,6 @@ static const char* sActionChoices = FE_ACTIONS(FE_CHOICE_TEXT);
 static const char* sActionNames[] = { FE_ACTIONS(FE_CHOICE_NAME) };
 static const int sActions[] = { FE_ACTIONS(FE_CHOICE_VALUE) };
 
-#define FE_STAMP_FLAGS(CHOICE)                    \
-    CHOICE(SET_TO_DEFAULTS, 1 << 0)               \
-    CHOICE(ALLOW_TEAM_CHANGE, 1 << 1)             \
-    CHOICE(DISALLOW_TEAM_CHANGE, 1 << 2)          \
-    CHOICE(DISABLE_RIGHTBAR, 1 << 3)              \
-    CHOICE(ALLOW_GOING_BACK, 1 << 4)              \
-    CHOICE(DISALLOW_GOING_BACK, 1 << 5)           \
-    CHOICE(DISALLOW_LINEUP_CHANGE, 1 << 6)        \
-    CHOICE(CHECK_IF_TRANSACTIONS_ALLOWED, 1 << 7) \
-    CHOICE(LOCAL_ONLY, 1 << 8)                    \
-    CHOICE(SAVE_TO_DB_ON_ACCEPT, 1 << 9)          \
-    CHOICE(DO_NOT_RETRIEVE_FROM_DB, 1 << 10)      \
-    CHOICE(UPDATE_BACKEND, 1 << 11)               \
-    CHOICE(USE_EMPTY_STATE, 1 << 12)              \
-    CHOICE(IS_IN_DAILY_LOOP, 1 << 13)             \
-    CHOICE(IS_IN_APT, 1 << 14)
-
 static const char* sStampFlagChoices = FE_STAMP_FLAGS(FE_CHOICE_TEXT);
 static const char* sStampFlagNames[] = { FE_STAMP_FLAGS(FE_CHOICE_NAME) };
 static const int sStampFlags[] = { FE_STAMP_FLAGS(FE_CHOICE_VALUE) };
@@ -157,8 +138,8 @@ void cFESetGameMode::Perform(const cFEExit&)
     if (IsSet()) {
         int mode = mMode;
         fn_8007FDD4(lbl_8061930C, mode);
-        fn_80086DFC(lbl_806192E0->mCurrent->mSettings, mode);
-        fn_80086DFC(lbl_806192E0->mMenu->mSettings, mode);
+        fn_80086DFC(lbl_806192E0->mGames[0]->mSettings, mode);
+        fn_80086DFC(lbl_806192E0->mGames[1]->mSettings, mode);
         cFESettings::Get()->mData.SetToDefaults();
     }
 }
@@ -267,7 +248,7 @@ bool cFEChangeSoundFX::IsSet() const
 void cFEChangeSoundFX::Perform(const cFEExit& exit)
 {
     if (exit.mQuiet == 0)
-        fn_8001BDAC(fn_8001BC4C(), mSound);
+        FrontendAudio::Get()->Play(mSound);
 }
 
 // The switch, then the name of a sound.
@@ -307,7 +288,7 @@ bool cFEChangeMovie::IsSet() const
 void cFEChangeMovie::Perform(const cFEExit&)
 {
     if (IsSet())
-        fn_800B82D0(fn_800B8144(), mMovie, 0);
+        cFEMoviePlayer::Get()->Play(mMovie, 0);
 }
 
 // The movie's name, then whether it loops.

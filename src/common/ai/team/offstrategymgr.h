@@ -129,13 +129,16 @@ class cOffStrategyMgr : public cTeamAI {
 public:
     cOffStrategyMgr(cAIManager* manager, cScene* scene);
     virtual ~cOffStrategyMgr();
-    virtual void Update();
+    virtual void EnterGame();
 
     void Init();
     void ResetForPlay();
     void OnNextPitch();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallPutInPlay();
+
+    // Drops the play the offense had on.
+    void ClearStrategy() { mStrategy = 0; }
 
     // A pending strategy and a cleared strategy have no active flags.
     bool HasStrategyFlag(int flag) const {

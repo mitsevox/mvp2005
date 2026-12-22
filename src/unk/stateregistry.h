@@ -37,9 +37,12 @@ public:
     void Activate(cRegistryState* state);
     void Select(int id);
     void Clear();
+    int GetCurrentID() const { return mCurrent->mId; }
     // Whether a scene's current state is one where no pitch can be thrown: the set-up and the wrap-up
     // steps of a play, a half inning, a game or a practice. The numbers are eSceneState's.
     int IsBetweenPlays();
+    // The id of the state receiving updates.
+    int GetCurrentId() { return mCurrent->mId; }
 
 private:
     cRegistryState* mHead;

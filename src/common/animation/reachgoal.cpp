@@ -13,7 +13,7 @@ void cMoveGoal::RollReach(cPlayer*, cScene* scene) {
     if ((mFlags & 0x00010000) == 0) {
         cChooseContext* holder = scene->mBall->mAttachedPlayer;
         if (holder) {
-            float threshold = 0.8f + holder->GetPlayer()->mFloat68 * 0.18f;
+            float threshold = 0.8f + holder->GetPlayer()->mFielding * 0.18f;
             cRandomGenerator* random = GetMovementRequestScene(this)->mRandom;
             float range = 1.0f;
 #line 1361 "C:/mvp2004/source/common/animation/goals/reachgoal.cpp"
@@ -95,8 +95,3 @@ int cMoveGoal::UpdateReachMovement(cPlayer* player, int preserveSelection) {
     return status;
 }
 
-// Gets the scene of the player that owns this movement request.
-extern "C" cScene* GetMovementRequestScene(cMovementRequest* request)
-{
-    return request->mAction->mOwner->mScene;
-}

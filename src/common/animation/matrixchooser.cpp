@@ -3,6 +3,8 @@
 // the end of the object (0x802AC7E8). EA's file for it is not known.
 #include "common/animation/matrixchooser.h"
 #include "common/ai/batter/batterai.h"
+#include "common/animation/animationmarkers.h"
+#include "common/clamp.h"
 #include "gamelib/animlib/animgraph.h"
 #include "gamelib/animlib/animinfo.h"
 #include "realcore/realmath.h"
@@ -13,20 +15,6 @@
 
 extern signed char lbl_806EF9C7;    // the hips node
 extern signed char lbl_806EF9CB;    // the right foot node
-
-// The class hashes of two events an animation can hold.
-enum {
-    kCatchBallEvent = 0x971949A6,
-    kTouchBaseEvent = 0x8BF0ACA6
-};
-
-#define CLAMP(value, low, high) ((value) > (high) ? (high) : (value) < (low) ? (low) : (value))
-
-// Where one node is at a time in the animation.
-static inline void GetNodePosition(cAnimation* animation, cChooseContext* context, int node,
-                                   COORD3* position, float time) {
-    animation->GetNodePositions(context, 1, &node, position, 0, 1, time);
-}
 
 static inline int GetSwing(cPlayer* batter, float* x, float* y) {
     *x = batter->mFloatB40;
@@ -235,17 +223,17 @@ int cMatrixChooser::FindCatchPoints(cChooseContext* context, cCatchPoint* points
         if (animation) {
             cAnimInfo* info = animation->GetAnimInfo();
             cAnimationEventList* events = &info->GetEvents();
-            int event = events->FindEventType(kCatchBallEvent);
+            int event = events->FindEventType(cCatchBall::TYPE_ID);
             if (event >= 0) {
                 frame = events->GetEventTime(event);
-                GetNodePosition(animation, context, context->GetLeftConstraintNodeIndex(), &position,
-                                frame);
+                animation->GetNodePosition(context, context->GetLeftConstraintNodeIndex(), &position,
+                                           0, 1, frame);
                 frames = animation->GetFrameCount();
                 seconds = frame / info->GetDataRate();
-                event = events->FindEventType(kTouchBaseEvent);
+                event = events->FindEventType(cTouchBase::TYPE_ID);
                 if (event >= 0) {
                     touchFrame = events->GetEventTime(event);
-                    GetNodePosition(animation, context, lbl_806EF9CB, &foot, touchFrame);
+                    animation->GetNodePosition(context, lbl_806EF9CB, &foot, 0, 1, touchFrame);
                     position.x -= foot.x;
                     position.z -= foot.z;
                 }
@@ -311,7 +299,7 @@ int cMatrixChooser::FindRunSpeeds(cChooseContext* context, float* speeds) {
         cAnimAsset* asset;
         mList.GetEntry(i, &asset, &x, &y);
         cAnimation* animation = asset->GetAnimation();
-        GetNodePosition(animation, context, lbl_806EF9C7, &hips, 9999.0f);
+        animation->GetNodePosition(context, lbl_806EF9C7, &hips, 0, 1, 9999.0f);
         distance = FlatLength(hips);
         frames = animation->GetFrameCount();
         seconds = (frames - 1.0f) / animation->GetAnimInfo()->GetDataRate();

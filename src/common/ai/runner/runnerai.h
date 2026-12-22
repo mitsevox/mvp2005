@@ -8,7 +8,9 @@
 #include "realcore/realmath.h"
 
 class cAIManager;
+class cPickoffThrowEvent;
 class cPlayer;
+class cPlayerAction;
 class cRunnerAIPrivate;
 class cScene;
 
@@ -24,7 +26,7 @@ public:
     int mUnk20;                  // 0x20 set to -1 on reset
 
     cRunnerAI(cAIManager* manager, cScene* scene);
-    virtual void Update();
+    virtual void EnterGame();
     virtual ~cRunnerAI();
 
     cScene* GetScene();
@@ -83,6 +85,20 @@ public:
     bool HasRunnerAvailableForBaseCommand();
     bool HasRunnerEligibleForBasePlay();
     bool ShouldBoostBatterRunner();
+    void SetDugoutExit(cPlayer* runner, cPlayerAction* action);
+    int RunPastSecondForOut(cPlayer* runner, int);
+    void OnEvent8017B5F4(int event);
+    void EndPlay(int code);
+    void OnPitchBounce();
+    void OnBallPutInPlay();
+    void StartOfPlay();
+    int RollBreakOnPickoff(cPlayer* runner, int leaning);
+    void PlayPickoff(cPlayer* runner, int safe, int leaning);
+    void OnPickoffThrow(const cPickoffThrowEvent* event);
+    void TurnRundownRunner();
+    void OnRunnerAtBase(cPlayer* runner, int base, int event);
+    float EstimateRunnerTime(int slot, int base);
+    cPlayer* FindClosestRunnerToBase(int base);
 };
 
 #endif

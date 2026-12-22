@@ -1,6 +1,10 @@
 #include "scriptpresentation.h"
 #include "scriptcommandcontext.h"
+#include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/scenes/scenestates.h"
+#include "common/camera/presentationcamera.h"
+#include "unk/native_render_api.h"
 
 class cPresentationTransition;
 
@@ -9,29 +13,36 @@ extern "C" void fn_802D5618(cPresentationCamera*);
 extern "C" void fn_802D57E4(cPresentationCamera*, int, unsigned int, unsigned int, unsigned int);
 extern "C" void fn_802D59C0(cPresentationCamera*, int, unsigned int);
 extern "C" void fn_802D5A64(cPresentationCamera*, int, unsigned int, unsigned int,
-                           const cCameraHandheldSettings*, int, float, float, float,
-                           float, float, float);
+                           const cCameraHandheldSettings*, float, float, float,
+                           float, float, float, int);
 extern "C" cPresentationTransition* fn_8031C6A8();
 extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
 extern "C" void fn_8031E1A0(cPresentationView*, unsigned int);
 extern "C" void fn_80185D80(cStadiumScoreboard*);
+extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
+extern "C" void fn_80328E50(int owner, int, int);
+// Starts one of the ballpark's particle effects.
+extern "C" void fn_8030D28C(cSceneParticles* particles, int effect);
+// Sets off the crowd's camera flashes.
+extern "C" void fn_802B2518(void* crowd, int, float);
+extern void* lbl_8061EA74;
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
 {
-    mSnapOnStart = false;
-    mFOVDamp = 0.0f;
     mCam1Name = 0;
     mCam2Name = 0;
     mUseGameplayCamera1 = false;
     mUseGameplayCamera2 = false;
     mUseSplineBlend = false;
     mSetDuration = false;
+    mSnapOnStart = false;
     mDuration = 0.0f;
     mPosDamp = 0.0f;
     mPitchDamp = 0.0f;
     mHeadDamp = 0.0f;
     mRollDamp = 0.0f;
+    mFOVDamp = 0.0f;
 }
 
 // Converts the configured state choices and drops the curve when blending is disabled.
@@ -89,7 +100,41 @@ void cBlendCameras::Begin(cScriptCommandContext* context, int, float, float, flo
 {
     cPresentationCamera* camera = context->mPresentationView->mCamera;
     fn_802D5618(camera);
-    fn_802D5A64(camera, 0, 0, 0, &mHandheld, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    fn_802D5A64(camera, 0, 0, 0, &mHandheld, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1);
+}
+
+// Moves the camera along the transition, and ends early when a replay runs out of recording.
+int cBlendCameras::Update(cScriptCommandContext* context, int, float start, float duration, float time)
+{
+    if (context->mPresentationView->mReplay) {
+        int lastFrame = context->mScene->mSamples.GetLastFrame(0);
+        float now = context->mPresentationView->GetTime();
+        if ((int)(now * 60.0f) > lastFrame - 30)
+            return 1;
+    }
+    if (mSetDuration)
+        duration = mDuration;
+
+    cPresentationCamera* camera = context->mPresentationView->mCamera;
+    float elapsed = (time - start) / duration;
+    elapsed = CLAMP(elapsed, 0.0f, 1.0f);
+    float blend;
+    if (mUseSplineBlend) {
+        blend = mBlendSpline.Evaluate(elapsed);
+        blend = CLAMP(blend, 0.0f, 1.0f);
+    } else {
+        blend = elapsed;
+    }
+
+    unsigned int startCamera = mCam1Name;
+    unsigned int endCamera = mCam2Name;
+    if (mUseGameplayCamera1)
+        startCamera = HashString(camera->GetStateCameraName(mStartState), 0);
+    if (mUseGameplayCamera2)
+        endCamera = HashString(camera->GetStateCameraName(mEndState), 0);
+    fn_802D5A64(camera, 1, startCamera, endCamera, &mHandheld, blend, mPosDamp, mPitchDamp,
+                mHeadDamp, mRollDamp, mFOVDamp, mSnapOnStart);
+    return time >= start + duration;
 }
 
 // Reports how much of the configured camera transition is left.
@@ -138,6 +183,12 @@ unsigned int cScriptStopSavingReplay::GetTypeId()
     return 0xF5F663D8;
 }
 
+// Keeps what has been recorded so far: from here on a second, short recording runs beside it.
+void cScriptStopSavingReplay::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    context->mScene->mSamples.ActivateSecondaryBuffer();
+}
+
 // Allocates a new stop-saving command from the game heap.
 cTunables* cScriptStopSavingReplay::Create()
 {
@@ -169,6 +220,17 @@ const char* cScriptCrowdCameraFlash::GetName()
 unsigned int cScriptCrowdCameraFlash::GetTypeId()
 {
     return 0x55486B13;
+}
+
+// Has the crowd take pictures of a home run or a strikeout.
+void cScriptCrowdCameraFlash::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cPresentationView* view = context->mPresentationView;
+    if (view == context->mScene->GetLayer(cSceneBase::kMainLayer)) {
+        const cTimelineSamples& samples = context->mScene->mSamples;
+        if (samples.HasEvent(BALLEVENT_HOMERUN) || samples.HasEvent(BALLEVENT_STRIKEOUT))
+            fn_802B2518(lbl_8061EA74, 2, 300.0f);
+    }
 }
 
 // Allocates a new crowd flash command from the game heap.
@@ -250,6 +312,12 @@ unsigned int cScriptParticleEffect::GetTypeId()
     return 0x1A5105BE;
 }
 
+// Starts the selected effect in the ballpark.
+void cScriptParticleEffect::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    fn_8030D28C(context->mScene->mParticles, mEffectType);
+}
+
 // Allocates a new particle effect command from the game heap.
 cTunables* cScriptParticleEffect::Create()
 {
@@ -326,6 +394,16 @@ const char* cSetDepthOfField::GetName()
 unsigned int cSetDepthOfField::GetTypeId()
 {
     return 0x98373702;
+}
+
+// Gives the main view the named lens settings at once.
+void cSetDepthOfField::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cPresentationView* view = context->mPresentationView;
+    if (view == context->mScene->GetLayer(cSceneBase::kMainLayer)) {
+        const cDepthOfFieldParameters* from = cDepthOfFieldParameters::Find(mDepthOfFieldParamName);
+        lbl_8061FEDC->GetDepthOfField().SetFrom(from);
+    }
 }
 
 // Allocates a new depth-of-field command from the game heap.
@@ -532,6 +610,14 @@ unsigned int cSetOverlay::GetTypeId()
     return 0xAC7B7956;
 }
 
+// Shows the selected overlay, unless the script plays on the scene's back layer.
+void cSetOverlay::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cScriptPlayback* playback = context->mPlayback;
+    if (playback != context->mScene->GetLayerPlayback(0))
+        lbl_80619D10->ShowOverlay(mOverlay);
+}
+
 // Allocates an overlay command from the game heap.
 cTunables* cSetOverlay::Create()
 {
@@ -619,6 +705,35 @@ unsigned int cBlendDepthOfField::GetTypeId()
     return 0x3003FE5B;
 }
 
+// Puts the main view between the two lens settings, still fully at the first.
+void cBlendDepthOfField::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cPresentationView* view = context->mPresentationView;
+    if (view == context->mScene->GetLayer(cSceneBase::kMainLayer)) {
+        const cDepthOfFieldParameters* from = cDepthOfFieldParameters::Find(mStart);
+        cDepthOfField& depthOfField = lbl_8061FEDC->GetDepthOfField();
+        depthOfField.SetFrom(from);
+        depthOfField.SetTo(cDepthOfFieldParameters::Find(mEnd));
+        depthOfField.SetBlend(0.0f);
+    }
+}
+
+// Moves the main view's lens from the first setting to the second.
+int cBlendDepthOfField::Update(cScriptCommandContext*, int, float start, float duration, float time)
+{
+    float elapsed = (time - start) / duration;
+    elapsed = CLAMP(elapsed, 0.0f, 1.0f);
+    float blend;
+    if (mUseSplineBlend) {
+        blend = mBlendSpline.Evaluate(elapsed);
+        blend = CLAMP(blend, 0.0f, 1.0f);
+    } else {
+        blend = elapsed;
+    }
+    lbl_8061FEDC->GetDepthOfField().SetBlend(blend);
+    return time >= start + duration;
+}
+
 // Allocates a depth-of-field blend command from the game heap.
 cTunables* cBlendDepthOfField::Create()
 {
@@ -675,6 +790,70 @@ const char* cScriptReplay::GetName()
 unsigned int cScriptReplay::GetTypeId()
 {
     return 0x2916F5EA;
+}
+
+// Turns the view into a replay and moves it to an event or by a number of seconds. Without a seek
+// the view goes back to the live game.
+void cScriptReplay::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cScene* scene = context->mScene;
+    cPresentationView* view = context->mPresentationView;
+    const cTimelineSamples& samples = scene->mSamples;
+    if (mSeek) {
+        float time = scene->GetLiveTime();
+        if (mUseEvent) {
+            view->SetReplay(1);
+            TimelineEvent event = lbl_805EBA10;
+            const ScriptDispatchArguments& arguments = view->mPlayback->mArguments;
+            int kind = lbl_8061BD88[mEvent];
+            switch (kind) {
+            case DEBUGEVENT_SELECTED_EVENT:
+                event = *fn_8033ACE8();
+                break;
+            case SCRIPTEVENT_FIRST_EVENT_PARAMETER:
+                event = arguments.mEvents[0];
+                break;
+            case SCRIPTEVENT_SECOND_EVENT_PARAMETER:
+                event = arguments.mEvents[1];
+                break;
+            case SCRIPTEVENT_THIRD_EVENT_PARAMETER:
+                event = arguments.mEvents[2];
+                break;
+            default:
+                event = samples.FindNextEvent(kind, -1.0f, 1);
+                break;
+            }
+            if (event.IsSet())
+                time = event.mStart;
+        }
+        time += mDeltaTime;
+        float first = samples.GetFirstFrame(0) * (1.0f / 60.0f);
+        float last = samples.GetLastFrame(0) * (1.0f / 60.0f);
+        if (time < first)
+            time = first;
+        if (time >= last)
+            time = last;
+        view->SetTime(time);
+        fn_80328E50(GetRegisteredAnimOwnerIndex(scene), -1, 0);
+    } else {
+        view->SetReplay(0);
+        view->SetTime(scene->GetLiveTime() + 0.5f);
+        view->SetRate(1.0f / 60.0f);
+    }
+}
+
+// Runs the replay at its fixed speed or along its speed curve.
+int cScriptReplay::Update(cScriptCommandContext* context, int, float start, float duration, float time)
+{
+    cPresentationView* view = context->mPresentationView;
+    float rate = mPlaybackSpeed;
+    if (mUseSplineSpeed) {
+        float elapsed = (time - start) / duration;
+        elapsed = CLAMP(elapsed, 0.0f, 1.0f);
+        rate = mSpeedSpline.Evaluate(elapsed) * (1.0f / 60.0f);
+    }
+    view->SetRate(rate);
+    return 1;
 }
 
 // Allocates a replay command from the game heap.

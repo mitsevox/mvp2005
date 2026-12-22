@@ -11,6 +11,8 @@ class ModelInstance {
 public:
     ModelInstance();
     ~ModelInstance();
+    bool Init(Model* model, unsigned int input);
+    void SetVariable(const char* name, const void* values, short unknown);
     bool Draw(int first, int count);
 
     static void operator delete(void* instance, unsigned int size) {
@@ -18,11 +20,17 @@ public:
     }
 
 private:
-    struct InstanceState;
+    friend class Model;
+
+    // Whether one copy is drawn, and with which texture variation.
+    struct InstanceState {
+        int mIsVisible;
+        short mVariation;
+    };
 
     // One name-indexed array override for the instance's model.
     struct InstanceVariable {
-        short mUnk00; // Overwritten when an override is registered.
+        short mUnk00; // SetVariable's last argument; its use is unknown.
         short mStride;
         const void* mValues;
         void* mDestination;
@@ -38,8 +46,6 @@ private:
     int mDrawCount;
     int mUnk1C; // Initialized to 10000; its consumer is unresolved.
 };
-
-extern "C" void fn_803D6C84(Model* model, ModelInstance* instance, int first, int count);
 
 } // namespace EAGL
 

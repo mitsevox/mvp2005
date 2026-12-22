@@ -46,12 +46,14 @@ public:
     }
 
     // Receives the events of the nodes linked to this one. The base ignores them.
-    virtual void Slot3() {}
+    virtual void OnEvent(int event, void* payload) {}
 
     cPresentationView* GetLayer(int layer);
     // The main layer's clock, in seconds.
     float GetTime();
-    // Places the main layer's clock, unless a replay has paused the game.
+    // How long the game has run, in seconds.
+    float GetFrameTime() { return mFrameCount * (1.0f / 60.0f); }
+    // Places the main layer's clock, unless the game is fast-forwarding.
     void SetTime(float time);
     // Sets how many frames the main layer's clock moves for each frame drawn.
     void SetRate(float rate);

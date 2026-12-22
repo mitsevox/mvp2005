@@ -74,15 +74,6 @@ void cLinearList::Resolve() {
     }
 }
 
-// The flat direction of a heading (radians), with y up.
-static inline COORD3 HeadingDirection(float heading) {
-    COORD3 v;
-    v.x = sinf(heading);
-    v.y = 0.0f;
-    v.z = cosf(heading);
-    return v;
-}
-
 int cLinearList::Choose(cPlayer* player, float value, cChoice* choice, int place) {
     Resolve();
     int found = -1;
@@ -871,7 +862,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         cBallActor* ball = player->mScene->mBall;
         int obvious = 0;
         value = 0.0f;
-        if (player->mScene->mUnk700->mUnk3A4->mUnk128 == 0) {
+        if (player->mScene->mUnk700->mUnk3A4->mSwing.mUnk8 == 0) {
             int signature;
             if (player->GetSpecialSignature(&signature))
                 obvious = 1;
@@ -921,7 +912,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kSwingClassification: {
         int swing = 0;
         if (player->mScene->mUnk700)
-            swing = player->mScene->mUnk700->mUnk3A4->mUnk128;
+            swing = player->mScene->mUnk700->mUnk3A4->mSwing.mUnk8;
         value = 0.0f;
         switch (swing) {
         case 0:

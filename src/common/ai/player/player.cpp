@@ -19,7 +19,6 @@
 #include "gc/exception/basepositions.h"
 #include <math.h>
 
-
 // The highest rating, and the highest level of a rating kept on the level scale.
 #define MAX_RATING 99
 #define MAX_LEVEL 15
@@ -306,7 +305,7 @@ void cTeamAttributeModifier::Set(int slot, int value)
 // per-slot tables and resets the player for play.
 cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
     : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
-      cPlayerPart580(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
+      cPlayerStatistics(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
       mInt708(int708), mByte70C(byte70C), mPartA0C(this)
 {
     gPlayerCount++;
@@ -519,9 +518,9 @@ void cPlayer::Init()
     SetDefaultAppearance();
     cScene* scene = mScene;
     if (scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
-        int int1A0 = team->mInt1A0;
-        if (int1A0 != 0 && int1A0 == mInt704)
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[mInt708];
+        int managerID = team->mRecord.mManagerID;
+        if (managerID != 0 && managerID == mInt704)
             LoadManagerAppearance();
         else {
             LoadAppearance();
@@ -676,9 +675,8 @@ float cPlayer::BlendCounter8E0(float value)
 void cPlayer::BeginPendingUpdate(int mode)
 {
     mIntAE0 = mode;
-    unsigned int frame = mScene->mFrameCount;
+    mFloatAE4 = mScene->GetFrameTime();
     mIntAE8 = 1;
-    mFloatAE4 = frame * (1.0f / 60.0f);
     Unk80249750();
 }
 
@@ -688,14 +686,21 @@ void cPlayer::CompleteRunnerLead(int style)
     mScene->mUnk700->mRunnerAI->CompleteLead(this, style);
 }
 
+// The horizontal unit vector that points along a heading.
+static inline COORD3 HeadingToDirection(float heading)
+{
+    COORD3 direction;
+    direction.x = sinf(heading);
+    direction.y = 0.0f;
+    direction.z = cosf(heading);
+    return direction;
+}
+
 // Returns the horizontal unit vector for the primary animation node's heading.
 COORD3 cPlayer::GetHeadingVector()
 {
     float heading = ((cPlayerNode618*)mNodes618[0])->GetHeading();
-    COORD3 forward;
-    forward.x = sinf(heading);
-    forward.y = 0.0f;
-    forward.z = cosf(heading);
+    COORD3 forward = HeadingToDirection(heading);
     return forward;
 }
 
@@ -728,8 +733,8 @@ void cPlayer::RefreshRunRates()
 {
     cScene* scene = mScene;
     if (scene && scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
-        if (mInt704 != team->mInt1A0)
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[mInt708];
+        if (mInt704 != team->mRecord.mManagerID)
             RefreshRunScale();
     }
     float speed = Unk80249070();
@@ -738,8 +743,6 @@ void cPlayer::RefreshRunRates()
     mFloat724 = speed * 0.599f;
     mFloat720 = speed * 0.248f;
 }
-
-extern "C" bool fn_8027CFA8(cPlayerAction*, cPlayerAction*, cPlayer*, cChooseTarget*);
 
 // Puts the whole action chain back at the front of the shared free list.
 void cPlayer::ReturnPooledActions(cPlayerAction* actions)
@@ -777,7 +780,7 @@ void cPlayer::SetActions(cPlayerAction* actions, int keep)
         cPlayerAction* newAction = newList;
         if (old) {
             while (oldAction && newAction) {
-                if (fn_8027CFA8(oldAction, newAction, this, 0)) {
+                if (oldAction->HasSameGoal(newAction, this, 0)) {
                     keepOldList = true;
                     matchedAny = true;
                     matchedOld = oldAction;
@@ -978,11 +981,11 @@ void* cPlayer::GetAction13Data()
 }
 
 // Returns data only if the first active action is of kind 5.
-void* cPlayer::GetAction5Data()
+cPlayerAction5Data* cPlayer::GetAction5Data()
 {
     cPlayerAction* action = GetFirstAction();
     if (action)
-        return action->mKind == 5 ? action->mPayload : 0;
+        return action->mKind == 5 ? (cPlayerAction5Data*)action->mPayload : 0;
     return 0;
 }
 
@@ -1032,7 +1035,7 @@ float cPlayer::GetAlternateRunSpeed()
 void cPlayer::Unk802456C8(float delay, int active, cCatchGoal* goal)
 {
     if (active == 1) {
-        mFloat90C = delay + mScene->mFrameCount * (1.0f / 60.0f);
+        mFloat90C = delay + mScene->GetFrameTime();
         mCatchGoal910 = goal;
         mInt914 = active;
     } else {
@@ -1072,10 +1075,6 @@ extern "C" int fn_802C41A0(cAssetTextureCache* textures, int side, int slot, int
 // Asks for the players' textures to be built again.
 extern "C" void fn_803296AC();
 
-// One of the batting records a team keeps against each hand of pitcher: record is a column, hand 0
-// or 1, or 2 for the two together.
-extern "C" int fn_80099570(cSceneTeam* team, int record, int batter, int hand);
-
 // The look of a player who is nobody on the roster: a head that is nobody's and no name, number or
 // hair. The textures built for the player are then out of date.
 void cPlayer::SetGenericAppearance()
@@ -1095,16 +1094,16 @@ void cPlayer::SetGenericAppearance()
 }
 
 // Copies one of the names of a team's manager into output.
-inline char* ReadManagerName(cSceneTeam* const& team, int part, char* output)
+inline char* ReadManagerName(cInGameTeam* const& team, int part, char* output)
 {
-    return team->mManagerRecord.DatabaseWideRowIndex::ReadText(part, 0, output);
+    return team->mManager.DatabaseWideRowIndex::ReadText(part, 0, output);
 }
 
 // Makes the player look like the manager of their team, from the manager's row in the database.
 // Managers have no height, weight or hands there.
 void cPlayer::LoadManagerAppearance()
 {
-    cSceneTeam* team = &mScene->mUnk6F8->mRoster->mTeams[mInt708];
+    cInGameTeam* team = &mScene->mBackend->mGame.mState->mTeams[mInt708];
     mAppearance.mUniformFlagB4 = lbl_8061E978->GetTextureCache()->GetUnkB4(mInt708, 0);
     mAppearance.mOldUniform =
         fn_802C41A0(lbl_8061E978->GetTextureCache(), mInt708, mSlot, 0) <= 2003;
@@ -1226,27 +1225,27 @@ void cPlayer::RefreshHands()
         noTeam = mInt704 == 0;
     if (!noTeam) {
         int otherSide = mInt708 == 0;
-        cSceneTeam* otherTeam = &scene->mUnk6F8->mRoster->mTeams[otherSide];
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        cInGameTeam* otherTeam = &scene->mBackend->mGame.mState->mTeams[otherSide];
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[mInt708];
         if (fn_801A6DB8(scene)->mUnk74 && mInt460 == 0) {
-            int batter = otherTeam->mBattingOrder.mRosterIndices[otherTeam->mBattingOrder.mPosition];
-            if (fn_80099570(otherTeam, 1, batter, 0) > fn_80099570(otherTeam, 1, batter, 1))
+            int batter = otherTeam->mLineup.mOrder.mValues[otherTeam->mLineup.mOrder.mPosition];
+            if (otherTeam->GetHandRating(1, batter, 0) > otherTeam->GetHandRating(1, batter, 1))
                 mThrowHand = 1;
             else
                 mThrowHand = 0;
         } else {
             mThrowHand = mSlot == 1 ? 0 : mAppearance.mThrows;
         }
-        if (otherTeam->mLineup[0] != 0xFF)
-            mIntA04 = otherTeam->mBatterRecords.DatabaseExtendedMainRowIndex::ReadInt(
-                PLAYERATTRIB_THROWS, otherTeam->mLineup[0]);
+        if (otherTeam->mLineup.mPositions[POSITION_PITCHER] != NO_ROSTER_INDEX)
+            mIntA04 = otherTeam->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadInt(
+                PLAYERATTRIB_THROWS, otherTeam->mLineup.mPositions[POSITION_PITCHER]);
         else
             mIntA04 = 1;
         mBatHand = mAppearance.mBats;
         if (mBatHand == 2) {
             if (fn_801A6DB8(scene)->mUnk74 && mSlot == 9) {
-                int batter = team->mBattingOrder.mRosterIndices[team->mBattingOrder.mPosition];
-                if (fn_80099570(team, 1, batter, 0) > fn_80099570(team, 1, batter, 1))
+                int batter = team->mLineup.mOrder.mValues[team->mLineup.mOrder.mPosition];
+                if (team->GetHandRating(1, batter, 0) > team->GetHandRating(1, batter, 1))
                     mBatHand = 0;
                 else
                     mBatHand = 1;
@@ -1368,10 +1367,16 @@ void cPlayer::Unk80249724()
 int cPlayer::IsModeB0CInRange()
 {
     int active = 0;
-    if (mIntB0C > 6)
-        return active;
-    if (mIntB0C >= 1)
+    switch (mIntB0C) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
         active = 1;
+        break;
+    }
     return active;
 }
 
@@ -1503,8 +1508,8 @@ void cPlayer::ClientSlot13()
 // who goes with the batting team and the umpires.
 int cPlayer::GetUpdateHalf()
 {
-    int fieldingSide = mScene->mUnk6F8->mRoster->mState.GetFieldingSide();
-    int battingSide = mScene->mUnk6F8->mRoster->mState.GetBattingSide();
+    int fieldingSide = mScene->mBackend->mGame.mState->mState.GetFieldingSide();
+    int battingSide = mScene->mBackend->mGame.mState->mState.GetBattingSide();
     int side = mInt708;
     int slot = mSlot;
     if (mModelNoPose)
@@ -1585,7 +1590,7 @@ void cPlayer::RefreshHandedness()
         if (scene->mMode == 1) {
             leftHanded = IsLeftHanded(mBatHand, mThrowHand);
         } else {
-            if (mSlot != 15 && scene->mUnk6F8->mRoster->mState.GetBattingSide() == mInt708)
+            if (mSlot != 15 && scene->mBackend->mGame.mState->mState.GetBattingSide() == mInt708)
                 leftHanded = mBatHand == 1;
             else
                 leftHanded = mThrowHand == 1;
@@ -1945,9 +1950,8 @@ void cPlayer::SetModelScaleFromSize(float sizeInches)
 {
     mAppearance.mHeight = (int)sizeInches;
     cPlayerModelScaleTuning* tuning = GetModelScaleTuning();
-    mMatrixValid = 0;
     mModelScaleFactor = (unsigned int)mAppearance.mHeight / (tuning->sReferenceSizeFeet * 12.0f);
-    mScale.x = mScale.y = mScale.z = mModelScaleFactor;
+    SetScale(mModelScaleFactor, mModelScaleFactor, mModelScaleFactor);
 }
 
 // Identifies the player's shared model-scale tuning record.
@@ -2141,11 +2145,12 @@ void cPlayer::ClearAnimationChoice(cPlayerChoice628* choice)
 // Releases every occupied choice slot when clearing its recorded owner.
 void cPlayer::ClearAnimationChoicesForOwner(cPlayerUnk658* owner)
 {
+    int slot = 0;
     if (mUnk658 != owner)
         return;
 
     mUnk658 = 0;
-    for (int slot = 0; slot < 6; ++slot) {
+    for (; slot < 6; ++slot) {
         cPlayerChoice628* choice = mChoices628[slot];
         if (choice) {
             choice->SetFaceTexture(0);
@@ -2200,6 +2205,42 @@ int cPlayer::Unk80256AC4()
 int cPlayer::Unk80256AF8()
 {
     return SceneSlot4();
+}
+
+// Which hand the player throws with: 1 for the left.
+int cPlayer::Unk80256A90()
+{
+    return Unk80256AC4();
+}
+
+// The chooser gets back the value it gave.
+int cPlayer::Unk80256B90(int value)
+{
+    return value;
+}
+
+// The chooser gets back the value it gave.
+int cPlayer::Unk80256B98(int value)
+{
+    return value;
+}
+
+// Gives the animation chooser the best detail level the tracks show.
+int cPlayer::Unk80256BB0()
+{
+    return GetBestChoicePriority();
+}
+
+// Gives the animation chooser the hand the player is shown using in the second track.
+int cPlayer::Unk80256C30()
+{
+    return SceneSlot5(1);
+}
+
+// Takes a value the animation chooser sets on the actor.
+void cPlayer::Unk80256CB4(float value)
+{
+    SetFloat350(value);
 }
 
 // Gives the animation chooser the state returned by the scene virtual.
@@ -2330,6 +2371,79 @@ bool cPlayer::IsStretchSignature(int signature)
 bool cPlayer::IsInfieldSlot() const
 {
     return mSlot >= 0 && mSlot < NUM_INFIELDERS;
+}
+
+// The heading along the ground from an object to a point.
+static inline float GetHeadingFrom(const cSceneObject* object, const COORD3& target)
+{
+    COORD3 here = object->GetGroundPosition();
+    return atan2f(target.x - here.x, target.z - here.z);
+}
+
+// How far apart two headings are, in radians.
+static inline float GetTurn(const float& from, const float& to)
+{
+    float turn = AngleBetween(from, to);
+    return fabs(turn);
+}
+
+// Whether the player can dive for a ball at target, heading the way they are going and with the
+// square of the distance still to go. A user's fielder dives when their button says so, and an
+// infielder only for a ball over 124 feet away. A fielder nobody controls never dives when heavily
+// built or closer than 44 feet, and an infielder not for a ball in front of them. A poor fielder
+// won't dive for one behind them.
+bool cPlayer::CanDive(int byUser, const COORD3* target, const float* heading,
+                      const float* distanceSquared)
+{
+    if (mSlot == 0)
+        return false;
+    cScene* scene = mScene;
+    if (byUser) {
+        if (scene->mUnk700->mUnk8.mUnkC) {
+            if (!mFlag71C_2000)
+                return false;
+            if (distanceSquared && IsInfieldSlot()) {
+                const float farthest = 2238016.0f;
+                if (*distanceSquared < farthest)
+                    return false;
+            }
+        }
+    } else {
+        if (Get(PLAYERATTRIB_BODYTYPE) == 2)
+            return false;
+        if (distanceSquared) {
+            const float closest = 278784.0f;
+            if (*distanceSquared < closest)
+                return false;
+        }
+        if (heading && target) {
+            float bearing = GetHeadingFrom(this, *target);
+            float angle = GetTurn(*heading, bearing);
+            if (IsInfieldSlot() && angle < 60.0f * (3.141593f / 180.0f))
+                return false;
+            if (mFielding < 0.85f && angle > 120.0f * (3.141593f / 180.0f))
+                return false;
+        }
+    }
+    return true;
+}
+
+// Rolls whether the player gets a dive in, by their fielding and how hard the game is.
+bool cPlayer::RollDive()
+{
+    if (gEverybodyCanAlwaysDive)
+        return true;
+    float fielding = mFielding;
+    int band = GetFieldingBand(fielding);
+    float chance = GetAttributeBlendTuning()->GetDiveChance(band);
+    const float lowest = 0.0f;
+    float highest[4] = { 2.0f, 2.4f, 2.6f, 2.8f };
+    float scale = BlendTuningValues(lowest, highest[GetDifficulty()], TUNING_CPU_CATCH_EFFORT);
+    chance *= scale;
+    chance = CLAMP(chance, 0.0f, 100.0f);
+#line 12913
+    float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
+    return roll <= chance;
 }
 
 // Tests left field through right field, excluding the runners.

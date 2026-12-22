@@ -4,7 +4,7 @@
 #include "scriptpresentation.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
-#include "common/animation/animclientpool.h"
+#include "gc/exception/gameloop.h"
 
 // The controls read while a script plays.
 enum {
@@ -15,8 +15,6 @@ enum {
 
 class cPresentationTransition;
 
-extern "C" bool fn_8017CA14(cAIManager* manager, int side);
-extern "C" void fn_8017CD04(cAIManager* manager, int side, int);
 extern "C" cPresentationTransition* fn_8031C6A8();
 extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
 void AdvanceControllerSamplesWithoutInput();
@@ -31,8 +29,8 @@ cScriptInput::cScriptInput(cScene* scene) : cAnimClient(0)
 // send the manager to argue, which skips them too.
 void cScriptInput::ClientSlot5()
 {
-    bool allowed = !mScene->mReplay->IsActive() && !lbl_8061B8C0->IsPaused() &&
-                   lbl_8061B8C0->GetUnk20() != 1;
+    bool allowed = !mScene->mReplay->IsActive() && !gFirstGameLoop->IsPaused() &&
+                   gFirstGameLoop->GetExitCode() != 1;
     int playing = mScene->GetLayerPlayback(cScene::kMainLayer)->GetPlaybackActive();
     if (allowed && playing) {
         bool skip = IsSkipRequested();
@@ -45,7 +43,7 @@ void cScriptInput::ClientSlot5()
             !mScene->GetLayerPlayback(cScene::kMainLayer)->mQueue.HasLists())
             fn_8031C6C0(fn_8031C6A8(), 1, 12, 0);
         if (side != SCRIPTSIDE_NONE)
-            fn_8017CD04(mScene->mUnk700, side, 0);
+            mScene->mUnk700->StartArgument(side, 0);
     }
 }
 
@@ -58,7 +56,7 @@ bool cScriptInput::IsSkipRequested()
     bool skip = false;
     int fielding = mScene->GetControllerSlot(4);
     int batting = mScene->GetControllerSlot(3);
-    if (lbl_806192E0->mSetup->mGameOptions->mAutoSkipScripts == 1 &&
+    if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1 &&
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime != -1.0f) {
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime -= 1.0f;
         skip = mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime < 0.0f;
@@ -96,7 +94,7 @@ ScriptSide cScriptInput::GetManagerRequest()
         controllers[SCRIPTSIDE_HOME] = mScene->GetControllerSlot(1);
         controllers[SCRIPTSIDE_AWAY] = mScene->GetControllerSlot(0);
         for (ScriptSide side = SCRIPTSIDE_AWAY; side < SCRIPTSIDE_NONE; ++side) {
-            if (fn_8017CA14(mScene->mUnk700, side) && controllers[side] != -1 &&
+            if (mScene->mUnk700->CanArgue(side) && controllers[side] != -1 &&
                 IsControllerControlActive(controllers[side], CONTROL_ARGUE))
                 return side;
         }
@@ -109,8 +107,8 @@ ScriptSide cScriptInput::GetManagerRequest()
 void cScriptInput::SkipScripts()
 {
     if (fn_801A6DB8(mScene)->mSplitScreen) {
-        cScene* first = (cScene*)lbl_8061B8C0->GetScene(0);
-        cScene* second = (cScene*)lbl_8061B8C0->GetScene(1);
+        cScene* first = gFirstGameLoop->GetScene(0);
+        cScene* second = gFirstGameLoop->GetScene(1);
         if (first)
             SkipPlayback(first->GetLayerPlayback(cScene::kMainLayer));
         if (second)

@@ -24,24 +24,18 @@ public:
 
 private:
     int mKeepPrimary; // A reset preserves the primary queues while this is set.
-    char mPad28[0xF0]; // Other pool state before the queue counts.
+    char mPad28[4]; // Other pool state.
+
+public:
+    int mUnk2C; // Cleared before the front end draws.
+
+private:
+    char mPad30[0xE8]; // Other pool state before the queue counts.
     int mPrimaryCount;
     int mAlternateCount;
     int mTextCount;
     int mTextLengths[6];
     char mPad13C[0x2C]; // Queue buffers and other pool storage.
-};
-
-// Holds the shared render client while this owner uses it. In progress: only the slot is known.
-class cSharedRenderClientHandle {
-public:
-    ~cSharedRenderClientHandle();
-    void Initialize();
-    void Release();
-
-private:
-    cSharedRenderClient* mClient;
-    char mPad04[0x14]; // Member state initialized by the retail constructor.
 };
 
 // Registry records. In progress: the allocation sizes establish their extents.

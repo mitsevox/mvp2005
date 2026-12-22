@@ -1,35 +1,114 @@
-// picklist.h: a list of values with one of them picked, as a screen steps through teams or
-// players. The code is pooled (0x80353BDC to 0x80354FD0). The path and every name here are ours
-// (evidence.tsv).
+// picklist.h: a list of values with one of them picked. A club's batting order, bullpen and
+// pitching staff are kept in such lists, and the league's players are ranked in one. The code is
+// pooled (0x80353234 to 0x803551FC). The path and every name here are ours (evidence.tsv).
 #ifndef PICKLIST_H
 #define PICKLIST_H
 
+#include "common/database/databaseindex.h"
 #include "realcore/realmem.h"
 
-class DatabaseBufferTransfer;
+#include <stdlib.h>
+#include <string.h>
 
-// The list, on storage that its derived class owns. The functions that move the pick return the
-// value it moved to.
+// Writes size bytes to a saved-game stream and moves the cursor past them.
+inline void WriteCursorBytes(char*& cursor, const void* bytes, unsigned int size)
+{
+    memcpy(cursor, bytes, size);
+    cursor += size;
+}
+
+// Reads size bytes from a saved-game stream and moves the cursor past them.
+inline void ReadCursorBytes(char*& cursor, void* bytes, unsigned int size)
+{
+    memcpy(bytes, cursor, size);
+    cursor += size;
+}
+
+// The list, on storage that its owner supplies. The pick goes round at either end, as the turn at
+// bat does.
 template <class T>
 class cPickListBase {
 public:
-    cPickListBase(T* values, unsigned int capacity) : mValues(values), mCapacity(capacity) { Clear(); }
+    cPickListBase(T* values, unsigned int capacity)
+        : mValues(values), mCapacity(capacity)
+    {
+        Clear();
+    }
 
-    virtual T First();
-    virtual T Last();
-    virtual T Get();
-    virtual bool IsFirst();
-    virtual bool IsLast();
-    virtual T Unk30();
-    virtual T Unk38();
-    virtual bool IsPicked(T value);
-    virtual void StepBack();
-    virtual void Step();
-    virtual unsigned int GetPosition();
-    virtual void SetPosition(unsigned int position);
+    // Pick the first or the last value and return it.
+    virtual T First()
+    {
+        mPosition = 0;
+        return mValues[mPosition];
+    }
+    virtual T Last()
+    {
+        mPosition = mCount ? mCount - 1 : 0;
+        return mValues[mPosition];
+    }
+    // The value picked.
+    virtual T Get() { return mValues[mPosition]; }
+    virtual int IsFirst() { return mPosition == 0; }
+    virtual int IsLast()
+    {
+        return mCount ? mPosition == mCount - 1 : mPosition == 0;
+    }
+    // Step and StepBack under other names; what sets the two pairs apart is unknown.
+    virtual void Unk30() { Step(); }
+    virtual void Unk38() { StepBack(); }
+    virtual int IsPicked(T value) { return Get() == value; }
+    virtual void StepBack()
+    {
+        unsigned int last = mCount - 1;
+        mPosition = (mPosition + last) % mCount;
+    }
+    virtual void Step() { mPosition = (mPosition + 1) % mCount; }
+    virtual int GetPosition() { return mPosition; }
+    virtual void SetPosition(unsigned int position) { mPosition = position; }
     // The place of a value in the list, or -1.
-    virtual int Find(T value);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual int Find(T value)
+    {
+        for (unsigned int i = 0; i < mCount; ++i) {
+            if (mValues[i] == value)
+                return i;
+        }
+        return -1;
+    }
+    // Saves the list to a saved game or loads it from one.
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+    {
+        T item;
+        if (transfer.GetMode() == 1) {
+            WriteCursorBytes(cursor, &mCount, sizeof(mCount));
+            WriteCursorBytes(cursor, &mPosition, sizeof(mPosition));
+            for (unsigned int i = 0; i < mCount; ++i) {
+                item = (*this)[i];
+                transfer.TransferBytes(cursor, &item, sizeof(T));
+            }
+        } else {
+            unsigned int count;
+            unsigned int current;
+            ReadCursorBytes(cursor, &count, sizeof(count));
+            ReadCursorBytes(cursor, &current, sizeof(current));
+            if (!transfer.GetSkipCopy()) {
+                mCount = count;
+                mPosition = current;
+                Clear();
+            }
+            for (unsigned int i = 0; i < count; ++i) {
+                transfer.TransferBytes(cursor, &item, sizeof(T));
+                if (!transfer.GetSkipCopy())
+                    Append(item);
+            }
+            if (!transfer.GetSkipCopy())
+                mPosition = current;
+        }
+    }
+
+    unsigned int GetCount() const { return mCount; }
+    T GetPicked() const { return mValues[mPosition]; }
+    int IsFull() const { return mCount >= mCapacity; }
+    const T& operator[](unsigned int index) const { return mValues[index]; }
 
     void Clear()
     {
@@ -38,22 +117,64 @@ public:
         mPosition = 0;
     }
 
-protected:
-    T* mValues;             // 0x0
-    unsigned int mCount;    // 0x4
-    unsigned int mCapacity; // 0x8
-    unsigned int mPosition; // 0xC the value picked
+    void Rewind() { mPosition = 0; }
+
+    // A full list ignores the value.
+    void Append(T value)
+    {
+        if (mCount < mCapacity) {
+            mValues[mCount] = value;
+            ++mCount;
+        }
+    }
+
+    // An index past the end extends the list to reach it.
+    void Set(unsigned int index, T value)
+    {
+        if (index >= mCount)
+            mCount = index + 1;
+        mValues[index] = value;
+    }
+
+    // Takes one value out and closes the gap. Returns the value.
+    T RemoveAt(unsigned int index)
+    {
+        T value = (*this)[index];
+        if (index < mCount) {
+            for (unsigned int i = index; i < mCount; ++i)
+                mValues[i] = mValues[i + 1];
+            --mCount;
+        }
+        return value;
+    }
+
+    // The place of a value chosen at random.
+    unsigned int PickPosition() const
+    {
+        if (mCount != 0)
+            return rand() % mCount;
+        return 0;
+    }
+
+    T* mValues;              // 0x0 the owner's array
+    unsigned int mCount;     // 0x4 values in use
+    unsigned int mCapacity;  // 0x8 values the array holds
+    unsigned int mPosition;  // 0xC the value picked
 };
 
-// The list that the database and the menus hold.
+// The list that the database and the menus hold. In progress: one member is unknown.
 template <class T>
 class cPickList : public cPickListBase<T> {
 public:
     cPickList(T* values, unsigned int capacity) : cPickListBase<T>(values, capacity) { Clear(); }
-
-    virtual T First();
-    virtual T Get();
     virtual ~cPickList() {}
+
+    virtual T First()
+    {
+        mPosition = 0;
+        return mValues[mPosition];
+    }
+    virtual T Get() { return mValues[mPosition]; }
 
     void Clear()
     {
@@ -62,7 +183,7 @@ public:
     }
 
 protected:
-    int mUnk14; // 0x14
+    int mUnk14;  // 0x14 unknown use: cleared with the list
 };
 
 // The same list with room for N values of its own.
@@ -73,7 +194,35 @@ public:
     virtual ~cPickListOf() {}
 
 protected:
-    T mStorage[N]; // 0x18
+    T mStorage[N];  // 0x18
 };
+
+// A list with room for N teams.
+template <int N>
+class cTeamList : public cPickList<int> {
+public:
+    cTeamList() : cPickList<int>(mStorage, N) {}
+    virtual ~cTeamList() {}
+
+protected:
+    int mStorage[N];  // 0x18
+};
+
+// A list with room for N players.
+template <int N>
+class cPlayerList : public cPickList<int> {
+public:
+    cPlayerList() : cPickList<int>(mStorage, N) {}
+    virtual ~cPlayerList() {}
+
+protected:
+    int mStorage[N];  // 0x18
+};
+
+// Fills list with the IDs of the teams in a set.
+extern "C" void fn_805371C4(cPickList<int>* list, unsigned int teams);
+// Sorts list and values together by value, the first count places only; descending puts the
+// highest first.
+extern "C" void fn_80536ADC(cPickList<int>* list, float* values, int descending, int count);
 
 #endif

@@ -31,6 +31,9 @@ struct ScriptDispatchArguments {
     TimelineEvent mEvents[3];       // 0x00
 };
 
+// The arguments of a script that needs none.
+extern const ScriptDispatchArguments lbl_8068B828;
+
 // What the script is for and whom it shows.
 struct ScriptRequestDetails {
     ScriptRequestDetails() { Clear(); }
@@ -52,7 +55,7 @@ struct ScriptRequestDetails {
 
     int mReason;                    // 0x00: code of the game situation the script reacts to
     int mTeam;                      // 0x04: team side whose bench supplies the script's actors
-    int mUnk8;                      // 0x08: nonzero delays the main view's next change
+    int mUnk8;                      // 0x08: nonzero leaves ten frames undrawn when the main view starts it
     ScriptDispatchArguments mArguments; // 0x0C
 };
 

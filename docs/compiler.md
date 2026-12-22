@@ -133,8 +133,10 @@ two orders can be told apart and whose functions are all written, the original h
 | --- | ---: | ---: | --- | --- |
 | device.cpp | 9/9 | 9/9 | differs | same |
 | device_cmn.cpp | 16/16 | 16/16 | differs | same |
+| model.cpp | 20/20 | 20/20 | differs | same |
 | rendercontext_cmn.cpp | 6/6 | 6/6 | differs | same |
 | rendermethod.cpp | 6/6 | 6/6 | differs | same |
+| tar.cpp | 30/30 | 30/30 | differs | same |
 | tevstage.cpp | 13/15 | 15/15 | differs | same |
 | texturerc.cpp | 13/13 | 13/13 | differs | same |
 | texturerc_cmn.cpp | 4/4 | 4/4 | differs | same |
@@ -146,18 +148,16 @@ functions both objects have):
 
 | File | Exact at `-O2 -G0` | Exact at `-O3 -G0` | Order at `-O2` | Order at `-O3` |
 | --- | ---: | ---: | --- | --- |
-| dlopen.cpp | 14/21 | 17/21 | differs | differs |
+| dlopen.cpp | 18/21 | 20/21 | differs | same |
 | fonteagl.cpp | 7/9 | 7/9 | differs | same |
-| model.cpp | 14/20 | 14/20 | differs | differs |
-| profiler_cmn.cpp | 8/13 | 10/13 | differs | differs |
-| rendercontext.cpp | 50/61 | 52/61 | differs | differs |
+| profiler_cmn.cpp | 11/13 | 13/13 | differs | differs |
+| rendercontext.cpp | 53/61 | 60/61 | differs | same |
 | singledraw.cpp | 14/31 | 25/31 | differs | differs |
-| state.cpp | 28/32 | 28/32 | differs | differs |
-| tar.cpp | 28/30 | 28/30 | differs | same |
+| state.cpp | 31/32 | 31/32 | differs | differs |
 | transform.cpp | 24/31 | 30/31 | differs | same |
 | Unk803BD944.cpp (EAGLAnim) | 148/234 | 118/234 | differs | differs |
 
-Unk803D7868, Unk803E6FB8, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
+Unk803D7868, base, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
 printmessage, spheremapmanager (from the utility library `libeaglutilSNz.a`), symbolinit and
 sympool give the same counts and the same order at both levels, so they do not tell.
 Counts are of the functions in the original's split, instruction by instruction with relocated
@@ -169,10 +169,10 @@ transform's Append* and PrependScale have the Build* and PostMult bodies and Bui
 BuildIdentity's; viewport's ReBegin has EndView's; tevstage's ResetToDefault has the constructor's
 and four setters'; singledraw's queue operations have DrawArray's members; dlopen's GetNextAddr has
 GetNextSymbol's; profiler_cmn's Profiler destructor has CloseProfileSection's and
-StartProfileSection's. Marking such a function `inline` drops its copy instead.
+OpenProfileSection's. Marking such a function `inline` drops its copy instead.
 
 profiler_cmn.cpp was read as `-O2` before, because the Profiler constructor calls
-StartProfileSection and CloseProfileSection. At `-O3` GCC can only inline a function it has already
+OpenProfileSection and CloseProfileSection. At `-O3` GCC can only inline a function it has already
 compiled, and the constructor comes before those two. The same rule gives the static initializer
 its calls to AddRegionToList and RemoveRegionFromList: the region's constructor and destructor are
 defined before the two list functions, and the initializer is exact with that order.
@@ -191,14 +191,14 @@ instruction in EAGL's placed code (0x803D7B40..0x803EB000) uses r13: PrintMessag
 library's `_impure_ptr` through it at 0x803E73D8, while the same function reads its own globals
 with `lis`. The declaration carries the small-data attribute (`include/libc/stdio.h`).
 
-**EAGL's data (2026-12-21):** the statics that a constructor fills in sit in `.data` in device,
+**EAGL's data (2026-12-21):** the statics that a constructor fills in sit in `.data` in device, tar,
 tevstage, texturerc and viewport, among the initialized ones. GCC 2.95 puts such a static in `.bss`
 unless its declaration names a section, so those class declarations carry
 `__attribute__((section(".data")))` (`EAGL_DATA`, `src/eagl/base.h`). viewport's
 `DEFAULT_BASE_VERBOSITY`, a `const int`, is in `.data` too, which the attribute also gives. The
 `_cmn` files' verbosity controls are in `.bss`, so their declarations have no attribute. No option
-does this for a whole file: none of the 358 option names from cc1plus's strings that it accepts
-puts a constructed static in `.data`, and ProDG 3.5, 3.7 and 3.8.1 use `.bss` too.
+does this for a whole file: none of the 358 option names from cc1plus's strings that it accepts puts
+a constructed static in `.data`, and ProDG 3.5, 3.7 and 3.8.1 use `.bss` too.
 
 The strings of functions ngcld dropped stay in `.rodata`. They name functions the DOL no longer
 has: device_cmn, rendermethod, rendercontext and spheremapmanager hold the text of deprecated
@@ -218,6 +218,8 @@ Two build rules came with it (`GameObject` in `configure.py`):
   vtable into a reference to the copy in dtk's `.data` asm (named `_vt.<class>` in `symbols.txt`).
 - **Unused inline members.** GCC 2.95 emits every inline member of a class in the file holding its
   vtable; ngcld dropped the unused ones, as in SN's libraries, so `strip_unused.py --gcc` runs too.
+  The dropped member's constants stay at the end of the object's `.rodata`, so extra constants there
+  mean a helper is not a member of such a class (geomlib's `ScaleMeshArrays`, 2026-12-22).
 - **Compiler-made functions (2026-12-01, found in the pitcher object).** What GCC 2.95 writes on
   its own (an implicit constructor or destructor, an inline it emits out of line) goes in a weak
   `.gnu.linkonce.t.<mangled name>` section; ProDG 3.9.3 at `-Os` gives `_._5Inner` and `__5Inner`

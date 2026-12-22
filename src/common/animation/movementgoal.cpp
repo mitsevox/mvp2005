@@ -6,64 +6,15 @@
 
 extern "C" bool fn_80381E9C(cPlayerNode618*, unsigned int, bool, unsigned int);
 
-extern "C" void fn_8027AC90(cMovementRequest*, cChooseTarget*, int, int*, COORD3*);
-
 extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request);
-extern "C" void fn_8027AFA8(cMovementRequest* request, cScene* scene, cPlayer* player, int type);
 extern "C" bool fn_8028F610(cGoalMovement* request, cPlayer* player);
 extern "C" void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target,
-                            int kind, COORD3* points, int* selection, int pointCount, float time);
+                            int event, float time, COORD3* points, int* selection, int pointCount);
 extern "C" bool fn_802987C8(cGoalMovement* request, cGoalMovement* other, cPlayer* player, cChooseTarget* target);
-
-// Returns the action after the owning action, when there is one.
-cPlayerAction* cMovementRequest::GetNextAction()
-{
-    if (mAction != 0)
-        return mAction->mNext;
-    return 0;
-}
-
-// Supplies the field position for a base.
-extern "C" COORD3 GetMovementBasePoint(cMovementRequest*, int base)
-{
-    COORD3 point = GetBasePosition(base);
-    return point;
-}
-
-// Tests whether the player's slot can identify a batter-runner or runner.
-bool cMovementRequest::IsRunner(const cPlayer* player)
-{
-    return IsRunnerSlot(player->mSlot);
-}
-
-// Includes the batter-runner and all three runner slots.
-bool cMovementRequest::IsRunnerSlot(int slot)
-{
-    return (unsigned int)(slot - 9) <= 3;
-}
-
-// Follows the previous links to the start of the action list.
-cPlayerAction* FindActionListHead(cPlayerAction* action, int)
-{
-    while (action->mPrev != 0)
-        action = action->mPrev;
-    return action;
-}
-
-// Counts the supplied action and every action reached by its next link.
-int CountLinkedActions(cPlayerAction* action)
-{
-    int count = 0;
-    while (action != 0) {
-        action = action->mNext;
-        ++count;
-    }
-    return count;
-}
 
 // Clears the base target and options when an action starts using movement kind 4.
 void cMovementGoal4::Reset() {
-    mKind = 2;
+    mEvent = 2;
     mBase = -1;
     mFlag13 = mHasUnk54 = mUseUnk4C = 0;
     mUnk5C = -1.0f;
@@ -95,7 +46,7 @@ void cMovementGoal4::EnableFlag13() {
 // Supplies the same direction projected onto the field plane to both requests.
 cMovementGoal4* cMovementGoal4::SetDirection(COORD3 direction) {
     direction.y = 0.0f;
-    fn_8027A898(this, direction);
+    cMovementRequest::SetDirection(direction);
     mMovement->SetDirection(direction);
     return this;
 }
@@ -140,30 +91,30 @@ bool cMovementGoal4::HasUnkNodeKind() {
 }
 
 // Supplies the action's setup to the inner request and keeps the resulting selection state.
-void cMovementGoal4::Update(cPlayer* player) {
+int cMovementGoal4::Update(cPlayer* player) {
     mMovement->mUnk38 = mUnk38;
     mMovement->mUnk34 = mUnk34;
     mMovement->mUnk40 = mUnk40;
     if ((unsigned int)player->mSlot < 9) {
-        fn_8027AFA8(this, player->mScene, player, 0);
+        WatchBall(player->mScene, player, 0);
     }
     mMovement->Update(player);
     mUnk0C = mMovement->mUnk0C;
 }
 
 // Selects a movement for the animation target unless the owning action skips selection.
-void cMovementGoal4::SelectMovement(cPlayer* player, cChooseTarget* target, int kind,
-                                    COORD3* points, int* selection, int pointCount, float time) {
+void cMovementGoal4::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                                    COORD3* points, int* selection, int pointCount) {
     if (mAction->mSkip) {
         target->mUnkD8 = 1;
     } else {
-        if (kind == 1) {
-            kind = mKind;
+        if (event == 1) {
+            event = mEvent;
         }
-        mMovement->mUnk38 = mUnk38;
-        mMovement->mUnk34 = mUnk34;
-        mMovement->mUnk40 = mUnk40;
-        fn_802977FC(mMovement, player, target, kind, points, selection, pointCount, time);
+        PassUnk38(mUnk38);
+        PassUnk34(mUnk34);
+        PassUnk40(mUnk40);
+        fn_802977FC(mMovement, player, target, event, time, points, selection, pointCount);
     }
 }
 
@@ -174,13 +125,13 @@ bool cMovementGoal4::HasSameMovement(const cMovementGoal4& other, cPlayer* playe
 
 // Initializes the inner movement selection and its optional values for a new animation action.
 void cGoalMovement::Reset() {
-    mFlag13 = mUnkFlags14 = mUseUnk80 = mUseUnk74 = 0;
+    mFlag13 = mUseUnk7C = mUnkFlags15 = mUseUnk80 = mUseUnk74 = 0;
     mUnkMode = -1;
     mAlternateMovement = mSuppressAlternateMovement = 0;
     mUnk7C = -1.0f;
     mUnk184 = 0.0f;
     mUnk188 = 1.0f;
-    mKind = 2;
+    mEvent = 2;
     mUnk4C = 0;
     mUnk50 = -1;
     mBase = -1;
@@ -230,7 +181,7 @@ cGoalMovement* cGoalMovement::SetBase(int base) {
 // Supplies a direction along the field plane to the animation request.
 cGoalMovement* cGoalMovement::SetDirection(COORD3 direction) {
     direction.y = 0.0f;
-    fn_8027A898(this, direction);
+    cMovementRequest::SetDirection(direction);
     return this;
 }
 
@@ -386,7 +337,7 @@ int cGoalMovement::ClearAlternateMovementForSelection() {
 
 // Starts the kind-0 payload with no selection or animation stage carried over.
 void cActionGoal0::Reset() {
-    mKind = 9;
+    mEvent = 9;
     mUnk48 = 0;
     mUnk4C = 0;
 }
@@ -394,7 +345,7 @@ void cActionGoal0::Reset() {
 // Clears the common kind and this payload's update state.
 void cActionGoal3::Reset()
 {
-    mKind = 0;
+    mEvent = 0;
     mUnk48 = 0;
 }
 
@@ -407,7 +358,7 @@ void cActionGoal11::Reset()
 // Clears the state inherited from a previous movement comparison.
 void cActionGoal13::Reset() {
     mUnk48 = 0;
-    mKind = 2;
+    mEvent = 2;
     mUnk60 = 0;
     mUnk64 = 0;
     mOtherPlayer = 0;
@@ -417,9 +368,9 @@ void cActionGoal13::Reset() {
 }
 
 // Supplies the default movement points and clears the skipped-selection flag.
-void cActionGoal13::SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
-                                   int* selection, int pointCount, float) {
-    fn_8027AC90(this, target, pointCount, selection, points);
+void cActionGoal13::SelectMovement(cPlayer*, cChooseTarget* target, int, float, COORD3* points,
+                                   int* selection, int pointCount) {
+    FillPoints(target, pointCount, selection, points);
     target->mUnkD8 = 0;
 }
 
@@ -428,14 +379,14 @@ cActionGoal13* cActionGoal13::SetAlternatePlayer(cPlayer* player, int enabled) {
     mUnk48 = enabled;
     mOtherPlayer = player;
     cPlayerAction* action = player->mActions;
-    if (action && fn_8027C67C(action)->mHasDestination)
-        mUnk50 = fn_8027C67C(action)->mDestination;
+    if (action && action->GetGoal()->mHasDestination)
+        mUnk50 = action->GetGoal()->mDestination;
     return this;
 }
 
 // Uses the shared direction setter for this action payload.
 cActionGoal13* cActionGoal13::SetDirection(COORD3 direction) {
-    fn_8027A898(this, direction);
+    cMovementRequest::SetDirection(direction);
     return this;
 }
 
@@ -456,7 +407,7 @@ bool cActionGoal13::HasSameAlternateMovement(const cActionGoal13* other) const {
 
 // Starts a kind-7 action without a movement choice.
 void cActionGoal7::Reset() {
-    mKind = 0;
+    mEvent = 0;
 }
 
 // Keeps a fallback animation for active transition codes, or tries a new movement selection.
@@ -492,40 +443,6 @@ float cGoalMovement::GetMovementSpeed(cPlayer* player, cChooseTarget* target) {
     else
         speed = CalculateMovementSpeed(player, target, -1, 0);
     return speed;
-}
-
-// Gets the player that owns this movement request.
-extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request)
-{
-    return request->mAction->mOwner;
-}
-
-// Finds the start of an existing action chain.
-extern "C" cPlayerActionLink* FindActionChainFirst(cPlayerActionLink* link, int)
-{
-    while (link->mPrev)
-        link = link->mPrev;
-    return link;
-}
-
-// Finds the last action in a chain before it is returned to the pool.
-extern "C" cPlayerActionLink* FindActionChainLast(cPlayerActionLink* link)
-{
-    while (link->mNext)
-        link = link->mNext;
-    return link;
-}
-
-// Installs the action on the player that owns it.
-extern "C" void InstallOwnedAction(cPlayerAction* action)
-{
-    action->mOwner->SetActions(action, 0);
-}
-
-// Returns the action chain to the shared pool through its owner.
-extern "C" void ReturnOwnedActionChain(cPlayerAction* action)
-{
-    action->mOwner->ReturnPooledActions(action);
 }
 
 // Tests for the batter animation kind recognized by the swing state.

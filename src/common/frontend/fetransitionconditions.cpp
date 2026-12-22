@@ -4,6 +4,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/backend.h"
 #include "common/frontend/fechoices.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festatemachine.h"
@@ -284,7 +285,7 @@ bool cFECheckList::Check(const cFEScreenName&)
             || ((mChecks & (1 << 1))
                 && !lbl_8061930C->HasPairedRowHeaderCode(lbl_8061930C->CountPairedRows(0) - 1, 0)))
             return false;
-        if ((mChecks & (1 << 2)) && !lbl_806192E0->mCurrent->mSettings->mUnk120)
+        if ((mChecks & (1 << 2)) && !lbl_806192E0->mGames[0]->mSettings->mIsDemo)
             return false;
         if (mChecks & (1 << 3))
             return false;

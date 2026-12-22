@@ -26,6 +26,10 @@ public:
     float RunnerIncreasesLead[4];       // 0x68 CPU-CPU, CPU-user, user-CPU, user-user
 
     cPitcherTunables();
+    float GetPitchBias(float score) { return CPUPitch_PitchBias.Evaluate(score); }
+    // The stamina a pitch takes from the arm that lasts longest and from the one that tires first.
+    float GetLeastPitchCost() { return 100.0f / BestPitches; }
+    float GetMostPitchCost() { return 36.0f / WorstPitches; }
     virtual void Register();
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0x1011A855; }

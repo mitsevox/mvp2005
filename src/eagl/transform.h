@@ -44,7 +44,7 @@ public:
     void BuildSRT(float sx, float sy, float sz, float rx, float ry, float rz,
                   float tx, float ty, float tz);
     void ExtractRotTrans(MATRIX3* rotation, COORD3* translation) const;
-    void SetMatrix(const MATRIX4& matrix);
+    void BuildMatrix(const MATRIX4* matrix);
     float Inverse(Transform& result) const;
     float Inverse();
     void Transpose();

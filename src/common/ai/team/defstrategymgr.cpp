@@ -34,7 +34,7 @@ void cDefStrategyMgr::Init() {
 }
 
 // Restores the four standard alignment choices for both sides.
-void cDefStrategyMgr::Update() {
+void cDefStrategyMgr::EnterGame() {
     ApplyStandardAlignments();
 }
 
@@ -73,7 +73,7 @@ void cDefStrategyMgr::UpdateForPlay() {
 int cDefStrategyMgr::GetInfieldAlignment() {
     if (lbl_80620388 == 1 && lbl_8062038C > 1)
         return lbl_8062038C;
-    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
     return ResolveInfieldAlignment(mInfieldAlignments[side]);
 }
 
@@ -81,7 +81,7 @@ int cDefStrategyMgr::GetInfieldAlignment() {
 int cDefStrategyMgr::GetInfieldOverride() {
     if (lbl_80620388 == 1 && lbl_80620390 > 1)
         return lbl_80620390;
-    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
     return ResolveInfieldOverride(mInfieldOverrides[side]);
 }
 
@@ -89,7 +89,7 @@ int cDefStrategyMgr::GetInfieldOverride() {
 int cDefStrategyMgr::GetOutfieldAlignment() {
     if (lbl_80620388 == 1 && lbl_806203A4 > 1)
         return lbl_806203A4;
-    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
     return ResolveOutfieldAlignment(mOutfieldAlignments[side]);
 }
 
@@ -97,7 +97,7 @@ int cDefStrategyMgr::GetOutfieldAlignment() {
 int cDefStrategyMgr::GetOutfieldDepth() {
     if (lbl_80620388 == 1 && lbl_806203A8 > 1)
         return lbl_806203A8;
-    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
     int alignment = GetOutfieldAlignment();
     return ResolveOutfieldDepth(alignment, mOutfieldDepths[side]);
 }

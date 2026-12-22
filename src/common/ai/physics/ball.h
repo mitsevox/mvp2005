@@ -60,7 +60,6 @@ public:
 class cBallFlight;
 class cPlayer;
 class cScene;
-struct GeomPlane;
 
 // Where the ball is and how it is turned. In progress: what mUnk1C counts is not known.
 class cBallPose {
@@ -193,7 +192,7 @@ public:
     void SelectUnkAF8(int index);
     // 1 while mUnk48 - t is at most mUnk2C and the current state's mUnk70 is clear.
     int IsWithinLimit(float t);
-    int FindPlaneCrossing(const GeomPlane& plane, COORD3& position, float& time);
+    int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
     bool Unk80195E60(const cBallFlightUnkAB4& record);
     float GetUnk80195EE0();
     void Unk80195F50(float time);
@@ -329,7 +328,7 @@ public:
     void Unk8018E4CC();
     void Unk8018E8C4();
     int GetSurfaceGroup(int kind);
-    int FindPlaneCrossing(const GeomPlane& plane, COORD3& position, float& time);
+    int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
 
     char mPad360[0xC];      // 0x360 secondary cLibNode subobject
     cPlayer* mAttachedPlayer; // 0x36C holder, or 0 during free motion
@@ -345,7 +344,9 @@ public:
     int mUnk394;            // 0x394 supplied by the pitcher AI
     char mPad398[0x20];     // 0x398 layout unknown
     COORD2 mZonePoint;      // 0x3B8 default point for zone queries
-    char mPad3C0[0x28];     // 0x3C0 layout unknown
+    char mPad3C0[0x10];     // 0x3C0 layout unknown
+    COORD3 mUnk3D0;         // 0x3D0 where the fielders look during a throw
+    char mPad3DC[0xC];      // 0x3DC layout unknown
     float mUnk3E8;          // 0x3E8 divisor for the batter's pitch-speed calculation
     char mPad3EC[4];        // 0x3EC layout unknown
     float mUnk3F0;          // 0x3F0 a later time along the prediction
@@ -359,7 +360,8 @@ public:
     float mUnk41C;          // 0x41C read by ball, batter, and animation code
     char mPad420[0x18];     // 0x420 layout unknown
     float mUnk438;          // 0x438 scale used for the horizontal batting adjustment
-    char mPad43C[0xC];      // 0x43C layout unknown
+    float mUnk43C;          // 0x43C the same for the height of the pitch
+    char mPad440[8];        // 0x440 layout unknown
     cBallFlight* mFlight;   // 0x448 the actor's flight model
     cScene* mScene;         // 0x44C the containing scene
     char mPad450[0x54];     // 0x450 layout unknown

@@ -11,17 +11,24 @@
 class cFEScreenAnim;
 
 // The name of a screen, as the front end keeps it: 15 characters and the end of the string.
-class cFEScreenName {
+class cFENameText {
 public:
-    cFEScreenName();                 // empty (0x8035682C)
-    cFEScreenName(const char* text); // 0x803567FC
+    cFENameText();                 // empty (0x8035682C)
+    cFENameText(const char* text); // 0x803567FC
+
+    char mText[16];
+};
+
+class cFEScreenName : public cFENameText {
+public:
+    cFEScreenName() {}
+    cFEScreenName(const char* text) : cFENameText(text) {}
     cFEScreenName& operator=(const char* text) {
         strncpy(mText, text, sizeof(mText) - 1);
         mText[sizeof(mText) - 1] = 0;
         return *this;
     }
-
-    char mText[16];
+    operator char*() { return mText; }
 };
 
 // A menu screen: the element at the top of a layout. The front end calls the On functions of the
@@ -29,6 +36,11 @@ public:
 // virtual functions named by their slot are not read yet.
 class cFEScreen : public cFEGroup {
 public:
+    // One of a screen's button functions. pad is the controller, and the answer is whether the
+    // screen used the button.
+    typedef bool (cFEScreen::*ButtonFunction)(int pad);
+    bool CallButton(int pad, ButtonFunction function) { return (this->*function)(pad); }
+
     cFEScreen(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
               int layer);
     virtual ~cFEScreen();

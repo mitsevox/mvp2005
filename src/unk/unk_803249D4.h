@@ -24,6 +24,8 @@ struct TimelineEvent
         mPayload = payload;
     }
     bool SameKey(const TimelineEvent& other) const;
+    // Whether the umpire got the call wrong: its margin is negative.
+    bool IsBlownCall(int side) const;
 
     // Reports whether the record holds an event.
     bool IsSet() const { return mKind != TIMELINE_EVENT_NONE; }
@@ -108,6 +110,8 @@ public:
     TimelineEvent FindPreviousEvent(int kind, float time, int exactTime) const;
     TimelineEvent FindEarliestEndingEvent(int kind, float time, int exactTime) const;
     int CountNextEvents(int kind, float time, int exactTime) const;
+    // Reports whether the recording holds an event of this kind.
+    bool HasEvent(int kind, float time = -1.0f) const { return CountNextEvents(kind, time, 1) != 0; }
     void LowerEventEnd(int kind, float start, int argument1, int argument2, float end);
     void ActivateSecondaryBuffer();
     cPlayer* GetCachedPlayer(unsigned int slot) const;
