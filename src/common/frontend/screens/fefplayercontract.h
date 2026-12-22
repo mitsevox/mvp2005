@@ -6,6 +6,8 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
+class cFEPopup;
 class cFEText;
 class cFETextList;
 
@@ -33,7 +35,6 @@ public:
 
     static int Unk80476220(int value, bool byFive);
 
-    // Goes to the screen that the layout calls BACK.
     void GoBack();
     // Makes the player the offer.
     void MakeOffer();
@@ -44,9 +45,17 @@ public:
     int GetSelectedButton();
     // Whether the selection is on the button that signs the player or the one that releases the player.
     bool IsOnButton(cFEElement* element);
+    void ReleasePlayer();
+    void Unk80476258();
+    void Unk80476584();
+    void Unk804766FC();
+    static void OnReleaseAnswer(int choice, cFEMenuScreen* owner);
+    static void Unk80476C24(int choice, cFEMenuScreen* owner);
 
 private:
-    char mPad134[0x14]; // Not read yet.
+    char mPad134[0x4]; // Not read yet.
+    int mUnk138;
+    char mPad13C[0xc]; // Not read yet.
     cFEText* mBudget;
     cFEText* mPayroll;
     cFEText* mBank;
@@ -55,10 +64,11 @@ private:
     cFETextList* mStatusList;
     cFETextList* mLevelList;
     cFEGridGroup* mCell;
-    char mPad168[0x8]; // Not read yet.
+    cFEPopup* mPopup;
+    cFEScreen* mPlayerInfoBar;
     cFEText* mAsking1;
     cFEText* mAsking2;
-    char mPad178[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
 };
 
 #endif

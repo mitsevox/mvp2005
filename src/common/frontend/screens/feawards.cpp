@@ -1,9 +1,11 @@
 #include "common/frontend/screens/feawards.h"
 
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/ondemandmanager.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Lists every award once; no winner is known yet.
 cFEAwards::cFEAwards(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -17,7 +19,7 @@ cFEAwards::cFEAwards(const char* name, bool visible, bool enabled, int x, int y,
     mCategoryList = 0;
     mAwardPicture = 0;
     mRecord = 0;
-    mUnk164 = 0;
+    mPlayerInfoBar = 0;
     mAwardCount = 0;
     for (int i = 0; i < AWARD_ROW_COUNT; i++) {
         bool found = false;
@@ -98,6 +100,24 @@ bool cFEAwards::OnDown(int pad) {
 // Down was let go: the menu stops scrolling.
 bool cFEAwards::OnDownReleased(int pad) {
     mMenu->OnDownReleased();
+    return true;
+}
+
+// Goes on. When the awards were opened from the menu that needs an award to be shown.
+bool cFEAwards::OnAccept(int pad) {
+    if (cFESettings::Get()->mStamp == FE_STAMP_AWARDS_OFF_MENU) {
+        if (mUnk134 > -1)
+            cFEManager::Get()->GoToNextScreen(this);
+    } else {
+        cFEManager::Get()->GoToNextScreen(this);
+    }
+    return true;
+}
+
+// Leaves the screen; that only works when the awards were opened from the menu.
+bool cFEAwards::OnBack(int pad) {
+    if (cFESettings::Get()->mStamp == FE_STAMP_AWARDS_OFF_MENU)
+        cFEManager::Get()->GoToNextScreen(this);
     return true;
 }
 

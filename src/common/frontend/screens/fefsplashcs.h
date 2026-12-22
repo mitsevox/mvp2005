@@ -5,6 +5,9 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEPopup;
+class cFEScreenAnim;
+
 // The title that building a stadium opens with. In progress.
 class cFEFSplashCs : public cFEMenuScreen {
 public:
@@ -23,9 +26,11 @@ public:
     virtual bool Unk248(int value);
     virtual void GetNextScreen(char* name);
 
+    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
+
 private:
-    int mUnk134;
-    int mUnk138;
+    cFEScreenAnim* mUnk134;
+    cFEPopup* mPopup;
 };
 
 #endif

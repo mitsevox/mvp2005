@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefsplashb.h"
 
 #include "common/frontend/femanager.h"
+#include "common/frontend/fesettings.h"
 
 #include <string.h>
 
@@ -33,6 +34,21 @@ void cFEFSplashB::Unk240() {}
 // Goes on to the next screen.
 bool cFEFSplashB::OnBack(int pad) {
     cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
+// Goes on to the first screen of a dynasty or of the owner mode, or to the one the splash was
+// opened for.
+bool cFEFSplashB::OnAccept(int pad) {
+    cFEScreenName name;
+    if (cFESettings::Get()->IsDynasty()) {
+        name = "ADVANCE";
+    } else if (cFESettings::Get()->IsOwner()) {
+        name = "ADVANCE_OM";
+    } else {
+        GetNextScreen(name.mText);
+    }
+    cFEManager::Get()->GoToScreen(name.mText, this);
     return true;
 }
 

@@ -39,8 +39,25 @@ public:
 
     // Writes the day that is played next and the day before.
     void UpdateDates();
-    // Asks whether to leave the franchise.
     void AskToQuit();
+    void Unk8046DC84();
+    void AskBeforeDay();
+    void AskRosters();
+    static void Unk8046E354(int choice, cFEMenuScreen* owner);
+    static void Unk8046E39C(int choice, cFEMenuScreen* owner);
+    static void Unk8046EC60(int choice, cFEMenuScreen* owner);
+    static void Unk8046ED34(int choice, cFEMenuScreen* owner);
+    void AskSimulatePlayoffs();
+    void AskEndSeason();
+    void AskEndPlayoffs();
+    static void Unk8046EFB8(int choice, cFEMenuScreen* owner);
+    void SimulatePlayoffs();
+    void StartOffseason();
+    void StartPlayoffs();
+    void ShowPlayerProgress();
+    static void OnSimulationDone(int unused, int finished);
+    // The question of AskToQuit has to be answered.
+    static bool MayNotLeave() { return false; }
 
 private:
     char mPad134[0x4]; // Not read yet.

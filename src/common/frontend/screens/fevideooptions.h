@@ -34,12 +34,16 @@ public:
     void Unk804DE138();
     void Unk804DE13C();
     static void Unk804DE558();
+    static void Unk804DE55C(int choice, cFEMenuScreen* owner);
+    // The question of OnBack has to be answered.
+    static bool MayNotLeave() { return false; }
 
 private:
     char mPad134[0x4c]; // Not read yet.
     cFEGridGroup* mCell;
     cFEPopup* mPopup;
-    char mPad188[0x14]; // Not read yet.
+    char mPad188[0x10]; // Not read yet.
+    int mUnk198;
 };
 
 #endif

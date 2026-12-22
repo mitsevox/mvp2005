@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
@@ -60,7 +61,6 @@ public:
     // Shows the selected player in the panel.
     void ShowSelectedPlayer();
     void Unk80504D88();
-    // Goes to the screen that the layout calls BACK.
     void GoBack();
     void Unk80504F14();
     static int Unk80505400(int kind, int row);
@@ -73,9 +73,9 @@ private:
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
     char mPad14C[0x4]; // Not read yet.
-    int mUnk150;
+    cFEScreen* mBatPitchStats;
     cFEScreen* mPlayerInfoBar;
-    int mUnk158;
+    cFENavBar* mNavBar;
     char mPad15C[0x80]; // Not read yet.
     int mUnk1DC;
     int mUnk1E0;

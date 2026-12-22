@@ -29,6 +29,18 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    static void AskDelete(cFEMenuScreen* owner, int all);
+    static void OnDeleteAnswer(int choice, cFEMenuScreen* owner);
+    static void OnDeleteAllAnswer(int choice, cFEMenuScreen* owner);
+    void Unk804AC114();
+    void Unk804AC1C0();
+    void AskOptions();
+    static void Unk804AC348(int choice, cFEMenuScreen* owner);
+    void Unk804AC564();
+    void ShowFolderTitles();
+    int Unk804ACAFC(int row);
+    int Unk804ACD0C(int row);
+
 private:
     cFEGridGroup* mCell;
     cFEGridGroup* mTitles;

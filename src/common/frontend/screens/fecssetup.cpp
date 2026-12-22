@@ -14,8 +14,8 @@ cFECsSetup::cFECsSetup(const char* name, bool visible, bool enabled, int x, int 
     mRename = 0;
     mSetup = 0;
     mCollection = 0;
-    mUnk148 = 0;
-    mUnk14C = 0;
+    mNavBar = 0;
+    mKeyboard = 0;
     mUnk150 = 0;
     for (int i = 0; i < 13; i++)
         mParts[i].Clear();

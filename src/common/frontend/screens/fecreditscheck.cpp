@@ -1,9 +1,10 @@
 #include "common/frontend/screens/fecreditscheck.h"
 
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/ondemandmanager.h"
+#include "common/frontend/femanager.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFECreditsCheck::cFECreditsCheck(const char* name, bool visible, bool enabled, int x, int y,
@@ -27,6 +28,14 @@ void cFECreditsCheck::Update() {
         mFirstRow = row;
         UpdatePictures();
     }
+}
+
+// Leaves the screen.
+bool cFECreditsCheck::OnBack(int pad) {
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
 }
 
 // Moves up in the list of credits.
@@ -77,6 +86,15 @@ bool cFECreditsCheck::OnRight(int pad) {
 bool cFECreditsCheck::OnRightReleased(int pad) {
     mCategorySpin->OnNextReleased();
     return true;
+}
+
+// The pointer selects a row.
+bool cFECreditsCheck::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mCell) {
+        mCell->SetRow(column);
+        return true;
+    }
+    return false;
 }
 
 // Another category was chosen: lists it and loads its pictures afresh.

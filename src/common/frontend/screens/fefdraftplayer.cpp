@@ -1,9 +1,28 @@
 #include "common/frontend/screens/fefdraftplayer.h"
 
+#include "common/database/gamesettings.h"
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/ondemandmanager.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
+#include "common/frontend/fesettings.h"
+#include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/ondemandmanager.h"
 #include "unk/audio.h"
+
+// Has the user draft a player. Returns 0, or the reason why that is not possible.
+extern "C" int fn_800A18E4(cSeason* season, int player);
+
+// Undoes the choice of a mode when the screens of a new season are left.
+extern "C" void fn_800E4B70(void);
+
+// Remembers the position that was looked at.
+void cFEFDraftPlayer::OnExited() {
+    int position = mPositionList->GetIndex();
+    cFESettings::Get()->mData.mUnk574 = position;
+}
 
 // Stops loading pictures.
 void cFEFDraftPlayer::OnExit() {
@@ -18,7 +37,7 @@ void cFEFDraftPlayer::OnNavBar(int command, int pad) {
         GoToPlayer();
         break;
     case 1:
-        Unk804617C8();
+        AskLeave();
         break;
     case 2:
         Unk80461910();
@@ -185,6 +204,34 @@ void cFEFDraftPlayer::OnGridMove(cFEGridGroup* grid) {
     ShowSelectedPlayer();
 }
 
+// The answer to the question whether to let the computer finish the draft.
+void cFEFDraftPlayer::OnSimulateAnswer(int choice, cFEMenuScreen* owner) {
+    cFEFDraftPlayer* screen = (cFEFDraftPlayer*)owner;
+    if (choice)
+        screen->Unk8045FBF8();
+}
+
+// The answer to the question whether to draft the selected player.
+void cFEFDraftPlayer::OnDraftAnswer(int choice, cFEMenuScreen* owner) {
+    cFEFDraftPlayer* screen = (cFEFDraftPlayer*)owner;
+    if (choice == 1)
+        screen->DraftPlayer(screen->GetUnsignedPlayer(screen->mUnsignedGrid->GetRow()));
+}
+
+// The answer to the question whether to leave the draft: with yes the list shows every position
+// again and the screen goes back.
+void cFEFDraftPlayer::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
+    cFEFDraftPlayer* screen = (cFEFDraftPlayer*)owner;
+    if (choice == 1) {
+        fn_800E4B70();
+        cFEScreenName name;
+        screen->mPositionList->SetIndex(screen->mPositionList->GetCount() - 1);
+        name = "BACK";
+        cFESettings::Get()->mData.mUnk500 = -1;
+        cFEManager::Get()->GoToScreen(name.mText, screen);
+    }
+}
+
 // Does nothing.
 void cFEFDraftPlayer::Unk8045FCAC() {}
 
@@ -202,6 +249,58 @@ void cFEFDraftPlayer::HideTeamRatings() {
 // The player in one row of the list of players nobody has taken yet.
 int cFEFDraftPlayer::GetUnsignedPlayer(int row) {
     return mUnsignedPlayers[row];
+}
+
+// Drafts the given player for the team, or says why that is not possible.
+void cFEFDraftPlayer::DraftPlayer(int player) {
+    int reason = fn_800A18E4(cSeason::Get(), player);
+    if (reason) {
+        int textId;
+        switch (reason) {
+        case 1:
+            textId = 15730;
+            break;
+        case 2:
+            textId = 15731;
+            break;
+        default:
+            textId = 1001;
+            break;
+        }
+        mPopup->Set(this, cFEPopup::IgnoreAnswer, cFEPopup::MayAlwaysStay, textId, 1, -1, 1, 9950,
+                    0, 0, 0, 0, 0);
+        mPopup->Open();
+    }
+}
+
+// Shows the given team.
+void cFEFDraftPlayer::Unk230(int value, int team) {
+    mTeam = team;
+    Unk80460278();
+    HideTeamRatings();
+    Unk80460E70();
+    ShowSelectedPlayer();
+}
+
+// Asks whether to leave while the draft is on, else goes straight back.
+void cFEFDraftPlayer::AskLeave() {
+    if (mUnk134 == 1) {
+        mPopup->Set(this, OnLeaveAnswer, 0, 19868, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+        mPopup->Open();
+    } else {
+        cFEScreenName name;
+        mPositionList->SetIndex(mPositionList->GetCount() - 1);
+        name = "BACK";
+        cFESettings::Get()->mData.mUnk500 = -1;
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    }
+}
+
+// Shows the teams of the given league.
+void cFEFDraftPlayer::SetLeague(int league) {
+    mTeamLogos->SetLeague(league, true);
+    mTeamNames->SetLeague(league, true);
+    mTeam = mTeamNames->GetTeam();
 }
 
 // Does what the back button of the navigation bar does.

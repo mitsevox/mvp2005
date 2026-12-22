@@ -3,6 +3,9 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feutil.h"
+
+#include <string.h>
 
 // Starts with nothing looked up or chosen.
 cFEEaSportsExtras::cFEEaSportsExtras(const char* name, bool visible, bool enabled, int x, int y,
@@ -45,6 +48,28 @@ bool cFEEaSportsExtras::OnDownReleased(int pad) {
     return true;
 }
 
+// Opens the selected screen. For the credits and the page of the advertisers the loaded archives
+// are dropped first; the latter drops the pictures of the menus too.
+bool cFEEaSportsExtras::OnAccept(int pad) {
+    if (!strcmp(Get("CELL", true)
+                    ->AsGridGroup()
+                    ->GetSelectedCell()
+                    ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                    ->mName,
+                "CREDITS")) {
+        ReleaseMenuLogos();
+    } else if (!strcmp(Get("CELL", true)
+                           ->AsGridGroup()
+                           ->GetSelectedCell()
+                           ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                           ->mName,
+                       "PRESENTS")) {
+        ReleaseMenuShapes();
+    }
+    cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
 // Goes back.
 bool cFEEaSportsExtras::OnBack(int pad) {
     mGoingBack = true;
@@ -56,4 +81,16 @@ bool cFEEaSportsExtras::OnBack(int pad) {
 bool cFEEaSportsExtras::OnPointer(cFEElement* element, int row, int column, int value) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// Every row's button is named after the screen it opens. On the way back the layout decides.
+void cFEEaSportsExtras::GetNextScreen(char* name) {
+    if (!mGoingBack)
+        strncpy(name,
+                Get("CELL", true)
+                    ->AsGridGroup()
+                    ->GetSelectedCell()
+                    ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                    ->mName,
+                16);
 }

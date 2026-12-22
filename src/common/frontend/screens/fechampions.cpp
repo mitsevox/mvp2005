@@ -1,8 +1,10 @@
 #include "common/frontend/screens/fechampions.h"
 
 #include "common/database/databasetablemanager.h"
-#include "common/frontend/ondemandmanager.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFEChampions::cFEChampions(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -23,6 +25,21 @@ void cFEChampions::Unk230(int value, int value2) {
 void cFEChampions::OnExit() {
     cFEMenuScreen::OnExit();
     cOnDemandManager::Get()->CancelLoads();
+}
+
+// Goes on, except from the champion of a tournament.
+bool cFEChampions::OnAccept(int pad) {
+    if (cFESettings::Get()->mStamp != FE_STAMP_AWARDS_OFF_MENU ||
+        !cFESettings::Get()->IsTournament())
+        cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
+// Leaves the screen; that only works when the awards were opened from the menu.
+bool cFEChampions::OnBack(int pad) {
+    if (cFESettings::Get()->mStamp == FE_STAMP_AWARDS_OFF_MENU)
+        cFEManager::Get()->GoToNextScreen(this);
+    return true;
 }
 
 // Turns the series back.

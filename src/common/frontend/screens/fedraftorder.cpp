@@ -1,9 +1,16 @@
 #include "common/frontend/screens/fedraftorder.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "unk/audio.h"
+
+// Undoes the choice of a mode when the screens of a new season are left.
+extern "C" void fn_800E4B70(void);
 
 // Starts with nothing looked up or chosen.
 cFEDraftOrder::cFEDraftOrder(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -13,8 +20,8 @@ cFEDraftOrder::cFEDraftOrder(const char* name, bool visible, bool enabled, int x
     mRoundList = 0;
     mRoundSpin = 0;
     mPlayerInfoBar = 0;
-    mUnk148 = 0;
-    mUnk14C = 0;
+    mTopBar = 0;
+    mPopup = 0;
     mUnk150 = 0;
     mUnk15C = 0;
     mShownRounds = 0;
@@ -26,6 +33,33 @@ void cFEDraftOrder::Init() {
     mPicks = Get("CELL", true)->AsGridGroup();
     mRoundList = Get("ROUND", true)->AsTextList();
     mRoundSpin = Get("ROUNDSG", true)->AsSpinGroup();
+}
+
+// Asks first whether to leave when the order may no longer be changed afterwards, else goes
+// straight back.
+bool cFEDraftOrder::OnBack(int pad) {
+    if (mUnk158) {
+        mPopup->Set(this, OnLeaveAnswer, 0, 19868, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+        mPopup->Open();
+    } else {
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    }
+    return true;
+}
+
+// The answer to the question OnBack asked: with yes the order is settled where that is still to do,
+// and the screen goes back.
+void cFEDraftOrder::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
+    cFEDraftOrder* screen = (cFEDraftOrder*)owner;
+    if (choice) {
+        if (!screen->mUnk150 && (screen->mUnk154 == 1 || cFESettings::Get()->mData.mUnk580))
+            fn_800E4B70();
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, screen);
+    }
 }
 
 // The first command shows or hides the player information bar.
@@ -107,5 +141,11 @@ void cFEDraftOrder::Unk240() {
 // Another round was chosen while the player information bar is up: shows its player.
 void cFEDraftOrder::OnSpin(cFESpinGroup* spin, bool next) {
     if (mPlayerInfoBar->mVisible && spin == mRoundSpin)
+        Unk80448334();
+}
+
+// Shows the player of the pick that is now selected, while the player information bar is open.
+void cFEDraftOrder::OnGridMove(cFEGridGroup* grid) {
+    if (mPlayerInfoBar->mVisible && grid == mPicks)
         Unk80448334();
 }

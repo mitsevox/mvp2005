@@ -32,6 +32,11 @@ public:
     void CheckRequirements();
     // Goes on to the screen that the layout calls DONE.
     static void OnFinished(cFEMenuScreen* screen);
+    void AskContinue();
+    static void Unk8046488C(int choice, cFEMenuScreen* owner);
+    void AskEndSigning();
+    static void Unk80464A0C(int choice, cFEMenuScreen* owner);
+    static void OnSimulationDone(int unused1, int unused2);
 
 private:
     char mPad134[0x4]; // Not read yet.

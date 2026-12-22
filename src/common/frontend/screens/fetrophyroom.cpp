@@ -1,9 +1,10 @@
 #include "common/frontend/screens/fetrophyroom.h"
 
-#include "common/frontend/ondemandmanager.h"
+#include "common/frontend/femanager.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFETrophyRoom::cFETrophyRoom(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -29,6 +30,15 @@ void cFETrophyRoom::Init() {
     mTrophyShape = Get("TROPHY", true)->AsShape();
     mHistory = Get("HISTORY", true)->AsGroup();
     mTotal = Get("TOTAL", true)->AsGroup();
+}
+
+// Stops loading the pictures and leaves the screen.
+bool cFETrophyRoom::OnBack(int pad) {
+    cOnDemandManager::Get()->CancelLoads();
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
 }
 
 // Left turns back the trophy.

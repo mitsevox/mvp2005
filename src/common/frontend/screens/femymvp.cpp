@@ -36,6 +36,12 @@ bool cFEMyMvp::OnDownReleased(int pad) {
     return true;
 }
 
+// The pointer presses the button.
+bool cFEMyMvp::OnPointer(cFEElement* element, int row, int column, int value) {
+    OnNavBar(1, GetId());
+    return true;
+}
+
 // Offers the user profile on the navigation bar.
 void cFEMyMvp::Unk290() {
     AddProfileButton((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"), 0);

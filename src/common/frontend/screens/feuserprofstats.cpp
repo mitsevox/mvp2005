@@ -25,6 +25,14 @@ void cFEUserProfStats::OnEnter() {
     UpdateStats();
 }
 
+// Leaves the screen.
+bool cFEUserProfStats::OnBack(int pad) {
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
+}
+
 // Moves up in the table of statistics.
 bool cFEUserProfStats::OnUp(int pad) {
     mStats->OnUp();
@@ -71,4 +79,13 @@ bool cFEUserProfStats::OnRight(int pad) {
 bool cFEUserProfStats::OnRightReleased(int pad) {
     mStats->OnRightReleased();
     return true;
+}
+
+// The pointer selects a field of the table.
+bool cFEUserProfStats::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mStats) {
+        mStats->SetSelection(column, value);
+        return true;
+    }
+    return false;
 }

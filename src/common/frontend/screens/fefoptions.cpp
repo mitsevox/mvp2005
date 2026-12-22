@@ -1,12 +1,99 @@
 #include "common/frontend/screens/fefoptions.h"
 
+#include "common/database/databasetablemanager.h"
+#include "common/database/gamesettings.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/femovieplayer.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
+#include "common/frontend/fesettings.h"
+#include "common/frontend/feshape.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
+
+#include <string.h>
+
+// Whether the time for trades and signings is over.
+extern "C" int fn_800A4EA4(cSeason* season);
+
+// Always 1.
+extern "C" int fn_800E4FDC(void);
+
+// Has the computer set the rosters of an organization.
+extern "C" void fn_8055EAFC(unsigned int organization);
 
 // Starts with nothing looked up or chosen.
 cFEFOptions::cFEFOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
                          int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
     mCell = 0;
+}
+
+// The screen serves as two menus. The transactions menu turns off what is not allowed at this time
+// of the year; the rosters menu has a version of its own for spring training and turns off what the
+// mode does not have.
+void cFEFOptions::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack();
+    navBar->AddAccept();
+    cFEText* text = cFEManager::Get()->GetScreen("TITLETEXT")->Get("TITLE", true)->AsText();
+    if (cFESettings::Get()->mStamp == FE_STAMP_TRANSACTIONS) {
+        mCell = GetPath("TRANSACTIONS/TRANSACTGRID")->AsGridGroup();
+        Get("ROSTERS", true)->SetVisible(false);
+        Get("SPRINGROSTERS", true)->SetVisible(false);
+        Get("TRANSACTIONS", true)->SetVisible(true);
+        text->SetTextId(4520);
+        if (lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && fn_800A4EA4(cSeason::Get())) {
+            mCell->SetCellEnabled(0, 0, false);
+            mCell->SetCellEnabled(1, 0, false);
+            mCell->SetCellEnabled(2, 0, false);
+            mCell->SetRow(3);
+        }
+    } else {
+        if (cSeason::Get()->IsSpringTraining()) {
+            mCell = GetPath("SPRINGROSTERS/ROSTERSGRID")->AsGridGroup();
+            Get("ROSTERS", true)->SetVisible(false);
+            Get("SPRINGROSTERS", true)->SetVisible(true);
+        } else {
+            mCell = GetPath("ROSTERS/ROSTERSGRID")->AsGridGroup();
+            Get("ROSTERS", true)->SetVisible(true);
+            Get("SPRINGROSTERS", true)->SetVisible(false);
+        }
+        Get("TRANSACTIONS", true)->SetVisible(false);
+        text->SetTextId(624);
+        if (!fn_800E4FDC()) {
+            mCell->SetCellEnabled(6, 0, false);
+            mCell->SetCellEnabled(4, 0, false);
+        }
+    }
+    PlaceTitle(
+        text, cFEManager::Get()->GetScreen("TITLETEXT")->GetType(FEELEMENT_SHAPE, true)->AsShape());
+    mCell->SetVisible(true);
+    cFEMoviePlayer::Get()->Play(4, 1);
+}
+
+// Leaves the screen the way it was entered.
+bool cFEFOptions::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
+}
+
+// The two automatic commands ask first; every other row opens its screen.
+bool cFEFOptions::OnAccept(int pad) {
+    if (!strcmp(mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName,
+                "AUTODOROSTERS")) {
+        AskAutoRosters();
+    } else if (!strcmp(mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName,
+                       "AUTOSELECT")) {
+        AskAutoSelect();
+    } else {
+        cFEManager::Get()->GoToNextScreen(this);
+    }
+    return true;
 }
 
 // Moves down in the menu.
@@ -39,8 +126,35 @@ bool cFEFOptions::OnPointer(cFEElement* element, int row, int column, int value)
     return true;
 }
 
+// Every row's button is named after the screen it opens.
+void cFEFOptions::GetNextScreen(char* name) {
+    strncpy(name, mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName, 16);
+}
+
 // The selection in the menu is lit only while the screen has the controller.
 void cFEFOptions::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);
     mCell->SetHighlighted(enabled);
+}
+
+// Asks whether to let the computer set the rosters.
+void cFEFOptions::AskAutoRosters() {
+    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    popup->Set(this, OnAutoRostersAnswer, 0, 19879, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    popup->Open();
+}
+
+// The answer to AskAutoRosters: with yes the computer sets the rosters of the user's organization.
+void cFEFOptions::OnAutoRostersAnswer(int choice, cFEMenuScreen* owner) {
+    if (choice == 1) {
+        lbl_8061930C->SetPayloadHighFlag(lbl_8061930C->GetLabelRowWord(0), 0);
+        fn_8055EAFC(lbl_8061930C->GetLabelRowWord(0));
+    }
+}
+
+// Asks whether to let the computer choose the line-ups.
+void cFEFOptions::AskAutoSelect() {
+    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    popup->Set(this, Unk80474BB8, 0, 23101, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    popup->Open();
 }

@@ -1,7 +1,9 @@
 #include "common/frontend/screens/fefdisabledlist.h"
 
+#include "common/database/databaselocale.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
@@ -80,12 +82,30 @@ bool cFEFDisabledList::OnDownReleased(int pad) {
     return true;
 }
 
+// The pointer selects a player.
+bool cFEFDisabledList::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mCell) {
+        mCell->SetRow(column);
+        ShowSelectedPlayer();
+        UpdateNavBar();
+        return true;
+    }
+    return false;
+}
+
 // Shows the disabled list of another team.
 void cFEFDisabledList::Unk230(int value, int value2) {
     mTeam = value2;
     Unk8045C79C();
     ShowSelectedPlayer();
     UpdateNavBar();
+}
+
+// Turns a player's row off and says why.
+void cFEFDisabledList::DisableRow(int row, int textId) {
+    mCell->SetCellVisible(row, 2, false);
+    mCell->SetCellText(row, 5, lbl_8061977C->GetText(textId), FEELEMENT_TEXT_BUTTON);
+    mCell->SetRowEnabled(row, false);
 }
 
 // Always true.

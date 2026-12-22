@@ -13,13 +13,26 @@ cFELineupPinchRunner::cFELineupPinchRunner(const char* name, bool visible, bool 
     mCell2 = 0;
     mTeamSpin = 0;
     mLeagueSpin = 0;
-    mUnk150 = 0;
-    mUnk154 = 0;
-    mUnk158 = 0;
+    mNavBar = 0;
+    mPlayerInfoBar = 0;
+    mBatPitchInfo = 0;
     mActiveGrid = 0;
     mPick1 = -1;
     mPick2 = -1;
     mUnk230 = 0;
+}
+
+// Picks the selected player from the list in use.
+bool cFELineupPinchRunner::OnAccept(int pad) {
+    if (Unk8048157C() || mUnk230)
+        return false;
+    int row = mActiveGrid->GetRow();
+    if (mActiveGrid == mCell1) {
+        PickFromList1(row);
+    } else if (mActiveGrid == mCell2) {
+        PickFromList2(row);
+    }
+    return true;
 }
 
 // Goes on to the next screen.

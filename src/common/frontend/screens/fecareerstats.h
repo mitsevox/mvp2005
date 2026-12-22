@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFETextList;
 
 // The career statistics of the players, sorted by the one that the user picks. In progress.
@@ -55,13 +56,15 @@ public:
     void Sort(int sort, int row, int column);
     bool Unk80507C38();
     bool Unk80507C80();
-    // Offers the buttons that fit the list in use.
     void UpdateNavBar();
     // Puts the player information bar away and shows the scroll buttons of the list in use.
     void HidePlayerInfo();
+    void Unk80507DD0();
+    cFEGridGroup* GetActiveGrid();
 
 private:
-    char mPad134[0x8]; // Not read yet.
+    cFENavBar* mNavBar;
+    char mPad138[0x4]; // Not read yet.
     cFEGridGroup* mSortGrid;
     cFEGridGroup* mPlayerGrid;
     cFESpinGroup* mSortSpin;

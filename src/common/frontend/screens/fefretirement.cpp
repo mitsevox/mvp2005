@@ -1,6 +1,23 @@
 #include "common/frontend/screens/fefretirement.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fesettings.h"
+
+// Finds the screen's list and the two overlays that describe a player.
+void cFEFRetirement::Init() {
+    cFEMenuScreen::Init();
+    mCell = Get("CELL", true)->AsGridGroup();
+    mPlayerInfoBar = cFEManager::Get()->GetScreen("PLAYERINFOBAR");
+    mBatPitchStats = cFEManager::Get()->GetScreen("BATPITCHSTATS");
+}
+
+// Forgets where the screen was opened from.
+void cFEFRetirement::OnExit() {
+    cFEMenuScreen::OnExit();
+    cFESettings::Get()->mData.mUnk638 = 0;
+}
 
 // Moves up in the list of players.
 bool cFEFRetirement::OnUp(int pad) {
@@ -52,4 +69,13 @@ bool cFEFRetirement::OnRightReleased(int pad) {
     if (!mPlayerInfoBar->mVisible)
         mCell->OnRightReleased();
     return true;
+}
+
+// The pointer picks a player and opens the player's card.
+bool cFEFRetirement::Unk258(cFEElement* element, int row, int column, int value) {
+    if (element == mCell) {
+        mCell->SetRow(column);
+        OnNavBar(2, GetId());
+    }
+    return false;
 }

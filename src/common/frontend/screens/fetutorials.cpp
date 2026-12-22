@@ -5,6 +5,8 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/feutil.h"
 
+#include <string.h>
+
 // Has no state of its own.
 cFETutorials::cFETutorials(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)
@@ -43,10 +45,17 @@ bool cFETutorials::OnDownReleased(int pad) {
     return true;
 }
 
-// Starts the tutorial that is selected.
+// Opens the tutorial that is selected, once the loaded archives are dropped.
 bool cFETutorials::OnAccept(int pad) {
     ReleaseMenuLogos();
     cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
+// Leaves the screen the way it was entered.
+bool cFETutorials::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
     return true;
 }
 
@@ -54,4 +63,15 @@ bool cFETutorials::OnAccept(int pad) {
 bool cFETutorials::OnPointer(cFEElement* element, int row, int column, int value) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// Every row's button is named after the screen it opens.
+void cFETutorials::GetNextScreen(char* name) {
+    strncpy(name,
+            Get("CELL", true)
+                ->AsGridGroup()
+                ->GetSelectedCell()
+                ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                ->mName,
+            16);
 }
