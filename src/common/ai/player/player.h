@@ -227,7 +227,7 @@ int GetHeadFace2004Style(int head);
 // How the player wears their trousers.
 enum eSocks {
     SOCKS_NORMAL,           // as long as goes with the build
-    SOCKS_HIGH,             // the socks show up to the knee
+    SOCKS_HIGH,             // the trousers of the picture legb
     SOCKS_LONG_TROUSERS
 };
 

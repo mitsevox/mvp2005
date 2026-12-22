@@ -411,7 +411,7 @@ public:
         kPictureJerseyThin, // jert
         kPictureJerseyFat, // jerf
         kPictureLaces,
-        kPictureLegsB, // legb, with the socks shown high
+        kPictureLegsB, // legb, for SOCKS_HIGH
         kPictureLegsA, // lega
         kPictureLegsC, // legc, of the catcher and the manager
         kPictureLegsD, // legd, with long trousers
