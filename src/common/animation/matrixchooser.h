@@ -62,5 +62,7 @@ public:
 
 // How fast the player runs in the second number of a kRun list, 0 standing still.
 float GetRunSpeedRatio(cChooseContext* context);
+// How fast the player moves in one of the run list's animations, slowest first.
+float GetRunAnimationSpeed(cPlayer* player, int run, int);
 
 #endif
