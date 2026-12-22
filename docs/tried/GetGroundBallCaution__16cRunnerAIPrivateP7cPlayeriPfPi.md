@@ -14,5 +14,9 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | `decided` declared before `ball` | 94.3%, 230 instructions. |
 | The slot in a local at the top of the block | 93.5%, 230 instructions. |
 | A switch on the slot | 78.5%, 231 instructions of 230. |
+| `GetSlot()` for either test or both | 97.8%, 230 instructions. |
+| `decided` set in each branch on the slot | 96.5%, 230 instructions. |
+| `decided` declared at the top and returned early | 96.5%, 230 instructions. |
+| `return true` in the block | 70.1%, 232 instructions of 230. |
 
 The first form is kept.
