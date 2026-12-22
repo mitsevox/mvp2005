@@ -5,6 +5,8 @@
 
 namespace EAGLAnim {
 
+class BoneMask;
+
 // In progress. The skeleton stores a variable number of bone records after its header.
 class Skeleton {
 public:
@@ -14,8 +16,14 @@ public:
         COORD4 translation;
     };
 
+    // The pose of the bare skeleton, twelve numbers for each bone of the mask (all without one).
+    void GetStillPose(float* pose, const BoneMask* mask) const;
+    // Turns such a pose into one transform for each bone, in the space of the root.
+    void PoseSQTToGlobal(float* pose, EAGL::Transform* output, BoneMask* mask);
     void GetBoneStillPose(int bone, StillPose* output) const;
     void PostMultiplyBoneSkinTransform(int bone, const EAGL::Transform& transform);
+
+    int GetBoneCount() const { return mBoneCount; }
 
 private:
     struct Bone {
@@ -23,7 +31,9 @@ private:
         EAGL::Transform skinTransform;
     };
 
-    char mPad00[0x10]; // Header fields outside the single-bone operations.
+    char mPad00[8]; // Header fields outside the single-bone operations.
+    int mBoneCount;
+    char mPad0C[4]; // Unknown.
     Bone mBones[1];
 };
 

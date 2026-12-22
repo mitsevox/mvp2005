@@ -92,7 +92,7 @@ public:
 // Gives the library the game's cubic curves.
 class cGameCurveInterpolator : public cCurveInterpolator {
 public:
-    virtual float Interpolate(float from, float fromSlope, float to, float toSlope, float fraction);
+    virtual float Interpolate(float from, float to, float fromSlope, float toSlope, float fraction);
 };
 
 extern "C" {
@@ -181,7 +181,6 @@ extern int gReloadCurrentPlayOnRestart;
 extern int lbl_8061FE20;
 extern int lbl_8061D45C;
 extern const char* lbl_80620150;
-extern cAssetManager* lbl_80624278;
 extern cGameLoop* lbl_80624270;
 
 // Deletes an object that may not have been made, and forgets it.

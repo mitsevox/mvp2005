@@ -80,7 +80,7 @@ public:
 // Up to 256 bones, packed in eight 32-bit words.
 class BoneMask {
 public:
-    explicit BoneMask(bool enabled);
+    explicit BoneMask(bool enabled = false);
     void SetAll(bool enabled);
     void SetBone(int bone, bool enabled);
 
@@ -91,6 +91,14 @@ public:
 
 private:
     unsigned int mBits[8];
+};
+
+// Mixes two poses, twelve numbers for each bone.
+class FnPoseBlender {
+public:
+    // Bones that are not in the mask are left alone.
+    static void Blend(int boneCount, float weight, const float* from, const float* to,
+                      float* output, const BoneMask* mask);
 };
 
 // Sorted animation-name directory. In progress: layout follows the target lookup and load callback.

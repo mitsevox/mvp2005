@@ -17,9 +17,6 @@ public:
     void RemoveIncomingLink(int index);
     void RemoveOutgoingLink(int index);
 
-    // Unknown; cPlayer's Init calls it with (0.0f, 0, 0) on each node it holds (0x803814A4).
-    void Unk803814A4(float, int, int);
-
     int mInt00;             // 0x00 outgoing link-list head
     int mInt04;             // 0x04 incoming link-list head
 };

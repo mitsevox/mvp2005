@@ -10,8 +10,6 @@
 #include "eagl/transform.h"
 #include "realcore/realmath.h"
 
-class cSceneObject;
-extern "C" void fn_8037D768(cSceneObject* object);
 
 // A rotation as a quaternion (x, y, z, w). The default constructor (0x80379324) sets all four to 0.
 class cQuat {
@@ -69,6 +67,12 @@ public:
         mAngles.z = z;
     }
 
+    void SetAngles(const COORD3& angles) {
+        mMatrixValid = 0;
+        mUseQuat = 0;
+        mAngles = angles;
+    }
+
     // Turns the object to a rotation, which it then holds as a quaternion.
     void SetQuat(const cQuat& quat) {
         mMatrixValid = 0;
@@ -90,10 +94,13 @@ public:
     // Builds the transform when its position, rotation or scale has changed.
     const EAGL::Transform* GetCachedTransform() {
         if (!mMatrixValid)
-            fn_8037D768(this);
+            BuildTransform();
         mMatrixValid = 1;
         return &mTransform;
     }
+
+    // Makes the matrix from the position, the rotation and the scale.
+    void BuildTransform();
 
     // Transforms a local point using the object's placement matrix.
     void TransformLocalPoint(const COORD3* input, COORD3* output);

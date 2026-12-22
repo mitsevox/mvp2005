@@ -101,6 +101,9 @@ public:
     static const char* GetTypeName() { return "cTransition"; }
     // Positive when this record supplies an explicit blend start.
     int GetBlendStart() const { return mBlendStart; }
+    // The events of the two animations that come together in the blend, or 0.
+    unsigned int GetFromEvent() const { return mFromEvent; }
+    unsigned int GetToEvent() const { return mToEvent; }
     void GetBlend(float* duration, float* offset, int* start, int* function);
 
 private:
@@ -125,10 +128,17 @@ public:
     virtual cTunables* Create();
     virtual void Slot8();
     // The hash of the animation's name.
-    virtual unsigned int GetAnimName();
-    virtual cAnimInfo* GetAnimInfo();
+    virtual unsigned int GetAnimName() { return mAnimName; }
+    virtual cAnimInfo* GetAnimInfo() {
+        ResolveConnections();
+        return mAnimInfo;
+    }
     virtual int GetFrameCount();
-    virtual void AnimationSlot26();
+    // Makes destination the same animation, connection list included.
+    virtual void CopyTo(cAnimation* destination);
+    virtual int Describe(cWarpPlayback* playback, int capacity);
+    virtual cAnimAsset* AssetSlot17() { return this; }
+    virtual cAnimation* GetAnimation() { return this; }
 
     // Works out where count nodes of the skeleton are at a time in the animation (9999 for its end),
     // for the player the context belongs to. angles may be 0. It always returns 1.
@@ -153,7 +163,10 @@ private:
         unsigned int mAnimFullName;
         cAnimInfo* mAnimInfo;
     };
-    unsigned int mConnectionFlags;
+    int mFrameCount : 14; // 0 until GetFrameCount has asked for it.
+    unsigned int mConnectionsResolved : 1;
+    unsigned int mFlag1D : 1; // Unknown use.
+    int mUnk1E : 16;          // Unknown use, -1 at the start.
 };
 
 // The tuning record for one animation-graph state. In progress.
@@ -168,6 +181,9 @@ public:
     virtual cTunables* Create();
     virtual void Parse(const char* text, int size);
     virtual void CopyOwnedDataTo(cTunables* destination);
+    virtual int IsState() { return 1; }
+    // Makes destination the same state, its lists included.
+    virtual void CopyTo(cState* destination);
 
     static const char* GetTypeName() { return "cState"; }
     static cState* Find(unsigned int nameHash);
@@ -175,7 +191,6 @@ public:
     // The name hash of the chooser that picks the state's animation.
     unsigned int GetChooserListName() const { return mChooserListName; }
 
-private:
     int mWarpCount : 3;
     unsigned int mConnectionsResolved : 1;
     unsigned int mStateFlags : 28; // The remaining state flags are unresolved.
@@ -185,7 +200,7 @@ private:
     cAnimPairList mPairs;
     unsigned int mChooserListName;
     unsigned int mWarpNames[3];
-    char mPad38[4]; // The word set by the retained state-table callback is unresolved.
+    unsigned int mNameHash; // The hash of the name it was found by, set by its eighth virtual (0x80384B3C).
     int mActionState;
 };
 
@@ -193,14 +208,20 @@ private:
 class cSubContainer : public cAnimAsset {
 public:
     cSubContainer();
+    // Asks the container's chooser, in the way the mode names.
+    virtual int Choose(cChoice* choice, cChooseContext* context, int mode, int b, int c, int d);
+    virtual cAnimAsset* AssetSlot21() { return this; }
+    virtual cSubContainer* GetSubContainer() { return this; }
     virtual void Register();
     // Supplies the name used by the tuning registry.
     virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
-    virtual void SubContainerSlot23();
+    virtual void Slot8();
+    // Makes destination the same container.
+    virtual void CopyTo(cSubContainer* destination);
     // The name hash of the chooser that picks one of the container's animations.
-    virtual unsigned int GetChooserListName();
+    virtual unsigned int GetChooserListName() { return mChooserListName; }
     static const char* GetTypeName() { return "cSubContainer"; }
 
 private:

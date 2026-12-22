@@ -624,30 +624,30 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
         mAnimations.GetCatch(bestIndex, player, &asset, &entry);
         choice->mAssets[0] = asset;
         if (entry.mTurn) {
-            choice->mGroups.mHas44 = 1;
-            choice->mFloats44[1] = choice->mFloats44[2] = 0.0f;
-            choice->mFloats44[0] = entry.mTurn * 0.017453294f;
+            choice->mFit.mHasTurn = 1;
+            choice->mFit.mTurnStart = choice->mFit.mTurnEnd = 0.0f;
+            choice->mFit.mTurn = entry.mTurn * 0.017453294f;
         }
         float time = entry.mTime;
         if (entersLate)
             time -= entry.mEnterTime;
-        choice->mFloats50[0] = time / bestTime;
-        choice->mFloats50[1] = 0.0f;
-        choice->mFloats50[2] = entry.mFraction;
-        choice->mGroups.mHas50 = choice->mFloats50[0] > 1.0001f || choice->mFloats50[0] < 0.9999f;
+        choice->mFit.mRate = time / bestTime;
+        choice->mFit.mRateStart = 0.0f;
+        choice->mFit.mRateEnd = entry.mFraction;
+        choice->mFit.mHasRate = choice->mFit.mRate > 1.0001f || choice->mFit.mRate < 0.9999f;
 
         placement.Inverse();
         ballEnd = ball->Unk8018959C(bestTime);
         placement.TransformPoint(ballEnd, ballStart);
-        choice->mPosition30 = Subtract(ballStart, entry.mPosition);
+        choice->mFit.mOffset = Subtract(ballStart, entry.mPosition);
         if (player->SceneSlot4())
-            choice->mPosition30.x = -choice->mPosition30.x;
+            choice->mFit.mOffset.x = -choice->mFit.mOffset.x;
         else
-            choice->mFloats44[0] = -choice->mFloats44[0];
-        choice->mPosition30.y = 0.0f;
-        choice->mGroups.mHas30 = 1;
-        choice->mFloat3C = 0.0f;
-        choice->mFloat40 = entry.mFraction;
+            choice->mFit.mTurn = -choice->mFit.mTurn;
+        choice->mFit.mOffset.y = 0.0f;
+        choice->mFit.mHasOffset = 1;
+        choice->mFit.mOffsetStart = 0.0f;
+        choice->mFit.mOffsetEnd = entry.mFraction;
         if (bestState == 3 && ball->GetPoseStateAtOffset(bestTime + 1.0f / 60.0f) == 3) {
             if (mCatchAtWall)
                 ballEnd = bestGlove;
@@ -1023,11 +1023,11 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
         mAnimations.GetTag(bestIndex, player, &asset, &tag);
         choice->mAssets[0] = asset;
         if (bestTurn != 0.0f) {
-            choice->mGroups.mHas44 = 1;
-            choice->mFloats44[1] = choice->mFloats44[2] = 0.0f;
-            choice->mFloats44[0] = bestTurn * 0.017453294f;
+            choice->mFit.mHasTurn = 1;
+            choice->mFit.mTurnStart = choice->mFit.mTurnEnd = 0.0f;
+            choice->mFit.mTurn = bestTurn * 0.017453294f;
         }
         if (!player->SceneSlot4())
-            choice->mFloats44[0] = -choice->mFloats44[0];
+            choice->mFit.mTurn = -choice->mFit.mTurn;
     }
 }

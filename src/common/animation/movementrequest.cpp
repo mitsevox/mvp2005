@@ -11,12 +11,6 @@
 #include "gamelib/corelib/geometry.h"
 
 extern "C" {
-int fn_80386110(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
-                unsigned int event, float* time, int flags);
-void fn_8038614C(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
-                 unsigned int event, float* time, COORD3* position, COORD3* angles, COORD3*,
-                 int flags);
-bool fn_80381E9C(cPlayerNode618* node, unsigned int animation, bool, unsigned int);
 int fn_8033E958(const char* format, ...);
 }
 
@@ -118,7 +112,7 @@ void cMovementRequest::MeasureFromStart(cPlayer* player, unsigned int animation,
     state.mFlags = cAnimationState::kHasTransform | cAnimationState::kHasTime
                  | cAnimationState::kHasKind;
     int flags = option ? 4 : 0;
-    fn_8038614C((cPlayerNode618*)player->mNodes618[0], &state, animation, event, time, position,
+    player->mNodes618[0]->PlayAhead(&state, animation, event, time, position,
                 angles, 0, flags | 1);
 }
 
@@ -145,7 +139,7 @@ int cMovementRequest::MeasureFromPlayer(cPlayer* player, unsigned int animation,
     state.mFlags = cAnimationState::kHasTransform | cAnimationState::kHasTime
                  | cAnimationState::kHasKind;
     int flags = option ? 4 : 0;
-    int result = fn_80386110((cPlayerNode618*)player->mNodes618[0], &state, animation, event, time,
+    int result = player->mNodes618[0]->PlayAhead(&state, animation, event, time,
                              flags | 2);
     if (position)
         *position = state.GetPosition();
@@ -385,7 +379,7 @@ int cMovementRequest::ShouldFinishTurn(cPlayer* player, cChooseTarget* target, c
                 end.Set(target);
             else
                 end.Set(player);
-            fn_8038614C((cPlayerNode618*)player->mNodes618[0], &end, kind, lbl_806242B4, &time,
+            player->mNodes618[0]->PlayAhead(&end, kind, lbl_806242B4, &time,
                         &endPosition, &endAngles, 0, 2);
             position = endPosition;
             heading = endAngles.y;
@@ -463,7 +457,7 @@ unsigned int cMovementRequest::PlayTag(cPlayer* player, cPlayer* runner, int cat
         cAnimationState state;
         float time;
         state.mFlags = cAnimationState::kHasTransform;
-        fn_80386110(node, &state, 0xDEFC48CE, lbl_806242B0, &time, 0);
+        node->PlayAhead(&state, 0xDEFC48CE, lbl_806242B0, &time, 0);
         if (time > 0.0f)
             return 0;
         COORD3 position = player->GetPosition();
@@ -509,27 +503,27 @@ unsigned int cMovementRequest::PlayTag(cPlayer* player, cPlayer* runner, int cat
         if (!cache.FindOwner(player)) {
             if (tag) {
                 if (sliding) {
-                    played = fn_80381E9C(node, 0x7BEFBEB9, 1, 0);
+                    played = node->SetState(0x7BEFBEB9, 1, 0);
                     if (feetFirst && !played)
-                        played = fn_80381E9C(node, 0x2F83EEFC, 1, 0);
+                        played = node->SetState(0x2F83EEFC, 1, 0);
                     if (!played)
-                        played = fn_80381E9C(node, 0x7455EBC7, 1, 0);
+                        played = node->SetState(0x7455EBC7, 1, 0);
                     if (atBase && !played)
-                        played = fn_80381E9C(node, 0x15EA1EBD, 1, 0);
+                        played = node->SetState(0x15EA1EBD, 1, 0);
                 } else if (far) {
-                    played = fn_80381E9C(node, 0x4F7CB175, 1, 0);
+                    played = node->SetState(0x4F7CB175, 1, 0);
                     if (atBase && !played)
-                        played = fn_80381E9C(node, 0xA87C30D2, 1, 0);
+                        played = node->SetState(0xA87C30D2, 1, 0);
                 } else {
-                    played = fn_80381E9C(node, 0x9EF2CB16, 1, 0);
+                    played = node->SetState(0x9EF2CB16, 1, 0);
                     if (atBase && !played)
-                        played = fn_80381E9C(node, 0x15EA1EBD, 1, 0);
+                        played = node->SetState(0x15EA1EBD, 1, 0);
                 }
             }
             if (!played && catchTag) {
-                played = fn_80381E9C(node, 0x8CFF6EBE, 1, 0);
+                played = node->SetState(0x8CFF6EBE, 1, 0);
                 if (!played)
-                    played = fn_80381E9C(node, 0xC7BBCB74, 1, 0);
+                    played = node->SetState(0xC7BBCB74, 1, 0);
             }
         }
         if (played) {
@@ -677,7 +671,7 @@ int cPlayerAction::Update()
         return 0;
     if (!((cPlayerNode618*)player->mNodes618[0])->mKindId) {
         fn_8033E958("Executing a goal on a player without a current state!\n");
-        player->mNodes618[0]->Unk803814A4(0.0f, 0xEA68D008, 0);
+        player->mNodes618[0]->StartState(0.0f, 0xEA68D008, 0);
     }
     if (IsFinished(player, 0))
         return 2;

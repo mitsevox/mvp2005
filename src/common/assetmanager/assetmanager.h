@@ -2,6 +2,7 @@
 #define ASSET_MANAGER_H
 
 #include "common/assetmanager/texturesetsource.h"
+#include "gamelib/animlib/animationprovider.h"
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmath.h"
 #include "common/assetmanager/assetmanager_io.h"
@@ -304,32 +305,6 @@ public:
 private:
     Entry mEntries[38];
     void* mSkeleton;
-};
-
-// What the animation library asks the game for: animations by name, and the skeleton's numbers.
-class cAnimationProvider {
-public:
-    virtual float QueryAnimationDuration(unsigned int hash) = 0;
-    virtual void Slot2() = 0;
-    virtual void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
-                                          EAGLAnim::FnAnim* auxiliary) = 0;
-    virtual bool AcquireAnimationResource(unsigned int hash, float* duration,
-                                          EAGLAnim::FnAnim** animation,
-                                          EAGLAnim::FnAnim** auxiliary) = 0;
-    virtual int GetHatNodeIndex() = 0;
-    virtual int GetHeadNodeIndex() = 0;
-    virtual int GetNeckNodeIndex() = 0;
-    virtual int Unk802CB768() = 0;
-    virtual int GetLeftEyeNodeIndex() = 0;
-    virtual int GetRightEyeNodeIndex() = 0;
-    virtual int GetHipsNodeIndex() = 0;
-    virtual int GetTrajectoryNodeIndex() = 0;
-    virtual int GetChooserRecordIndex() = 0;
-    virtual int GetLeftThumbNodeIndex() = 0;
-    virtual int GetRightThumbNodeIndex() = 0;
-    virtual int Unk802CB778() = 0;
-    virtual int Unk802CB7A8() = 0;
-    virtual int Unk802CB790() = 0;
 };
 
 // In progress. The slot searches establish the three array bases and strides.

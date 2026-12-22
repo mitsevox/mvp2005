@@ -12,6 +12,7 @@
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/clamp.h"
 #include "common/database/gametuning.h"
+#include "gamelib/animlib/warpslots.h"
 #include "gamelib/corelib/libnode.h"
 #include "gamelib/tunables.h"
 #include "unk/native_render_resources.h"
@@ -431,6 +432,7 @@ struct cPlayerAppearance {
 // The scene: the game's state of play every player reads (batter's class; the scene header is not
 // in this tree yet).
 class cBallActor;
+class cPlayerNode618;
 class cTPScene;
 class cGameEvent;
 class cCatchGoal;
@@ -1190,22 +1192,6 @@ public:
     cAnimationTimeCache mTimeCache; // 0x294
 };
 
-// Tells where the nodes of a skeleton are.
-class cNodeSource {
-public:
-    virtual ~cNodeSource();
-    // Any of the three results can be left out.
-    virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat) = 0;
-};
-
-// The node that holds a model's finished pose (vtables 0x80684A30 and 0x80684A50). In progress: the
-// layout after its bases is unknown.
-class cPoseNode : public cLibNode, public cNodeSource {
-public:
-    virtual ~cPoseNode();
-    virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat);
-};
-
 // What a choice is made for: the animation choosers ask it for the player and read or place its
 // body through it (animation lane's name).
 class cChooseContext {
@@ -1225,7 +1211,7 @@ public:
     virtual const COORD3& GetModelScale() const = 0;
     virtual float GetModelScaleFactor() const = 0;
     virtual const COORD3& GetModelPosition() const = 0;
-    virtual void SetChooserPosition(const COORD3& position) = 0;
+    virtual void SetChooserPosition(COORD3 position) = 0;
     virtual void Unk80256CB4(float value) = 0;
     virtual COORD3 GetAnimVector320() = 0;
     virtual COORD3 GetAnimVector338() = 0;
@@ -1235,8 +1221,8 @@ public:
     virtual float GetHeading() = 0;
     virtual cLibNode* GetAuxiliaryAnimationNode() = 0;
     virtual cLibNode* GetAnimationNode(int index) = 0;
-    // An animation reports an event it has reached, with that event's values.
-    virtual void Unk8024DB58(int event, const float* values) = 0;
+    // An animation reports an event it has reached, as RaiseEvent does.
+    virtual void Unk8024DB58(int event, void* payload, int value) = 0;
     virtual void GetChoicePoint0(COORD3* point) = 0;
     virtual void GetChoicePoint1(COORD3* point) = 0;
     virtual void GetChoicePoint2(COORD3* point) = 0;
@@ -1613,7 +1599,7 @@ public:
     virtual const COORD3& GetModelScale() const;
     virtual float GetModelScaleFactor() const;
     virtual const COORD3& GetModelPosition() const;
-    virtual void SetChooserPosition(const COORD3& position);
+    virtual void SetChooserPosition(COORD3 position);
     virtual void Unk80256CB4(float value);
     virtual COORD3 GetAnimVector320();
     virtual COORD3 GetAnimVector338();
@@ -1623,7 +1609,7 @@ public:
     virtual float GetHeading();
     virtual cLibNode* GetAuxiliaryAnimationNode();
     virtual cLibNode* GetAnimationNode(int index);
-    virtual void Unk8024DB58(int event, const float* values);
+    virtual void Unk8024DB58(int event, void* payload, int value);
     virtual void GetChoicePoint0(COORD3* point);
     virtual void GetChoicePoint1(COORD3* point);
     virtual void GetChoicePoint2(COORD3* point);
@@ -1659,7 +1645,7 @@ public:
     void CompleteRunnerLead(int style);
     COORD3 GetHeadingVector();
     float GetMovementRange(int allowance, int squareDistance);
-    void SetAnimationNode(cLibNode* node, int index);
+    void SetAnimationNode(cPlayerNode618* node, int index);
     cActorModelPart* GetModelPart24();
     cActorModelPart* GetModelPart25();
     cActorModelPart* GetModelPart26();
@@ -1936,8 +1922,8 @@ public:
 
     cSub5F4 m5F4;               // 0x5F4 unknown: cleared by Init
     float mFloat614;            // 0x614 unknown use: 0 after Init
-    cLibNode* mNodes618[3];     // 0x618 unknown use: deleted with the player; Init calls
-                                //       Unk803814A4 on each
+    cPlayerNode618* mNodes618[3]; // 0x618 play the player's animations: the first the body's, the
+                                //       others unknown; deleted with the player
     float mFloat624;            // 0x624 unknown use: 0 after Init
     cPlayerChoice628* mChoices628[6]; // 0x628 one selection record per slot, or 0
     int mInt640[6];             // 0x640 unknown use: cleared when built
@@ -2080,6 +2066,8 @@ extern int gPlayerCount;
 
 // Maps a chooser context to the partner context involved in its last selection.
 struct cChooseCache {
+    // Starts with no owner recorded.
+    cChooseCache();
     // Reads one recorded partner or returns zero when the owner is absent.
     cChooseContext* Get(cChooseContext* context, int index);
     // Records the partner list for this owner. This build has room for one partner.

@@ -663,7 +663,7 @@ void cPlayer::Init()
     mFloatB78 = 1.0f;
     for (int i = 0; i < 3; i++) {
         if (mNodes618[i])
-            mNodes618[i]->Unk803814A4(0.0f, 0, 0);
+            mNodes618[i]->StartState(0.0f, 0, 0);
     }
     SetDefaultAppearance();
     cTPScene* scene = mScene;
@@ -816,7 +816,6 @@ extern "C" {
 COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
 COORD3 fn_8031EE20(cPresentationView* view, const COORD3& position);
-int fn_8037F2C4(cPlayerNode618* node, char** lines, int count);
 int fn_8037EDFC(cPlayerNode618* node, int bone, int, COORD3* position, MATRIX3* rotation,
                 float time, float rate);
 bool fn_80245868(cPlayer* player, const COORD3* hand, int kind, int value8, int valueC, int value10,
@@ -1163,7 +1162,7 @@ void cPlayer::DrawDebugText()
             centred = 1;
         }
         if (lbl_8068CD0C) {
-            count += fn_8037F2C4((cPlayerNode618*)mNodes618[lbl_8068CD0C - 1], &lines[count], 32 - count);
+            count += mNodes618[lbl_8068CD0C - 1]->ListPlaybacks(&lines[count], 32 - count);
             centred = 0;
         }
     }
@@ -1575,12 +1574,6 @@ struct cPlayerPoseState {
     unsigned int : 1;
 };
 
-extern "C" {
-int fn_80382C8C(cLibNode* node);
-int fn_80382C94(cLibNode* node);
-void fn_8037FE00(cLibNode* node, unsigned int** stream);
-}
-
 static inline void WritePosition(unsigned int** stream, COORD3 position)
 {
     *(float*)(*stream)++ = position.x;
@@ -1646,14 +1639,14 @@ int cPlayer::SavePose(unsigned int** stream)
             header.mHoldsBall = 0;
             header.mBallSlot = 0;
         }
-        cLibNode** nodes = mNodes618;
-        cLibNode* node0 = nodes[0];
-        state.mAnimations0 = fn_80382C8C(node0);
-        cLibNode* node1 = nodes[1];
-        state.mAnimations1 = fn_80382C8C(node1);
-        cLibNode* node2 = nodes[2];
-        state.mAnimations2 = fn_80382C8C(node2);
-        if (fn_80382C94(node0))
+        cPlayerNode618** nodes = mNodes618;
+        cPlayerNode618* node0 = nodes[0];
+        state.mAnimations0 = node0->GetPlaybackCount();
+        cPlayerNode618* node1 = nodes[1];
+        state.mAnimations1 = node1->GetPlaybackCount();
+        cPlayerNode618* node2 = nodes[2];
+        state.mAnimations2 = node2->GetPlaybackCount();
+        if (node0->HasAbsoluteTranslation())
             state.mBit10 = 1;
         else
             state.mBit10 = 0;
@@ -1668,9 +1661,9 @@ int cPlayer::SavePose(unsigned int** stream)
             if (state.mHasLastLook)
                 *out++ = lastLook.mWord;
         }
-        fn_8037FE00(node0, &out);
-        fn_8037FE00(node1, &out);
-        fn_8037FE00(node2, &out);
+        node0->SavePlaybacks(&out);
+        node1->SavePlaybacks(&out);
+        node2->SavePlaybacks(&out);
         *stream = out;
         return 1;
     }
@@ -1974,7 +1967,7 @@ bool cPlayer::GetBatterAnimationPosition(COORD3* position)
 }
 
 // Stores an animation node in the requested slot and links it to this player.
-void cPlayer::SetAnimationNode(cLibNode* node, int index)
+void cPlayer::SetAnimationNode(cPlayerNode618* node, int index)
 {
     mNodes618[index] = node;
     ConnectLibNodes(this, node);
@@ -2380,12 +2373,12 @@ void cPlayer::PlayQueuedAnimation()
     if (ready) {
         speed = CLAMP(speed, 1.0f, 1.5f);
         SetPlaySpeed(speed);
-        node->Unk803814A4(4.0f, mQueuedAnimation, 1);
+        node->StartState(4.0f, mQueuedAnimation, 1);
         mAnimationQueued = 0;
         mQueuedTime = -1.0f;
         mQueuedAnimation = 0;
     } else if (IsAnimationCode30(this, 0)) {
-        node->Unk803814A4(4.0f, 0xEA68D008, 1);
+        node->StartState(4.0f, 0xEA68D008, 1);
     }
 }
 
@@ -3405,7 +3398,7 @@ const COORD3& cPlayer::GetModelPosition() const
 }
 
 // Applies the position supplied by the chooser through the scene object.
-void cPlayer::SetChooserPosition(const COORD3& position)
+void cPlayer::SetChooserPosition(COORD3 position)
 {
     SetPosition(position);
 }
@@ -3494,11 +3487,10 @@ int cPlayer::Unk80256EBC()
     return 0;
 }
 
-extern "C" void fn_8037EB3C(cPlayerNode618* node, int enabled);
 
 // Keeps the primary animation node in step with the player's pose visibility.
 void cPlayer::SetNoPose(int noPose)
 {
     mNoPose = noPose;
-    fn_8037EB3C((cPlayerNode618*)mNodes618[0], noPose ^ 1);
+    mNodes618[0]->SetPosing(noPose ^ 1);
 }

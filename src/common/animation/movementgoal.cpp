@@ -4,7 +4,6 @@
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 
-extern "C" bool fn_80381E9C(cPlayerNode618*, unsigned int, bool, unsigned int);
 
 extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request);
 extern "C" bool fn_8028F610(cGoalMovement* request, cPlayer* player);
@@ -427,11 +426,11 @@ void cGoalMovement::SetFallbackMovementAnimation(cPlayer* player) {
     cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
     if (player->mSlot == 9) {
         if (player->cPlayerPart58C::mInt30 == -1)
-            fn_80381E9C(node, 0x94C34DBD, false, 0);
+            node->SetState(0x94C34DBD, false, 0);
         else
-            fn_80381E9C(node, 0x0E42832C, false, 0);
+            node->SetState(0x0E42832C, false, 0);
     } else {
-        fn_80381E9C(node, 0xEA68D008, false, 0);
+        node->SetState(0xEA68D008, false, 0);
     }
 }
 
