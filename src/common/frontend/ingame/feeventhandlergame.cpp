@@ -36,7 +36,7 @@ void cFEEventHandlerGame::Reset() {
     mPitchInfoStart = 0;
     mPitchInfoShown = 0;
     mOuts = 0;
-    ((cFEPitchDisplay*)this)->Unk10();
+    Unk10();
 }
 
 // The handler shows the pitches as well.
@@ -110,13 +110,13 @@ void cFEEventHandlerGame::OnReplayStarted() {
 }
 
 // A strikeout and a walk leave the last pitch on the screen, everything else takes its place.
-void cFEEventHandlerGame::ShowMessage(int message, int seconds) {
+void cFEEventHandlerGame::ShowMessage(int message, int team) {
     if (mScreen) {
         if (message != FE_MESSAGE_STRIKEOUT && message != FE_MESSAGE_WALK) {
             mScreen->Get("PITCHINFO", true)->AsGroup()->SetVisible(false);
             mPitchInfoShown = 0;
         }
-        mScreen->ShowMessage(message, seconds);
+        mScreen->ShowMessage(message, team);
     }
 }
 
@@ -153,7 +153,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         break;
     case PLAYEREVENT_STOLENBASE:
         if (mScreen) {
-            ShowMessage(FE_MESSAGE_STOLEN_BASE, 3);
+            ShowMessage(FE_MESSAGE_STOLEN_BASE, TEAM_AT_BAT);
         } else {
             return FEHANDLER_NOT_READY;
         }
@@ -162,13 +162,13 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         cOverWallEvent* overWall = GAME_EVENT(cOverWallEvent, payload, event);
         if (overWall) {
             if (mScreen) {
-                if (overWall->mRuling == 1) {
+                if (overWall->mRuling == cOverWallEvent::RULING_HOME_RUN) {
                     if (overWall->mUnk10 == 1)
-                        ShowMessage(FE_MESSAGE_HOME_RUN_2, 3);
+                        ShowMessage(FE_MESSAGE_HOME_RUN_2, TEAM_AT_BAT);
                     else
-                        ShowMessage(FE_MESSAGE_HOME_RUN, 3);
-                } else if (overWall->mRuling == 2) {
-                    ShowMessage(FE_MESSAGE_GROUND_RULE_DOUBLE, 3);
+                        ShowMessage(FE_MESSAGE_HOME_RUN, TEAM_AT_BAT);
+                } else if (overWall->mRuling == cOverWallEvent::RULING_GROUND_RULE_DOUBLE) {
+                    ShowMessage(FE_MESSAGE_GROUND_RULE_DOUBLE, TEAM_AT_BAT);
                 }
             } else {
                 return FEHANDLER_NOT_READY;
@@ -177,10 +177,10 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         break;
     }
     case BALLEVENT_FOUL:
-        ShowMessage(FE_MESSAGE_FOUL, 3);
+        ShowMessage(FE_MESSAGE_FOUL, TEAM_AT_BAT);
         break;
     case BALLEVENT_FOUL_TEXTONLY:
-        ShowMessage(FE_MESSAGE_FOUL, 3);
+        ShowMessage(FE_MESSAGE_FOUL, TEAM_AT_BAT);
         break;
     case BALLEVENT_STRIKE:
     case BALLEVENT_BALL:
@@ -190,7 +190,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         cStrikeoutEvent* strikeout = GAME_EVENT(cStrikeoutEvent, payload, BALLEVENT_STRIKEOUT);
         if (!strikeout->mDropped) {
             if (mScreen) {
-                ShowMessage(FE_MESSAGE_STRIKEOUT, 4);
+                ShowMessage(FE_MESSAGE_STRIKEOUT, TEAM_IN_FIELD);
             } else {
                 return FEHANDLER_NOT_READY;
             }
@@ -198,13 +198,13 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         break;
     }
     case BALLEVENT_INFIELDFLY:
-        ShowMessage(FE_MESSAGE_INFIELD_FLY, 4);
+        ShowMessage(FE_MESSAGE_INFIELD_FLY, TEAM_IN_FIELD);
         break;
     case UMPIREEVENT_WALK: {
         cWalkEvent* walk = GAME_EVENT(cWalkEvent, payload, event);
         if (!walk->mBlownCall) {
             if (mScreen) {
-                ShowMessage(FE_MESSAGE_WALK, 3);
+                ShowMessage(FE_MESSAGE_WALK, TEAM_AT_BAT);
             } else {
                 return FEHANDLER_NOT_READY;
             }
@@ -214,7 +214,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
     case BALLEVENT_COLLIDE:
         if (mScene->GetRules()->mUnk58) {
             cBallActor* ball = mScene->mBall;
-            if (ball->mUnk38C != 2 && ball->IsMeasured() && ball->mUnk38C == 1)
+            if (ball->mUnk38C != kPlayPitch && ball->IsMeasured() && ball->IsHit())
                 ball->SetMeasured(0);
         }
         break;
@@ -223,7 +223,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
             mScene->mBall->SetMeasured(1);
         break;
     case PLAYEREVENT_HIT_BY_PITCH:
-        ShowMessage(FE_MESSAGE_HIT_BY_PITCH, 3);
+        ShowMessage(FE_MESSAGE_HIT_BY_PITCH, TEAM_AT_BAT);
         break;
     case BASEBALLEVENT_START_OF_PLAY:
         mOuts = 0;
@@ -233,7 +233,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         cRunnerOutEvent* out = GAME_EVENT(cRunnerOutEvent, payload, event);
         if (out->GetKind() != OUT_STRIKEOUT && out->GetKind() != OUT_FOUL_FLY) {
             if (mScreen) {
-                ShowMessage(FE_MESSAGE_OUT, 4);
+                ShowMessage(FE_MESSAGE_OUT, TEAM_IN_FIELD);
             } else {
                 return FEHANDLER_NOT_READY;
             }
@@ -244,9 +244,9 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         HideMessage();
         if (mOuts != 1) {
             if (mOuts == 2)
-                ShowMessage(FE_MESSAGE_DOUBLE_PLAY, 4);
+                ShowMessage(FE_MESSAGE_DOUBLE_PLAY, TEAM_IN_FIELD);
             else if (mOuts == 3)
-                ShowMessage(FE_MESSAGE_TRIPLE_PLAY, 4);
+                ShowMessage(FE_MESSAGE_TRIPLE_PLAY, TEAM_IN_FIELD);
         }
         if (mScreen) {
             cFEElement* pitchInfo = mScreen->Find("PITCHINFO", true);
@@ -360,7 +360,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
     case FE_EVENT_RETURN_FROM_PAUSE_MENU:
         if (mScene->mUnk700->IsBetweenPlays()) {
             int valid = 1;
-            for (int side = 0; side <= 1; ++side) {
+            for (int side = 0; side < 2; ++side) {
                 if (mScene->GetControllerSlot(side) != -1
                     && mScene->mUnk700->GetLineupProblem(side, 0)) {
                     cRosterInvalidEvent invalid(side);

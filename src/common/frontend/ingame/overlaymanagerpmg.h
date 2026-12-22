@@ -18,8 +18,8 @@ class cPitchingGrid;
 // What the last pitch did to the grid.
 enum ePitchingGridResult {
     PITCHING_GRID_NO_PITCH,
-    PITCHING_GRID_MISS,        // it went past the grid
-    PITCHING_GRID_WRONG_COLOR, // the cell belongs to another pitch
+    PITCHING_GRID_MISS,        // no cell of the pitch's color is near enough
+    PITCHING_GRID_WRONG_COLOR, // never the result: a wrong color counts as a miss
     PITCHING_GRID_HIT
 };
 
@@ -176,7 +176,7 @@ public:
 
     // Builds the grid again from its size, with new colors.
     void Reset();
-    // Shakes the pitcher's controller, harder and longer the more cells were hit.
+    // Shakes the pitcher's controller, harder and longer for ten cells or more.
     void Rumble();
     // Puts one cell, or all, where they belong.
     void PlaceCell(int column, int row);

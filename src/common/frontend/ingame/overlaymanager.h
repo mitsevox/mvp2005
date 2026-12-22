@@ -173,6 +173,7 @@ private:
 class cOverlayManagerHRD : public cOverlayManager {
 public:
     cOverlayManagerHRD(cTPScene** scenes, int count);
+    virtual ~cOverlayManagerHRD() {}
     virtual int IsHRD() { return 1; }
 };
 

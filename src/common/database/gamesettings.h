@@ -184,8 +184,8 @@ public:
     int mUnk148;                    // 0x148
     int mUnk14C;                    // 0x14C
     int mUnk150;                    // 0x150
-    int mShowdownGoal[2];           // 0x154 to 0x17C, each a choice that both sides have
-    int mUnk15C[2];                 // 0x15C
+    int mShowdownGoal[2];           // 0x154 which of four distances wins the home run showdown
+    int mUnk15C[2];                 // 0x15C to 0x17C, each a choice that both sides have
     int mUnk164[2];                 // 0x164
     int mUnk16C[2];                 // 0x16C
     int mUnk174[2];                 // 0x174

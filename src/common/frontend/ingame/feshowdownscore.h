@@ -5,20 +5,6 @@
 
 #include "common/clamp.h"
 
-inline int Min(int a, int b)
-{
-    if (b < a)
-        return b;
-    return a;
-}
-
-inline int Max(int a, int b)
-{
-    if (b > a)
-        return b;
-    return a;
-}
-
 class cBallActor;
 
 class cShowdownScore {
@@ -68,9 +54,9 @@ public:
     void CountShownDistance()
     {
         if (mDistance > mShownDistance)
-            SetShownDistance(Min(mShownDistance + 3, mDistance));
+            SetShownDistance(MIN(mShownDistance + 3, mDistance));
         else if (mDistance < mShownDistance)
-            SetShownDistance(Max(mShownDistance - 3, mDistance));
+            SetShownDistance(MAX(mShownDistance - 3, mDistance));
     }
     int GetPitches() const { return mPitches; }
     void AddPitch() { ++mPitches; }

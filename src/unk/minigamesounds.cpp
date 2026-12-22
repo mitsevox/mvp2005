@@ -18,18 +18,6 @@ enum
     HIGH_SCORE = 4000
 };
 
-// What the ball of the batting minigame can hit.
-enum
-{
-    TARGET_TRAMPOLINE = 9,
-    TARGET_GROUND,
-    TARGET_WALL,
-    TARGET_FENCE,
-    TARGET_UNK_D,
-    TARGET_RIGHT_FOUL_POLE,
-    TARGET_LEFT_FOUL_POLE
-};
-
 // The crowd of a minigame is for the player who has a controller. When the other side is at bat, it takes
 // everything the other way.
 int SceneSounds::GetCrowdKind(int scene, int kind)

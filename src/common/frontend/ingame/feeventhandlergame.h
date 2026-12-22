@@ -46,8 +46,8 @@ public:
     bool IsScreenOpen() const { return mScreen != 0; }
 
 private:
-    // Shows one of the messages about a play for a number of seconds.
-    void ShowMessage(int message, int seconds);
+    // Shows one of the messages about a play. Those with a team name it: a side or an eTeamRole.
+    void ShowMessage(int message, int team);
     void HideMessage();
     void PlaceElement(cFEElement* element, const COORD2* point);
 

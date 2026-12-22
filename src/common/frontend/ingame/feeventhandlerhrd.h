@@ -52,8 +52,8 @@ protected:
     cFEGroup* mTotalGroup;        // 0x40
 };
 
-// The home run showdown: three home runs, strikes that cost feet, and every fifth pitch a money
-// ball that counts twice.
+// The home run showdown: home runs that add 100 feet, strikes that cost feet, and every fifth pitch
+// a money ball that counts twice.
 class cFEEventHandlerHRD : public cFEEventHandlerDistance {
 public:
     cFEEventHandlerHRD(int index, cTPScene* scene) : cFEEventHandlerDistance(index, scene) {}

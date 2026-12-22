@@ -152,7 +152,7 @@ public:
     virtual int Show(int view);
     virtual int ShowPart(int part, bool shown, void* data);
 
-    // Nothing calls it.
+    // Reset calls it. Does nothing.
     virtual void Unk80() {}
 
     void StartNextRound();
@@ -164,7 +164,7 @@ private:
     void StartRound();
     void SetUpPitcher();
     bool HasPitch(int type, cInGameTeam* team, int pitcher);
-    void ShowMessage(int message, int seconds);
+    void ShowMessage(int message, int team);
     int GetRoundGoal();
     float GetPitcherEffectiveness();
     void ShowGoalField();

@@ -8,8 +8,9 @@
 class cGameEvent;
 class cTPScene;
 
-// The messages about a play. The first two of the four that have a box of their own show the team
-// as well.
+// The messages about a play. Home runs, the triple play and the strikeout show in the large box,
+// with the name and logo of a team. The ground rule double has a box of its own, and the others
+// share the small one.
 enum eFEGameMessage {
     FE_MESSAGE_STOLEN_BASE = 1,
     FE_MESSAGE_HOME_RUN = 2,
@@ -47,8 +48,8 @@ public:
     void OnEvent(int event, cGameEvent* payload);
     // Writes the score, the inning and the count.
     void UpdateGameStatus();
-    // Shows one of eFEGameMessage for a number of frames.
-    void ShowMessage(int message, int frames);
+    // Shows one of eFEGameMessage for two seconds. The team is a side or an eTeamRole.
+    void ShowMessage(int message, int team);
     // Takes the message away.
     void HideMessage();
     // Shows or hides the box with the score.

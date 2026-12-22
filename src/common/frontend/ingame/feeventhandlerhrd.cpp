@@ -293,7 +293,7 @@ int cFEEventHandlerHRD::OnEvent(int event, cGameEvent* payload, int value) {
             cOverWallEvent* overWall = GAME_EVENT(cOverWallEvent, payload, event);
             if (overWall) {
                 cBallActor* ball = overWall->mBall;
-                if (overWall->mRuling == 1) {
+                if (overWall->mRuling == cOverWallEvent::RULING_HOME_RUN) {
                     const COORD3& position = ball->mPosition;
                     if (position.x >= 0.0f && position.z >= 0.0f) {
                         mHomeRunAnim->Start();
@@ -330,8 +330,8 @@ int cFEEventHandlerHRD::OnEvent(int event, cGameEvent* payload, int value) {
             break;
         case BALLEVENT_COLLIDE: {
             cBallActor* ball = (cBallActor*)payload;
-            if (ball->mUnk38C != 2) {
-                if (ball->IsMeasured() && ball->mUnk38C == 1) {
+            if (ball->mUnk38C != kPlayPitch) {
+                if (ball->IsMeasured() && ball->IsHit()) {
                     ball->SetMeasured(0);
                     mBallHit = 0;
                     int distance = ball->mHitDistance;

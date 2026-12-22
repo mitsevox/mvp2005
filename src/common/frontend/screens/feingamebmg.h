@@ -21,7 +21,7 @@ public:
 
     // Shows or hides the card with the points of a hit.
     void SetScoreCardShown(int shown);
-    // How far the hit went, and the points of the round, on the card.
+    // How far the hit went, and all the points it brings in, on the card.
     void ShowHit(int distance, int points);
     // What the hit's direction brings in, on the card.
     void ShowDirectionPoints(int points);

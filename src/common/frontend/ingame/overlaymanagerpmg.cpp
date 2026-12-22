@@ -221,9 +221,10 @@ void cPitchingGrid::Reset() {
     Select(STATE_WAIT);
 }
 
-// Only four cells or more can be felt.
+// Only four cells or more can be felt. The division leaves no fraction, so four to nine cells feel
+// the same.
 void cPitchingGrid::Rumble() {
-    if (mScore.mCells > 3) {
+    if (mScore.mCells >= 4) {
         float amount = mScore.mCells <= 10 ? mScore.mCells / 10 : 1.0f;
         int frames = sMinRumbleFrames + (int)(amount * (sMaxRumbleFrames - sMinRumbleFrames));
         const float weakest = 0.6f;
@@ -312,7 +313,7 @@ void cPitchingGrid::ShakeCells(int state) {
     for (int column = 0; column < GetSize(); ++column) {
         for (int row = GetSize() - 1; row >= 0; --row) {
             if (mCells[column][row].mState == state) {
-                cCellPlace* place = &mPlaces[column][row];
+                cCellPlace* place = GetPlace(column, row);
                 if (place->mShown.x < place->mStart.x)
                     place->mShown.x = place->mStart.x + distance;
                 else
@@ -357,7 +358,7 @@ bool cPitchingGrid::FindCell(COORD2 point, int* column, int* row) {
     return false;
 }
 
-// The new cells wait above the grid, as many rows up as they have to come down.
+// The new cells wait above the grid in the order they will have in it.
 void cPitchingGrid::AddCells() {
     int column;
     int row;
@@ -520,7 +521,8 @@ int cPitchingGrid::CountCells(int pitch, int column, int row) {
 }
 
 // A pitch need not be exact: the cells a little to its sides count as well, and of those with the
-// pitch's color it takes the one that brings in most.
+// pitch's color it takes the one that brings in most. Without one it is a miss, so the sound for a
+// wrong color is never heard.
 void cPitchingGrid::OnPitch() {
     int bestColumn = 0;
     int bestRow = 0;
@@ -529,7 +531,7 @@ void cPitchingGrid::OnPitch() {
     cPitcherAI* pitcher = scene->mUnk700->mPitcherAI;
     COORD2 target = pitcher->GetTarget();
     const float widest = 0.3f;
-    float tolerance = scene->BlendTuningValues(45, widest, 0.0f);
+    float tolerance = scene->BlendTuningValues(TUNING_PITCHING_MINIGAME_DIFFICULTY, widest, 0.0f);
     float offset = mCellSize.x * 0.5f * tolerance;
     COORD2 offsets[5] = {
         { 0.0f, 0.0f },
@@ -602,7 +604,7 @@ void cOverlayManagerPMG::StartNextRound() {
 }
 
 // Against the clock a perfect pitch adds half its effectiveness. In a round of ten pitches the
-// cells count twice over.
+// points grow with the square of the cells.
 int cOverlayManagerPMG::GetPoints(int timed) {
     const cPitchingGridScore& score = mGrid.mScore;
     int points;

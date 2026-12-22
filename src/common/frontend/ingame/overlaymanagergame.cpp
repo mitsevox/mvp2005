@@ -12,7 +12,7 @@
 cOverlayManagerGame::cOverlayManagerGame(cTPScene** scenes, int count)
     : cOverlayManager(scenes, count) {
     for (int i = 0; i < count; ++i) {
-        cFEEventHandler* handler = new ((cMemHeap*)0x400) cFEEventHandlerGame(i, scenes[i]);
+        cFEEventHandlerGame* handler = new ((cMemHeap*)0x400) cFEEventHandlerGame(i, scenes[i]);
         AddHandler(i, (cFEEventHandler*)handler->GetInterface(FEHANDLER_EVENT_HANDLER));
     }
 }
@@ -66,7 +66,7 @@ int cOverlayManagerGame::Unk800AC398() {
 }
 
 // Most overlays are screens of their own, and some are a part of the screen over the game. A
-// pitching change shows the new pitcher, or the bullpen when more than one of them is warm.
+// bullpen shows its pitcher when just one is warm, and a list otherwise.
 void cOverlayManagerGame::ShowOverlay(int overlay) {
     mOverlay = overlay;
     const char* screens[NUM_OVERLAYS] = {
@@ -93,10 +93,11 @@ void cOverlayManagerGame::ShowOverlay(int overlay) {
             int pitchers = -1;
             switch (overlay) {
             case OVERLAY_HOME_BULLPEN:
-                pitchers = GetScene(0)->mUnk700->GetBullpenPitcherCount(0);
+                pitchers = GetScene(0)->mUnk700->GetBullpenPitcherCount(TEAM_HOME);
+                // Falls through: the rest is the same for both.
             case OVERLAY_AWAY_BULLPEN: {
                 if (pitchers == -1)
-                    pitchers = GetScene(0)->mUnk700->GetBullpenPitcherCount(1);
+                    pitchers = GetScene(0)->mUnk700->GetBullpenPitcherCount(TEAM_AWAY);
                 cFEScreenName name;
                 if (pitchers == 1)
                     name = "PITCHERINFO";

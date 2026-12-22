@@ -26,7 +26,7 @@ inline float Max(float a, float b)
 }
 
 // The larger of two whole numbers.
-inline int Larger(int a, int b)
+inline int Max(int a, int b)
 {
     return a < b ? b : a;
 }
@@ -69,13 +69,14 @@ void cFEEventHandlerPMG::ClearRound() {
     mPitchCount = 0;
 }
 
-// The goals are the same in every round, but each adds five seconds less than in the round before.
-// The last one ends the round.
+// The goals take the same points in every round, but each adds five seconds less than in the round
+// before, though never less than 15. The last one adds nothing: it ends the round. StartNextRound
+// passes the round that is over, so the second round has the seconds of the first.
 void cFEEventHandlerPMG::SetUpGoals(int round) {
     int points[NUM_GOALS] = { 1000, 2500, 4000, 6000, 8000, 10000 };
     for (int i = 0; i < NUM_GOALS; ++i) {
         int seconds = 30 - round * 5;
-        mGoals[i].mSeconds = Larger(15, seconds - i * 2);
+        mGoals[i].mSeconds = Max(15, seconds - i * 2);
         mGoals[i].mPoints = points[i];
         mGoals[i].mReached = false;
     }
@@ -92,7 +93,8 @@ void cFEEventHandlerPMG::SetUpRoundGoals() {
         mRoundGoals[i] = goals[i];
 }
 
-// The pitcher is more tired in every round.
+// The pitcher gets tired. StartNextRound calls it before it counts the round, so the first three
+// rounds have a fresh pitcher.
 void cFEEventHandlerPMG::SetStamina() {
     int percent[NUM_ROUNDS] = { 100, 100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50 };
     cPlayer* pitcher = mScene->mPlayers[0];
@@ -213,7 +215,7 @@ void cFEEventHandlerPMG::CountPitch(const cPitchingGridScore* score) {
             ++mRoundCounts[COUNT_WRONG_COLOR];
         if (score->mResult == PITCHING_GRID_MISS)
             ++mRoundCounts[COUNT_MISSES];
-        mRoundCounts[COUNT_MOST_CELLS] = Larger(mRoundCounts[COUNT_MOST_CELLS], score->mCells);
+        mRoundCounts[COUNT_MOST_CELLS] = Max(mRoundCounts[COUNT_MOST_CELLS], score->mCells);
         mRoundCounts[COUNT_CELLS] += score->mCells;
     }
 }
@@ -389,7 +391,7 @@ int cFEEventHandlerPMG::OnEvent(int event, cGameEvent* payload, int value) {
     return result;
 }
 
-// Only a demonstration ends here. For the player the screen opens its pause menu.
+// Only a demonstration ends here. The screen is told too, but does nothing about it.
 int cFEEventHandlerPMG::Show(int view) {
     int result = FEHANDLER_DONE;
     switch (view) {
@@ -499,7 +501,7 @@ void cFEEventHandlerPMG::Announce(int news) {
     case NEWS_POINTS:
         if (mScreen) {
             int points = cOverlayManager::sManager->AsPMG()->GetPoints(mTimed);
-            bool large = mTimed == true ? points > 299 : points > 449;
+            bool large = mTimed == true ? points >= 300 : points >= 450;
             if (points > 0) {
                 if (large)
                     SoundBankManager::Get()->Play(SOUND_hiscore, points, 0, 0, 0);

@@ -780,9 +780,11 @@ public:
 // A batted ball goes over the wall.
 class cOverWallEvent : public cGameEvent {
 public:
+    enum { RULING_HOME_RUN = 1, RULING_GROUND_RULE_DOUBLE = 2 };
+
     cOverWallEvent();
 
-    int mRuling;                // 0x08 1 for a home run, 2 for a ground rule double
+    int mRuling;                // 0x08
     int mUnk0C;                 // 0x0C
     int mUnk10;                 // 0x10 1 for a home run with a message of its own
     cBallActor* mBall;          // 0x14
@@ -980,12 +982,32 @@ public:
     float mSpeed;     // 0x14
 };
 
+// What the ball of the batting mini-game can hit. The targets are named after their points.
+enum eTargetSurface {
+    TARGET_1000,
+    TARGET_UNK_1,
+    TARGET_UNK_2,
+    TARGET_UNK_3,
+    TARGET_50,
+    TARGET_100,
+    TARGET_100_B,
+    TARGET_200,
+    TARGET_400,
+    TARGET_TRAMPOLINE,
+    TARGET_GROUND,
+    TARGET_WALL,
+    TARGET_FENCE,
+    TARGET_UNK_D,
+    TARGET_RIGHT_FOUL_POLE,
+    TARGET_LEFT_FOUL_POLE
+};
+
 // The ball in the batting mini-game hits something. In progress: how large it is is unknown.
 class cTargetCollisionEvent : public cGameEvent {
 public:
     cTargetCollisionEvent();
 
-    int mSurface; // 0x08 what the ball hit
+    int mSurface; // 0x08 an eTargetSurface
 };
 
 // A runner slides at a fielder who throws, to break up a double play.

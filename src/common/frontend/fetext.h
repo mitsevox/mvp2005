@@ -4,18 +4,12 @@
 #ifndef FETEXT_H
 #define FETEXT_H
 
+#include "common/clamp.h"
 #include "common/frontend/feelement.h"
 #include "common/frontend/feitemlist.h"
 #include "common/frontend/femanager.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmem.h"
-
-#ifndef MAX
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#endif
-#ifndef MIN
-#define MIN(a, b) ((a) > (b) ? (b) : (a))
-#endif
 
 enum eFETextAlignment {
     FETEXT_LEFT,

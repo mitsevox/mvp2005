@@ -21,7 +21,7 @@ public:
         COUNT_CELLS,
         COUNT_PERFECT,
         COUNT_MISSES,
-        COUNT_WRONG_COLOR,
+        COUNT_WRONG_COLOR, // always 0: such a pitch counts as a miss
         NUM_COUNTS
     };
 

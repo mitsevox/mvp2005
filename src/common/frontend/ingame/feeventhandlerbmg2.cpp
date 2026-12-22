@@ -25,6 +25,26 @@ extern "C" void fn_802F6294(cPitchMeter* meter);
 
 extern ResourcePoller* lbl_8061EAE4;
 
+// The pitches by their code, after EA's names for them.
+enum ePitch {
+    PITCH_NONE,
+    PITCH_CHANGEUP,
+    PITCH_CURVE,
+    PITCH_KNUCKLE,
+    PITCH_SCREWBALL,
+    PITCH_SINKER,
+    PITCH_SLIDER,
+    PITCH_SPLITFINGER,
+    PITCH_TWOSEAM,
+    PITCH_CUTTER,
+    PITCH_CIRCLECHANGE,
+    PITCH_FORKBALL,
+    PITCH_KNUCKLECURVE,
+    PITCH_PALMBALL,
+    PITCH_SLURVE,
+    PITCH_FASTBALL
+};
+
 // A pitch the pitcher of the minigame can have, and how good it is.
 struct cMiniGamePitch {
     int mType;
@@ -115,22 +135,35 @@ void cFEEventHandlerBMG2::StartRound() {
     SetUpPitcher();
 }
 
+// What the pitcher can have, by difficulty.
 static const cMiniGamePitch sRookiePitches[] = {
-    { 8, 100, 6, 90 }, { 2, 100, 6, 80 }, { 6, 100, 6, 88 }, { 7, 100, 6, 90 }, { 1, 100, 6, 83 }
+    { PITCH_TWOSEAM, 100, 6, 90 },
+    { PITCH_CURVE, 100, 6, 80 },
+    { PITCH_SLIDER, 100, 6, 88 },
+    { PITCH_SPLITFINGER, 100, 6, 90 },
+    { PITCH_CHANGEUP, 100, 6, 83 }
 };
 static const cMiniGamePitch sProPitches[] = {
-    { 8, 100, 9, 90 }, { 2, 100, 9, 80 }, { 6, 100, 9, 88 }, { 7, 100, 9, 88 }, { 1, 100, 9, 83 }
+    { PITCH_TWOSEAM, 100, 9, 90 },
+    { PITCH_CURVE, 100, 9, 80 },
+    { PITCH_SLIDER, 100, 9, 88 },
+    { PITCH_SPLITFINGER, 100, 9, 88 },
+    { PITCH_CHANGEUP, 100, 9, 83 }
 };
-static const cMiniGamePitch sAllStarPitches[] = { { 9, 100, 12, 94 },
-                                                  { 2, 100, 12, 80 },
-                                                  { 6, 100, 12, 88 },
-                                                  { 7, 100, 12, 90 },
-                                                  { 1, 100, 12, 83 } };
-static const cMiniGamePitch sMVPPitches[] = { { 3, 100, 15, 60 },
-                                              { 2, 100, 15, 80 },
-                                              { 6, 100, 15, 88 },
-                                              { 7, 100, 15, 90 },
-                                              { 1, 100, 15, 83 } };
+static const cMiniGamePitch sAllStarPitches[] = {
+    { PITCH_CUTTER, 100, 12, 94 },
+    { PITCH_CURVE, 100, 12, 80 },
+    { PITCH_SLIDER, 100, 12, 88 },
+    { PITCH_SPLITFINGER, 100, 12, 90 },
+    { PITCH_CHANGEUP, 100, 12, 83 }
+};
+static const cMiniGamePitch sMVPPitches[] = {
+    { PITCH_KNUCKLE, 100, 15, 60 },
+    { PITCH_CURVE, 100, 15, 80 },
+    { PITCH_SLIDER, 100, 15, 88 },
+    { PITCH_SPLITFINGER, 100, 15, 90 },
+    { PITCH_CHANGEUP, 100, 15, 83 }
+};
 static int sNumRookiePitches = sizeof(sRookiePitches) / sizeof(sRookiePitches[0]);
 static int sNumProPitches = sizeof(sProPitches) / sizeof(sProPitches[0]);
 static int sNumAllStarPitches = sizeof(sAllStarPitches) / sizeof(sAllStarPitches[0]);
@@ -226,7 +259,7 @@ void cFEEventHandlerBMG2::OnScreenClosed() {
 }
 
 // The minigame has no messages.
-void cFEEventHandlerBMG2::ShowMessage(int message, int seconds) {}
+void cFEEventHandlerBMG2::ShowMessage(int message, int team) {}
 
 // The first four rounds ask for 2000 points, each later one for 500 more.
 int cFEEventHandlerBMG2::GetRoundGoal() {
@@ -476,7 +509,7 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
     case BATTINGMINIMODEEVENT_TARGET_COLLISION: {
         cTargetCollisionEvent* collision = GAME_EVENT(cTargetCollisionEvent, payload, event);
         switch (collision->mSurface) {
-        case 0:
+        case TARGET_1000:
             if (!mHit.IsFoul()) {
                 mHit.AddTargetPoints(1000);
                 ++mBigTargets;
@@ -485,10 +518,10 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
                     mScreen->ShowTargetPoints(1000);
             }
             break;
-        case 1:
-        case 2:
+        case TARGET_UNK_1:
+        case TARGET_UNK_2:
             break;
-        case 4:
+        case TARGET_50:
             if (!mHit.IsFoul())
                 mHit.AddTargetPoints(50);
             ++mTargets;
@@ -496,7 +529,7 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
             if (mScreen)
                 mScreen->ShowTargetPoints(50);
             break;
-        case 5:
+        case TARGET_100:
             if (!mHit.IsFoul())
                 mHit.AddTargetPoints(100);
             ++mTargets;
@@ -504,7 +537,7 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
             if (mScreen)
                 mScreen->ShowTargetPoints(100);
             break;
-        case 6:
+        case TARGET_100_B:
             if (!mHit.IsFoul())
                 mHit.AddTargetPoints(100);
             ++mTargets;
@@ -512,7 +545,7 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
             if (mScreen)
                 mScreen->ShowTargetPoints(100);
             break;
-        case 7:
+        case TARGET_200:
             if (!mHit.IsFoul())
                 mHit.AddTargetPoints(200);
             ++mTargets;
@@ -520,7 +553,7 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
             if (mScreen)
                 mScreen->ShowTargetPoints(200);
             break;
-        case 8:
+        case TARGET_400:
             if (!mHit.IsFoul())
                 mHit.AddTargetPoints(400);
             ++mTargets;
@@ -528,14 +561,14 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
             if (mScreen)
                 mScreen->ShowTargetPoints(400);
             break;
-        case 3:
+        case TARGET_UNK_3:
             ++mUnkEC;
             break;
-        case 9:
+        case TARGET_TRAMPOLINE:
             mHit.SetTrampoline();
             ++mTrampolines;
             break;
-        case 10:
+        case TARGET_GROUND:
             break;
         }
         break;
@@ -544,12 +577,12 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
         cOverWallEvent* over = GAME_EVENT(cOverWallEvent, payload, event);
         if (over) {
             if (mScreen) {
-                if (over->mRuling == 1) {
-                    ShowMessage(MESSAGE_HOME_RUN, 3);
+                if (over->mRuling == cOverWallEvent::RULING_HOME_RUN) {
+                    ShowMessage(MESSAGE_HOME_RUN, TEAM_AT_BAT);
                     mHit.SetHomeRun();
                     ++mHomeRuns;
-                } else if (over->mRuling == 2) {
-                    ShowMessage(MESSAGE_GROUND_RULE_DOUBLE, 3);
+                } else if (over->mRuling == cOverWallEvent::RULING_GROUND_RULE_DOUBLE) {
+                    ShowMessage(MESSAGE_GROUND_RULE_DOUBLE, TEAM_AT_BAT);
                     ++mDoubles;
                 }
             } else {
@@ -577,10 +610,8 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
     case BALLEVENT_COLLIDE:
         if (mScene->GetRules()->mUnk58) {
             cBallActor* ball = mScene->mBall;
-            if (ball->mUnk38C != 2) {
-                if (ball->IsMeasured() && ball->mUnk38C == 1)
-                    ball->SetMeasured(0);
-            }
+            if (ball->mUnk38C != kPlayPitch && ball->IsMeasured() && ball->IsHit())
+                ball->SetMeasured(0);
         }
         break;
     case BALLEVENT_HIT: {
@@ -599,7 +630,7 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
         break;
     }
     case PLAYEREVENT_HIT_BY_PITCH:
-        ShowMessage(MESSAGE_HIT_BY_PITCH, 3);
+        ShowMessage(MESSAGE_HIT_BY_PITCH, TEAM_AT_BAT);
         break;
     case BASEBALLEVENT_SETUP_PLAY: {
         Unk8031B4EC* things = mScene->mUnk730;
@@ -732,9 +763,7 @@ int cMiniGameHit::GetDistance() {
 int cMiniGameHit::GetPoints(cTPScene* scene) {
     int distance = GetDistance();
     int direction = GetDirectionPoints(scene);
-    int targets = 0;
-    if (!mFoul)
-        targets = mTargetPoints;
+    int targets = mFoul ? 0 : mTargetPoints;
     int points = distance + direction + targets;
     if (mFoul)
         points = 0;
@@ -743,8 +772,8 @@ int cMiniGameHit::GetPoints(cTPScene* scene) {
     return points;
 }
 
-// Compares the hit with the goal: 250 points for the right field and 750 for a ball along the
-// line, as much less for one on the wrong side, and 250 more or less for the height.
+// Compares the hit with the goal: 250 points when it goes to the field that was asked for and 750
+// along the line, as much less on the wrong side, and 250 more or less for the height.
 int cMiniGameHit::GetDirectionPoints(cTPScene* scene) {
     int direction = CLAMP(mDirection, 0, 90);
     int elevation = mElevation;

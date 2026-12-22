@@ -11,8 +11,6 @@
 #include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "gc/exception/gameloop.h"
 
-// Shows or hides the grid of the pitching minigame.
-
 // The controllers are read when the screen comes up.
 cFEIGTutorial::cFEIGTutorial(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)

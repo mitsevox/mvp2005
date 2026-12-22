@@ -2012,7 +2012,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
         break;
     case BALLEVENT_OVER_WALL:
         samples.Append(id, now, -1, -1, 0.0f, 0);
-        if (GAME_EVENT(cOverWallEvent, event, id)->mRuling == 1) {
+        if (GAME_EVENT(cOverWallEvent, event, id)->mRuling == cOverWallEvent::RULING_HOME_RUN) {
             samples.Append(BALLEVENT_HOMERUN, now, -1, -1, 0.0f, 0);
             lbl_8061E978->GetJumbotronPicture()->Start(0);
             mHomeRunTime = scene->GetLiveTime() + 2.0f;
