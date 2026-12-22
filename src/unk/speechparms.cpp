@@ -45,12 +45,6 @@ extern "C" cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time)
 // The time that the player takes to a point.
 extern "C" float fn_80248450(cPlayer* player, const COORD3* point, int, int);
 
-// The size of a number without its sign.
-inline float Abs(float value)
-{
-    return fabsf(value);
-}
-
 // Whether there is a runner here who the play has not cleared.
 inline bool IsOnBase(const cPlayer* runner)
 {

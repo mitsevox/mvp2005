@@ -464,7 +464,7 @@ int cBatterAICPU::DecideSwing()
         return 1;
 
     COORD2 target = mUnk34->mUnk3A4->GetAdjustedPitchTarget();
-    bool farOutside = abs(float(target.x > 2.0f)) || abs(float(target.y > 2.0f));
+    bool farOutside = Abs(target.x > 2.0f) || Abs(target.y > 2.0f);
     if (strategy->HasStrategyFlag(8)) {
         if (HasEmptyBasesStrategyFlag())
             return DecideToBuntForHit();
