@@ -40,6 +40,9 @@ public:
     virtual bool Unk098() { return mUnkBit1; }
     // Shows a team, and with it the teams of its league.
     virtual void SelectTeam(unsigned int key, bool byTable);
+    // Shows a team that is in the list already.
+    void SelectTeamByKey(unsigned int key) { SelectValue(key); }
+    unsigned int GetTeamKey() { return GetValue(); }
     virtual int GetTeam() { return GetValue(); }
     // Fills the list with the teams of the league, in the order of the teams or of a table.
     virtual void AddTeams(bool byTable) = 0;
@@ -49,15 +52,15 @@ public:
     void SetLeague(int league, bool byTable); // 0x800D0074
     int GetLeague() const { return mLeague; }
     void SetUnk20(int value) { mUnk20 = value; }
-
-protected:
-    bool HasExtraTeams() const { return mExtraTeams; }
     // Fills the list once more when the teams outside the league tables come in or go.
     void SetExtraTeams(bool extraTeams)
     {
         mExtraTeams = extraTeams;
         AddTeams(false);
     }
+
+protected:
+    bool HasExtraTeams() const { return mExtraTeams; }
     bool Wraps() const { return mWraps; }
 
 private:

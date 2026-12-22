@@ -136,6 +136,9 @@ inline cStandingList<T, N>::cStandingList()
 {
 }
 
+// How many games a club is behind the first of its division.
+extern "C" float fn_80574A04(cStandings* standings, int division, unsigned int team);
+
 // The majors. A division's number runs on from level to level; theirs are the first six.
 class cMajorLeagueStandings : public cStandings {
 public:

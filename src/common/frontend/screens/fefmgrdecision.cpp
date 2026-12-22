@@ -191,6 +191,14 @@ void cFEFMgrDecision::ShowPlayerProgress() {
     mSimulation->Unk8049A7E4();
 }
 
+// Finds the popup that plays the days and the one that asks.
+void cFEFMgrDecision::FindPopups() {
+    mSimulation = (cFESimProgress*)cFEManager::Get()->FindScreen("SIMPROGRESS");
+    mSimulation->SetEndCallback(OnSimulationDone);
+    mPopup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
+    mPopup->SetOpenSound(0);
+}
+
 // The simulation is over: goes on unless it was started with the value 0, and to the end of the
 // season when that was the last day of a dynasty.
 void cFEFMgrDecision::OnSimulationDone(int cancelled, int value) {

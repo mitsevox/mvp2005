@@ -12,6 +12,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
+#include "common/frontend/screens/fetradeconfirm.h"
 #include "realcore/realstd/ustr.h"
 #include "unk/calendar.h"
 
@@ -26,11 +27,6 @@ extern "C" void fn_80546258(const DatabaseLinkRow* trade);
 extern "C" void fn_8055EAFC(unsigned int organization);
 // Shows a box again that was set aside.
 extern "C" void fn_80132630(cFEPopup* popup, int index);
-// Set up the screen that shows a trade: its two organizations, and one of the players who go.
-extern "C" void fn_80523824(cFEOverlay* screen, cFEMenuScreen* owner, int unk1, cFEPopupCallback callback,
-                            unsigned int organization0, unsigned int organization1, int rows);
-extern "C" void fn_80523C94(cFEOverlay* screen, unsigned int player, bool isSecond, int row,
-                            unsigned int team);
 
 // Finds the popup that asks the questions.
 void cFESeasonOverlay::Init()
@@ -376,18 +372,19 @@ void cFESeasonOverlay::ShowTradeDeadline()
 // Shows the trade that another club offers, with the players of both sides.
 void cFESeasonOverlay::ShowTradeOffer()
 {
-    cFEOverlay* screen = (cFEOverlay*)cFEManager::Get()->GetScreen("TRADECONFIRM");
+    cFETradeConfirm* screen = (cFETradeConfirm*)cFEManager::Get()->GetScreen("TRADECONFIRM");
     DatabaseLinkRow* trade = &cSeason::Get()->mTradeOffer;
     unsigned int organization0 = lbl_8061930C->GetOrganization(GetDatabaseLinkSectionKey(trade, 0));
     unsigned int organization1 = lbl_8061930C->GetOrganization(GetDatabaseLinkSectionKey(trade, 1));
     unsigned int count0 = CountDatabaseLinkSectionWords(trade, 0);
     unsigned int count1 = CountDatabaseLinkSectionWords(trade, 1);
-    fn_80523824(screen, this, 1, OnTradeOfferAnswer, organization0, organization1, MAX(count0, count1));
+    screen->Set(this, cFETradeConfirm::TRADE_BY_CPU, OnTradeOfferAnswer, organization0,
+                organization1, MAX(count0, count1));
     for (int side = 0; side <= 1; side++) {
         bool isSecond = side;
         for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, side); i++)
-            fn_80523C94(screen, GetDatabaseLinkSectionWord(trade, side, i), isSecond, i,
-                        GetDatabaseLinkSectionKey(trade, side));
+            screen->ShowPlayer(GetDatabaseLinkSectionWord(trade, side, i), isSecond, i,
+                               GetDatabaseLinkSectionKey(trade, side));
     }
     screen->Open();
 }

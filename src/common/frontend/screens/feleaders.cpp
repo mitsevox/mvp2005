@@ -28,6 +28,11 @@ cFELeaders::cFELeaders(const char* name, bool visible, bool enabled, int x, int 
     mUnk380 = 0;
 }
 
+// Whether a statistic is the one at this place in the list.
+bool cFELeaders::IsStat(int index, int stat) {
+    return GetIndexOfStat(stat) == index;
+}
+
 // Lists the leaders in the statistic of the selected column.
 void cFELeaders::ShowSelected(int value) {
     ShowLeaders(mFranchiseGrid->GetColumn(), value);

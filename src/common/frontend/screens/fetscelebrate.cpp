@@ -8,8 +8,6 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 
-int GregorianWeekday(int month, int day, int year);
-
 // The names that the layout gives to what is filled in.
 static const char* sMovieName = "MOVIE";
 static const char* sMajorTeamName = "USERMLB";
