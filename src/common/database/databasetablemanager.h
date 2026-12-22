@@ -320,6 +320,8 @@ private:
 // In progress. The constructor passes each descriptor at its fixed offset.
 class cDatabaseTableManager {
 public:
+    // The settings of the game being set up.
+    cGameSettings* GetSavedGameOptions();
     void ReloadTreeArchive();
     void ImportPrimaryTableStorage();
     void PopulateSecondaryTableStorage();
@@ -738,9 +740,6 @@ extern cDatabaseTableManager* lbl_8061930C;
 // a place in a table; the statistics take a field, a level of play and, for the split ones, the
 // opponent's hand.
 extern "C" {
-// The settings of the game being set up.
-cGameSettings* fn_8007FE04(const cDatabaseTableManager* manager);
-
 // A club's level of play (0 for the majors), its organization, and the set of statistics a level
 // uses, for this season or the last.
 int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);

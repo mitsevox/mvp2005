@@ -10,6 +10,7 @@ class	FnDeltaF1	src/eagl/eaglanim.h
 class	FnDeltaF3	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h
+class	Unk80048A10	src/unk/audio.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h
@@ -48,6 +49,7 @@ class	cSceneUnkUnkC	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk80619D10	src/common/ai/scenes/scenestates.h
 class	cUnk8065F9B0	src/common/animation/linearchooser.h
+declared	Commentary::HasUnk74	src/unk/audio.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
@@ -390,6 +392,9 @@ symbol	Speech_Unk4006__Fi	0x8001B7F4
 symbol	Speech_Unk4007__Fii	0x8001B848
 symbol	Speech_Unk4008__Fi	0x8001B8A4
 symbol	Speech_UnkA002__Fi	0x8001B8F8
+symbol	ClientSlot5__11AudioSystem	0x8001C9B8
+symbol	Slot8__9cSndMixer	0x80020C3C
+symbol	Slot8__13cAudioAIMixer	0x800219BC
 symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
 symbol	ResetUnk000__13cFEScreenData	0x800C1FA0
 symbol	SetUnk000__13cFEScreenDataiii	0x800C1FC8
