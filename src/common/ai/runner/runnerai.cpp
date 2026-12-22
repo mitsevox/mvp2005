@@ -24,7 +24,6 @@ float fn_801DBFA8(cFielderAI* fielder, int base);
 cMoveGoal* fn_8028B260(cMoveGoal* goal, int side, const COORD3* point);
 void fn_8025480C(cPlayerPart58C* movement, int base);
 extern float lbl_8061E4D4;
-extern int* lbl_8061B9C4;
 extern const COORD3 lbl_8068CDCC;
 extern const COORD3 lbl_8068CE08;
 extern const COORD3 lbl_805DBA04[4];
@@ -158,7 +157,7 @@ bool cRunnerAI::HasRunnerBaseCacheEntry(cPlayer* runner) {
 
 // Whether any runner can track a base before the third out.
 bool cRunnerAI::HasRunnerTrackingBase() {
-    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+    if (GetScene()->mBackend->mGame.mState->mState.mOuts == 3)
         return false;
     bool found = false;
     for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
@@ -174,7 +173,7 @@ bool cRunnerAI::HasRunnerTrackingBase() {
 
 // Whether a runner is available for a new base command in this half-inning.
 bool cRunnerAI::HasRunnerAvailableForBaseCommand() {
-    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+    if (GetScene()->mBackend->mGame.mState->mState.mOuts == 3)
         return false;
     bool found = false;
     for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
@@ -190,7 +189,7 @@ bool cRunnerAI::HasRunnerAvailableForBaseCommand() {
 
 // Whether any runner meets the movement eligibility check before the third out.
 bool cRunnerAI::HasRunnerEligibleForBasePlay() {
-    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+    if (GetScene()->mBackend->mGame.mState->mState.mOuts == 3)
         return false;
     bool found = false;
     for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
@@ -526,7 +525,7 @@ void cRunnerAI::OnPitchBounce() {
     if (manager->mUnk3A4->mUnk28C.Unk801D0294() &&
         manager->mUnk8.mStrikesBeforePitch == *lbl_8061B9C4 - 1) {
         bool firstTaken = GetScene()->GetPlayer(kSlotRunnerFirst) != 0;
-        if (!firstTaken || GetScene()->mUnk6F8->mRoster->mState.mOuts == 2) {
+        if (!firstTaken || GetScene()->mBackend->mGame.mState->mState.mOuts == 2) {
             mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
             mPrivate->AddCurrentBatter();
         }
@@ -712,7 +711,7 @@ void cRunnerAI::PlayPickoff(cPlayer* runner, int safe, int leaning) {
         delay = runner->BlendTuningValues(0.25f, -0.75f, 0x47);
     }
     delay += throwTime - runnerTime;
-    cGameSettings* settings = GetScene()->mUnk6F8->mSettings;
+    cGameSettings* settings = GetScene()->mBackend->mSettings;
     if (delay < 0.0f || (settings && !settings->mUnk10))
         delay = 0.0f;
     mPrivate->mPickoffDelay.Start(delay);

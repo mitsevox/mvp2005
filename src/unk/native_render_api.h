@@ -10,6 +10,7 @@ class TAR;
 
 class cFloatColor;
 class cPresentationView;
+class cRenderClientPool;
 class cStadiumComponentFlags;
 
 extern "C" void SetRenderCollectionComponentFlag(cStadiumComponentFlags* destination, int slot,
@@ -131,6 +132,7 @@ public:
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
     cDepthOfField& GetDepthOfField() { return mDepthOfField; }
+    cRenderClientPool* GetClientPool() { return mClientPool; }
 
 private:
     char mPad04[0x10]; // Unresolved state.
@@ -143,7 +145,7 @@ public:
 
 private:
     RenderDeviceTargets* mpTargets;
-    int mUnk3C;
+    cRenderClientPool* mClientPool; // 0x3C
 
 public:
     cDepthOfField mDepthOfField; // 0x40

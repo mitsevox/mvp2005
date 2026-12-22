@@ -45,7 +45,7 @@ extern "C" bool fn_802F922C(cPitchMeter* meter);
 extern "C" void fn_802F44D0(cPitchMeter* meter);
 
 // How many pitches a side has thrown.
-extern "C" int fn_80088234(cGameLog* log, int side);
+extern "C" int fn_80088234(DatabaseCountedRecords* log, int side);
 
 // The pitching mini-game's target grid. In progress: only what the pitcher's AI reads.
 struct cPitchingGrid {

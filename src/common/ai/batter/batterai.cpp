@@ -25,7 +25,6 @@ extern int lbl_8062036C;
 extern float lbl_80620370;
 
 // The strikes that put a batter out.
-extern const int* lbl_8061B9C4;
 // Shows the swing record's text.
 extern int lbl_8061CBC8;
 // Replaces the contact quality with the value beside it.
@@ -211,7 +210,7 @@ void cBatterAI::OnEvent8017B83C(int unused) {
 void cBatterAI::OnPitchBounce() {
     mCPU.Unk801D5F2C();
     if (mUnk28C.Unk801D0294() == 1 && mAIManager->mUnk8.mStrikesBeforePitch == *lbl_8061B9C4 - 1) {
-        if (!mScene->mPlayers[10] || mScene->mUnk6F8->mRoster->mState.mOuts == 2)
+        if (!mScene->mPlayers[10] || mScene->mBackend->mGame.mState->mState.mOuts == 2)
             SetState(9);
     }
 }
@@ -271,7 +270,7 @@ void cBatterAI::OnBallPutInPlay() {
         run = !StartWait(0.0f);
     if (run)
         SetState(9);
-    if (mSwing.mKind == 2 && mScene->mUnk6F8->mRoster->mState.GetOuts() <= 1) {
+    if (mSwing.mKind == 2 && mScene->mBackend->mGame.mState->mState.GetOuts() <= 1) {
         bool first = mScene->GetPlayer(kSlotRunnerFirst) != 0;
         bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
         bool third = mScene->GetPlayer(kSlotRunnerThird) != 0;
@@ -290,7 +289,7 @@ void cBatterAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason) {
         COORD3 position = ball->mPosition;
         float distance = Length(Subtract(position, kBasePositions[3]));
         int third = mScene->mPlayers[kSlotRunnerThird] != 0;
-        if (distance > 1920.0f && third == 1 && mScene->mUnk6F8->mRoster->mState.GetOuts() <= 2)
+        if (distance > 1920.0f && third == 1 && mScene->mBackend->mGame.mState->mState.GetOuts() <= 2)
             mUnkE0.mUnkC = 1;
         else
             mUnkE0.mUnk10 = 1;

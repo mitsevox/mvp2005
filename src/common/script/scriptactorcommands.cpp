@@ -29,7 +29,7 @@ cTunables* cAssignOnDeckBatter::Create()
 void cAssignOnDeckBatter::Begin(cScriptCommandContext* context, int, float, float, float)
 {
     cScene* scene = context->mScene;
-    cInGameState* game = scene->mUnk6F8->mRoster;
+    cInGameState* game = scene->mBackend->mGame.mState;
     int side = game->GetBattingSide();
     cInGameTeam* team = &game->mTeams[side];
     cPlayer* batter = scene->GetPlayerByID(side, team->GetBatter(team->GetUpcomingBatter(1)));
