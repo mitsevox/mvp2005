@@ -54,7 +54,9 @@ extern const PlayerChant gPlayerChants[NUM_PLAYER_CHANTS];
 // A roll of the dice, from 0 to 99.
 inline int RollPercent()
 {
-    return rand() % 100;
+    int roll = rand();
+    roll %= 100;
+    return roll;
 }
 
 // Whether this is a chant for the calmer crowd, or the one for the most valuable player.
@@ -671,7 +673,7 @@ void cAmbientAudioMixer::PlayStrikeout(int swinging, unsigned int strikeouts, in
         } else {
             PlayStrike(3, swinging, checkedSwing, badCall);
         }
-        if (mBattingSide == TEAM_AWAY && swinging == true && (mOuts > 2 || rand() % 100 < 50)) {
+        if (mBattingSide == TEAM_AWAY && swinging == true && (mOuts > 2 || RollPercent() < 50)) {
             Delay(AMBIENT_STRIKEOUT, 30, mBattingSide, mBatter);
         }
     }
@@ -813,11 +815,11 @@ void cAmbientAudioMixer::PlayFoul(int catchable, int unk5, unsigned int ticks, i
                 }
             }
         } else if (unk5) {
-            if (mBattingSide == TEAM_AWAY && rand() % 100 < 30) {
+            if (mBattingSide == TEAM_AWAY && RollPercent() < 30) {
                 Delay(AMBIENT_FOUL, ticks / 2, mBattingSide, mBatter);
             }
         } else if (unk7) {
-            if (mBattingSide == TEAM_AWAY && rand() % 100 < 30) {
+            if (mBattingSide == TEAM_AWAY && RollPercent() < 30) {
                 Delay(AMBIENT_UNK_E, ticks / 2, mBattingSide, mBatter);
             }
         }
@@ -1204,7 +1206,7 @@ void cAmbientAudioMixer::PlayContact()
 void cAmbientAudioMixer::PlayShortRally()
 {
     int state = StreamPlayer::Get()->GetState(STREAM_CHANNEL_MUSIC);
-    if (Commentary::Get()->IsReady() == true && !state && rand() % 100 <= mShortRally) {
+    if (Commentary::Get()->IsReady() == true && !state && RollPercent() <= mShortRally) {
         Speech_Unk808A();
     }
 }
@@ -1741,7 +1743,7 @@ void cAmbientAudioMixer::AnnounceCollision(int entry)
 void cAmbientAudioMixer::AnnounceError(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
-        if (rand() % 100 < 50) {
+        if (RollPercent() < 50) {
             Speech_Unk201F();
         } else {
             Speech_Unk2017();
