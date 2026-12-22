@@ -1130,6 +1130,151 @@ void ResourceLoaderRecord::ReleaseReference()
     }
 }
 
+// Reads wall.dat. It holds the walls once for each value of one of the game's tags, and only the ones
+// for the tag's current value are kept.
+StadiumWalls* ReadStadiumWalls(const char* text)
+{
+    char tag[24];
+    float skipped;
+    unsigned int remaining = strlen(text);
+    int setCount = 0;
+    StadiumWalls* walls = 0;
+    ReadDelimitedIntInRange(&text, &remaining, &setCount, 0, 100000, '\n');
+    for (int set = 0; set < setCount; ++set) {
+        const char* token;
+        int value;
+        ReadDelimitedToken(&text, &token, &remaining, ',');
+        strcpy(tag, token);
+        ReadDelimitedIntInRange(&text, &remaining, &value, 0, 0x7FFFFFFF, '\n');
+        if (value == GetResourceTagValue(lbl_8061EA68, tag) || strcmp(tag, lbl_805E02C0) == 0) {
+            int count = 0;
+            ReadDelimitedIntInRange(&text, &remaining, &count, 0, 100000, '\n');
+            walls = (StadiumWalls*)new ((cMemHeap*)0x100) char[sizeof(int) + count * sizeof(StadiumWalls::Triangle)];
+            walls->mCount = count;
+            for (int i = 0; i < walls->mCount; ++i) {
+                for (int corner = 0; corner < 3; ++corner) {
+                    ReadDelimitedFloat(&text, &remaining, &walls->mTriangles[i].mCorners[corner].x, ',');
+                    ReadDelimitedFloat(&text, &remaining, &walls->mTriangles[i].mCorners[corner].y, ',');
+                    ReadDelimitedFloat(&text, &remaining, &walls->mTriangles[i].mCorners[corner].z, '\n');
+                }
+            }
+        } else {
+            int count = 0;
+            ReadDelimitedIntInRange(&text, &remaining, &count, 0, 100000, '\n');
+            for (int i = 0; i < count; ++i) {
+                for (int corner = 0; corner < 3; ++corner) {
+                    ReadDelimitedFloat(&text, &remaining, &skipped, ',');
+                    ReadDelimitedFloat(&text, &remaining, &skipped, ',');
+                    ReadDelimitedFloat(&text, &remaining, &skipped, '\n');
+                }
+            }
+        }
+    }
+    return walls;
+}
+
+// Counts the triangles of coll.dat that are there for the current values of the game's tags.
+int CountStadiumColliders(const char* text)
+{
+    char tag[24];
+    unsigned int remaining = strlen(text);
+    int count = 0;
+    int setCount = 0;
+    int total = 0;
+    ReadDelimitedIntInRange(&text, &remaining, &setCount, 0, 100000, '\n');
+    for (int set = 0; set < setCount; ++set) {
+        const char* token;
+        int value;
+        ReadDelimitedToken(&text, &token, &remaining, ',');
+        strcpy(tag, token);
+        ReadDelimitedIntInRange(&text, &remaining, &value, 0, 0x7FFFFFFF, '\n');
+        int current = GetResourceTagValue(lbl_8061EA68, tag);
+        ReadDelimitedIntInRange(&text, &remaining, &count, 0, 100000, '\n');
+        if (value <= current || strcmp(tag, lbl_805E02C0) == 0)
+            total += count;
+        for (int i = 0; i < count; ++i) {
+            int kind = 0;
+            ReadDelimitedIntInRange(&text, &remaining, &kind, 0x80000000, 0x7FFFFFFF, '\n');
+            for (int corner = 0; corner < 3; ++corner) {
+                float skipped = 0.0f;
+                ReadDelimitedFloat(&text, &remaining, &skipped, ',');
+                ReadDelimitedFloat(&text, &remaining, &skipped, ',');
+                ReadDelimitedFloat(&text, &remaining, &skipped, '\n');
+            }
+        }
+    }
+    return total;
+}
+
+// Reads coll.dat. Each set of triangles is there from one value of a tag on, so more of them can be
+// read for a higher value.
+StadiumColliders* ReadStadiumColliders(const char* text)
+{
+    char tag[24];
+    int total = CountStadiumColliders(text);
+    int read = 0;
+    int count = 0;
+    unsigned int remaining = strlen(text);
+    StadiumColliders* colliders =
+        (StadiumColliders*)new ((cMemHeap*)0x100) char[sizeof(int) + total * sizeof(StadiumColliders::Triangle)];
+    colliders->mCount = total;
+    int setCount = 0;
+    ReadDelimitedIntInRange(&text, &remaining, &setCount, 0, 100000, '\n');
+    for (int set = 0; set < setCount; ++set) {
+        const char* token;
+        int value;
+        ReadDelimitedToken(&text, &token, &remaining, ',');
+        strcpy(tag, token);
+        ReadDelimitedIntInRange(&text, &remaining, &value, 0, 0x7FFFFFFF, '\n');
+        if (value <= GetResourceTagValue(lbl_8061EA68, tag) || strcmp(tag, lbl_805E02C0) == 0) {
+            ReadDelimitedIntInRange(&text, &remaining, &count, 0, 100000, '\n');
+            for (int i = 0; i < count; ++i) {
+                ReadDelimitedIntInRange(&text, &remaining, &colliders->mTriangles[read].mKind, 0x80000000,
+                                        0x7FFFFFFF, '\n');
+                for (int corner = 0; corner < 3; ++corner) {
+                    ReadDelimitedFloat(&text, &remaining, &colliders->mTriangles[read].mCorners[corner].x, ',');
+                    ReadDelimitedFloat(&text, &remaining, &colliders->mTriangles[read].mCorners[corner].y, ',');
+                    ReadDelimitedFloat(&text, &remaining, &colliders->mTriangles[read].mCorners[corner].z, '\n');
+                }
+                ++read;
+            }
+        } else {
+            int kind = 0;
+            ReadDelimitedIntInRange(&text, &remaining, &count, 0, 100000, '\n');
+            for (int i = 0; i < count; ++i) {
+                ReadDelimitedIntInRange(&text, &remaining, &kind, 0x80000000, 0x7FFFFFFF, '\n');
+                for (int corner = 0; corner < 3; ++corner) {
+                    float skipped = 0.0f;
+                    ReadDelimitedFloat(&text, &remaining, &skipped, ',');
+                    ReadDelimitedFloat(&text, &remaining, &skipped, ',');
+                    ReadDelimitedFloat(&text, &remaining, &skipped, '\n');
+                }
+            }
+        }
+    }
+    return colliders;
+}
+
+// Reads shadow.dat.
+StadiumShadow* ReadStadiumShadow(const char* text)
+{
+    unsigned int remaining = strlen(text);
+    int count;
+    ReadDelimitedIntInRange(&text, &remaining, &count, 0, 100000, '\n');
+    StadiumShadow* shadow =
+        (StadiumShadow*)new ((cMemHeap*)0) char[sizeof(int) + count * sizeof(StadiumShadow::Triangle)];
+    shadow->mCount = count;
+    for (int i = 0; i < shadow->mCount; ++i) {
+        for (int corner = 0; corner < 3; ++corner) {
+            ReadDelimitedFloat(&text, &remaining, &shadow->mTriangles[i].mCorners[corner].mPosition.x, ',');
+            ReadDelimitedFloat(&text, &remaining, &shadow->mTriangles[i].mCorners[corner].mPosition.y, ',');
+            ReadDelimitedFloat(&text, &remaining, &shadow->mTriangles[i].mCorners[corner].mPosition.z, '\n');
+            ReadDelimitedIntInRange(&text, &remaining, &shadow->mTriangles[i].mCorners[corner].mUnk0C, 0, -1, '\n');
+        }
+    }
+    return shadow;
+}
+
 // Keeps the byte buffer returned by the reader.
 ResourceByteStorage::ResourceByteStorage(char* bytes) : mBytes(bytes)
 {

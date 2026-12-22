@@ -48,13 +48,11 @@ int fn_80324BF8(const TimelineEvent* event, int);
 int fn_80324BA8(const TimelineEvent* event, int);
 int fn_80324B58(const TimelineEvent* event, int);
 int fn_80324B0C(const TimelineEvent* event, int);
-void fn_802B2EE0(void*);
 void fn_80327214(cTimelineSamples* samples);
 int fn_8018240C(cStadium* stadium, int side);
 // Whether a pitcher has thrown a no-hitter, and whether it was a perfect game.
 int fn_8009DA60(cInGameTeam* team, int rosterIndex);
 int fn_8009DB0C(cInGameTeam* team, int rosterIndex);
-void fn_802B2ED0(void* unk, int);
 }
 
 // How many variants each script comes in.
@@ -576,7 +574,7 @@ void cScriptManager::StartJumbotronScripts()
     cScriptRequestList list;
     StartQueuedScript(SCRIPT_JUMBOTRON_CAMERA_LOOP, &list, 0, 0, 0);
     view->mPlayback->Append(list);
-    fn_802B2EE0(lbl_8061E978->GetUnk0AF4());
+    lbl_8061E978->GetJumbotronPicture()->Stop();
 }
 
 // Starts the scripts that follow a play: a hit batter, a checked swing, celebrations and the play's
@@ -2022,7 +2020,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
         samples.Append(id, now, -1, -1, 0.0f, 0);
         if (GAME_EVENT(cOverWallEvent, event, id)->mRuling == 1) {
             samples.Append(BALLEVENT_HOMERUN, now, -1, -1, 0.0f, 0);
-            fn_802B2ED0(lbl_8061E978->GetUnk0AF4(), 0);
+            lbl_8061E978->GetJumbotronPicture()->Start(0);
             mHomeRunTime = scene->GetLiveTime() + 2.0f;
         }
         break;
@@ -2401,7 +2399,7 @@ void cScriptManager::OnSlide(cSlideEvent* event, float now)
     int flags = 0;
     if (event->mUnkC)
         flags = 0x20000;
-    samples.Append(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY, now, event->mRunner->mSlot, -1,
+    samples.Append(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY, now, event->mThrower->mSlot, -1,
                    lbl_805EBA00, flags);
 }
 
@@ -2443,14 +2441,14 @@ void cScriptManager::OnCaught(cCaughtEvent* event, float now)
 {
     cTimelineSamples& samples = mScene->mSamples;
     int slot = event->mPlayer->mSlot;
-    float effort = event->mUnk1C;
-    int unk44 = event->mUnk44;
+    float distance = event->mDistance;
+    int nearestBase = event->mNearestBase;
     int flags = 0;
     int kind;
     if (slot == 15 || slot == 16)
         return;
     if (event->mCaught) {
-        if (event->mUnk28)
+        if (event->mIsJuggle)
             flags = 4;
         kind = PLAYEREVENT_SUCCESSFUL_CATCH;
     } else {
@@ -2472,9 +2470,9 @@ void cScriptManager::OnCaught(cCaughtEvent* event, float now)
         flags |= 0x20;
     if (event->mUnk24)
         flags |= 2;
-    if (event->mUnk3C)
+    if (event->mIsOut)
         flags |= 0x100;
-    samples.Append(kind, now, slot, unk44, effort, flags);
+    samples.Append(kind, now, slot, nearestBase, distance, flags);
 }
 
 // Records a dropped ball: a catch when the fielder held on to it after all, else a miss.
@@ -2498,9 +2496,9 @@ void cScriptManager::OnThrow(cThrowEvent* event, float now)
         return;
     cTimelineSamples& samples = mScene->mSamples;
     int flags = 0;
-    if (event->mUnk18)
+    if (event->mIsLow)
         flags = 0x800;
-    if (event->mUnk1C)
+    if (event->mIsTracked)
         flags |= 0x400;
     samples.Append(PLAYEREVENT_THROW, now, slot, -1, lbl_805EBA00, flags);
 }

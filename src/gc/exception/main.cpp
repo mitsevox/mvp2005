@@ -124,7 +124,6 @@ void fn_80329988();
 void fn_80329A50();
 void fn_80329AA8();
 void fn_8032D36C();
-void fn_802B832C(cAssetManager* manager);
 void fn_802BB894(cCollisionResource* collision);
 void EnsureRenderClientPool(int alternate);
 }
@@ -206,7 +205,7 @@ void CreateGameSystems()
 void DestroyGameSystems()
 {
     lbl_8061E978->UnmountFontArchive();
-    fn_802B832C(lbl_8061E978);
+    lbl_8061E978->ReleaseJumbotronTexture();
     DELETE_AND_CLEAR(lbl_8061E978);
     DELETE_AND_CLEAR(lbl_8068F1F8);
     DELETE_AND_CLEAR(lbl_8068DA4C);
@@ -655,7 +654,7 @@ void EndGame()
     cFEManager::Get()->Purge();
     DELETE_AND_CLEAR(lbl_8061B99C);
     DELETE_AND_CLEAR(lbl_8061B998);
-    fn_802B832C(lbl_8061E978);
+    lbl_8061E978->ReleaseJumbotronTexture();
     gGameLoop->UnloadGameAssets(lbl_806192E0->mGames[0]);
     renderManager->mDepthOfField.Release();
     lbl_8061FE20 = 0;

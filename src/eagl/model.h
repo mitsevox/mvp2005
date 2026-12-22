@@ -138,9 +138,23 @@ public:
         int size() const { return mCount; }
 
     private:
+        friend class Model;
+
         const Variable* mVariables;
         int mCount;
     };
+
+    // Steps through all of the model's variables.
+    struct Variable_iterator {
+        const Variable* mVariable;
+
+        Variable_iterator(const Variable* variable) : mVariable(variable) {}
+    };
+
+    Variable_iterator Variable_begin() const { return Variable_iterator(mVariableTable.mVariables); }
+    Variable_iterator Variable_end() const {
+        return Variable_iterator(mVariableTable.mCount + mVariableTable.mVariables);
+    }
 
     struct ModelShape_iterator;
 
@@ -201,19 +215,38 @@ public:
     void Patch(Variation* variation);
     void CheckIfSafeToDelete();
 
+    // One group of the model's primitives: whether it is drawn, and where its bounding box is, in words
+    // from the group.
+    struct Group {
+        unsigned short mBoundsOffset;
+        unsigned short mIsVisible;
+
+        void GetBounds(COORD3& min, COORD3& max) const
+        {
+            COORD4 low = ((const COORD4*)((const int*)this + mBoundsOffset))[0];
+            COORD4 high = ((const COORD4*)((const int*)this + mBoundsOffset))[1];
+            min.x = low.x;
+            min.y = low.y;
+            min.z = low.z;
+            max.x = high.x;
+            max.y = high.y;
+            max.z = high.z;
+        }
+    };
+
     int GetGroupCount() const { return mGroupCount; }
+    // The group with a number and its name, or 0 when the model has no such group.
+    Group* GetGroup(int group) const { return group < mGroupCount ? &mGroups[group + 1] : 0; }
+    const char* GetGroupName(int group) const
+    {
+        return group >= 0 && group < mGroupCount ? mGroupNames[group] : 0;
+    }
     const VariableTable& GetVariableTable() const { return mVariableTable; }
 
 private:
     friend void EAGLInternal::ModelConstructor(void*, EAGL::DynamicLoader*, const char*);
 
     friend class EAGLUtil::SphereMapManager;
-
-    // Whether one group of the model's primitives is drawn.
-    struct Group {
-        unsigned short mUnk00;
-        unsigned short mIsVisible;
-    };
 
     bool IsGroupVisible(int group) const { return mGroups[group + 1].mIsVisible != 0; }
     void DrawGeometry();
@@ -224,7 +257,7 @@ private:
     char mPad4C[0x40]; // The space between the transform and the bounding sphere.
     COORD4 mBoundingSphere; // The radius is in w.
     int mGroupCount;
-    char mPadA0[4]; // The word between the group count and the attached models.
+    const char* const* mGroupNames;
     Model* mSharedChildren; // Drawn with this model's transform.
     Model* mWorldChildren;  // Drawn with their own transforms.
     Model* mLocalChildren;  // Drawn with their own transforms relative to this model.
@@ -232,7 +265,7 @@ private:
     char mPadB4[8];         // The words before the list of images.
     const int* mShapes;
     int mVariation;
-    const Group* mGroups; // The first entry is reserved.
+    Group* mGroups; // The first entry is reserved.
     int mPrimitiveCount;
     const int* mGeometry;
     Variation* mPatches; // Applied before each draw.

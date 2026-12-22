@@ -18,10 +18,14 @@ public:
     // Sits everyone down again for another game.
     void Reset();
 
+    void SetAttendance(float attendance) { mAttendance = attendance; }
+
     int mUnk24; // 0x24 the scene sets it on the crowd it makes for a game
 
 private:
-    char mPad28[0x2BC];
+    char mPad28[0x2AC];
+    float mAttendance; // 0x2D4 the part of the park that is full
+    char mPad2D8[0xC];
 };
 
 // The ballpark's flags ("FlagRender", constructor 0x80308D30).
@@ -60,6 +64,13 @@ public:
 
 private:
     char mPad24[0x4C];
+};
+
+// The actor of the ballpark's big screen (constructor 0x8030B000).
+class Unk8030B000 : public cAnimActor {
+public:
+    Unk8030B000(cTPScene* scene);
+    virtual ~Unk8030B000();
 };
 
 #endif

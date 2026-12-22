@@ -161,7 +161,7 @@ void cParticleBuffer::SetBlend(int blend)
 }
 
 // The square stays as it is and only the picture on it turns.
-void cParticleBuffer::Add(const COORD3* place, const COORD3* right, const COORD3* up,
+void cParticleBuffer::Add(const COORD3* place, const COORD3* up, const COORD3* side,
                           float size, const cFloatColor* colour, float angle, const COORD2* textureCorners)
 {
     if (mCount < mCapacity) {
@@ -173,21 +173,21 @@ void cParticleBuffer::Add(const COORD3* place, const COORD3* right, const COORD3
         float cosine = mSinesCosines[index + 1];
         COORD3* point = &mCoordinates[mCount * VERTICES];
         COORD2* uv = &mTextureCoordinates[mCount * VERTICES];
-        point[0].x = place->x + size * (up->x + right->x);
-        point[0].y = place->y + size * (up->y + right->y);
-        point[0].z = place->z + size * (up->z + right->z);
-        point[1].x = place->x + size * (-up->x + right->x);
-        point[1].y = place->y + size * (-up->y + right->y);
-        point[1].z = place->z + size * (-up->z + right->z);
-        point[2].x = place->x + size * (-up->x - right->x);
-        point[2].y = place->y + size * (-up->y - right->y);
-        point[2].z = place->z + size * (-up->z - right->z);
+        point[0].x = place->x + size * (side->x + up->x);
+        point[0].y = place->y + size * (side->y + up->y);
+        point[0].z = place->z + size * (side->z + up->z);
+        point[1].x = place->x + size * (-side->x + up->x);
+        point[1].y = place->y + size * (-side->y + up->y);
+        point[1].z = place->z + size * (-side->z + up->z);
+        point[2].x = place->x + size * (-side->x - up->x);
+        point[2].y = place->y + size * (-side->y - up->y);
+        point[2].z = place->z + size * (-side->z - up->z);
         point[3].x = point[0].x;
         point[3].y = point[0].y;
         point[3].z = point[0].z;
-        point[4].x = place->x + size * (up->x - right->x);
-        point[4].y = place->y + size * (up->y - right->y);
-        point[4].z = place->z + size * (up->z - right->z);
+        point[4].x = place->x + size * (side->x - up->x);
+        point[4].y = place->y + size * (side->y - up->y);
+        point[4].z = place->z + size * (side->z - up->z);
         point[5].x = point[2].x;
         point[5].y = point[2].y;
         point[5].z = point[2].z;

@@ -8,6 +8,7 @@
 #include "eagl/model.h"
 #include "realcore/realmath.h"
 #include "unk/posetrack.h"
+#include <string.h>
 
 class cTPScene;
 
@@ -53,6 +54,12 @@ public:
     void SetOffset(COORD2* offset);
     // 1 while the texture goes forward and -1 while it goes back.
     float GetDirection(float time);
+    // Empties the record when the ballpark is let go of.
+    void Clear()
+    {
+        mOffset = 0;
+        strcpy(mName, "");
+    }
     void SetOffset(float u, float v)
     {
         if (mOffset) {

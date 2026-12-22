@@ -1018,8 +1018,6 @@ void SortSceneEntries(cSceneSortEntry* entries, unsigned int count)
 
 // Brings a player's textures into the cache.
 extern "C" void fn_802C527C(cAssetTextureCache* cache, cPlayer* player, AssetTextureKey* key);
-// Reads the packed file that holds the texture a key asks for.
-extern "C" void fn_802B8AFC(cAssetManager* manager, const AssetTextureKey* key);
 // The tick the loading screen came up at.
 extern int lbl_8061FF38;
 
@@ -1054,7 +1052,7 @@ void cTPScene::LoadActorTextures()
             player->FillTextureKey(&key, -1);
             if (key.mCategory) {
                 fn_802C527C(lbl_8061E978->GetTextureCache(), player, &key);
-                fn_802B8AFC(lbl_8061E978, &key);
+                lbl_8061E978->PrepareHead(&key);
             }
         }
         lbl_8061FEDC->DrawLoadingProgress(1, 12.0f / 17.0f);
@@ -1064,7 +1062,7 @@ void cTPScene::LoadActorTextures()
             AssetTextureKey key;
             player->FillTextureKey(&key, -1);
             if (!key.mCategory) {
-                fn_802B8AFC(lbl_8061E978, &key);
+                lbl_8061E978->PrepareHead(&key);
                 FormatTextureVariantFileName(entries[i].mKey, &key);
             }
         }
@@ -2061,19 +2059,13 @@ void cTPScene::UpdateLayers()
     }
 }
 
-// Load and release the animations of one batter, and of one pitcher.
-extern "C" void fn_802B8888(cAssetManager* manager, cInGameTeam* team, int playerID);
-extern "C" void fn_802B898C(cAssetManager* manager, cInGameTeam* team, int playerID);
-extern "C" void fn_802B891C(cAssetManager* manager, cInGameTeam* team, int playerID);
-extern "C" void fn_802B8A20(cAssetManager* manager, cInGameTeam* team, int playerID);
-
 // Loads the batting animations of everyone in the away team's order.
 void cTPScene::LoadLineupAnimations()
 {
     cInGameTeam& team = mBackend->mGame.mState->mTeams[TEAM_AWAY];
     for (unsigned int i = 0; i < team.mLineup.mOrder.GetCount(); ++i) {
         int batter = team.GetBatter(i);
-        fn_802B8888(lbl_8061E978, &team, batter);
+        lbl_8061E978->RetainBatterAnimations(&team, batter);
     }
 }
 
@@ -2109,13 +2101,13 @@ void cTPScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlay
     } else {
         if (count == 3) {
             mLoadedBatters[side][0]->mNodes618[0]->ReleaseAnimations();
-            fn_802B898C(assets, team, mLoadedBatters[side][0]->mInt704);
+            assets->ReleaseBatterAnimations(team, mLoadedBatters[side][0]->mInt704);
             for (i = 0; i < 2; ++i)
                 mLoadedBatters[side][i] = mLoadedBatters[side][i + 1];
             count = 2;
         }
         mLoadedBatters[side][count] = batter;
-        fn_802B8888(assets, team, batter->mInt704);
+        assets->RetainBatterAnimations(team, batter->mInt704);
     }
 }
 
@@ -2144,12 +2136,12 @@ void cTPScene::LoadPitcherAnimations(cInGameTeam* team, int side, int pitcher, i
                 }
             }
             if (!found)
-                fn_802B8A20(assets, team, mLoadedPitchers[side][i]);
+                assets->ReleasePitcherAnimations(team, mLoadedPitchers[side][i]);
         }
     }
     for (i = 0; i < 3; ++i) {
         if (!loaded[i] && pitchers[i])
-            fn_802B891C(assets, team, pitchers[i]);
+            assets->RetainPitcherAnimations(team, pitchers[i]);
         mLoadedPitchers[side][i] = pitchers[i];
     }
 }

@@ -71,9 +71,10 @@ public:
     // Changing the texture or the blend throws away the particles that were not drawn.
     void SetTexture(EAGL::TAR* texture);
     void SetBlend(int blend);
-    // Adds one particle. right and up are the directions of its sides. angle turns its picture, with 1
+    void Clear() { mCount = 0; }
+    // Adds one particle. up and side are the directions of its sides. angle turns its picture, with 1
     // for a full circle.
-    void Add(const COORD3* place, const COORD3* right, const COORD3* up, float size,
+    void Add(const COORD3* place, const COORD3* up, const COORD3* side, float size,
              const cFloatColor* colour, float angle, const COORD2* textureCorners);
     // Adds the first particles again, moved by the way from one point to another.
     void Clone(const COORD3* from, const COORD3* to, const int* count);
@@ -248,12 +249,14 @@ public:
     void Start(int effect, const COORD3* place, const COORD3* direction, int tries, float strength);
     // Starts an effect at its own place.
     void Start(int effect);
+    void LoadSystems();
+    static void ReleaseSystems();
+    // The squares, which the camera flashes in the stands are drawn with too.
+    cParticleBuffer* GetBuffer() { return &mBuffer; }
 
 private:
     // Draws the random numbers, stops the effects and loads them again.
     void Initialize();
-    void LoadSystems();
-    void ReleaseSystems();
 
     cPoseTrack mTracks[6];      // 0x24
     cFxSystem* mSystems[NUM_FX]; // 0x6C

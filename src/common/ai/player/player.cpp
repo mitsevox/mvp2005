@@ -9,6 +9,7 @@
 #include "common/ai/physics/bat.h"
 #include "eagl/transform.h"
 #include "common/ai/umpire/umpireactor.h"
+#include "common/ai/umpire/umpireai.h"
 #include "gc/exception/gameloop.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/presentationview.h"
@@ -17,9 +18,11 @@
 #include "common/ai/runner/runattrib.h"
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/bench/benchai.h"
+#include "common/ai/bullpen/bullpenai.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/general/stadium.h"
 #include "common/ai/scenes/scenestates.h"
+#include "common/animation/actiongoal5.h"
 #include "common/animation/animationmarkers.h"
 #include "common/animation/chooser.h"
 #include "common/animation/movegoal.h"
@@ -47,6 +50,7 @@
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/basepositions.h"
+#include "gc/exception/floatcolor.h"
 #include "unk/actorrenderclient.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
@@ -537,7 +541,7 @@ void cPlayer::Init()
     cPlayerRunnerWatch::Reset();
     cPlayerPart58C::Reset();
     mBattingRatings.Reset();
-    m5F4.Reset();
+    mRepeatedCatch.Reset();
     mFloat614 = 0.0f;
     mFlag71C_1000 = 0;
     SetActions(0, 0);
@@ -546,9 +550,9 @@ void cPlayer::Init()
     mDrawnLevel = 4;
     for (i = 0; i < 4; i++)
         mArea[i] = 0;
-    mPos710 = gZeroCoord3;
+    mWallCheckPosition = gZeroCoord3;
     mBits71C = 0;
-    mFlag71C_8000 = 0;
+    mHeldOffWall = 0;
     mFlag71C_4000 = 0;
     mFlag71C_2000 = 0;
     mHasLastLookPoint = 0;
@@ -611,11 +615,11 @@ void cPlayer::Init()
     mInt8D8 = 0;
     mFloat8E8 = 0.0f;
     mFloat8EC = 1.0f;
-    mInt8F0 = 0;
-    mInt8F4 = 0;
+    mThrowKind = kThrowNone;
+    mThrowSelection = 0;
     mPos8F8 = gZeroCoord3;
     mFloat904 = 0.0f;
-    mInt908 = 0;
+    mWatchedBall = 0;
     mInt914 = 0;
     mCatchGoal910 = 0;
     mFloat90C = 0.0f;
@@ -626,9 +630,9 @@ void cPlayer::Init()
     mInt930 = 0;
     mInt938 = 0;
     mPos93C = gZeroCoord3;
-    mPos93C.y = -1000.0f;
+    ClearPos93C();
     mPos948 = gZeroCoord3;
-    mPos948.y = -1000.0f;
+    ClearPos948();
     mFloat954 = 0.0f;
     mInt958 = 0;
     mInt95C = 0;
@@ -900,7 +904,7 @@ void cPlayer::ClientSlot5()
             mFloat8E8 += (movedX * movedX + movedZ * movedZ - mFloat8E8) * part;
         }
     }
-    UpdateDelayedCatch(this);
+    UpdateRepeatedCatch(this);
 }
 
 extern signed char lbl_806EF9C6;
@@ -910,23 +914,24 @@ extern int lbl_8061D394;
 extern int lbl_8061D2B0;
 extern float lbl_8061D488;
 
-// Counts down to a catch that was put off, and tries it with the left hand where it is by then. A
-// ball already in hand calls it off.
-void cPlayer::UpdateDelayedCatch(cPlayer* player)
+// Goes on with a catch that lasts for some frames: tries it again with the left hand where it is
+// now. A ball already in hand calls it off.
+void cPlayer::UpdateRepeatedCatch(cPlayer* player)
 {
-    if (player->m5F4.mFloat0 > 0.0f) {
+    if (player->mRepeatedCatch.mFramesLeft > 0.0f) {
         if (player->mHeldBall && player->mHeldBall->mAttachedPlayer) {
-            player->m5F4.mFloat0 = 0.0f;
+            player->mRepeatedCatch.mFramesLeft = 0.0f;
         } else {
-            player->m5F4.mFloat0 -= 1.0f;
+            player->mRepeatedCatch.mFramesLeft -= 1.0f;
             mInt938 = 1;
             COORD3 hand;
             player->mNodeAB8->GetNode(lbl_806EF9C6, &hand, 0, 0);
             if (hand.y < 0.0f)
                 hand.y = 0.0f;
-            TryCatch(&hand, player->m5F4.mInt4, player->m5F4.mInt8, player->m5F4.mIntC,
-                     player->m5F4.mInt10, player->m5F4.mInt14, player->m5F4.mInt18,
-                     player->m5F4.mInt1C, 1);
+            TryCatch(&hand, player->mRepeatedCatch.mKind, player->mRepeatedCatch.mDifficulty,
+                     player->mRepeatedCatch.mIsJuggle, player->mRepeatedCatch.mIsBackHand,
+                     player->mRepeatedCatch.mIsBareHand, player->mRepeatedCatch.mIsOverShoulder,
+                     player->mRepeatedCatch.mIsDrop, 1);
         }
     }
 }
@@ -936,8 +941,14 @@ COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
 int fn_8037EDFC(cAnimationNode* node, int bone, int, COORD3* position, MATRIX3* rotation,
                 float time, float rate);
-bool fn_80245868(cPlayer* player, const COORD3* hand, int kind, int value8, int valueC, int value10,
-                 int value14, int value18, int value1C, int delayed);
+void fn_80189510(cBallActor* ball, cPlayer* player, float duration);
+void fn_801896E8(cBallActor* ball, const COORD3* release, const COORD2* target, const COORD3* spin,
+                 float speed, float speedFactor);
+void fn_8019A998(cBatActor* bat);
+void fn_80188FC4(cBallActor* ball, cPlayer* player, float speed);
+void fn_8018B9D8(cBallActor* ball, const COORD3* target, cPlayer* thrower, cPlayer* receiver,
+                 int isAimed, float speedMPH);
+void fn_801BA4A8(cUmpireAI* umpire, const void* event);
 }
 
 // Works out how high the ground is where the player starts.
@@ -3288,18 +3299,222 @@ void cPlayer::SetAnimationNode(cAnimationNode* node, int index)
     ConnectLibNodes(this, node);
 }
 
-// Updates all the values in the record that Init clears at +0x5F4.
-void cPlayer::SetRecord5F4(float value, int value4, int value8, int valueC, int value10,
-                           int value14, int value18, int value1C)
+// Does what a marker in the player's animation asks for when the animation comes to it: let go of
+// the ball, catch it, tag a runner, get dirty, put the bat down and so on. What the player does not
+// deal with is passed on to whoever listens to them.
+void cPlayer::OnEvent(int event, cGameEvent* payload, int value)
 {
-    m5F4.mFloat0 = value;
-    m5F4.mInt4 = value4;
-    m5F4.mInt8 = value8;
-    m5F4.mIntC = valueC;
-    m5F4.mInt10 = value10;
-    m5F4.mInt14 = value14;
-    m5F4.mInt18 = value18;
-    m5F4.mInt1C = value1C;
+    int isHandled = 0;
+    switch (event) {
+    case ANIMEVENT_HEADTRACKING: {
+        cHeadTracking* tracking = (cHeadTracking*)payload;
+        if (tracking->IsHeadTracking()) {
+            LookAtBall(tracking->GetSecondsToTurn(), 0);
+            SetLookTimeLeft(tracking->GetDurationSeconds());
+        } else {
+            EnableLook(0);
+        }
+        isHandled = 1;
+        break;
+    }
+    case ANIMEVENT_SWITCHBALLHAND: {
+        cBallActor* ball = 0;
+        if (mHeldBall)
+            ball = mHeldBall;
+        else if (mWatchedBall)
+            ball = mWatchedBall;
+        else if (mScene->mBall)
+            ball = mScene->mBall;
+        if (ball)
+            fn_80189510(ball, this, ((cSwitchBallHand*)payload)->GetDurationSeconds());
+        isHandled = 1;
+        break;
+    }
+    case ANIMEVENT_DIRTEVENT: {
+        cDirtEvent* dirt = (cDirtEvent*)payload;
+        float distance = Length(Subtract(GetPosition(), kMoundPosition));
+        const float infieldRadius = 1140.0f;
+        if (distance > infieldRadius)
+            break;
+        if (!mAppearance.mDirtChest)
+            mAppearance.mDirtChest = dirt->mChest;
+        if (!mAppearance.mDirtLeftButt)
+            mAppearance.mDirtLeftButt = dirt->mLeftButt;
+        if (!mAppearance.mDirtLeftQuad)
+            mAppearance.mDirtLeftQuad = dirt->mLeftQuad;
+        if (!mAppearance.mDirtLeftShin)
+            mAppearance.mDirtLeftShin = dirt->mLeftShin;
+        if (!mAppearance.mDirtRightButt)
+            mAppearance.mDirtRightButt = dirt->mRightButt;
+        if (!mAppearance.mDirtRightQuad)
+            mAppearance.mDirtRightQuad = dirt->mRightQuad;
+        if (!mAppearance.mDirtRightShin)
+            mAppearance.mDirtRightShin = dirt->mRightShin;
+        if (!mAppearance.mRipFrontLeft)
+            mAppearance.mRipFrontLeft = dirt->mFrontLeftRip;
+        if (!mAppearance.mRipFrontRight)
+            mAppearance.mRipFrontRight = dirt->mFrontRightRip;
+        if (!mAppearance.mRipBackLeft)
+            mAppearance.mRipBackLeft = dirt->mBackLeftRip;
+        if (!mAppearance.mRipBackRight)
+            mAppearance.mRipBackRight = dirt->mBackRightRip;
+        isHandled = 1;
+        break;
+    }
+    case ANIMEVENT_ACCESSORIZE: {
+        cAccessorize* accessory = (cAccessorize*)payload;
+        if (accessory->IsBatInHand()) {
+            mScene->mBat->AttachToPlayer(this);
+        } else {
+            COORD3 spin;
+            spin.x = spin.y = spin.z = 0.0f;
+            COORD3 position;
+            cQuat orientation;
+            accessory->GetTransform(&position, &orientation);
+            fn_8019A998(mScene->mBat);
+        }
+        isHandled = 1;
+        break;
+    }
+    case ANIMEVENT_FACIALANIM:
+        mNodes618[1]->SetState(value, 0, 0);
+        isHandled = 1;
+        break;
+    case ANIMEVENT_HANDANIM:
+        mNodes618[2]->SetState(value, 0, 0);
+        isHandled = 1;
+        break;
+    case ANIMEVENT_BLEND:
+    case ANIMEVENT_LEFT:
+    case ANIMEVENT_RIGHT:
+    case ANIMEVENT_BEGINWARP:
+    case ANIMEVENT_ENDWARP:
+        isHandled = 1;
+        break;
+    case ANIMEVENT_HANDANIM_IDLE:
+        mNodes618[2]->SetState(0x5798D3FB, 0, 0);
+        isHandled = 1;
+        break;
+    case ANIMEVENT_HANDANIM_CLOSED:
+        mNodes618[2]->SetState(0x9B7660D9, 0, 0);
+        isHandled = 1;
+        break;
+    case ANIMEVENT_HANDANIM_HOLDBALL:
+        mNodes618[2]->SetState(0xC21AE45F, 0, 0);
+        isHandled = 1;
+        break;
+    case ANIMEVENT_DROPBALL:
+        Unk8024D178(0);
+        mPos91C = gNoCoords;
+        break;
+    case ANIMEVENT_LAUNCHTWOMANMOVE: {
+        cChooseCache& cache = gChooseCache;
+        cChooseContext* partner = cache.Get(this, 0);
+        cache.Forget(this);
+        if (partner) {
+            partner->GetPlayer()->QueueAnimation(value);
+            cHomePlateCollisionEvent collision;
+            collision.mCatcher = partner ? partner->GetPlayer() : 0;
+            collision.mRunner = this;
+            RaiseEvent(&mScene->mSceneEventNode, collision.mCode, &collision, 0, 0);
+            break;
+        }
+    }
+    // Without a partner the marker counts as one for the hat.
+    case ANIMEVENT_HATANIM:
+        mBits71C = value;
+        isHandled = 1;
+        break;
+    case ANIMEVENT_CATCHBALL: {
+        cCatchBall* attempt = (cCatchBall*)payload;
+        int kind = attempt->GetCatchType();
+        int difficulty = attempt->GetDifficulty();
+        COORD3 hand = attempt->GetPosition();
+        isHandled = TryCatch(&hand, kind, difficulty, attempt->IsJuggle(), attempt->IsBackHand(),
+                             attempt->IsBareHand(), attempt->IsOverShoulder(), attempt->IsDrop(), 0);
+        if (attempt->UsesDuration() && attempt->GetDuration() > 1.0f)
+            SetRepeatedCatch(attempt->GetDuration() - 1.0f, kind, difficulty, attempt->IsJuggle(),
+                             attempt->IsBackHand(), attempt->IsBareHand(),
+                             attempt->IsOverShoulder(), attempt->IsDrop());
+        else
+            SetRepeatedCatch(0.0f, 0, 1, 0, 0, 0, 0, 0);
+        break;
+    }
+    case ANIMEVENT_RELEASEBALL: {
+        cReleaseBall* release = (cReleaseBall*)payload;
+        if (mInt98 == 1)
+            break;
+        cBallActor* ball = mScene->mBall;
+        COORD3 hand = release->GetPosition();
+        if (mScene->mMode != 1) {
+            if (mSlot == kSlotPitcher)
+                mScene->mUnk700->mPitcherAI->mDelivery.mDeliveryReady = 1;
+            isHandled = ReleaseBall(hand, release->GetThrowSpeedMPH());
+        } else if (mSlot == kSlotPitcher) {
+            ball->mFlight->mUnkAF0 = 0;
+            fn_801896E8(ball, &hand, &gZeroCoord2, &gZeroCoord3, 1672.0f, 1.0f);
+        }
+        break;
+    }
+    case ANIMEVENT_SWING_END_CHECK_SWING:
+        if (mScene->mMode != 1 && mSlot == kSlotBatter) {
+            isHandled = 1;
+            mScene->mUnk700->mUnk3A4->OnEndCheckSwing();
+        }
+        break;
+    case ANIMEVENT_TAGRUNNER: {
+        COORD3 hand = ((cTagRunner*)payload)->GetPosition();
+        isHandled = TagRunner(hand);
+        break;
+    }
+    case ANIMEVENT_NOPLAYERCOLLISIONS:
+        mIntB68 = value;
+        break;
+    case ANIMEVENT_LOOSEBALL: {
+        cBallActor* ball = mScene->mBall;
+        ball->SetFlag4A4_1000000(0);
+        ball->SetUnk4E8(value * (1.0f / 60.0f));
+        break;
+    }
+    case ANIMEVENT_SWING_BREAKS_STRIKEPLANE:
+        if (mScene->mUnk700 && mSlot == kSlotBatter)
+            mScene->mUnk700->mUnk3A4->OnSwingBreaksStrikePlane();
+        break;
+    case ANIMEVENT_SWING_COMPLETE:
+        if (mScene->mUnk700)
+            mScene->mUnk700->mUnk3A4->OnSwingMissed();
+        break;
+    case ANIMEVENT_AUDIOTRIGGER:
+        ((cAudioTrigger*)payload)->mPlayer = this;
+        isHandled = 0;
+        break;
+    case ANIMEVENT_CHANGEACTIONSTATE:
+        if (value != 2)
+            mNodes618[0]->SetAnimationCode(value);
+        isHandled = 1;
+        break;
+    case ANIMEVENT_SIGNATUREHOMERUNTOFIRSTCELEBRATION:
+        break;
+    default:
+        isHandled = 0;
+        break;
+    }
+    if (!isHandled)
+        RaiseEvent(this, event, payload, value, 0);
+}
+
+// Has the player go on trying a catch for some more frames, or with 0 frames stop.
+void cPlayer::SetRepeatedCatch(float frames, int kind, int difficulty, int isJuggle, int isBackHand,
+                               int isBareHand, int isOverShoulder, int isDrop)
+{
+    mRepeatedCatch.mFramesLeft = frames;
+    mRepeatedCatch.mKind = kind;
+    mRepeatedCatch.mDifficulty = difficulty;
+    mRepeatedCatch.mIsJuggle = isJuggle;
+    mRepeatedCatch.mIsBackHand = isBackHand;
+    mRepeatedCatch.mIsBareHand = isBareHand;
+    mRepeatedCatch.mIsOverShoulder = isOverShoulder;
+    mRepeatedCatch.mIsDrop = isDrop;
 }
 
 // Schedules a selection with an optional catch goal, or clears the active word.
@@ -3338,25 +3553,438 @@ bool cPlayer::TakeCatchWindow()
 }
 
 // Tries to catch the ball with a hand.
-bool cPlayer::TryCatch(const COORD3* hand, int kind, int value8, int valueC, int value10,
-                       int value14, int value18, int value1C, int delayed)
+bool cPlayer::TryCatch(const COORD3* hand, int kind, int difficulty, int isJuggle, int isBackHand,
+                       int isBareHand, int isOverShoulder, int isDrop, int isRepeat)
 {
-    return fn_80245868(this, hand, kind, value8, valueC, value10, value14, value18, value1C, delayed);
+    return AttemptCatch(hand, kind, difficulty, isJuggle, isBackHand, isBareHand, isOverShoulder,
+                        isDrop, isRepeat);
 }
 
-// Whether a try at a catch is made at once, not one that was put off.
-bool cPlayer::IsImmediateCatch(int kind, int value8, int valueC, int value10, int value14,
-                             int value18, int value1C, int delayed)
+// Whether a try at a catch is the first, not one of those in the frames after it.
+bool cPlayer::IsFirstCatchTry(int kind, int difficulty, int isJuggle, int isBackHand,
+                              int isBareHand, int isOverShoulder, int isDrop, int isRepeat)
 {
-    return delayed == 0;
+    return isRepeat == 0;
 }
 
 extern "C" void fn_8018A930(cBallActor* ball, float time, int bounced, const COORD3& velocity,
                             const COORD3& spin, const COORD3* from);
 
+// What a programmer can set in the debug menu: the fielder misses the next ball, every ball or
+// every batted ball, or it glances off the glove.
+extern int gMissNextBall;
+extern int gAlwaysMissBall;
+extern int gAlwaysMissHitBall;
+extern int gTipNextBall;
+extern int gAlwaysTipBall;
+extern int gAlwaysTipHitBall;
+
+// How the catches went, for the debug menu's table.
+extern int gUnintentionalMisses;
+extern int gIntentionalTips;
+extern int gBobbledCatches;
+extern int gDroppedCatches;
+extern int gRoutineCatches;
+extern int gEasyCatches;
+extern int gMediumCatches;
+extern int gHardCatches;
+extern int gExtremeCatches;
+
+// How a ball that glances off the glove flies: up to so much less than so far up, at so much of its
+// speed and a little more.
+extern float gCatchTipUpRandom;
+extern float gCatchTipUp;
+extern float gCatchTipSpeedKept;
+extern float gCatchTipSpeed;
+
+extern "C" {
+int fn_801BCD3C(cUmpireAI* umpire, cBallActor* ball, cPlayer* player, int* base);
+void fn_8018D258(cBallActor* ball);
+}
+
+// The number an event has for a way of catching the ball.
+static inline int GetCatchEventKind(int kind)
+{
+    int eventKind = 0;
+    switch (kind) {
+    case 4:
+        eventKind = 1;
+        break;
+    case 5:
+        eventKind = 2;
+        break;
+    case 6:
+        eventKind = 3;
+        break;
+    case 7:
+        eventKind = 4;
+        break;
+    case 1:
+        eventKind = 5;
+        break;
+    case 2:
+        eventKind = 6;
+        break;
+    case 3:
+        eventKind = 7;
+        break;
+    case 8:
+        eventKind = 8;
+        break;
+    case 9:
+        eventKind = 10;
+        break;
+    }
+    return eventKind;
+}
+
+// How a try at a catch goes.
+enum eCatchResult {
+    kCatchCaught = 0,
+    kCatchMissed = 1,
+    kCatchTipped = 2,      // glances off the glove
+    kCatchKnockedDown = 3, // bounces off at most of its speed; nothing picks this one
+    kCatchBlocked = 4,     // loses nearly all its speed; nothing picks this one
+    kCatchDropped = 5      // caught, but the fielder drops it
+};
+
+// Tries to catch the ball with a hand. The ball is caught when it passes near enough to the hand,
+// is still in play and does not glance off the glove. A repeat is a later frame of a try that goes
+// on: how far it reaches comes from the setting for the reach of a catch and from the difficulty.
+// The umpire, the fielding AI and the game's listeners hear how it went.
+bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJuggle,
+                           int isBackHand, int isBareHand, int isOverShoulder, int isDrop,
+                           int isRepeat)
+{
+    cBallActor* ball = mWatchedBall;
+    if (!ball)
+        ball = mScene->mBall;
+    mWatchedBall = 0;
+    if (ball->mAttachedPlayer)
+        return false;
+    bool isWarmingUp = IsWarmingUp();
+    if (isWarmingUp && ball == mScene->mBall)
+        return false;
+    float reach = 36.0f;
+    float reachUp = 30.0f;
+    float tipReach = 12.0f;
+    float speed = Length(ball->Unk80189618(0.0f));
+    if (isRepeat) {
+        const float low = 1.0f;
+        const float high = 5.0f;
+        float range = BlendTuningValues(TUNING_ACTION_CATCH_RADIUS, low, high);
+        float adjustments[4] = { 0.0f, 0.0f, -0.15f, -0.25f };
+        range += adjustments[GetDifficulty()];
+        reachUp = reach = range * 12.0f;
+        const float fast = 1056.0f;
+        if (speed > fast) {
+            reach *= 1.3f;
+            reachUp *= 1.3f;
+        }
+    }
+    float fraction = -1.0f;
+    bool isWaiting = TakeCatchWindow();
+    if (isJuggle && !isDrop)
+        gBobbledCatches++;
+    if (isDrop)
+        gDroppedCatches++;
+    if (!isWarmingUp) {
+        int code = mScene->mUnk700->mUmpireAI->GetPlayEndCode();
+        if (code == 0 || code == 1)
+            return false;
+    }
+    int isRoutine = 1;
+    if (isRepeat || isWarmingUp) {
+        isRoutine = 0;
+    } else {
+        switch (kind) {
+        case 1:
+            isRoutine = 0;
+            break;
+        case 2:
+            isRoutine = 0;
+            RollDiveCatchInjury();
+            break;
+        case 3:
+            isRoutine = 0;
+            RollWallCatchInjury();
+            break;
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            break;
+        }
+    }
+    const float frame = 1.0f / 60.0f;
+    COORD3 before = ball->Unk8018959C(-1.0f / 60.0f);
+    bool isCaught = true;
+    COORD3 after = ball->Unk8018959C(1.0f / 30.0f);
+    bool isOverhead = false;
+    int base = -1;
+    float now = mScene->mFrameCount * frame;
+    COORD3 nearest = NearestPointOnSegment(before, after, *hand, now - frame, now + 1.0f / 30.0f,
+                                           &fraction);
+    float distance = Length(Subtract(nearest, *hand));
+    float height = nearest.y - hand->y;
+    float baseDistance;
+    const float baseReach = 5184.0f;
+    int nearestBase = GetNearestBase(&baseDistance);
+    if (baseDistance < baseReach)
+        base = nearestBase;
+    if (!isWarmingUp && mScene->GetCurrentId() != kStateStartOfGame
+        && mScene->GetCurrentId() != kStateHalfInningIntro) {
+        if (isWaiting) {
+            isCaught = false;
+        } else {
+            if (height > reachUp) {
+                isOverhead = true;
+                isCaught = false;
+            } else if (distance > reach) {
+                isCaught = false;
+            }
+            const float wallReach = 72.0f;
+            if (!isCaught && mHeldOffWall && nearest.y < 12.0f && distance < wallReach)
+                isCaught = true;
+            const float early = 0.2f;
+            float time = ball->mFlightTime;
+            if (mInt460 == 1 && time < early && distance > 36.0f)
+                isCaught = false;
+            if (!isCaught)
+                gUnintentionalMisses++;
+            if (isRepeat && isCaught && nearest.y < 3.0f && hand->y > 12.0f)
+                isCaught = false;
+            if (mInt460 == 1)
+                LookAtBall(0.2f, 0);
+        }
+    }
+    int result = kCatchCaught;
+    if (!isWarmingUp && isCaught && mScene->mUnk700->mUmpireAI->HasDeadBallRuling()) {
+        cBallActor* played = mScene->mBall;
+        float landing = played->FindNextEventTime(0.0f, 3);
+        if (landing != -1.0f && played->mFlightTime > landing)
+            isCaught = false;
+    }
+    if (isCaught) {
+        if (isDrop) {
+            result = kCatchDropped;
+        } else {
+            bool canTip = true;
+            if (mInt460 == 0 && mScene->GetCurrentId() == kStateStartOfPlay)
+                canTip = false;
+            if (isWarmingUp)
+                canTip = false;
+            result = kCatchCaught;
+            if (canTip && !(mInt460 == 1 && ball->mUnk38C == kPlayPitch)) {
+                switch (difficulty) {
+                case 0:
+                    gRoutineCatches++;
+                    break;
+                case 1:
+                    gEasyCatches++;
+                    break;
+                case 2:
+                    gMediumCatches++;
+                    break;
+                case 3:
+                    gHardCatches++;
+                    break;
+                case 4:
+                    gExtremeCatches++;
+                    break;
+                }
+                bool isTip = false;
+                if (distance < tipReach)
+                    isTip = RollCatchTip(difficulty);
+                if (isTip) {
+                    result = kCatchTipped;
+                    gIntentionalTips++;
+                    ShowDebugText(3.0f, 0.4f, 0.2f, "Intentional Catch Tip");
+                }
+            }
+        }
+    } else {
+        result = kCatchMissed;
+    }
+    if (result == kCatchCaught) {
+        if (gTipNextBall) {
+            result = kCatchTipped;
+            gTipNextBall = 0;
+            ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Tip");
+        } else if (gAlwaysTipBall) {
+            result = kCatchTipped;
+            ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Tip");
+        } else if (gAlwaysTipHitBall && ball->IsHit()) {
+            result = kCatchTipped;
+            ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Tip");
+        }
+    }
+    if (ball->mUnk38C == kPlayHit || ball->mUnk38C == kPlayThrow) {
+        if (gMissNextBall == 1) {
+            result = kCatchMissed;
+            gMissNextBall = 0;
+            ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Miss");
+        } else if (gAlwaysMissBall) {
+            result = kCatchMissed;
+            ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Miss");
+        } else if (gAlwaysMissHitBall && ball->IsHit()) {
+            result = kCatchMissed;
+            ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Miss");
+        }
+    }
+    if (mScene->mMode) {
+        switch (result) {
+        case kCatchCaught:
+        case kCatchMissed:
+            break;
+        case kCatchTipped:
+        case kCatchKnockedDown:
+        case kCatchBlocked:
+            result = kCatchCaught;
+            break;
+        }
+    }
+    switch (result) {
+    case kCatchCaught: {
+        if (ball->mUnk38C == kPlayThrow && ball->mUnk378 != ball->mUnk374 && !isWarmingUp)
+            mScene->mUnk700->mFielderAI->UpdateRunnerWatchNearBase(this, ball);
+        LookAt((cSceneObject*)0, 1.0f / 12.0f, 0, 0);
+        int outBase = -1;
+        int isOut = fn_801BCD3C(mScene->mUnk700->mUmpireAI, ball, this, &outBase);
+        fn_80188FC4(ball, this, fraction);
+        SetFloat74(mScene->GetFrameTime());
+        mRecord734.SetInUse(kValue15, 1);
+        cCaughtEvent event;
+        int eventKind = GetCatchEventKind(kind);
+        event.Set(this, ball->mUnk378, eventKind, ball->mUnk38C);
+        event.SetDifficulty(difficulty * 0.25f);
+        event.SetDistance(distance);
+        event.mIsJuggle = isJuggle;
+        event.mIsBackHand = isBackHand;
+        event.mIsBareHand = isBareHand;
+        event.mIsOverShoulder = isOverShoulder;
+        event.SetCaught(1);
+        event.SetIsOverhead(0);
+        event.mNearestBase = base;
+        event.mOutBase = outBase;
+        event.mUnk24 = HasUnk94();
+        event.mIsOut = isOut;
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        if (mActions) {
+            cUserPickupBallGoal* pickup = mActions->GetPickup();
+            if (pickup && pickup->GetUnk48() == 12) {
+                cActionStickCatchEvent stick;
+                RaiseEvent(&mScene->mSceneEventNode, stick.mCode, &stick, 0, 0);
+            }
+        }
+        if (isJuggle && ball && ball->IsHit()
+            && IsFirstCatchTry(kind, difficulty, isJuggle, isBackHand, isBareHand, isOverShoulder,
+                               isDrop, isRepeat)
+            && isRoutine == 1)
+            mScene->mUnk700->mFielderAI->UpdateRunnerWatchForAction(this, ball);
+        break;
+    }
+    case kCatchMissed: {
+        if (IsFirstCatchTry(kind, difficulty, isJuggle, isBackHand, isBareHand, isOverShoulder,
+                            isDrop, isRepeat)) {
+            if (ball->mUnk38C == kPlayThrow) {
+                if (ball->mUnk378 != ball->mUnk374)
+                    mScene->mUnk700->mFielderAI->UpdateRunnerWatchForBallState(this, ball);
+                fn_8018D258(ball);
+            } else if (ball->IsHit() && isRoutine == 1) {
+                mScene->mUnk700->mFielderAI->UpdateRunnerWatchForFlight(this, ball);
+            }
+        }
+        cCaughtEvent event;
+        int eventKind = GetCatchEventKind(kind);
+        event.Set(this, ball->mUnk378, eventKind, ball->mUnk38C);
+        event.SetDifficulty(difficulty * 0.25f);
+        event.SetDistance(distance);
+        event.SetCaught(0);
+        event.mIsJuggle = isJuggle;
+        event.mIsBackHand = isBackHand;
+        event.mIsBareHand = isBareHand;
+        event.mIsOverShoulder = isOverShoulder;
+        event.mIsOverhead = isOverhead;
+        event.mUnk24 = HasUnk94();
+        event.mNearestBase = base;
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        break;
+    }
+    case kCatchTipped: {
+        if (ball->mUnk38C == kPlayThrow) {
+            if (ball->mUnk378 != ball->mUnk374)
+                mScene->mUnk700->mFielderAI->UpdateRunnerWatchForBallState(this, ball);
+        } else if (ball->IsHit() && isRoutine == 1) {
+            mScene->mUnk700->mFielderAI->UpdateRunnerWatchForFlight(this, ball);
+        }
+        mRepeatedCatch.mFramesLeft = 0.0f;
+        COORD3 direction = GetHeadingVector();
+#line 9278 "/mvp2004/source/common/ai/player/player.cpp"
+        float up = gCatchTipUp - mScene->RandomFloat(gCatchTipUpRandom, __FILE__, __LINE__);
+        direction.y += up;
+        direction = Normalize(direction);
+        mScene->mUnk700->OnBallPlayEvent(0, ball, this, 15);
+        DeflectBall(direction, gCatchTipSpeed, gCatchTipSpeedKept, hand);
+        mScene->mUnk700->OnRunnerPlayEvent(0, ball, this);
+        if (ball->mUnk38C == kPlayThrow)
+            fn_8018D258(ball);
+        cDroppedBallEvent event;
+        event.mPlayer = this;
+        event.SetCaught(0);
+        event.SetIsTip(1);
+        event.mIsDive = kind == 2;
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        break;
+    }
+    case kCatchDropped: {
+        if (ball->mUnk38C != kPlayThrow && ball->IsHit() && isRoutine == 1) {
+            if (ball->mPoseState == 3)
+                mScene->mUnk700->mFielderAI->UpdateRunnerWatchForFlight(this, ball);
+            else
+                mScene->mUnk700->mFielderAI->UpdateRunnerWatchForAction(this, ball);
+        }
+        mRepeatedCatch.mFramesLeft = 0.0f;
+        LookAt((cSceneObject*)0, 1.0f / 12.0f, 0, 0);
+        mScene->mUnk700->OnBallPlayEvent(2, ball, this, 15);
+        fn_80188FC4(ball, this, fraction);
+        SetFloat74(mScene->GetFrameTime());
+        mScene->mUnk700->OnRunnerPlayEvent(2, ball, this);
+        if (ball->mUnk38C == kPlayThrow)
+            fn_8018D258(ball);
+        cDroppedBallEvent event;
+        event.mPlayer = this;
+        event.SetCaught(1);
+        event.SetIsTip(0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        break;
+    }
+    case kCatchKnockedDown: {
+        mRepeatedCatch.mFramesLeft = 0.0f;
+        const float scale = 0.8f;
+        const float speed = 0.0f;
+        COORD3 direction = { 0.3f, -1.0f, 0.3f };
+        DeflectBall(direction, speed, scale, hand);
+        break;
+    }
+    case kCatchBlocked: {
+        mRepeatedCatch.mFramesLeft = 0.0f;
+        const float scale = 0.1f;
+        const float speed = 24.0f;
+        COORD3 direction = GetHeadingVector();
+        direction = Normalize(direction);
+        DeflectBall(direction, speed, scale, hand);
+        break;
+    }
+    }
+    return false;
+}
+
 // The ball bounces off the player's glove or body. It leaves mirrored at normal, at a speed of
 // base plus so much of the speed it came with.
-void cPlayer::DeflectBall(const COORD3& normal, const COORD3* from, float base, float scale)
+void cPlayer::DeflectBall(const COORD3& normal, float base, float scale, const COORD3* from)
 {
     cBallActor* ball = mScene->mBall;
     COORD3 velocity = ball->Unk80189618(0.0f);
@@ -3368,6 +3996,105 @@ void cPlayer::DeflectBall(const COORD3& normal, const COORD3* from, float base, 
     bounce = Scale(bounce, newSpeed);
     COORD3 spin = { 0.0f };
     fn_8018A930(ball, 0.0f, 1, bounce, spin, from);
+}
+
+// Whether two points differ.
+static inline bool DiffersFrom(const COORD3& a, const COORD3& b)
+{
+    return a.x != b.x || a.y != b.y || a.z != b.z;
+}
+
+// Lets go of the ball at the end of a throw: a pitch, a fielder's throw or a throw to warm up. A
+// throw goes to the player it is for, who is simply given the ball when they stand within six feet,
+// or to a point. With neither it goes somewhere in front of the thrower, up to 100 inches away.
+int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
+{
+    cBallActor* ball = mHeldBall;
+    if (!ball)
+        return 1;
+    if (mThrowKind == kThrowFielder)
+        mScene->mUnk700->mFielderAI->RefreshPlayerFieldingRecords(this);
+    mScene->mUnk700->mFielderAI->ClearPlayerFieldingRecords();
+    for (cPlayerAction* action = mActions; action; action = action->mNext) {
+        if (action->mKind == 5 && ((cActionGoalUnk5*)action->mPayload)->GetUnk54() == 2) {
+            RollDoublePlayThrowInjury();
+            break;
+        }
+    }
+    if (mThrowKind == kThrowPitch) {
+        mScene->mUnk700->OnPitchReleased(hand);
+        return 1;
+    }
+    COORD3 target = gNoCoords;
+    float distance = 0.0f;
+    int isAimed = 1;
+    cPlayer* receiver = mPlayer918;
+    if (receiver) {
+        target = receiver->mPos8F8;
+        distance = Length(Subtract(hand, target));
+        if (distance < 72.0f) {
+            fn_80188FC4(ball, receiver, -1.0f);
+            return 1;
+        }
+    } else {
+        COORD3 point = mPos91C;
+        if (DiffersFrom(point, gNoCoords)) {
+            target = point;
+        } else {
+#line 9516 "/mvp2004/source/common/ai/player/player.cpp"
+            distance = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
+            target = Normalize(HeadingDirection(mNodes618[0]->GetHeading()));
+            target.x *= distance;
+            target.y = mScene->RandomFloat(24.0f, __FILE__, __LINE__);
+            target.z *= distance;
+            AddTo(target, GetPosition());
+            receiver = this;
+            isAimed = 0;
+        }
+    }
+    ball->SetPosition(hand);
+    fn_8018B9D8(ball, &target, this, receiver, isAimed, speedMPH);
+    if (mThrowKind == kThrowWarmUp) {
+        if (mSlot == 16 || mSlot == 1) {
+            float end = receiver->mFloat904 - mScene->mUnk700->mBullpenAI->mThrowFrame * (1.0f / 60.0f);
+            ball->Unk8018A8C4(target, 1, 0.0f, end, -1.0f);
+        }
+        cThrowEvent event;
+        event.mPlayer = this;
+        event.mReceiver = receiver;
+        event.SetUnk10(0.0f);
+        event.mBall = ball;
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        mScene->mUnk700->NotifyBullpenBallEvent(ball);
+    } else if (mThrowKind == kThrowFielder) {
+        cActionGoalUnk5* goal = GetThrow();
+        unsigned int selection = goal ? goal->GetSelectionForPlayer(this) : 0;
+        const float lowDepth = 24.0f;
+        mThrowSelection = selection;
+        int isLow = target.y < 0.0f && target.y > -lowDepth;
+        int isTracked = 0;
+        int slot = mScene->mUnk700->mFielderAI->GetTrackedFielderSlot();
+        if (slot != -1)
+            isTracked = mScene->GetLineupPlayer(mScene->GetPitchingSide(), slot) == receiver;
+        cThrowEvent event;
+        event.mPlayer = this;
+        event.mReceiver = receiver;
+        event.SetUnk10(selection * 0.25f);
+        event.mBall = ball;
+        event.mIsLow = isLow;
+        event.mIsTracked = isTracked;
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        if (goal && (goal->GetAnimation() == 23 || goal->GetAnimation() == 24)) {
+            cSlideEvent slide;
+            slide.mThrower = this;
+            slide.SetUnkC(1);
+            RaiseEvent(&mScene->mSceneEventNode, slide.mCode, &slide, 0, 0);
+        }
+        mScene->mUnk700->mRunnerAI->Unk802591CC(&event);
+        fn_801BA4A8(mScene->mUnk700->mUmpireAI, &event);
+    }
+    mThrowKind = kThrowNone;
+    return 1;
 }
 
 // Puts the tag on the runner the player is after, if they are within reach of point: 6 feet.
@@ -3440,9 +4167,151 @@ static inline float GetHeadingBetween(const COORD3& from, const COORD3& to)
     return atan2f(to.x - from.x, to.z - from.z);
 }
 
-extern "C" {
-float fn_8024796C(cPlayer* player, cChooseTarget* start, int mode, int allowance, int option,
-                  const float* heading, const float* rate, const COORD3* point, float distance);
+// Whether an infielder with less than three feet to go is not charged for the turn.
+extern int gInfieldersSkipShortTurns;
+// Seconds the run time below adds for what the player is in the middle of.
+extern float lbl_8061D4A0;
+extern float lbl_8061D4A4;
+extern float lbl_8061D4A8;
+extern float lbl_8061D4AC;
+extern float lbl_8061D4B0;
+
+// How long the player would take to run a distance, in seconds, from the start given or, without
+// one, from the way they are now.
+float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int allowance,
+                          int isStarting, const float* facing, const float* runRate,
+                          const COORD3* point)
+{
+    float heading = 0.0f;
+    if (start)
+        heading = start->GetAngle();
+    else
+        heading = mNodes618[0]->GetHeading();
+    float time = 0.0f;
+    float rate = 0.0f;
+    if (runRate)
+        rate = *runRate;
+    else
+        rate = GetRunRate(mode);
+    bool isRunning = isStarting || Unk8026DC5C(this, start);
+    float turn = 0.0f;
+    if (facing)
+        turn = Abs(AngleBetween(*facing, heading));
+    bool isClose = false;
+    if (point && distance < 240.0f && IsAnimationCode13To15(this, start)) {
+        cMoveGoal* move = mActions->GetMoveGoal();
+        if (move && move->mHasDestination) {
+            COORD3 destination = move->GetDestination();
+            float away = GroundDistanceSquared(*point, destination);
+            float range = GetMovementRange(allowance, 1);
+            if (away < range)
+                isClose = true;
+        }
+    }
+    if (isRunning || isClose) {
+        float angle = 0.0f;
+        time += distance / rate;
+        if (facing) {
+            angle = Abs(AngleBetween(*facing, heading));
+            float turnTime = 0.8f;
+            float smallest = 45.0f * (3.141593f / 180.0f);
+            if (mSlot >= kSlotBatter && mSlot <= kSlotRunnerThird) {
+                turnTime = 1.5f;
+                smallest = 135.0f * (3.141593f / 180.0f);
+            }
+            if (!IsAnimationCode10(this, start)) {
+                bool isTurning = true;
+                if (gInfieldersSkipShortTurns && IsInfieldSlot())
+                    isTurning = distance >= 36.0f;
+                if (isTurning && angle > smallest) {
+                    float part = angle / 3.1415927f;
+                    time += part * turnTime;
+                }
+            } else {
+                float done = mNodes618[0]->GetAnimationTime(0);
+                float left = 1.0f - done;
+                float extra = 0.0f;
+                if (angle > 90.0f * (3.141593f / 180.0f)) {
+                    extra = (done - 0.5f) * 10.0f;
+                    extra = extra > 1.0f ? 1.0f : extra < 0.0f ? 0.0f : extra;
+                } else {
+                    extra = (0.5f - done) * 10.0f;
+                    extra = extra > 1.0f ? 1.0f : extra < 0.0f ? 0.0f : extra;
+                }
+                time += turnTime * left;
+                time += turnTime * extra;
+            }
+        }
+        const float sharp = 45.0f * (3.141593f / 180.0f);
+        if ((IsAnimationCode20To27(this, start) && angle > sharp)
+            || IsAnimationCode28Or29(this, start))
+            time += 0.8f;
+    } else {
+        float range = GetMovementRange(allowance, 0);
+        if (IsAnimationCode20To27(this, start)) {
+            time += 0.4f;
+        } else if (IsAnimationCode28(this, start)) {
+            time += 0.4f;
+        } else if (IsAnimationCode29(this, start)) {
+            time += 0.8f;
+        } else if (IsAnimationCode33(this, start) || IsAnimationCode34(this, start)) {
+            float done = mNodes618[0]->GetAnimationTime(0);
+            float left = 1.0f - done;
+            time += lbl_8061D4A0 * left;
+        }
+        if (distance > range) {
+            distance -= range;
+            float startDistance = 48.0f;
+            float startTime = 0.55f;
+            if (IsAnimationCode4(this, start) || IsAnimationCode5(this, start)) {
+                startDistance = 72.0f;
+                startTime = 0.45f;
+            } else if (mScene->mUnk700 && mScene->mUnk700->mUnk3A4->mSwing.mSwingClass == 5) {
+                const float runDistance = 96.0f;
+                const float runTime = 0.3f;
+                startDistance = runDistance;
+                startTime = runTime;
+            }
+            if (distance < startDistance) {
+                time += startTime * (distance / startDistance);
+            } else {
+                unsigned int kind = mNodes618[0]->mKindId;
+                if (kind == 0x52D3659D)
+                    time += lbl_8061D4A4;
+                if (kind == 0xC3FB7E21 || kind == 0x98DC067F)
+                    time += 0.1f;
+                else if (kind == 0x7133B4CB)
+                    time += lbl_8061D4A8;
+                else if (kind == 0xF1977099)
+                    time += lbl_8061D4AC;
+                const bool isWaiting = !mFlag71C_4000 && IsOutfieldSlot();
+                if (isWaiting) {
+                    float wait = 0.4f;
+                    time += wait;
+                }
+                float done;
+                switch (kind) {
+                case 0x3453C76B:
+                case 0x44D39191:
+                case 0x858075AA:
+                case 0xA713FF5B:
+                case 0xCA0C5FC1:
+                case 0xECC40882:
+                    done = mNodes618[0]->GetAnimationTime(0);
+                    break;
+                default:
+                    done = 0.0f;
+                    break;
+                }
+                if (isWaiting && IsAnimationCode4(this, start))
+                    startTime += lbl_8061D4B0;
+                distance -= (1.0f - done) * startDistance;
+                time += distance / rate;
+                time += (1.0f - done) * startTime;
+            }
+        }
+    }
+    return time;
 }
 
 // How long the player would take to run to a point, in seconds, from the start given or, without
@@ -3458,9 +4327,9 @@ float cPlayer::GetRunTime(cChooseTarget* start, const COORD3& point, int mode, i
     float distance = FlatDistance(from, point);
     if (distance > 24.0f) {
         float heading = GetHeadingBetween(from, point);
-        return fn_8024796C(this, start, mode, allowance, option, &heading, 0, &point, distance);
+        return GetRunTime(distance, start, mode, allowance, option, &heading, 0, &point);
     }
-    return fn_8024796C(this, start, mode, allowance, option, 0, 0, &point, distance);
+    return GetRunTime(distance, start, mode, allowance, option, 0, 0, &point);
 }
 
 // The same between two points.
@@ -3470,9 +4339,9 @@ float cPlayer::GetRunTime(const COORD3& from, const COORD3& point, int mode, int
     float distance = FlatDistance(from, point);
     if (distance > 24.0f) {
         float heading = GetHeadingBetween(from, point);
-        return fn_8024796C(this, 0, mode, allowance, option, &heading, 0, &point, distance);
+        return GetRunTime(distance, 0, mode, allowance, option, &heading, 0, &point);
     }
-    return fn_8024796C(this, 0, mode, allowance, option, 0, 0, &point, distance);
+    return GetRunTime(distance, 0, mode, allowance, option, 0, 0, &point);
 }
 
 // The same from where the player is.
@@ -3585,7 +4454,7 @@ float cPlayer::GetFieldingTime(const COORD3& point, const COORD3* ball, int mode
             run = 2;
         if (isStrafing && run > 1)
             run = run == 4 ? 2 : 1;
-        time += fn_8024796C(this, 0, run, allowance, 0, &heading, 0, 0, distance);
+        time += GetRunTime(distance, 0, run, allowance, 0, &heading, 0, 0);
     } else {
         float rate = 0.0f;
         if (isBehind && mode > 2)
@@ -3599,7 +4468,7 @@ float cPlayer::GetFieldingTime(const COORD3& point, const COORD3* ball, int mode
             }
         } else
             rate = GetRunRate(mode);
-        time += fn_8024796C(this, 0, mode, allowance, 0, &heading, &rate, 0, distance);
+        time += GetRunTime(distance, 0, mode, allowance, 0, &heading, &rate, 0);
     }
     time += turnTime;
     return time;
@@ -4168,6 +5037,133 @@ void cPlayer::SetModelNoPose(int noPose)
 // The player-to-player hook during the movement check is empty in retail.
 void cPlayer::Unk8024A674(cPlayer*)
 {
+}
+
+extern cFloatColor lbl_8068B558; // blue
+
+static const COORD3 kUp = { 0.0f, 1.0f, 0.0f };
+
+// Where the lines this file's authors drew to check the walls would have gone. This build draws
+// none.
+static inline void DrawWallLine(const COORD3&, const COORD3&, cFloatColor, float)
+{
+}
+
+// Holds a fielder off the walls and fences. Out near them, three points around the fielder are
+// tried, one straight out from second base and one to each side, further out for one who is
+// running or holds the ball. When a wall is in the way of one the fielder is moved back from it.
+void cPlayer::KeepOffWalls()
+{
+    const float foulX = -12.0f;
+    const float foulZ = -12.0f;
+    const float fairDistance = 2856.0f;
+    const float foulDistance = 288.0f;
+    const float fairSquared = fairDistance * fairDistance;
+    const float foulSquared = foulDistance * foulDistance;
+    COORD3 end = gZeroCoord3;
+    mHeldOffWall = 0;
+    COORD3 position = mPosition;
+    if (position.x > foulX && position.z > foulZ) {
+        float distance = position.x * position.x + position.z * position.z;
+        if (distance < fairSquared)
+            return;
+    } else {
+        float distance = position.x * position.x + position.z * position.z;
+        if (distance < foulSquared)
+            return;
+    }
+    float scale = 1.0f;
+    float running = 0.0f;
+    float alternate = 0.0f;
+    float holding = 0.0f;
+    if (IsAnimationCode20To27(this, 0)) {
+        unsigned int kind = mNodes618[0]->mKindId;
+        if (kind == 0x51A70327) {
+            int value = mRecord734.GetInt(kValue35);
+            if (value == 1 || value == 3 || value == 4 || value == 5 || value == 6 || value == 7
+                || value == 8)
+                scale = 0.1f;
+            else if (value == 10 && mNodes618[0]->GetAnimationTime(0) < 0.35f)
+                scale = 1.1f;
+            else
+                scale = 0.5f;
+        } else if (kind == 0x5C53C627 || kind == 0xC0F46231 || kind == 0xE14981C4
+                   || kind == 0x9D803AF7) {
+            scale = 0.5f;
+        } else if (kind == 0x61469778 || kind == 0x0B0B3C8F) {
+            scale = 0.7f;
+        }
+    } else if (Unk8026DC5C(this, 0) || IsAnimationCode13To15(this, 0)) {
+        if (mScene->mBall->mAttachedPlayer == this) {
+            running = 18.0f;
+            holding = 18.0f;
+        } else if (Length(Subtract(GetPosition(), mScene->mBall->GetPosition())) > 180.0f) {
+            running = 12.0f;
+        }
+    } else if (IsAnimationCode22Or25Alternate(this, 0)) {
+        alternate = 1.2f * 12.0f;
+    }
+    const float reach = 38.4f;
+    const float sideways = reach * 0.9396926;
+    const float forwards = reach * 0.34202014;
+    const float back = 9.6f;
+    COORD3 centre = kBasePositions[1];
+    COORD3 away = Normalize(Subtract(GetPosition(), centre));
+    COORD3 up = kUp;
+    COORD3 side = Normalize(CrossProduct(away, up));
+    COORD3 from = GetWallCheckPosition();
+    COORD3 move = Scale(Scale(away, running + reach + alternate), scale);
+    move.y = 6.0f;
+    COORD3 to = Add(GetPosition(), move);
+    from = Add(GetWallCheckPosition(), move);
+    DrawWallLine(from, to, lbl_8068B558, 0.5f);
+    if (SlideAlongWalls(from, to, &end, 0, 0)) {
+        SetPosition(Subtract(end, move));
+        mHeldOffWall = 1;
+    } else if (SlideAlongWalls(from, to, &end, 0, 0)) {
+        // Never reached: this is the cast that has just hit nothing. The two at the sides start
+        // the second one from the last position.
+        move.y = 0.0f;
+        COORD3 spot = Subtract(GetWallCheckPosition(), Scale(Normalize(move), back));
+        SetPosition(spot);
+        mWallCheckPosition = mPosition;
+        mHeldOffWall = 1;
+    }
+    COORD3 sideMove = Scale(Add(Scale(away, running + forwards + alternate + holding),
+                            Scale(side, running + sideways + alternate + holding)), scale);
+    sideMove.y = 6.0f;
+    COORD3 sideTo = Add(GetPosition(), sideMove);
+    COORD3 sideFrom = Add(GetWallCheckPosition(), sideMove);
+    from = GetWallCheckPosition();
+    DrawWallLine(sideFrom, sideTo, cFloatColor(250, 0, 0, 255), 0.5f);
+    if (SlideAlongWalls(sideFrom, sideTo, &end, 0, 0)) {
+        SetPosition(Subtract(end, sideMove));
+        mHeldOffWall = 1;
+    } else if (SlideAlongWalls(from, sideTo, &end, 0, 0)) {
+        sideMove.y = 0.0f;
+        COORD3 spot = Subtract(GetWallCheckPosition(), Scale(Normalize(sideMove), back));
+        SetPosition(spot);
+        mWallCheckPosition = mPosition;
+        mHeldOffWall = 1;
+    }
+    COORD3 otherMove = Scale(Subtract(Scale(away, running + forwards + alternate + holding),
+                                      Scale(side, running + sideways + alternate + holding)), scale);
+    otherMove.y = 6.0f;
+    COORD3 otherTo = Add(GetPosition(), otherMove);
+    COORD3 otherFrom = Add(GetWallCheckPosition(), otherMove);
+    from = GetWallCheckPosition();
+    DrawWallLine(otherFrom, otherTo, cFloatColor(0, 250, 250, 255), 0.5f);
+    if (SlideAlongWalls(otherFrom, otherTo, &end, 0, 0)) {
+        SetPosition(Subtract(end, otherMove));
+        mHeldOffWall = 1;
+    } else if (SlideAlongWalls(from, otherTo, &end, 0, 0)) {
+        otherMove.y = 0.0f;
+        COORD3 spot = Subtract(GetWallCheckPosition(), Scale(Normalize(otherMove), back));
+        SetPosition(spot);
+        mWallCheckPosition = mPosition;
+        mHeldOffWall = 1;
+    }
+    mWallCheckPosition = mPosition;
 }
 
 // Moves from one point to another, sliding along the walls and fences in the way as a fielder does.

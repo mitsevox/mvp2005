@@ -50,7 +50,6 @@ char* BIG_entryname(const void* header, int index, char* destination);
 void fn_800E5380(cFEGroup* group);
 void fn_800E633C(char* text);
 void fn_8007DA8C(cDatabaseTableManager* database, int slot, int row);
-void fn_802B1FC0(ResourceTagStore* store);
 float fn_800799D0(cDatabaseTableManager* database, int years);
 unsigned int fn_80077BC4(cDatabaseTableManager* database, unsigned int player);
 int fn_8008FE14(int role);
@@ -60,7 +59,6 @@ float fn_805520E4(unsigned int player, float*, float*, float*, float*);
 extern cSpline gPlayerRatingSpline;
 extern ResourceTagStore* lbl_8061EA68;
 
-void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
 void LoadTemporaryArchiveBuffer();
 void ReleaseTemporaryArchiveBuffer();
 
@@ -1546,8 +1544,7 @@ void ApplyOwnerStadium()
     char stadiumName[24];
     USTR_strcpyW(stadiumName, name);
     fn_800E633C(stadiumName);
-    strcpy(tags->mStadiumName, stadiumName);
-    fn_802B1FC0(tags);
+    tags->SetStadiumName(stadiumName);
 
     for (int i = 0; i < 6; i++) {
         cStadiumUpgrade* upgrade = stadium->GetUpgrade(i);

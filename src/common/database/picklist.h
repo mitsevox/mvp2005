@@ -137,6 +137,14 @@ public:
         mValues[index] = value;
     }
 
+    // Changes the places of two values.
+    void Swap(unsigned int first, unsigned int second)
+    {
+        T value = (*this)[first];
+        Set(first, (*this)[second]);
+        Set(second, value);
+    }
+
     // Takes one value out and closes the gap.
     void Remove(unsigned int index)
     {
@@ -175,13 +183,19 @@ public:
         return 0;
     }
 
+    // How far a place chosen at random is behind an index, which can be the place itself.
+    unsigned int PickOffset(unsigned int index) const
+    {
+        return mCount != index ? rand() % (mCount - index) : 0;
+    }
+
     T* mValues;              // 0x0 the owner's array
     unsigned int mCount;     // 0x4 values in use
     unsigned int mCapacity;  // 0x8 values the array holds
     unsigned int mPosition;  // 0xC the value picked
 };
 
-// The list that the database and the menus hold. In progress: one member is unknown.
+// The list that the database and the menus hold.
 template <class T>
 class cPickList : public cPickListBase<T> {
 public:
@@ -198,11 +212,21 @@ public:
     void Clear()
     {
         cPickListBase<T>::Clear();
-        mUnk14 = 0;
+        mIsFilled = 0;
     }
 
+    // Adds the values of another list.
+    void AppendList(const cPickListBase<T>& other)
+    {
+        for (unsigned int i = 0; i < other.GetCount(); ++i)
+            Append(other[i]);
+        mIsFilled = 1;
+    }
+
+    void SetFilled() { mIsFilled = 1; }
+
 protected:
-    int mUnk14;  // 0x14 unknown use: cleared with the list
+    int mIsFilled;  // 0x14 set when the list has been filled, and read by nothing known
 };
 
 // The same list with room for N values of its own.
@@ -237,11 +261,5 @@ public:
 protected:
     int mStorage[N];  // 0x18
 };
-
-// Fills list with the IDs of the teams in a set.
-extern "C" void fn_805371C4(cPickList<int>* list, unsigned int teams);
-// Sorts list and values together by value, the first count places only; descending puts the
-// highest first.
-extern "C" void fn_80536ADC(cPickList<int>* list, float* values, int descending, int count);
 
 #endif

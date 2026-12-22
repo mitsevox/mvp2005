@@ -193,6 +193,12 @@ extern "C" void fn_803181E4(cRenderClientPool* pool, EAGL::TAR* image, const COO
 extern "C" void fn_8031873C(cRenderClientPool* pool, const unsigned short* text, int font,
                             unsigned int color, unsigned char layer, float x, float y);
 
+// The planes around what a camera can see. The test of a box against them is at 0x8030A838. In progress.
+struct cViewVolume
+{
+    char mPad00[0x98];
+};
+
 // In progress. Stores render dimensions, target resources and aspect controls.
 class cRenderManager : public cRenderManagerBase
 {
@@ -274,6 +280,8 @@ public:
             return mTextureHeight;
         return mRenderHeight;
     }
+    // What the camera of the picture being drawn can see.
+    const cViewVolume* GetViewVolume() const { return &mViewVolume; }
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
     EAGL::Device* GetDevice() const { return mpTargets->mpDevice; }
@@ -351,7 +359,7 @@ private:
     EAGL::DrawGouraud* mUnk5C;  // 0x5C made at start-up, nothing draws with it
     int mDepthWrites; // 0x60 whether what is drawn is written to the depth buffer
     int mUnk64;
-    char mPad68[0x98]; // 0x68 never set at start-up
+    cViewVolume mViewVolume; // 0x68 never set at start-up
     Unk80308C74 mUnk100; // 0x100
     EAGL::TAR* mLoadingBarTexture; // 0x1D4
     void* mLoadingBarShapes;       // 0x1D8 the file the texture is made from

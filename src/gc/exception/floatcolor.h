@@ -56,6 +56,9 @@ public:
     float* GetAlphaPointer() { return &mColor.w; }
 
     float GetAlpha() const { return mColor.w; }
+    void SetRed(float red) { mColor.x = CLAMP(red, 0.0f, 1.0f); }
+    void SetGreen(float green) { mColor.y = CLAMP(green, 0.0f, 1.0f); }
+    void SetBlue(float blue) { mColor.z = CLAMP(blue, 0.0f, 1.0f); }
     void SetAlpha(float alpha) { mColor.w = CLAMP(alpha, 0.0f, 1.0f); }
     void ScaleAlpha(float scale) { mColor.w *= scale; }
 

@@ -859,6 +859,7 @@ public:
 
     // Sets +0x74; Reset goes through it.
     void SetFloat74(float v) { mFloat74 = v; }
+    bool HasUnk94() const { return mInt94 != -1; }
 
     // Unknown; sets +0x80 to 0, +0x84 to -1 and +0x88 to 0. Reset calls it before its last
     // store (0x80250244).
@@ -1160,6 +1161,7 @@ public:
     cActionGoalUnk2* StartStand() { Start(2); return (cActionGoalUnk2*)mPayload; }
     cActionGoal3* StartGoal3() { Start(3); return (cActionGoal3*)mPayload; }
     cMovementGoal4* StartMovement4() { Start(4); return (cMovementGoal4*)mPayload; }
+    cActionGoalUnk5* GetThrow() { return mKind == 5 ? (cActionGoalUnk5*)mPayload : 0; }
     cActionGoalUnk5* StartThrow() { Start(5); return (cActionGoalUnk5*)mPayload; }
     cCatchGoal* GetCatch() { return mKind == 6 ? (cCatchGoal*)mPayload : 0; }
     cCatchGoal* StartCatch() { Start(6); return (cCatchGoal*)mPayload; }
@@ -1273,29 +1275,37 @@ struct cPlayerChoice628 {
     SHAPE* mFace;
 };
 
-// The record at +0x5F4 of the player, cleared by Init. In progress: its use is unknown.
-struct cSub5F4 {
+// What a player is about to throw.
+enum eThrowKind {
+    kThrowNone,
+    kThrowPitch,
+    kThrowFielder,  // to another fielder or a point
+    kThrowWarmUp    // between the players who warm up a pitcher
+};
+
+// A try at a catch that goes on for some frames, once in each: what the catch marker asked for.
+struct cRepeatedCatch {
     // Clears the record.
     void Reset()
     {
-        mFloat0 = 0.0f;
-        mInt4 = 0;
-        mInt8 = 0;
-        mIntC = 0;
-        mInt10 = 0;
-        mInt14 = 0;
-        mInt18 = 0;
-        mInt1C = 0;
+        mFramesLeft = 0.0f;
+        mKind = 0;
+        mDifficulty = 0;
+        mIsJuggle = 0;
+        mIsBackHand = 0;
+        mIsBareHand = 0;
+        mIsOverShoulder = 0;
+        mIsDrop = 0;
     }
 
-    float mFloat0;              // 0x00 unknown use
-    int mInt4;                  // 0x04 unknown use
-    int mInt8;                  // 0x08 unknown use
-    int mIntC;                  // 0x0C unknown use
-    int mInt10;                 // 0x10 unknown use
-    int mInt14;                 // 0x14 unknown use
-    int mInt18;                 // 0x18 unknown use
-    int mInt1C;                 // 0x1C unknown use
+    float mFramesLeft;          // 0x00 above 0 while the player still tries
+    int mKind;                  // 0x04 the rest is passed on to each try
+    int mDifficulty;            // 0x08
+    int mIsJuggle;              // 0x0C
+    int mIsBackHand;            // 0x10
+    int mIsBareHand;            // 0x14
+    int mIsOverShoulder;        // 0x18
+    int mIsDrop;                // 0x1C
 };
 
 // The keys of the player's +0x734 record, one per pair of values (Init sets 19 as ints and 29
@@ -1689,9 +1699,11 @@ public:
     void* GetAction10Data();
     void* GetAction13Data();
     int MustSlowDownFor(const COORD3& point);
+    void KeepOffWalls();
+    COORD3 GetWallCheckPosition() const { return mWallCheckPosition; }
     int SlideAlongWalls(const COORD3& from, const COORD3& to, COORD3* end, COORD3* normal,
                         int* isWall);
-    void DeflectBall(const COORD3& normal, const COORD3* from, float base, float scale);
+    void DeflectBall(const COORD3& normal, float base, float scale, const COORD3* from);
     float GetFieldingTime(const COORD3& point, const COORD3* ball, int mode, int allowance,
                           int option, const float* facing);
     float GetTimeToBase(int base, int mode, int);
@@ -1707,14 +1719,18 @@ public:
 
     void ResetRunningState();
     void MarkModelChanged(int slot);
-    void UpdateDelayedCatch(cPlayer* player);
-    bool TryCatch(const COORD3* hand, int kind, int value8, int valueC, int value10, int value14,
-                  int value18, int value1C, int delayed);
-    bool IsImmediateCatch(int kind, int value8, int valueC, int value10, int value14, int value18,
-                        int value1C, int delayed);
+    void UpdateRepeatedCatch(cPlayer* player);
+    bool TryCatch(const COORD3* hand, int kind, int difficulty, int isJuggle, int isBackHand,
+                  int isBareHand, int isOverShoulder, int isDrop, int isRepeat);
+    bool IsFirstCatchTry(int kind, int difficulty, int isJuggle, int isBackHand, int isBareHand,
+                         int isOverShoulder, int isDrop, int isRepeat);
     bool TakeCatchWindow();
+    bool AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJuggle, int isBackHand,
+                      int isBareHand, int isOverShoulder, int isDrop, int isRepeat);
     int TagRunner(const COORD3& point);
     float GetActionTime(const COORD3& point, int value38, int value40);
+    float GetRunTime(float distance, cChooseTarget* start, int mode, int allowance, int isStarting,
+                     const float* facing, const float* rate, const COORD3* point);
     float GetRunTime(cChooseTarget* start, const COORD3& point, int mode, int allowance,
                      int option);
     float GetRunTime(const COORD3& from, const COORD3& point, int mode, int allowance, int option);
@@ -1727,8 +1743,16 @@ public:
     int GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rotation);
     void DrawDebugText();
     void DrawTextOverPlayer(float x, float y, int count, char** lines, int centred);
-    void SetRecord5F4(float value, int value4, int value8, int valueC, int value10,
-                      int value14, int value18, int value1C);
+    // The throw the player is at, or 0.
+    cActionGoalUnk5* GetThrow() {
+        cPlayerAction* action = GetFirstAction();
+        if (action)
+            return action->GetThrow();
+        return 0;
+    }
+    int ReleaseBall(const COORD3& hand, float speedMPH);
+    void SetRepeatedCatch(float frames, int kind, int difficulty, int isJuggle, int isBackHand,
+                          int isBareHand, int isOverShoulder, int isDrop);
     // The player stops looking after so many seconds.
     void SetLookTimeLeft(float value);
     void AdvanceCounter8D4();
@@ -1990,7 +2014,7 @@ public:
     float GetRunSkillScale();
     float ApplyRunSkillScale(float speed);
 
-    cSub5F4 m5F4;               // 0x5F4 unknown: cleared by Init
+    cRepeatedCatch mRepeatedCatch; // 0x5F4
     float mFloat614;            // 0x614 unknown use: 0 after Init
     cAnimationNode* mNodes618[3]; // 0x618 play the player's animations: the first the body's, the
                                 //       others unknown; deleted with the player
@@ -2018,9 +2042,9 @@ public:
                                 //       record with it (2: none); above 1, the signature
                                 //       chooser skips the ratings
     unsigned char mByte70C;     // 0x70C unknown use: constructor argument
-    COORD3 mPos710;             // 0x710 unknown use: zero after Init
-    unsigned int mBits71C : 16;     // 0x71C unknown use: 0 after Init
-    unsigned int mFlag71C_8000 : 1; //       unknown use: 0 after Init
+    COORD3 mWallCheckPosition;  // 0x710 where the fielder was when KeepOffWalls last ran
+    unsigned int mBits71C : 16;     // 0x71C frames left of the hat marker, whose value sets it
+    unsigned int mHeldOffWall : 1;  //       1 when KeepOffWalls just moved the fielder off a wall
     unsigned int mFlag71C_4000 : 1; //       unknown use: 0 after Init
     unsigned int mFlag71C_2000 : 1; //       unknown use: 0 after Init
     unsigned int mFlag71C_1000 : 1; //       unknown use: 0 after Init
@@ -2044,11 +2068,13 @@ public:
     int mInt8E4;                // 0x8E4 upper bound for mInt8E0
     float mFloat8E8;            // 0x8E8 the square of the distance moved in an update, smoothed
     float mFloat8EC;            // 0x8EC unknown use: 1 after Init
-    int mInt8F0;                // 0x8F0 unknown use: 0 after Init
-    int mInt8F4;                // 0x8F4 unknown use: 0 after Init
-    COORD3 mPos8F8;             // 0x8F8 unknown use: zero after Init
-    float mFloat904;            // 0x904 unknown use: 0 after Init
-    int mInt908;                // 0x908 unknown use: 0 after Init
+    int mThrowKind;             // 0x8F0 an eThrowKind: what the player is about to throw
+    int mThrowSelection;        // 0x8F4 the animation picked for their last throw to a fielder
+    COORD3 mPos8F8;             // 0x8F8 where a throw to the player is aimed
+    float mFloat904;            // 0x904 unknown use: 0 after Init; the time a warm-up throw to the
+                                //       player ends
+    cBallActor* mWatchedBall;   // 0x908 the ball the player is told to watch in place of the one
+                                //       in play, or 0
     float mFloat90C;            // 0x90C unknown use: 0 after Init
     cCatchGoal* mCatchGoal910;  // 0x910 catch goal for the pending selection, or 0
     int mInt914;                // 0x914 unknown use: 0 after Init
@@ -2127,7 +2153,7 @@ public:
     cActorRenderClient* mHeadPart; // 0xB5C the head
     cActorRenderClient* mGearPart; // 0xB60 the gloves and the catcher's gear
     int mIntB64;                // 0xB64 unknown use: 0 after Init
-    int mIntB68;                // 0xB68 unknown use: 0 after Init
+    int mIntB68;                // 0xB68 frames left of the marker for no player collisions
     int mIntB6C;                // 0xB6C unknown use: 0 after Init
     int mIntB70;                // 0xB70 unknown use: 0 after Init
     int mIntB74;                // 0xB74 set once a script has shown the pitcher warm up; 0 after Init

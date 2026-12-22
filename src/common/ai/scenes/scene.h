@@ -32,6 +32,17 @@ public:
     int mUnk4;    // 0x4 layout unknown
 };
 
+// What the ball bounces off in the ballpark that is loaded, and the triangles of its shadow.
+class Unk8019B9CC : public cCollider {
+public:
+    Unk8019B9CC(cTPScene* scene);
+};
+
+class Unk8031F0C4 : public cCollider {
+public:
+    Unk8031F0C4(cTPScene* scene);
+};
+
 class cBackend;
 class cRandomGenerator;
 class cTPScene;
@@ -181,7 +192,7 @@ public:
     void OnBallPutInPlay();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail);
-    void OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner);
+    void OnRunnerPlayEvent(int event, cBallActor* ball, cPlayer* player);
     void RefreshRosterAssignments();
     void ResetFieldingAndPitchCountdown();
     int GetWindupEvent();

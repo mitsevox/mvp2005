@@ -7,7 +7,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/umpire/umpireai.h"
 
-extern "C" void fn_801EA20C(cLivePlayAI* fielder, int event, cPlayer* player, cPlayer* runner);
+extern "C" void fn_801EA20C(cLivePlayAI* fielder, int event, cBallActor* ball, cPlayer* player);
 extern "C" bool fn_801EA4D0(cLivePlayAI* ai, cPlayer* fielder);
 extern "C" void fn_801F1ED8(cLivePlayAI* fielder, int base, float* first, float* second, int slot);
 extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player, int base,
@@ -131,10 +131,10 @@ void cFielderAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
 }
 
 // Ignores runner events when the umpire has recorded play-end code 4.
-void cFielderAI::OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner)
+void cFielderAI::OnRunnerPlayEvent(int event, cBallActor* ball, cPlayer* player)
 {
     if (GetScene()->mUnk700->mUmpireAI->GetPlayEndCode() != 4)
-        fn_801EA20C(mPrivate, event, player, runner);
+        fn_801EA20C(mPrivate, event, ball, player);
 }
 
 // Prepares defensive assignments in mode 8.
