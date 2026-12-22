@@ -44,7 +44,7 @@ bool cFEFTermination::Unk804A334C(int choice, int screen) {
 }
 
 // Always false, as for any screen.
-bool cFEFTermination::Unk248(int value) {
+bool cFEFTermination::Unk248(cFEElement* element) {
     return false;
 }
 

@@ -24,6 +24,34 @@ add_relocations:
   type: ha
   target: _10cFEManager.sManager
   addend: 0
+# The language file in OnEnter of the save screen: the switch loads its high half in each case and
+# the low half after the cases meet.
+- source: .text:0x80121D84
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x80121D9C
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x80121DEC
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+# The language file in ShowTitle of the memory card screen, for the same reason.
+- source: .text:0x8013605C
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x80136074
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+# The front end's manager in OnAccept of the minigame settings, for the same reason.
+- source: .text:0x801151BC
+  type: ha
+  target: _10cFEManager.sManager
+  addend: 0
 # A table of 3-byte entries at 0x8061EC28, indexed from 1: the compiler folds the -1 into the base
 # (lis/addi of 0x8061EC25). Without this dtk makes a symbol at the odd address and cannot split.
 - source: .text:0x802C6358

@@ -127,6 +127,7 @@ declared	cColliderManager::Slot17	src/common/ai/scenes/sceneprivate.h
 declared	cCrowdRender::ClientSlot5	src/unk/scenerender.h
 declared	cDebugMenuDisplay::ClientSlot5	src/unk/debugmenu.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
+declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
 declared	cFECreateaplayer::Unk240	src/common/frontend/screens/fecreateaplayer.h
 declared	cFECreateaplayer::Unk248	src/common/frontend/screens/fecreateaplayer.h
 declared	cFEDepthchart::Unk248	src/common/frontend/screens/fedepthchart.h
@@ -147,6 +148,8 @@ declared	cFELineupPinchHitter::Unk258	src/common/frontend/screens/felineuppinchh
 declared	cFELineupPinchRunner::Unk258	src/common/frontend/screens/felineuppinchrunner.h
 declared	cFELineupPitching::Unk258	src/common/frontend/screens/felineuppitching.h
 declared	cFEMainMenu::Unk240	src/common/frontend/screens/femainmenu.h
+declared	cFEManager::GetUnkC0	src/common/frontend/femanager.h
+declared	cFEManager::SetUnkC0	src/common/frontend/femanager.h
 declared	cFEPlayerStats::Unk240	src/common/frontend/screens/feplayerstats.h
 declared	cFEPlayoffTree::Unk230	src/common/frontend/screens/feplayofftree.h
 declared	cFEPointsSummary::Unk248	src/common/frontend/screens/fepointssummary.h
@@ -205,6 +208,9 @@ declared	cPresentationCamera::Slot5	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot6	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot7	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot9	src/common/camera/presentationcamera.h
+declared	cRecordCallbackDriver::GetUnk118	src/unk/unk_8016FF40.h
+declared	cRecordCallbackDriver::SetUnk48	src/unk/unk_8016FF40.h
+declared	cRecordCallbackDriver::SetUnk4C	src/unk/unk_8016FF40.h
 declared	cRenderClientPool::ClientSlot5	src/unk/native_render_model.h
 declared	cRenderManagerBase::Slot1	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot2	src/unk/native_render_api.h
@@ -219,6 +225,8 @@ declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
 declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
 declared	cStadiumScoreboard::ClientSlot5	src/common/ai/general/stadium.h
+declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
+declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h
 declared	cUserPickupBallGoal::GetUnk48	src/common/animation/userpickupballgoal.h
 declared	cUserPickupBallGoal::GetUnk60	src/common/animation/userpickupballgoal.h
@@ -389,6 +397,11 @@ symbol	Unk0B8__9cFEScreeni	0x800ED144
 symbol	Unk030__13cFEHelpLayoutiPM9cFEScreenFP9cFEScreeni_b	0x800ED590
 symbol	Unk238__17cFEIngameBoxScore	0x800ED930
 symbol	Unk240__17cFEIngameBoxScore	0x800ED9BC
+symbol	Unk238__15cFEIngameReplay	0x80107DB0
+symbol	Unk248__15cFEIngameReplayP10cFEElement	0x80107DD0
+symbol	Unk248__17cFEIGMiniSettingsP10cFEElement	0x80117838
+symbol	Unk238__12cFETKeyboard	0x8013C23C
+symbol	Unk0B8__12cFETKeyboardi	0x8013D1F8
 symbol	Unk030__10cFEElement	0x8014439C
 symbol	Unk0A8__10cFEElementf	0x80144450
 symbol	Unk0D0__10cFEElementi	0x8014447C
@@ -401,7 +414,7 @@ symbol	Unk210__9cFEScreeni	0x80144598
 symbol	Unk230__9cFEScreenii	0x801445D8
 symbol	Unk238__9cFEScreen	0x801445DC
 symbol	Unk240__9cFEScreen	0x801445E0
-symbol	Unk248__9cFEScreeni	0x801445E4
+symbol	Unk248__9cFEScreenP10cFEElement	0x801445E4
 symbol	Unk258__9cFEScreenP10cFEElementiii	0x801445F4
 symbol	Unk0A8__7cFETextf	0x80144968
 symbol	Unk158__7cFETexti	0x801449A4
@@ -450,6 +463,7 @@ symbol	Slot8__15cSimToEndOfPlay	0x8016F57C
 symbol	Slot8__23cScriptStopSavingReplay	0x8016F618
 symbol	Slot8__23cScriptCrowdCameraFlash	0x8016F668
 symbol	Slot8__13cSpawnProcess	0x8016FAB8
+symbol	Unk801722D0__21cRecordCallbackDriver	0x801722D0
 symbol	Unk80177C74__12cBullpenPairi	0x80177C74
 symbol	Unk80178720__12cBullpenPair	0x80178720
 symbol	Unk80178944__12cBullpenPair	0x80178944
@@ -865,7 +879,7 @@ symbol	Unk8046488C__17cFEFFreeAgentSigniP13cFEMenuScreen	0x8046488C
 symbol	Unk80464A0C__17cFEFFreeAgentSigniP13cFEMenuScreen	0x80464A0C
 symbol	Unk238__12cFEFGameOver	0x80465374
 symbol	Unk240__12cFEFGameOver	0x80465378
-symbol	Unk248__12cFEFGameOveri	0x804653E8
+symbol	Unk248__12cFEFGameOverP10cFEElement	0x804653E8
 symbol	Unk80466F94__14cFEFLeagueNews	0x80466F94
 symbol	Unk804673EC__14cFEFLeagueNews	0x804673EC
 symbol	Unk80468490__14cFEFLeagueNews	0x80468490
@@ -939,10 +953,10 @@ symbol	Unk8049A760__18cFENotifiedSimProg	0x8049A760
 symbol	Unk8049A7E4__18cFENotifiedSimProg	0x8049A7E4
 symbol	Unk238__10cFEFSplash	0x8049AD50
 symbol	Unk240__10cFEFSplash	0x8049AD54
-symbol	Unk248__10cFEFSplashi	0x8049AE10
+symbol	Unk248__10cFEFSplashP10cFEElement	0x8049AE10
 symbol	Unk238__11cFEFSplashB	0x8049B138
 symbol	Unk240__11cFEFSplashB	0x8049B13C
-symbol	Unk248__11cFEFSplashBi	0x8049B280
+symbol	Unk248__11cFEFSplashBP10cFEElement	0x8049B280
 symbol	Unk230__17cFEFSuspendedListii	0x8049B7A8
 symbol	Unk258__14cFEFTeamBudgetP10cFEElementiii	0x8049CEE4
 symbol	Unk8049E830__13cFEFTeamGoalsi	0x8049E830
@@ -952,7 +966,7 @@ symbol	Unk230__13cFEFTeamGoalsii	0x804A2634
 symbol	Unk238__15cFEFTermination	0x804A321C
 symbol	Unk240__15cFEFTermination	0x804A3220
 symbol	Unk804A334C__15cFEFTerminationii	0x804A334C
-symbol	Unk248__15cFEFTerminationi	0x804A3354
+symbol	Unk248__15cFEFTerminationP10cFEElement	0x804A3354
 symbol	Unk230__10cFEFTickerii	0x804A4000
 symbol	Unk804A4558__14cFEFTodaysGamei	0x804A4558
 symbol	Unk230__14cFEFTodaysGameii	0x804A4AA8
@@ -984,13 +998,13 @@ symbol	Unk804AFCCC__16cFEFEmailRequest	0x804AFCCC
 symbol	Unk804B0504__18cFEFEmailFrequencyiP13cFEMenuScreen	0x804B0504
 symbol	Unk238__12cFEBoxScores	0x804B0F6C
 symbol	Unk240__12cFEBoxScores	0x804B0FF8
-symbol	Unk248__12cFEBoxScoresi	0x804B13FC
+symbol	Unk248__12cFEBoxScoresP10cFEElement	0x804B13FC
 symbol	Unk804B2E18__12cFECsUpgradei	0x804B2E18
 symbol	Unk804B330C__12cFECsUpgrade	0x804B330C
 symbol	Unk804B3424__12cFECsUpgrade	0x804B3424
 symbol	Unk238__12cFEFSplashCs	0x804B3F98
 symbol	Unk240__12cFEFSplashCs	0x804B3F9C
-symbol	Unk248__12cFEFSplashCsi	0x804B4174
+symbol	Unk248__12cFEFSplashCsP10cFEElement	0x804B4174
 symbol	Unk804C0EC0__15cFECsPromotions	0x804C0EC0
 symbol	Unk804C60A4__13cFEFHireStaff	0x804C60A4
 symbol	Unk804C60F4__13cFEFHireStaffi	0x804C60F4
@@ -1003,8 +1017,8 @@ symbol	Unk804C8544__13cFEFViewStaffiP13cFEMenuScreen	0x804C8544
 symbol	Unk804CA0A8__17cFEFStaffContract	0x804CA0A8
 symbol	Unk238__12cFEFBankrupt	0x804CDF48
 symbol	Unk240__12cFEFBankrupt	0x804CDF4C
-symbol	Unk248__12cFEFBankrupti	0x804CDFAC
-symbol	Unk248__15cFEVideoOptionsi	0x804DE130
+symbol	Unk248__12cFEFBankruptP10cFEElement	0x804CDFAC
+symbol	Unk248__15cFEVideoOptionsP10cFEElement	0x804DE130
 symbol	Unk804DE138__15cFEVideoOptions	0x804DE138
 symbol	Unk804DE13C__15cFEVideoOptions	0x804DE13C
 symbol	Unk804DE558__15cFEVideoOptions	0x804DE558

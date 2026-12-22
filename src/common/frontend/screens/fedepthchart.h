@@ -24,7 +24,7 @@ public:
     virtual bool OnLeft(int pad);
     virtual bool OnRight(int pad);
     virtual void Unk230(int value, int value2);
-    virtual bool Unk248(int value);
+    virtual bool Unk248(cFEElement* element);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
     void Unk80456D6C(int team);

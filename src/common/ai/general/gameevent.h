@@ -956,7 +956,9 @@ public:
 // Somebody is thrown out of the game, for the audio.
 class cEjectionAudioEvent : public cGameEvent {
 public:
-    cEjectionAudioEvent();
+    cEjectionAudioEvent(cPlayer* player)
+        : cGameEvent(PLAYEREVENT_EJECTION_AUDIO), mPlayer(player) {}
+    virtual ~cEjectionAudioEvent() {}
 
     cPlayer* mPlayer;           // 0x08
 };
@@ -1064,6 +1066,15 @@ public:
 
     int mPlayerID; // 0x8
     int mSide;     // 0xC
+};
+
+// The manager's menu tells about a player who is hurt, for the audio, which does nothing with it.
+class cInjuryAudioEvent : public cGameEvent {
+public:
+    cInjuryAudioEvent(cPlayer* player) : cGameEvent(PLAYEREVENT_INJURY_AUDIO), mPlayer(player) {}
+    virtual ~cInjuryAudioEvent() {}
+
+    cPlayer* mPlayer; // 0x8
 };
 
 // What the batter made of the ball he put in play.

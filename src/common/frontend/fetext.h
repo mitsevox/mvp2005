@@ -29,6 +29,14 @@ enum eFETextCut {
     FETEXT_CUT_WITH_DOTS
 };
 
+struct FONT;
+
+// Where the first letter of a text starts and how wide the text is, on a screen of 640 pixels.
+void MeasureText(const unsigned short* text, FONT* font, float* left, float* width);
+// How many letters of a text go on its first line.
+int MeasureLine(const unsigned short* text, float limit, FONT* font, int space, int,
+                bool breaksWords);
+
 // One line of text. In progress: virtual functions named by their slot are not read yet.
 class cFEText : public cFEElement {
 public:
@@ -99,6 +107,8 @@ public:
     virtual int Unk030() { return mText ? MEM_getblocksize(mText) : 0; }
     virtual unsigned short* GetBuffer() { return mText; }
 
+    // Whether a line may end in the middle of a word.
+    void SetBreaksWords(bool breaksWords) { mBreaksWords = breaksWords; }
     // Where the text starts in the element's width, for the way it is aligned.
     int AlignLeft(const unsigned short* text); // 0x800D43F0
 
