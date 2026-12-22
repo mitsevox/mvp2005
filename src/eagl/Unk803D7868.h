@@ -11,6 +11,8 @@ class ModelInstance {
 public:
     ModelInstance();
     ~ModelInstance();
+    bool Init(Model* model, unsigned int input);
+    void SetVariable(const char* name, const void* values, short unknown);
     bool Draw(int first, int count);
 
     static void operator delete(void* instance, unsigned int size) {
@@ -28,7 +30,7 @@ private:
 
     // One name-indexed array override for the instance's model.
     struct InstanceVariable {
-        short mUnk00; // Overwritten when an override is registered.
+        short mUnk00; // SetVariable's last argument; its use is unknown.
         short mStride;
         const void* mValues;
         void* mDestination;

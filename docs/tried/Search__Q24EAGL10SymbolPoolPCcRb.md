@@ -36,3 +36,10 @@ second null check is there only for the codegen, so it fails the plausibility te
 - the match as the loop test (two conditions) with an `entry` set in a third: 78.3 (goto to the
   give-up path) and 65.2 (a `tries <= mTableLength` test after the loop);
 - the double null check with the found path reading the slot again after `found = true`: 90.1.
+
+**Tried 2026-12-22 (trial.py, `-O3 -G0`):**
+- `while (<match fails> || slot == 0)` with the give-up path inside the loop: 70 instructions, 94.3.
+  Only the place of the give-up path differs: ours follows the first early return, the target's is
+  at the end;
+- a `do`/`while` around RemoveSymbol's inner loop: 71 instructions, 87.9;
+- an inline helper returning the matching slot: 69 instructions, 83.5.
