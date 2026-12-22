@@ -19,9 +19,6 @@
 
 #include <stdio.h>
 
-// Another cast of an element, which returns the element itself.
-extern "C" cFEElement* fn_800C806C(cFEElement* element);
-
 // The day that ages are counted on outside franchise mode: March 29, 2005.
 extern PackedCalendarDate lbl_80691FA0;
 // The screens that a trade can be asked on: CALENDAR, TRADEPLAYERS and FMGRDECISION.
@@ -43,7 +40,7 @@ cFETradeConfirm::cFETradeConfirm(const char* name, bool visible, bool enabled, i
 // Measures the meter of the players' ratings while it is full.
 void cFETradeConfirm::Init() {
     cFEOverlay::Init();
-    mMeterWidth = fn_800C806C(GetPath("TRADE1/LEFTTRADE/PLAYER1/CELL/X0Y1/METER/METERBAR"))->mWidth;
+    mMeterWidth = GetPath("TRADE1/LEFTTRADE/PLAYER1/CELL/X0Y1/METER/METERBAR")->AsElement()->mWidth;
     SetEnabled(false);
     SetVisible(false);
 }
@@ -320,7 +317,7 @@ void cFETradeConfirm::ShowPlayer(unsigned int player, int side, int row, unsigne
     }
 
     float rating = GetOverallRating(GetPlayerOverall(player, 0));
-    SetMeterBarValue(fn_800C806C(group->Get("METERBAR", true)), mMeterWidth, rating);
+    SetMeterBarValue(group->Get("METERBAR", true)->AsElement(), mMeterWidth, rating);
     cOnDemandManager::Get()->LoadFaceByKey(group->Get("FACE", true)->AsShape(), player);
     group->SetVisible(true);
     if (side == LEFT) {

@@ -8,15 +8,13 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
+#include "common/frontend/screens/festadium.h"
+#include "common/frontend/screens/feunlockables.h"
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// The prize that unlocks a stadium, or -1, and whether it is given to everyone.
-extern "C" int fn_8013BBF0(int stadium);
-extern "C" int fn_80141710(int prize);
 
 // A list starts without entries and is not a range of numbers.
 cFETextList::cFETextList(const char* name, int depth, bool visible, bool enabled, int x, int y,
@@ -319,14 +317,14 @@ void cFETextList::AddStadiums(bool byTeam, bool withExtras, bool hideLocked)
 {
     Clear();
     for (int stadium = 0; stadium < 56; ++stadium) {
-        int row = fn_8013BBF0(stadium);
+        int row = cFEUnlockables::FindStadium(stadium);
         if (row != -1) {
             if (!withExtras)
                 continue;
             if (hideLocked) {
                 cDatabaseTableManager* database = lbl_8061930C;
                 int profile = database->GetSelectedStoredRow();
-                if (!fn_80141710(row)
+                if (!IsRewardStadiumKnown(row)
                     && (profile == -1 || !database->GetRowSecondaryFlag(profile, row))) {
                     int textId = 20256;
                     switch (stadium) {

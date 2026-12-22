@@ -156,8 +156,8 @@ enum {
     kMowPattern0,
     kMowPattern1,
     kMowPattern2,
-    kMowPattern3,   // Owner mode's ballpark with the ground that mUnk3E4 stands for.
-    kMowPatternNone // No ballpark has been loaded.
+    kMowPattern3,   // Artificial turf, and owner mode's ballpark with the ground that mUnk3E4 stands for.
+    kMowPatternNone // None is picked: the loading of the ballpark takes one at random.
 };
 
 // In progress. Stores the registered model tag values.

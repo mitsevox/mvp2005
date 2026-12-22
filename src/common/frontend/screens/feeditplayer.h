@@ -8,6 +8,8 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/screens/feplayergridscreen.h"
 
+class cFEBatPitchInfo;
+
 // What the lists of leagues and of clubs do when they change.
 enum eEditPlayerCommand {
     EDIT_PLAYER_LEAGUE = PLAYER_GRID_NUM_COMMANDS,
@@ -48,12 +50,12 @@ private:
         OnNavBar(EDIT_PLAYER_LEAGUE, 0);
     }
 
-    cFESpinGroup* mLeagues;     // 0x10EC
-    cFESpinGroup* mTeams;       // 0x10F0
-    cFETextList* mLeagueNames;  // 0x10F4
-    cFETextList* mTeamNames;    // 0x10F8
-    cFEShapeList* mTeamLogos;   // 0x10FC
-    cFEScreen* mBatPitchInfo;   // 0x1100 the ratings of the selected player
+    cFESpinGroup* mLeagues;         // 0x10EC
+    cFESpinGroup* mTeams;           // 0x10F0
+    cFETextList* mLeagueNames;      // 0x10F4
+    cFETextList* mTeamNames;        // 0x10F8
+    cFEShapeList* mTeamLogos;       // 0x10FC
+    cFEBatPitchInfo* mBatPitchInfo; // 0x1100 the ratings of the selected player
 };
 
 #endif

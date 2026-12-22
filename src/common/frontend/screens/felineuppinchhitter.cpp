@@ -4,11 +4,8 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/screens/febatpitchinfo.h"
 #include "unk/audio.h"
-
-// Fills the panel with a player's skills at bat or on the mound.
-extern "C" void fn_80122D40(cFEGroup* panel, unsigned int player, int nameForm, int unk6, int unk7,
-                            int unk8);
 
 // Starts with nothing looked up or chosen.
 cFELineupPinchHitter::cFELineupPinchHitter(const char* name, bool visible, bool enabled, int x,
@@ -166,10 +163,10 @@ void cFELineupPinchHitter::ShowSelectedPlayer() {
     int player = 0;
     if (mActiveGrid == mCell1) {
         player = mUnk158[mActiveGrid->GetRow()];
-        fn_80122D40(mBatPitchInfo, player, 1, 1, 0, 0);
+        mBatPitchInfo->Show(player, 1, STATS_THIS_YEAR, 0, 0);
     } else if (mActiveGrid == mCell2) {
         player = mUnk1BC[mActiveGrid->GetRow()];
-        fn_80122D40(mBatPitchInfo, player, 1, 1, 0, 0);
+        mBatPitchInfo->Show(player, 1, STATS_THIS_YEAR, 0, 0);
     }
     if (player)
         mBatPitchInfo->Get("TEAMLOGO", true)->AsShapeList()->SelectValue(mUnk134);

@@ -5,9 +5,13 @@
 #include "common/ai/team/defsubstitutionmgr.h"
 #include "common/ai/team/offsubstitutionmgr.h"
 #include "common/ai/team/offstrategymgr.h"
+#include "common/camera/cameraview.h"
+#include "common/database/databasecolumns.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/ingameteam.h"
+#include "common/database/ingamedata/pitchlog.h"
+#include "common/database/pitches.h"
 #include "common/frontend/febutton.h"
 #include "common/frontend/feplayerdata.h"
 #include "common/frontend/fescreenanim.h"
@@ -15,8 +19,14 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
+#include "common/frontend/ingame/feeventhandlerpmg.h"
+#include "common/frontend/ingame/feshowdownscore.h"
+#include "common/frontend/ingame/overlaymanager.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fepausemenu.h"
 #include "gc/exception/gameloop.h"
+#include "realcore/realmath.h"
 #include "unk/audio.h"
 #include "unk/soundbank.h"
 
@@ -25,6 +35,72 @@
 
 static int FindPitcherWith(int stat, cInGameTeam* team, int* playerID);
 static int CountPlayersLeft(cTPScene* scene, int side, int pitchers);
+
+// Fills the box: an arrow for the half of the inning, the count, the outs and the score.
+void ShowGameSituation(cFEGroup* group) {
+    cBackend* backend = GetSceneAt(0)->mBackend;
+    cFEGroup* inning = group->Get("INNING", true)->AsGroup();
+    if (backend->mGame.GetState()->mState.mBattingSide) {
+        inning->Get("HOME", true)->SetVisible(false);
+        inning = inning->Get("AWAY", true)->AsGroup();
+    } else {
+        inning->Get("AWAY", true)->SetVisible(false);
+        inning = inning->Get("HOME", true)->AsGroup();
+    }
+    inning->SetVisible(true);
+    cFEShapeList* half = inning->GetType(FEELEMENT_SHAPE_LIST, true)->AsShapeList();
+    cFEGroup* count = group->Get("COUNT", true)->AsGroup();
+    cFEGroup* outs = group->Get("OUTS", true)->AsGroup();
+    cFEGroup* score = group->Get("TEAMSCORE", true)->AsGroup();
+    cFETextList* away = score->Get("TEAM1", true)->AsTextList();
+    cFETextList* home = score->Get("TEAM2", true)->AsTextList();
+    cFEElement* element = score->Find("AWAYCROP", true);
+    cFEShapeList* awayLogo = element ? element->AsShapeList() : 0;
+    element = score->Find("HOMECROP", true);
+    cFEShapeList* homeLogo = element ? element->AsShapeList() : 0;
+    ShowGameStatus(inning, half, count, outs, score, away, home, awayLogo, homeLogo);
+}
+
+// While the umpire has the last pitch wrong, the box still shows the count from before it.
+void ShowGameStatus(cFEGroup* inning, cFEShapeList* half, cFEGroup* count, cFEGroup* outsGroup,
+                    cFEGroup* score, cFETextList* away, cFETextList* home, cFEShapeList* awayLogo,
+                    cFEShapeList* homeLogo) {
+    cTPScene* scene = gGameLoop->GetScene(0);
+    cBackend* backend = scene->mBackend;
+    ShowNumber(backend->mGame.GetState()->GetInning() + 1, inning, "INNING");
+    half->SetIndex(backend->mGame.GetState()->mState.mBattingSide);
+    int strikes = backend->mGame.GetState()->GetStrikes();
+    int balls = backend->mGame.GetState()->GetBalls();
+    int outs = backend->mGame.GetState()->GetOuts();
+    if (scene->mUnk700->mUmpireAI->GetBlownCall()) {
+        if (scene->mUnk700->mUnk3A4->mOffer.CountsAsSwing()) {
+            if (strikes == *lbl_8061B9C4)
+                --outs;
+            --strikes;
+        } else {
+            --balls;
+        }
+        if (balls < 0)
+            balls = 0;
+        if (strikes < 0)
+            strikes = 0;
+        if (outs < 0)
+            outs = 0;
+    }
+    ShowNumber(strikes, count, "STRIKES");
+    ShowNumber(balls, count, "BALLS");
+    ShowNumber(outs, outsGroup, "NUMBER");
+    int team = backend->mGame.GetState()->GetTeam(TEAM_AWAY)->mRecord.mKey;
+    away->SelectTeam(team, false);
+    ShowNumber(backend->mGame.GetState()->GetTeam(TEAM_AWAY)->GetRuns(), score, "SCORE1");
+    if (awayLogo)
+        awayLogo->SelectTeam(team, false);
+    team = backend->mGame.GetState()->GetTeam(TEAM_HOME)->mRecord.mKey;
+    home->SelectTeam(team, false);
+    ShowNumber(backend->mGame.GetState()->GetTeam(TEAM_HOME)->GetRuns(), score, "SCORE2");
+    if (homeLogo)
+        homeLogo->SelectTeam(team, false);
+}
 
 // Runs, hits and errors, one column each. The first row is the visitors.
 void ShowLineScore(cFEGridGroup* grid) {
@@ -73,6 +149,182 @@ void ShowRunners(cFEGroup* group) {
             name->SetVisible(false);
             base->SetPressed(false);
         }
+    }
+}
+
+// The arrow turns with the camera, which starts out looking at the outfield.
+void ShowWind(cFEGroup* group) {
+    float speed, angle, x, y;
+    char text[32];
+    COORD3 up, side, ahead, wind;
+    cTPScene* scene = GetSceneAt(0);
+    wind = scene->mStadium->GetWind();
+    speed = Length(wind) / 17.6f;
+    wind = Normalize(wind);
+    scene->GetLayer(cTPScene::kMainLayer)->mCameraView->CopyViewAxes(&ahead, &up, &side);
+    x = DotProduct(wind, side);
+    y = DotProduct(wind, up);
+    angle = atan2f(x, y) - 1.5707964f;
+    sprintf(text, "%.0f MPH", speed);
+    group->Get("ARROW", true)->AsShape()->SetAngle(angle);
+    group->Get("SPEED", true)->AsText()->SetText(text);
+}
+
+// The places in the batting order of the next three batters.
+struct cDueUp {
+    int mSpots[3];
+};
+
+// Asks the lineup for each.
+static inline cDueUp GetDueUp(cInGameTeam* team) {
+    cDueUp next;
+    next.mSpots[0] = team->GetUpcomingBatter(1);
+    next.mSpots[1] = team->GetUpcomingBatter(2);
+    next.mSpots[2] = team->GetUpcomingBatter(3);
+    return next;
+}
+
+// Each batter with the average and a bar for the overall rating, and the pitcher with the earned
+// run average, a bar for the stamina and the pitches thrown.
+void ShowMatchup(cFEGroup* group) {
+    char text[50] = "";
+    unsigned short name[100];
+    cTPScene* scene = gGameLoop->GetScene(0);
+    float value = 0.0f;
+    float width;
+    cDueUp next;
+    int side = scene->mBackend->GetBattingSide();
+    cInGameTeam* team = scene->mBackend->GetTeam(side);
+    cFEGridGroup* dueUp = group->Get("DUEUP", true)->AsGridGroup();
+    width = dueUp->GetCell(1, 2)->Get("BARBACK", true)->mWidth - 4;
+    next = GetDueUp(team);
+    for (int i = 0; i < 3; ++i) {
+        int id = team->GetBatter(next.mSpots[i]);
+        cPlayer* player = scene->GetPlayerByID(side, id);
+        FormatPlayerName(name, scene->GetPlayerByID(side, id), FENAME_INITIAL);
+        dueUp->SetCellText(i + 1, 0, name, FEELEMENT_TEXT);
+        dueUp->GetCell(i + 1, 0)->GetType(FEELEMENT_TEXT, true)->AsText()->SetCut(true, 1);
+        float average = GetBattingRate(BATTING_AVERAGE, player, ALL_STAT_SPLITS);
+        FormatAverage(text, average);
+        dueUp->SetCellText(i + 1, 1, text, FEELEMENT_TEXT);
+        value = GetPlayerOverall(id, scene->mBackend);
+        SetMeterBarValue(dueUp->GetCell(i + 1, 2)->Get("POWERBAR", true), width, value);
+    }
+    cFEGridGroup* grid = group->Get("PITCHERBATTER", true)->AsGridGroup();
+    cPlayer* batter = scene->GetCurrentBatter();
+    FormatPlayerName(name, batter, FENAME_INITIAL);
+    grid->SetCellText(3, 0, name, FEELEMENT_TEXT);
+    grid->GetCell(3, 0)->GetType(FEELEMENT_TEXT, true)->AsText()->SetCut(true, 1);
+    float average = GetBattingRate(BATTING_AVERAGE, batter, ALL_STAT_SPLITS);
+    FormatAverage(text, average);
+    grid->SetCellText(3, 1, text, FEELEMENT_TEXT);
+    value = GetPlayerOverall(batter->GetRosterID(), scene->mBackend);
+    SetMeterBarValue(grid->GetCell(1, 2)->Get("POWERBAR", true), width, value);
+    cPlayer* pitcher = scene->mPlayers[kSlotPitcher];
+    FormatPlayerName(name, pitcher, FENAME_INITIAL);
+    grid->GetCell(1, 0)->GetType(FEELEMENT_TEXT, true)->AsText()->SetCut(true, 1);
+    grid->SetCellText(1, 0, name, FEELEMENT_TEXT);
+    float earned = GetPitchingRate(PITCHING_EARNED_RUN_AVERAGE, scene->mPlayers[kSlotPitcher]);
+    FormatEarnedRunAverage(text, earned);
+    grid->SetCellText(1, 1, text, FEELEMENT_TEXT);
+    SetMeterBarValue(grid->GetCell(1, 3)->Get("POWERBAR", true), width,
+                     pitcher->GetEffectiveStamina());
+    sprintf(text, "%d",
+            scene->mBackend->mConditions->mPitchLog->GetPlayerPitchCount(pitcher->GetRosterID(),
+                                                                         pitcher->mInt708));
+    grid->SetCellText(3, 2, text, FEELEMENT_TEXT);
+}
+
+// Each pitch has a color of its own, the one the trail of the ball has too.
+void ShowPitchName(int pitch, cFEText* text) {
+    if (!text)
+        return;
+    if (pitch > PITCHTYPE_NONE && pitch < NUM_PITCHES) {
+        cFloatColor colors[NUM_PITCHES] = {
+            gColorWhite, gColorGreen,  gColorRed,   gColorOrange, gColorRed,   gColorPurple,
+            gColorRed,   gColorPurple, gColorWhite, gColorWhite,  gColorGreen, gColorPurple,
+            gColorRed,   gColorGreen,  gColorRed,   gColorWhite,
+        };
+        int texts[NUM_PITCHES] = {
+            0x33F4, 0x33F5, 0x33F6, 0x33F7, 0x33F8, 0x33F9, 0x33FA, 0x33FB,
+            0x33FC, 0x33FE, 0x3420, 0x3421, 0x3422, 0x3423, 0x3424, 0x33FD,
+        };
+        text->ShowColor(colors[pitch]);
+        text->SetTextId(texts[pitch]);
+    }
+}
+
+// The pitching minigame has other labels than the showdown. Once the game is over the two lists
+// show who won.
+void ShowShowdownPlayers(cFEGroup* group, int sceneType, int gameOver) {
+    const char* names[] = {"PLAYER2", "PLAYER1"};
+    cOnDemandManager* manager = cOnDemandManager::Get();
+    switch (sceneType) {
+    case kSceneTypeHomeRunShowdown:
+    case kSceneTypePitcherShowdown:
+        for (int i = 0; i < 2; ++i) {
+            cTPScene* scene = gFirstGameLoop->GetScene(i);
+            cFEGroup* player = group->Get(names[i], true)->AsGroup();
+            cFEShape* face = player->GetType(FEELEMENT_SHAPE, false)->AsShape();
+            ShowShowdownPlayer(scene, player, gameOver);
+            face->SetVisible(false);
+            cPlayer* shown;
+            unsigned int key;
+            if (sceneType == kSceneTypePitcherShowdown) {
+                shown = scene->GetPlayer(kSlotPitcher);
+                key = scene->mBackend->GetTeam(scene->mBackend->GetFieldingSide())->mRecord.mKey;
+            } else {
+                shown = scene->GetCurrentBatter();
+                key = scene->mBackend->GetTeam(scene->mBackend->GetBattingSide())->mRecord.mKey;
+            }
+            manager->LoadFace(face, shown);
+            player->Get("TEAM", true)->AsShapeList()->SelectTeam(key, false);
+        }
+        break;
+    }
+    cFEGroup* first = group->Get("PLAYER1", true)->AsGroup();
+    cFEGroup* second = group->Get("PLAYER2", true)->AsGroup();
+    switch (sceneType) {
+    case kSceneTypeHomeRunShowdown:
+        break;
+    case kSceneTypePitcherShowdown:
+        second->Get("TOTALHR", true)->AsText()->SetText("TOTAL STRIKES");
+        second->Get("LONGEST", true)->AsText()->SetText("TOTAL HOMERUNS");
+        second->Get("TOTALDISTANCE", true)->AsText()->SetText("FINAL");
+        break;
+    case kSceneTypeDuel:
+        second->Get("TOTALHR", true)->AsText()->SetText("TOTAL STRIKES");
+        second->Get("LONGEST", true)->AsText()->SetText("TOTAL STRIKEOUTS");
+        second->Get("TOTALDISTANCE", true)->AsText()->SetTextId(11072);
+        break;
+    }
+    if (!gameOver) {
+        cFETextList* firstResult = first->Get("WIN/LOS", true)->AsTextList();
+        cFETextList* secondResult = second->Get("WIN/LOS", true)->AsTextList();
+        firstResult->SetText("");
+        secondResult->SetText("");
+    }
+}
+
+// The player's name and score, and once the game is over whether the player won.
+void ShowShowdownPlayer(cTPScene* scene, cFEGroup* group, int gameOver) {
+    cPlayer* player;
+    if (scene->mBackend->mSettings->GetSceneType() == kSceneTypePitcherShowdown)
+        player = scene->GetPlayer(kSlotPitcher);
+    else
+        player = scene->GetCurrentBatter();
+    ShowPlayerName(player, group, "NAME", false);
+    char text[100] = "";
+    sprintf(text, "%04d", player->Get(PLAYERATTRIB_PHOTO));
+    group->Get("SH1", true)->AsShape()->SetVisible(false);
+    cShowdownScore* score = cOverlayManager::sManager->GetShowdownScore(scene);
+    ShowNumber(score->mHomeRuns, group, "TOTALHRNUM");
+    ShowNumber(score->mLongest, group, "LONGESTNUM");
+    ShowNumber(score->mShownDistance, group, "TDISTANCENUM");
+    if (gameOver) {
+        group->Get("WIN/LOS", true)->AsTextList()->SetVisible(true);
+        bool won = cOverlayManager::sManager->IsWinner(scene);
+        group->Get("WIN/LOS", true)->AsTextList()->SetIndex(!won);
     }
 }
 
@@ -441,6 +693,24 @@ void SetShowdownDifficulty(eSceneType sceneType, int player, int difficulty) {
         }
         break;
     }
+}
+
+// The batting and the pitching minigame, the two of the showdown, and free play for the rest.
+void ShowModeName(cFEText* text) {
+    eSceneType sceneType = GetSceneType();
+    int textId = 3004;
+    switch (sceneType) {
+    case kSceneTypeHomeRunShowdown:
+        textId = 16761;
+        break;
+    case kSceneTypePitchingMinigame:
+        textId = cOverlayManager::sManager->AsPMG()->GetHandler()->mTimed == 1 ? 23626 : 281;
+        break;
+    case kSceneTypeBattingMinigame:
+        textId = 23627;
+        break;
+    }
+    text->SetTextId(textId);
 }
 
 // The number with its limit, and a bar as high as its share of it. y is where a full bar starts.

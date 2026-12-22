@@ -7,7 +7,8 @@
 #include "common/database/gamesettings.h"
 #include "common/frontend/screens/fesmartoptions.h"
 
-class cInGameTeam;
+class cFETextList;
+class cGameSettings;
 
 // The situation that a game of the scenario mode starts from: the inning, the score, the count
 // and the players who are on the field. The player can also have one made up.
@@ -25,6 +26,9 @@ public:
     virtual void OnRowChanged(int row);
 
 private:
+    void ShowPossible(cFETextList* text, int possible);
+    void PickStamina(cGameSettings* settings);
+    void ShowWarning(int textId);
     static void OnWarningRead(int choice, cFEMenuScreen* screen);
     void CloseWarning();
 

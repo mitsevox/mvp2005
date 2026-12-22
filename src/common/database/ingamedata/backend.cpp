@@ -1563,7 +1563,8 @@ cInGameData::cInGameData() : mState(0), mWinningPitcherID(0), mLosingPitcherID(0
 // Sets the defaults and makes the log of plays.
 cGameConditions::cGameConditions()
     : mPitchLog(0), mAttendance(1.0f), mFanInterest(0), mVisitorStrength(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
-      mPark(0x38), mClimate(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(kTradeDeadline), mTimeOfDay(0),
+      mPark(0x38), mClimate(4), mWindSpeed(0x1F), mWindDirection(0x10), mUnk38(0), mDate(kTradeDeadline),
+      mTimeOfDay(0),
       mLevel(4), mSeasonGame(-1), mUnk8C(0), mUnk90(0.0f), mUnk94(0.0f), mUnk98(0.0f), mUnk9C(0.0f)
 {
     mShortGame = 0;
@@ -1582,10 +1583,10 @@ void cGameConditions::Reset()
 {
     mStadium = 9;
     mPark = GetStadiumBallpark(mStadium);
-    mUnk30 = 10;
+    mWindSpeed = 10;
     mClimate = 0;
     mTimeOfDay = 0;
-    mUnk34 = 0;
+    mWindDirection = 0;
     PackedCalendarDate date(kTradeDeadline.day, kTradeDeadline.month, 2005);
     mShortGame = 0;
     mDate = date;

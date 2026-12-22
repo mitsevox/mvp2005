@@ -12,8 +12,6 @@
 #include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "common/frontend/ondemandmanager.h"
 
-extern "C" void fn_8011989C(cFEGroup* group, int sceneType, int gameOver);
-
 // Whether the game is over is found out when the screen comes up.
 cFEIGPauseInfo::cFEIGPauseInfo(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
@@ -99,8 +97,8 @@ void cFEIGPauseInfo::ShowShowdown(cFEGroup* group) {
     if (group) {
         cOnDemandManager::Get()->SetFileLimit(2);
         int gameOver = GetSceneAt(0)->mBackend->mGameOver;
-        fn_8011989C(group->Get("MINI", true)->AsGroup(),
-                    GetSceneAt(0)->mBackend->mSettings->GetSceneType(), gameOver);
+        ShowShowdownPlayers(group->Get("MINI", true)->AsGroup(),
+                            GetSceneAt(0)->mBackend->mSettings->GetSceneType(), gameOver);
     }
 }
 

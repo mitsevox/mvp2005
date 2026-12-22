@@ -36,7 +36,6 @@ struct PlayerChant
 
 enum
 {
-    NUM_BALLPARKS = 56,
     NUM_PLAYER_CHANTS = 68
 };
 

@@ -11,12 +11,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
-
-extern "C" {
-// Shows the statistics of a player, and hides them.
-void fn_80123858(cFEGroup* panel, unsigned int player, int unk);
-void fn_801240C0(cFEGroup* panel);
-}
+#include "common/frontend/screens/febatpitchstats.h"
 
 // The button that this screen has beside those of the list.
 enum eEditDeletePlayerCommand { EDIT_DELETE_PLAYER_DELETE = PLAYER_GRID_NUM_COMMANDS };
@@ -29,7 +24,7 @@ cFEEditDeletePlayer::cFEEditDeletePlayer(const char* name, bool visible, bool en
 // Takes the screen with the statistics, too.
 void cFEEditDeletePlayer::Init() {
     cFEPlayerGridScreen::Init();
-    mStats = cFEManager::Get()->GetScreen("BATPITCHSTATS");
+    mStats = (cFEBatPitchStats*)cFEManager::Get()->GetScreen("BATPITCHSTATS");
 }
 
 // Puts the title up. The player that was edited last is looked up, but the first row is selected
@@ -113,9 +108,9 @@ void cFEEditDeletePlayer::OnNavBar(int command, int pad) {
 void cFEEditDeletePlayer::OnPlayerSelected() {
     if (mGrid->GetRowCount() > 0) {
         unsigned int player = GetSelectedPlayer();
-        fn_80123858(mStats, player, 1);
+        mStats->ShowCareer(player, 1);
     } else {
-        fn_801240C0(mStats);
+        mStats->Hide();
     }
 }
 
