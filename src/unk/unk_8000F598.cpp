@@ -8,6 +8,10 @@
 #include "unk/speechstate.cpp"
 #include "unk/audio.cpp"
 #include "unk/sndmixer.cpp"
+#include "unk/crowdplayer.cpp"
+#include "unk/crowddatabase.cpp"
+#include "unk/crowdsounds.cpp"
+#include "unk/ambientmixer.cpp"
 #include "unk/soundbank.cpp"
 #include "unk/speechparms.cpp"
 

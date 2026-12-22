@@ -63,6 +63,8 @@ public:
     bool IsBehind();
     // Counts another recorded frame.
     void AdvanceFrame();
+    // The time of the newest frame, in seconds from the first.
+    float GetLastFrameTime() const { return mLastFrame * (1.0f / 60.0f); }
 
     cPresentationView* mLayers[kLayerCount]; // 0x030 the layers, back to front
     unsigned int mLastFrame;     // 0x048 the highest frame reached

@@ -1023,8 +1023,8 @@ int PositionToBit(int position)
     return 0;
 }
 
-// Always the first recording.
-int Unk80044820()
+// The recordings of a side's names. There is only one set.
+int Unk80044820(int side)
 {
     return 1;
 }
