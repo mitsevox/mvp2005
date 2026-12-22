@@ -247,7 +247,7 @@ void cStadiumScoreboard::RefreshInningDisplay()
 }
 
 // Asset keys in stadium selection order, including the separately indexed night variants.
-static const char* gStadiumAssetNames[] = {
+const char* gStadiumAssetNames[NUM_STADIUM_ASSETS] = {
     "arliday", "bankday", "bushday", "comeday", "usceday", "coorday",
     "crosday", "dodgday", "anahday", "fenwday", "forbday", "gabaday",
     "grifday", "jacoday", "kaufday", "millday", "minuday", "netwday",

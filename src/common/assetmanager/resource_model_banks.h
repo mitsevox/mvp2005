@@ -4,10 +4,34 @@
 #include "common/assetmanager/assetmanager_io.h"
 #include "unk/native_render_resources.h"
 
+class RenderModelSnapshot;
+struct SHAPEFILE;
+
+extern "C" void fn_80305C30(RenderModelSnapshot* model, SHAPEFILE* shapes, int memoryClass, int);
+extern "C" void fn_80305C88(RenderModelSnapshot* model, int);
+
 // Retains the model, group bindings and variable ranges copied to a render instance.
 class RenderModelSnapshot {
 public:
     virtual ~RenderModelSnapshot();
+
+    // Loads a model, with the textures in shapes when there are any.
+    void Load(ResourceLoaderHandle* handle, const char* path, SHAPEFILE* shapes, int memoryClass);
+    void SetModel(EAGL::Model* model)
+    {
+        mModel = 0;
+        mGroupSlots.Reset();
+        mModel = model;
+        if (mModel) {
+            mFirst0 = mModel->GetVariableTable().find_first("IrradLight::IrradBlock");
+            mEnd0 = mModel->GetVariableTable().find_end("IrradLight::IrradBlock");
+            mFirst1 = mModel->GetVariableTable().find_first("Light");
+            mEnd1 = mModel->GetVariableTable().find_end("Light");
+            mFirst2 = mModel->GetVariableTable().find_first("ComputationIndex");
+            mEnd2 = mModel->GetVariableTable().find_end("ComputationIndex");
+            fn_80305C88(this, 0);
+        }
+    }
 
     RenderModelGroupSlots* GetGroupSlots() { return &mGroupSlots; }
 

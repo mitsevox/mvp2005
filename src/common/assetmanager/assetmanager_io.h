@@ -11,6 +11,7 @@ struct ResourceModelVisibility;
 namespace EAGL {
 class DynamicLoader;
 class Model;
+class TAR;
 }
 
 namespace EAGLAnim {
@@ -47,7 +48,7 @@ struct ResourceLoadGroup {
     int id;
     int stamp;
     int count;
-    int entries[7];
+    EAGL::TAR* entries[7];
     char* buffer;
     char path[12];
 };
@@ -91,12 +92,15 @@ class ResourceRegistryEntry {
 public:
     ResourceRegistryEntry();
     ~ResourceRegistryEntry();
+    void SetName(const char* name);
+    void SetLoaderRecord(ResourceLoaderRecord* record) { mLoaderRecord = record; }
+    void SetHandle(int part, EAGLAnim::AnimMemoryMap* handle) { mHandles[part] = handle; }
+    void SetDuration(float duration) { mDuration = duration; }
 
 private:
     friend class cAssetManager;
 
-    EAGLAnim::AnimMemoryMap* mAnimationHandle;
-    EAGLAnim::AnimMemoryMap* mAuxiliaryHandle;
+    EAGLAnim::AnimMemoryMap* mHandles[2]; // The two parts of the animation.
     ResourceLoaderRecord* mLoaderRecord;
     float mDuration;
     int mReferenceCount;
@@ -118,10 +122,12 @@ public:
     const char* GetName() const { return mName; }
 
 private:
+    friend class cAssetManager;
+
     EAGL::DynamicLoader* mLoader;
     void* mData;
     void* mRelocations;
-    int mUnknown0C; // The constructor clears this word.
+    int mAnimationCount;
     int mReferenceCount;
     int mReleasePending;
     char mName[12];
