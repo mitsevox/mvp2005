@@ -35,6 +35,8 @@ public:
     void Reset();
     void AttachToPlayer(cPlayer* player);
     virtual void SetModelNoPose(int noPose);
+    // Called by the player who holds it while they are drawn.
+    virtual void Draw();
     void SetBatKind(int kind);
     const COORD4* GetPlacementPoint();
     const COORD4* GetHandlePoint();
@@ -50,7 +52,8 @@ public:
     virtual void ClearTrack(int track);
     virtual int SavePose(unsigned int** stream);
 
-    char mPad36C[0xC];          // 0x36C unmodeled bat fields
+    cPlayer* mUnk36C;           // 0x36C compared with a player who may hold the bat
+    char mPad370[0x8];          // 0x370 unmodeled bat fields
     cPlayer* mPlayer;          // 0x378 holder, or 0 when detached
     int mBatKind;               // 0x37C selects local geometry and contact radii
     int mUnk380;                // 0x380 word saved with the bat pose

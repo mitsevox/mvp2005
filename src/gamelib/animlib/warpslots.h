@@ -25,7 +25,7 @@ private:
         char mPad08[0x0C]; // Ownership payload following the stored key.
     };
 
-    char mPad10[0x0C]; // Unrecovered state before the slot banks.
+    char mPad18[0x04]; // Unrecovered state before the slot banks.
     Slot mSlots[kSlotCount];
     Slot mAlternateSlots[kSlotCount];
     char mPad274[0x2C]; // The rest of the 0x2A0 bytes that the asset manager allocates.

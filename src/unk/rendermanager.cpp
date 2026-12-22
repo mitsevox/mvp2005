@@ -56,8 +56,8 @@ extern GXRenderModeObj GXNtsc480Prog;
 extern GXRenderModeObj GXNtsc480IntDf;
 
 // Whether the players' states are written on the screen, and how far down the next line goes.
-extern int lbl_8061D46C;
-extern float lbl_8061D470;
+extern int gDisplayLodStats;
+extern float gLodStatsY;
 // The picture's number since the game started.
 extern int lbl_8061E9F4;
 // Set in the debug menu to stop waiting for the television's refresh, and what was last applied.
@@ -485,8 +485,8 @@ int cRenderManager::GetDepthWrites()
 void cRenderManager::BeginPicture(int mode)
 {
     if (mode == 3) {
-        if (lbl_8061D46C)
-            lbl_8061D470 = 0.1f;
+        if (gDisplayLodStats)
+            gLodStatsY = 0.1f;
         mpTargets->mpContext->BeginFrame();
     }
 }

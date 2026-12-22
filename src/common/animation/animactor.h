@@ -69,7 +69,7 @@ public:
     virtual void ClearTrack(int track) {}
     virtual void Update() = 0;
     virtual void ClientSlot13() {}
-    virtual void ClientSlot14() {}
+    virtual void PrepareModel(int track) {}
     virtual void SetOwner(void* owner) { mOwner = owner; }
     virtual void CopyTrack(int track) {}
 
@@ -139,6 +139,12 @@ extern "C" cNodeListEntry* fn_802A6458(cNodeList* list, void* client, int priori
 class cActorModelPart {
 public:
     virtual ~cActorModelPart();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5();
+    // Draws the part's model. The second argument is not used by the player's parts.
+    virtual void Draw(const MATRIX4& transform, int unused);
     int GetId() const { return mId; }
 
 private:
@@ -185,7 +191,7 @@ struct cAnimTrack {
     unsigned int mMode : 3;     //      the from stream's mode
     int mFlag : 1;              //      a player in it is left-handed
     float mWeight;              // 0x10 how far from mFrom to mTo, 0 to 1
-    int mFrame;                 // 0x14 the from stream's frame, -1 when empty
+    int mFrame;                 // 0x14 the from stream's frame or a player's slot, -1 if empty
     const unsigned int* mFrom;  // 0x18
     const unsigned int* mTo;    // 0x1C
 };
@@ -240,10 +246,10 @@ public:
     char mPad26C[0x14];        // 0x26C unknown: not read by matched code
     cSceneObject mObject280;   // 0x280 unknown use: Init resets it
     int mInt31C;               // 0x31C unknown: not read by matched code
-    COORD3 mVec320;            // 0x320 unknown use: Init zeroes it
-    COORD3 mVec32C;            // 0x32C unknown use: Init zeroes it
-    COORD3 mVec338;            // 0x338 unknown use: Init zeroes it
-    COORD3 mVec344;            // 0x344 unknown use: Init zeroes it
+    COORD3 mVec320;            // 0x320 a vector for the animations: x and z are recorded
+    COORD3 mVec32C;            // 0x32C another: y is recorded
+    COORD3 mVec338;            // 0x338 mVec320 as last shown
+    COORD3 mVec344;            // 0x344 mVec32C as last shown
     float mFloat350;           // 0x350 unknown use: Init zeroes it
     int mFrame;                // 0x354 saved as the pose header's frame
     char mPad358[0x8];         // 0x358 unknown: not read by matched code

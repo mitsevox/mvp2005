@@ -11,6 +11,8 @@
 namespace EAGL {
 class TAR;
 }
+class cActorRenderClient;
+class cPresentationView;
 
 // Shared render clients. In progress: the allocations establish their full extents.
 class cSharedRenderClient : public cAnimClient {
@@ -93,6 +95,9 @@ public:
 
     // The ballpark's record.
     static cBeastLight* Get();
+    // Lights a player's body and head for the area of the ballpark they stand in.
+    void LightPlayer(cActorRenderClient* body, cActorRenderClient* head, int area, int isRight,
+                     cPresentationView* view, int track, int unused, float amount);
 
 private:
     char mPad04[0xC00]; // Unrecovered light record.

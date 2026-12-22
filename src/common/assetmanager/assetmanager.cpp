@@ -56,7 +56,7 @@ extern int lbl_8061E9FC;
 
 // The game is one of the home run showdowns, or one of the pitcher showdowns.
 extern int lbl_8061B930;
-extern int lbl_8061B92C;
+extern int gIsPitcherShowdown;
 
 // The number of the hips in the skeleton.
 extern signed char lbl_806EF9C7;
@@ -328,7 +328,7 @@ void SetTextureDetail(EAGL::DynamicLoader* loader, int, float bias)
     while (loader->GetNextSymbol(EAGL::DynamicLoader::TARType, index, symbol)) {
         const char* name = strchr(strchr(symbol.name, '=') + 1, '=') + 1;
         ((EAGL::TAR*)symbol.data)->SetMIPMAPLODBias(bias);
-        if (!lbl_8061B930 && !lbl_8061B92C) {
+        if (!lbl_8061B930 && !gIsPitcherShowdown) {
             if (strncmp(name, "gra", 3) == 0 || strncmp(name, "uni", 3) == 0) {
             }
         }

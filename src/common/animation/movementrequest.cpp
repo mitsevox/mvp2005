@@ -227,7 +227,7 @@ void cMovementRequest::WatchBall(cTPScene* scene, cPlayer* player, int options)
 {
     if (scene->mMode == 1)
         return;
-    if (player->Unk8024D4C0())
+    if (player->IsWarmingUp())
         return;
     int calling = scene->mUnk700->mUmpireAI->IsBallCallTimerRunning();
     int moving = scene->mBall->Unk8018AD2C();

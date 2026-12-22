@@ -1340,7 +1340,7 @@ void cPitcherAIState::MissTarget(cPitcherAIUnk38::PitchEntry* entry)
 
         cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
         if (mScene->mMode == 8) {
-            float scale = pitcher->BlendTuningValues(0.2f, 1.0f, 45);
+            float scale = pitcher->BlendTuningValues(45, 0.2f, 1.0f);
             primaryMovement *= scale;
             secondaryMovement *= scale;
         } else {
@@ -1350,10 +1350,10 @@ void cPitcherAIState::MissTarget(cPitcherAIUnk38::PitchEntry* entry)
             float tuning = 1.0f;
             if (pitcher && !pitcher->HasNoController()) {
                 const float extras[4] = {0.0f, 0.0f, 0.27f, 0.45f};
-                tuning = pitcher->BlendTuningValues(1.9f, 0.1f, 5);
+                tuning = pitcher->BlendTuningValues(5, 1.9f, 0.1f);
                 tuning += extras[pitcher->GetDifficulty()];
             } else {
-                tuning = pitcher->BlendTuningValues(1.9f, 0.1f, 6);
+                tuning = pitcher->BlendTuningValues(6, 1.9f, 0.1f);
             }
             primaryMovement *= tuning;
             secondaryMovement *= tuning;

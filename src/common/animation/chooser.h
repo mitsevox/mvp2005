@@ -156,6 +156,14 @@ public:
         int mInUse;             // 0x84 zero for an empty slot
     };
 
+    // The animations mixed into a pose, up to eight. In progress: what a part holds is unknown.
+    struct Mix {
+        int mCount;             // 0x00
+        char mParts[8][0x68];   // 0x04
+    };
+
+    // Whether any animation is playing, so that there is a pose to show.
+    bool IsPlaying() const { return mShownMix.mCount != 0; }
     // How the current animation is being played.
     Playback GetPlayback() { return mSlots[mSlot].mPlayback; }
 
@@ -172,12 +180,15 @@ public:
 
     char mPad0C[4];             // 0x00C through 0x00F unknown
     Slot mSlots[3];             // 0x010 the current animation and the ones it blends from
-    char mPad1A8[0x688];        // 0x1A8 through 0x82F unknown
+    Mix mMix;                   // 0x1A8 as the player is now
+    Mix mShownMix;              // 0x4EC as last shown
     int mAnimationCode;        // 0x830 code used when there is no chooser target
     char mPad834[4];            // 0x834 through 0x837 unknown
     unsigned int mKindId;       // 0x838 compared with batter kind IDs
     unsigned int mUnk83C;       // 0x83C the animation last played over the current one
-    char mPad840[0x21];         // 0x840 through 0x860 unknown
+    char mPad840[0x1C];         // 0x840 through 0x85B unknown
+    int mUnk85C;                // 0x85C cleared before each update of the player
+    char mUnk860;               // 0x860 unknown
     signed char mSlot;          // 0x861 the slot of the current animation
     char mPad862[0x1E];         // 0x862 through 0x87F unknown
     cTPScene* mScene;           // 0x880
