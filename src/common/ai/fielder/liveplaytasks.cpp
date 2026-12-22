@@ -207,10 +207,10 @@ int BaseFielderAssignments::FindLastAssignedBase(int slot)
     return last;
 }
 
-// A fresh candidate has no fielder or catch point and starts with the default score.
-void cCatchCandidates::Candidate::Reset()
+// An empty candidate has no base, runner or point, and 99 in mUnk8.
+void cOutCandidates::Candidate::Reset()
 {
-    mFielderSlot = -1;
+    mBase = -1;
     mUnk4 = 0;
     mUnk8 = 99.0f;
     mUnkC = 0;
@@ -218,13 +218,13 @@ void cCatchCandidates::Candidate::Reset()
     mUnk14 = 0;
     mUnk18 = 0;
     mUnk1C = 0;
-    mFielder = 0;
+    mRunner = 0;
     mUnk28 = -1;
-    mCatchPoint = gNoCoords;
+    mPoint = gNoCoords;
 }
 
 // Discards the previous selection and restores the defaults for a new play.
-void cCatchCandidates::Reset()
+void cOutCandidates::Reset()
 {
     ResetSelection();
     float initialValue = -99.0f;
@@ -232,8 +232,8 @@ void cCatchCandidates::Reset()
     mUnk0 = initialValue;
 }
 
-// Leaves the candidate list empty and its saved slot unassigned.
-void cCatchCandidates::ResetSelection()
+// Empties the list of candidates and forgets which update chose them.
+void cOutCandidates::ResetSelection()
 {
     mCount = 0;
     mCurrent = 0;
@@ -246,73 +246,73 @@ void cCatchCandidates::ResetSelection()
     mUnkC4.Clear();
 }
 
-// Clears the per-candidate result used when reconsidering a catch.
-void cCatchCandidates::ClearUnk20()
+// Clears mUnk20 of every candidate.
+void cOutCandidates::ClearUnk20()
 {
     Candidate* entry = mEntries;
     for (int i = 0; i < 3; i++, entry++)
         entry->mUnk20 = 0;
 }
 
-// Returns the player assigned to the current catch candidate.
-cPlayer* cCatchCandidates::GetFielder()
+// The runner of the current candidate, or 0.
+cPlayer* cOutCandidates::GetRunner()
 {
-    return mEntries[mCurrent].mFielder;
+    return mEntries[mCurrent].mRunner;
 }
 
-// Returns the current candidate's catch point in field coordinates.
-COORD3 cCatchCandidates::GetCatchPoint()
+// The point of the current candidate, in field coordinates.
+COORD3 cOutCandidates::GetPoint()
 {
-    return mEntries[mCurrent].mCatchPoint;
+    return mEntries[mCurrent].mPoint;
 }
 
-// Returns the fielder slot selected by the current candidate.
-int cCatchCandidates::GetFielderSlot()
+// The base where the fielders may get the current candidate, or -1.
+int cOutCandidates::GetBase()
 {
-    return mEntries[mCurrent].mFielderSlot;
+    return mEntries[mCurrent].mBase;
 }
 
-// Returns the next fielder slot without advancing the current choice, or -1 at the end.
-int cCatchCandidates::GetNextFielderSlot()
+// The base of the candidate after the current one, or -1 at the end.
+int cOutCandidates::GetNextBase()
 {
     int next = mCurrent + 1;
     if (next < mCount)
-        return mEntries[next].mFielderSlot;
+        return mEntries[next].mBase;
     return -1;
 }
 
-// Returns the category tested when selecting a fielding task.
-int cCatchCandidates::GetUnk4()
+// The kind of out of the current candidate.
+int cOutCandidates::GetUnk4()
 {
     return mEntries[mCurrent].mUnk4;
 }
 
-// Returns one of the candidate results used to choose a fielding task.
-int cCatchCandidates::GetUnk10()
+// mUnk10 of the current candidate, one of the results that decide the fielder's task.
+int cOutCandidates::GetUnk10()
 {
     return mEntries[mCurrent].mUnk10;
 }
 
-// Returns the candidate value compared against the fielding threshold.
-float cCatchCandidates::GetUnk8()
+// mUnk8 of the current candidate, which is compared with a number of seconds.
+float cOutCandidates::GetUnk8()
 {
     return mEntries[mCurrent].mUnk8;
 }
 
 // Returns the result tested before choosing the first of two fielding paths.
-int cCatchCandidates::GetUnk18()
+int cOutCandidates::GetUnk18()
 {
     return mEntries[mCurrent].mUnk18;
 }
 
 // Returns the result tested before choosing the fallback fielding path.
-int cCatchCandidates::GetUnk1C()
+int cOutCandidates::GetUnk1C()
 {
     return mEntries[mCurrent].mUnk1C;
 }
 
-// Returns the result cleared when the catch is reconsidered.
-int cCatchCandidates::GetUnk20()
+// mUnk20 of the current candidate.
+int cOutCandidates::GetUnk20()
 {
     return mEntries[mCurrent].mUnk20;
 }
@@ -503,7 +503,7 @@ void LivePlaySituation::Reset()
     mUnk5EC.Reset();
     mUnk654.Clear();
     mUnk44 = 0;
-    mCatchCandidates.Reset();
+    mOutCandidates.Reset();
     mUnk5FC.Clear();
     mAdditional.mSlot = -1;
     mTracked.mTrackedSlot = -1;
@@ -2026,7 +2026,8 @@ void cLivePlayAI::UpdateTask17(int slot, FielderTaskRecord* record)
         ClearBothBaseAssignments(slot);
         ClearTrackedFielderSlot(slot);
         ClearSelectedTasks(1, 1);
-        if (mSituation.mUnk20 && slot == INFIELD_PITCHER && mSituation.mSelectedFielderSlot == 1)
+        if (mSituation.mUnk20 && slot == INFIELD_PITCHER
+            && mSituation.mSelectedFielderSlot == INFIELD_CATCHER)
             QueueWatchTask(1.2f, 2, 3);
         QueueBaseCoverTask(base, 1);
         return;
@@ -2114,7 +2115,7 @@ void cLivePlayAI::UpdateTask18(int slot, FielderTaskRecord* record)
         return;
     }
     int next;
-    if (ball->mAction != 3 || ball->mReceiver != fielder)
+    if (ball->mAction != BALL_THROWN || ball->mReceiver != fielder)
         next = -1;
     if (base != -1) {
         SelectTaskFielder(slot);
@@ -2178,7 +2179,7 @@ void cLivePlayAI::UpdateTask19(int slot, FielderTaskRecord* record)
         QueueTask36(&here, BASE_HOME, 3, 3);
         return;
     }
-    if (ball->mAction == 3 && ball->mReceiver != fielder) {
+    if (ball->mAction == BALL_THROWN && ball->mReceiver != fielder) {
         SelectTaskFielder(slot);
         if (mSituation.mBaseAssignments90.GetSlot(BASE_HOME) == ball->mReceiver->mInt460) {
             if (IsUserFielding() == 1 && ball->mReceiver->mInt460 == INFIELD_CATCHER) {
@@ -2399,7 +2400,7 @@ void cLivePlayAI::UpdateTask33(int slot, FielderTaskRecord* record)
     task.mRemainingTime += 1.0f;
     if ((int)task.mRemainingTime % 3 == 0) {
         Unk802099F8(0);
-        ChooseCatch(0, 0);
+        ChooseOut(0, 0);
         cPlayer* runner = 0;
         if (!ShouldLookRunnerBack(&runner) || task.mRemainingTime >= limit) {
             mSituation.mUnk6C = 1;
@@ -2454,30 +2455,30 @@ void cLivePlayAI::UpdateTask34(int slot, FielderTaskRecord* record)
     if (task.mRemainingTime >= 3.0f) {
         int play = mScene->mUnk700->mRunnerAI->mUnkC;
         if (HasRunnerForTest(3) == 1) {
-            mSituation.mCatchCandidates.mUnkB4 = mSituation.mUnk34 = 0;
+            mSituation.mOutCandidates.mUnkB4 = mSituation.mUnk34 = 0;
             play = 0;
         }
         task.mRemainingTime = 0.0f;
         Unk802099F8(0);
-        ChooseCatch(0, 0);
-        int base = mSituation.mCatchCandidates.GetFielderSlot();
-        if (play == 1 || mSituation.mCatchCandidates.mUnkB4 == 1) {
+        ChooseOut(0, 0);
+        int base = mSituation.mOutCandidates.GetBase();
+        if (play == 1 || mSituation.mOutCandidates.mUnkB4 == 1) {
             ClearTrackedFielderSlot(slot);
             fn_801F1260(this, slot);
         } else {
             bool start = false;
-            if (base != -1 && mSituation.mCatchCandidates.mUnkB8 == 0
+            if (base != -1 && mSituation.mOutCandidates.mUnkB8 == 0
                 && mSituation.mRunnerSelection.mUnk8 == 1)
                 start = true;
             float limit = 0.5f;
-            if (mSituation.mUnk68 == 3 && mSituation.mCatchCandidates.GetFielderSlot() == 3) {
+            if (mSituation.mUnk68 == 3 && mSituation.mOutCandidates.GetBase() == BASE_HOME) {
                 limit += 0.3f;
                 if (mSituation.mRunnerSelection.mUnk18 == 1)
                     start = true;
             }
             if (task.mUnk4 == 31
-                && task.mTargetPlayer != mSituation.mCatchCandidates.GetFielder()
-                && mSituation.mCatchCandidates.GetUnk8() > limit)
+                && task.mTargetPlayer != mSituation.mOutCandidates.GetRunner()
+                && mSituation.mOutCandidates.GetUnk8() > limit)
                 start = false;
             if (start == 1) {
                 AssignBaseCovers(1);
@@ -2488,7 +2489,7 @@ void cLivePlayAI::UpdateTask34(int slot, FielderTaskRecord* record)
 }
 
 // Task 37 stands still for a while. The fielder faces the ball. When they have it they get a new job
-// once the task's time is up, or at once when the catch candidates' mUnkB8 is 0.
+// once the task's time is up, or at once when the out candidates' mUnkB8 is 0.
 void cLivePlayAI::UpdateTask37(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -2498,7 +2499,7 @@ void cLivePlayAI::UpdateTask37(int slot, FielderTaskRecord* record)
         task.mUnkA4 = 0;
     if (ball->mAttachedPlayer == fielder) {
         task.mRemainingTime -= 1.0f / 60.0f;
-        if (task.mRemainingTime <= 0.0f || mSituation.mCatchCandidates.GetUnkB8() == 0)
+        if (task.mRemainingTime <= 0.0f || mSituation.mOutCandidates.GetUnkB8() == 0)
             RefreshFielderAssignments(slot, 0);
     } else {
         task.mUnk94 = 1;
@@ -3247,7 +3248,7 @@ void cLivePlayAI::UpdateTask15(int slot, FielderTaskRecord* record)
     task.mRemainingTime += 1.0f / 60.0f;
     mSituation.mUnk0 = 7;
     if (HasRunnerForTest(3) == 1) {
-        mSituation.mCatchCandidates.ClearUnkB4();
+        mSituation.mOutCandidates.ClearUnkB4();
         AssignBaseCovers(1);
         RefreshFielderAssignments(slot, 0);
     }
@@ -3441,7 +3442,7 @@ void cLivePlayAI::UpdateFielderOnBall()
         }
     }
     if ((!IsUserFielding() || IsSceneOptionMode2() == 1) && mBall->mAttachedPlayer == 0
-        && mBall->mAction == 1 && mSituation.mSelectedFielderSlot != -1) {
+        && mBall->mAction == BALL_HIT && mSituation.mSelectedFielderSlot != -1) {
         FielderTaskList& tasks = GetTasks(mSituation.mSelectedFielderSlot)->mList;
         bool catching = false;
         FielderTask* task = 0;
@@ -3877,7 +3878,7 @@ void cLivePlayAI::UpdateTask43(int slot, FielderTaskRecord* record)
         task.mUnk10 = 10;
         task.mUnk38 = Flatten(fielder->mPosition);
         task.mUnk8C = 0.0f;
-        int next = mSituation.mCatchCandidates.GetFielderSlot();
+        int next = mSituation.mOutCandidates.GetBase();
         COORD3 point = gNoCoords;
         if (next == -1)
             point = kMoundPosition;

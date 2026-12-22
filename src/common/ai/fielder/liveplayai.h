@@ -86,7 +86,7 @@ public:
     int FindStealBase();
     int FindLeadingRunnerBase(int* occupied);
     int ChooseMode3Action();
-    void ChooseCatch(int, int again);
+    void ChooseOut(int, int again);
 };
 
 // Where a fielder goes for a job at a base. The name is ours. In progress: the last three members'

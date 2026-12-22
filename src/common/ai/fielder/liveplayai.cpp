@@ -525,11 +525,11 @@ void cLivePlayAI::UpdateTasks(cFielderCommandSet* commands)
     UpdatePlayTimeLimit();
     UpdateFielderOnBall();
     const float interval = 29.0f / 60.0f;
-    float last = mSituation.mCatchCandidates.mUnk0;
+    float last = mSituation.mOutCandidates.mUnk0;
     if (last + interval < now && last > 0.0f) {
         UpdateRunnerWatches();
         FinishRunnerWatches();
-        mSituation.mCatchCandidates.SetUnk0(mScene->GetFrameTime());
+        mSituation.mOutCandidates.SetUnk0(mScene->GetFrameTime());
     }
     if (IsUserFielding() == 1)
         mBaseControls.ClearReleasedBaseControl();
@@ -556,7 +556,7 @@ void cLivePlayAI::UpdateTasks(cFielderCommandSet* commands)
             const float far = 84.0f * 84.0f;
             if (distance > far || mSituation.mHurtKind == 1) {
                 mSituation.mUnk64 = 1;
-                if (ball->mAttachedPlayer == 0 && ball->mAction != 3)
+                if (ball->mAttachedPlayer == 0 && ball->mAction != BALL_THROWN)
                     ChaseLooseBall(it.GetPosition());
                 SelectTaskFielder(it.GetPosition());
                 ClearBothBaseAssignments(it.GetPosition());
@@ -1089,20 +1089,20 @@ bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
     BaseTaskRecord2C& record =
         mSituation.mRunnerSelection.mRunners[kSlotRunnerThird - kSlotBatter];
     if (record.mPlayer) {
-        if (record.mPlayer == mSituation.mCatchCandidates.GetFielder())
+        if (record.mPlayer == mSituation.mOutCandidates.GetRunner())
             return false;
         if (mScene->mBackend->mGame.mState->GetOuts() <= 1) {
-            if (mSituation.mCatchCandidates.GetUnk20() == 1)
+            if (mSituation.mOutCandidates.GetUnk20() == 1)
                 return false;
             if (mSituation.mRunnerSelection.mSavedRunners[kSlotRunnerThird - kSlotBatter].mUnk1C) {
-                cPlayer* runner = mSituation.mCatchCandidates.GetFielder();
+                cPlayer* runner = mSituation.mOutCandidates.GetRunner();
                 if (runner) {
                     cPlayerPart58C* state = runner;
                     if (state->GetForceBase(0) == -1)
                         return false;
                     if (runner->mSlot != kSlotBatter && state->mTagUpBase == -1)
                         return false;
-                    if (mSituation.mCatchCandidates.GetFielder()->mSlot != kSlotBatter
+                    if (mSituation.mOutCandidates.GetRunner()->mSlot != kSlotBatter
                         || record.mPlayer->mInt3C != 2) {
                         const float usual = 0.6f;
                         const float slow = 0.9f;
@@ -1110,7 +1110,7 @@ bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
                         float needed = usual;
                         if (Unk8026DC5C(holder, 0) == 1)
                             needed = slow;
-                        if (mSituation.mCatchCandidates.GetUnk8() >= needed) {
+                        if (mSituation.mOutCandidates.GetUnk8() >= needed) {
                             *selected = record.mPlayer;
                             return true;
                         }
@@ -1571,8 +1571,8 @@ bool cLivePlayAI::ShouldCancelThrow(cPlayer* fielder, FielderTask* task)
         if (task->mUnk20 == 5 && !HasRunnerForBaseTest(2, task->mTargetBase, 0))
             return true;
         if (IsAnimationCode33(fielder, 0) == 1
-            && !MatchesRunnerTest(4, mSituation.mCatchCandidates.GetFielder())
-            && mSituation.mCatchCandidates.GetFielder()->GetNearestBase(0) != task->mTargetBase)
+            && !MatchesRunnerTest(4, mSituation.mOutCandidates.GetRunner())
+            && mSituation.mOutCandidates.GetRunner()->GetNearestBase(0) != task->mTargetBase)
             return true;
     }
     return false;

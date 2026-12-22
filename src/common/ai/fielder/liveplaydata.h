@@ -450,7 +450,7 @@ struct LivePlaySituation {
     float mUnk8C;                 // 0x08C -99.0 on reset
     BaseFielderAssignments mBaseAssignments90; // 0x090 who covers each base
     BaseFielderAssignments mBaseAssignmentsA4; // 0x0A4 cleared on reassignment
-    cCatchCandidates mCatchCandidates; // 0x0B8 who may catch the ball
+    cOutCandidates mOutCandidates; // 0x0B8 the outs the fielders may go for
     TrackedFielderSlots mTracked;  // 0x188 who is on the ball
     AdditionalFielderSlot mAdditional; // 0x19C
     AssignmentOptionList mOptions; // 0x1A8 the options for the current play
