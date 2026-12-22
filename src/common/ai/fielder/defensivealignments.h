@@ -202,6 +202,8 @@ public:
     COORD3 GetBaseCoords(int base);
     COORD3 GetOffsetBaseCoords(int base, bool towardPrevious);
     COORD3 GetInsideBaseCoords(int base);
+    COORD3 GetCutoffSpot(int base, int slot, COORD3 point);
+    COORD3 GetTrailSpot(int base, int slot, COORD3 point);
     // The fixed spot for an infielder whose job is 2, or a worked-out one for other jobs.
     COORD3 GetJobSpot(int position, int job);
     // The fixed spot that replaces the alignment's in mode 2 when UsesFixedSpot says so.

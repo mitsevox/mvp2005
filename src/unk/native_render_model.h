@@ -2,17 +2,14 @@
 #define NATIVE_RENDER_MODEL_H
 
 #include "common/animation/animactor.h"
-#include "common/parsable.h"
-#include "eagl/irradiance.h"
 #include "gamelib/tunables.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
+#include "unk/beastlight.h"
 
 namespace EAGL {
 class TAR;
 }
-class cActorRenderClient;
-class cPresentationView;
 
 // The clients that draw flat shapes over the picture. In progress: the allocation establishes its
 // full extent.
@@ -44,55 +41,6 @@ private:
     int mTextCount;
     int mTextLengths[6];
     char mPad13C[0x2C]; // Queue buffers and other pool storage.
-};
-
-// Registry records. In progress: the allocation sizes establish their extents.
-class cBeastLight : public cTunables {
-public:
-    cBeastLight();
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-
-    // The ballpark's record.
-    static cBeastLight* Get();
-    // Lights a player's body and head for the area of the ballpark they stand in.
-    void LightPlayer(cActorRenderClient* body, cActorRenderClient* head, int area, int isRight,
-                     cPresentationView* view, int track, int unused, float amount);
-
-private:
-    char mPad04[0xC00]; // Unrecovered light record.
-
-public:
-    EAGL::Irradiance mIrradiance[4]; // 0xC04 the first lights a new scene
-
-private:
-    char mPadE84[0x2D8]; // Unrecovered light record.
-};
-
-// The light that reaches a surface from each direction, as the 30 coefficients that
-// Irradiance::InitByHarmonics takes. There is a set for the sky, for the stadium, for the ground and,
-// it seems, for particles. The text separates them with commas.
-class cIrradCoefficients : public cParsable {
-public:
-    cIrradCoefficients();
-    virtual ~cIrradCoefficients();
-    virtual void Parse(const char* text, int size);
-
-    float mValues[4][30];
-};
-
-class cBeastIrradBlock : public cTunables {
-public:
-    cBeastIrradBlock();
-    virtual ~cBeastIrradBlock();
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-
-    cIrradCoefficients mIrradCoefficients; // 0x04
 };
 
 // The names of the two viewport records the code asks for itself.

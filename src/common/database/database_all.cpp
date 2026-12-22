@@ -1,5 +1,9 @@
 // Comparison source for the database object. Member file boundaries are unresolved.
+#include "common/ai/general/fieldpoints.h"
+#include "common/ai/general/zeropoints.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/clamp.h"
+#include "common/database/databasecolumns.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databaselocale.h"
@@ -7,6 +11,8 @@
 #include "common/database/databasepairedrows.h"
 #include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/namelist.h"
+#include "common/deleteandclear.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
@@ -19,6 +25,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+
+// The object starts with the scorekeeper.
+#include "common/database/ingamedata/backend.cpp"
 
 extern cHashTable* lbl_80619300;
 extern unsigned int lbl_80619304;
@@ -716,9 +726,9 @@ int cDatabaseTableManager::ReadManagerIntByRow(int field, unsigned int row) cons
 // Returns zero until the payload table has a hash state.
 unsigned int cDatabaseTableManager::CountPayloadRows() const
 {
-    if (!fn_800A883C(&mPayloadTable))
+    if (!mPayloadTable.GetLookup())
         return 0;
-    return fn_800A883C(&mPayloadTable)->GetCount();
+    return mPayloadTable.GetLookup()->GetCount();
 }
 
 // Reads a key from the selected auxiliary index by row.
@@ -947,49 +957,49 @@ unsigned int cDatabaseTableManager::CountRows(int table) const
 // The selected table has no rows before its state exists.
 unsigned int cDatabaseTableManager::CountTable0Rows() const
 {
-    if (!fn_800A883C(&mTable0))
+    if (!mTable0.GetLookup())
         return 0;
-    return fn_800A883C(&mTable0)->GetCount();
+    return mTable0.GetLookup()->GetCount();
 }
 
 // The manager table has no rows before its state exists.
 unsigned int cDatabaseTableManager::CountManagerRows() const
 {
-    if (!fn_800A883C(&mManagerTable))
+    if (!mManagerTable.GetLookup())
         return 0;
-    return fn_800A883C(&mManagerTable)->GetCount();
+    return mManagerTable.GetLookup()->GetCount();
 }
 
 // The selected table has no rows before its state exists.
 unsigned int cDatabaseTableManager::CountTable1Rows() const
 {
-    if (!fn_800A883C(&mTable1))
+    if (!mTable1.GetLookup())
         return 0;
-    return fn_800A883C(&mTable1)->GetCount();
+    return mTable1.GetLookup()->GetCount();
 }
 
 // The selected table has no rows before its state exists.
 unsigned int cDatabaseTableManager::CountTable2Rows() const
 {
-    if (!fn_800A883C(&mTable2))
+    if (!mTable2.GetLookup())
         return 0;
-    return fn_800A883C(&mTable2)->GetCount();
+    return mTable2.GetLookup()->GetCount();
 }
 
 // The selected table has no rows before its state exists.
 unsigned int cDatabaseTableManager::CountTable3Rows() const
 {
-    if (!fn_800A883C(&mTable3))
+    if (!mTable3.GetLookup())
         return 0;
-    return fn_800A883C(&mTable3)->GetCount();
+    return mTable3.GetLookup()->GetCount();
 }
 
 // The selected table has no rows before its state exists.
 unsigned int cDatabaseTableManager::CountTable4Rows() const
 {
-    if (!fn_800A883C(&mTable4))
+    if (!mTable4.GetLookup())
         return 0;
-    return fn_800A883C(&mTable4)->GetCount();
+    return mTable4.GetLookup()->GetCount();
 }
 
 // Use the same table selector as CountRows.
@@ -1080,64 +1090,64 @@ unsigned int cDatabaseTableManager::GetTable4RowKey(int row) const
 // Reads the row count from the second descriptor for table 0.
 unsigned int cDatabaseTableManager::CountTable0SecondaryRows() const
 {
-    if (!fn_800A883C(&mTable0Storage))
+    if (!mTable0Storage.GetLookup())
         return 0;
-    return fn_800A883C(&mTable0Storage)->GetCount();
+    return mTable0Storage.GetLookup()->GetCount();
 }
 
 // Reads the row count from the second descriptor for table 1.
 unsigned int cDatabaseTableManager::CountTable1SecondaryRows() const
 {
-    if (!fn_800A883C(&mTable1Storage))
+    if (!mTable1Storage.GetLookup())
         return 0;
-    return fn_800A883C(&mTable1Storage)->GetCount();
+    return mTable1Storage.GetLookup()->GetCount();
 }
 
 // Reads the row count from the second descriptor for table 2.
 unsigned int cDatabaseTableManager::CountTable2SecondaryRows() const
 {
-    if (!fn_800A883C(&mTable2Storage))
+    if (!mTable2Storage.GetLookup())
         return 0;
-    return fn_800A883C(&mTable2Storage)->GetCount();
+    return mTable2Storage.GetLookup()->GetCount();
 }
 
 // Reads the row count from the second descriptor for table 3.
 unsigned int cDatabaseTableManager::CountTable3SecondaryRows() const
 {
-    if (!fn_800A883C(&mTable3Storage))
+    if (!mTable3Storage.GetLookup())
         return 0;
-    return fn_800A883C(&mTable3Storage)->GetCount();
+    return mTable3Storage.GetLookup()->GetCount();
 }
 
 // Reads the row count from the second descriptor for table 4.
 unsigned int cDatabaseTableManager::CountTable4SecondaryRows() const
 {
-    if (!fn_800A883C(&mTable4Storage))
+    if (!mTable4Storage.GetLookup())
         return 0;
-    return fn_800A883C(&mTable4Storage)->GetCount();
+    return mTable4Storage.GetLookup()->GetCount();
 }
 
 // An unloaded auxiliary table has zero rows.
 unsigned int cDatabaseTableManager::CountAuxiliaryTableRows() const
 {
-    if (!fn_800A883C(&mAuxiliaryTable))
+    if (!mAuxiliaryTable.GetLookup())
         return 0;
-    return fn_800A883C(&mAuxiliaryTable)->GetCount();
+    return mAuxiliaryTable.GetLookup()->GetCount();
 }
 
 // An unloaded extended table has zero rows.
 unsigned int cDatabaseTableManager::CountExtendedTableRows() const
 {
-    if (!fn_800A883C(&mExtendedTable))
+    if (!mExtendedTable.GetLookup())
         return 0;
-    return fn_800A883C(&mExtendedTable)->GetCount();
+    return mExtendedTable.GetLookup()->GetCount();
 }
 
 // Checks whether the key is present in the auxiliary table.
 bool cDatabaseTableManager::HasAuxiliaryKey(unsigned int key) const
 {
     int index;
-    if (fn_800A883C(&mAuxiliaryTable)->Find(index, key))
+    if (mAuxiliaryTable.GetLookup()->Find(index, key))
         return true;
     return false;
 }
@@ -1146,7 +1156,7 @@ bool cDatabaseTableManager::HasAuxiliaryKey(unsigned int key) const
 bool cDatabaseTableManager::HasExtendedKey(unsigned int key) const
 {
     int index;
-    if (fn_800A883C(&mExtendedTable)->Find(index, key))
+    if (mExtendedTable.GetLookup()->Find(index, key))
         return true;
     return false;
 }
@@ -1662,70 +1672,70 @@ int DatabaseWideRowIndex::GetFieldMaximum(int field)
 {
     int value = 0;
     switch ((unsigned int)field) {
-    case 0:
+    case MANAGER_BIRTHDAY:
         value = 0;
         break;
-    case 1:
+    case MANAGER_AUDIOID:
         value = 0;
         break;
-    case 2:
+    case MANAGER_STANDARD_NL:
         value = 0;
         break;
-    case 3:
+    case MANAGER_HEIGHT:
         value = 0;
         break;
-    case 4:
+    case MANAGER_WEIGHT:
         value = 0;
         break;
-    case 5:
+    case MANAGER_JERSEYNUM:
         value = 0;
         break;
-    case 6:
+    case MANAGER_FACE:
         value = 0;
         break;
-    case 7:
+    case MANAGER_FACE2004STYLE:
         value = 0;
         break;
-    case 8:
+    case MANAGER_BONEPROFILE:
         value = 0;
         break;
-    case 9:
+    case MANAGER_SKINTONE:
         value = 0;
         break;
-    case 10:
+    case MANAGER_BODYTYPE:
         value = 0;
         break;
-    case 11:
+    case MANAGER_HAIRSTYLE:
         value = 0;
         break;
-    case 12:
+    case MANAGER_HAIRCOLOUR:
         value = 0;
         break;
-    case 13:
+    case MANAGER_FACIALHAIR:
         value = 0;
         break;
-    case 14:
+    case MANAGER_REALLIFE:
         value = 0;
         break;
-    case 15:
+    case MANAGER_SALARY:
         value = 0;
         break;
-    case 16:
+    case MANAGER_CONTRACTLEN:
         value = 0;
         break;
-    case 17:
+    case MANAGER_LOADEDDB_NL:
         value = 0;
         break;
-    case 18:
+    case MANAGER_HITTING:
         value = 100;
         break;
-    case 19:
+    case MANAGER_BASERUNNING:
         value = 100;
         break;
-    case 20:
+    case MANAGER_FIELDING:
         value = 100;
         break;
-    case 21:
+    case MANAGER_PITCHING:
         value = 100;
         break;
     }
@@ -1737,70 +1747,70 @@ int DatabaseWideRowIndex::GetFieldMinimum(int field)
 {
     int value = 0;
     switch ((unsigned int)field) {
-    case 0:
+    case MANAGER_BIRTHDAY:
         value = 0;
         break;
-    case 1:
+    case MANAGER_AUDIOID:
         value = 0;
         break;
-    case 2:
+    case MANAGER_STANDARD_NL:
         value = 0;
         break;
-    case 3:
+    case MANAGER_HEIGHT:
         value = 0;
         break;
-    case 4:
+    case MANAGER_WEIGHT:
         value = 0;
         break;
-    case 5:
+    case MANAGER_JERSEYNUM:
         value = 0;
         break;
-    case 6:
+    case MANAGER_FACE:
         value = 0;
         break;
-    case 7:
+    case MANAGER_FACE2004STYLE:
         value = 0;
         break;
-    case 8:
+    case MANAGER_BONEPROFILE:
         value = 0;
         break;
-    case 9:
+    case MANAGER_SKINTONE:
         value = 0;
         break;
-    case 10:
+    case MANAGER_BODYTYPE:
         value = 0;
         break;
-    case 11:
+    case MANAGER_HAIRSTYLE:
         value = 0;
         break;
-    case 12:
+    case MANAGER_HAIRCOLOUR:
         value = 0;
         break;
-    case 13:
+    case MANAGER_FACIALHAIR:
         value = 0;
         break;
-    case 14:
+    case MANAGER_REALLIFE:
         value = 0;
         break;
-    case 15:
+    case MANAGER_SALARY:
         value = 0;
         break;
-    case 16:
+    case MANAGER_CONTRACTLEN:
         value = 0;
         break;
-    case 17:
+    case MANAGER_LOADEDDB_NL:
         value = 0;
         break;
-    case 18:
+    case MANAGER_HITTING:
         value = 0;
         break;
-    case 19:
+    case MANAGER_BASERUNNING:
         value = 0;
         break;
-    case 20:
+    case MANAGER_FIELDING:
         value = 0;
         break;
-    case 21:
+    case MANAGER_PITCHING:
         value = 0;
         break;
     }
@@ -1813,71 +1823,71 @@ int DatabaseWideRowIndex::ReadInt(int field, unsigned int row)
     int value = 0;
     if (row < GetRowCapacity()) {
         switch ((unsigned int)field) {
-        case 0:
-            value = mRows[row].mField0;
+        case MANAGER_BIRTHDAY:
+            value = mRows[row].mBirthday;
             break;
-        case 1:
-            value = mRows[row].mField1;
+        case MANAGER_AUDIOID:
+            value = mRows[row].mAudioID;
             break;
-        case 2:
-            value = mRows[row].mField2;
+        case MANAGER_STANDARD_NL:
+            value = mRows[row].mStandard;
             break;
-        case 3:
-            value = mRows[row].mField3;
+        case MANAGER_HEIGHT:
+            value = mRows[row].mHeight;
             break;
-        case 4:
-            value = mRows[row].mField4;
+        case MANAGER_WEIGHT:
+            value = mRows[row].mWeight;
             break;
-        case 5:
-            value = mRows[row].mField5;
+        case MANAGER_JERSEYNUM:
+            value = mRows[row].mJerseyNumber;
             break;
-        case 6:
-            value = mRows[row].mField6;
+        case MANAGER_FACE:
+            value = mRows[row].mFace;
             break;
-        case 7:
-            value = mRows[row].mField7;
+        case MANAGER_FACE2004STYLE:
+            value = mRows[row].mFace2004Style;
             break;
-        case 8:
-            value = mRows[row].mField8;
+        case MANAGER_BONEPROFILE:
+            value = mRows[row].mBoneProfile;
             break;
-        case 9:
-            value = mRows[row].mField9;
+        case MANAGER_SKINTONE:
+            value = mRows[row].mSkinTone;
             break;
-        case 10:
-            value = mRows[row].mField10;
+        case MANAGER_BODYTYPE:
+            value = mRows[row].mBodyType;
             break;
-        case 11:
-            value = mRows[row].mField11;
+        case MANAGER_HAIRSTYLE:
+            value = mRows[row].mHairStyle;
             break;
-        case 12:
-            value = mRows[row].mField12;
+        case MANAGER_HAIRCOLOUR:
+            value = mRows[row].mHairColour;
             break;
-        case 13:
-            value = mRows[row].mField13;
+        case MANAGER_FACIALHAIR:
+            value = mRows[row].mFacialHair;
             break;
-        case 14:
-            value = mRows[row].mField14;
+        case MANAGER_REALLIFE:
+            value = mRows[row].mRealLife;
             break;
-        case 15:
-            value = mRows[row].mField15;
+        case MANAGER_SALARY:
+            value = mRows[row].mSalary;
             break;
-        case 16:
-            value = mRows[row].mField16;
+        case MANAGER_CONTRACTLEN:
+            value = mRows[row].mContractLength;
             break;
-        case 17:
-            value = mRows[row].mField17;
+        case MANAGER_LOADEDDB_NL:
+            value = mRows[row].mLoadedDB;
             break;
-        case 18:
-            value = mRows[row].mField18;
+        case MANAGER_HITTING:
+            value = mRows[row].mHitting;
             break;
-        case 19:
-            value = mRows[row].mField19;
+        case MANAGER_BASERUNNING:
+            value = mRows[row].mBaserunning;
             break;
-        case 20:
-            value = mRows[row].mField20;
+        case MANAGER_FIELDING:
+            value = mRows[row].mFielding;
             break;
-        case 21:
-            value = mRows[row].mField21;
+        case MANAGER_PITCHING:
+            value = mRows[row].mPitching;
             break;
         }
     }
@@ -1917,71 +1927,71 @@ void DatabaseWideRowIndex::WriteInt(int field, unsigned int row, int value)
         return;
 
     switch ((unsigned int)field) {
-    case 0:
-        mRows[row].mField0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+    case MANAGER_BIRTHDAY:
+        mRows[row].mBirthday = value > 65535 ? 65535 : value < 0 ? 0 : value;
         break;
-    case 1:
-        mRows[row].mField1 = value > 32767 ? 32767 : value < 0 ? 0 : value;
+    case MANAGER_AUDIOID:
+        mRows[row].mAudioID = value > 32767 ? 32767 : value < 0 ? 0 : value;
         break;
-    case 2:
-        mRows[row].mField2 = value > 1 ? 1 : value < 0 ? 0 : value;
+    case MANAGER_STANDARD_NL:
+        mRows[row].mStandard = value > 1 ? 1 : value < 0 ? 0 : value;
         break;
-    case 3:
-        mRows[row].mField3 = value > 63 ? 63 : value < 0 ? 0 : value;
+    case MANAGER_HEIGHT:
+        mRows[row].mHeight = value > 63 ? 63 : value < 0 ? 0 : value;
         break;
-    case 4:
-        mRows[row].mField4 = value > 255 ? 255 : value < 0 ? 0 : value;
+    case MANAGER_WEIGHT:
+        mRows[row].mWeight = value > 255 ? 255 : value < 0 ? 0 : value;
         break;
-    case 5:
-        mRows[row].mField5 = value > 127 ? 127 : value < 0 ? 0 : value;
+    case MANAGER_JERSEYNUM:
+        mRows[row].mJerseyNumber = value > 127 ? 127 : value < 0 ? 0 : value;
         break;
-    case 6:
-        mRows[row].mField6 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+    case MANAGER_FACE:
+        mRows[row].mFace = value > 1023 ? 1023 : value < 0 ? 0 : value;
         break;
-    case 7:
-        mRows[row].mField7 = value > 1 ? 1 : value < 0 ? 0 : value;
+    case MANAGER_FACE2004STYLE:
+        mRows[row].mFace2004Style = value > 1 ? 1 : value < 0 ? 0 : value;
         break;
-    case 8:
-        mRows[row].mField8 = value > 127 ? 127 : value < 0 ? 0 : value;
+    case MANAGER_BONEPROFILE:
+        mRows[row].mBoneProfile = value > 127 ? 127 : value < 0 ? 0 : value;
         break;
-    case 9:
-        mRows[row].mField9 = value > 15 ? 15 : value < 0 ? 0 : value;
+    case MANAGER_SKINTONE:
+        mRows[row].mSkinTone = value > 15 ? 15 : value < 0 ? 0 : value;
         break;
-    case 10:
-        mRows[row].mField10 = value > 3 ? 3 : value < 0 ? 0 : value;
+    case MANAGER_BODYTYPE:
+        mRows[row].mBodyType = value > 3 ? 3 : value < 0 ? 0 : value;
         break;
-    case 11:
-        mRows[row].mField11 = value > 15 ? 15 : value < 0 ? 0 : value;
+    case MANAGER_HAIRSTYLE:
+        mRows[row].mHairStyle = value > 15 ? 15 : value < 0 ? 0 : value;
         break;
-    case 12:
-        mRows[row].mField12 = value > 7 ? 7 : value < 0 ? 0 : value;
+    case MANAGER_HAIRCOLOUR:
+        mRows[row].mHairColour = value > 7 ? 7 : value < 0 ? 0 : value;
         break;
-    case 13:
-        mRows[row].mField13 = value > 15 ? 15 : value < 0 ? 0 : value;
+    case MANAGER_FACIALHAIR:
+        mRows[row].mFacialHair = value > 15 ? 15 : value < 0 ? 0 : value;
         break;
-    case 14:
-        mRows[row].mField14 = value > 1 ? 1 : value < 0 ? 0 : value;
+    case MANAGER_REALLIFE:
+        mRows[row].mRealLife = value > 1 ? 1 : value < 0 ? 0 : value;
         break;
-    case 15:
-        mRows[row].mField15 = value > 127 ? 127 : value < 0 ? 0 : value;
+    case MANAGER_SALARY:
+        mRows[row].mSalary = value > 127 ? 127 : value < 0 ? 0 : value;
         break;
-    case 16:
-        mRows[row].mField16 = value > 7 ? 7 : value < 0 ? 0 : value;
+    case MANAGER_CONTRACTLEN:
+        mRows[row].mContractLength = value > 7 ? 7 : value < 0 ? 0 : value;
         break;
-    case 17:
-        mRows[row].mField17 = value > 1 ? 1 : value < 0 ? 0 : value;
+    case MANAGER_LOADEDDB_NL:
+        mRows[row].mLoadedDB = value > 1 ? 1 : value < 0 ? 0 : value;
         break;
-    case 18:
-        mRows[row].mField18 = value > 100 ? 100 : value < 0 ? 0 : value;
+    case MANAGER_HITTING:
+        mRows[row].mHitting = value > 100 ? 100 : value < 0 ? 0 : value;
         break;
-    case 19:
-        mRows[row].mField19 = value > 100 ? 100 : value < 0 ? 0 : value;
+    case MANAGER_BASERUNNING:
+        mRows[row].mBaserunning = value > 100 ? 100 : value < 0 ? 0 : value;
         break;
-    case 20:
-        mRows[row].mField20 = value > 100 ? 100 : value < 0 ? 0 : value;
+    case MANAGER_FIELDING:
+        mRows[row].mFielding = value > 100 ? 100 : value < 0 ? 0 : value;
         break;
-    case 21:
-        mRows[row].mField21 = value > 100 ? 100 : value < 0 ? 0 : value;
+    case MANAGER_PITCHING:
+        mRows[row].mPitching = value > 100 ? 100 : value < 0 ? 0 : value;
         break;
     }
 }
@@ -2015,35 +2025,44 @@ void DatabaseWideRowIndex::WriteText(int field, unsigned int row, const char* te
 // Restores the stored field's numeric offset before converting it to float.
 float DatabaseWideRowIndex::ReadField3WithOffset(unsigned int row)
 {
-    float value = ReadInt(3, row) + 48;
+    float value = ReadInt(MANAGER_HEIGHT, row) + 48;
     return value;
 }
 
 // Restores the stored field's numeric offset before converting it to float.
 float DatabaseWideRowIndex::ReadField4WithOffset(unsigned int row)
 {
-    float value = ReadInt(4, row) + 100;
+    float value = ReadInt(MANAGER_WEIGHT, row) + 100;
     return value;
 }
 
 // Converts the first stored column to the calendar month for the float reader.
 float DatabaseWideRowIndex::ReadDateMonth(unsigned int row)
 {
-    return GetDayDate(ReadInt(0, row)).month;
+    int birthday = ReadInt(MANAGER_BIRTHDAY, row);
+    return GetDayDate(birthday).month;
 }
 
 // Converts the first stored column to the calendar year for the float reader.
 float DatabaseWideRowIndex::ReadDateYear(unsigned int row)
 {
-    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(MANAGER_BIRTHDAY, row));
     return date.year;
 }
 
 // Converts the first stored column to the calendar day for the float reader.
 float DatabaseWideRowIndex::ReadDateDay(unsigned int row)
 {
-    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(MANAGER_BIRTHDAY, row));
     return date.day;
+}
+
+// What the manager is paid, in dollars.
+float DatabaseWideRowIndex::ReadSalary(unsigned int row)
+{
+    int level = ReadInt(MANAGER_SALARY, row);
+    float salary = lbl_8061930C->GetStaffSalary(level);
+    return salary;
 }
 
 // This row format supplies the default for floating-point columns.
@@ -4397,8 +4416,136 @@ void DatabaseTable0PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
-extern "C" DatabaseWideRowIndex::Row* fn_80085C10(DatabaseWideRowIndex::Row* destination,
-    const DatabaseCompactIndexRow* source);
+// The names that made-up people get, while they are in memory.
+cNameList* gNameList = 0;
+
+// Reads the names from the disc.
+void OpenNameList()
+{
+    if (!gNameList)
+        gNameList = new ((cMemHeap*)0x100) cNameList;
+    fn_80534E80(gNameList, "names.csv");
+}
+
+// Frees them again.
+void CloseNameList()
+{
+    DELETE_AND_CLEAR(gNameList);
+}
+
+// Whether the names are in memory.
+int IsNameListOpen()
+{
+    return gNameList != 0;
+}
+
+// Picks a first and a last name by two numbers of any size. The same numbers always give the same name.
+void PickName(char* firstName, int firstSize, int firstNumber, char* lastName, int lastSize, int lastNumber)
+{
+    if (IsNameListOpen() == 1)
+        fn_80534F64(gNameList, firstName, firstSize, firstNumber % gNameList->mCount, lastName, lastSize,
+                    lastNumber % gNameList->mCount);
+}
+
+// Turns a number from 0 to 127 into a rating from 36 to 99, for a manager who is made up.
+int ScaleStaffRating(int number)
+{
+    const float range = 64.0f;
+    float rating = number * (range / 128.0f);
+    return (int)(rating + (100.0f - range));
+}
+
+// Makes up a manager from a compact row: the date of birth, the looks, the pay and the ratings all come
+// from the same two numbers, so a row always gives the same person. A height is kept less 48 inches and
+// a weight less 100 pounds: these are 5'9" to 6'4" and 180 to 215 pounds.
+DatabaseWideRowIndex::Row* UnpackDatabaseTable0Row(DatabaseWideRowIndex::Row* destination,
+                                                   const DatabaseCompactIndexRow* source)
+{
+    MEM_clear(destination, sizeof(*destination));
+    PickName(destination->mFirstText, lbl_805B6B90[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
+             destination->mSecondText, lbl_805B6B90[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
+
+    int baseYear = GetDayDate(1).year;
+    unsigned short year = source->mFields.mYearOffset + baseYear;
+    int month = (source->mFields.mTraits >> 10 & 15) % 12;
+    unsigned char day = (source->mFields.mTraits >> 4 & 31) % GetDaysInMonth(month, year) + 1;
+    PackedCalendarDate birthday(day, month + 1, year);
+    destination->mBirthday = GetDayNumber(birthday);
+    destination->mStandard = source->mFields.mTraits >> 14;
+    destination->mSalary = source->mFields.mFirstCode;
+    destination->mContractLength = source->mFields.mSecondCode;
+    destination->mHeight = (source->mFields.mTraits & 7) + 21;
+    destination->mWeight = (source->mFields.mMoreTraits >> 29) * 5 + 80;
+    destination->mJerseyNumber = (source->mFields.mMoreTraits & 127) % 100;
+    destination->mAudioID = 0;
+    destination->mFace = (source->mFields.mTraits >> 9 & 15) % 15 + 901;
+    destination->mFace2004Style = 0;
+    destination->mBoneProfile = (source->mFields.mTraits & 127) % 12 + 26;
+    destination->mSkinTone = (source->mFields.mMoreTraits >> 27 & 15) % 11;
+    destination->mHairStyle = (source->mFields.mMoreTraits >> 20 & 15) % 10;
+    destination->mHairColour = (source->mFields.mMoreTraits >> 15 & 7) % 7;
+    destination->mFacialHair = source->mFields.mMoreTraits >> 8 & 7;
+    destination->mBodyType = source->mFields.mMoreTraits >> 3 & 3;
+    destination->mHitting = ScaleStaffRating(source->mFields.mTraits >> 3 & 127);
+    destination->mBaserunning = ScaleStaffRating(source->mFields.mMoreTraits >> 23 & 127);
+    destination->mFielding = ScaleStaffRating(source->mFields.mMoreTraits >> 12 & 127);
+    destination->mPitching = ScaleStaffRating(source->mFields.mMoreTraits >> 3 & 127);
+    return destination;
+}
+
+// How many of a manager's columns are ratings.
+int GetManagerRatingCount()
+{
+    return 4;
+}
+
+// The columns of a manager's four ratings.
+int GetManagerRatingColumn(int index)
+{
+    const int columns[] = { MANAGER_HITTING, MANAGER_BASERUNNING, MANAGER_FIELDING, MANAGER_PITCHING };
+    return columns[index];
+}
+
+// Loads the managers from their text file and marks each as one who came with the game.
+void DatabaseTable0PrimaryDescriptor::LoadFromText()
+{
+    ClearRows();
+    mIndex->LoadFromText();
+    for (unsigned int row = 0; row < GetRowCount(); ++row)
+        mIndex->WriteInt(MANAGER_LOADEDDB_NL, row, 1);
+}
+
+// Copies every row of another such table to the row of the same key.
+void DatabaseTable0PrimaryDescriptor::ImportPrimaryRows(const DatabaseTable0PrimaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseWideRowIndex* sourceIndex = static_cast<const DatabaseWideRowIndex*>(source->mIndex);
+    for (unsigned int row = 0; row < source->GetRowCount(); ++row) {
+        unsigned int key = sourceIndex->GetRowKey(row);
+        InsertKey(key);
+        *((DatabaseWideRowIndex*)mIndex)->GetRow(FindFirstValue(key)) = *sourceIndex->GetRow(row);
+    }
+}
+
+// Copies the managers who came with the game from another such table. Every one has a row here already.
+void DatabaseTable0PrimaryDescriptor::ImportSelectedRows(const DatabaseTable0PrimaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    DatabaseWideRowIndex* sourceIndex = static_cast<DatabaseWideRowIndex*>(source->mIndex);
+    for (int row = 0; row < source->GetRowCount(); ++row) {
+        if (sourceIndex->ReadInt(MANAGER_LOADEDDB_NL, row)) {
+            int first;
+            int destination;
+            unsigned int key = sourceIndex->GetRowKey(row);
+            mState->FindValues(first, destination, key);
+            *((DatabaseWideRowIndex*)mIndex)->GetRow(destination) = *sourceIndex->GetRow(row);
+        }
+    }
+}
 
 // Imports each secondary row into the primary record for its key.
 void DatabaseTable0PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable0SecondaryDescriptor* source)
@@ -4407,20 +4554,12 @@ void DatabaseTable0PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable0Se
         return;
 
     const DatabaseCompactRowIndex* sourceIndex = source->mIndex;
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
+    for (int row = 0; row < source->GetRowCount(); ++row) {
         unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseCompactIndexRow* data = sourceIndex->GetRow(row);
-        fn_80085C10(&((DatabaseWideRowIndex*)mIndex)->mRows[destination], data);
+        UnpackDatabaseTable0Row(&((DatabaseWideRowIndex*)mIndex)->mRows[destination], data);
     }
 }
 
@@ -4507,15 +4646,7 @@ void DatabaseTable1PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable1Se
         return;
 
     const DatabaseTable1StorageIndex* sourceIndex = source->mIndex;
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
+    for (int row = 0; row < source->GetRowCount(); ++row) {
         unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
@@ -4557,15 +4688,7 @@ void DatabaseTable2PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable2Se
         return;
 
     const DatabaseTable2StorageIndex* sourceIndex = source->mIndex;
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
+    for (int row = 0; row < source->GetRowCount(); ++row) {
         unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
@@ -4607,15 +4730,7 @@ void DatabaseTable3PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable3Se
         return;
 
     const DatabaseTable3StorageIndex* sourceIndex = source->mIndex;
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
+    for (int row = 0; row < source->GetRowCount(); ++row) {
         unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
@@ -4657,15 +4772,7 @@ void DatabaseTable4PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable4Se
         return;
 
     const DatabaseTable4StorageIndex* sourceIndex = source->mIndex;
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
+    for (int row = 0; row < source->GetRowCount(); ++row) {
         unsigned int key = sourceIndex->GetRowKey(row);
         InsertKey(key);
         int destination = FindFirstValue(key);
@@ -5052,17 +5159,32 @@ void cDatabaseTableManager::ExtendedDescriptor::PrepareSecondaryRows()
     char sourceName[16];
     mGroups[0] = mGroups[1];
     mGroups[1] = group;
-    strcpy(sourceName, mGroups[0].mIndex->GetSourceName());
-    strcpy(mGroups[1].mIndex->GetSourceName(), sourceName);
-    const char* emptySource = lbl_805B2CB0;
-    strcpy(mGroups[0].mIndex->GetSourceName(), emptySource);
-    strcpy(sourceName, mGroups[0].mSubindexes[1]->GetSourceName());
-    strcpy(mGroups[1].mSubindexes[1]->GetSourceName(), sourceName);
-    strcpy(mGroups[0].mSubindexes[1]->GetSourceName(), emptySource);
-    strcpy(sourceName, mGroups[0].mSubindexes[0]->GetSourceName());
-    strcpy(mGroups[1].mSubindexes[0]->GetSourceName(), sourceName);
-    strcpy(mGroups[0].mSubindexes[0]->GetSourceName(), emptySource);
+    mGroups[0].mIndex->GetSourceName(sourceName);
+    mGroups[1].mIndex->SetSourceName(sourceName);
+    mGroups[0].mIndex->SetSourceName(lbl_805B2CB0);
+    mGroups[0].mSubindexes[1]->GetSourceName(sourceName);
+    mGroups[1].mSubindexes[1]->SetSourceName(sourceName);
+    mGroups[0].mSubindexes[1]->SetSourceName(lbl_805B2CB0);
+    mGroups[0].mSubindexes[0]->GetSourceName(sourceName);
+    mGroups[1].mSubindexes[0]->SetSourceName(sourceName);
+    mGroups[0].mSubindexes[0]->SetSourceName(lbl_805B2CB0);
     ClearSecondaryRows();
+}
+
+// Loads the pitchers from their text files and gives each full stamina.
+void cDatabaseTableManager::ExtendedDescriptor::LoadFromText()
+{
+    ClearRows();
+    mIndex->LoadFromText();
+    mGroups[1].mIndex->LoadFromText();
+    mGroups[1].mSubindexes[1]->LoadFromText();
+    mGroups[1].mSubindexes[0]->LoadFromText();
+    mTailIndex->LoadFromText();
+    unsigned int rows = mState->GetCount();
+    for (unsigned int row = 0; row < rows; ++row) {
+        int stamina = mIndex->ReadInt(PITCHATTRIB_STAMINA, row);
+        mIndex->WriteInt(PITCHATTRIB_CURRENT_STAMINA_NL, row, stamina);
+    }
 }
 
 // Clears the secondary group while keeping the primary group intact.
@@ -6259,6 +6381,48 @@ int DatabaseLookupByteRowIndex::ReadInt(int field, unsigned int row)
     return value;
 }
 
+// The highest number of a column, which these rows leave at 0 for all four.
+int DatabaseLookupByteRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// The lowest number of a column: 0 for all four.
+int DatabaseLookupByteRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
 extern float (DatabaseLookupByteRowIndex::*const lbl_805B6DD8[])(unsigned int);
 
 // Evaluates a floating-point column for the selected row.
@@ -6982,17 +7146,17 @@ char* DatabaseLookupMainRowIndex::ReadText(int field, unsigned int row, char* ou
 {
     if (row < GetRowCapacity()) {
         switch ((unsigned int)field) {
-        case 0:
-            strcpy(output, mRows[row].mText + Row::FirstText);
+        case TEAMTEXT_ID:
+            strcpy(output, mRows[row].mID);
             break;
-        case 1:
-            strcpy(output, mRows[row].mText + Row::SecondText);
+        case TEAMTEXT_NAME:
+            strcpy(output, mRows[row].mName);
             break;
-        case 2:
-            strcpy(output, mRows[row].mText + Row::ThirdText);
+        case TEAMTEXT_ABBREVIATION:
+            strcpy(output, mRows[row].mAbbreviation);
             break;
-        case 3:
-            strcpy(output, mRows[row].mText + Row::FourthText);
+        case TEAMTEXT_CITY:
+            strcpy(output, mRows[row].mCity);
             break;
         }
     }
@@ -7006,6 +7170,122 @@ extern const LookupMainFloatReader lbl_805B6DA0[5];
 float DatabaseLookupMainRowIndex::ReadFloat(int field, unsigned int row)
 {
     return (this->*lbl_805B6DA0[field])(row);
+}
+
+// The room for each of the four strings, with the zero at the end.
+extern const int lbl_805B6DC8[4];
+
+// Stores one of the four strings, cut to the room for it. A string of exactly that length is not cut, and
+// its zero lands on the first byte after the room.
+void DatabaseLookupMainRowIndex::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+    if (length <= 0)
+        length = strlen(text);
+    if (length > lbl_805B6DC8[field])
+        length = lbl_805B6DC8[field] - 1;
+
+    switch ((unsigned int)field) {
+    case TEAMTEXT_ID:
+        strncpy(mRows[row].mID, text, length);
+        mRows[row].mID[length] = 0;
+        break;
+    case TEAMTEXT_NAME:
+        strncpy(mRows[row].mName, text, length);
+        mRows[row].mName[length] = 0;
+        break;
+    case TEAMTEXT_ABBREVIATION:
+        strncpy(mRows[row].mAbbreviation, text, length);
+        mRows[row].mAbbreviation[length] = 0;
+        break;
+    case TEAMTEXT_CITY:
+        strncpy(mRows[row].mCity, text, length);
+        mRows[row].mCity[length] = 0;
+        break;
+    }
+}
+
+// How well the club hits: the contact and half the power of each player, against left-handers and
+// right-handers alike.
+float DatabaseLookupMainRowIndex::ReadHittingAverage(unsigned int row)
+{
+    cDatabaseTableManager* database = lbl_8061930C;
+    char name[24];
+    unsigned int teamID = HashTableKey(ReadText(TEAMTEXT_ID, row, name));
+    float total = 0.0f;
+    int players = database->CountTeamPlayers(teamID);
+    unsigned int count = players;
+    for (unsigned int i = 0; i < players; ++i) {
+        unsigned int playerID = database->GetTeamPlayer(teamID, i);
+        float contact =
+            (database->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_CONTACT, playerID, SPLIT_LEFT)
+             + database->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_CONTACT, playerID, SPLIT_RIGHT))
+            * 0.5f;
+        float power =
+            (database->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_POWER, playerID, SPLIT_LEFT)
+             + database->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_POWER, playerID, SPLIT_RIGHT))
+            * 0.5f;
+        total += contact + power * 0.5f;
+    }
+    total /= count;
+    return CLAMP(total, 0.0f, 1.0f);
+}
+
+// How well the club fields.
+float DatabaseLookupMainRowIndex::ReadFieldingAverage(unsigned int row)
+{
+    cDatabaseTableManager* database = lbl_8061930C;
+    char name[24];
+    unsigned int teamID = HashTableKey(ReadText(TEAMTEXT_ID, row, name));
+    float total = 0.0f;
+    int players = database->CountTeamPlayers(teamID);
+    unsigned int count = players;
+    for (unsigned int i = 0; i < players; ++i)
+        total += database->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_FIELDING, database->GetTeamPlayer(teamID, i));
+    total /= count;
+    return CLAMP(total, 0.0f, 1.0f);
+}
+
+// The fielding a second time: a slip of EA's, since the overall average counts it twice and leaves the
+// pitching out.
+float DatabaseLookupMainRowIndex::ReadFieldingAverageAgain(unsigned int row)
+{
+    cDatabaseTableManager* database = lbl_8061930C;
+    char name[24];
+    unsigned int teamID = HashTableKey(ReadText(TEAMTEXT_ID, row, name));
+    float total = 0.0f;
+    int players = database->CountTeamPlayers(teamID);
+    unsigned int count = players;
+    for (unsigned int i = 0; i < players; ++i)
+        total += database->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_FIELDING, database->GetTeamPlayer(teamID, i));
+    total /= count;
+    return CLAMP(total, 0.0f, 1.0f);
+}
+
+// How well the club runs the bases.
+float DatabaseLookupMainRowIndex::ReadBaserunningAverage(unsigned int row)
+{
+    cDatabaseTableManager* database = lbl_8061930C;
+    char name[24];
+    unsigned int teamID = HashTableKey(ReadText(TEAMTEXT_ID, row, name));
+    float total = 0.0f;
+    int players = database->CountTeamPlayers(teamID);
+    unsigned int count = players;
+    for (unsigned int i = 0; i < players; ++i) {
+        total += database->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_BASERUNNING,
+                                                            database->GetTeamPlayer(teamID, i));
+    }
+    total /= count;
+    return CLAMP(total, 0.0f, 1.0f);
+}
+
+// The four averages together.
+float DatabaseLookupMainRowIndex::ReadOverallAverage(unsigned int row)
+{
+    float average = (ReadHittingAverage(row) + ReadFieldingAverage(row) + ReadFieldingAverageAgain(row)
+                     + ReadBaserunningAverage(row)) / 4.0f;
+    return average;
 }
 
 // Caps the unsigned value to the destination bit width before storing it.
@@ -7949,13 +8229,12 @@ void DatabaseLookupDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& t
 void DatabaseLookupDescriptor::PrepareSecondaryRows()
 {
     char savedName[16];
-    cDatabaseIndex* secondary = mPairIndexes[1];
     cDatabaseIndex* primary = mPairIndexes[0];
-    mPairIndexes[0] = secondary;
+    mPairIndexes[0] = mPairIndexes[1];
     mPairIndexes[1] = primary;
-    strcpy(savedName, secondary->GetSourceName());
-    strcpy(mPairIndexes[1]->GetSourceName(), savedName);
-    strcpy(mPairIndexes[0]->GetSourceName(), lbl_805B2CB0);
+    mPairIndexes[0]->GetSourceName(savedName);
+    mPairIndexes[1]->SetSourceName(savedName);
+    mPairIndexes[0]->SetSourceName(lbl_805B2CB0);
     ClearSecondaryRows();
 }
 
@@ -8024,20 +8303,39 @@ void DatabaseAuxiliaryDescriptor::PrepareSecondaryRows()
     cDatabaseIndex* slot = mSlots[0];
     mSlots[0] = mSlots[1];
     mSlots[1] = slot;
-    strcpy(sourceName, mGroups[0].mIndex->GetSourceName());
-    strcpy(mGroups[1].mIndex->GetSourceName(), sourceName);
-    const char* emptySource = lbl_805B2CB0;
-    strcpy(mGroups[0].mIndex->GetSourceName(), emptySource);
-    strcpy(sourceName, mGroups[0].mSubindexes[1]->GetSourceName());
-    strcpy(mGroups[1].mSubindexes[1]->GetSourceName(), sourceName);
-    strcpy(mGroups[0].mSubindexes[1]->GetSourceName(), emptySource);
-    strcpy(sourceName, mGroups[0].mSubindexes[0]->GetSourceName());
-    strcpy(mGroups[1].mSubindexes[0]->GetSourceName(), sourceName);
-    strcpy(mGroups[0].mSubindexes[0]->GetSourceName(), emptySource);
-    strcpy(sourceName, mSlots[0]->GetSourceName());
-    strcpy(mSlots[1]->GetSourceName(), sourceName);
-    strcpy(mSlots[0]->GetSourceName(), emptySource);
+    mGroups[0].mIndex->GetSourceName(sourceName);
+    mGroups[1].mIndex->SetSourceName(sourceName);
+    mGroups[0].mIndex->SetSourceName(lbl_805B2CB0);
+    mGroups[0].mSubindexes[1]->GetSourceName(sourceName);
+    mGroups[1].mSubindexes[1]->SetSourceName(sourceName);
+    mGroups[0].mSubindexes[1]->SetSourceName(lbl_805B2CB0);
+    mGroups[0].mSubindexes[0]->GetSourceName(sourceName);
+    mGroups[1].mSubindexes[0]->SetSourceName(sourceName);
+    mGroups[0].mSubindexes[0]->SetSourceName(lbl_805B2CB0);
+    mSlots[0]->GetSourceName(sourceName);
+    mSlots[1]->SetSourceName(sourceName);
+    mSlots[0]->SetSourceName(lbl_805B2CB0);
     ClearSecondaryRows();
+}
+
+// Loads the players from their text files and gives each full energy.
+void DatabaseAuxiliaryDescriptor::LoadFromText()
+{
+    ClearRows();
+    mIndex->LoadFromText();
+    mSecondaryIndexes[0]->LoadFromText();
+    mSecondaryIndexes[1]->LoadFromText();
+    mGroups[1].mIndex->LoadFromText();
+    mGroups[1].mSubindexes[1]->LoadFromText();
+    mGroups[1].mSubindexes[0]->LoadFromText();
+    mSlots[1]->LoadFromText();
+    mTailIndex->LoadFromText();
+    unsigned int rows = mState->GetCount();
+    int energy = mIndex->GetFieldMaximum(PLAYERATTRIB_ENERGYLEVEL);
+    for (unsigned int row = 0; row < rows; ++row) {
+        mIndex->WriteInt(PLAYERATTRIB_ENERGYLEVEL, row, energy);
+        mIndex->WriteInt(PLAYERATTRIB_PLAYEDTODAY, row, 0);
+    }
 }
 
 // Clears the secondary groups and slots while preserving the primary rows and keys.
@@ -8103,7 +8401,7 @@ void DatabaseAuxiliaryDescriptor::CreateStorage()
 // Releases each allocated auxiliary store and clears its owning pointer.
 void DatabaseAuxiliaryDescriptor::ReleaseStorage()
 {
-    unsigned int secondary = 0;
+    unsigned int i = 0;
     if (mState != 0) {
         delete mState;
         mState = 0;
@@ -8112,28 +8410,28 @@ void DatabaseAuxiliaryDescriptor::ReleaseStorage()
         delete mIndex;
         mIndex = 0;
     }
-    for (; secondary < 2; ++secondary) {
-        if (mSecondaryIndexes[secondary]) {
-            delete mSecondaryIndexes[secondary];
-            mSecondaryIndexes[secondary] = 0;
+    for (i = 0; i < 2; ++i) {
+        if (mSecondaryIndexes[i]) {
+            delete mSecondaryIndexes[i];
+            mSecondaryIndexes[i] = 0;
         }
     }
-    for (unsigned int group = 0; group < 2; ++group) {
-        if (mGroups[group].mIndex) {
-            delete mGroups[group].mIndex;
-            mGroups[group].mIndex = 0;
+    for (i = 0; i < 2; ++i) {
+        if (mGroups[i].mIndex) {
+            delete mGroups[i].mIndex;
+            mGroups[i].mIndex = 0;
         }
         for (int companion = 0; companion < 2; ++companion) {
-            if (mGroups[group].mSubindexes[companion]) {
-                delete mGroups[group].mSubindexes[companion];
-                mGroups[group].mSubindexes[companion] = 0;
+            if (mGroups[i].mSubindexes[companion]) {
+                delete mGroups[i].mSubindexes[companion];
+                mGroups[i].mSubindexes[companion] = 0;
             }
         }
     }
-    for (unsigned int slot = 0; slot < 5; ++slot) {
-        if (mSlots[slot]) {
-            delete mSlots[slot];
-            mSlots[slot] = 0;
+    for (i = 0; i < 5; ++i) {
+        if (mSlots[i]) {
+            delete mSlots[i];
+            mSlots[i] = 0;
         }
     }
     if (mTailIndex) {
@@ -8664,6 +8962,127 @@ float DatabaseLookupTailRowIndex::ReadIntegerColumn0Share(unsigned int row)
 }
 
 extern float (DatabaseAuxiliaryMainRowIndex::*const lbl_805B6BA8[])(unsigned int);
+// While the debug menu sets it, every pitch scores the same.
+extern bool gOverridePitchAttributes;
+extern float gPitchAttributes;
+
+// Scores a pitch from its ratings, from 0 to 1. A fastball is judged by its speed and its control, any
+// other pitch by its movement and its control. The description is never read.
+float ScorePitch(int type, float movement, float description, float control, float velocity)
+{
+    if (gOverridePitchAttributes)
+        return gPitchAttributes;
+
+    float score = 0.0f;
+    if (type == PITCHTYPE_FASTBALL)
+        score = (control + velocity) * 0.5f + velocity - 0.93f;
+    else
+        score = (control + movement) * 0.5f + 0.04f;
+    score = CLAMP(score, 0.0f, 1.0f);
+    return score;
+}
+
+// How good the pitcher's fastball is. Every pitcher has one. This and the four below pass 0 for the
+// description, although the table has a column with it for every pitch.
+float DatabaseAuxiliaryMainRowIndex::ReadFastballScore(unsigned int row)
+{
+    float movement = ReadNormalizedDatabaseField(this, PITCHATTRIB_FASTBALL_MOVEMENT, row);
+    const float description = 0.0f;
+    float control = ReadNormalizedDatabaseField(this, PITCHATTRIB_FASTBALL_CONTROL, row);
+    float velocity = ReadNormalizedDatabaseField(this, PITCHATTRIB_FASTBALL_VELOCITY, row);
+    float score = ScorePitch(PITCHTYPE_FASTBALL, movement, description, control, velocity);
+    return score;
+}
+
+// How good the pitcher's second pitch is, or 0 without one.
+float DatabaseAuxiliaryMainRowIndex::ReadPitch2Score(unsigned int row)
+{
+    int type = ReadInt(PITCHATTRIB_PITCH2_TYPE, row);
+    float score = 0.0f;
+    if (type) {
+        float movement = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH2_MOVEMENT, row);
+        const float description = 0.0f;
+        float control = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH2_CONTROL, row);
+        float velocity = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH2_VELOCITY, row);
+        score = ScorePitch(type, movement, description, control, velocity);
+    }
+    return score;
+}
+
+// How good the pitcher's third pitch is, or 0 without one.
+float DatabaseAuxiliaryMainRowIndex::ReadPitch3Score(unsigned int row)
+{
+    int type = ReadInt(PITCHATTRIB_PITCH3_TYPE, row);
+    float score = 0.0f;
+    if (type) {
+        float movement = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH3_MOVEMENT, row);
+        const float description = 0.0f;
+        float control = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH3_CONTROL, row);
+        float velocity = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH3_VELOCITY, row);
+        score = ScorePitch(type, movement, description, control, velocity);
+    }
+    return score;
+}
+
+// How good the pitcher's fourth pitch is, or 0 without one.
+float DatabaseAuxiliaryMainRowIndex::ReadPitch4Score(unsigned int row)
+{
+    int type = ReadInt(PITCHATTRIB_PITCH4_TYPE, row);
+    float score = 0.0f;
+    if (type) {
+        float movement = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH4_MOVEMENT, row);
+        const float description = 0.0f;
+        float control = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH4_CONTROL, row);
+        float velocity = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH4_VELOCITY, row);
+        score = ScorePitch(type, movement, description, control, velocity);
+    }
+    return score;
+}
+
+// How good the pitcher's fifth pitch is, or 0 without one.
+float DatabaseAuxiliaryMainRowIndex::ReadPitch5Score(unsigned int row)
+{
+    int type = ReadInt(PITCHATTRIB_PITCH5_TYPE, row);
+    float score = 0.0f;
+    if (type) {
+        float movement = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH5_MOVEMENT, row);
+        const float description = 0.0f;
+        float control = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH5_CONTROL, row);
+        float velocity = ReadNormalizedDatabaseField(this, PITCHATTRIB_PITCH5_VELOCITY, row);
+        score = ScorePitch(type, movement, description, control, velocity);
+    }
+    return score;
+}
+
+// The month that the player was born in.
+float DatabaseExtendedMainRowIndex::ReadBirthMonth(unsigned int row)
+{
+    int birthday = ReadInt(PLAYERATTRIB_BIRTHDAY, row);
+    return GetDayDate(birthday).month;
+}
+
+// The year that the player was born in.
+float DatabaseExtendedMainRowIndex::ReadBirthYear(unsigned int row)
+{
+    PackedCalendarDate date = GetDayDate(ReadInt(PLAYERATTRIB_BIRTHDAY, row));
+    return date.year;
+}
+
+// The day of that month.
+float DatabaseExtendedMainRowIndex::ReadBirthDay(unsigned int row)
+{
+    PackedCalendarDate date = GetDayDate(ReadInt(PLAYERATTRIB_BIRTHDAY, row));
+    return date.day;
+}
+
+// What the player is paid, in dollars.
+float DatabaseExtendedMainRowIndex::ReadSalary(unsigned int row)
+{
+    int level = ReadInt(PLAYERATTRIB_SALARY, row);
+    float salary = lbl_8061930C->GetSalary(level);
+    return salary;
+}
+
 extern float (DatabaseExtendedMainRowIndex::*const lbl_805B6C50[])(unsigned int);
 
 // Uses the registered auxiliary-row reader for the selected floating column.
@@ -8896,13 +9315,14 @@ void DatabaseTable4SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTr
 }
 
 // Encodes the primary row's calendar year and codes in the compact record.
-extern "C" DatabaseCompactIndexRow* PackDatabaseTable0Row(DatabaseCompactIndexRow* destination, const DatabaseWideRowIndex::Row* source)
+extern "C" DatabaseCompactIndexRow* PackDatabaseTable0Row(DatabaseCompactIndexRow* destination,
+                                                          const DatabaseWideRowIndex::Row* source)
 {
     const unsigned short baseYear = GetDayDate(1).year;
-    const unsigned short rowYear = GetDayDate(source->mField0).year;
+    const unsigned short rowYear = GetDayDate(source->mBirthday).year;
     destination->mFields.mYearOffset = rowYear - baseYear;
-    destination->mFields.mFirstCode = source->mField15;
-    destination->mFields.mSecondCode = source->mField16;
+    destination->mFields.mFirstCode = source->mSalary;
+    destination->mFields.mSecondCode = source->mContractLength;
     return destination;
 }
 
@@ -8913,16 +9333,8 @@ void DatabaseTable0SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable0
         return;
 
     DatabaseWideRowIndex* sourceIndex = static_cast<DatabaseWideRowIndex*>(source->mIndex);
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
-        if (sourceIndex->ReadInt(17, row) != 0)
+    for (int row = 0; row < source->GetRowCount(); ++row) {
+        if (sourceIndex->ReadInt(MANAGER_LOADEDDB_NL, row) != 0)
             continue;
         unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
@@ -8940,16 +9352,8 @@ void DatabaseTable1SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable1
         return;
 
     DatabaseTable1Index* sourceIndex = static_cast<DatabaseTable1Index*>(source->mIndex);
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
-        if (sourceIndex->ReadInt(9, row) != 0)
+    for (int row = 0; row < source->GetRowCount(); ++row) {
+        if (sourceIndex->ReadInt(HITTINGCOACH_LOADEDDB_NL, row) != 0)
             continue;
         unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
@@ -8967,16 +9371,8 @@ void DatabaseTable2SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable2
         return;
 
     DatabaseTable2Index* sourceIndex = static_cast<DatabaseTable2Index*>(source->mIndex);
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
-        if (sourceIndex->ReadInt(9, row) != 0)
+    for (int row = 0; row < source->GetRowCount(); ++row) {
+        if (sourceIndex->ReadInt(PITCHINGCOACH_LOADEDDB_NL, row) != 0)
             continue;
         unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
@@ -8994,16 +9390,8 @@ void DatabaseTable3SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable3
         return;
 
     DatabaseTable3Index* sourceIndex = static_cast<DatabaseTable3Index*>(source->mIndex);
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
-        if (sourceIndex->ReadInt(3, row) != 0)
+    for (int row = 0; row < source->GetRowCount(); ++row) {
+        if (sourceIndex->ReadInt(SCOUT_LOADEDDB_NL, row) != 0)
             continue;
         unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
@@ -9021,16 +9409,8 @@ void DatabaseTable4SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable4
         return;
 
     DatabaseTable4Index* sourceIndex = static_cast<DatabaseTable4Index*>(source->mIndex);
-    for (int row = 0;; ++row) {
-        int count;
-        if (fn_800A883C(source))
-            count = fn_800A883C(source)->GetCount();
-        else
-            count = 0;
-        if (row >= count)
-            break;
-
-        if (sourceIndex->ReadInt(6, row) != 0)
+    for (int row = 0; row < source->GetRowCount(); ++row) {
+        if (sourceIndex->ReadInt(TRAINER_LOADEDDB_NL, row) != 0)
             continue;
         unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
@@ -9081,6 +9461,9 @@ DatabaseTable4StorageRow* DatabaseTable4SecondaryDescriptor::InsertRow(unsigned 
     return &mIndex->GetRow(row)->CopyFrom(source);
 }
 
+// What an attachment holds: a player's year of batting or of pitching with one club.
+enum { ATTACHMENT_BATTING = 1, ATTACHMENT_PITCHING = 2 };
+
 // Native pool slots link a packed lookup key to a three-word payload.
 struct DatabaseTreeAttachment
 {
@@ -9095,6 +9478,9 @@ struct DatabaseTreeAttachment
     unsigned int mInUse : 1;
     DatabaseTreeAttachmentPayload mPayload;
 };
+
+// The two colours of the nodes. No path from the root has two red nodes in a row.
+enum { NODE_BLACK, NODE_RED };
 
 // The native tree uses fixed 24-byte nodes with a separate attachment chain.
 struct DatabaseTreeNode
@@ -9127,6 +9513,8 @@ public:
     DatabaseTreeNode* FindNode(int key);
     void Erase(int key);
     void ReleaseNode(DatabaseTreeNode* node);
+    void InsertAttachment(int key, DatabaseTreeAttachment* attachment);
+    int ReadAttachment(int key, int attachmentKey, int teamID, DatabaseTreeAttachment* output, int kind);
     void WriteNodes(char*& cursor, DatabaseTreeNode* node, DatabaseBufferTransfer& transfer);
     void ResetStorage();
     void ReadNodes(char*& cursor, int count, DatabaseBufferTransfer& transfer);
@@ -9148,10 +9536,11 @@ private:
 
 extern DatabaseTreeAttachment* lbl_80619324;
 extern unsigned int lbl_80619328;
-extern DatabaseTreeNode lbl_8061932C;
-extern "C" void fn_80082944(DatabaseNodeTree* tree, int key, DatabaseTreeAttachment* attachment);
-extern "C" int fn_80083778(DatabaseNodeTree* tree, int key, int attachmentKey, int relatedKey,
-                           DatabaseTreeAttachment* entry, int kind);
+// The end of every branch: its links lead back to itself.
+DatabaseTreeNode gEmptyTreeNode = { &gEmptyTreeNode, &gEmptyTreeNode, &gEmptyTreeNode };
+
+// A header: its constant is worked out after the empty node.
+#include "common/testhash.h"
 extern "C" DatabaseTreeAttachment* ClaimDatabaseTreeAttachment();
 
 // Finds the attachment that matches all three parts of the key.
@@ -9196,7 +9585,7 @@ DatabaseTreeNode* DatabaseNodeTree::FindNode(int key)
         return mLastFound;
 
     DatabaseTreeNode* node = mRoot;
-    while (node != &lbl_8061932C) {
+    while (node != &gEmptyTreeNode) {
         if (key == node->mKey) {
             mLastFound = node;
             break;
@@ -9213,11 +9602,11 @@ DatabaseTreeNode* DatabaseNodeTree::FindNode(int key)
 int DatabaseNodeTree::CountSubtree(const DatabaseTreeNode* node) const
 {
     int count = 0;
-    if (node->mLeft != &lbl_8061932C)
+    if (node->mLeft != &gEmptyTreeNode)
         count = CountSubtree(node->mLeft);
-    if (node != &lbl_8061932C)
+    if (node != &gEmptyTreeNode)
         ++count;
-    if (node->mRight != &lbl_8061932C)
+    if (node->mRight != &gEmptyTreeNode)
         count += CountSubtree(node->mRight);
     return count;
 }
@@ -9255,7 +9644,7 @@ DatabaseTreeNode::~DatabaseTreeNode()
 // Erases the remaining nodes before member destruction releases the inline slots.
 DatabaseNodeTree::~DatabaseNodeTree()
 {
-    while (mRoot != &lbl_8061932C)
+    while (mRoot != &gEmptyTreeNode)
         Erase(mRoot->mKey);
 }
 
@@ -9267,7 +9656,66 @@ void DatabaseNodeTree::AddAttachment(int key, int attachmentKey, int byteKey,
     attachment->mByteKey = byteKey;
     attachment->mNext = 0;
     attachment->mKind = kind;
-    fn_80082944(this, key, attachment);
+    InsertAttachment(key, attachment);
+}
+
+// Gives an attachment to the node of a key. A new key gets a red node first, as a leaf.
+void DatabaseNodeTree::InsertAttachment(int key, DatabaseTreeAttachment* attachment)
+{
+    DatabaseTreeNode* parent = &gEmptyTreeNode;
+    DatabaseTreeNode* place = mRoot;
+    DatabaseTreeNode* node = &gEmptyTreeNode;
+    if (mLastFound->mKey == key) {
+        node = place = mLastFound;
+    } else {
+        while (place != &gEmptyTreeNode) {
+            if (key == place->mKey) {
+                node = place;
+                break;
+            }
+            parent = place;
+            place = key < place->mKey ? place->mLeft : place->mRight;
+        }
+        if (node == &gEmptyTreeNode) {
+            node = ClaimNode();
+            node->mParent = parent;
+            node->mLeft = &gEmptyTreeNode;
+            node->mRight = &gEmptyTreeNode;
+            node->mColor = NODE_RED;
+            node->mKey = key;
+            node->mAttachments = 0;
+        }
+    }
+    node->AppendAttachment(attachment);
+    if (node != place) {
+        if (parent != &gEmptyTreeNode) {
+            DatabaseTreeNode*& link = key < parent->mKey ? parent->mLeft : parent->mRight;
+            link = node;
+        } else {
+            mRoot = node;
+        }
+        FixInsertion(node);
+    }
+    mLastFound = node;
+}
+
+// Finds what one key has of a kind with a team. Copies it and gives 1, or clears the copy and gives 0.
+int DatabaseNodeTree::ReadAttachment(int key, int attachmentKey, int teamID, DatabaseTreeAttachment* output,
+                                     int kind)
+{
+    do {
+        DatabaseTreeNode* node = FindNode(key);
+        if (node == &gEmptyTreeNode)
+            break;
+        DatabaseTreeAttachment* attachment =
+            node->FindAttachment(attachmentKey, (unsigned char)lbl_8061930C->GetTeamRow(teamID), kind);
+        if (!attachment)
+            break;
+        *output = *attachment;
+        return 1;
+    } while (0);
+    memset(output, 0, sizeof(*output));
+    return 0;
 }
 
 // Copies the payload of the attachment tagged kind one.
@@ -9275,7 +9723,7 @@ int DatabaseNodeTreeOwner::ReadAttachmentKind1(int key, int attachmentKey, int r
                                               DatabaseTreeAttachmentPayload& output)
 {
     DatabaseTreeAttachment attachment;
-    int found = fn_80083778(mTree, key, attachmentKey, relatedKey, &attachment, 1);
+    int found = mTree->ReadAttachment(key, attachmentKey, relatedKey, &attachment, ATTACHMENT_BATTING);
     output = attachment.mPayload;
     return found;
 }
@@ -9285,7 +9733,7 @@ int DatabaseNodeTreeOwner::ReadAttachmentKind2(int key, int attachmentKey, int r
                                               DatabaseTreeAttachmentPayload& output)
 {
     DatabaseTreeAttachment attachment;
-    int found = fn_80083778(mTree, key, attachmentKey, relatedKey, &attachment, 2);
+    int found = mTree->ReadAttachment(key, attachmentKey, relatedKey, &attachment, ATTACHMENT_PITCHING);
     output = attachment.mPayload;
     return found;
 }
@@ -9314,7 +9762,7 @@ DatabaseNodeTreeOwner::~DatabaseNodeTreeOwner()
 // Starts the tree at its shared sentinel and initializes both slot pools.
 DatabaseNodeTree::DatabaseNodeTree()
 {
-    mLastFound = mRoot = &lbl_8061932C;
+    mLastFound = mRoot = &gEmptyTreeNode;
     mNextNode = 0;
     ResetStorage();
 }
@@ -9356,16 +9804,16 @@ void DatabaseNodeTree::ResetStorage()
     lbl_80619328 = 0;
     memset(mNodes, 0, sizeof(mNodes));
     mNextNode = 0;
-    mLastFound = mRoot = &lbl_8061932C;
+    mLastFound = mRoot = &gEmptyTreeNode;
 }
 
 // Writes keys in tree order, each followed by its attachment count and records.
 void DatabaseNodeTree::WriteNodes(char*& cursor, DatabaseTreeNode* node, DatabaseBufferTransfer& transfer)
 {
-    if (node->mLeft != &lbl_8061932C)
+    if (node->mLeft != &gEmptyTreeNode)
         WriteNodes(cursor, node->mLeft, transfer);
 
-    if (node != &lbl_8061932C) {
+    if (node != &gEmptyTreeNode) {
         unsigned char count = 0;
         DatabaseTreeAttachment* attachment = node->mAttachments;
         while (attachment) {
@@ -9382,7 +9830,7 @@ void DatabaseNodeTree::WriteNodes(char*& cursor, DatabaseTreeNode* node, Databas
         }
     }
 
-    if (node->mRight != &lbl_8061932C)
+    if (node->mRight != &gEmptyTreeNode)
         WriteNodes(cursor, node->mRight, transfer);
 }
 
@@ -9407,7 +9855,7 @@ void DatabaseNodeTree::ReadNodes(char*& cursor, int count, DatabaseBufferTransfe
             transfer.TransferBytes(cursor, entry, sizeof(*entry));
             if (!transfer.GetSkipCopy()) {
                 entry->mNext = 0;
-                fn_80082944(this, key, entry);
+                InsertAttachment(key, entry);
             }
         }
     }
@@ -9462,10 +9910,11 @@ void DatabaseNodeTreeOwner::WriteAttachmentKind1(int key, int attachmentKey, int
     if (input.mWords[0] || input.mWords[1]) {
         int byteKey = lbl_8061930C->GetTeamRow(relatedKey);
         DatabaseTreeNode* node = mTree->FindNode(key);
-        DatabaseTreeAttachment* attachment = node ? node->FindAttachment(attachmentKey, byteKey, 1) : 0;
+        DatabaseTreeAttachment* attachment =
+            node ? node->FindAttachment(attachmentKey, byteKey, ATTACHMENT_BATTING) : 0;
         if (!attachment) {
             attachment = ClaimDatabaseTreeAttachment();
-            mTree->AddAttachment(key, attachmentKey, byteKey, attachment, 1);
+            mTree->AddAttachment(key, attachmentKey, byteKey, attachment, ATTACHMENT_BATTING);
         }
         attachment->mPayload = input;
     }
@@ -9478,10 +9927,11 @@ void DatabaseNodeTreeOwner::WriteAttachmentKind2(int key, int attachmentKey, int
     if (input.mWords[0] || input.mWords[1]) {
         int byteKey = lbl_8061930C->GetTeamRow(relatedKey);
         DatabaseTreeNode* node = mTree->FindNode(key);
-        DatabaseTreeAttachment* attachment = node ? node->FindAttachment(attachmentKey, byteKey, 2) : 0;
+        DatabaseTreeAttachment* attachment =
+            node ? node->FindAttachment(attachmentKey, byteKey, ATTACHMENT_PITCHING) : 0;
         if (!attachment) {
             attachment = ClaimDatabaseTreeAttachment();
-            mTree->AddAttachment(key, attachmentKey, byteKey, attachment, 2);
+            mTree->AddAttachment(key, attachmentKey, byteKey, attachment, ATTACHMENT_PITCHING);
         }
         attachment->mPayload = input;
     }
@@ -9562,7 +10012,7 @@ int DatabaseNodeTreeOwner::SumAttachmentKind2(int key, int attachmentKey, int fi
 int DatabaseNodeTreeOwner::CollectSortedAttachmentKeys(int key, unsigned short* output)
 {
     DatabaseTreeNode* node = mTree->FindNode(key);
-    if (node == &lbl_8061932C)
+    if (node == &gEmptyTreeNode)
         return 0;
     bool ownsOutput = output == 0;
     if (ownsOutput)
@@ -9596,7 +10046,7 @@ int DatabaseNodeTreeOwner::CollectSortedAttachmentKeys(int key, unsigned short* 
 int DatabaseNodeTreeOwner::CollectRelatedKeys(int nodeKey, int attachmentKey, unsigned int* output)
 {
     DatabaseTreeNode* node = mTree->FindNode(nodeKey);
-    if (node == &lbl_8061932C)
+    if (node == &gEmptyTreeNode)
         return 0;
 
     bool ownsOutput = output == 0;
@@ -9681,12 +10131,12 @@ void DatabaseNodeTree::Rotate(DatabaseTreeNode* node, DatabaseTreeLink opposite,
 {
     DatabaseTreeNode* child = (node->*direction)();
     (node->*direction)() = (child->*opposite)();
-    if ((child->*opposite)() != &lbl_8061932C)
+    if ((child->*opposite)() != &gEmptyTreeNode)
         (child->*opposite)()->mParent = node;
 
-    if (child != &lbl_8061932C)
+    if (child != &gEmptyTreeNode)
         child->mParent = node->mParent;
-    if (node->mParent != &lbl_8061932C) {
+    if (node->mParent != &gEmptyTreeNode) {
         DatabaseTreeNode** parentLink;
         if (node == (node->mParent->*opposite)())
             parentLink = &(node->mParent->*opposite)();
@@ -9698,7 +10148,7 @@ void DatabaseNodeTree::Rotate(DatabaseTreeNode* node, DatabaseTreeLink opposite,
     }
 
     (child->*opposite)() = node;
-    if (node != &lbl_8061932C)
+    if (node != &gEmptyTreeNode)
         node->mParent = child;
 }
 
@@ -9706,18 +10156,18 @@ void DatabaseNodeTree::Rotate(DatabaseTreeNode* node, DatabaseTreeLink opposite,
 void DatabaseNodeTree::FixInsertionSide(DatabaseTreeNode*& node, DatabaseTreeLink inside, DatabaseTreeLink outside)
 {
     DatabaseTreeNode* uncle = (node->mParent->mParent->*outside)();
-    if (uncle->mColor == 1) {
-        node->mParent->mColor = 0;
-        uncle->mColor = 0;
-        node->mParent->mParent->mColor = 1;
+    if (uncle->mColor == NODE_RED) {
+        node->mParent->mColor = NODE_BLACK;
+        uncle->mColor = NODE_BLACK;
+        node->mParent->mParent->mColor = NODE_RED;
         node = node->mParent->mParent;
     } else {
         if (node == (node->mParent->*outside)()) {
             node = node->mParent;
             Rotate(node, inside, outside);
         }
-        node->mParent->mColor = 0;
-        node->mParent->mParent->mColor = 1;
+        node->mParent->mColor = NODE_BLACK;
+        node->mParent->mParent->mColor = NODE_RED;
         Rotate(node->mParent->mParent, outside, inside);
     }
 }
@@ -9725,39 +10175,39 @@ void DatabaseNodeTree::FixInsertionSide(DatabaseTreeNode*& node, DatabaseTreeLin
 // Repairs the red-black tree after insertion and leaves the root black.
 void DatabaseNodeTree::FixInsertion(DatabaseTreeNode*& node)
 {
-    while (node != mRoot && node->mParent->mColor == 1) {
+    while (node != mRoot && node->mParent->mColor == NODE_RED) {
         if (node->mParent == node->mParent->mParent->mLeft)
             FixInsertionSide(node, lbl_805B4244, lbl_805B424C);
         else
             FixInsertionSide(node, lbl_805B424C, lbl_805B4244);
     }
-    mRoot->mColor = 0;
+    mRoot->mColor = NODE_BLACK;
 }
 
 // Recolors or rotates around the removed node's replacement and its sibling.
 void DatabaseNodeTree::FixRemovalSide(DatabaseTreeNode*& node, DatabaseTreeLink farLink, DatabaseTreeLink nearLink)
 {
     DatabaseTreeNode* sibling = (node->mParent->*farLink)();
-    if (sibling->mColor == 1) {
-        sibling->mColor = 0;
-        node->mParent->mColor = 1;
+    if (sibling->mColor == NODE_RED) {
+        sibling->mColor = NODE_BLACK;
+        node->mParent->mColor = NODE_RED;
         Rotate(node->mParent, nearLink, farLink);
         sibling = (node->mParent->*farLink)();
     }
 
-    if ((sibling->*nearLink)()->mColor == 0 && (sibling->*farLink)()->mColor == 0) {
-        sibling->mColor = 1;
+    if ((sibling->*nearLink)()->mColor == NODE_BLACK && (sibling->*farLink)()->mColor == NODE_BLACK) {
+        sibling->mColor = NODE_RED;
         node = node->mParent;
     } else {
-        if ((sibling->*farLink)()->mColor == 0) {
-            sibling->mLeft->mColor = 0;
-            sibling->mColor = 1;
+        if ((sibling->*farLink)()->mColor == NODE_BLACK) {
+            sibling->mLeft->mColor = NODE_BLACK;
+            sibling->mColor = NODE_RED;
             Rotate(sibling, farLink, nearLink);
             sibling = (node->mParent->*farLink)();
         }
         sibling->mColor = node->mParent->mColor;
-        node->mParent->mColor = 0;
-        (sibling->*farLink)()->mColor = 0;
+        node->mParent->mColor = NODE_BLACK;
+        (sibling->*farLink)()->mColor = NODE_BLACK;
         Rotate(node->mParent, nearLink, farLink);
         node = mRoot;
     }
@@ -9766,39 +10216,39 @@ void DatabaseNodeTree::FixRemovalSide(DatabaseTreeNode*& node, DatabaseTreeLink 
 // Repairs the red-black tree after removal and blackens the final node.
 void DatabaseNodeTree::FixRemoval(DatabaseTreeNode*& node)
 {
-    while (node != mRoot && node->mColor == 0) {
+    while (node != mRoot && node->mColor == NODE_BLACK) {
         if (node == node->mParent->mLeft)
             FixRemovalSide(node, lbl_805B424C, lbl_805B4244);
         else
             FixRemovalSide(node, lbl_805B4244, lbl_805B424C);
     }
-    node->mColor = 0;
+    node->mColor = NODE_BLACK;
 }
 
 // Erases a key and copies its successor's key and attachments if both children exist.
 void DatabaseNodeTree::Erase(int key)
 {
     DatabaseTreeNode* entry = FindNode(key);
-    if (entry == &lbl_8061932C)
+    if (entry == &gEmptyTreeNode)
         return;
 
     DatabaseTreeNode* replacement;
-    if (entry->mLeft == &lbl_8061932C || entry->mRight == &lbl_8061932C) {
+    if (entry->mLeft == &gEmptyTreeNode || entry->mRight == &gEmptyTreeNode) {
         replacement = entry;
     } else {
         replacement = entry->mRight;
-        while (replacement->mLeft != &lbl_8061932C)
+        while (replacement->mLeft != &gEmptyTreeNode)
             replacement = replacement->mLeft;
     }
 
     DatabaseTreeNode* child;
-    if (replacement->mLeft != &lbl_8061932C)
+    if (replacement->mLeft != &gEmptyTreeNode)
         child = replacement->mLeft;
     else
         child = replacement->mRight;
 
     child->mParent = replacement->mParent;
-    if (replacement->mParent != &lbl_8061932C) {
+    if (replacement->mParent != &gEmptyTreeNode) {
         DatabaseTreeNode** parentLink = &replacement->mParent->mRight;
         if (replacement == replacement->mParent->mLeft)
             parentLink = &replacement->mParent->mLeft;
@@ -9819,11 +10269,11 @@ void DatabaseNodeTree::Erase(int key)
         }
     }
 
-    if (replacement->mColor == 0)
+    if (replacement->mColor == NODE_BLACK)
         FixRemoval(child);
     if (replacement == mLastFound)
-        mLastFound = &lbl_8061932C;
-    if (replacement != &lbl_8061932C)
+        mLastFound = &gEmptyTreeNode;
+    if (replacement != &gEmptyTreeNode)
         ReleaseNode(replacement);
 }
 
@@ -9833,8 +10283,6 @@ void cDatabaseTableManager::EraseTreeNode(int key)
     mNodeTreeOwner->EraseNode(key);
 }
 
-extern "C" void fn_8009010C();
-extern "C" void fn_80090164();
 
 // Discards the current tree before restoring its contents from the archive.
 void cDatabaseTableManager::ReloadTreeArchive()
@@ -9847,7 +10295,7 @@ void cDatabaseTableManager::ReloadTreeArchive()
 void cDatabaseTableManager::ImportPrimaryTableStorage()
 {
     if (mPrimaryStorageActive == 1) {
-        fn_8009010C();
+        OpenNameList();
         mTable0.ClearRows();
         mTable0.ImportPrimaryRows(&mManagerTable);
         mTable0.ImportSecondaryRows(&mTable0Storage);
@@ -9859,7 +10307,7 @@ void cDatabaseTableManager::ImportPrimaryTableStorage()
         mTable3.ImportSecondaryRows(&mTable3Storage);
         mTable4.ClearRows();
         mTable4.ImportSecondaryRows(&mTable4Storage);
-        fn_80090164();
+        CloseNameList();
     }
 }
 
@@ -9951,10 +10399,27 @@ int cDatabaseTableManager::GetStoredReplacementRow() const
 #include "common/database/databasequeries.cpp"
 #include "common/database/leagues.cpp"
 #include "common/database/staff.cpp"
-#include "common/database/ingamedata/backend.cpp"
 #include "common/database/ingamedata/ingamestate.cpp"
 #include "common/database/gamesettings.cpp"
 #include "common/database/ingamedata/pitchlog.cpp"
 #include "common/database/ingamedata/ingameteam.cpp"
 #include "common/database/season.cpp"
 #include "common/database/highscores.cpp"
+
+// The rows of the table by their keys.
+inline cHashTable* DatabaseTableDescriptor::GetLookup() const
+{
+    return mState;
+}
+
+// A random number below range, from the numbers of this game.
+inline int cBackend::GetRandomNumber(int range, const char* file, int line)
+{
+    return mRandom.Random(range, file, line);
+}
+
+// The team at bat: the home team, 0, or the visitors, 1.
+inline int cBackend::GetTeamAtBat() const
+{
+    return GetBattingSide();
+}

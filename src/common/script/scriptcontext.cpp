@@ -508,7 +508,7 @@ void cScriptPlayback::StartConcurrentScript(unsigned int scriptHash)
 void cScriptPlayback::SkipTransition()
 {
     if (mScene->GetLayerPlayback(cTPScene::kMainLayer) == this) {
-        cPresentationView* view = mScene->GetLayer(5);
+        cPresentationView* view = mScene->GetLayer(cTPScene::kInsetLayer);
         if (view && view->mPlayback && view->mPlayback->mPlaybackActive)
             view->mPlayback->StopAll();
         cOverlayManager::sManager->ShowOverlay(OVERLAY_AUTO_REPLAY_ENTER);

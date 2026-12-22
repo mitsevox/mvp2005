@@ -13,6 +13,9 @@
 #include "unk/rendermanager.cpp"
 #include "unk/renderstates.cpp"
 #include "unk/particles.cpp"
+#include "unk/rain.cpp"
+#include "unk/beastlight.cpp"
+#include "unk/stadiumrender.cpp"
 #include "unk/beastscalability.cpp"
 #include "unk/fog.cpp"
 #include "unk/sharedrenderclient.cpp"
@@ -351,12 +354,6 @@ float cRenderManager::MeasureTextWidthFraction(const unsigned char* text) const
     float height = 0.0f;
     FONT_getrect8(lbl_8061E978->GetReservedFont(), text, &x, &y, &width, &height);
     return width / mRenderWidth;
-}
-
-// Supplies a new light record to the tuning registry.
-cTunables* cBeastLight::Create()
-{
-    return new (gMainHeap) cBeastLight;
 }
 
 extern int lbl_806E0FA4[80];

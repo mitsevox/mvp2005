@@ -30,8 +30,6 @@ struct DatabasePayloadStore;
 struct DatabaseIndexedRowStore;
 struct DatabaseScalarStore;
 
-extern "C" cHashTable* fn_800A883C(const void* descriptor);
-
 // Common descriptor owner for the lookup table. Derived descriptors own their row indexes.
 class DatabaseTableDescriptor {
 public:
@@ -50,21 +48,24 @@ public:
     virtual bool HasKey(unsigned int key) const
     {
         int index;
-        return fn_800A883C(this)->Find(index, key) != 0;
+        return GetLookup()->Find(index, key) != 0;
     }
     // The first number that is kept with a key, or -1: a row of the table.
     virtual int FindFirstValue(unsigned int key) const
     {
         int first;
         int second;
-        fn_800A883C(this)->FindValues(first, second, key);
+        GetLookup()->FindValues(first, second, key);
         return first;
     }
+    // The rows of the table by their keys.
+    cHashTable* GetLookup() const;
+    int GetRowCount() const { return GetLookup() ? GetLookup()->GetCount() : 0; }
     void InsertKey(unsigned int key);
     // Both numbers that are kept with a key.
     void FindValues(int& first, int& second, unsigned int key) const
     {
-        fn_800A883C(this)->FindValues(first, second, key);
+        GetLookup()->FindValues(first, second, key);
     }
 
     cHashTable* mState;
@@ -524,8 +525,8 @@ public:
     // The clubs in the database, and the player at a place on a club's roster.
     unsigned int CountTeams() const
     {
-        if (fn_800A883C(&mKeyLookupTable))
-            return fn_800A883C(&mKeyLookupTable)->GetCount();
+        if (mKeyLookupTable.GetLookup())
+            return mKeyLookupTable.GetLookup()->GetCount();
         return 0;
     }
     unsigned int GetTeamPlayer(unsigned int teamID, unsigned char place) const;

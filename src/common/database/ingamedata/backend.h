@@ -87,8 +87,8 @@ struct cInGameData {
     int GetScore() const { return mScore; }
     void SetPitchersOfRecord(int winnerID, int loserID)
     {
-        mWinningPitcherID = winnerID;
         mLosingPitcherID = loserID;
+        mWinningPitcherID = winnerID;
     }
 
     cInGameState* mState;   // 0x0
@@ -145,10 +145,14 @@ public:
     void SetUnk98(float value) { mConditions->SetUnk98(value); }
     void SetUnk9C(float value) { mConditions->SetUnk9C(value); }
 
+    // A random number below range. The file and the line say who asks.
+    int GetRandomNumber(int range, const char* file, int line);
+
     static int GetOtherTeam(int team) { return team ^ 1; }
     // The side at bat and the side in the field.
     cInGameTeam* GetTeam(int side) { return mGame.GetState()->GetTeam(side); }
     int GetBattingSide() const { return mGame.GetState()->mState.GetBattingSide(); }
+    int GetTeamAtBat() const;
     int GetFieldingSide() const { return mGame.GetState()->mState.GetFieldingSide(); }
     // The team that side means: one of the two teams, or an eTeamRole.
     int GetTeamIndex(int side) const

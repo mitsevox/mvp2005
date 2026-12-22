@@ -523,7 +523,7 @@ public:
     void Unk8018D254();
     void Advance(int mode, float seconds);
     void MeasureMeeting(float time, const COORD3& point, COORD3* meeting, float* distance);
-    float FindNearestTime(const COORD3& point, COORD3* meeting, float from, float to,
+    float FindNearestTime(const COORD3& point, float from, float to, COORD3* meeting,
                           float* distance);
     void CheckMiniGameTargets();
     // Whether the pitch is aimed at the edge of the strike zone.

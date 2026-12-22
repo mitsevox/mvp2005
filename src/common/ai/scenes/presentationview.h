@@ -26,6 +26,9 @@ public:
 
 class cPresentationView : public cPresentationViewBase {
 public:
+    // A view with a number other than 3 draws into one of the render manager's textures.
+    enum { kScreenView = 3 };
+
     // viewport names the part of the screen the layer draws to. Without a scene the layer is flat,
     // as the menus are.
     cPresentationView(cTPScene* scene, const char* viewport, int kind, EAGL::ViewPort* viewPort);

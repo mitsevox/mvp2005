@@ -22,9 +22,6 @@ struct PackedCalendarDate {
     }
 };
 
-// The trade deadline: July 31, 2005.
-extern PackedCalendarDate lbl_806877AC;
-
 // The three parts of the day that a game can start in.
 enum { TIME_DAY, TIME_EVENING, TIME_NIGHT };
 

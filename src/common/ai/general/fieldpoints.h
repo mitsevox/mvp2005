@@ -33,12 +33,12 @@ static const COORD3 kFirstToHome = Normalize(Subtract(kBasePositions[3], kBasePo
 static const COORD3 kFirstToThird = Normalize(Subtract(kBasePositions[2], kBasePositions[0]));
 static const COORD3 kThirdToFirst = Normalize(Subtract(kBasePositions[0], kBasePositions[2]));
 
-// Five dates in 2005. The fourth, July 31, is the real season's trade deadline. What the game uses
-// them for is not known here.
+// Dates in 2005. Trades end on the fourth, July 31, which is also the date of a new game. No code reads
+// the others.
 static const PackedCalendarDate kSeasonDate0(1, 3, 2005);
 static const PackedCalendarDate kSeasonDate1(29, 3, 2005);
 static const PackedCalendarDate kSeasonDate2(15, 5, 2005);
-static const PackedCalendarDate kSeasonDate3(31, 7, 2005);
+static const PackedCalendarDate kTradeDeadline(31, 7, 2005);
 static const PackedCalendarDate kSeasonDate4(1, 11, 2005);
 
 #endif

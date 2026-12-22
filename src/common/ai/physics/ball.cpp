@@ -474,17 +474,17 @@ float cBallActor::DrawPath(int isTrail)
                     size *= 0.1f;
                     size = 1.0f - size;
                     place.PrependScale(size, size, size, 1.0f);
-                    light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+                    light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
                 } else {
                     TintNearSwing(point);
-                    light->LightPlayer(part, 0, 0, 1, view, track, 1, 3.0f);
+                    light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 1, 3.0f);
                 }
                 EAGL::TevStage::SetPS2StyleOverBright(true, false);
                 drawn++;
                 model->Draw(place.m);
                 EAGL::TevStage::SetPS2StyleOverBright(false, false);
                 GlobalDiffuse = diffuse;
-                light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+                light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
                 if (drawn > count)
                     break;
             }
@@ -614,7 +614,7 @@ void cBallActor::DrawTrail()
     mTrailStrength -= 0.1f;
     if (mTrailStrength <= 0.1f) {
         if (light)
-            light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+            light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
         return;
     }
     // By the kind of pitch.
@@ -633,10 +633,10 @@ void cBallActor::DrawTrail()
         color.SetGreen(color.GetGreen() + glow);
         color.SetBlue(color.GetBlue() + glow);
         GlobalDiffuse = color.GetColor();
-        light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+        light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
     } else {
         GlobalDiffuse = color.GetColor();
-        light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+        light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
     }
 }
 
@@ -1848,7 +1848,7 @@ void cBallActor::Advance(int mode, float seconds)
         float distance = 0.0f;
         const float start = mLandingTime;
         const float end = mFlight->mEndTime;
-        nearest = FindNearestTime(mThrowTarget, 0, start, end, &distance);
+        nearest = FindNearestTime(mThrowTarget, start, end, 0, &distance);
         if (nearest < mFlight->mEndTime || !mFlight->IsWithinLimit(mFlightTime)) {
             mThrowTimeKnown = 1;
             mThrowTime = nearest;
@@ -2547,7 +2547,7 @@ void cBallActor::MeasureMeeting(float time, const COORD3& point, COORD3* meeting
 
 // When, between two times, the ball passes nearest to a point as seen from above, where it is then
 // and how far from the point. Both of those may be left out (0).
-float cBallActor::FindNearestTime(const COORD3& point, COORD3* meeting, float from, float to,
+float cBallActor::FindNearestTime(const COORD3& point, float from, float to, COORD3* meeting,
                                   float* distance)
 {
     const float kTries = 23.0f;

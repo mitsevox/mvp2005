@@ -410,7 +410,7 @@ void cRenderManager::Init()
     SetUpScreen(640, 448, 24, 32, true);
     RegisterRenderStates();
     EAGLAnim::Initializer::InitInternal(0x43238, false);
-    mpTargets->mpDefaultView = new ((cMemHeap*)0) cPresentationView(0, 0, 3, 0);
+    mpTargets->mpDefaultView = new ((cMemHeap*)0) cPresentationView(0, 0, cPresentationView::kScreenView, 0);
     FONT_installdriver(&EAGL::EAGLdriver);
     FONT_installdriverextensions(&EAGL::EAGLdriverext);
     FONT_init();

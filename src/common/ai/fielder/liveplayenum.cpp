@@ -245,10 +245,39 @@ bool FielderSlotRules::IsInfieldCoverageSlot(int base, int slot)
     return covers;
 }
 
+// Moves a point that is over 95 feet from the mound to 83 feet from it. Returns whether it did.
+bool FielderSlotRules::KeepNearMound(COORD3* point)
+{
+    COORD3 way = Subtract(*point, kMoundPosition);
+    if (GroundLengthSquared(way) > 1140.0f * 1140.0f) {
+        *point = Add(kMoundPosition, Scale(Normalize(way), 996.0f));
+        return true;
+    }
+    return false;
+}
+
 // Whether a point is on the infield, within 95 feet of the pitcher's rubber.
 bool FielderSlotRules::IsInInfield(const COORD3& point)
 {
     return GroundLengthSquared(Subtract(point, kMoundPosition)) < 1140.0f * 1140.0f;
+}
+
+// Whether something that moves in a direction from one point is headed for another: within 75
+// degrees of it along the ground. distance and cosine, where given, get how far apart the points
+// are and the cosine of the angle.
+bool FielderSlotRules::IsHeadedFor(COORD3 from, COORD3 direction, COORD3 to, float* distance,
+                                   float* cosine)
+{
+    COORD3 way = Subtract(to, from);
+    way.y = 0.0f;
+    if (distance)
+        *distance = Length(way);
+    way = Normalize(way);
+    float along = DotProduct(direction, way);
+    if (cosine)
+        *cosine = along;
+    const float limit = 0.258819f;
+    return along > limit;
 }
 
 // Estimates the fielder's arrival time when moving toward and facing the same point.

@@ -30,6 +30,12 @@ public:
     void RefreshViewAxes();
     void BuildHeadingPlane(COORD3* axisY, COORD3* normal, const COORD3* point) const;
     virtual void CopyViewTransform(EAGL::Transform* transform);
+    // The turn that makes something flat face the camera.
+    void CopyFacingTransform(EAGL::Transform* transform)
+    {
+        CacheTransposedViewTransform();
+        *transform = mTransposedViewTransform;
+    }
 
 private:
     void BuildViewAxes(COORD3* axisZ, COORD3* axisY, COORD3* axisNegativeX);
