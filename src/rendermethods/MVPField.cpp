@@ -1,0 +1,132 @@
+// MVPField.cpp: EA's render method of that name, from the disc's libmatz.a. Draws the playing
+// field: the texture times the vertex colours.
+#include "rendermethods/rendermethods.h"
+
+extern RenderMethod rm_MVPField;
+
+// The primitive this method draws: 7 inputs, matched to a model's data by name.
+struct GeoPrim_MVPField : GeoPrim {
+    struct { int nElem; int (*data)[4]; } Parameters;
+    struct { int nElem; const MATRIX4* data; } MVMatrix;
+    struct { int nElem; COORD3* data; } Coordinates;
+    struct { int nElem; Colour* data; } Colours;
+    struct { int nElem; COORD2* data; } UV;
+    struct { int nElem; TAR* data; } Texture;
+    struct { int nElem; GeoPrimState* data; } State;
+
+    // Points the inputs that have a registered name at their variables.
+    GeoPrim_MVPField() {
+        bool valid;
+        mpRenderMethod = &rm_MVPField;
+        mpcode = 0;
+        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
+            "EAGL::ViewPort::gpModelViewMatrix", valid);
+        MVMatrix.nElem = 1;
+    }
+
+    static const int MaxElem;
+    static int gIdentifier;
+    static void* gVolatileData[1];
+    static void* gLastVolatileSource[1];
+    static int gNumVolatiles;
+    static void* gNoUploadsConstantSize[1];
+    static void* gNoUploadsVariableSize[1];
+    static unsigned char gDefaultPCode[];
+};
+
+static char* MVPField_FieldNames[] = {
+    "Parameters", "MVMatrix", "Coordinates", "Colours", "UV", "Texture", "State", 0
+};
+static int MVPField_FieldSizes[] = {
+    sizeof(int[4]), sizeof(MATRIX4), sizeof(COORD3), sizeof(Colour), sizeof(COORD2), sizeof(TAR),
+    sizeof(GeoPrimState)
+};
+
+int GeoPrim_MVPField::gIdentifier;
+void* GeoPrim_MVPField::gVolatileData[1];
+void* GeoPrim_MVPField::gLastVolatileSource[1];
+int GeoPrim_MVPField::gNumVolatiles = 0;
+void* GeoPrim_MVPField::gNoUploadsConstantSize[1];
+void* GeoPrim_MVPField::gNoUploadsVariableSize[1];
+unsigned char GeoPrim_MVPField::gDefaultPCode[] = {TEXTURE_CHANGED, 0, nil, nil};
+
+#include "rendermethods/MVPField0.inl"
+
+// Draws one primitive: works out what changed since the last one, describes the vertex
+// data to GX and draws it.
+static void RenderMVPField(GeoPrim* pGeoPrim) {
+    static StaticData staticdata = {0};
+    PCodeData pcodedata;
+    pcodedata.identifier = &GeoPrim_MVPField::gIdentifier;
+    pcodedata.defaultPCode = GeoPrim_MVPField::gDefaultPCode;
+    pcodedata.numVolatiles = GeoPrim_MVPField::gNumVolatiles;
+    pcodedata.lastVolatileSource = GeoPrim_MVPField::gLastVolatileSource;
+    pcodedata.volatileData = GeoPrim_MVPField::gVolatileData;
+    pcodedata.noUploadsConstantSize = GeoPrim_MVPField::gNoUploadsConstantSize;
+    pcodedata.noUploadsVariableSize = GeoPrim_MVPField::gNoUploadsVariableSize;
+    ProcessPCode(pcodedata, pGeoPrim, -1);
+    if (pcodedata.firstPacket) {
+        GXColor white = {255, 255, 255, 255};
+        GXSetChanAmbColor(GX_COLOR0A0, white);
+        GXSetChanMatColor(GX_COLOR0A0, white);
+        TevStage::ResetToDefault();
+        TARExtension::ResetTexCoordGens();
+    }
+    if (pcodedata.newRenderMethod ||
+        pcodedata.use8bitIndices[10] != staticdata.prevUse8bitIndices[10] ||
+        pcodedata.use8bitIndices[14] != staticdata.prevUse8bitIndices[14] ||
+        pcodedata.use8bitIndices[16] != staticdata.prevUse8bitIndices[16]) {
+        pcodedata.useFastDisplayList = false;
+        GXClearVtxDesc();
+        staticdata.prevUse8bitIndices[10] = pcodedata.use8bitIndices[10];
+        if (pcodedata.use8bitIndices[10])
+            GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
+        else
+            GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+        staticdata.prevUse8bitIndices[14] = pcodedata.use8bitIndices[14];
+        if (pcodedata.use8bitIndices[14])
+            GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
+        else
+            GXSetVtxDesc(GX_VA_CLR0, GX_INDEX16);
+        staticdata.prevUse8bitIndices[16] = pcodedata.use8bitIndices[16];
+        if (pcodedata.use8bitIndices[16])
+            GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
+        else
+            GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
+    }
+    if (pcodedata.newRenderMethod) {
+        GeoPrimStateExtension::SetAttributeFormat(0, GCA_VA_POS, GCCC_POS_XYZ, GCCT_F32, 0);
+        GeoPrimStateExtension::SetAttributeFormat(0, GCA_VA_CLR0, GCCC_CLR_RGBA, GCCT_RGBA8, 0);
+        GeoPrimStateExtension::SetAttributeFormat(0, GCA_VA_TEX0, GCCC_TEX_ST, GCCT_F32, 0);
+        TARExtension::SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
+                                     GX_PTIDENTITY);
+        TARExtension::SetNumTexGens(1);
+        GXSetNumChans(1);
+        staticdata.vertexFormat = Coordinates | Colour0 | UV0;
+        staticdata.nVertComponents = 3;
+        staticdata.implicitDisplayList = true;
+        GeoPrimStateExtension::SetCurrentVertex(Coordinates | Colour0 | UV0, Custom);
+        staticdata.hasColours = true;
+    }
+    DeviceExtension::AssertValidMemAddress(pcodedata.pairs[2].data,
+                                           "ASSERT - Coordinate address is out of bounds\n");
+    RenderMethod::SetArray(GX_VA_POS, pcodedata.pairs[2].data, sizeof(COORD3));
+    DeviceExtension::AssertValidMemAddress(pcodedata.pairs[3].data,
+                                           "ASSERT - Colour address is out of bounds\n");
+    RenderMethod::SetArray(GX_VA_CLR0, pcodedata.pairs[3].data, sizeof(Colour));
+    DeviceExtension::AssertValidMemAddress(pcodedata.pairs[4].data,
+                                           "ASSERT - Texture0 UV address is out of bounds\n");
+    RenderMethod::SetArray(GX_VA_TEX0, pcodedata.pairs[4].data, sizeof(COORD2));
+    CompBlock000MVPField(pcodedata, staticdata);
+    // Undo the steps ProcessPCode took for the current variation.
+    if (pcodedata.variationStrides) {
+        while (*pcodedata.variationStrides == VARIATION_STRIDE) {
+            pcodedata.pairs[pcodedata.variationStrides[1]].data =
+                (char*)pcodedata.pairs[pcodedata.variationStrides[1]].data -
+                *(int*)(pcodedata.variationStrides + 2) * CurrentVariation;
+            pcodedata.variationStrides += 6;
+        }
+    }
+}
+
+RenderMethod rm_MVPField(RenderMVPField, MVPField_FieldNames, MVPField_FieldSizes, "MVPField");

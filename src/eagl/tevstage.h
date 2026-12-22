@@ -3,8 +3,7 @@
 // ours. The layouts are EA's, from the DWARF in the disc's libmatd.a (InstanceCrowd.o .debug
 // offsets; all 25 objects agree). That DWARF leaves out member functions that are not inline, so
 // the methods declared are the ones the matched code needs, under the names the reference maps
-// give where they give one. Left out: the inline GetTevStage (its body is not recorded) and the
-// operator new and delete overloads.
+// give where they give one. Left out: the operator new and delete overloads.
 #ifndef EAGL_TEVSTAGE_H
 #define EAGL_TEVSTAGE_H
 
@@ -62,6 +61,7 @@ public:
     static void SetNumActiveStages(unsigned char numStages);
     static void SetHardware();
     static void ResetToDefault();
+    static TevStage& GetTevStage(unsigned int stagenum);
 };
 
 // The stages themselves (0x1A5B1).
@@ -69,6 +69,11 @@ class TevStages {
 public:
     static TevStage gTevStages[16] EAGL_DATA;
 };
+
+// The settings of one of the stages.
+inline TevStage& TevStage::GetTevStage(unsigned int stagenum) {
+    return TevStages::gTevStages[stagenum];
+}
 
 } // namespace EAGL
 
