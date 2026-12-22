@@ -5,6 +5,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/database/teamrecords.h"
 #include "common/frontend/fechoices.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festatemachine.h"
@@ -195,7 +196,7 @@ bool cFERoundIs::Check(const cFEScreenName&)
 {
     if (!IsSet())
         return true;
-    return mRound == fn_8057CE00(cFESettings::Get()->mData.mUnk600);
+    return mRound == GetPlayoffRound(cFESettings::Get()->mData.mUnk600);
 }
 
 // The switch, then the name of a round.
@@ -237,7 +238,7 @@ bool cFERoundIsNot::Check(const cFEScreenName&)
     if (!IsSet())
         return true;
     bool holds = true;
-    if (mRound == fn_8057CE00(cFESettings::Get()->mData.mUnk600))
+    if (mRound == GetPlayoffRound(cFESettings::Get()->mData.mUnk600))
         holds = false;
     return holds;
 }
