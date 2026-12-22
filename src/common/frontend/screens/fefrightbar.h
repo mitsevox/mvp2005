@@ -30,7 +30,6 @@ public:
     cFEGroup* GetOtherArt();
     cFEGroup* GetOtherTop();
 
-    // Shows the panel that was chosen.
     void ShowPanel();
     // Finds the pictures of the panel for an owner and for a manager; the one that fits the franchise
     // comes first.
@@ -38,11 +37,21 @@ public:
     // Finds the top of the panel for an owner and for a manager; the one that fits the franchise comes
     // first.
     void FindTop();
+    void ReadMeterWidth();
+    void Unk8048C6AC();
+    void Unk8048C9F4();
+    void Unk8048D390();
+    void Unk8048D790();
+    void Unk8048DBA8();
+    void Unk8048DF84();
+    void ShowOwnerRating();
+    bool Unk8048E480();
+    cFEGroup* GetTop();
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    int mUnk134;
     int mUnk138;
-    char mPad13C[0x4]; // Not read yet.
+    float mUnk13C;
     int mPanel;
     char mPad144[0x4]; // Not read yet.
     cFEGroup* mArt;

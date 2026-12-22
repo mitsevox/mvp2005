@@ -1,6 +1,7 @@
 #include "common/frontend/screens/felineupdefense.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "unk/audio.h"
@@ -17,14 +18,25 @@ cFELineupDefense::cFELineupDefense(const char* name, bool visible, bool enabled,
     mLeagueSpin = 0;
     mLineupList = 0;
     mLeagueList = 0;
-    mUnk15C = 0;
-    mUnk160 = 0;
-    mUnk164 = 0;
+    mNavBar = 0;
+    mPlayerInfoBar = 0;
+    mBatPitchInfo = 0;
     mActiveGrid = 0;
     mPick1 = -1;
     mPick2 = -1;
     mUnk23C = 0;
     mUnk240 = 1;
+}
+
+// Goes on to the next of the team's line-ups.
+bool cFELineupDefense::OnButton2(int pad) {
+    if (!mUnk23C || Unk80454D9C() == 1)
+        return false;
+    FrontendAudio::Get()->Play(163);
+    mLineupList->Next();
+    SetLineup(mLineupList->GetIndex());
+    ShowSelectedPlayer();
+    return true;
 }
 
 // Moves up in the list that is in use and shows the player there.
@@ -123,6 +135,33 @@ bool cFELineupDefense::OnNext2Released(int pad) {
     mLeagueSpin->OnNextReleased();
     OnLeagueChanged();
     return true;
+}
+
+// Gives the team logo and name the chosen league, and shows the team that is then selected.
+void cFELineupDefense::OnLeagueChanged() {
+    int league = mLeagueList->GetIndex();
+    mTeamLogo->SetLeague(league, true);
+    mTeamName->SetLeague(league, true);
+    Unk80453D84(mTeamLogo->GetTeam());
+}
+
+// Another team or league was chosen: shows that team and its selected player.
+void cFELineupDefense::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mTeamSpin) {
+        Unk80453D84(mTeamName->GetTeam());
+    } else if (spin == mLeagueSpin) {
+        int league = mLeagueList->GetIndex();
+        mTeamLogo->SetLeague(league, true);
+        mTeamName->SetLeague(league, true);
+        Unk80453D84(mTeamLogo->GetTeam());
+    }
+    ShowSelectedPlayer();
+}
+
+// Shows the given team and its selected player.
+void cFELineupDefense::Unk230(int value, int team) {
+    Unk80453D84(team);
+    ShowSelectedPlayer();
 }
 
 // A pick with the pointer: goes over to the list it is in, and picks the player there when that

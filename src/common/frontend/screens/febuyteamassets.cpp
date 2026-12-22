@@ -1,6 +1,8 @@
 #include "common/frontend/screens/febuyteamassets.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 
 // Starts with nothing looked up or chosen.
 cFEBuyTeamAssets::cFEBuyTeamAssets(const char* name, bool visible, bool enabled, int x, int y,
@@ -12,6 +14,21 @@ cFEBuyTeamAssets::cFEBuyTeamAssets(const char* name, bool visible, bool enabled,
 // Has nothing of its own to do each frame.
 void cFEBuyTeamAssets::Update() {
     cFEMenuScreen::Update();
+}
+
+// Leaves, or opens the screen the selected button is named after.
+void cFEBuyTeamAssets::OnNavBar(int command, int pad) {
+    cFEScreenName name;
+    switch (command) {
+    case 0:
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    case 1:
+        name = mGrid->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
 }
 
 // A pick with the pointer runs command 1 of the navigation bar.

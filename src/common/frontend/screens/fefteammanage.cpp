@@ -3,11 +3,20 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 
+#include <string.h>
+
 // Starts with nothing looked up or chosen.
 cFEFTeamManage::cFEFTeamManage(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
     mFranchiseGrid = 0;
+}
+
+// Leaves the screen the way it was entered.
+bool cFEFTeamManage::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
 }
 
 // Goes on to the next screen.
@@ -44,4 +53,10 @@ bool cFEFTeamManage::OnUpReleased(int pad) {
 bool cFEFTeamManage::OnPointer(cFEElement* element, int row, int column, int value) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// Every row's button is named after the screen it opens.
+void cFEFTeamManage::GetNextScreen(char* name) {
+    strncpy(name, mFranchiseGrid->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName,
+            16);
 }

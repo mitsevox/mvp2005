@@ -5,8 +5,10 @@
 
 #include "common/frontend/fescreen.h"
 
-class cOwnerStadium;
 class cFEGridGroup;
+class cFENavBar;
+class cOwnerStadium;
+class cStadiumUpgrade;
 
 // One part of the user's own stadium: the levels it can be built up to and what they cost. In
 // progress.
@@ -27,13 +29,17 @@ public:
 
     // Shows the picture and the cost of the given level.
     void ShowLevel(int level);
+    void Unk804B2E18(int command);
+    void ToggleLevel();
+    void Unk804B330C();
+    void Unk804B3424();
 
 private:
     cFEGridGroup* mLevels;
     cFEGroup* mInfo;
     cOwnerStadium* mCollection;
-    int mUnk140;
-    int mUnk144;
+    cFENavBar* mNavBar;
+    cStadiumUpgrade* mUpgrade;
 };
 
 #endif

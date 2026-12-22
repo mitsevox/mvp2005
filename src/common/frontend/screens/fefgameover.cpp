@@ -6,6 +6,7 @@
 
 #include <string.h>
 
+// Ends the season of the franchise and gets the clubs ready for the next one.
 extern "C" void fn_800A2030(cSeason* season, int);
 
 // Has no state of its own.
@@ -45,7 +46,7 @@ void cFEFGameOver::Unk238() {}
 // Nothing to do.
 void cFEFGameOver::Unk240() {}
 
-// The accept button: starts the next season and goes on.
+// The accept button: ends the season of the franchise and goes on.
 bool cFEFGameOver::OnAccept(int pad) {
     fn_800A2030(cSeason::Get(), 1);
     cFEManager::Get()->GoToNextScreen(this);

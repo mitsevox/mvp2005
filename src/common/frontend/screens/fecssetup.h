@@ -5,6 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFENavBar;
 class cStadiumOptions;
 class cOwnerStadium;
 class cFEGridGroup;
@@ -63,8 +64,8 @@ private:
     cFETextButton* mRename;
     cFEGridGroup* mSetup;
     cOwnerStadium* mCollection;
-    int mUnk148;
-    int mUnk14C;
+    cFENavBar* mNavBar;
+    cFEScreen* mKeyboard;
     int mUnk150;
     sStadiumPart mParts[13];
 };

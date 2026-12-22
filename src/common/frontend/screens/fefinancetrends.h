@@ -5,6 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFENavBar;
 class cFETextList;
 
 // A bar graph of one category of the owner's money matters over time. In progress.
@@ -26,12 +27,17 @@ public:
 
     // Draws the bars of the chosen category.
     void UpdateGraph();
+    void UpdateNavBar();
 
 private:
-    char mPad134[0xcd8]; // Not read yet.
+    char mPad134[0x8]; // Not read yet.
+    int mUnk13C;
+    char mPad140[0x24]; // Not read yet.
+    int mUnk164;
+    char mPad168[0xca4]; // Not read yet.
     cFESpinGroup* mCategorySpin;
     cFETextList* mCategoryList;
-    char mPadE14[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
 };
 
 #endif

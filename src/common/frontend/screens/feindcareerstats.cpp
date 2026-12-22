@@ -2,13 +2,14 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 
 // Starts with nothing looked up or chosen.
 cFEIndCareerStats::cFEIndCareerStats(const char* name, bool visible, bool enabled, int x, int y,
                                      int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
     mPlayerInfoBar = 0;
-    mUnk144 = 0;
+    mNavBar = 0;
     mUnk154 = -1;
     mUnk158 = 0;
 }
@@ -22,6 +23,21 @@ void cFEIndCareerStats::Init() {
 // Has nothing of its own to put away.
 void cFEIndCareerStats::OnExit() {
     cFEMenuScreen::OnExit();
+}
+
+// Leaves the screen or runs one of the two commands for the selected player.
+void cFEIndCareerStats::OnNavBar(int command, int pad) {
+    switch (command) {
+    case 0:
+        Leave();
+        break;
+    case 1:
+        Unk8050A970();
+        break;
+    case 2:
+        Unk8050A9F0();
+        break;
+    }
 }
 
 // Moves left in the table, unless the player information bar is up.
@@ -76,6 +92,15 @@ bool cFEIndCareerStats::OnDownReleased(int pad) {
     return true;
 }
 
+// The pointer picks a player and opens the player's card. The first row holds the headings.
+bool cFEIndCareerStats::Unk258(cFEElement* element, int row, int column, int value) {
+    if (element == mCell && column > 0) {
+        mCell->SetRow(column);
+        OnNavBar(2, GetId());
+    }
+    return false;
+}
+
 // Does nothing.
 void cFEIndCareerStats::Unk8050A8DC() {}
 
@@ -86,3 +111,10 @@ bool cFEIndCareerStats::OnPointer(cFEElement* element, int row, int column, int 
 
 // Nothing to do.
 void cFEIndCareerStats::OnGridMove(cFEGridGroup* grid) {}
+
+// Leaves the screen.
+void cFEIndCareerStats::Leave() {
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+}

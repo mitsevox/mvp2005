@@ -1,6 +1,7 @@
 #include "common/frontend/screens/feseriessummary.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
 
 // Starts with nothing looked up or chosen.
 cFESeriesSummary::cFESeriesSummary(const char* name, bool visible, bool enabled, int x, int y,
@@ -17,6 +18,14 @@ void cFESeriesSummary::Init() {
     mCell = Get("CELL", true)->AsGridGroup();
     mTeamsGrid = Get("LHSGRID", true)->AsGridGroup();
     mTeamsGrid->SetSoundEnabled(false);
+}
+
+// Leaves the screen.
+bool cFESeriesSummary::OnBack(int pad) {
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
 }
 
 // Moves up in both lists.

@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 
 // The owner's income statement: this year so far against what was expected. In progress.
 class cFEIncState : public cFEMenuScreen {
@@ -20,9 +21,12 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
 
+    static void OnFailedClosed(int unused, cFEMenuScreen* owner);
+    static void OnAdvanceClosed(int unused, cFEMenuScreen* owner);
+
 private:
     cFEGridGroup* mGrid;
-    int mUnk138;
+    cFENavBar* mNavBar;
     char mPad13C[0x10]; // Not read yet.
 };
 

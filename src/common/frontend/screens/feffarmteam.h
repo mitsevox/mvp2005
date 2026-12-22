@@ -53,6 +53,7 @@ public:
     void SetActiveGrid(cFEGridGroup* grid);
     // Offers the buttons that fit the selected player.
     void UpdateNavBar();
+    static void OnMessageClosed(int choice, cFEMenuScreen* owner);
 
 private:
     cFEGridGroup* mInactiveGrid;

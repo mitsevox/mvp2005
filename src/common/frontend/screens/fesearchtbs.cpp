@@ -1,6 +1,8 @@
 #include "common/frontend/screens/fesearchtbs.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"
 
 // Runs the command that was picked on the navigation bar.
@@ -21,6 +23,14 @@ void cFESearchTbs::OnNavBar(int command, int pad) {
     case 4:
         HidePlayerInfo();
         break;
+    }
+}
+
+// Another player was selected: shows that player and what can be done.
+void cFESearchTbs::OnGridMove(cFEGridGroup* grid) {
+    if (grid == mCell) {
+        Unk804AB774();
+        Unk804AB860();
     }
 }
 
@@ -94,4 +104,11 @@ bool cFESearchTbs::OnNext(int pad) {
 bool cFESearchTbs::OnNextReleased(int pad) {
     mSpin->OnNextReleased();
     return true;
+}
+
+// Leaves the screen.
+void cFESearchTbs::GoBack() {
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
 }
