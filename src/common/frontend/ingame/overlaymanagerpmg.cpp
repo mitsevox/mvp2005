@@ -7,14 +7,13 @@
 #include "common/database/gamesettings.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/ingame/feeventhandlerpmg.h"
+#include "gc/exception/floatcolor.h"
 #include "unk/soundbank.h"
 
 extern "C" {
 void fn_802D7B88(int controller, float strength, int kind, int frames);
 bool fn_802F922C(cPitchMeter* meter);
 }
-
-extern cFloatColor gWhite;
 
 // The smaller of two numbers.
 inline float Min(float a, float b)
@@ -465,7 +464,7 @@ bool cPitchingGrid::FindCellInState(int* column, int* row, int state) {
 
 // The color of the cell's pitch, as solid as the cell is.
 cFloatColor cPitchingGrid::GetCellColor(int column, int row) {
-    cFloatColor color = gWhite;
+    cFloatColor color = gColorWhite;
     if (column < GetSize() && column >= 0 && row < GetSize() && row >= 0) {
         color = mColors[GetCellPitch(column, row)];
         color.SetAlpha(GetCellAlpha(column, row));

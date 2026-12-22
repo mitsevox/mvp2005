@@ -245,8 +245,8 @@ void DerbySounds::OnEvent(int scene, int event, cGameEvent* payload, int value)
             overWall = GAME_EVENT(cOverWallEvent, payload, event);
             if (overWall->mRuling == cOverWallEvent::RULING_HOME_RUN) {
                 cBallActor* ball = mBallActors[scene];
-                float time = ball->mUnk3F0 - ball->mFlightTime;
-                COORD3 landing = ball->Unk8018959C(time);
+                float time = ball->mLandingTime - ball->mFlightTime;
+                COORD3 landing = ball->GetPositionAfter(time);
                 if (landing.x >= 0.0f && landing.z >= 0.0f) {
                     CrowdSounds::React(GetCrowdKind(scene, CROWD_CHEER_APPLAUSE), CROWD_HIGH, 0);
                     OnFairHomeRun();
@@ -533,9 +533,9 @@ void DerbySounds::PlayHitReaction(int cue)
     int scene = mCues[cue].mScene;
     if (!mReacted[scene]) {
         mReacted[scene] = true;
-        float time = mBallActors[scene]->mUnk3F0 - mBallActors[scene]->mFlightTime;
-        float left = mBallActors[scene]->Unk8018A214();
-        COORD3 landing = mBallActors[scene]->Unk8018959C(time);
+        float time = mBallActors[scene]->mLandingTime - mBallActors[scene]->mFlightTime;
+        float left = mBallActors[scene]->GetRemainingTime();
+        COORD3 landing = mBallActors[scene]->GetPositionAfter(time);
         float distance = FlatLength(landing) * (1.0f / 12.0f);
         if (left < time) {
             distance = distance * time / left * 0.83f;
@@ -821,7 +821,7 @@ void BattingSounds::OnTargetCollision(int scene, cGameEvent* payload)
         float heading = atan2f(position.x, position.z);
         float standsTime = ball->FindNextEventTime(0.0f, 3);
         if (standsTime > 0.0f) {
-            COORD3 stands = ball->Unk8018959C(standsTime - ball->mFlightTime);
+            COORD3 stands = ball->GetPositionAfter(standsTime - ball->mFlightTime);
             float ballDistance = FlatLength(position);
             float standsDistance = FlatLength(stands);
             past = ballDistance > standsDistance;
@@ -849,8 +849,8 @@ void BattingSounds::OnTargetCollision(int scene, cGameEvent* payload)
     case TARGET_UNK_D:
         SoundBankManager::Get()->Play(SOUND_metal_impact, distance, angle, speed, 0);
         break;
-    case TARGET_UNK_1:
-    case TARGET_UNK_2:
+    case TARGET_HARD_WALL:
+    case TARGET_PLAIN_WALL:
     case TARGET_UNK_3:
         SoundBankManager::Get()->Play(SOUND_wood_impact, distance, angle, speed, 0);
         break;

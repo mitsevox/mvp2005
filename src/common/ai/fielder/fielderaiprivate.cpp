@@ -59,12 +59,6 @@ static inline float GroundLengthSquared(const COORD3& v)
     return v.x * v.x + v.z * v.z;
 }
 
-// The squared distance along the ground between two points.
-static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b)
-{
-    return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
-}
-
 // The goal of a standing player's action, or 0 when the player is doing something else.
 static inline cActionGoalUnk2* GetStandGoal(cPlayerAction* action)
 {
@@ -571,7 +565,7 @@ float cFielderAIPrivate::GetCachedFieldingDistance()
 bool cFielderAIPrivate::PassesFieldingDistanceCheck()
 {
     bool valid = false;
-    if (mScene->mBall->mUnk38C != 1
+    if (mScene->mBall->mAction != 1
         || (mFieldingDistanceCached != 0 && !(mFieldingDistance < 0.0f)))
         valid = true;
     return valid;
@@ -766,7 +760,7 @@ void cFielderAIPrivate::ChoosePitchReadyCommands(cFielderCommandSet* commands)
 // Has the fielders get set while the pitcher winds up. The release starts the pitch mode.
 void cFielderAIPrivate::ChooseWindupCommands(cFielderCommandSet* commands)
 {
-    bool released = mScene->mBall->mUnk38C == 2;
+    bool released = mScene->mBall->mAction == 2;
     if (released == true) {
         mMode = 6;
         ResetAssignments();
@@ -1525,7 +1519,7 @@ cPlayerAction* CatchBallAction14(cTPScene* scene, cPlayer* fielder, cFielderComm
     cPlayerAction* first = action = fielder->TakePooledActions(2);
     int flag12 = 0;
     COORD3 velocity =
-        scene->mBall->Unk80189618(command->mTime - scene->mFrameCount * (1.0f / 60.0f));
+        scene->mBall->GetVelocityAfter(command->mTime - scene->mFrameCount * (1.0f / 60.0f));
     cCatchGoal* catchGoal = action->StartCatch();
     catchGoal->SetDestination(command->GetCatchPoint());
     catchGoal->SetTime(command->mTime);
@@ -3032,7 +3026,7 @@ bool cFielderAIPrivate::ReadThrowBase(int slot, int* base, float* unused)
 {
     int controller = mScene->GetControllerSlot(4);
     *base = ReadBaseControl(controller);
-    if (mScene->mBall->Unk80188EF4() == 1)
+    if (mScene->mBall->IsLooseInHand() == 1)
         *base = -1;
     cFielderAIUnkC4& controls = mBaseControls;
     if (controls.mLastBaseControl == *base)

@@ -44,7 +44,6 @@ extern "C" {
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
-float fn_80189D88(cBallActor* ball, cPlayer* fielder, const COORD3& from, const COORD3& to, float speed);
 extern int gForceRunnerLeadoffLength;
 extern int gUmpireCall34Pending;
 extern cStolenBaseEvent lbl_8068BEF0;
@@ -892,7 +891,7 @@ bool cBaseSnapshot::ShouldKeepUnblockedAdvance(cPlayer* runner) {
     if (batterMode == 2 && baseIsFree) {
         cBallActor* ball = mOwner->mScene->mBall;
         if (runner->GetSlot() == 11 || runner->GetSlot() == 10) {
-            if (ball->mUnk38C == 1 && movement.mTargetBase < nextBase)
+            if (ball->mAction == 1 && movement.mTargetBase < nextBase)
                 keep = true;
         }
     }
@@ -1039,7 +1038,7 @@ cPlayer* cRunnerAIPrivate::FindRunnerForBase(int slot, int base, int afterSlot) 
                 if ((command->mState == RUNASSIGNMENT_FLYBALL ||
                      command->mState == RUNASSIGNMENT_TAGUP) &&
                     other->mTargetBase == base &&
-                    mScene->mBall->mUnk3F0 - mScene->mBall->mFlightTime > 0.0f)
+                    mScene->mBall->mLandingTime - mScene->mBall->mFlightTime > 0.0f)
                     return other;
                 if (other->cPlayerPart58C::mInt30 == base)
                     return other;
@@ -1535,12 +1534,12 @@ void cRunnerAIPrivate::ResetRunnerOnBase(cPlayer* runner, bool changedSlot) {
     movement.mFlag04_1 = 0;
     if (changedSlot)
         place = true;
-    if (mScene->mUnk700->mUnk418 || mScene->mBall->Unk8018AD20())
+    if (mScene->mUnk700->mUnk418 || mScene->mBall->IsFoul())
         place = true;
     if (runner->mModelNoPose || !runner->mNodes618[0]->mKindId ||
         Sqrt(GroundDistanceSquared(kBasePositions[base], runner->mPosition)) > 360.0f)
         place = true;
-    if (!mScene->mBall->Unk8018AD2C())
+    if (!mScene->mBall->IsPlayable())
         place = false;
     if (place) {
         cRunnerCommand command;
@@ -1659,7 +1658,7 @@ inline void cRunnerAIPrivate::StartInitialLead(cRunnerCommand* command, cPlayer*
 void cRunnerAIPrivate::AddCurrentBatter() {
     cPlayer* batter = mScene->GetCurrentBatter();
     batter->RefreshRunRates();
-    if ((mRunnerCount == 0 || mRunners[0] != batter) && !mScene->mBall->Unk8018AD20()) {
+    if ((mRunnerCount == 0 || mRunners[0] != batter) && !mScene->mBall->IsFoul()) {
         if (mCommands.Get(9))
             mCommands.Clear(batter->mSlot);
 
@@ -1929,7 +1928,7 @@ int cRunnerAIPrivate::FinishCommand(cPlayer* runner, cRunnerCommand* command, in
             *settled = 0;
         } else if (base <= 2) {
             if (command->mState != RUNASSIGNMENT_RETREAT) {
-                if (mScene->mBall->mUnk38C == 1 &&
+                if (mScene->mBall->mAction == 1 &&
                     mCommands.Get(runner->mSlot)->mState == RUNASSIGNMENT_LINEDRIVE &&
                     command->mUnk18 > 0.2f)
 #line 2021
@@ -2027,19 +2026,19 @@ void cRunnerAIPrivate::NotePlayAhead(cPlayer* runner) {
                     SetPlayAhead(runner, PLAYAHEAD_HELD_CLOSE);
             }
         } else {
-            cPlayer* receiver = ball->mUnk374;
+            cPlayer* receiver = ball->mReceiver;
             if (receiver) {
-                if (ball->mUnk37C - ball->mFlightTime >= 0.0f) {
+                if (ball->mThrowTime - ball->mFlightTime >= 0.0f) {
                     if (receiver->mInt460 == 0) {
                         SetPlayAhead(runner, PLAYAHEAD_THROW_2_PITCHER);
                     } else {
                         bool nearMound =
                             GroundDistanceSquared(receiver->mPosition, kMoundPosition) < 3920400.0f;
-                        if (ball->mUnk37C - ball->mFlightTime < 1.0f && nearMound) {
+                        if (ball->mThrowTime - ball->mFlightTime < 1.0f && nearMound) {
                             mUnk4D4[i].mUnk18 = 1;
                             SetPlayAhead(runner, PLAYAHEAD_TIME_REMAINING);
                         } else {
-                            cPlayer* thrower = (cPlayer*)ball->mUnk378;
+                            cPlayer* thrower = ball->mThrower;
                             if (thrower && thrower->IsInfieldSlot() && receiver->IsInfieldSlot()) {
                                 float distance = FlatLengthSquared(
                                     Subtract(receiver->mPosition, thrower->mPosition));
@@ -2059,8 +2058,8 @@ void cRunnerAIPrivate::NotePlayAhead(cPlayer* runner) {
                 int near = GetBaseNearBall();
                 int next = base + 1;
                 if (near == base || near == next) {
-                    float time = ball->mUnk37C - ball->mFlightTime;
-                    if (ball->mUnk38C == 3 && time < 3.0f)
+                    float time = ball->mThrowTime - ball->mFlightTime;
+                    if (ball->mAction == 3 && time < 3.0f)
                         mPlayAhead[i] = PLAYAHEAD_THROW_2_BASE;
                 }
             }
@@ -2068,9 +2067,9 @@ void cRunnerAIPrivate::NotePlayAhead(cPlayer* runner) {
         if (mPlayAhead[runner->mSlot - 9] == PLAYAHEAD_UNCLASSIFIED) {
             cPlayer* fielder = GetFielderToWatch();
             if (fielder) {
-                float speed = Length(mScene->mBall->Unk80189618(0.0f));
+                float speed = Length(mScene->mBall->GetVelocityAfter(0.0f));
                 const float milesPerHour = 25.0f;
-                if (speed < milesPerHour * 17.6f && ball->mUnk38C != 2) {
+                if (speed < milesPerHour * 17.6f && ball->mAction != 2) {
                     float feet;
                     if (GroundDistanceSquared(ball->mPosition, kMoundPosition) < 705600.0f)
                         feet = 45.0f;
@@ -2103,8 +2102,8 @@ void cRunnerAIPrivate::ChooseArrival(cRunnerCommand* command, float margin) {
         started = current->mState == RUNASSIGNMENT_ADVANCE;
 
     if (current->GetUnk20() == 2 || current->GetUnk20() == 3) {
-        if (GetBaseNearBall() == runner->mInt30 && ball && ball->mUnk38C == 3 &&
-            ball->mUnk37C - ball->mFlightTime < 3.0f)
+        if (GetBaseNearBall() == runner->mInt30 && ball && ball->mAction == 3 &&
+            ball->mThrowTime - ball->mFlightTime < 3.0f)
             command->mUnk20 = 3;
         else
             command->mUnk20 = current->mUnk20;
@@ -2148,7 +2147,7 @@ void cRunnerAIPrivate::ChooseArrival(cRunnerCommand* command, float margin) {
                         else
                             command->mUnk20 = 4;
                     } else {
-                        cPlayer* receiver = ball->mUnk374;
+                        cPlayer* receiver = ball->mReceiver;
                         float extra = 0.0f;
                         float baseDistance = 0.0f;
                         cPlayer* catcher = mScene->mPlayers[1];
@@ -2313,7 +2312,7 @@ void cRunnerAIPrivate::ChooseCloserBase(cPlayer* runner, cRunnerCommand* command
         return;
     }
     if (!holder)
-        holder = ball->mUnk374;
+        holder = ball->mReceiver;
 
     float margin;
     float fromDistance = DistanceSquaredToBase(runner, from);
@@ -2371,7 +2370,7 @@ bool cRunnerAIPrivate::GetGroundBallCaution(cPlayer* runner, int base, float* al
     int lead = game->GetTeam(game->GetBattingSide())->GetRuns() -
                game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
     cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C == 1 || ball->mUnk38C == 4) {
+    if (ball->mAction == 1 || ball->mAction == 4) {
         COORD3 point;
         float time;
         cPlayer* fielder = fn_801DC1CC(mFieldingAI, &point, &time);
@@ -2439,7 +2438,7 @@ inline void cRunnerAIPrivate::GetCaution(cPlayer* runner, int base, float* cauti
     cInGameState* game = backend->mGame.mState;
     int runs = game->GetTeam(game->GetBattingSide())->GetRuns();
     int lead = runs - game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
-    if (mScene->mBall->mUnk38C == 1 && runner->mSlot != 9)
+    if (mScene->mBall->mAction == 1 && runner->mSlot != 9)
         GetGroundBallCaution(runner, base, caution, 0);
     if (lead <= -3)
         *caution += 0.25f;
@@ -2477,11 +2476,11 @@ bool cRunnerAIPrivate::EstimatePlay(cPlayer* runner, int base, float* runTime, f
 // outfield, the infielder waiting to take it. Returns whether there is one.
 bool cRunnerAIPrivate::GetThrowReceiver(cPlayer** receiver) {
     cBallActor* ball = mScene->mBall;
-    cPlayer* thrown = ball->mUnk374;
-    cPlayer* thrower = ball->mUnk378;
+    cPlayer* thrown = ball->mReceiver;
+    cPlayer* thrower = ball->mThrower;
     *receiver = mRunnerAI->mUnk18;
     if (!*receiver && thrown && thrower->IsOutfieldSlot() && !ball->mAttachedPlayer &&
-        ball->mUnk38C == 3) {
+        ball->mAction == 3) {
         for (int i = 2; i <= 5; ++i) {
             cPlayer* infielder = mScene->GetLineupPlayer(4, i);
             if (infielder) {
@@ -2514,7 +2513,7 @@ void cRunnerAIPrivate::ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* com
 
     if (mManager->mUnk3A4->mOffer.IsBunt() && runner->IsStaying()) {
         cBallActor* ball = mScene->mBall;
-        if (command->mUnk1C > 0.35f && ball->mUnk38C == 1)
+        if (command->mUnk1C > 0.35f && ball->mAction == 1)
 #line 3023
             command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
     } else if (Abs(mDecideTime - mScene->mFrameCount * (1.0f / 60.0f)) < 2.0f / 60.0f &&
@@ -2531,8 +2530,8 @@ void cRunnerAIPrivate::ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* com
                 if (receiver && (receiver->mSlot == 5 || receiver->mSlot == 3))
 #line 3046
                     command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
-            } else if (ball->mUnk38C == 3 && ball->mUnk378 == catcher) {
-                cPlayer* receiver = ball->mUnk374;
+            } else if (ball->mAction == 3 && ball->mThrower == catcher) {
+                cPlayer* receiver = ball->mReceiver;
                 if (receiver && (receiver->mSlot == 5 || receiver->mSlot == 3))
 #line 3054
                     command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
@@ -2562,18 +2561,18 @@ void cRunnerAIPrivate::ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* com
         freeze = false;
         if (!close && movement.GetTargetBase() <= movement.Unk8035E318() && ball->mFlightTime < 2.0f &&
             !ball->mAttachedPlayer && runner->mSlot != 9 && command->mBase == movement.GetTargetBase())
-            freeze = ball->mUnk38C == 1;
+            freeze = ball->mAction == 1;
         freeze = freeze &&
                  (!fielder || (fielder->IsInfieldSlot() && command->mUnk18 > 0.2f) ||
                   (fielder->IsOutfieldSlot() && command->mUnk18 > 1.0f));
         passed = false;
-        if (ball->mUnk38C == 2 && (!fielder || time > 2.0f))
+        if (ball->mAction == 2 && (!fielder || time > 2.0f))
             passed = true;
-        passed = passed || (ball->mUnk390 == 2 && ball->mFlightTime < 2.0f && fielder &&
+        passed = passed || (ball->mLastAction == 2 && ball->mFlightTime < 2.0f && fielder &&
                             fielder->mSlot == 1 && distance > 180.0f);
         if (!passed && mManager->mUmpireAI->HasPitchBounced()) {
             float wait = distance > 36.0f ? 2.3f : 1.5f;
-            if (mScene->mFrameCount * (1.0f / 60.0f) - ball->mUnk418 < wait)
+            if (mScene->mFrameCount * (1.0f / 60.0f) - ball->mReleaseTime < wait)
                 passed = true;
         }
     }
@@ -2655,7 +2654,7 @@ bool cRunnerAIPrivate::IsRunnerExcludedFromBaseSearch(cPlayer* runner) {
         return true;
     if (state == 1) {
         cBallActor* ball = scene->mBall;
-        if (ball->mPoseState == 3 && ball->mUnk38C == 1 && outs <= 1)
+        if (ball->mPoseState == 3 && ball->mAction == 1 && outs <= 1)
             return false;
         return true;
     }
@@ -2667,7 +2666,7 @@ bool cRunnerAIPrivate::IsRunnerExcludedFromBaseSearch(cPlayer* runner) {
 // second go, and on a low one only if it comes down in front of the nearest infielder.
 inline void cRunnerAIPrivate::RunOnContact(cPlayer* runner, cRunnerCommand* command) {
     cBallActor* ball = mScene->mBall;
-    if (ball->Unk8018B648()) {
+    if (ball->IsHomeRun()) {
         mBallRead = BALLREAD_OBVIOUSHR;
 #line 3206
         command->SetState(RUNASSIGNMENT_ADVANCE, __FILE__, __LINE__);
@@ -2687,7 +2686,7 @@ inline void cRunnerAIPrivate::RunOnContact(cPlayer* runner, cRunnerCommand* comm
         } else if (elevation < 15.0f * 0.017453294f) {
             if (runner->GetSlot() == 10 || runner->GetSlot() == 11) {
                 float time = ball->GetFirstSelectedEventTime(0) - ball->mFlightTime;
-                COORD3 landing = ball->Unk8018959C(time);
+                COORD3 landing = ball->GetPositionAfter(time);
                 float nearest = 14400000000.0f;
                 int position = -1;
                 for (cPositionIterator it(mScene, POSITIONS_INFIELD_AND_PITCHER);
@@ -2764,7 +2763,7 @@ inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* comm
     cPlayer* fielder = GetSelectedFielder(&spot, &fielderTime);
     int next = base + 1;
     if (!fielder) {
-        if (ball->Unk8018AD20() || !mFieldingAI->AllowsRunnerFieldingCheck()) {
+        if (ball->IsFoul() || !mFieldingAI->AllowsRunnerFieldingCheck()) {
 #line 3334
             command->SetState(RUNASSIGNMENT_LINEDRIVE, __FILE__, __LINE__);
             command->mBase = base;
@@ -2796,8 +2795,8 @@ inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* comm
     float fromHome = GroundLengthSquared(spot);
     if (fromBase < 1166400.0f || fromHome < 3686400.0f) {
         float margin = throwBack + fielderTime - backTime;
-        if ((longHit || ball->Unk8018CBA4() < 120.0f) && mFieldingAI->AllowsRunnerFieldingCheck() &&
-            !mRunnerAI->mUnk8) {
+        if ((longHit || ball->GetPeakHeight() < 120.0f) &&
+            mFieldingAI->AllowsRunnerFieldingCheck() && !mRunnerAI->mUnk8) {
             if (margin > 0.0f) {
 #line 3396
                 command->SetState(RUNASSIGNMENT_LINEDRIVE, __FILE__, __LINE__);
@@ -2825,7 +2824,7 @@ inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* comm
         if (!go && drops) {
             go = drops;
         } else if (time > 0.0f) {
-            COORD3 landing = ball->Unk8018959C(time);
+            COORD3 landing = ball->GetPositionAfter(time);
             float distance = Sqrt(FlatLengthSquared(Subtract(landing, fielder->mPosition)));
             float reach = GetScaledRunnerSpeed(fielder, time);
             if (reach <= 0.0f)
@@ -2835,7 +2834,7 @@ inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* comm
                 go = true;
         }
         if (onThird || (!go && margin < -needed)) {
-            if (base != 2 && ball->mUnk3F0 - ball->mFlightTime < backTime + 0.5f) {
+            if (base != 2 && ball->mLandingTime - ball->mFlightTime < backTime + 0.5f) {
                 LeadOnFlyBall(command, base, -1.0f);
             } else if (previous->mState != RUNASSIGNMENT_TAGUP) {
 #line 3459
@@ -2899,7 +2898,7 @@ inline void cRunnerAIPrivate::RunBatterOnFlyBall(cPlayer* batter, cRunnerCommand
     }
     mRunnerTable.Add(9, RUNREASON_BATTERFLYBALL, mScene->mFrameCount * (1.0f / 60.0f),
                      command->mBase);
-    if (ball->Unk8018B648())
+    if (ball->IsHomeRun())
         command->mUnk08 = 1;
 }
 
@@ -2967,8 +2966,8 @@ inline int cRunnerAIPrivate::ReadFlyBall(cPlayer* runner, cRunnerCommand*, float
     bool popUp = false;
     float fromHome = FlatLengthSquared(Subtract(point, GetBasePosition(3)));
     if (fromHome < 3686400.0f)
-        popUp = ball->mUnk3F0 > 3.0f;
-    if (mRunnerAI->mUnk8 || ball->Unk8018AD20())
+        popUp = ball->mLandingTime > 3.0f;
+    if (mRunnerAI->mUnk8 || ball->IsFoul())
         return BALLREAD_FORCETAGUP;
 
     int read;
@@ -2977,7 +2976,7 @@ inline int cRunnerAIPrivate::ReadFlyBall(cPlayer* runner, cRunnerCommand*, float
     } else {
         int kind;
         float time = ball->GetFirstSelectedEventTime(&kind) - ball->mFlightTime;
-        COORD3 comesDown = mScene->mBall->Unk8018959C(time);
+        COORD3 comesDown = mScene->mBall->GetPositionAfter(time);
         if (comesDown.y > 144.0f)
             return BALLREAD_OBVIOUSMISS;
         COORD3 spot;
@@ -2991,7 +2990,7 @@ inline int cRunnerAIPrivate::ReadFlyBall(cPlayer* runner, cRunnerCommand*, float
         } else {
             if (ball->GetFirstSelectedEventTime(0) < 0.0f)
                 return BALLREAD_CAUGHT;
-            COORD3 landing = ball->Unk8018959C(time);
+            COORD3 landing = ball->GetPositionAfter(time);
             if (fielderTime < time) {
                 bool reaches = true;
                 if (fielder) {
@@ -3041,14 +3040,14 @@ inline int cRunnerAIPrivate::ReadFlyBall(cPlayer* runner, cRunnerCommand*, float
                 } else if (ratio > unsure) {
                     read = BALLREAD_MISS;
                     float part = InterpolateSceneValue(0.3f, runner->GetNormalized(0x15), 0.5f);
-                    float early = ball->mUnk3F0 * part;
+                    float early = ball->mLandingTime * part;
                     decision = landingTime - early;
                 } else if (ratio <= caught) {
                     read = BALLREAD_CAUGHT;
                 } else {
                     float part = InterpolateSceneValue(0.15f, runner->GetNormalized(0x15), 0.35f);
                     read = BALLREAD_NEARMISS;
-                    float early = ball->mUnk3F0 * part;
+                    float early = ball->mLandingTime * part;
                     decision = landingTime - early;
                 }
                 *decideAt = decision;
@@ -3066,9 +3065,9 @@ inline void cRunnerAIPrivate::RunFlyBall(cPlayer* runner, cRunnerCommand* comman
     } else {
         if (mBallRead == BALLREAD_UNCLASSIFIED || mBallRead == BALLREAD_NOSOLUTION) {
             cBallActor* ball = mScene->mBall;
-            if (ball->Unk8018B648())
+            if (ball->IsHomeRun())
                 mBallRead = BALLREAD_OBVIOUSHR;
-            else if (ball->Unk8018AD20())
+            else if (ball->IsFoul())
                 mBallRead = BALLREAD_OBVIOUSFOUL;
             else if (mOuts == 2)
                 mBallRead = BALLREAD_TWOOUT;
@@ -3852,15 +3851,15 @@ float cRunnerAIPrivate::GetRiskAllowance(cPlayer* runner, int base, int nextOut)
     float closeness = 0.0f;
     float arm = 0.0f;
     cPlayer* fielder;
-    if (ball->mUnk38C == 3)
-        fielder = ball->mUnk378;
+    if (ball->mAction == 3)
+        fielder = ball->mThrower;
     else
         fielder = GetSelectedFielder(0, 0);
     if (fielder && !fielder->IsOutfieldSlot())
         fielder = 0;
     if (fielder) {
         COORD3 from;
-        if (ball->mUnk38C == 3 || mScene->mBall->mAttachedPlayer == fielder)
+        if (ball->mAction == 3 || mScene->mBall->mAttachedPlayer == fielder)
             from = fielder->mPosition;
         else
             GetBallFieldingPoint(&from);
@@ -3884,8 +3883,8 @@ float cRunnerAIPrivate::GetRiskAllowance(cPlayer* runner, int base, int nextOut)
         outs = 0;
     float allowance = closeness * armScale;
     allowance *= outScales[outs];
-    if (ball->mUnk38C == 3 && allowance > 0.0f) {
-        float left = (ball->mUnk37C - ball->mFlightTime) / ball->mUnk37C;
+    if (ball->mAction == 3 && allowance > 0.0f) {
+        float left = (ball->mThrowTime - ball->mFlightTime) / ball->mThrowTime;
         allowance *= left;
     }
     if (runner) {
@@ -4077,8 +4076,9 @@ bool cRunnerFieldContext::IsLongHit() {
     if (speed < 60.0 * 17.6f)
         return false;
 
-    COORD3 position = ball->Unk8018959C(ball->GetFirstSelectedEventTime(0) - ball->mFlightTime);
-    float scale = ball->Unk8018CBA4();
+    COORD3 position =
+        ball->GetPositionAfter(ball->GetFirstSelectedEventTime(0) - ball->mFlightTime);
+    float scale = ball->GetPeakHeight();
     float distance = Sqrt(position.x * position.x + position.y * position.y + position.z * position.z);
     if (distance < 60.0 * 12.0)
         return false;
@@ -4093,7 +4093,7 @@ bool cRunnerFieldContext::IsCodeSixBallInPlay() {
     if (otherCode)
         return false;
     cBallActor* ball = mBall;
-    return ball && ball->mPoseState == 3 && ball->mUnk38C == 1;
+    return ball && ball->mPoseState == 3 && ball->mAction == 1;
 }
 
 // The time a fielder needs, once they have the batted ball, to get rid of it: longest off the ground
@@ -4104,7 +4104,7 @@ float cRunnerFieldContext::GetReleaseTime(int base) {
     GetBallFieldingPoint(&point);
     float distance = FlatLengthSquared(Subtract(GetBasePosition(base), point));
     float time = 0.0f;
-    if (!mBall->mAttachedPlayer && mBall->mUnk38C == 1) {
+    if (!mBall->mAttachedPlayer && mBall->mAction == 1) {
         cPlayer* fielder = mFielder->GetSelectedFielder();
         cPlayerAction* action;
         if (fielder && (action = fielder->mActions) != 0) {
@@ -4201,7 +4201,7 @@ static inline bool HasFlag12Catch(cPlayer* fielder) {
 // Caches the alternate fielder estimate when the current catch request uses flag 12.
 void cRunnerFieldContext::UpdateFieldingEstimateContext() {
     mCatch.mReady = 1;
-    if (mScene->mBall->mUnk38C == 3 || !mFielder)
+    if (mScene->mBall->mAction == 3 || !mFielder)
         return;
 
     cPlayer* selected = mFielder->GetSelectedFielder();
@@ -4218,7 +4218,7 @@ float cRunnerFieldContext::EstimateBallTravelTime(cPlayer* runner) {
         return 0.0f;
 
     cBallActor* ball = runner->mScene->mBall;
-    float speed = Length(ball->Unk80189618(0.0f));
+    float speed = Length(ball->GetVelocityAfter(0.0f));
     COORD3 position = runner->mPosition;
     float distance = Sqrt(GroundDistanceSquared(position, ball->mPosition));
     float time = speed > 0.0f ? distance / speed : 0.0f;
@@ -4270,8 +4270,8 @@ float cRunnerFieldContext::ComputeFieldingEstimate(int base) {
         cPlayer* receiver = 0;
         if (mOwner->GetThrowReceiver(&receiver)) {
             float time = mOwner->EstimateBallTravelTime(receiver);
-            time += fn_80189D88(mBall, receiver, receiver->GetPosition(), GetBasePosition(base),
-                                1320.0f);
+            time += mBall->GetThrowTime(receiver, receiver->GetPosition(), GetBasePosition(base),
+                                        1320.0f);
             if (time < estimate)
                 estimate = time;
         }
@@ -4288,7 +4288,7 @@ bool cRunnerFieldContext::GetBallFieldingPoint(COORD3* point) {
         if (!fielder) {
             cBallActor* ball = mBall;
             float time = ball->GetFirstSelectedEventTime(0) - ball->mFlightTime;
-            *point = mBall->Unk8018959C(time);
+            *point = mBall->GetPositionAfter(time);
         } else if (!mScene->IsControllerAssigned(4, -1)) {
             COORD3 predicted;
             float time;
@@ -4332,8 +4332,8 @@ void cRunnerFieldContext::GetSecondBaseCover(cPlayer** fielder, float* distanceS
     cBallActor* ball = mScene->mBall;
     cPlayer* receiver = ball->mAttachedPlayer;
     if (!receiver) {
-        if (ball->mUnk38C == 3)
-            receiver = ball->mUnk374;
+        if (ball->mAction == 3)
+            receiver = ball->mReceiver;
     } else if (receiver->GetAction5Data()) {
         receiver = receiver->GetAction5Data()->mReceiver;
     }
@@ -4491,9 +4491,9 @@ int cRunnerFieldContext::WillFlyBallBeCaught() {
             if (reaches && landing >= 0.0f && time >= 0.0f && time < landing)
                 caught = 1;
         }
-        if (mBall->mUnk3F0 > 4.0f) {
+        if (mBall->mLandingTime > 4.0f) {
             float travel = GetFielderTravelTime(&point);
-            if (travel < mBall->mUnk3F0 - mBall->mFlightTime)
+            if (travel < mBall->mLandingTime - mBall->mFlightTime)
                 caught = 1;
         }
     }
@@ -4507,7 +4507,7 @@ int cRunnerFieldContext::GetBaseNearBall() {
     if (ball) {
         cPlayer* player = ball->mAttachedPlayer;
         if (!player)
-            player = ball->mUnk374;
+            player = ball->mReceiver;
         else
             player = player->mPlayer918;
         float distance;
@@ -4523,7 +4523,7 @@ int cRunnerFieldContext::GetBaseNearBall() {
             int base = player->GetNearestBase(&distance);
             if (distance < 90000.0f)
                 return base;
-            COORD3 position = mScene->mBall->mUnk3D0;
+            COORD3 position = mScene->mBall->mThrowTarget;
             distance = GroundDistanceSquared(position, GetBasePosition(base));
             if (distance < 90000.0f)
                 return base;
@@ -4539,7 +4539,7 @@ bool cRunnerFieldContext::HasBallHandlerInSlots6To8() {
         return false;
     cPlayer* handler = ball->mAttachedPlayer;
     if (!handler) {
-        handler = ball->mUnk378;
+        handler = ball->mThrower;
         if (!handler)
             return false;
     }
@@ -4938,7 +4938,8 @@ bool cRunnerBaseOptions::IsThrowSlower(Option* option, cPlayer* runner, cPlayer*
     if (option->mBase != -1) {
         cBallActor* ball = mRunner->mScene->mBall;
         float throwTime =
-            fn_80189D88(ball, receiver, receiver->mPosition, GetBasePosition(option->mBase), 1320.0f);
+            ball->GetThrowTime(receiver, receiver->mPosition, GetBasePosition(option->mBase),
+                               1320.0f);
         option->mEstimates[1] += throwTime;
         option->mEstimates[0] = mRunner->mScene->mUnk700->mRunnerAI->EstimateRunnerTime(
             mRunner->mSlot, option->mBase);
@@ -4986,8 +4987,8 @@ bool cRunnerBaseOptions::ApplyUserMove() {
         cRunnerCommand* command = mOwner->mCommands.Get(mRunner->mSlot);
         if (!play && command && command->mUnk20 == 2) {
             cBallActor* ball = mRunner->mScene->mBall;
-            if (mOwner->GetBaseNearBall() == mRunner->mInt30 && ball && ball->mUnk38C == 3)
-                play = ball->mUnk37C - ball->mFlightTime < 3.0f;
+            if (mOwner->GetBaseNearBall() == mRunner->mInt30 && ball && ball->mAction == 3)
+                play = ball->mThrowTime - ball->mFlightTime < 3.0f;
         }
         if (play) {
             if (command->mUnk20 == 3 ||

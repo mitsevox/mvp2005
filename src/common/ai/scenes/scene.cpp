@@ -128,7 +128,7 @@ extern const char* lbl_80620150;                // The name of the viewport that
 // mode is what is played: 0 for a game, 1 for the picture of a player being created, 2 to 11 for
 // the practices and 12 for a scene without the computer's AI.
 cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
-    : mUnk6C8(0), mMode(mode), mBackend(setup), mUnk700(0)
+    : mThrowSolver(0), mMode(mode), mBackend(setup), mUnk700(0)
 {
     int i;
     mUnk748 = unk748;
@@ -310,7 +310,7 @@ void cTPScene::Reset()
 void* cTPScene::GetLightGeometry()
 {
     if (mLightCollider)
-        return mLightCollider->mUnk0;
+        return mLightCollider->mShadowMap;
     return 0;
 }
 
@@ -321,7 +321,7 @@ cTPScene::~cTPScene()
     SAFE_DELETE(mColliderManager);
     SAFE_DELETE(mScriptInput);
     SAFE_DELETE(mLightCollider);
-    SAFE_DELETE(mUnk6C8);
+    SAFE_DELETE(mThrowSolver);
     Clear();
     SAFE_DELETE(mStadium);
     for (int slot = 0; slot < mBallSlotCount; ++slot)
@@ -469,8 +469,6 @@ extern int lbl_80620164;                       // Reflections are drawn.
 extern bool lbl_8061B3BC;                       // A debug setting holds the play.
 extern const COORD3 lbl_8068BEB8;
 extern float lbl_8061CA28;
-void fn_8018C9C8(cBallActor* ball, const COORD3* position, const COORD3* velocity,
-                 const COORD3* spin);
 }
 
 // The sphere map holds a small picture of the surroundings from where the camera looks.
@@ -565,8 +563,8 @@ void cTPScene::ThrowDebugBall()
             COORD3 ahead, up, side;
             GetLayerCamera(kMainLayer)->mDebugView->CopyViewAxes(&ahead, &up, &side);
             ahead = Scale(Normalize(ahead), lbl_8061CA28);
-            ball->mFlight->mUnkAF0 = 1;
-            fn_8018C9C8(ball, &position, &ahead, &lbl_8068BEB8);
+            ball->mFlight->mUsesBallpark = 1;
+            ball->LaunchDebugBall(position, ahead, lbl_8068BEB8);
         }
     }
 }
@@ -683,8 +681,8 @@ void cTPScene::GetTargetCorners(float size, float time, COORD3 center, COORD3* f
 }
 
 extern "C" {
-extern const COORD3 lbl_8061C9AC[3];           // Where the targets are.
-extern float lbl_8061CA30;                     // Seconds until a target has grown.
+extern const COORD3 gHitTargetPlaces[3]; // Where the targets are.
+extern float lbl_8061CA30;               // Seconds until a target has grown.
 }
 
 // The targets grow from the moment the ball is hit until it comes down, and then fade.
@@ -694,10 +692,10 @@ void cTPScene::DrawHitTargets()
         cBallActor* ball = mBall;
         float time = 0.0f;
         float landed = 999999.0f;
-        if (ball->mUnk38C == 1) {
+        if (ball->mAction == 1) {
             time = ball->GetFlightTime();
-            float event11 = ball->GetFirstEvent11Time();
-            float event10 = ball->GetFirstEvent10Time();
+            float groundTime = ball->GetFirstGroundTime();
+            float wallTime = ball->GetFirstWallTime();
             float event24 = ball->FindNextEventTime(0.0f, 24);
             float event13 = ball->FindNextEventTime(0.0f, 13);
             float event14 = ball->FindNextEventTime(0.0f, 14);
@@ -712,15 +710,15 @@ void cTPScene::DrawHitTargets()
                 if (event13 < landed)
                     landed = event13;
             }
-            if (event11 != -1.0f) {
+            if (groundTime != -1.0f) {
                 found = true;
-                if (event11 < landed)
-                    landed = event11;
+                if (groundTime < landed)
+                    landed = groundTime;
             }
-            if (event10 != -1.0f) {
+            if (wallTime != -1.0f) {
                 found = true;
-                if (event10 < landed)
-                    landed = event10;
+                if (wallTime < landed)
+                    landed = wallTime;
             }
             if (event24 != -1.0f) {
                 found = true;
@@ -759,9 +757,10 @@ void cTPScene::DrawHitTargets()
                 area.w = 1.0f;
                 float distance = LevelDistance(3, time);
                 float size = distance * 1.12f;
-                GetTargetCorners(size * 0.5f, time, lbl_8061C9AC[i], &innerA, &innerB, &innerC,
+                GetTargetCorners(size * 0.5f, time, gHitTargetPlaces[i], &innerA, &innerB, &innerC,
                                  &innerD);
-                GetTargetCorners(size, time, lbl_8061C9AC[i], &outerA, &outerB, &outerC, &outerD);
+                GetTargetCorners(size, time, gHitTargetPlaces[i], &outerA, &outerB, &outerC,
+                                 &outerD);
                 float grown = time / lbl_8061CA30;
                 grown = CLAMP(grown, 0.0f, 1.0f);
                 float left = 1.0f - grown;
@@ -1671,8 +1670,8 @@ void cTPScene::UpdateHitDistances()
         cBallActor* ball = mBallSlots[i].mBall;
         int distance = 0;
         bool hit = mMode == 7
-            ? ball->mUnk38C == 1 || ball->mUnk38C == 4
-            : ball->mUnk38C == 1
+            ? ball->mAction == 1 || ball->mAction == 4
+            : ball->mAction == 1
                 && (ball->GetPoseState() == 3 || ball->GetPoseState() == 4
                     || ball->GetPoseState() == 5);
         if (hit) {
@@ -2009,16 +2008,14 @@ void cTPScene::OnSlotAssigned()
 {
 }
 
-extern "C" void fn_8019A5E0(cBatActor* bat, const COORD3& handle, COORD3 along, int leftHanded);
-
 // The batter keeps the handle. A second bat, in the shape of the barrel, flies away.
 void cTPScene::BreakBat(const COORD3& handle, const COORD3& along, int leftHanded)
 {
-    mBat->SetBatKind(2);
+    mBat->SetBatKind(BAT_BROKEN_HANDLE);
     mSecondBat->SetModelNoPose(0);
-    mSecondBat->SetBatKind(3);
-    mSecondBat->mUnk380 = mBat->mUnk380 > 7 ? 7 : mBat->mUnk380;
-    fn_8019A5E0(mSecondBat, handle, along, leftHanded);
+    mSecondBat->SetBatKind(BAT_BROKEN_BARREL);
+    mSecondBat->mBatColour = mBat->mBatColour > 7 ? 7 : mBat->mBatColour;
+    mSecondBat->BreakOff(handle, along, leftHanded);
     RaiseEvent(&mSceneEventNode, BATEVENT_BROKEN_BAT, 0, 0, 0);
 }
 
@@ -2245,7 +2242,7 @@ int cTPScene::IsLivePlayShown()
         cBallActor* ball = mBall;
         if (!camera->Slot9() && !mReplay->IsActive() && !layer->mReplay)
             return 1;
-        if (camera->Slot9() && ball->mUnk38C == 1 && ball->Unk8018AD2C())
+        if (camera->Slot9() && ball->mAction == 1 && ball->IsPlayable())
             return 1;
     }
     return 0;
@@ -2350,14 +2347,13 @@ float cSceneReplay::GetEndTime()
 {
     float time = mScene->mSamples.GetLastFrame(0) * (1.0f / 60.0f);
     if (mQuick) {
-        float ballTime = mScene->mBall->GetUnkTrackTotal() + 0.16f;
+        float ballTime = mScene->mBall->GetPathEndTime() + 0.16f;
         if (ballTime < time)
             time = ballTime;
     }
     return time;
 }
 
-extern "C" int fn_801886C0(cBallActor* ball);
 // Has every actor take its pose from the replay camera's start.
 extern "C" void fn_802D5F74(cPresentationCamera* camera);
 extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
@@ -2369,10 +2365,10 @@ void cSceneReplay::SetActive(int active)
     if (!active) {
         mAutoPlay = 0;
         mQuick = 0;
-        mScene->mBall->SetUnk4B0(0.0f);
+        mScene->mBall->SetTrailStrength(0.0f);
     } else {
         cBallActor* ball = mScene->mBall;
-        ball->SetUnk4B4(fn_801886C0(ball));
+        ball->SetTrailLength(ball->GetDefaultTrailLength());
     }
 
     mCamera = 0;
@@ -2456,7 +2452,7 @@ int cSceneReplay::CanReplay()
     if (pitchTime < first)
         return 0;
     cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C == 2 && ball->GetFlightTime() < ball->GetUnk41C() + 0.2f)
+    if (ball->mAction == 2 && ball->GetFlightTime() < ball->GetPlateTime() + 0.2f)
         return 0;
     if (mScene->GetCurrentID() == kStateLivePlay && !mScene->GetLayerCamera(cTPScene::kMainLayer)->Slot9())
         return 0;
@@ -2639,8 +2635,6 @@ void cSceneReplay::UpdateCameraControls(int controller)
 }
 
 extern "C" {
-void fn_80188044(cBallActor* ball, int);
-void fn_801889C0(cBallActor* ball);
 float fn_80301E44(cTPScene* scene, COORD3 position);
 void fn_802FFAD4(const COORD3* position, int, int, float size);
 }
@@ -2652,18 +2646,18 @@ void cSceneReplay::Draw()
     if (mActive) {
         DrawCameraMarker();
         if (mQuick) {
-            fn_80188044(mScene->mBall, 0);
+            mScene->mBall->DrawPath(0);
         } else {
             cBallActor* ball = mScene->mBall;
-            ball->SetUnk4B0(1.1f);
-            fn_801889C0(ball);
+            ball->SetTrailStrength(1.1f);
+            ball->DrawTrail();
         }
     }
 
     cPresentationView* view = mScene->mDrawnLayer;
     if (!mScene->mUnk700->mUmpireAI->GetBlownCall() && view == mScene->GetLayer(5)
         && view->mPlayback->Unk8016AD44())
-        fn_80188044(mScene->mBall, 0);
+        mScene->mBall->DrawPath(0);
 }
 
 // Marks the point on the ground that the free camera looks at.

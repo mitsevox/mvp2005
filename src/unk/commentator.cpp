@@ -3866,7 +3866,8 @@ void Commentator::RecapMissedBall(int entry, PlayState* play)
 // A throw or a pitch gets away. A throw that is slow and still far off is not mentioned.
 void Commentator::OnLooseBall(int entry, PlayState* play)
 {
-    if (mEvents[entry].mDetails.mLoss.mPlay == kPlayThrow || mEvents[entry].mDetails.mLoss.mPlay == 4) {
+    if (mEvents[entry].mDetails.mLoss.mPlay == BALL_THROWN ||
+        mEvents[entry].mDetails.mLoss.mPlay == BALL_LOOSE) {
         if (mEvents[entry].mScene->mUnk700->mRunnerAI->HasRunnerTrackingBase()) {
             cPlayer* thrower = mEvents[entry].mDetails.mLoss.mThrower;
             cPlayer* player = mEvents[entry].mDetails.mLoss.mPlayer;
@@ -3874,8 +3875,9 @@ void Commentator::OnLooseBall(int entry, PlayState* play)
             int runners = 0;
             int wildThrow = FindPrevious(entry, SITUATION_WILD_THROW);
             cBallActor* ball = play->mPitcher->mScene->mBall;
-            float speed = FlatLength(ball->Unk80189618(0.0f)) * (1.0f / 17.6f);
-            float distance = GetFlatDistance(ball->mUnk3D0, ball->mUnk3DC) * (1.0f / 12.0f);
+            float speed = FlatLength(ball->GetVelocityAfter(0.0f)) * (1.0f / 17.6f);
+            float distance =
+                GetFlatDistance(ball->mThrowTarget, ball->mThrowStart) * (1.0f / 12.0f);
             if (!(speed < 50.0f && distance > 90.0f)) {
                 if (wildThrow > -1) {
                     event = mEvents[wildThrow].mDetails.mWildThrow.mUnk00;

@@ -16,19 +16,13 @@
 #include "common/spline.h"
 
 extern const float lbl_8061DC50;
-extern "C" cBallTunables* lbl_8068BF0C;
+extern cBallTunables* gBallTuning;
 
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
 extern bool gOverrideBatterAttributes;
 extern float gOverriddenPower;
 extern float gOverriddenContact;
 extern float gOverriddenBuntingAbility;
-
-// The squared distance between a and b on the ground (x and z).
-static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b)
-{
-    return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
-}
 
 // The turn from one heading to another, in radians, from -pi to pi.
 static inline float GetTurnBetween(float from, float to)
@@ -110,7 +104,7 @@ bool cPlayer::RollCleanCatch(int catchKind)
 {
     if (!mScene || (mScene->mBackend->mSettings && !mScene->mBackend->mSettings->mFieldingErrors))
         return true;
-    float speed = Length(mScene->mBall->Unk80189618(0.0f));
+    float speed = Length(mScene->mBall->GetVelocityAfter(0.0f));
     const float slowest = 352.0f;
     if (speed < slowest)
         return true;
@@ -706,7 +700,7 @@ void cPlayerRunnerWatch::Reset()
     mFielding = 0.0f;
     mRange = 0.0f;
     mFloatA0 = 0.0f;
-    mFloat64 = 0.0f;
+    mThrowSpeed = 0.0f;
     mFloat80 = 0.0f;
     mInt9C = -1;
     mInt94 = -1;
@@ -817,12 +811,13 @@ float cPlayerRunnerWatch::GetThrowSpeed(float meter, float distance, float speed
     scale = Interpolate(least, scale, most);
     float base = 0.0f;
     if (speed > 10.0f) {
-        base = speed - lbl_8068BF0C->mLowRangeThrowSpeed;
+        base = speed - gBallTuning->mLowRangeThrowSpeed;
         base *= 17.6f;
     }
-    base = MAX(base, lbl_8068BF0C->GetMinThrowSpeed() * 17.6f);
+    base = MAX(base, gBallTuning->GetMinThrowSpeed() * 17.6f);
     float result = base;
-    result += (lbl_8068BF0C->mLowRangeThrowSpeed + lbl_8068BF0C->mHighRangeThrowSpeed) * strength * 17.6f;
+    result += (gBallTuning->mLowRangeThrowSpeed + gBallTuning->mHighRangeThrowSpeed) * strength *
+              17.6f;
     int selector = TUNING_USER_THROW_SPEED;
     if (mOwner->HasNoController() == 1)
         selector = TUNING_CPU_THROW_SPEED;

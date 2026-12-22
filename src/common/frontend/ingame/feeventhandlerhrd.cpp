@@ -330,7 +330,7 @@ int cFEEventHandlerHRD::OnEvent(int event, cGameEvent* payload, int value) {
             break;
         case BALLEVENT_COLLIDE: {
             cBallActor* ball = (cBallActor*)payload;
-            if (ball->mUnk38C != kPlayPitch) {
+            if (ball->mAction != BALL_PITCHED) {
                 if (ball->IsMeasured() && ball->IsHit()) {
                     ball->SetMeasured(0);
                     mBallHit = 0;

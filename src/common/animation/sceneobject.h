@@ -12,7 +12,7 @@
 
 
 // A rotation as a quaternion (x, y, z, w). The default constructor (0x80379324) sets all four to 0.
-class cQuat {
+class cQuat : public COORD4 {
 public:
     cQuat();
     cQuat(const COORD4& q);
@@ -20,8 +20,6 @@ public:
     // The scalar and the vector part.
     cQuat(float scalar, const COORD3& vector);
     cQuat(const cQuat& q);
-
-    float x, y, z, w;
 };
 
 // The turn by angle around an axis.
@@ -31,6 +29,11 @@ cQuat QuatFromAxisAngle(const COORD3& axis, float angle);
 extern cQuat gIdentityQuat;
 // The zero quaternion (all four 0), filled in at startup.
 extern cQuat gZeroQuat;
+
+// Adds a word to the stream a pose is saved to, and moves the stream past it.
+inline void SaveWord(unsigned int** stream, unsigned int value) {
+    *(*stream)++ = value;
+}
 
 // An object placed in the world. Code saves and blends its placement through word streams, the
 // recorded poses an animated actor plays back (animactor.h).

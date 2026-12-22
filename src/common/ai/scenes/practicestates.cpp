@@ -184,7 +184,7 @@ void cPracticeStartOfPlayState::Update()
 
     if (mScene->GetMode() == 6) {
         if (!mPitchDone) {
-            if (ball->mUnk38C == 2)
+            if (ball->mAction == 2)
                 mPitchDone = 1;
         } else if (mResultSettled) {
             if (--mFramesLeft <= 0)
@@ -192,16 +192,16 @@ void cPracticeStartOfPlayState::Update()
         } else {
             float time = 0.0f;
             bool settled = false;
-            time = ball->GetFirstEvent11Time();
+            time = ball->GetFirstGroundTime();
             if (time > 0.0f && time < ball->mFlightTime)
                 settled = true;
-            time = ball->GetFirstEvent10Time();
+            time = ball->GetFirstWallTime();
             if (time > 0.0f && time < ball->mFlightTime)
                 settled = true;
-            time = ball->GetFirstEvent3Time();
+            time = ball->GetOverWallTime();
             if (time > 0.0f && time < ball->mFlightTime)
                 settled = true;
-            if (ball->mUnk38C != 2 || settled) {
+            if (ball->mAction != 2 || settled) {
                 mFramesLeft = lbl_8068BD78;
                 mResultSettled = 1;
             }
@@ -218,7 +218,7 @@ void cPracticeStartOfPlayState::Update()
             }
         }
     } else if (!mPitchDone) {
-        if (ball->mUnk38C == 2) {
+        if (ball->mAction == 2) {
             mPitchDone = 1;
             mFramesLeft = lbl_8068BD78 + rand() % 20;
         }
@@ -273,12 +273,12 @@ void cPracticeLivePlayState::Update()
             bool over = false;
             if (state == 2 || state == 6)
                 over = true;
-            if (Length(ball->Unk80189618(0.0f)) < 400.0f) {
+            if (Length(ball->GetVelocityAfter(0.0f)) < 400.0f) {
                 if (state == 5)
                     over = true;
             }
-            float bounceTime = ball->FindNextEventTime(0.0f, 3);
-            if (bounceTime > 0.0f && ball->mFlightTime > bounceTime + 3.0f)
+            float overWallTime = ball->FindNextEventTime(0.0f, 3);
+            if (overWallTime > 0.0f && ball->mFlightTime > overWallTime + 3.0f)
                 over = true;
             if (ball->mFlightTime > 28.0f)
                 over = true;
@@ -287,13 +287,13 @@ void cPracticeLivePlayState::Update()
             if (over)
                 Select(kStatePracticeEndOfPlay);
         } else if (mScene->GetMode() == 9) {
-            float timeSinceThrow = ball->GetFlightTime() - ball->GetFirstEvent11Time();
+            float timeSinceThrow = ball->GetFlightTime() - ball->GetFirstGroundTime();
             float flightTime = ball->GetFlightTime();
-            float bounceTime = ball->GetFirstEvent3Time();
+            float overWallTime = ball->GetOverWallTime();
             int dead = 0;
             if (ball->mPoseState == 2 || ball->mPoseState == 6)
                 dead = 1;
-            const float bounceLimit = 1.0f;
+            const float overWallLimit = 1.0f;
             const float throwLimit = 3.0f;
             float distanceSquared =
                 (mScene->mPlayers[5]->mPosition.x - ball->mPosition.x) *
@@ -302,7 +302,7 @@ void cPracticeLivePlayState::Update()
                     (mScene->mPlayers[5]->mPosition.z - ball->mPosition.z);
             const float distanceLimit = 1440000.0f;
             int over = 0;
-            if (bounceTime > 0.0f && (flightTime > bounceTime + bounceLimit || dead == 1))
+            if (overWallTime > 0.0f && (flightTime > overWallTime + overWallLimit || dead == 1))
                 over = 1;
             else if (mScene->mThrowTargets->HasTargetDown() == 1)
                 over = 1;
@@ -312,7 +312,7 @@ void cPracticeLivePlayState::Update()
                 Select(kStatePracticeEndOfPlay);
                 mScene->mGameCannon->PickShot();
             }
-        } else if (ball->mUnk3F0 - ball->mFlightTime > 0.5f) {
+        } else if (ball->mLandingTime - ball->mFlightTime > 0.5f) {
             mFramesLeft = 40;
         } else if (mScene->GetMode() != 3 && !umpire->HasBallRuling()) {
             mFramesLeft = 20;

@@ -214,7 +214,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
     case BALLEVENT_COLLIDE:
         if (mScene->GetRules()->mUnk58) {
             cBallActor* ball = mScene->mBall;
-            if (ball->mUnk38C != kPlayPitch && ball->IsMeasured() && ball->IsHit())
+            if (ball->mAction != BALL_PITCHED && ball->IsMeasured() && ball->IsHit())
                 ball->SetMeasured(0);
         }
         break;

@@ -749,7 +749,7 @@ public:
 
     float mThrowAccuracy;   // 0x5C the player's fielding ratings, 0 to 1
     float mThrowStrength;   // 0x60
-    float mFloat64;         // 0x64 unknown use: 0 after Reset
+    float mThrowSpeed;      // 0x64 of the throw being made, inches a second
     float mFielding;        // 0x68
     float mRange;           // 0x6C
     int mInt70;             // 0x70 unknown use: 0 after Reset
@@ -1570,7 +1570,7 @@ public:
     void KeepOffWalls();
     COORD3 GetWallCheckPosition() const { return mWallCheckPosition; }
     int SlideAlongWalls(const COORD3& from, const COORD3& to, COORD3* end, COORD3* normal,
-                        int* isWall);
+                        int* isOver);
     void DeflectBall(const COORD3& normal, float base, float scale, const COORD3* from);
     float GetFieldingTime(const COORD3& point, const COORD3* ball, int mode, int allowance,
                           int option, const float* facing);
@@ -1720,12 +1720,6 @@ public:
     void PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place);
     GeomIntersection* FindHit(const COORD3& from, const COORD3& to, GeomIntersectionList* hits,
                               int ignoreGroup3, int ignoreGroup0);
-    // The animation track, the number limited to 0..6.
-    cAnimTrack* GetTrack(int track)
-    {
-        track = CLAMP(track, 0, 6);
-        return &mTracks[track];
-    }
     // The half of the players this one is updated with: each half is updated every other frame.
     int GetUpdateHalf();
     void RefreshGroundHeight();

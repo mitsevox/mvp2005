@@ -2190,7 +2190,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
                                         cAnimActor** actor)
 {
     *scoreboard = new ((cMemHeap*)0) cStadiumScoreboard(scene);
-    *collider = new ((cMemHeap*)0) Unk8019B9CC(scene);
+    *collider = new ((cMemHeap*)0) cCollider(scene);
     ResourceTagStore* store = lbl_8061EA68;
     if (store->mUnk328) {
         scene->mCrowd570 = new ((cMemHeap*)0) cCrowdRender(scene);
@@ -3110,7 +3110,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
 
     StadiumWalls* walls = ReadStadiumWalls(wallText);
     StadiumColliders* colliders = ReadStadiumColliders(collisionText);
-    mCollision = new ((cMemHeap*)0) Unk802BE478(walls, colliders);
+    mBallparkGeometry = new ((cMemHeap*)0) cBallparkGeometry(walls, colliders);
 
     const char* cursor = flashText;
     unsigned int remaining = strlen(flashText);
@@ -3440,7 +3440,7 @@ void cStadiumAssets::Release()
     ReleaseModelTags();
     DELETE_AND_CLEAR(mStadiumInfo);
     DELETE_ARRAY_AND_CLEAR(mFlashPositions);
-    DELETE_AND_CLEAR(mCollision);
+    DELETE_AND_CLEAR(mBallparkGeometry);
     DELETE_AND_CLEAR(mShadowMap);
     DELETE_AND_CLEAR(mStadiumInfo);
     DELETE_AND_CLEAR(mRemapInfo);

@@ -791,17 +791,17 @@ void cAmbientAudioMixer::PlayFoul(int catchable, int unk5, unsigned int ticks, i
             float landTime = ball->FindNextEventTime(0.0f, 11);
             if (landTime > 0.0f) {
                 float wallTime = ball->FindNextEventTime(0.0f, 10);
-                float bounceTime = ball->FindNextEventTime(0.0f, 3);
-                COORD3 landing = ball->Unk8018959C(landTime - ball->GetFlightTime());
+                float standsTime = ball->FindNextEventTime(0.0f, 3);
+                COORD3 landing = ball->GetPositionAfter(landTime - ball->GetFlightTime());
                 float landDistance = Length(landing) * (1.0f / 12.0f);
-                if (bounceTime > 0.0f && bounceTime > landTime) {
-                    COORD3 bounce = ball->Unk8018959C(bounceTime - ball->GetFlightTime());
-                    float bounceDistance = Length(bounce) * (1.0f / 12.0f);
-                    if (bounceDistance - landDistance < 25.0f) {
+                if (standsTime > 0.0f && standsTime > landTime) {
+                    COORD3 stands = ball->GetPositionAfter(standsTime - ball->GetFlightTime());
+                    float standsDistance = Length(stands) * (1.0f / 12.0f);
+                    if (standsDistance - landDistance < 25.0f) {
                         Delay(AMBIENT_CALL_FLY_BALL, (unsigned int)(landTime * 42.0f), mBattingSide, mBatter);
                     }
                 } else if (wallTime > 0.0f && wallTime > landTime) {
-                    COORD3 wall = ball->Unk8018959C(wallTime - ball->GetFlightTime());
+                    COORD3 wall = ball->GetPositionAfter(wallTime - ball->GetFlightTime());
                     float wallDistance = Length(wall) * (1.0f / 12.0f);
                     if (wallDistance - landDistance < 25.0f) {
                         Delay(AMBIENT_CALL_FLY_BALL, (unsigned int)(landTime * 36.0f), mBattingSide, mBatter);

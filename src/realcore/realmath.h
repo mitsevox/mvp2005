@@ -197,6 +197,16 @@ inline COORD4 MakePoint(const COORD3& point, float w) {
     return c;
 }
 
+// A place, whose fourth number is 1 so that a matrix moves it as well as turns it.
+inline COORD4 MakePoint(const COORD3& point) {
+    COORD4 c;
+    c.x = point.x;
+    c.y = point.y;
+    c.z = point.z;
+    c.w = 1.0f;
+    return c;
+}
+
 inline COORD4 MakeCoords(float x, float y, float z, float w) {
     COORD4 c;
     c.x = x;
@@ -325,7 +335,7 @@ inline COORD3 Negate(const COORD3& v) {
 inline COORD3 CrossProduct(const COORD3& a, const COORD3& b) {
     COORD3 r;
     r.x = a.y * b.z - b.y * a.z;
-    r.y = b.x * a.z - a.x * b.z;
+    r.y = -(a.x * b.z - b.x * a.z);
     r.z = a.x * b.y - b.x * a.y;
     return r;
 }
@@ -336,6 +346,16 @@ inline float DotProduct(const COORD3& a, const COORD3& b) {
 
 inline float LengthSquared(COORD3 v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+// The squared distance between two points.
+inline float DistanceSquared(const COORD3& a, const COORD3& b) {
+    return LengthSquared(Subtract(a, b));
+}
+
+// The square of the distance along the ground between two points.
+inline float FlatDistanceSquared(const COORD3& a, const COORD3& b) {
+    return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
 }
 
 inline float Length(const COORD3& v) {

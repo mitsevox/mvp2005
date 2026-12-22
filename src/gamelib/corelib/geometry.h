@@ -6,6 +6,9 @@
 
 // The zero 4-component vector.
 extern const COORD4 gZeroCoord4;
+// The x and y axes as 4-component constants.
+extern const COORD4 kUnitX4;
+extern const COORD4 kUnitY4;
 
 // The point on the segment from start to end that is nearest to point. time, if given, gets the
 // value that goes with that place, between startTime and endTime.

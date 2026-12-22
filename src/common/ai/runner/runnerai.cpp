@@ -130,7 +130,7 @@ void cRunnerAI::ReleaseRunnerControl(cPlayer* runner) {
         cBallActor* ball = GetScene()->mBall;
         cPlayerPart58C& movement = *runner;
         if (movement.mFlag04_2 || movement.IsOut() ||
-            ((!ball || ball->mUnk38C != 1 || ball->mPoseState != 3) && runner->HasScored())) {
+            ((!ball || ball->mAction != 1 || ball->mPoseState != 3) && runner->HasScored())) {
             mPrivate->Unk8025E55C(runner);
             cRunnerAIPrivate* state = mPrivate;
             if (state->mSelectedRunner == runner)
@@ -527,7 +527,7 @@ void cRunnerAI::OnPitchBounce() {
 // Starts the runners on a batted ball: new reaction times, and a fresh decision for each runner
 // who was already on the move.
 void cRunnerAI::OnBallPutInPlay() {
-    if (!GetScene()->mBall->Unk8018AD20())
+    if (!GetScene()->mBall->IsFoul())
         mPrivate->mRunAssignments.Clear();
     mPrivate->cBaseSnapshot::Start();
     if (GetScene()->GetRules()->mUnk14) {
@@ -546,7 +546,7 @@ void cRunnerAI::OnBallPutInPlay() {
                 }
             }
         }
-        if (GetScene()->mBall->Unk8018AD2C()) {
+        if (GetScene()->mBall->IsPlayable()) {
             mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
             mPrivate->AddCurrentBatter();
         } else {
@@ -933,7 +933,7 @@ bool cRunnerAI::ShouldBoostBatterRunner() {
         cPlayer* batter = GetScene()->GetCurrentBatter();
         if (batter && batter->mTargetBase == -1) {
             cBallActor* ball = GetScene()->mBall;
-            if (ball && ball->mUnk38C == 1 && !ball->Unk8018B648()) {
+            if (ball && ball->mAction == 1 && !ball->IsHomeRun()) {
                 cPlayer* fielder = mPrivate->GetSelectedFielder(0, 0);
                 if (fielder && fielder->IsOutfieldSlot()) {
                     float runnerTime = EstimateRunnerTime(9, 0);

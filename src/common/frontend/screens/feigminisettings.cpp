@@ -391,7 +391,7 @@ void cFEIGMiniSettings::StoreVisual() {
         break;
     }
     case kSceneTypeBattingMinigame:
-        mSettings->mUnk184 =
+        mSettings->mShowPitchTrail =
             mGrid->GetCell(0, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->GetIndex();
         break;
     case kSceneTypeDuel: {
@@ -475,7 +475,7 @@ void cFEIGMiniSettings::ShowVisual() {
         break;
     }
     case kSceneTypeBattingMinigame: {
-        int value = mSettings->mUnk184;
+        int value = mSettings->mShowPitchTrail;
         mGrid->GetCell(0, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(value);
         break;
     }

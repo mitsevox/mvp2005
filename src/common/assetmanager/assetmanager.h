@@ -15,6 +15,7 @@ namespace EAGL { class Model; class TAR; }
 class cFloatColor;
 class cBallActor;
 class cBeastLight;
+class cBallparkGeometry;
 class cInGameTeam;
 class cCollider;
 class cPlayer;
@@ -70,16 +71,6 @@ struct StadiumShadow {
 
     int mCount;
     Triangle mTriangles[1];
-};
-
-// The walls and what else the ball bounces off, from the ballpark's files wall.dat and coll.dat. In progress.
-class Unk802BE478 {
-public:
-    Unk802BE478(StadiumWalls* walls, StadiumColliders* colliders);
-    ~Unk802BE478();
-
-private:
-    char mPad00[0x1B0]; // In progress.
 };
 
 StadiumWalls* ReadStadiumWalls(const char* text);
@@ -672,7 +663,8 @@ public:
           mTrackModel(0), mAlphaBlendModel(0), mColourAddModel(0), mCrowdSection0Unk0C(0), mCrowdSection1Unk0C(0),
           mCrowdSection2Unk0C(0), mCrowdSection3Unk0C(0), mCrowdSection4Unk0C(0), mCrowdSection5Unk0C(0),
           mBackground0Model(0), mBackground1Model(0),
-          mBackground2Model(0), mUserAlignedModel(0), mCollision(0), mShadowMap(0), mStadiumShapeFile(0),
+          mBackground2Model(0), mUserAlignedModel(0), mBallparkGeometry(0), mShadowMap(0),
+          mStadiumShapeFile(0),
           mFieldShapeFile(0), mCrowdShapeFile(0), mSkyShapeFile(0), mDirtShapeFile(0), mLogoShapeFile(0),
           mStadiumInfo(0), mRemapInfo(0), mBackground0ShapeFile(0), mBackground1ShapeFile(0), mBackground2ShapeFile(0),
           mFlashPositionCount(0), mFlashPositions(0), mAnimatedModelCount(0), mTargetTexture(0),
@@ -698,6 +690,7 @@ public:
     cJumbotronPicture* GetJumbotronPicture() { return &mJumbotronPicture; }
     int IsJumbotronPictureShown() const { return mJumbotronPicture.mIsShown; }
     SHAPE* GetJumbotronShape() const { return mJumbotronPicture.mShape; }
+    cBallparkGeometry* GetBallparkGeometry() const { return mBallparkGeometry; }
     EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
     // Whether the ballpark's textures are loaded.
@@ -870,7 +863,7 @@ private:
     cJumbotronPicture mJumbotronPicture; // 0x0AEC
     cTextureAnimRecord mTextureAnimations[MAX_TEXTURE_ANIMS]; // 0x0B28
     cGeometryAnimRecord mModelAnimations[MAX_GEOMETRY_ANIMS]; // 0x1F28
-    Unk802BE478* mCollision; // 0x3648 the walls and what else the ball bounces off
+    cBallparkGeometry* mBallparkGeometry; // 0x3648 the walls and what else the ball bounces off
     ResourceByteStorage* mShadowMap; // 0x364C
     SHAPEFILE* mStadiumShapeFile; // 0x3650 the textures of the ballpark's models
     SHAPEFILE* mFieldShapeFile;
@@ -990,6 +983,7 @@ public:
     void SetShapeCoordinates(const char* name, const COORD4* coordinates);
     RenderModelSnapshot CopyFirstResourceModel(int index) const;
     RenderModelSnapshot CopySecondResourceModel(int index) const;
+    RenderModelSnapshot CopyBatShadowModel() const { return mModelBanks.CopyBatShadow(); }
 
     void PrimeArchiveRecord(const char* name, int load);
     void AllocateArchiveBuffers();
@@ -1011,6 +1005,7 @@ public:
     // The ballpark that is loaded.
     int GetLoadedStadium() const { return mStadium.GetStadium(); }
     void ShowStadiumGroups() { mStadium.ShowTaggedGroups(); }
+    cBallparkGeometry* GetBallparkGeometry() const { return mStadium.GetBallparkGeometry(); }
     FONT* GetReservedFont() const { return mFonts[kReservedFont]; }
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }
@@ -1030,6 +1025,8 @@ public:
     int GetMowPattern() const { return mMowPattern; }
     // The batting minigame's targets: one picture as they appear, and one they fade into.
     EAGL::TAR* GetTargetTexture() const { return mStadium.GetTargetTexture(); }
+    EAGL::TAR* GetBallShadowTexture() const { return mPreloadAssets.mBallShadowTexture; }
+    EAGL::TAR* GetBallSpriteTexture() const { return mPreloadAssets.mBallSpriteTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mStadium.GetGrownTargetTexture(); }
     bool HasStadiumShapes() const { return mStadium.HasShapes(); }
     void LoadFont(int font);

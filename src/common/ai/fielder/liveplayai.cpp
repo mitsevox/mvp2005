@@ -35,8 +35,6 @@ extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
 extern "C" int fn_801F1DB4(cLivePlayAI* ai, const COORD3& point, int option);
 extern "C" void fn_801EF59C(cLivePlayAI* ai, int option);
 extern "C" void fn_802296D0(cLivePlayAI* ai, int option);
-extern "C" float fn_80191068(cBallActor* ball, const COORD3& point, COORD3* nearest, float start,
-                             float end, float* distance);
 extern "C" bool fn_801F4580(cLivePlayAI* ai, cPlayer* runner, int base);
 int CompareAssignmentOptions(const void* left, const void* right);
 extern "C" void fn_801F8E50(FieldingAssignmentOptions* options);
@@ -357,15 +355,15 @@ void cLivePlayAI::GetFielderPrediction(int slot, COORD3* position, float* time)
 void cLivePlayAI::CheckPlayStart()
 {
     cBallActor* ball = mBall;
-    float remaining = ball->Unk8018A214();
+    float remaining = ball->GetRemainingTime();
     float fourth = ball->FindNextEventTime(ball->mFlightTime, 4);
     float third = ball->FindNextEventTime(ball->mFlightTime, 3);
     float limit = 12.0f;
-    if (!mScene->IsGameCannon() || ball->mUnk38C == 1) {
+    if (!mScene->IsGameCannon() || ball->mAction == 1) {
         if (third != -1.0f && third < limit)
             limit = third + 0.5f;
-        if (ball->Unk8018AD2C()) {
-            if (ball->mFlight->Unk80195E60(ball->mFlight->mUnkAB4) == 1) {
+        if (ball->IsPlayable()) {
+            if (ball->mFlight->NeedsShortSteps(ball->mFlight->mPrediction) == 1) {
                 mUnkC0 = 1;
             } else {
                 if (fourth > 0.0f)
@@ -407,7 +405,7 @@ bool cLivePlayAI::PreparePlay(cFielderCommandSet* commands)
     int kind;
     if (holder == 0) {
         int catchCode = mScene->mUnk700->mCatchCode;
-        if (ball->mUnk38C != 1 && !mScene->IsGameCannon()) {
+        if (ball->mAction != 1 && !mScene->IsGameCannon()) {
             if (catchCode == 10) {
                 kind = 2;
                 start = true;
@@ -575,7 +573,7 @@ void cLivePlayAI::CoverPlay(int play)
 int cLivePlayAI::ChaseLooseBall(int slot)
 {
     cBallActor* ball = mBall;
-    float left = ball->Unk8018A214();
+    float left = ball->GetRemainingTime();
     SetScheduledTime(left + mScene->GetFrameTime());
     if (IsUserFielding() == 1 && !IsSceneOptionMode2())
         return fn_801EC944(this, slot);
@@ -636,8 +634,8 @@ int cLivePlayAI::ChaseLooseBall(int slot)
 cPlayer* cLivePlayAI::GetBallHolderOrThrowTarget(cBallActor* ball)
 {
     cPlayer* player = ball->mAttachedPlayer;
-    if (player == 0 && ball->mUnk38C == 3 && ball->mUnk380 == 0)
-        player = ball->mUnk378;
+    if (player == 0 && ball->mAction == 3 && ball->mThrowTimeKnown == 0)
+        player = ball->mThrower;
     return player;
 }
 
@@ -944,9 +942,9 @@ cPlayer* cLivePlayAI::GetBallPlayerFor(cBallActor* ball, cPlayer* player)
     if (target) {
         if (target == player)
             target = GetDefender(INFIELD_PITCHER);
-    } else if (ball->mUnk38C == 3) {
-        cPlayer* receiver = ball->mUnk374;
-        target = receiver == player ? ball->mUnk378 : receiver;
+    } else if (ball->mAction == 3) {
+        cPlayer* receiver = ball->mReceiver;
+        target = receiver == player ? ball->mThrower : receiver;
     } else if (mSituation.mSelectedFielderSlot != -1) {
         target = GetDefender(mSituation.mSelectedFielderSlot);
     } else {
@@ -1024,14 +1022,14 @@ int cLivePlayAI::ChooseCutoffBase()
     COORD3 spot = gZeroCoord3;
     if (!GetLiveBallCatchPoint(&spot)) {
         if (mSituation.mUnk3C == 0)
-            spot = ball->Unk8018959C(ball->Unk8018A214());
+            spot = ball->GetPositionAfter(ball->GetRemainingTime());
         else
             spot = ball->mPosition;
     }
     float ballDistance = FlatLengthSquared(Subtract(spot, GetBasePosition(BASE_HOME)));
     float secondDistance = FlatLengthSquared(
         Subtract(GetBasePosition(BASE_SECOND), GetBasePosition(BASE_HOME)));
-    if (ballDistance < secondDistance || ball->mUnk374)
+    if (ballDistance < secondDistance || ball->mReceiver)
         return -1;
     cPlayer* first = 0;
     cPlayer* second = 0;
@@ -1067,7 +1065,7 @@ int cLivePlayAI::ChooseCutoffBase()
         else if (batter->mTargetBase == BASE_THIRD)
             third = batter;
     }
-    if (mPredictions.mUnk5CC > 1.0f && ball && ball->mPoseState == 3 && ball->mUnk38C == 1) {
+    if (mPredictions.mUnk5CC > 1.0f && ball && ball->mPoseState == 3 && ball->mAction == 1) {
         int tracked = GetTrackedFielderValue(GetTrackedFielderSlot());
         if (tracked != -1)
             return tracked;
@@ -1129,8 +1127,8 @@ int cLivePlayAI::Unk801F4EF4(int base, int slot)
 {
     cBallActor* ball = mScene->mBall;
     int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
-    if (coverSlot != -1 && ball->mUnk378 == GetDefender(slot) &&
-        ball->mUnk374 == GetDefender(coverSlot))
+    if (coverSlot != -1 && ball->mThrower == GetDefender(slot) &&
+        ball->mReceiver == GetDefender(coverSlot))
         return 0;
     if (base == 3 && slot != INFIELD_CATCHER)
         return CountRunnersForTest(3) > 1;
@@ -1257,17 +1255,17 @@ void cLivePlayAI::AdjustCatchPoint(cPlayer* fielder)
         return;
     float passTime = 0.0f;
     float distance = 0.0f;
-    float left = ball->Unk8018A214();
+    float left = ball->GetRemainingTime();
     float start = 0.0f;
     float end = left;
     COORD3 now = ball->mPosition;
-    COORD3 then = ball->Unk8018959C(left);
+    COORD3 then = ball->GetPositionAfter(left);
     float moved = FlatDistanceSquared(now, then);
     float away = FlatDistanceSquared(now, task.mUnk44);
     if (moved < away)
         return;
     COORD3 nearest = gZeroCoord3;
-    passTime = fn_80191068(ball, task.mUnk44, &nearest, start, end, &distance);
+    passTime = ball->FindNearestTime(task.mUnk44, &nearest, start, end, &distance);
     task.mUnkC4 = 1;
     const float reach = 18.0f;
     if (distance > reach && !IsAnimationCode20To27(fielder, 0)) {
@@ -1378,7 +1376,7 @@ void FieldingAssignmentOptions::StartOptions()
     AssignOption(option);
     fn_801FA73C(this, option);
     AssignWaits();
-    float left = mScene->mBall->Unk8018A214();
+    float left = mScene->mBall->GetRemainingTime();
     SetScheduledTime(left + mScene->GetFrameTime());
 }
 
@@ -4289,7 +4287,7 @@ void cDefensiveLineup::LoadDefensiveRoster()
 bool cLivePlayAI::IsHardHitBall(int, COORD3 velocity)
 {
     bool hard;
-    if (mBall->mUnk38C == 1) {
+    if (mBall->mAction == 1) {
         float speed = Length(velocity) * (1.0f / 17.6f);
         const float hardHitSpeed = 65.0f;
         hard = speed >= hardHitSpeed;

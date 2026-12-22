@@ -18,8 +18,6 @@ extern "C" {
 void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target, int event,
                  float time, COORD3* points, int* selection, int pointCount);
 extern const COORD3 gUnitY;
-// How long until the ball's path meets a point, looked for between two times. Also gives where.
-float fn_80191068(cBallActor* ball, const COORD3& point, COORD3* meeting, float from, float to, int);
 // Picks the kind of catch and where it is made.
 void fn_80281A7C(cCatchGoal* goal, cPlayer* player, cChooseTarget* target);
 cPlayer* GetMovementRequestOwner(const cMovementRequest* request);
@@ -443,7 +441,7 @@ int cCatchGoal::Update(cPlayer* player)
     else
         player->Unk802456C8(2.0f, 0, this);
     RaiseUnk0C(4);
-    if (player->mSlot != 16 && scene->mBall->mUnk38C == 1) {
+    if (player->mSlot != 16 && scene->mBall->mAction == 1) {
         switch (mAnimation) {
         case 2:
         case 3:
@@ -620,7 +618,7 @@ float cCatchGoal::LimitPlayRate(cPlayer* player, float rate)
             most = 1.3f;
             float left = GetCombinedTime() - player->mScene->GetFrameTime();
             cBallActor* ball = (cBallActor*)GetWatchedObject(player);
-            float speedSquared = LengthSquared(ball->Unk80189618(left));
+            float speedSquared = LengthSquared(ball->GetVelocityAfter(left));
             float slow = 20.0f;
             if (speedSquared < slow * 17.6f * (slow * 17.6f)) {
                 float fast = 1.7f;
@@ -678,7 +676,7 @@ float cCatchGoal::ChangeCatch(cPlayer* player, float rate)
             }
         } else if (mUnk7C == 2 || mUnk7C == 4) {
             if (rate == 100.0f && mHasDestination) {
-                if (FlatDistanceSquared(ball->Unk8018959C(0.3f), GetCatchPoint()) > 1296.0f)
+                if (FlatDistanceSquared(ball->GetPositionAfter(0.3f), GetCatchPoint()) > 1296.0f)
                     giveUp = 1;
             }
         }
@@ -1351,7 +1349,7 @@ void cCatchGoal::CheckNear(cPlayer* player, float distanceSquared)
         } else {
             mUnk94 = 0;
             mFlag27 = 1;
-            mFlag26 = player->mScene->mBall && player->mScene->mBall->mUnk38C == 1
+            mFlag26 = player->mScene->mBall && player->mScene->mBall->mAction == 1
                 && distanceSquared < most;
         }
     }
@@ -1522,7 +1520,7 @@ int cCatchGoal::MeetBall(cPlayer* player, cChooseTarget* target)
     const float window = 1.0f / 12.0f;
     mTimeOffset = 0.0f;
     mOffset = gZeroCoord3;
-    if (mHasDestination && !target && ball->mUnk38C == 1 && !mFlag22) {
+    if (mHasDestination && !target && ball->mAction == 1 && !mFlag22) {
         float catchTime = GetCombinedTime();
         COORD3 point = GetCatchPoint();
         float left = catchTime - now;
@@ -1536,7 +1534,7 @@ int cCatchGoal::MeetBall(cPlayer* player, cChooseTarget* target)
                     COORD3 meeting = point;
                     while (time <= left + window) {
                         time += 1.0f / 60.0f;
-                        meeting = ball->Unk8018959C(time);
+                        meeting = ball->GetPositionAfter(time);
                         if (meeting.y <= hand.y + reach)
                             break;
                     }
@@ -1560,7 +1558,8 @@ int cCatchGoal::MeetBall(cPlayer* player, cChooseTarget* target)
                                        0.0f, position.x, position.y, position.z);
                     placement.TransformPoint(hand, glove);
                     COORD3 meeting;
-                    float time = fn_80191068(ball, glove, &meeting, left - window, left + window, 0);
+                    float time =
+                        ball->FindNearestTime(glove, &meeting, left - window, left + window, 0);
                     if (time > left - window && time < left + window) {
                         moved = 1;
                         mTimeOffset = now + time - catchTime;
@@ -1601,9 +1600,9 @@ int cCatchGoal::CheckFacing(cPlayer* player)
 int cCatchGoal::IsBobbled()
 {
     cBallActor* ball = GetMovementRequestOwner(this)->mScene->mBall;
-    if ((ball && ball->mUnk38C == 1 && gBobbleHitBallActive) || gAlwaysBobbleActive)
+    if ((ball && ball->mAction == 1 && gBobbleHitBallActive) || gAlwaysBobbleActive)
         return 1;
-    if (!gNeverBobbleActive && ball && ball->mUnk38C == 1 && mFlag16 && mBallSpeed > 440.0f)
+    if (!gNeverBobbleActive && ball && ball->mAction == 1 && mFlag16 && mBallSpeed > 440.0f)
         return 1;
     return 0;
 }
@@ -1613,9 +1612,9 @@ int cCatchGoal::IsBobbled()
 int cCatchGoal::IsDropped()
 {
     cBallActor* ball = GetMovementRequestOwner(this)->mScene->mBall;
-    if ((ball && ball->mUnk38C == 1 && gDropHitBallActive) || gAlwaysDropActive)
+    if ((ball && ball->mAction == 1 && gDropHitBallActive) || gAlwaysDropActive)
         return 1;
-    if (!gNeverDropActive && ball && ball->mUnk38C == 1 && mFlag15 && mBallSpeed > 440.0f
+    if (!gNeverDropActive && ball && ball->mAction == 1 && mFlag15 && mBallSpeed > 440.0f
         && (mUnk7C != 1 || (mHasDestination && GetCatchPoint().y < 24.0f)))
         return 1;
     return 0;

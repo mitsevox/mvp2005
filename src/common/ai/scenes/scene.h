@@ -10,38 +10,12 @@
 #include "common/ai/player/player.h"
 #include "common/ai/general/aibase.h"
 #include "common/ai/general/aimanager.h"
+#include "common/ai/physics/collider.h"
 #include "common/ai/scenes/scenebase.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "unk/stateregistry.h"
-
-// The ballpark's collision geometry as the AI sees it. The class and member names are ours.
-// In progress: only the ray test fielder code calls is declared.
-class cCollider {
-public:
-    virtual ~cCollider();
-
-    // Casts a ray between the points from and to and returns the first hit in hit, in inches. The
-    // point after it is the way the surface that was hit faces, and the int whether it is a wall.
-    // The two floats that are written are unknown; nothing we have reads them.
-    int CastRay(const COORD3* from, const COORD3* to, float*, COORD3* hit, COORD3*, int*, float*,
-                float);
-
-    void* mUnk0;  // 0x0 passed on to the ray test (0x802C0888); what it points to is unknown
-    int mUnk4;    // 0x4 layout unknown
-};
-
-// What the ball bounces off in the ballpark that is loaded, and the triangles of its shadow.
-class Unk8019B9CC : public cCollider {
-public:
-    Unk8019B9CC(cTPScene* scene);
-};
-
-class Unk8031F0C4 : public cCollider {
-public:
-    Unk8031F0C4(cTPScene* scene);
-};
 
 class cBackend;
 class cRandomGenerator;
@@ -79,13 +53,25 @@ class cColliderManager;
 class cCrowdRender;
 class cFlagRender;
 class cParticleManager;
-class Unk8019D014;
+class cThrowSolver;
 class Unk802FF6B4;
 class cTextureAnims;
 class cGeometryAnims;
+class ResourceByteStorage;
 
 namespace EAGL { class Irradiance; }
 namespace EAGLUtil { class SphereMapManager; }
+
+// The ground that lies in the ballpark's shadow, as a scene uses it. In progress: named after its
+// constructor (0x8031F0C4).
+class Unk8031F0C4 {
+public:
+    Unk8031F0C4(cTPScene* scene);
+    virtual ~Unk8031F0C4();
+
+    ResourceByteStorage* mShadowMap; // 0x0
+    cTPScene* mScene;                // 0x4
+};
 
 // What one kind of scene does and does not do. In progress: the members named mUnk are unknown.
 struct cSceneRules {
@@ -192,7 +178,7 @@ public:
     void OnBallPutInPlay();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail);
-    void OnRunnerPlayEvent(int event, cBallActor* ball, cPlayer* player);
+    void OnBallDeflected(int event, cBallActor* ball, cPlayer* player);
     void RefreshRosterAssignments();
     void ResetFieldingAndPitchCountdown();
     int GetWindupEvent();
@@ -374,6 +360,7 @@ class cScriptManager;
 // The field slots with a fixed role.
 enum ePlayerSlot {
     kSlotPitcher = 0,
+    kSlotCatcher = 1,
     kSlotBatter = 9,
     kSlotRunnerFirst = 10,
     kSlotRunnerSecond = 11,
@@ -442,8 +429,8 @@ public:
     cStadium* mStadium;         // 0x6B8 the ballpark
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
     cStadiumScoreboard* mScoreboard; // 0x6C0 stadium scoreboard
-    cCollider* mLightCollider;   // 0x6C4 the geometry that the ground's light is read from
-    Unk8019D014* mUnk6C8;        // 0x6C8 unknown use: only deleted, never made
+    Unk8031F0C4* mLightCollider;   // 0x6C4 the geometry that the ground's light is read from
+    cThrowSolver* mThrowSolver;  // 0x6C8 works out throws, made with the first ball
     cBallActor* mBall;           // 0x6CC the ball in play
     int mBallPoolCursor;         // 0x6D0 start index when scanning the ball pool backwards
     int mSelectedBallSlot;      // 0x6D4 selected pool index, or -1 when no ball is selected

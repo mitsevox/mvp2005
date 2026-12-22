@@ -88,7 +88,7 @@ void cRunnerAIPrivate::SteerSlide(int phase, cRunnerCommands* commands) {
                     if (phase == RUNPHASE_BALLINPLAY) {
                         cBallActor* ball = mScene->mBall;
                         if (mBaseCache.GetBase(mSelectedRunner->mSlot) == -1 &&
-                            ball->mUnk38C == 1 && ball->mFlightTime < 1.5f)
+                            ball->mAction == 1 && ball->mFlightTime < 1.5f)
                             return;
                         mBaseCache.SetBase(mSelectedRunner->mSlot, next);
                     }

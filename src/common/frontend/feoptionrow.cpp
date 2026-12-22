@@ -98,7 +98,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_22:
         return settings->mUnk190;
     case OPTION_23:
-        return settings->mUnk184;
+        return settings->mShowPitchTrail;
     case OPTION_24:
         return settings->mUnk188;
     case OPTION_13:
@@ -281,7 +281,7 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mUnk190 = value;
         break;
     case OPTION_23:
-        settings->mUnk184 = value;
+        settings->mShowPitchTrail = value;
         break;
     case OPTION_24:
         settings->mUnk188 = value;

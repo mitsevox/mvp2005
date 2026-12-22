@@ -1441,7 +1441,7 @@ float cSpeechDB::PlayGenericBallPbp(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
     int i = mpCommentary->FindNext(mpCommentary->GetPlayStart(), SITUATION_LOOSE_BALL);
-    if (i == -1 || mpCommentary->mEvents[i].mDetails.mLoss.mPlay != kPlayPitch
+    if (i == -1 || mpCommentary->mEvents[i].mDetails.mLoss.mPlay != BALL_PITCHED
         || !play->mPitches[play->mLastPitch].mAimedOutside) {
         score = 100.0f;
     }

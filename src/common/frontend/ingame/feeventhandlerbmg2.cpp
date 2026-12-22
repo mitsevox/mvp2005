@@ -322,7 +322,7 @@ void cFEEventHandlerBMG2::Update() {
         mScreen->SetScoreCardShown(true);
         int points = mHit.GetPoints(mScene);
         mScreen->ShowHit(mHit.GetDistance(), points);
-        COORD3 velocity = mScene->mBall->Unk80189618(0.0f);
+        COORD3 velocity = mScene->mBall->GetVelocityAfter(0.0f);
         if (mDistanceSoundID == -1) {
             mDistanceSound = ChooseDistanceSound(points, velocity);
             mDistanceSoundID = SoundBankManager::Get()->Play(mDistanceSound, 200, 0, 0, 0);
@@ -424,7 +424,7 @@ void cFEEventHandlerBMG2::ShowGoalField() {
     }
     if (field == 3)
         field = 0;
-    mScene->mBall->mFlight->SelectUnkAF8(field);
+    mScene->mBall->mFlight->SelectHardWall(field);
 }
 
 // A hit is worth nothing until the play is over.
@@ -519,8 +519,8 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
                     mScreen->ShowTargetPoints(1000);
             }
             break;
-        case TARGET_UNK_1:
-        case TARGET_UNK_2:
+        case TARGET_HARD_WALL:
+        case TARGET_PLAIN_WALL:
             break;
         case TARGET_50:
             if (!mHit.IsFoul())
@@ -611,7 +611,7 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
     case BALLEVENT_COLLIDE:
         if (mScene->GetRules()->mUnk58) {
             cBallActor* ball = mScene->mBall;
-            if (ball->mUnk38C != kPlayPitch && ball->IsMeasured() && ball->IsHit())
+            if (ball->mAction != BALL_PITCHED && ball->IsMeasured() && ball->IsHit())
                 ball->SetMeasured(0);
         }
         break;

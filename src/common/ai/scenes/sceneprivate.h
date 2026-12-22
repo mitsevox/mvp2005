@@ -1,6 +1,7 @@
 #ifndef SCENEPRIVATE_H
 #define SCENEPRIVATE_H
 
+#include "common/ai/physics/throwsolver.h"
 #include "common/animation/animactor.h"
 #include "common/clamp.h"
 #include "realcore/realmath.h"
@@ -13,28 +14,6 @@ class cTPScene;
 struct cSceneSortEntry {
     cPlayer* mPlayer;
     char mKey[16];
-};
-
-// Keeps what the ballpark's collision tests find (constructor 0x8019B24C). In progress: its code is
-// still in assembly.
-class cColliderManager : public cAnimClient {
-public:
-    cColliderManager(cTPScene* scene);
-    virtual ~cColliderManager();
-    virtual void ClientSlot5();
-    virtual void Update();
-    virtual void Slot17();
-
-    void Reset();
-
-private:
-    char mPad24[0x3C8];
-};
-
-// Something the scene can own that nothing in this build makes (destructor 0x8019D014).
-class Unk8019D014 {
-public:
-    ~Unk8019D014();
 };
 
 // The scene-owned replay state. In progress: only the fields used here are described.

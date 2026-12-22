@@ -575,7 +575,7 @@ void cLivePlayAI::QueueTask29(int taskMode, int taskOption)
     int held = 0;
     COORD3 facing = gZeroCoord3;
     COORD3 point = gZeroCoord3;
-    if (ball->Unk8018B648() == 1 || ball->Unk8018AD20() == 1) {
+    if (ball->IsHomeRun() == 1 || ball->IsFoul() == 1) {
         QueueWatchTask(-1.0f, 1, 2);
         return;
     }
@@ -704,7 +704,7 @@ bool cLivePlayAI::Unk802142C8(int base)
 
 // Whether the first baseman, chosen for the next task, runs to home plate to cover it. Third has to
 // be some runner's next base, the ball met more than 160 feet from home, and nobody may have the
-// ball unless its mUnk38C is 1.
+// ball unless its mAction is 1.
 bool cLivePlayAI::ShouldFirstBasemanCover(int base)
 {
     if (mTaskFielderSlot != INFIELD_FIRSTBASE || base != BASE_HOME)
@@ -712,7 +712,7 @@ bool cLivePlayAI::ShouldFirstBasemanCover(int base)
     const float far = 1920.0f * 1920.0f;
     if (!HasRunnerForBaseTest(3, BASE_THIRD, 0))
         return false;
-    if (mScene->mBall->mAttachedPlayer && mScene->mBall->mUnk38C != 1)
+    if (mScene->mBall->mAttachedPlayer && mScene->mBall->mAction != 1)
         return false;
     float distance = GroundLengthSquared(Subtract(mSituation.mUnk7C, kBasePositions[base]));
     return distance > far;
@@ -816,12 +816,6 @@ void cLivePlayAI::QueueWatchTask(float time, int first, int second)
         task->mUnk50 = Subtract(ball->mPosition, fielder->mPosition);
     }
     task->mUnk50.y = 0.0f;
-}
-
-// The square of the distance between two points.
-static inline float DistanceSquared(const COORD3& a, const COORD3& b)
-{
-    return LengthSquared(Subtract(a, b));
 }
 
 // Has the selected fielder stand still, facing the way from the mound to home plate. In states 5
@@ -958,9 +952,9 @@ bool cLivePlayAI::IsMiddleInfielderReceiving(cPlayer* player, int wide)
         return false;
     cBallActor* ball = player->mScene->mBall;
     if (ball->mAttachedPlayer == player) {
-        if (ball->mUnk390 != 3)
+        if (ball->mLastAction != 3)
             return false;
-    } else if (ball->mUnk38C != 3 || ball->mUnk374 != player) {
+    } else if (ball->mAction != 3 || ball->mReceiver != player) {
         return false;
     }
     return true;
@@ -1164,7 +1158,7 @@ int cLivePlayAI::QueueRelayTask(int slot)
         current = mFielderAI->GetPrimaryFielderSlot(0);
     else if (mFielderAI->mSecondaryFielderCount > 0)
         current = mFielderAI->GetSecondaryFielderSlot(0);
-    if (current == slot || mScene->mBall->mUnk414 <= 0.0f || mSituation.mUnk18 != 0
+    if (current == slot || mScene->mBall->mContactOffset <= 0.0f || mSituation.mUnk18 != 0
         || slot == INFIELD_PITCHER || slot == INFIELD_FIRSTBASE)
         return 0;
     int previous = mTaskFielderSlot;
@@ -1219,7 +1213,7 @@ bool cLivePlayAI::QueueTask18(int base)
     COORD3 point = gZeroCoord3;
     if (!GetLiveBallCatchPoint(&point)) {
         if (mSituation.mUnk3C == 0)
-            point = ball->Unk8018959C(ball->Unk8018A214());
+            point = ball->GetPositionAfter(ball->GetRemainingTime());
         else
             point = ball->mPosition;
     }
@@ -1309,11 +1303,11 @@ void cLivePlayAI::Unk8021A4A0(int base)
 void cLivePlayAI::QueueTask13(float time, int first, int second, int third, int fourth)
 {
     cBallActor* ball = mBall;
-    float left = ball->mUnk3F0 - ball->mFlightTime;
+    float left = ball->mLandingTime - ball->mFlightTime;
     if (left < 0.0f)
         left = 0.0f;
-    COORD3 facing = Scale(ball->Unk80189618(left), -1.0f);
-    COORD3 point = ball->Unk8018959C(left);
+    COORD3 facing = Scale(ball->GetVelocityAfter(left), -1.0f);
+    COORD3 point = ball->GetPositionAfter(left);
     FielderTask* task = mTaskFielder->Add();
     task->mCode = 13;
     task->mUnk9C = 1;
@@ -1529,7 +1523,7 @@ void cLivePlayAI::UpdateTask2(int slot, FielderTaskRecord* record)
         if (!fn_801E8810(mFielderAI, time, fielder->mInt460, task.mTargetBase, &push))
             controls->mUnk4 = 0;
     }
-    if (ball->Unk80188EF4() == 1)
+    if (ball->IsLooseInHand() == 1)
         late = true;
     bool cancel = false;
     if (late == 1
@@ -1569,7 +1563,7 @@ void cLivePlayAI::UpdateTask2(int slot, FielderTaskRecord* record)
 
 // Task 12 is a catch. With the ball in hand the fielder makes the play at the task's base when its
 // kind is 7, and gets a new job for any other. A ball slower than five miles an hour, one overdue
-// by 0.3 seconds or one whose mUnk38C is 4 sends them after it again.
+// by 0.3 seconds or one whose mAction is 4 sends them after it again.
 void cLivePlayAI::UpdateTask12(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -1606,11 +1600,11 @@ void cLivePlayAI::UpdateTask12(int slot, FielderTaskRecord* record)
         AdjustCatchPoint(fielder);
         if (mFielderAI->IsUserFielding() == 1)
             mFielderAI->WatchBaseControl(slot, -1);
-        float speed = Length(ball->Unk80189618(0.0f));
+        float speed = Length(ball->GetVelocityAfter(0.0f));
         const float overdue = 0.3f;
         const float slow = 88.0f;
         if (mScene->GetFrameTime() > task.mUnk84 + overdue || speed < slow
-            || ball->mUnk38C == 4) {
+            || ball->mAction == 4) {
             SelectTaskFielder(slot);
             ClearTrackedFielderSlot(slot);
             ClearSelectedTasks(0, 1);
@@ -1701,17 +1695,17 @@ void cLivePlayAI::UpdateTask6(int slot, FielderTaskRecord* record)
         task.mUnk50 = Subtract(ball->mPosition, fielder->mPosition);
         task.mUnk94 = 1;
     }
-    if (ball->mUnk38C == 3) {
-        if (ball->mUnk380 == 1) {
-            if (ball->mUnk374 != fielder) {
+    if (ball->mAction == 3) {
+        if (ball->mThrowTimeKnown == 1) {
+            if (ball->mReceiver != fielder) {
                 SelectTaskFielder(slot);
                 ClearSelectedTasks(0, 0);
                 QueueTask41();
-                if (ball->mUnk374 == ball->mUnk378) {
+                if (ball->mReceiver == ball->mThrower) {
                     if (IsUserFielding() == 1)
-                        fn_801EC944(this, ball->mUnk378->mInt460);
+                        fn_801EC944(this, ball->mThrower->mInt460);
                     else
-                        ChaseLooseBall(ball->mUnk378->mInt460);
+                        ChaseLooseBall(ball->mThrower->mInt460);
                 }
             } else {
                 task.ResetOptions();
@@ -1736,7 +1730,7 @@ void cLivePlayAI::UpdateTask6(int slot, FielderTaskRecord* record)
 void cLivePlayAI::UpdateTask32(int slot, FielderTaskRecord* record)
 {
     cPlayer* fielder = GetDefender(slot);
-    bool thrown = mBall->mUnk38C == 3;
+    bool thrown = mBall->mAction == 3;
     if (thrown == 1) {
         record->mList.mTasks[0].ResetOptions();
         ClearBothBaseAssignments(slot);
@@ -1755,7 +1749,7 @@ void cLivePlayAI::UpdateTask35(int slot, FielderTaskRecord*)
 {
     cPlayer* fielder = GetDefender(slot);
     cBallActor* ball = mBall;
-    if (ball->mAttachedPlayer || ball->mUnk378) {
+    if (ball->mAttachedPlayer || ball->mThrower) {
         if (ball->mAttachedPlayer == fielder) {
             ClearTrackedFielderSlot(slot);
             RefreshFielderAssignments(slot, 0);
@@ -1792,21 +1786,21 @@ void cLivePlayAI::UpdateTask36(int slot, FielderTaskRecord*)
 {
     cPlayer* fielder = GetDefender(slot);
     cBallActor* ball = mBall;
-    if (ball->mAttachedPlayer == 0 && ball->mUnk378 == 0)
+    if (ball->mAttachedPlayer == 0 && ball->mThrower == 0)
         return;
     if (ball->mAttachedPlayer == fielder) {
         ClearAdditionalFielderSlot(slot);
         RefreshFielderAssignments(slot, 0);
-    } else if (ball->mAttachedPlayer == 0 && ball->mUnk374) {
+    } else if (ball->mAttachedPlayer == 0 && ball->mReceiver) {
         SelectTaskFielder(slot);
         if (mSituation.mBaseAssignments90.mSlots[BASE_HOME]
-            == ball->mUnk374->mInt460) {
-            if (IsUserFielding() == 1 && ball->mUnk374->mInt460 == INFIELD_CATCHER) {
+            == ball->mReceiver->mInt460) {
+            if (IsUserFielding() == 1 && ball->mReceiver->mInt460 == INFIELD_CATCHER) {
                 ClearSelectedTasks(0, 0);
-                QueueTask48(BASE_HOME, ball->mUnk378);
+                QueueTask48(BASE_HOME, ball->mThrower);
             } else {
                 ClearSelectedTasks(0, 1);
-                QueueTask20(BASE_HOME, ball->mUnk378);
+                QueueTask20(BASE_HOME, ball->mThrower);
             }
             QueueTask41();
         } else {
@@ -1860,13 +1854,13 @@ bool cLivePlayAI::CanRunnerBeatThrowHome()
     cBallActor* ball = mBall;
     if (mSituation.mRunnerSelection.mUnk18 == 1)
         return false;
-    if (mSituation.mBaseAssignments90.mSlots[BASE_HOME] != ball->mUnk374->mInt460)
+    if (mSituation.mBaseAssignments90.mSlots[BASE_HOME] != ball->mReceiver->mInt460)
         return false;
     cPlayer* runner = 0;
     if (!HasRunnerForBaseTest(2, BASE_HOME, &runner))
         return true;
     float runnerTime = mScene->mUnk700->mRunnerAI->EstimateRunnerTime(runner->mSlot, BASE_HOME);
-    float ballTime = ball->mUnk37C - ball->mFlightTime;
+    float ballTime = ball->mThrowTime - ball->mFlightTime;
     float margin = 0.0f;
     if (mSituation.mUnk68 == 3)
         margin = 0.2f;
@@ -1920,7 +1914,7 @@ void cLivePlayAI::UpdateTask23(int slot, FielderTaskRecord* record)
         } else {
             task.mUnk50 = Subtract(holder->mPosition, fielder->mPosition);
         }
-    } else if (mScene->GetControllerSlot(4) == -1 && ball->mUnk38C == 1 && ball->mFlightTime > 0.5f
+    } else if (mScene->GetControllerSlot(4) == -1 && ball->mAction == 1 && ball->mFlightTime > 0.5f
                && !IsBallAttended()) {
         float landing = ball->FindNextEventTime(0.0f, 10);
         if (landing != -1.0f && ball->mFlightTime > landing)
@@ -2307,7 +2301,7 @@ void cLivePlayAI::UpdateTask9(int slot, FielderTaskRecord* record)
     if (IsSceneOptionMode2() == 1)
         mFielderAI->WatchBaseControl(slot, -1);
     if (task.mUnk84 >= GetScheduledTime()) {
-        float landing = ball->Unk8018A214() + mScene->GetFrameTime();
+        float landing = ball->GetRemainingTime() + mScene->GetFrameTime();
         if (landing >= task.mUnk84) {
             SetScheduledTime(landing);
             SelectTaskFielder(slot);
@@ -2353,14 +2347,14 @@ void cLivePlayAI::UpdateTask10(int slot, FielderTaskRecord* record)
             cPlayer* fielder = GetDefender(slot);
             if (fielder
                 && LengthSquared(Subtract(ball->mPosition, fielder->mPosition)) < 60.0f * 60.0f) {
-                if (ball->mUnk38C == 1 || ball->mUnk390 == 1)
+                if (ball->mAction == 1 || ball->mLastAction == 1)
                     fn_801BCD3C(mScene->mUnk700->mUmpireAI, ball, fielder, 0);
                 ball->AttachToPlayer(fielder);
             }
         }
     }
     if (lbl_8061D138 == 0 && task.mUnk84 >= GetScheduledTime()) {
-        float landing = ball->Unk8018A214() + mScene->GetFrameTime();
+        float landing = ball->GetRemainingTime() + mScene->GetFrameTime();
         if (landing >= task.mUnk84) {
             SetScheduledTime(landing);
             SelectTaskFielder(slot);
@@ -2515,13 +2509,13 @@ bool cLivePlayAI::QueuePitcherAlternateHomeTask()
 bool cLivePlayAI::FollowThrowToBase(int slot)
 {
     cBallActor* ball = mScene->mBall;
-    cPlayer* receiver = ball->mUnk374;
+    cPlayer* receiver = ball->mReceiver;
     if (ball->mAttachedPlayer == 0 && receiver) {
         int base = mSituation.mBaseAssignments90.FindLastAssignedBase(receiver->mInt460);
         SelectTaskFielder(slot);
         if (IsUserFielding() == 1 && (base != 3 || GetAdditionalFielderSlot() == -1)) {
             ClearSelectedTasks(0, 0);
-            QueueTask48(base, ball->mUnk378);
+            QueueTask48(base, ball->mThrower);
             QueueTask41();
             return true;
         }
@@ -2692,7 +2686,7 @@ int cLivePlayAI::FindNearestFielder(int exceptSlot, int infielders, int check)
     cBallActor* ball = mScene->mBall;
     if (!timed) {
         const float ahead = 1.5f;
-        point = ball->Unk8018959C(ahead);
+        point = ball->GetPositionAfter(ahead);
     }
     for (int slot = 0; slot < 9; slot++) {
         if (slot == exceptSlot)

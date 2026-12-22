@@ -14,6 +14,15 @@ inline COORD4 operator*(const COORD4& v, float s)
     return r;
 }
 
+inline COORD4& operator*=(COORD4& v, float s)
+{
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+    v.w *= s;
+    return v;
+}
+
 inline COORD4 operator+(const COORD4& a, const COORD4& b)
 {
     COORD4 r;
@@ -34,6 +43,17 @@ inline COORD4 operator-(const COORD4& a, const COORD4& b)
     return r;
 }
 
+inline COORD4 operator/(const COORD4& v, float s)
+{
+    COORD4 r;
+    float inverse = 1.0f / s;
+    r.x = v.x * inverse;
+    r.y = v.y * inverse;
+    r.z = v.z * inverse;
+    r.w = v.w * inverse;
+    return r;
+}
+
 // A colour as four numbers from 0 to 1: red, green, blue and alpha in x, y, z and w.
 class cFloatColor {
 public:
@@ -51,6 +71,9 @@ public:
         mColor.w = CLAMP(alpha, 0.0f, 1.0f);
     }
 
+    float GetRed() const { return mColor.x; }
+    float GetGreen() const { return mColor.y; }
+    float GetBlue() const { return mColor.z; }
     // For a tuning record to register the colour and the alpha.
     COORD3* GetRgbPointer() { return (COORD3*)&mColor; }
     float* GetAlphaPointer() { return &mColor.w; }
@@ -85,5 +108,18 @@ inline cFloatColor operator-(const cFloatColor& a, const cFloatColor& b)
 {
     return cFloatColor(a.GetColor() - b.GetColor(), 1.0f);
 }
+
+// The plain colours. The names are ours.
+extern const cFloatColor gColorPaleRed;
+extern const cFloatColor gColorRed;
+extern const cFloatColor gColorGreen;
+extern const cFloatColor gColorDarkGreen;
+extern const cFloatColor gColorBlue;
+extern const cFloatColor gColorPurple;
+extern const cFloatColor gColorBlack;
+extern const cFloatColor gColorWhite;
+extern const cFloatColor gColorYellow;
+extern const cFloatColor gColorCyan;
+extern const cFloatColor gColorOrange;
 
 #endif

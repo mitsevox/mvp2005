@@ -109,6 +109,9 @@ public:
     void AddTransformMarker(void* resource, const COORD3& position, const char* name);
     void SetResourcePosition(const char* name, const COORD3& position);
     void InitWind();
+    // Whether the ballpark's file says where the light that casts the shadows is, and where it is.
+    int HasLight() const { return mHasLight; }
+    const COORD3& GetLightPosition() const { return mLightPosition; }
     void SetLightPosition(const COORD3& position) { mLightPosition = position; }
     void SetNetGroup(void* group) { mNetGroup = group; }
     // Works out how far the wind carries a ball from its speed and direction.
@@ -150,7 +153,7 @@ private:
     void UpdateComponentFlag(int component, cStadiumComponentFlags* destination,
                              cStadiumComponentSource* source, bool publish);
 
-    int mUnk360;                                   // 0x360 set by fn_8018542C
+    int mHasLight;                                 // 0x360 the park's file says where the light is
     COORD3 mLightPosition;                         // 0x364 of the light that throws the shadows
     EAGL::Colour mIrradianceColour;                 // 0x370 stadium's lighting contribution
     void* mNetGroup;                               // 0x374 the group of the net's model that moves

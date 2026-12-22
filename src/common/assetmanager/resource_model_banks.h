@@ -61,6 +61,7 @@ public:
     ~ResourceModelBanks();
     RenderModelSnapshot CopyFirst(int index) const;
     RenderModelSnapshot CopySecond(int index) const;
+    RenderModelSnapshot CopyBatShadow() const { return mBatShadow; }
 
 private:
     void* mArchive;
@@ -68,8 +69,8 @@ private:
     RenderModelSnapshot mFirst[8];
     ResourceLoaderHandle mSecondLoader;
     RenderModelSnapshot mSecond[8];
-    ResourceLoaderHandle mExtraLoader;
-    RenderModelSnapshot mExtra;
+    ResourceLoaderHandle mBatShadowLoader;
+    RenderModelSnapshot mBatShadow;
 };
 
 // Which groups of one of the ballpark's models are shown. In a ballpark of owner mode a group belongs

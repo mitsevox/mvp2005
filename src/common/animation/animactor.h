@@ -6,11 +6,14 @@
 #ifndef ANIMACTOR_H
 #define ANIMACTOR_H
 
+#include "common/clamp.h"
 #include "realcore/realmath.h"
 #include "common/animation/sceneobject.h"
 #include "gamelib/gamelib.h"
 
 #include <string.h>
+
+class cTPScene;
 
 // The first word of every pose saved in a stream. Bits from the top: noPose (no position or
 // rotation follows), mode, frame, 10 unused bits, hasQuat (the rotation was saved as a quaternion).
@@ -75,6 +78,11 @@ public:
 
     void InitializeRegistration(int kind, void* owner);
     void Unregister();
+    // Keeps the pose the client has now for the replays, as of seconds into the frame.
+    void RecordPose(float seconds);
+
+    // The scene that the client belongs to.
+    cTPScene* GetScene() const { return (cTPScene*)mOwner; }
 
     void* mOwner; // 0x1C object the animation client is registered with
 
@@ -245,6 +253,12 @@ public:
     void ApplyTrack(int track, const unsigned int** from, const unsigned int** to);
     void ResetTrack(int track);
     COORD3 GetTrackPosition(int track);
+    // The animation track, the number limited to 0..6.
+    cAnimTrack* GetTrack(int track)
+    {
+        track = CLAMP(track, 0, 6);
+        return &mTracks[track];
+    }
 
     cAnimTrack mTracks[6];     // 0x0C4
     char mPad184[0x1C];        // 0x184 unknown: not read by matched code

@@ -12,6 +12,8 @@
 #include "common/ai/general/stadium.cpp"
 #include "common/ai/physics/ball.cpp"
 #include "common/ai/physics/bat.cpp"
+#include "common/ai/physics/collider.cpp"
+#include "common/ai/physics/throwsolver.cpp"
 #include "common/ai/scenes/practicestates.cpp"
 #include "common/ai/scenes/gamestates.cpp"
 #include "common/ai/scenes/scenebase.cpp"
