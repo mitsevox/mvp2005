@@ -71,6 +71,7 @@ declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	SceneSounds::Slot4	src/unk/scenesounds.h
 declared	SetUnk8061AC54	src/common/frontend/femanager.cpp
+declared	Unk80048A10::GetUnkADC	src/unk/audio.h
 declared	Unk802FF6B4::ClientSlot5	src/unk/scenerender.h
 declared	Unk8031A7CC::ClientSlot5	src/unk/scenerender.h
 declared	Unk8031B4EC::ClientSlot5	src/unk/scenerender.h
