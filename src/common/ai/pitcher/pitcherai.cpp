@@ -11,6 +11,7 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/animation/actiongoal2.h"
 #include "common/animation/animationevent.h"
+#include "common/database/ingamedata/backend.h"
 #include <cmath>
 #include <math.h>
 #include <stdlib.h>
@@ -393,7 +394,7 @@ void cPitcherAIUnk38::PitchTable::Refresh(int side)
             mPitch = 0;
         }
     };
-    cPitchHistory* history = (cPitchHistory*)mState->mScene->mUnk6F8->mUnkC->mUnkC->mHistoryStorage;
+    cPitchHistory* history = (cPitchHistory*)mState->mScene->mUnk6F8->mConditions->mPitchLog->mHistoryStorage;
     Record records[5];
     PitchEntry entry;
     cPlayer* batter = mState->mScene->GetCurrentBatter();
@@ -2030,7 +2031,7 @@ void cPitcherAI::OnEndOfPlay()
     cPlayer* pitcher = GetScene()->GetPlayer(kSlotPitcher);
     if (pitcher) {
         int side = pitcher->mInt708;
-        gPitchSelectionPitchCounts[side] = fn_80088234(GetScene()->mUnk6F8->mUnkC->mUnkC, side);
+        gPitchSelectionPitchCounts[side] = fn_80088234(GetScene()->mUnk6F8->mConditions->mPitchLog, side);
     }
 }
 

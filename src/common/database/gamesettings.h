@@ -5,6 +5,7 @@
 
 class cDatabaseTableManager;
 class cGameConditions;
+class cInGameState;
 
 // The kinds of game. The names are EA's (the choices of the transition records' SetGameMode).
 enum eGameMode {
@@ -77,6 +78,7 @@ struct cGameSettingsSlot {
     char mPad00[0xC];
     cGameConditions* mConditions; // 0x0C
     cGameSettings* mSettings;     // 0x10
+    cInGameState* mState;         // 0x14
 };
 
 // The settings of the game being played and the ones the menus edit. In progress.

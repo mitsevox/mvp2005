@@ -6,6 +6,7 @@
 #include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
 #include "common/ai/general/gameevent.h"
+#include "common/database/ingamedata/backend.h"
 #include "gamelib/animlib/animgraph.h"
 
 // The hash of the name of one of the pitchers' animations; the name itself is not known.
@@ -24,7 +25,7 @@ bool cPlayer::CanRollInjury()
     cSceneUnk6F8* game = mScene->mUnk6F8;
     if (mScene->mMode == 0 &&
         (game->mGameOptions->mUnk20 == 1 ||
-         (game->mGameOptions->mUnk20 == 2 && !game->mUnkC->mUnk84)) &&
+         (game->mGameOptions->mUnk20 == 2 && !game->mConditions->mLevel)) &&
         game->mRoster->mTeams[side].mInjuriesLeft)
         return true;
     return false;

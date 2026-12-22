@@ -300,12 +300,12 @@ public:
     // The pitch being logged was wide on purpose and does not go in the history.
     void SkipPitch() { mSkipPitch = 1; }
 
-private:
     char mUnknown00[8]; // The active count at +4 is separate from the last index.
     int mLastIndex;
-    char mUnknown0C[0xF50]; // Other owner storage is unmodeled.
+    char mHistoryStorage[0xF50]; // 0xC a cPitchHistory
     DatabaseCountedRecord* mRecords;
-    char mPadF60[0x7F0]; // 0xF60 layout unknown
+    char mPadF60[0x7EC]; // 0xF60 layout unknown
+    int mUnk174C;        // 0x174C set when the same pitch comes again and again
     int mSkipPitch;      // 0x1750
 };
 

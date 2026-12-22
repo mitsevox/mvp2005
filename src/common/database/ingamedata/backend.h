@@ -73,15 +73,17 @@ public:
     void Unk8006F918(int roll);
     int* GetUnk44(int* count);
 
-    DatabaseCountedRecords* mPlayLog;  // 0x00C
+    DatabaseCountedRecords* mPitchLog; // 0x00C the pitches that have been thrown
     float mAttendance;                 // 0x010 the part of the park that is full
     int mUnk14;                        // 0x014 unknown use: 0 when built
     float mUnk18;                      // 0x018 unknown use: 0.0 when built
-    int mUnk1C;                        // 0x01C unknown use: 2 when built
+    int mUnk1C;                        // 0x01C 0 and 1 have lines of their own when a game is
+                                       //       introduced; 2 when built
     cBackend* mBackend;                // 0x020 the scorekeeper of the game being played here
     int mStadium;                      // 0x024 the stadium with its time of day
     int mPark;                         // 0x028 the stadium without it
-    int mUnk2C;                        // 0x02C unknown use: 4 when built, 0 for a new game
+    int mClimate;                      // 0x02C which city's temperatures the game has: 4 when built,
+                                       //       0 for a new game
     int mUnk30;                        // 0x030 unknown use: 0x1F when built, 10 for a new game
     int mUnk34;                        // 0x034 unknown use: 0x10 when built, 0 for a new game
     int mUnk38;                        // 0x038
@@ -90,10 +92,10 @@ public:
     int mUnk44[13];                    // 0x044
     int mUnk78;                        // 0x078
     PackedCalendarDate mDate;          // 0x07C
-    int mUnk80;                        // 0x080 unknown use: 0 for a new game
-    int mUnk84;                        // 0x084 unknown use: with the next, finds the game in the
+    int mTimeOfDay;                    // 0x080
+    int mLevel;                        // 0x084 0 the major leagues, then the minors
+    int mUnk88;                        // 0x088 unknown use: with the level, finds the game in the
                                        //       season's schedule
-    int mUnk88;                        // 0x088
     int mUnk8C;                        // 0x08C unknown use: 0 when built
     float mUnk90;                      // 0x090 unknown use, with the next three: 0.0 when built
     float mUnk94;                      // 0x094
@@ -134,8 +136,8 @@ public:
 
     void Reset();
     void Restart();
-    void SetDate(int unk84, int unk88, int day, int unk80);
-    void SetUnk80(int value);
+    void SetDate(int level, int unk88, int day, int timeOfDay);
+    void SetTimeOfDay(int timeOfDay);
     int IsAllStarGame();
     int IsSeasonAllStarGame();
     void Unk8006A1F4();
@@ -254,6 +256,6 @@ extern cStadiumChances lbl_80618FD0[90];
 extern const int lbl_805B62F8[];
 
 // The strikes that make an out.
-extern int* lbl_8061B9C4;
+extern const int* lbl_8061B9C4;
 
 #endif

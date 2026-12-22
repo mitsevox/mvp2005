@@ -9,6 +9,8 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 
+class DatabaseCountedRecords;
+
 // The debug menu's pitch settings, by its own labels. "Pitch Type" replaces the picked pitch
 // unless it is 0.
 extern int gPitchType;
@@ -45,7 +47,7 @@ extern "C" bool fn_802F922C(cPitchMeter* meter);
 extern "C" void fn_802F44D0(cPitchMeter* meter);
 
 // How many pitches a side has thrown.
-extern "C" int fn_80088234(cSceneUnkUnkC* log, int side);
+extern "C" int fn_80088234(DatabaseCountedRecords* log, int side);
 
 // The pitching mini-game's target grid. In progress: only what the pitcher's AI reads.
 struct cPitchingGrid {

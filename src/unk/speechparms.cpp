@@ -1,0 +1,2822 @@
+// Turns what the game knows into the parameters of the spoken lines. A line's recordings are chosen by
+// bit masks, so most of these return a mask with one bit for each case the recordings tell apart. The
+// file's name is ours.
+#include "unk/speechparms.h"
+
+#include "common/database/ingamedata/backend.h"
+#include "unk/speechstate.h"
+
+#include <math.h>
+
+// What the batter means to do. 7 is a bunt for a hit.
+extern "C" int fn_803445A0(const cBatterAIUnkPair* pair);
+// Whether the franchise is in spring training.
+extern "C" int fn_8006A1B4(const cSceneUnk6F8* game);
+
+// What the lines have said about one subject, as bits. What a line says counts from the next line on.
+struct SaidBits {
+    int mSaid;
+    int mSaidNow;
+};
+
+// The value that each parameter had in the last line that used it, and what goes with it.
+extern int gLastParameterValues[18];
+extern SaidBits gUnk806EF990;
+extern SaidBits gUnk806EF998;
+extern SaidBits gUnk806EF9A0;
+extern int gUnk806EF9A8;
+extern int gUnk806EF9AC;
+extern int gUnk806EF9B0;
+
+extern float gFirstBasemanAngle;
+extern float gSecondBasemanAngle;
+extern float gThirdBasemanAngle;
+extern float gShortstopAngle;
+
+extern const float gInfieldDepth;
+extern const COORD3 gFirstBasePoint;
+extern const COORD3 gSecondBasePoint;
+extern const COORD3 gThirdBasePoint;
+extern const COORD3 gMoundPoint;
+extern const COORD3 gHomePlatePoint;
+extern const float gMoundRadius;
+extern const float gBaseRadius;
+extern const float gSecondBaseRadius;
+
+// The fielder who gets to the ball first, and where and when.
+extern "C" cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
+// The time that the player takes to a point.
+extern "C" float fn_80248450(cPlayer* player, const COORD3* point, int, int);
+
+// The size of a number without its sign.
+inline float Abs(float value)
+{
+    return fabsf(value);
+}
+
+// Whether there is a runner here who the play has not cleared.
+inline bool IsOnBase(const cPlayer* runner)
+{
+    return runner != 0 && !runner->mFlag04_2;
+}
+
+extern const int gCountBits[4][3];
+extern const int gRunnerMasks[2][2][2];
+extern const int gLandingAreaMasks[17];
+extern const int gUnk805B1CFC[2][2][2];
+
+// The float is taken to the nearest whole number, and a half goes down.
+int RoundToInt(float value)
+{
+    int result = (int)value;
+    if (value - result > 0.5f) {
+        result++;
+    }
+    return result;
+}
+
+// An average such as .275 is spoken as the number 275.
+int RoundAverage(float average)
+{
+    return RoundToInt(average * 1000.0f);
+}
+
+// The recordings of a player's name have numbers from 0. The ids from 20000 on are the ones moved up.
+int GetNameNumber(int id)
+{
+    if (id >= 20000) {
+        id -= 20000;
+    }
+    return id;
+}
+
+// One bit for each count of balls and strikes, and none once the batter is out or walks.
+int CountToBit(int balls, int strikes)
+{
+    if (balls <= 3 && strikes < *lbl_8061B9C4) {
+        return gCountBits[balls][strikes];
+    }
+    return 0;
+}
+
+// The same, with bits below them for two strikes, two balls and three balls.
+int CountToMask(int balls, int strikes)
+{
+    int mask = 0;
+    if (strikes <= 2) {
+        mask = 1 << (balls * 3 + strikes + 3);
+        if (balls == 2) {
+            mask |= 2;
+        } else if (balls == 3) {
+            mask |= 4;
+        }
+        if (strikes == 2) {
+            mask |= 1;
+        }
+    }
+    return mask;
+}
+
+// Up to 30 wins in a row.
+int WinsInRowToMask(int wins)
+{
+    int mask = 0;
+    if (wins >= 1 && wins <= 30) {
+        mask = 1 << (wins - 1);
+    }
+    return mask;
+}
+
+// Bit 10 stands for more than 27 home runs, so the numbers above 10 have moved up by one.
+int HomeRunsToMask(int homeRuns)
+{
+    int mask = 0;
+    if (homeRuns > 27) {
+        mask = 0x400;
+    } else if (homeRuns > 10) {
+        mask = 1 << homeRuns;
+    } else if (homeRuns > 0) {
+        mask = 1 << (homeRuns - 1);
+    }
+    return mask;
+}
+
+// The numbers of home runs in a season that are worth a word.
+int HomeRunMilestoneToMask(int homeRuns)
+{
+    int mask = 0;
+    if (homeRuns == 20) {
+        mask = 1;
+    } else if (homeRuns == 30) {
+        mask = 2;
+    } else if (homeRuns == 40) {
+        mask = 4;
+    } else if (homeRuns == 50) {
+        mask = 8;
+    } else if (homeRuns == 60) {
+        mask = 0x10;
+    } else if (homeRuns == 70) {
+        mask = 0x20;
+    } else if (homeRuns == 73) {
+        mask = 0x40;
+    } else if (homeRuns == 74) {
+        mask = 0x80;
+    }
+    return mask;
+}
+
+// Up to nine stolen bases.
+int StolenBasesToMask(int bases)
+{
+    int mask = 0;
+    if (bases <= 9) {
+        mask = 1 << (bases - 1);
+    }
+    return mask;
+}
+
+// From two to ten batters hit by a pitch.
+int HitBattersToMask(int hitBatters)
+{
+    int mask = 0;
+    if (hitBatters >= 2 && hitBatters <= 10) {
+        mask = 1 << (hitBatters - 2);
+    }
+    return mask;
+}
+
+// The numbers of hit batters that are worth a word.
+int HitBatterMilestoneToMask(int hitBatters)
+{
+    if (hitBatters == 25) {
+        return 1;
+    }
+    if (hitBatters == 50) {
+        return 2;
+    }
+    if (hitBatters == 51) {
+        return 4;
+    }
+    return 0;
+}
+
+// Three to seven runs batted in have bits of their own when the second number is 2.
+int RbisToMask(int rbis, int kind)
+{
+    int mask = 0;
+    if (kind == 2 && rbis > 2 && rbis <= 7) {
+        mask = 1 << (rbis + 11);
+    } else if (rbis > 15) {
+        mask = 0x400;
+    } else if (rbis > 13) {
+        mask = 1 << (rbis + 5);
+    } else if (rbis > 10) {
+        mask = 1 << rbis;
+    } else if (rbis > 0) {
+        mask = 1 << (rbis - 1);
+    }
+    return mask;
+}
+
+// The numbers of runs batted in in a season that are worth a word.
+int RbiMilestoneToMask(int rbis)
+{
+    int mask = 0;
+    if (rbis == 100) {
+        mask = 1;
+    } else if (rbis == 150) {
+        mask = 2;
+    } else if (rbis == 175) {
+        mask = 4;
+    } else if (rbis == 190) {
+        mask = 8;
+    } else if (rbis == 191) {
+        mask = 0x10;
+    }
+    return mask;
+}
+
+// Up to 14 at-bats. No at-bat yet has the bit above them.
+int AtBatsToMask(float atBats)
+{
+    int count = RoundToInt(atBats);
+    int mask = 0;
+    if (count == 0) {
+        mask = 0x4000;
+    } else if (count <= 14) {
+        mask = 1 << (count - 1);
+    }
+    return mask;
+}
+
+// Bit 0 is no hit, and the last one is more than 14.
+int HitsToMask(float hits)
+{
+    int count = RoundToInt(hits);
+    int mask = 0;
+    if (count > 14) {
+        mask = 0x8000;
+    } else {
+        mask = 1 << count;
+    }
+    return mask;
+}
+
+// How often the batter has struck out, up to ten times.
+int BatterStrikeoutsToMask(int strikeouts)
+{
+    int mask = 0;
+    if (strikeouts >= 1 && strikeouts <= 10) {
+        mask = 1 << (strikeouts - 1);
+    }
+    return mask;
+}
+
+// How many batters the pitcher has struck out. More than 21 have a bit in common.
+int PitcherStrikeoutsToMask(unsigned int strikeouts)
+{
+    int mask = 0;
+    if (strikeouts >= 1 && strikeouts <= 25) {
+        mask = 1 << (strikeouts - 1);
+        if (strikeouts > 21) {
+            mask |= 0x2000000;
+        }
+    }
+    return mask;
+}
+
+// The batter's 100th strikeout.
+int StrikeoutMilestoneToMask(int strikeouts)
+{
+    return strikeouts == 100;
+}
+
+// Up to four runs score on one play.
+int RunsScoredToMask(int runs)
+{
+    int mask = 0;
+    if (runs >= 1 && runs <= 4) {
+        mask = 1 << (runs - 1);
+    }
+    return mask;
+}
+
+// How far a home run went, in feet. Below 400 feet nobody mentions it.
+int HomeRunDistanceToMask(int feet)
+{
+    int mask = 0;
+    if (feet > 399) {
+        if (feet <= 425) {
+            mask = 1;
+        } else if (feet <= 450) {
+            mask = 0x200;
+        } else if (feet <= 475) {
+            mask = 2;
+        } else if (feet <= 500) {
+            mask = 4;
+        } else if (feet <= 510) {
+            mask = 0x40008;
+        } else if (feet <= 515) {
+            mask = 0x40400;
+        } else if (feet <= 520) {
+            mask = 0x10;
+        } else if (feet <= 530) {
+            mask = 0x800;
+        } else if (feet <= 540) {
+            mask = 0x20;
+        } else if (feet <= 550) {
+            mask = 0x40;
+        } else if (feet <= 560) {
+            mask = 0x80;
+        } else if (feet <= 570) {
+            mask = 0x1000;
+        } else if (feet <= 580) {
+            mask = 0x2000;
+        } else if (feet <= 590) {
+            mask = 0x4000;
+        } else if (feet <= 600) {
+            mask = 0x8000;
+        } else {
+            mask = 0x100;
+        }
+    }
+    return mask;
+}
+
+// Tells a count of more than one from the others. What it counts is unknown.
+int Unk80043348(unsigned int value)
+{
+    return value > 1 ? 1 : 2;
+}
+
+// Where the ball comes down. Some areas also count as a wider one.
+int LandingAreaToMask(int area)
+{
+    int mask = 0;
+    if (area >= 0 && area <= 16) {
+        mask = gLandingAreaMasks[area];
+        if (mask == 0x10) {
+            mask = 0x14;
+        } else if (mask == 0x2000 || mask == 0x800) {
+            mask |= 1;
+        } else if (mask == 0x100 || mask == 0x200) {
+            mask |= 2;
+        } else if (area == 8) {
+            mask = 3;
+        }
+    }
+    return mask;
+}
+
+// Whether a hit was pulled or went the other way. The sides are the field's, so it goes by the hand.
+int HitSideToMask(int side, int hand)
+{
+    int mask = 0;
+    switch (side) {
+    case 2:
+        mask = hand == 1 ? 2 : 1;
+        break;
+    case 0:
+        mask = hand == 1 ? 1 : 2;
+        break;
+    }
+    return mask;
+}
+
+// Two of a value's three cases have a line. What the value says is unknown.
+int Unk80043628(int value)
+{
+    int mask = 0;
+    if (value == 2) {
+        mask = 1;
+    } else if (value == 0) {
+        mask = 2;
+    }
+    return mask;
+}
+
+// Bit 0 is the left hand.
+int HandToMask(int hand)
+{
+    return hand == 1 ? 1 : 2;
+}
+
+// The first and the third case of a value have a line. What the value says is unknown.
+int Unk80043664(int value)
+{
+    switch (value) {
+    case 0:
+        return 1;
+    case 2:
+        return 2;
+    }
+    return 0;
+}
+
+// Most pitches have a bit of their own and one that they share with the pitches like them.
+int PitchTypeToMask(int pitch)
+{
+    int mask = 0;
+    switch (pitch) {
+    case 15:
+        mask = 0x20002;
+        break;
+    case 8:
+        mask = 0x40002;
+        break;
+    case 9:
+        mask = 0x400;
+        break;
+    case 1:
+        mask = 0x80;
+        break;
+    case 5:
+        mask = 0x240;
+        break;
+    case 3:
+        mask = 0x10;
+        break;
+    case 6:
+        mask = 0x204;
+        break;
+    case 2:
+        mask = 0x201;
+        break;
+    case 4:
+        mask = 0x208;
+        break;
+    case 7:
+        mask = 0x220;
+        break;
+    case 11:
+        mask = 0x300;
+        break;
+    case 12:
+        mask = 0x10000;
+        break;
+    case 13:
+        mask = 0x8000;
+        break;
+    case 14:
+        mask = 0xA00;
+        break;
+    case 10:
+        mask = 0x1000;
+        break;
+    }
+    return mask;
+}
+
+// How many good pitches the pitcher has, up to four.
+int GoodPitchCountToMask(int pitches)
+{
+    int mask = 0;
+    if (pitches >= 1 && pitches <= 4) {
+        mask = 1 << (pitches - 1);
+    }
+    return mask;
+}
+
+// How many kinds of pitch the pitcher throws, up to five. Four and five have a bit in common.
+int PitchCountToMask(int pitches)
+{
+    int mask = 0;
+    if (pitches >= 1 && pitches <= 5) {
+        mask = 1 << (pitches - 1);
+        if (pitches >= 4 && pitches <= 5) {
+            mask |= 0x20;
+        }
+    }
+    return mask;
+}
+
+// The batter means to bunt, or already has the bat out. One bit says why: to move a runner
+// over, to bring the runner on third home, or to get on base.
+int BuntToMask(const PlayState* play)
+{
+    int mask = 0;
+    if (fn_803445A0(&play->mPitcher->mScene->mUnk700->mUnk3A4->mUnk28C) == 7) {
+        mask |= 8;
+    } else {
+        mask |= 0x10;
+    }
+    if (play->mUnk104 == 0 || (play->mUnk104 == 1 && play->mRunnerOnSecond != 0)) {
+        mask |= 4;
+    } else if (play->mRunnerOnThird != 0) {
+        mask |= 2;
+    } else {
+        mask |= 1;
+    }
+    return mask;
+}
+
+// Whether a team, numbered 0 and 1 or 3 and 4, has more runs than the team it plays.
+bool IsTeamAhead(int team, const PlayState* play)
+{
+    cSceneUnk6F8* game = play->mPitcher->mScene->mUnk6F8;
+    int other = cSceneUnk6F8::GetOtherSide(team);
+    int runs = game->mRoster->GetTeam(team)->GetRuns();
+    int otherRuns = game->mRoster->GetTeam(other)->GetRuns();
+    return runs > otherRuns;
+}
+
+// Whether both teams have the same number of runs.
+bool IsScoreTied(const PlayState* play)
+{
+    cSceneUnk6F8* game = play->mPitcher->mScene->mUnk6F8;
+    int homeRuns = game->mRoster->GetTeam(TEAM_HOME)->GetRuns();
+    int awayRuns = game->mRoster->GetTeam(TEAM_AWAY)->GetRuns();
+    return homeRuns == awayRuns;
+}
+
+// Whether the game is played in the major leagues.
+bool IsMajorLeagueGame(const cSceneUnk6F8* game)
+{
+    return game->mConditions->mLevel == 0;
+}
+
+// One bit for each case from 0 to 2. GetPitchQualityMask passes whether a pitch is an ordinary one.
+int Unk8004390C(int value)
+{
+    if (value == 0) {
+        return 1;
+    }
+    if (value == 1) {
+        return 2;
+    }
+    if (value == 2) {
+        return 4;
+    }
+    return 0;
+}
+
+// Where the pitch crossed the plate, seen from the batter's side of it: inside or outside, high or
+// low, near the middle and right down the middle.
+int PitchLocationToMask(float x, float y, int hand)
+{
+    int mask = 0;
+    if (hand == 0) {
+        if (x > 0.0f) {
+            mask |= 4;
+            if (y > 0.0f) {
+                mask |= 0x40;
+            } else if (y < 0.0f) {
+                mask |= 0x80;
+            }
+        } else if (x < 0.0f) {
+            mask |= 8;
+            if (y > 0.0f) {
+                mask |= 0x10;
+            } else if (y < 0.0f) {
+                mask |= 0x20;
+            }
+        }
+    } else {
+        if (x < 0.0f) {
+            mask |= 4;
+            if (y > 0.0f) {
+                mask |= 0x40;
+            } else if (y < 0.0f) {
+                mask |= 0x80;
+            }
+        } else if (x > 0.0f) {
+            mask |= 8;
+            if (y > 0.0f) {
+                mask |= 0x10;
+            } else if (y < 0.0f) {
+                mask |= 0x20;
+            }
+        }
+    }
+    if (Abs(y) < 0.1f && Abs(x) < 0.1f && !(Abs(y) < 0.1f && x == 0.0f)) {
+        mask |= 0x400;
+    }
+    if (Abs(y) < 0.3f && Abs(x) < 0.3f) {
+        mask |= 0x100;
+    } else {
+        mask |= 0x200;
+    }
+    if (y > 0.0f) {
+        mask |= 1;
+    } else if (y < 0.0f) {
+        mask |= 2;
+    }
+    return mask;
+}
+
+// Which of the three bases have a runner. A runner who is already out does not count.
+int RunnersToMask(cPlayer* first, cPlayer* second, cPlayer* third)
+{
+    bool onFirst = IsOnBase(first);
+    bool onSecond = IsOnBase(second);
+    bool onThird = IsOnBase(third);
+    return gRunnerMasks[onFirst][onSecond][onThird];
+}
+
+// The fielding positions, the batter among them. The infielders share one bit and the outfielders
+// another.
+int PositionToMask(int position)
+{
+    int mask = 0;
+    switch (position) {
+    case POSITION_PITCHER:
+        mask = 0x24001;
+        break;
+    case POSITION_CATCHER:
+        mask = 0x20002;
+        break;
+    case POSITION_FIRST_BASE:
+        mask = 0x24004;
+        break;
+    case POSITION_SECOND_BASE:
+        mask = 0x24008;
+        break;
+    case POSITION_THIRD_BASE:
+        mask = 0x24020;
+        break;
+    case POSITION_SHORTSTOP:
+        mask = 0x24010;
+        break;
+    case POSITION_LEFT_FIELD:
+        mask = 0x28100;
+        break;
+    case POSITION_CENTER_FIELD:
+        mask = 0x28080;
+        break;
+    case POSITION_RIGHT_FIELD:
+        mask = 0x28040;
+        break;
+    case POSITION_DESIGNATED_HITTER:
+        mask = 0x200;
+        break;
+    }
+    return mask;
+}
+
+// Which part of the strike zone the pitch went through. Balls and strikes that the batter did not
+// swing at have more to say about the corners.
+int PitchZoneToMask(int zone, bool taken, bool unknown)
+{
+    int mask = 0;
+    if (unknown) {
+        return 0;
+    }
+    switch (zone) {
+    case 0:
+        mask = 4;
+        break;
+    case 1:
+        mask = 0x44;
+        break;
+    case 2:
+        mask = 0x104;
+        break;
+    case 3:
+        mask = 1;
+        break;
+    case 4:
+        mask = 0x10;
+        break;
+    case 5:
+        mask = 8;
+        break;
+    case 6:
+        mask = 2;
+        break;
+    case 7:
+        mask = 0x22;
+        break;
+    case 8:
+        mask = 0x82;
+        break;
+    }
+    if (taken) {
+        mask |= 0x18000;
+        switch (zone) {
+        case 1:
+            mask |= 0x1800;
+            break;
+        case 2:
+            mask |= 0x6000;
+            break;
+        case 7:
+            mask |= 0xA00;
+            break;
+        case 8:
+            mask |= 0x4400;
+            break;
+        }
+    }
+    return mask;
+}
+
+// Fewer than two outs have a bit in common.
+int OutsToMask(int outs)
+{
+    int mask = 0;
+    if (outs == 0) {
+        mask = 8;
+    } else if (outs >= 1 && outs <= 3) {
+        mask = 1 << (outs - 1);
+    }
+    if (outs >= 0 && outs <= 1) {
+        mask |= 0x10;
+    }
+    return mask;
+}
+
+// Day, evening and night.
+int TimeOfDayToMask(int timeOfDay)
+{
+    int mask = 0;
+    switch (timeOfDay) {
+    case 0:
+        mask = 1;
+        break;
+    case 1:
+        mask = 4;
+        break;
+    case 2:
+        mask = 2;
+        break;
+    }
+    return mask;
+}
+
+// Who plays whom, for the line that introduces the game: two clubs of one league or of two, and
+// which round of the playoffs it is.
+int MatchupToMask(const cSceneUnk6F8* game)
+{
+    cInGameTeam* home = game->mRoster->GetTeam(TEAM_HOME);
+    cInGameTeam* away = game->mRoster->GetTeam(TEAM_AWAY);
+    int mask = 0;
+    int homeLeague = home->mTeamInfo.ReadInt(0, 0);
+    int awayLeague = away->mTeamInfo.ReadInt(0, 0);
+    bool isMajors = game->mConditions->mLevel == 0;
+    bool isTripleA = game->mConditions->mLevel == 1;
+    bool isDoubleA = game->mConditions->mLevel == 2;
+    bool isSingleA = game->mConditions->mLevel == 3;
+    if (!cFESettings::Get()->IsTournament()) {
+        if (isMajors) {
+            if (homeLeague == 1 && awayLeague == 1) {
+                mask = 0x200;
+            } else if (homeLeague == 0 && awayLeague == 0) {
+                mask = 0x100;
+            } else {
+                mask = 0x400;
+            }
+        } else if (isTripleA) {
+            if (homeLeague == 2 && awayLeague == 2) {
+                mask = 0x1000000;
+            } else if (homeLeague == 3 && awayLeague == 3) {
+                mask = 0x4000000;
+            } else {
+                mask = 0x400;
+            }
+            mask |= 0x20000;
+        } else if (isDoubleA) {
+            if (homeLeague == 4 && awayLeague == 4) {
+                mask = 0x400000;
+            } else if (homeLeague == 6 && awayLeague == 6) {
+                mask = 0x10000000;
+            } else {
+                mask = 0x400;
+            }
+            mask |= 0x10000;
+        } else if (isSingleA) {
+            mask = 0x20000000;
+        } else {
+            mask = 0x1000;
+        }
+    } else {
+        mask = 0x800;
+    }
+    if (cFESettings::Get()->IsFranchise() == true) {
+        int springTraining = fn_8006A1B4(game);
+        cFESeries series = cFESettings::Get()->mSeries;
+        switch (series.mRound) {
+        case -1:
+            if (springTraining == 1) {
+                mask = 1;
+            }
+            break;
+        case 0:
+            mask = 0x4000;
+            if (isMajors) {
+                if (homeLeague == 1 && awayLeague == 1) {
+                    mask |= 0x80;
+                } else if (homeLeague == 0 && awayLeague == 0) {
+                    mask |= 0x40;
+                }
+            }
+            break;
+        case 1:
+            mask = 0x4000;
+            if (isMajors) {
+                if (homeLeague == 1 && awayLeague == 1) {
+                    mask |= 0x2020;
+                } else if (homeLeague == 0 && awayLeague == 0) {
+                    mask |= 0x2010;
+                }
+            }
+            break;
+        case 2:
+            mask = 0x4000;
+            if (isMajors) {
+                mask |= 2;
+                if (series.mLength - 1 == series.mWins[0] + series.mWins[1]) {
+                    mask |= 0x8000;
+                }
+            }
+            break;
+        }
+    } else if (cFESettings::Get()->IsPlayNow()) {
+        mask = 0x1000;
+    }
+    if (home->mRecord.mKey == away->mRecord.mKey) {
+        mask = 0x1000;
+    }
+    if (game->mConditions->mUnk1C == 0) {
+        mask = 0x200000;
+    } else if (game->mConditions->mUnk1C == 1) {
+        mask = 0x800000;
+    }
+    return mask;
+}
+
+// Which game of a playoff series it is, and which round. Outside the major leagues only the
+// championship series and the World Series have lines.
+int SeriesGameToMask(int, int, int, const cSceneUnk6F8* game)
+{
+    int mask = 0;
+    int round = -1;
+    int number = 0;
+    if (cFESettings::Get()->IsFranchise() == true) {
+        cFESeries series = cFESettings::Get()->mSeries;
+        round = series.mRound;
+        number = series.mWins[0] + series.mWins[1] + 1;
+    }
+    if ((IsMajorLeagueGame(game) && round == 0) || round == 1 || round == 2) {
+        switch (number) {
+        case 1:
+            mask = 0x20;
+            break;
+        case 2:
+            mask = 0x40;
+            break;
+        case 3:
+            mask = 1;
+            break;
+        case 4:
+            mask = 2;
+            break;
+        case 5:
+            mask = 4;
+            break;
+        case 6:
+            mask = 8;
+            break;
+        case 7:
+            mask = 0x10;
+            break;
+        }
+        switch (round) {
+        case 0:
+            mask |= 0x100;
+            break;
+        case 1:
+            mask |= 0x200;
+            break;
+        case 2:
+            mask |= 0x80;
+            break;
+        }
+    }
+    return mask;
+}
+
+// How fast a throw is, in three steps.
+int ThrowSpeedToMask(int speed)
+{
+    if (speed > 79) {
+        return 1;
+    }
+    if (speed > 54) {
+        return 2;
+    }
+    if (speed > 29) {
+        return 4;
+    }
+    return 0;
+}
+
+// The base, the mound or the plate that a point is at. The points are in feet.
+int BaseAreaToMask(const COORD3& point)
+{
+    int mask = 0;
+    float distance = Length(point);
+    if (distance <= gInfieldDepth && point.z > -gBaseRadius && point.x > -gBaseRadius) {
+        if (Length(Subtract(point, gFirstBasePoint)) <= gBaseRadius) {
+            mask = 1;
+        } else if (Length(Subtract(point, gThirdBasePoint)) <= gBaseRadius) {
+            mask = 4;
+        } else if (Length(Subtract(point, gSecondBasePoint)) <= gSecondBaseRadius) {
+            mask = 2;
+        } else if (Length(Subtract(point, gMoundPoint)) <= gMoundRadius) {
+            mask = 0x20;
+        } else if (Length(Subtract(point, gHomePlatePoint)) <= 9.0f) {
+            mask = 8;
+        }
+    }
+    return mask;
+}
+
+// The areas in foul ground where a ball lands, split by how far it went.
+int FoulAreaToMask(int area, int distance, int unknown)
+{
+    int mask = 0;
+    switch (area) {
+    case 0:
+    case 3:
+        mask = 0x8001;
+        if (distance == 0) {
+            mask = 0x8008001;
+        }
+        break;
+    case 1:
+        mask = 0x1008001;
+        if (distance == 0) {
+            mask = 0x9008001;
+        } else if (distance == 1 || distance == 2) {
+            mask = 0x100C001;
+        } else if (distance == 3) {
+            mask = 0x1008081;
+        }
+        break;
+    case 9:
+        mask = 0x800101;
+        if (distance == 0) {
+            mask = 0x4800101;
+        } else if (distance == 1 || distance == 2) {
+            mask = 0x802101;
+        } else if (distance == 3) {
+            mask = 0x800141;
+        }
+        break;
+    case 7:
+    case 10:
+        mask = 0x101;
+        if (distance == 0) {
+            mask = 0x4000101;
+        }
+        break;
+    case 11:
+        mask = 0xB;
+        break;
+    case 12:
+        mask = 3;
+        break;
+    case 8:
+        mask = 0x4000101;
+        break;
+    case 2:
+        mask = 0x8008001;
+        break;
+    }
+    if (unknown == 1) {
+        mask |= 0x400000;
+    }
+    return mask;
+}
+
+// 1 when the first number is the smaller one, 2 when it is the larger one.
+int CompareToMask(int a, int b)
+{
+    if (a < b) {
+        return 1;
+    }
+    return a > b ? 2 : 0;
+}
+
+// One bit for each fielding position, in an order of its own.
+int PositionToBit(int position)
+{
+    switch (position) {
+    case POSITION_PITCHER:
+        return 0x40;
+    case POSITION_CATCHER:
+        return 0x10;
+    case POSITION_FIRST_BASE:
+        return 1;
+    case POSITION_SECOND_BASE:
+        return 2;
+    case POSITION_THIRD_BASE:
+        return 4;
+    case POSITION_SHORTSTOP:
+        return 0x200;
+    case POSITION_LEFT_FIELD:
+        return 0x20;
+    case POSITION_CENTER_FIELD:
+        return 8;
+    case POSITION_RIGHT_FIELD:
+        return 0x80;
+    case POSITION_DESIGNATED_HITTER:
+        return 0x400;
+    }
+    return 0;
+}
+
+// Always the first recording.
+int Unk80044820()
+{
+    return 1;
+}
+
+// The recording for yes or the one for no.
+int BoolToMask(int value)
+{
+    return value == 0 ? 2 : 1;
+}
+
+// Tells a count of more than one from the others, for another line.
+int Unk80044D00(unsigned int value)
+{
+    return value > 1 ? 1 : 2;
+}
+
+// Tells a count of more than one from the others, for another line.
+int Unk80044D14(unsigned int value)
+{
+    return value > 1 ? 1 : 2;
+}
+
+// Tells a count of more than one from the others, for another line.
+int Unk80044D28(int value)
+{
+    return value <= 1 ? 2 : 1;
+}
+
+// Home plate and the three bases.
+int BaseToBit(int base)
+{
+    switch (base) {
+    case 0:
+        return 1;
+    case 1:
+        return 2;
+    case 2:
+        return 4;
+    case 3:
+        return 8;
+    }
+    return 0;
+}
+
+// How much of the game is over: a third, two thirds, or more.
+int GameProgressToMask(unsigned int inningLimit, unsigned int inning)
+{
+    int mask = 0;
+    if (inningLimit != 0) {
+        float progress = (float)inning / (float)inningLimit;
+        if (progress <= 0.34f) {
+            mask = 1;
+        } else if (progress <= 0.67f) {
+            mask = 2;
+        } else {
+            mask = 4;
+        }
+    }
+    return mask;
+}
+
+// Which part of the inning it is, for the line that sums up the inning.
+int InningStateToMask(const PlayState* play)
+{
+    return InningStateToMask(play->mPitcher->mScene->mUnk6F8->mGameOptions->mInningLimit, play->mInning,
+                             play->mHalf, play->mOuts);
+}
+
+// The end of a half-inning, the bottom half, and the last inning and extra innings.
+int InningStateToMask(int inningLimit, unsigned int inning, int half, int outs)
+{
+    int mask;
+    if (outs == 3) {
+        if (half == 0) {
+            mask = 0x80;
+        } else {
+            mask = 0x100;
+        }
+    } else if (half == 0) {
+        mask = 8;
+        if (inning == inningLimit) {
+            mask = 0x20;
+        }
+    } else {
+        mask = 0x10;
+    }
+    if (inning > inningLimit) {
+        mask |= 4;
+    } else if (inning == inningLimit) {
+        mask |= 0x40;
+    }
+    return mask;
+}
+
+// A throw that gets away. When it was meant for the first baseman the closest base counts,
+// otherwise how the runner did.
+int ThrowMissToMask(bool atBase, int event, int runners, cPlayer* target, cPlayer* runner)
+{
+    int mask = 0;
+    float distance;
+    int base = runner->GetNearestBase(&distance);
+    if (distance > 57600.0f) {
+        base = -1;
+    }
+    if (target != 0 && target->mSlot == 1 && atBase) {
+        switch (base) {
+        case -1:
+            break;
+        case 0:
+            mask = 8;
+            break;
+        case 1:
+            mask = 2;
+            break;
+        case 2:
+            mask = 4;
+            break;
+        case 3:
+            break;
+        }
+    } else if (runners > 2) {
+        if (event == 11) {
+            mask = 1;
+        } else if (event == 5) {
+            mask = 0x10;
+        } else {
+            mask = 0x20;
+        }
+    }
+    return mask;
+}
+
+// No hits has the bit above ten, and 11 to 19 follow it.
+int HitCountToMask(unsigned int hits)
+{
+    int mask = 0;
+    if (hits == 0) {
+        mask = 0x400;
+    } else if (hits <= 10) {
+        mask = 1 << (hits - 1);
+    } else if (hits <= 19) {
+        mask = 1 << hits;
+    }
+    return mask;
+}
+
+// Up to ten of something, and a bit of its own for none. What it counts is unknown.
+int Unk80044FF0(unsigned int count)
+{
+    int mask = 1;
+    if (count > 10) {
+        mask = 0;
+    } else if (count == 0) {
+        mask = 0x400;
+    } else {
+        mask = 1 << (count - 1);
+    }
+    return mask;
+}
+
+// Innings 1 to 31.
+int InningToBit(int inning)
+{
+    int mask = 1;
+    if (inning < 1 || inning > 31) {
+        mask = 0;
+    } else {
+        mask = 1 << (inning - 1);
+    }
+    return mask;
+}
+
+// Contact and power against the pitcher at hand, as parts of the highest rating. A batter that the flag
+// is set for has two more ranges for each.
+int Unk800446D8(float a, float b, int unknown)
+{
+    int mask = Unk80046828(a);
+    mask |= Unk800467C0(b);
+    if (unknown) {
+        mask |= Unk80046964(a);
+        mask |= Unk80046924(b);
+    }
+    return mask;
+}
+
+// Whether a line may use this value for a parameter: it has not been said since the values were last
+// cleared, and it does not repeat what the line before it said in other words.
+int IsNewParameterValue(void*, int parameter, int value)
+{
+    int isNew = 0;
+    if (parameter <= 18) {
+        int last = gLastParameterValues[parameter - 1];
+        if (parameter == 13) {
+            isNew = gUnk806EF990.mSaid == 0;
+        } else if (parameter == 17) {
+            if (!(value & gUnk806EF998.mSaid)) {
+                isNew = 1;
+            }
+        } else if (parameter == 18) {
+            if (!(value & gUnk806EF9A0.mSaid)) {
+                isNew = 1;
+            }
+        } else if (parameter == 6) {
+            isNew = Unk80044B2C(value);
+        } else if (parameter == 5) {
+            isNew = Unk80044A20(value);
+        } else if (parameter == 4) {
+            isNew = Unk80044A78(value);
+        } else if (last != value) {
+            isNew = 1;
+        }
+    }
+    return isNew;
+}
+
+// A new batter: forgets what was said about the one before him.
+void ClearBatterParameterValues()
+{
+    gUnk806EF998.mSaidNow = 0;
+    gUnk806EF9A8 = 0;
+    gUnk806EF9AC = 0;
+    gUnk806EF9A0.mSaid = 0;
+    gUnk806EF9A0.mSaidNow = 0;
+    gUnk806EF990.mSaid = 0;
+    gUnk806EF990.mSaidNow = 0;
+    gUnk806EF998.mSaid = 0;
+    gLastParameterValues[4] = 0;
+    gLastParameterValues[5] = 0;
+    gLastParameterValues[7] = 0;
+    gLastParameterValues[3] = 0;
+    gLastParameterValues[17] = 0;
+}
+
+// Forgets the first two parameters.
+void Unk8004497C()
+{
+    gLastParameterValues[0] = -1;
+    gLastParameterValues[1] = -1;
+}
+
+// What was said while the line was put together counts from the next line on.
+void Unk80044994()
+{
+    gUnk806EF9A0.mSaid = gUnk806EF9A0.mSaidNow;
+    gUnk806EF9A0.mSaidNow = 0;
+    gUnk806EF990.mSaid = gUnk806EF990.mSaidNow;
+    gUnk806EF990.mSaidNow = 0;
+    gUnk806EF998.mSaid = gUnk806EF998.mSaidNow;
+    gUnk806EF998.mSaidNow = 0;
+}
+
+// Forgets everything that was said.
+void ResetParameterValues()
+{
+    for (int i = 0; i < 18; i++) {
+        gLastParameterValues[i] = -1;
+    }
+    gUnk806EF9A8 = 0;
+    gUnk806EF9AC = 0;
+    gUnk806EF9B0 = 1848;
+}
+
+// Whether a line would repeat what the last value of parameter 3 already said. The two do not name
+// their cases alike, so the bits are compared pair by pair.
+int Unk80044A20(int value)
+{
+    int last = gLastParameterValues[3];
+    int isNew = 1;
+    if (((value & 1) && (last & 4)) || ((value & 4) && (last & 0x20)) || ((value & 8) && (last & 4)) ||
+        ((value & 2) && (last & 8))) {
+        isNew = 0;
+    }
+    return isNew;
+}
+
+// The same against the last values of parameters 4 and 5.
+int Unk80044A78(int value)
+{
+    int last = gLastParameterValues[4];
+    int last5 = gLastParameterValues[5];
+    int isNew = 1;
+    if (((last & 1) && (value & 4)) || ((last & 4) && (value & 0x20)) || ((last & 8) && (value & 4)) ||
+        ((last & 2) && (value & 8))) {
+        isNew = 0;
+    }
+    if ((last5 & 0x20000D) && (value & 0x80)) {
+        isNew = 0;
+    }
+    if ((last5 & 0x404840) && (value & 0x100)) {
+        isNew = 0;
+    }
+    if ((last5 & 0x1120200) && (value & 0x40)) {
+        isNew = 0;
+    }
+    return isNew;
+}
+
+// The same against parameter 3, for the values that parameter 5 can have.
+int Unk80044B2C(int value)
+{
+    int last = gLastParameterValues[3];
+    int isNew = 1;
+    if ((value & 0x20000D) && (last & 0x80)) {
+        isNew = 0;
+    }
+    if ((value & 0x404840) && (last & 0x100)) {
+        isNew = 0;
+    }
+    if ((value & 0x1120200) && (last & 0x40)) {
+        isNew = 0;
+    }
+    return isNew;
+}
+
+// Remembers a value that a line has used.
+void SaveParameterValue(void*, int parameter, int value)
+{
+    if (parameter <= 18) {
+        if (parameter == 17) {
+            gUnk806EF998.mSaidNow |= 1;
+        } else if (parameter == 13) {
+            gUnk806EF990.mSaidNow |= 1;
+        } else if (parameter == 18) {
+            gUnk806EF9A0.mSaidNow |= value;
+        } else if (parameter != 7 && parameter != 8) {
+            gLastParameterValues[parameter - 1] = value;
+        }
+    }
+}
+
+// Two of the values are forgotten by themselves after one and two lines.
+int Unk80044C10()
+{
+    if (gUnk806EF9A8 == 1) {
+        gLastParameterValues[6] = -1;
+        gUnk806EF9A8 = 0;
+    } else if (gLastParameterValues[6] != -1) {
+        gUnk806EF9A8 = 1;
+    }
+    if (gUnk806EF9AC == 2) {
+        gLastParameterValues[7] = -1;
+        gUnk806EF9AC = 0;
+    } else if (gLastParameterValues[7] != -1) {
+        gUnk806EF9AC++;
+    }
+    return 1;
+}
+
+// Two or three outs on one play, and how they came about.
+int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, int unknown4, int area)
+{
+    int mask = 0;
+    if (outs == 2) {
+        mask = 2;
+    } else if (outs == 3) {
+        mask = 4;
+    }
+    if (runnersGoing == 1) {
+        mask |= 1;
+    }
+    if (unknown3 == 1) {
+        mask |= 0x20;
+    }
+    if (unknown2 == 1) {
+        mask |= 0x40;
+    }
+    if (unknown4 == 1) {
+        mask |= 8;
+    }
+    if (area == 12) {
+        mask |= 0x10;
+    }
+    return mask;
+}
+
+// Where a hit ball is going: its side of the field and how far, and whether it is on the ground, on a
+// line or in the air. A ball between two fielders close to the infield has no direction.
+int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unknown2, const cScene* scene)
+{
+    int mask = 0;
+    float azimuth;
+    float elevation;
+    float speed;
+    scene->mBall->GetLaunchParameters(azimuth, elevation, speed);
+    azimuth *= 57.295773f;
+    if (((azimuth >= 25.0f && azimuth <= 38.0f) || (azimuth >= 52.0f && azimuth <= 63.0f)) && distance == 0) {
+        mask = 0;
+    } else if (kind == 4 || kind == 6) {
+        switch (distance) {
+        case 0:
+            break;
+        case 1:
+            mask |= 0x800000;
+            break;
+        case 2:
+            mask |= 0x8000;
+            break;
+        case 3:
+            mask |= 0x100;
+            if (unknown1 == 1) {
+                mask |= 0x2000000;
+            }
+            if (unknown2 == 1) {
+                mask |= 0x4000000;
+            }
+            break;
+        }
+    } else {
+        switch (side) {
+        case 0:
+            switch (distance) {
+            case 0:
+                mask |= 0x80000;
+                break;
+            case 1:
+                mask |= 0x1800000;
+                break;
+            case 2:
+                mask |= 0x28000;
+                break;
+            case 3:
+                mask |= 0x20300;
+                if (unknown1 == 1) {
+                    mask |= 0x2100000;
+                }
+                if (unknown2 == 1) {
+                    mask |= 0x4000000;
+                }
+                break;
+            }
+            break;
+        case 1:
+            switch (distance) {
+            case 0:
+                mask |= 0x80;
+                break;
+            case 1:
+                mask |= 0xA00080;
+                break;
+            case 2:
+                mask |= 0x8001;
+                break;
+            case 3:
+                mask |= 0x109;
+                if (unknown1 == 1) {
+                    mask |= 0x2000004;
+                }
+                if (unknown2 == 1) {
+                    mask |= 0x4000000;
+                }
+                break;
+            }
+            break;
+        case 2:
+            switch (distance) {
+            case 0:
+                mask |= 0x2000;
+                break;
+            case 1:
+                mask |= 0xC00000;
+                break;
+            case 2:
+                mask |= 0x8800;
+                break;
+            case 3:
+                mask |= 0x940;
+                if (unknown1 == 1) {
+                    mask |= 0x2004000;
+                }
+                if (unknown2 == 1) {
+                    mask |= 0x4000000;
+                }
+                break;
+            }
+            break;
+        }
+        if (kind == 2) {
+            mask = 0x40020;
+            if (distance == 3) {
+                mask = 0x40030;
+            }
+        }
+        if (kind == 8) {
+            mask = 0x1020;
+            if (distance == 3) {
+                mask = 0x1030;
+            }
+        }
+    }
+    return mask;
+}
+
+// A ball that no fielder can reach. The number is the one the batter's AI has for the hit.
+int UnreachableHitToMask(int canReach, int hit)
+{
+    if (canReach || hit == -1) {
+        return 0;
+    }
+    if (hit == 0) {
+        return 1;
+    }
+    if (hit == 1 || hit == 2) {
+        return 2;
+    }
+    return 4;
+}
+
+// Which gap between two infielders the hit goes through. The first angles are where the infielders
+// stood as the ball was pitched.
+int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int area, const cScene* scene,
+                     const COORD3* point1, const COORD3* point2, const COORD3* point3)
+{
+    cBallActor* ball = scene->mBall;
+    float angle;
+    float elevation;
+    float speed;
+    int mask = 0;
+    ball->GetLaunchParameters(angle, elevation, speed);
+    angle *= 57.295773f;
+    if (unknown2 == 0 || area == 8 || (area == 7 && distance <= 1)) {
+        float first = gFirstBasemanAngle;
+        float right;
+        float left;
+        float third = gThirdBasemanAngle;
+        if (gShortstopAngle < gSecondBasemanAngle) {
+            right = gShortstopAngle;
+            left = gSecondBasemanAngle;
+        } else {
+            right = gSecondBasemanAngle;
+            left = gShortstopAngle;
+        }
+        if (angle < right) {
+            float gap = (right - first) * 0.25f;
+            if (angle - first > gap && right - angle > gap) {
+                mask |= 0xC;
+            }
+        } else if (angle < left) {
+            float gap = (left - right) * 0.25f;
+            if (angle - right > gap && left - angle > gap) {
+                mask |= 0x14;
+            }
+        } else {
+            float gap = (third - left) * 0.25f;
+            if (angle - left > gap && third - angle > gap) {
+                mask |= 0x24;
+            }
+        }
+    } else if ((unknown2 == 2 && unknown1 > 1) || (unknown2 == 1 && distance > 0)) {
+        int side = 0;
+        float angle1 = atan2f(point1->x, point1->z) * 57.295773f;
+        float angle2 = atan2f(point2->x, point2->z) * 57.295773f;
+        float angle3 = atan2f(point3->x, point3->z) * 57.295773f;
+        if (angle1 >= angle && angle >= angle2) {
+            float gap = (angle1 - angle2) * 0.25f;
+            if (angle - angle2 > gap && angle1 - angle > gap) {
+                side = 0x80;
+            }
+        } else if (angle2 >= angle && angle >= angle3) {
+            float gap = (angle2 - angle3) * 0.25f;
+            if (angle - angle3 > gap && angle2 - angle > gap) {
+                side = 0x40;
+            }
+        }
+        COORD3 point;
+        float time;
+        cPlayer* fielder = fn_801DC1CC(scene->mUnk700->mFielderAI, &point, &time);
+        float ballTime = ball->GetFirstEvent11Time();
+        if (side && fielder) {
+            float runTime = fn_80248450(fielder, &point, 3, 9);
+            if (runTime > ballTime - ball->mFlightTime) {
+                mask |= 2 | side;
+                if (distance == 3) {
+                    mask |= 1;
+                    if (mask & 0x80) {
+                        mask |= 0x200;
+                    } else if (mask & 0x40) {
+                        mask |= 0x100;
+                    }
+                }
+            }
+        }
+    }
+    return mask;
+}
+
+// Up to 30 runs. No run has the bit of one.
+int RunsToMask(unsigned int runs)
+{
+    int mask = 2;
+    if (runs == 0) {
+        mask = 1;
+    } else if (runs <= 30) {
+        mask = 2 << (runs - 1);
+    } else {
+        mask = 0;
+    }
+    return mask;
+}
+
+// Up to 30 of something, as in RunsToMask. What it counts is unknown.
+int Unk80045740(unsigned int count)
+{
+    int mask = 2;
+    if (count == 0) {
+        mask = 1;
+    } else if (count <= 30) {
+        mask = 2 << (count - 1);
+    } else {
+        mask = 0;
+    }
+    return mask;
+}
+
+// How many batters the pitcher has walked. More than ten have a bit in common.
+int WalksToMask(unsigned int walks)
+{
+    int mask = 0;
+    if (walks > 10) {
+        mask = 0x400;
+    } else if (walks != 0) {
+        mask = 1 << (walks - 1);
+    }
+    return mask;
+}
+
+// Tells a count of more than one from the others, for another line.
+int Unk800457A4(unsigned int value)
+{
+    return value > 1 ? 1 : 2;
+}
+
+// Up to 20 runs that the pitcher has given up. More than six have a bit in common.
+int RunsAllowedToMask(unsigned int runs)
+{
+    int mask = 0;
+    if (runs >= 1 && runs <= 20) {
+        mask = 1 << (runs - 1);
+        if (runs > 6) {
+            mask |= 0x100000;
+        }
+    }
+    return mask;
+}
+
+// The fielder who starts a double play.
+int DoublePlayPositionToBit(int position)
+{
+    switch (position) {
+    case POSITION_PITCHER:
+        return 1;
+    case POSITION_CATCHER:
+        return 2;
+    case POSITION_FIRST_BASE:
+        return 4;
+    case POSITION_SECOND_BASE:
+        return 8;
+    case POSITION_THIRD_BASE:
+        return 0x10;
+    case POSITION_SHORTSTOP:
+        return 0x20;
+    case POSITION_LEFT_FIELD:
+        return 0x40;
+    case POSITION_CENTER_FIELD:
+        return 0x80;
+    case POSITION_RIGHT_FIELD:
+        return 0x100;
+    }
+    return 0;
+}
+
+// Up to 20 singles in a season.
+int SinglesToMask(int singles)
+{
+    int mask = 0;
+    if (singles >= 1 && singles <= 20) {
+        mask = 1 << singles;
+    }
+    return mask;
+}
+
+// Tells a count of more than one from the others, for another line.
+int Unk800458AC(unsigned int value)
+{
+    return value > 1 ? 1 : 2;
+}
+
+// A player's rating in three steps.
+int PlayerRatingToMask(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.0f) {
+        if (rating <= 0.4f) {
+            mask = 4;
+        } else if (rating < 0.75f) {
+            mask = 2;
+        } else if (rating >= 0.75f) {
+            mask = 1;
+        }
+    }
+    return mask;
+}
+
+// Tells one from every other value. What the value says is unknown.
+int Unk80045920(int value)
+{
+    return value != 1 ? 2 : 1;
+}
+
+// How fast the pitch was, in miles an hour. Those from 95 on have a bit for each.
+int PitchSpeedToMask(int, int speed)
+{
+    int mask;
+    if (speed > 89) {
+        mask = 1;
+    } else if (speed > 84) {
+        mask = 2;
+    } else {
+        mask = 4;
+    }
+    if (speed > 99) {
+        mask |= 8;
+    } else if (speed == 99) {
+        mask |= 0x100;
+    } else if (speed == 98) {
+        mask |= 0x80;
+    } else if (speed == 97) {
+        mask |= 0x40;
+    } else if (speed == 96) {
+        mask |= 0x20;
+    } else if (speed == 95) {
+        mask |= 0x10;
+    }
+    return mask;
+}
+
+// What a player comes into the game as: a runner, the designated hitter, the batter, a fielder or a
+// pitcher. A closer counts as one late in a game that the team leads by up to three runs.
+int EntryPositionToMask(cPlayer* player, unsigned int inningLimit, unsigned int inning)
+{
+    cScene* scene = player->mScene;
+    int side = player->mInt708;
+    cSceneUnk6F8* game = scene->mUnk6F8;
+    int position = player->mInt460;
+    int playerID = player->mInt704;
+    int slot = player->mSlot;
+    int battingSide = game->mRoster->GetBattingSide();
+    cPlayer* batter = scene->GetCurrentBatter();
+    int mask = 0;
+    if (side == battingSide) {
+        if (slot >= 10 && slot <= 12) {
+            mask = 0x800;
+        } else if (batter->mInt460 == POSITION_DESIGNATED_HITTER) {
+            mask = 0x200;
+        } else if (batter == player) {
+            mask = 0x1000;
+        }
+    } else if (position) {
+        mask = PositionToMask(position);
+    } else {
+        mask = 0x400;
+        const cInGameTeam* team = game->mRoster->GetTeam(scene->mUnk6F8->mRoster->mState.GetFieldingSide());
+        int isCloser = 0;
+        int count = team->mStaff.mClosers.GetCount();
+        for (int i = 0; i < count; i++) {
+            if (playerID == team->mPlayers.mEntries[team->mStaff.mClosers[(unsigned char)i]].mPlayerID) {
+                isCloser = 1;
+                break;
+            }
+        }
+        if (isCloser == 1) {
+            float part = (float)inning / (float)inningLimit;
+            int runs = scene->mUnk6F8->mRoster->GetTeam(scene->mUnk6F8->mRoster->mState.GetFieldingSide())->GetRuns();
+            int otherRuns = scene->mUnk6F8->mRoster->GetTeam(battingSide)->GetRuns();
+            if (part > 0.67f && runs > otherRuns && runs - otherRuns <= 3) {
+                mask = 0x2000;
+            }
+        }
+    }
+    return mask;
+}
+
+// The hand of the batter at the plate or of the pitcher. Nobody else has a line about it.
+int PlayerHandToMask(cPlayer* player)
+{
+    cScene* scene = player->mScene;
+    int side = player->mInt708;
+    cPlayer* batter = scene->GetCurrentBatter();
+    int battingSide = scene->mUnk6F8->mRoster->GetBattingSide();
+    int mask = 0;
+    if (side == battingSide) {
+        if (batter == player) {
+            mask = HandToMask(player->Unk80256AF8());
+        }
+    } else if (player->mInt460 == POSITION_PITCHER) {
+        mask = HandToMask(player->Unk80256A90());
+    }
+    return mask;
+}
+
+// How many earned runs a pitcher gives up in an inning, in three steps.
+int PitcherRunAverageToMask(cPlayer* player)
+{
+    int position = player->Get(PLAYERATTRIB_PRIMARY_POSITION);
+    if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
+        float earnedRuns = player->Unk80253DF4(PITCHING_EARNED_RUNS, STATS_THIS_GAME);
+        int fullInnings = player->Unk80253DF4(PITCHING_INNINGS, STATS_THIS_GAME);
+        int outs = player->Unk80253DF4(PITCHING_OUTS, STATS_THIS_GAME);
+        float innings = fullInnings + outs * 0.333333f;
+        if (innings >= 0.1f) {
+            float average = earnedRuns / innings;
+            if (average < 0.45f) {
+                return 1;
+            }
+            if (average < 0.85f) {
+                return 2;
+            }
+            return 4;
+        }
+    }
+    return 0;
+}
+
+// The batter's place in the order.
+int LineupSpotToBit(int spot)
+{
+    switch (spot) {
+    case 0:
+        return 1;
+    case 1:
+        return 2;
+    case 2:
+        return 4;
+    case 3:
+        return 8;
+    case 4:
+        return 0x10;
+    case 5:
+        return 0x20;
+    case 6:
+        return 0x40;
+    case 7:
+        return 0x80;
+    case 8:
+        return 0x100;
+    }
+    return 0;
+}
+
+// The place in the order that a double switch moves the pitcher to.
+int DoubleSwitchSpotToBit(int spot)
+{
+    switch (spot) {
+    case 0:
+        return 1;
+    case 1:
+        return 2;
+    case 2:
+        return 4;
+    case 3:
+        return 8;
+    case 4:
+        return 0x10;
+    case 5:
+        return 0x20;
+    case 6:
+        return 0x40;
+    case 7:
+        return 0x80;
+    case 8:
+        return 0x100;
+    }
+    return 0;
+}
+
+// A runner's speed in three steps.
+int SpeedToMask(float speed)
+{
+    int mask = 0;
+    if (speed >= 0.75f) {
+        mask = 1;
+    } else if (speed >= 0.4f) {
+        mask = 2;
+    } else if (speed > 0.0f) {
+        mask = 4;
+    }
+    return mask;
+}
+
+// A batter's speed in three steps.
+int Unk80045F88(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.83f) {
+        mask = 1;
+    } else if (rating < 0.4f) {
+        mask = 4;
+    } else if (rating > 0.0f) {
+        mask = 2;
+    }
+    return mask;
+}
+
+// The side that a batter bats from: right, left or both.
+int Unk80045FEC(int value)
+{
+    int mask = 0;
+    if (value == 0) {
+        mask = 2;
+    } else if (value == 1) {
+        mask = 1;
+    } else if (value == 2) {
+        mask = 4;
+    }
+    return mask;
+}
+
+// How good something was, in steps. The first parameter puts it above them all. What it rates is
+// unknown.
+int Unk80046024(int unknown, float quality)
+{
+    int mask = 0x10;
+    if (unknown) {
+        mask = 1;
+    } else if (quality >= 0.93f) {
+        mask = 4;
+    } else if (quality <= 0.5f) {
+        mask = 2;
+    }
+    return mask;
+}
+
+// Remembers the directions in which the four infielders stand, in degrees.
+void SaveInfielderAngles(cScene* scene)
+{
+    int side = scene->mUnk6F8->mRoster->mState.GetFieldingSide();
+    cPlayer* firstBaseman = scene->GetLineupPlayer(side, POSITION_FIRST_BASE);
+    gFirstBasemanAngle = atan2f(firstBaseman->GetPosition().x, firstBaseman->GetPosition().z) * 57.295773f;
+    cPlayer* secondBaseman = scene->GetLineupPlayer(side, POSITION_SECOND_BASE);
+    gSecondBasemanAngle = atan2f(secondBaseman->GetPosition().x, secondBaseman->GetPosition().z) * 57.295773f;
+    cPlayer* thirdBaseman = scene->GetLineupPlayer(side, POSITION_THIRD_BASE);
+    gThirdBasemanAngle = atan2f(thirdBaseman->GetPosition().x, thirdBaseman->GetPosition().z) * 57.295773f;
+    cPlayer* shortstop = scene->GetLineupPlayer(side, POSITION_SHORTSTOP);
+    gShortstopAngle = atan2f(shortstop->GetPosition().x, shortstop->GetPosition().z) * 57.295773f;
+}
+
+// Up to eight innings are left.
+int InningsLeftToMask(unsigned int inning, unsigned int inningLimit)
+{
+    int mask = 0;
+    if (inningLimit > inning) {
+        int left = inningLimit - inning;
+        if (left <= 8) {
+            mask = 1;
+            mask <<= left - 1;
+        }
+    }
+    return mask;
+}
+
+// Whether the player's name is recorded.
+int HasRecordedNameToMask(int recorded)
+{
+    return recorded == 0 ? 2 : 1;
+}
+
+// Tells one from every other value, for another line.
+int Unk800461A0(int value)
+{
+    return value == 1 ? 1 : 2;
+}
+
+// How well a visit to the mound went.
+int MoundVisitToMask(int effect)
+{
+    int mask = 0;
+    switch (effect) {
+    case 0:
+        mask = 4;
+        break;
+    case 1:
+        mask = 1;
+        break;
+    case 2:
+        mask = 2;
+        break;
+    }
+    return mask;
+}
+
+// The pitchers who are warming up: how many, and whether they throw with the same hand.
+int WarmupPitchersToMask(int count, cPlayer* first, cPlayer* second)
+{
+    int mask = 0;
+    switch (count) {
+    case 1:
+        mask = 1;
+        if (first != 0 && first->Unk80256A90()) {
+            mask |= 4;
+        } else {
+            mask |= 0x10;
+        }
+        break;
+    case 2:
+        mask = 2;
+        if (first != 0 && second != 0 && first->Unk80256A90() && second->Unk80256A90()) {
+            mask |= 8;
+        } else if (first != 0 && second != 0 && !first->Unk80256A90() && !second->Unk80256A90()) {
+            mask |= 0x20;
+        } else {
+            mask |= 0x40;
+        }
+        break;
+    }
+    return mask;
+}
+
+// The hit that the batter still needs for the cycle.
+int CycleToMask(int needsDouble, int needsTriple, int needsHomeRun, int needsSingle)
+{
+    int mask = 0;
+    if (needsDouble) {
+        mask = 2;
+    } else if (needsTriple) {
+        mask = 4;
+    } else if (needsHomeRun) {
+        mask = 8;
+    } else if (needsSingle) {
+        mask = 1;
+    }
+    return mask;
+}
+
+// How tired a pitcher is. An arm that has not warmed up has no line.
+int FatigueToMask(float stamina, float warmth)
+{
+    int mask = 0;
+    if (warmth > 0.75f) {
+        if (stamina >= 0.7f) {
+            mask = 1;
+        } else if (stamina >= 0.4f) {
+            mask = 2;
+        } else {
+            mask = 4;
+        }
+    }
+    return mask;
+}
+
+// Which batting record the batter is closing in on.
+int BattingMilestoneToMask(int record)
+{
+    switch (record) {
+    case 0:
+        return 1;
+    case 1:
+        return 0x10;
+    case 2:
+        return 2;
+    case 3:
+        return 0x20;
+    case 4:
+        return 0x40;
+    case 5:
+        return 0x2000;
+    case 6:
+        return 0x8000;
+    case 7:
+        return 1;
+    case 8:
+        return 0x10;
+    case 9:
+        return 2;
+    case 10:
+        return 0x20;
+    case 11:
+        return 0x40;
+    case 12:
+        return 4;
+    case 13:
+        return 8;
+    case 14:
+        return 0x80;
+    case 15:
+        return 0x100;
+    }
+    return 0;
+}
+
+// Which pitching record the pitcher is closing in on.
+int PitchingMilestoneToMask(int record)
+{
+    switch (record) {
+    case 0:
+        return 4;
+    case 1:
+        return 0x100;
+    case 2:
+        return 0x20;
+    case 3:
+        return 0x1000;
+    case 4:
+        return 8;
+    case 5:
+        return 4;
+    case 6:
+        return 0x100;
+    case 7:
+        return 0x20;
+    case 8:
+        return 0x1000;
+    case 9:
+        return 0x200;
+    case 10:
+        return 0x400;
+    case 11:
+        return 0x800;
+    case 12:
+        return 8;
+    }
+    return 0;
+}
+
+// The record is broken, tied, or one away.
+int MilestoneMarginToMask(int margin)
+{
+    switch (margin) {
+    case 1:
+        return 1;
+    case 0:
+        return 2;
+    case -1:
+        return 4;
+    }
+    return 0;
+}
+
+// Tells none from some. What it counts is unknown.
+int Unk800465C0(int value)
+{
+    return value == 0 ? 8 : 1;
+}
+
+// A batting record is one for a career or one for a season.
+int BattingMilestoneSpanToMask(int record)
+{
+    switch (record) {
+    case RECORD_CAREER_HITS:
+        return 8;
+    case RECORD_CAREER_RUNS:
+        return 8;
+    case RECORD_CAREER_STEALS:
+        return 8;
+    case RECORD_CAREER_HOME_RUNS:
+        return 8;
+    case RECORD_CAREER_RUNS_BATTED_IN:
+        return 8;
+    case RECORD_CAREER_HITS_MILESTONE:
+        return 8;
+    case RECORD_CAREER_HOME_RUNS_MILESTONE:
+        return 8;
+    case RECORD_SEASON_HITS:
+        return 2;
+    case RECORD_SEASON_RUNS:
+        return 2;
+    case RECORD_SEASON_STEALS:
+        return 2;
+    case RECORD_SEASON_HOME_RUNS:
+        return 2;
+    case RECORD_SEASON_RUNS_BATTED_IN:
+        return 2;
+    case RECORD_SEASON_DOUBLES:
+        return 2;
+    case RECORD_SEASON_TRIPLES:
+        return 2;
+    case RECORD_SEASON_WALKS:
+        return 2;
+    case RECORD_SEASON_STRIKEOUTS:
+        return 2;
+    }
+    return 0;
+}
+
+// The same for a pitching record.
+int PitchingMilestoneSpanToMask(int record)
+{
+    switch (record) {
+    case 0:
+        return 8;
+    case 1:
+        return 8;
+    case 2:
+        return 8;
+    case 3:
+        return 8;
+    case 4:
+        return 8;
+    case 5:
+        return 2;
+    case 6:
+        return 2;
+    case 7:
+        return 2;
+    case 8:
+        return 2;
+    case 9:
+        return 2;
+    case 10:
+        return 2;
+    case 11:
+        return 2;
+    case 12:
+        return 2;
+    }
+    return 0;
+}
+
+// Three ballparks have no line about the sky, and two have one of their own by day or by night.
+int CloudCoverToMask(int ballpark, int timeOfDay)
+{
+    if (ballpark == 39 || ballpark == 10 || ballpark == 25) {
+        return 0;
+    }
+    if ((ballpark == 22 && timeOfDay == 2) || (ballpark == 21 && timeOfDay == 0)) {
+        return 2;
+    }
+    return 1;
+}
+
+// Up to ten runs walked in. The bit above them stands for more.
+int WalkedInRunsToMask(int runs)
+{
+    if (runs <= 10) {
+        return 1 << runs;
+    }
+    return 0x800;
+}
+
+// Moves a number down to where its recordings start: they begin at 50.
+void Unk80046750(int* value)
+{
+    *value -= 50;
+}
+
+// The same for recordings that begin at 9.
+void Unk80046760(int* value)
+{
+    *value -= 9;
+}
+
+// The same for recordings that begin at 199.
+void Unk80046770(int* value)
+{
+    *value -= 199;
+}
+
+// The pitcher, the catcher and the other fielders.
+int PositionGroupToMask(int position)
+{
+    int mask = 0;
+    switch (position) {
+    case POSITION_PITCHER:
+        mask = 0x21;
+        break;
+    case POSITION_CATCHER:
+        mask = 0x28;
+        break;
+    case POSITION_FIRST_BASE:
+    case POSITION_SECOND_BASE:
+    case POSITION_THIRD_BASE:
+    case POSITION_SHORTSTOP:
+    case POSITION_LEFT_FIELD:
+    case POSITION_CENTER_FIELD:
+    case POSITION_RIGHT_FIELD:
+        mask = 0x60;
+        break;
+    case -1:
+    case POSITION_DESIGNATED_HITTER:
+    case POSITION_RELIEVER:
+        break;
+    }
+    return mask;
+}
+
+// The lowest and the highest part of the range.
+int Unk800467C0(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.0 && rating < 0.2) {
+        mask |= 0x40;
+    }
+    if (rating >= 0.75 && rating < 1.01) {
+        mask |= 0x20;
+    }
+    return mask;
+}
+
+// A batter's contact in steps, with a second bit for the lowest and the highest.
+int Unk80046828(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.0 && rating < 0.2) {
+        mask |= 0x100;
+    }
+    if (rating >= 0.0 && rating < 0.2) {
+        mask |= 1;
+    }
+    if (rating >= 0.2 && rating < 0.4) {
+        mask |= 8;
+    }
+    if (rating >= 0.4 && rating < 0.75) {
+        mask |= 2;
+    }
+    if (rating >= 0.75 && rating < 1.01) {
+        mask |= 4;
+    }
+    if (rating >= 0.75 && rating < 1.01) {
+        mask |= 0x80;
+    }
+    return mask;
+}
+
+// A batter's power, when the one who pitches is a pitcher.
+int Unk80046924(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.5 && rating < 1.01) {
+        mask |= 0x800;
+    }
+    return mask;
+}
+
+// A batter's contact, when the one who pitches is a pitcher.
+int Unk80046964(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.0 && rating < 0.4) {
+        mask |= 0x1000;
+    }
+    if (rating >= 0.4 && rating < 0.6) {
+        mask |= 0x2000;
+    }
+    if (rating >= 0.6 && rating < 1.01) {
+        mask |= 0x400;
+    }
+    return mask;
+}
+
+// How good a batter is against left-handed pitchers, in four steps.
+int Unk80046A00(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.0 && rating < 0.6) {
+        mask |= 8;
+    }
+    if (rating >= 0.6 && rating < 0.8) {
+        mask |= 4;
+    }
+    if (rating >= 0.8 && rating < 0.9) {
+        mask |= 2;
+    }
+    if (rating >= 0.9 && rating < 1.01) {
+        mask |= 1;
+    }
+    return mask;
+}
+
+// How good a batter is against right-handed pitchers, in the same four steps.
+int Unk80046ACC(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.0 && rating < 0.6) {
+        mask |= 8;
+    }
+    if (rating >= 0.6 && rating < 0.8) {
+        mask |= 4;
+    }
+    if (rating >= 0.8 && rating < 0.9) {
+        mask |= 2;
+    }
+    if (rating >= 0.9 && rating < 1.01) {
+        mask |= 1;
+    }
+    return mask;
+}
+
+// How good a contact hitter a batter is, in four steps.
+int Unk80046B98(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.0 && rating < 0.6) {
+        mask |= 8;
+    }
+    if (rating >= 0.6 && rating < 0.7) {
+        mask |= 4;
+    }
+    if (rating >= 0.7 && rating < 0.85) {
+        mask |= 2;
+    }
+    if (rating >= 0.85 && rating < 1.01) {
+        mask |= 1;
+    }
+    return mask;
+}
+
+// How well a batter bunts, in four steps.
+int Unk80046C64(float rating)
+{
+    int mask = 0;
+    if (rating >= 0.0 && rating < 0.5) {
+        mask |= 8;
+    }
+    if (rating >= 0.5 && rating < 0.7) {
+        mask |= 4;
+    }
+    if (rating >= 0.7 && rating < 0.8) {
+        mask |= 2;
+    }
+    if (rating >= 0.8 && rating < 1.01) {
+        mask |= 1;
+    }
+    return mask;
+}
+
+// A starter's stamina in three steps.
+int Unk80046D30(float stamina)
+{
+    int mask = 0;
+    if (stamina >= 0.0 && stamina < 0.65) {
+        mask |= 4;
+    }
+    if (stamina >= 0.65 && stamina < 0.85) {
+        mask |= 2;
+    }
+    if (stamina >= 0.85 && stamina < 1.01) {
+        mask |= 1;
+    }
+    return mask;
+}
+
+// A reliever's stamina in three steps.
+int Unk80046DCC(float stamina)
+{
+    int mask = 0;
+    if (stamina >= 0.0 && stamina < 0.3) {
+        mask |= 0x20;
+    }
+    if (stamina >= 0.3 && stamina < 0.5) {
+        mask |= 0x10;
+    }
+    if (stamina >= 0.5 && stamina < 1.01) {
+        mask |= 8;
+    }
+    return mask;
+}
+
+// The batting average that the pitcher allows.
+int OpponentAverageToMask(float average)
+{
+    int mask = 0;
+    if (average >= 0.0 && average < 0.05) {
+        mask |= 1;
+    }
+    if (average >= 0.05 && average < 0.1) {
+        mask |= 2;
+    }
+    if (average >= 0.1 && average < 0.2) {
+        mask |= 4;
+    }
+    if (average >= 0.2 && average < 0.3) {
+        mask |= 8;
+    }
+    if (average >= 0.3 && average < 0.4) {
+        mask |= 0x10;
+    }
+    if (average >= 0.4 && average < 0.5) {
+        mask |= 0x20;
+    }
+    return mask;
+}
+
+// How many batters the pitcher walks in nine innings.
+int WalksPerNineToMask(int walks)
+{
+    int mask = 0;
+    if (walks >= 0 && walks <= 1) {
+        mask |= 0x200;
+    }
+    if (walks > 2) {
+        mask |= 0x400;
+    }
+    return mask;
+}
+
+// How many batters the pitcher strikes out in nine innings.
+int StrikeoutsPerNineToMask(int strikeouts)
+{
+    int mask = 0;
+    if (strikeouts >= 0 && strikeouts <= 5) {
+        mask |= 0x40;
+    }
+    if (strikeouts > 6) {
+        mask |= 1;
+    }
+    return mask;
+}
+
+// How many runs one team leads by. The recordings have ranges of their own that overlap.
+int LeadToMask(int lead)
+{
+    int mask = 0;
+    if (lead >= 0 && lead <= 3) {
+        mask |= 1;
+    }
+    if (lead >= 4 && lead <= 6) {
+        mask |= 2;
+    }
+    if (lead > 6) {
+        mask |= 4;
+    }
+    if (lead == 0) {
+        mask |= 8;
+    }
+    if (lead >= 1 && lead <= 3) {
+        mask |= 0x10;
+    }
+    if (lead >= 1 && lead <= 6) {
+        mask |= 0x20;
+    }
+    if (lead >= 1 && lead <= 10) {
+        mask |= 0x40;
+    }
+    if (lead > 10) {
+        mask |= 0x80;
+    }
+    if (lead == 1) {
+        mask |= 0x100;
+    }
+    if (lead > 5) {
+        mask |= 0x200;
+    }
+    return mask;
+}
+
+// The same for the lines that go with the state of the game.
+int GameLeadToMask(int lead)
+{
+    int mask = 0;
+    if (lead == 0) {
+        mask |= 8;
+    }
+    if (lead == 1) {
+        mask |= 0x20;
+    }
+    if (lead >= 0 && lead <= 1) {
+        mask |= 0x800;
+    }
+    if (lead >= 0 && lead <= 3) {
+        mask |= 0x80;
+    }
+    if (lead >= 0 && lead <= 6) {
+        mask |= 0x100;
+    }
+    if (lead >= 0 && lead <= 10) {
+        mask |= 0x200;
+    }
+    if (lead > 5) {
+        mask |= 0x100000;
+    }
+    if (lead > 10) {
+        mask |= 0x400;
+    }
+    if (lead > 0) {
+        mask |= 0x40000;
+    }
+    if (lead > 0) {
+        mask |= 0x80000;
+    }
+    if (lead > 2) {
+        mask |= 0x8000;
+    }
+    if (lead > 2) {
+        mask |= 0x10000;
+    }
+    if (lead > 4) {
+        mask |= 0x40;
+    }
+    if (lead > 4) {
+        mask |= 0x4000;
+    }
+    if (lead > 9) {
+        mask |= 0x1000;
+    }
+    if (lead >= 0 && lead <= 3) {
+        mask |= 1;
+    }
+    if (lead >= 4 && lead <= 6) {
+        mask |= 2;
+    }
+    if (lead > 6) {
+        mask |= 4;
+    }
+    return mask;
+}
+
+// Both teams together have scored five runs at the most.
+int TotalRunsToMask(int runs)
+{
+    int mask = 0;
+    if (runs >= 0 && runs <= 5) {
+        mask |= 0x2000;
+    }
+    return mask;
+}
+
+// Cold, mild and warm, in degrees Fahrenheit.
+int TemperatureToMask(float temperature)
+{
+    int mask = 0;
+    if (temperature >= 0.0 && temperature < 60.0) {
+        mask |= 4;
+    }
+    if (temperature >= 60.0 && temperature < 80.0) {
+        mask |= 2;
+    }
+    if (temperature >= 80.0) {
+        mask |= 1;
+    }
+    return mask;
+}
+
+// The pattern that the grass is mowed in.
+int MowPatternToMask(int pattern)
+{
+    int mask = 0;
+    if (pattern == 1) {
+        mask |= 1;
+    }
+    if (pattern == 0) {
+        mask |= 2;
+    }
+    if (pattern == 2) {
+        mask |= 4;
+    }
+    return mask;
+}
+
+// One bit out of a table for three questions with a yes or a no. What they ask is unknown.
+int Unk800471DC(int a, int b, int c)
+{
+    return gUnk805B1CFC[a ? 1 : 0][b ? 1 : 0][c ? 1 : 0];
+}
+
+// One bit for each case from 0 to 2. What the value says is unknown.
+int Unk80047218(int value)
+{
+    int mask = 0;
+    if (value == 0) {
+        mask = 1;
+    } else if (value == 1) {
+        mask = 2;
+    } else if (value == 2) {
+        mask = 4;
+    }
+    return mask;
+}
+
+// How tense the game is for the crowd: a close game, a close one near its end, or whether the team at
+// bat is behind.
+int GameTensionToMask(const cScene* scene)
+{
+    cSceneUnk6F8* game = scene->mUnk6F8;
+    int homeRuns = game->mRoster->GetTeam(TEAM_HOME)->GetRuns();
+    int awayRuns = game->mRoster->GetTeam(TEAM_AWAY)->GetRuns();
+    int fieldingRuns = game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetRuns();
+    int battingRuns = game->mRoster->GetTeam(game->mRoster->GetBattingSide())->GetRuns();
+    int mask;
+    int difference = homeRuns - awayRuns;
+    if ((difference < 0 ? -difference : difference) <= 3) {
+        mask = 1;
+        if ((float)(game->mRoster->mState.mInning + 1) / (float)game->mGameOptions->mInningLimit > 0.66f) {
+            mask = 8;
+        }
+    } else if (fieldingRuns > battingRuns) {
+        mask = 4;
+    } else {
+        mask = 2;
+    }
+    return mask;
+}
+
+// One bit for each case from 1 to 3. What the value says is unknown.
+int Unk800473D4(int value)
+{
+    int mask = 0;
+    if (value == 1) {
+        mask = 1;
+    } else if (value == 2) {
+        mask = 2;
+    } else if (value == 3) {
+        mask = 4;
+    }
+    return mask;
+}
+
+// Which number of the batter's season a line gives.
+int SeasonStatToMask(int stat)
+{
+    int mask = 0;
+    switch (stat) {
+    case 0:
+        mask = 0x40;
+        break;
+    case 1:
+        mask = 0x10;
+        break;
+    case 2:
+        mask = 2;
+        break;
+    case 3:
+        mask = 1;
+        break;
+    case 4:
+        mask = 4;
+        break;
+    case 5:
+        mask = 8;
+        break;
+    case 6:
+        mask = 0x200;
+        break;
+    case 7:
+        mask = 0x20;
+        break;
+    case 8:
+        mask = 0;
+        break;
+    }
+    return mask;
+}
+
+// Tied, the home team could win with its next run, or the team at bat is one run behind.
+int ScoreSituationToMask(const PlayState* play)
+{
+    cSceneUnk6F8* game = play->mPitcher->mScene->mUnk6F8;
+    unsigned int inningLimit = game->mGameOptions->mInningLimit;
+    int homeRuns = game->mRoster->GetTeam(TEAM_HOME)->GetRuns();
+    int awayRuns = game->mRoster->GetTeam(TEAM_AWAY)->GetRuns();
+    int mask = 0;
+    int high = homeRuns;
+    int low = awayRuns;
+    int leader = TEAM_HOME;
+    if (high < low) {
+        high = awayRuns;
+        low = homeRuns;
+        leader = TEAM_AWAY;
+    }
+    if (awayRuns == homeRuns) {
+        mask = 1;
+        if (play->mBattingSide == TEAM_HOME && play->mInning >= inningLimit) {
+            mask = 4;
+        }
+    } else if (leader != play->mBattingSide && high - low == 1) {
+        mask = 2;
+    }
+    return mask;
+}
+
+// Up to ten double plays.
+int DoublePlaysToMask(int doublePlays)
+{
+    int mask = 0;
+    if (doublePlays >= 1 && doublePlays <= 10) {
+        mask = 1 << (doublePlays - 1);
+    }
+    return mask;
+}
+
+// How good a pitch of the pitcher's is.
+int PitchRatingToMask(int rating)
+{
+    int mask = 0;
+    if (rating > 90) {
+        mask = 2;
+    } else if (rating > 80) {
+        mask = 4;
+    } else if (rating > 60) {
+        mask = 8;
+    } else if (rating >= 0) {
+        mask = 0x10;
+    }
+    return mask;
+}

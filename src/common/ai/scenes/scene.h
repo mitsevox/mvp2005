@@ -93,20 +93,6 @@ float ReadControllerAngle(int controller, int control);
 extern "C" float ReadControllerValue(int controller, int control);
 
 struct cPitchHistory;
-struct cSceneUnkUnkC {
-    char mPad0[0xC];
-    char mHistoryStorage[4];
-    char mPad10[0x173C];         // 0x0010 layout unknown
-    int mUnk174C;                // 0x174C set when the same pitch comes again and again
-};
-// The members of cGameConditions (common/database/ingamedata/backend.h) that game code reads
-// through the record below.
-struct cSceneUnk6F8UnkC {
-    char mPad0[0xC];             // 0x000 layout unknown
-    cSceneUnkUnkC* mUnkC;        // 0x00C
-    char mPad10[0x74];           // 0x010 layout unknown
-    int mUnk84;                  // 0x084 nonzero: no injuries when the settings' +0x20 is 2
-};
 
 // The members of cBackend (common/database/ingamedata/backend.h) that game code reads through the
 // scene's +0x6F8. New code reaches the class itself with cScene::GetBackend.
@@ -131,7 +117,7 @@ struct cSceneUnk6F8 {
     }
 
     char mPad0[0xC];             // 0x000 layout unknown
-    cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the injury check and the CPU batter read it
+    cGameConditions* mConditions; // 0x00C where and when the game is played
     cGameSettings* mGameOptions; // 0x010 the settings of the game
     cInGameState* mRoster;      // 0x014 both clubs and the situation
 };

@@ -79,12 +79,12 @@ public:
     void AddRenderContext(RenderContextBase* renderContext);
     void RemoveRenderContext(RenderContextBase* renderContext);
 
-    RenderContext* GetCurrentRenderContext();
+    RenderContext* GetCurrentRenderContext() const;
     TextureRenderContext* GetCurrentTextureRenderContext();
-    RenderContextBase* GetCurrentContext();
-    static void SetMallocFunction(void* (*mallocFunction)(unsigned int size, const char* msg));
-    static void SetFreeFunction(void (*freeFunction)(void* ptr, unsigned int size));
-    static Device* GetCurrentDevice();
+    RenderContextBase* GetCurrentContext() const;
+    static void SetNewOverride(void* (*newOverride)(unsigned int size, const char* msg));
+    static void SetDeleteOverride(void (*deleteOverride)(void* ptr, unsigned int size));
+    static Device* Get();
 };
 
 } // namespace EAGL

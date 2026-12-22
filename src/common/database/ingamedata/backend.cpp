@@ -46,18 +46,18 @@ void cBackend::Restart()
 }
 
 // Sets the day the game is played on and its place in the schedule.
-void cBackend::SetDate(int unk84, int unk88, int day, int unk80)
+void cBackend::SetDate(int level, int unk88, int day, int timeOfDay)
 {
     mConditions->mDate = fn_80329FA0(day);
-    mConditions->mUnk84 = unk84;
+    mConditions->mLevel = level;
     mConditions->mUnk88 = unk88;
-    mConditions->mUnk80 = unk80;
+    mConditions->mTimeOfDay = timeOfDay;
 }
 
-// Sets one unknown number of the game's conditions. The game set-up screens call it.
-void cBackend::SetUnk80(int value)
+// Sets whether the game is played by day, in the evening or at night.
+void cBackend::SetTimeOfDay(int timeOfDay)
 {
-    mConditions->mUnk80 = value;
+    mConditions->mTimeOfDay = timeOfDay;
 }
 
 // Whether both clubs are all-star teams.
@@ -457,7 +457,7 @@ void cBackend::OnRunnerOut(cRunnerOutEvent* event)
                 else if (event->mThrowerIndex != NO_ROSTER_INDEX)
                     ++fielding.mPlayers.mEntries[event->mThrowerIndex].mRunnersThrownOutAtHome;
             }
-            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+            fn_80353C60(mConditions->mPitchLog, PITCH_IN_PLAY);
         } else if (event->mKind == OUT_CAUGHT_STEALING) {
             log = 0;
             AddCaughtStealing(event);
@@ -469,13 +469,13 @@ void cBackend::OnRunnerOut(cRunnerOutEvent* event)
             } else {
                 result = PLAY_RUNNER_TAGGED;
             }
-            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+            fn_80353C60(mConditions->mPitchLog, PITCH_IN_PLAY);
         } else if (event->mKind == OUT_FLY) {
             result = PLAY_FLY_OUT;
-            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+            fn_80353C60(mConditions->mPitchLog, PITCH_IN_PLAY);
             AddPlateAppearance();
         } else if (event->mKind == OUT_STRIKEOUT) {
-            fn_80353C60(mConditions->mPlayLog, PITCH_STRIKE);
+            fn_80353C60(mConditions->mPitchLog, PITCH_STRIKE);
             result = PLAY_STRIKEOUT;
             AddPlateAppearance();
             batting.AddBattingSplitStat(BATTING_STRIKEOUTS, batter, battingSplit);
@@ -489,15 +489,15 @@ void cBackend::OnRunnerOut(cRunnerOutEvent* event)
         } else if (event->mKind == OUT_FOUL_FLY) {
             result = PLAY_FLY_OUT;
             AddPlateAppearance();
-            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+            fn_80353C60(mConditions->mPitchLog, PITCH_IN_PLAY);
         } else if (event->mKind == OUT_UNK8) {
             result = PLAY_UNK17;
             AddPlateAppearance();
-            fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
+            fn_80353C60(mConditions->mPitchLog, PITCH_IN_PLAY);
         }
         if (log == 1) {
-            fn_80353CB4(mConditions->mPlayLog, result);
-            fn_80089164(mConditions->mPlayLog);
+            fn_80353CB4(mConditions->mPitchLog, result);
+            fn_80089164(mConditions->mPitchLog);
         }
     }
 }
@@ -532,7 +532,7 @@ void cBackend::OnStartOfHalfInning(cStartOfHalfInningEvent* event)
 // The play is over: the log may take the next pitch into its history.
 void cBackend::OnEndOfPlay()
 {
-    fn_80089108(mConditions->mPlayLog);
+    fn_80089108(mConditions->mPitchLog);
 }
 
 // Credits the fielders with the half-inning and sends the other club to bat.
@@ -745,8 +745,8 @@ void cBackend::OnNewBatter(cNewBatterEvent* event)
     mErrorPosition = -1;
     cInGameTeam& team = state->mTeams[state->GetBattingSide()];
     int playerID = team.GetCurrentBatterID();
-    if (mConditions->mPlayLog)
-        fn_80089094(mConditions->mPlayLog, playerID);
+    if (mConditions->mPitchLog)
+        fn_80089094(mConditions->mPitchLog, playerID);
 }
 
 // What the batter made of the ball he put in play: his hit, or how else he reached base.
@@ -822,9 +822,9 @@ void cBackend::OnHitResult(cHitResultEvent* event)
     CheckBattingRecord(batter, RECORD_SEASON_HITS);
     CheckBattingRecord(batter, RECORD_CAREER_HITS);
     CheckBattingRecord(batter, RECORD_CAREER_HITS_MILESTONE);
-    fn_80353C60(mConditions->mPlayLog, PITCH_IN_PLAY);
-    fn_80353CB4(mConditions->mPlayLog, result);
-    fn_80089164(mConditions->mPlayLog);
+    fn_80353C60(mConditions->mPitchLog, PITCH_IN_PLAY);
+    fn_80353CB4(mConditions->mPitchLog, result);
+    fn_80089164(mConditions->mPitchLog);
 }
 
 // The batter is given first base, by four balls, on purpose, or because the pitch hit him.
@@ -845,15 +845,15 @@ void cBackend::OnWalk(cWalkEvent* event)
         AddHitByPitch();
         return;
     }
-    fn_80353C60(mConditions->mPlayLog, PITCH_BALL);
+    fn_80353C60(mConditions->mPitchLog, PITCH_BALL);
     if (event->mIntentional == 1) {
         batting.AddBattingSplitStat(BATTING_INTENTIONAL_WALKS, batter, battingSplit);
         fielding.AddPitchingSplitStat(PITCHING_INTENTIONAL_WALKS, pitcher, pitchingSplit);
-        fn_80353CB4(mConditions->mPlayLog, PLAY_INTENTIONAL_WALK);
+        fn_80353CB4(mConditions->mPitchLog, PLAY_INTENTIONAL_WALK);
     } else {
-        fn_80353CB4(mConditions->mPlayLog, PLAY_WALK);
+        fn_80353CB4(mConditions->mPitchLog, PLAY_WALK);
     }
-    fn_80089164(mConditions->mPlayLog);
+    fn_80089164(mConditions->mPitchLog);
     batting.AddBattingSplitStat(BATTING_WALKS, batter, battingSplit);
     CheckBattingRecord(batter, RECORD_SEASON_WALKS);
     fielding.AddPitchingSplitStat(PITCHING_WALKS, pitcher, pitchingSplit);
@@ -875,14 +875,14 @@ void cBackend::OnPitchReleased(cPitchReleasedEvent* event)
     cInGameTeam& fielding = state->mTeams[!battingSide];
     int pitcherID = fielding.GetPlayerAtPosition(POSITION_PITCHER);
     int batterID = batting.GetCurrentBatterID();
-    fn_800881FC(mConditions->mPlayLog, battingSide, pitcherID, batterID, event);
+    fn_800881FC(mConditions->mPitchLog, battingSide, pitcherID, batterID, event);
 }
 
 // A foul ball is a strike until there are two.
 void cBackend::OnFoul()
 {
-    fn_80353C60(mConditions->mPlayLog, PITCH_FOUL);
-    fn_80089164(mConditions->mPlayLog);
+    fn_80353C60(mConditions->mPitchLog, PITCH_FOUL);
+    fn_80089164(mConditions->mPitchLog);
     int strikes = mGame.GetState()->GetStrikes();
     mGame.GetState()->AddFoul();
     if (strikes < 2)
@@ -895,10 +895,10 @@ void cBackend::OnFoul()
 void cBackend::OnBall(cBallEvent* event)
 {
     if (event && !event->mIntentional) {
-        fn_80353C60(mConditions->mPlayLog, PITCH_BALL);
-        fn_80089164(mConditions->mPlayLog);
+        fn_80353C60(mConditions->mPitchLog, PITCH_BALL);
+        fn_80089164(mConditions->mPitchLog);
     } else {
-        mConditions->mPlayLog->SkipPitch();
+        mConditions->mPitchLog->SkipPitch();
     }
     ++mGame.GetState()->mState.mBalls;
 }
@@ -906,10 +906,10 @@ void cBackend::OnBall(cBallEvent* event)
 // A strike, called or swung at.
 void cBackend::OnStrike()
 {
-    fn_80353C60(mConditions->mPlayLog, PITCH_STRIKE);
+    fn_80353C60(mConditions->mPitchLog, PITCH_STRIKE);
     if (mGame.GetState()->GetStrikes() == *lbl_8061B9C4)
-        fn_80353CB4(mConditions->mPlayLog, PLAY_STRIKEOUT);
-    fn_80089164(mConditions->mPlayLog);
+        fn_80353CB4(mConditions->mPitchLog, PLAY_STRIKEOUT);
+    fn_80089164(mConditions->mPitchLog);
     ++mGame.GetState()->mState.mStrikes;
 }
 
@@ -930,9 +930,9 @@ void cBackend::AddHitByPitch()
         pitchingSplit = 1;
     fielding.AddPitchingSplitStat(PITCHING_HIT_BATTERS, pitcher, pitchingSplit);
     batting.AddBattingSplitStat(BATTING_HIT_BY_PITCH, batter, battingSplit);
-    fn_80353C60(mConditions->mPlayLog, PITCH_BALL);
-    fn_80353CB4(mConditions->mPlayLog, PLAY_HIT_BY_PITCH);
-    fn_80089164(mConditions->mPlayLog);
+    fn_80353C60(mConditions->mPitchLog, PITCH_BALL);
+    fn_80353CB4(mConditions->mPitchLog, PLAY_HIT_BY_PITCH);
+    fn_80089164(mConditions->mPitchLog);
 }
 
 // Credits the fielder who made the out.
@@ -1012,7 +1012,7 @@ void cBackend::OnSacrificeHit(cSacrificeHitEvent* event)
         fielding.AddPitchingSplitStat(PITCHING_SACRIFICE_FLIES, pitcher, pitchingSplit);
         break;
     }
-    fn_80353CB4(mConditions->mPlayLog, PLAY_SACRIFICE);
+    fn_80353CB4(mConditions->mPitchLog, PLAY_SACRIFICE);
 }
 
 // A club that has run out of substitutes gets no more injuries.
@@ -1069,9 +1069,9 @@ void cBackend::OnDroppedThirdStrike()
         state->mState.mBattingSide = TEAM_AWAY;
     else
         state->mState.mBattingSide = TEAM_HOME;
-    fn_80353C60(mConditions->mPlayLog, PITCH_STRIKE);
-    fn_80353CB4(mConditions->mPlayLog, PLAY_STRIKEOUT);
-    fn_80089164(mConditions->mPlayLog);
+    fn_80353C60(mConditions->mPitchLog, PITCH_STRIKE);
+    fn_80353CB4(mConditions->mPitchLog, PLAY_STRIKEOUT);
+    fn_80089164(mConditions->mPitchLog);
 }
 
 // Compares a pitcher with one of the league's pitching records after his total grew. Past the
@@ -1200,7 +1200,7 @@ int cBackend::GetSuspensionDays(int playerID, int teamID)
     const float chance = 0.16f;
     float roll = fn_8056FFB0();
     int allowed = 0;
-    if (mSettings->mUnk24 == 1 || (mSettings->mUnk24 == 2 && !mConditions->mUnk84))
+    if (mSettings->mUnk24 == 1 || (mSettings->mUnk24 == 2 && !mConditions->mLevel))
         allowed = 1;
     if (allowed == 1 && roll < chance) {
         float chances[2][3] = {{0.5f, 0.9f, 1.0f}, {0.0f, 0.8f, 1.0f}};
@@ -1284,13 +1284,13 @@ cInGameData::cInGameData() : mState(0), mWinningPitcherID(0), mLosingPitcherID(0
 
 // Sets the defaults and makes the log of plays.
 cGameConditions::cGameConditions()
-    : mPlayLog(0), mAttendance(1.0f), mUnk14(0), mUnk18(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
-      mPark(0x38), mUnk2C(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(lbl_806877AC), mUnk80(0),
-      mUnk84(4), mUnk88(-1), mUnk8C(0), mUnk90(0.0f), mUnk94(0.0f), mUnk98(0.0f), mUnk9C(0.0f)
+    : mPitchLog(0), mAttendance(1.0f), mUnk14(0), mUnk18(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
+      mPark(0x38), mClimate(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(lbl_806877AC), mTimeOfDay(0),
+      mLevel(4), mUnk88(-1), mUnk8C(0), mUnk90(0.0f), mUnk94(0.0f), mUnk98(0.0f), mUnk9C(0.0f)
 {
     mShortGame = 0;
-    if (!mPlayLog)
-        mPlayLog = new ((cMemHeap*)0) DatabaseCountedRecords;
+    if (!mPitchLog)
+        mPitchLog = new ((cMemHeap*)0) DatabaseCountedRecords;
     Reset();
 }
 
@@ -1305,8 +1305,8 @@ void cGameConditions::Reset()
     mStadium = 9;
     mPark = fn_80075E7C(mStadium);
     mUnk30 = 10;
-    mUnk2C = 0;
-    mUnk80 = 0;
+    mClimate = 0;
+    mTimeOfDay = 0;
     mUnk34 = 0;
     PackedCalendarDate date;
     date.month = lbl_806877AC.month;
@@ -1320,7 +1320,7 @@ void cGameConditions::Reset()
 // Empties the log of plays, and takes the conditions away from the game that had them.
 void cGameConditions::ClearLog()
 {
-    fn_8008928C(mPlayLog);
+    fn_8008928C(mPitchLog);
     mBackend = 0;
 }
 
