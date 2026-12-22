@@ -9,6 +9,8 @@
 // A six-word generator state with the last bounded result.
 class cRandomGenerator {
 public:
+    cRandomGenerator() { Reset(); }
+
     void Reset();
     void SetSeed(unsigned int seed);
 

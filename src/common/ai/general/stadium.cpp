@@ -243,7 +243,7 @@ void cStadiumScoreboard::RefreshInningDisplay()
 {
     fn_80185E38(this);
     cScene* scene = (cScene*)mOwner;
-    SelectGameVariant(scene->mUnk6F8->mRoster->mState.mInning);
+    SelectGameVariant(scene->mBackend->mGame.mState->mState.mInning);
 }
 
 // Asset keys in stadium selection order, including the separately indexed night variants.

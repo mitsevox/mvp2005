@@ -12,6 +12,7 @@ class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	Unk4	src/common/ai/pitcher/pitcheraiprivate.h
 class	Unk80048A10	src/unk/audio.h
+class	Unk800A6D30	src/common/database/ingamedata/backend.h
 class	Unk803193CC	src/gc/exception/main.cpp
 class	Unk8031CD88	src/unk/screeneffects.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
@@ -289,7 +290,6 @@ declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
-declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
 declared	cMovementRequest::RaiseUnk0C	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
@@ -320,7 +320,6 @@ declared	cPickListBase::Unk30	src/common/database/picklist.h
 declared	cPickListBase::Unk38	src/common/database/picklist.h
 declared	cPlayer::ClientSlot14	src/common/ai/player/player.h
 declared	cPlayer::ClientSlot5	src/common/ai/player/player.h
-declared	cPlayer::Slot3	src/common/ai/player/player.h
 declared	cPlayer::Unk8023E674	src/common/ai/player/player.h
 declared	cPlayer::Unk802414A0	src/common/ai/player/player.h
 declared	cPlayer::Unk80241C24	src/common/ai/player/player.h
@@ -347,7 +346,6 @@ declared	cRenderManagerBase::Slot4	src/unk/native_render_api.h
 declared	cScene::ClientSlot5	src/common/ai/scenes/scene.h
 declared	cScene::ClientSlot6	src/common/ai/scenes/scene.h
 declared	cScene::ClientSlot7	src/common/ai/scenes/scene.h
-declared	cScene::Slot3	src/common/ai/scenes/scene.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
 declared	cUnk80619D10::Slot17	src/common/ai/scenes/scenestates.h
 declared	cUnk80619D10::Slot18	src/common/ai/scenes/scenestates.h
@@ -464,6 +462,10 @@ symbol	Unk80046DCC__Ff	0x80046DCC
 symbol	Unk800471DC__Fiii	0x800471DC
 symbol	Unk80047218__Fi	0x80047218
 symbol	Unk800473D4__Fi	0x800473D4
+symbol	Unk8006A1F4__8cBackend	0x8006A1F4
+symbol	Unk8006C038__8cBackendi	0x8006C038
+symbol	Unk8006F918__15cGameConditionsi	0x8006F918
+symbol	GetUnk44__15cGameConditionsPi	0x8006F9EC
 symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
 symbol	ResetUnk000__13cFEScreenData	0x800C1FA0
 symbol	SetUnk000__13cFEScreenDataiii	0x800C1FC8
@@ -486,7 +488,7 @@ symbol	SetUnk59C__13cFEScreenDataPCii	0x800C218C
 symbol	SetUnk644ToCurrent__13cFEScreenData	0x800C2210
 symbol	GetUnk644__C13cFEScreenData	0x800C2248
 symbol	Slot8__13cBeastGlobals	0x8014827C
-symbol	Unk801498B8__FP10cGameSetup	0x801498B8
+symbol	Unk801498B8__FP8cBackend	0x801498B8
 symbol	Unk801498BC__Fv	0x801498BC
 symbol	Unk80149F6C__9cGameLoop	0x80149F6C
 symbol	Slot1__9cGameLoop	0x80150DA4
@@ -569,7 +571,6 @@ symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
 symbol	ClientSlot5__10cSceneBase	0x801C156C
 symbol	GetUnkA8__10cSceneBase	0x801C1578
 symbol	GetUnkB0__10cSceneBase	0x801C1580
-symbol	Slot3__10cSceneBase	0x801C15DC
 symbol	Slot8__24cManagerArgumentTunables	0x801C1630
 symbol	Slot8__18cBlownCallTunables	0x801C194C
 symbol	Unk801C2284__9cBatterAI	0x801C2284

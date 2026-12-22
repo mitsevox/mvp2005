@@ -68,7 +68,7 @@ int cDefSubstitutionMgr::ApplySelectedSubstitution(cPlayer* outgoing, cPlayer* i
 
 // Checks defensive replacements before the pitch and clears the pitch-event count.
 void cDefSubstitutionMgr::PreparePitchSubstitutions() {
-    if (CanCheckDefensiveSubstitutions(mScene->mUnk6F8->mRoster->mState.mBattingSide == 0) == 1) {
+    if (CanCheckDefensiveSubstitutions(mScene->mBackend->mGame.mState->mState.mBattingSide == 0) == 1) {
         fn_801ACF2C(this);
         fn_801AD118(this);
     }
@@ -107,14 +107,14 @@ bool cDefSubstitutionMgr::CheckSecondPitcherReplacement(cPlayer* pitcher) {
 
 // Reviews the defending team's lineup when play resets.
 void cDefSubstitutionMgr::ResetForPlay() {
-    if (CanCheckDefensiveSubstitutions(mScene->mUnk6F8->mRoster->mState.mBattingSide == 0) == 1)
-        fn_801B25E4(this, mScene->mUnk6F8->mRoster->mState.mBattingSide == 0);
+    if (CanCheckDefensiveSubstitutions(mScene->mBackend->mGame.mState->mState.mBattingSide == 0) == 1)
+        fn_801B25E4(this, mScene->mBackend->mGame.mState->mState.mBattingSide == 0);
 }
 
 // Reviews the defending team's lineup after the play finishes.
 void cDefSubstitutionMgr::FinishPlay() {
-    if (CanCheckDefensiveSubstitutions(mScene->mUnk6F8->mRoster->mState.mBattingSide == 0) == 1)
-        fn_801B25E4(this, mScene->mUnk6F8->mRoster->mState.mBattingSide == 0);
+    if (CanCheckDefensiveSubstitutions(mScene->mBackend->mGame.mState->mState.mBattingSide == 0) == 1)
+        fn_801B25E4(this, mScene->mBackend->mGame.mState->mState.mBattingSide == 0);
 }
 
 // Removes both listed bullpen pitchers for the player's team.

@@ -17,11 +17,9 @@
 #include "common/animation/movegoal.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/userpickupballgoal.h"
+#include "common/database/ingamedata/backend.h"
 #include "gc/exception/positioniterator.h"
 
-extern "C" int fn_8006BDCC(cGameSetup* setup);
-// Whether the game is over with the side now at bat ahead.
-extern "C" int fn_8006BE18(cGameSetup* game);
 // Where a team's players leave the field. 0x801837F4 picks between two located objects by side.
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
 extern "C" void fn_80286FAC(cPlayer* pitcher);
@@ -339,7 +337,7 @@ void cFielderAIPrivate::ClearPlay()
 {
     mMode = 8;
     UpdateRunnerChecksForTransition();
-    if (fn_8006BDCC(mLivePlay->mScene->mUnk6F8) == 1)
+    if (mLivePlay->mScene->mBackend->IsHalfInningOver() == 1)
         SendFieldersToDugout();
 }
 
@@ -368,8 +366,8 @@ void cFielderAIPrivate::Unk801DDF04()
 {
     if (mLivePlay->mBall->mAttachedPlayer != 0)
         mLivePlay->mBall->AttachToPlayer(0);
-    if (fn_8006BE18(mLivePlay->mScene->mUnk6F8) == 0) {
-        int side = mLivePlay->mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    if (mLivePlay->mScene->mBackend->IsGameOver() == 0) {
+        int side = mLivePlay->mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
         COORD3 dugout = fn_801837F4(mLivePlay->mScene->mStadium, side);
         for (cPositionIterator it(mLivePlay->mScene, POSITIONS_FIELDERS);
              it.GetPosition() != cPositionIterator::END; ++it) {
@@ -830,7 +828,7 @@ void cFielderAIPrivate::RunToDugout(cFielderCommand* command, cPlayer* fielder)
 {
     int pace = 1;
     COORD3 dugout = fn_801837F4(mLivePlay->mScene->mStadium, fielder->mInt708);
-    if (fn_8006BE18(mLivePlay->mScene->mUnk6F8) == 1)
+    if (mLivePlay->mScene->mBackend->IsGameOver() == 1)
         pace = 0;
     else if (FlatLengthSquared(Flatten(fielder->GetPosition())) > 1680.0f * 1680.0f)
         pace = 2;

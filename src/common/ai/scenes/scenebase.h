@@ -46,7 +46,7 @@ public:
     }
 
     // Receives the events of the nodes linked to this one. The base ignores them.
-    virtual void Slot3() {}
+    virtual void OnEvent(int event, void* payload) {}
 
     cPresentationView* GetLayer(int layer);
     // The main layer's clock, in seconds.

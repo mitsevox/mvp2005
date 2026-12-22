@@ -126,6 +126,7 @@ public:
     void ResetState();
     void CheckSelectionsExhausted();
     void SetStoredKey(int key);
+    int IsInitialized() const { return mInitialized; }
 
 private:
     DatabaseLongIdList mPrimaryIds;

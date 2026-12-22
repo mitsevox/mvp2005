@@ -301,7 +301,7 @@ void cGameLoop::ResetFrameStatistics()
 }
 
 // Does nothing in this build.
-void Unk801498B8(cGameSetup* setup)
+void Unk801498B8(cBackend* setup)
 {
 }
 
@@ -312,7 +312,7 @@ void Unk801498BC()
 
 // Loads the ballpark, the uniforms, the models and the sounds of the game that was set up, and
 // fills the loading bar on the way. The bar's full length differs by what the scenes play.
-int cGameLoop::LoadGameAssets(cGameSetup* setup)
+int cGameLoop::LoadGameAssets(cBackend* setup)
 {
     mBlankFrames = 0;
     ReleaseRenderClientPool();
@@ -376,16 +376,16 @@ int cGameLoop::LoadGameAssets(cGameSetup* setup)
     } else if (sceneType == kSceneTypeBaseball || sceneType == kSceneTypePreviewStadium) {
         lbl_8061FEDC->DrawLoadingProgress(1, 1.0f / 17.0f);
         int audioMode = AUDIOMODE_BASEBALL;
-        if (setup->mInfo->mBallparkID == 55)
+        if (setup->mConditions->mPark == 55)
             audioMode = AUDIOMODE_CREATE_BALLPARK;
         AudioSystem::Get()->EnterMode(audioMode);
     }
 
-    int stadium = setup->mInfo->mStadium;
+    int stadium = setup->mConditions->mStadium;
     fn_802B8388(lbl_8061E978);
     lbl_8061B92C = sceneType == kSceneTypeUnk2;
     lbl_8061B930 = sceneType == kSceneTypeHomeRunShowdown;
-    fn_802AE398(assetManager, stadium, setup->mInfo->mAttendance);
+    fn_802AE398(assetManager, stadium, setup->mConditions->mAttendance);
 
     TextureSetSource first = setup->mSettings->mUniforms[0];
     TextureSetSource second = setup->mSettings->mUniforms[1];
@@ -399,7 +399,7 @@ int cGameLoop::LoadGameAssets(cGameSetup* setup)
     fn_802AE4C0(assetManager, &second);
 
     int useAlternateBank;
-    switch (setup->mInfo->mStadium) {
+    switch (setup->mConditions->mStadium) {
     case 6:
     case 10:
     case 12:
@@ -426,7 +426,7 @@ int cGameLoop::LoadGameAssets(cGameSetup* setup)
 }
 
 // Lets go of everything LoadGameAssets loaded, and shows the picture for the way back to the menus.
-void cGameLoop::UnloadGameAssets(cGameSetup* setup)
+void cGameLoop::UnloadGameAssets(cBackend* setup)
 {
     cFEPictureLoader::Get()->ReleaseFinished();
     lbl_8061B934 = TIMER_getticks();
@@ -453,7 +453,7 @@ void cGameLoop::UnloadGameAssets(cGameSetup* setup)
     } else if (sceneType == kSceneTypeFieldingMinigame) {
         AudioSystem::Get()->LeaveMode(AUDIOMODE_FMG);
     } else if (sceneType == kSceneTypeBaseball || sceneType == kSceneTypePreviewStadium) {
-        if (setup->mInfo->mBallparkID == 55)
+        if (setup->mConditions->mPark == 55)
             AudioSystem::Get()->LeaveMode(AUDIOMODE_CREATE_BALLPARK);
         else
             AudioSystem::Get()->LeaveMode(AUDIOMODE_BASEBALL);
