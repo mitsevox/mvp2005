@@ -1,0 +1,310 @@
+// liveplayai.h: runs the fielders while the ball is in play. The header name is ours.
+#ifndef LIVEPLAYAI_H
+#define LIVEPLAYAI_H
+
+#include "common/ai/fielder/defensivealignments.h"
+#include "common/ai/fielder/liveplayenum.h"
+#include "common/ai/fielder/liveplaydata.h"
+#include "common/ai/fielder/liveplaytasks.h"
+
+class cFielderAIPrivate;
+struct cFielderCommandSet;
+
+// In progress: defending-side control history. The names are inferred from the input checks.
+struct cFielderAIUnkC4 {
+    cFielderAIUnkC4(cScene* scene);
+    void Reset(cScene* scene);
+    void ClearReleasedBaseControl();
+
+    cScene* mScene;              // 0x00 the scene that owns the defensive controller
+    int mUnk4;                   // 0x04 word cleared on reset
+    float mUnk8;                 // 0x08 control calculation result
+    float mUnkC;                 // 0x0C decreased with elapsed frames for the controlled fielder
+    float mUnk10;                // 0x10 float cleared on reset
+    float mUnk14;                // 0x14 fallback used in the control calculation
+    float mUnk18;                // 0x18 accumulated input
+    int mLastBaseControl;        // 0x1C last base control index, -1 when released
+    cPlayer* mControlledFielder; // 0x20 compared against the defending lineup
+};
+
+// The last two fielders who had the ball. The name is ours.
+struct RecentFielders {
+    RecentFielders() { Reset(); }
+    virtual ~RecentFielders() {}
+    void Reset()
+    {
+        mSlot = -1;
+        mPreviousSlot = -1;
+    }
+    void Record(int slot)
+    {
+        if (slot != mSlot) {
+            mPreviousSlot = mSlot;
+            mSlot = slot;
+        }
+    }
+
+    int mSlot;          // 0x00 -1 until a player is recorded
+    int mPreviousSlot;  // 0x04 -1 until a second player is recorded
+};
+
+// Gives the fielders their options as a play begins. The name is ours.
+class FieldingAssignmentOptions : public virtual cLivePlayData {
+public:
+    FieldingAssignmentOptions() {}
+    virtual ~FieldingAssignmentOptions() {}
+
+    void EnableOptions(int mask);
+    void Disable();
+    void Begin();
+    void Unk801F7F60(int, int);
+
+    float mScheduledTime;  // 0x04 time updated when the option list is built
+};
+
+// Works out where and when each fielder meets the live ball. The name is ours.
+class FieldingPredictor : public virtual cLivePlayData {
+public:
+    FieldingPredictor() {}
+    virtual ~FieldingPredictor() {}
+
+    void ResetPositions();
+};
+
+// How long the fielders have had the play, and other times kept with it. The name is ours.
+// In progress: the roles of the other members are unknown.
+struct FieldingTimes {
+    void Reset()
+    {
+        mElapsed = 0.0f;
+        mUnk4 = 0;
+        mUnk8 = 0.0f;
+        mUnkC = 0.0f;
+        mUnk10 = 0.0f;
+        mUnk14 = 0.2f;
+        mUnk18 = 2.0f;
+        mUnk1C = 0;
+        mUnk20 = 1;
+    }
+
+    float mElapsed;              // 0x00 seconds the play has run
+    int mUnk4;                   // 0x04 cleared on reset
+    float mUnk8;                 // 0x08 cleared on reset
+    float mUnkC;                 // 0x0C cleared on reset
+    float mUnk10;                // 0x10 cleared on reset
+    float mUnk14;                // 0x14 0.2 on reset
+    float mUnk18;                // 0x18 2 on reset
+    int mUnk1C;                  // 0x1C cleared on reset
+    int mUnk20;                  // 0x20 set on reset
+};
+
+// The slot of the fielder the user would switch to, or -1.
+extern int gNextUserFielder;
+inline void SetNextUserFielder(int slot) { gNextUserFielder = slot; }
+
+// The fielders' AI while the ball is in play. The class name follows EA's liveplayai.cpp, whose
+// functions it covers. In progress: parts of its state are unmodeled.
+class cLivePlayAI : public cDefensiveAlignments,
+                    public FielderPlaySelection,
+                    public FieldingAssignmentOptions,
+                    public FieldingPredictor {
+public:
+    cLivePlayAI(cScene* scene);
+    virtual ~cLivePlayAI() {}
+
+    void Reset();
+    float CalculateFieldingDistance();
+    void ResetForRosterChange();
+    void ResetAssignments();
+    void UpdateRunnerChecksForTransition();
+    void UpdateRunnerChecks();
+    void ResetAssignmentOptions();
+    void CoverCenterFieldSingleBasesEmpty();
+    void CoverCenterFieldSingleFirst();
+    void CoverCenterFieldSingleFirstAndThird();
+    void CoverCenterFieldSingleSecondOrLoaded();
+    void CoverRightFieldSingleBasesEmpty();
+    void CoverRightFieldSingleFirst();
+    void CoverRightFieldSingleSecondOrLoaded();
+    void CoverRightFieldSingleThird();
+    void CoverRightFieldSingleBasesLoaded();
+    void CoverLeftFieldDoubleBasesEmpty();
+    void CoverLeftFieldDoubleFirst();
+    void CoverLeftFieldDoubleSecond();
+    void CoverLeftFieldDoubleThird();
+    void CoverLeftFieldDoubleSecondAndThird();
+    void CoverLeftFieldDoubleWithRunners();
+    void CoverLeftFieldLineDoubleBasesEmpty();
+    void CoverRightFieldFoulDouble();
+    void CoverLeftFieldFlyDoubleBasesEmpty();
+    void CoverLeftFieldFlyDoubleFirst();
+    void CoverLeftFieldFlyDoubleSecond();
+    void CoverLeftFieldFlyDoubleThird();
+    void CoverLeftFieldFlyDoubleSecondAndThird();
+    void CoverRightFieldFlyDoubleBasesEmpty();
+    void CoverRightFieldFlyDoubleFirst();
+    void CoverRightFieldFlyDoubleSecond();
+    void CoverRightFieldFlyDoubleThird();
+    void CoverRightFieldFlyDoubleFirstAndThird();
+    void CoverRightFieldFlyDoubleSecondAndThird();
+    void CoverLeftFieldPopFly();
+    void CoverLeftFieldPopFlyThird();
+    void CoverCenterFieldPopFly();
+    void CoverCenterFieldPopFlyAlternate();
+    void CoverRightFieldPopFly();
+    void CoverRightFieldPopFlyThird();
+    void CoverOverWallLeft();
+    void CoverOverWallRight();
+    void DefaultPlayCoverage();
+    void StandardPitchCoverage();
+    void CoverLeftFieldSingleBasesEmpty();
+    void CoverLeftFieldSingleFirst();
+    void CoverLeftFieldSingleSecondOrLoaded();
+    void CoverLeftFieldSingleSecondAndThird();
+    void CoverLeftFieldLineDoubleWithRunners();
+    void CoverLeftFieldFoulDouble();
+    void CoverRightFieldDoubleBasesEmpty();
+    void CoverRightFieldDoubleWithRunners();
+    void CoverRightFieldLineDoubleBasesEmpty();
+    void CoverRightFieldLineDoubleWithRunners();
+    void WildPitchCoverage();
+    void DroppedStrikeAtCatcherCoverage();
+    void LooseDroppedStrikeCoverage();
+    void SacrificeBuntFirstCoverage();
+    void SacrificeBuntSecondPlayFirstCoverage();
+    void SacrificeBuntSecondPlayThirdCoverage();
+    void SacrificeBuntThirdCoverage();
+    void CoverHomeStealFromCatcher();
+    void CoverSecondStealFromCatcher();
+    void CoverThirdStealFromCatcher();
+    void CoverSecondStealFromPitcher();
+    void CoverThirdStealFromPitcher();
+    void CoverHomeStealFromPitcher();
+    void CoverFirstBasePickoff();
+    void CoverSecondBasePickoff();
+    void CoverThirdBasePickoff();
+    void CoverLeftFieldFoulSingle();
+    void CoverRightFieldFoulSingle();
+    void CoverRightFieldSingleFirstAndThird();
+    void CoverLeftFieldPopFlyBasesEmpty();
+    void CoverRightFieldPopFlyBasesEmpty();
+    void RefreshFielderAssignments(int slot, int option);
+    bool CheckMode7LivePlayState();
+    bool IsTaskCategory17Through22(int category);
+    bool ClearFielderBaseAssignment(int slot);
+    bool ClearBothBaseAssignments(int slot);
+    void GetFielderPrediction(int slot, COORD3* position, float* time);
+    bool FirstTaskUsesSelectedCatchPoint(int slot);
+    cPlayer* GetBallHolderOrThrowTarget(cBallActor* ball);
+    float EstimateBallControlTime(COORD3* position);
+    float EstimateFielderArrivalTime(cPlayer* player, const COORD3* point, int mode);
+    float EstimateFielderTravelTime(cPlayer* fielder);
+    bool GetLiveBallCatchPoint(COORD3* position);
+    bool HasTimelyFielderPrediction(int slot);
+    bool PassesControlledFielderCheck();
+    void UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ball);
+    void UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor* ball);
+    void UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball);
+    void UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball);
+    int UpdateLivePlay(cFielderCommandSet* commands);
+    void ReplaceHurtFielder(cPlayer* fielder, int kind);
+    void Unk801EA03C(cPlayer* runner, cPlayer* fielder, int reason);
+    bool Unk801EA458();
+    void EnterLivePlayState6(int, FielderTaskRecord*);
+    int GetSelectedFielderSlot();
+    bool HasFieldingDisplayTimeExpired();
+    float GetElapsedFieldingTime();
+    void ClearRecentFielderSlots();
+    void SetUnkBC();
+    int GetTrackedFielderValue(int slot);
+    int GetTrackedFielderSlot();
+    int GetAlternateFielderSlot();
+    void SetTrackedFielderSlot(int slot);
+    void SetAlternateFielderSlot(int slot);
+    void ClearTrackedFielderSlot(int slot);
+    void ClearAlternateFielderSlot(int slot);
+    int GetAdditionalFielderSlot();
+    void SetAdditionalFielderSlot(int slot);
+    void ClearAdditionalFielderSlot(int slot);
+    void SetAdditionalFielderValue(int value);
+    bool HasBothLivePlayFlags();
+    void SetTrackedFielderValue(int value);
+    void SetAlternateFielderValue(int value);
+    void Unk801F5E18();
+    void Unk801F5EF0();
+    void Unk801F683C(cPlayer* player);
+    void Unk801F67E0();
+
+protected:
+    void Unk801EA36C(cBallActor* ball, cPlayer* fielder);
+    bool PreparePlay(cFielderCommandSet* commands);
+    void CheckPlayStart();
+    bool StartLivePlay(cFielderCommandSet* commands);
+    bool RestartLivePlay(cFielderCommandSet* commands);
+    void AssignFirstTasks(cFielderCommandSet* commands);
+    void CoverPlay(int play);
+    void SetAssistTime(float time) { mAssistTime = time; }
+    void UpdateAssistTime();
+    void UpdatePlayTimeLimit();
+    void ClearSelectedTasks(int clearCoverage, int);
+    bool SwitchFielder(int slot, int manual);
+    bool UpdateFielderSwitch();
+    int FindNearestFielder(int exceptSlot, int infielders, int check);
+    void PredictBattedBall();
+    void StartLivePlay3();
+    void StartLivePlay2();
+    void StartLivePlay4();
+    void PredictBallInPlay();
+    void AssignBaseCovers(int option);
+    bool IsOneFielderBusyAtMost();
+    void Unk801F1CA0();
+    void Unk801F7EA4();
+    void NotifyRunnerWatches(int reason);
+    bool IsHardHitBall(int unused, COORD3 velocity);
+    float GetBallDistanceFromHome();
+    bool IsAnyFielderInCode20To27();
+    void ResetFirstTaskOptions();
+    void AssignSelectedFielderToBase(int base);
+    void AssignSelectedFielderToCoverBase(int base);
+    void QueueBaseCoverTask(int base, int recordAssignment);
+    void AssignSelectedFielderWithCoverageFallback(int base);
+    void AssignSelectedFielderWithSecondaryCoverageFallback(int base);
+    void QueueAlternateBaseTask(int base, int taskMode, int taskOption);
+    void AssignSelectedFielderToSecondaryBase(int base);
+    void AssignSelectedFielderToFirstBase(int value);
+    void EvaluateAdditionalFielderTask(int value);
+    void QueueOutfieldBackup(int taskMode, int taskOption);
+    void QueueLeftFieldBackup(int taskMode, int taskOption);
+    void QueueRightFieldBackup(int taskMode, int taskOption);
+    bool UsesWideFieldingRange(cPlayer* player);
+    void ChooseCloseFieldingTask(cPlayer* player, const COORD3* target, int* taskCode);
+    void RebuildBaseTaskWithTargetPlayer(int slot, FielderTaskRecord* record);
+    void UpdateTask7(int slot, FielderTaskRecord* record);
+    void UpdateTimedFielderTask(int slot, FielderTaskRecord* record);
+    void ResetTaskOptionsForOtherHolder(int slot, FielderTaskRecord* record);
+    bool QueuePitcherAlternateHomeTask();
+    void UpdateWhenBallHolderNotPrimary();
+    bool AssignBallHolderAsPrimary();
+    void ResetTaskOptionsAndRefreshAssignments(int slot, FielderTaskRecord* record);
+    void UpdateTask45(int slot, FielderTaskRecord* record);
+    void UpdateTask5(int slot, FielderTaskRecord* record);
+    void UpdateTask15(int slot, FielderTaskRecord* record);
+    void UpdateTask21(int slot, FielderTaskRecord* record);
+    void UpdateTask31(int slot, FielderTaskRecord* record);
+    void UpdateTask39(int slot, FielderTaskRecord* record);
+
+    friend class cFielderAI;
+
+    RecentFielders mRecentFielders; // 0x0AC the last two fielders on the ball
+    int mUnkB8;                   // 0x0B8 cleared when processing the ball holder
+    int mUnkBC;                   // 0x0BC flag with an unknown purpose
+    int mUnkC0;                   // 0x0C0 state code that gates the selected fielder
+    cFielderAIUnkC4 mBaseControls; // 0x0C4 defending-side control history
+    float mAssistTime;            // 0x0E8 seconds the user has before the game moves their fielder
+    float mUnkEC;                 // 0x0EC cleared on reset
+    float mUnkF0;                 // 0x0F0 cleared on reset
+    float mPlayTimeLeft;          // 0x0F4 seconds before the play is called over
+    FieldingTimes mTimes;         // 0x0F8
+};
+
+#endif

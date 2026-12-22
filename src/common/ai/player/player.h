@@ -654,8 +654,18 @@ public:
 };
 
 class cPlayer;
-// Shared settings types identified by the player object's static initialization.
-class cPlayerFieldingTuning;
+// The settings for how the fielders play the ball, all shared. In progress: only these two of its
+// values have a known use.
+class cPlayerFieldingTuning {
+public:
+    virtual ~cPlayerFieldingTuning();
+
+    float GetAssistTimeScale() { return sAssistTimeScale; }
+    float GetPlayTimeLimit() { return sPlayTimeLimit; }
+
+    static float sAssistTimeScale;
+    static float sPlayTimeLimit;
+};
 // The settings for how soon a fielder reacts to a batted ball, all shared. A fielding rating picks
 // one of four bands, the odds for that band pick another, and that one picks the delay.
 class cPlayerRatingThresholdTuning {
@@ -1873,7 +1883,7 @@ public:
     bool Unk8024E468();
     bool RollBobble();
     bool RollDrop();
-    bool RollPickoff();
+    bool RollPickoff(int);
     int GetPickoffBand(float pickoff);
     // Whether a dive at target makes sense, given the player's heading and the square of the
     // distance to go. Any of the three may be left out.
