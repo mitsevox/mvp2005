@@ -164,6 +164,7 @@ private:
 class PlayerNames
 {
 public:
+    ~PlayerNames();
     void Load();
     void Unload();
 };

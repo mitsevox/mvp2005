@@ -91,41 +91,19 @@ int IsControllerControlActive(int slot, int control);
 float ReadControllerAngle(int controller, int control);
 extern "C" float ReadControllerValue(int controller, int control);
 
-struct cPitchHistory;
-struct cSceneUnkUnkC {
-    char mPad0[0xC];
-    char mHistoryStorage[4];
-    char mPad10[0x173C];         // 0x0010 layout unknown
-    int mUnk174C;                // 0x174C set when the same pitch comes again and again
-};
-
-// What the scene's +0x6F8 points to. In progress: its original type name and other fields
-// remain unknown.
-struct cSceneUnk6F8 {
-    static int GetOtherTeam(int team) { return team ^ 1; }
-    // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
-    // the field.
-    int GetTeamIndex(int side) const
-    {
-        if (side > 2) {
-            int batting = mRoster->GetBattingSide();
-            side = side == 3 ? batting : GetOtherTeam(batting);
-        }
-        return side;
+inline int cGameSetup::GetTeamIndex(int side) const
+{
+    if (side > 2) {
+        int batting = mRoster->GetBattingSide();
+        side = side == 3 ? batting : GetOtherTeam(batting);
     }
-    // The side that plays against side.
-    static int GetOtherSide(int side)
-    {
-        if (side > 2)
-            return side == 3 ? 4 : 3;
-        return side == 0;
-    }
+    return side;
+}
 
-    char mPad0[0xC];             // 0x000 layout unknown
-    BallparkInfo* mBallpark;     // 0x00C where and when the game is played
-    cGameSettings* mGameOptions; // 0x010 the settings of the game
-    cInGameState* mRoster;      // 0x014 both clubs and the situation
-};
+// The sizes of a scene's recording for replays: the long one, and the short one of the modes that
+// show none.
+extern const int lbl_805EBA38;
+extern const int lbl_805EBA3C;
 
 // An entry in the scene's pool of balls, allocated together at scene setup.
 struct cSceneBallSlot {
@@ -249,7 +227,7 @@ inline ePlayerSlot& operator++(ePlayerSlot& slot)
 // In progress: only the members that reconstructed code reads are declared.
 class cScene : public cSceneBase, public cStateRegistry {
 public:
-    cScene(cSceneUnk6F8* setup, int mode, int replayBufferSize, int unk748);
+    cScene(cGameSetup* setup, int mode, int replayBufferSize, int unk748);
     virtual ~cScene();
 
     virtual void ClientSlot5();
@@ -297,7 +275,7 @@ public:
     char mPad6E8[0xC];          // 0x6E8 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
-    cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
+    cGameSetup* mUnk6F8;         // 0x6F8 what the game was set up with
     int mSimulateToEndOfPlay;    // 0x6FC the current play is being simulated to its end
     cAIManager* mUnk700;         // 0x700 the scene's AI manager
     cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events

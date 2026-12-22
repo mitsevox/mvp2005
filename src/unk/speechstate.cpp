@@ -16,12 +16,12 @@ extern "C" {
 bool fn_802F922C(cPitchMeter* meter);
 bool fn_802F92A4(cPitchMeter* meter);
 // Lists a pitcher's pitches and how well each is rated, and returns how many there are.
-int fn_800638F0(cSceneUnk6F8* game, cInGameState* state, int side, int playerID, int** pitches,
+int fn_800638F0(cGameSetup* game, cInGameState* state, int side, int playerID, int** pitches,
                 int** ratings);
 // The ballpark that a number belongs to. Each of the 56 has up to three.
 int fn_80075E7C(int number);
 // How many pitches a pitcher has thrown.
-int fn_8008838C(cSceneUnkUnkC* log, int pitcherID, int side);
+int fn_8008838C(cGameLog* log, int pitcherID, int side);
 }
 
 // The coldest and the warmest a month gets in a city, in degrees Fahrenheit.
@@ -131,7 +131,7 @@ int PlayState::GetPitches(cPitcherAIUnk38::PitchEntry* entries)
 int PlayState::FindPitchColumn(int pitch, int playerID)
 {
     int column = 28;
-    cInGameTeam* team = lbl_806192E0->mCurrent->mState->GetTeam(mPitcher->mInt708);
+    cInGameTeam* team = lbl_806192E0->mCurrent->mRoster->GetTeam(mPitcher->mInt708);
     unsigned int row = team->FindRosterIndex(playerID, 1);
     if (team->mPlayers.mPitcherRatings.ReadInt(6, row) == pitch) {
         column = 6;
@@ -152,7 +152,7 @@ float PlayState::GetPitchRating(int playerID, int pitch)
     if (pitch != 15 && pitch != 8) {
         int column = FindPitchColumn(pitch, playerID);
         if (column != 28) {
-            cInGameTeam* team = lbl_806192E0->mCurrent->mState->GetTeam(mPitcher->mInt708);
+            cInGameTeam* team = lbl_806192E0->mCurrent->mRoster->GetTeam(mPitcher->mInt708);
             unsigned int row = team->FindRosterIndex(playerID, 1);
             switch (column) {
             case 6:
@@ -287,7 +287,7 @@ int PlayState::GetRandomBit()
 // Which third of the game it is: early, in the middle or late. Extra innings have no line.
 int PlayState::GetGameThirdMask()
 {
-    int progress = GameProgressToMask(mPitcher->mScene->mUnk6F8->mGameOptions->mInningLimit, mInning);
+    int progress = GameProgressToMask(mPitcher->mScene->mUnk6F8->mSettings->mInningLimit, mInning);
     if (progress == 1) {
         return 1;
     } else if (progress == 2) {
@@ -302,7 +302,7 @@ int PlayState::GetGameThirdMask()
 // How far the game has come.
 int PlayState::GetGameProgressMask()
 {
-    return GameProgressToMask(mPitcher->mScene->mUnk6F8->mGameOptions->mInningLimit, mInning);
+    return GameProgressToMask(mPitcher->mScene->mUnk6F8->mSettings->mInningLimit, mInning);
 }
 
 // Where on the field the ball was hit to.
@@ -469,9 +469,9 @@ int PlayState::GetPitcherName()
 // Which game of its series this one is.
 int PlayState::GetSeriesGameMask()
 {
-    const cSceneUnk6F8* game = mPitcher->mScene->mUnk6F8;
+    const cGameSetup* game = mPitcher->mScene->mUnk6F8;
     return SeriesGameToMask(game->mRoster->mTeams[TEAM_HOME].mRecord.mKey, game->mRoster->mTeams[TEAM_AWAY].mRecord.mKey,
-                            game->mBallpark->mUnk88, game);
+                            game->mInfo->mUnk88, game);
 }
 
 // What the two teams are to each other, such as rivals in a division.
@@ -575,7 +575,7 @@ int PlayState::GetStrandedRunnersMask()
 // Day or night. An evening game counts as a night game.
 int PlayState::GetTimeOfDayMask()
 {
-    int timeOfDay = mPitcher->mScene->mUnk6F8->mBallpark->mTimeOfDay;
+    int timeOfDay = mPitcher->mScene->mUnk6F8->mInfo->mTimeOfDay;
     if (timeOfDay == 1) {
         timeOfDay = 2;
     }
@@ -593,14 +593,14 @@ int PlayState::GetMowPatternMask()
 int PlayState::GetTemperatureMask()
 {
     const float chance = 0.15f;
-    const cSceneUnk6F8* game = mPitcher->mScene->mUnk6F8;
-    PackedCalendarDate date = game->mBallpark->mDate;
-    int climate = game->mBallpark->mClimate;
+    const cGameSetup* game = mPitcher->mScene->mUnk6F8;
+    PackedCalendarDate date = game->mInfo->mDate;
+    int climate = game->mInfo->mClimate;
     float part = (float)(rand() % 100) * 0.01f;
     float temperature = gTemperatures[climate][date.month - 2].mLow +
                         part * (gTemperatures[climate][date.month - 2].mHigh - gTemperatures[climate][date.month - 2].mLow);
     int mask = TemperatureToMask(temperature);
-    if (game->mBallpark->mTimeOfDay == 1 || game->mBallpark->mTimeOfDay == 2) {
+    if (game->mInfo->mTimeOfDay == 1 || game->mInfo->mTimeOfDay == 2) {
         if ((float)(rand() % 100) * 0.01f < chance && mask != 4) {
             mask *= 2;
         }
@@ -611,8 +611,8 @@ int PlayState::GetTemperatureMask()
 // What the sky is like above this ballpark.
 int PlayState::GetCloudCoverMask()
 {
-    int ballpark = fn_80075E7C(mPitcher->mScene->mUnk6F8->mBallpark->mUnk24);
-    return CloudCoverToMask(ballpark, mPitcher->mScene->mUnk6F8->mBallpark->mTimeOfDay);
+    int ballpark = fn_80075E7C(mPitcher->mScene->mUnk6F8->mInfo->mStadium);
+    return CloudCoverToMask(ballpark, mPitcher->mScene->mUnk6F8->mInfo->mTimeOfDay);
 }
 
 // The recording of the batter's name, the same as GetBatterName.
@@ -687,7 +687,7 @@ int PlayState::GetContactMask()
 // a pitcher and by a player who is no pitcher have different lines.
 int PlayState::GetBatterStrengthsMask()
 {
-    const cSceneUnk6F8* game = mPitcher->mScene->mUnk6F8;
+    const cGameSetup* game = mPitcher->mScene->mUnk6F8;
     int level = game->mRoster->GetTeam(mBatter->mInt708)->mRecord.mLevel;
     int hand = mPitcher->IsRightHanded();
     int contactRating = mBatter->GetBatterRating(LRATTRIB_CONTACT, hand);
@@ -826,7 +826,7 @@ int PlayState::GetPitcherSizeMask()
 // How many of the pitcher's pitches are rated above 80.
 int PlayState::GetGoodPitchCountMask()
 {
-    cSceneUnk6F8* game = mPitcher->mScene->mUnk6F8;
+    cGameSetup* game = mPitcher->mScene->mUnk6F8;
     int* pitches;
     int* ratings;
     int count = fn_800638F0(game, game->mRoster, mPitcher->mInt708,
@@ -959,7 +959,7 @@ int PlayState::GetPitcherControlMask()
 {
     int mask = 0;
     cScene* scene = mPitcher->mScene;
-    cSceneUnkUnkC* log = scene->mUnk6F8->mBallpark->mPitchLog;
+    cGameLog* log = scene->mUnk6F8->mInfo->mLog;
     int side = scene->GetPlayer(kSlotPitcher)->mInt708;
     int pitchCount = fn_8008838C(log, mPitcher->mInt704, side);
     if (mUnk2F8[side] > 1 && pitchCount > 20) {
@@ -1126,7 +1126,7 @@ int PlayState::GetBattingTeamName()
 // How many innings are left.
 int PlayState::GetInningsLeftMask()
 {
-    return InningsLeftToMask(mInning, mPitcher->mScene->mUnk6F8->mGameOptions->mInningLimit);
+    return InningsLeftToMask(mInning, mPitcher->mScene->mUnk6F8->mSettings->mInningLimit);
 }
 
 // The batter's walks of the season, when they have just reached a round number.
@@ -1184,8 +1184,8 @@ int PlayState::Unk8001F764()
 int PlayState::Unk8001F788()
 {
     int mask = 2;
-    cSceneUnk6F8* game = mPitcher->mScene->mUnk6F8;
-    int inningLimit = game->mGameOptions->mInningLimit;
+    cGameSetup* game = mPitcher->mScene->mUnk6F8;
+    int inningLimit = game->mSettings->mInningLimit;
     int runs = game->mRoster->GetTeam(mPitcher->mInt708)->GetRuns();
     int otherRuns = game->mRoster->GetTeam(mPitcher->mInt708 == 0)->GetRuns();
     int lateInning = (int)(inningLimit * 0.66f);
@@ -1233,7 +1233,7 @@ int PlayState::Unk8001F90C()
 // Four ballparks have a mask of their own.
 int PlayState::GetBallparkMask()
 {
-    int ballpark = mPitcher->mScene->mUnk6F8->mBallpark->mBallparkID;
+    int ballpark = mPitcher->mScene->mUnk6F8->mInfo->mBallparkID;
     int mask = 2;
     if (ballpark == 10 || ballpark == 25 || ballpark == 39 || ballpark == 30) {
         mask = 1;

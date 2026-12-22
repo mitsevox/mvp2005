@@ -113,7 +113,7 @@ extern "C" float fn_80087ABC(cGameSettings* options, int selector, int profile);
 // The option controls the blend between tuning endpoints. Without options use the midpoint.
 float cScene::GetTuningBlend(int selector)
 {
-    cGameSettings* options = mUnk6F8->mGameOptions;
+    cGameSettings* options = mUnk6F8->mSettings;
     if (!options)
         return 0.5f;
 
@@ -219,7 +219,7 @@ cPlayer* cScene::GetLineupPlayer(int side, int index)
         return 0;
 }
 
-extern "C" int fn_800A8898(cSceneUnk6F8* setup);
+extern "C" int fn_800A8898(cGameSetup* setup);
 
 // Finds the live player for a saved roster ID, with the team lookup's first-slot fallback.
 cPlayer* cScene::GetPlayerByID(int side, int playerID)
@@ -241,7 +241,7 @@ cPlayer* cScene::GetPlayerByID(int side, int playerID)
 // Wraps the batting order after a plate appearance and clears the pitch count.
 void cScene::AdvanceBattingOrder()
 {
-    cSceneUnk6F8* setup = mUnk6F8;
+    cGameSetup* setup = mUnk6F8;
     int side = fn_800A8898(setup);
     cInGameTeam& team = setup->mRoster->mTeams[side];
     team.mLineup.mOrder.Step();
@@ -370,7 +370,7 @@ cBallActor* cScene::GetSelectedBall()
 // Scenarios keep their bullpen pairing when play would otherwise reset it.
 bool cScene::IsScenarioMode()
 {
-    const cGameSettings* options = mUnk6F8->mGameOptions;
+    const cGameSettings* options = mUnk6F8->mSettings;
     return options && options->mGameMode == GAMEMODE_SCENARIOMODE;
 }
 
