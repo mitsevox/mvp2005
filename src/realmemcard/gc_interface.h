@@ -185,8 +185,8 @@ enum MessageOption {
     kOptionManageCard = 0x10, // Only while the game starts: leaves for the console's own card screen.
     kOptionDelete = 0x20,
     kOptionFormat = 0x40,
-    kOptionNo = 0x80,
-    kOptionYes = 0x100,
+    kOptionYes = 0x80,
+    kOptionNo = 0x100,
     kOptionOK = 0x200
 };
 
@@ -198,8 +198,8 @@ enum MessageText {
     kTextFormat = 7,
     kTextDelete = 8,
     kTextUnk9 = 9, // Goes with kOptionUnk8, which no dialog offers.
-    kTextNo = 10,
-    kTextYes = 11,
+    kTextYes = 10,
+    kTextNo = 11,
     kTextOK = 12,
     kTextNoCard = 13,
     kTextWrongDevice = 14,
@@ -377,7 +377,9 @@ public:
 protected:
     CardID mCard;
     TaskResult mResult; // How the request ended.
-    bool mWantsReply; // Set for a request from the game. One that the worker makes itself gets no reply.
+    // Whether the game takes part. Set for its own requests, and for the space check when the game starts,
+    // which asks the game about each save.
+    bool mWantsReply;
 };
 
 // In progress. Adds the state shared by the card menu's TRC requests.

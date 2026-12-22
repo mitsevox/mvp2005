@@ -6,7 +6,12 @@
 
 namespace Realmc {
 
-static unsigned short sTextBuffers[5][1024];
+enum {
+    kTextBuffers = 5, // A dialog with four buttons needs all of them.
+    kTextLength = 1024
+};
+
+static unsigned short sTextBuffers[kTextBuffers][kTextLength];
 static int sNextTextBuffer = 0;
 char* (*Locale::gLocaleCallback)(int) = 0;
 
@@ -16,8 +21,9 @@ void Locale::SetLocaleGetStrCallback(char* (*callback)(int)) {
 }
 
 // The game's text for a message with its values filled in: %1 stands for the first value, %2 for the
-// second and so on, and the format names the type of each one. The text is in one of five buffers
-// used in turn, so a dialog can hold the texts of its message and its buttons at the same time.
+// second and so on, and the format names the type of each one. Quote marks in the game's text are left
+// out. The result is in one of five buffers used in turn, so a dialog can hold the texts of its message
+// and its buttons at the same time.
 unsigned short* Locale::GetString(int id, char* format, ...) {
     va_list args;
     int length = format ? strlen(format) : 0;
@@ -95,7 +101,7 @@ unsigned short* Locale::GetString(int id, char* format, ...) {
     } while (*text++);
     *out = 0;
 
-    sNextTextBuffer = (sNextTextBuffer + 1) % 5;
+    sNextTextBuffer = (sNextTextBuffer + 1) % kTextBuffers;
     return sTextBuffers[index];
 }
 

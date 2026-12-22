@@ -10,6 +10,10 @@ extern const unsigned short lbl_806EEA5C[2];
 
 namespace Realmc {
 
+enum {
+    kCardTries = 5 // How many times the slots are searched before the player is told that no card is there.
+};
+
 // Starts the game's card work: gets a card ready, then checks that the game's saves fit on it.
 void GCInterface::UpdateTaskTrcStartGame() {
     if (!gMessageWait.IsDone()) {
@@ -20,6 +24,7 @@ void GCInterface::UpdateTaskTrcStartGame() {
         CARDSetFastMode(TRUE);
         gTaskTrcStartGame.mMounted = false;
         gTaskTrcStartGame.SetState(kStateMount);
+        // Start the mount during the same update.
     case kStateMount:
         switch (gTaskTrcStartGame.mStep) {
         case kStateStart:
@@ -88,6 +93,7 @@ void GCInterface::UpdateTaskTrcCardExists() {
     case kStateStart:
         gTaskTrcCardExists.mMounted = false;
         gTaskTrcCardExists.SetState(kStateMount);
+        // Start the mount during the same update.
     case kStateMount:
         gTaskTrcCardExists.SetState(kStateMountCardDone);
         gTaskTrcMountCard.Setup(gTaskTrcCardExists.mCard, gTaskTrcCardExists.mTaskID);
@@ -101,6 +107,7 @@ void GCInterface::UpdateTaskTrcCardExists() {
         }
         gTaskTrcCardExists.mResult = gTaskTrcMountCard.mResult;
         gTaskTrcCardExists.SetState(kStateReply);
+        // Reply during the same update.
     case kStateReply:
         if (gTaskTrcCardExists.mMounted) {
             mpDriver->Unmount(gTaskTrcCardExists.mCard);
@@ -120,6 +127,7 @@ void GCInterface::UpdateTaskTrcGetCardInfo() {
     case kStateStart:
         gTaskTrcGetCardInfo.mMounted = false;
         gTaskTrcGetCardInfo.SetState(kStateMount);
+        // Start the mount during the same update.
     case kStateMount:
         gTaskTrcGetCardInfo.SetState(kStateMountCardDone);
         gTaskTrcMountCard.Setup(gTaskTrcGetCardInfo.mCard, gTaskTrcGetCardInfo.mTaskID);
@@ -135,12 +143,14 @@ void GCInterface::UpdateTaskTrcGetCardInfo() {
         gTaskTrcGetCardInfo.mMounted = true;
         gTaskTrcGetCardInfo.mResult = gTaskTrcMountCard.mResult;
         gTaskTrcGetCardInfo.SetState(kStateGetCardInfo);
+        // Read the free space during the same update.
     case kStateGetCardInfo:
         if (mpDriver->GetFreeCardSpace(gTaskTrcGetCardInfo.mCard, &gTaskTrcGetCardInfo.mCardInfo.mFreeBlocks,
                                        &gTaskTrcGetCardInfo.mCardInfo.mFreeFiles) == CardReady) {
             gTaskTrcGetCardInfo.mResult = kTaskSuccess;
         }
         gTaskTrcGetCardInfo.SetState(kStateReply);
+        // Reply during the same update.
     case kStateReply:
         if (gTaskTrcGetCardInfo.mMounted) {
             mpDriver->Unmount(gTaskTrcGetCardInfo.mCard);
@@ -164,6 +174,7 @@ void GCInterface::UpdateTaskTrcLoadFile() {
     case kStateStart:
         gTaskTrcLoadFile.mMounted = false;
         gTaskTrcLoadFile.SetState(kStateMount);
+        // Start the mount during the same update.
     case kStateMount:
         switch (gTaskTrcLoadFile.mStep) {
         case kStateStart:
@@ -214,9 +225,10 @@ void GCInterface::UpdateTaskTrcLoadFile() {
                                    &file)) {
         case CardReady:
             gReply.SetTaskID(kReplyOpen);
-            gReply.mTaskResult = kTaskSuccess;
+            gReply.mTaskResult = kTaskSuccess; // The branch for a good file sets it again.
             gTaskTrcLoadFile.mOpenFile = file;
             gTaskTrcLoadFile.mFileOpen = true;
+            // Meant for a size that cannot be read. GetFileSize has no such value: it returns the stored size.
             if (mpDriver->GetFileSize(file) == 0xFFFFFFFF) {
                 gTaskTrcLoadFile.mResult = kTaskFileDamaged;
                 gTaskTrcLoadFile.SetState(kStateLoadFailed);
@@ -469,6 +481,7 @@ void GCInterface::UpdateTaskTrcSaveFile() {
     case kStateStart:
         gTaskTrcSaveFile.mMounted = false;
         gTaskTrcSaveFile.SetState(kStateMount);
+        // Start the mount during the same update.
     case kStateMount:
         switch (gTaskTrcSaveFile.mStep) {
         case kStateStart:
@@ -535,7 +548,7 @@ void GCInterface::UpdateTaskTrcSaveFile() {
         }
         switch (gTaskTrcSaveFile.mStep) {
         case kStateStart:
-            gReply.LC_SetMessage(kTextAskOverwrite, kOptionNo | kOptionYes, gTaskTrcSaveFile.mTaskID,
+            gReply.LC_SetMessage(kTextAskOverwrite, kOptionYes | kOptionNo, gTaskTrcSaveFile.mTaskID,
                                  gTaskTrcSaveFile.mFileInfo.mGameTitle, gTaskTrcSaveFile.mFileInfo.mTypeText,
                                  gTaskTrcSaveFile.mFileInfo.mNameText, gTaskTrcSaveFile.mCard.mChannel);
             gUserMessage = kUserMessageNone;
@@ -543,11 +556,12 @@ void GCInterface::UpdateTaskTrcSaveFile() {
             break;
         case kStateOverwriteAnswer:
             if (gUserMessage != kUserMessageNone) {
-                switch (ConvertUmsgToOption(gUserMessage, kOptionNo | kOptionYes, gTaskTrcSaveFile.mTaskID)) {
-                case kOptionYes:
+                switch (ConvertUmsgToOption(gUserMessage, kOptionYes | kOptionNo, gTaskTrcSaveFile.mTaskID)) {
+                // The two answers arrive swapped (see LC_SetOptions), so this is the player's Yes.
+                case kOptionNo:
                     gTaskTrcSaveFile.SetState(kStateSaveNotice);
                     break;
-                case kOptionNo:
+                case kOptionYes:
                     gTaskTrcSaveFile.mResult = kTaskCancelled;
                     gTaskTrcSaveFile.SetState(kStateFinish);
                     break;
@@ -737,6 +751,7 @@ void GCInterface::UpdateTaskTrcDeleteFile() {
     case kStateStart:
         gTaskTrcDeleteFile.mMounted = false;
         gTaskTrcDeleteFile.SetState(kStateMount);
+        // Start the mount during the same update.
     case kStateMount:
         switch (gTaskTrcDeleteFile.mStep) {
         case kStateStart:
@@ -914,6 +929,7 @@ void GCInterface::UpdateTaskTrcListFiles() {
         gTaskTrcListFiles.mMounted = false;
         gTaskTrcListFiles.mResult = kTaskPending;
         gTaskTrcListFiles.SetState(kStateMount);
+        // Start the mount during the same update.
     case kStateMount:
         switch (gTaskTrcListFiles.mStep) {
         case kStateStart:
@@ -1040,7 +1056,7 @@ void GCInterface::UpdateTaskTrcMountCard() {
         break;
     case kStateFormatDone:
         if (gMessageWait.IsDone()) {
-            gMessageWait.mWaiting = false;
+            gMessageWait.mWaiting = false; // IsDone has already cleared it.
             switch (gTaskTrcMountCard.mFormatResult) {
             case CardReady:
                 gTaskTrcMountCard.mOption = kOptionNone;
@@ -1113,6 +1129,7 @@ void GCInterface::UpdateTaskTrcMountCard() {
             mpDriver->Unmount(gTaskTrcMountCard.mCard);
             gTaskTrcMountCard.mMounted = false;
         }
+        // The result is worked out here from the last answer. What the states above stored is not used.
         switch (gTaskTrcMountCard.mOption) {
         case kOptionNone:
             if (gTaskTrcMountCard.mCardRemoved) {
@@ -1153,14 +1170,14 @@ void GCInterface::UpdateTaskTrcMountCard() {
 void GCInterface::UpdateTaskTrcMountCardOperation() {
     switch (gTaskTrcMountCardOperation.mState) {
     case kStateStart: {
-        unsigned int lastSlot = gTaskTrcMountCardOperation.mCard.mChannel;
-        unsigned int firstSlot = lastSlot;
+        unsigned int firstSlot = gTaskTrcMountCardOperation.mCard.mChannel;
+        unsigned int lastSlot = firstSlot;
         if (gTaskTrcMountCardOperation.mAskingTask == kTaskTrcStartGame &&
             gTaskTrcStartGame.mStartGameInfo.mSearchSlots) {
             firstSlot = 0;
             lastSlot = 1;
         }
-        for (int i = 0; i < 5 && !gTaskTrcMountCardOperation.mFoundCard; ++i) {
+        for (int i = 0; i < kCardTries && !gTaskTrcMountCardOperation.mFoundCard; ++i) {
             CardID card;
             for (card.mChannel = firstSlot;
                  card.mChannel <= lastSlot && !gTaskTrcMountCardOperation.mFoundCard; ++card.mChannel) {
@@ -1248,6 +1265,8 @@ void GCInterface::UpdateTaskTrcMountCardOperation() {
         if (gUserMessage == kUserMessageNone) {
             if (mpDriver->CardExists(gTaskTrcMountCardOperation.mCard) == CardNotPresent) {
                 if (gTaskTrcMountCardOperation.mMounted) {
+                    // EA's bug: this is the start request's card, not this request's own. A card in the
+                    // other slot stays mounted.
                     mpDriver->Unmount(gTaskTrcStartGame.mCard);
                     gTaskTrcMountCardOperation.mMounted = false;
                 }
@@ -1271,6 +1290,7 @@ void GCInterface::UpdateTaskTrcMountCardOperation() {
         }
         if (gTaskTrcMountCardOperation.mOption == kOptionRetry) {
             if (gTaskTrcMountCardOperation.mMounted) {
+                // The start request's card again, with the same effect.
                 mpDriver->Unmount(gTaskTrcStartGame.mCard);
                 gTaskTrcMountCardOperation.mMounted = false;
             }
@@ -1316,6 +1336,7 @@ void GCInterface::UpdateTaskTrcCheckSpace() {
         mpDriver->DeleteFile(gTaskTrcCheckSpace.mCard, &gTaskTrcCheckSpace.mFileInfo);
         gTaskTrcCheckSpace.mFileInfo.mName = name;
         gTaskTrcCheckSpace.SetState(kStateGetFreeSpace);
+        // Read the free space during the same update.
     }
     case kStateGetFreeSpace:
         if (mpDriver->GetFreeCardSpace(gTaskTrcCheckSpace.mCard, &gTaskTrcCheckSpace.mFreeBlocks,
@@ -1325,8 +1346,9 @@ void GCInterface::UpdateTaskTrcCheckSpace() {
             break;
         }
         gTaskTrcCheckSpace.SetState(kStateFindFirst);
+        // Start the search during the same update.
     case kStateFindFirst:
-        gTaskTrcCheckSpace.mOption = kOptionNo;
+        gTaskTrcCheckSpace.mOption = kOptionYes; // Never tested: an answer or the check below replaces it.
         gTaskTrcCheckSpace.mFoundFile =
             Find(gTaskTrcCheckSpace.mCard, gTaskTrcCheckSpace.mFileInfo.mName, true);
         if (gTaskTrcCheckSpace.mFoundFile->mTaskResult == kTaskNoFile) {
@@ -1355,11 +1377,11 @@ void GCInterface::UpdateTaskTrcCheckSpace() {
         }
         break;
     case kStateFoundFileAnswer:
-        // The question is whether the save stays as it is. The room of one that does not can be used.
+        // The question is whether the save will be replaced. The room of one that will be can be used.
         if (gUserMessage != kUserMessageNone) {
             gTaskTrcCheckSpace.mOption =
-                ConvertUmsgToOption(gUserMessage, kOptionNo | kOptionYes, gTaskTrcCheckSpace.mAskingTask);
-            if (gTaskTrcCheckSpace.mOption == kOptionNo) {
+                ConvertUmsgToOption(gUserMessage, kOptionYes | kOptionNo, gTaskTrcCheckSpace.mAskingTask);
+            if (gTaskTrcCheckSpace.mOption == kOptionYes) {
                 gTaskTrcCheckSpace.SetState(kStateCountOurFile);
             } else {
                 gTaskTrcCheckSpace.SetState(kStateFindNext);
@@ -1452,6 +1474,7 @@ void GCInterface::UpdateTaskTrcCheckSpace() {
         gTaskTrcCheckSpace.mOption = ConvertUmsgToOption(
             gUserMessage, kOptionRetry | kOptionContinue | kOptionManageCard, gTaskTrcCheckSpace.mAskingTask);
         gTaskTrcCheckSpace.SetState(kStateFinish);
+        // End the check during the same update.
     case kStateFinish:
         switch (gTaskTrcCheckSpace.mOption) {
         case kOptionNone:
@@ -1506,11 +1529,13 @@ void GCMessage::LC_SetOptions(int options, int taskID, char* format) {
     if (options & kOptionFormat) {
         optionIDs[count++] = kTextFormat;
     }
-    if (options & kOptionYes) {
-        optionIDs[count++] = kTextYes;
-    }
+    // No goes in front of Yes here, but ConvertUmsgToOption takes the buttons in the order of the bits. So
+    // each of the two buttons gives the other one's answer, and the question that uses them allows for it.
     if (options & kOptionNo) {
         optionIDs[count++] = kTextNo;
+    }
+    if (options & kOptionYes) {
+        optionIDs[count++] = kTextYes;
     }
     if (options & kOptionOK) {
         optionIDs[count++] = kTextOK;
