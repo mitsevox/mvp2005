@@ -31,12 +31,12 @@ public:
     // How many runs the side is ahead, negative when it trails. 3 is the side at bat and 4 the
     // side in the field.
     int GetLead(int side);
+    // Whether the batter that GetOpposingBatter finds bats left-handed today.
+    int IsOpposingBatterLeftHanded(int side);
 
 protected:
     // Gets the other team's batter. Selector 2 always gets the live batter.
     cPlayer* GetOpposingBatter(int side);
-    // Whether that batter bats left-handed today.
-    int IsOpposingBatterLeftHanded(int side);
     // Whether the batter is in a spot to bunt the runners over. Leaving either player out asks
     // about the live batter and the one after.
     int GetBuntOutlook(cPlayer* batter, cPlayer* next);
