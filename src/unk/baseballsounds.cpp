@@ -1855,7 +1855,7 @@ void BaseballSounds::SaveThirdStrike()
 // Tells of a strikeout.
 void BaseballSounds::SayStrikeout()
 {
-    int strikeouts = mState.mBatter->Unk80253F0C(5, 2, 0);
+    int strikeouts = mState.mBatter->Unk80253F0C(BATTING_STRIKEOUTS, ALL_STAT_SPLITS, STATS_THIS_GAME);
     if (mCrowd) {
         if (mState.mUnk40C) {
             mCrowd->PlaySwingingStrikeout(mState.mBattingSide, mState.mOuts, GetGameState(), GetCrowdSituation());
@@ -3808,7 +3808,7 @@ void BaseballSounds::SayLineupChanges()
         Say(0x6A, mScenes[0]->GetLastFrameTime());
         if (mPlayerIn->mInt460 == POSITION_PITCHER) {
             int starter = mScenes[0]->mBackend->mGame.mState->GetTeam(mPlayerOut->mInt708)->mPitchersUsed[0].mPlayerID;
-            int runs = mPlayerOut->Unk80253DF4(5, 0);
+            int runs = mPlayerOut->Unk80253DF4(PITCHING_RUNS, STATS_THIS_GAME);
             if (starter == mPlayerOut->mInt704) {
                 mAmbience->PlayStarterRemoved(runs);
             } else {
