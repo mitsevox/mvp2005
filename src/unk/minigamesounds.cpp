@@ -90,7 +90,7 @@ DerbySounds::DerbySounds(int mode) : SceneSounds(mode)
 // Stops the music and the crowd.
 DerbySounds::~DerbySounds()
 {
-    SongPlayer::Get()->Stop(0);
+    SongPlayer::Get()->Stop(SONG_SOURCE_STREAM);
     CrowdSounds::Get()->StopNoise(true);
     for (int i = 0; i < NUM_SOUND_SCENES; ++i) {
         if (mScenes[i]) {
@@ -143,7 +143,7 @@ void DerbySounds::StartLater(int scene)
 void DerbySounds::Start(int cue)
 {
     if (!mStarted) {
-        StreamPlayer::Get()->Unk8005C250(AUDIOMODE_SPLITSCREENDERBY);
+        StreamPlayer::Get()->ReopenStreams(AUDIOMODE_SPLITSCREENDERBY);
         float intensity = 0.45f;
         if (mScenes[0]) {
             intensity = mScenes[0]->mUnk700->mEmotions.CalculateBaseIntensity();
@@ -155,7 +155,7 @@ void DerbySounds::Start(int cue)
         CrowdSounds::Get()->StartNoise(AUDIOMODE_SPLITSCREENDERBY);
         CrowdSounds::Get()->RaiseIntensity(intensity);
         mStarted = true;
-        SongPlayer::Get()->Play(0);
+        SongPlayer::Get()->Play(SONG_SOURCE_STREAM);
         mMusicOn = true;
     }
 }
@@ -501,7 +501,7 @@ void DerbySounds::StartGame()
     if ((mGames & 1) == 0 && mStarted == true) {
         mUnk12C = 0;
         if (mGames == 0) {
-            SongPlayer::Get()->Play(2);
+            SongPlayer::Get()->Play(SONG_SOURCE_UNK2);
         }
         CrowdSounds::Get()->Reload(AUDIOMODE_SPLITSCREENDERBY);
     }
@@ -625,7 +625,7 @@ BattingSounds::~BattingSounds()
             mScenes[i] = 0;
         }
     }
-    SongPlayer::Get()->Stop(0);
+    SongPlayer::Get()->Stop(SONG_SOURCE_STREAM);
     SoundBankManager::Get()->StopEvent(SOUND_ambience, mAmbienceSlot, 0, 0, 0, 0);
     SoundBankManager::Get()->StopEvent(mPropSounds[0], mPropSlots[0], 0, 0, 0, 0);
     SoundBankManager::Get()->StopEvent(mPropSounds[1], mPropSlots[1], 0, 0, 0, 0);
@@ -683,7 +683,7 @@ void BattingSounds::Start(int cue)
             intensity = mScenes[0]->mUnk700->mEmotions.CalculateBaseIntensity();
         }
         mStarted = true;
-        SongPlayer::Get()->Play(0);
+        SongPlayer::Get()->Play(SONG_SOURCE_STREAM);
         mMusicOn = true;
         mAmbienceSlot = SoundBankManager::Get()->Play(SOUND_ambience, 0, 0, 0, 0);
         mPropSounds[0] = SOUND_lawnmower1;
@@ -1094,7 +1094,7 @@ void BattingSounds::StartGame()
 {
     if ((mGames & 1) == 0 && mStarted == true) {
         if (mGames == 0) {
-            SongPlayer::Get()->Play(0);
+            SongPlayer::Get()->Play(SONG_SOURCE_STREAM);
         }
         mUnk12C = 0;
     }
@@ -1161,7 +1161,7 @@ PitchingSounds::PitchingSounds(int mode) : SceneSounds(mode)
 // Stops the music and the noise of the crowd.
 PitchingSounds::~PitchingSounds()
 {
-    SongPlayer::Get()->Stop(0);
+    SongPlayer::Get()->Stop(SONG_SOURCE_STREAM);
     if (mAmbienceSlot != -1) {
         SoundBankManager::Get()->StopEvent(SOUND_crowd_ambience_pitchmini, mAmbienceSlot, 0, 0, 0, 0);
     }
@@ -1222,7 +1222,7 @@ void PitchingSounds::Start(int cue)
         if (mAmbienceSlot == -1) {
             mAmbienceSlot = SoundBankManager::Get()->Play(SOUND_crowd_ambience_pitchmini, 0, 0, 0, 0);
         }
-        SongPlayer::Get()->Play(0);
+        SongPlayer::Get()->Play(SONG_SOURCE_STREAM);
         mMusicOn = true;
     }
 }
@@ -1373,7 +1373,7 @@ void PitchingSounds::Update()
 void PitchingSounds::StartGame()
 {
     if ((mGames & 1) == 0 && mStarted == true && mGames == 0) {
-        SongPlayer::Get()->Play(0);
+        SongPlayer::Get()->Play(SONG_SOURCE_STREAM);
     }
     for (int i = 0; i < NUM_SOUND_CUES; ++i) {
         mCues[i].mTicks = 0;
@@ -1405,7 +1405,7 @@ FieldingSounds::FieldingSounds(int mode) : SceneSounds(mode)
 // Stops the music and the noise of the crowd.
 FieldingSounds::~FieldingSounds()
 {
-    SongPlayer::Get()->Stop(0);
+    SongPlayer::Get()->Stop(SONG_SOURCE_STREAM);
     if (mAmbienceSlot != -1) {
         SoundBankManager::Get()->StopEvent(SOUND_crowd_ambience_pitchmini, mAmbienceSlot, 0, 0, 0, 0);
     }
@@ -1466,7 +1466,7 @@ void FieldingSounds::Start(int cue)
         if (mAmbienceSlot == -1) {
             mAmbienceSlot = SoundBankManager::Get()->Play(SOUND_crowd_ambience_pitchmini, 0, 0, 0, 0);
         }
-        SongPlayer::Get()->Play(0);
+        SongPlayer::Get()->Play(SONG_SOURCE_STREAM);
         mMusicOn = true;
     }
 }
@@ -1540,14 +1540,14 @@ void FieldingSounds::Update()
 {
     if (mReady == true) {
         if (mMusicOn && IsControllerControlActive(0, 0x107)) {
-            SongPlayer::Get()->PlayNext(0);
+            SongPlayer::Get()->PlayNext(SONG_SOURCE_STREAM);
         }
         if (IsControllerControlActive(0, 0x108)) {
             if (!mButtonHeld) {
                 if (mMusicOn == true) {
-                    SongPlayer::Get()->Stop(0);
+                    SongPlayer::Get()->Stop(SONG_SOURCE_STREAM);
                 } else {
-                    SongPlayer::Get()->Play(0);
+                    SongPlayer::Get()->Play(SONG_SOURCE_STREAM);
                 }
                 mMusicOn ^= true;
                 mButtonHeld = true;
@@ -1577,7 +1577,7 @@ void FieldingSounds::Update()
 void FieldingSounds::StartGame()
 {
     if ((mGames & 1) == 0 && mStarted == true && mGames == 0) {
-        SongPlayer::Get()->Play(0);
+        SongPlayer::Get()->Play(SONG_SOURCE_STREAM);
     }
     for (int i = 0; i < NUM_SOUND_CUES; ++i) {
         mCues[i].mTicks = 0;

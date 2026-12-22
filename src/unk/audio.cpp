@@ -126,7 +126,7 @@ FrontendAudio::FrontendAudio()
     mSoundOff = false;
     mReactionKind = 0;
     gFrontendAudio = this;
-    mpMixer = cSndMixer::Find(gMixerNameHash);
+    mpMixer = cSndMixer::Find(kMixerNameHash);
     mMusicOff = false;
     mSoundOff = false;
 }
@@ -165,12 +165,12 @@ void FrontendAudio::Play(int sound)
         switch (sound) {
         case 0xB1:
             if (!mMusicOff) {
-                SongPlayer::Get()->Play(0);
+                SongPlayer::Get()->Play(SONG_SOURCE_STREAM);
             }
             break;
         case 0xB2:
             if (!mMusicOff) {
-                SongPlayer::Get()->Stop(0);
+                SongPlayer::Get()->Stop(SONG_SOURCE_STREAM);
             }
             break;
         case 0xA4:
@@ -292,7 +292,7 @@ void FrontendAudio::PlayCrowdReaction(int reaction, int parm, int force)
 // Each bit of the mask allows one song.
 void FrontendAudio::SetSongs(int mask)
 {
-    for (int i = 0; i < 9; i++) {
+    for (int i = 0; i < NUM_SONGS; i++) {
         SongPlayer::Get()->SetSongOn(i, (mask >> i) & 1 ? true : false);
     }
 }
@@ -431,7 +431,7 @@ int AudioSystem::EnterMode(int mode)
     mModes[mode].mState = ToAudioState(state);
     if (state >= AUDIO_STATE_PARTIAL) {
         mModes[mode].mUsers = 1;
-        cSndMixer::Find(gMixerNameHash)->Apply();
+        cSndMixer::Find(kMixerNameHash)->Apply();
     }
     MEM_validateclasses();
     return state;

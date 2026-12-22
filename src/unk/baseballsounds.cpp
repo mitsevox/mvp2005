@@ -40,6 +40,15 @@ float fn_801C17EC(cBallActor* ball);
 
 extern int lbl_806204E4;
 
+// A spot on the mound, on the ground, in inches: 13 inches behind the one where the pitcher stands.
+static const COORD3 kMoundSpot = { 522.5f, 0.0f, 522.5f };
+
+// How far a ball on the ground has gone when it is past the mound, in feet.
+static const float kPastMoundDistance = Length(kMoundSpot) * (1.0f / 12.0f);
+
+// The record of cAmbientAudioMixer that the game uses.
+static const unsigned int kAmbientAudioNameHash = HashString("ambient", 0);
+
 // What a full game's listener does for each event.
 BaseballSounds::Handler BaseballSounds::sEvents[NUM_EVENT_HANDLERS] = {
     { ANIMEVENT_STARTSWING, &BaseballSounds::OnStartSwing },
@@ -267,7 +276,7 @@ BaseballSounds::BaseballSounds()
         mCrowd = (BaseballCrowd*)CrowdSounds::Get()->GetPlayer(AUDIOMODE_CREATE_BALLPARK);
     }
     mSavedBall = new ((cMemHeap*)0) SavedBall;
-    mAmbience = cAmbientAudioMixer::Find(gAmbientAudioNameHash);
+    mAmbience = cAmbientAudioMixer::Find(kAmbientAudioNameHash);
     mUnk6F8 = 0;
 }
 
@@ -277,7 +286,7 @@ BaseballSounds::~BaseballSounds()
     Commentary::Get()->Stop();
     StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_SPEECH, 300);
     StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_MUSIC, 300);
-    StreamPlayer::Get()->FadeOut(3, 300);
+    StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_AMBIENT, 300);
     CrowdSounds::Get()->StopNoise(true);
     mScenes[0] = 0;
     mBackend = 0;
@@ -672,7 +681,7 @@ void BaseballSounds::JudgeHit()
     if ((mState.mHitType == 0 || mState.mHitType == 1 || mState.mHitKind == HIT_WEAK_LINE_DRIVE)
         && mState.mFair == 1) {
         if (mState.mLandingArea == 5 && canSay) {
-            float time = FindBallTime(gPastMoundDistance);
+            float time = FindBallTime(kPastMoundDistance);
             AddCue(CUE_PAST_MOUND, (unsigned int)(time * 60.0f), 0);
             canSay = false;
         }
@@ -845,8 +854,8 @@ void BaseballSounds::OnCaught()
             mLastFielder = 0;
             mUnk710 = 0;
             if (kind == 5 && player->GetNearestBase(0) == 0) {
-                float batterDistance = FlatLength(Subtract(mState.mBatter->GetPosition(), gBasePoints[0])) * (1.0f / 12.0f);
-                float fielderDistance = FlatLength(Subtract(player->GetPosition(), gBasePoints[0])) * (1.0f / 12.0f);
+                float batterDistance = FlatLength(Subtract(mState.mBatter->GetPosition(), kBasePositions[0])) * (1.0f / 12.0f);
+                float fielderDistance = FlatLength(Subtract(player->GetPosition(), kBasePositions[0])) * (1.0f / 12.0f);
                 if (batterDistance <= 15.0f && fielderDistance <= 5.0f) {
                     AddCue(CUE_UNK31, 20, 0);
                 }
@@ -867,7 +876,7 @@ void BaseballSounds::OnCaught()
                 cFielderAI* fielderAI = mScenes[0]->mUnk700->mFielderAI;
                 float fieldTime;
                 float throwTime;
-                float runTime = mState.mBatter->GetRunTime(gBasePoints[0], 4, 8);
+                float runTime = mState.mBatter->GetRunTime(kBasePositions[0], 4, 8);
                 fielderAI->EstimateFieldingTimesAtBase(0, &fieldTime, &throwTime, -1);
                 mState.mUnk554 = fieldTime < runTime;
                 Say(SITUATION_CATCH, mScenes[0]->GetLastFrameTime());
@@ -1191,7 +1200,7 @@ void BaseballSounds::Start()
         if (mBackend->mConditions->mPark == PARK_OWNER) {
             mode = AUDIOMODE_CREATE_BALLPARK;
         }
-        StreamPlayer::Get()->Unk8005C250(mode);
+        StreamPlayer::Get()->ReopenStreams(mode);
         CrowdSounds::Get()->Reload(mode);
         CrowdSounds::Get()->SetIntensity(mEmotions->CalculateBaseIntensity(), false);
         CrowdSounds::Get()->RaiseIntensity(mEmotions->CalculateBaseIntensity());
@@ -1258,7 +1267,7 @@ void BaseballSounds::OnRunnerOut()
     float distance = 1000.0f;
     if (mState.mPlayOuts[out].mBase != -1) {
         distance = FlatLength(Subtract(mState.mPlayOuts[out].mRunner->GetPosition(),
-                                       gBasePoints[mState.mPlayOuts[out].mBase])) * (1.0f / 12.0f);
+                                       kBasePositions[mState.mPlayOuts[out].mBase])) * (1.0f / 12.0f);
     }
     if (mUnk724 == mState.mPlayOuts[out].mRunner) {
         mDetails.mFlag = 1;
@@ -1304,7 +1313,7 @@ void BaseballSounds::OnRunnerOut()
         mDetails.mOut.mUnk04 = 0;
         if (mState.mPlayOuts[out].mBase != -1) {
             float runnerDistance = Length(Subtract(mState.mPlayOuts[out].mRunner->GetPosition(),
-                                                       gBasePoints[mState.mPlayOuts[out].mBase])) * (1.0f / 12.0f);
+                                                       kBasePositions[mState.mPlayOuts[out].mBase])) * (1.0f / 12.0f);
             if (runnerDistance > 5.0f) {
                 mState.mPlayOuts[out].mBase = -1;
             }
@@ -2440,7 +2449,7 @@ void BaseballSounds::OnRunnerReachedBase()
             Say(SITUATION_COLLISION_END, 1.0f);
         }
         int poseState = ball->mPoseState;
-        float distance = FlatLength(Subtract(ball->GetPosition(), gBasePoints[base])) * (1.0f / 12.0f);
+        float distance = FlatLength(Subtract(ball->GetPosition(), kBasePositions[base])) * (1.0f / 12.0f);
         if (poseState == 1) {
             if (distance <= mTuning->GetHeldBallSafeDist() && !mState.mUnk400) {
                 mState.mRunners[i].mUnkC = 1;
@@ -2450,7 +2459,7 @@ void BaseballSounds::OnRunnerReachedBase()
             bool thrown = ball->mAction == 3;
             if (thrown == true && ball->mReceiver) {
                 float receiverDistance =
-                    FlatLength(Subtract(ball->mReceiver->GetPosition(), gBasePoints[base])) *
+                    FlatLength(Subtract(ball->mReceiver->GetPosition(), kBasePositions[base])) *
                     (1.0f / 12.0f);
                 if (receiverDistance <= mTuning->GetHeldBallSafeDist() && distance <= mTuning->GetInAinBallSafeDist()) {
                     mState.mRunners[i].mUnkC = 1;
@@ -2568,7 +2577,7 @@ void BaseballSounds::CheckBallThrough()
     cBallActor* ball = mScenes[0]->mBall;
     COORD3 position = ball->GetPosition();
     if (ball->mAction == 1 && !mUnkF0 && ball->mPoseState != 1 && !mUnkF8) {
-        float distance = FlatLength(Subtract(gMoundSpot, position)) * (1.0f / 12.0f);
+        float distance = FlatLength(Subtract(kMoundSpot, position)) * (1.0f / 12.0f);
         if (position.x > 0.0f && position.z > 0.0f && distance > mTuning->GetInField()) {
             if (mCrowd) {
                 mCrowd->PlayLandFair(mState.mBattingSide, GetCrowdDepth(1), GetCrowdSituation());
@@ -3138,7 +3147,7 @@ void BaseballSounds::OnScriptStart()
     if (reason >= REPLAY_FULL_HIT && reason <= REPLAY_SACRIFICE_FLY) {
         cPresentationView* view = event->mView;
         if (view == mScenes[0]->GetLayer(1) && !mScenes[0]->mBackend->IsGameOver()) {
-            Commentary::Get()->GetSpeechDB()->RecordReplay(reason, &mState);
+            Commentary::Get()->GetSpeechDB()->RecordReplay((ReplayReason)reason, &mState);
         }
         return;
     }
@@ -3871,7 +3880,7 @@ void BaseballSounds::SayPastMound()
     COORD3 position = ball->GetPosition();
     if (ball->mAction == 1 && !mUnkF0 && ball->mPoseState != 1) {
         float distance = Length(position) * (1.0f / 12.0f);
-        if (position.x > 0.0f && position.z > 0.0f && distance > gPastMoundDistance) {
+        if (position.x > 0.0f && position.z > 0.0f && distance > kPastMoundDistance) {
             Say(SITUATION_HIT, mScenes[0]->GetLastFrameTime());
         }
     }
@@ -4100,8 +4109,8 @@ void BaseballSounds::ResetPlay()
     mUnk724 = 0;
     mState.mOfferKind = OFFER_NONE;
     mState.mHitDistance = 0.0f;
-    mState.mLanding = gBasePoints[BASE_HOME];
-    mState.mCatchPoint = gBasePoints[BASE_HOME];
+    mState.mLanding = kBasePositions[BASE_HOME];
+    mState.mCatchPoint = kBasePositions[BASE_HOME];
     mState.mFlightTicks = 0;
     mState.mHitKind = -1;
     mState.mHitType = -1;
@@ -4195,7 +4204,7 @@ void BaseballSounds::Reset()
     ResetHalfInning();
     StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_SPEECH, 300);
     StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_MUSIC, 300);
-    StreamPlayer::Get()->FadeOut(3, 300);
+    StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_AMBIENT, 300);
     mUnk704 = 0;
 }
 
@@ -4272,12 +4281,12 @@ int BaseballSounds::IsBallAtBase(cPlayer* runner, int base)
     if (ball->mPoseState >= 3 && ball->mPoseState <= 5) {
         if (ball->mAction == 3 && ball->mReceiver) {
             float distance =
-                FlatLength(Subtract(ball->mReceiver->GetPosition(), gBasePoints[base])) *
+                FlatLength(Subtract(ball->mReceiver->GetPosition(), kBasePositions[base])) *
                 (1.0f / 12.0f);
             result = distance <= limit;
         }
     } else if (ball->mPoseState == 1) {
-        float distance = FlatLength(Subtract(ball->GetPosition(), gBasePoints[base])) * (1.0f / 12.0f);
+        float distance = FlatLength(Subtract(ball->GetPosition(), kBasePositions[base])) * (1.0f / 12.0f);
         if (distance <= limit && !mState.mUnk400) {
             result = 1;
         }
