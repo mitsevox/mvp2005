@@ -24,15 +24,13 @@ void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimat
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_80267B74(cRunnerFieldContext* context);
 void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* time);
-void fn_8035E604(cRunnerBaseCache* cache);
-void fn_8035E704(cRunnerCommands* commands, int slot);
 extern const COORD3 lbl_805DBA34;
-extern COORD3 lbl_8068CDB4;
-extern COORD3 lbl_8068CDC0;
-extern COORD3 lbl_8068CDCC;
-extern COORD3 lbl_8068CDD8;
-extern COORD3 lbl_8068CDF0;
-extern COORD3 lbl_8068CE14;
+extern const COORD3 lbl_8068CDB4;
+extern const COORD3 lbl_8068CDC0;
+extern const COORD3 lbl_8068CDCC;
+extern const COORD3 lbl_8068CDD8;
+extern const COORD3 lbl_8068CDF0;
+extern const COORD3 lbl_8068CE14;
 }
 
 // Uses the runner's target base when the action has no explicit base.
@@ -92,9 +90,7 @@ extern "C" cPlayerAction* NoRunnerCommandAction(cScene*, cPlayer*, cRunnerComman
 extern "C" cPlayerAction* CreateRunnerActionWithKey10(cScene*, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(1);
-    action->mKind = 2;
-    fn_8027C728(action);
-    fn_80287DB8((cActionGoalUnk2*)action->mPayload, 10);
+    fn_80287DB8(action->StartStand(), 10);
     command->mUnk34 = 0;
     return action;
 }
@@ -104,9 +100,7 @@ extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cScene*, cPlayer* runn
                                                           cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(1);
-    action->mKind = 2;
-    fn_8027C728(action);
-    ConfigureRunnerBaseDirection((cActionGoalUnk2*)action->mPayload, runner);
+    ConfigureRunnerBaseDirection(action->StartStand(), runner);
     command->mUnk34 = 2;
     return action;
 }
@@ -118,9 +112,7 @@ extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cScene*, cPlayer* 
     cPlayerAction* action = 0;
     if (runner->mActions && !IsAnimationCode3_4_7Or16(runner, 0)) {
         action = runner->TakePooledActions(1);
-        action->mKind = 2;
-        fn_8027C728(action);
-        ConfigureRunnerBaseDirection((cActionGoalUnk2*)action->mPayload, runner);
+        ConfigureRunnerBaseDirection(action->StartStand(), runner);
         command->mUnk34 = 2;
     }
     return action;
@@ -151,7 +143,7 @@ void cRunnerAIPrivate::Reset() {
     mInjuries.Reset();
     mBases.Reset();
     mCommands.Reset(this);
-    fn_8035E604(&mBaseCache);
+    mBaseCache.Clear();
     mRunAssignments.Clear();
     mLeadTuning.ClearValues(-1);
 
@@ -181,8 +173,8 @@ void cRunnerAIPrivate::AddCurrentBatter() {
     cPlayer* batter = mScene->GetCurrentBatter();
     batter->RefreshRunRates();
     if ((mRunnerCount == 0 || mRunners[0] != batter) && !mScene->mBall->Unk8018AD20()) {
-        if (fn_8035E8CC(&mCommands, 9))
-            fn_8035E704(&mCommands, batter->mSlot);
+        if (mCommands.Get(9))
+            mCommands.Clear(batter->mSlot);
 
         batter->Unk80242E28(1.0f);
         for (int i = mRunnerCount; i > 0; --i) {
@@ -198,7 +190,7 @@ void cRunnerAIPrivate::AddCurrentBatter() {
 
 // Starts all four cache entries at their unassigned base.
 cRunnerBaseCache::cRunnerBaseCache() {
-    fn_8035E604(this);
+    Clear();
 }
 
 // Saves the new command state. The diagnostic source location has no retail side effects.
@@ -209,7 +201,7 @@ void cRunnerCommand::SetState(int state, const char*, int) {
 // Completes the lead action and updates the recorded command except for the hold style.
 void cRunnerAIPrivate::CompleteLeadCommand(cPlayer* runner, int style) {
     mRunAssignments.CompleteLead(runner, style);
-    cRunnerCommand* command = fn_8035E8CC(&mCommands, runner->mSlot);
+    cRunnerCommand* command = mCommands.Get(runner->mSlot);
     if (style == 2) {
 #line 786 "/mvp2004/source/common/ai/runner/runneraiprivate.cpp"
         command->SetState(9, __FILE__, __LINE__);
@@ -224,14 +216,14 @@ void cRunnerAIPrivate::ResetActiveRunnerCommands() {
     for (int slot = 9; slot <= 12; ++slot) {
         cPlayer* runner = mScene->GetPlayer(slot);
         if (runner) {
-            cRunnerCommand* command = fn_8035E8CC(&mCommands, slot);
+            cRunnerCommand* command = mCommands.Get(slot);
             if (command->mState != 6)
-                fn_8035E704(&mCommands, slot);
+                mCommands.Clear(slot);
             else
                 mRunAssignments.SetState(runner, 6);
         }
     }
-    fn_8035E604(&mBaseCache);
+    mBaseCache.Clear();
 }
 
 cBaseSnapshot::cBaseSnapshot(cScene* scene, cRunnerAIPrivate* owner) {
@@ -419,7 +411,7 @@ void cRunnerAIPrivate::ResetRunnersOnBase() {
 // Restores each occupied base from the batting club's recorded runners.
 void cRunnerAIPrivate::RestoreRunnersFromRoster() {
     for (int base = 0; base < 3; ++base) {
-        int rosterIndex = fn_80081CF8(mScene->mUnk6F8->mRoster, base)->mRosterIndex;
+        int rosterIndex = mScene->mUnk6F8->mRoster->GetBaseRunner((FieldBase)base)->mRosterIndex;
         if (rosterIndex == 0xFF)
             continue;
         int side = 0;
@@ -474,7 +466,7 @@ void cRunnerAIPrivate::Unk8026587C() {}
 
 // Clears the runner's command and places them at the base for their field slot.
 void cRunnerAIPrivate::RestoreRunnerToBase(cPlayer* runner) {
-    fn_8035E704(&mCommands, runner->mSlot);
+    mCommands.Clear(runner->mSlot);
     cPlayerPart58C& movement = *runner;
     int base = RunnerSlotToBase(runner->mSlot);
     movement.mInt30 = base;
@@ -674,6 +666,16 @@ void cSteals::RecordBreak(cPlayer* runner) {
     mRecords[runner->mSlot - 9].mRunner = runner;
 }
 
+// Tells the scene, once per pitch, that the runner is trying to steal.
+void cSteals::NotifyBreak(cPlayer* runner) {
+    int i = runner->mSlot - 9;
+    if (!mRecords[i].mNotified) {
+        cStealAttemptEvent event(runner, runner->cPlayerPart58C::mInt30);
+        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        mRecords[i].mNotified = 1;
+    }
+}
+
 // Whether a baserunner whose model has a pose has broken to steal.
 bool cSteals::IsStealInProgress(cPlayer* runner) {
     if (!runner || runner->mModelNoPose || runner->mSlot == 9)
@@ -784,7 +786,7 @@ void cRunAssignments::Clear() {
         mRunners[i].mStartLeadSteps = 0;
     }
     mUnk0 = 0;
-    mUnk4 = 0;
+    mPickoffs = 0;
     mUnk8 = 0;
 }
 
@@ -827,6 +829,33 @@ void cRunAssignments::CompleteLead(cPlayer* runner, int style) {
         SetState(runner, 2);
         Log(i, "Completing LEADSTYLE_RETREAT");
     }
+}
+
+// Gives the runner a new state. From no state or a finished lead, a first step off the base or a
+// step back towards it also goes to the scene as a lead-off event. Returns whether it did.
+bool cRunAssignments::SetState(cPlayer* runner, int state) {
+    bool posted = false;
+    cRunnerLeadoffEvent event;
+    int i = runner->mSlot - 9;
+    int current = GetState(runner);
+    if (current == 2 || current == 3 || current == 0) {
+        if (state == 7 && mRunners[i].mLeadSteps <= 1) {
+            Log(i, "SetState RUNASSIGNMENT_LEADOFFADV");
+            event.Set(runner, 0);
+            posted = true;
+        } else if (state == 8 && mRunners[i].mLeadSteps > 0) {
+            Log(i, "SetState RUNASSIGNMENT_LEADOFFRET");
+            event.Set(runner, 1);
+            posted = true;
+        }
+    } else {
+        mRunners[i].mState = state;
+    }
+    if (posted) {
+        mRunners[i].mState = state;
+        fn_8037893C(&runner->mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    }
+    return posted;
 }
 
 int cRunAssignments::GetState(cPlayer* runner) {
@@ -1287,4 +1316,57 @@ void cRunnerAIPrivate::SetFoulOrEndPlayPhase(int phase) {
         SetPhase(RUNPHASE_ENDPLAY);
     }
     mInjuries.SetPhase(phase);
+}
+
+// No base chosen for any runner.
+inline void cRunnerBaseCache::Clear() {
+    for (int i = 0; i < 4; ++i) {
+        mBase[i] = -1;
+        mUnk10[i] = 0;
+    }
+}
+
+// The base chosen for a runner, or -1.
+inline int cRunnerBaseCache::GetBase(cPlayer* runner) {
+    return GetBase(runner->mSlot);
+}
+
+inline int cRunnerBaseCache::GetBase(int slot) {
+    return mBase[slot - 9];
+}
+
+inline void cRunnerBaseCache::SetBase(cPlayer* runner, int base) {
+    SetBase(runner->mSlot, base);
+}
+
+inline void cRunnerBaseCache::SetUnk10(int slot, int value) {
+    mUnk10[slot - 9] = value;
+}
+
+inline int cRunnerBaseCache::GetUnk10(int slot) {
+    return mUnk10[slot - 9];
+}
+
+// Chooses a base for the runner in slot. Pulling the runners behind back to it is switched off.
+inline void cRunnerBaseCache::SetBase(int slot, int base) {
+    int runner = slot - 9;
+    int hold = 0;
+    mUnk10[runner] = hold;
+    mBase[runner] = base;
+    for (int i = 0; i < runner; ++i) {
+        if (mBase[i] > mBase[runner] && hold)
+            mBase[i] = mBase[runner];
+    }
+}
+
+// Empties the command of the runner in slot.
+inline void cRunnerCommands::Clear(int slot) {
+    Get(slot)->Clear();
+}
+
+// The command of the runner in slot, or 0 when slot is not a runner's.
+inline cRunnerCommand* cRunnerCommands::Get(int slot) {
+    if (slot >= 9 && slot <= 12)
+        return &mRecords[slot - 9];
+    return 0;
 }
