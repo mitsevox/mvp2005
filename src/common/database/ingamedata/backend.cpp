@@ -4,6 +4,7 @@
 
 #include "common/ai/scenes/scene.h"
 #include "common/database/ownerfinances.h"
+#include "common/database/season.h"
 #include "gc/exception/gameloop.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
@@ -244,7 +245,7 @@ void cBackend::SaveToSeason()
     SaveInjuries();
     AgeInjuries();
     if (IsSeasonAllStarGame() == 1) {
-        cSeasonAwards* awards = cSeason::Get()->mAwards;
+        cSeasonAwards* awards = cSeason::Get()->GetAwards();
         fn_8053FCC4(awards, AWARD_ALL_STAR_GAME, fn_8053EB90(awards, AWARD_ALL_STAR_GAME));
     } else {
         int levels[NUM_TEAM_SIDES];

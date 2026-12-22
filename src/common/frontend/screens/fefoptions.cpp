@@ -2,6 +2,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/femovieplayer.h"
@@ -13,9 +14,6 @@
 #include "common/frontend/feutil.h"
 
 #include <string.h>
-
-// Whether the time for trades and signings is over.
-extern "C" int fn_800A4EA4(cSeason* season);
 
 // Always 1.
 extern "C" int fn_800E4FDC(void);
@@ -46,7 +44,7 @@ void cFEFOptions::OnEnter() {
         Get("SPRINGROSTERS", true)->SetVisible(false);
         Get("TRANSACTIONS", true)->SetVisible(true);
         text->SetTextId(4520);
-        if (lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && fn_800A4EA4(cSeason::Get())) {
+        if (lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && cSeason::Get()->IsTradeDeadlineOver()) {
             mCell->SetCellEnabled(0, 0, false);
             mCell->SetCellEnabled(1, 0, false);
             mCell->SetCellEnabled(2, 0, false);

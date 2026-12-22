@@ -5,15 +5,15 @@ class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class DatabaseNodeTreeOwner;
 class DatabaseEmailInbox;
+class cTeamRivals;
 class cOwnerFinances;
 class cOwnerStadium;
 union DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
-class cTeamRivals;
 class cHashTable;
 class cGameSettings;
 struct DatabaseStoredRow;
-struct DatabaseStoredRowPayload;
+class cHighScores;
 struct DatabaseStoredRows;
 struct DatabaseLabelRows;
 struct DatabaseLinkRow;
@@ -473,7 +473,7 @@ public:
     void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
     void SetRowLabel(unsigned int row, const unsigned short* text);
     DatabaseStoredRow* GetRow(unsigned int row) const;
-    DatabaseStoredRowPayload* GetStoredRowPayload(int row) const;
+    cHighScores* GetStoredRowPayload(int row) const;
     void SetRowWord(unsigned int row, int field, unsigned int value);
     unsigned int GetRowColumn(unsigned int row, int field) const;
     unsigned int GetRowWord(unsigned int row, int field) const;
@@ -665,7 +665,6 @@ public:
     DatabasePairedRowArray* GetPairedRows(int array) { return mPairedRows[array]; }
     cTeamRivals* GetTeamRivals() { return mTeamRivals; }
 
-private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
     unsigned int CountTable1Rows() const;
@@ -679,6 +678,7 @@ private:
     unsigned int GetTable3RowKey(int row) const;
     unsigned int GetTable4RowKey(int row) const;
 
+private:
     char mUnknown000[4];                  // Unresolved word before the label store.
     DatabaseLabelRows* mLabelRows;        // 0x04
     DatabaseStoredRows* mRows;

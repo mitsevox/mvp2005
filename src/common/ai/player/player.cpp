@@ -43,6 +43,7 @@
 #include "common/geomlib/geomray.h"
 #include "common/geomlib/geomskeleton.h"
 #include "common/spline.h"
+#include "eagl/skeleton.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/basepositions.h"
@@ -1394,13 +1395,11 @@ extern signed char lbl_806EF9CA; // LFoot
 extern signed char lbl_806EF9CB; // RFoot
 extern signed char lbl_806EF9CC; // LowerSpine
 extern signed char lbl_806EF9CD; // Neck
-extern MATRIX4 EAGLAnimationBuffer[90];
+extern EAGL::Transform EAGLAnimationBuffer[90];
 
 extern "C" {
 void MATRIX4_mult(const MATRIX4* left, const MATRIX4* right, MATRIX4* result);
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
-void fn_803BB02C(EAGLAnim::Skeleton* skeleton, const float* pose, MATRIX4* matrices,
-                 const unsigned int* mask);
 }
 
 // Where the player's hands, feet and other parts of the body are in the ballpark. Any of the points
@@ -1433,8 +1432,8 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
         if (SceneSlot4())
             scale.m[0] = -scale.m[0];
         MATRIX4_mult(&scale, &place.m, &place.m);
-        const float* pose = mNodeAB8->GetPose();
-        fn_803BB02C(mNodeAB8->GetSkeleton(), pose, EAGLAnimationBuffer, 0);
+        float* pose = mNodeAB8->GetPose();
+        mNodeAB8->GetSkeleton()->PoseSQTToGlobal(pose, EAGLAnimationBuffer, 0);
         const signed char* nodes[8] = { &lbl_806EF9C6, &lbl_806EF9C9, &lbl_806EF9CA,
                                         &lbl_806EF9CB, &lbl_806EF9CC, &lbl_806EF9C5,
                                         &lbl_806EF9C4, &lbl_806EF9CD };
@@ -1446,7 +1445,7 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
             if (points[i] && !mInt97C[i]) {
                 MATRIX4 matrix;
                 MATRIX4 product;
-                MATRIX4_mult(&EAGLAnimationBuffer[node], &place.m, &product);
+                MATRIX4_mult(&EAGLAnimationBuffer[node].m, &place.m, &product);
                 v4copy(&m4row(matrix, 0), m4row(product, 0));
                 v4copy(&m4row(matrix, 1), m4row(product, 1));
                 v4copy(&m4row(matrix, 2), m4row(product, 2));
@@ -1511,14 +1510,14 @@ void cPlayer::PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place
         mirror.m[15] = 1.0f;
         MATRIX4_mult(&mirror, &world, &world);
     }
-    const float* pose = mNodeAB8->GetPose();
-    fn_803BB02C(mNodeAB8->GetSkeleton(), pose, EAGLAnimationBuffer, 0);
+    float* pose = mNodeAB8->GetPose();
+    mNodeAB8->GetSkeleton()->PoseSQTToGlobal(pose, EAGLAnimationBuffer, 0);
     cJointMatrix matrices[90];
     const int* joints = lbl_806E03EC;
     for (int i = 0; i < lbl_8061EAF4; i++) {
         int joint = joints[i];
         MATRIX4 product;
-        MATRIX4_mult(&EAGLAnimationBuffer[joint], &world, &product);
+        MATRIX4_mult(&EAGLAnimationBuffer[joint].m, &world, &product);
         v4copy(&m4row(matrices[joint].matrix, 0), v4normalized(m4row(product, 0)));
         v4copy(&m4row(matrices[joint].matrix, 1), v4normalized(m4row(product, 1)));
         v4copy(&m4row(matrices[joint].matrix, 2), v4normalized(m4row(product, 2)));

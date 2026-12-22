@@ -11,6 +11,7 @@
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/deleteandclear.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/feoptionrow.h"
@@ -119,7 +120,6 @@ void fn_802D7AC4(int port, int player);
 unsigned int fn_800734D4(cDatabaseTableManager* manager, unsigned int sections);
 void fn_80071F00();
 void fn_80071F48();
-void fn_800A59F0(cSeason* season);
 void fn_80072B98(cDatabaseTableManager* manager);
 void fn_80072B60(cDatabaseTableManager* manager);
 void REAL_addexit(void (*callback)());
@@ -128,7 +128,6 @@ void fn_80070E38();
 void fn_80070E80();
 void fn_8007295C(cDatabaseTableManager* manager);
 void fn_800766B8(cDatabaseTableManager* manager, int unk);
-void fn_800A152C();
 void fn_80322450();
 void fn_803224C8();
 void fn_80329988();
@@ -199,7 +198,7 @@ void CreateGameSystems()
     fn_8007295C(lbl_8061930C);
     fn_800766B8(lbl_8061930C, 0);
     fn_80070E38();
-    fn_800A152C();
+    cSeason::Create();
     gGameLoop = new ((cMemHeap*)0) cGameLoop;
     lbl_8061E978 = new ((cMemHeap*)0) cAssetManager;
     lbl_8061E978->MountFontArchive();
@@ -386,7 +385,7 @@ void RestoreMenuDatabase()
     fn_80071F00();
     DatabaseBufferReader reader;
     lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, kMenuSections, 0, reader);
-    fn_800A59F0(cSeason::Get());
+    cSeason::Get()->ResetCalendar();
     delete[] lbl_8061B9B4;
     lbl_8061B9B4 = 0;
 }

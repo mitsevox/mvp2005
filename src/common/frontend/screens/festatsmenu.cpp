@@ -1,6 +1,7 @@
 #include "common/frontend/screens/festatsmenu.h"
 
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -8,9 +9,6 @@
 #include "common/frontend/screens/feftopbar.h"
 
 #include <string.h>
-
-// Whether the playoffs are on.
-extern "C" int fn_800A2EB4(cSeason* season);
 
 // Starts with nothing looked up or chosen.
 cFEStatsMenu::cFEStatsMenu(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -35,7 +33,7 @@ void cFEStatsMenu::OnEnter() {
     Get("TOURNAMENT", true)->SetVisible(false);
     mFranchiseGrid = Get("FRANCHISE", true)->AsGridGroup();
     mFranchiseGrid->SetSkipsDisabled(true);
-    if (fn_800A2EB4(cSeason::Get()) == 1) {
+    if (cSeason::Get()->IsPlayoffs() == 1) {
         mFranchiseGrid->GetCell(4, 0)->Get("LEADERS", true)->AsTextButton()->SetTextId(14430);
     } else if (cSeason::Get()->IsSpringTraining()) {
         cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->FindScreen("FTOPBAR");

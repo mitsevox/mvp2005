@@ -2,6 +2,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/database/teamrecords.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"

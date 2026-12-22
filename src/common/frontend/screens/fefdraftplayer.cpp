@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefdraftplayer.h"
 
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -11,9 +12,6 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/ondemandmanager.h"
 #include "unk/audio.h"
-
-// Has the user draft a player. Returns 0, or the reason why that is not possible.
-extern "C" int fn_800A18E4(cSeason* season, int player);
 
 // Undoes the choice of a mode when the screens of a new season are left.
 extern "C" void fn_800E4B70(void);
@@ -253,7 +251,7 @@ int cFEFDraftPlayer::GetUnsignedPlayer(int row) {
 
 // Drafts the given player for the team, or says why that is not possible.
 void cFEFDraftPlayer::DraftPlayer(int player) {
-    int reason = fn_800A18E4(cSeason::Get(), player);
+    int reason = cSeason::Get()->DraftPlayer(player);
     if (reason) {
         int textId;
         switch (reason) {

@@ -1,15 +1,13 @@
 #include "common/frontend/screens/fefoffseasonmenu.h"
 
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
 
 #include <string.h>
-
-// Ends the season of the franchise and gets the clubs ready for the next one.
-extern "C" void fn_800A2030(cSeason* season, int);
 
 // Starts with nothing looked up or chosen.
 cFEFOffSeasonMenu::cFEFOffSeasonMenu(const char* name, bool visible, bool enabled, int x, int y,
@@ -94,7 +92,7 @@ void cFEFOffSeasonMenu::OnQuitAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        fn_800A2030(cSeason::Get(), 1);
+        cSeason::Get()->End(1);
         owner->SetUnk130(1);
         cFEManager::Get()->GoToNextScreen(owner);
         break;

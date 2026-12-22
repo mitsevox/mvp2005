@@ -166,13 +166,13 @@ public:
                float boost);
 
     // The practices, which put a few players on each club.
-    void SetupMatchup(unsigned int teamID, int hitterID, int pitcherID);
-    void SetupMatchup(unsigned int hitterTeamID, unsigned int pitcherTeamID, int hitterID,
-                      int pitcherID);
-    void SetupHitter(unsigned int teamID, int playerID);
+    void SetupMatchup(unsigned int teamID, int pitcherID, int hitterID);
+    void SetupMatchup(unsigned int pitcherTeamID, unsigned int hitterTeamID, int pitcherID,
+                      int hitterID);
+    void SetupPitcher(unsigned int teamID, int playerID);
     void SetupLineup(unsigned int teamID, unsigned int lineupType);
-    void Unk80081088(unsigned int hitterTeamID, unsigned int pitcherTeamID, int hitterID,
-                     int pitcherID);
+    void Unk80081088(unsigned int pitcherTeamID, unsigned int hitterTeamID, int pitcherID,
+                     int hitterID);
 
     void Substitute(TeamSide side, PlayerPosition position, unsigned char rosterIndex);
 
@@ -226,9 +226,10 @@ public:
         return !mState.mBattingSide;
     }
 
+    void ChooseFavorite();
+
 private:
     void LoadRecordHolders();
-    void ChooseFavorite();
 
 public:
     cInGameTeam mTeams[NUM_TEAM_SIDES];   // 0x0000
@@ -238,7 +239,7 @@ public:
     float mFavoriteOdds;                  // 0x1D44 1.0 without a favorite
     float mRatingBoost[NUM_TEAM_SIDES];   // 0x1D48 what the ratings were raised by, one club's gain
                                           //        being the other's loss
-    int mUnk1D50;                         // 0x1D50 unknown use: cleared by Reset
+    int mNextVisitor;                     // 0x1D50 number of the club that comes to this park next
     DatabaseRow28Index mBattingRecords;   // 0x1D54 rows: BattingRecord
     DatabaseRow28Index mPitchingRecords;  // 0x1D7C rows: PitchingRecord
 };

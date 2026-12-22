@@ -5,6 +5,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/database/season.h"
 #include "common/database/teamrecords.h"
 #include "common/frontend/fechoices.h"
 #include "common/frontend/fesettings.h"
@@ -295,7 +296,7 @@ bool cFECheckList::Check(const cFEScreenName&)
         if (mChecks & (1 << 6)) {
             cSeason* season = cSeason::Get();
             for (int team = 0; team < 4; ++team) {
-                if (season->mPoints->mTeams[team].mUnk4EC * (season->mPoints->mTeams[team].mUnk0 + 1))
+                if (season->GetPoints()->mTeams[team].mUnk4F0 * (season->GetPoints()->mTeams[team].mUnk004 + 1))
                     return false;
             }
         }

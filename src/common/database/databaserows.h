@@ -1,6 +1,7 @@
 #ifndef DATABASE_ROWS_H
 #define DATABASE_ROWS_H
 
+#include "common/database/highscores.h"
 #include "realcore/realmath.h"
 
 class cHashTable;
@@ -31,11 +32,6 @@ struct DatabaseStoredSectionWords {
     const void* mDispatchTable;
 };
 
-// In progress. The linked payload operations own these bytes.
-struct DatabaseStoredRowPayload {
-    unsigned int mUnknown[0x54C / sizeof(unsigned int)]; // Payload fields are unresolved here.
-};
-
 // In progress. Stored fields and section records use a fixed 0x6EC-byte stride.
 struct DatabaseStoredRow {
     unsigned short mLabel[9];
@@ -55,7 +51,7 @@ struct DatabaseStoredRow {
     int mBitWords[4];
     DatabaseStoredSectionText mTextEntries[6];
     DatabaseStoredSectionWords mWordEntries[4];
-    DatabaseStoredRowPayload mPayload;
+    cHighScores mPayload;
 };
 
 // In progress. Four fixed rows follow the header and precede the replacement selector.
@@ -175,7 +171,7 @@ unsigned int CountDatabaseStoredRowExtendedFlags(const DatabaseStoredRow* row);
 unsigned int CountDatabaseStoredRowTailFlags(const DatabaseStoredRow* row);
 void SetDatabaseStoredRowBit(DatabaseStoredRow* row, unsigned int bit);
 int TestDatabaseStoredRowBit(const DatabaseStoredRow* row, unsigned int bit);
-DatabaseStoredRowPayload* GetDatabaseStoredRowPayload(DatabaseStoredRow* row);
+cHighScores* GetDatabaseStoredRowPayload(DatabaseStoredRow* row);
 int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsigned short* text, unsigned int word);
 void CopyDatabaseLabelRowText(const DatabaseLabelRow* row, unsigned short* text, unsigned int capacity);
 void ClearDatabaseLabelRow(DatabaseLabelRow* row);
