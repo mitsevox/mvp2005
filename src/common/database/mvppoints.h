@@ -117,10 +117,6 @@ extern "C" {
 // The first starts a profile's points for this game, the second adds those of one goal.
 void fn_804EADC4(cSeasonPoints* points, int profile, int difficulty);
 void fn_804EADD4(cSeasonPoints* points, int profile, int goal, int value);
-// The profile that a controller plays with, or -1.
-int fn_8007DA34(const cDatabaseTableManager* manager, int controller);
-// The team whose ballpark a stadium is.
-int fn_80075F1C(int stadium, int isMinors, int isSpecial);
 int fn_8009DA60(cInGameTeam* team, int rosterIndex);
 int fn_8009DB0C(cInGameTeam* team, int rosterIndex);
 }
@@ -172,7 +168,7 @@ public:
         mOpponent.mController = mGame->mSettings->GetController(other);
         mPlayer.mIsComputer = mPlayer.mController == -1;
         mOpponent.mIsComputer = mOpponent.mController == -1;
-        mProfile = mPlayer.mController != -1 ? fn_8007DA34(mManager, mPlayer.mController) : -1;
+        mProfile = mPlayer.mController != -1 ? mManager->GetControllerProfile(mPlayer.mController) : -1;
         if (mPlayer.mController != -1 && cFESettings::Get()->IsFranchise() && mProfile == -1)
             mProfile = mManager->GetSelectedStoredRow();
         mInnings = mGame->mGame.GetState()->GetInning() + 1;
@@ -215,7 +211,7 @@ public:
         mPlayer.mIsComputer = mPlayer.mController == -1;
         mOpponent.mIsComputer = mOpponent.mController == -1;
         mProfile = mPlayer.mController == -1 ? mManager->GetSelectedStoredRow()
-                                             : fn_8007DA34(mManager, mPlayer.mController);
+                                             : mManager->GetControllerProfile(mPlayer.mController);
         mIsFullLength = !mGame->mConditions->mShortGame;
     }
 };
@@ -239,7 +235,7 @@ public:
         mPlayer.mIsComputer = mPlayer.mController == -1;
         mOpponent.mIsComputer = mOpponent.mController == -1;
         mProfile = mPlayer.mController == -1 ? mManager->GetSelectedStoredRow()
-                                             : fn_8007DA34(mManager, mPlayer.mController);
+                                             : mManager->GetControllerProfile(mPlayer.mController);
         mIsFullLength = !mGame->mConditions->mShortGame;
     }
 };
@@ -279,7 +275,7 @@ public:
     virtual int IsDone()
     {
         return mGame->mOpponent.mTeam->mRecord.mKey == mTeamID
-               && mTeamID == HashTableKey(sTeamNames[fn_80075F1C(
+               && mTeamID == HashTableKey(sTeamNames[GetStadiumTeam(
                       mGame->mGame->mConditions->mStadium, 0, 0)]);
     }
 
@@ -292,9 +288,9 @@ public:
     cLevelGoal(cPointsGame* game, int goal, int level) : cPointsGoal(game, goal), mLevel(level) {}
     virtual int IsDone()
     {
-        int level = fn_80078A38(mGame->mManager, mGame->mPlayer.mTeam->mRecord.mKey);
+        int level = mGame->mManager->GetTeamLevel(mGame->mPlayer.mTeam->mRecord.mKey);
         return level == mLevel
-               && fn_80078A38(mGame->mManager, mGame->mOpponent.mTeam->mRecord.mKey) == mLevel;
+               && mGame->mManager->GetTeamLevel(mGame->mOpponent.mTeam->mRecord.mKey) == mLevel;
     }
 
     int mLevel;  // 0xC

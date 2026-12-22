@@ -78,6 +78,7 @@ cAttributeBoost gAttributeBoost;
 
 // Two zero points this file holds and does not read.
 #include "common/ai/general/zeropoints.h"
+#include "common/database/leagues.h"
 
 // The settings every player shares. The records hold nothing: the numbers are their classes' own.
 static cPlayerFieldingTuning sFieldingTuning;
@@ -322,7 +323,6 @@ enum eLeagueLevel {
     LEAGUELEVEL_A
 };
 
-extern "C" int fn_80084114(int league);
 
 // Sets the boosts for a new game: none for the majors and the same table for every minor league.
 void cAttributeBoost::StartGame(cTPScene* scene)
@@ -338,8 +338,8 @@ void cAttributeBoost::StartGame(cTPScene* scene)
         home = 0;
     if (away == 10)
         away = 0;
-    int homeLevel = fn_80084114(home);
-    int awayLevel = fn_80084114(away);
+    int homeLevel = GetLeagueLevel(home);
+    int awayLevel = GetLeagueLevel(away);
     eLeagueLevel homeBoost = CLAMP((eLeagueLevel)homeLevel, LEAGUELEVEL_MAJORS, LEAGUELEVEL_A);
     eLeagueLevel awayBoost = CLAMP((eLeagueLevel)awayLevel, LEAGUELEVEL_MAJORS, LEAGUELEVEL_A);
     mLevel = homeBoost > awayBoost ? awayBoost : homeBoost;

@@ -864,7 +864,7 @@ void cFEPlayerRow::OnSpin(int direction) {
         do {
             index = (index + step + count) % count;
             int playerID = team->mPlayers.mEntries[(unsigned char)index].mPlayerID;
-            if (fn_8007A270(lbl_8061930C, playerID)) {
+            if (lbl_8061930C->IsPitcher(playerID)) {
                 mPlayerID = playerID;
                 team->SetPitcher(playerID);
                 break;

@@ -51,13 +51,13 @@ void cFEMGRoundSum::KeepTotal() {
     switch (mSceneType) {
     case kSceneTypeBattingMinigame: {
         cBattingScores* scores = fn_800ABF3C(lbl_80619D10, GetSceneAt(0));
-        lbl_806192E0->mGames[0]->mGame.mUnkC = scores->mTotal;
+        lbl_806192E0->mGames[0]->mGame.mScore = scores->mTotal;
         break;
     }
     case kSceneTypePitchingMinigame: {
         cPitchingScores* scores = fn_800AEC80(fn_800AB5C8(lbl_80619D10));
         cBackend* backend = lbl_806192E0->mGames[0];
-        backend->mGame.mUnkC = fn_800B1FCC(scores);
+        backend->mGame.mScore = fn_800B1FCC(scores);
         break;
     }
     }

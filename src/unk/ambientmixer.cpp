@@ -423,7 +423,7 @@ void cAmbientAudioMixer::Start(cTPScene* scene)
     if (!mActive && scene) {
         mScene = scene;
         mTimeOfDay = scene->mBackend->mConditions->mTimeOfDay;
-        mBallparkTeam = gBallparkTeams[fn_80075E7C(scene->mBackend->mConditions->mStadium)];
+        mBallparkTeam = gBallparkTeams[GetStadiumBallpark(scene->mBackend->mConditions->mStadium)];
         mActive = true;
         ResetHeckleTimers();
         ResetVendorTimer();
@@ -1149,7 +1149,7 @@ void cAmbientAudioMixer::PlayVendor()
 {
     if (Commentary::Get()->IsReady() == true && HasBothPlayers() == true) {
         int roll = RollPercent();
-        if (fn_80075E7C(mScene->mBackend->mConditions->mStadium) == PARK_OWNER) {
+        if (GetStadiumBallpark(mScene->mBackend->mConditions->mStadium) == PARK_OWNER) {
             int count;
             const int* items = mScene->mBackend->mConditions->GetUnk44(&count);
             if (count > 0) {
@@ -1248,7 +1248,7 @@ void cAmbientAudioMixer::IntroduceBatter(int entry)
     }
     int position = mBatter->mInt460;
     if (!position
-        && !fn_80076644(0, mBatter->Get(PLAYERATTRIB_PRIMARY_POSITION),
+        && !CanPlayPosition(0, mBatter->Get(PLAYERATTRIB_PRIMARY_POSITION),
                         mBatter->Get(PLAYERATTRIB_SECONDARY_POSITION))) {
         position = -1;
     }

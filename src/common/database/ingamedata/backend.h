@@ -81,6 +81,7 @@ struct cInGameData {
     int GetWinningPitcherID() const { return mWinningPitcherID; }
     int GetLosingPitcherID() const { return mLosingPitcherID; }
     void SetWinningPitcherID(int playerID) { mWinningPitcherID = playerID; }
+    int GetScore() const { return mScore; }
     void SetPitchersOfRecord(int winnerID, int loserID)
     {
         mWinningPitcherID = winnerID;
@@ -90,7 +91,7 @@ struct cInGameData {
     cInGameState* mState;   // 0x0
     int mWinningPitcherID;  // 0x4 the pitcher to win if the lead holds
     int mLosingPitcherID;   // 0x8 and the one to lose
-    int mUnkC;              // 0xC unknown use: 0 for a new game
+    int mScore;             // 0xC the points of a minigame
 };
 
 // In progress: the members named mUnk are unknown.
@@ -223,15 +224,6 @@ public:
     int mGameOver;                 // 0x54
     int mGameStarted;              // 0x58
 };
-
-extern "C" {
-// Whether this is one of the two all-star clubs, "AL" and "NL".
-int fn_80075808(unsigned int teamID);
-// The split a batter's statistics go to against a pitcher.
-int fn_80076584(int throws, int bats);
-int fn_80075E7C(int stadium);
-float fn_8007824C(unsigned int playerID, cBackend* backend);
-}
 
 // The PlayerPosition of a position code in the database (gc/exception/exception_all.cpp).
 int DatabasePositionToFieldPosition(int code);

@@ -201,9 +201,9 @@ void cFEPSTeamSelect::ShowTeam() {
     mTeamKey = mLogo->GetTeam();
     int row = mBatters->GetRow();
     Get("BATTINGORDER", true)->AsGroup()->Get("LINEUPTL", true)->AsTextList()->SetIndex(mLineup);
-    unsigned int count = database->GetIndexedRowSectionMappingCapacity(mTeamKey, mLineup);
+    unsigned int count = database->CountBatters(mTeamKey, mLineup);
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = fn_8007DF5C(database, mTeamKey, mLineup, i);
+        unsigned int player = database->GetBatter(mTeamKey, mLineup, i);
         unsigned short name[40];
         FormatPlayerName(name, player, FENAME_INITIAL);
         mBatters->SetCellText(i + 1, 0, name, FEELEMENT_TEXT_BUTTON);
@@ -222,7 +222,7 @@ void cFEPSTeamSelect::ShowTeam() {
 // Shows the ratings of the batter that is selected.
 void cFEPSTeamSelect::ShowBatter() {
     unsigned int player =
-        fn_8007DF5C(lbl_8061930C, mTeamKey, mLineup, mBatters->GetRow() - mBatters->GetFirstRow());
+        lbl_8061930C->GetBatter(mTeamKey, mLineup, mBatters->GetRow() - mBatters->GetFirstRow());
     cFEGroup* group = Get("INFOGROUP", true)->AsGroup();
     ShowBatterRatings(group, player, GetHands(mLineup), 1);
     unsigned short name[100];

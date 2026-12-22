@@ -175,7 +175,6 @@ extern int lbl_8061EA70;
 extern const COORD2 lbl_8061EA78[4];
 extern const char lbl_8061EA98[1][5];
 
-extern "C" int fn_80075E7C(int stadium);
 extern "C" int fn_8030A838(const cViewVolume* view, const COORD3& min, const COORD3& max);
 extern "C" void fn_8030B63C(cSpriteBatch* sprites, EAGL::TAR* texture);
 extern "C" void fn_8030B6B8(cSpriteBatch* sprites, int clear);
@@ -1903,7 +1902,7 @@ cCameraFlashes::cCameraFlashes(cTPScene* scene)
 // Lets the spectators' cameras flash for a time. Only the ballparks of the thirty teams do it.
 void cCameraFlashes::Start(int amount, float duration)
 {
-    if (fn_80075E7C(lbl_8061E978->mStadium.GetStadium()) <= 29) {
+    if (GetStadiumBallpark(lbl_8061E978->mStadium.GetStadium()) <= 29) {
         mFlashesPerFrame = amount / 2;
         mDuration = duration;
         mPlayed = 0.0f;

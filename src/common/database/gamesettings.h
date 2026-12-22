@@ -12,6 +12,7 @@
 
 class cDatabaseTableManager;
 class cBackend;
+class cGameConditions;
 class cInGameState;
 
 // The kinds of game. The names are EA's (the choices of the transition records' SetGameMode).
@@ -230,14 +231,16 @@ public:
 // The games that can be on at once. The first is the only one but in the home run derby and the
 // pitcher showdown, where the second player's game is the other. In progress.
 struct cGameSettingsStore {
-    int mUnk0;
-    cBackend* mGames[2]; // 0x4
+    cGameSettingsStore();
+    virtual ~cGameSettingsStore();
+    // Makes the one store, and deletes it.
+    static void Create();
+    static void Destroy();
+
+    cGameConditions* mConditions; // 0x0 where the games are played
+    cBackend* mGames[2];          // 0x4
 };
 
 extern cGameSettingsStore* lbl_806192E0;
-
-// SetGameMode for the database's own settings, and their mode.
-extern "C" void fn_8007FDD4(cDatabaseTableManager* manager, int mode);
-extern "C" int fn_8007FDF8(cDatabaseTableManager* manager);
 
 #endif

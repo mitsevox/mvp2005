@@ -48,8 +48,8 @@ void cSubstitutionMgr::Init() {
 void cSubstitutionMgr::SetStarterRelief(cTPScene* scene) {
     if (cFESettings::Get()->IsPlayNow() == 1) {
         cInGameState* game = scene->GetRoster();
-        if (fn_80075808(game->mTeams[0].mRecord.mKey) == 1 ||
-            fn_80075808(game->mTeams[1].mRecord.mKey) == 1)
+        if (IsAllStarTeam(game->mTeams[0].mRecord.mKey) == 1 ||
+            IsAllStarTeam(game->mTeams[1].mRecord.mKey) == 1)
             gStarterRelief = kStartersAllowed;
         else
             gStarterRelief = kStartersEmergencyOnly;

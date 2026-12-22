@@ -70,7 +70,7 @@ int cBackend::IsAllStarGame() const
     int allStars = 1;
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         const cInGameTeam& team = mGame.GetState()->mTeams[side];
-        if (!fn_80075808(team.mRecord.mKey))
+        if (!IsAllStarTeam(team.mRecord.mKey))
             allStars = 0;
     }
     return allStars;
@@ -220,7 +220,7 @@ void cBackend::SaveToSeason()
     int homeRuns = mGame.GetState()->mTeams[TEAM_HOME].GetRuns();
     int awayRuns = mGame.GetState()->mTeams[TEAM_AWAY].GetRuns();
     // The schedule marks some of its games, whose wins and losses have columns of their own.
-    int marked = database->GetPairedRowHeaderFlag(mConditions->mSeasonGame, mConditions->mLevel);
+    int marked = database->GetGameMark(mConditions->mSeasonGame, mConditions->mLevel);
     int wins = marked ? 2 : 0;
     int losses = !marked ? 1 : 3;
     if (homeRuns > awayRuns) {
@@ -250,12 +250,12 @@ void cBackend::SaveToSeason()
     } else {
         int levels[NUM_TEAM_SIDES];
         int statLevels[NUM_TEAM_SIDES];
-        levels[TEAM_HOME] = fn_80078A38(database, homeID);
-        levels[TEAM_AWAY] = fn_80078A38(database, awayID);
-        statLevels[TEAM_HOME] = fn_80084014(levels[TEAM_HOME], 1);
-        statLevels[TEAM_AWAY] = fn_80084014(levels[TEAM_AWAY], 1);
+        levels[TEAM_HOME] = database->GetTeamLevel(homeID);
+        levels[TEAM_AWAY] = database->GetTeamLevel(awayID);
+        statLevels[TEAM_HOME] = GetLevelStatSet(levels[TEAM_HOME], 1);
+        statLevels[TEAM_AWAY] = GetLevelStatSet(levels[TEAM_AWAY], 1);
         cSeason* season = cSeason::Get();
-        short year = fn_80329FA0(database->GetPairedRowBoundaryKey()).year;
+        short year = fn_80329FA0(database->GetCurrentDay()).year;
         for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
             cInGameTeam& team = mGame.GetState()->mTeams[side];
             int teamID = team.mRecord.mKey;
@@ -263,9 +263,9 @@ void cBackend::SaveToSeason()
             unsigned int count = team.mRosterCount;
             for (unsigned char i = 0; i < count; ++i) {
                 int playerID = team.mPlayers.mEntries[i].mPlayerID;
-                int player = fn_8007A11C(database, playerID);
-                int pitcher = fn_8007A168(database, playerID);
-                bool isPitcher = fn_8007A270(database, playerID) && pitcher != -1;
+                int player = database->GetPlayerRow(playerID);
+                int pitcher = database->GetPitcherRow(playerID);
+                bool isPitcher = database->IsPitcher(playerID) && pitcher != -1;
                 bool savesBatting = levels[side] == 0;
                 bool savesPitching = levels[side] == 0 && isPitcher == true;
                 bool logsBatting = season->IsRegularSeason() == true && !isPitcher;
@@ -279,8 +279,8 @@ void cBackend::SaveToSeason()
                 if (team.GetPlayerStatus(i) == ROSTER_EJECTED) {
                     int days = GetSuspensionDays(playerID, teamID);
                     if (days > 0) {
-                        database->WriteAuxiliaryIntByRow(PLAYER_INJURY_DAYS, player, days);
-                        database->WriteAuxiliaryIntByRow(PLAYER_INJURY, player, INJURY_SUSPENDED);
+                        database->WriteAuxiliaryIntByRow(PLAYERATTRIB_INJURYDURATION, player, days);
+                        database->WriteAuxiliaryIntByRow(PLAYERATTRIB_INJURYTYPE, player, INJURY_SUSPENDED);
                     }
                 }
 
@@ -318,13 +318,13 @@ void cBackend::SaveToSeason()
                 // The season's batting and fielding.
                 if (savesBatting == true) {
                     for (stat = 0; stat < NUM_BATTING_STATS; ++stat) {
-                        int value = fn_80073914(database, stat, player, statLevel);
+                        int value = database->GetBattingStatByRow(stat, player, statLevel);
                         value += team.GetBattingStat(stat, i, STATS_THIS_GAME);
                         database->WriteAuxiliaryGroupIntByRow(stat, player, statLevel, value);
                     }
                     for (stat = 0; stat < NUM_BATTING_SPLIT_STATS; ++stat) {
                         for (split = 0; split < NUM_STAT_SPLITS; ++split) {
-                            int value = fn_80074428(database, stat, player, statLevel, split);
+                            int value = database->GetBattingSplitStatByRow(stat, player, statLevel, split);
                             value += team.GetBattingSplitStat(stat, i, split, STATS_THIS_GAME);
                             database->WriteAuxiliaryGroupSubindexIntByRow(stat, player, statLevel,
                                                                           split, value);
@@ -407,12 +407,12 @@ void cBackend::SaveToSeason()
                 // The season's pitching. Three outs make an inning.
                 if (savesPitching == true) {
                     for (stat = 0; stat < NUM_PITCHING_STATS; ++stat) {
-                        int before = fn_80074FC8(database, stat, pitcher, statLevel);
+                        int before = database->GetPitchingStatByRow(stat, pitcher, statLevel);
                         int game = team.GetPitchingStat(stat, i, STATS_THIS_GAME);
                         if (stat == PITCHING_OUTS && before + game > 2) {
                             int outs = before + game;
                             int innings =
-                                fn_80074FC8(database, PITCHING_INNINGS, pitcher, statLevel);
+                                database->GetPitchingStatByRow(PITCHING_INNINGS, pitcher, statLevel);
                             database->WriteExtendedGroupIntByRow(PITCHING_INNINGS, pitcher,
                                                                  statLevel, innings + outs / 3);
                             database->WriteExtendedGroupIntByRow(PITCHING_OUTS, pitcher, statLevel,
@@ -424,7 +424,7 @@ void cBackend::SaveToSeason()
                     }
                     for (stat = 0; stat < NUM_PITCHING_SPLIT_STATS; ++stat) {
                         for (split = 0; split < NUM_STAT_SPLITS; ++split) {
-                            int value = fn_80075684(database, stat, pitcher, statLevel, split);
+                            int value = database->GetPitchingSplitStatByRow(stat, pitcher, statLevel, split);
                             value += team.GetPitchingSplitStat(stat, i, split, STATS_THIS_GAME);
                             database->WriteExtendedGroupSubindexIntByRow(stat, pitcher, statLevel,
                                                                          split, value);
@@ -480,8 +480,8 @@ void cBackend::SaveToSeason()
                 }
                 if (isPitcher == true)
                     database->WriteExtendedIntByRow(
-                        PITCHER_ENERGY, pitcher,
-                        team.mPlayers.mPitcherRatings.ReadInt(PITCHER_ENERGY, i));
+                        PITCHATTRIB_CURRENT_STAMINA_NL, pitcher,
+                        team.mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_CURRENT_STAMINA_NL, i));
                 SaveFatigue(&team, i, player);
             }
         }
@@ -496,12 +496,12 @@ void cBackend::SaveInjuries()
         cInGameTeam& team = mGame.GetState()->mTeams[side];
         unsigned int count = team.mRosterCount;
         for (unsigned char i = 0; i < count; ++i) {
-            int injury = team.mPlayers.mPlayerRatings.ReadInt(PLAYER_INJURY, i);
-            int days = team.mPlayers.mPlayerRatings.ReadInt(PLAYER_INJURY_DAYS, i);
+            int injury = team.mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_INJURYTYPE, i);
+            int days = team.mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_INJURYDURATION, i);
             if (injury != 0 && injury != INJURY_SUSPENDED && days > 0) {
-                int row = fn_8007A11C(database, team.mPlayers.mEntries[i].mPlayerID);
-                database->WriteAuxiliaryIntByRow(PLAYER_INJURY, row, injury);
-                database->WriteAuxiliaryIntByRow(PLAYER_INJURY_DAYS, row, days);
+                int row = database->GetPlayerRow(team.mPlayers.mEntries[i].mPlayerID);
+                database->WriteAuxiliaryIntByRow(PLAYERATTRIB_INJURYTYPE, row, injury);
+                database->WriteAuxiliaryIntByRow(PLAYERATTRIB_INJURYDURATION, row, days);
             }
         }
     }
@@ -514,13 +514,13 @@ void cBackend::AgeInjuries()
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         cInGameTeam& team = mGame.GetState()->mTeams[side];
         unsigned int teamID = team.mRecord.mKey;
-        unsigned int count = database->GetIndexedRowWordCount(teamID);
+        unsigned int count = database->CountTeamPlayers(teamID);
         for (unsigned char i = 0; i < count; ++i) {
-            int row = fn_8007A11C(database, fn_8007F24C(database, teamID, i));
-            if (database->ReadAuxiliaryIntByRow(PLAYER_INJURY, row) == INJURY_SUSPENDED)
+            int row = database->GetPlayerRow(database->GetTeamPlayer(teamID, i));
+            if (database->ReadAuxiliaryIntByRow(PLAYERATTRIB_INJURYTYPE, row) == INJURY_SUSPENDED)
                 database->WriteAuxiliaryIntByRow(
-                    PLAYER_INJURY_DAYS, row,
-                    database->ReadAuxiliaryIntByRow(PLAYER_INJURY_DAYS, row) - 1);
+                    PLAYERATTRIB_INJURYDURATION, row,
+                    database->ReadAuxiliaryIntByRow(PLAYERATTRIB_INJURYDURATION, row) - 1);
         }
     }
 }
@@ -535,7 +535,7 @@ static const float kInningsLimits[NUM_LINEUP_POSITIONS][2] = {
 void cBackend::SaveFatigue(cInGameTeam* team, int rosterIndex, int row)
 {
     float durability = ReadNormalizedDatabaseField(&team->mPlayers.mPlayerRatings,
-                                                   PLAYER_DURABILITY, rosterIndex);
+                                                   PLAYERATTRIB_DURABILITY, rosterIndex);
     float scale = CLAMP((durability - 0.4f) / (0.99f - 0.4f), 0.0f, 1.0f);
     float fatigue = 0.0f;
     for (PlayerPosition position = POSITION_PITCHER; position < NUM_LINEUP_POSITIONS; ++position) {
@@ -548,9 +548,9 @@ void cBackend::SaveFatigue(cInGameTeam* team, int rosterIndex, int row)
         }
     }
     cDatabaseTableManager* database = lbl_8061930C;
-    float before = database->ReadAuxiliaryIntByRow(PLAYER_FATIGUE, row) * 0.0625f;
+    float before = database->ReadAuxiliaryIntByRow(PLAYERATTRIB_PLAYEDTODAY, row) * 0.0625f;
     float after = before + fatigue;
-    database->WriteAuxiliaryIntByRow(PLAYER_FATIGUE, row, int(after * 16.0f));
+    database->WriteAuxiliaryIntByRow(PLAYERATTRIB_PLAYEDTODAY, row, int(after * 16.0f));
 }
 
 // Whether the club at side may take its pitcher out. He has to face a batter first, unless he is
@@ -567,7 +567,7 @@ int cBackend::CanChangePitcher(int side)
         int battersFaced = team.GetPitchingSplitStat(PITCHING_BATTERS_FACED, pitcher,
                                                      ALL_STAT_SPLITS, STATS_THIS_GAME);
         cInGameState* state = mGame.GetState();
-        if (!fn_80076644(POSITION_PITCHER, primary, secondary) || battersFaced > 0
+        if (!CanPlayPosition(POSITION_PITCHER, primary, secondary) || battersFaced > 0
             || team.GetPlayerStatus(pitcher) == ROSTER_INJURED
             || team.GetPlayerStatus(pitcher) == ROSTER_EJECTED
             || (team.mPitchersUsedCount > 1 && state && state->GetBattingSide() == side))
@@ -635,7 +635,7 @@ void cBackend::ClearGameOver()
 // Hands a number and the scorekeeper to code that is still to be matched.
 float cBackend::Unk8006C038(int value)
 {
-    return fn_8007824C(value, this);
+    return GetPlayerOverall(value, this);
 }
 
 // Forgets the last plate appearance, and that the game has started or ended.
@@ -666,8 +666,8 @@ void cBackend::OnInjury(cInjuryEvent* event)
             days = minDays;
         int index = mGame.GetState()->mTeams[side].FindRosterIndex(playerID, 1);
         unsigned char row = index;
-        mGame.GetState()->mTeams[side].mPlayers.mPlayerRatings.WriteInt(PLAYER_INJURY, row, injury);
-        mGame.GetState()->mTeams[side].mPlayers.mPlayerRatings.WriteInt(PLAYER_INJURY_DAYS, row,
+        mGame.GetState()->mTeams[side].mPlayers.mPlayerRatings.WriteInt(PLAYERATTRIB_INJURYTYPE, row, injury);
+        mGame.GetState()->mTeams[side].mPlayers.mPlayerRatings.WriteInt(PLAYERATTRIB_INJURYDURATION, row,
                                                                        days);
         mGame.GetState()->mTeams[side].SetPlayerStatus(row, ROSTER_INJURED);
         --mGame.GetState()->mTeams[side].mInjuriesLeft;
@@ -704,7 +704,7 @@ void cBackend::OnRunnerOut(cRunnerOutEvent* event)
         unsigned char batter = batting.GetCurrentBatterIndex();
         int bats = batting.GetBattingHand(batter);
         int throws = fielding.GetThrowingHand(pitcher);
-        int battingSplit = fn_80076584(throws, bats);
+        int battingSplit = BatsRight(throws, bats);
         int pitchingSplit = bats == HAND_RIGHT;
         if (bats == HAND_BOTH)
             pitchingSplit = 1;
@@ -1042,7 +1042,7 @@ void cBackend::OnHitResult(cHitResultEvent* event)
     int bats = batting.GetBattingHand(batter);
     int throws = fielding.GetThrowingHand(pitcher);
     int battingSplit = throws == HAND_RIGHT;
-    int pitchingSplit = fn_80076584(throws, bats);
+    int pitchingSplit = BatsRight(throws, bats);
     if (hit != HIT_DOUBLE_PLAY)
         AddPlateAppearance();
     int result = PLAY_NONE;
@@ -1115,7 +1115,7 @@ void cBackend::OnWalk(cWalkEvent* event)
     int throws = fielding.GetThrowingHand(pitcher);
     int bats = batting.GetBattingHand(batter);
     int battingSplit = throws == HAND_RIGHT;
-    int pitchingSplit = fn_80076584(throws, bats);
+    int pitchingSplit = BatsRight(throws, bats);
     AddPlateAppearance();
     if (event->mHitByPitch == 1) {
         AddHitByPitch();
@@ -1277,7 +1277,7 @@ void cBackend::OnSacrificeHit(cSacrificeHitEvent* event)
     int throws = fielding.GetThrowingHand(pitcher);
     int bats = batting.GetBattingHand(batter);
     int battingSplit = throws == HAND_RIGHT;
-    int pitchingSplit = fn_80076584(throws, bats);
+    int pitchingSplit = BatsRight(throws, bats);
     switch (event->mKind) {
     case SACRIFICE_BUNT:
         batting.AddBattingSplitStat(BATTING_SACRIFICE_BUNTS, batter, battingSplit);
@@ -1329,7 +1329,7 @@ void cBackend::OnDroppedThirdStrike()
     unsigned char batter = batting.GetCurrentBatterIndex();
     int throws = fielding.GetThrowingHand(pitcher);
     int bats = batting.GetBattingHand(batter);
-    int battingSplit = fn_80076584(throws, bats);
+    int battingSplit = BatsRight(throws, bats);
     int pitchingSplit = bats == HAND_RIGHT;
     if (bats == HAND_BOTH)
         pitchingSplit = 1;
@@ -1485,7 +1485,7 @@ int cBackend::GetSuspensionDays(int playerID, int teamID)
         int group = 1;  // 0 for a starting pitcher
         cDatabaseTableManager* database = lbl_8061930C;
         for (; i < 5; ++i) {
-            if (database->GetIndexedRowSequenceWord(teamID, i) == playerID) {
+            if (database->GetStarter(teamID, i) == playerID) {
                 group = 0;
                 break;
             }
@@ -1537,7 +1537,7 @@ void cBackend::AddPlateAppearance()
         int throws = fielding.GetThrowingHand(pitcher);
         int bats = batting.GetBattingHand(batter);
         int battingSplit = throws == HAND_RIGHT;
-        int pitchingSplit = fn_80076584(throws, bats);
+        int pitchingSplit = BatsRight(throws, bats);
         batting.AddBattingSplitStat(BATTING_PLATE_APPEARANCES, batter, battingSplit);
         fielding.AddPitchingSplitStat(PITCHING_BATTERS_FACED, pitcher, pitchingSplit);
     }
@@ -1548,7 +1548,7 @@ inline void cInGameData::Reset()
 {
     mWinningPitcherID = 0;
     mLosingPitcherID = 0;
-    mUnkC = 0;
+    mScore = 0;
 }
 
 // Starts a new game with nobody to win or lose it.
@@ -1579,7 +1579,7 @@ cGameConditions::~cGameConditions()
 void cGameConditions::Reset()
 {
     mStadium = 9;
-    mPark = fn_80075E7C(mStadium);
+    mPark = GetStadiumBallpark(mStadium);
     mUnk30 = 10;
     mClimate = 0;
     mTimeOfDay = 0;
@@ -1604,7 +1604,7 @@ void cGameConditions::ClearLog()
 void cGameConditions::SetStadium(int stadium)
 {
     mStadium = stadium;
-    mPark = fn_80075E7C(stadium);
+    mPark = GetStadiumBallpark(stadium);
     mCapacity = 0;
     mUnk40 = 0;
     mUnk78 = 0;

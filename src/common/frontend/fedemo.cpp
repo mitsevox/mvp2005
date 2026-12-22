@@ -17,9 +17,6 @@
 #include <stdlib.h>
 
 const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
-// The stadium a team plays in, and the one that is the same place at a time of the day.
-extern "C" int fn_80075D80(int team);
-extern "C" int fn_80076058(int stadium, int timeOfDay);
 
 // Whether the front end shows how long the demonstration has gone on.
 extern int lbl_8061B88C;
@@ -229,7 +226,7 @@ int cFEDemo::PickUserStadium()
         return PickRandomStadium();
     unsigned int team = PickUserTeam(0);
     int timeOfDay = PickTimeOfDay();
-    return fn_80076058(fn_80075D80(cFESettings::FindTeam(team)), timeOfDay);
+    return GetStadium(GetTeamBallpark(cFESettings::FindTeam(team)), timeOfDay);
 }
 
 // The stadiums that can be picked when any will do: all but four.

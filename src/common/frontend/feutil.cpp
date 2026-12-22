@@ -9,7 +9,9 @@
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/database/leagues.h"
 #include "common/database/ownerstadium.h"
+#include "common/database/staff.h"
 #include "common/frontend/feelement.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
@@ -43,16 +45,9 @@ int fn_8055AEB4(DatabaseTeamRatings* ratings, unsigned int team);
 int fn_8055AF00(DatabaseTeamRatings* ratings, unsigned int team);
 const char* fn_800E5F38(int position);
 int fn_800E60E0(int hand);
-int fn_80075D80(int team);
-int fn_80083F6C(int league);
-int fn_80084114(int row);
 char* BIG_entryname(const void* header, int index, char* destination);
 void fn_800E5380(cFEGroup* group);
 void fn_800E633C(char* text);
-void fn_8007DA8C(cDatabaseTableManager* database, int slot, int row);
-float fn_800799D0(cDatabaseTableManager* database, int years);
-unsigned int fn_80077BC4(cDatabaseTableManager* database, unsigned int player);
-int fn_8008FE14(int role);
 float fn_805520E4(unsigned int player, float*, float*, float*, float*);
 }
 
@@ -447,8 +442,8 @@ const unsigned short* GetHandText(int hand)
 unsigned short* FormatBatsAndThrows(unsigned short* text, unsigned int player)
 {
     unsigned short format[20];
-    int bats = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYER_BATS, player);
-    int throws = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYER_THROWS, player);
+    int bats = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_BATS, player);
+    int throws = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, player);
     const unsigned short* batsText = GetHandText(bats);
     const unsigned short* throwsText = GetHandText(throws);
     USTR_frombytes(format, (const unsigned char*)"%s%s%s");
@@ -469,7 +464,7 @@ unsigned short* FormatPlayerName(unsigned short* text, cPlayer* player, int flag
         cInGameTeam* teams = 0;
         int side = NO_TEAM_SIDE;
         FindPlayerTeam(&teams, &side, id);
-        strcpy(position, fn_800E5F38(GetPlayerAttribute(teams, PLAYER_POSITION, side, id)));
+        strcpy(position, fn_800E5F38(GetPlayerAttribute(teams, PLAYERATTRIB_PRIMARY_POSITION, side, id)));
     }
     return FormatName(text, first, last, flags, player->mAppearance.mJerseyNumber, position);
 }
@@ -504,7 +499,7 @@ unsigned short* FormatPlayerName(unsigned short* text, unsigned int player, int 
     GetPlayerAttributeText(teams, PLAYER_LAST_NAME, side, player, last);
     char position[32] = { 0 };
     if (flags & FENAME_POSITION)
-        strcpy(position, fn_800E5F38(GetPlayerAttribute(teams, PLAYER_POSITION, side, player)));
+        strcpy(position, fn_800E5F38(GetPlayerAttribute(teams, PLAYERATTRIB_PRIMARY_POSITION, side, player)));
     return FormatName(text, first, last, flags,
                       GetPlayerAttribute(teams, PLAYERATTRIB_JERSEYNUM, side, player), position);
 }
@@ -993,8 +988,7 @@ static inline void FormatMillions(unsigned short* text, float amount)
 void FormatSalary(unsigned short* text, unsigned int player)
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    float salary = fn_800799D0(
-        database, database->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
+    float salary = database->GetSalary(database->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
     FormatMillions(text, salary);
 }
 
@@ -1092,9 +1086,9 @@ int GetShownPlayerAttribute(int attribute, unsigned int value)
 // The same for an attribute of a pitcher.
 int GetShownPitcherAttribute(int attribute, unsigned int value)
 {
-    if (attribute == PITCHER_PICKOFF || attribute == PITCHER_FASTBALL_MOVEMENT
-        || attribute == PITCHER_PITCH2_MOVEMENT || attribute == PITCHER_PITCH3_MOVEMENT
-        || attribute == PITCHER_PITCH4_MOVEMENT || attribute == PITCHER_PITCH5_MOVEMENT)
+    if (attribute == PITCHATTRIB_PICKOFF || attribute == PITCHATTRIB_FASTBALL_MOVEMENT
+        || attribute == PITCHATTRIB_PITCH2_MOVEMENT || attribute == PITCHATTRIB_PITCH3_MOVEMENT
+        || attribute == PITCHATTRIB_PITCH4_MOVEMENT || attribute == PITCHATTRIB_PITCH5_MOVEMENT)
         return value < 16 ? sRatingSteps[value] : 0;
     return value;
 }
@@ -1145,16 +1139,16 @@ void ShowPlayerRows(const unsigned int* players, const int* labels, int end, int
 
         int hand;
         if (arePitchers)
-            hand = GetPlayerAttribute(teams, PLAYER_THROWS, side, player);
+            hand = GetPlayerAttribute(teams, PLAYERATTRIB_THROWS, side, player);
         else
-            hand = GetPlayerAttribute(teams, PLAYER_BATS, side, player);
+            hand = GetPlayerAttribute(teams, PLAYERATTRIB_BATS, side, player);
         grid->SetCellText(row, cell++, lbl_8061977C->GetText(fn_800E60E0(hand)), FEELEMENT_TEXT);
 
         if (player == 0) {
             grid->GetCell(row, cell)->SetVisible(false);
         } else if (showFreshness && cFESettings::Get()->IsFranchise()) {
             grid->SetCellVisible(row, cell++, false);
-            sprintf(number, "%d%%", GetPlayerAttribute(teams, PLAYER_FRESHNESS, side, player));
+            sprintf(number, "%d%%", GetPlayerAttribute(teams, PLAYERATTRIB_ENERGYLEVEL, side, player));
             grid->SetCellText(row, cell, number, FEELEMENT_TEXT_BUTTON);
         } else {
             rating = GetOverallRating(GetPlayerOverallValue(teams, player));
@@ -1284,7 +1278,7 @@ void ShowBatterRatings(cFEGroup* group, unsigned int player, int hands, int show
         ShowFace(group, player);
     cFEElement* element = group->Find("POSITION", true);
     if (element) {
-        int position = GetPlayerAttribute(teams, PLAYER_POSITION, side, player);
+        int position = GetPlayerAttribute(teams, PLAYERATTRIB_PRIMARY_POSITION, side, player);
         element->AsText()->SetText(fn_800E5F38(position));
     }
     element = group->Find("HAPPINESS", true);
@@ -1308,8 +1302,8 @@ void ShowPitcherRatings(cFEGroup* group, unsigned int player, int showFace, int 
     int side = NO_TEAM_SIDE;
     FindPlayerTeam(&teams, &side, player);
     ShowPitches(grid, player, 0);
-    int stamina = GetPitcherAttribute(teams, PITCHER_ENERGY, side, player);
-    int mostStamina = GetPitcherAttribute(teams, PITCHER_STAMINA, side, player);
+    int stamina = GetPitcherAttribute(teams, PITCHATTRIB_CURRENT_STAMINA_NL, side, player);
+    int mostStamina = GetPitcherAttribute(teams, PITCHATTRIB_STAMINA, side, player);
     int hasEnergy;
     if (cFEManager::Get()->GetInGame() || cFESettings::Get()->IsManagerMode())
         hasEnergy = 1;
@@ -1357,7 +1351,7 @@ void ShowPitches(cFEGridGroup* grid, unsigned int player, int firstRow)
 // The line of the language file with the name of a club's stadium.
 int GetTeamStadiumNameId(int team)
 {
-    return GetStadiumNameId(fn_80075D80(team));
+    return GetStadiumNameId(GetTeamBallpark(team));
 }
 
 // The line with a club's name of the first kind, by its key.
@@ -1428,9 +1422,9 @@ void FormatTeamAndLeague(unsigned int key, unsigned short* text)
 {
     unsigned short line[32];
     DatabaseLocaleResources* locale = lbl_8061977C;
-    int league = fn_80084114(lbl_8061930C->ReadLookupIntByKey(0, key));
+    int league = GetLeagueLevel(lbl_8061930C->ReadLookupIntByKey(0, key));
     USTR_substitute2(line, locale->GetText(0x2337), locale->GetText(GetTeamName1IdByKey(key)),
-                     locale->GetText(fn_80083F6C(league)));
+                     locale->GetText(GetLevelText(league)));
     USTR_strcpy(text, line);
 }
 
@@ -1690,9 +1684,9 @@ void UseProfile(int profile, int pad)
     cDatabaseTableManager* database = lbl_8061930C;
     database->SetSelectedStoredRow(profile);
     int oldPad = database->FindStoredSelectionSlot(profile);
-    fn_8007DA8C(database, pad, profile);
+    database->SetControllerProfile(pad, profile);
     if (oldPad != pad && oldPad <= 3 && profile != -1)
-        fn_8007DA8C(database, oldPad, -1);
+        database->SetControllerProfile(oldPad, -1);
 }
 
 // Gets a user profile ready for the screen that saves it to the memory card.
@@ -2001,16 +1995,16 @@ int ShowPitchingStaff(cFEGroup* group, unsigned int key, int fillTable, int row)
         pitcherGroup->Get("STATS", true)->AsGroup()->Get("NUMBERS", true)->AsGroup();
     FormatBatsAndThrows(name, player);
     numbers->Get("B/TVAL", true)->AsText()->SetText(name);
-    int level = fn_80084014(fn_80078A38(lbl_8061930C, key), 1);
-    int wins = fn_80074754(database, PITCHING_WINS, player, level);
-    int losses = fn_80074754(database, PITCHING_LOSSES, player, level);
+    int level = GetLevelStatSet(lbl_8061930C->GetTeamLevel(key), 1);
+    int wins = database->GetPitchingStat(PITCHING_WINS, player, level);
+    int losses = database->GetPitchingStat(PITCHING_LOSSES, player, level);
     sprintf(number, "%d-%d", wins, losses);
     numbers->Get("WLVAL", true)->AsText()->SetText(number);
-    float average = fn_800748D4(database, PITCHING_EARNED_RUN_AVERAGE, player, level);
+    float average = database->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, level);
     FormatEarnedRunAverage(number, average);
     numbers->Get("ERAVAL", true)->AsText()->SetText(number);
     sprintf(number, "%d",
-            fn_80075094(database, PITCHING_STRIKEOUTS, player, level, ALL_STAT_SPLITS));
+            database->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, level, ALL_STAT_SPLITS));
     numbers->Get("KVAL", true)->AsText()->SetText(number);
     return available;
 }
@@ -2021,7 +2015,7 @@ void ShowPitchTable(cFEGroup* group, unsigned int pitcher)
     char number[16];
     cFEGridGroup* grid = group->Get("CELL2", true)->AsGridGroup();
     grid->SetEnabled(false);
-    if (fn_8007A270(lbl_8061930C, pitcher) == 1) {
+    if (lbl_8061930C->IsPitcher(pitcher) == 1) {
         int row;
         for (row = 0; row < grid->GetRowCount(); row++) {
             cFETextList* list =
@@ -2056,20 +2050,20 @@ void ShowPitchingStaffRow(cFEGridGroup* grid, int row, unsigned int player, bool
     FindPlayerTeam(&teams, &side, player);
     FormatPlayerName(name, player, FENAME_INITIAL);
     grid->SetCellText(row, 0, name, FEELEMENT_TEXT_BUTTON);
-    unsigned int team = fn_80077BC4(lbl_8061930C, player);
-    int level = fn_80084014(fn_80078A38(lbl_8061930C, team), 1);
-    int wins = fn_80074754(lbl_8061930C, PITCHING_WINS, player, level);
-    int losses = fn_80074754(lbl_8061930C, PITCHING_LOSSES, player, level);
+    unsigned int team = lbl_8061930C->GetPlayerTeam(player);
+    int level = GetLevelStatSet(lbl_8061930C->GetTeamLevel(team), 1);
+    int wins = lbl_8061930C->GetPitchingStat(PITCHING_WINS, player, level);
+    int losses = lbl_8061930C->GetPitchingStat(PITCHING_LOSSES, player, level);
     sprintf(number, "%d-%d", wins, losses);
     grid->SetCellText(row, 1, number, FEELEMENT_TEXT_BUTTON);
-    float average = fn_800748D4(lbl_8061930C, PITCHING_EARNED_RUN_AVERAGE, player, level);
+    float average = lbl_8061930C->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, level);
     FormatEarnedRunAverage(number, average);
     grid->SetCellText(row, 2, number, FEELEMENT_TEXT_BUTTON);
-    int energy = GetPitcherAttribute(teams, PITCHER_ENERGY, side, player);
-    int stamina = GetPitcherAttribute(teams, PITCHER_STAMINA, side, player);
+    int energy = GetPitcherAttribute(teams, PITCHATTRIB_CURRENT_STAMINA_NL, side, player);
+    int stamina = GetPitcherAttribute(teams, PITCHATTRIB_STAMINA, side, player);
     sprintf(number, "%d/%d", energy, stamina);
     grid->SetCellText(row, 3, number, FEELEMENT_TEXT_BUTTON);
-    float rating = GetOverallRating(fn_8007824C(player, 0));
+    float rating = GetOverallRating(GetPlayerOverall(player, 0));
     sprintf(number, "%f", rating);
     grid->SetCellText(row, 4, number, FEELEMENT_TEXT);
     grid->SetRowEnabled(row, available);
@@ -2087,10 +2081,10 @@ void FormatRosterProblem(unsigned int key, int problem, unsigned short* text)
     cDatabaseTableManager* database = lbl_8061930C;
     database->ReadLookupTextByKey(1, key, field);
     USTR_decodehex(name, (const unsigned char*)field);
-    DatabaseTeamLevel level = (DatabaseTeamLevel)fn_80078A38(database, key);
+    DatabaseTeamLevel level = (DatabaseTeamLevel)database->GetTeamLevel(key);
     if (level == kTeamLevelCount)
         level = kTeamLevelMajor;
-    const unsigned short* league = lbl_8061977C->GetText(fn_80083F6C(level));
+    const unsigned short* league = lbl_8061977C->GetText(GetLevelText(level));
     USTR_sprintf(club, lbl_8061977C->GetText(0x4F35), name, league);
 
     int textId;
@@ -2207,7 +2201,7 @@ unsigned int GetStaffMember(unsigned int organization, int role, int level)
         job = 9;
         break;
     }
-    return database->ReadPayloadReferenceByKey(fn_8008FE14(job), organization);
+    return database->ReadPayloadReferenceByKey(GetStaffField(job), organization);
 }
 
 // Gives the table of people for the face beside an email. picture is the kind of picture its sender

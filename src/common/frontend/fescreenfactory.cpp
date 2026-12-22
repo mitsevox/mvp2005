@@ -26,8 +26,6 @@
 #include <string.h>
 
 extern "C" void fn_800AB498(cOverlayManager* screens);
-// Whether a stadium is one that is played with the other set of overlays.
-extern "C" int fn_80076270(int stadium);
 // The score is on the side of the screen where the batter does not stand in front of it.
 extern int lbl_8061B3B8;
 
@@ -216,7 +214,7 @@ void cFEScreenFactory::LoadLayouts(int gameState)
             path = sMiniGameLayouts;
             break;
         default:
-            if (fn_80076270(lbl_806192E0->mGames[0]->mConditions->mStadium))
+            if (UsesCoopOverlays(lbl_806192E0->mGames[0]->mConditions->mStadium))
                 path = sGameLayouts2;
             else
                 path = sGameLayouts;
@@ -299,7 +297,7 @@ void LoadShapes(int gameState)
         LoadShapeArchive("frontend/feonlycm.big", 0x400);
         break;
     case FE_GAMESTATE_INGAME: {
-        if (fn_80076270(lbl_806192E0->mGames[0]->mConditions->mStadium))
+        if (UsesCoopOverlays(lbl_806192E0->mGames[0]->mConditions->mStadium))
             LoadShapeArchive("frontend/coopov.big", 0x400);
         else
             LoadShapeArchive("frontend/igonly.big", 0x400);

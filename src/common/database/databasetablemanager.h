@@ -1,7 +1,11 @@
 #ifndef DATABASE_TABLE_MANAGER_H
 #define DATABASE_TABLE_MANAGER_H
 
-class cDatabaseIndex;
+#include "common/database/databaseindex.h"
+#include "common/database/playerposition.h"
+#include "common/database/staff.h"
+#include "gamelib/corelib/hashtable.h"
+
 class DatabaseBufferTransfer;
 class DatabaseNodeTreeOwner;
 class DatabaseEmailInbox;
@@ -10,7 +14,8 @@ class cOwnerFinances;
 class cOwnerStadium;
 union DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
-class cHashTable;
+class DatabaseQuantizedValueBank;
+class cBackend;
 class cGameSettings;
 struct DatabaseStoredRow;
 class cHighScores;
@@ -24,6 +29,8 @@ struct DatabaseCompactRows;
 struct DatabasePayloadStore;
 struct DatabaseIndexedRowStore;
 struct DatabaseScalarStore;
+
+extern "C" cHashTable* fn_800A883C(const void* descriptor);
 
 // Common descriptor owner for the lookup table. Derived descriptors own their row indexes.
 class DatabaseTableDescriptor {
@@ -40,9 +47,25 @@ public:
     virtual void ClearSecondaryRows();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer) = 0;
     virtual unsigned int FindFreeKey(unsigned int firstKey, cHashTable* excluded);
-    virtual bool HasKey(unsigned int key) const;
-    virtual int FindFirstValue(unsigned int key) const;
+    virtual bool HasKey(unsigned int key) const
+    {
+        int index;
+        return fn_800A883C(this)->Find(index, key) != 0;
+    }
+    // The first number that is kept with a key, or -1: a row of the table.
+    virtual int FindFirstValue(unsigned int key) const
+    {
+        int first;
+        int second;
+        fn_800A883C(this)->FindValues(first, second, key);
+        return first;
+    }
     void InsertKey(unsigned int key);
+    // Both numbers that are kept with a key.
+    void FindValues(int& first, int& second, unsigned int key) const
+    {
+        fn_800A883C(this)->FindValues(first, second, key);
+    }
 
     cHashTable* mState;
 };
@@ -67,7 +90,6 @@ public:
     virtual void LoadFromText();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
-private:
     cDatabaseIndex* mIndex;
     cDatabaseIndex* mSecondaryIndex;
     DatabasePayloadStore* mPayloadStore;
@@ -88,7 +110,6 @@ public:
     virtual void ClearSecondaryRows();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
-private:
     cDatabaseIndex* mIndex;
     DatabaseIndexedRowStore* mIndexedRows;
     cDatabaseIndex* mPairIndexes[2];
@@ -215,8 +236,6 @@ private:
     unsigned int mRowCapacity;
 };
 
-extern "C" cHashTable* fn_800A883C(const void* descriptor);
-
 // Primary named row storage for database table 0.
 class DatabaseTable0PrimaryDescriptor : public DatabaseTableDescriptor {
 public:
@@ -320,14 +339,284 @@ private:
     char mSourceName[16]; // The view reaches the descriptor end. The native string capacity is unresolved.
 };
 
-// In progress. The constructor passes each descriptor at its fixed offset.
+// One index of a player's statistics as a whole, and one for each hand of the opponent.
+struct DatabaseIndexGroup {
+    cDatabaseIndex* mIndex;
+    cDatabaseIndex* mSubindexes[2];
+};
+
+// In progress. Owns the auxiliary indexes and their key table.
+class DatabaseAuxiliaryDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabaseAuxiliaryDescriptor();
+    virtual ~DatabaseAuxiliaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void LoadFromText();
+    virtual void PrepareSecondaryRows();
+    virtual void ClearSecondaryRows();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+    cDatabaseIndex* mIndex;
+    cDatabaseIndex* mSecondaryIndexes[2];
+    DatabaseIndexGroup mGroups[2];
+    cDatabaseIndex* mSlots[5];
+    cDatabaseIndex* mTailIndex;
+};
+
+// What a player is paid, for how long, and the place on the team he is promised.
+struct cContract {
+    float mSalary; // 0x0
+    unsigned int mYears; // 0x4
+    int mRole;     // 0x8
+};
+
+// What comes of offering somebody a job.
+enum eHiringResult {
+    HIRING_DONE,
+    HIRING_JOB_TAKEN = 2
+};
+
+// What comes of offering a player a contract.
+enum eSigningResult {
+    SIGNING_DONE,
+    SIGNING_TOO_EXPENSIVE,
+    SIGNING_ROSTER_FULL
+};
+
+// What ResetPlayerConditions puts right.
+enum {
+    RESET_FRESHNESS = 1,
+    RESET_INJURIES = 2
+};
+
+class cDatabaseTableManager;
+
+// The clubs' rivals: each club's key with those of its three rivals. In progress.
+class cTeamRivals {
+public:
+    cTeamRivals(cDatabaseTableManager* database);
+    virtual ~cTeamRivals();
+
+private:
+    unsigned int mRivals[124][4];
+};
+
+// The game's database: the players, teams, organizations, staff, schedules and profiles, each in a
+// table or a list of its own, and what the game asks about them. In progress.
 class cDatabaseTableManager {
 public:
+    cDatabaseTableManager();
+    virtual ~cDatabaseTableManager();
+    // Makes the one database of the game, and deletes it.
+    static void Create();
+    static void Destroy();
+
+    // A player's statistics, by ID or by row: batting, batting against one hand (2 for both),
+    // the averages of that, and the same for a pitcher. The set is a level's (GetStatSetLevel).
+    int GetBattingStat(int stat, unsigned int playerID, int set) const;
+    int GetBattingStatByRow(int stat, unsigned int row, int set) const;
+    int GetBattingSplitStat(int stat, unsigned int playerID, int set, int split) const;
+    int GetBattingSplitStatByRow(int stat, unsigned int row, int set, int split) const;
+    float GetBattingAverage(int average, unsigned int playerID, int set, int split) const;
+    int GetPitchingStat(int stat, unsigned int playerID, int set) const;
+    int GetPitchingStatByRow(int stat, unsigned int row, int set) const;
+    float GetPitchingAverage(int average, unsigned int playerID, int set) const;
+    int GetPitchingSplitStat(int stat, unsigned int playerID, int set, int split) const;
+    int GetPitchingSplitStatByRow(int stat, unsigned int row, int set, int split) const;
+    float GetPitchingSplitAverage(int average, unsigned int playerID, int set, int split) const;
+    // The year of the season, and whether a split statistic can come from the years a player has
+    // behind him.
+    int GetYear() const;
+    int CanSumYears(int split) const;
+
+    // The rosters as the disc has them, and the tables of the staff while the menus need them.
+    void LoadRosters();
+    void AssignAudioIDs();
+    void OpenStaffTables();
+    void CloseStaffTables();
+
+    // A team's organization, whether that is in use, the level of play, and the team of a player.
+    unsigned int GetOrganization(unsigned int teamID) const;
+    int IsTeamActive(unsigned int teamID) const;
+    int GetTeamLevel(unsigned int teamID) const;
+    unsigned int GetPlayerTeam(unsigned int playerID) const;
+
+    // Puts the players a profile has unlocked on the rosters, and takes the others off.
+    void UpdateUnlockedPlayers(int profile);
+    void UpdateUnlockedPlayer(int profile, int player);
+
+    void CarryOutTrade(const DatabaseLinkRow* trade);
+    unsigned int AddPlayer(const char* firstName, const char* lastName, int position);
+    int GetPlayerPosition(unsigned int playerID) const;
+
+    void LoadSchedule(int level);
+    void RecordGame(cBackend* game);
+    void RecordMiniGameAward(cBackend* game);
+
+    // A team's games won (above 0) or lost (below 0) in a row, and its totals.
+    int GetStreak(unsigned int teamID) const;
+    int GetTeamRuns(unsigned int teamID) const;
+    int GetTeamRunsAllowed(unsigned int teamID) const;
+    float GetTeamBattingAverage(unsigned int teamID, int set) const;
+    int GetTeamHomeRuns(unsigned int teamID, int set) const;
+    int GetTeamSteals(unsigned int teamID, int set) const;
+    int GetTeamErrors(unsigned int teamID, int set) const;
+    float GetTeamFieldingAverage(unsigned int teamID, int set) const;
+    int GetTeamStrikeouts(unsigned int teamID, int set) const;
+    int GetTeamSaves(unsigned int teamID, int set) const;
+    int GetTeamCompleteGames(unsigned int teamID, int set) const;
+    int GetTeamShutouts(unsigned int teamID, int set) const;
+    float GetTeamEarnedRunAverage(unsigned int teamID, int set) const;
+
+    // Copies the tables that spring training changes, and drops the copies.
+    void PrepareSecondaryRows();
+    void ClearSecondaryRows();
+
+    // One field of a player's batting table against one hand.
+    int ReadBattingSplit(int stat, unsigned int playerID, int set, int split) const
+    {
+        cDatabaseIndex* index = mAuxiliaryTable.mGroups[set].mSubindexes[split];
+        return index->ReadInt(stat, index->FindIndexOrDefault(playerID));
+    }
+    float ReadBattingSplitAverage(int average, unsigned int playerID, int set, int split) const
+    {
+        cDatabaseIndex* index = mAuxiliaryTable.mGroups[set].mSubindexes[split];
+        return index->ReadFloat(average, index->FindIndexOrDefault(playerID));
+    }
+    // One field of a player's pitching table against one hand.
+    int ReadPitchingSplit(int stat, unsigned int playerID, int set, int split) const
+    {
+        cDatabaseIndex* index = mExtendedTable.mGroups[set].mSubindexes[split];
+        return index->ReadInt(stat, index->FindIndexOrDefault(playerID));
+    }
+    float ReadPitchingSplitAverage(int average, unsigned int playerID, int set, int split) const
+    {
+        cDatabaseIndex* index = mExtendedTable.mGroups[set].mSubindexes[split];
+        return index->ReadFloat(average, index->FindIndexOrDefault(playerID));
+    }
+    // A player of the team, other than one, with a jersey number (0 for nobody), and the free number
+    // closest to one. The last gives a player who has just joined a team another number when his
+    // own is taken.
+    unsigned int FindPlayerByNumber(unsigned int teamID, unsigned int exceptPlayer, int number) const;
+    int FindFreeNumber(unsigned int teamID, int number) const;
+    void FixJerseyNumber(unsigned int teamID, unsigned int playerID);
+    int IsNumberTaken(unsigned int teamID, int number) const
+    {
+        return FindPlayerByNumber(teamID, 0, number) != 0;
+    }
+    // The row of a player, of a pitcher (-1 for a player who is none) and of a team.
+    int GetPlayerRow(unsigned int playerID) const;
+    int GetPitcherRow(unsigned int playerID) const;
+    int GetTeamRow(unsigned int teamID) const;
+    void AddTeamPlayer(unsigned int teamID, unsigned int playerID);
+    // Whether a player, or a pitcher, is in the database.
+    bool HasPlayer(unsigned int playerID) const { return mAuxiliaryTable.HasKey(playerID); }
+    bool HasPitcher(unsigned int playerID) const { return mExtendedTable.HasKey(playerID); }
+    // How good a team is at bat, on the mound, in the field and on the bases.
+    void GetTeamStrengths(unsigned int teamID, float* hitting, float* pitching, float* fielding,
+                          float* speed) const;
+    // The clubs in the database, and the player at a place on a club's roster.
+    unsigned int CountTeams() const
+    {
+        if (fn_800A883C(&mKeyLookupTable))
+            return fn_800A883C(&mKeyLookupTable)->GetCount();
+        return 0;
+    }
+    unsigned int GetTeamPlayer(unsigned int teamID, unsigned char place) const;
+
+    // The average rating of a manager, a coach, a scout or a trainer (staff.h).
+    int GetStaffRating(int kind, unsigned int staff) const;
+
+    // How many pitchers and hitters a team, or a whole organization, has who can play, and how many
+    // who are hurt.
+    void CountHealthyPlayers(unsigned int teamID, int* hurtPitchers, int* pitchers, int* hurtHitters,
+                             int* hitters) const;
+    void CountOrganizationPlayers(unsigned int organization, int* hurtPitchers, int* pitchers, int* hurtHitters,
+                                  int* hitters) const;
+    int CountPitchers(unsigned int teamID) const;
+    int CanLosePlayer(unsigned int teamID) const;
+
+    // Which saved lineup a team uses for a game (cInGameLineup::mType).
+    int GetLineupType(int league, int pitcherHand, int designatedHitterRule) const;
+    void GetGameLineupTypes(unsigned int awayTeam, unsigned int homeTeam, int designatedHitterRule,
+                            int* awayLineup, int* homeLineup) const;
+
+    // Contracts. A player asks for one, and has another in mind as the least he takes.
+    int SignPlayer(unsigned int playerID, unsigned int organization, const cContract* contract,
+                   const cContract* demand, const cContract* lowest, int level);
+    int SignPlayerWithTeam(unsigned int playerID, unsigned int teamID, const cContract* contract,
+                           const cContract* demand, const cContract* lowest);
+    int ExtendContract(unsigned int playerID, const cContract* contract, const cContract* demand,
+                       const cContract* lowest);
+    void ReleasePlayer(unsigned int playerID, unsigned int teamID);
+    void SetContractAdjustments(unsigned int playerID, const cContract* contract, const cContract* demand,
+                                const cContract* lowest);
+
+    // Money. Salaries and an organization's money are kept in steps; these turn them into money and
+    // back.
+    float GetSalary(int steps) const;
+    float GetMaximumSalary() const;
+    int GetSalarySteps(float salary) const;
+    float GetStaffSalary(int steps) const;
+    int GetStaffSalarySteps(float salary) const;
+    // The people beside the players (staff.h): who works where, and the jobs they get and lose.
+    unsigned int GetStaffOrganization(int kind, unsigned int staff, eStaffPosition* position) const;
+    int RemoveStaff(int kind, unsigned int staff);
+    void RemoveFromOrganizations(int kind, unsigned int staff);
+    void RemoveAllStaff();
+    int HireStaff(unsigned int staff, unsigned int organization, int position, const cStaffOffer* contract,
+                  const cStaffOffer* demand, const cStaffOffer* lowest);
+    int ExtendStaffContract(unsigned int staff, int position, const cStaffOffer* contract,
+                            const cStaffOffer* demand, const cStaffOffer* lowest, unsigned int organization);
+    void ReleaseStaff(unsigned int staff, unsigned int organization);
+    void DropLostPlayers(unsigned int organization);
+    unsigned int CountTeamRows() const;
+    // The least a player earns, and what one step of a club's money is worth.
+    float GetSalaryBase() const { return mSalaryBase; }
+    float GetMoneyStep() const { return mMoneyStep; }
+    float GetMoney(int steps) const;
+    int GetMoneySteps(float money) const;
+    // What an organization can spend, what it pays, and what is left.
+    float GetBudget(unsigned int organization) const;
+    float GetPenalty(unsigned int organization, int year) const;
+    float GetStaffPayroll(unsigned int organization) const;
+    float GetPlayerPayroll(unsigned int organization) const;
+    float GetPayroll(unsigned int organization) const;
+    float GetMoneyLeft(unsigned int organization) const;
+
+    void ClearPlayerRow(unsigned int playerID);
+    void ClearPitcherRow(unsigned int playerID);
+    int IsPitcher(unsigned int playerID) const;
+
+    // How fresh a player is, and what is left of a rating when he is tired.
+    void ResetPlayerConditions(int conditions);
+    void ResetPitcherEnergy();
+    int GetFreshness(unsigned int playerID) const;
+    int GetFreshnessByRow(unsigned int row) const;
+    int GetTiredRating(int rating, unsigned int playerID, int value) const;
+    int GetTiredHandRating(int rating, unsigned int playerID, int value) const;
+    int GetTiredRatingByRow(int rating, unsigned int row, int value) const;
+    int GetTiredHandRatingByRow(int rating, unsigned int row, int value) const;
+    int TireBatting(int value, unsigned int row) const;
+    int TireFielding(int value, unsigned int row) const;
+
+    void SetBankValue(unsigned int column, unsigned int entry, float value);
+    float GetBankValue(unsigned int column, unsigned int entry) const;
+
+    // The profile of the user with a controller, or -1.
+    int GetControllerProfile(int controller) const;
+    void SetControllerProfile(int controller, int profile);
+    void SaveHighScores();
     // The settings of the game being set up.
     cGameSettings* GetSavedGameOptions();
     // Writes the chosen sections to a buffer, or reads them back, as the transfer decides.
-    void TransferSections(char* buffer, unsigned int size, unsigned int sections, int unk,
-                          DatabaseBufferTransfer& transfer);
+    unsigned int TransferSections(char* buffer, unsigned int size, unsigned int sections,
+                                  int copySections, DatabaseBufferTransfer& transfer);
+    unsigned int GetTransferSize(unsigned int sections) const;
     void ReloadTreeArchive();
     void ImportPrimaryTableStorage();
     void PopulateSecondaryTableStorage();
@@ -360,7 +649,7 @@ public:
     int FindExtendedRowOrDefault(unsigned int key) const;
     float GetAuxiliarySecondaryNormalizedFieldByRow(int field, unsigned int row, int secondary) const;
     int ReadAuxiliarySecondaryIntByRow(int field, unsigned int row, int secondary) const;
-    int HasIndexedRowPairFirstWord(unsigned int key, unsigned int pairList, unsigned int word) const;
+    int IsDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int playerID) const;
     void MergeTreeAttachmentKind1(int key, int attachmentKey, int relatedKey, const DatabaseTreeAttachmentPayload& payload);
     void MergeTreeAttachmentKind2(int key, int attachmentKey, int relatedKey, const DatabaseTreeAttachmentPayload& payload);
 
@@ -523,30 +812,36 @@ public:
     unsigned int CountLabelRows() const;
     void ClearLabelRows();
     int HasLabelRowWord(unsigned int word) const;
-    void ClearPairedRows(int array);
-    unsigned int AppendPairedRow(int array, unsigned int firstTag, unsigned int secondTag,
-                                 int sortKey, int value, int flag);
-    void MarkPairedRow(int array, unsigned int row);
-    int UsesPairedRowFallback(int array) const;
-    int GetPairedRowBoundaryKey() const;
-    int GetPairedRowBoundaryValue() const;
-    void GetPairedRowBoundary(int* sortKey, int* value) const;
-    unsigned int FindPairedRowCodeBoundary(int array) const;
-    unsigned int CountPairedRows(int array) const;
-    int GetLastPairedRowIndex(int array) const;
-    unsigned int GetPairedRowTag(unsigned int row, int element, int array) const;
-    unsigned short GetPairedRowSortKey(unsigned int row, int array) const;
-    unsigned int GetPairedRowHeaderValue(unsigned int row, int array) const;
-    unsigned int GetPairedRowHeaderFlag(unsigned int row, int array) const;
-    unsigned int GetPairedRowHeaderCode(unsigned int row, int array) const;
-    int HasPairedRowHeaderCode(unsigned int row, int array) const;
+    void ClearSchedule(int level);
+    unsigned int AddGame(int level, unsigned int homeTeam, unsigned int awayTeam,
+                                 int day, int time, int mark);
+    void MarkGamePlayed(int level, unsigned int game);
+    int IsScheduleOver(int level) const;
+    int GetCurrentDay() const;
+    int GetCurrentTime() const;
+    void GetCurrentDayAndTime(int* day, int* time) const;
+    int GetGameInningRuns(unsigned int game, int side, unsigned char inning, int level) const;
+    int GetGameRuns(unsigned int game, int side, int level) const;
+    int GetGameHits(unsigned int game, int side, int level) const;
+    int GetGameErrors(unsigned int game, int side, int level) const;
+    void SetGameMode(int mode);
+    int GetGameMode() const;
+    unsigned int GetNextGame(int level) const;
+    unsigned int CountGames(int level) const;
+    int GetLastGame(int level) const;
+    unsigned int GetGameTeam(unsigned int game, int side, int level) const;
+    unsigned short GetGameDay(unsigned int game, int level) const;
+    unsigned int GetGameTime(unsigned int game, int level) const;
+    unsigned int GetGameMark(unsigned int game, int level) const;
+    unsigned int GetGameInnings(unsigned int game, int level) const;
+    int IsGamePlayed(unsigned int game, int level) const;
     unsigned int CountLinkRows() const;
     void ClearLinkRows();
     void ClearLinkAndCompactRows();
     void CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
                            unsigned int* secondWord, unsigned short* tag) const;
     unsigned int CountLinkRowSectionValues(unsigned int row, unsigned int section) const;
-    unsigned int GetLinkRowSectionValue(unsigned int row, unsigned int section, unsigned int index) const;
+    unsigned int GetLinkRowSectionValue(unsigned int row, unsigned int section, unsigned char index) const;
     unsigned int GetLinkRowTag(unsigned int row) const;
     unsigned int AppendLinkRow(const DatabaseLinkRow* row);
     unsigned int CountFirstLinkListRows() const;
@@ -565,56 +860,77 @@ public:
     DatabaseCompactRow* GetCompactRow(unsigned int row) const;
     void ClearCompactRows();
 
-    unsigned char GetIndexedRowSectionIndex(unsigned int key, unsigned int section, unsigned int position) const;
-    void SetIndexedRowSectionWord(unsigned int key, unsigned int section, unsigned int position, unsigned int word);
-    unsigned int GetIndexedRowSequencePosition(unsigned int key) const;
-    unsigned char GetIndexedRowWordCount(unsigned int key) const;
-    int CountIndexedRowFirstListWords(unsigned int key) const;
-    int CountIndexedRowSecondListWords(unsigned int key) const;
-    int CountIndexedRowThirdListWords(unsigned int key) const;
-    int CountIndexedRowFourthListWords(unsigned int key) const;
-    void SetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position, unsigned int mapping);
-    unsigned int GetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position) const;
-    unsigned int GetIndexedRowTailWord(unsigned int key, unsigned int position) const;
-    unsigned int GetIndexedRowPairFirstWord(unsigned int key, unsigned int group, unsigned int position) const;
-    int GetIndexedRowSectionByteCapacity(unsigned int key, unsigned int section) const;
-    int GetIndexedRowSectionMappingCapacity(unsigned int key, unsigned int section) const;
-    int HasIndexedRowSectionWord(unsigned int key, unsigned int word, unsigned int section) const;
-    int FindIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section, int* position) const;
-    int HasIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section) const;
-    void ResetIndexedRowSequenceCursors();
-    unsigned int CountIndexedRowSequence(unsigned int key) const;
-    unsigned int GetIndexedRowSequenceWord(unsigned int key, unsigned int position) const;
-    unsigned char GetIndexedRowSequenceIndex(unsigned int key, unsigned int position) const;
-    unsigned int GetIndexedRowCurrentWord(unsigned int key) const;
-    unsigned char GetIndexedRowCurrentSequenceIndex(unsigned int key) const;
-    void AppendIndexedRowSequenceWord(unsigned int key, unsigned int word);
-    void SetIndexedRowSequenceWord(unsigned int key, unsigned int word, unsigned int position);
-    void AdvanceIndexedRowSequence(unsigned int key);
-    void SelectIndexedRowSequenceWord(unsigned int key, unsigned int word);
-    int FindIndexedRowSequenceWord(unsigned int key, unsigned int word, int* position) const;
-    bool HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const;
-    void AppendIndexedRowFirstListWord(unsigned int key, unsigned int word);
-    int FindIndexedRowFirstListWord(unsigned int key, unsigned int word, int* position) const;
-    int HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const;
-    int FindIndexedRowSecondListWord(unsigned int key, unsigned int word, int* position) const;
-    int HasIndexedRowSecondListWord(unsigned int key, unsigned int word) const;
-    int FindIndexedRowThirdListWord(unsigned int key, unsigned int word, int* position) const;
-    int HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const;
-    int FindIndexedRowFourthListWord(unsigned int key, unsigned int word, int* position) const;
-    int HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const;
-    void RemoveIndexedRowThirdListWord(unsigned int key, unsigned int word);
-    bool HasIndexedRowWord(unsigned int word, unsigned int key) const;
-    void RemoveIndexedRowWord(unsigned int key, unsigned int word);
-    void ResetIndexedRow(unsigned int key, int keepPairs);
-    int AppendIndexedRowTailWord(unsigned int key, unsigned int word);
-    void RemoveIndexedRowTailWord(unsigned int key, unsigned int word);
-    unsigned int CountIndexedRowTailWords(unsigned int key) const;
-    void ClearIndexedRowTailWords(unsigned int key);
-    int HasIndexedRowTailWord(unsigned int key, unsigned int word) const;
-    int AppendIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord, unsigned int secondWord);
-    void RemoveIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord);
-    unsigned int CountIndexedRowPairs(unsigned int key, unsigned int group) const;
+    unsigned char GetFielderIndex(unsigned int teamID, unsigned int lineup, unsigned int position) const;
+    void SetFielder(unsigned int teamID, unsigned int lineup, unsigned int position, unsigned int playerID);
+    unsigned int GetRotationPlace(unsigned int teamID) const;
+    unsigned char CountTeamPlayers(unsigned int teamID) const;
+    int CountLongRelievers(unsigned int teamID) const;
+    int CountMiddleRelievers(unsigned int teamID) const;
+    int CountSetupMen(unsigned int teamID) const;
+    int CountClosers(unsigned int teamID) const;
+    void SetBatterPosition(unsigned int teamID, unsigned int lineup, unsigned int spot, unsigned int position);
+    unsigned int GetBatterPosition(unsigned int teamID, unsigned int lineup, unsigned int spot) const;
+    unsigned int GetTradeBlockPlayer(unsigned int teamID, unsigned int place) const;
+    unsigned int GetDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int place) const;
+    int CountPositions(unsigned int teamID, unsigned int lineup) const;
+    int CountBatters(unsigned int teamID, unsigned int lineup) const;
+    int IsFielder(unsigned int teamID, unsigned int playerID, unsigned int lineup) const;
+    int FindBatter(unsigned int teamID, unsigned int playerID, unsigned int lineup, int* spot) const;
+    int IsBatter(unsigned int teamID, unsigned int playerID, unsigned int lineup) const;
+    void ResetRotations();
+    unsigned int CountStarters(unsigned int teamID) const;
+    unsigned int GetStarter(unsigned int teamID, unsigned int place) const;
+    unsigned char GetStarterIndex(unsigned int teamID, unsigned int place) const;
+    unsigned int GetNextStarter(unsigned int teamID) const;
+    unsigned char GetNextStarterIndex(unsigned int teamID) const;
+    void AddStarter(unsigned int teamID, unsigned int playerID);
+    void SetStarter(unsigned int teamID, unsigned int playerID, unsigned int place);
+    void AdvanceRotation(unsigned int teamID);
+    void SetNextStarter(unsigned int teamID, unsigned int playerID);
+    int FindStarter(unsigned int teamID, unsigned int playerID, int* place) const;
+    bool IsStarter(unsigned int teamID, unsigned int playerID) const;
+    void AddLongReliever(unsigned int teamID, unsigned int playerID);
+    void AddMiddleReliever(unsigned int teamID, unsigned int playerID);
+    void AddSetupMan(unsigned int teamID, unsigned int playerID);
+    void AddCloser(unsigned int teamID, unsigned int playerID);
+    void RemoveLongReliever(unsigned int teamID, unsigned int playerID);
+    void RemoveMiddleReliever(unsigned int teamID, unsigned int playerID);
+    void RemoveSetupMan(unsigned int teamID, unsigned int playerID);
+    void RemoveCloser(unsigned int teamID, unsigned int playerID);
+    void SetLongReliever(unsigned int teamID, unsigned int place, unsigned int playerID);
+    void SetMiddleReliever(unsigned int teamID, unsigned int place, unsigned int playerID);
+    void SetSetupMan(unsigned int teamID, unsigned int place, unsigned int playerID);
+    void SetCloser(unsigned int teamID, unsigned int place, unsigned int playerID);
+    unsigned int GetLongReliever(unsigned int teamID, unsigned int place) const;
+    unsigned int GetMiddleReliever(unsigned int teamID, unsigned int place) const;
+    unsigned int GetSetupMan(unsigned int teamID, unsigned int place) const;
+    unsigned int GetCloser(unsigned int teamID, unsigned int place) const;
+    unsigned int GetFielder(unsigned int teamID, unsigned int lineup, int position) const;
+    int FindFielder(unsigned int teamID, unsigned int playerID, unsigned int lineup, PlayerPosition* position) const;
+    unsigned int GetBatter(unsigned int teamID, unsigned int lineup, unsigned int spot) const;
+    unsigned char GetBatterIndex(unsigned int teamID, unsigned int lineup, unsigned int spot) const;
+    void ChooseNextStarter(unsigned int teamID, int unk);
+    int GetRosterProblem(unsigned int teamID) const;
+    int GetDisabledDaysLeft(unsigned int teamID, unsigned int list, unsigned int playerID, int day) const;
+    int FindLongReliever(unsigned int teamID, unsigned int playerID, int* place) const;
+    int IsLongReliever(unsigned int teamID, unsigned int playerID) const;
+    int FindMiddleReliever(unsigned int teamID, unsigned int playerID, int* place) const;
+    int IsMiddleReliever(unsigned int teamID, unsigned int playerID) const;
+    int FindSetupMan(unsigned int teamID, unsigned int playerID, int* place) const;
+    int IsSetupMan(unsigned int teamID, unsigned int playerID) const;
+    int FindCloser(unsigned int teamID, unsigned int playerID, int* place) const;
+    int IsCloser(unsigned int teamID, unsigned int playerID) const;
+    bool IsOnTeam(unsigned int playerID, unsigned int teamID) const;
+    void RemoveTeamPlayer(unsigned int teamID, unsigned int playerID);
+    void ClearRoster(unsigned int teamID, int keepDisabled);
+    int AddToTradeBlock(unsigned int teamID, unsigned int playerID);
+    void RemoveFromTradeBlock(unsigned int teamID, unsigned int playerID);
+    unsigned int CountTradeBlock(unsigned int teamID) const;
+    void ClearTradeBlock(unsigned int teamID);
+    int IsOnTradeBlock(unsigned int teamID, unsigned int playerID) const;
+    int AddDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int playerID, unsigned int day);
+    void RemoveDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int playerID);
+    unsigned int CountDisabledPlayers(unsigned int teamID, unsigned int list) const;
     void SetStoredScalar(int field, unsigned int word);
     unsigned int GetStoredScalar(int field) const;
 
@@ -635,11 +951,6 @@ public:
     void WriteAuxiliarySlotIntByRow(int field, unsigned int row, int slot, int value);
     void WriteExtendedGroupIntByRow(int field, unsigned int row, int group, int value);
 
-    struct IndexGroup {
-        cDatabaseIndex* mIndex;
-        cDatabaseIndex* mSubindexes[2];
-    };
-
     // The extended descriptor owns its primary, group and tail indexes.
     struct ExtendedDescriptor : public DatabaseTableDescriptor {
         ExtendedDescriptor();
@@ -655,7 +966,7 @@ public:
         virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
         cDatabaseIndex* mIndex;
-        IndexGroup mGroups[2];
+        DatabaseIndexGroup mGroups[2];
         cDatabaseIndex* mTailIndex;
     };
 
@@ -679,24 +990,19 @@ public:
     unsigned int GetTable4RowKey(int row) const;
 
 private:
-    char mUnknown000[4];                  // Unresolved word before the label store.
+    cGameSettings* mSettings;             // 0x00
     DatabaseLabelRows* mLabelRows;        // 0x04
     DatabaseStoredRows* mRows;
     DatabasePairedRowArray* mPairedRows[4]; // 0x0C
     DatabaseLinkStore* mLinkRows;         // 0x1C
     DatabaseCompactRows* mCompactRows; // 0x20
-    char mUnknown024[4]; // Unresolved word before the scalar store.
+    DatabaseQuantizedValueBank* mValueBank; // 0x24
     DatabaseScalarStore* mScalarStore; // 0x28
     DatabaseEmailInbox* mEmailInbox; // 0x2C
     cOwnerFinances* mOwnerFinances; // 0x30
     cOwnerStadium* mOwnerStadium; // 0x34
-    DatabaseIndexedDescriptorView mPayloadTable; // 0x38
-    cDatabaseIndex* mSecondaryPayloadIndex; // 0x44
-    DatabasePayloadStore* mPayloadStore;   // 0x48
-    DatabaseIndexedDescriptorView mKeyLookupTable;
-    DatabaseIndexedRowStore* mIndexedRows; // 0x58
-    cDatabaseIndex* mLookupPairIndexes[2];
-    cDatabaseIndex* mLookupTailIndex; // 0x64
+    DatabasePayloadDescriptor mPayloadTable; // 0x38
+    DatabaseLookupDescriptor mKeyLookupTable; // 0x4C
     cTeamRivals* mTeamRivals; // 0x68
     DatabaseTable0PrimaryDescriptor mTable0; // 0x6C
     DatabaseTable0PrimaryDescriptor mManagerTable; // 0x8C
@@ -709,11 +1015,7 @@ private:
     DatabaseTable3SecondaryDescriptor mTable3Storage; // 0x13C
     DatabaseTable4PrimaryDescriptor mTable4; // 0x14C
     DatabaseTable4SecondaryDescriptor mTable4Storage; // 0x16C
-    DatabaseIndexedDescriptorView mAuxiliaryTable;
-    cDatabaseIndex* mAuxiliarySecondaryIndexes[2]; // 0x188
-    IndexGroup mAuxiliaryGroups[2];
-    cDatabaseIndex* mAuxiliarySlots[5];
-    cDatabaseIndex* mAuxiliaryTailIndex;
+    DatabaseAuxiliaryDescriptor mAuxiliaryTable; // 0x17C
     ExtendedDescriptor mExtendedTable; // 0x1C0
     DatabaseNodeTreeOwner* mNodeTreeOwner; // 0x1E8
     int mPrimaryStorageActive; // 0x1EC
@@ -722,109 +1024,92 @@ public:
     int mUnk1F0; // 0x1F0 unknown use: 1 while a club's players are copied for a game
     float mSalaryBase; // 0x1F4 a salary is this plus the stored byte times the step
     float mSalaryStep; // 0x1F8
-};
-
-// In progress. Owns the auxiliary indexes and their key table.
-class DatabaseAuxiliaryDescriptor : public DatabaseTableDescriptor {
-public:
-    DatabaseAuxiliaryDescriptor();
-    virtual ~DatabaseAuxiliaryDescriptor();
-    virtual void ClearRows();
-    virtual void ClearRow(unsigned int key);
-    virtual int EraseRow(unsigned int key);
-    virtual void CreateStorage();
-    virtual void ReleaseStorage();
-    virtual void LoadFromText();
-    virtual void PrepareSecondaryRows();
-    virtual void ClearSecondaryRows();
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-private:
-    cDatabaseIndex* mIndex;
-    cDatabaseIndex* mSecondaryIndexes[2];
-    cDatabaseTableManager::IndexGroup mGroups[2];
-    cDatabaseIndex* mSlots[5];
-    cDatabaseIndex* mTailIndex;
+    float mStaffSalaryBase; // 0x1FC the same for the staff
+    float mStaffSalaryStep; // 0x200
+    float mMoneyStep; // 0x204 a club's money is stored in steps of this
+    unsigned int mFirstPlayerID; // 0x208 the player in the first row
 };
 
 extern cDatabaseTableManager* lbl_8061930C;
 
-// Readers of the database whose bodies are not written yet. A key names a club or a player; a row is
-// a place in a table; the statistics take a field, a level of play and, for the split ones, the
-// opponent's hand.
-extern "C" {
-// A club's level of play (0 for the majors), its organization, and the set of statistics a level
-// uses, for this season or the last.
-int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
-unsigned int fn_80075948(const cDatabaseTableManager* manager, unsigned int key);
-int fn_80084014(int level, int thisSeason);
+// The sets of statistics a player can be asked about. A set above the first two is what the player
+// did this year at a level: the majors have two sets, the others one each.
+enum DatabaseStatSet {
+    STATS_LAST_YEAR,
+    STATS_THIS_YEAR
+};
 
-// The players of a club: by place on the roster, in a saved batting order (as an ID, then as a
-// roster index), at a position, and in the four relief roles.
-int fn_8007F24C(const cDatabaseTableManager* manager, unsigned int key, unsigned char position);
-unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section,
-                         unsigned int position);
-unsigned char fn_8007DFF4(const cDatabaseTableManager* manager, unsigned int key,
-                          unsigned int section, unsigned int position);
-int fn_8007DDC8(const cDatabaseTableManager* manager, unsigned int key, int section, int position);
-unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key,
-                         unsigned int position);
-unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key,
-                         unsigned int position);
-unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key,
-                         unsigned int position);
-unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key,
-                         unsigned int position);
+// The parts of the database that TransferSections can save, a bit for each.
+enum DatabaseSection {
+    SECTION_GAME_OPTIONS = 0x1,
+    SECTION_SETTINGS = 0x10,
+    SECTION_ROSTERS = 0x100,
+    SECTION_PLAYER_YEARS = 0x200,
+    SECTION_SEASON = 0x1000,
+    SECTION_SCHEDULES = 0x2000,
+    SECTION_OWNER_STADIUM = 0x10000,
+    SECTION_OWNER_FINANCES = 0x20000,
+    SECTION_LABELS = 0x100000,
+    SECTION_PROFILE_HEADERS = 0x200000,
+    SECTION_PROFILES = 0x400000,
+    SECTION_LARGER_SEASON = 0x10000000,  // room for the larger kind of season
+    SECTION_SMALLER_SEASON = 0x20000000  // room for the smaller kind
+};
 
-// A player's row, his row as a pitcher (-1 when he is none), and whether he is a pitcher by trade.
-int fn_8007A11C(const cDatabaseTableManager* manager, unsigned int key);
-int fn_8007A168(const cDatabaseTableManager* manager, unsigned int key);
-int fn_8007A270(const cDatabaseTableManager* manager, unsigned int key);
+// What the saved file of each kind of season has, and what the menus keep while a game is played.
+enum {
+    DYNASTY_SECTIONS = 0x1101311,
+    OWNER_SECTIONS = 0x2131311,
+    MENU_SECTIONS = 0x3531311
+};
 
-// Statistics by row: batting, pitching, then the same split by hand.
-int fn_80073914(const cDatabaseTableManager* manager, int field, int row, int level);
-int fn_80074FC8(const cDatabaseTableManager* manager, int field, int row, int level);
-int fn_80074428(const cDatabaseTableManager* manager, int field, int row, int level, int split);
-int fn_80075684(const cDatabaseTableManager* manager, int field, int row, int level, int split);
+// The names that the keys of the clubs outside the leagues are made from.
+extern const char* gAmericanLeagueName;
+extern const char* gNationalLeagueName;
+extern const char* gLegendsName;
+extern const char* gHeroesName;
+extern const char* gFirstEATeamName;
+extern const char* gSecondEATeamName;
 
-// Statistics by player: batting split by hand, its averages, batting, pitching, and pitching split
-// by hand.
-int fn_800739E0(const cDatabaseTableManager* manager, int field, int playerID, int level, int split);
-float fn_80073C10(const cDatabaseTableManager* manager, int field, int playerID, int level,
-                  int split);
-int fn_80073710(const cDatabaseTableManager* manager, int field, int playerID, int level);
-int fn_80074754(const cDatabaseTableManager* manager, int field, int playerID, int level);
-float fn_800748D4(const cDatabaseTableManager* manager, int field, int playerID, int level);
-int fn_80075094(const cDatabaseTableManager* manager, int field, int playerID, int level, int split);
+// The two all-star clubs, the four clubs that the game adds (legends, heroes and EA's own two), and
+// any of the six.
+int IsAllStarTeam(unsigned int teamID);
+int IsBonusTeam(unsigned int teamID);
+int IsSpecialTeam(unsigned int teamID);
 
-// A rating with the player's current condition taken into account: one that depends on the
-// opponent's hand, then a general one.
-int fn_8007AE84(const cDatabaseTableManager* manager, int field, int row, int value);
-int fn_8007AE38(const cDatabaseTableManager* manager, int field, int row, int value);
+// The ballparks. A team, by its number, has one or two of them, and a ballpark has a stadium model
+// for each time of day it can be played in.
+int GetAllStarBallpark(int year);
+int HostsAllStarGame(int team, int day);
+int HasBallpark(int team);
+int HasSecondBallpark(int team);
+int GetTeamBallpark(int team);
+int GetTeamSecondBallpark(int team);
+int HasStadium(int ballpark, int timeOfDay);
+int GetStadiumBallpark(int stadium);
+int IsNeutralBallpark(int ballpark);
+int IsMinorLeagueBallpark(int ballpark);
+int GetStadiumTeam(int stadium, int isNeutral, int isMinors);
+int GetStadium(int ballpark, int timeOfDay);
+int GetBallparkTeam(int ballpark, int isNeutral, int isMinors);
+int IsNeutralStadium(int stadium);
+int UsesCoopOverlays(int stadium);
 
-// For a player who is given by key: the general rating, how fresh he is (PLAYER_FRESHNESS), and the
-// rating that depends on the opponent's hand.
-int fn_8007AD34(const cDatabaseTableManager* manager, int field, unsigned int key, int value);
-int fn_8007A984(const cDatabaseTableManager* manager, unsigned int key);
-int fn_8007ADD0(const cDatabaseTableManager* manager, int field, unsigned int key, int value);
+// The side a batter hits from against a pitcher: 1 for the right.
+int BatsRight(int throws, int bats);
+// The numbers that what is picked once for a person or an organization is picked by.
+unsigned int GetPlayerTextSeed(unsigned int playerID);
+unsigned int GetDemandSeed(unsigned int person);
+unsigned int GetGoalSeed(unsigned int organization);
+// The key of a player that the game made up.
+unsigned int GetCreatedPlayerKey(int number);
+// Whether a player with one or two rated positions can play a position.
+int CanPlayPosition(int position, int firstPosition, int secondPosition);
+int CanPlayPosition(int position, int ratedPosition);
+// A player's overall rating, from 0 to 1: as he is in a game, or in the database without one.
+float GetPlayerOverall(unsigned int playerID, cBackend* backend);
 
-// The score of a game in one of the lists of paired rows, for its first or second club: the runs in
-// one inning, then the runs, hits and errors of the whole game.
-int fn_8007FC40(const cDatabaseTableManager* manager, unsigned int row, int element,
-                unsigned char inning, int array);
-int fn_8007FD2C(const cDatabaseTableManager* manager, unsigned int row, int element, int array);
-int fn_8007FD54(const cDatabaseTableManager* manager, unsigned int row, int element, int array);
-int fn_8007FD7C(const cDatabaseTableManager* manager, unsigned int row, int element, int array);
-
-// Empties one of the four lists that follow the lists of paired rows.
-void fn_800766B8(cDatabaseTableManager* manager, int array);
-
-// Whether a player with this rated position can play a position, then the same for a player with a
-// first and a second one.
-int fn_8007668C(int position, int ratedPosition);
-int fn_80076644(int position, int primaryPosition, int secondaryPosition);
-}
-
+// Copies bytes from a cursor in the memory-card data and moves the cursor past them.
 extern "C" void ReadDatabaseCursorBytes(cDatabaseTableManager* manager, char*& cursor, void* bytes,
                                         unsigned int width);
 
