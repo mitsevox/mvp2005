@@ -3,7 +3,7 @@
 #include "dframer.h"
 
 // Apply compressed probability updates to both components of the motion vector.
-void VP6_ConfigureMvEntropyDecoder(PB_INSTANCE *pbi)
+void VP6_ConfigureMvEntropyDecoder(PB_INSTANCE *pbi, int frameType)
 {
     int component;
     unsigned int bit;
