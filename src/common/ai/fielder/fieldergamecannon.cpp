@@ -322,15 +322,6 @@ struct Range {
 // Miles an hour in inches a second.
 static const float kMph = 17.6f;
 
-static inline COORD3 CrossProduct(const COORD3& a, const COORD3& b)
-{
-    COORD3 c;
-    c.x = a.y * b.z - b.y * a.z;
-    c.y = b.x * a.z - a.x * b.z;
-    c.z = a.x * b.y - b.x * a.y;
-    return c;
-}
-
 // The direction a heading and a height angle point in, both in radians.
 static inline COORD3 GetAngleDirection(float heading, float elevation)
 {

@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 
 // All games of one day of the franchise, to play or simulate. In progress.
 class cFEDaysGames : public cFEMenuScreen {
@@ -26,16 +27,28 @@ public:
     virtual void Unk230(int value, int value2);
     virtual void Unk240();
 
+    bool Unk80450C44();
+    void ShowDate();
+    void RestoreNavBar();
+    void UpdateNavBar();
+
+    // Lists the games of a schedule and selects the given row.
+    void ShowGames(int schedule, int row);
+    // Shows or hides the date and its shadow.
+    void SetDateVisible(bool visible);
+    // Writes the day into the date and its shadow.
+    void UpdateDate();
+
 private:
-    char mPad134[0x48]; // Not read yet.
-    int mUnk17C;
+    int mGames[18];
+    int mGameCount;
     int mUnk180;
     int mUnk184;
     cFEGridGroup* mGameGrid;
     int mUnk18C;
     int mUnk190;
-    char mPad194[0x4]; // Not read yet.
-    int mUnk198;
+    cFENavBar* mNavBar;
+    int mSchedule;
 };
 
 #endif

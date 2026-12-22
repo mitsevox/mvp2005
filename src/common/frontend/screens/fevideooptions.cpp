@@ -1,0 +1,94 @@
+#include "common/frontend/screens/fevideooptions.h"
+
+#include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
+#include "common/frontend/fespingroup.h"
+#include "unk/audio.h"
+
+// Offers the buttons of the screen and finds the list of options.
+void cFEVideoOptions::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack();
+    navBar->Add(0, 8161);
+    navBar->Add(2, 15216);
+    mCell = Get("CELL", true)->AsGridGroup();
+    mPopup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
+    Unk804DE138();
+}
+
+// Has nothing of its own to do each frame.
+void cFEVideoOptions::Update() {
+    cFEMenuScreen::Update();
+}
+
+// Goes on to the next screen.
+bool cFEVideoOptions::OnAccept(int pad) {
+    cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
+// Puts the options back.
+bool cFEVideoOptions::OnButton2(int pad) {
+    FrontendAudio::Get()->Play(157);
+    Unk804DE138();
+    return true;
+}
+
+// Always false, as for any screen.
+bool cFEVideoOptions::Unk248(int value) {
+    return false;
+}
+
+// Does nothing.
+void cFEVideoOptions::Unk804DE138() {}
+
+// Does nothing.
+void cFEVideoOptions::Unk804DE13C() {}
+
+// Moves up in the list of options.
+bool cFEVideoOptions::OnUp(int pad) {
+    mCell->OnUp();
+    return true;
+}
+
+// Up was let go: the list of options stops scrolling.
+bool cFEVideoOptions::OnUpReleased(int pad) {
+    mCell->OnUpReleased();
+    return true;
+}
+
+// Moves down in the list of options.
+bool cFEVideoOptions::OnDown(int pad) {
+    mCell->OnDown();
+    return true;
+}
+
+// Down was let go: the list of options stops scrolling.
+bool cFEVideoOptions::OnDownReleased(int pad) {
+    mCell->OnDownReleased();
+    return true;
+}
+
+// Left was let go: the choice in the selected row stops turning back. The first row has none.
+bool cFEVideoOptions::OnLeftReleased(int pad) {
+    if (mCell->GetRow())
+        mCell->GetSelectedCell()->AsGroup()->Get("SG", true)->AsSpinGroup()->OnPreviousReleased();
+    return true;
+}
+
+// Right was let go: the choice in the selected row stops turning on. The first row has none.
+bool cFEVideoOptions::OnRightReleased(int pad) {
+    if (mCell->GetRow())
+        mCell->GetSelectedCell()->AsGroup()->Get("SG1", true)->AsSpinGroup()->OnNextReleased();
+    return true;
+}
+
+// Leaves the name alone: the layout decides.
+void cFEVideoOptions::GetNextScreen(char* name) {}
+
+// Does nothing.
+void cFEVideoOptions::Unk804DE558() {}

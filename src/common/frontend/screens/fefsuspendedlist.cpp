@@ -7,6 +7,14 @@ cFEFSuspendedList::cFEFSuspendedList(const char* name, bool visible, bool enable
                                      int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {}
 
+// Shows the suspended players of another team.
+void cFEFSuspendedList::Unk230(int value, int value2) {
+    mTeam = value2;
+    UpdateList();
+    ShowSelectedPlayer();
+    UpdateNavBar();
+}
+
 // Moves up in the list of players.
 bool cFEFSuspendedList::OnUp(int pad) {
     mCell->OnUp();
@@ -29,4 +37,10 @@ bool cFEFSuspendedList::OnDown(int pad) {
 bool cFEFSuspendedList::OnDownReleased(int pad) {
     mCell->OnDownReleased();
     return true;
+}
+
+// Another player was selected: shows the card.
+void cFEFSuspendedList::Unk228(int value) {
+    ShowSelectedPlayer();
+    UpdateNavBar();
 }

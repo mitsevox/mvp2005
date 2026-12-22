@@ -1,0 +1,85 @@
+#include "common/frontend/screens/feftopbar.h"
+
+#include "common/frontend/fesettings.h"
+#include "common/frontend/feshape.h"
+#include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
+
+// Starts with nothing looked up or chosen.
+cFEFTopBar::cFEFTopBar(const char* name, bool visible, bool enabled, int x, int y, int width,
+                       int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
+    mHasLeague = true;
+    mLeagueSpin = 0;
+    mLeagueList = 0;
+}
+
+// Finds the team's name and logo and the league in the layout.
+void cFEFTopBar::Init() {
+    cFEMenuScreen::Init();
+    mTeamName = Get("TEAMNAME", true)->AsTextList();
+    mTeamNameShadow = Get("TEAMNAMESHD", true)->AsTextList();
+    mTeamLogo = Get("TEAMLOGO", true)->AsShapeList();
+    mLeagueSpin = Get("LEAGUESG", true)->AsSpinGroup();
+    mLeagueList = mLeagueSpin->Get("LEAGUE", true)->AsTextList();
+    mLeagueSpin->SetVisible(mHasLeague);
+}
+
+// Shows the team, or hides the bar outside a franchise.
+void cFEFTopBar::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    if (!cFESettings::Get()->IsFranchise()) {
+        SetVisible(false);
+        SetEnabled(false);
+    } else {
+        ShowTeam();
+    }
+}
+
+// Another league was chosen: tells the other screens.
+void cFEFTopBar::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mLeagueSpin)
+        OnLeagueChanged();
+}
+
+// Turns back the league, when there is one to choose.
+bool cFEFTopBar::OnPrevious2(int pad) {
+    if (mHasLeague) {
+        mLeagueSpin->OnPrevious(true);
+        return true;
+    }
+    return false;
+}
+
+// Stops turning back the league.
+bool cFEFTopBar::OnPrevious2Released(int pad) {
+    if (mHasLeague) {
+        mLeagueSpin->OnPreviousReleased();
+        return true;
+    }
+    return false;
+}
+
+// Turns on the league, when there is one to choose.
+bool cFEFTopBar::OnNext2(int pad) {
+    if (mHasLeague) {
+        mLeagueSpin->OnNext(true);
+        return true;
+    }
+    return false;
+}
+
+// Stops turning on the league.
+bool cFEFTopBar::OnNext2Released(int pad) {
+    if (mHasLeague) {
+        mLeagueSpin->OnNextReleased();
+        return true;
+    }
+    return false;
+}
+
+// Hides the league and stops the buttons from changing it, or brings it back.
+void cFEFTopBar::LockLeague(bool locked) {
+    mLeagueSpin->SetVisible(!locked);
+    mHasLeague = !locked;
+}

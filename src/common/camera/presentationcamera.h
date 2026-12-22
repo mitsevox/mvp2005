@@ -15,7 +15,7 @@ public:
     virtual void Slot7();
     virtual void Slot8();
     virtual int Slot9();
-    virtual void Slot10();
+    virtual int Slot10();
 
     void RequestNamedCamera(int useName, const char* name);
 

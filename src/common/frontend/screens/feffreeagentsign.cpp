@@ -1,6 +1,8 @@
 #include "common/frontend/screens/feffreeagentsign.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/screens/feautocomplete.h"
 
 // Starts with nothing looked up or chosen.
 cFEFFreeAgentSign::cFEFFreeAgentSign(const char* name, bool visible, bool enabled, int x, int y,
@@ -19,6 +21,16 @@ void cFEFFreeAgentSign::SetEnabled(bool enabled) {
         mCell->SetHighlighted(true);
     else
         mCell->SetHighlighted(false);
+}
+
+// Asks, with the AUTOCOMPLETE screen, to let the game sign the free agents.
+void cFEFFreeAgentSign::AskToFinish(cFEMenuScreen* screen) {
+    ((cFEAutoComplete*)cFEManager::Get()->GetScreen("AUTOCOMPLETE"))->Open(19, screen, OnFinished);
+}
+
+// The popup about the free agents was answered: checks the teams again.
+void cFEFFreeAgentSign::OnFreeAgentsDone(int choice, int screen) {
+    ((cFEFFreeAgentSign*)cFEManager::Get()->GetScreen("FFREEAGENTSIGN"))->CheckRequirements();
 }
 
 // Moves up in the menu.

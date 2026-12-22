@@ -3913,7 +3913,7 @@ int DatabaseEmailScoutingReport::SendHitterReport(int game, unsigned int team, i
     unsigned int home = manager->GetPairedRowTag(game, 1, level);
     int homeLineup;
     int awayLineup;
-    fn_80078E10(manager, home, away, fn_8007FE04(manager)->mUnk2C, &homeLineup, &awayLineup);
+    fn_80078E10(manager, home, away, manager->GetSavedGameOptions()->mUnk2C, &homeLineup, &awayLineup);
     int lineup = homeLineup;
     unsigned int opponent = home;
     if (opponent == team) {
@@ -4625,7 +4625,7 @@ int DatabaseEmailTradeBlockNews::CheckAction(const DatabaseCompactRow& email) co
     int result = DatabaseEmailKind::CheckAction(email);
     if (result != 1)
         return result;
-    if (fn_8007FE04(lbl_8061930C)->mUnk1D4 == 1 && fn_800A4EA4(cSeason::Get()) != 0)
+    if (lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && fn_800A4EA4(cSeason::Get()) != 0)
         return 3;
     return 6;
 }

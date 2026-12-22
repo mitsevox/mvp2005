@@ -31,8 +31,13 @@ public:
     virtual void Unk238();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    void ShowNoGame(int row);
+    void SetUnk1AC(int value);
+
+    void Unk8047B15C();
+
 private:
-    int mUnk134;
+    int mGameCount;
     int mUnk138;
     int mUnk13C;
     char mPad140[0x6c]; // Not read yet.

@@ -127,9 +127,14 @@ public:
     virtual void AnimationSlot26();
 
     // Works out where count nodes of the skeleton are at a time in the animation (9999 for its end),
-    // for the player the context belongs to. angles may be 0.
-    void GetNodePositions(cChooseContext* context, int count, int* nodes, COORD3* positions,
-                          float* angles, int option, float time);
+    // for the player the context belongs to. angles may be 0. It always returns 1.
+    int GetNodePositions(cChooseContext* context, int count, int* nodes, COORD3* positions,
+                         float* angles, int option, float time);
+    // The same for one node.
+    void GetNodePosition(cChooseContext* context, int node, COORD3* position, float* angle,
+                         int option, float time) {
+        GetNodePositions(context, 1, &node, position, angle, option, time);
+    }
 
     static const char* GetTypeName();
     cConnection* FindConnection(unsigned int key);

@@ -1,21 +1,184 @@
 #include "common/frontend/screens/fefleaguenews.h"
 
+#include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
 
 // Starts with nothing looked up or chosen.
 cFEFLeagueNews::cFEFLeagueNews(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
-    mUnk16C = 0;
-    mUnk208 = 0;
-    mUnk20C = 0;
+    mActiveScroll = 0;
+    mTopic = 0;
+    mShowVotes = false;
     mUnk210 = 1;
 }
 
 // Has nothing of its own to find in the layout.
 void cFEFLeagueNews::Init() {
     cFEMenuScreen::Init();
+}
+
+// Shows one topic of the league news: hides everything, then brings up the page and the table that
+// the topic needs and fills them.
+void cFEFLeagueNews::SetTopic(int topic) {
+    mReports->SetVisible(false);
+    mReports->SetEnabled(false);
+    mAllStarVoting->SetVisible(false);
+    mAllStarVoting->SetEnabled(false);
+    mRaces->SetVisible(false);
+    mRaces->SetEnabled(false);
+    mMvpRaceGrid->SetVisible(false);
+    mMvpRaceGrid->SetEnabled(false);
+    mAwardsGrid->SetVisible(false);
+    mAwardsGrid->SetEnabled(false);
+    mTransactionsGrid->SetVisible(false);
+    mTransactionsGrid->SetEnabled(false);
+    mAllStarTitles->SetVisible(false);
+    mAllStarTitles->SetEnabled(false);
+    mStatement->SetVisible(false);
+    mVScroll->SetVisible(false);
+    mVScroll->SetEnabled(false);
+    mActiveScroll = 0;
+    mTopic = topic;
+    switch (topic) {
+    case 0:
+        mActivePage = mReports;
+        mActiveGrid = mTransactionsGrid;
+        mReports->SetVisible(true);
+        mReports->SetEnabled(true);
+        mTransactionsGrid->SetVisible(true);
+        mTransactionsGrid->SetEnabled(true);
+        mActiveScroll =
+            mTransactionsGrid->Get("VSCROLL", true)->AsGroup()->Get("VS1", true)->AsVScroll();
+        Unk80466F94();
+        break;
+    case 1:
+        mActivePage = mReports;
+        mActiveGrid = mTransactionsGrid;
+        mReports->SetVisible(true);
+        mReports->SetEnabled(true);
+        mTransactionsGrid->SetVisible(true);
+        mTransactionsGrid->SetEnabled(true);
+        mActiveScroll =
+            mTransactionsGrid->Get("VSCROLL", true)->AsGroup()->Get("VS1", true)->AsVScroll();
+        Unk80468490();
+        break;
+    case 2:
+        mActivePage = mReports;
+        mActiveGrid = mTransactionsGrid;
+        mReports->SetVisible(true);
+        mReports->SetEnabled(true);
+        mTransactionsGrid->SetVisible(true);
+        mTransactionsGrid->SetEnabled(true);
+        mActiveScroll =
+            mTransactionsGrid->Get("VSCROLL", true)->AsGroup()->Get("VS1", true)->AsVScroll();
+        Unk80468628();
+        break;
+    case 3:
+        SetAwardRaces(true);
+        mActivePage = mRaces;
+        mActiveGrid = mTransactionsGrid;
+        mRaces->SetVisible(true);
+        mRaces->SetEnabled(true);
+        mTransactionsGrid->SetVisible(true);
+        mTransactionsGrid->SetEnabled(true);
+        mActiveScroll =
+            mTransactionsGrid->Get("VSCROLL", true)->AsGroup()->Get("VS1", true)->AsVScroll();
+        Unk804673EC();
+        break;
+    case 4:
+        SetAwardRaces(true);
+        mActivePage = mRaces;
+        mActiveGrid = mTransactionsGrid;
+        mRaces->SetVisible(true);
+        mRaces->SetEnabled(true);
+        mTransactionsGrid->SetVisible(true);
+        mTransactionsGrid->SetEnabled(true);
+        mActiveScroll =
+            mTransactionsGrid->Get("VSCROLL", true)->AsGroup()->Get("VS1", true)->AsVScroll();
+        Unk80469274();
+        break;
+    case 5:
+        SetAwardRaces(true);
+        mActivePage = mRaces;
+        mActiveGrid = mTransactionsGrid;
+        mRaces->SetVisible(true);
+        mRaces->SetEnabled(true);
+        mTransactionsGrid->SetVisible(true);
+        mTransactionsGrid->SetEnabled(true);
+        mActiveScroll =
+            mTransactionsGrid->Get("VSCROLL", true)->AsGroup()->Get("VS1", true)->AsVScroll();
+        Unk80469C8C();
+        break;
+    case 6:
+        SetAwardRaces(false);
+        if (!mShowVotes) {
+            mActivePage = mAllStarVoting;
+            mActiveGrid = mAwardsGrid;
+            mAllStarVoting->SetVisible(true);
+            mAllStarVoting->SetEnabled(true);
+            mVoteColumn1->SetVisible(false);
+            mVoteColumn2->SetVisible(false);
+            mVoteColumn3->SetVisible(false);
+            mVoteColumn4->SetVisible(false);
+            mVoteColumn5->SetVisible(false);
+        } else {
+            mActivePage = mRaces;
+            mActiveGrid = mAwardsGrid;
+            mRaces->SetVisible(true);
+            mRaces->SetEnabled(true);
+            mVScroll->SetVisible(true);
+            mVScroll->SetEnabled(true);
+            mVoteColumn1->SetVisible(true);
+            mVoteColumn2->SetVisible(true);
+            mVoteColumn3->SetVisible(true);
+            mVoteColumn4->SetVisible(true);
+            mVoteColumn5->SetVisible(true);
+            mActiveScroll = mVScroll->Get("VS1", true)->AsVScroll();
+        }
+        mAwardsGrid->SetVisible(true);
+        mAwardsGrid->SetEnabled(true);
+        mAllStarTitles->SetVisible(true);
+        mAllStarTitles->SetEnabled(true);
+        ShowAllStarVoting();
+        break;
+    case 7:
+    case 8:
+        SetAwardRaces(false);
+        mActivePage = mRaces;
+        mActiveGrid = mMvpRaceGrid;
+        mRaces->SetVisible(true);
+        mRaces->SetEnabled(true);
+        mMvpRaceGrid->SetVisible(true);
+        mMvpRaceGrid->SetEnabled(true);
+        Unk8046B390(mTopic);
+        break;
+    }
+}
+
+// Lists the award races: the two that are always there, and the other eight unless the topic has
+// none for them. The selected one stays when it is still in the list.
+void cFEFLeagueNews::SetAwardRaces(bool all) {
+    int index = mRaceList->GetIndex();
+    mRaceList->Clear();
+    mRaceList->Add(16461, 0);
+    mRaceList->Add(16462, 1);
+    if (all) {
+        mRaceList->Add(16463, 2);
+        mRaceList->Add(16464, 3);
+        mRaceList->Add(16465, 4);
+        mRaceList->Add(16466, 5);
+        mRaceList->Add(16467, 6);
+        mRaceList->Add(22902, 7);
+        mRaceList->Add(22903, 8);
+        mRaceList->Add(22904, 9);
+    }
+    if (index < mRaceList->GetCount())
+        mRaceList->SetIndex(index);
+    else
+        mRaceList->SetIndex(0);
 }
 
 // Left turns back to the page before.
@@ -50,6 +213,18 @@ bool cFEFLeagueNews::OnBack(int pad) {
 
 // Leaves the button alone.
 bool cFEFLeagueNews::OnAccept(int pad) {
+    return false;
+}
+
+// Turns on the first choice of the page that is shown.
+bool cFEFLeagueNews::OnNext(int pad) {
+    mActivePage->Get("SG1", true)->AsSpinGroup()->OnNext(true);
+    return false;
+}
+
+// Stops turning on the first choice of the page that is shown.
+bool cFEFLeagueNews::OnNextReleased(int pad) {
+    mActivePage->Get("SG1", true)->AsSpinGroup()->OnNextReleased();
     return false;
 }
 

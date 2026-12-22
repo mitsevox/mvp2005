@@ -857,10 +857,11 @@ int Factorial(int n)
     return result;
 }
 
-// Evaluates the plane's normal dot product minus its stored offset.
-float SignedPlaneOffset(const COORD3& point, const COORD4& plane)
+// How far the point is in front of the plane, below 0 behind it.
+float SignedPlaneOffset(const COORD3& point, const cPlane& plane)
 {
-    float offset = point.x * plane.x + point.y * plane.y + point.z * plane.z - plane.w;
+    float offset = point.x * plane.mNormal.x + point.y * plane.mNormal.y +
+                   point.z * plane.mNormal.z - plane.mDistance;
     return offset;
 }
 
