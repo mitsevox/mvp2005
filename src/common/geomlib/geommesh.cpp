@@ -109,8 +109,8 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
             LocalBounds().EnclosePoint(points[i]);
     } else {
         GeomVec4 origin(0.0f, 0.0f, 0.0f, 1.0f);
-        v4copy(&LocalBounds().mMax, origin);
-        v4copy(&LocalBounds().mMin, LocalBounds().mMax);
+        v4copy(&mLocalBounds.Max(), origin);
+        v4copy(&mLocalBounds.Min(), mLocalBounds.Max());
     }
     mMatrix = gIdentityMatrix;
     mInverse = gIdentityMatrix;
@@ -162,15 +162,14 @@ void GeomMesh::Transform(const MATRIX4* matrix, bool keepPrevious) {
         v4divby((COORD4*)mInverse.m44[0], mScale.x);
         v4divby((COORD4*)mInverse.m44[1], mScale.y);
         v4divby((COORD4*)mInverse.m44[2], mScale.z);
-        COORD4* rows = (COORD4*)scaled.m44;
-        v4copy(&rows[0], v4scale(*(const COORD4*)matrix->m44[0], mScale.x));
-        v4copy(&rows[1], v4scale(*(const COORD4*)matrix->m44[1], mScale.y));
-        v4copy(&rows[2], v4scale(*(const COORD4*)matrix->m44[2], mScale.z));
-        v4copy(&rows[3], *(const COORD4*)matrix->m44[3]);
+        v4copy(&m4row(scaled, 0), v4scale(m4row(*matrix, 0), mScale.x));
+        v4copy(&m4row(scaled, 1), v4scale(m4row(*matrix, 1), mScale.y));
+        v4copy(&m4row(scaled, 2), v4scale(m4row(*matrix, 2), mScale.z));
+        v4copy(&m4row(scaled, 3), m4row(*matrix, 3));
         TransformBox(&mBounds, mLocalBounds, scaled);
     } else {
         mMatrix = *matrix;
-        m4invertrigid(&mInverse, *matrix);
+        m4invertrigid(&mInverse, mMatrix);
         TransformBox(&mBounds, mLocalBounds, mMatrix);
     }
     mPrepared = mOwnsArrays == false;
