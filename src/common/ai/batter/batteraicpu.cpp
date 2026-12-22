@@ -14,22 +14,12 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/ai/team/offstrategymgr.h"
 #include "common/database/ingamedata/pitchlog.h"
+#include "common/frontend/ingame/feshowdownscore.h"
 #include "gc/exception/gameloop.h"
 #include "unk/debugpages.h"
 #include "unk/debugtext.h"
 #include <stdio.h>
 #include <string.h>
-
-// One side's score in the home run showdown. In progress: only the members read here are known.
-struct cShowdownScore {
-    int mUnk0;     // 0x0
-    int mDistance; // 0x4 how far its home runs have gone, in feet
-    int mUnk8;     // 0x8
-    int mPitches;  // 0xC the pitches it has had, this one included
-};
-
-// The score of the side that bats in the scene.
-extern "C" cShowdownScore* fn_800ABDC4(cOverlayManager* overlays, cTPScene* scene);
 
 // The debug menu's own hot and cold zones for every batter, and whether they are used.
 extern bool gOverrideBatterAttributes;
@@ -843,7 +833,7 @@ void cBatterAICPU::TimeShowdownSwing()
 
     float shortest = 202.0f;
     float longest = 432.0f;
-    cShowdownScore* score = fn_800ABDC4(lbl_80619D10, mScene);
+    cShowdownScore* score = cOverlayManager::sManager->GetShowdownScore(mScene);
     int swings = score->mPitches - 1;
     if (swings <= 0)
         swings = 1;

@@ -1681,8 +1681,8 @@ void cPitcherAI::UpdateState0()
     bool fieldersReady = mManager->mFielderAI->IsMode3_5Or6();
     if (GetScene()->GetRules()->mUnk7C) {
         if (GetScene()->mMode == 8) {
-            cPitchingGrid* grid = fn_800AEC78(fn_800AB5C8(lbl_80619D10), GetScene());
-            if (!grid || grid->mUnk4->mUnk14)
+            cPitchingGrid* grid = cOverlayManager::sManager->AsPMG()->GetGrid(GetScene());
+            if (!grid || grid->GetCurrentId() != cPitchingGrid::STATE_WAIT)
                 return;
             mState->Clear();
             mState->mCountdown.Start(gPitchingMiniGameDelay);

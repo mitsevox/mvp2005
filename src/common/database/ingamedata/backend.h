@@ -146,13 +146,12 @@ public:
     cInGameTeam* GetTeam(int side) { return mGame.GetState()->GetTeam(side); }
     int GetBattingSide() const { return mGame.GetState()->mState.GetBattingSide(); }
     int GetFieldingSide() const { return mGame.GetState()->mState.GetFieldingSide(); }
-    // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
-    // the field.
+    // The team that side means: one of the two teams, or an eTeamRole.
     int GetTeamIndex(int side) const
     {
         if (side > 2) {
             int batting = mGame.mState->GetBattingSide();
-            side = side == 3 ? batting : GetOtherTeam(batting);
+            side = side == TEAM_AT_BAT ? batting : GetOtherTeam(batting);
         }
         return side;
     }

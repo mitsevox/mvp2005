@@ -1,5 +1,7 @@
 // Script selection routines used by the scene's script manager.
 #include "common/script/scriptmanager.h"
+#include "common/frontend/ingame/feeventhandlerpmg.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptinput.h"
 #include "common/script/scriptpresentation.h"
@@ -33,14 +35,6 @@
 
 extern "C" {
 int fn_80326C20(cTimelineSamples* samples);
-// The object that draws the screens over the game, when it is the one for games or for practices.
-cOverlayManager* fn_800AB528(cOverlayManager* overlays);
-cOverlayManager* fn_800AB5C8(cOverlayManager* overlays);
-// Whether the small replay view may be shown, and the call that shows it.
-int fn_800AC330(cOverlayManager* overlays);
-void fn_800AC36C(cOverlayManager* overlays);
-void* fn_800AEC80(cOverlayManager* overlays);
-int fn_800B2238(void* result);
 int fn_80324D74(const TimelineEvent* event, int);
 // Whether the event is a runner who reaches a base or is put out there, by base: home, third,
 // second and first.
@@ -224,7 +218,7 @@ void cScriptManager::StartPracticeEnding()
     list.Clear();
     switch (mScene->mMode) {
     case 2:
-        if (mScene->mUnk748 == lbl_80619D10->mUnk30) {
+        if (mScene->mUnk748 == cOverlayManager::sManager->GetResult()) {
             list.Add("minimode_activate_viewport", 1, 1, 0, 0, kNoArguments, 0);
             StartQueuedScript(SCRIPT_MINIMODE_HAPPY_BATTER, &list, 1, 0, 0);
             list.Add("minimode_upset_batter_wait", 1, 1, 0, 0, kNoArguments, 0);
@@ -235,7 +229,7 @@ void cScriptManager::StartPracticeEnding()
         }
         break;
     case 3:
-        if (mScene->mUnk748 == lbl_80619D10->mUnk30) {
+        if (mScene->mUnk748 == cOverlayManager::sManager->GetResult()) {
             list.Add("minimode_activate_viewport", 1, 1, 0, 0, kNoArguments, 0);
             StartQueuedScript(SCRIPT_EOG_PITCHER_HAPPY01, &list, 1, 0, 0);
             list.Add("minimode_pitcher_react_wait", 1, 1, 0, 0, kNoArguments, 0);
@@ -246,7 +240,7 @@ void cScriptManager::StartPracticeEnding()
         }
         break;
     case 8: {
-        int result = fn_800B2238(fn_800AEC80(fn_800AB5C8(lbl_80619D10)));
+        int result = cOverlayManager::sManager->AsPMG()->GetHandler()->GetMood();
         ScriptId script = SCRIPT_EOG_PITCHER_UPSET01;
         switch (result) {
         case 0:
@@ -410,8 +404,8 @@ void cScriptManager::StartPracticeReplay()
 void cScriptManager::StartFoulReplay()
 {
     mFoulReplayTime = -1.0f;
-    cOverlayManager* overlays = lbl_80619D10;
-    if (fn_800AB528(overlays) && !fn_800AC330(fn_800AB528(overlays)))
+    cOverlayManager* overlays = cOverlayManager::sManager;
+    if (overlays->AsGame() && !overlays->AsGame()->IsScreenOpen())
         return;
     if (!fn_80326C20(&mScene->mSamples))
         return;
@@ -427,9 +421,9 @@ void cScriptManager::StartFoulReplay()
             view->mPlayback->StartScript("batterreplay_right_foul", 0, 0, kNoArguments, 0);
         }
         view->mVisible = 1;
-        cOverlayManager* shown = lbl_80619D10;
-        if (fn_800AB528(shown))
-            fn_800AC36C(fn_800AB528(shown));
+        cOverlayManager* shown = cOverlayManager::sManager;
+        if (shown->AsGame())
+            shown->AsGame()->OnReplayStarted();
     }
 }
 
@@ -473,13 +467,13 @@ bool cScriptManager::StartPitchReplay()
         return false;
     if (samples.GetCachedPlayer(9) != batter)
         return false;
-    cOverlayManager* overlays = lbl_80619D10;
+    cOverlayManager* overlays = cOverlayManager::sManager;
     cPresentationView* view = mScene->GetLayer(5);
     int show = 0;
     int fromTop = 0;
     PickPitchReplay(&show, &fromTop);
     mReplayShown = 1;
-    if (fn_800AB528(overlays) && !fn_800AC330(fn_800AB528(overlays)))
+    if (overlays->AsGame() && !overlays->AsGame()->IsScreenOpen())
         show = 0;
     if (show) {
         if (fromTop)
@@ -491,8 +485,8 @@ bool cScriptManager::StartPitchReplay()
         else
             view->SetViewport("batterreplayright");
         view->mVisible = 1;
-        if (fn_800AB528(overlays))
-            fn_800AC36C(fn_800AB528(overlays));
+        if (overlays->AsGame())
+            overlays->AsGame()->OnReplayStarted();
         return true;
     }
     return false;
@@ -531,8 +525,8 @@ void cScriptManager::PickPitchReplay(int* show, int* fromTop)
 void cScriptManager::StartCheckSwingCall(int swung, int strikeout)
 {
     cPlayer* batter = mScene->GetCurrentBatter();
-    cOverlayManager* overlays = lbl_80619D10;
-    if (fn_800AB528(overlays) && !fn_800AC330(fn_800AB528(overlays)))
+    cOverlayManager* overlays = cOverlayManager::sManager;
+    if (overlays->AsGame() && !overlays->AsGame()->IsScreenOpen())
         return;
     if (batter) {
         int first = batter->SceneSlot4() ^ 1;
@@ -551,8 +545,8 @@ void cScriptManager::StartCheckSwingCall(int swung, int strikeout)
         }
         StartQueuedScript(script, &list, 0, 27, 0);
         mScene->GetLayerPlayback(1)->Append(list);
-        if (overlays->Slot17())
-            fn_800AC36C(fn_800AB528(overlays));
+        if (overlays->IsGame())
+            overlays->AsGame()->OnReplayStarted();
     }
 }
 
@@ -2018,7 +2012,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
         break;
     case BALLEVENT_OVER_WALL:
         samples.Append(id, now, -1, -1, 0.0f, 0);
-        if (GAME_EVENT(cOverWallEvent, event, id)->mRuling == 1) {
+        if (GAME_EVENT(cOverWallEvent, event, id)->mRuling == cOverWallEvent::RULING_HOME_RUN) {
             samples.Append(BALLEVENT_HOMERUN, now, -1, -1, 0.0f, 0);
             lbl_8061E978->GetJumbotronPicture()->Start(0);
             mHomeRunTime = scene->GetLiveTime() + 2.0f;

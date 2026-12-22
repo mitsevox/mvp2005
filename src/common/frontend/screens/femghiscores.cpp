@@ -5,11 +5,12 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/feminigamescores.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ingame/feeventhandlerpmg.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "gc/exception/gameloop.h"
 
 // The parts are found once the layout is read.
@@ -96,7 +97,7 @@ void cFEMGHiScores::ShowScores() {
         break;
     case kSceneTypePitchingMinigame:
         game = 2;
-        if (fn_800AEC80(fn_800AB5C8(lbl_80619D10))->mTimed == 1)
+        if (cOverlayManager::sManager->AsPMG()->GetHandler()->mTimed == 1)
             game = 1;
         break;
     }

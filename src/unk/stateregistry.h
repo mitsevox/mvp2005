@@ -9,6 +9,7 @@ class cStateRegistry;
 class cRegistryState : public cLibNodeUser {
 public:
     cRegistryState(int id) : mRegistry(0), mNext(0), mId(id) {}
+    virtual ~cRegistryState() {}
     virtual void Enter();
     virtual void Update();
     virtual void Leave();

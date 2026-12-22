@@ -2776,7 +2776,7 @@ void BaseballSounds::OnOverWall()
     int ruling = event->mRuling;
     mUnk6E8 = 1;
     switch (ruling) {
-    case 1:
+    case cOverWallEvent::RULING_HOME_RUN:
         if (mCrowd) {
             mCrowd->PlayHomeRun(mState.mBattingSide, mState.mRunnersOn + 1, GetCrowdSituation());
         }
@@ -2792,13 +2792,13 @@ void BaseballSounds::OnOverWall()
         AddCue(CUE_HOME_RUN_END, 300, 0);
         mUnk10C = ruling;
         break;
-    case 2:
+    case cOverWallEvent::RULING_GROUND_RULE_DOUBLE:
         mDetails.mUnk00 = event->mUnk0C;
         Say(6, mScenes[0]->GetLastFrameTime());
         break;
-    case 3:
+    case cOverWallEvent::RULING_UNK_3:
         break;
-    case 4:
+    case cOverWallEvent::RULING_FOUL:
         Say(0x1F, mScenes[0]->GetLastFrameTime());
         if (!mState.mObviousFoul) {
             if (mCrowd) {

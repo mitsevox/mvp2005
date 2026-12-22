@@ -8,10 +8,13 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/feminigamescores.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ingame/feeventhandlerbmg2.h"
+#include "common/frontend/ingame/feeventhandlerpmg.h"
+#include "common/frontend/ingame/overlaymanagerbmg.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/gameloop.h"
 
@@ -50,14 +53,14 @@ void cFEMGRoundSum::OnEnter() {
 void cFEMGRoundSum::KeepTotal() {
     switch (mSceneType) {
     case kSceneTypeBattingMinigame: {
-        cBattingScores* scores = fn_800ABF3C(lbl_80619D10, GetSceneAt(0));
+        cBattingScores* scores = cOverlayManager::sManager->GetBattingScores(GetSceneAt(0));
         lbl_806192E0->mGames[0]->mGame.mUnkC = scores->mTotal;
         break;
     }
     case kSceneTypePitchingMinigame: {
-        cPitchingScores* scores = fn_800AEC80(fn_800AB5C8(lbl_80619D10));
+        cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
         cBackend* backend = lbl_806192E0->mGames[0];
-        backend->mGame.mUnkC = fn_800B1FCC(scores);
+        backend->mGame.mUnkC = handler->GetTotal();
         break;
     }
     }
@@ -75,9 +78,9 @@ void cFEMGRoundSum::OnNavBar(int command, int pad) {
             } else {
                 name = "CONTINUE";
                 if (mSceneType == kSceneTypePitchingMinigame)
-                    fn_800B2390(fn_800AEC80(fn_800AB5C8(lbl_80619D10)));
+                    cOverlayManager::sManager->AsPMG()->GetHandler()->StartNextRound();
                 else if (mSceneType == kSceneTypeBattingMinigame)
-                    fn_800B5364(fn_800AEDDC(fn_800AB578(lbl_80619D10)));
+                    cOverlayManager::sManager->AsBMG()->GetHandler()->StartNextRound();
             }
             cFEManager::Get()->GoToScreen(name.mText, this);
             break;
@@ -88,25 +91,25 @@ void cFEMGRoundSum::OnNavBar(int command, int pad) {
 
 // The points of the round and the bonus, and the new total.
 void cFEMGRoundSum::ShowBatting() {
-    cBattingScores* scores = fn_800ABF3C(lbl_80619D10, GetSceneAt(0));
+    cBattingScores* scores = cOverlayManager::sManager->GetBattingScores(GetSceneAt(0));
     ShowRound(scores->mRound, Get("TITLE", false)->AsGroup());
     char text[100];
     sprintf(text, "%d", scores->mOldTotal);
     Get("PREVTOTALVAL", true)->AsText()->SetText(text);
     sprintf(text, "%d", scores->mOldTotal);
     Get("BASEROUNDVAL", true)->AsText()->SetText(text);
-    sprintf(text, "%d", scores->mPoints);
+    sprintf(text, "%d", scores->mPitchesLeft);
     Get("PLEFTVAL", true)->AsText()->SetText(text);
-    sprintf(text, "%d", scores->mBonus);
+    sprintf(text, "%d", scores->mPitchBonus);
     Get("PLEFTBONUS", true)->AsText()->SetText(text);
-    sprintf(text, "%d", scores->mPointsAndBonus);
+    sprintf(text, "%d", scores->mPitchPoints);
     Get("PLEFTTOTAL", true)->AsText()->SetText(text);
     sprintf(text, "%d", scores->mRoundPoints);
     Get("BASEROUNDVAL", true)->AsText()->SetText(text);
     sprintf(text, "%d", scores->mTotal);
     Get("TOTALSCOREVAL", true)->AsText()->SetText(text);
     cFEGroup* result = Get("WINLOSS", false)->AsGroup();
-    if (!lbl_80619D10->IsPracticeOver()) {
+    if (!cOverlayManager::sManager->IsFinished()) {
         result->Get("GAMEOVER", false)->SetVisible(false);
         result->Get("ROUNDPASS", false)->SetVisible(true);
     } else {
@@ -119,14 +122,14 @@ void cFEMGRoundSum::ShowBatting() {
 // is a list of the pitches too, with the best of them in another colour.
 void cFEMGRoundSum::ShowPitching() {
     char text[100];
-    cPitchingScores* scores = fn_800AEC80(fn_800AB5C8(lbl_80619D10));
+    cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
     cFEGroup* group;
-    if (scores->mTimed == 1) {
+    if (handler->mTimed == 1) {
         Get("UNTIMED", true)->SetVisible(false);
         group = Get("TIMED", true)->AsGroup();
         mList = group->Get("CELL", true)->AsGridGroup();
         cFEGroup* result = group->Get("WINLOSS", false)->AsGroup();
-        if (!lbl_80619D10->IsPracticeOver()) {
+        if (!cOverlayManager::sManager->IsFinished()) {
             result->Get("GAMEOVER", false)->SetVisible(false);
             result->Get("ROUNDPASS", false)->SetVisible(true);
         } else {
@@ -140,8 +143,8 @@ void cFEMGRoundSum::ShowPitching() {
         cFEGridGroup* pitches = group->Get("SUMMARY", true)->AsGridGroup();
         int bestPitch = 0;
         int best = 0;
-        for (int i = 0; i < cPitchingScores::NUM_ROUND_PITCHES; ++i) {
-            int points = scores->mPitchPoints[i];
+        for (int i = 0; i < cFEEventHandlerPMG::NUM_ROUND_PITCHES; ++i) {
+            int points = handler->mPitchPoints[i];
             sprintf(text, "%d", points);
             pitches->SetCellText(i, 0, text, FEELEMENT_TEXT);
             if (points > best) {
@@ -159,30 +162,30 @@ void cFEMGRoundSum::ShowPitching() {
         }
     }
     group->SetVisible(true);
-    ShowRound(scores->mRound + 1, group->Get("TITLE", false)->AsGroup());
-    sprintf(text, "%d", scores->mRoundPoints);
+    ShowRound(handler->mRound + 1, group->Get("TITLE", false)->AsGroup());
+    sprintf(text, "%d", handler->mRoundPoints);
     mList->SetCellText(0, 1, text, FEELEMENT_TEXT);
     int row = 1;
-    if (scores->mTimed == 1) {
-        int start = fn_800B2048(scores);
-        if (start != fn_800B2204(scores)) {
-            sprintf(text, "%d", start);
+    if (handler->mTimed == 1) {
+        int goal = handler->GetGoalPoints();
+        if (goal != handler->GetRoundGoal()) {
+            sprintf(text, "%d", goal);
             mList->SetCellText(1, 1, text, FEELEMENT_TEXT);
             row = 2;
         }
     }
-    sprintf(text, "%d", fn_800B2204(scores));
+    sprintf(text, "%d", handler->GetRoundGoal());
     mList->SetCellValue(row, 0, 23069, FEELEMENT_TEXT);
     mList->SetCellText(row, 1, text, FEELEMENT_TEXT);
     ++row;
-    for (int i = 0; i < cPitchingScores::NUM_PITCH_KINDS; ++i) {
-        sprintf(text, "%d", scores->mRoundCounts[i]);
+    for (int i = 0; i < cFEEventHandlerPMG::NUM_COUNTS; ++i) {
+        sprintf(text, "%d", handler->mRoundCounts[i]);
         mList->SetCellText(row, 1, text, FEELEMENT_TEXT);
-        mList->SetCellValue(row, 0, fn_800B3150(scores, i), FEELEMENT_TEXT);
+        mList->SetCellValue(row, 0, handler->GetCountText(i), FEELEMENT_TEXT);
         ++row;
     }
     cFEGroup* total = group->Get("TOTAL", true)->AsGroup();
-    sprintf(text, "%d", fn_800B1FCC(scores));
+    sprintf(text, "%d", handler->GetTotal());
     total->Get("SCORE", true)->AsText()->SetText(text);
     mList->SetRowCount(row, false);
     mList->SetRow(mList->GetVisibleRowCount() - 1);

@@ -8,6 +8,7 @@
 #include "common/ai/pitcher/pitcheraicpu.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
 
 // The debug menu's pitch settings, by its own labels. "Pitch Type" replaces the picked pitch
 // unless it is 0.
@@ -43,21 +44,6 @@ extern "C" float fn_802F9140(cPitchMeter* meter);
 extern "C" bool fn_802F922C(cPitchMeter* meter);
 // Gets the meter ready for the next pitch.
 extern "C" void fn_802F44D0(cPitchMeter* meter);
-
-// The pitching mini-game's target grid. In progress: only what the pitcher's AI reads.
-struct cPitchingGrid {
-    struct Unk4 {
-        char mPad0[0x14];
-        int mUnk14;             // 0x14 nonzero: the pitcher waits
-    };
-
-    char mPad0[4];
-    Unk4* mUnk4;                // 0x004
-    char mPad8[0xA5C];
-    float mReach;               // 0xA64 from the grid's middle to its edge
-};
-extern "C" cOverlayManager* fn_800AB5C8(cOverlayManager* screens);
-extern "C" cPitchingGrid* fn_800AEC78(cOverlayManager* screens, cTPScene* scene);
 
 // EA's names for the pitches by pitch code, each also the name of its cBall record.
 extern const char* gPitchNames[16];

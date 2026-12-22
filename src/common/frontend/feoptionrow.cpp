@@ -127,7 +127,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_30:
         return settings->mUnk164[side];
     case OPTION_31:
-        return settings->mUnk154[side];
+        return settings->mShowdownGoal[side];
     case OPTION_32:
         return settings->mUnk16C[side];
     case OPTION_33:
@@ -327,8 +327,8 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mUnk164[1] = value;
         break;
     case OPTION_31:
-        settings->mUnk154[0] = value;
-        settings->mUnk154[1] = value;
+        settings->mShowdownGoal[0] = value;
+        settings->mShowdownGoal[1] = value;
         break;
     case OPTION_32:
         settings->mUnk16C[0] = value;
