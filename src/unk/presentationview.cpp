@@ -16,9 +16,6 @@
 extern "C" {
 float GetRenderAspectScale();
 float GetRenderAspect();
-cOverlayManager* fn_800AB528(cOverlayManager* screens);
-void fn_800AC2A0(cOverlayManager* screens, int shown);
-void fn_800AC2DC(cOverlayManager* screens, float* left, float* top, float* right, float* bottom);
 void FitToWideScreenX(float* left, float* top, int, int);
 void FitToWideScreenWidth(float* width, float* height, int, int);
 }
@@ -330,12 +327,12 @@ void cPresentationView::GetLetterbox(float* aspect, float* left, float* top, flo
     float viewRight;
     float viewBottom;
     GetViewportEdges(&viewLeft, &viewTop, &viewRight, &viewBottom);
-    cOverlayManager* overlays = lbl_80619D10;
-    if (cOverlayManager::Exists() && overlays->Slot17()) {
-        cOverlayManager* screens = fn_800AB528(overlays);
+    cOverlayManager* overlays = cOverlayManager::sManager;
+    if (cOverlayManager::Exists() && overlays->IsGame()) {
+        cOverlayManagerGame* screens = overlays->AsGame();
         if (mViewport && mViewport->mUsePIPReplayFrame) {
-            fn_800AC2A0(screens, 1);
-            fn_800AC2DC(screens, &viewLeft, &viewTop, &viewRight, &viewBottom);
+            screens->SetReplayViewShown(true);
+            screens->GetReplayView(&viewLeft, &viewTop, &viewRight, &viewBottom);
             viewLeft -= 1.0f;
             viewTop -= 1.0f;
             viewRight += 1.0f;
@@ -347,11 +344,11 @@ void cPresentationView::GetLetterbox(float* aspect, float* left, float* top, flo
             FitToWideScreenX(&viewLeft, &viewTop, 0, 0);
             FitToWideScreenX(&viewRight, &viewBottom, 0, 0);
         } else if (!mScene || mScene->mDrawnTrack == 5) {
-            fn_800AC2A0(screens, 0);
+            screens->SetReplayViewShown(false);
         } else {
             cPresentationView* layer = mScene->GetLayer(5);
             if (mScene && layer && !layer->mVisible)
-                fn_800AC2A0(screens, 0);
+                screens->SetReplayViewShown(false);
         }
     }
     float viewWidth = viewRight - viewLeft;

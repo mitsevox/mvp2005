@@ -1754,7 +1754,7 @@ void cDatabaseTableManager::SetContractAdjustments(unsigned int playerID, const 
     else if (contract->mSalary <= lowest->mSalary)
         morale = 0;
     WriteAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTVALUEADJ, playerID, morale);
-    int roles = Min(Max(lowest->mRole - contract->mRole, -2), 2);
+    int roles = Min(Max(-2, lowest->mRole - contract->mRole), 2);
     // The table gives each place back as it is: the worst role, two below the promise, is 0.
     const int roleMorale[5] = {0, 1, 2, 3, 4};
     WriteAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTROLEADJ, playerID, roleMorale[roles + 2]);

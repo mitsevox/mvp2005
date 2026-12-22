@@ -13,11 +13,17 @@ enum TeamSide {
     NUM_TEAM_SIDES
 };
 
-// The club a side plays against. Sides above the two clubs come in a pair of their own.
+// What can stand for a club in place of a TeamSide.
+enum eTeamRole {
+    TEAM_AT_BAT = 3,
+    TEAM_IN_FIELD = 4
+};
+
+// The club a side plays against, or the other role.
 inline int GetOpponent(int side)
 {
     if (side > NUM_TEAM_SIDES)
-        return side == 3 ? 4 : 3;
+        return side == TEAM_AT_BAT ? TEAM_IN_FIELD : TEAM_AT_BAT;
     return side == 0;
 }
 

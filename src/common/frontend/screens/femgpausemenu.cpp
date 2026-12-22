@@ -7,11 +7,13 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/feminigamescores.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ingame/feeventhandlerbmg2.h"
+#include "common/frontend/ingame/feeventhandlerpmg.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "gc/exception/gameloop.h"
 
 // The parts are found when the screen comes up.
@@ -169,14 +171,14 @@ void cFEMGPauseMenu::Leave() {
             if (cFESettings::Get()->IsFranchise()) {
                 switch (GetSceneType()) {
                 case kSceneTypeBattingMinigame: {
-                    cBattingScores* scores = fn_800ABF3C(lbl_80619D10, GetSceneAt(0));
+                    cBattingScores* scores = cOverlayManager::sManager->GetBattingScores(GetSceneAt(0));
                     lbl_806192E0->mGames[0]->mGame.mScore = scores->mTotal + scores->mRoundPoints;
                     break;
                 }
                 case kSceneTypePitchingMinigame: {
-                    cPitchingScores* scores = fn_800AEC80(fn_800AB5C8(lbl_80619D10));
+                    cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
                     cBackend* backend = lbl_806192E0->mGames[0];
-                    backend->mGame.mScore = fn_800B1FCC(scores);
+                    backend->mGame.mScore = handler->GetTotal();
                     break;
                 }
                 }

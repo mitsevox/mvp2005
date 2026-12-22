@@ -159,7 +159,7 @@ void cGameSettings::Reset(int first)
     mUnk118 = 1;
     mUnk11C = 1;
     for (int i = 0; i < 2; ++i) {
-        mUnk154[i] = 1;
+        mShowdownGoal[i] = 1;
         mUnk15C[i] = 0;
         mUnk164[i] = 0;
         mUnk16C[i] = 1;
@@ -399,7 +399,7 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mUnk14C, sizeof(mUnk14C));
     transfer.TransferBytes(cursor, &mUnk148, sizeof(mUnk148));
     for (int i = 0; i < 2; ++i) {
-        transfer.TransferBytes(cursor, &mUnk154[i], sizeof(mUnk154[i]));
+        transfer.TransferBytes(cursor, &mShowdownGoal[i], sizeof(mShowdownGoal[i]));
         transfer.TransferBytes(cursor, &mUnk15C[i], sizeof(mUnk15C[i]));
         transfer.TransferBytes(cursor, &mUnk164[i], sizeof(mUnk164[i]));
         transfer.TransferBytes(cursor, &mUnk16C[i], sizeof(mUnk16C[i]));
