@@ -18,6 +18,7 @@ public:
     bool IsOutsideOutfield(int slot);
     bool IsInfieldCoverageSlot(int base, int slot);
     bool IsInInfield(const COORD3& point);
+    bool KeepNearMound(COORD3* point);
     bool IsHeadedFor(COORD3 from, COORD3 direction, COORD3 to, float* distance, float* cosine);
     // Returns a point from player and the two points (0x8020D028).
     COORD3 Unk8020D028(cPlayer* player, COORD3 from, COORD3 to);
