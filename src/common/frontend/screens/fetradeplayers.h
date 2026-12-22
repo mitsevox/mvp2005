@@ -6,13 +6,19 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
+class cFEPlayerInfoBar;
 class cFEShapeList;
 class cFEText;
 class cFETextList;
 
 // One side of a trade: a team with its roster, what it offers and its money. In progress.
 struct cTradeSide {
-    char mPad0[0x8c]; // The lists of players, not read yet.
+    int mUnk0;
+    unsigned int mPlayers[29]; // 0x4 the roster, row by row
+    unsigned int mPicks[3];    // 0x78 the players who are offered
+    int mPlayerCount;          // 0x84
+    int mPickCount;
     cFEGroup* mRosterGroup;
     cFEGroup* mOfferGroup;
     cFEGridGroup* mRosterGrid; // 0x94
@@ -72,9 +78,15 @@ public:
     static void OnRefusalClosed(int choice, cFEMenuScreen* owner);
     static void OnTradeAnswer(int choice, cFETradePlayers* screen);
     static void Unk805169BC(int choice, cFEMenuScreen* owner);
-    bool Unk80516A3C();
-    bool Unk80516A84();
-    bool HasPicks();
+    bool HasInfoOfOpponent();
+    bool HasInfoOfUser();
+    bool HasPlayerInfo();
+    bool HasInfoOfSide();
+    unsigned int GetSelectedPlayer();
+    void Unk80514E3C(cTradeSide* side, unsigned int player);
+    void UpdateNavBar();
+    void SayRowDisabled();
+    static void OnMessageClosed(int choice, cFEMenuScreen* owner) {}
     // The questions of the screen have to be answered.
     static bool MayNotLeave() { return false; }
 
@@ -86,7 +98,8 @@ private:
     int mUnk2AC;
     char mPad2B0[0x4]; // Not read yet.
     int mUnk2B4;
-    char mPad2B8[0x8]; // Not read yet.
+    cFENavBar* mNavBar; // 0x2B8
+    cFEPlayerInfoBar* mPlayerInfoBar; // 0x2BC
     int mUnk2C0;
     char mPad2C4[0x4]; // Not read yet.
 };

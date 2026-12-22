@@ -12,6 +12,7 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/happytrack.h"
 #include "common/frontend/screens/fefticker.h"
 #include "common/frontend/screens/feplayoffs.h"
 #include "realcore/realstd/ustr.h"
@@ -27,17 +28,9 @@ extern int lbl_806217B4;
 extern int lbl_806217B8;
 extern int lbl_806217BC;
 
-// The record of the clubs' days, when one is kept.
-struct DiagnosticSample;
-extern DiagnosticSample* lbl_806215DC;
-
 // The texts for how well the manager does and how much the fans of a club care.
 int GetManagerRatingText();
 int GetFanInterestText(unsigned int team);
-// Writes down how the clubs of the organization do on a day.
-void AddDiagnosticSample(float major, float tripleA, float doubleA, float singleA,
-                         float majorWinning, float tripleAWinning, float doubleAWinning,
-                         float singleAWinning, const unsigned short* grade);
 
 // Whether samples of how the clubs do are kept, for the programmers.
 static inline bool HasDiagnosticSamples() {

@@ -44,7 +44,6 @@
 #include <string.h>
 
 extern "C" {
-int GregorianWeekday(int month, int day, int year);
 float fn_80551A80(unsigned int team, int unk);
 char* BIG_entryname(const void* header, int index, char* destination);
 float fn_805520E4(unsigned int player, float*, float*, float*, float*);

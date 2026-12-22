@@ -156,6 +156,14 @@ public:
     // Takes the color of the state the button is in.
     virtual void ShowStateColor();
 
+    // Gives the button one color for each state that the player can bring it into.
+    void SetColors(const cFloatColor& color)
+    {
+        mNormalColor = color;
+        mPressedColor = color;
+        mHighlightedColor = color;
+    }
+
 private:
     cFloatColor mNormalColor;      // 0x8C
     cFloatColor mHighlightedColor; // 0x9C

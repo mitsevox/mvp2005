@@ -36,6 +36,7 @@ public:
     void Unk8046F048();
     void Unk8046F07C();
     void SetNextScreen(const char* name);
+    void FindPopups();
 
     // Writes the day that is played next and the day before.
     void UpdateDates();

@@ -4,6 +4,8 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feplayerinfobar.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
@@ -34,6 +36,34 @@ cFEFDisabledList::cFEFDisabledList(const char* name, bool visible, bool enabled,
 void cFEFDisabledList::Init() {
     cFEMenuScreen::Init();
     cOnDemandManager::Get()->SetFileLimit(9);
+}
+
+// Finds the parts of the card and shows the user's disabled list.
+void cFEFDisabledList::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    mNavBar->Attach(this);
+    mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
+    mPlayerInfoBar->ShowPlayers(0, 0, 1, 1, 0, 0, 0, 0, 1, 0);
+    cFEGroup* list = Get("DISABLEDLIST", true)->AsGroup();
+    mPortrait = Get("PORTRAIT", true)->AsGroup();
+    mPlayerInfo = Get("PLAYERINFO", true)->AsGroup();
+    cFEGroup* stats = mPlayerInfo->Get("STATS", true)->AsGroup();
+    mCell = list->Get("CELL", true)->AsGridGroup();
+    mFace = mPortrait->Get("FACE", true)->AsShape();
+    mPlayerName = mPlayerInfo->Get("PLAYERNAME", true)->AsText();
+    mPosition = mPlayerInfo->Get("POSITION", true)->AsText();
+    mAverage = stats->Get("AVGVAL", true)->AsText();
+    mRunsBattedIn = stats->Get("RBIVAL", true)->AsText();
+    mHomeRuns = stats->Get("HRVAL", true)->AsText();
+    mInjury = mPlayerInfo->Get("INJURYDESC", true)->AsText();
+    mInjuryTime = mPlayerInfo->Get("INJURYTIMERM", true)->AsText();
+    mListTime = mPlayerInfo->Get("DLTIME", true)->AsText();
+    mListTimeLeft = mPlayerInfo->Get("DLTIMERM", true)->AsText();
+    mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+    Unk8045C79C();
+    ShowSelectedPlayer();
+    UpdateNavBar();
 }
 
 // Stops loading pictures.
