@@ -288,7 +288,7 @@ void cFETradeConfirm::ShowPlayer(unsigned int player, int side, int row, unsigne
     unsigned short format[100];
     unsigned short salaryText[50];
     cDatabaseTableManager* database = lbl_8061930C;
-    FormatPlayerName(text, player, 3);
+    FormatPlayerName(text, player, FENAME_INITIAL | FENAME_DROP_FIRST);
     group->Get("PLAYERNAME", true)->AsText()->SetText(text);
     int position = GetPlayerAttribute(0, PLAYERATTRIB_PRIMARY_POSITION, NO_TEAM_SIDE, player);
     group->Get("POSITION", true)->AsText()->SetText(GetPositionName(position));

@@ -51,8 +51,8 @@ void cFEGameCalendarCell::Refresh() {
     cFECalendarCell::Refresh();
 }
 
-// Shows the other club, and the score of a game that has been played: in gold when the club won, in
-// red when it lost.
+// Shows the other club, and the score of a game that has been played, with a sign beside it: in
+// gold when the club won, in red when it lost.
 void cFEGameCalendarCell::ShowGame(bool isPlayed, int game) {
     char score[16];
     unsigned int opponent = mOpponent;
@@ -122,7 +122,7 @@ void cFEGameCalendarCell::OnSelected() {
         unsigned int team = mOpponent;
         if (mKind == CALENDAR_DAY_ALL_STAR)
             team = cFESettings::GetTeamKey(GetBallparkTeam(GetAllStarBallpark(mDate.year), 0, 0));
-        lbl_8061930C->ReadLookupTextByKey(2, team, name);
+        lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, team, name);
         opponent->SetText(name);
         opponent->SetVisible(true);
         contents->Get("BACKING", true)->SetVisible(true);
@@ -155,7 +155,7 @@ void cFEGameCalendarCell::OnSelected() {
                 unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
                 if (isAllStarGame) {
                     int team = cFESettings::FindTeam(
-                        lbl_8061930C->ReadPayloadIntByKey(0, organization));
+                        lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
                     if (HostsAllStarGame(team, cSeason::Get()->GetCurrentDay()))
                         isHost = true;
                 }
@@ -383,7 +383,7 @@ void cFEGameCalendar::TellAfterSeason(int level, int lastDay) {
     unsigned short text[100];
     DatabaseLocaleResources* resources = lbl_8061977C;
     PackedCalendarDate date = fn_80329FA0(lastDay);
-    FormatDate(&date, dateText, 2);
+    FormatDate(&date, dateText, FEDATE_MONTH_AND_DAY);
     USTR_substitute2(text, resources->GetText(17972), resources->GetText(GetLevelText(level)),
                      dateText);
     cFEPopup* popup = mPopup;
@@ -423,8 +423,10 @@ void cFEGameCalendar::OnPastDayAnswer(int choice, cFEMenuScreen* owner) {
         owner->OnNavBar(GAME_CALENDAR_VIEW_DAY, 0);
 }
 
-// Goes on after the season was played: to the day's games when there is a game to play, to the
-// results of the playoffs when a round is over at every level, or back to the calendar.
+// Goes on after the season was played. value is what the season was started with: 0 up to the day,
+// 1 past it. Up to the day the games of that day come next, unless the playoffs are past round 2.
+// Otherwise it shows the results of the playoffs when round 0 or 1 is over at every level, and
+// selects today when no such round is on.
 void cFEGameCalendar::OnSimulationDone(int cancelled, int value) {
     cFEGameCalendar* calendar =
         (cFEGameCalendar*)cFEManager::Get()->FindScreen("GAMECALENDAR");

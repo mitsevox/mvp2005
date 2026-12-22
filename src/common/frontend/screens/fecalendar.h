@@ -77,7 +77,7 @@ public:
     cFECalendarCell* GetSelectedCell();
 
 protected:
-    static int sSimulated;
+    static bool sSimulated;
 
     cFESpinGroup* mMonths;
     cFEGridGroup* mCells;

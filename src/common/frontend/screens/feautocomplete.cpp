@@ -14,8 +14,9 @@ const int kJobFrames = 60;
 cFEAutoComplete::cFEAutoComplete(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
     : cFEOverlay(name, visible, enabled, x, y, width, height, layer), mPickCount(0), mMeterWidth(0),
-      mStartFrame(0), mEndFrame(0), mFrames(kJobFrames), mFilled(0.0f), mTargetStop(0),
-      mIsReached(0), mIsRunning(0), mSeason(0), mMeterBar(0), mFinished(0), mScreen(0) {}
+      mStartFrame(0), mEndFrame(0), mFrames(kJobFrames), mFilled(0.0f),
+      mTargetStop(SEASON_STOP_NONE), mIsReached(0), mIsRunning(0), mSeason(0), mMeterBar(0),
+      mFinished(0), mScreen(0) {}
 
 // Stays hidden until it is started, with the meter empty.
 void cFEAutoComplete::Init() {
@@ -88,7 +89,7 @@ void cFEAutoComplete::Start(int stop, cFEMenuScreen* screen, cFEAutoCompleteCall
         }
     }
     if (mIsReached || current == SEASON_STOP_NONE) {
-        mTargetStop = 0;
+        mTargetStop = SEASON_STOP_NONE;
         Finish();
     } else {
         if (current == mTargetStop)
@@ -185,7 +186,7 @@ void cFEAutoComplete::Update() {
             int stop = mSeason->mStop;
             if (mIsReached == 1) {
                 if (stop != mTargetStop) {
-                    mTargetStop = 0;
+                    mTargetStop = SEASON_STOP_NONE;
                     mIsRunning = 0;
                     Finish();
                     return;

@@ -98,10 +98,10 @@ void cFECalendar::SetUpMonths() {
     PackedCalendarDate first = fn_80329FA0(firstDay);
 
     int lastDay = 0;
-    for (int i = 0; i < kTeamLevelCount; ++i) {
-        int count = database->CountGames(i);
+    for (int level = 0; level < kTeamLevelCount; ++level) {
+        int count = database->CountGames(level);
         if (count > 0) {
-            int day = database->GetGameDay(count - 1, i);
+            int day = database->GetGameDay(count - 1, level);
             if (day > lastDay)
                 lastDay = day;
         }
@@ -265,8 +265,6 @@ void cFECalendar::RefreshMonth() {
 void cFECalendar::FillMonth(int index) {
     int games[kMaxMonthGames];
     PackedCalendarDate date;
-    int first;
-    int second;
     cFECalendarCell* cell = 0;
     int count = cSeason::Get()->mCalendar->ListMonthGames(mTeam, games, kMaxMonthGames, mMonth);
     int level = lbl_8061930C->GetTeamLevel(mTeam);
@@ -282,8 +280,8 @@ void cFECalendar::FillMonth(int index) {
         }
     }
 
-    first = kNoGame;
-    second = kNoGame;
+    int first = kNoGame;
+    int second = kNoGame;
     int days = fn_8032A2CC(mMonth, mYear);
     for (int day = 1; day <= days; ++index, ++day) {
         if (index < NUM_CELLS)
@@ -311,14 +309,12 @@ void cFECalendar::FillMonth(int index) {
 int cFECalendar::FillLastDays(int month, int day, int index) {
     int games[kMaxMonthGames];
     PackedCalendarDate date;
-    int first;
-    int second;
     cFECalendarCell* cell = 0;
     int days = fn_8032A2CC(month, mYear);
     int count = cSeason::Get()->mCalendar->ListMonthGames(mTeam, games, kMaxMonthGames, month);
     int level = lbl_8061930C->GetTeamLevel(mTeam);
-    first = kNoGame;
-    second = kNoGame;
+    int first = kNoGame;
+    int second = kNoGame;
     date.Clear();
     date.month = month + 1;
     date.year = mYear;
@@ -396,7 +392,7 @@ int cFECalendar::GetFirstDayLeftOver(int month) {
 // Whether the squares have to be drawn again: a doubleheader goes on to its next part, or days were
 // simulated.
 bool cFECalendar::MustUpdate() {
-    if ((UpdateDoubleheaderPhase() && !sSimulated) || sSimulated == 1)
+    if ((UpdateDoubleheaderPhase() && !sSimulated) || sSimulated == true)
         return true;
     return false;
 }
@@ -417,7 +413,7 @@ void cFECalendar::Unk240() {
     if (changed) {
         RefreshMonth();
     } else if (MustUpdate()) {
-        sSimulated = 0;
+        SetSimulated(false);
         if (round == -1) {
             int gameCount = lbl_8061930C->CountGames(level);
             if (gameCount > mGameCount) {
@@ -504,7 +500,7 @@ void cFECalendar::OnNavBar(int command, int pad) {
     }
 }
 
-// The directions move the selection of the squares and of their frames together.
+// Up was let go. Each direction moves the squares and their frames together.
 bool cFECalendar::OnUpReleased(int pad) {
     mCells->OnUpReleased();
     mHighlights->OnUpReleased();

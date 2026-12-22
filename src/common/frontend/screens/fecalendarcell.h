@@ -51,7 +51,7 @@ public:
     virtual void Refresh();
     virtual int GetShownGame() { return mShownGame; }
 
-    // Empties the square.
+    // Empties the square, and takes the team away that all squares share.
     void Clear();
     // Gives the square its day and the games of it, and draws it.
     void SetDay(int kind, PackedCalendarDate date, int game, int secondGame) {

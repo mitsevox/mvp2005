@@ -378,8 +378,8 @@ void cFESeasonOverlay::ShowTradeOffer()
     unsigned int organization1 = lbl_8061930C->GetOrganization(GetDatabaseLinkSectionKey(trade, 1));
     unsigned int count0 = CountDatabaseLinkSectionWords(trade, 0);
     unsigned int count1 = CountDatabaseLinkSectionWords(trade, 1);
-    screen->Set(this, cFETradeConfirm::TRADE_BY_CPU, OnTradeOfferAnswer, organization0, organization1,
-                MAX(count0, count1));
+    screen->Set(this, cFETradeConfirm::TRADE_BY_CPU, OnTradeOfferAnswer, organization0,
+                organization1, MAX(count0, count1));
     for (int side = 0; side <= 1; side++) {
         bool isSecond = side;
         for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, side); i++)

@@ -150,7 +150,7 @@ void cFEPromoCalendar::OnEnter() {
     navBar->AddBack(-2);
     unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
     unsigned int organization = lbl_8061930C->GetOrganization(team);
-    mTeam = lbl_8061930C->ReadPayloadIntByKey(0, organization);
+    mTeam = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     GetSelectedCell()->OnSelected();
 }
 

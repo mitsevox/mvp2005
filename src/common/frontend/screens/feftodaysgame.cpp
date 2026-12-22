@@ -63,7 +63,7 @@ void cFEFTodaysGame::Update() {
         mFace->SetVisible(false);
 }
 
-// The first button opens the bar with what is known about a player, the starter or the selected
+// Button 3 opens the bar with what is known about a player, the starter or the selected
 // batter, and closes it again. The league and the days stay as they are while it is open.
 void cFEFTodaysGame::OnNavBar(int command, int pad) {
     if (command == 0) {

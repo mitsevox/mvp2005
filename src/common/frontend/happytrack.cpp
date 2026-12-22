@@ -61,8 +61,8 @@ void WriteTeamHappiness() {
         char first[32];
         char last[32];
         unsigned int player = database->GetTeamPlayer(team, i);
-        database->ReadAuxiliaryTextByKey(0, player, first);
-        database->ReadAuxiliaryTextByKey(1, player, last);
+        database->ReadAuxiliaryTextByKey(PLAYERTEXT_FIRSTNAME, player, first);
+        database->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, last);
         float own = 0.0f;
         float teamPart = 0.0f;
         float role = 0.0f;
@@ -89,8 +89,9 @@ void WriteTeamHappiness() {
     }
 }
 
-// Adds a day, unless the next entry has that day already from a record before. A record that is
-// longer than the buffer is written and starts over.
+// Adds a day, unless the next entry has that day already from a record before. The record is
+// written and starts over only when it has more than MAX_SAMPLES days, so the last of them goes one
+// entry past the end of the buffer.
 void AddDiagnosticSample(float major, float tripleA, float doubleA, float singleA,
                          float majorWinning, float tripleAWinning, float doubleAWinning,
                          float singleAWinning, const unsigned short* grade) {

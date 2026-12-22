@@ -18,7 +18,8 @@ void fn_80123858(cFEGroup* panel, unsigned int player, int unk);
 void fn_801240C0(cFEGroup* panel);
 }
 
-const int COMMAND_DELETE = PLAYER_GRID_NUM_COMMANDS;
+// The button that this screen has beside those of the list.
+enum eEditDeletePlayerCommand { EDIT_DELETE_PLAYER_DELETE = PLAYER_GRID_NUM_COMMANDS };
 
 // Starts without the statistics.
 cFEEditDeletePlayer::cFEEditDeletePlayer(const char* name, bool visible, bool enabled, int x, int y,
@@ -70,7 +71,7 @@ void cFEEditDeletePlayer::ShowCreatedPlayers() {
         if (cFESettings::Get()->GetStamp() == FE_STAMP_EDITCREATEDPLAYER)
             mNavBar->Add(0, 14510, PLAYER_GRID_EDIT);
         else
-            mNavBar->Add(0, 1562, COMMAND_DELETE);
+            mNavBar->Add(0, 1562, EDIT_DELETE_PLAYER_DELETE);
     } else if (cFESettings::Get()->GetStamp() != FE_STAMP_EDITCREATEDPLAYER) {
         players.Clear();
         AddCreatedPlayers(&players, 0);
@@ -90,7 +91,7 @@ void cFEEditDeletePlayer::ShowCreatedPlayers() {
 // Asks before it deletes the player, or opens the editor with him.
 void cFEEditDeletePlayer::OnNavBar(int command, int pad) {
     switch (command) {
-    case COMMAND_DELETE: {
+    case EDIT_DELETE_PLAYER_DELETE: {
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
         popup->Set(this, OnDeleteAnswer, MayNotLeave, 14530, 2, -1, 1, 13801, 9951, 0, 0, 0, false);
         popup->Open();

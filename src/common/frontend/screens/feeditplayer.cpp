@@ -21,12 +21,6 @@ void fn_80123610(cFEGroup* panel);
 // The entries of the list of leagues: the levels and then the free agents.
 const int kFreeAgents = 4;
 
-// What the lists of leagues and of clubs do when they change.
-enum eEditPlayerCommand {
-    EDIT_PLAYER_LEAGUE = PLAYER_GRID_NUM_COMMANDS,
-    EDIT_PLAYER_TEAM
-};
-
 // Starts with no elements.
 cFEEditPlayer::cFEEditPlayer(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)
@@ -82,7 +76,7 @@ void cFEEditPlayer::ShowLeague(int league) {
     if (league == kFreeAgents) {
         mTeams->SetVisible(false);
         mTeams->SetEnabled(false);
-        cPlayerList<3250> players;
+        cPlayerList<MAX_LEAGUE_PLAYERS> players;
         ListFreeAgents(&players, 0);
         ShowList(&players);
     } else {

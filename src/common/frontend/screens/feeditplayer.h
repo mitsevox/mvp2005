@@ -8,6 +8,12 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/screens/feplayergridscreen.h"
 
+// What the lists of leagues and of clubs do when they change.
+enum eEditPlayerCommand {
+    EDIT_PLAYER_LEAGUE = PLAYER_GRID_NUM_COMMANDS,
+    EDIT_PLAYER_TEAM
+};
+
 // The players of one club, or the free agents. The user picks one to edit.
 class cFEEditPlayer : public cFEPlayerGridScreen {
 public:
@@ -39,7 +45,7 @@ private:
         mLeagues->Get("LOGO", true)->AsShapeList()->SetIndex(league);
         mTeamNames->SelectTeam(team, false);
         mTeamLogos->SelectTeam(team, false);
-        OnNavBar(PLAYER_GRID_NUM_COMMANDS, 0);
+        OnNavBar(EDIT_PLAYER_LEAGUE, 0);
     }
 
     cFESpinGroup* mLeagues;     // 0x10EC

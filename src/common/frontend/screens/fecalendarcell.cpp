@@ -67,7 +67,7 @@ cFECalendarCell::cFECalendarCell() {
     Clear();
 }
 
-// Empties the square.
+// Empties the square, and takes the team away that all squares share.
 void cFECalendarCell::Clear() {
     mKind = CALENDAR_DAY_OFF;
     mDate.day = 0;
@@ -165,7 +165,8 @@ void cFECalendarCell::Refresh() {
         return;
     case CALENDAR_DAY_PLAYED:
         if (cSeason::Get()->mCalendar->FindAllStarGame(level) == game) {
-            mOpponent = GetAllStarOpponent(lbl_8061930C->ReadLookupIntByKey(0, GetTeam()));
+            mOpponent =
+                GetAllStarOpponent(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, GetTeam()));
             contents->Get("STAR", true)->SetVisible(true);
         } else {
             mOpponent = cSeason::Get()->mCalendar->GetOpponent(level, game, GetTeam());
@@ -184,7 +185,7 @@ void cFECalendarCell::Refresh() {
         contents->SetVisible(false);
         break;
     case CALENDAR_DAY_ALL_STAR:
-        mOpponent = GetAllStarOpponent(lbl_8061930C->ReadLookupIntByKey(0, GetTeam()));
+        mOpponent = GetAllStarOpponent(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, GetTeam()));
         contents->Get("STAR", true)->SetVisible(true);
         ShowAllStarGame(game);
         break;
