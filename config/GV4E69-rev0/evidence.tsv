@@ -32855,11 +32855,11 @@ data	0x8061D180	0x8061D184	gIneffectiveSpin	target	exact	exact	The .data word th
 name	0x8061D184	-	gPitchingMiniGameDelay	inferred	-	-	T3 (E6). Name ours. UpdateState0 starts the countdown with this 0.6 in mode 8, the pitching mini-game.
 data	0x8061D184	0x8061D188	gPitchingMiniGameDelay	target	exact	exact	The .data word the pitcher code reads at 0x80234BD8; the next object starts at the end given.
 name	0x8061D188	-	gBattingMiniGameDelay	inferred	-	-	T3 (E6). Name ours. UpdateState0 starts the countdown with this 1.2 in mode 7, the batting mini-game.
-data	0x8061D188	0x8061D18C	gBattingMiniGameDelay	target	exact	exact	The .data word the pitcher code reads at 0x80234D14; the next object starts at the end given.
+data	0x8061D188	0x8061D18C	gBattingMiniGameDelay	target	exact	provisional	The .data word the pitcher code reads at 0x80234D14. No instruction found reads the word after it, so the end is provisional.
 name	0x8061D18C	-	gUnk8061D18C	inferred	-	-	T4. guess: address name. A float of 0.07 no code found reads. It sits between two of the pitcher object's own words.
-data	0x8061D18C	0x8061D190	gUnk8061D18C	target	exact	exact	One float; the words on both sides are separate values.
+data	0x8061D18C	0x8061D190	gUnk8061D18C	target	provisional	provisional	One word that holds the float 0.07. No instruction found reads it or the word after it.
 name	0x8061D190	-	gUnk8061D190	inferred	-	-	T4. guess: address name. A float of 0.91 no code found reads. sClassName follows it at 0x8061D194.
-data	0x8061D190	0x8061D194	gUnk8061D190	target	exact	exact	One float; sClassName follows it.
+data	0x8061D190	0x8061D194	gUnk8061D190	target	provisional	exact	One word that holds the float 0.91. No instruction found reads it. sClassName starts at 0x8061D194.
 name	0x8061D198	-	gPitcherZoneNames	inferred	-	-	T3 (E1+E6). Name ours. Eleven pointers to the PITCHERZONE_ strings, in ePitcherZone order. Nothing found reads it.
 data	0x8061D198	0x8061D1C4	gPitcherZoneNames	target	exact	exact	Eleven pointers; the last is PITCHERZONE_UIIW_OBVIOUSBALL (0x805D778C).
 name	0x8061D1C4	-	gPitchCountNames	inferred	-	-	T3 (E1+E6). Name ours. Twelve pointers to the PITCHCOUNT_ strings, in ePitchCount order. Nothing found reads it. Split off the 0x5C-byte lbl_8061D198.
@@ -32879,3 +32879,10 @@ name	0x80362EAC	-	_._10cAnimAsset	inferred	-	-	T2 (E6). ProDG destructor spellin
 name	0x80684C50	-	_vt.10cAnimation	inferred	-	-	T3 (E6). Constructor 0x80383C9C installs it. Its GetName slot leads to the string "cAnimation" (0x80605A3C).
 name	0x80684BC0	-	_vt.6cState	inferred	-	-	T3 (E6). Constructor 0x80384858 installs it at +0. Its GetName slot leads to the string "cState" (0x80605A48).
 name	0x80684BA8	-	_vt.6cState.9cParsable	inferred	-	-	T3 (E6). Constructor 0x80384858 installs it at +4, the cParsable base. Its one slot is Parse with a receiver adjustment of -4.
+data	0x805DC07C	0x805DC090	lbl_805DC07C	target	exact	provisional	The string "cCollisionSyncPoint" and its terminating zero. ClassName loads it at 0x802AC7E0. Nothing found reads the string after it.
+data	0x805DC090	0x805DC09D	lbl_805DC090	target	provisional	provisional	The string "IG Career DB" and its terminating zero. No instruction found reads it.
+data	0x805DC0A0	0x805DC0AB	lbl_805DC0A0	target	provisional	provisional	The string "IG Stat DB" and its terminating zero. No instruction found reads it.
+data	0x805DC0AC	0x805DC0C0	lbl_805DC0AC	target	provisional	provisional	The string "cBeastStadiumRender" and its terminating zero. No instruction found reads it.
+data	0x805DC0C0	0x805DC0CC	lbl_805DC0C0	target	provisional	provisional	The string "cConnection" and its terminating zero. No instruction found reads it.
+data	0x805DC0CC	0x805DC0D5	lbl_805DC0CC	target	provisional	provisional	The string "cConduit" and its terminating zero. No instruction found reads it.
+data	0x805DC0D8	0x805DC0E4	lbl_805DC0D8	target	provisional	exact	The string "cTransition" and its terminating zero. No instruction found reads it. The string at 0x805DC0E4 is loaded at 0x802718B4.
