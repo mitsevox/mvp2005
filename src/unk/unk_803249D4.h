@@ -110,6 +110,8 @@ public:
     TimelineEvent FindPreviousEvent(int kind, float time, int exactTime) const;
     TimelineEvent FindEarliestEndingEvent(int kind, float time, int exactTime) const;
     int CountNextEvents(int kind, float time, int exactTime) const;
+    // Reports whether the recording holds an event of this kind.
+    bool HasEvent(int kind, float time = -1.0f) const { return CountNextEvents(kind, time, 1) != 0; }
     void LowerEventEnd(int kind, float start, int argument1, int argument2, float end);
     void ActivateSecondaryBuffer();
     cPlayer* GetCachedPlayer(unsigned int slot) const;

@@ -54,12 +54,12 @@ protected:
 };
 
 // The frontend object that is told about the scene's events and draws the screens over the game
-// (constructor 0x800AB1CC). In progress: only the calls the scene states make are declared, and
-// its class name is a placeholder.
-class cUnk80619D10 : public cAnimClient {
+// (constructor 0x800AB1CC). In progress: only the calls the scene states and the scripts make are
+// declared. The class name is ours.
+class cOverlayManager : public cAnimClient {
 public:
-    cUnk80619D10(cScene** scenes, int count);
-    virtual ~cUnk80619D10();
+    cOverlayManager(cScene** scenes, int count);
+    virtual ~cOverlayManager();
 
     virtual void Slot17();
     virtual void Slot18();
@@ -67,7 +67,8 @@ public:
     virtual void Slot20();
     virtual void Slot21();
     virtual void Slot22();
-    virtual void Slot23();
+    // Shows one of the overlays the scripts can ask for, by its place in their list.
+    virtual void ShowOverlay(int overlay);
     // Records how the game or practice ended and marks it finished.
     virtual void Finish(int result);
     // Whether the practice mode has reached its end.
@@ -78,25 +79,25 @@ private:
 };
 
 // The screens of a game of baseball, and of the ballpark preview.
-class cGameScreens : public cUnk80619D10 {
+class cGameScreens : public cOverlayManager {
 public:
     cGameScreens(cScene** scenes, int count);
 };
 
 // The screens of the home run showdown.
-class cHomeRunShowdownScreens : public cUnk80619D10 {
+class cHomeRunShowdownScreens : public cOverlayManager {
 public:
     cHomeRunShowdownScreens(cScene** scenes, int count);
 };
 
 // The screens of batting practice and of the batting minigame.
-class cBattingScreens : public cUnk80619D10 {
+class cBattingScreens : public cOverlayManager {
 public:
     cBattingScreens(cScene** scenes, int count);
 };
 
 // The screens of the pitching minigame.
-class cPitchingMinigameScreens : public cUnk80619D10 {
+class cPitchingMinigameScreens : public cOverlayManager {
 public:
     cPitchingMinigameScreens(cScene** scenes, int count);
 
@@ -104,10 +105,10 @@ private:
     char mPad448[0xAB0];
 };
 
-extern cUnk80619D10* lbl_80619D10;
+extern cOverlayManager* lbl_80619D10;
 
 // Tells every screen of the frontend object whether it is shown.
-extern "C" void fn_800AB9A8(cUnk80619D10* screens, int shown);
+extern "C" void fn_800AB9A8(cOverlayManager* screens, int shown);
 
 // The two kinds of scene, by mode: give the scene its states, and start it over from the first one.
 void AddPracticeStates(cScene* scene);

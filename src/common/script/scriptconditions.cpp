@@ -1,10 +1,13 @@
 #include "scriptconditions.h"
+#include "common/ai/physics/ball.h"
 #include "common/animation/chooser.h"
 #include <stdio.h>
 
 extern unsigned int lbl_8068B7D4;
 extern int lbl_80621528;
 extern int lbl_8062152C;
+extern const char* lbl_8061BD80;
+extern const char* lbl_8061BE1C;
 
 // Starts with the odds check disabled and a zero chance.
 cActorScriptConditional::cActorScriptConditional()
@@ -53,9 +56,8 @@ cTunables* cActorScriptConditional::Create()
 void cActorScriptConditional::Begin(cScriptCommandContext* context, int track, float, float, float)
 {
     if (mOnOdds) {
-        float range = 1.0f;
-        if (!(context->mScene->mRandom->Random(1000000,
-                "/mvp2004/source/common/script/actorscriptconditional.cpp", 54) * range * 0.000001f >= mOddsValue))
+        if (context->mScene->RandomFloat(1.0f,
+                "/mvp2004/source/common/script/actorscriptconditional.cpp", 54) < mOddsValue)
             context->StartTrackSequence(track, &mSequence);
     }
 }
@@ -88,6 +90,118 @@ cGeneralScriptConditional::cGeneralScriptConditional()
 // Releases the nested sequence when the general condition is discarded.
 cGeneralScriptConditional::~cGeneralScriptConditional()
 {
+}
+
+// Exposes the checks, one group each, and the commands to run when the chosen check passes.
+void cGeneralScriptConditional::Register()
+{
+    BeginGroup("Odds");
+    AddBool("OnOdds", &mOnOdds, "", "0");
+    AddFloat("OddsValue", &mOddsValue, "0,1,0.01", 0);
+    EndGroup("Odds");
+    BeginGroup("Handedness");
+    AddBool("OnHandedness", &mOnHandedness, "", "0");
+    AddEnum("Hand", &mHand, "LEFT,RIGHT");
+    AddEnum("HandActor", &mHandActor, lbl_8061BD80);
+    EndGroup("Handedness");
+    BeginGroup("OnPosition");
+    AddBool("OnPos", &mOnPos, "", "0");
+    AddBool("OnHitDest", &mOnHitDest, "", "0");
+    AddEnum("PosActor", &mPosActor, lbl_8061BD80);
+    AddEnum("Pos", &mPos, lbl_8061BE1C, 0);
+    EndGroup("OnPosition");
+    BeginGroup("PlayerStarLevel");
+    AddBool("OnStarLevel", &mOnStarLevel, "", "0");
+    AddEnum("StarLevelActor", &mStarLevelActor, lbl_8061BD80);
+    AddBool("IsStar", &mIsStar, 0, 0);
+    EndGroup("PlayerStarLevel");
+    BeginGroup("PlayerStarHead");
+    AddBool("OnStarHead", &mOnStarHead, "", "0");
+    AddEnum("StarHeadlActor", &mStarHeadActor, lbl_8061BD80);
+    AddBool("IsStarHead", &mIsStarHead, 0, 0);
+    EndGroup("PlayerStarHead");
+    BeginGroup("Dugout");
+    AddBool("OnDugout", &mOnDugout, "", "0");
+    AddBool("IsHomeDugout", &mIsHomeDugout, 0, 0);
+    EndGroup("Dugout");
+    BeginGroup("Controller");
+    AddBool("OnOffensiveController", &mOnOffensiveController, "", "0");
+    AddBool("IsHuman", &mIsHuman, 0, 0);
+    EndGroup("Controller");
+    AddParsable("linearscript", "funclist", &mSequence,
+        "cGoto,cGosub,cPause,cDebugPrint,cGeneralScriptConditional,cSetCamera,cLoop,cWait,cScriptReplay,"
+        "cBlendCameras,cWaitForActiveActors,cSimToEndOfPlay,cAssignOnDeckBatter,cTransitionWipe,"
+        "cScriptStopSavingReplay,cSpawnProcess,cSetDepthOfField,cScriptLoadAnimations,cScriptViewport,"
+        "cGosubRandom,cPlayManagerArgumentScript");
+    AddString("ScriptInfo", 0, 0, "OnOdds,OddsValue,OnHandedness,OnPos,OnHitDest");
+}
+
+// Runs the nested commands when the first check the script turned on passes. The field's two sides
+// are the ones the ball was hit to, or the actor stands on, split down its middle.
+void cGeneralScriptConditional::Begin(cScriptCommandContext* context, int track, float, float, float)
+{
+    int passed = 0;
+    if (mOnHandedness) {
+        cPlayer* actor = context->FindActor(mHandActor);
+        if (actor)
+            passed = mHand == !actor->SceneSlot4();
+    } else if (mOnOdds) {
+        if (context->mScene->RandomFloat(1.0f,
+                "/mvp2004/source/common/script/generalscriptconditional.cpp", 175) < mOddsValue)
+            passed = 1;
+    } else if (mOnHitDest) {
+        float azimuth, elevation, speed;
+        context->mScene->mBall->GetLaunchParameters(azimuth, elevation, speed);
+        switch (mPos) {
+        case 0:
+            if (azimuth > DEG_TO_RAD(45.0f))
+                passed = 1;
+            break;
+        case 1:
+            if (azimuth < DEG_TO_RAD(45.0f))
+                passed = 1;
+            break;
+        }
+    } else if (mOnPos) {
+        COORD3 position = gZeroCoord3;
+        position = context->FindActor(mPosActor)->GetPose()->GetPosition();
+        switch (mPos) {
+        case 0:
+            if (position.x > position.z)
+                passed = 1;
+            break;
+        case 1:
+            if (position.x < position.z)
+                passed = 1;
+            break;
+        }
+    } else if (mOnStarLevel) {
+        cPlayer* actor = context->FindActor(mStarLevelActor);
+        if (actor && actor->Unk8023F1EC() == mIsStar)
+            passed = 1;
+    } else if (mOnStarHead) {
+        cPlayer* actor = context->FindActor(mStarHeadActor);
+        if (actor && actor->HasOwnFace() == mIsStarHead)
+            passed = 1;
+    } else if (mOnDugout) {
+        if (context->mPlayback->mTeam == 0) {
+            if (mIsHomeDugout)
+                passed = 1;
+        } else {
+            if (!mIsHomeDugout)
+                passed = 1;
+        }
+    } else if (mOnOffensiveController) {
+        if (context->mScene->GetControllerSlot(3) == -1) {
+            if (!mIsHuman)
+                passed = 1;
+        } else {
+            if (mIsHuman)
+                passed = 1;
+        }
+    }
+    if (passed)
+        context->StartTrackSequence(track, &mSequence);
 }
 
 // Supplies the general condition's tuning name.
@@ -167,10 +281,7 @@ void cGosubRandom::Begin(cScriptCommandContext* context, int, float, float, floa
             "/mvp2004/source/common/script/gosubrandom.cpp", 92);
         if (lbl_80621528) {
             choice = lbl_8062152C - 1;
-            if (choice > count - 1)
-                choice = count - 1;
-            else if (choice < 0)
-                choice = 0;
+            choice = CLAMP(choice, 0, count - 1);
         }
 
         int enabled = 0;

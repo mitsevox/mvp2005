@@ -38,6 +38,7 @@ class cBullpenAI;
 class cScriptInput;
 class cScriptManager;
 class cSceneReplay;
+class cSceneParticles;
 class cDefStrategyMgr;
 class cDefSubstitutionMgr;
 class cManagerArgumentTunables;
@@ -391,7 +392,9 @@ public:
     cThrowTargets* mThrowTargets; // 0x718 the throwing practice's targets, built in mode 9 only
     cFielderGameCannon* mGameCannon; // 0x71C the throwing practice's cannon, built in mode 9 only
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
-    char mPad724[0x20];          // 0x724 layout unknown
+    char mPad724[0x14];          // 0x724 layout unknown
+    cSceneParticles* mParticles; // 0x738 starts the ballpark's particle effects
+    char mPad73C[8];             // 0x73C layout unknown
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
     char mPad748[0x38];          // 0x748 layout unknown
     // Unknown use: six flags cleared by Reset.

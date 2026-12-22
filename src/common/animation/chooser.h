@@ -279,6 +279,15 @@ COORD3 GetBasePosition(int base);
 // Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
 void Unk80303CA0(const char* text, float, float, float, ...);
 
+// The flat direction of a heading (radians), with y up.
+static inline COORD3 HeadingDirection(float heading) {
+    COORD3 v;
+    v.x = sinf(heading);
+    v.y = 0.0f;
+    v.z = cosf(heading);
+    return v;
+}
+
 // The angle from b to a, in radians, brought into -pi to pi.
 static inline float AngleBetween(float a, float b) {
     float d = a - b;

@@ -59,8 +59,8 @@ struct cPitchingGrid {
     char mPad8[0xA5C];
     float mReach;               // 0xA64 from the grid's middle to its edge
 };
-extern "C" cUnk80619D10* fn_800AB5C8(cUnk80619D10* screens);
-extern "C" cPitchingGrid* fn_800AEC78(cUnk80619D10* screens, cScene* scene);
+extern "C" cOverlayManager* fn_800AB5C8(cOverlayManager* screens);
+extern "C" cPitchingGrid* fn_800AEC78(cOverlayManager* screens, cScene* scene);
 
 // EA's names for the pitches by pitch code, each also the name of its cBall record.
 extern const char* gPitchNames[16];

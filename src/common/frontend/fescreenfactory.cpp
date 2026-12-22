@@ -30,7 +30,7 @@ extern "C" void fn_800E2C80(const char* archive, int memory);
 extern "C" void fn_800E2A58(int memory);
 extern "C" void fn_802B0140(cAssetManager* manager, const char* file, int, int memory, int);
 extern "C" void fn_802B0224(cAssetManager* manager, const char* file, int memory);
-extern "C" void fn_800AB498(cUnk80619D10* screens);
+extern "C" void fn_800AB498(cOverlayManager* screens);
 // Whether a stadium is one that is played with the other set of overlays.
 extern "C" int fn_80076270(int stadium);
 // Which side of the screen the score overlay is on.
