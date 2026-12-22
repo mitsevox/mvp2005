@@ -104,6 +104,7 @@ declared	cBackend::SetUnk98	src/common/database/ingamedata/backend.h
 declared	cBackend::SetUnk9C	src/common/database/ingamedata/backend.h
 declared	cBallActor::GetUnk38C	src/common/ai/physics/ball.h
 declared	cCatchCandidates::ClearUnkB4	src/common/ai/fielder/liveplaytasks.h
+declared	cCatchCandidates::GetUnkB8	src/common/ai/fielder/liveplaytasks.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
 declared	cCaughtEvent::GetUnk44	src/common/ai/general/gameevent.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
@@ -533,8 +534,6 @@ symbol	Unk801F174C__11cLivePlayAIi	0x801F174C
 symbol	Unk801F1CA0__11cLivePlayAI	0x801F1CA0
 symbol	Unk801F492C__11cLivePlayAIRC6COORD3PC6COORD3f	0x801F492C
 symbol	Unk801F4EF4__11cLivePlayAIii	0x801F4EF4
-symbol	Unk801F5E18__11cLivePlayAI	0x801F5E18
-symbol	Unk801F5EF0__11cLivePlayAI	0x801F5EF0
 symbol	Unk801F67E0__11cLivePlayAI	0x801F67E0
 symbol	Unk801F683C__11cLivePlayAIP7cPlayer	0x801F683C
 symbol	Unk801F7EA4__11cLivePlayAI	0x801F7EA4
