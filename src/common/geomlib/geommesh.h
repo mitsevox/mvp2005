@@ -92,9 +92,9 @@ inline void ScaleMeshArrays(GeomMesh* mesh, const GeomVec4* points) {
     const GeomPlane* planes = mesh->mData->mPlanes;
     for (i = mesh->mNumPlanes - 1; i >= 0; i--) {
         const GeomPlane& plane = planes[i];
-        v4copy(&point, GeomVec4(plane.a * -plane.d * mesh->mScale.x,
-                                plane.b * -plane.d * mesh->mScale.y,
-                                plane.c * -plane.d * mesh->mScale.z, 1.0f));
+        v4copy(&point, GeomVec4(plane.x * -plane.w * mesh->mScale.x,
+                                plane.y * -plane.w * mesh->mScale.y,
+                                plane.z * -plane.w * mesh->mScale.z, 1.0f));
         v4copy(&normal, GeomVec4(v3mult(plane, inverse), 0.0f));
         v4normalize(&normal);
         mesh->mPlanes[i] = PlaneThrough(normal, point);

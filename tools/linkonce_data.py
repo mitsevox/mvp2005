@@ -18,16 +18,17 @@ the object links against them:
   * every symbol it defines becomes an undefined global reference, resolved by the asm's copy.
 
 What the build checks of the dropped copies. A dropped vtable is checked indirectly: the asm's
-vtable points at this object's functions by name, and main.dol: OK holds only if those are right.
-A dropped function is not: the linked game uses the asm's copy, so neither main.dol: OK nor objdiff
-sees the compiled one, and a wrong class layout in our headers would go unnoticed there. This tool
-compares it instead. Each dropped .gnu.linkonce.t function whose name symbols.txt gives is diffed
-against the bytes at that address in the original main.dol, instruction by instruction, with the
-fields its relocations fill masked out: the instructions must agree, but what a call or address
-refers to is not compared. Its size must also equal the size symbols.txt gives. A function
-symbols.txt does not name yet, or one with a relocation type the tool has no mask for, is listed
-as unchecked. With --strict (configure.py passes it for Matching units) a difference or an
-unchecked function fails the build; otherwise it is printed.
+vtable points at this object's functions by name, and main.dol: OK holds only if those are right. A
+dropped function is not: the linked game uses the asm's copy, so main.dol: OK says nothing about
+the compiled one, and a wrong class layout in our headers would go unnoticed there. objdiff sees
+only the first copy of each, which tools/linkonce_pool.py gathers. This tool compares them all.
+Each dropped .gnu.linkonce.t function whose name symbols.txt gives is diffed against the bytes at
+that address in the original main.dol, instruction by instruction, with the fields its relocations
+fill masked out: the instructions must agree, but what a call or address refers to is not compared.
+Its size must also equal the size symbols.txt gives. A function symbols.txt does not name yet, or
+one with a relocation type the tool has no mask for, is listed as unchecked. With --strict
+(configure.py passes it for Matching units) a difference or an unchecked function fails the build;
+otherwise it is printed.
 
 usage: linkonce_data.py [--strict] <object>
 """

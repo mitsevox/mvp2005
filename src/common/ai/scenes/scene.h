@@ -326,6 +326,8 @@ class cPitchMeter : public cAnimClient {
 public:
     cPitchMeter(cTPScene* scene);
     virtual ~cPitchMeter();
+    virtual void ClientSlot5();
+    virtual void Update();
 
     char mPad24[8];              // 0x024 layout unknown
     int mUnk2C;                  // 0x02C set when a play starts

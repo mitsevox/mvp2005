@@ -7,8 +7,9 @@
 namespace EAGL { class Model; }
 class cPoseNode;
 
-// Draws an actor's model. In progress: the allocations establish the extents of the three classes.
-class cActorRenderClient : public cAnimClient {
+// A part of an actor's model that draws it. In progress: the allocations establish the extents of the
+// three classes.
+class cActorRenderClient : public cActorModelPart {
 public:
     cActorRenderClient(int kind, cAnimActor* actor, void* owner, EAGL::Model* model,
                        cPoseNode* pose);
@@ -16,7 +17,7 @@ public:
     void SetModel(EAGL::Model* model);
 
 private:
-    char mPad24[0x174]; // The model's bindings start here; the rest is not read yet.
+    char mPad0C[0x18C]; // The model's bindings start at 0x24; the rest is not read yet.
 };
 
 // Draws the ball, which has no pose (vtable 0x80665BB8).

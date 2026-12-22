@@ -25,21 +25,24 @@ class cAnimation;
 class cSubContainer;
 
 class cAnimAsset;
+struct cChoice;
 
 // What the animation graph's state records and the animations a list names have in common.
-// In progress: virtual slots 11 and 13..15 are unknown.
+// In progress: what virtual slots 11 and 13 are for is unknown.
 class cAnimRecord : public cTunables {
 public:
     cAnimRecord(unsigned int typeId) : cTunables(typeId) {}
     // Uses the shared tuning-record cleanup.
     virtual ~cAnimRecord() {}
 
-    virtual void AssetSlot11();
-    // Returns the asset interface stored by the choice value list.
+    virtual void AssetSlot11() {}
+    // The record as an animation that a choice can hold.
     virtual cAnimAsset* GetAsset();
-    virtual void AssetSlot13();
-    virtual void AssetSlot14();
-    virtual void AssetSlot15();
+    virtual int AssetSlot13() { return 0; }
+    // 1 for the animations a list names, 0 for the graph's states.
+    virtual int AssetSlot14() { return 0; }
+    // Empties the choice.
+    virtual int AssetSlot15(cChoice* choice);
 };
 
 // An animation a weight list names: a cAnimation or cSubContainer record, found by name.
@@ -48,19 +51,23 @@ class cAnimAsset : public cAnimRecord {
 public:
     cAnimAsset(unsigned int typeId) : cAnimRecord(typeId) {}
 
-    virtual void AssetSlot16();
-    virtual void AssetSlot17();
+    virtual int AssetSlot14() { return 1; }
+    virtual int AssetSlot15(cChoice* choice);
+    virtual int AssetSlot16() { return 0; }
+    virtual int AssetSlot17() { return 0; }
     // The record itself when it is a cAnimation, else 0.
-    virtual cAnimation* GetAnimation();
-    virtual void AssetSlot19();
-    virtual void AssetSlot20();
-    virtual void AssetSlot21();
+    virtual cAnimation* GetAnimation() { return 0; }
+    virtual int AssetSlot19() { return 0; }
+    virtual int AssetSlot20() { return 0; }
+    virtual int AssetSlot21() { return 0; }
     // The record itself when it is a cSubContainer, else 0.
-    virtual cSubContainer* GetSubContainer();
+    virtual cSubContainer* GetSubContainer() { return 0; }
 
     // The cAnimation record with this name hash, else the cSubContainer one (0x80383334).
     static cAnimAsset* Find(unsigned int nameHash);
 };
+
+inline cAnimAsset* cAnimRecord::GetAsset() { return (cAnimAsset*)this; }
 
 // Which of the three groups of numbers that end a cChoice are set. In progress: what the groups
 // are for is unknown.
@@ -90,6 +97,18 @@ struct cChoice {
     float mFloats44[3];             // 0x44
     float mFloats50[3];             // 0x50
 };
+
+inline int cAnimRecord::AssetSlot15(cChoice* choice)
+{
+    choice->mAssetCount = 0;
+    return 1;
+}
+
+inline int cAnimAsset::AssetSlot15(cChoice* choice)
+{
+    choice->mAssetCount = 0;
+    return 1;
+}
 
 // A tuning record that picks an animation. In progress: slots 12..16 are named by number; 12 to
 // 14 choose again with a set first number, 15 and 16 count and index a chooser's animations.

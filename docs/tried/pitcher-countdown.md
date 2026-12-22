@@ -25,7 +25,7 @@ constructor fn_8035E4D8 calls it for +0x10.
   0x10-byte copy (`li r0,0`, +0 then +4, `blr`), so linkonce_data.py rejects it.
 - The constructor and IsActive declared only (no body in the header): the state's constructor and
   Reset are identical. The pooled copies stay in the original bytes, as with GeomPlane's
-  declared-only constructor, Set and operator= (geomlib.h).
+  declared-only default constructor (geom.h).
 
 Reset clears the countdown second word first (`mCount = 0; mActive = 0;` in the inline Clear);
 the other order schedules +0 first.

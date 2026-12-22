@@ -8,6 +8,9 @@
 
 #include "realcore/realmath.h"
 #include "common/animation/sceneobject.h"
+#include "gamelib/gamelib.h"
+
+#include <string.h>
 
 // The first word of every pose saved in a stream. Bits from the top: noPose (no position or
 // rotation follows), mode, frame, 10 unused bits, hasQuat (the rotation was saved as a quaternion).
@@ -19,39 +22,56 @@ struct cPoseHeader {
     unsigned int hasQuat : 1;
 };
 
-// The actor's second base. In progress: its code is outside the animation object (constructors
-// 0x803282A8 and 0x80328234, destructor 0x80328374, render code); the actor reads none of its
-// members. kind is the actor's kind number (players pass 3).
+// An object with a name, kept for debugging, that can also be known by the name's hash.
 class cAnimClientBase {
 public:
-    virtual ~cAnimClientBase();
+    virtual ~cAnimClientBase() {}
+    virtual const char* GetName() { return mName; }
+    // The hash is worked out the first time that something asks for it.
+    virtual unsigned int GetNameHash() {
+        if (!mHasNameHash) {
+            mNameHash = HashString(GetName(), 0);
+            mHasNameHash = 1;
+        }
+        return mNameHash;
+    }
+    virtual void SetName(const char* name) {
+        mHasNameHash = 0;
+        strcpy(mName, name);
+    }
 
-    char mPad00[0x18];  // 0x00 unknown: not read by matched code
+    cAnimClientBase() { SetName(""); }
+
+private:
+    char mName[16];          // 0x00
+    unsigned int mNameHash;  // 0x10
+    int mHasNameHash;        // 0x14 set once mNameHash holds the current name's hash
 };
 
+// The actor's second base. In progress: its code is outside the animation object (constructors
+// 0x803282A8 and 0x80328234, destructor 0x80328374, render code). kind is the actor's kind number
+// (players pass 3).
 class cAnimClient : public cAnimClientBase {
 public:
     cAnimClient(void* owner);
     cAnimClient(int kind, void* owner);
     virtual ~cAnimClient();
 
-    // Vtable slots 2..16 (_vt.10cAnimActor.11cAnimClient). SetName keeps a name for debugging. The
-    // ones the actor overrides are named for what its versions do; the others are unknown.
-    virtual void ClientSlot2();
-    virtual void ClientSlot3();
-    virtual void SetName(const char* name);
-    virtual void ClientSlot5();
-    virtual void ClientSlot6();
-    virtual void ClientSlot7();
-    virtual int SavePose(unsigned int** stream);
-    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
-    virtual void ApplyTrack(int track);
-    virtual void ClearTrack(int track);
-    virtual void Update();
-    virtual void ClientSlot13();
-    virtual void ClientSlot14();
-    virtual void ClientSlot15();
-    virtual void CopyTrack(int track);
+    // Vtable slots 5..16 (_vt.10cAnimActor.11cAnimClient). The ones the actor overrides are named
+    // for what its versions do; the others are unknown. A client that is not an actor has no pose
+    // and no tracks.
+    virtual void ClientSlot5() = 0;
+    virtual void ClientSlot6() { ClientSlot5(); }
+    virtual void ClientSlot7() { ClientSlot5(); }
+    virtual int SavePose(unsigned int** stream) { return 0; }
+    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight) {}
+    virtual void ApplyTrack(int track) {}
+    virtual void ClearTrack(int track) {}
+    virtual void Update() = 0;
+    virtual void ClientSlot13() {}
+    virtual void ClientSlot14() {}
+    virtual void SetOwner(void* owner) { mOwner = owner; }
+    virtual void CopyTrack(int track) {}
 
     void InitializeRegistration(int kind, void* owner);
     void Unregister();
