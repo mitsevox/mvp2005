@@ -12,17 +12,22 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/scenes/sceneprivate.h"
+#include "common/ai/team/defstrategymgr.h"
+#include "common/ai/team/defsubstitutionmgr.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/actiongoal2.h"
 #include "common/animation/animationevent.h"
 #include "common/animation/catchgoal.h"
+#include "common/animation/userpickupballgoal.h"
 #include "gc/exception/basepositions.h"
+#include "realcore/realmem.h"
 #include "unk/debugtext.h"
 
 #include <string.h>
 
 float ReadControllerAngle(int slot, int control);
 bool IsPadAngleWithinEighthTurn(float from, float to);
+bool IsPadAngleWithinTolerance(float from, float to, float tolerance);
 cPlayerAction* CreateTeleportAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
 cPlayerAction* CreateFlyBallBatterRoundAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
 cPlayerAction* CreateAdvanceAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
@@ -32,25 +37,21 @@ cPlayerAction* CreateLeadOffRetreatAction(cScene* scene, cPlayer* runner, cRunne
 cPlayerAction* CreateFlyBallAction(cScene* scene, cPlayer* runner, cRunnerCommand* command);
 
 extern "C" {
-void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
+float fn_80379F1C(const COORD3& from, const COORD3& to, const COORD3& point, COORD3& nearest);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* time);
+int fn_801B5FC4(cSubstitutionMgr* manager, int side);
 void InstallOwnedAction(cPlayerAction* action);
 int fn_801A37D8(cScene* scene);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
-void fn_80299B98(cPlayer* player, const COORD3& position, const float& heading);
-void fn_8025D4A4(cRunnerAIPrivate* owner, int phase);
-void fn_8025D738(cRunnerAIPrivate* owner, int phase);
-void fn_8026A1D8(cRunnerAIPrivate* owner, int phase, cPlayer* runner);
-float fn_8024796C(cPlayer* player, float distance, int, int, int, int, int, int, int);
+void fn_80299B98(cPlayer* player, const COORD3& position, const float* heading);
+cActionGoal12* fn_80289A4C(cActionGoal12* goal, const COORD3& destination, float value);
+extern float lbl_8061E4D8;
+extern float lbl_8061E4DC;
+extern float lbl_8061E4E0[27];
+cActionGoal12* fn_80289944(cActionGoal12* goal, const int& base, int kind, float value);
+float fn_8024796C(cPlayer* player, float distance, int, int, int, int, const float*, int, int);
 float fn_80189D88(cBallActor* ball, cPlayer* fielder, const COORD3& from, const COORD3& to, float speed);
-bool fn_802609E8(cRunnerAIPrivate* owner, cPlayer* runner, int base, float* allowance, int* unknown);
-bool fn_80260D80(cRunnerAIPrivate* owner, cPlayer* runner, int base, float* runTime, float* fieldTime,
-                 float* margin, int);
-void fn_8025FDA4(cRunnerAIPrivate* owner, cRunnerCommand* command, float margin);
-void fn_8026112C(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command);
-bool fn_8025F474(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command, int);
-void fn_80264378(cRunnerAIPrivate* owner, cRunnerCommands* commands, int);
 void fn_8008801C(DatabaseCountedRecords* log, cPlayer* runner, cPlayer* catcher, int base, int safe);
 extern int gForceRunnerLeadoffLength;
 extern int gUmpireCall34Pending;
@@ -65,13 +66,90 @@ static inline float Max(float a, float b) {
     return a > b ? a : b;
 }
 
+static inline float Abs(float value) {
+    return fabsf(value);
+}
+
+static inline float Min(const float& a, const float& b) {
+    if (a > b)
+        return b;
+    else
+        return a;
+}
+
 static inline int Clamp(int value, int low, int high) {
     return value > high ? high : value < low ? low : value;
 }
 
+// The batting side's setting for how slowly its runners break for a steal, from none to half a
+// second.
+static inline float GetStealDelayTuning(cScene* scene, int cpuSelector, int userSelector) {
+    const float high = 0.5f;
+    const float low = 0.0f;
+    if (scene)
+        return scene->BlendControllerTuningValues(3, cpuSelector, userSelector, low, high);
+    return (low + high) * 0.5f;
+}
+
+// Keeps a fraction between 0 and 1.
+static inline float ClampFraction(float value) {
+    return value > 1.0f ? 1.0f : value < 0.0f ? 0.0f : value;
+}
+
+// How far a value is from low to high.
+static inline float GetFraction(float low, float value, float high) {
+    float range = high - low;
+    if (range > 0.0f)
+        return (value - low) / range;
+    return 0.0f;
+}
+
 // The squared length of a vector's ground part (x and z).
+static inline float GroundLengthSquared(const COORD3& v) {
+    return v.x * v.x + v.z * v.z;
+}
+
 static inline float FlatLengthSquared(COORD3 v) {
     return v.x * v.x + v.z * v.z;
+}
+
+// The heading a direction along the ground points in.
+static inline float GetHeading(const COORD3& direction) {
+    return atan2f(direction.x, direction.z);
+}
+
+// The heading from one point to another along the ground.
+static inline float GetHeadingTo(const COORD3& from, const COORD3& to) {
+    return atan2f(to.x - from.x, to.z - from.z);
+}
+
+// The way a runner stopping at a base turns to watch the ball: along the line back to the base before,
+// or the other way when the ball is on that side. A runner bound for home or nowhere gets the line
+// from first back to home when batter is set, and no direction otherwise.
+COORD3 GetBallWatchDirection(cPlayer* runner, int batter)
+{
+    COORD3 direction = gZeroCoord3;
+    COORD3 ball;
+    runner->mScene->mUnk700->mFielderAI->GetLiveBallCatchPoint(&ball);
+    switch (runner->mTargetBase) {
+    case 0:
+        direction = kFirstToHome;
+        break;
+    case 1:
+        direction = kSecondToFirst;
+        break;
+    case 2:
+        direction = kThirdToSecond;
+        break;
+    default:
+        if (batter)
+            direction = kFirstToHome;
+        break;
+    }
+    COORD3 toBall = Normalize(Subtract(ball, runner->GetPosition()));
+    if (DotProduct(toBall, direction) < 0.0f)
+        ScaleBy(direction, -1.0f);
+    return direction;
 }
 
 // Uses the runner's target base when the action has no explicit base.
@@ -127,6 +205,35 @@ extern "C" cPlayerAction* NoRunnerCommandAction(cScene*, cPlayer*, cRunnerComman
     return 0;
 }
 
+// Puts the runner straight where the command says, standing: the batter in the box where their AI
+// says to stand and face, a runner at the command's point facing the next base.
+cPlayerAction* CreateTeleportAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+{
+    runner->mInt30 = command->mBase;
+    cPlayerAction* action = runner->TakePooledActions(1);
+    if (runner->mSlot == 9 && command->mBase == -1) {
+        COORD3 position;
+        COORD3 direction;
+        scene->mUnk700->mUnk3A4->Unk801C33B0(&position, &direction);
+        float heading = GetHeading(direction);
+        fn_80299B98(runner, position, &heading);
+        cActionGoalUnk2* stand = action->StartStand();
+        stand->SetDirection(direction);
+        fn_80287DB8(stand, 9);
+    } else {
+        cActionGoalUnk2* stand = action->StartStand();
+        ConfigureRunnerAction10Direction(stand, runner, command->mBase);
+        if (stand->mHasDirection) {
+            float heading = GetHeading(stand->GetDirection());
+            fn_80299B98(runner, command->GetTarget(), &heading);
+        } else {
+            fn_80299B98(runner, command->GetTarget(), 0);
+        }
+    }
+    command->mUnk34 = 0;
+    return action;
+}
+
 // Takes a single runner action for the command that selects animation key 10.
 extern "C" cPlayerAction* CreateRunnerActionWithKey10(cScene*, cPlayer* runner, cRunnerCommand* command)
 {
@@ -134,6 +241,170 @@ extern "C" cPlayerAction* CreateRunnerActionWithKey10(cScene*, cPlayer* runner, 
     fn_80287DB8(action->StartStand(), 10);
     command->mUnk34 = 0;
     return action;
+}
+
+// Has the batter round the base they are running to on a fly ball, then stand and watch it: they run
+// to first if they are not there yet, turn towards the next base unless they are already near the
+// one asked for, and stand facing the ball.
+cPlayerAction* CreateFlyBallBatterRoundAction(cScene*, cPlayer* runner, cRunnerCommand* command)
+{
+    int base = command->mBase;
+    bool atBase = base == runner->mTargetBase;
+    float distance = GroundDistanceSquared(runner->GetPosition(), GetBasePosition(base));
+    bool rounded = atBase && distance > 46656.0f;
+    int count = 3;
+    if (rounded)
+        count = 1;
+    else if (atBase)
+        count = 2;
+    cPlayerAction* first = runner->TakePooledActions(count);
+    cPlayerAction* action = first;
+    if (!atBase) {
+        cMovementGoal4* goal = action->StartMovement4();
+        goal->SetBase(0);
+        goal->mUnk38 = command->mUnk08;
+        action = action->mNext;
+    }
+    if (!rounded) {
+        cMovementGoal4* goal = action->StartMovement4();
+        int next = base + 1;
+        if (next > 3)
+            next = 3;
+        goal->SetBase(next)->SetUnk5C(0.4f);
+        goal->mUnk38 = command->mUnk08;
+        action = action->mNext;
+    }
+    COORD3 direction = GetBallWatchDirection(runner, 1);
+    cActionGoalUnk2* stand = action->StartStand();
+    fn_80287DB8(stand, 10);
+    stand->SetDirection(direction);
+    command->mUnk34 = 2;
+    return first;
+}
+
+// Runs a runner through the bases up to the command's and round it, then brings them back to stand
+// on it: count more actions than that are taken from the pool.
+cPlayerAction* CreateRoundBaseAction(int count, cScene*, cPlayer* runner, cRunnerCommand* command)
+{
+    cPlayerPart58C& movement = *runner;
+    int base = command->mBase;
+    bool atBase = base == movement.mTargetBase;
+    float distance = GroundDistanceSquared(runner->GetPosition(), GetBasePosition(base));
+    bool rounded = atBase && distance > 46656.0f;
+    int extra = atBase ? 5 : 6;
+    if (rounded)
+        extra--;
+    cPlayerAction* first = runner->TakePooledActions(extra + count);
+    cPlayerAction* action = first;
+    for (int i = movement.mTargetBase + 1; i < command->mBase; i++) {
+        cMovementGoal4* goal = action->StartMovement4();
+        goal->SetBase(i);
+        goal->mUnk38 = command->mUnk08;
+        action = action->mNext;
+    }
+    if (!atBase) {
+        cMovementGoal4* goal = action->StartMovement4();
+        goal->SetBase(command->mBase);
+        goal->mUnk38 = command->mUnk08;
+        action = action->mNext;
+    }
+    if (!rounded) {
+        cMovementGoal4* goal = action->StartMovement4();
+        goal->SetBase(base + 1)->SetUnk5C(0.3f);
+        goal->mUnk38 = command->mUnk08;
+        action = action->mNext;
+    }
+    cMoveGoal* stop = action->StartMove();
+    stop->mUnk40 = 11;
+    stop->mUnk38 = command->mUnk08;
+    action = action->mNext;
+    cMovementRequest* wait = fn_802A2DC0(action->StartGoal9(), 0.2f);
+    wait->mUnk38 = command->mUnk08;
+    action = action->mNext;
+    cMoveGoal* back = action->StartMove()->SetMode9();
+    back->SetBase(command->mBase);
+    back->mUnk40 = 11;
+    back->mUnk38 = command->mUnk08;
+    action = action->mNext;
+    ConfigureRunnerAction10Direction(action->StartStand(), runner, command->mBase);
+    command->mUnk34 = 2;
+    return first;
+}
+
+// Runs the runner up to the command's base, through any bases on the way. A runner already at it
+// just stands there, and one told to round it is handed to the function above. After the play is
+// over a runner coming home runs through the plate.
+cPlayerAction* CreateAdvanceAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+{
+    cPlayerAction* first;
+    cPlayerAction* action;
+    float distance = DistanceSquaredToBase(runner, command->mBase);
+    if (distance < 14400.0f && runner->mInt3C == command->mBase) {
+        first = action = runner->TakePooledActions(1);
+        action->StartStand()->mUnk38 = command->mUnk08;
+        ConfigureRunnerAction10Direction(action->StartStand(), runner, command->mBase);
+        command->mUnk34 = 2;
+        return first;
+    }
+
+    cPlayerPart58C& movement = *runner;
+    int count = 0;
+    int i;
+    for (i = movement.mTargetBase + 1; i < command->GetBase(); i++)
+        count++;
+    int base = command->mBase;
+    if (command->mUnk20 == 2 && base != 3) {
+        command->mUnk34 = 2;
+        return CreateRoundBaseAction(count, scene, runner, command);
+    }
+
+    bool inPlay = scene->mUnk700->mUmpireAI->GetPlayEndCode() == 0;
+    first = runner->TakePooledActions(count + 2);
+    action = first;
+    for (i = movement.mTargetBase + 1; i < command->mBase; i++) {
+        cMovementGoal4* goal = action->StartMovement4();
+        goal->SetBase(i);
+        goal->mUnk38 = command->mUnk08;
+        action = action->mNext;
+    }
+    if (command->mBase == 3 && command->mUnk20 != 5 && !inPlay) {
+        cMoveGoal* goal = action->StartMove();
+        goal->mUnk40 = 11;
+        goal->SetBase(command->mBase);
+        goal->mUnk38 = command->mUnk08;
+        goal->EnableFlag15();
+        action = action->mNext;
+        cActionGoalUnk2* stand = action->StartStand();
+        ConfigureRunnerAction10Direction(stand, runner, 3);
+        stand->mUnk38 = command->mUnk08;
+    } else {
+        cMoveGoal* goal = action->StartMove();
+        goal->mUnk40 = 11;
+        goal->SetBase(command->mBase);
+        goal->mUnk38 = command->mUnk08;
+        if (command->mUnk20 == 4) {
+            goal->SetMode17();
+        } else if (command->mUnk20 == 5) {
+            goal->SetRunningMode(command->mUnk24);
+        } else if (command->mUnk20 == 3) {
+            if (command->mUnk18 != -1.0f && command->mUnk18 < 0.5f) {
+                if (movement.mTargetBase == -1 && movement.mInt30 == 0)
+                    goal->SetMode17();
+                else
+                    goal->SetRunningMode(11);
+            }
+        } else {
+            if (base <= 2)
+                goal->SetDirection(Subtract(kBasePositions[base + 1], kBasePositions[base]));
+            goal->SetMode4();
+        }
+        action = action->mNext;
+        cActionGoalUnk2* stand = action->StartStand();
+        ConfigureRunnerAction10Direction(stand, runner, command->mBase);
+        stand->mUnk38 = command->mUnk08;
+    }
+    command->mUnk34 = 0;
+    return first;
 }
 
 // Walks the runner back after a foul ball, then stands them there: a runner to their base, the batter
@@ -164,6 +435,80 @@ cPlayerAction* CreateFoulBallAction(cScene* scene, cPlayer* runner, cRunnerComma
     return first;
 }
 
+// Brings the runner back to the command's base, through any bases on the way; past first that is
+// the batter's box, where the batter's AI says to stand and face. A runner standing on the base they
+// are leaving does not have to run to it first.
+cPlayerAction* CreateRetreatAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+{
+    cPlayerPart58C& movement = *runner;
+    int from = movement.mTargetBase;
+    int base = command->mBase;
+    cPlayerAction* first = 0;
+    command->mUnk34 = 0;
+    if (command->mUnk20 == 2 && base != 3 && movement.mInt34 == -1)
+        return CreateRoundBaseAction(0, scene, runner, command);
+
+    int count = 0;
+    int i;
+    for (i = from; i > base; i--)
+        count++;
+    bool onBase = false;
+    if (movement.mInt3C == movement.mTargetBase && Unk8026DB3C(runner, 0))
+        onBase = true;
+    if (onBase && count > 0)
+        count--;
+    if (command->mUnk24 == 20)
+        count++;
+    first = runner->TakePooledActions(count + 2);
+    cPlayerAction* action = first;
+    if (command->mUnk24 == 20) {
+        fn_802A2DC0(action->StartGoal9(), 0.2f)->mUnk38 = command->mUnk08;
+        action = action->mNext;
+    }
+    for (i = from; i > base; i--) {
+        if (!onBase) {
+            cMovementGoal4* goal = action->StartMovement4();
+            goal->SetBase(i);
+            goal->mUnk38 = command->mUnk08;
+            action = action->mNext;
+        } else {
+            onBase = false;
+        }
+    }
+
+    cMoveGoal* goal = action->StartMove();
+    goal->mUnk40 = 11;
+    if (i == -1) {
+        COORD3 position;
+        COORD3 direction;
+        scene->mUnk700->mUnk3A4->Unk801C33B0(&position, &direction);
+        goal->SetDestination(position);
+        action = action->mNext;
+        cActionGoalUnk2* stand = action->StartStand();
+        stand->SetDirection(direction);
+        fn_80287DB8(stand, 9);
+    } else {
+        goal->SetBase(i);
+        goal->mUnk38 = command->mUnk08;
+        if (base <= 2)
+            goal->SetDirection(Subtract(kBasePositions[base + 1], kBasePositions[base]));
+        if (command->mUnk20 == 5) {
+            goal->SetRunningMode(command->mUnk24);
+        } else if (command->mUnk20 == 3) {
+            if (command->mUnk18 != -1.0f && command->mUnk18 < 0.5f)
+                goal->SetRunningMode(11);
+        } else {
+            goal->SetMode9();
+        }
+        if (action) {
+            action = action->mNext;
+            if (action)
+                ConfigureRunnerAction10Direction(action->StartStand(), runner, command->mBase);
+        }
+    }
+    return first;
+}
+
 // Takes a single action to follow the runner's destination base.
 extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cScene*, cPlayer* runner,
                                                           cRunnerCommand* command)
@@ -188,8 +533,32 @@ cPlayerAction* CreateLeadOffInitialAction(cScene*, cPlayer* runner, cRunnerComma
     COORD3 direction = stand->GetDirection();
     float heading = atan2f(direction.x, direction.z);
     command->mUnk34 = 2;
-    fn_80299B98(runner, command->GetTarget(), heading);
+    fn_80299B98(runner, command->GetTarget(), &heading);
     return action;
+}
+
+// Takes the runner a few steps further from the base as the pitch is thrown, facing the next one.
+cPlayerAction* CreateLeadOffSecondaryAction(cScene*, cPlayer* runner, cRunnerCommand* command)
+{
+    int base = RunnerSlotToBase(runner->mSlot);
+    int next = base + 1;
+    cPlayerAction* first;
+    cPlayerAction* action;
+    first = action = runner->TakePooledActions(2);
+    COORD3 position = Flatten(runner->GetPosition());
+    COORD3 nextBase = GetBasePosition(next);
+    float lead = base == 1 ? lbl_8061E4DC : lbl_8061E4D8;
+    COORD3 target = Add(position, Scale(Normalize(Subtract(nextBase, position)), lead));
+    cActionGoal12* goal = action->StartGoal12();
+    fn_80289A4C(goal, target, -1.0f);
+    goal->mUnk38 = command->mUnk08;
+    action = action->mNext;
+    cActionGoalUnk2* stand = action->StartStand();
+    ConfigureRunnerBaseDirection(stand, runner);
+    COORD3 direction = stand->GetDirection();
+    goal->SetDirection(direction);
+    command->mUnk34 = 2;
+    return first;
 }
 
 // Walks the runner back to the command's point at the end of a pitch, facing the base they are bound
@@ -205,6 +574,48 @@ cPlayerAction* CreateLeadOffEndPitchAction(cScene*, cPlayer* runner, cRunnerComm
     goal->SetDirection(direction);
     command->mUnk34 = 2;
     return action;
+}
+
+// Sends the runner back to the base from a lead: walking when the command says they have all the
+// time they need, else sliding or diving back, faster the closer the throw will be.
+cPlayerAction* CreateLeadOffRetreatAction(cScene* scene, cPlayer* runner, cRunnerCommand* command)
+{
+    cPlayerAction* first;
+    cPlayerAction* action;
+    if (command->mUnk18 != -1.0f && command->mUnk18 < 0.0f) {
+        first = action = runner->TakePooledActions(2);
+        cMoveGoal* goal = action->StartMove();
+        goal->mUnk40 = 11;
+        goal->SetBase(command->mBase);
+        goal->mUnk38 = command->mUnk08;
+        goal->SetMode9();
+        action = action->mNext;
+        ConfigureRunnerAction10Direction(action->StartStand(), runner, command->mBase);
+        command->mUnk34 = 0;
+        return first;
+    } else {
+        first = action = runner->TakePooledActions(2);
+        int kind = command->mUnk20;
+        cActionGoal12* goal =
+            fn_80289944(action->StartGoal12(), command->GetBase(), kind, -1.0f);
+        goal->mUnk38 = command->mUnk08;
+        if (kind >= 1 && kind <= 3) {
+            const float margin = 0.2f;
+            float runTime = scene->mUnk700->mRunnerAI->EstimateRunnerTime(runner->mSlot, command->mBase);
+            float throwTime = fn_801DBFA8(scene->mUnk700->mFielderAI, command->mBase);
+            if (throwTime < runTime + margin) {
+                const float slack = 0.4f;
+                float speed = throwTime / runTime + slack;
+                fn_802898FC(goal, speed);
+            }
+        }
+        action = action->mNext;
+        cActionGoalUnk2* stand = action->StartStand();
+        stand->mUnk38 = command->mUnk08;
+        ConfigureRunnerAction10Direction(action->StartStand(), runner, command->mBase);
+        command->mUnk34 = 0;
+        return first;
+    }
 }
 
 // Moves the runner a step further off the base, then stands them there, and tells the pitcher that
@@ -252,6 +663,50 @@ extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cScene*, cPlayer* 
         command->mUnk34 = 2;
     }
     return action;
+}
+
+// Has the runner wait part way to the next base while a fly ball is in the air: as far as they can
+// run in the time the command gives, up to 80 feet, or where they are when it gives none. They walk
+// there if they are not close already, then stand facing the ball.
+cPlayerAction* CreateFlyBallAction(cScene*, cPlayer* runner, cRunnerCommand* command)
+{
+    float time = command->mUnk1C;
+    cPlayerPart58C& movement = *runner;
+    float distance;
+    float current = Length(Subtract(runner->GetPosition(), GetBasePosition(movement.Unk8035E318())));
+    if (time >= 0.0f)
+        distance = Min(runner->mFloat728 * time, 960.0f);
+    else
+        distance = current;
+
+    const float close = 96.0f;
+    COORD3 direction = GetBallWatchDirection(runner, 0);
+    cPlayerAction* first;
+    cPlayerAction* action;
+    if (!Unk8026DB3C(runner, 0) || Abs(distance - current) > close) {
+        distance = distance > 960.0f ? 960.0f : distance;
+        int base = movement.mTargetBase;
+        int next = base + 1;
+        COORD3 from = GetBasePosition(base);
+        COORD3 to = GetBasePosition(next);
+        if (runner->mSlot == 11)
+            AddTo(to, Scale(kHomeToThird, 60.0f));
+        COORD3 target = Add(from, Scale(Normalize(Subtract(to, from)), distance));
+        first = runner->TakePooledActions(2);
+        cMoveGoal* goal = first->StartMove()->SetDestination(target);
+        goal->mUnk40 = 4;
+        goal->SetDirection(direction);
+        goal->SetMode(0);
+        action = first->mNext;
+    } else {
+        first = runner->TakePooledActions(1);
+        action = first;
+    }
+    cActionGoalUnk2* stand = action->StartStand();
+    fn_80287DB8(stand, 10);
+    stand->SetDirection(direction);
+    command->mUnk34 = 2;
+    return first;
 }
 
 typedef cPlayerAction* (*cRunnerActionMaker)(cScene*, cPlayer*, cRunnerCommand*);
@@ -374,11 +829,11 @@ bool cBaseSnapshot::ShouldKeepAdvance(cPlayer* runner) {
         int next = movement.GetNextBase(true);
         float allowance;
         int unknown;
-        fn_802609E8(mOwner, runner, next, &allowance, &unknown);
+        mOwner->GetGroundBallCaution(runner, next, &allowance, &unknown);
         float runTime;
         float fieldTime;
         float margin;
-        fn_80260D80(mOwner, runner, next, &runTime, &fieldTime, &margin, 0);
+        mOwner->EstimatePlay(runner, next, &runTime, &fieldTime, &margin, 0);
         keep = margin > allowance;
     }
     return keep;
@@ -551,6 +1006,107 @@ bool cRunnerAIPrivate::IsPreviousRunnerClose(int i) {
         }
     }
     return close;
+}
+
+// Has the user's all-runners buttons send every runner on or back a base. A runner more than halfway
+// to the next base is sent to the one after it.
+void cRunnerAIPrivate::SteerAllRunners(int phase) {
+    int controller = mScene->GetControllerSlot(3);
+    float advance = ReadControllerValue(controller, 0xD3);
+    float retreat = ReadControllerValue(controller, 0xD4);
+    float threshold = mScene->GetCurrentBatter()->BlendTuningValues(0.1f, 1.0f, 0x33);
+    bool advanceAll = advance > threshold;
+    bool retreatAll = retreat > threshold;
+    if (advanceAll || retreatAll) {
+        for (int i = 0; i < mRunnerCount; ++i) {
+            cPlayer* runner = mRunners[i];
+            cPlayerPart58C& movement = *runner;
+            int current = movement.mTargetBase;
+            int next;
+            int following;
+            GetNextTwoBases(current, &next, &following);
+            if (advanceAll && !IsNextRunnerClose(i)) {
+                float distance =
+                    (mScene->GetCurrentBatter()->BlendTuningValues(15.0f, 45.0f, 0x43) * 12.0f) *
+                    (mScene->GetCurrentBatter()->BlendTuningValues(15.0f, 45.0f, 0x43) * 12.0f);
+                if (DistanceSquaredToBase(runner, next) > distance)
+                    mBaseCache.SetBase(runner, next);
+                else
+                    mBaseCache.SetBase(runner, following);
+            }
+            if (retreatAll && !IsPreviousRunnerClose(i)) {
+                if (runner->mSlot == 9 && current < 0) {
+                    int base = movement.mTargetBase;
+                    if (base < 0)
+                        base = 0;
+                    mBaseCache.SetBase(runner, base);
+                } else {
+                    int bound = movement.mInt34;
+                    int slotBase = movement.Unk8035E318();
+                    if (slotBase < 0)
+                        slotBase = 0;
+                    if (phase == RUNPHASE_PREPITCH)
+                        mBaseCache.SetBase(runner, -1);
+                    else if (IsCodeSixBallInPlay() && WillFlyBallBeCaught())
+                        mBaseCache.SetBase(runner, slotBase);
+                    else if (bound != -1 && bound < current)
+                        mBaseCache.SetBase(runner, movement.mInt34);
+                    else
+                        mBaseCache.SetBase(runner, current);
+                }
+            }
+        }
+    }
+}
+
+// Sends the runner the user has picked to the base whose button is held. Two neighbouring buttons
+// held together pick nothing. Before the ball is hit a runner can be sent one base past their own.
+void cRunnerAIPrivate::SteerSelectedRunner(int phase) {
+    if (!mSelectedRunner)
+        return;
+    int controller = mScene->GetControllerSlot(3);
+    if (IsControllerControlActive(controller, 0xCF) && IsControllerControlActive(controller, 0xD0))
+        return;
+    if (IsControllerControlActive(controller, 0xD0) && IsControllerControlActive(controller, 0xD1))
+        return;
+    if (IsControllerControlActive(controller, 0xD1) && IsControllerControlActive(controller, 0xD2))
+        return;
+    if (IsControllerControlActive(controller, 0xD2) && IsControllerControlActive(controller, 0xCF))
+        return;
+
+    int base = -1;
+    if (IsControllerControlActive(controller, 0xD0)) {
+        base = 1;
+    } else if (IsControllerControlActive(controller, 0xD2) && mSelectedRunner) {
+        if (mSelectedRunner->mSlot != 9 || DistanceSquaredToBase(mSelectedRunner, 3) >= 129600.0f ||
+            mSelectedRunner->mTargetBase >= 0)
+            base = 3;
+    } else if (IsControllerControlActive(controller, 0xD1)) {
+        base = 2;
+    } else if (IsControllerControlActive(controller, 0xCF)) {
+        base = 0;
+    }
+    if (mSelectedRunner && phase == RUNPHASE_PICKOFF && base == mSelectedRunner->Unk8035E318() &&
+        mScene->mBackend->mSettings && !mScene->mBackend->mSettings->mUnk10)
+        base = -1;
+
+    if (base != -1 && mSelectedRunner) {
+        int slot = mSelectedRunner->mSlot;
+        int slotBase = RunnerSlotToBase(slot);
+        cPlayerPart58C& movement = *mSelectedRunner;
+        int bound = movement.mInt34;
+        int current = movement.mTargetBase;
+        if (phase == RUNPHASE_PREPITCH || phase == RUNPHASE_WINDUP || phase == RUNPHASE_PITCHINAIR) {
+            if (base > slotBase + 1)
+                base = slotBase + 1;
+        }
+        if (!IsCodeSixBallInPlay() && (bound == -1 || bound >= current))
+            slotBase = current;
+        if (phase == RUNPHASE_PREPITCH && base == slotBase)
+            mBaseCache.SetBase(slot, -1);
+        else if (base >= slotBase)
+            mBaseCache.SetBase(slot, base);
+    }
 }
 
 // Completes the lead action and updates the recorded command except for the hold style.
@@ -890,6 +1446,40 @@ void cRunnerAIPrivate::ResetRunnerOnBase(cPlayer* runner, bool changedSlot) {
     }
 }
 
+// Rolls each runner's jump for a steal as the windup starts: a random delay, the runner's own
+// reaction, more against a left-handed pitcher and more the longer the windup is.
+void cRunnerAIPrivate::RollStealDelays() {
+    float windup;
+    float shortest = GetStealDelayTuning(mScene, 0x2E, 0x30);
+    float longest = GetStealDelayTuning(mScene, 0x2F, 0x31);
+    float range = longest - shortest;
+    const float usualWindup = 1.04f;
+    cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
+    mManager->mPitcherAI->GetWindupTime(&windup);
+    float slow = windup - usualWindup;
+    float share = mScene->BlendTuningValues(0.0f, 1.0f, 0x32);
+    slow *= share;
+#line 1546
+    float roll = mScene->RandomFloat(range, __FILE__, __LINE__);
+    const float leftHanded = 0.02f;
+    for (int i = 0; i < mRunnerCount; ++i) {
+        cPlayer* runner = mRunners[i];
+        if (runner) {
+            float reaction = mRunAttrib.GetValue(1, runner, -1);
+            float delay = shortest + roll + reaction;
+            if (pitcher->Unk80256A90() == 1)
+                delay += leftHanded;
+            delay += slow;
+            const float low = -0.21f;
+            const float high = 0.29f;
+            float tuning = runner->BlendControlTuningValues(0x27, 0x26, low, high);
+            delay += tuning;
+            runner->mFloat614 = delay;
+            mSteals.StartDelay(runner, delay);
+        }
+    }
+}
+
 // Inserts the current batter in front of the active runners when the ball permits it.
 void cRunnerAIPrivate::AddCurrentBatter() {
     cPlayer* batter = mScene->GetCurrentBatter();
@@ -954,6 +1544,200 @@ float cRunnerAIPrivate::GetStealSpeedTuning(cPlayer* runner) {
     return scale;
 }
 
+// Sends the runner for base on the pitch: they run to slide in, and the speed they get away with
+// comes from the pitcher and catcher they run against.
+inline void cRunnerAIPrivate::StartSteal(cRunnerCommand* command, int base) {
+    cPlayer* runner = command->mRunner;
+    int controller = mScene->GetControllerSlot(3);
+#line 1752
+    command->SetState(RUNASSIGNMENT_ADVANCE, __FILE__, __LINE__);
+    command->mBase = base;
+    if (!IsBaseMove(command->mUnk24)) {
+        if (controller != -1)
+            command->mUnk24 = 11;
+        else
+            ChooseMove(command, 0.0f);
+    }
+    command->mUnk20 = 5;
+    runner->mInt30 = base;
+    mSteals.RecordBreak(runner);
+    float speed = GetStealSpeedTuning(runner);
+    float scale = 0.94f;
+    runner->Unk80242E28(speed * scale);
+}
+
+// Whether the runner goes with the pitch because nothing can come of waiting: two out, a full count,
+// and a runner on every base behind them.
+inline bool cRunnerAIPrivate::IsRunningOnPitch(cPlayer* runner) {
+    if (!runner)
+        return false;
+    if (runner->mSlot == 12) {
+        runner = mRunnerAI->GetRunnerBehind(runner, 1);
+        if (!runner)
+            return false;
+        if (!mRunnerAI->GetRunnerBehind(runner, 1))
+            return false;
+    } else if (runner->mSlot == 11) {
+        if (!mRunnerAI->GetRunnerBehind(runner, 1))
+            return false;
+    } else if (runner->mSlot != 10) {
+        return false;
+    }
+    const cInGameState* game = mScene->mBackend->mGame.mState;
+    int outs = game->GetOuts();
+    int balls = game->GetBalls();
+    int strikes = game->GetStrikes();
+    bool fullCount = false;
+    if (outs == 2 && balls == 3)
+        fullCount = strikes == *lbl_8061B9C4 - 1;
+    return fullCount;
+}
+
+// Settles what the runner on base does as the pitcher throws: steal, on the user's order or the
+// computer's, run with the pitch, or take the longer lead unless the user holds them.
+void cRunnerAIPrivate::UpdatePitchRunner(cRunnerCommand* command, int phase) {
+    cPlayer* runner = command->mRunner;
+    bool go = false;
+    int next = -1;
+    int base = mBaseCache.GetBase(runner);
+    if (base == runner->GetTargetBase() && mSteals.mAnyBroke) {
+#line 1802
+        command->SetState(RUNASSIGNMENT_RETREAT, __FILE__, __LINE__);
+        command->mBase = base;
+    } else if (base == -1 && runner->GetTargetBase() != runner->GetInt30()) {
+        next = runner->GetInt30();
+        go = true;
+    } else {
+        cPlayerPart58C& moving = *runner;
+        if ((base > moving.mTargetBase && base != 4) ||
+            (base == -1 && moving.mTargetBase != moving.mInt30)) {
+            next = base;
+            go = true;
+        } else if (IsRunningOnPitch(command->mRunner)) {
+            next = moving.mTargetBase + 1;
+            go = true;
+        }
+    }
+    if (go && next == -1) {
+        cPlayerPart58C& moving = *runner;
+        next = moving.Unk8035E318() + 1;
+        moving.mInt30 = next;
+    }
+
+    mSteals.UpdateDelay(runner);
+    if (mSteals.IsDelayOver(runner) && go) {
+        StartSteal(command, next);
+    } else {
+        int advanceSelected;
+        int retreatSelected;
+        int advanceAll;
+        int retreatAll;
+        ReadLeadControls(&advanceSelected, &retreatSelected, &advanceAll, &retreatAll);
+        cRunnerCommand* current = mCommands.Get(runner->mSlot);
+        if (current && current->mState != RUNASSIGNMENT_LEADOFFSECONDARY) {
+            if (retreatSelected && mSelectedRunner) {
+                mUnk450[mSelectedRunner->mSlot - 9] = 1;
+            } else if (retreatAll) {
+                mUnk450[0] = mUnk450[1] = mUnk450[2] = mUnk450[3] = 1;
+            }
+        }
+        if (mUnk450[runner->mSlot - 9]) {
+#line 1851
+            command->SetState(RUNASSIGNMENT_LEADOFFSTATIONARY, __FILE__, __LINE__);
+        } else {
+            if (go) {
+#line 1857
+                command->SetState(RUNASSIGNMENT_LEADOFFSTATIONARY, __FILE__, __LINE__);
+                command->mBase = runner->mTargetBase;
+            } else if (phase == RUNPHASE_WINDUP) {
+                command->mBase = runner->mTargetBase;
+                if (IsAnimationCode16To19(runner, 0))
+#line 1865
+                    command->SetState(RUNASSIGNMENT_LEADOFFSTATIONARY, __FILE__, __LINE__);
+                else
+#line 1869
+                    command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
+            }
+            if (phase > RUNPHASE_WINDUP && !go && IsAnimationCode16To19(runner, 0)) {
+#line 1875
+                command->SetState(RUNASSIGNMENT_LEADOFFSECONDARY, __FILE__, __LINE__);
+                SetLeadTarget(command, phase, runner->mSlot);
+            }
+        }
+        command->mBase = runner->mTargetBase;
+    }
+}
+
+// Turns the base a command names into what the runner does about it: go on, go back or stay. Clears
+// changed when the runner has to be given a new action, and returns what it then holds.
+int cRunnerAIPrivate::FinishCommand(cPlayer* runner, cRunnerCommand* command, int* changed) {
+    int base = command->mBase;
+    if (base <= -1) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.mInt34 != -1 || (command->mState == RUNASSIGNMENT_USERSTOP &&
+                                      command->mRunner->cPlayerPart58C::mFloat08 == 0.0f)) {
+            if (movement.mInt30 == -1)
+                movement.mInt30 = movement.mTargetBase + 1;
+            *changed = 0;
+        }
+        return 1;
+    }
+
+    if (command->mState == RUNASSIGNMENT_TAGUP) {
+        base = runner->mTargetBase + 1;
+        if (base > 2)
+            base = 3;
+    }
+    if (base > 2)
+        base = 3;
+    if (mBaseCache.GetBase(runner) != -1 && mCommands.Get(runner->mSlot)->mUnk20 == 2)
+        command->mUnk20 = 3;
+
+    if (command->mState == RUNASSIGNMENT_STATIONARY ||
+        command->mState == RUNASSIGNMENT_LEADOFFSTATIONARY) {
+        if (runner->cPlayerPart58C::mFloat08 == 0.0f)
+            *changed = 0;
+    } else if (command->mState == RUNASSIGNMENT_USERSTOP) {
+        cPlayerPart58C& movement = *runner;
+        movement.mInt30 = movement.mTargetBase + 1;
+        if (movement.IsStopped())
+            *changed = 0;
+    } else if (command->mState == RUNASSIGNMENT_FLYBALL || command->mState == RUNASSIGNMENT_TAGUP ||
+               command->mState == RUNASSIGNMENT_FLYBALLBATTERROUND ||
+               command->mState == RUNASSIGNMENT_LINEDRIVE) {
+        *changed = 0;
+    } else {
+        cPlayerPart58C& movement = *runner;
+        if (base > movement.mTargetBase) {
+#line 2009
+            command->SetState(RUNASSIGNMENT_ADVANCE, __FILE__, __LINE__);
+            *changed = 0;
+        } else if (base <= 2) {
+            if (command->mState != RUNASSIGNMENT_RETREAT) {
+                if (mScene->mBall->mUnk38C == 1 &&
+                    mCommands.Get(runner->mSlot)->mState == RUNASSIGNMENT_LINEDRIVE &&
+                    command->mUnk18 > 0.2f)
+#line 2021
+                    command->SetState(RUNASSIGNMENT_LINEDRIVE, __FILE__, __LINE__);
+                else
+                    command->SetState(RUNASSIGNMENT_RETREAT, __FILE__, __LINE__);
+            }
+            if (movement.mFloat08 == 0.0f || movement.mInt5B4 == 18)
+                *changed = 0;
+        } else {
+#line 2032
+            command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
+        }
+    }
+
+    cPlayerPart58C& movement = *runner;
+    if (base != movement.mInt30)
+        movement.mInt30 = base;
+    if (movement.mInt34 != -1)
+        *changed = 0;
+    return *changed;
+}
+
 // Sends the runner to the base asked for by the user, unless their play is over. Returns whether
 // there was one.
 bool cRunnerAIPrivate::StartRequestedAdvance(cPlayer* runner, cRunnerCommand* command) {
@@ -981,7 +1765,7 @@ bool cRunnerAIPrivate::HasRunnerPlayValue(cPlayer* runner) {
     if (!runner)
         return false;
     if (!GetUnk4C4(runner))
-        fn_8025F89C(this, runner);
+        NotePlayAhead(runner);
     return GetUnk4C4(runner) != 0;
 }
 
@@ -994,6 +1778,480 @@ void cRunnerAIPrivate::SetUnk4C4(cPlayer* runner, int value) {
 void cRunnerAIPrivate::ClearUnk4C4() {
     for (int i = 0; i < 4; i++)
         mUnk4C4[i] = 0;
+}
+
+// Notes why the runner had better not try for the next base, if there is a reason: the ball is in
+// the infield, on its way there, held where the runner is going or rolling by a fielder. The numbers
+// 1 and 3 to 8 are the reasons.
+void cRunnerAIPrivate::NotePlayAhead(cPlayer* runner) {
+    if (runner) {
+        cBallActor* ball = mScene->mBall;
+        int i = runner->mSlot - 9;
+        cPlayer* holder = ball->mAttachedPlayer;
+        if (holder) {
+            cPlayerPart58C& movement = *runner;
+            float fieldTime = GetFieldingEstimate(movement.mInt30);
+            float runTime = mRunnerAI->EstimateRunnerTime(runner->mSlot, movement.mInt30);
+            float margin = runTime - fieldTime;
+            const float close = 1.5f;
+            bool isClose = margin < close;
+            if (GroundDistanceSquared(holder->mPosition, kMoundPosition) < 3920400.0f) {
+                SetUnk4C4(runner, 1);
+            } else if (GetBaseNearBall() == movement.mInt30 && fieldTime < 3.0f) {
+                if (isClose)
+                    SetUnk4C4(runner, 3);
+            } else {
+                const float reach = 1800.0f;
+                float distance =
+                    GroundDistanceSquared(holder->mPosition, GetBasePosition(movement.mInt30));
+                if (distance < reach * reach)
+                    SetUnk4C4(runner, 1);
+            }
+        } else {
+            cPlayer* receiver = (cPlayer*)ball->mUnk374;
+            if (receiver) {
+                if (ball->mUnk37C - ball->mFlightTime >= 0.0f) {
+                    if (receiver->mInt460 == 0) {
+                        SetUnk4C4(runner, 4);
+                    } else {
+                        bool nearMound =
+                            GroundDistanceSquared(receiver->mPosition, kMoundPosition) < 3920400.0f;
+                        if (ball->mUnk37C - ball->mFlightTime < 1.0f && nearMound) {
+                            mUnk4D4[i].mUnk18 = 1;
+                            SetUnk4C4(runner, 5);
+                        } else {
+                            cPlayer* thrower = (cPlayer*)ball->mUnk378;
+                            if (thrower && thrower->IsInfieldSlot() && receiver->IsInfieldSlot()) {
+                                float distance = FlatLengthSquared(
+                                    Subtract(receiver->mPosition, thrower->mPosition));
+                                if (distance < 2822400.0f)
+                                    SetUnk4C4(runner, 6);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (mUnk4C4[runner->mSlot - 9] == 0) {
+            int base = runner->mInt30;
+            cRunnerCommand* command = mCommands.Get(runner->mSlot);
+            if (command && command->mUnk20 == 2) {
+                int near = GetBaseNearBall();
+                int next = base + 1;
+                if (near == base || near == next) {
+                    float time = ball->mUnk37C - ball->mFlightTime;
+                    if (ball->mUnk38C == 3 && time < 3.0f)
+                        mUnk4C4[i] = 8;
+                }
+            }
+        }
+        if (mUnk4C4[runner->mSlot - 9] == 0) {
+            cPlayer* fielder = GetFielderToWatch();
+            if (fielder) {
+                float speed = Length(mScene->mBall->Unk80189618(0.0f));
+                const float milesPerHour = 25.0f;
+                if (speed < milesPerHour * 17.6f && ball->mUnk38C != 2) {
+                    float feet;
+                    if (GroundDistanceSquared(ball->mPosition, kMoundPosition) < 705600.0f)
+                        feet = 45.0f;
+                    else
+                        feet = 30.0f;
+                    float distance = GroundDistanceSquared(fielder->mPosition, ball->mPosition);
+                    if (distance < 144.0f * feet * feet) {
+                        float fromHome = GroundLengthSquared(fielder->mPosition);
+                        if (fromHome < 2822400.0f)
+                            SetUnk4C4(runner, 7);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Picks how the runner arrives at the base, by how much time they have to spare: easing up, running
+// through first, sliding or rounding it. Close to the base the choice they made earlier stands.
+void cRunnerAIPrivate::ChooseArrival(cRunnerCommand* command, float margin) {
+    cPlayer* runner = command->mRunner;
+    int stop = 0;
+    bool started = false;
+    cRunnerCommand* current = mCommands.Get(runner->mSlot);
+    cBallActor* ball = mScene->mBall;
+    float distance = DistanceSquaredToBase(runner, command->mBase);
+    const float close = 14400.0f;
+    const float even = 0.0f;
+    if (IsAnimationCode9Or11(runner, 0))
+        started = current->mState == RUNASSIGNMENT_ADVANCE;
+
+    if (current->GetUnk20() == 2 || current->GetUnk20() == 3) {
+        if (GetBaseNearBall() == runner->mInt30 && ball && ball->mUnk38C == 3 &&
+            ball->mUnk37C - ball->mFlightTime < 3.0f)
+            command->mUnk20 = 3;
+        else
+            command->mUnk20 = current->mUnk20;
+        command->mUnk24 = current->mUnk24;
+    } else if (current->mUnk20 == 4) {
+        command->mUnk20 = 4;
+        command->mUnk24 = current->mUnk24;
+    } else if (distance < close) {
+        if (started && margin > even) {
+            command->mUnk20 = 2;
+        } else {
+            command->mUnk20 = current->mUnk20;
+            command->mUnk24 = current->mUnk24;
+        }
+    } else {
+        cPlayerPart58C& movement = *runner;
+        if (movement.mInt3C == movement.mTargetBase && movement.mInt30 == movement.mInt3C &&
+            margin < even) {
+            command->mUnk24 = stop;
+            command->mUnk20 = 6;
+        } else {
+            bool hurry = false;
+            cPlayer* other = FindRunnerForBase(runner->mSlot, command->mBase);
+            if (other && DistanceSquaredToBase(other, command->mBase) > 540.0f) {
+                command->mUnk20 = 6;
+            } else {
+                if (movement.mTargetBase == command->mBase && (margin < 0.0f || distance > 14400.0f))
+                    hurry = true;
+                if (HasRunnerPlayValue(runner))
+                    hurry = true;
+                if (!IsBaseMove(command->mRunner->mInt5B4)) {
+                    if (!hurry && (stop || (margin > 0.0f && command->mBase != 3))) {
+                        command->mUnk20 = 2;
+                    } else if (command->mBase == 0 && movement.mTargetBase < 0) {
+                        bool outfield = false;
+                        cPlayer* fielder = GetSelectedFielder(0, 0);
+                        if (fielder && fielder->IsOutfieldSlot())
+                            outfield = true;
+                        if ((outfield && margin > 1.0f) || margin > 2.0f)
+                            command->mUnk20 = 6;
+                        else
+                            command->mUnk20 = 4;
+                    } else {
+                        cPlayer* receiver = (cPlayer*)ball->mUnk374;
+                        float extra = 0.0f;
+                        float baseDistance = 0.0f;
+                        cPlayer* catcher = mScene->mPlayers[1];
+                        if (!receiver && !mManager->mUmpireAI->GetBallPutInPlay() && catcher &&
+                            !catcher->GetAction5Data() && ball->mAttachedPlayer == catcher &&
+                            (current->mState == RUNASSIGNMENT_LEADOFFSTATIONARY ||
+                             current->mState == RUNASSIGNMENT_RETREAT))
+                            extra = -1.0f;
+                        int nearest;
+                        if (receiver)
+                            nearest = receiver->GetNearestBase(&baseDistance);
+                        if (receiver && nearest == command->mBase && baseDistance < 32400.0f)
+                            extra += 0.75;
+                        if (margin < extra + 0.75f && runner->mTargetBase != -1) {
+                            command->mUnk20 = 5;
+                            ChooseMove(command, margin);
+                        } else {
+                            command->mUnk20 = 6;
+                        }
+                    }
+                } else {
+                    cPlayerPart58C& moving = *command->mRunner;
+                    command->mUnk24 = moving.mInt5B4;
+                    if (IsBaseMove(moving.mInt5B4))
+                        command->mUnk20 = 5;
+                    else
+                        command->mUnk20 = 6;
+                }
+            }
+        }
+    }
+}
+
+// Picks how the runner comes into the base: standing up when they are slow or are already there. The
+// rest go in to the side away from the ball, three times in four against an outfielder's throw and
+// one in three otherwise, with moves of their own at home. Of those who don't, some of the ones
+// going on their own, short of home, dive in.
+int cRunnerAIPrivate::ChooseSlide(cRunnerCommand* command, float margin) {
+    cPlayer* runner = command->mRunner;
+    int move = 11;
+    if (runner->cPlayerRatings::Get(PLAYERATTRIB_SPEED) <= 59)
+        return 11;
+
+    bool hook;
+    if (HasBallHandlerInSlots6To8())
+#line 2452
+        hook = mScene->mRandom->Random(100, __FILE__, __LINE__) < 75;
+    else
+        hook = mScene->mRandom->Random(100, __FILE__, __LINE__) < 33;
+    if (hook) {
+        cPlayerPart58C& movement = *runner;
+        int last = movement.mTargetBase;
+        move = movement.mInt30;
+        if (last != move) {
+            COORD3 from = GetBasePosition(last);
+            COORD3 to = GetBasePosition(move);
+            COORD3 nearest;
+            COORD3 ball;
+            GetBallFieldingPoint(&ball);
+            fn_80379F1C(from, to, ball, nearest);
+            COORD3 right = gZeroCoord3;
+            switch (move) {
+            case 0:
+                right = kThirdToHome;
+                break;
+            case 1:
+                right = kHomeToFirst;
+                break;
+            case 2:
+                right = kFirstToSecond;
+                break;
+            default:
+                right = kSecondToThird;
+                break;
+            }
+            COORD3 away = Subtract(nearest, ball);
+            away.y = 0.0f;
+            away = Normalize(away);
+            if (DotProduct(right, away) > 0.0f) {
+                if (move != 3)
+                    move = 15;
+                else
+                    move = 13;
+            } else {
+                if (move != 3)
+                    move = 14;
+                else
+                    move = 12;
+            }
+        } else {
+            move = 11;
+        }
+    } else if (command->mBase != 3) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.Unk80254EA4(0) == -1 || mSteals.IsLeftBehind(runner) || movement.mFlag04_3) {
+            move = 16;
+#line 2527
+            if (mScene->mRandom->Random(3, __FILE__, __LINE__) == 0)
+                move = 11;
+        }
+    }
+    return move;
+}
+
+// Picks how the runner moves for a command, by how much time they have to spare. A move already
+// under way to a base is kept. The computer's runner on first, going to second before any steal has
+// started, holds up when the throw would beat them there.
+void cRunnerAIPrivate::ChooseMove(cRunnerCommand* command, float margin) {
+    int move = 11;
+    cPlayer* runner = command->mRunner;
+    if (runner) {
+        cPlayerPart58C& movement = *runner;
+        if (IsBaseMove(movement.mInt5B4)) {
+            move = movement.mInt5B4;
+        } else if (runner->HasNoController() && mPhase > RUNPHASE_WINDUP) {
+            if (!mRunnerAI->HasStealStarted() && runner->mSlot == 10 && margin < 1.0f &&
+                movement.Unk80254EA4(0) == 1 && command->mBase == 1) {
+                cPlayerAction* action = runner->GetFirstAction();
+                float time = 0.0f;
+                action->PredictEvent(&time, 0, 0, 0);
+                float second = GetFieldingEstimate(1);
+                float first = GetFieldingEstimate(0);
+                float batter = mLeadTuning.GetValue(0, 9, (unsigned int)mScene->GetCurrentBatter(), 0);
+                float late = time - second;
+                const float close = 0.2f;
+                if (mManager->mUnk3A4->mUnk28C.Unk801D0314() == 2 || late < close ||
+                    mScene->GetCurrentBatter()->cPlayerPart58C::mFloat08 != 0.0f ||
+                    batter < first - 0.5f || mOuts == 2)
+                    move = 11;
+                else
+                    move = GetRunnerMoveIdForFielder();
+            } else {
+                int past = movement.Unk8035E318() + 2;
+                if (mRunnerAI->IsStealInProgress(runner) || command->mBase >= past ||
+                    command->mBase == 3)
+                    move = ChooseSlide(command, margin);
+            }
+        }
+    }
+    command->mUnk24 = move;
+}
+
+// Picks the base for a runner who is caught between two: the one with no other runner bound for it,
+// the one they are nearly at, or the one further from the fielder with the ball. How much time they
+// have to spare goes to the command.
+void cRunnerAIPrivate::ChooseCloserBase(cPlayer* runner, cRunnerCommand* command) {
+    const float close = 57600.0f;
+    cPlayerPart58C& movement = *runner;
+    cBallActor* ball = mScene->mBall;
+    int from = movement.mTargetBase;
+    int bound = movement.mInt30;
+    int to = from + 1;
+    cPlayer* holder = ball->mAttachedPlayer;
+    bool toFree = FindRunnerForBase(runner->mSlot, to, 9) == 0;
+    bool fromFree = FindRunnerForBase(runner->mSlot, from, 9) == 0;
+    if (!toFree && fromFree) {
+        command->mBase = from;
+        return;
+    }
+    if (toFree && !fromFree) {
+        command->mBase = to;
+        return;
+    }
+    if (!holder)
+        holder = (cPlayer*)ball->mUnk374;
+
+    float margin;
+    float fromDistance = DistanceSquaredToBase(runner, from);
+    float toDistance = DistanceSquaredToBase(runner, to);
+    if (fromDistance < close && bound == from) {
+        command->mBase = from;
+        margin = GetFieldingEstimate(from) - mRunnerAI->EstimateRunnerTime(runner->mSlot, from);
+        command->SetSpeed(margin);
+    } else if (toDistance < close && bound == to) {
+        command->mBase = to;
+        margin = GetFieldingEstimate(to) - mRunnerAI->EstimateRunnerTime(runner->mSlot, to);
+        command->SetSpeed(margin);
+    } else {
+        if (holder) {
+            float holderFromDistance = DistanceSquaredToBase(holder, from);
+            float holderToDistance = DistanceSquaredToBase(holder, to);
+            if (toDistance < holderToDistance)
+                command->mBase = to;
+            else if (fromDistance < holderFromDistance || fromDistance < toDistance)
+                command->mBase = from;
+            else
+                command->mBase = to;
+        } else {
+            if (toDistance > fromDistance)
+                command->mBase = from;
+            else
+                command->mBase = to;
+        }
+        margin = GetFieldingEstimate(command->mBase) -
+                 mRunnerAI->EstimateRunnerTime(runner->mSlot, command->mBase);
+        command->SetSpeed(margin);
+    }
+}
+
+// Whether a position is on the grass in front of the bases: the infield alignments that play in.
+static inline bool IsInfieldIn(int alignment, int low, int high) {
+    return alignment <= high && alignment >= low;
+}
+
+// How much more time than the play gives a runner on second or third wants before running on a
+// ground ball an infielder will field, by who fields it, how many are out and the score: negative
+// to go anyway. It goes to allowance. False where the runners don't look at the fielders, and with
+// no infielder on the ball, which leaves allowance as it was. next gets -1.
+bool cRunnerAIPrivate::GetGroundBallCaution(cPlayer* runner, int base, float* allowance, int* unknown) {
+    if (!mFieldingAI->AllowsRunnerFieldingCheck() || mManager->mRunnerAI->mUnk8)
+        return false;
+
+    bool in = IsInfieldIn(mManager->mDefStrategy->GetInfieldAlignment(), 9, 14);
+    bool decided = false;
+    const float aggressive = in ? -0.5f : -1.0f;
+    const float willing = -0.4f;
+    const float careful = 0.5f;
+    const float hold = 1.1f;
+    cInGameState* game = mScene->mBackend->mGame.mState;
+    int lead = game->GetTeam(game->GetBattingSide())->GetRuns() -
+               game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
+    cBallActor* ball = mScene->mBall;
+    if (ball->mUnk38C == 1 || ball->mUnk38C == 4) {
+        COORD3 point;
+        float time;
+        cPlayer* fielder = fn_801DC1CC(mFieldingAI, &point, &time);
+        if (fielder && fielder->IsInfieldSlot()) {
+            float azimuth;
+            float elevation;
+            float speed;
+            ball->GetLaunchParameters(azimuth, elevation, speed);
+            bool toRight = azimuth < 0.5235988f;
+            int position = fielder->mSlot;
+            if (runner->mSlot == 11) {
+                if (base > 1) {
+                    bool ahead = (position == 0 && time < 0.8f) || position == 4 || position == 5;
+                    if (ahead && mOuts <= 1)
+                        *allowance = hold;
+                    else if (position == 2 || position == 3)
+                        *allowance = aggressive;
+                    else if (position == 0 && !toRight)
+                        *allowance = careful;
+                    else
+                        *allowance = willing;
+                }
+            } else if (runner->mSlot == 12) {
+                if (base == 3) {
+                    if (position == 0) {
+                        if (mOuts <= 1 && time < 0.8f)
+                            *allowance = hold;
+                        else
+                            *allowance = careful;
+                    } else if (lead <= -5 || mOuts == 2) {
+                        *allowance = aggressive;
+                    } else if (mOuts == 1) {
+                        if (position == 5 || position == 3)
+                            *allowance = aggressive;
+                        else if (position == 2 || position == 4)
+                            *allowance = willing;
+                        else *allowance = time < 0.8f ? hold : careful;
+                    } else if (position == 2 || position == 4) {
+                        *allowance = time < 0.8f ? hold : careful;
+                    } else {
+                        *allowance = willing;
+                    }
+                }
+            }
+            decided = true;
+        }
+    }
+    if (unknown)
+        *unknown = -1;
+    return decided;
+}
+
+// Works out how much of a lead over the throw the computer wants before it sends the runner to base:
+// more to stretch a hit with none or two out, when well behind, for a runner already on their way
+// back, and while a steal is on.
+inline void cRunnerAIPrivate::GetCaution(cPlayer* runner, int base, float* caution) {
+    *caution = 0.0f;
+    cPlayerPart58C& movement = *runner;
+    cBackend* backend = mScene->mBackend;
+    int bases = base - movement.Unk8035E318();
+    const float extraBase = 0.25f;
+    *caution = GetComputerAllowance(runner, base);
+    if ((mOuts == 2 || mOuts == 0) && base == 2 && bases > 1)
+        *caution += extraBase;
+    cInGameState* game = backend->mGame.mState;
+    int runs = game->GetTeam(game->GetBattingSide())->GetRuns();
+    int lead = runs - game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
+    if (mScene->mBall->mUnk38C == 1 && runner->mSlot != 9)
+        GetGroundBallCaution(runner, base, caution, 0);
+    if (lead <= -3)
+        *caution += 0.25f;
+    if ((Unk8026DB3C(runner, 0) || IsAnimationCode13To15(runner, 0)) &&
+        movement.Unk80254EA4(0) == -1 && movement.mInt3C != -1) {
+        cRunnerCommand* command = mCommands.Get(runner->mSlot);
+        if (command && command->mState != RUNASSIGNMENT_TAGUP)
+            *caution += 0.5f;
+    }
+    const float steal = 0.6f;
+    if (mSteals.HasAnyBroken() && !mSteals.IsStealInProgress(runner))
+        *caution += steal;
+}
+
+// Compares the runner's time to base with the fielders': margin is how much sooner the runner gets
+// there, less the computer's caution when careful is set. Returns whether the runner makes it.
+bool cRunnerAIPrivate::EstimatePlay(cPlayer* runner, int base, float* runTime, float* fieldTime,
+                                    float* margin, int careful) {
+    float saved = 0.0f;
+    float jump = 0.0f;
+    float caution = 0.0f;
+    bool safe = false;
+    if (careful)
+        GetCaution(runner, base, &caution);
+    *runTime = mRunnerAI->EstimateRunnerTime(runner->mSlot, base);
+    *fieldTime = GetFieldingEstimate(base);
+    *margin = (*fieldTime - caution) - (*runTime - jump - saved);
+    float needed = 0.0f;
+    if (*margin >= needed)
+        safe = true;
+    return safe;
 }
 
 // Finds the fielder a throw is going to: the one the fielding code named or, on a throw in from the
@@ -1019,6 +2277,102 @@ bool cRunnerAIPrivate::GetThrowReceiver(cPlayer** receiver) {
     return *receiver != 0;
 }
 
+// Whether the runner is standing off the base in a lead.
+static inline bool IsLeadingOff(cPlayer* runner) {
+    return runner && (IsAnimationCode16To19(runner, 0) || IsAnimationCode3_4_7Or16(runner, 0));
+}
+
+// Decides where a runner goes with a ball on the ground: the base worth the most to them, unless
+// they had better hold. They hold while a steal behind them draws a throw, and freeze off the base
+// until a grounder is through or a pitch in the dirt has got away.
+void cRunnerAIPrivate::ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* command) {
+    cRunnerBaseOptions options(this, runner, command);
+    options.ExcludeOccupiedBases();
+    options.ApplyBaseSnapshot();
+    options.ApplyThrowReceiver();
+    if (!options.ApplyUserMove())
+        options.ChooseBestOption(command, &mRunAttrib);
+
+    if (mManager->mUnk3A4->mUnk28C.Unk801D02E0() && runner->IsStaying()) {
+        cBallActor* ball = mScene->mBall;
+        if (command->mUnk1C > 0.35f && ball->mUnk38C == 1)
+#line 3023
+            command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
+    } else if (Abs(mUnk4C0 - mScene->mFrameCount * (1.0f / 60.0f)) < 2.0f / 60.0f &&
+               FindRunnerForBase(runner->mSlot, runner->mTargetBase + 1)) {
+#line 3028
+        command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
+    } else if (mSteals.HasAnyBroken() && command->mUnk1C > 0.1f) {
+        bool leading = IsLeadingOff(runner);
+        if (runner == mScene->mPlayers[12] && leading && !mSteals.IsStealInProgress(runner)) {
+            cPlayer* catcher = mScene->mPlayers[1];
+            cBallActor* ball = mScene->mBall;
+            if (catcher && catcher->GetAction5Data()) {
+                cPlayer* receiver = catcher->GetAction5Data()->mReceiver;
+                if (receiver && (receiver->mSlot == 5 || receiver->mSlot == 3))
+#line 3046
+                    command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
+            } else if (ball->mUnk38C == 3 && ball->mUnk378 == catcher) {
+                cPlayer* receiver = (cPlayer*)ball->mUnk374;
+                if (receiver && (receiver->mSlot == 5 || receiver->mSlot == 3))
+#line 3054
+                    command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
+            } else if (catcher == ball->mAttachedPlayer &&
+                       GroundDistanceSquared(catcher->GetPosition(), GetBasePosition(3)) < 32400.0f) {
+#line 3061
+                command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
+            }
+        }
+    }
+
+    COORD3 point;
+    float time;
+    cBallActor* ball = mScene->mBall;
+    bool freeze = false;
+    bool passed = false;
+    cPlayer* fielder = fn_801DC1CC(mManager->mFielderAI, &point, &time);
+    GetBallFieldingPoint(&point);
+    bool close = FlatLength(Subtract(point, runner->GetPosition())) < 120.0f;
+    if (IsAnimationCode16To19(runner, 0) && runner->GetInt30() == runner->Unk8035E318()) {
+        cPlayerPart58C& movement = *runner;
+        float distance;
+        if (fielder)
+            distance = Sqrt(FlatLengthSquared(Subtract(ball->mPosition, fielder->mPosition)));
+        else
+            distance = 57600.0f;
+        freeze = false;
+        if (!close && movement.GetTargetBase() <= movement.Unk8035E318() && ball->mFlightTime < 2.0f &&
+            !ball->mAttachedPlayer && runner->mSlot != 9 && command->mBase == movement.GetTargetBase())
+            freeze = ball->mUnk38C == 1;
+        freeze = freeze &&
+                 (!fielder || (fielder->IsInfieldSlot() && command->mUnk18 > 0.2f) ||
+                  (fielder->IsOutfieldSlot() && command->mUnk18 > 1.0f));
+        passed = false;
+        if (ball->mUnk38C == 2 && (!fielder || time > 2.0f))
+            passed = true;
+        passed = passed || (ball->mUnk390 == 2 && ball->mFlightTime < 2.0f && fielder &&
+                            fielder->mSlot == 1 && distance > 180.0f);
+        if (!passed && mManager->mUmpireAI->HasPitchBounced()) {
+            float wait = distance > 36.0f ? 2.3f : 1.5f;
+            if (mScene->mFrameCount * (1.0f / 60.0f) - ball->mUnk418 < wait)
+                passed = true;
+        }
+    }
+
+    if (freeze || passed) {
+#line 3102
+        command->SetState(RUNASSIGNMENT_LINEDRIVE, __FILE__, __LINE__);
+        mRunnerTable.Add(runner->mSlot, RUNREASON_TIMEBASED,
+                         mScene->mFrameCount * (1.0f / 60.0f), command->mBase);
+    } else if (command->GetBase() != runner->Unk80254EA4(0)) {
+        mRunnerTable.Add(runner->mSlot, RUNREASON_TIMEBASED,
+                         mScene->mFrameCount * (1.0f / 60.0f), command->mBase);
+    } else {
+        mRunnerTable.Add(runner->mSlot, RUNREASON_FORCE,
+                         mScene->mFrameCount * (1.0f / 60.0f), command->mBase);
+    }
+}
+
 // Decides where a runner goes on a ball in play: back to tag up, to the base they are forced to, to
 // the one the user picked, or wherever the timing of the play allows.
 void cRunnerAIPrivate::UpdateTagUp(cPlayer* runner, cRunnerCommand* command) {
@@ -1037,7 +2391,7 @@ void cRunnerAIPrivate::UpdateTagUp(cPlayer* runner, cRunnerCommand* command) {
         if (!IsFielderNearBase(base, &fielder, 57600.0f))
             fieldTime += 1.0f;
         float margin = fieldTime - runTime;
-        fn_8025FDA4(this, command, margin);
+        ChooseArrival(command, margin);
         mRunnerTable.Add(runner->mSlot, RUNREASON_TAGUP,
                          mScene->mFrameCount * (1.0f / 60.0f), command->mBase);
         return;
@@ -1056,7 +2410,7 @@ void cRunnerAIPrivate::UpdateTagUp(cPlayer* runner, cRunnerCommand* command) {
             command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
             command->mBase = movement.mTargetBase;
         } else {
-            fn_8026112C(this, runner, command);
+            ChooseGroundBallBase(runner, command);
         }
     } else {
         if (mBaseCache.GetBase(runner) != -1)
@@ -1091,12 +2445,12 @@ bool cRunnerAIPrivate::IsRunnerExcludedFromBaseSearch(cPlayer* runner) {
 
 // Runs the runners between pitches: a user retreat first, then the lead controls, a steal and the
 // moves already asked for. A runner who sets off starts the live play.
-void cRunnerAIPrivate::UpdateLeadOff(cPlayer* runner, cRunnerCommand* command, int unknown) {
+void cRunnerAIPrivate::UpdateLeadOff(cPlayer* runner, cRunnerCommand* command, int* changed) {
     if (!StartUserRetreat(command)) {
         SelectRunnerFromInset();
-        fn_8025D738(this, RUNPHASE_PICKOFF);
+        SteerSelectedRunner(RUNPHASE_PICKOFF);
         SteerLeads(runner);
-        fn_8025D4A4(this, RUNPHASE_PICKOFF);
+        SteerAllRunners(RUNPHASE_PICKOFF);
         int base = mBaseCache.GetBase(runner);
         if (mBaseCache.GetUnk10(runner->mSlot) == 1) {
 #line 3898
@@ -1106,7 +2460,7 @@ void cRunnerAIPrivate::UpdateLeadOff(cPlayer* runner, cRunnerCommand* command, i
         } else {
             command->mBase = base;
         }
-        fn_8025F474(this, runner, command, unknown);
+        FinishCommand(runner, command, changed);
         if (command->GetState() == RUNASSIGNMENT_ADVANCE ||
             command->GetState() == RUNASSIGNMENT_RETREAT)
             SetPhase(RUNPHASE_BALLINPLAY);
@@ -1130,7 +2484,7 @@ void cRunnerAIPrivate::UpdateBatterBases() {
         float fieldTime = 0.0f;
         float runTime = 0.0f;
         float margin = 0.0f;
-        fn_80260D80(this, batter, base, &runTime, &fieldTime, &margin, 0);
+        EstimatePlay(batter, base, &runTime, &fieldTime, &margin, 0);
         if (margin > 0.5f)
             lastSafe = base;
         if (margin <= -GetTryAllowance() - margins[base])
@@ -1141,9 +2495,68 @@ void cRunnerAIPrivate::UpdateBatterBases() {
     mManager->mUnk3A4->mUnkE0.mUnk28 = lastSafe;
 }
 
+// Keeps two runners between the same bases from running into each other. One who comes at or past the
+// runner ahead goes back to their base; otherwise whichever is still free to slow down is held just
+// under the other's speed.
+void cRunnerAIPrivate::KeepRunnersApart(cRunnerCommands* commands, int phase) {
+    float touching = 0.1f;
+    float close = 0.3f;
+    if (phase == RUNPHASE_ENDPLAY)
+        touching = 0.2f;
+    cPlayer* runner = mRunnerAI->GetLeadingRunnerBySlot();
+    if (mRunnerCount > 1) {
+        while (runner) {
+            float behindProgress;
+            float progress;
+            int current;
+            int next;
+            int behindCurrent;
+            int behindNext;
+            mRunnerAI->GetBaseProgress(runner->mSlot, &progress, &current, &next);
+            cPlayer* behind = mRunnerAI->GetRunnerBehind(runner, 0);
+            while (behind) {
+                mRunnerAI->GetBaseProgress(behind->mSlot, &behindProgress, &behindCurrent,
+                                           &behindNext);
+                if (behindCurrent == current && behindNext == next) {
+                    bool isTouching = Abs(behindProgress - progress) < touching;
+                    bool isClose = Abs(behindProgress - progress) < close;
+                    COORD3 heading = runner->GetHeadingVector();
+                    COORD3 behindHeading = behind->GetHeadingVector();
+                    bool facing = DotProduct(heading, behindHeading) <= 0.0f;
+                    cPlayerPart58C& movement = *runner;
+                    cPlayerPart58C& behindMovement = *behind;
+                    bool passing = movement.mInt30 <= behindMovement.mInt30;
+                    if (isClose && (facing || passing)) {
+                        if (behindMovement.mInt30 >= behindMovement.mTargetBase)
+                            commands->Get(behind->mSlot)->mBase = behindMovement.mTargetBase;
+                    } else if (isTouching) {
+                        float ratio = 0.0f;
+                        float scale = 1.0f;
+                        if (movement.mFlag04_3 || behindMovement.mFlag04_3)
+                            scale = 0.9f;
+                        runner->Unk80242E28(scale);
+                        behind->Unk80242E28(scale);
+                        if (behindMovement.mInt30 == behindMovement.mTargetBase) {
+                            ratio = behind->Unk80249070() / runner->Unk80249070() - 0.02f;
+                            runner->Unk80242E28(behind->mFloat8EC * ratio);
+                        } else {
+                            ratio = runner->Unk80249070() / behind->Unk80249070() - 0.02f;
+                            behind->Unk80242E28(runner->mFloat8EC * ratio);
+                        }
+                    }
+                }
+                behind = mRunnerAI->GetRunnerBehind(behind, 0);
+                behindCurrent = current;
+                behindNext = next;
+            }
+            runner = mRunnerAI->GetRunnerBehind(runner, 0);
+        }
+    }
+}
+
 // Once every runner has reacted, turns back any runner bound past the one ahead of them, then
 // carries out the commands.
-void cRunnerAIPrivate::UpdateFollowingRunners(cRunnerCommands* commands, int unknown, int unknown2) {
+void cRunnerAIPrivate::UpdateFollowingRunners(cRunnerCommands* commands, int* changed, int phase) {
     if (!mRunAttrib.AnyDelayLeft()) {
         for (int i = 0; i < mRunnerCount; ++i) {
             cPlayer* runner = mRunners[i];
@@ -1160,14 +2573,14 @@ void cRunnerAIPrivate::UpdateFollowingRunners(cRunnerCommands* commands, int unk
                                 mBaseCache.SetBase(runner, base);
                                 cRunnerCommand* command = commands->Get(runner->mSlot);
                                 command->mBase = movement.mInt30;
-                                fn_8025F474(this, runner, command, unknown);
+                                FinishCommand(runner, command, changed);
                             }
                         }
                     }
                 }
             }
         }
-        fn_80264378(this, commands, unknown2);
+        KeepRunnersApart(commands, phase);
     }
 }
 
@@ -1228,6 +2641,365 @@ void cRunnerAIPrivate::UpdateSelectedRunner() {
     }
 }
 
+// Whether the runner's first action is a move that has them running.
+static inline bool IsUnderWay(cPlayer* runner) {
+    return runner && runner->mActions && runner->mActions->GetGoal12() &&
+           runner->mActions->mSkip && !runner->IsStopped();
+}
+
+// Sends a runner who has a lead back to the base while the pitcher throws over.
+inline void cRunnerAIPrivate::StartLeadRetreat(cPlayer* runner, cRunnerCommand* command, int steps,
+                                               int cancelled) {
+    cPlayerPart58C& movement = *runner;
+    int base = movement.Unk8035E318();
+    int situation = Unk802665DC(base, steps, cancelled);
+    if (movement.mInt3C != mPickoffBase)
+        mBaseCache.SetBase(runner, -1);
+#line 3927
+    command->SetState(RUNASSIGNMENT_LEADOFFRETREAT, __FILE__, __LINE__);
+    command->mUnk08 = 4;
+    command->mUnk0 = 3;
+    command->mBase = movement.mTargetBase;
+    command->SetSpeed(steps);
+    command->mUnk20 = situation;
+}
+
+// Before the pitch and while it is on its way: the user or the computer sets the leads and steals,
+// and each runner is given what to do. Nothing moves once the side is out.
+inline void cRunnerAIPrivate::UpdateLeads(cRunnerCommands* commands, int phase) {
+    if (mRunnerCount == 0)
+        return;
+    if (mScene->mBackend->mGame.mState->GetOuts() == 3) {
+        MEM_copy(commands->mRecords, mCommands.mRecords, sizeof(commands->mRecords));
+        return;
+    }
+    cPlayer* runner;
+    cRunnerCommand* command;
+    for (int i = 0; i < mRunnerCount; ++i) {
+        runner = mRunners[i];
+        if (runner) {
+            command = commands->Get(runner->mSlot);
+            command->mRunner = runner;
+            command->mUnk0 = phase;
+        }
+    }
+    if (mScene->GetControllerSlot(3) != -1)
+        UpdateUserControl(phase, commands);
+    else
+        ApplyStealStrategy();
+    for (int i = 0; i < mRunnerCount; ++i) {
+        runner = mRunners[i];
+        command = commands->Get(runner->mSlot);
+        if (command->mState != RUNASSIGNMENT_USERSTOP) {
+            if (phase == RUNPHASE_PREPITCH) {
+#line 1936
+                command->SetState(mRunAssignments.GetState(runner), __FILE__, __LINE__);
+                command->mBase = runner->mTargetBase;
+                SetLeadTarget(command, RUNPHASE_PREPITCH, runner->mSlot);
+            } else {
+                UpdatePitchRunner(command, phase);
+            }
+        }
+        runner->mInt30 = command->mBase;
+    }
+}
+
+// While a ball is live: each runner, the one furthest along first, is sent where they should go.
+inline void cRunnerAIPrivate::UpdateLiveBall(cRunnerCommands* commands) {
+    int settled = 1;
+    int controller = mScene->GetControllerSlot(3);
+    if (controller != -1)
+        UpdateUserControl(RUNPHASE_BALLINPLAY, commands);
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter && batter->mSlot == 9 && batter->mTargetBase < 0 &&
+        mRunnerAI->ShouldBoostBatterRunner() && !batter->mIntB70) {
+        batter->RefreshRunRates();
+        batter->mIntB70 = 1;
+    }
+    for (int i = mRunnerCount - 1; i >= 0; --i) {
+        cPlayer* runner = mRunners[i];
+        cRunnerCommand* command = commands->Get(runner->mSlot);
+        command->mRunner = runner;
+        command->mUnk0 = RUNPHASE_BALLINPLAY;
+        if (StartRequestedAdvance(runner, command)) {
+            settled = 0;
+        } else {
+            float delay = 0.0f;
+            if (mManager->mFielderAI->HasBothLivePlayFlags())
+                delay = mRunAttrib.GetValue(0, runner, -1);
+            runner->mFloat614 = -delay;
+            if (delay > 0.0f && !mSteals.IsStealInProgress(runner)) {
+                if (!StartUserRetreat(command)) {
+#line 4217
+                    command->SetState(RUNASSIGNMENT_LEADOFFSTATIONARY, __FILE__, __LINE__);
+                    cPlayerPart58C& movement = *runner;
+                    command->mBase = movement.mTargetBase;
+                    if (movement.mFloat08 == 0.0f)
+                        settled = 0;
+                }
+            } else if (runner->HasNoController() && IsAnimationCode14Or19(runner, 0) &&
+                       runner->mInt3C == -1) {
+                *commands->Get(runner->mSlot) = *mCommands.Get(runner->mSlot);
+                settled = 0;
+            } else if (runner->mSlot == 9) {
+                RunLiveBall(command, &settled);
+            } else {
+                RunLiveBall(command, &settled);
+            }
+        }
+    }
+    if (controller != -1)
+        UpdateFollowingRunners(commands, &settled, RUNPHASE_BALLINPLAY);
+    else
+        KeepRunnersApart(commands, RUNPHASE_BALLINPLAY);
+    UpdateRunnerPlayFlag(this, settled);
+    mRunAttrib.Update();
+}
+
+// Whether the runner is playing the animation 0x53CFCF84.
+static inline bool IsInPose(cPlayer* runner) {
+    return ((cPlayerNode618*)runner->mNodes618[0])->mKindId == 0x53CFCF84;
+}
+
+// After a foul ball: a second later the runners walk back to their bases, and the play ends once
+// they are all there. One who has strayed is put down for the base their slot stands for.
+inline void cRunnerAIPrivate::UpdateFoulBall(cRunnerCommands* commands) {
+    mEndPitchDelay.Update();
+    int settled = 1;
+    int strayed = 0;
+    if (mEndPitchDelay.IsDone()) {
+        for (int slot = 9; slot <= 12; ++slot) {
+            cPlayer* runner = mScene->GetPlayer(slot);
+            if (runner) {
+                cPlayerPart58C& movement = *runner;
+                if (!movement.mFlag04_2 && !runner->mModelNoPose) {
+                    float reach = 7056.0f;
+                    if (IsAnimationCode13To15(runner, 0))
+                        reach = 57600.0f;
+                    float distance;
+                    int nearest = runner->GetNearestBase(&distance);
+                    int base = movement.Unk8035E318();
+                    if (base == -1 && runner->mSlot == 9)
+                        base = 3;
+                    if (base == 2 && DistanceSquaredToBase(runner, 2) > 921600.0f) {
+                        strayed = 1;
+                        movement.SetTargetBase(movement.Unk8035E318(), 0);
+                        movement.mInt44 = 0;
+                        break;
+                    }
+                    if (DistanceSquaredToBase(runner, nearest) < reach && nearest != base) {
+                        strayed = 1;
+                        movement.SetTargetBase(movement.Unk8035E318(), 0);
+                        movement.mInt44 = 0;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if (!mEndPitchDelay.IsDone() || strayed) {
+        for (int slot = 9; slot <= 12; ++slot) {
+            cPlayer* runner = mScene->GetPlayer(slot);
+            cRunnerCommand* command = commands->Get(slot);
+            command->Clear(runner, __FILE__, __LINE__);
+            command->mUnk0 = RUNPHASE_FOULBALL;
+            if (runner) {
+                if (IsInPose(runner)) {
+                    settled = 0;
+                } else {
+                    cPlayerPart58C& movement = *runner;
+                    if (!movement.mFlag04_2 && !runner->mModelNoPose) {
+#line 4572
+                        command->SetState(RUNASSIGNMENT_FOULBALL, __FILE__, __LINE__);
+                        command->mUnk08 = 1;
+                        movement.mInt30 = movement.Unk8035E318();
+                        command->mBase = movement.Unk8035E318();
+                        movement.SetTargetBase(movement.Unk8035E318(), 0);
+                        float reach = 1296.0f;
+                        float distance = 0.0f;
+                        if (runner->mSlot == 9) {
+                            reach = 9216.0f;
+                            distance = DistanceSquaredToBase(runner, 3);
+                        } else {
+                            distance = DistanceSquaredToBase(runner, movement.Unk8035E318());
+                        }
+                        if (distance > reach)
+                            settled = 0;
+                    }
+                }
+            }
+        }
+        if (strayed)
+            settled = 0;
+    } else {
+        settled = 1;
+    }
+    if (settled) {
+        SetPhase(RUNPHASE_ENDPLAY);
+        cPlayer* batter = mScene->mPlayers[9];
+        if (batter)
+            batter->mInt30 = -1;
+    }
+    mRunnerAI->SetRunFlag(settled);
+}
+
+// After a pitch nobody hit, or once a play is over: the runners go back to the bases they hold.
+inline void cRunnerAIPrivate::UpdateReturn(cRunnerCommands* commands, int phase) {
+    int settled = 1;
+    if (mScene->mUnk700->mUmpireAI->GetPlayEndCode() != 5) {
+        for (int i = 0; i < mRunnerCount; ++i) {
+            cPlayer* runner = mRunners[i];
+            if (runner) {
+                cRunnerCommand* command = commands->Get(runner->mSlot);
+                command->mRunner = runner;
+                command->mUnk0 = phase;
+                if (StartRequestedAdvance(runner, command)) {
+                    settled = 0;
+                } else {
+                    cPlayerPart58C& movement = *runner;
+                    if (movement.mTargetBase != 3) {
+                        movement.mInt30 = movement.mTargetBase;
+                        command->mBase = movement.mTargetBase;
+                        if (phase == RUNPHASE_ENDPITCH) {
+                            FinishLead(runner);
+                            if (mUnk450[runner->mSlot - 9])
+#line 4480
+                                command->SetState(RUNASSIGNMENT_LEADOFFINITIAL, __FILE__, __LINE__);
+                            else
+#line 4482
+                                command->SetState(RUNASSIGNMENT_LEADOFFENDPITCH, __FILE__, __LINE__);
+                            SetLeadTarget(command, phase, runner->mSlot);
+                            command->mUnk08 = 1;
+                        } else {
+                            if (DistanceSquaredToBase(runner, movement.mInt30) > 291600.0f)
+                                settled = 0;
+#line 4492
+                            command->SetState(RUNASSIGNMENT_RETREAT, __FILE__, __LINE__);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    KeepRunnersApart(commands, phase);
+    mRunnerAI->SetRunFlag(settled);
+}
+
+// During a pickoff throw: the runner it is for gets back to the base or, once under way, goes on as
+// with a live ball, and the others decide for themselves.
+inline void cRunnerAIPrivate::UpdatePickoff(cRunnerCommands* commands) {
+    int settled = 1;
+    cPlayer* runner;
+    cRunnerCommand* command;
+    int i;
+    mPickoffDelay.Update();
+    mPickoffDelay.Update();
+    if (mPickoffDelay.IsDone()) {
+        for (i = 0; i < mRunnerCount; ++i) {
+            runner = mRunners[i];
+            command = commands->Get(runner->mSlot);
+            command->Clear(runner, __FILE__, __LINE__);
+            command->mUnk0 = RUNPHASE_PICKOFF;
+            command->mRunner = runner;
+        }
+        int controller = mScene->GetControllerSlot(3);
+        if (controller != -1) {
+            for (i = 0; i < mRunnerCount; ++i) {
+                runner = mRunners[i];
+                if (mPickoffBase != runner->mTargetBase) {
+                    UpdateUserControl(RUNPHASE_PICKOFF, commands);
+                    break;
+                }
+            }
+        }
+        AfterRunnerEventUpdate(commands);
+        for (i = 0; i < mRunnerCount; ++i) {
+            runner = mRunners[i];
+            cPlayerPart58C& movement = *runner;
+            command = commands->Get(runner->mSlot);
+            command->mRunner = runner;
+            if (mPickoffBase == movement.Unk8035E318()) {
+                if (IsUnderWay(runner)) {
+                    RunLiveBall(command, &settled);
+                    SetPhase(RUNPHASE_BALLINPLAY);
+                } else {
+                    if (controller != -1) {
+                        if (mScene->mBackend->mSettings &&
+                            !mScene->mBackend->mSettings->mUnk10)
+                            UpdateLeadOff(runner, command, &settled);
+                        else
+                            StartLeadRetreat(runner, command,
+                                             mRunAssignments.GetLeadSteps(runner),
+                                             mRunAssignments.mUnk0);
+                    } else {
+                        StartLeadRetreat(runner, command, mRunAssignments.GetLeadSteps(runner),
+                                         mRunAssignments.mUnk0);
+                    }
+                    if (runner->mFloat08 == 0.0f)
+                        settled = 0;
+                }
+            } else {
+                RunLiveBall(command, &settled);
+                if (command->mState == RUNASSIGNMENT_RETREAT &&
+                    mCommands.Get(runner->mSlot)->mState == RUNASSIGNMENT_LEADOFFINITIAL) {
+#line 4034
+                    command->SetState(RUNASSIGNMENT_LEADOFFRETREAT, __FILE__, __LINE__);
+                    command->mUnk20 = 1;
+                    command->SetSpeed(-1.0f);
+                }
+            }
+        }
+    } else {
+        settled = 0;
+    }
+    if (mScene->GetControllerSlot(3) != -1)
+        UpdateFollowingRunners(commands, &settled, RUNPHASE_PICKOFF);
+    else
+        KeepRunnersApart(commands, RUNPHASE_PICKOFF);
+    UpdateRunnerPlayFlag(this, settled);
+}
+
+// The runners' part of a frame: gives each one what to do for the phase the play is in, then puts
+// the new commands into effect.
+void cRunnerAIPrivate::Update() {
+    ClearFieldingEstimates();
+    UpdateSelectedRunner();
+    PruneRunnerList();
+    cRunnerCommands commands;
+    commands.Reset(this);
+    switch (mPhase) {
+    case RUNPHASE_STARTPLAY:
+        SetPhase(RUNPHASE_PREPITCH);
+        break;
+    case RUNPHASE_PREPITCH:
+    case RUNPHASE_WINDUP:
+    case RUNPHASE_PITCHINAIR:
+        UpdateLeads(&commands, mPhase);
+        break;
+    case RUNPHASE_BALLINPLAY:
+        UpdateLiveBall(&commands);
+        break;
+    case RUNPHASE_FOULBALL:
+        UpdateFoulBall(&commands);
+        break;
+    case RUNPHASE_ENDPITCH:
+    case RUNPHASE_ENDPLAY:
+        UpdateReturn(&commands, mPhase);
+        break;
+    case RUNPHASE_PICKOFF:
+        UpdatePickoff(&commands);
+        break;
+    case RUNPHASE_NONE:
+    case RUNPHASE_COUNT:
+        break;
+    }
+    Unk80265878(&commands);
+    NotifyCommandChanges(&commands);
+    mCommands.Accept(&commands);
+    ClearUnk4C4();
+    FinishRunnerAssignmentUpdate();
+}
+
 // Runs the private scene-update hook during the manager's update.
 void cRunnerAIPrivate::Unk80265858() {
     Unk80265EA4();
@@ -1276,6 +3048,60 @@ void cRunnerAIPrivate::StartCommandAction(cRunnerCommand* command, cPlayer* runn
     }
 }
 
+// Gives every runner in play the action their command calls for. A runner left standing off a base
+// they are close to is sent back to it first.
+void cRunnerAIPrivate::Unk80265A80() {
+    Unk8026587C();
+    for (int i = 0; i < mRunnerCount; ++i) {
+        cPlayer* runner = mRunners[i];
+        if (runner->mModelNoPose)
+            continue;
+        cRunnerCommand* command = mCommands.Get(runner->mSlot);
+        if (command->mState == RUNASSIGNMENT_USERSTOP) {
+            cPlayerPart58C& movement = *runner;
+            if (movement.mInt3C != -1)
+                movement.mInt30 = movement.mInt3C;
+        }
+        if (command->mAction && runner->mActions && runner->GetFirstAction()->GetStand() &&
+            IsAnimationCode3_4_7Or16(runner, 0)) {
+            cPlayerPart58C& movement = *runner;
+            if (movement.mTargetBase > -1) {
+                if (command->GetState() == RUNASSIGNMENT_ADVANCE ||
+                    command->GetState() == RUNASSIGNMENT_RETREAT) {
+                    float distance = DistanceSquaredToBase(runner, command->mBase);
+                    if (distance < 32400.0f && movement.mInt5B4 != 17) {
+                        float close = 2.0f;
+                        if ((movement.mInt3C == -1 ||
+                             (distance > (close * 12.0f) * (close * 12.0f) &&
+                              movement.mFloat08 != 0.0f)) &&
+                            !IsAnimationCode14Or19(runner, 0)) {
+#line 4931
+                            command->SetState(RUNASSIGNMENT_RETREAT, __FILE__, __LINE__);
+                            command->mBase = movement.mTargetBase;
+                            command->SetTarget(GetBasePosition(movement.mTargetBase));
+                            command->mAction = 0;
+                            command->mUnk20 = 6;
+                            command->mUnk24 = 20;
+                        }
+                    }
+                }
+                if ((command->GetUnk20() == 3 || command->GetUnk20() == 2) &&
+                    movement.mInt3C != -1) {
+                    command->mUnk20 = 6;
+                    mCommands.Get(runner->mSlot)->mUnk20 = 6;
+                }
+            }
+        }
+        bool ready = !(IsAnimationCode13To15(runner, 0) &&
+                       command->mState != RUNASSIGNMENT_TELEPORT &&
+                       command->mState != RUNASSIGNMENT_LEADOFFINITIAL &&
+                       command->mState != RUNASSIGNMENT_FOULBALL && runner->mInt3C == -1);
+        if (!command->mAction && ready)
+            StartCommandAction(command, runner);
+    }
+    UpdateBallWatch();
+}
+
 // Clears the runner's command and places them at the base for their field slot.
 void cRunnerAIPrivate::RestoreRunnerToBase(cPlayer* runner) {
     mCommands.Clear(runner->mSlot);
@@ -1310,6 +3136,62 @@ void cRunnerAIPrivate::NotifyPossiblePlayRestart() {
 
 // The scene-update notification has no private runner-side work.
 void cRunnerAIPrivate::Unk80265EA4() {}
+
+// How much time a runner will give up to take the next base, in seconds: more against a weak arm a
+// long way from the base, more with each out (nextOut counts the out about to be made), and more for
+// a good base runner. A throw on its way counts for less as it gets closer. Nothing when the ball
+// isn't an outfielder's. A team that trails by two or more in its last inning takes no chances.
+float cRunnerAIPrivate::GetRiskAllowance(cPlayer* runner, int base, int nextOut) {
+    cBallActor* ball = mScene->mBall;
+    float closeness = 0.0f;
+    float arm = 0.0f;
+    cPlayer* fielder;
+    if (ball->mUnk38C == 3)
+        fielder = ball->mUnk378;
+    else
+        fielder = GetSelectedFielder(0, 0);
+    if (fielder && !fielder->IsOutfieldSlot())
+        fielder = 0;
+    if (fielder) {
+        COORD3 from;
+        if (ball->mUnk38C == 3 || mScene->mBall->mAttachedPlayer == fielder)
+            from = fielder->mPosition;
+        else
+            GetBallFieldingPoint(&from);
+        float distance = Sqrt(FlatLengthSquared(Subtract(from, GetBasePosition(base))));
+        float high = 3000.0f;
+        float low = 2100.0f;
+        closeness = ClampFraction(GetFraction(low, distance, high));
+        arm = fielder->mThrowAccuracy;
+    }
+
+    int outs = mScene->mBackend->mGame.mState->mState.mOuts;
+    if (nextOut)
+        ++outs;
+    float weak = 1.5f;
+    float strong = 0.5f;
+    float armScale = InterpolateSceneValue(weak, arm, strong);
+    const float outScales[3] = { 0.8f, 1.4f, 2.0f };
+    cDefSubstitutionMgr* substitution = mManager->mDefSubstitution;
+    if (substitution->IsAtOrBelowLimit(substitution->GetScheduledInningsRemaining(), 0) &&
+        fn_801B5FC4(substitution, 3) < -1)
+        outs = 0;
+    float allowance = closeness * armScale;
+    allowance *= outScales[outs];
+    if (ball->mUnk38C == 3 && allowance > 0.0f) {
+        float left = (ball->mUnk37C - ball->mFlightTime) / ball->mUnk37C;
+        allowance *= left;
+    }
+    if (runner) {
+        float scale = 1.0f;
+        float skill = runner->GetNormalized(PLAYERATTRIB_SPEED);
+        float slow = 0.4f;
+        float fast = 1.0f;
+        scale = InterpolateSceneValue(slow, skill, fast);
+        allowance *= scale;
+    }
+    return allowance;
+}
 
 // Extra time the computer allows for the batter-runner or the runner from first to get to base: more
 // the slower they are and the further the base is. None for a user's runner.
@@ -1508,6 +3390,73 @@ bool cRunnerFieldContext::IsCodeSixBallInPlay() {
     return ball && ball->mPoseState == 3 && ball->mUnk38C == 1;
 }
 
+// The time a fielder needs, once they have the batted ball, to get rid of it: longest off the ground
+// or the wall, and a little when they come to the ball with their back to the base.
+float cRunnerFieldContext::GetReleaseTime(int base) {
+    COORD3 basePosition = GetBasePosition(base);
+    COORD3 point;
+    GetBallFieldingPoint(&point);
+    float distance = FlatLengthSquared(Subtract(GetBasePosition(base), point));
+    float time = 0.0f;
+    if (!mBall->mAttachedPlayer && mBall->mUnk38C == 1) {
+        cPlayer* fielder = mFielder->GetSelectedFielder();
+        cPlayerAction* action;
+        if (fielder && (action = fielder->mActions) != 0) {
+            int animation = 0;
+            while (action && !action->GetCatch() && !action->GetPickup())
+                action = action->mNext;
+            if (action) {
+                cCatchGoal* catching = action->GetCatch();
+                if (catching) {
+                    animation = catching->GetAnimation();
+                } else {
+                    cUserPickupBallGoal* pickup = action->GetPickup();
+                    if (pickup)
+                        animation = pickup->GetUnk48() == 12 ? 14 : 10;
+                }
+            }
+            if (animation == 0 && point.y > 96.0f)
+                animation = 14;
+            switch (animation) {
+            case 9:
+            case 11: {
+                COORD3 toFielder;
+                COORD3 toBase;
+                toFielder = Normalize(Subtract(fielder->mPosition, point));
+                toBase = Normalize(Subtract(basePosition, point));
+                float facing = DotProduct(toFielder, toBase);
+                if (facing > 0.0f) {
+                    time = 0.45f;
+                    if (distance > 518400.0f)
+                        time = 0.2f;
+                }
+                break;
+            }
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+                time = 1.5f;
+                break;
+            case 10:
+                time = 0.5f;
+                break;
+            case 14:
+                time = 1.5f;
+                break;
+            default:
+                time = 0.0f;
+                break;
+            }
+        }
+    }
+    return time;
+}
+
 // Invalidates each base's estimate and restores the default when fielding checks are disabled.
 void cRunnerFieldContext::ClearFieldingEstimates() {
     mCatch.Clear();
@@ -1569,6 +3518,59 @@ float cRunnerFieldContext::EstimateBallTravelTime(cPlayer* runner) {
     float time = speed > 0.0f ? distance / speed : 0.0f;
     float allowance = 1.0f;
     return time + allowance;
+}
+
+// Works out when the fielders can have the ball at base: the sooner of two throws, less any time a
+// computer fielder gains by getting to the ball early, or the throw already on its way there.
+float cRunnerFieldContext::ComputeFieldingEstimate(int base) {
+    float first = 0.0f;
+    float second = 0.0f;
+    if (mFielder) {
+        mFielder->EstimateFieldingTimesAtBase(base, &first, &second, -1);
+        float extra = GetReleaseTime(base);
+        if (!mFielder->Unk801DC13C())
+            extra += 3.0f;
+        first += extra;
+        second += extra;
+        if (!mCatch.mReady)
+            UpdateFieldingEstimateContext();
+        if (mCatch.mUnk18 && mCatch.mFielder) {
+            mFielder->EstimateFieldingTimesAtBase(base, &first, &second, mCatch.mFielder->mInt460);
+            first += extra;
+            second += extra;
+        }
+    }
+
+    float estimate = second > first ? first : second;
+    if (!mScene->IsControllerAssigned(4, -1)) {
+        cPlayer* fielder = mFielder->GetSelectedFielder();
+        if (mCatch.mUnk18 && mCatch.mFielder)
+            fielder = mCatch.mFielder;
+        if (fielder) {
+            COORD3 point;
+            float time;
+            mFielder->GetPredictedBallControl(&point, &time, 1);
+            if (time >= 0.0f) {
+                float reach = GetScaledRunnerSpeed(fielder, time);
+                float distance = Sqrt(GroundDistanceSquared(point, fielder->mPosition));
+                float ready = mFielder->GetCachedUnk7B8();
+                if (reach > distance && ready > time)
+                    estimate -= mFielder->GetCachedUnk7B8() - time;
+            }
+        }
+    }
+
+    if (base != 3) {
+        cPlayer* receiver = 0;
+        if (mOwner->GetThrowReceiver(&receiver)) {
+            float time = mOwner->EstimateBallTravelTime(receiver);
+            time += fn_80189D88(mBall, receiver, receiver->GetPosition(), GetBasePosition(base),
+                                1320.0f);
+            if (time < estimate)
+                estimate = time;
+        }
+    }
+    return estimate;
 }
 
 // Works out where the ball will be fielded: where the fielder on it can catch it, or where it comes
@@ -1679,8 +3681,37 @@ bool cRunnerFieldContext::HasRunnerPastSlotBase() {
 }
 
 // Tests whether the ball's horizontal position is in range of the fielding reference point.
-bool cRunnerFieldContext::Unk8026774C(const COORD3& position, float distance) {
+bool cRunnerFieldContext::Unk8026774C(COORD3 position, float distance) {
     return GroundDistanceSquared(position, kMoundPosition) < 144.0f * distance * distance;
+}
+
+// The fielder the runners keep an eye on: the one the fielding picked, or, when a user has the field
+// and the ball is within 120 feet of the mound, whoever is nearest to it.
+cPlayer* cRunnerFieldContext::GetFielderToWatch() {
+    cPlayer* nearest = GetSelectedFielder(0, 0);
+    if (mScene->GetControllerSlot(4) != -1) {
+        const float range = 120.0f;
+        COORD3 ball = mScene->mBall->mPosition;
+        if (Unk8026774C(ball, range)) {
+            int side = mScene->mBackend->mGame.mState->mState.GetFieldingSide();
+            float best;
+            if (nearest)
+                best = FlatLengthSquared(Subtract(nearest->mPosition, ball));
+            else
+                best = 23040000.0f;
+            for (int i = 0; i <= 8; ++i) {
+                cPlayer* fielder = mScene->GetLineupPlayer(side, i);
+                if (fielder) {
+                    float distance = FlatLengthSquared(Subtract(fielder->mPosition, ball));
+                    if (distance < best) {
+                        best = distance;
+                        nearest = fielder;
+                    }
+                }
+            }
+        }
+    }
+    return nearest;
 }
 
 // Scales the runner's speed for the field estimate, using the default for a missing runner.
@@ -2026,23 +4057,61 @@ void cRunnerLeadTuning::SetDefaults() {
     mDefaults[6] = 1.08f;
 }
 
-// Reads a lead value for a runner slot and kind.
-float cRunnerLeadTuning::GetValue(int kind, int slot, unsigned int, int) {
-    return mValues[slot - 9][kind];
+// Reads how long a runner needs to a base, from the values UpdateValues keeps.
+float cRunnerLeadTuning::GetValue(int base, int slot, unsigned int, int) {
+    return mValues[slot - 9][base];
 }
 
 // Clears lead values for the next play, or refreshes a single runner's values.
 void cRunnerLeadTuning::ClearValues(int slot) {
     if (slot == -1) {
         for (int i = 0; i < 4; ++i) {
-            for (int kind = 0; kind < 4; ++kind)
-                mValues[i][kind] = 0.0f;
+            for (int base = 0; base < 4; ++base)
+                mValues[i][base] = 0.0f;
         }
     } else {
         int i = slot - 9;
-        for (int kind = 0; kind < 4; ++kind)
-            mValues[i][kind] = 0.0f;
+        for (int base = 0; base < 4; ++base)
+            mValues[i][base] = 0.0f;
         UpdateValues(slot, mOwner->mScene->GetPlayer(slot));
+    }
+}
+
+// Works out how long the runner needs to each base: the time back to the base they left and on to
+// the next one, from where they are and how fast they are already going, then a full base path more
+// for each base beyond those.
+void cRunnerLeadTuning::UpdateValues(int slot, cPlayer* runner) {
+    if (runner) {
+        int current;
+        int next;
+        mOwner->mRunnerAI->GetBasePair(runner, &current, &next);
+        int i = slot - 9;
+        int lastBase = current;
+        int nextBase = next;
+        float heading = GetHeadingTo(runner->mPosition, kBasePositions[current]);
+        int code = ((cPlayerNode618*)runner->mNodes618[0])->mAnimationCode;
+        int nearest = runner->GetNearestBase(0);
+        bool leading = false;
+        if (code == 13 || code == 14)
+            leading = true;
+        float distance = Length(Subtract(runner->mPosition, kBasePositions[current]));
+        mValues[i][lastBase] = fn_8024796C(runner, distance, 0, 4, 11, leading && nearest == current, &heading, 0, 0);
+
+        heading = GetHeadingTo(runner->mPosition, kBasePositions[next]);
+        distance = Length(Subtract(runner->mPosition, kBasePositions[next]));
+        mValues[i][nextBase] = fn_8024796C(runner, distance, 0, 4, 11, leading && nearest == next, &heading, 0, 0);
+
+        float basePath = fn_8024796C(runner, 1080.0f, 0, 4, 11, 1, 0, 0, 0);
+        int base;
+        if (current == 1 || current == 2 || runner->mInt34 != -1) {
+            int first = runner->cPlayerPart58C::Unk8035E318();
+            if (first < 0)
+                first = 0;
+            for (base = current - 1; base >= first; --base)
+                mValues[i][base] += mValues[i][base + 1] + basePath;
+        }
+        for (base = next + 1; base <= 3; ++base)
+            mValues[i][base] += mValues[i][base - 1] + basePath;
     }
 }
 
@@ -2193,6 +4262,93 @@ void cRunnerBaseOptions::ApplyThrowReceiver() {
     }
 }
 
+// Applies the user's own order for this runner, if they gave one. A new order becomes the runner's
+// command, bound for the nearest base; one already being followed only rules the other bases out.
+// Returns whether the command changed.
+bool cRunnerBaseOptions::ApplyUserMove() {
+    if (mRunner && mRunner->mScene->mUnk700->mFielderAI->AllowsRunnerFieldingCheck()) {
+        bool play = mOwner->HasRunnerPlayValue(mRunner);
+        cRunnerCommand* command = mOwner->mCommands.Get(mRunner->mSlot);
+        if (!play && command && command->mUnk20 == 2) {
+            cBallActor* ball = mRunner->mScene->mBall;
+            if (mOwner->GetBaseNearBall() == mRunner->mInt30 && ball && ball->mUnk38C == 3)
+                play = ball->mUnk37C - ball->mFlightTime < 3.0f;
+        }
+        if (play) {
+            if (command->mUnk20 == 3 ||
+                (command->mUnk20 == 2 && command->mState != RUNASSIGNMENT_LEADOFFRETREAT)) {
+                if (command->mUnk20 != 3) {
+                    *mCommand = *command;
+                    mOwner->mCommands.Clear(mRunner->mSlot);
+                    mCommand->mUnk20 = 3;
+                }
+                int base = mRunner->GetNearestBase(0);
+                float runTime = 0.0f;
+                float fieldTime = 0.0f;
+                float margin = 0.0f;
+                if (base != -1)
+                    mOwner->EstimatePlay(mRunner, base, &runTime, &fieldTime, &margin, 1);
+                mCommand->SetSpeed(margin);
+                mCommand->mBase = base;
+                mOptions[2].Change(0, 5);
+                mOptions[1].Change(0, 5);
+                return true;
+            }
+            mOptions[2].Change(0, 5);
+            if (mRunner->mInt30 < mOptions[1].mBase)
+                mOptions[1].Change(0, 5);
+        }
+    }
+    return false;
+}
+
+// Settles the base for the runner from the options left: the only one still open, or the next one
+// when they are nearly there. When neither decides it, they keep the base they are bound for unless
+// another runner has it.
+void cRunnerBaseOptions::ChooseBase(int* base) {
+    cPlayerPart58C& movement = *mRunner;
+    if (movement.mTargetBase < 0) {
+        *base = 0;
+        return;
+    }
+    int current = mOptions[0].mBase;
+    int next = mOptions[1].mBase;
+    int following = mOptions[2].mBase;
+    if (*base == -1 && !movement.mFlag04_3) {
+        if (!mOptions[0].IsEnabled() && mOptions[1].IsEnabled())
+            *base = next;
+        else if (mOptions[0].IsEnabled() && !mOptions[1].IsEnabled())
+            *base = current;
+        else if (DistanceSquaredToBase(mRunner, next) < 291600.0f && mRunner->mInt30 == next)
+            *base = next;
+    }
+    if (mRunner->mFloat08 == 0.0f) {
+        int fielderBase = mOwner->FindFielderBaseInRange(15.0f);
+        cPlayerPart58C& movement = *mRunner;
+        if (fielderBase == movement.mInt30 && *base == -1) {
+            movement.mFlag04_3 = 1;
+            mOwner->ChooseCloserBase(mRunner, mCommand);
+            *base = mCommand->mBase;
+            mOwner->ChooseArrival(mCommand, mCommand->mUnk18);
+        }
+    }
+    if (*base == -1) {
+        if (mRunner->mInt30 == -1)
+            *base = current;
+        else
+            *base = mRunner->mInt30;
+        bool currentFree = mOwner->FindRunnerForBase(mRunner->mSlot, mOptions[0].mBase) == 0;
+        bool nextFree = mOwner->FindRunnerForBase(mRunner->mSlot, mOptions[1].mBase) == 0;
+        bool followingFree = mOwner->FindRunnerForBase(mRunner->mSlot, mOptions[2].mBase) == 0;
+        if (*base == following && !followingFree && nextFree)
+            *base = next;
+        else if (*base >= next && !nextFree && currentFree)
+            *base = current;
+        else
+            mOwner->ChooseCloserBase(mRunner, mCommand);
+    }
+}
+
 // Returns the estimate's slot for a base, or -1 when no option covers it.
 int cRunnerBaseOptions::FindOption(int base) {
     int result = -1;
@@ -2203,6 +4359,95 @@ int cRunnerBaseOptions::FindOption(int base) {
         }
     }
     return result;
+}
+
+// Picks the base the runner should go for. Each open option is worth the time to spare there, and
+// must beat what this runner dares: more for a base past their next one, and less again the nearer
+// they already are to it. With nothing worth it the runner keeps to the base they have.
+void cRunnerBaseOptions::ChooseBestOption(cRunnerCommand* command, cRunAttrib* attributes) {
+    cRunAttrib unused;
+    cPlayer* runner = command->mRunner;
+    const float farWindow = 0.2f;
+    const float nearWindow = 1.0f;
+    int base = -1;
+    float best = -100.0f;
+    float bold = 0.0f;
+    float timid = 2.0f;
+    int tuning = 0x22;
+    if (runner->HasNoController() == 1) {
+        timid = 1.0f;
+        bold = -1.0f;
+        tuning = 0x23;
+    }
+    float blend = runner->GetTuningBlend(tuning);
+    float allowance = InterpolateSceneValue(timid, blend, bold);
+    float closeness = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        if (mOptions[i].GetEnabled()) {
+            bool extra = false;
+            float needed = attributes->GetValue(2, runner, mOptions[i].mBase);
+            if (i != 0 && runner->Unk8035E318() + 1 != mOptions[i].mBase)
+                extra = true;
+            mOwner->EstimatePlay(mRunner, mOptions[i].mBase, &mOptions[i].mEstimates[0],
+                                 &mOptions[i].mEstimates[1], &mOptions[i].mEstimates[2], 1);
+            if (extra) {
+                needed += allowance;
+                float risk = -mOwner->GetRiskAllowance(mRunner, mOptions[i].mBase, 0);
+                needed += risk;
+                const float basePathsPerInch = 1.0f / 1080.0f;
+                cPlayer* player = mRunner;
+                int next = player->mTargetBase + 1;
+                if (next == mOptions[i].mBase) {
+                    closeness = Sqrt(FlatLengthSquared(
+                        Subtract(player->mPosition, GetBasePosition(next))));
+                    closeness *= basePathsPerInch;
+                    if (closeness < 0.66f)
+                        closeness = ClampFraction(1.0f - closeness);
+                    else
+                        closeness = 0.0f;
+                }
+            }
+            if (mRunner->mInt30 == mOptions[i].mBase)
+                command->mRunner->mFloat614 = needed;
+            float window = InterpolateSceneValue(farWindow, closeness, nearWindow);
+            if (mOptions[i].mEstimates[2] > needed ||
+                (mOptions[i].mEstimates[2] > needed - window &&
+                 mRunner->mInt30 == mOptions[i].mBase)) {
+                best = mOptions[i].mEstimates[2];
+                base = mOptions[i].mBase;
+            } else if (mOptions[i].GetState() == 2) {
+                base = mOptions[i].mBase;
+                best = 0.0f;
+            }
+        }
+    }
+
+    if (base == -1) {
+        int reached = command->mRunner->Unk80254EA4(0);
+        if (reached == -1) {
+            ChooseBase(&base);
+            int option = FindOption(base);
+            if (option >= 0)
+                best = mOptions[option].mEstimates[2];
+        } else {
+            base = reached;
+        }
+    }
+    command->mBase = base;
+    if (best == -100.0f) {
+        for (int i = 0; i < 3; ++i) {
+            if (mOptions[i].mBase == base)
+                command->SetSpeed(GetMargin(mOptions[i].mBase));
+        }
+    } else {
+        command->SetUnk1C(best);
+        command->SetUnk18(GetPlainMargin(base));
+    }
+    if (DistanceSquaredToBase(mRunner, base) < 129600.0f) {
+        float runTime = mOwner->mRunnerAI->EstimateRunnerTime(runner->mSlot, base);
+        float fieldTime = mOwner->GetFieldingEstimate(base);
+        mOwner->ChooseArrival(mCommand, fieldTime - runTime);
+    }
 }
 
 cRunAssignments::cRunAssignments() {
@@ -2306,24 +4551,108 @@ cRunnerUnkA10C::cRunnerUnkA10C() {
 
 // Lets the user pick a runner and move the leads, unless the scene has taken control away. The
 // leads can be moved only before the pitch and while it is on its way.
-void cRunnerAIPrivate::UpdateUserControl(int phase, cPlayer* runner) {
+void cRunnerAIPrivate::UpdateUserControl(int phase, cRunnerCommands* commands) {
     if (fn_801A37D8(mScene))
         return;
 
     bool leads =
         phase == RUNPHASE_PREPITCH || phase == RUNPHASE_WINDUP || phase == RUNPHASE_PITCHINAIR;
     SelectRunnerFromInset();
-    fn_8025D738(this, phase);
+    SteerSelectedRunner(phase);
     if (leads)
         SteerLeads(mSelectedRunner);
-    fn_8026A1D8(this, phase, runner);
-    fn_8025D4A4(this, phase);
+    SteerSlide(phase, commands);
+    SteerAllRunners(phase);
     if (phase != RUNPHASE_PREPITCH)
-        AfterRunnerEventUpdate(runner);
+        AfterRunnerEventUpdate(commands);
 }
 
-// The post-event hook receives the affected player and has an empty implementation.
-void cRunnerAIPrivate::AfterRunnerEventUpdate(cPlayer*) {}
+// The post-event hook receives the frame's commands and has an empty implementation.
+void cRunnerAIPrivate::AfterRunnerEventUpdate(cRunnerCommands*) {}
+
+// The slide the user asks for by where they push the stick: straight in for up, 16 for down, and to
+// one side or the other, with the hook when the push is down as well. At home the sides are the other
+// way round.
+inline int cRunnerAIPrivate::GetSlideForStick(float angle, float push) {
+    const float narrow = 0.26179942f;
+    const float wide = 1.5707965f;
+    int slide = 11;
+    if (!IsPadAngleWithinTolerance(angle, lbl_805E50C4, narrow)) {
+        if (IsPadAngleWithinTolerance(angle, lbl_805E50B4, narrow)) {
+            slide = 16;
+        } else if (IsPadAngleWithinTolerance(angle, lbl_805E50BC, wide)) {
+            slide = 12;
+            if (IsPadAngleWithinTolerance(angle, lbl_805E50B4, wide))
+                slide = 14;
+        } else if (IsPadAngleWithinTolerance(angle, lbl_805E50AC, wide)) {
+            slide = 13;
+            if (IsPadAngleWithinTolerance(angle, lbl_805E50B4, wide))
+                slide = 15;
+        }
+    }
+    if (mSelectedRunner && mSelectedRunner->mInt30 == 3) {
+        if (slide == 13)
+            slide = 12;
+        else if (slide == 12)
+            slide = 13;
+        else if (slide == 14)
+            slide = 15;
+        else if (slide == 15)
+            slide = 14;
+    }
+    return slide;
+}
+
+// Has the selected runner slide the way the user pushes the stick, once they are running. A runner
+// already too close to the base for that slide keeps the arrival they had.
+void cRunnerAIPrivate::SteerSlide(int phase, cRunnerCommands* commands) {
+    if (mSelectedRunner) {
+        bool leading = false;
+        int stealing = mRunnerAI->HasStealStarted();
+        if (phase == RUNPHASE_PREPITCH ||
+            (!stealing && (phase == RUNPHASE_WINDUP || phase == RUNPHASE_PITCHINAIR)))
+            leading = true;
+        int controller = mScene->GetControllerSlot(3);
+        int base = mSelectedRunner->mInt30;
+        if (base >= 0 && !leading) {
+            float angle = ReadControllerAngle(controller, 0xC9);
+            float push = ReadControllerValue(controller, 0xC9);
+            if (push > 0.5f) {
+                cRunnerCommand* command = commands->Get(mSelectedRunner->mSlot);
+                cRunnerCommand* current = mCommands.Get(mSelectedRunner->mSlot);
+                if (current->mState == RUNASSIGNMENT_FLYBALL &&
+                    mBaseCache.mBase[mSelectedRunner->mSlot - 9] == -1)
+                    return;
+                if (command && current) {
+                    int slide = GetSlideForStick(angle, push);
+                    int next = mRunnerAI->GetAdvanceBase(mSelectedRunner);
+                    if (phase == RUNPHASE_BALLINPLAY) {
+                        cBallActor* ball = mScene->mBall;
+                        if (mBaseCache.GetBase(mSelectedRunner->mSlot) == -1 &&
+                            ball->mUnk38C == 1 && ball->mFlightTime < 1.5f)
+                            return;
+                        mBaseCache.SetBase(mSelectedRunner->mSlot, next);
+                    }
+                    float distance = DistanceSquaredToBase(mSelectedRunner, base);
+                    if (distance > lbl_8061E4E0[slide]) {
+                        command->Clear(mSelectedRunner, __FILE__, __LINE__);
+                        command->mUnk20 = 5;
+                        command->mUnk24 = slide;
+                        if (slide != current->mUnk24 || current->mUnk20 != 5 ||
+                            current->mBase != next)
+                            mCommands.Clear(mSelectedRunner->mSlot);
+                    } else if (current->mUnk20 == 2) {
+                        int nearest = mSelectedRunner->GetNearestBase(0);
+                        mBaseCache.SetBase(mSelectedRunner->mSlot, nearest);
+                        command->mUnk20 = 3;
+                    } else {
+                        *command = *current;
+                    }
+                }
+            }
+        }
+    }
+}
 
 // Brings a runner back to their base when the user asks for it between pitches. Returns whether they
 // did.
@@ -2335,21 +4664,56 @@ bool cRunnerAIPrivate::StartUserRetreat(cRunnerCommand* command) {
     if (ReadLeadControls(&advanceSelected, &retreatSelected, &advanceAll, &retreatAll) &&
         (retreatAll || retreatSelected)) {
         cPlayer* runner = command->mRunner;
-        cPlayerPart58C& movement = *runner;
-        int steps = mRunAssignments.GetLeadSteps(runner);
-        int base = movement.Unk8035E318();
-        int situation = Unk802665DC(base, steps, 1);
-        if (movement.mInt3C != mPickoffBase)
-            mBaseCache.SetBase(runner, -1);
-#line 3927
-        command->SetState(RUNASSIGNMENT_LEADOFFRETREAT, __FILE__, __LINE__);
-        command->mUnk08 = 4;
-        command->mUnk0 = 3;
-        command->mBase = movement.mTargetBase;
-        command->SetSpeed(steps);
-        command->mUnk20 = situation;
+        StartLeadRetreat(runner, command, mRunAssignments.GetLeadSteps(runner), 1);
         return true;
     }
+    return false;
+}
+
+// Whether a runner carrying out this command can go on with it when next is ordered: the same order
+// again, or one that would turn them around too late to matter.
+bool cRunnerCommand::CanKeep(cRunnerCommand* next) {
+    cPlayer* runner = next->mRunner;
+    if (mState == RUNASSIGNMENT_ADVANCE && next->mState == RUNASSIGNMENT_RETREAT &&
+        IsAnimationCode9Or11(runner, 0)) {
+        float distance;
+        int base = runner->GetNearestBase(&distance);
+        if (distance < 1296.0f && mBase > base && next->mBase < base)
+            return true;
+    }
+    if (mUnk20 == 6 && mUnk20 != next->mUnk20)
+        return false;
+    if (mUnk20 == 2 && next->mUnk20 == 3)
+        return false;
+    if (mState == RUNASSIGNMENT_FLYBALL && next->mState == RUNASSIGNMENT_FLYBALL) {
+        float change = Abs(mUnk1C - next->mUnk1C);
+        if (change > 0.25f)
+            return false;
+    }
+    if (mState == next->mState && mBase == next->mBase && mUnk08 == next->mUnk08)
+        return true;
+    if (mState == RUNASSIGNMENT_ADVANCE && next->mState == RUNASSIGNMENT_RETREAT &&
+        IsAnimationCode15(runner, 0)) {
+        if (runner->mTargetBase == next->mBase && IsAnimationCode15(runner, 0) &&
+            DistanceSquaredToBase(runner, 0) > 2304.0f)
+            return false;
+        return true;
+    }
+    if (mUnk20 == 2 && next->mUnk20 == 2 && mBase != next->mBase) {
+        if (next->mBase < mBase && runner->mInt34 != -1)
+            return false;
+        return true;
+    }
+    if (mState == RUNASSIGNMENT_ADVANCE &&
+        (next->mState == RUNASSIGNMENT_STATIONARY || next->mState == RUNASSIGNMENT_RETREAT) &&
+        (IsAnimationCode15(runner, 0) ||
+         (IsAnimationCode14(runner, 0) && runner->mTargetBase == next->mBase)))
+        return true;
+    if (mUnk0 == 8 && mState == RUNASSIGNMENT_LEADOFFINITIAL && next->mState == RUNASSIGNMENT_NONE)
+        return true;
+    if (runner && runner->mInt3C == next->mBase && next->mState == RUNASSIGNMENT_RETREAT &&
+        mBase == runner->mInt3C)
+        return true;
     return false;
 }
 
@@ -2418,6 +4782,66 @@ void cRunnerAIPrivate::RemoveRunner(cPlayer* runner) {
     Unk8025E55C(runner);
 }
 
+// Puts the runners back on their bases for the next play and clears what the last one left. The
+// computer's runners who are not on second or third start with one or two lead steps: the slow
+// always one, the fast always two, and the rest by chance.
+void cRunnerAIPrivate::Restart() {
+    RestoreRunnersFromRoster();
+    cInjuryChecks::Clear();
+    mUnk4BC = 0;
+    mUnk4C0 = mScene->mFrameCount * (1.0f / 60.0f);
+    mRunnerTable.ClearRunnerRecords(mScene->mFrameCount * (1.0f / 60.0f));
+    cBaseSnapshot::Clear();
+    ResetActiveRunnerCommands();
+    mLeadTuning.ClearValues(-1);
+    mPickoffDelay.Clear();
+    SetPhase(RUNPHASE_STARTPLAY);
+    mSteals.Reset();
+    mPlayFlags &= 0x87FFFFFFu;
+    if (mScene->GetControllerSlot(3) != -1) {
+        if ((mPlayFlags & 0x80000000u) || mSelectedRunner) {
+            mSelectedRunner = mRunnerAI->GetLeadingRunnerBySlot();
+            mPlayFlags &= ~0x80000000u;
+        }
+    }
+    BuildRunnerList();
+    mOuts = mScene->mBackend->mGame.mState->mState.mOuts;
+    mRunAssignments.StartPlay();
+    for (int i = 0; i < 4; ++i)
+        mUnk450[i] = 0;
+
+    if (mScene->GetControllerSlot(3) == -1) {
+        for (int i = 0; i < mRunnerCount; ++i) {
+            cPlayer* runner = mRunners[i];
+            if (runner) {
+                int speed = runner->cPlayerRatings::Get(PLAYERATTRIB_SPEED);
+                int slot = runner->mSlot;
+                cPlayerPart58C& movement = *runner;
+                if (movement.Unk8035E318() != 2 && movement.Unk8035E318() != 1) {
+                    int steps;
+                    if (speed <= 50) {
+                        steps = 1;
+                    } else if (speed <= 70) {
+                        steps = 1;
+#line 1496
+                        if (mScene->mRandom->Random(100, __FILE__, __LINE__) < 50)
+                            steps = 2;
+                    } else if (speed <= 87) {
+                        steps = 2;
+#line 1502
+                        if (mScene->mRandom->Random(100, __FILE__, __LINE__) < 30)
+                            steps = 1;
+                    } else {
+                        steps = 2;
+                    }
+                    mRunAssignments.SetStartLeadSteps(slot, steps);
+                }
+            }
+        }
+    }
+    ClearUnk4C4();
+}
+
 // Puts the runner at their first lead of the play.
 void cRunnerAIPrivate::StartInitialLead(cRunnerCommand* command, cPlayer* runner) {
 #line 1629
@@ -2433,6 +4857,143 @@ void cRunnerAIPrivate::StartInitialLead(cRunnerCommand* command, cPlayer* runner
 // Returns the saved code for this runner, or 0 when none has been assigned.
 int cRunnerAIPrivate::GetUnk4C4(cPlayer* runner) {
     return mUnk4C4[runner->mSlot - 9];
+}
+
+// How the runner reads a ball in the air: 9 when it will be caught, 5 when it will fall, 6 and 7
+// when they can't tell yet and 4 when it is out of play. delay gets the time to wait before the
+// runner makes up their mind, sooner the better they run the bases.
+int cRunnerAIPrivate::ReadFlyBall(cPlayer* runner, cRunnerCommand*, float* delay) {
+    cBallActor* ball = mScene->mBall;
+    COORD3 point;
+    GetBallFieldingPoint(&point);
+    bool popUp = false;
+    float fromHome = FlatLengthSquared(Subtract(point, GetBasePosition(3)));
+    if (fromHome < 3686400.0f)
+        popUp = ball->mUnk3F0 > 3.0f;
+    if (mRunnerAI->mUnk8 || ball->Unk8018AD20())
+        return 4;
+
+    int read;
+    if (WillFlyBallBeCaught() || popUp || ball->mAttachedPlayer) {
+        read = 9;
+    } else {
+        int kind;
+        float time = ball->GetFirstSelectedEventTime(&kind) - ball->mFlightTime;
+        COORD3 comesDown = mScene->mBall->Unk8018959C(time);
+        if (comesDown.y > 144.0f)
+            return 5;
+        COORD3 spot;
+        float fielderTime;
+        cPlayer* fielder = GetSelectedFielder(&spot, &fielderTime);
+        if (IsLongHit()) {
+            if (fielderTime - time < 0.25f)
+                read = 9;
+            else
+                read = 5;
+        } else {
+            if (ball->GetFirstSelectedEventTime(0) < 0.0f)
+                return 9;
+            COORD3 landing = ball->Unk8018959C(time);
+            if (fielderTime < time) {
+                bool reaches = true;
+                if (fielder) {
+                    float distance = Sqrt(FlatLengthSquared(Subtract(spot, fielder->mPosition)));
+                    float reach = GetScaledRunnerSpeed(fielder, time);
+                    if (distance > reach + 144.0f) {
+                        reaches = false;
+                        COORD2 where = {0.2f, 0.08f};
+                        ShowDebugText(4.0f, where.x, where.y,
+                                      "Derek says: Please Dump DebugHit if Flyball Caught");
+                    }
+                }
+                if (reaches)
+                    return 9;
+            }
+            float azimuth;
+            float elevation;
+            float speed;
+            ball->GetLaunchParameters(azimuth, elevation, speed);
+            if (!fielder) {
+                read = 5;
+            } else {
+                float landingTime = 0.0f;
+                float late = 0.0f;
+                float falls = 1.15f;
+                float unsure = 1.08f;
+                float caught = 1.06f;
+                float ratio = 0.0f;
+                landingTime = mScene->mFrameCount * (1.0f / 60.0f) + time;
+                late = (fielderTime - time) * runner->BlendTuningValues(1.0f, 2.0f, 0x45);
+                float decision = 0.0f;
+                {
+                    float distance = Sqrt(FlatLengthSquared(Subtract(landing, fielder->mPosition)));
+                    if (distance > 96.0f) {
+                        float reach = GetScaledRunnerSpeed(fielder, time);
+                        if (reach <= 1.0f)
+                            reach = 1.0f;
+                        if (distance - reach < 144.0f)
+                            ratio = 1.0f;
+                        else
+                            ratio = distance / reach;
+                    }
+                }
+                if (ratio > falls) {
+                    read = 5;
+                    decision = mScene->mFrameCount * (1.0f / 60.0f);
+                } else if (ratio > unsure) {
+                    read = 6;
+                    float part = InterpolateSceneValue(0.3f, runner->GetNormalized(0x15), 0.5f);
+                    float early = ball->mUnk3F0 * part;
+                    decision = landingTime - early;
+                } else if (ratio <= caught) {
+                    read = 9;
+                } else {
+                    float part = InterpolateSceneValue(0.15f, runner->GetNormalized(0x15), 0.35f);
+                    read = 7;
+                    float early = ball->mUnk3F0 * part;
+                    decision = landingTime - early;
+                }
+                *delay = decision;
+            }
+        }
+    }
+    return read;
+}
+
+// Tells the scene about each runner whose command has changed: setting off, turning back or being
+// stopped by the user. A runner who changes direction loses their lead values.
+void cRunnerAIPrivate::NotifyCommandChanges(cRunnerCommands* commands) {
+    for (int i = 0; i < mRunnerCount; ++i) {
+        cPlayer* runner = mRunners[i];
+        if (runner) {
+            int slot = runner->mSlot;
+            cRunnerCommand* command = commands->Get(slot);
+            cRunnerCommand* previous = mCommands.Get(slot);
+            if (command->mState != previous->mState || command->mBase != previous->mBase) {
+                bool turned = previous->mState == RUNASSIGNMENT_ADVANCE &&
+                              command->mState == RUNASSIGNMENT_RETREAT;
+                if (command->mState == RUNASSIGNMENT_ADVANCE) {
+                    if (previous->mState == RUNASSIGNMENT_RETREAT)
+                        mLeadTuning.ClearValues(slot);
+                    cRunnerAdvanceEvent event;
+                    event.Set(command->mBase, command->mRunner);
+                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                } else if (turned) {
+                    if (command->mBase != previous->mBase) {
+                        mLeadTuning.ClearValues(slot);
+                        cRunnerRetreatEvent event;
+                        event.Set(command->mBase, command->mRunner);
+                        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                    }
+                } else if (command->mState == RUNASSIGNMENT_USERSTOP &&
+                           previous->mState == RUNASSIGNMENT_ADVANCE) {
+                    cRunnerStopEvent event;
+                    event.Set(command->mRunner);
+                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                }
+            }
+        }
+    }
 }
 
 // Which record is the runner's in slot.
@@ -2494,6 +5055,21 @@ inline void cRunnerBaseCache::SetBase(int slot, int base) {
 // Empties the command of the runner in slot.
 inline void cRunnerCommands::Clear(int slot) {
     Get(slot)->Clear(0, __FILE__, __LINE__);
+}
+
+// Takes over each wanted command that is not much the same as the one the runner is carrying out,
+// unless the runner may not change yet.
+inline void cRunnerCommands::Accept(cRunnerCommands* wanted) {
+    for (int i = 0; i < mOwner->mRunnerCount; ++i) {
+        cPlayer* runner = mOwner->mRunners[i];
+        int slot = runner->mSlot;
+        cRunnerCommand* current = Get(slot);
+        cRunnerCommand* next = wanted->Get(slot);
+        if (runner->mFloat48 <= mOwner->mScene->GetFrameTime() && !current->CanKeep(next)) {
+            *current = *next;
+            current->mAction = 0;
+        }
+    }
 }
 
 // The command of the runner in slot, or 0 when slot is not a runner's.

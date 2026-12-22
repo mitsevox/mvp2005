@@ -31,6 +31,7 @@ static const COORD3 kSecondaryLeads[3] = {
 
 // Phases used by the runner AI, numbered by the play-phase name table.
 enum eRunPhase {
+    RUNPHASE_NONE = 0,
     RUNPHASE_STARTPLAY = 1,
     RUNPHASE_PREPITCH = 2,
     RUNPHASE_PICKOFF = 3,
@@ -39,7 +40,8 @@ enum eRunPhase {
     RUNPHASE_BALLINPLAY = 6,
     RUNPHASE_FOULBALL = 7,
     RUNPHASE_ENDPITCH = 8,
-    RUNPHASE_ENDPLAY = 9
+    RUNPHASE_ENDPLAY = 9,
+    RUNPHASE_COUNT = 10
 };
 
 // The following base, capped at home (3).
@@ -128,6 +130,9 @@ public:
 
     cSteals(cScene* scene);
     virtual ~cSteals() {}        // vptr at 0x68
+    int HasAnyBroken() { return mAnyBroke; }
+    // Whether others are stealing on this pitch while this runner isn't.
+    bool IsLeftBehind(cPlayer* runner) { return mAnyBroke && !IsStealInProgress(runner); }
     bool IsDelayOver(cPlayer* runner);
     void StartDelay(cPlayer* runner, float seconds);
     void UpdateDelay(cPlayer* runner);
@@ -185,7 +190,7 @@ public:
 // four values per runner and the seven fallback rates are visible to callers.
 class cRunnerLeadTuning {
 public:
-    float mValues[4][4];            // 0x00 values indexed by runner slot and kind
+    float mValues[4][4];            // 0x00 seconds each runner (slot - 9) needs to reach each base
     int mUnk40;                     // 0x40 cleared by the constructor
     cRunnerAIPrivate* mOwner;        // 0x44 supplies the current runner list
     int mUnk48;                     // 0x48 initialized to -1
@@ -196,7 +201,7 @@ public:
     void SetDefaults();
     // Both callers supply two trailing words whose original types are unresolved. This query
     // ignores them.
-    float GetValue(int kind, int slot, unsigned int, int);
+    float GetValue(int base, int slot, unsigned int, int);
     void ClearValues(int slot);
     void UpdateValues(int slot, cPlayer* runner);
     void RefreshValues();
@@ -245,6 +250,7 @@ public:
     void ClearFieldingEstimates();
     float GetFieldingEstimate(int base);
     float ComputeFieldingEstimate(int base);
+    float GetReleaseTime(int base);
     void UpdateFieldingEstimateContext();
     bool IsCodeSixBallInPlay();
     bool HasBallHandlerInSlots6To8();
@@ -262,7 +268,8 @@ public:
     bool IsLongHit();
     float EstimateBallTravelTime(cPlayer* runner);
     bool IsFielderNearBase(int base, cPlayer** fielder, float distanceSquared);
-    bool Unk8026774C(const COORD3& position, float distance);
+    bool Unk8026774C(COORD3 position, float distance);
+    cPlayer* GetFielderToWatch();
     bool GetBallFieldingPoint(COORD3* point);
     float GetFielderTravelTime(COORD3* point);
 };
@@ -278,6 +285,14 @@ public:
         int mBase;         // +0x0C base represented by this option
         float mEstimates[3]; // +0x10 three measurements for this base
         void Set(int enabled, int state) { mEnabled = enabled; mState = state; }
+        // The same, but an option at state 2 stays as it is.
+        void Change(int enabled, int state) {
+            if (mState != 2)
+                Set(enabled, state);
+        }
+        bool IsEnabled() const { return mEnabled == 1; }
+        int GetEnabled() const { return mEnabled; }
+        int GetState() const { return mState; }
     };
     cRunnerAIPrivate* mOwner; // +0x00 owns the runner's base snapshot
     Option mOptions[3];      // +0x04
@@ -290,6 +305,19 @@ public:
     void ApplyBaseSnapshot();
     bool IsThrowSlower(Option* option, cPlayer* runner, cPlayer* receiver);
     void ApplyThrowReceiver();
+    bool ApplyUserMove();
+    void ChooseBase(int* base);
+    void ChooseBestOption(cRunnerCommand* command, cRunAttrib* attributes);
+    // The time to spare at a base, with and without what the runner allows for; 0 when no option
+    // covers it.
+    float GetMargin(int base) {
+        int i = FindOption(base);
+        return i >= 0 ? mOptions[i].mEstimates[2] : 0.0f;
+    }
+    float GetPlainMargin(int base) {
+        int i = FindOption(base);
+        return i >= 0 ? mOptions[i].mEstimates[1] - mOptions[i].mEstimates[0] : 0.0f;
+    }
 };
 
 // The per-runner table at +0x2E8 tracks six entries per runner for the current play.
@@ -337,6 +365,7 @@ public:
 
     void Reset(cRunnerAIPrivate* owner);
     void Clear(int slot);
+    void Accept(cRunnerCommands* wanted);
     cRunnerCommand* Get(int slot);
 };
 
@@ -388,13 +417,13 @@ public:
     cPlayer* mRunners[4];         // 0x438 the runner list in play order
     int mRunnerCount;             // 0x448 how many of mRunners are in use
     unsigned int mPlayFlags;      // 0x44C includes the umpire's ball-put-in-play flag
-    int mUnk450[4];               // 0x450 values indexed by runner slot - 9
+    int mUnk450[4];               // 0x450 1 when the user has told the runner (slot - 9) to hold
     cRunnerUnkA10C mUnk460;       // 0x460 an empty object
     int mOuts;                    // 0x464 outs when the play began
     cRunAttrib mRunAttrib;         // 0x468
     int mUnk4BC;                   // 0x4BC cleared at reset
     float mUnk4C0;                 // 0x4C0 cleared at reset
-    int mUnk4C4[4];               // 0x4C4 one value per runner, indexed by slot - 9
+    int mUnk4C4[4];               // 0x4C4 why the runner (slot - 9) holds back, or 0
     cRunnerColorRecord mUnk4D4[4]; // 0x4D4 one record per runner
 
     cRunnerAIPrivate(cRunnerAI* owner, cAIManager* manager, cScene* scene);
@@ -419,7 +448,14 @@ public:
     void SetUnk4C4(cPlayer* runner, int value);
     void ClearUnk4C4();
     cPlayer* GetSelectedRunner();
-    void Unk802649B4();
+    void Update();
+    void UpdateLeads(cRunnerCommands* commands, int phase);
+    void UpdateLiveBall(cRunnerCommands* commands);
+    void UpdateFoulBall(cRunnerCommands* commands);
+    void UpdateReturn(cRunnerCommands* commands, int phase);
+    void UpdatePickoff(cRunnerCommands* commands);
+    void StartLeadRetreat(cPlayer* runner, cRunnerCommand* command, int steps, int cancelled);
+    void RunLiveBall(cRunnerCommand* command, int* settled);
     void Unk80265A80();
     void RestoreRunnerToBase(cPlayer* runner);
     void NotifyPossiblePlayEnd();
@@ -439,7 +475,10 @@ public:
     void FinishLead(cPlayer* runner);
     void PruneRunnerList();
     bool HasRunnerPlayValue(cPlayer* runner);
-    void AfterRunnerEventUpdate(cPlayer*);
+    void NotePlayAhead(cPlayer* runner);
+    void ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* command);
+    int ReadFlyBall(cPlayer* runner, cRunnerCommand* command, float* delay);
+    void AfterRunnerEventUpdate(cRunnerCommands* commands);
     void SetFoulOrEndPlayPhase(int phase);
     void ResetActiveRunnerCommands();
     void CompleteLeadCommand(cPlayer* runner, int style);
@@ -452,7 +491,9 @@ public:
     void SteerLeads(cPlayer* selected);
     void SelectRunnerFromInset();
     void ApplyStealStrategy();
-    void UpdateUserControl(int phase, cPlayer* runner);
+    void UpdateUserControl(int phase, cRunnerCommands* commands);
+    int GetSlideForStick(float angle, float push);
+    void SteerSlide(int phase, cRunnerCommands* commands);
     bool GetThrowReceiver(cPlayer** receiver);
     void StartCommandAction(cRunnerCommand* command, cPlayer* runner);
     void CutOffTurn(cPlayerAction* action, cPlayer* runner);
@@ -466,8 +507,25 @@ public:
     void UpdateBallWatch();
     void UpdateBatterBases();
     void UpdateTagUp(cPlayer* runner, cRunnerCommand* command);
-    void UpdateLeadOff(cPlayer* runner, cRunnerCommand* command, int);
-    void UpdateFollowingRunners(cRunnerCommands* commands, int, int);
+    void UpdateLeadOff(cPlayer* runner, cRunnerCommand* command, int* changed);
+    void UpdateFollowingRunners(cRunnerCommands* commands, int* changed, int phase);
+    bool EstimatePlay(cPlayer* runner, int base, float* runTime, float* fieldTime, float* margin,
+                      int careful);
+    void GetCaution(cPlayer* runner, int base, float* caution);
+    void KeepRunnersApart(cRunnerCommands* commands, int phase);
+    bool GetGroundBallCaution(cPlayer* runner, int base, float* allowance, int* unknown);
+    float GetRiskAllowance(cPlayer* runner, int base, int nextOut);
+    int ChooseSlide(cRunnerCommand* command, float margin);
+    void ChooseArrival(cRunnerCommand* command, float margin);
+    void StartSteal(cRunnerCommand* command, int base);
+    bool IsRunningOnPitch(cPlayer* runner);
+    void UpdatePitchRunner(cRunnerCommand* command, int phase);
+    void SteerAllRunners(int phase);
+    void SteerSelectedRunner(int phase);
+    int FinishCommand(cPlayer* runner, cRunnerCommand* command, int* changed);
+    void ChooseMove(cRunnerCommand* command, float margin);
+    void ChooseCloserBase(cPlayer* runner, cRunnerCommand* command);
+    void NotifyCommandChanges(cRunnerCommands* commands);
 };
 
 #endif

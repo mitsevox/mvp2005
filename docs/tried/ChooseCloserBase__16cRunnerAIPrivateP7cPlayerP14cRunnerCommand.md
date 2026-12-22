@@ -1,0 +1,21 @@
+# cRunnerAIPrivate::ChooseCloserBase (0x802607CC)
+
+Picks the base for a runner caught between two. The target tests `fromFree` once and branches on it twice
+in a row in the second early return, and the compiled code branches once. Everything else is the same.
+
+The percentages are from trial.py, except the first row's objdiff figure.
+
+| C++ form | GV4E69-rev0 |
+| --- | --- |
+| Two early returns on `toFree` and `fromFree`, then the distances, with `fromDistance < holderFromDistance \|\| fromDistance < toDistance`. | 97.925930% objdiff; 99.6%, 134 instructions of 135. |
+| The last choice as one condition, `toDistance >= holderToDistance && (...)` | 86.2%, 134 instructions of 135. |
+| The two halves of the `\|\|` as an if and an else if | 75.1%, 134 instructions of 135. |
+| The second half as `toDistance > fromDistance` | 57.2%, 134 instructions of 135. |
+| The choice in an else block of its own | 58.0%, 134 instructions of 135. |
+| The opposite test with `&&` | 61.5%, 135 instructions. |
+| The base in a local, stored once | 65.2%, 138 instructions of 135. |
+| `to` stored first | 54.4%, 137 instructions of 135. |
+| The choice without a fielder as a conditional | 56.2%, 139 instructions of 135. |
+| That choice with the opposite test | 59.7%, 133 instructions of 135. |
+
+The first form is kept.

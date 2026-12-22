@@ -71,6 +71,9 @@ enum eGameEvent {
     PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C,
     PLAYEREVENT_HITRESULT = 0x7D,
     PLAYEREVENT_SACRIFICEHIT = 0x7E,
+    PLAYEREVENT_RUNNERADVANCE = 0x7F,
+    PLAYEREVENT_RUNNERRETREAT = 0x80,
+    PLAYEREVENT_RUNNERSTOP = 0x81,
     PLAYEREVENT_STATISTIC_FIELDING_CHANCE = 0x82,
     PLAYEREVENT_STATISTIC_PUT_OUT = 0x83,
     PLAYEREVENT_STATISTIC_ERROR = 0x84,
@@ -456,6 +459,44 @@ public:
 
     int mRetreat;     // 0x8 0 for a step away, 1 for a step back; -1 until set
     cPlayer* mRunner; // 0xC the runner leading off
+};
+
+// Sent when a runner sets off for a base.
+class cRunnerAdvanceEvent : public cGameEvent {
+public:
+    cRunnerAdvanceEvent() : cGameEvent(PLAYEREVENT_RUNNERADVANCE) {}
+
+    void Set(int base, cPlayer* runner) {
+        mBase = base;
+        mRunner = runner;
+    }
+
+    int mBase;        // 0x8 the base the runner is bound for
+    cPlayer* mRunner; // 0xC
+};
+
+// Sent when a runner turns back to a base.
+class cRunnerRetreatEvent : public cGameEvent {
+public:
+    cRunnerRetreatEvent() : cGameEvent(PLAYEREVENT_RUNNERRETREAT) {}
+
+    void Set(int base, cPlayer* runner) {
+        mBase = base;
+        mRunner = runner;
+    }
+
+    int mBase;        // 0x8 the base the runner is bound for
+    cPlayer* mRunner; // 0xC
+};
+
+// Sent when a runner is stopped by the user.
+class cRunnerStopEvent : public cGameEvent {
+public:
+    cRunnerStopEvent() : cGameEvent(PLAYEREVENT_RUNNERSTOP) {}
+
+    void Set(cPlayer* runner) { mRunner = runner; }
+
+    cPlayer* mRunner; // 0x8
 };
 
 // A player has been hurt.
