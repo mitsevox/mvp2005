@@ -79,7 +79,7 @@ private:
     float mPeak;               // 0x30 how strong it gets, up to 1
     float mRate;               // 0x34 how much stronger or weaker it gets in a second
     int mStadium;              // 0x38 the ballpark's number
-    int mRoofState;            // 0x3C eRoofState
+    eRoofState mRoofState;     // 0x3C
     COORD3 mRoofStart;         // 0x40 where the roof was before it closed
     COORD3 mRoofOffset;        // 0x4C how far it has moved
     EAGL::Colour mTopColour;   // 0x58 of a drop's two ends
@@ -103,7 +103,7 @@ private:
     float mSpeeds[NUM_SPEEDS]; // 0xC4
     float mLengths[NUM_SPEEDS]; // 0xE4
     COORD3 mDirection;         // 0x104 which way the drops fall
-    int mIsShown;              // 0x110 it has rained; nothing clears it
+    int mIsShown;              // 0x110 the rain has been drawn once, which Update never does in a game
     EAGL::DrawArray mDrawArray; // 0x114
     EAGL::GeoPrimState mState; // 0x150
     GeoPrim_SingleDrawGouraud mGeoPrim; // 0x18C

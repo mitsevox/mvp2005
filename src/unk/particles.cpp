@@ -728,7 +728,7 @@ void cParticleManager::Update()
                 float end = 0.0f;
                 // How many of them can be on the screen.
                 int count;
-                int isEndless;
+                bool isEndless;
                 if (emitter->mDuration < 0.0f) {
                     // Only the last ones can still be there.
                     number = ROUND(elapsed * emitter->mEmissionRate);
@@ -736,7 +736,7 @@ void cParticleManager::Update()
                                   * (emitter->mLife.mValue + emitter->mLife.mVariance));
                     count = MIN(count, MAX_PARTICLES);
                     oldest = (number - count) * interval + start;
-                    isEndless = 1;
+                    isEndless = true;
                 } else {
                     if (time < start)
                         continue;
@@ -745,7 +745,7 @@ void cParticleManager::Update()
                     count = ROUND((lastBirth - firstBirth) * emitter->mEmissionRate);
                     count = MIN(count, MAX_PARTICLES);
                     end = count * interval + firstBirth;
-                    isEndless = 0;
+                    isEndless = false;
                 }
                 unsigned int meshes = 1;
                 mBuffer.SetBlend(emitter->mBlend);
@@ -763,6 +763,7 @@ void cParticleManager::Update()
                 for (unsigned int k = 0; k < meshes; ++k) {
                     if (k == 1)
                         cloneCount = mBuffer.GetCount();
+                    // Only a cloned emitter has a second place, so the test for its type adds nothing.
                     if (k && emitter->mType == PARTICLE_EMITTER_CLONED) {
                         mBuffer.Clone(&emitter->mMeshes[0], &emitter->mMeshes[k], &cloneCount);
                     } else {
@@ -818,12 +819,12 @@ void cParticleManager::Update()
                                 // second degree, so the angles are really twice as large, and 45 stands
                                 // for a right angle. A larger one goes the other way up.
                                 float pitch = emitter->GetRandom(&random) * emitter->mSpread;
-                                int isFlipped = 0;
+                                bool isFlipped = false;
                                 if (pitch > 45.0f) {
-                                    isFlipped = 1;
+                                    isFlipped = true;
                                     pitch = 90.0f - pitch;
                                 } else if (pitch < -45.0f) {
-                                    isFlipped = 1;
+                                    isFlipped = true;
                                     pitch = -90.0f - pitch;
                                 }
                                 float heading = emitter->GetRandom(&random) * emitter->mSpread;

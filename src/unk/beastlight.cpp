@@ -20,7 +20,7 @@ extern cBeastLight* lbl_8061FE84;
 // The lights on the flags of a ballpark whose record has none of its own.
 extern COORD3 lbl_8061FE24[NUM_FLAG_LIGHTS];
 extern COORD3 lbl_8061FE48;
-extern float lbl_8061FE54[NUM_FLAG_LIGHTS][4];
+extern COORD4 lbl_8061FE54[NUM_FLAG_LIGHTS];
 // Straight ahead, for a light that is turned to where it comes from.
 extern const COORD4 lbl_80605618;
 
@@ -274,10 +274,10 @@ void cBeastLight::UpdateLight(unsigned int area, float* sky, float* stadium, flo
         for (i = 0; i < NUM_FLAG_LIGHTS; ++i) {
             EAGL::FloatColour flagColour(lbl_8061FE24[i].x, lbl_8061FE24[i].y, lbl_8061FE24[i].z, 1.0f);
             COORD4 direction;
-            direction.x = lbl_8061FE54[i][0];
-            direction.y = lbl_8061FE54[i][1];
-            direction.z = lbl_8061FE54[i][2];
-            direction.w = lbl_8061FE54[i][3];
+            direction.x = lbl_8061FE54[i].x;
+            direction.y = lbl_8061FE54[i].y;
+            direction.z = lbl_8061FE54[i].z;
+            direction.w = lbl_8061FE54[i].w;
             flags.SetLight(i, direction, flagColour);
         }
         EAGL::FloatColour flagColour(lbl_8061FE48.x, lbl_8061FE48.y, lbl_8061FE48.z, 1.0f);

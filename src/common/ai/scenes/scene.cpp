@@ -196,7 +196,8 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         CopyControllerSlots(0);
 
     if (mMode == 1) {
-        mLayers[kMainLayer] = new (0) cPresentationView(this, "createaplayer", 3, 0);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, "createaplayer",
+                                                         cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->CreatePlayback(this);
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->mVisible = 1;
@@ -204,7 +205,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         CreateBats();
         CreateBatPhysics();
     } else if (mMode == 12) {
-        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->CreatePlayback(this);
@@ -221,23 +222,23 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     } else {
         mUnk700 = new ((cMemHeap*)0x400) cAIManager(this);
 
-        mLayers[kInsetLayer] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[kInsetLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[kInsetLayer]->mVisible = 0;
         mLayers[kInsetLayer]->CreateCamera(this);
         mLayers[kInsetLayer]->CreatePlayback(this);
-        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->CreatePlayback(this);
-        mLayers[2] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[2] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[2]->mVisible = 0;
         mLayers[2]->mUnk38 = 1;
         mLayers[2]->CreateBaseCamera(this);
-        mLayers[3] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[3] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[3]->mVisible = 0;
         mLayers[3]->mUnk38 = 1;
         mLayers[3]->CreateBaseCamera(this);
-        mLayers[4] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[4] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[4]->mVisible = 0;
         mLayers[4]->mUnk38 = 1;
         mLayers[4]->CreateBaseCamera(this);
@@ -283,7 +284,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     mSphereMaps->SetSphereMapSize(64);
     mSphereMaps->SetupSphereMaps();
     mSphereMaps->SetIrradBlock(0, &lbl_8068F0CC);
-    SetIrradiance(cBeastLight::Get()->mIrradiance[0]);
+    SetIrradiance(cBeastLight::Get()->mIrradiance[LIGHT_AREA_FIELD]);
     EAGL::DynamicLoader::UnRegisterVar("SphereMap");
 }
 

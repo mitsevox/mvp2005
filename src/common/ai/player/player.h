@@ -1894,8 +1894,8 @@ public:
     int mModelChanged[6];       // 0x6A4 the track's model must be looked up again
     int mShownLevel;            // 0x6BC the detail level that was made ready last: 3 after Init
     int mDrawnLevel;            // 0x6C0 the detail level drawn last; 4 for none
-    int mArea[4];               // 0x6C4 where the model shown at each detail level stands: 0 on the
-                                //       field, 1 in a bullpen, 2 and 3 in a dugout
+    int mArea[4];               // 0x6C4 where the model shown at each detail level stands, an
+                                //       eLightArea
     float mFloat6D4[6];         // 0x6D4 unknown use: 1e13 when built
     int mModelReady[6];         // 0x6EC the track's model is ready to be drawn
     int mInt704;                // 0x704 unknown use: constructor argument; Init compares it

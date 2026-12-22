@@ -142,9 +142,13 @@ private:
 class cIrradCoefficients : public cParsable {
 public:
     enum {
-        NUM_SETS = 4,
-        NUM_VALUES = 30
+        SET_SKY,
+        SET_STADIUM,
+        SET_GROUND,
+        SET_PARTICLE,
+        NUM_SETS
     };
+    enum { NUM_VALUES = 30 };
 
     cIrradCoefficients();
     virtual ~cIrradCoefficients();

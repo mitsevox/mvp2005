@@ -310,25 +310,25 @@ RenderModelSnapshot cAssetManager::CopySecondResourceModel(int index) const
 // light comes from each direction is in the ballpark's file, or else it is that of a usual day.
 void cAssetManager::SetActorLighting(cBeastLight* light)
 {
-    float sky[30] = {
+    float sky[cIrradCoefficients::NUM_VALUES] = {
         0.83079f, 0.780053f, 0.78749f, -0.297504f, -0.27716f, -0.2791f, 0.297504f, 0.27716f, 0.2791f,
         -0.093602f, -0.121243f, -0.185147f, 0.013673f, 0.013974f, 0.018555f, 0.026298f, 0.022253f, 0.01812f,
         0.141975f, 0.101139f, 0.036673f, 0.017345f, 0.016303f, 0.017624f, 1.164234f, 1.086512f, 1.087862f,
         0.2389f, 0.168361f, 0.059417f,
     };
-    float stadium[30] = {
+    float stadium[cIrradCoefficients::NUM_VALUES] = {
         0.093503f, 0.095682f, 0.090417f, 0.036437f, 0.038479f, 0.035124f, -0.036437f, -0.038479f, -0.035124f,
         0.042586f, 0.045389f, 0.038057f, 0.000331f, 0.000292f, 0.000354f, -0.019343f, -0.017127f, -0.021726f,
         -0.000359f, -0.000364f, -0.000333f, 0.000562f, 0.000593f, 0.000541f, 0.036034f, 0.031307f, 0.036335f,
         0.00024f, 0.00035f, 0.000263f,
     };
-    float ground[30] = {
+    float ground[cIrradCoefficients::NUM_VALUES] = {
         0.858506f, 1.071645f, 0.79654f, -0.045408f, -0.046821f, -0.043976f, 0.045408f, 0.046821f, 0.043976f,
         -0.02717f, -0.029572f, -0.027989f, -0.000174f, -0.000258f, -0.000035f, 0.012617f, 0.019319f, 0.008762f,
         -0.008309f, -0.006249f, -0.003352f, -0.000718f, -0.00073f, -0.000643f, -0.911498f, -1.1388f, -0.858297f,
         -0.017935f, -0.014804f, -0.008828f,
     };
-    float particle[30] = {0.0f};
+    float particle[cIrradCoefficients::NUM_VALUES] = {0.0f};
 
     cBeastLight* stadiumLight;
     if (light)
@@ -342,10 +342,10 @@ void cAssetManager::SetActorLighting(cBeastLight* light)
         float* particleBlock;
         cBeastIrradBlock* blocks = (cBeastIrradBlock*)cTunablesList::Get()->Find(0xC22CAFD4, gIrradBlockName, 0);
         if (blocks) {
-            skyBlock = blocks->mIrradCoefficients.mValues[0];
-            stadiumBlock = blocks->mIrradCoefficients.mValues[1];
-            groundBlock = blocks->mIrradCoefficients.mValues[2];
-            particleBlock = blocks->mIrradCoefficients.mValues[3];
+            skyBlock = blocks->mIrradCoefficients.mValues[cIrradCoefficients::SET_SKY];
+            stadiumBlock = blocks->mIrradCoefficients.mValues[cIrradCoefficients::SET_STADIUM];
+            groundBlock = blocks->mIrradCoefficients.mValues[cIrradCoefficients::SET_GROUND];
+            particleBlock = blocks->mIrradCoefficients.mValues[cIrradCoefficients::SET_PARTICLE];
         } else {
             skyBlock = sky;
             stadiumBlock = stadium;
@@ -353,7 +353,7 @@ void cAssetManager::SetActorLighting(cBeastLight* light)
             particleBlock = particle;
         }
         // The field, the bullpens and each of the dugouts have a light of their own.
-        for (unsigned int i = 0; i < 4; ++i)
+        for (unsigned int i = 0; i < NUM_LIGHT_AREAS; ++i)
             stadiumLight->UpdateLight(i, skyBlock, stadiumBlock, groundBlock, particleBlock);
         fn_802C8058(&mPackedAssetCache);
         fn_802BB074(&mModelBanks);

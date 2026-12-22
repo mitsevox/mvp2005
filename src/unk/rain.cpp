@@ -20,7 +20,7 @@ extern int lbl_8061FDD0[4][4];
 // A random number from 0 to 1.
 static inline float RandomFraction()
 {
-    return (rand() % 1024) * (1.0f / 1023.0f);
+    return (rand() % 1024) / 1023.0f;
 }
 
 // Scenes of the kinds 2 and 3 have no rain.
@@ -222,7 +222,8 @@ void cRain::UpdateAmount(float time, float elapsed)
 }
 
 // The roof is a model of the ballpark that goes along a path. Once it is closed, the drops that fell
-// over the field fall beside the roof instead.
+// over the field fall beside the roof instead. The test for the ballpark adds nothing: no other one
+// has a roof that is open.
 void cRain::UpdateRoof(float time, float elapsed)
 {
     cTPScene* scene = GetScene();
@@ -324,7 +325,9 @@ bool cRain::UpdateDrops()
 }
 
 // The box over the field moves away with the roof, and is gone when the roof is closed. The box
-// beside the roof has the same drops, but fewer of them. There is no rain while the inset is shown.
+// beside the roof has the same drops, but fewer of them. Nothing is drawn in a scene that has the
+// layer of the inset, shown or not. Every scene of a game has it, so there the drops only move and no
+// rain is ever seen.
 void cRain::Update()
 {
     cPresentationView* layer = GetScene()->mDrawnLayer;
