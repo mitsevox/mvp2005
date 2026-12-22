@@ -6,12 +6,12 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/feminigamescores.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/ingame/feeventhandlerpmg.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "gc/exception/gameloop.h"
 
 // Shows or hides the grid of the pitching minigame.
-extern "C" void fn_800AE964(cOverlayManager* overlays, int visible);
 
 // The controllers are read when the screen comes up.
 cFEIGTutorial::cFEIGTutorial(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -37,11 +37,11 @@ void cFEIGTutorial::OnEnter() {
         page = Get("BMG", false)->AsGroup();
         break;
     case kSceneTypePitchingMinigame:
-        if (fn_800AEC80(fn_800AB5C8(lbl_80619D10))->mTimed == 0)
+        if (cOverlayManager::sManager->AsPMG()->GetHandler()->mTimed == 0)
             page = Get("PMGU", false)->AsGroup();
         else
             page = Get("PMGT", false)->AsGroup();
-        fn_800AE964(fn_800AB5C8(lbl_80619D10), false);
+        cOverlayManager::sManager->AsPMG()->SetGridShown(false);
         break;
     }
     page->SetVisible(true);
@@ -51,7 +51,7 @@ void cFEIGTutorial::OnEnter() {
 void cFEIGTutorial::OnExit() {
     cFEMenuScreen::OnExit();
     if (GetSceneType() == kSceneTypePitchingMinigame)
-        fn_800AE964(fn_800AB5C8(lbl_80619D10), true);
+        cOverlayManager::sManager->AsPMG()->SetGridShown(true);
 }
 
 // The game waits.

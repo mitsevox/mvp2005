@@ -14,6 +14,8 @@
 #include "common/database/season.h"
 #include "common/deleteandclear.h"
 #include "common/frontend/femovieplayer.h"
+#include "common/frontend/ingame/overlaymanagerbmg.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "common/frontend/feoptionrow.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fesettings.h"
@@ -519,7 +521,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 5, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
-        new ((cMemHeap*)0) cBattingScreens(&scene, 1);
+        new ((cMemHeap*)0) cOverlayManagerBMG(&scene, 1);
         break;
     }
     case kSceneTypePitchingMinigame: {
@@ -529,7 +531,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 8, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
-        new ((cMemHeap*)0) cPitchingMinigameScreens(&scene, 1);
+        new ((cMemHeap*)0) cOverlayManagerPMG(&scene, 1);
         break;
     }
     case kSceneTypeBattingMinigame: {
@@ -538,7 +540,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 7, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
-        new ((cMemHeap*)0) cBattingScreens(&scene, 1);
+        new ((cMemHeap*)0) cOverlayManagerBMG(&scene, 1);
         break;
     }
     case kSceneTypeFieldingMinigame: {
@@ -593,7 +595,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         gGameLoop->Add(scenes[0]);
         scenes[1] = new ((cMemHeap*)0) cTPScene(secondSetup, 2, lbl_805EBA3C, 1);
         gGameLoop->Add(scenes[1]);
-        new ((cMemHeap*)0) cHomeRunShowdownScreens(scenes, 2);
+        new ((cMemHeap*)0) cOverlayManagerHRD(scenes, 2);
         break;
     }
     case kSceneTypeBaseball: {
@@ -602,7 +604,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 0, replayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
-        new ((cMemHeap*)0) cGameScreens(&scene, 1);
+        new ((cMemHeap*)0) cOverlayManagerGame(&scene, 1);
         break;
     }
     case kSceneTypePreviewStadium: {
@@ -610,11 +612,11 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 12, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
-        new ((cMemHeap*)0) cGameScreens(&scene, 1);
+        new ((cMemHeap*)0) cOverlayManagerGame(&scene, 1);
         break;
     }
     }
-    lbl_80619D10->Slot21();
+    cOverlayManager::sManager->Init();
     gGameLoop->StartScenes();
 }
 

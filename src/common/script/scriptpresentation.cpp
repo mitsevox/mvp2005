@@ -609,7 +609,7 @@ void cSetOverlay::Begin(cScriptCommandContext* context, int, float, float, float
 {
     cScriptPlayback* playback = context->mPlayback;
     if (playback != context->mScene->GetLayerPlayback(0))
-        lbl_80619D10->ShowOverlay(mOverlay);
+        cOverlayManager::sManager->ShowOverlay(mOverlay);
 }
 
 // Allocates an overlay command from the game heap.

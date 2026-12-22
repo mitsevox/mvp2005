@@ -7,32 +7,11 @@
 #include "common/ai/umpire/umpireactor.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/animationmarkers.h"
+#include "common/frontend/ingame/feshowdownscore.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
 #include "unk/scenerender.h"
-
-// One of the things that move around the ballpark. In progress: only its actor is known.
-struct Unk8031C228
-{
-    char mPad000[0x120];
-    cAnimActor* mActor; // 0x120
-};
-
-// How a player does in a minigame. In progress: only the score is known.
-struct Unk800ABDC4
-{
-    int mUnk0;
-    int mScore;
-};
-
-extern "C" {
-// Finds one of the ballpark's things by its name. 0 without it.
-Unk8031C228* fn_8031C228(Unk8031B4EC* things, const char* name);
-
-// How the player of a scene is doing.
-Unk800ABDC4* fn_800ABDC4(cOverlayManager* screens, cTPScene* scene);
-}
 
 enum
 {
@@ -236,8 +215,9 @@ void DerbySounds::OnEvent(int scene, int event, cGameEvent* payload, int value)
                 AddCue(CUE_HIT_REACTION, 20, scene);
             }
             if (!mUnk12C) {
-                Unk800ABDC4* player = fn_800ABDC4(lbl_80619D10, mScenes[scene]);
-                if (player && player->mScore > HIGH_SCORE) {
+                cShowdownScore* score =
+                        cOverlayManager::sManager->GetShowdownScore(mScenes[scene]);
+                if (score && score->GetDistance() > HIGH_SCORE) {
                     mUnk12C = 1;
                 }
             }
@@ -765,8 +745,9 @@ void BattingSounds::OnEvent(int scene, int event, cGameEvent* payload, int value
                 AddCue(CUE_HIT, 5, scene);
             }
             if (!mUnk12C) {
-                Unk800ABDC4* player = fn_800ABDC4(lbl_80619D10, mScenes[scene]);
-                if (player && player->mScore > HIGH_SCORE) {
+                cShowdownScore* score =
+                        cOverlayManager::sManager->GetShowdownScore(mScenes[scene]);
+                if (score && score->GetDistance() > HIGH_SCORE) {
                     mUnk12C = 1;
                 }
             }

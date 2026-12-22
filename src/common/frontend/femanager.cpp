@@ -494,7 +494,7 @@ void cFEManager::ClientSlot5()
             case 3:
             case 7:
             case 8:
-                over = lbl_80619D10->IsPracticeOver();
+                over = cOverlayManager::sManager->IsFinished();
                 break;
             }
             if (mDemo.Update() || over)

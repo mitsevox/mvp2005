@@ -107,6 +107,8 @@ public:
 
     // How hard the game is for a side, 0 or 1.
     int GetDifficulty(int side) const { return mDifficulty[side]; }
+    // Which of the four distances wins the home run showdown for a side.
+    int GetShowdownGoal(int side) const { return mShowdownGoal[side]; }
     void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
     int GetController(int side) const { return mControllerSlots[side]; }
     // Gives a side a controller, or -1 for none, and its player a name.
@@ -182,7 +184,7 @@ public:
     int mUnk148;                    // 0x148
     int mUnk14C;                    // 0x14C
     int mUnk150;                    // 0x150
-    int mUnk154[2];                 // 0x154 to 0x17C, each a choice that both sides have
+    int mShowdownGoal[2];           // 0x154 to 0x17C, each a choice that both sides have
     int mUnk15C[2];                 // 0x15C
     int mUnk164[2];                 // 0x164
     int mUnk16C[2];                 // 0x16C
@@ -230,6 +232,8 @@ public:
 // The games that can be on at once. The first is the only one but in the home run derby and the
 // pitcher showdown, where the second player's game is the other. In progress.
 struct cGameSettingsStore {
+    cBackend* GetGame(int player) const { return mGames[player]; }
+
     int mUnk0;
     cBackend* mGames[2]; // 0x4
 };

@@ -107,6 +107,8 @@ public:
     virtual int Unk030() { return mText ? MEM_getblocksize(mText) : 0; }
     virtual unsigned short* GetBuffer() { return mText; }
 
+    void ShowColor(cFloatColor color) { SetTextColor(color); }
+
     // Whether a line may end in the middle of a word.
     void SetBreaksWords(bool breaksWords) { mBreaksWords = breaksWords; }
     // Where the text starts in the element's width, for the way it is aligned.
@@ -161,8 +163,6 @@ public:
     virtual void ShowStateColor();
 
 private:
-    void ShowColor(cFloatColor color) { SetTextColor(color); }
-
     cFloatColor mNormalColor;      // 0x8C
     cFloatColor mHighlightedColor; // 0x9C
     cFloatColor mPressedColor;     // 0xAC

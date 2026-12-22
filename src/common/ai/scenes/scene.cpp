@@ -312,8 +312,6 @@ void* cTPScene::GetLightGeometry()
     return 0;
 }
 
-extern "C" void fn_800AB2B0();
-
 cTPScene::~cTPScene()
 {
     int i;
@@ -364,7 +362,7 @@ cTPScene::~cTPScene()
     SAFE_DELETE(mCrowd584);
     SAFE_DELETE(mFlags);
     SAFE_DELETE(mUnk740);
-    fn_800AB2B0();
+    cOverlayManager::Destroy();
 }
 
 
@@ -1244,7 +1242,7 @@ void cTPScene::ResetForNewScene()
 
     if (mUnk700)
         mUnk700->Restart();
-    lbl_80619D10->Slot22();
+    cOverlayManager::sManager->Reset();
     if (mMode != 1)
         sModeStates[mMode].mReset(this);
     lbl_8061FEDC->DrawLoadingProgress(1, 8.7f / 17.0f);
@@ -1469,10 +1467,6 @@ cPresentationCamera* cTPScene::GetLayerCamera(int index)
     return 0;
 }
 
-// Shows an event of the scene on the screens over the game.
-extern "C" void fn_800AB8C8(cOverlayManager* overlays, cTPScene* scene, int event,
-                            cGameEvent* payload, int value);
-
 // The practices do not count outs, strikes or balls in the game's record.
 void cTPScene::OnEvent(int event, cGameEvent* payload, int value)
 {
@@ -1485,7 +1479,7 @@ void cTPScene::OnEvent(int event, cGameEvent* payload, int value)
         && (event != BALLEVENT_FOUL || GetRules()->mCountStrikes)
         && (event != BALLEVENT_STRIKE || GetRules()->mCountStrikes))
         mBackend->OnEvent(event, payload, value);
-    fn_800AB8C8(lbl_80619D10, this, event, payload, value);
+    cOverlayManager::sManager->OnEvent(this, event, payload, value);
 }
 
 // Shows the scene again once the play that was being simulated is over.

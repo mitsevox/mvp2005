@@ -399,7 +399,7 @@ void cEndOfGameState::Enter()
     mGame->mUnk700->EndGame();
     mScene->mScriptManager->StopScenePlayback();
     RaiseEvent(&mGame->mSceneEventNode, BASEBALLEVENT_END_OF_GAME, 0, 0, 0);
-    lbl_80619D10->Finish(0);
+    cOverlayManager::sManager->Finish(0);
     mGame->mScriptManager->StartGameEnding();
 }
 
@@ -407,7 +407,7 @@ void cEndOfGameState::Update()
 {
     if (!mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() &&
         gFirstGameLoop->mExitCode != 2)
-        fn_800AB9A8(lbl_80619D10, 1);
+        cOverlayManager::sManager->Show(FEHANDLER_VIEW_GAME_OVER);
 }
 
 void cEndOfGameState::Leave()

@@ -14,10 +14,6 @@
 // How long a message stays, in frames.
 #define MESSAGE_FRAMES 120
 
-// Tells the object that draws the overlays that its screen has come up, or has gone.
-extern "C" void fn_800AB618(cOverlayManager* screens);
-extern "C" void fn_800AB6B8(cOverlayManager* screens);
-
 // No message yet.
 cFEMiniGameHud::cFEMiniGameHud(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
@@ -25,7 +21,7 @@ cFEMiniGameHud::cFEMiniGameHud(const char* name, bool visible, bool enabled, int
 
 // Lets go of the overlays.
 cFEMiniGameHud::~cFEMiniGameHud() {
-    fn_800AB6B8(lbl_80619D10);
+    cOverlayManager::sManager->OnScreenClosed();
 }
 
 // The game runs while the screen is up. The demonstration has a sign of its own.
@@ -38,7 +34,7 @@ void cFEMiniGameHud::OnEnter() {
     gFirstGameLoop->mPaused = false;
     EnableControllerRumble();
     Get("DEMOLOOP", true)->AsGroup()->SetVisible(lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1);
-    fn_800AB618(lbl_80619D10);
+    cOverlayManager::sManager->OnScreenOpened();
 }
 
 // The game stands still behind what comes next.
@@ -59,7 +55,7 @@ void cFEMiniGameHud::Update() {
     CanPause();
     if (mMessageEnd > 0 && mMessageEnd < cFEManager::sFrameCount) {
         mMessageEnd = 0;
-        if (lbl_80619D10->IsPracticeOver())
+        if (cOverlayManager::sManager->IsFinished())
             GoToGameSummary();
         else
             GoToRoundSummary();
@@ -116,7 +112,7 @@ bool cFEMiniGameHud::IsPlaying(int pad) {
 }
 
 // Pauses the game when its window loses the focus.
-void cFEMiniGameHud::OnEvent(int event) {
+void cFEMiniGameHud::OnEvent(int event, cGameEvent* payload) {
     if (event == FE_EVENT_WINDOWFOCUSLOST) {
         cFEScreenName name;
         name = "PAUSE";

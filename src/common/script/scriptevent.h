@@ -33,7 +33,8 @@ public:
 // A caption appears over the scene.
 class cScriptOverlayEvent : public cGameEvent {
 public:
-    cScriptOverlayEvent();
+    cScriptOverlayEvent(int overlay) : cGameEvent(SCRIPTEVENT_SCRIPTOVERLAY), mOverlay(overlay) {}
+    virtual ~cScriptOverlayEvent() {}
 
     int mOverlay;                   // 0x08 which one
 };
