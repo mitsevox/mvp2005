@@ -7,7 +7,7 @@ target has the animation first (0x80290B3C), ours the 0.
 No change:
 
 - `animation` as an `int`, or declared first, before `node`, before `next` or after `found`.
-- `latest` declared after `found`; `found` declared first, as a `bool` or as an `unsigned int`.
+- `latest` declared after `found`; `found` declared first, as an `int` or as an `unsigned int`.
 - 0 as an `int` or a `double`; the last argument as `false`; `mKindId` in a local.
 
 Worse:

@@ -238,7 +238,7 @@ private:
     void AvoidTeammate(cPlayer* player, cTPScene* scene);
     int EvaluateMode64(cPlayer* player);
     int SelectMovementForCurrentAnimation(cPlayer* player);
-    int SelectSpecialMovement(cPlayer* player);
+    int TurnAtEnd(cPlayer* player);
     void SetFallbackMovementAnimation(cPlayer* player);
     float GetMovementSpeed(cPlayer* player, cChooseTarget* target);
     float CalculateMovementSpeed(cPlayer* player, cChooseTarget* target, int setup, float* measurement);

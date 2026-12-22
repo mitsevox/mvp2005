@@ -4,8 +4,20 @@
 // first of the player object's files in path order, which the object's code follows
 // (docs/filemap.md). Built inside player_all.cpp. Its start is the object's first function
 // (0x8023BD88); its end is open.
-#include "common/ai/player/player.h"
+#include "common/main/tp.h"
+#include "common/script/scriptrequest.h"
+#include "common/script/scriptflow.h"
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/animation/animationmarkers.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "gamelib/animlib/animgraph.h"
+#include "common/ai/general/emotionmixer.h"
 #include "common/ai/physics/ball.h"
+#include "gamelib/animlib/animinfo.h"
+#include "common/camera/camerasettings.h"
+#include "unk/debugpages.h"
+#include "unk/particles.h"
+#include "common/ai/player/player.h"
 #include "common/ai/physics/bat.h"
 #include "eagl/transform.h"
 #include "common/ai/umpire/umpireactor.h"
@@ -74,6 +86,83 @@ static int sMajorLeagueBoosts[NUM_ATTRS] = { 0 };
 static int sMinorLeagueBoosts[NUM_ATTRS] = {
     0, 20, 20, 10, 0, 20, 30, 0, 0, 0, 15, 15, 0, 20, 25
 };
+
+// The debug menu's switches for the players, and the counts and settings of the drawing.
+float gUnk8061D2A0 = 0.1f; // nothing reads this one or the next
+float gUnk8061D2A4 = 0.0f;
+bool gDisplayBoneEvents = false;
+int gModelsPrepared = 0; // the models made ready so far
+int gUnk8061D2B0 = 0;
+bool gDisableHeadTracking = false;
+bool gJamesOptimizationTest = false;
+
+// The names of the shapes in the players' model files, in the order of eModelPart.
+const char* gModelPartNames[] = {
+    "G_LHDShape", "G_RHDShape", "G_HEADShape", "G_HAIRShape", "G_HAIRLONGShape", "G_GGLFShape",
+    "G_GGLLShape", "G_LEGSPShape", "G_LEGS_FShape", "G_LEGS_LShape", "G_LEGS_LFShape",
+    "G_LEGS_CShape", "G_LEGS_CFShape", "G_SHOEShape", "G_LACESShape", "G_GLVFShape", "G_GLVCShape",
+    "G_TORSOShape", "G_TORSO_FShape", "G_TORSO_CShape", "G_TORSO_MShape", "G_HATShape",
+    "G_HAT_CShape", "G_HATSHDShape", "G_BATTERSHINShape", "G_CHSTPShape", "G_WRISTBSShape",
+    "G_WRISTBLShape", "G_ELBOGHShape", "G_ELBOGSShape", "G_WRISTBLRShape", "G_WRISTBSRShape",
+    "G_NBFAShape", "G_NBFFShape", "G_MAJARShape", "G_MAJALShape", "G_MAJBRShape", "G_MAJBLShape",
+    "G_MAJMRShape", "G_MAJMLShape", "G_HELMShape", "G_MASKShape", "G_SHINShape", "G_HHLMShape",
+    "G_HCAGEShape", "G_MASK_Shape"
+};
+const char* gHairPartName = "G_HAIRShape";
+
+// The actions every player shares, and how many players there are.
+cPlayerAction* cPlayer::sActionPool = 0;
+cPlayerAction* cPlayer::sFreeActions = 0;
+int gPlayerCount = 0;
+
+// More of the debug menu's switches: how the players look, and how they catch.
+bool gOverrideHatDecision = false; // the menu's "Override AI Hat Decision"
+bool gWearingHat = false;
+bool gDisplayCollisionGeometry = false;
+bool gOnlyPosedCollisionGeometry = false;
+bool gDisplayPlayerLOD = false;
+bool gShowDirtOnUniform = false; // set, the uniforms are dirty and torn everywhere
+bool gForceCooperstownBodyType = false;
+bool gEnablePerPlayerDebugText = false;
+// The fielder misses the next ball, every ball or every batted ball, or it glances off the glove.
+bool gMissNextBall = false;
+bool gAlwaysMissBall = false;
+bool gAlwaysMissHitBall = false;
+bool gTipNextBall = false;
+bool gAlwaysTipBall = false;
+bool gAlwaysTipHitBall = false;
+bool gBobbleHitBallActive = false;
+bool gDropHitBallActive = false;
+bool gEverybodyCanAlwaysDive = false;
+
+// Three pairs of a number near a player's weight in pounds and a scale near 1. Nothing reads them.
+float gUnk8061D3C8[3][2][2] = {
+    { { 150.0f, 1.0f }, { 190.0f, 1.08f } },
+    { { 190.0f, 0.9f }, { 230.0f, 1.05f } },
+    { { 200.0f, 0.95f }, { 260.0f, 1.1f } }
+};
+
+// The debug menu's counts of the catches, by how they ended and by how hard they were.
+int gUnintentionalMisses = 0;
+int gIntentionalMisses = 0;
+int gIntentionalTips = 0;
+int gBobbledCatches = 0;
+int gDroppedCatches = 0;
+int gRoutineCatches = 0;
+int gEasyCatches = 0;
+int gMediumCatches = 0;
+int gHardCatches = 0;
+int gExtremeCatches = 0;
+
+// The skin tone of each generic face.
+int gGenericFaceSkinTones[] = { 0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 7, 8, 9, 9, 10 };
+
+bool gOrbitCamera = false;
+bool gOverrideHead = false;
+bool gOverrideRightFielderUniform = false; // set, the textures are looked up again every time
+int gOverrideHeadIndex = 0;
+bool gDisplayLodStats = false; // the debug menu's "Display LOD Stats"
+float gLodStatsY = 0.1f; // where its next line goes, from 0 to 1 down the picture
 
 cAttributeOverride gAttributeOverride;
 cAttributeBoost gAttributeBoost;
@@ -325,7 +414,6 @@ enum eLeagueLevel {
     LEAGUELEVEL_AA,
     LEAGUELEVEL_A
 };
-
 
 // Sets the boosts for a new game: none for the majors and the same table for every minor league.
 void cAttributeBoost::StartGame(cTPScene* scene)
@@ -907,10 +995,6 @@ void cPlayer::ClientSlot5()
 
 extern signed char lbl_806EF9C6;
 extern bool gDisplayNames;
-extern int gDisplayAnimationLists;
-extern bool gDisplayPlayerLOD;
-extern int lbl_8061D2B0;
-extern float lbl_8061D488;
 
 // Goes on with a catch that lasts for some frames: tries it again with the left hand where it is
 // now. A ball already in hand calls it off.
@@ -991,9 +1075,6 @@ int cPlayer::IsBattingOrOnDeck(int slot)
         return 1;
     return 0;
 }
-
-// Set, the uniforms are dirty and torn everywhere.
-extern bool gShowDirtOnUniform;
 
 // The year of the uniform that a side wears.
 extern "C" int fn_802C41A0(cAssetTextureCache* textures, int side, int slot, int useOverride);
@@ -1121,12 +1202,10 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
     key->mBoneProfile = mAppearance.mBoneProfile;
 }
 
-extern const int lbl_8061D420[15];
-
 // The skin tone of a generic face.
 int cPlayer::GetGenericFaceSkinTone(int index)
 {
-    return lbl_8061D420[index];
+    return gGenericFaceSkinTones[index];
 }
 
 // Whether the player is left-handed in a scene with no game to play, for the hands they bat and
@@ -1196,22 +1275,28 @@ void cPlayer::Unk8023ECD4(int index, COORD3* point)
         *point = best->mPoints[index];
 }
 
+// More of the debug menu's switches.
+int gDisplayAnimationLists;
+int gUnk8068CD10; // nothing reads it
+bool gDrawFocusRoleFuturePos;
+bool gDrawFocusRoleLookAtInfo;
+
 // Leave the player in a slot out of the picture. The debug menu has an item for the batter; nothing
 // in this build sets the others.
-extern bool gHideBatter;
-extern int gHideRunner1;
-extern int gHideRunner2;
-extern int gHideRunner3;
-extern int gHidePitcher;
-extern int gHideCatcher;
-extern int gHideFirstBaseman;
-extern int gHideSecondBaseman;
-extern int gHideThirdBaseman;
-extern int gHideShortstop;
-extern int gHideLeftFielder;
-extern int gHideCenterFielder;
-extern int gHideRightFielder;
-extern int gHideUmpires;
+bool gHideBatter;
+bool gHideRunner1;
+bool gHideRunner2;
+bool gHideRunner3;
+bool gHidePitcher;
+bool gHideCatcher;
+bool gHideFirstBaseman;
+bool gHideSecondBaseman;
+bool gHideThirdBaseman;
+bool gHideShortstop;
+bool gHideLeftFielder;
+bool gHideCenterFielder;
+bool gHideRightFielder;
+bool gHideUmpires;
 
 extern "C" int fn_80178DB4(cBenchAI* bench);
 
@@ -1386,7 +1471,6 @@ COORD3 cPlayer::GetHeadingVector()
 }
 
 // Where these nodes are in the players' skeleton. The asset manager looks them up by name.
-extern signed char lbl_806EF9C4; // LConstraint
 extern signed char lbl_806EF9C5; // RConstraint
 extern signed char lbl_806EF9C9; // RHand
 extern signed char lbl_806EF9CA; // LFoot
@@ -1597,9 +1681,6 @@ void cPlayer::DrawTextOverPlayer(float x, float y, int count, char** lines, int 
 
 extern int lbl_8061E9F4; // the frames drawn so far
 extern int gIsPitcherShowdown;
-extern bool gDisplayLodStats;  // the debug menu's "Display LOD Stats"
-extern float gLodStatsY;      // where its next line goes, from 0 to 1 down the picture
-extern bool gEnablePerPlayerDebugText; // the debug menu's "EnablePerPlayerDebugText"
 extern int gReplayActive;     // a replay is shown
 
 // Draws the player for the layer being drawn, if the model for its track is ready and the camera
@@ -1842,8 +1923,7 @@ void cPlayer::RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* c
 
 // Drawing the shine on the players needs the reflections.
 extern int lbl_80620164;
-extern int lbl_8061D2AC; // the models made ready so far
-extern int lbl_8061D474; // set, the models keep the textures they have
+int gKeepModelTextures = 0; // set, the models keep the textures they have
 
 // Points value at what a model's variable holds, if it can be changed.
 static inline bool GetValue(const EAGL::Model::Variable* variable, float*& value)
@@ -1907,11 +1987,11 @@ void cPlayer::PrepareModel(int track)
 
                 mShownLevel = GetShownLevel(current);
                 if (mShownLevel != 4) {
-                    ++lbl_8061D2AC;
+                    ++gModelsPrepared;
                     cPlayerChoice628* choice = mChoices628[current];
                     static AssetTextureKey key;
                     FillTextureKey(&key, slot);
-                    if (!lbl_8061D474)
+                    if (!gKeepModelTextures)
                         lbl_8061E978->GetTextureCache()->BindModelTextures(
                             choice->mVariants[0].mModel, mFaceTextures, choice->mPriority, &key);
                     HideModelParts(choice);
@@ -2021,11 +2101,10 @@ void cPlayer::MarkModelChanged(int slot)
     mModelChanged[slot] = 1;
 }
 
-extern bool gOverrideRightFielderUniform; // set, the textures are looked up again every time
 // The frames to wait before a model is swapped for a more detailed one, and for a less detailed
 // one.
-extern int lbl_8061D478;
-extern int lbl_8061D47C;
+int gFramesToFinerModel = 2;
+int gFramesToCoarserModel = 60;
 
 // The face textures for a player, and the model with its textures. Each may be one in use
 // elsewhere.
@@ -2050,10 +2129,10 @@ void cPlayer::ShowModel(int track, int level)
     if (shown != level || mModelChanged[track]) {
         int mustChange = mModelChanged[track];
         if (shown > level) {
-            if (lbl_8061E9F4 - last->mChangeFrame > lbl_8061D478)
+            if (lbl_8061E9F4 - last->mChangeFrame > gFramesToFinerModel)
                 mustChange = 1;
         } else {
-            if (lbl_8061E9F4 - last->mChangeFrame > lbl_8061D47C)
+            if (lbl_8061E9F4 - last->mChangeFrame > gFramesToCoarserModel)
                 mustChange = 1;
         }
         if (mustChange) {
@@ -2206,8 +2285,8 @@ void cPlayer::DrawDebugText()
 }
 
 extern int gDrawMoundShadow;   // 1 when the game starts
-extern int gHideMoundShadow;   // nothing sets it
-extern float gMoundShadowHeight; // how far above the mound its shadow is drawn
+int gHideMoundShadow = 0;      // nothing sets it
+float gMoundShadowHeight = 1.0f; // how far above the mound its shadow is drawn
 extern cActorRenderClient* gMoundPart; // the part of the ballpark's model that is the mound
 extern COORD3 gShadowLightPosition;
 extern COORD4 gShadowColour;
@@ -2535,10 +2614,6 @@ void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat
     }
 }
 
-// The debug menu's "Override AI Hat Decision" and "Wearing Hat".
-extern bool gOverrideHatDecision;
-extern bool gWearingHat;
-
 // Shows what is on the player's head: a helmet for the batter, the runners and the player on deck,
 // once there were helmets; a mask for the umpire behind the plate; a cap for everybody else. With
 // nothing on it, the head's hair shows. The catchers' headgear is part of their gear.
@@ -2692,7 +2767,7 @@ void cPlayer::ClearTrack(int track)
         SetNoPose(1);
         mShownSlot = 13;
     }
-    if (mModelNoPose == 0 && (mSlot == 13 || mSlot == 17 || mSlot == 16 || lbl_8061D2B0)) {
+    if (mModelNoPose == 0 && (mSlot == 13 || mSlot == 17 || mSlot == 16 || gUnk8061D2B0)) {
         cAnimTrack* empty = &mTracks[track];
         empty->mWeight = 0.0f;
         empty->mNoPose = 0;
@@ -2758,7 +2833,7 @@ static inline void WritePosition(unsigned int** stream, COORD3 position)
 int cPlayer::SavePose(unsigned int** stream)
 {
     if (mModelNoPose == 0 &&
-        !((mSlot == 13 || mSlot == 17 || mSlot == 16 || lbl_8061D2B0) && !mFlag71C_1000)) {
+        !((mSlot == 13 || mSlot == 17 || mSlot == 16 || gUnk8061D2B0) && !mFlag71C_1000)) {
         cPlayerPoseHeader header;
         header.mNoPose = mModelNoPose;
         header.mMode = 0;
@@ -2870,7 +2945,7 @@ void cPlayer::SetTrack(int track, const unsigned int* from, const unsigned int* 
     cAnimTrack* shown = &mTracks[track];
     int oldSlot = shown->mFrame;
     int wasLeftHanded = shown->mFlag;
-    if (lbl_8061D2B0) {
+    if (gUnk8061D2B0) {
         shown->mWeight = weight;
         shown->mNoPose = 0;
         shown->mPosition = mPosition;
@@ -2915,6 +2990,8 @@ void cPlayer::SetTrack(int track, const unsigned int* from, const unsigned int* 
     }
 }
 
+float gUnk8061D488 = 3.0f; // in feet
+
 // Places the player's model where a track has them. In the main view the catcher stands back a
 // little while the camera is close behind them, and the pitcher moves with the ball as a replay is
 // steered by hand.
@@ -2927,8 +3004,8 @@ void cPlayer::ApplyTrack(int track)
         if (shown->mFrame == 1 && !mScene->mReplay->IsActive()) {
             cPresentationCamera* camera = mScene->GetLayerCamera(1);
             if (camera && camera->GetTunables() && camera->GetTunables()->IsCatcherMoved()) {
-                position.x -= lbl_8061D488 * 12.0f;
-                position.z -= lbl_8061D488 * 12.0f;
+                position.x -= gUnk8061D488 * 12.0f;
+                position.z -= gUnk8061D488 * 12.0f;
                 shown->mPosition = position;
             }
         }
@@ -2953,7 +3030,7 @@ struct cUnpackedLook {
 void cPlayer::UpdatePose(int track)
 {
     cAnimTrack* shown = GetTrack(track);
-    if (shown->mFrame == 13 || shown->mFrame == 17 || shown->mFrame == 16 || lbl_8061D2B0) {
+    if (shown->mFrame == 13 || shown->mFrame == 17 || shown->mFrame == 16 || gUnk8061D2B0) {
         mShownAppearance = mAppearance;
         shown->mFlag = SceneSlot4();
         cAnimationNode** nodes = mNodes618;
@@ -3226,11 +3303,6 @@ cPlayerAction* cPlayer::GetFirstAction()
         action = action->mNext;
     return action;
 }
-
-extern signed char lbl_806EF9C7;
-extern signed char lbl_806EF9C8;
-extern signed char lbl_806EF9C4;
-extern signed char lbl_8061EC9C[];
 
 // Where the player's hips will be the given time from now.
 COORD3 cPlayer::GetHipsAtTime(const float time)
@@ -3546,32 +3618,12 @@ bool cPlayer::IsFirstCatchTry(int kind, int difficulty, int isJuggle, int isBack
     return isRepeat == 0;
 }
 
-// What a programmer can set in the debug menu: the fielder misses the next ball, every ball or
-// every batted ball, or it glances off the glove.
-extern bool gMissNextBall;
-extern bool gAlwaysMissBall;
-extern bool gAlwaysMissHitBall;
-extern bool gTipNextBall;
-extern bool gAlwaysTipBall;
-extern bool gAlwaysTipHitBall;
-
-// How the catches went, for the debug menu's table.
-extern int gUnintentionalMisses;
-extern int gIntentionalTips;
-extern int gBobbledCatches;
-extern int gDroppedCatches;
-extern int gRoutineCatches;
-extern int gEasyCatches;
-extern int gMediumCatches;
-extern int gHardCatches;
-extern int gExtremeCatches;
-
 // How a ball that glances off the glove flies: up to so much less than so far up, at so much of its
 // speed and a little more.
-extern float gCatchTipUpRandom;
-extern float gCatchTipUp;
-extern float gCatchTipSpeedKept;
-extern float gCatchTipSpeed;
+float gCatchTipUpRandom = 0.25f;
+float gCatchTipUp = 0.1f;
+float gCatchTipSpeedKept = 0.11f;
+float gCatchTipSpeed = 9.6f;
 
 extern "C" {
 int fn_801BCD3C(cUmpireAI* umpire, cBallActor* ball, cPlayer* player, int* base);
@@ -4092,10 +4144,6 @@ int cPlayer::GetNearestBase(float* distanceSquared)
     return FindNearestBase(mPosition, distanceSquared);
 }
 
-extern float gParticleStartDelay;
-extern float gParticleEndDelay;
-extern float gParticleYOffset;
-extern float lbl_8061D4C4;
 struct cUnk8061FE10 {
     char mPad0[0x110];
     int mUnk110;
@@ -4144,13 +4192,13 @@ static inline float GetHeadingBetween(const COORD3& from, const COORD3& to)
 }
 
 // Whether an infielder with less than three feet to go is not charged for the turn.
-extern int gInfieldersSkipShortTurns;
+int gInfieldersSkipShortTurns = 1;
 // Seconds the run time below adds for what the player is in the middle of.
-extern float lbl_8061D4A0;
-extern float lbl_8061D4A4;
-extern float lbl_8061D4A8;
-extern float lbl_8061D4AC;
-extern float lbl_8061D4B0;
+float gUnk8061D4A0 = 3.0f;
+float gUnk8061D4A4 = 0.2f;
+float gUnk8061D4A8 = 0.5f;
+float gUnk8061D4AC = 1.0f;
+float gUnk8061D4B0 = 0.1f;
 
 // How long the player would take to run a distance, in seconds, from the start given or, without
 // one, from the way they are now.
@@ -4233,7 +4281,7 @@ float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int al
         } else if (IsAnimationCode33(this, start) || IsAnimationCode34(this, start)) {
             float done = mNodes618[0]->GetAnimationTime(0);
             float left = 1.0f - done;
-            time += lbl_8061D4A0 * left;
+            time += gUnk8061D4A0 * left;
         }
         if (distance > range) {
             distance -= range;
@@ -4253,13 +4301,13 @@ float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int al
             } else {
                 unsigned int kind = mNodes618[0]->mKindId;
                 if (kind == 0x52D3659D)
-                    time += lbl_8061D4A4;
+                    time += gUnk8061D4A4;
                 if (kind == 0xC3FB7E21 || kind == 0x98DC067F)
                     time += 0.1f;
                 else if (kind == 0x7133B4CB)
-                    time += lbl_8061D4A8;
+                    time += gUnk8061D4A8;
                 else if (kind == 0xF1977099)
-                    time += lbl_8061D4AC;
+                    time += gUnk8061D4AC;
                 const bool isWaiting = !mFlag71C_4000 && IsOutfieldSlot();
                 if (isWaiting) {
                     float wait = 0.4f;
@@ -4280,7 +4328,7 @@ float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int al
                     break;
                 }
                 if (isWaiting && IsAnimationCode4(this, start))
-                    startTime += lbl_8061D4B0;
+                    startTime += gUnk8061D4B0;
                 distance -= (1.0f - done) * startDistance;
                 time += distance / rate;
                 time += (1.0f - done) * startTime;
@@ -4553,10 +4601,12 @@ float cPlayer::GetSlowRunSpeed()
     return speed;
 }
 
+float gAlternateRunSpeed = 332.64f; // in inches a second
+
 // The reference speed used to adjust the initial batter-runner speed.
 float cPlayer::GetAlternateRunSpeed()
 {
-    return lbl_8061D4B4;
+    return gAlternateRunSpeed;
 }
 
 // How fast the player runs right now: their speed grows from slow to fast as they get going. A
@@ -4642,6 +4692,13 @@ float cPlayer::GetMovementRange(int allowance, int squareDistance)
     return range;
 }
 
+// Seconds between a start or an end that is asked for and the dust's own, how far under the player it
+// rises, in inches, and the seconds between two puffs.
+float gParticleStartDelay = 0.0f;
+float gParticleEndDelay = 0.0f;
+float gParticleYOffset = 6.0f;
+float gDustInterval = 0.025f;
+
 // Sets up the dust the player kicks up on the way to a point, between two times from now.
 void cPlayer::StartDust(const COORD3& point, const float start, const float end)
 {
@@ -4685,7 +4742,7 @@ void cPlayer::UpdateDust()
     if (mDustOn == 0) {
         if (mDustStart > 0.0f && now >= mDustStart)
             AddDust(now, 1);
-    } else if (now > mDustTime + lbl_8061D4C4) {
+    } else if (now > mDustTime + gDustInterval) {
         if (now < mDustEnd) {
             AddDust(now, 0);
         } else {
@@ -4871,16 +4928,15 @@ void cPlayer::SetWatchingBall(int enabled)
     EnableLook(enabled);
 }
 
-extern float lbl_8061D4C8;
-extern float lbl_8061D4CC;
-extern bool gDisableHeadTracking;
+float gLookFrameTime = 1.0f / 60.0f; // seconds taken off the look each frame
+float gLookBackAngle = 25.0f;       // degrees from straight behind
 
 // Moves the player's look on by a frame. A player does not look at what is behind them: the head
 // turns back until it is in front again, unless they look over their shoulder at it.
 void cPlayer::UpdateLook()
 {
     if (mLookTimeLeft >= 0.0f) {
-        mLookTimeLeft -= lbl_8061D4C8;
+        mLookTimeLeft -= gLookFrameTime;
         if (mLookTimeLeft < 0.0f) {
             mLookTimeLeft = -1.0f;
             if (mLookState != LOOK_ENDING && mLookState != LOOK_NONE) {
@@ -4899,7 +4955,7 @@ void cPlayer::UpdateLook()
         COORD3 ground = GetGroundPosition();
         float heading = Heading(Subtract(mLookPoint, ground));
         float turn = AngleBetween(heading, facing - 3.1415927f);
-        if (fabsval(turn) < lbl_8061D4CC * (3.14159265358979323846f / 180.0f)) {
+        if (fabsval(turn) < gLookBackAngle * (3.14159265358979323846f / 180.0f)) {
             if (mLookSide == 0)
                 mLookSide = turn < 0.0f ? 1 : 2;
             float side = mLookSide == 2 ? -1.5707964f : 1.5707964f;
@@ -4929,9 +4985,9 @@ void cPlayer::UpdateLook()
         }
     }
     if (mLookState == LOOK_TURNING_BACK || mLookState == LOOK_ENDING || mLookState == LOOK_LOSING)
-        mLookTime -= lbl_8061D4C8;
+        mLookTime -= gLookFrameTime;
     else if (mLookState == LOOK_TURNING_TO || mLookState == LOOK_FINDING)
-        mLookTime += lbl_8061D4C8;
+        mLookTime += gLookFrameTime;
     if (mLookTime < 0.0f) {
         if (mLookState == LOOK_LOSING) {
             mLookState = LOOK_BEHIND;
@@ -5013,9 +5069,6 @@ void cPlayer::Unk8024A674(cPlayer*)
 {
 }
 
-
-static const COORD3 kUp = { 0.0f, 1.0f, 0.0f };
-
 // Where the lines this file's authors drew to check the walls would have gone. This build draws
 // none.
 static inline void DrawWallLine(const COORD3&, const COORD3&, cFloatColor, float)
@@ -5082,7 +5135,7 @@ void cPlayer::KeepOffWalls()
     const float back = 9.6f;
     COORD3 centre = kBasePositions[1];
     COORD3 away = Normalize(Subtract(GetPosition(), centre));
-    COORD3 up = kUp;
+    const COORD3 up = { 0.0f, 1.0f, 0.0f };
     COORD3 side = Normalize(CrossProduct(away, up));
     COORD3 from = GetWallCheckPosition();
     COORD3 move = Scale(Scale(away, running + reach + alternate), scale);
@@ -5879,6 +5932,12 @@ void cPlayer::TracePlayerEvent(const char*, int)
 {
 }
 
+// How many updates a step of an animation takes to blend its speed and lean to the player's own.
+int gSpeedBlendFrames = 15;
+int gLeanBlendFrames = 15;
+
+int gPlayerLODMax = 0; // a switch of the debug menu
+
 // The speed the player runs at starts from this one and blends to their own.
 inline void cPlayer::StartSpeedBlend(float speed)
 {
@@ -6008,247 +6067,4 @@ void cPlayerAppearance::Reset()
     ClearDirt();
     mUniformFlagB4 = 0;
     mOldUniform = 0;
-}
-
-// Sets the textures that the player's face is drawn with.
-void cPlayer::SetFaceTextures(AssetTextureCacheRecord* value)
-{
-    mFaceTextures = value;
-}
-
-// The player turns about the vertical axis only.
-void cPlayer::SetHeading(float x, float heading, float z)
-{
-    Unk80244858(heading);
-}
-
-// Turns the player to the supplied angle in radians.
-void cPlayer::SetHeading(float heading)
-{
-    Unk80244858(heading);
-}
-
-// Only the vertical component of the facing angles affects the player.
-void cPlayer::SetHeading(const COORD3& angles)
-{
-    Unk80244858(angles.y);
-}
-
-// Returns the heading as the yaw of an otherwise unrotated orientation.
-COORD3 cPlayer::GetHeadingAngles()
-{
-    COORD3 angles = gZeroCoord3;
-    angles.y = mNodes618[0]->GetHeading();
-    return angles;
-}
-
-// Exposes the state word initialized to zero when a player is reset.
-int cPlayer::SceneSlot4()
-{
-    return mLeftHanded;
-}
-
-// Which hand the player throws with: 1 for the left.
-int cPlayer::Unk80256A90()
-{
-    return Unk80256AC4();
-}
-
-// Reports the current player state through the scene virtual.
-int cPlayer::Unk80256AC4()
-{
-    return SceneSlot4();
-}
-
-// Reports the current player state through the scene virtual.
-int cPlayer::Unk80256AF8()
-{
-    return SceneSlot4();
-}
-
-// Gets the indexed value, initially set to the large sentinel in the constructor.
-float cPlayer::GetUnk6D4(int slot)
-{
-    return mFloat6D4[slot];
-}
-
-// Replaces the indexed value without changing the other slots.
-void cPlayer::SetUnk6D4(int slot, float value)
-{
-    mFloat6D4[slot] = value;
-}
-
-// Returns the index assigned to the Hips animation node.
-int cPlayer::GetHipsNodeIndex()
-{
-    return lbl_806EF9C7;
-}
-
-// Returns the index assigned to the Trajectory animation node.
-int cPlayer::GetTrajectoryNodeIndex()
-{
-    return lbl_806EF9C8;
-}
-
-// Returns the index assigned to the LConstraint animation node.
-int cPlayer::GetLeftConstraintNodeIndex()
-{
-    return lbl_806EF9C4;
-}
-
-// The chooser gets back the value it gave.
-int cPlayer::Unk80256B90(int value)
-{
-    return value;
-}
-
-// The chooser gets back the value it gave.
-int cPlayer::Unk80256B98(int value)
-{
-    return value;
-}
-
-// Returns the signed index at the start of the chooser record.
-int cPlayer::Unk80256BA0()
-{
-    return lbl_8061EC9C[0];
-}
-
-// Gives the animation chooser the best detail level the tracks show.
-int cPlayer::Unk80256BB0()
-{
-    return GetBestChoicePriority();
-}
-
-// Tests the signed halfword of player state that the chooser reads.
-int cPlayer::IsUnk71CPositive()
-{
-    return (short)mBits71C > 0;
-}
-
-// Gives the animation chooser the state returned by the scene virtual.
-int cPlayer::Unk80256BFC()
-{
-    return SceneSlot4();
-}
-
-// Gives the animation chooser the hand the player is shown using in the second track.
-int cPlayer::Unk80256C30()
-{
-    return SceneSlot5(1);
-}
-
-// The scale of the player's placed model.
-const COORD3& cPlayer::GetModelScale() const
-{
-    return mScale;
-}
-
-// The common factor used on each model axis.
-float cPlayer::GetModelScaleFactor() const
-{
-    return mModelScaleFactor;
-}
-
-// The model position in field coordinates.
-const COORD3& cPlayer::GetModelPosition() const
-{
-    return mPosition;
-}
-
-// Applies the position supplied by the chooser through the scene object.
-void cPlayer::SetChooserPosition(COORD3 position)
-{
-    SetPosition(position);
-}
-
-// Takes a value the animation chooser sets on the actor.
-void cPlayer::Unk80256CB4(float value)
-{
-    SetFloat350(value);
-}
-
-// Supplies the first of the actor's auxiliary animation vectors.
-COORD3 cPlayer::GetAnimVector320()
-{
-    return mVec320;
-}
-
-// Supplies the third auxiliary animation vector.
-COORD3 cPlayer::GetAnimVector338()
-{
-    return mVec338;
-}
-
-// Supplies the second auxiliary animation vector.
-COORD3 cPlayer::GetAnimVector32C()
-{
-    return mVec32C;
-}
-
-// Supplies the chooser with the transform of the player in the scene.
-const EAGL::Transform* cPlayer::GetChooserTransform()
-{
-    return GetCachedTransform();
-}
-
-// Supplies the chooser with the separate pose transform.
-const EAGL::Transform* cPlayer::GetPoseTransform()
-{
-    return GetPose()->GetCachedTransform();
-}
-
-// Returns the animation node's present heading in radians.
-float cPlayer::GetHeading()
-{
-    return mNodes618[0]->GetHeading();
-}
-
-// Supplies the separately owned animation node when one is bound.
-cLibNode* cPlayer::GetAuxiliaryAnimationNode()
-{
-    return mNodeAB8;
-}
-
-// Selects the animation node bound to this player at the requested index.
-cLibNode* cPlayer::GetAnimationNode(int index)
-{
-    return mNodes618[index];
-}
-
-// Gives the chooser the selected slot's first point.
-void cPlayer::GetChoicePoint0(COORD3* point)
-{
-    Unk8023ECD4(0, point);
-}
-
-// Gives the chooser the selected slot's second point.
-void cPlayer::GetChoicePoint1(COORD3* point)
-{
-    Unk8023ECD4(1, point);
-}
-
-// Gives the chooser the selected slot's third point.
-void cPlayer::GetChoicePoint2(COORD3* point)
-{
-    Unk8023ECD4(2, point);
-}
-
-// Gives the chooser the selected slot's fourth point.
-void cPlayer::GetChoicePoint3(COORD3* point)
-{
-    Unk8023ECD4(3, point);
-}
-
-// The player supplies no value for this chooser query.
-int cPlayer::Unk80256EBC()
-{
-    return 0;
-}
-
-// Keeps the primary animation node in step with the player's pose visibility.
-void cPlayer::SetNoPose(int noPose)
-{
-    mNoPose = noPose;
-    mNodes618[0]->SetPosing(noPose ^ 1);
 }

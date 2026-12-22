@@ -9,6 +9,9 @@
 // The larger of a and b. Declared here until a general game-side header exists.
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
+// The following base, capped at home (3).
+int NextBase(int base);
+
 // Per-runner random values rolled at the start of a play: how long each runner waits, and four
 // values per runner. Runners are indexed 0..3 by RunnerIndex.
 class cRunAttrib {

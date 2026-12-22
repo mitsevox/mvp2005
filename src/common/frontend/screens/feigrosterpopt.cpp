@@ -14,9 +14,6 @@
 #include "common/frontend/screens/fepausemenu.h"
 #include "common/script/scriptmanager.h"
 
-// The text id of what a player has.
-int fn_800E6058(int injury);
-
 // The menu is found when the screen comes up.
 cFEIGRosterPOpt::cFEIGRosterPOpt(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
@@ -276,7 +273,7 @@ void cFEIGRosterPOpt::FormatInjury(unsigned short* text, int isBatting) {
     int rosterIndex = team->FindRosterIndex(playerID, 1);
     int injury = team->mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_INJURYTYPE, rosterIndex);
     USTR_substitute2(text, lbl_8061977C->GetText(14701), name,
-                     lbl_8061977C->GetText(fn_800E6058(injury)));
+                     lbl_8061977C->GetText(GetInjuryTextId(injury)));
 }
 
 // Selects the row that puts the lineup right and says what is wrong: a batter who has to pitch, or a

@@ -227,6 +227,16 @@ add_relocations:
 - source: .text:0x80541808
   type: ha
   target: lbl_805FEE74
+# The box score prints a whole number in two branches that load the high half of the "%d" text and share
+# one load of the low half (ShowPitchers); dtk follows only the second.
+- source: .text:0x800E868C
+  type: ha
+  target: lbl_805BC1A8
+# cFEOneTeamScreen::OnNavBar loads the high half of the manager's pointer in two branches that share
+# the code that reads it; dtk follows only the second.
+- source: .text:0x800EBA80
+  type: ha
+  target: _10cFEManager.sManager
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

@@ -155,6 +155,7 @@ int cActionGoalUnk5::PlayThrow(cPlayer* player, unsigned int animation)
         return 1;
     }
     RaiseUnk0C(4);
+    // The ball is there: it has been used above.
     if (ball && ball->mAttachedPlayer != player)
         return 0;
     return 1;
@@ -173,8 +174,8 @@ int cActionGoalUnk5::UpdateAnimationC331A6BF(cPlayer* player)
     return 1;
 }
 
-// The way the ball goes, from where the thrower is or will be to a point. Before the throw starts,
-// some of the throws count from eight feet ahead of the thrower.
+// The way the ball goes, from where the thrower is or will be to a point. When the throw is played,
+// and not only planned, some of the throws count from eight feet ahead of the thrower.
 float cActionGoalUnk5::GetThrowHeading(cPlayer* player, COORD3 destination, cChooseTarget* target,
                                        int planned)
 {
@@ -261,7 +262,7 @@ void cActionGoalUnk5::SelectMovement(cPlayer* player, cChooseTarget* target, int
         flags = cAnimationNode::kLimitTime;
     }
     if (points) {
-        int isGlove = selection[1] == lbl_8061EC9C[0];
+        bool isGlove = selection[1] == lbl_8061EC9C[0];
         node->PlayAhead(target, animation, key, &left, pointCount, selection, points, 0, 0,
                         flags | cAnimationNode::kMoveState);
         if (isGlove && selection[1] == lbl_8061EC9C[0]) {
