@@ -98,7 +98,7 @@ enum eBallFlightEvent {
     FLIGHT_BALLPARK = 10,               // something in the ballpark other than the ground
     FLIGHT_GROUND = 11,
     FLIGHT_FOUL_POLE = 12,
-    FLIGHT_PADDED_WALL = 13,
+    FLIGHT_HARD_WALL = 13,
     FLIGHT_WALL = 14,
     FLIGHT_PEAK = 25
 };
@@ -108,6 +108,9 @@ class cBallPose {
 public:
     cBallPose() : mOrientation(gZeroQuat), mPosition(gZeroCoord3), mState(0) {}
     const COORD3& GetPosition() const { return mPosition; }
+    const cQuat& GetOrientation() const { return mOrientation; }
+    int GetState() const { return mState; }
+    void SetState(int state) { mState = state; }
     // Moves the pose to position, in the air.
     void SetPosition(const COORD3& position) { mPosition = position; mState = BALL_IN_AIR; }
 
@@ -133,13 +136,30 @@ public:
     int mPoseState;      // 0x14 pose state at the event
 };
 
+// What the ball can hit.
+enum eBallSurface {
+    SURFACE_GROUND = 0,
+    SURFACE_BODY = 2,
+    SURFACE_NET = 3,
+    SURFACE_FOUL_POLE = 4,
+    SURFACE_TARGET = 5,     // something that moves in the ballpark
+    SURFACE_LEFT_WALL = 6,
+    SURFACE_CENTER_WALL = 7,
+    SURFACE_RIGHT_WALL = 8
+};
+
 // How a ballpark's ground takes a bounce.
 struct cBallSurface {
-    float mInfieldBounce;   // 0x00 part of the speed into the ground that comes back
-    float mOutfieldBounce;  // 0x04
+    float mInfieldDamping;  // 0x00 part of the speed into the ground that is lost
+    float mOutfieldDamping; // 0x04
     float mGrip;            // 0x08 part of the ball's slide that a bounce takes away
-    float mMaxGrip;         // 0x0C most speed a rolling ball loses in one step
+    float mLeastRoll;         // 0x0C the least a sliding ball keeps, in inches a second
     float mSpinKept;        // 0x10 part of the spin that a bounce leaves
+};
+
+// How a ballpark's walls take a hit.
+struct cBallWall {
+    float mDamping; // 0x0 part of the speed into the wall that is lost
 };
 
 // How a ballpark's air acts on the ball.
@@ -152,7 +172,7 @@ struct cBallAir {
 // The ground, walls and air of one ballpark.
 struct cBallConditions {
     cBallSurface mSurface;  // 0x00
-    float mWallBounce;      // 0x14
+    cBallWall mWall;        // 0x14
     cBallAir mAir;          // 0x18
 };
 
@@ -168,9 +188,18 @@ public:
     // Called right after the velocity and the spin are set. Both are empty in this build.
     int GetAction() const { return mAction; }
     int HasBounced() const { return mHasBounced; }
+    const COORD3& GetPosition() const { return mPose.GetPosition(); }
+    const COORD3& GetFrom() const { return mFrom; }
+    const COORD3& GetTarget() const { return mTarget; }
+    const COORD3& GetVelocity() const { return mVelocity; }
+    const COORD3& GetSpin() const { return mSpin; }
     int IsNearWalls() const { return mNearWalls; }
     void OnSetVelocity();
     void OnSetSpin();
+    void SetPosition(const COORD3& position) { mPose.mPosition = position; }
+    void SetOrientation(const cQuat& orientation) { mPose.mOrientation = orientation; }
+    void SetVelocity(const COORD3& velocity) { mVelocity = velocity; OnSetVelocity(); }
+    void SetSpin(const COORD3& spin) { mSpin = spin; OnSetSpin(); }
     // 0 once mFinished is set; otherwise sets it when the ball has stopped, and returns 1.
     int IsRunning();
     const cBallFlightEntry* FindNextEvent(float time);
@@ -178,7 +207,7 @@ public:
     const cBallFlightEntry* FindPreviousEvent(float time);
     float FindPreviousEventTime(int kind, float time);
     // Bounces the ball off whatever it meets between two points. 1 when it met something.
-    int CollideWithBallpark(const COORD3* from, const COORD3* to);
+    int CollideWithBallpark(const COORD3& from, const COORD3& to);
     int MoveStep();
     void AccelerateStep();
     // Fills in the prediction as the ball passes the moments it asks for. 1 once it has passed them.
@@ -240,6 +269,9 @@ public:
     float GetTime() const { return mTime; }
     cThrowOutcome& GetThrow() { return mOutcome.mThrow; }
 
+    void Set(const COORD3& position, float time) { mPosition = position; mTime = time; }
+    void SetTime(float time) { mTime = time; }
+
     COORD3 mPosition;           // 0x00
     float mTime;                // 0x0C
     cBallOutcome mOutcome;      // 0x10
@@ -272,8 +304,8 @@ public:
     float FindPreviousEventTime(float time, int kind) {
         return mCurrent.FindPreviousEventTime(kind, time);
     }
-    // Marks one of the three walls (held to 0..2) as the padded one.
-    void SelectPaddedWall(int index);
+    // Marks one of the three walls (held to 0..2) as the hard one.
+    void SelectHardWall(int index);
     // 1 while what is predicted beyond time is short and the ball has not stopped.
     int IsWithinLimit(float time);
     int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
@@ -281,7 +313,7 @@ public:
     float GetStepSeconds();
     void KeepAhead(float time);
     cBallPrediction Extend(float seconds);
-    void BendPath(const COORD3& point, int easeIn, float start, float end, float limit);
+    void BendPath(float start, float end, float limit, const COORD3& point, int easeIn);
     int FindSampleIndex(float time, float* blend);
     float GetSamplePair(cBallPose& from, cBallPose& to, float time);
     COORD3 SamplePosition(float time);
@@ -315,7 +347,7 @@ public:
     int mUsesBallpark;                  // 0xAF0 the ballpark's walls are tested; 1 when built
     float mHeightAtFence;               // 0xAF4 written at the first bounce off the ballpark; over
                                         //       180 counts toward a home run
-    int mPaddedWalls[3];                // 0xAF8 one of the three is 1 (SelectPaddedWall)
+    int mHardWalls[3];                // 0xAF8 the ball comes off one of the three better (SelectHardWall)
 };
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
@@ -352,7 +384,7 @@ extern "C" float fn_801C17EC(cBallActor* ball);
 // Bounces the ball off a surface: changes its velocity, and its spin with it. surface is what it
 // hits, an eBallSurface.
 bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, COORD3& spin,
-                const cBallConditions& conditions, int surface, int isPadded);
+                const cBallConditions& conditions, int surface, bool isHard);
 // How steeply a throw is aimed above its target for its speed: more for the slow ones.
 float GetThrowLob(float speed);
 

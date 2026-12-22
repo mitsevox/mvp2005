@@ -24,6 +24,7 @@
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/geomlib/constraintgroup.h"
 #include "eagl/tevstage.h"
+#include "gc/exception/floatcolor.h"
 #include "unk/actorrenderclient.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
@@ -37,6 +38,109 @@ extern "C" int lbl_8061C954;
 extern "C" int FindAnimOwnerSlot(void* owner);
 extern "C" COORD3 lbl_8068BEA0;
 extern "C" int lbl_8061C940;
+extern "C" int lbl_8061CA10;
+extern "C" const COORD3 lbl_8061C998;
+extern "C" float lbl_8061C9A4;
+extern "C" float lbl_8061C9A8;
+extern "C" const COORD3 lbl_8061C9AC[3];
+extern "C" float lbl_8061C9D0[4];
+extern "C" float lbl_8061C9E0;
+extern "C" float lbl_8061C9E4;
+extern "C" float lbl_8061C9E8;
+extern "C" float lbl_8061C9EC;
+extern "C" const COORD4 lbl_806055F8;
+extern "C" float lbl_8061CA14;
+extern "C" const cBallSurface lbl_805D0070;
+extern "C" const cBallWall lbl_805D0084;
+extern "C" const cBallAir lbl_805D0088;
+
+// What a ballpark does to the ball, by day and by night.
+struct cBallparkConditions {
+    int mStadium;                   // 0x00
+    int mNightStadium;              // 0x04
+    const cBallSurface* mSurface;   // 0x08
+    const cBallWall* mWall;         // 0x0C
+    const cBallAir* mAir;           // 0x10
+};
+extern "C" const cBallparkConditions lbl_805D0094[58];
+
+// 1 for a number above 0, -1 for one below it.
+static inline float SignOrZero(float value)
+{
+    if (value > 0.0f)
+        return 1.0f;
+    else if (value < 0.0f)
+        return -1.0f;
+    return 0.0f;
+}
+
+static inline float QuatDot(const cQuat& a, const cQuat& b)
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+}
+
+static inline float Length(const cQuat& q)
+{
+    float lengthSquared = QuatDot(q, q);
+    return sqrtf(lengthSquared);
+}
+
+// The rotation a part of the way from one to another, the short way round.
+static inline void BlendQuats(cQuat& result, const cQuat& from, const cQuat& to, float t)
+{
+    if (QuatDot(from, to) > 0.0f) {
+        result.x = from.x + t * (to.x - from.x);
+        result.y = from.y + t * (to.y - from.y);
+        result.z = from.z + t * (to.z - from.z);
+        result.w = from.w + t * (to.w - from.w);
+    } else {
+        result.x = from.x - t * (to.x + from.x);
+        result.y = from.y - t * (to.y + from.y);
+        result.z = from.z - t * (to.z + from.z);
+        result.w = from.w - t * (to.w + from.w);
+    }
+    float scale = 1.0f / Length(result);
+    result.x *= scale;
+    result.y *= scale;
+    result.z *= scale;
+    result.w *= scale;
+}
+
+// How fast a rotation changes while the object spins: the axis it turns around, as long as it turns
+// fast in radians a second.
+static inline cQuat SpinRate(const COORD3& spin, const cQuat& q)
+{
+    cQuat rate;
+    rate.w = 0.5f * (-spin.x * q.x - spin.y * q.y - spin.z * q.z);
+    rate.x = 0.5f * (spin.x * q.w + spin.y * q.z - spin.z * q.y);
+    rate.y = 0.5f * (spin.y * q.w + spin.z * q.x - spin.x * q.z);
+    rate.z = 0.5f * (spin.z * q.w + spin.x * q.y - spin.y * q.x);
+    return rate;
+}
+
+static inline cQuat Scale(const cQuat& q, float s)
+{
+    return (const COORD4&)q * s;
+}
+
+static inline cQuat Add(const cQuat& a, const cQuat& b)
+{
+    return (const COORD4&)a + (const COORD4&)b;
+}
+
+// The same rotation at length 1.
+static inline COORD4 Normalize(const cQuat& v)
+{
+    float length = Sqrt(v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w);
+    if (length != 0.0f)
+        return (const COORD4&)v / length;
+    return gZeroCoord4;
+}
+
+static inline void Interpolate(cQuat& result, const cQuat& from, const cQuat& to, float t)
+{
+    BlendQuats(result, from, to, t);
+}
 extern "C" float lbl_8061C944;
 extern "C" float lbl_8061C948;
 extern "C" signed char lbl_806EF9C4;
@@ -86,12 +190,6 @@ extern "C" void fn_802F4F40(cPitchMeter* meter);
 static inline float FlatDistance(const COORD3& a, const COORD3& b)
 {
     return Sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
-}
-
-// The square of it.
-static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b)
-{
-    return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
 }
 
 // A copy of a vector, made one number at a time.
@@ -924,7 +1022,7 @@ void cBallActor::BendPath(float start, float end, float limit, const COORD3& poi
 {
     if (limit > 0.0f)
         limit += mFlightTime;
-    mFlight->BendPath(point, mode, mFlightTime + start, mFlightTime + end, limit);
+    mFlight->BendPath(mFlightTime + start, mFlightTime + end, limit, point, mode);
 }
 
 // Identifies the pitch group the pitch-target code handles together.
@@ -2771,6 +2869,108 @@ cBallFlight::~cBallFlight()
     mSamples = 0;
 }
 
+// Moves the ball by one frame: along its path or off what it meets, then round by its spin. Notes
+// the heights it passes on the way. 1 when it met something.
+int cBallState::MoveStep()
+{
+    int hasHit = 0;
+    COORD3 from = mPose.mPosition;
+    COORD3 to = Add(from, Scale(Scale(GetVelocity(), mTimeScale), 1.0f / 60.0f));
+    if (CollideWithBallpark(from, to))
+        hasHit = 1;
+    else
+        SetPosition(to);
+    COORD3 now = mPose.mPosition;
+    float time = mTime + 1.0f / 60.0f;
+    if (!mHasBounced) {
+        if (SignOrZero(from.y - 120.0f) != SignOrZero(now.y - 120.0f)) {
+            if (now.y <= 120.0f)
+                RecordPoseEvent(mPose, FLIGHT_BELOW_TEN_FEET, time);
+            else
+                RecordPoseEvent(mPose, FLIGHT_ABOVE_TEN_FEET, time);
+        } else if (SignOrZero(from.y - 72.0f) != SignOrZero(now.y - 72.0f)) {
+            if (now.y <= 72.0f)
+                RecordPoseEvent(mPose, FLIGHT_FIRST_BELOW_SIX_FEET, time);
+        }
+    }
+    if (SignOrZero(from.y - 120.0f) != SignOrZero(now.y - 120.0f)) {
+        if (now.y <= 120.0f)
+            RecordPoseEvent(mPose, FLIGHT_BELOW_TEN_FEET_AGAIN, time);
+    }
+    if (SignOrZero(from.y - 60.0f) != SignOrZero(now.y - 60.0f)) {
+        if (now.y <= 60.0f)
+            RecordPoseEvent(mPose, FLIGHT_BELOW_FIVE_FEET, time);
+    }
+    const cQuat& orientation = mPose.mOrientation;
+    const cQuat& turned = Add(orientation, Scale(SpinRate(Scale(GetSpin(), 0.104816f), orientation), 1.0f / 60.0f));
+    SetOrientation(Normalize(turned));
+    return hasHit;
+}
+
+// Changes the velocity by one frame of the ball's weight, the air it flies through and its spin.
+// The wind blows less near the ground, and only on a hit. A fast spin pulls the ball across its
+// path and wears off; a pitch that turns around the way it flies is pulled along the ball's own axis.
+// A rolling ball that has slowed enough stops.
+void cBallState::AccelerateStep()
+{
+    const cBallAir& air = mFlight->mConditions.mAir;
+    const cBallPose& pose = mPose;
+    int state = pose.mState;
+    if (state == BALL_IN_HAND || state == BALL_STOPPED || state == BALL_CAUGHT_UP)
+        return;
+    COORD3 change = Scale(lbl_8061C998, mTimeScale);
+    if (state == BALL_IN_AIR) {
+        COORD3 wind = gZeroCoord3;
+        cTPScene* scene = mFlight->mActor->mScene;
+        cStadium* stadium = scene->mStadium;
+        if (stadium && mAction != BALL_PITCHED && mAction != BALL_THROWN && scene->mMode != 9) {
+            wind = stadium->GetWind();
+            const float fullHeight = 3600.0f;
+            float share = mPose.mPosition.y / fullHeight;
+            share = CLAMP(share, 0.1f, 1.0f);
+            ScaleBy(wind, share);
+        }
+        COORD3 stream = Subtract(wind, mVelocity);
+        float speed = Length(stream);
+        COORD3 direction = speed > 6.688f ? Divide(stream, speed) : gZeroCoord3;
+        COORD3 drag = Scale(Scale(stream, speed), air.mDrag);
+        AddTo(change, drag);
+        COORD3 spin = mSpin;
+        float spinSpeed = Length(spin);
+        if (spinSpeed > 120.0f) {
+            COORD3 lift = Scale(CrossProduct(stream, spin), air.mLift);
+            AddTo(change, lift);
+            float share = RangePosition(lbl_8061C9EC, spinSpeed, lbl_8061C9E8);
+            share = CLAMP(share, 0.0f, 1.0f);
+            float kept = Interpolate(lbl_8061C9E4, share, lbl_8061C9E0);
+            spin = Scale(spin, kept);
+            SetSpin(spin);
+        } else if (spinSpeed > 30.0f && mAction == BALL_PITCHED) {
+            COORD4 side = lbl_806055F8;
+            COORD4 turned;
+            cSceneObject object;
+            object.SetQuat(mPose.mOrientation);
+            object.TransformLocalPoint(&side, &turned);
+            COORD3 pull = (COORD3){turned.x, turned.y, turned.z};
+            pull = Normalize(pull);
+            float along = DotProduct(pull, direction);
+            pull = Scale(Scale(Scale(pull, along), air.mGyro), speed);
+            SubtractFrom(pull, Scale(direction, DotProduct(pull, direction)));
+            AddTo(change, pull);
+        }
+    }
+    AddTo(mVelocity, Scale(change, 1.0f / 60.0f));
+    if (!mPastPeak && mVelocity.y <= 0.0f && mPose.GetState() == BALL_IN_AIR) {
+        RecordPoseEvent(mPose, FLIGHT_PEAK, mTime);
+        mPastPeak = 1;
+    }
+    if (DotProduct(mVelocity, mVelocity) < 6.688f * 6.688f && mPose.GetState() == BALL_ROLLING) {
+        SetVelocity(gZeroCoord3);
+        mPose.SetState(BALL_STOPPED);
+        RecordPoseEvent(mPose, FLIGHT_STOPPED, mTime);
+    }
+}
+
 // Updates the current prediction and advances its time by one frame.
 int cBallState::AdvancePredictionStep()
 {
@@ -2799,12 +2999,275 @@ float LevelDistance(int level, float t)
     return scale * distance[i];
 }
 
-void cBallFlight::SelectPaddedWall(int index)
+// In the batting mini game, a hit that comes down on the grass near one of the three target pools
+// springs back, the less the further out it lands. How far out each ring goes depends on how long
+// the ball was in the air. 1 when it was such a bounce.
+int BounceInRings(float time, int action, int state, int& isRolling, COORD3& velocity,
+                  const COORD3& position, const COORD3& normal, COORD3& spin,
+                  const cBallConditions& conditions, int surface)
+{
+    isRolling = 0;
+    if (action == BALL_HIT) {
+        float distance = 0.0f;
+        int nearest = 0;
+        if (state != BALL_IN_AIR || surface != SURFACE_GROUND)
+            return 0;
+        int i;
+        {
+            float distances[3];
+            for (i = 0; i < 3; i++)
+                distances[i] = FlatDistance(position, lbl_8061C9AC[i]);
+            for (i = 0; i < 3; i++) {
+                if (distances[i] < distances[nearest])
+                    nearest = i;
+            }
+            distance = distances[nearest];
+        }
+        int ring = 4;
+        for (i = 3; i >= 0; i--) {
+            if (distance < LevelDistance(i, time))
+                ring = i;
+        }
+        if (ring <= 3) {
+            float damping = lbl_8061C9D0[ring];
+            COORD3 roll = CrossProduct(normal, velocity);
+            float scale = lbl_8061C9A4 * (1.0f - conditions.mSurface.mSpinKept);
+            scale *= 1.0f - conditions.mSurface.mGrip;
+            ScaleBy(roll, scale);
+            COORD3 change = Subtract(spin, roll);
+            COORD3 push = CrossProduct(change, normal);
+            float grip = conditions.mSurface.mGrip;
+            scale = DotProduct(velocity, normal);
+            velocity = Subtract(velocity, Scale(normal, 2.0f * scale));
+            scale = -scale * damping;
+            COORD3 loss = Add(Scale(normal, scale), Scale(velocity, grip));
+            SubtractFrom(velocity, loss);
+            velocity.x = -velocity.x;
+            velocity.z = -velocity.z;
+            scale = (1.0f - conditions.mSurface.mSpinKept) * lbl_8061C9A8;
+            AddTo(velocity, Scale(push, scale));
+            scale = conditions.mSurface.mSpinKept;
+            spin = Scale(spin, scale);
+            spin = Add(spin, roll);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Too slow a ball does not bounce but slides along the surface, and rolls the way it slides. A
+// bounce loses some of its speed into the surface, and the slide and the spin feed each other.
+bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, COORD3& spin,
+                const cBallConditions& conditions, int surface, bool isHard)
+{
+    bool isRolling = false;
+    float into = DotProduct(velocity, normal);
+    into = Abs(into);
+    float least = 38.58268f;
+    if ((surface == SURFACE_LEFT_WALL || surface == SURFACE_CENTER_WALL || surface == SURFACE_RIGHT_WALL) && !isHard)
+        least = 96.456703f;
+    if (into < least) {
+        velocity = Add(velocity, Scale(normal, into));
+        float speed = Length(velocity);
+        if (speed > 6.688f) {
+            float kept = speed * (1.0f - conditions.mSurface.mGrip);
+            if (conditions.mSurface.mLeastRoll > kept)
+                kept = conditions.mSurface.mLeastRoll;
+            ScaleBy(velocity, kept / speed);
+            spin = CrossProduct(normal, velocity);
+            spin = Scale(spin, lbl_8061C9A4);
+        } else {
+            velocity = gZeroCoord3;
+            spin = gZeroCoord3;
+        }
+        isRolling = true;
+    } else {
+        int isDead = 0;
+        float scale = lbl_8061C9A4 * (1.0f - conditions.mSurface.mSpinKept);
+        COORD3 roll = CrossProduct(normal, velocity);
+        scale *= 1.0f - conditions.mSurface.mGrip;
+        ScaleBy(roll, scale);
+        COORD3 change = Subtract(spin, roll);
+        COORD3 push = CrossProduct(change, normal);
+        float damping = 0.0f;
+        float grip = conditions.mSurface.mGrip;
+        if (surface == SURFACE_GROUND) {
+            const float infield = 1380.0f;
+            if (position.x > 0.0f && position.z > 0.0f && position.x < infield &&
+                position.z < infield)
+                damping = conditions.mSurface.mInfieldDamping;
+            else
+                damping = conditions.mSurface.mOutfieldDamping;
+        } else if (surface == SURFACE_TARGET) {
+            damping = 1.5f;
+        } else if (surface == SURFACE_LEFT_WALL) {
+            damping = isHard ? 0.6f : 0.99f;
+            isDead = !isHard;
+        } else if (surface == SURFACE_CENTER_WALL) {
+            damping = isHard ? 0.6f : 0.99f;
+            isDead = !isHard;
+        } else if (surface == SURFACE_RIGHT_WALL) {
+            damping = isHard ? 0.6f : 0.99f;
+            isDead = !isHard;
+        } else {
+            damping = conditions.mWall.mDamping;
+        }
+        scale = DotProduct(velocity, normal);
+        velocity = Subtract(velocity, Scale(normal, 2.0f * scale));
+        scale = -scale * damping;
+        COORD3 loss = Add(Scale(normal, scale), Scale(velocity, grip));
+        SubtractFrom(velocity, loss);
+        scale = (1.0f - conditions.mSurface.mSpinKept) * lbl_8061C9A8;
+        AddTo(velocity, Scale(push, scale));
+        if (isDead && Length(velocity) > 968.0f)
+            ScaleBy(velocity, 0.8f);
+        scale = conditions.mSurface.mSpinKept;
+        spin = Scale(spin, scale);
+        spin = Add(spin, roll);
+    }
+    return isRolling;
+}
+
+// Looks at the step from previous to this state for what the prediction is about. For a hit, that
+// is the first touch of the ground or a wall; for a pitch or a throw, the plane through the target
+// that faces the start.
+int cBallState::UpdatePrediction(cBallPrediction* prediction, const cBallState* previous)
+{
+    int isDone = 0;
+    cPlane plane = MakePlane(GetTarget(), Subtract(GetTarget(), GetFrom()));
+    if (mAction == BALL_HIT) {
+        if (GetPosition().y > prediction->mOutcome.mPeakHeight)
+            prediction->mOutcome.mPeakHeight = GetPosition().y;
+        if (SignOrZero(previous->GetPosition().y - 120.0f) !=
+            SignOrZero(GetPosition().y - 120.0f)) {
+            float time;
+            COORD3 point = GetPosition();
+            point.y = 120.0f;
+            NearestPointOnSegment(previous->GetPosition(), GetPosition(), point,
+                                  previous->mTime, mTime, &time);
+        }
+        int isDown = 0;
+        if (mHasBounced ||
+            (mPose.mState != BALL_IN_AIR && previous->mPose.mState == BALL_IN_AIR) ||
+            (mFlight->mActor->mScene->GetRules()->mUnk78 && mTime > 1.0f))
+            isDown = 1;
+        if (isDown) {
+            if (!lbl_8061C940) {
+                lbl_8068BEA0 = GetPosition();
+                lbl_8061C940 = 1;
+            }
+            isDone = 1;
+            prediction->mPosition = GetPosition();
+            prediction->SetTime(mTime);
+        }
+    } else if (mAction == BALL_PITCHED || mAction == BALL_THROWN) {
+        COORD3 after = Subtract(GetPosition(), GetTarget());
+        COORD3 before = Subtract(previous->GetPosition(), GetTarget());
+        COORD3 back = Subtract(GetFrom(), GetTarget());
+        if (mAction == BALL_THROWN) {
+            float height = GetTarget().y;
+            float time;
+            if (previous->GetPosition().y > height && GetPosition().y <= height) {
+                cPlane level = (cPlane){ { 0.0f, 1.0f, 0.0f }, height };
+                COORD3 point;
+                FindSegmentPlaneCrossing(previous->GetPosition(), GetPosition(), level, point,
+                                         previous->mTime, mTime, &time);
+                prediction->mOutcome.mThrow.mTargetHeightPoint = point;
+                prediction->mOutcome.mThrow.mTargetHeightTime = time;
+            }
+            int hasStopped = 0;
+            if (mPose.GetState() == BALL_IN_HAND || mPose.GetState() == BALL_CAUGHT_UP)
+                hasStopped = 1;
+            if (lbl_8061CA10) {
+                if (mVelocity.x * mVelocity.x + mVelocity.z * mVelocity.z < lbl_8061CA14)
+                    hasStopped = 1;
+            } else if (previous->mPose.GetState() != BALL_ROLLING && mPose.GetState() == BALL_ROLLING) {
+                hasStopped = 1;
+            }
+            if (mPose.mState != BALL_IN_AIR && DotProduct(after, back) < 0.0f)
+                hasStopped = 1;
+            if (hasStopped) {
+                cThrowOutcome& thrown = prediction->GetThrow();
+                if (thrown.mArrivalTime < 0.0f) {
+                    COORD3 point;
+                    thrown.mHasStopped = 1;
+                    thrown.mStopTime = mTime;
+                    thrown.mStopPoint = GetPosition();
+                    FindSegmentPlaneCrossing(GetPosition(), GetPosition(), plane, point, mTime,
+                                             mTime, &time);
+                    prediction->Set(point, time);
+                    thrown.mArrivalTime = time;
+                }
+                isDone = 1;
+            }
+        }
+        if (!isDone && DotProduct(after, back) < 0.0f && DotProduct(before, back) >= 0.0f) {
+            float time;
+            COORD3 point;
+            FindSegmentPlaneCrossing(previous->GetPosition(), GetPosition(), plane, point,
+                                     previous->mTime, mTime, &time);
+            prediction->Set(point, time);
+            if (mAction == BALL_THROWN)
+                prediction->mOutcome.mThrow.mArrivalTime = time;
+            else if (mAction == BALL_PITCHED)
+                prediction->mOutcome.mPlateTime = time;
+            isDone = 1;
+        }
+    } else {
+        isDone = 1;
+    }
+    return isDone;
+}
+
+// Sets up what the ballpark does to the ball and makes room for the predicted path. The first ball
+// of a scene also makes its throw solver, with a table for each team's best arm.
+void cBallFlight::InitSceneFlight()
+{
+    int stadium = mActor->mScene->mBackend->mConditions->mStadium;
+    mConditions.mSurface = lbl_805D0070;
+    mConditions.mWall = lbl_805D0084;
+    mConditions.mAir = lbl_805D0088;
+    for (int i = 0; i < 58; i++) {
+        if (lbl_805D0094[i].mStadium == stadium || lbl_805D0094[i].mNightStadium == stadium || i == 58) {
+            mConditions.mSurface = *lbl_805D0094[i].mSurface;
+            mConditions.mWall = *lbl_805D0094[i].mWall;
+            mConditions.mAir = *lbl_805D0094[i].mAir;
+            break;
+        }
+    }
+    cGameSettings* settings = mActor->mScene->mBackend->mSettings;
+    if (settings) {
+        int wall = (mConditions.mWall.mDamping + 0.005f) * 100.0f;
+        int ground = (mConditions.mSurface.mOutfieldDamping + 0.005f) * 100.0f;
+        settings->SetTuning(TUNING_WALL_BOUNCE_DAMPENING_RATE, wall, 0, 0);
+        settings->SetTuning(TUNING_WALL_BOUNCE_DAMPENING_RATE, wall, 1, 0);
+        settings->SetTuning(TUNING_GROUND_BOUNCE_DAMPENING_RATE, ground, 0, 0);
+        settings->SetTuning(TUNING_GROUND_BOUNCE_DAMPENING_RATE, ground, 1, 0);
+    }
+    mSampleCapacity = (int)((mUnk28 + mTargetAhead) * 60.0f) + 1;
+    mSamples = new (0) cBallPose[mSampleCapacity];
+    if (!mActor->mScene->mThrowSolver) {
+        cThrowSolver* solver = new (0) cThrowSolver;
+        mActor->mScene->mThrowSolver = solver;
+        if (mActor->mScene->mMode != 1) {
+            for (unsigned int side = 0; side <= 1; side++) {
+                if (mActor->mScene->mBackend->GetTeam(side)->mRosterCount) {
+                    cPlayer* player = mActor->mScene->GetRosterPlayer(side, 0);
+                    solver->BuildTable(mActor, player);
+                }
+            }
+        }
+    }
+    for (int i = 0; i < 3; i++)
+        mHardWalls[i] = 0;
+}
+
+void cBallFlight::SelectHardWall(int index)
 {
     for (int i = 0; i < 3; i++)
-        mPaddedWalls[i] = 0;
+        mHardWalls[i] = 0;
     index = index > 2 ? 2 : index < 0 ? 0 : index;
-    mPaddedWalls[index] = 1;
+    mHardWalls[index] = 1;
 }
 
 void cBallFlight::SetStart(const COORD3& position, const COORD3& target, const COORD3& velocity,
@@ -2813,10 +3276,8 @@ void cBallFlight::SetStart(const COORD3& position, const COORD3& target, const C
     mStart.Reset(this);
     mStart.mPose.SetPosition(position);
     mStart.mPose.mOrientation = orientation;
-    mStart.mVelocity = velocity;
-    mStart.OnSetVelocity();
-    mStart.mSpin = spin;
-    mStart.OnSetSpin();
+    mStart.SetVelocity(velocity);
+    mStart.SetSpin(spin);
     mStart.mAction = action;
     mStart.mFrom = position;
     mStart.mTarget = target;
@@ -2833,6 +3294,34 @@ void cBallFlight::Reset()
     mCurrent = start;
     mReachedTarget = 0;
     mPrediction = cBallPrediction(start.mAction);
+}
+
+cBallPrediction cBallFlight::Predict(float timeScale, const COORD3& from, const COORD3& target,
+                                     const COORD3& velocity, const COORD3& spin, int action)
+{
+    cBallState saved = mCurrent;
+    int reachedTarget = mReachedTarget;
+    mCurrent.Reset(this);
+    mCurrent.mPose.SetPosition(from);
+    mCurrent.mPose.mOrientation = gIdentityQuat;
+    mCurrent.SetVelocity(velocity);
+    mCurrent.SetSpin(spin);
+    mCurrent.mAction = action;
+    mCurrent.mFrom = from;
+    mCurrent.mTarget = target;
+    mCurrent.mTimeScale = timeScale;
+    cBallPrediction prediction(mCurrent.GetAction());
+    while (mCurrent.IsRunning()) {
+        cBallState previous = mCurrent;
+        mCurrent.AdvancePredictionStep();
+        if (mCurrent.UpdatePrediction(&prediction, &previous)) {
+            mReachedTarget = 1;
+            break;
+        }
+    }
+    mCurrent = saved;
+    mReachedTarget = reachedTarget;
+    return prediction;
 }
 
 // Checks the current state and the auxiliary record before selecting a flight time limit.
@@ -2886,6 +3375,56 @@ int cBallFlight::IsWithinLimit(float t)
     return 0;
 }
 
+// Predicts the path for some more seconds. Once the buffer is full the oldest samples go. Past the
+// new end it goes on without keeping samples until the prediction has all it was asked about, and
+// then goes back to the state at that end.
+cBallPrediction cBallFlight::Extend(float seconds)
+{
+    cGameSettings* settings = mActor->mScene->mBackend->mSettings;
+    if (settings) {
+        mConditions.mWall.mDamping = settings->GetTuningShare(TUNING_WALL_BOUNCE_DAMPENING_RATE, 0);
+        mConditions.mSurface.mOutfieldDamping =
+            settings->GetTuningShare(TUNING_GROUND_BOUNCE_DAMPENING_RATE, 0);
+    }
+    cBallPrediction prediction = mPrediction;
+    float end = mEndTime + seconds;
+    float time = mEndTime;
+    cBallState saved;
+    cBallState previous;
+    int isSaved = 0;
+    int isShort = NeedsShortSteps(mPrediction);
+    while ((!mReachedTarget || time < end) && mCurrent.IsRunning()) {
+        previous = mCurrent;
+        if (time < end) {
+            mSamples[mNextSample] = mCurrent.mPose;
+            mNextSample = (mNextSample + 1) % mSampleCapacity;
+            if (mNextSample == mFirstSample) {
+                mFirstSample = (mFirstSample + 1) % mSampleCapacity;
+                mStartTime += 1.0f / 60.0f;
+            }
+            mEndTime = time;
+        } else if (!isSaved) {
+            isSaved = 1;
+            saved = mCurrent;
+        }
+        time += 1.0f / 60.0f;
+        mCurrent.AdvancePredictionStep();
+        if (mCurrent.UpdatePrediction(&prediction, &previous))
+            mReachedTarget = 1;
+        if (!isShort && NeedsShortSteps(prediction)) {
+            isShort = 1;
+            const float limit = end;
+            end = time + 0.25f;
+            if (end > limit)
+                end = limit;
+        }
+    }
+    if (isSaved)
+        mCurrent = saved;
+    mPrediction = prediction;
+    return prediction;
+}
+
 // Gives the ring-buffer sample and optional fractional frame for a prediction time.
 int cBallFlight::FindSampleIndex(float time, float* blend)
 {
@@ -2909,6 +3448,53 @@ int cBallFlight::FindSampleIndex(float time, float* blend)
     return ((int)wholeFrames + mFirstSample) % mSampleCapacity;
 }
 
+// Moves the predicted path so that the ball is at point at the time end. The shift grows from start
+// on (easeIn), or is there at once and fades out. limit is the time from which on the path stays
+// as it was, or 0 to move all that follows as well.
+void cBallFlight::BendPath(float start, float end, float limit, const COORD3& point, int easeIn)
+{
+    if (limit <= 0.0f || start < limit) {
+        float elapsed = 1.0f / 60.0f;
+        float blend;
+        int index = FindSampleIndex(start, &blend);
+        if (blend > 0.001f) {
+            index = (index + 1) % mSampleCapacity;
+            elapsed = (1.0f - blend) * (1.0f / 60.0f);
+        }
+        int endIndex = (FindSampleIndex(end, &blend) + 1) % mSampleCapacity;
+        if (end > mEndTime)
+            end = mEndTime;
+        int stop = mNextSample;
+        if (limit > 0.0f)
+            stop = FindSampleIndex(limit + 1.0f / 60.0f, &blend);
+        COORD3 old = SamplePosition(end);
+        COORD3 offset = Subtract(point, old);
+        COORD3 shift = gZeroCoord3;
+        float duration = end - start;
+        duration = duration < 1.0f / 60.0f ? 1.0f / 60.0f : duration;
+        float durationSquared = duration * duration;
+        while (index != stop) {
+            float share = 1.0f;
+            float time = elapsed;
+            if (!easeIn)
+                time = duration - elapsed;
+            share = time * time / durationSquared;
+            share = easeIn ? share : 1.0f - share;
+            if (index < endIndex)
+                shift = Scale(offset, share);
+            mSamples[index].mPosition = Add(mSamples[index].mPosition, shift);
+            elapsed += 1.0f / 60.0f;
+            index = (index + 1) % mSampleCapacity;
+        }
+        int last = mNextSample - 1;
+        if (last < 0)
+            last = mSampleCapacity - 1;
+        cBallState& state = mCurrent;
+        state.mPose.mPosition = mSamples[last % mSampleCapacity].mPosition;
+        state.SetVelocity(SampleVelocity(mEndTime - 1.0f / 60.0f));
+    }
+}
+
 // Gets two poses around the time. At the last sample both outputs use that pose.
 float cBallFlight::GetSamplePair(cBallPose& from, cBallPose& to, float time)
 {
@@ -2930,6 +3516,66 @@ COORD3 cBallFlight::SamplePosition(float time)
     float blend = GetSamplePair(from, to, time);
     COORD3 offset = Subtract(to.GetPosition(), from.GetPosition());
     return Add(from.GetPosition(), Scale(offset, blend));
+}
+
+// Finds where and when the predicted path first goes through a plane. The time is -1 when it does
+// not.
+int cBallFlight::FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time)
+{
+    int isFound = 0;
+    int step = 0;
+    position = gZeroCoord3;
+    time = -1.0f;
+    COORD3 point;
+    float crossing = 0.0f;
+    int next;
+    for (int i = mFirstSample; i != mNextSample; i = next, step++) {
+        next = (i + 1) % mSampleCapacity;
+        if (next == mNextSample)
+            break;
+        float from = step * (1.0f / 60.0f) + mStartTime;
+        float to = (step + 1) * (1.0f / 60.0f) + mStartTime;
+        COORD3 start = mSamples[i].GetPosition();
+        COORD3 end = mSamples[next].GetPosition();
+        FindSegmentPlaneCrossing(start, end, plane, point, from, to, &crossing);
+        if (crossing >= from && crossing < to) {
+            time = crossing;
+            position = point;
+            isFound = 1;
+            break;
+        }
+    }
+    return isFound;
+}
+
+// The predicted velocity, from how far the ball moves in the frame before each of the two samples
+// around the time.
+COORD3 cBallFlight::SampleVelocity(float time)
+{
+    cBallPose from;
+    cBallPose to;
+    cBallPose fromBefore;
+    cBallPose toBefore;
+    COORD3 velocity;
+    COORD3 nextVelocity;
+    float blend = GetSamplePair(from, to, time);
+    GetSamplePair(fromBefore, from, time - 1.0f / 60.0f);
+    GetSamplePair(to, toBefore, time - 1.0f / 60.0f);
+    velocity = Scale(Subtract(from.GetPosition(), fromBefore.GetPosition()), 60.0f);
+    nextVelocity = Scale(Subtract(toBefore.GetPosition(), to.GetPosition()), 60.0f);
+    COORD3 change = Subtract(nextVelocity, velocity);
+    return Add(velocity, Scale(change, blend));
+}
+
+// The predicted rotation at a time.
+cQuat cBallFlight::SampleOrientation(float time)
+{
+    cBallPose from;
+    cBallPose to;
+    float blend = GetSamplePair(from, to, time);
+    cQuat result;
+    Interpolate(result, from.GetOrientation(), to.GetOrientation(), blend);
+    return result;
 }
 
 // Chooses the state from the nearer predicted pose, with ties going to the later pose.

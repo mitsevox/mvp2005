@@ -42,12 +42,6 @@ float fn_801C17EC(cBallActor* ball);
 
 extern int lbl_806204E4;
 
-// The distance between two points on the ground, times itself.
-static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b)
-{
-    return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
-}
-
 // What a full game's listener does for each event.
 BaseballSounds::Handler BaseballSounds::sEvents[NUM_EVENT_HANDLERS] = {
     { ANIMEVENT_STARTSWING, &BaseballSounds::OnStartSwing },

@@ -86,17 +86,6 @@ unsigned int cRandomGenerator::Random(unsigned int range, const char* file, int 
     return mLastResult;
 }
 
-inline COORD4 operator/(const COORD4& v, float s)
-{
-    COORD4 r;
-    float inverse = 1.0f / s;
-    r.x = v.x * inverse;
-    r.y = v.y * inverse;
-    r.z = v.z * inverse;
-    r.w = v.w * inverse;
-    return r;
-}
-
 // Limits a colour channel to what fits in a byte.
 inline float ClampChannel(const float& value)
 {

@@ -34,6 +34,17 @@ inline COORD4 operator-(const COORD4& a, const COORD4& b)
     return r;
 }
 
+inline COORD4 operator/(const COORD4& v, float s)
+{
+    COORD4 r;
+    float inverse = 1.0f / s;
+    r.x = v.x * inverse;
+    r.y = v.y * inverse;
+    r.z = v.z * inverse;
+    r.w = v.w * inverse;
+    return r;
+}
+
 // A colour as four numbers from 0 to 1: red, green, blue and alpha in x, y, z and w.
 class cFloatColor {
 public:

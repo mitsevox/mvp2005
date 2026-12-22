@@ -59,12 +59,6 @@ static inline float GroundLengthSquared(const COORD3& v)
     return v.x * v.x + v.z * v.z;
 }
 
-// The squared distance along the ground between two points.
-static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b)
-{
-    return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
-}
-
 // The goal of a standing player's action, or 0 when the player is doing something else.
 static inline cActionGoalUnk2* GetStandGoal(cPlayerAction* action)
 {

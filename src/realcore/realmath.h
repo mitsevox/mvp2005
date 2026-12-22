@@ -304,7 +304,7 @@ inline COORD3 Negate(const COORD3& v) {
 inline COORD3 CrossProduct(const COORD3& a, const COORD3& b) {
     COORD3 r;
     r.x = a.y * b.z - b.y * a.z;
-    r.y = b.x * a.z - a.x * b.z;
+    r.y = -(a.x * b.z - b.x * a.z);
     r.z = a.x * b.y - b.x * a.y;
     return r;
 }
@@ -320,6 +320,11 @@ inline float LengthSquared(COORD3 v) {
 // The squared distance between two points.
 inline float DistanceSquared(const COORD3& a, const COORD3& b) {
     return LengthSquared(Subtract(a, b));
+}
+
+// The square of the distance along the ground between two points.
+inline float FlatDistanceSquared(const COORD3& a, const COORD3& b) {
+    return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
 }
 
 inline float Length(const COORD3& v) {

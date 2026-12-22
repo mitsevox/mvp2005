@@ -24,12 +24,6 @@ extern float lbl_8062030C;
 extern float lbl_80620310;
 extern float lbl_80620314;
 
-// The squared distance between a and b on the ground (x and z).
-static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b)
-{
-    return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
-}
-
 // The turn from one heading to another, in radians, from -pi to pi.
 static inline float GetTurnBetween(float from, float to)
 {
