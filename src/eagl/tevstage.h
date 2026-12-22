@@ -55,7 +55,7 @@ public:
                      GXTevRegID outReg);
     void SetKColourSel(GXTevKColorSel sel);
     void SetKAlphaSel(GXTevKAlphaSel sel);
-    void SetMapAndCoord(unsigned int map, GXTexCoordID coord);
+    void SetTextureMapAndUVs(GXTexMapID map, GXTexCoordID coord);
     void Use(unsigned int stage) const;
     static void SetPS2StyleOverBright(bool colours, bool alpha);
     static void GetPS2StyleOverBright(bool& colours, bool& alpha);

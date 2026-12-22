@@ -17,6 +17,7 @@
 #include <string.h>
 
 using namespace EAGL;
+using namespace EAGLInternal;
 
 // Finds the image with the given name in a shape file.
 static inline SHAPE* FindShape(SHAPEFILE* directory, const char* name) {
@@ -116,8 +117,8 @@ void Model::Draw(MATRIX4& matrix) {
     if (mPrimitiveCount == 0)
         return;
 
-    ViewPort* viewPort = Device::GetCurrentDevice()->GetCurrentContext()->GetCurrentViewPort();
-    if (viewPort->GetAutomaticBoundingSphereCheck()) {
+    ViewPort* viewPort = Device::Get()->GetCurrentContext()->GetCurrentViewPort();
+    if (viewPort->GetEnableModelSphereCull()) {
         COORD3 centre;
         COORD3 transformed;
         centre.x = mBoundingSphere.x;
@@ -134,12 +135,12 @@ void Model::Draw(MATRIX4& matrix) {
     }
 
     mLastDrawFrame = RenderContext::gCurrentFrameNumber;
-    gModelMatrix = matrix;
-    PSMTX44Concat(gModelMatrix.m44, gViewMatrix.m44, gModelViewMatrix.m44);
+    gGlobalModelMatrix = matrix;
+    PSMTX44Concat(gGlobalModelMatrix.m44, gGlobalViewMatrix.m44, gGlobalModelViewMatrix.m44);
     if (mPatches != 0)
         Patch(mPatches);
     EAGLInternal::CurrentVariation = mVariation;
-    if (RenderContextExtension::IsDebugTokenEnabled())
+    if (RenderContextExtension::GetDebugTokenEnable())
         RenderContextExtension::SendDebugToken();
 
     GeoPrim::gLastIdentifier = 0;
@@ -178,12 +179,12 @@ void Model::DrawInstances(ModelInstance* instance, int first, int count) {
     const MATRIX4* matrices = instance->mMatrices;
     ViewPort* viewPort;
     TextureRenderContext* textureContext =
-        Device::GetCurrentDevice()->GetCurrentTextureRenderContext();
+        Device::Get()->GetCurrentTextureRenderContext();
     if (textureContext != 0)
         viewPort = textureContext->GetCurrentViewPort();
     else
-        viewPort = Device::GetCurrentDevice()->GetCurrentRenderContext()->GetCurrentViewPort();
-    int check = viewPort->GetAutomaticBoundingSphereCheck();
+        viewPort = Device::Get()->GetCurrentRenderContext()->GetCurrentViewPort();
+    int check = viewPort->GetEnableModelSphereCull();
     COORD3 centre;
     centre.x = mBoundingSphere.x;
     centre.y = mBoundingSphere.y;
@@ -216,9 +217,9 @@ void Model::DrawInstances(ModelInstance* instance, int first, int count) {
                          variables[j].mStride);
             }
         }
-        gModelMatrix = matrices[i];
-        PSMTX44Concat(gModelMatrix.m44, gViewMatrix.m44, gModelViewMatrix.m44);
-        if (RenderContextExtension::IsDebugTokenEnabled())
+        gGlobalModelMatrix = matrices[i];
+        PSMTX44Concat(gGlobalModelMatrix.m44, gGlobalViewMatrix.m44, gGlobalModelViewMatrix.m44);
+        if (RenderContextExtension::GetDebugTokenEnable())
             RenderContextExtension::SendDebugToken();
         DrawGeometry();
     }
@@ -282,11 +283,11 @@ int DynamicModel::AddGeoPrim(GeoPrim* prim) {
 
 // Draws each populated slot with the model's transform, then releases transient render state.
 void DynamicModel::Draw() {
-    gModelMatrix = mMatrix;
-    PSMTX44Concat(gModelMatrix.m44, gViewProjectionMatrix.m44, gModelViewProjectionMatrix.m44);
-    PSMTX44Concat(gModelMatrix.m44, gViewMatrix.m44, gModelViewMatrix.m44);
+    gGlobalModelMatrix = mMatrix;
+    PSMTX44Concat(gGlobalModelMatrix.m44, gGlobalViewProjectionMatrix.m44, gGlobalModelViewProjectionMatrix.m44);
+    PSMTX44Concat(gGlobalModelMatrix.m44, gGlobalViewMatrix.m44, gGlobalModelViewMatrix.m44);
     EAGLInternal::CurrentVariation = 0;
-    if (RenderContextExtension::IsDebugTokenEnabled())
+    if (RenderContextExtension::GetDebugTokenEnable())
         RenderContextExtension::SendDebugToken();
 
     GeoPrim::gLastIdentifier = 0;

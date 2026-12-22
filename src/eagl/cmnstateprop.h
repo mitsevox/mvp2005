@@ -1,6 +1,7 @@
 #ifndef EAGL_CMNSTATEPROP_H
 #define EAGL_CMNSTATEPROP_H
 
+#include "libc/stdio.h"
 #include "libc/string.h"
 
 namespace EAGL {
@@ -21,6 +22,16 @@ struct Property {
             return strcmp(name, mName) == 0;
         }
         return false;
+    }
+
+    // The argument at index as a flag.
+    bool GetBool(int index) const { return strcmp(mArguments[index], "true") == 0; }
+
+    // The argument at index as a hexadecimal number.
+    unsigned int GetHex(int index) const {
+        unsigned int value;
+        sscanf(mArguments[index], "0x%x", &value);
+        return value;
     }
 };
 

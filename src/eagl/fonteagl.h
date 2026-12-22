@@ -8,6 +8,8 @@ struct SHAPE;
 
 namespace EAGL {
 
+class GeoPrimState;
+
 // The font driver's GX texture allocation. In progress; the layout is read from
 // the GX initialization and bind calls in fonteagl.cpp.
 struct FontTexture {
@@ -41,6 +43,8 @@ public:
         USE_DEPTH = 11,
         TEXTURE = 23,
     };
+
+    static GeoPrimState savestate;
 
     static void drawarray(FONT* font, FONTCHARBUF* glyphs, int count);
     static void createfont(FONT* font);

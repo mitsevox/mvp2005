@@ -132,7 +132,7 @@ DynamicLoader::DynamicLoader(void* data, unsigned int length, void* reloc, bool 
 // Constructs registered internal symbols and remembers their destruction order.
 void DynamicLoader::RunConstructors() {
     int constructorCount = 0;
-    const int count = GetSymbolCount();
+    const int count = GetCount();
     for (int i = 0; i < count; ++i) {
         Symbol symbol = GetSymbol(i);
         if (symbol.isInternalRef && gConsPool.FindConstructor(symbol.type) != 0) {
@@ -569,7 +569,7 @@ void DynamicLoader::RunDestructors() {
 }
 
 // Counts the symbols in the open object.
-int DynamicLoader::GetSymbolCount() const {
+int DynamicLoader::GetCount() const {
     const OpenObject* object = (const OpenObject*)handle;
     if (object == 0)
         return 0;
@@ -686,17 +686,17 @@ bool DynamicLoader::GetNextAddr(const char* type, int& index, void*& result) con
 }
 
 // Gives loaded rendering data a name for a game or library address.
-char* DynamicLoader::AddSymbol(const char* name, void* address) {
+char* DynamicLoader::RegisterVar(const char* name, void* address) {
     return gSymbolPool.AddSymbol(name, address);
 }
 
 // Removes an address from the shared set of exports.
-void DynamicLoader::RemoveSymbol(const char* name) {
+void DynamicLoader::UnRegisterVar(const char* name) {
     gSymbolPool.RemoveSymbol(name);
 }
 
 // Resolves a shared name and tells the caller whether the pool contained it.
-void* DynamicLoader::SearchSymbol(const char* name, bool& found) {
+void* DynamicLoader::GetRegisteredVar(const char* name, bool& found) {
     return gSymbolPool.Search(name, found);
 }
 
