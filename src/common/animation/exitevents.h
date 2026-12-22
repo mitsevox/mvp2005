@@ -128,7 +128,6 @@ public:
     // Selects the marker kind for late entry.
     virtual int GetMarkerKind() { return 11; }
 
-private:
     enum { TYPE_ID = 0x84CEBE2C };
 };
 
