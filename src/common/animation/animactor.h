@@ -86,6 +86,14 @@ private:
 
 // Active nodes carry an object and its insertion priority. Blocks and free nodes use the links.
 struct cNodeListEntry {
+    cNodeListEntry()
+    {
+        mPrevious = 0;
+        mNext = 0;
+        mClient = 0;
+        mPriority = 0;
+    }
+
     // Detaching an entry makes its payload and neighbors available for reuse.
     void Reset()
     {
@@ -102,7 +110,7 @@ struct cNodeListEntry {
 };
 
 // A list of active objects backed by a pool of reusable nodes. cActorModel stores model parts,
-// and animation lists store clients. In progress: growth is still in assembly.
+// and animation lists store clients.
 class cNodeList {
 public:
     cNodeList(int capacity, int growth);
@@ -110,6 +118,12 @@ public:
 
     // The active entries in priority order.
     cNodeListEntry* GetHead() const { return mActive; }
+
+    // Makes sure the pool has at least this many nodes.
+    void Reserve(int capacity);
+
+    // Adds a client after those of the same priority and before those of a higher one.
+    cNodeListEntry* Insert(void* client, int priority);
 
     // Returns an active node to the pool.
     void Recycle(cNodeListEntry* node);
@@ -131,9 +145,6 @@ private:
     cNodeListEntry* mFree;      // 0x10
     cNodeListEntry* mBlocks;    // 0x14
 };
-
-// Inserts an object into the active list at the given priority.
-extern "C" cNodeListEntry* fn_802A6458(cNodeList* list, void* client, int priority);
 
 // A part registered with a model by id. In progress: only the common id and destructor are known.
 class cActorModelPart {

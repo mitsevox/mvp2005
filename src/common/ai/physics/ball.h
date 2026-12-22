@@ -378,7 +378,8 @@ public:
     float mLaunchAzimuth;   // 0x3FC launch direction in the horizontal plane
     float mLaunchElevation; // 0x400 launch angle above the horizontal plane
     float mLaunchSpeed;     // 0x404 launch speed
-    char mPad408[0x10];     // 0x408 layout unknown
+    char mPad408[0xC];      // 0x408 layout unknown
+    float mUnk414;          // 0x414 above 0 before a fielder is sent out to relay the ball
     float mUnk418;          // 0x418 added to the final entry's scalar
     float mUnk41C;          // 0x41C read by ball, batter, and animation code
     char mPad420[0x18];     // 0x420 layout unknown

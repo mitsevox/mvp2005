@@ -1053,7 +1053,7 @@ bool cAIManager::ShouldCPUArgue(int side)
     if (!call.IsSet() || call.mKind == BALLEVENT_BALL || call.mKind == BALLEVENT_STRIKE)
         return false;
     float chance = -1.0f;
-    if (call.IsBlownCall(0))
+    if (IsBlownCall(&call, 0))
         chance = mArgumentTunables->mProbabilityOnBlownCalls;
     else if (call.mEnd <= mArgumentTunables->mMinimumCloseCallTimeDelta)
         chance = mArgumentTunables->mProbabilityOnCloseCalls;

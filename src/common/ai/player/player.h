@@ -1150,7 +1150,7 @@ public:
     int PredictEvent(float* time, COORD3* hips, COORD3* position, float* heading);
     int PredictEvent(int event, float* time, COORD3* hips, COORD3* position, float* heading);
     int IsSliding(int* mode);
-    int IsFinished(cPlayer* player, int);
+    int IsFinished(cPlayer* player, cChooseTarget* target);
 
     // Prepare the action for a kind of goal and return the goal.
     void Start(int kind) {
@@ -1771,6 +1771,8 @@ public:
     // How fast the player is moving over the ground now, in inches a second.
     float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
     COORD3 GetPos93C() const { return mPos93C; }
+    COORD3 GetPos948() const { return mPos948; }
+    COORD3 GetPos960() const { return mPos960; }
     void SetPos93C(COORD3 point) { mPos93C = point; }
     void SetPos948(COORD3 point) { mPos948 = point; }
     // Marks the point as unused.
@@ -1782,6 +1784,15 @@ public:
         mInt95C = 0;
         mInt958 = frames;
         mFloat954 = angle;
+    }
+    // For a number of frames, stretches what the animation moves the player in x and z, and moves
+    // them by shift as well.
+    void ShiftBy(COORD3 shift, float stretchX, float stretchZ, int frames) {
+        mInt978 = 0;
+        mFloat96C = stretchX;
+        mFloat970 = stretchZ;
+        mPos960 = shift;
+        mInt974 = frames;
     }
     int GetGenericFaceSkinTone(int index);
     void Unk802456C8(float delay, int active, cCatchGoal* goal);

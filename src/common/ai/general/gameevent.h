@@ -238,14 +238,18 @@ enum RunnerOutKind {
     OUT_UMPIRE_RULING = 8
 };
 
-// The umpire has called a runner or the batter out. In progress: two members are unknown.
+// The umpire has called a runner or the batter out.
 class cRunnerOutEvent : public cGameEvent {
 public:
     cRunnerOutEvent() : cGameEvent(UMPIREEVENT_RUNNEROUT) {}
 
+    void Set(int kind, unsigned char runner, int base, unsigned char thrower, unsigned char fielder,
+             float baseDistance);
+
     int mKind;                      // 0x08 a RunnerOutKind
     int mBase;                      // 0x0C the base it was made at, 3 for home, or -1
-    unsigned char mUnk10[4];        // 0x10 unknown
+    float mBaseDistance;            // 0x10 how far from the nearest base the runner was, in inches;
+                                    //      some of the umpire's calls leave it squared
     unsigned char mRunnerIndex;     // 0x14 roster index of the player who is out
     unsigned char mThrowerIndex;    // 0x15 roster index of a fielder, or 0xFF
     unsigned char mFielderIndex;    // 0x16 roster index of another, or 0xFF
@@ -411,6 +415,20 @@ public:
     void SetBase(int base) { mBase = base; }
 
     int mBase; // 0x8 the base being stolen
+};
+
+// The defense has a chance to put two runners out. In progress: the use of the last member is not
+// known.
+class cDoublePlayPossibleEvent : public cGameEvent {
+public:
+    cDoublePlayPossibleEvent() : cGameEvent(PLAYEREVENT_DOUBLE_PLAY_POSSIBLE) {}
+
+    void SetRunners(cPlayer* first, cPlayer* second);
+    void SetUnk10(float value);
+
+    cPlayer* mFirstRunner;  // 0x08
+    cPlayer* mSecondRunner; // 0x0C
+    float mUnk10;           // 0x10 a number kept with the pair of runners
 };
 
 // A fielder has begun to chase a runner.
@@ -613,7 +631,16 @@ class cPickoffThrowEvent : public cGameEvent {
 public:
     cPickoffThrowEvent();
 
+    void SetBase(int base);
+
     int mBase; // 0x8 the base thrown to
+};
+
+// A fielder calls off a throw.
+class cCancelThrowEvent : public cGameEvent {
+public:
+    cCancelThrowEvent() : cGameEvent(PLAYEREVENT_CANCEL_THROW) {}
+    virtual ~cCancelThrowEvent() {}
 };
 
 // A runner breaks for the next base.
@@ -817,6 +844,8 @@ public:
 class cStealThrowEvent : public cGameEvent {
 public:
     cStealThrowEvent();
+
+    void SetBase(int base);
 
     int mBase;                  // 0x08
 };

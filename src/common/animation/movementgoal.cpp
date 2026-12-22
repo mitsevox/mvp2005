@@ -3,6 +3,11 @@
 #include "common/animation/movementgoal.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
+#include "common/animation/catchgoal.h"
+#include "common/ai/physics/ball.h"
+#include "common/animation/matrixchooser.h"
+#include "common/animation/playeridchooser.h"
+#include "gamelib/animlib/animgraph.h"
 
 
 extern "C" cPlayer* GetMovementRequestOwner(const cMovementRequest* request);
@@ -10,6 +15,12 @@ extern "C" int fn_80299100(cActionGoal13* goal, cPlayer* player, cPlayer* otherP
 extern "C" bool fn_8028F610(cGoalMovement* request, cPlayer* player);
 extern "C" void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target,
                             int event, float time, COORD3* points, int* selection, int pointCount);
+// The speeds of the run list's animations, and whether each set of them has been measured.
+extern int gRunSpeedsMeasured[2];
+extern float gRunSpeeds[2][5];
+
+// The heading the way to the destination ends in.
+extern "C" float fn_8028FAEC(cGoalMovement* request, cPlayer* player, cChooseTarget* target);
 extern "C" bool fn_802987C8(cGoalMovement* request, cGoalMovement* other, cPlayer* player, cChooseTarget* target);
 
 // Clears the base target and options when an action starts using movement kind 4.
@@ -134,9 +145,30 @@ bool cMovementGoal4::HasSameMovement(const cMovementGoal4& other, cPlayer* playe
     return fn_802987C8(mMovement, other.mMovement, player, target);
 }
 
+// How fast the player moves in one of the run list's animations, in inches a second, slowest first.
+// The speeds are measured from the animations once, the first time anyone asks.
+float GetRunAnimationSpeed(cPlayer* player, int run, int) {
+    int set = 0;
+    if (!gRunSpeedsMeasured[set]) {
+        cState* state = cState::Find(0x2D9F492A);
+        cChooser* chooser = (cChooser*)cTunablesList::Get()->FindValue(state->GetChooserListName());
+        cMatrixChooser* runs;
+        if (chooser->GetTypeId() == 0x42D34230) {
+            runs = (cMatrixChooser*)chooser;
+        } else {
+            // A list for each body type: the first one's runs stand for them all.
+            cSubContainer* container = (cSubContainer*)((cSignatureChooser*)chooser)->GetAnim(0);
+            runs = (cMatrixChooser*)cTunablesList::Get()->FindValue(container->GetChooserListName());
+        }
+        runs->FindRunSpeeds(player, gRunSpeeds[set]);
+        gRunSpeedsMeasured[set] = 1;
+    }
+    return gRunSpeeds[set][run];
+}
+
 // Initializes the inner movement selection and its optional values for a new animation action.
 void cGoalMovement::Reset() {
-    mFlag13 = mUseUnk7C = mUnkFlags15 = mUseUnk80 = mUseUnk74 = 0;
+    mFlag13 = mUseUnk7C = mUnkFlag17 = mUnkFlags15 = mUseUnk80 = mUseUnk74 = 0;
     mEvent = 2;
     mUnk4C = 0;
     mUnk50 = -1;
@@ -231,9 +263,65 @@ bool cGoalMovement::HasUnkNodeKind() {
     return false;
 }
 
+// How the curved path to the destination leaves the player: straight at the destination, or the way
+// they face in the two animations that turn on the spot.
+COORD3 cGoalMovement::GetStartTangent(cPlayer* player, cChooseTarget* target, float speed) {
+    COORD3 position;
+    float heading;
+    GetStart(player, target, &position, &heading, 0, 0, 0, 0);
+    COORD3 way = Subtract(GetMovementDestination(), position);
+    if (!IsAnimationCode9Or11(player, 0))
+        heading = GetHeading(way);
+    float distance = Length(way);
+    COORD3 tangent = MakeTangent(heading, speed, distance);
+    return tangent;
+}
+
+// How that path comes in at the destination.
+COORD3 cGoalMovement::GetEndTangent(cPlayer* player, cChooseTarget* target, float speed) {
+    COORD3 position;
+    GetStart(player, target, &position, 0, 0, 0, 0, 0);
+    float heading = fn_8028FAEC(this, player, target);
+    COORD3 destination = GetMovementDestination();
+    float distance = Length(Subtract(destination, position));
+    COORD3 tangent = MakeTangent(heading, speed, distance);
+    return tangent;
+}
+
+// A curve's direction at one end. It pulls the harder the faster the player is and, below 90 feet,
+// the farther there is to go.
+COORD3 cGoalMovement::MakeTangent(float heading, float speed, float distance) {
+    COORD3 tangent = Scale(HeadingDirection(heading), speed * 3.0f);
+    float part = distance / (90.0f * 12.0f);
+    part = CLAMP(part, 0.001f, 1.0f);
+    ScaleBy(tangent, part);
+    return tangent;
+}
+
 // Evaluates the inner movement request against the current player.
 int cGoalMovement::Update(cPlayer* player) {
     return SelectMovementForPlayer(player);
+}
+
+// Works out when a fielder who is to arrive at a set time must start to move, from a plan of the way
+// at a middling speed.
+void cGoalMovement::SetStartTime(cPlayer* player) {
+    if (mUnk70 > 0.0f)
+        return;
+    if (mUnk70 == 0.0f
+        && (IsAnimationCode3_4_7Or16(player, 0) || IsAnimationCode20(player, 0)
+            || IsAnimationCode28(player, 0))) {
+        float now = player->mScene->GetLiveTime();
+        float speed = mUnk78;
+        mUnk78 = (player->mFloat728 + player->mFloat724) * 0.5f;
+        cChooseTarget target(player);
+        fn_802977FC(this, player, &target, 1, -1.0f, 0, 0, 0);
+        mUnk78 = speed;
+        float needed = target.mPlanTime;
+        float left = mUnk74 - now;
+        float spare = left - needed;
+        mUnk70 = now + spare;
+    }
 }
 
 // Keeps a fallback animation for active transition codes, or tries a new movement selection.
@@ -263,6 +351,103 @@ float cGoalMovement::GetMovementSpeed(cPlayer* player, cChooseTarget* target) {
     return speed;
 }
 
+// The speed to move at, kept between the player's run rate and their fastest. A speed below 0 asks
+// for the one worked out for the goal.
+float cGoalMovement::LimitSpeed(cPlayer* player, float speed, cChooseTarget* target) {
+    if (speed < 0.0f)
+        speed = GetMovementSpeed(player, target);
+    float slowest = player->GetRunRate(0);
+    float fastest = player->mFloat72C;
+    if (mUnk7C > 0.0f)
+        fastest = mUnk7C;
+    if (mUnk4C != 2 && mUnk4C != 4 && mUnk78 > 0.0f)
+        slowest = mUnk78;
+    if (mUnkFlag17) {
+        if (!mUseUnk7C && !target)
+            fastest *= 1.15f;
+    }
+    float result = CLAMP(speed, slowest, fastest);
+    if (mUnk4C == 64) {
+        float blend = player->GetTuningBlend(74);
+        const float least = 0.5f;
+        const float most = 1.5f;
+        float factor = Interpolate(least, blend, most);
+        result *= factor;
+    }
+    return result;
+}
+
+// Which of the player's gaits a speed falls to: 0 a walk, 1 a jog, 2 a run. The speed at which a run
+// would become a sprint is worked out as well, but nothing uses it.
+int cGoalMovement::GetGait(cPlayer* player, float speed) {
+    float walk = player->mFloat720;
+    float jog = player->mFloat724;
+    float run = player->mFloat728;
+    float sprint = player->mFloat72C;
+    float jogFrom = (walk + jog) * 0.5f;
+    float runFrom = (jog + run) * 0.5f;
+    float sprintFrom = (run + sprint) * 0.5f;
+    int gait;
+    if (speed < jogFrom)
+        gait = 0;
+    else if (speed < runFrom)
+        gait = 1;
+    else
+        gait = 2;
+    return gait;
+}
+
+// The heading from where the player starts to the destination. In four animations they are two feet
+// farther on before they can turn.
+float cGoalMovement::GetHeadingToDestination(cPlayer* player, cChooseTarget* target) {
+    COORD3 position;
+    float heading;
+    unsigned int kind;
+    GetStart(player, target, &position, &heading, 0, 0, &kind, 0);
+    float step = 0.0f;
+    if (kind == 0x8BE34829 || kind == 0x152396E5 || kind == 0xB98F3D5B || kind == 0xBC3E4517)
+        step = 24.0f;
+    float result = GetHeadingAfterStep(position, GetMovementDestination(), heading, step);
+    return result;
+}
+
+// The way the player is to face once there: at the ball for a catch, else the way the goal asks for.
+// Without either it is the heading given.
+float cGoalMovement::GetFinalHeading(cPlayer* player, cChooseTarget* target, float heading) {
+    float result = heading;
+    if (mGoal->mAction->mKind == 6) {
+        cBallActor* ball = player->mScene->mBall;
+        if (ball) {
+            COORD3 position;
+            GetStart(player, target, &position, 0, 0, 0, 0, 0);
+            result = GetHeading(Subtract(ball->GetPosition(), position));
+        }
+    } else if (HasMovementDirection()) {
+        result = GetHeading(GetMovementDirection());
+    }
+    return result;
+}
+
+// The heading from one point to another once the player has taken a step the way they face.
+float cGoalMovement::GetHeadingAfterStep(COORD3 from, COORD3 to, float heading, float step) {
+    if (step != 0.0f)
+        AddTo(from, Scale(HeadingDirection(heading), step));
+    float result = GetHeading(Subtract(to, from));
+    return result;
+}
+
+// How hard the running animation leans into a curve, from the curvature of the path: nothing for a
+// slight bend, at most a half. A curvature below 0 comes out as nothing too.
+float cGoalMovement::GetTurnForCurvature(float curvature) {
+    float sign = Sign(curvature);
+    const float scale = 150.0f;
+    const float dead = 0.2f;
+    float result = curvature * scale - dead;
+    result = CLAMP(result, 0.0f, 0.5f);
+    result *= sign;
+    return result;
+}
+
 // Chooses a fallback animation from the player's slot and recorded base.
 void cGoalMovement::SetFallbackMovementAnimation(cPlayer* player) {
     cAnimationNode* node = player->mNodes618[0];
@@ -274,6 +459,48 @@ void cGoalMovement::SetFallbackMovementAnimation(cPlayer* player) {
     } else {
         node->SetState(0xEA68D008, false, 0);
     }
+}
+
+// The animation a movement mode plays, from the one the player is in now.
+unsigned int cGoalMovement::GetAnimationForMode(int mode, unsigned int kind) {
+    unsigned int animation = 0;
+    switch (mode) {
+    case 2:
+        animation = 0x58A2B20F;
+        break;
+    case 4: {
+        animation = 0x12A7B064;
+        cCatchGoal* goal = mGoal->mAction->GetCatch();
+        if (goal && goal->IsWaitOver())
+            animation = 0xEF34393E;
+        break;
+    }
+    case 8:
+        if (kind == 0xC96D745B || kind == 0x7133B4CB || kind == 0x8EF65025)
+            animation = 0xEA68D008;
+        else if (kind == 0x3453C76B || kind == 0x44D39191)
+            animation = 0x2D9F492A;
+        else
+            animation = 0x67A49CBA;
+        break;
+    case 16:
+    case 32:
+        if (kind == 0xC96D745B || kind == 0x7133B4CB || kind == 0x8EF65025)
+            animation = 0xEA68D008;
+        else if (kind == 0xA713FF5B || kind == 0xCA0C5FC1)
+            animation = 0x67A49CBA;
+        else
+            animation = 0x2D9F492A;
+        break;
+    case 64:
+        animation = 0x6A939117;
+        break;
+    case 1:
+    case 128:
+        animation = 0;
+        break;
+    }
+    return animation;
 }
 
 // Lists the animation ids for a movement mode in the order used by the chooser.

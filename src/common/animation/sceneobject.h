@@ -73,6 +73,13 @@ public:
         mAngles = angles;
     }
 
+    // Turns the object about the vertical axis alone, in radians.
+    void SetHeadingAngle(float angle) {
+        mMatrixValid = 0;
+        mUseQuat = 0;
+        mAngles.y = angle;
+    }
+
     // Turns the object to a rotation, which it then holds as a quaternion.
     void SetQuat(const cQuat& quat) {
         mMatrixValid = 0;
