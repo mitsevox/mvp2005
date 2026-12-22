@@ -150,6 +150,7 @@ protected:
 };
 
 class cAnimationConnection;
+class cAnimationEvent;
 class cAnimationEventList;
 class cAnimationWarp;
 class cTransition;
@@ -169,7 +170,8 @@ struct cWarpPlayback {
     cAnimationEventList* mEvents;   // 0x24 what happens during the animation
     cChoiceFit mFit;                // 0x28
     float mHeading;                 // 0x60 in radians
-    float mTurned;                  // 0x64 unknown use: kept in the slot between frames
+    float mPathHeading;             // 0x64 the heading the animation has by itself, or with
+                                    //      mAbsTrans what is added to it
 };
 
 // The animations that make up a pose.
@@ -206,7 +208,7 @@ class cAnimationState;
 // the next and hands the result to the pose. In progress: its original name is unknown.
 class cAnimationNode : public cLibNode {
 public:
-    cAnimationNode(cWarpObject* pose, int unk862, cTPScene* scene, cChooseContext* context);
+    cAnimationNode(cWarpObject* pose, int bodyPart, cTPScene* scene, cChooseContext* context);
     virtual ~cAnimationNode() {}
     // Starts the transition that waits for this event of the animation, then tells the context.
     virtual void HandleEvent(int event, void* payload, int value);
@@ -224,7 +226,7 @@ public:
         cChoice mChoice;        // 0x08
         cChooser* mChooser;     // 0x64 what picked the choice
         cAnimationWarp* mWarps[kWarpCount]; // 0x68 the state's warps, 0 for none
-        float mTurned;          // 0x74 unknown use
+        float mPathHeading;     // 0x74 the playback's, kept between frames
         signed char mWarpCount; // 0x78
         int mAbsTrans;          // 0x7C the state's setting of that name
         int mStarted;           // 0x80 zero until the first frame has played
@@ -253,6 +255,7 @@ public:
     cChoice GetPlayback() { return mSlots[mSlot].mChoice; }
 
     void Reset();
+    void Update(int flags);
     void SetActive(int active);
     // Whether the pose's second set of animations is in use. Turning it off gives them back.
     void SetPosing(int posing);
@@ -265,8 +268,14 @@ public:
     void FinishPose(int flags);
     void ShowSavedPose();
     void SavePlaybacks(unsigned int** stream);
-    void LoadPlaybacks(unsigned int** stream, cPlaybackList* list);
+    void LoadPlaybacks(const unsigned int** stream, cPlaybackList* list);
+    void BlendPlaybacks(int fromCount, int toCount, const unsigned int** from,
+                        const unsigned int** to, float weight);
     void ClearSlots();
+    // Works out where a node of the skeleton will be when the current animation has played on for a
+    // time in seconds, or has played this long since the start of an event.
+    int GetNodeAtTime(int node, unsigned int event, COORD3* position, MATRIX3* rotation, float time,
+                      float rate);
     // How long until the playing animations reach an event, in seconds; -1 if one of them has no
     // such event. A change of speed that is to come counts unless ignoreRate is set.
     float GetTimeToEvent(unsigned int event, int ignoreRate);
@@ -275,15 +284,31 @@ public:
     int FindEvents(float from, float to, const float* lengths, const float* weights,
                    cAnimInfo** infos, int count, int* last, int* found, int unk, int* foundCount,
                    int includeEnd);
+    int UpdateEvents(cWarpPlayback* playbacks, int count, int* last, int* found, int capacity,
+                     int* foundCount);
+    // What PlayAhead is asked for.
+    enum {
+        kOwnSpace = 1,   // places in the player's own space, not the field's
+        kMoveState = 2,  // moves *state to where the player ends up
+        kEventEnd = 4,   // plays to the end of the event, not to its start
+        kElseEnd = 8,    // plays to the end of the animation if the event has passed
+        kAdjust = 0x10,  // counts the warps of the animations and the fit of their choices
+        kLimitTime = 0x20 // stops when *time, in seconds, is up
+    };
     // Works out when and where playing on from *state, in this animation, reaches an event.
     int PlayAhead(cAnimationState* state, unsigned int animation, unsigned int event, float* time,
                   int flags);
-    // Also gives where the player then is and how it is turned.
+    // Also gives where the player then is, how it is turned and the event that was found.
     int PlayAhead(cAnimationState* state, unsigned int animation, unsigned int event, float* time,
-                  COORD3* position, COORD3* angles, COORD3* unk, int flags);
+                  COORD3* position, COORD3* angles, cAnimationEvent** foundEvent, int flags);
     // The same for count of the skeleton's nodes.
     int PlayAhead(cAnimationState* state, unsigned int animation, unsigned int event, float* time,
-                  int count, int* nodes, COORD3* positions, COORD3* angles, COORD3* unk, int flags);
+                  int count, int* nodes, COORD3* positions, COORD3* angles,
+                  cAnimationEvent** foundEvent, int flags);
+    // What PlayAhead does for each animation it goes through.
+    void MoveAhead(cAnimation* animation, int* first, float from, float to, int count, int* nodes,
+                   float* heading, COORD3* position, MATRIX4* placement, COORD3* positions,
+                   float* angles);
     // Picks an animation for a state and puts it in a slot; returns whether there was one.
     int LoadSlot(unsigned int state, Slot* slot, cChooseContext* context, int b, int c);
     int LoadNextSlot(unsigned int state);
@@ -340,7 +365,7 @@ public:
     int mUnk85C;                // 0x85C cleared before each update; 0 while there is no pose to ask
     signed char mPlaybackIndex; // 0x860 the current animation's place in mPlaybacks, -1 for none
     signed char mSlot;          // 0x861 the slot of the current animation
-    signed char mUnk862;        // 0x862 zero for the player's own body, others unknown
+    signed char mBodyPart;      // 0x862 what the node poses: cWarpObject::kBody, kFace or kHands
     int mEventIndex;            // 0x864 the last event of the animation that was reached
     cSlotBlend mBlend;          // 0x868
     cTPScene* mScene;           // 0x880
@@ -359,7 +384,9 @@ public:
         kHasTransform = 1,
         kHasTime = 2,
         kHasChoice = 4,
-        kHasKind = 8
+        kHasKind = 8,
+        kHasWarps = 0x20,
+        kHasAll = 0x2F
     };
 
     cAnimationState() : mKindId(0), mFlags(0) {}
@@ -375,7 +402,7 @@ public:
     cChoice mChoice;            // 0x44 the animations being played
     unsigned int mKindId;       // 0xA0 the animation's name hash
     COORD3 mPositionA4;         // 0xA4 a copy of the player's 0x93C
-    char mPadB0[0xC];           // 0xB0 unknown
+    cAnimationWarp* mWarps[3];  // 0xB0 the warps of the animation, 0 for none
     int mFlags;                 // 0xBC
 };
 

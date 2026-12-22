@@ -44,6 +44,7 @@
 #include "common/geomlib/geomskeleton.h"
 #include "common/spline.h"
 #include "eagl/skeleton.h"
+#include "gamelib/animlib/warpslots.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/basepositions.h"
@@ -810,10 +811,6 @@ void cPlayer::ClientSlot7()
     }
 }
 
-extern "C" {
-void fn_8037F3E4(cAnimationNode* node, int);
-}
-
 // Moves the player on by a frame. Everyone in the dugout or the bullpen stands still while no
 // camera can see them, and only the batter and the runners go on while a play is simulated to its
 // end. The player works at the action they are on, goes to the next one when it is done, and stays
@@ -873,10 +870,10 @@ void cPlayer::ClientSlot5()
             if (HasPose()) {
                 for (int i = 0; i < 3; i++) {
                     if (i == 0 && mInt938) {
-                        fn_8037F3E4(mNodes618[i], 2);
+                        mNodes618[i]->Update(2);
                         mInt938 = 0;
                     } else
-                        fn_8037F3E4(mNodes618[i], 0);
+                        mNodes618[i]->Update(0);
                 }
                 mNodes618[0]->FinishPose(0);
                 UpdateLook();
@@ -933,8 +930,6 @@ void cPlayer::UpdateDelayedCatch(cPlayer* player)
 extern "C" {
 COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
-int fn_8037EDFC(cAnimationNode* node, int bone, int, COORD3* position, MATRIX3* rotation,
-                float time, float rate);
 bool fn_80245868(cPlayer* player, const COORD3* hand, int kind, int value8, int valueC, int value10,
                  int value14, int value18, int value1C, int delayed);
 }
@@ -1398,7 +1393,6 @@ extern signed char lbl_806EF9CD; // Neck
 extern EAGL::Transform EAGLAnimationBuffer[90];
 
 extern "C" {
-void MATRIX4_mult(const MATRIX4* left, const MATRIX4* right, MATRIX4* result);
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
 }
 
@@ -2749,12 +2743,6 @@ struct cPlayerPoseState {
     unsigned int : 1;
 };
 
-extern "C" {
-// Moves the animations a node shows between two recorded sets of them.
-void fn_803802A0(cAnimationNode* node, int fromCount, int toCount,
-                 const unsigned int** from, const unsigned int** to, float weight);
-}
-
 static inline void WritePosition(unsigned int** stream, COORD3 position)
 {
     *(float*)(*stream)++ = position.x;
@@ -3015,9 +3003,9 @@ void cPlayer::UpdatePose(int track)
         cAnimationNode* node0 = nodes[0];
         cAnimationNode* node1 = nodes[1];
         cAnimationNode* node2 = nodes[2];
-        fn_803802A0(node0, state.mAnimations0, toState.mAnimations0, &from, toStream, weight);
-        fn_803802A0(node1, state.mAnimations1, toState.mAnimations1, &from, toStream, weight);
-        fn_803802A0(node2, state.mAnimations2, toState.mAnimations2, &from, toStream, weight);
+        node0->BlendPlaybacks(state.mAnimations0, toState.mAnimations0, &from, toStream, weight);
+        node1->BlendPlaybacks(state.mAnimations1, toState.mAnimations1, &from, toStream, weight);
+        node2->BlendPlaybacks(state.mAnimations2, toState.mAnimations2, &from, toStream, weight);
         COORD3 ground = place;
         ground.y = 0.0f;
         COORD3 height = gZeroCoord3;
@@ -3267,7 +3255,7 @@ int cPlayer::GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rot
     cAnimationNode* node = mNodes618[0];
     if (node->mKindId != 0x53CFCF84 && node->mKindId != 0x294A8535)
         return 0;
-    return fn_8037EDFC(node, lbl_806EF9C4, 0, position, rotation, time, rate);
+    return node->GetNodeAtTime(lbl_806EF9C4, 0, position, rotation, time, rate);
 }
 
 // Copies the player's position when its current animation is of batter kind.
@@ -4030,8 +4018,6 @@ void cPlayer::SetWatchingBall(int enabled)
 extern float lbl_8061D4C8;
 extern float lbl_8061D4CC;
 extern int lbl_8061D2B4;
-extern "C" void fn_8038AC30(cWarpObject* node, float weight, const COORD3& point, int,
-                            COORD3* angles);
 
 // Moves the player's look on by a frame. A player does not look at what is behind them: the head
 // turns back until it is in front again, unless they look over their shoulder at it.
@@ -4121,10 +4107,10 @@ void cPlayer::ShowLook()
     if (mShownLookWeight != 0.0f && !hidden) {
         cBallActor* ball = scene->mBall;
         if (ball && mShownLookAtBall) {
-            fn_8038AC30(mNodeAB8, mShownLookWeight, ball->GetTrackPosition(1), 0,
-                        &mShownLastLookPoint);
+            mNodeAB8->LookAt(mShownLookWeight, ball->GetTrackPosition(1), 0,
+                             &mShownLastLookPoint);
         } else {
-            fn_8038AC30(mNodeAB8, mShownLookWeight, mShownLookPoint, 0, &mShownLastLookPoint);
+            mNodeAB8->LookAt(mShownLookWeight, mShownLookPoint, 0, &mShownLastLookPoint);
         }
     }
 }

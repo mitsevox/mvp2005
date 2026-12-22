@@ -16,7 +16,6 @@
 
 extern "C" {
 void fn_8018C4D0(cBallActor* ball, const COORD3* position, int, float, float time, float);
-void MATRIX4_multyrot(const MATRIX4* matrix, float turns, MATRIX4* result);
 }
 
 // In progress: the object's data is not split yet, so these wait for that split.
@@ -152,7 +151,7 @@ void cFitnessAnimList::GetCatch(int index, cChooseContext* context, cAnimAsset**
             unsigned char spread = (unsigned char)(catchBall->GetCatchSpread() * 0.5f);
             signed char direction = (signed char)(catchBall->GetDirection() * 0.5f);
             int overShoulder = catchBall->IsOverShoulder();
-            animation->GetNodePosition(context, lbl_806EF9C4, &position, 0, 0, frame);
+            animation->GetNodePosition(context, lbl_806EF9C4, frame, &position, 0, 0);
             float fraction = frame / animation->GetFrameCount();
             float seconds = frame / info->GetDataRate();
             float enterTime = 0.0f;
@@ -238,7 +237,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
             cTagRunner* tag = (cTagRunner*)events->GetEvent(tagIndex);
             frame = events->GetEventTime(tagIndex);
             duration = events->GetEventDuration(tagIndex);
-            animation->GetNodePosition(context, lbl_806EF9C7, &hips, &hipsAngle, 0, 0.0f);
+            animation->GetNodePosition(context, lbl_806EF9C7, 0.0f, &hips, &hipsAngle, 0);
             hips.y = 0.0f;
             for (int j = 0; j < GetMomentCount(); j++, i++) {
                 mEntries[i].mAsset = asset;
@@ -246,7 +245,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
                 mEntries[i].mTag.mDirection = tag->GetTagDirection() >> 1;
                 mEntries[i].mTag.mSpread = tag->GetTagSpread() >> 1;
                 float momentFrame = frame + duration * ((float)j / (GetMomentCount() - 1));
-                animation->GetNodePosition(context, lbl_806EF9C5, &position, 0, 0, momentFrame);
+                animation->GetNodePosition(context, lbl_806EF9C5, momentFrame, &position, 0, 0);
                 position.y *= lbl_8061E684;
                 SubtractFrom(position, hips);
                 MATRIX4_multyrot(&identity, -hipsAngle * 0.15915494f, &rotation);

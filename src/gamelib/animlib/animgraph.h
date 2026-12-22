@@ -104,6 +104,8 @@ public:
     // The events of the two animations that come together in the blend, or 0.
     unsigned int GetFromEvent() const { return mFromEvent; }
     unsigned int GetToEvent() const { return mToEvent; }
+    // How much further into the second animation the blend starts, in frames.
+    float GetToOffset() const { return mToOffset; }
     void GetBlend(float* duration, float* offset, int* start, int* function);
 
 private:
@@ -141,13 +143,14 @@ public:
     virtual cAnimation* GetAnimation() { return this; }
 
     // Works out where count nodes of the skeleton are at a time in the animation (9999 for its end),
-    // for the player the context belongs to. angles may be 0. It always returns 1.
-    int GetNodePositions(cChooseContext* context, int count, int* nodes, COORD3* positions,
-                         float* angles, int option, float time);
+    // for the player the context belongs to. angles may be 0. Option 1 takes them from where the
+    // hips start, and 2 keeps the places from being noted. It always returns 1.
+    int GetNodePositions(cChooseContext* context, int count, int* nodes, float time,
+                         COORD3* positions, float* angles, int option);
     // The same for one node.
-    void GetNodePosition(cChooseContext* context, int node, COORD3* position, float* angle,
-                         int option, float time) {
-        GetNodePositions(context, 1, &node, position, angle, option, time);
+    void GetNodePosition(cChooseContext* context, int node, float time, COORD3* position,
+                         float* angle, int option) {
+        GetNodePositions(context, 1, &node, time, position, angle, option);
     }
 
     static const char* GetTypeName() { return "cAnimation"; }
@@ -165,8 +168,8 @@ private:
     };
     int mFrameCount : 14; // 0 until GetFrameCount has asked for it.
     unsigned int mConnectionsResolved : 1;
-    unsigned int mFlag1D : 1; // Unknown use.
-    int mFirstPlace : 16;     // The first of its noted node places, -1 for none.
+    unsigned int mStartsAtZero : 1; // Its first frame has the hips above the player's own place.
+    short mFirstPlace;        // The first of its noted node places, -1 for none.
 };
 
 // The tuning record for one animation-graph state. In progress.
