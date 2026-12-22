@@ -104,6 +104,7 @@ public:
     int HasPitchBounced();
     int HasCatcherMissedPitch();
     int GetPlayEndCode();
+    int GetBlownCall() { return mBlownCall; }
     // The phase saved with the umpire's last call.
     int GetDecisionPhase();
     bool HasCallOrBallBeyondPlate(cBallActor* ball);

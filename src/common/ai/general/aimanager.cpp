@@ -53,8 +53,6 @@ extern "C" void fn_801BB1E0(cUmpireAI* umpire);
 extern "C" void fn_801BB544(cUmpireAI* umpire, int hitByPitch, int intentional);
 extern "C" void fn_801BB994(cUmpireAI* umpire);
 extern "C" void fn_801BB800(cUmpireAI* umpire, int event, cBallActor* ball, cPlayer* player, int detail);
-extern "C" void fn_801C2544(cBatterAI* batter);
-extern "C" void fn_801C30F8(cBatterAI* batter);
 extern "C" void fn_803295F0();
 extern "C" void fn_80339F60(cUnk806204F0* unknown);
 
@@ -374,7 +372,7 @@ void cAIManager::SetUpPlay()
 // Another batter has come up.
 void cAIManager::OnBatterChange()
 {
-    fn_801C2544(mUnk3A4);
+    mUnk3A4->OnNewBatter();
     mPitcherAI->Unk8023533C();
     mDefStrategy->RefreshDefaultAlignments();
     if (mScene->mMode == 0) {
@@ -514,7 +512,7 @@ void cAIManager::WalkBatter(int hitByPitch, int intentional)
     mFielderAI->EnterMode8IfRequested(hitByPitch, intentional);
     mRunnerAI->OnBatterRunDecision(hitByPitch, intentional);
     mPitcherAI->OnEvent8017B6C0(hitByPitch, intentional);
-    mUnk3A4->OnBatterRunDecision(hitByPitch, intentional);
+    mUnk3A4->OnWalk(hitByPitch, intentional);
     if (intentional == 1)
         mUmpireAI->StopPlateUmpireTracking();
 
@@ -617,7 +615,7 @@ void cAIManager::FinishPlay()
 {
     mUnk8.ClearEventCode();
     mFielderAI->Unk801DBD14();
-    fn_801C30F8(mUnk3A4);
+    mUnk3A4->OnEndOfPlay();
     mRunnerAI->ClearPlay();
     mPitcherAI->OnEndOfPlay();
     fn_801BB994(mUmpireAI);
@@ -1045,13 +1043,13 @@ void cAIManager::BeginArguing()
     mArgumentSide = 2;
 }
 
-// Whether a manager without a controller argues. They give up after two arguments or once well
-// behind, and never argue balls and strikes.
+// Whether a manager without a controller argues. They stay in the dugout in the postseason and when
+// well ahead, and never argue balls and strikes.
 bool cAIManager::ShouldCPUArgue(int side)
 {
     cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(side);
     cInGameTeam* other = mScene->mBackend->mGame.mState->GetTeam(side == 0);
-    if (!CanArgue(side) || mArgumentSide != 2 || team->mArguments > 1
+    if (!CanArgue(side) || mArgumentSide != 2 || team->mGameStakes > 1
         || team->GetRuns() - other->GetRuns() > 3)
         return false;
     if (team->mUnk110)

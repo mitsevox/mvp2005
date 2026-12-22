@@ -5,7 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
-class DatabaseWeightCollection;
+class cOwnerStadium;
 class cFEGridGroup;
 
 // The parts of the user's own stadium that can be built up. In progress.
@@ -30,7 +30,7 @@ public:
 private:
     cFEGridGroup* mMenu;
     cFEGroup* mInfo;
-    DatabaseWeightCollection* mCollection;
+    cOwnerStadium* mCollection;
 };
 
 #endif

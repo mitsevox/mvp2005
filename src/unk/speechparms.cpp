@@ -43,12 +43,6 @@ extern const float gSecondBaseRadius;
 // The fielder who gets to the ball first, and where and when.
 extern "C" cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 
-// The size of a number without its sign.
-inline float Abs(float value)
-{
-    return fabsf(value);
-}
-
 // Whether there is a runner here who the play has not cleared.
 inline bool IsOnBase(const cPlayer* runner)
 {

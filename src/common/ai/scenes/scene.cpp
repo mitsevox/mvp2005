@@ -612,8 +612,6 @@ void cScene::ClientSlot7()
     }
 }
 
-extern "C" void fn_80164DDC(cScriptManager* scripts);
-
 // Moves the game on by a frame.
 void cScene::ClientSlot5()
 {
@@ -626,7 +624,7 @@ void cScene::ClientSlot5()
             mUnk700->Update();
         UpdateHitDistances();
         CheckSimulateToEndOfPlay();
-        fn_80164DDC(mScriptManager);
+        mScriptManager->Update();
         mReplay->CheckQuickReplayRequest();
     }
 }
@@ -1142,7 +1140,6 @@ static void UpdatePadRecording()
     }
 }
 
-extern "C" void fn_801574E0(cScriptManager* manager);
 extern "C" void fn_803295F0();
 extern "C" void fn_803296AC();
 
@@ -1203,7 +1200,7 @@ void cScene::ResetForNewScene()
     mStadium->ResetStadium();
     Select(kStateInitial);
     mScriptManager->StopScenePlayback();
-    fn_801574E0(mScriptManager);
+    mScriptManager->ResetForNewScene();
     cSceneBase::ResetForNewScene();
     Reset();
 
@@ -2099,7 +2096,7 @@ void cScene::LoadLineupAnimations()
 
 // Each side keeps the animations of its last three batters. A fourth takes the place of the one
 // who batted longest ago.
-void cScene::LoadBatterAnimations(cInGameTeam* team, int side, int, cPlayer* batter)
+void cScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlayer* batter, cPlayer*)
 {
     if (mMode == 3)
         return;

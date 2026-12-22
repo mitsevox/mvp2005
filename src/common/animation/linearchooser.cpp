@@ -220,11 +220,6 @@ static inline float Side(COORD3 a, COORD3 b) {
     return a.x * b.z - a.z * b.x;
 }
 
-// The squared length of a vector's ground part (x and z).
-static inline float FlatLengthSquared(COORD3 v) {
-    return v.x * v.x + v.z * v.z;
-}
-
 // The ground heading from from to to, in radians (atan2 of the x and z differences).
 static inline float HeadingTo(const COORD3& from, const COORD3& to) {
     return atan2f(to.x - from.x, to.z - from.z);

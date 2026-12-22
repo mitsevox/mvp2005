@@ -348,6 +348,7 @@ public:
     void UpdateAim(int controller, COORD2* aim, const COORD2* previous);
 };
 
+class cStadium;
 class cStadiumScoreboard;
 class cSceneReplay;
 class cScriptManager;
@@ -455,7 +456,7 @@ public:
     cFlagRender* mFlags;         // 0x73C
     cAnimActor* mUnk740;         // 0x740 an actor that comes with the ballpark, or 0
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
-    int mUnk748;                 // 0x748 unknown use: the constructor's last argument
+    int mUnk748;                 // 0x748 in a mini-game, which of the two players' scenes it is
     // The players of each side whose own animations are in memory.
     cPlayer* mLoadedBatters[2][3]; // 0x74C oldest first
     int mLoadedPitchers[2][3];   // 0x764 player identifiers
@@ -600,7 +601,8 @@ public:
     int CountRunnersAtHome();
 
     // Load the animations that belong to these players, and let go of others' to make room.
-    void LoadBatterAnimations(cInGameTeam* team, int side, int unused, cPlayer* batter);
+    void LoadBatterAnimations(cInGameTeam* team, int side, cPlayer* previous, cPlayer* batter,
+                              cPlayer* next);
     void LoadPitcherAnimations(cInGameTeam* team, int side, int pitcher, int first, int second);
 
     // Opens and closes the managers' menus.

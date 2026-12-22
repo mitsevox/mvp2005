@@ -61,7 +61,8 @@ public:
     cOverlayManager(cScene** scenes, int count);
     virtual ~cOverlayManager();
 
-    virtual void Slot17();
+    // Whether it is the object that shows a game's screens, not a practice's.
+    virtual int Slot17();
     virtual void Slot18();
     virtual void Slot19();
     virtual void Slot20();
@@ -74,8 +75,9 @@ public:
     // Whether the practice mode has reached its end.
     virtual int IsPracticeOver();
 
-private:
-    char mPad24[0x424];
+    char mPad24[0xC];           // 0x24 layout unknown
+    int mUnk30;                 // 0x30 in a two-player mini-game, the screen whose player won
+    char mPad34[0x414];         // 0x34 layout unknown
 };
 
 // The screens of a game of baseball, and of the ballpark preview.

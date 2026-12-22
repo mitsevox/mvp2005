@@ -1,4 +1,4 @@
-#include "pb_globals.h"
+#include "tokenentropy.h"
 
 // Each token/context pair has a slope and an intercept for the DC probability.
 extern const int lbl_8060918C[5][3][2];
