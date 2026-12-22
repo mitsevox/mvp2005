@@ -50,7 +50,7 @@ void fn_8025FDA4(cRunnerAIPrivate* owner, cRunnerCommand* command, float margin)
 void fn_8026112C(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command);
 bool fn_8025F474(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command, int);
 void fn_80264378(cRunnerAIPrivate* owner, cRunnerCommands* commands, int);
-void fn_8008801C(cSceneUnkUnkC* log, cPlayer* runner, cPlayer* catcher, int base, int safe);
+void fn_8008801C(cGameLog* log, cPlayer* runner, cPlayer* catcher, int base, int safe);
 extern int gForceRunnerLeadoffLength;
 extern int gUmpireCall34Pending;
 extern cStolenBaseEvent lbl_8068BEF0;
@@ -1865,7 +1865,7 @@ void cSteals::NotifyBreak(cPlayer* runner) {
 void cSteals::FinishSteal(cPlayer* runner, int base, bool safe) {
     if (runner->mSlot != 9) {
         cPlayer* catcher = mScene->GetLineupPlayer(4, 1);
-        fn_8008801C(mScene->mUnk6F8->mUnkC->mUnkC, runner, catcher, base, safe);
+        fn_8008801C(mScene->mUnk6F8->mInfo->mLog, runner, catcher, base, safe);
         if (!mRecords[runner->mSlot - 9].mStolen && safe) {
             cPlayerPart58C& movement = *runner;
             int targetBase = movement.mTargetBase;
@@ -1905,7 +1905,7 @@ void cSteals::UpdateTrailingSteal(cPlayer* runner) {
         if (!blocked) {
             cPlayerPart58C& movement = *runner;
             int base = movement.GetNextBase(true);
-            FinishSteal(runner, base, !movement.GetFlag04_2());
+            FinishSteal(runner, base, movement.GetFlag04_2() == false);
         }
     }
 }

@@ -105,12 +105,12 @@ Profiler::Profiler(ProfilerRegion& region) : mProfileRegion(region), mNextProfil
         mPreviousProfile = active;
         active->mNextProfile = this;
         mPreviousProfile->CloseProfileSection();
-        StartProfileSection();
+        OpenProfileSection();
     }
 }
 
 // Starts counting cycles for this section when it is paused.
-void Profiler::StartProfileSection() {
+void Profiler::OpenProfileSection() {
     if (mOpen)
         return;
     gCurrentProfile = this;
@@ -131,7 +131,7 @@ void Profiler::CloseProfileSection() {
 Profiler::~Profiler() {
     if (mOpen) {
         CloseProfileSection();
-        mPreviousProfile->StartProfileSection();
+        mPreviousProfile->OpenProfileSection();
     } else if (mNextProfile) {
         mNextProfile->mPreviousProfile = mPreviousProfile;
     }

@@ -46,7 +46,7 @@ cExceptionHandler::cExceptionHandler()
 
         void* frameBuffer = 0;
         GXRenderModeObj* renderMode = 0;
-        EAGL::Device::GetCurrentDevice()->GetCurrentRenderContext()->EXTENSION_OBJ.GetFrameBuffer(frameBuffer, renderMode);
+        EAGL::Device::Get()->GetCurrentRenderContext()->EXTENSION_OBJ.GetXFBInformation(frameBuffer, renderMode);
         InstallActiveVideoFrameBuffer(frameBuffer, renderMode);
 
         OSErrorHandler handler = (OSErrorHandler)ExceptionCallback;

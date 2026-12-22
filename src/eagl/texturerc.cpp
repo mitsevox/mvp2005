@@ -22,28 +22,28 @@ void TextureRenderContext::BeginFrame() {
     TextureRenderContextPrivate& privateState = mPrivate;
     float screenWidth = 640.0f;
     float screenHeight = 480.0f;
-    Device* device = Device::GetCurrentDevice();
+    Device* device = Device::Get();
     RenderContext* screen = device->GetCurrentRenderContext();
     if (screen) {
         screen->GetSize(screenWidth, screenHeight);
     }
     float width, height;
     privateState.mpBaseObject->GetSize(width, height);
-    Device::GetCurrentDevice()->mPrivate.SetCurrentTextureRenderContext(this);
+    Device::Get()->mPrivate.SetCurrentTextureRenderContext(this);
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
     GeoPrimStateExtension::gCullClockwise = mPrivate.mCullClockwise;
     GeoPrimStateExtension::gZWritesEnable = mPrivate.mZWritesEnable;
     GeoPrimStateExtension::SetRenderContextStates();
-    int pixelFormat = EXTENSION_OBJ.GetPixelFormat();
-    if (pixelFormat != lbl_80627324) {
-        if (pixelFormat) {
+    bool destinationAlpha = EXTENSION_OBJ.GetDestinationAlphaEnable();
+    if (destinationAlpha != RenderContextExtensionBase::gEnableDestinationAlpha) {
+        if (destinationAlpha) {
             GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
         } else {
             GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
         }
     }
-    if (pixelFormat) {
+    if (destinationAlpha) {
         GXSetDither(mPrivate.mDitherEnable ? GX_TRUE : GX_FALSE);
     }
 }
@@ -51,7 +51,7 @@ void TextureRenderContext::BeginFrame() {
 // Copies the drawn rectangle into the texture and restores the screen draw state.
 void TextureRenderContext::EndFrame() {
     TextureRenderContextPrivate& privateState = mPrivate;
-    Device::GetCurrentDevice()->mPrivate.SetCurrentTextureRenderContext(0);
+    Device::Get()->mPrivate.SetCurrentTextureRenderContext(0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetColorUpdate(GX_TRUE);
 
@@ -59,7 +59,7 @@ void TextureRenderContext::EndFrame() {
     unsigned short copyHeight = mPrivate.mTexture->GetShape()->height;
     float screenWidth = 640.0f;
     float screenHeight = 480.0f;
-    Device* device = Device::GetCurrentDevice();
+    Device* device = Device::Get();
     RenderContext* screen = device->GetCurrentRenderContext();
     if (screen) {
         screen->GetSize(screenWidth, screenHeight);
@@ -72,8 +72,8 @@ void TextureRenderContext::EndFrame() {
 
     void* frameBuffer;
     GXRenderModeObj* renderMode;
-    device = Device::GetCurrentDevice();
-    device->GetCurrentRenderContext()->EXTENSION_OBJ.GetFrameBuffer(frameBuffer, renderMode);
+    device = Device::Get();
+    device->GetCurrentRenderContext()->EXTENSION_OBJ.GetXFBInformation(frameBuffer, renderMode);
     GXSetCopyFilter(renderMode->aa, renderMode->sample_pattern, GX_FALSE, renderMode->vfilter);
     const SHAPE* shape = mPrivate.mTexture->GetShape();
     const unsigned char* payload;
@@ -85,14 +85,14 @@ void TextureRenderContext::EndFrame() {
     GXCopyTex((void*)payload, GX_TRUE);
     GXSetCopyFilter(renderMode->aa, renderMode->sample_pattern, GX_TRUE, renderMode->vfilter);
 
-    if (EXTENSION_OBJ.GetPixelFormat() != lbl_80627324) {
-        if (lbl_80627324) {
+    if (EXTENSION_OBJ.GetDestinationAlphaEnable() != RenderContextExtensionBase::gEnableDestinationAlpha) {
+        if (RenderContextExtensionBase::gEnableDestinationAlpha) {
             GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
         } else {
             GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
         }
     }
-    device = Device::GetCurrentDevice();
+    device = Device::Get();
     device->GetCurrentRenderContext()->mPrivate.SetRenderContextStates();
 }
 
@@ -100,7 +100,7 @@ void TextureRenderContext::EndFrame() {
 float TextureRenderContextPrivate::GetPhysicalXOffset() const {
     float screenWidth = 640.0f;
     float screenHeight = 480.0f;
-    Device* device = Device::GetCurrentDevice();
+    Device* device = Device::Get();
     RenderContext* screen = device->GetCurrentRenderContext();
     if (screen) {
         screen->GetSize(screenWidth, screenHeight);
@@ -128,26 +128,26 @@ bool TextureRenderContext::SetZWritesEnable(bool enable) {
 }
 
 // Selects the texture receiving the next copy from the embedded framebuffer.
-bool TextureRenderContext::SetTexture(TAR* texture) {
+bool TextureRenderContext::SetupFrameBuffers(TAR* texture, TAR*) {
     mPrivate.mTexture = texture;
     return true;
 }
 
 // Starts a texture target using the default framebuffer pixel format.
 TextureRenderContextExtension::TextureRenderContextExtension(TextureRenderContext* baseObject)
-    : RenderContextExtensionBase(baseObject), mpBaseObject(baseObject), mOverridePixelFormat(false) {
+    : RenderContextExtensionBase(baseObject), mpBaseObject(baseObject), mOverrideDestinationAlpha(false) {
 }
 
 // Releases the shared render-context extension.
 TextureRenderContextExtension::~TextureRenderContextExtension() {
 }
 
-// Uses the screen pixel format until the texture context supplies an override.
-int TextureRenderContextExtension::GetPixelFormat() const {
-    if (mOverridePixelFormat) {
-        return mPixelFormat;
+// Whether the target keeps an alpha channel: its own setting if it has one, else the screen's.
+bool TextureRenderContextExtension::GetDestinationAlphaEnable() const {
+    if (mOverrideDestinationAlpha) {
+        return mDestinationAlphaEnable;
     }
-    return lbl_80627324;
+    return gEnableDestinationAlpha;
 }
 
 // Initializes a texture target's draw state before a texture is attached.
