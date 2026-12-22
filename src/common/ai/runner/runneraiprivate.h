@@ -44,6 +44,20 @@ enum eRunPhase {
     RUNPHASE_COUNT = 10
 };
 
+// How the runners read the ball in play.
+enum eBallRead {
+    BALLREAD_NONE = 0,        // not read yet
+    BALLREAD_ALLHOME = 1,     // everyone runs home
+    BALLREAD_TWOOUT = 2,      // two out, so they run on anything
+    BALLREAD_GOBACK = 3,      // back to the base
+    BALLREAD_NOTINPLAY = 4,   // the same, found while reading the flight
+    BALLREAD_FALLS = 5,       // no one will catch it
+    BALLREAD_MAYFALL = 6,     // it will likely fall
+    BALLREAD_MAYBECAUGHT = 7, // it will likely be caught
+    BALLREAD_CONTACT = 8,     // just hit, and the fielders have not settled yet
+    BALLREAD_CAUGHT = 9       // it will be caught
+};
+
 // The following base, capped at home (3).
 int NextBase(int base);
 
@@ -278,12 +292,10 @@ public:
 // the word at +8 and the exact units of the three estimates are unresolved.
 class cRunnerBaseOptions {
 public:
-    struct Option {
+    // Whether an option is still open, and what closed it.
+    struct Status {
         int mEnabled;      // +0x00 consulted before evaluating an option
         int mState;        // +0x04 state assigned by the filters
-        int mUnk08;       // +0x08 cleared when building options
-        int mBase;         // +0x0C base represented by this option
-        float mEstimates[3]; // +0x10 three measurements for this base
         void Set(int enabled, int state) { mEnabled = enabled; mState = state; }
         // The same, but an option at state 2 stays as it is.
         void Change(int enabled, int state) {
@@ -293,6 +305,12 @@ public:
         bool IsEnabled() const { return mEnabled == 1; }
         int GetEnabled() const { return mEnabled; }
         int GetState() const { return mState; }
+    };
+    struct Option {
+        Status mStatus;    // +0x00 still open or not
+        int mUnk08;       // +0x08 cleared when building options
+        int mBase;         // +0x0C base represented by this option
+        float mEstimates[3]; // +0x10 three measurements for this base
     };
     cRunnerAIPrivate* mOwner; // +0x00 owns the runner's base snapshot
     Option mOptions[3];      // +0x04
@@ -421,8 +439,8 @@ public:
     cRunnerUnkA10C mUnk460;       // 0x460 an empty object
     int mOuts;                    // 0x464 outs when the play began
     cRunAttrib mRunAttrib;         // 0x468
-    int mUnk4BC;                   // 0x4BC cleared at reset
-    float mUnk4C0;                 // 0x4C0 cleared at reset
+    int mBallRead;                // 0x4BC how the runners read the ball in play: an eBallRead
+    float mDecideTime;            // 0x4C0 the scene time at which they decide on an unsure read
     int mUnk4C4[4];               // 0x4C4 why the runner (slot - 9) holds back, or 0
     cRunnerColorRecord mUnk4D4[4]; // 0x4D4 one record per runner
 
@@ -477,7 +495,14 @@ public:
     bool HasRunnerPlayValue(cPlayer* runner);
     void NotePlayAhead(cPlayer* runner);
     void ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* command);
-    int ReadFlyBall(cPlayer* runner, cRunnerCommand* command, float* delay);
+    int ReadFlyBall(cPlayer* runner, cRunnerCommand* command, float* decideAt);
+    void RunOnContact(cPlayer* runner, cRunnerCommand* command);
+    void LeadOnFlyBall(cRunnerCommand* command, int base, float spare);
+    void RunOnFlyBall(cPlayer* runner, cRunnerCommand* command, bool caught);
+    void RunBatterOnFlyBall(cPlayer* batter, cRunnerCommand* command);
+    void ReadBallInPlay(cPlayer* runner, cRunnerCommand* command);
+    void RereadFlyBall(cPlayer* runner, cRunnerCommand* command);
+    void RunOnBallInAir(cPlayer* runner, cRunnerCommand* command);
     void AfterRunnerEventUpdate(cRunnerCommands* commands);
     void SetFoulOrEndPlayPhase(int phase);
     void ResetActiveRunnerCommands();
