@@ -1,10 +1,10 @@
 // Builds the lists of scripts to play one after another.
 #include "scriptrequest.h"
 
+#include "common/clamp.h"
+
 #include <stdio.h>
 #include <string.h>
-
-#define CLAMP(value, low, high) ((value) > (high) ? (high) : (value) < (low) ? (low) : (value))
 
 extern const char* lbl_8061C3B0[SCRIPT_COUNT];    // Script names without their variant numbers.
 extern const int lbl_805C94A0[SCRIPT_COUNT];      // Replay events each script needs.

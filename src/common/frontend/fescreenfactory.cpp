@@ -348,13 +348,13 @@ void LoadTeamLogos()
     switch (game->mSettings->mMiniGame) {
     case MINIGAME_HRDERBY:
     case MINIGAME_PITCHERSHOWDOWN:
-        away = game->mRoster->mTeams[0].mTeamKey;
-        home = games[1]->mRoster->mTeams[0].mTeamKey;
+        away = game->mRoster->mTeams[0].mRecord.mKey;
+        home = games[1]->mRoster->mTeams[0].mRecord.mKey;
         break;
     case MINIGAME_BATTERPITCHERDUEL:
     default:
-        away = game->mRoster->mTeams[0].mTeamKey;
-        home = game->mRoster->mTeams[1].mTeamKey;
+        away = game->mRoster->mTeams[0].mRecord.mKey;
+        home = game->mRoster->mTeams[1].mRecord.mKey;
         break;
     }
     int awayLogo = cFESettings::GetTeamID(cFESettings::FindTeam(away)) - 1;

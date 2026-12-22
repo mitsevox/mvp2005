@@ -48,30 +48,42 @@ enum eMiniGame {
     MINIGAME_PREVIEW_STADIUM = 10
 };
 
-// In progress.
+// In progress: only the settings that matched code reads are declared.
 class cGameSettings {
 public:
     int GetGameMode() const { return mGameMode; }
     int GetMiniGame() const { return mMiniGame; }
     unsigned int GetVolume(int kind) const { return mVolumes[kind]; }
+    bool IsMode2() const { return mMode == 2; }
+    int GetDifficulty(int side) const {
+        return mDifficulty[side];
+    }
 
-    char mPad000[4];
+    char mPad000[4];     // 0x000 layout unknown
     unsigned char mVolumes[5]; // 0x004 of the five kinds of sound, 255 the loudest
-    char mPad009[1];
-    unsigned short mUnk00A;    // 0x00A
-    char mPad00C[8];
-    int mUnk014[2];            // 0x014 a number for each side's controls
-    char mPad01C[0x10];
-    int mUnk02C;               // 0x02C
-    char mPad030[0x3C];
-    int mUsers[2];             // 0x06C the user who plays each side, or -1
-    int mMiniGame;             // 0x074 an eMiniGame
-    char mPad078[0xA8];
-    int mIsDemo;               // 0x120
-    char mPad124[0x68];
-    int mUnk18C;               // 0x18C which of two pitching games
-    char mPad190[0x9C];
-    int mGameMode;             // 0x22C an eGameMode
+    char mPad009[1];     // 0x009 layout unknown
+    unsigned short mUnk00A; // 0x00A
+    int mMode;           // 0x00C mode compared by the live-play AI
+    int mUnk10;          // 0x010 unknown use: at 0 a pickoff leaves the runner no delay
+    int mDifficulty[2];  // 0x014 the difficulty each side's user plays at
+    int mInningLimit;    // 0x01C number of scheduled innings
+    int mUnk20;          // 0x020 players can be hurt when it is 1, or 2 (then see cSceneUnk6F8's
+                         //       +0x0C)
+    char mPad024[4];     // 0x024 layout unknown
+    int mFieldingErrors; // 0x028 fielders can misplay the ball
+    int mUnk02C;         // 0x02C
+    char mPad030[0x3C];  // 0x030 layout unknown
+    int mUsers[2];       // 0x06C the user who plays each side, or -1
+    int mMiniGame;       // 0x074 an eMiniGame
+    char mPad078[0xA8];  // 0x078 layout unknown
+    int mIsDemo;         // 0x120 the game plays by itself: scripts skip themselves when their time
+                         //       runs out
+    char mPad124[0x68];  // 0x124 layout unknown
+    int mUnk18C;         // 0x18C which of two pitching games
+    char mPad190[0x64];  // 0x190 layout unknown
+    int mUseRatingBoost; // 0x1F4 whether a game may raise or lower the clubs' ratings
+    char mPad1F8[0x34];  // 0x1F8 layout unknown
+    int mGameMode;       // 0x22C an eGameMode
 };
 
 // The game's place in the season. In progress.
@@ -83,14 +95,14 @@ struct cGameSchedule {
     void* mUnk88;       // 0x88
 };
 
-struct cSceneRoster;
+class cInGameState;
 
 // Everything one game is played with. In progress.
 struct cGameSettingsSlot {
     char mPad00[0xC];
     cGameSchedule* mSchedule; // 0x0C
     cGameSettings* mSettings; // 0x10
-    cSceneRoster* mRoster;    // 0x14 the two teams
+    cInGameState* mRoster;    // 0x14 both clubs and the situation
     char mPad18[0x3C];
     int mUnk54;               // 0x54 the game was played to its end
 };
@@ -137,6 +149,8 @@ public:
     int GetCurrentDay() const;
     // Whether the day played now is a spring training day (0x800A2E6C).
     bool IsSpringTraining() const;
+    // Whether it is a regular season day (0x800A2E90).
+    bool IsRegularSeason() const;
 
     int IsLastDayOfMonth(int day) const { return fn_8056AA08(mCalendar, day, 0); }
 

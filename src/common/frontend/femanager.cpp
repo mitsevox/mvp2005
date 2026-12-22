@@ -66,8 +66,7 @@ extern "C" int fn_8057CF60(int row, unsigned int game);
 extern "C" void fn_804CE2AC(void*, int game);
 extern "C" int fn_805560A8(unsigned int row, int game);
 
-// The database's own settings, and the row of a user.
-extern "C" cGameSettings* fn_8007FE04(cDatabaseTableManager* manager);
+// The database row of a user.
 extern "C" int fn_8007DA34(cDatabaseTableManager* manager, int user);
 extern "C" void fn_800804D8(cDatabaseTableManager* manager);
 
@@ -89,7 +88,6 @@ extern "C" cScene* fn_8011AA24(int slot);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_801A7B5C(cSceneReplay* replay);
 extern "C" void fn_8006A004(cGameSettingsSlot* game);
-extern "C" void fn_8009A34C(cSceneTeam* team);
 extern "C" void fn_800E1EF8();
 
 int IsControllerControlActive(int pad, int control);
@@ -288,8 +286,8 @@ void cFEManager::RecordResult()
         return;
     cGameSettingsSlot* game = lbl_806192E0->mGames[0];
     cDatabaseTableManager* database = lbl_8061930C;
-    int homeRuns = game->mRoster->mTeams[1].GetScore();
-    int awayRuns = game->mRoster->mTeams[0].GetScore();
+    int homeRuns = game->mRoster->mTeams[1].GetRuns();
+    int awayRuns = game->mRoster->mTeams[0].GetRuns();
     int awayUser = game->mSettings->mUsers[0];
     int homeUser = game->mSettings->mUsers[1];
     bool awayIsComputer = awayUser == -1;
@@ -436,7 +434,7 @@ void cFEManager::Init(int gameState)
                 for (int control = 0; control < 89; ++control) {
                     for (eFESide side = FE_SIDE_AWAY; side < FE_NUM_SIDES; ++side) {
                         int button = fn_80087A88(settings, control, side, 0);
-                        fn_80087A50(saved, settings->mUnk014[side]);
+                        fn_80087A50(saved, settings->mDifficulty[side]);
                         fn_80087A58(saved, control, button, side, 1);
                     }
                 }
@@ -781,8 +779,8 @@ void cFEManager::PrepareGame()
     if (game->mSchedule->mStadium == 0x22 || game->mSchedule->mStadium == 0x55)
         fn_800E1EF8();
     if (fn_8011AA4C() != MINIGAME_PREVIEW_STADIUM) {
-        fn_8009A34C(&game->mRoster->mTeams[0]);
-        fn_8009A34C(&game->mRoster->mTeams[1]);
+        game->mRoster->mTeams[0].LoadStandings();
+        game->mRoster->mTeams[1].LoadStandings();
     }
 }
 

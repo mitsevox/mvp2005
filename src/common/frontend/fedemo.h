@@ -4,11 +4,8 @@
 #ifndef FEDEMO_H
 #define FEDEMO_H
 
-#include "common/ai/scenes/scene.h"
-#include "common/assetmanager/assetmanager.h"
-#include "common/database/gamesettings.h"
-
-const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
+class cGameSettings;
+class cScene;
 
 // One of a team's uniforms, by the numbers the uniform files have.
 struct cUniformChoice {

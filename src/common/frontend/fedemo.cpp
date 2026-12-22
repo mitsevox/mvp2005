@@ -1,8 +1,11 @@
 // fedemo.cpp: the demonstrations and the soak test. See fedemo.h.
 #include "common/frontend/fedemo.h"
 
+#include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
+#include "common/assetmanager/assetmanager.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/gamesettings.h"
 #include "common/developmentswitches.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
@@ -11,12 +14,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
 // The path of a uniform's file.
 extern "C" void fn_80086078(const cUniformChoice* choice, char* path);
 // The stadium a team plays in, and the one that is the same place at a time of the day.
 extern "C" int fn_80075D80(int team);
 extern "C" int fn_80076058(int stadium, int timeOfDay);
-extern "C" int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
 
 // Gives the scene the users of the game settings.
 extern "C" void fn_801A23B8(cScene* scene, int);
