@@ -3,34 +3,10 @@
 
 #include "gamelib/gamelib.h"
 #include "snd/sndo.h"
+#include "unk/movieplayer.h"
 
 #include <stdio.h>
 
-namespace RCMP {
-// The library's player for one movie with its sound.
-class AV_PLAYER {
-public:
-    void Pause();
-    void UnPause();
-};
-}
-
-// The game's one movie player, which this code tells what to play. In progress.
-struct cMoviePlayer {
-    int mUnk000;
-    RCMP::AV_PLAYER* mPlayer; // 0x004
-    char mPad008[0x1A4];
-    int mPaused;              // 0x1AC
-};
-
-extern "C" cMoviePlayer* fn_8031CECC();
-extern "C" void fn_8031D014(cMoviePlayer* player);
-extern "C" void fn_8031D134(cMoviePlayer* player);
-extern "C" void fn_8031D2DC(cMoviePlayer* player, const char* path, bool sound, int);
-extern "C" void fn_8031D494(cMoviePlayer* player, float left, float top, float right, float bottom);
-extern "C" void fn_8031D54C(cMoviePlayer* player);
-extern "C" void fn_8031D61C(cMoviePlayer* player);
-extern "C" int fn_8031D6B0(cMoviePlayer* player);
 extern "C" int fn_8033E958(const char* format, ...);
 
 static cFEMoviePlayer* sMoviePlayer = 0;
@@ -103,15 +79,15 @@ cFEMoviePlayer::~cFEMoviePlayer()
 }
 
 // Passed on to the game's movie player.
-void cFEMoviePlayer::SetWindow(float left, float top, float right, float bottom)
+void cFEMoviePlayer::SetWindow(float left, float top, float width, float height)
 {
-    fn_8031D494(fn_8031CECC(), left, top, right, bottom);
+    cMoviePlayer::Get()->SetWindow(left, top, width, height);
 }
 
 // Passed on to the game's movie player.
 void cFEMoviePlayer::ResetWindow()
 {
-    fn_8031D54C(fn_8031CECC());
+    cMoviePlayer::Get()->ResetWindow();
 }
 
 // The eight movies behind the menus are not played. The ones after CREDIT_MAIN, up to the last
@@ -130,8 +106,8 @@ void cFEMoviePlayer::Play(int movie, int)
             }
             mMovie = FE_MOVIE_NONE;
             int next = FE_MOVIE_NONE;
-            fn_8031D134(fn_8031CECC());
-            fn_8031D014(fn_8031CECC());
+            cMoviePlayer::Get()->Stop();
+            cMoviePlayer::Get()->Close();
             if (movie == FE_MOVIE_NONE) {
                 if (mMovie != FE_MOVIE_NONE)
                     mLastMovie = mMovie;
@@ -146,7 +122,7 @@ void cFEMoviePlayer::Play(int movie, int)
                     mMovie = FE_MOVIE_NONE;
                 } else {
                     const char* path = GetPath(next);
-                    fn_8031D2DC(fn_8031CECC(), path, sound, 0);
+                    cMoviePlayer::Get()->Play(path, sound, 0);
                     mMovie = next;
                 }
             }
@@ -161,17 +137,12 @@ void cFEMoviePlayer::Pause(int pause, int keepSound)
         mPaused = pause;
         if (mMovie != FE_MOVIE_NONE) {
             if (pause) {
-                if (keepSound) {
-                    fn_8031CECC()->mPlayer->Pause();
-                } else {
-                    cMoviePlayer* player = fn_8031CECC();
-                    player->mPlayer->Pause();
-                    player->mPaused = 1;
-                }
+                if (keepSound)
+                    cMoviePlayer::Get()->GetPlayer()->Pause();
+                else
+                    cMoviePlayer::Get()->Pause();
             } else {
-                cMoviePlayer* player = fn_8031CECC();
-                player->mPlayer->UnPause();
-                player->mPaused = 0;
+                cMoviePlayer::Get()->UnPause();
             }
         }
     }
@@ -186,7 +157,7 @@ void cFEMoviePlayer::Draw()
             mOnFinished = 0;
         }
     } else if (mMovie != FE_MOVIE_NONE) {
-        fn_8031D61C(fn_8031CECC());
+        cMoviePlayer::Get()->Draw();
     }
 }
 
@@ -203,7 +174,7 @@ void cFEMoviePlayer::Update()
         sMoviePlayer->Play(movie, 0);
         mRestart = 0;
     } else {
-        if (!fn_8031D6B0(fn_8031CECC()) && mOnFinished) {
+        if (!cMoviePlayer::Get()->Update() && mOnFinished) {
             mOnFinished();
             mOnFinished = 0;
         }

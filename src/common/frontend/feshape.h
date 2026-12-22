@@ -8,7 +8,7 @@
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
 
-struct SHAPE;
+namespace EAGL { class TAR; }
 
 // One picture, named by the four letters of its texture. In progress: virtual functions named by
 // their slot are not read yet.
@@ -62,7 +62,7 @@ private:
     unsigned int mRotated : 1;
     unsigned int mUnkBit6 : 1;
     cFloatColor mColor;        // 0x6C
-    SHAPE* mImage;             // 0x7C
+    EAGL::TAR* mImage;         // 0x7C
     COORD4 mImageArea;         // 0x80 the part of the texture that is the picture
     float mAngle;              // 0x90 in radians
     float mUnk94;

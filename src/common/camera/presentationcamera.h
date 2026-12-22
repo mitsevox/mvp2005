@@ -2,28 +2,18 @@
 #define PRESENTATION_CAMERA_H
 
 #include "common/ai/player/player.h"
+#include "common/ai/scenes/presentationview.h"
+#include "common/camera/camerasettings.h"
+#include "common/camera/cameraview.h"
 
-class cCameraView;
+class cTPScene;
 
-// What the camera's settings hold at +0x64, named by offset. In progress: only the way to the last
-// word is known.
-struct cCameraUnkA0 {
-    int mUnk0;
-    int mUnk4;              // 0x04 set where the catcher is drawn further back
-};
-struct cCameraUnkC {
-    char mPad00[0xA0];
-    cCameraUnkA0* mUnkA0;   // 0xA0
-};
-struct cCameraUnk64 {
-    char mPad00[0xC];
-    cCameraUnkC* mUnkC;     // 0x0C
-};
-
-// The camera of one of a scene's layers (0x168 bytes, constructor 0x802D39EC, table 0x80664430).
+// The camera of one of a scene's layers (constructor 0x802D39EC, table 0x80664430).
 // In progress. The lookup request stores a name and its key before the camera is looked up.
 class cPresentationCamera : public cLibNode {
 public:
+    // With the last argument set the debug cameras are left out.
+    cPresentationCamera(cTPScene* scene, cPresentationView* view, int unkC4);
     virtual ~cPresentationCamera();
     virtual void Slot3();
     virtual void Slot4();
@@ -40,7 +30,8 @@ public:
     // A script has replaced the gameplay camera, with its own camera or its own movement.
     bool IsOverridden() const { return mMovementOverridden || mCameraOverridden; }
 
-    cCameraUnkA0* GetUnkA0() const { return mUnk64->mUnkC->mUnkA0; }
+    // The settings of the camera that the layer is seen from.
+    cCameraTunables* GetTunables() const { return mView->mCameraView->GetTunables(); }
 
     // Moves straight to the next camera instead of blending to it.
     void Snap() { mSnap = 1; }
@@ -52,8 +43,9 @@ private:
     int mCameraOverridden;
     char mPad18[0x10]; // The script's camera names and the start of its movement settings.
     int mMovementOverridden;
-    char mPad2C[0x38]; // Movement settings.
-    cCameraUnk64* mUnk64;
+    char mPad2C[0x34]; // Movement settings.
+    cTPScene* mScene;
+    cPresentationView* mView; // The layer it is the camera of.
     char mPad68[0xC]; // The views before the debug camera's.
 
 public:
@@ -67,6 +59,13 @@ private:
     char mCameraName[32];
     char mPadC4[0x84]; // Unmodeled camera state.
     int mSnap;
+    char mPad14C[0x1C]; // Unmodeled camera state.
+};
+
+// The camera of a layer that shows one of the bases.
+class cBaseCamera : public cPresentationCamera {
+public:
+    cBaseCamera(cTPScene* scene, cPresentationView* view);
 };
 
 #endif

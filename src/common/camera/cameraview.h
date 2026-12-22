@@ -14,6 +14,9 @@ public:
     virtual ~cCameraView();
     float GetProjectionScale() const;
     cAnimActor* GetTrackedActor() const;
+    cCameraTunables* GetTunables() const { return mTunables; }
+    float GetLetterbox() const { return mLetterbox; }
+    float GetProjectionRatio() const { return mProjectionRatio; }
     void SetTunables(cCameraTunables* tunables, bool snap, int updateMode);
     void CopyViewAxes(COORD3* axisZ, COORD3* axisY, COORD3* axisNegativeX) const;
     void RefreshViewAxes();
@@ -28,7 +31,7 @@ private:
     char mPad9C[0x04];  // Camera state between the scene object and the tuning record.
     cCameraTunables* mTunables;
     float mProjectionScale;
-    float mProjectionOffset;
+    float mLetterbox;
     float mProjectionRatio;
     char mPadB0[0x24];  // Camera state between projection parameters and the actor.
     cAnimActor* mTrackedActor;

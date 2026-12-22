@@ -23,7 +23,6 @@ class	Unk80308C74	src/unk/native_render_api.h
 class	Unk803193CC	src/gc/exception/main.cpp
 class	Unk8031A7CC	src/unk/scenerender.h
 class	Unk8031B4EC	src/unk/scenerender.h
-class	Unk8031CD88	src/unk/screeneffects.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
 class	Unk80357A80	src/gamelib/gamelibhooks.h
@@ -40,9 +39,6 @@ class	cActionGoalUnk5	src/common/animation/actiongoal5.h
 class	cBallFlightUnkAB4	src/common/ai/physics/ball.h
 class	cBallFlightUnkData	src/common/ai/physics/ball.h
 class	cBallFlightUnkRecord	src/common/ai/physics/ball.h
-class	cCameraUnk64	src/common/camera/presentationcamera.h
-class	cCameraUnkA0	src/common/camera/presentationcamera.h
-class	cCameraUnkC	src/common/camera/presentationcamera.h
 class	cFEUnkSmartOptions	src/common/frontend/screens/feunksmartoptions.h
 class	cFielderAIUnkC4	src/common/ai/fielder/liveplayai.h
 class	cPitcherAIUnk38	src/common/ai/pitcher/pitcherai.h
@@ -57,7 +53,6 @@ class	cPlayerRecord734	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF0	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
-class	cPresentationViewUnk10	src/common/ai/scenes/presentationview.h
 class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
 class	cSceneUnk724	src/unk/scenerender.h
 class	cSub5F4	src/common/ai/player/player.h
@@ -230,7 +225,6 @@ declared	cPlayerActor::Unk8023E674	src/common/ai/player/player.h
 declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerActor::Unk802414A0	src/common/ai/player/player.h
 declared	cPlayerActor::Unk802419E0	src/common/ai/player/player.h
-declared	cPresentationCamera::GetUnkA0	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot10	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot3	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot4	src/common/camera/presentationcamera.h
@@ -750,6 +744,9 @@ symbol	Unk80316B88__14cRenderManageri	0x80316B88
 symbol	Unk80316B8C__14cRenderManageri	0x80316B8C
 symbol	Unk80316BC0__14cRenderManageri	0x80316BC0
 symbol	Slot2__11Unk803193CC	0x8031945C
+symbol	ClientSlot5__23cPresentationTransition	0x8031C714
+symbol	ClientSlot5__14cPictureCopier	0x8031CE10
+symbol	Slot8__9cViewport	0x8031DBAC
 symbol	Slot1__14cRenderManager	0x803239C4
 symbol	Slot2__14cRenderManager	0x803239E8
 symbol	Slot3__14cRenderManager	0x80323A0C
