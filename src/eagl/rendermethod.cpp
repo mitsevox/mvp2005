@@ -1,6 +1,5 @@
 // rendermethod.cpp: libeaglSNz.a(rendermethod.o) in the FIFA 2005 and UEFA CL 04-05 maps; the
-// file name is theirs. Render methods and the vertex arrays GX draws from. In progress: every
-// function is here; 0x24 bytes of .data at 0x806279CC, before the vertex arrays, are not explained.
+// file name is theirs. Render methods and the vertex arrays GX draws from.
 #include "eagl/geoprim.h"
 #include "eagl/printmessage.h"
 #include "eagl/profiler.h"
@@ -14,6 +13,9 @@ using namespace EAGLInternal;
 int* GeoPrim::gLastIdentifier = 0;
 int GeoPrim::gLastCompBlockIdx = -1;
 void (*RenderMethod::gCleanUpFunction)() = 0;
+
+// Nine words nothing in the game reads.
+int gUnk806279CC[9] = {0};
 
 // What the profiler charges drawing time to.
 InternalProfilerRegion ProfilePolySubmission("Poly Submission", 0);
@@ -72,8 +74,8 @@ void RenderMethod::IncrementArrays(int count) {
 RenderMethod::RenderMethod(void (*draw)(GeoPrim* prim), char** fieldNames, int* fieldSizes,
                            char* name)
     : Draw(draw), mFieldNames(fieldNames), mFieldSizes(fieldSizes), mName(name), mNext(0) {
-    mNext = gpFirstRenderMethod;
-    gpFirstRenderMethod = this;
+    mNext = gpRenderMethodList;
+    gpRenderMethodList = this;
 }
 
 // The calls games made on RenderMethod before EAGL 4.09. Each one says it is on its way out.

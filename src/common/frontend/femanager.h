@@ -12,8 +12,23 @@ class cFEScreen;
 
 class cFEManager : public cAnimClient {
 public:
+    // What the menus are loaded for.
+    enum {
+        kStageBoot = 0,      // the screens shown while the program starts
+        kStageMainMenu = 1,
+        kStageAfterGame = 2,
+        kStageGame = 3       // the menus of a game that is being played
+    };
+
     cFEManager();
     virtual ~cFEManager();
+
+    // Deletes the one manager.
+    virtual void Unk800B66CC();
+    // Loads the menus for one stage of the program and opens their first screen.
+    virtual void Init(int stage);
+    // Lets go of everything Init loaded.
+    virtual void Shutdown();
 
     // The one manager, created on first use.
     static cFEManager* Get()
@@ -26,6 +41,7 @@ public:
     // Whether the menus are the ones of a game that is being played.
     bool IsInGame() const { return mInGame == 1; }
     int GetInGame() const { return mInGame; }
+    void SetInGame(int inGame) { mInGame = inGame; }
 
     // Has the front end show a mode of the game without starting it.
     void SetSubGameMode(int mode)

@@ -1077,6 +1077,9 @@ public:
 
     bool HasScored() { return mInt44 == 1; }
     bool IsOut() { return mInt44 == 2; }
+    bool GetFlag04_2() { return mFlag04_2; }
+    int GetTargetBase() { return mTargetBase; }
+    int GetInt40() { return mInt40; }
     void SetFlag04_1(int value) { mFlag04_1 = value; }
     void SetFlag04_3(int value) { mFlag04_3 = value; }
 
