@@ -21,7 +21,7 @@ extern "C" void fn_80086078(const cUniformChoice* choice, char* path);
 extern "C" int fn_80075D80(int team);
 extern "C" int fn_80076058(int stadium, int timeOfDay);
 
-// Gives the scene the users of the game settings.
+// Gives the scene the controllers of the game settings.
 extern "C" void fn_801A23B8(cScene* scene, int);
 
 // Whether the front end shows how long the demonstration has gone on.

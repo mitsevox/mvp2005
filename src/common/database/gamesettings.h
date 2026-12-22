@@ -73,7 +73,7 @@ public:
     int mFieldingErrors; // 0x028 fielders can misplay the ball
     int mUnk02C;         // 0x02C
     char mPad030[0x3C];  // 0x030 layout unknown
-    int mUsers[2];       // 0x06C the user who plays each side, or -1
+    int mControllerSlots[2]; // 0x06C the controller that plays each team, or -1
     int mMiniGame;       // 0x074 an eMiniGame
     char mPad078[0xA8];  // 0x078 layout unknown
     int mIsDemo;         // 0x120 the game plays by itself: scripts skip themselves when their time
