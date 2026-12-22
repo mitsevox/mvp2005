@@ -166,8 +166,8 @@ public:
     void SetAnimationCode(int code);
     // The previous animation slot's kind, or 0 for an empty slot.
     unsigned int GetPreviousAnimationKind();
-    // How long, in seconds, one of the last three animations has played: entry 0 is the current one,
-    // 1 the oldest and 2 the previous. -1 for an empty entry.
+    // How far one of the last three animations has played, from 0 to 1: entry 0 is the current one, 1
+    // the oldest and 2 the previous. -1 for an empty entry.
     float GetAnimationTime(int entry);
 
     char mPad0C[4];             // 0x00C through 0x00F unknown

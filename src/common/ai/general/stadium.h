@@ -45,9 +45,20 @@ struct cStadiumLocation {
     float mRotation;
 };
 
+class cStadium;
+// The height of the ground or the object under a point, and which way its surface faces.
+extern "C" float fn_8018514C(cStadium* stadium, COORD3 point, COORD3* normal);
+// The way into a side's dugout.
+extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
+
 // An animated ballpark. In progress: resource registrations and lighting state.
 class cStadium : public cAnimActor {
 public:
+    float GetHeight(COORD3 point) {
+        COORD3 normal;
+        return fn_8018514C(this, point, &normal);
+    }
+
     cStadium(cTPScene* scene);
     void ResetStadium();
     virtual void ClientSlot5();
