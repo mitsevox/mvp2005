@@ -343,6 +343,8 @@ public:
     void Reset();
     int Update(cPlayer* player);
     void SetUnk48(int value) { mUnk48 = value; }
+    int GetUnk48() const { return mUnk48; }
+    int GetUnk4C() const { return mUnk4C; }
 
 private:
     int mUnk48;            // 0x48: 1, 2 or 3, supplied by the batter's AI; cleared at reset

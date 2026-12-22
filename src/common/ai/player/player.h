@@ -9,6 +9,7 @@
 #include "common/animation/animactor.h"
 #include "common/animation/animtimecache.h"
 #include "common/animation/movementgoal.h"
+#include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/clamp.h"
 #include "common/database/gametuning.h"
@@ -35,6 +36,9 @@ int Unk8024F5CC(int rating);
 extern const int lbl_8061D4DC[16];
 extern const int lbl_8061D51C[16];
 extern const float lbl_8061D4B4;
+// How many updates a step of an animation takes to blend its speed and lean to the player's own.
+extern const int gSpeedBlendFrames;
+extern const int gLeanBlendFrames;
 
 // The 15 ratings a modifier can change, one per slot. Their order is EA's: the debug menu's
 // option ids list them as HOME_<name> and AWAY_<name> in this order.
@@ -436,9 +440,16 @@ class cTPScene;
 class cGameEvent;
 class cCatchGoal;
 class cActorModelPart;
+class cActorRenderClient;
 struct cPlayerChoice628;
 struct AssetTextureKey;
-class cPlayerUnk658;
+class GeomSkeleton;
+class GeomIntersection;
+struct GeomIntersectionList;
+namespace EAGL { struct Transform; }
+namespace EAGLAnim { class Skeleton; }
+class cPresentationView;
+struct AssetTextureCacheRecord;
 
 // The ways a player can be hurt. The names without a number are those of the debug menu's "Trigger
 // Injury" page, which switches each one on. The numbered ones have no switch there: they are the
@@ -557,12 +568,12 @@ public:
     virtual void Unk8023F298() = 0;
     // Describes how the player looks in a field slot (-1: the slot last drawn), so the matching
     // model and textures can be found.
-    virtual void Unk8023E674(AssetTextureKey* key, int slot) = 0;
+    virtual void FillTextureKey(AssetTextureKey* key, int slot) = 0;
     // The detail level of the choice a track is showing, 4 when it shows none; -1 asks for the
     // player's own.
-    virtual int Unk802419E0(int track) = 0;
+    virtual int GetShownLevel(int track) = 0;
     // Asks for a track's model at a detail level.
-    virtual void Unk802414A0(int track, int level) = 0;
+    virtual void ShowModel(int track, int level) = 0;
 
     // Clears the actor and both appearance records.
     void Init();
@@ -572,13 +583,13 @@ public:
     cPlayerAppearance mAppearance;      // 0x360 how the player looks now
     cPlayerAppearance mShownAppearance; // 0x3D4 how the player looked in the pose being shown: a
                                         //       replay shows the dirt as it was
-    int mInt448;            // 0x448 unknown use: Init clears it
+    int mIsNearMound;       // 0x448 the player last made ready was near the mound
     cTPScene* mScene;       // 0x44C the scene the player is in
     cBallActor* mHeldBall;  // 0x450 the ball in the player's hand, or 0
-    int mInt454;            // 0x454 unknown use: Init clears it
+    cBallActor* mShownBall; // 0x454 the ball drawn in their hand, or 0
     int mSlot;              // 0x458 the player's slot (9 to 12 are the batter-runner and the
                             //       runners, per the runner code), -1 for none
-    int mInt45C;            // 0x45C unknown use: Init sets -1
+    int mShownSlot;         // 0x45C the field slot of the pose shown last, -1 before the first
     int mInt460;            // 0x460 unknown use: Init sets -1
     char mPad464[0x1C];     // 0x464 unknown: not read by matched code
 };
@@ -1166,10 +1177,15 @@ public:
 
     // The goal when it is of this kind, else 0.
     cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
-    cActionGoalUnk2* GetStand() { return mKind == 2 ? (cActionGoalUnk2*)mPayload : 0; }
+    cActionGoalUnk2* GetStand() {
+        if (mKind == 2)
+            return (cActionGoalUnk2*)mPayload;
+        return 0;
+    }
     cUserPickupBallGoal* GetPickup() { return mKind == 14 ? (cUserPickupBallGoal*)mPayload : 0; }
     cMovementGoal4* GetMovement4() { return mKind == 4 ? (cMovementGoal4*)mPayload : 0; }
     cActionGoal12* GetGoal12() { return mKind == 12 ? (cActionGoal12*)mPayload : 0; }
+    cActionGoal17* GetStep() { return mKind == 17 ? (cActionGoal17*)mPayload : 0; }
     cActionGoal13* GetPlayerMove() { return mKind == 13 ? (cActionGoal13*)mPayload : 0; }
 
     // Set the shared values on the action's goal and on the movement request paired with it.
@@ -1224,7 +1240,7 @@ public:
     virtual cLibNode* GetAuxiliaryAnimationNode() = 0;
     virtual cLibNode* GetAnimationNode(int index) = 0;
     // An animation reports an event it has reached, with that event's values.
-    virtual void Unk8024DB58(int event, const float* values) = 0;
+    virtual void OnAnimationEvent(int event, const float* values) = 0;
     virtual void GetChoicePoint0(COORD3* point) = 0;
     virtual void GetChoicePoint1(COORD3* point) = 0;
     virtual void GetChoicePoint2(COORD3* point) = 0;
@@ -1245,13 +1261,14 @@ struct cPlayerChoice628 {
     ModelVariant mVariants[3];
     ModelVariant* mSelected;
     ModelVariant* mGearModel;   // 0x43C the gloves and catcher's gear for the choice's detail level
-    char mPad440[0x8];          // 0x440 layout unknown
+    cPlayer* mOwner;            // 0x440 the player who shows it
+    int mLastDrawn;             // 0x444 the frame the choice was last drawn in
     int mLastShown[6];          // 0x448 the frame each track last showed the choice
     int mPriority;          // 0x460 the lower value wins between occupied slots
     char mPad464[0x8];      // 0x464 layout unknown
     int mRefCount;          // 0x46C count of occupied slots sharing the record
     COORD3 mPoints[4];      // 0x470 the chooser can ask for any of the four points
-    char mPad4A0[0x10];    // Unmodeled state before the cached face texture.
+    ModelTextureId mTextureId; // 0x4A0 what its pictures were made for
     SHAPE* mFace;
 };
 
@@ -1386,6 +1403,11 @@ public:
     void UsePlan() {
         mInt194 = mInt190;
         mInt190 = 0;
+    }
+    // Uses the live set until Restore.
+    void UseLive() {
+        mInt194 = mInt190;
+        mInt190 = 1;
     }
     void Restore() { mInt190 = mInt194; }
 
@@ -1550,15 +1572,15 @@ public:
 
     // cPlayerActor's virtuals.
     virtual void Unk8023F298();
-    virtual void Unk8023E674(AssetTextureKey* key, int slot);
-    virtual int Unk802419E0(int track);
-    virtual void Unk802414A0(int track, int level);
+    virtual void FillTextureKey(AssetTextureKey* key, int slot);
+    virtual int GetShownLevel(int track);
+    virtual void ShowModel(int track, int level);
 
     // The player's own virtuals.
-    virtual void Unk80241C24();
+    virtual void DrawMoundShadow();
     virtual void ClearAnimationChoice(cPlayerChoice628* choice);
-    virtual void ClearAnimationChoicesForOwner(cPlayerUnk658* owner);
-    virtual void SetUnk658(cPlayerUnk658* value);
+    virtual void ClearAnimationChoicesForOwner(AssetTextureCacheRecord* owner);
+    virtual void SetFaceTextures(AssetTextureCacheRecord* value);
     virtual void SetHeading(float x, float heading, float z);
     virtual void SetHeading(float heading);
     virtual void SetHeading(const COORD3& angles);
@@ -1571,7 +1593,7 @@ public:
     virtual void SetUnk6D4(int slot, float value);
     // The best detail level of the choices the tracks show.
     virtual int GetBestChoicePriority();
-    virtual int GetSlot6C0() const;
+    virtual int GetDrawnLevel() const;
 
     // cAnimClient's virtuals.
     virtual void ClientSlot5();
@@ -1583,7 +1605,8 @@ public:
     virtual void ClearTrack(int track);
     virtual void Update();
     virtual void ClientSlot13();
-    virtual void ClientSlot14();
+    // Binds the textures of a track's model and shows the parts that the player wears; -1: of all.
+    virtual void PrepareModel(int track);
 
     // cLibNodeUser's virtuals.
     virtual void OnEvent(int event, cGameEvent* payload, int value);
@@ -1614,7 +1637,7 @@ public:
     virtual float GetHeading();
     virtual cLibNode* GetAuxiliaryAnimationNode();
     virtual cLibNode* GetAnimationNode(int index);
-    virtual void Unk8024DB58(int event, const float* values);
+    virtual void OnAnimationEvent(int event, const float* values);
     virtual void GetChoicePoint0(COORD3* point);
     virtual void GetChoicePoint1(COORD3* point);
     virtual void GetChoicePoint2(COORD3* point);
@@ -1643,7 +1666,10 @@ public:
     void LookAt(cSceneObject* object, float duration, int overShoulder, int atBall);
     void LookAtBall(float duration, int overShoulder);
     void UpdateLook();
+    void UpdatePose(int track);
     void ShowLook();
+    void StartSpeedBlend(float speed);
+    void StartLeanBlend(float lean);
     float BlendCounter8D4(float value);
     float BlendCounter8E0(float value);
     void QueueAnimation(int mode);
@@ -1651,9 +1677,9 @@ public:
     COORD3 GetHeadingVector();
     float GetMovementRange(int allowance, int squareDistance);
     void SetAnimationNode(cLibNode* node, int index);
-    cActorModelPart* GetModelPart24();
-    cActorModelPart* GetModelPart25();
-    cActorModelPart* GetModelPart26();
+    cActorRenderClient* GetBodyPart();
+    cActorRenderClient* GetHeadPart();
+    cActorRenderClient* GetGearPart();
 
     cPlayerAction* GetFirstAction();
     void* FindAction6Data();
@@ -1661,12 +1687,25 @@ public:
     void* GetAction14Data();
     void* GetAction10Data();
     void* GetAction13Data();
+    int MustSlowDownFor(const COORD3& point);
+    int SlideAlongWalls(const COORD3& from, const COORD3& to, COORD3* end, COORD3* normal,
+                        int* isWall);
+    void DeflectBall(const COORD3& normal, const COORD3* from, float base, float scale);
+    float GetFieldingTime(const COORD3& point, const COORD3* ball, int mode, int allowance,
+                          int option, const float* facing);
+    float GetTimeToBase(int base, int mode, int);
+    int IsAnimatedThisFrame(int level);
+    int IsMovingWithPlayer();
+    // Whether the player's model is moved to a pose each frame.
+    bool HasPose() const { return !mModelNoPose; }
+    int IsHeadingIntoSlide();
+    int IsStepping(int* closer, float* timeLeft);
     cPlayerAction5Data* GetAction5Data();
     bool IsInfieldSlot() const;
     bool IsOutfieldSlot() const;
 
     void ResetRunningState();
-    void MarkSlot6A4(int slot);
+    void MarkModelChanged(int slot);
     void UpdateDelayedCatch(cPlayer* player);
     bool TryCatch(const COORD3* hand, int kind, int value8, int valueC, int value10, int value14,
                   int value18, int value1C, int delayed);
@@ -1679,11 +1718,11 @@ public:
                      int option);
     float GetRunTime(const COORD3& from, const COORD3& point, int mode, int allowance, int option);
     float GetRunTime(const COORD3& point, int mode, int allowance);
-    void StartDust(const COORD3& point, float start, float end);
+    void StartDust(const COORD3& point, const float start, const float end);
     void AddDust(float time, int show);
     void UpdateDust();
     void GetNodesAtTime(float time, int count, int* nodes, COORD3* positions);
-    COORD3 GetHipsAtTime(float time);
+    COORD3 GetHipsAtTime(const float time);
     int GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rotation);
     void DrawDebugText();
     void DrawTextOverPlayer(float x, float y, int count, char** lines, int centred);
@@ -1719,7 +1758,7 @@ public:
         mInt958 = frames;
         mFloat954 = angle;
     }
-    int Unk8023EB80(int index);
+    int GetGenericFaceSkinTone(int index);
     void Unk802456C8(float delay, int active, cCatchGoal* goal);
     void UpdateQueuedAnimation();
     void PlayQueuedAnimation();
@@ -1731,7 +1770,7 @@ public:
     void Unk8024A674(cPlayer*);
     static int GetBodyType(unsigned int boneProfile);
 
-    float BlendTuningValues(float low, float high, int selector);
+    float BlendTuningValues(int selector, float low, float high);
     float BlendControlTuningValues(int cpuSelector, int userSelector, float low, float high);
     float GetTuningBlend(int selector);
     int GetDifficulty();
@@ -1769,6 +1808,14 @@ public:
     // Whether the player is left-handed in the current slot, for those batting and throwing hands.
     int IsLeftHanded(int batHand, int throwHand);
     void RefreshHandedness();
+    // isPitchCamera and isFromMound are what the layer's camera says of the view it gives.
+    int IsVisible(int track, const cPresentationView* view, int isPitchCamera, int isFromMound);
+    int GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot, COORD3* rightFoot,
+                      COORD3* lowerSpine, COORD3* rightConstraint, COORD3* leftConstraint,
+                      COORD3* neck);
+    void PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place);
+    GeomIntersection* FindHit(const COORD3& from, const COORD3& to, GeomIntersectionList* hits,
+                              int ignoreGroup3, int ignoreGroup0);
     // The animation track, the number limited to 0..6.
     cAnimTrack* GetTrack(int track)
     {
@@ -1819,6 +1866,9 @@ public:
 
     // Sets how fast the player runs, in inches a second.
     void SetRunSpeed(float speed) { mRecord734.SetInUse(kValue01, speed); }
+    void SetValue02(float heading) { mRecord734.SetInUse(kValue02, heading); }
+    void SetValue03(int value) { mRecord734.SetInUse(kValue03, value); }
+    void SetValue43(int value) { mRecord734.SetInUse(kValue43, value); }
     // How fast the next animation plays, 1 for its own speed.
     void SetPlaySpeed(float speed) { mRecord734.SetInUse(kValue09, speed); }
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
@@ -1856,9 +1906,9 @@ public:
     // True for the fixed pitching signatures 17, 18, 24 and 30 (0x8024DCFC); the pitch chooser
     // then picks the stretch.
     static bool IsStretchSignature(int signature);
-    // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
-    // (0x8024D4C0); what those cases are is unknown.
-    bool Unk8024D4C0();
+    bool IsBullpenPitcher() const { return mSlot == 15; }
+    bool IsBullpenCatcher() const { return mSlot == 16; }
+    bool IsWarmingUp();
     float GetThrowRatingScale();
     int GetSlot() const { return mSlot; }
     COORD3 GetVec320() const { return mVec320; }
@@ -1867,6 +1917,9 @@ public:
     void SetHeadingAngles(COORD3 angles) { SetHeading(angles); }
     void SetVec320(COORD3 value) { mVec320 = value; }
     void SetVec32C(COORD3 value) { mVec32C = value; }
+    COORD3 GetVec344() const { return mVec344; }
+    void SetVec338(COORD3 value) { mVec338 = value; }
+    void SetVec344(COORD3 value) { mVec344 = value; }
     int GetThrowRatingBand(float rating);
     float GetRatingBandValue(int band, int selector);
     int RollReactionBand(int band);
@@ -1931,20 +1984,22 @@ public:
                                 //       Unk803814A4 on each
     float mFloat624;            // 0x624 unknown use: 0 after Init
     cPlayerChoice628* mChoices628[6]; // 0x628 one selection record per slot, or 0
-    int mInt640[6];             // 0x640 unknown use: cleared when built
-    cPlayerUnk658* mUnk658;     // 0x658 unknown use: cleared when built
-    struct {
-        int mInt0;
-        int mInt4;
-        int mInt8;
-    } mRec65C[6];               // 0x65C unknown use: (4, 4, 0) when built
-    int mInt6A4[6];             // 0x6A4 unknown use: cleared when built
-    int mInt6BC;                // 0x6BC unknown use: 3 after Init
-    int mInt6C0;                // 0x6C0 unknown use: 4 after Init
+    int mInt640[6];             // 0x640 zero for a track whose picture leaves the gear out
+    AssetTextureCacheRecord* mFaceTextures; // 0x658 the player's own face, for the close levels
+    // The detail level a track's model has. Level 4 is no model.
+    struct cShownLevel {
+        int mWanted;
+        int mShown;
+        int mChangeFrame; // the frame it last changed in
+    };
+    cShownLevel mShownLevels[6]; // 0x65C (4, 4, 0) when built
+    int mModelChanged[6];       // 0x6A4 the track's model must be looked up again
+    int mShownLevel;            // 0x6BC the detail level that was made ready last: 3 after Init
+    int mDrawnLevel;            // 0x6C0 the detail level drawn last; 4 for none
     int mArea[4];               // 0x6C4 where the model shown at each detail level stands: 0 on the
                                 //       field, 1 in a bullpen, 2 and 3 in a dugout
     float mFloat6D4[6];         // 0x6D4 unknown use: 1e13 when built
-    int mInt6EC[6];             // 0x6EC unknown use: cleared when built
+    int mModelReady[6];         // 0x6EC the track's model is ready to be drawn
     int mInt704;                // 0x704 unknown use: constructor argument; Init compares it
                                 //       with the team record's +0x1A0
     int mInt708;                // 0x708 unknown use: constructor argument; Init picks the team
@@ -1959,22 +2014,23 @@ public:
     unsigned int mFlag71C_1000 : 1; //       unknown use: 0 after Init
     unsigned int mAnimFixed : 1;    //       animation weight lists use their fixed index
     unsigned int mHasLastLookPoint : 1; //   mLastLookPoint is set
-    unsigned int mFlag71C_200 : 1;  //       unknown use: 0 after Init
+    unsigned int mHasShownLastLook : 1; //   mShownLastLookPoint is in use
     unsigned int mBits71C_0 : 9;    //       unknown: not read by matched code
-    float mFloat720;            // 0x720 unknown use: 65.26 after Init; RefreshRunRates sets all four
-    float mFloat724;            // 0x724 unknown use: 157.7 after Init
-    float mFloat728;            // 0x728 unknown use: 220.7 after Init, which also copies it to
+    float mFloat720;            // 0x720 the walking speed: 65.26 after Init; RefreshRunRates
+                                //       sets this and the next three, from a walk to a full run
+    float mFloat724;            // 0x724 157.7 after Init
+    float mFloat728;            // 0x728 220.7 after Init, which also copies it to
                                 //       the record's second pair
-    float mFloat72C;            // 0x72C unknown use: 263.2 after Init
+    float mFloat72C;            // 0x72C 263.2 after Init
     int mInt730;                // 0x730 unknown use: -1 after Init
     cPlayerRecord734 mRecord734; // 0x734
-    float mFloat8D0;            // 0x8D0 unknown use: 0 after Init
-    int mInt8D4;                // 0x8D4 unknown use: 0 after Init
-    int mInt8D8;                // 0x8D8 unknown use: 0 after Init
-    float mFloat8DC;           // 0x8DC starting value for the second timed blend
+    float mFloat8D0;            // 0x8D0 the speed a step of the animation gave, blended to the real
+    int mInt8D4;                // 0x8D4 how far that blend is: counts up to mInt8D8
+    int mInt8D8;                // 0x8D8 how many updates it takes
+    float mFloat8DC;            // 0x8DC how hard that step leans, blended the same way
     int mInt8E0;                // 0x8E0 counts up to mInt8E4
     int mInt8E4;                // 0x8E4 upper bound for mInt8E0
-    float mFloat8E8;            // 0x8E8 unknown use: 0 after Init
+    float mFloat8E8;            // 0x8E8 the square of the distance moved in an update, smoothed
     float mFloat8EC;            // 0x8EC unknown use: 1 after Init
     int mInt8F0;                // 0x8F0 unknown use: 0 after Init
     int mInt8F4;                // 0x8F4 unknown use: 0 after Init
@@ -1993,7 +2049,7 @@ public:
     cMovementGoal4* GetMovement4() { return mActions ? mActions->GetMovement4() : 0; }
 
     cPlayerAction* mActions;    // 0x934 the player's action list, empty when built
-    int mInt938;                // 0x938 unknown use: 0 after Init
+    int mInt938;                // 0x938 the next update moves the body's animations on in mode 2
     COORD3 mPos93C;             // 0x93C unknown use: (0, -1000, 0) after Init
     COORD3 mPos948;             // 0x948 unknown use: (0, -1000, 0) after Init
     float mFloat954;            // 0x954 unknown use: 0 after Init
@@ -2004,8 +2060,8 @@ public:
     float mFloat970;            // 0x970 unknown use: 0 after Init
     int mInt974;                // 0x974 unknown use: 0 after Init
     int mInt978;                // 0x978 unknown use: 0 after Init
-    int mInt97C[8];             // 0x97C unknown use: cleared by Init
-    COORD3 mPos99C[8];          // 0x99C unknown use: zero after Init
+    int mInt97C[8];             // 0x97C whether GetBodyPoints has worked out a point this update
+    COORD3 mPos99C[8];          // 0x99C the points: hands, feet and other parts of the body
     int mBatHand;               // 0x9FC the hand the player bats with: 0 right, 1 left
     int mThrowHand;             // 0xA00 the hand the player throws with
     int mPitcherHand;           // 0xA04 the hand the other team's pitcher throws with
@@ -2013,8 +2069,8 @@ public:
     cBattingRatings mBattingRatings; // 0xA0C
     float mModelScaleFactor;    // 0xAB4 factor used for all three model axes
     cPoseNode* mNodeAB8;        // 0xAB8 the pose the player's model shows
-    float mFloatABC;            // 0xABC unknown use: 0 after Init
-    float mFloatAC0;            // 0xAC0 unknown use: 0 after Init
+    float mPosedTime;           // 0xABC the picture time the shown pose was worked out for
+    float mLookedTime;          // 0xAC0 the picture time the head was last turned to look
     int mDustOn;                // 0xAC4 the player is kicking up dust
     float mDustStart;           // 0xAC8 when the dust starts and ends, -1 for none
     float mDustEnd;             // 0xACC
@@ -2036,7 +2092,7 @@ public:
                                 //       2, or 0 when it is not
     // The look of the recorded pose being shown.
     COORD3 mShownLookPoint;     // 0xB20
-    COORD3 mPosB2C;             // 0xB2C unknown use: zero after Init; passed on with that look
+    COORD3 mShownLastLookPoint; // 0xB2C where they looked before, passed on with that look
     float mShownLookWeight;     // 0xB38 how far the head has turned, 0 to 1
     unsigned int mLookAtBall : 1;       // 0xB3C the object is the ball
     unsigned int mShownLookAtBall : 1;
@@ -2055,9 +2111,9 @@ public:
     int mFixedBattingSignature; // 0xB4C the batting signature id when the scene's kind is 1
     int mFixedPitchingSignature;// 0xB50 the pitching signature id when the scene's kind is 1
     int mUpdateHalf;            // 0xB54 the half of the players this one is updated with, 0 or 1
-    cActorModelPart* mModelPart24; // 0xB58 cached part with model id 24
-    cActorModelPart* mModelPart25; // 0xB5C cached part with model id 25
-    cActorModelPart* mModelPart26; // 0xB60 cached part with model id 26
+    cActorRenderClient* mBodyPart; // 0xB58 the parts of the model once looked up: the body
+    cActorRenderClient* mHeadPart; // 0xB5C the head
+    cActorRenderClient* mGearPart; // 0xB60 the gloves and the catcher's gear
     int mIntB64;                // 0xB64 unknown use: 0 after Init
     int mIntB68;                // 0xB68 unknown use: 0 after Init
     int mIntB6C;                // 0xB6C unknown use: 0 after Init
@@ -2095,7 +2151,5 @@ private:
 // The cache Init clears each player from.
 extern cChooseCache gChooseCache;
 
-extern "C" float fn_80248488(cPlayer* player, const COORD3* point, const COORD3* facingPoint,
-                            int mode, int movementAllowance, int option, const float* facingAngle);
 
 #endif

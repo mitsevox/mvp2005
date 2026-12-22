@@ -530,7 +530,6 @@ public:
     // Selects the warp-end notification during playback.
     virtual int GetMarkerKind() { return 31; }
 
-private:
     enum { TYPE_ID = 0xA0756559 };
 };
 

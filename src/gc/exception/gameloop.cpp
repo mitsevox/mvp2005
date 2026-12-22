@@ -64,7 +64,7 @@ void BeginControllerSample();
 int QueryControllerManagerStatus(int* status);
 
 extern int lbl_8061B928;
-extern int lbl_8061B92C;
+extern int gIsPitcherShowdown;
 extern int lbl_8061B930;
 extern int lbl_8061B934;
 extern int lbl_8061E770[2];
@@ -379,7 +379,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
 
     int stadium = setup->mConditions->mStadium;
     fn_802B8388(lbl_8061E978);
-    lbl_8061B92C = sceneType == kSceneTypePitcherShowdown;
+    gIsPitcherShowdown = sceneType == kSceneTypePitcherShowdown;
     lbl_8061B930 = sceneType == kSceneTypeHomeRunShowdown;
     assetManager->LoadStadium(stadium, setup->mConditions->mAttendance);
 

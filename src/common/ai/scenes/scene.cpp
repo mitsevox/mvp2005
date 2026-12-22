@@ -420,14 +420,14 @@ float cTPScene::BlendControllerTuningValues(int side, int cpuSelector, int human
 {
     float value = 0.0f;
     if (GetControllerSlot(side) == -1)
-        value = BlendTuningValues(low, high, cpuSelector);
+        value = BlendTuningValues(cpuSelector, low, high);
     else
-        value = BlendTuningValues(low, high, humanSelector);
+        value = BlendTuningValues(humanSelector, low, high);
     return value;
 }
 
 // Blend between the endpoint values using the selected gameplay setting.
-float cTPScene::BlendTuningValues(float low, float high, int selector)
+float cTPScene::BlendTuningValues(int selector, float low, float high)
 {
     float blend = GetTuningBlend(selector);
     float value = InterpolateSceneValue(low, blend, high);
@@ -964,7 +964,7 @@ static void AddSortEntry(cPlayer* player, cSceneSortEntry* entries, int* count, 
     if (*count < capacity) {
         entries[*count].mPlayer = player;
         AssetTextureKey key;
-        player->Unk8023E674(&key, -1);
+        player->FillTextureKey(&key, -1);
         FormatPackedTextureName(entries[*count].mKey, &key);
         ++*count;
     }
@@ -1051,7 +1051,7 @@ void cTPScene::LoadActorTextures()
         for (int i = 0; i < count; ++i) {
             cPlayer* player = entries[i].mPlayer;
             AssetTextureKey key;
-            player->Unk8023E674(&key, -1);
+            player->FillTextureKey(&key, -1);
             if (key.mCategory) {
                 fn_802C527C(lbl_8061E978->GetTextureCache(), player, &key);
                 fn_802B8AFC(lbl_8061E978, &key);
@@ -1062,7 +1062,7 @@ void cTPScene::LoadActorTextures()
         for (int i = 0; i < count; ++i) {
             cPlayer* player = entries[i].mPlayer;
             AssetTextureKey key;
-            player->Unk8023E674(&key, -1);
+            player->FillTextureKey(&key, -1);
             if (!key.mCategory) {
                 fn_802B8AFC(lbl_8061E978, &key);
                 FormatTextureVariantFileName(entries[i].mKey, &key);
@@ -1074,7 +1074,7 @@ void cTPScene::LoadActorTextures()
         for (int i = 0; i < count; ++i) {
             cPlayer* player = entries[i].mPlayer;
             AssetTextureKey key;
-            player->Unk8023E674(&key, -1);
+            player->FillTextureKey(&key, -1);
             if (!key.mCategory)
                 fn_802C527C(lbl_8061E978->GetTextureCache(), player, &key);
         }

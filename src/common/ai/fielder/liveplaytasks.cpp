@@ -1287,7 +1287,7 @@ int cLivePlayAI::ChooseFirstCatchSlot()
         }
         time -= now;
         if (index < bestIndex) {
-            float arrival = fn_80248488(GetDefender(slot), &point, &point, 3, 10, 0, 0);
+            float arrival = GetDefender(slot)->GetFieldingTime(point, &point, 3, 10, 0, 0);
             float slack = 0.75f;
             if (arrival <= time + slack) {
                 best = slot;

@@ -1521,9 +1521,9 @@ void cAssetTextureCache::ClearRecordKeys()
 // Clears the association and lookup key while retaining the entry's storage.
 void cAssetTextureCache::ClearRecordKey(AssetTextureCacheRecord* record)
 {
-    record->mKey[0] = 0;
-    record->mKey[1] = 0;
-    record->mKey[2] = 0;
+    record->mId.mWords[0] = 0;
+    record->mId.mWords[1] = 0;
+    record->mId.mWords[2] = 0;
     record->mLastUsed = 0;
     record->mOwner = 0;
 }
@@ -1558,12 +1558,12 @@ cAssetTextureSet* cAssetTextureCache::SelectSet(const AssetTextureKey* key, int 
 }
 
 extern "C" void fn_802C4CB4(cAssetTextureCache* cache, EAGL::Model* model,
-                            cPlayerUnk658* bindings, const AssetTextureKey* key);
+                            AssetTextureCacheRecord* bindings, const AssetTextureKey* key);
 extern "C" void fn_802C51C0(cAssetTextureCache* cache, EAGL::Model* model,
-                            cPlayerUnk658* bindings, const AssetTextureKey* key);
+                            AssetTextureCacheRecord* bindings, const AssetTextureKey* key);
 
 // Routes a valid binding mode to its texture adapter.
-void cAssetTextureCache::BindModelTextures(EAGL::Model* model, cPlayerUnk658* bindings,
+void cAssetTextureCache::BindModelTextures(EAGL::Model* model, AssetTextureCacheRecord* bindings,
                                            int mode, const AssetTextureKey* key)
 {
     switch (mode) {

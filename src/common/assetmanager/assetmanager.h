@@ -69,6 +69,8 @@ public:
     cCollisionResource();
     ~cCollisionResource();
 
+    Geom* GetGeometry() const { return mGeometry; }
+
 private:
     Geom* mGeometry;
     GeomFileHeader* mGeometryFile;
@@ -115,22 +117,33 @@ struct TextureLayerSwitch {
 
 // In progress. The filename helpers use the category, series and variant settings.
 struct AssetTextureKey {
-    char mUnknown00[0x28]; // Unmodeled fields before the filename category.
+    char mLastName[0x20]; // The name on the shirt.
+    unsigned int mNameHash;
+    int mJerseyNumber;
     int mCategory;
     int mSeries;
-    char mUnknown30[4]; // Unmodeled word before the variant settings.
+    int mFace2004Style;
     int mFirstVariant;
     int mThirdVariant;
     int mSecondVariant;
-    char mUnknown40[0x24]; // Unmodeled fields before texture-set selection.
+    int mShinGuard;
+    int mElbowGuard;
+    int mUnk48;
+    int mSocks;
+    int mBatGlove;
+    int mGloveKind;
+    int mFieldGloveColour;
+    int mUnk5C;
+    int mSkinTone;
     int mTextureSetSlot;
     int mBankCode;
     int mNoJacket; // The team's bench is not wearing its jackets.
     int mLeftHanded;
     int mPackedGroup;
-    char mUnknown78[8]; // Unmodeled fields before the override condition.
+    int mUnk78;
+    int mUnk7C;
     int mForceOverride;
-    char mUnknown84[4]; // Unmodeled word before the layer switches.
+    int mBoneProfile;
     TextureLayerSwitch mLayerOverride[13];
 };
 
@@ -163,6 +176,90 @@ struct Dxt1Block {
 // Four DXT1 blocks form a tile in row order.
 struct Dxt1Tile {
     Dxt1Block mBlocks[4];
+};
+
+// What a player's face texture depends on, packed so that two can be compared at once.
+struct FaceTextureId {
+    FaceTextureId(const AssetTextureKey* key);
+
+    // Whether both are the same picture.
+    int operator==(const FaceTextureId& other) const
+    {
+        return mWords[0] == other.mWords[0] && mWords[1] == other.mWords[1]
+            && mWords[2] == other.mWords[2];
+    }
+    // Whether both are the same player's face, though one of them may be mirrored.
+    int IsSamePlayer(const FaceTextureId& other) const
+    {
+        return mFields.mNameHash == other.mFields.mNameHash
+            && mFields.mIsSet == other.mFields.mIsSet
+            && mFields.mJerseyNumber == other.mFields.mJerseyNumber
+            && mFields.mTextureSetSlot == other.mFields.mTextureSetSlot
+            && mFields.mSkinTone == other.mFields.mSkinTone
+            && mFields.mBoneProfile == other.mFields.mBoneProfile
+            && mFields.mSeries == other.mFields.mSeries
+            && mFields.mFirstVariant == other.mFields.mFirstVariant
+            && mFields.mThirdVariant == other.mFields.mThirdVariant
+            && mFields.mSecondVariant == other.mFields.mSecondVariant;
+    }
+
+    union {
+        struct {
+            unsigned int mIsSet : 1;
+            unsigned int mJerseyNumber : 7;
+            unsigned int mTextureSetSlot : 1;
+            unsigned int mLeftHanded : 1;
+            unsigned int mSkinTone : 4;
+            unsigned int mBoneProfile : 6;
+            unsigned int mSeries : 10;
+            unsigned int mUnused0 : 2;
+            unsigned int mFirstVariant : 3;
+            unsigned int mThirdVariant : 3;
+            unsigned int mSecondVariant : 4;
+            unsigned int mUnused4 : 22;
+            unsigned int mNameHash;
+        } mFields;
+        unsigned int mWords[3];
+    };
+};
+
+// What the pictures on a player's model depend on, packed so that two can be compared at once.
+struct ModelTextureId {
+    ModelTextureId(const AssetTextureKey* key);
+
+    // Whether both are the same pictures. The name on the shirt is left out.
+    int operator==(const ModelTextureId& other) const
+    {
+        return mWords[0] == other.mWords[0] && mWords[1] == other.mWords[1]
+            && mWords[2] == other.mWords[2];
+    }
+
+    union {
+        struct {
+            unsigned int mIsSet : 1;
+            unsigned int mUnk48 : 1;
+            unsigned int mSocks : 2;
+            unsigned int mBatGlove : 1;
+            unsigned int mGloveKind : 3;
+            unsigned int mFieldGloveColour : 3;
+            unsigned int mIsCatcher : 1;
+            unsigned int mSkinTone : 4;
+            unsigned int mJerseyNumber : 7;
+            unsigned int mTextureSetSlot : 1;
+            unsigned int mPackedGroup : 2;
+            unsigned int mUnused0 : 6;
+            unsigned int mLayerOverride : 13;
+            unsigned int mShinGuard : 2;
+            unsigned int mElbowGuard : 2;
+            unsigned int mLeftHanded : 1;
+            unsigned int mBankCode : 5;
+            unsigned int mUnused4 : 9;
+            unsigned int mSeries : 10;
+            unsigned int mUnused8 : 22;
+            unsigned int mNameHash;
+        } mFields;
+        unsigned int mWords[4];
+    };
 };
 
 // In progress. The archive buffer backs the named shape in this record.
@@ -210,7 +307,6 @@ private:
 };
 
 class cPlayer;
-class cPlayerUnk658;
 
 // Per-entry texture resources and the lookup state used by the cache.
 struct AssetTextureCacheRecord {
@@ -219,7 +315,7 @@ struct AssetTextureCacheRecord {
     SHAPE* mLayers[4];
     cPlayer* mOwner;
     int mLastUsed;
-    unsigned int mKey[3];
+    FaceTextureId mId;
 };
 
 // In progress. The binding calls and flag readers establish the observed prefix.
@@ -231,7 +327,7 @@ public:
     void ClearRecordKeys();
     void BindOverrideSet(const TextureSetSource* source);
     cAssetTextureSet* SelectSet(const AssetTextureKey* key, int skipFallback);
-    void BindModelTextures(EAGL::Model* model, cPlayerUnk658* bindings,
+    void BindModelTextures(EAGL::Model* model, AssetTextureCacheRecord* bindings,
                            int mode, const AssetTextureKey* key);
     void LoadVariantShape(AssetTextureShapeRecord* stored, const AssetTextureKey* key);
     void GetProfileColor(const TextureSetSource* source, AssetTextureColor* output);
@@ -245,6 +341,8 @@ public:
                                 const char* textureName, int index);
     int GetUnkB8(int slot, int useOverride);
     int GetUnkB4(int slot, int useOverride);
+    SHAPE* GetMouthTexture() const { return mMouthTexture; }
+    SHAPE* GetTeethTexture() const { return mTeethTexture; }
 
 private:
     void ClearRecordKey(AssetTextureCacheRecord* record);
@@ -257,7 +355,10 @@ private:
     SHAPEFILE* mTextureArchive;
     AssetTextureCacheRecord* mRecords;
     int mRecordCount;
-    char mUnknown254[0x34]; // Unmodeled storage before the virtual table pointer.
+    char mUnknown254[0x18]; // Unmodeled storage before the mouth.
+    SHAPE* mMouthTexture;
+    SHAPE* mTeethTexture;
+    char mUnknown274[0x14]; // Unmodeled storage before the virtual table pointer.
 };
 
 // In progress. The record walk and release establish its stride and two pointers.
@@ -472,6 +573,7 @@ public:
     void ReleaseTrackedAnimationBank(char* name);
     void ReleaseAllTrackedAnimationBanks();
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
+    cPackedAssetCache* GetPackedAssetCache() { return &mPackedAssetCache; }
     void* GetUnk0AF4() { return mStadium.GetUnkAEC(); }
     FONT* GetReservedFont() const { return mFonts[kReservedFont]; }
     FONT* GetFont(int index) const { return mFonts[index]; }

@@ -38,6 +38,7 @@ public:
     void SetUnk70(float value);
     void SetUnk70WithFlag19(float value);
     cMoveGoal* SetUnk78(cPlayer* player);
+    cPlayer* GetUnk78() const { return mUnk78; }
     cMoveGoal* SetUnk74(float value);
     void RollReach(cPlayer* player, cTPScene* scene);
     unsigned int GetEventType(int mode);

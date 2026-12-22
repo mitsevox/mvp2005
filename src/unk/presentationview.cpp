@@ -346,7 +346,7 @@ void cPresentationView::GetLetterbox(float* aspect, float* left, float* top, flo
             viewBottom *= 1.0f / 480.0f;
             FitToWideScreenX(&viewLeft, &viewTop, 0, 0);
             FitToWideScreenX(&viewRight, &viewBottom, 0, 0);
-        } else if (!mScene || mScene->mUnk550 == 5) {
+        } else if (!mScene || mScene->mDrawnTrack == 5) {
             fn_800AC2A0(screens, 0);
         } else {
             cPresentationView* layer = mScene->GetLayer(5);
