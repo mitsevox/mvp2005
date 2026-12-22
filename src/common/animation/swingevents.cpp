@@ -1,6 +1,6 @@
 // The swing marker names come from the retail tuning records. The inner source
 // path remains provisional within the animation unity object.
-#include "common/animation/swingevents.h"
+#include "common/animation/animationmarkers.h"
 
 // Registers the contact-phase marker with the tuning system.
 cSwingContactPhase::cSwingContactPhase() : cAnimationMarker(TYPE_ID) {

@@ -35,7 +35,8 @@ public:
     // Releases the fields owned by this record.
     virtual ~cConnection() {}
     virtual void Register();
-    virtual const char* GetName();
+    // Supplies the name used by the tuning registry.
+    virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Slot8();
@@ -44,7 +45,7 @@ public:
     virtual cTransition* GetTransition(unsigned int key);
     virtual int HasTransitionNames();
     virtual int HasBlendTransitions();
-    static const char* GetTypeName();
+    static const char* GetTypeName() { return "cConnection"; }
     static cConnection* Find(unsigned int name);
 
 private:
@@ -63,7 +64,8 @@ public:
     // Releases the fields owned by this record.
     virtual ~cConduit() {}
     virtual void Register();
-    virtual const char* GetName();
+    // Supplies the name used by the tuning registry.
+    virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Slot8();
@@ -72,7 +74,7 @@ public:
     virtual cTransition* GetTransition(unsigned int key);
     virtual int HasTransitionNames();
     virtual int HasBlendTransitions();
-    static const char* GetTypeName();
+    static const char* GetTypeName() { return "cConduit"; }
 
 private:
     void ResolveTransitions();
@@ -91,11 +93,12 @@ public:
     // Uses the shared tuning-record cleanup.
     virtual ~cTransition() {}
     virtual void Register();
-    virtual const char* GetName();
+    // Supplies the name used by the tuning registry.
+    virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
 
-    static const char* GetTypeName();
+    static const char* GetTypeName() { return "cTransition"; }
     // Positive when this record supplies an explicit blend start.
     int GetBlendStart() const { return mBlendStart; }
     void GetBlend(float* duration, float* offset, int* start, int* function);
@@ -116,7 +119,8 @@ public:
     cAnimation();
     virtual ~cAnimation();
     virtual void Register();
-    virtual const char* GetName();
+    // Supplies the name used by the tuning registry.
+    virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Slot8();
@@ -136,7 +140,7 @@ public:
         GetNodePositions(context, 1, &node, position, angle, option, time);
     }
 
-    static const char* GetTypeName();
+    static const char* GetTypeName() { return "cAnimation"; }
     cConnection* FindConnection(unsigned int key);
 
 private:
@@ -153,18 +157,19 @@ private:
 };
 
 // The tuning record for one animation-graph state. In progress.
-class cState : public cTunables, public cParsable {
+class cState : public cAnimRecord, public cParsable {
 public:
     cState();
     virtual ~cState();
     virtual void Register();
-    virtual const char* GetName();
+    // Supplies the name used by the tuning registry.
+    virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Parse(const char* text, int size);
     virtual void CopyOwnedDataTo(cTunables* destination);
 
-    static const char* GetTypeName();
+    static const char* GetTypeName() { return "cState"; }
     static cState* Find(unsigned int nameHash);
     int FindConnections(unsigned int key, cTunables** connections, int capacity);
     // The name hash of the chooser that picks the state's animation.
@@ -188,15 +193,15 @@ private:
 class cSubContainer : public cAnimAsset {
 public:
     cSubContainer();
-    virtual ~cSubContainer();
     virtual void Register();
-    virtual const char* GetName();
+    // Supplies the name used by the tuning registry.
+    virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void SubContainerSlot23();
     // The name hash of the chooser that picks one of the container's animations.
     virtual unsigned int GetChooserListName();
-    static const char* GetTypeName();
+    static const char* GetTypeName() { return "cSubContainer"; }
 
 private:
     cChooser* mChooserList;
