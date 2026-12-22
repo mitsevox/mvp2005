@@ -224,10 +224,10 @@ extern int gDebugEnabled;
 int GetHeadSkinTone(int head);
 int GetHeadFace2004Style(int head);
 
-// How the player wears their trousers. In progress: only the last is known.
+// How the player wears their trousers.
 enum eSocks {
-    SOCKS_0,
-    SOCKS_1,
+    SOCKS_NORMAL,           // as long as goes with the build
+    SOCKS_HIGH,             // the trousers of the picture legb
     SOCKS_LONG_TROUSERS
 };
 
@@ -291,7 +291,7 @@ struct cPlayerAppearance {
     int mRipFrontRight;
     int mRipBackLeft;
     int mRipBackRight;
-    int mUniformFlagB4;         // 0x6C the texture set's flag at +0xB4, for the team's uniform
+    int mIsMinorLeague;         // 0x6C the uniform is of a minor league club
     int mOldUniform;            // 0x70 the team's uniform is from 2003 or earlier
 };
 
@@ -1180,21 +1180,26 @@ public:
 namespace EAGL { class Model; }
 struct SHAPE;
 
-// In progress. A slot's animation selection retains three model variants and a face texture.
+// One of the models that the players are drawn with, for one detail level: the body, the two heads it can
+// have, and whose looks it was made for.
 struct cPlayerChoice628 {
+    cPlayerChoice628();
     void SetFaceTexture(SHAPE* face);
     void SelectModelVariant(int alternate);
 
     typedef RenderModelSnapshot ModelVariant;
 
-    ModelVariant mVariants[3];
-    ModelVariant* mSelected;
-    ModelVariant* mGearModel;   // 0x43C the gloves and catcher's gear for the choice's detail level
+    ModelVariant mBody;
+    ModelVariant mHead;
+    ModelVariant mHead2004;     // the head for a face in the style of the 2004 game
+    ModelVariant* mSelected;    // 0x438 the head that is shown
+    ModelVariant* mShadowModel; // 0x43C the model that casts the player's shadow
     cPlayer* mOwner;            // 0x440 the player who shows it
     int mLastDrawn;             // 0x444 the frame the choice was last drawn in
     int mLastShown[6];          // 0x448 the frame each track last showed the choice
     int mPriority;          // 0x460 the lower value wins between occupied slots
-    char mPad464[0x8];      // 0x464 layout unknown
+    int mUnk464;            // 0x464 always 0; a model with another value is never given out
+    int mIndex;             // 0x468 its place among the models of its level
     int mRefCount;          // 0x46C count of occupied slots sharing the record
     COORD3 mPoints[4];      // 0x470 the chooser can ask for any of the four points
     ModelTextureId mTextureId; // 0x4A0 what its pictures were made for
@@ -1656,7 +1661,7 @@ public:
     void SetAnimationNode(cAnimationNode* node, int index);
     cActorRenderClient* GetBodyPart();
     cActorRenderClient* GetHeadPart();
-    cActorRenderClient* GetGearPart();
+    cActorRenderClient* GetShadowPart();
 
     cPlayerAction* GetFirstAction();
     void* FindAction6Data();
@@ -1980,7 +1985,7 @@ public:
                                 //       others unknown; deleted with the player
     float mFloat624;            // 0x624 unknown use: 0 after Init
     cPlayerChoice628* mChoices628[6]; // 0x628 one selection record per slot, or 0
-    int mInt640[6];             // 0x640 zero for a track whose picture leaves the gear out
+    int mInt640[6];             // 0x640 zero for a track whose picture leaves the shadow out
     AssetTextureCacheRecord* mFaceTextures; // 0x658 the player's own face, for the close levels
     // The detail level a track's model has. Level 4 is no model.
     struct cShownLevel {
@@ -2111,7 +2116,7 @@ public:
     int mUpdateHalf;            // 0xB54 the half of the players this one is updated with, 0 or 1
     cActorRenderClient* mBodyPart; // 0xB58 the parts of the model once looked up: the body
     cActorRenderClient* mHeadPart; // 0xB5C the head
-    cActorRenderClient* mGearPart; // 0xB60 the gloves and the catcher's gear
+    cActorRenderClient* mShadowPart; // 0xB60 the model that casts the shadow
     int mIntB64;                // 0xB64 unknown use: 0 after Init
     int mIntB68;                // 0xB68 frames left of the marker for no player collisions
     int mIntB6C;                // 0xB6C unknown use: 0 after Init

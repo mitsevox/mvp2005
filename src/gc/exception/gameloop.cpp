@@ -390,7 +390,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     lbl_8061FEDC->DrawLoadingProgress(5, 6.9f / 11.3f);
     assetManager->BindSecondTextureSet(&second);
 
-    int useAlternateBank;
+    int isCooperstown;
     switch (setup->mConditions->mStadium) {
     case 6:
     case 10:
@@ -398,16 +398,16 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     case 23:
     case 27:
     case 29:
-        useAlternateBank = 1;
+        isCooperstown = 1;
         break;
     default:
-        useAlternateBank = 0;
+        isCooperstown = 0;
         break;
     }
     lbl_8061FEDC->DrawLoadingProgress(1, 7.6f / 17.0f);
     lbl_8061FEDC->DrawLoadingProgress(3, 7.6f / 10.5f);
     lbl_8061FEDC->DrawLoadingProgress(5, 7.6f / 11.3f);
-    assetManager->BindFallbackTextureSet(useAlternateBank);
+    assetManager->BindFallbackTextureSet(isCooperstown);
     if (sceneType == kSceneTypePitcherShowdown) {
         TextureSetSource source(cFESettings::FindTeam(cFESettings::Get()->mData.mUnk54C), 0);
         assetManager->BindOverrideTextureSet(&source);

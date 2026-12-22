@@ -140,16 +140,6 @@ private:
     char mName[12];
 };
 
-// Owns the allocated byte buffer transferred by the resource reader.
-class ResourceByteStorage {
-public:
-    ResourceByteStorage(char* bytes);
-    ~ResourceByteStorage();
-
-private:
-    char* mBytes;
-};
-
 // The patterns that the ballpark's grass is mowed in. The commentators have words for the first three; how each
 // one looks isn't known.
 enum {

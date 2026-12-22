@@ -1017,8 +1017,6 @@ void SortSceneEntries(cSceneSortEntry* entries, unsigned int count)
     qsort(entries, count, sizeof(*entries), CompareSceneSortEntries);
 }
 
-// Brings a player's textures into the cache.
-extern "C" void fn_802C527C(cAssetTextureCache* cache, cPlayer* player, AssetTextureKey* key);
 // The tick the loading screen came up at.
 extern int lbl_8061FF38;
 
@@ -1052,7 +1050,7 @@ void cTPScene::LoadActorTextures()
             AssetTextureKey key;
             player->FillTextureKey(&key, -1);
             if (key.mCategory) {
-                fn_802C527C(lbl_8061E978->GetTextureCache(), player, &key);
+                lbl_8061E978->GetTextureCache()->GetPlayerTextures(player, &key);
                 lbl_8061E978->PrepareHead(&key);
             }
         }
@@ -1075,7 +1073,7 @@ void cTPScene::LoadActorTextures()
             AssetTextureKey key;
             player->FillTextureKey(&key, -1);
             if (!key.mCategory)
-                fn_802C527C(lbl_8061E978->GetTextureCache(), player, &key);
+                lbl_8061E978->GetTextureCache()->GetPlayerTextures(player, &key);
         }
         lbl_8061FEDC->DrawLoadingProgress(1, 14.7f / 17.0f);
 

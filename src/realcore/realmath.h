@@ -289,6 +289,17 @@ inline COORD2 Subtract(const COORD2& a, const COORD2& b) {
     return r;
 }
 
+inline COORD2 Negate(const COORD2& v) {
+    COORD2 r;
+    r.x = -v.x;
+    r.y = -v.y;
+    return r;
+}
+
+inline float DotProduct(const COORD2& a, const COORD2& b) {
+    return a.x * b.x + a.y * b.y;
+}
+
 inline COORD2 Divide(const COORD2& v, float d) {
     COORD2 r;
     float s = 1.0f / d;
