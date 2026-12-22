@@ -62,6 +62,7 @@ class	cSceneUnk54C	src/common/ai/scenes/scenebase.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk8061FE10	src/common/ai/player/player.cpp
 class	cUnk80649D70	src/common/ai/general/aimanager.h
+class	cUnkPrices	src/common/database/owneritems.h
 declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
 declared	Commentary::HasUnk74	src/unk/audio.h
 declared	DatabaseStandings::Unk08	src/unk/unk_8052A208.cpp
@@ -908,6 +909,9 @@ symbol	Unk14__12GeomMaterial	0x8035ED3C
 symbol	Unk18__12GeomMaterial	0x8035ED44
 symbol	Unk1C__12GeomMaterial	0x8035ED4C
 symbol	Unk20__12GeomMaterial	0x8035ED54
+symbol	Unk70__19cStadiumUpgradeBase	0x80361708
+symbol	Unk78__19cStadiumUpgradeBase	0x80361710
+symbol	Unk88__19cStadiumUpgradeBase	0x8036171C
 symbol	Slot2__8cLibNode	0x8037B374
 symbol	Slot6__9cTunables	0x8037D750
 symbol	Slot8__9cTunables	0x8037D758
@@ -1033,6 +1037,8 @@ symbol	Unk8050A8DC__17cFEIndCareerStats	0x8050A8DC
 symbol	Unk228__17cFEIndCareerStatsi	0x8050A8E8
 symbol	Unk228__12cFEStandingsi	0x8051052C
 symbol	Unk230__12cFEChampionsii	0x805174CC
+symbol	Unk70__15cStadiumUpgrade	0x805A2340
+symbol	Unk78__15cStadiumUpgrade	0x805A2348
 symbol	gUnk805B1CFC	0x805B1CFC
 symbol	gBigSizeUnk3	0x8061B944
 symbol	gUnk8061D18C	0x8061D18C

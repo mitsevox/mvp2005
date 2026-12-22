@@ -2658,8 +2658,8 @@ void cScriptManager::StartHomeRun(int celebrate)
         fn_801A4F40(mScene);
 }
 
-// How big a celebration ends the game, 0 to 3. A close game and one that ends on a home run get a
-// bigger one, and a no-hitter always gets 2.
+// How big a celebration ends the game, 0 to 3. A close game, a last at-bat that is a home run and fans
+// who care about the home club make it bigger, and a no-hitter always gets 2.
 int cScriptManager::GetEndingIntensity()
 {
     cBackend* game = mScene->mBackend;
@@ -2672,13 +2672,13 @@ int cScriptManager::GetEndingIntensity()
         winner = 0;
     else
         winner = 1;
-    int unk14 = mScene->mBackend->mConditions->mUnk14;
+    int fanInterest = mScene->mBackend->mConditions->mFanInterest;
     cInGameTeam* winningTeam = &game->mGame.GetState()->mTeams[winner];
     int stakes = winningTeam->mGameStakes;
     int size = 0;
-    if (unk14 >= 4)
+    if (fanInterest >= 4)
         size = 1;
-    if (unk14 > 7)
+    if (fanInterest > 7)
         size = 2;
     bool homeRun = fn_80088280(mScene->mBackend->mConditions->mPitchLog) == 11;
     int lead = abs(game->mGame.GetState()->mTeams[0].GetRuns() - game->mGame.GetState()->mTeams[1].GetRuns());

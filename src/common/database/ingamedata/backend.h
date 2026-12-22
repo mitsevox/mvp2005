@@ -12,7 +12,6 @@
 #include "unk/calendar.h"
 
 class cBackend;
-class DatabaseWeightSet;
 
 // What a pitch came to.
 enum PitchResult {
@@ -73,8 +72,8 @@ public:
 
     DatabaseCountedRecords* mPitchLog; // 0x00C the pitches that have been thrown
     float mAttendance;                 // 0x010 the part of the park that is full
-    int mUnk14;                        // 0x014 unknown use: 0 when built
-    float mUnk18;                      // 0x018 unknown use: 0.0 when built
+    int mFanInterest;                  // 0x014 how much the fans care about the home club, 0 to 10
+    float mVisitorStrength;            // 0x018 how good the visitors are, 0 to 1
     int mUnk1C;                        // 0x01C 0 and 1 have lines of their own when a game is
                                        //       introduced; 2 when built
     cBackend* mBackend;                // 0x020 the scorekeeper of the game being played here
@@ -92,8 +91,7 @@ public:
     PackedCalendarDate mDate;          // 0x07C
     int mTimeOfDay;                    // 0x080
     int mLevel;                        // 0x084 0 the major leagues, then the minors
-    int mUnk88;                        // 0x088 unknown use: with the level, finds the game in the
-                                       //       season's schedule
+    int mSeasonGame;                   // 0x088 the game's place in the season's schedule
     int mUnk8C;                        // 0x08C unknown use: 0 when built
     float mUnk90;                      // 0x090 unknown use, with the next three: 0.0 when built
     float mUnk94;                      // 0x094
@@ -134,7 +132,7 @@ public:
 
     void Reset();
     void Restart();
-    void SetDate(int level, int unk88, int day, int timeOfDay);
+    void SetDate(int level, int seasonGame, int day, int timeOfDay);
     void SetTimeOfDay(int timeOfDay);
     int IsAllStarGame() const;
     int IsSeasonAllStarGame() const;
@@ -257,15 +255,12 @@ void fn_800881FC(DatabaseCountedRecords* log, int side, int pitcherID, int batte
                  cPitchReleasedEvent* event);
 void fn_8008928C(DatabaseCountedRecords* log);
 
-// How many of an item there are at a place in the set.
-int fn_805948D0(DatabaseWeightSet* set, int item, int index);
-
 // Whether this is one of the two all-star clubs, "AL" and "NL".
 int fn_80075808(unsigned int teamID);
 // The split a batter's statistics go to against a pitcher.
 int fn_80076584(int throws, int bats);
 int fn_80075E7C(int stadium);
-void fn_8007824C(int, cBackend* backend);
+float fn_8007824C(unsigned int playerID, cBackend* backend);
 }
 
 // The PlayerPosition of a position code in the database (gc/exception/exception_all.cpp).

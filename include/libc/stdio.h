@@ -44,6 +44,9 @@ extern struct _reent *_impure_ptr __attribute__((sda));
 #define stderr (_impure_ptr->_stderr)
 
 int vfprintf(FILE *stream, const char *format, va_list arg);
+FILE *fopen(const char *file, const char *mode);
+int fclose(FILE *stream);
+int fprintf(FILE *stream, const char *format, ...);
 #endif
 
 int puts(const char *s);

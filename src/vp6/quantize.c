@@ -22,7 +22,7 @@ static const unsigned int linearScanOrder[64] = {
 };
 
 // Restore the frame's index-to-scale lookup to the VP6 defaults.
-void VP6_InitQTables(QUANTIZER *quantizer)
+void VP6_InitQTables(QUANTIZER *quantizer, unsigned char version)
 {
     quantizer->acScale = lbl_80607468;
 }
@@ -42,15 +42,15 @@ void VP6_init_dequantizer(QUANTIZER *quantizer, int version)
 {
     int coefficient;
     for (coefficient = 1; coefficient < 64; ++coefficient) {
-        quantizer->dequantY[quantizer->quantIndex[coefficient]] =
+        quantizer->dequant[0][quantizer->quantIndex[coefficient]] =
             (unsigned short)lbl_80607468.values[quantizer->frameQIndex] << 2;
     }
-    quantizer->dequantY[0] = lbl_80607A68[quantizer->frameQIndex] << 2;
+    quantizer->dequant[0][0] = lbl_80607A68[quantizer->frameQIndex] << 2;
     for (coefficient = 1; coefficient < 64; ++coefficient) {
-        quantizer->dequantUV[quantizer->quantIndex[coefficient]] =
+        quantizer->dequant[1][quantizer->quantIndex[coefficient]] =
             (unsigned short)lbl_80607568[quantizer->frameQIndex] << 2;
     }
-    quantizer->dequantUV[0] = lbl_80607AE8[quantizer->frameQIndex] << 2;
+    quantizer->dequant[1][0] = lbl_80607AE8[quantizer->frameQIndex] << 2;
 }
 
 // Rebuild the scan and dequantization tables only when the scale changes.
@@ -66,28 +66,28 @@ void VP6_UpdateQ(QUANTIZER *quantizer, int version)
 // Release the original allocation addresses and clear both aligned table views.
 static void DeleteQuantizerBuffers(QUANTIZER *quantizer)
 {
-    if (quantizer->dequantYAllocation != 0) {
-        duck_free(quantizer->dequantYAllocation);
+    if (quantizer->dequantAllocation[0] != 0) {
+        duck_free(quantizer->dequantAllocation[0]);
     }
-    quantizer->dequantYAllocation = 0;
-    quantizer->dequantY = 0;
-    if (quantizer->dequantUVAllocation != 0) {
-        duck_free(quantizer->dequantUVAllocation);
+    quantizer->dequantAllocation[0] = 0;
+    quantizer->dequant[0] = 0;
+    if (quantizer->dequantAllocation[1] != 0) {
+        duck_free(quantizer->dequantAllocation[1]);
     }
-    quantizer->dequantUVAllocation = 0;
-    quantizer->dequantUV = 0;
+    quantizer->dequantAllocation[1] = 0;
+    quantizer->dequant[1] = 0;
 }
 
 // Provide two 32-byte-aligned tables and leave neither allocated on failure.
 static int AllocateQuantizerBuffers(QUANTIZER *quantizer)
 {
     DeleteQuantizerBuffers(quantizer);
-    quantizer->dequantYAllocation = duck_malloc(64 * sizeof(short) + 32, 0);
-    if (quantizer->dequantYAllocation != 0) {
-        quantizer->dequantY = (short *)(((unsigned long)quantizer->dequantYAllocation + 31) & ~31UL);
-        quantizer->dequantUVAllocation = duck_malloc(64 * sizeof(short) + 32, 0);
-        if (quantizer->dequantUVAllocation != 0) {
-            quantizer->dequantUV = (short *)(((unsigned long)quantizer->dequantUVAllocation + 31) & ~31UL);
+    quantizer->dequantAllocation[0] = duck_malloc(64 * sizeof(short) + 32, 0);
+    if (quantizer->dequantAllocation[0] != 0) {
+        quantizer->dequant[0] = (short *)(((unsigned long)quantizer->dequantAllocation[0] + 31) & ~31UL);
+        quantizer->dequantAllocation[1] = duck_malloc(64 * sizeof(short) + 32, 0);
+        if (quantizer->dequantAllocation[1] != 0) {
+            quantizer->dequant[1] = (short *)(((unsigned long)quantizer->dequantAllocation[1] + 31) & ~31UL);
             return 1;
         }
     }
@@ -108,11 +108,14 @@ void VP6_DeleteQuantizer(QUANTIZER **quantizer)
 // Allocate a quantizer with cleared state and ready-to-use dequantization buffers.
 QUANTIZER *VP6_CreateQuantizer(void)
 {
-    QUANTIZER *quantizer = duck_malloc(sizeof(*quantizer), 0);
+    int size = sizeof(QUANTIZER);
+    QUANTIZER *quantizer = 0;
+
+    quantizer = duck_malloc(size, 0);
     if (quantizer == 0) {
         return 0;
     }
-    memset(quantizer, 0, sizeof(*quantizer));
+    memset(quantizer, 0, size);
     if (!AllocateQuantizerBuffers(quantizer)) {
         VP6_DeleteQuantizer(&quantizer);
     }
