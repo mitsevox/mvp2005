@@ -1,7 +1,28 @@
 #ifndef GC_EXCEPTION_FLOATCOLOR_H
 #define GC_EXCEPTION_FLOATCOLOR_H
 
+#include "common/clamp.h"
 #include "realcore/realmath.h"
+
+inline COORD4 operator*(const COORD4& v, float s)
+{
+    COORD4 r;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    r.w = v.w * s;
+    return r;
+}
+
+inline COORD4 operator-(const COORD4& a, const COORD4& b)
+{
+    COORD4 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    r.w = a.w - b.w;
+    return r;
+}
 
 // A colour as four numbers from 0 to 1: red, green, blue and alpha in x, y, z and w.
 class cFloatColor {
@@ -12,6 +33,17 @@ public:
     cFloatColor(int red, int green, int blue, int alpha);
 
     COORD4 GetColor() const { return mColor; }
+    void Set(float red, float green, float blue, float alpha)
+    {
+        mColor.x = CLAMP(red, 0.0f, 1.0f);
+        mColor.y = CLAMP(green, 0.0f, 1.0f);
+        mColor.z = CLAMP(blue, 0.0f, 1.0f);
+        mColor.w = CLAMP(alpha, 0.0f, 1.0f);
+    }
+
+    float GetAlpha() const { return mColor.w; }
+    void SetAlpha(float alpha) { mColor.w = CLAMP(alpha, 0.0f, 1.0f); }
+    void ScaleAlpha(float scale) { mColor.w *= scale; }
 
     unsigned int PackRgb5a3() const;
     unsigned int PackRgba() const;
@@ -21,5 +53,15 @@ public:
 private:
     COORD4 mColor;
 };
+
+inline cFloatColor operator*(const cFloatColor& color, float scale)
+{
+    return cFloatColor(color.GetColor() * scale, 1.0f);
+}
+
+inline cFloatColor operator-(const cFloatColor& a, const cFloatColor& b)
+{
+    return cFloatColor(a.GetColor() - b.GetColor(), 1.0f);
+}
 
 #endif

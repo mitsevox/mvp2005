@@ -86,16 +86,6 @@ unsigned int cRandomGenerator::Random(unsigned int range, const char* file, int 
     return mLastResult;
 }
 
-inline COORD4 operator*(const COORD4& v, float s)
-{
-    COORD4 r;
-    r.x = v.x * s;
-    r.y = v.y * s;
-    r.z = v.z * s;
-    r.w = v.w * s;
-    return r;
-}
-
 inline COORD4 operator/(const COORD4& v, float s)
 {
     COORD4 r;

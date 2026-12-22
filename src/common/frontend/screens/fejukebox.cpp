@@ -21,7 +21,7 @@ cFEJukebox::cFEJukebox(const char* name, bool visible, bool enabled, int x, int 
 void cFEJukebox::Init() {
     cFEMenuScreen::Init();
     mCell = Get("CELL", true)->AsGridGroup();
-    mCell->Unk348(true);
+    mCell->SetHighlightsRow(true);
 }
 
 // Up was let go: the list of songs stops scrolling.
@@ -57,7 +57,7 @@ bool cFEJukebox::IsSongOn(int songs, int song) {
 
 // Shows on or off in a song's row. The first entry of the choice is on.
 void cFEJukebox::ShowSong(int row) {
-    cFEGroup* cell = (cFEGroup*)mCell->GetCell(row, 2);
+    cFEGroup* cell = mCell->GetCell(row, 2);
     cell->GetType(FEELEMENT_SPIN_GROUP, true)->AsSpinGroup()->SetIndex(IsSongOn(mSongsOn, row) ? 0 : 1);
 }
 

@@ -114,7 +114,7 @@ bool cFEFHireStaff::OnNextReleased(int pad) {
 }
 
 // Another person was selected: shows the card.
-void cFEFHireStaff::Unk228(int value) {
+void cFEFHireStaff::OnGridMove(cFEGridGroup* grid) {
     UpdateCard();
 }
 

@@ -138,7 +138,7 @@ void cFESmartOptions::OnEnter() {
     GetGrid();
     GetNavBar();
     GetPopup();
-    GetGrid()->SetTableSize(mRowCount, 0);
+    GetGrid()->SetRowCount(mRowCount, false);
     GetGrid()->Init();
     cFEOptionRow::sGrid = GetGrid();
     RefreshRows();

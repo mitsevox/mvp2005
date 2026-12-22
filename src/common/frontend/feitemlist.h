@@ -3,6 +3,12 @@
 #ifndef FEITEMLIST_H
 #define FEITEMLIST_H
 
+// The all-star teams, which come after the teams of the leagues.
+enum {
+    ALL_STARS_AWAY = 122,
+    ALL_STARS_HOME = 123
+};
+
 // How many entries a list has and which one shows. The list elements derive from it and keep the
 // entries themselves, each with a value. The lists of teams on the menu screens are such lists too:
 // the value is the team, and only the teams of one league are in the list at a time. In progress.
@@ -42,12 +48,23 @@ public:
     // the one that showed there last.
     void SetLeague(int league, bool byTable); // 0x800D0074
 
+protected:
+    bool HasExtraTeams() const { return mExtraTeams; }
+    // Fills the list once more when the teams outside the league tables come in or go.
+    void SetExtraTeams(bool extraTeams)
+    {
+        mExtraTeams = extraTeams;
+        AddTeams(false);
+    }
+    bool Wraps() const { return mWraps; }
+    int GetLeague() const { return mLeague; }
+
 private:
     int mIndex;
     int mCount;
     unsigned int mWraps : 1;
     unsigned int mUnkBit1 : 1;
-    unsigned int mUnkBit2 : 1;
+    unsigned int mExtraTeams : 1; // the teams outside the league tables can be in the list
     unsigned int mUnkBit3 : 1;
     unsigned int mUnkBits : 28;
     int mLeague;

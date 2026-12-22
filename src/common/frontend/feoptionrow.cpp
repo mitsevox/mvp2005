@@ -440,12 +440,12 @@ void SetVolumeOption(eFEOption option, cGameSettings* settings, float volume) {
 
 // The row's cell in the table.
 cFEGroup* cFEOptionRow::GetGroup() {
-    return (cFEGroup*)sGrid->GetCell(mRow, 0);
+    return sGrid->GetCell(mRow, 0);
 }
 
 // The line of text that says what the row changes.
 cFETextButton* cFEOptionRow::GetLabel() {
-    return ((cFEGroup*)sGrid->GetCell(mRow, 0))->GetPath("TEXT")->AsTextButton();
+    return sGrid->GetCell(mRow, 0)->GetPath("TEXT")->AsTextButton();
 }
 
 // The text between the arrows.
@@ -455,7 +455,7 @@ cFETextList* cFEOptionRow::GetTextList() {
 
 // The two arrows.
 cFESpinGroup* cFEOptionRow::GetSpinGroup() {
-    return ((cFEGroup*)sGrid->GetCell(mRow, 0))->GetPath("SG")->AsSpinGroup();
+    return sGrid->GetCell(mRow, 0)->GetPath("SG")->AsSpinGroup();
 }
 
 // While the menu is open the row is written again; what is picked moves back if it is now past the
@@ -671,7 +671,7 @@ void cFEOption4ERow::Refresh() {
 // OPTION_50 only means something when this one is on.
 void cFEOption4ERow::OnChanged() {
     cFEOptionRow* row = cFEOptionRows::Get()->Find(OPTION_50);
-    sGrid->Unk328(row->mRow, GetValue() != 0);
+    sGrid->SetRowEnabled(row->mRow, GetValue() != 0);
     row->GetSpinGroup()->SetArrowsVisible(GetValue() != 0);
 }
 
@@ -698,7 +698,7 @@ void cFEOption4FRow::Refresh() {
 // OPTION_51 only means something when this one is on.
 void cFEOption4FRow::OnChanged() {
     cFEOptionRow* row = cFEOptionRows::Get()->Find(OPTION_51);
-    sGrid->Unk328(row->mRow, GetValue() != 0);
+    sGrid->SetRowEnabled(row->mRow, GetValue() != 0);
     row->GetSpinGroup()->SetArrowsVisible(GetValue() != 0);
 }
 

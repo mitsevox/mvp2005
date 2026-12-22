@@ -12,7 +12,7 @@ public:
                  int layer);
     virtual ~cFEDemoMovie() {}
 
-    virtual bool Unk0B0(int value);
+    virtual bool CheckPointer(cFEScreen* screen);
     virtual void OnEnter();
     virtual bool OnAccept(int pad);
     virtual bool OnBack(int pad);

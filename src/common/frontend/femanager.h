@@ -10,6 +10,7 @@
 #include "common/frontend/fescreenfactory.h"
 #include "gamelib/gamelib.h"
 
+class cFEHelpLayout;
 class cFELayout;
 class cFEMenuScreen;
 class cFEScreen;
@@ -44,6 +45,11 @@ public:
     bool IsInGame() const { return mInGame == 1; }
     int GetInGame() const { return mInGame; }
     void SetInGame(int inGame) { mInGame = inGame; }
+    float GetPixelWidth() const { return mPixelWidth; }
+    float GetPixelHeight() const { return mPixelHeight; }
+    // The size that the screens are laid out in.
+    int GetScreenWidth() const { return 640; }
+    int GetScreenHeight() const { return 480; }
 
     cMemHeap* GetScreenHeap() const { return mScreenFactory.GetHeap(); }
 
@@ -53,6 +59,9 @@ public:
         mSubGameModeSet = 1;
         mSubGameMode = mode;
     }
+
+    // The layout that is up, as one with a help line.
+    cFEHelpLayout* GetHelpLayout() { return (cFEHelpLayout*)mLayout; }
 
     // The screen of the current layout with this name; 0 when it has none.
     cFEScreen* FindScreen(const char* name);

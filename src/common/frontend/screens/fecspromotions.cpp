@@ -25,7 +25,7 @@ void cFECsPromotions::OnExit() {
 }
 
 // Another promotion was selected: shows it.
-void cFECsPromotions::Unk228(int value) {
+void cFECsPromotions::OnGridMove(cFEGridGroup* grid) {
     ShowSelectedPromotion();
 }
 

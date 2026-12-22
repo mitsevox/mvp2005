@@ -1,0 +1,110 @@
+// ferect.cpp: a rectangle on a menu screen. See ferect.h.
+#include "common/frontend/ferect.h"
+
+#include "common/assetmanager/assetmanager.h"
+#include "common/frontend/femanager.h"
+#include "unk/native_render_api.h"
+
+cFERect::cFERect(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
+                 int height, bool filled, cFloatColor fillColor, bool bordered,
+                 cFloatColor borderColor, int borderHeight, int borderWidth, bool flag8, bool flag9,
+                 float alpha)
+    : cFEElement(name, FEELEMENT_RECT, depth, visible, enabled, x, y, width, height, flag8, flag9,
+                 0, 1.0f),
+      mFilled(filled), mBordered(bordered), mFillColor(fillColor), mBorderColor(borderColor),
+      mBorderHeight(borderHeight), mBorderWidth(borderWidth)
+{
+    cFERect::SetAlpha(alpha);
+    mFullAlpha = alpha;
+    LoadImage();
+}
+
+void cFERect::LoadImage()
+{
+    cAssetManager* assets = lbl_8061E978;
+    mImage = assets->FindShape("rect", 0);
+    mImageArea = assets->GetShapeCoordinates("rect");
+}
+
+// The border of a filled rectangle is a larger rectangle behind it; without a filling it is four
+// strips.
+void cFERect::Draw()
+{
+    float pixelWidth = cFEManager::Get()->GetPixelWidth();
+    float pixelHeight = cFEManager::Get()->GetPixelHeight();
+    cFloatColor borderColor = mBorderColor;
+    cFloatColor fillColor = mFillColor;
+    float alpha = GetAlpha();
+    borderColor.ScaleAlpha(alpha);
+    fillColor.ScaleAlpha(alpha);
+    if (mBordered) {
+        int filled = mFilled;
+        if (filled) {
+            float x = mX * pixelWidth;
+            float y = mY * pixelHeight;
+            float width = mWidth * pixelWidth;
+            float height = mHeight * pixelHeight;
+            lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width, height,
+                                    0.0f, mUnkBit8, mUnkBit9);
+        } else {
+            {
+                float x = mX * pixelWidth;
+                float y = mY * pixelHeight;
+                float width = mWidth * pixelWidth;
+                float height = mBorderHeight * pixelHeight;
+                lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
+                                        height, 0.0f, mUnkBit8, mUnkBit9);
+            }
+            {
+                float x = mX * pixelWidth;
+                float y = (mY + mHeight - mBorderHeight) * pixelHeight;
+                float width = mWidth * pixelWidth;
+                float height = mBorderHeight * pixelHeight;
+                lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
+                                        height, 0.0f, mUnkBit8, mUnkBit9);
+            }
+            {
+                float x = mX * pixelWidth;
+                float y = mY * pixelHeight;
+                float width = mBorderWidth * pixelWidth;
+                float height = mHeight * pixelHeight;
+                lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
+                                        height, 0.0f, mUnkBit8, mUnkBit9);
+            }
+            {
+                float x = (mX + mWidth - mBorderWidth) * pixelWidth;
+                float y = mY * pixelHeight;
+                float width = mBorderWidth * pixelWidth;
+                float height = mHeight * pixelHeight;
+                lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
+                                        height, 0.0f, mUnkBit8, mUnkBit9);
+            }
+        }
+    }
+    if (mFilled) {
+        float x = (mX + mBorderWidth) * pixelWidth;
+        float y = (mY + mBorderHeight) * pixelHeight;
+        float width = (mWidth - 2 * mBorderWidth) * pixelWidth;
+        float height = (mHeight - 2 * mBorderHeight) * pixelHeight;
+        lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, fillColor, x, y, width, height, 0.0f,
+                                mUnkBit8, mUnkBit9);
+    }
+}
+
+void cFERect::Unk0A8(float value)
+{
+    SetAlpha(value * mFullAlpha);
+}
+
+void cFERect::Unk0D0(int value)
+{
+    static const int kColors[15][3] = {
+        {144, 0, 40},    {0, 72, 58},    {0, 50, 99}, {0, 71, 134}, {161, 175, 183},
+        {237, 23, 76},   {0, 50, 99},    {170, 130, 77}, {185, 4, 33}, {240, 89, 29},
+        {206, 20, 22},   {0, 17, 53},    {0, 30, 21}, {0, 90, 156}, {17, 18, 99}};
+    const int* color = kColors[value];
+    cFloatColor fillColor(color[0], color[1], color[2], 255);
+    cFloatColor borderColor(255, 255, 255, 255);
+    mFillColor = fillColor;
+    mBorderColor = borderColor;
+}

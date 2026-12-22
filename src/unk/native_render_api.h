@@ -18,6 +18,7 @@ class ViewPort;
 }
 
 class cPresentationView;
+class cRenderClientPool;
 struct SHAPE;
 struct SHAPEFILE;
 class cStadiumComponentFlags;
@@ -162,6 +163,25 @@ public:
     virtual void Slot4() = 0;
 };
 
+// The render client pool keeps the menus' pictures until the frame is drawn. One is a rectangle that
+// can be turned, with a part of a texture and one colour or one for each corner; or four corners in
+// screen fractions with the texture's corners that belong there.
+extern "C" void fn_80318140(cRenderClientPool* pool, SHAPE* image, const COORD4* area,
+                            unsigned char layer, const cFloatColor& color, int list, int unk,
+                            bool flag8, float x, float y, float width, float height, float angle,
+                            bool flag9, int unk2);
+extern "C" void fn_803181E4(cRenderClientPool* pool, SHAPE* image, const COORD4* area,
+                            unsigned char layer, unsigned int color, int list, int unk, bool flag8,
+                            float x, float y, float width, float height, float angle, bool flag9,
+                            int unk2);
+extern "C" void fn_803185A0(cRenderClientPool* pool, SHAPE* image, const COORD2* corners,
+                            const COORD2* textureCorners, unsigned char layer, cFloatColor color,
+                            bool flag8, bool flag9);
+
+// A line of 16-bit text in one of the asset manager's fonts.
+extern "C" void fn_8031873C(cRenderClientPool* pool, const unsigned short* text, int font,
+                            unsigned int color, unsigned char layer, float x, float y);
+
 // In progress. Stores render dimensions, target resources and aspect controls.
 class cRenderManager : public cRenderManagerBase
 {
@@ -173,6 +193,7 @@ public:
     virtual void Slot4();
     virtual ~cRenderManager();
 
+    static cRenderManager* Get();
     // Deletes the one manager.
     static void Destroy();
     // Starts the graphics library and makes the views.
@@ -238,6 +259,31 @@ public:
     cDepthOfField& GetDepthOfField() { return mDepthOfField; }
     cRenderClientPool* GetClientPool() { return mClientPool; }
 
+    // Draw a picture of the menus.
+    void DrawStamp(SHAPE* image, const COORD4* area, unsigned char layer, const cFloatColor& color,
+                   float x, float y, float width, float height, float angle, bool flag8, bool flag9)
+    {
+        fn_80318140(mClientPool, image, area, layer, color, 0, 0, flag8, x, y, width, height, angle,
+                    flag9, 0);
+    }
+    void DrawStamp(SHAPE* image, const COORD4* area, unsigned char layer, unsigned int color,
+                   float x, float y, float width, float height, float angle, bool flag8, bool flag9)
+    {
+        fn_803181E4(mClientPool, image, area, layer, color, 0, 0, flag8, x, y, width, height, angle,
+                    flag9, 0);
+    }
+    void DrawStamp(SHAPE* image, const COORD2* corners, const COORD2* textureCorners,
+                   unsigned char layer, cFloatColor color, bool flag8, bool flag9)
+    {
+        fn_803185A0(mClientPool, image, corners, textureCorners, layer, color, flag8, flag9);
+    }
+    // Draw a line of text of the menus, at a position in fractions of the screen.
+    void DrawText(const unsigned short* text, float x, float y, unsigned char layer,
+                  unsigned int color, int font)
+    {
+        fn_8031873C(mClientPool, text, font, color, layer, x, y);
+    }
+
 private:
     // Sets the size of the picture and starts showing it, in progressive scan if the player chose it
     // and the television takes it.
@@ -298,5 +344,10 @@ private:
 };
 
 extern cRenderManager* lbl_8061FEDC;
+
+inline cRenderManager* cRenderManager::Get()
+{
+    return lbl_8061FEDC;
+}
 
 #endif

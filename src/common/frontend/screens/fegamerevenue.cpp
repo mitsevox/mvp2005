@@ -21,7 +21,7 @@ void cFEGameRevenue::OnEnter() {
     mNavBar->Add(0, 22525, 1);
     mNavBar->Add(2, 23705, 3);
     mGrid = Get("GRID", true)->AsGridGroup();
-    mGrid->Unk348(true);
+    mGrid->SetHighlightsRow(true);
     ShowPage(0);
 }
 

@@ -181,7 +181,7 @@ bool cFEFDraftPlayer::OnPointer(cFEElement* element, int row, int column, int va
 }
 
 // Another player was selected: shows the panel.
-void cFEFDraftPlayer::Unk228(int value) {
+void cFEFDraftPlayer::OnGridMove(cFEGridGroup* grid) {
     ShowSelectedPlayer();
 }
 

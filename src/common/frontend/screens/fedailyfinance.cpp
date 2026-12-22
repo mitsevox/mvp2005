@@ -20,7 +20,7 @@ void cFEDailyFinance::OnEnter() {
     mNavBar->Add(1, 6668, 0);
     mNavBar->Add(3, 22525, 1);
     mGrid = Get("GRID", true)->AsGridGroup();
-    mGrid->Unk348(true);
+    mGrid->SetHighlightsRow(true);
     ShowPage(0);
 }
 

@@ -85,6 +85,11 @@ add_relocations:
 - source: .text:0x80598258
   type: ha
   target: lbl_806010F0
+# cFEShape::Draw loads the high half of the renderer's pointer at lbl_8061FEDC in two branches that
+# share one load of the low half; dtk follows only the second.
+- source: .text:0x800D2064
+  type: ha
+  target: lbl_8061FEDC
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

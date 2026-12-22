@@ -15,6 +15,10 @@ extern const char _ctype_[];
 #endif
 
 #define isupper(c) ((_ctype_ + 1)[(unsigned)(c)] & 01)
+#define islower(c) ((_ctype_ + 1)[(unsigned)(c)] & 02)
+#define isdigit(c) ((_ctype_ + 1)[(unsigned)(c)] & 04)
+#define toupper(c) \
+    __extension__({ int __x = (c); islower(__x) ? (__x - 'a' + 'A') : __x; })
 #endif
 
 #endif // _DOLPHIN_LIBC_CTYPE_H_
