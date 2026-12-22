@@ -20,10 +20,10 @@
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/animation/animationevent.h"
-#include "common/animation/animclientpool.h"
 #include "common/frontend/fesettings.h"
 #include "common/main/processorclock.h"
 #include "common/script/scriptcommandcontext.h"
+#include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
 #include <stdlib.h>
 
@@ -650,7 +650,7 @@ void cAIManager::CleanUpPlay()
     if (mScene->mMode != 9) {
         SettleRunners();
         if (gReloadCurrentPlayOnRestart)
-            lbl_8061B8C0->mUnk20 = 2;
+            gFirstGameLoop->mExitCode = 2;
     }
     if (mScene->mMode == 0) {
         mDefSubstitution->FinishPlay();
@@ -1599,7 +1599,7 @@ void cAIManager::SettleRunners()
         if (turnOver && fn_801A6DB8(mScene)->mEnableBatterProgression == 1) {
             mScene->AdvanceBattingOrder();
             if (mScene->mMode == 0) {
-                lbl_8061B8C0->mUnk2C = 10;
+                gFirstGameLoop->mBlankFrames = 10;
                 ClearPitcherFlag();
             }
             if (mScene->mMode == 3 || (mScene->mMode == 4 || mScene->mMode == 6)) {

@@ -14,6 +14,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
 #include "common/developmentswitches.h"
+#include "gc/exception/gameloop.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
@@ -47,14 +48,7 @@ public:
     virtual void OverlaySlot23(int message);
 };
 
-// Counts down the frames before the main view may change. In progress.
-struct cViewChangeDelay {
-    char mPad00[0x2C];
-    int mFrames;
-};
-
 extern cOverlayManager* lbl_80619D10;
-extern cViewChangeDelay* lbl_8068B618;
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // A manager is arguing with the umpire.
 
@@ -171,7 +165,7 @@ void cScriptPlayback::Cleanup()
     fn_8031E194(mView);
     cPresentationCamera* camera = mView->mCamera;
     if (mScene->GetLayer(cScene::kMainLayer) == mView && camera->IsOverridden())
-        lbl_8068B618->mFrames = 10;
+        gGameLoop->mBlankFrames = 10;
     fn_802D59C0(camera, 0, 0);
     cCameraHandheldSettings handheld;
     fn_802D5A64(camera, 0, 0, 0, &handheld, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -579,7 +573,7 @@ void cScriptPlayback::StartScript(unsigned int scriptHash, int unk8, int team,
     if (!keepArguments)
         mArguments = arguments;
     if (unk8 && mScene->GetLayer(cScene::kMainLayer) == mView)
-        lbl_8068B618->mFrames = 10;
+        gGameLoop->mBlankFrames = 10;
     mContexts[0].EnterScript(scriptHash, true);
     mPlaybackActive = IsActive();
 }

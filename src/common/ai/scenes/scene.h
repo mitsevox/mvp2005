@@ -343,6 +343,7 @@ public:
 };
 
 class cStadiumScoreboard;
+class cSceneReplay;
 class cScriptManager;
 
 // The field slots with a fixed role.
@@ -384,6 +385,7 @@ public:
 // In progress: only the members that reconstructed code reads are declared.
 class cScene : public cSceneBase, public cStateRegistry {
 public:
+    cScene(cSceneUnk6F8* setup, int mode, int replayBufferSize, int unk748);
     virtual ~cScene();
 
     virtual void ClientSlot5();
@@ -401,6 +403,9 @@ public:
     // The camera and the script playback of one of the scene's layers, or 0 without that layer.
     cPresentationCamera* GetLayerCamera(int layer);
     cScriptPlayback* GetLayerPlayback(int layer);
+
+    // Something is keeping the scene's scripts from running.
+    bool IsScriptHeld() const { return mUnk780 || mUnk784; }
 
     float BlendTuningValues(float low, float high, int selector);
     float GetTuningBlend(int selector);

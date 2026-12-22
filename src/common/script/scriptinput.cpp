@@ -4,7 +4,7 @@
 #include "scriptpresentation.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
-#include "common/animation/animclientpool.h"
+#include "gc/exception/gameloop.h"
 
 // The controls read while a script plays.
 enum {
@@ -29,8 +29,8 @@ cScriptInput::cScriptInput(cScene* scene) : cAnimClient(0)
 // send the manager to argue, which skips them too.
 void cScriptInput::ClientSlot5()
 {
-    bool allowed = !mScene->mReplay->IsActive() && !lbl_8061B8C0->IsPaused() &&
-                   lbl_8061B8C0->GetUnk20() != 1;
+    bool allowed = !mScene->mReplay->IsActive() && !gFirstGameLoop->IsPaused() &&
+                   gFirstGameLoop->GetExitCode() != 1;
     int playing = mScene->GetLayerPlayback(cScene::kMainLayer)->GetPlaybackActive();
     if (allowed && playing) {
         bool skip = IsSkipRequested();
@@ -107,8 +107,8 @@ ScriptSide cScriptInput::GetManagerRequest()
 void cScriptInput::SkipScripts()
 {
     if (fn_801A6DB8(mScene)->mSplitScreen) {
-        cScene* first = (cScene*)lbl_8061B8C0->GetScene(0);
-        cScene* second = (cScene*)lbl_8061B8C0->GetScene(1);
+        cScene* first = gFirstGameLoop->GetScene(0);
+        cScene* second = gFirstGameLoop->GetScene(1);
         if (first)
             SkipPlayback(first->GetLayerPlayback(cScene::kMainLayer));
         if (second)

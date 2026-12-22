@@ -7,10 +7,10 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireai.h"
-#include "common/animation/animclientpool.h"
 #include "common/camera/presentationcamera.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptmanager.h"
+#include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
 
 extern "C" {
@@ -298,7 +298,7 @@ void cEndOfPlayState::Enter()
         fn_8015A5A4(mScene->mScriptManager);
     if (!mScene->GetLayerCamera(cSceneBase::kMainLayer)->Slot9() &&
         !mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive())
-        lbl_8061B8C0->mUnk2C = 4;
+        gFirstGameLoop->mBlankFrames = 4;
 }
 
 void cEndOfPlayState::Update()
@@ -416,7 +416,7 @@ void cEndOfGameState::Enter()
 void cEndOfGameState::Update()
 {
     if (!mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() &&
-        lbl_8061B8C0->mUnk20 != 2)
+        gFirstGameLoop->mExitCode != 2)
         fn_800AB9A8(lbl_80619D10, 1);
 }
 
