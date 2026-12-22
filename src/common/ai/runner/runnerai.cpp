@@ -67,7 +67,7 @@ void cRunnerAI::Unk802570E0() {
 
 // Updates the runner state and the current runners' movement.
 void cRunnerAI::UpdateRunners() {
-    mPrivate->Unk802649B4();
+    mPrivate->Update();
     mPrivate->Unk80265A80();
 }
 

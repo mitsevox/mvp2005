@@ -1047,7 +1047,11 @@ public:
     bool IsOut() { return mInt44 == 2; }
     bool GetFlag04_2() { return mFlag04_2; }
     int GetTargetBase() { return mTargetBase; }
+    // Whether the runner is bound for the base they already have.
+    bool IsStaying() { return mInt30 == mTargetBase; }
+    bool IsSafe() { return mSafeTime != 0.0f; }
     int GetInt40() { return mInt40; }
+    int GetInt30() { return mInt30; }
     void SetFlag04_1(int value) { mFlag04_1 = value; }
     void SetFlag04_3(int value) { mFlag04_3 = value; }
 
@@ -1158,6 +1162,8 @@ public:
 
     // The goal when it is of this kind, else 0.
     cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
+    cActionGoalUnk2* GetStand() { return mKind == 2 ? (cActionGoalUnk2*)mPayload : 0; }
+    cUserPickupBallGoal* GetPickup() { return mKind == 14 ? (cUserPickupBallGoal*)mPayload : 0; }
     cMovementGoal4* GetMovement4() { return mKind == 4 ? (cMovementGoal4*)mPayload : 0; }
     cActionGoal12* GetGoal12() { return mKind == 12 ? (cActionGoal12*)mPayload : 0; }
     cActionGoal13* GetPlayerMove() { return mKind == 13 ? (cActionGoal13*)mPayload : 0; }
