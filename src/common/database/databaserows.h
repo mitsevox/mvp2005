@@ -209,9 +209,17 @@ struct DatabaseCompactRow {
     virtual ~DatabaseCompactRow() {}
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     void Clear();
-    void SetExpiry(unsigned short expiry);
+    void SetExpiry(int expiry);
     unsigned short GetDay() const { return mTiming.mDay; }
     void SetReply() { mReply = 1; }
+    int GetKind() const { return mKind; }
+    unsigned int GetFirstWord() const { return mWords[0]; }
+    unsigned int GetSecondWord() const { return mWords[1]; }
+    unsigned int GetThirdWord() const { return mWords[2]; }
+    int GetCodeX() const { return mCodeX; }
+    int GetCodeY() const { return mCodeY; }
+    int GetCodeU() const { return mCodeU; }
+    int GetCodeV() const { return mCodeV; }
     // An injury takes both the X and Y codes, the low six bits first.
     int GetInjury() const
     {
@@ -247,13 +255,13 @@ struct DatabasePackedCodesRow : DatabaseCompactRow {
                            unsigned int thirdWord, signed char second, signed char third,
                            signed char fourth, signed char fifth, int timing);
     DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                           unsigned int thirdWord, unsigned int codes, unsigned int fourth,
-                           unsigned int fifth, int timing);
-    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                           unsigned int secondWordHigh, unsigned int thirdWord,
-                           unsigned int codes, unsigned int fourth, signed char fifth, int timing);
-    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                           unsigned int secondWordHigh, unsigned int thirdWord,
+                           unsigned int thirdWord, short codes, signed char fourth,
+                           signed char fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, short secondWord,
+                           short secondWordHigh, unsigned int thirdWord,
+                           short codes, signed char fourth, signed char fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, short secondWord,
+                           short secondWordHigh, unsigned int thirdWord,
                            signed char second, signed char third, signed char fourth,
                            signed char fifth, int timing);
     virtual ~DatabasePackedCodesRow();

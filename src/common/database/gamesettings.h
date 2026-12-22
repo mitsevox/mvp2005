@@ -108,7 +108,8 @@ public:
                                     //       cGameConditions::mLevel)
     int mSuspensions;               // 0x024 players can be suspended when it is 1, or 2 (as above)
     int mFieldingErrors;            // 0x028 fielders can misplay the ball
-    char mPad02C[0x24];
+    int mUnk2C;                     // 0x02C
+    char mPad030[0x20];
     int mUnk50;                     // 0x050 kept aside for the pitching minigame
     char mPad054[0x18];
     int mControllerSlots[2];        // 0x06C the controller that plays each team, or -1
@@ -128,7 +129,8 @@ public:
     int mScenarioRuns[2];           // 0x1B0 each side's score
     int mScenarioPlayers[kScenarioPlayerCount]; // 0x1B8 roster identifiers, by eScenarioPlayer
 
-    char mPad1D4[0x20];
+    int mUnk1D4;                    // 0x1D4
+    char mPad1D8[0x1C];
     int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
     char mPad1F8[0x34];
     int mGameMode;                  // 0x22C an eGameMode
@@ -151,6 +153,7 @@ extern "C" void fn_8007FDD4(cDatabaseTableManager* manager, int mode);
 extern "C" int fn_8007FDF8(cDatabaseTableManager* manager);
 
 class cSeasonCalendar;
+struct cSeasonAwards;
 
 // The points one team's owner has been awarded in the season. In progress.
 struct cSeasonTeamPoints {
@@ -192,7 +195,9 @@ public:
 
     char mPad24[4];
     cSeasonCalendar* mCalendar; // 0x28
-    char mPad2C[0x38];
+    char mPad2C[0x30];
+    cSeasonAwards* mAwards;     // 0x5C
+    char mPad60[4];
     cSeasonPoints* mPoints;     // 0x64
 
 private:

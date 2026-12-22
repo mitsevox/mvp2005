@@ -9,6 +9,10 @@
 
 #include "common/geomlib/geomfile.h"
 
+// The library the game uses, and the services it calls through.
+GeomLib* gGeomLib = 0;
+GeomLibHost* gGeomLibHost = 0;
+
 // The first library built is the one everything uses.
 GeomLib::GeomLib() {
     if (gGeomLib == 0)
@@ -293,7 +297,7 @@ Geom* GeomLib::LoadShape(GeomFileHeader* file, char* shape, bool canTransform) {
         GEOM_ASSERT(false);
         break;
     }
-    geom->mUserValue = (int)name;
+    geom->mName = name;
     geom->mUserTag = tag;
     geom->mMaterial = (GeomMaterial*)material;
     geom->Transform(&gIdentityMatrix, true);
