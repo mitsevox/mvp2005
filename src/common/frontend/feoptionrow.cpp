@@ -58,7 +58,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_0C:
         return settings->mUnk138;
     case OPTION_0D:
-        return settings->mUnk13C;
+        return settings->mReplaySetting;
     case OPTION_0E:
         return settings->mUnk140;
     case OPTION_0F:
@@ -220,7 +220,7 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mUnk138 = value;
         break;
     case OPTION_0D:
-        settings->mUnk13C = value;
+        settings->mReplaySetting = value;
         break;
     case OPTION_0E:
         settings->mUnk140 = value;

@@ -312,6 +312,7 @@ public:
     void UpdateAim(int controller, COORD2* aim, const COORD2* previous);
 };
 
+class cStadium;
 class cStadiumScoreboard;
 class cSceneReplay;
 class cScriptManager;
@@ -398,7 +399,8 @@ public:
     cSceneParticles* mParticles; // 0x738 starts the ballpark's particle effects
     char mPad73C[8];             // 0x73C layout unknown
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
-    char mPad748[0x38];          // 0x748 layout unknown
+    int mUnk748;                 // 0x748 in a mini-game, which of the two players' scenes it is
+    char mPad74C[0x34];          // 0x74C layout unknown
     // Unknown use: six flags cleared by Reset.
     int mUnk780;                 // 0x780
     int mUnk784;                 // 0x784

@@ -34,15 +34,15 @@ void cScriptInput::ClientSlot5()
     int playing = mScene->GetLayerPlayback(cScene::kMainLayer)->GetPlaybackActive();
     if (allowed && playing) {
         bool skip = IsSkipRequested();
-        ScriptSide side = GetManagerRequest();
-        if (skip || side != SCRIPTSIDE_NONE) {
+        TeamSide side = GetManagerRequest();
+        if (skip || side != NUM_TEAM_SIDES) {
             AdvanceControllerSamplesWithoutInput();
             SkipScripts();
         }
         if (skip && mScene->GetLayerPlayback(cScene::kMainLayer)->GetPlaybackActive() &&
             !mScene->GetLayerPlayback(cScene::kMainLayer)->mQueue.HasLists())
             fn_8031C6C0(fn_8031C6A8(), 1, 12, 0);
-        if (side != SCRIPTSIDE_NONE)
+        if (side != NUM_TEAM_SIDES)
             mScene->mUnk700->StartArgument(side, 0);
     }
 }
@@ -86,20 +86,21 @@ bool cScriptInput::IsSkipRequested()
     return skip;
 }
 
-// Finds the side whose player sends the manager out during a replay.
-ScriptSide cScriptInput::GetManagerRequest()
+// Finds the side whose player sends the manager out during a replay, or NUM_TEAM_SIDES when neither
+// does.
+TeamSide cScriptInput::GetManagerRequest()
 {
     if (mScene->GetLayer(cScene::kMainLayer)->mReplay) {
         int controllers[2];
-        controllers[SCRIPTSIDE_HOME] = mScene->GetControllerSlot(1);
-        controllers[SCRIPTSIDE_AWAY] = mScene->GetControllerSlot(0);
-        for (ScriptSide side = SCRIPTSIDE_AWAY; side < SCRIPTSIDE_NONE; ++side) {
+        controllers[TEAM_AWAY] = mScene->GetControllerSlot(1);
+        controllers[TEAM_HOME] = mScene->GetControllerSlot(0);
+        for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
             if (mScene->mUnk700->CanArgue(side) && controllers[side] != -1 &&
                 IsControllerControlActive(controllers[side], CONTROL_ARGUE))
                 return side;
         }
     }
-    return SCRIPTSIDE_NONE;
+    return NUM_TEAM_SIDES;
 }
 
 // Skips what is on the main view and on its inset. Two scenes that play together are skipped

@@ -131,9 +131,9 @@ public:
     int mUnk130;                    // 0x130
     int mUnk134;                    // 0x134
     int mUnk138;                    // 0x138
-    int mUnk13C;                    // 0x13C
+    int mReplaySetting;             // 0x13C how often plays are replayed, 0 for never
     int mUnk140;                    // 0x140
-    int mUnk144;                    // 0x144
+    int mUnk144;                    // 0x144 1 turns off the replay of a missed swing
     int mUnk148;                    // 0x148
     int mUnk14C;                    // 0x14C
     int mUnk150;                    // 0x150

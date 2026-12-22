@@ -66,6 +66,8 @@ public:
     void RemoveReferencePlayer(int side, cPlayer* reference);
     void RemoveBullpenReference(cPlayer* pitcher, cPlayer* leaving);
 
+    int GetPitchEventCount() const { return mPitchEventCount; }
+
 private:
     int ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* incoming, int eventDetail);
     int ApplySelectedSubstitution(cPlayer* outgoing, cPlayer* incoming);

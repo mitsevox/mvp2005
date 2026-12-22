@@ -44,11 +44,10 @@ static inline int abs(int x)
     return x < 0 ? -x : x;
 }
 #else
-static inline int abs(int x)
-{
-    int mask = x >> 31;
-    return (x + mask) ^ mask;
-}
+#ifdef __cplusplus
+extern "C"
+#endif
+int abs(int x);
 #endif
 
 #endif

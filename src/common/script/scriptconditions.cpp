@@ -1,9 +1,9 @@
 #include "scriptconditions.h"
 #include "common/ai/physics/ball.h"
 #include "common/animation/chooser.h"
+#include "common/script/scriptstatics.h"
 #include <stdio.h>
 
-extern unsigned int lbl_8068B7D4;
 extern int lbl_80621528;
 extern int lbl_8062152C;
 extern const char* lbl_8061BD80;
@@ -223,7 +223,7 @@ cTunables* cGeneralScriptConditional::Create()
 }
 
 // Starts with every subroutine choice disabled.
-cGosubRandom::cGosubRandom() : cScriptCommand(lbl_8068B7D4)
+cGosubRandom::cGosubRandom() : cScriptCommand(gGosubRandomType)
 {
 }
 
@@ -258,7 +258,7 @@ const char* cGosubRandom::GetName()
 // Uses the type hash prepared by the script registry.
 unsigned int cGosubRandom::GetTypeId()
 {
-    return lbl_8068B7D4;
+    return gGosubRandomType;
 }
 
 // Allocates a random subroutine command on the game heap.

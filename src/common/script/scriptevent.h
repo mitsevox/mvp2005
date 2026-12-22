@@ -9,6 +9,7 @@ class cPresentationView;
 // Tells the listeners which script is starting, why, and on which view.
 class cScriptStartEvent : public cGameEvent {
 public:
+    cScriptStartEvent() : cGameEvent(SCRIPTEVENT_SCRIPTSTART) {}
     cScriptStartEvent(int reason, cPresentationView* view, int team, ScriptId scriptId)
         : cGameEvent(SCRIPTEVENT_SCRIPTSTART)
     {
@@ -18,6 +19,10 @@ public:
         mScriptId = scriptId;
     }
     virtual ~cScriptStartEvent() {}
+
+    void SetReason(int reason) { mReason = reason; }
+    void SetView(cPresentationView* view) { mView = view; }
+    void SetTeam(int team) { mTeam = team; }
 
     int mReason;                    // 0x08
     cPresentationView* mView;       // 0x0C
