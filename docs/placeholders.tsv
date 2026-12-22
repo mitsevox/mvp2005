@@ -334,7 +334,6 @@ symbol	Unk80047218__Fi	0x80047218
 symbol	Unk800473D4__Fi	0x800473D4
 symbol	Unk8005C250__12StreamPlayeri	0x8005C250
 symbol	Unk8006A1F4__8cBackend	0x8006A1F4
-symbol	Unk8006C038__8cBackendi	0x8006C038
 symbol	Unk8006F918__15cGameConditionsi	0x8006F918
 symbol	GetUnk44__15cGameConditionsPi	0x8006F9EC
 symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
@@ -375,9 +374,6 @@ symbol	Unk3C0__12cFEGridGroup	0x800CEBB8
 symbol	Unk0A8__8cFEGroupf	0x800CF378
 symbol	Unk0D0__7cFERecti	0x800D0C84
 symbol	Unk0B8__7cFETexti	0x800D4578
-symbol	GetUnk02C__7cFEDemoP13cGameSettings	0x800DA12C
-symbol	PickRandomUnk02C__7cFEDemoP13cGameSettings	0x800DA134
-symbol	PickUnk02C__7cFEDemoP13cGameSettings	0x800DA16C
 symbol	Unk2C8__10cFEOverlayb	0x800EC2B0
 symbol	Unk270__9cFEScreen	0x800ECFC0
 symbol	Unk0B8__9cFEScreeni	0x800ED144

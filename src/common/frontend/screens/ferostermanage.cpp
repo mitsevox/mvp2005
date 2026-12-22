@@ -7,9 +7,6 @@
 
 #include <string.h>
 
-// Loads the clubs and players of the disc again.
-extern "C" void fn_8007295C(cDatabaseTableManager* manager);
-
 // Has the computer set the rosters of an organization.
 extern "C" void fn_8055EAFC(unsigned int organization);
 
@@ -70,7 +67,7 @@ void cFERosterManage::OnResetAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        fn_8007295C(lbl_8061930C);
+        lbl_8061930C->LoadRosters();
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
         popup->SkipSound();
         popup->Set(owner, OnResetClosed, MayNotLeave, 14178, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
@@ -98,7 +95,7 @@ void cFERosterManage::OnAutoRosterAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        if (!fn_80075948(lbl_8061930C, screen->mUnk19C))
+        if (!lbl_8061930C->GetOrganization(screen->mUnk19C))
             fn_8055F5A0(screen->mUnk19C);
         else
             fn_8055EAFC(screen->mUnk19C);

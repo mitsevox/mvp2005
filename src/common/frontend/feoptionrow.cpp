@@ -68,7 +68,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_FIELDING_ERRORS:
         return settings->mFieldingErrors;
     case OPTION_14:
-        return settings->mUnk2C;
+        return settings->mDesignatedHitterRule;
     case OPTION_15:
         return settings->mUnk1D4;
     case OPTION_16:
@@ -76,7 +76,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_17:
         return settings->mUnk1DC;
     case OPTION_18:
-        return settings->mUnk1E0;
+        return settings->mUsesBudget;
     case OPTION_19:
         return settings->mBudgetDifficulty;
     case OPTION_1A:
@@ -90,7 +90,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_1E:
         return settings->mUnk1EC;
     case OPTION_1F:
-        return settings->mUnk1F0;
+        return settings->mPlayersTire;
     case OPTION_RATING_BOOST:
         return settings->mUseRatingBoost;
     case OPTION_21:
@@ -236,7 +236,7 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mFieldingErrors = value;
         break;
     case OPTION_14:
-        settings->mUnk2C = value;
+        settings->mDesignatedHitterRule = value;
         break;
     case OPTION_15:
         settings->mUnk1D4 = value;
@@ -248,7 +248,7 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mUnk1DC = value;
         break;
     case OPTION_18:
-        settings->mUnk1E0 = value;
+        settings->mUsesBudget = value;
         break;
     case OPTION_19:
         settings->mBudgetDifficulty = value;
@@ -269,7 +269,7 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mUnk1EC = value;
         break;
     case OPTION_1F:
-        settings->mUnk1F0 = value;
+        settings->mPlayersTire = value;
         break;
     case OPTION_RATING_BOOST:
         settings->mUseRatingBoost = value;
@@ -864,7 +864,7 @@ void cFEPlayerRow::OnSpin(int direction) {
         do {
             index = (index + step + count) % count;
             int playerID = team->mPlayers.mEntries[(unsigned char)index].mPlayerID;
-            if (fn_8007A270(lbl_8061930C, playerID)) {
+            if (lbl_8061930C->IsPitcher(playerID)) {
                 mPlayerID = playerID;
                 team->SetPitcher(playerID);
                 break;

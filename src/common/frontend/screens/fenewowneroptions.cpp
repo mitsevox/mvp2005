@@ -7,8 +7,6 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/febackimage.h"
 
-// Loads the clubs and players of the disc again.
-extern "C" void fn_8007295C(cDatabaseTableManager* manager);
 // Starts the season with the choices made in the menus.
 extern "C" void fn_800E49DC();
 
@@ -64,7 +62,7 @@ void cFENewOwnerOptions::OnExited() {
 // The player can have the clubs and players of the disc back.
 void cFENewOwnerOptions::DoWork() {
     if (FindRow(OPTION_4D)->GetValue() == 1 && !mWorkDone) {
-        fn_8007295C(lbl_8061930C);
+        lbl_8061930C->LoadRosters();
         mWorkDone = true;
     }
 }
