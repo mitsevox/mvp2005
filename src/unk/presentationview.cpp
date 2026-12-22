@@ -9,6 +9,7 @@
 #include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/presentationcamera.h"
+#include "common/deleteandclear.h"
 #include "common/script/scriptcommandcontext.h"
 #include "unk/native_render_api.h"
 
@@ -55,7 +56,7 @@ cPresentationView::cPresentationView(cTPScene* scene, const char* viewport, int 
         mViewPort->SetOrthographicScreenSpace(1.0f, 200.0f);
     mClearFlags = EAGL::CLEAR_CURRENT | EAGL::CLEAR_Z | EAGL::CLEAR_STENCIL;
     mVisible = 1;
-    mUnk58 = 0;
+    mClientsOnly = 0;
 }
 
 // Only a view of the screen owns the renderer's viewport.
@@ -72,7 +73,7 @@ void cPresentationView::Reset()
 {
     mTime = 0.0f;
     mRate = 1.0f / 60.0f;
-    mUnk58 = 0;
+    mClientsOnly = 0;
     if (mPlayback)
         mPlayback->Reset();
 }
@@ -208,7 +209,7 @@ void cPresentationView::GetViewportEdges(float* left, float* top, float* right, 
     float height;
     int targetWidth;
     if (mKind == kScreenView) {
-        targetWidth = cRenderManager::Get()->GetTargetWidth();
+        targetWidth = renderManager->GetTargetWidth();
         if (!mNextViewport) {
             x = mViewport->mX;
             y = mViewport->mY;
@@ -287,7 +288,7 @@ float cPresentationView::GetFarPlane()
     return 250000.0f;
 }
 
-// The lens is a tenth longer than the camera says, except in the ballpark preview.
+// The lens is a tenth narrower than the camera says, except where a player is created.
 void cPresentationView::SetUpPerspective()
 {
     float aspect = UseLetterbox();
@@ -403,18 +404,8 @@ void cPresentationView::SetBackgroundColour(unsigned int colour)
         mViewPort->SetBackgroundColour(colour);
 }
 
-// A point with the fourth number that a 4x4 matrix needs.
-static inline COORD4 MakePoint(const COORD3& point, float w)
-{
-    COORD4 result;
-    result.x = point.x;
-    result.y = point.y;
-    result.z = point.z;
-    result.w = w;
-    return result;
-}
-
-// Works for any point that is not level with the camera. The depth is left between 0 and 1.
+// Works for any point that is not level with the camera. The depth goes from -1 at the near plane
+// to 0 at the far one.
 COORD3 cPresentationView::ProjectToScreen(const COORD3& point)
 {
     float nearPlane = 48.0f;
@@ -440,11 +431,11 @@ COORD3 cPresentationView::ProjectToScreen(const COORD3& point)
     return result;
 }
 
-// Adds a value to the view's list.
-void cPresentationView::Unk8031F080(int value)
+// The list has room for 20, and nothing here checks it.
+void cPresentationView::AddClient(cAnimClient* client)
 {
-    mUnk64[mUnk5C] = value;
-    ++mUnk5C;
+    mClients[mClientCount] = client;
+    ++mClientCount;
 }
 
 // Copies the place of the camera.

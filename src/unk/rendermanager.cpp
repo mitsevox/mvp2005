@@ -630,7 +630,7 @@ void cRenderManager::DeleteViewPort(EAGL::ViewPort* viewPort)
     mpTargets->mpContext->DeleteViewPort(viewPort);
 }
 
-// The copy is 256 pixels wide and high.
+// Asks for a texture of 256 by 256 pixels, and gets none: PrepareBackBufferCopy always returns 0.
 void cRenderManager::TakeBackBufferCopy()
 {
     ReleaseBackBufferCopy();

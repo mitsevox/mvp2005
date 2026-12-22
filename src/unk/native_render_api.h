@@ -76,7 +76,8 @@ struct RenderDeviceTargets
     int GetTextureHeight(int index) const { return mTextureTargets[index].mHeight; }
 };
 
-// The copy of the picture that the cross fade shows. The class and its one named function are EA's.
+// A copy of the picture for the cross fade. This build only frees it and never makes it. The class
+// and its one named function are EA's.
 class BackBufferCopy {
 public:
     static int Release();
@@ -281,7 +282,7 @@ public:
     cDepthOfField& GetDepthOfField() { return mDepthOfField; }
     cRenderClientPool* GetClientPool() { return mClientPool; }
     EAGL::TAR* GetBackBufferCopy() const { return mBackBufferCopy; }
-    // Copy the picture so far into a texture, and free the copy.
+    // Ask for a texture with a copy of the picture so far, and free it. This build never makes one.
     void TakeBackBufferCopy();
     void ReleaseBackBufferCopy();
 
@@ -344,7 +345,7 @@ public:
     cDepthOfField mDepthOfField; // 0x40
 
 private:
-    EAGL::TAR* mBackBufferCopy; // 0x58 a copy of the picture so far, for effects that bend it
+    EAGL::TAR* mBackBufferCopy; // 0x58 meant for a copy of the picture so far; always 0
     EAGL::DrawGouraud* mUnk5C;  // 0x5C made at start-up, nothing draws with it
     int mDepthWrites; // 0x60 whether what is drawn is written to the depth buffer
     int mUnk64;

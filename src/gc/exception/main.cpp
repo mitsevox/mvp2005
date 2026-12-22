@@ -11,6 +11,7 @@
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/deleteandclear.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/feoptionrow.h"
 #include "common/frontend/fepictureloader.h"
@@ -183,13 +184,6 @@ extern int lbl_8061D45C;
 extern const char* lbl_80620150;
 extern cAssetManager* lbl_80624278;
 extern cGameLoop* lbl_80624270;
-
-// Deletes an object that may not have been made, and forgets it.
-#define DELETE_AND_CLEAR(object) \
-    if (object) { \
-        delete object; \
-        object = 0; \
-    }
 
 // The processor's clock, which is as good as random by the time a player has pressed a button.
 inline unsigned int GetRandomSeed()

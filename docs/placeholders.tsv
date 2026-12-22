@@ -793,7 +793,6 @@ symbol	Slot2__11Unk803193CC	0x8031945C
 symbol	ClientSlot5__23cPresentationTransition	0x8031C714
 symbol	ClientSlot5__14cPictureCopier	0x8031CE10
 symbol	Slot8__9cViewport	0x8031DBAC
-symbol	Unk8031F080__17cPresentationViewi	0x8031F080
 symbol	Slot1__14cRenderManager	0x803239C4
 symbol	Slot2__14cRenderManager	0x803239E8
 symbol	Slot3__14cRenderManager	0x80323A0C

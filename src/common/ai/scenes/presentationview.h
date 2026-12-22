@@ -8,6 +8,7 @@
 
 #include "eagl/viewport.h"
 
+class cAnimClient;
 class cCameraView;
 class cPresentationCamera;
 class cTPScene;
@@ -68,7 +69,8 @@ public:
     // Where a point of the ballpark is on the layer, as a fraction of its width and height.
     COORD3 ProjectToScreen(const COORD3& point);
     void GetCameraPosition(COORD3* position);
-    void Unk8031F080(int value);
+    // Adds an object to the ones that the layer draws while it draws only those.
+    void AddClient(cAnimClient* client);
 
     // The layer's time in seconds. A layer that is not a replay follows the layer it is linked to.
     const float GetTime()
@@ -113,7 +115,7 @@ public:
     cCameraView* mCameraView;      // 0x0C where the layer is seen from
     cViewport* mViewport;          // 0x10 the record of the part of the screen the layer draws to
     char mPad14[4];                // 0x14 layout unknown
-    float mUnk18;                  // 0x18
+    float mUnk18;                  // 0x18 unknown use: the constructor sets it to 0
     cTPScene* mScene;              // 0x1C the scene the layer shows
     int mMoved;                    // 0x20 the two places after this replace the viewport's
     float mMovedX;                 // 0x24
@@ -129,10 +131,10 @@ public:
     float mTime;                   // 0x4C seconds
     float mRate;                   // 0x50 seconds the clock moves each frame
     int mKind;                     // 0x54 the constructor's third argument
-    int mUnk58;                    // 0x58
-    int mUnk5C;                    // 0x5C how many of the values after this are used
+    int mClientsOnly;              // 0x58 only the objects of the list below are drawn
+    int mClientCount;              // 0x5C
     char mPad60[4];                // 0x60 layout unknown
-    int mUnk64[20];                // 0x64
+    cAnimClient* mClients[20];     // 0x64
 };
 
 #endif

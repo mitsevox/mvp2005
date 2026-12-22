@@ -1,5 +1,6 @@
-// screeneffects.cpp: the fades from one picture to the next, and the copy of the picture that the
-// cross fade needs. See screeneffects.h. Built inside unk_80303AC4.cpp; the file name is ours.
+// screeneffects.cpp: the fades from one picture to the next, and the request for a copy of the
+// picture that the cross fade needs. See screeneffects.h. Built inside unk_80303AC4.cpp; the file
+// name is ours.
 #include "unk/screeneffects.h"
 
 #include "common/assetmanager/assetmanager.h"
@@ -29,11 +30,11 @@ void cPresentationTransition::Stop()
     mKind = ttNone;
 }
 
-// A cross fade asks for a copy of the picture that is on the screen.
+// A cross fade asks for a copy of the picture that is on the screen. This build never makes one.
 void cPresentationTransition::Start(int kind, int length, int replace)
 {
     if (mKind == ttNone || replace) {
-        mKind = kind;
+        mKind = (eTransition)kind;
         mLength = length;
         mStartTick = lbl_8061E9F4;
         if (kind == ttCrossFade)
@@ -52,7 +53,7 @@ void cPresentationTransition::ClientSlot5()
 
 // Draws the old picture, or white or black, over the whole screen, more or less transparent. The
 // last two kinds cover the screen in the first half and clear it in the second. Nothing is drawn
-// while the game is paused.
+// while the game is paused, and nothing for a cross fade, as there is never a copy of the picture.
 void cPresentationTransition::Update()
 {
     if (gFirstGameLoop && gFirstGameLoop->IsPaused())
@@ -234,7 +235,7 @@ void cPictureCopier::ClientSlot5()
 {
 }
 
-// Copies the picture once for each request.
+// Asks once for each request. No copy is made in this build (see PrepareBackBufferCopy).
 void cPictureCopier::Update()
 {
     if (mRequested) {
@@ -243,7 +244,7 @@ void cPictureCopier::Update()
     }
 }
 
-// The copy is made when the picture that is being drawn is finished.
+// Update passes it on.
 void cPictureCopier::Request()
 {
     mRequested = 1;

@@ -21,7 +21,7 @@ enum eTransition {
 };
 
 // A fade from one picture to the next: the last picture fades out over the new one, or white or
-// black covers the change.
+// black covers the change. In progress.
 class cPresentationTransition : public cAnimClient {
 public:
     cPresentationTransition();
@@ -48,13 +48,14 @@ private:
 
     int mStartTick; // 0x24
     int mLength;    // 0x28 in frames
-    int mKind;      // 0x2C which transition is running
-    char mPad30[0x60]; // Never read.
+    eTransition mKind; // 0x2C which transition is running
+    char mPad30[0x60]; // 0x30 layout unknown
 };
 
 extern cPresentationTransition* lbl_8062013C;
 
-// Copies the finished picture into a texture when it is asked to, for the cross fade.
+// Asks the render manager for a copy of the finished picture, for the cross fade. The render
+// manager never makes one in this build.
 class cPictureCopier : public cAnimClient {
 public:
     cPictureCopier();
@@ -64,7 +65,7 @@ public:
 
     static cPictureCopier* Get();
 
-    // The next picture is copied.
+    // Asks for a copy of the next picture.
     void Request();
 
 private:

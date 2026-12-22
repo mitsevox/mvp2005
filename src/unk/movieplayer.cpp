@@ -2,6 +2,7 @@
 // unk_80303AC4.cpp; the file name is ours.
 #include "unk/movieplayer.h"
 
+#include "common/deleteandclear.h"
 #include "eagl/rendercontext.h"
 #include "rcmp/hwvideodisplaylist.h"
 #include "realcore/realmem.h"
@@ -9,12 +10,6 @@
 #include "unk/native_render_api.h"
 
 #include <string.h>
-
-#define DELETE_AND_CLEAR(pointer) \
-    if (pointer) { \
-        delete pointer; \
-        pointer = 0; \
-    }
 
 extern "C" void* MEM_allocalign(const char* name, int size, int alignment, int offset,
                                 int memoryClass);

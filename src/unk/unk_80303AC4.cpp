@@ -56,7 +56,8 @@ extern "C" void EndBackBufferCopy()
     lbl_8061F96C = 0;
 }
 
-// Releases a prior copy before starting a new session and returning the archive slot.
+// Releases a prior copy and starts a new session. Nothing makes the texture, so it returns 0, and
+// the size that is asked for is not used.
 extern "C" EAGL::TAR* PrepareBackBufferCopy(int, int, int)
 {
     if (lbl_8061F970)
