@@ -5,9 +5,9 @@
 extern "C" {
 int fn_80386110(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
                 unsigned int event, float* time, int flags);
-void fn_80386188(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
-                 unsigned int event, float* time, int count, int* nodes, COORD3* positions,
-                 COORD3* angles, int, int);
+int fn_80386188(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
+                unsigned int event, float* time, int count, int* nodes, COORD3* positions,
+                COORD3* angles, int, int);
 }
 
 extern unsigned int lbl_806242B4;
