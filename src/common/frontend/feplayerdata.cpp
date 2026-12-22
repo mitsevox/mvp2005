@@ -22,7 +22,8 @@ static int sSeasonStarted;
 
 // Shows the score by innings of the game that is on: a line for each club, with its runs, hits and
 // errors at the end. After the ninth inning the last nine are shown. The half inning being played
-// stays empty until it is over, but for the home team's "X" when it wins without batting.
+// stays empty until it is over, unless userAtBat or userInField is set. A home team that wins
+// without batting gets an "X".
 void ShowLineScore(cBackend* game, int over, cFEGridGroup* grid, int userAtBat, int userInField)
 {
     struct cLine {
@@ -294,7 +295,7 @@ int GetHomeInnings(unsigned int game, int array)
     return innings;
 }
 
-// Starts the season of 162 games that manager mode and online games are played in.
+// Starts the season of 162 games that manager mode is played in.
 void StartSeason()
 {
     if (sSeasonStarted) {
@@ -307,7 +308,8 @@ void StartSeason()
     sSeasonStarted = 1;
 }
 
-// Makes a game between two clubs the next one of the season, with the user's as the only manager.
+// Makes two games between two clubs the only ones of the season, with the user's as the only
+// manager.
 void SetUpGame(unsigned int homeTeam, unsigned int awayTeam, int homeController, int awayController)
 {
     cDatabaseTableManager* database = lbl_8061930C;

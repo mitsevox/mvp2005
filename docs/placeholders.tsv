@@ -62,9 +62,11 @@ class	cUnk80649D70	src/common/ai/general/aimanager.h
 class	cUnkPrices	src/common/database/owneritems.h
 declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
 declared	Commentary::HasUnk74	src/unk/audio.h
-declared	DatabaseStandings::Unk08	src/unk/unk_8052A208.cpp
-declared	DatabaseStandings::Unk10	src/unk/unk_8052A208.cpp
-declared	DatabaseStandings::Unk18	src/unk/unk_8052A208.cpp
+declared	DatabaseStandings::Unk08	src/common/database/teamrecords.h
+declared	DatabaseStandings::Unk10	src/common/database/teamrecords.h
+declared	DatabaseStandings::Unk18	src/common/database/teamrecords.h
+declared	DatabaseStandings::Unk30	src/common/database/teamrecords.h
+declared	DatabaseStandings::Unk38	src/common/database/teamrecords.h
 declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GCInterface::UpdateTaskUnk8	src/realmemcard/gc_interface.h
@@ -786,6 +788,8 @@ symbol	Unk18__22GeomIntersectionRecord	0x8035F618
 symbol	Unk70__19cStadiumUpgradeBase	0x80361708
 symbol	Unk78__19cStadiumUpgradeBase	0x80361710
 symbol	Unk88__19cStadiumUpgradeBase	0x8036171C
+symbol	Unk30__t13cPickListBase1Zf	0x80362584
+symbol	Unk38__t13cPickListBase1Zf	0x803625DC
 symbol	AssetSlot11__11cAnimRecord	0x80362E80
 symbol	AssetSlot13__11cAnimRecord	0x80362E88
 symbol	AssetSlot14__11cAnimRecord	0x80362E90

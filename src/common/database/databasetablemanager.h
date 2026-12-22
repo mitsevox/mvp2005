@@ -9,6 +9,7 @@ class cOwnerFinances;
 class cOwnerStadium;
 union DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
+class cTeamRivals;
 class cHashTable;
 class cGameSettings;
 struct DatabaseStoredRow;
@@ -661,6 +662,8 @@ public:
     DatabaseEmailInbox* GetEmailInbox() { return mEmailInbox; }
     cOwnerFinances* GetOwnerFinances() { return mOwnerFinances; }
     cOwnerStadium* GetOwnerStadium() { return mOwnerStadium; }
+    DatabasePairedRowArray* GetPairedRows(int array) { return mPairedRows[array]; }
+    cTeamRivals* GetTeamRivals() { return mTeamRivals; }
 
 private:
     unsigned int CountTable0Rows() const;
@@ -694,7 +697,7 @@ private:
     DatabaseIndexedRowStore* mIndexedRows; // 0x58
     cDatabaseIndex* mLookupPairIndexes[2];
     cDatabaseIndex* mLookupTailIndex; // 0x64
-    char mUnknown068[4]; // Unresolved word before the first counted table.
+    cTeamRivals* mTeamRivals; // 0x68
     DatabaseTable0PrimaryDescriptor mTable0; // 0x6C
     DatabaseTable0PrimaryDescriptor mManagerTable; // 0x8C
     DatabaseTable0SecondaryDescriptor mTable0Storage; // 0xAC
@@ -717,6 +720,8 @@ private:
 
 public:
     int mUnk1F0; // 0x1F0 unknown use: 1 while a club's players are copied for a game
+    float mSalaryBase; // 0x1F4 a salary is this plus the stored byte times the step
+    float mSalaryStep; // 0x1F8
 };
 
 // In progress. Owns the auxiliary indexes and their key table.
@@ -797,7 +802,7 @@ int fn_80075094(const cDatabaseTableManager* manager, int field, int playerID, i
 int fn_8007AE84(const cDatabaseTableManager* manager, int field, int row, int value);
 int fn_8007AE38(const cDatabaseTableManager* manager, int field, int row, int value);
 
-// The same three for a player who is given by key: a general rating, the player's face, and a
+// For a player who is given by key: the general rating, how fresh he is (PLAYER_FRESHNESS), and the
 // rating that depends on the opponent's hand.
 int fn_8007AD34(const cDatabaseTableManager* manager, int field, unsigned int key, int value);
 int fn_8007A984(const cDatabaseTableManager* manager, unsigned int key);

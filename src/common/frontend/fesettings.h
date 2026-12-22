@@ -8,6 +8,9 @@
 #include "common/database/picklist.h"
 #include "common/frontend/festamps.h"
 
+// The database's team codes.
+extern const char* sTeamNames[];
+
 // A day of the calendar.
 struct cFEDate {
     cFEDate() : mMonth(0), mDay(0), mYear(0) {}

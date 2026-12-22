@@ -2,6 +2,7 @@
 #define COMMON_DATABASE_DATABASEEMAILKINDS_H
 
 #include "common/database/databaseemail.h"
+#include "common/database/seasoncalendar.h"
 
 class cInGameTeam;
 
@@ -39,21 +40,6 @@ enum DatabaseEmailEvent {
     kEmailEventTwentieth,
     kEmailEventMonthEnd
 };
-
-// The four levels of an organization. Counting stops one past the last.
-enum DatabaseTeamLevel {
-    kTeamLevelMajor,
-    kTeamLevelAAA,
-    kTeamLevelAA,
-    kTeamLevelA,
-    kTeamLevelCount
-};
-
-inline DatabaseTeamLevel& operator++(DatabaseTeamLevel& level)
-{
-    level = level > kTeamLevelA ? level : (DatabaseTeamLevel)(level + 1);
-    return level;
-}
 
 // In progress. Four ratings for every team of a level.
 struct DatabaseTeamRatings {

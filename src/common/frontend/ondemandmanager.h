@@ -15,8 +15,8 @@ struct HANDLE_def;
 // up when it has arrived. A request for which there is no room waits in a queue.
 class cOnDemandManager {
 public:
-    // What a picture is. Each type has an archive of its own, the co-op types being pictures of the
-    // unlockable rewards and the ballpark types those of owner mode.
+    // What a picture is. Each type has an archive of its own. The reward types are pictures of what
+    // can be unlocked, the ballpark types those of owner mode.
     enum eType {
         TYPE_NONE,
         TYPE_FACE,

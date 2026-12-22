@@ -18,7 +18,7 @@ enum eFEPersonTable {
     FEPERSON_TABLE_4
 };
 
-// The side of a player who is in neither club of the game that is on.
+// What FindPlayerTeam gives for a player's side when no game is on.
 enum {
     NO_TEAM_SIDE = 5
 };
@@ -43,7 +43,7 @@ void ShowLineScore(cBackend* game, int over, cFEGridGroup* grid, int userAtBat, 
 void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int array, int style);
 int GetHomeInnings(unsigned int game, int array);
 
-// The season that manager mode and online games are played in.
+// The season that manager mode is played in.
 void StartSeason();
 void SetUpGame(unsigned int homeTeam, unsigned int awayTeam, int homeController,
                int awayController);
@@ -82,7 +82,8 @@ float GetPlayerOverallValue(int inGame, unsigned int player);
 // The same for somebody in one of the database's tables of people (eFEPersonTable).
 int GetPersonAttribute(cInGameTeam* teams, int attribute, int side, int table, unsigned int key);
 
-// The two clubs of the game that is on, or 0, and which of them a player is in, or NO_TEAM_SIDE.
+// The two clubs of the game that is on and which of them a player is in. With no game on, 0 and
+// NO_TEAM_SIDE.
 void FindPlayerTeam(cInGameTeam** teams, int* side, unsigned int player);
 
 #endif

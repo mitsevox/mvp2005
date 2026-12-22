@@ -1322,7 +1322,7 @@ bool cOnDemandManager::FileExists(int type, const char* name)
 }
 
 // Shows a picture in a shape: one that is already there, one from the disc, or later when a file
-// becomes free. A face that the disc does not have is shown as "0000", the outline of a head.
+// becomes free. A face that the disc does not have is replaced by the one named "0000".
 void cOnDemandManager::Load(int type, const char* name, cFEShape* shape, float fadeSpeed,
                             bool async)
 {

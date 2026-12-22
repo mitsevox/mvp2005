@@ -1302,8 +1302,8 @@ void ShowBatterRatings(cFEGroup* group, unsigned int player, int hands, int show
     }
 }
 
-// Shows a pitcher's pitches, how much he has left to throw with, and his face. In a season that is
-// beside the most he can have.
+// Shows a pitcher's pitches, his stamina and his face. In a game, in manager mode and in a
+// franchise what he has left of it stands before the stamina, unless hideMostStamina is set.
 void ShowPitcherRatings(cFEGroup* group, unsigned int player, int showFace, int hideMostStamina)
 {
     char number[16];
@@ -1314,12 +1314,12 @@ void ShowPitcherRatings(cFEGroup* group, unsigned int player, int showFace, int 
     ShowPitches(grid, player, 0);
     int stamina = GetPitcherAttribute(teams, PITCHER_ENERGY, side, player);
     int mostStamina = GetPitcherAttribute(teams, PITCHER_STAMINA, side, player);
-    int isSeason;
+    int hasEnergy;
     if (cFEManager::Get()->GetInGame() || cFESettings::Get()->IsManagerMode())
-        isSeason = 1;
+        hasEnergy = 1;
     else
-        isSeason = cFESettings::Get()->IsFranchise();
-    if (isSeason && !hideMostStamina)
+        hasEnergy = cFESettings::Get()->IsFranchise();
+    if (hasEnergy && !hideMostStamina)
         sprintf(number, "%d/%d", MIN(stamina, 99), MIN(mostStamina, 99));
     else
         sprintf(number, "%d", MIN(mostStamina, 99));
@@ -1750,13 +1750,14 @@ void ReleaseLogos()
     lbl_8061E978->ClearArchiveCache();
 }
 
-// Makes room for a game that is started from the menus.
+// Lets go of the logos to make room for the credits, a tutorial, a screen with a player in a scene
+// of its own, or days that are simulated.
 void ReleaseMenuLogos()
 {
     ReleaseLogos();
 }
 
-// Reads the logos again after such a game, with the menus' music stopped for as long as it takes.
+// Reads the logos again after that, with the menus' music stopped for as long as it takes.
 void ReloadMenuLogos()
 {
     FrontendAudio::Get()->Play(178);
