@@ -1017,7 +1017,7 @@ cPlayerAction* cPitcherAIState::CreateWindupActions()
 
     action = action->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), 8);
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
     return first;
 }
 
@@ -1174,7 +1174,7 @@ void cPitcherAIState::PrepareDelivery()
         }
         cPlayerAction* action = pitcher->TakePooledActions(1);
         cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), 8);
-        fn_8027A898(goal, GetPitchDirection());
+        goal->SetDirection(GetPitchDirection());
         InstallOwnedAction(action);
     }
     mAI->mDelivery.Reset();

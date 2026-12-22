@@ -159,7 +159,8 @@ public:
     int mAnimationCode;        // 0x830 code used when there is no chooser target
     char mPad834[4];            // 0x834 through 0x837 unknown
     unsigned int mKindId;       // 0x838 compared with batter kind IDs
-    char mPad83C[0x25];         // 0x83C through 0x860 unknown
+    unsigned int mUnk83C;       // 0x83C the animation last played over the current one
+    char mPad840[0x21];         // 0x840 through 0x860 unknown
     signed char mSlot;          // 0x861 the slot of the current animation
     char mPad862[0x1E];         // 0x862 through 0x87F unknown
     cScene* mScene;             // 0x880
@@ -167,28 +168,72 @@ public:
     float mHeading;             // 0x888 heading in radians
 };
 
-// In progress. Optional placement for a choice, with a basis and position.
-class cChooseTarget {
+// Where a player stands and which animation they are in, for working out an animation before it
+// plays. mFlags says which parts were given; the player's own values serve for the others.
+// In progress: 0xA4..0xBB are unknown.
+class cAnimationState {
 public:
-    // Its direction as a heading: -atan2(z, x) (0x8037B1F0).
-    float GetHeading();
-    void SetHeading(float heading);
+    // The parts given (mFlags).
+    enum {
+        kHasTransform = 1,
+        kHasTime = 2,
+        kHasChoice = 4,
+        kHasKind = 8
+    };
+
+    cAnimationState() : mKindId(0), mFlags(0) {}
+
     COORD3 GetPosition();
     void SetPosition(const COORD3& position);
+    // The way it faces in radians: -atan2(z, x) of the first row.
+    float GetHeading();
+    void SetHeading(float heading);
 
-    COORD3 mXAxis;            // 0x00
-    char mPad0C[4];           // 0x0C: unresolved word after the X axis
-    COORD3 mYAxis;            // 0x10
-    char mPad1C[4];           // 0x1C: unresolved word after the Y axis
-    COORD3 mZAxis;            // 0x20
-    char mPad2C[4];           // 0x2C: unresolved word after the Z axis
-    COORD3 mPosition;         // 0x30
-    char mPad3C[0x80];        // 0x3C..0xBB before the flags, layout unresolved
-    int mFlags;               // 0xBC bit 0: use supplied placement
+    EAGL::Transform mTransform; // 0x00
+    float mTime;                // 0x40 how far into the animation, in seconds
+    cChoice mChoice;            // 0x44 the animations being played
+    unsigned int mKindId;       // 0xA0 the animation's name hash
+    COORD3 mPositionA4;         // 0xA4 a copy of the player's 0x93C
+    char mPadB0[0xC];           // 0xB0 unknown
+    int mFlags;                 // 0xBC
+};
+
+// A stage of a player's planned movement: where they will be and how they will be moving.
+class cChooseTarget : public cAnimationState {
+public:
+    // At the origin, standing still.
+    cChooseTarget();
+    // As the player is now.
+    cChooseTarget(cPlayer* player);
+
+    void Set(cPlayer* player);
+    void Set(cChooseTarget* other);
+
+    COORD3 GetPoint() {
+        COORD3 point = GetPosition();
+        return point;
+    }
+    float GetAngle() {
+        float angle = GetHeading();
+        return angle;
+    }
+
+    // Whether the plan got to its end, and at what time in seconds (-1 when it did not).
+    int GetTime(float* time) {
+        int done = mUnkD8;
+        *time = done ? mPlanTime : -1.0f;
+        return done;
+    }
+
+    // The placement and heading, marked as given.
+    void PlaceAs(cSceneObject* object);
+    void Face(float heading);
+
     char mPadC0[0xC];         // 0xC0 through 0xCB unknown
     int mAnimationCode;       // 0xCC code used when this target is supplied
-    char mPadD0[8];           // 0xD0..0xD7: target timing state unused here
-    int mUnkD8;               // 0xD8 set when the movement action skips selection
+    float mSpeed;             // 0xD0 in inches a second
+    float mPlanTime;          // 0xD4 how many seconds ahead of now the plan is
+    int mUnkD8;               // 0xD8 whether the goal planned last got to its end
 };
 
 // The heading a choice turns to: the target's when it has one, else the player's own (0x8026D504).

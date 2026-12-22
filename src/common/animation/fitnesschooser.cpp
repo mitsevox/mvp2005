@@ -16,7 +16,8 @@
 
 extern "C" {
 float fn_8037AF10(const COORD3* point, const COORD3* start, const COORD3* end, int, int);
-float fn_8037AC20(const COORD3* point, const COORD3* start, const COORD3* end, int, int);
+float fn_8037AC20(const COORD3* point, const COORD3* from, const COORD3* to, int flat,
+                  int* between);
 float fn_8037A06C(const COORD3* start, const COORD3* end, const COORD3* otherStart,
                   const COORD3* otherEnd, float* fraction, float* otherFraction);
 void fn_8018C4D0(cBallActor* ball, const COORD3* position, int, float, float time, float);
