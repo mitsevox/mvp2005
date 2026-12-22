@@ -45702,7 +45702,7 @@ type	0x8037F2C4	-	ListPlaybacks__14cAnimationNodePPci signature	inferred	-	-	T3 
 name	0x8037FCE4	-	FinishPose__14cAnimationNodei	inferred	-	-	T3 (E6). Passes its flags on to the pose's Finish. Called 2 times, first at 0x8023E1F8 (ClientSlot5__7cPlayer).
 function	0x8037FCE4	0x8037FD1C	FinishPose__14cAnimationNodei	target	exact	exact	The code returns in its last instruction at 0x8037FD18 and the next function's entry is at the end address.
 type	0x8037FCE4	-	FinishPose__14cAnimationNodei signature	inferred	-	-	T3 (E6). The node in r3. The flags in r4. Nothing is returned.
-name	0x8037FD1C	-	ShowSavedPose__14cAnimationNode	inferred	-	-	T3 (E6). Poses the body with the saved playbacks at +0x4EC. The replay's pose function calls it. Its one call is at 0x8024081C (Update__7cPlayer).
+name	0x8037FD1C	-	ShowSavedPose__14cAnimationNode	inferred	-	-	T3 (E6). Poses the body with the saved playbacks at +0x4EC. The player calls it for each node before being drawn. Its one call is at 0x8024081C (Update__7cPlayer).
 function	0x8037FD1C	0x8037FE00	ShowSavedPose__14cAnimationNode	target	exact	exact	The code returns in its last instruction at 0x8037FDFC and the next function's entry is at the end address.
 type	0x8037FD1C	-	ShowSavedPose__14cAnimationNode signature	inferred	-	-	T3 (E6). The node in r3. Nothing is returned.
 name	0x8037FE00	-	SavePlaybacks__14cAnimationNodePPUi	inferred	-	-	T3 (E6). Writes each playback in 12 or 16 bytes: the name, the settings, how far it is and its share in 16 bits each, and the two angles for the first body. Three calls in SavePose write the three nodes. Called 3 times, first at 0x80243900 (SavePose__7cPlayerPPUi).
