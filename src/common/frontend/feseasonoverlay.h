@@ -63,7 +63,7 @@ public:
     int CheckBeforeDay(bool mayQuit);
     int CheckAfterGames(bool mayQuit);
 
-    // Sets what to call when a part of the year is over, to go on to the screen that comes after it.
+    // Sets what to call when a part of the year is over, to go on to the next screen.
     void SetDoneCallback(void (*callback)()) { mDoneCallback = callback; }
 
 protected:

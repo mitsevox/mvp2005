@@ -313,7 +313,8 @@ void cFEGameCalendar::OnMonthShown() {
     ShowGamesBehind(mTeam);
 }
 
-// Shows how many games the club is behind the first of its division.
+// Shows how many games the club is behind the first of its division, or nothing outside the regular
+// season.
 void cFEGameCalendar::ShowGamesBehind(unsigned int team) {
     char text[50];
     if (cSeason::Get()->IsRegularSeason()) {
@@ -366,7 +367,7 @@ void cFEGameCalendar::OnDayPicked(cFECalendarCell* cell) {
     }
 }
 
-// Whether the day is before today.
+// Whether the day is before today. The year is not looked at.
 bool cFEGameCalendar::IsPast(PackedCalendarDate date) {
     PackedCalendarDate today = fn_80329FA0(cSeason::Get()->GetCurrentDay());
     if (date.month > today.month)
@@ -431,7 +432,7 @@ void cFEGameCalendar::OnSimulationDone(int cancelled, int value) {
     ((cFEFTopBar*)cFEManager::Get()->FindScreen("FTOPBAR"))->ShowTeam();
     cFESettings::Get()->mData.SetDayToCurrent();
     if (!cancelled) {
-        int round = GetPlayoffRound(0);
+        int round = GetPlayoffRound(kTeamLevelMajor);
         if (value == 0 && round <= 2) {
             cFEScreenName name;
             name = "STARTDAY";
@@ -487,7 +488,7 @@ bool cFEGameCalendar::OnBackFromQuestion() {
 // Shows the attendance and the promotions to an owner only for the major leagues.
 void cFEGameCalendar::Unk230(int league, int team) {
     if (cFESettings::Get()->IsOwner()) {
-        if (league == 0) {
+        if (league == kTeamLevelMajor) {
             mNavBar->Add(2, 5902, GAME_CALENDAR_SHOW_PROMOTIONS);
             mAttendanceTitle->SetVisible(true);
             mAttendance->SetVisible(true);

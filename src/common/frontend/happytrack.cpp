@@ -83,9 +83,8 @@ void WriteTeamHappiness() {
         const char* types[4] = { "S", "S/T", "T/S", "T" };
         char line[256];
         sprintf(line, "%s,%s,%d,%s,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f\n",
-                last, first,
-                stars, types[type], overall, mostOverall, own, mostOwn, teamPart, mostTeam, role,
-                mostRole, contract, mostContract);
+                last, first, stars, types[type], overall, mostOverall, own, mostOwn, teamPart,
+                mostTeam, role, mostRole, contract, mostContract);
         fn_8017211C("TeamHappiness.csv", line, strlen(line));
     }
 }

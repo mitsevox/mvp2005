@@ -122,7 +122,7 @@ cFEPromoCalendar::cFEPromoCalendar(const char* name, bool visible, bool enabled,
                                    int width, int height, int layer)
     : cFECalendar(name, visible, enabled, x, y, width, height, layer), mLastTeam(0) {
     mLastTeam = cFESettings::Get()->mData.GetUnk600Payload();
-    cFESettings::Get()->mData.SetUnk600(0);
+    cFESettings::Get()->mData.SetUnk600(kTeamLevelMajor);
 }
 
 // Turns the menus back to the club that they showed before.

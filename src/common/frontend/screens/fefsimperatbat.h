@@ -49,9 +49,9 @@ private:
     int mUnk184;
     char mPad188[0x10]; // Not read yet.
     cFEPlayerInfoBar* mPlayerInfoBar; // 0x198
-    char mPad19C[0xac]; // Not read yet.
+    char mPad19C[0xAC]; // Not read yet.
     cFEVScroll* mPlayScroll; // 0x248
-    char mPad24C[0xe8]; // Not read yet.
+    char mPad24C[0xE8]; // Not read yet.
     int mInfoSide; // 0x334 the side of the bar that was in use last
     char mPad338[0x290]; // Not read yet.
 };

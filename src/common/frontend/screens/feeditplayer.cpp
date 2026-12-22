@@ -12,8 +12,9 @@
 #include "common/frontend/fetext.h"
 
 extern "C" {
+// Shows the ratings of a player.
 void fn_80122D40(cFEGroup* panel, unsigned int player, int nameForm, int unk6, int unk7, int unk8);
-// Hides it.
+// Hides them.
 void fn_80123610(cFEGroup* panel);
 }
 

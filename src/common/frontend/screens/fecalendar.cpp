@@ -24,9 +24,8 @@ const int kMaxMonthGames = 62;
 cFECalendar::cFECalendar(const char* name, bool visible, bool enabled, int x, int y, int width,
                          int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer),
-      mMonths(0), mCells(0), mHighlights(0),
-      mPopup(0), mMonth(3), mTeam(0), mYear(-1), mGameCount(0), mLastWeek(0), mLastWeekday(0),
-      mPlayoffRound(-1) {
+      mMonths(0), mCells(0), mHighlights(0), mPopup(0), mMonth(3), mTeam(0), mYear(-1),
+      mGameCount(0), mLastWeek(0), mLastWeekday(0), mPlayoffRound(-1) {
     SetUnk8061AC54(1);
 }
 
@@ -39,7 +38,7 @@ void cFECalendar::Init() {
     mHighlights = calendar->Get("CELLHIGHLIGHTS", true)->AsGridGroup();
     mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     if (cSeason::Get()->IsSpringTraining())
-        cFESettings::Get()->mData.SetUnk600(0);
+        cFESettings::Get()->mData.SetUnk600(kTeamLevelMajor);
     for (int week = 0; week < NUM_WEEKS; ++week) {
         for (int weekday = 0; weekday < NUM_WEEKDAYS; ++weekday) {
             GetCell(week, weekday)
@@ -383,7 +382,8 @@ int cFECalendar::GetMonthIndex(int month, int day) {
     return index;
 }
 
-// The first day of the month before that did not fit in its five weeks, or 0 when all of them did.
+// The first day of a month that does not fit in its five weeks, or 0 when all of them do. Here the
+// months count from 1 for January.
 int cFECalendar::GetFirstDayLeftOver(int month) {
     int weekday = GregorianWeekday(month - 1, 1, mYear);
     if (fn_8032A2CC(month - 1, mYear) == 30 && weekday > 5)
