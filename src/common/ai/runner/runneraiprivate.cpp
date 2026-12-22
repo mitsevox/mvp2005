@@ -65,10 +65,6 @@ static inline float Max(float a, float b) {
     return a > b ? a : b;
 }
 
-static inline float Abs(float value) {
-    return fabsf(value);
-}
-
 static inline float Min(const float& a, const float& b) {
     if (a > b)
         return b;
@@ -90,31 +86,9 @@ static inline float GetStealDelayTuning(cScene* scene, int cpuSelector, int user
     return (low + high) * 0.5f;
 }
 
-// Keeps a fraction between 0 and 1.
-static inline float ClampFraction(float value) {
-    return value > 1.0f ? 1.0f : value < 0.0f ? 0.0f : value;
-}
-
-// How far a value is from low to high.
-static inline float GetFraction(float low, float value, float high) {
-    float range = high - low;
-    if (range > 0.0f)
-        return (value - low) / range;
-    return 0.0f;
-}
-
 // The squared length of a vector's ground part (x and z).
 static inline float GroundLengthSquared(const COORD3& v) {
     return v.x * v.x + v.z * v.z;
-}
-
-static inline float FlatLengthSquared(COORD3 v) {
-    return v.x * v.x + v.z * v.z;
-}
-
-// The heading a direction along the ground points in.
-static inline float GetHeading(const COORD3& direction) {
-    return atan2f(direction.x, direction.z);
 }
 
 // The heading from one point to another along the ground.
@@ -3160,7 +3134,7 @@ float cRunnerAIPrivate::GetRiskAllowance(cPlayer* runner, int base, int nextOut)
         float distance = Sqrt(FlatLengthSquared(Subtract(from, GetBasePosition(base))));
         float high = 3000.0f;
         float low = 2100.0f;
-        closeness = ClampFraction(GetFraction(low, distance, high));
+        closeness = ClampToUnit(RangePosition(low, distance, high));
         arm = fielder->mThrowAccuracy;
     }
 
@@ -4403,7 +4377,7 @@ void cRunnerBaseOptions::ChooseBestOption(cRunnerCommand* command, cRunAttrib* a
                         Subtract(player->mPosition, GetBasePosition(next))));
                     closeness *= basePathsPerInch;
                     if (closeness < 0.66f)
-                        closeness = ClampFraction(1.0f - closeness);
+                        closeness = ClampToUnit(1.0f - closeness);
                     else
                         closeness = 0.0f;
                 }

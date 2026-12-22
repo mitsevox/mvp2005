@@ -13,6 +13,11 @@ class cPlayer;
 extern const TimelineEvent lbl_805EBA10; // an event that never happened
 
 enum eGameEvent {
+    ANIMEVENT_SWING_SWEETSPOT = 0x03,
+    ANIMEVENT_SWING_COMPLETE = 0x04,
+    ANIMEVENT_STARTSWING = 0x10,
+    ANIMEVENT_SIGNATUREHOMERUNTOFIRSTCELEBRATION = 0x29,
+
     BASEBALLEVENT_START_OF_GAME = 0x2A,
     BASEBALLEVENT_ENTER_GAME = 0x2B,
     BASEBALLEVENT_START_OF_INNING = 0x2C,
@@ -38,17 +43,22 @@ enum eGameEvent {
     BALLEVENT_HIT = 0x42,
     BALLEVENT_CHECKSWINGCONTACT = 0x44,
     BALLEVENT_FOUL = 0x45,
+    BALLEVENT_FOUL_TEXTONLY = 0x46,
     BALLEVENT_FAIR = 0x47,
     BALLEVENT_BALL = 0x48,
+    BALLEVENT_OVER_WALL = 0x49,
     BALLEVENT_PITCH_WILD = 0x4B,
     BALLEVENT_PITCH_PASSEDBALL = 0x4C,
     BALLEVENT_PITCH_PITCHOUT = 0x4D,
     BALLEVENT_PITCH_INDIRT = 0x4E,
     BALLEVENT_PITCH_INDIRT_WILD = 0x4F,
+    BATEVENT_BROKEN_BAT = 0x52,
     STATEVENT_PITCH_WILD = 0x53,
     STATEVENT_PITCH_PASSEDBALL = 0x54,
     STATEVENT_PITCH_DROPPED3RDSTRIKE = 0x55,
     PLAYEREVENT_CHECKSWING = 0x56,
+    PLAYEREVENT_THROW = 0x57,
+    PLAYEREVENT_CAUGHT = 0x58,
     PLAYEREVENT_PITCH_SELECTED = 0x59,
     PLAYEREVENT_PITCH_INITIATED = 0x5A,
     PLAYEREVENT_NEW_BATTER = 0x5B,
@@ -63,12 +73,16 @@ enum eGameEvent {
     PLAYEREVENT_BATTER_SWING_MISS = 0x65,
     PLAYEREVENT_BATTER_BUNT_ABORT = 0x66,
     PLAYEREVENT_BATTER_READY = 0x67,
+    PLAYEREVENT_STEAL_THROW = 0x68,
+    PLAYEREVENT_STEAL_PLAY_STARTED = 0x69,
     PLAYEREVENT_PICK_OFF_THROW = 0x6A,
     PLAYEREVENT_PICKEDOFFRUNNER = 0x6B,
+    PLAYEREVENT_DROPPED_BALL = 0x73,
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
     PLAYEREVENT_INJURY = 0x76,
     PLAYEREVENT_EXTREME_INJURY = 0x77,
     PLAYEREVENT_EJECTION = 0x79,
+    PLAYEREVENT_BATTER_CHARGES_MOUND = 0x7B,
     PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C,
     PLAYEREVENT_HITRESULT = 0x7D,
     PLAYEREVENT_SACRIFICEHIT = 0x7E,
@@ -81,7 +95,10 @@ enum eGameEvent {
     PLAYEREVENT_STATISTIC_ASSIST = 0x85,
     PLAYEREVENT_STATISTIC_GAMES = 0x86,
     PLAYEREVENT_HIT_BY_PITCH = 0x87,
+    PLAYEREVENT_HIT_BY_BALL = 0x88,
     PLAYEREVENT_RUNNER_LEADOFF = 0x8A,
+    PLAYEREVENT_HOMEPLATECOLLISION = 0x8C,
+    PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY = 0x8D,
     PLAYEREVENT_BATTERSWINGSATPITCH = 0x8E,
     PLAYEREVENT_BATTING_MILESTONE = 0x90,
     PLAYEREVENT_PITCHING_MILESTONE = 0x91,
@@ -101,8 +118,27 @@ enum eGameEvent {
     SCRIPTEVENT_SECOND_EVENT_PARAMETER = 0xA8,
     SCRIPTEVENT_THIRD_EVENT_PARAMETER = 0xA9,
     BATTINGMINIMODEEVENT_PITCH_TIP_OFF = 0xAA,
+    BALLEVENT_PITCH_CROSSES_PLATE = 0xAC,
     PLAYEREVENT_SUCCESSFUL_CATCH = 0xAD,
+    PLAYEREVENT_MISSED_CATCH = 0xAE,
+    PLAYEREVENT_SACRIFICEFLY = 0xAF,
+    PLAYEREVENT_SACRIFICEBUNT = 0xB0,
     BALLEVENT_HOMERUN = 0xB1,
+    PLAYEREVENT_STEAL_PLAY_COMPLETE = 0xB3,
+    PLAYEREVENT_CLOSEST_MISSED_CATCH = 0xB4,
+    PLAYEREVENT_EXCITING_PLAY_AT_BASE = 0xB7,
+    PLAYEREVENT_CLOSEST_PLAY_AT_BASE = 0xB8,
+    PLAYEREVENT_THROW_ERROR_CATCH = 0xB9,
+    PLAYEREVENT_CATCH_ATTEMPT = 0xBA,
+    PLAYEREVENT_SPECTACULAR_CATCH = 0xBB,
+    PLAYEREVENT_BATTER_STARTS_RUNNING = 0xBC,
+    PLAYEREVENT_RUNNER_ON_1ST_STARTS_RUNNING = 0xBD,
+    PLAYEREVENT_RUNNER_ON_2ND_STARTS_RUNNING = 0xBE,
+    PLAYEREVENT_RUNNER_ON_3RD_STARTS_RUNNING = 0xBF,
+    PLAYEREVENT_RUNNER_ARRIVES_AT_1ST = 0xC0,
+    PLAYEREVENT_RUNNER_ARRIVES_AT_2ND = 0xC1,
+    PLAYEREVENT_RUNNER_ARRIVES_AT_3RD = 0xC2,
+    PLAYEREVENT_RUNNER_ARRIVES_AT_HOME = 0xC3,
     DEBUGEVENT_SELECTED_EVENT = 0xC5
 };
 
@@ -161,7 +197,8 @@ public:
     unsigned char mThrowerIndex;    // 0x15 roster index of a fielder, or 0xFF
     unsigned char mFielderIndex;    // 0x16 roster index of another, or 0xFF
     int mBatterOut;                 // 0x18 1 when the out ends the batter's turn
-    float mTime;                    // 0x1C
+    float mMargin;                  // 0x1C how far behind the ball the runner was, below 0 when
+                                    //      unknown
 };
 
 // The batter is given first base.
@@ -194,11 +231,11 @@ public:
     cPitchReleasedEvent() : cGameEvent(BALLEVENT_PITCH_RELEASED) {}
     virtual ~cPitchReleasedEvent() {}
 
-    void Set(const COORD2& location, int pitch, float speed, float unk18, float unk1C, int unk20,
+    void Set(const COORD2& location, int pitch, float flightTime, float unk18, float unk1C, int unk20,
              int unk24)
     {
         mLocation = location;
-        mSpeed = speed;
+        mFlightTime = flightTime;
         mUnk18 = unk18;
         mUnk1C = unk1C;
         mPitch = pitch;
@@ -207,7 +244,7 @@ public:
     }
 
     COORD2 mLocation;  // 0x08 where it is aimed
-    float mSpeed;      // 0x10
+    float mFlightTime; // 0x10 seconds until it crosses the plate
     int mPitch;        // 0x14 which pitch it is
     float mUnk18;      // 0x18
     float mUnk1C;      // 0x1C
@@ -227,7 +264,10 @@ public:
 // The next batter is up.
 class cNewBatterEvent : public cGameEvent {
 public:
-    cNewBatterEvent() : cGameEvent(PLAYEREVENT_NEW_BATTER) {}
+    cNewBatterEvent(int batterIndex, int pitcherIndex) : cGameEvent(PLAYEREVENT_NEW_BATTER) {
+        mBatterIndex = batterIndex;
+        mPitcherIndex = pitcherIndex;
+    }
 
     int mPitcherIndex; // 0x8 roster indexes, or 0xFF
     int mBatterIndex;  // 0xC
@@ -282,6 +322,7 @@ public:
         mCall = call;
         mByCPU = byCPU;
     }
+    TimelineEvent GetCall() const { return mCall; }
 
     int mSide;           // 0x08
     TimelineEvent mCall; // 0x0C the call to argue
@@ -554,6 +595,79 @@ public:
                       //     hit their head or body, else 0
 };
 
+// The events below are only read so far. Their constructors are in the code that raises them.
+
+// A batted ball goes over the wall.
+class cOverWallEvent : public cGameEvent {
+public:
+    cOverWallEvent();
+
+    int mRuling;                // 0x08 1 for a home run
+};
+
+// A fielder throws the ball.
+class cThrowEvent : public cGameEvent {
+public:
+    cThrowEvent();
+
+    cPlayer* mPlayer;           // 0x08
+    char mPadC[0xC];            // 0x0C layout unknown
+    int mUnk18;                 // 0x18 two flags the replays keep
+    int mUnk1C;                 // 0x1C
+};
+
+// A fielder catches the ball or fails to.
+class cCaughtEvent : public cGameEvent {
+public:
+    cCaughtEvent();
+
+    int mKind;                  // 0x08 what kind of catch it was
+    cPlayer* mPlayer;           // 0x0C
+    char mPad10[0xC];           // 0x10 layout unknown
+    float mUnk1C;               // 0x1C a measure the replays keep
+    int mCaught;                // 0x20
+    int mUnk24;                 // 0x24 flags the replays keep
+    int mUnk28;                 // 0x28
+    char mPad2C[0x10];          // 0x2C layout unknown
+    int mUnk3C;                 // 0x3C
+    int mUnk40;                 // 0x40
+    int mUnk44;                 // 0x44 a number the replays keep
+};
+
+// The ball is thrown to the base a runner is stealing.
+class cStealThrowEvent : public cGameEvent {
+public:
+    cStealThrowEvent();
+
+    int mBase;                  // 0x08
+};
+
+// A fielder drops the ball.
+class cDroppedBallEvent : public cGameEvent {
+public:
+    cDroppedBallEvent();
+
+    cPlayer* mPlayer;           // 0x08
+    int mCaught;                // 0x0C the replays take it for a catch when set
+};
+
+// The ball hits a player.
+class cHitByBallEvent : public cGameEvent {
+public:
+    cHitByBallEvent();
+
+    cPlayer* mPlayer;           // 0x08
+};
+
+// A runner slides into a fielder to break up a double play.
+class cSlideEvent : public cGameEvent {
+public:
+    cSlideEvent();
+
+    cPlayer* mRunner;           // 0x08
+    int mUnkC;                  // 0x0C a flag the replays keep
+};
+
 // The batting mini-game tips off which third of the plate the next pitch is going to.
 class cPitchTipOffEvent : public cGameEvent {
 public:
@@ -660,7 +774,13 @@ enum HitResult {
 // The batter has reached base, or has not.
 class cHitResultEvent : public cGameEvent {
 public:
-    cHitResultEvent() : cGameEvent(PLAYEREVENT_HITRESULT) {}
+    cHitResultEvent(int result, int batterID, int pitcherID, COORD2 location)
+        : cGameEvent(PLAYEREVENT_HITRESULT) {
+        mBatterID = batterID;
+        mPitcherID = pitcherID;
+        mResult = result;
+        mLocation = location;
+    }
 
     int mResult;       // 0x08 a HitResult
     int mBatterID;     // 0x0C
@@ -677,6 +797,10 @@ enum SacrificeKind {
 class cSacrificeHitEvent : public cGameEvent {
 public:
     cSacrificeHitEvent() : cGameEvent(PLAYEREVENT_SACRIFICEHIT) {}
+    void Set(int kind, int batterID) {
+        mKind = kind;
+        mBatterID = batterID;
+    }
 
     int mKind;     // 0x8 a SacrificeKind
     int mBatterID; // 0xC

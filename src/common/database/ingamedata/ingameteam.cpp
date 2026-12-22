@@ -173,7 +173,7 @@ void cInGameTeam::Reset()
     mLineup.Reset();
     mRecord.Reset();
     mPracticePitcherID = 0;
-    mArguments = 0;
+    mGameStakes = 0;
     mUnkD74 = 0;
     for (int j = 0; j < MAX_ROSTER_PLAYERS; ++j) {
         mPlayers.mEntries[j].mPlayerID = 0;

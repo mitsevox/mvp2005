@@ -13,7 +13,7 @@ cFECsUpgrade::cFECsUpgrade(const char* name, bool visible, bool enabled, int x, 
     mCollection = 0;
     mUnk140 = 0;
     mUnk144 = 0;
-    mCollection = lbl_8061930C->GetWeightCollection();
+    mCollection = lbl_8061930C->GetOwnerStadium();
 }
 
 // Stops loading pictures.

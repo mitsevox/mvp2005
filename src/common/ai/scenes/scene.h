@@ -312,6 +312,7 @@ public:
     void UpdateAim(int controller, COORD2* aim, const COORD2* previous);
 };
 
+class cStadium;
 class cStadiumScoreboard;
 class cSceneReplay;
 class cScriptManager;
@@ -381,7 +382,8 @@ public:
     int mUnk6DC;                // 0x6DC unknown use: cleared by Reset
     cSceneBallSlot* mBallSlots; // 0x6E0 the ball pool
     cBatActor* mBat;            // 0x6E4 the bat in the batter's hands
-    char mPad6E8[0xC];          // 0x6E8 layout unknown
+    cBatActor* mOnDeckBat;      // 0x6E8 the bat of the batter waiting on deck
+    char mPad6EC[8];            // 0x6EC layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     cBackend* mBackend;          // 0x6F8 the scorekeeper of the game played here
@@ -398,7 +400,8 @@ public:
     cSceneParticles* mParticles; // 0x738 starts the ballpark's particle effects
     char mPad73C[8];             // 0x73C layout unknown
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
-    char mPad748[0x38];          // 0x748 layout unknown
+    int mUnk748;                 // 0x748 in a mini-game, which of the two players' scenes it is
+    char mPad74C[0x34];          // 0x74C layout unknown
     // Unknown use: six flags cleared by Reset.
     int mUnk780;                 // 0x780
     int mUnk784;                 // 0x784

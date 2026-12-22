@@ -13,35 +13,34 @@ class cBatterAI;
 class cScene;
 class cAIManager;
 
-// A member of cBatterAICPU at 0x44 (0x28 bytes, up to the member at 0x6C): ints and floats, all
-// cleared to 0 by its constructor and by Clear. In progress: the name is ours; what it holds is not
-// yet read.
-struct cBatterAICPUUnk44 {
-    int mUnk0;      // 0x00
-    float mUnk4;    // 0x04
-    int mUnk8;      // 0x08
-    float mUnkC;    // 0x0C
-    float mUnk10;   // 0x10
+// What the CPU batter has made up its mind to do about a pitch, cBatterAICPU's member at 0x44.
+// The names are ours.
+struct cBatterSwingPlan {
+    int mSwings;    // 0x00 1 to swing, or bunt
+    float mTiming;  // 0x04 when the swing starts, as GetSwingTimingOffset counts it
+    int mTimed;     // 0x08 1 when the swing is on time
+    float mLeftRight; // 0x0C where the swing is aimed, from -1 to 1 each way
+    float mUpDown;  // 0x10
     int mUnk14;     // 0x14
     int mUnk18;     // 0x18
     int mUnk1C;     // 0x1C
-    int mUnk20;     // 0x20
-    float mUnk24;   // 0x24
+    int mChargesMound;     // 0x20 1 to go for the pitcher who hit him
+    float mChargeMoundTime; // 0x24 when, in seconds of the scene's time
 
-    cBatterAICPUUnk44() {
+    cBatterSwingPlan() {
         Clear();
     }
     void Clear() {
-        mUnk0 = 0;
-        mUnk4 = 0.0f;
-        mUnk8 = 0;
-        mUnkC = 0.0f;
-        mUnk10 = 0.0f;
+        mSwings = 0;
+        mTiming = 0.0f;
+        mTimed = 0;
+        mLeftRight = 0.0f;
+        mUpDown = 0.0f;
         mUnk14 = 0;
         mUnk18 = 0;
         mUnk1C = 0;
-        mUnk20 = 0;
-        mUnk24 = 0.0f;
+        mChargesMound = 0;
+        mChargeMoundTime = 0.0f;
     }
 };
 
@@ -76,7 +75,7 @@ public:
     int mUnk38;         // 0x38 Unk801D5C1C and Unk801D5C7C clear it
     int mUnk3C;         // 0x3C Unk801D5CF0 clears it
     int mUnk40;         // 0x40 Unk801D5CF0 clears it
-    cBatterAICPUUnk44 mUnk44; // 0x44
+    cBatterSwingPlan mPlan; // 0x44 the swing at the pitch in flight
     cExpectedPitchSpeed mExpectedSpeed; // 0x6C
 
     cBatterAICPU();
@@ -93,7 +92,7 @@ public:
     bool HasEmptyBasesStrategyFlag();
     int SelectSwingAction(int* action, int* strategySwing, int* timingFlag);
     int Unk801D5914(int a, int flag);
-    int Unk801D5974();
+    int IsTimeToChargeMound();
     bool CanUseSwingDecision();
     void Unk801D5A50(float* a, float* b);
     void Unk801D5C1C();
@@ -114,18 +113,38 @@ public:
     void Unk801D34E4();
     void Update();
     void Unk801D5CBC();
-    void Unk801D5D00();     // not yet read
+    void GuessPitchSide();
     void ResetExpectedPitchSpeed();
-    void MaybeDelayNextSwing(int running, int value);
+    void DecideToChargeMound(int hitByPitch, int intentional);
     float GetSwingChance(const COORD2& point);
     bool DecideToSwing();
-    float Unk801D1994(const COORD2& point);
-    float Unk801D15C0(const COORD2& point);
-    void Unk801D0C38(COORD2* target, COORD2* expected);
+    bool DecideToSwingAtMissedPitch();
+    int DecideSwing();
+    bool DecideToBuntForHit();
+    bool DecideToSacrifice();
+    void ChooseSwingAim();
+    void AimAtRepeatPitch();
+    void AimAtMissedPitch();
+    void AimSwing();
+    void AimSacrifice();
+    float DrawAimAccuracy();
+    float GetTimingChanceForTarget();
+    float DrawTimingAccuracy();
+    void TimeShowdownSwing();
+    void TimeSwing();
+    void TimeSwingAtRepeatPitch();
+    void TimeSwingAtMissedPitch();
+    void ChooseSwingTiming();
+    float Unk801D18B4();
+    float GetZoneSwingChance(const COORD2& point);
+    float GetChaseChance(const COORD2& point);
+    float GetCountChaseChance(const COORD2& point);
+    float GetCountZoneSwingChance(const COORD2& point);
+    void ReadPitch(COORD2* target, COORD2* expected);
     int IsPitchAccuracyLow();
     bool IsPitchTargetNearCenter();
     void CheckPitchFlightTime();
-    void Unk801D04C0();
+    void PlanSwing();
     void ScorePitchForTiming(float* primary, float* secondary);
     void CheckUnkTiming(float primary, float secondary);
     void ChooseSwingTimingAdjustment(float primary, float secondary);

@@ -26,6 +26,20 @@ enum DatabaseEmailKindId {
     kEmailKindCount
 };
 
+// What has happened in the season when the inbox is updated.
+enum DatabaseEmailEvent {
+    kEmailEventNone,
+    kEmailEventGamePlayed,
+    kEmailEventDay,
+    kEmailEventMonday,
+    kEmailEventWednesday,
+    kEmailEventFriday,
+    kEmailEventSunday,
+    kEmailEventFifteenth,
+    kEmailEventTwentieth,
+    kEmailEventMonthEnd
+};
+
 // The four levels of an organization. Counting stops one past the last.
 enum DatabaseTeamLevel {
     kTeamLevelMajor,
@@ -156,7 +170,7 @@ public:
     virtual unsigned int GetPlayer(const DatabaseCompactRow& email) const { return 0; }
     virtual int GetTextId(int part, const DatabaseCompactRow& email) const;
 
-    int SendSeries(cInGameTeam* first, cInGameTeam* second);
+    int SendSeries(cInGameTeam* first, cInGameTeam* second, int isDynasty);
     int WereGoalsSent() const;
     void SendGoals(unsigned int team, unsigned int strength);
     void SendWelcome(int isFirst);
@@ -208,6 +222,9 @@ public:
     virtual void GetSenderText(const DatabaseCompactRow& email, unsigned short* text, int limit) const;
     virtual int GetAction(const DatabaseCompactRow& email) const { return kEmailActionDepth; }
     virtual int GetTextId(int part, const DatabaseCompactRow& email) const;
+
+    void SendPitchers(unsigned int organization);
+    void SendHitters(unsigned int organization);
 };
 
 // Another team put a player on the trade block.
@@ -282,6 +299,8 @@ public:
     virtual int GetAction(const DatabaseCompactRow& email) const { return kEmailActionDepth; }
     virtual unsigned int GetPlayer(const DatabaseCompactRow& email) const { return 0; }
     virtual int GetTextId(int part, const DatabaseCompactRow& email) const;
+
+    void CheckTeam(unsigned int team);
 };
 
 // A player should move up or down a level.
@@ -372,6 +391,7 @@ public:
     void SendWelcome(int isFirst);
     void SendOwnerNews(signed char code);
     int RollChance(int percent) const;
+    int Update(int event, int day);
     void RemoveExpired(unsigned int day);
     void SetReadExpiry(unsigned int row);
     void UpdateKinds(int day);

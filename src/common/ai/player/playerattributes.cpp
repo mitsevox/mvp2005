@@ -19,22 +19,15 @@ extern "C" cBallTunables* lbl_8068BF0C;
 
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
 extern "C" float fn_80088EA4(DatabaseCountedRecords* pitches);
-extern "C" float fn_80088E74(DatabaseCountedRecords* pitches);
-extern int lbl_80620308;
+extern int gOverrideBatterAttributes;
 extern float lbl_8062030C;
 extern float lbl_80620310;
 extern float lbl_80620314;
-extern "C" void fn_801C2DEC(cBatterAI* batter, int force);
 
 // The squared distance between a and b on the ground (x and z).
 static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b)
 {
     return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
-}
-
-static inline float Abs(float value)
-{
-    return fabs(value);
 }
 
 // The turn from one heading to another, in radians, from -pi to pi.
@@ -292,7 +285,7 @@ void cBattingRatings::RefreshHand(int hand)
 float cBattingRatings::GetBunting(cScene* scene, int team)
 {
     float bunting = 0.0f;
-    if (lbl_80620308) {
+    if (gOverrideBatterAttributes) {
         bunting = lbl_80620314;
     } else {
         bunting = mBunting;
@@ -312,7 +305,7 @@ float cBattingRatings::GetBunting(cScene* scene, int team)
 float cBattingRatings::GetPower(int hand, cScene* scene, int team, int onPaper)
 {
     float power = 0.0f;
-    if (lbl_80620308)
+    if (gOverrideBatterAttributes)
         power = lbl_8062030C;
     else
         power = mRecords[hand].mPower;
@@ -340,7 +333,7 @@ float cBattingRatings::GetPower(int hand, cScene* scene, int team, int onPaper)
 float cBattingRatings::GetContact(int hand, cScene* scene, int team, int onPaper)
 {
     float contact = 0.0f;
-    if (lbl_80620308)
+    if (gOverrideBatterAttributes)
         contact = lbl_80620310;
     else
         contact = mRecords[hand].mContact;
@@ -368,14 +361,14 @@ float cBattingRatings::GetContact(int hand, cScene* scene, int team, int onPaper
 // The chance out of 100 that the player chases a pitch of the group off the plate.
 int cBattingRatings::GetChaseChance(int hand, cScene* scene, int group)
 {
-    float rest = 1.0f - fn_80088E74(scene->mBackend->mConditions->mPitchLog);
+    float rest = 1.0f - scene->mBackend->mConditions->mPitchLog->GetPitchRepetition();
     return (int)(mRecords[hand].mChase[group] * rest);
 }
 
 // The chance out of 100 that the player takes a pitch of the group in the zone.
 int cBattingRatings::GetTakeChance(int hand, cScene* scene, int group)
 {
-    float rest = 1.0f - fn_80088E74(scene->mBackend->mConditions->mPitchLog);
+    float rest = 1.0f - scene->mBackend->mConditions->mPitchLog->GetPitchRepetition();
     return (int)(mRecords[hand].mTake[group] * rest);
 }
 
@@ -528,7 +521,7 @@ void cRunnerWatch::WatchRunners(int misplay, int droppedStrike)
     cAIManager* manager = mPlayer->mScene->mUnk700;
     manager->mUnk3A4->mUnkE0.Unk801D865C();
     if (droppedStrike)
-        fn_801C2DEC(manager->mUnk3A4, 1);
+        manager->mUnk3A4->CheckForSacrificeFly(1);
     if ((misplay == MISPLAY_WILD_PITCH && manager->mRunnerAI->HasStealStarted() == 1)
         || manager->mUnk3A4->mUnkE0.mUnk18 == 1
         || manager->mFielderAI->GetTrackedFielderSlot() == mPlayer->mInt460) {
