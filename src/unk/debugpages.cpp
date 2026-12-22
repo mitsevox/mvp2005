@@ -1389,7 +1389,7 @@ cPitchingPage::cPitchingPage(cMenuPages* parent)
       mSeparator("- - - - - "),
       mSpecifyAbsoluteTargetAndSpeed("Specify Absolute Target and Speed", false),
       mPitchSpeed("Pitch Speed", gPitchSpeed, gPitchTuningIncrement, 0.0f, 150.0f),
-      mPitchTarget("Pitch Target", 0, kZeroPoint2, kLowestPitchTarget, kHighestPitchTarget,
+      mPitchTarget("Pitch Target", 0, gDefaultPitchTarget, kLowestPitchTarget, kHighestPitchTarget,
                    gPitchTuningIncrement),
       mIncrement("Increment", gPitchTuningIncrement, gIncrementStep, 0.0f, 10.0f),
       mDumpGameLog("Dump Game Log", DumpGameLog),

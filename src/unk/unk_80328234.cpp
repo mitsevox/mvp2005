@@ -1,11 +1,9 @@
 #include "common/ai/general/fieldpoints.h"
-#include "common/ai/general/zeropoints.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/deleteandclear.h"
 #include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
-#include "unk/animclients.cpp"
 #include "unk/sortbykeys.h"
 #include "unk/unk_80329908.h"
 
@@ -13,6 +11,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+// What the debug menu's lines for the pitch target and for a hit's spin go back to: zero.
+COORD2 gDefaultPitchTarget = gZeroCoord2;
+COORD3 gDefaultHitSpin = gZeroCoord3;
+
+#include "unk/animclients.cpp"
 
 // How far apart SortByKeys compares records in each pass.
 extern const unsigned int kSortGaps[62];

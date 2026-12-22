@@ -1,6 +1,5 @@
 // zeropoints.h: a zero point on the screen and one on the field, copied from the game's own zero
-// vectors as it starts. Many gameplay objects hold a copy. The debug menu puts the pitch target and a
-// hit's spin back to its own. All names are ours.
+// vectors as it starts. Many gameplay objects hold a copy; no code reads this one. All names are ours.
 #ifndef ZEROPOINTS_H
 #define ZEROPOINTS_H
 

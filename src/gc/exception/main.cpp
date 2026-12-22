@@ -2,6 +2,7 @@
 // round between the menus and a game until the console is switched off. Built inside
 // exception_all.cpp; the file name is ours.
 #include "common/ai/general/aimanager.h"
+#include "common/ai/general/skilltunables.h"
 #include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
