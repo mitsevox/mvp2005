@@ -39,6 +39,7 @@
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
 #include "unk/platformruntime.h"
+#include "unk/particles.h"
 #include "unk/scenerender.h"
 #include <assert.h>
 #include <stdio.h>
@@ -67,7 +68,6 @@ extern "C" int AllocateRenderIndexList(RenderModelCollection* collection, int li
 extern "C" void AppendRenderIndex(RenderModelCollection* collection, int entry, int listIndex);
 extern "C" void ReleaseResourcePoller();
 ResourcePoller* GetResourcePoller(cTPScene* scene);
-extern "C" void fn_8030E504();
 extern "C" void fn_8030E5E4();
 extern "C" void fn_80308E5C(RenderModelBinding* binding);
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
@@ -90,9 +90,7 @@ extern int lbl_8061EAA4;
 extern int lbl_8061EAA8;
 extern int lbl_8061EAAC;
 
-// Read the lists of pictures and models that move, and where the flags hang.
-extern "C" void fn_8031A948(const char* text, unsigned int length, Unk8031AC48* animations, int* count);
-extern "C" void fn_8031B648(const char* text, unsigned int length, Unk8031B880* animations, int* count);
+// Reads where the flags hang.
 extern "C" void fn_8030962C(RenderModelBinding* binding, const char** cursor, unsigned int* remaining);
 extern "C" void ReplaceRenderCollectionTexture(RenderModelCollection* collection, EAGL::TAR* texture);
 extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::TAR* texture);
@@ -109,9 +107,7 @@ extern "C" void fn_80306780(cCrowdRender* crowd, RenderModelCollection* instance
 extern "C" void fn_8030675C(cCrowdRender* crowd, CrowdModelBinding* model);
 extern "C" void fn_80309A74(cFlagRender* flags, RenderModelBinding* model);
 extern "C" void fn_80308FF4(cFlagRender* flags, float windSpeed);
-extern "C" void fn_8030E47C(cParticleManager* particles);
 extern "C" void fn_8030E560(cTPScene* scene, cStadium* stadium, int number);
-extern "C" void fn_8031C498(Unk8031B4EC* models, int index, EAGL::Model* model);
 extern "C" void fn_80314B8C(cRenderManager* manager, EAGL::Model* model, cStadiumScoreboard* scoreboard,
                             cTPScene* scene);
 
@@ -177,11 +173,6 @@ extern const char lbl_8061EA98[1][5];
 
 extern "C" int fn_80075E7C(int stadium);
 extern "C" int fn_8030A838(const cViewVolume* view, const COORD3& min, const COORD3& max);
-extern "C" void fn_8030B63C(cSpriteBatch* sprites, EAGL::TAR* texture);
-extern "C" void fn_8030B6B8(cSpriteBatch* sprites, int clear);
-extern "C" void fn_8030B728(cSpriteBatch* sprites, int blend);
-extern "C" void fn_8030B820(cSpriteBatch* sprites, const COORD3* position, const COORD3* up, const COORD3* side,
-                            const cFloatColor* color, const COORD2* corners, float size, float frame);
 
 // The headings of a bank's list, and the folder of the animation files.
 static const char kBankFilesTag[] = "[Files]";
@@ -1943,21 +1934,21 @@ void cCameraFlashes::Update()
         int positionCount = stadium.mFlashPositionCount;
         if (!positionCount)
             return;
-        COORD3* positions = stadium.mFlashPositions;
+        StadiumFlashPlace* positions = stadium.mFlashPositions;
         COORD3 ahead, up, side;
         mScene->mDrawnLayer->mCameraView->CopyViewAxes(&ahead, &up, &side);
         cFloatColor color;
         color.Set(1.0f, 1.0f, 1.0f, 1.0f);
-        cSpriteBatch* sprites = mScene->mParticles->GetSprites();
-        fn_8030B63C(sprites, mTexture);
+        cParticleBuffer* sprites = mScene->mParticles->GetBuffer();
+        sprites->SetTexture(mTexture);
         sprites->Clear();
         float now = mScene->GetTime();
         mElapsed = mLastTime >= 0.0f ? now - mLastTime : 0.0f;
         mLastTime = now;
         for (int i = 0; i < mActiveCount; ++i) {
             if (now >= mStartTimes[i] && now <= mStartTimes[i] + 10.0f && mStates[i] & kStateLit) {
-                fn_8030B820(sprites, &mPositions[i], &up, &side, &color, lbl_8061EA78,
-                            30.0f - mSizes[i] * 3.0f, mSizes[i] * 0.005f);
+                sprites->Add(&mPositions[i], &up, &side, 30.0f - mSizes[i] * 3.0f, &color, mSizes[i] * 0.005f,
+                             lbl_8061EA78);
                 mSizes[i] += mElapsed * 60.0f;
                 if (mSizes[i] >= 10.0f) {
                     mSizes[i] = 0.0f;
@@ -1968,11 +1959,11 @@ void cCameraFlashes::Update()
                 int position = positionCount > 0 ? rand() % positionCount : 0;
                 mStates[i] = kStateLit;
                 mStartTimes[i] = now;
-                mPositions[i] = positions[position];
+                mPositions[i] = positions[position].mPosition;
             }
         }
-        fn_8030B728(sprites, 0);
-        fn_8030B6B8(sprites, 1);
+        sprites->SetBlend(PARTICLE_ADDITIVE_Z);
+        sprites->Draw(1);
         mPlayed += mElapsed * 60.0f;
         if (mPlayed > mDuration) {
             Stop();
@@ -2264,12 +2255,12 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
             crowd5->SetAttendance(backend->mConditions->mAttendance);
     }
 
-    scene->mUnk72C->mAnimations = mTextureAnimations;
-    scene->mUnk72C->mAnimationCount = mTextureAnimationCount;
-    scene->mUnk730->mAnimations = mModelAnimations;
-    scene->mUnk730->mAnimationCount = mModelAnimationCount;
+    scene->mTextureAnims->mRecords = mTextureAnimations;
+    scene->mTextureAnims->mNumRecords = mTextureAnimationCount;
+    scene->mGeometryAnims->mRecords = mModelAnimations;
+    scene->mGeometryAnims->mNumRecords = mModelAnimationCount;
     for (int model = 0; model < mModelAnimationCount; ++model)
-        fn_8031C498(scene->mUnk730, model, mAnimatedModels[model].mModel);
+        scene->mGeometryAnims->CreateActor(model, mAnimatedModels[model].mModel);
 
     const char* cursor = mStadiumInfo;
     unsigned int remaining = strlen(mStadiumInfo);
@@ -2469,7 +2460,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     stadium->GetWind(windSpeed, windDirection);
     fn_80308FF4(flags, windSpeed);
     if (scene->mParticles)
-        fn_8030E47C(scene->mParticles);
+        scene->mParticles->LoadSystems();
     if (scene->mMode == 0
         && (mStadium == STADIUM_SAFENITE || mStadium == STADIUM_SBCPDAY || mStadium == STADIUM_SBCPNITE
             || mStadium == STADIUM_A002DAY))
@@ -3127,11 +3118,11 @@ int cStadiumAssets::Load(int stadium, float attendance)
     int count = 0;
     ReadDelimitedIntInRange(&cursor, &remaining, &count, 0, 0x400, '\n');
     mFlashPositionCount = count; // The loop below cuts it to 16 bits, though it is never above 0x400.
-    mFlashPositions = new ((cMemHeap*)0) COORD3[count];
+    mFlashPositions = new ((cMemHeap*)0) StadiumFlashPlace[count];
     for (i = 0; i < (short)count; ++i) {
-        ReadDelimitedFloat(&cursor, &remaining, &mFlashPositions[i].x, ',');
-        ReadDelimitedFloat(&cursor, &remaining, &mFlashPositions[i].y, ',');
-        ReadDelimitedFloat(&cursor, &remaining, &mFlashPositions[i].z, '\n');
+        ReadDelimitedFloat(&cursor, &remaining, &mFlashPositions[i].mPosition.x, ',');
+        ReadDelimitedFloat(&cursor, &remaining, &mFlashPositions[i].mPosition.y, ',');
+        ReadDelimitedFloat(&cursor, &remaining, &mFlashPositions[i].mPosition.z, '\n');
     }
     delete[] walls;
     delete[] colliders;
@@ -3281,9 +3272,10 @@ int cStadiumAssets::Load(int stadium, float attendance)
         store->ShowTaggedGroups(mUserAlignedModel, &mVisibility.mUserAligned, 1, 0);
     }
 
-    fn_8031A948(textureAnimations, (unsigned short)strlen(textureAnimations), mTextureAnimations,
-                &mTextureAnimationCount);
-    fn_8031B648(modelAnimations, (unsigned short)strlen(modelAnimations), mModelAnimations, &mModelAnimationCount);
+    cTextureAnims::Load(textureAnimations, (unsigned short)strlen(textureAnimations), mTextureAnimations,
+                        &mTextureAnimationCount);
+    cGeometryAnims::Load(modelAnimations, (unsigned short)strlen(modelAnimations), mModelAnimations,
+                         &mModelAnimationCount);
     unsigned int flagRemaining = strlen(flagPlacement);
     const char* flagCursor = flagPlacement;
     fn_8030962C(&mFlags, &flagCursor, &flagRemaining);
@@ -3441,7 +3433,7 @@ void cStadiumAssets::FindCrowdUVOffsets(CrowdModelBinding* binding)
 void cStadiumAssets::Release()
 {
     ResourceTagStore* store = lbl_8061EA68;
-    fn_8030E504();
+    cParticleManager::ReleaseSystems();
     fn_8030E5E4();
     if (gCameraFlashes)
         ReleaseCameraFlashes();
@@ -3454,9 +3446,9 @@ void cStadiumAssets::Release()
     DELETE_AND_CLEAR(mStadiumInfo);
     DELETE_AND_CLEAR(mRemapInfo);
     int i;
-    for (i = 0; i < kMaximumModelAnimations; ++i)
+    for (i = 0; i < MAX_GEOMETRY_ANIMS; ++i)
         mModelAnimations[i].Release();
-    for (i = 0; i < kMaximumTextureAnimations; ++i)
+    for (i = 0; i < MAX_TEXTURE_ANIMS; ++i)
         mTextureAnimations[i].Clear();
     if (mStadiumModel)
         mStadiumModel = 0;

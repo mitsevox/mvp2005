@@ -2,37 +2,7 @@
 // surface: the texture times the vertex colours.
 #include "rendermethods/rendermethods.h"
 
-extern RenderMethod rm_Texture;
-
-// The primitive this method draws: 7 inputs, matched to a model's data by name.
-struct GeoPrim_Texture : GeoPrim {
-    struct { int nElem; int (*data)[4]; } Parameters;
-    struct { int nElem; const MATRIX4* data; } MVMatrix;
-    struct { int nElem; COORD3* data; } Coordinates;
-    struct { int nElem; Colour* data; } Colours;
-    struct { int nElem; COORD2* data; } UV;
-    struct { int nElem; TAR* data; } Texture;
-    struct { int nElem; GeoPrimState* data; } State;
-
-    // Points the inputs that have a registered name at their variables.
-    GeoPrim_Texture() {
-        bool valid;
-        mpRenderMethod = &rm_Texture;
-        mpcode = 0;
-        MVMatrix.data = (const MATRIX4*)DynamicLoader::GetRegisteredVar(
-            "EAGL::ViewPort::gpModelViewMatrix", valid);
-        MVMatrix.nElem = 1;
-    }
-
-    static const int MaxElem;
-    static int gIdentifier;
-    static void* gVolatileData[1];
-    static void* gLastVolatileSource[1];
-    static int gNumVolatiles;
-    static void* gNoUploadsConstantSize[1];
-    static void* gNoUploadsVariableSize[1];
-    static unsigned char gDefaultPCode[];
-};
+#include "rendermethods/Texture.h"
 
 static char* Texture_FieldNames[] = {
     "Parameters", "MVMatrix", "Coordinates", "Colours", "UV", "Texture", "State", 0

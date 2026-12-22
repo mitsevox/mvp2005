@@ -103,6 +103,8 @@ public:
     void InitWind();
     void SetLightPosition(const COORD3& position) { mLightPosition = position; }
     void SetNetGroup(void* group) { mNetGroup = group; }
+    // How the wind blows along the field.
+    COORD3 GetWind() const { return mWind; }
     void GetWind(float& speed, float& direction) const
     {
         speed = mWindSpeed;
@@ -135,7 +137,9 @@ private:
     int mTransformMarkerCount;                    // 0x1144
     char mPad1148[0x18];                           // 0x1148 other registration state
     cStadiumTransformMarker mTransformMarkers[16]; // 0x1160
-    char mPad1B60[0x1FC];                          // 0x1B60 other placement and configuration
+    char mPad1B60[0x1E4];                          // 0x1B60 other placement and configuration
+    COORD3 mWind;                                  // 0x1D44
+    char mPad1D50[0xC];                            // 0x1D50
     float mWindSpeed;                              // 0x1D5C
     float mWindDirection;                          // 0x1D60
     char mPad1D64[0x8];                            // 0x1D64
