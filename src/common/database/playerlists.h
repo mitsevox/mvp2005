@@ -14,6 +14,15 @@ enum eTeamSet {
     TEAMS_AA = 0x7E000,
     TEAMS_A = 0x1F80000,
     TEAMS_ALL_LEVELS = 0x1FFFFFF,
+    // The leagues of the minor levels, in the order the table of teams has them.
+    TEAMS_AAA_1 = 0x1C0,
+    TEAMS_AAA_2 = 0x1E00,
+    TEAMS_AA_1 = 0x6000,
+    TEAMS_AA_2 = 0x18000,
+    TEAMS_AA_3 = 0x60000,
+    TEAMS_A_1 = 0x180000,
+    TEAMS_A_2 = 0x600000,
+    TEAMS_A_3 = 0x1800000,
     // The clubs of the majors whose organization has 0 or 1 in field 0x14, of unknown use.
     TEAMS_UNK4000000 = 0x4000000,
     TEAMS_UNK8000000 = 0x8000000,

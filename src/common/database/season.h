@@ -367,7 +367,7 @@ public:
 
     // The draft and the offseason, for the menus.
     int DraftPlayer(unsigned int player);
-    int SignPlayer(unsigned int player, float salary, int years, int isUser);
+    int SignPlayer(unsigned int player, float salary, int years, int level);
     cPlayerDraft* GetDraft() const;
     cPickList<int>* GetDraftPlayers();
     cPickList<int>* GetDraftTurns();

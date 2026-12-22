@@ -493,9 +493,9 @@ int cSeason::DraftPlayer(unsigned int player)
 }
 
 // Signs a player who was drafted.
-int cSeason::SignPlayer(unsigned int player, float salary, int years, int isUser)
+int cSeason::SignPlayer(unsigned int player, float salary, int years, int level)
 {
-    return mOffseason->mDraft->Sign(player, salary, years, isUser);
+    return mOffseason->mDraft->Sign(player, salary, years, level);
 }
 
 // The draft, or 0 when it is not the offseason.

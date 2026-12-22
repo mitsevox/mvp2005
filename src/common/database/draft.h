@@ -38,10 +38,11 @@ struct cDraftClub {
     int mNumFilled;     // 0x4
 };
 
-// How a club fills its roster of 25 in the fantasy draft: the hitters have the first 14 places.
+// How a club fills its roster of 25 in the fantasy draft. The regulars have the first 14 places: eight
+// fielders, five starters and a reliever.
 class cDraftRoster : public cDraftClub {
 public:
-    enum { kNumPlaces = 25, kNumHitters = 14, kNumRounds = 75 };
+    enum { kNumPlaces = 25, kNumRegulars = 14, kNumRounds = 75 };
 
     int IsOf(unsigned int team) const { return mTeam == team; }
     void Start(unsigned int team);
@@ -97,7 +98,7 @@ public:
     int Pick(unsigned int player);
     void PickForTeam(int unk);
     int CheckPlayer(unsigned int player) const;
-    int Sign(unsigned int player, float salary, int years, int isUser);
+    int Sign(unsigned int player, float salary, int years, int level);
     unsigned int GetPick(int turn, int round) const;
     unsigned int GetTeam(int turn, int round) const;
     int IsPicked(unsigned int index) const;

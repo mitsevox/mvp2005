@@ -39,7 +39,7 @@ enum eStaffTable {
 // The next table; stops after the last one.
 inline eStaffTable& operator++(eStaffTable& table)
 {
-    table = table > STAFF_TABLE_TRAINERS ? table : (eStaffTable)(table + 1);
+    table = table <= STAFF_TABLE_TRAINERS ? (eStaffTable)(table + 1) : table;
     return table;
 }
 
@@ -52,7 +52,7 @@ struct cStaffOffer {
 void ListStaff(cPickList<int>* staff, int table);
 void ListFreeStaff(cPickList<int>* staff, int table);
 void ListDynastyStaff(cPickList<int>* staff, int table);
-void ListAllStaff(cPickList<int>* staff);
+void ListAllStaff(cPickList<int>* staff); // only the trainers, by mistake
 void SortStaffByRating(cPickList<int>* staff, int table, int descending);
 
 enum { kNumScoutRatings = 5 };

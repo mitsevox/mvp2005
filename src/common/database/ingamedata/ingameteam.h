@@ -89,8 +89,10 @@ enum RestMode {
 
 // Columns of a player's ratings that game code uses by name.
 enum PlayerRating {
+    PLAYER_BIRTH_DAY = 1,  // a day number
     PLAYER_POSITION = 5,
     PLAYER_SECOND_POSITION = 6,
+    PLAYER_IS_LEGEND = 7,
     PLAYER_BATS = 8,    // a PlayerHand
     PLAYER_THROWS = 9,  // the same
     PLAYER_IS_HIDDEN = 11,  // a legend who is still locked, or a created player not made yet
@@ -229,7 +231,9 @@ enum PitchingStat {
 };
 
 enum PitchingAverage {
+    PITCHING_INNINGS_PITCHED = 0,
     PITCHING_EARNED_RUN_AVERAGE = 1,
+    PITCHING_WIN_PERCENTAGE = 2,
     PITCHING_WALKS_HITS_PER_INNING = 3,
     PITCHING_WALKS_PER_NINE = 5,
     PITCHING_STRIKEOUTS_PER_NINE = 6,

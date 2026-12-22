@@ -22,7 +22,7 @@ enum eTeamGoal {
     TEAM_GOAL_ROAD_WINS,             // WinX@Away
     TEAM_GOAL_DIVISION_SERIES,       // WinXDivSeries
     TEAM_GOAL_HOME_RUNS,             // XHRsforTeam
-    TEAM_GOAL_WIN_SHARE,             // WinPct
+    TEAM_GOAL_WIN_PERCENTAGE,        // WinPct
     TEAM_GOAL_WINS,                  // WinX
     TEAM_GOAL_FORTY_FORTY,           // FortyForty: 40 home runs and 40 steals by one player
     TEAM_GOAL_GOLD_GLOVES,           // XGoldGlovesYyrs
