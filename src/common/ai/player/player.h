@@ -1183,6 +1183,7 @@ public:
     cActionGoal3* StartGoal3() { Start(3); return (cActionGoal3*)mPayload; }
     cMovementGoal4* StartMovement4() { Start(4); return (cMovementGoal4*)mPayload; }
     cActionGoalUnk5* StartThrow() { Start(5); return (cActionGoalUnk5*)mPayload; }
+    cCatchGoal* GetCatch() { return mKind == 6 ? (cCatchGoal*)mPayload : 0; }
     cCatchGoal* StartCatch() { Start(6); return (cCatchGoal*)mPayload; }
     cActionGoal9* StartGoal9() { Start(9); return (cActionGoal9*)mPayload; }
     cMoveGoal* StartMove() { Start(10); return (cMoveGoal*)mPayload; }
@@ -1432,6 +1433,12 @@ public:
         if (mInt190 == 1)
             mValues[key][0].f = v;
         mValues[key][mInt190].f = v;
+    }
+    void SetInUse(int key, int v)
+    {
+        if (mInt190 == 1)
+            mValues[key][0].i = v;
+        mValues[key][mInt190].i = v;
     }
 
     // Uses the set kept for planning until Restore, so that a plan leaves the live values alone.
@@ -1701,6 +1708,18 @@ public:
     // How fast the player is moving over the ground now, in inches a second.
     float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
     COORD3 GetPos93C() const { return mPos93C; }
+    void SetPos93C(COORD3 point) { mPos93C = point; }
+    void SetPos948(COORD3 point) { mPos948 = point; }
+    // Marks the point as unused.
+    void ClearPos93C() { mPos93C.y = -1000.0f; }
+    void ClearPos948() { mPos948.y = -1000.0f; }
+    void SetPlayRate(float rate) { mRecord734.SetInUse(kValue09, rate); }
+    // Turns the player by an angle a frame, for a number of frames.
+    void TurnBy(float angle, int frames) {
+        mInt95C = 0;
+        mInt958 = frames;
+        mFloat954 = angle;
+    }
     int Unk8023EB80(int index);
     void Unk802456C8(float delay, int active, cCatchGoal* goal);
     void Unk80249724();

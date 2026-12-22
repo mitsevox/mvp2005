@@ -225,7 +225,21 @@ public:
 
     // The placement and heading, marked as given.
     void PlaceAs(cSceneObject* object);
+    void PlaceAt(COORD3 position);
     void Face(float heading);
+    void SetSpeed(float speed) { mSpeed = speed; }
+    void SetAnimationCode(int code) { mAnimationCode = code; }
+    void SetPlanTime(float time) { mPlanTime = time; }
+    void AddPlanTime(float time) { mPlanTime += time; }
+    // Ends the plan at a time.
+    void EndAt(float time) {
+        mUnkD8 = 1;
+        mPlanTime = time;
+    }
+    void SetKind(unsigned int kind) {
+        mKindId = kind;
+        mFlags |= kHasKind;
+    }
 
     char mPadC0[0xC];         // 0xC0 through 0xCB unknown
     int mAnimationCode;       // 0xCC code used when this target is supplied

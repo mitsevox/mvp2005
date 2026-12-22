@@ -44,9 +44,6 @@ static inline int abs(int x)
     return x < 0 ? -x : x;
 }
 #else
-#ifdef __cplusplus
-extern "C"
-#endif
 int abs(int x);
 #endif
 

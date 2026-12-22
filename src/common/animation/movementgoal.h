@@ -43,8 +43,8 @@ public:
     bool TagRunner(cPlayer* player, cPlayer* runner);
     int IsChasingRunner(cPlayer* fielder, cPlayer* runner);
     // Gives the points of the move being made. The goals that choose a move have their own.
-    void SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points, int* selection,
-                        int pointCount, float) {
+    void SelectMovement(cPlayer*, cChooseTarget* target, int, float, COORD3* points, int* selection,
+                        int pointCount) {
         FillPoints(target, pointCount, selection, points);
     }
     void GetStepTurn(int slot, const COORD3& from, float heading, const COORD3& to, int shortStep,
@@ -56,7 +56,19 @@ public:
     }
     COORD3 GetDestination() const { return mDestination; }
     COORD3 GetDirection() const { return mDirection; }
+    void PassUnk34(int value);
+    void PassUnk38(int value);
+    void PassUnk40(int value);
+    void PassUseUnk7C(int value);
+    void PassUnk7C(float value);
     void SetUnk34(int value) { mUnk34 = value; }
+    // The setup value for this goal: the override when there is one.
+    int GetUnk38() const {
+        int value = mUnk38;
+        if (mUnk3C != -1)
+            value = mUnk3C;
+        return value;
+    }
     void SetUnk38(int value) { mUnk38 = value; }
     void SetUnk40(int value) { mUnk40 = value; }
     // Records how far the goal has come; it never goes back.
@@ -92,6 +104,8 @@ public:
     cGoalMovement* SetBase(int base);
     cGoalMovement* SetDirection(COORD3 direction);
     void SetUnk74(float value);
+    // The value given, or -1 without one.
+    float GetUnk74() const { return mUseUnk74 ? mUnk74 : -1.0f; }
     cGoalMovement* SetUnk80(float value);
     cGoalMovement* SetUnk84(float value);
     bool HasUnkNodeKind();
@@ -141,7 +155,8 @@ public:
     unsigned int mUnkFlag11 : 1;
     unsigned int mUseUnk74 : 1;
     unsigned int mUseUnk80 : 1;
-    unsigned int mUnkFlags14 : 4;
+    unsigned int mUnkFlags15 : 3;
+    unsigned int mUseUnk7C : 1;
     unsigned int mFlag13 : 1;
     unsigned int mFlag12 : 1;
     unsigned int : 12;
@@ -156,13 +171,20 @@ private:
     float CalculateMovementSpeed(cPlayer* player, cChooseTarget* target, int setup, float* measurement);
 };
 
+// These hand the goal's own setup on to its movement.
+inline void cMovementRequest::PassUnk34(int value) { mMovement->mUnk34 = value; }
+inline void cMovementRequest::PassUnk38(int value) { mMovement->mUnk38 = value; }
+inline void cMovementRequest::PassUnk40(int value) { mMovement->mUnk40 = value; }
+inline void cMovementRequest::PassUseUnk7C(int value) { mMovement->mUseUnk7C = value; }
+inline void cMovementRequest::PassUnk7C(float value) { mMovement->mUnk7C = value; }
+
 // The payload initialized by animation action kind 0. In progress.
 class cActionGoal0 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     void SetUnk48(int value) { mUnk48 = value; }
 
 private:
@@ -178,8 +200,8 @@ public:
         mUnk48 = 0;
     }
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
 
 private:
     int mUnk48;            // 0x48: cleared at reset
@@ -190,8 +212,8 @@ class cActionGoal3 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     void SetUnk48(int value) { mUnk48 = value; }
 
 private:
@@ -203,8 +225,8 @@ class cActionGoal11 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     void SetActionKey(unsigned int key);
     bool HasSameActionKey(const cActionGoal11& other);
 
@@ -218,8 +240,8 @@ class cActionGoal12 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     bool HasSameGoal(const cActionGoal12* other, cPlayer* player);
     int IsFinished(cPlayer*) { return 0; }
     int IsSliding() const { return mUnk4C > 3; }
@@ -248,8 +270,8 @@ class cActionGoal8 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
 };
 
 // The payload initialized by animation action kind 9, a wait. In progress.
@@ -257,8 +279,8 @@ class cActionGoal9 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     bool HasSameGoal(const cActionGoal9* other);
 
 private:
@@ -274,7 +296,7 @@ public:
     void Reset() { mUnk48 = 0; }
     int Update(cPlayer* player);
     // Nothing to work out for this goal.
-    void SelectMovement(cPlayer*, cChooseTarget*, int, COORD3*, int*, int, float) {}
+    void SelectMovement(cPlayer*, cChooseTarget*, int, float, COORD3*, int*, int) {}
 
 private:
     int mUnk48;            // 0x48: cleared at reset
@@ -303,8 +325,8 @@ public:
     cActionGoal13* SetDirection(COORD3 direction);
     int UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
     bool HasSameAlternateMovement(const cActionGoal13* other) const;
-    void SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
-                        int* selection, int pointCount, float);
+    void SelectMovement(cPlayer*, cChooseTarget* target, int, float, COORD3* points, int* selection,
+                        int pointCount);
 
 private:
     int EvaluateAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
@@ -336,8 +358,8 @@ class cActionGoal7 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     bool HasSameGoal(const cActionGoal7& other);
 };
 
@@ -355,8 +377,8 @@ public:
     bool IsEligible(cPlayer* player);
     bool HasUnkNodeKind();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event,
-                        COORD3* points, int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     bool HasSameMovement(const cMovementGoal4& other, cPlayer* player, cChooseTarget* target);
 
 private:
