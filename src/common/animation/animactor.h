@@ -208,6 +208,9 @@ public:
     void ApplyTrack(int track, const unsigned int** from, const unsigned int** to);
     void ResetTrack(int track);
     COORD3 GetTrackPosition(int track);
+    COORD3 GetVec320() const { return mVec320; }
+    void SetVec320(COORD3 value) { mVec320 = value; }
+    void SetVec32C(COORD3 value) { mVec32C = value; }
 
     cAnimTrack mTracks[6];     // 0x0C4
     char mPad184[0x1C];        // 0x184 unknown: not read by matched code

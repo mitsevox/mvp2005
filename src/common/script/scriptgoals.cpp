@@ -17,10 +17,6 @@ extern int lbl_8068B878;
 
 void ResolveIdleGoalSettings(int& urgency, int& intensity, int& accuracy);
 
-// Sends a run goal to a side's dugout.
-extern "C" cMovementGoal4* fn_8028EE4C(cMovementGoal4* goal, int side, int);
-// Places a player, turned to the heading when one is given.
-extern "C" void fn_80299B98(cPlayer* player, const COORD3& point, const float* heading);
 
 // Creates an idle command whose settings come from registration and the tuning hooks.
 cScriptIdleGoal::cScriptIdleGoal() : cScriptCommand(TYPE_ID)
@@ -268,7 +264,7 @@ void cScriptRunGoal::StartRun(cPlayer* player)
         goal->SetUnk54(mSpeedPercentage);
         goal->SetUnk34(1);
         if (mRunToDugout) {
-            fn_8028EE4C(goal, player->mInt708, 0);
+            goal->SetDugoutDestination(player->mInt708, 0);
             goal->EnableFlag13();
         } else if (mBaseDestination) {
             goal->SetBase(mBaseName);
@@ -334,16 +330,16 @@ void cTeleportActor::Begin(cScriptCommandContext* context, int track, float, flo
         if (mUseMarker) {
             cLocationObject* marker = cLocationObject::Find(mMarker);
             if (!marker) {
-                fn_80299B98(player, gZeroCoord3, 0);
+                PlacePlayer(player, gZeroCoord3, 0);
             } else {
                 COORD3 position = marker->GetPosition();
                 AddTo(position, mDestination);
                 float heading = DEG_TO_RAD(marker->mRotation);
-                fn_80299B98(player, position, &heading);
+                PlacePlayer(player, position, &heading);
             }
         } else {
             float heading = DEG_TO_RAD(mRotation.y);
-            fn_80299B98(player, mDestination, &heading);
+            PlacePlayer(player, mDestination, &heading);
         }
     }
 }

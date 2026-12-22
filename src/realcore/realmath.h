@@ -335,6 +335,11 @@ inline float Abs(float x) {
     return fabsf(x);
 }
 
+// -1 for a negative number, else 1.
+inline float Sign(float value) {
+    return value < 0.0f ? -1.0f : 1.0f;
+}
+
 // The value, held between 0 and 1.
 inline float ClampToUnit(float value) {
     return value > 1.0f ? 1.0f : value < 0.0f ? 0.0f : value;

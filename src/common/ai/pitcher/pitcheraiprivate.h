@@ -96,9 +96,4 @@ inline float GetHittableMaxY(cBatterAI* batter)
     return batter->Unk801CDA78();
 }
 
-inline float Sign(float value)
-{
-    return value < 0.0f ? -1.0f : 1.0f;
-}
-
 #endif

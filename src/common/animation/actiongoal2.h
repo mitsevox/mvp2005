@@ -17,8 +17,16 @@ public:
     bool IsUnk4CSet() const { return mUnk4C == 1; }
 
 private:
-    unsigned int mKey;    // 0x48: which pose to stand in, by number; 0 after reset
-    int mUnk4C;           // 0x4C: -1 when the goal is prepared
+
+    float GetFacing(cPlayer* player);
+    unsigned int GetAnimation(cPlayer* player, int pose);
+    unsigned int GetTurnAnimation(cPlayer*, int pose);
+    int GetPose() const;
+    COORD3 GetPoint() const;
+    float GetTurnTolerance() const;
+
+    int mKey;             // 0x48: which pose to stand in, by number; 0 after reset
+    int mUnk4C;           // 0x4C: -1 when the goal is prepared, 1 while the player turns, then 0
     int mUnk50;           // 0x50: value supplied by fielding setup, initially -1
     COORD3 mPoint;        // 0x54: point supplied by fielding setup
     int mHasPoint;        // 0x60: records whether a point has been supplied
