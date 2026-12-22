@@ -26770,6 +26770,610 @@ source-form	0x8026FDB0	0x8026FEB8	GetRunSpeedRatio__FP14cChooseContext: full and
 source-form	0x8026DDE8	0x8026DE5C	__16cChoiceValueList: store order	inferred	-	-	The members are cleared in the order of the target's stores after scheduling; in the order of the layout it has 29 of 29 instructions, 75.9% alike.
 source-form	0x8026DFE4	0x8026E2E8	Parse__16cChoiceValueListPCci: str, len and the counter	inferred	-	-	str and len set after the declarations: as initialisers their two stores swap (193 of 193 instructions, 98.4%). One counter for both loops: with two, 89.6%. A break at a bad entry instead of the test in the loop: 194, 94.6%. The kept position written before the current one: the other way round 99.0%. Triangles stored through the running pointer: by index 200, 91.6%.
 source-form	0x8026E364	0x8026EC68	Choose__16cChoiceValueListP7cPlayerffP7cChoiceii: j, next, dx and dy, and the locals	inferred	-	-	j = 0 at its declaration, before the loop sets it again: without it 577 of 577 instructions, 98.8%. next filled by three statements: as an initialiser 580, 80.2%. dx and dy from the nearest entry are stored in the target and not read: without them 566, 91.2%. The result local: without it 575, 91.0%. distance, sideX and sideY declared ahead of use: at their use 85.6% and 98.6%, from the stack slots. The side bit shifted along: 1 << i 576, 94.4%. The offsets as locals: without them 573, 89.7%. amount as abs(t): without abs 574, 95.7%. The chained copies in the order of the target's stores: the other way round 99.7%.
+name	0x8006772C	-	Set_gAEMSmaxVol__Fi	target	-	-	T1 (E3+E6) for gAEMSmaxVol, EA's name for the volume: the call passes gAEMSmaxVolHandle, which RegisterInterfaces fills from the id whose string is "gAEMSmaxVol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x8006772C	0x8006777C	Set_gAEMSmaxVol__Fi	target	exact	exact	Existing start; the final return is at 0x80067778.
+name	0x800677F0	-	Set_gPitcher_throw_Vol__Fi	target	-	-	T1 (E3+E6) for gPitcher_throw_Vol, EA's name for the volume: the call passes gPitcher_throw_VolHandle, which RegisterInterfaces fills from the id whose string is "gPitcher_throw_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800677F0	0x80067840	Set_gPitcher_throw_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006783C.
+name	0x80067840	-	Set_gBackcatcher_catch_Vol__Fi	target	-	-	T1 (E3+E6) for gBackcatcher_catch_Vol, EA's name for the volume: the call passes gBackcatcher_catch_VolHandle, which RegisterInterfaces fills from the id whose string is "gBackcatcher_catch_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067840	0x80067890	Set_gBackcatcher_catch_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006788C.
+name	0x80067890	-	Set_gCollision_Vol__Fi	target	-	-	T1 (E3+E6) for gCollision_Vol, EA's name for the volume: the call passes gCollision_VolHandle, which RegisterInterfaces fills from the id whose string is "gCollision_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067890	0x800678E0	Set_gCollision_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800678DC.
+name	0x800678E0	-	Set_gBall_hit_wall_Vol__Fi	target	-	-	T1 (E3+E6) for gBall_hit_wall_Vol, EA's name for the volume: the call passes gBall_hit_wall_VolHandle, which RegisterInterfaces fills from the id whose string is "gBall_hit_wall_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800678E0	0x80067930	Set_gBall_hit_wall_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006792C.
+name	0x80067930	-	Set_gBat_hit_Vol__Fi	target	-	-	T1 (E3+E6) for gBat_hit_Vol, EA's name for the volume: the call passes gBat_hit_VolHandle, which RegisterInterfaces fills from the id whose string is "gBat_hit_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067930	0x80067980	Set_gBat_hit_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006797C.
+name	0x80067980	-	Set_gBat_swing_Vol__Fi	target	-	-	T1 (E3+E6) for gBat_swing_Vol, EA's name for the volume: the call passes gBat_swing_VolHandle, which RegisterInterfaces fills from the id whose string is "gBat_swing_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067980	0x800679D0	Set_gBat_swing_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800679CC.
+name	0x800679D0	-	Set_gReg_catch_Vol__Fi	target	-	-	T1 (E3+E6) for gReg_catch_Vol, EA's name for the volume: the call passes gReg_catch_VolHandle, which RegisterInterfaces fills from the id whose string is "gReg_catch_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800679D0	0x80067A20	Set_gReg_catch_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067A1C.
+name	0x80067A20	-	Set_gReg_throw_Vol__Fi	target	-	-	T1 (E3+E6) for gReg_throw_Vol, EA's name for the volume: the call passes gReg_throw_VolHandle, which RegisterInterfaces fills from the id whose string is "gReg_throw_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067A20	0x80067A70	Set_gReg_throw_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067A6C.
+name	0x80067A70	-	Set_gPitchWhoosh_Vol__Fi	target	-	-	T1 (E3+E6) for gPitchWhoosh_Vol, EA's name for the volume: the call passes gPitchWhoosh_VolHandle, which RegisterInterfaces fills from the id whose string is "gPitchWhoosh_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067A70	0x80067AC0	Set_gPitchWhoosh_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067ABC.
+name	0x80067AC0	-	Set_gCRWD_ram_Vol__Fi	target	-	-	T1 (E3+E6) for gCRWD_ram_Vol, EA's name for the volume: the call passes gCRWD_ram_VolHandle, which RegisterInterfaces fills from the id whose string is "gCRWD_ram_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067AC0	0x80067B10	Set_gCRWD_ram_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067B0C.
+name	0x80067B10	-	Set_gCRWD_histream_Vol__Fi	target	-	-	T1 (E3+E6) for gCRWD_histream_Vol, EA's name for the volume: the call passes gCRWD_histream_VolHandle, which RegisterInterfaces fills from the id whose string is "gCRWD_histream_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067B10	0x80067B60	Set_gCRWD_histream_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067B5C.
+name	0x80067B60	-	Set_gCRWD_lowstream_Vol__Fi	target	-	-	T1 (E3+E6) for gCRWD_lowstream_Vol, EA's name for the volume: the call passes gCRWD_lowstream_VolHandle, which RegisterInterfaces fills from the id whose string is "gCRWD_lowstream_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067B60	0x80067BB0	Set_gCRWD_lowstream_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067BAC.
+name	0x80067BB0	-	Set_gCRWD_reacts_gen_Vol__Fi	target	-	-	T1 (E3+E6) for gCRWD_reacts_gen_Vol, EA's name for the volume: the call passes gCRWD_reacts_gen_VolHandle, which RegisterInterfaces fills from the id whose string is "gCRWD_reacts_gen_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067BB0	0x80067C00	Set_gCRWD_reacts_gen_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067BFC.
+name	0x80067C00	-	Set_gBat_bunt_Vol__Fi	target	-	-	T1 (E3+E6) for gBat_bunt_Vol, EA's name for the volume: the call passes gBat_bunt_VolHandle, which RegisterInterfaces fills from the id whose string is "gBat_bunt_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067C00	0x80067C50	Set_gBat_bunt_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067C4C.
+name	0x80067C50	-	Set_gSlide_Vol__Fi	target	-	-	T1 (E3+E6) for gSlide_Vol, EA's name for the volume: the call passes gSlide_VolHandle, which RegisterInterfaces fills from the id whose string is "gSlide_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067C50	0x80067CA0	Set_gSlide_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067C9C.
+name	0x80067CA0	-	Set_gBall_bounce_Vol__Fi	target	-	-	T1 (E3+E6) for gBall_bounce_Vol, EA's name for the volume: the call passes gBall_bounce_VolHandle, which RegisterInterfaces fills from the id whose string is "gBall_bounce_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067CA0	0x80067CF0	Set_gBall_bounce_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067CEC.
+name	0x80067CF0	-	Set_gBat_drop_Vol__Fi	target	-	-	T1 (E3+E6) for gBat_drop_Vol, EA's name for the volume: the call passes gBat_drop_VolHandle, which RegisterInterfaces fills from the id whose string is "gBat_drop_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067CF0	0x80067D40	Set_gBat_drop_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067D3C.
+name	0x80067D40	-	Set_gApplause_Vol__Fi	target	-	-	T1 (E3+E6) for gApplause_Vol, EA's name for the volume: the call passes gApplause_VolHandle, which RegisterInterfaces fills from the id whose string is "gApplause_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067D40	0x80067D90	Set_gApplause_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067D8C.
+name	0x80067D90	-	Set_gCheer_Vol__Fi	target	-	-	T1 (E3+E6) for gCheer_Vol, EA's name for the volume: the call passes gCheer_VolHandle, which RegisterInterfaces fills from the id whose string is "gCheer_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067D90	0x80067DE0	Set_gCheer_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067DDC.
+name	0x80067DE0	-	Set_gAnticipation_Vol__Fi	target	-	-	T1 (E3+E6) for gAnticipation_Vol, EA's name for the volume: the call passes gAnticipation_VolHandle, which RegisterInterfaces fills from the id whose string is "gAnticipation_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067DE0	0x80067E30	Set_gAnticipation_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067E2C.
+name	0x80067E30	-	Set_gTension_Vol__Fi	target	-	-	T1 (E3+E6) for gTension_Vol, EA's name for the volume: the call passes gTension_VolHandle, which RegisterInterfaces fills from the id whose string is "gTension_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067E30	0x80067E80	Set_gTension_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067E7C.
+name	0x80067E80	-	Set_gBoo_Vol__Fi	target	-	-	T1 (E3+E6) for gBoo_Vol, EA's name for the volume: the call passes gBoo_VolHandle, which RegisterInterfaces fills from the id whose string is "gBoo_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067E80	0x80067ED0	Set_gBoo_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067ECC.
+name	0x80067ED0	-	Set_gOh_Vol__Fi	target	-	-	T1 (E3+E6) for gOh_Vol, EA's name for the volume: the call passes gOh_VolHandle, which RegisterInterfaces fills from the id whose string is "gOh_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067ED0	0x80067F20	Set_gOh_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067F1C.
+name	0x80067F20	-	Set_gOhBoo_Vol__Fi	target	-	-	T1 (E3+E6) for gOhBoo_Vol, EA's name for the volume: the call passes gOhBoo_VolHandle, which RegisterInterfaces fills from the id whose string is "gOhBoo_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067F20	0x80067F70	Set_gOhBoo_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067F6C.
+name	0x80067F70	-	Set_gBooFOLLOWOH_Vol__Fi	target	-	-	T1 (E3+E6) for gBooFOLLOWOH_Vol, EA's name for the volume: the call passes gBooFOLLOWOH_VolHandle, which RegisterInterfaces fills from the id whose string is "gBooFOLLOWOH_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067F70	0x80067FC0	Set_gBooFOLLOWOH_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80067FBC.
+name	0x80067FC0	-	Set_gCheerApls_Vol__Fi	target	-	-	T1 (E3+E6) for gCheerApls_Vol, EA's name for the volume: the call passes gCheerApls_VolHandle, which RegisterInterfaces fills from the id whose string is "gCheerApls_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80067FC0	0x80068010	Set_gCheerApls_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006800C.
+name	0x80068010	-	Set_gAplsFOLLOWCHEER_Vol__Fi	target	-	-	T1 (E3+E6) for gAplsFOLLOWCHEER_Vol, EA's name for the volume: the call passes gAplsFOLLOWCHEER_VolHandle, which RegisterInterfaces fills from the id whose string is "gAplsFOLLOWCHEER_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068010	0x80068060	Set_gAplsFOLLOWCHEER_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006805C.
+name	0x80068060	-	Set_gOhApplause_Vol__Fi	target	-	-	T1 (E3+E6) for gOhApplause_Vol, EA's name for the volume: the call passes gOhApplause_VolHandle, which RegisterInterfaces fills from the id whose string is "gOhApplause_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068060	0x800680B0	Set_gOhApplause_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800680AC.
+name	0x800680B0	-	Set_gAplsFOLLOWOH_Vol__Fi	target	-	-	T1 (E3+E6) for gAplsFOLLOWOH_Vol, EA's name for the volume: the call passes gAplsFOLLOWOH_VolHandle, which RegisterInterfaces fills from the id whose string is "gAplsFOLLOWOH_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800680B0	0x80068100	Set_gAplsFOLLOWOH_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800680FC.
+name	0x80068100	-	Set_gOhCheer_Vol__Fi	target	-	-	T1 (E3+E6) for gOhCheer_Vol, EA's name for the volume: the call passes gOhCheer_VolHandle, which RegisterInterfaces fills from the id whose string is "gOhCheer_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068100	0x80068150	Set_gOhCheer_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006814C.
+name	0x80068150	-	Set_gCheerFOLLOWOH_Vol__Fi	target	-	-	T1 (E3+E6) for gCheerFOLLOWOH_Vol, EA's name for the volume: the call passes gCheerFOLLOWOH_VolHandle, which RegisterInterfaces fills from the id whose string is "gCheerFOLLOWOH_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068150	0x800681A0	Set_gCheerFOLLOWOH_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006819C.
+name	0x800681A0	-	Set_gCheerapplsSHORT_Vol__Fi	target	-	-	T1 (E3+E6) for gCheerapplsSHORT_Vol, EA's name for the volume: the call passes gCheerapplsSHORT_VolHandle, which RegisterInterfaces fills from the id whose string is "gCheerapplsSHORT_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800681A0	0x800681F0	Set_gCheerapplsSHORT_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800681EC.
+name	0x800681F0	-	Set_gApplsSHORTFOLLOWcheer_Vol__Fi	target	-	-	T1 (E3+E6) for gApplsSHORTFOLLOWcheer_Vol, EA's name for the volume: the call passes gApplsSHORTFOLLOWcheer_VolHandle, which RegisterInterfaces fills from the id whose string is "gApplsSHORTFOLLOWcheer_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800681F0	0x80068240	Set_gApplsSHORTFOLLOWcheer_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006823C.
+name	0x80068240	-	Set_gHit_by_pitch_Vol__Fi	target	-	-	T1 (E3+E6) for gHit_by_pitch_Vol, EA's name for the volume: the call passes gHit_by_pitch_VolHandle, which RegisterInterfaces fills from the id whose string is "gHit_by_pitch_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068240	0x80068290	Set_gHit_by_pitch_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006828C.
+name	0x80068290	-	Set_gHelmetHit_Vol__Fi	target	-	-	T1 (E3+E6) for gHelmetHit_Vol, EA's name for the volume: the call passes gHelmetHit_VolHandle, which RegisterInterfaces fills from the id whose string is "gHelmetHit_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068290	0x800682E0	Set_gHelmetHit_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800682DC.
+name	0x800682E0	-	Set_gUmpire_Vol__Fi	target	-	-	T1 (E3+E6) for gUmpire_Vol, EA's name for the volume: the call passes gUmpire_VolHandle, which RegisterInterfaces fills from the id whose string is "gUmpire_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800682E0	0x80068330	Set_gUmpire_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006832C.
+name	0x80068330	-	Set_gBat_break_Vol__Fi	target	-	-	T1 (E3+E6) for gBat_break_Vol, EA's name for the volume: the call passes gBat_break_VolHandle, which RegisterInterfaces fills from the id whose string is "gBat_break_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068330	0x80068380	Set_gBat_break_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006837C.
+name	0x80068380	-	Set_gFull_Count_Vol__Fi	target	-	-	T1 (E3+E6) for gFull_Count_Vol, EA's name for the volume: the call passes gFull_Count_VolHandle, which RegisterInterfaces fills from the id whose string is "gFull_Count_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068380	0x800683D0	Set_gFull_Count_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800683CC.
+name	0x800683D0	-	Set_gBatterDitty_Vol__Fi	target	-	-	T1 (E3+E6) for gBatterDitty_Vol, EA's name for the volume: the call passes gBatterDitty_VolHandle, which RegisterInterfaces fills from the id whose string is "gBatterDitty_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800683D0	0x80068420	Set_gBatterDitty_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006841C.
+name	0x80068420	-	Set_gVendor_Vol__Fi	target	-	-	T1 (E3+E6) for gVendor_Vol, EA's name for the volume: the call passes gVendor_VolHandle, which RegisterInterfaces fills from the id whose string is "gVendor_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068420	0x80068470	Set_gVendor_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006846C.
+name	0x80068470	-	Set_gHeckle_Vol__Fi	target	-	-	T1 (E3+E6) for gHeckle_Vol, EA's name for the volume: the call passes gHeckle_VolHandle, which RegisterInterfaces fills from the id whose string is "gHeckle_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068470	0x800684C0	Set_gHeckle_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800684BC.
+name	0x800684C0	-	Set_gIntro_inningtrans_crowd_Vol__Fi	target	-	-	T1 (E3+E6) for gIntro_inningtrans_crowd_Vol, EA's name for the volume: the call passes gIntro_inningtrans_crowd_VolHandle, which RegisterInterfaces fills from the id whose string is "gIntro_inningtrans_crowd_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800684C0	0x80068510	Set_gIntro_inningtrans_crowd_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006850C.
+name	0x80068510	-	Set_gMetalImpact_Vol__Fi	target	-	-	T1 (E3+E6) for gMetalImpact_Vol, EA's name for the volume: the call passes gMetalImpact_VolHandle, which RegisterInterfaces fills from the id whose string is "gMetalImpact_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068510	0x80068560	Set_gMetalImpact_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006855C.
+name	0x80068560	-	Set_gRewardSfx_Vol__Fi	target	-	-	T1 (E3+E6) for gRewardSfx_Vol, EA's name for the volume: the call passes gRewardSfx_VolHandle, which RegisterInterfaces fills from the id whose string is "gRewardSfx_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068560	0x800685B0	Set_gRewardSfx_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800685AC.
+name	0x800685B0	-	Set_gWoodImpact_Vol__Fi	target	-	-	T1 (E3+E6) for gWoodImpact_Vol, EA's name for the volume: the call passes gWoodImpact_VolHandle, which RegisterInterfaces fills from the id whose string is "gWoodImpact_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800685B0	0x80068600	Set_gWoodImpact_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800685FC.
+name	0x80068600	-	Set_gTrampolineImpact_Vol__Fi	target	-	-	T1 (E3+E6) for gTrampolineImpact_Vol, EA's name for the volume: the call passes gTrampolineImpact_VolHandle, which RegisterInterfaces fills from the id whose string is "gTrampolineImpact_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068600	0x80068650	Set_gTrampolineImpact_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006864C.
+name	0x80068650	-	Set_gBallHitGround_Vol__Fi	target	-	-	T1 (E3+E6) for gBallHitGround_Vol, EA's name for the volume: the call passes gBallHitGround_VolHandle, which RegisterInterfaces fills from the id whose string is "gBallHitGround_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068650	0x800686A0	Set_gBallHitGround_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006869C.
+name	0x800686A0	-	Set_gLawnmower1_Vol__Fi	target	-	-	T1 (E3+E6) for gLawnmower1_Vol, EA's name for the volume: the call passes gLawnmower1_VolHandle, which RegisterInterfaces fills from the id whose string is "gLawnmower1_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800686A0	0x800686F0	Set_gLawnmower1_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800686EC.
+name	0x800686F0	-	Set_gLawnmower2_Vol__Fi	target	-	-	T1 (E3+E6) for gLawnmower2_Vol, EA's name for the volume: the call passes gLawnmower2_VolHandle, which RegisterInterfaces fills from the id whose string is "gLawnmower2_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800686F0	0x80068740	Set_gLawnmower2_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006873C.
+name	0x80068740	-	Set_gLawnmower3_Vol__Fi	target	-	-	T1 (E3+E6) for gLawnmower3_Vol, EA's name for the volume: the call passes gLawnmower3_VolHandle, which RegisterInterfaces fills from the id whose string is "gLawnmower3_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068740	0x80068790	Set_gLawnmower3_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006878C.
+name	0x80068790	-	Set_gAmbience_Vol__Fi	target	-	-	T1 (E3+E6) for gAmbience_Vol, EA's name for the volume: the call passes gAmbience_VolHandle, which RegisterInterfaces fills from the id whose string is "gAmbience_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068790	0x800687E0	Set_gAmbience_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800687DC.
+name	0x800687E0	-	Set_gRandomAmb_Vol__Fi	target	-	-	T1 (E3+E6) for gRandomAmb_Vol, EA's name for the volume: the call passes gRandomAmb_VolHandle, which RegisterInterfaces fills from the id whose string is "gRandomAmb_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800687E0	0x80068830	Set_gRandomAmb_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006882C.
+name	0x80068830	-	Set_gChainlinkfence_Vol__Fi	target	-	-	T1 (E3+E6) for gChainlinkfence_Vol, EA's name for the volume: the call passes gChainlinkfence_VolHandle, which RegisterInterfaces fills from the id whose string is "gChainlinkfence_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068830	0x80068880	Set_gChainlinkfence_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006887C.
+name	0x80068880	-	Set_gNumbersup_Vol__Fi	target	-	-	T1 (E3+E6) for gNumbersup_Vol, EA's name for the volume: the call passes gNumbersup_VolHandle, which RegisterInterfaces fills from the id whose string is "gNumbersup_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068880	0x800688D0	Set_gNumbersup_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800688CC.
+name	0x800688D0	-	Set_gNumbersdown_Vol__Fi	target	-	-	T1 (E3+E6) for gNumbersdown_Vol, EA's name for the volume: the call passes gNumbersdown_VolHandle, which RegisterInterfaces fills from the id whose string is "gNumbersdown_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800688D0	0x80068920	Set_gNumbersdown_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006891C.
+name	0x80068920	-	Set_gNumbersred_Vol__Fi	target	-	-	T1 (E3+E6) for gNumbersred_Vol, EA's name for the volume: the call passes gNumbersred_VolHandle, which RegisterInterfaces fills from the id whose string is "gNumbersred_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068920	0x80068970	Set_gNumbersred_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x8006896C.
+name	0x80068970	-	Set_gRoundPassed_Vol__Fi	target	-	-	T1 (E3+E6) for gRoundPassed_Vol, EA's name for the volume: the call passes gRoundPassed_VolHandle, which RegisterInterfaces fills from the id whose string is "gRoundPassed_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068970	0x800689C0	Set_gRoundPassed_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x800689BC.
+name	0x800689C0	-	Set_gRoundFailed_Vol__Fi	target	-	-	T1 (E3+E6) for gRoundFailed_Vol, EA's name for the volume: the call passes gRoundFailed_VolHandle, which RegisterInterfaces fills from the id whose string is "gRoundFailed_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x800689C0	0x80068A10	Set_gRoundFailed_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068A0C.
+name	0x80068A10	-	Set_gFoulBall_Vol__Fi	target	-	-	T1 (E3+E6) for gFoulBall_Vol, EA's name for the volume: the call passes gFoulBall_VolHandle, which RegisterInterfaces fills from the id whose string is "gFoulBall_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068A10	0x80068A60	Set_gFoulBall_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068A5C.
+name	0x80068A60	-	Set_gFoulPole_Vol__Fi	target	-	-	T1 (E3+E6) for gFoulPole_Vol, EA's name for the volume: the call passes gFoulPole_VolHandle, which RegisterInterfaces fills from the id whose string is "gFoulPole_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068A60	0x80068AB0	Set_gFoulPole_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068AAC.
+name	0x80068AB0	-	Set_gFoulWall_Vol__Fi	target	-	-	T1 (E3+E6) for gFoulWall_Vol, EA's name for the volume: the call passes gFoulWall_VolHandle, which RegisterInterfaces fills from the id whose string is "gFoulWall_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068AB0	0x80068B00	Set_gFoulWall_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068AFC.
+name	0x80068B00	-	Set_gScoreBar_Vol__Fi	target	-	-	T1 (E3+E6) for gScoreBar_Vol, EA's name for the volume: the call passes gScoreBar_VolHandle, which RegisterInterfaces fills from the id whose string is "gScoreBar_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068B00	0x80068B50	Set_gScoreBar_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068B4C.
+name	0x80068B50	-	Set_gPitchCount_Vol__Fi	target	-	-	T1 (E3+E6) for gPitchCount_Vol, EA's name for the volume: the call passes gPitchCount_VolHandle, which RegisterInterfaces fills from the id whose string is "gPitchCount_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068B50	0x80068BA0	Set_gPitchCount_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068B9C.
+name	0x80068BA0	-	Set_gZone_Vol__Fi	target	-	-	T1 (E3+E6) for gZone_Vol, EA's name for the volume: the call passes gZone_VolHandle, which RegisterInterfaces fills from the id whose string is "gZone_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068BA0	0x80068BF0	Set_gZone_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068BEC.
+name	0x80068BF0	-	Set_gGridHit_Vol__Fi	target	-	-	T1 (E3+E6) for gGridHit_Vol, EA's name for the volume: the call passes gGridHit_VolHandle, which RegisterInterfaces fills from the id whose string is "gGridHit_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068BF0	0x80068C40	Set_gGridHit_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068C3C.
+name	0x80068C40	-	Set_gBlocks1move_Vol__Fi	target	-	-	T1 (E3+E6) for gBlocks1move_Vol, EA's name for the volume: the call passes gBlocks1move_VolHandle, which RegisterInterfaces fills from the id whose string is "gBlocks1move_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068C40	0x80068C90	Set_gBlocks1move_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068C8C.
+name	0x80068C90	-	Set_gBlocks2move_Vol__Fi	target	-	-	T1 (E3+E6) for gBlocks2move_Vol, EA's name for the volume: the call passes gBlocks2move_VolHandle, which RegisterInterfaces fills from the id whose string is "gBlocks2move_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068C90	0x80068CE0	Set_gBlocks2move_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068CDC.
+name	0x80068CE0	-	Set_gWrongPitch_Vol__Fi	target	-	-	T1 (E3+E6) for gWrongPitch_Vol, EA's name for the volume: the call passes gWrongPitch_VolHandle, which RegisterInterfaces fills from the id whose string is "gWrongPitch_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068CE0	0x80068D30	Set_gWrongPitch_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068D2C.
+name	0x80068D30	-	Set_gMissGrid_Vol__Fi	target	-	-	T1 (E3+E6) for gMissGrid_Vol, EA's name for the volume: the call passes gMissGrid_VolHandle, which RegisterInterfaces fills from the id whose string is "gMissGrid_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068D30	0x80068D80	Set_gMissGrid_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068D7C.
+name	0x80068D80	-	Set_gTimer_Vol__Fi	target	-	-	T1 (E3+E6) for gTimer_Vol, EA's name for the volume: the call passes gTimer_VolHandle, which RegisterInterfaces fills from the id whose string is "gTimer_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068D80	0x80068DD0	Set_gTimer_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068DCC.
+name	0x80068DD0	-	Set_gCheckpoint_Vol__Fi	target	-	-	T1 (E3+E6) for gCheckpoint_Vol, EA's name for the volume: the call passes gCheckpoint_VolHandle, which RegisterInterfaces fills from the id whose string is "gCheckpoint_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068DD0	0x80068E20	Set_gCheckpoint_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068E1C.
+name	0x80068E20	-	Set_gCrwdAmbPtchMINI_Vol__Fi	target	-	-	T1 (E3+E6) for gCrwdAmbPtchMINI_Vol, EA's name for the volume: the call passes gCrwdAmbPtchMINI_VolHandle, which RegisterInterfaces fills from the id whose string is "gCrwdAmbPtchMINI_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068E20	0x80068E70	Set_gCrwdAmbPtchMINI_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068E6C.
+name	0x80068E70	-	Set_gLowscoreIN_Vol__Fi	target	-	-	T1 (E3+E6) for gLowscoreIN_Vol, EA's name for the volume: the call passes gLowscoreIN_VolHandle, which RegisterInterfaces fills from the id whose string is "gLowscoreIN_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068E70	0x80068EC0	Set_gLowscoreIN_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068EBC.
+name	0x80068EC0	-	Set_gScorebarappear_Vol__Fi	target	-	-	T1 (E3+E6) for gScorebarappear_Vol, EA's name for the volume: the call passes gScorebarappear_VolHandle, which RegisterInterfaces fills from the id whose string is "gScorebarappear_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068EC0	0x80068F10	Set_gScorebarappear_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068F0C.
+name	0x80068F10	-	Set_gHiscore_Vol__Fi	target	-	-	T1 (E3+E6) for gHiscore_Vol, EA's name for the volume: the call passes gHiscore_VolHandle, which RegisterInterfaces fills from the id whose string is "gHiscore_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068F10	0x80068F60	Set_gHiscore_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068F5C.
+name	0x80068F60	-	Set_gTimerfive_Vol__Fi	target	-	-	T1 (E3+E6) for gTimerfive_Vol, EA's name for the volume: the call passes gTimerfive_VolHandle, which RegisterInterfaces fills from the id whose string is "gTimerfive_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068F60	0x80068FB0	Set_gTimerfive_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068FAC.
+name	0x80068FB0	-	Set_gRandomPen_Vol__Fi	target	-	-	T1 (E3+E6) for gRandomPen_Vol, EA's name for the volume: the call passes gRandomPen_VolHandle, which RegisterInterfaces fills from the id whose string is "gRandomPen_Vol". The body holds its argument between 0 and 0x7FFF and passes it to Csis::GlobalVariable::Set. The Set_ prefix is ours.
+function	0x80068FB0	0x80069000	Set_gRandomPen_Vol__Fi	target	exact	exact	Existing start; the final return is at 0x80068FFC.
+name	0x80617054	0x806177D4	the 240 ids of the sound events and volumes in src/unk/tpevents.h	target	-	-	T1 (E3+E6). 240 names, one row for the run: each of the ids is 8 bytes, a pointer to EA's name and a key (the first, 0x80617054, points to "bat_hit" at 0x805A7638). The symbol is that string with Id after it, which is ours. 154 are events and 86 are volumes.
+name	0x80686DD4	0x80687554	the 240 handles of the sound events and volumes in src/unk/tpevents.h	target	-	-	T1 (E3+E6). 240 names, one row for the run: RegisterInterfaces passes each handle to Csis::ClassHandle::Set (154 events) or Csis::GlobalVariableHandle::Set (86 volumes) with one of the ids in 0x80617054..0x806177D4, from 0x800419AC on. The symbol is that id's string with Handle after it, which is ours.
+name	0x8001BA78	-	__17cMVPCsisAllocator	target	-	-	T1 (E3+E6) for the class: the constructor passes "cMVPCsisAllocator" to MEMCLASS_create. Allocates 0x6400 bytes, takes a free memory class and creates it in that block.
+function	0x8001BA78	0x8001BB04	__17cMVPCsisAllocator	target	exact	exact	Existing start; the final return is at 0x8001BB00.
+name	0x8001BB04	-	_._17cMVPCsisAllocator	target	-	-	T1 (E3+E6) for the class: the constructor passes "cMVPCsisAllocator" to MEMCLASS_create. Vtable slot 5; removes the memory class, frees the block and clears gCsisAllocator.
+function	0x8001BB04	0x8001BB7C	_._17cMVPCsisAllocator	target	exact	exact	Existing start; the final return is at 0x8001BB78.
+name	0x8001BA14	-	Alloc__17cMVPCsisAllocatorUiRCQ22EA12TagValuePair	inferred	-	-	T2 (E2+E6). Slot 1. Vtable 0x80649C10 overrides the four pure slots of EA::Allocator::IAllocator, whose base vtable 0x80649C48 the constructor installs first; the order is the interface's (include/Allocator/iallocator.h). Returns new char[size] from the memory class at +4.
+function	0x8001BA14	0x8001BA40	Alloc__17cMVPCsisAllocatorUiRCQ22EA12TagValuePair	target	exact	exact	Existing start; the final return is at 0x8001BA3C.
+name	0x8001BA40	-	Free__17cMVPCsisAllocatorPvUi	inferred	-	-	T2 (E2+E6). Slot 2. Vtable 0x80649C10 overrides the four pure slots of EA::Allocator::IAllocator, whose base vtable 0x80649C48 the constructor installs first; the order is the interface's (include/Allocator/iallocator.h). Deletes the block and ignores the size.
+function	0x8001BA40	0x8001BA68	Free__17cMVPCsisAllocatorPvUi	target	exact	exact	Existing start; the final return is at 0x8001BA64.
+name	0x8001BA68	-	AddRef__17cMVPCsisAllocator	inferred	-	-	T2 (E2+E6). Slot 3. Vtable 0x80649C10 overrides the four pure slots of EA::Allocator::IAllocator, whose base vtable 0x80649C48 the constructor installs first; the order is the interface's (include/Allocator/iallocator.h). Returns 0.
+function	0x8001BA68	0x8001BA70	AddRef__17cMVPCsisAllocator	target	exact	exact	Existing start; the final return is at 0x8001BA6C.
+name	0x8001BA70	-	Release__17cMVPCsisAllocator	inferred	-	-	T2 (E2+E6). Slot 4. Vtable 0x80649C10 overrides the four pure slots of EA::Allocator::IAllocator, whose base vtable 0x80649C48 the constructor installs first; the order is the interface's (include/Allocator/iallocator.h). Returns 0.
+function	0x8001BA70	0x8001BA78	Release__17cMVPCsisAllocator	target	exact	exact	Existing start; the final return is at 0x8001BA74.
+name	0x803445A8	-	__Q32EA9Allocator10IAllocator	inferred	-	-	T2 (E2+E6). The compiler's pooled default constructor of the base class: it only stores vtable 0x80649C48, and cMVPCsisAllocator's constructor calls it first.
+function	0x803445A8	0x803445BC	__Q32EA9Allocator10IAllocator	target	exact	exact	Existing start; the final return is at 0x803445B8.
+name	0x8001BB7C	-	Get__17cMVPCsisAllocator	inferred	-	-	T3 (E6). Creates the one allocator (0xC bytes) in gCsisAllocator on first use and returns it.
+function	0x8001BB7C	0x8001BBC8	Get__17cMVPCsisAllocator	target	exact	exact	Existing start; the final return is at 0x8001BBC4.
+name	0x8001BBC8	-	Destroy__17cMVPCsisAllocator	inferred	-	-	T3 (E6). Deletes gCsisAllocator through its vtable.
+function	0x8001BBC8	0x8001BC10	Destroy__17cMVPCsisAllocator	target	exact	exact	Existing start; the final return is at 0x8001BC0C.
+name	0x8001B9C0	-	FreeCsis__FPv	inferred	-	-	T3 (E6). Passes its argument to slot 2 (Free) of cMVPCsisAllocator with size 0. The speech setup gives it to SPCH_SetMemoryCallbacks as the free callback at 0x80047B48.
+function	0x8001B9C0	0x8001BA14	FreeCsis__FPv	target	exact	exact	Existing start; the final return is at 0x8001BA10.
+name	0x8001B950	-	AllocCsis__Fi	inferred	-	-	T3 (E6). Passes its size and an empty tag to slot 1 (Alloc) of cMVPCsisAllocator. The speech setup gives it to SPCH_SetMemoryCallbacks as the allocation callback at 0x80047B44.
+function	0x8001B950	0x8001B9C0	AllocCsis__Fi	target	exact	exact	Existing start; the final return is at 0x8001B9BC.
+name	0x8001BC10	-	Create__13FrontendAudio	inferred	-	-	T3 (E6). Allocates 0x14 bytes, runs the constructor and stores the result in gFrontendAudio.
+function	0x8001BC10	0x8001BC4C	Create__13FrontendAudio	target	exact	exact	Existing start; the final return is at 0x8001BC48.
+name	0x8001BC4C	-	Get__13FrontendAudio	inferred	-	-	T3 (E6). Returns gFrontendAudio.
+function	0x8001BC4C	0x8001BC58	Get__13FrontendAudio	target	exact	exact	Existing start; the final return is at 0x8001BC54.
+name	0x8001BC58	-	Destroy__13FrontendAudio	inferred	-	-	T3 (E6). Deletes gFrontendAudio when there is one.
+function	0x8001BC58	0x8001BC8C	Destroy__13FrontendAudio	target	exact	exact	Existing start; the final return is at 0x8001BC88.
+name	0x8001BC8C	-	__13FrontendAudio	inferred	-	-	T4 (E6). guess: class name ours (type row). Constructor: sets every member, stores itself in gFrontendAudio and looks up the cSndMixer record.
+function	0x8001BC8C	0x8001BCF0	__13FrontendAudio	target	exact	exact	Existing start; the final return is at 0x8001BCEC.
+name	0x8001BD58	-	_._13FrontendAudio	inferred	-	-	T4 (E6). guess: class name ours (type row). Destructor: clears gFrontendAudio and leaves audio mode 0, AUDIOMODE_FE.
+function	0x8001BD58	0x8001BDAC	_._13FrontendAudio	target	exact	exact	Existing start; the final return is at 0x8001BDA8.
+name	0x8001BCF0	-	EnterFrontend__13FrontendAudio	inferred	-	-	T3 (E6). Calls AudioSystem::EnterMode(0); mode 0 is EA's AUDIOMODE_FE.
+function	0x8001BCF0	0x8001BD18	EnterFrontend__13FrontendAudio	target	exact	exact	Existing start; the final return is at 0x8001BD14.
+name	0x8001BD18	-	LeaveFrontend__13FrontendAudio	inferred	-	-	T3 (E6). Calls AudioSystem::LeaveMode(0); mode 0 is EA's AUDIOMODE_FE.
+function	0x8001BD18	0x8001BD40	LeaveFrontend__13FrontendAudio	target	exact	exact	Existing start; the final return is at 0x8001BD3C.
+name	0x8001BD40	-	Update__13FrontendAudio	inferred	-	-	T4 (E6). guess: counts mReactionDelay down by one a call until it is below 0; when it is called was not followed.
+function	0x8001BD40	0x8001BD58	Update__13FrontendAudio	target	exact	exact	Existing start; the final return is at 0x8001BD54.
+name	0x8001BDAC	-	Play__13FrontendAudioi	inferred	-	-	T3 (E6). Takes sound numbers 0x99 to 0xB4 and plays them through SoundBankManager::Play, SongPlayer::Play and Stop, or a spoken line.
+function	0x8001BDAC	0x8001C048	Play__13FrontendAudioi	target	exact	exact	Existing start; the final return is at 0x8001C044.
+name	0x8001C048	-	GetGroupVolume__13FrontendAudioi	inferred	-	-	T3 (E6). Returns gGroupVolumes[group].
+function	0x8001C048	0x8001C05C	GetGroupVolume__13FrontendAudioi	target	exact	exact	Existing start; the final return is at 0x8001C058.
+name	0x8001C05C	-	SetGroupVolume__13FrontendAudioifb	inferred	-	-	T3 (E6). Passes the group and volume to cSndMixer::SetGroupVolume when they change; with the last argument set it also stores them in the game options.
+function	0x8001C05C	0x8001C128	SetGroupVolume__13FrontendAudioifb	target	exact	exact	Existing start; the final return is at 0x8001C124.
+name	0x8001C128	-	StartCrowd__13FrontendAudiof	inferred	-	-	T3 (E6). Starts the crowd noise with CrowdSounds::StartNoise(0) once the crowd sounds are ready. Its float is not read.
+function	0x8001C128	0x8001C168	StartCrowd__13FrontendAudiof	target	exact	exact	Existing start; the final return is at 0x8001C164.
+name	0x8001C168	-	StopCrowd__13FrontendAudio	inferred	-	-	T3 (E6). Calls CrowdSounds::StopNoise(true).
+function	0x8001C168	0x8001C190	StopCrowd__13FrontendAudio	target	exact	exact	Existing start; the final return is at 0x8001C18C.
+name	0x8001C190	-	PlayCrowdReaction__13FrontendAudioiii	inferred	-	-	T3 (E6). Plays sound 0x35, 0x36, 0x39 or 0x38 for reaction 0 to 3: EA's events cheer, cheerapls, oh and boo.
+function	0x8001C190	0x8001C28C	PlayCrowdReaction__13FrontendAudioiii	target	exact	exact	Existing start; the final return is at 0x8001C288.
+name	0x8001C28C	-	SetSongs__13FrontendAudioi	inferred	-	-	T3 (E6). Calls SongPlayer::SetSongOn for songs 0 to 8 with bits 0 to 8 of its argument.
+function	0x8001C28C	0x8001C2E4	SetSongs__13FrontendAudioi	target	exact	exact	Existing start; the final return is at 0x8001C2E0.
+name	0x8001C2E4	-	SetCrowdIntensity__13FrontendAudiof	inferred	-	-	T3 (E6). Calls CrowdSounds::SetIntensity(intensity, true).
+function	0x8001C2E4	0x8001C314	SetCrowdIntensity__13FrontendAudiof	target	exact	exact	Existing start; the final return is at 0x8001C310.
+name	0x8001C314	-	__11AudioSystem	inferred	-	-	T4 (E6). guess: class name ours (type row). Constructor: registers as an animation client of kind 0x12 and sets the eight mode records to state -1 with no users.
+function	0x8001C314	0x8001C394	__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001C390.
+name	0x8001C3E0	-	_._11AudioSystem	inferred	-	-	T4 (E6). guess: class name ours (type row). Vtable slot 1 (0x80649B28); only runs the base destructor.
+function	0x8001C3E0	0x8001C410	_._11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001C40C.
+name	0x8001C394	-	Get__11AudioSystem	inferred	-	-	T3 (E6). Creates the one object in gAudioSystem on first use and returns it.
+function	0x8001C394	0x8001C3E0	Get__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001C3DC.
+name	0x8001C410	-	Destroy__11AudioSystem	inferred	-	-	T3 (E6). Leaves every mode in use, destroys each part of the audio, restores the sound libraries and deletes gAudioSystem.
+function	0x8001C410	0x8001C50C	Destroy__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001C508.
+name	0x8001C50C	-	Enable__11AudioSystem	inferred	-	-	T3 (E6). Sets the enabled word at +0x68 and that of all six parts.
+function	0x8001C50C	0x8001C568	Enable__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001C564.
+name	0x8001C568	-	Start__11AudioSystem	inferred	-	-	T3 (E6). Calls Init, then the start function of each part, and moves the loading bar twice.
+function	0x8001C568	0x8001C620	Start__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001C61C.
+name	0x8001C620	-	EnterMode__11AudioSystemi	inferred	-	-	T3 (E6). Indexes gAudioModeInfo, whose names are EA's AUDIOMODE_ names, with its argument and calls the matching function of each part the mode uses; it also counts the mode's users.
+function	0x8001C620	0x8001C89C	EnterMode__11AudioSystemi	target	exact	exact	Existing start; the final return is at 0x8001C898.
+name	0x8001C89C	-	LeaveMode__11AudioSystemi	inferred	-	-	T3 (E6). The reverse of EnterMode: takes one user off, and at 0 calls the leave function of each part the mode uses.
+function	0x8001C89C	0x8001C9B8	LeaveMode__11AudioSystemi	target	exact	exact	Existing start; the final return is at 0x8001C9B4.
+name	0x8001C9B8	-	ClientSlot5__11AudioSystem	inferred	-	-	T3 (E6). Slot 5 of the vtable 0x80649B28 (ClientSlot5 in cAnimClient, whose slots have no EA names yet). Updates every part once.
+function	0x8001C9B8	0x8001CA78	ClientSlot5__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001CA74.
+name	0x8001CA78	-	ShowTimer__11AudioSystem	inferred	-	-	T3 (E6). Prints "Timer Ticks = %d" while the flag the debug menu calls Show Timer Ticks is 1. It takes no object: r3 is not read.
+function	0x8001CA78	0x8001CACC	ShowTimer__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001CAC8.
+name	0x8001CACC	-	Init__11AudioSystem	inferred	-	-	T3 (E6). Allocates the sound library's 0x32000 bytes and calls the Snd and Csis start-up functions in turn; sets +0x6C when all succeed.
+function	0x8001CACC	0x8001CC04	Init__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001CC00.
+name	0x8001CC04	-	AddState__11AudioSystemPii	inferred	-	-	T3 (E6). Combines the state of one part, its second argument, into the running total its first one points to.
+function	0x8001CC04	0x8001CC40	AddState__11AudioSystemPii	target	exact	exact	Existing start; its last instruction is at 0x8001CC3C.
+name	0x8001CC40	-	IsModeReady__11AudioSystemi	inferred	-	-	T3 (E6). True when the audio is enabled and the mode has users and a state of 0 or more.
+function	0x8001CC40	0x8001CC7C	IsModeReady__11AudioSystemi	target	exact	exact	Existing start; the final return is at 0x8001CC78.
+name	0x8001CC7C	-	SetUpOutput__11AudioSystem	inferred	-	-	T4 (E6). guess: only calls SetUpVoices and returns its result; Init calls it before anything else of the library.
+function	0x8001CC7C	0x8001CC9C	SetUpOutput__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001CC98.
+name	0x8001CC9C	-	SetUpVoices__11AudioSystem	inferred	-	-	T3 (E6). Calls Snd::System::SetVoices(0, 32), then sets the compatibility level and the output mode.
+function	0x8001CC9C	0x8001CCD8	SetUpVoices__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001CCD4.
+name	0x8001CCD8	-	IsEnabled__11AudioSystem	inferred	-	-	T3 (E6). Returns the word at +0x68, which Enable sets.
+function	0x8001CCD8	0x8001CCE0	IsEnabled__11AudioSystem	target	exact	exact	Existing start; the final return is at 0x8001CCDC.
+name	0x8001FE34	-	__9cSndMixer	target	-	-	T1 (E3) for the class: its type id 0x9A0B3B52 is djb2("cSndMixer"), and ClassName returns that string. Constructor: passes the type id to the cTunables constructor.
+function	0x8001FE34	0x8001FED0	__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x8001FECC.
+name	0x80020B9C	-	_._9cSndMixer	target	-	-	T1 (E3) for the class: its type id 0x9A0B3B52 is djb2("cSndMixer"), and ClassName returns that string. Vtable slot 1 (0x80649AC8).
+function	0x80020B9C	0x80020BCC	_._9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020BC8.
+name	0x8001FED0	-	Register__9cSndMixer	target	-	-	T1 (E3) for the class: its type id 0x9A0B3B52 is djb2("cSndMixer"), and ClassName returns that string. Vtable slot 2 (0x80649AC8): adds each member with its name. The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x8001FED0	0x80020B9C	Register__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020B98.
+name	0x80020C0C	-	Create__9cSndMixer	target	-	-	T1 (E3) for the class: its type id 0x9A0B3B52 is djb2("cSndMixer"), and ClassName returns that string. Vtable slot 5: a new record of the class, 0x1D4 bytes. The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x80020C0C	0x80020C3C	Create__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020C38.
+name	0x80020C3C	-	Slot8__9cSndMixer	target	-	-	T1 (E3) for the class: its type id 0x9A0B3B52 is djb2("cSndMixer"), and ClassName returns that string. Vtable slot 8: calls Apply. The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x80020C3C	0x80020C5C	Slot8__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020C58.
+name	0x8006777C	-	GetName__9cSndMixer	target	-	-	T1 (E3) for the class: its type id 0x9A0B3B52 is djb2("cSndMixer"), and ClassName returns that string. Vtable slot 3: returns ClassName(). The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x8006777C	0x8006779C	GetName__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80067798.
+name	0x8006779C	-	GetTypeId__9cSndMixer	target	-	-	T1 (E3) for the class: its type id 0x9A0B3B52 is djb2("cSndMixer"), and ClassName returns that string. Vtable slot 4: returns 0x9A0B3B52. The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x8006779C	0x800677A8	GetTypeId__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x800677A4.
+name	0x800677A8	-	ClassName__9cSndMixer	target	-	-	T1 (E3) for the class: its type id 0x9A0B3B52 is djb2("cSndMixer"), and ClassName returns that string. Returns "cSndMixer". The method name follows the other tunables classes.
+function	0x800677A8	0x800677B4	ClassName__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x800677B0.
+name	0x80020BCC	-	Find__9cSndMixerUi	inferred	-	-	T3 (E6). Looks up type 0x9A0B3B52 with the given name hash in the tunables list.
+function	0x80020BCC	0x80020C0C	Find__9cSndMixerUi	target	exact	exact	Existing start; the final return is at 0x80020C08.
+name	0x80020C5C	-	Apply__9cSndMixer	inferred	-	-	T3 (E6). Calls the six Apply functions; which ones depends on whether any mode but the menus is ready.
+function	0x80020C5C	0x80020D58	Apply__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020D54.
+name	0x80020D58	-	ApplySpeech__9cSndMixer	inferred	-	-	T3 (E6). Passes the eight volumes from +0x194, PBPVolume% to StadiumSfxVol%, to Commentary::SetVolume.
+function	0x80020D58	0x80020DC8	ApplySpeech__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020DC4.
+name	0x80020DC8	-	ApplyFrontendSpeech__9cSndMixer	inferred	-	-	T3 (E6). Passes the two registered in group FEVolume from the array at +0x1B4, FE_OrganVol% and FE_PAVol%, to Commentary::SetVolume.
+function	0x80020DC8	0x80020E3C	ApplyFrontendSpeech__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020E38.
+name	0x80020E3C	-	ApplyMusic__9cSndMixer	inferred	-	-	T3 (E6). Picks PMGMusicVol%, BMGMusicVol% or MusicVolume% by the mode that is ready and passes it to SongPlayer::SetVolume.
+function	0x80020E3C	0x80020ECC	ApplyMusic__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020EC8.
+name	0x80020ECC	-	ApplyGameSounds__9cSndMixer	inferred	-	-	T3 (E6). Passes volumes 0 to 80 to SoundBankManager::SetVolume; the rest are the FEVolume group.
+function	0x80020ECC	0x80020F4C	ApplyGameSounds__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020F48.
+name	0x80020F4C	-	ApplyFrontendSounds__9cSndMixer	inferred	-	-	T3 (E6). Passes volumes 81 to 98, the FEVolume group, to SoundBankManager::SetVolume.
+function	0x80020F4C	0x80020FCC	ApplyFrontendSounds__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x80020FC8.
+name	0x80020FCC	-	ApplyMaster__9cSndMixer	inferred	-	-	T3 (E6). Passes MasterVolume to SoundBankManager::SetMasterVolume once the sound events are registered.
+function	0x80020FCC	0x80021010	ApplyMaster__9cSndMixer	target	exact	exact	Existing start; the final return is at 0x8002100C.
+name	0x80021010	-	GetPercent__9cSndMixerfi	inferred	-	-	T3 (E6). Returns the volume, held between 0 and 1, times its group's volume, in percent; times MasterVolume except for groups 0 and 3.
+function	0x80021010	0x800210E4	GetPercent__9cSndMixerfi	target	exact	exact	Existing start; the final return is at 0x800210E0.
+name	0x800210E4	-	SetGroupVolume__9cSndMixerif	inferred	-	-	T3 (E6). Stores the volume, held between 0 and 1, in gGroupVolumes and calls Apply.
+function	0x800210E4	0x8002114C	SetGroupVolume__9cSndMixerif	target	exact	exact	Existing start; the final return is at 0x80021148.
+name	0x8002114C	-	SetMasterVolume__9cSndMixeri	inferred	-	-	T3 (E6). Stores its argument, held between 0 and 100, in MasterVolume and calls Apply.
+function	0x8002114C	0x8002118C	SetMasterVolume__9cSndMixeri	target	exact	exact	Existing start; the final return is at 0x80021188.
+name	0x8002118C	-	__13cAudioAIMixer	target	-	-	T1 (E3) for the class: its type id 0x871AE7A9 is djb2("cAudioAIMixer"), and ClassName returns that string. Constructor: passes the type id to the cTunables constructor and sets the 46 floats.
+function	0x8002118C	0x800212C8	__13cAudioAIMixer	target	exact	exact	Existing start; the final return is at 0x800212C4.
+name	0x8002191C	-	_._13cAudioAIMixer	target	-	-	T1 (E3) for the class: its type id 0x871AE7A9 is djb2("cAudioAIMixer"), and ClassName returns that string. Vtable slot 1 (0x80649D10).
+function	0x8002191C	0x8002194C	_._13cAudioAIMixer	target	exact	exact	Existing start; the final return is at 0x80021948.
+name	0x800212C8	-	Register__13cAudioAIMixer	target	-	-	T1 (E3) for the class: its type id 0x871AE7A9 is djb2("cAudioAIMixer"), and ClassName returns that string. Vtable slot 2 (0x80649D10): adds each member with its name. The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x800212C8	0x8002191C	Register__13cAudioAIMixer	target	exact	exact	Existing start; the final return is at 0x80021918.
+name	0x8002198C	-	Create__13cAudioAIMixer	target	-	-	T1 (E3) for the class: its type id 0x871AE7A9 is djb2("cAudioAIMixer"), and ClassName returns that string. Vtable slot 5: a new record of the class, 0xBC bytes. The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x8002198C	0x800219BC	Create__13cAudioAIMixer	target	exact	exact	Existing start; the final return is at 0x800219B8.
+name	0x800219BC	-	Slot8__13cAudioAIMixer	target	-	-	T1 (E3) for the class: its type id 0x871AE7A9 is djb2("cAudioAIMixer"), and ClassName returns that string. Vtable slot 8: passes four of the members to the commentary. The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x800219BC	0x80021A60	Slot8__13cAudioAIMixer	target	exact	exact	Existing start; the final return is at 0x80021A5C.
+name	0x800676F0	-	GetName__13cAudioAIMixer	target	-	-	T1 (E3) for the class: its type id 0x871AE7A9 is djb2("cAudioAIMixer"), and ClassName returns that string. Vtable slot 3: returns ClassName(). The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x800676F0	0x80067710	GetName__13cAudioAIMixer	target	exact	exact	Existing start; the final return is at 0x8006770C.
+name	0x80067710	-	GetTypeId__13cAudioAIMixer	target	-	-	T1 (E3) for the class: its type id 0x871AE7A9 is djb2("cAudioAIMixer"), and ClassName returns that string. Vtable slot 4: returns 0x871AE7A9. The method name is cTunables' (src/gamelib/tunables.h, T4 there).
+function	0x80067710	0x8006771C	GetTypeId__13cAudioAIMixer	target	exact	exact	Existing start; the final return is at 0x80067718.
+name	0x8006771C	-	ClassName__13cAudioAIMixer	target	-	-	T1 (E3) for the class: its type id 0x871AE7A9 is djb2("cAudioAIMixer"), and ClassName returns that string. Returns "cAudioAIMixer". The method name follows the other tunables classes.
+function	0x8006771C	0x80067728	ClassName__13cAudioAIMixer	target	exact	exact	Existing start; the final return is at 0x80067724.
+name	0x8002194C	-	Find__13cAudioAIMixerUi	inferred	-	-	T3 (E6). Looks up type 0x871AE7A9 with the given name hash in the tunables list.
+function	0x8002194C	0x8002198C	Find__13cAudioAIMixerUi	target	exact	exact	Existing start; the final return is at 0x80021988.
+name	0x800401E4	-	__9SoundBank	inferred	-	-	T4 (E6). guess: class name ours (type row). Constructor: no file, handle -1, not loaded, no mode using it.
+function	0x800401E4	0x80040234	__9SoundBank	target	exact	exact	Existing start; the final return is at 0x80040230.
+name	0x80040234	-	_._9SoundBank	inferred	-	-	T4 (E6). guess: class name ours (type row). Vtable slot 1 (0x80649BF8): unloads the bank if it is loaded.
+function	0x80040234	0x8004028C	_._9SoundBank	target	exact	exact	Existing start; the final return is at 0x80040288.
+name	0x8004028C	-	Load__9SoundBankPCciT1i	inferred	-	-	T3 (E6). Reads the file at its first argument and adds it to the sound library as a plain or an AEMS bank, by its second.
+function	0x8004028C	0x800403EC	Load__9SoundBankPCciT1i	target	exact	exact	Existing start; the final return is at 0x800403E8.
+name	0x800403EC	-	Unload__9SoundBank	inferred	-	-	T3 (E6). Removes the bank with SNDbankremove or SNDAEMS_removemodulebank, frees its memory and resets the members.
+function	0x800403EC	0x800404A8	Unload__9SoundBank	target	exact	exact	Existing start; the final return is at 0x800404A4.
+name	0x800404A8	-	AllocHeader__9SoundBankPvii	inferred	-	-	T3 (E6). The callback AddAemsBank gives to SNDAEMS_addmodulebank: allocates the size it is given and keeps the block in gNewBankHeader, which becomes the bank's header.
+function	0x800404A8	0x800404E0	AllocHeader__9SoundBankPvii	target	exact	exact	Existing start; the final return is at 0x800404DC.
+name	0x800404E0	-	AddSndBank__9SoundBankPPvPCc	inferred	-	-	T3 (E6). Calls SNDbankadd and, when that returns 7, copies the header with SNDbankheadercopy and frees the file.
+function	0x800404E0	0x80040598	AddSndBank__9SoundBankPPvPCc	target	exact	exact	Existing start; the final return is at 0x80040594.
+name	0x80040598	-	AddAemsBank__9SoundBankPPvPCcT2i	inferred	-	-	T3 (E6). Calls SNDAEMS_addmodulebank and frees the file if the library took its header.
+function	0x80040598	0x80040640	AddAemsBank__9SoundBankPPvPCcT2i	target	exact	exact	Existing start; the final return is at 0x8004063C.
+name	0x80040640	-	__16SoundBankManager	inferred	-	-	T4 (E6). guess: class name ours (type row). Constructor: builds the 18 banks, sets every mode to state -1 and creates gSoundEvents.
+function	0x80040640	0x8004072C	__16SoundBankManager	target	exact	exact	Existing start; the final return is at 0x80040728.
+name	0x80040778	-	_._16SoundBankManager	inferred	-	-	T4 (E6). guess: class name ours (type row). Destructor: destroys the 18 banks. It is not virtual: Destroy calls it directly.
+function	0x80040778	0x800407EC	_._16SoundBankManager	target	exact	exact	Existing start; the final return is at 0x800407E8.
+name	0x8004072C	-	Get__16SoundBankManager	inferred	-	-	T3 (E6). Creates the one manager (0x618 bytes) in gSoundBankManager on first use and returns it.
+function	0x8004072C	0x80040778	Get__16SoundBankManager	target	exact	exact	Existing start; the final return is at 0x80040774.
+name	0x800407EC	-	LoadPermanentBanks__16SoundBankManager	inferred	-	-	T3 (E6). Loads seven banks: bnk_common_sfx, bank_bat_ditty and bank_heckle_a to _e.
+function	0x800407EC	0x800408A0	LoadPermanentBanks__16SoundBankManager	target	exact	exact	Existing start; the final return is at 0x8004089C.
+name	0x800408A0	-	Destroy__16SoundBankManager	inferred	-	-	T3 (E6). Leaves every mode, takes the event lists from the library and deletes gSoundBankManager.
+function	0x800408A0	0x80040958	Destroy__16SoundBankManager	target	exact	exact	Existing start; the final return is at 0x80040954.
+name	0x80040958	-	EnterMode__16SoundBankManageri	inferred	-	-	T3 (E6). Unloads the banks the mode can't have, loads the ones it uses and records its state at +0x5D4.
+function	0x80040958	0x80040BE8	EnterMode__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x80040BE4.
+name	0x80040BE8	-	UnloadModeBanks__16SoundBankManageri	inferred	-	-	T3 (E6). Calls UnloadBank for each bank whose mNotInMode word is set for the mode.
+function	0x80040BE8	0x80040C58	UnloadModeBanks__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x80040C54.
+name	0x80040C58	-	UnloadBank__16SoundBankManageri	inferred	-	-	T3 (E6). Calls SoundBank::Unload on a loaded bank.
+function	0x80040C58	0x80040CC8	UnloadBank__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x80040CC4.
+name	0x80040CC8	-	LoadModeBanks__16SoundBankManageri	inferred	-	-	T3 (E6). Calls LoadBank for each bank that gAudioModeInfo lists for the mode.
+function	0x80040CC8	0x80040DCC	LoadModeBanks__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x80040DC8.
+name	0x80040DCC	-	LoadBankForCrowd__16SoundBankManagerii	inferred	-	-	T3 (E6). Sets gCrowdAttendanceLevel from its second argument for the two crowd banks, then calls LoadBank.
+function	0x80040DCC	0x80040E9C	LoadBankForCrowd__16SoundBankManagerii	target	exact	exact	Existing start; the final return is at 0x80040E98.
+name	0x80040E9C	-	LoadBank__16SoundBankManageri	inferred	-	-	T3 (E6). Finds the bank's path and calls SoundBank::Load.
+function	0x80040E9C	0x800410D8	LoadBank__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x800410D4.
+name	0x800410D8	-	LeaveMode__16SoundBankManageri	inferred	-	-	T3 (E6). Unloads the banks no other mode uses, sets the mode's state to -1 and stops every event.
+function	0x800410D8	0x800412AC	LeaveMode__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x800412A8.
+name	0x800412AC	-	Play__16SoundBankManageriiiii	inferred	-	-	T3 (E6). Looks the sound up in gSoundInfo and calls PlaySndBankSound or StartEvent, by the type of its bank.
+function	0x800412AC	0x80041350	Play__16SoundBankManageriiiii	target	exact	exact	Existing start; the final return is at 0x8004134C.
+name	0x80041350	-	PlaySndBankSound__16SoundBankManageri	inferred	-	-	T3 (E6). Plays the sound's patch with SNDBANK_play.
+function	0x80041350	0x80041418	PlaySndBankSound__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x80041414.
+name	0x80041418	-	GetBankHandle__16SoundBankManageri	inferred	-	-	T3 (E6). Returns a loaded bank's handle, or -1.
+function	0x80041418	0x80041478	GetBankHandle__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x80041474.
+name	0x80041478	-	SetPlayOptions__16SoundBankManageri	inferred	-	-	T3 (E6). Fills the SNDPLAYOPTS at +0x600 for the sound.
+function	0x80041478	0x800414FC	SetPlayOptions__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x800414F8.
+name	0x800414FC	-	SetVolume__16SoundBankManagerii	inferred	-	-	T3 (E6). Stores the volume for plain banks at +0x438 and passes it to the volume's function in gVolumeInfo.
+function	0x800414FC	0x800415C0	SetVolume__16SoundBankManagerii	target	exact	exact	Existing start; the final return is at 0x800415BC.
+name	0x800415C0	-	StartEvent__16SoundBankManageriiiii	inferred	-	-	T3 (E6). Calls the sound's start function from gSoundEventFunctions and returns its slot in gSoundEvents.
+function	0x800415C0	0x80041778	StartEvent__16SoundBankManageriiiii	target	exact	exact	Existing start; the final return is at 0x80041774.
+name	0x80041778	-	UpdateEvent__16SoundBankManageriiiiii	inferred	-	-	T3 (E6). Calls the sound's update function from gSoundEventFunctions for the event in the slot.
+function	0x80041778	0x8004181C	UpdateEvent__16SoundBankManageriiiiii	target	exact	exact	Existing start; the final return is at 0x80041818.
+name	0x8004181C	-	StopEvent__16SoundBankManagerii	inferred	-	-	T3 (E6). Calls the sound's stop function from gSoundEventFunctions for the event in the slot.
+function	0x8004181C	0x800418C4	StopEvent__16SoundBankManagerii	target	exact	exact	Existing start; the final return is at 0x800418C0.
+name	0x800418C4	-	RegisterInterfaces__16SoundBankManager	inferred	-	-	T3 (E6). Loads AUDIO/AEMS/TPEVENTS.CSI and TPEVENTS.A1C, gives them to Csis::System::Subscribe and Snd::Aems::AddAems1CompatibilitySystem and finds the 240 handles.
+function	0x800418C4	0x80042C78	RegisterInterfaces__16SoundBankManager	target	exact	exact	Existing start; the final return is at 0x80042C74.
+name	0x80042C78	-	SetMasterVolume__16SoundBankManageri	inferred	-	-	T3 (E6). Passes the volume to EA's gAEMSmaxVol and, as a rule, to gMasterVol.
+function	0x80042C78	0x80042D5C	SetMasterVolume__16SoundBankManageri	target	exact	exact	Existing start; the final return is at 0x80042D58.
+name	0x80042D5C	-	UnloadGameBanks__16SoundBankManager	inferred	-	-	T4 (E6). guess: unloads bank_fe, bank_ump, bank_baseball_sfx, bank_baseball_crowd and bnk_common_crowd. No direct call to it was followed.
+function	0x80042D5C	0x80042DBC	UnloadGameBanks__16SoundBankManager	target	exact	exact	Existing start; the final return is at 0x80042DB8.
+name	0x80030938	-	Get__10GameSounds	inferred	-	-	T3 (E6). Returns the object pointer at 0x80616B68. The body is not written here.
+function	0x80030938	0x80030944	Get__10GameSounds	target	exact	exact	Existing start; the final return is at 0x80030940.
+name	0x80030944	-	Start__10GameSounds	inferred	-	-	T3 (E6). AudioSystem::Start calls it on the object at 0x8001C5F4. It is empty. The body is not written here.
+function	0x80030944	0x80030948	Start__10GameSounds	target	exact	exact	Existing start; the final return is at 0x80030944.
+name	0x80030948	-	Destroy__10GameSounds	inferred	-	-	T3 (E6). AudioSystem::Destroy calls it; it deletes the object at 0x80616B68 and clears that pointer. The body is not written here.
+function	0x80030948	0x800309AC	Destroy__10GameSounds	target	exact	exact	Existing start; the final return is at 0x800309A8.
+name	0x80031000	-	Update__10GameSounds	inferred	-	-	T3 (E6). AudioSystem's frame update calls it at 0x8001CA60; it calls slot 5 of each object the first words point to. The body is not written here.
+function	0x80031000	0x80031088	Update__10GameSounds	target	exact	exact	Existing start; the final return is at 0x80031084.
+name	0x80038EB4	-	Get__11CrowdSounds	inferred	-	-	T3 (E6). Creates the one object in 0x80616F0C on first use and returns it. The body is not written here.
+function	0x80038EB4	0x80038F00	Get__11CrowdSounds	target	exact	exact	Existing start; the final return is at 0x80038EFC.
+name	0x80038F28	-	Start__11CrowdSounds	inferred	-	-	T3 (E6). AudioSystem::Start calls it after the banks are loaded. The body is not written here.
+function	0x80038F28	0x80039178	Start__11CrowdSounds	target	exact	exact	Existing start; the final return is at 0x80039174.
+name	0x8003922C	-	Destroy__11CrowdSounds	inferred	-	-	T3 (E6). AudioSystem::Destroy calls it; it leaves the modes, deletes the object at 0x80616F0C and clears that pointer. The body is not written here.
+function	0x8003922C	0x800392A8	Destroy__11CrowdSounds	target	exact	exact	Existing start; the final return is at 0x800392A4.
+name	0x800392A8	-	EnterMode__11CrowdSoundsi	inferred	-	-	T3 (E6). AudioSystem::EnterMode calls it with the mode when mUsesCrowd is set and adds its result to the state. The body is not written here.
+function	0x800392A8	0x800393B0	EnterMode__11CrowdSoundsi	target	exact	exact	Existing start; the final return is at 0x800393AC.
+name	0x800393B0	-	LeaveMode__11CrowdSoundsi	inferred	-	-	T3 (E6). AudioSystem::LeaveMode calls it with the mode when mUsesCrowd is set. The body is not written here.
+function	0x800393B0	0x80039434	LeaveMode__11CrowdSoundsi	target	exact	exact	Existing start; the final return is at 0x80039430.
+name	0x80039434	-	Update__11CrowdSounds	inferred	-	-	T3 (E6). AudioSystem's frame update calls it at 0x8001CA58. The body is not written here.
+function	0x80039434	0x800395B0	Update__11CrowdSounds	target	exact	exact	Existing start; the final return is at 0x800395AC.
+name	0x800395B0	-	StartNoise__11CrowdSoundsi	inferred	-	-	T3 (E6). Plays sounds 0x47 and 0x41 through SoundBankManager::Play and keeps their slots. The body is not written here.
+function	0x800395B0	0x80039664	StartNoise__11CrowdSoundsi	target	exact	exact	Existing start; the final return is at 0x80039660.
+name	0x800396D0	-	StopNoise__11CrowdSoundsb	inferred	-	-	T3 (E6). Stops the event kept at +0x52B8 with SoundBankManager::StopEvent and passes EA's Crowdstream_on_or_off its new value. The body is not written here.
+function	0x800396D0	0x80039790	StopNoise__11CrowdSoundsb	target	exact	exact	Existing start; the final return is at 0x8003978C.
+name	0x80039854	-	SetIntensity__11CrowdSoundsfb	inferred	-	-	T3 (E6). Passes the float to EA's global variable gIntensity, at 0x800398C4. The body is not written here.
+function	0x80039854	0x800398E4	SetIntensity__11CrowdSoundsfb	target	exact	exact	Existing start; the final return is at 0x800398E0.
+name	0x800475EC	-	Get__10Commentary	inferred	-	-	T3 (E6). Creates the one object in 0x80617800 on first use and returns it. The body is not written here.
+function	0x800475EC	0x8004763C	Get__10Commentary	target	exact	exact	Existing start; the final return is at 0x80047638.
+name	0x800477D4	-	Start__10Commentary	inferred	-	-	T3 (E6). AudioSystem::Start calls it after the crowd sounds. The body is not written here.
+function	0x800477D4	0x80047898	Start__10Commentary	target	exact	exact	Existing start; the final return is at 0x80047894.
+name	0x80047898	-	Destroy__10Commentary	inferred	-	-	T3 (E6). AudioSystem::Destroy calls it; it deletes the object at 0x80617800 and clears that pointer. The body is not written here.
+function	0x80047898	0x80047958	Destroy__10Commentary	target	exact	exact	Existing start; the final return is at 0x80047954.
+name	0x80047958	-	EnterMode__10Commentaryi	inferred	-	-	T3 (E6). AudioSystem::EnterMode calls it with the mode when mUsesCommentary is set and adds its result to the state. The body is not written here.
+function	0x80047958	0x80047B04	EnterMode__10Commentaryi	target	exact	exact	Existing start; the final return is at 0x80047B00.
+name	0x80047D40	-	LeaveMode__10Commentaryi	inferred	-	-	T3 (E6). AudioSystem::LeaveMode calls it with the mode when mUsesCommentary is set. The body is not written here.
+function	0x80047D40	0x80047DE0	LeaveMode__10Commentaryi	target	exact	exact	Existing start; the final return is at 0x80047DDC.
+name	0x8004801C	-	Update__10Commentaryi	inferred	-	-	T3 (E6). AudioSystem's frame update calls it with each ready mode whose mUsesCommentary is set. The body is not written here.
+function	0x8004801C	0x800480FC	Update__10Commentaryi	target	exact	exact	Existing start; the final return is at 0x800480F8.
+name	0x800489B4	-	SetVolume__10Commentaryii	inferred	-	-	T3 (E6). cSndMixer passes it a speech volume's number and percent; it stores the percent by number and passes it to the stream player. The body is not written here.
+function	0x800489B4	0x80048A10	SetVolume__10Commentaryii	target	exact	exact	Existing start; the final return is at 0x80048A0C.
+name	0x8005ACE4	-	Get__10SongPlayer	inferred	-	-	T3 (E6). Creates the one object in 0x80618F88 on first use and returns it. The body is not written here.
+function	0x8005ACE4	0x8005AD30	Get__10SongPlayer	target	exact	exact	Existing start; the final return is at 0x8005AD2C.
+name	0x8005AD30	-	Start__10SongPlayer	inferred	-	-	T3 (E6). AudioSystem::Start calls it on the object. It is empty. The body is not written here.
+function	0x8005AD30	0x8005AD34	Start__10SongPlayer	target	exact	exact	Existing start; the final return is at 0x8005AD30.
+name	0x8005AD34	-	Destroy__10SongPlayer	inferred	-	-	T3 (E6). AudioSystem::Destroy calls it; it deletes the object at 0x80618F88 and clears that pointer. The body is not written here.
+function	0x8005AD34	0x8005ADD0	Destroy__10SongPlayer	target	exact	exact	Existing start; the final return is at 0x8005ADCC.
+name	0x8005ADD0	-	EnterMode__10SongPlayeri	inferred	-	-	T3 (E6). AudioSystem::EnterMode calls it with the mode when mUsesSongs is set and adds its result to the state. The body is not written here.
+function	0x8005ADD0	0x8005AEB0	EnterMode__10SongPlayeri	target	exact	exact	Existing start; the final return is at 0x8005AEAC.
+name	0x8005AEB0	-	LeaveMode__10SongPlayeri	inferred	-	-	T3 (E6). AudioSystem::LeaveMode calls it with the mode when mUsesSongs is set. The body is not written here.
+function	0x8005AEB0	0x8005AF00	LeaveMode__10SongPlayeri	target	exact	exact	Existing start; its last instruction is at 0x8005AEFC.
+name	0x8005AF00	-	Play__10SongPlayeri	inferred	-	-	T3 (E6). Picks a song (0x8005B6E4) into +0xA4 and starts it for the source its argument indexes; the menus' sound 0xB1 calls it. The body is not written here.
+function	0x8005AF00	0x8005B06C	Play__10SongPlayeri	target	exact	exact	Existing start; the final return is at 0x8005B068.
+name	0x8005B414	-	Update__10SongPlayer	inferred	-	-	T3 (E6). AudioSystem's frame update calls it at 0x8001CA48. The body is not written here.
+function	0x8005B414	0x8005B4D0	Update__10SongPlayer	target	exact	exact	Existing start; the final return is at 0x8005B4CC.
+name	0x8005B58C	-	Stop__10SongPlayeri	inferred	-	-	T3 (E6). Clears the source's playing word and stops its stream (0x8005C75C); the menus' sound 0xB2 calls it. The body is not written here.
+function	0x8005B58C	0x8005B658	Stop__10SongPlayeri	target	exact	exact	Existing start; the final return is at 0x8005B654.
+name	0x8005B76C	-	SetVolume__10SongPlayeri	inferred	-	-	T3 (E6). cSndMixer passes it the music volume in percent; it keeps it at +0x78 and passes it to the stream player. The body is not written here.
+function	0x8005B76C	0x8005B864	SetVolume__10SongPlayeri	target	exact	exact	Existing start; the final return is at 0x8005B860.
+name	0x8005B87C	-	SetSongOn__10SongPlayerib	inferred	-	-	T3 (E6). Stores its flag for the song and, when that turns the playing song off, calls Stop. The body is not written here.
+function	0x8005B87C	0x8005B9B0	SetSongOn__10SongPlayerib	target	exact	exact	Existing start; the final return is at 0x8005B9AC.
+name	0x8005BA9C	-	Get__12StreamPlayer	inferred	-	-	T3 (E6). Creates the one object in 0x80618F8C on first use and returns it. The body is not written here.
+function	0x8005BA9C	0x8005BAE8	Get__12StreamPlayer	target	exact	exact	Existing start; the final return is at 0x8005BAE4.
+name	0x8005BB10	-	Start__12StreamPlayer	inferred	-	-	T3 (E6). AudioSystem::Start calls it first; it creates the streams each mode needs. The body is not written here.
+function	0x8005BB10	0x8005BDA8	Start__12StreamPlayer	target	exact	exact	Existing start; the final return is at 0x8005BDA4.
+name	0x8005BDA8	-	Stop__12StreamPlayer	inferred	-	-	T3 (E6). AudioSystem::Destroy calls it before the sound library is restored; it ends each stream. The body is not written here.
+function	0x8005BDA8	0x8005BE30	Stop__12StreamPlayer	target	exact	exact	Existing start; the final return is at 0x8005BE2C.
+name	0x8005BE30	-	Destroy__12StreamPlayer	inferred	-	-	T3 (E6). AudioSystem::Destroy calls it after the sound library is restored; it deletes the object at 0x80618F8C and clears that pointer. The body is not written here.
+function	0x8005BE30	0x8005BEE4	Destroy__12StreamPlayer	target	exact	exact	Existing start; the final return is at 0x8005BEE0.
+name	0x8005BEE4	-	EnterMode__12StreamPlayeri	inferred	-	-	T3 (E6). AudioSystem::EnterMode calls it with the mode when mUsesStreams is set and adds its result to the state. The body is not written here.
+function	0x8005BEE4	0x8005C0C8	EnterMode__12StreamPlayeri	target	exact	exact	Existing start; the final return is at 0x8005C0C4.
+name	0x8005C0C8	-	LeaveMode__12StreamPlayeri	inferred	-	-	T3 (E6). AudioSystem::LeaveMode calls it with the mode when mUsesStreams is set. The body is not written here.
+function	0x8005C0C8	0x8005C250	LeaveMode__12StreamPlayeri	target	exact	exact	Existing start; the final return is at 0x8005C24C.
+name	0x8005C868	-	Update__12StreamPlayer	inferred	-	-	T3 (E6). AudioSystem's frame update calls it at 0x8001CA50. The body is not written here.
+function	0x8005C868	0x8005C924	Update__12StreamPlayer	target	exact	exact	Existing start; the final return is at 0x8005C920.
+name	0x800644D4	-	Load__11PlayerNames	inferred	-	-	T3 (E6). AudioSystem::EnterMode calls it on gPlayerNames for a baseball game and the ballpark editor. It calls Unload and then six loaders. The body is not written here.
+function	0x800644D4	0x80064594	Load__11PlayerNames	target	exact	exact	Existing start; the final return is at 0x80064590.
+name	0x80064F78	-	Unload__11PlayerNames	inferred	-	-	T3 (E6). AudioSystem::LeaveMode calls it on gPlayerNames; it frees each block that Load filled and clears its pointer. The body is not written here.
+function	0x80064F78	0x800650C8	Unload__11PlayerNames	target	exact	exact	Existing start; the final return is at 0x800650C4.
+name	0x8007FE04	-	GetSavedGameOptions__21cDatabaseTableManager	inferred	-	-	T4 (E6). guess: returns the word at +0. FrontendAudio::SetGroupVolume uses it as a cGameSettings, in place of the scene's, while the menus are up. The body is not written here.
+function	0x8007FE04	0x8007FE0C	GetSavedGameOptions__21cDatabaseTableManager	target	exact	exact	Existing start; the final return is at 0x8007FE08.
+name	0x80086D44	-	SetVolume__13cGameSettingsif	inferred	-	-	T3 (E6). Stores ceil(volume * 255), at most 255, in the byte +4 + group. The body is not written here.
+function	0x80086D44	0x80086DD8	SetVolume__13cGameSettingsif	target	exact	exact	Existing start; the final return is at 0x80086DD4.
+name	0x8011AA24	-	GetSceneAt__FUi	inferred	-	-	T4 (E6). guess: returns the pointer at +8 + 4 * slot of the pool at 0x8061B8C0 for slots 0 to 2, or 0. SetGroupVolume reads the result's +0x6F8, cScene::mUnk6F8. The body is not written here.
+function	0x8011AA24	0x8011AA4C	GetSceneAt__FUi	target	exact	exact	Existing start; the final return is at 0x8011AA48.
+name	0x80316614	-	DrawLoadingProgress__14cRenderManagerfi	target	-	-	T1 (E3+E6). It prints "DrawLoadingProgress: %d, %.3f @ %.3f seconds" (0x805E9B68) with its integer, its float and the time since the first call. The class is that of 0x8061FEDC (native_render_api.h). The body is not written here.
+function	0x80316614	0x803167F0	DrawLoadingProgress__14cRenderManagerfi	target	exact	exact	Existing start; the final return is at 0x803167EC.
+name	0x803A6B64	-	SNDAEMS_addmodulebank	related	-	-	T2 (E2+E6). FIFA GF5E69 SN map (refnames/fifa05.tsv) names it in libsndgcz.a(saemsamb.o) at MVP's address; SoundBank::AddAemsBank passes an .ABK file, a stream path, an offset and a callback. The body is not written here.
+function	0x803A6B64	0x803A6D1C	SNDAEMS_addmodulebank	target	exact	exact	Existing start; the final return is at 0x803A6D18.
+name	0x803ABDD0	-	SetVoices__Q23Snd6SystemQ23Snd6Devicei	related	-	-	T2 (E2+E6). GoldenEye and Harry Potter symbols (refnames/ge.tsv, hp.tsv) name it at MVP's address with this signature. AudioSystem calls it. The body is not written here.
+function	0x803ABDD0	0x803ABEDC	SetVoices__Q23Snd6SystemQ23Snd6Devicei	target	exact	exact	Existing start; the final return is at 0x803ABED8.
+name	0x803AC164	-	SetHeap__Q23Snd6MemoryQ23Snd6DevicePvi	related	-	-	T2 (E2+E6). GoldenEye and Harry Potter symbols (refnames/ge.tsv, hp.tsv) name it at MVP's address with this signature. AudioSystem calls it. The body is not written here.
+function	0x803AC164	0x803AC214	SetHeap__Q23Snd6MemoryQ23Snd6DevicePvi	target	exact	exact	Existing start; the final return is at 0x803AC210.
+name	0x803ABEE4	-	Init__Q23Snd6Systemi	related	-	-	T2 (E2+E6). GoldenEye and Harry Potter symbols (refnames/ge.tsv, hp.tsv) name it at MVP's address with this signature. AudioSystem::Init passes it 0x90204. The body is not written here.
+function	0x803ABEE4	0x803AC11C	Init__Q23Snd6Systemi	target	exact	exact	Existing start; the final return is at 0x803AC118.
+name	0x803ABEDC	-	SetCompatibilityLevel__Q23Snd6SystemQ23Snd17CompatibilityMode	inferred	-	-	T4 (E6). guess: returns -5 and does nothing else. It sits between SetVoices and Init, and AudioSystem calls it with 0 between SetVoices and SetOutputMode. The body is not written here.
+function	0x803ABEDC	0x803ABEE4	SetCompatibilityLevel__Q23Snd6SystemQ23Snd17CompatibilityMode	target	exact	exact	Existing start; the final return is at 0x803ABEE0.
+name	0x806164F8	-	gShowTimerTicks	target	-	-	T1 (E3+E6) for the words, not the spelling. The audio debug menu's apply function (0x80333184) writes it from the item its constructor (0x80332DBC) calls "Show Timer Ticks".
+name	0x806177DC	-	gCrowdAttendanceLevel	target	-	-	T1 (E3+E6) for the words, not the spelling. The audio debug menu's apply function (0x80333184) writes it from the item its constructor (0x80332DBC) calls "Crowd Attendance Level".
+name	0x80616EE0	-	gEnableCrowd	target	-	-	T1 (E3+E6) for the words, not the spelling. The audio debug menu's apply function (0x80333184) writes it from the item its constructor (0x80332DBC) calls "Enable Crowd".
+name	0x806177E0	-	gEnableUmp	target	-	-	T1 (E3+E6) for the words, not the spelling. The audio debug menu's apply function (0x80333184) writes it from the item its constructor (0x80332DBC) calls "Enable UMP".
+name	0x806177E4	-	gEnableHeckles	target	-	-	T1 (E3+E6) for the words, not the spelling. The audio debug menu's apply function (0x80333184) writes it from the item its constructor (0x80332DBC) calls "Enable Heckles".
+name	0x806177E8	-	gEnableVendors	target	-	-	T1 (E3+E6) for the words, not the spelling. The audio debug menu's apply function (0x80333184) writes it from the item its constructor (0x80332DBC) calls "Enable Vendors".
+name	0x806177EC	-	gEnableBatterDitty	target	-	-	T1 (E3+E6) for the words, not the spelling. The audio debug menu's apply function (0x80333184) writes it from the item its constructor (0x80332DBC) calls "Enable Batter Ditty".
+name	0x805A8680	-	gSoundEventFunctions	inferred	-	-	T3 (E6). Three functions for each of sounds 0 to 0x98: the start, update and stop calls of StartEvent, UpdateEvent and StopEvent. Each start function reads one TPEVENTS event handle.
+name	0x805AE920	-	gUmpireBankPaths	inferred	-	-	T3 (E6). Three 27-byte paths, UMPA.ABK to UMPC.ABK; LoadBank picks one for bank_ump.
+name	0x805AE971	-	gCrowdBankPaths	inferred	-	-	T3 (E6). Four records of three 27-byte paths, CROWD4A.ABK and so on; LoadBank indexes it with the crowd level for the two crowd banks.
+name	0x805AEAB8	-	gSoundBankInfo	inferred	-	-	T3 (E6). 18 records of 0x7C bytes that start with EA's bank names, "bank_ump" to "bank_minicmn".
+name	0x805AF370	-	gVolumeInfo	inferred	-	-	T3 (E6). 99 pairs of a volume function and a group number, indexed with cSndMixer's volume numbers.
+name	0x805AF688	-	gSoundInfo	inferred	-	-	T3 (E6). 181 records of 0x18 bytes, indexed with the sound number: bank, patch and volume.
+name	0x805B09D4	-	gSpeechVolumeGroups	inferred	-	-	T3 (E6). Eight group numbers, one for each of the eight speech volumes.
+name	0x805B10B4	-	gAudioModeInfo	inferred	-	-	T3 (E6). Eight records of 0xB0 bytes that start with EA's mode names, "AUDIOMODE_FE" to "AUDIOMODE_FMG".
+name	0x805B19C0	-	gCrowdReactionKinds	inferred	-	-	T3 (E6). Four words, 1, 1, 0 and 0, for cheer, cheer and claps, oh and boo; PlayCrowdReaction compares them with the last kind played.
+name	0x806164E8	-	gCsisAllocator	inferred	-	-	T3 (E6). The one cMVPCsisAllocator.
+name	0x806164F0	-	gFrontendAudio	inferred	-	-	T3 (E6). The one FrontendAudio.
+name	0x806164F4	-	gAudioSystem	inferred	-	-	T3 (E6). The one AudioSystem.
+name	0x806177D4	-	gSoundBankManager	inferred	-	-	T3 (E6). The one SoundBankManager.
+name	0x806177D8	-	gSoundEvents	inferred	-	-	T3 (E6). The SoundEventRing that SoundBankManager's constructor creates.
+name	0x80616500	-	gAudioMode	inferred	-	-	T3 (E6). EnterMode stores the mode it is loading here.
+name	0x80616508	-	gGroupVolumes	inferred	-	-	T3 (E6). Five floats, all 1 at start, that cSndMixer multiplies a volume by, indexed with its group.
+name	0x80616524	-	gAudioAITag	inferred	-	-	T3 (E6). Points to "aai"; cAudioAIMixer::Register passes it to SetTag.
+name	0x80616F10	-	gCrowdSoundsReady	inferred	-	-	T3 (E6). The crowd functions do nothing while it is 0.
+name	0x80617050	-	gNewBankHeader	inferred	-	-	T3 (E6). Holds what AllocHeader allocated until AddAemsBank takes it.
+name	0x80618FBC	-	gPlayerNames	inferred	-	-	T3 (E6). The PlayerNames object that AudioSystem::EnterMode and LeaveMode call Load and Unload on.
+name	0x80686D90	-	gMixerNameHash	inferred	-	-	T3 (E6). The name hash both lookups of the cSndMixer record pass to Find.
+name	0x80649AC8	-	_vt.9cSndMixer	inferred	-	-	T2 (E6). GCC 2.95's name for the vtable of cSndMixer; the constructor stores it.
+name	0x80649B28	-	_vt.11AudioSystem	inferred	-	-	T2 (E6). GCC 2.95's name for the vtable of AudioSystem; the constructor stores it.
+name	0x80649BF8	-	_vt.9SoundBank	inferred	-	-	T2 (E6). GCC 2.95's name for the vtable of SoundBank; the constructor stores it.
+name	0x80649C10	-	_vt.17cMVPCsisAllocator	inferred	-	-	T2 (E6). GCC 2.95's name for the vtable of cMVPCsisAllocator; the constructor stores it.
+name	0x80649C48	-	_vt.Q32EA9Allocator10IAllocator	inferred	-	-	T2 (E6). GCC 2.95's name for the vtable of EA::Allocator::IAllocator; the constructor stores it.
+name	0x80649D10	-	_vt.13cAudioAIMixer	inferred	-	-	T2 (E6). GCC 2.95's name for the vtable of cAudioAIMixer; the constructor stores it.
+data	0x805A8680	0x805A8DAC	gSoundEventFunctions	target	exact	exact	153 records of 12 bytes, for sounds 0 to 0x98 (SOUND_FRONTEND_FIRST). 4 zero bytes follow inside dtk's symbol.
+data	0x805A4984	0x805A4992	lbl_805A4984	target	exact	exact	The string "cAudioAIMixer", which ClassName returns; split from the strings after it.
+data	0x805A50CC	0x805A50D6	lbl_805A50CC	target	exact	exact	The string "cSndMixer", which ClassName returns; split from the constants after it.
+data	0x805A5134	0x805A5138	lbl_805A5134	target	exact	exact	The float 0.3 that ShowTimer reads; split from the constants after it.
+data	0x805AE920	0x805AE971	gUmpireBankPaths	target	exact	exact	Three paths of 27 bytes; LoadBank multiplies by 0x1B at 0x8004102C.
+data	0x805AE971	0x805AEAB5	gCrowdBankPaths	target	exact	exact	Four records of 81 bytes; LoadBank multiplies by 0x51 at 0x80040FD4. The labels inside it are dropped.
+data	0x805AEAB8	0x805AF370	gSoundBankInfo	target	exact	exact	18 records of 0x7C bytes; LoadBank multiplies by 0x7C at 0x80041038. The label inside it is dropped.
+data	0x805AF370	0x805AF688	gVolumeInfo	target	exact	exact	99 records of 8 bytes, one for each of cSndMixer's volumes. The label inside it is dropped.
+data	0x805AF688	0x805B0780	gSoundInfo	target	exact	exact	181 records of 0x18 bytes; Play bounds the number at 0xB4.
+data	0x805B10B4	0x805B1634	gAudioModeInfo	target	exact	exact	Eight records of 0xB0 bytes; LoadModeBanks multiplies by 0xB0 at 0x80040CF8.
+type	-	-	cMVPCsisAllocator	target	-	-	T1 (E3+E6). EA's name is in the MEMCLASS_create call of the constructor (0x8001BA78). 0xC bytes (Get allocates them at 0x8001BBA4). Vtable 0x80649C10, base EA::Allocator::IAllocator.
+field	-	-	cMVPCsisAllocator::mMemoryClass	inferred	-	-	T3 (E6). +0x4, int. The memory class number that the constructor gets from MEMCLASS_findunused and Alloc allocates from (0x8001BA20).
+field	-	-	cMVPCsisAllocator::mpPool	inferred	-	-	T3 (E6). +0x8, void*. The 0x6400-byte block the class is made in; the destructor frees it (0x8001BB0C).
+type	-	-	EA::Allocator::IAllocator and EA::TagValuePair in include/Allocator/iallocator.h	related	-	-	T2 (E2+E6). Existing header, now also used by this unit. MVP's base vtable 0x80649C48 has four pure slots and a destructor, in the header's order, and Csis::System::SetAllocator takes the object.
+type	-	-	FrontendAudio	inferred	-	-	T4 (E6). guess: what the menus and minigames call for sound. 0x14 bytes (Create allocates them at 0x8001BC28); no vtable.
+field	-	-	FrontendAudio::mpMixer	inferred	-	-	T3 (E6). +0x0, cSndMixer*. Set from cSndMixer::Find at 0x8001BCCC.
+field	-	-	FrontendAudio::mMusicOff	inferred	-	-	T4 (E6). guess: +0x4, bool. Play skips SongPlayer::Play and Stop while it is set (0x8001BE50); the constructor clears it. Nothing in this batch sets it. The strings "fe_music_off" and "fe_sound_off" that follow in .rodata (0x805A50DC) are not read here.
+field	-	-	FrontendAudio::mSoundOff	inferred	-	-	T4 (E6). guess: +0x8, bool. Play skips the plain menu sounds while it is set (0x8001C00C).
+field	-	-	FrontendAudio::mReactionDelay	inferred	-	-	T3 (E6). +0xC, int. PlayCrowdReaction sets it to 90 and Update counts it down.
+field	-	-	FrontendAudio::mReactionKind	inferred	-	-	T3 (E6). +0x10, int. PlayCrowdReaction keeps the kind it played and compares the next one with it.
+type	-	-	AudioSystem	inferred	-	-	T4 (E6). guess: owns no sounds itself; it starts, updates and stops the other parts. Vtable 0x80649B28 at +0x18, base cAnimClient (0x24 bytes).
+field	-	-	AudioSystem::mModes	inferred	-	-	T3 (E6). +0x24, eight records. EnterMode and LeaveMode index them by mode, 8 bytes each: mState (+0) holds a part's state value and mUsers (+4) is counted up and down.
+field	-	-	AudioSystem::mpHeap	inferred	-	-	T3 (E6). +0x64, void*. Init allocates 0x32000 bytes and passes them to Snd::Memory::SetHeap.
+field	-	-	AudioSystem::mEnabled	inferred	-	-	T3 (E6). +0x68, bool. Enable sets it; every other function tests it.
+field	-	-	AudioSystem::mInitialized	inferred	-	-	T3 (E6). +0x6C, bool. Init sets it when all of the library's start-up calls succeed.
+type	-	-	cSndMixer	target	-	-	T1 (E3+E6). Type id 0x9A0B3B52 = djb2("cSndMixer"). 0x1D4 bytes (Create, 0x80020C1C). Vtable 0x80649AC8, base cTunables.
+field	-	-	cSndMixer::mMasterVolume, mVolumes, mSpeechVolumes and mFrontendSpeechVolumes	inferred	-	-	T3 (E1+E6). +4 int, +8 float[99], +0x194 float[8], +0x1B4 float[8], the loops of the constructor (0x8001FE34). Register names every element ("MasterVolume", "PBPVolume%" ...); the array names are ours.
+type	-	-	enum VOLUME_ and VOLUME_GROUP_ in src/unk/volumes.h	target	-	-	T1 (E1+E6) for the VOLUME_ names: Register (0x8001FED0) adds each of the 107 floats at its member address under that string, without its %. The index is the element of the array it is in. T4 for VOLUME_GROUP_ (guess: gGroupVolumes has five; the names say which sounds gVolumeInfo and gSpeechVolumeGroups put in each).
+type	-	-	cAudioAIMixer	target	-	-	T1 (E3+E6). Type id 0x871AE7A9 = djb2("cAudioAIMixer"). 0xBC bytes (Create, 0x8002199C). Vtable 0x80649D10, base cTunables.
+field	-	-	cAudioAIMixer, its 46 floats at +4 to +0xB8	target	-	-	T1 (E1+E6). One row for the run: Register (0x800212C8) adds every one of them under its name with AddFloat, at 4 + 4 * its place in src/unk/sndmixer.h. EA's strings "UpMiddleYawWidth " and "EasyPlayOutDist " end in a space.
+type	-	-	SoundBank	inferred	-	-	T4 (E6). guess: one bank of sounds in memory. 0x3C bytes, the step of the constructor loop at 0x80040664; vtable 0x80649BF8 at +0x38.
+field	-	-	SoundBank::mpHeader	inferred	-	-	T4 (E6). guess: +0x0, void*. The block the library still needs: AddSndBank copies the header into it or keeps the whole file there; Unload frees it.
+field	-	-	SoundBank::mHandle	inferred	-	-	T3 (E6). +0x4, int. SNDbankadd or SNDAEMS_addmodulebank gives it, and Unload passes it to the remove call.
+field	-	-	SoundBank::mLoaded	inferred	-	-	T3 (E6). +0x8, bool. Load stores its result here and Unload clears it.
+field	-	-	SoundBank::mType	inferred	-	-	T3 (E6). +0xC, int. 0 takes the SNDbank calls and 1 the SNDAEMS calls in Load and Unload; -1 at first.
+field	-	-	SoundBank::mpPath	inferred	-	-	T3 (E6). +0x10, const char*. Load keeps its path argument here.
+field	-	-	SoundBank::mUsedByMode	inferred	-	-	T3 (E6). +0x14, bool[8]. LoadModeBanks sets the mode's word and LeaveMode tests and clears it.
+field	-	-	SoundBank::mFileSize	inferred	-	-	T3 (E6). +0x34, int. Load stores GetResourceFileSize here.
+type	-	-	SoundBankManager	inferred	-	-	T4 (E6). guess: owns every SoundBank and plays their sounds. 0x618 bytes (Get, 0x80040750); no vtable.
+field	-	-	SoundBankManager::mBanks	inferred	-	-	T3 (E6). +0x0, SoundBank[18]. Indexed with the bank numbers of gSoundBankInfo.
+field	-	-	SoundBankManager::mVolumes	inferred	-	-	T3 (E6). +0x438, int[99]. SetVolume stores 0 to 127 here by volume number and SetPlayOptions reads it.
+field	-	-	SoundBankManager::mEnabled	inferred	-	-	T3 (E6). +0x5C4, bool. AudioSystem::Enable sets it.
+field	-	-	SoundBankManager::mpInterfaces	inferred	-	-	T3 (E6). +0x5C8, void*. The loaded TPEVENTS.CSI, passed to Csis::System::Subscribe.
+field	-	-	SoundBankManager::mpAems1Interfaces	inferred	-	-	T3 (E6). +0x5CC, void*. The loaded TPEVENTS.A1C, passed to Snd::Aems::AddAems1CompatibilitySystem.
+field	-	-	SoundBankManager::mInterfacesRegistered	inferred	-	-	T3 (E6). +0x5D0, bool. RegisterInterfaces sets it once both are accepted.
+field	-	-	SoundBankManager::mModeStates	inferred	-	-	T3 (E6). +0x5D4, int[8]. The state of each mode, kept by EnterMode and LeaveMode.
+field	-	-	SoundBankManager::mState	inferred	-	-	T3 (E6). +0x5F4, int. EnterMode sets it to the state of the first mode in use.
+field	-	-	SoundBankManager::mCommonCrowdLevel	inferred	-	-	T3 (E6). +0x5F8, int. LoadBank stores gCrowdAttendanceLevel here for bnk_common_crowd (13).
+field	-	-	SoundBankManager::mBaseballCrowdLevel	inferred	-	-	T3 (E6). +0x5FC, int. The same for bank_baseball_crowd (12).
+field	-	-	SoundBankManager::mPlayOptions	inferred	-	-	T3 (E6). +0x600, SNDPLAYOPTS. SetPlayOptions passes it to SNDplaysetdef and PlaySndBankSound to SNDBANK_play.
+type	0x805AEAB8	-	SoundBankInfo	inferred	-	-	T3 (E3+E6). 0x7C bytes: mName, EA's bank name; mPath (+0x14); mNotInMode (+0x30), 8 words that UnloadModeBanks and LoadBank test by mode; mAlternate (+0x50), the bank LoadModeBanks tries next, or -1; mType (+0x54); mStreams (+0x58); mStreamPath (+0x5C), "none" where unused; mStreamOffset (+0x78). The member names are ours.
+type	0x805B10B4	-	AudioModeInfo	inferred	-	-	T3 (E3+E6). 0xB0 bytes: mName, EA's mode name; mUsesSoundBanks (+0x20), mUsesCommentary (+0x24), mUsesStreams (+0x28), mUsesSongs (+0x30) and mUsesCrowd (+0x34), each tested by AudioSystem::EnterMode before the part's call; mBanks (+0x38), 18 words that LoadModeBanks tests. mUnk2C and mUnk80 are not read here.
+type	0x805AF688	-	SoundInfo	inferred	-	-	T3 (E6). 0x18 bytes: mPatch (+8), mBank (+0xC) and mAlternatePatch (+0x10) are what PlaySndBankSound looks up; mVolume (+0x14) indexes mVolumes in SetPlayOptions. +0 and +4 are not read here.
+type	0x805AE971	-	CrowdBankPaths and UmpireBankPath	inferred	-	-	T3 (E3+E6). char[27] paths. LoadBank reads mCommon (+0) and mCommonStream (+0x36) for bnk_common_crowd and mBaseball (+0x1B) for bank_baseball_crowd.
+type	0x805AF370	-	VolumeInfo	inferred	-	-	T3 (E6). mpSet (+0), called with the level by SoundBankManager::SetVolume; mGroup (+4), passed to cSndMixer::GetPercent.
+type	0x805A8680	-	SoundEventFunctions	inferred	-	-	T3 (E6). mpStart (+0) takes the four parameters and returns an instance; mpUpdate (+4) takes the instance and the parameters; mpStop (+8) takes the instance's address and whether to force it, and its result tells whether the event ended.
+type	0x806177D8	-	SoundEventRing	inferred	-	-	T4 (E6). guess: 0x204 bytes. 64 entries of mSound (+0) and mpInstance (+4), then mNext (+0x200), which Start sets to the slot after the one it used and nothing reads. StartEvent returns the slot that UpdateEvent and StopEvent take.
+type	-	-	enum SOUND_ in src/unk/sounds.h	target	-	-	T1 (E3+E6). Sound n's start function, word 3n of gSoundEventFunctions (0x805A8680), creates an instance from one event handle; SOUND_ plus that event's id string is its name. SOUND_FRONTEND_FIRST (0x99, FrontendAudio::Play's lower bound) and NUM_SOUNDS (181) are ours.
+type	-	-	enum AUDIOMODE_ in src/unk/soundbank.h	target	-	-	T1 (E3). The eight names in gAudioModeInfo (0x805B10B4), in order. NUM_AUDIO_MODES is ours.
+type	-	-	enum bank_ and bnk_ in src/unk/soundbank.h	target	-	-	T1 (E3). The 18 names in gSoundBankInfo (0x805AEAB8), in order. NUM_SOUND_BANKS is ours.
+type	-	-	enum CrowdLevel in src/unk/soundbank.h	target	-	-	T1 (E3) for the four levels: the debug menu's Crowd Attendance Level lists "Full Capacity Crowd", "3 Quarters Crowd", "Half Capacity Crowd" and "Quarter Capacity Crowd" (0x8062054C) for 0 to 3. The spelling is ours.
+type	-	-	enum AUDIO_STATE_ in src/unk/soundbank.h	inferred	-	-	T4 (E6). guess: -3 when the audio is not enabled, -2 when it failed to start or no bank loaded, -1 before a mode is entered, 0 when only some banks loaded, 1 when all did (LoadModeBanks 0x80040CC8, AudioSystem::EnterMode 0x8001C620).
+type	-	-	Commentary	inferred	-	-	T4 (E6). guess: in progress, only what this unit's matched functions use. mUnk74 (+0x74) and mState (+0xC00) are tested by FrontendAudio::Play, mEnabled (+0xF4) is set by AudioSystem::Enable, and mUnkFC (+0xFC) is an Unk80048A10: the constructor passes this + 0xFC to 0x80048A10 at 0x80047674. It says the lines of speechevents.cpp.
+type	-	-	Unk80048A10	inferred	-	-	T4 (E6). guess: in progress, named after its constructor at 0x80048A10. 0xAE4 bytes: the constructor and the destructor (0x80048B2C) store its table 0x80649AB0 at +0xAE0. The floats at +0x9E4 to +0x9F0 take cAudioAIMixer's CloseFoulDistance, ClosePlayOutDist, EasyPlayOutDist and InField, the last in inches (0x800219BC). The constructor sets EasyPlayOutDist's to 90 and the others to 0; cAudioAIMixer's own starts at 90 too.
+type	-	-	StreamPlayer	inferred	-	-	T4 (E6). guess: in progress, only what this unit's matched functions use. mEnabled (+0) is set by AudioSystem::Enable. Its functions work on streams from the disc.
+type	-	-	CrowdSounds	inferred	-	-	T4 (E6). guess: in progress, only what this unit's matched functions use. mEnabled (+0x5288) is set by AudioSystem::Enable. Its functions play EA's crowd events.
+type	-	-	SongPlayer	inferred	-	-	T4 (E6). guess: in progress, only what this unit's matched functions use. mEnabled (+0x7C) is set by AudioSystem::Enable. cSndMixer gives it the music volumes.
+type	-	-	GameSounds	inferred	-	-	T4 (E6). guess: in progress, only what this unit's matched functions use. mEnabled (+0x34) is set by AudioSystem::Enable. A neutral name: what its three objects do is not known.
+type	-	-	PlayerNames	inferred	-	-	T4 (E6). guess: in progress, only what this unit's matched functions use. Loaded for the two modes that need players' names, 0x8001C690. Only the two methods are declared.
+name	-	-	Commentary::IsReady / SoundBankManager::IsReady (src/unk/audio.h, soundbank.h)	inferred	-	-	T3 (E6). Inline accessors of ours: each tests the object's enabled word for 1 and its state for at least AUDIO_STATE_PARTIAL. Neither has a body of its own in the executable.
+name	-	-	Commentary::HasUnk74 (src/unk/audio.h)	inferred	-	-	T4 (E6). guess: neutral name for an inline that tests IsReady and then the word at +0x74, whose meaning is not known. The source-form row of FrontendAudio::Play says what shows it.
+name	-	-	Commentary and Unk80048A10: SetCloseFoulDistance / SetClosePlayOutDist / SetEasyPlayOutDist / SetInField (src/unk/audio.h)	inferred	-	-	T3 (E3+E6). Inline setters of ours, named after the cAudioAIMixer member that each one takes; the members' names are EA's strings. None has a body of its own in the executable.
+name	-	-	Enable of Commentary, StreamPlayer, CrowdSounds, SongPlayer, GameSounds and SoundBankManager (src/unk/audio.h, soundbank.h)	inferred	-	-	T3 (E6). Inline setters of ours: AudioSystem::Enable (0x8001C50C) stores 1 in the enabled word of each of the six objects. None has a body of its own in the executable.
+name	-	-	SoundBank::IsLoaded / GetHandle / IsUsedByMode / SetUsedByMode (src/unk/soundbank.h)	inferred	-	-	T3 (E6). Inline accessors of ours for mLoaded, mHandle and mUsedByMode, which SoundBankManager reads and sets in its banks. None has a body of its own in the executable.
+name	-	-	SoundBankManager::AreInterfacesRegistered (src/unk/soundbank.h)	inferred	-	-	T3 (E6). Inline accessor of ours for mInterfacesRegistered, which RegisterInterfaces sets; SoundBank::AddAemsBank and cSndMixer::ApplyMaster test it. It has no body of its own in the executable.
+name	-	-	SoundEventRing::Start and constructor / ToAudioState (src/unk/soundbank.cpp, soundbank.h)	inferred	-	-	T3 (E6). Inline functions of ours. The ring's loop that clears 64 entries stands in SoundBankManager's constructor, and its search for a free slot in StartEvent; ToAudioState's switch stands at each of its three uses. None has a body of its own in the executable.
+type	-	-	BallparkInfo (src/common/database/gamesettings.h)	inferred	-	-	T4 (E6). guess: name ours. The record at +0xC of cGameSettingsSlot. SoundBankManager::EnterMode reads a float at +0x10 times the integer at +0x3C and compares the product with 12000, 24000 and 36000 people, so the two are read as attendance and capacity.
+field	-	-	cGameSettings::mVolumes	inferred	-	-	T3 (E6). +4, a byte for each of the five volume groups: SetVolume stores ceil(volume * 255) at +4 + group (0x80086DBC).
+external	0x802B9300	-	fn_802B9300, ResourceFileExists and GetResourceFileSize in src/unk/soundbank.cpp	inferred	-	-	T3 (E6). Existing declarations of assetmanager.h, plus GetResourceFileSize, which Load calls with the path and stores as the bank's size.
+external	0x803A6B64	-	the sound library calls in src/unk/audio.cpp and soundbank.cpp	related	-	-	T2 (E2). Declared in the imported SND and CSIS headers (imported_units.tsv). SNDbankpatpresent, SNDSYS_vectortoreal and TIMER_getticks, which those headers lack, are declared in the two files as called.
+compiler	-	-	-I include for the game-code library in configure.py	inferred	-	-	The unit includes include/Allocator/iallocator.h, which the EA libraries already find through this path. No flag that changes code is added.
+unit-anchor	0x8001B9C0	0x8001CCE0	src/unk/audio.cpp	inferred	-	-	T4. guess: placeholder file name (ours) for one run of unk/unk_8000F598.cpp, whose classes no function outside it defines. Both ends are provisional: no path or initializer places a file edge there.
+unit-anchor	0x8001FE34	0x80021A60	src/unk/sndmixer.cpp	inferred	-	-	T4. guess: placeholder file name (ours) for one run of unk/unk_8000F598.cpp, whose classes no function outside it defines. Both ends are provisional: no path or initializer places a file edge there.
+unit-anchor	0x800401E4	0x80042DBC	src/unk/soundbank.cpp	inferred	-	-	T4. guess: placeholder file name (ours) for one run of unk/unk_8000F598.cpp, whose classes no function outside it defines. Both ends are provisional: no path or initializer places a file edge there.
+unit-anchor	0x8006772C	0x80069000	src/unk/tpevents.h	inferred	-	-	T4. guess: placeholder file name. The header for TPEVENTS.CSI's events and volumes: its inline Set_ functions stand in the inline run at the end of the object, emitted because gVolumeInfo takes their addresses.
+source-form	0x8001B950	0x8001B9C0	AllocCsis returns from inside the if	inferred	-	-	With !allocator returning 0 first: 28 instructions to 28, 89.3%. With a block local: 28 to 28, 42.9%.
+source-form	0x8001BC8C	0x8001BCF0	FrontendAudio::FrontendAudio clears the two flags twice	inferred	-	-	The target stores +4 and +8 twice, before and after the Find call. With only the first pair 25 instructions to 23, 29.2%; with only the second 25 to 23, 95.8%.
+source-form	0x8001C28C	0x8001C2E4	FrontendAudio::SetSongs: ? true : false	inferred	-	-	The target branches to load 1 or 0. Passing the masked bit, or the bit != 0, compiles without a branch: 22 instructions to 19, 82.9%.
+source-form	0x8001BDAC	0x8001C048	Commentary::HasUnk74 tests IsReady again	inferred	-	-	Play tests the enabled word and the state twice around the word at +0x74. With an accessor that only returns the word: 167 instructions to 158, 76.3%.
+source-form	0x8001C05C	0x8001C128	FrontendAudio::SetGroupVolume calls GetGroupVolume and goes through gFrontendAudio	inferred	-	-	Reading gGroupVolumes directly: 51 instructions to 52, 77.7%. mpMixer of this object instead of gFrontendAudio's: 51 to 50, 69.3%.
+source-form	0x8001C128	0x8001C168	FrontendAudio::StartCrowd calls CrowdSounds::Get and drops the result	inferred	-	-	The target calls it before it tests gCrowdSoundsReady. Without the call: 16 instructions to 15, 83.9%.
+source-form	0x8001C410	0x8001C50C	AudioSystem::Destroy sets mUsers to 1 before LeaveMode	inferred	-	-	The store is in the target; without it 63 instructions to 61, 82.3%.
+source-form	0x8001C620	0x8001C89C	AudioSystem::EnterMode: ToAudioState and the test of two failures	inferred	-	-	The switch of ToAudioState is in the target at both places: without the first 159 instructions to 147, 83.0%, without the second 159 to 137, 91.2%. Testing state == AUDIO_STATE_NONE instead of the two failures: 159 to 158, 79.5%.
+source-form	0x8001CACC	0x8001CC04	AudioSystem::Init: the first two failures share one else-if	inferred	-	-	Written as a second if (ok && ...) like the rest: 78 instructions to 81, 76.7%.
+source-form	0x8001B9C0	0x8001BA14	FreeCsis tests the allocator	inferred	-	-	The target compares Get's result with 0. Without the local and its test: 21 instructions to 19, 50.0%.
+source-form	0x800219BC	0x80021A60	Commentary passes each limit on to its member object	inferred	-	-	The target copies each float to the stack twice, once for each of two inline calls. The four floats belong to the object at Commentary +0xFC: its constructor (0x80048A10) sets them at its own +0x9E4 to +0x9F0, and Commentary's constructor and destructor call that object's with this + 0xFC. So Commentary's setter calls the object's. With the floats set directly by Commentary: 41 instructions to 33, 73.0%; the first three alone: 41 to 35, 71.1%; SetInField alone: 41 to 39, 97.5%.
+source-form	0x80020D58	0x80020DC8	cSndMixer::ApplySpeech: percent local	inferred	-	-	The target finds the percent before it calls Commentary::Get. Passing GetPercent's result straight on: 28 instructions to 29, 87.7%.
+source-form	0x80020DC8	0x80020E3C	cSndMixer::ApplyFrontendSpeech: percent local	inferred	-	-	As in ApplySpeech: 29 instructions to 32, 55.7% without it.
+source-form	0x80020E3C	0x80020ECC	cSndMixer::ApplyMusic: percent local	inferred	-	-	One SetVolume call after the three branches. A call in each branch: 36 instructions to 45, 61.7%.
+source-form	0x80021010	0x800210E4	cSndMixer::GetPercent: level and percent	inferred	-	-	Returning from each branch: 53 instructions to 53, 98.1%. The clamp as two ifs on level: 53 to 54, 86.0%.
+source-form	0x800210E4	0x8002114C	cSndMixer::SetGroupVolume: level local	inferred	-	-	Storing the clamp straight into gGroupVolumes: 26 instructions to 24, 72.0%.
+source-form	0x8004028C	0x800403EC	SoundBank::Load: ok is cleared, then set when the stream file exists	inferred	-	-	The target stores 0 before the call. ok = ResourceFileExists(...), or clearing ok when it fails: 88 instructions to 87, 81.1%. Returning at once when the bank file is missing: 88 to 86, 80.5%.
+source-form	0x800403EC	0x800404A8	SoundBank::Unload frees the header in each case	inferred	-	-	One delete after the switch: 47 instructions to 43, 82.2%.
+source-form	0x80040598	0x80040640	SoundBank::AddAemsBank: ok starts true	inferred	-	-	Starting false and setting it inside: 42 instructions to 43, 87.1%.
+source-form	0x80040958	0x80040BE8	SoundBankManager::EnterMode: GetCrowdLevel, the state local and the two state switches	inferred	-	-	GetCrowdLevel returns the enum and takes the two factors: with an int 164 instructions to 163, 70.3%; with the product as its argument 164 to 160, 63.0%. Without the state local: 164 to 164, 97.6%. ToReportedState is ToAudioState with its cases in another order: with ToAudioState 164 to 164, 97.0%; without either switch 164 to 143, 92.5%, and 164 to 144, 72.1%.
+source-form	0x80040E9C	0x800410D8	SoundBankManager::LoadBank: alreadyLoaded	inferred	-	-	Returning true at once for a bank that is loaded: 143 instructions to 145, 85.4%.
+source-form	0x800410D8	0x800412AC	SoundBankManager::LeaveMode: shared i and j, and the ring local	inferred	-	-	A counter of its own for each loop: 117 instructions to 117, 78.6%. gSoundEvents read each time instead of the local: 117 to 116, 90.1%.
+source-form	0x800412AC	0x80041350	SoundBankManager::Play: result local	inferred	-	-	Returning from each case: 41 instructions to 40, 74.1%.
+source-form	0x80041418	0x80041478	SoundBankManager::GetBankHandle: handle local	inferred	-	-	Returning the handle inside the if and -1 after it: 24 instructions to 24, 83.3%.
+source-form	0x800414FC	0x800415C0	SoundBankManager::SetVolume: the clamp and level	inferred	-	-	The clamp as an if chain on level: 49 instructions to 49, 71.4%. Without storing the scaled level first: 49 to 48, 41.2%.
+source-form	0x80042C78	0x80042D5C	SoundBankManager::SetMasterVolume: the clamp	inferred	-	-	As an if chain on level: 57 instructions to 58, 74.8%.
+source-form	0x800415C0	0x80041778	SoundEventRing::Start: parms, the search loop and mNext; the slot local of StartEvent	inferred	-	-	parms filled by an initialiser: 110 instructions to 110, 97.3%. The search as a for loop with a break: 110 to 114, 58.0%. Without mNext, which nothing reads: 110 to 102, 84.0%. Returning from inside the if: 110 to 108, 76.1%.
+source-form	0x8004181C	0x800418C4	SoundBankManager::StopEvent: ring local	inferred	-	-	gSoundEvents read each time, as UpdateEvent does: 42 instructions to 44, 76.7%.
+source-form	0x8001BC10	0x80042DBC	bool members compared with == true in src/unk/audio.cpp, sndmixer.cpp and soundbank.cpp	inferred	-	-	bool is 4 bytes in this compiler. x == true compares with 1 and a bare x with 0, and each function uses the one the target has: ApplyMaster (0x80020FCC) without == true keeps 17 instructions but 88.2%, AudioSystem::ClientSlot5 (0x8001C9B8) 48, 91.7%, UnloadBank (0x80040C58) 28, 92.9%, and SoundBank's destructor (0x80040234) 22, 90.9%.
 name	0x80080B98	-	Clear__17cInGameBaseRunner	inferred	-	-	T3 (E6). Writes 0xFF to the two indexes of a 12-byte base record and 0 to its two words. ClearBaseRunner calls it. Called at 0x80353950 and 0x803553A4.
 function	0x80080B98	0x80080BB4	Clear__17cInGameBaseRunner	target	exact	exact	Existing start, confirmed by the call at 0x80353950; the final return is at 0x80080BB0.
 name	0x80080BB4	-	Set__17cInGameBaseRunneriii	inferred	-	-	T3 (E6). Stores the runner, the pitcher and a word in a 12-byte base record; an index above 28 becomes 0xFF (0x80080BD0). Called at 0x8006DA2C and 0x80081CB8.
@@ -27137,7 +27741,7 @@ field	-	-	cInGameState::mBattingRecords / mPitchingRecords	inferred	-	-	T3 (E6).
 field	-	-	DatabaseRecordBuffer::mManagerID / mInFirstPlace / mInLastPlace	inferred	-	-	T4 (E6). guess: LoadPlayers stores the club's manager reference at +8 and reads the manager's row with it; the player's Init compares it with the player ID. 0x8009A34C stores the comparisons with the first and the last line of the standings at +0xC and +0x10.
 field	-	-	DatabaseRecordBuffer::mUnknown18	inferred	-	-	T4 (E6). guess: placeholder. 0x8009A34C stores column 2 of the club's record there as an int.
 field	-	-	cDatabaseTableManager::mUnk1F0	inferred	-	-	T4 (E6). guess: placeholder. LoadPlayers stores 1 before its loop and 0 after it; 0x8007A998 and 0x8007AA20 read it.
-name	-	-	database declarations in databasetablemanager.h: fn_8007FE04, fn_80075948, fn_80084014, fn_8007F24C, fn_8007DFF4, fn_8007DDC8, fn_8007A11C, fn_8007A168, fn_8007A270, fn_80073914, fn_80074FC8, fn_80074428, fn_80075684, fn_800739E0, fn_80073C10, fn_80073710, fn_80074754, fn_80075094, fn_8007AE84, fn_8007AE38 and fn_8007668C	inferred	-	-	T3 (E6). Declared for the calls in the in-game team. The parameters are the registers set at those calls (LoadPlayers 0x80099C48, LoadLevelRanks 0x8009A85C, LoadRoster 0x8009C498), and the comments state what the callers do with the results.
+name	-	-	database declarations in databasetablemanager.h: fn_80075948, fn_80084014, fn_8007F24C, fn_8007DFF4, fn_8007DDC8, fn_8007A11C, fn_8007A168, fn_8007A270, fn_80073914, fn_80074FC8, fn_80074428, fn_80075684, fn_800739E0, fn_80073C10, fn_80073710, fn_80074754, fn_80075094, fn_8007AE84, fn_8007AE38 and fn_8007668C	inferred	-	-	T3 (E6). Declared for the calls in the in-game team. The parameters are the registers set at those calls (LoadPlayers 0x80099C48, LoadLevelRanks 0x8009A85C, LoadRoster 0x8009C498), and the comments state what the callers do with the results.
 name	-	-	CLAMP and Clamp (src/common/clamp.h)	inferred	-	-	T3 (E6). ApplyRatingBoost has both forms: the five pitches are clamped from a copied value, and the two hand ratings repeat the calls for the limits, which only a macro does. The macro was declared in player.cpp and exception_all.cpp before. The names are ours.
 source-form	0x80355084	0x803550A8	cPickListBase::StepBack: last in a local	inferred	-	-	(mPosition + mCount - 1) % mCount gives 9 of 9 instructions, 77.8% alike, and with the brackets round mCount - 1, 66.7%.
 source-form	0x80355128	0x803552F8	cPickListBase::Transfer: WriteCursorBytes and ReadCursorBytes	inferred	-	-	A memcpy with a constant size is expanded in place; the target calls memcpy for 4 bytes. Through an inline with a size parameter the call stays. Written out for the count alone: 115 instructions to 116, 87.4%.
