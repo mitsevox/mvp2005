@@ -28,7 +28,6 @@ extern "C" int fn_801E1758(cTPScene* scene, cPlayer* fielder, cFielderCommand* c
                            COORD3* point);
 // The heading in radians of the camera a controller's user looks through.
 extern "C" float fn_802D7F40(int controller);
-extern "C" void fn_8024A678(cPlayer* fielder);
 extern "C" void fn_802D7B88(int controller, float strength, int kind, int frames);
 
 // The debug setting that has every leading runner draw a pickoff. The setting's name is unknown.
@@ -712,7 +711,7 @@ void cFielderAIPrivate::ChooseBetweenPitchCommands(cFielderCommandSet* commands,
         cPlayer* fielder = mScene->GetLineupPlayer(4, it.GetPosition());
         if (fielder != 0) {
             fielder->cPlayerRunnerWatch::ResetSelection();
-            fielder->mPos710 = fielder->mPosition;
+            fielder->mWallCheckPosition = fielder->mPosition;
             fielder->SetModelNoPose(0);
             bool atSpot = WaitForPitch(command, fielder) == 0;
             inPlace = (inPlace != 0) & (atSpot != 0);
@@ -809,7 +808,7 @@ void cFielderAIPrivate::ChoosePitchCommands(cFielderCommandSet* commands)
 void cFielderAIPrivate::ChooseLivePlayCommands(cFielderCommandSet* commands)
 {
     if (mScene->GetRules()->mUnk4 == 1) {
-        ResetFielderPickups();
+        KeepFieldersOffWalls();
         if (mScene->mUnk700->mUmpireAI->IsBallCallTimerExpired() == 1)
             UpdateRunnerChecksForTransition();
         UpdateLivePlay(commands);
@@ -820,7 +819,7 @@ void cFielderAIPrivate::ChooseLivePlayCommands(cFielderCommandSet* commands)
 void cFielderAIPrivate::ChooseDeadBallCommands(cFielderCommandSet* commands)
 {
     FielderReadyStances::Reset();
-    ResetFielderPickups();
+    KeepFieldersOffWalls();
     for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
          it.GetPosition() != cPositionIterator::END; ++it) {
         cFielderCommand* command = commands->Get(it.GetPosition());
@@ -840,14 +839,14 @@ void cFielderAIPrivate::ChooseMode4Commands(cFielderCommandSet* commands)
 {
     bool inPlace = true;
     FielderReadyStances::Reset();
-    ResetFielderPickups();
+    KeepFieldersOffWalls();
     if (mMode4Countdown > 0.0f)
         mMode4Countdown -= 1.0f / 60.0f;
     for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
          it.GetPosition() != cPositionIterator::END; ++it) {
         cFielderCommand* command = commands->Get(it.GetPosition());
         cPlayer* fielder = mScene->GetLineupPlayer(4, it.GetPosition());
-        fielder->mPos710 = fielder->mPosition;
+        fielder->mWallCheckPosition = fielder->mPosition;
         int atSpot;
         if (it.GetPosition() == INFIELD_PITCHER)
             atSpot = FaceHome(command, fielder);
@@ -1198,14 +1197,14 @@ void cFielderAIPrivate::ChargeCorner(cFielderCommandSet* commands, int slot)
     command->mUnk24 = 0;
 }
 
-// Clears the pickup each fielder was making.
-void cFielderAIPrivate::ResetFielderPickups()
+// Holds every fielder off the walls and fences.
+void cFielderAIPrivate::KeepFieldersOffWalls()
 {
     for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
          it.GetPosition() != cPositionIterator::END; ++it) {
         cPlayer* fielder = mScene->GetLineupPlayer(4, it.GetPosition());
         if (fielder != 0)
-            fn_8024A678(fielder);
+            fielder->KeepOffWalls();
     }
 }
 
@@ -1728,7 +1727,7 @@ cPlayerAction* ThrowToPlayerAction(cTPScene* scene, cPlayer* fielder, cFielderCo
     if (command->GetUnk88() != 4) {
         cPlayer* target = command->mTargetPlayer;
         fielder->Unk8024D178(target);
-        fielder->mInt8F0 = 2;
+        fielder->mThrowKind = kThrowFielder;
         target->Unk8024D1A4(point);
     }
 
@@ -1747,7 +1746,7 @@ cPlayerAction* ThrowToPointAction(cTPScene*, cPlayer* fielder, cFielderCommand* 
     throwGoal->SetDestination(point);
     throwGoal->SelectAnimation(command->mAnimation);
     throwGoal->SetDirection(command->GetDirection());
-    fielder->mInt8F0 = 2;
+    fielder->mThrowKind = kThrowFielder;
     fielder->mPos91C = point;
 
     cPlayerAction* action = first->mNext;

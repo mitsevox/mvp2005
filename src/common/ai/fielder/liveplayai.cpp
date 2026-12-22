@@ -726,7 +726,7 @@ cPlayer* cLivePlayAI::GetBallPlayerFor(cBallActor* ball, cPlayer* player)
         if (target == player)
             target = GetDefender(INFIELD_PITCHER);
     } else if (ball->mUnk38C == 3) {
-        cPlayer* receiver = (cPlayer*)ball->mUnk374;
+        cPlayer* receiver = ball->mUnk374;
         target = receiver == player ? ball->mUnk378 : receiver;
     } else if (mSituation.mSelectedFielderSlot != -1) {
         target = GetDefender(mSituation.mSelectedFielderSlot);
@@ -825,7 +825,7 @@ int cLivePlayAI::Unk801F4EF4(int base, int slot)
     cBallActor* ball = mScene->mBall;
     int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
     if (coverSlot != -1 && ball->mUnk378 == GetDefender(slot) &&
-        (cPlayer*)ball->mUnk374 == GetDefender(coverSlot))
+        ball->mUnk374 == GetDefender(coverSlot))
         return 0;
     if (base == 3 && slot != INFIELD_CATCHER)
         return CountRunnersForTest(3) > 1;

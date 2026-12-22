@@ -110,9 +110,9 @@ union SpeechDetails
     struct Loss
     {
         cPlayer* mPlayer;
-        int mUnk04;
-        int mUnk08;
-        int mReason;
+        cPlayer* mThrower;
+        int mIsOverhead; // The ball was too high.
+        int mPlay;       // What the ball was on: 2 a pitch, 3 a throw.
     };
     struct WildThrow
     {
@@ -147,7 +147,7 @@ union SpeechDetails
     struct Collision
     {
         cPlayer* mRunner;
-        int mUnk04;
+        cPlayer* mCatcher;
     };
     // The ball hit someone.
     struct BallHit

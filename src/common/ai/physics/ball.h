@@ -290,6 +290,7 @@ public:
     bool HasPitcherRatingKind();
     COORD3 GetUnkC04();
     void SetUnk4E8(float seconds);
+    void SetFlag4A4_1000000(int value) { mFlagBits.mFlag4A4_1000000 = value; }
     bool Unk8018AD20();
     void GetLaunchParameters(float& azimuth, float& elevation, float& speed);
     // How fast the pitch is, in miles an hour.
@@ -342,12 +343,13 @@ public:
     void Unk8018E4CC();
     int Unk8018B654();
     void Unk8018E8C4();
+    bool IsHit() const { return mUnk38C == 1; }
     int GetSurfaceGroup(int kind);
     int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
 
     cPlayer* mAttachedPlayer; // 0x36C holder, or 0 during free motion
     int mUnk370;            // 0x370 reset when clearing a track
-    int mUnk374;            // 0x374 cleared on prediction reset
+    cPlayer* mUnk374;       // 0x374 who the throw is for, cleared on prediction reset
     cPlayer* mUnk378;       // 0x378 player supplied to the throw, cleared on prediction reset
     float mUnk37C;          // 0x37C cleared on prediction reset
     int mUnk380;            // 0x380 cleared on prediction reset
@@ -382,7 +384,8 @@ public:
     union {
         unsigned int mFlags; // 0x4A4 packed state flags
         struct {
-            unsigned int : 8;
+            unsigned int : 7;
+            unsigned int mFlag4A4_1000000 : 1;
             unsigned int mFlag4A4_800000 : 1;
             unsigned int : 23;
         } mFlagBits;

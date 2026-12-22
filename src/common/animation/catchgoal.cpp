@@ -312,7 +312,7 @@ int cCatchGoal::Update(cPlayer* player)
     }
     if (mFlag12)
         ShowDebugText(1.0f / 60.0f, 0.3f, 0.3f, "Fail To Catch Assignment");
-    if (player->mFlag71C_8000) {
+    if (player->mHeldOffWall) {
         if (FlatDistanceSquared(player->GetPosition(), GetCatchPoint()) > 9216.0f) {
             float time = ball->FindNextEventTime(0.0f, 3);
             if (time != -1.0f) {

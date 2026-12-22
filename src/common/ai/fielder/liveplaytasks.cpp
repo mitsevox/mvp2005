@@ -836,7 +836,7 @@ bool cLivePlayAI::IsMiddleInfielderReceiving(cPlayer* player, int wide)
     if (ball->mAttachedPlayer == player) {
         if (ball->mUnk390 != 3)
             return false;
-    } else if (ball->mUnk38C != 3 || (cPlayer*)ball->mUnk374 != player) {
+    } else if (ball->mUnk38C != 3 || ball->mUnk374 != player) {
         return false;
     }
     return true;
@@ -1348,7 +1348,7 @@ bool cLivePlayAI::QueuePitcherAlternateHomeTask()
 bool cLivePlayAI::FollowThrowToBase(int slot)
 {
     cBallActor* ball = mScene->mBall;
-    cPlayer* receiver = (cPlayer*)ball->mUnk374;
+    cPlayer* receiver = ball->mUnk374;
     if (ball->mAttachedPlayer == 0 && receiver) {
         int base = mSituation.mBaseAssignments90.FindLastAssignedBase(receiver->mInt460);
         SelectTaskFielder(slot);

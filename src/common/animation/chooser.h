@@ -466,6 +466,7 @@ bool IsAnimationCode13To15(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode28Or29(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode30Or31(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode22Or25(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode22Or25Alternate(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode23Or26(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target);
