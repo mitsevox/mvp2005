@@ -1,5 +1,5 @@
 // assetmanager_all.cpp: the asset manager's folder as EA built it, one object. The name is ours.
-// assetmanager.cpp is the one file that the binary names; the rest is not split into its files yet.
+// assetmanager.cpp is the one .cpp file that the binary names; the rest is not split into its files yet.
 #include "common/assetmanager/assetmanager.cpp"
 
 extern const char lbl_805E0138[];
