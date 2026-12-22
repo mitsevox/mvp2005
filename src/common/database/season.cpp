@@ -40,7 +40,7 @@ enum {
     OPPONENT_RIVAL,
     OPPONENT_SAME_DIVISION,
     OPPONENT_DIVISION_RIVAL,
-    OPPONENT_OTHER_LEAGUE
+    OPPONENT_OTHER
 };
 
 // The days out of a player who does not come back.
@@ -113,7 +113,7 @@ void fn_80565090(cSeasonSchedule* schedule);
 int fn_805653B4(cSeasonSchedule* schedule, cStandings* majors, cStandings* tripleA, cStandings* doubleA,
                 cStandings* singleA);
 int fn_80565BFC(cSeasonSchedule* schedule);
-int fn_80565FD4(cSeasonSchedule* schedule, unsigned int team, int game);
+int fn_80565FD4(cSeasonSchedule* schedule, unsigned int league, int game);
 int fn_80566144(cSeasonSchedule* schedule, int level, int game);
 bool fn_80566520(cSeasonSchedule* schedule);
 int fn_80566570(cSeasonSchedule* schedule);
@@ -1453,7 +1453,7 @@ int cSeason::GetFanInterest(int game, unsigned int team)
         if (level == kTeamLevelCount)
             return 10;
         cStandings* standings = GetStandings(level);
-        int opponentKind = OPPONENT_OTHER_LEAGUE;
+        int opponentKind = OPPONENT_OTHER;
         unsigned int opponent = mCalendar->GetOpponent(level, game, team);
         int isRival = fn_8055B078(database->GetTeamRivals(), team, opponent);
         int isSameDivision = database->ReadLookupIntByKey(TEAM_DIVISION, team)
