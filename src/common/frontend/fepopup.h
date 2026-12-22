@@ -3,7 +3,7 @@
 #ifndef FEPOPUP_H
 #define FEPOPUP_H
 
-#include "common/frontend/fescreen.h"
+#include "common/frontend/feoverlay.h"
 #include "realcore/realmem.h"
 
 // What a popup calls when the player has picked one of its lines.
@@ -12,33 +12,6 @@ typedef void (*cFEPopupCallback)(int choice, cFEMenuScreen* owner);
 typedef bool (*cFEPopupBackCallback)();
 // What a popup that has the player wait calls.
 typedef void (*cFEPopupWaitCallback)(cFEMenuScreen* owner);
-
-// The screens that lie over another one (POPUP, AUTOCOMPLETE, TRADECONFIRM). In progress: virtual
-// functions named by their slot are not read yet.
-class cFEOverlay : public cFEMenuScreen {
-public:
-    cFEOverlay(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
-               int layer);
-
-    virtual void Init();
-    virtual void Unk2A0(int value) { mUnk140 = value; }
-    virtual void Unk2A8(int value) { mUnk144 = value; }
-    virtual void Open();
-    virtual void Close();
-    virtual void SetOwner(cFEMenuScreen* owner) { mOwner = owner; }
-    virtual void Unk2C8(bool value);
-    virtual int Unk2D0() { return mUnk140; }
-    virtual int Unk2D8() { return mUnk144; }
-
-protected:
-    int mUnk134;
-    int mUnk138;
-    int mUnk13C;
-    int mUnk140;
-    int mUnk144;
-    cFEMenuScreen* mOwner;
-    unsigned short mMessage[200]; // for a text that is put together
-};
 
 // The box itself: a question and up to four lines to pick from.
 class cFEPopup : public cFEOverlay {

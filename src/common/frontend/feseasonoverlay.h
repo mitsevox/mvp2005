@@ -6,19 +6,19 @@
 #include "common/frontend/fepopup.h"
 
 // Asks the user what to do when the season stops: a player is hurt or healthy again, another club
-// offers a trade, the rosters are not good enough. The methods named by their slot each deal with
-// one of the reasons. In progress.
+// offers a trade, the rosters are not good enough. Each reason has a Show function, which opens the
+// popup, and a function that the popup calls with the answer.
 class cFESeasonOverlay : public cFEOverlay {
 public:
     cFESeasonOverlay(const char* name, bool visible, bool enabled, int x, int y, int width,
                      int height, int layer)
         : cFEOverlay(name, visible, enabled, x, y, width, height, layer) {
-        mUnk2DC = 0;
+        mMayQuit = 0;
         mPopup = 0;
-        mUnk2E4 = 0;
-        mUnk2E8 = 1;
-        mUnk2EC = 0;
-        mUnk2F0 = 0;
+        mStop = 0;
+        mIsAsking = 1;
+        mWasAsking = 0;
+        mDoneCallback = 0;
         mLastDays[0] = 0;
         mLastDays[1] = 0;
         mLastDays[2] = 0;
@@ -29,45 +29,68 @@ public:
 
     virtual void Init();
 
-    virtual void Unk2E0();
-    virtual void Unk2E8();
-    virtual void Unk2F0();
-    virtual void Unk2F8();
-    virtual void Unk300();
-    virtual void Unk308();
-    virtual void Unk310();
-    virtual void Unk318();
-    virtual void Unk320();
-    virtual void Unk328();
-    virtual void Unk330();
-    virtual void Unk338();
-    virtual void Unk340();
-    virtual void Unk348();
-    virtual void Unk350();
-    virtual void Unk358();
-    virtual void Unk360();
-    virtual void Unk368();
-    virtual void Unk370();
-    virtual void Unk378();
-    virtual void Unk380(int stop);
-    virtual void Unk388(int stop);
-    virtual void Unk390(int stop);
-
+    // Show why the season has stopped.
+    virtual void ShowInjury();
+    virtual void ShowHealedPlayer();
+    virtual void ShowDisabledPlayer();
+    virtual void ShowMessage(const unsigned short* text);
+    virtual void ShowAllStars();
+    virtual void ShowTradeDeadline();
+    virtual void ShowTradeOffer();
+    virtual void ShowRosters();
+    virtual void Unk320(int phase);
+    virtual void Unk328(int phase);
+    virtual void ShowSavedPopup();
+    virtual void ShowRainout();
+    virtual void ShowLastDay();
+    virtual void ShowEndOfRegularSeason();
+    virtual void ShowEndOfPlayoffs();
+    virtual void ShowSpringTraining();
+    virtual void ShowEndOfSpringTraining();
+    virtual void ShowOwnerNews();
     // Leaves for the screen REVIEWTRADE with the trade that another club offers.
-    void ReviewTrade();
-    int Unk800E8C3C(bool unk);
-    int Unk800E8E18(bool unk);
+    virtual void ReviewTrade();
+    virtual void AcceptTrade();
+
+    // What the season stopped for has been dealt with. The first is only told; the second ends the
+    // run of days, and the third goes on with it.
+    virtual void OnStopSeen(int stop) {}
+    virtual void QuitDays(int stop) {}
+    virtual void ContinueDays(int stop) {}
+
+    // Look whether the season has stopped, before a day and after its games, and show why. The answer
+    // is whether the days have to wait.
+    int CheckBeforeDay(bool mayQuit);
+    int CheckAfterGames(bool mayQuit);
 
 protected:
-    int mUnk2DC;
+    cFEPopup* GetPopup() { return mPopup; }
+    void ShowTrade();
+    void CallDone();
+    static const char* GetRosterScreen(int problem);
+
+    // What the popup calls with the user's answer.
+    static void OnInjuryAnswer(int choice, cFEMenuScreen* owner);
+    static void OnHealedPlayerAnswer(int choice, cFEMenuScreen* owner);
+    static void OnDisabledPlayerAnswer(int choice, cFEMenuScreen* owner);
+    static void OnTradeOfferAnswer(int choice, cFEMenuScreen* owner);
+    static void OnTradeSeen(int choice, cFEMenuScreen* owner);
+    static void OnRostersAnswer(int choice, cFEMenuScreen* owner);
+    static void OnEndSeen(int choice, cFEMenuScreen* owner);
+    static void OnMessageSeen(int choice, cFEMenuScreen* owner);
+    static void OnContinueAnswer(int choice, cFEMenuScreen* owner);
+    static void OnOwnerNewsAnswer(int choice, cFEMenuScreen* owner);
+    static void OnOwnerNewsSeen(int choice, cFEMenuScreen* owner);
+
+    int mMayQuit; // the user sees the days go by, and may end the run
     cFEPopup* mPopup;
-    int mUnk2E4;
-    int mUnk2E8;
-    int mUnk2EC;
-    int mUnk2F0;
+    int mStop;      // why the season has stopped, an eSeasonStop
+    int mIsAsking;  // the season had stopped the last time it was checked
+    int mWasAsking; // and the time before that
+    void (*mDoneCallback)(); // called when the user has read that a part of the year is over
     int mLastDays[4]; // the last day of the season of each level
-    int mUnk304;
-    int mUnk308;
+    unsigned int mTeam; // the club that cannot play
+    int mProblem;       // and what is wrong with it, an eRosterProblem
 };
 
 #endif

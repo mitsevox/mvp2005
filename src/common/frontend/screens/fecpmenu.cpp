@@ -66,7 +66,7 @@ void cFECpMenu::StartNewPlayer()
 {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
     popup->SetWait(this, 0, OnWaitDone, OnWaitOver, 14945, -1, 0.0f, 1);
-    popup->Unk2A0(0);
+    popup->SetOpenSound(0);
     popup->Open();
 }
 
@@ -74,7 +74,7 @@ void cFECpMenu::StartNewPlayer()
 void cFECpMenu::OnWaitOver(cFEMenuScreen* owner)
 {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Unk2A8(0);
+    popup->SetCloseSound(0);
     popup->EndWait();
 }
 

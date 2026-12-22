@@ -38,6 +38,8 @@ public:
                     mShowHappiness, mUnk14C);
     }
 
+    // The controller of the user whose player it shows.
+    void SetController(int pad) { mController = pad; }
     // Turns to the page with this title, for the pitchers and for the others. 0 is the left side.
     void SetPage(int side, int title);
 
@@ -53,7 +55,8 @@ private:
     unsigned int mPlayer2;
     int mUnk16C;
     int mUnk170;
-    char mPad174[0x28]; // Not read yet.
+    char mPad174[0x24]; // Not read yet.
+    int mController; // 0x198 of the user it belongs to
 };
 
 // The same for one or two people of the staff. In progress.
