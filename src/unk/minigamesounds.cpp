@@ -11,13 +11,7 @@
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
 #include "unk/scenerender.h"
-
-// One of the things that move around the ballpark. In progress: only its actor is known.
-struct Unk8031C228
-{
-    char mPad000[0x120];
-    cAnimActor* mActor; // 0x120
-};
+#include "unk/stadiumanims.h"
 
 // How a player does in a minigame. In progress: only the score is known.
 struct Unk800ABDC4
@@ -27,9 +21,6 @@ struct Unk800ABDC4
 };
 
 extern "C" {
-// Finds one of the ballpark's things by its name. 0 without it.
-Unk8031C228* fn_8031C228(Unk8031B4EC* things, const char* name);
-
 // How the player of a scene is doing.
 Unk800ABDC4* fn_800ABDC4(cOverlayManager* screens, cTPScene* scene);
 }
@@ -1078,11 +1069,11 @@ void BattingSounds::Update()
 {
     if (mReady == true) {
         cTPScene* scene = gFirstGameLoop->mScenes[0];
-        Unk8031B4EC* things = scene->mUnk730;
-        Unk8031C228* props[NUM_SOUND_PROPS];
-        props[0] = fn_8031C228(things, "bernie");
-        props[1] = fn_8031C228(things, "lawn");
-        props[2] = fn_8031C228(things, "bli1");
+        cGeometryAnims* things = scene->mGeometryAnims;
+        cGeometryAnimRecord* props[NUM_SOUND_PROPS];
+        props[0] = things->Find("bernie");
+        props[1] = things->Find("lawn");
+        props[2] = things->Find("bli1");
         for (int i = 0; i < NUM_SOUND_PROPS; ++i) {
             if (props[i]) {
                 cAnimActor* actor = props[i]->mActor;

@@ -55,6 +55,7 @@
 #include "unk/actorrenderclient.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
+#include "unk/particles.h"
 #include "unk/unk_803249D4.h"
 #include <math.h>
 #include <stdio.h>
@@ -4154,11 +4155,6 @@ static inline float GetHeadingBetween(const COORD3& from, const COORD3& to)
     return atan2f(to.x - from.x, to.z - from.z);
 }
 
-extern "C" {
-void fn_8030D1E4(void* particles, int kind, const COORD3* position, const COORD3* direction, int,
-                 float strength);
-}
-
 // Whether an infielder with less than three feet to go is not charged for the turn.
 extern int gInfieldersSkipShortTurns;
 // Seconds the run time below adds for what the player is in the middle of.
@@ -4676,7 +4672,7 @@ void cPlayer::StartDust(const COORD3& point, const float start, const float end)
 void cPlayer::AddDust(float time, int show)
 {
     cTPScene* scene = mScene;
-    void* particles = scene->mParticles;
+    cParticleManager* particles = scene->mParticles;
     COORD3 feet = GetGroundPosition();
     feet.y += gParticleYOffset;
     if (show && (!lbl_8061FE10 || !lbl_8061FE10->mUnk110)) {
@@ -4686,7 +4682,7 @@ void cPlayer::AddDust(float time, int show)
             strength = 0.0f;
         else if (inning == 1)
             strength = 0.4f;
-        fn_8030D1E4(particles, 11, &feet, &mDustDirection, 3, strength);
+        particles->Start(FX_DUSTSLIDE, &feet, &mDustDirection, 3, strength);
     }
     mDustOn = 1;
     mDustTime = time;

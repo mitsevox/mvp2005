@@ -14,18 +14,8 @@ class TAR;
 class cActorRenderClient;
 class cPresentationView;
 
-// Shared render clients. In progress: the allocations establish their full extents.
-class cSharedRenderClient : public cAnimClient {
-public:
-    cSharedRenderClient(int capacity);
-    virtual void ClientSlot5();
-    virtual void Update();
-
-    char mPad24[4]; // Unrecovered client storage.
-    int mUnk28;     // 0x28 unknown use: set before a quad is drawn
-    char mPad2C[0xD0]; // Unrecovered client storage.
-};
-
+// The clients that draw flat shapes over the picture. In progress: the allocation establishes its
+// full extent.
 class cRenderClientPool : public cAnimClient {
 public:
     cRenderClientPool(int, int, int, int);
@@ -57,34 +47,6 @@ private:
 };
 
 // Registry records. In progress: the allocation sizes establish their extents.
-class cParticleEmitter : public cTunables {
-public:
-    cParticleEmitter();
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-
-    static cParticleEmitter* Find(unsigned int nameHash);
-
-private:
-    char mPad04[0xA4]; // Unrecovered emitter record.
-};
-
-class cFxSystem : public cTunables {
-public:
-    cFxSystem();
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-
-    static cFxSystem* Find(unsigned int nameHash);
-
-private:
-    char mPad04[0x1D8]; // Unrecovered system record.
-};
-
 class cBeastLight : public cTunables {
 public:
     cBeastLight();
@@ -131,20 +93,6 @@ public:
     virtual cTunables* Create();
 
     cIrradCoefficients mIrradCoefficients; // 0x04
-};
-
-class cBeastScalability : public cTunables {
-public:
-    cBeastScalability();
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-
-    static cBeastScalability* Find(const char* name);
-
-private:
-    char mPad04[0x58]; // Unrecovered scalability record.
 };
 
 // The names of the two viewport records the code asks for itself.

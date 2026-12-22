@@ -8,6 +8,17 @@
 
 #include <math.h>
 
+// The nearest whole number.
+#define ROUND(x) ((int)((x) + ((x) >= 0.0f ? 0.5f : -0.5f)))
+
+namespace EAGLInternal {
+
+// EAGL's allocator (eagl/base.h). The vectors get their memory through it.
+extern void* (*EAGLMalloc)(unsigned int size, const char* msg);
+extern void (*EAGLFree)(void* ptr, unsigned int size);
+
+} // namespace EAGLInternal
+
 // Converts degrees to radians. EA's global float DegToRad(float deg) is in the libmatd.a DWARF
 // (InstanceCrowd.o .debug 0x24CE, with a double overload and RadToDeg beside it); the body is
 // ours, read from the single multiply by PI/180 that ViewPort::SetPerspective inlines.
@@ -21,11 +32,19 @@ float Sqrt(float x);
 // A 2-component vector: typedef 0x219B7 of an unnamed 8-byte struct (0x1184).
 typedef struct {
     float x, y;
+
+    // EAGL's allocator macro; the DWARF's __vn(size) and __vd(ptr, size).
+    static void* operator new[](unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
+    static void operator delete[](void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 } COORD2;
 
 // A 3-component vector: typedef 0x219D2 of an unnamed 12-byte struct (0x17CE).
 typedef struct {
     float x, y, z;
+
+    // EAGL's allocator macro; the DWARF's __vn(size) and __vd(ptr, size).
+    static void* operator new[](unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
+    static void operator delete[](void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 } COORD3;
 
 // A 4-component vector, not built on COORD3: typedef 0x219ED of an unnamed 16-byte struct
@@ -174,6 +193,15 @@ inline COORD4 MakePoint(const COORD3& point, float w) {
     c.x = point.x;
     c.y = point.y;
     c.z = point.z;
+    c.w = w;
+    return c;
+}
+
+inline COORD4 MakeCoords(float x, float y, float z, float w) {
+    COORD4 c;
+    c.x = x;
+    c.y = y;
+    c.z = z;
     c.w = w;
     return c;
 }

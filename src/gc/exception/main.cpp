@@ -31,6 +31,7 @@
 #include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
 #include "unk/audio.h"
+#include "unk/beastscalability.h"
 #include "unk/debugmenu.h"
 #include "unk/debugtext.h"
 #include "unk/gamesounds.h"
@@ -59,17 +60,6 @@ void ReleaseStartupArchiveBuffer();
 void FreeTuningMembers();
 void ResetThrowErrorSpline();
 cCollisionResource* GetCollisionResource();
-
-// Checks that the render libraries are ready. In progress.
-class Unk803193CC {
-public:
-    Unk803193CC();
-    virtual ~Unk803193CC();
-    virtual void Slot2();
-
-private:
-    int mUnk0;
-};
 
 // The table's one entry. In progress.
 class Unk8065D448 : public Unk803579C0 {
@@ -157,8 +147,7 @@ extern int lbl_8061FF3C;
 extern int lbl_806221E0;
 extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
-extern Unk803193CC* lbl_8068F1F8;
-extern Unk803193CC* lbl_8061FF64;
+extern cLevelOfDetail* lbl_8068F1F8;
 extern cControllerSystem* lbl_8061B984;
 extern int lbl_8061B9B8;
 extern int gReloadCurrentPlayOnRestart;
@@ -338,7 +327,7 @@ void InitializeSystem(int argc, char** argv)
     RegisterAnimationRecords();
     RegisterFrontEndStates();
     RegisterScriptCommands();
-    lbl_8068F1F8 = new ((cMemHeap*)0) Unk803193CC;
+    lbl_8068F1F8 = new ((cMemHeap*)0) cLevelOfDetail;
 
     fn_8033E958("About to setup ini file crap\n");
     AudioSystem::Get()->Enable();
@@ -421,7 +410,7 @@ void StartUp(int argc, char** argv)
     lbl_8061FEDC->DrawLoadingProgress(2, 18.2f / 20.5f);
     fn_802BB894(GetCollisionResource());
     lbl_8061FEDC->GetDefaultView()->SetViewport(lbl_80620150);
-    lbl_8061FF64->Slot2();
+    lbl_8061FF64->Initialize();
     fn_80329988();
     fn_80329AA8();
     cOnDemandManager::Get();
