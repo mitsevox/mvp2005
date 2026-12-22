@@ -22,6 +22,9 @@ class	Unk802FF6B4	src/unk/scenerender.h
 class	Unk80308C74	src/unk/native_render_api.h
 class	Unk8030B000	src/unk/scenerender.h
 class	Unk8031F0C4	src/common/ai/scenes/scene.h
+class	Unk8033CAB4	src/unk/unk_80328234.cpp
+class	Unk8033CB30	src/unk/unk_80328234.cpp
+class	Unk8033CC0C	src/unk/unk_80328234.cpp
 class	Unk80353BF8	src/common/database/season.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
@@ -115,7 +118,6 @@ declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
 declared	cColliderManager::ClientSlot5	src/common/ai/scenes/sceneprivate.h
 declared	cColliderManager::Slot17	src/common/ai/scenes/sceneprivate.h
 declared	cCrowdRender::ClientSlot5	src/unk/scenerender.h
-declared	cDebugMenuDisplay::ClientSlot5	src/unk/debugmenu.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
 declared	cFECreateaplayer::Unk240	src/common/frontend/screens/fecreateaplayer.h
@@ -764,9 +766,11 @@ symbol	Slot1__14cRenderManager	0x803239C4
 symbol	Slot2__14cRenderManager	0x803239E8
 symbol	Slot3__14cRenderManager	0x80323A0C
 symbol	Slot4__14cRenderManager	0x80323A2C
+symbol	Unk8033CB2C__11Unk8033CAB4	0x8033CB2C
 symbol	ClientSlot6__11cAnimClient	0x8033FA6C
 symbol	ClientSlot7__11cAnimClient	0x8033FAA0
 symbol	ClientSlot13__11cAnimClient	0x8033FAF4
+symbol	ClientSlot5__17cDebugMenuDisplay	0x803413B0
 symbol	Unk30__t13cPickListBase1ZUi	0x80353ECC
 symbol	Unk38__t13cPickListBase1ZUi	0x80353F24
 symbol	Unk30__t13cPickListBase1Z17cDivisionStanding	0x803543A4

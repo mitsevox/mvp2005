@@ -232,7 +232,7 @@ void cInGameTeam::ResetGameData()
     mUnk108 = 0;
     mUnk10C = 0;
     mUnk110 = 0;
-    mUnk114 = 0;
+    mMoodBoost = 0;
     mAttributeModifier.Reset();
 }
 

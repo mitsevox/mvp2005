@@ -304,9 +304,10 @@ public:
 
 // The steps of cLineupSnapshot::Restore.
 int GetLineupPlayerID(cPlayer* player);
+bool ReleaseRestoredRunner(cPlayer* runner);
 cPlayer* RestoreLineupPlayer(cTPScene* scene, int base, int slot, int playerID);
 cPlayer* RestoreBaseRunner(cTPScene* scene, int base, int slot, int playerID);
 cPlayer* RestoreBatter(cTPScene* scene, int playerID);
-int RestoreSituation(cTPScene* scene, cLineupSnapshot* snapshot);
+bool RestoreSituation(cTPScene* scene, cLineupSnapshot* snapshot);
 
 #endif

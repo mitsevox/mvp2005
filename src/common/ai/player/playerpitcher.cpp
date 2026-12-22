@@ -172,9 +172,9 @@ void cPlayerPitcher::Tire(float amount)
         mStaminaFraction = mStamina / capacity;
         mStaminaFraction = ClampToUnit(mStaminaFraction);
     }
-    gAttributeBoost.mActive = 0;
+    gAttributeBoost.mActive = false;
     float rated = mPlayer->GetPitcherRating(PITCHATTRIB_STAMINA);
-    gAttributeBoost.mActive = 1;
+    gAttributeBoost.mActive = true;
     int left = (int)(rated * mStaminaFraction + 0.5f);
     cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
     team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::WriteInt(

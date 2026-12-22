@@ -149,6 +149,23 @@ enum {
 extern const char* gInfieldAlignmentNames[NUM_INFIELD_ALIGNMENTS];
 extern const char* gInfieldOverrideNames[NUM_INFIELD_OVERRIDES];
 extern const char* gOutfieldAlignmentNames[NUM_OUTFIELD_ALIGNMENTS];
+// The text for each eInfieldDuty.
+extern const char* gInfieldJobNames[4];
+// The text for each eOutfieldDepth: "Uncalculated", "Auto", "None", "Play Deep", "Play Shallow".
+extern const char* gOutfieldDepthNames[5];
+
+// The debug text for each choice.
+inline const char* GetInfieldAlignmentName(int alignment)
+{
+    return gInfieldAlignmentNames[alignment];
+}
+inline const char* GetInfieldOverrideName(int override) { return gInfieldOverrideNames[override]; }
+inline const char* GetInfieldJobName(int job) { return gInfieldJobNames[job]; }
+inline const char* GetOutfieldAlignmentName(int alignment)
+{
+    return gOutfieldAlignmentNames[alignment];
+}
+inline const char* GetOutfieldDepthName(int depth) { return gOutfieldDepthNames[depth]; }
 
 // The point that stands for no spot, (-500, -500, -500) in inches. Defined outside the fielder's
 // code; the name is ours.

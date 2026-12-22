@@ -13,6 +13,7 @@ public:
     cCameraView(cAnimActor* trackedActor);
     virtual ~cCameraView();
     float GetProjectionScale() const;
+    void SetProjectionScale(float scale) { mProjectionScale = scale; }
     cAnimActor* GetTrackedActor() const;
     cCameraTunables* GetTunables() const { return mTunables; }
     float GetLetterbox() const { return mLetterbox; }

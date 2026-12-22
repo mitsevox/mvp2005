@@ -48,13 +48,13 @@ extern cDebugText* lbl_8068F1FC;
 extern cDebugLines* lbl_8068F1F4;
 
 // Whether debug text is shown.
-extern int lbl_8068B4BC;
+extern bool gDrawDebugText;
 
 cDebugText* GetDebugText();
 cDebugLines* GetDebugLines();
 
 // Whether the numbers of each swing are shown.
-extern int lbl_80620334;
+extern bool gDisplaySwingCalcs;
 
 // Format a line and show it for one frame, show it for some seconds, or draw it at once.
 void PrintDebugText(float x, float y, const char* format, ...);

@@ -223,12 +223,13 @@ static int RatingToLevel(int rating)
 }
 
 // Whether the debug menu has this modifier switched on.
-int cAttributeModifier::IsOn()
+bool cAttributeModifier::IsOn()
 {
     return mOn;
 }
 
-void cAttributeModifier::SetOn(int on)
+// Switches this modifier on or off.
+void cAttributeModifier::SetOn(bool on)
 {
     mOn = on;
 }
@@ -906,8 +907,8 @@ void cPlayer::ClientSlot5()
 
 extern signed char lbl_806EF9C6;
 extern bool gDisplayNames;
-extern int lbl_8068CD0C;
-extern int lbl_8061D394;
+extern int gDisplayAnimationLists;
+extern bool gDisplayPlayerLOD;
 extern int lbl_8061D2B0;
 extern float lbl_8061D488;
 
@@ -999,11 +1000,8 @@ int cPlayer::IsBattingOrOnDeck(int slot)
 }
 
 // Set, the uniforms are dirty and torn everywhere.
-extern int lbl_8061D398;
+extern bool gShowDirtOnUniform;
 
-// A head's skin tone, and whether it is a head as they were in the 2004 game.
-extern "C" int fn_80337830(int head);
-extern "C" int fn_80337844(int head);
 // The year of the uniform that a side wears.
 extern "C" int fn_802C41A0(cAssetTextureCache* textures, int side, int slot, int useOverride);
 
@@ -1042,8 +1040,8 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
     }
     key->mFace2004Style = mAppearance.mFace2004Style;
     if (gDebugEnabled && gOverrideHead) {
-        key->mSkinTone = fn_80337830(gOverrideHeadIndex);
-        key->mFace2004Style = fn_80337844(gOverrideHeadIndex) == 1;
+        key->mSkinTone = GetHeadSkinTone(gOverrideHeadIndex);
+        key->mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex) == 1;
     }
     if (!mScene->GetRules()->mUnk70)
         key->mTextureSetSlot = mInt708;
@@ -1081,7 +1079,7 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
     }
     key->mUnk5C = 0;
     key->mLeftHanded = SceneSlot5(1);
-    if (lbl_8061D398) {
+    if (gShowDirtOnUniform) {
         key->mLayerOverride[1].mOn = 0;
         key->mLayerOverride[2].mOn = 0;
         key->mLayerOverride[3].mOn = 0;
@@ -1207,7 +1205,7 @@ void cPlayer::Unk8023ECD4(int index, COORD3* point)
 
 // Leave the player in a slot out of the picture. The debug menu has an item for the batter; nothing
 // in this build sets the others.
-extern int gHideBatter;
+extern bool gHideBatter;
 extern int gHideRunner1;
 extern int gHideRunner2;
 extern int gHideRunner3;
@@ -1606,9 +1604,9 @@ void cPlayer::DrawTextOverPlayer(float x, float y, int count, char** lines, int 
 
 extern int lbl_8061E9F4; // the frames drawn so far
 extern int gIsPitcherShowdown;
-extern int gDisplayLodStats;  // the debug menu's "Display LOD Stats"
+extern bool gDisplayLodStats;  // the debug menu's "Display LOD Stats"
 extern float gLodStatsY;      // where its next line goes, from 0 to 1 down the picture
-extern int gEnablePerPlayerDebugText; // the debug menu's "EnablePerPlayerDebugText"
+extern bool gEnablePerPlayerDebugText; // the debug menu's "EnablePerPlayerDebugText"
 extern int gReplayActive;     // a replay is shown
 
 // Draws the player for the layer being drawn, if the model for its track is ready and the camera
@@ -2030,7 +2028,7 @@ void cPlayer::MarkModelChanged(int slot)
     mModelChanged[slot] = 1;
 }
 
-extern int lbl_8061D464; // set, the textures are looked up again every time
+extern bool gOverrideRightFielderUniform; // set, the textures are looked up again every time
 // The frames to wait before a model is swapped for a more detailed one, and for a less detailed
 // one.
 extern int lbl_8061D478;
@@ -2054,7 +2052,7 @@ void cPlayer::ShowModel(int track, int level)
     last->mWanted = level;
     if (mChoices628[track])
         shown = mChoices628[track]->mPriority;
-    if (gOverrideHead || lbl_8061D464)
+    if (gOverrideHead || gOverrideRightFielderUniform)
         mModelChanged[track] = 1;
     if (shown != level || mModelChanged[track]) {
         int mustChange = mModelChanged[track];
@@ -2131,7 +2129,7 @@ void cPlayer::ShowModel(int track, int level)
     if (changed && mChoices628[track]) {
         EAGL::Model* model = mChoices628[track]->mSelected->mModel;
         if (gDebugEnabled && gOverrideHead)
-            mAppearance.mFace2004Style = fn_80337844(gOverrideHeadIndex);
+            mAppearance.mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex);
         if (mChoices628[track]->mPriority)
             mChoices628[track]->SelectModelVariant(mAppearance.mFace2004Style);
         mChoices628[track]->SetFaceTexture(mFaceTextures->mVariant.mShape);
@@ -2193,8 +2191,8 @@ void cPlayer::DrawDebugText()
             count = 1;
             centred = 1;
         }
-        if (lbl_8068CD0C) {
-            count += mNodes618[lbl_8068CD0C - 1]->ListPlaybacks(&lines[count], 32 - count);
+        if (gDisplayAnimationLists) {
+            count += mNodes618[gDisplayAnimationLists - 1]->ListPlaybacks(&lines[count], 32 - count);
             centred = 0;
         }
     }
@@ -2204,7 +2202,7 @@ void cPlayer::DrawDebugText()
     if (view)
         hidden = view->mViewport->mLowDetail;
     if (!hidden && view->mKind != 1) {
-        if (lbl_8061D394) {
+        if (gDisplayPlayerLOD) {
             sprintf(lines[0], "LOD: %d", mShownLevels[level].mShown);
             DrawTextOverPlayer(0.0f, 0.0f, 1, lines, 1);
             centred = 0;
@@ -2545,8 +2543,8 @@ void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat
 }
 
 // The debug menu's "Override AI Hat Decision" and "Wearing Hat".
-extern int gOverrideHatDecision;
-extern int gWearingHat;
+extern bool gOverrideHatDecision;
+extern bool gWearingHat;
 
 // Shows what is on the player's head: a helmet for the batter, the runners and the player on deck,
 // once there were helmets; a mask for the umpire behind the plate; a cap for everybody else. With
@@ -3560,12 +3558,12 @@ extern "C" void fn_8018A930(cBallActor* ball, float time, int bounced, const COO
 
 // What a programmer can set in the debug menu: the fielder misses the next ball, every ball or
 // every batted ball, or it glances off the glove.
-extern int gMissNextBall;
-extern int gAlwaysMissBall;
-extern int gAlwaysMissHitBall;
-extern int gTipNextBall;
-extern int gAlwaysTipBall;
-extern int gAlwaysTipHitBall;
+extern bool gMissNextBall;
+extern bool gAlwaysMissBall;
+extern bool gAlwaysMissHitBall;
+extern bool gTipNextBall;
+extern bool gAlwaysTipBall;
+extern bool gAlwaysTipHitBall;
 
 // How the catches went, for the debug menu's table.
 extern int gUnintentionalMisses;
@@ -3799,7 +3797,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
     if (result == kCatchCaught) {
         if (gTipNextBall) {
             result = kCatchTipped;
-            gTipNextBall = 0;
+            gTipNextBall = false;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Tip");
         } else if (gAlwaysTipBall) {
             result = kCatchTipped;
@@ -3810,9 +3808,9 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         }
     }
     if (ball->mUnk38C == kPlayHit || ball->mUnk38C == kPlayThrow) {
-        if (gMissNextBall == 1) {
+        if (gMissNextBall == true) {
             result = kCatchMissed;
-            gMissNextBall = 0;
+            gMissNextBall = false;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Miss");
         } else if (gAlwaysMissBall) {
             result = kCatchMissed;
@@ -4346,7 +4344,7 @@ static inline float GroundLengthSquared(const COORD3& direction)
     return direction.x * direction.x + direction.z * direction.z;
 }
 
-extern int lbl_8061E7A4;
+extern bool gDisableNewUserControlLocomotion;
 
 // How long a fielder takes to get to a point and reach for the ball there, in seconds. ball is
 // where a dive would be aimed, and facing the way the fielder has to face at the point, or 0. A
@@ -4364,7 +4362,7 @@ float cPlayer::GetFieldingTime(const COORD3& point, const COORD3* ball, int mode
     int isStrafing = 0;
     int byUser = 0;
     cFielderAI* fielderAI = mScene->mUnk700->mFielderAI;
-    if (lbl_8061E7A4 && fielderAI->HasSceneFieldingSlot())
+    if (gDisableNewUserControlLocomotion && fielderAI->HasSceneFieldingSlot())
         byUser = fielderAI->IsLivePlaySceneState2() == 0;
     if (!byUser) {
         if (facing)
@@ -4436,7 +4434,7 @@ float cPlayer::GetFieldingTime(const COORD3& point, const COORD3* ball, int mode
         }
     }
     distance = distance < 0.0f ? 0.0f : distance;
-    if (lbl_8061E7A4) {
+    if (gDisableNewUserControlLocomotion) {
         int run = mode;
         if (isBehind && run > 2)
             run = 2;
@@ -4885,7 +4883,7 @@ void cPlayer::SetWatchingBall(int enabled)
 
 extern float lbl_8061D4C8;
 extern float lbl_8061D4CC;
-extern int lbl_8061D2B4;
+extern bool gDisableHeadTracking;
 
 // Moves the player's look on by a frame. A player does not look at what is behind them: the head
 // turns back until it is in front again, unless they look over their shoulder at it.
@@ -4966,7 +4964,7 @@ void cPlayer::UpdateLook()
 // Turns the head of the model being drawn to what the player looks at.
 void cPlayer::ShowLook()
 {
-    if (lbl_8061D2B4)
+    if (gDisableHeadTracking)
         return;
     cTPScene* scene = mScene;
     int hidden = mFlag71C_1000;

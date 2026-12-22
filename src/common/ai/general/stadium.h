@@ -111,12 +111,29 @@ public:
     void InitWind();
     void SetLightPosition(const COORD3& position) { mLightPosition = position; }
     void SetNetGroup(void* group) { mNetGroup = group; }
+    // Works out how far the wind carries a ball from its speed and direction.
+    void UpdateWindVector();
     // How the wind blows along the field.
     COORD3 GetWind() const { return mWind; }
+
+    // The wind at the moment, and the wind it varies about.
     void GetWind(float& speed, float& direction) const
     {
         speed = mWindSpeed;
         direction = mWindDirection;
+    }
+    void GetBaseWind(float& speed, float& direction) const
+    {
+        speed = mBaseWindSpeed;
+        direction = mBaseWindDirection;
+    }
+    void SetWind(float speed, float direction, float baseSpeed, float baseDirection)
+    {
+        mWindSpeed = speed;
+        mWindDirection = direction;
+        mBaseWindSpeed = baseSpeed;
+        mBaseWindDirection = baseDirection;
+        UpdateWindVector();
     }
 
 private:
@@ -147,10 +164,12 @@ private:
     cStadiumTransformMarker mTransformMarkers[16]; // 0x1160
     char mPad1B60[0x1E4];                          // 0x1B60 other placement and configuration
     COORD3 mWind;                                  // 0x1D44
-    char mPad1D50[0xC];                            // 0x1D50
-    float mWindSpeed;                              // 0x1D5C
-    float mWindDirection;                          // 0x1D60
-    char mPad1D64[0x8];                            // 0x1D64
+    char mPad1D50[0x4];                            // 0x1D50 unknown
+    float mWindSpeed;                              // 0x1D54
+    float mWindDirection;                          // 0x1D58
+    float mBaseWindSpeed;                          // 0x1D5C the wind that it varies about
+    float mBaseWindDirection;                      // 0x1D60
+    char mPad1D64[0x8];                            // 0x1D64 unknown
     int mDugoutSideOrder;                          // 0x1D6C selects the first side-relative position
     char mPad1D70[0x10];                           // 0x1D70 remaining stadium allocation
 };

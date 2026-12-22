@@ -7,8 +7,8 @@
 
 // The render method's first input. It is not used.
 extern int lbl_8061FF78[4];
-// Nonzero while the debug menu stops these quads from being drawn.
-extern int lbl_8061FE90;
+// Whether the debug menu stops these quads from being drawn.
+extern bool lbl_8061FE90;
 
 extern "C" int FindAnimOwnerSlot(void* owner);
 

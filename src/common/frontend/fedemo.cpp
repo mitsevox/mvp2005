@@ -19,9 +19,9 @@
 const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
 
 // Whether the front end shows how long the demonstration has gone on.
-extern int lbl_8061B88C;
+extern bool gDrawFPSCounter;
 // The step of a soak test of the scripted scenes.
-extern int lbl_8062151C;
+extern bool gScriptDemoLoopOn;
 
 enum { FRAMES_PER_SECOND = 60 };
 
@@ -97,7 +97,7 @@ inline int cFEDemo::GetMinutes()
 bool cFEDemo::IsTimeUp()
 {
     if (sSceneSoak) {
-        if (sSceneSoakRuns && !lbl_8062151C) {
+        if (sSceneSoakRuns && !gScriptDemoLoopOn) {
             char path[24];
             HANDLE_def* file = 0;
             sSceneSoakRuns = 0;
@@ -125,7 +125,7 @@ bool cFEDemo::Update()
     int endMinutes = GetMinutes();
     int endHours = endMinutes / 60;
     endMinutes %= 60;
-    if (lbl_8061B88C)
+    if (gDrawFPSCounter)
         PrintDebugText(sTimeX, sTimeY, "dmo tm: %d:%02d:%02d / %d:%02d", hours, minutes, seconds,
                        endHours, endMinutes);
     if (mIdleStart == -1 && mGameStart == -1)
@@ -452,7 +452,7 @@ void cFEDemo::SetUpGame(cTPScene* scene)
     if (loadHomeBullpen)
         WarmUpBullpen(0);
     if (sSceneSoak && !sSceneSoakRuns) {
-        lbl_8062151C = 1;
+        gScriptDemoLoopOn = true;
         sSceneSoakRuns = 1;
     }
     SetIsSetUp(1);

@@ -56,12 +56,12 @@ extern GXRenderModeObj GXNtsc480Prog;
 extern GXRenderModeObj GXNtsc480IntDf;
 
 // Whether the players' states are written on the screen, and how far down the next line goes.
-extern int gDisplayLodStats;
+extern bool gDisplayLodStats;
 extern float gLodStatsY;
 // The picture's number since the game started.
 extern int lbl_8061E9F4;
 // Set in the debug menu to stop waiting for the television's refresh, and what was last applied.
-extern bool lbl_8061FEAC;
+extern bool gForceVSyncOff;
 extern bool lbl_8061FF10;
 // When the loading screen of a game and the start-up picture went up, in timer ticks.
 extern int lbl_8061FF38;
@@ -282,7 +282,7 @@ void cRenderManager::SetUpScreen(int width, int height, int colourDepth, int zDe
     mpTargets->mpContext->SetSize(width, height);
     mpTargets->mpContext->EXTENSION_OBJ.SetFifoSize(0x20000);
     EAGL::RenderContextExtension::SetDebugTokenEnable(false);
-    if (lbl_8061FEAC)
+    if (gForceVSyncOff)
         mpTargets->mpContext->SetSyncToVBL(false);
     else
         mpTargets->mpContext->SetSyncToVBL(waitForRefresh);
@@ -497,9 +497,9 @@ void cRenderManager::EndPicture(int mode)
 {
     if (mode == 3) {
         mpTargets->mpContext->EndFrame();
-        if (lbl_8061FEAC != lbl_8061FF10) {
-            lbl_8061FF10 = lbl_8061FEAC;
-            mpTargets->mpContext->SetSyncToVBL(!lbl_8061FEAC);
+        if (gForceVSyncOff != lbl_8061FF10) {
+            lbl_8061FF10 = gForceVSyncOff;
+            mpTargets->mpContext->SetSyncToVBL(!gForceVSyncOff);
             fn_8033E958("%d Switching it\n", lbl_8061E9F4);
         }
     }
@@ -571,7 +571,7 @@ void cRenderManager::DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor colo
 
 // Draws translated text. The start-up screens draw before the fonts are loaded and use the one
 // font that start-up has.
-void cRenderManager::DrawText(const unsigned short* text, float x, float y, int white, int fontIndex)
+void cRenderManager::DrawText(float x, float y, const unsigned short* text, int white, int fontIndex)
 {
     FONT* font = 0;
     if (lbl_8061E978)
@@ -586,7 +586,7 @@ void cRenderManager::DrawText(const unsigned short* text, float x, float y, int 
 }
 
 // Draws plain text, for the debug lines and the programmers' menus.
-void cRenderManager::DrawText(const char* text, float x, float y, int white, int fontIndex)
+void cRenderManager::DrawText(float x, float y, const char* text, int white, int fontIndex)
 {
     cAssetManager* assetManager = lbl_8061E978;
     if (!white)
@@ -597,7 +597,8 @@ void cRenderManager::DrawText(const char* text, float x, float y, int white, int
 }
 
 // Draws plain text in any colour, or nothing while the font is not loaded.
-void cRenderManager::DrawColouredText(const char* text, float x, float y, unsigned int colour, int fontIndex)
+void cRenderManager::DrawColouredText(float x, float y, const char* text, unsigned int colour,
+                                      int fontIndex)
 {
     if (lbl_8061E978 && lbl_8061E978->GetFont(fontIndex)) {
         lbl_8061E978->GetFont(fontIndex)->states[0] = colour;
@@ -649,7 +650,7 @@ void cRenderManager::ReleaseBackBufferCopy()
 // Draws the dark box that the numbers of a swing are written on.
 void cRenderManager::DrawSwingNumbersBox()
 {
-    bool show = gFirstGameLoop->mScenes[0] && lbl_80620334;
+    bool show = gFirstGameLoop->mScenes[0] && gDisplaySwingCalcs;
     if (show) {
         EAGL::DrawGouraud box;
         box.Init();
@@ -806,7 +807,7 @@ void cRenderManager::ShowMessage(const unsigned short* message, int drawLines)
         DrawMovingLines();
     const float x = 0.5f;
     const float y = 0.5f;
-    DrawText(message, x, y, 1, 22);
+    DrawText(x, y, message, 1, 22);
     view->mViewPort->EndView();
     EndPicture(3);
 }

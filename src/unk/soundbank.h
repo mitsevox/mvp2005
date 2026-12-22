@@ -236,11 +236,11 @@ extern SoundBankManager* gSoundBankManager;
 // Set by the audio debug menu, which names them.
 extern bool gShowTimerTicks;
 extern int gCrowdAttendanceLevel;
-extern int gEnableCrowd;
-extern int gEnableUmp;
-extern int gEnableHeckles;
-extern int gEnableVendors;
-extern int gEnableBatterDitty;
+extern bool gEnableCrowd;
+extern bool gEnableUmp;
+extern bool gEnableHeckles;
+extern bool gEnableVendors;
+extern bool gEnableBatterDitty;
 
 // Any other number counts as a failure.
 static inline int ToAudioState(int state)

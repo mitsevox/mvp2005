@@ -778,7 +778,7 @@ void cTPScene::DrawHitTargets()
 }
 
 extern "C" {
-extern int lbl_806204EC;                       // The debug text of the AI's states is shown.
+extern bool gDisplayFullPerfInfo;             // The debug text of the AI's states is shown.
 extern float lbl_8061CA34;
 extern float lbl_8061CA38;
 extern float lbl_8061CA3C;
@@ -786,7 +786,7 @@ extern float lbl_8061CA3C;
 
 void cTPScene::DrawDebugStates()
 {
-    if (lbl_806204EC) {
+    if (gDisplayFullPerfInfo) {
         const char* state;
         switch (GetCurrentId()) {
         case kStateStartOfGame:

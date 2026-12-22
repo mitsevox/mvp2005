@@ -113,10 +113,10 @@ extern const char* lbl_80624284;
 extern float* lbl_806242D4[3];
 extern int lbl_806242A0;
 // Switches of the debug menu that show the still pose of all or a part of a player.
-extern int gForceBindPoseAll;
-extern int gForceBindPoseBody;
-extern int gForceBindPoseFace;
-extern int gForceBindPoseHands;
+extern bool gForceBindPoseAll;
+extern bool gForceBindPoseBody;
+extern bool gForceBindPoseFace;
+extern bool gForceBindPoseHands;
 
 // The still turns of the left eye and of the hat.
 extern COORD4 lbl_806E9918;
