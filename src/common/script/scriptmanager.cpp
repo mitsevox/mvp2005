@@ -2399,7 +2399,7 @@ void cScriptManager::OnSlide(cSlideEvent* event, float now)
     int flags = 0;
     if (event->mUnkC)
         flags = 0x20000;
-    samples.Append(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY, now, event->mRunner->mSlot, -1,
+    samples.Append(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY, now, event->mThrower->mSlot, -1,
                    lbl_805EBA00, flags);
 }
 
@@ -2441,14 +2441,14 @@ void cScriptManager::OnCaught(cCaughtEvent* event, float now)
 {
     cTimelineSamples& samples = mScene->mSamples;
     int slot = event->mPlayer->mSlot;
-    float effort = event->mUnk1C;
-    int unk44 = event->mUnk44;
+    float distance = event->mDistance;
+    int nearestBase = event->mNearestBase;
     int flags = 0;
     int kind;
     if (slot == 15 || slot == 16)
         return;
     if (event->mCaught) {
-        if (event->mUnk28)
+        if (event->mIsJuggle)
             flags = 4;
         kind = PLAYEREVENT_SUCCESSFUL_CATCH;
     } else {
@@ -2470,9 +2470,9 @@ void cScriptManager::OnCaught(cCaughtEvent* event, float now)
         flags |= 0x20;
     if (event->mUnk24)
         flags |= 2;
-    if (event->mUnk3C)
+    if (event->mIsOut)
         flags |= 0x100;
-    samples.Append(kind, now, slot, unk44, effort, flags);
+    samples.Append(kind, now, slot, nearestBase, distance, flags);
 }
 
 // Records a dropped ball: a catch when the fielder held on to it after all, else a miss.
@@ -2496,9 +2496,9 @@ void cScriptManager::OnThrow(cThrowEvent* event, float now)
         return;
     cTimelineSamples& samples = mScene->mSamples;
     int flags = 0;
-    if (event->mUnk18)
+    if (event->mIsLow)
         flags = 0x800;
-    if (event->mUnk1C)
+    if (event->mIsTracked)
         flags |= 0x400;
     samples.Append(PLAYEREVENT_THROW, now, slot, -1, lbl_805EBA00, flags);
 }

@@ -246,7 +246,7 @@ void cBackend::SaveToSeason()
     AgeInjuries();
     if (IsSeasonAllStarGame() == 1) {
         cSeasonAwards* awards = cSeason::Get()->GetAwards();
-        fn_8053FCC4(awards, AWARD_ALL_STAR_GAME, fn_8053EB90(awards, AWARD_ALL_STAR_GAME));
+        awards->AddAward(AWARD_ALL_STAR_GAME, awards->PickSeriesMVP(AWARD_ALL_STAR_GAME));
     } else {
         int levels[NUM_TEAM_SIDES];
         int statLevels[NUM_TEAM_SIDES];

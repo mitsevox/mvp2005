@@ -166,6 +166,11 @@ add_relocations:
 - source: .text:0x802B6694
   type: ha
   target: lbl_8061E978
+# The rookie award's plate appearances load the high half of 1.0's address before a branch to the
+# code that reads it (RankPlayers); dtk follows only the path that falls into it.
+- source: .text:0x80541808
+  type: ha
+  target: lbl_805FEE74
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

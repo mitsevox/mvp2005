@@ -81,7 +81,7 @@ public:
     cAIManager* mManager;      // 0x04 provides the assigned warm-up pitchers
     cTPScene* mScene;          // 0x08 owns the players and pitching pairs
     cBullpenPair mPairs[5];     // 0x0C two pairs per side followed by the field's pair
-    char mPad174[0x4];          // 0x174 unmodeled frame counter
+    unsigned int mThrowFrame;  // 0x174 the frame a warm-up throw counts from
 };
 
 #endif
