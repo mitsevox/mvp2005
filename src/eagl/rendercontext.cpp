@@ -35,9 +35,69 @@ using namespace EAGLInternal;
 // The display buffer's lines are whole 16-pixel blocks.
 #define VI_PAD_WIDTH(width) ((unsigned short)(((unsigned short)(width) + 15) & ~15))
 
+// Nothing in the game uses these four.
+volatile unsigned int RenderContextPrivate::gWaitForGPULoops = 0;
+volatile unsigned int RenderContextPrivate::gFIFOFullLoops = 0;
+float RenderContextPrivate::gCyclesPerIdleLoop = 0.0f;
+bool RenderContextPrivate::gEnableDebugTrap = false;
+
+int RenderContextPrivate::gBeginEndNestLevel = 0;
+volatile bool RenderContextPrivate::gEndFrameProcessed = true;
+
+// Numbers the draw commands sent to the GPU; SendDebugToken stops at the chosen one.
+volatile unsigned short RenderContextPrivate::gCurrentToken = 0x8000;
+unsigned short RenderContextPrivate::gBreakToken = 0;
+int RenderContextPrivate::gBreakTokenCount = 1;
+volatile unsigned short RenderContextPrivate::gLastToken = 0;
+
+volatile bool RenderContextPrivate::gDrawsDone = false;
+volatile bool RenderContextPrivate::gUseVSyncCallback = false;
+int RenderContextPrivate::gVSyncCallbackRefCount = 0;
+volatile unsigned int RenderContextPrivate::gFrameCycles = 0xFFFFFFFF;
+volatile unsigned int RenderContextPrivate::gLastCycleCount = 0;
+
+GXRenderModeObj* RenderContextPrivate::gRenderMode = 0;
+unsigned short RenderContextPrivate::gOverScanYAdjust = 0;
+bool RenderContextPrivate::gFrameBuffersInitialized = false;
+volatile bool RenderContextPrivate::gWaitingForEndFrameToken = false;
+
+unsigned char RenderContextExtension::gDoScreenClear = GX_TRUE;
+bool RenderContextExtension::gIsDebugTokenEnabled = false;
+GCBuffer* RenderContextExtension::gVolatileBuffers[2] = {0, 0};
+unsigned int RenderContextExtension::gVolatileBufferSize = 0x10000;
+int RenderContextExtension::gCurrentVolatileBuffer = 0;
+bool RenderContextExtension::gDataStuffing = false;
+
+bool RenderContextExtensionBase::gEnableDestinationAlpha = false;
+bool RenderContextExtensionBase::gVisibilityTestStarted = false;
+float RenderContextExtensionBase::gOverrideMipmapLODBias = 0.0f;
+FilterModeOverride RenderContextExtensionBase::gOverrideFilterMode = FMO_NOOVERRIDE;
+AlphaWritesOverride RenderContextExtensionBase::gOverrideAlphaWrites = AWO_NOOVERRIDE;
+bool RenderContextExtensionBase::gConstDestAlphaEnable = false;
+unsigned char RenderContextExtensionBase::gConstDestAlphaValue = 0;
+MipMapModeOverride RenderContextExtensionBase::gOverrideMipMapMode = MMMO_NOOVERRIDE;
+AnisotropyOverride RenderContextExtensionBase::gOverrideMaxAniso = AO_ANISO_4;
+
+// The queue of GPU breakpoints is a ring: added at the head, released from the tail.
+volatile int RenderContextPrivate::gGPBreakPointHead = 0;
+volatile int RenderContextPrivate::gGPBreakPointTail = 0;
+volatile bool RenderContextPrivate::GPBreak::gBreakSet = false;
+
 // Separate diagnostic levels for the target extension and its screen settings.
-VerbosityControl RenderContextExtensionBase::sVerbosityControl(4);
-VerbosityControl RenderContextExtension::sVerbosityControl(3);
+const int RenderContextExtensionBase::DEFAULT_BASE_VERBOSITY = 4;
+const int RenderContextExtension::DEFAULT_BASE_VERBOSITY = 3;
+VerbosityControl RenderContextExtensionBase::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
+VerbosityControl RenderContextExtension::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
+
+// The end of a frame waits here until the GPU has finished the one before.
+OSMessageQueue RenderContextPrivate::gMessageQueue;
+void* RenderContextPrivate::gMessages[1];
+RenderContextPrivate::GPBreak RenderContextPrivate::gGPBreaklist[128];
+
+// What the GPU counted at each visibility token.
+volatile unsigned short RenderContextPrivate::gPixPassedZTest[4096];
+volatile unsigned short RenderContextPrivate::gPixSubmitted[4096];
+volatile char RenderContextPrivate::gVisibilityValid[4096];
 
 // Shares an extension and private state between screen and texture targets.
 RenderContextBase::RenderContextBase(DerivedContextType objectType,
@@ -198,163 +258,6 @@ void RenderContextPrivate::BreakPtCallback(unsigned int) {
     } else {
         gDrawsDone = true;
     }
-}
-
-// Picks the TV mode, allocates the display buffer and starts GX with its command FIFO.
-int RenderContext::SetupFrameBuffers() {
-    unsigned short overscanY = 0;
-    if (!RenderContextPrivate::gRenderMode) {
-        switch (VIGetTvFormat()) {
-        case VI_NTSC:
-            PrintMessage(0, "VI_NTSC\n");
-            mPrivate.mRenderMode = &GXNtsc480IntDf;
-            overscanY = 16;
-            break;
-        case VI_PAL:
-            PrintMessage(0, "VI_PAL\n");
-            mPrivate.mRenderMode = &GXPal528IntDf;
-            break;
-        case VI_MPAL:
-            PrintMessage(0, "VI_MPAL\n");
-            mPrivate.mRenderMode = &GXMpal480IntDf;
-            overscanY = 16;
-            break;
-        default:
-            OSPanic("rendercontext.cpp", 1146, "Invalid TV format\n");
-            break;
-        }
-    } else {
-        mPrivate.mRenderModeObj = *RenderContextPrivate::gRenderMode;
-        mPrivate.mRenderMode = RenderContextPrivate::gRenderMode;
-        overscanY = RenderContextPrivate::gOverScanYAdjust;
-    }
-    GXAdjustForOverscan(mPrivate.mRenderMode, &mPrivate.mRenderModeObj, 0, overscanY);
-    mPrivate.mRenderMode = &mPrivate.mRenderModeObj;
-    VISetBlack(true);
-    mPrivate.mFirstFrame = 1;
-
-    unsigned short width = (unsigned short)mPrivate.mScreenWidth;
-    unsigned short height = (unsigned short)mPrivate.mScreenHeight;
-    if (mPrivate.mDesiredVIWidth != -1)
-        mPrivate.mRenderMode->viWidth = mPrivate.mDesiredVIWidth;
-    if (mPrivate.mDesiredVIHeight != -1)
-        mPrivate.mRenderMode->viHeight = mPrivate.mRenderMode->xfbHeight = mPrivate.mDesiredVIHeight;
-    if (mPrivate.mDesiredVIXOrigin != -1)
-        mPrivate.mRenderMode->viXOrigin = mPrivate.mDesiredVIXOrigin;
-    if (mPrivate.mDesiredVIYOrigin != -1)
-        mPrivate.mRenderMode->viYOrigin = mPrivate.mDesiredVIYOrigin;
-
-    if (width > mPrivate.mRenderMode->viWidth)
-        OSPanic("rendercontext.cpp", 1196,
-                "Error : Width of frame buffer set by RenderContext::SetSize() must not exceed the "
-                "width of the VI.\n");
-    mPrivate.mRenderMode->fbWidth = width;
-    if (height > mPrivate.mRenderMode->xfbHeight)
-        OSPanic("rendercontext.cpp", 1206,
-                "Error : Height of frame buffer set by RenderContest::SetSize() must be less than "
-                "the external frame buffer height.\n");
-    if (height < 128)
-        OSPanic("rendercontext.cpp", 1213,
-                "Error : The height of the frame buffer must be a minimum of 128 pixels\n");
-    if (height & 1)
-        OSPanic("rendercontext.cpp", 1219,
-                "Error : The height of the frame buffer must a multiple of 2 (i.e. an even "
-                "number)\n");
-    mPrivate.mRenderMode->efbHeight = height;
-
-    unsigned int size =
-        VI_PAD_WIDTH(mPrivate.mRenderMode->fbWidth) * mPrivate.mRenderMode->xfbHeight * 2;
-    if (mPrivate.mFrameBuffer && size > mPrivate.mFbSize) {
-        EAGLFree(mPrivate.mFrameBuffer, mPrivate.mFbSize);
-        mPrivate.mFrameBuffer = 0;
-    }
-    if (!mPrivate.mFrameBuffer) {
-        mPrivate.mFrameBuffer = EAGLMalloc(size, "FrameBuffer");
-        MEM_fill(mPrivate.mFrameBuffer, 0x10801080, size);
-        DCStoreRange(mPrivate.mFrameBuffer, size);
-        mPrivate.mFbSize = size;
-    }
-    VIConfigure(mPrivate.mRenderMode);
-
-    if (!RenderContextPrivate::gFrameBuffersInitialized) {
-        mPrivate.mFifoBuffer = EAGLMalloc(mPrivate.mFifoSize, "FIFO");
-        DCInvalidateRange(mPrivate.mFifoBuffer, mPrivate.mFifoSize);
-        mPrivate.mFifoObj = GXInit(mPrivate.mFifoBuffer, mPrivate.mFifoSize);
-        GXSetMisc(GX_MT_XF_FLUSH, 8);
-        GXSetDispCopyGamma(EXTENSION_OBJ.mGamma);
-
-        PrintMessage(0, "Using a double buffered volatile buffer of size %i each\n",
-                     RenderContextExtension::gVolatileBufferSize);
-        if (!RenderContextExtension::gVolatileBuffers[0]) {
-            RenderContextExtension::gVolatileBuffers[0] = new GCBuffer("Volatile buffer overflow.");
-            if (!RenderContextExtension::gVolatileBuffers[0]->SetSize(
-                    RenderContextExtension::gVolatileBufferSize)) {
-                PrintMessage(0,
-                             "RenderContext::SetupFrameBuffers() - Could not allocate a GCBuffer "
-                             "of size %d for volatile data\n",
-                             RenderContextExtension::gVolatileBufferSize);
-                OSPanic("rendercontext.cpp", 1286, "");
-            }
-            RenderContextExtension::gVolatileBuffers[1] = new GCBuffer("Volatile buffer overflow.");
-            if (!RenderContextExtension::gVolatileBuffers[1]->SetSize(
-                    RenderContextExtension::gVolatileBufferSize)) {
-                PrintMessage(0,
-                             "RenderContext::SetupFrameBuffers() - Could not allocate a second "
-                             "GCBuffer of size %d for volatile data\n",
-                             RenderContextExtension::gVolatileBufferSize);
-                OSPanic("rendercontext.cpp", 1295, "");
-            }
-        }
-        GCBuffer* buffer =
-            RenderContextExtension::gVolatileBuffers[RenderContextExtension::gCurrentVolatileBuffer];
-        int used = buffer->mcurpos - buffer->mbegin;
-        if (used > buffer->mhighwater)
-            buffer->mhighwater = used;
-        buffer->mcurpos = buffer->mbegin;
-
-        GXColor black = {0, 0, 0, 0};
-        GXSetCopyClear(black, 0xFFFFFF);
-        VISetPostRetraceCallback(RenderContextPrivate::VSyncCallback);
-        GXSetDrawSyncCallback(RenderContextPrivate::ReceiveToken);
-        GXSetBreakPtCallback(RenderContextPrivate::ProcessGPBreakPoint);
-        if (RenderContextPrivate::gVSyncCallbackRefCount == 0) {
-            void* message;
-            OSInitMessageQueue(&RenderContextPrivate::gMessageQueue,
-                               RenderContextPrivate::gMessages, 1);
-            OSSendMessage(&RenderContextPrivate::gMessageQueue, &message, 0);
-        }
-        ++RenderContextPrivate::gVSyncCallbackRefCount;
-    }
-
-    GXSetViewport(0.0f, 0.0f, mPrivate.mRenderMode->fbWidth, mPrivate.mRenderMode->xfbHeight, 0.0f,
-                  1.0f);
-    GXSetScissor(0, 0, mPrivate.mRenderMode->fbWidth, mPrivate.mRenderMode->efbHeight);
-    GXSetDispCopySrc(0, 0, VI_PAD_WIDTH(mPrivate.mRenderMode->fbWidth),
-                     mPrivate.mRenderMode->efbHeight);
-    GXSetDispCopyDst(VI_PAD_WIDTH(mPrivate.mRenderMode->fbWidth), mPrivate.mRenderMode->xfbHeight);
-    GXSetDispCopyYScale(
-        GXGetYScaleFactor(mPrivate.mRenderMode->efbHeight, mPrivate.mRenderMode->xfbHeight));
-    GXSetCopyFilter(mPrivate.mRenderMode->aa, mPrivate.mRenderMode->sample_pattern, GX_TRUE,
-                    mPrivate.mRenderMode->vfilter);
-    if (mPrivate.mRenderMode->aa) {
-        GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
-        mPrivate.mZBufferDepth = mPrivate.mColourDepth = 16;
-    } else {
-        if (RenderContextExtensionBase::gEnableDestinationAlpha) {
-            GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
-            GXSetDither(mPrivate.mDitherEnable ? GX_TRUE : GX_FALSE);
-        } else {
-            GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
-        }
-        mPrivate.mZBufferDepth = mPrivate.mColourDepth = 24;
-    }
-    GXCopyDisp(mPrivate.mFrameBuffer, GX_TRUE);
-    VISetNextFrameBuffer(mPrivate.mFrameBuffer);
-    VIFlush();
-    VIWaitForRetrace();
-    VIWaitForRetrace();
-    RenderContextPrivate::gFrameBuffersInitialized = true;
-    return -1;
 }
 
 // Starts the screen with its fog and private state; the frame buffers are set up later.
@@ -598,6 +501,162 @@ void RenderContextExtension::StuffData(const void* data, unsigned int size) {
 void RenderContextExtension::StopDataStuffing() {
     GXRestoreWriteGatherPipe();
     gDataStuffing = false;
+}
+
+// Picks the TV mode, allocates the display buffer and starts GX with its command FIFO.
+int RenderContext::SetupFrameBuffers() {
+    unsigned short overscanY = 0;
+    if (!RenderContextPrivate::gRenderMode) {
+        switch (VIGetTvFormat()) {
+        case VI_NTSC:
+            PrintMessage(0, "VI_NTSC\n");
+            mPrivate.mRenderMode = &GXNtsc480IntDf;
+            overscanY = 16;
+            break;
+        case VI_PAL:
+            PrintMessage(0, "VI_PAL\n");
+            mPrivate.mRenderMode = &GXPal528IntDf;
+            break;
+        case VI_MPAL:
+            PrintMessage(0, "VI_MPAL\n");
+            mPrivate.mRenderMode = &GXMpal480IntDf;
+            overscanY = 16;
+            break;
+        default:
+            OSPanic("rendercontext.cpp", 1146, "Invalid TV format\n");
+            break;
+        }
+    } else {
+        mPrivate.mRenderModeObj = *RenderContextPrivate::gRenderMode;
+        mPrivate.mRenderMode = RenderContextPrivate::gRenderMode;
+        overscanY = RenderContextPrivate::gOverScanYAdjust;
+    }
+    GXAdjustForOverscan(mPrivate.mRenderMode, &mPrivate.mRenderModeObj, 0, overscanY);
+    mPrivate.mRenderMode = &mPrivate.mRenderModeObj;
+    VISetBlack(true);
+    mPrivate.mFirstFrame = 1;
+
+    unsigned short width = (unsigned short)mPrivate.mScreenWidth;
+    unsigned short height = (unsigned short)mPrivate.mScreenHeight;
+    if (mPrivate.mDesiredVIWidth != -1)
+        mPrivate.mRenderMode->viWidth = mPrivate.mDesiredVIWidth;
+    if (mPrivate.mDesiredVIHeight != -1)
+        mPrivate.mRenderMode->viHeight = mPrivate.mRenderMode->xfbHeight = mPrivate.mDesiredVIHeight;
+    if (mPrivate.mDesiredVIXOrigin != -1)
+        mPrivate.mRenderMode->viXOrigin = mPrivate.mDesiredVIXOrigin;
+    if (mPrivate.mDesiredVIYOrigin != -1)
+        mPrivate.mRenderMode->viYOrigin = mPrivate.mDesiredVIYOrigin;
+
+    if (width > mPrivate.mRenderMode->viWidth)
+        OSPanic("rendercontext.cpp", 1196,
+                "Error : Width of frame buffer set by RenderContext::SetSize() must not exceed the "
+                "width of the VI.\n");
+    mPrivate.mRenderMode->fbWidth = width;
+    if (height > mPrivate.mRenderMode->xfbHeight)
+        OSPanic("rendercontext.cpp", 1206,
+                "Error : Height of frame buffer set by RenderContest::SetSize() must be less than "
+                "the external frame buffer height.\n");
+    if (height < 128)
+        OSPanic("rendercontext.cpp", 1213,
+                "Error : The height of the frame buffer must be a minimum of 128 pixels\n");
+    if (height & 1)
+        OSPanic("rendercontext.cpp", 1219,
+                "Error : The height of the frame buffer must a multiple of 2 (i.e. an even "
+                "number)\n");
+    mPrivate.mRenderMode->efbHeight = height;
+
+    unsigned int size =
+        VI_PAD_WIDTH(mPrivate.mRenderMode->fbWidth) * mPrivate.mRenderMode->xfbHeight * 2;
+    if (mPrivate.mFrameBuffer && size > mPrivate.mFbSize) {
+        EAGLFree(mPrivate.mFrameBuffer, mPrivate.mFbSize);
+        mPrivate.mFrameBuffer = 0;
+    }
+    if (!mPrivate.mFrameBuffer) {
+        mPrivate.mFrameBuffer = EAGLMalloc(size, "FrameBuffer");
+        MEM_fill(mPrivate.mFrameBuffer, 0x10801080, size);
+        DCStoreRange(mPrivate.mFrameBuffer, size);
+        mPrivate.mFbSize = size;
+    }
+    VIConfigure(mPrivate.mRenderMode);
+
+    if (!RenderContextPrivate::gFrameBuffersInitialized) {
+        mPrivate.mFifoBuffer = EAGLMalloc(mPrivate.mFifoSize, "FIFO");
+        DCInvalidateRange(mPrivate.mFifoBuffer, mPrivate.mFifoSize);
+        mPrivate.mFifoObj = GXInit(mPrivate.mFifoBuffer, mPrivate.mFifoSize);
+        GXSetMisc(GX_MT_XF_FLUSH, 8);
+        GXSetDispCopyGamma(EXTENSION_OBJ.mGamma);
+
+        PrintMessage(0, "Using a double buffered volatile buffer of size %i each\n",
+                     RenderContextExtension::gVolatileBufferSize);
+        if (!RenderContextExtension::gVolatileBuffers[0]) {
+            RenderContextExtension::gVolatileBuffers[0] = new GCBuffer("Volatile buffer overflow.");
+            if (!RenderContextExtension::gVolatileBuffers[0]->SetSize(
+                    RenderContextExtension::gVolatileBufferSize)) {
+                PrintMessage(0,
+                             "RenderContext::SetupFrameBuffers() - Could not allocate a GCBuffer "
+                             "of size %d for volatile data\n",
+                             RenderContextExtension::gVolatileBufferSize);
+                OSPanic("rendercontext.cpp", 1286, "");
+            }
+            RenderContextExtension::gVolatileBuffers[1] = new GCBuffer("Volatile buffer overflow.");
+            if (!RenderContextExtension::gVolatileBuffers[1]->SetSize(
+                    RenderContextExtension::gVolatileBufferSize)) {
+                PrintMessage(0,
+                             "RenderContext::SetupFrameBuffers() - Could not allocate a second "
+                             "GCBuffer of size %d for volatile data\n",
+                             RenderContextExtension::gVolatileBufferSize);
+                OSPanic("rendercontext.cpp", 1295, "");
+            }
+        }
+        GCBuffer* buffer = RenderContextExtension::GetCurrentVolatileBuffer();
+        int used = buffer->mcurpos - buffer->mbegin;
+        if (used > buffer->mhighwater)
+            buffer->mhighwater = used;
+        buffer->mcurpos = buffer->mbegin;
+
+        GXColor black = {0, 0, 0, 0};
+        GXSetCopyClear(black, 0xFFFFFF);
+        VISetPostRetraceCallback(RenderContextPrivate::VSyncCallback);
+        GXSetDrawSyncCallback(RenderContextPrivate::ReceiveToken);
+        GXSetBreakPtCallback(RenderContextPrivate::ProcessGPBreakPoint);
+        if (RenderContextPrivate::gVSyncCallbackRefCount == 0) {
+            void* message;
+            OSInitMessageQueue(&RenderContextPrivate::gMessageQueue,
+                               RenderContextPrivate::gMessages, 1);
+            OSSendMessage(&RenderContextPrivate::gMessageQueue, &message, 0);
+        }
+        ++RenderContextPrivate::gVSyncCallbackRefCount;
+    }
+
+    GXSetViewport(0.0f, 0.0f, mPrivate.mRenderMode->fbWidth, mPrivate.mRenderMode->xfbHeight, 0.0f,
+                  1.0f);
+    GXSetScissor(0, 0, mPrivate.mRenderMode->fbWidth, mPrivate.mRenderMode->efbHeight);
+    GXSetDispCopySrc(0, 0, VI_PAD_WIDTH(mPrivate.mRenderMode->fbWidth),
+                     mPrivate.mRenderMode->efbHeight);
+    GXSetDispCopyDst(VI_PAD_WIDTH(mPrivate.mRenderMode->fbWidth), mPrivate.mRenderMode->xfbHeight);
+    GXSetDispCopyYScale(
+        GXGetYScaleFactor(mPrivate.mRenderMode->efbHeight, mPrivate.mRenderMode->xfbHeight));
+    GXSetCopyFilter(mPrivate.mRenderMode->aa, mPrivate.mRenderMode->sample_pattern, GX_TRUE,
+                    mPrivate.mRenderMode->vfilter);
+    if (mPrivate.mRenderMode->aa) {
+        GXSetPixelFmt(GX_PF_RGB565_Z16, GX_ZC_LINEAR);
+        mPrivate.mZBufferDepth = mPrivate.mColourDepth = 16;
+    } else {
+        if (RenderContextExtensionBase::gEnableDestinationAlpha) {
+            GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
+            GXSetDither(mPrivate.mDitherEnable ? GX_TRUE : GX_FALSE);
+        } else {
+            GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
+        }
+        mPrivate.mZBufferDepth = mPrivate.mColourDepth = 24;
+    }
+    GXCopyDisp(mPrivate.mFrameBuffer, GX_TRUE);
+    VISetNextFrameBuffer(mPrivate.mFrameBuffer);
+    VIFlush();
+    VIWaitForRetrace();
+    VIWaitForRetrace();
+    RenderContextPrivate::gFrameBuffersInitialized = true;
+    return -1;
 }
 
 // Starts a render target's list of views empty.
