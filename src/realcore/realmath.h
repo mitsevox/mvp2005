@@ -165,6 +165,16 @@ inline COORD2 MakeCoords(float x, float y) {
     return c;
 }
 
+// A point with the fourth number that a 4x4 matrix needs.
+inline COORD4 MakePoint(const COORD3& point, float w) {
+    COORD4 c;
+    c.x = point.x;
+    c.y = point.y;
+    c.z = point.z;
+    c.w = w;
+    return c;
+}
+
 inline COORD3 Add(const COORD3& a, const COORD3& b) {
     COORD3 r;
     r.x = a.x + b.x;

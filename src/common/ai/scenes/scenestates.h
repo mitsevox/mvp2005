@@ -59,6 +59,8 @@ protected:
 class cOverlayManager : public cAnimClient {
 public:
     cOverlayManager(cTPScene** scenes, int count);
+    // Whether a game or a practice has made its overlays.
+    static bool Exists();
     virtual ~cOverlayManager();
     virtual void ClientSlot5();
     virtual void Update();
@@ -110,6 +112,11 @@ private:
 };
 
 extern cOverlayManager* lbl_80619D10;
+
+inline bool cOverlayManager::Exists()
+{
+    return lbl_80619D10 != 0;
+}
 
 // Tells every screen of the frontend object whether it is shown.
 extern "C" void fn_800AB9A8(cOverlayManager* screens, int shown);

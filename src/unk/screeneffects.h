@@ -4,8 +4,24 @@
 #define SCREENEFFECTS_H
 
 #include "common/animation/animactor.h"
+#include "gc/exception/floatcolor.h"
 
-// A wipe or a fade from one picture to the next. In progress.
+// The kinds of transition. The names between the first and the last are EA's, from the list that the
+// script editor shows.
+enum eTransition {
+    ttNone,
+    ttCrossFade,
+    ttFadeToWhite,
+    ttFadeToBlack,
+    ttFadeFromWhite,
+    ttFadeFromBlack,
+    ttFadeToWhiteThenFadeBack,
+    ttFadeToBlackThenFadeBack,
+    ttCount
+};
+
+// A fade from one picture to the next: the last picture fades out over the new one, or white or
+// black covers the change. In progress.
 class cPresentationTransition : public cAnimClient {
 public:
     cPresentationTransition();
@@ -13,32 +29,49 @@ public:
     virtual void ClientSlot5();
     virtual void Update();
 
+    static cPresentationTransition* Get();
+
     // Shows no transition.
     void Stop();
+    // Starts a transition that lasts this many frames. One that is running goes on unless it is to
+    // be replaced.
+    void Start(int kind, int length, int replace);
+    // Whether the transition is still covering the old picture.
+    bool IsFadingOut();
 
 private:
+    void GetCorners(COORD2* corners);
+    void GetPictureTextureCorners(COORD2* corners);
+    void GetTextureCorners(COORD2* corners);
+    cFloatColor GetWhite(float alpha);
+    cFloatColor GetBlack(float alpha);
+
     int mStartTick; // 0x24
     int mLength;    // 0x28 in frames
-    int mKind;      // 0x2C which transition is running, 0 for none
-    char mPad30[0x60];
+    eTransition mKind; // 0x2C which transition is running
+    char mPad30[0x60]; // 0x30 layout unknown
 };
 
 extern cPresentationTransition* lbl_8062013C;
 
-extern "C" cPresentationTransition* fn_8031C6A8();
-
-// In progress: what it draws is unknown.
-class Unk8031CD88 : public cAnimClient {
+// Asks the render manager for a copy of the finished picture, for the cross fade. The render
+// manager never makes one in this build.
+class cPictureCopier : public cAnimClient {
 public:
-    Unk8031CD88();
-    virtual ~Unk8031CD88();
+    cPictureCopier();
+    virtual ~cPictureCopier();
     virtual void ClientSlot5();
     virtual void Update();
 
+    static cPictureCopier* Get();
+
+    // Asks for a copy of the next picture.
+    void Request();
+
 private:
-    int mUnk24; // 0x24
+    int mRequested; // 0x24
 };
 
-extern Unk8031CD88* lbl_80620140;
+extern cPictureCopier* lbl_80620140;
 
 #endif

@@ -12,6 +12,9 @@ class STREAMER;
 
 // A movie frame presents its pixel format and image to the display code.
 class FRAME {
+public:
+    SHAPE* GetShape() const { return mShape; }
+
 protected:
     unsigned int mFormat;
     SHAPE* mShape;
