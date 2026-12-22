@@ -5,11 +5,29 @@
 #define UNK_SPEECHPARMS_H
 
 #include "realcore/realmath.h"
+#include "unk/commentary.h"
 
 class cPlayer;
 class cTPScene;
 class PlayState;
+struct EventSpec;
+struct SPCHType_SampleRequestData;
 class cBackend;
+
+// The double plays that have lines of their own, by the numbers of the fielders who turn them. The names are
+// ours.
+enum
+{
+    DOUBLE_PLAY_3_6_1,
+    DOUBLE_PLAY_3_6_3,
+    DOUBLE_PLAY_4_6_3,
+    DOUBLE_PLAY_5_4_3,
+    DOUBLE_PLAY_6_3,
+    DOUBLE_PLAY_6_4_3,
+    DOUBLE_PLAY_UNK6,
+    DOUBLE_PLAY_STRIKEOUT,
+    DOUBLE_PLAY_ENDS_INNING
+};
 
 int RoundToInt(float value);
 int RoundAverage(float average);
@@ -41,6 +59,7 @@ int PitchTypeToMask(int pitch);
 int GoodPitchCountToMask(int pitches);
 int PitchCountToMask(int pitches);
 int BuntToMask(const PlayState* play);
+int PositioningToMask(const SpeechDetails::Defense* defense, bool skipDoublePlay);
 bool IsTeamAhead(int team, const PlayState* play);
 bool IsScoreTied(const PlayState* play);
 bool IsMajorLeagueGame(const cBackend* game);
@@ -66,12 +85,12 @@ int BaseToBit(int base);
 int GameProgressToMask(unsigned int inningLimit, unsigned int inning);
 int InningStateToMask(const PlayState* play);
 int InningStateToMask(int inningLimit, unsigned int inning, int half, int outs);
-int ThrowMissToMask(bool atBase, int event, int runners, cPlayer* target, cPlayer* runner);
+int ThrowMissToMask(int isOverhead, int event, int runners, cPlayer* thrower, cPlayer* receiver);
 int HitCountToMask(unsigned int hits);
 int Unk80044FF0(unsigned int count);
 int InningToBit(int inning);
 int Unk800446D8(float a, float b, int unknown);
-int IsNewParameterValue(void*, int parameter, int value);
+int IsNewParameterValue(EventSpec* event, int parameter, unsigned int value, unsigned int dataId);
 void ClearBatterParameterValues();
 void Unk8004497C();
 void Unk80044994();
@@ -79,8 +98,9 @@ void ResetParameterValues();
 int Unk80044A20(int value);
 int Unk80044A78(int value);
 int Unk80044B2C(int value);
-void SaveParameterValue(void*, int parameter, int value);
-int Unk80044C10();
+void SaveParameterValue(EventSpec* event, int parameter, unsigned int value, unsigned int dataId);
+int Unk80044C10(EventSpec* event);
+int RequestSample(SPCHType_SampleRequestData* request);
 int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, int unknown4, int hitKind);
 int HitDirectionToMask(int depth, int area, int side, int unknown1, int unknown2, const cTPScene* scene);
 int UnreachableHitToMask(int canReach, int hit);
@@ -89,7 +109,7 @@ int Unk80045740(unsigned int count);
 int WalksToMask(unsigned int walks);
 int Unk800457A4(unsigned int value);
 int RunsAllowedToMask(unsigned int runs);
-int DoublePlayPositionToBit(int position);
+int DoublePlayToBit(int kind);
 int SinglesToMask(int singles);
 int Unk800458AC(unsigned int value);
 int PlayerRatingToMask(float rating);
@@ -115,7 +135,7 @@ int BattingMilestoneToMask(int record);
 int PitchingMilestoneToMask(int record);
 int MilestoneMarginToMask(int margin);
 int Unk800465C0(int value);
-int BattingMilestoneSpanToMask(int record);
+int BattingMilestoneSpanToMask(int record, int remaining);
 int PitchingMilestoneSpanToMask(int record);
 int CloudCoverToMask(int ballpark, int timeOfDay);
 int WalkedInRunsToMask(int runs);

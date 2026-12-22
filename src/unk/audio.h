@@ -3,6 +3,7 @@
 
 #include "Allocator/iallocator.h"
 #include "common/animation/animactor.h"
+#include "unk/commentary.h"
 #include "unk/crowd.h"
 #include "unk/soundbank.h"
 
@@ -28,287 +29,6 @@ private:
     void* mpPool;
 };
 
-class cSpeechDB;
-
-class PlayState;
-
-// What goes with a situation that the commentators may talk about. In progress: what the values mean
-// depends on the situation.
-union SpeechDetails
-{
-    // How a fielder caught the ball. The cCaughtEvent has it.
-    struct Catch
-    {
-        cPlayer* mPlayer;
-        int mKind;
-        int mRunnerForced; // A runner is on the way to the base that the fielder throws to.
-        int mUnk0C;
-        float mUnk10;
-        int mUnk14;
-        int mUnk18;
-        int mUnk1C;
-        int mUnk20;
-        int mUnk24;
-        int mAfterWall; // The ball has just come off the wall or the ground beside the fielder.
-        int mUnk2C;
-        int mBallKind; // As SavedBall::mKind had it before the catch.
-    };
-    // How a fielder missed it.
-    struct Miss
-    {
-        cPlayer* mPlayer;
-        float mUnk04;
-        int mKind;
-        int mIsKind6;
-        float mUnk10;
-        int mUnk14;
-        int mUnk18;
-        int mUnk1C;
-        int mUnk20;
-    };
-
-    // How an infielder stopped a ground ball.
-    struct Stop
-    {
-        cPlayer* mPlayer;
-        int mKind;
-        float mUnk08;
-        int mUnk0C;
-        int mUnk10;
-        int mUnk14;
-        int mUnk18;
-        int mUnk1C;
-    };
-    // How a fielder let the ball get away.
-    struct Loss
-    {
-        cPlayer* mPlayer;
-        cPlayer* mThrower;
-        int mIsOverhead; // The ball was too high.
-        int mPlay;       // What the ball was on: 2 a pitch, 3 a throw.
-    };
-    struct WildThrow
-    {
-        int mUnk00;
-        int mUnk04;
-    };
-    struct Throw
-    {
-        cPlayer* mThrower;
-        cPlayer* mReceiver;
-        int mSpeed;
-        int mUnk0C;
-    };
-
-    // An out, or something else that is known by a number.
-    struct Out
-    {
-        int mIndex; // Among the outs of the half inning.
-        int mUnk04;
-    };
-
-    struct Runner
-    {
-        cPlayer* mPlayer;
-        int mBase;
-    };
-    struct Drop
-    {
-        cPlayer* mPlayer;
-        int mUnk04;
-    };
-    struct Collision
-    {
-        cPlayer* mRunner;
-        cPlayer* mCatcher;
-    };
-    // The ball hit someone.
-    struct BallHit
-    {
-        cPlayer* mPlayer;
-        float mSpeed; // In inches a second.
-        int mUnk08;
-        int mUnk0C;
-    };
-
-    struct Slide
-    {
-        int mUnk00;
-        cPlayer* mThrower;
-    };
-    // A record that the batter or the pitcher is close to.
-    struct Milestone
-    {
-        int mRecord;
-        int mRemaining;
-        int mUnk08;
-        int mPlayerID;
-    };
-    struct TagUp
-    {
-        int mBase;
-        int mRunners; // Who did.
-    };
-    struct Ejection
-    {
-        cPlayer* mPlayer;
-        int mIsPitcher;
-        int mIsBatter;
-    };
-    // Also two fielders who trade places.
-    struct Substitution
-    {
-        cPlayer* mOut;
-        cPlayer* mIn;
-        int mPosition; // Of a double switch, the place in the batting order.
-        int mUnk0C;
-    };
-    // How the defense stands now, and how it did.
-    struct Defense
-    {
-        int mInfield;
-        int mUnk04;
-        int mOutfield;
-        int mUnk0C;
-        int mOldInfield;
-        int mOldUnk14;
-        int mOldOutfield;
-        int mOldUnk1C;
-        int mUnk20;
-    };
-
-    Slide mSlide;
-    Milestone mMilestone;
-    TagUp mTagUp;
-    Ejection mEjection;
-    Substitution mSubstitution;
-    Defense mDefense;
-    Out mOut;
-    Runner mRunner;
-    Drop mDrop;
-    Collision mCollision;
-    BallHit mBallHit;
-    int mCount;
-    int mFlag;
-    int mUnk00;
-    cPlayer* mPlayer;
-    Catch mCatch;
-    Miss mMiss;
-    Stop mStop;
-    Loss mLoss;
-    WildThrow mWildThrow;
-    Throw mThrow;
-    int mBase;
-    int mPosition; // Of a fielder.
-};
-
-// The kinds of situations that the rules for the lines look for.
-enum
-{
-    SITUATION_FOUL = 0x10,
-    SITUATION_PLAY_RESTART = 0x2A,
-    SITUATION_HIT_BY_BALL = 0x48,
-    SITUATION_PITCH_DODGED = 0x4E,
-    SITUATION_BALL_LOST = 0x57
-};
-
-// Something that the commentators could talk about.
-struct Situation
-{
-    int mKind;
-    SpeechDetails mDetails;
-    char mPad38[0x10];
-};
-
-// In progress. The part of the commentary that holds the limits between kinds of hits and plays. The one
-// for the infield is kept in inches.
-class Unk80048A10
-{
-public:
-    Unk80048A10();
-    virtual ~Unk80048A10();
-
-    void StartGame();
-    void SetCloseFoulDistance(float distance) { mCloseFoulDistance = distance; }
-    void SetClosePlayOutDist(float distance) { mClosePlayOutDist = distance; }
-    void SetEasyPlayOutDist(float distance) { mEasyPlayOutDist = distance; }
-    void SetInField(float feet) { mInField = feet * 12.0f; }
-
-    cSpeechDB* GetSpeechDB() const { return mSpeechDB; }
-    void* GetUnkADC() const { return mUnkADC; }
-    // Looks for a situation of a kind from a place in the list to older ones. -1 when there is none.
-    int FindSituation(unsigned int from, int kind);
-    int GetCurrentSituation() const { return mCurrentSituation; }
-
-    Situation mSituations[35]; // The newest ones, in a ring.
-
-private:
-    int mCurrentSituation;
-    char mPad9DC[8];
-    float mCloseFoulDistance;
-    float mClosePlayOutDist;
-    float mEasyPlayOutDist;
-    float mInField;
-    char mPad9F4[0xA8];
-    cSpeechDB* mSpeechDB;
-    char mPadAA0[0x3C];
-    void* mUnkADC;
-};
-
-// In progress. Picks the lines the commentators say and queues them.
-class Commentary
-{
-public:
-    static Commentary* Get();
-    void Start();
-    int EnterMode(int mode);
-    void LeaveMode(int mode);
-    void Destroy();
-    void Update(int mode);
-    void SetVolume(int volume, int percent);
-    void Say(int situation, float time, SpeechDetails* details, PlayState* state, cTPScene* scene);
-    void StopFor(cTPScene* scene);
-    void Stop();
-
-    void Enable() { mEnabled = true; }
-    void StartGame() { mUnkFC.StartGame(); }
-    bool IsReady() const
-    {
-        return mEnabled == true && mState >= AUDIO_STATE_PARTIAL;
-    }
-    cSpeechDB* GetSpeechDB() const { return mUnkFC.GetSpeechDB(); }
-    bool HasUnk74() const { return IsReady() && mUnk74; }
-
-    void SetCloseFoulDistance(float distance) { mUnkFC.SetCloseFoulDistance(distance); }
-    void SetClosePlayOutDist(float distance) { mUnkFC.SetClosePlayOutDist(distance); }
-    void SetEasyPlayOutDist(float distance) { mUnkFC.SetEasyPlayOutDist(distance); }
-    void SetInField(float feet) { mUnkFC.SetInField(feet); }
-
-private:
-    char mPad00[0x74];
-    int mUnk74;
-    char mPad78[0x7C];
-    bool mEnabled;
-    char mPadF8[4];
-    Unk80048A10 mUnkFC;
-    char mPadBE0[0x20];
-    int mState;
-};
-
-// The sets of recordings that are streamed from the disc. EA's names, from gStreamInfo.
-enum
-{
-    STREAM_PBP_SPEECH,
-    STREAM_PA_SPEECH,
-    STREAM_CHANTS,
-    STREAM_BROADCAST_MUSIC,
-    STREAM_RALLY,
-    STREAM_HOMERUN_SFX,
-    STREAM_PLAYER_CHATTER,
-    STREAM_STADIUM_SPEC_SFX,
-    NUM_STREAMS
-};
-
 // They share two channels: the play-by-play has one, and all the others take turns on the second.
 enum
 {
@@ -329,7 +49,11 @@ enum
 struct StreamInfo
 {
     char mName[21];
-    char mPaths[5][35];
+    char mBankList[35];    // The size of each bank's header, and where it is.
+    char mSampleList[35];  // The same for its samples.
+    char mBankHeaders[35];
+    char mSamples[35];
+    char mEvents[35];      // What the speech library can say with them.
     int mSpeechChannel;
     int mHoldTime;
     int mUnkCC;
@@ -353,6 +77,10 @@ public:
     void Update();
     void Stop();
     void Destroy();
+    void UpdateStream(int stream);
+    int Play(int stream, int offset);
+    int PlayFile(int stream, const char* path, int offset);
+    int SetVolume(int channel, int percent, int milliseconds);
     int GetStream(int channel);
     void FadeOut(int channel, int milliseconds);
     int GetState(int channel);
@@ -395,9 +123,16 @@ private:
 class PlayerNames
 {
 public:
+    PlayerNames();
     ~PlayerNames();
+    int GetBankCount();
     void Load();
     void Unload();
+    // The stream that a bank of names is played on, or -1, and where its recordings are.
+    int Find(int bank, int* offset, const char** path);
+
+private:
+    char mPad00[0x40];
 };
 
 // The game's audio as a whole. Each part of the game enters a mode, which loads what that mode needs,

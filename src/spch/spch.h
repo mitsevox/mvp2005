@@ -394,6 +394,11 @@ int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* header, int sample);
 void iSPCH_ClearCycleBits(VOXBANKHDR* header);
 unsigned int iSPCH_CycleBoundary(unsigned int group, int sampleCount, int groupCount);
 void iSPCH_SetCycleBits(VOXBANKHDR* header);
+void SPCH_SetCycle(unsigned int cycle);
+unsigned int SPCH_GetBankMemorySize(unsigned int count);
+void SPCH_InitBankMem(int count, char* memory);
+void SPCH_RemoveBank(int handle);
+int SPCH_AddBank(char* data);
 unsigned char* iSPCH_GetSampleParmAddr(VOXBANKHDR* header, int sample);
 int iSPCH_GetSampleSizeData(VOXBANKHDR* header, int sample, unsigned int* offset, unsigned int* size);
 
@@ -429,6 +434,9 @@ int SPCH_GetSampleDataRate(int sampleRate, int sampleBits, CompressionType compr
 SPCHHostCallbacks* SPCH_GetHostCallbacks(void);
 int SPCH_AddEventDB(char* data, unsigned int channel);
 
+void SPCH_SetRuleCallbacks(SPCHRuleTestCallback testRule, SPCHRuleSetCallback setRule);
+void SPCH_SetEventFilter(SPCHEventFilterCallback filter);
+void SPCH_Shutdown(void);
 void iSPCH_ClearCallbacks(void);
 int SPCH_Init(SPCHSampleRequestCallback requestSample, unsigned int seed, int bytesPerSecond);
 void iSPCH_InitInGame(void);

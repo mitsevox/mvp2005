@@ -14,7 +14,7 @@
 // ours.
 
 class PlayState;
-class Unk80048A10;
+class Commentator;
 
 // The moments at which something can be said. AR is EA's, for a replay that the game shows on its own.
 enum SpeechTrigger
@@ -881,7 +881,7 @@ public:
 class cSpeechDB
 {
 public:
-    explicit cSpeechDB(Unk80048A10* commentary);
+    explicit cSpeechDB(Commentator* commentary);
     ~cSpeechDB();
 
     void Load();
@@ -892,6 +892,7 @@ public:
     void Say(SpeechRequest* request, PlayState* play);
     void SayVirtual(SpeechRequest* request, PlayState* play);
     void OnEventSaid(int eventId);
+    void IgnoreNext() { mIgnoreNext = 1; }
     // Remembers that a play starts, or that one the game played on its own is over.
     void RecordPlay(int started);
     // Remembers which replay is shown.
@@ -1070,7 +1071,7 @@ private:
     SpeechCandidate RateEvent(SpeechEvent event, int trigger, PlayState* play);
     float CheckConstraint(int trigger, int category, int constraint, PlayState* play);
 
-    Unk80048A10* mpCommentary;
+    Commentator* mpCommentary;
     cSpeechTable<SpeechTrigger, unsigned char> mTriggers;
     cSpeechTable<SpeechCategory, unsigned char> mCategories;
     cSpeechTable<SpeechConstraint, unsigned char> mConstraints;

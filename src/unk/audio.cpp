@@ -19,7 +19,7 @@ extern "C" int TIMER_getticks();
 extern "C" int SNDSYS_vectortoreal();
 
 // Gives the speech library memory from the sound event system's heap.
-void* AllocCsis(int size)
+void* AllocCsis(unsigned int size)
 {
     cMVPCsisAllocator* allocator = cMVPCsisAllocator::Get();
     if (allocator) {
@@ -189,12 +189,12 @@ void FrontendAudio::Play(int sound)
             SoundBankManager::Get()->Play(SOUND_Umpire, 2, 1, 4, 0);
             break;
         case 0xA9:
-            if (Commentary::Get()->IsReady() && Commentary::Get()->HasUnk74()) {
+            if (Commentary::Get()->IsReady() && Commentary::Get()->HasRally()) {
                 Speech_Unk808A();
             }
             break;
         case 0xAA:
-            if (Commentary::Get()->IsReady() && Commentary::Get()->HasUnk74()) {
+            if (Commentary::Get()->IsReady() && Commentary::Get()->HasRally()) {
                 Speech_Unk808A();
             }
             break;

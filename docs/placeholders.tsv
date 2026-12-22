@@ -14,7 +14,6 @@ class	LivePlayUnk20	src/common/ai/fielder/liveplaydata.h
 class	LivePlayUnk58	src/common/ai/fielder/liveplaydata.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	TaskUnk8	src/realmemcard/gc_interface.h
-class	Unk80048A10	src/unk/audio.h
 class	Unk8019B9CC	src/common/ai/scenes/scene.h
 class	Unk8019D014	src/common/ai/scenes/sceneprivate.h
 class	Unk802BE478	src/common/assetmanager/assetmanager.h
@@ -64,7 +63,6 @@ class	cUnk8061FE10	src/common/ai/player/player.cpp
 class	cUnkPrices	src/common/database/owneritems.h
 declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
 declared	ClearUnk8061EA00List	src/common/assetmanager/assetmanager.h
-declared	Commentary::HasUnk74	src/unk/audio.h
 declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GCInterface::UpdateTaskUnk8	src/realmemcard/gc_interface.h
@@ -72,7 +70,6 @@ declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	SceneSounds::Slot4	src/unk/scenesounds.h
 declared	SetUnk8061AC54	src/common/frontend/femanager.cpp
-declared	Unk80048A10::GetUnkADC	src/unk/audio.h
 declared	Unk802FF6B4::ClientSlot5	src/unk/scenerender.h
 declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
@@ -304,7 +301,7 @@ symbol	Unk80044994__Fv	0x80044994
 symbol	Unk80044A20__Fi	0x80044A20
 symbol	Unk80044A78__Fi	0x80044A78
 symbol	Unk80044B2C__Fi	0x80044B2C
-symbol	Unk80044C10__Fv	0x80044C10
+symbol	Unk80044C10__FP9EventSpec	0x80044C10
 symbol	Unk80044D00__FUi	0x80044D00
 symbol	Unk80044D14__FUi	0x80044D14
 symbol	Unk80044D28__Fi	0x80044D28
@@ -334,6 +331,16 @@ symbol	Unk80046DCC__Ff	0x80046DCC
 symbol	Unk800471DC__Fiii	0x800471DC
 symbol	Unk80047218__Fi	0x80047218
 symbol	Unk800473D4__Fi	0x800473D4
+symbol	OnUnk25__11CommentatoriP9PlayState	0x8004B534
+symbol	OnUnk105__11CommentatoriP9PlayState	0x80051168
+symbol	OnUnk111__11CommentatoriP9PlayState	0x800512FC
+symbol	OnUnk61__11CommentatoriP9PlayState	0x800518C4
+symbol	OnUnk68__11CommentatoriP9PlayState	0x80051F18
+symbol	OnUnk112__11CommentatoriP9PlayState	0x80054874
+symbol	OnUnk115__11CommentatoriP9PlayState	0x800548B8
+symbol	OnUnk120__11CommentatoriP9PlayState	0x80054924
+symbol	OnUnk125__11CommentatoriP9PlayState	0x80054948
+symbol	Unk8005695C__FP13SpeechRequest	0x8005695C
 symbol	Unk8005C250__12StreamPlayeri	0x8005C250
 symbol	Unk8006A1F4__8cBackend	0x8006A1F4
 symbol	Unk8006F918__15cGameConditionsi	0x8006F918

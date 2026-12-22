@@ -430,7 +430,7 @@ float cSpeechDB::DynastyModeInactive(int trigger, int category, PlayState* play)
 // The batter had to dodge a pitch.
 float cSpeechDB::PlayBeanAlmostCc(int trigger, int category, PlayState* play)
 {
-    if (mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_PITCH_DODGED) >= 0) {
+    if (mpCommentary->FindNext(mpCommentary->GetPlayStart(), SITUATION_DODGE_PITCH) >= 0) {
         return 100.0f;
     }
     return 0.0f;
@@ -674,7 +674,7 @@ float cSpeechDB::MisexecutedSwing(int trigger, int category, PlayState* play)
 float cSpeechDB::NoRestartDuringPlay(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    if (mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_PLAY_RESTART) == -1) {
+    if (mpCommentary->FindNext(mpCommentary->GetPlayStart(), SITUATION_PLAY_RESTART) == -1) {
         score = 100.0f;
     }
     return score;
@@ -778,7 +778,7 @@ float cSpeechDB::DidNotAttemptSacrificeBunt(int trigger, int category, PlayState
 float cSpeechDB::FoulOccurred(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    if (mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_FOUL) >= 0) {
+    if (mpCommentary->FindNext(mpCommentary->GetPlayStart(), SITUATION_FOUL) >= 0) {
         score = 100.0f;
     }
     return score;
@@ -1189,8 +1189,8 @@ float cSpeechDB::BatterStruckOutMoreThanTwice(int trigger, int category, PlaySta
 float cSpeechDB::ComebackerHitPitcher(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    int i = mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_HIT_BY_BALL);
-    if (i >= 0 && mpCommentary->mSituations[i].mDetails.mBallHit.mPlayer->mSlot == kSlotPitcher) {
+    int i = mpCommentary->FindNext(mpCommentary->GetPlayStart(), SITUATION_HIT_BY_BALL);
+    if (i >= 0 && mpCommentary->mEvents[i].mDetails.mBallHit.mPlayer->mSlot == kSlotPitcher) {
         score = 100.0f;
     }
     return score;
@@ -1199,10 +1199,10 @@ float cSpeechDB::ComebackerHitPitcher(int trigger, int category, PlayState* play
 float cSpeechDB::ComebackerHitPitcherInHead(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    int i = mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_HIT_BY_BALL);
+    int i = mpCommentary->FindNext(mpCommentary->GetPlayStart(), SITUATION_HIT_BY_BALL);
     if (i >= 0) {
-        cPlayer* player = mpCommentary->mSituations[i].mDetails.mBallHit.mPlayer;
-        int part = mpCommentary->mSituations[i].mDetails.mBallHit.mUnk0C;
+        cPlayer* player = mpCommentary->mEvents[i].mDetails.mBallHit.mPlayer;
+        int part = mpCommentary->mEvents[i].mDetails.mBallHit.mUnk0C;
         if (player->mSlot == kSlotPitcher && (part == 0 || part == 11)) {
             score = 100.0f;
         }
@@ -1440,8 +1440,9 @@ float cSpeechDB::TwentyFivePercent(int trigger, int category, PlayState* play)
 float cSpeechDB::PlayGenericBallPbp(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    int i = mpCommentary->FindSituation(mpCommentary->GetCurrentSituation(), SITUATION_BALL_LOST);
-    if (i == -1 || mpCommentary->mSituations[i].mDetails.mLoss.mPlay != 2 || !play->mPitches[play->mLastPitch].mAimedOutside) {
+    int i = mpCommentary->FindNext(mpCommentary->GetPlayStart(), SITUATION_LOOSE_BALL);
+    if (i == -1 || mpCommentary->mEvents[i].mDetails.mLoss.mPlay != kPlayPitch
+        || !play->mPitches[play->mLastPitch].mAimedOutside) {
         score = 100.0f;
     }
     return score;
