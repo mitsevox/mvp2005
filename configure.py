@@ -969,11 +969,23 @@ config.libs = [
         ],
     ),
     # The compiler-made functions ngcld pooled after the game code (docs/compiler.md "Compiler-made
-    # functions"): one unit until the objects that own them are split. Asm only.
+    # functions"). The game links the asm; tools/linkonce_pool.py gathers the copies our objects
+    # hold, so objdiff can compare them.
     GameLib(
         "linkonce",
         [
-            Object(NonMatching, "linkonce/pool.s"),
+            Object(
+                NonMatching,
+                "linkonce/pool.s",
+                gathered_by=Path("tools/linkonce_pool.py"),
+                post_build_implicit=[
+                    Path("tools/linkonce_data.py"),
+                    Path("tools/literal_check.py"),
+                    Path("tools/strip_unused.py"),
+                    Path("config") / config.version / "splits.txt",
+                    Path("config") / config.version / "symbols.txt",
+                ],
+            ),
         ],
     ),
     # EA's gamelib (C:/mvp2004/libraries/gamelib/source/), linked after the render methods: two

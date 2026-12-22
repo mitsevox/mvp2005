@@ -259,6 +259,8 @@ class cSeason : public cAnimClient {
 public:
     cSeason();
     virtual ~cSeason();
+    virtual void ClientSlot5();
+    virtual void Update();
 
     static cSeason* Get() { return sSeason; }
     static void Destroy()
