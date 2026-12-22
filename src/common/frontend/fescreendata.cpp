@@ -63,10 +63,10 @@ void cFEScreenData::SetToDefaults()
     mUnk504 = 0;
     mUnk508 = 3;
     mUnk50C = 0;
-    mUnk510 = 0;
+    mWasSeasonEndShown = 0;
     mUnk514 = 0;
-    mUnk518 = 0;
-    mUnk51C = 0;
+    mWasPlayoffsEndShown = 0;
+    mWasSpringTrainingEndShown = 0;
     mUnk520 = 162;
     mUnk524 = 0;
     mUnk528 = 0;

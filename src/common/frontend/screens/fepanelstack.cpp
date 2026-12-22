@@ -1,5 +1,7 @@
 #include "common/frontend/screens/fepanelstack.h"
 
+#include "common/frontend/fepanelscreen.h"
+
 // Starts without panels.
 cFEPanelStack::cFEPanelStack()
     : mIsEnabled(1), mCount(0), mExtraCount(0), mCurrent(0), mExtra(-1), mController(-1), mOwner(0)

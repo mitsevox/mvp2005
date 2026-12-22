@@ -19,6 +19,13 @@ public:
     float GetLetterbox() const { return mLetterbox; }
     float GetProjectionRatio() const { return mProjectionRatio; }
     void SetTunables(cCameraTunables* tunables, bool snap, int updateMode);
+    void Place(int track);
+    void DrawDebug();
+    int GetTargetSlot();
+    void SetAngles(const COORD3& angles) {
+        cSceneObject::SetAngles(angles);
+        RefreshViewAxes();
+    }
     void CopyViewAxes(COORD3* axisZ, COORD3* axisY, COORD3* axisNegativeX) const;
     void RefreshViewAxes();
     void BuildHeadingPlane(COORD3* axisY, COORD3* normal, const COORD3* point) const;
