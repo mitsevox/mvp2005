@@ -185,6 +185,10 @@ public:
     virtual int Update(cScriptCommandContext*, int, float, float, float);
 
 private:
+    bool IsKeyEvent(const TimelineEvent& event);
+    bool HasUpcomingEvent(const TimelineEvent* events, int count, float now);
+    bool HasRecentEvent(const TimelineEvent* events, int count, float now);
+
     int mEvent;                 // Registered event selection.
     float mTimeOffset;          // Registered offset in seconds.
     bool mWaitForSuitableBreak; // Requires a suitable break in play.

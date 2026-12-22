@@ -1,12 +1,18 @@
 // These actor commands share the script object. Their original inner file edges are open.
 #include "common/script/scriptactorcommands.h"
+#include "common/ai/bench/benchai.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/chooser.h"
 #include "common/script/scriptcommandcontext.h"
+#include "common/script/scriptflow.h"
 
 extern const char* lbl_8061BD80;
 extern const char* lbl_8061BD84;
+
+// Builds the action that makes an umpire turn to a point and give a signal.
+extern "C" cPlayerAction* fn_801B9438(cPlayer* umpire, int signal, COORD3 facing);
 
 // Registers the on-deck assignment with the tuning system.
 cAssignOnDeckBatter::cAssignOnDeckBatter() : cScriptCommand(TYPE_ID)
@@ -17,6 +23,17 @@ cAssignOnDeckBatter::cAssignOnDeckBatter() : cScriptCommand(TYPE_ID)
 cTunables* cAssignOnDeckBatter::Create()
 {
     return new (gMainHeap) cAssignOnDeckBatter;
+}
+
+// Sends the next batter in the line-up to the on-deck circle.
+void cAssignOnDeckBatter::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cScene* scene = context->mScene;
+    cInGameState* game = scene->mBackend->mGame.mState;
+    int side = game->GetBattingSide();
+    cInGameTeam* team = &game->mTeams[side];
+    cPlayer* batter = scene->GetPlayerByID(side, team->GetBatter(team->GetUpcomingBatter(1)));
+    context->mScene->mUnk700->mBenchAI->AssignOnDeckBatter(batter);
 }
 
 // Starts with an empty string for the text command.
@@ -76,6 +93,19 @@ const char* cPlayAnimation::GetName()
 unsigned int cPlayAnimation::GetTypeId()
 {
     return TYPE_ID;
+}
+
+// Makes the player on this track play the named animation.
+void cPlayAnimation::Begin(cScriptCommandContext* context, int track, float, float, float)
+{
+    if (mAnimationState) {
+        cPlayer* player = context->GetTrackPlayer(track);
+        if (player) {
+            cPlayerAction* action = player->TakePooledActions(1);
+            action->StartAnimation(mAnimationState);
+            SubmitScriptAction(player, action);
+        }
+    }
 }
 
 // Creates an animation command on the main heap.
@@ -154,6 +184,16 @@ void cScriptUmpireSignal::Register()
     AddEnum("UmpireSignal", &mUmpireSignal, lbl_8061BD84);
 }
 
+// Has the umpire on this track turn to home plate and give the selected signal.
+void cScriptUmpireSignal::Begin(cScriptCommandContext* context, int track, float, float, float)
+{
+    if (mUmpireSignal) {
+        cPlayer* umpire = context->GetTrackPlayer(track);
+        if (umpire)
+            SubmitScriptAction(umpire, fn_801B9438(umpire, mUmpireSignal, GetBasePosition(3)));
+    }
+}
+
 // Creates an umpire command on the main heap.
 cTunables* cScriptUmpireSignal::Create()
 {
@@ -193,6 +233,36 @@ unsigned int cWaitForActiveActors::GetTypeId()
 // The actor selection requires no sanitizing after its settings are loaded.
 void cWaitForActiveActors::Slot8()
 {
+}
+
+// Holds the script until every actor, or the one the script names, has run out of commands and
+// finished its last animation.
+int cWaitForActiveActors::Update(cScriptCommandContext* context, int, float, float, float)
+{
+    if (!mWaitForSpecificActor) {
+        for (int i = 0; i < 13; ++i) {
+            int track = i + 2;
+            if (context->IsTrackActive(track))
+                return 0;
+            cPlayer* player = context->GetTrackPlayer(track);
+            if (player && (player->mActions
+                    || ((cPlayerNode618*)player->mNodes618[0])->GetAnimationTime(0) < 1.0f))
+                return 0;
+        }
+        return 1;
+    }
+    for (int i = 0; i < 13; ++i) {
+        int track = i + 2;
+        if (context->GetTrackActorSelector(track) == mWaitActor) {
+            if (!context->IsTrackActive(track)) {
+                cPlayer* player = context->GetTrackPlayer(track);
+                if (player && !player->mActions && ((cPlayerNode618*)player->mNodes618[0])->GetAnimationTime(0) >= 1.0f)
+                    return 1;
+            }
+            break;
+        }
+    }
+    return 0;
 }
 
 // Creates an actor wait command on the main heap.
