@@ -76,6 +76,8 @@ public:
         mAngles = angles;
     }
 
+    const COORD3& GetAngles() const { return mAngles; }
+
     // Turns the object about the vertical axis alone, in radians.
     void SetHeadingAngle(float angle) {
         mMatrixValid = 0;

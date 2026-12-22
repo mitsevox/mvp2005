@@ -4,6 +4,8 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/general/aimanager.h"
+#include "common/ai/general/emotionmixer.h"
+#include "common/ai/general/skilltunables.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/bench/benchai.h"
 #include "common/ai/bullpen/bullpenai.h"
