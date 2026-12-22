@@ -139,6 +139,7 @@ unk/unk_802D73E8.cpp:
 common/geomlib/geomlib_all.cpp:
 	.text       start:0x802DE370 end:0x802F3ABC
 	.rodata     start:0x805E51C8 end:0x805E5940
+	.data       start:0x8061F680 end:0x8061F694
 	.bss        start:0x8068DF38 end:0x8068DFB4
 
 unk/unk_802F3ABC.cpp:
