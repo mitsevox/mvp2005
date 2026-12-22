@@ -78,11 +78,12 @@ RenderContext::~RenderContext() {
 
 // Blend the previous frame across the screen before copying the next blur texture.
 void RenderContextPrivate::DrawMotionBlurPoly() {
-    unsigned int alpha = (unsigned int)(mBlurAmount * 224.0f);
-    if (!alpha)
+    // White, with the amount of blur as its alpha.
+    unsigned int colour = (unsigned int)(mBlurAmount * 224.0f);
+    if (!colour)
         return;
+    colour |= 0xFFFFFF00;
 
-    unsigned int colour = 0xFFFFFF00 | alpha;
     bool overBrightColour, overBrightAlpha;
     TevStage::GetPS2StyleOverBright(overBrightColour, overBrightAlpha);
     TevStage::SetPS2StyleOverBright(false, false);

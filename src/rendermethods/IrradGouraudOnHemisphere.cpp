@@ -2,37 +2,7 @@
 // an untextured shape coloured by the light that reaches it. The processor works out each vertex's
 // colour from the light's ten coefficients and the vertex normal.
 #include "rendermethods/rendermethods.h"
-
-extern RenderMethod rm_IrradGouraudOnHemisphere;
-
-// The primitive this method draws: 6 inputs, matched to a model's data by name.
-struct GeoPrim_IrradGouraudOnHemisphere : GeoPrim {
-    struct { int nElem; int (*data)[4]; } Parameters;
-    struct { int nElem; const MATRIX4* data; } ViewMatrix;
-    struct { int nElem; COORD4* data; } IrradBlock;
-    struct { int nElem; COORD3* data; } Coordinates;
-    struct { int nElem; COORD4* data; } Normals;
-    struct { int nElem; GeoPrimState* data; } State;
-
-    // Points the inputs that have a registered name at their variables.
-    GeoPrim_IrradGouraudOnHemisphere() {
-        bool valid;
-        mpRenderMethod = &rm_IrradGouraudOnHemisphere;
-        mpcode = 0;
-        ViewMatrix.data =
-            (const MATRIX4*)DynamicLoader::GetRegisteredVar("EAGL::ViewPort::gpViewMatrix", valid);
-        ViewMatrix.nElem = 1;
-    }
-
-    static const int MaxElem;
-    static int gIdentifier;
-    static void* gVolatileData[1];
-    static void* gLastVolatileSource[1];
-    static int gNumVolatiles;
-    static void* gNoUploadsConstantSize[1];
-    static void* gNoUploadsVariableSize[1];
-    static unsigned char gDefaultPCode[];
-};
+#include "rendermethods/IrradGouraudOnHemisphere.h"
 
 static char* IrradGouraudOnHemisphere_FieldNames[] = {
     "Parameters", "ViewMatrix", "IrradBlock", "Coordinates", "Normals", "State", 0
