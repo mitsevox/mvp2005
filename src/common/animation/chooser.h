@@ -242,6 +242,7 @@ int GetLeftStickOctant(int slot, int relative);
 COORD3 GetBasePosition(int base);
 // Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
 void Unk80303CA0(const char* text, float, float, float, ...);
+void Unk80303BC4(const char* text, float x, float y, ...);
 
 // The flat direction of a heading (radians), with y up.
 static inline COORD3 HeadingDirection(float heading) {

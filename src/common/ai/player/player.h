@@ -9,11 +9,9 @@
 #include "common/animation/animactor.h"
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/resource_model_banks.h"
+#include "common/clamp.h"
 #include "gamelib/tunables.h"
 #include "unk/native_render_resources.h"
-
-// x limited to lo..hi; x is evaluated up to three times.
-#define CLAMP(x, lo, hi) ((x) > (hi) ? (hi) : (x) < (lo) ? (lo) : (x))
 
 // The runner slot associated with a base (0 is first, 3 is home).
 int BaseToRunnerSlot(int base);
@@ -123,6 +121,13 @@ public:
     int* Boosts();
 };
 
+// Debug menu: every fielder gets every dive in.
+extern int gEverybodyCanAlwaysDive;
+
+// The menu's override and the minor-league boost the game applies.
+extern cAttributeOverride gAttributeOverride;
+extern cAttributeBoost gAttributeBoost;
+
 // A team's own adjustment per slot (each team record holds one).
 class cTeamAttributeModifier : public cAttributeModifier {
 public:
@@ -191,6 +196,153 @@ enum ePlayerAttrib {
     PLAYERATTRIB_SOCKS,
     PLAYERATTRIB_BATGLOVE,
     PLAYERATTRIB_BONEPROFILE
+};
+
+// The game's tuning settings, in EA's order: the binary keeps a table of their names (0x806205C4).
+// Each is a slider or a hidden setting read as a blend from 0 to 1. A CPU_ setting stands in for the
+// one before it when nobody controls the player's team.
+enum eTuning {
+    TUNING_PITCHMETERSIZE,
+    TUNING_PITCHSPEED,
+    TUNING_CPU_PITCHER_BALL_RATE,
+    TUNING_USER_PITCHER_FATIGUE,
+    TUNING_CPU_PITCHER_FATIGUE,
+    TUNING_USER_PITCH_CONTROL,
+    TUNING_CPU_PITCH_CONTROL,
+    TUNING_BULLPEN_FATIGUE_RATE,
+    TUNING_BULLPEN_FATIGUE_GRACE_PERIOD,
+    TUNING_CONTACT,
+    TUNING_CPU_CONTACT,
+    TUNING_POWER,
+    TUNING_CPU_POWER,
+    TUNING_BUNTING_ABILITY,
+    TUNING_CPU_BUNTING_ABILITY,
+    TUNING_FOUL_BALL_FREQUENCY,
+    TUNING_CPU_FOUL_BALL_FREQUENCY,
+    TUNING_CPU_SWING_FREQUENCY,
+    TUNING_OUTFIELDER_ASSISTED_SPEED,
+    TUNING_OUTFIELDER_MANUAL_SPEED,
+    TUNING_CPU_OUTFIELDER_SPEED,
+    TUNING_INFIELDER_ASSISTED_SPEED,
+    TUNING_INFIELDER_MANUAL_SPEED,
+    TUNING_CPU_INFIELDER_SPEED,
+    TUNING_USER_THROW_SPEED,
+    TUNING_CPU_THROW_SPEED,
+    TUNING_USER_THROW_ACCURACY,
+    TUNING_CPU_THROW_ACCURACY,
+    TUNING_USER_CATCH_ERRORS,
+    TUNING_CPU_CATCH_ERRORS,
+    TUNING_ACTION_CATCH_RADIUS,
+    TUNING_CPU_CATCH_EFFORT,
+    TUNING_BASERUNNING_SPEED,
+    TUNING_CPU_BASERUNNING_SPEED,
+    TUNING_USER_RUNNER_AGRESSIVENESS,
+    TUNING_CPU_RUNNER_AGRESSIVENESS,
+    TUNING_RUNNER_STEAL_SPEED,
+    TUNING_CPU_RUNNER_STEAL_SPEED,
+    TUNING_RUNNER_STEAL_DELAY,
+    TUNING_CPU_RUNNER_STEAL_DELAY,
+    TUNING_CPU_STEAL_RATE,
+    TUNING_RUNNER_INJURY_FREQUENCY,
+    TUNING_PITCHER_INJURY_FREQUENCY,
+    TUNING_BATTER_INJURY_FREQUENCY,
+    TUNING_FIELDER_INJURY_FREQUENCY,
+    TUNING_PITCHING_MINIGAME_DIFFICULTY,
+    TUNING_CPU_RUNNER_STEAL_DELAY_MIN,
+    TUNING_CPU_RUNNER_STEAL_DELAY_MAX,
+    TUNING_RUNNER_STEAL_DELAY_MIN,
+    TUNING_RUNNER_STEAL_DELAY_MAX,
+    TUNING_RUNNER_STEAL_PITCHER_EQ,
+    TUNING_ADVANCE_ALL_PRESSURE,
+    TUNING_THROW_ERROR_MINOR_THRESHOLD,
+    TUNING_THROW_ERROR_MAJOR_THRESHOLD,
+    TUNING_THROW_ERROR_EXTREME_THRESHOLD,
+    TUNING_THROW_ERROR_RANDOM_ADJUST,
+    TUNING_TAGGING_BODY_RADIUS,
+    TUNING_TAGGING_EXTREMITY_RADIUS,
+    TUNING_TAGGING_BALL_RADIUS,
+    TUNING_PICKOFF_ERROR_MAGNITUDE,
+    TUNING_GROUND_BOUNCE_DAMPENING_RATE,
+    TUNING_WALL_BOUNCE_DAMPENING_RATE,
+    TUNING_ROOKIE_CPU_PITCHER_EFF_MAX,
+    TUNING_BASERUNNING_SPEED_TO_FIRST,
+    TUNING_CPU_HITNRUN_RATE,
+    TUNING_CPU_BUNTSINGLE_RATE,
+    TUNING_RUNNER_FLYBALL_AGRESSIVENESS,
+    TUNING_RUNNER_ADVANCE_ALL_DISTANCE,
+    TUNING_RUNNER_FLYBALL_DIVING_RANGE,
+    TUNING_RUNNER_FLYBALL_KNOWEARLYRATIO,
+    TUNING_RUNNER_PICKOFF_OUT_TIME_BUFFER,
+    TUNING_RUNNER_PICKOFF_SAFE_TIME_BUFFER,
+    TUNING_STRAFE_VS_SPRINT_SPEED,
+    TUNING_CPU_PITCHER_IMPERFECT_RANGE,
+    TUNING_CPU_FIELDER_RUNDOWN_BOOST
+};
+
+// The columns of a pitcher's row in the game's database, in EA's order: the database's own column
+// names (0x806194E0), in capitals. Each pitch has a type, movement, description, control and
+// velocity; the fastball has no type.
+enum ePitchAttrib {
+    PITCHATTRIB_STAMINA,
+    PITCHATTRIB_PICKOFF,
+    PITCHATTRIB_FASTBALL_MOVEMENT,
+    PITCHATTRIB_FASTBALL_DESCRIPTION,
+    PITCHATTRIB_FASTBALL_CONTROL,
+    PITCHATTRIB_FASTBALL_VELOCITY,
+    PITCHATTRIB_PITCH2_TYPE,
+    PITCHATTRIB_PITCH2_MOVEMENT,
+    PITCHATTRIB_PITCH2_DESCRIPTION,
+    PITCHATTRIB_PITCH2_CONTROL,
+    PITCHATTRIB_PITCH2_VELOCITY,
+    PITCHATTRIB_PITCH3_TYPE,
+    PITCHATTRIB_PITCH3_MOVEMENT,
+    PITCHATTRIB_PITCH3_DESCRIPTION,
+    PITCHATTRIB_PITCH3_CONTROL,
+    PITCHATTRIB_PITCH3_VELOCITY,
+    PITCHATTRIB_PITCH4_TYPE,
+    PITCHATTRIB_PITCH4_MOVEMENT,
+    PITCHATTRIB_PITCH4_DESCRIPTION,
+    PITCHATTRIB_PITCH4_CONTROL,
+    PITCHATTRIB_PITCH4_VELOCITY,
+    PITCHATTRIB_PITCH5_TYPE,
+    PITCHATTRIB_PITCH5_MOVEMENT,
+    PITCHATTRIB_PITCH5_DESCRIPTION,
+    PITCHATTRIB_PITCH5_CONTROL,
+    PITCHATTRIB_PITCH5_VELOCITY,
+    PITCHATTRIB_PITCHER_DELIVERY,
+    PITCHATTRIB_CURRENT_STAMINA_NL
+};
+
+// The columns of a batter's row for one pitching hand, named the same way (0x806196BC): how well they
+// hit, where in the strike zone, what they chase, take and miss, and where the ball goes.
+enum eLRAttrib {
+    LRATTRIB_CONTACT,
+    LRATTRIB_POWER,
+    LRATTRIB_HIT_UL,
+    LRATTRIB_HIT_CL,
+    LRATTRIB_HIT_LL,
+    LRATTRIB_HIT_UM,
+    LRATTRIB_HIT_CM,
+    LRATTRIB_HIT_LM,
+    LRATTRIB_HIT_UR,
+    LRATTRIB_HIT_CR,
+    LRATTRIB_HIT_LR,
+    LRATTRIB_CHASEFB,
+    LRATTRIB_CHASESLOWBREAK,
+    LRATTRIB_CHASEHARDBREAK,
+    LRATTRIB_TAKEFB,
+    LRATTRIB_TAKESLOWBREAK,
+    LRATTRIB_TAKEHARDBREAK,
+    LRATTRIB_MISSFB,
+    LRATTRIB_MISSSLOWBREAK,
+    LRATTRIB_MISSHARDBREAK,
+    LRATTRIB_LF_PCT,
+    LRATTRIB_CF_PCT,
+    LRATTRIB_RF_PCT,
+    LRATTRIB_HR_PCT,
+    LRATTRIB_FB_PCT,
+    LRATTRIB_LD_PCT,
+    LRATTRIB_GB_PCT
 };
 
 // The columns of a manager's row that describe how they look, named the same way (manager_<name>).
@@ -270,6 +422,9 @@ enum { HEAD_PART_HAIR };
 // The debug menu's "Override Player Head": every player wears one chosen head.
 extern int gOverrideHead;
 extern int gOverrideHeadIndex;
+
+// The debug menu's "Everybody Break Bat Cheat Player": every player has the break-bat cheat.
+extern int lbl_80620378;
 
 // Nonzero while the game's debug features are on.
 extern int gDebugEnabled;
@@ -498,8 +653,48 @@ public:
 class cPlayer;
 // Shared settings types identified by the player object's static initialization.
 class cPlayerFieldingTuning;
-class cPlayerRatingThresholdTuning;
-class cPlayerAttributeBlendTuning;
+// The settings for how soon a fielder reacts to a batted ball, all shared. A fielding rating picks
+// one of four bands, the odds for that band pick another, and that one picks the delay.
+class cPlayerRatingThresholdTuning {
+public:
+    virtual ~cPlayerRatingThresholdTuning();
+
+    const float* GetOdds(int band) { return sOdds[band]; }
+    const float* GetDelays() { return sDelays; }
+    const float* GetAlternateDelays() { return sAlternateDelays; }
+    const float* GetBandLimits() { return sBandLimits; }
+    float GetPassingBallBonus() { return sPassingBallBonus; }
+    float GetSlowBallBonus() { return sSlowBallBonus; }
+    float GetFastBallBonus() { return sFastBallBonus; }
+
+    static float sOdds[4][4];
+    static float sAlternateDelays[4];
+    static float sDelays[4];
+    static float sBandLimits[4];
+    static float sPassingBallBonus;
+    static float sSlowBallBonus;
+    static float sFastBallBonus;
+};
+
+// The settings for what a fielder's rating is worth on a ball they can reach, all shared: the
+// chances, in percent, that they tip, drop or bobble it, or dive for it, by rating band.
+class cPlayerAttributeBlendTuning {
+public:
+    virtual ~cPlayerAttributeBlendTuning();
+
+    const float* GetBandLimits() { return sBandLimits; }
+    float GetTipChance(int band, int catchKind) { return sTipChances[band][catchKind]; }
+    float GetEasyTipChance(int band, int catchKind) { return sEasyTipChances[band][catchKind]; }
+    float GetDropChance(int band) { return sMisplayChances[band][0]; }
+    float GetBobbleChance(int band) { return sMisplayChances[band][1]; }
+    float GetDiveChance(int band) { return sDiveChances[band]; }
+
+    static float sBandLimits[4];
+    static float sTipChances[4][5];
+    static float sEasyTipChances[4][5];
+    static float sMisplayChances[4][2];
+    static float sDiveChances[4];
+};
 
 // The player initializer constructs this record with the table at 0x80660F50.
 class cPlayerTuningUnkCCF0 {
@@ -513,6 +708,12 @@ class cPlayerThrowRatingTuning {
 public:
     cPlayerThrowRatingTuning();
     virtual ~cPlayerThrowRatingTuning();
+
+    const float* GetBandLimits() { return sBandLimits; }
+    const float* GetScales() { return sScales; }
+
+    static float sBandLimits[4];
+    static float sScales[4];
 };
 
 // The player initializer constructs this adjustment record with the table at 0x80660F20.
@@ -520,10 +721,34 @@ class cPlayerTuningUnkCCF8 {
 public:
     cPlayerTuningUnkCCF8();
     virtual ~cPlayerTuningUnkCCF8();
+
+    const float* GetBandLimits() { return sBandLimits; }
+    const float* GetPickoffChances() { return sPickoffChances; }
+
+    static float sBandLimits[4];
+    static float sPickoffChances[4];
 };
 
-// The player's pitching part (its code is in EA's playerpitcher.cpp). In progress: only the
-// player it belongs to is known.
+// The jobs a team's pitchers have, numbered on from the nine fielding positions and the rest of the
+// line-up.
+enum ePitcherRole {
+    PITCHERROLE_STARTER = 15,
+    PITCHERROLE_MIDDLE_RELIEF,
+    PITCHERROLE_LONG_RELIEF,
+    PITCHERROLE_SETUP,
+    PITCHERROLE_CLOSER,
+    PITCHERROLE_NONE = 0xFF
+};
+
+// How well a pitcher is throwing today.
+enum ePitchForm {
+    PITCHFORM_OFF,
+    PITCHFORM_NORMAL,
+    PITCHFORM_SHARP
+};
+
+// The player's pitching part (its code is in EA's playerpitcher.cpp): their stamina, how warm they
+// are, and the ratings of their pitches.
 class cPlayerPitcher {
 public:
     cPlayerPitcher(cPlayer* player) : mPlayer(player) {}
@@ -532,8 +757,8 @@ public:
     // Clears the pitching state; Init calls it (0x80252D38).
     void Reset();
 
-    // Unknown; Reset stores its answers for 0xF and 0xFF (0x80253100).
-    int Unk80253100(int);
+    // The job the team's roster gives this pitcher, or none when it gives none.
+    int GetRole(int none);
 
     void SetReferencePlayer(const cPlayer* player);
     bool HasPitchProfile() const;
@@ -543,41 +768,55 @@ public:
     void AdvanceCounter38();
     void Unk802526D4();
     void Unk80252A90();
-    void Unk80253244(int, int);
     void Unk802526D8();
     void SetMoundVisitBoost(float boost);
+    void LimitSavedStamina();
+    void RefreshStamina();
+    void SetPitching(int pitching);
+    void RefreshEntryLead();
+    void SetStaminaFraction(float fraction);
+    void Tire(float amount);
+    void StartEntry();
+    void WarmUp(int pitches, int free);
+    float GetWarmth();
+    int IsRightHanded();
 
-    int mInt00;             // 0x00 unknown use
+    int mForm;              // 0x00 how well they throw today, one of ePitchForm
     cPlayer* mPlayer;       // 0x04 the player it belongs to
     int mPitchingSignature; // 0x08 the pitching signature id when the scene does not fix one;
                             //      0 after Reset
-    float mFloat0C;          // 0x0C unknown use: 0 after Reset
-    float mFloat10;          // 0x10 unknown use: 0 after Reset
-    float mFloat14;          // 0x14 unknown use: 0 after Reset
-    float mFloat18;          // 0x18 unknown use: 0 after Reset
-    float mFloat1C;          // 0x1C unknown use: 0 after Reset
-    float mFloat20;          // 0x20 unknown use: 0 after Reset
-    float mFloat24;          // 0x24 unknown use: 0 after Reset
-    float mFloat28;          // 0x28 unknown use: 0 after Reset
-    float mFloat2C;          // 0x2C unknown use: 0 after Reset
-    int mInt30;             // 0x30 unknown use: 0 after Reset
-    int mInt34;             // 0x34 unknown use: 0 after Reset
-    int mInt38;             // 0x38 unknown use: 0 after Reset
-    int mInt3C;             // 0x3C unknown use: -1 after Reset
-    int mInt40;             // 0x40 unknown use: 0 after Reset
-    unsigned int mFlag44_0 : 1;     // 0x44 unknown use: 0 after Reset
-    unsigned int mFlag44_1 : 1;     //      unknown use: 0 after Reset
-    unsigned int mFlag44_2 : 1;     //      unknown use: 0 after Reset
+    float mPitchControl[5];  // 0x0C the control rating of each pitch, from the fastball
+    float mPickoff;          // 0x20 the pickoff rating, 0 to 1
+    float mStamina;          // 0x24 the stamina left, in rating points
+    float mStaminaFraction;  // 0x28 the same as a fraction of the stamina rating
+    float mMoundVisitBoost;  // 0x2C what a mound visit adds to the fraction
+    int mWarmUpPitches;     // 0x30 pitches thrown to warm up, less those cooled off since
+    int mBullpenPitches;    // 0x34 every pitch thrown in the bullpen
+    int mInt38;             // 0x38 counts up in AdvanceCounter38; each one is worth five warm-up
+                            //      pitches
+    int mEntryInning;       // 0x3C the inning the pitcher came in; -1 before
+    int mEntryLead;         // 0x40 the runs their team was ahead by when they started the play
+    unsigned int mIsPitching : 1;   // 0x44 SetPitching's flag
+    unsigned int mFlag44_1 : 1;     //      the mound visit boost is new
+    unsigned int mFlag44_2 : 1;     //      warm enough whatever the counts say
     unsigned int mBits44_3 : 29;    //      unknown: not read by matched code
-    int mInt48;             // 0x48 unknown use: Reset stores Unk80253100(0xF)
-    int mInt4C;             // 0x4C unknown use: Reset stores Unk80253100(0xFF)
+    int mRole;              // 0x48 the pitcher's job in the bullpen, a starter when they have none
+    int mRoleOrNone;        // 0x4C the same, 0xFF when they have none
     int mInt50;             // 0x50 unknown use: 0 after Reset
 };
 
-// Restores pitching counters from the roster's current game state.
-extern "C" void fn_802531FC(cPlayerPitcher* pitcher);
+
 
 class cRunnerWatch;
+
+// What let a runner move up: the fielder's error, the pitcher's wild pitch or the catcher's passed
+// ball.
+enum eMisplay {
+    MISPLAY_NONE,
+    MISPLAY_ERROR,
+    MISPLAY_WILD_PITCH,
+    MISPLAY_PASSED_BALL
+};
 
 // One runner a player watches: the batter-runner or a runner on base, and the base it is
 // running to.
@@ -600,8 +839,7 @@ struct cWatchedRunner {
     // Returns mState (0x8024FD38).
     int Unk8024FD38(int arg);
 
-    // Unknown (0x8024FE4C).
-    void Unk8024FE4C(int arg);
+    void ChargeMisplay(int misplay);
 
     cRunnerWatch* mWatch;   // 0x00 the watch it belongs to
     int mState;             // 0x04 0 none, 1 watched, 2 reached mBaseReached
@@ -626,7 +864,7 @@ public:
     // Clears the watch; its argument is unused (0x8024FC74).
     void Unk8024FC74(int unused);
 
-    // Calls Unk8024FE4C(mActive) on the first record in state 2 (reached), then clears the
+    // Calls ChargeMisplay(mActive) on the first record in state 2 (reached), then clears the
     // watch (0x8024FC94).
     void Unk8024FC94();
 
@@ -643,7 +881,7 @@ public:
     void Unk8024FAE0(int active);
 
     cPlayer* mPlayer;               // 0x00 the player watching
-    int mActive;                    // 0x04 0 after Reset
+    int mActive;                    // 0x04 the misplay it is for, one of eMisplay; 0 when off
     cWatchedRunner mRunners[4];     // 0x08 slots 9 to 12
 };
 
@@ -675,11 +913,11 @@ public:
     void SetUnk9C(int value);
     void NotifyFieldingEvent();
 
-    float mFloat5C;         // 0x5C unknown use: 0 after Reset
-    float mFloat60;         // 0x60 unknown use: 0 after Reset
+    float mThrowAccuracy;   // 0x5C the player's fielding ratings, 0 to 1
+    float mThrowStrength;   // 0x60
     float mFloat64;         // 0x64 unknown use: 0 after Reset
-    float mFloat68;         // 0x68 unknown use: 0 after Reset
-    float mFloat6C;         // 0x6C unknown use: 0 after Reset
+    float mFielding;        // 0x68
+    float mRange;           // 0x6C
     int mInt70;             // 0x70 unknown use: 0 after Reset
     float mFloat74;         // 0x74 unknown use: 0 after Reset
     int mInt78;             // 0x78 unknown use: 0 after Reset
@@ -696,13 +934,31 @@ public:
     cPlayer* mOwner;        // 0xA4 the player it belongs to
 };
 
-// A part of the player at +0x580. In progress: only the player it belongs to is known.
-class cPlayerPart580 {
+// A part of the player at +0x580: tells the game's listeners what to credit the player with in the
+// statistics.
+class cPlayerStatistics {
 public:
-    cPlayerPart580(cPlayer* player) : mPlayer(player) {}
-    virtual ~cPlayerPart580() {}
+    cPlayerStatistics(cPlayer* player) : mPlayer(player) {}
+    virtual ~cPlayerStatistics() {}
+
+    void CreditFieldingChance();
+    void CreditPutOut(cPlayer* runner);
+    void CreditAssist(cPlayer* runner, cPlayer* fielder);
+    void ChargeError(cPlayer* runner);
+    void ChargeWildPitch(cPlayer* runner);
+    void ChargePassedBall(cPlayer* runner);
 
     cPlayer* mPlayer;       // 0x00 the player it belongs to
+};
+
+// The columns of a pitcher's row that describe one of their pitches, and the pitch's place there.
+struct cPitchColumns {
+    int mType; // -1 for the fastball, which has none
+    int mControl;
+    int mMovement;
+    int mVelocity;
+    int mDescription;
+    int mIndex;
 };
 
 // The player's ratings as the game reads them, with the rating modifiers applied. The names are
@@ -715,6 +971,13 @@ public:
     // signature animation set's id).
     int Get(int attribute);
     float GetNormalized(int attribute);
+    // The same for a pitching rating, and for a batting rating against a left- or right-handed
+    // pitcher.
+    int GetPitcherRating(int attribute);
+    float GetPitcherNormalized(int attribute);
+    int GetBatterRating(int attribute, int hand);
+    float GetBatterNormalized(int attribute, int hand);
+    int FindPitch(const int* index, const int* type, cPitchColumns* pitch);
     char* CopyRosterName(int part, char* output);
     float GetBatterRecordFloat(int category);
     float GetPitcherRecordFloat(int category);
@@ -778,7 +1041,7 @@ public:
     int Unk80255028();
 
     int GetNextBase(bool fromSlot);
-    int IsStateOneOrTwo();
+    int IsDoneRunning();
     int IsBatterAnimationAtHome();
     int CanTrackBase();
     bool Unk80254B60();
@@ -799,6 +1062,20 @@ public:
     // The base the player's slot stands for (RunnerSlotToBase). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
     int Unk8035E318();
+    // Whether the runner is making for a base past the one their slot stands for.
+    bool IsPastSlotBase() {
+        int base = mInt30;
+        return base > Unk8035E318();
+    }
+
+    // Makes base the one the runner goes for, unless a runner ahead has it; update passes the
+    // change on when it is a new base.
+    void SetTargetBase(int base, int update);
+
+    bool HasScored() { return mInt44 == 1; }
+    bool IsOut() { return mInt44 == 2; }
+    void SetFlag04_1(int value) { mFlag04_1 = value; }
+    void SetFlag04_3(int value) { mFlag04_3 = value; }
 
     cPlayer* mPlayer;       // 0x00 the player it belongs to
     unsigned int mFlag04_0 : 1;     // 0x04 unknown use: 0 after Reset
@@ -821,7 +1098,7 @@ public:
     int mTargetBase;        // 0x38 the base the runner watch passes to Watch; -1 after Reset
     int mInt3C;             // 0x3C unknown use: -1 after Reset
     int mInt40;             // 0x40 unknown use: -1 after Reset
-    int mInt44;             // 0x44 unknown use: 0 after Reset
+    int mInt44;             // 0x44 1 when the runner has scored, 2 when they are out
     float mFloat48;         // 0x48 unknown use: 0 after Reset
     float mFloat4C;         // 0x4C unknown use: 1 after Reset
     cBlownCallTunables* mTunables50; // 0x50 blown-call settings looked up on Reset
@@ -830,7 +1107,6 @@ public:
 extern "C" {
 void fn_80249B40(cPlayer* player, cSceneObject* referenceObject, float duration,
                  int flag1, int flag2);
-void fn_80255314(cPlayerPart58C* movement, int base, int update);
 void fn_802553BC(cPlayerPart58C* movement, bool active);
 void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
 }
@@ -900,6 +1176,9 @@ public:
     char mPayload[0xEC];    // 0x18 the goal; its class depends on the action kind
     cGoalMovement mMovement; // 0x104 the movement request the goal drives
     char mPad294[0xA8];     // 0x294 layout unknown
+
+    // The movement goal of a kind-10 action; 0 for any other kind.
+    cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
 };
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
@@ -1194,13 +1473,21 @@ public:
     cPlayer* mPlayer;       // 0xA0 the player it belongs to
 };
 
+// What a fielder has to react to, worked out from the ball as it leaves the bat.
+struct cBallReaction {
+    int mSlowBall;    // 0x0 the ball is slow
+    int mFastBall;    // 0x4 the ball is fast
+    int mPassingBall; // 0x8 the ball's path passes within 20 feet of the fielder
+    int mAlternate;   // 0xC use the alternate delays
+};
+
 // A player on the field, of any role: the batter, the fielders, the pitcher and the runners
 // all build on it. In progress: the layout is read from the constructor (0x8023CB50); Init
 // (0x8023CD70) also writes +0xB64..+0xB7B, which are not declared yet.
 class cPlayer : public cPlayerActor,
                 public cPlayerPitcher,
                 public cPlayerRunnerWatch,
-                public cPlayerPart580,
+                public cPlayerStatistics,
                 public cPlayerRatings,
                 public cPlayerPart58C,
                 public cLibNodeUser,
@@ -1361,6 +1648,10 @@ public:
     float BlendTuningValues(float low, float high, int selector);
     float BlendControlTuningValues(int cpuSelector, int userSelector, float low, float high);
     float GetTuningBlend(int selector);
+    int GetDifficulty();
+    int GetUserDifficulty();
+    float GetUserAssistTime();
+    float GetCPUFielderThrowPower();
     int HasController();
     int HasNoController();
     void TracePlayerEvent(const char*, int);
@@ -1482,8 +1773,22 @@ public:
     COORD3 GetVec320() const { return mVec320; }
     int GetThrowRatingBand(float rating);
     float GetRatingBandValue(int band, int selector);
-    bool Unk8024E194(int);
-    bool Unk8024E1B8(int);
+    int RollReactionBand(int band);
+    int GetReactionBand(float percent);
+    float RollReactionDelay(const cBallReaction* reaction);
+    bool RollCatchTip(int catchKind);
+    bool RollCleanCatch(int catchKind);
+    int GetFieldingBand(float fielding);
+    bool Unk8024E468();
+    bool RollBobble();
+    bool RollDrop();
+    bool RollPickoff();
+    int GetPickoffBand(float pickoff);
+    // Whether a dive at target makes sense, given the player's heading and the square of the
+    // distance to go. Any of the three may be left out.
+    bool CanDive(int byUser, const COORD3* target, const float* heading,
+                 const float* distanceSquared);
+    bool RollDive();
     // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
     // player itself.
     void Unk8024D178(cPlayer* player);
@@ -1492,6 +1797,12 @@ public:
     // Normalizes a heading in radians before storing it on the primary animation node.
     void Unk80244858(float angle);
     void Unk8023ECD4(int index, COORD3* point);
+    // Whether the player breaks the bat when they hit, by their own cheat or the debug menu's.
+    int HasBreakBatCheat() const {
+        if (lbl_80620378)
+            return 1;
+        return mBreakBatCheat;
+    }
     // The hand the player throws with: 0 right, 1 left. Catchers always throw right-handed.
     int GetThrowHand() { return mSlot == 1 ? 0 : mAppearance.mThrows; }
 

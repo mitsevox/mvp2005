@@ -1,6 +1,8 @@
 // Builds the lists of scripts to play one after another.
 #include "scriptrequest.h"
 
+#include "common/clamp.h"
+
 #include <stdio.h>
 #include <string.h>
 

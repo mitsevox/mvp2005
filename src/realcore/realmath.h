@@ -69,6 +69,9 @@ extern const MATRIX4 kIdentityMatrix;
 // The zero vector (all three 0).
 extern const COORD3 gZeroCoord3;
 
+// The zero 2-component vector.
+extern const COORD2 gZeroCoord2;
+
 // Vector arithmetic on COORD3. The names are ours; every use is inlined, so the binary keeps none.
 inline COORD3 Add(const COORD3& a, const COORD3& b) {
     COORD3 r;
@@ -134,6 +137,11 @@ inline COORD3 Normalize(const COORD3& v) {
     if (length != 0.0f)
         return Divide(v, length);
     return gZeroCoord3;
+}
+
+// The value, held between 0 and 1.
+inline float ClampToUnit(float value) {
+    return value > 1.0f ? 1.0f : value < 0.0f ? 0.0f : value;
 }
 
 // The value a fraction of the way from start to end.

@@ -4,7 +4,7 @@
 #include "scriptpresentation.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
-#include "common/animation/animclientpool.h"
+#include "gc/exception/gameloop.h"
 
 // The controls read while a script plays.
 enum {
@@ -31,8 +31,8 @@ cScriptInput::cScriptInput(cScene* scene) : cAnimClient(0)
 // send the manager to argue, which skips them too.
 void cScriptInput::ClientSlot5()
 {
-    bool allowed = !mScene->mReplay->IsActive() && !lbl_8061B8C0->IsPaused() &&
-                   lbl_8061B8C0->GetUnk20() != 1;
+    bool allowed = !mScene->mReplay->IsActive() && !gFirstGameLoop->IsPaused() &&
+                   gFirstGameLoop->GetExitCode() != 1;
     int playing = mScene->GetLayerPlayback(cScene::kMainLayer)->GetPlaybackActive();
     if (allowed && playing) {
         bool skip = IsSkipRequested();
@@ -58,7 +58,7 @@ bool cScriptInput::IsSkipRequested()
     bool skip = false;
     int fielding = mScene->GetControllerSlot(4);
     int batting = mScene->GetControllerSlot(3);
-    if (lbl_806192E0->mSetup->mGameOptions->mAutoSkipScripts == 1 &&
+    if (lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts == 1 &&
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime != -1.0f) {
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime -= 1.0f;
         skip = mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime < 0.0f;
@@ -109,8 +109,8 @@ ScriptSide cScriptInput::GetManagerRequest()
 void cScriptInput::SkipScripts()
 {
     if (fn_801A6DB8(mScene)->mSplitScreen) {
-        cScene* first = (cScene*)lbl_8061B8C0->GetScene(0);
-        cScene* second = (cScene*)lbl_8061B8C0->GetScene(1);
+        cScene* first = gFirstGameLoop->GetScene(0);
+        cScene* second = gFirstGameLoop->GetScene(1);
         if (first)
             SkipPlayback(first->GetLayerPlayback(cScene::kMainLayer));
         if (second)

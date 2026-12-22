@@ -11,8 +11,6 @@
 extern const char* lbl_8061BD80;
 extern const char* lbl_8061BD84;
 
-extern "C" int fn_80097190(cSceneTeam* team, int relativeIndex);
-extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
 // Builds the action that makes an umpire turn to a point and give a signal.
 extern "C" cPlayerAction* fn_801B9438(cPlayer* umpire, int signal, COORD3 facing);
 
@@ -31,10 +29,10 @@ cTunables* cAssignOnDeckBatter::Create()
 void cAssignOnDeckBatter::Begin(cScriptCommandContext* context, int, float, float, float)
 {
     cScene* scene = context->mScene;
-    cSceneRoster* roster = scene->mUnk6F8->mRoster;
-    int side = roster->GetBattingSide();
-    cSceneTeam* team = &roster->mTeams[side];
-    cPlayer* batter = scene->GetPlayerByID(side, fn_80097300(team, fn_80097190(team, 1)));
+    cInGameState* game = scene->mUnk6F8->mRoster;
+    int side = game->GetBattingSide();
+    cInGameTeam* team = &game->mTeams[side];
+    cPlayer* batter = scene->GetPlayerByID(side, team->GetBatter(team->GetUpcomingBatter(1)));
     context->mScene->mUnk700->mBenchAI->AssignOnDeckBatter(batter);
 }
 
