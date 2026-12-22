@@ -10,9 +10,6 @@
 // Loads the clubs and players of the disc again.
 extern "C" void fn_8007295C(cDatabaseTableManager* manager);
 
-// Sets the word at 0x31C of the popup before the next message is shown in it.
-extern "C" void fn_80134D68(cFEPopup* popup);
-
 // Has the computer set the rosters of an organization.
 extern "C" void fn_8055EAFC(unsigned int organization);
 
@@ -75,7 +72,7 @@ void cFERosterManage::OnResetAnswer(int choice, cFEMenuScreen* owner) {
     case 1:
         fn_8007295C(lbl_8061930C);
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-        fn_80134D68(popup);
+        popup->SkipSound();
         popup->Set(owner, OnResetClosed, MayNotLeave, 14178, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
         popup->Open();
         break;

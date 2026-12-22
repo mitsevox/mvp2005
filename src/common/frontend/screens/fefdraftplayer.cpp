@@ -18,12 +18,6 @@ extern "C" int fn_800A18E4(cSeason* season, int player);
 // Undoes the choice of a mode when the screens of a new season are left.
 extern "C" void fn_800E4B70(void);
 
-// A popup that cannot be left without an answer.
-extern "C" bool fn_8013484C(void);
-
-// Nothing has to be done once a popup is closed.
-extern "C" void fn_80134854(int choice, cFEMenuScreen* owner);
-
 // Remembers the position that was looked at.
 void cFEFDraftPlayer::OnExited() {
     int position = mPositionList->GetIndex();
@@ -273,7 +267,8 @@ void cFEFDraftPlayer::DraftPlayer(int player) {
             textId = 1001;
             break;
         }
-        mPopup->Set(this, fn_80134854, fn_8013484C, textId, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
+        mPopup->Set(this, cFEPopup::IgnoreAnswer, cFEPopup::MayAlwaysStay, textId, 1, -1, 1, 9950,
+                    0, 0, 0, 0, 0);
         mPopup->Open();
     }
 }

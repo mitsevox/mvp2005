@@ -9,9 +9,6 @@
 // Releases a player from the team.
 extern "C" void fn_80079564(cDatabaseTableManager* manager, unsigned int player, int);
 
-// A popup that cannot be left without an answer.
-extern "C" bool fn_8013484C(void);
-
 extern const int gInterestTexts[];
 
 // Has no state of its own.
@@ -108,7 +105,7 @@ void cFEFPlayerContract::GoBack() {
 // input until it is closed.
 void cFEFPlayerContract::ReleasePlayer() {
     fn_80079564(lbl_8061930C, mUnk138, 0);
-    mPopup->Set(this, Unk80476C24, fn_8013484C, 7260, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
+    mPopup->Set(this, Unk80476C24, cFEPopup::MayAlwaysStay, 7260, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
     Unk804766FC();
     Unk80476258();
     Unk80476584();
