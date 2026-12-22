@@ -593,6 +593,13 @@ public:
     int mBase; // 0x8 the base thrown to
 };
 
+// A fielder calls off a throw.
+class cCancelThrowEvent : public cGameEvent {
+public:
+    cCancelThrowEvent() : cGameEvent(PLAYEREVENT_CANCEL_THROW) {}
+    virtual ~cCancelThrowEvent() {}
+};
+
 // A runner breaks for the next base.
 class cStealAttemptEvent : public cGameEvent {
 public:

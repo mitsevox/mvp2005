@@ -61,6 +61,10 @@ public:
     void AssignOption(AssignmentOption* option);
     void AssignWaits();
     void Unk801FB084();
+    void StartOptions();
+
+    float GetScheduledTime() { return mScheduledTime; }
+    void SetScheduledTime(float time) { mScheduledTime = time; }
 
     float mScheduledTime;  // 0x04 time updated when the option list is built
 };
@@ -82,6 +86,7 @@ public:
     int FindStealBase();
     int FindLeadingRunnerBase(int* occupied);
     int ChooseMode3Action();
+    void ChooseCatch(int, int again);
 };
 
 // Where a fielder goes for a job at a base. The name is ours. In progress: the last three members'
@@ -280,8 +285,6 @@ public:
     bool HasBothLivePlayFlags();
     void SetTrackedFielderValue(int value);
     void SetAlternateFielderValue(int value);
-    void Unk801F5E18();
-    void Unk801F5EF0();
     void Unk801F683C(cPlayer* player);
     void Unk801F67E0();
     COORD3 GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job, int team, int context);
@@ -383,6 +386,58 @@ protected:
     int Unk80229E50(int slot, int, int otherSlot, int option);
     void UpdateTask31(int slot, FielderTaskRecord* record);
     void UpdateTask39(int slot, FielderTaskRecord* record);
+    bool SwitchToPitcher(cBallActor*, cPlayer* fielder);
+    int ChaseLooseBall(int slot);
+    bool IsFreeToCover(int slot, int base);
+    void SelectFielderCatchPoint(int slot);
+    bool CanCatchForHomeOut(cPlayer** selected);
+    int FindNearestBase(const COORD3* point, float* distance);
+    int ChooseCutoffBase();
+    void UpdateRunnerWatches();
+    void FinishRunnerWatches();
+    bool ShouldCancelThrow(cPlayer* fielder, FielderTask* task);
+    void AdjustCatchPoint(cPlayer* fielder);
+    void CoverBaseLeftForBall(int slot, const COORD3* point, float);
+    void HaveFielderCoverFor(int slot, int base, int leavingSlot, const COORD3*);
+    void QueueTask27(const COORD3* point, float first, float second, int taskMode, int taskOption);
+    void QueueTask29(int taskMode, int taskOption);
+    bool ShouldFirstBasemanCover(int base);
+    void QueueTask32();
+    void QueueCancelThrowTask(int kind);
+    int QueueRelayTask(int slot);
+    bool QueueTask18(int base);
+    bool IsFreeToHelp(int slot);
+    void QueueTask20(int base, cPlayer* thrower);
+    void QueueTask13(float time, int first, int second, int third, int fourth);
+    void QueueTask15();
+    void QueueTask24(int base, cPlayer* runner, int turn);
+    void QueueTask26(cPlayer* runner);
+    void QueueTask37(float time);
+    void QueueTask39(const COORD3* point);
+    void UpdateTask2(int slot, FielderTaskRecord* record);
+    void UpdateTask12(int slot, FielderTaskRecord* record);
+    void UpdateTask13(int slot, FielderTaskRecord*);
+    void UpdateTask6(int slot, FielderTaskRecord* record);
+    void UpdateTask35(int slot, FielderTaskRecord*);
+    void UpdateTask36(int slot, FielderTaskRecord*);
+    void UpdateTask14(int slot, FielderTaskRecord* record);
+    bool CanRunnerBeatThrowHome();
+    void UpdateTask23(int slot, FielderTaskRecord* record);
+    void UpdateTask33(int slot, FielderTaskRecord* record);
+    void UpdateTask37(int slot, FielderTaskRecord* record);
+    void UpdateTask24(int slot, FielderTaskRecord* record);
+    void UpdateTask25(int slot, FielderTaskRecord* record);
+    bool IsBallAttended();
+    void UpdateTask9(int slot, FielderTaskRecord* record);
+    void UpdateTask10(int slot, FielderTaskRecord* record);
+    void UpdateTask11(int slot, FielderTaskRecord* record);
+    void UpdateTask30(int slot, FielderTaskRecord* record);
+    void CoverTargetBase(int slot, FielderTask* task);
+    bool FindSpotOffBaseLines(int slot, COORD3* spot);
+    int ChooseNextUserFielder(int slot);
+    void QueueTask46(int base, cPlayer* runner);
+    void QueueTask47(cPlayer* runner);
+    void QueueTask48(int base, cPlayer* thrower);
 
     friend class cFielderAI;
 

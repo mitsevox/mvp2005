@@ -5,6 +5,63 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 
+extern "C" int fn_80205688(FieldingPredictor* predictor);
+extern "C" void fn_80205A5C(FieldingPredictor* predictor, int mode);
+extern "C" void fn_80205FA8(FieldingPredictor* predictor, int mode);
+
+// Finds somebody to cover the base of a fielder who goes for the batted ball, when a runner may
+// come to it.
+void cLivePlayAI::CoverBaseLeftForBall(int slot, const COORD3* point, float)
+{
+    if (mSituation.mUnk0 != 1)
+        return;
+    int base = mSituation.mBaseAssignments90.FindLastAssignedBase(slot);
+    if (base == -1 || mSituation.mBaseAssignmentsA4.GetSlot(base) != -1)
+        return;
+    int unk = Unk801EA458();
+    bool needed = false;
+    if (HasRunnerForBaseTest(3, base, 0) == 1
+        || (unk == 1 && HasRunnerForBaseTest(6, base, 0) == 1))
+        needed = true;
+    if (needed == 1) {
+        int cover = 0;
+        if (base == BASE_FIRST) {
+            if (!unk) {
+                const float near = 600.0f * 600.0f;
+                float distance = GroundLengthSquared(*point);
+                if (distance < near
+                    && mSituation.mBaseAssignments90.FindLastAssignedBase(INFIELD_SECONDBASE) == -1)
+                    cover = INFIELD_SECONDBASE;
+            }
+        } else if (base == BASE_SECOND) {
+            if (slot == INFIELD_SECONDBASE)
+                cover = INFIELD_SHORTSTOP;
+            else
+                cover = INFIELD_SECONDBASE;
+        } else if (base == BASE_THIRD) {
+            cover = INFIELD_SHORTSTOP;
+        }
+        HaveFielderCoverFor(cover, base, slot, point);
+    }
+}
+
+// Has a fielder cover a base in place of the one who leaves it, unless they are on the ball.
+void cLivePlayAI::HaveFielderCoverFor(int slot, int base, int leavingSlot, const COORD3*)
+{
+    int secondary = mFielderAI->mSecondaryFielderCount > 0 ? mFielderAI->GetSecondaryFielderSlot(0)
+                                                           : -1;
+    int primary = mFielderAI->mPrimaryFielderCount > 0 ? mFielderAI->GetPrimaryFielderSlot(0) : -1;
+    if (mSituation.mSelectedFielderSlot != slot && secondary != slot && primary != slot) {
+        SelectTaskFielder(slot);
+        ClearBothBaseAssignments(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearSelectedTasks(1, 1);
+        mSituation.mBaseAssignments90.Clear(base);
+        mSituation.mBaseAssignmentsA4.SetSlot(base, leavingSlot);
+        QueueBaseCoverTask(base, 1);
+    }
+}
+
 // Invalidates the time and slot values before starting a new fielding prediction.
 void FielderPositionRecord::Reset()
 {
@@ -287,4 +344,43 @@ bool cLivePlayData::IsSceneOptionMode2()
 // Called when a throw's length can't be worked out. The game does nothing here.
 void cLivePlayData::Unk80205684()
 {
+}
+
+// Chooses the runner whose fly ball or force the fielders play for. It is chosen once an update
+// unless again is set.
+void FieldingPredictor::ChooseCatch(int, int again)
+{
+    if (mSituation.mCatchCandidates.mUnkC4.GetUpdate() == mUnk3A6C && !again)
+        return;
+    mSituation.mCatchCandidates.mUnkC4.SetUpdate(mUnk3A6C);
+    mSituation.mCatchCandidates.mUnkC0 = again;
+    if (mSituation.mCatchCandidates.GetNextFielderSlot() != -1) {
+        if (again == 1)
+            mSituation.mCatchCandidates.mCurrent++;
+        return;
+    }
+    mSituation.mCatchCandidates.ClearUnk20();
+    mSituation.mCatchCandidates.ResetSelection();
+    mSituation.mUnk68 = fn_80205688(this);
+    switch (GetOutCount()) {
+    case 0:
+        EvaluateNoOutsPlay(mSituation.mUnk68);
+        break;
+    case 1:
+        fn_80205A5C(this, mSituation.mUnk68);
+        break;
+    case 2:
+        fn_80205FA8(this, mSituation.mUnk68);
+        break;
+    default:
+        mSituation.mCatchCandidates.mUnkB4 = 1;
+        break;
+    }
+    for (int i = 0; i < mSituation.mCatchCandidates.mCount; i++) {
+        if (mSituation.mCatchCandidates.mEntries[i].mUnk4 == 2) {
+            SavedRunnerRecord* saved = mSituation.mRunnerSelection.GetSavedRunner(
+                mSituation.mCatchCandidates.mEntries[i].mFielder->mSlot);
+            mSituation.mCatchCandidates.mEntries[i].mCatchPoint = saved->mPoint;
+        }
+    }
 }

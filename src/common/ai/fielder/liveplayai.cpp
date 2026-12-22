@@ -22,7 +22,6 @@
 
 extern "C" void fn_801EB200(cLivePlayAI* ai, cFielderCommandSet* commands);
 extern "C" void fn_801EBEE8(cLivePlayAI* ai, cFielderCommandSet* commands);
-extern "C" int fn_801EC5F8(cLivePlayAI* ai, int slot);
 extern "C" void fn_801EDEF4(cLivePlayAI* ai, int base, int option);
 extern "C" void fn_801F0194(cLivePlayAI* fielder, int slot, int option);
 extern "C" float fn_801F2668(cLivePlayAI* fielder, cPlayer** player, COORD3* position, int option);
@@ -32,7 +31,21 @@ extern "C" void fn_801F803C(FieldingAssignmentOptions* options, int slot);
 extern "C" void fn_801F83F0(FieldingAssignmentOptions* options, int index);
 extern "C" void fn_801F8530(FieldingAssignmentOptions* options, int index);
 extern "C" void fn_801F86B0(FieldingAssignmentOptions* options, int slot);
-extern "C" void fn_801F8D34(FieldingAssignmentOptions* options);
+extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
+extern "C" int fn_801F1DB4(cLivePlayAI* ai, const COORD3& point, int option);
+extern "C" void fn_801EF59C(cLivePlayAI* ai, int option);
+extern "C" void fn_802296D0(cLivePlayAI* ai, int option);
+extern "C" float fn_8024796C(cPlayer* player, float distance, int, int, int, int,
+                              const float* heading, const float* speed, int);
+extern "C" float fn_80191068(cBallActor* ball, const COORD3& point, COORD3* nearest, float start,
+                             float end, float* distance);
+extern "C" bool fn_801F4580(cLivePlayAI* ai, cPlayer* runner, int base);
+int CompareAssignmentOptions(const void* left, const void* right);
+extern "C" void fn_801F8E50(FieldingAssignmentOptions* options);
+extern "C" void fn_801F91AC(FieldingAssignmentOptions* options);
+extern "C" void fn_801F9478(FieldingAssignmentOptions* options);
+extern "C" AssignmentOption* fn_801FA250(FieldingAssignmentOptions* options);
+extern "C" void fn_801FA73C(FieldingAssignmentOptions* options, AssignmentOption* option);
 extern "C" void fn_80201864(cLivePlayAI* ai);
 extern "C" void fn_80202A24(cLivePlayAI* ai);
 extern "C" void fn_80202FF0(cLivePlayAI* ai);
@@ -47,16 +60,18 @@ extern "C" CoverageJobSpot fn_8020FF00(cLivePlayAI* ai, cBallActor* ball, cPlaye
                                        cPlayer* player, int job, int team,
                                        const COORD3& position, int context, int);
 extern "C" void fn_802126B8(cLivePlayAI* ai, int option);
-extern "C" void fn_8021354C(cLivePlayAI* ai, int mode, int option);
 extern "C" void fn_80214040(cLivePlayAI* fielder);
 extern "C" void fn_80219328(cLivePlayAI* fielder);
 extern "C" void fn_802195D4(cLivePlayAI* ai, int base);
 extern "C" void fn_802197A0(cLivePlayAI* ai, int base);
-extern "C" bool fn_80219B8C(cLivePlayAI* fielder, int base);
 extern "C" void fn_8021B6EC(cLivePlayAI* ai, int mode, int option);
-extern "C" void fn_8021BA44(cLivePlayAI* ai);
 extern "C" void fn_8021C4E0(cLivePlayAI* ai);
-extern "C" void fn_8021CE28(cLivePlayAI* ai, float time);
+
+// The heading of the way from one point to another.
+static inline float HeadingTo(const COORD3& from, const COORD3& to)
+{
+    return atan2f(to.x - from.x, to.z - from.z);
+}
 
 // What the fielders do in each play, and the options that go with it.
 extern void (cLivePlayAI::*gPlayCoverage[70])();
@@ -180,16 +195,16 @@ int cLivePlayAI::GetSelectedFielderSlot()
 // Updates the runner checks and enables the live-play flag for this transition.
 void cLivePlayAI::UpdateRunnerChecksForTransition()
 {
-    Unk801F5E18();
-    Unk801F5EF0();
+    UpdateRunnerWatches();
+    FinishRunnerWatches();
     mSituation.mUnk14 = 1;
 }
 
 // Updates the runner checks on the manager's player event.
 void cLivePlayAI::UpdateRunnerChecks()
 {
-    Unk801F5E18();
-    Unk801F5EF0();
+    UpdateRunnerWatches();
+    FinishRunnerWatches();
 }
 
 // The check also passes for three outs when no live-play transition is active.
@@ -232,10 +247,33 @@ int cLivePlayAI::UpdateLivePlay(cFielderCommandSet* commands)
     return 1;
 }
 
+// Hands the user's control from a middle infielder to the pitcher, when the pitcher is the fielder
+// given. Returns whether it changed.
+bool cLivePlayAI::SwitchToPitcher(cBallActor*, cPlayer* fielder)
+{
+    if (IsUserFielding() && fielder->mInt460 == INFIELD_PITCHER
+        && (mSituation.mSelectedFielderSlot == INFIELD_SECONDBASE
+            || mSituation.mSelectedFielderSlot == INFIELD_SHORTSTOP)) {
+        SelectTaskFielder(mSituation.mSelectedFielderSlot);
+        ClearSelectedTasks(0, 0);
+        QueueTask41();
+        mFielderAI->ClearSecondaryFielderSlots();
+        mFielderAI->ClearPrimaryFielderSlots();
+        mFielderAI->AddSecondaryFielderSlot(INFIELD_PITCHER);
+        mSituation.mSelectedFielderSlot = INFIELD_PITCHER;
+        SelectTaskFielder(INFIELD_PITCHER);
+        ClearSelectedTasks(0, 0);
+        fn_802296D0(this, 0);
+        SetAssistTime(0.4f);
+        return true;
+    }
+    return false;
+}
+
 // Sends a fielder after a loose ball.
 void cLivePlayAI::Unk801EA36C(cBallActor*, cPlayer* fielder)
 {
-    fn_801EC5F8(this, fielder->mInt460);
+    ChaseLooseBall(fielder->mInt460);
 }
 
 // Has somebody else go after the ball once a fielder who was on it is hurt.
@@ -266,6 +304,17 @@ bool cLivePlayAI::Unk801EA458()
     if (set == true && IsUserFielding() == 1 && mPredictions.mUnk8 == 1)
         set = false;
     return set;
+}
+
+// How long a fielder would take to run to the spot where the ball is expected, turning first.
+float cLivePlayAI::EstimateFielderTravelTime(cPlayer* fielder)
+{
+    COORD3 from = Flatten(fielder->GetPosition());
+    float heading = HeadingTo(from, mPredictions.mUnk52C);
+    float distance = Sqrt(FlatDistanceSquared(from, mPredictions.mUnk52C));
+    distance = distance >= 0.0f ? distance : 0.0f;
+    float speed = fielder->GetFastRunSpeed();
+    return fn_8024796C(fielder, distance, 0, 3, 10, 1, &heading, &speed, 0);
 }
 
 // Finds the fielder nearest a point who is not one of the players given, or 0.
@@ -523,6 +572,68 @@ void cLivePlayAI::CoverPlay(int play)
         mScene->mUnk700->mPitcherAI->ClearUnk18();
 }
 
+// Sends somebody after a ball that is loose. Slot is the fielder who lost it, or -1 for the one
+// nearest to it. Returns the slot of the fielder who goes.
+int cLivePlayAI::ChaseLooseBall(int slot)
+{
+    cBallActor* ball = mBall;
+    float left = ball->Unk8018A214();
+    SetScheduledTime(left + mScene->GetFrameTime());
+    if (IsUserFielding() == 1 && !IsSceneOptionMode2())
+        return fn_801EC944(this, slot);
+    if (slot == -1)
+        slot = fn_801F1DB4(this, Flatten(ball->mPosition), 0);
+    if (ball->mAttachedPlayer) {
+        int holder = ball->mAttachedPlayer->mInt460;
+        if (holder != slot) {
+            SelectTaskFielder(slot);
+            ClearBothBaseAssignments(slot);
+            ClearTrackedFielderSlot(slot);
+            ClearSelectedTasks(1, 1);
+            QueueTask41();
+        }
+        ClearBothBaseAssignments(holder);
+        ClearTrackedFielderSlot(holder);
+        RefreshFielderAssignments(holder, 0);
+        mSituation.mSelectedFielderSlot = holder;
+        return holder;
+    }
+    mSituation.mUnk5FC.Clear();
+    ResetPositions();
+    bool near = mSituation.mUnk0 == 1 && GetBallDistanceFromHome() < 1680.0f * 1680.0f;
+    mSituation.mUnk0 = 2;
+    mPredictions.mUnk0 = 0;
+    mPredictions.mUnk4 = 0;
+    mSituation.mUnk3C = 1;
+    mSituation.mUnk2C = 0;
+    mSituation.mUnk50 = 0;
+    fn_80206B08(this);
+    fn_80207B00(this);
+    fn_80208C84(this, near, 0);
+    mPredictions.mPositions[slot].mUnk54 = 0.0f;
+    int next = -1;
+    for (int i = 0; i <= 8; i++) {
+        int candidate = mPredictions.mUnk448[i].mSlot;
+        if (!FirstTaskUsesSelectedCatchPoint(candidate)) {
+            next = candidate;
+            break;
+        }
+    }
+    if (next != slot) {
+        SelectTaskFielder(slot);
+        ClearSelectedTasks(0, 0);
+        QueueTask41();
+    }
+    ClearBothBaseAssignments(next);
+    ClearTrackedFielderSlot(next);
+    SelectTaskFielder(next);
+    ClearSelectedTasks(1, 1);
+    fn_80201864(this);
+    AssignBaseCovers(0);
+    fn_801EF59C(this, 1);
+    return next;
+}
+
 // With no holder, a ball in state 3 can use the pending throw target.
 cPlayer* cLivePlayAI::GetBallHolderOrThrowTarget(cBallActor* ball)
 {
@@ -558,6 +669,32 @@ bool cLivePlayAI::ClearBothBaseAssignments(int slot)
     return cleared;
 }
 
+// Whether a fielder can cover a base. One with no tasks can. One who is on the ball cannot, and a
+// task that comes first rules it out unless it is to go to that base.
+bool cLivePlayAI::IsFreeToCover(int slot, int base)
+{
+    FielderTaskList& tasks = GetTasks(slot)->mList;
+    if (tasks.mCount > 0) {
+        if (mFielderAI->HasActivePrimaryFielderSlot(slot) == 1
+            || mFielderAI->HasActiveSecondaryFielderSlot(slot) == 1)
+            return false;
+        FielderTask* task = 0;
+        int i;
+        for (i = 0; i < tasks.mCount; i++) {
+            task = &tasks.mTasks[i];
+            if (task->IsSkippedInBallTaskSearch() != 1)
+                break;
+        }
+        if (i < tasks.mCount
+            && ((!task->HasPriorityAssignment() && task->mUnk4 != 31)
+                || (task->mCode == 16 && task->mTargetBase == base)))
+            return true;
+    } else {
+        return true;
+    }
+    return false;
+}
+
 // Releases the last base assigned to the fielder and reports whether an assignment existed.
 bool cLivePlayAI::ClearFielderBaseAssignment(int slot)
 {
@@ -570,6 +707,30 @@ bool cLivePlayAI::ClearFielderBaseAssignment(int slot)
     return cleared;
 }
 
+// Notes when and where the fielder the user now controls meets the ball. When somebody has the ball
+// it is where that player stands.
+void cLivePlayAI::SelectFielderCatchPoint(int slot)
+{
+    cBallActor* ball = GetBall();
+    if (ball->mAttachedPlayer) {
+        mSituation.mUnk78 = 0.0f;
+        mSituation.mUnk7C = ball->mAttachedPlayer->mPosition;
+    } else {
+        fn_80206B08(this);
+        fn_80208060(this);
+        fn_80207B00(this);
+        fn_8020883C(this);
+        fn_80208C84(this, 0, 0);
+        if (mPredictions.mPositions[slot].mUnk0 == 1) {
+            mSituation.mUnk78 = mPredictions.mPositions[slot].mUnk18;
+            mSituation.mUnk7C = mPredictions.mPositions[slot].mUnk8;
+        } else {
+            mSituation.mUnk78 = mPredictions.mPositions[slot].mUnk44;
+            mSituation.mUnk7C = mPredictions.mPositions[slot].mUnk38;
+        }
+    }
+}
+
 // The first queued task can select the shared catch point for this fielder.
 bool cLivePlayAI::FirstTaskUsesSelectedCatchPoint(int slot)
 {
@@ -577,6 +738,45 @@ bool cLivePlayAI::FirstTaskUsesSelectedCatchPoint(int slot)
     FielderTaskRecord* record = records + slot;
     if (record->mList.mCount != 0 && record->mList.mTasks[0].mUseSelectedCatchPoint == 1)
         return true;
+    return false;
+}
+
+// Whether the runner bound for home has to wait for a fly ball that will be in the air long
+// enough. Gives that runner in selected.
+bool cLivePlayAI::CanCatchForHomeOut(cPlayer** selected)
+{
+    BaseTaskRecord2C& record = mSituation.mRunnerSelection.mRunners[BASE_HOME];
+    if (record.mPlayer) {
+        if (record.mPlayer == mSituation.mCatchCandidates.GetFielder())
+            return false;
+        if (mScene->mBackend->mGame.mState->GetOuts() <= 1) {
+            if (mSituation.mCatchCandidates.GetUnk20() == 1)
+                return false;
+            if (mSituation.mRunnerSelection.mSavedRunners[BASE_HOME].mUnk1C) {
+                cPlayer* runner = mSituation.mCatchCandidates.GetFielder();
+                if (runner) {
+                    cPlayerPart58C* base = runner;
+                    if (base->GetForceBase(0) == -1)
+                        return false;
+                    if (runner->mSlot != kSlotBatter && base->mTagUpBase == -1)
+                        return false;
+                    if (mSituation.mCatchCandidates.GetFielder()->mSlot != kSlotBatter
+                        || record.mPlayer->mInt3C != 2) {
+                        const float usual = 0.6f;
+                        const float slow = 0.9f;
+                        cPlayer* holder = mScene->mBall->mAttachedPlayer;
+                        float needed = usual;
+                        if (Unk8026DC5C(holder, 0) == 1)
+                            needed = slow;
+                        if (mSituation.mCatchCandidates.GetUnk8() >= needed) {
+                            *selected = record.mPlayer;
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
     return false;
 }
 
@@ -665,12 +865,12 @@ void cLivePlayAI::Unk801F174C(int state)
     ClearTrackedFielderSlot(INFIELD_PITCHER);
     ClearSelectedTasks(0, 1);
     if (state == 1) {
-        fn_8021BA44(this);
+        QueueTask15();
         mSituation.mUnk0 = 7;
     } else {
-        fn_8021CE28(this, 3.0f);
+        QueueTask37(3.0f);
         fn_8021B6EC(this, 2, 1);
-        fn_8021BA44(this);
+        QueueTask15();
         mSituation.mUnk0 = 5;
     }
 }
@@ -708,6 +908,23 @@ bool cLivePlayAI::IsOneFielderBusyAtMost()
 // Runs after the fielders' tasks have been updated. The game does nothing here.
 void cLivePlayAI::Unk801F1CA0()
 {
+}
+
+// The base nearest a point, and how far it is, in inches.
+int cLivePlayAI::FindNearestBase(const COORD3* point, float* distance)
+{
+    int nearest = -1;
+    float best = 0.0f;
+    for (FieldBase base = BASE_FIRST; base <= BASE_HOME; ++base) {
+        float squared = FlatLengthSquared(Subtract(*point, kBasePositions[base]));
+        if (nearest == -1 || squared < best) {
+            best = squared;
+            nearest = base;
+        }
+    }
+    if (distance)
+        *distance = Sqrt(best);
+    return nearest;
 }
 
 // Estimates when a fielder can control the ball and reports the corresponding field position.
@@ -790,6 +1007,92 @@ void cLivePlayAI::SetAlternateFielderValue(int value)
     mSituation.mTracked.mAlternateValue = value;
 }
 
+// Chooses the base a cutoff man throws to, or -1 when the play needs none: while the ball is nearer
+// to home plate than second base is, or on its way to somebody. A runner from third who can be put
+// out at home comes first. A runner from second, and then one from first, draws the throw to their
+// next base if they can be put out there, and else to the base after it. With no runners it is
+// second base.
+int cLivePlayAI::ChooseCutoffBase()
+{
+    if (mScene->mUnk700->mRunnerAI->mUnkC != 0)
+        return -1;
+    if ((unsigned int)mScene->mUnk700->mUmpireAI->GetPlayEndCode() <= 2)
+        return -1;
+    cBallActor* ball = mScene->mBall;
+    COORD3 spot = gZeroCoord3;
+    if (!GetLiveBallCatchPoint(&spot)) {
+        if (mSituation.mUnk3C == 0)
+            spot = ball->Unk8018959C(ball->Unk8018A214());
+        else
+            spot = ball->mPosition;
+    }
+    float ballDistance = FlatLengthSquared(Subtract(spot, GetBasePosition(BASE_HOME)));
+    float secondDistance = FlatLengthSquared(
+        Subtract(GetBasePosition(BASE_SECOND), GetBasePosition(BASE_HOME)));
+    if (ballDistance < secondDistance || ball->mUnk374)
+        return -1;
+    cPlayer* first = 0;
+    cPlayer* second = 0;
+    cPlayer* third = 0;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    cPlayer** players = mScene->mPlayers;
+    cPlayer* runnerFirst = players[kSlotRunnerFirst];
+    cPlayer* runnerSecond = players[kSlotRunnerSecond];
+    cPlayer* runnerThird = players[kSlotRunnerThird];
+    if (runnerFirst) {
+        if (runnerFirst->mTargetBase == BASE_FIRST)
+            first = runnerFirst;
+        else if (runnerFirst->mTargetBase == BASE_SECOND)
+            second = runnerFirst;
+        else if (runnerFirst->mTargetBase == BASE_THIRD)
+            third = runnerFirst;
+    }
+    if (runnerSecond) {
+        if (runnerSecond->mTargetBase == BASE_SECOND)
+            second = runnerSecond;
+        else if (runnerSecond->mTargetBase == BASE_THIRD)
+            third = runnerSecond;
+    }
+    if (runnerThird) {
+        if (runnerThird->mTargetBase == BASE_THIRD)
+            third = runnerThird;
+    }
+    if (batter) {
+        if (batter->mTargetBase == BASE_FIRST)
+            first = batter;
+        else if (batter->mTargetBase == BASE_SECOND)
+            second = batter;
+        else if (batter->mTargetBase == BASE_THIRD)
+            third = batter;
+    }
+    if (mPredictions.mUnk5CC > 1.0f && ball && ball->mPoseState == 3 && ball->mUnk38C == 1) {
+        int tracked = GetTrackedFielderValue(GetTrackedFielderSlot());
+        if (tracked != -1)
+            return tracked;
+    }
+    int base = -1;
+    if (third && fn_801F4580(this, third, BASE_HOME))
+        base = BASE_HOME;
+    if (base == -1 && second) {
+        if (fn_801F4580(this, second, BASE_THIRD))
+            base = BASE_THIRD;
+        else
+            base = BASE_HOME;
+    }
+    if (base == -1 && first) {
+        if (fn_801F4580(this, first, BASE_SECOND))
+            base = BASE_SECOND;
+        else
+            base = BASE_THIRD;
+    }
+    if (base == -1) {
+        base = BASE_SECOND;
+        if (second)
+            base = BASE_HOME;
+    }
+    return base;
+}
+
 // Finds the point nearest to another on the line between two bases. Returns the square of how far
 // away it is.
 float cLivePlayAI::FindNearestBaseLinePoint(int base, int nextBase, const COORD3* point,
@@ -847,6 +1150,47 @@ bool cLivePlayAI::IsTaskCategory17Through22(int category)
     return false;
 }
 
+// Has every fielder's runner watch follow the runners. They count as stopped while the player with
+// the ball is within 95 feet of the mound.
+void cLivePlayAI::UpdateRunnerWatches()
+{
+    bool stopped = false;
+    cPlayer* holder = mBall->mAttachedPlayer;
+    if (holder) {
+        float distance = FlatDistanceSquared(holder->mPosition, kMoundPosition);
+        stopped = distance < 1140.0f * 1140.0f;
+    }
+    for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
+         it.GetPosition() != cPositionIterator::END; ++it) {
+        cPlayer* fielder = GetDefender(it.GetPosition());
+        if (fielder)
+            fielder->cRunnerWatch::Unk8024FBEC(stopped);
+    }
+}
+
+// Charges the misplays the fielders' runner watches have seen, once no runner is forced.
+void cLivePlayAI::FinishRunnerWatches()
+{
+    bool forced = false;
+    int slot = kSlotBatter;
+    do {
+        cPlayer* runner = mScene->GetPlayer(slot);
+        if (runner && runner->GetForceBase(0) != -1) {
+            forced = true;
+            break;
+        }
+        slot++;
+    } while (slot <= kSlotRunnerThird);
+    if (!forced) {
+        for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
+             it.GetPosition() != cPositionIterator::END; ++it) {
+            cPlayer* fielder = GetDefender(it.GetPosition());
+            if (fielder)
+                fielder->cRunnerWatch::Unk8024FC94();
+        }
+    }
+}
+
 // Tells each fielder's runner watch that a runner is gone.
 void cLivePlayAI::NotifyRunnerWatches(int reason)
 {
@@ -872,10 +1216,70 @@ bool IsCatchDue(cPlayer* player)
     return false;
 }
 
+// Whether an infielder should call off a throw. With a throw of kind 5 they do when a runner is on
+// the way home, or none is on the way to the base they throw to. In animation 33 they do when the
+// runner they play for cannot be chased and some other base is nearest to that runner.
+bool cLivePlayAI::ShouldCancelThrow(cPlayer* fielder, FielderTask* task)
+{
+    if (IsTaskCategory17Through22(task->mUnk14) == 1)
+        return false;
+    if (fielder->IsInfieldSlot()) {
+        if (task->mUnk20 == 5 && HasRunnerForBaseTest(2, BASE_HOME, 0) == 1)
+            return true;
+        if (task->mUnk20 == 5 && !HasRunnerForBaseTest(2, task->mTargetBase, 0))
+            return true;
+        if (IsAnimationCode33(fielder, 0) == 1
+            && !MatchesRunnerTest(4, mSituation.mCatchCandidates.GetFielder())
+            && mSituation.mCatchCandidates.GetFielder()->GetNearestBase(0) != task->mTargetBase)
+            return true;
+    }
+    return false;
+}
+
 // Empties the last list of the situation.
 void cLivePlayAI::Unk801F67E0()
 {
     mSituation.mUnk5FC.Clear();
+}
+
+// Checks a fielder's catch once, when the ball will fly as far as the point they are to catch it
+// at. If it passes more than a foot and a half from that point, they catch it where it comes
+// closest instead.
+void cLivePlayAI::AdjustCatchPoint(cPlayer* fielder)
+{
+    cBallActor* ball = mBall;
+    if (fielder == 0)
+        return;
+    FielderTask& task = GetTasks(fielder->mInt460)->mList.mTasks[0];
+    if (task.mUnkC4 == 1)
+        return;
+    float passTime = 0.0f;
+    float distance = 0.0f;
+    float left = ball->Unk8018A214();
+    float start = 0.0f;
+    float end = left;
+    COORD3 now = ball->mPosition;
+    COORD3 then = ball->Unk8018959C(left);
+    float moved = FlatDistanceSquared(now, then);
+    float away = FlatDistanceSquared(now, task.mUnk44);
+    if (moved < away)
+        return;
+    COORD3 nearest = gZeroCoord3;
+    passTime = fn_80191068(ball, task.mUnk44, &nearest, start, end, &distance);
+    task.mUnkC4 = 1;
+    const float reach = 18.0f;
+    if (distance > reach && !IsAnimationCode20To27(fielder, 0)) {
+        if (task.mUnk24 == 8) {
+            float off = FlatDistanceSquared(nearest, task.mUnk44);
+            const float near = 12.0f * 12.0f;
+            if (off > near)
+                task.mUnk24 = 1;
+        }
+        task.mUnk44 = nearest;
+        task.mUnkC8 |= 0x20;
+    }
+    task.mUnk84 = passTime + mScene->GetFrameTime();
+    mSituation.SelectFielder(fielder->mInt460, task.mUnk84, task.mUnk44);
 }
 
 // Counts down the time the user has to move their fielder. When it runs out, the game moves the
@@ -954,6 +1358,28 @@ void FieldingAssignmentOptions::EnableOptions(int mask)
         mSituation.mUnk28 = 1;
 }
 
+// Gives each fielder a place in the play from the options collected for it, the best ones first,
+// and notes when the ball comes down.
+void FieldingAssignmentOptions::StartOptions()
+{
+    int count = mSituation.mOptions.mCount;
+    if (mSituation.mUnk18 == 1)
+        mSituation.mUnk3C = 1;
+    fn_801F8E50(this);
+    if (count > 1)
+        qsort(mSituation.mOptions.mOptions, count, sizeof(AssignmentOption),
+              CompareAssignmentOptions);
+    Unk801FB084();
+    fn_801F91AC(this);
+    fn_801F9478(this);
+    AssignmentOption* option = fn_801FA250(this);
+    AssignOption(option);
+    fn_801FA73C(this, option);
+    AssignWaits();
+    float left = mScene->mBall->Unk8018A214();
+    SetScheduledTime(left + mScene->GetFrameTime());
+}
+
 // Clears the active flag after working through the options.
 void FieldingAssignmentOptions::Disable()
 {
@@ -1017,10 +1443,10 @@ void cLivePlayAI::DefaultPlayCoverage()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 8);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
-    fn_80219B8C(this, 0);
+    QueueTask18(0);
 
     SelectTaskFielder(INFIELD_CATCHER);
     AssignSelectedFielderToBase(3);
@@ -1035,16 +1461,16 @@ void cLivePlayAI::DefaultPlayCoverage()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 1);
+    QueueTask18(1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1100,7 +1526,7 @@ void cLivePlayAI::CoverLeftFieldSingleBasesEmpty()
     fn_801F803C(this, 5);
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -1121,10 +1547,10 @@ void cLivePlayAI::CoverLeftFieldSingleBasesEmpty()
     CoverBaseOrFallback(1, -1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -1141,7 +1567,7 @@ void cLivePlayAI::CoverLeftFieldSingleFirst()
     fn_801F803C(this, 5);
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -1163,10 +1589,10 @@ void cLivePlayAI::CoverLeftFieldSingleFirst()
     CoverBaseOrFallback(1, 1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(1, 1);
@@ -1183,7 +1609,7 @@ void cLivePlayAI::CoverLeftFieldSingleSecondOrLoaded()
     fn_801F803C(this, 5);
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -1205,10 +1631,10 @@ void cLivePlayAI::CoverLeftFieldSingleSecondOrLoaded()
     CoverBaseOrFallback(2, -1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -1224,7 +1650,7 @@ void cLivePlayAI::CoverLeftFieldSingleSecondAndThird()
     fn_801F803C(this, 5);
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -1246,10 +1672,10 @@ void cLivePlayAI::CoverLeftFieldSingleSecondAndThird()
     CoverBaseOrFallback(3, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(1, 1);
@@ -1265,7 +1691,7 @@ void cLivePlayAI::CoverLeftFieldFoulSingle()
     fn_801F86B0(this, 4);
     fn_801F86B0(this, 1);
     fn_801F86B0(this, 6);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -1308,7 +1734,7 @@ void cLivePlayAI::CoverCenterFieldSingleBasesEmpty()
     fn_801F803C(this, 6);
     fn_801F803C(this, 8);
     fn_801F803C(this, 4);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -1329,13 +1755,13 @@ void cLivePlayAI::CoverCenterFieldSingleBasesEmpty()
     fn_80214040(this);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1351,7 +1777,7 @@ void cLivePlayAI::CoverCenterFieldSingleFirst()
     fn_801F803C(this, 6);
     fn_801F803C(this, 8);
     fn_801F803C(this, 4);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -1373,13 +1799,13 @@ void cLivePlayAI::CoverCenterFieldSingleFirst()
     CoverBaseOrFallback(2, 1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1395,7 +1821,7 @@ void cLivePlayAI::CoverCenterFieldSingleFirstAndThird()
     fn_801F803C(this, 6);
     fn_801F803C(this, 8);
     fn_801F803C(this, 4);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -1417,13 +1843,13 @@ void cLivePlayAI::CoverCenterFieldSingleFirstAndThird()
     CoverBaseOrFallback(2, 1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1438,7 +1864,7 @@ void cLivePlayAI::CoverCenterFieldSingleSecondOrLoaded()
     fn_801F803C(this, 7);
     fn_801F803C(this, 6);
     fn_801F803C(this, 8);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -1460,13 +1886,13 @@ void cLivePlayAI::CoverCenterFieldSingleSecondOrLoaded()
     CoverBaseOrFallback(3, 1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1480,7 +1906,7 @@ void cLivePlayAI::CoverRightFieldSingleBasesEmpty()
     fn_801F803C(this, 3);
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -1504,10 +1930,10 @@ void cLivePlayAI::CoverRightFieldSingleBasesEmpty()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1521,7 +1947,7 @@ void cLivePlayAI::CoverRightFieldSingleFirst()
     fn_801F803C(this, 3);
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -1546,10 +1972,10 @@ void cLivePlayAI::CoverRightFieldSingleFirst()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1563,7 +1989,7 @@ void cLivePlayAI::CoverRightFieldSingleSecondOrLoaded()
     fn_801F803C(this, 3);
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -1588,10 +2014,10 @@ void cLivePlayAI::CoverRightFieldSingleSecondOrLoaded()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1605,7 +2031,7 @@ void cLivePlayAI::CoverRightFieldSingleThird()
     fn_801F803C(this, 3);
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -1630,10 +2056,10 @@ void cLivePlayAI::CoverRightFieldSingleThird()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1647,7 +2073,7 @@ void cLivePlayAI::CoverRightFieldSingleFirstAndThird()
     fn_801F803C(this, 3);
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueAlternateBaseTask(0, 2, 3);
@@ -1671,10 +2097,10 @@ void cLivePlayAI::CoverRightFieldSingleFirstAndThird()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1688,7 +2114,7 @@ void cLivePlayAI::CoverRightFieldSingleBasesLoaded()
     fn_801F803C(this, 3);
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueAlternateBaseTask(0, 2, 3);
@@ -1712,10 +2138,10 @@ void cLivePlayAI::CoverRightFieldSingleBasesLoaded()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -1728,7 +2154,7 @@ void cLivePlayAI::CoverRightFieldFoulSingle()
     fn_801F86B0(this, 2);
     fn_801F86B0(this, 1);
     fn_801F86B0(this, 8);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -1767,7 +2193,7 @@ void cLivePlayAI::CoverLeftFieldDoubleBasesEmpty()
     fn_801F803C(this, 5);
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -1786,13 +2212,13 @@ void cLivePlayAI::CoverLeftFieldDoubleBasesEmpty()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 1);
+    QueueTask18(1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -1808,7 +2234,7 @@ void cLivePlayAI::CoverLeftFieldDoubleFirst()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 4);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -1827,13 +2253,13 @@ void cLivePlayAI::CoverLeftFieldDoubleFirst()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 3);
+    QueueTask18(3);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -1850,7 +2276,7 @@ void cLivePlayAI::CoverLeftFieldDoubleSecond()
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
     fn_801F803C(this, 4);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -1869,13 +2295,13 @@ void cLivePlayAI::CoverLeftFieldDoubleSecond()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -1893,7 +2319,7 @@ void cLivePlayAI::CoverLeftFieldDoubleThird()
     fn_801F803C(this, 0);
     fn_801F803C(this, 3);
     fn_801F803C(this, 4);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -1911,13 +2337,13 @@ void cLivePlayAI::CoverLeftFieldDoubleThird()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -1935,7 +2361,7 @@ void cLivePlayAI::CoverLeftFieldDoubleSecondAndThird()
     fn_801F803C(this, 0);
     fn_801F803C(this, 3);
     fn_801F803C(this, 4);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -1954,13 +2380,13 @@ void cLivePlayAI::CoverLeftFieldDoubleSecondAndThird()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -1977,7 +2403,7 @@ void cLivePlayAI::CoverLeftFieldDoubleWithRunners()
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
     fn_801F803C(this, 3);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -1996,13 +2422,13 @@ void cLivePlayAI::CoverLeftFieldDoubleWithRunners()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -2017,7 +2443,7 @@ void cLivePlayAI::CoverLeftFieldLineDoubleBasesEmpty()
     fn_801F803C(this, 4);
     fn_801F803C(this, 5);
     fn_801F803C(this, 6);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -2036,13 +2462,13 @@ void cLivePlayAI::CoverLeftFieldLineDoubleBasesEmpty()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 1);
+    QueueTask18(1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -2057,7 +2483,7 @@ void cLivePlayAI::CoverLeftFieldLineDoubleWithRunners()
     fn_801F803C(this, 4);
     fn_801F803C(this, 5);
     fn_801F803C(this, 6);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -2076,13 +2502,13 @@ void cLivePlayAI::CoverLeftFieldLineDoubleWithRunners()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -2097,7 +2523,7 @@ void cLivePlayAI::CoverLeftFieldFoulDouble()
     EnableOptions(1);
     fn_801F86B0(this, 4);
     fn_801F86B0(this, 6);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2139,7 +2565,7 @@ void cLivePlayAI::CoverRightFieldDoubleBasesEmpty()
     fn_801F803C(this, 3);
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -2152,7 +2578,7 @@ void cLivePlayAI::CoverRightFieldDoubleBasesEmpty()
     AssignSelectedFielderToBase(0);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2164,10 +2590,10 @@ void cLivePlayAI::CoverRightFieldDoubleBasesEmpty()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2180,7 +2606,7 @@ void cLivePlayAI::CoverRightFieldDoubleWithRunners()
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
     fn_801F803C(this, 2);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -2193,7 +2619,7 @@ void cLivePlayAI::CoverRightFieldDoubleWithRunners()
     AssignSelectedFielderToBase(0);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 3);
+    QueueTask18(3);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2205,10 +2631,10 @@ void cLivePlayAI::CoverRightFieldDoubleWithRunners()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2221,7 +2647,7 @@ void cLivePlayAI::CoverRightFieldLineDoubleBasesEmpty()
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
     fn_801F803C(this, 2);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -2234,7 +2660,7 @@ void cLivePlayAI::CoverRightFieldLineDoubleBasesEmpty()
     AssignSelectedFielderToBase(0);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 1);
+    QueueTask18(1);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2246,10 +2672,10 @@ void cLivePlayAI::CoverRightFieldLineDoubleBasesEmpty()
     QueueLeftFieldBackup(3, 3);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2262,7 +2688,7 @@ void cLivePlayAI::CoverRightFieldLineDoubleWithRunners()
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
     fn_801F803C(this, 2);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -2275,7 +2701,7 @@ void cLivePlayAI::CoverRightFieldLineDoubleWithRunners()
     AssignSelectedFielderToFirstBase(3);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 3);
+    QueueTask18(3);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2287,10 +2713,10 @@ void cLivePlayAI::CoverRightFieldLineDoubleWithRunners()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2302,7 +2728,7 @@ void cLivePlayAI::CoverRightFieldFoulDouble()
     EnableOptions(1);
     fn_801F86B0(this, 2);
     fn_801F86B0(this, 8);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2346,7 +2772,7 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleBasesEmpty()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2364,13 +2790,13 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleBasesEmpty()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 1);
+    QueueTask18(1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(1, 1);
@@ -2387,7 +2813,7 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleFirst()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2405,13 +2831,13 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleFirst()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(1, 1);
@@ -2428,7 +2854,7 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleSecond()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -2447,13 +2873,13 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleSecond()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 1);
+    QueueTask18(1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(1, 1);
@@ -2470,7 +2896,7 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleThird()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueAlternateBaseTask(3, 2, 3);
@@ -2488,13 +2914,13 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleThird()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(1, 1);
@@ -2511,7 +2937,7 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleSecondAndThird()
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
     fn_801F803C(this, 3);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -2530,13 +2956,13 @@ void cLivePlayAI::CoverLeftFieldFlyDoubleSecondAndThird()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(2, 2);
@@ -2554,7 +2980,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleBasesEmpty()
     fn_801F803C(this, 2);
     fn_801F803C(this, 0);
     fn_801F803C(this, 5);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2566,7 +2992,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleBasesEmpty()
     AssignSelectedFielderToBase(0);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2578,10 +3004,10 @@ void cLivePlayAI::CoverRightFieldFlyDoubleBasesEmpty()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2595,7 +3021,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleFirst()
     fn_801F803C(this, 7);
     fn_801F803C(this, 2);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2607,7 +3033,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleFirst()
     AssignSelectedFielderToBase(0);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2619,10 +3045,10 @@ void cLivePlayAI::CoverRightFieldFlyDoubleFirst()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2636,7 +3062,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleSecond()
     fn_801F803C(this, 7);
     fn_801F803C(this, 2);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -2649,7 +3075,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleSecond()
     AssignSelectedFielderToBase(0);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2661,10 +3087,10 @@ void cLivePlayAI::CoverRightFieldFlyDoubleSecond()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2678,7 +3104,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleThird()
     fn_801F803C(this, 7);
     fn_801F803C(this, 2);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2690,7 +3116,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleThird()
     AssignSelectedFielderToFirstBase(3);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 2);
+    QueueTask18(2);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2702,10 +3128,10 @@ void cLivePlayAI::CoverRightFieldFlyDoubleThird()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2719,7 +3145,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleFirstAndThird()
     fn_801F803C(this, 7);
     fn_801F803C(this, 2);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -2732,7 +3158,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleFirstAndThird()
     AssignSelectedFielderToFirstBase(3);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 3);
+    QueueTask18(3);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2744,10 +3170,10 @@ void cLivePlayAI::CoverRightFieldFlyDoubleFirstAndThird()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2761,7 +3187,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleSecondAndThird()
     fn_801F803C(this, 7);
     fn_801F803C(this, 2);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -2774,7 +3200,7 @@ void cLivePlayAI::CoverRightFieldFlyDoubleSecondAndThird()
     AssignSelectedFielderToFirstBase(3);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 3);
+    QueueTask18(3);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -2786,10 +3212,10 @@ void cLivePlayAI::CoverRightFieldFlyDoubleSecondAndThird()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2803,7 +3229,7 @@ void cLivePlayAI::CoverLeftFieldPopFlyBasesEmpty()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2824,10 +3250,10 @@ void cLivePlayAI::CoverLeftFieldPopFlyBasesEmpty()
     QueueWatchTask(-1.0f, 1, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(1, 1);
@@ -2844,7 +3270,7 @@ void cLivePlayAI::CoverLeftFieldPopFlyThird()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -2863,13 +3289,13 @@ void cLivePlayAI::CoverLeftFieldPopFlyThird()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(1, 1);
@@ -2886,7 +3312,7 @@ void cLivePlayAI::CoverLeftFieldPopFly()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -2905,13 +3331,13 @@ void cLivePlayAI::CoverLeftFieldPopFly()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     QueueOutfieldBackup(1, 1);
@@ -2929,7 +3355,7 @@ void cLivePlayAI::CoverCenterFieldPopFly()
     fn_801F803C(this, 6);
     fn_801F803C(this, 8);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2950,13 +3376,13 @@ void cLivePlayAI::CoverCenterFieldPopFly()
     Unk802138AC(480.0f, 3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -2971,7 +3397,7 @@ void cLivePlayAI::CoverCenterFieldPopFlyAlternate()
     fn_801F803C(this, 6);
     fn_801F803C(this, 8);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -2992,13 +3418,13 @@ void cLivePlayAI::CoverCenterFieldPopFlyAlternate()
     Unk802138AC(480.0f, 3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -3012,7 +3438,7 @@ void cLivePlayAI::CoverRightFieldPopFlyBasesEmpty()
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -3036,10 +3462,10 @@ void cLivePlayAI::CoverRightFieldPopFlyBasesEmpty()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -3053,7 +3479,7 @@ void cLivePlayAI::CoverRightFieldPopFly()
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 3);
@@ -3078,10 +3504,10 @@ void cLivePlayAI::CoverRightFieldPopFly()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -3095,7 +3521,7 @@ void cLivePlayAI::CoverRightFieldPopFlyThird()
     fn_801F803C(this, 8);
     fn_801F803C(this, 7);
     fn_801F803C(this, 0);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(1.2f, 2, 2);
@@ -3108,7 +3534,7 @@ void cLivePlayAI::CoverRightFieldPopFlyThird()
     AssignSelectedFielderToBase(0);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80219B8C(this, 3);
+    QueueTask18(3);
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
@@ -3120,10 +3546,10 @@ void cLivePlayAI::CoverRightFieldPopFlyThird()
     QueueOutfieldBackup(2, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -3137,7 +3563,7 @@ void cLivePlayAI::CoverOverWallLeft()
     fn_801F803C(this, 6);
     fn_801F803C(this, 7);
     fn_801F803C(this, 3);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -3155,13 +3581,13 @@ void cLivePlayAI::CoverOverWallLeft()
     QueueWatchTask(-1.0f, 1, 2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80219B8C(this, 1);
+    QueueTask18(1);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
     fn_8021B6EC(this, 2, 2);
@@ -3179,7 +3605,7 @@ void cLivePlayAI::CoverOverWallRight()
     fn_801F803C(this, 7);
     fn_801F803C(this, 2);
     fn_801F803C(this, 5);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -3204,10 +3630,10 @@ void cLivePlayAI::CoverOverWallRight()
     QueueWatchTask(-1.0f, 1, 2);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
-    fn_8021354C(this, 3, 4);
+    QueueTask29(3, 4);
 
     Disable();
 }
@@ -3221,7 +3647,7 @@ void cLivePlayAI::SacrificeBuntFirstCoverage()
     fn_801F803C(this, 1);
     fn_801F803C(this, 2);
     fn_801F803C(this, 4);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -3261,7 +3687,7 @@ void cLivePlayAI::SacrificeBuntSecondPlayFirstCoverage()
     fn_801F803C(this, 0);
     fn_801F803C(this, 4);
     fn_801F803C(this, 1);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueAlternateBaseTask(3, 2, 2);
@@ -3301,7 +3727,7 @@ void cLivePlayAI::SacrificeBuntSecondPlayThirdCoverage()
     fn_801F803C(this, 0);
     fn_801F803C(this, 1);
     fn_801F8530(this, 2);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueAlternateBaseTask(3, 2, 2);
@@ -3342,7 +3768,7 @@ void cLivePlayAI::SacrificeBuntThirdCoverage()
     fn_801F803C(this, 4);
     fn_801F83F0(this, 1);
     fn_801F8530(this, 2);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -3728,7 +4154,7 @@ void cLivePlayAI::WildPitchCoverage()
 {
     Begin();
     fn_801F803C(this, 1);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueAlternateBaseTask(3, 3, 3);
@@ -3800,7 +4226,7 @@ void cLivePlayAI::LooseDroppedStrikeCoverage()
 {
     Begin();
     fn_801F803C(this, 1);
-    fn_801F8D34(this);
+    StartOptions();
 
     SelectTaskFielder(INFIELD_PITCHER);
     QueueWatchTask(-1.0f, 1, 2);
@@ -3837,7 +4263,7 @@ void cLivePlayAI::ResetAssignmentOptions()
 {
     Begin();
     fn_801F803C(this, 5);
-    fn_801F8D34(this);
+    StartOptions();
 }
 
 // Drops the cached ball and all nine player pointers while rebuilding the defense.
