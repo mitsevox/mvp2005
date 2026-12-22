@@ -6,6 +6,9 @@
 #include "common/ai/general/basedirections.h"
 #include "unk/calendar.h"
 
+// The square of a distance that is given in feet, to compare with a squared distance in inches.
+#define FEET_SQUARED(feet) (((feet) * 12.0f) * ((feet) * 12.0f))
+
 // Dates in 2005. Trades end on the fourth, July 31, which is also the date of a new game. No code reads
 // the others.
 static const PackedCalendarDate kSeasonDate0(1, 3, 2005);

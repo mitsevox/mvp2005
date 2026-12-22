@@ -1,12 +1,18 @@
 // Technical storage in the provisional object ending before 0x8052A208.
 #include "unk/unk_8043FDB8.h"
 
+#include "common/frontend/happytrack.cpp"
+#include "common/frontend/screens/fecalendarcell.cpp"
+#include "common/frontend/screens/fecalendar.cpp"
 #include "common/frontend/screens/fedraftconf.cpp"
 #include "common/frontend/screens/fedraftorder.cpp"
 #include "common/frontend/screens/fefantasydraft.cpp"
+#include "common/frontend/screens/feautocomplete.cpp"
 #include "common/frontend/screens/felineupbatting.cpp"
+#include "common/frontend/screens/fegamecalendar.cpp"
 #include "common/frontend/screens/fefcontsignmenu.cpp"
 #include "common/frontend/screens/fefrosteroff.cpp"
+#include "common/frontend/screens/feeditdeleteplayer.cpp"
 #include "common/frontend/screens/fedaysgames.cpp"
 #include "common/frontend/screens/felineupdefense.cpp"
 #include "common/frontend/screens/fedepthchart.cpp"
@@ -77,6 +83,7 @@
 #include "common/frontend/screens/fecsassets.cpp"
 #include "common/frontend/screens/fefinances.cpp"
 #include "common/frontend/screens/fesetpricing.cpp"
+#include "common/frontend/screens/fepromocalendar.cpp"
 #include "common/frontend/screens/fecspromotions.cpp"
 #include "common/frontend/screens/feincstate.cpp"
 #include "common/frontend/screens/festaffing.cpp"
@@ -90,6 +97,7 @@
 #include "common/frontend/screens/fefbankrupt.cpp"
 #include "common/frontend/screens/feplayoffs.cpp"
 #include "common/frontend/screens/fetwoteamscreen.cpp"
+#include "common/frontend/screens/feplayergridscreen.cpp"
 #include "common/frontend/screens/fepanelstack.cpp"
 #include "common/frontend/screens/fesmartoptions.cpp"
 #include "common/frontend/screens/fedifficultypanel.cpp"
@@ -101,6 +109,7 @@
 #include "common/frontend/screens/feprofilepanel.cpp"
 #include "common/frontend/screens/festartingpitcher.cpp"
 #include "common/frontend/screens/festartinglineup.cpp"
+#include "common/frontend/screens/fepopupright.cpp"
 #include "common/frontend/screens/feoptions.cpp"
 #include "common/frontend/screens/fevideooptions.cpp"
 #include "common/frontend/screens/femainmenu.cpp"
@@ -122,6 +131,7 @@
 #include "common/frontend/screens/fecredits.cpp"
 #include "common/frontend/screens/fetestscreen.cpp"
 #include "common/frontend/screens/fecreateaplayer.cpp"
+#include "common/frontend/screens/feeditplayer.cpp"
 #include "common/frontend/screens/ferostermanage.cpp"
 #include "common/frontend/screens/fermstatsmenu.cpp"
 #include "common/frontend/screens/feteamdialog.cpp"
@@ -141,6 +151,7 @@
 #include "common/frontend/screens/feleaders.cpp"
 #include "common/frontend/screens/feuserprofpopup.cpp"
 #include "common/frontend/feoptionrow.cpp"
+#include "common/frontend/screens/fetradeconfirm.cpp"
 #include "common/frontend/screens/fegameplayoptions.cpp"
 #include "common/frontend/screens/fetuningoptions.cpp"
 #include "common/frontend/screens/febackimage.cpp"
@@ -149,27 +160,6 @@
 #include "realcore/realmath/random.h"
 
 #include <string.h>
-
-extern DiagnosticSample* lbl_806215DC;
-extern int lbl_806215E0;
-
-// Reuses the same buffer when starting another diagnostics capture.
-void BeginDiagnosticSamples()
-{
-    if (!lbl_806215DC) {
-        lbl_806215DC = new ((cMemHeap*)0x100) DiagnosticSample[1000];
-    }
-    lbl_806215E0 = 0;
-}
-
-// Clears the owned buffer pointer so another capture can allocate it again.
-void ReleaseDiagnosticSamples()
-{
-    if (lbl_806215DC) {
-        delete[] lbl_806215DC;
-        lbl_806215DC = 0;
-    }
-}
 
 // Stores one byte in the first range, using a slot selected by the caller.
 void NativeByteRow::SetFirstByte(int index, unsigned char value)

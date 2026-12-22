@@ -114,6 +114,13 @@ void cFEFPlayerContract::ReleasePlayer() {
     mPlayerInfoBar->SetEnabled(false);
 }
 
+// How far a value is from the end of its step in that table (Unk80476220).
+int cFEFPlayerContract::Unk80476178(int value, bool byFive) {
+    if (byFive)
+        return 4 - value % 5;
+    return 3 - value % 4;
+}
+
 // The text for a value: the table is in steps of five, or of four, from the highest down.
 int cFEFPlayerContract::Unk80476220(int value, bool byFive) {
     return gInterestTexts[Unk80476134(value, byFive)];

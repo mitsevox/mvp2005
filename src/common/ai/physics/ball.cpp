@@ -31,14 +31,15 @@
 #include "unk/scenerender.h"
 #include <math.h>
 
-// The tuning of throws and of the way the ball is turned in the hand, and the name it is found by.
+// The tuning of throws and of the way the ball is turned in the hand.
 extern cBallTunables* gBallTuning;
-extern unsigned int gBallTuningHash;
 // Whether the ball of a replay looks for the samples that the play left.
 extern int gFindsPlaybackSamples;
 // Whether the last hit has come down, and where.
 extern int gHitHasLanded;
-extern COORD3 gHitLandingPoint;
+COORD3 gHitLandingPoint = gZeroCoord3;
+// The name the tuning record is filed under.
+static const unsigned int gBallTuningName = HashString("ball", 0);
 // A throw on its way in the table of throws goes on until the ball stops.
 extern int gThrowRollsToStop;
 extern float gStoppedSpeedSquared;
@@ -174,14 +175,6 @@ extern "C" {
 // The matrix that flattens the world to the ground, as light shines from a point.
 void fn_80305AAC(const COORD3* light, MATRIX4* projection, float ground);
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
-// The umpires rule on a hit that has come down.
-void fn_801BC02C(cUmpireAI* umpireAI, cBallActor* ball);
-// The umpires signal for a hit that has met something: what it met and where.
-void fn_801BC5B4(cUmpireAI* umpireAI, cBallActor* ball, int kind, const COORD3& position);
-// The umpires rule on a ball that has left the field of play.
-void fn_801BC170(cUmpireAI* umpireAI, cBallActor* ball, int ruling, int, int);
-// The umpires give the batter first base for a pitch that hit them.
-void fn_801BD80C(cUmpireAI* umpireAI, cPlayer* batter);
 }
 
 // Marks what happens to the pitch on the pitching meter once it is over.
@@ -283,7 +276,7 @@ cBallActor::~cBallActor()
 // Reloads ball tuning and prepares the flight model for the scene.
 void cBallActor::LoadSceneTuning()
 {
-    gBallTuning = cBallTunables::Find(gBallTuningHash);
+    gBallTuning = cBallTunables::Find(gBallTuningName);
     mFlight->InitSceneFlight();
     mTrailStrength = 0.0f;
 }
@@ -800,7 +793,7 @@ void cBallActor::Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3
         float depth = -mPitchTarget.y;
         mPitchTarget.y = 0.0f;
         depth = CLAMP(depth, 0.0f, 12.0f);
-        AddTo(mPitchTarget, Scale(kMoundToHome, depth));
+        AddTo(mPitchTarget, Scale(kHomeToMound, depth));
     }
     float lob = tanf(12.0f * 0.017453294f);
     const float maxError = 6.0f;
@@ -1593,7 +1586,7 @@ COORD3 cBallActor::GetPlatePoint(const COORD2& zonePoint)
 {
     COORD3 point;
     point.x = -zonePoint.x * mZoneHalfWidth * 0.70710677f;
-    point.y = zonePoint.y * (mZoneHalfHeight * fn_801C17EC(this));
+    point.y = zonePoint.y * (mZoneHalfHeight * GetBatterScale());
     point.z = -point.x;
     AddTo(point, GetBatterZoneCenter());
     AddTo(point, Scale(Normalize(MakeCoords(1.0f, 0.0f, 1.0f)), gBatPlane));
@@ -1772,7 +1765,7 @@ void cBallActor::Advance(int mode, float seconds)
             }
             if (isDown) {
                 if (!mFlagBits.mUnk4A4_2)
-                    fn_801BC02C(mScene->mUnk700->mUmpireAI, this);
+                    mScene->mUnk700->mUmpireAI->OnBallLeftField(this);
                 mFlagBits.mUnk4A4_2 = 1;
             }
         }
@@ -1865,7 +1858,7 @@ void cBallActor::Advance(int mode, float seconds)
     if (!isPractice) {
         if (lastState == BALL_IN_AIR && mPoseState != BALL_IN_AIR) {
             const cBallFlightEntry* event = mFlight->FindNextEvent(mFlightTime - 1.0f / 30.0f);
-            fn_801BC5B4(mScene->mUnk700->mUmpireAI, this, event->mKind, event->mPosition);
+            mScene->mUnk700->mUmpireAI->OnBallHitBallpark(this, event->mKind, event->mPosition);
             RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_COLLIDE, this, 0, 0);
         }
         if (mode == 0)
@@ -1921,7 +1914,8 @@ void cBallActor::CheckIvyDouble()
 #line 3619 "C:/mvp2004/source/common/ai/physics/ball.cpp"
                 if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.15f) {
                     SetModelNoPose(1);
-                    fn_801BC170(mScene->mUnk700->mUmpireAI, this, 1, 1, 0);
+                    mScene->mUnk700->mUmpireAI->CallOverWall(this, PLAY_END_GROUND_RULE_DOUBLE,
+                                                                      1, 0);
                 }
             }
         }
@@ -1964,9 +1958,9 @@ void cBallActor::CheckMiniGameTargets()
                     COORD3 velocity = GetVelocityAfter(0.0f);
                     BounceBall(velocity, middle, normal, spin, mFlight->mConditions, SURFACE_BODY,
                                0);
-                    mScene->mUnk700->OnBallPlayEvent(3, this, 0, 15);
+                    mScene->mUnk700->OnBallPlayEvent(BALL_CONTACT_TARGET, this, 0, 15);
                     Deflect(0, velocity, spin, 0, 0.0f);
-                    mScene->mUnk700->OnBallDeflected(3, this, 0);
+                    mScene->mUnk700->OnBallDeflected(BALL_CONTACT_TARGET, this, 0);
                     mHitTargets[i] = 1;
                     cTargetCollisionEvent event;
                     RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
@@ -1995,9 +1989,9 @@ int cBallActor::TryDeflection(const COORD3& from, const COORD3& to)
         COORD3 spin = gUnitX;
         COORD3 velocity = GetVelocityAfter(0.0f);
         BounceBall(velocity, point, normal, spin, mFlight->mConditions, SURFACE_BASE, 0);
-        mScene->mUnk700->OnBallPlayEvent(1, this, 0, 15);
+        mScene->mUnk700->OnBallPlayEvent(BALL_CONTACT_BASE, this, 0, 15);
         Deflect(0, velocity, spin, &point, time);
-        mScene->mUnk700->OnBallDeflected(1, this, 0);
+        mScene->mUnk700->OnBallDeflected(BALL_CONTACT_BASE, this, 0);
         return 1;
     }
     return 0;
@@ -2063,7 +2057,7 @@ void cBallActor::CheckHitBatter()
                 if (batterAI->mFinishReason == 1) {
                     if (HitBody(batter, &part, 0.0f, 0) && batter->mInt92C == 15) {
                         batter->mInt92C = part;
-                        fn_801BD80C(mScene->mUnk700->mUmpireAI, batter);
+                        mScene->mUnk700->mUmpireAI->CallHitByPitch(batter);
                         RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_HIT_BY_PITCH, 0, 0, 0);
                     }
                 } else {
@@ -2250,14 +2244,14 @@ bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreG
             float flightTime = mFlightTime;
             cAIManager* manager = mScene->mUnk700;
             int action = mAction;
-            manager->OnBallPlayEvent(0, this, person, *part);
+            manager->OnBallPlayEvent(BALL_CONTACT_PLAYER, this, person, *part);
             if (mAction == BALL_HIT) {
                 mFlagBits.mHitSomebody = 1;
                 if (person->mSlot == kSlotBatter)
                     mFlagBits.mHitBatter = 1;
             }
             Deflect(1, MakeCoords(bounced), Scale(gUnitZ, 100.0f), 0, time);
-            manager->OnBallDeflected(0, this, person);
+            manager->OnBallDeflected(BALL_CONTACT_PLAYER, this, person);
             cHitByBallEvent event;
             event.Set(person, v4length(velocity), mAction, *part);
             RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
@@ -3792,4 +3786,13 @@ COORD3 cBallFlight::FindVelocity(const COORD3& from, const COORD3& to, const COO
     return mActor->mScene->mThrowSolver->FindVelocity(mActor, from, to, spin, action, maxTries,
                                                       prediction, speed, lob, timeScale, unk4,
                                                       maxError);
+}
+
+// The strike zone grows and shrinks with the batter by this.
+inline float cBallActor::GetBatterScale()
+{
+    cPlayer* batter = mScene->mPlayers[kSlotBatter];
+    if (batter)
+        return batter->mModelScaleFactor;
+    return 1.0f;
 }

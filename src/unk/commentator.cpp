@@ -2015,12 +2015,12 @@ void Commentator::SaySingleOut(int entry, PlayState* play, PlayOut* out)
             forceOut = &play->mPlayOuts[mEvents[forced].mDetails.mOut.mIndex];
         }
         if (forceOut && forceOut->mFielder && HasLateCall(*forceOut->mFielder)
-            && (forceOut->mKind == OUT_TAGGED || forceOut->mKind == OUT_AT_BASE)) {
+            && (forceOut->mKind == OUT_AT_BASE || forceOut->mKind == OUT_TAGGED)) {
             Speech_safe_called_out_cc();
         } else if (badThrow > -1) {
             PlayOut* last = &play->mPlayOuts[GetOutIndex(entry, play)];
             if (!lbl_80687600->FindInLatestRange(SPEECH_EVENT_throw_bad_for_out_cc)
-                && (last->mKind == OUT_TAGGED || last->mKind == OUT_AT_BASE)) {
+                && (last->mKind == OUT_AT_BASE || last->mKind == OUT_TAGGED)) {
                 Speech_throw_bad_for_out_cc(play->GetPlayerName(mEvents[thrown].mDetails.mThrow.mThrower));
             }
         } else if (play->mHitType == HIT_TYPE_BUNT && thrown > -1
@@ -2062,7 +2062,7 @@ void Commentator::RecapOut(int entry, PlayState* play)
         } else {
             for (int i = 0; i < play->mRunnerCount; i++) {
                 if (play->mRunners[i].mPlayer == out->mRunner
-                    && (out->mKind == OUT_AT_BASE || out->mKind == OUT_CAUGHT_STEALING)
+                    && (out->mKind == OUT_TAGGED || out->mKind == OUT_CAUGHT_STEALING)
                     && ((play->mRunners[i].mBase >= play->mRunners[i].mUnk14 && play->mRunners[i].mUnk14 > -1)
                         || (play->mRunners[i].mPlayer == play->mBatter
                             && play->mRunners[i].mBase
@@ -2641,7 +2641,7 @@ void Commentator::OnSingle(int entry, PlayState* play)
                 bool isForce = false;
                 cPlayer* runner = play->mPlayOuts[play->mOuts - 1].mRunner;
                 int kind = play->mPlayOuts[play->mOuts - 1].mKind;
-                if ((runner->HasNoController() && kind == OUT_AT_BASE) || kind == OUT_TAGGED) {
+                if ((runner->HasNoController() && kind == OUT_TAGGED) || kind == OUT_AT_BASE) {
                     isForce = true;
                 }
                 if (isForce == true && FindPrevious(entry, SITUATION_COLLISION) == -1) {
@@ -3967,7 +3967,7 @@ void Commentator::RecapRundown(int entry, PlayState* play)
     if (runner->mFlag04_2 && !mSaidRundownOut) {
         for (int i = 0; i < play->mOuts; i++) {
             if (play->mPlayOuts[i].mRunner == runner
-                && (play->mPlayOuts[i].mKind == OUT_AT_BASE || play->mPlayOuts[i].mKind == OUT_CAUGHT_STEALING)) {
+                && (play->mPlayOuts[i].mKind == OUT_TAGGED || play->mPlayOuts[i].mKind == OUT_CAUGHT_STEALING)) {
                 Speech_rundown_out_cc();
                 mSaidRundownOut = 1;
                 break;

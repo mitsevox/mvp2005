@@ -80,6 +80,7 @@ public:
     void DraftPlayer(int player);
     void SetLeague(int league);
     static void Unk8045F760(int choice, cFEMenuScreen* owner);
+    static void Unk8045F974(int choice, cFEMenuScreen* owner);
     int IsPlayerInfoShown();
     // The questions of the screen have to be answered.
     static bool MayNotLeave() { return false; }

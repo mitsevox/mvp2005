@@ -45,6 +45,7 @@ public:
     // Lists the leaders in the given statistic.
     void ShowLeaders(int statistic, int value);
     static int GetIndexOfStat(int stat);
+    bool IsStat(int index, int stat);
 
 private:
     int mUnk134;

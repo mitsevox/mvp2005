@@ -45,8 +45,8 @@ cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
 extern int gForceRunnerLeadoffLength;
-extern int gUmpireCall34Pending;
-extern cStolenBaseEvent lbl_8068BEF0;
+extern int gStolenBaseHeld;
+extern cStolenBaseEvent gHeldStolenBase;
 extern const float lbl_805E50AC;
 extern const float lbl_805E50B4;
 extern const float lbl_805E50BC;
@@ -56,8 +56,6 @@ extern const float lbl_805E50C4;
 // How far the runners step off with the pitch, in inches: a runner on second goes further.
 static float sSecondaryLead = 60.0f;
 static float sSecondBaseSecondaryLead = 96.0f;
-
-#define FEET_SQUARED(feet) (((feet) * 12.0f) * ((feet) * 12.0f))
 
 // How far from the base a runner starts each way of coming into it, squared, by move number: 11 to 16
 // are the slides. A runner closer than this is too late for it.
@@ -114,11 +112,6 @@ static inline float GetStealDelayTuning(cTPScene* scene, int cpuSelector, int us
     if (scene)
         return scene->BlendControllerTuningValues(3, cpuSelector, userSelector, low, high);
     return (low + high) * 0.5f;
-}
-
-// The squared length of a vector's ground part (x and z).
-static inline float GroundLengthSquared(const COORD3& v) {
-    return v.x * v.x + v.z * v.z;
 }
 
 // The heading from one point to another along the ground.
@@ -4614,8 +4607,8 @@ void cSteals::FinishSteal(cPlayer* runner, int base, bool safe) {
                 cPlayer* player = mScene->mPlayers[1];
                 if ((player && IsAnimationCode33(player, 0) == true) ||
                     IsAnimationCode34(player, 0) == true) {
-                    lbl_8068BEF0 = event;
-                    gUmpireCall34Pending = 1;
+                    gHeldStolenBase = event;
+                    gStolenBaseHeld = 1;
                 } else {
                     RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                 }

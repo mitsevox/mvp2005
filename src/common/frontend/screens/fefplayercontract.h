@@ -34,6 +34,7 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    static int Unk80476178(int value, bool byFive);
     static int Unk80476220(int value, bool byFive);
 
     void GoBack();

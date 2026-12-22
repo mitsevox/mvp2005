@@ -38,7 +38,7 @@ extern "C" int GetDayNumber(PackedCalendarDate date);
 // January is month 0 and Sunday is day 0 of the week.
 extern "C" int GetDaysInMonth(int month, unsigned short year);
 extern "C" int IsGregorianLeapYear(unsigned short year);
-extern "C" int GregorianWeekday(int month, int day, int year);
+extern "C" int GregorianWeekday(int month, int day, unsigned short year);
 extern "C" int FindNextGregorianWeekday(int ordinalDay, int weekday);
 
 // How old someone born on a day is: on another day, or before the season of 2005 starts.

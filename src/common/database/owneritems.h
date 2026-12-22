@@ -148,7 +148,7 @@ public:
     float GetVisitorStrength(int game);
     int GetAttendance(int game);
     int GetFanInterest(int game);
-    int HasPromotion(int game);
+    bool HasPromotion(int game);
     Promotion* GetPromotion(int game);
     // How many more fans the promotion of a game brings, as a part of the seats.
     float GetAttendanceBoost(int game);

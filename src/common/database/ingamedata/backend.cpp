@@ -720,23 +720,23 @@ void cBackend::OnRunnerOut(cRunnerOutEvent* event)
             cPitchReleasedEvent pitch;
             pitch.Set(MakeCoord2(0.0f, 0.0f), 0, 0.0f, 0.0f, 0.0f, 0, 0);
             OnPitchReleased(&pitch);
-        } else if (event->mKind == OUT_AT_BASE) {
+        } else if (event->mKind == OUT_TAGGED) {
             if (event->mBatterOut == 1)
                 AddPlateAppearance();
             if (event->mBase == BASE_HOME
                 && (state->GetBaseRunner(BASE_FIRST)->mRosterIndex == NO_ROSTER_INDEX
                     || state->GetBaseRunner(BASE_SECOND)->mRosterIndex == NO_ROSTER_INDEX
                     || state->GetBaseRunner(BASE_THIRD)->mRosterIndex == NO_ROSTER_INDEX)) {
-                if (event->mFielderIndex != NO_ROSTER_INDEX)
-                    ++fielding.mPlayers.mEntries[event->mFielderIndex].mRunnersThrownOutAtHome;
-                else if (event->mThrowerIndex != NO_ROSTER_INDEX)
+                if (event->mThrowerIndex != NO_ROSTER_INDEX)
                     ++fielding.mPlayers.mEntries[event->mThrowerIndex].mRunnersThrownOutAtHome;
+                else if (event->mFielderIndex != NO_ROSTER_INDEX)
+                    ++fielding.mPlayers.mEntries[event->mFielderIndex].mRunnersThrownOutAtHome;
             }
             mConditions->mPitchLog->SetPitchResult(PITCH_CONTACT_FAIR);
         } else if (event->mKind == OUT_CAUGHT_STEALING) {
             log = 0;
             AddCaughtStealing(event);
-        } else if (event->mKind == OUT_TAGGED) {
+        } else if (event->mKind == OUT_AT_BASE) {
             cInGameTeam& team = mGame.GetState()->mTeams[battingSide];
             if (event->mRunnerIndex == team.GetCurrentBatterIndex()) {
                 AddPlateAppearance();
@@ -761,7 +761,7 @@ void cBackend::OnRunnerOut(cRunnerOutEvent* event)
             fielding.AddFieldingStat(
                 FIELDING_PUT_OUTS,
                 mGame.GetState()->mTeams[fieldingSide].mLineup.mPositions[POSITION_CATCHER]);
-        } else if (event->mKind == OUT_FOUL_FLY) {
+        } else if (event->mKind == OUT_INFIELD_FLY) {
             result = PLAY_FLYBALL;
             AddPlateAppearance();
             mConditions->mPitchLog->SetPitchResult(PITCH_CONTACT_FAIR);
@@ -1476,7 +1476,7 @@ int cBackend::GetSuspensionDays(int playerID, int teamID)
 {
     int days = 0;
     const float chance = 0.16f;
-    float roll = fn_8056FFB0();
+    float roll = GetRandomFraction();
     int allowed = 0;
     if (mSettings->mSuspensions == 1 || (mSettings->mSuspensions == 2 && !mConditions->mLevel))
         allowed = 1;
@@ -1492,7 +1492,7 @@ int cBackend::GetSuspensionDays(int playerID, int teamID)
                 break;
             }
         }
-        float second = fn_8056FFB0();
+        float second = GetRandomFraction();
         for (i = 0; i < 3; ++i) {
             if (second < chances[group][i]) {
                 unsigned int spread = ranges[i][1] - ranges[i][0];

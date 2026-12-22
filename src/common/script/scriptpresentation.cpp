@@ -17,7 +17,6 @@ extern "C" void fn_802D59C0(cPresentationCamera*, int, unsigned int);
 extern "C" void fn_802D5A64(cPresentationCamera*, int, unsigned int, unsigned int,
                            const cCameraHandheldSettings*, float, float, float,
                            float, float, float, int);
-extern "C" void fn_80185D80(cStadiumScoreboard*);
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
@@ -272,7 +271,7 @@ void cHomerunCelebration::Slot8()
 // Cues the stadium scoreboard to start its celebration display.
 void cHomerunCelebration::Begin(cScriptCommandContext* context, int, float, float, float)
 {
-    fn_80185D80(context->mScene->mScoreboard);
+    context->mScene->mScoreboard->StartCelebration();
 }
 
 // Starts with the first home run fireworks effect.

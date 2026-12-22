@@ -374,6 +374,13 @@ enum ePlayerSlot {
     kSlotLast = 21
 };
 
+// The slot before. A walk ends one before the first.
+inline ePlayerSlot& operator--(ePlayerSlot& slot)
+{
+    slot = slot > -1 ? (ePlayerSlot)(slot - 1) : slot;
+    return slot;
+}
+
 // The next slot. A walk ends one past the last.
 inline ePlayerSlot& operator++(ePlayerSlot& slot)
 {

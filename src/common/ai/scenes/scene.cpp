@@ -469,9 +469,10 @@ int cTPScene::GetSideForController(int slot)
 extern "C" {
 extern int lbl_80620164;                       // Reflections are drawn.
 extern bool lbl_8061B3BC;                       // A debug setting holds the play.
-extern const COORD3 lbl_8068BEB8;
 extern float lbl_8061CA28;
 }
+// The ball that is thrown to try something out does not spin.
+static const COORD3 kDebugBallSpin = gZeroCoord3;
 
 // The sphere map holds a small picture of the surroundings from where the camera looks.
 void cTPScene::UpdateSphereMap(int layer)
@@ -566,7 +567,7 @@ void cTPScene::ThrowDebugBall()
             GetLayerCamera(kMainLayer)->mDebugView->CopyViewAxes(&ahead, &up, &side);
             ahead = Scale(Normalize(ahead), lbl_8061CA28);
             ball->mFlight->mUsesBallpark = 1;
-            ball->LaunchDebugBall(position, ahead, lbl_8068BEB8);
+            ball->LaunchDebugBall(position, ahead, kDebugBallSpin);
         }
     }
 }
@@ -2245,7 +2246,7 @@ int cTPScene::IsManagedByCPU(int side)
 {
     if (mControllerSlots[side] != -1) {
         cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
-        return team.mUnk108 != 0;
+        return team.mManagerEjected != 0;
     }
     return 1;
 }

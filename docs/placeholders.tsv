@@ -27,7 +27,6 @@ class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
 class	Unk80357A80	src/gamelib/gamelibhooks.h
 class	Unk80377798	src/gamelib/corelib/heapregistry.h
-class	Unk80548934	src/common/database/season.h
 class	Unk8065D448	src/gc/exception/main.cpp
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h
@@ -62,7 +61,8 @@ declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	SceneSounds::Slot4	src/unk/scenesounds.h
-declared	SetUnk8061AC54	src/common/frontend/femanager.cpp
+declared	SetUnk8061AC54	src/common/frontend/femanager.h
+declared	SetUnk8062164C	src/common/frontend/screens/fedaysgames.cpp
 declared	Unk802FF6B4::ClientSlot5	src/unk/scenerender.h
 declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
@@ -116,7 +116,6 @@ declared	cFEFPromoteDemote::Unk258	src/common/frontend/screens/fefpromotedemote.
 declared	cFEFRetirement::Unk240	src/common/frontend/screens/fefretirement.h
 declared	cFEFRightBar::SetUnk144	src/common/frontend/screens/fefrightbar.h
 declared	cFEFTeamGoals::Unk248	src/common/frontend/screens/fefteamgoals.h
-declared	cFEFsimperatbat::Unk238	src/common/frontend/screens/fefsimperatbat.h
 declared	cFEIngamePlayerGroup::Unk2A0	src/common/frontend/screens/feingameplayergroup.h
 declared	cFEItemList::SetUnk20	src/common/frontend/feitemlist.h
 declared	cFELayout::Unk210	src/common/frontend/felayout.h
@@ -145,7 +144,6 @@ declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnkBit6	src/common/frontend/feshape.h
 declared	cFEStaffInfoBar::Unk2C8	src/common/frontend/feplayerinfobar.h
 declared	cFEStaffInfoBar::Unk2D0	src/common/frontend/feplayerinfobar.h
-declared	cFETradePlayers::Unk240	src/common/frontend/screens/fetradeplayers.h
 declared	cFETradePlayers::Unk258	src/common/frontend/screens/fetradeplayers.h
 declared	cFielderCommand::GetUnk24	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk4C	src/common/ai/fielder/fielderaiprivate.h
@@ -201,11 +199,12 @@ declared	cRenderManagerBase::Slot4	src/unk/native_render_api.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
+declared	cScenePair::PairSlot17	src/common/ai/scenes/scenepair.h
+declared	cScenePair::PairSlot18	src/common/ai/scenes/scenepair.h
 declared	cSceneUnk724::ClientSlot5	src/unk/scenerender.h
 declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
 declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
-declared	cStadiumScoreboard::ClientSlot5	src/common/ai/general/stadium.h
 declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
 declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h
@@ -457,6 +456,7 @@ symbol	Unk80178720__12cBullpenPair	0x80178720
 symbol	Unk80178944__12cBullpenPair	0x80178944
 symbol	Slot8__13cEmotionMixer	0x8017F424
 symbol	ClientSlot5__8cStadium	0x8018255C
+symbol	ClientSlot5__18cStadiumScoreboard	0x801868D4
 symbol	ClientSlot5__10cBallActor	0x801873A4
 symbol	Slot11__10cBallActor	0x80188F90
 symbol	Unk8018AA44__Fi	0x8018AA44
@@ -473,8 +473,7 @@ symbol	ClientSlot5__8cTPScene	0x801A292C
 symbol	Unk801AE75C__15cOffStrategyMgr	0x801AE75C
 symbol	Slot8__14cStealTunables	0x801B0ACC
 symbol	Slot8__16cHitNRunTunables	0x801B108C
-symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
-symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
+symbol	ClientSlot5__7cUmpire	0x801B6A4C
 symbol	ClientSlot5__10cSceneBase	0x801C156C
 symbol	GetUnkA8__10cSceneBase	0x801C1578
 symbol	GetUnkB0__10cSceneBase	0x801C1580
@@ -810,6 +809,11 @@ symbol	ChooserSlot15__8cChooser	0x8038B89C
 symbol	ChooserSlot16__8cChooseri	0x8038B8A4
 symbol	AssetSlot17__10cAnimation	0x8038BAD8
 symbol	AssetSlot21__13cSubContainer	0x8038BB94
+symbol	Unk230__11cFECalendarii	0x80445564
+symbol	Unk270__11cFECalendar	0x804459D0
+symbol	Unk240__11cFECalendar	0x80446588
+symbol	Unk248__11cFECalendarP10cFEElement	0x804468F8
+symbol	Unk238__11cFECalendar	0x80446974
 symbol	Unk238__13cFEDraftOrder	0x804481C0
 symbol	Unk240__13cFEDraftOrder	0x80448214
 symbol	Unk80448334__13cFEDraftOrder	0x80448334
@@ -817,6 +821,7 @@ symbol	Unk8044ADA4__16cFELineupBatting	0x8044ADA4
 symbol	Unk230__16cFELineupBattingii	0x8044B278
 symbol	Unk8044B454__16cFELineupBattingi	0x8044B454
 symbol	Unk8044C314__16cFELineupBattingii	0x8044C314
+symbol	Unk230__15cFEGameCalendarii	0x8044E83C
 symbol	Unk8044F284__16cFEFContSignMenuiP13cFEMenuScreen	0x8044F284
 symbol	Unk230__12cFEDaysGamesii	0x80450988
 symbol	Unk80450C44__12cFEDaysGames	0x80450C44
@@ -835,6 +840,7 @@ symbol	Unk230__16cFEFDisabledListii	0x8045C0BC
 symbol	Unk8045C79C__16cFEFDisabledList	0x8045C79C
 symbol	Unk8045D5A8__16cFEFDisabledList	0x8045D5A8
 symbol	Unk8045F760__15cFEFDraftPlayeriP13cFEMenuScreen	0x8045F760
+symbol	Unk8045F974__15cFEFDraftPlayeriP13cFEMenuScreen	0x8045F974
 symbol	Unk8045FBF8__15cFEFDraftPlayer	0x8045FBF8
 symbol	Unk8045FCAC__15cFEFDraftPlayer	0x8045FCAC
 symbol	Unk80460278__15cFEFDraftPlayer	0x80460278
@@ -880,6 +886,7 @@ symbol	Unk80473440__17cFEFOffSeasonMenu	0x80473440
 symbol	Unk80473560__17cFEFOffSeasonMenu	0x80473560
 symbol	Unk80474BB8__11cFEFOptionsiP13cFEMenuScreen	0x80474BB8
 symbol	Unk80476134__18cFEFPlayerContractib	0x80476134
+symbol	Unk80476178__18cFEFPlayerContractib	0x80476178
 symbol	Unk80476220__18cFEFPlayerContractib	0x80476220
 symbol	Unk80476258__18cFEFPlayerContract	0x80476258
 symbol	Unk80476584__18cFEFPlayerContract	0x80476584
@@ -917,7 +924,9 @@ symbol	Unk8048D790__12cFEFRightBar	0x8048D790
 symbol	Unk8048DBA8__12cFEFRightBar	0x8048DBA8
 symbol	Unk8048DF84__12cFEFRightBar	0x8048DF84
 symbol	Unk8048E480__12cFEFRightBar	0x8048E480
+symbol	Unk238__15cFEFsimperatbat	0x80491ADC
 symbol	Unk804920B8__15cFEFsimperatbati	0x804920B8
+symbol	Unk80492E94__15cFEFsimperatbat	0x80492E94
 symbol	Unk804983A8__15cFEFsimperatbat	0x804983A8
 symbol	Unk80498580__15cFEFsimperatbat	0x80498580
 symbol	Unk8049A7E4__14cFESimProgress	0x8049A7E4
@@ -1042,11 +1051,11 @@ symbol	Unk8050B220__14cFEPlayoffTreeiii	0x8050B220
 symbol	Unk230__12cFEStandingsii	0x80510530
 symbol	Unk8051095C__12cFEStandings	0x8051095C
 symbol	Unk805140D8__15cFETradePlayers	0x805140D8
+symbol	Unk240__15cFETradePlayers	0x80514364
 symbol	Unk80514DB0__15cFETradePlayersP10cTradeSide	0x80514DB0
+symbol	Unk80514E3C__15cFETradePlayersP10cTradeSideUi	0x80514E3C
 symbol	Unk8051667C__15cFETradePlayers	0x8051667C
 symbol	Unk805169BC__15cFETradePlayersiP13cFEMenuScreen	0x805169BC
-symbol	Unk80516A3C__15cFETradePlayers	0x80516A3C
-symbol	Unk80516A84__15cFETradePlayers	0x80516A84
 symbol	Unk230__12cFEChampionsii	0x805174CC
 symbol	Unk258__10cFELeadersP10cFEElementiii	0x8051DFE0
 symbol	Unk0C8__8cFEGraph	0x80529418

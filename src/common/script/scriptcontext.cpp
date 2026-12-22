@@ -28,7 +28,6 @@
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // The debug menu or the demo started the script.
 
-extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" void fn_802D7ADC();
 void EnableControllerRumble();
 
@@ -142,7 +141,7 @@ void cScriptPlayback::Cleanup()
             mScene->mUnk700->mBenchAI->ReleaseOnDeckBatter();
     }
     if (mScene->mScoreboard)
-        fn_80185DE8(mScene->mScoreboard);
+        mScene->mScoreboard->StopCelebration();
     if (!mQueue.IsTransitionDropped())
         Unk8016B148();
     if (lbl_80621518) {

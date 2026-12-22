@@ -974,6 +974,18 @@ public:
 
     bool HasScored() { return mInt44 == 1; }
     bool IsOut() { return mInt44 == 2; }
+    // What the umpires read and set.
+    int GetInt3C() { return mInt3C; }
+    void SetInt3C(int value) { mInt3C = value; }
+    void SetInt40(int value) { mInt40 = value; }
+    void SetTargetBase(int base) { mTargetBase = base; }
+    int GetLateSafeBase() { return mLateSafeBase; }
+    float GetLateSafeTime() { return mLateSafeTime; }
+    float GetLateOutTime() { return mLateOutTime; }
+    // Whether a wrong call on the runner is still to be put right.
+    int HasLateCall() {
+        return mLateOutTime != 0.0f || mLateSafeTime != 0.0f || mLateTagTime != 0.0f;
+    }
     bool GetFlag04_2() { return mFlag04_2; }
     bool GetFlag04_3() { return mFlag04_3; }
     int GetTargetBase() { return mTargetBase; }
@@ -1004,8 +1016,8 @@ public:
     int mInt30;             // 0x30 unknown use: -1 after Reset
     int mTagUpBase;         // 0x34 the base the runner must touch before moving on, -1 for none
     int mTargetBase;        // 0x38 the base the runner watch passes to Watch; -1 after Reset
-    int mInt3C;             // 0x3C unknown use: -1 after Reset
-    int mInt40;             // 0x40 unknown use: -1 after Reset
+    int mInt3C;             // 0x3C the base the runner is on, or -1
+    int mInt40;             // 0x40 the base the umpires have given the runner, or -1
     int mInt44;             // 0x44 1 when the runner has scored, 2 when they are out
     float mFloat48;         // 0x48 unknown use: 0 after Reset
     float mFloat4C;         // 0x4C unknown use: 1 after Reset
@@ -1088,6 +1100,7 @@ public:
     }
     cActionGoal13* StartPlayerMove() { Start(13); return (cActionGoal13*)mPayload; }
     cUserPickupBallGoal* StartPickup() { Start(14); return (cUserPickupBallGoal*)mPayload; }
+    cActionGoal15* StartUmpireSignal() { Start(15); return (cActionGoal15*)mPayload; }
     cActionGoal16* StartGoal16() { Start(16); return (cActionGoal16*)mPayload; }
     cActionGoal17* StartStep() { Start(17); return (cActionGoal17*)mPayload; }
 
@@ -1641,6 +1654,9 @@ public:
     void QueueAnimation(int mode);
     void CompleteRunnerLead(int style);
     COORD3 GetHeadingVector();
+    // Whether the fielding AI has the player on its list to check first, or second.
+    int IsPrimaryFielder() const { return mFlag71C_4000; }
+    int IsSecondaryFielder() const { return mFlag71C_2000; }
     float GetMovementRange(int allowance, int squareDistance);
     void SetAnimationNode(cAnimationNode* node, int index);
     cActorRenderClient* GetBodyPart();
@@ -1994,8 +2010,8 @@ public:
     COORD3 mWallCheckPosition;  // 0x710 where the fielder was when KeepOffWalls last ran
     unsigned int mBits71C : 16;     // 0x71C frames left of the hat marker, whose value sets it
     unsigned int mHeldOffWall : 1;  //       1 when KeepOffWalls just moved the fielder off a wall
-    unsigned int mFlag71C_4000 : 1; //       unknown use: 0 after Init
-    unsigned int mFlag71C_2000 : 1; //       unknown use: 0 after Init
+    unsigned int mFlag71C_4000 : 1; //       on the fielding AI's primary list; 0 after Init
+    unsigned int mFlag71C_2000 : 1; //       on the fielding AI's secondary list; 0 after Init
     unsigned int mFlag71C_1000 : 1; //       unknown use: 0 after Init
     unsigned int mAnimFixed : 1;    //       animation weight lists use their fixed index
     unsigned int mHasLastLookPoint : 1; //   mLastLookPoint is set

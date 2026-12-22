@@ -133,4 +133,12 @@ private:
     int mSubGameMode;                // 0xD4
 };
 
+// Whether a list that is filled with the teams looks for the textures of its pictures: 0 for yes, 1
+// for no, and 2, which every new layout sets, to leave it as it is.
+extern int lbl_8061AC54;
+inline void SetUnk8061AC54(int value)
+{
+    lbl_8061AC54 = value;
+}
+
 #endif

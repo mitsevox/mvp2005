@@ -49,7 +49,7 @@ private:
     int mUnk144;
     char mPad148[0xc8]; // Not read yet.
     int mUnk210;
-    char mPad214[0x4]; // Not read yet.
+    int mUnk214;
     int mUnk218;
     cFEPlayerInfoBar* mPlayerInfoBar;
     cFEGridGroup* mLineupGrid;

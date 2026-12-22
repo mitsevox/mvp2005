@@ -132,9 +132,9 @@ void cFEScreenData::ResetUnk000()
     mUnk000 = 1;
     mUnk004 = 0;
     mUnk008 = 0;
-    mDate.mDay = 1;
-    mDate.mMonth = 1;
-    mDate.mYear = 1000;
+    mDate.day = 1;
+    mDate.month = 1;
+    mDate.year = 1000;
 }
 
 // Stores three values that travel together; the date is not touched.

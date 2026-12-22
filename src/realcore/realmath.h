@@ -384,6 +384,26 @@ inline COORD3 Flatten(const COORD3& v) {
     return r;
 }
 
+// A point on the ground.
+inline COORD3 MakeGroundPoint(const float& x, const float& z) {
+    COORD3 ground = { 0.0f };
+    ground.x = x;
+    ground.z = z;
+    return ground;
+}
+
+// The point on the ground below another, or a vector's part along the ground.
+inline COORD3 GetGroundPoint(const COORD3& point) {
+    COORD3 ground;
+    ground = MakeGroundPoint(point.x, point.z);
+    return ground;
+}
+
+// The square of the length of a vector's ground part (x and z).
+inline float GroundLengthSquared(const COORD3& v) {
+    return v.x * v.x + v.z * v.z;
+}
+
 // The length of a vector's ground part (x and z), and its square.
 inline float FlatLengthSquared(COORD3 v) {
     return v.x * v.x + v.z * v.z;
