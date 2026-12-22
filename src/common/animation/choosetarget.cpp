@@ -62,6 +62,13 @@ inline void cChooseTarget::PlaceAs(cSceneObject* object)
     mFlags |= kHasTransform;
 }
 
+// Puts the target at a point.
+inline void cChooseTarget::PlaceAt(COORD3 position)
+{
+    SetPosition(position);
+    mFlags |= kHasTransform;
+}
+
 // Turns the target on the spot.
 inline void cChooseTarget::Face(float heading)
 {
