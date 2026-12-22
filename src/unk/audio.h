@@ -161,7 +161,7 @@ union SpeechDetails
     struct Slide
     {
         int mUnk00;
-        cPlayer* mRunner;
+        cPlayer* mThrower;
     };
     // A record that the batter or the pitcher is close to.
     struct Milestone

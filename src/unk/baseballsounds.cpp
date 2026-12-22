@@ -3482,7 +3482,7 @@ void BaseballSounds::OnBreakUpSlide()
     if (!mUnkE4) {
         cSlideEvent* event = GAME_EVENT(cSlideEvent, mPayload, PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY);
         mDetails.mSlide.mUnk00 = event->mUnkC;
-        mDetails.mSlide.mRunner = event->mRunner;
+        mDetails.mSlide.mThrower = event->mThrower;
         Say(0x67, mScenes[0]->GetLastFrameTime());
         mUnkE4 = 1;
     }

@@ -3446,17 +3446,17 @@ void cPlayer::OnEvent(int event, cGameEvent* payload, int value)
         cBallActor* ball = mScene->mBall;
         COORD3 hand = release->GetPosition();
         if (mScene->mMode != 1) {
-            if (mSlot == 0)
+            if (mSlot == kSlotPitcher)
                 mScene->mUnk700->mPitcherAI->mDelivery.mDeliveryReady = 1;
             isHandled = ReleaseBall(hand, release->GetThrowSpeedMPH());
-        } else if (mSlot == 0) {
+        } else if (mSlot == kSlotPitcher) {
             ball->mFlight->mUnkAF0 = 0;
             fn_801896E8(ball, &hand, &gZeroCoord2, &gZeroCoord3, 1672.0f, 1.0f);
         }
         break;
     }
     case ANIMEVENT_SWING_END_CHECK_SWING:
-        if (mScene->mMode != 1 && mSlot == 9) {
+        if (mScene->mMode != 1 && mSlot == kSlotBatter) {
             isHandled = 1;
             mScene->mUnk700->mUnk3A4->OnEndCheckSwing();
         }
@@ -3476,7 +3476,7 @@ void cPlayer::OnEvent(int event, cGameEvent* payload, int value)
         break;
     }
     case ANIMEVENT_SWING_BREAKS_STRIKEPLANE:
-        if (mScene->mUnk700 && mSlot == 9)
+        if (mScene->mUnk700 && mSlot == kSlotBatter)
             mScene->mUnk700->mUnk3A4->OnSwingBreaksStrikePlane();
         break;
     case ANIMEVENT_SWING_COMPLETE:
@@ -3569,7 +3569,7 @@ bool cPlayer::IsFirstCatchTry(int kind, int difficulty, int isJuggle, int isBack
 extern "C" void fn_8018A930(cBallActor* ball, float time, int bounced, const COORD3& velocity,
                             const COORD3& spin, const COORD3* from);
 
-// What a programmer can set in the debug menu: the fielder drops the next ball, every ball or
+// What a programmer can set in the debug menu: the fielder misses the next ball, every ball or
 // every batted ball, or it glances off the glove.
 extern int gMissNextBall;
 extern int gAlwaysMissBall;
@@ -3637,10 +3637,20 @@ static inline int GetCatchEventKind(int kind)
     return eventKind;
 }
 
+// How a try at a catch goes.
+enum eCatchResult {
+    kCatchCaught = 0,
+    kCatchMissed = 1,
+    kCatchTipped = 2,      // glances off the glove
+    kCatchKnockedDown = 3, // bounces off at most of its speed; nothing picks this one
+    kCatchBlocked = 4,     // loses nearly all its speed; nothing picks this one
+    kCatchDropped = 5      // caught, but the fielder drops it
+};
+
 // Tries to catch the ball with a hand. The ball is caught when it passes near enough to the hand,
 // is still in play and does not glance off the glove. A repeat is a later frame of a try that goes
-// on: it reaches as far as the fielding rating allows. The umpire, the fielding AI and the game's
-// listeners hear how it went.
+// on: how far it reaches comes from the setting for the reach of a catch and from the difficulty.
+// The umpire, the fielding AI and the game's listeners hear how it went.
 bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJuggle,
                            int isBackHand, int isBareHand, int isOverShoulder, int isDrop,
                            int isRepeat)
@@ -3661,7 +3671,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
     if (isRepeat) {
         const float low = 1.0f;
         const float high = 5.0f;
-        float range = BlendTuningValues(30, low, high);
+        float range = BlendTuningValues(TUNING_ACTION_CATCH_RADIUS, low, high);
         float adjustments[4] = { 0.0f, 0.0f, -0.15f, -0.25f };
         range += adjustments[GetDifficulty()];
         reachUp = reach = range * 12.0f;
@@ -3749,7 +3759,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
                 LookAtBall(0.2f, 0);
         }
     }
-    int result = 0;
+    int result = kCatchCaught;
     if (!isWarmingUp && isCaught && mScene->mUnk700->mUmpireAI->HasDeadBallRuling()) {
         cBallActor* played = mScene->mBall;
         float landing = played->FindNextEventTime(0.0f, 3);
@@ -3758,15 +3768,15 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
     }
     if (isCaught) {
         if (isDrop) {
-            result = 5;
+            result = kCatchDropped;
         } else {
             bool canTip = true;
             if (mInt460 == 0 && mScene->GetCurrentId() == kStateStartOfPlay)
                 canTip = false;
             if (isWarmingUp)
                 canTip = false;
-            result = 0;
-            if (canTip && !(mInt460 == 1 && ball->mUnk38C == 2)) {
+            result = kCatchCaught;
+            if (canTip && !(mInt460 == 1 && ball->mUnk38C == kPlayPitch)) {
                 switch (difficulty) {
                 case 0:
                     gRoutineCatches++;
@@ -3788,56 +3798,56 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
                 if (distance < tipReach)
                     isTip = RollCatchTip(difficulty);
                 if (isTip) {
-                    result = 2;
+                    result = kCatchTipped;
                     gIntentionalTips++;
                     ShowDebugText(3.0f, 0.4f, 0.2f, "Intentional Catch Tip");
                 }
             }
         }
     } else {
-        result = 1;
+        result = kCatchMissed;
     }
-    if (result == 0) {
+    if (result == kCatchCaught) {
         if (gTipNextBall) {
-            result = 2;
+            result = kCatchTipped;
             gTipNextBall = 0;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Tip");
         } else if (gAlwaysTipBall) {
-            result = 2;
+            result = kCatchTipped;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Tip");
         } else if (gAlwaysTipHitBall && ball->IsHit()) {
-            result = 2;
+            result = kCatchTipped;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Tip");
         }
     }
-    if (ball->mUnk38C == 1 || ball->mUnk38C == 3) {
+    if (ball->mUnk38C == kPlayHit || ball->mUnk38C == kPlayThrow) {
         if (gMissNextBall == 1) {
-            result = 1;
+            result = kCatchMissed;
             gMissNextBall = 0;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Miss");
         } else if (gAlwaysMissBall) {
-            result = 1;
+            result = kCatchMissed;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Miss");
         } else if (gAlwaysMissHitBall && ball->IsHit()) {
-            result = 1;
+            result = kCatchMissed;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Miss");
         }
     }
     if (mScene->mMode) {
         switch (result) {
-        case 0:
-        case 1:
+        case kCatchCaught:
+        case kCatchMissed:
             break;
-        case 2:
-        case 3:
-        case 4:
-            result = 0;
+        case kCatchTipped:
+        case kCatchKnockedDown:
+        case kCatchBlocked:
+            result = kCatchCaught;
             break;
         }
     }
     switch (result) {
-    case 0: {
-        if (ball->mUnk38C == 3 && ball->mUnk378 != ball->mUnk374 && !isWarmingUp)
+    case kCatchCaught: {
+        if (ball->mUnk38C == kPlayThrow && ball->mUnk378 != ball->mUnk374 && !isWarmingUp)
             mScene->mUnk700->mFielderAI->UpdateRunnerWatchNearBase(this, ball);
         LookAt((cSceneObject*)0, 1.0f / 12.0f, 0, 0);
         int outBase = -1;
@@ -3875,10 +3885,10 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
             mScene->mUnk700->mFielderAI->UpdateRunnerWatchForAction(this, ball);
         break;
     }
-    case 1: {
+    case kCatchMissed: {
         if (IsFirstCatchTry(kind, difficulty, isJuggle, isBackHand, isBareHand, isOverShoulder,
                             isDrop, isRepeat)) {
-            if (ball->mUnk38C == 3) {
+            if (ball->mUnk38C == kPlayThrow) {
                 if (ball->mUnk378 != ball->mUnk374)
                     mScene->mUnk700->mFielderAI->UpdateRunnerWatchForBallState(this, ball);
                 fn_8018D258(ball);
@@ -3902,8 +3912,8 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         break;
     }
-    case 2: {
-        if (ball->mUnk38C == 3) {
+    case kCatchTipped: {
+        if (ball->mUnk38C == kPlayThrow) {
             if (ball->mUnk378 != ball->mUnk374)
                 mScene->mUnk700->mFielderAI->UpdateRunnerWatchForBallState(this, ball);
         } else if (ball->IsHit() && isRoutine == 1) {
@@ -3918,7 +3928,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         mScene->mUnk700->OnBallPlayEvent(0, ball, this, 15);
         DeflectBall(direction, gCatchTipSpeed, gCatchTipSpeedKept, hand);
         mScene->mUnk700->OnRunnerPlayEvent(0, ball, this);
-        if (ball->mUnk38C == 3)
+        if (ball->mUnk38C == kPlayThrow)
             fn_8018D258(ball);
         cDroppedBallEvent event;
         event.mPlayer = this;
@@ -3928,9 +3938,8 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         break;
     }
-    case 5: {
-        if (ball->mUnk38C == 3) {
-        } else if (ball->IsHit() && isRoutine == 1) {
+    case kCatchDropped: {
+        if (ball->mUnk38C != kPlayThrow && ball->IsHit() && isRoutine == 1) {
             if (ball->mPoseState == 3)
                 mScene->mUnk700->mFielderAI->UpdateRunnerWatchForFlight(this, ball);
             else
@@ -3942,7 +3951,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         fn_80188FC4(ball, this, fraction);
         SetFloat74(mScene->GetFrameTime());
         mScene->mUnk700->OnRunnerPlayEvent(2, ball, this);
-        if (ball->mUnk38C == 3)
+        if (ball->mUnk38C == kPlayThrow)
             fn_8018D258(ball);
         cDroppedBallEvent event;
         event.mPlayer = this;
@@ -3951,7 +3960,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         break;
     }
-    case 3: {
+    case kCatchKnockedDown: {
         mRepeatedCatch.mFramesLeft = 0.0f;
         const float scale = 0.8f;
         const float speed = 0.0f;
@@ -3959,7 +3968,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         DeflectBall(direction, speed, scale, hand);
         break;
     }
-    case 4: {
+    case kCatchBlocked: {
         mRepeatedCatch.mFramesLeft = 0.0f;
         const float scale = 0.1f;
         const float speed = 24.0f;
@@ -4076,7 +4085,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         if (goal && (goal->GetAnimation() == 23 || goal->GetAnimation() == 24)) {
             cSlideEvent slide;
-            slide.mRunner = this;
+            slide.mThrower = this;
             slide.SetUnkC(1);
             RaiseEvent(&mScene->mSceneEventNode, slide.mCode, &slide, 0, 0);
         }
@@ -4210,7 +4219,7 @@ float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int al
             angle = Abs(AngleBetween(*facing, heading));
             float turnTime = 0.8f;
             float smallest = 45.0f * (3.141593f / 180.0f);
-            if (mSlot >= 9 && mSlot <= 12) {
+            if (mSlot >= kSlotBatter && mSlot <= kSlotRunnerThird) {
                 turnTime = 1.5f;
                 smallest = 135.0f * (3.141593f / 180.0f);
             }
@@ -4219,7 +4228,7 @@ float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int al
                 if (gInfieldersSkipShortTurns && IsInfieldSlot())
                     isTurning = distance >= 36.0f;
                 if (isTurning && angle > smallest) {
-                    float part = angle * 0.31830987f;
+                    float part = angle / 3.1415927f;
                     time += part * turnTime;
                 }
             } else {
@@ -5116,6 +5125,8 @@ void cPlayer::KeepOffWalls()
         SetPosition(Subtract(end, move));
         mHeldOffWall = 1;
     } else if (SlideAlongWalls(from, to, &end, 0, 0)) {
+        // Never reached: this is the cast that has just hit nothing. The two at the sides start
+        // the second one from the last position.
         move.y = 0.0f;
         COORD3 spot = Subtract(GetWallCheckPosition(), Scale(Normalize(move), back));
         SetPosition(spot);

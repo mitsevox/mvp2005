@@ -34,7 +34,7 @@ private:
     int mAnimation;         // 0x48: requested animation selector
     int mUnk4C;             // 0x4C: word cleared when the action is prepared
     cPlayer* mTargetPlayer; // 0x50: other player used in selector 23 or 24
-    unsigned int mUnk54;    // 0x54: 2 on the second throw of a double play; cleared on preparation
+    unsigned int mUnk54;    // 0x54: ReleaseBall rolls for the double play injury at 2
     char mPad58[8];         // 0x58: other action state
     int mUnk60;             // 0x60: word cleared when the action is prepared
 };

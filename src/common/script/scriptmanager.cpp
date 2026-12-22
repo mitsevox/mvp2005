@@ -2401,7 +2401,7 @@ void cScriptManager::OnSlide(cSlideEvent* event, float now)
     int flags = 0;
     if (event->mUnkC)
         flags = 0x20000;
-    samples.Append(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY, now, event->mRunner->mSlot, -1,
+    samples.Append(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY, now, event->mThrower->mSlot, -1,
                    lbl_805EBA00, flags);
 }
 
@@ -2443,8 +2443,8 @@ void cScriptManager::OnCaught(cCaughtEvent* event, float now)
 {
     cTimelineSamples& samples = mScene->mSamples;
     int slot = event->mPlayer->mSlot;
-    float effort = event->mDistance;
-    int unk44 = event->mNearestBase;
+    float distance = event->mDistance;
+    int nearestBase = event->mNearestBase;
     int flags = 0;
     int kind;
     if (slot == 15 || slot == 16)
@@ -2474,7 +2474,7 @@ void cScriptManager::OnCaught(cCaughtEvent* event, float now)
         flags |= 2;
     if (event->mIsOut)
         flags |= 0x100;
-    samples.Append(kind, now, slot, unk44, effort, flags);
+    samples.Append(kind, now, slot, nearestBase, distance, flags);
 }
 
 // Records a dropped ball: a catch when the fielder held on to it after all, else a miss.

@@ -798,7 +798,7 @@ public:
     int mKind;                  // 0x08 what kind of catch it was
     cPlayer* mPlayer;           // 0x0C
     cPlayer* mThrower;          // 0x10
-    int mPlay;                  // 0x14 what the ball was on: 1 a hit, 2 a pitch, 3 a throw
+    int mPlay;                  // 0x14 what the ball was on (eBallPlay)
     float mDifficulty;          // 0x18 0 for a routine catch to 1 for an extreme one
     float mDistance;            // 0x1C from the ball to the hand
     int mCaught;                // 0x20
@@ -913,15 +913,15 @@ public:
     int mSurface; // 0x08 what the ball hit
 };
 
-// A runner slides into a fielder to break up a double play.
+// A runner slides at a fielder who throws, to break up a double play.
 class cSlideEvent : public cGameEvent {
 public:
     cSlideEvent() : cGameEvent(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY) {}
 
     void SetUnkC(int value) { mUnkC = value; }
 
-    cPlayer* mRunner;           // 0x08
-    int mUnkC;                  // 0x0C a flag the replays keep
+    cPlayer* mThrower;          // 0x08 the fielder the runner slides at
+    int mUnkC;                  // 0x0C a flag the replays keep: ReleaseBall sets it to 1
 };
 
 // Somebody is thrown out of the game, for the audio.

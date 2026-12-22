@@ -251,6 +251,13 @@ struct cBallTrackEntry {
     char mPad04[0x1C];   // 0x04 unmodeled fields, including the quaternion at +0x10
 };
 
+// What the ball is on. The ball has other states that are not named yet.
+enum eBallPlay {
+    kPlayHit = 1,
+    kPlayPitch = 2,
+    kPlayThrow = 3
+};
+
 // The ball in play: the actor at the scene's +0x6CC (constructor 0x80187190, which builds the
 // cAnimActor base first). The name is ours. In progress: only the fields accessed by the current
 // declarations and implementations are identified.
@@ -343,7 +350,7 @@ public:
     void Unk8018E4CC();
     int Unk8018B654();
     void Unk8018E8C4();
-    bool IsHit() const { return mUnk38C == 1; }
+    bool IsHit() const { return mUnk38C == kPlayHit; }
     int GetSurfaceGroup(int kind);
     int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
 
@@ -355,7 +362,7 @@ public:
     int mUnk380;            // 0x380 cleared on prediction reset
     float mUnk384;          // 0x384 cleared with the pending player
     int mPoseState;         // 0x388 saved pose state of the actor
-    int mUnk38C;            // 0x38C unknown use: the linear chooser compares it with 1
+    int mUnk38C;            // 0x38C what the ball is on (eBallPlay)
     int mUnk390;            // 0x390 previous value of mUnk38C
     int mUnk394;            // 0x394 supplied by the pitcher AI
     char mPad398[0x20];     // 0x398 layout unknown

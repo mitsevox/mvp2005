@@ -2032,7 +2032,7 @@ public:
                                 //       chooser skips the ratings
     unsigned char mByte70C;     // 0x70C unknown use: constructor argument
     COORD3 mWallCheckPosition;  // 0x710 where the fielder was when KeepOffWalls last ran
-    unsigned int mBits71C : 16;     // 0x71C unknown use: 0 after Init
+    unsigned int mBits71C : 16;     // 0x71C frames left of the hat marker, whose value sets it
     unsigned int mHeldOffWall : 1;  //       1 when KeepOffWalls just moved the fielder off a wall
     unsigned int mFlag71C_4000 : 1; //       unknown use: 0 after Init
     unsigned int mFlag71C_2000 : 1; //       unknown use: 0 after Init
@@ -2142,7 +2142,7 @@ public:
     cActorRenderClient* mHeadPart; // 0xB5C the head
     cActorRenderClient* mGearPart; // 0xB60 the gloves and the catcher's gear
     int mIntB64;                // 0xB64 unknown use: 0 after Init
-    int mIntB68;                // 0xB68 unknown use: 0 after Init
+    int mIntB68;                // 0xB68 frames left of the marker for no player collisions
     int mIntB6C;                // 0xB6C unknown use: 0 after Init
     int mIntB70;                // 0xB70 unknown use: 0 after Init
     int mIntB74;                // 0xB74 set once a script has shown the pitcher warm up; 0 after Init
