@@ -26,6 +26,8 @@ public:
     int FindEventType(unsigned int type);
     // When the event at index happens, in frames.
     float GetEventTime(int index) const { return mEntries[index].mTime; }
+    // How long it lasts, in frames.
+    float GetEventDuration(int index) const { return mEntries[index].mDuration; }
 
 private:
     int mCount;

@@ -96,12 +96,24 @@ inline COORD3 Add(const COORD3& a, const COORD3& b) {
     return r;
 }
 
+inline void AddTo(COORD3& v, const COORD3& a) {
+    v.x += a.x;
+    v.y += a.y;
+    v.z += a.z;
+}
+
 inline COORD3 Subtract(const COORD3& a, const COORD3& b) {
     COORD3 r;
     r.x = a.x - b.x;
     r.y = a.y - b.y;
     r.z = a.z - b.z;
     return r;
+}
+
+inline void SubtractFrom(COORD3& v, const COORD3& a) {
+    v.x -= a.x;
+    v.y -= a.y;
+    v.z -= a.z;
 }
 
 inline COORD3 Scale(const COORD3& v, float s) {
