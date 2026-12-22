@@ -143,7 +143,7 @@ void cThrowTargets::ClientSlot5()
     }
 }
 
-void cThrowTargets::ClientSlot13()
+void cThrowTargets::Update()
 {
 }
 
@@ -209,7 +209,7 @@ void cFielderGameCannon::ClientSlot5()
 }
 
 // Draws the cannon as two flat upright sheets, light for the stand and dark for the barrel.
-void cFielderGameCannon::ClientSlot13()
+void cFielderGameCannon::Update()
 {
     if (mScene && mScene->mUnk550 == 1) {
         mMuzzle = GetMuzzle(mDirection);

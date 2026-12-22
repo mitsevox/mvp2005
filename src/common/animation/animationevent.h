@@ -41,7 +41,7 @@ public:
     virtual ~cAnimationMarker() {}
 
     // Supplies the marker's code to the event dispatcher.
-    virtual int GetEventType();
+    virtual int GetEventType() { return GetMarkerKind(); }
     // Supplies the kind specific to this marker class.
     virtual int GetMarkerKind() = 0;
 };
@@ -52,11 +52,11 @@ public:
     cAnimationTransformEvent(unsigned int typeId) : cAnimationEvent(typeId) {}
     virtual ~cAnimationTransformEvent() {}
     // Returns this event as the receiver for the authored transform.
-    virtual cAnimationTransformEvent* GetTransformEvent();
+    virtual cAnimationTransformEvent* GetTransformEvent() { return this; }
     // Selects the limb whose position and orientation are used.
     virtual int GetTransformLimb() = 0;
     // Requests the current limb orientation in addition to its position.
-    virtual bool UseLimbTransform();
+    virtual bool UseLimbTransform() { return false; }
 
     void SetPosition(const COORD3& position) { mPosition = position; }
     void SetOrientation(const cQuat& orientation) { mOrientation = orientation; }
@@ -72,7 +72,7 @@ public:
     cAnimationTransformMarker(unsigned int typeId) : cAnimationTransformEvent(typeId) {}
     virtual ~cAnimationTransformMarker() {}
     // Supplies the concrete marker kind to the listener.
-    virtual int GetEventType();
+    virtual int GetEventType() { return GetMarkerKind(); }
     virtual int GetMarkerKind() = 0;
 };
 

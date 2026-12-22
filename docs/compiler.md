@@ -237,15 +237,34 @@ Two build rules came with it (`GameObject` in `configure.py`):
   `runassignment.h`'s path, an inline from a game header. The pool ends at 0x80365C10, where
   the EAGL render methods start (docs/filemap.md "The leftover library code"); it holds the
   libraries' copies too (EAGL inlines, realfont's `FONT_getrectx` template instances), and is one
-  unit, `linkonce/pool.s`, until the objects that own its copies are split. `tools/linkonce_data.py` treats these sections like
-  the vtables: the object keeps a reference, and the asm's copy, named by its mangled name in
-  `symbols.txt`, is what links. **The build does not check the dropped copy:** the game links the
-  asm's, so main.dol: OK and objdiff say nothing about it, and a wrong member layout in our
-  headers would pass them. So `linkonce_data.py` diffs each dropped function against the
-  original's bytes at its `symbols.txt` address first (instructions compared, the fields
-  relocations fill masked, their targets not compared). It prints a difference, or a function
-  `symbols.txt` does not name yet; for a Matching unit (`--strict`, passed by `GameObject`) either
-  fails the build. Each gameplay thread names only the pool entries of its own classes.
+  unit, `linkonce/pool.s`, until the objects that own its copies are split. `tools/linkonce_data.py`
+  treats these sections like the vtables: the object keeps a reference, and the asm's copy, named by
+  its mangled name in `symbols.txt`, is what links. The game links the asm's copy, so main.dol: OK
+  says nothing about ours, and a wrong member layout in our headers would pass it. Two tools look at
+  the dropped copy. `tools/linkonce_pool.py` gathers the first copy of each from our objects into
+  the compiled side of `linkonce/pool.s`, so objdiff and `literal_check.py` compare it like any
+  other function and it counts as exact when it is. It leaves out, and names, a copy that calls
+  another function than the original's does, or uses a vtable or variable that `symbols.txt` does not
+  name, because neither tool sees that. And
+  `linkonce_data.py` diffs each dropped function against the original's bytes at its `symbols.txt`
+  address first (instructions compared, the fields relocations fill masked, their targets not
+  compared). It prints a difference, or a function `symbols.txt` does not name yet; for a Matching
+  unit (`--strict`, passed by `GameObject`) either fails the build. Each gameplay thread names only
+  the pool entries of its own classes.
+- **Which functions GCC 2.95 calls and which it writes in place (2026-12-22, measured on the
+  pool).** A constructor, destructor, copy constructor or `operator=` that the compiler writes
+  itself is always called and gets a pooled copy. So a member that our headers had to leave without
+  a body to keep the call was usually one EA never wrote: take the declaration out and the compiler
+  makes the original's function. It writes one only where the class needs it: an `operator=` when a
+  member or base has a written one (`GeomCoord4` in `geom.h`), a constructor or destructor when a
+  base or member has one or the class has virtual functions. Without that, a copy is a plain block
+  move, in place. A function written in the class is inlined, with one exception: a member defined
+  earlier in the class calls it (`GeomPlane`'s constructor and `Set`). A class's inlines go in the
+  pool only from an object that has all of its virtual functions: with one declared and not defined
+  there, the compiler expects another object to hold them. When that one is defined in the object,
+  the inlines land in its own `.text`, after its other code (`cAnimClient`'s at 0x8033FA6C). A few
+  small functions that are called and are not the compiler's own stay unexplained and are only
+  declared: `GeomPlane()` (0x8035F4E4) and `cCountdown`'s two (docs/tried/pitcher-countdown.md).
 
 **realcore (2026-12-01, EA's base libraries `librealmathz.a`, `librealsystemz.a`, `librealfilez.a`,
 `librealmemz.a`, `librealcodecz.a`, `librealstdz.a`):**

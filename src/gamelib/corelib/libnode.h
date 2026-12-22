@@ -28,9 +28,11 @@ public:
     cLibNodeUser() {}
     virtual ~cLibNodeUser() {}
     // Passes the event on to OnEvent.
-    virtual void HandleEvent(int event, void* payload, int value);
+    virtual void HandleEvent(int event, void* payload, int value) {
+        OnEvent(event, (cGameEvent*)payload, value);
+    }
     // event is an eGameEvent; what payload and value hold depends on it.
-    virtual void OnEvent(int event, cGameEvent* payload, int value);
+    virtual void OnEvent(int event, cGameEvent* payload, int value) {}
 };
 
 // Tells every node linked to source about an event, and then listener, if there is one.

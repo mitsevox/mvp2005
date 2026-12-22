@@ -33,7 +33,7 @@ public:
     // Knocks a target down when the ball goes through it, and puts it back a second later.
     virtual void ClientSlot5();
     // The game draws nothing for the targets.
-    virtual void ClientSlot13();
+    virtual void Update();
 
     void Restart();
     // The target a throw to a base is aimed at. Base -1 has one as well.
@@ -59,7 +59,7 @@ public:
 
     // Turns the barrel while the cannon is taking aim.
     virtual void ClientSlot5();
-    virtual void ClientSlot13();
+    virtual void Update();
 
     void Restart();
     // Picks where the next ball goes and starts turning towards it.
