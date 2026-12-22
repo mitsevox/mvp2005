@@ -22,7 +22,6 @@
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
 float fn_801DBFA8(cFielderAI* fielder, int base);
-cMoveGoal* fn_8028B260(cMoveGoal* goal, int side, const COORD3* point);
 extern float lbl_8061E4D4;
 }
 
@@ -118,7 +117,7 @@ void cRunnerAI::ClearAssignments() {
 void cRunnerAI::SetDugoutExit(cPlayer* runner, cPlayerAction* action) {
     int side = runner->mInt708;
     cMoveGoal* goal = action->StartMove();
-    fn_8028B260(goal, side, 0);
+    goal->SetDugoutDestination(side, 0);
     if (HasRunnerTrackingBase() && runner->mScene->mMode != 3)
         goal->EnableFlag26();
     action->SetUnk38(1);
@@ -193,7 +192,7 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
         action = action->mNext;
         action->mKind = 9;
         action->Reset();
-        cMovementRequest* wait = fn_802A2DC0((cMovementRequest*)action->mPayload, 0.2f);
+        cActionGoal9* wait = ((cActionGoal9*)action->mPayload)->SetLength(0.2f);
         wait->mUnk38 = 1;
         wait->SetDirection(kFirstToSecond);
 
@@ -251,7 +250,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         actions = runner->TakePooledActions(3);
         actions->mKind = 9;
         actions->Reset();
-        fn_802A2DC0((cMovementRequest*)actions->mPayload, 0.2f)->mUnk38 = 1;
+        ((cActionGoal9*)actions->mPayload)->SetLength(0.2f)->mUnk38 = 1;
         SetDugoutExit(runner, actions->mNext);
         runner->AppendActions(actions, 0);
         return;
@@ -271,7 +270,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         action = actions->mNext;
         action->mKind = 9;
         action->Reset();
-        cMovementRequest* wait = fn_802A2DC0((cMovementRequest*)action->mPayload, 0.2f);
+        cActionGoal9* wait = ((cActionGoal9*)action->mPayload)->SetLength(0.2f);
         wait->SetDirection(kHomeToFirst);
         wait->mUnk38 = 1;
         action = action->mNext;

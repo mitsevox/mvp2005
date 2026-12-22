@@ -12,7 +12,7 @@
 extern "C" {
 int fn_80386110(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
                 unsigned int event, float* time, int flags);
-void fn_8038614C(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
+int fn_8038614C(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
                  unsigned int event, float* time, COORD3* position, COORD3* angles, COORD3*,
                  int flags);
 bool fn_80381E9C(cPlayerNode618* node, unsigned int animation, bool, unsigned int);
@@ -72,7 +72,7 @@ cPlayerAction* cMovementRequest::GetNextAction()
 }
 
 // Gets the player that owns this movement request.
-extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request)
+extern "C" cPlayer* GetMovementRequestOwner(const cMovementRequest* request)
 {
     return request->mAction->mOwner;
 }
