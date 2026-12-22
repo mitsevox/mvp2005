@@ -3,12 +3,13 @@
 #ifndef FEJUKEBOX_H
 #define FEJUKEBOX_H
 
+#include "common/frontend/fecardaccess.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
 
 // The jukebox: the songs of the game, with artist and album. In progress.
-class cFEJukebox : public cFEMenuScreen {
+class cFEJukebox : public cFEMenuScreen, public cFECardAccess {
 public:
     cFEJukebox(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
                int layer);
@@ -33,12 +34,15 @@ public:
 
     // Puts a song on the list of songs that are played, or takes it off.
     void ToggleSong(int row);
+    // Whether a song is on the list, songs being one bit for each.
+    bool IsSongOn(int songs, int song);
+    // Shows on or off in a song's row.
+    void ShowSong(int row);
 
 private:
-    char mPad134[0x4c]; // Not read yet.
     bool mChanged;
     cFEGridGroup* mCell;
-    char mPad188[0x4]; // Not read yet.
+    unsigned short mSongsOn; // one bit for each song that is played
 };
 
 #endif

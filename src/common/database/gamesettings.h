@@ -108,16 +108,45 @@ public:
                                     //       cGameConditions::mLevel)
     int mSuspensions;               // 0x024 players can be suspended when it is 1, or 2 (as above)
     int mFieldingErrors;            // 0x028 fielders can misplay the ball
-    int mUnk2C;                     // 0x02C
-    char mPad030[0x20];
+    int mUnk2C;                     // 0x02C to 0x04C, each a choice of the options menus
+    int mUnk30;                     // 0x030
+    int mUnk34;                     // 0x034
+    int mUnk38;                     // 0x038
+    char mPad03C[8];
+    int mUnk44;                     // 0x044
+    int mUnk48;                     // 0x048
+    int mUnk4C;                     // 0x04C
     int mUnk50;                     // 0x050 kept aside for the pitching minigame
-    char mPad054[0x18];
+    char mPad054[4];
+    int mRumble[4];                 // 0x058 whether each controller shakes
+    char mPad068[4];
     int mControllerSlots[2];        // 0x06C the controller that plays each team, or -1
     int mSceneType;                 // 0x074 an eSceneType
     TextureSetSource mUniforms[2];  // 0x078 what each side wears
     char mPad088[0x98];
     int mAutoSkipScripts;           // 0x120 scripts skip themselves when their time runs out
-    char mPad124[0x70];
+    int mUnk124;                    // 0x124 to 0x150, each a choice of the options menus
+    int mUnk128;                    // 0x128
+    int mUnk12C;                    // 0x12C
+    int mUnk130;                    // 0x130
+    int mUnk134;                    // 0x134
+    int mUnk138;                    // 0x138
+    int mUnk13C;                    // 0x13C
+    int mUnk140;                    // 0x140
+    int mUnk144;                    // 0x144
+    int mUnk148;                    // 0x148
+    int mUnk14C;                    // 0x14C
+    int mUnk150;                    // 0x150
+    int mUnk154[2];                 // 0x154 to 0x17C, each a choice that both sides have
+    int mUnk15C[2];                 // 0x15C
+    int mUnk164[2];                 // 0x164
+    int mUnk16C[2];                 // 0x16C
+    int mUnk174[2];                 // 0x174
+    int mUnk17C[2];                 // 0x17C
+    int mUnk184;                    // 0x184 to 0x190, each a choice of the options menus
+    int mUnk188;                    // 0x188
+    int mUnk18C;                    // 0x18C
+    int mUnk190;                    // 0x190
 
     // Where a scenario starts. Counts are of the game before it.
     int mScenarioInning;            // 0x194 from 1
@@ -129,12 +158,20 @@ public:
     int mScenarioRuns[2];           // 0x1B0 each side's score
     int mScenarioPlayers[kScenarioPlayerCount]; // 0x1B8 roster identifiers, by eScenarioPlayer
 
-    int mUnk1D4;                    // 0x1D4
-    char mPad1D8[0x1C];
+    int mUnk1D4;                    // 0x1D4 to 0x1F0, each a choice of the options menus
+    int mUnk1D8;                    // 0x1D8
+    int mUnk1DC;                    // 0x1DC
+    int mUnk1E0;                    // 0x1E0
+    int mUnk1E4;                    // 0x1E4
+    int mUnk1E8;                    // 0x1E8
+    int mUnk1EC;                    // 0x1EC
+    int mUnk1F0;                    // 0x1F0
     int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
     char mPad1F8[0x34];
     int mGameMode;                  // 0x22C an eGameMode
-    char mPad230[0x170];
+    int mUnk230;                    // 0x230 a choice of the options menus
+    int mTuningDifficulty;          // 0x234 the difficulty whose tuning numbers are being edited
+    char mPad238[0x168];
 };
 
 // The settings of the game being played and the ones the menus edit. In progress.
@@ -148,7 +185,18 @@ extern cGameSettingsStore* lbl_806192E0;
 
 // Sets the mode of one set of settings, and the lengths and name that go with it.
 extern "C" void fn_80086DFC(cGameSettings* settings, int mode);
-// The same for the database's own settings, and their mode.
+// Whether a controller shakes.
+extern "C" int fn_80086D34(const cGameSettings* settings, int pad);
+extern "C" void fn_80086D24(cGameSettings* settings, int pad, int rumble);
+// The numbers that tune the game, one set for each difficulty: those of a side's difficulty, or of
+// the one that is being edited.
+extern "C" int fn_80087A88(const cGameSettings* settings, int number, int side, int edited);
+extern "C" void fn_80087A58(cGameSettings* settings, int number, int value, int side, int edited);
+// Picks the difficulty that is being edited.
+extern "C" void fn_80087A50(cGameSettings* settings, int difficulty);
+// Does nothing in this build.
+extern "C" void fn_80087B10(cGameSettings* settings);
+// The same as fn_80086DFC for the database's own settings, and their mode.
 extern "C" void fn_8007FDD4(cDatabaseTableManager* manager, int mode);
 extern "C" int fn_8007FDF8(cDatabaseTableManager* manager);
 
