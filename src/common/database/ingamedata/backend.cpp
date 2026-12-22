@@ -14,6 +14,7 @@ cBackend::cBackend(cGameConditions* conditions) : mConditions(conditions), mSett
     Reset();
 }
 
+// The settings belong to the scorekeeper and go with it.
 cBackend::~cBackend()
 {
     if (mSettings) {
@@ -53,6 +54,7 @@ void cBackend::SetDate(int unk84, int unk88, int day, int unk80)
     mConditions->mUnk80 = unk80;
 }
 
+// Sets one unknown number of the game's conditions. The game set-up screens call it.
 void cBackend::SetUnk80(int value)
 {
     mConditions->mUnk80 = value;
@@ -85,6 +87,7 @@ int cBackend::OwnsConditions()
     return this == mConditions->mBackend;
 }
 
+// Makes this the game the conditions are for.
 void cBackend::ClaimConditions()
 {
     mConditions->mBackend = this;
@@ -349,16 +352,19 @@ int cBackend::IsUnderWay() const
     return 0;
 }
 
+// Takes back the mark that the game has ended.
 void cBackend::ClearGameOver()
 {
     mGameOver = 0;
 }
 
+// Hands a number and the scorekeeper to code that is still to be matched.
 void cBackend::Unk8006C038(int value)
 {
     fn_8007824C(value, this);
 }
 
+// Forgets the last plate appearance, and that the game has started or ended.
 void cBackend::ClearPlay()
 {
     mErrorMade = 0;
@@ -523,6 +529,7 @@ void cBackend::OnStartOfHalfInning(cStartOfHalfInningEvent* event)
         fn_8037893C(event->mSource, BASEBALLEVENT_START_OF_INNING, 0, 0, 0);
 }
 
+// The play is over: the log may take the next pitch into its history.
 void cBackend::OnEndOfPlay()
 {
     fn_80089108(mConditions->mPlayLog);
@@ -552,6 +559,7 @@ void cBackend::OnEndOfHalfInning(cEndOfHalfInningEvent* event)
     }
 }
 
+// Moves on to the next inning, unless the game is decided.
 void cBackend::OnEndOfInning()
 {
     if (!IsGameOver())
@@ -853,6 +861,7 @@ void cBackend::OnWalk(cWalkEvent* event)
     CheckPitchingRecord(pitcher, RECORD_SEASON_PITCHER_WALKS);
 }
 
+// The bat has met the ball. Nothing is scored until the play ends.
 void cBackend::OnHit()
 {
 }
@@ -882,6 +891,7 @@ void cBackend::OnFoul()
         mGame.GetState()->AddTwoStrikeFoul();
 }
 
+// A ball. The log leaves out one thrown wide on purpose.
 void cBackend::OnBall(cBallEvent* event)
 {
     if (event && !event->mIntentional) {
@@ -893,6 +903,7 @@ void cBackend::OnBall(cBallEvent* event)
     ++mGame.GetState()->mState.mBalls;
 }
 
+// A strike, called or swung at.
 void cBackend::OnStrike()
 {
     fn_80353C60(mConditions->mPlayLog, PITCH_STRIKE);
@@ -924,6 +935,7 @@ void cBackend::AddHitByPitch()
     fn_80089164(mConditions->mPlayLog);
 }
 
+// Credits the fielder who made the out.
 void cBackend::OnPutOut(cPutOutEvent* event)
 {
     cInGameTeam& team = mGame.GetState()->mTeams[mGame.GetState()->mState.GetFieldingSide()];
@@ -941,6 +953,7 @@ void cBackend::OnError(cErrorEvent* event)
     team.AddFieldingStat(FIELDING_ERRORS, team.mLineup.mPositions[position]);
 }
 
+// Credits a fielder who threw to the one who made the out.
 void cBackend::OnAssist(cAssistEvent* event)
 {
     unsigned int position = event->mFielder;
@@ -960,6 +973,7 @@ void cBackend::OnGames(cGamesEvent* event)
         team.SetBattingStat(BATTING_GAMES, row, 1, STATS_THIS_GAME);
 }
 
+// Counts a failed steal for the runner.
 void cBackend::AddCaughtStealing(cRunnerOutEvent* event)
 {
     cInGameState* state = mGame.GetState();
@@ -967,6 +981,7 @@ void cBackend::AddCaughtStealing(cRunnerOutEvent* event)
     team.AddBattingStat(BATTING_CAUGHT_STEALING, event->mRunnerIndex);
 }
 
+// Credits the pitcher with the runner he picked off.
 void cBackend::OnPickedOffRunner(cPickedOffRunnerEvent* event)
 {
     cInGameState* state = mGame.GetState();
@@ -1008,6 +1023,7 @@ void cBackend::OnSubstitution(cSubstitutionEvent* event)
         mGame.GetState()->mTeams[side].mInjuriesLeft = 0;
 }
 
+// The same after two players are replaced at once.
 void cBackend::OnDoubleSwitch(cDoubleSwitchEvent* event)
 {
     int side = event->mSecondEntering->mInt708;
@@ -1015,6 +1031,7 @@ void cBackend::OnDoubleSwitch(cDoubleSwitchEvent* event)
         mGame.GetState()->mTeams[side].mInjuriesLeft = 0;
 }
 
+// Counts a wild pitch for the pitcher. A passed ball comes here too.
 void cBackend::OnWildPitch()
 {
     cInGameTeam& team = mGame.GetState()->mTeams[mGame.GetState()->mState.GetFieldingSide()];
@@ -1258,12 +1275,14 @@ inline void cInGameData::Reset()
     mUnkC = 0;
 }
 
+// Starts a new game with nobody to win or lose it.
 cInGameData::cInGameData() : mState(0), mWinningPitcherID(0), mLosingPitcherID(0)
 {
     mState = new ((cMemHeap*)0) cInGameState;
     Reset();
 }
 
+// Sets the defaults and makes the log of plays.
 cGameConditions::cGameConditions()
     : mPlayLog(0), mAttendance(1.0f), mUnk14(0), mUnk18(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
       mPark(0x38), mUnk2C(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(lbl_806877AC), mUnk80(0),
@@ -1275,6 +1294,7 @@ cGameConditions::cGameConditions()
     Reset();
 }
 
+// The log is not freed.
 cGameConditions::~cGameConditions()
 {
 }
@@ -1297,6 +1317,7 @@ void cGameConditions::Reset()
     ClearLog();
 }
 
+// Empties the log of plays, and takes the conditions away from the game that had them.
 void cGameConditions::ClearLog()
 {
     fn_8008928C(mPlayLog);
@@ -1364,6 +1385,7 @@ void cGameConditions::Unk8006F918(int roll)
     mUnk38 = roll < chance;
 }
 
+// The items the owner has built in the park, and how many there are.
 int* cGameConditions::GetUnk44(int* count)
 {
     *count = mUnk40;
