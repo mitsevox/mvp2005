@@ -71,7 +71,7 @@ private:
     float mBarScale; // 1 divided by its width
     int mBarLeft;
     int mBarRight;
-    int mClicked;                      // set when the pointer brings the controls back
+    int mClicked;                      // set when the pointer picks the controls or brings them back
     int mIsLeaving;                    // never set
     int mIsPreview;                    // a ballpark is previewed
     int mFrames;                       // how many frames the screen has been up

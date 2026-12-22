@@ -14,8 +14,7 @@ public:
     cFECardAccess(bool archiveLoaded); // 0x80134E38
     virtual ~cFECardAccess();          // 0x80134EC8
 
-protected:
-    // What is done with the file.
+    // What is done with the file. 3 has a title of its own too.
     enum {
         ACTION_LOAD,
         ACTION_SAVE,
@@ -31,6 +30,7 @@ protected:
         SECTIONS_SEASON = 0x3000000
     };
 
+protected:
     void WriteData();
     void ReadData();
     void Prepare();

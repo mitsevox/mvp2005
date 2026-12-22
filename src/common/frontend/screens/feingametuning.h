@@ -38,13 +38,16 @@ private:
     void FillSliders();
     void ShowTitle();
 
+    // The kinds of sliders, in the order of the lines of INGAMETUNINGSEL.
+    enum { PAGE_PITCHING, PAGE_BATTING, PAGE_FIELDING, PAGE_BASE_RUNNING, PAGE_INJURIES };
+
     enum { MAX_SLIDERS = 14 };
 
     cFEGridGroup* mSliders;
     cFENavBar* mNavBar;
     cFEPopup* mPopup;
     int mIsChanged;
-    int mPage;                 // the kind of sliders, as INGAMETUNINGSEL counts them
+    int mPage;
     int mTunings[MAX_SLIDERS]; // the setting of every row
 };
 

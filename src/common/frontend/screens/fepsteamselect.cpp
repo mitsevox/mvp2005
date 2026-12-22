@@ -194,7 +194,8 @@ void cFEPSTeamSelect::SelectLeague(int league) {
     mGradient->SetLeague(league, false);
 }
 
-// Fills the lineup of the club: the names, and the batting averages against either hand.
+// Fills the lineup of the club: the names, and how well each batter makes contact against
+// left-handed and against right-handed pitchers.
 void cFEPSTeamSelect::ShowTeam() {
     cDatabaseTableManager* database = lbl_8061930C;
     mTeamKey = mLogo->GetTeam();
@@ -207,8 +208,9 @@ void cFEPSTeamSelect::ShowTeam() {
         FormatPlayerName(name, player, FENAME_INITIAL);
         mBatters->SetCellText(i + 1, 0, name, FEELEMENT_TEXT_BUTTON);
         char text[30];
-        sprintf(text, "%d   /   %d", database->ReadAuxiliarySecondaryIntByKey(0, player, 0),
-                database->ReadAuxiliarySecondaryIntByKey(0, player, 1));
+        sprintf(text, "%d   /   %d",
+                database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, 0),
+                database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, 1));
         mBatters->SetCellText(i + 1, 1, text, FEELEMENT_TEXT);
     }
     mBatters->SetHighlightsRow(true);

@@ -152,7 +152,7 @@ void cFEIngameReplay::Update() {
     ++mFrames;
 }
 
-// Shows the name of the next camera. The buttons that move the camera work for the free one, 0.
+// Shows the name of the camera. The buttons that move the camera work for the free one, 0.
 void cFEIngameReplay::ShowCamera() {
     int camera = mReplay->GetCamera();
     mCameraName->SetIndex(camera);

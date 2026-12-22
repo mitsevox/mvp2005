@@ -89,7 +89,7 @@ void cFETKeyboard::Unk238() {
     }
 }
 
-// The cursor blinks: half a second on, half a second off.
+// The cursor blinks: 16 frames on, 16 frames off.
 void cFETKeyboard::Update() {
     cFEMenuScreen::Update();
     if (mIsNew)

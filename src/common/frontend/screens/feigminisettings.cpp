@@ -138,7 +138,7 @@ bool cFEIGMiniSettings::OnAccept(int pad) {
 }
 
 // Finds the page that the stamp names. A controller can only change its own rumble, and the
-// batting minigame has no commentary.
+// batting minigame has no crowd.
 void cFEIGMiniSettings::OnEnter() {
     ShowModeName(Get("MODE", true)->AsText());
     mSceneType = (eSceneType)gFirstGameLoop->mScenes[0]->mBackend->mSettings->GetSceneType();

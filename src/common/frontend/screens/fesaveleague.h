@@ -8,8 +8,8 @@
 class cFEGridGroup;
 class cFEPopup;
 
-// Saves the season, deletes its file, quits to the main menu or retires. The settings say what
-// kind of file it is.
+// Saves the season, deletes its file, quits to the main menu or retires. The settings say what is
+// done with the file, which data it holds and what it is called.
 class cFESaveLeague : public cFEMenuScreen {
 public:
     cFESaveLeague(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -35,9 +35,9 @@ private:
 
     cFEGridGroup* mMenu;
     cFEPopup* mPopup;
-    int mUnk13C; // not set
-    int mFileKind;
-    int mUnk144;
+    int mUnk13C;   // not set
+    int mAction;   // what is done with the file, one of cFECardAccess's
+    int mSections; // which parts of the database it holds
     const unsigned short* mFileName;
 };
 

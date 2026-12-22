@@ -1,6 +1,5 @@
-// fetscelebrate.h: TSCELEBRATE, the clubs and the date over a film. The factory builds it for
-// that name (0x800BCF98), which gives the class its name. The name is that of the film, and the
-// factory knows it for a second, smaller class as well.
+// fetscelebrate.h: TSCELEBRATE and TSGENERIC, the clubs and the date over a film. The factory
+// builds it for both names (0x800BCF98); the class has the first.
 #ifndef FETSCELEBRATE_H
 #define FETSCELEBRATE_H
 

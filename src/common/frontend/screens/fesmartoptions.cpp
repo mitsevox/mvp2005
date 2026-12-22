@@ -323,7 +323,8 @@ void cFESmartOptions::UpdateRumbleRows() {
     }
 }
 
-// The screen about an unplugged controller goes by the same rule.
+// Either only the two controllers that play may use the screen, or all of them may. In the second
+// case the screen about unplugged controllers stops watching them.
 void cFESmartOptions::SetPlayersOnly(bool playersOnly) {
     cFEScreen* unplugged = cFEManager::Get()->FindScreen("UNPLUGGEDCTRL");
     if (unplugged)

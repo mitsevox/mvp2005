@@ -137,7 +137,7 @@ void cFEIngameTuning::StoreSliders() {
     }
 }
 
-// Shows the sliders of the page: batting, pitching, fielding, base running or injuries.
+// Shows the sliders of the page: pitching, batting, fielding, base running or injuries.
 void cFEIngameTuning::FillSliders() {
     // A setting, and its name in the language file.
     struct cSlider {
@@ -145,18 +145,58 @@ void cFEIngameTuning::FillSliders() {
         int mTextId;
     };
 
-    cSlider page0[] = {{0, 1445}, {1, 1391}, {2, 1392}, {3, 1409}, {4, 1415},
-                       {5, 1393}, {6, 1394}, {7, 1375}, {8, 1374}};
-    cSlider page1[] = {{9, 1400},   {10, 1418},  {11, 1401},  {12, 1419}, {13, 20315},
-                       {14, 20316}, {15, 23741}, {16, 23742}, {17, 23754}};
-    cSlider page2[] = {{18, 1379}, {19, 1380}, {20, 1378}, {21, 1404}, {22, 1405},
-                       {23, 1410}, {24, 1406}, {25, 1413}, {26, 1412}, {27, 1414},
-                       {28, 1434}, {29, 1435}, {30, 1433}, {31, 1446}};
-    cSlider page3[] = {{32, 1403}, {33, 1411}, {34, 1416}, {35, 1417}, {36, 1436},
-                       {37, 1437}, {38, 1438}, {39, 1439}, {40, 1429}};
-    cSlider page4[] = {{41, 1387}, {42, 1388}, {43, 1389}, {44, 1390}};
-    cSlider minigame[] = {{45, 1373}};
-    const cSlider* sliders = page1;
+    cSlider pitching[] = {
+        {TUNING_PITCHMETERSIZE, 1445},
+        {TUNING_PITCHSPEED, 1391},
+        {TUNING_CPU_PITCHER_BALL_RATE, 1392},
+        {TUNING_USER_PITCHER_FATIGUE, 1409},
+        {TUNING_CPU_PITCHER_FATIGUE, 1415},
+        {TUNING_USER_PITCH_CONTROL, 1393},
+        {TUNING_CPU_PITCH_CONTROL, 1394},
+        {TUNING_BULLPEN_FATIGUE_RATE, 1375},
+        {TUNING_BULLPEN_FATIGUE_GRACE_PERIOD, 1374},
+    };
+    cSlider batting[] = {
+        {TUNING_CONTACT, 1400},
+        {TUNING_CPU_CONTACT, 1418},
+        {TUNING_POWER, 1401},
+        {TUNING_CPU_POWER, 1419},
+        {TUNING_BUNTING_ABILITY, 20315},
+        {TUNING_CPU_BUNTING_ABILITY, 20316},
+        {TUNING_FOUL_BALL_FREQUENCY, 23741},
+        {TUNING_CPU_FOUL_BALL_FREQUENCY, 23742},
+        {TUNING_CPU_SWING_FREQUENCY, 23754},
+    };
+    cSlider fielding[] = {
+        {TUNING_OUTFIELDER_ASSISTED_SPEED, 1379}, {TUNING_OUTFIELDER_MANUAL_SPEED, 1380},
+        {TUNING_CPU_OUTFIELDER_SPEED, 1378},      {TUNING_INFIELDER_ASSISTED_SPEED, 1404},
+        {TUNING_INFIELDER_MANUAL_SPEED, 1405},    {TUNING_CPU_INFIELDER_SPEED, 1410},
+        {TUNING_USER_THROW_SPEED, 1406},          {TUNING_CPU_THROW_SPEED, 1413},
+        {TUNING_USER_THROW_ACCURACY, 1412},       {TUNING_CPU_THROW_ACCURACY, 1414},
+        {TUNING_USER_CATCH_ERRORS, 1434},         {TUNING_CPU_CATCH_ERRORS, 1435},
+        {TUNING_ACTION_CATCH_RADIUS, 1433},       {TUNING_CPU_CATCH_EFFORT, 1446},
+    };
+    cSlider baseRunning[] = {
+        {TUNING_BASERUNNING_SPEED, 1403},
+        {TUNING_CPU_BASERUNNING_SPEED, 1411},
+        {TUNING_USER_RUNNER_AGRESSIVENESS, 1416},
+        {TUNING_CPU_RUNNER_AGRESSIVENESS, 1417},
+        {TUNING_RUNNER_STEAL_SPEED, 1436},
+        {TUNING_CPU_RUNNER_STEAL_SPEED, 1437},
+        {TUNING_RUNNER_STEAL_DELAY, 1438},
+        {TUNING_CPU_RUNNER_STEAL_DELAY, 1439},
+        {TUNING_CPU_STEAL_RATE, 1429},
+    };
+    cSlider injuries[] = {
+        {TUNING_RUNNER_INJURY_FREQUENCY, 1387},
+        {TUNING_PITCHER_INJURY_FREQUENCY, 1388},
+        {TUNING_BATTER_INJURY_FREQUENCY, 1389},
+        {TUNING_FIELDER_INJURY_FREQUENCY, 1390},
+    };
+    cSlider minigame[] = {
+        {TUNING_PITCHING_MINIGAME_DIFFICULTY, 1373},
+    };
+    const cSlider* sliders = batting;
     int count = 0;
     switch (GetSceneType()) {
     case kSceneTypeHomeRunShowdown:
@@ -170,23 +210,23 @@ void cFEIngameTuning::FillSliders() {
         break;
     case kSceneTypeBaseball:
         switch (mPage) {
-        case 0:
-            sliders = page0;
+        case PAGE_PITCHING:
+            sliders = pitching;
             count = 9;
             break;
-        case 1:
+        case PAGE_BATTING:
             count = 9;
             break;
-        case 2:
-            sliders = page2;
+        case PAGE_FIELDING:
+            sliders = fielding;
             count = 14;
             break;
-        case 3:
-            sliders = page3;
+        case PAGE_BASE_RUNNING:
+            sliders = baseRunning;
             count = 9;
             break;
-        case 4:
-            sliders = page4;
+        case PAGE_INJURIES:
+            sliders = injuries;
             count = 4;
             break;
         }

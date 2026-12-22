@@ -2,6 +2,7 @@
 
 #include "common/database/databaselocale.h"
 #include "common/database/season.h"
+#include "common/frontend/fecardaccess.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -14,33 +15,34 @@
 
 extern int lbl_8061A48C;
 
-// Takes what is saved from the settings.
+// Takes what is done, with which data and with which file from the settings.
 cFESaveLeague::cFESaveLeague(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mPopup(0) {
     cFEScreenData* data = &cFESettings::Get()->mData;
-    mFileKind = data->mUnk4D4;
-    mUnk144 = data->mUnk4D8;
+    mAction = data->mUnk4D4;
+    mSections = data->mUnk4D8;
     mFileName = data->mUnk4DC;
 }
 
-// Puts the kind of file and its name on top and shows the menu for a dynasty or for an owner.
+// Puts what is done and the name of the file on the line that saves, and shows the menu for a
+// dynasty or for an owner under a title.
 void cFESaveLeague::OnEnter() {
     unsigned short title[32];
     unsigned short format[32];
-    const unsigned short* kind = 0;
-    switch (mFileKind) {
-    case 0:
-        kind = lbl_8061977C->GetText(1561);
+    const unsigned short* action = 0;
+    switch (mAction) {
+    case cFECardAccess::ACTION_LOAD:
+        action = lbl_8061977C->GetText(1561);
         break;
-    case 1:
-        kind = lbl_8061977C->GetText(1560);
+    case cFECardAccess::ACTION_SAVE:
+        action = lbl_8061977C->GetText(1560);
         break;
-    case 2:
-        kind = lbl_8061977C->GetText(1562);
+    case cFECardAccess::ACTION_DELETE:
+        action = lbl_8061977C->GetText(1562);
         break;
     case 3:
-        kind = lbl_8061977C->GetText(1544);
+        action = lbl_8061977C->GetText(1544);
         break;
     }
     if (mFileName) {
@@ -52,18 +54,18 @@ void cFESaveLeague::OnEnter() {
             USTR_sprintf(title, format, lbl_8061977C->GetText(17965));
         } else {
             USTR_frombytes(format, (const unsigned char*)"%s %s");
-            USTR_sprintf(title, format, kind, mFileName);
+            USTR_sprintf(title, format, action, mFileName);
         }
     } else {
-        USTR_strcpy(title, kind);
+        USTR_strcpy(title, action);
     }
     Get("TITLE", true)->AsText()->SetText(title);
     PlaceTitle(Get("TITLE", true)->AsText(), Get("SH1", true)->AsShape());
     if (mFileName) {
         USTR_frombytes(format, (const unsigned char*)"%s %s");
-        USTR_sprintf(title, format, kind, mFileName);
+        USTR_sprintf(title, format, action, mFileName);
     } else {
-        USTR_strcpy(title, kind);
+        USTR_strcpy(title, action);
     }
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
@@ -152,9 +154,9 @@ bool cFESaveLeague::OnDownReleased(int pad) {
 void cFESaveLeague::GetNextScreen(char* name) {
     cFEElement* line = mMenu->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true);
     if (strcmp(line->mName, "SAVEFILE") == 0)
-        cFESettings::Get()->mData.SetUnk4C4(mFileKind, mUnk144, 0, mFileName);
+        cFESettings::Get()->mData.SetUnk4C4(mAction, mSections, 0, mFileName);
     else if (strcmp(line->mName, "DELETEFILE") == 0)
-        cFESettings::Get()->mData.SetUnk4C4(2, mUnk144, 0, mFileName);
+        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_DELETE, mSections, 0, mFileName);
     strncpy(name, line->mName, 16);
 }
 
