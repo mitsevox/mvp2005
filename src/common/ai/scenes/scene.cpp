@@ -468,8 +468,6 @@ extern int lbl_80620164;                       // Reflections are drawn.
 extern bool lbl_8061B3BC;                       // A debug setting holds the play.
 extern const COORD3 lbl_8068BEB8;
 extern float lbl_8061CA28;
-void fn_8018C9C8(cBallActor* ball, const COORD3* position, const COORD3* velocity,
-                 const COORD3* spin);
 }
 
 // The sphere map holds a small picture of the surroundings from where the camera looks.
@@ -565,7 +563,7 @@ void cTPScene::ThrowDebugBall()
             GetLayerCamera(kMainLayer)->mDebugView->CopyViewAxes(&ahead, &up, &side);
             ahead = Scale(Normalize(ahead), lbl_8061CA28);
             ball->mFlight->mUsesBallpark = 1;
-            fn_8018C9C8(ball, &position, &ahead, &lbl_8068BEB8);
+            ball->LaunchDebugBall(position, ahead, lbl_8068BEB8);
         }
     }
 }
@@ -2369,7 +2367,6 @@ float cSceneReplay::GetEndTime()
     return time;
 }
 
-extern "C" int fn_801886C0(cBallActor* ball);
 // Has every actor take its pose from the replay camera's start.
 extern "C" void fn_802D5F74(cPresentationCamera* camera);
 extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
@@ -2389,7 +2386,7 @@ void cSceneReplay::SetActive(int active)
         mScene->mBall->SetTrailStrength(0.0f);
     } else {
         cBallActor* ball = mScene->mBall;
-        ball->SetTrailLength(fn_801886C0(ball));
+        ball->SetTrailLength(ball->GetDefaultTrailLength());
     }
 
     mCamera = 0;
@@ -2653,8 +2650,6 @@ void cSceneReplay::UpdateCameraControls(int controller)
 }
 
 extern "C" {
-void fn_80188044(cBallActor* ball, int);
-void fn_801889C0(cBallActor* ball);
 float fn_80301E44(cTPScene* scene, COORD3 position);
 void fn_802FFAD4(const COORD3* position, int, int, float size);
 }
@@ -2666,18 +2661,18 @@ void cSceneReplay::Draw()
     if (mActive) {
         DrawCameraMarker();
         if (mQuick) {
-            fn_80188044(mScene->mBall, 0);
+            mScene->mBall->DrawPath(0);
         } else {
             cBallActor* ball = mScene->mBall;
             ball->SetTrailStrength(1.1f);
-            fn_801889C0(ball);
+            ball->DrawTrail();
         }
     }
 
     cPresentationView* view = mScene->mDrawnLayer;
     if (!mScene->mUnk700->mUmpireAI->GetBlownCall() && view == mScene->GetLayer(5)
         && view->mPlayback->Unk8016AD44())
-        fn_80188044(mScene->mBall, 0);
+        mScene->mBall->DrawPath(0);
 }
 
 // Marks the point on the ground that the free camera looks at.

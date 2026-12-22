@@ -309,7 +309,7 @@ void DerbySounds::OnAudioTrigger(int scene, cGameEvent* payload)
 {
     cAudioTrigger* trigger = (cAudioTrigger*)payload;
     int type = trigger->mTriggerType;
-    cUmpire* umpire = trigger->mUmpire;
+    cUmpire* umpire = (cUmpire*)trigger->mPlayer;
     if (type == AUDIO_TRIGGER_UMPIRE_SAFE || type == AUDIO_TRIGGER_UMPIRE_SAFE_CLOSE
         || type == AUDIO_TRIGGER_UMPIRE_OUT_CLOSE || type == AUDIO_TRIGGER_UMPIRE_BALL
         || type == AUDIO_TRIGGER_UMPIRE_STRIKE_LOOKING || type == AUDIO_TRIGGER_UMPIRE_3RD_STRIKE_LOOKING
@@ -891,7 +891,7 @@ void BattingSounds::OnAudioTrigger(int scene, cGameEvent* payload)
 {
     cAudioTrigger* trigger = (cAudioTrigger*)payload;
     int type = trigger->mTriggerType;
-    cUmpire* umpire = trigger->mUmpire;
+    cUmpire* umpire = (cUmpire*)trigger->mPlayer;
     if (type == AUDIO_TRIGGER_UMPIRE_SAFE || type == AUDIO_TRIGGER_UMPIRE_SAFE_CLOSE
         || type == AUDIO_TRIGGER_UMPIRE_OUT_CLOSE || type == AUDIO_TRIGGER_UMPIRE_BALL
         || type == AUDIO_TRIGGER_UMPIRE_STRIKE_LOOKING || type == AUDIO_TRIGGER_UMPIRE_3RD_STRIKE_LOOKING
@@ -1294,7 +1294,7 @@ void PitchingSounds::OnAudioTrigger(int scene, cGameEvent* payload)
 {
     cAudioTrigger* trigger = (cAudioTrigger*)payload;
     int type = trigger->mTriggerType;
-    cUmpire* umpire = trigger->mUmpire;
+    cUmpire* umpire = (cUmpire*)trigger->mPlayer;
     if (type == AUDIO_TRIGGER_UMPIRE_SAFE || type == AUDIO_TRIGGER_UMPIRE_SAFE_CLOSE
         || type == AUDIO_TRIGGER_UMPIRE_OUT_CLOSE || type == AUDIO_TRIGGER_UMPIRE_BALL
         || type == AUDIO_TRIGGER_UMPIRE_STRIKE_LOOKING || type == AUDIO_TRIGGER_UMPIRE_3RD_STRIKE_LOOKING

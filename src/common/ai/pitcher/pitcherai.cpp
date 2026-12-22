@@ -32,8 +32,6 @@ extern float gPitchSpinScales[16];
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitY;
 extern const COORD3 gUnitZ;
-// Sends the ball to a target.
-extern "C" void fn_801896E8(cBallActor* ball, const COORD3* release, const COORD2* target, const COORD3* spin, float speed, float speedFactor);
 void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector);
 
 float GetPitchSpeedFactor(float speed, int difficulty, cTPScene* scene, int side);
@@ -1078,7 +1076,7 @@ void cPitcherAIState::InitiatePitch()
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
     GetBall()->SetPitch(mUnkC);
     InstallOwnedAction(CreateWindupActions());
-    pitcher->mInt8F0 = 1;
+    pitcher->mThrowKind = kThrowPitch;
     RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_PITCH_INITIATED, 0, 0, 0);
     mAI->mManager->StartWindup();
 }
@@ -1479,7 +1477,7 @@ void cPitcherAIState::ReleasePitch(const COORD3& position)
     }
 
     float speedFactor = GetPitchSpeedFactor(speed, difficulty, mScene, pitcher->mInt708);
-    fn_801896E8(ball, &release, &mTarget, &spin, speed, speedFactor);
+    ball->Pitch(release, mTarget, spin, speed, speedFactor);
     mUnk1C = 1;
     mUnk734.CheckPitcherStaminaInjury(mTunables->LowEnergyInjury);
 }

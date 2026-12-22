@@ -15,13 +15,9 @@
 #include "unk/debugtext.h"
 
 extern "C" {
-unsigned int fn_80296998(cGoalMovement* movement, int, unsigned int);
-float fn_802958F4(cGoalMovement* movement, cPlayer* player, float speed, cChooseTarget* target);
 void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target, int event,
                  float time, COORD3* points, int* selection, int pointCount);
 extern const COORD3 gUnitY;
-// How long until the ball's path meets a point, looked for between two times. Also gives where.
-float fn_80191068(cBallActor* ball, const COORD3& point, COORD3* meeting, float from, float to, int);
 // Picks the kind of catch and where it is made.
 void fn_80281A7C(cCatchGoal* goal, cPlayer* player, cChooseTarget* target);
 cPlayer* GetMovementRequestOwner(const cMovementRequest* request);
@@ -312,7 +308,7 @@ int cCatchGoal::Update(cPlayer* player)
     }
     if (mFlag12)
         ShowDebugText(1.0f / 60.0f, 0.3f, 0.3f, "Fail To Catch Assignment");
-    if (player->mFlag71C_8000) {
+    if (player->mHeldOffWall) {
         if (FlatDistanceSquared(player->GetPosition(), GetCatchPoint()) > 9216.0f) {
             float time = ball->FindNextEventTime(0.0f, 3);
             if (time != -1.0f) {
@@ -1365,9 +1361,9 @@ void cCatchGoal::GetStartKinds(unsigned int* standing, unsigned int* running)
     *standing = 0xEA68D008;
     *running = 0;
     if (mFlag26)
-        *running = fn_80296998(mMovement, 8, 0);
+        *running = mMovement->GetAnimationForMode(8, 0);
     else
-        *running = fn_80296998(mMovement, 16, 0);
+        *running = mMovement->GetAnimationForMode(16, 0);
 }
 
 // Looks at the angle of a fly ball. One that comes down steeply above the waist, with time to wait,
@@ -1562,7 +1558,7 @@ int cCatchGoal::MeetBall(cPlayer* player, cChooseTarget* target)
                                        0.0f, position.x, position.y, position.z);
                     placement.TransformPoint(hand, glove);
                     COORD3 meeting;
-                    float time = fn_80191068(ball, glove, &meeting, left - window, left + window, 0);
+                    float time = ball->FindNearestTime(glove, &meeting, left - window, left + window, 0);
                     if (time > left - window && time < left + window) {
                         moved = 1;
                         mTimeOffset = now + time - catchTime;
@@ -1676,7 +1672,7 @@ float cCatchGoal::GetTimeToSpare()
                                              GetMovementRequestOwner(this)->GetGroundPosition()));
         distance -= 12.0f;
         if (distance > 0.0f) {
-            float speed = fn_802958F4(mMovement, GetMovementRequestOwner(this), -1.0f, 0);
+            float speed = mMovement->LimitSpeed(GetMovementRequestOwner(this), -1.0f, 0);
             if (speed > 0.0f)
                 spare = distance / speed;
             float early = 0.2f;

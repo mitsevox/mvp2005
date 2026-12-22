@@ -1,0 +1,1279 @@
+// The database that decides which line the commentators may say when. The file's name is ours.
+#include "unk/speechdb.h"
+
+#include "common/ai/player/player.h"
+#include "common/ai/scenes/scene.h"
+#include "gc/exception/gameloop.h"
+#include "unk/audio.h"
+#include "unk/speechparms.h"
+#include "unk/speechstate.h"
+#include "unk/unk_8000F598.h"
+
+extern "C" int fn_8033E958(const char* format, ...);
+void LoadUnk802B912C(const char* path);
+void ReleaseUnk802B9180();
+
+extern "C" void fn_800653A4(void*);
+void FillSpeechRequest(SpeechRequest* request, PlayState* play);
+// The way an event is rated. 0 for almost all, which only the constraints rate.
+extern "C" int fn_80054DEC(SpeechEvent event);
+void SetVirtualEvent(SpeechRequest* request, VirtualSpeechEvent event);
+void PlaySpeechRequest(const SpeechRequest* request);
+
+static const char* gSpeechDBPath = "AUDIO/SPEECHDB/SPEECHDB.BIG";
+
+// The number that the database has for each event of SpeechEvent.
+unsigned short gSpeechEventIds[SPEECH_EVENTS_NUM] = {
+    1466, 779, 789, 788, 446, 1742, 1743, 1745, 1744, 1741, 1736, 1746,
+    1739, 1737, 1740, 1738, 884, 1696, 1697, 1845, 1842, 1843, 1826, 1638,
+    1841, 1125, 1701, 1703, 1705, 1126, 1597, 1374, 1144, 1053, 1193, 869,
+    1259, 1054, 819, 1261, 860, 1715, 867, 1607, 1375, 683, 868, 906,
+    1431, 1593, 1417, 1459, 1728, 1163, 1388, 1389, 1376, 1395, 1397, 1392,
+    1402, 1404, 1406, 1377, 1672, 1663, 1665, 1103, 976, 871, 1410, 1411,
+    1834, 1461, 685, 1058, 889, 968, 1165, 1594, 950, 48, 1650, 890,
+    1645, 995, 1015, 1022, 1169, 1170, 1647, 1150, 1378, 1648, 1141, 1017,
+    780, 1235, 365, 1621, 1620, 784, 887, 1612, 1614, 1615, 907, 1018,
+    1256, 1240, 974, 1174, 1175, 1176, 975, 134, 1379, 1726, 1724, 1342,
+    1190, 1700, 1631, 1635, 1640, 1641, 798, 893, 1717, 1716, 1731, 856,
+    844, 714, 515, 894, 1642, 895, 777, 909, 835, 994, 1486, 117,
+    1128, 678, 717, 1485, 888, 129, 1021, 914, 961, 967, 840, 785,
+    505, 1414, 861, 1445, 1444, 1462, 957, 1679, 1630, 775, 838, 1596,
+    1473, 1454, 818, 1714, 1435, 1255, 848, 1129, 1674, 882, 1683, 1684,
+    1732, 1734, 901, 902, 998, 997, 1060, 859, 996, 1243, 1164, 969,
+    756, 852, 1472, 1733, 569, 1032, 1045, 1046, 1055, 1222, 854, 855,
+    897, 817, 1718, 851, 1229, 1727, 1628, 846, 467, 265, 1484, 422,
+    264, 900, 849, 1047, 1463, 977, 905, 1654, 1179, 911, 1750, 1627,
+    1162, 1602, 1601, 1135, 1606, 1604, 1605, 1443, 1195, 1416, 393, 1152,
+    959, 1490, 1470, 1124, 1448, 787, 1432, 1655, 1626, 1298, 966, 1038,
+    786, 1806, 973, 1332, 772, 839, 115, 1272, 922, 1709, 44, 1344,
+    1367, 1362, 1836, 1365, 1369, 1366, 1351, 1357, 1364, 1360, 1347, 1346,
+    1353, 1380, 1808, 971, 1441, 1440, 1180, 1350, 453, 1059, 991, 1186,
+    1185, 842, 841, 132, 972, 1138, 1034, 1421, 1424, 1423, 1348, 1035,
+    896, 1131, 912, 1139, 1140, 1056, 1132, 1051, 1052, 1625, 1634, 556,
+    133, 834, 388, 389, 1234, 873, 390, 1422, 955, 947, 948, 986,
+    1001, 956, 106, 832, 1241, 1447, 881, 1039, 1040, 1057, 768, 1753,
+    1003, 999, 263, 857, 845, 898, 899, 514, 1041, 1456, 1457, 1183,
+    1225, 1224, 1223, 1623, 671, 1847, 1699, 1698, 993, 1071, 748, 831,
+    1000, 917, 920, 919, 953, 1481, 1685, 875, 910, 945, 1702, 1707,
+    1706, 1598, 1371, 1148, 1133, 1690, 1608, 1372, 464, 1455, 942, 1182,
+    1460, 926, 862, 1600, 928, 830, 933, 1048, 932, 931, 1609, 1370,
+    915, 622, 559, 1644, 1661, 1719, 1657, 1658, 1651, 1656, 1652, 1252,
+    1247, 1653, 1383, 1384, 1387, 771, 837, 776, 95, 574, 1643, 1729,
+    1846, 1844, 1730, 1415, 1425, 924, 814, 923, 813, 925, 812, 921,
+    447, 805, 916, 1438, 1437, 1439, 516, 1837, 903, 858, 796, 1835,
+    904, 778, 276, 1173, 1172, 1649, 690, 940, 939, 791, 1013, 692,
+    790, 793, 1747, 941, 877, 1478, 1632, 1477, 36, 1419, 1749, 880,
+    1230, 1231, 1840, 1838,
+};
+
+// EA's names for the entries of the other lists, in the game's order, as the files have them.
+const char* gVirtualSpeechEventNames[NUM_VIRTUAL_SPEECH_EVENTS] = {
+    "\"outfielder_arm_power_right\"",
+    "\"outfielder_arm_power_center\"",
+    "\"outfielder_arm_power_left\"",
+    "\"bunt_pre_cc_1\"",
+    "\"bunt_pre_cc_2\"",
+    "\"hit_behind_runner_cc_offence\"",
+    "\"hit_behind_runner_cc_defence\"",
+    "\"steal_pre_cc_base_stealing\"",
+    "\"steal_pre_cc_offence\"",
+    "\"sacfly_pre_cc\"",
+    "\"hit_by_ptch\"",
+    "\"bunt for hit bunter putout cc\"",
+    "\"bunt runner out\"",
+    "\"bunt with putout\"",
+    "\"wild pitch\"",
+    "\"batterCurrentSeasonStat\"",
+    "\"batterPreviousSeasonStat\"",
+    "\"general run scored cc\"",
+    "\"general catch for out cc\"",
+    "\"home plate collision cc\"",
+    "\"general sacrifice fly cc\"",
+    "\"general stealing cc\"",
+    "\"general strikeout cc\"",
+    "\"pitcher three hundred strikeouts in season\"",
+    "\"no hitter possible\"",
+    "\"misexecuted swing intent\"",
+    "\"general hit and outcome cc\"",
+    "\"general forced or tagged out cc\"",
+    "\"general picked off cc\"",
+    "\"all post play cc\"",
+    "\"general doubleplay cc\"",
+    "\"general hit by pitch cc\"",
+    "\"infldr_err_catch\"",
+    "\"batter_prev_stolen_bases\"",
+    "\"pitch_intro_level_1\"",
+    "\"pitch_intro_LTT\"",
+    "\"batter_footspeed\"",
+    "\"general fielding hit ball cc\"",
+    "\"general bunting cc\"",
+    "\"strikeout focus on batter\"",
+    "\"strikeout focus on pitcher\"",
+    "\"all runner advancing cc\"",
+    "\"general walk cc\"",
+    "\"strike focus on pitcher\"",
+    "\"strike focus on batter\"",
+    "\"strike ltt focus on pitcher\"",
+    "\"strike ltt focus on batter\"",
+    "\"strikeout cc focus on batter\"",
+    "\"strikeout cc focus on pitcher\"",
+    "\"ball focus on pitcher\"",
+    "\"ball focus on batter\"",
+    "\"ball ltt focus on pitcher\"",
+    "\"ball ltt focus on batter\"",
+    "\"ball cc focus on batter\"",
+    "\"ball cc focus on pitcher\"",
+    "\"strike cc focus on batter\"",
+    "\"strike cc focus on pitcher\"",
+    "\"strikeout missed bunt\"",
+    "\"general safe in replay cc\"",
+    "\"general RBI cc\"",
+    "\"general run scored in replay cc\"",
+    "\"pitcher rated pitch\"",
+    "\"pitcher best pitch\"",
+    "\"pitcher pitch list\"",
+    "\"phase one pitcher comment\"",
+    "\"pitcherERA\"",
+    "\"batter prev avg hr rbi\"",
+    "\"count\"",
+    "\"count ltt\"",
+    "\"general cutoff play no out cc\"",
+    "\"batter_current_2b\"",
+    "\"batter_current_3b\"",
+    "\"batter_current_hits\"",
+    "\"batter_current_runs_scored\"",
+    "\"batter_current_stolen_bases\"",
+    "\"batter_current_avg_hr_rbi\"",
+};
+
+const char* gSpeechTriggerNames[NUM_SPEECH_TRIGGERS] = {
+    "\"after foul\"",
+    "\"before 1st pitch\"",
+    "\"after ball\"",
+    "\"after strike\"",
+    "\"after strikeout\"",
+    "\"after pitcher intro\"",
+    "\"start of play\"",
+    "\"strikeout\"",
+    "\"strike\"",
+    "\"during hit isolation AR\"",
+    "\"during misexecuted swing AR\"",
+    "\"during check-swing contact AR\"",
+    "\"during homerun (watching ball) AR\"",
+    "\"during homerun (watching batter) AR\"",
+    "\"during close out at first AR\"",
+    "\"during close out at second AR\"",
+    "\"during close out at third AR\"",
+    "\"during close out at home AR\"",
+    "\"during spectacular catch AR\"",
+    "\"during strikeout (watching batter) AR\"",
+    "\"during strikeout (watching pitcher) AR\"",
+    "\"during strikeout looking - corner pitch AR\"",
+    "\"during walk - corner pitch AR\"",
+    "\"during pitcher catches comebacker AR\"",
+    "\"during pitcher misses comebacker AR\"",
+    "\"during pitcher gets batter out AR\"",
+    "\"during infielder fields ball AR\"",
+    "\"during infielder fields ball and throws AR\"",
+    "\"during fielder catching AR\"",
+    "\"during standard double play AR\"",
+    "\"during steal second AR\"",
+    "\"during steal third AR\"",
+    "\"during steal home AR\"",
+    "\"during home plate collision AR\"",
+    "\"during hit by pitch AR\"",
+    "\"during wild pitch AR\"",
+    "\"during sacrifice fly AR\"",
+    "\"during sacrifice bunt AR\"",
+    "\"during bunt for base hit AR\"",
+    "\"during full play AR\"",
+    "\"during first of two part full play AR\"",
+    "\"during second of two part full play AR\"",
+    "\"after bunt\"",
+    "\"during pitcher hit by comebacker AR\"",
+    "\"after out in play\"",
+    "\"ball\"",
+    "\"during generic strikeout AR\"",
+    "\"during close safe at first AR\"",
+    "\"during close safe at second AR\"",
+    "\"during close safe at third AR\"",
+    "\"during close safe at home AR\"",
+    "\"during caught stealing second AR\"",
+    "\"during caught stealing third AR\"",
+    "\"during caught stealing home AR\"",
+    "\"during doubleplay killed by slide AR\"",
+    "\"during cutoff man for out AR\"",
+    "\"during cutoff man no out AR\"",
+    "\"pitch initiated\"",
+    "\"during strikeout looking - high/low pitch AR\"",
+    "\"during walk - high/low pitch AR\"",
+    "\"widget\"",
+    "\"bunt\"",
+    "\"during RBI AR\"",
+    "\"count\"",
+};
+
+const char* gSpeechCategoryNames[NUM_SPEECH_CATEGORIES] = {
+    "\"environmental\"",
+    "\"batter intro and attributes phase\"",
+    "\"batter stats phase\"",
+    "\"batter hot and cold zones phase\"",
+    "\"pitcher intro phase\"",
+    "\"pitcher stats and attributes phase\"",
+    "\"pitcher individual pitches phase\"",
+    "\"PBP\"",
+    "\"informational\"",
+    "\"ball is foul\"",
+    "\"against lefty pitchers\"",
+    "\"against righty pitchers\"",
+    "\"switch hitting\"",
+    "\"RBIs\"",
+    "\"uses array banks\"",
+    "\"pitcher batting\"",
+    "\"current pitcher batting\"",
+    "\"strategy\"",
+    "\"no worky\"",
+    "\"colour commentary\"",
+};
+
+const char* gSpeechConstraintNames[NUM_SPEECH_CONSTRAINTS] = {
+    "\"batter is a pitcher\"",
+    "\"batter is not a pitcher\"",
+    "\"batter is a switch hitter\"",
+    "\"left-handed pitcher\"",
+    "\"right-handed pitcher\"",
+    "\"great bunter batting\"",
+    "\"once per play\"",
+    "\"once per game\"",
+    "\"two or three times per batter\"",
+    "\"once per batter\"",
+    "\"two or three times per pitcher\"",
+    "\"once per pitcher\"",
+    "\"temporarily disable\"",
+    "\"current pitcher is batting\"",
+    "\"stadium is open topped\"",
+    "\"once per inning\"",
+    "\"never plays\"",
+    "\"runners in scoring position\"",
+    "\"early in the game\"",
+    "\"mid way through the game\"",
+    "\"late in the game\"",
+    "\"intentional walk\"",
+    "\"play long at bat\"",
+    "\"play too many mistake pitches cc\"",
+    "\"once per at bat\"",
+    "\"play on deck comment\"",
+    "\"play too many balls cc\"",
+    "\"play too many of pitch type\"",
+    "\"dynasty mode active\"",
+    "\"play bean almost cc\"",
+    "\"play bunt pre cc 1\"",
+    "\"play bunt pre cc 2\"",
+    "\"play left fielder arm power\"",
+    "\"play center fielder arm power\"",
+    "\"play right fielder arm power\"",
+    "\"play batter stats widget\"",
+    "\"play batter hot and cold zones widget\"",
+    "\"play pitcher stats and attributes widget\"",
+    "\"play pitcher individual pitches widget\"",
+    "\"play too many of pitch type post ball\"",
+    "\"play too many of pitch type post strike\"",
+    "\"play double play pre cc\"",
+    "\"play hit and run pre cc\"",
+    "\"play hit behind runner cc offence\"",
+    "\"play hit behind runner cc defence\"",
+    "\"play steal pre cc base stealing\"",
+    "\"play steal pre cc offence\"",
+    "\"play sacfly pre cc\"",
+    "\"play scoring opportunity cc\"",
+    "\"checked swing\"",
+    "\"misexecuted swing\"",
+    "\"no restart during play\"",
+    "\"ball contacted bat\"",
+    "\"ball passed through strike zone\"",
+    "\"misexecuted pitch\"",
+    "\"runner on first\"",
+    "\"runner on second\"",
+    "\"play penultimate inning\"",
+    "\"max outs not reached\"",
+    "\"no steal attempts in play\"",
+    "\"no advances in play\"",
+    "\"attempted bunt\"",
+    "\"foul occurred\"",
+    "\"batter swung at pitch\"",
+    "\"batter did not swing at pitch\"",
+    "\"three pitches thrown\"",
+    "\"obvious ball\"",
+    "\"did not attempt sacrifice bunt\"",
+    "\"play strikeout many in game cc\"",
+    "\"pitch intended to be strike\"",
+    "\"pitch intended to be ball\"",
+    "\"one out made in play\"",
+    "\"no outs made in play\"",
+    "\"two outs made in play\"",
+    "\"replay showing bobbled catch\"",
+    "\"replay showing barehanded catch\"",
+    "\"replay showing missed catch\"",
+    "\"replay showing tipped catch\"",
+    "\"replay showing error catch\"",
+    "\"replay showing no missed catches\"",
+    "\"replay showing diving or sliding catch\"",
+    "\"general\"",
+    "\"specific\"",
+    "\"real grass\"",
+    "\"ball did not contact bat\"",
+    "\"lead runner out\"",
+    "\"any runner out\"",
+    "\"no runners on base\"",
+    "\"run scores in play\"",
+    "\"batter is out\"",
+    "\"third base runner is out\"",
+    "\"bunt successful\"",
+    "\"runners on base\"",
+    "\"game not over\"",
+    "\"no hitter possible\"",
+    "\"game is tied\"",
+    "\"top of inning\"",
+    "\"bottom of inning\"",
+    "\"in final inning\"",
+    "\"batter struck out more than twice\"",
+    "\"comebacker hit pitcher in head\"",
+    "\"comebacker hit pitcher\"",
+    "\"pitcher fielded hit ball\"",
+    "\"non-pitcher fielded hit ball\"",
+    "\"at least two balls\"",
+    "\"less than two strikes\"",
+    "\"three hundred ks in season\"",
+    "\"cc did not just play\"",
+    "\"more specific\"",
+    "\"in bottom of inning\"",
+    "\"in top of inning\"",
+    "\"close game\"",
+    "\"widget rating less important\"",
+    "\"replay showing blown call by ump\"",
+    "\"replay not showing blown call by ump\"",
+    "\"first pitch of game\"",
+    "\"dynasty mode inactive\"",
+    "\"75 percent\"",
+    "\"play generic ball pbp\"",
+    "\"preintentional walk\"",
+    "\"three times per game\"",
+    "\"ball did not pass through strike zone\"",
+    "\"smoking jacket active\"",
+    "\"smoking jacket inactive\"",
+    "\"batter played last season\"",
+    "\"pitcher played last season\"",
+    "\"last pitch close to upper edge\"",
+    "\"last pitch close to lower edge\"",
+    "\"last pitch close to inside corner\"",
+    "\"last pitch close to outside corner\"",
+    "\"poor batter once per pitcher per game\"",
+    "\"walk will setup force play\"",
+    "\"25 percent\"",
+    "\"runners advanced in play\"",
+    "\"focus on batter\"",
+    "\"focus on pitcher\"",
+    "\"starting pitcher\"",
+    "\"current season pitcher comment valid\"",
+    "\"current season pitcher comment invalid\"",
+    "\"current season batter comment valid\"",
+    "\"current season batter comment invalid\"",
+    "\"general pitcher comment valid\"",
+    "\"more than one inning in game\"",
+    "\"not heart of the lineup\"",
+    "\"less than two outs\"",
+    "\"first pitch was strike\"",
+    "\"first pitch was ball\"",
+    "\"at least three strikeouts in game\"",
+    "\"play world series penultimate inning\"",
+    "\"play count\"",
+    "\"play pitcher has no stuff\"",
+    "\"play pitcher has his stuff\"",
+    "\"batter footspeed\"",
+    "\"widget rating more important\"",
+    "\"regular season\"",
+};
+
+const char* gSpeechTrackerNames[NUM_SPEECH_TRACKERS] = {
+    "\"total in current play\"",
+    "\"total in current game\"",
+    "\"total for each batter\"",
+    "\"total for each pitcher\"",
+    "\"total in current inning\"",
+    "\"total for current at bat\"",
+    "\"count\"",
+};
+
+// Two histories for the commentary's own questions: the events said and those asked for.
+extern EntryRing* lbl_80687600;
+extern EntryRing* lbl_80687604;
+
+// Return what is counted for a category, and report a category that the database does not count.
+cPeriodSpeechTracker<SPEECH_PERIOD_PLAY>* cSpeechDB::GetPlayTracker(int category)
+{
+    cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_PLAY);
+    if (!tracker) {
+        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+                    gSpeechTrackerNames[SPEECH_TRACKER_PLAY], gSpeechCategoryNames[category]);
+    }
+    return (cPeriodSpeechTracker<SPEECH_PERIOD_PLAY>*)tracker;
+}
+
+cPeriodSpeechTracker<SPEECH_PERIOD_GAME>* cSpeechDB::GetGameTracker(int category)
+{
+    cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_GAME);
+    if (!tracker) {
+        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+                    gSpeechTrackerNames[SPEECH_TRACKER_GAME], gSpeechCategoryNames[category]);
+    }
+    return (cPeriodSpeechTracker<SPEECH_PERIOD_GAME>*)tracker;
+}
+
+cBatterSpeechTracker* cSpeechDB::GetBatterTracker(int category)
+{
+    cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_BATTER);
+    if (!tracker) {
+        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+                    gSpeechTrackerNames[SPEECH_TRACKER_BATTER], gSpeechCategoryNames[category]);
+    }
+    return (cBatterSpeechTracker*)tracker;
+}
+
+cPitcherSpeechTracker* cSpeechDB::GetPitcherTracker(int category)
+{
+    cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_PITCHER);
+    if (!tracker) {
+        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+                    gSpeechTrackerNames[SPEECH_TRACKER_PITCHER], gSpeechCategoryNames[category]);
+    }
+    return (cPitcherSpeechTracker*)tracker;
+}
+
+cPeriodSpeechTracker<SPEECH_PERIOD_INNING>* cSpeechDB::GetInningTracker(int category)
+{
+    cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_INNING);
+    if (!tracker) {
+        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+                    gSpeechTrackerNames[SPEECH_TRACKER_INNING], gSpeechCategoryNames[category]);
+    }
+    return (cPeriodSpeechTracker<SPEECH_PERIOD_INNING>*)tracker;
+}
+
+cPeriodSpeechTracker<SPEECH_PERIOD_AT_BAT>* cSpeechDB::GetAtBatTracker(int category)
+{
+    cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_AT_BAT);
+    if (!tracker) {
+        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+                    gSpeechTrackerNames[SPEECH_TRACKER_AT_BAT], gSpeechCategoryNames[category]);
+    }
+    return (cPeriodSpeechTracker<SPEECH_PERIOD_AT_BAT>*)tracker;
+}
+
+// Makes the tracker of one kind.
+cSpeechTracker* CreateSpeechTracker(int kind)
+{
+    cSpeechTracker* tracker;
+    switch (kind) {
+    case SPEECH_TRACKER_PLAY:
+        tracker = new ((cMemHeap*)0) cPeriodSpeechTracker<SPEECH_PERIOD_PLAY>;
+        MEM_validateclasses();
+        return tracker;
+    case SPEECH_TRACKER_GAME:
+        tracker = new ((cMemHeap*)0) cPeriodSpeechTracker<SPEECH_PERIOD_GAME>;
+        MEM_validateclasses();
+        return tracker;
+    case SPEECH_TRACKER_BATTER:
+        tracker = new ((cMemHeap*)0) cBatterSpeechTracker;
+        MEM_validateclasses();
+        return tracker;
+    case SPEECH_TRACKER_PITCHER:
+        tracker = new ((cMemHeap*)0) cPitcherSpeechTracker;
+        MEM_validateclasses();
+        return tracker;
+    case SPEECH_TRACKER_INNING:
+        tracker = new ((cMemHeap*)0) cPeriodSpeechTracker<SPEECH_PERIOD_INNING>;
+        MEM_validateclasses();
+        return tracker;
+    case SPEECH_TRACKER_AT_BAT:
+        tracker = new ((cMemHeap*)0) cPeriodSpeechTracker<SPEECH_PERIOD_AT_BAT>;
+        MEM_validateclasses();
+        return tracker;
+    case SPEECH_TRACKER_COUNT:
+        tracker = new ((cMemHeap*)0) cCountSpeechTracker;
+        MEM_validateclasses();
+        return tracker;
+    }
+    return 0;
+}
+
+cSpeechDB::cSpeechDB(Unk80048A10* commentary)
+    : mpCommentary(commentary),
+      mTriggers(NUM_SPEECH_TRIGGERS),
+      mCategories(NUM_SPEECH_CATEGORIES),
+      mConstraints(NUM_SPEECH_CONSTRAINTS),
+      mTrackerKinds(NUM_SPEECH_TRACKERS),
+      mVirtualEvents(NUM_VIRTUAL_SPEECH_EVENTS),
+      mEvents(SPEECH_EVENTS_NUM),
+      mEventsAtTriggers(&mTriggers, &mEvents),
+      mCategoriesOfEvents(&mEvents, &mCategories),
+      mConstraintsOnCategories(&mCategories, &mConstraints),
+      mTrackersOfCategories(&mCategories, &mTrackerKinds),
+      mCategoriesOfVirtualEvents(&mVirtualEvents, &mCategories),
+      mVirtualEventsAtTriggers(&mTriggers, &mVirtualEvents),
+      mpTrackers(0)
+{
+    Reset();
+    mpCandidates = new ((cMemHeap*)0) cSpeechCandidateList(40);
+    mpRequests = new ((cMemHeap*)0) cSpeechRequestRing(20);
+    lbl_80687600 = new ((cMemHeap*)0) EntryRing(40);
+    lbl_80687604 = new ((cMemHeap*)0) EntryRing(40);
+    MEM_validateclasses();
+    mLastIsVirtual = 0;
+    mLastEvent = SPEECH_EVENTS_NUM;
+    mLastVirtualEvent = NUM_VIRTUAL_SPEECH_EVENTS;
+}
+
+cSpeechDB::~cSpeechDB()
+{
+    if (mpCandidates) {
+        delete mpCandidates;
+        mpCandidates = 0;
+    }
+    if (mpRequests) {
+        delete mpRequests;
+        mpRequests = 0;
+    }
+    if (lbl_80687600) {
+        delete lbl_80687600;
+        lbl_80687600 = 0;
+    }
+    if (lbl_80687604) {
+        delete lbl_80687604;
+        lbl_80687604 = 0;
+    }
+}
+
+// Reads every table and makes the trackers.
+void cSpeechDB::Load()
+{
+    mEvents.Load(gSpeechEventIds);
+    LoadUnk802B912C(gSpeechDBPath);
+    mTriggers.Load("EventTriggerTimes.csv", gSpeechTriggerNames);
+    mCategories.Load("EventCategories.csv", gSpeechCategoryNames);
+    mConstraints.Load("EventCategoryConstraints.csv", gSpeechConstraintNames);
+    mTrackerKinds.Load("EventCategoryTrackers.csv", gSpeechTrackerNames);
+    mVirtualEvents.Load("VirtualEvents.csv", gVirtualSpeechEventNames);
+    mEventsAtTriggers.Load("EventsPlayedAtTriggerTimesPivot.csv");
+    mCategoriesOfEvents.Load("EventsInCategoriesPivot.csv");
+    mConstraintsOnCategories.Load("ConstraintsOnEventCategoriesPivot.csv");
+    mTrackersOfCategories.Load("EventCategoriesTrackedByTrackersPivot.csv");
+    mCategoriesOfVirtualEvents.Load("VirtualEventsInCategoriesPivot.csv");
+    mVirtualEventsAtTriggers.Load("VirtualEventsPlayedAtTriggerTimesPivot.csv");
+    ReleaseUnk802B9180();
+
+    unsigned int count = mTrackersOfCategories.mNumValues;
+    mpTrackers = new ((cMemHeap*)0) cSpeechTracker*[count];
+    MEM_validateclasses();
+    for (unsigned int i = 0; i < count; i++) {
+        mpTrackers[i] = CreateSpeechTracker(mTrackersOfCategories.mpValues[i]);
+    }
+}
+
+// The tracker of one kind for a category.
+cSpeechTracker* cSpeechDB::FindTracker(int category, int kind)
+{
+    SpeechRange range = mTrackersOfCategories.mpRanges[category];
+    for (int i = range.mFirst; i < range.mEnd; i++) {
+        if (mTrackersOfCategories.mpValues[i] == kind) {
+            return mpTrackers[i];
+        }
+    }
+    return 0;
+}
+
+// Tracker traversal is available once the tracker array has been allocated.
+bool cSpeechDB::HasTrackerStorage() const
+{
+    if (mpTrackers) {
+        return true;
+    }
+    return false;
+}
+
+void cSpeechDB::Unload()
+{
+    unsigned int count = mTrackersOfCategories.mNumValues;
+    for (unsigned int i = 0; i < count; i++) {
+        if (mpTrackers[i]) {
+            delete mpTrackers[i];
+            mpTrackers[i] = 0;
+        }
+    }
+    if (mpTrackers) {
+        delete[] mpTrackers;
+        mpTrackers = 0;
+    }
+    mTriggers.Unload();
+    mCategories.Unload();
+    mConstraints.Unload();
+    mTrackerKinds.Unload();
+    mVirtualEvents.Unload();
+    mEvents.Unload();
+    mEventsAtTriggers.Unload();
+    mCategoriesOfEvents.Unload();
+    mConstraintsOnCategories.Unload();
+    mTrackersOfCategories.Unload();
+    mCategoriesOfVirtualEvents.Unload();
+    mVirtualEventsAtTriggers.Unload();
+}
+
+// Forgets all that was said, for a new game.
+void cSpeechDB::Reset()
+{
+    if (HasTrackerStorage()) {
+        unsigned int count = mTrackersOfCategories.mNumValues;
+        for (unsigned int i = 0; i < count; i++) {
+            mpTrackers[i]->Reset();
+        }
+        mIgnoreNext = 0;
+        ResetHistories();
+    }
+}
+
+// Says one line now, after its parameters are filled in.
+void cSpeechDB::Say(SpeechRequest* request, PlayState* play)
+{
+    FillSpeechRequest(request, play);
+    PlaySpeechRequest(request);
+}
+
+void cSpeechDB::ResetHistories()
+{
+    if (lbl_80687600) {
+        lbl_80687600->Reset();
+    }
+    if (lbl_80687604) {
+        lbl_80687604->Reset();
+    }
+}
+
+void cSpeechDB::RecordPlay(int started)
+{
+    int event = SPEECH_EVENT_START_PLAY;
+    if (!started) {
+        event = SPEECH_EVENT_AFTER_AUTO_PLAY;
+    }
+    if (lbl_80687600) {
+        lbl_80687600->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), event);
+    }
+    if (lbl_80687604) {
+        lbl_80687604->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), event);
+    }
+}
+
+// Counts a line that is said, for every tracker of its categories.
+void cSpeechDB::OnEventSaid(int eventId)
+{
+    Unk80044994();
+    if (!mEventsAtTriggers.IsLoaded() || !mEvents.HasId((unsigned short)eventId)) {
+        return;
+    }
+    if (mIgnoreNext) {
+        mIgnoreNext = 0;
+        return;
+    }
+
+    SpeechEvent event = mEvents.GetIndex(eventId);
+    int fromRequest = 0;
+    SpeechCandidate* entry = mpRequests->Find(event);
+    if (entry) {
+        fromRequest = 1;
+        mLastIsVirtual = entry->mRequest.mIsVirtual;
+        mLastEvent = entry->mRequest.mEvent;
+        mLastVirtualEvent = entry->mRequest.mVirtualEvent;
+    } else {
+        if (event == SPEECH_EVENT_batter_intro || event == SPEECH_EVENT_batter_intro_w_hits_atbats
+            || event == SPEECH_EVENT_batter_intro_w_solo_stat) {
+            fn_800653A4(mpCommentary->GetUnkADC());
+        }
+        mLastIsVirtual = 0;
+        mLastVirtualEvent = NUM_VIRTUAL_SPEECH_EVENTS;
+        mLastEvent = event;
+    }
+    if (lbl_80687600) {
+        lbl_80687600->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), mLastEvent);
+    }
+
+    if (!entry || !entry->mRequest.mIsVirtual) {
+        SpeechRange categories = mCategoriesOfEvents.mpRanges[event];
+        for (int i = categories.mFirst; i < categories.mEnd; i++) {
+            SpeechCategory category = mCategoriesOfEvents.mpValues[i];
+            if (mCategoriesOfEvents.mpColumns->IsValid(category)) {
+                SpeechRange kinds = mTrackersOfCategories.mpRanges[category];
+                for (int j = kinds.mFirst; j < kinds.mEnd; j++) {
+                    SpeechTrackerKind kind = mTrackersOfCategories.mpValues[j];
+                    if (mTrackersOfCategories.mpColumns->IsValid(kind)) {
+                        cSpeechTracker* tracker = FindTracker(category, kind);
+                        if (tracker) {
+                            if (fromRequest == 1) {
+                                tracker->AddRequest(&entry->mRequest);
+                            } else {
+                                tracker->AddEvent(event);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        SpeechRange categories = mCategoriesOfVirtualEvents.mpRanges[entry->mRequest.mVirtualEvent];
+        for (int i = categories.mFirst; i < categories.mEnd; i++) {
+            SpeechCategory category = mCategoriesOfVirtualEvents.mpValues[i];
+            if (mCategoriesOfVirtualEvents.mpColumns->IsValid(category)) {
+                SpeechRange kinds = mTrackersOfCategories.mpRanges[category];
+                for (int j = kinds.mFirst; j < kinds.mEnd; j++) {
+                    SpeechTrackerKind kind = mTrackersOfCategories.mpValues[j];
+                    if (mTrackersOfCategories.mpColumns->IsValid(kind)) {
+                        cSpeechTracker* tracker = FindTracker(category, kind);
+                        if (tracker) {
+                            tracker->AddRequest(&entry->mRequest);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (entry) {
+        mpRequests->RemoveThrough(entry);
+    }
+}
+
+// Tells every tracker that a period starts.
+void cSpeechDB::StartPeriod(int period)
+{
+    unsigned int count = mTrackersOfCategories.mNumValues;
+    for (unsigned int i = 0; i < count; i++) {
+        mpTrackers[i]->OnStartPeriod(period);
+    }
+}
+
+// Rates a line about a number of the batter's, for which the constraints are not enough. In this game such
+// a line never fits.
+SpeechCandidate cSpeechDB::RateEvent(SpeechEvent event, int trigger, PlayState* play)
+{
+    SpeechCandidate candidate(gNoSpeechRequest, 0.0f);
+    switch (event) {
+    case SPEECH_EVENT_batter_accolade:
+        candidate.mScore = 0.0f;
+        return candidate;
+    case SPEECH_EVENT_batterCurrentSeasonStat:
+        candidate.mScore = 0.0f;
+        return candidate;
+    case SPEECH_EVENT_batterPreviousSeasonStat:
+        candidate.mScore = 0.0f;
+        return candidate;
+    default:
+        candidate.mScore = 0.0f;
+        return candidate;
+    }
+}
+
+// The score that one constraint allows for a line of this category.
+float cSpeechDB::CheckConstraint(int trigger, int category, int constraint, PlayState* play)
+{
+    switch (constraint) {
+    case SPEECH_CONSTRAINT_BATTER_IS_A_PITCHER:
+        return BatterIsAPitcher(trigger, category, play);
+    case SPEECH_CONSTRAINT_BATTER_IS_NOT_A_PITCHER:
+        return BatterIsNotAPitcher(trigger, category, play);
+    case SPEECH_CONSTRAINT_BATTER_IS_A_SWITCH_HITTER:
+        return BatterIsASwitchHitter(trigger, category, play);
+    case SPEECH_CONSTRAINT_LEFT_HANDED_PITCHER:
+        return LeftHandedPitcher(trigger, category, play);
+    case SPEECH_CONSTRAINT_RIGHT_HANDED_PITCHER:
+        return RightHandedPitcher(trigger, category, play);
+    case SPEECH_CONSTRAINT_GREAT_BUNTER_BATTING:
+        return GreatBunterBatting(trigger, category, play);
+    case SPEECH_CONSTRAINT_ONCE_PER_PLAY:
+        return OncePerPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_ONCE_PER_GAME:
+        return OncePerGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_TWO_OR_THREE_TIMES_PER_BATTER:
+        return TwoOrThreeTimesPerBatter(trigger, category, play);
+    case SPEECH_CONSTRAINT_ONCE_PER_BATTER:
+        return OncePerBatter(trigger, category, play);
+    case SPEECH_CONSTRAINT_TWO_OR_THREE_TIMES_PER_PITCHER:
+        return TwoOrThreeTimesPerPitcher(trigger, category, play);
+    case SPEECH_CONSTRAINT_ONCE_PER_PITCHER:
+        return OncePerPitcher(trigger, category, play);
+    case SPEECH_CONSTRAINT_TEMPORARILY_DISABLE:
+        return TemporarilyDisable(trigger, category, play);
+    case SPEECH_CONSTRAINT_CURRENT_PITCHER_IS_BATTING:
+        return CurrentPitcherIsBatting(trigger, category, play);
+    case SPEECH_CONSTRAINT_STADIUM_IS_OPEN_TOPPED:
+        return StadiumIsOpenTopped(trigger, category, play);
+    case SPEECH_CONSTRAINT_ONCE_PER_INNING:
+        return OncePerInning(trigger, category, play);
+    case SPEECH_CONSTRAINT_NEVER_PLAYS:
+        return NeverPlays(trigger, category, play);
+    case SPEECH_CONSTRAINT_RUNNERS_IN_SCORING_POSITION:
+        return RunnersInScoringPosition(trigger, category, play);
+    case SPEECH_CONSTRAINT_EARLY_IN_THE_GAME:
+        return EarlyInTheGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_MID_WAY_THROUGH_THE_GAME:
+        return MidWayThroughTheGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_LATE_IN_THE_GAME:
+        return LateInTheGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_INTENTIONAL_WALK:
+        return IntentionalWalk(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_LONG_AT_BAT:
+        return PlayLongAtBat(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_TOO_MANY_MISTAKE_PITCHES_CC:
+        return PlayTooManyMistakePitchesCc(trigger, category, play);
+    case SPEECH_CONSTRAINT_ONCE_PER_AT_BAT:
+        return OncePerAtBat(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_ON_DECK_COMMENT:
+        return PlayOnDeckComment(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_TOO_MANY_BALLS_CC:
+        return PlayTooManyBallsCc(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_TOO_MANY_OF_PITCH_TYPE:
+        return PlayTooManyOfPitchType(trigger, category, play);
+    case SPEECH_CONSTRAINT_DYNASTY_MODE_ACTIVE:
+        return DynastyModeActive(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_BEAN_ALMOST_CC:
+        return PlayBeanAlmostCc(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_BUNT_PRE_CC_1:
+        return PlayBuntPreCc1(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_BUNT_PRE_CC_2:
+        return PlayBuntPreCc2(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_LEFT_FIELDER_ARM_POWER:
+        return PlayLeftFielderArmPower(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_CENTER_FIELDER_ARM_POWER:
+        return PlayCenterFielderArmPower(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_RIGHT_FIELDER_ARM_POWER:
+        return PlayRightFielderArmPower(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_BATTER_STATS_WIDGET:
+        return PlayBatterStatsWidget(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_BATTER_HOT_AND_COLD_ZONES_WIDGET:
+        return PlayBatterHotAndColdZonesWidget(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_PITCHER_STATS_AND_ATTRIBUTES_WIDGET:
+        return PlayPitcherStatsAndAttributesWidget(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_PITCHER_INDIVIDUAL_PITCHES_WIDGET:
+        return PlayPitcherIndividualPitchesWidget(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_TOO_MANY_OF_PITCH_TYPE_POST_BALL:
+        return PlayTooManyOfPitchTypePostBall(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_TOO_MANY_OF_PITCH_TYPE_POST_STRIKE:
+        return PlayTooManyOfPitchTypePostStrike(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_DOUBLE_PLAY_PRE_CC:
+        return PlayDoublePlayPreCc(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_HIT_AND_RUN_PRE_CC:
+        return PlayHitAndRunPreCc(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_HIT_BEHIND_RUNNER_CC_OFFENCE:
+        return PlayHitBehindRunnerCcOffence(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_HIT_BEHIND_RUNNER_CC_DEFENCE:
+        return PlayHitBehindRunnerCcDefence(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_STEAL_PRE_CC_BASE_STEALING:
+        return PlayStealPreCcBaseStealing(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_STEAL_PRE_CC_OFFENCE:
+        return PlayStealPreCcOffence(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_SACFLY_PRE_CC:
+        return PlaySacflyPreCc(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_SCORING_OPPORTUNITY_CC:
+        return PlayScoringOpportunityCc(trigger, category, play);
+    case SPEECH_CONSTRAINT_CHECKED_SWING:
+        return CheckedSwing(trigger, category, play);
+    case SPEECH_CONSTRAINT_MISEXECUTED_SWING:
+        return MisexecutedSwing(trigger, category, play);
+    case SPEECH_CONSTRAINT_NO_RESTART_DURING_PLAY:
+        return NoRestartDuringPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_BALL_CONTACTED_BAT:
+        return BallContactedBat(trigger, category, play);
+    case SPEECH_CONSTRAINT_BALL_PASSED_THROUGH_STRIKE_ZONE:
+        return BallPassedThroughStrikeZone(trigger, category, play);
+    case SPEECH_CONSTRAINT_MISEXECUTED_PITCH:
+        return MisexecutedPitch(trigger, category, play);
+    case SPEECH_CONSTRAINT_RUNNER_ON_FIRST:
+        return RunnerOnFirst(trigger, category, play);
+    case SPEECH_CONSTRAINT_RUNNER_ON_SECOND:
+        return RunnerOnSecond(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_PENULTIMATE_INNING:
+        return PlayPenultimateInning(trigger, category, play);
+    case SPEECH_CONSTRAINT_MAX_OUTS_NOT_REACHED:
+        return MaxOutsNotReached(trigger, category, play);
+    case SPEECH_CONSTRAINT_NO_STEAL_ATTEMPTS_IN_PLAY:
+        return NoStealAttemptsInPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_NO_ADVANCES_IN_PLAY:
+        return NoAdvancesInPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_ATTEMPTED_BUNT:
+        return AttemptedBunt(trigger, category, play);
+    case SPEECH_CONSTRAINT_FOUL_OCCURRED:
+        return FoulOccurred(trigger, category, play);
+    case SPEECH_CONSTRAINT_BATTER_SWUNG_AT_PITCH:
+        return BatterSwungAtPitch(trigger, category, play);
+    case SPEECH_CONSTRAINT_BATTER_DID_NOT_SWING_AT_PITCH:
+        return BatterDidNotSwingAtPitch(trigger, category, play);
+    case SPEECH_CONSTRAINT_THREE_PITCHES_THROWN:
+        return ThreePitchesThrown(trigger, category, play);
+    case SPEECH_CONSTRAINT_OBVIOUS_BALL:
+        return ObviousBall(trigger, category, play);
+    case SPEECH_CONSTRAINT_DID_NOT_ATTEMPT_SACRIFICE_BUNT:
+        return DidNotAttemptSacrificeBunt(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_STRIKEOUT_MANY_IN_GAME_CC:
+        return PlayStrikeoutManyInGameCc(trigger, category, play);
+    case SPEECH_CONSTRAINT_PITCH_INTENDED_TO_BE_STRIKE:
+        return PitchIntendedToBeStrike(trigger, category, play);
+    case SPEECH_CONSTRAINT_PITCH_INTENDED_TO_BE_BALL:
+        return PitchIntendedToBeBall(trigger, category, play);
+    case SPEECH_CONSTRAINT_ONE_OUT_MADE_IN_PLAY:
+        return OneOutMadeInPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_NO_OUTS_MADE_IN_PLAY:
+        return NoOutsMadeInPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_TWO_OUTS_MADE_IN_PLAY:
+        return TwoOutsMadeInPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_REPLAY_SHOWING_BOBBLED_CATCH:
+        return ReplayShowingBobbledCatch(trigger, category, play);
+    case SPEECH_CONSTRAINT_REPLAY_SHOWING_BAREHANDED_CATCH:
+        return ReplayShowingBarehandedCatch(trigger, category, play);
+    case SPEECH_CONSTRAINT_REPLAY_SHOWING_MISSED_CATCH:
+        return ReplayShowingMissedCatch(trigger, category, play);
+    case SPEECH_CONSTRAINT_REPLAY_SHOWING_TIPPED_CATCH:
+        return ReplayShowingTippedCatch(trigger, category, play);
+    case SPEECH_CONSTRAINT_REPLAY_SHOWING_ERROR_CATCH:
+        return ReplayShowingErrorCatch(trigger, category, play);
+    case SPEECH_CONSTRAINT_REPLAY_SHOWING_NO_MISSED_CATCHES:
+        return ReplayShowingNoMissedCatches(trigger, category, play);
+    case SPEECH_CONSTRAINT_REPLAY_SHOWING_DIVING_OR_SLIDING_CATCH:
+        return ReplayShowingDivingOrSlidingCatch(trigger, category, play);
+    case SPEECH_CONSTRAINT_GENERAL:
+        return General(trigger, category, play);
+    case SPEECH_CONSTRAINT_SPECIFIC:
+        return Specific(trigger, category, play);
+    case SPEECH_CONSTRAINT_REAL_GRASS:
+        return RealGrass(trigger, category, play);
+    case SPEECH_CONSTRAINT_BALL_DID_NOT_CONTACT_BAT:
+        return BallDidNotContactBat(trigger, category, play);
+    case SPEECH_CONSTRAINT_LEAD_RUNNER_OUT:
+        return LeadRunnerOut(trigger, category, play);
+    case SPEECH_CONSTRAINT_ANY_RUNNER_OUT:
+        return AnyRunnerOut(trigger, category, play);
+    case SPEECH_CONSTRAINT_NO_RUNNERS_ON_BASE:
+        return NoRunnersOnBase(trigger, category, play);
+    case SPEECH_CONSTRAINT_RUN_SCORES_IN_PLAY:
+        return RunScoresInPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_BATTER_IS_OUT:
+        return BatterIsOut(trigger, category, play);
+    case SPEECH_CONSTRAINT_THIRD_BASE_RUNNER_IS_OUT:
+        return ThirdBaseRunnerIsOut(trigger, category, play);
+    case SPEECH_CONSTRAINT_BUNT_SUCCESSFUL:
+        return BuntSuccessful(trigger, category, play);
+    case SPEECH_CONSTRAINT_RUNNERS_ON_BASE:
+        return RunnersOnBase(trigger, category, play);
+    case SPEECH_CONSTRAINT_GAME_NOT_OVER:
+        return GameNotOver(trigger, category, play);
+    case SPEECH_CONSTRAINT_NO_HITTER_POSSIBLE:
+        return NoHitterPossible(trigger, category, play);
+    case SPEECH_CONSTRAINT_GAME_IS_TIED:
+        return GameIsTied(trigger, category, play);
+    case SPEECH_CONSTRAINT_TOP_OF_INNING:
+        return TopOfInning(trigger, category, play);
+    case SPEECH_CONSTRAINT_BOTTOM_OF_INNING:
+        return BottomOfInning(trigger, category, play);
+    case SPEECH_CONSTRAINT_IN_FINAL_INNING:
+        return InFinalInning(trigger, category, play);
+    case SPEECH_CONSTRAINT_BATTER_STRUCK_OUT_MORE_THAN_TWICE:
+        return BatterStruckOutMoreThanTwice(trigger, category, play);
+    case SPEECH_CONSTRAINT_COMEBACKER_HIT_PITCHER_IN_HEAD:
+        return ComebackerHitPitcherInHead(trigger, category, play);
+    case SPEECH_CONSTRAINT_COMEBACKER_HIT_PITCHER:
+        return ComebackerHitPitcher(trigger, category, play);
+    case SPEECH_CONSTRAINT_PITCHER_FIELDED_HIT_BALL:
+        return PitcherFieldedHitBall(trigger, category, play);
+    case SPEECH_CONSTRAINT_NON_PITCHER_FIELDED_HIT_BALL:
+        return NonPitcherFieldedHitBall(trigger, category, play);
+    case SPEECH_CONSTRAINT_AT_LEAST_TWO_BALLS:
+        return AtLeastTwoBalls(trigger, category, play);
+    case SPEECH_CONSTRAINT_LESS_THAN_TWO_STRIKES:
+        return LessThanTwoStrikes(trigger, category, play);
+    case SPEECH_CONSTRAINT_THREE_HUNDRED_KS_IN_SEASON:
+        return ThreeHundredKsInSeason(trigger, category, play);
+    case SPEECH_CONSTRAINT_CC_DID_NOT_JUST_PLAY:
+        return CcDidNotJustPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_MORE_SPECIFIC:
+        return MoreSpecific(trigger, category, play);
+    case SPEECH_CONSTRAINT_IN_BOTTOM_OF_INNING:
+        return InBottomOfInning(trigger, category, play);
+    case SPEECH_CONSTRAINT_IN_TOP_OF_INNING:
+        return InTopOfInning(trigger, category, play);
+    case SPEECH_CONSTRAINT_CLOSE_GAME:
+        return CloseGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_WIDGET_RATING_LESS_IMPORTANT:
+        return WidgetRatingLessImportant(trigger, category, play);
+    case SPEECH_CONSTRAINT_REPLAY_SHOWING_BLOWN_CALL_BY_UMP:
+        return ReplayShowingBlownCallByUmp(trigger, category, play);
+    case SPEECH_CONSTRAINT_REPLAY_NOT_SHOWING_BLOWN_CALL_BY_UMP:
+        return ReplayNotShowingBlownCallByUmp(trigger, category, play);
+    case SPEECH_CONSTRAINT_FIRST_PITCH_OF_GAME:
+        return FirstPitchOfGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_DYNASTY_MODE_INACTIVE:
+        return DynastyModeInactive(trigger, category, play);
+    case SPEECH_CONSTRAINT_75_PERCENT:
+        return SeventyFivePercent(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_GENERIC_BALL_PBP:
+        return PlayGenericBallPbp(trigger, category, play);
+    case SPEECH_CONSTRAINT_PREINTENTIONAL_WALK:
+        return PreintentionalWalk(trigger, category, play);
+    case SPEECH_CONSTRAINT_THREE_TIMES_PER_GAME:
+        return ThreeTimesPerGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_BALL_DID_NOT_PASS_THROUGH_STRIKE_ZONE:
+        return BallDidNotPassThroughStrikeZone(trigger, category, play);
+    case SPEECH_CONSTRAINT_SMOKING_JACKET_ACTIVE:
+        return SmokingJacketActive(trigger, category, play);
+    case SPEECH_CONSTRAINT_SMOKING_JACKET_INACTIVE:
+        return SmokingJacketInactive(trigger, category, play);
+    case SPEECH_CONSTRAINT_BATTER_PLAYED_LAST_SEASON:
+        return BatterPlayedLastSeason(trigger, category, play);
+    case SPEECH_CONSTRAINT_PITCHER_PLAYED_LAST_SEASON:
+        return PitcherPlayedLastSeason(trigger, category, play);
+    case SPEECH_CONSTRAINT_LAST_PITCH_CLOSE_TO_UPPER_EDGE:
+        return LastPitchCloseToUpperEdge(trigger, category, play);
+    case SPEECH_CONSTRAINT_LAST_PITCH_CLOSE_TO_LOWER_EDGE:
+        return LastPitchCloseToLowerEdge(trigger, category, play);
+    case SPEECH_CONSTRAINT_LAST_PITCH_CLOSE_TO_INSIDE_CORNER:
+        return LastPitchCloseToInsideCorner(trigger, category, play);
+    case SPEECH_CONSTRAINT_LAST_PITCH_CLOSE_TO_OUTSIDE_CORNER:
+        return LastPitchCloseToOutsideCorner(trigger, category, play);
+    case SPEECH_CONSTRAINT_POOR_BATTER_ONCE_PER_PITCHER_PER_GAME:
+        return PoorBatterOncePerPitcherPerGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_WALK_WILL_SETUP_FORCE_PLAY:
+        return WalkWillSetupForcePlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_25_PERCENT:
+        return TwentyFivePercent(trigger, category, play);
+    case SPEECH_CONSTRAINT_RUNNERS_ADVANCED_IN_PLAY:
+        return RunnersAdvancedInPlay(trigger, category, play);
+    case SPEECH_CONSTRAINT_FOCUS_ON_BATTER:
+        return FocusOnBatter(trigger, category, play);
+    case SPEECH_CONSTRAINT_FOCUS_ON_PITCHER:
+        return FocusOnPitcher(trigger, category, play);
+    case SPEECH_CONSTRAINT_STARTING_PITCHER:
+        return StartingPitcher(trigger, category, play);
+    case SPEECH_CONSTRAINT_CURRENT_SEASON_PITCHER_COMMENT_VALID:
+        return CurrentSeasonPitcherCommentValid(trigger, category, play);
+    case SPEECH_CONSTRAINT_CURRENT_SEASON_PITCHER_COMMENT_INVALID:
+        return CurrentSeasonPitcherCommentInvalid(trigger, category, play);
+    case SPEECH_CONSTRAINT_CURRENT_SEASON_BATTER_COMMENT_VALID:
+        return CurrentSeasonBatterCommentValid(trigger, category, play);
+    case SPEECH_CONSTRAINT_CURRENT_SEASON_BATTER_COMMENT_INVALID:
+        return CurrentSeasonBatterCommentInvalid(trigger, category, play);
+    case SPEECH_CONSTRAINT_GENERAL_PITCHER_COMMENT_VALID:
+        return GeneralPitcherCommentValid(trigger, category, play);
+    case SPEECH_CONSTRAINT_MORE_THAN_ONE_INNING_IN_GAME:
+        return MoreThanOneInningInGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_NOT_HEART_OF_THE_LINEUP:
+        return NotHeartOfTheLineup(trigger, category, play);
+    case SPEECH_CONSTRAINT_LESS_THAN_TWO_OUTS:
+        return LessThanTwoOuts(trigger, category, play);
+    case SPEECH_CONSTRAINT_FIRST_PITCH_WAS_STRIKE:
+        return FirstPitchWasStrike(trigger, category, play);
+    case SPEECH_CONSTRAINT_FIRST_PITCH_WAS_BALL:
+        return FirstPitchWasBall(trigger, category, play);
+    case SPEECH_CONSTRAINT_AT_LEAST_THREE_STRIKEOUTS_IN_GAME:
+        return AtLeastThreeStrikeoutsInGame(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_WORLD_SERIES_PENULTIMATE_INNING:
+        return PlayWorldSeriesPenultimateInning(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_COUNT:
+        return PlayCount(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_PITCHER_HAS_NO_STUFF:
+        return PlayPitcherHasNoStuff(trigger, category, play);
+    case SPEECH_CONSTRAINT_PLAY_PITCHER_HAS_HIS_STUFF:
+        return PlayPitcherHasHisStuff(trigger, category, play);
+    case SPEECH_CONSTRAINT_BATTER_FOOTSPEED:
+        return BatterFootspeed(trigger, category, play);
+    case SPEECH_CONSTRAINT_WIDGET_RATING_MORE_IMPORTANT:
+        return WidgetRatingMoreImportant(trigger, category, play);
+    case SPEECH_CONSTRAINT_REGULAR_SEASON:
+        return RegularSeason(trigger, category, play);
+    }
+    return 0.0f;
+}
+
+// The tuning value that says how often the commentators talk at each moment. They always do where it is
+// NUM_TUNINGS.
+static const int kSpeechTriggerTunings[NUM_SPEECH_TRIGGERS] = {
+    SPEECH_FREQ_AfterFoul,
+    SPEECH_FREQ_BeforeFirstPitch,
+    SPEECH_FREQ_AfterBall,
+    SPEECH_FREQ_AfterStrike,
+    SPEECH_FREQ_AfterStrikeOut,
+    SPEECH_FREQ_AfterPitcherIntro,
+    SPEECH_FREQ_StartOfPlay,
+    SPEECH_FREQ_StrikeOut,
+    SPEECH_FREQ_Strike,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    SPEECH_FREQ_AfterBunt,
+    NUM_TUNINGS,
+    SPEECH_FREQ_AfterOutInPlay,
+    SPEECH_FREQ_Ball,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    SPEECH_FREQ_PitchInitiated,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    NUM_TUNINGS,
+    SPEECH_FREQ_Count,
+};
+
+// Marks a condition that must hold. The game does not test it.
+#define SPEECH_CHECK(cond) ((void)(cond))
+
+// Chooses a line for this moment and says it. Each line starts with the full score and gets the lowest
+// one that the constraints of its categories allow.
+bool cSpeechDB::Say(int trigger, PlayState* play)
+{
+    if (kSpeechTriggerTunings[trigger] != NUM_TUNINGS) {
+        const float low = 0.0f;
+        const float high = 100.0f;
+        float chance = play->mPitcher->mScene->BlendTuningValues(kSpeechTriggerTunings[trigger], low, high);
+        float roll = rand() % 100;
+        if (roll > chance) {
+            return false;
+        }
+    }
+    if (!mEventsAtTriggers.IsLoaded()) {
+        return false;
+    }
+
+    mpCandidates->Clear();
+    const float lowest = 10.0f;
+    SpeechRange events = mEventsAtTriggers.mpRanges[trigger];
+    for (int i = events.mFirst; i < events.mEnd; i++) {
+        SpeechEvent event = mEventsAtTriggers.mpValues[i];
+        if (mEventsAtTriggers.mpColumns->IsValid(event)) {
+            SpeechCandidate candidate;
+            if (fn_80054DEC(event) != 0) {
+                candidate = RateEvent(event, trigger, play);
+            } else {
+                candidate.mScore = 100.0f;
+                SPEECH_CHECK(fn_80054DEC(event) == 0);
+                candidate.mRequest.mEvent = event;
+            }
+            SpeechRange categories = mCategoriesOfEvents.mpRanges[event];
+            for (int j = categories.mFirst; j < categories.mEnd; j++) {
+                SpeechCategory category = mCategoriesOfEvents.mpValues[j];
+                if (mCategoriesOfEvents.mpColumns->IsValid(category)) {
+                    if (candidate.mScore < lowest) {
+                        break;
+                    }
+                    SpeechRange constraints = mConstraintsOnCategories.mpRanges[category];
+                    for (int k = constraints.mFirst; k < constraints.mEnd; k++) {
+                        SpeechConstraint constraint = mConstraintsOnCategories.mpValues[k];
+                        if (mConstraintsOnCategories.mpColumns->IsValid(constraint)) {
+                            if (candidate.mScore < lowest) {
+                                break;
+                            }
+                            float score = CheckConstraint(trigger, category, constraint, play);
+                            if (score < candidate.mScore) {
+                                candidate.mScore = score;
+                            }
+                        }
+                    }
+                }
+            }
+            if (candidate.mScore >= lowest) {
+                mpCandidates->Insert(candidate);
+            }
+        }
+    }
+
+    SpeechRange virtualEvents = mVirtualEventsAtTriggers.mpRanges[trigger];
+    for (int i = virtualEvents.mFirst; i < virtualEvents.mEnd; i++) {
+        VirtualSpeechEvent event = mVirtualEventsAtTriggers.mpValues[i];
+        if (mVirtualEventsAtTriggers.mpColumns->IsValid(event) && event < NUM_VIRTUAL_SPEECH_EVENTS) {
+            SpeechCandidate candidate;
+            candidate.mScore = 100.0f;
+            SetVirtualEvent(&candidate.mRequest, event);
+            SpeechRange categories = mCategoriesOfVirtualEvents.mpRanges[event];
+            for (int j = categories.mFirst; j < categories.mEnd; j++) {
+                SpeechCategory category = mCategoriesOfVirtualEvents.mpValues[j];
+                if (mCategoriesOfVirtualEvents.mpColumns->IsValid(category)) {
+                    SpeechRange constraints = mConstraintsOnCategories.mpRanges[category];
+                    for (int k = constraints.mFirst; k < constraints.mEnd; k++) {
+                        SpeechConstraint constraint = mConstraintsOnCategories.mpValues[k];
+                        if (mConstraintsOnCategories.mpColumns->IsValid(constraint)) {
+                            float score = CheckConstraint(trigger, category, constraint, play);
+                            if (score < candidate.mScore) {
+                                candidate.mScore = score;
+                            }
+                            if (candidate.mScore < lowest) {
+                                break;
+                            }
+                        }
+                    }
+                    if (candidate.mScore < lowest) {
+                        break;
+                    }
+                }
+            }
+            if (candidate.mScore >= lowest) {
+                mpCandidates->Insert(candidate);
+            }
+        }
+    }
+
+    if (!mpCandidates->IsEmpty()) {
+        SpeechCandidate chosen = *mpCandidates->Choose();
+        chosen.mRequest.mBatterId = play->mBatter->GetRosterID();
+        chosen.mRequest.mPitcherId = play->mPitcher->GetRosterID();
+        chosen.mRequest.mBalls = play->mBalls;
+        chosen.mRequest.mStrikes = play->mStrikes;
+        if (chosen.mRequest.mIsVirtual == 1) {
+            SayVirtual(&chosen.mRequest, play);
+        } else {
+            Say(&chosen.mRequest, play);
+        }
+        mpRequests->Append(chosen);
+    }
+    return true;
+}

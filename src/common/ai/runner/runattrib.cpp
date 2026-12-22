@@ -14,9 +14,10 @@ static const float kWaitChances[4][4] = {
     { 0.0f, 0.3f, 0.6f, 0.1f },
     { 0.0f, 0.1f, 0.3f, 0.6f },
 };
-// Weights that sort runners into a skill group by their base running rating. They read like limits on
-// the rating, but PickIndex adds them up, so few runners get past the second group.
-static const float kSkillShares[4] = { 0.3776f, 0.5056f, 0.5696f, 0.64f };
+// Weights that sort runners into a skill group by their base running rating: 59, 79, 89 and 100
+// hundredths of 0.64. They read like limits on the rating, but PickIndex adds them up, so few runners
+// get past the second group.
+static const float kSkillShares[4] = { 0.59f * 0.64f, 0.79f * 0.64f, 0.89f * 0.64f, 0.64f };
 
 // Clears every runner's delay and values.
 void cRunAttrib::Reset() {

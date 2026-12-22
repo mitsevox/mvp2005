@@ -12,13 +12,6 @@
 
 extern const COORD3 gNoCoords;
 
-// Sends the ball off from a point, or from where it is without one.
-extern "C" void fn_8018A930(cBallActor* ball, float time, int bounced, const COORD3& velocity,
-                            const COORD3& spin, const COORD3* from);
-// Throws the ball from a point at a scene time in seconds.
-extern "C" void fn_8018B738(cBallActor* ball, const COORD3& from, const COORD3& velocity,
-                            const COORD3& spin, float time, float, float);
-
 static inline COORD4 MakeCoords(float x, float y, float z, float w)
 {
     COORD4 v;
@@ -128,7 +121,7 @@ void cThrowTargets::ClientSlot5()
                 COORD3 bounce = Scale(velocity, speed);
                 COORD3 spin = { 0.0f };
                 COORD3 from = mTargets[i].mHitPoint;
-                fn_8018A930(ball, 0.0f, 0, bounce, spin, &from);
+                ball->Deflect(0, bounce, spin, &from, 0.0f);
             }
         } else if (mTargets[i].mShown == 0) {
             if (mTargets[i].mShowTime < mScene->GetFrameTime()) {
@@ -305,7 +298,7 @@ void cFielderGameCannon::Fire()
     ball->SetQuat(gIdentityQuat);
     COORD3 velocity = Scale(mDirection, mShotSpeed);
     COORD3 spin = gZeroCoord3;
-    fn_8018B738(ball, mMuzzle, velocity, spin, mScene->GetFrameTime(), 0.0f, 0.0f);
+    ball->Hit(mMuzzle, mScene->GetFrameTime(), velocity, spin, 0.0f, 0.0f);
     mState = kIdle;
 }
 

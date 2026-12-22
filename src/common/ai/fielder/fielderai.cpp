@@ -7,8 +7,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/umpire/umpireai.h"
 
-extern "C" void fn_801EA20C(cLivePlayAI* fielder, int event, cBallActor* ball,
-                            cPlayer* player);
+extern "C" void fn_801EA20C(cLivePlayAI* fielder, int event, cBallActor* ball, cPlayer* player);
 extern "C" bool fn_801EA4D0(cLivePlayAI* ai, cPlayer* fielder);
 extern "C" void fn_801F1ED8(cLivePlayAI* fielder, int base, float* first, float* second, int slot);
 extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player, int base,
@@ -131,8 +130,8 @@ void cFielderAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
     mPrivate->OnRunnerRemoved(runner, fielder, reason);
 }
 
-// The ball was knocked off its path by a player (event 0), or by something in the ballpark. It no
-// longer matters once the umpire has recorded play-end code 4.
+// The ball was knocked off its path by a player (event 0) or by something in the ballpark (1 or 3),
+// or dropped (2). It no longer matters once the umpire has recorded play-end code 4.
 void cFielderAI::OnBallDeflected(int event, cBallActor* ball, cPlayer* player)
 {
     if (GetScene()->mUnk700->mUmpireAI->GetPlayEndCode() != 4)

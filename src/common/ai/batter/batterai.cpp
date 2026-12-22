@@ -54,14 +54,6 @@ extern "C" {
 void fn_802D7B88(int controller, int kind, int frames, float strength);
 void InstallOwnedAction(cPlayerAction* action);
 void ReturnOwnedActionChain(cPlayerAction* action);
-// Puts the ball at a point of its flight.
-void fn_8018C4D0(cBallActor* ball, const COORD3& position, int unknown, float start, float time,
-                 float end);
-// How tall the batter's model is, 1 for the usual height or without a batter.
-float fn_801C17EC(cBallActor* ball);
-// Sends the ball off the bat.
-void fn_8018B738(cBallActor* ball, const COORD3& contact, float time, const COORD3& velocity,
-                 const COORD3& spin, float timing, float leftRight);
 }
 
 // Two zero vectors that no batter code reads.
@@ -2027,8 +2019,8 @@ void cBatterAI::FindContactPoint() {
     mSwing.mBallContact = Add(contact, Scale(normal, radius + 1.5f));
     gSwingRecord.mUnkF4 = mSwing.mBallContact;
     gSwingRecord.mUnk100 = mScene->mBall->mPosition;
-    fn_8018C4D0(mScene->mBall, mSwing.mBallContact, 1, 0.0f,
-                mSwing.mContactTime - mScene->GetFrameTime(), -1.0f);
+    mScene->mBall->BendToCatch(mSwing.mBallContact, 1, 0.0f,
+                               mSwing.mContactTime - mScene->GetFrameTime(), -1.0f);
 }
 
 // Draws the ball's spin off the bat, from 300 to 1100: the harder the ball leaves the more it
@@ -2895,7 +2887,7 @@ void cBatterAI::HitBall(float timing, float leftRight) {
         }
     }
     MaybeBreakBat(velocity);
-    fn_8018B738(mScene->mBall, contact, time, velocity, spin, timing, leftRight);
+    mScene->mBall->Hit(contact, time, velocity, spin, timing, leftRight);
     RecordBattedBallDiagnostics(velocity, spin, contact);
 }
 

@@ -201,9 +201,9 @@ would not show up in this count at all.
 The code that plays a game (EA's `source/common/ai/` and `common/animation/`) is seven of those
 objects, each with both edges exact (a static-init end on each side). The seven are split in
 `splits.txt` under our names (T4), `.text` only. Every `.cpp` listed is referenced from its
-object's `.text`, except runnerinput and runassignment: nothing in the code builds their path
-strings' addresses, so they are placed in the runner object by `.rodata` position alone
-(provisional).
+object's `.text`, except runnerinput and runassignment: their functions pass the path to an inline
+that never reads it, so only the string is left, in place among the constants of the function that
+passes it.
 
 | Object (our name) | .text | What it does in the game | EA files in it |
 | --- | --- | --- | --- |
@@ -212,7 +212,7 @@ strings' addresses, so they are placed in the runner object by `.rodata` positio
 | `common/ai/fielder/fielder_all.cpp` | 0x801D9774..0x8022E680 | Fielder positions, live-play assignments, catching, throwing | fieldergamecannon, fielderaiprivate, liveplayai, liveplaycatchball, liveplayenum, liveplaytasks |
 | `common/ai/pitcher/pitcher_all.cpp` | 0x8022E680..0x8023BD88 | Pitch selection, CPU pitching, fatigue | pitcherai, pitcheraicpu |
 | `common/ai/player/player_all.cpp` | 0x8023BD88..0x80256F9C | The player object every role builds on | player, playerattributes, playerinjuries, playerpitcher |
-| `common/ai/runner/runner_all.cpp` | 0x80256F9C..0x8026C65C | Baserunning | runnerai, runattrib, runneraiprivate; runnerinput, runassignment by `.rodata` position only |
+| `common/ai/runner/runner_all.cpp` | 0x80256F9C..0x8026C65C | Baserunning | runnerai, runattrib, runneraiprivate, runnerinput, runassignment |
 | `common/animation/animation_all.cpp` | 0x8026C65C..0x802ACDB4 | Animation choosers and goals behind every swing, throw and catch | randomchooser, playeridchooser, randomloadedchooser, catchgoal, reachgoal, userpickupballgoal |
 
 The files inside an object follow their `.cpp` path order, which `.text` and `.rodata` agree

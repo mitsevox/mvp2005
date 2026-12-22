@@ -22,7 +22,6 @@
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
 float fn_801DBFA8(cFielderAI* fielder, int base);
-extern float lbl_8061E4D4;
 }
 
 // The squared distance between a and b on the ground (x and z).
@@ -924,6 +923,9 @@ int cRunnerAI::GetPhase() {
     return mPrivate->mPhase;
 }
 
+// The batter is sped up unless they beat the ball to first by at least this long, in seconds.
+static float sBoostMargin = 0.5f;
+
 // Allows the boosted run speed when the fielding estimate threatens the batter at first base.
 bool cRunnerAI::ShouldBoostBatterRunner() {
     bool boosted = false;
@@ -936,7 +938,7 @@ bool cRunnerAI::ShouldBoostBatterRunner() {
                 if (fielder && fielder->IsOutfieldSlot()) {
                     float runnerTime = EstimateRunnerTime(9, 0);
                     float fieldingTime = mPrivate->GetFieldingEstimate(0);
-                    if (runnerTime + lbl_8061E4D4 > fieldingTime) {
+                    if (runnerTime + sBoostMargin > fieldingTime) {
                         boosted = true;
                         ShowDebugText(8.0f, 0.4f, 0.05f, "Runner Boosted!");
                     }

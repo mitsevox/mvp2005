@@ -12,6 +12,14 @@ struct PackedCalendarDate {
     unsigned char month;
     unsigned char day;
     unsigned short year;
+
+    // The first day of no month, for one that is set after it.
+    void Reset()
+    {
+        month = 0;
+        year = 0;
+        day = 1;
+    }
 };
 
 // The trade deadline: July 31, 2005.

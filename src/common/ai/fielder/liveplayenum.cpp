@@ -19,8 +19,6 @@ extern "C" void fn_8020B00C(FieldingPredictor* predictor, int option);
 extern "C" int fn_8020B944(FieldingPredictor* predictor, cFielderCommandSet* commands);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 extern "C" int fn_8033E958(const char* format, ...);
-extern "C" float fn_80189D88(cBallActor* ball, cPlayer* fielder, const COORD3& from,
-                             const COORD3& to, float speed);
 
 // Uses the shared play evaluation for a half-inning with no outs.
 void FieldingPredictor::EvaluateNoOutsPlay(int mode)
@@ -369,7 +367,7 @@ float cLivePlayAI::PredictBallTransferTime(cBallActor* ball, cPlayer* player,
     float throwSpeed = 0.0f;
     float release = PredictThrowRelease(ball, player, target, animation, &point, &throwSpeed);
     float speed = player->GetHardestThrowSpeed(Length(Subtract(point, target)), throwSpeed);
-    float flight = fn_80189D88(ball, player, point, target, speed);
+    float flight = ball->GetThrowTime(player, point, target, speed);
     return release + flight;
 }
 
@@ -393,7 +391,7 @@ float cLivePlayAI::EstimateBallTransferTime(cBallActor* ball, cPlayer* player,
         TabulateThrowRelease(ball, player, target, animation, &point, &throwSpeed, offset);
     float distance = Length(Subtract(point, target));
     float speed = player->GetHardestThrowSpeed(distance, throwSpeed);
-    float flight = fn_80189D88(ball, player, point, target, speed);
+    float flight = ball->GetThrowTime(player, point, target, speed);
     return release + flight;
 }
 

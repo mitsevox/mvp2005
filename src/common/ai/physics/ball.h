@@ -411,6 +411,8 @@ public:
     // The saved state of the ball's pose: rolling, thrown and so on.
     int GetPoseState() const { return mPoseState; }
     int GetAction() const { return mAction; }
+    bool IsHit() const { return mAction == BALL_HIT; }
+    void SetHasMoved(int value) { mFlagBits.mHasMoved = value; }
     // The time along the current prediction, in seconds.
     float GetFlightTime() { return mFlightTime; }
 

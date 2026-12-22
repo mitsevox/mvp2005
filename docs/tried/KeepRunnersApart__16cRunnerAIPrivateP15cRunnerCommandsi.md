@@ -8,7 +8,7 @@ The percentages are from trial.py, except the first row's objdiff figure.
 
 | C++ form | GV4E69-rev0 |
 | --- | --- |
-| One reference to each movement part. | 99.375000% objdiff; 98.2%, 191 instructions of 192. |
+| One reference to each movement part. | 99.375000% objdiff; 93.0%, 191 instructions of 192. |
 | `behind->IsStaying()` in the last test | 93.0%, 191 instructions of 192. |
 | A second reference for the last test | 93.0%, 191 instructions of 192. |
 | `behind->mInt30 == behind->mTargetBase` | 93.0%, 191 instructions of 192. |

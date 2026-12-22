@@ -293,7 +293,7 @@ struct LivePlayPredictions {
     char mPad5C0[4];               // 0x5C0 role unknown
     float mUnk5C4;                 // 0x5C4 -1 on reset
     float mUnk5C8;                 // 0x5C8 -1 on reset
-    char mPad5CC[4];               // 0x5CC role unknown
+    float mUnk5CC;                 // 0x5CC unknown use; over 1 has the cutoff keep its base
     float mBallEventTime;          // 0x5D0 scene time for a predicted ball event, or -1
     float mUnk5D4;                 // 0x5D4 -1 on reset
     float mUnk5D8;                 // 0x5D8 -1 on reset
@@ -396,7 +396,7 @@ struct LivePlayUnk20 {
     }
 
     Entry mEntries[2];            // 0x00
-    int mUnk18;                   // 0x18 cleared on reset
+    cPlayer* mUnk18;              // 0x18 cleared on reset
 };
 
 // The state of the current play: how it started, who is on it and who covers which base. The name
@@ -459,6 +459,7 @@ public:
     cDefensiveLineup() : mScene(0) { ResetDefensiveRoster(); }
     cDefensiveLineup(cTPScene* scene) : mScene(scene) { ResetDefensiveRoster(); }
 
+    cBallActor* GetBall() const { return mBall; }
     cPlayer* GetDefender(int slot) const { return mDefenders[slot]; }
     void SetDefender(int slot, cPlayer* player) { *(mDefenders + slot) = player; }
     void LoadDefensiveRoster();

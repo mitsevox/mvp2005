@@ -223,7 +223,7 @@ public:
     bool IsNearSpot(cPlayer* fielder, const COORD3& spot);
     COORD3 GetFacing(cPlayer* fielder, const COORD3& point, int target);
     void RumbleForCatch(int controller, float speed);
-    void ResetFielderPickups();
+    void KeepFieldersOffWalls();
     void RestoreRecentFielderFlag();
     void ForgetFieldingDistance()
     {

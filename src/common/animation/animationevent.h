@@ -58,6 +58,11 @@ public:
     // Requests the current limb orientation in addition to its position.
     virtual bool UseLimbTransform() { return false; }
 
+    COORD3 GetPosition() const { return mPosition; }
+    void GetTransform(COORD3* position, cQuat* orientation) const {
+        *position = mPosition;
+        *orientation = mOrientation;
+    }
     void SetPosition(const COORD3& position) { mPosition = position; }
     void SetOrientation(const cQuat& orientation) { mOrientation = orientation; }
 

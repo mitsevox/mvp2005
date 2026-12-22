@@ -15,7 +15,6 @@
 #include <stdlib.h>
 
 extern "C" {
-void fn_8018C4D0(cBallActor* ball, const COORD3* position, int, float, float time, float);
 void MATRIX4_multyrot(const MATRIX4* matrix, float turns, MATRIX4* result);
 }
 
@@ -652,7 +651,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
             else
                 ballEnd.y = bestGlove.y;
             if (!lbl_806EF9D0)
-                fn_8018C4D0(ball, &ballEnd, 0, 0.0f, bestTime, -1.0f);
+                ball->BendToCatch(ballEnd, 0, 0.0f, bestTime, -1.0f);
         }
     }
 }
