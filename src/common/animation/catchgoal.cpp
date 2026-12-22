@@ -15,8 +15,6 @@
 #include "unk/debugtext.h"
 
 extern "C" {
-unsigned int fn_80296998(cGoalMovement* movement, int, unsigned int);
-float fn_802958F4(cGoalMovement* movement, cPlayer* player, float speed, cChooseTarget* target);
 void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target, int event,
                  float time, COORD3* points, int* selection, int pointCount);
 extern const COORD3 gUnitY;
@@ -1365,9 +1363,9 @@ void cCatchGoal::GetStartKinds(unsigned int* standing, unsigned int* running)
     *standing = 0xEA68D008;
     *running = 0;
     if (mFlag26)
-        *running = fn_80296998(mMovement, 8, 0);
+        *running = mMovement->GetAnimationForMode(8, 0);
     else
-        *running = fn_80296998(mMovement, 16, 0);
+        *running = mMovement->GetAnimationForMode(16, 0);
 }
 
 // Looks at the angle of a fly ball. One that comes down steeply above the waist, with time to wait,
@@ -1676,7 +1674,7 @@ float cCatchGoal::GetTimeToSpare()
                                              GetMovementRequestOwner(this)->GetGroundPosition()));
         distance -= 12.0f;
         if (distance > 0.0f) {
-            float speed = fn_802958F4(mMovement, GetMovementRequestOwner(this), -1.0f, 0);
+            float speed = mMovement->LimitSpeed(GetMovementRequestOwner(this), -1.0f, 0);
             if (speed > 0.0f)
                 spare = distance / speed;
             float early = 0.2f;

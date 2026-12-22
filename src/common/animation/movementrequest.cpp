@@ -102,8 +102,8 @@ float cMovementRequest::GetUnk38Fraction()
 
 // Measures an animation played from its first frame at the origin: when the event comes, and
 // where the player has moved and turned to by then.
-void cMovementRequest::MeasureFromStart(cPlayer* player, unsigned int animation, unsigned int event,
-                                        float* time, COORD3* position, COORD3* angles, int option)
+int cMovementRequest::MeasureFromStart(cPlayer* player, unsigned int animation, unsigned int event,
+                                       float* time, COORD3* position, COORD3* angles, int option)
 {
     cAnimationState state;
     state.mTransform.m = kIdentityMatrix;
@@ -112,7 +112,8 @@ void cMovementRequest::MeasureFromStart(cPlayer* player, unsigned int animation,
     state.mFlags = cAnimationState::kHasTransform | cAnimationState::kHasTime
                  | cAnimationState::kHasKind;
     int flags = option ? 4 : 0;
-    player->mNodes618[0]->PlayAhead(&state, animation, event, time, position, angles, 0, flags | 1);
+    return player->mNodes618[0]->PlayAhead(&state, animation, event, time, position, angles, 0,
+                                           flags | 1);
 }
 
 // The same from where the player stands and faces now, so the place it gives is on the field.
@@ -990,7 +991,7 @@ int cPlayerAction::IsSliding(int* mode)
 
 // Tells whether there is nothing left for the action to do. Only moves can be finished before
 // they start; the other goals say so themselves when they are updated.
-int cPlayerAction::IsFinished(cPlayer* player, int)
+int cPlayerAction::IsFinished(cPlayer* player, cChooseTarget* target)
 {
     if (mSkip)
         return 1;
@@ -1003,7 +1004,7 @@ int cPlayerAction::IsFinished(cPlayer* player, int)
     case 4:
         return ((cMovementGoal4*)mPayload)->IsEligible(player);
     case 10:
-        return ((cMoveGoal*)mPayload)->IsFinished(player);
+        return ((cMoveGoal*)mPayload)->IsFinished(player, target);
     case 12:
         return ((cActionGoal12*)mPayload)->IsFinished(player);
     case 5:
