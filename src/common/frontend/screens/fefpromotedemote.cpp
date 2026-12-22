@@ -174,7 +174,7 @@ void cFEFPromoteDemote::PickFromLeft(int row) {
             if (mUnk158 == -1) {
                 mUnk154 = row;
                 mLeftGrid->SetCellSelected(row, 1, true);
-                if (lbl_8061930C->CountTeamPlayers(mUnk25C) < 25)
+                if (lbl_8061930C->CountTeamPlayers(mUnk25C) < MAX_ROSTER_PLAYERS)
                     Unk8048856C();
                 else
                     Unk80488A14();
@@ -202,7 +202,7 @@ void cFEFPromoteDemote::PickFromRight(int row) {
             if (mUnk154 == -1) {
                 mUnk158 = row;
                 mRightGrid->SetCellSelected(row, 1, true);
-                if (lbl_8061930C->CountTeamPlayers(mUnk258) < 25)
+                if (lbl_8061930C->CountTeamPlayers(mUnk258) < MAX_ROSTER_PLAYERS)
                     Unk804886DC();
                 else
                     Unk80488B74();

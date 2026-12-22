@@ -45,7 +45,7 @@ enum {
 
 // What keeps a club from playing.
 enum {
-    ROSTER_TOO_FEW_PITCHERS = 3,
+    ROSTER_TOO_FEW_HITTERS = 3,
     ROSTER_TOO_SMALL = 5,
     ROSTER_OVER_BUDGET = 7
 };
@@ -2102,7 +2102,7 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
     return 1;
 }
 
-// What keeps a club from playing, or 0: too few players, too few pitchers, no money left.
+// What keeps a club from playing, or 0: too few players, too few healthy hitters, no money left.
 int cSeason::CheckTeam(unsigned int team)
 {
     cDatabaseTableManager* database = lbl_8061930C;
@@ -2129,14 +2129,14 @@ int cSeason::CheckTeam(unsigned int team)
         if (database->CountTeamPlayers(team) < fewest)
             return ROSTER_TOO_SMALL;
     }
-    int unk1;
-    int unk2;
-    int unk3;
+    int hurtPitchers;
     int pitchers;
-    database->CountHealthyPlayers(team, &unk1, &unk2, &unk3, &pitchers);
-    if (pitchers <= 9)
-        return ROSTER_TOO_FEW_PITCHERS;
-    if (database->GetGameMode() == 12 || database->GetGameMode() == 13) {
+    int hurtHitters;
+    int hitters;
+    database->CountHealthyPlayers(team, &hurtPitchers, &pitchers, &hurtHitters, &hitters);
+    if (hitters < MIN_HEALTHY_HITTERS)
+        return ROSTER_TOO_FEW_HITTERS;
+    if (database->GetGameMode() == GAMEMODE_DYNASTYMODE || database->GetGameMode() == GAMEMODE_OWNERMODE) {
         int hasBudget = database->GetSavedGameOptions()->mUsesBudget == 1;
         if (organization && hasBudget) {
             float money = database->GetMoneyLeft(organization);
@@ -2387,26 +2387,34 @@ void cSeason::CountAwards(int isEndOfYear)
         cSeasonAwards* awards = mData.mAwards;
         if (cFESettings::Get()->IsOwner())
             awards->GiveSeasonAwards();
-        CountAward(database, HONOR_MVP, database->GetPlayerTeam(awards->GetWinner(AWARD_MVP, 0, 0)));
-        CountAward(database, HONOR_MVP, database->GetPlayerTeam(awards->GetWinner(AWARD_MVP, 1, 0)));
+        CountAward(database, HONOR_MVP, database->GetPlayerTeam(awards->GetWinner(AWARD_MVP, LEAGUE_AMERICAN, 0)));
+        CountAward(database, HONOR_MVP, database->GetPlayerTeam(awards->GetWinner(AWARD_MVP, LEAGUE_NATIONAL, 0)));
         CountAward(database, HONOR_ALL_STAR_MVP, database->GetPlayerTeam(awards->GetWinner(AWARD_ALL_STAR_GAME, 0, 0)));
-        CountAward(database, HONOR_CY_YOUNG, database->GetPlayerTeam(awards->GetWinner(AWARD_CY_YOUNG, 0, 0)));
-        CountAward(database, HONOR_CY_YOUNG, database->GetPlayerTeam(awards->GetWinner(AWARD_CY_YOUNG, 1, 0)));
-        CountAward(database, HONOR_ROOKIE, database->GetPlayerTeam(awards->GetWinner(AWARD_ROOKIE, 0, 0)));
-        CountAward(database, HONOR_ROOKIE, database->GetPlayerTeam(awards->GetWinner(AWARD_ROOKIE, 1, 0)));
-        CountAward(database, HONOR_RELIEVER, database->GetPlayerTeam(awards->GetWinner(AWARD_RELIEVER, 0, 0)));
-        CountAward(database, HONOR_RELIEVER, database->GetPlayerTeam(awards->GetWinner(AWARD_RELIEVER, 1, 0)));
+        CountAward(database, HONOR_CY_YOUNG,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_CY_YOUNG, LEAGUE_AMERICAN, 0)));
+        CountAward(database, HONOR_CY_YOUNG,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_CY_YOUNG, LEAGUE_NATIONAL, 0)));
+        CountAward(database, HONOR_ROOKIE,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_ROOKIE, LEAGUE_AMERICAN, 0)));
+        CountAward(database, HONOR_ROOKIE,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_ROOKIE, LEAGUE_NATIONAL, 0)));
+        CountAward(database, HONOR_RELIEVER,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_RELIEVER, LEAGUE_AMERICAN, 0)));
+        CountAward(database, HONOR_RELIEVER,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_RELIEVER, LEAGUE_NATIONAL, 0)));
         CountAward(database, HONOR_SILVER_SLUGGER,
-                   database->GetPlayerTeam(awards->GetWinner(AWARD_SILVER_SLUGGER_DH, 0, 0)));
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_SILVER_SLUGGER_DH, LEAGUE_AMERICAN, 0)));
         CountAward(database, HONOR_SILVER_SLUGGER,
-                   database->GetPlayerTeam(awards->GetWinner(AWARD_SILVER_SLUGGER_P, 1, 0)));
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_SILVER_SLUGGER_P, LEAGUE_NATIONAL, 0)));
         for (i = AWARD_SILVER_SLUGGER_C; i <= AWARD_SILVER_SLUGGER_OF; ++i) {
             int winners = 1;
             if (i == AWARD_SILVER_SLUGGER_OF)
                 winners = 3;
             for (place = 0; place < winners; ++place) {
-                CountAward(database, HONOR_SILVER_SLUGGER, database->GetPlayerTeam(awards->GetWinner(i, 0, place)));
-                CountAward(database, HONOR_SILVER_SLUGGER, database->GetPlayerTeam(awards->GetWinner(i, 1, place)));
+                CountAward(database, HONOR_SILVER_SLUGGER,
+                           database->GetPlayerTeam(awards->GetWinner(i, LEAGUE_AMERICAN, place)));
+                CountAward(database, HONOR_SILVER_SLUGGER,
+                           database->GetPlayerTeam(awards->GetWinner(i, LEAGUE_NATIONAL, place)));
             }
         }
         for (i = AWARD_GOLD_GLOVE_P; i <= AWARD_GOLD_GLOVE_OF; ++i) {
@@ -2414,8 +2422,10 @@ void cSeason::CountAwards(int isEndOfYear)
             if (i == AWARD_GOLD_GLOVE_OF)
                 winners = 3;
             for (place = 0; place < winners; ++place) {
-                CountAward(database, HONOR_GOLD_GLOVE, database->GetPlayerTeam(awards->GetWinner(i, 0, place)));
-                CountAward(database, HONOR_GOLD_GLOVE, database->GetPlayerTeam(awards->GetWinner(i, 1, place)));
+                CountAward(database, HONOR_GOLD_GLOVE,
+                           database->GetPlayerTeam(awards->GetWinner(i, LEAGUE_AMERICAN, place)));
+                CountAward(database, HONOR_GOLD_GLOVE,
+                           database->GetPlayerTeam(awards->GetWinner(i, LEAGUE_NATIONAL, place)));
             }
         }
     } else {

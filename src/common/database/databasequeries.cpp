@@ -27,9 +27,8 @@
 // The first year a season can be in.
 enum { FIRST_YEAR = 2005 };
 
-// The most players an organization's four teams have, with room to spare, and what a team needs to
-// be able to lose one.
-enum { MAX_ORGANIZATION_PLAYERS = 120, MIN_HEALTHY_PITCHERS = 7, MIN_HEALTHY_HITTERS = 10 };
+// The most players an organization's four teams have, with room to spare.
+enum { MAX_ORGANIZATION_PLAYERS = 120 };
 
 // The other work of the game gets a turn once in so many rows of a long table.
 enum { ROWS_PER_TURN = 32 };
@@ -56,10 +55,9 @@ extern const int gUnlockablePlayerLastNames[NUM_UNLOCKABLE_PLAYERS];
 // The days in a number of years, with the leap years evened out.
 inline int YearsToDays(unsigned int years) { return int(years * 365.25f); }
 
-// The ballparks: 30 of the major league clubs, 16 that are nobody's home, nine for the minor
+// The ballparks after the 30 of the major league clubs: 16 that are nobody's home, nine for the minor
 // league clubs and the one that an owner builds.
 enum {
-    FIRST_NEUTRAL_BALLPARK = 30,
     FIRST_MINOR_LEAGUE_BALLPARK = 46,
     MINIGAME_BALLPARK = 52,
     NUM_BALLPARKS = PARK_OWNER + 1,

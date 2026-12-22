@@ -1893,7 +1893,7 @@ cCameraFlashes::cCameraFlashes(cTPScene* scene)
 // Lets the spectators' cameras flash for a time. Only the ballparks of the thirty teams do it.
 void cCameraFlashes::Start(int amount, float duration)
 {
-    if (GetStadiumBallpark(lbl_8061E978->mStadium.GetStadium()) <= 29) {
+    if (GetStadiumBallpark(lbl_8061E978->mStadium.GetStadium()) < FIRST_NEUTRAL_BALLPARK) {
         mFlashesPerFrame = amount / 2;
         mDuration = duration;
         mPlayed = 0.0f;

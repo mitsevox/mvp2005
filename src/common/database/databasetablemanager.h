@@ -431,8 +431,7 @@ public:
     int GetPitchingSplitStat(int stat, unsigned int playerID, int set, int split) const;
     int GetPitchingSplitStatByRow(int stat, unsigned int row, int set, int split) const;
     float GetPitchingSplitAverage(int average, unsigned int playerID, int set, int split) const;
-    // The year of the season, and whether a split statistic can come from the years a player has
-    // behind him.
+    // The year of the season, and whether the tree of careers can answer for a split.
     int GetYear() const;
     int HasCareerSplit(int split) const;
 
@@ -1082,6 +1081,13 @@ extern const char* gSecondEATeamName;
 int IsAllStarTeam(unsigned int teamID);
 int IsBonusTeam(unsigned int teamID);
 int IsSpecialTeam(unsigned int teamID);
+
+// The healthy players that a team has to have. A club with fewer hitters cannot play, and one that
+// would have fewer of either cannot lose a player.
+enum { MIN_HEALTHY_PITCHERS = 7, MIN_HEALTHY_HITTERS = 10 };
+
+// The major league clubs have the ballparks below this one.
+enum { FIRST_NEUTRAL_BALLPARK = 30 };
 
 // The ballparks. A team, by its number, has one or two of them, and a ballpark has a stadium model
 // for each time of day it can be played in.
