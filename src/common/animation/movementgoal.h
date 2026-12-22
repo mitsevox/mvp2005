@@ -125,6 +125,7 @@ private:
 class cActionGoal0 : public cMovementRequest {
 public:
     void Reset();
+    void SetUnk48(int value) { mUnk48 = value; }
 
 private:
     int mUnk48;            // 0x48: choice inspected by the update
@@ -135,9 +136,26 @@ private:
 class cActionGoal3 : public cMovementRequest {
 public:
     void Reset();
+    void SetUnk48(int value) { mUnk48 = value; }
 
 private:
     int mUnk48;            // 0x48: reset to zero and tested by the goal update
+};
+
+// The payload initialized by animation action kind 9, a wait. In progress: no field of its own is
+// known.
+class cActionGoal9 : public cMovementRequest {
+};
+// Sets how long the wait lasts, and returns it.
+extern "C" cMovementRequest* fn_802A2DC0(cMovementRequest* goal, float seconds);
+
+// The payload initialized by animation action kind 17, a batter's step in the box. In progress.
+class cActionGoal17 : public cMovementRequest {
+public:
+    void SetUnk48(int value) { mUnk48 = value; }
+
+private:
+    int mUnk48;            // 0x48: 1, 2 or 3, supplied by the batter's AI
 };
 
 // The payload initialized by animation action kind 11. In progress.

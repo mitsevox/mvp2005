@@ -1,12 +1,13 @@
 #include "common/frontend/screens/fefplayorsim.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/feshape.h"
 
 // Starts with nothing looked up or chosen.
 cFEFPlayOrSim::cFEFPlayOrSim(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
-    mUnk134 = 0;
+    mMeterWidth = 0;
     mUnk138 = -1;
     mUnk13C = 0;
     mUnk140 = 4;
@@ -16,6 +17,17 @@ cFEFPlayOrSim::cFEFPlayOrSim(const char* name, bool visible, bool enabled, int x
 // Has nothing of its own to find in the layout.
 void cFEFPlayOrSim::Init() {
     cFEMenuScreen::Init();
+}
+
+// Remembers how wide the bar of the team ratings is when it is full.
+void cFEFPlayOrSim::ReadMeterWidth() {
+    mMeterWidth = Get("TEAMSCORE", true)
+                      ->AsGroup()
+                      ->Get("AWAYMETER", true)
+                      ->AsGroup()
+                      ->Get("METERBAR", true)
+                      ->AsShape()
+                      ->mWidth;
 }
 
 // Has nothing of its own to do each frame.

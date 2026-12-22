@@ -68,12 +68,6 @@ static inline int Clamp(int value, int low, int high) {
     return value > high ? high : value < low ? low : value;
 }
 
-static inline void AddTo(COORD3& v, const COORD3& step) {
-    v.x += step.x;
-    v.y += step.y;
-    v.z += step.z;
-}
-
 // The squared length of a vector's ground part (x and z).
 static inline float FlatLengthSquared(COORD3 v) {
     return v.x * v.x + v.z * v.z;

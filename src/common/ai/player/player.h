@@ -425,6 +425,8 @@ extern int gOverrideHeadIndex;
 
 // The debug menu's "Everybody Break Bat Cheat Player": every player has the break-bat cheat.
 extern int lbl_80620378;
+// The debug menu's "Everybody Power Hitter Cheat Player": every player has the power hitter cheat.
+extern int lbl_8062037C;
 
 // Nonzero while the game's debug features are on.
 extern int gDebugEnabled;
@@ -1154,15 +1156,20 @@ public:
         mKind = kind;
         fn_8027C728(this);
     }
+    cActionGoal0* StartSwing() { Start(0); return (cActionGoal0*)mPayload; }
     cActionGoalUnk2* StartStand() { Start(2); return (cActionGoalUnk2*)mPayload; }
+    cActionGoal3* StartGoal3() { Start(3); return (cActionGoal3*)mPayload; }
     cMovementGoal4* StartMovement4() { Start(4); return (cMovementGoal4*)mPayload; }
     cActionGoalUnk5* StartThrow() { Start(5); return (cActionGoalUnk5*)mPayload; }
     cCatchGoal* StartCatch() { Start(6); return (cCatchGoal*)mPayload; }
+    cActionGoal9* StartGoal9() { Start(9); return (cActionGoal9*)mPayload; }
     cMoveGoal* StartMove() { Start(10); return (cMoveGoal*)mPayload; }
     cActionGoal12* StartGoal12() { Start(12); return (cActionGoal12*)mPayload; }
+    cActionGoalUnk2* StartGoal11() { Start(11); return (cActionGoalUnk2*)mPayload; }
     cActionGoal13* StartPlayerMove() { Start(13); return (cActionGoal13*)mPayload; }
     cUserPickupBallGoal* StartPickup() { Start(14); return (cUserPickupBallGoal*)mPayload; }
     cActionGoal16* StartGoal16() { Start(16); return (cActionGoal16*)mPayload; }
+    cActionGoal17* StartStep() { Start(17); return (cActionGoal17*)mPayload; }
 
     // Set the shared values on the action's goal and on the movement request paired with it.
     void SetUnk34(int value) {
@@ -1391,6 +1398,13 @@ public:
     // Sets both of key's values to v.
     void Set(int key, float v) { SetAll(key, v); }
     void Set(int key, int v) { SetAll(key, v); }
+    // Sets key's value in use, and the other one too when that is the second.
+    void SetInUse(int key, float v)
+    {
+        if (mInt190 == 1)
+            mValues[key][0].f = v;
+        mValues[key][mInt190].f = v;
+    }
     // Key's value in use (mInt190 picks one of the two).
     float Get(int key) { return mValues[key][mInt190].f; }
     // The same, for a key that holds an int.
@@ -1741,6 +1755,8 @@ public:
                          const AssetTextureKey* key);
     void RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* choice);
 
+    // Sets how fast the player runs, in inches a second.
+    void SetRunSpeed(float speed) { mRecord734.SetInUse(kValue01, speed); }
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
     void RefreshRunRates();
 
@@ -1813,6 +1829,13 @@ public:
         if (lbl_80620378)
             return 1;
         return mBreakBatCheat;
+    }
+    // Whether the player is a power hitter whatever their ratings, by their own cheat or the debug
+    // menu's.
+    int HasPowerHitterCheat() const {
+        if (lbl_8062037C)
+            return 1;
+        return mPowerHitterCheat;
     }
     // The hand the player throws with: 0 right, 1 left. Catchers always throw right-handed.
     int GetThrowHand() { return mSlot == 1 ? 0 : mAppearance.mThrows; }

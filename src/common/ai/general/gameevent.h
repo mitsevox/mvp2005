@@ -27,14 +27,20 @@ enum eGameEvent {
     BASEBALLEVENT_POSSIBLE_PLAY_RESTART = 0x38,
 
     UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS = 0x3C,
+    BALLEVENT_CHECKSWINGCONTACT = 0x44,
     BALLEVENT_FAIR = 0x47,
     STATEVENT_PITCH_WILD = 0x53,
     STATEVENT_PITCH_PASSEDBALL = 0x54,
     STATEVENT_PITCH_DROPPED3RDSTRIKE = 0x55,
+    PLAYEREVENT_CHECKSWING = 0x56,
     PLAYEREVENT_PITCH_SELECTED = 0x59,
     PLAYEREVENT_PITCH_INITIATED = 0x5A,
     PLAYEREVENT_ATTEMPTS_STOLENBASE = 0x5E,
     PLAYEREVENT_STOLENBASE = 0x5F,
+    PLAYEREVENT_BATTER_MISEXECUTE_SWING = 0x64,
+    PLAYEREVENT_BATTER_SWING_MISS = 0x65,
+    PLAYEREVENT_BATTER_BUNT_ABORT = 0x66,
+    PLAYEREVENT_BATTER_READY = 0x67,
     PLAYEREVENT_PICK_OFF_THROW = 0x6A,
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
     PLAYEREVENT_INJURY = 0x76,
@@ -45,9 +51,11 @@ enum eGameEvent {
     PLAYEREVENT_STATISTIC_ERROR = 0x84,
     PLAYEREVENT_STATISTIC_ASSIST = 0x85,
     PLAYEREVENT_RUNNER_LEADOFF = 0x8A,
+    PLAYEREVENT_BATTERSWINGSATPITCH = 0x8E,
 
     SCRIPTEVENT_SCRIPTSTART = 0xA4,
-    SCRIPTEVENT_SCRIPTERCLEANUP = 0xA6
+    SCRIPTEVENT_SCRIPTERCLEANUP = 0xA6,
+    BATTINGMINIMODEEVENT_PITCH_TIP_OFF = 0xAA
 };
 
 // What an event hands its listeners when the code alone is not enough. Each code that carries data
@@ -56,6 +64,7 @@ class cGameEvent {
 public:
     cGameEvent(int code) : mCode(code) {}
     virtual ~cGameEvent() {}
+    int GetCode() const { return mCode; }
 
     int mCode; // 0x0 the event raised, one of eGameEvent
 };
@@ -77,6 +86,39 @@ public:
         : cGameEvent(PLAYEREVENT_SAFE_BASE_DETERMINED), mPlayer(player) {}
 
     cPlayer* mPlayer; // 0x8 the batter
+};
+
+// The batter has taken their place in the box.
+class cBatterReadyEvent : public cGameEvent {
+public:
+    cBatterReadyEvent(cPlayer* batter) : cGameEvent(PLAYEREVENT_BATTER_READY), mBatter(batter) {}
+    virtual ~cBatterReadyEvent() {}
+
+    cPlayer* mBatter; // 0x8
+};
+
+// The batter has swung the wrong way for the pitch.
+class cBatterMisexecuteSwingEvent : public cGameEvent {
+public:
+    cBatterMisexecuteSwingEvent(int pulled)
+        : cGameEvent(PLAYEREVENT_BATTER_MISEXECUTE_SWING), mPulled(pulled) {}
+    virtual ~cBatterMisexecuteSwingEvent() {}
+
+    int mPulled; // 0x8 1 for pulling an outside pitch, 0 for pushing an inside one
+};
+
+// The batter has swung at a pitch: how well it was timed and aimed.
+class cBatterSwingsAtPitchEvent : public cGameEvent {
+public:
+    cBatterSwingsAtPitchEvent(float timingWindow, float timingError, float pitchX, float leftRight)
+        : cGameEvent(PLAYEREVENT_BATTERSWINGSATPITCH), mTimingWindow(timingWindow),
+          mTimingError(timingError), mPitchX(pitchX), mLeftRight(leftRight) {}
+    virtual ~cBatterSwingsAtPitchEvent() {}
+
+    float mTimingWindow; // 0x8 seconds
+    float mTimingError;  // 0xC seconds, above 0 for early
+    float mPitchX;       // 0x10 how far the pitch crosses from the middle of the plate
+    float mLeftRight;    // 0x14 the batter's left/right input
 };
 
 // The pitcher throws to a base with a runner on it.
@@ -157,6 +199,16 @@ public:
     cPlayer* mPlayer; // 0x8 the player who was hit
     int mUnkC;        // 0xC 1 when the animation they are in is EXTREME_INJURY_ANIM and the ball
                       //     hit their head or body, else 0
+};
+
+// The batting mini-game tips off which third of the plate the next pitch is going to.
+class cPitchTipOffEvent : public cGameEvent {
+public:
+    cPitchTipOffEvent() : cGameEvent(BATTINGMINIMODEEVENT_PITCH_TIP_OFF) {}
+    void SetThird(int third) { mThird = third; }
+    virtual ~cPitchTipOffEvent() {}
+
+    int mThird; // 0x8 0, 1 for the middle, or 2, counted from the batter's side
 };
 
 // A fielder has had a chance to make an out.

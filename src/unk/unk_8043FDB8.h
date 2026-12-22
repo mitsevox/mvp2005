@@ -43,4 +43,7 @@ private:
     unsigned int mCount;
 };
 
+// A random number from 0 up to, but not including, the given one.
+unsigned int RangedRandInt(unsigned int upperBound);
+
 #endif
