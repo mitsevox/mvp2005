@@ -230,8 +230,8 @@ Two build rules came with it (`GameObject` in `configure.py`):
   means a missing inline in a header: look for it in the DWARF and the maps, and list the bytes as
   leftovers only when no source names it.
 - **Common symbols (2026-12-22).** A static member or global defined without a value is a common
-  symbol. ngcld puts all commons after the other `.sbss` or `.bss` data, in link order (.sbss from
-  0x806EFA0C, .bss from 0x806EE938). Their split needs the `common` attribute, and every unit with
+  symbol. ngcld puts all commons after the other `.sbss` or `.bss` data, in link order. The first
+  ones identified are at 0x806EFA0C in `.sbss` and 0x806E4678 in `.bss`. Their split needs the `common` attribute, and every unit with
   commons before a linked one needs its range split too, or dtk's leftover unit comes first.
 - **Compiler-made functions (2026-12-01, found in the pitcher object).** What GCC 2.95 writes on
   its own (an implicit constructor or destructor, an inline it emits out of line) goes in a weak
