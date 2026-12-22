@@ -1023,7 +1023,7 @@ static inline bool IsWithin(float x, float z, float centreX, float centreZ, floa
 
 // Whether a place on the field is within ten feet of a base. The field is measured in inches, with
 // home plate at the origin.
-bool IsNearBase(COORD3 position)
+bool IsNearBase(const COORD3& position)
 {
     const float radius = 120.0f;
     const float basePath = 1080.0f;

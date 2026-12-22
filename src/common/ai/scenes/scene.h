@@ -350,7 +350,8 @@ public:
     char mPad68[0x38];           // 0x068
     int mUnkA0;                  // 0x0A0
     int mUnkA4;                  // 0x0A4
-    char mPadA8[0x24];           // 0x0A8
+    char mPadA8[0x20];           // 0x0A8
+    int mUnkC8;                  // 0x0C8 set once the batter has stepped to a new place in the box
     int mUnkCC;                  // 0x0CC -1 unless the meter keeps the play waiting
     char mPadD0[0x24];           // 0x0D0
 

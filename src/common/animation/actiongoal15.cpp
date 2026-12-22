@@ -1,6 +1,8 @@
 // Action kinds 15 (a player's reaction), 9 (a wait), 16 (what a batter does between pitches) and
 // 17 (the batter's step in the box).
 #include "common/animation/chooser.h"
+#include "common/ai/batter/batterai.h"
+#include "common/ai/general/aimanager.h"
 #include "common/animation/movementgoal.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
@@ -164,4 +166,129 @@ void cActionGoal17::Reset()
     mUnk48 = 0;
     mUnk4C = 0;
     mUnk50 = 0;
+}
+
+// Shares what the step is still short of its place in the box over the frames left before the feet
+// land: by a longer or shorter stride along an axis on which the step covers more than 10 feet, else by
+// moving the player over. Returns 1 once the feet have landed.
+int cActionGoal17::FitStep(cPlayer* player)
+{
+    cChooseTarget target(player);
+    cChooseTarget* plan = &target;
+    int landed = 0;
+    float time;
+    float standTime;
+    COORD3 end;
+    COORD3 endDirection;
+    int step = player->mNodes618[0]->PlayAhead(plan, player->mNodes618[0]->mKindId, 0xA0756559,
+                                               &time, 0);
+    int stand = player->mNodes618[0]->PlayAhead(plan, 0x94C34DBD, lbl_806242B0, &standTime, &end,
+                                                &endDirection, 0, 2);
+    int index = player->mScene->mUnk700->mUnk3A4->GetBoxPlaceIndex();
+    COORD3 place = player->mScene->mUnk700->mUnk3A4->GetAdjustedBoxPlace(index);
+    if ((step & 0x10000) && (stand & 0x10000)) {
+        int frames = (int)(float)floor(time * 60.0f / gFrameStep + 0.5f);
+        if (frames > 0) {
+            COORD3 shift = Subtract(place, end);
+            shift.y = 0.0f;
+            COORD3 position = player->mPosition;
+            COORD3 wanted = Subtract(place, position);
+            COORD3 planned = Subtract(end, position);
+            float stretchX = 1.0f;
+            float stretchZ = 1.0f;
+            if (Abs(planned.x) > 120.0f) {
+                shift.x = 0.0f;
+                stretchX = wanted.x / planned.x;
+            }
+            if (Abs(planned.z) > 120.0f) {
+                shift.z = 0.0f;
+                stretchZ = wanted.z / planned.z;
+            }
+            player->ShiftBy(Divide(shift, frames), stretchX, stretchZ, frames);
+        }
+    } else if (step & 1) {
+        landed = 1;
+    }
+    return landed;
+}
+
+// Has the batter step closer to the plate or away from it: from the stance into the step, and on to
+// a new stance at the next place in the box.
+int cActionGoal17::Update(cPlayer* player)
+{
+    cAnimationNode* node = player->mNodes618[0];
+    unsigned int animation;
+    int moves = 0;
+    int stepping;
+    player->ShiftBy(gZeroCoord3, 1.0f, 1.0f, 0);
+    switch (mUnk48) {
+    case 2:
+        animation = 0xBF270656;
+        moves = 1;
+        break;
+    case 1:
+        animation = 0x3C188866;
+        moves = 1;
+        break;
+    case 3:
+        animation = 0x62F631D0;
+        break;
+    default:
+        animation = 0;
+        break;
+    }
+    if (moves) {
+        if (!mUnk4C) {
+            if (node->mKindId == 0x94C34DBD) {
+                node->SetState(animation, false, 0);
+                mUnk50 = 1;
+            } else {
+                node->SetState(0x94C34DBD, false, 0);
+            }
+            if (mUnk50 && node->mKindId == animation && node->GetPreviousAnimationKind() == 0) {
+                int current = player->mScene->mUnk700->mUnk3A4->GetBoxPlaceIndex();
+                // The middle place unless the batter is there already; the ends stay in the box.
+                int next = 1;
+                if (mUnk48 == 1) {
+                    if (current == 0)
+                        next = 1;
+                    else if (current == 1)
+                        next = 2;
+                } else if (mUnk48 == 2) {
+                    if (current == 2)
+                        next = 1;
+                    else if (current == 1)
+                        next = 0;
+                }
+                COORD3 place = player->mScene->mUnk700->mUnk3A4->GetBoxPlace(next);
+                player->SetVec320(place);
+                node->SetState(0x94C34DBD, false, 0);
+                mUnk4C = 1;
+            }
+            stepping = 1;
+        } else if (node->mKindId != animation) {
+            Finish();
+            stepping = 0;
+        } else if (FitStep(player)) {
+            Finish();
+            stepping = 0;
+        } else {
+            stepping = 1;
+        }
+    } else if (node->mKindId != animation) {
+        node->SetState(animation, false, 0);
+        stepping = 1;
+    } else {
+        mUnk48 = 0;
+        stepping = 0;
+    }
+    return stepping;
+}
+
+// Ends the step: the batter's zones move with them, and the pitching meter is told.
+void cActionGoal17::Finish()
+{
+    Reset();
+    GetMovementRequestScene(this)->mUnk700->mUnk3A4->SetUpZones();
+    GetMovementRequestScene(this)->mPitchMeter->mUnkC8 = 1;
 }

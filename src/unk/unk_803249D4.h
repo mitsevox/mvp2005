@@ -4,6 +4,19 @@
 // The kind of a record that holds no event: one past the last game event code.
 enum { TIMELINE_EVENT_NONE = 199 };
 
+// The flags that a catch or a call of a pitch has in the word of its record.
+enum
+{
+    CATCH_ERROR = 2,
+    CATCH_BOBBLED = 4,
+    CATCH_BAREHANDED = 8,
+    CATCH_TIPPED = 0x200,
+    PITCH_NEAR_UPPER_EDGE = 0x1000,
+    PITCH_NEAR_LOWER_EDGE = 0x2000,
+    PITCH_NEAR_INSIDE_CORNER = 0x4000,
+    PITCH_NEAR_OUTSIDE_CORNER = 0x8000
+};
+
 // An event entry records a key, its time range, and a caller-supplied word.
 struct TimelineEvent
 {
@@ -24,14 +37,17 @@ struct TimelineEvent
         mPayload = payload;
     }
     bool SameKey(const TimelineEvent& other) const;
-    // Whether the umpire got the call wrong: its margin is negative.
-    bool IsBlownCall(int side) const;
 
     // Reports whether the record holds an event.
     bool IsSet() const { return mKind != TIMELINE_EVENT_NONE; }
     // Reports whether a bit of the word is on.
     bool HasFlag(int flag) const { return (mPayload & flag) != 0; }
 };
+
+// Whether a fielder dived or slid to catch the ball.
+bool IsDivingOrSlidingCatch(const TimelineEvent* event, int side);
+// Whether the umpire got the call wrong: its margin is negative.
+bool IsBlownCall(const TimelineEvent* event, int side);
 
 // An index entry stores a sample's data, frame, timestamp and byte length.
 struct TimelineIndex
