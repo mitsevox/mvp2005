@@ -1178,7 +1178,6 @@ cChooseContext* cChooseCache::FindOwner(cChooseContext* partner)
 
 extern unsigned int lbl_8069595C, lbl_80695960, lbl_80695964;
 extern unsigned int lbl_806242B0, lbl_806242B4, lbl_806242B8;
-extern const char lbl_80605A18[], lbl_80605A24[], lbl_80605A30[];
 extern const char lbl_80605BB0[], lbl_80605BB8[], lbl_80605BBC[], lbl_80605BCC[];
 extern const char lbl_80605BD0[], lbl_80605BDC[], lbl_80605BE8[], lbl_80605BF0[];
 extern const char lbl_80605C00[], lbl_80605C0C[], lbl_80605C14[], lbl_80605C24[];
@@ -1229,7 +1228,7 @@ void cConnection::ResolveTransitions()
     if (!mTransitionsResolved) {
         mTransitionsResolved = 1;
         cAnimPairList& transitions = mTransitions;
-        transitions.Resolve(lbl_80605A30);
+        transitions.Resolve(cTransition::GetTypeName());
         int count = transitions.Count();
         mHasBlendTransitions = 0;
         int index = count - 1;
@@ -1262,12 +1261,6 @@ int cConnection::HasBlendTransitions()
     return mHasBlendTransitions;
 }
 
-// Supplies the name used by the tuning registry.
-const char* cConnection::GetName()
-{
-    return GetTypeName();
-}
-
 // Supplies the class ID used by the tuning registry.
 unsigned int cConnection::GetTypeId()
 {
@@ -1284,12 +1277,6 @@ unsigned int cConnection::GetDestination(unsigned int, cChooseContext*)
 int cConnection::HasTransitionNames()
 {
     return HasAnimationNames(mTransitions);
-}
-
-// Names the record type for lookup.
-const char* cConnection::GetTypeName()
-{
-    return lbl_80605A18;
 }
 
 // Starts with empty transition and chooser caches.
@@ -1325,7 +1312,7 @@ void cConduit::ResolveTransitions()
     if (!mTransitionsResolved) {
         mTransitionsResolved = 1;
         cAnimPairList& transitions = mTransitions;
-        transitions.Resolve(lbl_80605A30);
+        transitions.Resolve(cTransition::GetTypeName());
         int count = transitions.Count();
         mHasBlendTransitions = 0;
         int index = count - 1;
@@ -1358,12 +1345,6 @@ int cConduit::HasBlendTransitions()
     return mHasBlendTransitions;
 }
 
-// Supplies the name used by the tuning registry.
-const char* cConduit::GetName()
-{
-    return GetTypeName();
-}
-
 // Supplies the class ID used by the tuning registry.
 unsigned int cConduit::GetTypeId()
 {
@@ -1374,12 +1355,6 @@ unsigned int cConduit::GetTypeId()
 int cConduit::HasTransitionNames()
 {
     return HasAnimationNames(mTransitions);
-}
-
-// Names the record type for lookup.
-const char* cConduit::GetTypeName()
-{
-    return lbl_80605A24;
 }
 
 // Starts with no transition markers and zero blend timing.
@@ -1419,26 +1394,13 @@ void cTransition::GetBlend(float* duration, float* offset, int* start, int* func
     *function = mBlendFunction;
 }
 
-// Supplies the name used by the tuning registry.
-const char* cTransition::GetName()
-{
-    return GetTypeName();
-}
-
 // Supplies the class ID used by the tuning registry.
 unsigned int cTransition::GetTypeId()
 {
     return lbl_80695964;
 }
 
-// Names the record type for lookup.
-const char* cTransition::GetTypeName()
-{
-    return lbl_80605A30;
-}
-
 extern unsigned int lbl_80695968, lbl_80699B0C, lbl_80699B10;
-extern const char lbl_80605A3C[], lbl_80605A48[], lbl_80605A50[];
 extern const char lbl_80605C50[], lbl_80605C5C[], lbl_80605C6C[], lbl_80605C7C[];
 
 // Registers the two animation identifiers and its keyed connection list.
@@ -1449,22 +1411,15 @@ void cAnimation::Register()
     AddParsable(lbl_80605C6C, lbl_80605C7C, &mConnections, 0);
 }
 
-// Exposes the animation class name to the tuning registry.
-const char* cAnimation::GetName()
+// Releases the connection list with the record.
+cAnimation::~cAnimation()
 {
-    return GetTypeName();
 }
 
 // Uses the class hash installed by animation library initialization.
 unsigned int cAnimation::GetTypeId()
 {
     return lbl_80695968;
-}
-
-// Text key for individual animation records.
-const char* cAnimation::GetTypeName()
-{
-    return lbl_80605A3C;
 }
 
 extern const char lbl_806059E8[], lbl_806059EC[];
@@ -1482,6 +1437,11 @@ void cState::Register()
     AddBool(lbl_80605CC8, &mAbsTrans, lbl_806059E8, lbl_806059EC);
     AddBool(lbl_80605CD4, &mSnapDefault, lbl_806059E8, lbl_806059EC);
     AddEnum(lbl_80605CE0, &mActionState, lbl_80624284, 0);
+}
+
+// Releases the connection list with the record.
+cState::~cState()
+{
 }
 
 // The registry creates graph states on the main heap.
@@ -1503,22 +1463,10 @@ void cState::Parse(const char* text, int size)
     }
 }
 
-// Exposes the state class name to the tuning registry.
-const char* cState::GetName()
-{
-    return GetTypeName();
-}
-
 // Uses the class hash installed by animation library initialization.
 unsigned int cState::GetTypeId()
 {
     return lbl_80699B0C;
-}
-
-// Text key for animation states.
-const char* cState::GetTypeName()
-{
-    return lbl_80605A48;
 }
 
 // Looks up an animation state by its record-name hash.
@@ -1555,22 +1503,10 @@ void cSubContainer::Register()
     AddHash(lbl_80605BF0, &mChooserListName);
 }
 
-// Exposes the subcontainer class name to the tuning registry.
-const char* cSubContainer::GetName()
-{
-    return GetTypeName();
-}
-
 // Uses the class hash installed by animation library initialization.
 unsigned int cSubContainer::GetTypeId()
 {
     return lbl_80699B10;
-}
-
-// Text key for animation subcontainers.
-const char* cSubContainer::GetTypeName()
-{
-    return lbl_80605A50;
 }
 
 // The registry creates animation records on the main heap.
@@ -1590,7 +1526,7 @@ void cAnimation::ResolveConnections()
 {
     if (!(mConnectionFlags & 0x20000U)) {
         cAnimPairList& connections = mConnections;
-        connections.Resolve(lbl_80605A18);
+        connections.Resolve(cConnection::GetTypeName());
         mConnectionFlags |= 0x20000U;
         mAnimInfo = cAnimInfo::Find(mAnimFullName);
         cHashTable* map = connections.mMap;

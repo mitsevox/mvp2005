@@ -74,6 +74,49 @@ cPitcherTunables* cPitcherTunables::Get()
     return (cPitcherTunables*)cTunablesList::Get()->Find(0x1011A855, gPitcherTunablesName, 0);
 }
 
+// EA's names for the zones, the ball and strike counts and the regions, in the order of their enums.
+// The debug menu's "Hot/Cold Zone Lock" item lists the regions.
+const char* gPitcherZoneNames[11] = {
+    "PITCHERZONE_MIDDLE",
+    "PITCHERZONE_LEFT",
+    "PITCHERZONE_RIGHT",
+    "PITCHERZONE_TOP",
+    "PITCHERZONE_BOTTOM",
+    "PITCHERZONE_UPPERLEFT",
+    "PITCHERZONE_UPPERRIGHT",
+    "PITCHERZONE_LOWERLEFT",
+    "PITCHERZONE_LOWERRIGHT",
+    "PITCHERZONE_OUTER_OBVIOUSBALL",
+    "PITCHERZONE_UIIW_OBVIOUSBALL",
+};
+const char* gPitchCountNames[12] = {
+    "PITCHCOUNT_00",
+    "PITCHCOUNT_10",
+    "PITCHCOUNT_20",
+    "PITCHCOUNT_30",
+    "PITCHCOUNT_01",
+    "PITCHCOUNT_11",
+    "PITCHCOUNT_21",
+    "PITCHCOUNT_31",
+    "PITCHCOUNT_02",
+    "PITCHCOUNT_12",
+    "PITCHCOUNT_22",
+    "PITCHCOUNT_32",
+};
+const char* gPitchRegionNames[11] = {
+    "PITCHREGION_DOWNTHEMIDDLE",
+    "PITCHREGION_RANDOMINZONE",
+    "PITCHREGION_NONE",
+    "PITCHREGION_HOT",
+    "PITCHREGION_WARM",
+    "PITCHREGION_COLD",
+    "PITCHREGION_LEFT",
+    "PITCHREGION_MIDDLE",
+    "PITCHREGION_RIGHT",
+    "PITCHREGION_BALL",
+    "PITCHREGION_UIIW_BALL",
+};
+
 // Picks a random point for the zone. The two zones for obvious balls are bands outside the plate,
 // further out for a better CPU; any other zone is a rectangle.
 void cPitcherAIUnkEntry::ChooseTarget(cScene* scene, COORD2* target, bool)
@@ -367,7 +410,8 @@ void cPitcherAIUnk440::Reset()
     mUnk2EC = 0;
 }
 
-extern float lbl_8061D220;
+// How far the CPU's accuracy strays from a perfect pitch.
+float gCPUAccuracySpread = 0.12f;
 
 // Finds the cell that holds a point. Returns whether there is one.
 extern "C" int fn_800ADB5C(cPitchingGrid* grid, COORD2 point, int* column, int* row);
@@ -380,6 +424,13 @@ extern "C" int fn_801AD3C4(cDefSubstitutionMgr* manager, int side);
 extern "C" int fn_801B2834(cDefSubstitutionMgr* manager, cPlayer* pitcher);
 
 static const int gRecentPitches[4] = {0, 12, 8, 5};
+
+// By difficulty: the rolls out of 100 below which the CPU's quick pick takes the pitcher's first,
+// second and third pitch.
+static const int gRookiePitchOdds[3] = {80, 0, 101};
+static const int gProPitchOdds[3] = {80, 87, 101};
+static const int gAllStarPitchOdds[3] = {75, 87, 101};
+static const int gMVPPitchOdds[3] = {70, 85, 101};
 
 // A hitter with a high rating sees more pitches off the plate, a fast one fewer: a walk puts the
 // speed on base.
@@ -1037,7 +1088,7 @@ float GetCPUPitchAdjustment(float stamina, float pitchValue, float adjustedStami
 void cPitcherAIUnk440::SetCPUAccuracy()
 {
     cPitcherAI::DeliveryInput& delivery = mAI->mDelivery;
-    float accuracy = mScene->RandomizeClampedValue(0.5f, lbl_8061D220);
+    float accuracy = mScene->RandomizeClampedValue(0.5f, gCPUAccuracySpread);
     accuracy = Interpolate(-1.0f, accuracy, 1.0f);
     delivery.mAccuracy = accuracy;
     delivery.mEffectiveness = 1.0f;
@@ -1188,24 +1239,20 @@ float cPitcherAIUnk38::PitchEntry::GetSelectionScore() const
 // better the batting side is.
 void cPitcherAIUnk440::ChooseDefaultPitch(int* pitch)
 {
-    static const int limits0[3] = {80, 0, 101};
-    static const int limits1[3] = {80, 87, 101};
-    static const int limits2[3] = {75, 87, 101};
-    static const int limits3[3] = {70, 85, 101};
     int side = mScene->GetDefendingSide();
     int battingSide = mScene->GetBattingSide();
 #line 2266
     int roll = mScene->Random(100, __FILE__, __LINE__);
-    const int* limits = limits0;
+    const int* limits = gRookiePitchOdds;
     switch (mScene->mBackend->mSettings->GetDifficulty(battingSide)) {
     case 1:
-        limits = limits1;
+        limits = gProPitchOdds;
         break;
     case 2:
-        limits = limits2;
+        limits = gAllStarPitchOdds;
         break;
     case 3:
-        limits = limits3;
+        limits = gMVPPitchOdds;
         break;
     case 0:
     default:
