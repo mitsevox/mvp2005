@@ -474,7 +474,7 @@ cPlayerInjuryTuning* cPlayer::GetInjuryTuning()
 
 // Builds the player's parts, counts it, makes sure the shared action pool exists, clears the
 // per-slot tables and resets the player for play.
-cPlayer::cPlayer(cTPScene* scene, int int704, int int708, char byte70C)
+cPlayer::cPlayer(cTPScene* scene, int int704, int int708, unsigned char byte70C)
     : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
       cPlayerStatistics(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
       mInt708(int708), mByte70C(byte70C), mBattingRatings(this)

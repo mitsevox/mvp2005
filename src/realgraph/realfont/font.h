@@ -100,6 +100,11 @@ inline const FONTCHAR* FONT_getchar(const FONT* font, int code) {
     return (const FONTCHAR*)FONT_bsearch(code, table, font->num, stride);
 }
 
+// How deep in the picture the text is drawn.
+inline void FONT_setdepth(FONT* font, float depth) {
+    *(float*)&font->states[2] = depth;
+}
+
 // How far the next letter is from this one.
 inline int FONT_getadvance(const FONT* font, const FONTCHAR* ch) {
     return font->flags & 0x40000 ? ch->advancex : ch->advancey;

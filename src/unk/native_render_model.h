@@ -2,6 +2,7 @@
 #define NATIVE_RENDER_MODEL_H
 
 #include "common/animation/animactor.h"
+#include "common/parsable.h"
 #include "eagl/irradiance.h"
 #include "gamelib/tunables.h"
 #include "gc/exception/floatcolor.h"
@@ -102,6 +103,29 @@ public:
 
 private:
     char mPadE84[0x2D8]; // Unrecovered light record.
+};
+
+// The light that reaches a surface from each direction, as the 30 coefficients that
+// Irradiance::InitByHarmonics takes for each of four lights. The text separates them with commas.
+class cIrradCoefficients : public cParsable {
+public:
+    cIrradCoefficients();
+    virtual ~cIrradCoefficients();
+    virtual void Parse(const char* text, int size);
+
+    float mValues[4][30];
+};
+
+class cBeastIrradBlock : public cTunables {
+public:
+    cBeastIrradBlock();
+    virtual ~cBeastIrradBlock();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+
+    cIrradCoefficients mIrradCoefficients; // 0x04
 };
 
 class cBeastScalability : public cTunables {

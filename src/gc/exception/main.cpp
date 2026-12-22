@@ -137,7 +137,6 @@ void fn_80329AA8();
 void fn_8031CE68();
 void fn_8031D0F0();
 void fn_8032D36C();
-void fn_802ACFB0(cAssetManager* manager);
 void fn_802B832C(cAssetManager* manager);
 void fn_802BB894(cCollisionResource* collision);
 void EnsureRenderClientPool(int alternate);
@@ -441,7 +440,7 @@ void StartUp(int argc, char** argv)
     audio->SetGroupVolume(4, volumes->GetVolume(4) / 255.0f, true);
     audio->SetGroupVolume(2, volumes->GetVolume(2) / 255.0f, true);
     fn_8031CE68();
-    fn_802ACFB0(lbl_8061E978);
+    lbl_8061E978->LoadPreloadAssets();
     lbl_8061FEDC->DrawLoadingProgress(2, 16.0f / 20.5f);
     lbl_8061FEDC->DrawLoadingProgress(2, 18.2f / 20.5f);
     fn_802BB894(GetCollisionResource());
