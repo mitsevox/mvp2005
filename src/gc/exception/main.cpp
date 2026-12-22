@@ -119,7 +119,6 @@ void fn_80071F48();
 void fn_800A59F0(cSeason* season);
 void fn_80072B98(cDatabaseTableManager* manager);
 void fn_80072B60(cDatabaseTableManager* manager);
-void fn_8006A070(cGameSetup* setup);
 void fn_80086278(cGameSettings* settings, const cGameSettings* from);
 void fn_80086EC0(cGameSettings* settings, int side, int controller);
 void REAL_addexit(void (*callback)());
@@ -130,7 +129,6 @@ void fn_8007295C(cDatabaseTableManager* manager);
 void fn_800766B8(cDatabaseTableManager* manager, int unk);
 void fn_800A152C();
 void fn_800907A4(void* locale, int unk4, int unk5);
-int fn_8006A1F4(cGameSetup* setup);
 void fn_800C5E28();
 void fn_805210A0();
 void fn_805210EC();
@@ -518,7 +516,7 @@ void RunFrontend()
 
 // Makes the scenes for the kind of game that was chosen, and the screens that are drawn over them.
 // The home run showdown is two scenes side by side, one for each half of the screen.
-void CreateScenes(cGameSetup* setup, cGameSetup* secondSetup)
+void CreateScenes(cBackend* setup, cBackend* secondSetup)
 {
     if (lbl_80621580->GetInt("force_pitchershowdown", 0))
         setup->mSettings->mSceneType = kSceneTypeDuel;
@@ -649,8 +647,8 @@ int StartGame()
     SetDebugMenuControls(27, 28);
     DELETE_AND_CLEAR(lbl_8061B998);
     DELETE_AND_CLEAR(lbl_8061B9A0);
-    cGameSetup* setup = lbl_806192E0->mGames[0];
-    fn_8006A1F4(setup);
+    cBackend* setup = lbl_806192E0->mGames[0];
+    setup->Unk8006A1F4();
     EnterGameMode();
     InitializeNewGame();
     renderManager->DrawLoadingProgress(1, 0.02f);
@@ -699,7 +697,7 @@ void RestartGame()
 {
     ClearControllerSamples();
     for (int i = 0; i < gGameLoop->Count(); ++i)
-        fn_8006A070(gGameLoop->GetScene(i)->mUnk6F8);
+        gGameLoop->GetScene(i)->mBackend->Restart();
     gGameLoop->StartScenes();
 }
 

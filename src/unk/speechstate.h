@@ -140,8 +140,8 @@ public:
     int GetBatterHits();
     int GetStrikeoutsPerNine();
     int GetWalksPerNine();
-    int GetPitcherLosses();
     int GetPitcherWins();
+    int GetPitcherLosses();
     int GetPitcherInnings();
     int GetPitcherSeasonStrikeouts();
     int GetOpponentAverage();

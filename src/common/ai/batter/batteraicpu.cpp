@@ -89,7 +89,7 @@ void cBatterAICPU::DrawSwingForWidePitch()
 int cBatterAICPU::GetOtherSceneDifficulty()
 {
     cScene* scene = gGameLoop->GetScene(gGameLoop->GetScene(0) == mScene);
-    return scene->mUnk6F8->mSettings->GetDifficulty(scene->GetBattingSide());
+    return scene->mBackend->mSettings->GetDifficulty(scene->GetBattingSide());
 }
 
 // The difficulty of the side that pitches to the CPU batter; 2 when no controller is assigned to
@@ -97,7 +97,7 @@ int cBatterAICPU::GetOtherSceneDifficulty()
 int cBatterAICPU::GetPitchingSideDifficulty()
 {
     int side = mScene->GetPitchingSide();
-    return mScene->HasController(side) ? mScene->mUnk6F8->mSettings->GetDifficulty(side) : 2;
+    return mScene->HasController(side) ? mScene->mBackend->mSettings->GetDifficulty(side) : 2;
 }
 
 // Returns 1; fn_801D04C0 stores the result to mUnk44's first word.
@@ -109,7 +109,7 @@ int cBatterAICPU::Unk801D0C30()
 // Whether the pitcher keeps throwing the same pitch; says so on screen when debug text is on.
 int cBatterAICPU::HasObviousRepeatPitch()
 {
-    int repeat = mScene->mUnk6F8->mInfo->mLog->mUnk174C;
+    int repeat = mScene->mBackend->mConditions->mPitchLog->mUnk174C;
     if (repeat)
         Unk80303CA0("CPU sees obvious repeat pitch", 3.0f, 0.6f, 0.38f);
     return repeat;
@@ -948,7 +948,7 @@ void cBatterAIUnkE0::RecordRunnerDestination(cPlayer* runner, int base)
 void cBatterAIUnkE0::RefreshRunnerMovement(cPlayer* runner, int force)
 {
     if (runner) {
-        if (mScene->mUnk6F8->mRoster->mState.mOuts + mUnk34 > 2)
+        if (mScene->mBackend->mGame.mState->mState.mOuts + mUnk34 > 2)
             runner->SetRunningFlag(0);
         else if (runner->mSlot == 9 || force)
             runner->SetRunningFlag(1);

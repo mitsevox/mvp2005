@@ -8,14 +8,13 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/camera/presentationcamera.h"
+#include "common/database/ingamedata/backend.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptmanager.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
 
 extern "C" {
-int fn_8006BDCC(cGameSetup* game);
-int fn_8006BE18(cGameSetup* game);
 int fn_8011AA4C();
 void fn_80158994(cScriptManager* scripts);
 void fn_80158CB8(cScriptManager* scripts);
@@ -333,10 +332,10 @@ void cCleanUpPlayState::Enter()
 // The end of the game also ends its half-inning, so that step is passed through first.
 void cCleanUpPlayState::Update()
 {
-    if (fn_8006BE18(mScene->mUnk6F8) == 1) {
+    if (mScene->mBackend->IsGameOver() == 1) {
         Select(kStateEndOfHalfInning);
         Select(kStateEndOfGame);
-    } else if (fn_8006BDCC(mScene->mUnk6F8) == 1) {
+    } else if (mScene->mBackend->IsHalfInningOver() == 1) {
         Select(kStateEndOfHalfInning);
     } else {
         Select(kStateSetUpPlay);
@@ -363,7 +362,7 @@ cEndOfHalfInningState::cEndOfHalfInningState(cScene* scene)
 
 void cEndOfHalfInningState::Enter()
 {
-    if (!fn_8006BE18(mScene->mUnk6F8))
+    if (!mScene->mBackend->IsGameOver())
         fn_80158FCC(mScene->mScriptManager);
 }
 
@@ -375,9 +374,9 @@ void cEndOfHalfInningState::Update()
 
 void cEndOfHalfInningState::Leave()
 {
-    if (fn_8006BDCC(mScene->mUnk6F8) == 1) {
+    if (mScene->mBackend->IsHalfInningOver() == 1) {
         mScene->mUnk700->EndHalfInning();
-        if (!fn_8006BE18(mScene->mUnk6F8))
+        if (!mScene->mBackend->IsGameOver())
             mScene->mUnk700->RefreshRosterAssignments();
     }
 }

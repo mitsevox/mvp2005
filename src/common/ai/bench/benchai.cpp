@@ -93,7 +93,7 @@ void cBenchAI::AssignOnDeckBatter(cPlayer* player) {
     unsigned int side = player->mInt708;
     ValidateBenchSide(side);
     bool batting = false;
-    if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+    if (mScene->mBackend->mGame.mState->mState.mBattingSide)
         batting = true;
     if (side == batting) {
         ValidateBenchSide(side);
@@ -104,7 +104,7 @@ void cBenchAI::AssignOnDeckBatter(cPlayer* player) {
 // Releases the batting team's on-deck actor and its bat.
 void cBenchAI::ReleaseOnDeckBatter() {
     bool batting = false;
-    if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+    if (mScene->mBackend->mGame.mState->mState.mBattingSide)
         batting = true;
     unsigned int side = batting;
     ValidateBenchSide(side);
@@ -195,7 +195,7 @@ int cBenchTeam::GetBenchLimit() {
 
 // Keeps the placement request pending as the bench refreshes for the next pitch.
 void cBenchTeam::RefreshForPitch() {
-    const cInGameTeam& team = mScene->mUnk6F8->mRoster->mTeams[mSide];
+    const cInGameTeam& team = mScene->mBackend->mGame.mState->mTeams[mSide];
     if (team.mUnk108)
         mUnk90 = 1;
     RefreshPlayers();

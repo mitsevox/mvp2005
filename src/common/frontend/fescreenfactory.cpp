@@ -5,6 +5,7 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/backend.h"
 #include "common/frontend/fehelplayout.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femanager.h"
@@ -127,10 +128,10 @@ void cFEScreenFactory::Init(int gameState)
             kilobytes = 428;
         else
             kilobytes = 210;
-        if (gFirstGameLoop->GetScene(0)->mUnk6F8->mSettings->mSceneType == kSceneTypeBattingPractice)
+        if (gFirstGameLoop->GetScene(0)->mBackend->mSettings->mSceneType == kSceneTypeBattingPractice)
             kilobytes = 428;
-        else if (gFirstGameLoop->GetScene(0)->mUnk6F8->mSettings->mSceneType == kSceneTypeBattingMinigame
-                 || gFirstGameLoop->GetScene(0)->mUnk6F8->mSettings->mSceneType == kSceneTypePitchingMinigame)
+        else if (gFirstGameLoop->GetScene(0)->mBackend->mSettings->mSceneType == kSceneTypeBattingMinigame
+                 || gFirstGameLoop->GetScene(0)->mBackend->mSettings->mSceneType == kSceneTypePitchingMinigame)
             kilobytes = 900;
         fn_802B0C44(lbl_8061E978, 21);
         fn_802B0C44(lbl_8061E978, 25);
@@ -222,7 +223,7 @@ void cFEScreenFactory::LoadLayouts(int gameState)
             path = sMiniGameLayouts;
             break;
         default:
-            if (fn_80076270(lbl_806192E0->mGames[0]->mInfo->mStadium))
+            if (fn_80076270(lbl_806192E0->mGames[0]->mConditions->mStadium))
                 path = sGameLayouts2;
             else
                 path = sGameLayouts;
@@ -305,7 +306,7 @@ void LoadShapes(int gameState)
         fn_800E2C80("frontend/feonlycm.big", 0x400);
         break;
     case FE_GAMESTATE_INGAME: {
-        if (fn_80076270(lbl_806192E0->mGames[0]->mInfo->mStadium))
+        if (fn_80076270(lbl_806192E0->mGames[0]->mConditions->mStadium))
             fn_800E2C80("frontend/coopov.big", 0x400);
         else
             fn_800E2C80("frontend/igonly.big", 0x400);
@@ -340,20 +341,20 @@ void LoadShapes(int gameState)
 void LoadTeamLogos()
 {
     cAssetManager* assets = lbl_8061E978;
-    cGameSetup** games = lbl_806192E0->mGames;
+    cBackend** games = lbl_806192E0->mGames;
     unsigned int home;
     unsigned int away;
-    cGameSetup* game = games[0];
+    cBackend* game = games[0];
     switch (game->mSettings->mSceneType) {
     case kSceneTypeHomeRunShowdown:
     case kSceneTypePitcherShowdown:
-        away = game->mRoster->mTeams[0].mRecord.mKey;
-        home = games[1]->mRoster->mTeams[0].mRecord.mKey;
+        away = game->mGame.mState->mTeams[0].mRecord.mKey;
+        home = games[1]->mGame.mState->mTeams[0].mRecord.mKey;
         break;
     case kSceneTypeDuel:
     default:
-        away = game->mRoster->mTeams[0].mRecord.mKey;
-        home = game->mRoster->mTeams[1].mRecord.mKey;
+        away = game->mGame.mState->mTeams[0].mRecord.mKey;
+        home = game->mGame.mState->mTeams[1].mRecord.mKey;
         break;
     }
     int awayLogo = cFESettings::GetTeamID(cFESettings::FindTeam(away)) - 1;

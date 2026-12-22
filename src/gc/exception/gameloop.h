@@ -6,7 +6,7 @@
 class cAssetManager;
 class cScene;
 struct TimelineChunk;
-struct cGameSetup;
+class cBackend;
 
 // The loop's base: an interface with one call. In progress: nothing found so far makes that call
 // through a base pointer.
@@ -29,8 +29,8 @@ public:
     int Count() const;
     void StartScenes();
     // Load what one game needs, and let go of it again.
-    int LoadGameAssets(cGameSetup* setup);
-    void UnloadGameAssets(cGameSetup* setup);
+    int LoadGameAssets(cBackend* setup);
+    void UnloadGameAssets(cBackend* setup);
     void Init();
     void UpdateInput();
     void TickScene(cScene* scene, int owner, int* timeAdvanced, int* ticked);

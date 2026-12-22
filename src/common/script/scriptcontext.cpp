@@ -617,7 +617,7 @@ bool cScriptPlayback::StartNextRequest()
                 fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             }
             if (request.mDetails.mReason == 5) {
-                mTeamCanSkip[!mScene->mUnk6F8->mRoster->GetBattingSide()] = 0;
+                mTeamCanSkip[!mScene->mBackend->mGame.mState->GetBattingSide()] = 0;
             }
             if (request.mDetails.mReason == 31) {
                 mTeamCanSkip[0] = 0;
@@ -884,7 +884,7 @@ cPlayer* cScriptCommandContext::FindActor(int selector)
         actor = GetScenePlayer(9);
         break;
     case SCRIPTACTOR_OFFENSE_ONDECKBATTER: {
-        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[scene->GetSide(3)];
         actor = fn_801A4A94(scene, team->GetBatter(team->GetUpcomingBatter(1)));
         break;
     }

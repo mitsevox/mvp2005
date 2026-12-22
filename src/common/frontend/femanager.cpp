@@ -8,6 +8,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/backend.h"
 #include "common/inifile.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femovieplayer.h"
@@ -77,7 +78,6 @@ extern "C" int fn_80580C50();
 cScene* GetSceneAt(unsigned int slot);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_801A7B5C(cSceneReplay* replay);
-extern "C" void fn_8006A004(cGameSetup* game);
 extern "C" void fn_800E1EF8();
 
 int IsControllerControlActive(int pad, int control);
@@ -254,10 +254,10 @@ void cFEManager::RecordResult()
     int subGameMode = cFESettings::Get()->mData.mUnk658;
     if (subGameMode == GAMEMODE_BATTINGMINIGAME2 || subGameMode == GAMEMODE_PITCHINGMINIGAME)
         return;
-    cGameSetup* game = lbl_806192E0->mGames[0];
+    cBackend* game = lbl_806192E0->mGames[0];
     cDatabaseTableManager* database = lbl_8061930C;
-    int homeRuns = game->mRoster->mTeams[1].GetRuns();
-    int awayRuns = game->mRoster->mTeams[0].GetRuns();
+    int homeRuns = game->mGame.mState->mTeams[1].GetRuns();
+    int awayRuns = game->mGame.mState->mTeams[0].GetRuns();
     int awayUser = game->mSettings->mControllerSlots[0];
     int homeUser = game->mSettings->mControllerSlots[1];
     bool awayIsComputer = awayUser == -1;
@@ -319,7 +319,7 @@ cFEState* cFEManager::GetFirstState(int gameState)
         movie->Play(movie->mMenuMovie, 1);
         RestoreSubGameMode();
         cTunablesList::Get()->LoadFallback();
-        if (lbl_806192E0->mGames[0]->mUnk54) {
+        if (lbl_806192E0->mGames[0]->mGameOver) {
             RecordResult();
             fn_800804D8(lbl_8061930C);
             if (AwardPoints())
@@ -396,7 +396,7 @@ void cFEManager::Init(int gameState)
     mIsDemo = 0;
     if (gameState == FE_GAMESTATE_INGAME) {
         mDemo.Start();
-        mIsDemo = GetSceneAt(0)->mUnk6F8->mSettings->mIsDemo == 1;
+        mIsDemo = GetSceneAt(0)->mBackend->mSettings->mIsDemo == 1;
         sButtonsInDemo = lbl_80621580->GetInt("allow_demo_pause", 0);
     } else {
         fn_800907A4(lbl_8061977C, 0, 1);
@@ -471,7 +471,7 @@ void cFEManager::Init(int gameState)
     cScene* scene = gFirstGameLoop->GetScene(0);
     if (scene
         && (scene->GetMode() == 5 || scene->GetMode() == 6
-            || (scene->GetMode() == 4 && !scene->mUnk6F8->mSettings->mIsDemo))) {
+            || (scene->GetMode() == 4 && !scene->mBackend->mSettings->mIsDemo))) {
         cFEScreen* screen = FindScreen("TEAMSMATCHUP");
         cFEScreenName control;
         control = "ADVANCE";
@@ -715,15 +715,15 @@ void cFEManager::PrepareGame()
     if (lbl_8061EE14)
         lbl_8061EE14 = 0;
     fn_802CA3E4(lbl_8061E978->GetSkeletonCache());
-    cGameSetup* game = lbl_806192E0->mGames[0];
+    cBackend* game = lbl_806192E0->mGames[0];
     cGameSettings* settings = game->mSettings;
     bool quickGame = cFESettings::Get()->IsPlayNow() || cFESettings::Get()->IsExhibition();
-    int level = game->mInfo->mLevel;
+    int level = game->mConditions->mLevel;
     if (cFESettings::Get()->IsFranchise() && mSubGameMode != GAMEMODE_PREVIEW_STADIUM) {
         unsigned int row = lbl_8061930C->GetLabelRowWord(0);
         int payload = fn_8057CF60(row, level);
         if (fn_800A2EB4(cSeason::Get())) {
-            fn_804CE2AC(game->mInfo->mUnk88, level);
+            fn_804CE2AC(game->mConditions->mUnk88, level);
             cFESettings::Get()->SetUnk698(4, payload);
         } else {
             cFESeries none;
@@ -744,18 +744,18 @@ void cFEManager::PrepareGame()
         cFESettings::Get()->SetUnk698(0, 0);
     }
     if (cFESettings::Get()->IsTournament() == true)
-        fn_8006A004(game);
+        game->Reset();
     if (cFESettings::Get()->IsExhibition() == true || cFESettings::Get()->IsNetworkGame() == true)
         fn_80086DFC(settings, GAMEMODE_PLAYNOW);
     else
         fn_80086DFC(settings, fn_8007FDF8(lbl_8061930C));
     if (mSubGameModeSet)
         SetMiniGame(mSubGameMode);
-    if (game->mInfo->mStadium == 0x22 || game->mInfo->mStadium == 0x55)
+    if (game->mConditions->mStadium == 0x22 || game->mConditions->mStadium == 0x55)
         fn_800E1EF8();
     if (fn_8011AA4C() != kSceneTypePreviewStadium) {
-        game->mRoster->mTeams[0].LoadStandings();
-        game->mRoster->mTeams[1].LoadStandings();
+        game->mGame.mState->mTeams[0].LoadStandings();
+        game->mGame.mState->mTeams[1].LoadStandings();
     }
 }
 

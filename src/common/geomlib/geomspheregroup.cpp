@@ -60,7 +60,7 @@ void GeomSphereGroup::FreeSpheres() {
 }
 
 // Rebuilds the group from set: one sphere for each of the set's, its centre and radius scaled by
-// scale (the radius by scale x), in the group's own user value and material.
+// scale (the radius by scale x), in the group's own name and material.
 void GeomSphereGroup::Set(GeomSphereSet* set, bool canTransform, const COORD4* scale) {
 #line 130
     GEOM_ASSERT(set != 0);
@@ -77,7 +77,7 @@ void GeomSphereGroup::Set(GeomSphereSet* set, bool canTransform, const COORD4* s
         v4copy(&center, v4mul(def.mCenter, *scale));
         v4copy(&sphere->mLocalCenter, center);
         sphere->SetRadius(def.mRadius * scale->x);
-        sphere->UserValue() = UserValue();
+        sphere->Name() = Name();
         sphere->Material() = Material();
     }
 }

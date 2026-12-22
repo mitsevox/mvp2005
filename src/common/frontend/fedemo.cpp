@@ -419,7 +419,7 @@ unsigned int cFEDemo::PickTeam(int side)
 // The number the user's settings have.
 int cFEDemo::GetUnk02C(cGameSettings* settings)
 {
-    return settings->mUnk02C;
+    return settings->mUnk2C;
 }
 
 // One of the four numbers there are.
