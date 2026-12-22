@@ -15,7 +15,7 @@ GeomMesh::GeomMesh() {
     mNumPlanes = 0;
     mPoints = 0;
     mNumPoints = 0;
-    mMatrix = gIdentityMatrix;
+    mMatrix = gIdentityMatrix.matrix;
 }
 
 // Frees the mesh's arrays with it.
@@ -92,8 +92,8 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
         v4copy(&mLocalBounds.Max(), origin);
         v4copy(&mLocalBounds.Min(), mLocalBounds.Max());
     }
-    mMatrix = gIdentityMatrix;
-    mInverse = gIdentityMatrix;
+    mMatrix = gIdentityMatrix.matrix;
+    mInverse = gIdentityMatrix.matrix;
     mBounds = mLocalBounds;
 }
 

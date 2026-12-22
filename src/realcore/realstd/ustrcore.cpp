@@ -113,3 +113,67 @@ extern "C" unsigned short* USTR_writeabs(unsigned short* end, int value, unsigne
     }
     return USTR_writeunsigned(end, magnitude, radix, digits);
 }
+
+// Writes a number for %d and its relatives, with the sign, prefix and padding its flags ask for.
+// Moves the caller's destination past the text and returns the number of code units written.
+extern "C" int USTR_writenumber(unsigned short** output, int value, int radix, int flags, int width,
+                                int precision, const unsigned short* digits) {
+    int length = 0;
+    unsigned short buffer[128];
+    unsigned short* destination = *output;
+    unsigned short* text = &buffer[127];
+    *text = 0;
+    if (flags & USTR_UNSIGNED) {
+        text = USTR_writeunsigned(text, value, radix, digits);
+    } else {
+        text = USTR_writeabs(text, value, radix, digits);
+    }
+    if ((flags & (USTR_ZEROPAD | USTR_LEFT)) == USTR_ZEROPAD) {
+        unsigned short pad = '0';
+        for (length = USTR_strlen(text); length < width; length++) {
+            *--text = pad;
+        }
+    }
+    if (radix == 10 && !(flags & USTR_UNSIGNED)) {
+        if (value < 0) {
+            *--text = '-';
+        }
+        if (value > 0 && (flags & USTR_PLUS)) {
+            *--text = '+';
+        }
+        if (value == 0 && (flags & USTR_PLUS)) {
+            *--text = ' ';
+        }
+        if (value >= 0 && (flags & (USTR_PLUS | USTR_SPACE)) == USTR_SPACE) {
+            *--text = ' ';
+        }
+    }
+    if (radix == 8 && (flags & USTR_PREFIX)) {
+        *--text = '0';
+    }
+    if (radix == 16 && (flags & USTR_PREFIX)) {
+        *--text = 'x';
+        *--text = '0';
+    }
+    if (!(flags & USTR_LEFT)) {
+        unsigned short pad = ' ';
+        if (flags & USTR_ZEROPAD) {
+            pad = '0';
+        }
+        for (length = USTR_strlen(text); length < width; length++) {
+            *--text = pad;
+        }
+    }
+    int textLength = USTR_strlen(text);
+    USTR_strcpy(destination, text);
+    destination += textLength;
+    length = textLength;
+    if (flags & USTR_LEFT) {
+        unsigned short pad = ' ';
+        for (; length < width; length++) {
+            *destination++ = pad;
+        }
+    }
+    *output = destination;
+    return length;
+}

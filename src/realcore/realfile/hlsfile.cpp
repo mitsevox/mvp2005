@@ -80,8 +80,7 @@ int loadfilesizeatom(int priority, void* data) {
     }
     HANDLE_def* file;
     if (FILESYS_opensync(args->filename, openFlags, priority, &file)) {
-        int ioPriority = priority - 1;
-        int size = FILESYS_sizesync(file, ioPriority);
+        int size = FILESYS_sizesync(file, priority - 1);
         int readSize;
         if (args->flags & 0x40) {
             readSize = (size + 0x7FF) & ~0x7FF;
@@ -90,12 +89,12 @@ int loadfilesizeatom(int priority, void* data) {
         }
         void* buffer = gFileSysOpts.malloc(args->filename, readSize, args->flags);
         if (buffer) {
-            FILESYS_readsync(file, 0, buffer, readSize, ioPriority);
-            FILESYS_closesync(file, ioPriority);
+            FILESYS_readsync(file, 0, buffer, readSize, priority - 1);
+            FILESYS_closesync(file, priority - 1);
             args->size = size;
             return (int)buffer;
         }
-        FILESYS_closesync(file, ioPriority);
+        FILESYS_closesync(file, priority - 1);
     }
     return 0;
 }
@@ -156,34 +155,36 @@ int FILE_loadatz(const char* filename, void* buffer, int size) {
 int loadbigheaderatom(int priority, void* data) {
     FileLoadArgs* args = (FileLoadArgs*)data;
     HANDLE_def* file;
-    if (!FILESYS_opensync(args->filename, 1, priority, &file)) {
-        return 0;
-    }
-
-    const int initialSize = 0xA90;
-    unsigned char* header = (unsigned char*)gFileSysOpts.malloc(args->filename, initialSize, args->size);
-    if (header) {
-        int ioPriority = priority - 1;
-        FILESYS_readsync(file, 0, header, initialSize, ioPriority);
-        if (BIG_typeofheader(header)) {
-            int headerSize = BIG_sizeofheader(header);
-            if (headerSize <= initialSize) {
-                FILESYS_closesync(file, ioPriority);
-                return (int)header;
+    if (FILESYS_opensync(args->filename, 1, priority, &file)) {
+        const int initialSize = 0xA90;
+        unsigned char* header = (unsigned char*)gFileSysOpts.malloc(args->filename, initialSize, args->size);
+        if (header) {
+            FILESYS_readsync(file, 0, header, initialSize, priority - 1);
+            if (!BIG_typeofheader(header)) {
+                gFileSysOpts.free(header);
+                FILESYS_closesync(file, priority - 1);
+                return 0;
             }
-            unsigned char* completeHeader = (unsigned char*)gFileSysOpts.malloc(args->filename, headerSize, args->size);
-            if (completeHeader) {
+            int headerSize = BIG_sizeofheader(header);
+            if (headerSize > initialSize) {
+                unsigned char* completeHeader =
+                    (unsigned char*)gFileSysOpts.malloc(args->filename, headerSize, args->size);
+                if (!completeHeader) {
+                    gFileSysOpts.free(header);
+                    FILESYS_closesync(file, priority - 1);
+                    return 0;
+                }
                 MEM_copy(completeHeader, header, initialSize);
                 gFileSysOpts.free(header);
                 header = completeHeader;
-                FILESYS_readsync(file, initialSize, header + initialSize, headerSize - initialSize, ioPriority);
-                FILESYS_closesync(file, ioPriority);
-                return (int)header;
+                FILESYS_readsync(file, initialSize, header + initialSize, headerSize - initialSize, priority - 1);
             }
+            FILESYS_closesync(file, priority - 1);
+            return (int)header;
         }
-        gFileSysOpts.free(header);
+        FILESYS_closesync(file, priority - 1);
+        return 0;
     }
-    FILESYS_closesync(file, priority - 1);
     return 0;
 }
 

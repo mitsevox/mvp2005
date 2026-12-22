@@ -1,9 +1,20 @@
 #ifndef REALMEMCARD_INTERFACEIMP_H
 #define REALMEMCARD_INTERFACEIMP_H
 
+#include "gc_driver.h"
 #include "memcard_memvectors.h"
 
 namespace Realmc {
+
+// In progress. User responses select one of up to four offered options.
+enum UserMessage {
+    kUserMessageCancelWait = 8,
+    kUserMessageSetFlag = 9,
+    kUserMessageOption1 = 10,
+    kUserMessageOption2,
+    kUserMessageOption3,
+    kUserMessageOption4
+};
 
 // Supplies the synchronization object used when queuing a card request.
 class MutexInterface {
@@ -16,9 +27,6 @@ public:
     virtual ~MutexInterface();
 };
 
-class ThreadInterface;
-class GCInterface;
-
 // The game supplies the four platform services consumed by the memory-card library.
 struct SystemInterface {
     EA::Allocator::IAllocator* mAllocator;
@@ -27,31 +35,78 @@ struct SystemInterface {
     char* (*mGetLocaleString)(int);
 };
 
-// In progress. The GameCube factory reuses the installed card interface.
-class Interface {
-public:
-    static GCInterface* CreateInstance(const SystemInterface& system);
-};
+struct StartGameInfo;
+class BlockCalculator;
+class GCMessage;
 
-// In progress. This base exposes the card interface to its clients.
-// Only the first virtual entry is declared here.
+// The operations a game can ask of the memory-card library. Every request is queued and answered
+// later by a message from GetMessage. The Trc requests also run the prompts the console maker asks
+// for.
 class BaseInterface {
 public:
     virtual int AddRef() = 0;
+    virtual int Release() = 0;
+    virtual void TrcStartGame(const StartGameInfo& settings) = 0;
+    virtual void TrcCardExists(const CardID& card) = 0;
+    virtual void TrcGetCardInfo(const CardID& card) = 0;
+    virtual void TrcLoadFile(const CardID& card, const FileInfo& file) = 0;
+    virtual void TrcSaveFile(const CardID& card, const FileInfo& file) = 0;
+    virtual void TrcDeleteFile(const CardID& card, const FileInfo& file) = 0;
+    virtual void TrcListFiles(const CardID& card, const FileInfo& file) = 0;
+    virtual void CardExists(const CardID& card) = 0;
+    virtual void GetCardInfo(const CardID& card) = 0;
+    virtual void OpenFile(const CardID& card, const FileInfo& file, FileOpenMode mode) = 0;
+    virtual void CloseFile(OpenFileDescriptor* file) = 0;
+    virtual void DeleteFile(const CardID& card, const char*, const char* fileName) = 0;
+    virtual void Read(OpenFileDescriptor* file, void* buffer, int count) = 0;
+    virtual void Write(OpenFileDescriptor* file, void* buffer, int count) = 0;
+    virtual void Seek(OpenFileDescriptor* file, int offset, SeekFrom from) = 0;
+    virtual void Flush(OpenFileDescriptor* file) = 0;
+    virtual void SetFileAttribute(const CardID& card, const char*, const char* fileName,
+                                  FileAttribute attributes) = 0;
+    virtual void FindFile(const CardID& card, const char*, const char* fileName) = 0;
+    virtual GCMessage* GetMessage(int elapsed) = 0;
+    virtual void SendMessage(UserMessage message, int argument) = 0;
+    virtual bool IsBusy() = 0;
+    virtual unsigned short* GetCardName(const CardID& card) = 0;
+    virtual unsigned int GetBlockSize(const CardID& card) = 0;
+    virtual BlockCalculator* GetBlockCalculator() = 0;
+    virtual ~BaseInterface() {}
 };
 
-// In progress. Tracks users of the shared memory-card interface.
-class InterfaceImp : public BaseInterface {
+// The GameCube factory reuses the installed card interface.
+class Interface {
 public:
+    static BaseInterface* CreateInstance(const SystemInterface& system);
+};
+
+// Holds the game's services and counts the users of the shared memory-card interface.
+class InterfaceImp : public BaseInterface {
+    friend class GCInterface;
+
+public:
+    explicit InterfaceImp(const SystemInterface& system);
+    virtual ~InterfaceImp();
+
+    static void operator delete(void* memory, unsigned int size) {
+        FreeMemSize(memory, size);
+    }
+
     virtual int AddRef();
+    virtual int Release();
+    virtual void Mount(const CardID& card) = 0;
+    virtual void Unmount(const CardID& card) = 0;
+    virtual void ClearTask() = 0;
     void CheckVersion();
 
 protected:
-    char mPad04[0x10]; // System services and their stored configuration are unrecovered.
+    SystemInterface mSystem;
     int mRefCount;
-    MutexInterface* mpMutex;
+    MutexInterface* mpMutex; // Guards the request queue.
 };
 
 }
+
+extern Realmc::InterfaceImp* lbl_806EEA60; // The one card interface that every caller shares.
 
 #endif

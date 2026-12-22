@@ -324,7 +324,7 @@ GeomIntersection* ObbToCone(Geom* a, Geom* b, GeomIntersectionList* results) {
            v4sub(obb->Row(3), v4scale(obb->Row(0), obb->HalfSize().x)));
     ray.Set(start, obb->Row(0), (obb->HalfSize().y + obb->HalfSize().z) * 0.5f,
             obb->HalfSize().x * 2.0f);
-    ray.Transform(&gIdentityMatrix, true);
+    ray.Transform(&gIdentityMatrix.matrix, true);
     ray.Material() = obb->Material();
     GeomIntersection* result = TestIntersection(&ray, cone, results);
     if (result != 0)

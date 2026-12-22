@@ -61,9 +61,77 @@ void MATRIX4_vect4mult(const COORD4* vector, const MATRIX4* matrix, COORD4* resu
 extern "C" float rsin(float turns);
 extern "C" float rcos(float turns);
 
-// The identity matrix, a realmath global its static setup (0x80402570) fills in. The name is
-// ours.
-extern MATRIX4 gIdentityMatrix;
+// The plain types with a constructor, for the global values realmath's static setup (0x80402570)
+// fills in. All the names are ours.
+struct Coord2Value : COORD2 {
+    Coord2Value(float newX, float newY) {
+        x = newX;
+        y = newY;
+    }
+};
+
+struct Coord3Value : COORD3 {
+    Coord3Value(float newX, float newY, float newZ) {
+        x = newX;
+        y = newY;
+        z = newZ;
+    }
+};
+
+struct Coord4Value : COORD4 {
+    Coord4Value(float newX, float newY, float newZ, float newW) {
+        x = newX;
+        y = newY;
+        z = newZ;
+        w = newW;
+    }
+};
+
+struct Matrix3Value {
+    MATRIX3 matrix;
+
+    Matrix3Value(float m00, float m01, float m02, float m10, float m11, float m12,
+                 float m20, float m21, float m22) {
+        matrix.m[0] = m00;
+        matrix.m[1] = m01;
+        matrix.m[2] = m02;
+        matrix.m[3] = m10;
+        matrix.m[4] = m11;
+        matrix.m[5] = m12;
+        matrix.m[6] = m20;
+        matrix.m[7] = m21;
+        matrix.m[8] = m22;
+    }
+};
+
+struct Matrix4Value {
+    MATRIX4 matrix;
+
+    Matrix4Value(float m00, float m01, float m02, float m03,
+                 float m10, float m11, float m12, float m13,
+                 float m20, float m21, float m22, float m23,
+                 float m30, float m31, float m32, float m33) {
+        matrix.m[0] = m00;
+        matrix.m[1] = m01;
+        matrix.m[2] = m02;
+        matrix.m[3] = m03;
+        matrix.m[4] = m10;
+        matrix.m[5] = m11;
+        matrix.m[6] = m12;
+        matrix.m[7] = m13;
+        matrix.m[8] = m20;
+        matrix.m[9] = m21;
+        matrix.m[10] = m22;
+        matrix.m[11] = m23;
+        matrix.m[12] = m30;
+        matrix.m[13] = m31;
+        matrix.m[14] = m32;
+        matrix.m[15] = m33;
+    }
+};
+
+// The identity matrix.
+extern Matrix4Value gIdentityMatrix;
 // The same matrix as a constant (0x8060E938), for matrices that start out as the identity. The
 // name is ours.
 extern const MATRIX4 kIdentityMatrix;

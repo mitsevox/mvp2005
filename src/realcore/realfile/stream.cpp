@@ -7,6 +7,7 @@
 
 extern unsigned int lbl_806EF478;
 
+// A stream file's words are little-endian.
 static inline unsigned int ChunkWord(const unsigned char* word) {
     return (unsigned int)word[3] << 24 | (unsigned int)word[2] << 16 |
            (unsigned int)word[1] << 8 | word[0];
@@ -27,7 +28,6 @@ static int validatehandle(int handle, STREAMHEADERtag** stream, TAPSTRUCTtag** t
     if (!handle) {
         return 1;
     }
-    // port: The stream handle holds a 32-bit pointer.
     TAPSTRUCTtag* entry = (TAPSTRUCTtag*)handle;
     STREAMHEADERtag* owner = entry->stream;
     if (owner->tag != 0x4D525453) {
@@ -149,10 +149,9 @@ static int filterchunk(STREAMHEADERtag* stream, STREAMCHUNKHDR* chunk) {
 
 // Publishes complete chunks and stops when the request's final tag is reached.
 int parsechunks(STREAMHEADERtag* stream) {
-    unsigned char* position = stream->parsedPosition;
     REQUESTSTRUCTtag* request = stream->activeRequest;
-    while (stream->writePosition - position >= (int)sizeof(STREAMCHUNKHDR)) {
-        STREAMCHUNKHDR* chunk = reinterpret_cast<STREAMCHUNKHDR*>(position);
+    while (stream->writePosition - stream->parsedPosition >= (int)sizeof(STREAMCHUNKHDR)) {
+        STREAMCHUNKHDR* chunk = (STREAMCHUNKHDR*)stream->parsedPosition;
         unsigned int size = ChunkWord(chunk->size);
         if (size & 0xFF000000u) {
             size = sizeof(*chunk);
@@ -184,7 +183,7 @@ int parsechunks(STREAMHEADERtag* stream) {
                 TAPSTRUCTtag* entry = &stream->taps[tap - 1];
                 entry->bytesReady += size;
                 if (entry->bytesReady == size) {
-                    entry->readPosition = position;
+                    entry->readPosition = (unsigned char*)chunk;
                 }
                 int previous = stream->bufferedBytes;
                 stream->bufferedBytes = previous + size;
@@ -206,7 +205,6 @@ int parsechunks(STREAMHEADERtag* stream) {
         if (ChunkWord(chunk->tag) == (unsigned int)request->endTag) {
             return 1;
         }
-        position = stream->parsedPosition;
     }
     return 0;
 }
@@ -313,8 +311,9 @@ void startnextrequest(STREAMHEADERtag* stream, int priority) {
 
 // Reclaims consumed ring space and resumes either a file read or a memory transfer.
 void restartstream(STREAMHEADERtag* stream, int priority) {
+    STREAMCHUNKHDR* chunk;
     while (stream->readPosition != stream->parsedPosition) {
-        STREAMCHUNKHDR* chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->readPosition);
+        chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->readPosition);
         unsigned int tag = ChunkWord(chunk->tag);
         if (tag == 0xFFFFFFFFu) {
             stream->readPosition = stream->wrapPosition;
@@ -334,43 +333,42 @@ void restartstream(STREAMHEADERtag* stream, int priority) {
     }
     MUTEX_unlock(&stream->mutex);
 
-    unsigned char* readPosition = stream->readPosition;
-    unsigned char* writePosition = stream->writePosition;
     int available;
-    if (readPosition > writePosition) {
-        available = readPosition - writePosition - 33;
+    if (stream->readPosition > stream->writePosition) {
+        available = stream->readPosition - stream->writePosition - 33;
     } else {
-        available = stream->bufferEnd - writePosition - 32;
+        available = stream->bufferEnd - stream->writePosition - 32;
         if (available < stream->maxReadBytes) {
-            REQUESTSTRUCTtag* active = stream->activeRequest;
-            int unparsed = writePosition - stream->parsedPosition;
-            int beginningSpace = readPosition - stream->wrapPosition;
-            if (active->memoryBacked != 1) {
-                beginningSpace -= 32;
-            }
-            if (beginningSpace < unparsed + 1) {
-                stream->state = 2;
-                return;
+            int unparsed = stream->writePosition - stream->parsedPosition;
+            if (stream->activeRequest->memoryBacked == 1) {
+                if (stream->readPosition - stream->wrapPosition < unparsed + 1) {
+                    stream->state = 2;
+                    return;
+                }
+            } else {
+                if (stream->readPosition - stream->wrapPosition - 32 < unparsed + 1) {
+                    stream->state = 2;
+                    return;
+                }
             }
 
-            if (!(unparsed & 31) || active->memoryBacked == 1) {
+            if (!(unparsed & 31) || stream->activeRequest->memoryBacked == 1) {
                 stream->wrapPosition = stream->bufferStart;
             } else {
                 stream->wrapPosition = stream->bufferStart + 32 - unparsed % 32;
             }
             MEM_copy(stream->wrapPosition, stream->parsedPosition, unparsed);
-            STREAMCHUNKHDR* wrap = reinterpret_cast<STREAMCHUNKHDR*>(stream->parsedPosition);
-            PutChunkWord(wrap->tag, 0xFFFFFFFFu);
-            PutChunkWord(wrap->size, sizeof(*wrap));
+            chunk = reinterpret_cast<STREAMCHUNKHDR*>(stream->parsedPosition);
+            PutChunkWord(chunk->tag, 0xFFFFFFFFu);
+            PutChunkWord(chunk->size, sizeof(*chunk));
             stream->parsedPosition = stream->wrapPosition;
             stream->writePosition = stream->wrapPosition + unparsed;
 
-            readPosition = stream->readPosition;
-            if (ChunkWord(reinterpret_cast<STREAMCHUNKHDR*>(readPosition)->tag) == 0xFFFFFFFFu) {
+            if (ChunkWord(reinterpret_cast<STREAMCHUNKHDR*>(stream->readPosition)->tag) == 0xFFFFFFFFu) {
                 stream->readPosition = stream->wrapPosition;
                 available = stream->bufferEnd - stream->writePosition - 32;
             } else {
-                available = readPosition - stream->writePosition - 1;
+                available = stream->readPosition - stream->writePosition - 1;
             }
         }
     }
@@ -405,6 +403,80 @@ extern "C" {
 int STREAM_overhead(int requests, int filters, int taps) {
     return sizeof(STREAMHEADERtag) + requests * sizeof(REQUESTSTRUCTtag) +
            filters * sizeof(StreamFilter) + taps * sizeof(TAPSTRUCTtag) + 32;
+}
+
+// Lays the control block, the tables and the ring buffer out in the caller's memory.
+int STREAM_create(int requests, int filters, int taps, void* memory, int size) {
+    STREAMHEADERtag* stream = (STREAMHEADERtag*)memory;
+    int overhead = STREAM_overhead(requests, filters, taps);
+    int bufferSize = size - overhead;
+    if (bufferSize < 0x1800 || requests < 2 || requests > 256 || (filters < 1 || filters > 16) ||
+        taps < 1 || taps > filters) {
+        return 0;
+    }
+
+    stream->tag = 0x4D525453;
+    MUTEX_create(&stream->mutex);
+    stream->requestCount = requests;
+    stream->filterCount = filters;
+    stream->tapCount = taps;
+    stream->state = 0;
+    stream->requests = (REQUESTSTRUCTtag*)(stream + 1);
+    stream->filters = (StreamFilter*)(stream->requests + requests);
+    stream->taps = (TAPSTRUCTtag*)(stream->filters + filters);
+    stream->bufferStart = (unsigned char*)(((int)(stream->taps + taps) & ~31) + 32);
+    stream->wrapPosition = stream->bufferStart;
+    stream->bufferEnd = (unsigned char*)memory + size;
+    stream->priority = 150;
+    stream->greedyPriority = 50;
+    stream->greedyLevel = 0;
+    stream->greedy = 0;
+    stream->bufferedBytes = 0;
+    stream->readPosition = stream->bufferStart;
+    stream->parsedPosition = stream->bufferStart;
+    stream->writePosition = stream->bufferStart;
+    stream->firstRequest = 0;
+    stream->activeRequest = 0;
+    stream->lastRequest = 0;
+    stream->freeRequests = stream->requests;
+    MEM_clear(stream->filename, sizeof(stream->filename));
+    stream->file = 0;
+
+    if (bufferSize < 0x4000) {
+        stream->maxReadBytes = 0x800;
+    } else if (bufferSize < 0x8000) {
+        stream->maxReadBytes = 0x1000;
+    } else if (bufferSize < 0x10000) {
+        stream->maxReadBytes = 0x2000;
+    } else if (bufferSize < 0x20000) {
+        stream->maxReadBytes = 0x4000;
+    } else if (bufferSize < 0x40000) {
+        stream->maxReadBytes = 0x10000;
+    } else {
+        stream->maxReadBytes = 0x20000;
+    }
+
+    int i;
+    for (i = 0; i < requests; ++i) {
+        REQUESTSTRUCTtag* request = &stream->requests[i];
+        request->token.value = i;
+        request->state = 0;
+        request->next = &stream->requests[i + 1];
+    }
+    stream->requests[requests - 1].next = 0;
+    for (i = 0; i < filters; ++i) {
+        StreamFilter* filter = &stream->filters[i];
+        filter->mask = 0;
+        filter->tag = 0;
+        filter->tap = 1;
+    }
+    for (i = 0; i < taps; ++i) {
+        TAPSTRUCTtag* tap = &stream->taps[i];
+        tap->stream = stream;
+        tap->index = i + 1;
+        tap->bytesReady = 0;
+    }
+    return (int)stream->taps;
 }
 
 // A filter can be changed only while the stream has no active input.
@@ -558,6 +630,127 @@ int STREAM_queuemem(int handle, void* memory, int length, int endTag) {
         startnextrequest(stream, 0);
     }
     return request->token.value;
+}
+
+// Drops a request. Chunks that it already put in the ring are released or marked as discarded.
+void STREAM_cancelrequest(int handle, int token) {
+    STREAMHEADERtag* stream;
+    TAPSTRUCTtag* tap;
+    unsigned char* readPosition = 0;
+    unsigned char* begin = 0;
+    unsigned char* end = 0;
+    if (!validatehandle(handle, &stream, &tap)) {
+        MUTEX_lock(&stream->mutex);
+        bool done;
+        REQUESTSTRUCTtag* request = locaterequest(stream, token);
+        if (!request || request->state == 4) {
+            done = true;
+        } else if (request->state == 1) {
+            done = true;
+            freerequest(stream, request);
+        } else {
+            request->state = 4;
+            readPosition = stream->readPosition;
+            if (request == stream->firstRequest) {
+                begin = readPosition;
+            } else {
+                begin = request->bufferStart;
+            }
+            if (!request->next || request->next->state == 1) {
+                end = stream->parsedPosition;
+            } else {
+                end = request->next->bufferStart;
+            }
+            done = false;
+        }
+        MUTEX_unlock(&stream->mutex);
+        if (!done) {
+            for (int i = 0; i < stream->tapCount; ++i) {
+                tap = &stream->taps[i];
+                if ((int)tap->bytesReady <= 0) {
+                    continue;
+                }
+                STREAMCHUNKHDR* chunk;
+                if (inbetween((char*)readPosition, (char*)begin, (char*)tap->readPosition)) {
+                    chunk = (STREAMCHUNKHDR*)begin;
+                    unsigned int owner = (unsigned int)tap->index << 24;
+                    while (chunk != (STREAMCHUNKHDR*)end) {
+                        if (ChunkWord(chunk->tag) == 0xFFFFFFFFu) {
+                            chunk = (STREAMCHUNKHDR*)stream->wrapPosition;
+                        } else {
+                            unsigned int size = ChunkWord(chunk->size);
+                            unsigned int length = size & 0xFFFFFF;
+                            if ((size & 0xFF000000u) == owner) {
+                                MUTEX_lock(&stream->mutex);
+                                tap->bytesReady -= length;
+                                MUTEX_unlock(&stream->mutex);
+                                decbufferusage(stream, length);
+                                PutChunkWord(chunk->tag, 0xFFFFFFFEu);
+                                PutChunkWord(chunk->size, length);
+                            }
+                            chunk = (STREAMCHUNKHDR*)((unsigned char*)chunk + length);
+                        }
+                    }
+                } else if (inbetween((char*)begin, (char*)end, (char*)tap->readPosition)) {
+                    do {
+                        chunk = STREAM_get((int)tap);
+                        STREAM_release((int)tap, chunk);
+                    } while ((int)tap->bytesReady > 0 &&
+                             inbetween((char*)begin, (char*)end, (char*)tap->readPosition));
+                }
+            }
+        }
+    }
+}
+
+// Cancels every request and discards everything still in the ring.
+void STREAM_kill(int handle) {
+    volatile STREAMHEADERtag* stream;
+    TAPSTRUCTtag* tap;
+    unsigned int length = 0;
+    if (!validatehandle(handle, (STREAMHEADERtag**)&stream, &tap)) {
+        REQUESTSTRUCTtag* request = stream->lastRequest;
+        if (request) {
+            while (request->state == 1 || request->state == 2) {
+                STREAM_cancelrequest(handle, request->token.value);
+                request = stream->lastRequest;
+            }
+            while (stream->firstRequest != stream->activeRequest) {
+                freerequest((STREAMHEADERtag*)stream, stream->firstRequest);
+            }
+            stream->activeRequest->state = 4;
+            for (int i = 0; i < stream->tapCount; ++i) {
+                stream->taps[i].bytesReady = 0;
+            }
+            decbufferusage((STREAMHEADERtag*)stream, stream->bufferedBytes);
+            STREAMCHUNKHDR* chunk = (STREAMCHUNKHDR*)stream->readPosition;
+            while (chunk != (STREAMCHUNKHDR*)stream->parsedPosition) {
+                if (ChunkWord(chunk->tag) == 0xFFFFFFFFu) {
+                    chunk = (STREAMCHUNKHDR*)stream->wrapPosition;
+                } else {
+                    length = ChunkWord(chunk->size) & 0xFFFFFF;
+                    PutChunkWord(chunk->tag, 0xFFFFFFFEu);
+                    PutChunkWord(chunk->size, length);
+                    chunk = (STREAMCHUNKHDR*)((unsigned char*)chunk + length);
+                }
+            }
+            if (stream->state == 2) {
+                if ((unsigned char*)chunk == stream->wrapPosition) {
+                    stream->wrapPosition = stream->parsedPosition = stream->bufferStart;
+                } else {
+                    int padding = 32 - ((int)stream->parsedPosition & 31);
+                    if (padding == 32) {
+                        padding = 0;
+                    }
+                    chunk = (STREAMCHUNKHDR*)(stream->parsedPosition - length);
+                    length += padding;
+                    PutChunkWord(chunk->size, length);
+                    stream->parsedPosition += padding;
+                }
+                stream->state = 0;
+            }
+        }
+    }
 }
 
 // Takes the current chunk and advances the tap to the next chunk addressed to it.

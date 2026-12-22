@@ -31,12 +31,4 @@ void BlockCalculatorImp::SetFileInfo(const CardID& card, const FileInfo& file) {
     mUnk14 = 1;
 }
 
-// Releases the calculator through its base interface.
-BlockCalculatorImp::~BlockCalculatorImp() {}
-
-// Supplies the block total for all files added since the last reset.
-unsigned int BlockCalculatorImp::GetResult() {
-    return mBlocks;
-}
-
 }

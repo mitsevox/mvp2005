@@ -1,5 +1,6 @@
 // The FIFA and UEFA map entries and retail version parser place this unit.
 #include "interfaceimp.h"
+#include "locale.h"
 
 extern char* (*lbl_806EEA68)(int);
 
@@ -31,9 +32,40 @@ void InterfaceImp::CheckVersion() {
     GetVersionNumber(otherVersion);
 }
 
+// Takes a share in each of the game's services and makes the lock for the request queue.
+InterfaceImp::InterfaceImp(const SystemInterface& system) : mSystem(system), mRefCount(1), mpMutex(0) {
+    mSystem.mAllocator->AddRef();
+    mSystem.mMutex->AddRef();
+    mSystem.mThread->AddRef();
+    lbl_806EEA68 = mSystem.mGetLocaleString;
+    Locale::SetLocaleGetStrCallback(mSystem.mGetLocaleString);
+    mpMutex = mSystem.mMutex->CreateInstance();
+}
+
+// Gives the services back to the game.
+InterfaceImp::~InterfaceImp() {
+    mpMutex->Release();
+    mSystem.mThread->Release();
+    mSystem.mMutex->Release();
+    mSystem.mAllocator->Release();
+}
+
 // Keeps the shared interface alive for another caller.
 int InterfaceImp::AddRef() {
     return ++mRefCount;
+}
+
+// Drops the queued work and closes the interface once its last caller leaves.
+int InterfaceImp::Release() {
+    ClearTask();
+    mRefCount--;
+    if (mRefCount == 0) {
+        if (this == lbl_806EEA60) {
+            lbl_806EEA60 = 0;
+        }
+        delete this;
+    }
+    return mRefCount;
 }
 
 }
