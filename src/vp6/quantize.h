@@ -15,15 +15,13 @@ typedef struct {
     VP6_QUANT_SCALE acScale;
     const unsigned int *scanOrder;
     unsigned char quantIndex[64];
-    short *dequantY;
-    short *dequantUV;
-    void *dequantYAllocation;
-    void *dequantUVAllocation;
+    short *dequant[2]; // Luma, then chroma.
+    void *dequantAllocation[2];
     unsigned char unknown_190[0x800]; // Only whole-object allocation and clearing are established here.
 } QUANTIZER;
 
 void VP6_BuildQuantIndex_Generic(QUANTIZER *quantizer);
-void VP6_InitQTables(QUANTIZER *quantizer);
+void VP6_InitQTables(QUANTIZER *quantizer, unsigned char version);
 void VP6_UpdateQ(QUANTIZER *quantizer, int version);
 QUANTIZER *VP6_CreateQuantizer(void);
 void VP6_DeleteQuantizer(QUANTIZER **quantizer);

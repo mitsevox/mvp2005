@@ -13,7 +13,7 @@ cFECsUpgradeMenu::cFECsUpgradeMenu(const char* name, bool visible, bool enabled,
     mMenu = 0;
     mInfo = 0;
     mCollection = 0;
-    mCollection = lbl_8061930C->GetWeightCollection();
+    mCollection = lbl_8061930C->GetOwnerStadium();
 }
 
 // Makes room for nine pictures and finds the menu and the details next to it.

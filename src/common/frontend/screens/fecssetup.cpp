@@ -19,7 +19,7 @@ cFECsSetup::cFECsSetup(const char* name, bool visible, bool enabled, int x, int 
     mUnk150 = 0;
     for (int i = 0; i < 13; i++)
         mParts[i].Clear();
-    mCollection = lbl_8061930C->GetWeightCollection();
+    mCollection = lbl_8061930C->GetOwnerStadium();
 }
 
 // The tenth row of the menu can be used only when the ninth part of the stadium is not the first

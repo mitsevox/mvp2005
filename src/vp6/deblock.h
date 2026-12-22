@@ -8,7 +8,25 @@ typedef void (*DEBLOCK_BAND)(POSTPROC_INSTANCE *postProc, const unsigned char *s
                              unsigned char *dest, unsigned int pitch, unsigned int fragmentsAcross,
                              unsigned int firstFragment, const int *scale);
 
+extern DEBLOCK_BAND lbl_806EF3E4;
+extern DEBLOCK_BAND lbl_806EF3E8;
 extern DEBLOCK_BAND lbl_806EF3EC;
+
+void DeblockLoopFilteredBand_C(POSTPROC_INSTANCE *postProc, const unsigned char *source,
+     unsigned char *dest, unsigned int pitch, unsigned int fragmentsAcross,
+     unsigned int firstFragment, const int *scale);
+void DeblockVerticalEdgesInLoopFilteredBand(POSTPROC_INSTANCE *postProc, const unsigned char *source,
+     unsigned char *dest, unsigned int pitch, unsigned int fragmentsAcross,
+     unsigned int firstFragment, const int *scale);
+void DeblockNonFilteredBand_C(POSTPROC_INSTANCE *postProc, const unsigned char *source,
+     unsigned char *dest, unsigned int pitch, unsigned int fragmentsAcross,
+     unsigned int firstFragment, const int *scale);
+void DeblockVerticalEdgesInNonFilteredBand(POSTPROC_INSTANCE *postProc, const unsigned char *source,
+     unsigned char *dest, unsigned int pitch, unsigned int fragmentsAcross,
+     unsigned int firstFragment, const int *scale);
+void DeblockNonFilteredBandNewFilter_C(POSTPROC_INSTANCE *postProc, const unsigned char *source,
+     unsigned char *dest, unsigned int pitch, unsigned int fragmentsAcross,
+     unsigned int firstFragment, const int *scale);
 void DeblockVerticalEdgesInNonFilteredBandNewFilter(
     POSTPROC_INSTANCE *postProc, const unsigned char *source, unsigned char *dest,
     unsigned int pitch, unsigned int fragmentsAcross, unsigned int firstFragment,
@@ -16,7 +34,7 @@ void DeblockVerticalEdgesInNonFilteredBandNewFilter(
 
 int *SetupDeblockValueArray_Generic(POSTPROC_INSTANCE *postProc, int limit);
 void DeblockPlane(POSTPROC_INSTANCE *postProc, const unsigned char *source,
-                  unsigned char *dest, int plane);
+                  unsigned char *dest, unsigned int plane);
 void DeblockPlaneNew(POSTPROC_INSTANCE *postProc, unsigned int pitch,
                      unsigned int firstFragment, unsigned int fragmentsAcross,
                      unsigned int fragmentsDown, const unsigned char *source,
