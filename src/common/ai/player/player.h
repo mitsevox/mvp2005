@@ -511,6 +511,7 @@ struct cPlayerAppearance {
 // in this tree yet).
 class cBallActor;
 class cScene;
+class cGameEvent;
 class cCatchGoal;
 class cActorModelPart;
 struct cPlayerChoice628;
@@ -643,6 +644,8 @@ public:
 
     // Clears the actor and both appearance records.
     void Init();
+
+    int GetSlot() const { return mSlot; }
 
     cPlayerAppearance mAppearance;      // 0x360 how the player looks now
     cPlayerAppearance mShownAppearance; // 0x3D4 how the player looked in the pose being shown: a
@@ -2171,7 +2174,7 @@ public:
     int mIntB68;                // 0xB68 unknown use: 0 after Init
     int mIntB6C;                // 0xB6C unknown use: 0 after Init
     int mIntB70;                // 0xB70 unknown use: 0 after Init
-    int mIntB74;                // 0xB74 unknown use: 0 after Init
+    int mIntB74;                // 0xB74 set once a script has shown the pitcher warm up; 0 after Init
     float mFloatB78;            // 0xB78 unknown use: 1 after Init
 };
 

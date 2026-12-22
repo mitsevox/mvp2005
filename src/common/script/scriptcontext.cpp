@@ -23,7 +23,7 @@
 #include <string.h>
 
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
-extern int lbl_80621518;                      // A manager is arguing with the umpire.
+extern int lbl_80621518;                      // The debug menu or the demo started the script.
 
 extern "C" void fn_80031088(GameSounds* sounds);
 extern "C" int fn_8011AA4C();
@@ -80,10 +80,8 @@ void cScriptCommandContext::CleanupPlayback()
 // Brings the view back from the replay it was showing to the live play.
 void cScriptPlayback::EndReplay()
 {
-    cPresentationView* view = mView;
-    if (view->mReplay) {
-        fn_803296AC();
-        view->mReplay = 0;
+    if (mView->mReplay) {
+        mView->SetReplay(0);
         mView->SetTime(mScene->GetLiveTime());
     }
     mView->SetRate(1.0f / 60.0f);

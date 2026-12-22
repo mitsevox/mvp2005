@@ -1223,13 +1223,13 @@ void cBatterAICPU::ResetExpectedPitchSpeed()
 
 // Sometimes makes a batter the pitch hit charge the mound, 2.1 to 3.1 seconds later: 7% of the
 // time, and more often the more batters have been hit in the game, up to half the time. It never
-// happens once the first club's manager has argued twice.
+// happens in the postseason.
 void cBatterAICPU::DecideToChargeMound(int hitByPitch, int intentional)
 {
     if (!hitByPitch)
         return;
-    int arguments = mScene->mBackend->mGame.mState->mTeams[0].mArguments;
-    if (arguments == 0 || arguments == 1) {
+    int stakes = mScene->mBackend->mGame.mState->mTeams[0].mGameStakes;
+    if (stakes == 0 || stakes == 1) {
         float share = mScene->mBackend->mConditions->mPitchLog->CountHitBatters() / 15.0f;
         share = CLAMP(share, 0.0f, 1.0f);
         const float least = 0.07f;

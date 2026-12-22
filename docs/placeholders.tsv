@@ -108,6 +108,7 @@ declared	cAnimationProvider::Unk802CB768	src/common/assetmanager/assetmanager.h
 declared	cAnimationProvider::Unk802CB778	src/common/assetmanager/assetmanager.h
 declared	cAnimationProvider::Unk802CB790	src/common/assetmanager/assetmanager.h
 declared	cAnimationProvider::Unk802CB7A8	src/common/assetmanager/assetmanager.h
+declared	cAssetManager::GetUnk0AF4	src/common/assetmanager/assetmanager.h
 declared	cBatterAIUnk8::SetUnk24	src/common/ai/batter/batterai.h
 declared	cCatchCandidates::ClearUnkB4	src/common/ai/fielder/liveplaytasks.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
@@ -1029,6 +1030,8 @@ symbol	gBigSizeUnk3	0x8061B944
 symbol	gUnk8061D18C	0x8061D18C
 symbol	gUnk8061D190	0x8061D190
 symbol	gUnk806279CC	0x806279CC
+symbol	gUnk8068B7BC	0x8068B7BC
+symbol	gUnk8068B7C4	0x8068B7C4
 symbol	gUnk8068C408	0x8068C408
 symbol	gUnk8068C410	0x8068C410
 symbol	sTuningUnkCCF0	0x8068CCF0

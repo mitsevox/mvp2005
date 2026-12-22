@@ -8,7 +8,7 @@
 
 extern const char* lbl_8061C3B0[SCRIPT_COUNT];    // Script names without their variant numbers.
 extern const int lbl_805C94A0[SCRIPT_COUNT];      // Replay events each script needs.
-extern const int lbl_805C9758[SCRIPT_COUNT];      // Variants available for each script.
+extern int lbl_805C9758[SCRIPT_COUNT];            // Variants available for each script.
 extern const int lbl_805CA9FC[SCRIPT_COUNT];      // Scripts with their own tuning table.
 
 // Writes the name of one variant of a script. The camera pans have a number but no name.

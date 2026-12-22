@@ -16,12 +16,6 @@
 
 extern "C" {
 int fn_8011AA4C();
-void fn_80158994(cScriptManager* scripts);
-void fn_80158CB8(cScriptManager* scripts);
-void fn_80158FCC(cScriptManager* scripts);
-void fn_801593F8(cScriptManager* scripts);
-void fn_8015A5A4(cScriptManager* scripts);
-void fn_80166E40(cScriptManager* scripts);
 }
 
 // The step the registry holds before the game starts.
@@ -73,7 +67,7 @@ void cStartOfGameState::Enter()
 void cStartOfGameState::Update()
 {
     if (mUpdates == 2)
-        fn_80158994(mScene->mScriptManager);
+        mScene->mScriptManager->StartGameIntro();
     else if (mUpdates > 2) {
         if (!mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive())
             Select(kStateSetUpPlay);
@@ -134,7 +128,7 @@ cHalfInningIntroState::cHalfInningIntroState(cScene* scene)
 
 void cHalfInningIntroState::Enter()
 {
-    fn_80158CB8(mScene->mScriptManager);
+    mScene->mScriptManager->StartHalfInningIntro();
 }
 
 void cHalfInningIntroState::Update()
@@ -166,7 +160,7 @@ void cSetUpPlayState::Enter()
 {
     mScene->mUnk700->SetUpPlay();
     mScene->mScriptManager->StopScenePlayback();
-    fn_801593F8(mScene->mScriptManager);
+    mScene->mScriptManager->StartPrePitchScripts();
 }
 
 void cSetUpPlayState::Update()
@@ -177,7 +171,7 @@ void cSetUpPlayState::Update()
 
 void cSetUpPlayState::Leave()
 {
-    mScene->mScriptManager->CollectCurrentSceneScripts();
+    mScene->mScriptManager->StartJumbotron();
 }
 
 // Waits for the pitcher to choose a pitch.
@@ -294,7 +288,7 @@ void cEndOfPlayState::Enter()
     fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     mScene->mUnk700->FinishPlay();
     if (!gFastForward)
-        fn_8015A5A4(mScene->mScriptManager);
+        mScene->mScriptManager->StartPostPlayScripts();
     if (!mScene->GetLayerCamera(cSceneBase::kMainLayer)->Slot9() &&
         !mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive())
         gFirstGameLoop->mBlankFrames = 4;
@@ -363,7 +357,7 @@ cEndOfHalfInningState::cEndOfHalfInningState(cScene* scene)
 void cEndOfHalfInningState::Enter()
 {
     if (!mScene->mBackend->IsGameOver())
-        fn_80158FCC(mScene->mScriptManager);
+        mScene->mScriptManager->StartHalfInningEnding();
 }
 
 void cEndOfHalfInningState::Update()
@@ -409,7 +403,7 @@ void cEndOfGameState::Enter()
     mScene->mScriptManager->StopScenePlayback();
     fn_8037893C(&mGame->mSceneEventNode, BASEBALLEVENT_END_OF_GAME, 0, 0, 0);
     lbl_80619D10->Finish(0);
-    fn_80166E40(mGame->mScriptManager);
+    mGame->mScriptManager->StartGameEnding();
 }
 
 void cEndOfGameState::Update()

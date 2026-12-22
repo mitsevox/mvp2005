@@ -1049,13 +1049,13 @@ void cAIManager::BeginArguing()
     mArgumentSide = 2;
 }
 
-// Whether a manager without a controller argues. They give up after two arguments or once well
-// behind, and never argue balls and strikes.
+// Whether a manager without a controller argues. They stay in the dugout in the postseason and when
+// well ahead, and never argue balls and strikes.
 bool cAIManager::ShouldCPUArgue(int side)
 {
     cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(side);
     cInGameTeam* other = mScene->mBackend->mGame.mState->GetTeam(side == 0);
-    if (!CanArgue(side) || mArgumentSide != 2 || team->mArguments > 1
+    if (!CanArgue(side) || mArgumentSide != 2 || team->mGameStakes > 1
         || team->GetRuns() - other->GetRuns() > 3)
         return false;
     if (team->mUnk110)

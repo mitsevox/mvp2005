@@ -18,9 +18,6 @@
 #include <stdlib.h>
 
 extern "C" {
-void fn_80157734(cScriptManager* scripts);
-void fn_801580A0(cScriptManager* scripts);
-void fn_801594A8(cScriptManager* scripts);
 void fn_801A505C(cScene* scene);
 }
 
@@ -52,7 +49,7 @@ void cPracticeStartState::Enter()
     mScene->mUnk700->EnterGame();
     mScene->mUnk700->SetUpHalfInning();
     mScene->mUnk700->SetUpPlay();
-    fn_80157734(mScene->mScriptManager);
+    mScene->mScriptManager->StartPracticeIntro();
 }
 
 // Goes to the first play once the opening script is over. In the home run contest each player's
@@ -92,7 +89,7 @@ void cPracticeSetUpPlayState::Enter()
 {
     mScene->mUnk700->SetUpPlay();
     if (mScene->GetMode() == 6)
-        fn_801594A8(mScene->mScriptManager);
+        mScene->mScriptManager->StartPracticeReplay();
 }
 
 // Mode 9 has no pitch, so it goes straight to the live play.
@@ -410,7 +407,7 @@ void cPracticeOverState::Update()
     ++mUpdates;
     if (mUpdates == wait) {
         mScene->mUnk700->EndGame();
-        fn_801580A0(mScene->mScriptManager);
+        mScene->mScriptManager->StartPracticeEnding();
     } else if (mUpdates > wait) {
         if (!mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() &&
             !mScreensShown) {
