@@ -1,7 +1,9 @@
 #include "scriptflow.h"
 #include "scriptcommandcontext.h"
+#include "common/ai/general/gameevent.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/script/scriptmanager.h"
 #include "common/animation/movementgoal.h"
 #include "gamelib/gamelib.h"
 #include <string.h>
@@ -10,6 +12,8 @@ extern unsigned int lbl_8061BE20;
 extern unsigned int lbl_8068B7D0;
 extern unsigned int lbl_8068B7D8;
 extern "C" int fn_801A4F40(cScene* scene);
+
+extern int lbl_80621518;           // A manager is arguing with the umpire.
 
 // Retires a lone skippable action before appending the scripted action.
 void SubmitScriptAction(cPlayer* player, cPlayerAction* action)
@@ -145,6 +149,63 @@ const char* cPlayManagerArgumentScript::GetName()
 unsigned int cPlayManagerArgumentScript::GetTypeId()
 {
     return lbl_8061BE20;
+}
+
+// Ends the manager's argument: queues the manager's last outburst, which grows with the heat of the
+// argument, and then the dugout's reaction to it.
+void cPlayManagerArgumentScript::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    if (!lbl_80621518) {
+        const float medium = 0.33f;
+        const float hot = 0.66f;
+        cScene* scene = context->mScene;
+        cScriptManager* scripts = scene->mScriptManager;
+        cAIManager* manager = scene->mUnk700;
+        int side = manager->mArguingSide;
+        float heat = manager->mArgumentHeat;
+        int base = manager->mDisputedCall.mArgument2;
+        int ejected = 0;
+        int dugoutReaction = 0;
+        manager->FinishArgument(heat, &ejected, &dugoutReaction);
+
+        // By heat, whether the manager is thrown out, and the base the umpire works.
+        ScriptId outbursts[3][2][4] = {
+            { { SCRIPT_MGR_ARGUMENT_INT1_FIRST, SCRIPT_MGR_ARGUMENT_INT1_SECOND,
+                SCRIPT_MGR_ARGUMENT_INT1_THIRD, SCRIPT_MGR_ARGUMENT_INT1 },
+              { SCRIPT_MGR_ARGUMENT_INT1E_FIRST, SCRIPT_MGR_ARGUMENT_INT1E_SECOND,
+                SCRIPT_MGR_ARGUMENT_INT1E_THIRD, SCRIPT_MGR_ARGUMENT_INT1E } },
+            { { SCRIPT_MGR_ARGUMENT_INT2_FIRST, SCRIPT_MGR_ARGUMENT_INT2_SECOND,
+                SCRIPT_MGR_ARGUMENT_INT2_THIRD, SCRIPT_MGR_ARGUMENT_INT2 },
+              { SCRIPT_MGR_ARGUMENT_INT2E_FIRST, SCRIPT_MGR_ARGUMENT_INT2E_SECOND,
+                SCRIPT_MGR_ARGUMENT_INT2E_THIRD, SCRIPT_MGR_ARGUMENT_INT2E } },
+            { { SCRIPT_MGR_ARGUMENT_INT3_FIRST, SCRIPT_MGR_ARGUMENT_INT3_SECOND,
+                SCRIPT_MGR_ARGUMENT_INT3_THIRD, SCRIPT_MGR_ARGUMENT_INT3 },
+              { SCRIPT_MGR_ARGUMENT_INT3E_FIRST, SCRIPT_MGR_ARGUMENT_INT3E_SECOND,
+                SCRIPT_MGR_ARGUMENT_INT3E_THIRD, SCRIPT_MGR_ARGUMENT_INT3E } }
+        };
+        int reasons[3][2] = { { 32, 35 }, { 33, 36 }, { 34, 37 } };
+
+        int level = heat > medium;
+        if (heat > hot)
+            level = 2;
+        int out = 0;
+        if (ejected)
+            out = 1;
+        ScriptId outburst = outbursts[level][out][base];
+
+        cScriptRequestList list;
+        list.Clear();
+        if (dugoutReaction > 0)
+            scripts->StartQueuedScript(SCRIPT_EOG_DUGOUT_HAPPY_INT1, &list, 1, ejected ? 24 : 22, side);
+        else if (dugoutReaction < 0)
+            scripts->StartQueuedScript(SCRIPT_EOG_DUGOUT_UPSET_INT1, &list, 1, ejected ? 25 : 23, side);
+        if (dugoutReaction)
+            scene->GetLayerPlayback(1)->Prepend(list);
+
+        list.Clear();
+        scripts->StartQueuedScript(outburst, &list, 1, reasons[level][out], side);
+        scene->GetLayerPlayback(1)->Prepend(list);
+    }
 }
 
 // Allocates an argument command on the main heap.
@@ -327,6 +388,25 @@ unsigned int cPause::GetTypeId()
     return 0xF4AC9506;
 }
 
+// Lets the script go on after one tick, after the shortest wait, or when a replay runs out of
+// recording.
+int cPause::Update(cScriptCommandContext* context, int, float start, float, float time)
+{
+    if (mOnlyOneTick)
+        return start != time;
+
+    cPresentationView* view = context->mPresentationView;
+    if (view->mReplay) {
+        float now = view->mTime;
+        int lastFrame = context->mScene->mSamples.GetLastFrame(0);
+        if (view != context->mScene->GetLayer(5))
+            lastFrame -= 30;
+        if ((int)(now * 60.0f) > lastFrame)
+            return 1;
+    }
+    return start + mMinSeconds < time;
+}
+
 // Allocates a new pause command on the game heap.
 cTunables* cPause::Create()
 {
@@ -379,6 +459,115 @@ const char* cWait::GetName()
 unsigned int cWait::GetTypeId()
 {
     return 0x0F2FD99D;
+}
+
+// Whether the event is one that cWait looks 15 seconds ahead for: a hit, a hit batter, a runner who
+// is out, steals, scores or reaches a base, an error, or a catch with bit 0x10 of its payload set.
+bool cWait::IsKeyEvent(const TimelineEvent& event)
+{
+    switch (event.mKind) {
+    case UMPIREEVENT_RUNNEROUT:
+    case BALLEVENT_HIT:
+    case PLAYEREVENT_STOLENBASE:
+    case PLAYEREVENT_CAUGHTSTEALING:
+    case PLAYEREVENT_RUNNER_SCORES:
+    case PLAYEREVENT_RUNNER_REACHED_BASE:
+    case PLAYEREVENT_STATISTIC_ERROR:
+    case PLAYEREVENT_HIT_BY_PITCH:
+        return true;
+    case PLAYEREVENT_SUCCESSFUL_CATCH:
+        if (event.mPayload & 0x10)
+            return true;
+        break;
+    }
+    return false;
+}
+
+// Whether something is about to happen: an event IsKeyEvent takes within 15 seconds, or another
+// within one.
+bool cWait::HasUpcomingEvent(const TimelineEvent* events, int count, float now)
+{
+    const float keyEventWindow = 15.0f;
+    const float eventWindow = 1.0f;
+    for (int i = 0; i < count; ++i) {
+        if (IsKeyEvent(events[i])) {
+            if (events[i].mStart > now && now + keyEventWindow > events[i].mStart)
+                return true;
+        } else {
+            if (events[i].mStart > now && now + eventWindow > events[i].mStart)
+                return true;
+        }
+    }
+    return false;
+}
+
+// Whether something happened within the last second.
+bool cWait::HasRecentEvent(const TimelineEvent* events, int count, float now)
+{
+    const float eventWindow = 1.0f;
+    for (int i = 0; i < count; ++i) {
+        float start = events[i].mStart;
+        if (start < now && start >= now - eventWindow)
+            return true;
+    }
+    return false;
+}
+
+// Lets the script go on once the event it waits for has passed, in a lull between events, or when a
+// replay runs out of recording.
+int cWait::Update(cScriptCommandContext* context, int, float, float, float time)
+{
+    cPresentationView* view = context->mPresentationView;
+    cScene* scene = context->mScene;
+    float now = view->GetTime();
+    const cTimelineSamples& samples = scene->mSamples;
+    TimelineEvent* events;
+    int count;
+    samples.GetEvents(&events, &count);
+    if (view->mReplay) {
+        int last = samples.GetLastFrame(0) - 30;
+        if ((int)(now * 60.0f) > last)
+            return 1;
+    }
+
+    if (mWaitForSuitableBreak) {
+        cPresentationView* scriptView = context->mPresentationView;
+        if (scriptView != context->mScene->GetLayer(0) && time - mTimeOffset > 0.0f) {
+            bool upcoming = HasUpcomingEvent(events, count, now);
+            bool recent = HasRecentEvent(events, count, now);
+            if (upcoming || recent)
+                return 0;
+            return 1;
+        }
+        return 0;
+    }
+
+    TimelineEvent event = lbl_805EBA10;
+    const ScriptDispatchArguments& arguments = view->mPlayback->mArguments;
+    int kind = lbl_8061BD88[mEvent];
+    switch (kind) {
+    case DEBUGEVENT_SELECTED_EVENT:
+        event = *fn_8033ACE8();
+        break;
+    case SCRIPTEVENT_FIRST_EVENT_PARAMETER:
+        event = arguments.mEvents[0];
+        break;
+    case SCRIPTEVENT_SECOND_EVENT_PARAMETER:
+        event = arguments.mEvents[1];
+        break;
+    case SCRIPTEVENT_THIRD_EVENT_PARAMETER:
+        event = arguments.mEvents[2];
+        break;
+    default:
+        event = samples.FindPreviousEvent(kind, 2000000.0f, 1);
+        break;
+    }
+    if (event.IsSet()) {
+        float end = event.mStart + mTimeOffset;
+        if (end > now)
+            return 0;
+    }
+    return 1;
 }
 
 // Allocates a new event wait on the game heap.

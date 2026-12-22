@@ -74,15 +74,6 @@ void cLinearList::Resolve() {
     }
 }
 
-// The flat direction of a heading (radians), with y up.
-static inline COORD3 HeadingDirection(float heading) {
-    COORD3 v;
-    v.x = sinf(heading);
-    v.y = 0.0f;
-    v.z = cosf(heading);
-    return v;
-}
-
 int cLinearList::Choose(cPlayer* player, float value, cChoice* choice, int place) {
     Resolve();
     int found = -1;

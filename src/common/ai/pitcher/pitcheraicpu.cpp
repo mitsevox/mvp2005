@@ -1126,7 +1126,7 @@ void cPitcherAIUnk440::RollDelivery(int pitch)
     if (gForceWildPitches)
         wild = true;
     if (wild) {
-        float edge = fn_8033CDC4(&gGoodAccuracyXlat, 1.0f);
+        float edge = gGoodAccuracyXlat.Evaluate(1.0f);
         float range = 1.0f - edge;
 #line 2052
         delivery.mAccuracy = mScene->RandomFloat(range, __FILE__, __LINE__) + edge;
@@ -1141,7 +1141,7 @@ void cPitcherAIUnk440::RollDelivery(int pitch)
         if (draw < perfectChance) {
             delivery.mAccuracy = 0.0f;
         } else {
-            delivery.mAccuracy = fn_8033CDC4(&gGoodAccuracyXlat, draw);
+            delivery.mAccuracy = gGoodAccuracyXlat.Evaluate(draw);
             float good = fn_802F9140(mScene->mPitchMeter);
             if (abs(delivery.mAccuracy) < good)
                 delivery.mAccuracy = Sign(delivery.mAccuracy) * (good + 0.01f);

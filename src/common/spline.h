@@ -23,6 +23,8 @@ public:
     // Reads the point count and the points from text, replacing any points held.
     virtual void Parse(const char* text, int size);
     virtual ~cSpline();
+    // The curve's value at a point along it.
+    float Evaluate(float argument);
 
 private:
     cSplinePoint* mPoints;  // 0x4 allocated with new[], mCount entries

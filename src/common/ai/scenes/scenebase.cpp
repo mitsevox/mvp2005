@@ -9,7 +9,6 @@
 #include <string.h>
 
 extern "C" void UnregisterAnimOwner(cAnimClient* client);
-extern "C" void fn_803296AC();
 
 // The controller that moves the replay's clock with its stick, or -1.
 extern int lbl_80620418;
