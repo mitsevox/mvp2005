@@ -14,7 +14,6 @@
 
 class cBackend;
 class cPitchLog;
-struct cSeasonAwards;
 
 // The park an owner builds and improves, among the parks of cGameConditions::mPark.
 enum {
@@ -226,10 +225,6 @@ public:
 };
 
 extern "C" {
-// Picks the player for one of the season's awards (an eAward), and records who won it.
-int fn_8053EB90(cSeasonAwards* awards, int award);
-void fn_8053FCC4(cSeasonAwards* awards, int award, int playerID);
-
 // Whether this is one of the two all-star clubs, "AL" and "NL".
 int fn_80075808(unsigned int teamID);
 // The split a batter's statistics go to against a pitcher.

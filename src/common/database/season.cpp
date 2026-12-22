@@ -95,11 +95,6 @@ float fn_80079E74(cDatabaseTableManager* manager, unsigned int organization);
 float fn_80079EFC(cDatabaseTableManager* manager, unsigned int organization);
 int fn_80079F90(cDatabaseTableManager* manager, float money);
 
-// Go through a club's goals after a game: some after any game, the others after a game of the
-// regular season.
-void fn_8054F224(cTeamGoals* goals);
-void fn_8054F3CC(cTeamGoals* goals);
-
 // Whether two clubs are rivals, and how much the fans care about a game.
 int fn_8055B078(cTeamRivals* rivals, unsigned int team, unsigned int opponent);
 void* fn_800D6FA0();
@@ -120,27 +115,9 @@ int fn_8052DD18();
 int fn_8052DD20(int index);
 int fn_8053125C();
 int fn_80531264(int index);
-int fn_8053DDE8();
-int fn_8053DDF0(int index);
 int fn_80599A64();
 int fn_80599A6C(int index);
 int fn_8008FCC8(int role);
-
-// Fills list with the free agents, sorted for a position.
-void fn_80538368(cPickList<int>* list, int position);
-
-// The draft: what a user's pick comes to (0 for a good one), signing a player, a pick by the club
-// itself, the staff, and the clubs that a user has taken over.
-int fn_805467E0(cPlayerDraft* draft, unsigned int player);
-int fn_80546A24(cPlayerDraft* draft, unsigned int player, float salary, int years, int isUser);
-void fn_80546D5C(cPlayerDraft* draft, int unk);
-void fn_80546DB4(cPlayerDraft* draft, int unk);
-void fn_80547594(cPlayerDraft* draft, int isWholeLeague);
-void fn_80547610(cPlayerDraft* draft, int unk1, int unk2);
-void fn_8054788C(cPlayerDraft* draft, int kind);
-int fn_805481D8(cPlayerDraft* draft);
-void fn_805482D4(cPlayerDraft* draft);
-void fn_805483C4(cPlayerDraft* draft);
 
 // The steps of the offseason, for the class that is not written yet.
 void fn_805536B4(cOffseason* offseason);
@@ -209,13 +186,6 @@ float fn_80574A04(cStandings* standings, int division, unsigned int team);
 
 int fn_805421B8(cAudioNames* names, const char* name);
 void fn_804EAEE0(cSeasonPoints* points);
-
-// The awards of the season, and who won them.
-void fn_8053F79C(cSeasonAwards* awards);
-void fn_8053FAD4(cSeasonAwards* awards);
-void fn_8053FB70(cSeasonAwards* awards);
-unsigned int fn_8053FED8(cSeasonAwards* awards, int award, int league, int place);
-void fn_805404C8();
 
 // The organization's year in the owner's hall of fame, a club's part of its games won, and its
 // strength in games won.
@@ -487,7 +457,7 @@ void cSeason::ClientSlot5()
             mStop = SEASON_STOP_STAFF;
             break;
         case OFFSEASON_DRAFT:
-            if (fn_805481D8(mOffseason->mDraft)) {
+            if (mOffseason->mDraft->IsUserTurn()) {
                 mState = SEASON_STOPPED;
                 mStop = SEASON_STOP_USER_PICK;
             }
@@ -513,7 +483,7 @@ void cSeason::DeleteData()
 // result is the reason why the club can't have the player.
 int cSeason::DraftPlayer(unsigned int player)
 {
-    int reason = fn_805467E0(mOffseason->mDraft, player);
+    int reason = mOffseason->mDraft->Pick(player);
     if (reason == 0) {
         mPlayer = 0;
         mState = SEASON_RUNNING;
@@ -523,9 +493,9 @@ int cSeason::DraftPlayer(unsigned int player)
 }
 
 // Signs a player who was drafted.
-int cSeason::SignPlayer(unsigned int player, float salary, int years, int isUser)
+int cSeason::SignPlayer(unsigned int player, float salary, int years, int level)
 {
-    return fn_80546A24(mOffseason->mDraft, player, salary, years, isUser);
+    return mOffseason->mDraft->Sign(player, salary, years, level);
 }
 
 // The draft, or 0 when it is not the offseason.
@@ -632,17 +602,17 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
     fn_804EAEE0(data.mPoints);
     if (flags & START_RELOAD)
         fn_8007295C(database);
-    if (flags & START_UNK4)
-        ClearPlayerFlags();
+    if (flags & START_NEW_LEGENDS)
+        ReplaceLegends();
 
     cPlayerDraft* draft = new ((cMemHeap*)0x100) cPlayerDraft;
-    fn_80547610(draft, 0, 0);
+    draft->GeneratePlayers(0, 0);
     if (mKind == SEASON_DYNASTY) {
         ResetStaffRatings();
-        fn_8054788C(draft, 0);
+        draft->GenerateStaff(SEASON_DYNASTY);
     } else if (mKind == SEASON_OWNER) {
         RemoveManagers();
-        fn_8054788C(draft, 1);
+        draft->GenerateStaff(SEASON_OWNER);
     }
     delete draft;
 
@@ -657,28 +627,28 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
     mIsFantasyDraftPending = 0;
     mIsStaffDraftPending = 0;
     int hasFantasyDraft = fantasyDraftMode
-        && (flags & (START_DRAFT_SNAKE | START_DRAFT_STRAIGHT | START_DRAFT_RANDOM));
+        && (flags & (START_DRAFT_LISTED | START_DRAFT_RANDOM | START_DRAFT_USERS_FIRST));
     int hasStaffDraft = staffDraftMode ? 1 : 0;
     if (hasStaffDraft == 1) {
         int order = cFESettings::Get()->mData.mUnk58C;
         fn_80554284(mOffseason, order, staffDraftMode);
         fn_8007C134(database);
-        if (order == DRAFT_RANDOM)
+        if (order == DRAFT_ORDER_USERS_FIRST)
             mIsStaffDraftPending = 1;
     } else if (mKind == SEASON_DYNASTY) {
-        fn_80554284(mOffseason, DRAFT_SNAKE, 1);
+        fn_80554284(mOffseason, DRAFT_ORDER_LISTED, 1);
         fn_805542A8(mOffseason);
     } else if (mKind == SEASON_OWNER) {
-        fn_80554284(mOffseason, DRAFT_SNAKE, 1);
+        fn_80554284(mOffseason, DRAFT_ORDER_LISTED, 1);
         fn_805542CC(mOffseason);
     }
     if (hasFantasyDraft == 1) {
-        int order = DRAFT_RANDOM;
-        if (flags & START_DRAFT_SNAKE)
-            order = DRAFT_SNAKE;
-        else if (flags & START_DRAFT_STRAIGHT)
-            order = DRAFT_STRAIGHT;
-        if (order == DRAFT_RANDOM)
+        int order = DRAFT_ORDER_USERS_FIRST;
+        if (flags & START_DRAFT_LISTED)
+            order = DRAFT_ORDER_LISTED;
+        else if (flags & START_DRAFT_RANDOM)
+            order = DRAFT_ORDER_RANDOM;
+        if (order == DRAFT_ORDER_USERS_FIRST)
             mIsFantasyDraftPending = 1;
         fn_80554260(mOffseason, order, fantasyDraftMode);
         mStep = SEASON_STEP_OFFSEASON;
@@ -706,14 +676,14 @@ void cSeason::StartDrafts(int flags, int fantasyDraftMode, int staffDraftMode)
         StartOffseason(mKind);
     fn_80554228(mOffseason);
     int hasFantasyDraft = fantasyDraftMode
-        && (flags & (START_DRAFT_SNAKE | START_DRAFT_STRAIGHT | START_DRAFT_RANDOM));
+        && (flags & (START_DRAFT_LISTED | START_DRAFT_RANDOM | START_DRAFT_USERS_FIRST));
     if (hasFantasyDraft == 1) {
-        int order = DRAFT_RANDOM;
-        if (flags & START_DRAFT_SNAKE)
-            order = DRAFT_SNAKE;
-        else if (flags & START_DRAFT_STRAIGHT)
-            order = DRAFT_STRAIGHT;
-        if (order == DRAFT_RANDOM)
+        int order = DRAFT_ORDER_USERS_FIRST;
+        if (flags & START_DRAFT_LISTED)
+            order = DRAFT_ORDER_LISTED;
+        else if (flags & START_DRAFT_RANDOM)
+            order = DRAFT_ORDER_RANDOM;
+        if (order == DRAFT_ORDER_USERS_FIRST)
             mIsFantasyDraftPending = 1;
         fn_80554260(mOffseason, order, fantasyDraftMode);
         mStep = SEASON_STEP_OFFSEASON;
@@ -726,7 +696,7 @@ void cSeason::StartDrafts(int flags, int fantasyDraftMode, int staffDraftMode)
     if (staffDraftMode) {
         int order = cFESettings::Get()->mData.mUnk58C;
         fn_80554284(mOffseason, order, staffDraftMode);
-        if (order == DRAFT_RANDOM)
+        if (order == DRAFT_ORDER_USERS_FIRST)
             mIsStaffDraftPending = 1;
         fn_8007C134(lbl_8061930C);
     }
@@ -786,11 +756,11 @@ void cSeason::SetUserOrganization(unsigned int organization)
     if (previous != organization)
         database->WritePayloadValueByKey(0xF, organization, 0);
     if (mIsFantasyDraftPending) {
-        fn_805482D4(mOffseason->mDraft);
+        mOffseason->mDraft->PutUsersFirst();
         mIsFantasyDraftPending = 0;
     }
     if (mIsStaffDraftPending) {
-        fn_805483C4(mOffseason->mDraft);
+        mOffseason->mDraft->PutUsersFirstForStaff();
         mIsStaffDraftPending = 0;
     }
 }
@@ -824,7 +794,7 @@ void cSeason::StartRegularSeason(int)
         lbl_8061930C->GetOwnerFinances()->StartSeason();
         mState = SEASON_STOPPED;
         mStop = SEASON_STOP_REGULAR_SEASON;
-        RankTeams(RANK_MAJORS, 1);
+        RankTeams(TEAMS_MAJORS, 1);
     } else {
         fn_800766B8(database, 0);
     }
@@ -917,7 +887,7 @@ void cSeason::EndPlayoffs(int)
 void cSeason::FillRosters()
 {
     cPlayerList<3250> freeAgents;
-    fn_80538368(&freeAgents, 0);
+    ListFreeAgents(&freeAgents, 0);
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int user = database->GetLabelRowWord(0);
     int count = database->CountPayloadRows();
@@ -1009,15 +979,15 @@ void cSeason::Stop()
     mState = SEASON_IDLE;
 }
 
-// Clears a field of every player in the league.
-void cSeason::ClearPlayerFlags()
+// Puts new players in the places of the legends, and lets everyone see them.
+void cSeason::ReplaceLegends()
 {
     cDatabaseTableManager* database = lbl_8061930C;
     cPlayerDraft* draft = new ((cMemHeap*)0x100) cPlayerDraft;
-    fn_80547594(draft, 1);
-    fn_80547610(draft, 1, 1);
+    draft->Prepare(1);
+    draft->GeneratePlayers(1, 1);
     for (unsigned int i = 0; i < draft->mPlayers.GetCount(); ++i)
-        database->WriteAuxiliaryIntByKey(0xB, draft->mPlayers[i], 0);
+        database->WriteAuxiliaryIntByKey(PLAYER_IS_HIDDEN, draft->mPlayers[i], 0);
     delete draft;
 }
 
@@ -1040,10 +1010,10 @@ void cSeason::ResetStaffRatings()
         for (int field = 0; field < numRatings2; ++field)
             database->WriteTable2IntByRow(fn_80531264(field), row, DYNASTY_STAFF_RATING);
     }
-    int numRatings3 = fn_8053DDE8();
+    int numRatings3 = GetNumScoutRatings();
     for (unsigned int row = 0; row < database->CountTable3Rows(); ++row) {
         for (int field = 0; field < numRatings3; ++field)
-            database->WriteTable3IntByRow(fn_8053DDF0(field), row, DYNASTY_STAFF_RATING);
+            database->WriteTable3IntByRow(GetScoutRatingField(field), row, DYNASTY_STAFF_RATING);
     }
     int numRatings4 = fn_80599A64();
     for (unsigned int row = 0; row < database->CountTable4Rows(); ++row) {
@@ -1153,7 +1123,7 @@ int cSeason::Resume(int isUser)
     }
     case SEASON_STOP_USER_PICK:
         if (mOffseason)
-            fn_80546D5C(mOffseason->mDraft, 1);
+            mOffseason->mDraft->PickForTeam(1);
         mStop = SEASON_STOP_NONE;
         mPlayer = 0;
         mState = SEASON_RUNNING;
@@ -1161,7 +1131,7 @@ int cSeason::Resume(int isUser)
         break;
     case SEASON_STOP_STAFF:
         if (cFESettings::Get()->IsOwner() && mOffseason)
-            fn_80546DB4(mOffseason->mDraft, 1);
+            mOffseason->mDraft->FillUserStaff(1);
         mStop = SEASON_STOP_NONE;
         mPlayer = 0;
         mState = SEASON_RUNNING;
@@ -1410,9 +1380,9 @@ void cSeason::FinishGame()
         unsigned int organization = database->GetLabelRowWord(i);
         if (homeOrganization == organization || awayOrganization == organization) {
             cTeamGoals goals(organization, database);
-            fn_8054F224(&goals);
+            goals.OnGame();
             if (IsRegularSeason())
-                fn_8054F3CC(&goals);
+                goals.OnRegularSeasonGame();
         }
     }
     if (isUserGame) {
@@ -1617,7 +1587,7 @@ void cSeason::StartDay()
             unsigned int game = database->FindPairedRowCodeBoundary(kTeamLevelMajor);
             if (mCalendar->IsAllStarGame(game, kTeamLevelMajor) == 1
                 && database->GetPairedRowSortKey(game, kTeamLevelMajor) == day) {
-                fn_805404C8();
+                PickAllStarTeams();
                 mState = SEASON_STOPPED;
                 mStop = SEASON_STOP_ALL_STARS;
             }
@@ -1733,8 +1703,8 @@ void cSeason::StartNextPhase()
                 EndPlayoffs(mKind);
             } else {
                 cSeasonAwards* awards = data.mAwards;
-                fn_8053FAD4(awards);
-                fn_8053FB70(awards);
+                awards->GiveDivisionTitle();
+                awards->GiveLeagueTitle();
                 fn_80564EB0(data.mSchedule);
                 mPreviousStep = mStep;
                 mStep = SEASON_STEP_START_DAY;
@@ -2143,7 +2113,7 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
     cTeamList<130> teams;
     cPlayerList<3250> freeAgents;
     int hasFreeAgents = 0;
-    fn_805371C4(&teams, 0x71FFFFFF);
+    ListTeams(&teams, TEAMS_IN_LEAGUES | TEAMS_ALL_LEVELS);
     for (unsigned int i = 0; i < teams.GetCount(); ++i) {
         unsigned int club = teams[i];
         int clubProblem = CheckTeam(club);
@@ -2156,7 +2126,7 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
                 return 0;
             }
             if (!hasFreeAgents) {
-                fn_80538368(&freeAgents, 0);
+                ListFreeAgents(&freeAgents, 0);
                 hasFreeAgents = 1;
             }
             if (IsOffseason() && mOffseason->mStage == OFFSEASON_DONE && !isUser)
@@ -2242,12 +2212,12 @@ float cSeason::GetStarterRating(unsigned int team)
         for (int i = 0; i < capacity; ++i) {
             player = fn_8007DF5C(database, team, section, i);
             if (!fn_8007A270(database, player)) {
-                total = total + database->ReadAuxiliaryIntByKey(0x16, player) + 1.0f;
+                total = total + database->ReadAuxiliaryIntByKey(PLAYER_POTENTIAL, player) + 1.0f;
                 count += 1.0f;
             }
         }
         player = database->GetIndexedRowCurrentWord(team);
-        total += (database->ReadAuxiliaryIntByKey(0x16, player) + 1.0f) * count;
+        total += (database->ReadAuxiliaryIntByKey(PLAYER_POTENTIAL, player) + 1.0f) * count;
         count += count;
         return total / (count * 5.0f);
     }
@@ -2309,7 +2279,7 @@ void cSeason::SetAttendance()
         unsigned int home = game->GetTeam(TEAM_HOME)->GetTeamID();
         unsigned int away = game->GetTeam(TEAM_AWAY)->GetTeamID();
         int level = fn_80078A38(database, home);
-        cTeamRanking homeRanking(fn_80539A84(level));
+        cTeamRanking homeRanking(GetLevelTeams(level));
         homeRanking.SortByPayroll();
         float homePayroll = (6 - homeRanking.GetTier(home)) / 6.0f;
         int isOwnersPark = mKind == SEASON_OWNER && level == kTeamLevelMajor
@@ -2320,7 +2290,7 @@ void cSeason::SetAttendance()
             attendance = 1.0f;
         } else {
             cStandings* standings = 0;
-            cTeamRanking awayRanking(fn_80539A84(fn_80078A38(database, away)));
+            cTeamRanking awayRanking(GetLevelTeams(fn_80078A38(database, away)));
             awayRanking.SortByPayroll();
             float awayPayroll = (6 - awayRanking.GetTier(away)) / 6.0f;
             float interest = GetFanInterest(game->mConditions->mSeasonGame, home) / 10.0f;
@@ -2434,7 +2404,7 @@ void cSeason::AdvancePayrolls()
 {
     cDatabaseTableManager* database = lbl_8061930C;
     cTeamList<130> teams;
-    fn_805371C4(&teams, 0x70000000 | RANK_MAJORS);
+    ListTeams(&teams, TEAMS_IN_LEAGUES | TEAMS_MAJORS);
     for (unsigned int i = 0; i < teams.GetCount(); ++i) {
         unsigned int organization = fn_80075948(database, teams[i]);
         database->WritePayloadValueByKey(0x16, organization, database->ReadPayloadValueByKey(0x17, organization));
@@ -2460,25 +2430,25 @@ void cSeason::CountAwards(int isEndOfYear)
     if (!isEndOfYear) {
         cSeasonAwards* awards = mData.mAwards;
         if (cFESettings::Get()->IsOwner())
-            fn_8053F79C(awards);
-        CountAward(database, HONOR_MVP, fn_80077BC4(database, fn_8053FED8(awards, AWARD_MVP, 0, 0)));
-        CountAward(database, HONOR_MVP, fn_80077BC4(database, fn_8053FED8(awards, AWARD_MVP, 1, 0)));
-        CountAward(database, HONOR_ALL_STAR_MVP, fn_80077BC4(database, fn_8053FED8(awards, AWARD_ALL_STAR_GAME, 0, 0)));
-        CountAward(database, HONOR_CY_YOUNG, fn_80077BC4(database, fn_8053FED8(awards, AWARD_CY_YOUNG, 0, 0)));
-        CountAward(database, HONOR_CY_YOUNG, fn_80077BC4(database, fn_8053FED8(awards, AWARD_CY_YOUNG, 1, 0)));
-        CountAward(database, HONOR_ROOKIE, fn_80077BC4(database, fn_8053FED8(awards, AWARD_ROOKIE, 0, 0)));
-        CountAward(database, HONOR_ROOKIE, fn_80077BC4(database, fn_8053FED8(awards, AWARD_ROOKIE, 1, 0)));
-        CountAward(database, HONOR_RELIEVER, fn_80077BC4(database, fn_8053FED8(awards, AWARD_RELIEVER, 0, 0)));
-        CountAward(database, HONOR_RELIEVER, fn_80077BC4(database, fn_8053FED8(awards, AWARD_RELIEVER, 1, 0)));
-        CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, fn_8053FED8(awards, AWARD_SILVER_SLUGGER_DH, 0, 0)));
-        CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, fn_8053FED8(awards, AWARD_SILVER_SLUGGER_P, 1, 0)));
+            awards->GiveSeasonAwards();
+        CountAward(database, HONOR_MVP, fn_80077BC4(database, awards->GetWinner(AWARD_MVP, 0, 0)));
+        CountAward(database, HONOR_MVP, fn_80077BC4(database, awards->GetWinner(AWARD_MVP, 1, 0)));
+        CountAward(database, HONOR_ALL_STAR_MVP, fn_80077BC4(database, awards->GetWinner(AWARD_ALL_STAR_GAME, 0, 0)));
+        CountAward(database, HONOR_CY_YOUNG, fn_80077BC4(database, awards->GetWinner(AWARD_CY_YOUNG, 0, 0)));
+        CountAward(database, HONOR_CY_YOUNG, fn_80077BC4(database, awards->GetWinner(AWARD_CY_YOUNG, 1, 0)));
+        CountAward(database, HONOR_ROOKIE, fn_80077BC4(database, awards->GetWinner(AWARD_ROOKIE, 0, 0)));
+        CountAward(database, HONOR_ROOKIE, fn_80077BC4(database, awards->GetWinner(AWARD_ROOKIE, 1, 0)));
+        CountAward(database, HONOR_RELIEVER, fn_80077BC4(database, awards->GetWinner(AWARD_RELIEVER, 0, 0)));
+        CountAward(database, HONOR_RELIEVER, fn_80077BC4(database, awards->GetWinner(AWARD_RELIEVER, 1, 0)));
+        CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, awards->GetWinner(AWARD_SILVER_SLUGGER_DH, 0, 0)));
+        CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, awards->GetWinner(AWARD_SILVER_SLUGGER_P, 1, 0)));
         for (i = AWARD_SILVER_SLUGGER_C; i <= AWARD_SILVER_SLUGGER_OF; ++i) {
             int winners = 1;
             if (i == AWARD_SILVER_SLUGGER_OF)
                 winners = 3;
             for (place = 0; place < winners; ++place) {
-                CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, fn_8053FED8(awards, i, 0, place)));
-                CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, fn_8053FED8(awards, i, 1, place)));
+                CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, awards->GetWinner(i, 0, place)));
+                CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, awards->GetWinner(i, 1, place)));
             }
         }
         for (i = AWARD_GOLD_GLOVE_P; i <= AWARD_GOLD_GLOVE_OF; ++i) {
@@ -2486,8 +2456,8 @@ void cSeason::CountAwards(int isEndOfYear)
             if (i == AWARD_GOLD_GLOVE_OF)
                 winners = 3;
             for (place = 0; place < winners; ++place) {
-                CountAward(database, HONOR_GOLD_GLOVE, fn_80077BC4(database, fn_8053FED8(awards, i, 0, place)));
-                CountAward(database, HONOR_GOLD_GLOVE, fn_80077BC4(database, fn_8053FED8(awards, i, 1, place)));
+                CountAward(database, HONOR_GOLD_GLOVE, fn_80077BC4(database, awards->GetWinner(i, 0, place)));
+                CountAward(database, HONOR_GOLD_GLOVE, fn_80077BC4(database, awards->GetWinner(i, 1, place)));
             }
         }
     } else {
