@@ -1488,9 +1488,10 @@ private:
     int mNumPlayers;
 };
 
-// Repeats the stretch from mStart to mEnd of another player.
+// Plays the stretch from mStart to mEnd of another player over and over.
 class FnCycle : public FnAnim {
-    // Moves a time outside the stretch back into it.
+    // Moves a time after the stretch back into it. A time before the stretch comes out past its
+    // end: the rest is negative there, and it is taken away from mEnd.
     float WrapTime(float time) const {
         int cycles;
         if (time < mStart) {

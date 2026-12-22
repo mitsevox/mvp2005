@@ -2884,7 +2884,8 @@ void CsisEventChannel::Eval(float previousTime, float time, int& index, float& l
 }
 
 // The point of the stride at a time, blended from the packed angles around it. Past the last angle
-// it goes on at the pace of the last two. A cycle repeats outside its frames.
+// it goes on at the pace of the last two. A cycle starts over after its last frame, but a time
+// below 0 comes out past the end, as in FnCycle::WrapTime.
 void FnPhaseChan::Eval(float, float time, float* values) {
     const PhaseChannel* channel = (const PhaseChannel*)mMap;
     int lastFrame = channel->mNumFrames - 1;
@@ -3282,6 +3283,8 @@ inline void FnDeltaChan::DecompressFrame(int groupSize, int frame) {
     mCachedFrame = frame;
 }
 
+// Puts the values at a time where the track says they go, blended between two frames when the time
+// falls there.
 void FnDeltaLerpChan::Eval(float, float time, float* values) {
     int frame = (int)time;
     int wholeFrames = frame;
@@ -3302,6 +3305,7 @@ void FnDeltaLerpChan::Eval(float, float time, float* values) {
     }
 }
 
+// Does what Eval does, for a pose. With a mask only the values of its bones are unpacked.
 bool FnDeltaLerpChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
     if (mask == 0) {
         if (mCachedMask != 0) {
@@ -3331,6 +3335,8 @@ bool FnDeltaLerpChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
     return true;
 }
 
+// The first call lists the values that belong to the mask's bones. A bone has twelve numbers in a
+// pose.
 bool FnDeltaLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     int i;
     if (mask != mCachedMask) {
@@ -3368,6 +3374,7 @@ bool FnDeltaLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask)
     return true;
 }
 
+// As FnDeltaLerpChan::Eval, for rotations: four values go to each place.
 void FnDeltaQuatChan::Eval(float, float time, float* values) {
     int frame = (int)time;
     int wholeFrames = frame;
@@ -3388,6 +3395,7 @@ void FnDeltaQuatChan::Eval(float, float time, float* values) {
     }
 }
 
+// Puts the rotations at a time into a pose, for all bones or for those of a mask.
 bool FnDeltaQuatChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
     if (mask == 0) {
         if (mCachedMask != 0) {
@@ -3417,6 +3425,7 @@ bool FnDeltaQuatChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
     return true;
 }
 
+// The first call lists the rotations that belong to the mask's bones.
 bool FnDeltaQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     int i;
     if (mask != mCachedMask) {
@@ -3455,8 +3464,8 @@ bool FnDeltaQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask)
     return true;
 }
 
-// The first key whose frame is after a time. Key 0 stands for the start of the track, before the
-// first listed frame. The search starts at the key of the last call.
+// The last key at or before a time. Key 0 is the start of the track, which the list leaves out: the
+// frame of key 1 is the list's first. The search starts at the key of the last call.
 inline int FnKeyDeltaChan::FindKey(float time) {
     const KeyDeltaMap* map = (const KeyDeltaMap*)mMap;
     int frame = (int)time;
@@ -3501,6 +3510,8 @@ inline int FnKeyDeltaChan::DecompressKey(int groupSize, float time) {
     return key;
 }
 
+// Puts the values at a time into a pose, blended between the key before the time and the next one.
+// Past the last key and before the start nothing is blended.
 bool FnKeyLerpChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
     if (mask == 0) {
         if (mCachedMask != 0) {
@@ -3536,6 +3547,7 @@ bool FnKeyLerpChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
     return true;
 }
 
+// The same for the values that belong to the mask's bones. The first call lists them.
 bool FnKeyLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     int i;
     if (mask != mCachedMask) {
@@ -3579,6 +3591,8 @@ bool FnKeyLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     return true;
 }
 
+// As FnKeyLerpChan::EvalSQT, for rotations. The next key's rotation is unpacked for each bone and
+// the two are blended with QuatBlend.
 bool FnKeyQuatChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
     int i;
     int channel;
@@ -3620,6 +3634,7 @@ bool FnKeyQuatChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
     return true;
 }
 
+// The same for the rotations of the mask's bones. The first call lists them.
 bool FnKeyQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     int i;
     if (mask != mCachedMask) {
@@ -3663,7 +3678,8 @@ bool FnKeyQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
             data->DecompressValues(mIndexedBones[i] * 4, 4, key, key + 1,
                                    &mSampleBuffer[mIndexedBones[i] * 4], next);
             COORD4* bone = (COORD4*)&pose[places[mIndexedBones[i]]];
-            QuatBlend(*(COORD4*)&mSampleBuffer[mIndexedBones[i] * 4], *(COORD4*)next, weight, *bone);
+            QuatBlend(*(COORD4*)&mSampleBuffer[mIndexedBones[i] * 4], *(COORD4*)next, weight,
+                      *bone);
         }
     }
     return true;
@@ -4160,7 +4176,7 @@ void FnDeltaQFast::SetAnimMemoryMap(AnimMemoryMap* map) {
     if (channel->mNumBones != 0) {
         int rangesSize = channel->mNumBones * sizeof(DeltaQFastScale);
         int samplesSize = channel->mNumBones * sizeof(COORD4);
-        char* block = (char*)lbl_80626DD0->NewBlockAux(samplesSize + samplesSize + rangesSize);
+        char* block = (char*)lbl_80626DD0->NewBlockAux(samplesSize * 2 + rangesSize);
         mScales = (DeltaQFastScale*)block;
         mUnk20 = (COORD4*)(block + rangesSize);
         mRotations = mUnk20;

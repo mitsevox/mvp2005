@@ -35,7 +35,7 @@ using namespace EAGLInternal;
 // The display buffer's lines are whole 16-pixel blocks.
 #define VI_PAD_WIDTH(width) ((unsigned short)(((unsigned short)(width) + 15) & ~15))
 
-// Counters for the time the game waits on the GPU; nothing in the game uses them.
+// Nothing in the game uses these four.
 volatile unsigned int RenderContextPrivate::gWaitForGPULoops = 0;
 volatile unsigned int RenderContextPrivate::gFIFOFullLoops = 0;
 float RenderContextPrivate::gCyclesPerIdleLoop = 0.0f;
