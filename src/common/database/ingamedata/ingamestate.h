@@ -126,6 +126,7 @@ struct cInGameSituation {
         return 0;
     }
     int GetFieldingSide() const { return mBattingSide == 0; }
+    int GetOuts() const { return mOuts; }
 
     unsigned char mInning;                // 0x00 counted from 0
     unsigned char mOuts;                  // 0x01 in this half-inning
