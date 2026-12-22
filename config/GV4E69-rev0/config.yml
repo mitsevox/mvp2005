@@ -241,13 +241,13 @@ add_relocations:
 # for a while, and dtk loses it there.
 - source: .text:0x801C1324
   type: ha
-  target: kZeroPoint3
+  target: lbl_8068BE34
 - source: .text:0x801C134C
   type: l
-  target: kZeroPoint3
+  target: lbl_8068BE34
 - source: .text:0x801C13A0
   type: l
-  target: kZeroPoint3
+  target: lbl_8068BE34
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

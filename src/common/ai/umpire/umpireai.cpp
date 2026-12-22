@@ -16,6 +16,7 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
+#include "common/database/playerposition.h"
 
 extern int gRunnerOutHeld;
 extern int gStolenBaseHeld;
@@ -32,6 +33,14 @@ extern bool gExtremityTagging;
 extern float gMoundRange;
 extern const int* lbl_8061B9C4;
 extern const char* gBlownCallTunablesClassName;
+
+// How far from the middle of a base still counts as on it, by what is on the base.
+enum eBaseReach {
+    BASE_REACH_BODY = 0,    // a part of the body
+    BASE_REACH_FEET = 2,    // where the player stands, with the ball somewhere else
+    BASE_REACH_CALLED = 3,  // where a runner stands who is already called safe there
+    BASE_REACH_AWAY = 4     // a runner who is not at the base they last held
+};
 
 // How a runner's steal came out, held back until the catcher's throw has been seen.
 cRunnerOutEvent gHeldRunnerOut;
@@ -99,7 +108,7 @@ void cUmpireDecision::StartInfieldFlyCheck(cBallActor* ball) {
 int cUmpireDecision::CanReplace(cPlayer* player) {
     int position = player->Get(5);
     int side = mScene->ResolveSide(player->mInt708);
-    if (position == 0 || position == 10) {
+    if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
         if (player->mSlot == kSlotBatter)
             return mScene->mBackend->mGame.mState->mTeams[side].HasBenchAndBullpen();
         return mScene->mBackend->mGame.mState->mTeams[side].HasReliever();
@@ -175,7 +184,7 @@ void cUmpireDecision::ConsiderEjection(cPlayer* pitcher, cPlayer* batter) {
     }
 }
 
-// Selects the next decision cue after the pitcher hits the batter.
+// Warns the teams after a hit batter, or may throw the pitcher out once they have been warned.
 void cUmpireDecision::CheckPitcherAfterHitByPitch(cPlayer* batter) {
     cPlayer* pitcher = mScene->GetPlayer((int)kSlotPitcher);
     if (pitcher && CanReplace(pitcher)) {
@@ -186,7 +195,7 @@ void cUmpireDecision::CheckPitcherAfterHitByPitch(cPlayer* batter) {
     }
 }
 
-// Latches and dispatches the warning about hitting batters.
+// Warns both teams about hitting batters.
 void cUmpireDecision::WarnTeams() {
     mTeamsWarned = 1;
     RaiseEvent(&mScene->mSceneEventNode, UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS, 0, 0, 0);
@@ -207,13 +216,13 @@ void cUmpireDecision::OnBatterChargesMound() {
 #line 508
         float pick = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
         if (pick < 0.25f)
-            fielder = mScene->mPlayers[2];
+            fielder = mScene->mPlayers[POSITION_FIRST_BASE];
         else if (pick < 0.5f)
-            fielder = mScene->mPlayers[3];
+            fielder = mScene->mPlayers[POSITION_SECOND_BASE];
         else if (pick < 0.75f)
-            fielder = mScene->mPlayers[5];
+            fielder = mScene->mPlayers[POSITION_SHORTSTOP];
         else
-            fielder = mScene->mPlayers[4];
+            fielder = mScene->mPlayers[POSITION_THIRD_BASE];
         if (fielder && CanReplace(fielder))
             Eject(fielder);
     }
@@ -1169,10 +1178,10 @@ static bool IsOnBase(cPlayer* player, const COORD3& point, const COORD3& base, i
     float height = scale * 12.0f;
     cPlayerPart58C& movement = *player;
     if (!movement.mFlag04_2 && IsRunnerSlot(player->mSlot) &&
-        player->GetNearestBase(0) != movement.mInt30 && reachKind == 0) {
+        player->GetNearestBase(0) != movement.mInt30 && reachKind == BASE_REACH_BODY) {
         height = 4.0f;
         scale *= 0.5f;
-        reachKind = 4;
+        reachKind = BASE_REACH_AWAY;
     }
     COORD3 offset = Subtract(base, point);
     float reach = gBaseReach[reachKind] * scale;
@@ -1193,7 +1202,8 @@ int cUmpireAI::GetTouchedBase(cPlayer* player) {
         int checkBody = 0;
         if (movement.mInt3C == base) {
             if (player->mSlot >= kSlotBatter && player->mSlot <= kSlotRunnerThird) {
-                if (movement.Unk80255028() == base && IsOnBase(player, position, basePosition, 3))
+                if (movement.Unk80255028() == base &&
+                    IsOnBase(player, position, basePosition, BASE_REACH_CALLED))
                     return base;
             }
             checkBody = 1;
@@ -1214,7 +1224,7 @@ int cUmpireAI::GetTouchedBase(cPlayer* player) {
         if (checkBody) {
             if (player->GetBodyPoints(&points[0], &points[1], &points[2], &points[3], 0, 0, 0, 0)) {
                 for (int index = 0; index < 4; ++index) {
-                    if (IsOnBase(player, points[index], basePosition, 0))
+                    if (IsOnBase(player, points[index], basePosition, BASE_REACH_BODY))
                         return base;
                 }
                 if (player->mSlot >= kSlotBatter && player->mSlot <= kSlotRunnerThird &&
@@ -1228,14 +1238,14 @@ int cUmpireAI::GetTouchedBase(cPlayer* player) {
                     } else {
                         canTake = 1;
                     }
-                    if (canTake && IsOnBase(player, position, basePosition, 0))
+                    if (canTake && IsOnBase(player, position, basePosition, BASE_REACH_BODY))
                         movement.mTargetBase = base;
                 }
             } else {
                 if (player->GetSlot() <= kSlotRunnerThird && player->GetSlot() >= kSlotBatter)
                     return movement.mInt3C;
             }
-        } else if (IsOnBase(player, position, basePosition, 2)) {
+        } else if (IsOnBase(player, position, basePosition, BASE_REACH_FEET)) {
             return base;
         }
     }
@@ -1488,8 +1498,9 @@ void cUmpireDecision::RuleFairOrFoul(cBallActor* ball, int settled, int hasPosit
                 if (IsOutsideUmpireFieldBounds(position) == true) {
                     settled = 1;
                 } else {
-                    const float slowAlong = 1.76f;
-                    const float slowUp = 1.76f;
+                    // A tenth of a mile per hour, in inches per second.
+                    const float slowAlong = 0.1f * 17.6f;
+                    const float slowUp = 0.1f * 17.6f;
                     COORD3 velocity = ball->GetVelocityAfter(0.0f);
                     float speed = FlatLength(velocity);
                     float up = velocity.y;
@@ -1521,7 +1532,7 @@ void cUmpireDecision::CheckUnruledLiveBall(cBallActor* ball) {
         RuleFairOrFoul(ball, 0, 0, gZeroCoord3);
 }
 
-// Records the live-ball ruling and signals the scene when the ball state is one.
+// Rules the ball live, and fair if it was batted.
 void cUmpireDecision::UseLiveBallRuling(cBallActor* ball) {
     mBallRuling = RULING_LIVE;
     mDecisionPhase = PLAY_PHASE_LIVE;
@@ -1938,7 +1949,8 @@ void cUmpireAI::MeasureLateTag(cPlayer* runner, int base) {
 // The ball has got to a base that a forced runner beat it to: adds to the recorded arrival how
 // late it was.
 void cUmpireAI::MeasureLateThrow(int base) {
-    if (base != -1 && mBaseCalls[base].IsSet() && mBaseCalls[base].mCallCode == BASE_CALL_SAFE_FORCED) {
+    if (base != -1 && mBaseCalls[base].IsSet() &&
+        mBaseCalls[base].mCallCode == BASE_CALL_SAFE_FORCED) {
         mScene->mSamples.LowerEventEnd(PLAYEREVENT_RUNNER_REACHED_BASE,
                                        mBaseCalls[base].mTime, mBaseCalls[base].mPlayer->mSlot,
                                        base, mScene->GetLiveTime() - mBaseCalls[base].mTime);

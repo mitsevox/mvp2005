@@ -972,7 +972,7 @@ public:
 
     bool HasScored() { return mInt44 == 1; }
     bool IsOut() { return mInt44 == 2; }
-    // Whether a late call on the runner is still to come.
+    // What the umpires read and set.
     int GetInt3C() { return mInt3C; }
     void SetInt3C(int value) { mInt3C = value; }
     void SetInt40(int value) { mInt40 = value; }
@@ -980,6 +980,7 @@ public:
     int GetLateSafeBase() { return mLateSafeBase; }
     float GetLateSafeTime() { return mLateSafeTime; }
     float GetLateOutTime() { return mLateOutTime; }
+    // Whether a wrong call on the runner is still to be put right.
     int HasLateCall() {
         return mLateOutTime != 0.0f || mLateSafeTime != 0.0f || mLateTagTime != 0.0f;
     }
@@ -1013,8 +1014,8 @@ public:
     int mInt30;             // 0x30 unknown use: -1 after Reset
     int mTagUpBase;         // 0x34 the base the runner must touch before moving on, -1 for none
     int mTargetBase;        // 0x38 the base the runner watch passes to Watch; -1 after Reset
-    int mInt3C;             // 0x3C unknown use: -1 after Reset
-    int mInt40;             // 0x40 unknown use: -1 after Reset
+    int mInt3C;             // 0x3C the base the runner is on, or -1
+    int mInt40;             // 0x40 the base the umpires have given the runner, or -1
     int mInt44;             // 0x44 1 when the runner has scored, 2 when they are out
     float mFloat48;         // 0x48 unknown use: 0 after Reset
     float mFloat4C;         // 0x4C unknown use: 1 after Reset
