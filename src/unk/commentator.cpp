@@ -26,6 +26,8 @@ extern const COORD3 gMoundGroundPoint;
 // The zones of the strike zone, as the pitcher sees them: from the top down, and in each row from left to
 // right.
 extern const int gZoneGrid[3][3];
+// The rating of a zone that the batter hits well.
+static const int kHotZone = 2;
 // The club whose ballpark each stadium is, by its number in the recordings.
 extern const int gBallparkTeams[56];
 // How the fielders stood when the announcer last said so.
@@ -78,8 +80,8 @@ Commentator::SituationHandler gSituationHandlers[Commentator::NUM_HANDLERS] = {
     { SITUATION_TRIPLE, &Commentator::OnTriple },
     { SITUATION_PLAY_RESULT, &Commentator::OnPlayResult },
     { SITUATION_PLAY_RESTART, &Commentator::OnPlayRestart },
-    { SITUATION_LONG_THROW, &Commentator::OnLongThrow },
-    { SITUATION_THROW_HOME, &Commentator::OnThrowHome },
+    { SITUATION_BAD_THROW, &Commentator::OnBadThrow },
+    { SITUATION_RELAY_THROW, &Commentator::OnRelayThrow },
     { SITUATION_DROPPED_CATCH, &Commentator::OnDroppedCatch },
     { SITUATION_TIPPED_BALL, &Commentator::OnTippedBall },
     { SITUATION_GROUND_RULE_DOUBLE, &Commentator::OnGroundRuleDouble },
@@ -105,7 +107,7 @@ Commentator::SituationHandler gSituationHandlers[Commentator::NUM_HANDLERS] = {
     { SITUATION_INJURY, &Commentator::OnInjury },
     { SITUATION_BALL_THROUGH, &Commentator::OnBallThrough },
     { SITUATION_BETWEEN_INNINGS, &Commentator::OnBetweenInnings },
-    { SITUATION_END_OF_FIRST, &Commentator::OnEndOfFirst },
+    { SITUATION_END_OF_TOP_OF_FIRST, &Commentator::OnEndOfTopOfFirst },
     { SITUATION_UPCOMING_BATTER, &Commentator::OnUpcomingBatter },
     { SITUATION_START_OF_INNING, &Commentator::OnStartOfInning },
     { SITUATION_DODGE_PITCH, &Commentator::OnDodgePitch },
@@ -145,8 +147,8 @@ Commentator::SituationHandler gSituationHandlers[Commentator::NUM_HANDLERS] = {
     { SITUATION_FOOT_OFF_BAG, &Commentator::OnFootOffBag },
     { SITUATION_BATTING_MILESTONE, &Commentator::OnBattingMilestone },
     { SITUATION_PITCHING_MILESTONE, &Commentator::OnPitchingMilestone },
-    { SITUATION_START_OF_TRIP, &Commentator::OnStartOfTrip },
-    { SITUATION_REPLAY, &Commentator::OnReplay },
+    { SITUATION_ON_DECK_SCENE, &Commentator::OnOnDeckScene },
+    { SITUATION_UNK111, &Commentator::OnUnk111 },
     { SITUATION_UNK112, &Commentator::OnUnk112 },
     { SITUATION_BATTER_HURT, &Commentator::OnBatterHurt },
     { SITUATION_CYCLE, &Commentator::OnCycle },
@@ -227,10 +229,11 @@ static inline float GetFlatDistance(const COORD3& a, const COORD3& b)
     return FlatLength(offset);
 }
 
-// True for an entry before another one. A search that finds nothing returns -1, which is before entry 0.
-static inline bool IsBefore(int entry, int other)
+// Whether a search for a situation found nothing. It returns the entry in the ring then, or -1.
+static inline bool IsNotFound(int entry)
 {
-    return entry < other;
+    int first = 0;
+    return entry < first;
 }
 
 // Whether the umpire is late with a call on the player.
@@ -647,7 +650,7 @@ void Commentator::OnEndOfInning(int entry, PlayState* play)
         }
     }
     if (play->mInning == 1 && play->mHalf == 0) {
-        OnEndOfFirst(entry, play);
+        OnEndOfTopOfFirst(entry, play);
     }
     mHomersInRow = 1;
 }
@@ -847,13 +850,13 @@ void Commentator::OnCancelThrow(int entry, PlayState* play)
 {
 }
 
-// A fielder has the ball. Remembers who, and says how they got it when it was hard to do and nobody is near
-// a base.
+// A fielder has the ball. Remembers who, and says how they got it when it was hard to do and they are not
+// near a base.
 void Commentator::OnCatch(int entry, PlayState* play)
 {
     cPlayer* fielder = mEvents[entry].mDetails.mCatch.mPlayer;
-    float baseDistance;
-    int base = fielder->GetNearestBase(&baseDistance);
+    float baseDistanceSquared;
+    int base = fielder->GetNearestBase(&baseDistanceSquared);
     cBallActor* ball = mEvents[entry].mScene->mBall;
     if (mCatches >= 0 && mCatches < 3) {
         mCatchers[mCatches] = fielder;
@@ -866,7 +869,7 @@ void Commentator::OnCatch(int entry, PlayState* play)
         }
     }
     SpeechDetails::Catch* details = &mEvents[entry].mDetails.mCatch;
-    if ((base == -1 || baseDistance >= 108.0f * 108.0f || (ball->mUnk38C == 1 && ball->mPoseState == 3))
+    if ((base == -1 || baseDistanceSquared >= 108.0f * 108.0f || (ball->IsHit() && ball->mPoseState == 3))
         && details->mBallKind == 1 && !IsOutsideFoulLines(fielder->GetPosition())) {
         bool isInfielder = fielder && fielder->IsInfieldSlot();
         bool isOutfielder = fielder && fielder->IsOutfieldSlot();
@@ -898,13 +901,13 @@ void Commentator::OnCatch(int entry, PlayState* play)
     }
 }
 
-// A long throw. Nobody talks about it.
-void Commentator::OnLongThrow(int entry, PlayState* play)
+// A throw that missed is still on its way. Nobody talks about it yet.
+void Commentator::OnBadThrow(int entry, PlayState* play)
 {
 }
 
-// A throw to the plate, with a runner on the way there.
-void Commentator::OnThrowHome(int entry, PlayState* play)
+// A throw to a fielder who is to throw it on, while somebody runs.
+void Commentator::OnRelayThrow(int entry, PlayState* play)
 {
     bool isRunning = false;
     for (int i = 0; i < play->mRunnerCount; i++) {
@@ -932,7 +935,7 @@ void Commentator::OnTippedBall(int entry, PlayState* play)
 {
     if (mEvents[entry].mScene->mUnk700->mRunnerAI->HasRunnerTrackingBase()) {
         SpeechDetails::Drop* drop = &mEvents[entry].mDetails.mDrop;
-        if (drop->mIsDive != 0) {
+        if (drop->mIsDive) {
             Speech_ball_tipped_off_glove();
         } else {
             Speech_hit_ball_passes_fielder(play->GetPositionMask(drop->mPlayer), play->GetUnreachableHitMask(),
@@ -1050,7 +1053,8 @@ void Commentator::OnUnk25(int entry, PlayState* play)
 {
 }
 
-// The play is over. What there is to add to it is said now, unless the game played it on its own.
+// The play is over. What there is to add to it is said now, unless one of a range of scenes
+// is on or waits.
 void Commentator::OnEndOfPlay(int entry, PlayState* play)
 {
     mPlayEnd = entry;
@@ -1246,16 +1250,15 @@ void Commentator::OnInsideParkHomeRun(int entry, PlayState* play)
     }
 }
 
-// The pitcher throws to a base. After a few in a row the announcer mentions only every other one, and after
-// nine every fourth.
+// The pitcher throws to a base. After two in a row the announcer mentions only every other one, and after
+// nine none.
 void Commentator::OnPickoffThrow(int entry, PlayState* play)
 {
     if (play->mUnk284 <= 9 || (play->mUnk284 & 3) == 0) {
         if (play->mUnk284 > 2) {
-            if ((play->mUnk284 & 1) == 0) {
-                return;
+            if (play->mUnk284 & 1) {
+                Speech_excessive_pickoff_attempt(play->GetRepeatedPitchMask());
             }
-            Speech_excessive_pickoff_attempt(play->GetRepeatedPitchMask());
         } else {
             Speech_pickoff_attempt(BaseToBit(mEvents[entry].mDetails.mBase), 0, play->GetRepeatedPitchMask(),
                                    1);
@@ -1263,7 +1266,7 @@ void Commentator::OnPickoffThrow(int entry, PlayState* play)
     }
 }
 
-// A runner goes. Third base, two at once, and then any single runner are mentioned, once a play.
+// A runner goes. One who goes for home, two at once, and then any single runner are mentioned, once a play.
 void Commentator::OnStealAttempt(int entry, PlayState* play)
 {
     if (!mSaidSteal) {
@@ -1520,7 +1523,7 @@ void Commentator::OnPlayResult(int entry, PlayState* play)
     SayWildPitch(entry, play);
 }
 
-// The same, when the pitcher is to throw again.
+// The same, when the play goes on after it seemed to be over.
 void Commentator::OnPlayRestart(int entry, PlayState* play)
 {
     SayMultiplePlay(entry, play);
@@ -1853,7 +1856,7 @@ void Commentator::RecapBall(int entry, PlayState* play)
     mSpeechDB->Say(SPEECH_TRIGGER_WIDGET, play);
 }
 
-// The runners go around after a home run. The scores are read and not used.
+// The home run is still in the air. The scores are read and not used.
 void Commentator::OnHomeRunFlight(int entry, PlayState* play)
 {
     if (FindNext(mPlayStart, SITUATION_HOME_RUN) >= 0) {
@@ -1913,7 +1916,8 @@ void Commentator::OnHomeRunEnd(int entry, PlayState* play)
     }
 }
 
-// More about a batter who was hit.
+// More about a batter who was hit. The test for a warning is true unless the warning is entry 0 of the ring,
+// for a search that finds nothing returns -1.
 void Commentator::RecapHitByPitch(int entry, PlayState* play)
 {
     int seasonTimes = 0;
@@ -1959,7 +1963,7 @@ int Commentator::GetOutIndex(int entry, PlayState* play)
     return out;
 }
 
-// Says what the batter should have done with a runner on third, when they hit into an out at first.
+// The batter flied out with a runner on third. Says that the runner was out, or that they should have scored.
 void Commentator::SayFailedSacrifice(int entry, PlayState* play)
 {
     int caught = FindNext(mPlayStart, SITUATION_FLY_OUT);
@@ -1980,9 +1984,9 @@ void Commentator::SayFailedSacrifice(int entry, PlayState* play)
 // good enough.
 void Commentator::SaySingleOut(int entry, PlayState* play, PlayOut* out)
 {
-    int longThrow = FindNext(mPlayStart, SITUATION_LONG_THROW);
+    int badThrow = FindNext(mPlayStart, SITUATION_BAD_THROW);
     int caught = FindPrevious(entry, SITUATION_CATCH);
-    if (longThrow == -1 && caught != -1) {
+    if (badThrow == -1 && caught != -1) {
         if (mEvents[caught].mDetails.mCatch.mPlayer != out->mFielder) {
             caught = FindNext(entry, SITUATION_CATCH);
         }
@@ -2015,7 +2019,7 @@ void Commentator::SaySingleOut(int entry, PlayState* play, PlayOut* out)
         if (forceOut && forceOut->mFielder && HasLateCall(*forceOut->mFielder)
             && (forceOut->mKind == OUT_TAGGED || forceOut->mKind == OUT_AT_BASE)) {
             Speech_safe_called_out_cc();
-        } else if (longThrow > -1) {
+        } else if (badThrow > -1) {
             PlayOut* last = &play->mPlayOuts[GetOutIndex(entry, play)];
             if (!lbl_80687600->FindInLatestRange(SPEECH_EVENT_throw_bad_for_out_cc)
                 && (last->mKind == OUT_TAGGED || last->mKind == OUT_AT_BASE)) {
@@ -2028,7 +2032,9 @@ void Commentator::SaySingleOut(int entry, PlayState* play, PlayOut* out)
     }
 }
 
-// More about the outs of a play.
+// More about the outs of a play. Where the play started again and somebody was put out after that, this only
+// says that the runners took a base too many. A force out of the runner from third on a sacrifice fly does not
+// count for that.
 void Commentator::RecapOut(int entry, PlayState* play)
 {
     int index = GetOutIndex(entry, play);
@@ -2037,15 +2043,15 @@ void Commentator::RecapOut(int entry, PlayState* play)
         bool counts = true;
         int restart = FindNext(mPlayStart, SITUATION_PLAY_RESTART);
         if (restart >= 0) {
-            counts = IsBefore(FindNext(restart, SITUATION_TAGGED_OUT), 0);
+            counts = IsNotFound(FindNext(restart, SITUATION_TAGGED_OUT));
             int forced = FindNext(restart, SITUATION_FORCE_OUT);
             if (forced >= 0) {
                 do {
                     cPlayer* runner = play->mPlayOuts[mEvents[forced].mDetails.mOut.mIndex].mRunner;
-                    bool isBatter =
+                    bool isSacrifice =
                         runner->mSlot == kSlotRunnerThird
                         && play->mPitcher->mScene->mUnk700->mUnk3A4->mOutcome.mSacrificeFly;
-                    if (!isBatter) {
+                    if (!isSacrifice) {
                         counts = false;
                         break;
                     }
@@ -2136,7 +2142,7 @@ void Commentator::SayMultiplePlay(int entry, PlayState* play)
 // More about a ball that bounced into the stands, or got lost in the ivy at Wrigley Field.
 void Commentator::RecapGroundRuleDouble(int entry, PlayState* play)
 {
-    if (entry >= 0 && mEvents[entry].mDetails.mUnk00 != 0) {
+    if (entry >= 0 && mEvents[entry].mDetails.mUnk00) {
         Speech_wrigley_groundrule_double();
     } else {
         Speech_double_groundrule_cc();
@@ -2215,7 +2221,7 @@ void Commentator::RecapSingle(int entry, PlayState* play)
         int restart = FindNext(mPlayStart, SITUATION_PLAY_RESTART);
         bool counts = true;
         if (restart >= 0) {
-            counts = IsBefore(FindNext(restart, SITUATION_SAFE), 0);
+            counts = IsNotFound(FindNext(restart, SITUATION_SAFE));
         }
         if (counts && play->mPlayErrors == 0) {
             if (FindNext(mPlayStart, SITUATION_STEAL_ATTEMPT) >= 0
@@ -2341,7 +2347,7 @@ void Commentator::RecapDouble(int entry, PlayState* play)
         int restart = FindNext(mPlayStart, SITUATION_PLAY_RESTART);
         bool counts = true;
         if (restart >= 0) {
-            counts = IsBefore(FindNext(restart, SITUATION_SAFE), 0);
+            counts = IsNotFound(FindNext(restart, SITUATION_SAFE));
         }
         if (counts && play->mPlayErrors == 0) {
             if (play->mRunsScored > 0 && isSubject) {
@@ -2367,7 +2373,8 @@ void Commentator::RecapDouble(int entry, PlayState* play)
     }
 }
 
-// More about an error: how far it let the batter get, and whether it was the throw.
+// More about an error: how far it let the batter get, and whether it was the throw. The search for the error
+// counts as found when it returns -1, too.
 void Commentator::RecapError(int entry, PlayState* play)
 {
     if (!mSaidErrorComment && FindPrevious(mPlayEnd, SITUATION_ERROR)) {
@@ -2381,7 +2388,7 @@ void Commentator::RecapError(int entry, PlayState* play)
         } else if (FindNext(mPlayStart, SITUATION_DOUBLE) >= 0) {
             Speech_double_werror_cc();
         }
-        if (FindNext(mPlayStart, SITUATION_LONG_THROW) >= 0) {
+        if (FindNext(mPlayStart, SITUATION_BAD_THROW) >= 0) {
             Speech_error_throw_cc(0);
         } else {
             Speech_error_cc(play->GetGameProgressMask());
@@ -2837,12 +2844,12 @@ void Commentator::OnShortOfWall(int entry, PlayState* play)
     Speech_ball_short_of_wall();
 }
 
-// The batters are shown. This build has nothing to say about the first one of the home team.
+// The batters are shown. This build has nothing to say about the first one of the game.
 void Commentator::OnScriptBatter(int entry, PlayState* play)
 {
     cInGameState* game = mEvents[entry].mScene->mBackend->mGame.mState;
     if (game->mState.mInning == 0 && game->mState.mBattingSide == TEAM_AWAY) {
-        SayFirstHomeBatter(entry, play);
+        SayFirstBatter(entry, play);
     }
 }
 
@@ -2895,19 +2902,19 @@ void Commentator::OnPositionSwap(int entry, PlayState* play)
     Speech_Unk200E(PositionToBit(second->mInt460), secondName, side, BoolToMask(secondHasNoName));
 }
 
-// The minigame's replay ends.
-void Commentator::OnReplay(int entry, PlayState* play)
+// Nothing starts this situation. The request that it says is filled in by a function that is empty here.
+void Commentator::OnUnk111(int entry, PlayState* play)
 {
     SpeechRequest request;
-    SetReplayLine(&request);
+    Unk8005695C(&request);
     request.mBatterId = play->mBatter->mInt704;
     request.mPitcherId = play->mPitcher->mInt704;
     mSpeechDB->IgnoreNext();
     mSpeechDB->Say(&request, play);
 }
 
-// The first inning is over. This build has nothing to add.
-void Commentator::OnEndOfFirst(int entry, PlayState* play)
+// The top of the first inning is over. This build has nothing to add.
+void Commentator::OnEndOfTopOfFirst(int entry, PlayState* play)
 {
 }
 
@@ -2939,8 +2946,8 @@ void Commentator::OnGameOver(int entry, PlayState* play)
         if (IsPlayoffGame() == true) {
             cFESeries series = cFESettings::Get()->mSeries;
             int decided = 0;
-            if ((winner == 0 && series.mWins[1] + 1 == series.mLength / 2 + 1)
-                || (winner == 1 && series.mWins[0] + 1 == series.mLength / 2 + 1)) {
+            if ((winner == TEAM_HOME && series.mWins[1] + 1 == series.mLength / 2 + 1)
+                || (winner == TEAM_AWAY && series.mWins[0] + 1 == series.mLength / 2 + 1)) {
                 decided = 1;
             }
             if (decided == 1) {
@@ -3146,7 +3153,7 @@ void Commentator::SayPlayerChange(int entry, PlayState* play)
 // More about a ball that got past a fielder.
 void Commentator::RecapTippedBall(int entry, PlayState* play)
 {
-    if (FindPrevious(entry, SITUATION_TIPPED_BALL) >= 0 && mEvents[entry].mDetails.mDrop.mIsDive != 0) {
+    if (FindPrevious(entry, SITUATION_TIPPED_BALL) >= 0 && mEvents[entry].mDetails.mDrop.mIsDive) {
         Speech_ball_tipped_off_glove_cc();
     }
 }
@@ -3243,10 +3250,10 @@ void Commentator::OnBallThrough(int entry, PlayState* play)
 }
 
 // Says who leads and by how much, and adds a word about how they got there or where they stand in the
-// division.
+// division. The lines about a big lead come only when it is the home team that is 5 to 9 runs ahead.
 void Commentator::SayScore(int entry, PlayState* play, int isNextHalf)
 {
-    int leader = 0;
+    int leader = TEAM_HOME;
     cBackend* backend = mEvents[entry].mScene->mBackend;
     cInGameState* game = backend->mGame.mState;
     int homeRuns = GetScore(entry, TEAM_HOME);
@@ -3255,7 +3262,7 @@ void Commentator::SayScore(int entry, PlayState* play, int isNextHalf)
     int trailingTeam = game->GetTeam(TEAM_AWAY)->mTeamInfo.ReadInt(2, 0);
     int high = homeRuns;
     int low = awayRuns;
-    int homeLead = high - low;
+    int homeLead = homeRuns - awayRuns;
     int half = play->mHalf;
     int leadingTeam = homeTeam;
     if (high < low) {
@@ -3263,7 +3270,7 @@ void Commentator::SayScore(int entry, PlayState* play, int isNextHalf)
         high = low;
         trailingTeam = homeTeam;
         low = homeRuns;
-        leader = 1;
+        leader = TEAM_AWAY;
     }
     if (isNextHalf) {
         half = play->mHalf == 0;
@@ -3278,7 +3285,7 @@ void Commentator::SayScore(int entry, PlayState* play, int isNextHalf)
         Speech_score_cc(play->GetGameThirdMask(), play->GetLeadMask());
         bool saysLeader = false;
         cInGameTeam* leadingClub = backend->mGame.mState->GetTeam(leader);
-        cInGameTeam* trailingClub = backend->mGame.mState->GetTeam(leader ^ 1);
+        cInGameTeam* trailingClub = backend->mGame.mState->GetTeam(!leader);
         if (high != low) {
             saysLeader = rand() % 100 > 50;
             if (leadingClub && leadingClub->mRecord.mInFirstPlace) {
@@ -3400,11 +3407,10 @@ void Commentator::SayCycle(int entry, PlayState* play)
 {
     cPlayer* batter = play->mBatter;
     if (!mSaidCycle[batter->mInt708]) {
-        cPlayerRatings& ratings = *batter;
-        int singles = ratings.Unk80253F0C(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
-        int doubles = ratings.Unk80253F0C(BATTING_DOUBLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
-        int triples = ratings.Unk80253F0C(BATTING_TRIPLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
-        int homeRuns = ratings.Unk80253F0C(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int singles = batter->Unk80253F0C(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int doubles = batter->Unk80253F0C(BATTING_DOUBLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int triples = batter->Unk80253F0C(BATTING_TRIPLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int homeRuns = batter->Unk80253F0C(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_THIS_GAME);
         int code = play->mPitcher->mScene->mUnk700->mUmpireAI->GetPlayEndCode();
         if (code == 0) {
             homeRuns++;
@@ -3422,7 +3428,7 @@ void Commentator::SayCycle(int entry, PlayState* play)
 
 // Says where the batter likes the ball: finds the row or the column of the strike zone with the most hot
 // zones in a line, and names a zone of it.
-int Commentator::SayBatterIntro(int entry, PlayState* play)
+void Commentator::SayBatterIntro(int entry, PlayState* play)
 {
     cBatterAI* ai = mEvents[entry].mScene->mUnk700->mUnk3A4;
     int mirrored = play->mBatter->Unk80256AF8();
@@ -3441,7 +3447,7 @@ int Commentator::SayBatterIntro(int entry, PlayState* play)
         count = 0;
         isHot = false;
         for (j = 0; j < 3; j++) {
-            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[i][j], mirrored)) == 2) {
+            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[i][j], mirrored)) == kHotZone) {
                 if (count == 0 || isHot) {
                     count++;
                 }
@@ -3459,7 +3465,7 @@ int Commentator::SayBatterIntro(int entry, PlayState* play)
         count = 0;
         isHot = false;
         for (j = 0; j < 3; j++) {
-            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[j][i], mirrored)) == 2) {
+            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[j][i], mirrored)) == kHotZone) {
                 if (count == 0 || isHot) {
                     count++;
                 }
@@ -3475,7 +3481,7 @@ int Commentator::SayBatterIntro(int entry, PlayState* play)
     }
     if (mostInColumn > 1 || mostInRow > 1) {
         int crossing = gZoneGrid[bestRow][bestColumn];
-        if (ai->mZones.GetRating(play->Unk8001CD94(crossing, mirrored)) == 2) {
+        if (ai->mZones.GetRating(play->Unk8001CD94(crossing, mirrored)) == kHotZone) {
             zone = crossing;
         } else if (mostInColumn > mostInRow) {
             usesColumn = true;
@@ -3489,24 +3495,24 @@ int Commentator::SayBatterIntro(int entry, PlayState* play)
     }
     if (zone == -1) {
         if (usesColumn) {
-            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[0][bestColumn], mirrored)) != 2) {
+            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[0][bestColumn], mirrored)) != kHotZone) {
                 zone = gZoneGrid[2][bestColumn];
-            } else if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[2][bestColumn], mirrored)) != 2) {
+            } else if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[2][bestColumn], mirrored)) != kHotZone) {
                 zone = gZoneGrid[0][bestColumn];
             } else {
                 zone = gZoneGrid[1][bestColumn];
             }
         } else if (usesRow) {
-            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[bestRow][0], mirrored)) != 2) {
+            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[bestRow][0], mirrored)) != kHotZone) {
                 zone = gZoneGrid[bestRow][2];
-            } else if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[bestRow][2], mirrored)) != 2) {
+            } else if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[bestRow][2], mirrored)) != kHotZone) {
                 zone = gZoneGrid[bestRow][0];
             } else {
                 zone = gZoneGrid[bestRow][1];
             }
         }
     }
-    if (zone != -1 && ai->mZones.GetRating(play->Unk8001CD94(zone, mirrored)) == 2) {
+    if (zone != -1 && ai->mZones.GetRating(play->Unk8001CD94(zone, mirrored)) == kHotZone) {
         if (cFESettings::Get()->IsFranchise() == true) {
             int games = (int)lbl_806192E0->mGames[0]->mGame.mState->GetTeam(TEAM_HOME)->mTeamRecord.ReadFloat(2, 0);
             if (games + 1 > 80) {
@@ -3550,8 +3556,8 @@ void Commentator::OnDodgePitch(int entry, PlayState* play)
 {
 }
 
-// Has nothing to say about the first batter of the home team.
-void Commentator::SayFirstHomeBatter(int entry, PlayState* play)
+// Has nothing to say about the first batter of the game.
+void Commentator::SayFirstBatter(int entry, PlayState* play)
 {
 }
 
@@ -3645,31 +3651,32 @@ void Commentator::OnFootOffBag(int entry, PlayState* play)
     Speech_foot_off_bag_catch();
 }
 
-// A pause while somebody comes in or goes back. The announcer looks at the batter on deck, and at what the
-// game needs from them.
-void Commentator::OnStartOfTrip(int entry, PlayState* play)
+// The scripts show the batter on deck. The announcer says why that batter matters, and what the game needs
+// from them.
+void Commentator::OnOnDeckScene(int entry, PlayState* play)
 {
-    int first = 0;
-    int second = 0;
-    int third = 0;
+    int rating = 0;
+    int isPitcher = 0;
+    int today = 0;
+    // The reasons that cScriptManager::StartOnDeckBatter gives its seven scenes.
     switch (mEvents[entry].mDetails.mUnk00) {
-    case 13:
+    case 13: // They bat as the tying run, or as the one that takes the lead.
     case 14:
         break;
-    case 15:
-        first = 4;
+    case 15: // They hit much better than the batter, or very badly.
+        rating = 4;
         break;
-    case 16:
-        first = 1;
+    case 16: // Never picked.
+        rating = 1;
         break;
-    case 17:
-        second = 1;
+    case 17: // They are a pitcher.
+        isPitcher = 1;
         break;
-    case 18:
-        third = 1;
+    case 18: // They have a hit in most of their times at bat today.
+        today = 1;
         break;
-    case 19:
-        third = 4;
+    case 19: // They have no hit yet today.
+        today = 4;
         break;
     default:
         return;
@@ -3697,7 +3704,7 @@ void Commentator::OnStartOfTrip(int entry, PlayState* play)
             needs = 2;
         }
     }
-    Speech_on_deck(first, second, third, needs);
+    Speech_on_deck(rating, isPitcher, today, needs);
 }
 
 // The batter is close to a record.
@@ -3705,7 +3712,7 @@ void Commentator::OnBattingMilestone(int entry, PlayState* play)
 {
     if (cFESettings::Get()->IsFranchise()) {
         SpeechDetails::Milestone* milestone = &mEvents[entry].mDetails.mMilestone;
-        if (milestone->mUnk08 != 0) {
+        if (milestone->mUnk08) {
             cPlayer* player = play->mPitcher->mScene->GetPlayerByID(play->mBattingSide, milestone->mPlayerID);
             Speech_milestone(BattingMilestoneToMask(milestone->mRecord),
                              BattingMilestoneSpanToMask(milestone->mRecord, milestone->mRemaining),
@@ -3720,7 +3727,7 @@ void Commentator::OnPitchingMilestone(int entry, PlayState* play)
 {
     if (cFESettings::Get()->IsFranchise()) {
         SpeechDetails::Milestone* milestone = &mEvents[entry].mDetails.mMilestone;
-        if (milestone->mUnk08 != 0) {
+        if (milestone->mUnk08) {
             Speech_milestone(0, PitchingMilestoneSpanToMask(milestone->mRecord),
                              MilestoneMarginToMask(milestone->mRemaining), play->Unk8001E31C(),
                              PitchingMilestoneToMask(milestone->mRecord), Unk800465C0(milestone->mUnk08));
@@ -3745,7 +3752,7 @@ void Commentator::RecapBreakUpSlide(int entry, PlayState* play)
             Speech_slide_to_kill_dp_no_throw();
         } else if (play->mOutsOnPlay == 2) {
             Speech_slide_to_kill_dp_unsuccessful(play->GetPositionMask(mEvents[slide].mDetails.mSlide.mThrower));
-        } else if (FindPrevious(entry, SITUATION_LONG_THROW) != -1) {
+        } else if (FindPrevious(entry, SITUATION_BAD_THROW) != -1) {
             Speech_slide_to_kill_dp_bad_throw();
         }
     }
@@ -4001,10 +4008,7 @@ void Commentator::OnMoundVisit(int entry, PlayState* play)
     int bullpen = 4;
     if (first) {
         float warmth = first->GetWarmth();
-        bullpen = 2;
-        if (warmth < 0.5f) {
-            bullpen = 1;
-        }
+        bullpen = warmth < 0.5f ? 1 : 2;
         if (second && first->GetWarmth() >= 0.5f) {
             bullpen = 2;
         }
@@ -4018,7 +4022,8 @@ void Commentator::OnManagerApproach(int entry, PlayState* play)
     Speech_ARMngApprchUmp();
 }
 
-// The manager argues with the umpire.
+// The manager argues with the umpire. The reasons are those of the script: three levels of anger, first those
+// where the umpire lets them stay (32 to 34), then those where they are ejected (35 to 37).
 void Commentator::OnManagerArgument(int entry, PlayState* play)
 {
     switch (mEvents[entry].mDetails.mUnk00) {
@@ -4043,7 +4048,8 @@ void Commentator::OnManagerArgument(int entry, PlayState* play)
     }
 }
 
-// The dugout does not like a call.
+// The dugout reacts to the argument: it cheers the manager on (22, or 24 when they are ejected) or it is upset
+// (23, or 25).
 void Commentator::OnDugoutReaction(int entry, PlayState* play)
 {
     switch (mEvents[entry].mDetails.mUnk00) {
@@ -4116,7 +4122,7 @@ bool Commentator::IsScoreClose(int entry)
     return GetScoreDifference(entry) <= 3;
 }
 
-// This is a game of the playoffs, before the World Series.
+// This is a game of the playoffs, the World Series among them.
 bool Commentator::IsPlayoffGame()
 {
     bool isPlayoffs = false;

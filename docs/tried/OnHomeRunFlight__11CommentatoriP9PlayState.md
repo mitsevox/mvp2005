@@ -1,6 +1,6 @@
 # Commentator::OnHomeRunFlight (0x8004DC60)
 
-The home run is on its way. The function asks for both scores and does nothing with them.
+The home run is still in the air. The function asks for both scores and does nothing with them.
 
 | Form | Measured result |
 | --- | --- |

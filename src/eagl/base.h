@@ -10,6 +10,15 @@
 // otherwise start out in .bss.
 #define EAGL_DATA __attribute__((section(".data")))
 
+namespace EAGLInternal {
+
+// The allocator EAGL's classes get their memory through, set by the game (the DWARF's
+// EAGLMalloc and EAGLFree; both start out as EAGL's default malloc and free).
+extern void* (*EAGLMalloc)(unsigned int size, const char* msg);
+extern void (*EAGLFree)(void* ptr, unsigned int size);
+
+} // namespace EAGLInternal
+
 namespace EAGL {
 
 // Per-class log verbosity (0x5644).
@@ -32,18 +41,13 @@ struct Colour {
     unsigned int c; // 0x0
 
     // The DWARF's Colour(unsigned int a) (0x33CF).
-    Colour(unsigned int a) : c(a) {}
+    Colour(unsigned int a = 0) : c(a) {}
+
+    // EAGL's allocator macro; the DWARF's __vn(size) and __vd(ptr, size).
+    static void* operator new[](unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
+    static void operator delete[](void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 };
 
 } // namespace EAGL
-
-namespace EAGLInternal {
-
-// The allocator EAGL's classes get their memory through, set by the game (the DWARF's
-// EAGLMalloc and EAGLFree; both start out as EAGL's default malloc and free).
-extern void* (*EAGLMalloc)(unsigned int size, const char* msg);
-extern void (*EAGLFree)(void* ptr, unsigned int size);
-
-} // namespace EAGLInternal
 
 #endif

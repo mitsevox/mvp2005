@@ -7,9 +7,6 @@
 
 #include "common/animation/animactor.h"
 
-struct Unk8031AC48;
-struct Unk8031B880;
-
 // The spectators in the stands ("CrowdRender", constructor 0x80306494).
 class cCrowdRender : public cAnimClient {
 public:
@@ -41,70 +38,6 @@ public:
 
 private:
     char mPad24[0x70];
-};
-
-// Square pictures that face the camera and are drawn together (constructor 0x8030B188).
-class cSpriteBatch {
-public:
-    cSpriteBatch(int capacity);
-    virtual ~cSpriteBatch();
-
-    void Clear() { mCount = 0; }
-
-private:
-    char mPad00[0x50];
-    int mCount;
-    char mPad54[0x880];
-};
-
-// Dust, smoke and fireworks ("ParticleManager", constructor 0x8030CFF4).
-class cParticleManager : public cAnimClient {
-public:
-    cParticleManager(cTPScene* scene);
-    virtual ~cParticleManager();
-    virtual void ClientSlot5();
-    virtual void Update();
-
-    // Puts out everything that is burning or blowing.
-    void Reset();
-
-    cSpriteBatch* GetSprites() { return &mSprites; }
-
-private:
-    char mPad24[0x8C];
-    cSpriteBatch mSprites; // 0xB0
-};
-
-// Two objects that draw ten things each, all off at first (constructors 0x8031A7CC and 0x8031B4EC).
-// What they draw is unknown.
-class Unk8031A7CC : public cAnimClient {
-public:
-    Unk8031A7CC(cTPScene* scene);
-    virtual ~Unk8031A7CC();
-    virtual void ClientSlot5();
-    virtual void Update();
-
-    Unk8031AC48* mAnimations; // 0x24 the ballpark's pictures that move
-private:
-    char mPad28[0x48];
-public:
-    int mAnimationCount; // 0x70
-private:
-    char mPad74[0xC8];
-};
-
-class Unk8031B4EC : public cAnimClient {
-public:
-    Unk8031B4EC(cTPScene* scene);
-    virtual ~Unk8031B4EC();
-    virtual void ClientSlot5();
-    virtual void Update();
-
-    Unk8031B880* mAnimations; // 0x24 the ballpark's models that move
-    int mAnimationCount; // 0x28
-
-private:
-    char mPad2C[0xC0];
 };
 
 // A client with one member of its own (constructor 0x802FF6B4). What it draws is unknown.

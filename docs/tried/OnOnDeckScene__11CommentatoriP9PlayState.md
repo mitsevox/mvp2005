@@ -1,7 +1,7 @@
-# Commentator::OnStartOfTrip (0x80053220)
+# Commentator::OnOnDeckScene (0x80053220)
 
-A pause while somebody comes in or goes back. The announcer looks at the batter on deck, and at what the game
-needs from them.
+The scripts show the batter on deck. The announcer says why that batter matters, and what the game needs from
+them.
 
 | Form | Measured result |
 | --- | --- |

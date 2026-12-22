@@ -68,8 +68,8 @@ enum
     SITUATION_TRIPLE,
     SITUATION_PLAY_RESULT,
     SITUATION_PLAY_RESTART,
-    SITUATION_LONG_THROW,
-    SITUATION_THROW_HOME,
+    SITUATION_BAD_THROW,
+    SITUATION_RELAY_THROW,
     SITUATION_DROPPED_CATCH,
     SITUATION_TIPPED_BALL,
     SITUATION_INTENTIONAL_WALK,
@@ -99,7 +99,7 @@ enum
     SITUATION_HIT_BY_BALL,
     SITUATION_BALL_THROUGH,
     SITUATION_BETWEEN_INNINGS,
-    SITUATION_END_OF_FIRST,
+    SITUATION_END_OF_TOP_OF_FIRST,
     SITUATION_UPCOMING_BATTER,
     SITUATION_START_OF_INNING,
     SITUATION_DODGE_PITCH,
@@ -134,8 +134,8 @@ enum
     SITUATION_POSITION_SWAP,
     SITUATION_BATTING_MILESTONE,
     SITUATION_PITCHING_MILESTONE,
-    SITUATION_START_OF_TRIP,
-    SITUATION_REPLAY,
+    SITUATION_ON_DECK_SCENE,
+    SITUATION_UNK111,
     SITUATION_UNK112,
     SITUATION_BATTER_HURT,
     SITUATION_CYCLE,
@@ -224,7 +224,7 @@ union SpeechDetails
         cPlayer* mPlayer;
         cPlayer* mThrower;
         int mIsOverhead; // The ball was too high.
-        int mPlay;       // What the ball was on: 2 a pitch, 3 a throw.
+        int mPlay;       // What the ball was on: 2 a pitch, 3 or 4 a throw (4 has no name yet).
     };
     struct WildThrow
     {
@@ -286,7 +286,7 @@ union SpeechDetails
     struct TagUp
     {
         int mBase;
-        int mRunners; // Who did.
+        int mRunners; // How many did, 1 or 2.
     };
     struct Ejection
     {
@@ -410,8 +410,8 @@ public:
     void OnThrow(int entry, PlayState* play);
     void OnCancelThrow(int entry, PlayState* play);
     void OnCatch(int entry, PlayState* play);
-    void OnLongThrow(int entry, PlayState* play);
-    void OnThrowHome(int entry, PlayState* play);
+    void OnBadThrow(int entry, PlayState* play);
+    void OnRelayThrow(int entry, PlayState* play);
     void OnDroppedCatch(int entry, PlayState* play);
     void OnTippedBall(int entry, PlayState* play);
     void OnError(int entry, PlayState* play);
@@ -493,8 +493,8 @@ public:
     void OnUnk105(int entry, PlayState* play);
     void OnFielderChange(int entry, PlayState* play);
     void OnPositionSwap(int entry, PlayState* play);
-    void OnReplay(int entry, PlayState* play);
-    void OnEndOfFirst(int entry, PlayState* play);
+    void OnUnk111(int entry, PlayState* play);
+    void OnEndOfTopOfFirst(int entry, PlayState* play);
     void OnGameOver(int entry, PlayState* play);
     void OnTagUp(int entry, PlayState* play);
     void OnPitchout(int entry, PlayState* play);
@@ -517,11 +517,11 @@ public:
     void RecapShortOfWall(int entry, PlayState* play);
     void SayHitDetails(int entry, PlayState* play);
     void SayCycle(int entry, PlayState* play);
-    int SayBatterIntro(int entry, PlayState* play);
+    void SayBatterIntro(int entry, PlayState* play);
     void RecapFoul(int entry, PlayState* play);
     void RecapHit(int entry, PlayState* play);
     void OnDodgePitch(int entry, PlayState* play);
-    void SayFirstHomeBatter(int entry, PlayState* play);
+    void SayFirstBatter(int entry, PlayState* play);
     void OnInfieldFly(int entry, PlayState* play);
     void OnCollision(int entry, PlayState* play);
     void OnCollisionEnd(int entry, PlayState* play);
@@ -535,7 +535,7 @@ public:
     void OnBouncedThrow(int entry, PlayState* play);
     void OnCatchNoOut(int entry, PlayState* play);
     void OnFootOffBag(int entry, PlayState* play);
-    void OnStartOfTrip(int entry, PlayState* play);
+    void OnOnDeckScene(int entry, PlayState* play);
     void OnBattingMilestone(int entry, PlayState* play);
     void OnPitchingMilestone(int entry, PlayState* play);
     void RecapBaseThrow(int entry, PlayState* play);

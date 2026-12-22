@@ -640,8 +640,8 @@ void PlaySpeechRequest(const SpeechRequest* request)
     }
 }
 
-// The minigame's replay has no line of its own.
-void SetReplayLine(SpeechRequest* request)
+// Empty in this build. What it filled in is unknown.
+void Unk8005695C(SpeechRequest* request)
 {
 }
 

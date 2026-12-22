@@ -118,7 +118,7 @@ struct SpeechRequest
 int GetOpenParameterCount(SpeechEvent event);
 void FillSpeechRequest(SpeechRequest* request, PlayState* play);
 void PlaySpeechRequest(const SpeechRequest* request);
-void SetReplayLine(SpeechRequest* request);
+void Unk8005695C(SpeechRequest* request);
 void SetVirtualEvent(SpeechRequest* request, VirtualSpeechEvent event);
 
 // What a new line starts from.

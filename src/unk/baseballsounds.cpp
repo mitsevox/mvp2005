@@ -152,7 +152,7 @@ BaseballSounds::Handler BaseballSounds::sCues[NUM_CUE_HANDLERS] = {
     { CUE_SAVE_OUTFIELDERS, &BaseballSounds::SaveOutfielders },
     { CUE_UNKE, &BaseballSounds::Unk80026E7C },
     { CUE_THROW, &BaseballSounds::SayThrow },
-    { CUE_LONG_THROW, &BaseballSounds::SayLongThrow },
+    { CUE_BAD_THROW, &BaseballSounds::SayBadThrow },
     { CUE_START_PLAY, &BaseballSounds::StartPlay },
     { CUE_HOME_RUN_FLIGHT, &BaseballSounds::SayHomeRunFlight },
     { CUE_HOME_RUN_END, &BaseballSounds::SayHomeRunEnd },
@@ -1110,7 +1110,7 @@ void BaseballSounds::SayThrow()
             if (ticks > 60) {
                 ticks = 60;
             }
-            AddCue(CUE_LONG_THROW, ticks, 0);
+            AddCue(CUE_BAD_THROW, ticks, 0);
         }
         if (!mUnk6D0) {
             mDetails.mThrow.mSpeed = mState.mBallSpeed;
@@ -1129,7 +1129,7 @@ void BaseballSounds::SayThrow()
             Say(SITUATION_THROW, mScenes[0]->GetLastFrameTime());
             if (mUnk114) {
                 mDetails.mPosition = mReceiver->mInt460;
-                Say(SITUATION_THROW_HOME, mScenes[0]->GetLastFrameTime());
+                Say(SITUATION_RELAY_THROW, mScenes[0]->GetLastFrameTime());
                 mUnk114 = 0;
             }
         }
@@ -1137,11 +1137,11 @@ void BaseballSounds::SayThrow()
     mUnk6D0 = 0;
 }
 
-// The commentators tell of a throw that is still on its way.
-void BaseballSounds::SayLongThrow()
+// The commentators tell of a throw that missed, while it is still on its way.
+void BaseballSounds::SayBadThrow()
 {
     if (mScenes[0]->mBall->mUnk38C == 3) {
-        Say(SITUATION_LONG_THROW, mScenes[0]->GetLastFrameTime());
+        Say(SITUATION_BAD_THROW, mScenes[0]->GetLastFrameTime());
     }
 }
 
@@ -3272,7 +3272,7 @@ void BaseballSounds::OnScriptStart()
     case 18:
     case 19:
         mDetails.mUnk00 = reason;
-        Say(SITUATION_START_OF_TRIP, mScenes[0]->GetLastFrameTime());
+        Say(SITUATION_ON_DECK_SCENE, mScenes[0]->GetLastFrameTime());
         break;
     case 31:
         Say(SITUATION_MANAGER_APPROACH, mScenes[0]->GetLastFrameTime());

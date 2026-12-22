@@ -13,8 +13,6 @@ extern "C" int fn_8033E958(const char* format, ...);
 void LoadUnk802B912C(const char* path);
 void ReleaseUnk802B9180();
 
-// The way an event is rated. 0 for almost all, which only the constraints rate.
-
 static const char* gSpeechDBPath = "AUDIO/SPEECHDB/SPEECHDB.BIG";
 
 // The number that the database has for each event of SpeechEvent.
