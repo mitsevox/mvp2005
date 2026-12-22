@@ -27,7 +27,8 @@ public:
 
 private:
     enum {
-        VERTICES = 6 // two triangles
+        VERTICES = 6,        // two triangles
+        GROUPS_PER_SCENE = 5 // the first scene has the groups from 0 and the second those from 5
     };
 
     // Tells the draw array where the vertices are.

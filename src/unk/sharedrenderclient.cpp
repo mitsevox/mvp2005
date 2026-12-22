@@ -54,7 +54,9 @@ void cSharedRenderClient::RemoveGroup(int group)
     }
 }
 
-// The draw array keeps where each input is. Only the texture changes from one batch to the next.
+// The draw array keeps where each input is. Only the texture changes from one batch to the next. It is
+// told that there are 1200 vertices, which is more than the lists have: the game's one client has 93
+// quads, so 558. A batch never draws more than there are.
 void cSharedRenderClient::SetUp()
 {
     mDrawArray.SetGeoPrim(&mGeoPrim);
@@ -82,6 +84,7 @@ void cSharedRenderClient::SetUp()
             mQuads[i].mTexturePoints[j].w = 1.0f;
         }
     }
+    // The constructor has done this twice already.
     mNumQuads = 0;
 }
 
@@ -117,13 +120,13 @@ void cSharedRenderClient::Draw(void* scene)
         return;
     }
     int first = 0;
-    int last = 4;
+    int last = GROUPS_PER_SCENE - 1;
     int remove = 0;
     int index = FindAnimOwnerSlot(scene) - 1;
     if (index > 0) {
-        first = 5;
-        last = 9;
-        remove = 5;
+        first = GROUPS_PER_SCENE;
+        last = GROUPS_PER_SCENE * 2 - 1;
+        remove = GROUPS_PER_SCENE;
     }
     cRenderManager* renderManager = lbl_8061FEDC;
     renderManager->DisableDepthWrites();

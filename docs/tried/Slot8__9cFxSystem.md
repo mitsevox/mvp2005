@@ -11,6 +11,7 @@ cFloatColor's constructor (0x8030CD88 to 0x8030CDA8). Nothing in the committed c
 | --- | --- |
 | Double three members of a COORD4 and pass it to cFloatColor's constructor (committed) | 75 instructions, 56.2% |
 | The same with the COORD4 cast to COORD4 in the call | 85 instructions, identical. Not used: a cast to the type the value has already serves only to make the copy. |
+| Copy the doubled colour to a second COORD4 and pass that | 85 instructions, 95.3%. Not used: the second name would be there only for the score. |
 | Copy the cFloatColor and scale it with ScaleRgb | 89 instructions |
 | Double the members of the cFloatColor in place | 84 instructions |
 | A member function that returns the doubled copy | 86 instructions |

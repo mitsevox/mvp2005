@@ -33,9 +33,10 @@ enum eStadiumAnimEnd {
     seSTAY      // 's' stays where it is; for a model only
 };
 
-// How many animations of a kind the game can start at a time.
 enum {
-    MAX_STARTED_ANIMS = 5
+    MAX_STARTED_ANIMS = 5,   // how many animations of a kind the game can start at a time
+    MAX_TEXTURE_ANIMS = 80,  // how many records the asset manager has room for
+    MAX_GEOMETRY_ANIMS = 20
 };
 
 // What a saved sample of the animations starts with. The ones that are going on come after it.

@@ -4,6 +4,7 @@
 
 #include "common/ai/scenes/scene.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/deleteandclear.h"
 #include "eagl/tar.h"
 #include "eagl/viewport.h"
 #include "unk/native_render_api.h"
@@ -131,6 +132,7 @@ void cParticleBuffer::Draw(int clear)
 void cParticleBuffer::SetBlend(int blend)
 {
     if (blend != mBlend) {
+        // Particles of the old blend that wait to be drawn are lost.
         if (mCount > 0)
             mCount = 0;
         Lock();
@@ -219,6 +221,7 @@ void cParticleBuffer::Clone(const COORD3* from, const COORD3* to, const int* cou
         COORD2* uv = &mTextureCoordinates[mCount * VERTICES];
         const EAGL::Colour* sourceColours = mColours;
         COORD3 way;
+        // The zeros are not used: all three are set next.
         COORD3 difference = { 0.0f };
         difference.x = to->x - from->x;
         difference.y = to->y - from->y;
@@ -336,10 +339,7 @@ void cParticleEmitter::LoadTexture()
 // The next load makes it again.
 void cParticleEmitter::ReleaseTexture()
 {
-    if (mTexture) {
-        delete mTexture;
-        mTexture = 0;
-    }
+    DELETE_AND_CLEAR(mTexture);
 }
 
 // The members, under EA's names.
@@ -432,9 +432,10 @@ cFxSystem::~cFxSystem()
 void cFxSystem::LoadEmitters()
 {
     for (int i = 0; i < mNumEmitters; ++i) {
-        mEmitters[i].mEmitter = cParticleEmitter::Find(mEmitters[i].mName);
-        if (mEmitters[i].mEmitter)
-            mEmitters[i].mEmitter->LoadTexture();
+        cParticleEmitter* emitter = cParticleEmitter::Find(mEmitters[i].mName);
+        mEmitters[i].mEmitter = emitter;
+        if (emitter)
+            emitter->LoadTexture();
     }
 }
 
@@ -748,7 +749,7 @@ void cParticleManager::ReleaseSystems()
 }
 
 // Takes the number and goes on to the next one, round the list.
-float cParticleEmitter::GetRandom(int* index)
+inline float cParticleEmitter::GetRandom(int* index)
 {
     return lbl_806E10E4[(*index)++ & (NUM_RANDOMS - 1)];
 }

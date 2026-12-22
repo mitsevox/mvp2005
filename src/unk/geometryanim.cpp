@@ -48,7 +48,7 @@ void cGeometryAnims::Load(const char* text, unsigned int length, cGeometryAnimRe
     const char* cursor = text;
     const char* heading = 0;
     ReadDelimitedToken(&cursor, &heading, &remaining, '\n');
-    ReadDelimitedIntInRange(&cursor, &remaining, count, 0, 20, '\n');
+    ReadDelimitedIntInRange(&cursor, &remaining, count, 0, MAX_GEOMETRY_ANIMS, '\n');
     for (int i = 0; i < *count; ++i) {
         cGeometryAnimRecord* record = &records[i];
         const char* token;
@@ -73,7 +73,8 @@ void cGeometryAnims::Load(const char* text, unsigned int length, cGeometryAnimRe
             record->mEnd = seONCE;
             break;
         }
-        ReadDelimitedIntInRange(&cursor, &remaining, &record->mNumPoints, 0, 20, ',');
+        ReadDelimitedIntInRange(&cursor, &remaining, &record->mNumPoints, 0,
+                                cGeometryAnimRecord::MAX_POINTS, ',');
         for (int j = 0; j < record->mNumPoints; ++j) {
             ReadDelimitedFloat(&cursor, &remaining, &record->mPoints[j].x, ',');
             ReadDelimitedFloat(&cursor, &remaining, &record->mPoints[j].y, ',');
@@ -177,6 +178,7 @@ void cGeometryAnims::Show(cGeometryAnimRecord* record, float time, int atEnd)
         step = 2;
     } else {
         point = numLegs - leg % numLegs;
+        // This is never so: leg % numLegs is less than numLegs.
         if (point == 0)
             point = 1;
         from = &record->mPoints[point];
@@ -268,7 +270,7 @@ void cGeometryAnims::CopyTrack(int track)
 void cGeometryAnims::ApplyTrack(int track)
 {
     cPoseTrack* state = &mTracks[track];
-    const int* in = (const int*)state->mTo;
+    const cStadiumAnimsHeader* in = (const cStadiumAnimsHeader*)state->mTo;
     for (int i = 0; i < MAX_STARTED_ANIMS; ++i) {
         mShown[i].mRecord = 0;
         mShown[i].mStartTime = 0.0f;
@@ -276,7 +278,7 @@ void cGeometryAnims::ApplyTrack(int track)
     }
     if (in) {
         const cStartedGeometryAnim* started = (const cStartedGeometryAnim*)(in + 1);
-        for (int i = 0; i < *in; ++i)
+        for (int i = 0; i < in->mCount; ++i)
             mShown[i] = started[i];
     }
 }
@@ -354,7 +356,8 @@ bool cGeometryAnims::IsPlaying(int event, float time, int* found)
 }
 
 // Starts every animation with this event. One that was started before starts again, and a new one takes
-// the first free place.
+// the first place that was never used: an animation keeps its place when it is over. When all the places
+// are taken slot stays -1, and this writes in front of the list.
 void cGeometryAnims::Start(int event)
 {
     for (int i = 0; i < mNumRecords; ++i) {

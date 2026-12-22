@@ -10,6 +10,9 @@
 #include <math.h>
 #include <string.h>
 
+// The smaller of two values.
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+
 // The name of the clients made here, "TextureAnim".
 extern const char* lbl_8061FF88;
 // The words for eStadiumAnimEvent, in its order.
@@ -18,6 +21,12 @@ extern const char* lbl_8061FF8C[];
 extern "C" void fn_802BA96C(ResourcePoller* poller, int event, cTextureAnimRecord* record, float time,
                             cTextureAnims* anims);
 extern ResourcePoller* lbl_8061EAE4;
+
+// From inches a second, the unit of the wind, to miles an hour.
+static const float kMph = 17.6f;
+// The wind in miles an hour over this is how many times a second the sky goes round. What the number
+// measures is not known.
+static const float kSkyWindScale = 4600.0f;
 
 // Nothing is started yet.
 cTextureAnims::cTextureAnims(cTPScene* scene) : cAnimClient(13, scene), mRecords(0), mNumRecords(0)
@@ -49,35 +58,36 @@ void cTextureAnims::Load(const char* text, unsigned int length, cTextureAnimReco
     for (int i = 0; i < 7; ++i)
         ReadDelimitedToken(&cursor, &heading, &remaining, ',');
     ReadDelimitedToken(&cursor, &heading, &remaining, '\n');
-    ReadDelimitedIntInRange(&cursor, &remaining, count, 0, 80, '\n');
+    ReadDelimitedIntInRange(&cursor, &remaining, count, 0, MAX_TEXTURE_ANIMS, '\n');
     for (int i = 0; i < *count; ++i) {
+        cTextureAnimRecord* record = &records[i];
         const char* token;
         int slides;
         ReadDelimitedToken(&cursor, &token, &remaining, ',');
-        strcpy(records[i].mName, token);
+        strcpy(record->mName, token);
         ReadDelimitedIntInRange(&cursor, &remaining, &slides, 0, 1, ',');
-        records[i].mSlides = slides;
+        record->mSlides = slides;
         ReadDelimitedToken(&cursor, &token, &remaining, ',');
-        records[i].mEvent = FindStadiumAnimEvent(token);
-        ReadDelimitedIntInRange(&cursor, &remaining, &records[i].mColumns, 0, 1000000, ',');
-        if (records[i].mColumns == 0)
-            records[i].mColumns = 1;
-        ReadDelimitedIntInRange(&cursor, &remaining, &records[i].mRows, 0, 1000000, ',');
-        if (records[i].mRows == 0)
-            records[i].mRows = 1;
-        ReadDelimitedFloat(&cursor, &remaining, &records[i].mSpeedU, ',');
-        ReadDelimitedFloat(&cursor, &remaining, &records[i].mSpeedV, ',');
+        record->mEvent = FindStadiumAnimEvent(token);
+        ReadDelimitedIntInRange(&cursor, &remaining, &record->mColumns, 0, 1000000, ',');
+        if (record->mColumns == 0)
+            record->mColumns = 1;
+        ReadDelimitedIntInRange(&cursor, &remaining, &record->mRows, 0, 1000000, ',');
+        if (record->mRows == 0)
+            record->mRows = 1;
+        ReadDelimitedFloat(&cursor, &remaining, &record->mSpeedU, ',');
+        ReadDelimitedFloat(&cursor, &remaining, &record->mSpeedV, ',');
         ReadDelimitedToken(&cursor, &token, &remaining, '\n');
         switch (token[0]) {
         case 'l':
-            records[i].mEnd = seLOOP;
+            record->mEnd = seLOOP;
             break;
         case 'p':
-            records[i].mEnd = sePINGPONG;
+            record->mEnd = sePINGPONG;
             break;
         case 'o':
         default:
-            records[i].mEnd = seONCE;
+            record->mEnd = seONCE;
             break;
         }
     }
@@ -174,8 +184,8 @@ void cTextureAnims::Update()
             if (gAnimateTextures) {
                 COORD3 speed;
                 speed = ((cTPScene*)mOwner)->mStadium->GetWind();
-                speed.x *= -1.2351778e-05f;
-                speed.z *= -1.2351778e-05f;
+                speed.x /= -(kMph * kSkyWindScale);
+                speed.z /= -(kMph * kSkyWindScale);
                 Show(record, time, &speed);
             }
             break;
@@ -250,16 +260,14 @@ void cTextureAnims::CopyTrack(int track)
 void cTextureAnims::ApplyTrack(int track)
 {
     cPoseTrack* state = &mTracks[track];
-    const unsigned int* in = state->mTo;
+    const cStadiumAnimsHeader* in = (const cStadiumAnimsHeader*)state->mTo;
     for (int i = 0; i < MAX_STARTED_ANIMS; ++i) {
         mShown[i].mRecord = 0;
         mShown[i].mStartTime = 0.0f;
         mShown[i].mIsOver = 1;
     }
     if (in) {
-        int count = *in;
-        if (count > MAX_STARTED_ANIMS)
-            count = MAX_STARTED_ANIMS;
+        int count = MIN(in->mCount, MAX_STARTED_ANIMS);
         const cStartedTextureAnim* started = (const cStartedTextureAnim*)(in + 1);
         for (int i = 0; i < count; ++i)
             mShown[i] = started[i];
