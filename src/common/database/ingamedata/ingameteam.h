@@ -9,6 +9,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/picklist.h"
+#include "common/database/playerlists.h"
 #include "common/database/standings.h"
 
 #include <stdlib.h>
@@ -88,14 +89,20 @@ enum RestMode {
 
 // Columns of a player's ratings that game code uses by name.
 enum PlayerRating {
+    PLAYER_BIRTH_DAY = 1,  // a day number
     PLAYER_POSITION = 5,
     PLAYER_SECOND_POSITION = 6,
+    PLAYER_IS_LEGEND = 7,
     PLAYER_BATS = 8,    // a PlayerHand
     PLAYER_THROWS = 9,  // the same
+    PLAYER_IS_HIDDEN = 11,  // a legend who is still locked, or a created player not made yet
     PLAYER_FIELDING_1 = 14,
     PLAYER_FIELDING_2 = 15,
     PLAYER_FIELDING_3 = 16,
     PLAYER_DURABILITY = 18,
+    PLAYER_POTENTIAL = 22,
+    PLAYER_SALARY = 24,  // a code, see fn_800799D0
+    PLAYER_CONTRACT_YEARS = 25,
     PLAYER_FATIGUE = 28,  // in sixteenths of a point
     PLAYER_FRESHNESS = 29,
     PLAYER_INJURY = 30,
@@ -106,6 +113,11 @@ enum PlayerRating {
 enum PlayerText {
     PLAYER_FIRST_NAME = 0,
     PLAYER_LAST_NAME = 1
+};
+
+// Column of a player's row that game code reads as a float.
+enum {
+    PLAYER_BIRTH_YEAR = 3
 };
 
 // The injury code of a player who is not hurt but suspended.
@@ -219,7 +231,9 @@ enum PitchingStat {
 };
 
 enum PitchingAverage {
+    PITCHING_INNINGS_PITCHED = 0,
     PITCHING_EARNED_RUN_AVERAGE = 1,
+    PITCHING_WIN_PERCENTAGE = 2,
     PITCHING_WALKS_HITS_PER_INNING = 3,
     PITCHING_WALKS_PER_NINE = 5,
     PITCHING_STRIKEOUTS_PER_NINE = 6,
@@ -816,11 +830,6 @@ public:
 extern "C" {
 // The game's own random numbers, from 0 to 1.
 float fn_8056FFB0();
-
-// The set of teams that make up a level of play.
-unsigned int fn_80539A84(int level);
-// Whether the player has enough plate appearances to rank by average.
-int fn_80538DD8(int playerID, int level);
 }
 
 // The chance in percent that a player sits out, by his freshness in tens and the club's rest days
@@ -830,11 +839,11 @@ extern int lbl_80619780[10][5];
 // Limits a ranking to the players it accepts; without one every player counts.
 typedef int (*PlayerFilter)(int playerID, int level);
 
-// Each sorts the leading players of the teams into list by one statistic, highest first. values is
-// work space with room for every player.
+// Each sorts the leading players of the teams into list by one statistic; descending puts the highest
+// first. values is work space with room for every player.
 inline void SortByBattingSplit(cDatabaseTableManager* database, cPickList<int>& list, float* values,
                                const int* teams, int teamCount, int field, int level,
-                               PlayerFilter filter)
+                               PlayerFilter filter, int descending)
 {
     list.Clear();
     int count = 0;
@@ -848,12 +857,12 @@ inline void SortByBattingSplit(cDatabaseTableManager* database, cPickList<int>& 
             }
         }
     }
-    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+    SortByValue(&list, values, descending, NUM_LEADERS);
 }
 
 inline void SortByBattingAverage(cDatabaseTableManager* database, cPickList<int>& list,
                                  float* values, const int* teams, int teamCount, int field,
-                                 int level, PlayerFilter filter)
+                                 int level, PlayerFilter filter, int descending)
 {
     list.Clear();
     int count = 0;
@@ -867,12 +876,12 @@ inline void SortByBattingAverage(cDatabaseTableManager* database, cPickList<int>
             }
         }
     }
-    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+    SortByValue(&list, values, descending, NUM_LEADERS);
 }
 
 inline void SortByBattingTotal(cDatabaseTableManager* database, cPickList<int>& list, float* values,
                                const int* teams, int teamCount, int field, int level,
-                               PlayerFilter filter)
+                               PlayerFilter filter, int descending)
 {
     list.Clear();
     int count = 0;
@@ -886,12 +895,12 @@ inline void SortByBattingTotal(cDatabaseTableManager* database, cPickList<int>& 
             }
         }
     }
-    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+    SortByValue(&list, values, descending, NUM_LEADERS);
 }
 
 inline void SortByPitchingTotal(cDatabaseTableManager* database, cPickList<int>& list,
                                 float* values, const int* teams, int teamCount, int field,
-                                int level, PlayerFilter filter)
+                                int level, PlayerFilter filter, int descending)
 {
     list.Clear();
     int count = 0;
@@ -905,12 +914,12 @@ inline void SortByPitchingTotal(cDatabaseTableManager* database, cPickList<int>&
             }
         }
     }
-    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+    SortByValue(&list, values, descending, NUM_LEADERS);
 }
 
 inline void SortByPitchingSplit(cDatabaseTableManager* database, cPickList<int>& list,
                                 float* values, const int* teams, int teamCount, int field,
-                                int level, PlayerFilter filter)
+                                int level, PlayerFilter filter, int descending)
 {
     list.Clear();
     int count = 0;
@@ -924,7 +933,26 @@ inline void SortByPitchingSplit(cDatabaseTableManager* database, cPickList<int>&
             }
         }
     }
-    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+    SortByValue(&list, values, descending, NUM_LEADERS);
+}
+
+inline void SortByPitchingAverage(cDatabaseTableManager* database, cPickList<int>& list,
+                                  float* values, const int* teams, int teamCount, int field,
+                                  int level, PlayerFilter filter, int descending)
+{
+    list.Clear();
+    int count = 0;
+    for (int team = 0; team < teamCount; ++team) {
+        int players = database->GetIndexedRowWordCount(teams[team]);
+        for (int i = 0; i < players; ++i) {
+            int playerID = fn_8007F24C(database, teams[team], i);
+            if (!filter || filter(playerID, level)) {
+                list.Append(playerID);
+                values[count++] = fn_800748D4(database, field, playerID, level);
+            }
+        }
+    }
+    SortByValue(&list, values, descending, NUM_LEADERS);
 }
 
 #endif
