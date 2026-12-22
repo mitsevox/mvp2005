@@ -235,5 +235,6 @@ int cFEPSTeamSelect::GetHands(int lineup) {
 
 // Shows the ratings of the club.
 void cFEPSTeamSelect::ShowRatings() {
-    ShowTeamRatings(mRatingsGroup, &mRatings, mLogo->GetTeam(), 1);
+    int team = mLogo->GetTeam();
+    ShowTeamRatings(mRatingsGroup, &mRatings, team, 1);
 }

@@ -10,11 +10,10 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/feunksmartoptions.h"
+#include "common/frontend/screens/feunpluggedctrl.h"
 
 int CheckControllerAvailable(int slot, int checkMode);
 
-// Whether the screen about an unplugged controller looks at every controller.
-extern "C" void fn_801389A4(cFEScreen* screen, bool playersOnly);
 // Whether a controller can shake.
 extern "C" int fn_802D7D64(int pad);
 
@@ -328,7 +327,7 @@ void cFESmartOptions::UpdateRumbleRows() {
 void cFESmartOptions::SetPlayersOnly(bool playersOnly) {
     cFEScreen* unplugged = cFEManager::Get()->FindScreen("UNPLUGGEDCTRL");
     if (unplugged)
-        fn_801389A4(unplugged, playersOnly);
+        cFEUnpluggedCtrl::SetWatching(unplugged, playersOnly);
     mPlayersOnly = playersOnly;
     if (playersOnly) {
         cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;

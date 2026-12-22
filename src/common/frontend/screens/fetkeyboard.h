@@ -85,12 +85,12 @@ private:
     int mUnk3B4;                         // not used
     bool mHasPausedMovie; // 0x3B8 the movie behind the menus is stopped until the end
     bool mIsUpper;        // 0x3BC the keys give capital letters
-    int mAllowed;        // 0x3C0
+    int mAllowed;         // 0x3C0
     bool mMayBeEmpty;     // 0x3C4
-    int mWidthKind;      // 0x3C8 which limit IsTextTooWide checks, or 0
-    cFEElement* mCursor; // 0x3CC
-    int mCursorPosition; // 0x3D0
-    int mBlinkFrame;     // 0x3D4
+    int mWidthKind;       // 0x3C8 which limit IsTextTooWide checks, or 0
+    cFEElement* mCursor;  // 0x3CC
+    int mCursorPosition;  // 0x3D0
+    int mBlinkFrame;      // 0x3D4
     bool mWasOff;         // 0x3D8 what the front end manager had in mUnkC0, turned round
     bool mIsNew;          // 0x3DC the start button has yet to be let go
     bool mCapitalFirst;   // 0x3E0 the next letter ends the capitals

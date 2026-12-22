@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFETKeyboard;
 class cFETextList;
 
 // Makes a new player or changes one: the name, the looks, the skills, the pitches and the zones a
@@ -55,7 +56,7 @@ public:
     static bool MayNotLeave() { return false; }
 
 private:
-    cFEScreen* mKeyboard;
+    cFETKeyboard* mKeyboard;
     char mPad138[0x4cc]; // Not read yet.
     cFESpinGroup* mAttribSpin;
     char mPad608[0x10]; // Not read yet.

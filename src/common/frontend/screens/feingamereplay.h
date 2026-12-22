@@ -11,6 +11,12 @@ class cFETextButton;
 class cFETextList;
 class cSceneReplay;
 
+// Whether a replay is shown.
+extern int gReplayActive;
+inline void SetReplayActive(int isActive) {
+    gReplayActive = isActive;
+}
+
 // The replay itself (cSceneReplay) reads the controller and tells the screen what to show. The
 // preview of a ballpark uses the same screen to fly around.
 class cFEIngameReplay : public cFEMenuScreen {
@@ -49,11 +55,15 @@ public:
 
     enum { NUM_CAMERAS = 14 };
 
+    // Lights one of the pictures while its button is held.
+    void PressButton(int button, bool isPressed);
+    // Shows the play picture or the pause picture.
+    void ShowPlaying(bool isPaused);
+    // Places the marker on the bar: 0 is the start of the replay and 1 its end.
+    void SetTime(float time);
+
 private:
     void ShowCamera();
-    void PressButton(int button, bool isPressed);
-    void ShowPlaying(bool isPaused);
-    void SetTime(float time);
     void ShowControls(bool isShown);
     static void OnQuitAnswer(int choice, cFEMenuScreen* owner);
 

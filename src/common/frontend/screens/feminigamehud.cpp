@@ -6,6 +6,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/screens/feunpluggedctrl.h"
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
 #include "unk/soundbank.h"
@@ -16,8 +17,6 @@
 // Tells the object that draws the overlays that its screen has come up, or has gone.
 extern "C" void fn_800AB618(cOverlayManager* screens);
 extern "C" void fn_800AB6B8(cOverlayManager* screens);
-// Has the "controller unplugged" screen watch only the controllers that play, or all.
-extern "C" void fn_801389A4(cFEScreen* screen, bool playersOnly);
 
 // No message yet.
 cFEMiniGameHud::cFEMiniGameHud(const char* name, bool visible, bool enabled, int x, int y,
@@ -132,7 +131,7 @@ void cFEMiniGameHud::OnRoundPassed() {
     mMessageEnd = cFEManager::sFrameCount + MESSAGE_FRAMES;
     gGameLoop->mPaused = true;
     fn_802D7ADC();
-    fn_801389A4(cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"), false);
+    cFEUnpluggedCtrl::SetWatching(cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"), false);
 }
 
 // The game ends here. The sound depends on which sounds are loaded.
@@ -145,7 +144,7 @@ void cFEMiniGameHud::OnGameOver() {
     mMessageEnd = cFEManager::sFrameCount + MESSAGE_FRAMES;
     gGameLoop->mPaused = true;
     fn_802D7ADC();
-    fn_801389A4(cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"), false);
+    cFEUnpluggedCtrl::SetWatching(cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"), false);
 }
 
 // Hands over to the summary of the round.

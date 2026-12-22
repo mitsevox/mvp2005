@@ -61,6 +61,7 @@
 #include "common/frontend/screens/feigrosteropt.cpp"
 #include "common/frontend/screens/feigrosterbopt.cpp"
 #include "common/frontend/screens/feigrosterpopt.cpp"
+#include "common/frontend/screens/feigminisettings.cpp"
 #include "common/frontend/screens/fereplayenter.cpp"
 #include "common/frontend/screens/fereplayexit.cpp"
 #include "common/frontend/feingame.cpp"

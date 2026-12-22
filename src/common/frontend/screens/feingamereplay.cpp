@@ -12,12 +12,10 @@
 #include "common/frontend/screens/fecontrollermenu.h"
 #include "gc/exception/gameloop.h"
 
-extern int gReplayActive;
-
 // The parts are found when the screen comes up.
 cFEIngameReplay::cFEIngameReplay(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
-    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mBarWidth(0.0f),
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mBarWidth(1.0f),
       mBarRight(0), mIsPreview(0), mFrames(0), mUnk154(0), mShowButton(0), mBar(0), mReplay(0),
       mMoveButtons(0), mControls(0) {
     mButtons[BUTTON_PAUSE] = 0;
@@ -211,7 +209,9 @@ bool cFEIngameReplay::Unk248(int value) {
 
 // The pointer does nothing once the replay is being left.
 bool cFEIngameReplay::CheckPointer(cFEScreen* screen) {
-    return !mIsLeaving && cFEMenuScreen::CheckPointer(screen);
+    if (mIsLeaving)
+        return false;
+    return cFEMenuScreen::CheckPointer(screen);
 }
 
 // Shows a button pressed, or let go.
@@ -246,7 +246,7 @@ void cFEIngameReplay::ShowControls(bool isShown) {
 
 // The answer to whether to leave the preview: 1 is yes.
 void cFEIngameReplay::OnQuitAnswer(int choice, cFEMenuScreen* owner) {
-    gReplayActive = 1;
+    SetReplayActive(1);
     if (choice == 1) {
         cFEScreenName name;
         name = "FORCEQUIT";

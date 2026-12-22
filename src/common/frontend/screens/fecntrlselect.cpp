@@ -16,7 +16,17 @@ cFECntrlSelect::cFECntrlSelect(const char* name, bool visible, bool enabled, int
                                int width, int height, int layer)
     : cFEControllerSelect(name, visible, enabled, x, y, width, height, layer), mUnk13C(0),
       mUnk140(0), mRightX(0), mRightY(0), mLeftX(0), mLeftY(0), mRightLabelX(0), mRightLabelY(0),
-      mLeftLabelX(0), mLeftLabelY(0) {}
+      mLeftLabelX(0), mLeftLabelY(0) {
+    for (int i = 0; i < 4; ++i) {
+        mControllers[i].mIsPluggedIn = 0;
+        mControllers[i].mIsLocked = 0;
+        mControllers[i].mSide = -1;
+        mControllers[i].mX = 0;
+        mControllers[i].mY = 0;
+        mControllers[i].mLabelX = 0;
+        mControllers[i].mLabelY = 0;
+    }
+}
 
 // Opens or closes a side and shows or hides its picture.
 void cFECntrlSelect::ShowSide(int side, bool isOpen) {
@@ -32,7 +42,7 @@ void cFECntrlSelect::LockSide(int side, int isLocked) {
     for (int i = 0; i < 4; ++i) {
         if (mControllers[i].mSide == side) {
             mControllers[i].mIsLocked = isLocked;
-            break;
+            return;
         }
     }
 }

@@ -14,17 +14,7 @@
 #include "common/database/databaselocale.h"
 #include "unk/audio.h"
 #include "unk/unk_8016FF40.h"
-
-// Plays the sounds as loud as the settings say, and the songs they allow.
-static inline void UseSoundSettings(cGameSettings* settings, FrontendAudio* audio) {
-    const cVolumeSettings* volumes = &settings->mVolumes;
-    audio->SetGroupVolume(0, volumes->GetVolume(0) / 255.0f, true);
-    audio->SetGroupVolume(3, volumes->GetVolume(3) / 255.0f, true);
-    audio->SetGroupVolume(1, volumes->GetVolume(1) / 255.0f, true);
-    audio->SetGroupVolume(4, volumes->GetVolume(4) / 255.0f, true);
-    audio->SetGroupVolume(2, volumes->GetVolume(2) / 255.0f, true);
-    audio->SetSongs(settings->mSongs);
-}
+#include "unk/volumes.h"
 
 // Takes over what is to be done and starts the driver.
 cFESaveSys::cFESaveSys(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -107,7 +97,24 @@ void cFESaveSys::Update() {
                 ReadData();
                 Proceed();
                 if (mSections & SECTION_OPTIONS) {
-                    UseSoundSettings(lbl_8061930C->GetSavedGameOptions(), FrontendAudio::Get());
+                    cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+                    FrontendAudio* audio = FrontendAudio::Get();
+                    audio->SetGroupVolume(
+                        VOLUME_GROUP_COMMENTARY,
+                        settings->mVolumes.GetVolume(VOLUME_GROUP_COMMENTARY) / 255.0f, true);
+                    audio->SetGroupVolume(VOLUME_GROUP_MUSIC,
+                                          settings->mVolumes.GetVolume(VOLUME_GROUP_MUSIC) / 255.0f,
+                                          true);
+                    audio->SetGroupVolume(
+                        VOLUME_GROUP_SOUNDS,
+                        settings->mVolumes.GetVolume(VOLUME_GROUP_SOUNDS) / 255.0f, true);
+                    audio->SetGroupVolume(
+                        VOLUME_GROUP_FRONTEND,
+                        settings->mVolumes.GetVolume(VOLUME_GROUP_FRONTEND) / 255.0f, true);
+                    audio->SetGroupVolume(VOLUME_GROUP_CROWD,
+                                          settings->mVolumes.GetVolume(VOLUME_GROUP_CROWD) / 255.0f,
+                                          true);
+                    audio->SetSongs(settings->mSongs);
                     SetOptionsKept(1);
                 }
             } else {
@@ -115,7 +122,22 @@ void cFESaveSys::Update() {
                     cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
                     FrontendAudio* audio = FrontendAudio::Get();
                     settings->Reset(1);
-                    UseSoundSettings(settings, audio);
+                    audio->SetGroupVolume(
+                        VOLUME_GROUP_COMMENTARY,
+                        settings->mVolumes.GetVolume(VOLUME_GROUP_COMMENTARY) / 255.0f, true);
+                    audio->SetGroupVolume(VOLUME_GROUP_MUSIC,
+                                          settings->mVolumes.GetVolume(VOLUME_GROUP_MUSIC) / 255.0f,
+                                          true);
+                    audio->SetGroupVolume(
+                        VOLUME_GROUP_SOUNDS,
+                        settings->mVolumes.GetVolume(VOLUME_GROUP_SOUNDS) / 255.0f, true);
+                    audio->SetGroupVolume(
+                        VOLUME_GROUP_FRONTEND,
+                        settings->mVolumes.GetVolume(VOLUME_GROUP_FRONTEND) / 255.0f, true);
+                    audio->SetGroupVolume(VOLUME_GROUP_CROWD,
+                                          settings->mVolumes.GetVolume(VOLUME_GROUP_CROWD) / 255.0f,
+                                          true);
+                    audio->SetSongs(settings->mSongs);
                 }
                 if ((mSections & SECTION_PROFILE) && mAction == ACTION_SAVE) {
                     cDatabaseTableManager* database = lbl_8061930C;
@@ -361,8 +383,7 @@ void cFESaveSys::StopTyping() {
 // data to expect.
 void cFESaveSys::SetUpDriver() {
     if ((mAction == ACTION_SAVE && mSections == SECTION_PROFILE) || mAction == 5 || mAction == 4) {
-        const unsigned short* profile =
-            (const unsigned short*)cFESettings::Get()->mData.mUnk4E0;
+        const unsigned short* profile = (const unsigned short*)cFESettings::Get()->mData.mUnk4E0;
         mDriver->SetInputText(profile);
     } else {
         cFESettings::Get()->mData.mUnk4E0 = 0;

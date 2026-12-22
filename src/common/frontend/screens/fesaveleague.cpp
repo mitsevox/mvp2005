@@ -186,8 +186,7 @@ void cFESaveLeague::AskToQuit() {
         textId = 20410;
     else if (cFESettings::Get()->IsOwner())
         textId = 22336;
-    mPopup->Set(this, OnQuit, cFEPopup::MayAlwaysStay, textId, 2, -1, 1, 1001, 1000, 0, 0, 0,
-                false);
+    mPopup->Set(this, OnQuit, cFEPopup::IgnoreBack, textId, 2, -1, 1, 1001, 1000, 0, 0, 0, false);
     mPopup->Open();
 }
 
@@ -209,8 +208,7 @@ void cFESaveLeague::OnQuit(int choice, cFEMenuScreen* owner) {
 // Asks whether to end the owner's career.
 void cFESaveLeague::AskToRetire() {
     mPopup->Unk2A0(1);
-    mPopup->Set(this, OnRetire, cFEPopup::MayAlwaysStay, 23700, 2, -1, 1, 1001, 1000, 0, 0, 0,
-                false);
+    mPopup->Set(this, OnRetire, cFEPopup::IgnoreBack, 23700, 2, -1, 1, 1001, 1000, 0, 0, 0, false);
     mPopup->Open();
 }
 

@@ -18,8 +18,8 @@ struct cKeyPair {
     char mShifted;
 };
 static const cKeyPair sKeyPairs[] = {
-    {'`', '~'}, {'1', '!'}, {'2', '@'}, {'3', '#'}, {'4', '$'}, {'5', '%'}, {'6', '^'},
-    {'7', '&'}, {'8', '*'}, {'9', '('}, {'0', ')'}, {'-', '_'}, {'=', '+'}, {'[', '{'},
+    {'`', '~'}, {'1', '!'}, {'2', '@'}, {'3', '#'},   {'4', '$'}, {'5', '%'}, {'6', '^'},
+    {'7', '&'}, {'8', '*'}, {'9', '('}, {'0', ')'},   {'-', '_'}, {'=', '+'}, {'[', '{'},
     {']', '}'}, {'|', '|'}, {';', ':'}, {'\'', '\"'}, {',', '<'}, {'.', '>'}, {'/', '?'},
 };
 
@@ -27,12 +27,13 @@ static const cKeyPair sKeyPairs[] = {
 cFETKeyboard::cFETKeyboard(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)
     : cFEOverlay(name, visible, enabled, x, y, width, height, layer), mText(0), mKeyboard(0),
-      mMaxLength(MAX_LENGTH), mUnk3B4(0), mHasPausedMovie(false), mIsUpper(false), mAllowed(ALLOW_LETTERS),
-      mMayBeEmpty(true), mWidthKind(0), mCursorPosition(0), mBlinkFrame(0), mWasOff(false), mIsNew(false) {}
+      mMaxLength(MAX_LENGTH), mUnk3B4(0), mHasPausedMovie(false), mIsUpper(false),
+      mAllowed(ALLOW_LETTERS), mMayBeEmpty(true), mWidthKind(0), mCursorPosition(0), mBlinkFrame(0),
+      mWasOff(false), mIsNew(false) {}
 
 // Finds the parts of the layout. The keyboard stays hidden until a screen opens it.
 void cFETKeyboard::Init() {
-    cFEMenuScreen::Init();
+    cFEOverlay::Init();
     mKeyboard = Get("KEYBOARD", true)->AsGridGroup();
     mText = Get("ENTEREDTEXT", true)->AsText();
     mText->SetBreaksWords(true);
@@ -430,7 +431,8 @@ void cFETKeyboard::PlaceCursor() {
         USTR_frombytes(space, (const unsigned char*)" ");
         USTR_frombytes(tilde, (const unsigned char*)"~");
         for (;;) {
-            int end = MeasureLine(text + start, mText->mWidth, font, space[0], tilde[0], true) + start;
+            int end =
+                MeasureLine(text + start, mText->mWidth, font, space[0], tilde[0], true) + start;
             if (end < mCursorPosition)
                 start = end;
             else

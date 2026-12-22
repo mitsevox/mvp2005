@@ -8,18 +8,11 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/screens/fetkeyboard.h"
 #include "common/frontend/feutil.h"
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
-
-// How many letters the keyboard takes.
-extern "C" void fn_8013D164(cFEScreen* keyboard, int maxLength);
-
-// Opens the keyboard on the screen with a text in it, and says what to call when it is closed.
-extern "C" void fn_8013D4CC(cFEScreen* keyboard, void (*onDone)(const unsigned short*, int),
-                            void (*onCancel)(int, int), const unsigned short* text, int maxLength,
-                            int, int, int);
 
 // Starts with nothing looked up or chosen.
 cFEUserProfEdit::cFEUserProfEdit(const char* name, bool visible, bool enabled, int x, int y,
@@ -48,7 +41,7 @@ void cFEUserProfEdit::OnEnter() {
     mNavBar->AddBack(1);
     if (cFESettings::Get()->mStamp != FE_STAMP_EDIT)
         mNavBar->Add(0, 16, 0);
-    fn_8013D164(mKeyboard, 8);
+    mKeyboard->SetMaxLength(8);
     Unk804E8780();
 }
 
@@ -72,7 +65,7 @@ void cFEUserProfEdit::Unk804E8B40() {}
 
 // The keyboard was closed with a name: takes it in capitals, if it is not empty and no other
 // profile has it.
-void cFEUserProfEdit::OnNameEntered(const unsigned short* text, int unused) {
+void cFEUserProfEdit::OnNameEntered(const unsigned short* text) {
     unsigned short name[100];
     cFEUserProfEdit* screen = (cFEUserProfEdit*)cFEManager::Get()->FindScreen("USERPROFEDIT");
     USTR_strcpy(name, text);
@@ -83,8 +76,8 @@ void cFEUserProfEdit::OnNameEntered(const unsigned short* text, int unused) {
         screen->SetProfileName(name);
 }
 
-// The popup was closed: gives the controller back to the screen.
-void cFEUserProfEdit::OnPopupClosed(int choice, int popup) {
+// The keyboard was closed without a name: gives the controller back to the screen.
+void cFEUserProfEdit::OnTypingCancelled() {
     cFEScreen* screen = cFEManager::Get()->FindScreen("USERPROFEDIT");
     screen->SetEnabled(true);
     screen->SetVisible(true);
@@ -228,8 +221,8 @@ void cFEUserProfEdit::OnNavBar(int command, int pad) {
     case 0:
         if (!mCell->GetRow()) {
             SetEnabled(false);
-            fn_8013D4CC(mKeyboard, OnNameEntered, OnPopupClosed, mConsoleName->GetText(), 8, 3, 1,
-                        0);
+            mKeyboard->AskFor(OnNameEntered, OnTypingCancelled, mConsoleName->GetText(), 8,
+                              cFETKeyboard::ALLOW_LETTERS | cFETKeyboard::ALLOW_DIGITS, true, 0);
         } else if (mCell->GetRow() == 3) {
             mUnk160 = pad;
             if (!Unk804E8A30(mConsoleName->GetText()))

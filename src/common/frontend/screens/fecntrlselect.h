@@ -29,9 +29,6 @@ private:
     void SetSide(int pad, int side) { mControllers[pad].mSide = side; }
 
     struct cFEController {
-        cFEController()
-            : mIsPluggedIn(0), mIsLocked(0), mSide(-1), mX(0), mY(0), mLabelX(0), mLabelY(0) {}
-
         int mIsPluggedIn;
         int mIsLocked;
         int mSide; // -1 for neither
