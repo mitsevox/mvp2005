@@ -3188,7 +3188,7 @@ void cFielderAIPrivate::StartLivePlay4()
 void cFielderAIPrivate::AssignBaseCovers(int option)
 {
     if (!mLivePlay->mScene->IsGameCannon()) {
-        for (eBase base = kBaseFirst; base <= kBaseHome; ++base)
+        for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base)
             fn_801EDEF4(this, base, option);
     }
 }
@@ -3221,7 +3221,7 @@ void cFielderAIPrivate::Unk801F7EA4()
 // The ground distance from the ball to home plate, squared, in inches.
 float cFielderAIPrivate::GetBallDistanceFromHome()
 {
-    return FlatDistanceSquared(Flatten(mLivePlay->mBall->mPosition), kBasePositions[kBaseHome]);
+    return FlatDistanceSquared(Flatten(mLivePlay->mBall->mPosition), kBasePositions[BASE_HOME]);
 }
 
 // Tells each fielder's runner watch that a runner is gone.

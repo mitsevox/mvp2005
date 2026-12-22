@@ -9,10 +9,10 @@
 #include "common/ai/runner/runattrib.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireai.h"
-#include "common/animation/animclientpool.h"
 #include "common/animation/chooser.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptmanager.h"
+#include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
 
 #include <stdlib.h>
@@ -67,10 +67,10 @@ void cPracticeStartState::Update()
 {
     if (!mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive()) {
         if (fn_801A6DB8(mScene)->mSplitScreen) {
-            lbl_8061B8C0->GetScene(0)->GetLayer(cSceneBase::kMainLayer)->mVisible = 1;
-            lbl_8061B8C0->GetScene(0)->GetLayer(cSceneBase::kMainLayer)->SetViewport("hrdsplit1");
-            lbl_8061B8C0->GetScene(1)->GetLayer(cSceneBase::kMainLayer)->mVisible = 1;
-            lbl_8061B8C0->GetScene(1)->GetLayer(cSceneBase::kMainLayer)->SetViewport("hrdsplit2");
+            gFirstGameLoop->GetScene(0)->GetLayer(cSceneBase::kMainLayer)->mVisible = 1;
+            gFirstGameLoop->GetScene(0)->GetLayer(cSceneBase::kMainLayer)->SetViewport("hrdsplit1");
+            gFirstGameLoop->GetScene(1)->GetLayer(cSceneBase::kMainLayer)->mVisible = 1;
+            gFirstGameLoop->GetScene(1)->GetLayer(cSceneBase::kMainLayer)->SetViewport("hrdsplit2");
         }
         Select(kStatePracticeSetUpPlay);
     }

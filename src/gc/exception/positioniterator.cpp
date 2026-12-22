@@ -2,8 +2,6 @@
 #include "common/ai/scenes/scene.h"
 #include "gc/exception/positioniterator.h"
 
-extern "C" int fn_80081B60(cSceneRoster* game);
-
 // The positions each kind of scene fills.
 enum {
     LINEUP_FULL,
@@ -99,7 +97,7 @@ void cPositionIterator::Restart()
         lineup = LINEUP_PITCHER;
         break;
     }
-    int noHitter = fn_80081B60(mScene->mUnk6F8->mRoster) != 1;
+    int noHitter = mScene->mUnk6F8->mRoster->GetTeam(0)->UsesDesignatedHitter() != 1;
     mInScene = &sSceneMasks[lineup];
     mInLineup = &sLineupMasks[noHitter];
     mInSet = &sSetMasks[mSet];

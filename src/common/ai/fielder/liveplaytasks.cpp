@@ -148,7 +148,7 @@ void BaseFielderAssignments::Clear(int base)
 // Unassigns every base before the live-play AI rebuilds its assignments.
 void BaseFielderAssignments::Reset()
 {
-    for (eBase base = kBaseFirst; base <= kBaseHome; ++base)
+    for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base)
         mSlots[base] = -1;
 }
 
@@ -156,7 +156,7 @@ void BaseFielderAssignments::Reset()
 int BaseFielderAssignments::FindLastAssignedBase(int slot)
 {
     int last = -1;
-    for (eBase base = kBaseFirst; base <= kBaseHome; ++base) {
+    for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base) {
         if (mSlots[base] == slot)
             last = base;
     }

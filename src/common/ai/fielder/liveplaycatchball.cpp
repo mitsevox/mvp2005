@@ -92,7 +92,7 @@ bool cLivePlayAI::IsSceneOptionMode2()
 // Whether a user controls the team in the field.
 bool cLivePlayAI::IsUserFielding()
 {
-    SceneGameOptions* options = mScene->mUnk6F8->mGameOptions;
+    cGameSettings* options = mScene->mUnk6F8->mGameOptions;
     if (options->mMode == 3)
         return false;
     int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;

@@ -1,19 +1,10 @@
 #ifndef LIVEPLAYTASKS_H
 #define LIVEPLAYTASKS_H
 
+#include "common/database/ingamedata/ingamestate.h"
 #include "realcore/realmath.h"
 
 class cPlayer;
-
-// The bases in the order a runner reaches them.
-enum eBase { kBaseFirst, kBaseSecond, kBaseThird, kBaseHome };
-
-// The next base. A walk ends one past home plate.
-inline eBase& operator++(eBase& base)
-{
-    base = base <= kBaseHome ? (eBase)(base + 1) : base;
-    return base;
-}
 
 // One candidate for fielding a live ball. The name is ours.
 // In progress: the meanings of some result fields are unknown.

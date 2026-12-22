@@ -1,0 +1,85 @@
+// gameloop.h: cGameLoop, the loop the whole game runs in, and the clock it measures frames with.
+// Names are ours (evidence.tsv).
+#ifndef GAMELOOP_H
+#define GAMELOOP_H
+
+class cAssetManager;
+class cScene;
+struct TimelineChunk;
+
+// The loop's base: an interface with one call. In progress: nothing found so far makes that call
+// through a base pointer.
+class Unk80357A5C {
+public:
+    virtual void Slot1() = 0;
+};
+
+// Runs the game a sixtieth of a second at a time: reads the controllers, moves every scene
+// forward and draws a frame, until something sets the exit code. In progress: the per-frame
+// function is still in assembly.
+class cGameLoop : public Unk80357A5C {
+public:
+    cGameLoop();
+    virtual void Slot1() { Unk80149F6C(); }
+    virtual ~cGameLoop();
+
+    void Add(cScene* scene);
+    void Clear();
+    int Count() const;
+    void StartScenes();
+    void Init();
+    void UpdateInput();
+    void TickScene(cScene* scene, int owner, int* timeAdvanced, int* ticked);
+    void TickScripts(cScene* scene, int owner, int* timeAdvanced);
+    int Run();
+    void ResetFrameStatistics();
+    void RunFrame();
+    void Unk80149F6C();
+
+    // Returns the buffer for assembling the next packed timeline sample.
+    TimelineChunk* GetSampleScratch() const { return mSampleScratch; }
+
+    // The scene in a slot, 0 to 2; 0 when the slot is free or past the last one.
+    cScene* GetScene(unsigned int slot) const {
+        if (slot <= 2)
+            return mScenes[slot];
+        return 0;
+    }
+
+    // What Run will return: 0 while the game goes on.
+    int GetExitCode() const { return mExitCode; }
+    // Whether the scenes stand still, as they do behind a menu.
+    int IsPaused() const { return mPaused; }
+
+    cAssetManager* mAssetManager;  // 0x04
+    cScene* mScenes[3];            // 0x08 the scenes being run, owned; the first is the game's
+    char mPad14[0xC];              // 0x14 unknown: not read by matched code
+    int mExitCode;                 // 0x20 nonzero ends the loop; Run returns it
+    int mPaused;                   // 0x24 the scenes stand still, as they do behind a menu
+    int mSkipDrawing;              // 0x28 frames run but are not drawn
+    int mBlankFrames;              // 0x2C frames left that are not drawn, counted down by input
+    TimelineChunk* mSampleScratch; // 0x30 where a replay sample is put together
+    void* mSampleBuffer;           // 0x34 a second buffer of the same size
+};
+
+// The loop start-up creates, and the first loop constructed. They are the same object.
+extern cGameLoop* gGameLoop;
+extern cGameLoop* gFirstGameLoop;
+
+// The last six frame rates, newest first, with their average and the lowest of them.
+struct cFrameRates {
+    float mRates[6];
+    float mAverage;
+    float mLowest;
+};
+
+extern cFrameRates gFrameRates;
+
+extern "C" {
+// Interval timers: 0 a whole frame, 1 the updates before drawing, 2 a whole frame for the frame rate.
+void MarkIntervalStart(int index);
+void MarkIntervalEnd(int index);
+float ReadElapsedInterval(int index);
+}
+
+#endif

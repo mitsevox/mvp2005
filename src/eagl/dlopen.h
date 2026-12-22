@@ -20,6 +20,11 @@ public:
         void* data;
         int count;
         RuntimeAllocDestructorEntry* next;
+
+        RuntimeAllocDestructorEntry(void (*destructor)(void*, int), void* data, int count)
+            : destructor(destructor), data(data), count(count), next(0) {}
+
+        static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     };
 
     struct Symbol {
@@ -91,14 +96,16 @@ public:
 
 namespace Loader {
 
-// The loader indexes the symbol chains by an 8-bit hash.
-// In progress: the layout follows the 0x430-byte allocation, loader setup and symbol lookup.
+// An open object: an ELF file in memory, its symbols chained by an 8-bit hash of their names.
 struct OpenObject {
-    // Values of SymbolEntry::other. Kinds 2 to 5 refer to something outside the object.
+    // Values of SymbolEntry::other. The last four are symbols the object does not define; the name
+    // says where Resolve found them.
     enum SymbolKind {
         kSymbolAbsolute = 1,
-        kSymbolFirstExternal = 2,
-        kSymbolLastExternal = 5
+        kSymbolFromObject = 2,    // Another open object.
+        kSymbolFromCallback = 3,  // The loader's search callback.
+        kSymbolFromPool = 4,      // DynamicLoader::gSymbolPool.
+        kSymbolRuntimeAlloc = 5   // Made on the spot by a runtime constructor.
     };
 
     // One ELF symbol.
@@ -111,31 +118,57 @@ struct OpenObject {
         unsigned short sectionIndex;
     };
 
-    // The loader stores the resolved data pointer in the section record.
+    // One ELF section header. Opening the object turns the file offsets into addresses.
     struct Section {
-        char mPad00[0x10]; // Section fields outside address resolution.
+        unsigned int nameOffset;
+        unsigned int type;
+        unsigned int flags;
+        unsigned int address;
         char* data;
-        char mPad14[0x14]; // Remaining fields in the section record.
+        int size;
+        char* link;
+        char* info;
+        unsigned int alignment;
+        unsigned int entrySize;
     };
 
-    // In progress: symbol lookup only reads the section count from this header.
+    // One ELF relocation: a place to patch, the symbol it refers to and how to patch it.
+    struct Relocation {
+        unsigned int offset;
+        unsigned int info;
+    };
+
+    // The ELF header.
     struct Header {
-        char mPad00[0x30]; // Earlier fields used when opening the object.
+        unsigned char identity[16];
+        unsigned short type;
+        unsigned short machine;
+        unsigned int version;
+        unsigned int entry;
+        unsigned int programHeaderOffset;
+        unsigned int sectionHeaderOffset;
+        unsigned int flags;
+        unsigned short headerSize;
+        unsigned short programHeaderSize;
+        unsigned short programHeaderCount;
+        unsigned short sectionHeaderSize;
         unsigned short sectionCount;
+        unsigned short sectionNamesIndex;
     };
 
     OpenObject* next;
     OpenObject* previous;
-    const char* strings;
-    char mPad0C[4]; // Link metadata outside symbol lookup and release.
+    char* strings;
+    bool isResolved;
     int symbolCount;
-    const SymbolEntry* symbols;
-    const Section* sections;
-    const Header* header;
+    SymbolEntry* symbols;
+    Section* sections;
+    Header* header;
     int hashBuckets[256];
     int* hashLinks;
-    void** externalAddresses;
-    char mPad428[0x08]; // Remaining private state within the known 0x430-byte allocation.
+    bool* isDefined; // Per symbol: whether this object defines it.
+    DynamicLoader* loader;
+    DynamicLoader::SearchCallback searchCallback;
 };
 
 } // namespace Loader
