@@ -166,29 +166,29 @@ int StringToCommonStateEnum(const char* name) {
 // Applies the common one-argument property settings to a primitive's render state.
 void HandleDefaultStateProp(EAGL::GeoPrimState& state, const Property& property) {
     if (property.Matches("SetPrimitiveType", 1)) {
-        state.SetPrimitiveType((EAGL::PrimitiveType)StringToCommonStateEnum(property.mArguments[0]));
+        state.SetPrimitiveType((EAGL::PrimitiveType)StringToCommonStateEnum(property.mArguments[0].mText));
     } else if (property.Matches("SetShading", 1)) {
-        state.SetShading((EAGL::Shading)StringToCommonStateEnum(property.mArguments[0]));
+        state.SetShading((EAGL::Shading)StringToCommonStateEnum(property.mArguments[0].mText));
     } else if (property.Matches("SetCullEnable", 1)) {
-        state.SetCullEnable(property.GetBool(0));
+        state.SetCullEnable(StringToBool(property.mArguments[0].mText));
     } else if (property.Matches("SetTextureEnable", 1)) {
-        state.SetTextureEnable(property.GetBool(0));
+        state.SetTextureEnable(StringToBool(property.mArguments[0].mText));
     } else if (property.Matches("SetTextureCoordType", 1)) {
-        state.SetTextureCoordType((EAGL::TextureCoordType)StringToCommonStateEnum(property.mArguments[0]));
+        state.SetTextureCoordType((EAGL::TextureCoordType)StringToCommonStateEnum(property.mArguments[0].mText));
     } else if (property.Matches("SetDepthTestMethod", 1)) {
-        state.SetDepthTestMethod((EAGL::DepthTestMethod)StringToCommonStateEnum(property.mArguments[0]));
+        state.SetDepthTestMethod((EAGL::DepthTestMethod)StringToCommonStateEnum(property.mArguments[0].mText));
     } else if (property.Matches("SetTransparencyMethod", 1)) {
-        state.SetTransparencyMethod((EAGL::TransparencyMethod)StringToCommonStateEnum(property.mArguments[0]));
+        state.SetTransparencyMethod((EAGL::TransparencyMethod)StringToCommonStateEnum(property.mArguments[0].mText));
     } else if (property.Matches("SetChromaColour", 1)) {
-        state.SetChromaColour(EAGL::Colour(property.GetHex(0)));
+        state.SetChromaColour(EAGL::Colour(StringToHex(property.mArguments[0].mText)));
     } else if (property.Matches("SetAlphaBlendMode", 1)) {
-        state.SetAlphaBlendMode((EAGL::AlphaBlendMode)StringToCommonStateEnum(property.mArguments[0]));
+        state.SetAlphaBlendMode((EAGL::AlphaBlendMode)StringToCommonStateEnum(property.mArguments[0].mText));
     } else if (property.Matches("SetAlphaTestEnable", 1)) {
-        state.SetAlphaTestEnable(property.GetBool(0));
+        state.SetAlphaTestEnable(StringToBool(property.mArguments[0].mText));
     } else if (property.Matches("SetAlphaCompareValue", 1)) {
-        state.SetAlphaCompareValue(atoi(property.mArguments[0]));
+        state.SetAlphaCompareValue(atoi(property.mArguments[0].mText));
     } else if (property.Matches("SetAlphaTestMethod", 1)) {
-        state.SetAlphaTestMethod((EAGL::AlphaTestMethod)StringToCommonStateEnum(property.mArguments[0]));
+        state.SetAlphaTestMethod((EAGL::AlphaTestMethod)StringToCommonStateEnum(property.mArguments[0].mText));
     }
 }
 
