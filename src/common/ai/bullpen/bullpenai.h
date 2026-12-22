@@ -58,7 +58,7 @@ public:
 class cBullpenAI : public cAIBase {
 public:
     cBullpenAI(cAIManager* manager, cScene* scene);
-    void Update();
+    void EnterGame();
     virtual ~cBullpenAI();
 
     void Reset();
