@@ -4,6 +4,7 @@
 #include "common/ai/player/player.h"
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/clamp.h"
 #include "gc/exception/basepositions.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/mapfile.h"
@@ -13,7 +14,6 @@
 #include <dolphin/os/OSThread.h>
 #include <string.h>
 
-#define CLAMP(value, low, high) ((value) > (high) ? (high) : ((value) < (low) ? (low) : (value)))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 #include "gc/exception/beastglobals.cpp"

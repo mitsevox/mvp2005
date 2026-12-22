@@ -57,8 +57,6 @@ class cSpeechManager;
 
 extern "C" cSpeechManager* fn_80030938();
 extern "C" void fn_80031088(cSpeechManager* speech);
-extern "C" int fn_80097190(cSceneTeam* team, int relativeIndex);
-extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
 extern "C" void fn_800AB9A8(cOverlayManager* overlays, int message);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
@@ -889,8 +887,8 @@ cPlayer* cScriptCommandContext::FindActor(int selector)
         actor = GetScenePlayer(9);
         break;
     case SCRIPTACTOR_OFFENSE_ONDECKBATTER: {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
-        actor = fn_801A4A94(scene, fn_80097300(team, fn_80097190(team, 1)));
+        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
+        actor = fn_801A4A94(scene, team->GetBatter(team->GetUpcomingBatter(1)));
         break;
     }
     case SCRIPTACTOR_OFFENSE_RUNNERONFIRST:

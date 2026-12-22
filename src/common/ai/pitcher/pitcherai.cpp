@@ -23,11 +23,9 @@ extern "C" float fn_8008942C(cPitchHistory* history, int side, int pitch, float*
 // Reads how long an action's animation takes. Returns whether it is known.
 extern "C" int fn_8028B068(cMovementRequest* goal, float* time);
 // One of a side's game options as a value from 0 to 1.
-extern "C" float fn_80087ABC(cGameSettings* options, int selector, int side);
-// The roster ID of a bullpen pitcher.
-extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
+extern "C" float fn_80087ABC(cGameSettings* settings, int selector, int side);
 // Tells the scene which three pitchers of a side are in use.
-extern "C" void fn_801A6C1C(cScene* scene, cSceneTeam* team, int side, int pitcher, int first, int second);
+extern "C" void fn_801A6C1C(cScene* scene, cInGameTeam* team, int side, int pitcher, int first, int second);
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
 float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side);
@@ -982,13 +980,13 @@ void cPitcherAI::RefreshBullpenPitchers(int side)
 {
     int first = 0;
     int second = 0;
-    cSceneTeam* team = &GetScene()->mUnk6F8->mRoster->mTeams[side];
+    cInGameTeam* team = &GetScene()->mUnk6F8->mRoster->mTeams[side];
     int pitcher = GetScene()->GetLineupPlayer(side, 0)->mInt704;
-    int count = team->mBullpenCount;
+    int count = team->mBullpen.mPitchers.GetCount();
     if (count > 0)
-        first = fn_80099B50(team, 0);
+        first = team->GetBullpenPlayer(0);
     if (count > 1)
-        second = fn_80099B50(team, 1);
+        second = team->GetBullpenPlayer(1);
     fn_801A6C1C(GetScene(), team, side, pitcher, first, second);
 }
 
@@ -1068,9 +1066,9 @@ void cPitcherAIState::OnPitcherSubstitution(int side, cPlayer* incoming, cPlayer
     mUnk18 = 0;
     SetUnk8(0);
     RefreshPitcher(side, false);
-    int rosterStatus = fn_80097148(&mScene->mUnk6F8->mRoster->mTeams[side],
-                                  (unsigned char)outgoing->mByte70C);
-    if (rosterStatus == 1 || rosterStatus == 3) {
+    int status =
+        mScene->mUnk6F8->mRoster->mTeams[side].GetPlayerStatus((unsigned char)outgoing->mByte70C);
+    if (status == ROSTER_INJURED || status == ROSTER_UNK3) {
         cPlayerPitcher& pitching = *incoming;
         pitching.StartEntry();
         pitching.mFlag44_2 = 1;
@@ -1264,7 +1262,7 @@ float cPitcherAI::GetPitchDelay()
             pairing = batter == -1 ? 0 : 1;
         else
             pairing = batter == -1 ? 2 : 3;
-        const cSceneRoster* roster = GetScene()->mUnk6F8->mRoster;
+        const cInGameState* roster = GetScene()->mUnk6F8->mRoster;
         int balls = roster->mState.mBalls;
         int strikes = roster->mState.mStrikes;
         bool newBatter = balls == 0 && strikes == 0;

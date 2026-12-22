@@ -8,7 +8,7 @@
 #include "common/assetmanager/texturesetsource.h"
 
 class cDatabaseTableManager;
-struct cSceneRoster;
+struct cInGameState;
 
 // The kinds of game. The names are EA's (the choices of the transition records' SetGameMode).
 enum eGameMode {
@@ -55,6 +55,14 @@ enum eSceneType {
     kSceneTypePreviewStadium = 10
 };
 
+// How loud the game's five sound channels are.
+struct cVolumeSettings {
+    // How loud a channel is, from 0 to 255.
+    unsigned int GetVolume(int channel) const { return mVolumes[channel]; }
+
+    unsigned char mVolumes[5];
+};
+
 // The mode, the teams and the rules of a game. In progress: the other settings are unknown.
 class cGameSettings {
 public:
@@ -65,7 +73,9 @@ public:
     int GetDifficulty(int side) const { return mDifficulty[side]; }
     void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
 
-    char mPad000[0xC];
+    char mPad000[4];
+    cVolumeSettings mVolumes;       // 0x004
+    char mPad009[3];
     int mMode;                      // 0x00C mode compared by the live-play AI
     int mUnk10;                     // 0x010 at 0 a pickoff leaves the runner no delay
     int mDifficulty[2];             // 0x014 difficulty by side
@@ -82,7 +92,9 @@ public:
     TextureSetSource mUniforms[2];  // 0x078 what each side wears
     char mPad088[0x98];
     int mAutoSkipScripts;           // 0x120 scripts skip themselves when their time runs out
-    char mPad124[0x108];
+    char mPad124[0xD0];
+    int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
+    char mPad1F8[0x34];
     int mGameMode;                  // 0x22C an eGameMode
 };
 
@@ -132,7 +144,7 @@ struct cGameSetup {
     char mPad00[0xC];
     cGameInfo* mInfo;            // 0x0C
     cGameSettings* mSettings;    // 0x10 owned
-    cSceneRoster* mRoster;       // 0x14 both teams and shared game state
+    cInGameState* mRoster;       // 0x14 both clubs and the situation
     char mPad18[0xC];
     unsigned int mRandomSeed;    // 0x24 what mRandom was started with
     cRandomGenerator mRandom;    // 0x28
@@ -188,6 +200,8 @@ public:
     int GetCurrentDay() const;
     // Whether the day played now is a spring training day (0x800A2E6C).
     bool IsSpringTraining() const;
+    // Whether it is a regular season day (0x800A2E90).
+    bool IsRegularSeason() const;
 
     int IsLastDayOfMonth(int day) const { return fn_8056AA08(mCalendar, day, 0); }
 

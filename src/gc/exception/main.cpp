@@ -52,19 +52,6 @@ void FreeTuningMembers();
 void ResetThrowErrorSpline();
 cCollisionResource* GetCollisionResource();
 
-// The settings a player keeps on the memory card. In progress: only the volumes are known.
-struct cVolumeSettings {
-    // How loud a channel is, from 0 to 255.
-    unsigned int GetVolume(int channel) const { return mVolumes[channel]; }
-
-    unsigned char mVolumes[5];
-};
-
-struct cUserSettings {
-    char mPad0[4];
-    cVolumeSettings mVolumes; // 0x4
-};
-
 // The audio code's two objects. In progress: their code is in the early game code object.
 class cSoundPlayer;
 class cSoundSystem;
@@ -152,7 +139,6 @@ void fn_80070E80();
 void fn_8007295C(cDatabaseTableManager* manager);
 void fn_800766B8(cDatabaseTableManager* manager, int unk);
 void fn_800A152C();
-cUserSettings* fn_8007FE04(cDatabaseTableManager* manager);
 void fn_800907A4(void* locale, int unk4, int unk5);
 int fn_8006A1F4(cGameSetup* setup);
 void fn_800B8108();

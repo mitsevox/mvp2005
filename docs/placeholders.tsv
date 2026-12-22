@@ -368,6 +368,7 @@ symbol	Speech_Unk4006__Fi	0x8001B7F4
 symbol	Speech_Unk4007__Fii	0x8001B848
 symbol	Speech_Unk4008__Fi	0x8001B8A4
 symbol	Speech_UnkA002__Fi	0x8001B8F8
+symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
 symbol	ResetUnk000__13cFEScreenData	0x800C1FA0
 symbol	SetUnk000__13cFEScreenDataiii	0x800C1FC8
 symbol	GetUnk000__13cFEScreenDataPiN21	0x800C1FD8
@@ -805,8 +806,12 @@ symbol	Slot1__14cRenderManager	0x803239C4
 symbol	Slot2__14cRenderManager	0x803239E8
 symbol	Slot3__14cRenderManager	0x80323A0C
 symbol	Slot4__14cRenderManager	0x80323A2C
+symbol	Unk30__t13cPickListBase1ZUi	0x80353ECC
+symbol	Unk38__t13cPickListBase1ZUi	0x80353F24
 symbol	Unk30__t13cPickListBase1Zi	0x80354D14
 symbol	Unk38__t13cPickListBase1Zi	0x80354D6C
+symbol	Unk30__t13cPickListBase1ZUc	0x80355050
+symbol	Unk38__t13cPickListBase1ZUc	0x803550A8
 symbol	ClientSlot5__11cDebugLines	0x80357AE4
 symbol	OnSetUnk40__10cBallState	0x8035AD80
 symbol	OnSetUnk4C__10cBallState	0x8035AD84
