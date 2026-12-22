@@ -96,6 +96,8 @@ public:
     void UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball);
     void UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball);
 
+    cFielderAIPrivate* GetPrivate() { return mPrivate; }
+
 private:
     friend int ChooseStandPose(cPlayer* fielder, const COORD3&);
 

@@ -9,13 +9,18 @@
 #include "unk/unk_803249D4.h"
 
 class cPlayer;
+class cUmpire;
+class cBallActor;
 
 extern const TimelineEvent lbl_805EBA10; // an event that never happened
 
 enum eGameEvent {
+    ANIMEVENT_SWING_BREAKS_STRIKEPLANE = 0x01,
     ANIMEVENT_SWING_SWEETSPOT = 0x03,
     ANIMEVENT_SWING_COMPLETE = 0x04,
+    ANIMEVENT_SLIDE = 0x0C,
     ANIMEVENT_STARTSWING = 0x10,
+    ANIMEVENT_AUDIOTRIGGER = 0x22,
     ANIMEVENT_SIGNATUREHOMERUNTOFIRSTCELEBRATION = 0x29,
 
     BASEBALLEVENT_START_OF_GAME = 0x2A,
@@ -36,8 +41,10 @@ enum eGameEvent {
 
     UMPIREEVENT_RUNNEROUT = 0x39,
     UMPIREEVENT_WALK = 0x3A,
+    UMPIREEVENT_SIGNAL = 0x3B,
     UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS = 0x3C,
     BALLEVENT_PITCH_RELEASED = 0x3D,
+    BALLEVENT_COLLIDE = 0x3F,
     BALLEVENT_STRIKEOUT = 0x40,
     BALLEVENT_STRIKE = 0x41,
     BALLEVENT_HIT = 0x42,
@@ -47,11 +54,14 @@ enum eGameEvent {
     BALLEVENT_FAIR = 0x47,
     BALLEVENT_BALL = 0x48,
     BALLEVENT_OVER_WALL = 0x49,
+    BALLEVENT_INFIELDFLY = 0x4A,
+    BALLEVENT_FOUL_POLE_COLLISION = 0x50,
     BALLEVENT_PITCH_WILD = 0x4B,
     BALLEVENT_PITCH_PASSEDBALL = 0x4C,
     BALLEVENT_PITCH_PITCHOUT = 0x4D,
     BALLEVENT_PITCH_INDIRT = 0x4E,
     BALLEVENT_PITCH_INDIRT_WILD = 0x4F,
+    BATEVENT_COLLISIONWITHGROUND = 0x51,
     BATEVENT_BROKEN_BAT = 0x52,
     STATEVENT_PITCH_WILD = 0x53,
     STATEVENT_PITCH_PASSEDBALL = 0x54,
@@ -63,6 +73,7 @@ enum eGameEvent {
     PLAYEREVENT_PITCH_INITIATED = 0x5A,
     PLAYEREVENT_NEW_BATTER = 0x5B,
     PLAYEREVENT_NEW_PITCHER = 0x5C,
+    PLAYEREVENT_RUNNER_EXTRA_BASE = 0x5D,
     PLAYEREVENT_ATTEMPTS_STOLENBASE = 0x5E,
     PLAYEREVENT_STOLENBASE = 0x5F,
     PLAYEREVENT_CAUGHTSTEALING = 0x60,
@@ -77,12 +88,19 @@ enum eGameEvent {
     PLAYEREVENT_STEAL_PLAY_STARTED = 0x69,
     PLAYEREVENT_PICK_OFF_THROW = 0x6A,
     PLAYEREVENT_PICKEDOFFRUNNER = 0x6B,
+    PLAYEREVENT_DOUBLE_PLAY_POSSIBLE = 0x6C,
+    PLAYEREVENT_SKIP_SCRIPT = 0x6D,
     PLAYEREVENT_CHASE_RUNNER = 0x6E,
+    PLAYEREVENT_WILD_THROW = 0x6F,
+    PLAYEREVENT_RELAY_THROW = 0x71,
+    PLAYEREVENT_CANCEL_THROW = 0x72,
     PLAYEREVENT_DROPPED_BALL = 0x73,
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
     PLAYEREVENT_INJURY = 0x76,
     PLAYEREVENT_EXTREME_INJURY = 0x77,
+    PLAYEREVENT_INJURY_AUDIO = 0x78,
     PLAYEREVENT_EJECTION = 0x79,
+    PLAYEREVENT_EJECTION_AUDIO = 0x7A,
     PLAYEREVENT_BATTER_CHARGES_MOUND = 0x7B,
     PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C,
     PLAYEREVENT_HITRESULT = 0x7D,
@@ -97,12 +115,15 @@ enum eGameEvent {
     PLAYEREVENT_STATISTIC_GAMES = 0x86,
     PLAYEREVENT_HIT_BY_PITCH = 0x87,
     PLAYEREVENT_HIT_BY_BALL = 0x88,
+    PLAYEREVENT_DODGE_PITCH = 0x89,
     PLAYEREVENT_RUNNER_LEADOFF = 0x8A,
+    PLAYEREVENT_BALK = 0x8B,
     PLAYEREVENT_HOMEPLATECOLLISION = 0x8C,
     PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY = 0x8D,
     PLAYEREVENT_BATTERSWINGSATPITCH = 0x8E,
     PLAYEREVENT_BATTING_MILESTONE = 0x90,
     PLAYEREVENT_PITCHING_MILESTONE = 0x91,
+    TEAMEVENT_NEW_DEFENSIVE_STRATEGY = 0x92,
     TEAMEVENT_PLAYER_SUBSTITUTION = 0x93,
     TEAMEVENT_PLAYER_DOUBLESWITCH = 0x94,
     TEAMEVENT_FIELDER_SWITCH = 0x95,
@@ -111,14 +132,17 @@ enum eGameEvent {
     TEAMEVENT_MANAGER_APPROACHES_UMP = 0x99,
     TEAMEVENT_MANAGER_KICKS_IT_UP_A_NOTCH = 0x9A,
     TEAMEVENT_MANAGER_ARGUES_CALL_WITH_UMP = 0x9B,
+    FE_EVENT_RETURN_FROM_PAUSE_MENU = 0x9E,
     FE_EVENT_RETURNING_TO_INGAME = 0x9F,
 
     SCRIPTEVENT_SCRIPTSTART = 0xA4,
+    SCRIPTEVENT_SCRIPTOVERLAY = 0xA5,
     SCRIPTEVENT_SCRIPTERCLEANUP = 0xA6,
     SCRIPTEVENT_FIRST_EVENT_PARAMETER = 0xA7,
     SCRIPTEVENT_SECOND_EVENT_PARAMETER = 0xA8,
     SCRIPTEVENT_THIRD_EVENT_PARAMETER = 0xA9,
     BATTINGMINIMODEEVENT_PITCH_TIP_OFF = 0xAA,
+    BATTINGMINIMODEEVENT_TARGET_COLLISION = 0xAB,
     BALLEVENT_PITCH_CROSSES_PLATE = 0xAC,
     PLAYEREVENT_SUCCESSFUL_CATCH = 0xAD,
     PLAYEREVENT_MISSED_CATCH = 0xAE,
@@ -224,6 +248,44 @@ public:
     int mHitByPitch;  // 0x14
     COORD2 mTarget;   // 0x18 where the pitcher aimed
     int mBlownCall;   // 0x20 the umpire got the last pitch wrong
+};
+
+// What the umpire shows. The names are EA's, from the list that a script picks a signal from; the prefix
+// is ours.
+enum UmpireSignal {
+    UMPIRE_SIGNAL_NONE,
+    UMPIRE_SIGNAL_BALL,
+    UMPIRE_SIGNAL_STRIKE,
+    UMPIRE_SIGNAL_STRIKE_LOOKING,
+    UMPIRE_SIGNAL_THIRD_STRIKE_LOOKING,
+    UMPIRE_SIGNAL_HIT_BY_PITCH,
+    UMPIRE_SIGNAL_WALK,
+    UMPIRE_SIGNAL_CHECK_SWING_SWUNG,
+    UMPIRE_SIGNAL_CHECK_SWING_SWUNG_AT_3RD_STRIKE,
+    UMPIRE_SIGNAL_CHECK_SWING_CHECKED,
+    UMPIRE_SIGNAL_SAFE,
+    UMPIRE_SIGNAL_SAFE_CLOSE,
+    UMPIRE_SIGNAL_OUT,
+    UMPIRE_SIGNAL_OUT_CLOSE,
+    UMPIRE_SIGNAL_HOME_RUN,
+    UMPIRE_SIGNAL_GROUND_RULE_DOUBLE,
+    UMPIRE_SIGNAL_FOUL_LEFT,
+    UMPIRE_SIGNAL_FOUL_RIGHT,
+    UMPIRE_SIGNAL_DROPPED_THIRD_STRIKE
+};
+
+// An umpire gives a signal.
+class cUmpireSignalEvent : public cGameEvent {
+public:
+    cUmpireSignalEvent() : cGameEvent(UMPIREEVENT_SIGNAL), mUmpire(0), mSignal(UMPIRE_SIGNAL_NONE) {}
+
+    void Set(cUmpire* umpire, int signal) {
+        mUmpire = umpire;
+        mSignal = signal;
+    }
+
+    cUmpire* mUmpire; // 0x08
+    int mSignal;      // 0x0C an UmpireSignal
 };
 
 // The pitch has left the pitcher's hand. In progress: what the last members are is unknown.
@@ -632,6 +694,7 @@ public:
     cOverWallEvent();
 
     int mRuling;                // 0x08 1 for a home run
+    int mUnk0C;                 // 0x0C
 };
 
 // A fielder throws the ball.
@@ -640,7 +703,9 @@ public:
     cThrowEvent();
 
     cPlayer* mPlayer;           // 0x08
-    char mPadC[0xC];            // 0x0C layout unknown
+    cPlayer* mReceiver;         // 0x0C who the throw is for
+    int mUnk10;                 // 0x10
+    cBallActor* mBall;          // 0x14
     int mUnk18;                 // 0x18 two flags the replays keep
     int mUnk1C;                 // 0x1C
 };
@@ -648,16 +713,35 @@ public:
 // A fielder catches the ball or fails to.
 class cCaughtEvent : public cGameEvent {
 public:
-    cCaughtEvent();
+    cCaughtEvent() : cGameEvent(PLAYEREVENT_CAUGHT)
+    {
+        mUnk24 = 0;
+        mUnk3C = 0;
+        mUnk28 = 0;
+        mUnk2C = 0;
+        mUnk30 = 0;
+        mUnk34 = 0;
+        mUnk38 = 0;
+        mUnk40 = -1;
+        mUnk44 = -1;
+    }
+
+    cPlayer* GetPlayer() const { return mPlayer; }
+    int GetUnk44() const { return mUnk44; }
 
     int mKind;                  // 0x08 what kind of catch it was
     cPlayer* mPlayer;           // 0x0C
-    char mPad10[0xC];           // 0x10 layout unknown
+    int mUnk10;                 // 0x10
+    int mUnk14;                 // 0x14 why it was not caught: 1 to 4
+    float mUnk18;               // 0x18
     float mUnk1C;               // 0x1C a measure the replays keep
     int mCaught;                // 0x20
     int mUnk24;                 // 0x24 flags the replays keep
     int mUnk28;                 // 0x28
-    char mPad2C[0x10];          // 0x2C layout unknown
+    int mUnk2C;                 // 0x2C
+    int mUnk30;                 // 0x30
+    int mUnk34;                 // 0x34
+    int mUnk38;                 // 0x38
     int mUnk3C;                 // 0x3C
     int mUnk40;                 // 0x40
     int mUnk44;                 // 0x44 a number the replays keep
@@ -671,6 +755,15 @@ public:
     int mBase;                  // 0x08
 };
 
+// A throw goes past the fielder that it was for. In progress.
+class cWildThrowEvent : public cGameEvent {
+public:
+    cWildThrowEvent();
+
+    int mUnk8; // 0x08
+    int mUnkC; // 0x0C
+};
+
 // A fielder drops the ball.
 class cDroppedBallEvent : public cGameEvent {
 public:
@@ -678,6 +771,8 @@ public:
 
     cPlayer* mPlayer;           // 0x08
     int mCaught;                // 0x0C the replays take it for a catch when set
+    int mUnk10;                 // 0x10
+    int mUnk14;                 // 0x14
 };
 
 // The ball hits a player.
@@ -686,6 +781,55 @@ public:
     cHitByBallEvent();
 
     cPlayer* mPlayer;           // 0x08
+    float mSpeed;               // 0x0C of the ball, in inches a second
+    int mUnk10;                 // 0x10
+    int mUnk14;                 // 0x14
+};
+
+// A runner runs into the catcher.
+class cHomePlateCollisionEvent : public cGameEvent {
+public:
+    cHomePlateCollisionEvent();
+
+    cPlayer* mRunner;           // 0x08
+    int mUnkC;                  // 0x0C
+};
+
+// The pitcher breaks a rule of the delivery.
+class cBalkEvent : public cGameEvent {
+public:
+    cBalkEvent();
+
+    int mUnk8;                  // 0x08
+};
+
+// The bat hits the ground.
+class cBatDropEvent : public cGameEvent {
+public:
+    cBatDropEvent();
+
+    COORD3 GetPosition() const { return mPosition; }
+
+    COORD3 mPosition;           // 0x08
+};
+
+// The ball hits a foul pole. In progress.
+class cFoulPoleCollisionEvent : public cGameEvent {
+public:
+    cFoulPoleCollisionEvent();
+
+    COORD3 GetPosition() const { return mPosition; }
+
+    COORD3 mPosition; // 0x08
+    float mSpeed;     // 0x14
+};
+
+// The ball in the batting mini-game hits something. In progress: how large it is is unknown.
+class cTargetCollisionEvent : public cGameEvent {
+public:
+    cTargetCollisionEvent();
+
+    int mSurface; // 0x08 what the ball hit
 };
 
 // A runner slides into a fielder to break up a double play.
@@ -695,6 +839,30 @@ public:
 
     cPlayer* mRunner;           // 0x08
     int mUnkC;                  // 0x0C a flag the replays keep
+};
+
+// Somebody is thrown out of the game, for the audio.
+class cEjectionAudioEvent : public cGameEvent {
+public:
+    cEjectionAudioEvent();
+
+    cPlayer* mPlayer;           // 0x08
+};
+
+// The defense takes other places. In progress: which pair is which is not proven.
+class cDefenseChangeEvent : public cGameEvent {
+public:
+    cDefenseChangeEvent();
+
+    int mUnk8;                  // 0x08
+    int mOldInfield;            // 0x0C
+    int mInfield;               // 0x10
+    int mOldUnk14;              // 0x14
+    int mUnk18;                 // 0x18
+    int mOldOutfield;           // 0x1C
+    int mOutfield;              // 0x20
+    int mOldUnk24;              // 0x24
+    int mUnk28;                 // 0x28
 };
 
 // The batting mini-game tips off which third of the plate the next pitch is going to.

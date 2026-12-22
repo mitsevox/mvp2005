@@ -613,7 +613,7 @@ public:
     void Update();
     void StartNoise(int mode);
     void Unload();
-    void Reload();
+    void Reload(int mode);
     void StopNoise(bool stopGameStart);
     void RaiseIntensity(float intensity);
     void SetIntensity(float intensity, bool apply);

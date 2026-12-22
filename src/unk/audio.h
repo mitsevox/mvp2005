@@ -6,6 +6,7 @@
 #include "unk/crowd.h"
 #include "unk/soundbank.h"
 
+class cPlayer;
 class cSndMixer;
 
 // Gives the sound library's event system its memory, from a heap of its own.
@@ -27,6 +28,8 @@ private:
     void* mpPool;
 };
 
+class cSpeechDB;
+
 // In progress. The part of the commentary that holds the limits between kinds of hits and plays. The one
 // for the infield is kept in inches.
 class Unk80048A10
@@ -35,10 +38,13 @@ public:
     Unk80048A10();
     virtual ~Unk80048A10();
 
+    void StartGame();
     void SetCloseFoulDistance(float distance) { mCloseFoulDistance = distance; }
     void SetClosePlayOutDist(float distance) { mClosePlayOutDist = distance; }
     void SetEasyPlayOutDist(float distance) { mEasyPlayOutDist = distance; }
     void SetInField(float feet) { mInField = feet * 12.0f; }
+
+    cSpeechDB* GetSpeechDB() const { return mSpeechDB; }
 
 private:
     char mPad000[0x9E4];
@@ -46,7 +52,181 @@ private:
     float mClosePlayOutDist;
     float mEasyPlayOutDist;
     float mInField;
-    char mPad9F4[0xEC];
+    char mPad9F4[0xA8];
+    cSpeechDB* mSpeechDB;
+    char mPadAA0[0x40];
+};
+
+class PlayState;
+
+// What goes with a situation that the commentators may talk about. In progress: what the values mean
+// depends on the situation.
+union SpeechDetails
+{
+    // How a fielder caught the ball. The cCaughtEvent has it.
+    struct Catch
+    {
+        cPlayer* mPlayer;
+        int mKind;
+        int mRunnerForced; // A runner is on the way to the base that the fielder throws to.
+        int mUnk0C;
+        float mUnk10;
+        int mUnk14;
+        int mUnk18;
+        int mUnk1C;
+        int mUnk20;
+        int mUnk24;
+        int mAfterWall; // The ball has just come off the wall or the ground beside the fielder.
+        int mUnk2C;
+        int mPitch;
+    };
+    // How a fielder missed it.
+    struct Miss
+    {
+        cPlayer* mPlayer;
+        float mUnk04;
+        int mKind;
+        int mIsKind6;
+        float mUnk10;
+        int mUnk14;
+        int mUnk18;
+        int mUnk1C;
+        int mUnk20;
+    };
+
+    // How an infielder stopped a ground ball.
+    struct Stop
+    {
+        cPlayer* mPlayer;
+        int mKind;
+        float mUnk08;
+        int mUnk0C;
+        int mUnk10;
+        int mUnk14;
+        int mUnk18;
+        int mUnk1C;
+    };
+    // How a fielder let the ball get away.
+    struct Loss
+    {
+        cPlayer* mPlayer;
+        int mUnk04;
+        int mUnk08;
+        int mReason;
+    };
+    struct WildThrow
+    {
+        int mUnk00;
+        int mUnk04;
+    };
+    struct Throw
+    {
+        cPlayer* mThrower;
+        cPlayer* mReceiver;
+        int mSpeed;
+        int mUnk0C;
+    };
+
+    // An out, or something else that is known by a number.
+    struct Out
+    {
+        int mIndex; // Among the outs of the half inning.
+        int mUnk04;
+    };
+
+    struct Runner
+    {
+        cPlayer* mPlayer;
+        int mBase;
+    };
+    struct Drop
+    {
+        cPlayer* mPlayer;
+        int mUnk04;
+    };
+    struct Collision
+    {
+        cPlayer* mRunner;
+        int mUnk04;
+    };
+    // The ball hit someone.
+    struct BallHit
+    {
+        cPlayer* mPlayer;
+        float mSpeed; // In inches a second.
+        int mUnk08;
+        int mUnk0C;
+    };
+
+    struct Slide
+    {
+        int mUnk00;
+        cPlayer* mRunner;
+    };
+    // A record that the batter or the pitcher is close to.
+    struct Milestone
+    {
+        int mRecord;
+        int mRemaining;
+        int mUnk08;
+        int mPlayerID;
+    };
+    struct TagUp
+    {
+        int mBase;
+        int mRunners; // Who did.
+    };
+    struct Ejection
+    {
+        cPlayer* mPlayer;
+        int mIsPitcher;
+        int mIsBatter;
+    };
+    // Also two fielders who trade places.
+    struct Substitution
+    {
+        cPlayer* mOut;
+        cPlayer* mIn;
+        int mPosition; // Of a double switch, the place in the batting order.
+        int mUnk0C;
+    };
+    // How the defense stands now, and how it did.
+    struct Defense
+    {
+        int mInfield;
+        int mUnk04;
+        int mOutfield;
+        int mUnk0C;
+        int mOldInfield;
+        int mOldUnk14;
+        int mOldOutfield;
+        int mOldUnk1C;
+        int mUnk20;
+    };
+
+    Slide mSlide;
+    Milestone mMilestone;
+    TagUp mTagUp;
+    Ejection mEjection;
+    Substitution mSubstitution;
+    Defense mDefense;
+    Out mOut;
+    Runner mRunner;
+    Drop mDrop;
+    Collision mCollision;
+    BallHit mBallHit;
+    int mCount;
+    int mFlag;
+    int mUnk00;
+    cPlayer* mPlayer;
+    Catch mCatch;
+    Miss mMiss;
+    Stop mStop;
+    Loss mLoss;
+    WildThrow mWildThrow;
+    Throw mThrow;
+    int mBase;
+    int mPosition; // Of a fielder.
 };
 
 // In progress. Picks the lines the commentators say and queues them.
@@ -60,12 +240,17 @@ public:
     void Destroy();
     void Update(int mode);
     void SetVolume(int volume, int percent);
+    void Say(int situation, float time, SpeechDetails* details, PlayState* state, cTPScene* scene);
+    void StopFor(cTPScene* scene);
+    void Stop();
 
     void Enable() { mEnabled = true; }
+    void StartGame() { mUnkFC.StartGame(); }
     bool IsReady() const
     {
         return mEnabled == true && mState >= AUDIO_STATE_PARTIAL;
     }
+    cSpeechDB* GetSpeechDB() const { return mUnkFC.GetSpeechDB(); }
     bool HasUnk74() const { return IsReady() && mUnk74; }
 
     void SetCloseFoulDistance(float distance) { mUnkFC.SetCloseFoulDistance(distance); }
@@ -142,6 +327,7 @@ public:
     int GetStream(int channel);
     void FadeOut(int channel, int milliseconds);
     int GetState(int channel);
+    void Unk8005C250(int mode);
 
     void Enable() { mEnabled = true; }
 
@@ -163,28 +349,13 @@ public:
     void Stop(int source);
     void SetSongOn(int song, bool on);
     bool IsSongOn(int song); // 0x8005B9B0
+    void PlayNext(int source); // 0x8005B9D4
     void SetVolume(int percent);
 
     void Enable() { mEnabled = true; }
 
 private:
     char mPad00[0x7C];
-    bool mEnabled;
-};
-
-// In progress. Holds three objects and updates each in turn; what they are is not known yet.
-class GameSounds
-{
-public:
-    static GameSounds* Get();
-    void Start();
-    void Destroy();
-    void Update();
-
-    void Enable() { mEnabled = true; }
-
-private:
-    char mPad00[0x34];
     bool mEnabled;
 };
 

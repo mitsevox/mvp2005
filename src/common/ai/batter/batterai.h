@@ -89,6 +89,7 @@ struct cBatterOffer {
             mKind = kind;
     }
     int IsOpen() const;
+    int GetKind() const;
     int CountsAsSwing();
     int IsBunt();
     int GetStyle();

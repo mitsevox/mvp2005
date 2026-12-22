@@ -1823,7 +1823,7 @@ void cEmotionMixer::Slot8()
 
 // Works out what kind of game this is, and how much the park and the opponent mean to the home team.
 cAIEmotionState::cAIEmotionState(cTPScene* scene)
-    : mScene(scene), mManager(0), mBackend(0), mMixer(0), mCue(scene), mBaseIntensity(0.0f),
+    : mScene(scene), mManager(0), mBackend(0), mMixer(0), mSounds(scene), mBaseIntensity(0.0f),
       mGameIntensity(0.0f), mWindupIntensity(0.0f), mPeakTransientIntensity(0.0f),
       mTransientIntensity(0.0f), mUnk34(0.0f), mUnk38(0.0f), mUnk3C(0.0f), mUnk40(0.0f),
       mUnk44(0.0f), mUnk48(0), mLastSample(-1), mUnk1E0(0), mStadiumIntensity(0), mTeamMatchup(0),
@@ -1873,7 +1873,7 @@ cAIEmotionState::~cAIEmotionState()
 // Passes an event on to the audio cue, and takes a new sample if the event is one that matters.
 void cAIEmotionState::OnEvent(int event, cGameEvent* payload, int value)
 {
-    mCue.OnEvent(event, payload, value);
+    mSounds.OnEvent(event, payload, value);
     for (int i = 0; i < 10; ++i) {
         if (sEventHandlers[i].mEvent == event) {
             (this->*sEventHandlers[i].mHandler)();
@@ -1887,7 +1887,7 @@ void cAIEmotionState::Restart()
 {
     mManager = mScene->mUnk700;
     mBackend = mScene->mBackend;
-    mCue.Start();
+    mSounds.Start();
     mUnk48 = 0;
     mLastSample = -1;
     mGameIntensity = mBaseIntensity;
@@ -2097,7 +2097,7 @@ void cAIEmotionState::UpdateIntensity()
     mTransientIntensity = AverageSamples(mMixer->TransientSamples);
     mTransientIntensity = CLAMP(mTransientIntensity, 0.0f, 1.0f);
     UpdatePeakTransientIntensity();
-    mCue.SetIntensity(mTransientIntensity);
+    mSounds.SetIntensity(mTransientIntensity);
 }
 
 // Starts a saved lineup for the scene.

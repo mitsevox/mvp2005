@@ -353,7 +353,7 @@ void cAmbientAudioMixer::CallRunners()
 }
 
 // A fielder calls where the defense moves to.
-void cAmbientAudioMixer::CallDefense(const DefenseChange* change)
+void cAmbientAudioMixer::CallDefense(const cDefenseChangeEvent* change)
 {
     int oldInfield = change->mOldInfield;
     int infield = change->mInfield;
@@ -1940,7 +1940,7 @@ void cAmbientAudioMixer::PlayMoundVisitStart()
 }
 
 // The umpire throws somebody out of the game.
-void cAmbientAudioMixer::PlayEjectionStart()
+void cAmbientAudioMixer::PlayEjectionStart(int side)
 {
     Delay(AMBIENT_EJECTION, 120, mBattingSide, mBatter);
 }

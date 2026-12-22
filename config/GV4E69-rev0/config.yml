@@ -101,6 +101,26 @@ add_relocations:
 - source: .text:0x800D2064
   type: ha
   target: lbl_8061FEDC
+# The full game's sound listener converts the clock to seconds in branches that share one load of the
+# 1/60; dtk follows only the last branch.
+- source: .text:0x80026C18
+  type: ha
+  target: lbl_805A61F0
+- source: .text:0x80027590
+  type: ha
+  target: lbl_805A6210
+- source: .text:0x8002B6EC
+  type: ha
+  target: lbl_805A63C8
+- source: .text:0x8002DB40
+  type: ha
+  target: lbl_805A64D0
+- source: .text:0x8002F54C
+  type: ha
+  target: lbl_805A6640
+- source: .text:0x8002F57C
+  type: ha
+  target: lbl_805A6640
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as
