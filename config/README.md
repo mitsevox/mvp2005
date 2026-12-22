@@ -63,3 +63,13 @@ cannot compare, because of a limit of the check rather than of the source, is li
 tab-separated row per function, none empty. Reviewers treat a row like an evidence row. The check fails
 on a listed function that it compares again or that is no longer exact, so the file only holds current
 limits.
+
+## Leftover data
+
+`config/<target id>/leftover_data.tsv` lists the strings and constants that EA's linker kept of functions
+it dropped, for the units that link with them ([fidelity.md](../docs/fidelity.md) rule 4). One tab-separated
+row each: `unit`, `section`, `kind`, `start`, `end` and `reason`, in address order. A `leftover` row's bytes are
+copied from the original executable when the unit is built; a `filler` row (`start` = `end`) marks 4 bytes of
+alignment that our object has only while the leftovers are missing. `python3 tools/leftover_data.py check`
+checks the list and that nothing in the game refers to a listed byte; the build runs the same check.
+Reviewers treat a row like an evidence row.

@@ -190,8 +190,8 @@ A block need not come before all of an object's `.cpp` paths: geomlib's `collisi
 either string; they are geomlib's only because they fall inside its exact `.rodata` range
 (0x805E51C8..0x805E5940). They are what the linker left of functions the game does not use: it
 drops the code but keeps the file's strings and constants. geomlib's C gives every constant its
-code reads, yet the object cannot be linked while those leftovers have no source (the data row in
-`evidence.tsv` lists them). So an object's files are settled by references from its `.text` to their
+code reads, and the build copies the leftovers from the original so that the object can be linked
+([fidelity.md](fidelity.md) rule 4). So an object's files are settled by references from its `.text` to their
 `.cpp` strings where any exist; otherwise by `.rodata` position, graded provisional unless an
 exact `.rodata` range bounds it. An object with neither a static initializer nor a header block
 would not show up in this count at all.

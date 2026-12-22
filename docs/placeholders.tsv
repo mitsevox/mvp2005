@@ -74,12 +74,8 @@ declared	DatabaseStandings::Unk08	src/unk/unk_8052A208.cpp
 declared	DatabaseStandings::Unk10	src/unk/unk_8052A208.cpp
 declared	DatabaseStandings::Unk18	src/unk/unk_8052A208.cpp
 declared	GCInterface::UpdateTaskUnk8	src/realmemcard/gc_interface.h
-declared	GeomIntersection::Unk08	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
-declared	GeomIntersectionRecord::Unk08	src/common/geomlib/geom.h
-declared	GeomIntersectionRecord::Unk10	src/common/geomlib/geom.h
-declared	GeomIntersectionRecord::Unk18	src/common/geomlib/geom.h
 declared	SetUnk8061AC54	src/common/frontend/femanager.cpp
 declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
@@ -823,6 +819,10 @@ symbol	Unk14__12GeomMaterial	0x8035ED3C
 symbol	Unk18__12GeomMaterial	0x8035ED44
 symbol	Unk1C__12GeomMaterial	0x8035ED4C
 symbol	Unk20__12GeomMaterial	0x8035ED54
+symbol	Unk08__16GeomIntersection	0x8035F590
+symbol	Unk08__22GeomIntersectionRecord	0x8035F60C
+symbol	Unk10__22GeomIntersectionRecord	0x8035F614
+symbol	Unk18__22GeomIntersectionRecord	0x8035F618
 symbol	Unk70__19cStadiumUpgradeBase	0x80361708
 symbol	Unk78__19cStadiumUpgradeBase	0x80361710
 symbol	Unk88__19cStadiumUpgradeBase	0x8036171C

@@ -130,6 +130,15 @@ asm without evidence that EA wrote that code in assembly, register variables or 
 order loads and stores, and inline helpers invented to push the compiler (a pass-through that no
 other code would call, around something that could be called directly).
 
+**Data of dropped functions** (owner, 2026-12-22). EA's linker dropped the functions the game never
+uses but kept their strings and constants, in every game object. Their source is gone, and a
+function invented to make them is dead code kept for its bytes, so it is banned. A unit whose C is
+otherwise complete may link with them copied from the original: each piece is a row in
+`config/<target id>/leftover_data.tsv` that says what it is, and `tools/leftover_data.py` puts it in
+place, and fails the build if any code or data in the game refers to it. A string or constant that
+our C should have made is never listed: find the source form. The linked bytes the progress report
+counts as data include the copied ones, so the PR that links a unit says how many there are.
+
 **Partial units.** A unit can land with some functions not yet exact (its object stays
 `NonMatching` in `configure.py`, so the game still links the asm). Every rule here applies to the
 non-exact functions too, and the hostile review covers them. Their C is the natural EA form at its

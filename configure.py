@@ -430,7 +430,9 @@ cflags_spch = ["-O2", "-G0", "-fno-strength-reduce"]
 # vtable and the functions the compiler writes itself stay in the DOL's asm and the object links
 # against them (tools/linkonce_data.py, which checks those functions against the original first,
 # and fails the build on a difference when the unit is Matching).
-# ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too.
+# ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too. The strings
+# and constants it kept of the functions it dropped have no source: a Matching unit gets the ones
+# config/<ver>/leftover_data.tsv lists from the original (tools/leftover_data.py).
 def GameObject(status: bool, unit: str) -> Object:
     strict = "--strict " if status else ""
     return Object(
@@ -439,6 +441,7 @@ def GameObject(status: bool, unit: str) -> Object:
         post_build=[
             f"$python tools/linkonce_data.py {strict}{{out}}",
             f"$python tools/strip_unused.py --gcc --unit {unit} {{out}}",
+            *([f"$python tools/leftover_data.py --unit {unit} {{out}}"] if status else []),
         ],
         post_build_implicit=[
             Path("tools/strip_unused.py"),
@@ -446,6 +449,7 @@ def GameObject(status: bool, unit: str) -> Object:
             Path("orig") / config.version / "sys" / "main.dol",
             Path("config") / config.version / "splits.txt",
             Path("config") / config.version / "symbols.txt",
+            *([Path("tools/leftover_data.py"), Path("config") / config.version / "leftover_data.tsv"] if status else []),
         ],
     )
 
@@ -952,7 +956,7 @@ config.libs = [
         [
             # EA built geomlib as one translation unit (docs/filemap.md): geomlib_all.cpp
             # includes the library's .cpp files, so it links only once every file matches.
-            GameObject(NonMatching, "common/geomlib/geomlib_all.cpp"),
+            GameObject(Matching, "common/geomlib/geomlib_all.cpp"),
         ],
     ),
     # The compiler-made functions ngcld pooled after the game code (docs/compiler.md "Compiler-made
