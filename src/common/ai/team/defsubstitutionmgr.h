@@ -40,8 +40,13 @@ private:
     cPitcherReference mPairs[2];
 };
 
-// The defensive substitution role tracks the pitchers affected by changes to the lineup.
-// In progress: some lineup fields still belong to the shared base's unknown layout.
+// Marks a position of the lineup as looked at while a manager goes through the fielders.
+struct cCheckedPosition {
+    cCheckedPosition() : mIsChecked(0) {}
+    int mIsChecked;
+};
+
+// The fielding team's substitutions: the bullpen, pitching changes and late-game defense.
 class cDefSubstitutionMgr : public cSubstitutionMgr {
 public:
     cDefSubstitutionMgr(cAIManager* manager, cTPScene* scene);
@@ -55,6 +60,14 @@ public:
     void PreparePitchSubstitutions();
     void CheckPitcherSubstitutions();
     void NotifyRosterPitchers();
+    void ApplyPendingPitcherChanges();
+    void ReplaceNonPitcher();
+
+    // Whether the side has nobody ready to come in.
+    int IsBullpenCold(int side);
+    // The reasons here and below are eReplacementReason's.
+    void WarmUpPlayer(cPlayer* pitcher, int reason);
+    void OnWarmUp(int side);
 
     // The number of pitcher-reference pairs recorded for a side since reset.
     int GetPitcherReferenceCount(int side);
@@ -66,25 +79,61 @@ public:
     void RemoveReferencePlayer(int side, cPlayer* reference);
     void RemoveBullpenReference(cPlayer* pitcher, cPlayer* leaving);
 
+    // Whether it is time for the closer, for a setup man, or for the reliever kept for this batter.
+    int CheckFirstPitcherReplacement(cPlayer* pitcher);
+    int CheckSecondPitcherReplacement(cPlayer* pitcher);
+    bool HasBullpenReferenceForBatter(cPlayer* pitcher);
+
     int GetPitchEventCount() const { return mPitchEventCount; }
 
 private:
     int ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* incoming, int eventDetail);
     int ApplySelectedSubstitution(cPlayer* outgoing, cPlayer* incoming);
-    bool TryPairedSubstitution(cPlayer* outgoing, cPlayer* incoming, cPlayer* currentPitcher,
-                               cPlayer* alternatePitcher);
+    // Brings in a pitcher and a fielder together. They trade places in the batting order.
+    bool TryPairedSubstitution(cPlayer* outgoing, cPlayer* incoming, cPlayer* fielder,
+                               cPlayer* newFielder);
+    int TryDoubleSwitch(cPlayer* outgoing, cPlayer* incoming);
     void CheckBullpenPitchers(int side);
     bool CanCheckDefensiveSubstitutions(int side);
-    cPlayer* ChooseBenchReplacement(cPlayer* player, int replacementReason, cPlayer* opposingBatter);
-    bool CheckFirstPitcherReplacement(cPlayer* pitcher);
-    bool CheckSecondPitcherReplacement(cPlayer* pitcher);
+    cPlayer* ChooseBenchReplacement(cPlayer* player, int replacementReason,
+                                    cPlayer* opposingBatter);
     void RemoveTeamBullpenPitchers(cPlayer* player);
     bool ExceedsReplacementThreshold(cPlayer* player, int value);
-    bool CanTryPitcherReplacement(cPlayer* player, int inningLimit, bool excludeRosterList50);
-    bool HasBullpenReferenceForBatter(cPlayer* pitcher);
+    bool CanTryPitcherReplacement(cPlayer* player, int inningLimit, bool excludeCloser);
     int GetBullpenReference(cPlayer* pitcher);
     void CheckPitcherChange();
     void CheckReplacementPitcher();
+
+    // Changes of pitcher. An urgency comes from GetReplacementUrgency.
+    void ConsiderPitchingChange(cPlayer* pitcher);
+    int ChangePitcher(cPlayer* pitcher, int reason, int urgency);
+    int CanUseCloser(cPlayer* pitcher, int innings);
+    int ShouldBringInCloser(cPlayer* pitcher, int innings);
+    int ShouldBringInSetupMan(cPlayer* pitcher, int innings);
+
+    // The bullpen.
+    void PrepareBullpen(int side, int reason, int urgency);
+    int WarmUpReliever(cPlayer* pitcher, int reason);
+    int WarmUpForMatchup(cPlayer* pitcher, int reason, cPlayer* batter, int spot);
+    int ShouldWarmUpCloser(cPlayer* pitcher);
+    int ShouldWarmUpSetupMan(cPlayer* pitcher, int excludeCloser);
+    int ShouldStopWarmingUp(cPlayer* pitcher, int urgency);
+    void CheckBullpenPitcher(cPlayer* pitcher);
+    void StopUnneededWarmUp(cPlayer* pitcher);
+
+    // Relievers for a single batter.
+    int IsMatchupSituation(cPlayer* pitcher, int innings, int minimumLead, int maximumLead);
+    int FindMatchup(cPlayer* pitcher, cPlayer** batter, int* spot);
+    int IsToughMatchup(cPlayer* pitcher, cPlayer* batter);
+    int HasToughBatterComingUp(cPlayer* pitcher, int unused);
+    int CountReferencesToBatter(cPlayer* pitcher, cPlayer* batter);
+    void SetBullpenReference(cPlayer* pitcher, cPlayer* batter);
+
+    // Changes of fielders. checked has an entry for each position.
+    void MakeDefensiveReplacements();
+    cPlayer* FindWeakestFielder(int side, cCheckedPosition* checked);
+    void RestRegulars();
+    cPlayer* FindRegularToRest(int side, cCheckedPosition* checked, int reason);
 
     int mPitchEventCount;               // 0x5C manager pitch events since the last reset
     cPitcherReferences mReferences[2]; // 0x60 one record per team

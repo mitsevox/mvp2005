@@ -21,7 +21,6 @@ public:
 
     static cStealTunables* Get();
 
-private:
     static const char* sClassName;
 
     int m2Outs_R1st;                 // 0x04
@@ -85,7 +84,6 @@ public:
 
     static cHitNRunTunables* Get();
 
-private:
     static const char* sClassName;
 
     float CH_Min;                    // 0x04
@@ -123,8 +121,20 @@ private:
     int DP_Mod;                      // 0x84
 };
 
-// The batting team's decisions between pitches. In progress: the offense file path is
-// EA's, while the manager's class name and the unreflected fields are inferred.
+// The play the offense has on for a pitch. A steal of second can go with a steal of third or with
+// the hit and run.
+enum eOffStrategy {
+    kStrategyUndecided = -1,
+    kStrategyNone = 0,
+    kStrategyStealSecond = 0x1,
+    kStrategyStealThird = 0x2,
+    kStrategyHitAndRun = 0x4,
+    kStrategyBunt = 0x8,
+    kStrategyFlyBall = 0x10,    // the batter tries to bring a runner in from third
+    kStrategyHitToRight = 0x20  // the batter tries to hit behind the runner on first
+};
+
+// The batting team's plays: steals, bunts, the hit-and-run, and swings that move a runner along.
 class cOffStrategyMgr : public cTeamAI {
 public:
     cOffStrategyMgr(cAIManager* manager, cTPScene* scene);
@@ -134,15 +144,22 @@ public:
     void Init();
     void ResetForPlay();
     void OnNextPitch();
+    // Picks the play for the next pitch, once, when the computer runs the batting team.
+    void UpdateStrategy();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallPutInPlay();
 
+    // The bunt that moves a runner over, and the one for a hit with nobody on. Each returns
+    // kStrategyBunt or kStrategyUndecided.
+    int ConsiderSacrifice(cPlayer* batter);
+    int ConsiderBuntForHit(cPlayer* batter);
+
     // Drops the play the offense had on.
-    void ClearStrategy() { mStrategy = 0; }
+    void ClearStrategy() { mStrategy = kStrategyNone; }
 
     // A pending strategy and a cleared strategy have no active flags.
     bool HasStrategyFlag(int flag) const {
-        if (mStrategy != -1 && mStrategy != 0)
+        if (mStrategy != kStrategyUndecided && mStrategy != kStrategyNone)
             return (mStrategy & flag) != 0;
         return false;
     }
@@ -150,16 +167,26 @@ public:
 private:
     void Reset();
     void ResetPitchStrategy();
+    // Empty in this build. Called before each look at a play.
+    void Unk801AE75C();
 
-    cStealTunables* mStealTunables;
-    cHitNRunTunables* mHitNRunTunables;
-    int mStrategy;             // 0x14 chosen action, or -1 while a decision is pending
-    unsigned int mUnk18;       // 0x18 random value from 1 to 2, use unresolved
-    unsigned int mUnk1C;       // 0x1C separate random value from 1 to 2, use unresolved
-    int mStealCounts[7];        // 0x20 indexed by the runner's side selector
-    int mUnk3C;                // 0x3C cleared at the start of a game, use unresolved
-    float mStealRoll;          // 0x40 random percentage for the steal decision
-    int mStealRoll100;         // 0x44 integer roll for the second steal test
+    // Each returns the play it settles on, or kStrategyUndecided.
+    int ConsiderHitAndRun();
+    int ConsiderSteal();
+    int ConsiderSwingOnSteal();
+    int ConsiderSituationalHitting();
+    int GetThreeBallStealChance();
+
+    cStealTunables* mStealTunables;     // 0x0C
+    cHitNRunTunables* mHitNRunTunables; // 0x10
+    int mStrategy;             // 0x14 an eOffStrategy, or several steals together
+    int mStealLimits[2];       // 0x18 each side stops running after losing 1 or 2 runners
+    int mRunnersCaught[2];     // 0x20 the runners each side has lost on steals
+    int mStealSecondTries[2];  // 0x28 how often each play has had a chance, by side. Only counted.
+    int mStealThirdTries[2];   // 0x30
+    int mHitAndRunTries[2];    // 0x38
+    float mBuntRoll;           // 0x40 this pitch's roll for a bunt with nobody on, 0 to 100
+    int mSacrificeRoll;        // 0x44 this pitch's roll for a sacrifice, 0 to 99
 };
 
 #endif

@@ -19,6 +19,8 @@
 #include "common/ai/team/defstrategymgr.cpp"
 #include "common/ai/team/defsubstitutionmgr.cpp"
 #include "common/ai/team/offstrategymgr.cpp"
+#include "common/ai/team/offsubstitutionmgr.cpp"
 #include "common/ai/team/substitutionmgr.cpp"
+#include "common/ai/team/teamai.cpp"
 #include "common/ai/umpire/umpireactor.cpp"
 #include "common/ai/umpire/umpireai.cpp"

@@ -15,7 +15,7 @@
 #include "common/ai/team/defstrategymgr.h"
 #include "common/ai/team/defsubstitutionmgr.h"
 #include "common/ai/team/offstrategymgr.h"
-#include "common/ai/team/substitutionmgr.h"
+#include "common/ai/team/offsubstitutionmgr.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
@@ -39,12 +39,6 @@ extern "C" void fn_80176F4C(cBullpenAI* bullpen);
 extern "C" void fn_80178CF8(cBenchAI* bench);
 extern "C" void fn_80179D90(cTPScene* scene);
 extern "C" void fn_8017A1FC(cTPScene* scene);
-extern "C" void fn_801A9724(cDefStrategyMgr* defense);
-extern "C" void fn_801A98C4(cDefStrategyMgr* defense);
-extern "C" void fn_801ABB0C(cDefSubstitutionMgr* defense);
-extern "C" void fn_801ABC14(cDefSubstitutionMgr* defense);
-extern "C" void fn_801AE17C(cDefSubstitutionMgr* defense, int side);
-extern "C" void fn_801AE760(cOffStrategyMgr* offense);
 extern "C" void fn_801BAB5C(cUmpireAI* umpire);
 extern "C" int fn_801BAC74(cUmpireAI* umpire, int side, float heat, TimelineEvent* call);
 extern "C" void fn_801BAE90(cUmpireAI* umpire);
@@ -212,7 +206,7 @@ void cAIManager::Update()
         mBenchAI->UpdateFrame();
         if (mScene->mMode == 0) {
             if (mScene->mBackend->mGame.mState->mState.GetOuts() <= 2) {
-                fn_801AE760(mOffStrategy);
+                mOffStrategy->UpdateStrategy();
                 mDefStrategy->UpdateForPlay();
                 mRunnerAI->UpdateRunners();
             } else {
@@ -359,7 +353,7 @@ void cAIManager::SetUpPlay()
     if (mScene->mMode == 0) {
         mDefSubstitution->ResetForPlay();
         mOffSubstitution->ResetForPlay();
-        fn_801A9724(mDefStrategy);
+        mDefStrategy->SetUpForPlay();
     }
     mFielderAI->ResetForPlay();
     mRunnerAI->ResetRunnersOnBase();
@@ -411,7 +405,7 @@ void cAIManager::StartPlay()
     mUnk3A4->OnPitchCountdownStarted();
     if (mScene->mMode == 0) {
         mOffStrategy->OnNextPitch();
-        fn_801ABB0C(mDefSubstitution);
+        mDefSubstitution->ApplyPendingPitcherChanges();
         mOffSubstitution->PrepareForNextPitch();
     }
     fn_801BAFA4(mUmpireAI);
@@ -432,7 +426,7 @@ void cAIManager::StartPlay()
 // Refreshes defensive positioning, starts fielding mode four, and clears the pitcher state.
 void cAIManager::PrepareFieldingForPlay()
 {
-    fn_801A98C4(mDefStrategy);
+    mDefStrategy->CheckFielderSpots();
     mFielderAI->BeginMode4();
     mRunnerAI->Unk80258E64();
     mPitcherAI->ClearUnk8();
@@ -1324,7 +1318,7 @@ void cAIManager::GetBullpenPitchers(int side, cPlayer** first, cPlayer** second)
 void cAIManager::StartWarmingUp(cPlayer* pitcher)
 {
     if (pitcher) {
-        fn_801AE17C(mDefSubstitution, pitcher->mInt708);
+        mDefSubstitution->OnWarmUp(pitcher->mInt708);
         cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(pitcher->mInt708);
         int count = team->mBullpen.mPitchers.GetCount();
         if (!IsWarmingUp(pitcher) && count <= 1) {
@@ -1419,7 +1413,7 @@ void cAIManager::OnEvent(int event, cGameEvent* payload, int value)
     case BASEBALLEVENT_START_OF_HALF_INNING:
     case BASEBALLEVENT_SETUP_PLAY:
     case FE_EVENT_RETURNING_TO_INGAME:
-        fn_801ABC14(mDefSubstitution);
+        mDefSubstitution->ReplaceNonPitcher();
         break;
     }
 }

@@ -124,7 +124,7 @@ public:
     int IsGameOver();
     int IsUnderWay() const;
     void ClearGameOver();
-    void Unk8006C038(int value);
+    float Unk8006C038(int value);
 
     // Starts the game's random numbers from seed.
     void SetRandomSeed(unsigned int seed)

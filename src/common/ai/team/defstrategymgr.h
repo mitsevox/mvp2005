@@ -6,8 +6,61 @@
 
 #include "common/ai/team/teamai.h"
 
-// In progress: some alignment and coverage modes remain unresolved. The 0x8065FCA8 table
-// and constructor at 0x801A9610 identify the team AI base.
+// What an infielder has to do about the base next to them. EA names the four "ifd_none",
+// "ifd_none", "ifd_coverbase" and "ifd_onbase" (the table at 0x8061CACC).
+enum eInfieldDuty {
+    kDutyUnset,
+    kDutyNone,
+    kDutyCoverBase, // play close enough to the base to take a throw there
+    kDutyOnBase     // stand on it to hold the runner
+};
+
+// The alignments, as indexes into gInfieldAlignmentNames, gInfieldOverrideNames and
+// gOutfieldAlignmentNames. Where there are two of a kind the second is for a left-handed batter.
+enum eInfieldAlignment {
+    kInfieldUnset,
+    kInfieldAutomatic,
+    kInfieldStandard,
+    kInfieldSlapHitter = 4,
+    kInfieldPullHitter = 6,
+    kInfieldSpray = 8,
+    kInfieldIn,
+    kInfieldDoublePlay,
+    kInfieldBunt = 12,
+    kInfieldBuntSecondTaken = 14,
+    kInfieldExtremeShift
+};
+
+enum eInfieldOverride {
+    kOverrideUnset,
+    kOverrideAutomatic,
+    kOverrideNone,
+    kOverrideBaseHitBunt,
+    kOverrideGuardLines
+};
+
+enum eOutfieldAlignment {
+    kOutfieldUnset,
+    kOutfieldAutomatic,
+    kOutfieldStandard,
+    kOutfieldSlapHitter = 4,
+    kOutfieldPullHitter = 6,
+    kOutfieldSpray = 8,
+    kOutfieldBunt = 10,
+    kOutfieldIn,
+    kOutfieldExtremeShift
+};
+
+// The names of the last two are EA's debug text for them.
+enum eOutfieldDepth {
+    kDepthUnset,
+    kDepthAutomatic,
+    kDepthNormal,
+    kDepthPlayDeep,
+    kDepthPlayShallow
+};
+
+// Where the fielding team stands for each play, and who covers the bases.
 class cDefStrategyMgr : public cTeamAI {
 public:
     cDefStrategyMgr(cAIManager* manager, cTPScene* scene);
@@ -17,6 +70,10 @@ public:
     void EnterGame();
     void Restart();
     void ResetForPlay();
+    // Chooses where everyone stands for the next play.
+    void SetUpForPlay();
+    // Works out every fielder's spot for the choices made. Nothing is done with it in this build.
+    void CheckFielderSpots();
     void ClearCoverageOverrideForPlay();
     void ResetForDefensivePlay();
     void RefreshDefaultAlignments();
@@ -62,6 +119,11 @@ private:
 
     void Reset(int allTeams);
     void ApplyStandardAlignments();
+    // Works out what the automatic setting stands for, against the live batter.
+    void ChooseDefaultAlignments();
+    int ChooseInfieldAlignment();
+    int ChooseInfieldOverride();
+    int ChooseOutfieldAlignment();
     void SetDefaultAlignments(int allTeams);
     int GetMiddleCoverageFielder();
     int CalculateOutfieldDepth();
@@ -70,6 +132,17 @@ private:
     int ShouldUseExtremeShift();
     int ShouldUseSprayAlignment();
     int ShouldUsePullHitterAlignment();
+    // Whether each of the situations calls for its own alignment.
+    int ShouldPlayInfieldIn();
+    int ShouldPlayOutfieldIn();
+    int ShouldPlayForDoublePlay();
+    int ShouldExpectBunt();
+    int IsSlapHitter();
+    int IsBaseHitBunter();
+    int ShouldGuardLines();
+    // Decides which infielders stay near their base, and which of them hold a runner.
+    void AssignInfieldJobs();
+    void AssignBaseCoverageJobs();
     void DetectAlignmentChanges();
     void ClearBaseCoverageJobs();
     void ResetCoverageOverride();
@@ -77,10 +150,10 @@ private:
 
     int mDefaultInfield;         // 0x0C value used for automatic alignment
     int mDefaultInfieldOverride; // 0x10 value used for automatic override
-    int mInfieldJobs[4];         // 0x14 jobs for positions 2..5
+    int mInfieldJobs[4];         // 0x14 an eInfieldDuty for each of the positions 2..5
     int mDefaultOutfield;        // 0x24 value used for automatic alignment
     int mDefaultOutfieldDepth;   // 0x28 value used for automatic depth
-    int mBaseCoverageJobs[3];    // 0x2C jobs assigned for the three bases
+    int mBaseCoverageJobs[3];    // 0x2C an eInfieldDuty for whoever covers each of the bases
     int mInfieldAlignments[2];   // 0x38 per-side alignment choices
     int mInfieldOverrides[2];    // 0x40 per-side override choices
     int mOutfieldAlignments[2];  // 0x48 per-side alignment choices

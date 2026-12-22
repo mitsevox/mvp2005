@@ -4,11 +4,27 @@
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/scenes/sceneprivate.h"
 #include "common/animation/chooser.h"
+#include "common/database/ingamedata/backend.h"
+#include "common/database/ingamedata/pitchlog.h"
 
 // Hashes set at startup for the two offense records selected by the manager.
 extern unsigned int gStealTuneName;
 extern unsigned int gHitNRunName;
+
+// Debug switch: the play to use on every pitch, or -1.
+extern int gForcedOffensiveStrategy;
+
+inline void AddInRange(int* total, float low, float high, float value, int points) {
+    if (value >= low && value <= high)
+        *total += points;
+}
+
+inline void AddInRange(int* total, int low, int high, int value, int points) {
+    if (value >= low && value <= high)
+        *total += points;
+}
 
 // Load the two tuning records for CPU offensive decisions and seed the opening state.
 cOffStrategyMgr::cOffStrategyMgr(cAIManager* manager, cTPScene* scene) : cTeamAI(manager, scene)
@@ -25,12 +41,17 @@ cOffStrategyMgr::~cOffStrategyMgr() {}
 void cOffStrategyMgr::Reset()
 {
     ResetPitchStrategy();
-    mUnk3C = 0;
-    for (int slot = 0; slot < 7; ++slot)
-        mStealCounts[slot] = 0;
+    mRunnersCaught[0] = 0;
+    mRunnersCaught[1] = 0;
+    mStealSecondTries[0] = 0;
+    mStealSecondTries[1] = 0;
+    mStealThirdTries[0] = 0;
+    mStealThirdTries[1] = 0;
+    mHitAndRunTries[0] = 0;
+    mHitAndRunTries[1] = 0;
 #line 82 "C:/mvp2004/source/common/ai/team/offstrategymgr.cpp"
-    mUnk18 = mScene->mRandom->Random(2, __FILE__, __LINE__) + 1;
-    mUnk1C = mScene->mRandom->Random(2, __FILE__, __LINE__) + 1;
+    mStealLimits[0] = mScene->Random(2, __FILE__, __LINE__) + 1;
+    mStealLimits[1] = mScene->Random(2, __FILE__, __LINE__) + 1;
 }
 
 // Initialize the offense when the AI manager initializes its roles.
@@ -42,11 +63,525 @@ void cOffStrategyMgr::Init()
 // Roll new chances before choosing an action for this pitch.
 void cOffStrategyMgr::ResetPitchStrategy()
 {
-    mStrategy = -1;
-    float percent = 100.0f;
+    mStrategy = kStrategyUndecided;
 #line 99
-    mStealRoll = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * percent * 0.000001f;
-    mStealRoll100 = mScene->mRandom->Random(100, __FILE__, __LINE__);
+    mBuntRoll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
+    mSacrificeRoll = mScene->Random(100, __FILE__, __LINE__);
+}
+
+// Nothing is left of it in this build.
+void cOffStrategyMgr::Unk801AE75C() {}
+
+// Picks the play for the coming pitch and tells the pitch log. With runners on, the plays that move
+// them come first, in a fixed order. When somebody holds a controller the choice is theirs.
+void cOffStrategyMgr::UpdateStrategy() {
+    if (mScene->GetControllerSlot(3) != -1) {
+        mStrategy = kStrategyUndecided;
+        mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+        return;
+    }
+    if (mStrategy != kStrategyUndecided) {
+        mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+        return;
+    }
+    if (CountRunnersOnBase(!mScene->GetRoster()->GetBattingSide()) > 0) {
+        Unk801AE75C();
+        mStrategy = ConsiderSacrifice(GetOpposingBatter(2));
+        if (mStrategy != kStrategyUndecided) {
+            mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+            return;
+        }
+        mStrategy = ConsiderHitAndRun();
+        if (mStrategy != kStrategyUndecided) {
+            if (mStrategy == kStrategyStealSecond)
+                mStrategy = ConsiderSwingOnSteal();
+            mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+            return;
+        }
+        mStrategy = ConsiderSteal();
+        if (mStrategy != kStrategyUndecided) {
+            mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+            return;
+        }
+        mStrategy = ConsiderSituationalHitting();
+        if (mStrategy != kStrategyUndecided) {
+            mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+            return;
+        }
+    }
+    mStrategy = ConsiderBuntForHit(GetOpposingBatter(2));
+    if (gForcedOffensiveStrategy != -1)
+        mStrategy = gForcedOffensiveStrategy;
+    if (mStrategy == kStrategyStealThird) {
+        cPlayer* runner = mScene->mPlayers[kSlotRunnerFirst];
+        if (runner) {
+            float minimum = 0.7f;
+            float speed = runner->GetNormalized(PLAYERATTRIB_SPEED);
+            if (speed > minimum) {
+                float fraction = (speed - minimum) / (1.0f - minimum);
+                float low = 0.4f;
+                float high = 0.9f;
+                float percent = InterpolateSceneValue(low, fraction, high);
+                int chance = (int)(percent * 100.0f);
+#line 257
+                float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
+                if (roll <= chance)
+                    mStrategy |= kStrategyStealSecond;
+            }
+        }
+    }
+    if (mStrategy == kStrategyUndecided)
+        mStrategy = kStrategyNone;
+    mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+}
+
+// Has the batter hit for the runners when no other play is on: to the right side with a runner on
+// first and strikes against him, or in the air with a runner on third and an out to spare.
+int cOffStrategyMgr::ConsiderSituationalHitting() {
+    int strategy = kStrategyUndecided;
+    bool first = mScene->GetPlayer(kSlotRunnerFirst) != 0;
+    bool third = mScene->GetPlayer(kSlotRunnerThird) != 0;
+    cInGameState* game = mScene->GetRoster();
+    int runs = game->GetTeam(game->GetBattingSide())->GetRuns();
+    int lead = runs - game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
+    int outs = game->GetOuts();
+    int strikes = game->GetStrikes();
+#line 306
+    if (first &&
+        (strikes == 2 || (strikes == 1 && mScene->mRandom->Random(100, __FILE__, __LINE__) < 50)))
+        strategy = kStrategyHitToRight;
+    if (outs <= 1 && third && lead > -4)
+        strategy = kStrategyFlyBall;
+    return strategy;
+}
+
+// Whether a fast batter who bunts well and does not hit for average should bunt for a hit. Only
+// with nobody on, early in the count and before the last innings.
+int cOffStrategyMgr::ConsiderBuntForHit(cPlayer* batter) {
+    int strategy = kStrategyUndecided;
+    cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
+    if (!batter || !pitcher)
+        return kStrategyUndecided;
+    int hand = pitcher->IsRightHanded();
+    float bunting = batter->GetNormalized(PLAYERATTRIB_BUNTING);
+    float hitting = batter->GetBatterNormalized(1, hand);
+    int innings = GetScheduledInningsRemaining();
+    float speed = batter->GetNormalized(PLAYERATTRIB_SPEED);
+    int strikes = mScene->GetRoster()->GetStrikes();
+    int balls = mScene->GetRoster()->GetBalls();
+    if (speed < 0.9f || bunting < 0.8f || hitting > 0.65f || innings <= 2 || strikes > 0 ||
+        balls > 1 || CountRunnersOnBase(mScene->GetRoster()->mState.GetFieldingSide()) > 0)
+        return kStrategyUndecided;
+    Unk801AE75C();
+    const float low = 0.0f;
+    const float high = 2.0f;
+    float scale = batter->BlendTuningValues(low, high, 65);
+    float chance = speed * 5.0f * bunting * scale;
+    float roll = mBuntRoll;
+    if (roll < chance)
+        strategy = kStrategyBunt;
+    return strategy;
+}
+
+// Whether the batter gives himself up to move the runners. When a bunt is only one of the
+// possibilities, the worse he hits and the better he bunts, the more likely it is. So it is with a
+// man on second and nobody out, and late in the game.
+int cOffStrategyMgr::ConsiderSacrifice(cPlayer* batter) {
+    int strategy = kStrategyUndecided;
+    int outlook = GetBuntOutlook(batter, 0);
+    if (outlook != kBuntUnlikely) {
+        if (outlook == kBuntExpected) {
+            strategy = kStrategyBunt;
+        } else {
+            int chance = 0;
+            int hand = mScene->GetPlayer(kSlotPitcher)->IsRightHanded();
+            float hitting = batter->GetBatterNormalized(1, hand);
+            float bunting = batter->GetNormalized(PLAYERATTRIB_BUNTING);
+            bool first = mScene->GetPlayer(kSlotRunnerFirst) != 0;
+            bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
+            int outs = mScene->GetRoster()->GetOuts();
+            int strikes = mScene->GetRoster()->GetStrikes();
+            AddInRange(&chance, 0.0f, 0.499f, hitting, 50);
+            AddInRange(&chance, 0.5f, 0.599f, hitting, 20);
+            AddInRange(&chance, 0.6f, 0.699f, hitting, -10);
+            AddInRange(&chance, 0.7f, 0.799f, hitting, -20);
+            AddInRange(&chance, 0.0f, 0.349f, bunting, -100);
+            AddInRange(&chance, 0.35f, 0.499f, bunting, -40);
+            AddInRange(&chance, 0.5f, 0.599f, bunting, -20);
+            AddInRange(&chance, 0.8f, 0.899f, bunting, 5);
+            AddInRange(&chance, 0.9f, 1.0f, bunting, 10);
+            if (first && second) {
+                if (outs == 0)
+                    chance += 40;
+                else if (outs == 1)
+                    chance += 10;
+            } else if (!first && second) {
+                if (outs == 1)
+                    chance -= 20;
+            }
+            if (strikes == 2)
+                chance -= 50;
+            int innings = GetScheduledInningsRemaining();
+            if (innings <= 0)
+                chance += 30;
+            else if (innings <= 1)
+                chance += 20;
+            else if (innings <= 2)
+                chance += 10;
+            chance >>= 1;
+            strategy = kStrategyUndecided;
+            if (mSacrificeRoll < chance)
+                strategy = kStrategyBunt;
+        }
+    }
+    return strategy;
+}
+
+// Whether the batter swings while the runner on first goes, which makes a hit and run of the
+// steal. More likely for a slow runner and a good hitter.
+int cOffStrategyMgr::ConsiderSwingOnSteal() {
+    int strategy = kStrategyStealSecond;
+    cPlayer** players = mScene->mPlayers;
+    cPlayer* batter = players[kSlotBatter];
+    cPlayer* runner = players[kSlotRunnerFirst];
+    cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
+    if (!pitcher || !batter || !runner)
+        return kStrategyStealSecond;
+    const float slowRunner = 0.5f;
+    const float fastRunner = 0.1f;
+    const float poorHitter = 0.5f;
+    const float goodHitter = 1.5f;
+    const float low = -0.25f;
+    const float high = 0.25f;
+    int hand = pitcher->IsRightHanded();
+    float hitting = batter->GetBatterNormalized(0, hand);
+    float speed = runner->GetNormalized(PLAYERATTRIB_SPEED);
+    float chance = InterpolateSceneValue(slowRunner, speed, fastRunner);
+    float scale = InterpolateSceneValue(poorHitter, hitting, goodHitter);
+    float extra = batter->BlendTuningValues(low, high, 64);
+    float total = chance * scale + extra;
+#line 501
+    float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
+    if (roll < total)
+        strategy = kStrategyHitAndRun;
+    return strategy;
+}
+
+// Whether a runner goes. The tuning record adds up points for his speed and nerve, the pitcher's
+// pickoff move and the catcher's arm. A steal of third is a fast runner's play in the first six
+// innings, at a quarter of the chance, or an eighth with the heart of the order up. With three
+// balls and fewer than two out, a runner alone on first goes by the hitter's count instead.
+int cOffStrategyMgr::ConsiderSteal() {
+    int strategy = kStrategyUndecided;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    cPlayer** players = mScene->mPlayers;
+    cPlayer* pitcher = players[kSlotPitcher];
+    cPlayer* first = players[kSlotRunnerFirst];
+    cPlayer* second = players[kSlotRunnerSecond];
+    cPlayer* third = players[kSlotRunnerThird];
+    if ((first && second && third) || (!first && !second) || !pitcher)
+        return kStrategyUndecided;
+    if (mStealLimits[batter->mInt708] <= mRunnersCaught[batter->mInt708])
+        return kStrategyUndecided;
+    cBackend* backend = mScene->mBackend;
+    bool twoOuts = backend->mGame.mState->GetOuts() == 2;
+    bool canStealSecond = false;
+    bool canStealThird = false;
+    if (first && !second)
+        canStealSecond = true;
+    if (second && !third && !twoOuts)
+        canStealThird = true;
+    if (!canStealSecond && !canStealThird)
+        return kStrategyUndecided;
+    cPlayer* runner = second;
+    int scoreDiff = 0;
+    if (canStealSecond)
+        runner = first;
+    cPlayer* catcher = mScene->GetLineupPlayer(4, 1);
+    float speed;
+    float stealing = runner->GetNormalized(PLAYERATTRIB_BASERUNNING);
+    speed = runner->GetNormalized(PLAYERATTRIB_SPEED);
+    float pickoff = pitcher->GetPitcherNormalized(1);
+    float armStrength = catcher->GetNormalized(PLAYERATTRIB_THROWSTRENGTH);
+    float armAccuracy = catcher->GetNormalized(PLAYERATTRIB_THROWACCURACY);
+    const float minimumSpeed = 0.85f;
+    if (canStealThird) {
+        if (speed < minimumSpeed || backend->mGame.mState->GetInning() > 5)
+            return kStrategyUndecided;
+    }
+    int speedMod = 0;
+    int stealMod = 0;
+    int pickoffMod = 0;
+    int strengthMod = 0;
+    int accuracyMod = 0;
+    int scoreMod = 0;
+    int situationMod = 0;
+    int total = 0;
+    AddInRange(&speedMod, mStealTunables->SpeedMin, mStealTunables->SpeedMax, speed,
+               mStealTunables->SpeedMod);
+    AddInRange(&speedMod, mStealTunables->SpeedLowMin, mStealTunables->SpeedLowMax, speed,
+               mStealTunables->SpeedLowMod);
+    total += speedMod;
+    if (total == mStealTunables->SpeedLowMod)
+        return kStrategyUndecided;
+    int hand = pitcher->IsRightHanded();
+    float hitting = batter->GetBatterNormalized(1, hand);
+    if (twoOuts && hitting > 0.75f)
+        situationMod = mStealTunables->m2Outs_R1st;
+    if (backend->mGame.mState->GetStrikes() == 2)
+        situationMod -= 2;
+    total += situationMod;
+    AddInRange(&stealMod, mStealTunables->StealAMin, mStealTunables->StealAMax, stealing,
+               mStealTunables->StealAMod);
+    AddInRange(&stealMod, mStealTunables->StealBMin, mStealTunables->StealBMax, stealing,
+               mStealTunables->StealBMod);
+    AddInRange(&stealMod, mStealTunables->StealCMin, mStealTunables->StealCMax, stealing,
+               mStealTunables->StealCMod);
+    total += stealMod;
+    AddInRange(&pickoffMod, mStealTunables->PickOffAMin, mStealTunables->PickOffAMax, pickoff,
+               mStealTunables->PickOffAMod);
+    AddInRange(&pickoffMod, mStealTunables->PickOffBMin, mStealTunables->PickOffBMax, pickoff,
+               mStealTunables->PickOffBMod);
+    total += pickoffMod;
+    AddInRange(&strengthMod, mStealTunables->CatcherArmStrAMin, mStealTunables->CatcherArmStrAMax,
+               armStrength, mStealTunables->CatcherArmStrAMod);
+    AddInRange(&strengthMod, mStealTunables->CatcherArmStrBMin, mStealTunables->CatcherArmStrBMax,
+               armStrength, mStealTunables->CatcherArmStrBMod);
+    total += strengthMod;
+    AddInRange(&accuracyMod, mStealTunables->CatcherArmAccAMin, mStealTunables->CatcherArmAccAMax,
+               armAccuracy, mStealTunables->CatcherArmAccAMod);
+    AddInRange(&accuracyMod, mStealTunables->CatcherArmAccBMin, mStealTunables->CatcherArmAccBMax,
+               armAccuracy, mStealTunables->CatcherArmAccBMod);
+    total += accuracyMod;
+    AddInRange(&scoreMod, mStealTunables->ScoreDiffAMin, mStealTunables->ScoreDiffAMax, scoreDiff,
+               mStealTunables->ScoreDiffAMod);
+    AddInRange(&scoreMod, mStealTunables->ScoreDiffBMin, mStealTunables->ScoreDiffBMax, scoreDiff,
+               mStealTunables->ScoreDiffBMod);
+    total += scoreMod;
+    if (canStealThird) {
+        int divisor = 4;
+        unsigned char spot =
+            mScene->GetRoster()->GetTeam(runner->mInt708)->mLineup.mOrder.GetPosition();
+        if (spot >= 2 && spot <= 4)
+            divisor = 8;
+        total /= divisor;
+    }
+    if (first && !second && !third && first->GetNormalized(PLAYERATTRIB_SPEED) >= 0.5f &&
+        backend->mGame.mState->GetBalls() == 3 && backend->mGame.mState->GetOuts() <= 1) {
+        if (backend->mGame.mState->GetStrikes() == 0)
+            total = 0;
+        else
+            total = GetThreeBallStealChance();
+    }
+    float roll = 0.0f;
+    float chance = total;
+    if (total > 0) {
+        const float low = 0.0f;
+        const float high = 2.0f;
+        float scale = runner->BlendTuningValues(low, high, 40);
+#line 766
+        roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
+        chance *= scale;
+        if (roll <= chance) {
+            if (canStealThird)
+                strategy = kStrategyStealThird;
+            else if (canStealSecond)
+                strategy = kStrategyStealSecond;
+        }
+    }
+    if (chance > 0.0f) {
+        if (canStealSecond)
+            ++mStealSecondTries[runner->mInt708];
+        else
+            ++mStealThirdTries[runner->mInt708];
+    }
+    return strategy;
+}
+
+// The chance in percent that the runner on first goes with three balls and one or two strikes. It
+// grows with the batter's contact, up to the best hitters. A close game and the middle innings
+// raise it. With one strike it is half as much.
+int cOffStrategyMgr::GetThreeBallStealChance() {
+    cBackend* backend = mScene->mBackend;
+    if (!backend)
+        return 0;
+    cInGameState* game = backend->mGame.mState;
+    int stage = 0;
+    int inning = game->GetInning();
+    if (inning >= 4 && inning <= 6)
+        stage = 1;
+    else if (inning > 6)
+        stage = 2;
+    int runs = game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
+    int lead = runs - game->GetTeam(game->GetBattingSide())->GetRuns();
+    int margin = 0;
+    if (lead > 3)
+        margin = 1;
+    else if (lead < -3)
+        margin = 2;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
+    float contact = 1.0f;
+    // The rating is thrown away, so every batter counts as one of the best.
+    if (batter && pitcher)
+        batter->GetBatterNormalized(0, pitcher->IsRightHanded());
+    const float fairLow = 0.7f;
+    const float fairHigh = 0.79f;
+    const float goodLow = 0.79f;
+    const float goodHigh = 0.89f;
+    const float bestLow = 0.89f;
+    const float bestHigh = 1.0f;
+    int chance = -1;
+    switch (stage) {
+    case 0:
+        if (contact >= fairLow && contact <= fairHigh) {
+            if (margin == 0)
+                chance = 75;
+            else if (margin == 1)
+                chance = 60;
+            else
+                chance = 50;
+        } else if (contact > goodLow && contact <= goodHigh) {
+            if (margin == 0)
+                chance = 80;
+            else if (margin == 1)
+                chance = 65;
+            else
+                chance = 55;
+        } else if (contact > bestLow && contact <= bestHigh) {
+            if (margin == 0)
+                chance = 90;
+            else if (margin == 1)
+                chance = 75;
+            else
+                chance = 65;
+        } else {
+            chance = 0;
+        }
+        break;
+    case 1:
+        if (contact >= fairLow && contact <= fairHigh) {
+            if (margin == 0)
+                chance = 80;
+            else if (margin == 1)
+                chance = 65;
+            else
+                chance = 55;
+        } else if (contact > goodLow && contact <= goodHigh) {
+            if (margin == 0)
+                chance = 85;
+            else if (margin == 1)
+                chance = 70;
+            else
+                chance = 60;
+        } else if (contact > bestLow && contact <= bestHigh) {
+            if (margin == 0)
+                chance = 95;
+            else if (margin == 1)
+                chance = 80;
+            else
+                chance = 70;
+        } else {
+            chance = 0;
+        }
+        break;
+    case 2:
+        if (contact >= fairLow && contact <= fairHigh) {
+            if (margin == 0)
+                chance = 70;
+            else if (margin == 1)
+                chance = 55;
+            else
+                chance = 45;
+        } else if (contact > goodLow && contact <= goodHigh) {
+            if (margin == 0)
+                chance = 75;
+            else if (margin == 1)
+                chance = 60;
+            else
+                chance = 50;
+        } else if (contact > bestLow && contact <= bestHigh) {
+            if (margin == 0)
+                chance = 85;
+            else if (margin == 1)
+                chance = 70;
+            else
+                chance = 60;
+        } else {
+            chance = 0;
+        }
+        break;
+    }
+    if (backend->mGame.mState->GetStrikes() == 1)
+        chance /= 2;
+    return chance;
+}
+
+// Whether the runner on first goes and the batter swings behind him. It takes a hitter's count, a
+// runner on first alone, fewer than two outs and a lead of nine at most. The tuning record weighs
+// the hitter, the runner and the inning.
+int cOffStrategyMgr::ConsiderHitAndRun() {
+    int strategy = kStrategyUndecided;
+    cPlayer** players = mScene->mPlayers;
+    cPlayer* batter = players[kSlotBatter];
+    cPlayer* first = players[kSlotRunnerFirst];
+    cPlayer* second = players[kSlotRunnerSecond];
+    cPlayer* third = players[kSlotRunnerThird];
+    if (!batter || !first || second || third)
+        return kStrategyUndecided;
+    if (mStealLimits[batter->mInt708] <= mRunnersCaught[batter->mInt708])
+        return kStrategyUndecided;
+    cBackend* backend = mScene->mBackend;
+    cInGameState* game = backend->mGame.mState;
+    int outs = game->GetOuts();
+    int strikes = game->GetStrikes();
+    int balls = game->GetBalls();
+    if (outs == 2 || strikes == 2 || balls <= 1)
+        return kStrategyUndecided;
+    int runs = game->GetTeam(game->GetBattingSide())->GetRuns();
+    int lead = runs - game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
+    if (lead > 9)
+        return kStrategyUndecided;
+    cHitNRunTunables* tunables = mHitNRunTunables;
+    int hand = mScene->GetLineupPlayer(4, 0)->IsRightHanded();
+    float contact = batter->GetBatterNormalized(0, hand);
+    float power = batter->GetBatterNormalized(1, hand);
+    float batterSpeed = batter->GetNormalized(PLAYERATTRIB_SPEED);
+    float runnerSpeed = first->GetNormalized(PLAYERATTRIB_SPEED);
+    float stealing = first->GetNormalized(PLAYERATTRIB_BASERUNNING);
+    int contactMod = 0;
+    int powerMod = 0;
+    int batterMod = 0;
+    int runnerMod = 0;
+    int stealMod = 0;
+    int total = 10;
+    AddInRange(&contactMod, tunables->CH_Min, tunables->CH_Max, contact, tunables->CH_Mod);
+    AddInRange(&contactMod, tunables->CL_Min, tunables->CL_Max, contact, tunables->CL_Mod);
+    total += contactMod;
+    AddInRange(&powerMod, tunables->P_Min, tunables->P_Max, power, tunables->P_Mod);
+    total += powerMod;
+    AddInRange(&batterMod, tunables->HS_Min, tunables->HS_Max, batterSpeed, tunables->HS_Mod);
+    AddInRange(&batterMod, tunables->HSL_Min, tunables->HSL_Max, batterSpeed, tunables->HSL_Mod);
+    total += batterMod;
+    AddInRange(&runnerMod, tunables->RSH_Min, tunables->RSH_Max, runnerSpeed, tunables->RSH_Mod);
+    AddInRange(&runnerMod, tunables->RSL_Min, tunables->RSL_Max, runnerSpeed, tunables->RSL_Mod);
+    total += runnerMod;
+    AddInRange(&stealMod, tunables->RSTH_Min, tunables->RSTH_Max, stealing, tunables->RSTH_Mod);
+    AddInRange(&stealMod, tunables->RSTL_Min, tunables->RSTL_Max, stealing, tunables->RSTL_Mod);
+    total += stealMod;
+    AddInRange(&total, tunables->I_Min, tunables->I_Max, backend->mGame.mState->GetInning() + 1,
+               tunables->I_Mod);
+    const float low = 0.0f;
+    const float high = 2.0f;
+    float scale = batter->BlendTuningValues(low, high, 64);
+#line 1211
+    float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
+    float chance = total * scale;
+    if (roll <= chance)
+        strategy = kStrategyHitAndRun;
+    if (chance > 0.0f)
+        ++mHitAndRunTries[batter->mInt708];
+    return strategy;
 }
 
 // Reset notification from the AI manager. The offense has no extra play-reset work.
@@ -61,18 +596,19 @@ void cOffStrategyMgr::OnNextPitch()
     ResetPitchStrategy();
 }
 
-// Count an active steal when its runner is removed from play.
+// Counts a runner who is lost while he steals.
 void cOffStrategyMgr::OnRunnerRemoved(cPlayer* runner, cPlayer*, int)
 {
     if (runner && mScene->mUnk700->mRunnerAI->IsStealInProgress(runner))
-        ++mStealCounts[runner->mInt708];
+        ++mRunnersCaught[runner->mInt708];
 }
 
 // End the strategy actions which are specific to the pitch once the ball is in play.
 void cOffStrategyMgr::OnBallPutInPlay()
 {
-    if (mStrategy == 1 || mStrategy == 2 || mStrategy == 4)
-        mStrategy = 0;
+    if (mStrategy == kStrategyStealSecond || mStrategy == kStrategyStealThird ||
+        mStrategy == kStrategyHitAndRun)
+        mStrategy = kStrategyNone;
 }
 
 // Registers this class with the CPU steal tuning type.

@@ -728,6 +728,8 @@ public:
     void WarmUp(int pitches, int free);
     float GetWarmth();
     int IsRightHanded();
+    bool IsPitching() { return mIsPitching; }
+    int GetCurrentRole() { return mRole; }
 
     int mForm;              // 0x00 how well they throw today, one of ePitchForm
     cPlayer* mPlayer;       // 0x04 the player it belongs to
