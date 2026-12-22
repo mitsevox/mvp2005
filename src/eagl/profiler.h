@@ -20,7 +20,7 @@ public:
         float mTotalValue;
 
         History();
-        void Record(unsigned int index, float cycles, float value);
+        void Record(unsigned int index, unsigned int cycles, float value);
     };
 
     const char* mName;
@@ -49,6 +49,7 @@ public:
     void AddRegionToList();
     void RemoveRegionFromList();
     void ProcessRegion(unsigned int frameTime);
+    void DrawRegion(float x, float y, unsigned int index, int pass, float& total);
     static void DrawRegions();
 };
 

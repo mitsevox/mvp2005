@@ -97,12 +97,14 @@ public:
         TARList(const ModelShape& shape) : ModelShape(shape) {}
     };
 
-    // In progress: the recovered searches use records with a sixteen-byte stride.
+    // One of the model's render variables, such as a light or a colour. In progress: the word
+    // at 0x08 is unknown.
     struct Variable {
         const char* mName;
-        char mPad04[2]; // The field before the variable flags.
+        short mSize; // Of one value, in bytes.
         unsigned short mFlags;
-        char mPad08[8]; // The value and its other metadata are in the remaining bytes.
+        char mPad08[4]; // The unknown word before the value.
+        void* mValue;
 
         bool IsModifiable() const;
     };
@@ -116,15 +118,17 @@ public:
 
             // Marks a record or the end of its table.
             iterator(const Variable* variable) : mVariable(variable) {}
+            ~iterator() {}
         };
 
         iterator find_first(const char* prefix) const;
         iterator find_end(const char* prefix) const;
-
-    private:
+        iterator begin() const { return iterator(mVariables); }
         // One past the last record in this table.
         iterator end() const { return iterator(mCount + mVariables); }
+        int size() const { return mCount; }
 
+    private:
         const Variable* mVariables;
         int mCount;
     };
@@ -189,6 +193,7 @@ public:
     void CheckIfSafeToDelete();
 
     int GetGroupCount() const { return mGroupCount; }
+    const VariableTable& GetVariableTable() const { return mVariableTable; }
 
 private:
     friend void EAGLInternal::ModelConstructor(void*, EAGL::DynamicLoader*, const char*);
