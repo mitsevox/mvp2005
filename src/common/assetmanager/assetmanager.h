@@ -1,6 +1,7 @@
 #ifndef ASSET_MANAGER_H
 #define ASSET_MANAGER_H
 
+#include "common/assetmanager/texturesetsource.h"
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmath.h"
 #include "common/assetmanager/assetmanager_io.h"
@@ -15,7 +16,6 @@ struct FONT;
 class cMemHeap;
 class Geom;
 struct GeomFileHeader;
-struct TextureSetSource;
 
 extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" int GetResourceFileSize(const char* path);
@@ -50,6 +50,9 @@ private:
     Region mRegions[2];
 };
 
+// The one set of memory pools, created on first use.
+cResourceMemoryPools* GetResourceMemoryPools();
+
 // The allocation, constructor and geometry loader establish the two pointers.
 class cCollisionResource {
 public:
@@ -81,14 +84,6 @@ struct TextureSetProfile {
     unsigned char mVariantKey;
     unsigned char mColorIndex;
     unsigned char mClassIndex;
-};
-
-// The two keys select a texture-set profile.
-struct TextureSetSource {
-    TextureSetSource() : mSourceKey(0), mVariantKey(0) {}
-
-    int mSourceKey;
-    int mVariantKey;
 };
 
 // Each palette entry provides three eight-bit components.
@@ -300,10 +295,59 @@ private:
     void* mSkeleton;
 };
 
-// In progress. The slot searches establish the three array bases and strides.
-// The original virtual table is retained separately.
-class cAssetManager {
+// What the animation library asks the game for: animations by name, and the skeleton's numbers.
+class cAnimationProvider {
 public:
+    virtual float QueryAnimationDuration(unsigned int hash) = 0;
+    virtual void Slot2() = 0;
+    virtual void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
+                                          EAGLAnim::FnAnim* auxiliary) = 0;
+    virtual bool AcquireAnimationResource(unsigned int hash, float* duration,
+                                          EAGLAnim::FnAnim** animation,
+                                          EAGLAnim::FnAnim** auxiliary) = 0;
+    virtual int GetHatNodeIndex() = 0;
+    virtual int GetHeadNodeIndex() = 0;
+    virtual int GetNeckNodeIndex() = 0;
+    virtual int Unk802CB768() = 0;
+    virtual int GetLeftEyeNodeIndex() = 0;
+    virtual int GetRightEyeNodeIndex() = 0;
+    virtual int GetHipsNodeIndex() = 0;
+    virtual int GetTrajectoryNodeIndex() = 0;
+    virtual int GetChooserRecordIndex() = 0;
+    virtual int GetLeftThumbNodeIndex() = 0;
+    virtual int GetRightThumbNodeIndex() = 0;
+    virtual int Unk802CB778() = 0;
+    virtual int Unk802CB7A8() = 0;
+    virtual int Unk802CB790() = 0;
+};
+
+// In progress. The slot searches establish the three array bases and strides.
+class cAssetManager : public cAnimationProvider {
+public:
+    cAssetManager();
+    virtual float QueryAnimationDuration(unsigned int hash);
+    virtual void Slot2();
+    virtual void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
+                                          EAGLAnim::FnAnim* auxiliary);
+    virtual bool AcquireAnimationResource(unsigned int hash, float* duration,
+                                          EAGLAnim::FnAnim** animation,
+                                          EAGLAnim::FnAnim** auxiliary);
+    virtual int GetHatNodeIndex();
+    virtual int GetHeadNodeIndex();
+    virtual int GetNeckNodeIndex();
+    virtual int Unk802CB768();
+    virtual int GetLeftEyeNodeIndex();
+    virtual int GetRightEyeNodeIndex();
+    virtual int GetHipsNodeIndex();
+    virtual int GetTrajectoryNodeIndex();
+    virtual int GetChooserRecordIndex();
+    virtual int GetLeftThumbNodeIndex();
+    virtual int GetRightThumbNodeIndex();
+    virtual int Unk802CB778();
+    virtual int Unk802CB7A8();
+    virtual int Unk802CB790();
+    virtual ~cAssetManager();
+
     void LoadStadiumLightingIndex();
 
     void BindOverrideTextureSet(const TextureSetSource* source);
@@ -343,27 +387,9 @@ public:
     void ReleaseAllTrackedAnimationBanks();
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     FONT* GetReservedFont() const { return mFonts[22]; }
+    int GetMowPattern() const { return mMowPattern; }
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
-
-    float QueryAnimationDuration(unsigned int hash);
-    void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
-    bool AcquireAnimationResource(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
-                                  EAGLAnim::FnAnim** auxiliary);
-    int GetHatNodeIndex();
-    int GetHeadNodeIndex();
-    int GetNeckNodeIndex();
-    int GetLeftEyeNodeIndex();
-    int GetRightEyeNodeIndex();
-    int GetHipsNodeIndex();
-    int GetTrajectoryNodeIndex();
-    int GetChooserRecordIndex();
-    int Unk802CB768();
-    int Unk802CB778();
-    int GetRightThumbNodeIndex();
-    int Unk802CB790();
-    int GetLeftThumbNodeIndex();
-    int Unk802CB7A8();
 
 private:
     bool AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
@@ -381,7 +407,8 @@ private:
         COORD4 mCoordinates;
     };
 
-    char mUnknown0000[0x3B08]; // Original vptr and unmodeled fields before the bank status.
+    int mMowPattern; // 0x0004 the pattern that the ballpark's grass is mowed in
+    char mUnknown0008[0x3B00]; // Unmodeled fields before the bank status.
     int mBankListLoaded;
     char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
     cHashTable mAnimationIndex;
@@ -406,6 +433,7 @@ private:
     HANDLE_def* mHeadArchive;
     HANDLE_def* mFontArchive;
     HANDLE_def* mMiscModelArchive;
+    char mUnknown18714[0xC]; // Unmodeled fields after the mounted archive handles.
 };
 
 extern cAssetManager* lbl_8061E978;

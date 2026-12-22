@@ -20,19 +20,19 @@ using namespace EAGL;
 using namespace EAGLInternal;
 
 // The matrices the current view and model are drawn with.
-MATRIX4 EAGL::gProjectionMatrix = kIdentityMatrix;
-MATRIX4 EAGL::gViewMatrix;
-MATRIX4 EAGL::gModelMatrix;
-MATRIX4 EAGL::gModelViewMatrix;
-MATRIX4 EAGL::gViewProjectionMatrix;
-MATRIX4 EAGL::gModelViewProjectionMatrix;
+MATRIX4 EAGLInternal::gGlobalProjectionMatrix = kIdentityMatrix;
+MATRIX4 EAGLInternal::gGlobalViewMatrix;
+MATRIX4 EAGLInternal::gGlobalModelMatrix;
+MATRIX4 EAGLInternal::gGlobalModelViewMatrix;
+MATRIX4 EAGLInternal::gGlobalViewProjectionMatrix;
+MATRIX4 EAGLInternal::gGlobalModelViewProjectionMatrix;
 
-const MATRIX4* ViewPort::gpViewMatrix = &gViewMatrix;
-const MATRIX4* ViewPort::gpProjectionMatrix = &gProjectionMatrix;
-const MATRIX4* ViewPort::gpViewProjectionMatrix = &gViewProjectionMatrix;
-const MATRIX4* ViewPort::gpModelMatrix = &gModelMatrix;
-const MATRIX4* ViewPort::gpModelViewMatrix = &gModelViewMatrix;
-const MATRIX4* ViewPort::gpModelViewProjectionMatrix = &gModelViewProjectionMatrix;
+const MATRIX4* ViewPort::gpViewMatrix = &gGlobalViewMatrix;
+const MATRIX4* ViewPort::gpProjectionMatrix = &gGlobalProjectionMatrix;
+const MATRIX4* ViewPort::gpViewProjectionMatrix = &gGlobalViewProjectionMatrix;
+const MATRIX4* ViewPort::gpModelMatrix = &gGlobalModelMatrix;
+const MATRIX4* ViewPort::gpModelViewMatrix = &gGlobalModelViewMatrix;
+const MATRIX4* ViewPort::gpModelViewProjectionMatrix = &gGlobalModelViewProjectionMatrix;
 
 float ViewPortExtension::gProjectionValues[7] = {2.0f};
 ViewPort* ViewPortExtension::gpFirstViewPort = 0;
@@ -168,11 +168,11 @@ void ViewPort::BeginView() {
     mPrivate.mAmActive = true;
     mPrivate.mpRenderContext->mPrivate.SetCurrentViewPort(this);
     Transform viewProjection;
-    viewProjection.SetMatrix(mPrivate.mViewMatrix);
+    viewProjection.BuildMatrix(&mPrivate.mViewMatrix);
     viewProjection.AppendMatrix(&mPrivate.mProjectionMatrix);
     mPrivate.mViewProjectionMatrix = viewProjection.m;
-    gViewMatrix = mPrivate.mViewMatrix;
-    gViewProjectionMatrix = mPrivate.mViewMatrix;
+    gGlobalViewMatrix = mPrivate.mViewMatrix;
+    gGlobalViewProjectionMatrix = mPrivate.mViewMatrix;
 
     float targetWidth, targetHeight;
     float physicalXOffset = 0.0f;
@@ -228,7 +228,7 @@ void ViewPort::BeginView() {
 void ViewPort::ClearViewPort(ClearFlags flags) {
     if (mPrivate.mFullScreen && ViewPortExtension::gpFirstViewPort == this &&
         (flags & (CLEAR_CURRENT | CLEAR_Z)) == (CLEAR_CURRENT | CLEAR_Z) &&
-        IsScreenClearEnabled()) {
+        RenderContextExtension::GetScreenClearOptimization()) {
         if (mPrivate.mBackgroundColour.c == ViewPortPrivate::gScreenColour.c)
             return;
         ViewPortPrivate::gScreenColour = mPrivate.mBackgroundColour;
@@ -293,7 +293,7 @@ void ViewPort::ClearViewPort(ClearFlags flags) {
 bool ViewPort::IsSphereInView(const COORD3& centre, float radius) {
     COORD3 viewCentre;
     Transform viewTransform;
-    viewTransform.SetMatrix(gViewMatrix);
+    viewTransform.BuildMatrix(&gGlobalViewMatrix);
     viewTransform.TransformPoint(centre, viewCentre);
 
     // View space looks down -z: z + near is how far the centre lies on the camera side of the

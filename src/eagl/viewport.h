@@ -43,16 +43,6 @@ struct ViewPortExtension {
     static const int DEFAULT_BASE_VERBOSITY EAGL_DATA;
 };
 
-// The matrices ViewPort's gp* pointers point at; SymbolInit registers each under its pointer's
-// name, so loaded data can refer to it. The matrices' own names are ours, after their pointers.
-// The current view matrix; IsSphereInView reads it directly.
-extern MATRIX4 gViewMatrix;
-extern MATRIX4 gProjectionMatrix;
-// BeginView sets it to the view matrix alone, as it sets gViewMatrix.
-extern MATRIX4 gViewProjectionMatrix;
-extern MATRIX4 gModelMatrix;
-extern MATRIX4 gModelViewMatrix;
-extern MATRIX4 gModelViewProjectionMatrix;
 // Points at the identity matrix a new view starts its three matrices from; its name is a guess.
 extern const MATRIX4* gpIdentityMatrix;
 
@@ -61,6 +51,16 @@ extern const MATRIX4* gpIdentityMatrix;
 // The namespace of the VP* types and ProjectionType is not recorded; EAGLInternal, beside
 // ViewPortPrivate that holds them, is a guess.
 namespace EAGLInternal {
+
+// The matrices the current view and model are drawn with. ViewPort's gp* pointers point at them,
+// and SymbolInit registers each under its pointer's name, so loaded data can refer to it.
+extern MATRIX4 gGlobalProjectionMatrix;
+extern MATRIX4 gGlobalViewMatrix;
+extern MATRIX4 gGlobalModelMatrix;
+extern MATRIX4 gGlobalModelViewMatrix;
+// BeginView sets it to the view matrix alone, as it sets gGlobalViewMatrix.
+extern MATRIX4 gGlobalViewProjectionMatrix;
+extern MATRIX4 gGlobalModelViewProjectionMatrix;
 
 // 0xF419.
 enum ProjectionType {
@@ -172,10 +172,10 @@ public:
 
     ViewPort(RenderContextBase* renderContext);
     ~ViewPort();
-    void SetAutomaticBoundingSphereCheck(int enable);
-    int GetAutomaticBoundingSphereCheck() const;
-    void GetPerspective(float& fov, float& aspect, float& nearPlane, float& farPlane) const;
-    void SetBackgroundColour(const Colour& colour);
+    void SetEnableModelSphereCull(int enable);
+    int GetEnableModelSphereCull();
+    void GetFrustum(float& fov, float& aspect, float& nearPlane, float& farPlane) const;
+    void SetBackgroundColour(Colour colour);
     const MATRIX4& GetViewProjectionMatrix() const;
     void SetPerspective(float fov, float aspect, float nearPlane, float farPlane);
     // Returns 0 or 1; bool (4 bytes on this target) over int is a guess from the Is name.

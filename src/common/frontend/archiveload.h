@@ -38,16 +38,4 @@ private:
     unsigned int mUnk464; // Cleared when the request is reset.
 };
 
-// In progress. Projection through the ten embedded archive requests.
-class ArchiveRequestQueue {
-public:
-    void ReleaseFinished();
-    void Poll();
-    void DispatchReady();
-
-private:
-    char mPad0[0x9C]; // Queue state preceding the embedded requests.
-    ArchiveLoadRequest mArchives[10];
-};
-
 #endif

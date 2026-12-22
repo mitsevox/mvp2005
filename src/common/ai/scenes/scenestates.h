@@ -50,7 +50,7 @@ protected:
 // its class name is a placeholder.
 class cUnk80619D10 : public cAnimClient {
 public:
-    cUnk80619D10(const int* screens, int count);
+    cUnk80619D10(cScene** scenes, int count);
     virtual ~cUnk80619D10();
 
     virtual void Slot17();
@@ -64,6 +64,36 @@ public:
     virtual void Finish(int result);
     // Whether the practice mode has reached its end.
     virtual int IsPracticeOver();
+
+private:
+    char mPad24[0x424];
+};
+
+// The screens of a game of baseball, and of the ballpark preview.
+class cGameScreens : public cUnk80619D10 {
+public:
+    cGameScreens(cScene** scenes, int count);
+};
+
+// The screens of the home run showdown.
+class cHomeRunShowdownScreens : public cUnk80619D10 {
+public:
+    cHomeRunShowdownScreens(cScene** scenes, int count);
+};
+
+// The screens of batting practice and of the batting minigame.
+class cBattingScreens : public cUnk80619D10 {
+public:
+    cBattingScreens(cScene** scenes, int count);
+};
+
+// The screens of the pitching minigame.
+class cPitchingMinigameScreens : public cUnk80619D10 {
+public:
+    cPitchingMinigameScreens(cScene** scenes, int count);
+
+private:
+    char mPad448[0xAB0];
 };
 
 extern cUnk80619D10* lbl_80619D10;

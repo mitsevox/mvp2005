@@ -322,6 +322,9 @@ class cDatabaseTableManager {
 public:
     // The settings of the game being set up.
     cGameSettings* GetSavedGameOptions();
+    // Writes the chosen sections to a buffer, or reads them back, as the transfer decides.
+    void TransferSections(char* buffer, unsigned int size, unsigned int sections, int unk,
+                          DatabaseBufferTransfer& transfer);
     void ReloadTreeArchive();
     void ImportPrimaryTableStorage();
     void PopulateSecondaryTableStorage();
