@@ -14,7 +14,6 @@
 #include "common/animation/chooser.h"
 #include "common/spline.h"
 
-
 extern const float lbl_8061DC50;
 extern "C" cBallTunables* lbl_8068BF0C;
 
@@ -437,21 +436,6 @@ int Unk8024F5CC(int rating)
     return lbl_8061D4DC[rating];
 }
 
-// Initializes the shared settings record used by the player setup.
-cPlayerTuningUnkCCF0::cPlayerTuningUnkCCF0()
-{
-}
-
-// Initializes the shared settings consulted by throw-rating queries.
-cPlayerThrowRatingTuning::cPlayerThrowRatingTuning()
-{
-}
-
-// Initializes the shared settings consulted by the pitching adjustment.
-cPlayerTuningUnkCCF8::cPlayerTuningUnkCCF8()
-{
-}
-
 // Installs the stock throw-meter tuning record.
 cThrowMeterTunables::cThrowMeterTunables() : cTunables(0x4DACE415)
 {
@@ -474,6 +458,21 @@ cTunables* cThrowMeterTunables::Create()
 void ResetThrowErrorSpline()
 {
     sThrowErrorSpline.Clear();
+}
+
+// Initializes the shared settings record used by the player setup.
+cPlayerTuningUnkCCF0::cPlayerTuningUnkCCF0()
+{
+}
+
+// Initializes the shared settings consulted by throw-rating queries.
+cPlayerThrowRatingTuning::cPlayerThrowRatingTuning()
+{
+}
+
+// Initializes the shared settings consulted by the pitching adjustment.
+cPlayerTuningUnkCCF8::cPlayerTuningUnkCCF8()
+{
 }
 
 // Initializes the shared player injury settings record.
@@ -593,38 +592,6 @@ void cRunnerWatch::Unk8024FC74(int unused)
     Reset();
 }
 
-// Charges whoever let the runner reach a base with an error, a wild pitch or a passed ball, when the
-// game plays with fielding errors. It is the watching player, or a teammate the watch names.
-void cWatchedRunner::ChargeMisplay(int misplay)
-{
-    cPlayer* player = mWatch->mPlayer;
-    cScene* scene = player->mScene;
-    int errors = 1;
-    if (scene && scene->mBackend->mSettings && !scene->mBackend->mSettings->mFieldingErrors)
-        errors = 0;
-    if (errors == 1) {
-        scene->mUnk700->mUnk3A4->mUnkE0.RecordRunnerDestination(mRunner, mBaseReached);
-        cPlayer* fielder;
-        if (player->mInt94 != -1 && player->mInt94 != player->mInt460)
-            fielder = scene->GetLineupPlayer(player->mInt708, player->mInt94);
-        else
-            fielder = player;
-        switch (misplay) {
-        case MISPLAY_NONE:
-            break;
-        case MISPLAY_ERROR:
-            fielder->ChargeError(mRunner);
-            break;
-        case MISPLAY_WILD_PITCH:
-            fielder->ChargeWildPitch(mRunner);
-            break;
-        case MISPLAY_PASSED_BALL:
-            fielder->ChargePassedBall(mRunner);
-            break;
-        }
-    }
-}
-
 void cRunnerWatch::Unk8024FC94()
 {
     for (int i = 0; i < 4; i++) {
@@ -696,6 +663,38 @@ void cWatchedRunner::Reached(int base)
     mState = 2;
 }
 
+// Charges whoever let the runner reach a base with an error, a wild pitch or a passed ball, when the
+// game plays with fielding errors. It is the watching player, or a teammate the watch names.
+void cWatchedRunner::ChargeMisplay(int misplay)
+{
+    cPlayer* player = mWatch->mPlayer;
+    cScene* scene = player->mScene;
+    int errors = 1;
+    if (scene && scene->mBackend->mSettings && !scene->mBackend->mSettings->mFieldingErrors)
+        errors = 0;
+    if (errors == 1) {
+        scene->mUnk700->mUnk3A4->mUnkE0.RecordRunnerDestination(mRunner, mBaseReached);
+        cPlayer* fielder;
+        if (player->mInt94 != -1 && player->mInt94 != player->mInt460)
+            fielder = scene->GetLineupPlayer(player->mInt708, player->mInt94);
+        else
+            fielder = player;
+        switch (misplay) {
+        case MISPLAY_NONE:
+            break;
+        case MISPLAY_ERROR:
+            fielder->ChargeError(mRunner);
+            break;
+        case MISPLAY_WILD_PITCH:
+            fielder->ChargeWildPitch(mRunner);
+            break;
+        case MISPLAY_PASSED_BALL:
+            fielder->ChargePassedBall(mRunner);
+            break;
+        }
+    }
+}
+
 // Refreshes the four ratings used when watching runners.
 void cPlayerRunnerWatch::RefreshRunnerRatings()
 {
@@ -723,13 +722,6 @@ void cPlayerRunnerWatch::Reset()
     mInt7C = 0;
     Unk80250244();
     mFloat8C = 0.0f;
-}
-
-void cPlayerRunnerWatch::Unk80250244()
-{
-    mInt84 = -1;
-    mInt88 = 0;
-    mFloat80 = 0.0f;
 }
 
 // Clears the selected slot and the owner's pending run selection.
@@ -773,6 +765,13 @@ void cPlayerRunnerWatch::StartEmptySlotWindow()
     mFloat80 = mOwner->mScene->GetFrameTime() + duration;
     mInt88 = 1;
     mInt84 = -1;
+}
+
+void cPlayerRunnerWatch::Unk80250244()
+{
+    mInt84 = -1;
+    mInt88 = 0;
+    mFloat80 = 0.0f;
 }
 
 // Returns the current timed slot, or -1 once its window expires.
@@ -839,6 +838,24 @@ float cPlayerRunnerWatch::GetThrowSpeed(float meter, float distance, float speed
     return result * scale * tuning;
 }
 
+// Records when the watch's +0x9C selection changes.
+void cPlayerRunnerWatch::SetUnk9C(int value)
+{
+    if (value != mInt9C) {
+        mInt9C = value;
+        mFloatA0 = mOwner->mScene->GetFrameTime();
+    }
+}
+
+// Marks a fielding event on this watch and forwards it to its owner's umpire AI.
+void cPlayerRunnerWatch::NotifyFieldingEvent()
+{
+    cPlayer* player = mOwner;
+    mInt98 = 1;
+    if (player != 0)
+        fn_801BA4AC(player->mScene->mUnk700->mUmpireAI);
+}
+
 // Which side of second base the player is on as they turn a double play: 1 on the bag, 2 past it and
 // 3 short of it, going by the way they step or, with the ball in hand, by where the ball is. 0 when
 // they are not turning one, or are over 6 feet from the bag.
@@ -868,22 +885,4 @@ int cPlayerRunnerWatch::GetPivotSide()
             return 1;
         return offset < 0.0f ? 3 : 2;
     }
-}
-
-// Records when the watch's +0x9C selection changes.
-void cPlayerRunnerWatch::SetUnk9C(int value)
-{
-    if (value != mInt9C) {
-        mInt9C = value;
-        mFloatA0 = mOwner->mScene->GetFrameTime();
-    }
-}
-
-// Marks a fielding event on this watch and forwards it to its owner's umpire AI.
-void cPlayerRunnerWatch::NotifyFieldingEvent()
-{
-    cPlayer* player = mOwner;
-    mInt98 = 1;
-    if (player != 0)
-        fn_801BA4AC(player->mScene->mUnk700->mUmpireAI);
 }

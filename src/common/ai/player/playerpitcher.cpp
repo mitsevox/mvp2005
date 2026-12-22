@@ -135,6 +135,12 @@ void cPlayerPitcher::Reset()
     mRoleOrNone = GetRole(PITCHERROLE_NONE);
 }
 
+// Saves the reference player's identifier when another player is supplied.
+void cPlayerPitcher::SetReferencePlayer(const cPlayer* player)
+{
+    mInt50 = player ? player->mInt704 : 0;
+}
+
 // Leaves the pitcher with a fraction of their stamina, then tires them by nothing to save it.
 void cPlayerPitcher::SetStaminaFraction(float fraction)
 {
@@ -174,24 +180,18 @@ void cPlayerPitcher::Tire(float amount)
         (int)(rated * mStaminaFraction + 0.5f));
 }
 
-// Saves the reference player's identifier when another player is supplied.
-void cPlayerPitcher::SetReferencePlayer(const cPlayer* player)
-{
-    mInt50 = player ? player->mInt704 : 0;
-}
-
-// Whether the player is one of their team's pitchers.
-bool cPlayerPitcher::HasPitchProfile() const
-{
-    return mRoleOrNone != PITCHERROLE_NONE;
-}
-
 // Saves the mound visit boost and marks it active before logging the event.
 void cPlayerPitcher::SetMoundVisitBoost(float boost)
 {
     mMoundVisitBoost = boost;
     mFlag44_1 = 1;
     mPlayer->TracePlayerEvent("Mound Visit Boost:", 32);
+}
+
+// Whether the player is one of their team's pitchers.
+bool cPlayerPitcher::HasPitchProfile() const
+{
+    return mRoleOrNone != PITCHERROLE_NONE;
 }
 
 // Finds a pitcher in their team's lists: starters, then middle and long relief, then the setup man
@@ -671,8 +671,6 @@ float cPlayerRatings::GetPitcherNormalized(int attribute)
     return NormalizeDatabaseFieldValue(&team->mPlayers.mPitcherRatings, attribute, value);
 }
 
-extern "C" void fn_801BD3BC(cUmpireAI* umpire, cPlayer* fielder, cPlayer* runner);
-
 void cPlayerPart58C::Reset()
 {
     mLateTagTime = 0.0f;
@@ -911,6 +909,12 @@ int cPlayerPart58C::GetForceBase(int beforeContact)
     return base;
 }
 
+// Sets a time for the runner action relative to the current frame.
+void cPlayerPart58C::SetTimedRunAction(float delay)
+{
+    mFloat48 = mPlayer->mScene->GetFrameTime() + delay;
+}
+
 // Asks the runner AI which base this player can advance to.
 int cPlayerPart58C::Unk80255028()
 {
@@ -990,12 +994,6 @@ int cPlayerPart58C::HasRunnerAheadForBase(int base)
         runner = mPlayer->mScene->mUnk700->mRunnerAI->Unk80257DFC(runner, false);
     }
     return found;
-}
-
-// Sets a time for the runner action relative to the current frame.
-void cPlayerPart58C::SetTimedRunAction(float delay)
-{
-    mFloat48 = mPlayer->mScene->GetFrameTime() + delay;
 }
 
 // Makes base the one the runner goes for, unless a runner ahead has it. For a player who is not on
@@ -1078,6 +1076,8 @@ void cPlayerPart58C::SetLateTagCall(int pending)
         mLateTagTime = 0.0f;
     }
 }
+
+extern "C" void fn_801BD3BC(cUmpireAI* umpire, cPlayer* fielder, cPlayer* runner);
 
 // Has the umpire rule on the tag when the late call is due, unless the runner is safe by then.
 void cPlayerPart58C::UpdateLateTagCall()
