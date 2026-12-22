@@ -67,6 +67,44 @@ enum
     HIT_STRAIGHT_BACK
 };
 
+// What it is, in fewer words. The names are ours.
+enum
+{
+    HIT_TYPE_GROUND,
+    HIT_TYPE_LINE,
+    HIT_TYPE_FLY,
+    HIT_TYPE_POP_UP,
+    HIT_TYPE_BUNT
+};
+
+// Which field a hit goes to. The names are ours.
+enum
+{
+    HIT_SIDE_RIGHT,
+    HIT_SIDE_CENTER,
+    HIT_SIDE_LEFT,
+    HIT_SIDE_NONE
+};
+
+// The part of the ballpark that a hit comes down in. An obvious foul was foul from the start. The names are
+// ours.
+enum
+{
+    LANDING_RIGHT_OBVIOUS_FOUL,
+    LANDING_RIGHT_FOUL,
+    LANDING_RIGHT_LINE,
+    LANDING_RIGHT,
+    LANDING_RIGHT_GAP,
+    LANDING_CENTER,
+    LANDING_LEFT_GAP,
+    LANDING_LEFT,
+    LANDING_LEFT_LINE,
+    LANDING_LEFT_FOUL,
+    LANDING_LEFT_OBVIOUS_FOUL,
+    LANDING_BEHIND_FOUL,
+    LANDING_BEHIND_OBVIOUS_FOUL
+};
+
 struct BaseRunner
 {
     cPlayer* mPlayer;

@@ -6,18 +6,13 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/screens/feunpluggedctrl.h"
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
 #include "unk/soundbank.h"
 
 // How long a message stays, in frames.
 #define MESSAGE_FRAMES 120
-
-// Tells the object that draws the overlays that its screen has come up, or has gone.
-extern "C" void fn_800AB618(cOverlayManager* screens);
-extern "C" void fn_800AB6B8(cOverlayManager* screens);
-// Has the "controller unplugged" screen watch only the controllers that play, or all.
-extern "C" void fn_801389A4(cFEScreen* screen, bool playersOnly);
 
 // No message yet.
 cFEMiniGameHud::cFEMiniGameHud(const char* name, bool visible, bool enabled, int x, int y,
@@ -26,7 +21,7 @@ cFEMiniGameHud::cFEMiniGameHud(const char* name, bool visible, bool enabled, int
 
 // Lets go of the overlays.
 cFEMiniGameHud::~cFEMiniGameHud() {
-    fn_800AB6B8(lbl_80619D10);
+    cOverlayManager::sManager->OnScreenClosed();
 }
 
 // The game runs while the screen is up. The demonstration has a sign of its own.
@@ -39,7 +34,7 @@ void cFEMiniGameHud::OnEnter() {
     gFirstGameLoop->mPaused = false;
     EnableControllerRumble();
     Get("DEMOLOOP", true)->AsGroup()->SetVisible(lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1);
-    fn_800AB618(lbl_80619D10);
+    cOverlayManager::sManager->OnScreenOpened();
 }
 
 // The game stands still behind what comes next.
@@ -60,7 +55,7 @@ void cFEMiniGameHud::Update() {
     CanPause();
     if (mMessageEnd > 0 && mMessageEnd < cFEManager::sFrameCount) {
         mMessageEnd = 0;
-        if (lbl_80619D10->IsPracticeOver())
+        if (cOverlayManager::sManager->IsFinished())
             GoToGameSummary();
         else
             GoToRoundSummary();
@@ -117,7 +112,7 @@ bool cFEMiniGameHud::IsPlaying(int pad) {
 }
 
 // Pauses the game when its window loses the focus.
-void cFEMiniGameHud::OnEvent(int event) {
+void cFEMiniGameHud::OnEvent(int event, cGameEvent* payload) {
     if (event == FE_EVENT_WINDOWFOCUSLOST) {
         cFEScreenName name;
         name = "PAUSE";
@@ -132,7 +127,7 @@ void cFEMiniGameHud::OnRoundPassed() {
     mMessageEnd = cFEManager::sFrameCount + MESSAGE_FRAMES;
     gGameLoop->mPaused = true;
     fn_802D7ADC();
-    fn_801389A4(cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"), false);
+    ((cFEUnpluggedCtrl*)cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"))->SetWatching(false);
 }
 
 // The game ends here. The sound depends on which sounds are loaded.
@@ -145,7 +140,7 @@ void cFEMiniGameHud::OnGameOver() {
     mMessageEnd = cFEManager::sFrameCount + MESSAGE_FRAMES;
     gGameLoop->mPaused = true;
     fn_802D7ADC();
-    fn_801389A4(cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"), false);
+    ((cFEUnpluggedCtrl*)cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"))->SetWatching(false);
 }
 
 // Hands over to the summary of the round.

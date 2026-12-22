@@ -155,6 +155,7 @@ enum eGameEvent {
     TEAMEVENT_PLAYER_SUBSTITUTION = 0x93,
     TEAMEVENT_PLAYER_DOUBLESWITCH = 0x94,
     TEAMEVENT_FIELDER_SWITCH = 0x95,
+    TEAMEVENT_ROSTER_INVALID = 0x96,
     TEAMEVENT_BULLPENPLAYERCHANGE = 0x97,
     TEAMEVENT_MOUND_VISIT = 0x98,
     TEAMEVENT_MANAGER_APPROACHES_UMP = 0x99,
@@ -244,6 +245,7 @@ enum RunnerOutKind {
 class cRunnerOutEvent : public cGameEvent {
 public:
     cRunnerOutEvent() : cGameEvent(UMPIREEVENT_RUNNEROUT) {}
+    int GetKind() const { return mKind; }
 
     void Set(int kind, unsigned char runner, int base, unsigned char thrower, unsigned char fielder,
              float baseDistance);
@@ -787,10 +789,60 @@ public:
 // A batted ball goes over the wall.
 class cOverWallEvent : public cGameEvent {
 public:
+    enum eRuling {
+        RULING_HOME_RUN = 1,
+        RULING_GROUND_RULE_DOUBLE,
+        RULING_UNK_3,
+        RULING_FOUL
+    };
+
     cOverWallEvent();
 
-    int mRuling;                // 0x08 1 for a home run
+    int mRuling;                // 0x08 an eRuling
     int mUnk0C;                 // 0x0C
+    int mUnk10;                 // 0x10 1 for a home run with a message of its own
+    cBallActor* mBall;          // 0x14
+};
+
+// The batter has struck out.
+class cStrikeoutEvent : public cGameEvent {
+public:
+    cStrikeoutEvent();
+
+    int mDropped;               // 0x08 nonzero: the message about it does not show
+};
+
+// The catcher has caught a pitch, and the radar gun shows its speed.
+class cPitchRadarEvent : public cGameEvent {
+public:
+    cPitchRadarEvent() : cGameEvent(BALLEVENT_PITCH_RADAR) {}
+    virtual ~cPitchRadarEvent() {}
+
+    void SetSpeed(int speed) {
+        mSpeed = speed;
+        mUnk10 = 0;
+    }
+    void SetScreenPosition(float x, float y) {
+        mScreenX = x;
+        mScreenY = y;
+    }
+    float GetScreenX() const { return mScreenX; }
+    float GetScreenY() const { return mScreenY; }
+
+    int mPitch;                 // 0x08 which pitch it was
+    int mSpeed;                 // 0x0C miles an hour
+    int mUnk10;                 // 0x10 0: the speed shows next to the ball
+    float mScreenX;             // 0x14 where the ball is on the screen, 0 to 1
+    float mScreenY;             // 0x18
+};
+
+// A team cannot go on with the players it has on the field.
+class cRosterInvalidEvent : public cGameEvent {
+public:
+    cRosterInvalidEvent(int side) : cGameEvent(TEAMEVENT_ROSTER_INVALID), mSide(side) {}
+    virtual ~cRosterInvalidEvent() {}
+
+    int mSide;                  // 0x08
 };
 
 // A fielder throws the ball.
@@ -904,29 +956,6 @@ public:
     virtual ~cActionStickCatchEvent() {}
 };
 
-// The catcher has caught a pitch, and the radar gun shows its speed. In progress: what two of the
-// members are is unknown.
-class cPitchRadarEvent : public cGameEvent {
-public:
-    cPitchRadarEvent() : cGameEvent(BALLEVENT_PITCH_RADAR) {}
-    virtual ~cPitchRadarEvent() {}
-
-    void SetSpeed(int speed) {
-        mSpeed = speed;
-        mUnk10 = 0;
-    }
-    void SetScreenPosition(float x, float y) {
-        mScreenX = x;
-        mScreenY = y;
-    }
-
-    int mUnk08;      // 0x08
-    int mSpeed;      // 0x0C miles an hour
-    int mUnk10;      // 0x10 set to 0 with the speed
-    float mScreenX;  // 0x14 where the pitch crossed the plate, as a part of the screen
-    float mScreenY;  // 0x18
-};
-
 // The ball hits a player.
 class cHitByBallEvent : public cGameEvent {
 public:
@@ -988,10 +1017,18 @@ public:
     float mSpeed;     // 0x14
 };
 
-// What the ball of the batting mini-game can hit. In progress: the ones without a name are made of
-// metal up to TARGET_UNK_D, and of wood from 1 to 3.
+// What the ball of the batting mini-game can hit. The targets are named after their points.
 enum eTargetSurface {
-    TARGET_TRAMPOLINE = 9,
+    TARGET_1000,
+    TARGET_UNK_1,
+    TARGET_UNK_2,
+    TARGET_UNK_3,
+    TARGET_50,
+    TARGET_100,
+    TARGET_100_B,
+    TARGET_200,
+    TARGET_400,
+    TARGET_TRAMPOLINE,
     TARGET_GROUND,
     TARGET_WALL,
     TARGET_FENCE,
@@ -1007,7 +1044,7 @@ public:
     virtual ~cTargetCollisionEvent() {}
     void SetSurface(int surface) { mSurface = surface; }
 
-    int mSurface; // 0x08 what the ball hit
+    int mSurface; // 0x08 an eTargetSurface
 };
 
 // A runner slides at a fielder who throws, to break up a double play.
@@ -1024,7 +1061,9 @@ public:
 // Somebody is thrown out of the game, for the audio.
 class cEjectionAudioEvent : public cGameEvent {
 public:
-    cEjectionAudioEvent();
+    cEjectionAudioEvent(cPlayer* player)
+        : cGameEvent(PLAYEREVENT_EJECTION_AUDIO), mPlayer(player) {}
+    virtual ~cEjectionAudioEvent() {}
 
     cPlayer* mPlayer;           // 0x08
 };
@@ -1132,6 +1171,15 @@ public:
 
     int mPlayerID; // 0x8
     int mSide;     // 0xC
+};
+
+// The manager's menu tells about a player who is hurt, for the audio, which does nothing with it.
+class cInjuryAudioEvent : public cGameEvent {
+public:
+    cInjuryAudioEvent(cPlayer* player) : cGameEvent(PLAYEREVENT_INJURY_AUDIO), mPlayer(player) {}
+    virtual ~cInjuryAudioEvent() {}
+
+    cPlayer* mPlayer; // 0x8
 };
 
 // What the batter made of the ball he put in play.

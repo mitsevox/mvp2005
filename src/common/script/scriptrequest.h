@@ -116,6 +116,9 @@ public:
              ScriptDispatchArguments arguments, int keepArguments);
     void AddById(ScriptId scriptId, int variant, int unk8, int reason, int team,
                  ScriptDispatchArguments arguments, int keepArguments);
+    // The wipes that open and close a replay.
+    void AddTransitionIn() { Add("ar_transition_in", 0, 0, 0, 0, kNoArguments, 1); }
+    void AddTransitionOut() { Add("ar_transition_out", 0, 0, 0, 0, kNoArguments, 1); }
     bool Unk80169DC4();
 
     ScriptRequest mRequests[8];

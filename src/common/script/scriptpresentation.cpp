@@ -3,8 +3,10 @@
 #include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
+#include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
 #include "unk/native_render_api.h"
+#include "unk/particles.h"
 #include "unk/screeneffects.h"
 
 extern const char* lbl_8061BE14;
@@ -17,11 +19,6 @@ extern "C" void fn_802D5A64(cPresentationCamera*, int, unsigned int, unsigned in
 extern "C" void fn_80185D80(cStadiumScoreboard*);
 extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
 extern "C" void fn_80328E50(int owner, int, int);
-// Starts one of the ballpark's particle effects.
-extern "C" void fn_8030D28C(cParticleManager* particles, int effect);
-// Sets off the crowd's camera flashes.
-extern "C" void fn_802B2518(void* crowd, int, float);
-extern void* lbl_8061EA74;
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
@@ -225,7 +222,7 @@ void cScriptCrowdCameraFlash::Begin(cScriptCommandContext* context, int, float, 
     if (view == context->mScene->GetLayer(cSceneBase::kMainLayer)) {
         const cTimelineSamples& samples = context->mScene->mSamples;
         if (samples.HasEvent(BALLEVENT_HOMERUN) || samples.HasEvent(BALLEVENT_STRIKEOUT))
-            fn_802B2518(lbl_8061EA74, 2, 300.0f);
+            gCameraFlashes->Start(2, 300.0f);
     }
 }
 
@@ -311,7 +308,7 @@ unsigned int cScriptParticleEffect::GetTypeId()
 // Starts the selected effect in the ballpark.
 void cScriptParticleEffect::Begin(cScriptCommandContext* context, int, float, float, float)
 {
-    fn_8030D28C(context->mScene->mParticles, mEffectType);
+    context->mScene->mParticles->Start(mEffectType);
 }
 
 // Allocates a new particle effect command from the game heap.
@@ -611,7 +608,7 @@ void cSetOverlay::Begin(cScriptCommandContext* context, int, float, float, float
 {
     cScriptPlayback* playback = context->mPlayback;
     if (playback != context->mScene->GetLayerPlayback(0))
-        lbl_80619D10->ShowOverlay(mOverlay);
+        cOverlayManager::sManager->ShowOverlay(mOverlay);
 }
 
 // Allocates an overlay command from the game heap.
@@ -804,7 +801,7 @@ void cScriptReplay::Begin(cScriptCommandContext* context, int, float, float, flo
             int kind = lbl_8061BD88[mEvent];
             switch (kind) {
             case DEBUGEVENT_SELECTED_EVENT:
-                event = *fn_8033ACE8();
+                event = *GetCurrentScriptEvent();
                 break;
             case SCRIPTEVENT_FIRST_EVENT_PARAMETER:
                 event = arguments.mEvents[0];

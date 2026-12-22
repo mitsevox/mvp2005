@@ -322,8 +322,8 @@ void cInGameState::ChooseFavorite()
     unsigned int homeTeam = mTeams[TEAM_HOME].mRecord.mKey;
     unsigned int awayTeam = mTeams[TEAM_AWAY].mRecord.mKey;
     int favorite = NUM_TEAM_SIDES;
-    int homeLevel = fn_80078A38(database, homeTeam);
-    int awayLevel = fn_80078A38(database, awayTeam);
+    int homeLevel = database->GetTeamLevel(homeTeam);
+    int awayLevel = database->GetTeamLevel(awayTeam);
     float odds = 1.0f;
     if (homeLevel == awayLevel) {
         int homeWins = int(database->ReadLookupPairFloatByKey(0, homeTeam, 1));

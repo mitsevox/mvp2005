@@ -34,8 +34,8 @@ struct cCatchPointList {
 extern cCatchPointList gCatchPoints[];
 extern unsigned int lbl_806242B0;
 extern unsigned int lbl_806242B4;
-extern int gBobbleHitBallActive;
-extern int gDropHitBallActive;
+extern bool gBobbleHitBallActive;
+extern bool gDropHitBallActive;
 extern int gAlwaysBobbleActive;
 extern int gAlwaysDropActive;
 extern int gNeverBobbleActive;
@@ -805,7 +805,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
         int isFirst = selection[1] == lbl_8061EC9C[0];
         int result = node->PlayAhead(target, state, key, &left, pointCount, selection, points, 0,
                                      0, flags | 2);
-        if (!(result & 0x10000)) {
+        if (!(result & cAnimationNode::kReached)) {
             if (result & 1) {
                 if (isFirst) {
                     points[0] = target->GetPoint();

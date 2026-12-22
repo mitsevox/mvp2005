@@ -7,13 +7,12 @@
 #include "realcore/realmem.h"
 #include "unk/animclientregistry.h"
 #include "unk/calendar.h"
-#include "unk/stringprefixlist.h"
 #include "unk/stateregistry.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-extern int lbl_8061B88C;
+extern bool gDrawFPSCounter;
 
 // Byte counts maintained by the platform heap sampler.
 extern unsigned int lbl_80621588;
@@ -125,7 +124,7 @@ extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, un
 // Samples the default, main and front-end heaps, avoiding a repeated main-heap sample.
 extern "C" void UpdateHeapFreeSpaceSamples()
 {
-    if (lbl_8061B88C) {
+    if (gDrawFPSCounter) {
         SampleHeapFreeSpace(0, &lbl_80621588, &lbl_8062158C, &lbl_80621590, &lbl_80621594);
         if (gMainHeap != lbl_8061A5A8) {
             SampleHeapFreeSpace(reinterpret_cast<int>(gMainHeap), &lbl_80621598, &lbl_8062159C,
@@ -214,6 +213,86 @@ extern "C" unsigned int GetFrontendHeapFreeKiB()
 extern "C" unsigned int GetFrontendHeapLargestFreeBlockKiB()
 {
     return lbl_806215AC / 1024;
+}
+
+// One of the six parts of the object below. In progress: nothing but the object's own start and end
+// uses it.
+class Unk8033CAB4 {
+public:
+    Unk8033CAB4();
+    virtual ~Unk8033CAB4();
+    void Unk8033CB2C();
+
+private:
+    int mUnk0;
+    int mUnk4;
+    int mUnk8;
+};
+
+// The class of a global object that the game starts and ends (0x80691C3C) and does not use.
+class Unk8033CB30 {
+public:
+    Unk8033CB30();
+    virtual ~Unk8033CB30();
+
+private:
+    Unk8033CAB4 mParts[6]; // 0x00
+    int mUnk60;            // 0x60 nothing sets it
+};
+
+// Three numbers of a tuning record. No object of the class is made.
+class Unk8033CC0C : public cParsable {
+public:
+    virtual void Parse(const char* text, int size);
+    virtual ~Unk8033CC0C() {}
+
+private:
+    float mUnk4;
+    float mUnk8;
+    float mUnkC;
+};
+
+// Starts empty.
+Unk8033CAB4::Unk8033CAB4() : mUnk0(0), mUnk4(0), mUnk8(0)
+{
+}
+
+// Lets go of what it holds.
+Unk8033CAB4::~Unk8033CAB4()
+{
+    Unk8033CB2C();
+    mUnk8 = 0;
+}
+
+// Nothing is left of what it did.
+void Unk8033CAB4::Unk8033CB2C()
+{
+}
+
+// Its parts start empty.
+Unk8033CB30::Unk8033CB30()
+{
+}
+
+// Its parts let go of what they hold.
+Unk8033CB30::~Unk8033CB30()
+{
+}
+
+// Reads the three numbers, of which the last member comes first in the text.
+void Unk8033CC0C::Parse(const char* text, int size)
+{
+    char token[25];
+    int length = 0;
+    const char* cursor = text;
+    CopyToken(cursor, size, token, sizeof(token), ',', &length);
+    mUnkC = atof(token);
+    cursor += length + 1;
+    CopyToken(cursor, size, token, sizeof(token), ',', &length);
+    mUnk4 = atof(token);
+    cursor += length + 1;
+    CopyToken(cursor, size, token, sizeof(token), '#', &length);
+    mUnk8 = atof(token);
 }
 
 // Starts with no control points until a curve is loaded.
@@ -683,11 +762,11 @@ extern "C" int ReleaseArchiveBuffer(void* bytes)
 }
 
 // Loads a packed archive entry into the caller's buffer slot when the path exists.
-extern "C" int LoadArchiveBuffer(const char* path, void** bytes, int* length)
+extern "C" int LoadArchiveBuffer(const char* path, void** bytes, unsigned int* length)
 {
     if (!ResourceFileExists(path, 0))
         return 0;
-    *bytes = fn_802B9300(path, 0x500, 14, length);
+    *bytes = fn_802B9300(path, 0x500, 14, (int*)length);
     return 1;
 }
 
@@ -734,78 +813,6 @@ extern "C" int FindNextGregorianWeekday(int ordinalDay, int weekday)
     return ordinalDay;
 }
 
-// Finds the first index in the current run of equivalent prefixes.
-int cStringPrefixList::FirstInPrefix(int index) const
-{
-    while (index > 0) {
-        int previous = index - 1;
-        if (!HaveSamePrefix(previous, index)) {
-            break;
-        }
-        index = previous;
-    }
-    return index;
-}
-
-// Finds the last index in the current run of equivalent prefixes.
-int cStringPrefixList::LastInPrefix(int index) const
-{
-    while (index < mStringCount - 1) {
-        int next = index + 1;
-        if (!HaveSamePrefix(index, next)) {
-            break;
-        }
-        index = next;
-    }
-    return index;
-}
-
-// The target selection helper applies callbacks after choosing the indexed string.
-extern "C" void fn_8032F574(cStringPrefixList* list, int index);
-
-// Publishes the current index only when the caller supplied a destination.
-void cStringPrefixList::PublishSelection()
-{
-    if (mSelectionOutput) {
-        *mSelectionOutput = mSelection;
-    }
-}
-
-// Chooses the first string with the supplied key, leaving the selection alone on a miss.
-void cStringPrefixList::SelectKey(int key)
-{
-    for (int index = 0; index < mStringCount; ++index) {
-        if (mKeys[index] == key) {
-            fn_8032F574(this, index);
-            break;
-        }
-    }
-}
-
-extern const char* const* lbl_80691DC4;
-extern "C" void fn_8035F8CC(const int* order, int* keys, int count);
-extern "C" void fn_8035F95C(const int* order, const char** names, int count);
-
-// Sorts indices by their associated strings without moving the strings during comparison.
-int CompareStringIndices(const void* left, const void* right)
-{
-    const int first = *(const int*)left;
-    const int second = *(const int*)right;
-    return strcmp(lbl_80691DC4[first], lbl_80691DC4[second]);
-}
-
-// Applies the string order to both parallel arrays so keys remain paired with their names.
-void SortNamedKeys(int* keys, const char** names, int count)
-{
-    int* order = new ((cMemHeap*)0x100) int[count];
-    for (int index = 0; index < count; ++index) {
-        order[index] = index;
-    }
-    lbl_80691DC4 = names;
-    qsort(order, count, sizeof(int), CompareStringIndices);
-    fn_8035F8CC(order, keys, count);
-    fn_8035F95C(order, names, count);
-    if (order) {
-        delete[] order;
-    }
-}
+#include "unk/battingpages.cpp"
+#include "unk/debugmenu.cpp"
+#include "unk/debugpages.cpp"

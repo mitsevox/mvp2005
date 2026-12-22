@@ -55,11 +55,23 @@ class cFlagRender;
 class cParticleManager;
 class cThrowSolver;
 class Unk802FF6B4;
-class Unk8031A7CC;
-class Unk8031B4EC;
+class cTextureAnims;
+class cGeometryAnims;
+class ResourceByteStorage;
 
 namespace EAGL { class Irradiance; }
 namespace EAGLUtil { class SphereMapManager; }
+
+// The ground that lies in the ballpark's shadow, as a scene uses it. In progress: named after its
+// constructor (0x8031F0C4).
+class Unk8031F0C4 {
+public:
+    Unk8031F0C4(cTPScene* scene);
+    virtual ~Unk8031F0C4();
+
+    ResourceByteStorage* mShadowMap; // 0x0
+    cTPScene* mScene;                // 0x4
+};
 
 // What one kind of scene does and does not do. In progress: the members named mUnk are unknown.
 struct cSceneRules {
@@ -251,11 +263,12 @@ public:
     void SetUpBullpenFieldPair();
     // Replace the on-field player and send the resulting roster-change notifications.
     int SubstitutePlayer(int side, cPlayer* incoming, cPlayer* outgoing, int eventDetail);
+    // Has every player work out anew how fast they run.
+    void RefreshRunRates();
+    void SaveLineup(cLineupSnapshot* snapshot);
 
 private:
     void Clear();
-    void RefreshRunRates();
-    void SaveLineup(cLineupSnapshot* snapshot);
     int RestoreLineup();
     void SetUpScenario();
     // Puts the runners on the bases they reached.
@@ -416,7 +429,7 @@ public:
     cStadium* mStadium;         // 0x6B8 the ballpark
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
     cStadiumScoreboard* mScoreboard; // 0x6C0 stadium scoreboard
-    cCollider* mLightCollider;   // 0x6C4 the geometry that the ground's light is read from
+    Unk8031F0C4* mLightCollider;   // 0x6C4 the geometry that the ground's light is read from
     cThrowSolver* mThrowSolver;  // 0x6C8 works out throws, made with the first ball
     cBallActor* mBall;           // 0x6CC the ball in play
     int mBallPoolCursor;         // 0x6D0 start index when scanning the ball pool backwards
@@ -441,8 +454,8 @@ public:
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
     cSceneUnk724* mUnk724;       // 0x724 keeps three views that each follow a runner
     Unk802FF6B4* mUnk728;        // 0x728
-    Unk8031A7CC* mUnk72C;        // 0x72C
-    Unk8031B4EC* mUnk730;        // 0x730
+    cTextureAnims* mTextureAnims;   // 0x72C
+    cGeometryAnims* mGeometryAnims; // 0x730
     cCrowdRender* mCrowd;        // 0x734 the rest of the spectators
     cParticleManager* mParticles; // 0x738 starts the ballpark's particle effects
     cFlagRender* mFlags;         // 0x73C

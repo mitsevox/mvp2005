@@ -12,26 +12,13 @@
 #include "unk/debugtext.h"
 
 // The debug menu can force the defense's choices. Automatic leaves a choice alone.
-extern int gForceDefensiveStrategy;
+extern bool gForceDefensiveStrategy;
 extern unsigned int gForcedInfieldAlignment;
 extern unsigned int gForcedInfieldOverride;
 extern unsigned int gForcedInfieldJobs[4];
 extern unsigned int gForcedOutfieldAlignment;
 extern unsigned int gForcedOutfieldDepth;
-extern int gShowDefensiveStrategy; // debug menu: the choices are shown when they are made
-
-// The text for each eOutfieldDepth: "Uncalculated", "Auto", "None", "Play Deep", "Play Shallow".
-extern const char* gOutfieldDepthNames[5];
-
-// The debug text for each choice.
-inline const char* GetInfieldAlignmentName(int alignment) {
-    return gInfieldAlignmentNames[alignment];
-}
-inline const char* GetInfieldOverrideName(int override) { return gInfieldOverrideNames[override]; }
-inline const char* GetOutfieldAlignmentName(int alignment) {
-    return gOutfieldAlignmentNames[alignment];
-}
-inline const char* GetOutfieldDepthName(int depth) { return gOutfieldDepthNames[depth]; }
+extern bool gShowDefensiveStrategy; // debug menu: the choices are shown when they are made
 
 // Convert the four infield positions to job indices, defaulting to index zero.
 unsigned int GetInfieldJobIndex(unsigned int position) {

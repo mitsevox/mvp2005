@@ -12,6 +12,12 @@
 #include "unk/loadingscreens.cpp"
 #include "unk/rendermanager.cpp"
 #include "unk/renderstates.cpp"
+#include "unk/particles.cpp"
+#include "unk/beastscalability.cpp"
+#include "unk/fog.cpp"
+#include "unk/sharedrenderclient.cpp"
+#include "unk/textureanim.cpp"
+#include "unk/geometryanim.cpp"
 #include "unk/screeneffects.cpp"
 #include "unk/movieplayer.cpp"
 #include "unk/viewport.cpp"
@@ -193,7 +199,6 @@ extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::T
 }
 
 extern cRenderClientPool* lbl_8061FF44;
-extern cSharedRenderClient* lbl_8061FF74;
 
 // Allocates the shared client on first use.
 extern "C" void EnsureSharedRenderClient()
@@ -237,6 +242,15 @@ void cDepthOfField::Release()
 {
     ReleaseSharedRenderClient();
     mClient = 0;
+}
+
+// The debug menu's settings go before those of the scripts.
+void cDepthOfField::Force(int on, const cDepthOfFieldParameters* parameters)
+{
+    if (on)
+        mState.mForced = parameters;
+    else
+        mState.mForced = 0;
 }
 
 // Creates the shared pool with the capacities requested by the startup mode.
@@ -339,46 +353,10 @@ float cRenderManager::MeasureTextWidthFraction(const unsigned char* text) const
     return width / mRenderWidth;
 }
 
-// Supplies a new emitter record to the tuning registry.
-cTunables* cParticleEmitter::Create()
-{
-    return new (gMainHeap) cParticleEmitter;
-}
-
-// Resolves an emitter record by the hash of its name.
-cParticleEmitter* cParticleEmitter::Find(unsigned int nameHash)
-{
-    return (cParticleEmitter*)cTunablesList::Get()->Find(0xD99143B6, nameHash, 0);
-}
-
-// Supplies a new system record to the tuning registry.
-cTunables* cFxSystem::Create()
-{
-    return new (gMainHeap) cFxSystem;
-}
-
-// Resolves a system record by the hash of its name.
-cFxSystem* cFxSystem::Find(unsigned int nameHash)
-{
-    return (cFxSystem*)cTunablesList::Get()->Find(0x77F3B9AB, nameHash, 0);
-}
-
 // Supplies a new light record to the tuning registry.
 cTunables* cBeastLight::Create()
 {
     return new (gMainHeap) cBeastLight;
-}
-
-// Supplies a new scalability record to the tuning registry.
-cTunables* cBeastScalability::Create()
-{
-    return new (gMainHeap) cBeastScalability;
-}
-
-// Looks up the scalability record under the supplied name.
-cBeastScalability* cBeastScalability::Find(const char* name)
-{
-    return (cBeastScalability*)cTunablesList::Get()->Find(0xCED26CE8, name);
 }
 
 extern int lbl_806E0FA4[80];

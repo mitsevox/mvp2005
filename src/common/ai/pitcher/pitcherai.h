@@ -88,12 +88,12 @@ inline COORD2 PitchZoneCorner(float x, float y)
 
 // The debug menu's "Override Pitch Accuracy" setting, and its "Pitch Accuracy", which replaces
 // the pitch's accuracy while the setting is on.
-extern int gOverridePitchAccuracy;
+extern bool gOverridePitchAccuracy;
 extern float gPitchAccuracy;
 
 // The same pair for the pitch's effectiveness: "Override Pitch Effectiveness" and "Pitch
 // Effectiveness".
-extern int gOverridePitchEffectiveness;
+extern bool gOverridePitchEffectiveness;
 extern float gPitchEffectiveness;
 extern int gPitchSelectionPitchCounts[2];
 extern float gPitchRatingScaleAtOne;

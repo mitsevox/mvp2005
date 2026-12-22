@@ -42,7 +42,7 @@ enum
     CUE_SAVE_OUTFIELDERS,
     CUE_UNKE,
     CUE_THROW,
-    CUE_LONG_THROW,
+    CUE_BAD_THROW,
     CUE_START_PLAY,
     CUE_CHECK_NEXT_BATTER,
     CUE_HOME_RUN_FLIGHT,
@@ -463,7 +463,7 @@ private:
     void OnThrow();
     void OnCancelThrow();
     void SayThrow();
-    void SayLongThrow();
+    void SayBadThrow();
     void OnBallCollide();
     void Start();
     void Unk80026E7C();

@@ -14,7 +14,7 @@
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitY;
 extern "C" signed char lbl_806EF9C4;
-extern "C" int lbl_8061B894;
+extern bool gDrawPlayers;
 extern "C" int lbl_8061C9F8;
 
 float AngleBetweenVectors(const COORD3& first, const COORD3& second);
@@ -77,10 +77,11 @@ void cBatMotion::Update()
         case 3: {
             to = from;
             AdvancePose(&to, step);
-            TransformPosePoints(&from, mPreviousPoints);
-            TransformPosePoints(&to, mNextPoints);
+            TransformPosePoints(&from, (COORD3*)mPreviousPoints);
+            TransformPosePoints(&to, (COORD3*)mNextPoints);
             int count = 0;
-            if (FindContacts(mPreviousPoints, mNextPoints, &count, mContacts)) {
+            if (FindContacts((const COORD3*)mPreviousPoints, (const COORD3*)mNextPoints, &count,
+                             mContacts)) {
                 float share = 0.0f;
                 mState = Bounce(&from, to, count, mContacts, &share);
                 now += (end - now) * share;
@@ -128,7 +129,7 @@ void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results
     transform.BuildRotate(pose->mAngle * sBatRadiansToDegrees,
                           pose->mAxis.x, pose->mAxis.y, pose->mAxis.z);
     transform.AppendTranslate(pose->mPosition.x, pose->mPosition.y, pose->mPosition.z);
-    transform.TransformPoints(mPointCount, mPoints, sizeof(COORD3), results, sizeof(COORD3));
+    transform.TransformPoints(mPointCount, (const COORD3*)mPoints, sizeof(COORD3), results, sizeof(COORD3));
 }
 
 // Orders sampled contacts so the earliest contact time is first.
@@ -695,7 +696,7 @@ void cBatActor::Light()
 // Draws the bat when nobody holds it in the layer being drawn.
 void cBatActor::Update()
 {
-    if (!lbl_8061B894 || mDrawnPlayer || mNoPose ||
+    if (!gDrawPlayers || mDrawnPlayer || mNoPose ||
         GetScene()->mDrawnLayer->mViewport->mLowDetail)
         return;
     SetUpModels();
@@ -710,7 +711,7 @@ void cBatActor::Update()
 // Draws the bat in the holder's hand.
 void cBatActor::Draw()
 {
-    if (!lbl_8061B894 || !mDrawnPlayer)
+    if (!gDrawPlayers || !mDrawnPlayer)
         return;
     EAGL::Transform hand;
     mDrawnPlayer->mNodeAB8->GetNodeTransform(lbl_806EF9C4, &hand, 1);

@@ -935,7 +935,7 @@ bool cLivePlayAI::Unk80216134(cPlayer* player, COORD3 point, int depth, int user
     float time = 0.0f;
     cChooseTarget start;
     start.Set(player);
-    if (!(node->PlayAhead(&start, animation, 0xFF18E0CC, &time, 0) & 0x10000))
+    if (!(node->PlayAhead(&start, animation, 0xFF18E0CC, &time, 0) & cAnimationNode::kReached))
         return false;
     return true;
 }

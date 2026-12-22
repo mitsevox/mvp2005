@@ -64,6 +64,14 @@ public:
         mSubGameMode = mode;
     }
 
+    // What plays the game while nobody does.
+    cFEDemo* GetDemo() { return &mDemo; }
+    // The screens that are up.
+    cFELayout* GetLayout() { return mLayout; }
+
+    bool GetUnkC0() const { return mUnkC0; }
+    void SetUnkC0(bool value) { mUnkC0 = value; }
+
     // The layout that is up, as one with a help line.
     cFEHelpLayout* GetHelpLayout() { return (cFEHelpLayout*)mLayout; }
 

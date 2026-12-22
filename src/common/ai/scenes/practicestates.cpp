@@ -92,7 +92,7 @@ void cPracticeSetUpPlayState::Enter()
 void cPracticeSetUpPlayState::Update()
 {
     if (mScene->mScriptManager->AreScenePlaybackLayersIdle()) {
-        if (lbl_80619D10->IsPracticeOver())
+        if (cOverlayManager::sManager->IsFinished())
             Select(kStatePracticeOver);
         else if (mScene->GetMode() == 9)
             Select(kStatePracticeLivePlay);
@@ -142,7 +142,7 @@ void cPracticeStartOfPlayState::Enter()
 
 void cPracticeStartOfPlayState::Update()
 {
-    if (lbl_80619D10->IsPracticeOver())
+    if (cOverlayManager::sManager->IsFinished())
         Select(kStatePracticeOver);
     if (mScene->mUnk700->GetEventCode())
         Select(kStatePracticeLivePlay);
@@ -258,7 +258,7 @@ void cPracticeLivePlayState::Enter()
 
 void cPracticeLivePlayState::Update()
 {
-    if (mScene->GetMode() != 7 && lbl_80619D10->IsPracticeOver())
+    if (mScene->GetMode() != 7 && cOverlayManager::sManager->IsFinished())
         Select(kStatePracticeOver);
 
     cUmpireAI* umpire = mScene->mUnk700->mUmpireAI;
@@ -355,7 +355,7 @@ void cPracticeEndOfPlayState::Enter()
 
 void cPracticeEndOfPlayState::Update()
 {
-    if (lbl_80619D10->IsPracticeOver())
+    if (cOverlayManager::sManager->IsFinished())
         Select(kStatePracticeOver);
     if (mScene->GetMode() == 9) {
         if (mScene->mGameCannon->IsAimed() == 0)
@@ -394,7 +394,7 @@ void cPracticeOverState::Enter()
 {
     mScreensShown = 0;
     mUpdates = 0;
-    fn_800AB9A8(lbl_80619D10, 0);
+    cOverlayManager::sManager->Show(FEHANDLER_VIEW_RESULT);
 }
 
 void cPracticeOverState::Update()
@@ -407,7 +407,7 @@ void cPracticeOverState::Update()
     } else if (mUpdates > wait) {
         if (!mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() &&
             !mScreensShown) {
-            fn_800AB9A8(lbl_80619D10, 1);
+            cOverlayManager::sManager->Show(FEHANDLER_VIEW_GAME_OVER);
             mScreensShown = 1;
         }
     }

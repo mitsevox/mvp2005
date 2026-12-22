@@ -18,8 +18,8 @@
 // Puts two places on a circle in order, the short way round (0x802BBAE0).
 extern "C" void OrderWrappedInterval(int first, int second, int period, int* lower, int* upper);
 
-// A debugging switch: players walk through each other.
-static int sPlayersCanOverlap = 0;
+// Whether players walk through each other. The debug menu turns it on.
+bool gDisablePlayerCollisionVolumes = false;
 
 // How far out the search for the ballpark's edges starts, and how far from a wall the open ground
 // ends, in inches.
@@ -121,7 +121,7 @@ int cColliderManager::CompareDistances(const void* left, const void* right)
 // their distance from home plate are compared.
 void cColliderManager::ClientSlot5()
 {
-    if (sPlayersCanOverlap || mScene->mMode == 1)
+    if (gDisablePlayerCollisionVolumes || mScene->mMode == 1)
         return;
     if (mCount == 0)
         ClientSlot13();

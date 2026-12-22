@@ -51,7 +51,7 @@ bool cFEVideoOptions::OnButton2(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEVideoOptions::Unk248(int value) {
+bool cFEVideoOptions::Unk248(cFEElement* element) {
     return false;
 }
 

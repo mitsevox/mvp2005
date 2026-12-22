@@ -5,6 +5,7 @@
 #include "realcore/realmath.h"
 #include "unk/loadingscreens.h"
 #include "unk/native_render_model.h"
+#include "unk/sharedrenderclient.h"
 
 namespace EAGL {
 class Device;
@@ -62,9 +63,6 @@ private:
     int mDepth;                            // 0x24 bits a pixel
 };
 
-extern "C" void fn_80319F68(cSharedRenderClient* client, EAGL::TAR* texture, COORD4 textureArea,
-                            COORD3 a, COORD3 b, COORD3 c, COORD3 d, EAGL::Colour color);
-
 // Holds the default view and the device's three framebuffer targets.
 struct RenderDeviceTargets
 {
@@ -95,8 +93,8 @@ struct cDepthOfFieldBlend
     const cDepthOfFieldParameters* mFrom;
     const cDepthOfFieldParameters* mTo;
     float mBlend;
-    int mUnkC;
-    int mUnk10;
+    const cDepthOfFieldParameters* mForced; // the debug menu's, in place of the two above
+    bool mVisualize; // the debug menu's "Visualize DOF"
 };
 
 // The render manager's depth of field: the settings in use, and the shared render client the effect
@@ -118,6 +116,10 @@ struct cDepthOfField
     }
     void SetTo(const cDepthOfFieldParameters* parameters) { mState.mTo = parameters; }
     void SetBlend(float blend) { mState.mBlend = blend; }
+    // Uses these settings whatever the scripts ask for, or no longer.
+    void Force(int on, const cDepthOfFieldParameters* parameters);
+    bool GetVisualize() const { return mState.mVisualize; }
+    void SetVisualize(bool visualize) { mState.mVisualize = visualize; }
 
     // Draws a texture on four points in the world.
     void DrawQuad(EAGL::TAR* texture, COORD4 textureArea, COORD3 a, COORD3 b, COORD3 c, COORD3 d,
@@ -125,7 +127,7 @@ struct cDepthOfField
     {
         EAGL::Colour packed(color.PackRgba());
         if (mClient)
-            fn_80319F68(mClient, texture, textureArea, a, b, c, d, packed);
+            mClient->AddQuad(texture, textureArea, a, b, c, d, packed);
     }
 
     cSharedRenderClient* mClient;
@@ -164,8 +166,8 @@ inline void cDepthOfFieldBlend::Clear()
     mFrom = 0;
     mTo = 0;
     mBlend = 0.0f;
-    mUnkC = 0;
-    mUnk10 = 0;
+    mForced = 0;
+    mVisualize = false;
 }
 
 // The part of the render manager that other libraries call. In progress: what the slots do is
@@ -194,6 +196,12 @@ extern "C" void fn_803181E4(cRenderClientPool* pool, EAGL::TAR* image, const COO
 // A line of 16-bit text in one of the asset manager's fonts.
 extern "C" void fn_8031873C(cRenderClientPool* pool, const unsigned short* text, int font,
                             unsigned int color, unsigned char layer, float x, float y);
+
+// The planes around what a camera can see. The test of a box against them is at 0x8030A838. In progress.
+struct cViewVolume
+{
+    char mPad00[0x98];
+};
 
 // In progress. Stores render dimensions, target resources and aspect controls.
 class cRenderManager : public cRenderManagerBase
@@ -254,9 +262,9 @@ public:
     void DrawLine(COORD2 from, COORD2 to, cFloatColor color);
     void DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor color);
     // Draw text in one of the asset manager's fonts, white or tan.
-    void DrawText(const unsigned short* text, float x, float y, int white, int fontIndex);
-    void DrawText(const char* text, float x, float y, int white, int fontIndex);
-    void DrawColouredText(const char* text, float x, float y, unsigned int colour, int fontIndex);
+    void DrawText(float x, float y, const unsigned short* text, int white, int fontIndex);
+    void DrawText(float x, float y, const char* text, int white, int fontIndex);
+    void DrawColouredText(float x, float y, const char* text, unsigned int colour, int fontIndex);
     void DrawTextAtPixel(int x, int y, const char* text, int white, int fontIndex);
     // Draws a texture on its own picture, positions as fractions of the screen.
     void DrawTexture(EAGL::TAR* texture, float x, float y, float width, float height, int whole, int clear);
@@ -276,6 +284,8 @@ public:
             return mTextureHeight;
         return mRenderHeight;
     }
+    // What the camera of the picture being drawn can see.
+    const cViewVolume* GetViewVolume() const { return &mViewVolume; }
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
     EAGL::Device* GetDevice() const { return mpTargets->mpDevice; }
@@ -353,7 +363,7 @@ private:
     EAGL::DrawGouraud* mUnk5C;  // 0x5C made at start-up, nothing draws with it
     int mDepthWrites; // 0x60 whether what is drawn is written to the depth buffer
     int mUnk64;
-    char mPad68[0x98]; // 0x68 never set at start-up
+    cViewVolume mViewVolume; // 0x68 never set at start-up
     Unk80308C74 mUnk100; // 0x100
     EAGL::TAR* mLoadingBarTexture; // 0x1D4
     void* mLoadingBarShapes;       // 0x1D8 the file the texture is made from

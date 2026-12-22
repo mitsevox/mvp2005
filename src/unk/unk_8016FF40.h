@@ -84,6 +84,9 @@ class cRecordCallbackDriver
 public:
     typedef void (cRecordCallbackDriver::*Callback)();
 
+    cRecordCallbackDriver();          // 0x80172120
+    virtual ~cRecordCallbackDriver(); // 0x801721F0
+
     void SetPendingCallback(int request, Callback callback);
     void ClearRegions();
     void SetRegion(const void* bytes, int length, unsigned int region);
@@ -96,6 +99,13 @@ public:
     void CreateEmptySourceMode5();
     void CreateEmptySourceMode6();
     void ClearStoredRecords();
+    // Clears mUnk118 and begins the work anew.
+    void Unk801722D0();
+    // Takes the player's answer: the tag of the record that was picked. Whether it was expected.
+    int Answer(int tag); // 0x801723F8
+    int GetUnk118() const { return mUnk118; }
+    void SetUnk48(int value) { mUnk48 = value; }
+    void SetUnk4C(int value) { mUnk4C = value; }
 
 private:
     enum { kRegionCount = 4 };
@@ -106,7 +116,10 @@ private:
     unsigned char mUnknown18[4]; // Unresolved word before the checksum regions.
     cEncodedRecord::Segment mRegions[kRegionCount];
     cTextRecordCollection* mTextCollection;
-    unsigned char mUnknown40[0x14]; // Driver fields before the input text presence flag.
+    unsigned char mUnknown40[8]; // Unresolved words before the two flags.
+    int mUnk48; // Set when the options and the profiles are handled.
+    int mUnk4C; // Set when a season is loaded.
+    unsigned char mUnknown50[4]; // The word before the input text presence flag.
     int mHasInputText;
     unsigned char mUnknown58[8]; // Unresolved words before the input state.
     int mInputState;
@@ -120,6 +133,10 @@ private:
     char mRequestTag[28];
     unsigned short mInputText[27];
     unsigned short mRequestText[27];
+    int mUnk110;
+    int mAnswer; // 0x114 the tag of the record that was picked
+    int mUnk118;
+    int mUnk11C;
 };
 
 // In progress. A node in the shared list of text records.
@@ -133,6 +150,8 @@ public:
     static cTextRecordNode* GetAt(unsigned int index);
     static unsigned int Count();
     void AppendToList();
+    const unsigned short* GetText() const { return mText; }
+    int GetTag() const { return mTag; }
 
 private:
     friend class cTextRecordCollection;
@@ -154,6 +173,12 @@ public:
     void SetRecords(cTextRecordNode* records);
     unsigned int CountRecords();
     cTextRecordNode* GetRecord(unsigned int index);
+    // What the text is for. In every other mode it is a message, with a list of files or without.
+    enum { MODE_QUESTION = 1, MODE_NAME = 2, MODE_DONE = 5, MODE_STOPPED = 6 };
+    int GetMode() const { return mUnk00; }
+    int GetUnk04() const { return mUnk04; }
+    int GetUnk08() const { return mUnk08; }
+    const unsigned short* GetText() const { return mText; }
 
 private:
     friend class cTextRecordCollection;

@@ -340,16 +340,16 @@ int SceneSounds::GetHitDepth(COORD3 landing, int direction)
     }
     float deep = 0.0f;
     switch (direction) {
-    case 0:
+    case HIT_SIDE_RIGHT:
         deep = mRightFielderDepth + mTuning->GetMidDeepByondOutflder();
         break;
-    case 2:
+    case HIT_SIDE_LEFT:
         deep = mLeftFielderDepth + mTuning->GetMidDeepByondOutflder();
         break;
-    case 1:
+    case HIT_SIDE_CENTER:
         deep = mCenterFielderDepth + mTuning->GetMidDeepByondOutflder();
         break;
-    case 3:
+    case HIT_SIDE_NONE:
         deep = mCenterFielderDepth + mTuning->GetMidDeepByondOutflder();
         break;
     }
@@ -373,23 +373,23 @@ int SceneSounds::GetHitDirection(COORD3 landing, int onGround, float azimuth)
     int direction;
     if (fromMound <= mTuning->GetInField() && onGround == 1) {
         if (azimuth <= mMiddleMinYaw && azimuth >= -55.0f) {
-            direction = 0;
+            direction = HIT_SIDE_RIGHT;
         } else if (azimuth > mMiddleMinYaw && azimuth <= mMiddleMaxYaw) {
-            direction = 1;
+            direction = HIT_SIDE_CENTER;
         } else if (azimuth > mMiddleMaxYaw && azimuth <= 145.0f) {
-            direction = 2;
+            direction = HIT_SIDE_LEFT;
         } else {
-            direction = 3;
+            direction = HIT_SIDE_NONE;
         }
     } else {
         if (heading <= mCenterMinYaw && heading >= -55.0f) {
-            direction = 0;
+            direction = HIT_SIDE_RIGHT;
         } else if (heading > mCenterMinYaw && heading <= mCenterMaxYaw) {
-            direction = 1;
+            direction = HIT_SIDE_CENTER;
         } else if (heading > mCenterMaxYaw && heading <= 145.0f) {
-            direction = 2;
+            direction = HIT_SIDE_LEFT;
         } else {
-            direction = 3;
+            direction = HIT_SIDE_NONE;
         }
     }
     return direction;
@@ -418,42 +418,42 @@ int SceneSounds::GetLandingArea(int obviousFoul, COORD3 landing, int direction, 
     }
     int area;
     switch (direction) {
-    case 0:
+    case HIT_SIDE_RIGHT:
         if (fair == true) {
             if (landing.x <= mTuning->GetCloseToLineDist() && heading <= mTuning->GetCloseToLineYaw()) {
-                return 2;
+                return LANDING_RIGHT_LINE;
             }
-            area = 3;
+            area = LANDING_RIGHT;
             if (fromMound > mTuning->GetShallow() && heading >= mGapMinYaw) {
-                area = 4;
+                area = LANDING_RIGHT_GAP;
             }
         } else {
             area = obviousFoul == 0;
         }
         break;
-    case 1:
-        area = 5;
+    case HIT_SIDE_CENTER:
+        area = LANDING_CENTER;
         break;
-    case 2:
+    case HIT_SIDE_LEFT:
         if (fair == true) {
             if (landing.z <= mTuning->GetCloseToLineDist() && heading >= 90.0f - mTuning->GetCloseToLineYaw()) {
-                return 8;
+                return LANDING_LEFT_LINE;
             }
-            area = 7;
+            area = LANDING_LEFT;
             if (fromMound > mTuning->GetShallow() && heading <= mGapMaxYaw) {
-                area = 6;
+                area = LANDING_LEFT_GAP;
             }
         } else {
-            area = 9;
+            area = LANDING_LEFT_FOUL;
             if (obviousFoul) {
-                area = 10;
+                area = LANDING_LEFT_OBVIOUS_FOUL;
             }
         }
         break;
-    case 3:
-        area = 11;
+    case HIT_SIDE_NONE:
+        area = LANDING_BEHIND_FOUL;
         if (obviousFoul) {
-            area = 12;
+            area = LANDING_BEHIND_OBVIOUS_FOUL;
         }
         break;
     default:

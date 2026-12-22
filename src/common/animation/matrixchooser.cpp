@@ -226,14 +226,14 @@ int cMatrixChooser::FindCatchPoints(cChooseContext* context, cCatchPoint* points
             int event = events->FindEventType(cCatchBall::TYPE_ID);
             if (event >= 0) {
                 frame = events->GetEventTime(event);
-                animation->GetNodePosition(context, context->GetLeftConstraintNodeIndex(), &position,
-                                           0, 1, frame);
+                animation->GetNodePosition(context, context->GetLeftConstraintNodeIndex(), frame,
+                                           &position, 0, 1);
                 frames = animation->GetFrameCount();
                 seconds = frame / info->GetDataRate();
                 event = events->FindEventType(cTouchBase::TYPE_ID);
                 if (event >= 0) {
                     touchFrame = events->GetEventTime(event);
-                    animation->GetNodePosition(context, lbl_806EF9CB, &foot, 0, 1, touchFrame);
+                    animation->GetNodePosition(context, lbl_806EF9CB, touchFrame, &foot, 0, 1);
                     position.x -= foot.x;
                     position.z -= foot.z;
                 }
@@ -299,7 +299,7 @@ int cMatrixChooser::FindRunSpeeds(cChooseContext* context, float* speeds) {
         cAnimAsset* asset;
         mList.GetEntry(i, &asset, &x, &y);
         cAnimation* animation = asset->GetAnimation();
-        animation->GetNodePosition(context, lbl_806EF9C7, &hips, 0, 1, 9999.0f);
+        animation->GetNodePosition(context, lbl_806EF9C7, cAnimation::kEnd, &hips, 0, 1);
         distance = FlatLength(hips);
         frames = animation->GetFrameCount();
         seconds = (frames - 1.0f) / animation->GetAnimInfo()->GetDataRate();

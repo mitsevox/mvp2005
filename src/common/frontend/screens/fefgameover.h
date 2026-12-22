@@ -19,7 +19,7 @@ public:
     virtual bool OnAccept(int pad);
     virtual void Unk238();
     virtual void Unk240();
-    virtual bool Unk248(int value);
+    virtual bool Unk248(cFEElement* element);
     virtual void GetNextScreen(char* name);
 };
 

@@ -47,6 +47,7 @@
 #include "common/geomlib/geomskeleton.h"
 #include "common/spline.h"
 #include "eagl/skeleton.h"
+#include "gamelib/animlib/warpslots.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/basepositions.h"
@@ -54,6 +55,7 @@
 #include "unk/actorrenderclient.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
+#include "unk/particles.h"
 #include "unk/unk_803249D4.h"
 #include <math.h>
 #include <stdio.h>
@@ -78,6 +80,7 @@ cAttributeBoost gAttributeBoost;
 
 // Two zero points this file holds and does not read.
 #include "common/ai/general/zeropoints.h"
+#include "common/database/leagues.h"
 
 // The settings every player shares. The records hold nothing: the numbers are their classes' own.
 static cPlayerFieldingTuning sFieldingTuning;
@@ -220,12 +223,13 @@ static int RatingToLevel(int rating)
 }
 
 // Whether the debug menu has this modifier switched on.
-int cAttributeModifier::IsOn()
+bool cAttributeModifier::IsOn()
 {
     return mOn;
 }
 
-void cAttributeModifier::SetOn(int on)
+// Switches this modifier on or off.
+void cAttributeModifier::SetOn(bool on)
 {
     mOn = on;
 }
@@ -322,7 +326,6 @@ enum eLeagueLevel {
     LEAGUELEVEL_A
 };
 
-extern "C" int fn_80084114(int league);
 
 // Sets the boosts for a new game: none for the majors and the same table for every minor league.
 void cAttributeBoost::StartGame(cTPScene* scene)
@@ -338,8 +341,8 @@ void cAttributeBoost::StartGame(cTPScene* scene)
         home = 0;
     if (away == 10)
         away = 0;
-    int homeLevel = fn_80084114(home);
-    int awayLevel = fn_80084114(away);
+    int homeLevel = GetLeagueLevel(home);
+    int awayLevel = GetLeagueLevel(away);
     eLeagueLevel homeBoost = CLAMP((eLeagueLevel)homeLevel, LEAGUELEVEL_MAJORS, LEAGUELEVEL_A);
     eLeagueLevel awayBoost = CLAMP((eLeagueLevel)awayLevel, LEAGUELEVEL_MAJORS, LEAGUELEVEL_A);
     mLevel = homeBoost > awayBoost ? awayBoost : homeBoost;
@@ -814,10 +817,6 @@ void cPlayer::ClientSlot7()
     }
 }
 
-extern "C" {
-void fn_8037F3E4(cAnimationNode* node, int);
-}
-
 // Moves the player on by a frame. Everyone in the dugout or the bullpen stands still while no
 // camera can see them, and only the batter and the runners go on while a play is simulated to its
 // end. The player works at the action they are on, goes to the next one when it is done, and stays
@@ -877,10 +876,10 @@ void cPlayer::ClientSlot5()
             if (HasPose()) {
                 for (int i = 0; i < 3; i++) {
                     if (i == 0 && mInt938) {
-                        fn_8037F3E4(mNodes618[i], 2);
+                        mNodes618[i]->Update(2);
                         mInt938 = 0;
                     } else
-                        fn_8037F3E4(mNodes618[i], 0);
+                        mNodes618[i]->Update(0);
                 }
                 mNodes618[0]->FinishPose(0);
                 UpdateLook();
@@ -908,8 +907,8 @@ void cPlayer::ClientSlot5()
 
 extern signed char lbl_806EF9C6;
 extern bool gDisplayNames;
-extern int lbl_8068CD0C;
-extern int lbl_8061D394;
+extern int gDisplayAnimationLists;
+extern bool gDisplayPlayerLOD;
 extern int lbl_8061D2B0;
 extern float lbl_8061D488;
 
@@ -938,8 +937,6 @@ void cPlayer::UpdateRepeatedCatch(cPlayer* player)
 extern "C" {
 COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
-int fn_8037EDFC(cAnimationNode* node, int bone, int, COORD3* position, MATRIX3* rotation,
-                float time, float rate);
 void fn_801BA4A8(cUmpireAI* umpire, const void* event);
 }
 
@@ -996,11 +993,8 @@ int cPlayer::IsBattingOrOnDeck(int slot)
 }
 
 // Set, the uniforms are dirty and torn everywhere.
-extern int lbl_8061D398;
+extern bool gShowDirtOnUniform;
 
-// A head's skin tone, and whether it is a head as they were in the 2004 game.
-extern "C" int fn_80337830(int head);
-extern "C" int fn_80337844(int head);
 // The year of the uniform that a side wears.
 extern "C" int fn_802C41A0(cAssetTextureCache* textures, int side, int slot, int useOverride);
 
@@ -1039,8 +1033,8 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
     }
     key->mFace2004Style = mAppearance.mFace2004Style;
     if (gDebugEnabled && gOverrideHead) {
-        key->mSkinTone = fn_80337830(gOverrideHeadIndex);
-        key->mFace2004Style = fn_80337844(gOverrideHeadIndex) == 1;
+        key->mSkinTone = GetHeadSkinTone(gOverrideHeadIndex);
+        key->mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex) == 1;
     }
     if (!mScene->GetRules()->mUnk70)
         key->mTextureSetSlot = mInt708;
@@ -1078,7 +1072,7 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
     }
     key->mUnk5C = 0;
     key->mLeftHanded = SceneSlot5(1);
-    if (lbl_8061D398) {
+    if (gShowDirtOnUniform) {
         key->mLayerOverride[1].mOn = 0;
         key->mLayerOverride[2].mOn = 0;
         key->mLayerOverride[3].mOn = 0;
@@ -1204,7 +1198,7 @@ void cPlayer::Unk8023ECD4(int index, COORD3* point)
 
 // Leave the player in a slot out of the picture. The debug menu has an item for the batter; nothing
 // in this build sets the others.
-extern int gHideBatter;
+extern bool gHideBatter;
 extern int gHideRunner1;
 extern int gHideRunner2;
 extern int gHideRunner3;
@@ -1402,7 +1396,6 @@ extern signed char lbl_806EF9CD; // Neck
 extern EAGL::Transform EAGLAnimationBuffer[90];
 
 extern "C" {
-void MATRIX4_mult(const MATRIX4* left, const MATRIX4* right, MATRIX4* result);
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
 }
 
@@ -1604,9 +1597,9 @@ void cPlayer::DrawTextOverPlayer(float x, float y, int count, char** lines, int 
 
 extern int lbl_8061E9F4; // the frames drawn so far
 extern int gIsPitcherShowdown;
-extern int gDisplayLodStats;  // the debug menu's "Display LOD Stats"
+extern bool gDisplayLodStats;  // the debug menu's "Display LOD Stats"
 extern float gLodStatsY;      // where its next line goes, from 0 to 1 down the picture
-extern int gEnablePerPlayerDebugText; // the debug menu's "EnablePerPlayerDebugText"
+extern bool gEnablePerPlayerDebugText; // the debug menu's "EnablePerPlayerDebugText"
 extern int gReplayActive;     // a replay is shown
 
 // Draws the player for the layer being drawn, if the model for its track is ready and the camera
@@ -2028,7 +2021,7 @@ void cPlayer::MarkModelChanged(int slot)
     mModelChanged[slot] = 1;
 }
 
-extern int lbl_8061D464; // set, the textures are looked up again every time
+extern bool gOverrideRightFielderUniform; // set, the textures are looked up again every time
 // The frames to wait before a model is swapped for a more detailed one, and for a less detailed
 // one.
 extern int lbl_8061D478;
@@ -2052,7 +2045,7 @@ void cPlayer::ShowModel(int track, int level)
     last->mWanted = level;
     if (mChoices628[track])
         shown = mChoices628[track]->mPriority;
-    if (gOverrideHead || lbl_8061D464)
+    if (gOverrideHead || gOverrideRightFielderUniform)
         mModelChanged[track] = 1;
     if (shown != level || mModelChanged[track]) {
         int mustChange = mModelChanged[track];
@@ -2129,7 +2122,7 @@ void cPlayer::ShowModel(int track, int level)
     if (changed && mChoices628[track]) {
         EAGL::Model* model = mChoices628[track]->mSelected->mModel;
         if (gDebugEnabled && gOverrideHead)
-            mAppearance.mFace2004Style = fn_80337844(gOverrideHeadIndex);
+            mAppearance.mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex);
         if (mChoices628[track]->mPriority)
             mChoices628[track]->SelectModelVariant(mAppearance.mFace2004Style);
         mChoices628[track]->SetFaceTexture(mFaceTextures->mVariant.mShape);
@@ -2191,8 +2184,8 @@ void cPlayer::DrawDebugText()
             count = 1;
             centred = 1;
         }
-        if (lbl_8068CD0C) {
-            count += mNodes618[lbl_8068CD0C - 1]->ListPlaybacks(&lines[count], 32 - count);
+        if (gDisplayAnimationLists) {
+            count += mNodes618[gDisplayAnimationLists - 1]->ListPlaybacks(&lines[count], 32 - count);
             centred = 0;
         }
     }
@@ -2202,7 +2195,7 @@ void cPlayer::DrawDebugText()
     if (view)
         hidden = view->mViewport->mLowDetail;
     if (!hidden && view->mKind != 1) {
-        if (lbl_8061D394) {
+        if (gDisplayPlayerLOD) {
             sprintf(lines[0], "LOD: %d", mShownLevels[level].mShown);
             DrawTextOverPlayer(0.0f, 0.0f, 1, lines, 1);
             centred = 0;
@@ -2543,8 +2536,8 @@ void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat
 }
 
 // The debug menu's "Override AI Hat Decision" and "Wearing Hat".
-extern int gOverrideHatDecision;
-extern int gWearingHat;
+extern bool gOverrideHatDecision;
+extern bool gWearingHat;
 
 // Shows what is on the player's head: a helmet for the batter, the runners and the player on deck,
 // once there were helmets; a mask for the umpire behind the plate; a cap for everybody else. With
@@ -2752,12 +2745,6 @@ struct cPlayerPoseState {
     unsigned int mAnimations2 : 3;
     unsigned int : 1;
 };
-
-extern "C" {
-// Moves the animations a node shows between two recorded sets of them.
-void fn_803802A0(cAnimationNode* node, int fromCount, int toCount,
-                 const unsigned int** from, const unsigned int** to, float weight);
-}
 
 static inline void WritePosition(unsigned int** stream, COORD3 position)
 {
@@ -3019,9 +3006,9 @@ void cPlayer::UpdatePose(int track)
         cAnimationNode* node0 = nodes[0];
         cAnimationNode* node1 = nodes[1];
         cAnimationNode* node2 = nodes[2];
-        fn_803802A0(node0, state.mAnimations0, toState.mAnimations0, &from, toStream, weight);
-        fn_803802A0(node1, state.mAnimations1, toState.mAnimations1, &from, toStream, weight);
-        fn_803802A0(node2, state.mAnimations2, toState.mAnimations2, &from, toStream, weight);
+        node0->BlendPlaybacks(state.mAnimations0, toState.mAnimations0, &from, toStream, weight);
+        node1->BlendPlaybacks(state.mAnimations1, toState.mAnimations1, &from, toStream, weight);
+        node2->BlendPlaybacks(state.mAnimations2, toState.mAnimations2, &from, toStream, weight);
         COORD3 ground = place;
         ground.y = 0.0f;
         COORD3 height = gZeroCoord3;
@@ -3271,7 +3258,7 @@ int cPlayer::GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rot
     cAnimationNode* node = mNodes618[0];
     if (node->mKindId != 0x53CFCF84 && node->mKindId != 0x294A8535)
         return 0;
-    return fn_8037EDFC(node, lbl_806EF9C4, 0, position, rotation, time, rate);
+    return node->GetNodeAtTime(lbl_806EF9C4, 0, position, rotation, time, rate);
 }
 
 // Copies the player's position when its current animation is of batter kind.
@@ -3561,12 +3548,12 @@ bool cPlayer::IsFirstCatchTry(int kind, int difficulty, int isJuggle, int isBack
 
 // What a programmer can set in the debug menu: the fielder misses the next ball, every ball or
 // every batted ball, or it glances off the glove.
-extern int gMissNextBall;
-extern int gAlwaysMissBall;
-extern int gAlwaysMissHitBall;
-extern int gTipNextBall;
-extern int gAlwaysTipBall;
-extern int gAlwaysTipHitBall;
+extern bool gMissNextBall;
+extern bool gAlwaysMissBall;
+extern bool gAlwaysMissHitBall;
+extern bool gTipNextBall;
+extern bool gAlwaysTipBall;
+extern bool gAlwaysTipHitBall;
 
 // How the catches went, for the debug menu's table.
 extern int gUnintentionalMisses;
@@ -3799,7 +3786,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
     if (result == kCatchCaught) {
         if (gTipNextBall) {
             result = kCatchTipped;
-            gTipNextBall = 0;
+            gTipNextBall = false;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Tip");
         } else if (gAlwaysTipBall) {
             result = kCatchTipped;
@@ -3810,9 +3797,9 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         }
     }
     if (ball->mAction == BALL_HIT || ball->mAction == BALL_THROWN) {
-        if (gMissNextBall == 1) {
+        if (gMissNextBall == true) {
             result = kCatchMissed;
-            gMissNextBall = 0;
+            gMissNextBall = false;
             ShowDebugText(1.5f, 0.4f, 0.5f, "Debug Catch Miss");
         } else if (gAlwaysMissBall) {
             result = kCatchMissed;
@@ -4155,11 +4142,6 @@ static inline float GetHeadingBetween(const COORD3& from, const COORD3& to)
     return atan2f(to.x - from.x, to.z - from.z);
 }
 
-extern "C" {
-void fn_8030D1E4(void* particles, int kind, const COORD3* position, const COORD3* direction, int,
-                 float strength);
-}
-
 // Whether an infielder with less than three feet to go is not charged for the turn.
 extern int gInfieldersSkipShortTurns;
 // Seconds the run time below adds for what the player is in the middle of.
@@ -4351,7 +4333,7 @@ static inline float GroundLengthSquared(const COORD3& direction)
     return direction.x * direction.x + direction.z * direction.z;
 }
 
-extern int lbl_8061E7A4;
+extern bool gDisableNewUserControlLocomotion;
 
 // How long a fielder takes to get to a point and reach for the ball there, in seconds. ball is
 // where a dive would be aimed, and facing the way the fielder has to face at the point, or 0. A
@@ -4369,7 +4351,7 @@ float cPlayer::GetFieldingTime(const COORD3& point, const COORD3* ball, int mode
     int isStrafing = 0;
     int byUser = 0;
     cFielderAI* fielderAI = mScene->mUnk700->mFielderAI;
-    if (lbl_8061E7A4 && fielderAI->HasSceneFieldingSlot())
+    if (gDisableNewUserControlLocomotion && fielderAI->HasSceneFieldingSlot())
         byUser = fielderAI->IsLivePlaySceneState2() == 0;
     if (!byUser) {
         if (facing)
@@ -4441,7 +4423,7 @@ float cPlayer::GetFieldingTime(const COORD3& point, const COORD3* ball, int mode
         }
     }
     distance = distance < 0.0f ? 0.0f : distance;
-    if (lbl_8061E7A4) {
+    if (gDisableNewUserControlLocomotion) {
         int run = mode;
         if (isBehind && run > 2)
             run = 2;
@@ -4677,7 +4659,7 @@ void cPlayer::StartDust(const COORD3& point, const float start, const float end)
 void cPlayer::AddDust(float time, int show)
 {
     cTPScene* scene = mScene;
-    void* particles = scene->mParticles;
+    cParticleManager* particles = scene->mParticles;
     COORD3 feet = GetGroundPosition();
     feet.y += gParticleYOffset;
     if (show && (!lbl_8061FE10 || !lbl_8061FE10->mUnk110)) {
@@ -4687,7 +4669,7 @@ void cPlayer::AddDust(float time, int show)
             strength = 0.0f;
         else if (inning == 1)
             strength = 0.4f;
-        fn_8030D1E4(particles, 11, &feet, &mDustDirection, 3, strength);
+        particles->Start(FX_DUSTSLIDE, &feet, &mDustDirection, 3, strength);
     }
     mDustOn = 1;
     mDustTime = time;
@@ -4890,9 +4872,7 @@ void cPlayer::SetWatchingBall(int enabled)
 
 extern float lbl_8061D4C8;
 extern float lbl_8061D4CC;
-extern int lbl_8061D2B4;
-extern "C" void fn_8038AC30(cWarpObject* node, float weight, const COORD3& point, int,
-                            COORD3* angles);
+extern bool gDisableHeadTracking;
 
 // Moves the player's look on by a frame. A player does not look at what is behind them: the head
 // turns back until it is in front again, unless they look over their shoulder at it.
@@ -4973,7 +4953,7 @@ void cPlayer::UpdateLook()
 // Turns the head of the model being drawn to what the player looks at.
 void cPlayer::ShowLook()
 {
-    if (lbl_8061D2B4)
+    if (gDisableHeadTracking)
         return;
     cTPScene* scene = mScene;
     int hidden = mFlag71C_1000;
@@ -4982,10 +4962,10 @@ void cPlayer::ShowLook()
     if (mShownLookWeight != 0.0f && !hidden) {
         cBallActor* ball = scene->mBall;
         if (ball && mShownLookAtBall) {
-            fn_8038AC30(mNodeAB8, mShownLookWeight, ball->GetTrackPosition(1), 0,
-                        &mShownLastLookPoint);
+            mNodeAB8->LookAt(mShownLookWeight, ball->GetTrackPosition(1), 0,
+                             &mShownLastLookPoint);
         } else {
-            fn_8038AC30(mNodeAB8, mShownLookWeight, mShownLookPoint, 0, &mShownLastLookPoint);
+            mNodeAB8->LookAt(mShownLookWeight, mShownLookPoint, 0, &mShownLastLookPoint);
         }
     }
 }
@@ -5032,7 +5012,6 @@ void cPlayer::Unk8024A674(cPlayer*)
 {
 }
 
-extern cFloatColor lbl_8068B558; // blue
 
 static const COORD3 kUp = { 0.0f, 1.0f, 0.0f };
 
@@ -5109,7 +5088,7 @@ void cPlayer::KeepOffWalls()
     move.y = 6.0f;
     COORD3 to = Add(GetPosition(), move);
     from = Add(GetWallCheckPosition(), move);
-    DrawWallLine(from, to, lbl_8068B558, 0.5f);
+    DrawWallLine(from, to, gColorBlue, 0.5f);
     if (SlideAlongWalls(from, to, &end, 0, 0)) {
         SetPosition(Subtract(end, move));
         mHeldOffWall = 1;
@@ -5829,7 +5808,7 @@ int cPlayer::IsStepping(int* closer, float* timeLeft)
                     cAnimationNode* node = mNodes618[0];
                     float time;
                     if (node->PlayAhead(&start, node->mKindId, cEndWarp::TYPE_ID, &time, 0)
-                            & 0x10000)
+                            & cAnimationNode::kReached)
                         *timeLeft = time;
                 }
                 if (direction == 1 && closer)

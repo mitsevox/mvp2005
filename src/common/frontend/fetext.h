@@ -4,18 +4,12 @@
 #ifndef FETEXT_H
 #define FETEXT_H
 
+#include "common/clamp.h"
 #include "common/frontend/feelement.h"
 #include "common/frontend/feitemlist.h"
 #include "common/frontend/femanager.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmem.h"
-
-#ifndef MAX
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#endif
-#ifndef MIN
-#define MIN(a, b) ((a) > (b) ? (b) : (a))
-#endif
 
 enum eFETextAlignment {
     FETEXT_LEFT,
@@ -28,6 +22,14 @@ enum eFETextCut {
     FETEXT_CUT_OFF,
     FETEXT_CUT_WITH_DOTS
 };
+
+struct FONT;
+
+// Where the first letter of a text starts and how wide the text is, on a screen of 640 pixels.
+void MeasureText(const unsigned short* text, FONT* font, float* left, float* width);
+// How many letters of a text go on its first line.
+int MeasureLine(const unsigned short* text, float limit, FONT* font, int space, int,
+                bool breaksWords);
 
 // One line of text. In progress: virtual functions named by their slot are not read yet.
 class cFEText : public cFEElement {
@@ -99,6 +101,10 @@ public:
     virtual int Unk030() { return mText ? MEM_getblocksize(mText) : 0; }
     virtual unsigned short* GetBuffer() { return mText; }
 
+    void ShowColor(cFloatColor color) { SetTextColor(color); }
+
+    // Whether a line may end in the middle of a word.
+    void SetBreaksWords(bool breaksWords) { mBreaksWords = breaksWords; }
     // Where the text starts in the element's width, for the way it is aligned.
     int AlignLeft(const unsigned short* text); // 0x800D43F0
 
@@ -151,8 +157,6 @@ public:
     virtual void ShowStateColor();
 
 private:
-    void ShowColor(cFloatColor color) { SetTextColor(color); }
-
     cFloatColor mNormalColor;      // 0x8C
     cFloatColor mHighlightedColor; // 0x9C
     cFloatColor mPressedColor;     // 0xAC

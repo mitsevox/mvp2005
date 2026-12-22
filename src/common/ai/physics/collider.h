@@ -9,6 +9,8 @@
 
 class cPlayer;
 class cTPScene;
+struct StadiumColliders;
+struct StadiumWalls;
 
 // A wall of the ballpark, seen from above. x and y of its points are x and z of the ballpark.
 struct cBallparkWall {
@@ -34,6 +36,11 @@ struct cBallparkTriangle {
 class cBallparkGeometry {
 public:
     enum { kSectors = 16, kSectorsInQuarter = 4 };
+
+    // Makes them from the triangles of the ballpark's files wall.dat and coll.dat. In progress: the
+    // constructor and the destructor are in another object.
+    cBallparkGeometry(StadiumWalls* walls, StadiumColliders* colliders);
+    ~cBallparkGeometry();
 
     // The walls or triangles of one sector.
     struct cSector {

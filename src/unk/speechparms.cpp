@@ -3,6 +3,9 @@
 // file's name is ours.
 #include "unk/speechparms.h"
 
+#include "spch/spch.h"
+#include "unk/audio.h"
+#include "common/ai/team/defstrategymgr.h"
 #include "unk/speechstate.h"
 
 #include <math.h>
@@ -492,6 +495,78 @@ int BuntToMask(const PlayState* play)
         mask |= 2;
     } else {
         mask |= 1;
+    }
+    return mask;
+}
+
+// How the fielders have moved: only what is different from before gets a bit. A shift against a batter
+// who pulls the ball or slaps it counts when the infield and the outfield both make it.
+int PositioningToMask(const SpeechDetails::Defense* defense, bool skipDoublePlay)
+{
+    int mask = 0;
+    if (defense->mOverride != defense->mOldOverride && defense->mOldOverride != kOverrideUnset) {
+        switch (defense->mOverride) {
+        case kOverrideGuardLines:
+        case kOverrideGuardLines + 1:
+            mask |= 0x10;
+            break;
+        }
+    }
+    if (defense->mInfield != defense->mOldInfield && defense->mOldInfield != kInfieldUnset) {
+        switch (defense->mInfield) {
+        case kInfieldIn:
+            mask |= 0x80;
+            break;
+        case kInfieldDoublePlay:
+        case kInfieldDoublePlay + 1:
+            if (!skipDoublePlay) {
+                mask |= 8;
+            }
+            break;
+        case kInfieldSlapHitter:
+        case kInfieldSlapHitter + 1:
+            if (defense->mOutfield == kOutfieldSlapHitter || defense->mOutfield == kOutfieldSlapHitter + 1) {
+                mask |= 0x10000;
+            }
+            break;
+        case kInfieldPullHitter:
+        case kInfieldPullHitter + 1:
+            if (defense->mOutfield == kOutfieldPullHitter || defense->mOutfield == kOutfieldPullHitter + 1) {
+                mask |= 0x8000;
+            }
+            break;
+        case kInfieldExtremeShift:
+            mask |= 0x20;
+            break;
+        case kInfieldExtremeShift + 1:
+            mask |= 0x40;
+            break;
+        }
+    }
+    if (defense->mOutfield != defense->mOldOutfield && defense->mOldOutfield != kOutfieldUnset) {
+        switch (defense->mOutfield) {
+        case kOutfieldIn:
+            mask |= 0x800;
+            break;
+        case kOutfieldSlapHitter:
+        case kOutfieldSlapHitter + 1:
+            if (defense->mInfield == kInfieldSlapHitter || defense->mInfield == kInfieldSlapHitter + 1) {
+                mask |= 0x10000;
+            }
+            break;
+        case kOutfieldPullHitter:
+        case kOutfieldPullHitter + 1:
+            if (defense->mInfield == kInfieldPullHitter || defense->mInfield == kInfieldPullHitter + 1) {
+                mask |= 0x8000;
+            }
+            break;
+        case kOutfieldExtremeShift:
+            mask |= 0x200;
+            break;
+        case kOutfieldExtremeShift + 1:
+            mask |= 0x400;
+            break;
+        }
     }
     return mask;
 }
@@ -1108,17 +1183,17 @@ int InningStateToMask(int inningLimit, unsigned int inning, int half, int outs)
     return mask;
 }
 
-// A throw that gets away. When it was meant for the first baseman the closest base counts,
-// otherwise how the runner did.
-int ThrowMissToMask(bool atBase, int event, int runners, cPlayer* target, cPlayer* runner)
+// A throw that gets away. When the catcher threw it too high, the base beside the fielder who missed it counts,
+// otherwise how it missed.
+int ThrowMissToMask(int isOverhead, int event, int runners, cPlayer* thrower, cPlayer* receiver)
 {
     int mask = 0;
     float distance;
-    int base = runner->GetNearestBase(&distance);
+    int base = receiver->GetNearestBase(&distance);
     if (distance > 57600.0f) {
         base = -1;
     }
-    if (target != 0 && target->mSlot == 1 && atBase) {
+    if (thrower != 0 && thrower->mSlot == 1 && isOverhead) {
         switch (base) {
         case -1:
             break;
@@ -1201,7 +1276,7 @@ int Unk800446D8(float a, float b, int unknown)
 
 // Whether a line may use this value for a parameter: it has not been said since the values were last
 // cleared, and it does not repeat what the line before it said in other words.
-int IsNewParameterValue(void*, int parameter, int value)
+int IsNewParameterValue(EventSpec*, int parameter, unsigned int value, unsigned int)
 {
     int isNew = 0;
     if (parameter <= 18) {
@@ -1329,7 +1404,7 @@ int Unk80044B2C(int value)
 }
 
 // Remembers a value that a line has used.
-void SaveParameterValue(void*, int parameter, int value)
+void SaveParameterValue(EventSpec*, int parameter, unsigned int value, unsigned int)
 {
     if (parameter <= 18) {
         if (parameter == 17) {
@@ -1345,7 +1420,7 @@ void SaveParameterValue(void*, int parameter, int value)
 }
 
 // Two of the values are forgotten by themselves after one and two lines.
-int Unk80044C10()
+int Unk80044C10(EventSpec*)
 {
     if (gUnk806EF9A8 == 1) {
         gLastParameterValues[6] = -1;
@@ -1360,6 +1435,18 @@ int Unk80044C10()
         gUnk806EF9AC++;
     }
     return 1;
+}
+
+// The speech library wants part of a sample bank played. When the event is a new one, the choice of lines
+// is told that it was spoken.
+int RequestSample(SPCHType_SampleRequestData* request)
+{
+    int event = request->event.event;
+    if (event != gUnk806EF9B0) {
+        Commentary::Get()->GetSpeechDB()->OnEventSaid(event);
+        gUnk806EF9B0 = event;
+    }
+    return Commentary::Get()->PlaySample(request->handle, request->offset, request->size, request->interrupt);
 }
 
 // Two or three outs on one play, and how they came about.
@@ -1658,27 +1745,27 @@ int RunsAllowedToMask(unsigned int runs)
     return mask;
 }
 
-// The fielder who starts a double play.
-int DoublePlayPositionToBit(int position)
+// What kind of double play it is.
+int DoublePlayToBit(int kind)
 {
-    switch (position) {
-    case POSITION_PITCHER:
+    switch (kind) {
+    case DOUBLE_PLAY_3_6_1:
         return 1;
-    case POSITION_CATCHER:
+    case DOUBLE_PLAY_3_6_3:
         return 2;
-    case POSITION_FIRST_BASE:
+    case DOUBLE_PLAY_4_6_3:
         return 4;
-    case POSITION_SECOND_BASE:
+    case DOUBLE_PLAY_5_4_3:
         return 8;
-    case POSITION_THIRD_BASE:
+    case DOUBLE_PLAY_6_3:
         return 0x10;
-    case POSITION_SHORTSTOP:
+    case DOUBLE_PLAY_6_4_3:
         return 0x20;
-    case POSITION_LEFT_FIELD:
+    case DOUBLE_PLAY_UNK6:
         return 0x40;
-    case POSITION_CENTER_FIELD:
+    case DOUBLE_PLAY_STRIKEOUT:
         return 0x80;
-    case POSITION_RIGHT_FIELD:
+    case DOUBLE_PLAY_ENDS_INNING:
         return 0x100;
     }
     return 0;
@@ -2158,7 +2245,7 @@ int Unk800465C0(int value)
 }
 
 // A batting record is one for a career or one for a season.
-int BattingMilestoneSpanToMask(int record)
+int BattingMilestoneSpanToMask(int record, int remaining)
 {
     switch (record) {
     case RECORD_CAREER_HITS:

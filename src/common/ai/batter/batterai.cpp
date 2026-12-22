@@ -24,16 +24,16 @@
 
 // The debug menu's switches for the batting page, each with the value it puts in place of the one
 // worked out.
-extern int gOverrideTimingWindowSweetSpot;
+extern bool gOverrideTimingWindowSweetSpot;
 extern float gTimingWindowSweetSpot;
-extern int gOverrideContactQuality;
+extern bool gOverrideContactQuality;
 extern float gContactQuality;
-extern int gOverrideSwingTimingWindow;
+extern bool gOverrideSwingTimingWindow;
 extern float gSwingTimingWindow;
-extern int gOverrideSwingClass;
+extern bool gOverrideSwingClass;
 extern int gSwingClass;
 // Leaves every swing without a result, while the menu tries out where the bat would go.
-extern int gDoBattingPredictionTest;
+extern bool gDoBattingPredictionTest;
 // Where the bat was aimed on the last hit.
 extern COORD2 gPredictionTestSwingTarget;
 // The world's up direction.
@@ -42,7 +42,7 @@ extern const COORD3 gUnitY;
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
 // The debug menu's switch that keeps the batter's power and the rest from changing a hit's speed.
-extern int gIgnorePowerAttribute;
+extern bool gIgnorePowerAttribute;
 // Set while the batter AI looks ahead in the swing animation.
 extern int lbl_806242A0;
 // The direction an unturned object faces.
@@ -65,7 +65,7 @@ float gHitSpeedCurve = 1.05f;
 // How far from the middle of home plate the ball's code takes the bat's plane to be, in inches.
 float gBatPlane = 18.0f;
 // Shows the last swing's timing, aim and contact quality on screen.
-int gAbbrvSwingCalcs = 0;
+bool gAbbrvSwingCalcs = false;
 // Nothing in the game reads this one.
 int gUnk8061CBCC = 0;
 // Keeps the player from holding up a swing.
@@ -80,12 +80,12 @@ cSwingRecord gSwingRecord;
 extern float gLastLeftRightAngle;     // degrees
 extern float gLastUpDownAngle;        // degrees
 extern float gLastVelocityMPH;
-extern int gDebugHitActive;           // 1 to use the hit below
+extern bool gDebugHitActive;          // whether to use the hit below
 extern float gLeftRightAngleToHit;    // degrees
 extern float gUpDownAngleToHit;       // degrees
 extern float gVelocityMPHToHit;
 extern COORD3 gHitSpin;
-extern int gUseContactPt;             // 1 to hit it from the point below
+extern bool gUseContactPt;            // whether to hit it from the point below
 extern COORD3 gContactPt;
 extern int gDebugHitVariance;         // 1 to vary the hit at random, 2 step by step
 extern float gLeftRightAngleVariance; // degrees either way
@@ -96,7 +96,7 @@ extern int gUpDownSweepSteps;
 extern int gVelocitySweepSteps;
 extern int gSweepStep;                // the hits stepped through so far
 // Breaks the bat on every hit.
-extern int gBatAlwaysBreaks;
+extern bool gBatAlwaysBreaks;
 
 // The natural logarithm, the exponential and base raised to exponent.
 static inline float Log(float x) {

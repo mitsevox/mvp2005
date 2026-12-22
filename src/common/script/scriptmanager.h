@@ -77,8 +77,8 @@ struct ScriptDispatchRequest {
 // The request that shows nothing.
 extern const ScriptDispatchRequest kNoRequest;
 
-// The first script of the demo.
-extern const int lbl_8062087C;
+// The script picked in the debug menu. The demo starts with it.
+extern int gScriptToPlay;
 
 // Plays every script in turn, each variant from each camera, to check them. In progress.
 class cScriptDemo {
@@ -89,7 +89,7 @@ public:
     void Reset()
     {
         mActive = 0;
-        mScript = lbl_8062087C;
+        mScript = gScriptToPlay;
         mVariant = 0;
         mSide = 0;
         mCamera = 0;
@@ -179,6 +179,8 @@ public:
     bool AreScenePlaybackLayersIdleForCue8();
     bool StartPinchRunners();
     void StopScenePlayback();
+
+    int IsNewPitcher() const { return mNewPitcher; }
 
 private:
     void StartJumbotronScripts();

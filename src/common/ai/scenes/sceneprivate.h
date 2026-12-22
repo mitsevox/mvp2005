@@ -6,6 +6,7 @@
 #include "common/clamp.h"
 #include "realcore/realmath.h"
 
+class cFEIngameReplay;
 class cPlayer;
 class cTPScene;
 
@@ -36,6 +37,10 @@ public:
     void NextCamera();
     // The last moment the replay shows, in seconds.
     float GetEndTime();
+    // Begins or ends the replay.
+    void SetActive(int active);
+    // The camera it is seen from; 0 is the free one.
+    int GetCamera() const { return mCamera; }
     // A replay is being shown.
     int IsActive() const { return mActive; }
     // It shows the last pitch only.
@@ -45,12 +50,11 @@ public:
     // How fast it is moved by hand: 1 is as fast as the game.
     float GetSpeed() const { return mSpeed; }
     // The play button is down: the replay runs as fast as the game.
-    int IsPlaying() const { return mPlaying; }
+    bool IsPlaying() const { return mPlaying; }
 
 private:
     // When the last pitch left the pitcher's hand, or -1 when none has.
     float GetPitchTime();
-    void SetActive(int active);
     void Leave();
     void UpdateSpeed(int controller);
     void UpdateCameraControls(int controller);
@@ -67,8 +71,8 @@ private:
     int mAutoPlay;         // 0x1C runs slowly by itself until someone moves it
     int mActive;           // 0x20 replay activation state
     float mSpeed;          // 0x24 how fast it is moved: 1 is as fast as the game
-    void* mScreen;         // 0x28 the replay's controls on the screen, or 0
-    int mPlaying;          // 0x2C runs at full speed by itself
+    cFEIngameReplay* mScreen; // 0x28 the replay's controls on the screen, or 0
+    bool mPlaying;         // 0x2C runs at full speed by itself
     int mButtonDeadline;   // 0x30 timer tick when the play button lets go
     int mButtonPressed;    // 0x34 the play button is shown pressed
     int mCamera;           // 0x38 selected replay-camera index

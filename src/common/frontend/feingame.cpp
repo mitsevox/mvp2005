@@ -9,7 +9,6 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/frontend/febutton.h"
-#include "common/frontend/feminigamescores.h"
 #include "common/frontend/feplayerdata.h"
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"

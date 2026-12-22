@@ -74,6 +74,10 @@ public:
     float GetRed() const { return mColor.x; }
     float GetGreen() const { return mColor.y; }
     float GetBlue() const { return mColor.z; }
+    // For a tuning record to register the colour and the alpha.
+    COORD3* GetRgbPointer() { return (COORD3*)&mColor; }
+    float* GetAlphaPointer() { return &mColor.w; }
+
     float GetAlpha() const { return mColor.w; }
     void SetRed(float red) { mColor.x = CLAMP(red, 0.0f, 1.0f); }
     void SetGreen(float green) { mColor.y = CLAMP(green, 0.0f, 1.0f); }

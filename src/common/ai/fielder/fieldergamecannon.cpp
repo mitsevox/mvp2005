@@ -12,15 +12,6 @@
 
 extern const COORD3 gNoCoords;
 
-static inline COORD4 MakeCoords(float x, float y, float z, float w)
-{
-    COORD4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
 
 cThrowTargets::cThrowTargets(cTPScene* scene) : cAnimClient(scene)
 {

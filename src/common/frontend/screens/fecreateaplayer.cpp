@@ -7,29 +7,24 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/screens/fetkeyboard.h"
 
 #include <string.h>
-
-// Opens the keyboard; the last number says which of the texts is written.
-extern "C" void fn_8013C0A8(cFEScreen* keyboard, int, int, int field);
-
-// Puts a text on the keyboard.
-extern "C" void fn_8013D0E0(cFEScreen* keyboard, const unsigned short* text);
 
 // Tells the drawing of the player in the menus whom to show.
 extern "C" void fn_803043D4(int, unsigned int player);
 
 // Whether the menus say if the drawn player wears a hat.
-extern int gOverrideHatDecision;
+extern bool gOverrideHatDecision;
 
 // Whether the drawn player wears a hat then.
-extern int gWearingHat;
+extern bool gWearingHat;
 
 // gOverrideHatDecision as it was before the screen changed it.
-extern int lbl_806221F8;
+extern bool lbl_806221F8;
 
 // gWearingHat as it was before the screen changed it.
-extern int lbl_806221FC;
+extern bool lbl_806221FC;
 
 // The answer to the question whether to leave.
 void cFECreateaplayer::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
@@ -157,12 +152,12 @@ void cFECreateaplayer::OpenKeyboard() {
         int field = 1;
         SetEnabled(false);
         if (!mGrid->GetRow()) {
-            fn_8013D0E0(mKeyboard, Get("FNAMETB", true)->AsText()->GetText());
+            mKeyboard->SetText(Get("FNAMETB", true)->AsText()->GetText());
         } else {
-            fn_8013D0E0(mKeyboard, Get("LNAMETB", true)->AsText()->GetText());
+            mKeyboard->SetText(Get("LNAMETB", true)->AsText()->GetText());
             field = 2;
         }
-        fn_8013C0A8(mKeyboard, 1, 1, field);
+        mKeyboard->Start(cFETKeyboard::ALLOW_LETTERS, true, field);
     }
 }
 

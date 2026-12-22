@@ -15,9 +15,9 @@ int fn_8033E958(const char* format, ...);
 }
 
 extern unsigned int lbl_806242B0;
-extern float lbl_8061E6A0;
-extern float lbl_8061E6A4;
-extern float lbl_8061E6A8;
+extern float gGoalOptionOne;
+extern float gGoalOptionTwo;
+extern float gGoalOptionThree;
 extern signed char lbl_806EF9C7;    // the hips node
 extern signed char lbl_8061EC9C[];  // the nodes a move is measured by
 
@@ -405,9 +405,9 @@ int cMovementRequest::GetRollingSpeedKind(cPlayer* player, cBallActor* ball, flo
     if (ball->mAttachedPlayer == 0) {
         float height = ball->GetPositionAfter(time).y;
         if (height < 12.0f) {
-            float crawl = (lbl_8061E6A0 * 17.6f) * (lbl_8061E6A0 * 17.6f);
-            float slow = (lbl_8061E6A4 * 17.6f) * (lbl_8061E6A4 * 17.6f);
-            float medium = (lbl_8061E6A8 * 17.6f) * (lbl_8061E6A8 * 17.6f);
+            float crawl = (gGoalOptionOne * 17.6f) * (gGoalOptionOne * 17.6f);
+            float slow = (gGoalOptionTwo * 17.6f) * (gGoalOptionTwo * 17.6f);
+            float medium = (gGoalOptionThree * 17.6f) * (gGoalOptionThree * 17.6f);
             COORD3 velocity = ball->GetVelocityAfter(time);
             float speed = DotProduct(velocity, velocity);
             if (speed < crawl)

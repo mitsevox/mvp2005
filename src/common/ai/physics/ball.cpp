@@ -29,6 +29,7 @@
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
+#include "unk/particles.h"
 #include "unk/scenerender.h"
 #include <math.h>
 
@@ -153,7 +154,7 @@ extern float gBatPlane;
 extern bool gHideBall;
 // What the renderer multiplies a model's colours by.
 extern COORD4 GlobalDiffuse;
-extern "C" int lbl_8061B894;
+extern bool gDrawPlayers;
 extern "C" int lbl_8061B928;
 extern "C" float lbl_8061C94C;
 extern cSharedRenderClient* lbl_8061FF74;
@@ -170,9 +171,6 @@ void fn_801BC5B4(cUmpireAI* umpireAI, cBallActor* ball, int kind, const COORD3& 
 void fn_801BC170(cUmpireAI* umpireAI, cBallActor* ball, int ruling, int, int);
 // The umpires give the batter first base for a pitch that hit them.
 void fn_801BD80C(cUmpireAI* umpireAI, cPlayer* batter);
-// Starts a particle effect.
-void fn_8030D1E4(void* particles, int kind, const COORD3* position, const COORD3* direction, int,
-                 float strength);
 }
 
 // Marks what happens to the pitch on the pitching meter once it is over.
@@ -340,7 +338,7 @@ void cBallActor::Update()
         area.z = 1.0f;
         area.w = 1.0f;
         cFloatColor color(1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-        lbl_8061FF74->mUnk28 = mOwnerSlot;
+        lbl_8061FF74->mGroup = mOwnerSlot;
         lbl_8061FEDC->GetDepthOfField().DrawQuad(lbl_8061E978->GetBallSpriteTexture(), area, a, b,
                                                  c, d, color);
     }
@@ -664,7 +662,7 @@ void cBallActor::Catch(cPlayer* player, float seconds)
         const float kSlowest = 56.0f;
         speed = CLAMP(speed, kSlowest, kFastest);
         event.SetSpeed((int)(speed + 0.5f));
-        event.mUnk08 = mScene->mUnk700->mPitcherAI->GetUnkC();
+        event.mPitch = mScene->mUnk700->mPitcherAI->GetUnkC();
         COORD3 screen = mScene->GetLayer(1)->ProjectToScreen(mPitchTarget);
         event.SetScreenPosition(screen.x, screen.y);
         RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_PITCH_RADAR, &event, 0, 0);
@@ -926,9 +924,9 @@ void cBallActor::Init()
     mShownTransform.BuildIdentity();
     mFlagBits.mUnk4A4_2 = 0;
     mLooseInHandUntil = 0.0f;
-    mFlagBits.mUnk4A4_4 = 0;
-    mFlagBits.mUnk4A4_5 = 0;
-    mFlagBits.mUnk4A4_6 = 0;
+    mFlagBits.mMoneyBall = 0;
+    mFlagBits.mMeasured = 0;
+    mFlagBits.mHomeRunCounted = 0;
     mHitBatterPart = 2;
     mFlagBits.mHasMoved = 1;
     mHitDistance = 0;
@@ -1655,23 +1653,23 @@ void cBallActor::RaiseCollisionEvents()
                         event.SetSurface(3);
                         break;
                     case 16:
-                        fn_8030D1E4(mScene->mParticles, 15, &mPosition, &gUnitY, 0, 1.0f);
+                        mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
                         event.SetSurface(4);
                         break;
                     case 17:
-                        fn_8030D1E4(mScene->mParticles, 15, &mPosition, &gUnitY, 0, 1.0f);
+                        mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
                         event.SetSurface(5);
                         break;
                     case 18:
-                        fn_8030D1E4(mScene->mParticles, 15, &mPosition, &gUnitY, 0, 1.0f);
+                        mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
                         event.SetSurface(6);
                         break;
                     case 19:
-                        fn_8030D1E4(mScene->mParticles, 15, &mPosition, &gUnitY, 0, 1.0f);
+                        mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
                         event.SetSurface(7);
                         break;
                     case 20:
-                        fn_8030D1E4(mScene->mParticles, 15, &mPosition, &gUnitY, 0, 1.0f);
+                        mScene->mParticles->Start(FX_HIT, &mPosition, &gUnitY, 0, 1.0f);
                         event.SetSurface(8);
                         break;
                     case 24:
@@ -1931,12 +1929,12 @@ void cBallActor::CheckMiniGameTargets()
     if (mAction == BALL_HIT) {
         COORD3 position = mPosition;
         COORD3 previous = GetPositionAfter(-1.0f / 60.0f);
-        Unk8031B4EC* things = mScene->mUnk730;
+        cGeometryAnims* things = mScene->mGeometryAnims;
         const float reachSquared = 168.0f * 168.0f;
-        Unk8031C228* targets[3];
-        targets[0] = fn_8031C228(things, "bernie");
-        targets[1] = fn_8031C228(things, "lawn");
-        targets[2] = fn_8031C228(things, "bli1");
+        cGeometryAnimRecord* targets[3];
+        targets[0] = things->Find("bernie");
+        targets[1] = things->Find("lawn");
+        targets[2] = things->Find("bli1");
         for (int i = 0; i < 3; i++) {
             if (targets[i] && !mHitTargets[i]) {
                 COORD3 middle = targets[i]->mActor->mPosition;
@@ -1953,7 +1951,7 @@ void cBallActor::CheckMiniGameTargets()
                     mHitTargets[i] = 1;
                     cTargetCollisionEvent event;
                     RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
-                    fn_8030D1E4(mScene->mParticles, 14, &mPosition, &gUnitY, 0, 1.0f);
+                    mScene->mParticles->Start(FX_EXPLODE, &mPosition, &gUnitY, 0, 1.0f);
                 }
             }
         }
@@ -2277,7 +2275,7 @@ bool cBallActor::ShouldUpdateBall()
 // Keeps the place of the hand that draws it, for the trail and the replays.
 void cBallActor::Draw(cPlayer* player)
 {
-    if (!lbl_8061B894)
+    if (!gDrawPlayers)
         return;
     if (!ShouldUpdateBall())
         return;
@@ -2332,14 +2330,14 @@ void cBallActor::DrawShadow()
     cDepthOfField& effects = lbl_8061FEDC->GetDepthOfField();
     cStadium* stadium = mScene->mStadium;
     cFloatColor color(1.0f, 1.0f, 1.0f, strength, 1.0f);
-    if (!stadium->mStrongShadows)
+    if (!stadium->HasLight())
         color.SetAlpha(weakStrength);
-    COORD3 light = stadium->mShadowLight;
+    COORD3 light = stadium->GetLightPosition();
     position.y -= 1.0f;
     FindShadowPoint(light, position, shadow);
     GetShadowCorners(position.y, shadow, a, b, c, d);
     const cFloatColor& tint = color;
-    lbl_8061FF74->mUnk28 = mOwnerSlot;
+    lbl_8061FF74->mGroup = mOwnerSlot;
     effects.DrawQuad(lbl_8061E978->GetBallShadowTexture(), area, a, b, c, d, tint);
 }
 

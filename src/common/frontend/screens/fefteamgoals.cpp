@@ -4,6 +4,7 @@
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/leagues.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -15,9 +16,6 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/ondemandmanager.h"
 #include "unk/audio.h"
-
-// The field of an organization that holds its team at a level.
-extern "C" int fn_80083FC0(int level);
 
 extern "C" int fn_800D83A0();
 
@@ -148,7 +146,7 @@ void cFEFTeamGoals::ShowForNewJob() {
 void cFEFTeamGoals::OnExited() {
     if (mCanChangeTeam) {
         unsigned int key = cFESettings::GetTeamKey(mTeam);
-        int organization = fn_80075948(lbl_8061930C, key);
+        int organization = lbl_8061930C->GetOrganization(key);
         cSeason::Get()->SetUserOrganization(organization);
         if (!lbl_8061930C->ReadPayloadValueByKey(15, organization)) {
             int row = lbl_8061930C->ReadLookupIntByKey(55, key);
@@ -243,7 +241,7 @@ bool cFEFTeamGoals::OnRightReleased(int pad) {
 
 // The number of an organization's team at the given level.
 int cFEFTeamGoals::FindTeamAtLevel(int level, int organization) {
-    int field = fn_80083FC0(level);
+    int field = GetLevelTeamField(level);
     return cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(field, organization));
 }
 

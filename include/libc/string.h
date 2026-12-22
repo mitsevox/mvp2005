@@ -27,6 +27,7 @@ char *strchr(const char *str, int c);
 #if defined(__GNUC__)
 char *strrchr(const char *str, int c);
 char *strstr(const char *str, const char *substr);
+char *strtok(char *str, const char *delimiters);
 #endif
 
 #ifdef __cplusplus

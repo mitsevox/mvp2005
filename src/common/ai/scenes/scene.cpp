@@ -24,6 +24,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fescreen.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/screens/feingamereplay.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptinput.h"
 #include "common/script/scriptmanager.h"
@@ -42,7 +43,9 @@
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
 #include "unk/padrecord.h"
+#include "unk/particles.h"
 #include "unk/scenerender.h"
+#include "unk/stadiumanims.h"
 #include "unk/screeneffects.h"
 #include <math.h>
 #include <stdio.h>
@@ -171,8 +174,8 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     mCrowd580 = 0;
     mCrowd584 = 0;
     mFlags = 0;
-    mUnk72C = 0;
-    mUnk730 = 0;
+    mTextureAnims = 0;
+    mGeometryAnims = 0;
     mParticles = 0;
     mLightCollider = 0;
     mColliderManager = 0;
@@ -210,8 +213,8 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mCrowd->mUnk24 = 1;
         mFlags = new (0) cFlagRender(this);
         mParticles = new (0) cParticleManager(this);
-        mUnk72C = new (0) Unk8031A7CC(this);
-        mUnk730 = new (0) Unk8031B4EC(this);
+        mTextureAnims = new (0) cTextureAnims(this);
+        mGeometryAnims = new (0) cGeometryAnims(this);
         CreateSceneObjects();
         sModeStates[mMode].mAdd(this);
         mUnk728 = new (0) Unk802FF6B4(this);
@@ -243,8 +246,8 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mCrowd->mUnk24 = 1;
         mFlags = new (0) cFlagRender(this);
         mParticles = new (0) cParticleManager(this);
-        mUnk72C = new (0) Unk8031A7CC(this);
-        mUnk730 = new (0) Unk8031B4EC(this);
+        mTextureAnims = new (0) cTextureAnims(this);
+        mGeometryAnims = new (0) cGeometryAnims(this);
         CreateSceneObjects();
         sModeStates[mMode].mAdd(this);
         if (mMode == 9) {
@@ -307,11 +310,9 @@ void cTPScene::Reset()
 void* cTPScene::GetLightGeometry()
 {
     if (mLightCollider)
-        return mLightCollider->mGeometry;
+        return mLightCollider->mShadowMap;
     return 0;
 }
-
-extern "C" void fn_800AB2B0();
 
 cTPScene::~cTPScene()
 {
@@ -351,8 +352,8 @@ cTPScene::~cTPScene()
     SAFE_DELETE(mPitchMeter);
     SAFE_DELETE(mUnk724);
     SAFE_DELETE(mUnk728);
-    SAFE_DELETE(mUnk72C);
-    SAFE_DELETE(mUnk730);
+    SAFE_DELETE(mTextureAnims);
+    SAFE_DELETE(mGeometryAnims);
     SAFE_DELETE(mParticles);
     SAFE_DELETE(mCrowd);
     SAFE_DELETE(mCrowd570);
@@ -363,7 +364,7 @@ cTPScene::~cTPScene()
     SAFE_DELETE(mCrowd584);
     SAFE_DELETE(mFlags);
     SAFE_DELETE(mUnk740);
-    fn_800AB2B0();
+    cOverlayManager::Destroy();
 }
 
 
@@ -682,7 +683,6 @@ void cTPScene::GetTargetCorners(float size, float time, COORD3 center, COORD3* f
 extern "C" {
 extern const COORD3 lbl_8061C9AC[3];           // Where the targets are.
 extern float lbl_8061CA30;                     // Seconds until a target has grown.
-extern cSharedRenderClient* lbl_8061FF74;
 }
 
 // The targets grow from the moment the ball is hit until it comes down, and then fade.
@@ -765,7 +765,7 @@ void cTPScene::DrawHitTargets()
                 float left = 1.0f - grown;
                 cFloatColor color(1.0f, 1.0f, 1.0f, alpha * left, 1.0f);
                 cFloatColor grownColor(1.0f, 1.0f, 1.0f, alpha * 0.45f * grown, 1.0f);
-                lbl_8061FF74->mUnk28 = 0;
+                lbl_8061FF74->mGroup = 0;
                 lbl_8061FEDC->GetDepthOfField().DrawQuad(lbl_8061E978->GetTargetTexture(), area,
                                                          innerA, innerB, innerC, innerD, color);
                 lbl_8061FEDC->GetDepthOfField().DrawQuad(lbl_8061E978->GetGrownTargetTexture(), area,
@@ -776,7 +776,7 @@ void cTPScene::DrawHitTargets()
 }
 
 extern "C" {
-extern int lbl_806204EC;                       // The debug text of the AI's states is shown.
+extern bool gDisplayFullPerfInfo;             // The debug text of the AI's states is shown.
 extern float lbl_8061CA34;
 extern float lbl_8061CA38;
 extern float lbl_8061CA3C;
@@ -784,7 +784,7 @@ extern float lbl_8061CA3C;
 
 void cTPScene::DrawDebugStates()
 {
-    if (lbl_806204EC) {
+    if (gDisplayFullPerfInfo) {
         const char* state;
         switch (GetCurrentId()) {
         case kStateStartOfGame:
@@ -1015,8 +1015,6 @@ void SortSceneEntries(cSceneSortEntry* entries, unsigned int count)
 
 // Brings a player's textures into the cache.
 extern "C" void fn_802C527C(cAssetTextureCache* cache, cPlayer* player, AssetTextureKey* key);
-// Reads the packed file that holds the texture a key asks for.
-extern "C" void fn_802B8AFC(cAssetManager* manager, const AssetTextureKey* key);
 // The tick the loading screen came up at.
 extern int lbl_8061FF38;
 
@@ -1051,7 +1049,7 @@ void cTPScene::LoadActorTextures()
             player->FillTextureKey(&key, -1);
             if (key.mCategory) {
                 fn_802C527C(lbl_8061E978->GetTextureCache(), player, &key);
-                fn_802B8AFC(lbl_8061E978, &key);
+                lbl_8061E978->PrepareHead(&key);
             }
         }
         lbl_8061FEDC->DrawLoadingProgress(1, 12.0f / 17.0f);
@@ -1061,7 +1059,7 @@ void cTPScene::LoadActorTextures()
             AssetTextureKey key;
             player->FillTextureKey(&key, -1);
             if (!key.mCategory) {
-                fn_802B8AFC(lbl_8061E978, &key);
+                lbl_8061E978->PrepareHead(&key);
                 FormatTextureVariantFileName(entries[i].mKey, &key);
             }
         }
@@ -1243,7 +1241,7 @@ void cTPScene::ResetForNewScene()
 
     if (mUnk700)
         mUnk700->Restart();
-    lbl_80619D10->Slot22();
+    cOverlayManager::sManager->Reset();
     if (mMode != 1)
         sModeStates[mMode].mReset(this);
     lbl_8061FEDC->DrawLoadingProgress(1, 8.7f / 17.0f);
@@ -1468,10 +1466,6 @@ cPresentationCamera* cTPScene::GetLayerCamera(int index)
     return 0;
 }
 
-// Shows an event of the scene on the screens over the game.
-extern "C" void fn_800AB8C8(cOverlayManager* overlays, cTPScene* scene, int event,
-                            cGameEvent* payload, int value);
-
 // The practices do not count outs, strikes or balls in the game's record.
 void cTPScene::OnEvent(int event, cGameEvent* payload, int value)
 {
@@ -1484,7 +1478,7 @@ void cTPScene::OnEvent(int event, cGameEvent* payload, int value)
         && (event != BALLEVENT_FOUL || GetRules()->mCountStrikes)
         && (event != BALLEVENT_STRIKE || GetRules()->mCountStrikes))
         mBackend->OnEvent(event, payload, value);
-    fn_800AB8C8(lbl_80619D10, this, event, payload, value);
+    cOverlayManager::sManager->OnEvent(this, event, payload, value);
 }
 
 // Shows the scene again once the play that was being simulated is over.
@@ -2056,19 +2050,13 @@ void cTPScene::UpdateLayers()
     }
 }
 
-// Load and release the animations of one batter, and of one pitcher.
-extern "C" void fn_802B8888(cAssetManager* manager, cInGameTeam* team, int playerID);
-extern "C" void fn_802B898C(cAssetManager* manager, cInGameTeam* team, int playerID);
-extern "C" void fn_802B891C(cAssetManager* manager, cInGameTeam* team, int playerID);
-extern "C" void fn_802B8A20(cAssetManager* manager, cInGameTeam* team, int playerID);
-
 // Loads the batting animations of everyone in the away team's order.
 void cTPScene::LoadLineupAnimations()
 {
     cInGameTeam& team = mBackend->mGame.mState->mTeams[TEAM_AWAY];
     for (unsigned int i = 0; i < team.mLineup.mOrder.GetCount(); ++i) {
         int batter = team.GetBatter(i);
-        fn_802B8888(lbl_8061E978, &team, batter);
+        lbl_8061E978->RetainBatterAnimations(&team, batter);
     }
 }
 
@@ -2104,13 +2092,13 @@ void cTPScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlay
     } else {
         if (count == 3) {
             mLoadedBatters[side][0]->mNodes618[0]->ReleaseAnimations();
-            fn_802B898C(assets, team, mLoadedBatters[side][0]->mInt704);
+            assets->ReleaseBatterAnimations(team, mLoadedBatters[side][0]->mInt704);
             for (i = 0; i < 2; ++i)
                 mLoadedBatters[side][i] = mLoadedBatters[side][i + 1];
             count = 2;
         }
         mLoadedBatters[side][count] = batter;
-        fn_802B8888(assets, team, batter->mInt704);
+        assets->RetainBatterAnimations(team, batter->mInt704);
     }
 }
 
@@ -2139,12 +2127,12 @@ void cTPScene::LoadPitcherAnimations(cInGameTeam* team, int side, int pitcher, i
                 }
             }
             if (!found)
-                fn_802B8A20(assets, team, mLoadedPitchers[side][i]);
+                assets->ReleasePitcherAnimations(team, mLoadedPitchers[side][i]);
         }
     }
     for (i = 0; i < 3; ++i) {
         if (!loaded[i] && pitchers[i])
-            fn_802B891C(assets, team, pitchers[i]);
+            assets->RetainPitcherAnimations(team, pitchers[i]);
         mLoadedPitchers[side][i] = pitchers[i];
     }
 }
@@ -2337,7 +2325,7 @@ void cSceneReplay::Reset()
     mUnk10 = 0;
     mUnk14 = 0;
     mActive = 0;
-    mPlaying = 0;
+    mPlaying = false;
     mButtonDeadline = 0;
     mButtonPressed = 0;
 }
@@ -2369,11 +2357,6 @@ float cSceneReplay::GetEndTime()
 extern "C" void fn_802D5F74(cPresentationCamera* camera);
 extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
 extern "C" void fn_80328E50(int owner, int layer, int);
-// The replay's screen: shows the play button or the pause button, lights one of the buttons, and
-// places the marker on the time line.
-extern "C" void fn_80107FC8(void* screen, int paused);
-extern "C" void fn_80107F74(void* screen, int button, int lit);
-extern "C" void fn_80108034(void* screen, float part);
 
 // Starts the replay at the oldest frame still recorded, or goes back to the newest one.
 void cSceneReplay::SetActive(int active)
@@ -2388,7 +2371,7 @@ void cSceneReplay::SetActive(int active)
     }
 
     mCamera = 0;
-    mPlaying = 0;
+    mPlaying = false;
     mButtonDeadline = 0;
     mButtonPressed = 0;
     if (mActive != active) {
@@ -2402,9 +2385,9 @@ void cSceneReplay::SetActive(int active)
     mUnk14 = 0;
 
     if (active) {
-        mScreen = cFEManager::Get()->FindScreen("INGAMEREPLAY");
+        mScreen = (cFEIngameReplay*)cFEManager::Get()->FindScreen("INGAMEREPLAY");
         if (mScreen)
-            fn_80107FC8(mScreen, 1);
+            mScreen->ShowPaused(true);
         fn_802D5F74(mScene->GetLayerCamera(cTPScene::kMainLayer));
         float time = mScene->mSamples.GetFirstFrame(0) * (1.0f / 60.0f);
         mScene->SetTime(time);
@@ -2512,10 +2495,10 @@ void cSceneReplay::Update()
             controller = 0;
 
         if (mScreen) {
-            fn_80107F74(mScreen, 10, 0);
-            fn_80107F74(mScreen, 9, 0);
-            fn_80107F74(mScreen, 8, 0);
-            fn_80107F74(mScreen, 7, 0);
+            mScreen->PressButton(cFEIngameReplay::BUTTON_ZOOMIN, false);
+            mScreen->PressButton(cFEIngameReplay::BUTTON_ZOOMOUT, false);
+            mScreen->PressButton(cFEIngameReplay::BUTTON_ROTATECAMERA, false);
+            mScreen->PressButton(cFEIngameReplay::BUTTON_MOVETARGET, false);
         }
 
         do {
@@ -2560,10 +2543,13 @@ void cSceneReplay::UpdateSpeed(int controller)
     float fastBack = ReadControllerValue(controller, 0x30) > 0.0f;
     float fastForward = ReadControllerValue(controller, 0x31) > 0.0f;
     if (mScreen) {
-        fn_80107F74(mScreen, 4, AbsoluteValue(back) > lbl_8061CA50 * lbl_8061CA50);
-        fn_80107F74(mScreen, 2, AbsoluteValue(forward) > lbl_8061CA50 * lbl_8061CA50);
-        fn_80107F74(mScreen, 5, AbsoluteValue(fastBack) > 0.0f);
-        fn_80107F74(mScreen, 3, AbsoluteValue(fastForward) > 0.0f);
+        mScreen->PressButton(cFEIngameReplay::BUTTON_REWIND,
+                             AbsoluteValue(back) > lbl_8061CA50 * lbl_8061CA50);
+        mScreen->PressButton(cFEIngameReplay::BUTTON_FORWARD,
+                             AbsoluteValue(forward) > lbl_8061CA50 * lbl_8061CA50);
+        mScreen->PressButton(cFEIngameReplay::BUTTON_FASTREWIND, AbsoluteValue(fastBack) > 0.0f);
+        mScreen->PressButton(cFEIngameReplay::BUTTON_FASTFORWARD,
+                             AbsoluteValue(fastForward) > 0.0f);
     }
 
     float speed = (forward - back) * lbl_8061CA48 + (fastForward - fastBack) * lbl_8061CA4C;
@@ -2577,22 +2563,22 @@ void cSceneReplay::UpdateSpeed(int controller)
     bool toggle = (int)ReadControllerValue(controller, 0x38) != 0;
     if (mButtonPressed && mButtonDeadline <= (int)TIMER_getticks()) {
         if (mScreen) {
-            fn_80107F74(mScreen, 1, 0);
-            fn_80107F74(mScreen, 0, 0);
-            fn_80107FC8(mScreen, mPlaying ^ 1);
+            mScreen->PressButton(cFEIngameReplay::BUTTON_PLAY, false);
+            mScreen->PressButton(cFEIngameReplay::BUTTON_PAUSE, false);
+            mScreen->ShowPaused(!mPlaying);
         }
         mButtonPressed = 0;
     }
     if (toggle) {
         if (mPlaying) {
-            mPlaying = 0;
+            mPlaying = false;
             speed = 0.0f;
         } else {
-            mPlaying = 1;
+            mPlaying = true;
         }
         PressPlayButton();
     } else if (AbsoluteValue(speed) >= 0.0001f) {
-        mPlaying = 0;
+        mPlaying = false;
         if (!mButtonPressed)
             PressPlayButton();
     }
@@ -2603,7 +2589,7 @@ void cSceneReplay::UpdateSpeed(int controller)
         float first = mScene->mSamples.GetFirstFrame(0) * (1.0f / 60.0f);
         float last = GetEndTime() - 1.0f / 60.0f;
         float part = (time - first) / (last - first);
-        fn_80108034(mScreen, part);
+        mScreen->SetTime(part);
     }
 }
 
@@ -2690,8 +2676,8 @@ void cSceneReplay::PressPlayButton()
     int delay = TIMER_getfrequency() / 10;
     mButtonDeadline = TIMER_getticks() + delay;
     if (mScreen) {
-        fn_80107F74(mScreen, 1, mPlaying);
-        fn_80107F74(mScreen, 0, mPlaying ^ 1);
+        mScreen->PressButton(cFEIngameReplay::BUTTON_PLAY, mPlaying);
+        mScreen->PressButton(cFEIngameReplay::BUTTON_PAUSE, !mPlaying);
     }
 }
 

@@ -53,7 +53,7 @@ bool cFEFSplashB::OnAccept(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEFSplashB::Unk248(int value) {
+bool cFEFSplashB::Unk248(cFEElement* element) {
     return false;
 }
 

@@ -741,8 +741,8 @@ extern const char* gCrowdDatabasePath;
 
 extern CrowdSounds* gCrowdSounds;
 extern bool gCrowdSoundsReady;
-extern int gRollChants;
-extern int gRollHeckles;
+extern bool gRollChants;
+extern bool gRollHeckles;
 
 // What the people in the stands are doing, in every scene that shows them.
 extern int gCrowdAnimation;

@@ -15,8 +15,17 @@
 using namespace EAGL;
 using namespace EAGLInternal;
 
+bool GeoPrimStateExtension::gStateInitialized = false;
+bool GeoPrimStateExtension::gCoPlanarZModeEnabled = false;
+bool GeoPrimStateExtension::gCullClockwise = false;
+bool GeoPrimStateExtension::gZWritesEnable = true;
+bool GeoPrimStateExtension::gColourWritesEnable = true;
+unsigned int GeoPrimStateExtension::gVertexFormat = 0;
+unsigned int GeoPrimStateExtension::gVertexDataType = 0;
+const int GeoPrimStateExtension::DEFAULT_BASE_VERBOSITY = 4;
 // Establishes the default diagnostic level for primitive state.
-VerbosityControl GeoPrimStateExtension::sVerbosityControl(4);
+VerbosityControl GeoPrimStateExtension::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
+GeoPrimStateExtension::State GeoPrimStateExtension::gCurrentState;
 
 // Builds the primitive state a loaded object describes as a list of properties.
 void* EAGLInternal::RuntimeAllocGeoPrimStateConstructor(const char* properties, DynamicLoader*,
@@ -312,72 +321,16 @@ int EAGLInternal::StringToPlatformStateEnum(const char* name) {
     return 0;
 }
 
-// Applies a vertex layout to GX when it differs from the cached layout.
-void GeoPrimStateExtension::SetCurrentVertex(unsigned int format, unsigned int dataType) {
-    if (format != gVertexFormat || dataType != gVertexDataType) {
-        if (dataType != (unsigned int)Custom) {
-            GXClearVtxDesc();
-            if (format & MatrixIndices)
-                GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
-            if (format & Tex0MatIdx)
-                GXSetVtxDesc(GX_VA_TEX0MTXIDX, GX_DIRECT);
-            if (format & Tex1MatIdx)
-                GXSetVtxDesc(GX_VA_TEX1MTXIDX, GX_DIRECT);
-            if (format & Tex2MatIdx)
-                GXSetVtxDesc(GX_VA_TEX2MTXIDX, GX_DIRECT);
-            if (format & Tex3MatIdx)
-                GXSetVtxDesc(GX_VA_TEX3MTXIDX, GX_DIRECT);
-            if (format & Tex4MatIdx)
-                GXSetVtxDesc(GX_VA_TEX4MTXIDX, GX_DIRECT);
-            if (format & Tex5MatIdx)
-                GXSetVtxDesc(GX_VA_TEX5MTXIDX, GX_DIRECT);
-            if (format & Tex6MatIdx)
-                GXSetVtxDesc(GX_VA_TEX6MTXIDX, GX_DIRECT);
-            if (format & Tex7MatIdx)
-                GXSetVtxDesc(GX_VA_TEX7MTXIDX, GX_DIRECT);
-            if (format & Coordinates)
-                GXSetVtxDesc(GX_VA_POS, (GXAttrType)dataType);
-            if (format & Normals)
-                GXSetVtxDesc(GX_VA_NRM, (GXAttrType)dataType);
-            if (format & NormBinormTan)
-                GXSetVtxDesc(GX_VA_NBT, (GXAttrType)dataType);
-            if (format & Colour0)
-                GXSetVtxDesc(GX_VA_CLR0, (GXAttrType)dataType);
-            if (format & Colour1)
-                GXSetVtxDesc(GX_VA_CLR1, (GXAttrType)dataType);
-            if (format & UV0)
-                GXSetVtxDesc(GX_VA_TEX0, (GXAttrType)dataType);
-            if (format & UV1)
-                GXSetVtxDesc(GX_VA_TEX1, (GXAttrType)dataType);
-            if (format & UV2)
-                GXSetVtxDesc(GX_VA_TEX2, (GXAttrType)dataType);
-            if (format & UV3)
-                GXSetVtxDesc(GX_VA_TEX3, (GXAttrType)dataType);
-            if (format & UV4)
-                GXSetVtxDesc(GX_VA_TEX4, (GXAttrType)dataType);
-            if (format & UV5)
-                GXSetVtxDesc(GX_VA_TEX5, (GXAttrType)dataType);
-            if (format & UV6)
-                GXSetVtxDesc(GX_VA_TEX6, (GXAttrType)dataType);
-            if (format & UV7)
-                GXSetVtxDesc(GX_VA_TEX7, (GXAttrType)dataType);
-        }
-        gVertexFormat = format;
-        gVertexDataType = dataType;
-    }
-}
-
 // Reapplies culling and the depth and colour write masks when the render target changes.
 void GeoPrimStateExtension::SetRenderContextStates() {
-    const State& state = gCurrentState;
     bool cullClockwise = gCullClockwise;
     bool zWritesEnable = gZWritesEnable;
-    if (state.mCullDirection != GCCullDirNA)
-        cullClockwise = state.mCullDirection == GCCullFront;
-    if (state.mZWritesEnable != GCZWritesNA)
-        zWritesEnable = state.mZWritesEnable == GCZWritesEnable;
+    if (gCurrentState.mCullDirection != GCCullDirNA)
+        cullClockwise = gCurrentState.mCullDirection == GCCullFront;
+    if (gCurrentState.mZWritesEnable != GCZWritesNA)
+        zWritesEnable = gCurrentState.mZWritesEnable == GCZWritesEnable;
 
-    if (state.mCullEnable)
+    if (gCurrentState.mCullEnable)
         GXSetCullMode(cullClockwise ? GX_CULL_FRONT : GX_CULL_BACK);
     else
         GXSetCullMode(GX_CULL_NONE);
@@ -502,6 +455,61 @@ bool GeoPrimStateExtension::Use() const {
     return isSupported;
 }
 
+// Applies a vertex layout to GX when it differs from the cached layout.
+void GeoPrimStateExtension::SetCurrentVertex(unsigned int format, unsigned int dataType) {
+    if (format != gVertexFormat || dataType != gVertexDataType) {
+        if (dataType != (unsigned int)Custom) {
+            GXClearVtxDesc();
+            if (format & MatrixIndices)
+                GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
+            if (format & Tex0MatIdx)
+                GXSetVtxDesc(GX_VA_TEX0MTXIDX, GX_DIRECT);
+            if (format & Tex1MatIdx)
+                GXSetVtxDesc(GX_VA_TEX1MTXIDX, GX_DIRECT);
+            if (format & Tex2MatIdx)
+                GXSetVtxDesc(GX_VA_TEX2MTXIDX, GX_DIRECT);
+            if (format & Tex3MatIdx)
+                GXSetVtxDesc(GX_VA_TEX3MTXIDX, GX_DIRECT);
+            if (format & Tex4MatIdx)
+                GXSetVtxDesc(GX_VA_TEX4MTXIDX, GX_DIRECT);
+            if (format & Tex5MatIdx)
+                GXSetVtxDesc(GX_VA_TEX5MTXIDX, GX_DIRECT);
+            if (format & Tex6MatIdx)
+                GXSetVtxDesc(GX_VA_TEX6MTXIDX, GX_DIRECT);
+            if (format & Tex7MatIdx)
+                GXSetVtxDesc(GX_VA_TEX7MTXIDX, GX_DIRECT);
+            if (format & Coordinates)
+                GXSetVtxDesc(GX_VA_POS, (GXAttrType)dataType);
+            if (format & Normals)
+                GXSetVtxDesc(GX_VA_NRM, (GXAttrType)dataType);
+            if (format & NormBinormTan)
+                GXSetVtxDesc(GX_VA_NBT, (GXAttrType)dataType);
+            if (format & Colour0)
+                GXSetVtxDesc(GX_VA_CLR0, (GXAttrType)dataType);
+            if (format & Colour1)
+                GXSetVtxDesc(GX_VA_CLR1, (GXAttrType)dataType);
+            if (format & UV0)
+                GXSetVtxDesc(GX_VA_TEX0, (GXAttrType)dataType);
+            if (format & UV1)
+                GXSetVtxDesc(GX_VA_TEX1, (GXAttrType)dataType);
+            if (format & UV2)
+                GXSetVtxDesc(GX_VA_TEX2, (GXAttrType)dataType);
+            if (format & UV3)
+                GXSetVtxDesc(GX_VA_TEX3, (GXAttrType)dataType);
+            if (format & UV4)
+                GXSetVtxDesc(GX_VA_TEX4, (GXAttrType)dataType);
+            if (format & UV5)
+                GXSetVtxDesc(GX_VA_TEX5, (GXAttrType)dataType);
+            if (format & UV6)
+                GXSetVtxDesc(GX_VA_TEX6, (GXAttrType)dataType);
+            if (format & UV7)
+                GXSetVtxDesc(GX_VA_TEX7, (GXAttrType)dataType);
+        }
+        gVertexFormat = format;
+        gVertexDataType = dataType;
+    }
+}
+
 // Gives GX a reference triangle for coplanar depth comparisons.
 void GeoPrimStateExtension::EnableCoPlanarZMode(const COORD3* triangle) {
     GXVtxDescList descriptors[GX_VA_MAX_ATTR + 1];
@@ -613,16 +621,16 @@ bool GeoPrimState::SetChromaColour(Colour) { return false; }
 // Gives primitives the default modes before their properties are applied.
 GeoPrimStateExtension::GeoPrimStateExtension() {
     mState.mPrimitiveType = PT_TRIANGLELIST;
-    mState.mDepthTestMethod = DTM_LEQUAL;
-    mState.mAlphaCompareValue = 16;
-    mState.mAlphaTestMethod = ATM_GREATER;
-    mState.mAlphaUpdate = true;
-    mState.mZWritesEnable = GCZWritesNA;
     mState.mBlendMode = ABM_OFF;
     mState.mTransparencyMethod = TM_OPAQUE;
     mState.mCullEnable = false;
+    mState.mDepthTestMethod = DTM_LEQUAL;
+    mState.mAlphaCompareValue = 16;
     mState.mAlphaTestEnable = true;
+    mState.mAlphaTestMethod = ATM_GREATER;
+    mState.mAlphaUpdate = true;
     mState.mCullDirection = GCCullDirNA;
+    mState.mZWritesEnable = GCZWritesNA;
 }
 
 // The platform state owns only its value fields.

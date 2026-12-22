@@ -162,7 +162,7 @@ void cFEFPlayOrSimMulti::ShowGames() {
 // Shows a team's name and logo in its half of a game.
 void cFEFPlayOrSimMulti::ShowTeam(cFEGroup* group, int team, int game, int side) {
     char name[32];
-    unsigned int key = lbl_8061930C->GetPairedRowTag(game, team, side);
+    unsigned int key = lbl_8061930C->GetGameTeam(game, team, side);
     lbl_8061930C->ReadLookupTextByKey(2, key, name);
     group->Get("TEAM", true)->AsTextList()->SetText(name);
     group->Get("LARGELOGOS", true)->AsShapeList()->SelectTeam(key, false);

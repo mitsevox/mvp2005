@@ -48,9 +48,9 @@ void cInGameTeam::SetupLineup(unsigned int teamID, unsigned int lineupType)
     cDatabaseTableManager* database = lbl_8061930C;
     mLineup.mType = lineupType;
     mLineup.mUnk24 = 1;
-    unsigned int count = database->GetIndexedRowSectionMappingCapacity(teamID, lineupType);
+    unsigned int count = database->CountBatters(teamID, lineupType);
     for (unsigned int i = 0; i < count; ++i) {
-        AddToLineup(fn_8007DF5C(database, teamID, lineupType, i));
+        AddToLineup(database->GetBatter(teamID, lineupType, i));
     }
     LoadPlayers(0);
 }
@@ -80,7 +80,7 @@ void cInGameTeam::SetupPitcher(unsigned int teamID, int playerID, int withCatche
     ++mRosterCount;
     if (withCatcher == 1) {
         unsigned char catcher = mRosterCount;
-        mPlayers.mEntries[catcher].mPlayerID = fn_8007DDC8(lbl_8061930C, teamID, 1, 1);
+        mPlayers.mEntries[catcher].mPlayerID = lbl_8061930C->GetFielder(teamID, LINEUP_VS_RIGHT, POSITION_CATCHER);
         mLineup.mPositions[1] = catcher;
         ++mRosterCount;
     }
@@ -152,7 +152,7 @@ int cInGameTeam::GetLineupProblem(int designatedHitter, int* playerID)
         }
     }
     int primary =
-        mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, mLineup.mPositions[POSITION_PITCHER]);
+        mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, mLineup.mPositions[POSITION_PITCHER]);
     if (primary != POSITION_PITCHER && primary != POSITION_RELIEVER)
         return LINEUP_HITTER_PITCHING;
     return LINEUP_OK;
@@ -219,7 +219,7 @@ void cInGameTeam::ResetGameData()
     mRecord.ClearBytes();
     for (row = 0; row < MAX_ROSTER_PLAYERS; ++row) {
         mPlayers.mEntries[row].ResetGameData();
-        mPlayers.mPitcherRatings.WriteInt(PITCHER_STAMINA, row, mSavedStamina[row]);
+        mPlayers.mPitcherRatings.WriteInt(PITCHATTRIB_STAMINA, row, mSavedStamina[row]);
         mPlayers.mStats[STATS_THIS_GAME].mPitching.ClearRow(row);
         mPlayers.mStats[STATS_THIS_GAME].mBatting.ClearRow(row);
         mPlayers.mStats[STATS_THIS_GAME].mFielding.ClearRow(row);
@@ -232,7 +232,7 @@ void cInGameTeam::ResetGameData()
     mUnk108 = 0;
     mUnk10C = 0;
     mUnk110 = 0;
-    mUnk114 = 0;
+    mMoodBoost = 0;
     mAttributeModifier.Reset();
 }
 
@@ -275,13 +275,13 @@ void cInGameTeam::StartGame(int mode, unsigned int gameMode)
             int rosterIndex = mStaff.mStarters[i];
             if (rosterIndex != current)
                 mPlayers.mPitcherRatings.WriteInt(
-                    PITCHER_ENERGY, rosterIndex,
-                    mPlayers.mPitcherRatings.ReadInt(PITCHER_STAMINA, rosterIndex) >> 1);
+                    PITCHATTRIB_CURRENT_STAMINA_NL, rosterIndex,
+                    mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_STAMINA, rosterIndex) >> 1);
         }
     } else if (mode == 6 && pitcher) {
         int rosterIndex = FindRosterIndex(pitcher, 1);
-        mPlayers.mPitcherRatings.WriteInt(PITCHER_ENERGY, rosterIndex,
-                                          mPlayers.mPitcherRatings.ReadInt(PITCHER_STAMINA,
+        mPlayers.mPitcherRatings.WriteInt(PITCHATTRIB_CURRENT_STAMINA_NL, rosterIndex,
+                                          mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_STAMINA,
                                                                            rosterIndex));
     }
 }
@@ -315,7 +315,7 @@ unsigned char cInGameTeam::GetUpcomingBatter(int offset)
 // Whether the player at a roster index is a pitcher by trade.
 int cInGameTeam::IsPitcher(unsigned char rosterIndex)
 {
-    int position = mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, rosterIndex);
+    int position = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, rosterIndex);
     return position == POSITION_PITCHER || position == POSITION_RELIEVER;
 }
 
@@ -401,7 +401,7 @@ int cInGameTeam::IsCloser(int playerID)
 int cInGameTeam::IsPlayerPitcher(int playerID)
 {
     int rosterIndex = FindRosterIndex(playerID, 1);
-    int position = mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, rosterIndex);
+    int position = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, rosterIndex);
     return position == POSITION_PITCHER || position == POSITION_RELIEVER;
 }
 
@@ -935,7 +935,7 @@ int cInGameTeam::HasBenchPlayer()
     unsigned int count = mRosterCount;
     for (unsigned char i = 0; i < count; ++i) {
         if (GetPlayerStatus(i) == ROSTER_AVAILABLE) {
-            int position = mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, i);
+            int position = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, i);
             if (position != POSITION_PITCHER && position != POSITION_RELIEVER)
                 ++available;
         }
@@ -980,7 +980,7 @@ void cInGameTeam::ChangePitcher(int playerID, int runs, int opponentRuns, int in
 {
     unsigned char rosterIndex = FindRosterIndex(playerID, 1);
     if (rosterIndex != NO_ROSTER_INDEX) {
-        int position = mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, rosterIndex);
+        int position = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, rosterIndex);
         if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
             mPitchersUsed[mPitchersUsedCount - 1].mLead = runs - opponentRuns;
             mPitchersUsed[mPitchersUsedCount - 1].mLastInning = inning;
@@ -1056,8 +1056,8 @@ int cInGameTeam::GetBullpenPlayer(int index)
 float cInGameTeam::GetPitcherEnergy()
 {
     unsigned char rosterIndex = mLineup.mPositions[POSITION_PITCHER];
-    float maximum = mPlayers.mPitcherRatings.ReadInt(PITCHER_STAMINA, rosterIndex);
-    float energy = mPlayers.mPitcherRatings.ReadInt(PITCHER_ENERGY, rosterIndex);
+    float maximum = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_STAMINA, rosterIndex);
+    float energy = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_CURRENT_STAMINA_NL, rosterIndex);
     float ratio = maximum > 0.0f ? energy / maximum : 0.0f;
     return ratio;
 }
@@ -1071,7 +1071,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
     DatabaseRecordBuffer& record = mRecord;
     int level = record.mLevel;
     unsigned int teamID = record.mKey;
-    int statLevel = fn_80084014(level, 1);
+    int statLevel = GetLevelStatSet(level, 1);
     unsigned int row = 0;
     if (!ratingsOnly) {
         for (row = 0; row < 4; ++row) {
@@ -1082,9 +1082,9 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
             mTeamInfo.WriteInt(row, 0, database->ReadLookupIntByKey(row, teamID));
         for (row = 0; row < 4; ++row)
             mTeamRecord.WriteInt(row, 0, database->ReadLookupPairIntByKey(row, teamID, 1));
-        int reference = level == 0 ? 4 : 5;
+        int reference = level == kTeamLevelMajor ? ORG_MLB_MANAGER : ORG_MINORS_MANAGER;
         record.mManagerID =
-            database->ReadPayloadReferenceByKey(reference, fn_80075948(database, teamID));
+            database->ReadPayloadReferenceByKey(reference, database->GetOrganization(teamID));
         for (row = 0; row < 2; ++row) {
             database->ReadTable0TextByKey(row, record.mManagerID, text);
             mManager.WriteText(row, 0, text, 0);
@@ -1101,11 +1101,11 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
     mPlayers.mStats[STATS_THIS_GAME].mPitchingSplits[0]->ClearRows();
     mPlayers.mCareerBatting.ClearRows();
     mPlayers.mCareerPitching.ClearRows();
-    database->mUnk1F0 = 1;
+    database->mIsCopyingPlayers = 1;
     unsigned int count = mRosterCount;
     for (row = 0; row < count; ++row) {
-        int player = fn_8007A11C(database, mPlayers.mEntries[row].mPlayerID);
-        int pitcher = fn_8007A168(database, mPlayers.mEntries[row].mPlayerID);
+        int player = database->GetPlayerRow(mPlayers.mEntries[row].mPlayerID);
+        int pitcher = database->GetPitcherRow(mPlayers.mEntries[row].mPlayerID);
         unsigned int i;
         unsigned int j;
         int value;
@@ -1120,18 +1120,18 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
             for (i = 0; i < 4; ++i) {
                 if (statLevel == 1)
                     mPlayers.mStats[STATS_LAST_SEASON].mBatting.WriteInt(
-                        i, row, fn_80073914(database, i, player, 0));
+                        i, row, database->GetBattingStatByRow(i, player, STATS_LAST_YEAR));
                 mPlayers.mStats[STATS_SEASON].mBatting.WriteInt(
-                    i, row, fn_80073914(database, i, player, statLevel));
+                    i, row, database->GetBattingStatByRow(i, player, statLevel));
             }
             for (i = 0; i < 14; ++i) {
                 value = 0;
                 if (statLevel == 1) {
                     if (pitcher != -1)
-                        value = fn_80074FC8(database, i, pitcher, 0);
+                        value = database->GetPitchingStatByRow(i, pitcher, STATS_LAST_YEAR);
                     mPlayers.mStats[STATS_LAST_SEASON].mPitching.WriteInt(i, row, value);
                 }
-                value = pitcher != -1 ? fn_80074FC8(database, i, pitcher, statLevel) : 0;
+                value = pitcher != -1 ? database->GetPitchingStatByRow(i, pitcher, statLevel) : 0;
                 mPlayers.mStats[STATS_SEASON].mPitching.WriteInt(i, row, value);
             }
             for (i = 0; i < 3; ++i) {
@@ -1144,29 +1144,31 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
             for (i = 0; i < 12; ++i) {
                 for (j = 0; j < NUM_STAT_SPLITS; ++j) {
                     if (statLevel == 1) {
-                        value = fn_80074428(database, i, player, 0, j);
+                        value = database->GetBattingSplitStatByRow(i, player, STATS_LAST_YEAR, j);
                         mPlayers.mStats[STATS_LAST_SEASON].mBattingSplits[j]->WriteInt(i, row,
                                                                                        value);
                     }
-                    value = fn_80074428(database, i, player, statLevel, j);
+                    value = database->GetBattingSplitStatByRow(i, player, statLevel, j);
                     mPlayers.mStats[STATS_SEASON].mBattingSplits[j]->WriteInt(i, row, value);
                 }
             }
             for (i = 0; i < 11; ++i) {
                 for (j = 0; j < NUM_STAT_SPLITS; ++j) {
                     if (statLevel == 1) {
-                        value = pitcher != -1 ? fn_80075684(database, i, pitcher, 1, j) : 0;
+                        // EA's slip: this year's numbers go into last season's set. The other statistics
+                        // above take last year's.
+                        value = pitcher != -1 ? database->GetPitchingSplitStatByRow(i, pitcher, STATS_THIS_YEAR, j) : 0;
                         mPlayers.mStats[STATS_LAST_SEASON].mPitchingSplits[j]->WriteInt(i, row,
                                                                                         value);
                     }
-                    value = pitcher != -1 ? fn_80075684(database, i, pitcher, statLevel, j) : 0;
+                    value = pitcher != -1 ? database->GetPitchingSplitStatByRow(i, pitcher, statLevel, j) : 0;
                     mPlayers.mStats[STATS_SEASON].mPitchingSplits[j]->WriteInt(i, row, value);
                 }
             }
         }
         for (i = 0; i < 2; ++i) {
             for (j = 0; j < 27; ++j) {
-                value = fn_8007AE84(database, j, player,
+                value = database->GetTiredHandRatingByRow(j, player,
                                     database->ReadAuxiliarySecondaryIntByRow(j, player, i));
                 mPlayers.mHandRatings[i]->WriteInt(j, row, value);
             }
@@ -1174,7 +1176,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
         for (i = 0; i < 55; ++i)
             mPlayers.mPlayerRatings.WriteInt(
                 i, row,
-                fn_8007AE38(database, i, player, database->ReadAuxiliaryIntByRow(i, player)));
+                database->GetTiredRatingByRow(i, player, database->ReadAuxiliaryIntByRow(i, player)));
         for (i = 0; i < 2; ++i) {
             database->ReadAuxiliaryTextByRow(i, player, text);
             mPlayers.mPlayerRatings.WriteText(i, row, text, 0);
@@ -1184,7 +1186,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
             mPlayers.mPitcherRatings.WriteInt(i, row, value);
         }
     }
-    database->mUnk1F0 = 0;
+    database->mIsCopyingPlayers = 0;
 }
 
 // In the regular season, notes whether the club is first or last in its division. A major-league
@@ -1272,9 +1274,9 @@ void cInGameTeam::LoadLeagueRanks()
         teams.Step();
     }
     teams.Rewind();
-    LoadLevelRanks(fn_80084014(level, 1), teamIDs, count);
+    LoadLevelRanks(GetLevelStatSet(level, 1), teamIDs, count);
     if (cFESettings::Get()->IsFranchise() == 1)
-        LoadLevelRanks(fn_80084014(level, 0), teamIDs, count);
+        LoadLevelRanks(GetLevelStatSet(level, 0), teamIDs, count);
 }
 
 // Ranks the club's players against the teams' in fourteen categories.
@@ -1284,7 +1286,7 @@ void cInGameTeam::LoadLevelRanks(int level, const int* teams, int teamCount)
     int leaders[NUM_LEADERS];
     float values[MAX_LEAGUE_PLAYERS];
     cDatabaseTableManager* database = lbl_8061930C;
-    unsigned int count = database->GetIndexedRowWordCount(mRecord.mKey);
+    unsigned int count = database->CountTeamPlayers(mRecord.mKey);
     unsigned char row;
     SortByBattingSplit(database, players, values, teams, teamCount, 1, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
@@ -1353,27 +1355,27 @@ void cInGameTeam::ApplyOutOfPositionPenalties()
 {
     for (PlayerPosition position = POSITION_CATCHER; position <= POSITION_RIGHT_FIELD; ++position) {
         unsigned char rosterIndex = mLineup.mPositions[position];
-        int primary = mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, rosterIndex);
-        int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, rosterIndex);
-        int playsPrimary = fn_8007668C(position, primary);
-        int playsSecondary = fn_8007668C(position, secondary);
+        int primary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, rosterIndex);
+        int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_SECONDARY_POSITION, rosterIndex);
+        int playsPrimary = CanPlayPosition(position, primary);
+        int playsSecondary = CanPlayPosition(position, secondary);
         if (!playsPrimary) {
             int penalty = 1;
             if (!playsSecondary)
                 penalty = 5;
             mPlayers.mPlayerRatings.WriteInt(
-                PLAYER_FIELDING_2, rosterIndex,
-                Clamp(mPlayers.mPlayerRatings.ReadInt(PLAYER_FIELDING_2, rosterIndex)
+                PLAYERATTRIB_THROWACCURACY, rosterIndex,
+                Clamp(mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_THROWACCURACY, rosterIndex)
                           - penalty,
                       0, 15));
             mPlayers.mPlayerRatings.WriteInt(
-                PLAYER_FIELDING_3, rosterIndex,
-                Clamp(mPlayers.mPlayerRatings.ReadInt(PLAYER_FIELDING_3, rosterIndex)
+                PLAYERATTRIB_FIELDING, rosterIndex,
+                Clamp(mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_FIELDING, rosterIndex)
                           - penalty,
                       0, 15));
             mPlayers.mPlayerRatings.WriteInt(
-                PLAYER_FIELDING_1, rosterIndex,
-                Clamp(mPlayers.mPlayerRatings.ReadInt(PLAYER_FIELDING_1, rosterIndex)
+                PLAYERATTRIB_THROWSTRENGTH, rosterIndex,
+                Clamp(mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_THROWSTRENGTH, rosterIndex)
                           - penalty,
                       0, 15));
         }
@@ -1395,27 +1397,27 @@ void cInGameTeam::ApplyRatingBoost(float boost)
         int secondary = GetSecondaryPosition(row);
         if (primary == POSITION_PITCHER || secondary == POSITION_PITCHER
             || primary == POSITION_RELIEVER || secondary == POSITION_RELIEVER) {
-            float first = mPlayers.mPitcherRatings.ReadInt(PITCHER_FIRST_PITCH, row);
-            float second = mPlayers.mPitcherRatings.ReadInt(PITCHER_SECOND_PITCH, row);
-            float third = mPlayers.mPitcherRatings.ReadInt(PITCHER_THIRD_PITCH, row);
-            float fourth = mPlayers.mPitcherRatings.ReadInt(PITCHER_FOURTH_PITCH, row);
-            float fifth = mPlayers.mPitcherRatings.ReadInt(PITCHER_FIFTH_PITCH, row);
+            float first = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_FASTBALL_CONTROL, row);
+            float second = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_PITCH2_CONTROL, row);
+            float third = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_PITCH3_CONTROL, row);
+            float fourth = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_PITCH4_CONTROL, row);
+            float fifth = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_PITCH5_CONTROL, row);
             int newFirst = int(first + scale * first);
             int newSecond = int(second + scale * second);
             int newThird = int(third + scale * third);
             int newFourth = int(fourth + scale * fourth);
             int newFifth = int(fifth + scale * fifth);
-            int minimum = mPlayers.mPitcherRatings.GetFieldMinimum(PITCHER_FIRST_PITCH);
-            int maximum = mPlayers.mPitcherRatings.GetFieldMaximum(PITCHER_FIRST_PITCH);
-            mPlayers.mPitcherRatings.WriteInt(PITCHER_FIRST_PITCH, row,
+            int minimum = mPlayers.mPitcherRatings.GetFieldMinimum(PITCHATTRIB_FASTBALL_CONTROL);
+            int maximum = mPlayers.mPitcherRatings.GetFieldMaximum(PITCHATTRIB_FASTBALL_CONTROL);
+            mPlayers.mPitcherRatings.WriteInt(PITCHATTRIB_FASTBALL_CONTROL, row,
                                               Clamp(newFirst, minimum, maximum));
-            mPlayers.mPitcherRatings.WriteInt(PITCHER_SECOND_PITCH, row,
+            mPlayers.mPitcherRatings.WriteInt(PITCHATTRIB_PITCH2_CONTROL, row,
                                               Clamp(newSecond, minimum, maximum));
-            mPlayers.mPitcherRatings.WriteInt(PITCHER_THIRD_PITCH, row,
+            mPlayers.mPitcherRatings.WriteInt(PITCHATTRIB_PITCH3_CONTROL, row,
                                               Clamp(newThird, minimum, maximum));
-            mPlayers.mPitcherRatings.WriteInt(PITCHER_FOURTH_PITCH, row,
+            mPlayers.mPitcherRatings.WriteInt(PITCHATTRIB_PITCH4_CONTROL, row,
                                               Clamp(newFourth, minimum, maximum));
-            mPlayers.mPitcherRatings.WriteInt(PITCHER_FIFTH_PITCH, row,
+            mPlayers.mPitcherRatings.WriteInt(PITCHATTRIB_PITCH5_CONTROL, row,
                                               Clamp(newFifth, minimum, maximum));
         }
         for (unsigned int i = 0; i < 2; ++i) {
@@ -1439,7 +1441,7 @@ void cInGameTeam::ApplyRatingBoost(float boost)
 void cInGameTeam::SaveSnapshot()
 {
     for (unsigned int i = 0; i < mRosterCount; ++i)
-        mSavedStamina[i] = mPlayers.mPitcherRatings.ReadInt(PITCHER_STAMINA, (unsigned char)i);
+        mSavedStamina[i] = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_STAMINA, (unsigned char)i);
     mSnapshot.mLineup = mLineup;
     mSnapshot.mRecord.CopyFrom(mRecord);
 }
@@ -1449,10 +1451,10 @@ void cInGameTeam::LoadRoster()
 {
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int teamID = mRecord.mKey;
-    mRosterCount = database->GetIndexedRowWordCount(teamID);
+    mRosterCount = database->CountTeamPlayers(teamID);
     for (unsigned char i = 0; i < mRosterCount; ++i) {
-        mPlayers.mEntries[i].mPlayerID = fn_8007F24C(database, teamID, i);
-        int injury = database->ReadAuxiliaryIntByKey(PLAYER_INJURY, mPlayers.mEntries[i].mPlayerID);
+        mPlayers.mEntries[i].mPlayerID = database->GetTeamPlayer(teamID, i);
+        int injury = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, mPlayers.mEntries[i].mPlayerID);
         if (injury == 0)
             mPlayers.mEntries[i].mStatus = ROSTER_AVAILABLE;
         else
@@ -1474,7 +1476,7 @@ void cInGameTeam::LoadLineup(int type)
             unsigned char rosterIndex;
             if (position != POSITION_PITCHER) {
                 if (position != POSITION_DESIGNATED_HITTER || designatedHitter)
-                    rosterIndex = database->GetIndexedRowSectionIndex(mRecord.mKey, type, position);
+                    rosterIndex = database->GetFielderIndex(mRecord.mKey, type, position);
                 else
                     rosterIndex = NO_ROSTER_INDEX;
             } else {
@@ -1483,10 +1485,10 @@ void cInGameTeam::LoadLineup(int type)
             if (rosterIndex != NO_ROSTER_INDEX)
                 mLineup.mPositions[position] = rosterIndex;
         }
-        unsigned int count = database->GetIndexedRowSectionMappingCapacity(mRecord.mKey, type);
+        unsigned int count = database->CountBatters(mRecord.mKey, type);
         for (unsigned int spot = 0; spot < count; ++spot) {
-            unsigned char rosterIndex = fn_8007DFF4(database, mRecord.mKey, type, spot);
-            if (database->GetIndexedRowSectionMapping(mRecord.mKey, type, spot) == 0)
+            unsigned char rosterIndex = database->GetBatterIndex(mRecord.mKey, type, spot);
+            if (database->GetBatterPosition(mRecord.mKey, type, spot) == 0)
                 mLineup.mOrder.Set(spot, pitcher);
             else
                 mLineup.mOrder.Set(spot, rosterIndex);
@@ -1505,51 +1507,51 @@ void cInGameTeam::LoadPitchingStaff()
     mStaff.mMiddleRelievers.Clear();
     mStaff.mSetupMen.Clear();
     mStaff.mClosers.Clear();
-    int longRelievers = database->CountIndexedRowFirstListWords(teamID);
-    int middleRelievers = database->CountIndexedRowSecondListWords(teamID);
-    int setupMen = database->CountIndexedRowThirdListWords(teamID);
-    int closers = database->CountIndexedRowFourthListWords(teamID);
+    int longRelievers = database->CountLongRelievers(teamID);
+    int middleRelievers = database->CountMiddleRelievers(teamID);
+    int setupMen = database->CountSetupMen(teamID);
+    int closers = database->CountClosers(teamID);
     int i;
     for (i = 0; i < 5; ++i) {
-        unsigned char rosterIndex = database->GetIndexedRowSequenceIndex(teamID, i);
+        unsigned char rosterIndex = database->GetStarterIndex(teamID, i);
         if (rosterIndex != NO_ROSTER_INDEX)
             mStaff.mStarters.Append(rosterIndex);
     }
-    mStaff.mStarters.SetPosition(database->GetIndexedRowSequencePosition(teamID));
-    AssignPosition(database->GetIndexedRowCurrentSequenceIndex(teamID), POSITION_PITCHER);
+    mStaff.mStarters.SetPosition(database->GetRotationPlace(teamID));
+    AssignPosition(database->GetNextStarterIndex(teamID), POSITION_PITCHER);
     for (i = 0; i < longRelievers; ++i) {
-        unsigned char rosterIndex = FindRosterIndex(fn_8007E74C(database, teamID, i), 1);
+        unsigned char rosterIndex = FindRosterIndex(database->GetLongReliever(teamID, i), 1);
         if (rosterIndex >= MAX_ROSTER_PLAYERS)
             rosterIndex = 0;
         mStaff.mLongRelievers.Append(rosterIndex);
     }
     for (i = 0; i < middleRelievers; ++i) {
-        unsigned char rosterIndex = FindRosterIndex(fn_8007EA4C(database, teamID, i), 1);
+        unsigned char rosterIndex = FindRosterIndex(database->GetMiddleReliever(teamID, i), 1);
         if (rosterIndex >= MAX_ROSTER_PLAYERS)
             rosterIndex = 0;
         mStaff.mMiddleRelievers.Append(rosterIndex);
     }
     for (i = 0; i < setupMen; ++i) {
-        unsigned char rosterIndex = FindRosterIndex(fn_8007ED4C(database, teamID, i), 1);
+        unsigned char rosterIndex = FindRosterIndex(database->GetSetupMan(teamID, i), 1);
         if (rosterIndex >= MAX_ROSTER_PLAYERS)
             rosterIndex = 0;
         mStaff.mSetupMen.Append(rosterIndex);
     }
     for (i = 0; i < closers; ++i) {
-        unsigned char rosterIndex = FindRosterIndex(fn_8007F04C(database, teamID, i), 1);
+        unsigned char rosterIndex = FindRosterIndex(database->GetCloser(teamID, i), 1);
         if (rosterIndex >= MAX_ROSTER_PLAYERS)
             rosterIndex = 0;
         mStaff.mClosers.Append(rosterIndex);
     }
-    unsigned int count = database->GetIndexedRowWordCount(teamID);
+    unsigned int count = database->CountTeamPlayers(teamID);
     for (unsigned char spot = 0; spot < count; ++spot) {
-        unsigned int playerID = fn_8007F24C(database, teamID, spot);
-        if (fn_8007A270(database, playerID)
-            && !database->HasIndexedRowSequenceWord(teamID, playerID)
-            && !database->HasIndexedRowFirstListWord(teamID, playerID)
-            && !database->HasIndexedRowSecondListWord(teamID, playerID)
-            && !database->HasIndexedRowThirdListWord(teamID, playerID)
-            && !database->HasIndexedRowFourthListWord(teamID, playerID)) {
+        unsigned int playerID = database->GetTeamPlayer(teamID, spot);
+        if (database->IsPitcher(playerID)
+            && !database->IsStarter(teamID, playerID)
+            && !database->IsLongReliever(teamID, playerID)
+            && !database->IsMiddleReliever(teamID, playerID)
+            && !database->IsSetupMan(teamID, playerID)
+            && !database->IsCloser(teamID, playerID)) {
             unsigned char rosterIndex = FindRosterIndex(playerID, 1);
             if (rosterIndex < MAX_ROSTER_PLAYERS
                 && FindPositionByRosterIndex(rosterIndex) == POSITION_NONE
@@ -1611,7 +1613,7 @@ void cInGameTeam::GetRestChances(int* chances, int seasonPart)
             unsigned char rosterIndex = mLineup.mPositions[position];
             if (rosterIndex != NO_ROSTER_INDEX)
                 chances[position] = lbl_80619780[Clamp(
-                    mPlayers.mPlayerRatings.ReadInt(PLAYER_FRESHNESS, rosterIndex) / 10, 0,
+                    mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_ENERGYLEVEL, rosterIndex) / 10, 0,
                     9)][column];
             else
                 chances[position] = 0;
@@ -1647,9 +1649,9 @@ void cInGameTeam::RestPlayer(PlayerPosition position, int* chances,
         unsigned char rosterIndex = mLineup.mPositions[i];
         if (rosterIndex == NO_ROSTER_INDEX)
             continue;
-        int primary = mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, rosterIndex);
-        int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, rosterIndex);
-        if (fn_80076644(position, primary, secondary) == 1) {
+        int primary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, rosterIndex);
+        int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_SECONDARY_POSITION, rosterIndex);
+        if (CanPlayPosition(position, primary, secondary) == 1) {
             other = i;
             break;
         }
@@ -1675,7 +1677,7 @@ void cInGameTeam::RestPlayersByDurability(int)
         unsigned char rosterIndex = mLineup.mPositions[position];
         if (rosterIndex != NO_ROSTER_INDEX) {
             float durability = ReadNormalizedDatabaseField(
-                &mPlayers.mPlayerRatings, PLAYER_DURABILITY, rosterIndex);
+                &mPlayers.mPlayerRatings, PLAYERATTRIB_DURABILITY, rosterIndex);
             float games = durability * 91.31f + 70.69f;
             float roll = fn_8056FFB0();
             float chance = 1.0f - games / 162.0f;
@@ -1696,7 +1698,7 @@ void cInGameTeam::RestTiredStarter()
     cDatabaseTableManager* database = lbl_8061930C;
     int pitcher = GetPlayerAtPosition(POSITION_PITCHER);
     int spot = 0;
-    database->FindIndexedRowSequenceWord(mRecord.mKey, pitcher, &spot);
+    database->FindStarter(mRecord.mKey, pitcher, &spot);
     float chance = 0.0f;
     if (spot == 3) {
         chance = 0.05f;
@@ -1704,8 +1706,8 @@ void cInGameTeam::RestTiredStarter()
         chance = 0.15f;
     } else {
         unsigned char rosterIndex = FindRosterIndex(pitcher, 1);
-        int energy = mPlayers.mPitcherRatings.ReadInt(PITCHER_ENERGY, rosterIndex);
-        int maximum = mPlayers.mPitcherRatings.ReadInt(PITCHER_STAMINA, rosterIndex);
+        int energy = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_CURRENT_STAMINA_NL, rosterIndex);
+        int maximum = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_STAMINA, rosterIndex);
         float ratio = Ratio(energy, maximum);
         if (ratio < 0.7f)
             chance = 1.0f;
@@ -1738,16 +1740,16 @@ int cInGameTeam::FindReplacement(PlayerPosition position, cPickListBase<unsigned
     if (!candidates.GetCount()) {
         for (unsigned char i = 0; i < count; ++i) {
             if (FindPositionByRosterIndex(i) == POSITION_NONE && rested.Find(i) == -1
-                && fn_8007668C(position, mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, i)) == 1)
+                && CanPlayPosition(position, mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, i)) == 1)
                 candidates.Append(i);
         }
     }
     if (!candidates.GetCount()) {
         for (unsigned char i = 0; i < count; ++i) {
             if (FindPositionByRosterIndex(i) == POSITION_NONE && rested.Find(i) == -1) {
-                int primary = mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, i);
-                int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, i);
-                if (fn_80076644(position, primary, secondary) == 1)
+                int primary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, i);
+                int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_SECONDARY_POSITION, i);
+                if (CanPlayPosition(position, primary, secondary) == 1)
                     candidates.Append(i);
             }
         }
@@ -1756,8 +1758,8 @@ int cInGameTeam::FindReplacement(PlayerPosition position, cPickListBase<unsigned
         int group = GetFieldGroup(position);
         for (unsigned char i = 0; i < count; ++i) {
             if (FindPositionByRosterIndex(i) == POSITION_NONE && rested.Find(i) == -1) {
-                int primary = mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, i);
-                int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, i);
+                int primary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, i);
+                int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_SECONDARY_POSITION, i);
                 int fits = 0;
                 if (group == FIELD_GROUP_INFIELD) {
                     switch (primary) {
@@ -1810,8 +1812,8 @@ int cInGameTeam::FindReplacement(PlayerPosition position, cPickListBase<unsigned
     if (!candidates.GetCount() && allowAny == 1) {
         for (unsigned char i = 0; i < count; ++i) {
             if (FindPositionByRosterIndex(i) == POSITION_NONE && rested.Find(i) == -1) {
-                int primary = mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, i);
-                int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, i);
+                int primary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, i);
+                int secondary = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_SECONDARY_POSITION, i);
                 if ((primary != POSITION_PITCHER && primary != POSITION_RELIEVER)
                     || (secondary != POSITION_PITCHER && secondary != POSITION_RELIEVER))
                     candidates.Append(i);
@@ -1842,7 +1844,7 @@ void cInGameTeam::GetDepthChart(PlayerPosition position, cPickListBase<unsigned 
 {
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int count = database->CountLabelRows();
-    unsigned int key = fn_80075948(database, mRecord.mKey);
+    unsigned int key = database->GetOrganization(mRecord.mKey);
     players.Clear();
     for (unsigned int row = 0; row < count; ++row) {
         if (database->GetLabelRowWord(row) == key) {
@@ -1864,9 +1866,9 @@ void cInGameTeam::StartReliever()
     unsigned int count = mStaff.mLongRelievers.GetCount();
     if (count) {
         unsigned char rosterIndex = mStaff.mLongRelievers[(unsigned char)(rand() % count)];
-        int injury = mPlayers.mPlayerRatings.ReadInt(PLAYER_INJURY, rosterIndex);
-        int energy = mPlayers.mPitcherRatings.ReadInt(PITCHER_ENERGY, rosterIndex);
-        int maximum = mPlayers.mPitcherRatings.ReadInt(PITCHER_STAMINA, rosterIndex);
+        int injury = mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_INJURYTYPE, rosterIndex);
+        int energy = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_CURRENT_STAMINA_NL, rosterIndex);
+        int maximum = mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_STAMINA, rosterIndex);
         if (!injury && energy >= maximum)
             SetPitcher(mPlayers.mEntries[rosterIndex].mPlayerID);
     }

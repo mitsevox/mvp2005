@@ -10,6 +10,16 @@ ldscript_template: config/GV4E69-rev0/ldscript.tpl
 mw_comment_version: 11
 
 add_relocations:
+# Two loads of the bases of the batting averages in GetBattingAverage: the low halves sit after a
+# branch, so dtk leaves these two high halves as plain numbers.
+- source: .text:0x80074118
+  type: ha
+  target: lbl_805B3D00
+  addend: 0
+- source: .text:0x8007412C
+  type: ha
+  target: lbl_805B3D00
+  addend: 0
 # The front end's manager in the Leave functions of the end of game screen and the pause menu: the
 # low halves sit after a branch, so dtk leaves these high halves as plain numbers.
 - source: .text:0x800F1640
@@ -21,6 +31,34 @@ add_relocations:
   target: _10cFEManager.sManager
   addend: 0
 - source: .text:0x80105DC0
+  type: ha
+  target: _10cFEManager.sManager
+  addend: 0
+# The language file in OnEnter of the save screen: the switch loads its high half in each case and
+# the low half after the cases meet.
+- source: .text:0x80121D84
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x80121D9C
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x80121DEC
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+# The language file in ShowTitle of the memory card screen, for the same reason.
+- source: .text:0x8013605C
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x80136074
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+# The front end's manager in OnAccept of the minigame settings, for the same reason.
+- source: .text:0x801151BC
   type: ha
   target: _10cFEManager.sManager
   addend: 0
@@ -161,6 +199,11 @@ add_relocations:
 - source: .text:0x801B2590
   type: ha
   target: gStarterRelief
+# cStadiumAssets::Load loads the high half of lbl_8061E978 here in one branch, and the low half comes
+# after the branches meet; dtk does not follow it.
+- source: .text:0x802B6694
+  type: ha
+  target: lbl_8061E978
 # The rookie award's plate appearances load the high half of 1.0's address before a branch to the
 # code that reads it (RankPlayers); dtk follows only the path that falls into it.
 - source: .text:0x80541808
@@ -171,3 +214,7 @@ block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as
 # the address of logf's first constant (ef_log .sdata2, 0x806F0000). It is not a pointer.
 - source: .data:0x80646230
+# The grey of a menu line that does not fit, 0x80606060, happens to be the address of a string
+# (DrawLabel). It is a colour, not a pointer.
+- source: .text:0x8032D988
+- source: .text:0x8032D990

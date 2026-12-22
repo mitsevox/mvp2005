@@ -48,8 +48,8 @@ void cSubstitutionMgr::Init() {
 void cSubstitutionMgr::SetStarterRelief(cTPScene* scene) {
     if (cFESettings::Get()->IsPlayNow() == 1) {
         cInGameState* game = scene->GetRoster();
-        if (fn_80075808(game->mTeams[0].mRecord.mKey) == 1 ||
-            fn_80075808(game->mTeams[1].mRecord.mKey) == 1)
+        if (IsAllStarTeam(game->mTeams[0].mRecord.mKey) == 1 ||
+            IsAllStarTeam(game->mTeams[1].mRecord.mKey) == 1)
             gStarterRelief = kStartersAllowed;
         else
             gStarterRelief = kStartersEmergencyOnly;
@@ -612,7 +612,7 @@ int cSubstitutionMgr::CanSpareAtBat(cPlayer* pitcher, int relaxed) {
         (IsAtOrBelowLimit(innings, 2) && IsWithinMaximum(-2, lead))) {
         canSpare = 0;
     } else if (relaxed && IsWithinMaximum(3, lead)) {
-        float overall = mScene->mBackend->Unk8006C038(pitcher->mInt704);
+        float overall = mScene->mBackend->GetPlayerOverall(pitcher->mInt704);
         if (overall < 0.85f && IsAtOrBelowLimit(innings, 2))
             canSpare = 0;
     }

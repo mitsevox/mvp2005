@@ -1,6 +1,7 @@
 // fedemo.cpp: the demonstrations and the soak test. See fedemo.h.
 #include "common/frontend/fedemo.h"
 
+#include "common/ai/general/stadium.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
@@ -16,34 +17,13 @@
 #include <stdlib.h>
 
 const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
-// The stadium a team plays in, and the one that is the same place at a time of the day.
-extern "C" int fn_80075D80(int team);
-extern "C" int fn_80076058(int stadium, int timeOfDay);
 
 // Whether the front end shows how long the demonstration has gone on.
-extern int lbl_8061B88C;
+extern bool gDrawFPSCounter;
 // The step of a soak test of the scripted scenes.
-extern int lbl_8062151C;
+extern bool gScriptDemoLoopOn;
 
-enum { FRAMES_PER_SECOND = 60, NUM_TEAMS = 124 };
-
-// Some of the stadiums, by their places and names in the list of stadium files. A place that has a
-// day and a night version is two stadiums.
-enum eStadium {
-    STADIUM_FORBDAY = 10,
-    STADIUM_VENUDAY = 34,
-    STADIUM_MIN1DAY = 37,
-    STADIUM_MIN2DAY = 38,
-    STADIUM_OLYMDOME = 71,
-    STADIUM_TROPDOME = 72,
-    STADIUM_HIRANITE = 77,
-    STADIUM_AAA2NITE = 79,
-    STADIUM_AAA3NITE = 80,
-    STADIUM_AA01NITE = 81,
-    STADIUM_AA03NITE = 83,
-    STADIUM_VENUNITE = 85,
-    NUM_STADIUMS = 87
-};
+enum { FRAMES_PER_SECOND = 60 };
 
 // The soak test of the scripted scenes, which nothing turns on, and whether its scenes run now.
 static int sSceneSoak = 0;
@@ -117,7 +97,7 @@ inline int cFEDemo::GetMinutes()
 bool cFEDemo::IsTimeUp()
 {
     if (sSceneSoak) {
-        if (sSceneSoakRuns && !lbl_8062151C) {
+        if (sSceneSoakRuns && !gScriptDemoLoopOn) {
             char path[24];
             HANDLE_def* file = 0;
             sSceneSoakRuns = 0;
@@ -145,7 +125,7 @@ bool cFEDemo::Update()
     int endMinutes = GetMinutes();
     int endHours = endMinutes / 60;
     endMinutes %= 60;
-    if (lbl_8061B88C)
+    if (gDrawFPSCounter)
         PrintDebugText(sTimeX, sTimeY, "dmo tm: %d:%02d:%02d / %d:%02d", hours, minutes, seconds,
                        endHours, endMinutes);
     if (mIdleStart == -1 && mGameStart == -1)
@@ -233,7 +213,7 @@ int cFEDemo::PickRandomStadium()
 {
     int stadium;
     do {
-        stadium = rand() % NUM_STADIUMS;
+        stadium = rand() % NUM_STADIUM_ASSETS;
     } while (!IsDemoStadium((eStadium)stadium));
     return stadium;
 }
@@ -246,7 +226,7 @@ int cFEDemo::PickUserStadium()
         return PickRandomStadium();
     unsigned int team = PickUserTeam(0);
     int timeOfDay = PickTimeOfDay();
-    return fn_80076058(fn_80075D80(cFESettings::FindTeam(team)), timeOfDay);
+    return GetStadium(GetTeamBallpark(cFESettings::FindTeam(team)), timeOfDay);
 }
 
 // The stadiums that can be picked when any will do: all but four.
@@ -268,7 +248,7 @@ int cFEDemo::PickAnyStadium()
 {
     int stadium;
     do {
-        stadium = rand() % NUM_STADIUMS;
+        stadium = rand() % NUM_STADIUM_ASSETS;
     } while (!IsAnyStadium((eStadium)stadium));
     return stadium;
 }
@@ -277,7 +257,7 @@ int cFEDemo::PickAnyStadium()
 inline void GetNextStadium()
 {
     ++sNextStadium;
-    sNextStadium = sNextStadium >= NUM_STADIUMS ? 0 : sNextStadium;
+    sNextStadium = sNextStadium >= NUM_STADIUM_ASSETS ? 0 : sNextStadium;
 }
 
 // Passes over the "venu" stadium, by day and by night.
@@ -411,28 +391,28 @@ unsigned int cFEDemo::PickTeam(int side)
     return PickRandomTeam(side);
 }
 
-// The number the user's settings have.
-int cFEDemo::GetUnk02C(cGameSettings* settings)
+// The designated hitter rule of the user's settings.
+int cFEDemo::GetDesignatedHitterRule(cGameSettings* settings)
 {
-    return settings->mUnk2C;
+    return settings->mDesignatedHitterRule;
 }
 
-// One of the four numbers there are.
-int cFEDemo::PickRandomUnk02C(cGameSettings* settings)
+// One of the four rules.
+int cFEDemo::PickRandomDesignatedHitterRule(cGameSettings* settings)
 {
-    return rand() % 4;
+    return rand() % NUM_DH_RULES;
 }
 
 // The user's settings are kept when the user's team is.
-int cFEDemo::PickUnk02C(cGameSettings* settings)
+int cFEDemo::PickDesignatedHitterRule(cGameSettings* settings)
 {
     switch (mChoice) {
     case DEMO_CHOICE_RANDOM:
     case DEMO_CHOICE_NEXT:
-        return PickRandomUnk02C(settings);
+        return PickRandomDesignatedHitterRule(settings);
     case DEMO_CHOICE_USER:
     default:
-        return GetUnk02C(settings);
+        return GetDesignatedHitterRule(settings);
     }
 }
 
@@ -472,7 +452,7 @@ void cFEDemo::SetUpGame(cTPScene* scene)
     if (loadHomeBullpen)
         WarmUpBullpen(0);
     if (sSceneSoak && !sSceneSoakRuns) {
-        lbl_8062151C = 1;
+        gScriptDemoLoopOn = true;
         sSceneSoakRuns = 1;
     }
     SetIsSetUp(1);
