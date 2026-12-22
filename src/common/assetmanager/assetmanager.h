@@ -797,9 +797,6 @@ private:
         kFileCount
     };
 
-    // How many pictures and models can move in a ballpark.
-    enum { kMaximumTextureAnimations = 80, kMaximumModelAnimations = 20 };
-
     int IsFileUsed(int file);
     void FindCrowdUVOffsets(CrowdModelBinding* binding);
 
@@ -871,8 +868,8 @@ private:
     ResourceLoaderHandle mUserAlignedLoader;
     EAGL::Model* mUserAlignedModel; // 0x0AE8
     cJumbotronPicture mJumbotronPicture; // 0x0AEC
-    cTextureAnimRecord mTextureAnimations[kMaximumTextureAnimations]; // 0x0B28
-    cGeometryAnimRecord mModelAnimations[kMaximumModelAnimations]; // 0x1F28
+    cTextureAnimRecord mTextureAnimations[MAX_TEXTURE_ANIMS]; // 0x0B28
+    cGeometryAnimRecord mModelAnimations[MAX_GEOMETRY_ANIMS]; // 0x1F28
     Unk802BE478* mCollision; // 0x3648 the walls and what else the ball bounces off
     ResourceByteStorage* mShadowMap; // 0x364C
     SHAPEFILE* mStadiumShapeFile; // 0x3650 the textures of the ballpark's models

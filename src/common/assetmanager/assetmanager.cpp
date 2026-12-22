@@ -3446,9 +3446,9 @@ void cStadiumAssets::Release()
     DELETE_AND_CLEAR(mStadiumInfo);
     DELETE_AND_CLEAR(mRemapInfo);
     int i;
-    for (i = 0; i < kMaximumModelAnimations; ++i)
+    for (i = 0; i < MAX_GEOMETRY_ANIMS; ++i)
         mModelAnimations[i].Release();
-    for (i = 0; i < kMaximumTextureAnimations; ++i)
+    for (i = 0; i < MAX_TEXTURE_ANIMS; ++i)
         mTextureAnimations[i].Clear();
     if (mStadiumModel)
         mStadiumModel = 0;
