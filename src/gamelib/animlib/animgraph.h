@@ -172,6 +172,8 @@ public:
     static const char* GetTypeName() { return "cState"; }
     static cState* Find(unsigned int nameHash);
     int FindConnections(unsigned int key, cTunables** connections, int capacity);
+    // The name hash of the chooser that picks the state's animation.
+    unsigned int GetChooserListName() const { return mChooserListName; }
 
 private:
     int mWarpCount : 3;

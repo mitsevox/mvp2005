@@ -102,6 +102,7 @@ declared	cAnimationProvider::Unk802CB778	src/common/assetmanager/assetmanager.h
 declared	cAnimationProvider::Unk802CB790	src/common/assetmanager/assetmanager.h
 declared	cAnimationProvider::Unk802CB7A8	src/common/assetmanager/assetmanager.h
 declared	cBatterAIUnk8::SetUnk24	src/common/ai/batter/batterai.h
+declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
 declared	cChooseContext::Unk8024DB58	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256B90	src/common/ai/player/player.h
@@ -286,8 +287,15 @@ declared	cFielderCommand::GetUnk24	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk4C	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
+declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
+declared	cMovementRequest::GetUnk38	src/common/animation/movementgoal.h
+declared	cMovementRequest::PassUnk34	src/common/animation/movementgoal.h
+declared	cMovementRequest::PassUnk38	src/common/animation/movementgoal.h
+declared	cMovementRequest::PassUnk40	src/common/animation/movementgoal.h
+declared	cMovementRequest::PassUnk7C	src/common/animation/movementgoal.h
+declared	cMovementRequest::PassUseUnk7C	src/common/animation/movementgoal.h
 declared	cMovementRequest::RaiseUnk0C	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
