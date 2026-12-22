@@ -50,6 +50,7 @@
 #include "eagl/state.h"
 #include "eagl/tevstage.h"
 #include "eagl/viewport.h"
+#include "unk/animclientregistry.h"
 #include "unk/native_render_model.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/geomlib/geom.h"
@@ -5314,9 +5315,6 @@ void cPlayer::Unk8024C0D0()
     mBattingRatings.RefreshRatings();
 }
 
-// Asks for the players' textures to be built again.
-extern "C" void fn_803296AC();
-
 // The look of a player who is nobody on the roster: a head that is nobody's and no name, number or
 // hair. The textures built for the player are then out of date.
 void cPlayer::SetGenericAppearance()
@@ -5332,7 +5330,7 @@ void cPlayer::SetGenericAppearance()
     mAppearance.mHairColour = 0;
     mAppearance.mFacialHair = 0;
     mShownAppearance = mAppearance;
-    fn_803296AC();
+    MarkAnimModelsChanged();
 }
 
 // Copies one of the names of a team's manager into output.

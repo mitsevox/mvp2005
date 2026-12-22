@@ -11,7 +11,7 @@
 #include "gamelib/corelib/geometry.h"
 
 extern "C" {
-int fn_8033E958(const char* format, ...);
+int ReportDebugMessage(const char* format, ...);
 }
 
 extern unsigned int lbl_806242B0;
@@ -666,7 +666,7 @@ int cPlayerAction::Update()
     if (!player)
         return 0;
     if (!player->mNodes618[0]->mKindId) {
-        fn_8033E958("Executing a goal on a player without a current state!\n");
+        ReportDebugMessage("Executing a goal on a player without a current state!\n");
         player->mNodes618[0]->StartState(0.0f, 0xEA68D008, 0);
     }
     if (IsFinished(player, 0))

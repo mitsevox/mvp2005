@@ -72,13 +72,24 @@ struct TimelineChunk
             : 0;
     }
 
+    TimelineChunk* Next()
+    {
+        return mNextOffset
+            ? reinterpret_cast<TimelineChunk*>(reinterpret_cast<unsigned char*>(this) + mNextOffset)
+            : 0;
+    }
+
+    // Makes this the final header.
+    void Terminate()
+    {
+        mNextOffset = 0;
+        mTag = 0;
+    }
+
     static int GetChainSize(const TimelineChunk* first);
     unsigned char* GetData();
     void SetSizeAndTerminate(int size);
 };
-
-// Starts the packed sample in the client pool scratch buffer.
-TimelineChunk* BeginTimelineSample();
 
 // In progress. The allocator and reset establish the arrays and counters; the native vtable has one destructor.
 class cTimelineSampleBuffer
@@ -119,6 +130,7 @@ public:
     void Reset();
     void ResetForNewScene();
     void ResetAfterBufferSwitch();
+    TimelineChunk* BeginSample();
     void CaptureSample(const TimelineChunk* sample, int frame, float time);
     int GetFirstFrame(int includeSecondary) const;
     int GetLastFrame(int includeSecondary) const;

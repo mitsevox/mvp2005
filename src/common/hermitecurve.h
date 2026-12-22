@@ -1,5 +1,5 @@
 // hermitecurve.h: a curve in space through up to four points, given with the direction it has at each.
-// Players run along one. Its code is in src/unk/unk_80328234.cpp; names are ours (evidence.tsv).
+// Players run along one. Its code is in src/unk/curves.cpp; names are ours (evidence.tsv).
 #ifndef HERMITECURVE_H
 #define HERMITECURVE_H
 

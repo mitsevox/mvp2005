@@ -7,6 +7,7 @@
 #define PRESENTATIONVIEW_H
 
 #include "eagl/viewport.h"
+#include "unk/animclientregistry.h"
 
 class cAnimClient;
 class cCameraView;
@@ -14,8 +15,6 @@ class cPresentationCamera;
 class cTPScene;
 class cScriptPlayback;
 class cViewport;
-
-extern "C" void fn_803296AC();
 
 // What the renderer asks of a layer.
 class cPresentationViewBase {
@@ -91,7 +90,7 @@ public:
     void SetReplay(int replay)
     {
         if (mReplay != replay)
-            fn_803296AC();
+            MarkAnimModelsChanged();
         mReplay = replay;
     }
 
