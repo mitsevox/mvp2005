@@ -11,6 +11,7 @@ class	FnDeltaF3	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	Unk4	src/common/ai/pitcher/pitcheraiprivate.h
+class	Unk80357A5C	src/gc/exception/gameloop.h
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h
 class	cActionGoal13	src/common/animation/movementgoal.h
@@ -41,7 +42,6 @@ class	cPlayerTuningUnkCCF0	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
 class	cRecordA0CSub0C	src/common/ai/player/player.h
-class	cSceneListUnk	src/common/ai/batter/batteraicpu.cpp
 class	cSceneUnk54C	src/common/ai/scenes/scenebase.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8UnkC	src/common/ai/scenes/scene.h
@@ -57,6 +57,7 @@ declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk08	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk18	src/common/geomlib/geom.h
+declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	cActionGoal16::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
 declared	cAnimAsset::AssetSlot11	src/common/animation/chooser.h
@@ -77,7 +78,6 @@ declared	cAnimClient::ClientSlot4	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot5	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot6	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot7	src/common/animation/animactor.h
-declared	cAnimClientPool::GetUnk20	src/common/animation/animclientpool.h
 declared	cAnimation::AnimationSlot26	src/gamelib/animlib/animgraph.h
 declared	cBatterAIUnk8::SetUnk24	src/common/ai/batter/batterai.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
@@ -354,6 +354,7 @@ symbol	Speech_Unk4006__Fi	0x8001B7F4
 symbol	Speech_Unk4007__Fii	0x8001B848
 symbol	Speech_Unk4008__Fi	0x8001B8A4
 symbol	Speech_UnkA002__Fi	0x8001B8F8
+symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
 symbol	ResetUnk000__13cFEScreenData	0x800C1FA0
 symbol	SetUnk000__13cFEScreenDataiii	0x800C1FC8
 symbol	GetUnk000__13cFEScreenDataPiN21	0x800C1FD8
@@ -374,6 +375,9 @@ symbol	ResetUnk020__13cFEScreenData	0x800C2100
 symbol	SetUnk59C__13cFEScreenDataPCii	0x800C218C
 symbol	SetUnk644ToCurrent__13cFEScreenData	0x800C2210
 symbol	GetUnk644__C13cFEScreenData	0x800C2248
+symbol	Slot8__13cBeastGlobals	0x8014827C
+symbol	Unk80149F6C__9cGameLoop	0x80149F6C
+symbol	Slot1__9cGameLoop	0x80150DA4
 symbol	Slot8__7cScript	0x801519A4
 symbol	Slot8__13cBlendCameras	0x80151FA0
 symbol	Slot8__11cDebugPrint	0x801523A4
@@ -763,8 +767,12 @@ symbol	Slot9__16cPadInputManagerii	0x802D890C
 symbol	Slot4__16cPadInputManager	0x802DE340
 symbol	Unk80303BC4__FPCcffe	0x80303BC4
 symbol	Unk80303CA0__FPCcfffe	0x80303CA0
+symbol	Unk30__t13cPickListBase1ZUi	0x80353ECC
+symbol	Unk38__t13cPickListBase1ZUi	0x80353F24
 symbol	Unk30__t13cPickListBase1Zi	0x80354D14
 symbol	Unk38__t13cPickListBase1Zi	0x80354D6C
+symbol	Unk30__t13cPickListBase1ZUc	0x80355050
+symbol	Unk38__t13cPickListBase1ZUc	0x803550A8
 symbol	OnSetUnk40__10cBallState	0x8035AD80
 symbol	OnSetUnk4C__10cBallState	0x8035AD84
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318
@@ -805,6 +813,7 @@ symbol	Unk248__10cFEFSplashi	0x8049AE10
 symbol	Unk238__11cFEFSplashB	0x8049B138
 symbol	Unk240__11cFEFSplashB	0x8049B13C
 symbol	Unk248__11cFEFSplashBi	0x8049B280
+symbol	gBigSizeUnk3	0x8061B944
 unit	unk/unk_800034A0.cpp	0x800034A0
 unit	unk/unk_800042B0.cpp	0x800042B0
 unit	unk/unk_800057D8.cpp	0x800057D8

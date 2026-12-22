@@ -557,7 +557,7 @@ bool cPitcherAIUnk440::ShouldPitchAround()
     if (onDeck && batter && game && onDeck->mInt460 != 0
         && game->mRoster->GetStrikes() < *lbl_8061B9C4 - 1
         && game->mRoster->GetOuts() > 0 && game->mRoster->GetInning() > 5
-        && abs(game->mRoster->GetTeam(0)->GetScore() - game->mRoster->GetTeam(1)->GetScore()) <= 3) {
+        && abs(game->mRoster->GetTeam(0)->GetRuns() - game->mRoster->GetTeam(1)->GetRuns()) <= 3) {
         bool first = scene->GetPlayer(kSlotRunnerFirst) != 0;
         bool second = scene->GetPlayer(kSlotRunnerSecond) != 0;
         bool third = scene->GetPlayer(kSlotRunnerThird) != 0;
@@ -847,8 +847,8 @@ bool cPitcherAIUnk440::IsWalkSituation()
     bool first = scene->GetPlayer(kSlotRunnerFirst) != 0;
     bool second = scene->GetPlayer(kSlotRunnerSecond) != 0;
     bool third = scene->GetPlayer(kSlotRunnerThird) != 0;
-    int runs = game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetScore();
-    int opponentRuns = game->mRoster->GetTeam(game->mRoster->GetBattingSide())->GetScore();
+    int runs = game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetRuns();
+    int opponentRuns = game->mRoster->GetTeam(game->mRoster->GetBattingSide())->GetRuns();
     int lead = runs - opponentRuns;
     bool tied = runs == opponentRuns;
     cPlayer* player = mScene->GetCurrentBatter();
@@ -918,8 +918,8 @@ bool cPitcherAIUnk440::ShouldPitchOut()
     int lastInning = game->mGameOptions->mInningLimit - 1;
     int inningsLeft = lastInning - game->mRoster->GetInning();
     if (inningsLeft <= 5
-        && abs(game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetScore()
-               - game->mRoster->GetTeam(game->mRoster->GetBattingSide())->GetScore()) <= 3) {
+        && abs(game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetRuns()
+               - game->mRoster->GetTeam(game->mRoster->GetBattingSide())->GetRuns()) <= 3) {
         cPlayer* runner = mScene->mPlayers[kSlotRunnerFirst];
         if (runner && runner->mFloat4C > 0.7f) {
             bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
