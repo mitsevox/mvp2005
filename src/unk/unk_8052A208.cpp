@@ -13154,7 +13154,7 @@ int cOwnerPromotions::GetFanInterest(int game)
 }
 
 // Tells whether something is given away at a game.
-int cOwnerPromotions::HasPromotion(int game)
+bool cOwnerPromotions::HasPromotion(int game)
 {
     int day = lbl_8061930C->GetGameDay(game, kTeamLevelMajor);
     for (int i = 0; i <= mLastPromotion; ++i) {

@@ -80,6 +80,7 @@ public:
 
     int GetState() const { return mState; }
     void SetEndCallback(cFESimEndCallback callback) { mEndCallback = callback; }
+    void SetStopCallback(cFESimStopCallback callback) { mStopCallback = callback; }
 
 protected:
     void Start(int withDates, int value2, int title, int value4);

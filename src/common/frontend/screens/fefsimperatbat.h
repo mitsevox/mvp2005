@@ -5,6 +5,9 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEPlayerInfoBar;
+class cFEVScroll;
+
 // Simulates a game of the franchise one at bat after the other: the field, the batter against the
 // pitcher, and the orders the user gives. In progress.
 class cFEFsimperatbat : public cFEMenuScreen {
@@ -34,6 +37,7 @@ public:
     void CheerPlay();
     void Unk804983A8();
     void Unk80498580();
+    void Unk80492E94();
     static void OnPopupClosed(int choice, cFEMenuScreen* owner);
     static void OnMessageClosed(int choice, cFEMenuScreen* owner);
 
@@ -43,7 +47,13 @@ private:
     char mPad144[0x3c]; // Not read yet.
     int mUnk180;
     int mUnk184;
-    char mPad188[0x440]; // Not read yet.
+    char mPad188[0x10]; // Not read yet.
+    cFEPlayerInfoBar* mPlayerInfoBar; // 0x198
+    char mPad19C[0xac]; // Not read yet.
+    cFEVScroll* mPlayScroll; // 0x248
+    char mPad24C[0xe8]; // Not read yet.
+    int mInfoSide; // 0x334 the side of the bar that was in use last
+    char mPad338[0x290]; // Not read yet.
 };
 
 #endif

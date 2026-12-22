@@ -1,13 +1,6 @@
 #ifndef UNK_8043FDB8_H
 #define UNK_8043FDB8_H
 
-// One entry in the diagnostics sample buffer.
-struct DiagnosticSample {
-    unsigned int mKey;
-    float mValues[8];
-    int mTag;
-};
-
 // In progress. Two packed byte ranges cache values that callers copy from database rows.
 class NativeByteRow {
 public:

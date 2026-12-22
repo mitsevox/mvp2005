@@ -20,6 +20,14 @@ struct PackedCalendarDate {
         year = 0;
         day = 1;
     }
+
+    // No day at all.
+    void Clear()
+    {
+        month = 0;
+        day = 0;
+        year = 0;
+    }
 };
 
 // The trade deadline: July 31, 2005.
@@ -29,5 +37,8 @@ extern "C" int HoursAndMinutesToMinutes(HoursAndMinutes time);
 extern "C" PackedCalendarDate fn_80329FA0(int ordinalDay);
 // The number of the day in the season; the reverse of fn_80329FA0.
 extern "C" int fn_80329E74(PackedCalendarDate date);
+// The months count from 0 for January, the weekdays from 0 for Sunday.
+extern "C" int GregorianWeekday(int month, int day, unsigned short year);
+extern "C" int fn_8032A2CC(int month, unsigned short year); // the days in a month
 
 #endif

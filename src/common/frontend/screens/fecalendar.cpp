@@ -1,0 +1,585 @@
+#include "common/frontend/screens/fecalendar.h"
+
+#include "common/database/databasetablemanager.h"
+#include "common/database/season.h"
+#include "common/database/seasoncalendar.h"
+#include "common/database/teamrecords.h"
+#include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fepopup.h"
+#include "common/frontend/fesettings.h"
+#include "common/frontend/fespingroup.h"
+#include "common/frontend/festamps.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/screens/fecalendarcell.h"
+#include "common/frontend/screens/feftopbar.h"
+#include "unk/calendar.h"
+
+#include <stdio.h>
+#include <string.h>
+
+const int kMaxMonthGames = 62;
+
+// Starts with no elements and no season.
+cFECalendar::cFECalendar(const char* name, bool visible, bool enabled, int x, int y, int width,
+                         int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer),
+      mMonths(0), mCells(0), mHighlights(0),
+      mPopup(0), mMonth(3), mTeam(0), mYear(-1), mGameCount(0), mLastWeek(0), mLastWeekday(0),
+      mPlayoffRound(-1) {
+    SetUnk8061AC54(1);
+}
+
+// Takes the elements of the calendar and gives each square its own.
+void cFECalendar::Init() {
+    cFEMenuScreen::Init();
+    cFEScreen* calendar = cFEManager::Get()->GetScreen("CALENDAR");
+    mMonths = calendar->Get("TOPBAR", true)->AsGroup()->Get("SGMONTHS", true)->AsSpinGroup();
+    mCells = calendar->Get("CALENDAR", true)->AsGroup()->Get("CELL", true)->AsGridGroup();
+    mHighlights = calendar->Get("CELLHIGHLIGHTS", true)->AsGridGroup();
+    mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    if (cSeason::Get()->IsSpringTraining())
+        cFESettings::Get()->mData.SetUnk600(0);
+    for (int week = 0; week < NUM_WEEKS; ++week) {
+        for (int weekday = 0; weekday < NUM_WEEKDAYS; ++weekday) {
+            GetCell(week, weekday)
+                ->SetElements(
+                    mCells->GetCell(week, weekday),
+                    mHighlights->GetCell(week, weekday)->Get("SELECTED", true)->AsButton());
+        }
+    }
+    mCells->SetSoundEnabled(false);
+    mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+    mPlayoffRound = GetPlayoffRound(lbl_8061930C->GetTeamLevel(mTeam));
+    SetSimulated(false);
+}
+
+// Spring training has no minor leagues, so the top bar stays on the majors.
+void cFECalendar::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    if (cSeason::Get()->IsSpringTraining())
+        ((cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR"))->LockLeague(true);
+}
+
+// The selection is in the days of the month and not in the list of months.
+void cFECalendar::SetEnabled(bool enabled) {
+    cFEMenuScreen::SetEnabled(enabled);
+    if (enabled) {
+        mHighlights->SetHighlighted(true);
+        mMonths->SetHighlighted(false);
+    } else {
+        SetHighlighted(false);
+    }
+}
+
+// Another team was picked in the top bar: shows its games.
+void cFECalendar::Unk230(int league, int team) {
+    mTeam = team;
+    OnTeamChanged(team);
+    RefreshMonth();
+}
+
+// Fills the list of months: from that of the first game to that of the last one, whatever the
+// level. The first and the last days of the season can be left over from the month before.
+void cFECalendar::SetUpMonths() {
+    cDatabaseTableManager* database = lbl_8061930C;
+    int teamLevel = database->GetTeamLevel(mTeam);
+    mGameCount = lbl_8061930C->CountGames(teamLevel);
+    cFETextList* months = mMonths->Get("MONTH", true)->AsTextList();
+
+    char year[5];
+    int firstDay = database->GetGameDay(0, 0);
+    for (int level = 0; level < kTeamLevelCount; ++level) {
+        if (database->CountGames(level)) {
+            int day = database->GetGameDay(0, level);
+            if (day < firstDay)
+                firstDay = day;
+        }
+    }
+    PackedCalendarDate first = fn_80329FA0(firstDay);
+
+    int lastDay = 0;
+    for (int i = 0; i < kTeamLevelCount; ++i) {
+        int count = database->CountGames(i);
+        if (count > 0) {
+            int day = database->GetGameDay(count - 1, i);
+            if (day > lastDay)
+                lastDay = day;
+        }
+    }
+    PackedCalendarDate last = fn_80329FA0(lastDay);
+    int lastMonth = last.month - 1;
+
+    mYear = last.year;
+    sprintf(year, "%d", mYear);
+    mMonths->Get("YEAR", true)->AsText()->SetText(year);
+
+    mFirstMonth = first.month - 1;
+    int leftOver = GetFirstDayLeftOver(first.month);
+    if (leftOver && first.day >= leftOver)
+        ++mFirstMonth;
+    mMonth = mFirstMonth;
+
+    int weekday = GregorianWeekday(lastMonth, 1, mYear);
+    if (fn_8032A2CC(lastMonth, mYear) == 30 && weekday > 5) {
+        if (last.day > NUM_CELLS - weekday)
+            ++lastMonth;
+    } else if (fn_8032A2CC(lastMonth, mYear) == 31 && weekday > 4) {
+        if (last.day > NUM_CELLS - weekday)
+            ++lastMonth;
+    }
+
+    int count = months->GetCount();
+    for (int i = 0; i < count; ++i)
+        months->Remove(0);
+    int textId = 0;
+    for (int month = mFirstMonth; month <= lastMonth; ++month) {
+        switch (month) {
+        case 2:
+            textId = 6762;
+            break;
+        case 3:
+            textId = 6763;
+            break;
+        case 4:
+            textId = 6764;
+            break;
+        case 5:
+            textId = 6765;
+            break;
+        case 6:
+            textId = 6766;
+            break;
+        case 7:
+            textId = 6767;
+            break;
+        case 8:
+            textId = 6768;
+            break;
+        case 9:
+            textId = 6769;
+            break;
+        case 10:
+            textId = 6770;
+            break;
+        }
+        months->Add(textId, 0);
+    }
+    if (months->GetCount() == 1)
+        mMonths->SetArrowsVisible(false);
+    else
+        mMonths->SetArrowsVisible(true);
+
+    for (int week = 0; week < NUM_WEEKS; ++week) {
+        for (int column = 0; column < NUM_WEEKDAYS; ++column)
+            GetCell(week, column)->Clear();
+    }
+}
+
+// Shows the month and the day that the screen was left with, or today.
+void cFECalendar::Unk270() {
+    mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+    SetUpMonths();
+    bool setToDefaults = cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS;
+    if (setToDefaults == true) {
+        ShowTeam();
+    } else {
+        int index = 0;
+        int monthIndex = 0;
+        int month = 0;
+        cFESettings::Get()->mData.GetUnk000(&month, &index, &monthIndex);
+        mMonth = month;
+        int week = GetWeek(index);
+        int weekday = GetWeekday(index);
+        mCells->SetSelection(week, weekday);
+        mHighlights->SetSelection(week, weekday);
+        mMonths->SetIndex(monthIndex);
+        OnTeamChanged(mTeam);
+        RefreshMonth();
+    }
+}
+
+// Shows the team on the current day.
+void cFECalendar::ShowTeam() {
+    OnTeamChanged(mTeam);
+    ShowToday();
+}
+
+// Shows the month of the current day and selects the day.
+void cFECalendar::ShowToday() {
+    ShowDay(cSeason::Get()->GetCurrentDay());
+}
+
+// Shows the month of a day of the season and selects the day.
+void cFECalendar::ShowDay(int day) {
+    PackedCalendarDate date = fn_80329FA0(day);
+    int monthIndex = GetMonthIndex(date.month - 1, date.day);
+    if (monthIndex < mMonths->Get("MONTH", true)->AsTextList()->GetCount()) {
+        mMonths->SetIndex(monthIndex);
+        mMonth = date.month - 1;
+        int leftOver = GetFirstDayLeftOver(date.month);
+        int index;
+        if (leftOver > 0 && leftOver <= date.day)
+            index = date.day - leftOver;
+        else
+            index = date.day - 1 + GregorianWeekday(date.month - 1, 1, date.year);
+        mCells->SetSelection(GetWeek(index), GetWeekday(index));
+        mHighlights->SetSelection(GetWeek(index), GetWeekday(index));
+        RefreshMonth();
+    }
+}
+
+// The week that a square is in.
+int cFECalendar::GetWeek(int index) {
+    return index / NUM_WEEKDAYS;
+}
+
+// The day of the week that a square stands for.
+int cFECalendar::GetWeekday(int index) {
+    return index % NUM_WEEKDAYS;
+}
+
+// Fills the squares for the month that shows. Days left over from the month before come first.
+void cFECalendar::RefreshMonth() {
+    SetDoubleheaderTurns(false);
+    for (int week = 0; week < NUM_WEEKS; ++week) {
+        for (int weekday = 0; weekday < NUM_WEEKDAYS; ++weekday)
+            GetCell(week, weekday)->Clear();
+    }
+    GetCell(0, 0)->SetTeam(mTeam);
+
+    int leftOver = GetFirstDayLeftOver(mMonth);
+    if (leftOver == 0)
+        FillMonth(0);
+    else
+        FillMonth(FillLastDays(mMonth - 1, leftOver, 0));
+
+    for (int week = 0; week < NUM_WEEKS; ++week) {
+        for (int weekday = 0; weekday < NUM_WEEKDAYS; ++weekday)
+            GetCell(week, weekday)->OnDeselected();
+    }
+    UpdateSelection(true);
+}
+
+// Fills the squares from the first of the month on. index is the square it is in when days of the
+// month before come first, and 0 when the weekday of the first decides it.
+void cFECalendar::FillMonth(int index) {
+    int games[kMaxMonthGames];
+    PackedCalendarDate date;
+    int first;
+    int second;
+    cFECalendarCell* cell = 0;
+    int count = cSeason::Get()->mCalendar->ListMonthGames(mTeam, games, kMaxMonthGames, mMonth);
+    int level = lbl_8061930C->GetTeamLevel(mTeam);
+    date.Clear();
+    date.year = mYear;
+    date.month = mMonth + 1;
+    if (index == 0) {
+        index = GregorianWeekday(mMonth, 1, mYear);
+        for (int i = 0; i < index; ++i) {
+            date.day = 0;
+            cell = GetCell(i);
+            cell->SetDay(CALENDAR_DAY_NONE, date, kNoGame, kNoGame);
+        }
+    }
+
+    first = kNoGame;
+    second = kNoGame;
+    int days = fn_8032A2CC(mMonth, mYear);
+    for (int day = 1; day <= days; ++index, ++day) {
+        if (index < NUM_CELLS)
+            cell = GetCell(index);
+        else
+            break;
+        bool hasGame = FindGames(games, count, day, &first, &second, level);
+        date.day = day;
+        if (!hasGame)
+            cell->SetDay(CALENDAR_DAY_OFF, date, kNoGame, kNoGame);
+        else
+            cell->SetDay(CALENDAR_DAY_UNKNOWN, date, first, second);
+    }
+
+    for (int i = index; i < NUM_CELLS; ++i) {
+        date.day = 0;
+        cell = GetCell(i);
+        cell->SetDay(CALENDAR_DAY_NONE, date, kNoGame, kNoGame);
+    }
+    OnMonthShown();
+}
+
+// Fills squares, from index on, with the days that are left over from a month. Returns the square
+// after them.
+int cFECalendar::FillLastDays(int month, int day, int index) {
+    int games[kMaxMonthGames];
+    PackedCalendarDate date;
+    int first;
+    int second;
+    cFECalendarCell* cell = 0;
+    int days = fn_8032A2CC(month, mYear);
+    int count = cSeason::Get()->mCalendar->ListMonthGames(mTeam, games, kMaxMonthGames, month);
+    int level = lbl_8061930C->GetTeamLevel(mTeam);
+    first = kNoGame;
+    second = kNoGame;
+    date.Clear();
+    date.month = month + 1;
+    date.year = mYear;
+    for (int i = day; i <= days; ++i) {
+        cell = GetCell(index);
+        date.day = i;
+        if (!FindGames(games, count, i, &first, &second, level))
+            cell->SetDay(CALENDAR_DAY_OFF, date, kNoGame, kNoGame);
+        else
+            cell->SetDay(CALENDAR_DAY_UNKNOWN, date, first, second);
+        ++index;
+    }
+    return index;
+}
+
+// Looks up the games of a day of the month: one, or two when the team plays a doubleheader.
+// Returns whether there is any.
+bool cFECalendar::FindGames(const int* games, int count, int day, int* first, int* second,
+                            int level) {
+    *first = kNoGame;
+    *second = kNoGame;
+    PackedCalendarDate date;
+    cDatabaseTableManager* database = lbl_8061930C;
+    date.Clear();
+    for (int i = 0; i < count; ++i) {
+        date = fn_80329FA0(database->GetGameDay(games[i], level));
+        if (day == date.day) {
+            if (*first != kNoGame) {
+                *second = games[i];
+                SetDoubleheaderTurns(true);
+                break;
+            }
+            *first = games[i];
+        }
+    }
+    bool hasGame = false;
+    if (*first != kNoGame)
+        hasGame = true;
+    return hasGame;
+}
+
+// The month at a place in the list of months.
+int cFECalendar::GetMonthAt(int index) {
+    return mFirstMonth + index;
+}
+
+// The place in the list of months where a day shows: one month on when it is left over.
+int cFECalendar::GetMonthIndex(int month, int day) {
+    int index;
+    if (month < mFirstMonth) {
+        index = 0;
+    } else {
+        int leftOver = GetFirstDayLeftOver(month + 1);
+        if (leftOver && day >= leftOver) {
+            int first = mFirstMonth - 1;
+            index = month - first;
+        } else {
+            index = month - mFirstMonth;
+        }
+    }
+    return index;
+}
+
+// The first day of the month before that did not fit in its five weeks, or 0 when all of them did.
+int cFECalendar::GetFirstDayLeftOver(int month) {
+    int weekday = GregorianWeekday(month - 1, 1, mYear);
+    if (fn_8032A2CC(month - 1, mYear) == 30 && weekday > 5)
+        return NUM_CELLS + 1 - weekday;
+    if (fn_8032A2CC(month - 1, mYear) == 31 && weekday > 4)
+        return NUM_CELLS + 1 - weekday;
+    return 0;
+}
+
+// Whether the squares have to be drawn again: a doubleheader goes on to its next part, or days were
+// simulated.
+bool cFECalendar::MustUpdate() {
+    if ((UpdateDoubleheaderPhase() && !sSimulated) || sSimulated == 1)
+        return true;
+    return false;
+}
+
+// Follows the list of months, the doubleheaders and what a simulation changes.
+void cFECalendar::Unk240() {
+    if (!IsEnabled())
+        return;
+    bool changed = false;
+    int index = mMonths->Get("MONTH", true)->AsTextList()->GetIndex();
+    int level = lbl_8061930C->GetTeamLevel(mTeam);
+    int month = GetMonthAt(index);
+    int round = GetPlayoffRound(level);
+    if (month != mMonth) {
+        mMonth = month;
+        changed = true;
+    }
+    if (changed) {
+        RefreshMonth();
+    } else if (MustUpdate()) {
+        sSimulated = 0;
+        if (round == -1) {
+            int gameCount = lbl_8061930C->CountGames(level);
+            if (gameCount > mGameCount) {
+                cFESettings::Get()->mStampFlags = FE_STAMP_FLAG_SET_TO_DEFAULTS;
+                SetUpMonths();
+                ShowToday();
+            } else {
+                for (int week = 0; week < NUM_WEEKS; ++week) {
+                    for (int weekday = 0; weekday < NUM_WEEKDAYS; ++weekday)
+                        GetCell(week, weekday)->Update();
+                }
+                OnMonthShown();
+            }
+        } else if (mPlayoffRound < 0) {
+            mPlayoffRound = 0;
+            cFESettings::Get()->mStampFlags = FE_STAMP_FLAG_SET_TO_DEFAULTS;
+            Unk270();
+        } else {
+            cFESettings::Get()->mStampFlags = 0;
+            int gameCount = lbl_8061930C->CountGames(level);
+            PackedCalendarDate last =
+                fn_80329FA0(lbl_8061930C->GetGameDay(gameCount - 1, level));
+            int lastIndex = mMonths->Get("MONTH", true)->AsTextList()->GetCount() - 1;
+            if (last.month - 1 > GetMonthAt(lastIndex))
+                SetUpMonths();
+            RefreshMonth();
+        }
+    }
+    UpdateSelection(false);
+}
+
+// Keeps the month and the day for when the screen comes back.
+void cFECalendar::OnExited() {
+    int index = mCells->GetRow() * NUM_WEEKDAYS + mCells->GetColumn();
+    cFESettings::Get()->mData.SetUnk000(mMonth, index,
+                                        mMonths->Get("MONTH", true)->AsTextList()->GetIndex());
+}
+
+// The accept button on the frame of a square picks the day.
+bool cFECalendar::Unk248(cFEElement* element) {
+    if (element->mType == FEELEMENT_BUTTON && strcmp(element->mName, "SELECTED") == 0) {
+        OnNavBar(-1, 0);
+        return true;
+    }
+    return false;
+}
+
+// Keeps the selected square, to see whether the selection moves.
+void cFECalendar::Unk238() {
+    mLastWeek = mHighlights->GetRow();
+    mLastWeekday = mHighlights->GetColumn();
+}
+
+// Tells the squares when the selection moved, or always.
+void cFECalendar::UpdateSelection(bool always) {
+    int week = mHighlights->GetRow();
+    int weekday = mHighlights->GetColumn();
+    if (mLastWeek != week || mLastWeekday != weekday || always) {
+        GetCell(mLastWeek, mLastWeekday)->OnDeselected();
+        GetCell(week, weekday)->OnSelected();
+    }
+}
+
+// The square that is selected.
+cFECalendarCell* cFECalendar::GetSelectedCell() {
+    return GetCell(mCells->GetRow(), mCells->GetColumn());
+}
+
+// Goes back, or picks the selected day.
+void cFECalendar::OnNavBar(int command, int pad) {
+    switch (command) {
+    case -2: {
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name, this);
+        break;
+    }
+    case -1: {
+        cFECalendarCell* cell = GetCell(mHighlights->GetRow(), mHighlights->GetColumn());
+        mCells->SetSelection(mHighlights->GetRow(), mHighlights->GetColumn());
+        OnDayPicked(cell);
+        break;
+    }
+    }
+}
+
+// The directions move the selection of the squares and of their frames together.
+bool cFECalendar::OnUpReleased(int pad) {
+    mCells->OnUpReleased();
+    mHighlights->OnUpReleased();
+    return true;
+}
+
+// Moves up a week.
+bool cFECalendar::OnUp(int pad) {
+    mCells->OnUp();
+    mHighlights->OnUp();
+    return true;
+}
+
+// Down was let go.
+bool cFECalendar::OnDownReleased(int pad) {
+    mCells->OnDownReleased();
+    mHighlights->OnDownReleased();
+    return true;
+}
+
+// Moves down a week.
+bool cFECalendar::OnDown(int pad) {
+    mCells->OnDown();
+    mHighlights->OnDown();
+    return true;
+}
+
+// Left was let go.
+bool cFECalendar::OnLeftReleased(int pad) {
+    mCells->OnLeftReleased();
+    mHighlights->OnLeftReleased();
+    return true;
+}
+
+// Moves back a day.
+bool cFECalendar::OnLeft(int pad) {
+    mCells->OnLeft();
+    mHighlights->OnLeft();
+    return true;
+}
+
+// Right was let go.
+bool cFECalendar::OnRightReleased(int pad) {
+    mCells->OnRightReleased();
+    mHighlights->OnRightReleased();
+    return true;
+}
+
+// Moves on a day.
+bool cFECalendar::OnRight(int pad) {
+    mCells->OnRight();
+    mHighlights->OnRight();
+    return true;
+}
+
+// The button for the month before was let go.
+bool cFECalendar::OnPreviousReleased(int pad) {
+    mMonths->OnPreviousReleased();
+    return true;
+}
+
+// Shows the month before.
+bool cFECalendar::OnPrevious(int pad) {
+    mMonths->OnPrevious(true);
+    return true;
+}
+
+// The button for the next month was let go.
+bool cFECalendar::OnNextReleased(int pad) {
+    mMonths->OnNextReleased();
+    return true;
+}
+
+// Shows the next month.
+bool cFECalendar::OnNext(int pad) {
+    mMonths->OnNext(true);
+    return true;
+}

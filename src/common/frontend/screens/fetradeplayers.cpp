@@ -2,8 +2,11 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fespingroup.h"
+#include "unk/audio.h"
 
 #include <string.h>
 
@@ -27,6 +30,21 @@ void cFETradePlayers::SetMode(int mode) {
     Unk805140D8();
 }
 
+// Keeps the selection in the column of the names. The details follow it to the new player when
+// they show one of the same side.
+void cFETradePlayers::Unk240() {
+    if (mSide->mRosterGrid->GetColumn() != 1)
+        mSide->mRosterGrid->SetColumn(1);
+    if (mSide == &mOpp) {
+        if (mPlayerInfoBar->GetPlayer1() && GetSelectedPlayer() != mPlayerInfoBar->GetPlayer1())
+            mPlayerInfoBar->SetPlayer1(GetSelectedPlayer());
+    } else if (mSide == &mUser) {
+        if (mPlayerInfoBar->GetPlayer2() && GetSelectedPlayer() != mPlayerInfoBar->GetPlayer2())
+            mPlayerInfoBar->SetPlayer2(GetSelectedPlayer());
+    }
+    UpdateNavBar();
+}
+
 // Shows both sides of the trade again.
 void cFETradePlayers::ShowBothTeams() {
     Unk80514DB0(&mUser);
@@ -43,6 +61,29 @@ bool cFETradePlayers::OnBack(int pad) {
         popup->Open();
     } else {
         cFEManager::Get()->GoToNextScreen(this);
+    }
+    return true;
+}
+
+// The player in the selected row of the side in use, or 0.
+unsigned int cFETradePlayers::GetSelectedPlayer() {
+    int row = mSide->mRosterGrid->GetRow();
+    return row < mSide->mPlayerCount ? mSide->mPlayers[row] : 0;
+}
+
+// Puts the selected player into the offer, or says why that is not possible.
+bool cFETradePlayers::OnAccept(int pad) {
+    if (HasInfoOfSide())
+        return false;
+    unsigned int player = GetSelectedPlayer();
+    if (player) {
+        if (mSide->mRosterGrid->IsCellEnabled(mSide->mRosterGrid->GetRow(),
+                                              mSide->mRosterGrid->GetColumn())) {
+            FrontendAudio::Get()->Play(163);
+            Unk80514E3C(mSide, player);
+        } else {
+            SayRowDisabled();
+        }
     }
     return true;
 }
@@ -165,9 +206,60 @@ void cFETradePlayers::OnTradeAnswer(int choice, cFETradePlayers* screen) {
         screen->Unk8051667C();
 }
 
-// Whether a player is picked on either side.
-bool cFETradePlayers::HasPicks() {
-    return Unk80516A3C() || Unk80516A84();
+// Whether the bar with the players' details shows one of the other team.
+bool cFETradePlayers::HasInfoOfOpponent() {
+    return mPlayerInfoBar->GetPlayer1() != 0;
+}
+
+// Whether it shows one of the user's team.
+bool cFETradePlayers::HasInfoOfUser() {
+    return mPlayerInfoBar->GetPlayer2() != 0;
+}
+
+// Whether it shows a player of the side in use.
+bool cFETradePlayers::HasInfoOfSide() {
+    if (mSide == &mOpp)
+        return HasInfoOfOpponent();
+    if (mSide == &mUser)
+        return HasInfoOfUser();
+    return false;
+}
+
+// Whether it shows any player.
+bool cFETradePlayers::HasPlayerInfo() {
+    return HasInfoOfOpponent() || HasInfoOfUser();
+}
+
+// Offers the buttons that fit: the details or their end, the trade once both sides have a pick, and
+// for the selected player to be picked or dropped, with room for three on each side.
+void cFETradePlayers::UpdateNavBar() {
+    mNavBar->AddBack();
+    mNavBar->Add(3, HasInfoOfSide() ? 14242 : 6703);
+    if (!HasPlayerInfo() && mUser.mPickCount > 0 && mOpp.mPickCount > 0)
+        mNavBar->Add(2, 6717);
+    else
+        mNavBar->Remove(2);
+    if (HasInfoOfSide()) {
+        mNavBar->Remove(0);
+    } else if (mSide->mRosterGrid->GetRow() < mSide->mPlayerCount) {
+        unsigned int player = mSide->mPlayers[mSide->mRosterGrid->GetRow()];
+        bool isPicked = false;
+        for (int i = 0; i < mSide->mPickCount; ++i) {
+            if (player == mSide->mPicks[i]) {
+                isPicked = true;
+                break;
+            }
+        }
+        if (isPicked)
+            mNavBar->Add(0, 6726);
+        else if (mSide->mPickCount < 3)
+            mNavBar->Add(0, 6725);
+        else
+            mNavBar->Remove(0);
+    } else {
+        mNavBar->Remove(0);
+        mNavBar->Remove(3);
+    }
 }
 
 // Goes back once the user has said yes to the question of the back button; else the layout decides.
@@ -181,4 +273,12 @@ void cFETradePlayers::GetNextScreen(char* name) {
 void cFETradePlayers::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);
     mSide->mRosterGrid->SetHighlighted(enabled);
+}
+
+// Says that the selected player cannot be traded, with a text for each side.
+void cFETradePlayers::SayRowDisabled() {
+    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    popup->Set(this, OnMessageClosed, 0, mSide == &mUser ? 19871 : 19872, 1, -1, 1, 9950, 0, 0, 0,
+               0, 0);
+    popup->Open();
 }

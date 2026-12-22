@@ -5,6 +5,8 @@
 
 #include "common/frontend/fepopup.h"
 
+typedef void (*cFESeasonLeaveCallback)();
+
 // Asks the user what to do when the season stops: a player is hurt or healthy again, another club
 // offers a trade, the rosters are not good enough. The methods named by their slot each deal with
 // one of the reasons. In progress.
@@ -18,7 +20,7 @@ public:
         mUnk2E4 = 0;
         mUnk2E8 = 1;
         mUnk2EC = 0;
-        mUnk2F0 = 0;
+        mLeaveCallback = 0;
         mLastDays[0] = 0;
         mLastDays[1] = 0;
         mLastDays[2] = 0;
@@ -53,6 +55,8 @@ public:
     virtual void Unk388(int stop);
     virtual void Unk390(int stop);
 
+    // Called when a part of the season is over, to go on to the screen that comes after it.
+    void SetLeaveCallback(cFESeasonLeaveCallback callback) { mLeaveCallback = callback; }
     // Leaves for the screen REVIEWTRADE with the trade that another club offers.
     void ReviewTrade();
     int Unk800E8C3C(bool unk);
@@ -64,7 +68,7 @@ protected:
     int mUnk2E4;
     int mUnk2E8;
     int mUnk2EC;
-    int mUnk2F0;
+    cFESeasonLeaveCallback mLeaveCallback; // 0x2F0
     int mLastDays[4]; // the last day of the season of each level
     int mUnk304;
     int mUnk308;

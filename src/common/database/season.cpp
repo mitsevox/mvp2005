@@ -134,9 +134,6 @@ int fn_805683AC(cSeasonSchedule* schedule, int game, int level);
 int fn_80568464(cSeasonSchedule* schedule, int game, int isAway, int level);
 int fn_80569128(cSeasonSchedule* schedule);
 
-// How many games a club is behind the first of its division.
-float fn_80574A04(cStandings* standings, int division, unsigned int team);
-
 int fn_805421B8(cAudioNames* names, const char* name);
 void fn_804EAEE0(cSeasonPoints* points);
 
@@ -163,8 +160,6 @@ void fn_8056350C(unsigned int organization);
 
 float fn_8056FFB0();
 int fn_8032A278(int time);
-int fn_8032A2CC(int month, int year);
-int GregorianWeekday(int month, int day, int year);
 }
 
 // Nothing is made before the season is played.

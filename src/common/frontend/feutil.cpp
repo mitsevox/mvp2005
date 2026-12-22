@@ -37,7 +37,6 @@
 #include <string.h>
 
 extern "C" {
-int GregorianWeekday(int month, int day, int year);
 int fn_8055ADD4(DatabaseTeamRatings* ratings, unsigned int team);
 int fn_8055AE1C(DatabaseTeamRatings* ratings, unsigned int team);
 int fn_8055AE68(DatabaseTeamRatings* ratings, unsigned int team);

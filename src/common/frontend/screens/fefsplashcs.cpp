@@ -5,6 +5,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
+#include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
 
 #include <string.h>
@@ -44,6 +45,13 @@ void cFEFSplashCs::OnEnter() {
     fn_80552054(team);
     fn_80551A80(team, 1);
     lbl_8061930C->GetOwnerFinances()->StartSeason();
+}
+
+// Starts the animation of the title again once it is over.
+void cFEFSplashCs::Update() {
+    cFEMenuScreen::Update();
+    if (mUnk134 && !mUnk134->mPlaying)
+        mUnk134->Start();
 }
 
 // Has nothing of its own to put away.

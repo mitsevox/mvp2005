@@ -788,7 +788,7 @@ extern "C" int IsGregorianLeapYear(unsigned short year)
 }
 
 // Returns the Gregorian weekday with Sunday at zero. The input month is zero-based.
-extern "C" int GregorianWeekday(int month, int day, int year)
+extern "C" int GregorianWeekday(int month, int day, unsigned short year)
 {
     int monthNumber = month + 1;
     int adjustment = (14 - monthNumber) / 12;

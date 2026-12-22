@@ -1,6 +1,7 @@
 #include "common/frontend/screens/feffreeagentsign.h"
 
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -51,7 +52,8 @@ void cFEFFreeAgentSign::AskEndSigning() {
 
 // Asks, with the AUTOCOMPLETE screen, to let the game sign the free agents.
 void cFEFFreeAgentSign::AskToFinish(cFEMenuScreen* screen) {
-    ((cFEAutoComplete*)cFEManager::Get()->GetScreen("AUTOCOMPLETE"))->Open(19, screen, OnFinished);
+    ((cFEAutoComplete*)cFEManager::Get()->GetScreen("AUTOCOMPLETE"))
+        ->Start(SEASON_STOP_FREE_AGENTS, screen, OnFinished);
 }
 
 // Leaves the free agents and clears the offers the clubs have made.

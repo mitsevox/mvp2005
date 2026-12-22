@@ -7,6 +7,7 @@
 
 class cFEGridGroup;
 class cFENavBar;
+class cFENotifiedSimProg;
 class cFEPopup;
 
 // All games of one day of the franchise, to play or simulate. In progress.
@@ -40,6 +41,8 @@ public:
     // Writes the day into the date and its shadow.
     void UpdateDate();
     void ClearGames();
+    void PrepareSimulation();
+    static void OnSimulationDone(int cancelled, int value);
 
 private:
     int mGames[18];
@@ -47,7 +50,7 @@ private:
     int mUnk180;
     int mUnk184;
     cFEGridGroup* mGameGrid;
-    cFEScreen* mSimProg;
+    cFENotifiedSimProg* mSimProg;
     cFEPopup* mPopup;
     cFENavBar* mNavBar;
     int mSchedule;

@@ -2,6 +2,7 @@
 
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 
@@ -38,6 +39,13 @@ void cFEFSplashB::OnEnter() {
         Get("OWNERMODE", true)->SetVisible(true);
     }
     mUnk134 = FindAnim("DYNASTYKA");
+}
+
+// Starts the animation of the title again once it is over.
+void cFEFSplashB::Update() {
+    cFEMenuScreen::Update();
+    if (mUnk134 && !mUnk134->mPlaying)
+        mUnk134->Start();
 }
 
 // Has nothing of its own to put away.

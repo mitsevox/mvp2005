@@ -7,17 +7,15 @@
 #include "common/database/databaserows.h"
 #include "common/database/picklist.h"
 #include "common/frontend/festamps.h"
+#include "unk/calendar.h"
 
 // The database's team codes.
 extern const char* sTeamNames[];
 
-// A day of the calendar.
-struct cFEDate {
-    cFEDate() : mMonth(0), mDay(0), mYear(0) {}
-
-    unsigned char mMonth;
-    unsigned char mDay;
-    unsigned short mYear;
+// A day of the calendar, none at first.
+struct cFEDate : public PackedCalendarDate {
+    cFEDate() { Clear(); }
+    cFEDate(const PackedCalendarDate& date) : PackedCalendarDate(date) {}
 };
 
 // The playoff series the game belongs to.
