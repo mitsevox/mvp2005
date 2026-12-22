@@ -6,6 +6,7 @@
 #include "common/animation/chooser.h"
 #include "common/database/ingamedata/backend.h"
 #include "gc/exception/gameloop.h"
+#include "unk/debugtext.h"
 
 #include <cmath>
 #include <string.h>
@@ -436,11 +437,11 @@ void cPitchLog::FindObviousPitch()
     if (scene->GetControllerSlot(scene->GetPitchingSide()) == -1)
         return;
     if (samePitch > 7) {
-        Unk80303CA0("Obvious pitch - type", 3.0f, 0.6f, 0.3f);
+        ShowDebugText(3.0f, 0.6f, 0.3f, "Obvious pitch - type");
         mObviousPitch = 1;
     }
     if (sameLocation > 7) {
-        Unk80303CA0("Obvious pitch - location", 3.0f, 0.6f, 0.34f);
+        ShowDebugText(3.0f, 0.6f, 0.34f, "Obvious pitch - location");
         mObviousPitch = 1;
     }
 }

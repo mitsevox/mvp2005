@@ -6,7 +6,7 @@ extern unsigned int lbl_806EEAF4;
 }
 
 // Reads the counter advanced by the periodic timer alarm.
-extern "C" unsigned int TIMER_getticks() {
+extern "C" int TIMER_getticks() {
     return lbl_806EEAE0;
 }
 

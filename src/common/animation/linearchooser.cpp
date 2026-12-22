@@ -5,6 +5,7 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/batter/batterai.h"
+#include "unk/debugtext.h"
 #include <stdlib.h>
 
 // In progress: cLinearChooser::sName ("cLinearChooser", 0x8061E670) belongs here; the object's
@@ -877,8 +878,8 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
             }
         }
         if (obvious && ball->Unk8018B648()) {
-            Unk80303CA0("OBVIOUS HOME RUN", 4.0f, 0.3f, 0.5f);
-            Unk80303CA0("  CELEBRATION   ", 4.0f, 0.3f, 0.55f);
+            ShowDebugText(4.0f, 0.3f, 0.5f, "OBVIOUS HOME RUN");
+            ShowDebugText(4.0f, 0.3f, 0.55f, "  CELEBRATION   ");
             value = 1.0f;
         }
         mState = 1;

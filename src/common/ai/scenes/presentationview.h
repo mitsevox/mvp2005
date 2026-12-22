@@ -15,8 +15,21 @@ extern "C" void fn_803296AC();
 
 namespace EAGL { class ViewPort; }
 
-class cPresentationView {
+// What the renderer needs of a layer. In progress: what the slots do is unknown.
+class cPresentationViewBase {
 public:
+    virtual void Slot1() = 0;
+    virtual void Slot2() = 0;
+    virtual void Slot3() = 0;
+};
+
+class cPresentationView : public cPresentationViewBase {
+public:
+    cPresentationView(cScene* scene, const char* viewport, int unk54, EAGL::ViewPort* viewPort);
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual ~cPresentationView();
     // Selects the part of the screen the layer draws to by the name of its viewport record.
     void SetViewport(const char* name);
     // Moves the layer's clock to the next frame, stopping at the last frame recorded when the
@@ -44,7 +57,6 @@ public:
     // Sets how far the clock moves each frame, in seconds.
     void SetRate(float rate) { mRate = rate; }
 
-    char mPad00[4];                // 0x00 the class's virtual table pointer
     int mVisible;                  // 0x04 whether the layer is drawn
     EAGL::ViewPort* mViewPort;     // 0x08 the renderer's viewport
     cCameraView* mCameraView;      // 0x0C where the layer is seen from
