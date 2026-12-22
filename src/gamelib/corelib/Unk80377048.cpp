@@ -276,7 +276,7 @@ int cHashTable::Search(unsigned int hash, int& index)
                 const Entry* entries = mEntries;
                 int count = 1;
                 int after = index + 1;
-                // port: The duplicate probes can read one entry past either bound.
+                // The duplicate probes can read one entry past either bound.
                 while ((int)hash == entries[after].mHash && after <= last) {
                     ++count;
                     ++after;

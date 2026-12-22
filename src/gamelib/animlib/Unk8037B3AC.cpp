@@ -1047,7 +1047,7 @@ void cPlayerNode618::SetActive(int active)
 void cPlayerNode618::SetPosing(int posing)
 {
     if (posing && !mPosing && !mUnk862) {
-        // The pose needs no preparation to start.
+        // Nothing is left here: the start of the posing needs no work.
     } else if (!mUnk862 && !posing && mPosing) {
         mPose->Begin(8);
         mPose->Finish(8);
@@ -1145,7 +1145,7 @@ void cPlayerNode618::SavePlaybacks(unsigned int** stream)
 {
     unsigned int* out = *stream;
     unsigned int** cursor = &out;
-    float angleScale = 10430.06f;
+    const float angleScale = 10430.06f;
     int count = mPlaybacks.mCount;
     if (count > cPlaybackList::kCapacity)
         count = cPlaybackList::kCapacity;
@@ -1165,8 +1165,8 @@ void cPlayerNode618::SavePlaybacks(unsigned int** stream)
             weight = 1.0f;
         int angles = 0;
         if (!mUnk862) {
-            short heading = (short)(AngleBetween(playback->mHeading, 0.0f) * 10430.06f);
-            short turned = (short)(AngleBetween(playback->mTurned, 0.0f) * 10430.06f);
+            short heading = (short)(AngleBetween(playback->mHeading, 0.0f) * angleScale);
+            short turned = (short)(AngleBetween(playback->mTurned, 0.0f) * angleScale);
             angles = (unsigned short)heading | (turned << 16);
         }
         WriteWord(cursor, playback->mAnimName);
@@ -1185,20 +1185,20 @@ void cPlayerNode618::LoadPlaybacks(unsigned int** stream, cPlaybackList* list)
     int count = list->mCount;
     if (count > cPlaybackList::kCapacity)
         count = cPlaybackList::kCapacity;
-    float fractionScale = 1.0f / 65535.0f;
-    float angleScale = 1.0f / 10430.06f;
+    const float fractionScale = 1.0f / 65535.0f;
+    const float angleScale = 1.0f / 10430.06f;
     cWarpPlayback* playback = list->mEntries;
     for (int i = 0; i < count; ++i, ++playback) {
         unsigned int animName = *(*stream)++;
         unsigned int info = *(*stream)++;
         unsigned int packed = *(*(unsigned short**)stream)++;
-        float fraction = packed * (1.0f / 65535.0f);
+        float fraction = packed * fractionScale;
         if (fraction < 0.0f)
             fraction = 0.0f;
         else if (fraction > 1.0f)
             fraction = 1.0f;
         packed = *(*(unsigned short**)stream)++;
-        float weight = packed * (1.0f / 65535.0f);
+        float weight = packed * fractionScale;
         if (weight < 0.0f)
             weight = 0.0f;
         else if (weight > 1.0f)
@@ -1216,8 +1216,8 @@ void cPlayerNode618::LoadPlaybacks(unsigned int** stream, cPlaybackList* list)
         playback->mFraction = fraction;
         playback->mWeight = weight;
         if (!mUnk862) {
-            playback->mHeading = heading * (1.0f / 10430.06f);
-            playback->mTurned = turned * (1.0f / 10430.06f);
+            playback->mHeading = heading * angleScale;
+            playback->mTurned = turned * angleScale;
         }
         playback->mStarted = 1;
         playback->mLastFraction = playback->mFraction;
