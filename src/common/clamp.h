@@ -13,6 +13,12 @@
 #define CLAMP(value, low, high) \
     ((value) > (high) ? (high) : (value) < (low) ? (low) : (value))
 
+// The smaller and the larger of two numbers.
+inline int Min(int a, int b) { return a > b ? b : a; }
+inline int Max(int a, int b) { return a < b ? b : a; }
+inline unsigned int Min(unsigned int a, unsigned int b) { return a > b ? b : a; }
+inline unsigned int Max(unsigned int a, unsigned int b) { return a >= b ? a : b; }
+
 template <class T>
 inline T Clamp(T value, T low, T high)
 {

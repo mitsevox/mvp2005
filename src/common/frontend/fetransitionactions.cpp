@@ -15,10 +15,6 @@
 
 #include <string.h>
 
-// Two steps of putting the default database in place.
-extern "C" void fn_8007295C(cDatabaseTableManager* manager);
-extern "C" void fn_800766B8(cDatabaseTableManager* manager, int);
-
 static const char* sActionEnabled = "1";
 static const char* sActionSeparator = ",";
 
@@ -137,7 +133,7 @@ void cFESetGameMode::Perform(const cFEExit&)
 {
     if (IsSet()) {
         int mode = mMode;
-        fn_8007FDD4(lbl_8061930C, mode);
+        lbl_8061930C->SetGameMode(mode);
         lbl_806192E0->mGames[0]->mSettings->SetGameMode(mode);
         lbl_806192E0->mGames[1]->mSettings->SetGameMode(mode);
         cFESettings::Get()->mData.SetToDefaults();
@@ -337,8 +333,8 @@ void cFEActionList::Perform(const cFEExit&)
     if (IsSet()) {
         if (mActions & (1 << 1)) {
             lbl_8061930C->ClearLinkAndCompactRows();
-            fn_8007295C(lbl_8061930C);
-            fn_800766B8(lbl_8061930C, 0);
+            lbl_8061930C->LoadRosters();
+            lbl_8061930C->LoadSchedule(kTeamLevelMajor);
         }
     }
 }

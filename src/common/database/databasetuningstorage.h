@@ -4,8 +4,18 @@
 #include "common/database/databaserows.h"
 
 // In progress. Stores seven words of values quantized to tenths.
+class DatabaseQuantizedValues;
+class DatabaseQuantizedValueBank;
+
+// What their constructors do (unk/unk_8052A208.cpp).
+extern "C" {
+void fn_8052A220(DatabaseQuantizedValues* values);
+void fn_8052ADDC(DatabaseQuantizedValueBank* bank);
+}
+
 class DatabaseQuantizedValues {
 public:
+    DatabaseQuantizedValues() { fn_8052A220(this); }
     virtual ~DatabaseQuantizedValues();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     int Quantize(float value, float origin);
@@ -18,10 +28,19 @@ private:
 // Transfers the native contiguous bank of quantized rows.
 class DatabaseQuantizedValueBank {
 public:
+    DatabaseQuantizedValueBank() { fn_8052ADDC(this); }
     void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    DatabaseQuantizedValues* GetColumn(unsigned int column)
+    {
+        if (column < NUM_COLUMNS)
+            return &mValues[column];
+        return 0;
+    }
 
 private:
-    DatabaseQuantizedValues mValues[25];
+    enum { NUM_COLUMNS = 25 };
+
+    DatabaseQuantizedValues mValues[NUM_COLUMNS];
 };
 
 // A .csv table the random player generator rolls against.

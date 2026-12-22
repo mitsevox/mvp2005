@@ -140,7 +140,7 @@ bool cFEFRightBar::IsRegularSeason() {
 
 // Whether the option at 0x1E0 is on and the user is not in the owner mode.
 bool cFEFRightBar::Unk8048E480() {
-    return lbl_8061930C->GetSavedGameOptions()->mUnk1E0 == 1 && !IsOwner();
+    return lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1 && !IsOwner();
 }
 
 // Whether the franchise is in owner mode.

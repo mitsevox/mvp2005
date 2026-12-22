@@ -117,6 +117,20 @@ private:
     unsigned int mPlayers[4]; // The player each slot asks about.
 };
 
+// The totals of a season that the news about the leaders follow.
+enum eLeaderTotal {
+    LEADER_HOME_RUNS,
+    LEADER_RUNS_BATTED_IN,
+    LEADER_STEALS,
+    LEADER_HITS,
+    LEADER_DOUBLES,
+    LEADER_TRIPLES,
+    LEADER_STRIKEOUTS,
+    LEADER_WINS,
+    LEADER_SAVES,
+    NUM_LEADER_TOTALS
+};
+
 // A player's season total passed a round number.
 class DatabaseEmailLeaderNews : public DatabaseEmailKind {
 public:
@@ -143,7 +157,7 @@ public:
     int ProjectWins(unsigned int player, int total, cInGameTeam* team, int games) const;
 
 private:
-    unsigned short mBest[9]; // The highest total sent so far, by category.
+    unsigned short mBest[NUM_LEADER_TOTALS]; // The highest total sent so far, by category.
 };
 
 // News about the team's own season.

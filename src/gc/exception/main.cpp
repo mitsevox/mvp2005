@@ -109,16 +109,7 @@ void StartResetPolling();
 void fn_802D3804();
 void fn_802D75D4(cCameraView* view);
 void fn_802D7AC4(int port, int player);
-unsigned int fn_800734D4(cDatabaseTableManager* manager, unsigned int sections);
-void fn_80071F00();
-void fn_80071F48();
-void fn_80072B98(cDatabaseTableManager* manager);
-void fn_80072B60(cDatabaseTableManager* manager);
 void REAL_addexit(void (*callback)());
-void fn_80070E38();
-void fn_80070E80();
-void fn_8007295C(cDatabaseTableManager* manager);
-void fn_800766B8(cDatabaseTableManager* manager, int unk);
 void fn_80322450();
 void fn_803224C8();
 void fn_80329988();
@@ -133,9 +124,6 @@ void RegisterAnimationEvents();
 void RegisterAnimationRecords();
 int QueryControllerManagerStatus(int* status);
 void ReadHeadLooks();
-
-// The parts of the database that a game has no use for, a bit each.
-static const unsigned int kMenuSections = 0x3531311;
 
 static const int kMainHeapSize = 0x181BE0;
 
@@ -183,11 +171,11 @@ inline unsigned int GetRandomSeed()
 void CreateGameSystems()
 {
     ReadPadBackendWord();
-    fn_80071F00();
+    cDatabaseTableManager::Create();
     InitializeDatabaseLocaleResources();
-    fn_8007295C(lbl_8061930C);
-    fn_800766B8(lbl_8061930C, 0);
-    fn_80070E38();
+    lbl_8061930C->LoadRosters();
+    lbl_8061930C->LoadSchedule(kTeamLevelMajor);
+    cGameSettingsStore::Create();
     cSeason::Create();
     gGameLoop = new ((cMemHeap*)0) cGameLoop;
     lbl_8061E978 = new ((cMemHeap*)0) cAssetManager;
@@ -223,9 +211,9 @@ void DestroyGameSystems()
     DELETE_AND_CLEAR(lbl_80620140);
     cRenderManager::Destroy();
     cSeason::Destroy();
-    fn_80070E80();
+    cGameSettingsStore::Destroy();
     ShutdownDatabaseLocaleResources();
-    fn_80071F48();
+    cDatabaseTableManager::Destroy();
     DELETE_AND_CLEAR(gGameLoop);
 }
 
@@ -362,19 +350,19 @@ void InitializeNewGame()
 // Moves what a game has no use for out of the database into one block, and closes the database.
 void SaveMenuDatabase()
 {
-    lbl_8061B9B0 = fn_800734D4(lbl_8061930C, kMenuSections);
+    lbl_8061B9B0 = lbl_8061930C->GetTransferSize(MENU_SECTIONS);
     lbl_8061B9B4 = new ((cMemHeap*)(GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x500)) char[lbl_8061B9B0];
     DatabaseBufferWriter writer;
-    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, kMenuSections, 0, writer);
-    fn_80071F48();
+    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, writer);
+    cDatabaseTableManager::Destroy();
 }
 
 // Opens the database again and puts back what SaveMenuDatabase kept.
 void RestoreMenuDatabase()
 {
-    fn_80071F00();
+    cDatabaseTableManager::Create();
     DatabaseBufferReader reader;
-    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, kMenuSections, 0, reader);
+    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, reader);
     cSeason::Get()->ResetCalendar();
     delete[] lbl_8061B9B4;
     lbl_8061B9B4 = 0;
@@ -390,7 +378,7 @@ void EnterFrontendMode()
 // A game is about to be loaded, and needs the memory.
 void EnterGameMode()
 {
-    fn_80072B98(lbl_8061930C);
+    lbl_8061930C->CloseStaffTables();
     SaveMenuDatabase();
     cFEManager::Get()->SetInGame(1);
 }
@@ -456,7 +444,7 @@ void RunFrontend()
         gRandomSeed = GetRandomSeed();
     srand(gRandomSeed);
     fn_8033E958("  Enter normal frontend.\n");
-    fn_80072B60(lbl_8061930C);
+    lbl_8061930C->OpenStaffTables();
     if (gDebugEnabled)
         ReadHeadLooks();
 

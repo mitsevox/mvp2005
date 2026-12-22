@@ -132,14 +132,14 @@ void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int a
     grid->Init();
     int row;
     for (row = 0; row < count; row++) {
-        innings[row] = lbl_8061930C->GetPairedRowHeaderCode(games[row], array) + 1;
+        innings[row] = lbl_8061930C->GetGameInnings(games[row], array) + 1;
         homeInnings[row] = GetHomeInnings(games[row], array);
     }
 
     for (row = 0; row < count; row++) {
         int shown = innings[row] > 9 ? 9 : innings[row];
-        unsigned int awayTeam = lbl_8061930C->GetPairedRowTag(games[row], TEAM_AWAY, array);
-        unsigned int homeTeam = lbl_8061930C->GetPairedRowTag(games[row], TEAM_HOME, array);
+        unsigned int awayTeam = lbl_8061930C->GetGameTeam(games[row], TEAM_AWAY, array);
+        unsigned int homeTeam = lbl_8061930C->GetGameTeam(games[row], TEAM_HOME, array);
 
         lbl_8061930C->ReadLookupTextByKey(2, awayTeam, buffers[0]);
         texts[0] = buffers[0];
@@ -170,7 +170,7 @@ void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int a
         text = 0;
         for (inning = 0; inning < shown; inning++) {
             sprintf(buffers[text], "%d",
-                    fn_8007FC40(lbl_8061930C, games[row], TEAM_AWAY, inning, array));
+                    lbl_8061930C->GetGameInningRuns(games[row], TEAM_AWAY, inning, array));
             texts[text] = buffers[text];
             text++;
         }
@@ -179,19 +179,19 @@ void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int a
             texts[text] = buffers[text];
             text++;
         }
-        sprintf(buffers[text], "%d", fn_8007FD2C(lbl_8061930C, games[row], TEAM_AWAY, array));
+        sprintf(buffers[text], "%d", lbl_8061930C->GetGameRuns(games[row], TEAM_AWAY, array));
         texts[text] = buffers[text];
         text++;
-        sprintf(buffers[text], "%d", fn_8007FD54(lbl_8061930C, games[row], TEAM_AWAY, array));
+        sprintf(buffers[text], "%d", lbl_8061930C->GetGameHits(games[row], TEAM_AWAY, array));
         texts[text] = buffers[text];
         text++;
-        sprintf(buffers[text], "%d", fn_8007FD7C(lbl_8061930C, games[row], TEAM_AWAY, array));
+        sprintf(buffers[text], "%d", lbl_8061930C->GetGameErrors(games[row], TEAM_AWAY, array));
         texts[text] = buffers[text];
         text++;
 
         for (inning = 0; inning < (homeInnings[row] > 9 ? 9 : homeInnings[row]); inning++) {
             sprintf(buffers[text], "%d",
-                    fn_8007FC40(lbl_8061930C, games[row], TEAM_HOME, inning, array));
+                    lbl_8061930C->GetGameInningRuns(games[row], TEAM_HOME, inning, array));
             texts[text] = buffers[text];
             text++;
         }
@@ -205,13 +205,13 @@ void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int a
             texts[text] = buffers[text];
             text++;
         }
-        sprintf(buffers[text], "%d", fn_8007FD2C(lbl_8061930C, games[row], TEAM_HOME, array));
+        sprintf(buffers[text], "%d", lbl_8061930C->GetGameRuns(games[row], TEAM_HOME, array));
         texts[text] = buffers[text];
         text++;
-        sprintf(buffers[text], "%d", fn_8007FD54(lbl_8061930C, games[row], TEAM_HOME, array));
+        sprintf(buffers[text], "%d", lbl_8061930C->GetGameHits(games[row], TEAM_HOME, array));
         texts[text] = buffers[text];
         text++;
-        sprintf(buffers[text], "%d", fn_8007FD7C(lbl_8061930C, games[row], TEAM_HOME, array));
+        sprintf(buffers[text], "%d", lbl_8061930C->GetGameErrors(games[row], TEAM_HOME, array));
         texts[text] = buffers[text];
         text++;
         grid->SetRowTexts(row, texts, FEELEMENT_TEXT, next, next + text - 1);
@@ -277,14 +277,14 @@ void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int a
 // when it leads without it.
 int GetHomeInnings(unsigned int game, int array)
 {
-    int full = lbl_8061930C->GetPairedRowHeaderCode(game, array);
+    int full = lbl_8061930C->GetGameInnings(game, array);
     int innings = full + 1;
     if (!full)
         return 1;
     int last = innings > 9 ? 9 : innings;
-    int runs = fn_8007FD2C(lbl_8061930C, game, TEAM_HOME, array)
-               - fn_8007FC40(lbl_8061930C, game, TEAM_HOME, last - 1, array);
-    if (runs > fn_8007FD2C(lbl_8061930C, game, TEAM_AWAY, array))
+    int runs = lbl_8061930C->GetGameRuns(game, TEAM_HOME, array)
+               - lbl_8061930C->GetGameInningRuns(game, TEAM_HOME, last - 1, array);
+    if (runs > lbl_8061930C->GetGameRuns(game, TEAM_AWAY, array))
         return full;
     return innings;
 }
@@ -313,14 +313,14 @@ void SetUpGame(unsigned int homeTeam, unsigned int awayTeam, int homeController,
     unsigned short name[12];
     USTR_frombytes(name, (const unsigned char*)"MANAGER");
     int manager = database->AppendLabelRow(name);
-    database->SetLabelRowWord(manager, fn_80075948(database, userTeam));
+    database->SetLabelRowWord(manager, database->GetOrganization(userTeam));
     cFESettings::Get()->mData.SetUnk600(0);
     cFESettings::Get()->mData.mUnk608 = 0;
     int day = season->GetCurrentDay();
-    database->ClearPairedRows(0);
-    database->AppendPairedRow(0, homeTeam, awayTeam, day, 0, 0);
-    database->AppendPairedRow(0, homeTeam, awayTeam, day, 0, 0);
-    bool allStar = fn_80075808(awayTeam) == 1 && fn_80075808(homeTeam) == 1;
+    database->ClearSchedule(kTeamLevelMajor);
+    database->AddGame(kTeamLevelMajor, homeTeam, awayTeam, day, 0, 0);
+    database->AddGame(kTeamLevelMajor, homeTeam, awayTeam, day, 0, 0);
+    bool allStar = IsAllStarTeam(awayTeam) == 1 && IsAllStarTeam(homeTeam) == 1;
     season->SetUpUserGame(0, 0, !allStar);
     settings->SetController(TEAM_HOME, homeController);
     settings->SetController(TEAM_AWAY, awayController);
@@ -332,8 +332,8 @@ void ClearSeason()
     if (sSeasonStarted) {
         cDatabaseTableManager* database = lbl_8061930C;
         database->ClearLabelRows();
-        database->ClearPairedRows(0);
-        fn_800766B8(database, 0);
+        database->ClearSchedule(kTeamLevelMajor);
+        database->LoadSchedule(kTeamLevelMajor);
         sSeasonStarted = 0;
     }
 }
@@ -347,7 +347,7 @@ int GetPlayerBattingStat(cInGameTeam* teams, int stat, int side, unsigned int pl
         int row = team->FindRosterIndex(player, 1);
         return team->GetBattingStat(stat, row, set);
     }
-    return fn_80073710(lbl_8061930C, stat, player, level);
+    return lbl_8061930C->GetBattingStat(stat, player, level);
 }
 
 // A pitching statistic of a player.
@@ -359,7 +359,7 @@ int GetPlayerPitchingStat(cInGameTeam* teams, int stat, int side, unsigned int p
         int row = team->FindRosterIndex(player, 1);
         return team->GetPitchingStat(stat, row, set);
     }
-    return fn_80074754(lbl_8061930C, stat, player, level);
+    return lbl_8061930C->GetPitchingStat(stat, player, level);
 }
 
 // A pitching average of a player.
@@ -371,7 +371,7 @@ float GetPlayerPitchingAverage(cInGameTeam* teams, int stat, int side, unsigned 
         int row = team->FindRosterIndex(player, 1);
         return team->GetPitchingAverage(stat, row, set);
     }
-    return fn_800748D4(lbl_8061930C, stat, player, level);
+    return lbl_8061930C->GetPitchingAverage(stat, player, level);
 }
 
 // A rating of a pitcher, with everything that changes it in the game that is on.
@@ -412,10 +412,10 @@ int GetPlayerAttribute(cInGameTeam* teams, int attribute, int side, unsigned int
         team->mAttributeModifier.ModifyPlayerAttribute(attribute, &value, side, 1);
         return value;
     }
-    if (attribute == PLAYER_FRESHNESS)
-        return fn_8007A984(lbl_8061930C, player);
+    if (attribute == PLAYERATTRIB_ENERGYLEVEL)
+        return lbl_8061930C->GetFreshness(player);
     int value = lbl_8061930C->ReadAuxiliaryIntByKey(attribute, player);
-    return fn_8007AD34(lbl_8061930C, attribute, player, value);
+    return lbl_8061930C->GetTiredRating(attribute, player, value);
 }
 
 // The same from the columns that hold a fraction.
@@ -450,7 +450,7 @@ int GetPlayerPitchingSplitStat(cInGameTeam* teams, int stat, int side, unsigned 
         int row = team->FindRosterIndex(player, 1);
         return team->GetPitchingSplitStat(stat, row, split, set);
     }
-    return fn_80075094(lbl_8061930C, stat, player, level, split);
+    return lbl_8061930C->GetPitchingSplitStat(stat, player, level, split);
 }
 
 // A batting statistic of a player against one kind of pitcher.
@@ -462,7 +462,7 @@ int GetPlayerBattingSplitStat(cInGameTeam* teams, int stat, int side, unsigned i
         int row = team->FindRosterIndex(player, 1);
         return team->GetBattingSplitStat(stat, row, split, set);
     }
-    return fn_800739E0(lbl_8061930C, stat, player, level, split);
+    return lbl_8061930C->GetBattingSplitStat(stat, player, level, split);
 }
 
 // A batting average of a player against one kind of pitcher.
@@ -474,7 +474,7 @@ float GetPlayerBattingSplitAverage(cInGameTeam* teams, int stat, int side, unsig
         int row = team->FindRosterIndex(player, 1);
         return team->GetBattingSplitAverage(stat, row, split, set);
     }
-    return fn_80073C10(lbl_8061930C, stat, player, level, split);
+    return lbl_8061930C->GetBattingAverage(stat, player, level, split);
 }
 
 // A rating of a batter against the left-handed (split 0) or the right-handed (split 1) pitchers,
@@ -491,7 +491,7 @@ int GetPlayerHandRating(cInGameTeam* teams, int rating, int side, unsigned int p
         return value;
     }
     int value = lbl_8061930C->ReadAuxiliarySecondaryIntByKey(rating, player, split);
-    return fn_8007ADD0(lbl_8061930C, rating, player, value);
+    return lbl_8061930C->GetTiredHandRating(rating, player, value);
 }
 
 // A pitching statistic of a player's career.
@@ -546,7 +546,7 @@ int IsPitcher(cInGameTeam* teams, int side, unsigned int player)
         int position = team->GetPrimaryPosition(team->FindRosterIndex(player, 1));
         return position == POSITION_PITCHER || position == POSITION_RELIEVER;
     }
-    return fn_8007A270(lbl_8061930C, player);
+    return lbl_8061930C->IsPitcher(player);
 }
 
 // Gives how good a player is overall, before GetOverallRating turns it into a rating. With teams
@@ -556,7 +556,7 @@ float GetPlayerOverallValue(cInGameTeam* teams, unsigned int player)
     cBackend* game = 0;
     if (teams)
         game = lbl_806192E0->mGames[0];
-    return fn_8007824C(player, game);
+    return GetPlayerOverall(player, game);
 }
 
 // A detail of somebody in one of the database's tables of people.

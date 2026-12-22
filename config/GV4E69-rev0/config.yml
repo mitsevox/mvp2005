@@ -10,6 +10,16 @@ ldscript_template: config/GV4E69-rev0/ldscript.tpl
 mw_comment_version: 11
 
 add_relocations:
+# Two loads of the bases of the batting averages in GetBattingAverage: the low halves sit after a
+# branch, so dtk leaves these two high halves as plain numbers.
+- source: .text:0x80074118
+  type: ha
+  target: lbl_805B3D00
+  addend: 0
+- source: .text:0x8007412C
+  type: ha
+  target: lbl_805B3D00
+  addend: 0
 # The front end's manager in the Leave functions of the end of game screen and the pause menu: the
 # low halves sit after a branch, so dtk leaves these high halves as plain numbers.
 - source: .text:0x800F1640

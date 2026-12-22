@@ -6,9 +6,6 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 
-// Loads the clubs and players of the disc again.
-extern "C" void fn_8007295C(cDatabaseTableManager* manager);
-
 // The rows from top to bottom.
 static eFEOption sManagerOptions[] = {OPTION_INJURIES, OPTION_FIELDING_ERRORS, OPTION_14};
 
@@ -49,7 +46,7 @@ void cFEManagerOptions::OnExited() {
 // Loads the clubs and players of the disc once.
 void cFEManagerOptions::DoWork() {
     if (!mWorkDone) {
-        fn_8007295C(lbl_8061930C);
+        lbl_8061930C->LoadRosters();
         mWorkDone = true;
     }
 }
