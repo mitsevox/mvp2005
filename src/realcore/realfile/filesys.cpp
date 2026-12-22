@@ -19,14 +19,12 @@ static void iFILE_perror(FILEOPERATION_def* operation);
 static void freeop(FILEOPERATION_def* operation);
 static void freehandle(HANDLE_def* handle);
 
+// The parts of an operation token, read in place.
+#define OPTOKEN(op) (((FileOpToken*)&(op))->fields)
+
 // A stale token cannot refer to a slot that has since been reused.
 static bool OPVALID(FILEOP op) {
-    FileOpToken token;
-    token.value = op;
-    if (op) {
-        return token.fields.generation == gFileDevice.operations[token.fields.slot].token.fields.generation;
-    }
-    return false;
+    return op && OPTOKEN(op).generation == gFileDevice.operations[OPTOKEN(op).slot].token.fields.generation;
 }
 
 // Reports a missing allocation callback before the file system allocates a buffer.
@@ -42,19 +40,6 @@ bool DefaultFILE_mfree(void*) {
 }
 
 extern "C" {
-
-// Sizes the caller-supplied storage for device handles and queued operations.
-int FILESYS_overhead(int handles, int, int operations) {
-    if (!handles) {
-        handles = 24;
-    }
-    if (!operations) {
-        operations = 10;
-    }
-    return operations * sizeof(FILEOPERATION_def) + handles * sizeof(HANDLE_def);
-}
-
-int FILESYS_initadr(int handles, int queueSize, int operations, void* arena);
 
 // Uses the configured allocator to obtain the tables needed by the file system.
 int FILESYS_init(int handles, int queueSize, int operations) {
@@ -102,12 +87,22 @@ int FILESYS_initadr(int handles, int queueSize, int operations, void* arena) {
     return 0;
 }
 
+// Sizes the caller-supplied storage for device handles and queued operations.
+int FILESYS_overhead(int handles, int, int operations) {
+    if (!handles) {
+        handles = 24;
+    }
+    if (!operations) {
+        operations = 10;
+    }
+    return operations * sizeof(FILEOPERATION_def) + handles * sizeof(HANDLE_def);
+}
+
 // Polls the operation, returning -3 when its token is stale or invalid.
 int FILESYS_opstatus(FILEOP op) {
     int status;
     if (OPVALID(op)) {
-        const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
-        status = gFileDevice.operations[tokenBytes[sizeof(op) - 1]].status;
+        status = gFileDevice.operations[OPTOKEN(op).slot].status;
     } else {
         status = -3;
     }
@@ -116,8 +111,7 @@ int FILESYS_opstatus(FILEOP op) {
 
 // Installs a completion callback and delivers it immediately if the request already finished.
 void FILESYS_callbackop(FILEOP op, FILESYS_CALLBACK* callback) {
-    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
-    FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
+    FILEOPERATION_def* operation = &gFileDevice.operations[OPTOKEN(op).slot];
     int status = operation->status;
     operation->callback = callback;
     if (status) {
@@ -129,8 +123,7 @@ void FILESYS_callbackop(FILEOP op, FILESYS_CALLBACK* callback) {
 
 // Reorders a pending file operation after its priority changes.
 void FILESYS_priorityop(FILEOP op, int priority) {
-    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
-    FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
+    FILEOPERATION_def* operation = &gFileDevice.operations[OPTOKEN(op).slot];
     if (OPVALID(op)) {
         OSLockMutex(&FileMutex);
         int oldPriority = operation->priority;
@@ -175,10 +168,9 @@ void FILESYS_cancelop(FILEOP op) {
     int canceled = NotCanceled;
     OSLockMutex(&FileMutex);
     if (OPVALID(op)) {
-        const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
-        const unsigned char command = tokenBytes[sizeof(op) - 2];
+        unsigned char command = OPTOKEN(op).command;
         if (command != 3 && command != 10) {
-            FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
+            FILEOPERATION_def* operation = &gFileDevice.operations[OPTOKEN(op).slot];
             if (gFileDevice.activeOperation == operation) {
                 operation->canceled = 1;
                 canceled = Active;
@@ -217,8 +209,7 @@ void FILESYS_cancelop(FILEOP op) {
 
 // Waits for the operation to finish or its slot to be reused.
 int FILESYS_waitop(FILEOP op) {
-    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
-    const volatile FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
+    FILEOPERATION_def* operation = &gFileDevice.operations[OPTOKEN(op).slot];
     if (!OPVALID(op)) {
         return -3;
     }
@@ -237,11 +228,11 @@ int FILESYS_waitop(FILEOP op) {
 
 // Returns the command-specific result and releases its queue slot.
 int FILESYS_completeop(FILEOP op) {
-    FileOpToken token;
-    token.value = op;
-    FILEOPERATION_def* operation = &gFileDevice.operations[token.fields.slot];
+    FILEOPERATION_def* operation = &gFileDevice.operations[OPTOKEN(op).slot];
     int result = 0;
     switch (operation->status) {
+        case 0:
+            break;
         case 1:
             switch (operation->token.fields.command) {
                 case 2:
@@ -282,16 +273,6 @@ int FILESYS_completeop(FILEOP op) {
             break;
     }
     freeop(operation);
-    return result;
-}
-
-// Runs an operation at the requested queue priority, then resumes normal dispatch.
-int FILESYS_atomic(int (*command)(int, void*), int, int priority, void* data) {
-    int previousLimit = gFileDevice.priorityLimit;
-    gFileDevice.priorityLimit = priority;
-    int result = command(priority, data);
-    gFileDevice.priorityLimit = previousLimit;
-    iFILE_ExecCommand(0);
     return result;
 }
 
@@ -401,13 +382,13 @@ FILEOP FILESYS_size(HANDLE_def* handle, int priority, void* callbackData) {
     iFILE_ExecCommand(operation);
     return operation->token.value;
 }
+
 }
 
 // Queues the unread directory tail or publishes the mounted archive.
 void iFILE_addbigreadcallback(int op, int, void* data) {
     FileArchiveLink* archive = static_cast<FileArchiveLink*>(data);
-    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
-    FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
+    FILEOPERATION_def* operation = &gFileDevice.operations[OPTOKEN(op).slot];
     int priority = operation->priority;
     archive->request->handle = archive->handle = operation->handle;
     FILESYS_completeop(op);
@@ -438,8 +419,7 @@ void iFILE_addbigreadcallback(int op, int, void* data) {
 
 // Starts the archive header read or dispatches the waiting request with its open error.
 void iFILE_addbigopencallback(int op, int status, void* data) {
-    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
-    int priority = gFileDevice.operations[tokenBytes[sizeof(op) - 1]].priority;
+    int priority = gFileDevice.operations[OPTOKEN(op).slot].priority;
     FileArchiveLink* archive = (FileArchiveLink*)data;
     HANDLE_def* handle = (HANDLE_def*)FILESYS_completeop(op);
     if (status != 1) {
@@ -483,11 +463,270 @@ void iFILE_delbigclosecallback(int op, int, void* data) {
     iFILE_ExecCommand((FILEOPERATION_def*)data);
 }
 
+// Unmounts an archive: forgets it, frees its directory and closes its file.
+extern "C" FILEOP FILESYS_delbig(HANDLE_def* handle, int priority, void* callbackData) {
+    FileArchiveLink* archive = gFileDevice.archives;
+    FileArchiveLink* previous = 0;
+    FILEOPERATION_def* operation = reserveop();
+    HANDLE_def* file = gFileDevice.handles;
+    operation->token.fields.command = 10;
+    operation->callbackData = callbackData;
+    operation->priority = priority;
+
+    if (handle->device == 1) {
+        operation->error = 1;
+    }
+    // A file inside the archive is still open.
+    for (int i = 0; i < gFileDevice.handleCount; ++i, ++file) {
+        if (file && file->device == 1 && file->archive->handle == handle) {
+            operation->error = 1;
+            operation->status = -2;
+            break;
+        }
+    }
+    while (archive && archive->handle != handle) {
+        previous = archive;
+        archive = archive->next;
+    }
+    if (!archive) {
+        operation->error = 1;
+    }
+    if (previous) {
+        previous->next = archive->next;
+    } else {
+        gFileDevice.archives = gFileDevice.archives->next;
+    }
+    gFileSysOpts.free(archive->buffer);
+    gFileSysOpts.free(archive);
+    FILEOP op = FILESYS_close(handle, priority, operation);
+    FILESYS_callbackop(op, iFILE_delbigclosecallback);
+    return operation->token.value;
+}
+
+// Runs an operation at the requested queue priority, then resumes normal dispatch.
+int FILESYS_atomic(int (*command)(int, void*), int, int priority, void* data) {
+    int previousLimit = gFileDevice.priorityLimit;
+    gFileDevice.priorityLimit = priority;
+    int result = command(priority, data);
+    gFileDevice.priorityLimit = previousLimit;
+    iFILE_ExecCommand(0);
+    return result;
+}
+
+// Queues an operation by priority and starts the next one when the device is free.
+void iFILE_ExecCommand(FILEOPERATION_def* operation) {
+    enum {
+        SearchLooseFile = 1,
+        SearchAllArchives = 2,
+        SearchNamedArchive = 4
+    };
+    OSLockMutex(&FileMutex);
+    if (operation) {
+        FILEOPERATION_def* previous = 0;
+        operation->next = gFileDevice.pending;
+        while (operation->next && operation->next->priority <= operation->priority) {
+            previous = operation->next;
+            operation->next = previous->next;
+        }
+        if (previous) {
+            previous->next = operation;
+        } else {
+            gFileDevice.pending = operation;
+        }
+        ++gFileDevice.pendingCount;
+    }
+    if (gFileDevice.activeOperation) {
+        OSUnlockMutex(&FileMutex);
+        return;
+    }
+    operation = gFileDevice.pending;
+    if (operation && operation->priority <= gFileDevice.priorityLimit) {
+        gFileDevice.pending = operation->next;
+        --gFileDevice.pendingCount;
+    } else {
+        operation = 0;
+    }
+    gFileDevice.activeOperation = operation;
+    OSUnlockMutex(&FileMutex);
+
+    if (operation && !operation->canceled) {
+        switch (operation->token.fields.command) {
+            case 2:
+            case 8: {
+                char archiveName[0x100];
+                char archiveFilename[0x100];
+                int scope = 0;
+
+                archiveFilename[0] = '\0';
+                if (strchr(operation->handle->filename, '|')) {
+                    if (operation->handle->filename[0] == '|') {
+                        scope = SearchAllArchives;
+                    } else {
+                        int length = strchr(operation->handle->filename, '|') - operation->handle->filename;
+                        archiveName[0] = '\0';
+                        strncpy(archiveName, operation->handle->filename, length);
+                        archiveName[length] = '\0';
+                        scope = SearchNamedArchive;
+                    }
+                    strcpy(archiveFilename, strchr(operation->handle->filename, '|') + 1);
+                } else {
+                    scope = SearchLooseFile;
+                    if ((operation->offset & 0x81) == 1) {
+                        scope = SearchLooseFile | SearchAllArchives;
+                        strcpy(archiveFilename, operation->handle->filename);
+                    }
+                }
+
+                int found = 0;
+                if ((scope & SearchLooseFile) &&
+                    openfile(operation->handle->filename, operation->offset, operation->handle)) {
+                    found = 1;
+                    if (operation->token.fields.command == 8) {
+                        closefile(operation->handle);
+                    } else {
+                        operation->handle->size = getfilesize(operation->handle);
+                    }
+                }
+                if (!found && (scope & (SearchAllArchives | SearchNamedArchive))) {
+                    FileArchiveLink* archive = gFileDevice.archives;
+                    for (; archive && !found; archive = archive->next) {
+                        if (!(scope & SearchNamedArchive) || strcmp(archive->handle->filename, archiveName) == 0) {
+                            int offset;
+                            int length;
+                            if (BIG_findforfilesys(archive->buffer, archiveFilename, 0, &offset, &length)) {
+                                operation->handle->archive = archive;
+                                operation->handle->size = length;
+                                operation->handle->archiveOffset = offset;
+                                operation->handle->device = 1;
+                                found = 1;
+                            }
+                        }
+                    }
+                }
+                if (operation->token.fields.command == 8) {
+                    freehandle(operation->handle);
+                    operation->offset = found;
+                }
+                iFILE_CommandCompleteCallback(found);
+                break;
+            }
+            case 3:
+                operation->error = 1;
+                if (operation->handle) {
+                    if (operation->handle->device != 1) {
+                        operation->error = closefile(operation->handle);
+                    } else {
+                        operation->error = 0;
+                    }
+                    freehandle(operation->handle);
+                    operation->handle = 0;
+                }
+                iFILE_CommandCompleteCallback(operation->error == 0);
+                break;
+            case 4:
+                if (operation->length > 0) {
+                    if (operation->handle->device == 1) {
+                        readfile(operation->handle->archive->handle, operation->buffer,
+                                 operation->handle->archiveOffset + operation->offset, operation->length);
+                    } else {
+                        readfile(operation->handle, operation->buffer, operation->offset, operation->length);
+                    }
+                } else {
+                    iFILE_CommandCompleteCallback(1);
+                }
+                break;
+            case 5:
+                writefile(operation->handle, operation->buffer, operation->offset, operation->length);
+                iFILE_CommandCompleteCallback(1);
+                break;
+            case 6:
+                operation->offset = operation->handle->size;
+                iFILE_CommandCompleteCallback(1);
+                break;
+            case 7:
+            case 9:
+            case 10:
+                iFILE_CommandCompleteCallback(operation->error == 0);
+                break;
+            case 11:
+                deletefile(operation->handle->filename);
+                iFILE_CommandCompleteCallback(1);
+                break;
+        }
+    }
+}
+
+// Publishes the device result, runs the operation callback, and resumes the command queue.
+void iFILE_CommandCompleteCallback(int success) {
+    FILEOPERATION_def* operation = gFileDevice.activeOperation;
+    if (operation) {
+        if (operation->canceled) {
+            operation->status = -1;
+        } else {
+            operation->status = success ? 1 : -2;
+        }
+        gFileDevice.activeOperation = 0;
+        if (operation->callback) {
+            ++gFileDevice.callbacksRunning;
+            operation->callback(operation->token.value, operation->status, operation->callbackData);
+            --gFileDevice.callbacksRunning;
+        }
+        if (!gFileDevice.callbacksRunning) {
+            iFILE_ExecCommand(0);
+        }
+    }
+}
+
+// File-error reporting is disabled in this build.
+static void iFILE_perror(FILEOPERATION_def*) {
+}
+
+// Assigns a generation and reserves a free command slot under the queue lock.
+static FILEOPERATION_def* reserveop() {
+    OSLockMutex(&FileMutex);
+    int slot;
+    for (slot = 0; slot < gFileDevice.operationCount; ++slot) {
+        if (!gFileDevice.operations[slot].token.fields.command) {
+            gFileDevice.operations[slot].token.fields.command = 1;
+            gFileDevice.operations[slot].token.fields.slot = slot;
+            if (++lbl_806EEA90 == 0) {
+                lbl_806EEA90 = 1;
+            }
+            gFileDevice.operations[slot].token.fields.generation = lbl_806EEA90;
+            break;
+        }
+    }
+    OSUnlockMutex(&FileMutex);
+    if (slot == gFileDevice.operationCount) {
+        while (1) {
+        }
+    }
+    return &gFileDevice.operations[slot];
+}
+
 // Clears a command slot while holding the queue mutex so it can be reused.
 static void freeop(FILEOPERATION_def* operation) {
     OSLockMutex(&FileMutex);
     MEM_fill(operation, 0, sizeof(FILEOPERATION_def));
     OSUnlockMutex(&FileMutex);
+}
+
+// Reserves a free device handle while excluding other reservation and release calls.
+static HANDLE_def* reservehandle() {
+    OSLockMutex(&FileMutex);
+    int slot;
+    for (slot = 0; slot < gFileDevice.handleCount; ++slot) {
+        if (!gFileDevice.handles[slot].inUse) {
+            gFileDevice.handles[slot].inUse = 1;
+            break;
+        }
+    }
+    OSUnlockMutex(&FileMutex);
+    if (slot == gFileDevice.handleCount) {
+        while (1) {
+        }
+    }
+    return &gFileDevice.handles[slot];
 }
 
 // Clears a file handle while holding the queue mutex so it can be reused.
@@ -549,71 +788,4 @@ extern "C" int FILESYS_bypassqueuefileinfo(char* filename, unsigned int flags, i
         }
     }
     return found;
-}
-
-// File-error reporting is disabled in this build.
-static void iFILE_perror(FILEOPERATION_def*) {
-}
-
-// Assigns a generation and reserves a free command slot under the queue lock.
-static FILEOPERATION_def* reserveop() {
-    OSLockMutex(&FileMutex);
-    int slot;
-    for (slot = 0; slot < gFileDevice.operationCount; ++slot) {
-        if (!gFileDevice.operations[slot].token.fields.command) {
-            gFileDevice.operations[slot].token.fields.command = 1;
-            gFileDevice.operations[slot].token.fields.slot = slot;
-            if (++lbl_806EEA90 == 0) {
-                lbl_806EEA90 = 1;
-            }
-            gFileDevice.operations[slot].token.fields.generation = lbl_806EEA90;
-            break;
-        }
-    }
-    OSUnlockMutex(&FileMutex);
-    if (slot == gFileDevice.operationCount) {
-        while (1) {
-        }
-    }
-    return &gFileDevice.operations[slot];
-}
-
-// Reserves a free device handle while excluding other reservation and release calls.
-static HANDLE_def* reservehandle() {
-    OSLockMutex(&FileMutex);
-    int slot;
-    for (slot = 0; slot < gFileDevice.handleCount; ++slot) {
-        HANDLE_def* handle = &gFileDevice.handles[slot];
-        if (!handle->inUse) {
-            handle->inUse = 1;
-            break;
-        }
-    }
-    OSUnlockMutex(&FileMutex);
-    if (slot == gFileDevice.handleCount) {
-        while (1) {
-        }
-    }
-    return &gFileDevice.handles[slot];
-}
-
-// Publishes the device result, runs the operation callback, and resumes the command queue.
-void iFILE_CommandCompleteCallback(int success) {
-    FILEOPERATION_def* operation = gFileDevice.activeOperation;
-    if (operation) {
-        if (operation->canceled) {
-            operation->status = -1;
-        } else {
-            operation->status = success ? 1 : -2;
-        }
-        gFileDevice.activeOperation = 0;
-        if (operation->callback) {
-            ++gFileDevice.callbacksRunning;
-            operation->callback(operation->token.value, operation->status, operation->callbackData);
-            --gFileDevice.callbacksRunning;
-        }
-        if (!gFileDevice.callbacksRunning) {
-            iFILE_ExecCommand(0);
-        }
-    }
 }

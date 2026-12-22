@@ -20,9 +20,13 @@ public:
     BlockCalculatorImp();
     void Init(GCDriver* driver, unsigned int sectorSize);
     virtual void Clear();
-    virtual unsigned int GetResult();
     virtual void SetFileInfo(const CardID& card, const FileInfo& file);
-    virtual ~BlockCalculatorImp();
+    virtual ~BlockCalculatorImp() {}
+
+    // Supplies the block total for all files added since the last reset.
+    virtual unsigned int GetResult() {
+        return mBlocks;
+    }
 
 private:
     GCDriver* mDriver;

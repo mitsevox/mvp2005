@@ -24,18 +24,19 @@ void InitAlarm() {
 
 // Starts the regular timer worker at the requested frequency, defaulting to 100 Hz.
 int TIMER_init(int frequency) {
-    if (lbl_806EEAB1 == 0) {
-        if (frequency == 0) {
-            frequency = 100;
-        }
-        lbl_806EEADC = frequency;
-        OSTime start = OSGetTime();
-        OSTime period = (int)((float)OS_TIMER_CLOCK * (1.0f / frequency));
-        ttInit();
-        OSSetPeriodicAlarm(&lbl_806B82E0, start, period, TimerAlarmCallback);
-        lbl_806EEAB1 = 1;
-        REAL_addexit(TIMER_restore);
+    if (lbl_806EEAB1 != 0) {
+        return lbl_806EEADC;
     }
+    if (frequency == 0) {
+        frequency = 100;
+    }
+    lbl_806EEADC = frequency;
+    OSTime start = OSGetTime();
+    OSTime period = (int)((float)OS_TIMER_CLOCK * (1.0f / frequency));
+    ttInit();
+    OSSetPeriodicAlarm(&lbl_806B82E0, start, period, TimerAlarmCallback);
+    lbl_806EEAB1 = 1;
+    REAL_addexit(TIMER_restore);
     return lbl_806EEADC;
 }
 

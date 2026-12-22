@@ -1,24 +1,36 @@
-// GameCube memory-card request workers. The containing object's
-// original filename and exact ownership edges remain unresolved.
+// Carries out the game's direct memory card requests: mount, open, read, write, delete and search.
+// EA's name for this file is unknown.
 #include "gc_interface.h"
-#include "locale.h"
 
 #include <string.h>
 
-extern Realmc::GcTask lbl_806AB17C;
-extern Realmc::GcTask lbl_806AB19C;
-extern Realmc::GcTask lbl_806AB1BC;
-extern Realmc::TaskFileHandle lbl_806AB204;
-extern Realmc::TaskSeek lbl_806AB288;
-extern Realmc::TaskFileHandle lbl_806AB2B4;
-extern Realmc::TaskSetAttribute lbl_806AB31C;
-extern Realmc::TaskFind lbl_806AB364;
-extern int lbl_806EEA20;
-extern int lbl_806EEA24;
-extern const unsigned short lbl_806EEA58[2];
-extern const unsigned short lbl_806EEA5C[2];
+int WildCardCompare(char* pattern, char* name);
 
 namespace Realmc {
+
+// Tells the caller whether a usable card is in the slot.
+void GCInterface::UpdateTaskCardExists() {
+    switch (mpDriver->CardExists(lbl_806AB158.mCard)) {
+    case CardReady:
+        lbl_806AB158.mUnk18 = kTaskSuccess;
+        break;
+    case CardNotPresent:
+        lbl_806AB158.mUnk18 = kTaskMissingCard;
+        break;
+    case CardWrongDevice:
+        lbl_806AB158.mUnk18 = kTaskWrongDevice;
+        break;
+    default:
+        lbl_806AB158.mUnk18 = kTaskFailure;
+        break;
+    }
+    if (lbl_806AB158.mUnk1C) {
+        lbl_806AB4C8.SetTaskID(kReplyCardExists);
+        lbl_806AB4C8.mTaskResult = TaskResult(lbl_806AB158.mUnk18);
+        lbl_806AB4C8.mCard = lbl_806AB158.mCard;
+    }
+    lbl_806AB158.mTaskManager->EndTask(&lbl_806AB158);
+}
 
 // Supplies the available blocks and directory entries to the caller.
 void GCInterface::UpdateTaskGetCardInfo() {
@@ -29,15 +41,7 @@ void GCInterface::UpdateTaskGetCardInfo() {
         result = kTaskSuccess;
     }
     if (lbl_806AB17C.mUnk1C) {
-        lbl_806AB4C8.mTaskID = kReplyGetCardInfo;
-        lbl_806AB4C8.mFormatArgCount = 0;
-        lbl_806AB4C8.mFormatArgs[0] = 0;
-        lbl_806AB4C8.mFormatArgs[1] = 0;
-        lbl_806AB4C8.mFormatArgs[2] = 0;
-        lbl_806AB4C8.mFormatArgs[3] = 0;
-        lbl_806AB4C8.mFormatArgs[4] = 0;
-        lbl_806AB4C8.mFormatArgs[5] = 0;
-        lbl_806AB4C8.mFormatArgs[6] = 0;
+        lbl_806AB4C8.SetTaskID(kReplyGetCardInfo);
         lbl_806AB4C8.mTaskResult = result;
         lbl_806AB4C8.mFreeBlocks = freeBlocks;
         lbl_806AB4C8.mFreeFiles = freeFiles;
@@ -71,15 +75,7 @@ void GCInterface::UpdateTaskMount() {
     }
     lbl_806AB19C.mTaskManager->EndTask(&lbl_806AB19C);
     if (lbl_806AB19C.mUnk1C) {
-        lbl_806AB4C8.mTaskID = kReplyMount;
-        lbl_806AB4C8.mFormatArgCount = 0;
-        lbl_806AB4C8.mFormatArgs[0] = 0;
-        lbl_806AB4C8.mFormatArgs[1] = 0;
-        lbl_806AB4C8.mFormatArgs[2] = 0;
-        lbl_806AB4C8.mFormatArgs[3] = 0;
-        lbl_806AB4C8.mFormatArgs[4] = 0;
-        lbl_806AB4C8.mFormatArgs[5] = 0;
-        lbl_806AB4C8.mFormatArgs[6] = 0;
+        lbl_806AB4C8.SetTaskID(kReplyMount);
         lbl_806AB4C8.mTaskResult = TaskResult(lbl_806AB19C.mUnk18);
     }
 }
@@ -95,7 +91,8 @@ void GCInterface::UpdateTaskUnmount() {
     }
     lbl_806AB1BC.mTaskManager->EndTask(&lbl_806AB1BC);
     if (lbl_806AB1BC.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kReplyUnmount, result);
+        lbl_806AB4C8.SetTaskID(kReplyUnmount);
+        lbl_806AB4C8.mTaskResult = result;
     }
 }
 
@@ -116,21 +113,37 @@ void GCInterface::UpdateTaskOpen() {
     case CardIOError:
         result = kTaskCardIOError;
         break;
+    case CardBusy:
+    case CardWrongDevice:
+    case CardNotPresent:
+        break;
+    case CardFileExists:
+    case CardNoEntry:
+    case CardInsufficientSpace:
+    case CardNoPermission:
+    case CardLimit:
+        break;
     }
     lbl_806AB1DC.mTaskManager->EndTask(&lbl_806AB1DC);
     if (lbl_806AB1DC.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kReplyOpen, result);
-        lbl_806AB4C8.mOpenFile = openedFile;
+        lbl_806AB4C8.SetTaskID(kReplyOpen);
+        lbl_806AB4C8.mTaskResult = result;
         lbl_806AB4C8.mOpenFileName = lbl_806AB1DC.mFileInfo->mName;
+        lbl_806AB4C8.mOpenFile = openedFile;
     }
 }
 
 // Releases the request's open file and reports whether the close succeeded.
 void GCInterface::UpdateTaskClose() {
-    CardResult result = mpDriver->CloseFile(lbl_806AB204.mFile);
+    CardResult cardResult = mpDriver->CloseFile(lbl_806AB204.mFile);
     lbl_806AB204.mTaskManager->EndTask(&lbl_806AB204);
     if (lbl_806AB204.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kReplyClose, result == CardReady ? kTaskSuccess : kTaskFailure);
+        TaskResult result = kTaskFailure;
+        if (cardResult == CardReady) {
+            result = kTaskSuccess;
+        }
+        lbl_806AB4C8.SetTaskID(kReplyClose);
+        lbl_806AB4C8.mTaskResult = result;
     }
 }
 
@@ -157,6 +170,7 @@ static inline TaskResult TransferResult(CardResult cardResult) {
         return kTaskPermissionDenied;
     case CardLimit:
         return kTaskFileLimit;
+    case CardNameTooLong:
     default:
         return kTaskFailure;
     }
@@ -171,8 +185,9 @@ void GCInterface::UpdateTaskRead() {
         lbl_806EEA20 = 1;
     }
     if (lbl_806AB228.mUnk1C) {
+        lbl_806AB4C8.SetTaskID(kReplyRead);
+        lbl_806AB4C8.mTaskResult = result;
         lbl_806AB4C8.mBytesRead = transferred;
-        lbl_806AB4C8.SetTaskResult(kReplyRead, result);
     }
     lbl_806AB228.mTaskManager->EndTask(&lbl_806AB228);
 }
@@ -186,8 +201,9 @@ void GCInterface::UpdateTaskWrite() {
         lbl_806EEA24 = 1;
     }
     if (lbl_806AB258.mUnk1C) {
+        lbl_806AB4C8.SetTaskID(kReplyWrite);
+        lbl_806AB4C8.mTaskResult = result;
         lbl_806AB4C8.mBytesWritten = transferred;
-        lbl_806AB4C8.SetTaskResult(kReplyWrite, result);
     }
     lbl_806AB258.mTaskManager->EndTask(&lbl_806AB258);
 }
@@ -205,7 +221,8 @@ void GCInterface::UpdateTaskSeek() {
         break;
     }
     if (lbl_806AB288.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kReplySeek, result);
+        lbl_806AB4C8.SetTaskID(kReplySeek);
+        lbl_806AB4C8.mTaskResult = result;
     }
     lbl_806AB288.mTaskManager->EndTask(&lbl_806AB288);
 }
@@ -218,7 +235,42 @@ void GCInterface::UpdateTaskFlush() {
     }
     lbl_806AB2B4.mTaskManager->EndTask(&lbl_806AB2B4);
     if (lbl_806AB2B4.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kReplyFlush, result);
+        lbl_806AB4C8.SetTaskID(kReplyFlush);
+        lbl_806AB4C8.mTaskResult = result;
+    }
+}
+
+// Deletes the named file and reports why the card refused.
+void GCInterface::UpdateTaskDelete() {
+    FileInfo file;
+    memset(&file, 0, sizeof(file));
+    file.mName = lbl_806AB2D8.mFileName;
+    TaskResult result;
+    switch (mpDriver->DeleteFile(lbl_806AB2D8.mCard, &file)) {
+    case CardReady:
+        result = kTaskSuccess;
+        break;
+    case CardNotPresent:
+        result = kTaskMissingCard;
+        break;
+    case CardIOError:
+        result = kTaskCardIOError;
+        break;
+    case CardNoPermission:
+        result = kTaskPermissionDenied;
+        break;
+    case CardNoFile:
+        result = kTaskNoFile;
+        break;
+    case CardNameTooLong:
+    default:
+        result = kTaskFailure;
+        break;
+    }
+    lbl_806AB2D8.mTaskManager->EndTask(&lbl_806AB2D8);
+    if (lbl_806AB2D8.mUnk1C) {
+        lbl_806AB4C8.SetTaskID(kReplyDelete);
+        lbl_806AB4C8.mTaskResult = result;
     }
 }
 
@@ -243,7 +295,8 @@ void GCInterface::UpdateTaskSetAttribute() {
         break;
     }
     if (lbl_806AB31C.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kReplySetAttribute, result);
+        lbl_806AB4C8.SetTaskID(kReplySetAttribute);
+        lbl_806AB4C8.mTaskResult = result;
     }
     lbl_806AB31C.mTaskManager->EndTask(&lbl_806AB31C);
 }
@@ -255,133 +308,77 @@ void GCInterface::UpdateTaskFindFile() {
         kFindNext = 13,
         kFindDone = 123
     };
-    TaskFind& task = lbl_806AB364;
-    switch (task.mUnk08) {
+    switch (lbl_806AB364.mState) {
     case 0:
-        task.mUnk08 = kFindFirst;
-        task.mUnk0C = 0;
+        lbl_806AB364.SetState(kFindFirst);
         // Start the first search during the same update.
     case kFindFirst: {
         const GCMessage* reply = Find(lbl_806AB364.mCard, lbl_806AB364.mFileName, true);
         if (reply->mTaskResult == kTaskNoFile) {
-            lbl_806AB364.mUnk08 = kFindDone;
+            lbl_806AB364.SetState(kFindDone);
         } else {
             ++lbl_806AB364.mFoundCount;
             if (lbl_806AB364.mUnk1C) {
                 lbl_806AB4C8 = *reply;
             }
-            lbl_806AB364.mUnk08 = kFindNext;
+            lbl_806AB364.SetState(kFindNext);
         }
-        lbl_806AB364.mUnk0C = 0;
         break;
     }
     case kFindNext: {
-        const GCMessage* reply = Find(task.mCard, task.mFileName, false);
+        const GCMessage* reply = Find(lbl_806AB364.mCard, lbl_806AB364.mFileName, false);
         if (reply->mTaskResult == kTaskNoFile) {
-            task.mUnk08 = kFindDone;
-            task.mUnk0C = 0;
+            lbl_806AB364.SetState(kFindDone);
         } else {
-            ++task.mFoundCount;
-            if (task.mUnk1C) {
+            ++lbl_806AB364.mFoundCount;
+            if (lbl_806AB364.mUnk1C) {
                 lbl_806AB4C8 = *reply;
             }
         }
         break;
     }
     case kFindDone:
-        task.mTaskManager->EndTask(&task);
-        if (task.mUnk1C) {
-            lbl_806AB4C8.SetTaskResult(kReplyFindComplete, kTaskSuccess);
+        lbl_806AB364.mTaskManager->EndTask(&lbl_806AB364);
+        if (lbl_806AB364.mUnk1C) {
+            lbl_806AB4C8.SetTaskID(kReplyFindComplete);
+            lbl_806AB4C8.mTaskResult = kTaskSuccess;
         }
         break;
     }
 }
 
-// A card prompt uses the slot's single-letter label in its localized message.
-const unsigned short* GCInterface::GetSlotLetter(int channel) {
-    if (channel == 1) {
-        return lbl_806EEA5C;
-    }
-    return lbl_806EEA58;
-}
+// Looks through the card's directory for the next file whose name fits the wildcard filter.
+GCMessage* GCInterface::Find(const CardID& card, const char* filename, bool first) {
+    lbl_806AADFC.mMessage.Clear();
+    memset(lbl_806AADFC.mFileName, 0, sizeof(lbl_806AADFC.mFileName));
+    lbl_806AADFC.mMessage.SetTaskID(kReplyFileFound);
+    lbl_806AADFC.mMessage.mTaskResult = kTaskNoFile;
 
-// Resolves the offered buttons and formats the card prompt and button text.
-void GCMessage::LC_SetOptions(int options, int taskID, char* format) {
-    int optionIDs[16];
-    memset(optionIDs, 0, sizeof(optionIDs));
-    int count = 0;
-
-    if (options & 1) {
-        optionIDs[count++] = 3;
-    }
-    if (options & 2) {
-        optionIDs[count++] = 7;
-    }
-    if (options & 4) {
-        optionIDs[count++] = 4;
-    }
-    if (options & 8) {
-        optionIDs[count++] = 9;
-    }
-    if ((options & 0x10) && taskID == kTaskTrcStartGame) {
-        optionIDs[count++] = 6;
-    }
-    if (options & 0x20) {
-        optionIDs[count++] = 8;
-    }
-    if (options & 0x40) {
-        optionIDs[count++] = 7;
-    }
-    if (options & 0x100) {
-        optionIDs[count++] = 11;
-    }
-    if (options & 0x80) {
-        optionIDs[count++] = 10;
-    }
-    if (options & 0x200) {
-        optionIDs[count++] = 12;
+    static FindInfoStruct info;
+    CardResult cardResult;
+    if (first) {
+        info.Clear();
+        cardResult = mpDriver->FindFirst(card, &info);
+    } else {
+        cardResult = mpDriver->FindNext();
     }
 
-    mOptionCount = count;
-    mOptionIDs[0] = optionIDs[0];
-    mOptionIDs[1] = optionIDs[1];
-    mOptionIDs[2] = optionIDs[2];
-    mOptionIDs[3] = optionIDs[3];
-
-    switch (mFormatArgCount) {
-    case 0:
-        mLocalizedMessage = Locale::GetString(mLocalizationID, 0);
-        break;
-    case 1:
-        mLocalizedMessage = Locale::GetString(mLocalizationID, format, mFormatArgs[0]);
-        break;
-    case 2:
-        mLocalizedMessage = Locale::GetString(mLocalizationID, format, mFormatArgs[0], mFormatArgs[1]);
-        break;
-    case 3:
-        mLocalizedMessage = Locale::GetString(mLocalizationID, format, mFormatArgs[0], mFormatArgs[1], mFormatArgs[2]);
-        break;
-    case 4:
-        mLocalizedMessage = Locale::GetString(mLocalizationID, format, mFormatArgs[0], mFormatArgs[1], mFormatArgs[2], mFormatArgs[3]);
-        break;
-    case 7:
-        mLocalizedMessage = Locale::GetString(mLocalizationID, format, mFormatArgs[0], mFormatArgs[1], mFormatArgs[2], mFormatArgs[3], mFormatArgs[4], mFormatArgs[5], mFormatArgs[6]);
-        break;
+    bool found = false;
+    while (cardResult == CardReady && !found) {
+        if (WildCardCompare((char*)filename, (char*)info.mFileName) == 0) {
+            found = true;
+            lbl_806AADFC.mMessage.mTaskResult = kTaskSuccess;
+            lbl_806AADFC.mMessage.mFoundLength = info.mLength;
+            lbl_806AADFC.mMessage.mFoundTime = info.mTime;
+            memcpy(lbl_806AADFC.mMessage.mFoundCompany, info.mCompany, sizeof(info.mCompany));
+            memcpy(lbl_806AADFC.mMessage.mFoundGameName, info.mGameName, sizeof(info.mGameName));
+            lbl_806AADFC.mMessage.mFoundFileName = info.mFileName;
+            strcpy(lbl_806AADFC.mFileName, info.mFileName);
+        } else {
+            cardResult = mpDriver->FindNext();
+        }
     }
-
-    count = mOptionCount;
-    if (count > 0) {
-        mOptionText[0] = Locale::GetString(mOptionIDs[0], 0);
-    }
-    if (count > 1) {
-        mOptionText[1] = Locale::GetString(mOptionIDs[1], 0);
-    }
-    if (count > 2) {
-        mOptionText[2] = Locale::GetString(mOptionIDs[2], 0);
-    }
-    if (count > 3) {
-        mOptionText[3] = Locale::GetString(mOptionIDs[3], 0);
-    }
+    return &lbl_806AADFC.mMessage;
 }
 
 }

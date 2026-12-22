@@ -1,4 +1,4 @@
-/* Imported from dbalatoni13/nfsmw @ 9ca26bc1 (src/Speed/Indep/Libs/allocator/1.5.0/Allocator/iallocator.h). EA allocator interface header, reconstructed from NFS Most Wanted GC; CC0. */
+/* Imported from dbalatoni13/nfsmw @ 9ca26bc1 (src/Speed/Indep/Libs/allocator/1.5.0/Allocator/iallocator.h). EA allocator interface header, reconstructed from NFS Most Wanted GC; CC0. The pointer constructor and operator+ are added here from MVP's own calls. */
 //
 //
 #ifndef EA_IALLOCATOR_H
@@ -20,6 +20,18 @@ struct TagValuePair {
         mNext = 0;
     }
 
+    TagValuePair(unsigned int tag, const void *value) {
+        mTag = tag;
+        mValue.mPointer = value;
+        mNext = 0;
+    }
+
+    // Adds a pair to a request and returns the new head of the list.
+    const TagValuePair &operator+(const TagValuePair &pair) const {
+        pair.mNext = this;
+        return pair;
+    }
+
     unsigned int mTag; // offset 0x0, size 0x4
     union {
         int mInt;              // offset 0x0, size 0x4
@@ -27,7 +39,7 @@ struct TagValuePair {
         float mFloat;          // offset 0x0, size 0x4
         const void *mPointer;  // offset 0x0, size 0x4
     } mValue;                  // offset 0x4, size 0x4
-    const TagValuePair *mNext; // offset 0x8, size 0x4
+    mutable const TagValuePair *mNext; // offset 0x8, size 0x4
 };
 
 #define NULLALLOCTVP EA::TagValuePair(EA::Allocator::ATT_NULL, 0) // Decl: 98

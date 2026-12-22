@@ -4,6 +4,7 @@
 #include <ctype.h>
 
 #include "dolphin/os.h"
+#include "realcore/realmem.h"
 #include "realcore/realsystem/realsystem.h"
 
 extern "C" {
@@ -19,9 +20,13 @@ void PCinit();
 extern OSThread ReadFileThread;
 extern OSMessageQueue ReadFileThreadMsgQ;
 extern void* ReadFileThreadMsgData[32];
-extern void* ReadFileThreadFunc(void* arg);
+void* ReadFileThreadFunc(void* arg);
+void AyncDVDCallback(long result, DVDFileInfo* fileInfo);
 
 extern DVDReadState lbl_806ADEC0;
+
+#define ROUND_DOWN_32(x) ((x) & ~31)
+#define ROUND_UP_32(x) (((x) + 31) & ~31)
 
 // Starts the asynchronous file reader and initializes access to host files.
 void initfiledev() {
@@ -93,11 +98,13 @@ int MyStrCmpi(const char* path, const char* prefix) {
 int openfile(char* filename, unsigned int flags, HANDLE_def* handle) {
     char path[256];
     const char* hostPrefixes[] = { "hd:\\", "hd:/", "hd:" };
+    int result;
+    DVDFileInfo* fileInfo = &handle->dvdFile;
     bool useHost = (flags & 1) == 0;
     int prefixLength = 0;
 
     if (!useHost) {
-        for (int i = 0; i < 3; ++i) {
+        for (unsigned int i = 0; i < 3; ++i) {
             prefixLength = MyStrCmpi(filename, hostPrefixes[i]);
             if (prefixLength) {
                 useHost = true;
@@ -108,34 +115,34 @@ int openfile(char* filename, unsigned int flags, HANDLE_def* handle) {
 
     if (useHost) {
         FixSlash(path, filename + prefixLength);
-        int result = openfile_plat(path, flags, &handle->pcFile);
+        result = openfile_plat(path, flags, &handle->pcFile);
         if (!result) {
             PCclose(handle->pcFile);
         } else {
             handle->device = 3;
         }
-        return result;
-    }
-
-    int i;
-    for (i = 0; filename[i]; ++i) {
-        if (filename[i] == '\\') {
-            path[i] = '/';
+    } else {
+        int i;
+        for (i = 0; filename[i]; ++i) {
+            if (filename[i] == '\\') {
+                path[i] = '/';
+            } else {
+                path[i] = filename[i];
+            }
+        }
+        path[i] = filename[i];
+        int entry = DVDConvertPathToEntrynum(path);
+        if (entry == -1) {
+            result = 0;
         } else {
-            path[i] = filename[i];
+            result = DVDFastOpen(entry, fileInfo);
+            if (!result) {
+                DVDClose(&handle->dvdFile);
+            }
         }
-    }
-    path[i] = filename[i];
-    int entry = DVDConvertPathToEntrynum(path);
-    int result = 0;
-    if (entry != -1) {
-        result = DVDFastOpen(entry, &handle->dvdFile);
-        if (!result) {
-            DVDClose(&handle->dvdFile);
+        if (result) {
+            handle->device = 2;
         }
-    }
-    if (result) {
-        handle->device = 2;
     }
     return result;
 }
@@ -149,6 +156,155 @@ int closefile(HANDLE_def* handle) {
         result = DVDClose(&handle->dvdFile);
     }
     return result == 0;
+}
+
+// Ends the DVD transfer and wakes the file worker for completion dispatch.
+void QEndOp() {
+    lbl_806ADEC0.phase = 5;
+    AyncDVDCallback(0, 0);
+}
+
+// Finishes one stage of a DVD transfer and starts the next.
+void AyncDVDRead(DVDFileInfo* fileInfo) {
+    if (lbl_806ADEC0.phase == 2) {
+        MEM_copy((void*)lbl_806ADEC0.dest, lbl_806ADEC0.bounce + lbl_806ADEC0.leadIn, lbl_806ADEC0.leadInBytes);
+        lbl_806ADEC0.offset += lbl_806ADEC0.leadInBytes;
+        lbl_806ADEC0.dest += lbl_806ADEC0.leadInBytes;
+    } else if (lbl_806ADEC0.phase == 3) {
+        DCInvalidateRange((void*)lbl_806ADEC0.dest, lbl_806ADEC0.destEndRoundedDown - lbl_806ADEC0.dest);
+        int length = lbl_806ADEC0.destEndRoundedDown - lbl_806ADEC0.dest;
+        lbl_806ADEC0.offset += length;
+        lbl_806ADEC0.dest += length;
+    } else if (lbl_806ADEC0.phase == 4) {
+        int length = lbl_806ADEC0.destEnd - lbl_806ADEC0.dest;
+        if (length > 0x4000) {
+            length = 0x4000;
+        }
+        MEM_copy((void*)lbl_806ADEC0.dest, lbl_806ADEC0.bounce, length);
+        lbl_806ADEC0.offset += length;
+        lbl_806ADEC0.dest += length;
+    } else if (lbl_806ADEC0.phase == 1) {
+        MEM_copy((void*)lbl_806ADEC0.dest, lbl_806ADEC0.bounce + lbl_806ADEC0.leadIn, lbl_806ADEC0.length);
+        lbl_806ADEC0.phase = 1;
+        QEndOp();
+        return;
+    }
+
+    if (lbl_806ADEC0.dest == lbl_806ADEC0.destRoundedUp && lbl_806ADEC0.dest < lbl_806ADEC0.destEndRoundedDown) {
+        lbl_806ADEC0.phase = 3;
+        lbl_806ADEC0.bytesRead =
+            DVDReadAsyncPrio(fileInfo, (void*)lbl_806ADEC0.dest, lbl_806ADEC0.destEndRoundedDown - lbl_806ADEC0.dest,
+                             lbl_806ADEC0.offset, AyncDVDCallback, 2);
+    } else if (lbl_806ADEC0.destEnd > lbl_806ADEC0.dest) {
+        int length = ROUND_UP_32(lbl_806ADEC0.destEnd - lbl_806ADEC0.dest);
+        if (length > 0x4000) {
+            length = 0x4000;
+        }
+        lbl_806ADEC0.phase = 4;
+        lbl_806ADEC0.bytesRead +=
+            DVDReadAsyncPrio(fileInfo, lbl_806ADEC0.bounce, length, lbl_806ADEC0.offset, AyncDVDCallback, 2);
+    } else {
+        QEndOp();
+    }
+}
+
+// Starts a DVD read of any alignment, a stage at a time.
+int StartNonAlignedAyncRead(DVDFileInfo* fileInfo, void* buffer, long offset, long length) {
+    if (length == 0) {
+        QEndOp();
+        return 0;
+    }
+    lbl_806ADEC0.length = length;
+    lbl_806ADEC0.offset = offset;
+    lbl_806ADEC0.dest = (int)buffer;
+    lbl_806ADEC0.destRoundedDown = ROUND_DOWN_32(lbl_806ADEC0.dest);
+    lbl_806ADEC0.destRoundedUp = ROUND_UP_32(lbl_806ADEC0.dest);
+    lbl_806ADEC0.destEnd = lbl_806ADEC0.dest + length;
+    lbl_806ADEC0.destEndRoundedDown = ROUND_DOWN_32(lbl_806ADEC0.destEnd);
+    lbl_806ADEC0.offsetRoundedDown = ROUND_DOWN_32(offset);
+    lbl_806ADEC0.offsetRoundedUp = ROUND_UP_32(offset);
+    lbl_806ADEC0.offsetEnd = offset + length;
+    lbl_806ADEC0.offsetEndRoundedDown = ROUND_DOWN_32(lbl_806ADEC0.offsetEnd);
+    lbl_806ADEC0.leadIn = offset - lbl_806ADEC0.offsetRoundedDown;
+    lbl_806ADEC0.leadInBytes = 32 - lbl_806ADEC0.leadIn;
+    lbl_806ADEC0.bytesRead = 0;
+
+    if (length < 32) {
+        lbl_806ADEC0.phase = 1;
+        lbl_806ADEC0.bytesRead =
+            DVDReadAsyncPrio(fileInfo, lbl_806ADEC0.bounce,
+                             ROUND_UP_32(lbl_806ADEC0.offsetEnd - lbl_806ADEC0.offsetRoundedDown),
+                             lbl_806ADEC0.offsetRoundedDown, AyncDVDCallback, 2);
+    } else if (lbl_806ADEC0.leadIn != 0) {
+        lbl_806ADEC0.phase = 2;
+        lbl_806ADEC0.bytesRead +=
+            DVDReadAsyncPrio(fileInfo, lbl_806ADEC0.bounce, ROUND_UP_32(lbl_806ADEC0.leadInBytes),
+                             lbl_806ADEC0.offsetRoundedDown, AyncDVDCallback, 2);
+    } else if (lbl_806ADEC0.dest == lbl_806ADEC0.destRoundedUp &&
+               lbl_806ADEC0.dest < lbl_806ADEC0.destEndRoundedDown) {
+        lbl_806ADEC0.phase = 3;
+        lbl_806ADEC0.bytesRead =
+            DVDReadAsyncPrio(fileInfo, (void*)lbl_806ADEC0.dest, lbl_806ADEC0.destEndRoundedDown - lbl_806ADEC0.dest,
+                             lbl_806ADEC0.offset, AyncDVDCallback, 2);
+    } else if (lbl_806ADEC0.destEnd > lbl_806ADEC0.dest) {
+        int size = ROUND_UP_32(lbl_806ADEC0.destEnd - lbl_806ADEC0.dest);
+        if (size > 0x4000) {
+            size = 0x4000;
+        }
+        lbl_806ADEC0.phase = 4;
+        lbl_806ADEC0.bytesRead +=
+            DVDReadAsyncPrio(fileInfo, lbl_806ADEC0.bounce, size, lbl_806ADEC0.offset, AyncDVDCallback, 2);
+    }
+    return lbl_806ADEC0.length;
+}
+
+// Wakes the file worker once an asynchronous DVD request finishes.
+void AyncDVDCallback(long, DVDFileInfo*) {
+    OSSendMessage(&ReadFileThreadMsgQ, (void*)1, 1);
+}
+
+void AyncDVDCallback(long, DVDFileInfo*);
+
+// Processes host and DVD reads, then lets the file system deliver each completion.
+void* ReadFileThreadFunc(void*) {
+    void* message;
+    while (1) {
+        OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
+        volatile HANDLE_def* handle = lbl_806ADEC0.handle;
+        void* buffer = (void*)lbl_806ADEC0.buffer;
+        int offset = lbl_806ADEC0.requestOffset;
+        int length = lbl_806ADEC0.requestLength;
+        if (handle->device == 3) {
+            PClseek(handle->pcFile, offset, 0);
+            PCread(handle->pcFile, buffer, length);
+        } else {
+            StartNonAlignedAyncRead((DVDFileInfo*)&handle->dvdFile, buffer, offset, length);
+            OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
+            while (lbl_806ADEC0.phase != 5) {
+                AyncDVDRead((DVDFileInfo*)&handle->dvdFile);
+                OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
+            }
+        }
+
+        while (1) {
+            int status = DVDGetDriveStatus();
+            if (status == 0 || status == 8 || status == 1) {
+                break;
+            }
+            THREAD_yield(100);
+        }
+        iFILE_CommandCompleteCallback(1);
+    }
+}
+
+// Passes the file range and output buffer to the device's asynchronous read thread.
+int readfile(HANDLE_def* handle, void* buffer, int offset, int length) {
+    lbl_806ADEC0.handle = handle;
+    lbl_806ADEC0.buffer = buffer;
+    lbl_806ADEC0.requestOffset = offset;
+    lbl_806ADEC0.requestLength = length;
+    OSSendMessage(&ReadFileThreadMsgQ, 0, 1);
+    return 1;
 }
 
 // Writes at a byte offset on the host backend. DVD handles reject writes.
@@ -177,63 +333,4 @@ int getfilesize(HANDLE_def* handle) {
 // The GameCube file device reports deletion as unsupported.
 int deletefile(char*) {
     return -1;
-}
-
-// Passes the file range and output buffer to the device's asynchronous read thread.
-int readfile(HANDLE_def* handle, void* buffer, int offset, int length) {
-    lbl_806ADEC0.handle = handle;
-    lbl_806ADEC0.offset = offset;
-    lbl_806ADEC0.buffer = buffer;
-    lbl_806ADEC0.length = length;
-    OSSendMessage(&ReadFileThreadMsgQ, 0, 1);
-    return 1;
-}
-
-void AyncDVDCallback(long, DVDFileInfo*);
-
-// Ends the DVD transfer and wakes the file worker for completion dispatch.
-void QEndOp() {
-    lbl_806ADEC0.phase = 5;
-    AyncDVDCallback(0, 0);
-}
-
-int AyncDVDRead(DVDFileInfo* fileInfo);
-int StartNonAlignedAyncRead(DVDFileInfo* fileInfo, void* buffer, long offset, long length);
-
-// Wakes the file worker once an asynchronous DVD request finishes.
-void AyncDVDCallback(long, DVDFileInfo*) {
-    OSSendMessage(&ReadFileThreadMsgQ, (void*)1, 1);
-}
-
-// Processes host and DVD reads, then lets the file system deliver each completion.
-void* ReadFileThreadFunc(void*) {
-    void* message;
-    while (1) {
-        OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
-        HANDLE_def* handle = lbl_806ADEC0.handle;
-        int offset = lbl_806ADEC0.offset;
-        void* buffer = lbl_806ADEC0.buffer;
-        int length = lbl_806ADEC0.length;
-        if (handle->device == 3) {
-            PClseek(handle->pcFile, offset, 0);
-            PCread(handle->pcFile, buffer, length);
-        } else {
-            DVDFileInfo* fileInfo = &handle->dvdFile;
-            StartNonAlignedAyncRead(fileInfo, buffer, offset, length);
-            OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
-            while (lbl_806ADEC0.phase != 5) {
-                AyncDVDRead(fileInfo);
-                OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
-            }
-        }
-
-        while (1) {
-            int status = DVDGetDriveStatus();
-            if (status == 0 || status == 8 || status == 1) {
-                break;
-            }
-            THREAD_yield(100);
-        }
-        iFILE_CommandCompleteCallback(1);
-    }
 }

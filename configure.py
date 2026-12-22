@@ -417,8 +417,9 @@ cflags_vp6 = ["-O2", "-mps-float"]
 cflags_rcmp = ["-O2"]
 # EA's memory card library (librealmemcardz.a, its own package beside realcore) was built apart from
 # the game: small data on, measured on memcard_memvectors.cpp; -O2 and the rest are assumed from
-# the other EA libraries (docs/compiler.md "realmemcard and spch").
-cflags_realmemcard = ["-O2"]
+# the other EA libraries. -fno-weak because each file keeps its own copies of inline functions and
+# vtables, in its .text and .rodata (docs/compiler.md "realmemcard and spch").
+cflags_realmemcard = ["-O2", "-fno-weak"]
 # EA's speech library (libspchz.a, its own package) was built with small data off, measured on
 # sptick. Its loops scale their index on every pass, so -fno-strength-reduce: 116 of its 116
 # functions are exact with it and 70 without (docs/compiler.md "realmemcard and spch").
@@ -693,12 +694,13 @@ config.libs = [
         [
             Object(NonMatching, "realmemcard/gc_interface.cpp"),
             Object(Matching, "realmemcard/gc_public.cpp"),
-            Object(NonMatching, "realmemcard/interfaceimp.cpp"),
+            SnObject(Matching, "realmemcard/interfaceimp.cpp"),
             Object(NonMatching, "realmemcard/locale.cpp"),
-            Object(NonMatching, "realmemcard/memcard_memvectors.cpp"),
-            Object(NonMatching, "realmemcard/gc_blockcalculator.cpp"),
-            Object(NonMatching, "realmemcard/gc_driver.cpp"),
-            Object(NonMatching, "realmemcard/Unk803F13A0.cpp"),
+            Object(Matching, "realmemcard/memcard_memvectors.cpp"),
+            SnObject(Matching, "realmemcard/gc_blockcalculator.cpp"),
+            SnObject(Matching, "realmemcard/gc_driver.cpp"),
+            SnObject(Matching, "realmemcard/Unk803F13A0.cpp"),
+            Object(NonMatching, "realmemcard/Unk803F24E8.cpp"),
         ],
     ),
     EaglLib(
@@ -823,29 +825,29 @@ config.libs = [
     RealcoreLib(
         "realfile",
         [
-            Object(NonMatching, "realcore/realfile/filesys.cpp"),
-            Object(NonMatching, "realcore/realfile/filesysopts.cpp"),
+            Object(Matching, "realcore/realfile/filesys.cpp"),
+            StaticInitObject(Matching, "realcore/realfile/filesysopts.cpp"),
             Object(Matching, "realcore/realfile/hlafile.cpp"),
-            Object(NonMatching, "realcore/realfile/hlsfile.cpp"),
+            Object(Matching, "realcore/realfile/hlsfile.cpp"),
             Object(Matching, "realcore/realfile/loadpack.cpp"),
             Object(NonMatching, "realcore/realfile/stream.cpp"),
-            Object(NonMatching, "realcore/realfile/syncfile.cpp"),
-            Object(NonMatching, "realcore/realfile/filedev.cpp"),
+            Object(Matching, "realcore/realfile/syncfile.cpp"),
+            Object(Matching, "realcore/realfile/filedev.cpp"),
             Object(Matching, "realcore/realfile/Unk803FC190.cpp"),
             Object(Matching, "realcore/realfile/locatbig.cpp"),
-            Object(NonMatching, "realcore/realfile/Unk803FC798.cpp"),
+            Object(Matching, "realcore/realfile/Unk803FC798.cpp"),
         ],
     ),
     RealcoreLib(
         "realsystem",
         [
-            Object(NonMatching, "realcore/realsystem/inittmr.cpp"),
+            Object(Matching, "realcore/realsystem/inittmr.cpp"),
             Object(Matching, "realcore/realsystem/memcopy.cpp"),
             Object(Matching, "realcore/realsystem/memfill.cpp"),
             Object(Matching, "realcore/realsystem/threads.cpp"),
             Object(Matching, "realcore/realsystem/timerthread.cpp"),
             Object(Matching, "realcore/realsystem/abortmsg.cpp"),
-            Object(NonMatching, "realcore/realsystem/cpudetect.cpp"),
+            Object(Matching, "realcore/realsystem/cpudetect.cpp"),
             Object(Matching, "realcore/realsystem/crc.cpp"),
             Object(Matching, "realcore/realsystem/debugger.cpp"),
             Object(Matching, "realcore/realsystem/memclear.cpp"),
@@ -858,7 +860,7 @@ config.libs = [
             Object(Matching, "realcore/realsystem/exit.cpp"),
             Object(Matching, "realcore/realsystem/Unk80400870.cpp"),
             Object(Matching, "realcore/realsystem/printstr.cpp"),
-            Object(NonMatching, "realcore/realsystem/Unk80400C1C.cpp"),
+            Object(Matching, "realcore/realsystem/Unk80400C1C.cpp"),
             Object(Matching, "realcore/realsystem/timer.cpp"),
             Object(Matching, "realcore/realsystem/Unk80400DE4.cpp"),
             Object(Matching, "realcore/realsystem/Unk80400EF8.cpp"),
@@ -884,7 +886,7 @@ config.libs = [
             Object(Matching, "realcore/realmath/rmv3arit.cpp"),
             Object(Matching, "realcore/realmath/rmv3flot.cpp"),
             Object(Matching, "realcore/realmath/rmv3math.cpp"),
-            Object(NonMatching, "realcore/realmath/Unk80402570.cpp"),
+            StaticInitObject(Matching, "realcore/realmath/Unk80402570.cpp"),
         ],
     ),
     RealcoreLib(
@@ -892,8 +894,8 @@ config.libs = [
         [
             Object(Matching, "realcore/realstd/locale.cpp"),
             Object(Matching, "realcore/realstd/Unk80402EF8.cpp"),
-            Object(NonMatching, "realcore/realstd/ustrcore.cpp"),
-            Object(NonMatching, "realcore/realstd/ustrspf.cpp"),
+            Object(Matching, "realcore/realstd/ustrcore.cpp"),
+            Object(Matching, "realcore/realstd/ustrspf.cpp"),
             Object(Matching, "realcore/realstd/Unk80403DE4.cpp"),
         ],
     ),

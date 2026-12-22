@@ -9,7 +9,10 @@ dead-strips them at symbol granularity, keeping the remaining symbols in their o
   * local data is kept whole when anything references it, or when its section is addressed through
     a -O4,p pool symbol (...data.0 / ...bss.0); local data nobody references is stripped like
     global data. An archive member whose every function was stripped still leaves its kept
-    locals in the DOL.
+    locals in the DOL;
+  * a library built with -fno-weak has a copy of each inline function and virtual table in every
+    object that uses it. The first copy of a function stays and the calls in the later objects go
+    to it. The later copies of a table stay, but the code reads the first one.
 So the DOL holds a subset of each library object. This tool reproduces that: it keeps the symbols
 that config/<ver>/symbols.txt names inside the unit's ranges in config/<ver>/splits.txt, and
 deletes every other function and global, fixing up section contents, relocations, symbols and
@@ -38,6 +41,7 @@ STT_OBJECT = 1
 STT_FUNC = 2
 STT_SECTION = 3
 STB_LOCAL = 0
+STB_GLOBAL = 1
 DATA_GRANULE = 8  # the linker strips global data in 8-byte units (the remainder stays)
 
 
@@ -59,14 +63,16 @@ def unit_ranges(unit):
 
 
 def target_symbols(unit):
-    """({section: set(names)}, {section: set(names)}): the symbols symbols.txt names inside the unit's
-    split ranges, and all those it names in the sections the unit has no range for.
+    """({section: set(names)}, {section: set(names)}, set(names)): the symbols symbols.txt names inside
+    the unit's split ranges, all those it names in the sections the unit has no range for, and the
+    functions and virtual tables it names in other units.
     Placeholder names (fn_/lbl_/...) are not kept: a symbol the DOL keeps must carry its real name."""
     ranges = unit_ranges(unit)
     if ranges is None:
-        return None, None
+        return None, None, None
     names = {sec: set() for sec in ranges}
     unsplit = {}
+    elsewhere = set()
     with open(os.path.join(ROOT, "config", VER, "symbols.txt")) as f:
         for line in f:
             m = re.match(r"^(\S+) = (\.\w+):0x([0-9A-Fa-f]+);", line)
@@ -79,7 +85,9 @@ def target_symbols(unit):
                 unsplit.setdefault(sec, set()).add(name)
             elif any(start <= addr < end for start, end in ranges[sec]):
                 names[sec].add(name)
-    return names, unsplit
+            elif sec == ".text" or name.startswith("_vt."):
+                elsewhere.add(name)
+    return names, unsplit, elsewhere
 
 
 class Elf:
@@ -149,7 +157,7 @@ def main():
     ap.add_argument("object")
     args = ap.parse_args()
 
-    keep, unsplit = target_symbols(args.unit)
+    keep, unsplit, elsewhere = target_symbols(args.unit)
     if keep is None:
         sys.exit(f"strip_unused: unit {args.unit} not in splits.txt")
 
@@ -212,6 +220,7 @@ def main():
     removed = {}
     dead = {}
     removed_idx = set()
+    merged = {}  # {(section, offset): symbol} of the inline copies whose references go to another unit
     for i, s in enumerate(syms):
         shndx, stype, bind = s[5], s[3] & 0xF, s[3] >> 4
         if shndx == 0 or shndx >= elf.shnum:
@@ -224,6 +233,10 @@ def main():
         name = sym_name(s)
         if name in keep.get(secname, ()):
             continue
+        if args.gcc and bind == STB_LOCAL and name in elsewhere:
+            merged[shndx, s[1]] = i
+            if stype != STT_FUNC:
+                continue
         # The two mode-code objects have no data ranges (refnames/datacuts.tsv says why), so data
         # that symbols.txt names and a kept function uses stays.
         if args.gcc and stype != STT_FUNC and refcount[i] and name in unsplit.get(secname, ()):
@@ -296,6 +309,11 @@ def main():
                 s[1] -= d
         remap[i] = len(new_syms)
         new_syms.append(s)
+    # The copy that the references go to is an undefined global here.
+    external = {}
+    for i in merged.values():
+        external[i] = len(new_syms)
+        new_syms.append([syms[i][0], 0, 0, STB_GLOBAL << 4, 0, 0])
     elf.contents[symtab] = bytearray().join(struct.pack(">IIIBBH", *s) for s in new_syms)
     first_global = next((k for k, s in enumerate(new_syms) if (s[3] >> 4) != 0), len(new_syms))
     elf.sections[symtab][7] = first_global
@@ -313,6 +331,9 @@ def main():
                 continue  # relocation inside a stripped symbol
             if target in removed:
                 r_off = shift(target, r_off)
+            if sym in external:
+                out += struct.pack(">IIi", r_off, (external[sym] << 8) | rtype, r_add)
+                continue
             if sym in removed_idx:
                 if not args.gcc or elf.sections[target][2] & 0x4:  # SHF_EXECINSTR
                     sys.exit(
@@ -323,6 +344,9 @@ def main():
                 elf.contents[target][r_off : r_off + 4] = b"\0\0\0\0"
                 continue
             s = syms[sym]
+            if (s[3] & 0xF) == STT_SECTION and (s[5], r_add) in merged:
+                out += struct.pack(">IIi", r_off, (external[merged[s[5], r_add]] << 8) | rtype, 0)
+                continue
             if (s[3] & 0xF) == STT_SECTION and s[5] in removed:
                 try:
                     r_add = shift(s[5], r_add)
