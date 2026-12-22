@@ -157,14 +157,14 @@ enum eBallSurface {
     SURFACE_CENTER_WALL = 7,
     SURFACE_RIGHT_WALL = 8,
     // Only the batting mini game's ballpark has these.
-    SURFACE_UNK_9 = 9,      // of wood
+    SURFACE_WOOD = 9,
     SURFACE_TARGET_50 = 10, // the targets, by their points
     SURFACE_TARGET_100 = 11,
     SURFACE_TARGET_100_B = 12,
     SURFACE_TARGET_200 = 13,
     SURFACE_TARGET_400 = 14,
     SURFACE_FENCE = 15,
-    SURFACE_UNK_16 = 16,    // of metal
+    SURFACE_METAL = 16,
     SURFACE_SECOND_FOUL_POLE = 17
 };
 

@@ -1,5 +1,6 @@
 // particles.cpp: dust, smoke and fireworks. See particles.h. Built inside unk_80303AC4.cpp; the file
 // name is ours.
+#include "unk/animclientregistry.h"
 #include "unk/particles.h"
 
 #include "common/ai/general/stadium.h"
@@ -45,8 +46,6 @@ extern COORD2 gParticleCorners[4];
 extern int gHideParticles;
 extern int gShowParticles;
 extern bool gDrawParticles;
-
-extern "C" cAnimClient* GetRegisteredAnimOwner(int index);
 
 // Makes room for the vertices and works out the sines and cosines.
 cParticleBuffer::cParticleBuffer(int capacity)

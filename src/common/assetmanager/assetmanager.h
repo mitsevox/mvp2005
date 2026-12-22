@@ -470,7 +470,7 @@ private:
     SHAPE* mTextures[kPictureCount];
     void* mPrimaryBuffer;
     void* mAlternateBuffer;
-    unsigned int mUnk98; // Initialized word whose role is unknown.
+    unsigned int mUnk98; // LoadFonts stores whether it loaded a second font. Nothing reads it.
     int mVariantKey;
     int mSourceKey;
     TextureSetSource mSource;
@@ -1160,7 +1160,7 @@ public:
     void BindSecondTextureSet(const TextureSetSource* source);
 
     void BindOverrideTextureSet(const TextureSetSource* source);
-    void BindFallbackTextureSet(int useAlternateBank);
+    void BindFallbackTextureSet(int isCooperstown);
     void AllocateTextureCaches(int useSmallCache);
     void ReleaseTextureCaches();
     void ClearTextureCaches();

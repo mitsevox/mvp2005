@@ -53,7 +53,7 @@ void cBackend::Restart()
 // Sets the day the game is played on and its place in the schedule.
 void cBackend::SetDate(int level, int seasonGame, int day, int timeOfDay)
 {
-    mConditions->mDate = fn_80329FA0(day);
+    mConditions->mDate = GetDayDate(day);
     mConditions->mLevel = level;
     mConditions->mSeasonGame = seasonGame;
     mConditions->mTimeOfDay = timeOfDay;
@@ -256,7 +256,7 @@ void cBackend::SaveToSeason()
         statLevels[TEAM_HOME] = GetLevelStatSet(levels[TEAM_HOME], 1);
         statLevels[TEAM_AWAY] = GetLevelStatSet(levels[TEAM_AWAY], 1);
         cSeason* season = cSeason::Get();
-        short year = fn_80329FA0(database->GetCurrentDay()).year;
+        short year = GetDayDate(database->GetCurrentDay()).year;
         for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
             cInGameTeam& team = mGame.GetState()->mTeams[side];
             int teamID = team.mRecord.mKey;

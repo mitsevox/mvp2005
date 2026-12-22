@@ -42,6 +42,8 @@ public:
 
     // Returns the buffer for assembling the next packed timeline sample.
     TimelineChunk* GetSampleScratch() const { return mSampleScratch; }
+    // The buffer for one object's pose, recorded by itself.
+    TimelineChunk* GetPoseScratch() const { return mPoseScratch; }
 
     // The scene in a slot, 0 to 2; 0 when the slot is free or past the last one.
     cTPScene* GetScene(unsigned int slot) const {
@@ -72,7 +74,7 @@ public:
     int mSkipDrawing;              // 0x28 frames run but are not drawn
     int mBlankFrames;              // 0x2C frames left that are not drawn, counted down by input
     TimelineChunk* mSampleScratch; // 0x30 where a replay sample is put together
-    void* mSampleBuffer;           // 0x34 a second buffer of the same size
+    TimelineChunk* mPoseScratch;   // 0x34 where the sample of one object is put together
 };
 
 // The loop start-up creates, and the first loop constructed. They are the same object.
@@ -90,7 +92,7 @@ extern cFrameRates gFrameRates;
 
 extern "C" {
 // Formats a line for the programmer and, when debugging is on, hands it to the function that prints it.
-int fn_8033E958(const char* format, ...);
+int ReportDebugMessage(const char* format, ...);
 
 // Interval timers: 0 a whole frame, 1 the updates before drawing, 2 a whole frame for the frame rate.
 void MarkIntervalStart(int index);

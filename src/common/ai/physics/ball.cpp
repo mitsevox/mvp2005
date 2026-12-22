@@ -23,6 +23,7 @@
 #include "eagl/tevstage.h"
 #include "gc/exception/floatcolor.h"
 #include "unk/actorrenderclient.h"
+#include "unk/animclientregistry.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
@@ -30,7 +31,6 @@
 #include "unk/scenerender.h"
 #include <math.h>
 
-extern "C" int FindAnimOwnerSlot(void* owner);
 // The tuning of throws and of the way the ball is turned in the hand, and the name it is found by.
 extern cBallTunables* gBallTuning;
 extern unsigned int gBallTuningHash;
@@ -3059,11 +3059,11 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
                     } else {
                         event = FLIGHT_WALL;
                     }
-                } else if (surface == SURFACE_UNK_9) {
+                } else if (surface == SURFACE_WOOD) {
                     event = FLIGHT_UNK_15;
                 } else if (surface == SURFACE_FENCE) {
                     event = FLIGHT_FENCE;
-                } else if (surface == SURFACE_UNK_16) {
+                } else if (surface == SURFACE_METAL) {
                     event = FLIGHT_UNK_22;
                 } else if (surface == SURFACE_SECOND_FOUL_POLE) {
                     event = FLIGHT_SECOND_FOUL_POLE;

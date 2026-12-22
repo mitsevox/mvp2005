@@ -25,6 +25,7 @@
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptmanager.h"
 #include "common/deleteandclear.h"
+#include "common/testhash.h"
 #include "common/inifile.h"
 #include "unk/audio.h"
 #include "unk/crowd.h"
@@ -38,7 +39,8 @@ int CheckControllerAvailable(int slot, int checkMode);
 // The numbers of the players' heads go from 1 up to this.
 enum { kHighestHead = 900 };
 
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
+extern "C" void UpdateHeapFreeSpaceSamples();
 const TextureSetProfile* GetTextureSetProfile(int index);
 void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
 
@@ -53,6 +55,17 @@ struct cDebugCameraPlace {
     cDebugCameraManual mTunables;
     float mProjectionScale; // 0x44
 };
+
+// The places that the debug camera was left at with each of the three save lines.
+cDebugCameraPlace gDebugCameraLeft;
+cDebugCameraPlace gDebugCameraCenter;
+cDebugCameraPlace gDebugCameraRight;
+
+// Where the teleport page puts a player, on the ground.
+COORD2 gTeleportLocation = gZeroCoord2;
+
+// The events that go with a script started from the menu.
+TimelineEvent gScriptEvents[3] = { lbl_805EBA10, lbl_805EBA10, lbl_805EBA10 };
 
 // The game's own switches and numbers that the pages change.
 extern bool gAllTaggingOn;
@@ -72,14 +85,10 @@ extern int gBoneScalingIndex;
 extern int gCameraSelection;
 extern int gCurrentScriptEvent;
 extern bool gCycleGeometry;
-extern cDebugCameraPlace gDebugCameraCenter;
 extern int gDebugCameraCenterSaved;
-extern cDebugCameraPlace gDebugCameraLeft;
 extern int gDebugCameraLeftSaved;
-extern cDebugCameraPlace gDebugCameraRight;
 extern int gDebugCameraRightSaved;
 extern int gDebugCameraShown;
-extern COORD2 gDefaultPitchTarget;
 extern bool gDifferentRandomWhenReloading;
 extern bool gDisableEndPlayTimer;
 extern bool gDisableHeadTracking;
@@ -201,7 +210,6 @@ extern int gReplayActive;
 extern cTimelineSamples* gReplaySamples;
 extern int gRoutineCatches;
 extern bool gScriptDemoLoopOn;
-extern TimelineEvent gScriptEvents[3];
 extern bool gShowCatchStats;
 extern bool gShowClipBox;
 extern bool gShowDefensiveStrategy;
@@ -1567,21 +1575,21 @@ void ResetCatchStats()
 // Prints how the catches so far turned out, and how hard they were.
 void DumpCatchStats()
 {
-    fn_8033E958("\n\n");
-    fn_8033E958("; ;;;;;;;;;;;;;;;;;;;; BEGIN CATCH STATS DUMP ;;;;;;;;;;;;;;;;;;;;\n\n");
-    fn_8033E958("Bobbled = %d\n", gBobbledCatches);
-    fn_8033E958("Dropped = %d\n", gDroppedCatches);
-    fn_8033E958("Intentional Tips = %d\n", gIntentionalTips);
-    fn_8033E958("Intentional Misses = %d\n", gIntentionalMisses);
-    fn_8033E958("Unintentional Misses = %d\n", gUnintentionalMisses);
-    fn_8033E958("\n");
-    fn_8033E958("Routine = %d\n", gRoutineCatches);
-    fn_8033E958("Easy = %d\n", gEasyCatches);
-    fn_8033E958("Medium = %d\n", gMediumCatches);
-    fn_8033E958("Hard = %d\n", gHardCatches);
-    fn_8033E958("Extreme = %d\n", gExtremeCatches);
-    fn_8033E958("\n");
-    fn_8033E958("; ;;;;;;;;;;;;;;;;;;;; END CATCH STATS DUMP ;;;;;;;;;;;;;;;;;;;;\n\n");
+    ReportDebugMessage("\n\n");
+    ReportDebugMessage("; ;;;;;;;;;;;;;;;;;;;; BEGIN CATCH STATS DUMP ;;;;;;;;;;;;;;;;;;;;\n\n");
+    ReportDebugMessage("Bobbled = %d\n", gBobbledCatches);
+    ReportDebugMessage("Dropped = %d\n", gDroppedCatches);
+    ReportDebugMessage("Intentional Tips = %d\n", gIntentionalTips);
+    ReportDebugMessage("Intentional Misses = %d\n", gIntentionalMisses);
+    ReportDebugMessage("Unintentional Misses = %d\n", gUnintentionalMisses);
+    ReportDebugMessage("\n");
+    ReportDebugMessage("Routine = %d\n", gRoutineCatches);
+    ReportDebugMessage("Easy = %d\n", gEasyCatches);
+    ReportDebugMessage("Medium = %d\n", gMediumCatches);
+    ReportDebugMessage("Hard = %d\n", gHardCatches);
+    ReportDebugMessage("Extreme = %d\n", gExtremeCatches);
+    ReportDebugMessage("\n");
+    ReportDebugMessage("; ;;;;;;;;;;;;;;;;;;;; END CATCH STATS DUMP ;;;;;;;;;;;;;;;;;;;;\n\n");
 }
 
 // Lays out the page.
@@ -1777,16 +1785,16 @@ void DumpJerseyInfo()
     if (scene && scene->mBackend && scene->mBackend->mSettings) {
         cGameSettings* settings = scene->mBackend->mSettings;
         char name[16];
-        fn_8033E958("\n---=== Jersey Info Dump ===---\n");
+        ReportDebugMessage("\n---=== Jersey Info Dump ===---\n");
         settings->mUniforms[TEAM_HOME].GetName(name);
-        fn_8033E958("Home Jersey FE: %s\n", name);
+        ReportDebugMessage("Home Jersey FE: %s\n", name);
         settings->mUniforms[TEAM_HOME].GetUniformFileName(name);
-        fn_8033E958("Home Jersey IG: %s\n", name);
+        ReportDebugMessage("Home Jersey IG: %s\n", name);
         settings->mUniforms[TEAM_AWAY].GetName(name);
-        fn_8033E958("Away Jersey FE: %s\n", name);
+        ReportDebugMessage("Away Jersey FE: %s\n", name);
         settings->mUniforms[TEAM_AWAY].GetUniformFileName(name);
-        fn_8033E958("Away Jersey IG: %s\n", name);
-        fn_8033E958("---========================---\n\n");
+        ReportDebugMessage("Away Jersey IG: %s\n", name);
+        ReportDebugMessage("---========================---\n\n");
     }
 }
 

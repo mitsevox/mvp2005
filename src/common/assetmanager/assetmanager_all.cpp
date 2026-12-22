@@ -1451,7 +1451,7 @@ cBallparkGeometry::cBallparkGeometry(StadiumWalls* walls, StadiumColliders* coll
                 points[pointCount++].mPlace = corners[j];
             }
         }
-        int isKnown = 0;
+        bool isKnown = false;
         for (j = 0; j < edgeCount; j++) {
             if ((found[0] == starts[j] && found[1] == ends[j])
                 || (found[1] == starts[j] && found[0] == ends[j])) {
@@ -1464,7 +1464,7 @@ cBallparkGeometry::cBallparkGeometry(StadiumWalls* walls, StadiumColliders* coll
                     startHeights[j] = heights[0];
                 if (endHeights[j] < heights[1])
                     endHeights[j] = heights[1];
-                isKnown = 1;
+                isKnown = true;
                 break;
             }
         }
@@ -1527,6 +1527,7 @@ cBallparkGeometry::cBallparkGeometry(StadiumWalls* walls, StadiumColliders* coll
             COORD2 nextNormal = Normalize(mWalls[next].mNormal);
             COORD2 middle = Add(mWalls[i].mStart, Scale(mWalls[i].mSide, 0.5f));
             COORD2 nextMiddle = Add(mWalls[next].mStart, Scale(mWalls[next].mSide, 0.5f));
+            // Both have a length of 1 already.
             if (DotProduct(Normalize(normal), Normalize(nextNormal)) <= cosf(30.0f * (3.141593f / 180.0f))) {
                 float front = DotProduct(normal, Subtract(nextMiddle, middle));
                 float nextFront = DotProduct(nextNormal, Subtract(middle, nextMiddle));
@@ -1632,7 +1633,8 @@ cBallparkGeometry::cBallparkGeometry(StadiumWalls* walls, StadiumColliders* coll
     Build();
 }
 
-// Frees what the constructor and Build made. The triangles are an array, but they are freed as one object.
+// Frees what the constructor and Build made. The triangles are an array, but they are freed as one
+// object, which is EA's mistake.
 cBallparkGeometry::~cBallparkGeometry()
 {
     DELETE_ARRAY_AND_CLEAR(mStrips[1])
@@ -1689,7 +1691,7 @@ int cBallparkGeometry::CastRayAtBase(int base, const COORD3* from, const COORD3*
     float fromOffsetZ = place.z - from->z;
     if (Abs(toOffsetZ) > reach && Abs(fromOffsetZ) > reach)
         return 0;
-    int isHit = 0;
+    bool isHit = false;
     COORD3 start = *from;
     COORD3 direction = Subtract(*to, *from);
     float best = 9999999.0f;
@@ -1700,7 +1702,7 @@ int cBallparkGeometry::CastRayAtBase(int base, const COORD3* from, const COORD3*
     COORD3 facing;
     for (int i = 0; i < kBaseTriangles; i++) {
         if (CastRayAtTriangle(start, direction, mBaseTriangles[base][i], radius, &time, &point, &facing)) {
-            isHit = 1;
+            isHit = true;
             if (time < best) {
                 best = time;
                 bestHit = point;
@@ -1771,6 +1773,7 @@ private:
     cBallparkGeometry::cSector* mSectors[cBallparkGeometry::kSectors]; // 0xC
 };
 
+// Lists the walls in the sectors that a line passes.
 inline void cBallparkGeometry::FindWalls(const COORD3& from, const COORD3& direction, cSectorIterator& iterator)
 {
     int first = GetSector(from);
@@ -1782,6 +1785,7 @@ inline void cBallparkGeometry::FindWalls(const COORD3& from, const COORD3& direc
     iterator.Reset();
 }
 
+// Lists the triangles in the sectors that a line passes.
 inline void cBallparkGeometry::FindTriangles(const COORD3& from, const COORD3& direction, cSectorIterator& iterator)
 {
     int first = GetSector(from);
@@ -1798,7 +1802,7 @@ int cBallparkGeometry::CastRayAtTriangles(const COORD3* from, const COORD3* to, 
 {
     COORD3 start = *from;
     COORD3 direction = Subtract(*to, *from);
-    cBallparkTriangle* triangle = 0;
+    cBallparkTriangle* triangle = 0; // set for each triangle before it is read
     cSectorIterator iterator;
     FindTriangles(start, direction, iterator);
     for (; iterator.IsValid(); iterator.Next()) {
@@ -1817,7 +1821,7 @@ int cBallparkGeometry::CastRayAtTriangles(const COORD3* from, const COORD3* to, 
             else if (triangle->mSurface == kTriangleRightWall)
                 surface = SURFACE_RIGHT_WALL;
             else if (triangle->mSurface == kTriangleWood)
-                surface = SURFACE_UNK_9;
+                surface = SURFACE_WOOD;
             else if (triangle->mSurface == kTriangleTarget50)
                 surface = SURFACE_TARGET_50;
             else if (triangle->mSurface == kTriangleTarget100)
@@ -1831,7 +1835,7 @@ int cBallparkGeometry::CastRayAtTriangles(const COORD3* from, const COORD3* to, 
             else if (triangle->mSurface == kTriangleFence)
                 surface = SURFACE_FENCE;
             else if (triangle->mSurface == kTriangleMetal)
-                surface = SURFACE_UNK_16;
+                surface = SURFACE_METAL;
             else if (triangle->mSurface == kTriangleSecondFoulPole)
                 surface = SURFACE_SECOND_FOUL_POLE;
             return surface;
@@ -1898,7 +1902,7 @@ int cBallparkGeometry::CastRayAtWalls(const COORD3* from, const COORD3* to, floa
 // Only the start of each wall is measured to choose the nearest.
 float cBallparkGeometry::FindNearestWallPoint(const COORD3* from, COORD3* nearest)
 {
-    float unused = -1.0f;
+    float unused = -1.0f; // nothing reads it
     float distance = -1.0f;
     cSectorIterator iterator;
     // The place itself is passed as the direction, so the line ends at twice the place.
@@ -1975,16 +1979,6 @@ int FindLineCrossing(const COORD3* start, const COORD3* end, const COORD3* other
     crossing->x = (height - otherHeight) * scale;
     crossing->z = (otherSlope * height - slope * otherHeight) * scale;
     return 1;
-}
-
-// The distance between two points along the ground.
-static inline float FlatDistance(const COORD3& a, const COORD3& b)
-{
-    COORD3 difference;
-    difference.x = b.x - a.x;
-    difference.y = 0.0f;
-    difference.z = b.z - a.z;
-    return FlatLength(difference);
 }
 
 // The color of the ballpark's shadow at a place in one of its triangles. The line from the first corner
@@ -2083,17 +2077,15 @@ int cShadowMap::IsInTriangle(const COORD3* place, const StadiumShadow::Triangle*
             x1 = x[next];
             if (x0 >= 0.0f && x1 >= 0.0f)
                 crossings++;
-            else if (x0 >= 0.0f || x1 >= 0.0f) {
-                if (x1 - x0 != 0.0f && x0 - z0 * (x1 - x0) / (z1 - z0) > 0.0f)
-                    crossings++;
-            }
+            else if ((x0 >= 0.0f || x1 >= 0.0f) && x1 - x0 != 0.0f && x0 - z0 * (x1 - x0) / (z1 - z0) > 0.0f)
+                crossings++;
         }
     }
-    int isInside;
+    bool isInside;
     if (crossings & 1)
-        isInside = 1;
+        isInside = true;
     else
-        isInside = 0;
+        isInside = false;
     return isInside;
 }
 
@@ -2132,12 +2124,10 @@ cShadowMap::cShadowMap(StadiumShadow* shadow) : mShadow(shadow)
 {
 }
 
+// Frees the triangles.
 cShadowMap::~cShadowMap()
 {
-    if (mShadow) {
-        delete[] (char*)mShadow;
-        mShadow = 0;
-    }
+    DELETE_ARRAY_AND_CLEAR(mShadow);
 }
 
 extern cCollisionResource* lbl_8061EAF0;
@@ -2378,7 +2368,7 @@ void cAssetTextureSet::SetYear(const TextureSetSource* source)
             mYear = 1978;
             break;
         case TEAMID_WASHINGTON:
-            mYear = 2004;
+            mYear = 2004; // as it is already
             break;
         case TEAMID_FLORIDA:
             mYear = 1993;
@@ -2397,99 +2387,61 @@ void cAssetTextureSet::SetYear(const TextureSetSource* source)
             break;
         }
     } else if (uniform >= 10 && uniform <= 13) {
-        if (team == TEAMID_ATLANTA) {
-            if (uniform == 10)
-                mYear = 1981;
-        }
-        if (team == TEAMID_ANAHEIM) {
-            if (uniform == 10)
-                mYear = 2001;
-        }
-        if (team == TEAMID_MILWAUKEE) {
-            if (uniform == 11)
-                mYear = 1969;
-            if (uniform == 12)
-                mYear = 1969;
-            if (uniform == 13)
-                mYear = 1969;
-        }
-        if (team == TEAMID_OAKLAND) {
-            if (uniform == 10)
-                mYear = 1955;
-            if (uniform == 11)
-                mYear = 1955;
-        }
-        if (team == TEAMID_MINNESOTA) {
-            if (uniform == 10)
-                mYear = 1960;
-            if (uniform == 11)
-                mYear = 1955;
-        }
-        if (team == TEAMID_CHI_WHITE_SOX) {
-            if (uniform == 10)
-                mYear = 1980;
-        }
-        if (team == TEAMID_BALTIMORE) {
-            if (uniform == 10)
-                mYear = 1953;
-        }
-        if (team == TEAMID_BOSTON) {
-            if (uniform == 10)
-                mYear = 1908;
-            if (uniform == 11)
-                mYear = 2004;
-        }
-        if (team == TEAMID_TORONTO) {
-            if (uniform == 10)
-                mYear = 2001;
-        }
-        if (team == TEAMID_COLORADO) {
-            if (uniform == 10)
-                mYear = 1993;
-        }
-        if (team == TEAMID_LOS_ANGELES) {
-            if (uniform == 10)
-                mYear = 1944;
-        }
-        if (team == TEAMID_SAN_DIEGO) {
-            if (uniform == 10)
-                mYear = 2000;
-        }
-        if (team == TEAMID_SAN_FRANCISCO) {
-            if (uniform == 10)
-                mYear = 1916;
-            if (uniform == 11)
-                mYear = 1982;
-        }
-        if (team == TEAMID_CINCINNATI) {
-            if (uniform == 10)
-                mYear = 1985;
-        }
-        if (team == TEAMID_MILWAUKEE) {
-            if (uniform == 10)
-                mYear = 1994;
-        }
-        if (team == TEAMID_PITTSBURGH) {
-            if (uniform == 10)
-                mYear = 1979;
-        }
-        if (team == TEAMID_FLORIDA) {
-            if (uniform == 10)
-                mYear = 1993;
-            if (uniform == 11)
-                mYear = 1993;
-        }
-        if (team == TEAMID_NY_METS) {
-            if (uniform == 10)
-                mYear = 1983;
-        }
-        if (team == TEAMID_PHILADELPHIA) {
-            if (uniform == 10)
-                mYear = 1989;
-        }
+        if (team == TEAMID_ATLANTA && uniform == 10)
+            mYear = 1981;
+        if (team == TEAMID_ANAHEIM && uniform == 10)
+            mYear = 2001;
+        if (team == TEAMID_MILWAUKEE && uniform == 11)
+            mYear = 1969;
+        if (team == TEAMID_MILWAUKEE && uniform == 12)
+            mYear = 1969;
+        if (team == TEAMID_MILWAUKEE && uniform == 13)
+            mYear = 1969;
+        if (team == TEAMID_OAKLAND && uniform == 10)
+            mYear = 1955;
+        if (team == TEAMID_OAKLAND && uniform == 11)
+            mYear = 1955;
+        if (team == TEAMID_MINNESOTA && uniform == 10)
+            mYear = 1960;
+        if (team == TEAMID_MINNESOTA && uniform == 11)
+            mYear = 1955;
+        if (team == TEAMID_CHI_WHITE_SOX && uniform == 10)
+            mYear = 1980;
+        if (team == TEAMID_BALTIMORE && uniform == 10)
+            mYear = 1953;
+        if (team == TEAMID_BOSTON && uniform == 10)
+            mYear = 1908;
+        if (team == TEAMID_BOSTON && uniform == 11)
+            mYear = 2004; // as it is already
+        if (team == TEAMID_TORONTO && uniform == 10)
+            mYear = 2001;
+        if (team == TEAMID_COLORADO && uniform == 10)
+            mYear = 1993;
+        if (team == TEAMID_LOS_ANGELES && uniform == 10)
+            mYear = 1944;
+        if (team == TEAMID_SAN_DIEGO && uniform == 10)
+            mYear = 2000;
+        if (team == TEAMID_SAN_FRANCISCO && uniform == 10)
+            mYear = 1916;
+        if (team == TEAMID_SAN_FRANCISCO && uniform == 11)
+            mYear = 1982;
+        if (team == TEAMID_CINCINNATI && uniform == 10)
+            mYear = 1985;
+        if (team == TEAMID_MILWAUKEE && uniform == 10)
+            mYear = 1994;
+        if (team == TEAMID_PITTSBURGH && uniform == 10)
+            mYear = 1979;
+        if (team == TEAMID_FLORIDA && uniform == 10)
+            mYear = 1993;
+        if (team == TEAMID_FLORIDA && uniform == 11)
+            mYear = 1993;
+        if (team == TEAMID_NY_METS && uniform == 10)
+            mYear = 1983;
+        if (team == TEAMID_PHILADELPHIA && uniform == 10)
+            mYear = 1989;
     } else if (uniform == 15) {
         if (team == TEAMID_BOSTON)
-            mYear = 2004;
+            mYear = 2004; // as it is already
     } else if (team == ALL_STARS_AWAY)
         mYear = 1940;
 }
@@ -2565,82 +2517,56 @@ bool cAssetTextureSet::UsesAlternateSourceBuffer()
 // given by their numbers. Club 74 is asked about twice.
 bool cAssetTextureSet::HasSecondFont(const TextureSetSource* source)
 {
-    if (source->mSourceKey == TEAMID_MINNESOTA) {
-        if (source->mVariantKey == 2)
-            return true;
-    }
-    if (source->mSourceKey == TEAMID_HOUSTON) {
-        if (source->mVariantKey == 0)
-            return true;
-        if (source->mVariantKey == 1)
-            return true;
-        if (source->mVariantKey == 2)
-            return true;
-        if (source->mVariantKey == 3)
-            return true;
-    }
-    if (source->mSourceKey == TEAMID_LOS_ANGELES) {
-        if (source->mVariantKey == 0)
-            return true;
-        if (source->mVariantKey == 1)
-            return true;
-        if (source->mVariantKey == 14)
-            return true;
-        if (source->mVariantKey == 2)
-            return true;
-    }
-    if (source->mSourceKey == TEAMID_ANAHEIM) {
-        if (source->mVariantKey == 8)
-            return true;
-        if (source->mVariantKey == 9)
-            return true;
-    }
-    if (source->mSourceKey == TEAMID_CLEVELAND) {
-        if (source->mVariantKey == 8)
-            return true;
-        if (source->mVariantKey == 9)
-            return true;
-    }
-    if (source->mSourceKey == 40) {
-        if (source->mVariantKey == 1)
-            return true;
-    }
-    if (source->mSourceKey == 41) {
-        if (source->mVariantKey == 0)
-            return true;
-        if (source->mVariantKey == 1)
-            return true;
-    }
-    if (source->mSourceKey == 74) {
-        if (source->mVariantKey == 1)
-            return true;
-    }
-    if (source->mSourceKey == 63) {
-        if (source->mVariantKey == 0)
-            return true;
-        if (source->mVariantKey == 1)
-            return true;
-    }
-    if (source->mSourceKey == 74) {
-        if (source->mVariantKey == 1)
-            return true;
-    }
-    if (source->mSourceKey == 90) {
-        if (source->mVariantKey == 1)
-            return true;
-    }
-    if (source->mSourceKey == 120) {
-        if (source->mVariantKey == 0)
-            return true;
-        if (source->mVariantKey == 1)
-            return true;
-    }
-    if (source->mSourceKey == 118) {
-        if (source->mVariantKey == 0)
-            return true;
-        if (source->mVariantKey == 1)
-            return true;
-    }
+    if (source->mSourceKey == TEAMID_MINNESOTA && source->mVariantKey == 2)
+        return true;
+    if (source->mSourceKey == TEAMID_HOUSTON && source->mVariantKey == 0)
+        return true;
+    if (source->mSourceKey == TEAMID_HOUSTON && source->mVariantKey == 1)
+        return true;
+    if (source->mSourceKey == TEAMID_HOUSTON && source->mVariantKey == 2)
+        return true;
+    if (source->mSourceKey == TEAMID_HOUSTON && source->mVariantKey == 3)
+        return true;
+    if (source->mSourceKey == TEAMID_LOS_ANGELES && source->mVariantKey == 0)
+        return true;
+    if (source->mSourceKey == TEAMID_LOS_ANGELES && source->mVariantKey == 1)
+        return true;
+    if (source->mSourceKey == TEAMID_LOS_ANGELES && source->mVariantKey == 14)
+        return true;
+    if (source->mSourceKey == TEAMID_LOS_ANGELES && source->mVariantKey == 2)
+        return true;
+    if (source->mSourceKey == TEAMID_ANAHEIM && source->mVariantKey == 8)
+        return true;
+    if (source->mSourceKey == TEAMID_ANAHEIM && source->mVariantKey == 9)
+        return true;
+    if (source->mSourceKey == TEAMID_CLEVELAND && source->mVariantKey == 8)
+        return true;
+    if (source->mSourceKey == TEAMID_CLEVELAND && source->mVariantKey == 9)
+        return true;
+    if (source->mSourceKey == 40 && source->mVariantKey == 1)
+        return true;
+    if (source->mSourceKey == 41 && source->mVariantKey == 0)
+        return true;
+    if (source->mSourceKey == 41 && source->mVariantKey == 1)
+        return true;
+    if (source->mSourceKey == 74 && source->mVariantKey == 1)
+        return true;
+    if (source->mSourceKey == 63 && source->mVariantKey == 0)
+        return true;
+    if (source->mSourceKey == 63 && source->mVariantKey == 1)
+        return true;
+    if (source->mSourceKey == 74 && source->mVariantKey == 1)
+        return true;
+    if (source->mSourceKey == 90 && source->mVariantKey == 1)
+        return true;
+    if (source->mSourceKey == 120 && source->mVariantKey == 0)
+        return true;
+    if (source->mSourceKey == 120 && source->mVariantKey == 1)
+        return true;
+    if (source->mSourceKey == 118 && source->mVariantKey == 0)
+        return true;
+    if (source->mSourceKey == 118 && source->mVariantKey == 1)
+        return true;
     return false;
 }
 
@@ -2714,7 +2640,7 @@ static void FlipShape(SHAPE* shape, int width, int height, int depth, int center
         depth = 16;
     int half = (width - 1) / 2;
     switch (depth) {
-    case 0:
+    case 0: // the same as a depth that isn't listed
         break;
     case 4:
         if (GetDxt1StorageMode(shape) == 0) {
@@ -2976,7 +2902,7 @@ SHAPE* CreateClearedShape(int width, int height, int depth);
 cAssetTextureCache::cAssetTextureCache()
 {
     mOverride = 0;
-    mFallbackShape = 0;
+    mFallbackShape = 0; // set again below
     mRecords = 0;
     mRecordCount = 0;
     mHeadTextures = 0;
@@ -3080,7 +3006,7 @@ void cAssetTextureCache::ReleaseCacheRecords()
             if (record->mColors) {
                 SHAPE_destroy(record->mColors);
             }
-            if (index == 0 || index > 2) {
+            if (index == 0 || index >= kSharedRecordCount) {
                 if (record->mName) {
                     SHAPE_destroy(record->mName);
                 }
@@ -3151,11 +3077,11 @@ extern int gTeamUniformForced;
 // Selects the fixed, fallback, or override texture set for an existing key.
 cAssetTextureSet* cAssetTextureCache::SelectSet(const AssetTextureKey* key, int skipFallback)
 {
-    if (skipFallback == 0 && key->mBankCode == 14) {
+    if (skipFallback == 0 && key->mBankCode == kSlotUmpire) {
         return &mUmpireSet;
     }
     if (key->mForceOverride || (gOverrideRightFielderUniform && gTeamUniformForced && mOverride &&
-                                key->mTextureSetSlot == 0 && key->mBankCode == 8)) {
+                                key->mTextureSetSlot == 0 && key->mBankCode == kSlotRightFielder)) {
         return mOverride ? mOverride : &mFirstSet;
     }
     return key->mTextureSetSlot == 1 ? &mSecondSet : &mFirstSet;
@@ -3390,13 +3316,13 @@ void cAssetTextureCache::SetLegTextures(EAGL::Model* model, cAssetTextureSet* se
     default:
         if (year <= 1985) {
             legs = set->GetTexture(cAssetTextureSet::kPictureLegsA);
-        } else if (key->mSocks == 2) {
+        } else if (key->mSocks == SOCKS_LONG_TROUSERS) {
             legs = set->GetTexture(cAssetTextureSet::kPictureLegsD);
-        } else if (key->mSocks == 1) {
+        } else if (key->mSocks == SOCKS_HIGH) {
             legs = set->GetTexture(cAssetTextureSet::kPictureLegsB);
-        } else if (key->mSocks == 0) {
+        } else if (key->mSocks == SOCKS_NORMAL) {
             int build = key->mBoneProfile;
-            if (build <= 25) {
+            if (build <= LAST_FREE_BONE_PROFILE) {
                 if (key->mBodyType == 0)
                     build = 26;
                 else if (key->mBodyType == 1)
@@ -3575,7 +3501,7 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
 {
     AssetTextureCacheRecord* found = 0;
     FaceTextureId id(key);
-    int hasFace = 0;
+    bool hasFace = false;
     if (key->mBankCode == kSlotUmpire) {
         found = &mRecords[0];
     } else if (key->mBankCode == kSlotManager && key->mTextureSetSlot == 0) {
@@ -3591,7 +3517,7 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
             if (player == record->mOwner && !gOverrideHead && !gOverrideRightFielderUniform
                 && (id == record->mId || id.IsSamePlayer(record->mId))) {
                 found = record;
-                hasFace = 1;
+                hasFace = true;
                 break;
             }
         }
@@ -3611,7 +3537,7 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
             }
             if (!found) {
                 if (unused) {
-                    if (unused->mOwner)
+                    if (unused->mOwner) // never: unused is a record without an owner
                         unused->mOwner->ClearAnimationChoicesForOwner(unused);
                     found = unused;
                 } else if (oldest) {
@@ -3655,16 +3581,16 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
 void cAssetTextureCache::LoadFace(AssetTextureCacheRecord* record, const AssetTextureKey* key)
 {
     FaceTextureId id(key); // not used
-    int isShared = 0;
-    int needsFace;
+    bool isShared = false;
+    bool needsFace;
     if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotManager) {
         if (!record->mLoaded) {
-            needsFace = 1;
-            isShared = 1;
+            needsFace = true;
+            isShared = true;
         } else
-            needsFace = 0;
+            needsFace = false;
     } else
-        needsFace = 1;
+        needsFace = true;
     if (needsFace) {
         if (record->mOwner)
             record->mOwner->ClearAnimationChoicesForOwner(record);
@@ -3875,7 +3801,7 @@ char* FormatTextureVariantFileName(char* name, int series, int firstVariant, int
 // Converts the series in the key into its archive selector.
 char* FormatTextureVariantFileName(char* name, const AssetTextureKey* key)
 {
-    return FormatTextureVariantFileName(name, key->mSeries - 901, key->mFirstVariant,
+    return FormatTextureVariantFileName(name, key->mSeries - GENERIC_FACE, key->mFirstVariant,
                                         key->mSecondVariant, key->mThirdVariant);
 }
 
@@ -3887,7 +3813,7 @@ void cAssetTextureCache::LoadVariantShape(AssetTextureShapeRecord* stored,
     FormatTextureVariantFileName(path, key);
     void* source = LoadPackedResourceFile(path, 0x500);
     MEM_copy(stored->mBuffer, source, MEM_getblocksize(source));
-    DCStoreRange(stored->mBuffer, 0x4070);
+    DCStoreRange(stored->mBuffer, kFaceFileSize);
     MEM_free(source);
     stored->mShape = SHAPE_find(stored->mBuffer, lbl_805E15E0);
 }
@@ -3948,7 +3874,7 @@ void cAssetTextureCache::DrawNumbers(AssetTextureCacheRecord* record, const Asse
     SHAPE* numbers[2] = {record->mNumbers[0], record->mNumbers[1]};
     for (int i = 0; i < 2; i++) {
         if (fonts[i]) {
-            int border = 0;
+            int border = 0; // 1 before its first use
             SHAPE* zero = SHAPE_find(fonts[i], "zig0");
             int width = zero->width;
             int height = zero->height;
@@ -3975,21 +3901,21 @@ void cAssetTextureCache::DrawNumbers(AssetTextureCacheRecord* record, const Asse
                 switch (depth) {
                 case kDepthRgb5a3:
                     BlendRgb5a3Pixels(numbers[i], glyph, left + digit * width + border, 1, border, 1,
-                                      width - (border + border), height - 2, &transform,
+                                      width - 2 * border, height - 2, &transform,
                                       key->mLeftHanded, 0);
                     break;
                 case 8:
                     CopyIndexedPixels(numbers[i], glyph, left + digit * width + border, 1, border, 1,
-                                      width - (border + border), height - 2, key->mLeftHanded, 0);
+                                      width - 2 * border, height - 2, key->mLeftHanded, 0);
                     break;
                 case 16:
                     BlendRgb565Pixels(numbers[i], glyph, left + digit * width + border, 1, border, 1,
-                                      width - (border + border), height - 2, &transform,
+                                      width - 2 * border, height - 2, &transform,
                                       key->mLeftHanded, 0);
                     break;
                 case 32:
                     BlendArgb8888Pixels(numbers[i], glyph, left + digit * width + border, 1, border, 1,
-                                        width - (border + border), height - 2, &transform,
+                                        width - 2 * border, height - 2, &transform,
                                         key->mLeftHanded, 0);
                     break;
                 }
@@ -4006,12 +3932,12 @@ void cAssetTextureCache::DrawName(AssetTextureCacheRecord* record, const AssetTe
     char name[16];
     strncpy(name, key->mLastName, 14);
     name[14] = 0;
-    int isSmall = 0;
+    bool isSmall = false;
     int length = strlen(name);
     void* font = SelectSet(key, 1)->mPrimaryBuffer;
     SHAPE* first = SHAPE_find((SHAPEFILE*)font, "A___");
     if (!first) {
-        isSmall = 1;
+        isSmall = true;
         first = SHAPE_find(font, "a___");
     }
     const SHAPE* fontPalette = SHAPE_clut(first);
@@ -4022,7 +3948,7 @@ void cAssetTextureCache::DrawName(AssetTextureCacheRecord* record, const AssetTe
         to[color] = from[color];
     DCStoreRange(to, fontPalette->width * sizeof(unsigned short));
     ClearShapePixels(record->mName, 8);
-    int isOdd = length % 2 == 0 ? 0 : 1;
+    bool isOdd = length % 2 != 0;
     int left;
     if (isOdd)
         left = kNameWidth / 2 - length * (kLetterWidth / 2);
@@ -4140,10 +4066,10 @@ void CopyIndexedPixels(SHAPE* target, SHAPE* source, int left, int top, int sour
             unsigned char* pixel = (unsigned char*)SHAPE_getpixeladr(source, sourceLeft + x, sourceTop + y, 0);
             COORD2 place;
             if (isMirrored)
-                place.x = (float)(targetWidth - 1) - ((float)left + (float)x);
+                place.x = targetWidth - 1 - ((float)left + x);
             else
-                place.x = (float)left + (float)x;
-            place.y = (float)top + (float)y;
+                place.x = (float)left + x;
+            place.y = (float)top + y;
             *(unsigned char*)SHAPE_getpixeladr(target, (int)place.x, (int)place.y, 0) = *pixel;
         }
     }
@@ -4164,10 +4090,10 @@ void BlendRgb5a3Pixels(SHAPE* target, SHAPE* source, int left, int top, int sour
         for (int x = 0; x < width; x++) {
             COORD3 place;
             if (isMirrored)
-                place.x = (float)(rowWidth - 1) - ((float)left + (float)x);
+                place.x = rowWidth - 1 - ((float)left + x);
             else
-                place.x = (float)left + (float)x;
-            place.y = (float)top + (float)y;
+                place.x = (float)left + x;
+            place.y = (float)top + y;
             place.z = 0.0f;
             transform->TransformPoint(place, place);
             const unsigned short* pixel = (const unsigned short*)SHAPE_getpixeladr(source, sourceLeft + x,
@@ -4185,7 +4111,7 @@ void BlendRgb5a3Pixels(SHAPE* target, SHAPE* source, int left, int top, int sour
                 unsigned int overRed = GetRgb5a3Red(0, pixel);
                 unsigned int overGreen = GetRgb5a3Green(0, pixel);
                 unsigned int overBlue = GetRgb5a3Blue(0, pixel);
-                float share = (float)overAlpha / 255.0f;
+                float share = overAlpha / 255.0f;
                 *under = PackRgb5a3Color((unsigned char)((1.0f - share) * red + share * overRed),
                                          (unsigned char)((1.0f - share) * green + share * overGreen),
                                          (unsigned char)((1.0f - share) * blue + share * overBlue),
@@ -4216,10 +4142,10 @@ void BlendArgb8888Pixels(SHAPE* target, SHAPE* source, int left, int top, int so
             if (*pixel & 0xFF000000) {
                 COORD3 place;
                 if (isMirrored)
-                    place.x = (float)(targetWidth - 1) - ((float)left + (float)x);
+                    place.x = targetWidth - 1 - ((float)left + x);
                 else
-                    place.x = (float)left + (float)x;
-                place.y = (float)top + (float)y;
+                    place.x = (float)left + x;
+                place.y = (float)top + y;
                 place.z = 0.0f;
                 transform->TransformPoint(place, place);
                 unsigned int* under = (unsigned int*)SHAPE_getpixeladr(target, (int)place.x, (int)place.y, 0);
@@ -4231,7 +4157,7 @@ void BlendArgb8888Pixels(SHAPE* target, SHAPE* source, int left, int top, int so
                 unsigned int red = (unsigned char)(*under >> 16);
                 unsigned int green = (unsigned char)(*under >> 8);
                 unsigned int blue = (unsigned char)*under;
-                float share = (float)overAlpha / 255.0f;
+                float share = overAlpha / 255.0f;
                 unsigned int newRed = (unsigned char)((1.0f - share) * red + share * overRed);
                 unsigned int newGreen = (unsigned char)((1.0f - share) * green + share * overGreen);
                 unsigned int newBlue = (unsigned char)((1.0f - share) * blue + share * overBlue);
@@ -4252,6 +4178,7 @@ extern const char* const sShadowNames[cPackedAssetCache::kShadowCount];
 extern const char* gModelPartNames[];
 extern const char* gHairPartName;
 
+// Makes the models of the four detail levels. They stay empty until LoadModels.
 cPackedAssetCache::cPackedAssetCache() : mBuffers(0), mBufferCount(0)
 {
     for (int level = 0; level < kModelLevelCount; level++) {
@@ -4260,10 +4187,11 @@ cPackedAssetCache::cPackedAssetCache() : mBuffers(0), mBufferCount(0)
             mModels[level][i].mPriority = level;
             mModels[level][i].mIndex = i;
         }
-        mStagingHandles[level].mLoader = 0;
+        mStagingHandles[level].mLoader = 0; // its own constructor has done this
     }
 }
 
+// Frees the buffers for the packed heads.
 cPackedAssetCache::~cPackedAssetCache()
 {
     ReleaseBuffers();
@@ -4317,10 +4245,7 @@ void cPackedAssetCache::ResetCachedResources()
     for (i = 0; i < mBufferCount; i++)
         mBuffers[i].Release();
     for (i = 0; i < kHighDetailCount; i++) {
-        if (mStagingHandles[i].mLoader) {
-            delete mStagingHandles[i].mLoader;
-            mStagingHandles[i].mLoader = 0;
-        }
+        DELETE_AND_CLEAR(mStagingHandles[i].mLoader);
     }
 }
 
@@ -4397,6 +4322,7 @@ void cPackedAssetCache::LoadBodies(int count, int level, ResourceLoaderHandle* h
     ReleaseResourceArchiveBuffer(relocations, 2);
 }
 
+// Loads the bodies of every detail level.
 void cPackedAssetCache::LoadBodies()
 {
     for (int level = 0; level < kModelLevelCount; level++) {
@@ -4430,8 +4356,7 @@ void cPackedAssetCache::LoadModels()
     fn_802C9EF4(lbl_8061E978->GetSkeletonCache());
 }
 
-// Hands the bodies and heads to the renderer after the players' light has changed. Its routine for that is
-// empty.
+// Called after the players' light has changed, with every body and head. The routine that gets them is empty.
 void cPackedAssetCache::LightModels()
 {
     for (int level = 0; level < kModelLevelCount; level++) {
@@ -4452,11 +4377,11 @@ cPlayerChoice628* cPackedAssetCache::GetPlayerModel(cPlayer* player, int level, 
 {
     ModelTextureId id;
     cPlayerChoice628* found = 0;
-    int isFound = 0;
-    int isNew = 0;
+    bool isFound = false;
+    bool isNew = false;
     if (level == kModelLevelCount) {
-        isFound = 1;
-        isNew = 0;
+        isFound = true;
+        isNew = false; // as it is already, here and in the loop
     }
     cPlayerChoice628* unused = 0;
     cPlayerChoice628* oldest = 0;
@@ -4468,8 +4393,8 @@ cPlayerChoice628* cPackedAssetCache::GetPlayerModel(cPlayer* player, int level, 
             if (!model->mUnk464) {
                 if (model->mOwner == player && model->mTextureId == id) {
                     found = model;
-                    isNew = 0;
-                    isFound = 1;
+                    isNew = false;
+                    isFound = true;
                     break;
                 }
                 if (!model->mRefCount && model->mLastDrawn < lbl_8061E9F4 - 1) {
@@ -4486,15 +4411,15 @@ cPlayerChoice628* cPackedAssetCache::GetPlayerModel(cPlayer* player, int level, 
                     unused->mOwner->ClearAnimationChoice(unused);
                 unused->SetFaceTexture(0);
                 found = unused;
-                isFound = 1;
-                isNew = 1;
+                isFound = true;
+                isNew = true;
             } else if (oldest) {
                 if (oldest->mOwner)
                     oldest->mOwner->ClearAnimationChoice(oldest);
                 oldest->SetFaceTexture(0);
                 found = oldest;
-                isFound = 1;
-                isNew = 1;
+                isFound = true;
+                isNew = true;
             }
             if (!isFound) {
                 int next = level + 1;
@@ -4741,9 +4666,9 @@ void cPackedAssetCache::FindHeadPoints(cPlayerChoice628* model)
                 points[3].y = pose.translation.y;
                 points[3].z = pose.translation.z;
             }
-            break;
+        } else {
+            CLEAR_HEAD_POINTS(points);
         }
-        CLEAR_HEAD_POINTS(points);
         break;
     }
     case 1:
@@ -4809,7 +4734,7 @@ void FormatPackedTextureName(char* name, const AssetTextureKey* key)
     int series = key->mSeries;
     if (!key->mCategory) {
         int offset = GetPackedTextureGroupOffset(key->mBodyType);
-        series += offset - 900;
+        series += offset - (GENERIC_FACE - 1);
     }
     sprintf(name, lbl_805E1918, key->mCategory ? 'c' : 'g', series);
 }
@@ -4820,24 +4745,24 @@ void FormatPackedTextureName(char* name, const AssetTextureKey* key)
 void cPackedAssetCache::LoadHead(int series, const AssetTextureKey* key, cPlayerChoice628* model, int isAhead)
 {
     int slot = -1;
-    int isFound = 0;
+    bool isFound = false;
     unsigned char i;
     for (i = 0; i < mBufferCount; i++) {
         if (mBuffers[i].mSeries == series) {
-            isFound = 1;
+            isFound = true;
             slot = i;
             break;
         }
     }
     if (!isFound) {
-        int hasUnused = 0;
+        bool hasUnused = false;
         int unused = -1;
         int oldest = -1;
         int oldestFrame = lbl_8061E9F4 - 1;
         for (i = 0; i < mBufferCount; i++) {
             if (!mBuffers[i].mSeries) {
                 unused = i;
-                hasUnused = 1;
+                hasUnused = true;
                 break;
             }
             if (mBuffers[i].mLoadedFrame < oldestFrame) {
@@ -4868,6 +4793,7 @@ void cPackedAssetCache::LoadHead(int series, const AssetTextureKey* key, cPlayer
         UnpackHead(key, &mBuffers[slot], model);
 }
 
+// A model that nobody has yet. It shows the head of its own, not the one in the 2004 style.
 cPlayerChoice628::cPlayerChoice628()
     : mSelected(&mHead), mShadowModel(0), mOwner(0), mLastDrawn(0), mPriority(kModelLevelCount), mUnk464(0), mIndex(0),
       mRefCount(0), mFace(0)

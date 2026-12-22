@@ -47,7 +47,7 @@ struct cBallparkTriangle {
     COORD3 mCorner;             // 0x00
     COORD3 mSides[2];           // 0x0C from the corner to the two others
     COORD3 mNormal;             // 0x24
-    int mSurface;               // 0x30 an eTriangleSurface
+    eTriangleSurface mSurface;  // 0x30 what it is made of
 };
 
 // The ballpark's walls and triangles as the ball and the players run into them. The directions
@@ -104,7 +104,6 @@ public:
     // A sector by its number, counted on around the circle.
     cSector* GetWallSector(int sector) { return &mWallSectors[sector & (kSectors - 1)]; }
     cSector* GetTriangleSector(int sector) { return &mTriangleSectors[sector & (kSectors - 1)]; }
-    // Lists the sectors that a line passes, so that what stands in them can be gone over.
     void FindWalls(const COORD3& from, const COORD3& direction, cSectorIterator& iterator);
     void FindTriangles(const COORD3& from, const COORD3& direction, cSectorIterator& iterator);
 

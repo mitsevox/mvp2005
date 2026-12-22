@@ -224,10 +224,10 @@ extern int gDebugEnabled;
 int GetHeadSkinTone(int head);
 int GetHeadFace2004Style(int head);
 
-// How the player wears their trousers. In progress: only the last is known.
+// How the player wears their trousers.
 enum eSocks {
-    SOCKS_0,
-    SOCKS_1,
+    SOCKS_NORMAL,           // as long as goes with the build
+    SOCKS_HIGH,             // the socks show up to the knee
     SOCKS_LONG_TROUSERS
 };
 
