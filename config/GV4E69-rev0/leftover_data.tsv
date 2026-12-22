@@ -1,0 +1,14 @@
+unit	section	kind	start	end	reason
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E51CC	0x805E5200	path string of collisionmesh.cpp, a file with no code in the game
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5200	0x805E5238	path string of collisionspheregroup.cpp, a file with no code in the game
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5238	0x805E523C	float 0, after those two paths and before the headers' paths
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5268	0x805E5294	path string of geomsphere.h, from an inline the game never uses
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5294	0x805E52C4	path string of geomspheremesh.h, from an inline the game never uses
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E52C4	0x805E52F4	path string of geomskeleton.h, from an inline the game never uses
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5354	0x805E5360	floats 1, 1e-5, 0, before ClosestPointsOnLines' constants
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5368	0x805E5384	floats 0, 1, 1e-5, 0, 1, 1e-5, 0, between the constants of ClosestPointsOnLines and SegmentDistanceSq
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5390	0x805E53A8	floats 0, 1, 1e-5, 1e-5, 0, 1, after SegmentDistanceSq's constants
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E540C	0x805E543C	path string of constraint.cpp, a file with no code in the game
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5470	0x805E5480	floats 0, 0, 900, 0, after constraintgroup.cpp's path
+common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5820	0x805E5830	floats 1e-5, 0, -1e-5, 1, before ClosestPointOnSegment's constant
+common/geomlib/geomlib_all.cpp	.rodata	filler	0x805E5888	0x805E5888	our object pads 4 bytes before RayToObb's double 1e-5; with the leftovers in place it needs none

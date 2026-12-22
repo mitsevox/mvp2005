@@ -586,6 +586,10 @@ public:
     char mPad70[4];     // unknown: 0x70..0x73
     // 0x74 vtable
 
+    static void* operator new[](unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
+    static void operator delete(void* block) { gGeomLibHost->Free(block); }
+    static void operator delete[](void* block) { gGeomLibHost->Free(block); }
+
     GeomIntersection(int unk68, int unk6C) : mUnk68(unk68), mUnk6C(unk6C) {
         Clear();
         mUnk58.x = mUnk58.y = mUnk58.z = mUnk58.w = 0.0f;
@@ -605,10 +609,6 @@ public:
     // Clears the words at 0x00, 0x04, 0x18 and 0x1C and the byte at 0x08. Defined out of line
     // (0x8035F598).
     void Clear();
-
-    static void* operator new[](unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
-    static void operator delete(void* block) { gGeomLibHost->Free(block); }
-    static void operator delete[](void* block) { gGeomLibHost->Free(block); }
 };
 
 // One result in GeomLib's pool (0x90 bytes). In progress.

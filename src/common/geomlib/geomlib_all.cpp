@@ -3,7 +3,8 @@
 // EA's files are known from their asserts' __FILE__ paths; they follow here in the map's order,
 // which is alphabetical (docs/filemap.md). collisionmesh.cpp, collisionspheregroup.cpp and
 // constraint.cpp are known only by their paths: the game uses none of their code, so none of it is
-// in the binary. The unit stays unlinked because their strings and constants still are.
+// in the binary. Their strings and constants still are, and the build copies those from the original
+// (leftover_data.tsv).
 // Extent: .text from 0x802DE370, after the static initializer that ends the file before
 // (0x802DE344), to 0x802F3ABC, the end of geomlib's own static initializer (0x802F3A90, its only
 // .ctors entry). .rodata from 0x805E51C8, the "X" every allocation passes, to 0x805E5940, where

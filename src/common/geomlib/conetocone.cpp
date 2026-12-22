@@ -332,6 +332,11 @@ GeomIntersection* ObbToCone(Geom* a, Geom* b, GeomIntersectionList* results) {
     return result;
 }
 
+// A cone against a box is the box against the cone.
+GeomIntersection* ConeToObb(Geom* a, Geom* b, GeomIntersectionList* results) {
+    return ObbToCone(b, a, results);
+}
+
 // A box touches a sphere when the point of the box nearest to the sphere's center is within its
 // radius. The result's points are all the sphere's center.
 GeomIntersection* ObbToSphere(Geom* a, Geom* b, GeomIntersectionList* results) {
@@ -380,11 +385,6 @@ GeomIntersection* ObbToSphere(Geom* a, Geom* b, GeomIntersectionList* results) {
         return result;
     }
     return 0;
-}
-
-// A cone against a box is the box against the cone.
-GeomIntersection* ConeToObb(Geom* a, Geom* b, GeomIntersectionList* results) {
-    return ObbToCone(b, a, results);
 }
 
 // A sphere against a box is the box against the sphere.
