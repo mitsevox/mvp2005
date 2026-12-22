@@ -1,5 +1,6 @@
 // sharedrenderclient.cpp: draws textured quads placed in the world. See sharedrenderclient.h. Built
 // inside unk_80303AC4.cpp; the file name is ours.
+#include "unk/animclientregistry.h"
 #include "unk/sharedrenderclient.h"
 
 #include "eagl/viewport.h"
@@ -10,7 +11,6 @@ extern int lbl_8061FF78[4];
 // Whether the debug menu stops these quads from being drawn.
 extern bool lbl_8061FE90;
 
-extern "C" int FindAnimOwnerSlot(void* owner);
 
 // Makes room for this many quads.
 cSharedRenderClient::cSharedRenderClient(int capacity) : cAnimClient(19, 0)

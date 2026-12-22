@@ -7,7 +7,7 @@
 
 #include <stdio.h>
 
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
 
 static cFEMoviePlayer* sMoviePlayer = 0;
 
@@ -100,7 +100,7 @@ void cFEMoviePlayer::Play(int movie, int)
             if (movie >= 9 && movie <= 56) {
                 sound = true;
                 if (!Snd::System::IsInited()) {
-                    fn_8033E958("Skipping movie because audio is turned off!\n");
+                    ReportDebugMessage("Skipping movie because audio is turned off!\n");
                     movie = FE_MOVIE_NONE;
                 }
             }
