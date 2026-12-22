@@ -5,6 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEGridGroup;
 class cFETextList;
 
 // The tree of the playoffs, up to the champion. In progress.
@@ -33,6 +34,9 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk230(int value, int value2);
+
+    void ShowLeague(int year, int round, int league);
+    void Unk8050B220(int year, int round, int league);
 
 private:
     char mPad134[0x4]; // Not read yet.

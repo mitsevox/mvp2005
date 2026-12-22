@@ -47,7 +47,6 @@ int fn_80075D80(int team);
 int fn_80083F6C(int league);
 int fn_80084114(int row);
 char* BIG_entryname(const void* header, int index, char* destination);
-void fn_800E5380(cFEGroup* group);
 void fn_800E633C(char* text);
 void fn_8007DA8C(cDatabaseTableManager* database, int slot, int row);
 float fn_800799D0(cDatabaseTableManager* database, int years);
@@ -1418,7 +1417,7 @@ int GetTeamLeague(int team)
 }
 
 // Whether a club is one of the thirty of the major leagues.
-int IsMajorLeagueTeam(int team)
+bool IsMajorLeagueTeam(int team)
 {
     return GetTeamLeague(team) == kTeamLevelMajor && team != 30 && team != 31;
 }
@@ -1499,7 +1498,7 @@ void ShowStadiumUpgrade(int isPart, cFEGroup* group, cStadiumUpgrade* upgrade, i
     }
     cFEElement* happiness = group->Find("FANHAPPINESS", false);
     if (happiness)
-        fn_800E5380(happiness->AsGroup());
+        ShowFanHappiness(happiness->AsGroup());
 }
 
 // Tells the ballpark's models how the owner's ballpark looks, before a game that is played there.

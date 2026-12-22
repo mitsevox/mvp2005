@@ -1,11 +1,15 @@
 #include "common/frontend/screens/fefviewstaff.h"
 
+#include "common/database/gamesettings.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/festamps.h"
 #include "common/frontend/ondemandmanager.h"
+#include "common/frontend/screens/fesimprogress.h"
+#include "unk/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFEFViewStaff::cFEFViewStaff(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -183,12 +187,38 @@ void cFEFViewStaff::OnSpin(cFESpinGroup* spin, bool next) {
     }
 }
 
+// Leaves the staff for the screen it was opened from. In the off-season that needs an answer first.
+void cFEFViewStaff::GoBack() {
+    cFEScreenName name;
+    if (cFESettings::Get()->mStamp == FE_STAMP_TEAMGOALSMODE_ORGANIZATION_INFO) {
+        name = "BACK_ORGINFO";
+        cFESettings::Get()->mData.mUnk034 = 0;
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    } else {
+        if (cSeason::Get()->IsOffseason()) {
+            AskContinue();
+        } else {
+            name = "BACK";
+            cFESettings::Get()->mData.mUnk034 = 0;
+            cFEManager::Get()->GoToScreen(name.mText, this);
+        }
+    }
+}
+
 // Asks before going on, in other words when a position is still open.
 void cFEFViewStaff::AskContinue() {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     popup->Set(this, Unk804C8544, 0, Unk804C7F30() ? 23721 : 23941, 2, -1, 1, 1001, 1000, 0, 0, 0,
                0);
     popup->Open();
+}
+
+// Waits for the part of the off-season that comes next.
+void cFEFViewStaff::WaitForNextStage() {
+    FrontendAudio::Get()->Play(157);
+    cFESimProgress* simProgress = (cFESimProgress*)cFEManager::Get()->GetScreen("SIMPROGRESS");
+    simProgress->SetEndCallback(OnSimulationDone);
+    simProgress->WaitForNextStage();
 }
 
 // The days are over: goes back to the off-season.

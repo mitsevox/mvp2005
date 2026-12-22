@@ -241,7 +241,7 @@ void cFEFHireStaff::ShowOrganization(int organization) {
 // Shows the logo, the name and the staff of the given team.
 void cFEFHireStaff::ShowTeam(int team) {
     mTeamLogo->SelectTeam(team, false);
-    mTopBar->Unk804A77AC(team);
+    mTopBar->SetTeam(team);
     UpdateTeamStaff();
 }
 

@@ -1,5 +1,6 @@
 #include "common/frontend/screens/fefmgrdecision.h"
 
+#include "common/database/databaselocale.h"
 #include "common/database/gamesettings.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
@@ -8,7 +9,8 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
-#include "common/frontend/screens/fenotifiedsimprog.h"
+#include "common/frontend/screens/fefrightbar.h"
+#include "common/frontend/screens/fesimprogress.h"
 
 #include <string.h>
 
@@ -17,6 +19,11 @@ void cFEFMgrDecision::Init() {
     cFEMenuScreen::Init();
     if (!cFESettings::Get()->mData.GetUnk644())
         cFESettings::Get()->mData.SetUnk644ToCurrent();
+}
+
+// The bar at the right is left. EA has this function here and not with the rest of its class.
+void cFEFRightBar::OnExit() {
+    ((cFEFRightBar*)cFEManager::Get()->FindScreen("FRIGHTBAR"))->SetUnk144(1);
 }
 
 // Opens the screen that plays the days, for the day that is on.
@@ -62,6 +69,18 @@ bool cFEFMgrDecision::OnUpReleased(int pad) {
 bool cFEFMgrDecision::OnBack(int pad) {
     AskToQuit();
     return true;
+}
+
+// Says what is wrong with the roster of a club and asks whether the computer is to put it right.
+void cFEFMgrDecision::AskFixRoster(int team, int problem) {
+    unsigned short text[1000];
+    FormatRosterProblem(team, problem, text);
+    AppendText(text, lbl_8061977C->GetText(17617));
+    mUnk134 = team;
+    mPopup->Unk2A0(1);
+    mPopup->Set(this, Unk8046E2A8, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
+                lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    mPopup->Open();
 }
 
 // Asks one more question before the day begins. Both answers go on with it; the first also turns an
@@ -135,17 +154,17 @@ void cFEFMgrDecision::AskEndPlayoffs() {
 // Simulates the playoffs and shows how they ended.
 void cFEFMgrDecision::SimulatePlayoffs() {
     SetNextScreen("PLAYOFFEND");
-    mSimulation->Unk804705F0(0, 1, -1);
+    mSimulation->PlayToYearEnd(0, 1, -1);
 }
 
 // Has the days up to the next game of the user simulated.
 void cFEFMgrDecision::Unk8046F048() {
-    mSimulation->Unk804704EC(0, 1, 2, -1);
+    mSimulation->PlaySchedule(0, 1, 2, -1);
 }
 
 // Has one day simulated.
 void cFEFMgrDecision::Unk8046F07C() {
-    mSimulation->Unk80470558(0, 1, 1, -1);
+    mSimulation->PlayNextGame(0, 1, 1, -1);
 }
 
 // Goes on to the off-season of the mode that is played.
@@ -155,14 +174,14 @@ void cFEFMgrDecision::StartOffseason() {
     else
         SetNextScreen("OM_OFFSEASON");
     SetUnk130(1);
-    mSimulation->Unk8049A6C4();
+    mSimulation->PlayOffseason();
 }
 
 // Goes on to the playoffs.
 void cFEFMgrDecision::StartPlayoffs() {
     SetNextScreen("BEGINPLAYOFFS");
     SetUnk130(1);
-    mSimulation->Unk8049A760();
+    mSimulation->PlayRegularSeason();
 }
 
 // Simulates what is left and shows how the players have come on.

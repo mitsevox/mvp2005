@@ -162,7 +162,7 @@ bool cFECareerStats::OnPrevious(int pad) {
         mSortSpin->OnPrevious(true);
         HidePlayerInfo();
         Refresh(2, -1, -1);
-    } else if (!Unk80507C80() && mPlayerGrid->GetRowCount() > 0) {
+    } else if (!HasPlayer2() && mPlayerGrid->GetRowCount() > 0) {
         if (mPlayerGrid->GetRow() - 10 >= 0)
             mPlayerGrid->SetRow(mPlayerGrid->GetRow() - 10);
         else
@@ -187,7 +187,7 @@ bool cFECareerStats::OnNext(int pad) {
         mSortSpin->OnNext(true);
         HidePlayerInfo();
         Refresh(2, -1, -1);
-    } else if (!Unk80507C80() && mPlayerGrid->GetRowCount() > 0) {
+    } else if (!HasPlayer2() && mPlayerGrid->GetRowCount() > 0) {
         if (mPlayerGrid->GetRow() + 10 < mPlayerGrid->GetRowCount())
             mPlayerGrid->SetRow(mPlayerGrid->GetRow() + 10);
         else
@@ -218,12 +218,24 @@ bool cFECareerStats::OnNext2Released(int pad) {
     return false;
 }
 
+// Whether the bar shows a player on its left side.
+bool cFECareerStats::HasPlayer1() {
+    return mPlayerInfoBar->GetPlayer1() != 0;
+}
+
+// Whether the bar shows a player on its right side.
+bool cFECareerStats::HasPlayer2() {
+    if (mPlayerInfoBar->GetPlayer2())
+        return true;
+    return false;
+}
+
 // Asks one thing of the first list and another of the second, for the list that is in use.
 bool cFECareerStats::Unk80507CC8() {
     if (mActiveList == 0)
-        return Unk80507C38();
+        return HasPlayer1();
     if (mActiveList == 1)
-        return Unk80507C80();
+        return HasPlayer2();
     return false;
 }
 
@@ -244,6 +256,17 @@ int cFECareerStats::GetOtherList(int list) {
     return list == 0;
 }
 
+// The scroll buttons are only there while the second list is used. No player is picked.
+void cFECareerStats::HidePlayerInfo() {
+    if (mActiveList == 1)
+        mScrollSpin->SetVisible(true);
+    else
+        mScrollSpin->SetVisible(false);
+    mPlayerInfoBar->SetPlayer1(0);
+    mPlayerInfoBar->SetPlayer2(0);
+    LightActiveList();
+}
+
 // The list in use, or 0.
 cFEGridGroup* cFECareerStats::GetActiveGrid() {
     if (mActiveList == 1)
@@ -256,4 +279,32 @@ cFEGridGroup* cFECareerStats::GetActiveGrid() {
 // Asks for the chosen league and does nothing with it.
 void cFECareerStats::Unk80507FB8() {
     mLeagueList->GetValue();
+}
+
+// The column of the grid that shows a statistic.
+int cFECareerStats::GetColumnOfStat(int stat) {
+    switch (stat) {
+    case 0:
+        return 0;
+    case 10:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+        return 3;
+    case 4:
+        return 4;
+    case 5:
+        return 5;
+    case 1:
+        return 6;
+    case 6:
+        return 7;
+    case 7:
+        return 8;
+    case 8:
+        return 9;
+    default:
+        return 0;
+    }
 }

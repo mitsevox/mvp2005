@@ -133,6 +133,28 @@ void cFEFFarmTeam::OnMessageClosed(int choice, cFEMenuScreen* owner) {
     screen->mSelectedGrid->SetHighlighted(true);
 }
 
+// Whether the player information bar is open for one of the two lists.
+int cFEFFarmTeam::IsPlayerInfoShown() {
+    int isShown = 0;
+    if (mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2())
+        isShown = 1;
+    return isShown;
+}
+
+// Goes to one of the two lists and, when the player information bar is open, to its side.
+void cFEFFarmTeam::SetActiveGrid(cFEGridGroup* grid) {
+    mSelectedGrid->SetHighlighted(false);
+    if (grid == mInactiveGrid) {
+        mSelectedGrid = grid;
+        mPlayerInfoBar->SelectSide(0, false);
+    } else if (grid == mActiveGrid) {
+        mSelectedGrid = grid;
+        mPlayerInfoBar->SelectSide(1, false);
+    }
+    mSelectedGrid->SetHighlighted(true);
+    UpdateNavBar();
+}
+
 // The selection in the list that is in use is lit only while the screen has the controller.
 void cFEFFarmTeam::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);

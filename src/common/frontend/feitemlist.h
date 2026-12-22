@@ -48,6 +48,7 @@ public:
     // the one that showed there last.
     void SetLeague(int league, bool byTable); // 0x800D0074
     int GetLeague() const { return mLeague; }
+    void SetUnk20(int value) { mUnk20 = value; }
 
 protected:
     bool HasExtraTeams() const { return mExtraTeams; }

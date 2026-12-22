@@ -22,9 +22,15 @@ void cFETradeBlock::OnNavBar(int command, int pad) {
         Unk804A8CE8();
         break;
     case 4:
-        Unk804A8ED4();
+        ShowSide();
         break;
     }
+}
+
+// Another player was selected: shows the player.
+void cFETradeBlock::OnGridMove(cFEGridGroup* grid) {
+    Unk804A8750();
+    UpdateNavBar();
 }
 
 // Shows the trade block of another team.
@@ -103,6 +109,22 @@ cFEGridGroup* cFETradeBlock::GetActiveGrid() {
 void cFETradeBlock::UpdateLists() {
     UpdateTeam();
     UpdateBlock();
+}
+
+// Only the side of the list that is used now keeps its player in the bar.
+void cFETradeBlock::ShowSide() {
+    if (GetActiveGrid() == mTeam)
+        mPlayerInfoBar->SetPlayer2(0);
+    else
+        mPlayerInfoBar->SetPlayer1(0);
+    UpdateNavBar();
+}
+
+// Closes both sides of the player information bar.
+void cFETradeBlock::ClosePlayerInfo() {
+    mPlayerInfoBar->SetPlayer2(0);
+    mPlayerInfoBar->SetPlayer1(0);
+    UpdateNavBar();
 }
 
 // The answer to the question whether to put the player on the block.

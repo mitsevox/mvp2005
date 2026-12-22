@@ -64,7 +64,7 @@ void cFESettings::Reset()
     mStampFlags = 0;
     mUnk674 = 0;
     mUnk678 = -1;
-    mTeamKey = GetDefaultHomeTeamKey();
+    mTeamKey = GetDefaultAwayTeamKey();
     LookUpTeams();
 }
 
@@ -224,10 +224,10 @@ bool cFESettings::IsNetworkGame()
     return fn_8007FDF8(lbl_8061930C) == GAMEMODE_NETWORKGAME;
 }
 
-// The user's team when none is chosen: the default home team.
+// The user's team when none is chosen: the default visitors.
 unsigned int cFESettings::GetDefaultTeamKey()
 {
-    return GetDefaultHomeTeamKey();
+    return GetDefaultAwayTeamKey();
 }
 
 // The team of the user row picked in the database, or the default one when no row is picked.
@@ -242,14 +242,14 @@ unsigned int cFESettings::GetUserTeamKey()
     return key;
 }
 
-// The visitors when no other team is chosen: Boston.
-unsigned int cFESettings::GetDefaultAwayTeamKey()
+// The home team when no other is chosen: Boston.
+unsigned int cFESettings::GetDefaultHomeTeamKey()
 {
     return HashTableKey("Bos");
 }
 
-// The home team when no other is chosen: St. Louis.
-unsigned int cFESettings::GetDefaultHomeTeamKey()
+// The visitors when no other team is chosen: St. Louis.
+unsigned int cFESettings::GetDefaultAwayTeamKey()
 {
     return HashTableKey("StL");
 }

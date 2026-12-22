@@ -31,7 +31,7 @@ public:
     // Tells the screens that another league was chosen.
     void OnLeagueChanged();
     void HideTeam();
-    void Unk804A77AC(int team);
+    void SetTeam(int team);
 
 private:
     cFETextList* mTeamName;

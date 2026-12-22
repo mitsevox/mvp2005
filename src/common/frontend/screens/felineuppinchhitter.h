@@ -3,6 +3,7 @@
 #ifndef FELINEUPPINCHHITTER_H
 #define FELINEUPPINCHHITTER_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -46,19 +47,22 @@ public:
     void SetActiveGrid(cFEGridGroup* grid);
     // Puts the given player of the second list into the game for the given one of the first.
     void SwapPlayers(int row1, int row2);
-    int Unk8047F450();
+    int IsPlayerInfoShown();
+    void Unk8047E244();
+    bool IsActivePlayerShown();
 
 private:
     int mUnk134;
     cFEGridGroup* mCell1;
     cFEGridGroup* mCell2;
     cFENavBar* mNavBar;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEScreen* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;
-    char mPad158[0xc8]; // Not read yet.
+    int mUnk158[25];
+    int mUnk1BC[25];
     int mUnk220;
     int mUnk224;
     int mUnk228;

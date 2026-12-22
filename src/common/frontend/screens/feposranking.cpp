@@ -101,12 +101,26 @@ bool cFEPosRanking::OnNext2Released(int pad) {
     return false;
 }
 
+// Whether the bar shows a player on its left side.
+bool cFEPosRanking::HasPlayer1() {
+    if (mPlayerInfoBar->GetPlayer1())
+        return true;
+    return false;
+}
+
+// Whether the bar shows a player on its right side.
+bool cFEPosRanking::HasPlayer2() {
+    if (mPlayerInfoBar->GetPlayer2())
+        return true;
+    return false;
+}
+
 // Moves the list in use on by itself where it can.
 bool cFEPosRanking::StepActiveGrid() {
     if (!mActiveList)
-        return Unk80459F14();
+        return HasPlayer1();
     if (mActiveList == 1)
-        return Unk80459F5C();
+        return HasPlayer2();
     return false;
 }
 

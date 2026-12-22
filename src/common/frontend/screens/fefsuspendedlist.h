@@ -3,6 +3,7 @@
 #ifndef FEFSUSPENDEDLIST_H
 #define FEFSUSPENDEDLIST_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -36,7 +37,7 @@ private:
     int mUnk138[25];
     cFEGridGroup* mCell;
     cFENavBar* mNavBar;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEGroup* mPortrait;
     cFEGroup* mPlayerInfo;
     cFEShape* mFace;

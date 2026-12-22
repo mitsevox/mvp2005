@@ -3,6 +3,7 @@
 #ifndef FELINEUPBATTING_H
 #define FELINEUPBATTING_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -54,9 +55,11 @@ public:
     // Picks a player of the first list, or swaps the player with the one who is picked already.
     void PickFromList1(int row);
     void PickFromList2(int row);
-    int Unk8044C48C();
+    int IsPlayerInfoShown();
     void Unk8044B454(int team);
     void Unk8044C314(int value, int value2);
+    void Unk8044ADA4();
+    bool IsActivePlayerShown();
 
 private:
     int mUnk134;
@@ -70,7 +73,7 @@ private:
     cFEShapeList* mTeamLogo;
     cFETextList* mTeamName;
     cFENavBar* mNavBar;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEScreen* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;

@@ -3,6 +3,7 @@
 #ifndef FELEADERS_H
 #define FELEADERS_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -43,6 +44,7 @@ public:
 
     // Lists the leaders in the given statistic.
     void ShowLeaders(int statistic, int value);
+    static int GetIndexOfStat(int stat);
 
 private:
     int mUnk134;
@@ -61,7 +63,7 @@ private:
     int mUnk168;
     int mUnk16C;
     int mUnk170;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     char mPad178[0x208]; // Not read yet.
     int mUnk380;
 };

@@ -2026,7 +2026,6 @@ void fn_80552638(int isOn);
 int fn_80552BE0(unsigned int player, int position, int* reason);
 int fn_8055207C(float strength);
 int fn_80552D98();
-int fn_805560A8(unsigned int organization, int level);
 void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
 int fn_8055ADD4(DatabaseTeamRatings* ratings, unsigned int team);
 int fn_8055AE1C(DatabaseTeamRatings* ratings, unsigned int team);
@@ -12094,7 +12093,7 @@ void cOwnerLedger::PassDay()
         if (mDaysPassed < mSeasonDays)
             ++mDaysPassed;
     } else if (cSeason::Get()->IsPlayoffs()) {
-        int state = fn_805560A8(lbl_8061930C->GetLabelRowWord(0), 0);
+        int state = GetPlayoffStatus(lbl_8061930C->GetLabelRowWord(0), 0);
         if (state != 2 && state != 0)
             BookDay();
     }

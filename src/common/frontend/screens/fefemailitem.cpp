@@ -16,7 +16,7 @@ cFEFEmailItem::cFEFEmailItem(const char* name, bool visible, bool enabled, int x
 // Looks up the bar with the player's details.
 void cFEFEmailItem::Init() {
     cFEMenuScreen::Init();
-    mPlayerInfoBar = cFEManager::Get()->GetScreen("PLAYERINFOBAR");
+    mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
 }
 
 // Stops loading pictures.

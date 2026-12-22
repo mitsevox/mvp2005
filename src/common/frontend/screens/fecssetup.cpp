@@ -3,6 +3,8 @@
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fetext.h"
 #include "common/frontend/ondemandmanager.h"
 
 // No part is chosen yet.
@@ -41,6 +43,13 @@ void cFECsSetup::OnExit() {
 // The keyboard was closed: hands the new name of the stadium to the screen.
 void cFECsSetup::OnNameEntered(const unsigned short* name, int screen) {
     ((cFECsSetup*)cFEManager::Get()->GetScreen("CSSETUP"))->SetName(name);
+}
+
+// The keyboard has a new name for the ballpark: shows it.
+void cFECsSetup::SetName(const unsigned short* name) {
+    mUnk150 = 1;
+    mTitle->SetText(name);
+    mRename->SetText(name);
 }
 
 // Moves down in the menu.

@@ -29,6 +29,7 @@ public:
 
     void Unk80456D6C(int team);
     void Unk80457010(int value, int value2);
+    int GetPositionOfRow(int row);
 
 private:
     char mPad134[0xc]; // Not read yet.

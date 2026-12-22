@@ -4,6 +4,8 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
+#include "common/frontend/fetext.h"
 
 // -1 once the games have been shown again; 0 asks for it.
 extern int lbl_8062164C;
@@ -54,6 +56,12 @@ void cFEDaysGames::SetEnabled(bool enabled) {
         mGameGrid->SetHighlighted(true);
     else
         mGameGrid->SetHighlighted(false);
+}
+
+// Shows or hides the date and its shadow.
+void cFEDaysGames::SetDateVisible(bool visible) {
+    Get("DATE", true)->AsText()->SetVisible(visible);
+    Get("DATESHADOW", true)->AsText()->SetVisible(visible);
 }
 
 // Shows the day the games are played on.

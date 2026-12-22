@@ -24,6 +24,7 @@ public:
     virtual void Unk230(int value, int value2);
     virtual void Unk238();
 
+    void SetUnk144(int value) { mUnk144 = value; }
     bool IsRegularSeason();
     bool IsOwner();
     cFEGroup* GetArt();
@@ -53,7 +54,7 @@ private:
     int mUnk138;
     float mUnk13C;
     int mPanel;
-    char mPad144[0x4]; // Not read yet.
+    int mUnk144;
     cFEGroup* mArt;
     cFEGroup* mOtherArt;
     cFEGroup* mTop;

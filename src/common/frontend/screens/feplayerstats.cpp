@@ -4,6 +4,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
 #include "unk/audio.h"
 
 extern "C" int fn_80084014(int kind, int row);
@@ -23,12 +24,19 @@ cFEPlayerStats::cFEPlayerStats(const char* name, bool visible, bool enabled, int
 // Looks up the bar with the player's details.
 void cFEPlayerStats::Init() {
     cFEMenuScreen::Init();
-    mPlayerInfoBar = cFEManager::Get()->GetScreen("PLAYERINFOBAR");
+    mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
 }
 
 // Has nothing of its own to put away.
 void cFEPlayerStats::OnExit() {
     cFEMenuScreen::OnExit();
+}
+
+// Says which statistics of the player are shown and for which time.
+void cFEPlayerStats::UpdateTitle() {
+    unsigned short text[100];
+    Unk80505288(text, mUnk164, mStatsPage);
+    Get("STATSSTATE", true)->AsText()->SetText(text);
 }
 
 // Runs the command that was picked on the navigation bar.

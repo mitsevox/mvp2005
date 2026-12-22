@@ -1,8 +1,14 @@
 #include "common/frontend/screens/festandings.h"
 
+#include "common/database/gamesettings.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/festamps.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/screens/feftopbar.h"
 
 // Starts with nothing looked up or chosen.
 cFEStandings::cFEStandings(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -17,6 +23,38 @@ cFEStandings::cFEStandings(const char* name, bool visible, bool enabled, int x, 
     mUnk154 = 0;
     mUnk158 = 0;
     mUnk15C = 0;
+}
+
+// Shows the standings. In a dynasty the teams can be turned through; otherwise only the season's
+// table is there.
+void cFEStandings::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFESettings* settings = cFESettings::Get();
+    mTeamSpin = Get("TEAMSG", true)->AsSpinGroup();
+    mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    mNavBar->Attach(this);
+    if (settings->mStamp == FE_STAMP_STANDINGS_FRANCHISE_STATIC)
+        mNavBar->AddAccept(1);
+    else
+        mNavBar->AddBack(0);
+    mNavBar->CloseGaps();
+    if (settings->mStamp == FE_STAMP_STANDINGS_FRANCHISE) {
+        mFranchiseGroup = Get("FRANCHISE", true)->AsGroup();
+        mCell = mFranchiseGroup->Get("CELL", true)->AsGridGroup();
+        Get("FRANSTATIC", true)->SetVisible(false);
+        mTeamList = mFranchiseGroup->Get("TEAMNAMETL", true)->AsTextList();
+    } else {
+        mFranchiseGroup = Get("FRANSTATIC", true)->AsGroup();
+        mCell = mFranchiseGroup->Get("CELL", true)->AsGridGroup();
+        Get("FRANCHISE", true)->SetVisible(false);
+        mTeamList = mFranchiseGroup->Get("TEAMNAMETL", true)->AsTextList();
+        mTeamSpin->SetEnabled(false);
+    }
+    mFranchiseGroup->SetVisible(true);
+    ((cFEFTopBar*)cFEManager::Get()->FindScreen("FTOPBAR"))
+        ->SetVisible(cSeason::Get()->IsSpringTraining() == 0);
+    Unk8051095C();
+    UpdateStandings();
 }
 
 // Another group of teams was chosen: lists its standings.

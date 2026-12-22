@@ -83,6 +83,10 @@ public:
     void SetUnk644ToCurrent();
     int GetUnk644() const;
 
+    // Values one screen leaves for the next.
+    void SetUnk648(int value) { mUnk648 = value; }
+    void SetUnk65C(int value) { mUnk65C = value; }
+
     int mUnk000;
     int mUnk004;
     int mUnk008;
@@ -250,8 +254,8 @@ public:
     static unsigned int GetDefaultTeamKey();
     // The team the user plays with.
     static unsigned int GetUserTeamKey();
-    static unsigned int GetDefaultAwayTeamKey();
     static unsigned int GetDefaultHomeTeamKey();
+    static unsigned int GetDefaultAwayTeamKey();
 
     int mStamp;           // 0x0 version of the next screen (cFESetStamp's choices)
     int mStampFlags;      // 0x4 how the next screen behaves (cFEStampFlags' choices)

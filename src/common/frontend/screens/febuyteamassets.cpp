@@ -1,5 +1,6 @@
 #include "common/frontend/screens/febuyteamassets.h"
 
+#include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -14,6 +15,25 @@ cFEBuyTeamAssets::cFEBuyTeamAssets(const char* name, bool visible, bool enabled,
 // Has nothing of its own to do each frame.
 void cFEBuyTeamAssets::Update() {
     cFEMenuScreen::Update();
+}
+
+// Shows the ballpark's upgrades. The last row of the grid is only there once the stadium cannot be
+// upgraded any more.
+void cFEBuyTeamAssets::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack(0);
+    navBar->AddAccept(1);
+    mGrid = Get("CELL", true)->AsGridGroup();
+    if (lbl_8061930C->GetOwnerStadium()->IsFullyUpgraded()) {
+        GetPath("MAINGROUP/FRAME/EXTENDED")->SetVisible(true);
+        GetPath("MAINGROUP/FRAME/NORMAL")->SetVisible(false);
+    } else {
+        mGrid->SetRowCount(mGrid->GetCellRowCount() - 1, false);
+        GetPath("MAINGROUP/FRAME/EXTENDED")->SetVisible(false);
+        GetPath("MAINGROUP/FRAME/NORMAL")->SetVisible(true);
+    }
 }
 
 // Leaves, or opens the screen the selected button is named after.

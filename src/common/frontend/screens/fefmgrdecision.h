@@ -6,7 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
-class cFENotifiedSimProg;
+class cFESimProgress;
 class cFEPopup;
 
 // The franchise's main menu, one day after the other: play or simulate the day, manage the team,
@@ -58,13 +58,15 @@ public:
     static void OnSimulationDone(int unused, int finished);
     // The question of AskToQuit has to be answered.
     static bool MayNotLeave() { return false; }
+    void AskFixRoster(int team, int problem);
+    static void Unk8046E2A8(int choice, cFEMenuScreen* owner);
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    int mUnk134;
     cFEGridGroup* mFranchiseGrid;
     cFEGroup* mFranchiseGroup;
     cFEPopup* mPopup;
-    cFENotifiedSimProg* mSimulation;
+    cFESimProgress* mSimulation;
     char mPad148[0x8]; // Not read yet.
     char mNextScreen[16];
     char mPad160[0xc]; // Not read yet.

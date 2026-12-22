@@ -411,6 +411,13 @@ public:
     void Stop();
     int Resume(int isUser);
     int IsReadyToPlay() const;
+    // Goes on as if the season had not stopped.
+    void ClearStop()
+    {
+        mState = SEASON_IDLE;
+        mStop = SEASON_STOP_NONE;
+        mPlayer = 0;
+    }
 
     // The day that is played next.
     int GetCurrentDay() const;

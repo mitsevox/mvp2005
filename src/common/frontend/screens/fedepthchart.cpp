@@ -44,3 +44,31 @@ void cFEDepthchart::Unk230(int value, int team) {
     if (grid->mVisible)
         grid->SetRow(0);
 }
+
+// The position in the field that a row of the chart stands for.
+int cFEDepthchart::GetPositionOfRow(int row) {
+    switch (row) {
+    case 0:
+        return 6;
+    case 1:
+        return 7;
+    case 2:
+        return 8;
+    case 3:
+        return 5;
+    case 4:
+        return 3;
+    case 5:
+        return 4;
+    case 6:
+        return 0;
+    case 7:
+        return 2;
+    case 8:
+        return 1;
+    case 9:
+        return 10;
+    default:
+        return 14;
+    }
+}

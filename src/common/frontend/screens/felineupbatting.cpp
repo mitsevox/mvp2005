@@ -2,6 +2,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
@@ -33,7 +34,7 @@ cFELineupBatting::cFELineupBatting(const char* name, bool visible, bool enabled,
 
 // Picks the selected player: the second pick swaps him with the first.
 bool cFELineupBatting::OnAccept(int pad) {
-    if (Unk8044C48C() == 1)
+    if (IsPlayerInfoShown() == 1)
         return false;
     int row = mActiveGrid->GetRow();
     if (mActiveGrid == mCell1) {
@@ -46,7 +47,7 @@ bool cFELineupBatting::OnAccept(int pad) {
 
 // Goes on to the next of the team's batting orders.
 bool cFELineupBatting::OnButton2(int pad) {
-    if (!mUnk240 || Unk8044C48C() == 1)
+    if (!mUnk240 || IsPlayerInfoShown() == 1)
         return false;
     FrontendAudio::Get()->Play(163);
     mLineupList->Next();
@@ -208,6 +209,20 @@ void cFELineupBatting::SetLineup(int lineup) {
     mCell2->SetHighlighted(false);
 }
 
+// Goes to one of the two lists and, when the player information bar is open, to its side.
+void cFELineupBatting::SetActiveGrid(cFEGridGroup* grid) {
+    mCell1->SetHighlighted(false);
+    mCell2->SetHighlighted(false);
+    mActiveGrid = grid;
+    grid->SetHighlighted(true);
+    if (grid == mCell1) {
+        mPlayerInfoBar->SelectSide(0, false);
+    } else if (grid == mCell2) {
+        mPlayerInfoBar->SelectSide(1, false);
+    }
+    Unk8044ADA4();
+}
+
 // Picks a player from the bench, puts the player back when it is the same one again, or swaps with
 // the player who is already picked in the batting order. The empty places of the order cannot be
 // selected meanwhile; the last of them is kept, to be selected again.
@@ -239,4 +254,18 @@ void cFELineupBatting::PickFromList2(int row) {
         mPick2 = row;
         mCell2->SetCellSelected(row, 1, true);
     }
+}
+
+// Whether the player information bar is open for the list that is used now.
+bool cFELineupBatting::IsActivePlayerShown() {
+    if (mActiveGrid == mCell1 && mPlayerInfoBar->GetPlayer1() != 0)
+        return true;
+    if (mActiveGrid == mCell2 && mPlayerInfoBar->GetPlayer2() != 0)
+        return true;
+    return false;
+}
+
+// Whether the player information bar is open for one of the two lists.
+int cFELineupBatting::IsPlayerInfoShown() {
+    return mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2();
 }

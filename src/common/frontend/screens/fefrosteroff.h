@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 
 // The franchise menu for the roster between two seasons: contracts and free agents. In progress.
 class cFEFRosterOff : public cFEMenuScreen {
@@ -23,7 +24,7 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
     cFEGridGroup* mCell;
 };
 
