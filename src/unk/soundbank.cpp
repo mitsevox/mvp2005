@@ -394,25 +394,6 @@ void SoundBankManager::Destroy()
     }
 }
 
-// The same again, in the order that EnterMode reports.
-static inline int ToReportedState(int state)
-{
-    switch (state) {
-    case AUDIO_STATE_OFF:
-        return AUDIO_STATE_OFF;
-    case AUDIO_STATE_NONE:
-        return AUDIO_STATE_NONE;
-    case AUDIO_STATE_PARTIAL:
-        return AUDIO_STATE_PARTIAL;
-    case AUDIO_STATE_LOADED:
-        return AUDIO_STATE_LOADED;
-    case AUDIO_STATE_FAILED:
-        return AUDIO_STATE_FAILED;
-    default:
-        return AUDIO_STATE_FAILED;
-    }
-}
-
 // The levels go by the number of people, not by how full the ballpark is.
 static inline CrowdLevel GetCrowdLevel(float attendance, float capacity)
 {
@@ -778,7 +759,7 @@ void SoundBankManager::UpdateEvent(int sound, int slot, int parm1, int parm2, in
 }
 
 // Stops a playing event, if the slot still holds the same sound.
-void SoundBankManager::StopEvent(int sound, int slot)
+void SoundBankManager::StopEvent(int sound, int slot, int parm1, int parm2, int parm3, int parm4)
 {
     if (IsReady() == true && slot >= 0) {
         SoundEventRing* ring = gSoundEvents;
