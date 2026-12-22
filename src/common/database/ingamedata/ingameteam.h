@@ -734,9 +734,9 @@ public:
     int GetHandRating(int field, unsigned int row, int split);
 
     // The name of the club.
-    void GetName(char* text) { mTeamInfo.ReadText(1, 0, text); }
+    void GetName(char* text) { mTeamInfo.ReadText(TEAMTEXT_NAME, 0, text); }
     // The three letters that stand for the club.
-    void GetAbbreviation(char* text) { mTeamInfo.ReadText(2, 0, text); }
+    void GetAbbreviation(char* text) { mTeamInfo.ReadText(TEAMTEXT_ABBREVIATION, 0, text); }
 
     void AddBatterUsed(int playerID, int position, int unk4)
     {
@@ -746,21 +746,29 @@ public:
         ++mBattersUsedCount;
     }
 
+    // Whether a pitcher has thrown a no-hitter so far, and whether nobody has reached base either.
+    int HasNoHitter(int rosterIndex);
+    int HasPerfectGame(int rosterIndex);
+
+    // The errors of the club in this game.
+    int GetErrors()
+    {
+        int errors = 0;
+        for (unsigned char row = 0; row < mRosterCount; ++row)
+            errors += GetFieldingStat(FIELDING_ERRORS, row, STATS_THIS_GAME);
+        return errors;
+    }
+
+    // A player's place among the leaders in a batting category, of the season (1) or of the other set (0).
+    int GetBattingRank(int rosterIndex, int field, int level) const;
+
     // An argument of the manager moves some of the team's ratings by this much.
     void SetMoodBoost(int boost);
+    void AddMoodBoost(int amount);
 
 private:
     void AddToLineup(int playerID);
-    int IsInList(const cPickListBase<unsigned char>& list, int playerID);
     int HasAvailablePitcher(const cPickListBase<unsigned char>& pitchers);
-    void AddPitcherUsed(int playerID, unsigned char inning, unsigned char runnersOnBase)
-    {
-        mPitchersUsed[mPitchersUsedCount].Reset();
-        mPitchersUsed[mPitchersUsedCount].mPlayerID = playerID;
-        mPitchersUsed[mPitchersUsedCount].mFirstInning = inning;
-        mPitchersUsed[mPitchersUsedCount].mRunnersOnBase = runnersOnBase;
-        ++mPitchersUsedCount;
-    }
 
     // The steps of Setup.
     void LoadRoster();

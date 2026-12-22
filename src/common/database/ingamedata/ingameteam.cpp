@@ -266,8 +266,13 @@ void cInGameTeam::StartGame(int mode, unsigned int gameMode)
         }
     }
     int pitcher = GetPlayerAtPosition(POSITION_PITCHER);
-    if (pitcher)
-        AddPitcherUsed(pitcher, 0, 0);
+    if (pitcher) {
+        mPitchersUsed[mPitchersUsedCount].Reset();
+        mPitchersUsed[mPitchersUsedCount].mPlayerID = pitcher;
+        mPitchersUsed[mPitchersUsedCount].mFirstInning = 0;
+        mPitchersUsed[mPitchersUsedCount].mRunnersOnBase = 0;
+        ++mPitchersUsedCount;
+    }
     if (tired == 1) {
         int current = mLineup.mPositions[POSITION_PITCHER];
         unsigned int starters = mStaff.mStarters.GetCount();
@@ -357,44 +362,69 @@ int cInGameTeam::GetBatter(unsigned char spot)
     return mPlayers.mEntries[mLineup.mOrder[spot]].mPlayerID;
 }
 
-// Whether a list of roster indexes holds the player.
-inline int cInGameTeam::IsInList(const cPickListBase<unsigned char>& list, int playerID)
-{
-    for (int i = 0; i < list.GetCount(); ++i) {
-        if (playerID == mPlayers.mEntries[list[(unsigned char)i]].mPlayerID)
-            return 1;
-    }
-    return 0;
-}
-
 // Whether the player is in the starting rotation.
 int cInGameTeam::IsStarter(int playerID)
 {
-    return IsInList(mStaff.mStarters, playerID);
+    int found = 0;
+    for (unsigned int i = 0; i < mStaff.mStarters.GetCount(); ++i) {
+        if (playerID == GetPlayerID(GetStarter(i))) {
+            found = 1;
+            break;
+        }
+    }
+    return found;
 }
 
 // Whether the player is one of the long relievers.
 int cInGameTeam::IsLongReliever(int playerID)
 {
-    return IsInList(mStaff.mLongRelievers, playerID);
+    int found = 0;
+    for (unsigned int i = 0; i < mStaff.mLongRelievers.GetCount(); ++i) {
+        if (playerID == GetPlayerID(GetLongReliever(i))) {
+            found = 1;
+            break;
+        }
+    }
+    return found;
 }
 
 // Whether the player is one of the middle relievers.
 int cInGameTeam::IsMiddleReliever(int playerID)
 {
-    return IsInList(mStaff.mMiddleRelievers, playerID);
+    int found = 0;
+    for (unsigned int i = 0; i < mStaff.mMiddleRelievers.GetCount(); ++i) {
+        if (playerID == GetPlayerID(GetMiddleReliever(i))) {
+            found = 1;
+            break;
+        }
+    }
+    return found;
 }
 
 // Whether the player sets up the closer.
 int cInGameTeam::IsSetupMan(int playerID)
 {
-    return IsInList(mStaff.mSetupMen, playerID);
+    int found = 0;
+    for (unsigned int i = 0; i < mStaff.mSetupMen.GetCount(); ++i) {
+        if (playerID == GetPlayerID(GetSetupMan(i))) {
+            found = 1;
+            break;
+        }
+    }
+    return found;
 }
 
 // Whether the player is the closer.
 int cInGameTeam::IsCloser(int playerID)
 {
-    return IsInList(mStaff.mClosers, playerID);
+    int found = 0;
+    for (unsigned int i = 0; i < mStaff.mClosers.GetCount(); ++i) {
+        if (playerID == GetPlayerID(GetCloser(i))) {
+            found = 1;
+            break;
+        }
+    }
+    return found;
 }
 
 // Whether a player is a pitcher by trade.
@@ -984,7 +1014,11 @@ void cInGameTeam::ChangePitcher(int playerID, int runs, int opponentRuns, int in
         if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
             mPitchersUsed[mPitchersUsedCount - 1].mLead = runs - opponentRuns;
             mPitchersUsed[mPitchersUsedCount - 1].mLastInning = inning;
-            AddPitcherUsed(playerID, inning, runnersOnBase);
+            mPitchersUsed[mPitchersUsedCount].Reset();
+            mPitchersUsed[mPitchersUsedCount].mPlayerID = playerID;
+            mPitchersUsed[mPitchersUsedCount].mFirstInning = inning;
+            mPitchersUsed[mPitchersUsedCount].mRunnersOnBase = runnersOnBase;
+            ++mPitchersUsedCount;
         }
         Substitute(rosterIndex, POSITION_PITCHER);
     }
@@ -1872,4 +1906,50 @@ void cInGameTeam::StartReliever()
         if (!injury && energy >= maximum)
             SetPitcher(mPlayers.mEntries[rosterIndex].mPlayerID);
     }
+}
+
+// Whether the pitcher has a no-hitter: alone on the mound for more than eight innings without a hit. It
+// never counts in a scenario.
+int cInGameTeam::HasNoHitter(int rosterIndex)
+{
+    bool noHitter = GetPitchingSplitAverage(PITCHING_HITS, rosterIndex, ALL_STAT_SPLITS, STATS_THIS_GAME) == 0.0f;
+    noHitter = noHitter && mPitchersUsedCount == 1;
+    noHitter = noHitter && GetPitchingStat(PITCHING_INNINGS, rosterIndex, STATS_THIS_GAME) > 8;
+    return noHitter && !cFESettings::Get()->IsScenario();
+}
+
+// Whether the no-hitter is a perfect game: no batter hit, no walk and no error.
+int cInGameTeam::HasPerfectGame(int rosterIndex)
+{
+    bool perfect = true;
+    perfect = perfect && HasNoHitter(rosterIndex);
+    perfect = perfect
+        && GetPitchingSplitStat(PITCHING_HIT_BATTERS, rosterIndex, ALL_STAT_SPLITS, STATS_THIS_GAME) == 0;
+    perfect = perfect && GetPitchingSplitStat(PITCHING_WALKS, rosterIndex, ALL_STAT_SPLITS, STATS_THIS_GAME) == 0;
+    return perfect && GetErrors() == 0;
+}
+
+// The player's place among the leaders in a batting category, or -1.
+int cInGameTeam::GetBattingRank(int rosterIndex, int field, int level) const
+{
+    if (level == 1)
+        return mPlayers.mEntries[rosterIndex].mSeasonBattingRanks[field];
+    if (level == 0)
+        return mPlayers.mEntries[rosterIndex].mBattingRanks[field];
+    return -1;
+}
+
+// Sets how far the manager's argument moves the contact, the power and the pitch control of the team.
+void cInGameTeam::SetMoodBoost(int boost)
+{
+    mMoodBoost = boost;
+    mAttributeModifier.Set(ATTR_CONTACT, mMoodBoost);
+    mAttributeModifier.Set(ATTR_POWER, mMoodBoost);
+    mAttributeModifier.Set(ATTR_PITCHCONTROL, mMoodBoost);
+}
+
+// Moves them by a little more.
+void cInGameTeam::AddMoodBoost(int amount)
+{
+    SetMoodBoost(mMoodBoost + amount);
 }

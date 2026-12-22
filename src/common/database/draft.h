@@ -5,6 +5,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/databasetuningstorage.h"
+#include "common/database/namelist.h"
 #include "common/database/picklist.h"
 #include "common/database/pitches.h"
 #include "common/database/playerposition.h"
@@ -179,7 +180,7 @@ public:
     cPlayerGenTables();
 
 protected:
-    PlayerNameTable mNames;                     // 0x00000
+    cNameList mNames;                           // 0x00000
     RatingDistributionTable mPower;             // 0x0E294
     RatingDistributionTable mContact;           // 0x0EF1C
     RatingDistributionTable mBaserunning;       // 0x0FBA4

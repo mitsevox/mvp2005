@@ -1553,13 +1553,13 @@ void ResignTable::LoadFromText(const char* path)
 }
 
 // Reads the names from a file.
-void PlayerNameTable::Load(const char* path)
+void cNameList::Load(const char* path)
 {
     LoadFromText(path);
 }
 
 // Picks a first and a last name at random. Some first names always bring the last name beside them.
-void PlayerNameTable::PickName(char* first, unsigned int firstSize, char* last, unsigned int lastSize) const
+void cNameList::PickName(char* first, unsigned int firstSize, char* last, unsigned int lastSize) const
 {
     unsigned int firstIndex = mCount ? rand() % mCount : 0;
     unsigned int lastIndex = mCount ? rand() % mCount : 0;
@@ -1569,8 +1569,8 @@ void PlayerNameTable::PickName(char* first, unsigned int firstSize, char* last, 
 }
 
 // Copies a first and a last name, cut to the room there is.
-void PlayerNameTable::CopyName(char* first, unsigned int firstSize, unsigned int firstIndex, char* last,
-                               unsigned int lastSize, unsigned int lastIndex) const
+void cNameList::CopyName(char* first, unsigned int firstSize, unsigned int firstIndex, char* last,
+                         unsigned int lastSize, unsigned int lastIndex) const
 {
     if (strlen(mFirstNames[firstIndex]) >= firstSize) {
         strncpy(first, mFirstNames[firstIndex], firstSize - 1);
@@ -1587,7 +1587,7 @@ void PlayerNameTable::CopyName(char* first, unsigned int firstSize, unsigned int
 }
 
 // Each line gives a first and a last name, and whether the two belong together.
-void PlayerNameTable::LoadFromText(const char* path)
+void cNameList::LoadFromText(const char* path)
 {
     int length = 0;
     char* text = (char*)fn_802B9300(path, 0, 6, &length);
@@ -2895,8 +2895,8 @@ void ListTeams(cPickList<int>* teams, unsigned int set)
             listed = team;
         if (manager->GetTeamLevel(team) == kTeamLevelMajor && (set & (TEAMS_UNK4000000 | TEAMS_UNK8000000))
             && manager->GetOrganization(team) == team) {
-            int unk = manager->ReadPayloadValueByKey(0x14, team);
-            if (((set & TEAMS_UNK4000000) && unk == 0) || ((set & TEAMS_UNK8000000) && unk == 1))
+            int springLeague = manager->ReadPayloadValueByKey(ORG_SPRING, team);
+            if (((set & TEAMS_UNK4000000) && springLeague == 0) || ((set & TEAMS_UNK8000000) && springLeague == 1))
                 listed = team;
         }
         if (listed && (set & TEAMS_WITHOUT_UNK4) && manager->ReadLookupIntByKey(4, listed) == 1)

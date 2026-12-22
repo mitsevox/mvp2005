@@ -38,9 +38,9 @@ extern const float lbl_805FF3E4;
 // How the fans see the opponent.
 enum {
     OPPONENT_RIVAL,
-    OPPONENT_SAME_LEAGUE,
-    OPPONENT_LEAGUE_RIVAL,
-    OPPONENT_OTHER_LEAGUE
+    OPPONENT_SAME_DIVISION,
+    OPPONENT_DIVISION_RIVAL,
+    OPPONENT_OTHER
 };
 
 // The days out of a player who does not come back.
@@ -54,9 +54,7 @@ void* fn_800D6FA0();
 int fn_800D7160(void* tuning, int game, int level, int isPlayoffs, int isSpringTraining, unsigned int team,
                 int numGames, cStandings* standings, int opponentKind);
 
-// The fields of the five staff tables that hold a rating.
-int fn_80085FB0();
-int fn_80085FB8(int index);
+// The fields of the coaches', the scouts' and the trainers' tables that hold a rating.
 int fn_8052DD18();
 int fn_8052DD20(int index);
 int fn_8053125C();
@@ -114,7 +112,7 @@ void fn_80565090(cSeasonSchedule* schedule);
 int fn_805653B4(cSeasonSchedule* schedule, cStandings* majors, cStandings* tripleA, cStandings* doubleA,
                 cStandings* singleA);
 int fn_80565BFC(cSeasonSchedule* schedule);
-int fn_80565FD4(cSeasonSchedule* schedule, unsigned int team, int game);
+int fn_80565FD4(cSeasonSchedule* schedule, unsigned int league, int game);
 int fn_80566144(cSeasonSchedule* schedule, int level, int game);
 bool fn_80566520(cSeasonSchedule* schedule);
 int fn_80566570(cSeasonSchedule* schedule);
@@ -154,7 +152,6 @@ void fn_80563140(unsigned int team, unsigned int player);
 void fn_8056350C(unsigned int organization);
 
 int fn_8032A278(int time);
-int fn_8032A2CC(int month, int year);
 int GregorianWeekday(int month, int day, int year);
 }
 
@@ -324,7 +321,7 @@ void cSeason::ClientSlot5()
             int day = fn_8056681C(data.mSchedule, today);
             for (unsigned int row = 0; row < count; ++row) {
                 unsigned int organization = database->GetPayloadRowKey(row);
-                if (organization != user && database->ReadPayloadValueByKey(0xE, organization)) {
+                if (organization != user && database->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
                     SYNCTASK_run(0);
                     fn_80560B44(organization, day, 0);
                 }
@@ -698,7 +695,7 @@ void cSeason::SetUserOrganization(unsigned int organization)
         goals.Reset(0);
     }
     if (previous != organization)
-        database->WritePayloadValueByKey(0xF, organization, 0);
+        database->WritePayloadValueByKey(ORG_NUMYEARSIN, organization, 0);
     if (mIsFantasyDraftPending) {
         mOffseason->mDraft->PutUsersFirst();
         mIsFantasyDraftPending = 0;
@@ -767,8 +764,8 @@ void cSeason::StartSpringTraining(int)
 
     unsigned int user = database->GetLabelRowWord(0);
     int count = database->CountPayloadRows();
-    if (database->ReadPayloadValueByKey(0xF, user) % 3 == 0) {
-        database->WritePayloadValueByKey(0x22, user, 0);
+    if (database->ReadPayloadValueByKey(ORG_NUMYEARSIN, user) % 3 == 0) {
+        database->WritePayloadValueByKey(ORG_COMPLETEKEYGOALS, user, 0);
         for (int row = 0; row < count; ++row) {
             if (database->ReadPayloadIntByRow(ORG_IS_FRANCHISE, row)) {
                 unsigned int organization = database->GetPayloadRowKey(row);
@@ -794,7 +791,7 @@ void cSeason::EndRegularSeason(int)
         database->ClearSecondaryRows();
         unsigned int count = database->CountPayloadRows();
         for (unsigned int row = 0; row < count; ++row)
-            database->WritePayloadIntByRow(0x12, row, 0);
+            database->WritePayloadIntByRow(ORG_CPU_ACCEPTED_TRADES, row, 0);
         int previousDay = mDay;
         mPhase = SEASON_PHASE_PLAYOFFS;
         mDay = database->GetCurrentDay();
@@ -814,7 +811,7 @@ void cSeason::EndPlayoffs(int)
 {
     lbl_8061930C->GetOwnerFinances()->SaveYearBalance();
     unsigned int user = lbl_8061930C->GetLabelRowWord(0);
-    fn_80552054(lbl_8061930C->ReadPayloadIntByKey(0, user));
+    fn_80552054(lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, user));
     CountAwards(1);
     mPreviousStep = mStep;
     mStep = SEASON_STEP_OFFSEASON;
@@ -837,8 +834,8 @@ void cSeason::FillRosters()
     unsigned int user = database->GetLabelRowWord(0);
     int count = database->CountPayloadRows();
     for (int row = 0; row < count; ++row) {
-        if (database->GetPayloadRowKey(row) != user && database->ReadPayloadIntByRow(0xE, row))
-            fn_8055EBAC(database->ReadPayloadReferenceByRow(0, row), &freeAgents);
+        if (database->GetPayloadRowKey(row) != user && database->ReadPayloadIntByRow(ORG_IS_FRANCHISE, row))
+            fn_8055EBAC(database->ReadPayloadReferenceByRow(ORG_TEAM_MLB, row), &freeAgents);
     }
     int isOffseason = IsOffseason();
 }
@@ -940,10 +937,10 @@ void cSeason::ReplaceLegends()
 void cSeason::ResetStaffRatings()
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    int numRatings0 = fn_80085FB0();
+    int numRatings0 = GetManagerRatingCount();
     for (unsigned int row = 0; row < database->CountTable0Rows(); ++row) {
         for (int field = 0; field < numRatings0; ++field)
-            database->WriteTable0IntByRow(fn_80085FB8(field), row, DYNASTY_STAFF_RATING);
+            database->WriteTable0IntByRow(GetManagerRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
     int numRatings1 = fn_8052DD18();
     for (unsigned int row = 0; row < database->CountTable1Rows(); ++row) {
@@ -1210,7 +1207,7 @@ int cSeason::CheckAllRosters(unsigned int* team, int* problem)
     int count = database->CountPayloadRows();
     for (int row = 0; row < count; ++row) {
         int levels = 0;
-        if (database->ReadPayloadIntByRow(0xE, row))
+        if (database->ReadPayloadIntByRow(ORG_IS_FRANCHISE, row))
             levels = kTeamLevelCount;
         for (DatabaseTeamLevel level = kTeamLevelMajor; level < levels; ++level) {
             *team = database->ReadPayloadReferenceByRow(GetLevelTeamField(level), row);
@@ -1444,7 +1441,7 @@ int cSeason::GetSeasonPart(int game, unsigned int team)
     return SEASON_PART_LATE;
 }
 
-// How much a club's fans care about a game, up to 10: about a rival or a club of the same league,
+// How much a club's fans care about a game, up to 10: about a rival or a club of the same division,
 // and about a race in the standings. A setting of the programmers' menu forces it.
 int cSeason::GetFanInterest(int game, unsigned int team)
 {
@@ -1454,16 +1451,17 @@ int cSeason::GetFanInterest(int game, unsigned int team)
         if (level == kTeamLevelCount)
             return 10;
         cStandings* standings = GetStandings(level);
-        int opponentKind = OPPONENT_OTHER_LEAGUE;
+        int opponentKind = OPPONENT_OTHER;
         unsigned int opponent = mCalendar->GetOpponent(level, game, team);
         int isRival = database->GetTeamRivals()->IsRival(team, opponent);
-        int isSameLeague = database->ReadLookupIntByKey(1, team) == database->ReadLookupIntByKey(1, opponent);
+        int isSameDivision = database->ReadLookupIntByKey(TEAM_DIVISION, team)
+            == database->ReadLookupIntByKey(TEAM_DIVISION, opponent);
         int isPlayoffs = IsPlayoffs();
         int isSpringTraining = Get()->IsSpringTraining();
         if (isRival)
-            opponentKind = isSameLeague ? OPPONENT_LEAGUE_RIVAL : OPPONENT_RIVAL;
-        else if (isSameLeague)
-            opponentKind = OPPONENT_SAME_LEAGUE;
+            opponentKind = isSameDivision ? OPPONENT_DIVISION_RIVAL : OPPONENT_RIVAL;
+        else if (isSameDivision)
+            opponentKind = OPPONENT_SAME_DIVISION;
         int numGames = mCalendar->CountGames(team);
         return fn_800D7160(fn_800D6FA0(), game, level, isPlayoffs, isSpringTraining, team, numGames, standings,
                            opponentKind);
@@ -1520,8 +1518,8 @@ void cSeason::StartDay()
                 mDaysToGo = 1;
         }
         PackedCalendarDate date = fn_80329FA0(day);
-        if (database->GetSavedGameOptions()->mUnk1D4 == 1 && date.month == lbl_806877AC.month
-            && date.day == lbl_806877AC.day && !mWasDeadlineShown) {
+        if (database->GetSavedGameOptions()->mUnk1D4 == 1 && date.month == kTradeDeadline.month
+            && date.day == kTradeDeadline.day && !mWasDeadlineShown) {
             mState = SEASON_STOPPED;
             mStop = SEASON_STOP_TRADE_DEADLINE;
             mWasDeadlineShown = 1;
@@ -1726,10 +1724,10 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     }
     unsigned int home = database->GetGameTeam(seasonGame, TEAM_HOME, level);
     unsigned int away = database->GetGameTeam(seasonGame, TEAM_AWAY, level);
-    int city = database->ReadLookupIntByKey(0, home);
+    int league = database->ReadLookupIntByKey(TEAM_LEAGUE, home);
     if (!calendar->IsAllStarGame(seasonGame, level)) {
         cSeasonData& data = mData;
-        if (fn_80565FD4(data.mSchedule, city, seasonGame) == 1) {
+        if (fn_80565FD4(data.mSchedule, league, seasonGame) == 1) {
             mMovedGame.mDay = database->GetGameDay(seasonGame, level);
             mMovedGame.mTime = database->GetGameTime(seasonGame, level);
             mMovedGame.mHome = database->GetGameTeam(seasonGame, TEAM_HOME, level);
@@ -1972,8 +1970,8 @@ void cSeason::NoteInjuries(int (*isHurt)[2])
         unsigned int count = database->CountTeamPlayers(team);
         for (unsigned int i = 0; i < count; ++i) {
             unsigned int player = database->GetTeamPlayer(team, i);
-            int injury = database->ReadAuxiliaryIntByKey(0x1E, player);
-            int days = database->ReadAuxiliaryIntByKey(0x1F, player);
+            int injury = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player);
+            int days = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
             if (injury && days > 0)
                 isHurt[i][side] = 1;
             else
@@ -2002,8 +2000,8 @@ void cSeason::ReportInjuries(int (*wasHurt)[2])
                     club = database->GetPlayerTeam(player);
                 else
                     club = team;
-                int injury = database->ReadAuxiliaryIntByKey(0x1E, player);
-                int days = database->ReadAuxiliaryIntByKey(0x1F, player);
+                int injury = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player);
+                int days = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
                 if (injury && (days || injury != INJURY_SUSPENDED)) {
                     if (cFESettings::Get()->IsFranchise() && injury != INJURY_SUSPENDED && days != INJURY_FOR_GOOD) {
                         int row = database->GetPlayerRow(player);
@@ -2017,7 +2015,7 @@ void cSeason::ReportInjuries(int (*wasHurt)[2])
                         days -= int(days * skill * chance);
                         if (days <= 0)
                             days = 1;
-                        database->WriteAuxiliaryIntByRow(0x1F, row, days);
+                        database->WriteAuxiliaryIntByRow(PLAYERATTRIB_INJURYDURATION, row, days);
                     }
                     unsigned int rotation[5];
                     for (i = 0; i <= 4; ++i) {
@@ -2031,7 +2029,7 @@ void cSeason::ReportInjuries(int (*wasHurt)[2])
                         database->SetStarter(club, rotation[i], i);
                     lbl_8061930C->GetEmailInbox()->SendInjury(player, club, injury, days);
                     if (days > 45)
-                        database->WriteAuxiliaryIntByKey(0x33, player, 1);
+                        database->WriteAuxiliaryIntByKey(PLAYERATTRIB_TOOINJURED, player, 1);
                     if (database->GetOrganization(club) == user) {
                         mPlayer = player;
                         mState = SEASON_STOPPED;
@@ -2077,7 +2075,7 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
                 hasFreeAgents = 1;
             }
             if (IsOffseason() && mOffseason->mStage == OFFSEASON_DONE && !isUser)
-                database->WritePayloadValueByKey(0x15, organization, 0xFFFF);
+                database->WritePayloadValueByKey(ORG_BUDGET, organization, 0xFFFF);
             int isStillWrong = fn_8055EBAC(club, &freeAgents);
             if (IsOffseason() && mOffseason->mStage == OFFSEASON_DONE && !isUser) {
                 float payroll = database->GetPayroll(organization);
@@ -2085,7 +2083,7 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
                 database->WritePayloadValueByKey(ORG_BUDGET, organization, database->GetMoneySteps(budget));
             }
             if (isStillWrong) {
-                *team = database->ReadPayloadIntByKey(0, organization);
+                *team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
                 *problem = ROSTER_OVER_BUDGET;
                 return 0;
             }
@@ -2188,7 +2186,7 @@ void cSeason::CalculateHomeWinningPercentage()
     if (mKind == SEASON_OWNER) {
         cDatabaseTableManager* database = lbl_8061930C;
         cBackend* game = lbl_806192E0->mGames[0];
-        unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
+        unsigned int team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, database->GetLabelRowWord(0));
         if (team == game->GetTeam(TEAM_HOME)->GetTeamID())
             fn_80551A80(team, 1);
     }
@@ -2355,10 +2353,13 @@ void cSeason::AdvancePayrolls()
     ListTeams(&teams, TEAMS_IN_LEAGUES | TEAMS_MAJORS);
     for (unsigned int i = 0; i < teams.GetCount(); ++i) {
         unsigned int organization = database->GetOrganization(teams[i]);
-        database->WritePayloadValueByKey(0x16, organization, database->ReadPayloadValueByKey(0x17, organization));
-        database->WritePayloadValueByKey(0x17, organization, database->ReadPayloadValueByKey(0x18, organization));
-        database->WritePayloadValueByKey(0x18, organization, database->ReadPayloadValueByKey(0x19, organization));
-        database->WritePayloadValueByKey(0x19, organization, 0);
+        database->WritePayloadValueByKey(ORG_PENALTY1, organization,
+                                         database->ReadPayloadValueByKey(ORG_PENALTY2, organization));
+        database->WritePayloadValueByKey(ORG_PENALTY2, organization,
+                                         database->ReadPayloadValueByKey(ORG_PENALTY3, organization));
+        database->WritePayloadValueByKey(ORG_PENALTY3, organization,
+                                         database->ReadPayloadValueByKey(ORG_PENALTY4, organization));
+        database->WritePayloadValueByKey(ORG_PENALTY4, organization, 0);
     }
 }
 

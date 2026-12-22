@@ -27,41 +27,45 @@ private:
     float ReadDateMonth(unsigned int row);
     float ReadDateYear(unsigned int row);
     float ReadDateDay(unsigned int row);
+    float ReadSalary(unsigned int row);
 
 public:
     struct Row {
         unsigned int mUnknownBits00 : 8; // Unmodeled bits.
-        unsigned int mField0 : 16;
+        unsigned int mBirthday : 16;
         unsigned int mUnknownBits03 : 8; // Unmodeled bits.
-        unsigned int mField1 : 15;
-        unsigned int mField2 : 1;
-        unsigned int mField3 : 6;
-        unsigned int mField4 : 8;
+        unsigned int mAudioID : 15;
+        unsigned int mStandard : 1;
+        unsigned int mHeight : 6;
+        unsigned int mWeight : 8;
         unsigned int mUnknownBits07 : 2; // Unmodeled bits.
-        unsigned int mField5 : 7;
-        unsigned int mField6 : 10;
-        unsigned int mField7 : 1;
-        unsigned int mField8 : 7;
-        unsigned int mField9 : 4;
-        unsigned int mField10 : 2;
+        unsigned int mJerseyNumber : 7;
+        unsigned int mFace : 10;
+        unsigned int mFace2004Style : 1;
+        unsigned int mBoneProfile : 7;
+        unsigned int mSkinTone : 4;
+        unsigned int mBodyType : 2;
         unsigned int mUnknownBits0B : 1; // Unmodeled bits.
-        unsigned int mField11 : 4;
-        unsigned int mField12 : 3;
-        unsigned int mField13 : 4;
-        unsigned int mField14 : 1;
-        unsigned int mField15 : 7;
-        unsigned int mField16 : 3;
-        unsigned int mField17 : 1;
-        unsigned int mField18 : 7;
+        unsigned int mHairStyle : 4;
+        unsigned int mHairColour : 3;
+        unsigned int mFacialHair : 4;
+        unsigned int mRealLife : 1;
+        unsigned int mSalary : 7;
+        unsigned int mContractLength : 3;
+        unsigned int mLoadedDB : 1;
+        unsigned int mHitting : 7;
         unsigned int mUnknownBits0F : 2; // Unmodeled bits.
-        unsigned int mField19 : 7;
-        unsigned int mField20 : 7;
-        unsigned int mField21 : 7;
+        unsigned int mBaserunning : 7;
+        unsigned int mFielding : 7;
+        unsigned int mPitching : 7;
         unsigned int mUnknownBits12 : 3; // Unmodeled bits before the text.
         char mFirstText[12];
         char mSecondText[15];
         char mUnknown2E[2]; // Final record bytes are unmodeled.
     };
+
+    Row* GetRow(unsigned int row) const { return &mRows[row]; }
+
 private:
     friend class DatabaseTable0PrimaryDescriptor;
     friend class DatabaseTable0SecondaryDescriptor;
@@ -73,8 +77,8 @@ struct DatabaseCompactRowFields {
     unsigned char mYearOffset;
     unsigned int mFirstCode : 6;
     unsigned int mSecondCode : 3;
-    unsigned int : 15; // Remaining bits are unmodeled.
-    unsigned int mUnknown04; // The packers leave the second word intact.
+    unsigned int mTraits : 15; // With the next word, the numbers that the rest of the person comes from.
+    unsigned int mMoreTraits;  // The packers leave both intact.
 };
 
 // In progress. Existing database readers own these eight bytes.
@@ -229,6 +233,13 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    // How good each of the pitcher's pitches is, from 0 to 1. A pitch that the pitcher lacks gives 0.
+    float ReadFastballScore(unsigned int row);
+    float ReadPitch2Score(unsigned int row);
+    float ReadPitch3Score(unsigned int row);
+    float ReadPitch4Score(unsigned int row);
+    float ReadPitch5Score(unsigned int row);
+
     struct Row {
         unsigned int mField0 : 7;
         unsigned int mField1 : 4;
@@ -263,6 +274,12 @@ private:
     };
     Row* mRows;
 };
+
+// The type of a pitcher's first pitch. The others have the type of their column.
+enum { PITCHTYPE_FASTBALL = 0 };
+
+// Scores a pitch from its ratings, from 0 to 1.
+float ScorePitch(int type, float movement, float description, float control, float velocity);
 
 // In progress. The backing array holds 12-byte records.
 class DatabaseAuxiliaryTailRowIndex : public cDatabaseIndex {
@@ -408,6 +425,10 @@ public:
 private:
     float ReadField2WithOffset(unsigned int row);
     float ReadField3WithOffset(unsigned int row);
+    float ReadBirthMonth(unsigned int row);
+    float ReadBirthYear(unsigned int row);
+    float ReadBirthDay(unsigned int row);
+    float ReadSalary(unsigned int row);
 
     struct Row {
         unsigned short mField0;
@@ -603,15 +624,15 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    // In progress. Four string fields share the row's trailing storage.
-    struct Row {
-        enum TextOffset {
-            FirstText = 0,
-            SecondText = 4,
-            ThirdText = 24,
-            FourthText = 28
-        };
+    // The average of the club's players, from 0 to 1, in each part of the game and in all of them.
+    float ReadHittingAverage(unsigned int row);
+    float ReadFieldingAverage(unsigned int row);
+    float ReadFieldingAverageAgain(unsigned int row);
+    float ReadBaserunningAverage(unsigned int row);
+    float ReadOverallAverage(unsigned int row);
 
+    // In progress. The meanings of the packed fields are unresolved.
+    struct Row {
         unsigned int mField0 : 4;
         unsigned int mField1 : 5;
         unsigned int mField2 : 7;
@@ -669,8 +690,11 @@ private:
         unsigned int mField53 : 2;
         unsigned int mField54 : 3;
         unsigned int mField55 : 3;
-        char mText[43];
-        char mUnknown3B; // The last byte is outside the observed string storage.
+        char mID[4];
+        char mName[20];
+        char mAbbreviation[4];
+        char mCity[14];
+        char mUnknown3A[2]; // Final record bytes are unmodeled.
     };
     Row* mRows;
 };

@@ -375,23 +375,4 @@ private:
     float mValues[kNumAges][5];
 };
 
-// names.csv. The names that made-up players get.
-class PlayerNameTable {
-public:
-    void Load(const char* path);
-    void PickName(char* first, unsigned int firstSize, char* last, unsigned int lastSize) const;
-
-private:
-    enum { kMaxNames = 2000, kFirstNameLength = 10, kLastNameLength = 13 };
-
-    void CopyName(char* first, unsigned int firstSize, unsigned int firstIndex, char* last,
-                  unsigned int lastSize, unsigned int lastIndex) const;
-    void LoadFromText(const char* path);
-
-    char mFirstNames[kMaxNames][kFirstNameLength + 1]; // 0x0000
-    char mLastNames[kMaxNames][kLastNameLength + 1];   // 0x55F0
-    int mIsPair[kMaxNames];                            // 0xC350 the last name goes with the first
-    unsigned int mCount;                               // 0xE290
-};
-
 #endif

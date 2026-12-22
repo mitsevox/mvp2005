@@ -3,6 +3,8 @@
 
 #include "gamelib/corelib/hashtable.h"
 
+#include <string.h>
+
 // In progress. The binary index transfer uses this shared byte cursor interface.
 class DatabaseBufferTransfer {
 public:
@@ -54,7 +56,8 @@ public:
     virtual unsigned int CalculateChecksum() const = 0;
 
     // The text file that the table is loaded from.
-    char* GetSourceName() { return mSourceName; }
+    void GetSourceName(char* name) const { strcpy(name, mSourceName); }
+    void SetSourceName(const char* name) { strcpy(mSourceName, name); }
     void ClearRows();
     int FindIndex(unsigned int key) const;
     int FindIndexOrDefault(unsigned int key) const;

@@ -117,8 +117,6 @@ extern "C" {
 // The first starts a profile's points for this game, the second adds those of one goal.
 void fn_804EADC4(cSeasonPoints* points, int profile, int difficulty);
 void fn_804EADD4(cSeasonPoints* points, int profile, int goal, int value);
-int fn_8009DA60(cInGameTeam* team, int rosterIndex);
-int fn_8009DB0C(cInGameTeam* team, int rosterIndex);
 }
 
 // One side of a game that points are given for.
@@ -399,7 +397,7 @@ public:
         : cPointsGoal(game, goal), mRosterIndex(rosterIndex)
     {
     }
-    virtual int IsDone() { return fn_8009DA60(mGame->mPlayer.mTeam, mRosterIndex); }
+    virtual int IsDone() { return mGame->mPlayer.mTeam->HasNoHitter(mRosterIndex); }
     virtual void Record() { mGame->mManager->UpdateRowColumn(mGame->mProfile, 3, 1); }
 
     unsigned char mRosterIndex;  // 0x0C
@@ -412,7 +410,7 @@ public:
         : cPointsGoal(game, goal), mRosterIndex(rosterIndex)
     {
     }
-    virtual int IsDone() { return fn_8009DB0C(mGame->mPlayer.mTeam, mRosterIndex); }
+    virtual int IsDone() { return mGame->mPlayer.mTeam->HasPerfectGame(mRosterIndex); }
     virtual void Record() { mGame->mManager->UpdateRowColumn(mGame->mProfile, 5, 1); }
 
     unsigned char mRosterIndex;  // 0x0C
