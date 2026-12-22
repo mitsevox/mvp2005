@@ -62,15 +62,20 @@ add_relocations:
   type: ha
   target: _10cFEManager.sManager
   addend: 0
+# The name of a number's texture in SetNameTextures: a branch parts this high half from its low half.
+- source: .text:0x802C4AB0
+  type: ha
+  target: lbl_805E14F4
+  addend: 0
 # A table of 3-byte entries at 0x8061EC28, indexed from 1: the compiler folds the -1 into the base
 # (lis/addi of 0x8061EC25). Without this dtk makes a symbol at the odd address and cannot split.
 - source: .text:0x802C6358
   type: ha
-  target: lbl_8061EC28
+  target: sGloveColors
   addend: -3
 - source: .text:0x802C635C
   type: l
-  target: lbl_8061EC28
+  target: sGloveColors
   addend: -3
 # Two loads of the -0.5 at 0x805DD548 in GetSpot__10cCatchGoaliUiii: the low halves sit after a
 # branch, so dtk leaves these two high halves as plain numbers.

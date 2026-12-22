@@ -9,6 +9,7 @@
 
 class cPlayer;
 class cTPScene;
+class cSectorIterator;
 struct StadiumColliders;
 struct StadiumWalls;
 
@@ -21,12 +22,32 @@ struct cBallparkWall {
     float mEndHeight;           // 0x1C
 };
 
+// What a triangle is made of.
+enum eTriangleSurface {
+    kTriangleOther,
+    kTriangleNet,
+    kTriangleFoulPole,
+    kTriangleLeftWall,
+    kTriangleCenterWall,
+    kTriangleRightWall,
+    // The rest is only in the ballpark of the batting mini game.
+    kTriangleWood,
+    kTriangleTarget50,          // the targets, by their points
+    kTriangleTarget100,
+    kTriangleTarget100B,
+    kTriangleTarget200,
+    kTriangleTarget400,
+    kTriangleFence,
+    kTriangleMetal,
+    kTriangleSecondFoulPole
+};
+
 // A flat piece of the ballpark that the ball can meet.
 struct cBallparkTriangle {
     COORD3 mCorner;             // 0x00
     COORD3 mSides[2];           // 0x0C from the corner to the two others
     COORD3 mNormal;             // 0x24
-    int mSurface;               // 0x30 what it is made of
+    int mSurface;               // 0x30 an eTriangleSurface
 };
 
 // The ballpark's walls and triangles as the ball and the players run into them. The directions
@@ -35,15 +56,22 @@ struct cBallparkTriangle {
 // a box, and strips of ground around it.
 class cBallparkGeometry {
 public:
-    enum { kSectors = 16, kSectorsInQuarter = 4 };
+    enum { kSectors = 16, kQuarters = 4, kSectorsInQuarter = 4, kBases = 3, kBaseTriangles = 10 };
 
-    // Makes them from the triangles of the ballpark's files wall.dat and coll.dat. In progress: the
-    // constructor and the destructor are in another object.
+    // Makes them from the triangles of the ballpark's files wall.dat and coll.dat. This and the
+    // functions that cast lines are in the asset manager's object.
     cBallparkGeometry(StadiumWalls* walls, StadiumColliders* colliders);
     ~cBallparkGeometry();
 
     // The walls or triangles of one sector.
     struct cSector {
+        cSector() : mCount(0), mItems(0) {}
+        ~cSector()
+        {
+            delete[] mItems;
+            mItems = 0;
+        }
+
         int mCount;             // 0x0
         int* mItems;            // 0x4 their indexes
     };
@@ -56,16 +84,29 @@ public:
 
     // Tests a line against the walls. Returns 1 when it runs into one, else -1. share is how much
     // of the line comes before that. When it passes over the top of a wall, isOver is set to 1 and
-    // heightOver to how far above. In progress: the code of these four is in another object.
+    // heightOver to how far above.
     int CastRayAtWalls(const COORD3* from, const COORD3* to, float* share, COORD3* hit,
                        COORD3* normal, int* isOver, float* heightOver, float radius);
     // Tests a line against the triangles. Returns what the first one it meets is made of (an
     // eBallSurface), or -1.
-    int CastRayAtTriangles(const COORD3* from, const COORD3* to, float* share, COORD3* hit,
-                           COORD3* normal, float radius);
-    int CastRayAtBases(const COORD3* from, const COORD3* to, float* share, COORD3* hit,
-                       COORD3* normal, float radius);
+    int CastRayAtTriangles(const COORD3* from, const COORD3* to, float radius, float* share,
+                           COORD3* hit, COORD3* normal);
+    // Tests a line against the three bags. Returns 1 when it runs into one, else 0.
+    int CastRayAtBases(const COORD3* from, const COORD3* to, float radius, float* share,
+                       COORD3* hit, COORD3* normal);
+    // Gives the point of the walls that is nearest, and how far it is.
     float FindNearestWallPoint(const COORD3* from, COORD3* nearest);
+
+    // Tests a line against one bag: 0 is first base.
+    int CastRayAtBase(int base, const COORD3* from, const COORD3* to, float* share, COORD3* hit,
+                      COORD3* normal, float radius);
+    void BuildBases();
+    // A sector by its number, counted on around the circle.
+    cSector* GetWallSector(int sector) { return &mWallSectors[sector & (kSectors - 1)]; }
+    cSector* GetTriangleSector(int sector) { return &mTriangleSectors[sector & (kSectors - 1)]; }
+    // Lists the sectors that a line passes, so that what stands in them can be gone over.
+    void FindWalls(const COORD3& from, const COORD3& direction, cSectorIterator& iterator);
+    void FindTriangles(const COORD3& from, const COORD3& direction, cSectorIterator& iterator);
 
     int GetSector(float x, float z);
     int GetSector(const COORD2& place) { return GetSector(place.x, place.y); }
@@ -92,14 +133,14 @@ public:
     COORD2 mBoxMin;             // 0x24 the open box
     COORD2 mBoxMax;             // 0x2C
     COORD2 mCentre;             // 0x34 where the sectors meet
-    float mSectorSlopes[4][kSectorsInQuarter]; // 0x3C where each one starts
+    float mSectorSlopes[kQuarters][kSectorsInQuarter]; // 0x3C where each one starts
     int mWallCount;             // 0x7C
     int mTriangleCount;         // 0x80
     cBallparkWall* mWalls;      // 0x84
     cBallparkTriangle* mTriangles; // 0x88
     cSector mWallSectors[kSectors];     // 0x8C
     cSector mTriangleSectors[kSectors]; // 0x10C
-    cBallparkTriangle* mBaseTriangles[3]; // 0x18C the bags of first, second and third
+    cBallparkTriangle* mBaseTriangles[kBases]; // 0x18C the bags of first, second and third
     COORD3 mLeftFoulPole;       // 0x198
     COORD3 mRightFoulPole;      // 0x1A4
 };

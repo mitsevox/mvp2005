@@ -620,7 +620,7 @@ cPlayer::cPlayer(cTPScene* scene, int int704, int int708, unsigned char byte70C)
     mNodeAB8 = 0;
     mBodyPart = 0;
     mHeadPart = 0;
-    mGearPart = 0;
+    mShadowPart = 0;
     Init();
 }
 
@@ -1077,9 +1077,6 @@ int cPlayer::IsBattingOrOnDeck(int slot)
     return 0;
 }
 
-// The year of the uniform that a side wears.
-extern "C" int fn_802C41A0(cAssetTextureCache* textures, int side, int slot, int useOverride);
-
 // Fills in what the textures of the player depend on: their name and number, their head, the parts
 // of the uniform, and where they are dirty. A slot of -1 stands for the one the player is in.
 void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
@@ -1090,15 +1087,15 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
     key->mNameHash = mAppearance.mNameHash;
     key->mFieldGloveColour = mAppearance.mFieldGloveColour;
     key->mJerseyNumber = mAppearance.mJerseyNumber;
-    key->mUnk7C = 0;
-    key->mUnk78 = 0;
+    key->mHideName = 0;
+    key->mHideNumber = 0;
     if (gOverrideHead)
         key->mSeries = gOverrideHeadIndex;
     else if (mScene && mScene->GetRules()->mUnk74 && mSlot == 0) {
         key->mSeries = GENERIC_FACE;
         mAppearance.mFace = GENERIC_FACE;
-        key->mUnk7C = 1;
-        key->mUnk78 = 1;
+        key->mHideName = 1;
+        key->mHideNumber = 1;
     } else
         key->mSeries = mAppearance.mFace;
     key->mCategory = key->mSeries < GENERIC_FACE;
@@ -1131,11 +1128,11 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
         key->mNoJacket = mScene->mUnk700->mBenchAI->GetPlacementFlag(mInt708);
     if (mScene && mScene->GetMode() == 3 && key->mBankCode == 9)
         key->mForceOverride = 1;
-    if (fn_802C41A0(lbl_8061E978->GetTextureCache(), key->mTextureSetSlot, slot,
+    if (lbl_8061E978->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
                     key->mForceOverride) <= 1941)
-        key->mUnk48 = 1;
+        key->mLongSleeves = 1;
     else
-        key->mUnk48 = mScene->mBackend->mConditions->mUnk38;
+        key->mLongSleeves = mScene->mBackend->mConditions->mUnk38;
     key->mSocks = mAppearance.mSocks;
     key->mBatGlove = mAppearance.mBatGlove
             && (IsBattingOrOnDeck(slot) || slot == 10 || slot == 11 || slot == 12);
@@ -1192,14 +1189,14 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
         key->mLayerOverride[11].mOn = mShownAppearance.mRipBackRight ^ 1;
         key->mLayerOverride[3].mOn = mShownAppearance.mDirtChest ^ 1;
     }
-    int hasFlag = lbl_8061E978->GetTextureCache()->GetUnkB4(key->mTextureSetSlot,
+    int isMinorLeague = lbl_8061E978->GetTextureCache()->IsMinorLeagueUniform(key->mTextureSetSlot,
                                                              key->mForceOverride);
-    if (hasFlag || fn_802C41A0(lbl_8061E978->GetTextureCache(), key->mTextureSetSlot, slot,
+    if (isMinorLeague || lbl_8061E978->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
                                key->mForceOverride) <= 2003)
         key->mLayerOverride[12].mOn = 1;
     else
         key->mLayerOverride[12].mOn = 0;
-    key->mPackedGroup = mAppearance.mBodyType;
+    key->mBodyType = mAppearance.mBodyType;
     key->mBoneProfile = mAppearance.mBoneProfile;
 }
 
@@ -1419,12 +1416,12 @@ cActorRenderClient* cPlayer::GetHeadPart()
     return mHeadPart;
 }
 
-// The same for the gloves and the catcher's gear.
-cActorRenderClient* cPlayer::GetGearPart()
+// The same for the model that casts the player's shadow.
+cActorRenderClient* cPlayer::GetShadowPart()
 {
-    if (!mGearPart)
-        mGearPart = (cActorRenderClient*)mModel.FindPart(26);
-    return mGearPart;
+    if (!mShadowPart)
+        mShadowPart = (cActorRenderClient*)mModel.FindPart(26);
+    return mShadowPart;
 }
 
 // Whether an animation ID precedes the reserved no-animation value.
@@ -1687,7 +1684,7 @@ extern int gReplayActive;     // a replay is shown
 // Draws the player for the layer being drawn, if the model for its track is ready and the camera
 // can see them. The first time in a layer's picture it works out the pose, and in a replay it finds
 // out whether the uniform has become dirtier or cleaner than the textures show. The body, the head
-// and the gear take the models of the chosen detail level, and the bat and the ball in their hands
+// and the shadow take the models of the chosen detail level, and the bat and the ball in their hands
 // are drawn along.
 void cPlayer::Update()
 {
@@ -1729,7 +1726,7 @@ void cPlayer::Update()
                         layers |= (mShownAppearance.mRipFrontRight ^ 1) << 8;
                         layers |= (mShownAppearance.mRipBackLeft ^ 1) << 11;
                         layers |= (mShownAppearance.mRipBackRight ^ 1) << 10;
-                        layers |= (mShownAppearance.mUniformFlagB4 || mShownAppearance.mOldUniform)
+                        layers |= (mShownAppearance.mIsMinorLeague || mShownAppearance.mOldUniform)
                             << 12;
                     } else {
                         layers = 1;
@@ -1744,7 +1741,7 @@ void cPlayer::Update()
                         layers |= (mShownAppearance.mRipFrontRight ^ 1) << 9;
                         layers |= (mShownAppearance.mRipBackLeft ^ 1) << 10;
                         layers |= (mShownAppearance.mRipBackRight ^ 1) << 11;
-                        layers |= (mShownAppearance.mUniformFlagB4 || mShownAppearance.mOldUniform)
+                        layers |= (mShownAppearance.mIsMinorLeague || mShownAppearance.mOldUniform)
                             << 12;
                     }
                     if (choice->mTextureId.mFields.mLayerOverride != layers)
@@ -1806,19 +1803,19 @@ void cPlayer::Update()
                     if (hasSecondBat)
                         secondBat->Draw();
                     cActorRenderClient* body = GetBodyPart();
-                    body->SetModel(choice->mVariants[0]);
+                    body->SetModel(choice->mBody);
                     cActorRenderClient* head = GetHeadPart();
                     head->SetModel(*choice->mSelected);
-                    cActorRenderClient* gear = GetGearPart();
+                    cActorRenderClient* shadow = GetShadowPart();
                     int isBelowGround = shown->mPosition.y < -2.0f;
                     if (track == 0 || isBelowGround || !mInt640[track])
-                        gear->ClearModel();
+                        shadow->ClearModel();
                     else {
-                        gear->SetModel(*choice->mGearModel);
+                        shadow->SetModel(*choice->mShadowModel);
                         if (WearsGlove(slot))
-                            choice->mGearModel->GetGroupSlots()->Enable(15);
+                            choice->mShadowModel->GetGroupSlots()->Enable(15);
                         else
-                            choice->mGearModel->GetGroupSlots()->Disable(15);
+                            choice->mShadowModel->GetGroupSlots()->Disable(15);
                     }
                     int isRight = 1;
                     if (shown->mFrame == 9)
@@ -1994,7 +1991,7 @@ void cPlayer::PrepareModel(int track)
                     FillTextureKey(&key, slot);
                     if (!gKeepModelTextures)
                         lbl_8061E978->GetTextureCache()->BindModelTextures(
-                            choice->mVariants[0].mModel, mFaceTextures, choice->mPriority, &key);
+                            choice->mBody.mModel, mFaceTextures, choice->mPriority, &key);
                     HideModelParts(choice);
 
                     int hideLegs = 0;
@@ -2039,7 +2036,7 @@ void cPlayer::PrepareModel(int track)
                             maps->GetUVOffset(0, values[2], values[3]);
                         }
 
-                        model = choice->mVariants[0].mModel;
+                        model = choice->mBody.mModel;
                         variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
                         end = model->GetVariableTable().end().mVariable;
@@ -2107,13 +2104,6 @@ void cPlayer::MarkModelChanged(int slot)
 int gFramesToFinerModel = 2;
 int gFramesToCoarserModel = 60;
 
-// The face textures for a player, and the model with its textures. Each may be one in use
-// elsewhere.
-extern "C" AssetTextureCacheRecord* fn_802C527C(cAssetTextureCache* textures, cPlayer* player,
-                                                AssetTextureKey* key);
-extern "C" cPlayerChoice628* fn_802C8100(cPackedAssetCache* models, cPlayer* player, int level,
-                                         AssetTextureKey* key);
-
 // Asks for a track's model at a detail level. A new model or face texture is looked up only when
 // the level or the player's looks have changed, and not again until some frames have passed. A
 // model that changed is made ready at once.
@@ -2152,8 +2142,7 @@ void cPlayer::ShowModel(int track, int level)
                 needsTextures = 1;
             if (needsTextures) {
                 AssetTextureKey* wanted = &key;
-                AssetTextureCacheRecord* textures = fn_802C527C(lbl_8061E978->GetTextureCache(),
-                                                                this, wanted);
+                AssetTextureCacheRecord* textures = lbl_8061E978->GetTextureCache()->GetPlayerTextures(this, wanted);
                 if (mFaceTextures != textures) {
                     if (mFaceTextures) {
                         FaceTextureId id(wanted);
@@ -2169,8 +2158,7 @@ void cPlayer::ShowModel(int track, int level)
                 changed = 1;
             }
             if (needsModel) {
-                cPlayerChoice628* choice = fn_802C8100(lbl_8061E978->GetPackedAssetCache(), this,
-                                                       level, &key);
+                cPlayerChoice628* choice = lbl_8061E978->GetPackedAssetCache()->GetPlayerModel(this, level, &key);
                 if (mChoices628[track] != choice) {
                     if (mChoices628[track]) {
                         if (mChoices628[track]->mRefCount == 1)
@@ -2328,7 +2316,7 @@ static inline float GetShadowFarPlane()
     return 250000.0f;
 }
 
-// Draws the shadow of the player's gear on the mound. The gear is drawn in grey into a texture as
+// Draws the player's shadow on the mound. The shadow's model is drawn in grey into a texture as
 // the ballpark's light sees it, and the mound is drawn once more with that texture laid over it.
 void cPlayer::DrawMoundShadow()
 {
@@ -2336,10 +2324,10 @@ void cPlayer::DrawMoundShadow()
         return;
     cActorRenderClient* mound = gMoundPart;
     EAGL::Model* model = 0;
-    cActorRenderClient* gear = GetGearPart();
-    if (gear)
-        model = gear->mShown.mModel;
-    if (!mound || !gear || !model)
+    cActorRenderClient* shadow = GetShadowPart();
+    if (shadow)
+        model = shadow->mShown.mModel;
+    if (!mound || !shadow || !model)
         return;
     COORD3 lights[4] = {
         { gShadowLightPosition.x, gShadowLightPosition.y, gShadowLightPosition.z }
@@ -2381,8 +2369,8 @@ void cPlayer::DrawMoundShadow()
         viewPort->EndView();
         viewPort->BeginView();
 
-        // The gear is drawn as one flat grey, whatever is in front of what.
-        if (gear) {
+        // The shadow is drawn as one flat grey, whatever is in front of what.
+        if (shadow) {
             MATRIX4 world = GetPose()->GetCachedTransform()->m;
             COORD4 saved = gShadowColour;
             COORD4 colour = saved;
@@ -2403,7 +2391,7 @@ void cPlayer::DrawMoundShadow()
                 if (GetPrimState(it, state))
                     state->SetDepthTestMethod(EAGL::DTM_ALWAYS);
             }
-            gear->Draw(world, 0);
+            shadow->Draw(world, 0);
             for (it = first.mVariable; it != end.mVariable; ++it) {
                 EAGL::GeoPrimState* state;
                 if (GetPrimState(it, state))
@@ -2433,8 +2421,8 @@ void cPlayer::DrawMoundShadow()
 // Hides every piece of the model a choice shows, before the ones this player wears are shown.
 void cPlayer::HideModelParts(cPlayerChoice628* choice)
 {
-    HideModelParts(choice->mVariants[0].GetGroupSlots());
-    HideModelParts(choice->mGearModel->GetGroupSlots());
+    HideModelParts(choice->mBody.GetGroupSlots());
+    HideModelParts(choice->mShadowModel->GetGroupSlots());
 }
 
 void cPlayer::HideModelParts(RenderModelGroupSlots* parts)
@@ -2444,12 +2432,12 @@ void cPlayer::HideModelParts(RenderModelGroupSlots* parts)
         parts->Disable(i);
 }
 
-// Shows the uniform on both of the choice's models.
+// Shows the uniform on the choice's body and on the model of its shadow.
 void cPlayer::ShowUniform(cPlayerChoice628* choice, int hideLegs, int slot,
                           const AssetTextureKey* key)
 {
-    ShowUniform(choice->mVariants[0].GetGroupSlots(), hideLegs, slot, key);
-    ShowUniform(choice->mGearModel->GetGroupSlots(), hideLegs, slot, key);
+    ShowUniform(choice->mBody.GetGroupSlots(), hideLegs, slot, key);
+    ShowUniform(choice->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
 }
 
 // The maker's mark for the sleeve of the jacket or shirt the player has on, on their throwing arm's
@@ -2471,7 +2459,7 @@ void cPlayer::ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
     int torso = PART_TORSO;
     int legs = PART_LEGSP;
     int arms = PART_NBFA;
-    int year = fn_802C41A0(lbl_8061E978->GetTextureCache(), key->mTextureSetSlot, slot,
+    int year = lbl_8061E978->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
                            key->mForceOverride);
     if (slot == 17 && !key->mNoJacket && parts->HasGroup(PART_TORSO_M)) {
         torso = PART_TORSO_M;
@@ -2506,7 +2494,7 @@ void cPlayer::ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
     }
 
     int isUmpire = slot == 14;
-    if (lbl_8061E978->GetTextureCache()->GetUnkB8(key->mTextureSetSlot, key->mForceOverride) &&
+    if (lbl_8061E978->GetTextureCache()->IsMajorLeagueUniform(key->mTextureSetSlot, key->mForceOverride) &&
         !isUmpire) {
         parts->Enable(GetMakersMark(slot, key));
     }
@@ -2519,12 +2507,12 @@ void cPlayer::ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
     }
 }
 
-// Shows the hands, gloves and guards on both of the choice's models.
+// Shows the hands, gloves and guards on the choice's body and on the model of its shadow.
 void cPlayer::ShowHands(cPlayerChoice628* choice, int unused, int holdingBat, int slot,
                         const AssetTextureKey* key)
 {
-    ShowHands(choice->mVariants[0].GetGroupSlots(), unused, holdingBat, slot, 0, key);
-    ShowHands(choice->mGearModel->GetGroupSlots(), unused, holdingBat, slot, 1, key);
+    ShowHands(choice->mBody.GetGroupSlots(), unused, holdingBat, slot, 0, key);
+    ShowHands(choice->mShadowModel->GetGroupSlots(), unused, holdingBat, slot, 1, key);
 }
 
 // Shows the player's hands, with a glove on the left one in the field, then the batter's shin and
@@ -2565,7 +2553,7 @@ void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat
     if (!wearsGlove && IsBattingOrOnDeck(slot)) {
         if (mAppearance.mShinGuard)
             parts->Enable(PART_BATTERSHIN);
-        if (!lbl_8061E978->GetTextureCache()->GetUnkB4(key->mTextureSetSlot,
+        if (!lbl_8061E978->GetTextureCache()->IsMinorLeagueUniform(key->mTextureSetSlot,
                                                        key->mForceOverride)) {
             if (mAppearance.mElbowGuard == 1)
                 parts->Enable(PART_ELBOGH);
@@ -2622,7 +2610,7 @@ void cPlayer::ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey*
     if (slot == 1 || slot == 16)
         return;
 
-    RenderModelGroupSlots* parts = choice->mVariants[0].GetGroupSlots();
+    RenderModelGroupSlots* parts = choice->mBody.GetGroupSlots();
     RenderModelGroupSlots* head = choice->mSelected->GetGroupSlots();
     int wearingHat = 1;
     if (gOverrideHatDecision)
@@ -2630,7 +2618,7 @@ void cPlayer::ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey*
     if (wearingHat) {
         head->Disable(HEAD_PART_HAIR);
         int helmet = IsBattingOrOnDeck(slot) || slot == 10 || slot == 11 || slot == 12;
-        int year = fn_802C41A0(lbl_8061E978->GetTextureCache(), key->mTextureSetSlot, slot,
+        int year = lbl_8061E978->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
                                key->mForceOverride);
         if (helmet && year <= 1954)
             helmet = 0;
@@ -2662,15 +2650,15 @@ void cPlayer::ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey*
     }
 }
 
-// Shows the catcher's gear on both of the choice's models. The helmet with a cage leaves the hair
-// showing.
+// Shows the catcher's gear on the choice's body and on the model of its shadow. The helmet with a
+// cage leaves the hair showing.
 void cPlayer::ShowCatcherGear(cPlayerChoice628* choice, int hideLegs, int slot,
                               const AssetTextureKey* key)
 {
-    ShowCatcherGear(choice->mVariants[0].GetGroupSlots(), hideLegs, slot, key);
+    ShowCatcherGear(choice->mBody.GetGroupSlots(), hideLegs, slot, key);
     if (mAppearance.mCatcherMask)
         choice->mSelected->GetGroupSlots()->Enable(HEAD_PART_HAIR);
-    ShowCatcherGear(choice->mGearModel->GetGroupSlots(), hideLegs, slot, key);
+    ShowCatcherGear(choice->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
 }
 
 // Shows the mask or helmet, the chest protector and the shin guards.
@@ -5345,9 +5333,9 @@ inline char* ReadManagerName(cInGameTeam* const& team, int part, char* output)
 void cPlayer::LoadManagerAppearance()
 {
     cInGameTeam* team = &mScene->mBackend->mGame.mState->mTeams[mInt708];
-    mAppearance.mUniformFlagB4 = lbl_8061E978->GetTextureCache()->GetUnkB4(mInt708, 0);
+    mAppearance.mIsMinorLeague = lbl_8061E978->GetTextureCache()->IsMinorLeagueUniform(mInt708, 0);
     mAppearance.mOldUniform =
-        fn_802C41A0(lbl_8061E978->GetTextureCache(), mInt708, mSlot, 0) <= 2003;
+        lbl_8061E978->GetTextureCache()->GetUniformYear(mInt708, mSlot, 0) <= 2003;
     mAppearance.mFace = team->GetManagerInt(MANAGER_FACE);
     mAppearance.mFace2004Style = team->GetManagerInt(MANAGER_FACE2004STYLE);
     OverrideHead();
@@ -5384,9 +5372,9 @@ void cPlayer::LoadManagerAppearance()
 // gloves with a uniform from before 1975.
 void cPlayer::LoadAppearance()
 {
-    mAppearance.mUniformFlagB4 = lbl_8061E978->GetTextureCache()->GetUnkB4(mInt708, 0);
+    mAppearance.mIsMinorLeague = lbl_8061E978->GetTextureCache()->IsMinorLeagueUniform(mInt708, 0);
     mAppearance.mOldUniform =
-        fn_802C41A0(lbl_8061E978->GetTextureCache(), mInt708, mSlot, 0) <= 2003;
+        lbl_8061E978->GetTextureCache()->GetUniformYear(mInt708, mSlot, 0) <= 2003;
     mAppearance.mFace = Get(PLAYERATTRIB_FACE);
     mAppearance.mFace2004Style = Get(PLAYERATTRIB_FACE2004STYLE);
     OverrideHead();
@@ -5433,7 +5421,7 @@ void cPlayer::LoadAppearance()
     mAppearance.mFieldGloveColour = Get(PLAYERATTRIB_FIELDGLOVECOLOUR) + 1;
     mAppearance.mBatColour = Get(PLAYERATTRIB_BATCOLOUR);
     mAppearance.mFacialHair = Get(PLAYERATTRIB_FACIALHAIR);
-    if (fn_802C41A0(lbl_8061E978->GetTextureCache(), mInt708, mSlot, 0) <= 1974) {
+    if (lbl_8061E978->GetTextureCache()->GetUniformYear(mInt708, mSlot, 0) <= 1974) {
         mAppearance.mElbowGuard = 0;
         mAppearance.mShinGuard = 0;
         mAppearance.mWristband = 0;
@@ -5593,7 +5581,7 @@ void cPlayer::SetDefaultAppearance()
     mAppearance.mRipBackRight = 0;
     mAppearance.mRipFrontLeft = 0;
     mAppearance.mRipFrontRight = 0;
-    mAppearance.mUniformFlagB4 = 0;
+    mAppearance.mIsMinorLeague = 0;
     mAppearance.mOldUniform = 0;
     mShownAppearance = mAppearance;
 }
@@ -6059,6 +6047,6 @@ void cPlayerAppearance::Reset()
     mBatGlove = 0;
     mBoneProfile = 0;
     ClearDirt();
-    mUniformFlagB4 = 0;
+    mIsMinorLeague = 0;
     mOldUniform = 0;
 }

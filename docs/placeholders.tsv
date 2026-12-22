@@ -710,8 +710,6 @@ symbol	LoadUnk802B9098__FPCc	0x802B9098
 symbol	ReleaseUnk802B90EC__Fv	0x802B90EC
 symbol	LoadUnk802B912C__FPCc	0x802B912C
 symbol	ReleaseUnk802B9180__Fv	0x802B9180
-symbol	GetUnkB8__18cAssetTextureCacheii	0x802C422C
-symbol	GetUnkB4__18cAssetTextureCacheii	0x802C4260
 symbol	Slot2__13cAssetManager	0x802CB69C
 symbol	Unk802CB768__13cAssetManager	0x802CB768
 symbol	Unk802CB778__13cAssetManager	0x802CB778
