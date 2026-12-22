@@ -35,12 +35,18 @@ static int CountPlayersLeft(cTPScene* scene, int side, int pitchers);
 // Runs, hits and errors, one column each. The first row is the visitors.
 void ShowLineScore(cFEGridGroup* grid) {
     cBackend* backend = GetSceneAt(0)->mBackend;
-    ShowNumber(backend->mGame.GetState()->GetTeam(TEAM_AWAY)->GetRuns(), grid->GetCell(1, 1), "TEXT");
-    ShowNumber(backend->mGame.GetState()->GetTeam(TEAM_HOME)->GetRuns(), grid->GetCell(2, 1), "TEXT");
-    ShowNumber(GetTeamHits(backend->mGame.GetState()->GetTeam(TEAM_AWAY)), grid->GetCell(1, 2), "TEXT");
-    ShowNumber(GetTeamHits(backend->mGame.GetState()->GetTeam(TEAM_HOME)), grid->GetCell(2, 2), "TEXT");
-    ShowNumber(GetTeamErrors(backend->mGame.GetState()->GetTeam(TEAM_AWAY)), grid->GetCell(1, 3), "TEXT");
-    ShowNumber(GetTeamErrors(backend->mGame.GetState()->GetTeam(TEAM_HOME)), grid->GetCell(2, 3), "TEXT");
+    ShowNumber(backend->mGame.GetState()->GetTeam(TEAM_AWAY)->GetRuns(), grid->GetCell(1, 1),
+               "TEXT");
+    ShowNumber(backend->mGame.GetState()->GetTeam(TEAM_HOME)->GetRuns(), grid->GetCell(2, 1),
+               "TEXT");
+    ShowNumber(GetTeamHits(backend->mGame.GetState()->GetTeam(TEAM_AWAY)), grid->GetCell(1, 2),
+               "TEXT");
+    ShowNumber(GetTeamHits(backend->mGame.GetState()->GetTeam(TEAM_HOME)), grid->GetCell(2, 2),
+               "TEXT");
+    ShowNumber(GetTeamErrors(backend->mGame.GetState()->GetTeam(TEAM_AWAY)), grid->GetCell(1, 3),
+               "TEXT");
+    ShowNumber(GetTeamErrors(backend->mGame.GetState()->GetTeam(TEAM_HOME)), grid->GetCell(2, 3),
+               "TEXT");
 }
 
 // The team is the one the menu was opened for.
@@ -79,7 +85,8 @@ void ShowRunners(cFEGroup* group) {
 // An average, without the zero in front.
 void FormatAverage(char* text, float average) {
     int thousandths = (int)((average + 0.0005f) * 1000.0f);
-    int rest = thousandths - thousandths / 1000 * 1000;
+    int ones = thousandths / 1000;
+    int rest = thousandths - ones * 1000;
     int whole = (int)average;
     if (whole > 0)
         sprintf(text, "%d.%03d", whole, rest);
@@ -260,9 +267,13 @@ int GetTeamKey(int side) {
     case kSceneTypePitcherShowdown: {
         cTPScene* scene = GetSceneAt(side == 0);
         if (type == kSceneTypePitcherShowdown)
-            key = scene->mBackend->mGame.GetState()->GetTeam(scene->mBackend->GetFieldingSide())->mRecord.mKey;
+            key = scene->mBackend->mGame.GetState()
+                      ->GetTeam(scene->mBackend->GetFieldingSide())
+                      ->mRecord.mKey;
         else
-            key = scene->mBackend->mGame.GetState()->GetTeam(scene->mBackend->GetBattingSide())->mRecord.mKey;
+            key = scene->mBackend->mGame.GetState()
+                      ->GetTeam(scene->mBackend->GetBattingSide())
+                      ->mRecord.mKey;
         break;
     }
     case kSceneTypeBaseball:
@@ -551,17 +562,13 @@ int FindLosingPitcher(cInGameTeam* team, int* playerID) {
 // The first pitcher of this game who has some of a statistic. playerID is the last one looked at.
 static int FindPitcherWith(int stat, cInGameTeam* team, int* playerID) {
     int found = false;
-    int index = 0;
-    if (index < team->mPitchersUsedCount) {
-        do {
-            *playerID = team->mPitchersUsed[(unsigned char)index].mPlayerID;
-            int row = team->FindRosterIndex(*playerID, true);
-            if (team->GetPitchingStat(stat, row, STATS_THIS_GAME) > 0) {
-                found = true;
-                break;
-            }
-            ++index;
-        } while (index < team->mPitchersUsedCount);
+    for (int i = 0; i < team->mPitchersUsedCount; ++i) {
+        *playerID = GetPitcherUsed(team, i);
+        int row = team->FindRosterIndex(*playerID, true);
+        if (team->GetPitchingStat(stat, row, STATS_THIS_GAME) > 0) {
+            found = true;
+            break;
+        }
     }
     return found;
 }
@@ -742,8 +749,7 @@ bool CanPinchRun(cTPScene* scene, int side) {
         for (int slot = kSlotRunnerFirst; slot <= kSlotRunnerThird; ++slot) {
             if (scene->GetPlayer(slot)) {
                 int playerID = scene->GetPlayer(slot)->mInt704;
-                if (playerID != team->GetPlayerAtPosition(POSITION_PITCHER) ||
-                    pitchers > 0)
+                if (playerID != team->GetPlayerAtPosition(POSITION_PITCHER) || pitchers > 0)
                     return true;
             }
         }

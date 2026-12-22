@@ -1,12 +1,11 @@
 #include "common/frontend/fepopup.h"
 
 #include "common/database/databaselocale.h"
-#include "common/frontend/fegridgroup.h"
 #include "common/frontend/feframe.h"
+#include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
-#include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
 #include "unk/audio.h"
 

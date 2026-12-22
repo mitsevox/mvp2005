@@ -4,6 +4,7 @@
 #define FEPOPUP_H
 
 #include "common/frontend/fescreen.h"
+#include "realcore/realmem.h"
 
 // What a popup calls when the player has picked one of its lines.
 typedef void (*cFEPopupCallback)(int choice, cFEMenuScreen* owner);

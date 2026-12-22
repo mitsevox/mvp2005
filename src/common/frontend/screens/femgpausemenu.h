@@ -38,8 +38,8 @@ private:
     cFENavBar* mNavBar;
     cFEGridGroup* mMenu;
     bool mIsOver;
-    int mAwayController;
     int mHomeController;
+    int mAwayController;
 };
 
 #endif

@@ -125,10 +125,7 @@ void cFEControllerMenu::HideGameButton() {
 
 // Every side but the closed one.
 bool cFEControllerMenu::IsSideOpen(int side) {
-    bool open = true;
-    if (side == mClosedSide)
-        open = false;
-    return open;
+    return side != mClosedSide;
 }
 
 // The practice modes close the side that the computer plays.

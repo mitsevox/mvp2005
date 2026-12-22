@@ -18,7 +18,7 @@
 cFEMGPauseMenu::cFEMGPauseMenu(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mPopup(0), mNavBar(0),
-      mMenu(0), mIsOver(false), mAwayController(5), mHomeController(5) {}
+      mMenu(0), mIsOver(false), mHomeController(5), mAwayController(5) {}
 
 // Shows the menu that fits, and who paused the game. A demonstration goes on to the end at once.
 void cFEMGPauseMenu::OnEnter() {
@@ -28,8 +28,8 @@ void cFEMGPauseMenu::OnEnter() {
     cFEGridGroup* endMenu = Get("ENDMENU", true)->AsGridGroup();
     normalMenu->SetVisible(false);
     endMenu->SetVisible(false);
-    mAwayController = GetController(TEAM_HOME);
-    mHomeController = GetController(TEAM_AWAY);
+    mHomeController = GetController(TEAM_HOME);
+    mAwayController = GetController(TEAM_AWAY);
     if (cFESettings::Get()->GetStamp() == FE_STAMP_ENDOFGAME) {
         mIsOver = true;
         mMenu = endMenu;
@@ -84,8 +84,8 @@ int cFEMGPauseMenu::GetChoice() {
 // The controller that paused the game works, and once the game is over those of all players.
 bool cFEMGPauseMenu::IsPadAllowed(int pad) {
     if (cFESettings::Get()->mData.mController == pad ||
-        (mIsOver == true && (pad == mAwayController || pad == mHomeController ||
-                             (mAwayController == -1 && mHomeController == -1))))
+        (mIsOver == true && (pad == mHomeController || pad == mAwayController ||
+                             (mHomeController == -1 && mAwayController == -1))))
         return true;
     return false;
 }

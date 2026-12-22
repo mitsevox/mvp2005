@@ -94,8 +94,8 @@ void cFEIngameEndOfGame::OnEnter() {
 
     unsigned int homeRuns = scene->mBackend->mGame.GetState()->GetTeam(TEAM_HOME)->GetRuns();
     unsigned int awayRuns = scene->mBackend->mGame.GetState()->GetTeam(TEAM_AWAY)->GetRuns();
-    int winner = awayRuns >= homeRuns;
-    int loser = homeRuns > awayRuns;
+    int winner = homeRuns > awayRuns ? TEAM_HOME : TEAM_AWAY;
+    int loser = winner == TEAM_HOME ? TEAM_AWAY : TEAM_HOME;
     cInGameTeam* team = scene->mBackend->mGame.GetState()->GetTeam(winner);
     cFEGroup* group = pitchers->Get("WIN", true)->AsGroup();
     int playerID = 0;

@@ -275,8 +275,8 @@ void cFENavBar::PlaceProfileMark() {
     float width;
     MeasureText(
         mButtonGroups[1]->AsGroup()->Get("TEXT", true)->AsText()->GetText(),
-        assets->GetFont(mButtonGroups[1]->AsGroup()->Get("TEXT", true)->AsText()->GetFont()),
-        &left, &width);
+        assets->GetFont(mButtonGroups[1]->AsGroup()->Get("TEXT", true)->AsText()->GetFont()), &left,
+        &width);
     int end = mButtonGroups[1]->AsGroup()->Get("TEXT", true)->mX + (int)width + markWidth;
     if (end > nextX) {
         int half = (end - nextX) / 2;
@@ -294,8 +294,8 @@ void cFENavBar::MoveProfileMark() {
     float width;
     MeasureText(
         mButtonGroups[1]->AsGroup()->Get("TEXT", true)->AsText()->GetText(),
-        assets->GetFont(mButtonGroups[1]->AsGroup()->Get("TEXT", true)->AsText()->GetFont()),
-        &left, &width);
+        assets->GetFont(mButtonGroups[1]->AsGroup()->Get("TEXT", true)->AsText()->GetFont()), &left,
+        &width);
     mButtonGroups[1]->AsGroup()->Get("PROFDIRTY", true)->AsShape()->SetX(x + (int)width + 2);
 }
 

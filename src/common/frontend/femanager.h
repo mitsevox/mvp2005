@@ -45,6 +45,7 @@ public:
     bool IsInGame() const { return mInGame == 1; }
     int GetInGame() const { return mInGame; }
     void SetInGame(int inGame) { mInGame = inGame; }
+    // Has the front end drawn in every frame, over a game as well.
     void SetKeepDrawing(int keepDrawing) { mKeepDrawing = keepDrawing; }
     float GetPixelWidth() const { return mPixelWidth; }
     float GetPixelHeight() const { return mPixelHeight; }

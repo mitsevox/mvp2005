@@ -58,6 +58,11 @@ inline int GetTeamErrors(cInGameTeam* team) {
     return errors;
 }
 
+// The player of one of its pitchers who have pitched, in the order they came in.
+inline int GetPitcherUsed(cInGameTeam* team, unsigned char index) {
+    return team->mPitchersUsed[index].mPlayerID;
+}
+
 // The runs, hits and errors of both teams.
 void ShowLineScore(cFEGridGroup* grid);
 // The logo of the home team, and the wind.

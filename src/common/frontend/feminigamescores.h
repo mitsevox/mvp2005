@@ -8,36 +8,31 @@ class cTPScene;
 
 // What the batter of the batting minigame has scored. In progress: only what the screens read.
 struct cBattingScores {
-    enum {
-        NUM_HIT_KINDS = 12
-    };
+    enum { NUM_HIT_KINDS = 12 };
 
-    int mPoints;                  // 0x0 of the round that is over
-    int mBonus;                   // 0x4
-    int mPointsAndBonus;          // 0x8
-    int mRoundPoints;             // 0xC
-    int mRound;                   // 0x10
-    int mOldTotal;                // 0x14 before the round
-    int mTotal;                   // 0x18
+    int mPoints;                   // 0x0 of the round that is over
+    int mBonus;                    // 0x4
+    int mPointsAndBonus;           // 0x8
+    int mRoundPoints;              // 0xC
+    int mRound;                    // 0x10
+    int mOldTotal;                 // 0x14 before the round
+    int mTotal;                    // 0x18
     int mHitCounts[NUM_HIT_KINDS]; // 0x1C how many of each kind of hit the whole game had
 };
 
 // What the pitcher of the pitching minigame has scored. In progress: only what the screens read.
 struct cPitchingScores {
-    enum {
-        NUM_PITCH_KINDS = 5,
-        NUM_ROUND_PITCHES = 10
-    };
+    enum { NUM_PITCH_KINDS = 5, NUM_ROUND_PITCHES = 10 };
 
-    char mPad0[0xAC];                     // 0x0 layout unknown
-    int mPitchPoints[NUM_ROUND_PITCHES];  // 0xAC what each pitch of the round brought in
-    char mPadD4[0x4];                     // 0xD4 layout unknown
-    int mTimed;                           // 0xD8 1 when the round is played against the clock
-    char mPadDC[0x34];                    // 0xDC layout unknown
-    int mRoundPoints;                     // 0x110
-    int mRound;                           // 0x114 from 0
-    int mRoundCounts[NUM_PITCH_KINDS];    // 0x118 how many of each kind the round had
-    int mGameCounts[NUM_PITCH_KINDS];     // 0x12C how many of each kind the whole game had
+    char mPad0[0xAC];                    // 0x0 layout unknown
+    int mPitchPoints[NUM_ROUND_PITCHES]; // 0xAC what each pitch of the round brought in
+    char mPadD4[0x4];                    // 0xD4 layout unknown
+    int mTimed;                          // 0xD8 1 when the round is played against the clock
+    char mPadDC[0x34];                   // 0xDC layout unknown
+    int mRoundPoints;                    // 0x110
+    int mRound;                          // 0x114 from 0
+    int mRoundCounts[NUM_PITCH_KINDS];   // 0x118 how many of each kind the round had
+    int mGameCounts[NUM_PITCH_KINDS];    // 0x12C how many of each kind the whole game had
 };
 
 extern "C" {

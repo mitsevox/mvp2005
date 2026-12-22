@@ -93,11 +93,7 @@ bool cFEMiniGameHud::OnButton4(int pad) {
 
 // Not before there is a pitcher.
 bool cFEMiniGameHud::CanPause() {
-    cPlayer* pitcher = GetSceneAt(0)->mPlayers[kSlotPitcher];
-    bool ready = true;
-    if (pitcher == 0)
-        ready = false;
-    return ready;
+    return GetSceneAt(0)->mPlayers[kSlotPitcher] != 0;
 }
 
 // Whether a controller has a side in the game.

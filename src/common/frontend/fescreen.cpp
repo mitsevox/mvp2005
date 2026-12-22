@@ -232,10 +232,14 @@ void cFEScreen::OnEnter() {
 void cFEScreen::Unk270() {}
 
 // Leaves the button alone.
-bool cFEScreen::OnUp(int pad) { return false; }
+bool cFEScreen::OnUp(int pad) {
+    return false;
+}
 
 // Leaves the button alone.
-bool cFEScreen::OnDown(int pad) { return false; }
+bool cFEScreen::OnDown(int pad) {
+    return false;
+}
 
 // Only the loop over the depth is left of what printed each element.
 void cFEScreen::PrintElements() {
@@ -250,35 +254,32 @@ void cFEScreen::PrintElements() {
 bool cFEScreen::CheckPointer(cFEScreen* screen) {
     if (!IsVisible() || !IsEnabled())
         return false;
-    {
-        cFEElement* element = mNext;
-        bool skip = false;
-        unsigned int depth = 0;
-        lbl_8061ABE4 = this;
-        if (element && !(element->IsVisible() && element->IsEnabled())) {
-            depth = element->mDepth;
-            skip = true;
-        }
-        while (element) {
-            if (!skip && element->CheckPointer(screen)) {
-                lbl_8061ABE4 = 0;
-                return true;
-            }
-            element = element->mNext;
-            if (element) {
-                if (skip) {
-                    if (element->IsVisible() && element->IsEnabled() && element->mDepth <= depth)
-                        skip = false;
-                } else {
-                    if (!(element->IsVisible() && element->IsEnabled()))
-                        skip = true;
-                    if (skip)
-                        depth = element->mDepth;
-                }
-            }
-        }
-        lbl_8061ABE4 = 0;
+    cFEElement* element = mNext;
+    bool skip = false;
+    unsigned int depth = 0;
+    lbl_8061ABE4 = this;
+    if (element && !(element->IsVisible() && element->IsEnabled())) {
+        depth = element->mDepth;
+        skip = true;
     }
+    while (element) {
+        if (!skip && element->CheckPointer(screen)) {
+            lbl_8061ABE4 = 0;
+            return true;
+        }
+        element = element->mNext;
+        if (element) {
+            if (skip) {
+                if (element->IsVisible() && element->IsEnabled() && element->mDepth <= depth)
+                    skip = false;
+            } else {
+                skip = !(element->IsVisible() && element->IsEnabled());
+                if (skip)
+                    depth = element->mDepth;
+            }
+        }
+    }
+    lbl_8061ABE4 = 0;
     return false;
 }
 
@@ -286,34 +287,32 @@ bool cFEScreen::CheckPointer(cFEScreen* screen) {
 bool cFEScreen::Unk0B8(int value) {
     if (!IsVisible())
         return false;
-    {
-        cFEElement* element = mNext;
-        bool skip = false;
-        unsigned int depth = 0;
-        lbl_8061ABE4 = this;
-        if (element && !element->IsVisible()) {
-            depth = element->mDepth;
-            skip = true;
-        }
-        while (element) {
-            if (!skip && element->Unk0B8(value)) {
-                lbl_8061ABE4 = 0;
-                return true;
-            }
-            element = element->mNext;
-            if (element) {
-                if (skip) {
-                    if (element->IsVisible() && element->mDepth <= depth)
-                        skip = false;
-                } else {
-                    skip = !element->IsVisible();
-                    if (skip)
-                        depth = element->mDepth;
-                }
-            }
-        }
-        lbl_8061ABE4 = 0;
+    cFEElement* element = mNext;
+    bool skip = false;
+    unsigned int depth = 0;
+    lbl_8061ABE4 = this;
+    if (element && !element->IsVisible()) {
+        depth = element->mDepth;
+        skip = true;
     }
+    while (element) {
+        if (!skip && element->Unk0B8(value)) {
+            lbl_8061ABE4 = 0;
+            return true;
+        }
+        element = element->mNext;
+        if (element) {
+            if (skip) {
+                if (element->IsVisible() && element->mDepth <= depth)
+                    skip = false;
+            } else {
+                skip = !element->IsVisible();
+                if (skip)
+                    depth = element->mDepth;
+            }
+        }
+    }
+    lbl_8061ABE4 = 0;
     return false;
 }
 
@@ -365,7 +364,9 @@ void cFEScreen::SetEnabled(bool enabled) {
 }
 
 // Screens that share a design share their arrangements this way.
-void cFEScreen::SetArrangementName(const char* name) { strcpy(mArrangementName, name); }
+void cFEScreen::SetArrangementName(const char* name) {
+    strcpy(mArrangementName, name);
+}
 
 // The remainder of the library's random number.
 unsigned int cFEScreen::GetRandom(unsigned int limit) {
