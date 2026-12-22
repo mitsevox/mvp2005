@@ -50,6 +50,9 @@ void GetTeamRecords(unsigned int team, unsigned int game, cTeamRecords* records)
 
 // The round of a level's playoffs that is played now, or -1 in the regular season.
 int GetPlayoffRound(int level);
+int IsPlayoffRoundOver(int level);
+// How a club did in the playoffs, as a number of its own.
+int GetPlayoffStatus(unsigned int team, int level);
 
 // The team an organization has at a level, and whether a team is one of its four.
 int GetAffiliate(int organization, unsigned int level);

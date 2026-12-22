@@ -7,6 +7,7 @@
 
 class cFEGridGroup;
 class cFENavBar;
+class cFEPlayerInfoBar;
 class cFETextList;
 
 // The career statistics of the players, sorted by the one that the user picks. In progress.
@@ -54,17 +55,18 @@ public:
     void LightActiveList();
     // Sorts the players by the given statistic.
     void Sort(int sort, int row, int column);
-    bool Unk80507C38();
-    bool Unk80507C80();
+    bool HasPlayer1();
+    bool HasPlayer2();
     void UpdateNavBar();
     // Puts the player information bar away and shows the scroll buttons of the list in use.
     void HidePlayerInfo();
     void Unk80507DD0();
     cFEGridGroup* GetActiveGrid();
+    int GetColumnOfStat(int stat);
 
 private:
     cFENavBar* mNavBar;
-    char mPad138[0x4]; // Not read yet.
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEGridGroup* mSortGrid;
     cFEGridGroup* mPlayerGrid;
     cFESpinGroup* mSortSpin;

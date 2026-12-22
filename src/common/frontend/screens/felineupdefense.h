@@ -3,6 +3,7 @@
 #ifndef FELINEUPDEFENSE_H
 #define FELINEUPDEFENSE_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -57,7 +58,9 @@ public:
     // Swaps the positions of two fielders.
     void SwapFielders(int from, int to);
     void Unk80453D84(int team);
-    int Unk80454D9C();
+    int IsPlayerInfoShown();
+    void Unk8045373C();
+    bool IsActivePlayerShown();
 
 private:
     int mUnk134;
@@ -71,7 +74,7 @@ private:
     cFETextList* mLineupList;
     cFETextList* mLeagueList;
     cFENavBar* mNavBar;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEScreen* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;

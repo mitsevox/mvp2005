@@ -7,6 +7,7 @@
 
 class cFEGridGroup;
 class cFENavBar;
+class cFEPopup;
 class cFEText;
 class cFETextList;
 
@@ -42,15 +43,19 @@ public:
     int GetSelectedButton();
     // Whether the selection is on the button that signs the person or the one that releases the person.
     bool IsOnButton(cFEElement* element);
+    static void Unk804CA12C(int choice, cFEMenuScreen* owner);
 
 private:
-    char mPad134[0xc]; // Not read yet.
+    char mPad134[0x4]; // Not read yet.
+    int mUnk138;
+    int mUnk13C;
     cFEText* mPayroll;
     cFEText* mBank;
     cFETextList* mSalaryList;
     cFETextList* mTermList;
     cFEGridGroup* mCell;
-    char mPad154[0x8]; // Not read yet.
+    cFEPopup* mPopup;
+    char mPad158[0x4]; // Not read yet.
     cFEText* mAsking1;
     cFEText* mAsking2;
     cFENavBar* mNavBar;

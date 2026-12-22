@@ -6,6 +6,8 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
+class cFEPlayerInfoBar;
 class cFETextList;
 
 // Searches the players that the other teams of the franchise offer for trade. In progress.
@@ -41,14 +43,18 @@ public:
     // Puts the player information bar away.
     void HidePlayerInfo();
     void Unk804AB774();
-    void Unk804AB860();
+    void UpdateNavBar();
 
 private:
-    char mPad134[0xc]; // Not read yet.
+    cFENavBar* mNavBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
+    char mPad13C[0x4]; // Not read yet.
     cFEGridGroup* mCell;
     cFESpinGroup* mSpin;
     cFETextList* mSpinList;
-    char mPad14C[0x408]; // Not read yet.
+    char mPad14C[0x4]; // Not read yet.
+    int mUnk150;
+    char mPad154[0x400]; // Not read yet.
 };
 
 #endif

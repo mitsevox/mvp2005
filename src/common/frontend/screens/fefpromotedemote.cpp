@@ -1,12 +1,16 @@
 #include "common/frontend/screens/fefpromotedemote.h"
 
+#include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/ondemandmanager.h"
+#include "realcore/realstd/ustr.h"
 #include "unk/audio.h"
 
 // Starts with nothing looked up or chosen.
@@ -43,6 +47,43 @@ void cFEFPromoteDemote::OnExit() {
     cOnDemandManager::Get()->CancelLoads();
 }
 
+// Keeps both lists on the column of the names and the player information bar on the selected
+// players.
+void cFEFPromoteDemote::Update() {
+    cFEMenuScreen::Update();
+    if (mLeftGrid->GetColumn() != 1) {
+        mLeftGrid->SetColumn(1);
+        if (mActiveGrid != mLeftGrid)
+            mLeftGrid->SetHighlighted(false);
+    }
+    if (mRightGrid->GetColumn() != 1) {
+        mRightGrid->SetColumn(1);
+        if (mActiveGrid != mRightGrid)
+            mRightGrid->SetHighlighted(false);
+    }
+    if (mPlayerInfoBar->GetPlayer2() &&
+        mPlayerInfoBar->GetPlayer2() != mUnk1C8[mRightGrid->GetRow()])
+        mPlayerInfoBar->SetPlayer2(mUnk1C8[mRightGrid->GetRow()]);
+    if (mPlayerInfoBar->GetPlayer1() &&
+        mPlayerInfoBar->GetPlayer1() != mUnk164[mLeftGrid->GetRow()])
+        mPlayerInfoBar->SetPlayer1(mUnk164[mLeftGrid->GetRow()]);
+    Unk80486650();
+}
+
+// Picks the selected player to change places with one of the other club.
+bool cFEFPromoteDemote::OnAccept(int pad) {
+    if (IsPlayerInfoShown())
+        return false;
+    int row = mActiveGrid->GetRow();
+    if (mActiveGrid == mLeftGrid) {
+        PickFromLeft(row);
+    } else if (mActiveGrid == mRightGrid) {
+        PickFromRight(row);
+    }
+    ShowSelectedPlayer();
+    return true;
+}
+
 // Goes back to the depth chart when that opened the screen.
 bool cFEFPromoteDemote::OnBack(int pad) {
     cFEScreenName name;
@@ -73,6 +114,21 @@ void cFEFPromoteDemote::OnSpin(cFESpinGroup* spin, bool next) {
     Unk80486800();
     Unk80486D7C();
     ShowSelectedPlayer();
+}
+
+// The pointer picks a player.
+bool cFEFPromoteDemote::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mLeftGrid) {
+        if ((mUnk154 == -1 && mUnk158 == -1) || mUnk154 == column || mUnk154 != -1)
+            PickFromLeft(column);
+        SetActiveGrid(mLeftGrid);
+    } else if (element == mRightGrid) {
+        if (mUnk154 == -1)
+            PickFromRight(column);
+        SetActiveGrid(mRightGrid);
+    }
+    ShowSelectedPlayer();
+    return false;
 }
 
 // Moves up in the list that is in use and shows the player there.
@@ -175,7 +231,7 @@ void cFEFPromoteDemote::PickFromLeft(int row) {
                 mUnk154 = row;
                 mLeftGrid->SetCellSelected(row, 1, true);
                 if (lbl_8061930C->CountTeamPlayers(mUnk25C) < MAX_ROSTER_PLAYERS)
-                    Unk8048856C();
+                    AskMoveRight();
                 else
                     Unk80488A14();
             } else {
@@ -203,7 +259,7 @@ void cFEFPromoteDemote::PickFromRight(int row) {
                 mUnk158 = row;
                 mRightGrid->SetCellSelected(row, 1, true);
                 if (lbl_8061930C->CountTeamPlayers(mUnk258) < MAX_ROSTER_PLAYERS)
-                    Unk804886DC();
+                    AskMoveLeft();
                 else
                     Unk80488B74();
             } else {
@@ -222,6 +278,34 @@ void cFEFPromoteDemote::PickFromRight(int row) {
     }
 }
 
+// Goes to one of the two lists and, when the player information bar is open, to its side.
+void cFEFPromoteDemote::SetActiveGrid(cFEGridGroup* grid) {
+    mLeftGrid->SetHighlighted(false);
+    mRightGrid->SetHighlighted(false);
+    mActiveGrid = grid;
+    grid->SetHighlighted(true);
+    if (grid == mLeftGrid) {
+        mPlayerInfoBar->SelectSide(0, false);
+    } else if (grid == mRightGrid) {
+        mPlayerInfoBar->SelectSide(1, false);
+    }
+    Unk80486650();
+}
+
+// Whether the player information bar is open for the list that is used now.
+bool cFEFPromoteDemote::IsActivePlayerShown() {
+    if (mActiveGrid == mLeftGrid && mPlayerInfoBar->GetPlayer1() != 0)
+        return true;
+    if (mActiveGrid == mRightGrid && mPlayerInfoBar->GetPlayer2() != 0)
+        return true;
+    return false;
+}
+
+// Whether the player information bar is open for one of the two lists.
+int cFEFPromoteDemote::IsPlayerInfoShown() {
+    return mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2();
+}
+
 // The answer to the question whether to move the players: with no the last pick is taken back.
 void cFEFPromoteDemote::OnMoveAnswer(int choice, cFEMenuScreen* owner) {
     cFEFPromoteDemote* screen = (cFEFPromoteDemote*)owner;
@@ -234,6 +318,40 @@ void cFEFPromoteDemote::OnMoveAnswer(int choice, cFEMenuScreen* owner) {
     } else {
         screen->mUnk158 = -1;
     }
+}
+
+// Asks whether to move the picked player of the left club to the other level of the organization.
+void cFEFPromoteDemote::AskMoveRight() {
+    unsigned short text[500];
+    unsigned short name[100];
+    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    int level = lbl_8061930C->GetTeamLevel(mUnk25C);
+    int levelText = level == 0   ? 16311
+                    : level == 1 ? 15330
+                    : level == 2 ? 15331
+                                 : 23066;
+    FormatPlayerName(name, mUnk164[mUnk154], 0);
+    USTR_sprintf(text, lbl_8061977C->GetText(20250), name, lbl_8061977C->GetText(levelText));
+    popup->Set(this, Unk8048884C, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
+               lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    popup->Open();
+}
+
+// Asks whether to move the picked player of the right club to the other level of the organization.
+void cFEFPromoteDemote::AskMoveLeft() {
+    unsigned short text[500];
+    unsigned short name[100];
+    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    int level = lbl_8061930C->GetTeamLevel(mUnk258);
+    int levelText = level == 0   ? 16311
+                    : level == 1 ? 15330
+                    : level == 2 ? 15331
+                                 : 23066;
+    FormatPlayerName(name, mUnk1C8[mUnk158], 0);
+    USTR_sprintf(text, lbl_8061977C->GetText(20251), name, lbl_8061977C->GetText(levelText));
+    popup->Set(this, Unk80488930, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
+               lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    popup->Open();
 }
 
 // Does nothing: there is nothing to do after the popup.

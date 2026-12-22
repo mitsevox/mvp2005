@@ -1,6 +1,7 @@
 #include "common/frontend/screens/felineupdefense.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
@@ -28,9 +29,22 @@ cFELineupDefense::cFELineupDefense(const char* name, bool visible, bool enabled,
     mUnk240 = 1;
 }
 
+// Picks the selected player of one of the two lists.
+bool cFELineupDefense::OnAccept(int pad) {
+    if (IsPlayerInfoShown())
+        return false;
+    int row = mActiveGrid->GetRow();
+    if (mActiveGrid == mCell1) {
+        PickFromList1(row);
+    } else if (mActiveGrid == mCell2) {
+        PickFromList2(row);
+    }
+    return true;
+}
+
 // Goes on to the next of the team's line-ups.
 bool cFELineupDefense::OnButton2(int pad) {
-    if (!mUnk23C || Unk80454D9C() == 1)
+    if (!mUnk23C || IsPlayerInfoShown() == 1)
         return false;
     FrontendAudio::Get()->Play(163);
     mLineupList->Next();
@@ -190,6 +204,20 @@ void cFELineupDefense::SetLineup(int lineup) {
     mCell2->SetHighlighted(false);
 }
 
+// Goes to one of the two lists and, when the player information bar is open, to its side.
+void cFELineupDefense::SetActiveGrid(cFEGridGroup* grid) {
+    mCell1->SetHighlighted(false);
+    mCell2->SetHighlighted(false);
+    mActiveGrid = grid;
+    grid->SetHighlighted(true);
+    if (grid == mCell1) {
+        mPlayerInfoBar->SelectSide(0, false);
+    } else if (grid == mCell2) {
+        mPlayerInfoBar->SelectSide(1, false);
+    }
+    Unk8045373C();
+}
+
 // Picks a fielder to be swapped. With a player of the bench picked already, the two change places;
 // with another fielder, those two do. Picking the same fielder again puts the fielder back.
 void cFELineupDefense::PickFromList1(int row) {
@@ -233,4 +261,18 @@ void cFELineupDefense::PickFromList2(int row) {
         mPick2 = row;
         mCell2->SetCellSelected(row, 1, true);
     }
+}
+
+// Whether the player information bar is open for the list that is used now.
+bool cFELineupDefense::IsActivePlayerShown() {
+    if (mActiveGrid == mCell1 && mPlayerInfoBar->GetPlayer1() != 0)
+        return true;
+    if (mActiveGrid == mCell2 && mPlayerInfoBar->GetPlayer2() != 0)
+        return true;
+    return false;
+}
+
+// Whether the player information bar is open for one of the two lists.
+int cFELineupDefense::IsPlayerInfoShown() {
+    return mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2();
 }

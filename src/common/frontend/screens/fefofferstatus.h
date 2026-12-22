@@ -3,6 +3,7 @@
 #ifndef FEFOFFERSTATUS_H
 #define FEFOFFERSTATUS_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -25,8 +26,8 @@ public:
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
 private:
-    cFEScreen* mPlayerInfoBar;
     cFEScreen* mTbPlayerInfo;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
     cFEGridGroup* mCell;
     char mPad144[0x12c]; // Not read yet.

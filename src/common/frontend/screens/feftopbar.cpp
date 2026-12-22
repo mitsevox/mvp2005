@@ -96,5 +96,13 @@ void cFEFTopBar::HideTeam() {
 // Shows the user's team, while the bar is on the screen.
 void cFEFTopBar::ShowTeam() {
     if (mVisible)
-        Unk804A77AC(cFESettings::Get()->mData.GetUnk600Payload());
+        SetTeam(cFESettings::Get()->mData.GetUnk600Payload());
+}
+
+// Gives both texts and the logo the team, and the list of leagues the league of it.
+void cFEFTopBar::SetTeam(int team) {
+    mTeamName->SelectTeam(team, false);
+    mTeamNameShadow->SelectTeam(team, false);
+    mTeamLogo->SelectTeam(team, false);
+    mLeagueList->SetIndex(mTeamName->GetLeague());
 }

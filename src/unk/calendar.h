@@ -27,5 +27,7 @@ extern PackedCalendarDate lbl_806877AC;
 
 extern "C" int HoursAndMinutesToMinutes(HoursAndMinutes time);
 extern "C" PackedCalendarDate fn_80329FA0(int ordinalDay);
+// The number of the day in the season; the reverse of fn_80329FA0.
+extern "C" int fn_80329E74(PackedCalendarDate date);
 
 #endif

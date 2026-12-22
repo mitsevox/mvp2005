@@ -3,6 +3,8 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feshape.h"
 
+#include <string.h>
+
 // Starts with nothing looked up or chosen.
 cFEFPlayOrSim::cFEFPlayOrSim(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)
@@ -38,6 +40,16 @@ void cFEFPlayOrSim::Update() {
 // Takes the button and does nothing with it.
 bool cFEFPlayOrSim::OnBack(int pad) {
     return true;
+}
+
+// The three buttons PLAY, SIM and MANAGE work as if the accept button was pressed.
+bool cFEFPlayOrSim::Unk248(cFEElement* element) {
+    if (!strcmp(element->mName, "PLAY") || !strcmp(element->mName, "SIM") ||
+        !strcmp(element->mName, "MANAGE")) {
+        OnAccept(0);
+        return true;
+    }
+    return false;
 }
 
 // Left moves the selection in the menu.

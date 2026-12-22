@@ -1,8 +1,12 @@
 #include "common/frontend/screens/fefstaffcontract.h"
 
+#include "common/database/databaselocale.h"
+#include "common/database/staff.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
+#include "realcore/realstd/ustr.h"
 
 // Has no state of its own.
 cFEFStaffContract::cFEFStaffContract(const char* name, bool visible, bool enabled, int x, int y,
@@ -94,8 +98,46 @@ void cFEFStaffContract::GoBack() {
     cFEManager::Get()->GoToScreen(name.mText, this);
 }
 
+// Asks whether to let the member of the staff go.
+void cFEFStaffContract::AskToRelease() {
+    unsigned short text[256];
+    unsigned short name[64];
+    FormatPersonName(name, GetStaffKind(mUnk13C), mUnk138, 1);
+    USTR_substitute(text, lbl_8061977C->GetText(6727), name);
+    mPopup->Set(this, Unk804CA12C, cFEPopup::MayAlwaysStay, text, 2, -1, 1,
+                lbl_8061977C->GetText(1001), lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    mPopup->Open();
+}
+
 // Does nothing.
 void cFEFStaffContract::Unk804CA0A8() {}
+
+// Which cell is selected: the salary, the term or one of the two buttons. The numbers are the ones
+// of the players' contracts.
+int cFEFStaffContract::GetSelectedButton() {
+    cFEGroup* group = mCell->GetSelectedCell();
+    if (group->Find("SALARY", true))
+        return 0;
+    if (group->Find("TERM", true))
+        return 1;
+    if (group->Find("RESIGNPLAYERST", true))
+        return 4;
+    // The last button is what is left, whether or not it is found.
+    if (group->Find("RELEASEPLAYERST", true))
+        return 5;
+    return 5;
+}
+
+// Whether one of the two buttons is selected and not a part of the offer.
+bool cFEFStaffContract::IsOnButton(cFEElement* element) {
+    switch (GetSelectedButton()) {
+    case 4:
+    case 5:
+        return true;
+    default:
+        return false;
+    }
+}
 
 // The accept button is offered only on a row with a button.
 void cFEFStaffContract::OnGridMove(cFEGridGroup* grid) {

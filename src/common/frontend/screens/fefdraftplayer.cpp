@@ -1,5 +1,6 @@
 #include "common/frontend/screens/fefdraftplayer.h"
 
+#include "common/database/databaselocale.h"
 #include "common/database/gamesettings.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
@@ -10,7 +11,9 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
+#include "realcore/realstd/ustr.h"
 #include "unk/audio.h"
 
 // Undoes the choice of a mode when the screens of a new season are left.
@@ -38,10 +41,10 @@ void cFEFDraftPlayer::OnNavBar(int command, int pad) {
         AskLeave();
         break;
     case 2:
-        Unk80461910();
+        AskDraft();
         break;
     case 3:
-        Unk80461A14();
+        AskSign();
         break;
     case 4:
         GoToContract();
@@ -271,6 +274,11 @@ void cFEFDraftPlayer::DraftPlayer(int player) {
     }
 }
 
+// Whether the player information bar is open for one of the two lists.
+int cFEFDraftPlayer::IsPlayerInfoShown() {
+    return mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2();
+}
+
 // Shows the given team.
 void cFEFDraftPlayer::Unk230(int value, int team) {
     mTeam = team;
@@ -292,6 +300,28 @@ void cFEFDraftPlayer::AskLeave() {
         cFESettings::Get()->mData.mUnk500 = -1;
         cFEManager::Get()->GoToScreen(name.mText, this);
     }
+}
+
+// Asks whether to draft the selected player.
+void cFEFDraftPlayer::AskDraft() {
+    unsigned short text[1000];
+    unsigned short name[200];
+    FormatPlayerName(name, mUnsignedPlayers[mUnsignedGrid->GetRow()], 1);
+    USTR_substitute(text, lbl_8061977C->GetText(14545), name);
+    mPopup->Set(this, cFEFDraftPlayer::OnDraftAnswer, MayNotLeave, text, 2, -1, 1,
+                lbl_8061977C->GetText(1001), lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    mPopup->Open();
+}
+
+// Asks whether to sign the selected player.
+void cFEFDraftPlayer::AskSign() {
+    unsigned short text[1000];
+    unsigned short name[200];
+    FormatPlayerName(name, mUnsignedPlayers[mUnsignedGrid->GetRow()], 1);
+    USTR_substitute(text, lbl_8061977C->GetText(14544), name);
+    mPopup->Set(this, Unk8045F760, MayNotLeave, text, 2, -1, 1, lbl_8061977C->GetText(1001),
+                lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    mPopup->Open();
 }
 
 // Shows the teams of the given league.

@@ -54,6 +54,7 @@ public:
     void UpdatePitchRows();
     // The question of OnBack has to be answered.
     static bool MayNotLeave() { return false; }
+    int GetHeightRow(int size);
 
 private:
     cFETKeyboard* mKeyboard;

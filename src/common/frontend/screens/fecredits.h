@@ -32,6 +32,7 @@ public:
     void SetUnk15C(int value);
     void NextPage();
     void Unk804EBCB4();
+    static void PlayFilm();
 
 private:
     cCreditsPages* mPages;

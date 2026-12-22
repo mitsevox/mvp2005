@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFEPlayerInfoBar;
 
 // The players that a franchise team offers for trade. In progress.
 class cFETradeBlock : public cFEMenuScreen {
@@ -45,14 +46,17 @@ public:
     void Unk804A8B9C();
     void Unk804A8C1C();
     void Unk804A8CE8();
-    void Unk804A8ED4();
+    void ShowSide();
     void Unk804A90C8();
     static void OnAddAnswer(int choice, cFEMenuScreen* owner);
     void Unk804A9228();
     static void OnRemoveAnswer(int choice, cFEMenuScreen* owner);
+    void ClosePlayerInfo();
 
 private:
-    char mPad134[0xc]; // Not read yet.
+    char mPad134[0x4]; // Not read yet.
+    cFEPlayerInfoBar* mPlayerInfoBar;
+    char mPad13C[0x4]; // Not read yet.
     cFEGridGroup* mTeam;
     cFEGridGroup* mBlock;
     int mTeamKey;

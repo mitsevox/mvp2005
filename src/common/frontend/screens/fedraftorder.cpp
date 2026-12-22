@@ -149,3 +149,9 @@ void cFEDraftOrder::OnGridMove(cFEGridGroup* grid) {
     if (mPlayerInfoBar->mVisible && grid == mPicks)
         Unk80448334();
 }
+
+// Closes the player information bar.
+void cFEDraftOrder::HidePlayerInfo() {
+    mPlayerInfoBar->SetPlayer2(0);
+    ((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"))->Add(3, 6703, 0);
+}

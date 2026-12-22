@@ -8,6 +8,7 @@
 class cFEGridGroup;
 class cFEShape;
 class cFEText;
+class cOwnerItems;
 
 // The promotions for the home games: one is picked for each date. In progress.
 class cFECsPromotions : public cFEMenuScreen {
@@ -38,6 +39,8 @@ public:
     // Shows the picture and the text of the selected promotion.
     void ShowSelectedPromotion();
     void Unk804C0EC0();
+    static void OnBookAnswer(int choice, cFEMenuScreen* owner);
+    void Unk804C1100();
 
 private:
     int mUnk134;
@@ -49,7 +52,8 @@ private:
     cFEGridGroup* mGrid;
     cFEShape* mPicture;
     cFEText* mTitle;
-    char mPad158[0x4c]; // Not read yet.
+    cOwnerItems* mPromotions;
+    char mPad15C[0x48]; // Not read yet.
 };
 
 #endif

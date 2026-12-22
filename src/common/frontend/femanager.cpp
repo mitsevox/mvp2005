@@ -41,7 +41,6 @@ extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern cRenderClientPool* lbl_8061FF44;
 
 extern "C" void fn_804CE2AC(int, int level);
-extern "C" int fn_805560A8(unsigned int row, int level);
 
 int IsControllerControlActive(int pad, int control);
 void ClearControllerSamples();
@@ -695,7 +694,7 @@ void cFEManager::PrepareGame()
             none.mWins[1] = 0;
             none.mLength = 0;
             cFESettings::Get()->SetSeries(none);
-            cFESettings::Get()->SetUnk698(fn_805560A8(row, level), payload);
+            cFESettings::Get()->SetUnk698(GetPlayoffStatus(row, level), payload);
         }
     } else {
         cFESeries none;

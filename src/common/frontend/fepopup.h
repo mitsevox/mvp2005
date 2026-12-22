@@ -37,7 +37,7 @@ protected:
     int mUnk140;
     int mUnk144;
     cFEMenuScreen* mOwner;
-    unsigned short mUnk14C[200];
+    unsigned short mMessage[200]; // for a text that is put together
 };
 
 // The box itself: a question and up to four lines to pick from.

@@ -3,6 +3,7 @@
 #ifndef FEDRAFTORDER_H
 #define FEDRAFTORDER_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEFTopBar;
@@ -47,7 +48,7 @@ private:
     char mPad138[0x4]; // Not read yet.
     cFETextList* mRoundList;
     cFESpinGroup* mRoundSpin;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEFTopBar* mTopBar;
     cFEPopup* mPopup;
     int mUnk150;

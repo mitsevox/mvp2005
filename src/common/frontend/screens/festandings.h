@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFETextList;
 
 // The standings of one group of teams, or the race for the wild card. In progress.
@@ -42,7 +43,8 @@ private:
     cFETextList* mTeamList;
     cFEGridGroup* mCell;
     cFEGroup* mFranchiseGroup;
-    char mPad144[0x8]; // Not read yet.
+    char mPad144[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
     int mUnk14C;
     int mUnk150;
     int mUnk154;

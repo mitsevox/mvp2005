@@ -281,5 +281,45 @@ bool cFEFLeagueNews::OnPreviousReleased(int pad) {
     return false;
 }
 
+// Turns the spinner of the shown page on; the pages with a league have theirs in common.
+bool cFEFLeagueNews::OnNext2(int pad) {
+    if (!mShowVotes && mTopic == 6) {
+        mActivePage->Get("SG2", true)->AsSpinGroup()->OnNext(true);
+    } else if (mTopic >= 0 && mTopic <= 2) {
+        mLeagueSpin->OnNext(true);
+    }
+    return false;
+}
+
+// Stops turning that spinner on.
+bool cFEFLeagueNews::OnNext2Released(int pad) {
+    if (!mShowVotes && mTopic == 6) {
+        mActivePage->Get("SG2", true)->AsSpinGroup()->OnNextReleased();
+    } else if (mTopic >= 0 && mTopic <= 2) {
+        mLeagueSpin->OnNextReleased();
+    }
+    return false;
+}
+
+// Turns the spinner of the shown page back.
+bool cFEFLeagueNews::OnPrevious2(int pad) {
+    if (!mShowVotes && mTopic == 6) {
+        mActivePage->Get("SG2", true)->AsSpinGroup()->OnPrevious(true);
+    } else if (mTopic >= 0 && mTopic <= 2) {
+        mLeagueSpin->OnPrevious(true);
+    }
+    return false;
+}
+
+// Stops turning that spinner back.
+bool cFEFLeagueNews::OnPrevious2Released(int pad) {
+    if (!mShowVotes && mTopic == 6) {
+        mActivePage->Get("SG2", true)->AsSpinGroup()->OnPreviousReleased();
+    } else if (mTopic >= 0 && mTopic <= 2) {
+        mLeagueSpin->OnPreviousReleased();
+    }
+    return false;
+}
+
 // Leaves the name alone: the layout decides.
 void cFEFLeagueNews::GetNextScreen(char* name) {}

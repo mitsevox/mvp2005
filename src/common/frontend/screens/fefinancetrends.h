@@ -4,8 +4,10 @@
 #define FEFINANCETRENDS_H
 
 #include "common/frontend/fescreen.h"
+#include "common/frontend/screens/fegraph.h"
 
 class cFENavBar;
+class cOwnerLedger;
 class cFETextList;
 
 // A bar graph of one category of the owner's money matters over time. In progress.
@@ -23,6 +25,8 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
 
+    // What the club earned at a home game: everything, or one of the three kinds of goods.
+    float GetGameRevenue(int game, int category);
     void FillCategories();
 
     // Draws the bars of the chosen category.
@@ -30,11 +34,11 @@ public:
     void UpdateNavBar();
 
 private:
-    char mPad134[0x8]; // Not read yet.
-    int mUnk13C;
-    char mPad140[0x24]; // Not read yet.
-    int mUnk164;
-    char mPad168[0xca4]; // Not read yet.
+    float mTopRevenue;         // above the best day of all the revenue together
+    float mTopCategoryRevenue; // above the best day of the chosen category
+    int mUsesTotalScale;       // the bars are measured against mTopRevenue
+    cOwnerLedger* mLedger;
+    cFEBarGraph mGraph;
     cFESpinGroup* mCategorySpin;
     cFETextList* mCategoryList;
     cFENavBar* mNavBar;

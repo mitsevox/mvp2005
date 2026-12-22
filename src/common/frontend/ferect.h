@@ -22,8 +22,8 @@ public:
     // Gives the rectangle one of fifteen fill colours and a white border.
     virtual void Unk0D0(int value);
 
-    virtual void SetFillColor(const cFloatColor& color) { mFillColor = color; }
-    virtual void SetBorderColor(const cFloatColor& color) { mBorderColor = color; }
+    virtual void SetFillColor(cFloatColor color) { mFillColor = color; }
+    virtual void SetBorderColor(cFloatColor color) { mBorderColor = color; }
 
 private:
     void LoadImage(); // 0x800D03B4

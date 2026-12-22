@@ -3,6 +3,7 @@
 #ifndef FEPLAYERSTATS_H
 #define FEPLAYERSTATS_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -64,6 +65,7 @@ public:
     void GoBack();
     void Unk80504F14();
     static int Unk80505400(int kind, int row);
+    static void Unk80505288(unsigned short* text, int unk, int page);
 
 private:
     cFEGridGroup* mCell;
@@ -74,9 +76,11 @@ private:
     cFETextList* mLeagueList;
     char mPad14C[0x4]; // Not read yet.
     cFEScreen* mBatPitchStats;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
-    char mPad15C[0x80]; // Not read yet.
+    char mPad15C[0x8]; // Not read yet.
+    int mUnk164;
+    char mPad168[0x74]; // Not read yet.
     int mUnk1DC;
     int mUnk1E0;
     int mUnk1E4;

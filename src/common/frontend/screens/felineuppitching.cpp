@@ -1,6 +1,7 @@
 #include "common/frontend/screens/felineuppitching.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
@@ -29,6 +30,19 @@ cFELineupPitching::cFELineupPitching(const char* name, bool visible, bool enable
     mCanChangeTeam = true;
     mUnk248 = 1;
     mUnk24C = 0;
+}
+
+// Picks the selected player of one of the two lists.
+bool cFELineupPitching::OnAccept(int pad) {
+    if (IsPlayerInfoShown())
+        return false;
+    int row = mActiveGrid->GetRow();
+    if (mActiveGrid == mCell1) {
+        PickFromList1(row);
+    } else if (mActiveGrid == mCell2) {
+        PickFromList2(row);
+    }
+    return true;
 }
 
 // Moves up in the list that is in use and shows the player there.
@@ -188,4 +202,31 @@ void cFELineupPitching::SetLineup(int lineup) {
     mActiveGrid->SetRow(0);
     mCell1->SetHighlighted(false);
     mCell2->SetHighlighted(false);
+}
+
+// Goes to one of the two lists and, when the player information bar is open, to its side.
+void cFELineupPitching::SetActiveGrid(cFEGridGroup* grid) {
+    mCell1->SetHighlighted(false);
+    mCell2->SetHighlighted(false);
+    mActiveGrid = grid;
+    grid->SetHighlighted(true);
+    if (grid == mCell1) {
+        mPlayerInfoBar->SelectSide(0, false);
+    } else if (grid == mCell2) {
+        mPlayerInfoBar->SelectSide(1, false);
+    }
+}
+
+// Whether the player information bar is open for the list that is used now.
+bool cFELineupPitching::IsActivePlayerShown() {
+    if (mActiveGrid == mCell1 && mPlayerInfoBar->GetPlayer1() != 0)
+        return true;
+    if (mActiveGrid == mCell2 && mPlayerInfoBar->GetPlayer2() != 0)
+        return true;
+    return false;
+}
+
+// Whether the player information bar is open for one of the two lists.
+int cFELineupPitching::IsPlayerInfoShown() {
+    return mPlayerInfoBar->GetPlayer1() || mPlayerInfoBar->GetPlayer2();
 }

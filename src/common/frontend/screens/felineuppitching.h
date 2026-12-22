@@ -3,6 +3,7 @@
 #ifndef FELINEUPPITCHING_H
 #define FELINEUPPITCHING_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -56,6 +57,8 @@ public:
     // Picks a player of the second list, or swaps the player with the one who is picked already.
     void PickFromList2(int row);
     void Unk804834AC(int team);
+    bool IsActivePlayerShown();
+    int IsPlayerInfoShown();
 
 private:
     int mUnk134;
@@ -70,7 +73,7 @@ private:
     cFETextList* mLineupList;
     cFETextList* mLeagueList;
     cFENavBar* mNavBar;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEScreen* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;

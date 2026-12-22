@@ -33,6 +33,7 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
+    virtual void Unk230(int value, int value2) {}
     virtual void Unk240();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
@@ -54,7 +55,8 @@ public:
     bool Unk804C7F30();
     void AskContinue();
     static void Unk804C8544(int choice, cFEMenuScreen* owner);
-    static void OnSimulationDone(int unused1, int unused2);
+    static void OnSimulationDone(int cancelled, int value);
+    void WaitForNextStage();
 
 private:
     int mUnk134;

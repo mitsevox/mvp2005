@@ -15,9 +15,12 @@
 class cBackend;
 class cPitchLog;
 
-// The park an owner builds and improves, among the parks of cGameConditions::mPark.
+// The two parks of the spring games, one for each league, and the park an owner builds and
+// improves, among the parks of cGameConditions::mPark.
 enum {
-    PARK_OWNER = 0x37
+    PARK_SPRING_1 = 0x35,
+    PARK_SPRING_2,
+    PARK_OWNER
 };
 
 // Where and when a game is played, and the log of its plays. In progress: most members after the

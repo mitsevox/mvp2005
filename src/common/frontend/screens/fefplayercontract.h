@@ -3,6 +3,7 @@
 #ifndef FEFPLAYERCONTRACT_H
 #define FEFPLAYERCONTRACT_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -65,7 +66,7 @@ private:
     cFETextList* mLevelList;
     cFEGridGroup* mCell;
     cFEPopup* mPopup;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEText* mAsking1;
     cFEText* mAsking2;
     cFENavBar* mNavBar;

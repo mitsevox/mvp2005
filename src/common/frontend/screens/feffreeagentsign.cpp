@@ -1,10 +1,20 @@
 #include "common/frontend/screens/feffreeagentsign.h"
 
+#include "common/database/gamesettings.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/screens/feautocomplete.h"
+#include "common/frontend/screens/fesimprogress.h"
+#include "unk/audio.h"
+
+// Forgets all the offers to the free agents.
+extern "C" void fn_8054899C(Unk80548934* bids);
+
+// Starts a round of offers to the free agents.
+extern "C" void fn_80548E68(Unk80548934* bids, int round);
 
 // Starts with nothing looked up or chosen.
 cFEFFreeAgentSign::cFEFFreeAgentSign(const char* name, bool visible, bool enabled, int x, int y,
@@ -12,8 +22,8 @@ cFEFFreeAgentSign::cFEFFreeAgentSign(const char* name, bool visible, bool enable
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
     mCell = 0;
     mStatus = 0;
-    mUnk140 = 1;
-    mUnk144 = 0;
+    mRound = 1;
+    mBids = 0;
 }
 
 // The selection in the menu is lit only while the screen has the controller.
@@ -44,13 +54,41 @@ void cFEFFreeAgentSign::AskToFinish(cFEMenuScreen* screen) {
     ((cFEAutoComplete*)cFEManager::Get()->GetScreen("AUTOCOMPLETE"))->Open(19, screen, OnFinished);
 }
 
-// The popup about the free agents was answered: checks the teams again.
-void cFEFFreeAgentSign::OnFreeAgentsDone(int choice, int screen) {
+// Leaves the free agents and clears the offers the clubs have made.
+void cFEFFreeAgentSign::OnFinished(cFEMenuScreen* screen) {
+    cFEScreenName name;
+
+    name = "DONE";
+    cFEManager::Get()->GoToScreen(name.mText, screen);
+    fn_8054899C(cSeason::Get()->mData.mUnk2C);
+}
+
+// Has the clubs make their offers of the next round.
+void cFEFFreeAgentSign::PlayNextRound() {
+    FrontendAudio::Get()->Play(157);
+    ++mRound;
+    cFESettings::Get()->mData.mUnk630 = mRound;
+    fn_80548E68(mBids, mRound);
+    cFESimProgress* simProgress = (cFESimProgress*)cFEManager::Get()->GetScreen("SIMPROGRESS");
+    simProgress->SetEndCallback(OnFreeAgentsDone);
+    simProgress->WaitForFreeAgents();
+}
+
+// The clubs have made their offers: checks the teams again.
+void cFEFFreeAgentSign::OnFreeAgentsDone(int cancelled, int value) {
     ((cFEFFreeAgentSign*)cFEManager::Get()->GetScreen("FFREEAGENTSIGN"))->CheckRequirements();
 }
 
+// Waits for the part of the off-season that comes next.
+void cFEFFreeAgentSign::WaitForNextStage() {
+    FrontendAudio::Get()->Play(157);
+    cFESimProgress* simProgress = (cFESimProgress*)cFEManager::Get()->GetScreen("SIMPROGRESS");
+    simProgress->SetEndCallback(OnSimulationDone);
+    simProgress->WaitForNextStage();
+}
+
 // The days are over: goes on to the screen that the layout calls DONE.
-void cFEFFreeAgentSign::OnSimulationDone(int unused1, int unused2) {
+void cFEFFreeAgentSign::OnSimulationDone(int cancelled, int value) {
     cFEFFreeAgentSign* screen = (cFEFFreeAgentSign*)cFEManager::Get()->GetScreen("FFREEAGENTSIGN");
     cFEScreenName name;
     name = "DONE";

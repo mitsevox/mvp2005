@@ -1,12 +1,42 @@
 #include "common/frontend/screens/fefrosteroff.h"
 
+#include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fesettings.h"
+#include "common/frontend/festamps.h"
+#include "common/frontend/screens/feftopbar.h"
+
+// Shows what the roster of an organization still needs.
+extern "C" void fn_800E4C1C(unsigned int organization, cFEGroup* panel);
+
+// The screen that the accept button goes on to.
+extern const char* lbl_80621648;
 
 // Has no state of its own.
 cFEFRosterOff::cFEFRosterOff(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {}
+
+// Shows what the roster still needs before the season goes on.
+void cFEFRosterOff::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
+    mNavBar->Attach(this);
+    mNavBar->AddBack(4);
+    mNavBar->AddAccept();
+    cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->FindScreen("FTOPBAR");
+    topBar->Get("LEAGUESG", true)->SetVisible(false);
+    topBar->Get("LEAGUESG", true)->SetEnabled(false);
+    mCell = Get("CELL", true)->AsGridGroup();
+    mCell->SetHighlightsRow(true);
+    if (cFESettings::Get()->mStamp == FE_STAMP_CONTSIGNMENU)
+        lbl_80621648 = "CONTRACTS";
+    if (cFESettings::Get()->mStamp == FE_STAMP_FREE_AGENTS)
+        lbl_80621648 = "FREEAGENT";
+    fn_800E4C1C(lbl_8061930C->GetLabelRowWord(0), Get("REQUIREMENTS", true)->AsGroup());
+}
 
 // Moves up in the menu.
 bool cFEFRosterOff::OnUp(int pad) {

@@ -21,13 +21,15 @@ public:
 
     // Collects the news of one topic for the line.
     void SetTopic(int topic);
+    void SetStopped(int stopped) { mStopped = stopped; }
 
 private:
     int mTopic;
-    char mPad138[0x4]; // Not read yet.
+    int mStopped;
     cFEText* mScrollText;
-    char mPad140[0xfa4]; // Not read yet.
-    int mUnk10E4;
+    unsigned short mText[2000];
+    float mTextWidth;
+    int mTextX; // where the line is now
 };
 
 #endif
