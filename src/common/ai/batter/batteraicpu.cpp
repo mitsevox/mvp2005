@@ -3,8 +3,6 @@
 // __FILE__). Built inside batter_all.cpp. cBatterTunable follows the last function with this file's
 // asserts (0x801D6D30), and the CPU batter's helpers come after it. EA's random-call line numbers
 // are set with #line.
-// cBatterTunable::sClassName (0x8061CBF8, "cBatterTunable") is defined with the object's data, which
-// is not split yet.
 #include "common/ai/batter/batteraicpu.h"
 #include "common/ai/batter/batterai.h"
 #include "common/animation/chooser.h"
@@ -50,39 +48,52 @@ extern float gUDIntent;
 // The name the batter's tuning record is filed under.
 static const unsigned int gBatterTunablesName = HashString("batterai", 0);
 
+// The CPU batter's swings in mode 3. The middle of the up/down aim of a good swing.
+float gGoodSwingUpDown = 0.4f;
+// How far past the edge of the strike zone, to any side, a pitch has to be to be taken, in half
+// zones.
+float gTakePitchDistance = 0.3f;
+// The highest score a pitch may have for each kind of swing: on time, near enough, late, and any
+// of those. The scale moves them all.
+float gPerfectSwingLimit = 0.61f;
+float gGoodSwingLimit = 0.78f;
+float gLateSwingLimit = 0.85f;
+float gMixedSwingLimit = 0.9f;
+float gSwingLimitScale = 1.0f;
+
 // Built by the cBatterAI constructor: no batter AI or scene yet.
 cBatterAICPU::cBatterAICPU()
 {
     mBatterAI = 0;
     mScene = 0;
-    mUnk38 = 0;
-    Unk801D5CF0();
+    mPlanned = 0;
+    ClearStep();
 }
 
-// cBatterAI::Init's call: keeps the batter AI and the scene, and the scene's mUnk700.
-void cBatterAICPU::Unk801D03FC(cBatterAI* batterAI, cTPScene* scene)
+// Ties the CPU batter to its batter AI and the scene, with no pitch planned for.
+void cBatterAICPU::Init(cBatterAI* batterAI, cTPScene* scene)
 {
     mBatterAI = batterAI;
     mScene = scene;
-    mUnk34 = scene->mUnk700;
-    mUnk38 = 0;
-    mUnk28 = 0;
-    Unk801D5CF0();
+    mAIManager = scene->mUnk700;
+    mPlanned = 0;
+    mPitchCount = 0;
+    ClearStep();
 }
 
 // Does nothing; cBatterAI::OnNewBatter calls it.
-void cBatterAICPU::Unk801D043C()
+void cBatterAICPU::OnNewBatter()
 {
 }
 
 // Starts the CPU timing state once the pitch prediction reaches its flight window.
 void cBatterAICPU::CheckPitchFlightTime()
 {
-    if (!mUnk38 && mScene->mBall->mUnk38C == 2) {
+    if (!mPlanned && mScene->mBall->mUnk38C == 2) {
         if (mScene->mBall->mFlightTime <= 1.0f / 30.0f || mScene->mBall->mFlightTime >= 0.5f)
             return;
         PlanSwing();
-        mUnk38 = 1;
+        mPlanned = 1;
     }
 }
 
@@ -92,9 +103,9 @@ void cBatterAICPU::PlanSwing()
 {
     mPlan.Clear();
     if (mScene->mMode == 3) {
-        SelectUnkTiming();
+        TimeSwingByPitchScore();
     } else if (mScene->mMode == 2) {
-        mPlan.mSwings = Unk801D0C30();
+        mPlan.mSwings = DecideShowdownSwing();
         if (mPlan.mSwings) {
             DrawSignedSwingFactors();
             TimeShowdownSwing();
@@ -151,7 +162,7 @@ void cBatterAICPU::DrawSwingForWidePitch()
 {
     if (!mScene->mUnk700->mOffStrategy->HasStrategyFlag(8)) {
         int wide = 0;
-        COORD2 target = mUnk34->mPitcherAI->GetTarget();
+        COORD2 target = mAIManager->mPitcherAI->GetTarget();
         if (target.x > 0.9f || target.x < -0.9f)
             wide = 1;
         if (target.y > 0.9f || target.y < -0.9f)
@@ -160,14 +171,14 @@ void cBatterAICPU::DrawSwingForWidePitch()
             float chance = 0.15f;
 #line 323
             if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance) {
-                mPlan.mUnk14 = 1;
+                mPlan.mChecksSwing = 1;
 #line 327
                 if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.75f) {
-                    mPlan.mUnk1C = 1;
-                    mPlan.mUnk18 = 0;
+                    mPlan.mChecksPastPlane = 1;
+                    mPlan.mCheckFrames = 0;
                 } else {
 #line 341
-                    mPlan.mUnk18 = mScene->mRandom->Random(3, __FILE__, __LINE__) + 2;
+                    mPlan.mCheckFrames = mScene->mRandom->Random(3, __FILE__, __LINE__) + 2;
                 }
             }
         }
@@ -190,7 +201,7 @@ int cBatterAICPU::GetPitchingSideDifficulty()
 }
 
 // Whether to swing in the home run showdown: always. PlanSwing calls it.
-int cBatterAICPU::Unk801D0C30()
+int cBatterAICPU::DecideShowdownSwing()
 {
     return 1;
 }
@@ -202,7 +213,7 @@ void cBatterAICPU::ReadPitch(COORD2* target, COORD2* expected)
 {
     const float maxError = 0.49f;
     const float minError = 0.05f;
-    cPitcherAI* pitcherAI = mUnk34->mPitcherAI;
+    cPitcherAI* pitcherAI = mAIManager->mPitcherAI;
     int pitch = pitcherAI->GetUnkC();
     *target = pitcherAI->GetTarget();
     float contact = mBatterAI->mPitchContact;
@@ -243,7 +254,7 @@ int cBatterAICPU::HasObviousRepeatPitch()
 // Whether the pitcher missed the good portion of the meter.
 int cBatterAICPU::IsPitchAccuracyLow()
 {
-    if (mUnk34->mPitcherAI->IsNotGoodAccuracy())
+    if (mAIManager->mPitcherAI->IsNotGoodAccuracy())
         return 1;
     return 0;
 }
@@ -255,7 +266,7 @@ bool cBatterAICPU::DecideToSwingAtMissedPitch()
 {
     int strikes = mScene->mBackend->mGame.mState->mState.mStrikes;
     int balls = mScene->mBackend->mGame.mState->mState.mBalls;
-    COORD2 target = mUnk34->mUnk3A4->GetAdjustedPitchTarget();
+    COORD2 target = mAIManager->mUnk3A4->GetAdjustedPitchTarget();
     bool inZone = abs(target.x) < 1.0f && abs(target.y) < 1.0f;
     bool nearZone = abs(target.x) < 1.1f && abs(target.y) < 1.1f;
     bool overMiddle = abs(target.x) < 0.6f && abs(target.y) < 0.6f;
@@ -303,7 +314,7 @@ bool cBatterAICPU::DecideToSwing()
 // How likely the CPU batter is to chase a pitch it expects at point, outside the strike zone.
 float cBatterAICPU::GetChaseChance(const COORD2& point)
 {
-    int pitch = mUnk34->mPitcherAI->GetUnkC();
+    int pitch = mAIManager->mPitcherAI->GetUnkC();
     cPlayer* batter = mScene->GetCurrentBatter();
     int group = GetPitchGroup(pitch);
     float chance = GetCountChaseChance(point);
@@ -324,7 +335,7 @@ float cBatterAICPU::GetChaseChance(const COORD2& point)
 float cBatterAICPU::GetZoneScore(const COORD2& point)
 {
     float score = 0.0f;
-    int zone = mBatterAI->mUnk8.Unk801D7A3C(mBatterAI->mUnk8.Unk801D7998(point));
+    int zone = mBatterAI->mZones.GetRating(mBatterAI->mZones.FindZone(point));
     if (mScene->GetRules()->mUnk30)
         zone = 2;
     switch (zone) {
@@ -344,8 +355,8 @@ float cBatterAICPU::GetZoneScore(const COORD2& point)
     return score;
 }
 
-// Another push on the CPU's timing that TimeSwing asks for. It never gives one.
-float cBatterAICPU::Unk801D18B4()
+// Something more, from 0 to 1, that would help the CPU batter's timing. It never gives any.
+float cBatterAICPU::GetTimingBonus()
 {
     return 0.0f;
 }
@@ -354,7 +365,7 @@ float cBatterAICPU::Unk801D18B4()
 // difficulty.
 float cBatterAICPU::GetPitchWeakness()
 {
-    float weakness = 1.0f - mUnk34->mPitcherAI->GetEffectiveness();
+    float weakness = 1.0f - mAIManager->mPitcherAI->GetEffectiveness();
     const float scales[4] = {1.0f, 1.5f, 4.0f, 5.5f};
     weakness *= scales[GetPitchingSideDifficulty()];
     weakness = CLAMP(weakness, 0.0f, 1.0f);
@@ -364,7 +375,7 @@ float cBatterAICPU::GetPitchWeakness()
 // How likely the CPU batter is to swing at a pitch it expects at point, inside the strike zone.
 float cBatterAICPU::GetZoneSwingChance(const COORD2& point)
 {
-    int pitch = mUnk34->mPitcherAI->GetUnkC();
+    int pitch = mAIManager->mPitcherAI->GetUnkC();
     cPlayer* batter = mScene->GetCurrentBatter();
     int group = GetPitchGroup(pitch);
     float base = GetCountZoneSwingChance(point);
@@ -381,7 +392,7 @@ float cBatterAICPU::GetZoneSwingChance(const COORD2& point)
     float weakness = GetPitchWeakness();
     chance *= Interpolate(1.0f, weakness, 1.12f);
     chance = CLAMP(chance, 0.0f, 1.0f);
-    COORD2 target = mUnk34->mPitcherAI->GetTarget();
+    COORD2 target = mAIManager->mPitcherAI->GetTarget();
     if (abs(target.x) < 1.0f && abs(target.y) < 1.0f) {
         chance *= Interpolate(1.0f, mScene->mBackend->mConditions->mPitchLog->GetPitchRepetition(), 1.2f);
         chance = CLAMP(chance, 0.0f, 1.0f);
@@ -465,7 +476,7 @@ int cBatterAICPU::DecideSwing()
     if (strategy->HasStrategyFlag(4))
         return 1;
 
-    COORD2 target = mUnk34->mUnk3A4->GetAdjustedPitchTarget();
+    COORD2 target = mAIManager->mUnk3A4->GetAdjustedPitchTarget();
     bool farOutside = Abs(target.x > 2.0f) || Abs(target.y > 2.0f);
     if (strategy->HasStrategyFlag(8)) {
         if (HasEmptyBasesStrategyFlag())
@@ -482,7 +493,7 @@ int cBatterAICPU::DecideSwing()
 // Whether both components of the pitch target are within the central window.
 bool cBatterAICPU::IsPitchTargetNearCenter()
 {
-    COORD2 target = mUnk34->mPitcherAI->GetTarget();
+    COORD2 target = mAIManager->mPitcherAI->GetTarget();
     float x = abs(target.x);
     float y = abs(target.y);
     if (x < 1.0f && y < 1.0f)
@@ -494,7 +505,7 @@ bool cBatterAICPU::IsPitchTargetNearCenter()
 // middle, nearly always at one in the strike zone and a quarter of the time at one outside it.
 bool cBatterAICPU::DecideToBuntForHit()
 {
-    COORD2 target = mUnk34->mPitcherAI->GetTarget();
+    COORD2 target = mAIManager->mPitcherAI->GetTarget();
     float x = abs(target.x);
     float y = abs(target.y);
     if (x < 0.5f && y < 0.5f)
@@ -515,7 +526,7 @@ bool cBatterAICPU::DecideToBuntForHit()
 // more of the strike zone taken as certain.
 bool cBatterAICPU::DecideToSacrifice()
 {
-    COORD2 target = mUnk34->mPitcherAI->GetTarget();
+    COORD2 target = mAIManager->mPitcherAI->GetTarget();
     float x = abs(target.x);
     float y = abs(target.y);
     if (x < 0.8f && y < 0.8f)
@@ -548,7 +559,7 @@ void cBatterAICPU::DrawSignedSwingFactors()
 // a tenth, and up a quarter of the time or anywhere.
 void cBatterAICPU::AimAtRepeatPitch()
 {
-    COORD2 target = mUnk34->mUnk3A4->GetAdjustedPitchTarget();
+    COORD2 target = mAIManager->mUnk3A4->GetAdjustedPitchTarget();
     float side = -CLAMP(target.x, -1.0f, 1.0f);
 #line 1159
     mPlan.mLeftRight = side + Interpolate(-0.1f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 0.1f);
@@ -566,7 +577,7 @@ void cBatterAICPU::AimAtRepeatPitch()
 // anywhere but straight down.
 void cBatterAICPU::AimAtMissedPitch()
 {
-    COORD2 target = mUnk34->mUnk3A4->GetAdjustedPitchTarget();
+    COORD2 target = mAIManager->mUnk3A4->GetAdjustedPitchTarget();
     float side = -CLAMP(target.x, -1.0f, 1.0f);
     float amount = abs(side);
     mPlan.mLeftRight = mScene->RandomizeClampedValue(amount, 0.35f);
@@ -585,7 +596,7 @@ float cBatterAICPU::DrawAimAccuracy()
 {
     float accuracy = 0.0f;
     bool fooled = false;
-    if (mUnk34->mPitcherAI->GetEffectiveness() > 0.75f)
+    if (mAIManager->mPitcherAI->GetEffectiveness() > 0.75f)
 #line 1232
         fooled = mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.25f;
     if (fooled) {
@@ -615,7 +626,7 @@ float cBatterAICPU::DrawAimAccuracy()
 void cBatterAICPU::AimSwing()
 {
     int side = mScene->GetCurrentBatter()->Unk80256AF8();
-    COORD2 target = mUnk34->mUnk3A4->GetAdjustedPitchTarget();
+    COORD2 target = mAIManager->mUnk3A4->GetAdjustedPitchTarget();
     float best = -CLAMP(target.x, -1.0f, 1.0f);
     float accuracy = DrawAimAccuracy();
     float error = Interpolate(0.0f, 1.0f - accuracy, 1.7f);
@@ -638,8 +649,8 @@ void cBatterAICPU::AimSwing()
         mPlan.mUpDown = 1.0f;
 }
 
-// Draws the first CPU swing factor between 0.7 and 1.0 and clears the second.
-void cBatterAICPU::Unk801D34E4()
+// Aims a bunt for a hit: level, and well to one side.
+void cBatterAICPU::AimBuntForHit()
 {
     cTPScene* scene = mScene;
     mPlan.mLeftRight =
@@ -702,7 +713,7 @@ void cBatterAICPU::ChooseSwingAim()
     cOffStrategyMgr* strategy = mScene->mUnk700->mOffStrategy;
     if (strategy->HasStrategyFlag(8)) {
         if (HasEmptyBasesStrategyFlag())
-            Unk801D34E4();
+            AimBuntForHit();
         else
             AimSacrifice();
         return;
@@ -737,7 +748,7 @@ void cBatterAICPU::ChooseSwingAim()
 // from the middle to the edge.
 float cBatterAICPU::GetTimingChanceForTarget()
 {
-    COORD2 target = mUnk34->mUnk3A4->GetAdjustedPitchTarget();
+    COORD2 target = mAIManager->mUnk3A4->GetAdjustedPitchTarget();
     float x = abs(target.x);
     float y = abs(target.y);
     float chance = 0.0f;
@@ -773,7 +784,7 @@ float cBatterAICPU::DrawTimingAccuracy()
 {
     float accuracy = 0.0f;
     bool fooled = false;
-    if (mUnk34->mPitcherAI->GetEffectiveness() > 0.75f)
+    if (mAIManager->mPitcherAI->GetEffectiveness() > 0.75f)
 #line 1574
         fooled = mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.25f;
     if (fooled) {
@@ -897,7 +908,7 @@ void cBatterAICPU::TimeSwing()
     float zone = GetTimingChanceForTarget();
     zone = CLAMP(zone, 0.0f, 1.0f);
     chance = zone;
-    COORD2 target = mUnk34->mPitcherAI->GetTarget();
+    COORD2 target = mAIManager->mPitcherAI->GetTarget();
     float hot = GetZoneScore(target);
     hot = CLAMP(hot, 0.0f, 1.0f);
     chance *= Interpolate(0.95f, hot, 1.05f);
@@ -910,9 +921,9 @@ void cBatterAICPU::TimeSwing()
     weakness = CLAMP(weakness, 0.0f, 1.0f);
     chance *= Interpolate(1.0f, weakness, 1.3f);
     chance = CLAMP(chance, 0.0f, 1.0f);
-    float unknown = Unk801D18B4();
-    unknown = CLAMP(unknown, 0.0f, 1.0f);
-    chance *= Interpolate(1.0f, unknown, 1.4f);
+    float bonus = GetTimingBonus();
+    bonus = CLAMP(bonus, 0.0f, 1.0f);
+    chance *= Interpolate(1.0f, bonus, 1.4f);
     chance = CLAMP(chance, 0.0f, 1.0f);
     float repetition = mScene->mBackend->mConditions->mPitchLog->GetPitchRepetition();
     repetition = CLAMP(repetition, 0.0f, 1.0f);
@@ -959,7 +970,7 @@ void cBatterAICPU::TimeSwingAtRepeatPitch()
     float chance = chances[GetPitchingSideDifficulty()];
     float contact = mBatterAI->mPitchContact;
     chance *= Interpolate(0.9f, contact, 1.1f);
-    COORD2 target = mUnk34->mPitcherAI->GetTarget();
+    COORD2 target = mAIManager->mPitcherAI->GetTarget();
     if (abs(target.x) < 0.4f && abs(target.y) < 0.4f)
         chance *= 1.25f;
     chance = CLAMP(chance, 0.0f, 0.98f);
@@ -980,7 +991,7 @@ void cBatterAICPU::TimeSwingAtMissedPitch()
     float chance = chances[GetPitchingSideDifficulty()];
     float contact = mBatterAI->mPitchContact;
     chance *= Interpolate(0.8f, contact, 1.1f);
-    COORD2 target = mUnk34->mPitcherAI->GetTarget();
+    COORD2 target = mAIManager->mPitcherAI->GetTarget();
     if (abs(target.x) < 0.4f && abs(target.y) < 0.4f)
         chance *= 1.25f;
     chance = CLAMP(chance, 0.0f, 0.98f);
@@ -1019,7 +1030,7 @@ void cBatterAICPU::ChooseSwingTiming()
 
     if (!mPlan.mTimed) {
         int side = mScene->GetCurrentBatter()->Unk80256AF8();
-        COORD2 target = mUnk34->mUnk3A4->GetAdjustedPitchTarget();
+        COORD2 target = mAIManager->mUnk3A4->GetAdjustedPitchTarget();
         float best = -CLAMP(target.x, -1.0f, 1.0f);
         if (side)
             best = -best;
@@ -1034,17 +1045,17 @@ void cBatterAICPU::ChooseSwingTiming()
     }
 }
 
-// With mUnk38 and mPlan.mUnk14 set: flag when mPlan.mUnk1C is set, otherwise whether
-// mPlan.mUnk18 frames have passed since frame a. 0 when either is clear.
-int cBatterAICPU::Unk801D5914(int a, int flag)
+// Whether it is time to hold up a swing that began at startFrame, when the plan is to: a few frames
+// in, or only once the bat has crossed the front of the plate.
+int cBatterAICPU::ShouldCheckSwing(int startFrame, int brokePlane)
 {
-    if (mUnk38 && mPlan.mUnk14) {
-        if (mPlan.mUnk1C) {
-            if (flag)
+    if (mPlanned && mPlan.mChecksSwing) {
+        if (mPlan.mChecksPastPlane) {
+            if (brokePlane)
                 return 1;
             return 0;
         }
-        return a + mPlan.mUnk18 < mScene->mFrameCount;
+        return startFrame + mPlan.mCheckFrames < mScene->mFrameCount;
     }
     return 0;
 }
@@ -1060,16 +1071,16 @@ int cBatterAICPU::IsTimeToChargeMound()
 // The decision can proceed before a swing is queued or once the ball clears the fallback check.
 bool cBatterAICPU::CanUseSwingDecision()
 {
-    if (!mBatterAI->mUnk28C.GetA() || (mUnk38 && !mPlan.mSwings))
+    if (!mBatterAI->mOffer.IsOpen() || (mPlanned && !mPlan.mSwings))
         return true;
     return mScene->mBall->Unk8018AD20() != 0;
 }
 
-// Returns where the planned swing is aimed: left and right in a, up and down in b.
-void cBatterAICPU::Unk801D5A50(float* a, float* b)
+// Where the planned swing is aimed.
+void cBatterAICPU::GetAim(float* leftRight, float* upDown)
 {
-    *a = mPlan.mLeftRight;
-    *b = mPlan.mUpDown;
+    *leftRight = mPlan.mLeftRight;
+    *upDown = mPlan.mUpDown;
 }
 
 // Triggers the selected CPU swing when its strategy or ordinary timing gate opens.
@@ -1084,13 +1095,13 @@ int cBatterAICPU::SelectSwingAction(int* action, int* strategySwing, int* timing
     if (strategy) {
         if (!HasEmptyBasesStrategyFlag()) {
             bool ready = false;
-            if (mBatterAI->mUnk28C.GetA() && (!mUnk38 || mPlan.mSwings))
+            if (mBatterAI->mOffer.IsOpen() && (!mPlanned || mPlan.mSwings))
                 ready = true;
             if (ready) {
                 *action = 2;
                 return 1;
             }
-        } else if (mUnk38 && mPlan.mSwings && ball->mUnk38C == 2) {
+        } else if (mPlanned && mPlan.mSwings && ball->mUnk38C == 2) {
             float remaining = ball->GetUnk41C() - ball->mFlightTime;
             if (remaining <= mPlan.mTiming + 1.5 * (1.0f / 60.0f)) {
                 *action = 1;
@@ -1099,7 +1110,7 @@ int cBatterAICPU::SelectSwingAction(int* action, int* strategySwing, int* timing
                 return 1;
             }
         }
-    } else if (mUnk38 && mPlan.mSwings && ball->mUnk38C == 2) {
+    } else if (mPlanned && mPlan.mSwings && ball->mUnk38C == 2) {
         float remaining = ball->GetUnk41C() - ball->mFlightTime;
         if (remaining <= mPlan.mTiming + 1.5 * (1.0f / 60.0f)) {
             *action = 1;
@@ -1110,44 +1121,44 @@ int cBatterAICPU::SelectSwingAction(int* action, int* strategySwing, int* timing
     return 0;
 }
 
-// Clears mUnk38 and mPlan.
-void cBatterAICPU::Unk801D5C1C()
+// Forgets the last pitch's plan as the pitcher gets ready.
+void cBatterAICPU::OnPitchCountdownStarted()
 {
-    mUnk38 = 0;
+    mPlanned = 0;
     mPlan.Clear();
 }
 
-// Runs Unk801D5CF0.
-void cBatterAICPU::Unk801D5C5C()
+// A batter just set up in the box has no move in mind.
+void cBatterAICPU::OnBatterSetUp()
 {
-    Unk801D5CF0();
+    ClearStep();
 }
 
-// Clears mUnk38 and mPlan, as Unk801D5C1C does.
-void cBatterAICPU::Unk801D5C7C()
+// Forgets the plan once the play is over.
+void cBatterAICPU::OnEndOfPlay()
 {
-    mUnk38 = 0;
+    mPlanned = 0;
     mPlan.Clear();
 }
 
-// Runs GuessPitchSide (cBatterAI::OnEvent8017B4F8's call).
-void cBatterAICPU::Unk801D5CBC()
+// Guesses, as the pitcher winds up, which side the pitch will be on.
+void cBatterAICPU::StartWindup()
 {
     GuessPitchSide();
 }
 
-// Returns mUnk3C in a and mUnk40 in b.
-void cBatterAICPU::Unk801D5CDC(int* a, int* b)
+// Whether the CPU batter wants to move in the box, and which way.
+void cBatterAICPU::GetStep(int* step, int* closer)
 {
-    *a = mUnk3C;
-    *b = mUnk40;
+    *step = mStep;
+    *closer = mStepCloser;
 }
 
-// Clears mUnk3C and mUnk40.
-void cBatterAICPU::Unk801D5CF0()
+// Goes back to not wanting to move.
+void cBatterAICPU::ClearStep()
 {
-    mUnk3C = 0;
-    mUnk40 = 0;
+    mStep = 0;
+    mStepCloser = 0;
 }
 
 // Draws whether the CPU batter leans to one side for the coming pitch. It hardly ever does until
@@ -1175,20 +1186,20 @@ void cBatterAICPU::GuessPitchSide()
         }
 #line 2453
         if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance) {
-            mUnk3C = 1;
+            mStep = 1;
             if (side > 0.0f)
-                mUnk40 = 1;
+                mStepCloser = 1;
             else
-                mUnk40 = 0;
+                mStepCloser = 0;
         }
     }
 }
 
-// Clears mUnk38 and mPlan when the scene's mMode is set; cBatterAI's 0x801C2A40 calls it.
-void cBatterAICPU::Unk801D5F2C()
+// Forgets the plan for a pitch that bounces, outside an ordinary game.
+void cBatterAICPU::OnPitchBounce()
 {
     if (mScene->mMode) {
-        mUnk38 = 0;
+        mPlanned = 0;
         mPlan.Clear();
     }
 }
@@ -1197,7 +1208,7 @@ void cBatterAICPU::Unk801D5F2C()
 // the side now pitching.
 void cBatterAICPU::OnPitchReleased(const COORD3& position)
 {
-    mUnk38 = 0;
+    mPlanned = 0;
     mPlan.Clear();
     float speed = Length(mScene->mBall->Unk80189618(0.0f)) * 0.05681818f;
     mExpectedSpeed.AddPitch(speed, mScene->GetPitchingSide());
@@ -1247,7 +1258,7 @@ void cBatterAICPU::DecideToChargeMound(int hitByPitch, int intentional)
 }
 
 // Plans a swing that is on time, aimed as far up and to one side as it goes.
-void cBatterAICPU::Unk801D63A8()
+void cBatterAICPU::PlanPerfectSwing()
 {
     mPlan.mSwings = 1;
     mPlan.mTimed = 1;
@@ -1288,9 +1299,9 @@ void cBatterAICPU::SetSwingTimingWithRandomFactors()
 {
     mPlan.mSwings = 1;
     mPlan.mTimed = 1;
-    mPlan.mUpDown = Interpolate(lbl_8061CBDC - 0.1f,
+    mPlan.mUpDown = Interpolate(gGoodSwingUpDown - 0.1f,
 #line 2591
-        mScene->RandomFloat(1.0f, __FILE__, __LINE__), lbl_8061CBDC + 0.1f);
+        mScene->RandomFloat(1.0f, __FILE__, __LINE__), gGoodSwingUpDown + 0.1f);
     mPlan.mLeftRight = 1.0f;
     float adjustment = mBatterAI->GetTimingWindow();
     float base = mBatterAI->GetSwingTimingOffset(mPlan.mLeftRight);
@@ -1313,7 +1324,7 @@ void cBatterAICPU::SetSwingTimingWithRandomAdjustment()
 }
 
 // Calls the planned swing off.
-void cBatterAICPU::Unk801D67CC()
+void cBatterAICPU::CancelSwing()
 {
     mPlan.mSwings = 0;
     mPlan.mTimed = 0;
@@ -1325,18 +1336,18 @@ float cBatterAICPU::RecordPitchAndGetMixAdjustment(int pitchType, float targetDi
     int samePitch = 0;
     int sameLocation = 0;
     int i;
-    for (i = 0; i < mUnk28; ++i) {
+    for (i = 0; i < mPitchCount; ++i) {
         const cBatterPitchSample& sample = mPitchHistory[i];
         if (pitchType == sample.mPitchType)
             ++samePitch;
-        if (i >= mUnk28 - 3) {
+        if (i >= mPitchCount - 3) {
             if ((targetDisplacement > 0.0f && sample.mTargetDisplacement > 0.0f) ||
                 (targetDisplacement == 0.0f && sample.mTargetDisplacement == 0.0f))
                 ++sameLocation;
         }
     }
 
-    int sampleCount = mUnk28 < 1 ? 1 : mUnk28;
+    int sampleCount = mPitchCount < 1 ? 1 : mPitchCount;
     float adjustment = 0.0f;
     if (sampleCount > 1) {
         float pitchFraction = (float)samePitch / sampleCount;
@@ -1346,13 +1357,13 @@ float cBatterAICPU::RecordPitchAndGetMixAdjustment(int pitchType, float targetDi
         adjustment = Interpolate(-1.0f, adjustment, 1.0f);
     }
 
-    if (++mUnk28 > 5) {
+    if (++mPitchCount > 5) {
         for (i = 1; i < 5; ++i)
             mPitchHistory[i - 1] = mPitchHistory[i];
-        mUnk28 = 5;
+        mPitchCount = 5;
     }
-    (mPitchHistory + mUnk28)[-1].mPitchType = pitchType;
-    (mPitchHistory + mUnk28)[-1].mTargetDisplacement = targetDisplacement;
+    (mPitchHistory + mPitchCount)[-1].mPitchType = pitchType;
+    (mPitchHistory + mPitchCount)[-1].mTargetDisplacement = targetDisplacement;
     return adjustment;
 }
 
@@ -1361,7 +1372,7 @@ void cBatterAICPU::ScorePitchForTiming(float* primary, float* secondary)
 {
     cPlayer* batter = mScene->GetCurrentBatter();
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
-    cPitcherAI* pitcherAI = mUnk34->mPitcherAI;
+    cPitcherAI* pitcherAI = mAIManager->mPitcherAI;
     COORD2 target = pitcherAI->GetTarget();
     target.x = abs(target.x);
     target.y = abs(target.y);
@@ -1385,25 +1396,26 @@ void cBatterAICPU::ScorePitchForTiming(float* primary, float* secondary)
     *primary = *primary > 1.0f ? 1.0f : *primary >= 0.0f ? *primary : 0.0f;
 }
 
-// At or above the secondary threshold, clear the timing decision for this swing.
-void cBatterAICPU::CheckUnkTiming(float primary, float secondary)
+// Times the swing, or takes the pitch when its second score, how far it is past the edge of the
+// strike zone, is too high.
+void cBatterAICPU::TimeSwingOrTakePitch(float primary, float secondary)
 {
-    if (secondary < lbl_8061CBE0)
+    if (secondary < gTakePitchDistance)
         ChooseSwingTimingAdjustment(primary, secondary);
     else
-        Unk801D67CC();
+        CancelSwing();
 }
 
 // Chooses the CPU swing timing adjustment from the primary and secondary pitch scores.
 void cBatterAICPU::ChooseSwingTimingAdjustment(float primary, float secondary)
 {
-    if (primary < lbl_8061CBE4 * lbl_8061CBF4) {
-        Unk801D63A8();
-    } else if (primary < lbl_8061CBE8 * lbl_8061CBF4) {
+    if (primary < gPerfectSwingLimit * gSwingLimitScale) {
+        PlanPerfectSwing();
+    } else if (primary < gGoodSwingLimit * gSwingLimitScale) {
         SetSwingTimingWithRandomFactors();
-    } else if (primary < lbl_8061CBEC * lbl_8061CBF4) {
+    } else if (primary < gLateSwingLimit * gSwingLimitScale) {
         SetSwingTimingWithReducedAdjustment(0);
-    } else if (primary < lbl_8061CBF0 * lbl_8061CBF4) {
+    } else if (primary < gMixedSwingLimit * gSwingLimitScale) {
         float draw =
 #line 2774
             mScene->RandomFloat(1.0f, __FILE__, __LINE__);
@@ -1419,20 +1431,21 @@ void cBatterAICPU::ChooseSwingTimingAdjustment(float primary, float secondary)
         if (
 #line 2794
             mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance)
-            Unk801D67CC();
+            CancelSwing();
         else
             SetSwingTimingWithRandomAdjustment();
     }
 }
 
-// Gets the two CPU timing inputs; a positive secondary input goes through the threshold check.
-void cBatterAICPU::SelectUnkTiming()
+// Times the CPU batter's swing in mode 3 from how hard the pitch is to hit. One outside the
+// strike zone may be taken.
+void cBatterAICPU::TimeSwingByPitchScore()
 {
     float primary = 0.0f;
     float secondary = 0.0f;
     ScorePitchForTiming(&primary, &secondary);
     if (secondary > 0.0f)
-        CheckUnkTiming(primary, secondary);
+        TimeSwingOrTakePitch(primary, secondary);
     else
         ChooseSwingTimingAdjustment(primary, secondary);
 }
@@ -1465,6 +1478,8 @@ void cExpectedPitchSpeed::SetSpeed(float speed, int side)
     mLast[side] = speed;
     mExpected[side] = speed;
 }
+
+const char* cBatterTunable::sClassName = "cBatterTunable";
 
 cBatterTunable::cBatterTunable() : cTunables(0xC12D4655) {}
 
@@ -1610,10 +1625,10 @@ float cBatterTunable::BallSpeedTotal()
 }
 
 // Clears the box labels and restores their fixed secondary indices.
-void cBatterAIUnk8::Reset()
+void cHotColdZones::Reset()
 {
     for (int i = 0; i < 9; i++)
-        mUnk0[i] = -1;
+        mRatings[i] = -1;
 
     SetUnk24(6, 6);
     SetUnk24(7, 2);
@@ -1626,52 +1641,52 @@ void cBatterAIUnk8::Reset()
     SetUnk24(2, 7);
 }
 
-// Returns the key of the first entry whose box holds point (x from mUnk48's to mUnk90's, y from
-// mUnk90's to mUnk48's), or -1 when none does.
-int cBatterAIUnk8::Unk801D7998(COORD2 point)
+// The key of the zone a pitch at point crosses, or -1 when it misses them all.
+int cHotColdZones::FindZone(COORD2 point)
 {
-    COORD2 a;
-    COORD2 b;
+    COORD2 bottomRight;
+    COORD2 topLeft;
     for (int key = 2; key < 11; key++) {
-        a = mUnk90[key - 2];
-        b = mUnk48[key - 2];
-        if (point.x <= a.x && point.x >= b.x && point.y >= a.y && point.y <= b.y)
+        bottomRight = mBottomRights[key - 2];
+        topLeft = mTopLefts[key - 2];
+        if (point.x <= bottomRight.x && point.x >= topLeft.x && point.y >= bottomRight.y &&
+            point.y <= topLeft.y)
             return key;
     }
     return -1;
 }
 
-// Returns mUnk0 for key, or -1 for key -1.
-int cBatterAIUnk8::Unk801D7A3C(int key)
+// How well the batter hits in a zone, or -1 for a pitch outside them all.
+int cHotColdZones::GetRating(int key)
 {
     if (key == -1)
         return -1;
-    return mUnk0[key - 2];
+    return mRatings[key - 2];
 }
 
-// Sets the two corners of key's box.
-void cBatterAIUnk8::Unk801D7A5C(int key, COORD2 a, COORD2 b)
+// Sets the part of the strike zone that one zone covers.
+void cHotColdZones::SetZoneBox(int key, COORD2 bottomRight, COORD2 topLeft)
 {
-    mUnk90[key - 2] = a;
-    mUnk48[key - 2] = b;
+    mBottomRights[key - 2] = bottomRight;
+    mTopLefts[key - 2] = topLeft;
 }
 
-// Returns the two corners of key's box in a and b.
-void cBatterAIUnk8::Unk801D7A88(int key, COORD2* a, COORD2* b)
+// The part of the strike zone that one zone covers.
+void cHotColdZones::GetZoneBox(int key, COORD2* bottomRight, COORD2* topLeft)
 {
-    *a = mUnk90[key - 2];
-    *b = mUnk48[key - 2];
+    *bottomRight = mBottomRights[key - 2];
+    *topLeft = mTopLefts[key - 2];
 }
 
-// Sets mUnk0 for key to value.
-void cBatterAIUnk8::Unk801D7AB4(int key, int value)
+// Sets how well the batter hits in a zone.
+void cHotColdZones::SetRating(int key, int value)
 {
-    mUnk0[key - 2] = value;
+    mRatings[key - 2] = value;
 }
 
 // Fills in the batter's nine hot and cold zones: their ratings against the pitcher's hand, and
 // the boxes of a three by three grid over the strike zone, moved with the batter.
-void cBatterAIUnk8::SetUpZones(cTPScene* scene)
+void cHotColdZones::SetUpZones(cTPScene* scene)
 {
     int hand = scene->GetLineupPlayer(4, 0)->IsRightHanded();
     cPlayer* batter = scene->GetCurrentBatter();
@@ -1679,7 +1694,7 @@ void cBatterAIUnk8::SetUpZones(cTPScene* scene)
         int rating = batter->GetBatterRating(i + 2, hand);
         if (gOverrideBatterAttributes)
             rating = gBatterZoneRatings[i];
-        Unk801D7AB4(i + 2, rating);
+        SetRating(i + 2, rating);
     }
 
     const float third = 1.0f / 3.0f;
@@ -1689,64 +1704,64 @@ void cBatterAIUnk8::SetUpZones(cTPScene* scene)
     float midRight = middle + third;
     float right = middle + 1.0f;
     const float edge = 1.0f;
-    Unk801D7A5C(2, MakeCoords(midLeft, third), MakeCoords(left, edge));
-    Unk801D7A5C(3, MakeCoords(midLeft, -third), MakeCoords(left, third));
-    Unk801D7A5C(4, MakeCoords(midLeft, -edge), MakeCoords(left, -third));
-    Unk801D7A5C(5, MakeCoords(midRight, third), MakeCoords(midLeft, edge));
-    Unk801D7A5C(6, MakeCoords(midRight, -third), MakeCoords(midLeft, third));
-    Unk801D7A5C(7, MakeCoords(midRight, -edge), MakeCoords(midLeft, -third));
-    Unk801D7A5C(8, MakeCoords(right, third), MakeCoords(midRight, edge));
-    Unk801D7A5C(9, MakeCoords(right, -third), MakeCoords(midRight, third));
-    Unk801D7A5C(10, MakeCoords(right, -edge), MakeCoords(midRight, -third));
+    SetZoneBox(2, MakeCoords(midLeft, third), MakeCoords(left, edge));
+    SetZoneBox(3, MakeCoords(midLeft, -third), MakeCoords(left, third));
+    SetZoneBox(4, MakeCoords(midLeft, -edge), MakeCoords(left, -third));
+    SetZoneBox(5, MakeCoords(midRight, third), MakeCoords(midLeft, edge));
+    SetZoneBox(6, MakeCoords(midRight, -third), MakeCoords(midLeft, third));
+    SetZoneBox(7, MakeCoords(midRight, -edge), MakeCoords(midLeft, -third));
+    SetZoneBox(8, MakeCoords(right, third), MakeCoords(midRight, edge));
+    SetZoneBox(9, MakeCoords(right, -third), MakeCoords(midRight, third));
+    SetZoneBox(10, MakeCoords(right, -edge), MakeCoords(midRight, -third));
 }
 
 // Built by the cBatterAI constructor with the scene it is given.
-cBatterAIUnkE0::cBatterAIUnkE0(cTPScene* scene)
+cAtBatOutcome::cAtBatOutcome(cTPScene* scene)
 {
     mScene = scene;
 }
 
 // Does nothing; cBatterAI::Init calls it.
-void cBatterAIUnkE0::Unk801D7FC8()
+void cAtBatOutcome::Init()
 {
 }
 
-// Clears mUnk34 (the AI manager's event 0x8017AFA0, through cBatterAI).
-void cBatterAIUnkE0::Unk801D7FCC()
+// A new half inning: misplays have cost no outs yet.
+void cAtBatOutcome::SetUpHalfInning()
 {
-    mUnk34 = 0;
+    mMissedOuts = 0;
 }
 
-// Resets the member: mUnk4 to 6, the flags from 0x8 to 0x1C and mUnk38 to 0, and the words from
-// 0x20 to 0x30 to -1.
-void cBatterAIUnkE0::Unk801D7FD8()
+// Clears what the last pitch came to, before each pitch. The outs that misplays have cost stay.
+void cAtBatOutcome::Reset()
 {
-    mUnk4 = 6;
+    mPlayEndCode = 6;
     mSacrificeBunt = 0;
     mSacrificeFly = 0;
     mCaught = 0;
-    mUnk14 = 0;
-    mUnk18 = 0;
-    mUnk1C = 0;
-    mUnk38 = 0;
-    mUnk20 = -1;
-    mUnk24 = -1;
-    mUnk28 = -1;
-    mUnk30 = -1;
-    mUnk2C = -1;
+    mRunnerRemoved = 0;
+    mRunnerPutOut = 0;
+    mMisplayed = 0;
+    mReachedOnMisplay = 0;
+    mMisplayBase = -1;
+    mLastTryBase = -1;
+    mLastSafeBase = -1;
+    mBaseReached = -1;
+    mBatterTarget = -1;
 }
 
-// Sets mUnk4 to value.
-void cBatterAIUnkE0::Unk801D801C(int value)
+// Keeps how the play ended.
+void cAtBatOutcome::EndPlay(int code)
 {
-    mUnk4 = value;
+    mPlayEndCode = code;
 }
 
 // Whether the sacrifice moves a runner up. On a bunt the batter counts too.
-int cBatterAIUnkE0::IsAnyRunnerAdvancing()
+int cAtBatOutcome::IsAnyRunnerAdvancing()
 {
     int advancing = 0;
-    if ((mScene->mPlayers[9]->mFlag04_2 || mUnk38) && (mSacrificeBunt || mSacrificeFly)) {
+    if ((mScene->mPlayers[9]->mFlag04_2 || mReachedOnMisplay) &&
+        (mSacrificeBunt || mSacrificeFly)) {
         cRunnerAI* runners = mScene->mUnk700->mRunnerAI;
         for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner;) {
             if (IsRunnerAdvancingBase(runner)) {
@@ -1764,29 +1779,29 @@ int cBatterAIUnkE0::IsAnyRunnerAdvancing()
 
 // What the batter's hit or out was worth. A hit is worth the base the batter reached, or no more
 // than the bases that count when an out or a throw stopped the play.
-int cBatterAIUnkE0::GetAtBatResult()
+int cAtBatOutcome::GetAtBatResult()
 {
     int result = HIT_NONE;
     cPlayer* batter = mScene->mPlayers[kSlotBatter];
-    if (mUnk4 == 1) {
+    if (mPlayEndCode == 1) {
         result = HIT_GROUND_RULE_DOUBLE;
-    } else if (mUnk4 == 0) {
+    } else if (mPlayEndCode == 0) {
         result = HIT_HOME_RUN;
-    } else if (mUnk20 == 0 || mUnk38 == 1) {
+    } else if (mMisplayBase == 0 || mReachedOnMisplay == 1) {
         result = HIT_ERROR;
-    } else if (mUnk18 && !batter->GetFlag04_2()) {
+    } else if (mRunnerPutOut && !batter->GetFlag04_2()) {
         result = HIT_FIELDERS_CHOICE;
-    } else if (mUnk18 && batter->GetFlag04_2() == 1 && batter->GetTargetBase() == -1) {
+    } else if (mRunnerPutOut && batter->GetFlag04_2() == 1 && batter->GetTargetBase() == -1) {
         result = HIT_DOUBLE_PLAY;
     } else {
         int reached = batter->GetTargetBase();
         if (batter->GetFlag04_2())
-            reached = mUnk30;
+            reached = mBaseReached;
         int base = reached;
-        if (mScene->GetControllerSlot(4) == -1 && base > mUnk24)
-            base = mUnk24;
-        if (mUnk20 != -1 && base > mUnk20 - 1)
-            base = mUnk20 - 1;
+        if (mScene->GetControllerSlot(4) == -1 && base > mLastTryBase)
+            base = mLastTryBase;
+        if (mMisplayBase != -1 && base > mMisplayBase - 1)
+            base = mMisplayBase - 1;
         if (reached >= 0 && base == -1)
             base = reached;
         if (base < 0) {
@@ -1822,12 +1837,12 @@ int cBatterAIUnkE0::GetAtBatResult()
 
 // Tells the game's listeners what the batter's turn came to, once the play is settled: a sacrifice
 // that moved a runner up, or the hit or out.
-void cBatterAIUnkE0::SendAtBatResult()
+void cAtBatOutcome::SendAtBatResult()
 {
-    if (mUnk38) {
+    if (mReachedOnMisplay) {
         cPlayer* batter = mScene->GetCurrentBatter();
         if (batter && batter->GetFlag04_2() && batter->GetTargetBase() < 0)
-            mUnk38 = 0;
+            mReachedOnMisplay = 0;
     }
 
     if (mScene->GetRules()->mEnableBatterProgression
@@ -1867,7 +1882,7 @@ void cBatterAIUnkE0::SendAtBatResult()
 }
 
 // Checks whether the stored destination is ahead of the runner's current slot.
-bool cBatterAIUnkE0::IsRunnerAdvancingBase(cPlayer* runner)
+bool cAtBatOutcome::IsRunnerAdvancingBase(cPlayer* runner)
 {
     cPlayerPart58C& movement = *runner;
     int base = movement.mTargetBase;
@@ -1877,38 +1892,39 @@ bool cBatterAIUnkE0::IsRunnerAdvancingBase(cPlayer* runner)
 }
 
 // Clears the batter's running flag when the two movement states allow it.
-void cBatterAIUnkE0::UpdateBatterRunningFlag(cPlayer* runner)
+void cAtBatOutcome::UpdateBatterRunningFlag(cPlayer* runner)
 {
-    mUnk18 = 1;
+    mRunnerPutOut = 1;
     cPlayerPart58C& movement = *mScene->GetCurrentBatter();
     if (!movement.mFlag04_2 && !runner->mFlag04_0)
         movement.SetRunningFlag(0);
 }
 
 // Records the batter's selected base for the runner watch.
-void cBatterAIUnkE0::Unk801D865C()
+void cAtBatOutcome::RecordBatterTarget()
 {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter)
-        mUnk2C = batter->mTargetBase;
+        mBatterTarget = batter->mTargetBase;
 }
 
-// Records the runner destination once, then refreshes movement for the occupied bases.
-void cBatterAIUnkE0::RecordRunnerDestination(cPlayer* runner, int base)
+// A fielder has misplayed the ball and runner may go on to base. The first misplay of the at bat
+// counts as an out missed, settles which base the batter owes to it and stops or starts the others.
+void cAtBatOutcome::RecordRunnerDestination(cPlayer* runner, int base)
 {
     cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter && mUnk20 == -1) {
+    if (batter && mMisplayBase == -1) {
         int destination;
         if (runner == batter)
             destination = base;
         else
             destination = batter->mTargetBase + 1;
-        mUnk20 = destination;
+        mMisplayBase = destination;
         if (destination == 0)
-            mUnk38 = 1;
-        if (mUnk20 >= 0) {
+            mReachedOnMisplay = 1;
+        if (mMisplayBase >= 0) {
             runner->SetRunningFlag(0);
-            ++mUnk34;
+            ++mMissedOuts;
             for (int slot = 10; slot <= 12; ++slot) {
                 cPlayer* player = mScene->GetPlayer(slot);
                 if (player)
@@ -1916,15 +1932,15 @@ void cBatterAIUnkE0::RecordRunnerDestination(cPlayer* runner, int base)
             }
         }
     }
-    mUnk1C = 1;
+    mMisplayed = 1;
 }
 
-// Stops the runner once the runners already watched and the outs make three; otherwise keeps the
-// batter running, and any other runner when force is set.
-void cBatterAIUnkE0::RefreshRunnerMovement(cPlayer* runner, int force)
+// Stops the runner once the outs, with those that misplays have cost, make three. Otherwise keeps
+// the batter running, and any other runner when force is set.
+void cAtBatOutcome::RefreshRunnerMovement(cPlayer* runner, int force)
 {
     if (runner) {
-        if (mScene->mBackend->mGame.mState->mState.mOuts + mUnk34 > 2)
+        if (mScene->mBackend->mGame.mState->mState.mOuts + mMissedOuts > 2)
             runner->SetRunningFlag(0);
         else if (runner->mSlot == 9 || force)
             runner->SetRunningFlag(1);
@@ -1932,10 +1948,10 @@ void cBatterAIUnkE0::RefreshRunnerMovement(cPlayer* runner, int force)
 }
 
 // Checks for an unassigned destination during the active running state.
-int cBatterAIUnkE0::HasNoTargetBase()
+int cAtBatOutcome::HasNoTargetBase()
 {
     int result = 0;
-    if (mUnk18 == 1) {
+    if (mRunnerPutOut == 1) {
         cPlayerPart58C& movement = *mScene->GetCurrentBatter();
         if (movement.mFlag04_2)
             result = movement.mTargetBase == -1;

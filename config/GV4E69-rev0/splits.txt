@@ -93,6 +93,7 @@ common/ai/ai_all.cpp:
 common/ai/batter/batter_all.cpp:
 	.text       start:0x801C19B4 end:0x801D9774
 	.rodata     start:0x805D0C10 end:0x805D30F0
+	.data       start:0x8061CBC0 end:0x8061CC00
 	.bss        start:0x8068C358 end:0x8068C7E4
 
 common/ai/fielder/fielder_all.cpp:

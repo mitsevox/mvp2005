@@ -861,7 +861,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         cBallActor* ball = player->mScene->mBall;
         int obvious = 0;
         value = 0.0f;
-        if (player->mScene->mUnk700->mUnk3A4->mSwing.mUnk8 == 0) {
+        if (player->mScene->mUnk700->mUnk3A4->mSwing.mSwingClass == 0) {
             int signature;
             if (player->GetSpecialSignature(&signature))
                 obvious = 1;
@@ -911,7 +911,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kSwingClassification: {
         int swing = 0;
         if (player->mScene->mUnk700)
-            swing = player->mScene->mUnk700->mUnk3A4->mSwing.mUnk8;
+            swing = player->mScene->mUnk700->mUnk3A4->mSwing.mSwingClass;
         value = 0.0f;
         switch (swing) {
         case 0:

@@ -592,7 +592,7 @@ void cPitchLog::OnPitchDone()
 {
     if (GetGameScene() && mPitchPending && GetCount() && !mSkipPitch) {
         if (GetResult(-1) == PITCH_STRIKE
-            && GetScene()->mUnk700->mUnk3A4->mUnk28C.Unk801D0294())
+            && GetScene()->mUnk700->mUnk3A4->mOffer.CountsAsSwing())
             SetPitchResult(PITCH_STRIKESWING);
         if (GetResult(-1) != PITCH_CONTACT_FAIR) {
             int side = mBackend->mGame.mState->mState.GetFieldingSide();
