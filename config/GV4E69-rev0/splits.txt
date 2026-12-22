@@ -111,6 +111,7 @@ common/ai/pitcher/pitcher_all.cpp:
 common/ai/player/player_all.cpp:
 	.text       start:0x8023BD88 end:0x80256F9C
 	.rodata     start:0x805D7E18 end:0x805D9EA8
+	.data       start:0x8061D228 end:0x8061E4C8
 	.bss        start:0x8068CA90 end:0x8068CD54
 
 common/ai/runner/runner_all.cpp:

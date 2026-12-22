@@ -10,6 +10,8 @@
 // .ctors entry). .rodata from 0x805E51C8, the "X" every allocation passes, to 0x805E5940, where
 // the next file's strings start. .data from 0x8061F680 to 0x8061F694, the library's five globals.
 #define GEOMRAY_PATH "/mvp2004/source/common/geomlib/geomray.h"
+#define CONSTRAINTGROUP_PATH "/mvp2004/source/common/geomlib/constraintgroup.h"
+#define GEOMLIB_PATH "/mvp2004/source/common/geomlib/geomlib.h"
 
 #include "common/geomlib/conetocone.cpp"
 #include "common/geomlib/constraintgroup.cpp"

@@ -158,18 +158,6 @@ cScript::~cScript()
 {
 }
 
-// Gives the script record its registered tuning name.
-const char* cScript::GetName()
-{
-    return "cScript";
-}
-
-// Tags the script record for tuning-list lookup.
-unsigned int cScript::GetTypeId()
-{
-    return 0x916112DD;
-}
-
 // A script record has no extra action for this tuning hook.
 void cScript::Slot8()
 {
