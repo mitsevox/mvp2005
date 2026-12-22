@@ -286,9 +286,9 @@ bool cFEUnlockables::OnDownReleased(int pad) {
 }
 
 // Selects the row under the pointer.
-bool cFEUnlockables::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEUnlockables::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mGrid) {
-        mGrid->SetRow(column);
+        mGrid->SetRow(row);
         UpdateNavBar();
         return true;
     }

@@ -144,8 +144,8 @@ void cFEIngameSettings::OnSpin(cFESpinGroup* spin, bool next) {
     cBackend* backend = GetSceneAt(0)->mBackend;
     switch (mPage) {
     case PAGE_GAMEPLAY: {
-        const int away = backend->mSettings->GetController(1);
-        const int home = backend->mSettings->GetController(0);
+        const int away = backend->mSettings->GetController(TEAM_AWAY);
+        const int home = backend->mSettings->GetController(TEAM_HOME);
         cFETextList* awayList = GetChoices(mGrid, 0);
         cFETextList* homeList = GetChoices(mGrid, 1);
         if (home != -1 && away == -1)
@@ -303,8 +303,8 @@ void cFEIngameSettings::StoreGameplay() {
     cBackend* backend = GetSceneAt(0)->mBackend;
     int away = GetChoices(mGrid, 0)->GetIndex();
     int home = GetChoices(mGrid, 1)->GetIndex();
-    backend->mSettings->SetDifficulty(1, away);
-    backend->mSettings->SetDifficulty(0, home);
+    backend->mSettings->SetDifficulty(TEAM_AWAY, away);
+    backend->mSettings->SetDifficulty(TEAM_HOME, home);
     backend->mSettings->mMode = GetChoices(mGrid, 2)->GetValue();
     backend->mSettings->mFieldingErrors = GetChoices(mGrid, 3)->GetIndex();
     backend->mSettings->mInjuries = GetChoices(mGrid, 4)->GetIndex();
@@ -403,28 +403,28 @@ void cFEIngameSettings::ShowGameplay() {
         ->AsTextButton()
         ->SetText(text);
     cGameSettings* settings = GetSceneAt(0)->mBackend->mSettings;
-    int awayDifficulty = settings->GetDifficulty(1);
-    int homeDifficulty = settings->GetDifficulty(0);
+    int awayDifficulty = settings->GetDifficulty(TEAM_AWAY);
+    int homeDifficulty = settings->GetDifficulty(TEAM_HOME);
     SetChoice(mGrid, 0, awayDifficulty);
     SetChoice(mGrid, 1, homeDifficulty);
     cBackend* backend = GetSceneAt(0)->mBackend;
-    int awayController = backend->mSettings->GetController(1);
-    int homeController = backend->mSettings->GetController(0);
+    int awayController = backend->mSettings->GetController(TEAM_AWAY);
+    int homeController = backend->mSettings->GetController(TEAM_HOME);
     int controller = cFESettings::Get()->mData.mController;
     mGrid->SetCellEnabled(0, 0, awayController == controller);
     mGrid->SetCellEnabled(1, 0, homeController == controller);
     int mode = settings->mMode;
     cFETextList* modes = GetChoices(mGrid, 2);
     modes->Clear();
-    modes->Add(13208, 3);
-    modes->Add(13207, 2);
-    modes->Add(13206, 1);
-    modes->Add(13205, 0);
+    modes->Add(13208, FIELDING_MODE_AUTOMATIC);
+    modes->Add(13207, FIELDING_MODE_ASSISTED);
+    modes->Add(13206, FIELDING_MODE_MANUAL);
+    modes->Add(13205, FIELDING_MODE_MVP);
     modes->SelectValue(mode);
     SetChoice(mGrid, 3, settings->mFieldingErrors);
     int injuries = settings->mInjuries;
     if (injuries == 2)
-        injuries = GetSceneAt(0)->mBackend->mConditions->mLevel == 0;
+        injuries = GetSceneAt(0)->mBackend->mConditions->mLevel == kTeamLevelMajor;
     SetChoice(mGrid, 4, injuries);
     SetChoice(mGrid, 5, settings->mUnk10);
     SetChoice(mGrid, 6, backend->mSettings->mUnk188);
@@ -433,7 +433,7 @@ void cFEIngameSettings::ShowGameplay() {
 }
 
 // Shows the cameras and what is drawn. The line for old film is only there in the old ballparks, and
-// one line stays off in mode 3.
+// one line stays off while the fielding is automatic.
 void cFEIngameSettings::ShowVisual() {
     cBackend* backend = GetSceneAt(0)->mBackend;
     SetChoice(mGrid, 0, backend->mSettings->mUnk124);
@@ -459,7 +459,7 @@ void cFEIngameSettings::ShowVisual() {
         mGrid->GetCell(15, 0)->SetEnabled(true);
     else
         mGrid->GetCell(15, 0)->SetEnabled(false);
-    if (backend->mSettings->mMode == 3) {
+    if (backend->mSettings->mMode == FIELDING_MODE_AUTOMATIC) {
         mGrid->GetCell(6, 0)->SetEnabled(false);
         SetChoice(mGrid, 6, 0);
     } else {
@@ -546,19 +546,19 @@ void cFEIngameSettings::SetEnabled(bool enabled) {
     mGrid->SetHighlighted(enabled);
 }
 
-// The arrows of a line change it. A new difficulty for the side in the field also picks the mode
-// that goes with it.
+// The arrows of a line change it. A new difficulty for the side in the field also picks
+// how much of the fielding the user does.
 bool cFEIngameSettings::Unk248(cFEElement* element) {
     if (!strcmp(element->mName, "PREV") || !strcmp(element->mName, "NEXT")) {
         if (mPage == PAGE_GAMEPLAY) {
             int difficulty = GetChoices(mGrid, mFieldingRow)->GetIndex();
             if (mFieldingDifficulty != difficulty) {
                 mFieldingDifficulty = difficulty;
-                int mode = 1;
-                if (difficulty == 0)
-                    mode = 2;
-                else if (difficulty == 3)
-                    mode = 0;
+                int mode = FIELDING_MODE_MANUAL;
+                if (difficulty == DIFFICULTY_ROOKIE)
+                    mode = FIELDING_MODE_ASSISTED;
+                else if (difficulty == DIFFICULTY_MVP)
+                    mode = FIELDING_MODE_MVP;
                 GetChoices(mGrid, 2)->SelectValue(mode);
             }
         }

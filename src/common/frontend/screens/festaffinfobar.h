@@ -38,7 +38,7 @@ public:
     virtual void Unk238();
     virtual void Unk240();
     virtual bool Unk248(cFEElement* element);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
     // Selects a side: 0 left, 1 right, 2 none.
     virtual void SelectSide(int side);
@@ -53,7 +53,7 @@ public:
 
     // Opens the bar with a person on each side, 0 for none, and their jobs (eStaffPosition).
     void ShowStaff(unsigned int staff1, int position1, unsigned int staff2, int position2,
-                   int takesButtons, int unk170, CloseFunction onClose, int unused, int showArrows,
+                   int takesButtons, int set, CloseFunction onClose, int unused, int showArrows,
                    int keepsSide, int unk148);
 
 private:
@@ -65,7 +65,7 @@ private:
     void ShowRatings();
     void ShowSides();
     int GetTeamSide(cFEGroup* side);
-    void ShowPerson(cFEGroup* side, unsigned int staff, int position, int unk170);
+    void ShowPerson(cFEGroup* side, unsigned int staff, int position, int set);
     void EnableSides();
     void EnableSide(cFEGroup* side, unsigned int staff);
     void PauseMovie(int pause);
@@ -83,11 +83,11 @@ private:
     int mUnk154;
     int mUnk158;
     int mUnk15C;
-    unsigned int mStaff1; // 0x160
-    unsigned int mStaff2; // 0x164
-    int mPosition1;       // 0x168 an eStaffPosition
-    int mPosition2;       // 0x16C
-    int mUnk170;
+    unsigned int mStaff1;   // 0x160
+    unsigned int mStaff2;   // 0x164
+    int mPosition1;         // 0x168 an eStaffPosition
+    int mPosition2;         // 0x16C
+    int mStatSet;           // 0x170 which statistics to show
     CloseFunction mOnClose; // 0x174
     int mUnk178;            // nothing sets it
     cBackend* mGame;        // 0x17C the game that is on, once a person is in it

@@ -80,8 +80,8 @@ void cUmpire::FillTextureKey(AssetTextureKey* key, int slot) {
     } else {
         key->mSkinTone = GetGenericFaceSkinTone(key->mSeries - GENERIC_FACE);
     }
-    key->mUnk48 = 0;
-    key->mSocks = 0;
+    key->mLongSleeves = 0;
+    key->mSocks = SOCKS_NORMAL;
     key->mBatGlove = 0;
     key->mGloveKind = 1;
     key->mUnk5C = 0;
@@ -102,7 +102,8 @@ void cUmpire::FillTextureKey(AssetTextureKey* key, int slot) {
     key->mLayerOverride[9].mOn = mAppearance.mRipFrontRight ^ 1;
     key->mLayerOverride[10].mOn = mAppearance.mRipBackLeft ^ 1;
     key->mLayerOverride[11].mOn = mAppearance.mRipBackRight ^ 1;
-    key->mPackedGroup = 1;
+    // Init gives the umpire the heavy build, but the key asks for the textures of the average one.
+    key->mBodyType = 1;
     key->mLayerOverride[12].mOn = 0;
     key->mLeftHanded = 0;
     key->mBoneProfile = 0;

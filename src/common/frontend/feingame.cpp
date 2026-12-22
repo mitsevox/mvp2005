@@ -152,7 +152,8 @@ void ShowRunners(cFEGroup* group) {
     }
 }
 
-// The arrow turns with the camera, which starts out looking at the outfield.
+// The arrow points where the wind blows on the picture: the wind is measured against the side and the
+// top of the camera.
 void ShowWind(cFEGroup* group) {
     float speed, angle, x, y;
     char text[32];
@@ -254,8 +255,8 @@ void ShowPitchName(int pitch, cFEText* text) {
     }
 }
 
-// The pitching minigame has other labels than the showdown. Once the game is over the two lists
-// show who won.
+// The pitcher showdown and the duel have other labels than the home run showdown. Before the game is
+// over the two lists that show who won are empty.
 void ShowShowdownPlayers(cFEGroup* group, int sceneType, int gameOver) {
     const char* names[] = {"PLAYER2", "PLAYER1"};
     cOnDemandManager* manager = cOnDemandManager::Get();
@@ -306,7 +307,8 @@ void ShowShowdownPlayers(cFEGroup* group, int sceneType, int gameOver) {
     }
 }
 
-// The player's name and score, and once the game is over whether the player won.
+// The player's name and score, and once the game is over whether the player won. The number of the
+// player's photo is written to a text that nothing uses.
 void ShowShowdownPlayer(cTPScene* scene, cFEGroup* group, int gameOver) {
     cPlayer* player;
     if (scene->mBackend->mSettings->GetSceneType() == kSceneTypePitcherShowdown)
@@ -695,7 +697,8 @@ void SetShowdownDifficulty(eSceneType sceneType, int player, int difficulty) {
     }
 }
 
-// The batting and the pitching minigame, the two of the showdown, and free play for the rest.
+// The home run showdown, the pitching minigame, timed or not, and the batting minigame. The other
+// modes have a space for a name.
 void ShowModeName(cFEText* text) {
     eSceneType sceneType = GetSceneType();
     int textId = 3004;

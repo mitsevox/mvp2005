@@ -281,7 +281,7 @@ void cFEStaffInfoBar::Update() {
 
 // Fills the bar, and selects a side that has somebody when the selected one does not.
 void cFEStaffInfoBar::ShowStaff(unsigned int staff1, int position1, unsigned int staff2,
-                                int position2, int takesButtons, int unk170, CloseFunction onClose,
+                                int position2, int takesButtons, int set, CloseFunction onClose,
                                 int unused, int showArrows, int keepsSide, int unk148) {
     mKeepsSide = keepsSide;
     mTeamSide1 = NO_TEAM_SIDE;
@@ -295,7 +295,7 @@ void cFEStaffInfoBar::ShowStaff(unsigned int staff1, int position1, unsigned int
     mOnClose = onClose;
     mPosition1 = position1;
     mPosition2 = position2;
-    mUnk170 = unk170;
+    mStatSet = set;
     if (!mKeepsSide) {
         if (mStaff1) {
             if (GetSelectedSide() != 0)
@@ -346,15 +346,15 @@ void cFEStaffInfoBar::ShowSides() {
         SetVisible(true);
         SetEnabled(true);
         PauseMovie(1);
-        ShowPerson(left, mStaff1, mPosition1, mUnk170);
+        ShowPerson(left, mStaff1, mPosition1, mStatSet);
         ShowFace(left->Get("FACE", true)->AsShape(), GetStaffKind(mPosition1), mStaff1);
-        ShowPerson(right, mStaff2, mPosition2, mUnk170);
+        ShowPerson(right, mStaff2, mPosition2, mStatSet);
         ShowFace(right->Get("FACE", true)->AsShape(), GetStaffKind(mPosition2), mStaff2);
     } else if (mStaff1) {
         SetVisible(true);
         SetEnabled(true);
         PauseMovie(1);
-        ShowPerson(left, mStaff1, mPosition1, mUnk170);
+        ShowPerson(left, mStaff1, mPosition1, mStatSet);
         if (mTakesButtons)
             SelectSide(0);
         ShowFace(left->Get("FACE", true)->AsShape(), GetStaffKind(mPosition1), mStaff1);
@@ -362,7 +362,7 @@ void cFEStaffInfoBar::ShowSides() {
         SetVisible(true);
         SetEnabled(true);
         PauseMovie(1);
-        ShowPerson(right, mStaff2, mPosition2, mUnk170);
+        ShowPerson(right, mStaff2, mPosition2, mStatSet);
         if (mTakesButtons)
             SelectSide(1);
         ShowFace(right->Get("FACE", true)->AsShape(), GetStaffKind(mPosition2), mStaff2);
@@ -384,8 +384,9 @@ static inline void FormatSalary(unsigned short* money, float salary) {
 }
 
 // Fills one side: the name, the job, the contract, and the colours of the club that the person works
-// for, or those of no club. The name is only written when no game is on.
-void cFEStaffInfoBar::ShowPerson(cFEGroup* side, unsigned int staff, int position, int unk170) {
+// for, or those of no club. The game forgets the name while a game is on: STAFFNAME then gets a text
+// that was never filled in. The club that the person is with in the game is looked up and not used.
+void cFEStaffInfoBar::ShowPerson(cFEGroup* side, unsigned int staff, int position, int set) {
     unsigned short text[100];
     unsigned short format[100];
     char line[100];
@@ -400,10 +401,10 @@ void cFEStaffInfoBar::ShowPerson(cFEGroup* side, unsigned int staff, int positio
     } else {
         cDatabaseTableManager* database = lbl_8061930C;
         unsigned int team = database->GetStaffOrganization(GetStaffKind(position), staff, 0);
-        if (unk170 == 1) {
+        if (set == STATS_THIS_YEAR) {
             if (!mUnk148 && team)
-                unk170 = GetLevelStatSet(database->GetTeamLevel(team), 1);
-            if (unk170 == 1)
+                set = GetLevelStatSet(database->GetTeamLevel(team), 1);
+            if (set == STATS_THIS_YEAR)
                 cSeason::Get()->IsOffseason();
         }
         if (team) {
@@ -429,6 +430,7 @@ void cFEStaffInfoBar::ShowPerson(cFEGroup* side, unsigned int staff, int positio
     FormatSalary(text, salary);
     sprintf(line, "%%s / Year");
     USTR_frombytes(format, (const unsigned char*)line);
+    // The salary is read from the text that is written.
     USTR_sprintf(text, format, text);
     sprintf(line, "%d Years Remaining", years);
     side->Get("CONTRACTLEN", true)->AsText()->SetText(line);
@@ -555,7 +557,7 @@ bool cFEStaffInfoBar::Unk248(cFEElement* element) {
 void cFEStaffInfoBar::ShowArrows(int side, bool visible) {}
 
 // The bar has no tables.
-bool cFEStaffInfoBar::Unk258(cFEElement* element, int row, int column, int value) {
+bool cFEStaffInfoBar::Unk258(cFEElement* element, int cell, int row, int column) {
     return false;
 }
 

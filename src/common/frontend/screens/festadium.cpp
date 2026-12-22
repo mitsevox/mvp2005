@@ -7,6 +7,7 @@
 #include "common/database/ownerfinances.h"
 #include "common/database/ownerledger.h"
 #include "common/database/ownerstadium.h"
+#include "common/frontend/fecardaccess.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/femovieplayer.h"
@@ -553,7 +554,8 @@ void cFEStadium::OnNavBar(int command, int pad) {
     case COMMAND_LOAD: {
         MarkEntered();
         cFEScreenData* data = &cFESettings::Get()->mData;
-        data->SetUnk4C4(0, 0x2131311, 0x10000, lbl_8061977C->GetText(1566));
+        data->SetUnk4C4(cFECardAccess::ACTION_LOAD, 0x2131311, 0x10000,
+                        lbl_8061977C->GetText(1566));
         cFEScreenName name;
         name = "LOAD";
         cFEManager::Get()->GoToScreen(name.mText, this);
@@ -624,8 +626,10 @@ void cFEStadium::Update() {
     mLastFrame = cFEManager::sFrameCount;
 }
 
-// Lists the times that the ballpark can be played in and selects the wanted one, or the nearest it
-// has. The row, if there is one, can be used when there is more than one time.
+// Lists the times that the ballpark can be played in and selects the wanted one. A day game stands in
+// for an evening or a night game that the ballpark does not have. Without one the evening and the
+// night stand in for each other, and for the day. The row, if there is one, can be used unless there
+// is exactly one time.
 void cFEStadium::FillTimes(int park, int time, cFETextList* times, cFEGroup* row) {
     int count = 0;
     bool hasDay = false;
@@ -731,7 +735,8 @@ void cFEStadium::ShowLogos(int park) {
     }
 }
 
-// Shows the club and the city of the ballpark on the second page.
+// Shows the club and the city of the ballpark on the second page. The name that the user has given to
+// a ballpark of their own never shows: the club's name replaces it at once.
 void cFEStadium::ShowTeam(int park) {
     int team = GetBallparkTeam(park, 1, 1);
     cFEGroup* details = Get("STADIUMOVERLAY", true)->AsGroup();
@@ -1002,8 +1007,8 @@ void cFEStadium::FillWind(int park) {
 // user has built starts with the pattern it was built with.
 void cFEStadium::FillMowPatterns(int park) {
     mMowPatterns->Clear();
-    if (IsNeutralBallpark(park) || park == FIRST_A_BALLPARK || park == FIRST_A_BALLPARK + 1 ||
-        park == FIRST_A_BALLPARK + 2 || park == BALLPARK_RFK || park == BALLPARK_BOS ||
+    if (IsNeutralBallpark(park) || park == FIRST_A_BALLPARK || park == PARK_SPRING_1 ||
+        park == PARK_SPRING_2 || park == BALLPARK_RFK || park == BALLPARK_BOS ||
         park == BALLPARK_NYY) {
         mMowPatterns->Add(15525, kMowPatternNone);
         mMowPatterns->SelectValue(kMowPatternNone);

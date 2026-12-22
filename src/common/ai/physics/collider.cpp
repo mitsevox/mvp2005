@@ -189,7 +189,7 @@ int cCollider::CastBallRay(const COORD3* from, const COORD3* to, float radius, i
     COORD3 facing;
     float time;
     if (testsAll || isOverWall || *isOver)
-        triangle = mGeometry->CastRayAtTriangles(from, to, &time, &point, &facing, radius);
+        triangle = mGeometry->CastRayAtTriangles(from, to, radius, &time, &point, &facing);
     if (triangle != -1 && (wall == -1 || time < *share)) {
         *share = time;
         *hit = point;
@@ -204,7 +204,7 @@ int cCollider::CastBallRay(const COORD3* from, const COORD3* to, float radius, i
 int cCollider::CastRayAtBases(const COORD3* from, const COORD3* to, float* share, COORD3* hit,
                               COORD3* normal, float radius)
 {
-    return mGeometry->CastRayAtBases(from, to, share, hit, normal, radius);
+    return mGeometry->CastRayAtBases(from, to, radius, share, hit, normal);
 }
 
 float cCollider::FindNearestWallPoint(const COORD3* from, COORD3* nearest)

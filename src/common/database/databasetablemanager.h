@@ -1102,8 +1102,9 @@ int IsSpecialTeam(unsigned int teamID);
 enum { MIN_HEALTHY_PITCHERS = 7, MIN_HEALTHY_HITTERS = 10 };
 
 // The ballparks: 30 of the major league clubs, 16 that are nobody's home, three each for the AAA, AA
-// and A clubs, and the one that an owner builds. A few that are different from the others have the
-// names of their stadium models.
+// and A clubs, and the one that an owner builds. Two of the A ballparks are those of the spring games
+// (PARK_SPRING_1 and PARK_SPRING_2). A few that are different from the others have the names of
+// their stadium models.
 enum {
     BALLPARK_DET = 5,
     BALLPARK_BOS = 8,

@@ -18,10 +18,14 @@ public:
 
     // Loads a model, and finds the groups with these names when there are any.
     void Load(ResourceLoaderHandle* handle, const char* path, const char* const* names, int count);
-    void SetModel(EAGL::Model* model)
+    void Clear()
     {
         mModel = 0;
         mGroupSlots.Reset();
+    }
+    void SetModel(EAGL::Model* model)
+    {
+        Clear();
         mModel = model;
         if (mModel) {
             mFirst0 = mModel->GetVariableTable().find_first("IrradLight::IrradBlock");
