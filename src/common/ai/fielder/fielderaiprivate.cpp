@@ -53,6 +53,29 @@ static inline int ReadBaseControl(int controller)
 // The name is ours.
 extern const float gRubberDistance;
 
+// Whether a point is to the left of a line from home plate, looking out from there.
+static inline bool IsLeftOf(COORD3 line, COORD3 point)
+{
+    return line.x * point.z - line.z * point.x < 0.0f;
+}
+
+// A point on the ground.
+static inline COORD3 MakeGroundPoint(const float& x, const float& z)
+{
+    COORD3 ground = { 0.0f };
+    ground.x = x;
+    ground.z = z;
+    return ground;
+}
+
+// The point on the ground below another.
+static inline COORD3 GetGroundPoint(const COORD3& point)
+{
+    COORD3 ground;
+    ground = MakeGroundPoint(point.x, point.z);
+    return ground;
+}
+
 // The squared length of a vector's ground part (x and z).
 static inline float GroundLengthSquared(const COORD3& v)
 {
@@ -2779,6 +2802,90 @@ COORD3 cDefensiveAlignments::GetInsideBaseCoords(int base)
     return kInsideBaseCoords[base];
 }
 
+// Where a fielder stands to relay a throw to a base: on the line between the base and the ball, 155
+// feet from the ball, or as near to that as the limits for the base and that part of the outfield
+// allow.
+COORD3 cDefensiveAlignments::GetCutoffSpot(int base, int slot, COORD3 point)
+{
+    cPlayer* fielder = mAlignmentScene->GetLineupPlayer(4, slot);
+    float nearest = 0.0f;
+    float farthest = 0.0f;
+    {
+        const float limits[4][3][2] = {
+            { { 1440.0f, 1500.0f }, { 1020.0f, 1440.0f }, { 540.0f, 1080.0f } },
+            { { 600.0f, 900.0f }, { 600.0f, 840.0f }, { 600.0f, 900.0f } },
+            { { 540.0f, 1080.0f }, { 1140.0f, 1440.0f }, { 1140.0f, 1500.0f } },
+            { { 1380.0f, 1500.0f }, { 1800.0f, 2100.0f }, { 1380.0f, 1500.0f } }
+        };
+        COORD3 first = { 90.0f, 1.0f, 65.0f };
+        COORD3 second = { 65.0f, 1.0f, 90.0f };
+        int third;
+        if (IsLeftOf(first, point))
+            third = 0;
+        else if (IsLeftOf(second, point))
+            third = 1;
+        else
+            third = 2;
+        nearest = limits[base][third][0];
+        farthest = limits[base][third][1];
+    }
+    COORD3 way = Subtract(point, kBasePositions[base]);
+    float distance = Length(way);
+    float reach = 0.0f;
+    float throwDistance = fielder->GetFieldingTuning()->GetRelayFeet() * 12.0f;
+    const float margin = 300.0f;
+    throwDistance += margin;
+    if (distance - throwDistance < nearest)
+        reach = nearest;
+    else if (distance - throwDistance > farthest)
+        reach = farthest;
+    else
+        reach = distance - throwDistance;
+    way = Normalize(way);
+    COORD3 spot = Add(kBasePositions[base], Scale(way, reach));
+    return spot;
+}
+
+// Where a second fielder stands in line with the one who relays a throw to a base: 130 feet from the
+// ball, within limits of its own.
+COORD3 cDefensiveAlignments::GetTrailSpot(int base, int slot, COORD3 point)
+{
+    cPlayer* fielder = mAlignmentScene->GetLineupPlayer(4, slot);
+    float nearest = 0.0f;
+    float farthest = 0.0f;
+    {
+        const float limits[4][3][2] = {
+            { { 1440.0f, 1500.0f }, { 1020.0f, 1440.0f }, { 540.0f, 1080.0f } },
+            { { 600.0f, 900.0f }, { 600.0f, 840.0f }, { 600.0f, 900.0f } },
+            { { 540.0f, 1080.0f }, { 1140.0f, 1440.0f }, { 1440.0f, 1500.0f } },
+            { { 480.0f, 720.0f }, { 720.0f, 840.0f }, { 480.0f, 720.0f } }
+        };
+        COORD3 first = { 90.0f, 1.0f, 65.0f };
+        COORD3 second = { 65.0f, 1.0f, 90.0f };
+        int third;
+        if (IsLeftOf(first, point))
+            third = 0;
+        else if (IsLeftOf(second, point))
+            third = 1;
+        else
+            third = 2;
+        nearest = limits[base][third][0];
+        farthest = limits[base][third][1];
+    }
+    COORD3 way = Subtract(point, kBasePositions[base]);
+    float distance = Length(way);
+    float reach = 0.0f;
+    if (distance - fielder->GetFieldingTuning()->GetRelayFeet() * 12.0f < nearest)
+        reach = nearest;
+    else if (distance - fielder->GetFieldingTuning()->GetRelayFeet() * 12.0f > farthest)
+        reach = farthest;
+    else
+        reach = distance - fielder->GetFieldingTuning()->GetRelayFeet() * 12.0f;
+    way = Normalize(way);
+    COORD3 spot = Add(kBasePositions[base], Scale(way, reach));
+    return spot;
+}
+
 COORD3 cDefensiveAlignments::GetFixedSpot(int position, int job, int infield, int override)
 {
     static const COORD3 kFixedSpots[] = {
@@ -2999,8 +3106,14 @@ int cFielderAIPrivate::ReadStickPoint(int slot, COORD3* point, float* push)
     return pushed;
 }
 
+// Always says yes. Nothing it is given is used in this build.
+int cFielderAIPrivate::Unk801E85D0(int, COORD3, COORD3*, float*, int*)
+{
+    return 1;
+}
+
 // Stores the defensive input and checks whether it crosses the fielding threshold.
-bool cFielderAIPrivate::IsFieldingControl189Active()
+bool cFielderAIPrivate::IsFieldingControl189Active(int, COORD3*, float*)
 {
     int controller = mScene->GetControllerSlot(4);
     float input = ReadControllerValue(controller, 189);

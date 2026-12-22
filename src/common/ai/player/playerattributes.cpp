@@ -452,7 +452,7 @@ float cPlayerFieldingTuning::sUnkD5A0 = 8.0f;
 float cPlayerFieldingTuning::sUnkD5A4 = 10.0f;
 float cPlayerFieldingTuning::sUnkD5A8 = 0.1f;
 float cPlayerFieldingTuning::sUnkD5AC = 30.0f;
-float cPlayerFieldingTuning::sUnkD5B0 = 0.7071f;
+float cPlayerFieldingTuning::sStickAimCosine = 0.7071f;
 float cPlayerFieldingTuning::sUnkD5B4 = 0.5f;
 float cPlayerFieldingTuning::sPlayTimeLimit = 20.0f;
 float cPlayerFieldingTuning::sUnkD5BC = 2.0f;
@@ -469,7 +469,7 @@ float cPlayerFieldingTuning::sUnkD5E4 = 4.3f;
 float cPlayerFieldingTuning::sUnkD5E8 = 30.0f;
 float cPlayerFieldingTuning::sUnkD5EC = 150.0f;
 float cPlayerFieldingTuning::sUnkD5F0 = 100.0f;
-float cPlayerFieldingTuning::sUnkD5F4 = 130.0f;
+float cPlayerFieldingTuning::sRelayFeet = 130.0f;
 
 float cPlayerModelScaleTuning::sReferenceSizeFeet = 5.75f;
 
