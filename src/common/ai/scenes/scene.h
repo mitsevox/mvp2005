@@ -143,7 +143,7 @@ public:
 
     int GetEventCode();
     void PrepareFieldingForPlay();
-    void SetFieldingMode7();
+    void SetFieldingMode7(int);
     void StartWindup();
     void OnPitchReleased(const COORD3& position);
     void OnPitchBounce();

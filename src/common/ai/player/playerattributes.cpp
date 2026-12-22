@@ -209,7 +209,7 @@ int cPlayer::GetThrowRatingBand(float rating)
 }
 
 // Rolls whether the pitcher throws over to hold a runner; a better pickoff rating does it more.
-bool cPlayer::RollPickoff()
+bool cPlayer::RollPickoff(int)
 {
     float pickoff = mPickoff;
     int band = GetPickoffBand(pickoff);
