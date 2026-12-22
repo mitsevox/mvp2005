@@ -8,3 +8,5 @@ The query writes the runner's base pair and distance in base-path lengths. An ab
 | Assign each coordinate before taking the length | 79.314285% in objdiff. The original stages two copies of the offset and uses a larger stack frame. |
 
 The field assignments stay comparison-only in the runner unit.
+
+Exact (100% objdiff) with `Length(Subtract(position, GetBasePosition(*current)))` and a const scale. The scale as a literal in the product gives 69 instructions against 70, 89.2% in trial.py.

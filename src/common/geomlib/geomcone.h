@@ -45,6 +45,15 @@ public:
     COORD4& LocalAxis() { return mLocalAxis; }
     const COORD4& LocalAxis() const { return mLocalAxis; }
     const COORD4& Apex() const { return mApex; }
+    const COORD4& Base() const { return mBase; }
+    const COORD4& Axis() const { return mAxis; }
+    const GeomPlane& BasePlane() const { return mBasePlane; }
+    const GeomPlane& TopPlane() const { return mTopPlane; }
+    float& Length() { return mLength; }
+    float& Radius(int end) { return mRadius[end]; }
+    float& RadiusSq(int end) { return mRadiusSq[end]; }
+    float& CosAngleSq() { return mCosAngleSq; }
+    float& Slope() { return mSlope; }
 
     void CopySphereProperties();
     void CopyFrom(const GeomCone* src, const COORD4* scale);

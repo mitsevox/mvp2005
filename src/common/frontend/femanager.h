@@ -24,8 +24,8 @@ public:
     }
 
     // Whether the menus are the ones of a game that is being played.
-    bool IsInGame() const { return mUnk0B8 == 1; }
-    int GetUnk0B8() const { return mUnk0B8; }
+    bool IsInGame() const { return mInGame == 1; }
+    int GetInGame() const { return mInGame; }
 
     // Has the front end show a mode of the game without starting it.
     void SetSubGameMode(int mode)
@@ -48,7 +48,7 @@ private:
     static cFEManager* sManager;
 
     char mPad24[0x94];
-    int mUnk0B8;         // 0xB8
+    int mInGame;         // 0xB8 a game is on, or being loaded, rather than the front end
     char mPadBC[0x14];
     int mSubGameModeSet; // 0xD0
     int mSubGameMode;    // 0xD4

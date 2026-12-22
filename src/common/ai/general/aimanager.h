@@ -72,6 +72,40 @@ public:
     static void CacheProfiles();
     static cSkillTunables* GetProfile(int profile);
 
+    // Each reads one setting from a difficulty's profile, or from the shared profile 4 when that
+    // difficulty does not override it.
+    static float GetUserAssistTime(int profile) {
+        if (GetProfile(profile)->UseUserAssistTime)
+            return GetProfile(profile)->UserAssistTime;
+        return GetProfile(4)->UserAssistTime;
+    }
+    static float GetCPUFielderThrowPower(int profile) {
+        if (GetProfile(profile)->UseCPUFielderThrowPower)
+            return GetProfile(profile)->CPUFielderThrowPower;
+        return GetProfile(4)->CPUFielderThrowPower;
+    }
+
+    static float GetPitchSpeedApplyMin(int profile) {
+        if (GetProfile(profile)->UsePitchSpeedApplyMin)
+            return GetProfile(profile)->PitchSpeedApplyMin;
+        return GetProfile(4)->PitchSpeedApplyMin;
+    }
+    static float GetPitchSpeedFactorMin(int profile) {
+        if (GetProfile(profile)->UsePitchSpeedFactorMin)
+            return GetProfile(profile)->PitchSpeedFactorMin;
+        return GetProfile(4)->PitchSpeedFactorMin;
+    }
+    static float GetPitchSpeedApplyMax(int profile) {
+        if (GetProfile(profile)->UsePitchSpeedApplyMax)
+            return GetProfile(profile)->PitchSpeedApplyMax;
+        return GetProfile(4)->PitchSpeedApplyMax;
+    }
+    static float GetPitchSpeedFactorMax(int profile) {
+        if (GetProfile(profile)->UsePitchSpeedFactorMax)
+            return GetProfile(profile)->PitchSpeedFactorMax;
+        return GetProfile(4)->PitchSpeedFactorMax;
+    }
+
 private:
     bool UsePitchSpeedApplyMin;        // 0x04
     bool UsePitchSpeedFactorMin;       // 0x08

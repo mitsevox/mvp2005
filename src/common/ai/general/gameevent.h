@@ -28,11 +28,22 @@ enum eGameEvent {
 
     UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS = 0x3C,
     BALLEVENT_FAIR = 0x47,
+    STATEVENT_PITCH_WILD = 0x53,
+    STATEVENT_PITCH_PASSEDBALL = 0x54,
     STATEVENT_PITCH_DROPPED3RDSTRIKE = 0x55,
+    PLAYEREVENT_PITCH_SELECTED = 0x59,
+    PLAYEREVENT_PITCH_INITIATED = 0x5A,
+    PLAYEREVENT_ATTEMPTS_STOLENBASE = 0x5E,
+    PLAYEREVENT_PICK_OFF_THROW = 0x6A,
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
     PLAYEREVENT_INJURY = 0x76,
     PLAYEREVENT_EXTREME_INJURY = 0x77,
     PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C,
+    PLAYEREVENT_STATISTIC_FIELDING_CHANCE = 0x82,
+    PLAYEREVENT_STATISTIC_PUT_OUT = 0x83,
+    PLAYEREVENT_STATISTIC_ERROR = 0x84,
+    PLAYEREVENT_STATISTIC_ASSIST = 0x85,
+    PLAYEREVENT_RUNNER_LEADOFF = 0x8A,
 
     SCRIPTEVENT_SCRIPTSTART = 0xA4,
     SCRIPTEVENT_SCRIPTERCLEANUP = 0xA6
@@ -67,6 +78,41 @@ public:
     cPlayer* mPlayer; // 0x8 the batter
 };
 
+// The pitcher throws to a base with a runner on it.
+class cPickoffThrowEvent : public cGameEvent {
+public:
+    cPickoffThrowEvent();
+
+    int mBase; // 0x8 the base thrown to
+};
+
+// A runner breaks for the next base.
+class cStealAttemptEvent : public cGameEvent {
+public:
+    cStealAttemptEvent(cPlayer* runner, int base)
+        : cGameEvent(PLAYEREVENT_ATTEMPTS_STOLENBASE), mRunner(runner), mFromBase(base) {}
+    virtual ~cStealAttemptEvent() {}
+
+    cPlayer* mRunner; // 0x8 the runner stealing
+    int mFromBase;    // 0xC the runner's base word (player +0x5BC) as they break
+};
+
+// A runner starts a step away from the base or back to it.
+class cRunnerLeadoffEvent : public cGameEvent {
+public:
+    cRunnerLeadoffEvent() : cGameEvent(PLAYEREVENT_RUNNER_LEADOFF), mRetreat(-1), mRunner(0) {}
+    virtual ~cRunnerLeadoffEvent() {}
+
+    // Fills in the runner and which way they step.
+    void Set(cPlayer* runner, int retreat) {
+        mRetreat = retreat;
+        mRunner = runner;
+    }
+
+    int mRetreat;     // 0x8 0 for a step away, 1 for a step back; -1 until set
+    cPlayer* mRunner; // 0xC the runner leading off
+};
+
 // A player has been hurt.
 class cInjuryEvent : public cGameEvent {
 public:
@@ -93,6 +139,76 @@ public:
     cPlayer* mPlayer; // 0x8 the player who was hit
     int mUnkC;        // 0xC 1 when the animation they are in is EXTREME_INJURY_ANIM and the ball
                       //     hit their head or body, else 0
+};
+
+// A fielder has had a chance to make an out.
+class cFieldingChanceEvent : public cGameEvent {
+public:
+    cFieldingChanceEvent()
+        : cGameEvent(PLAYEREVENT_STATISTIC_FIELDING_CHANCE), mTime(-1.0f), mFielder(-1) {}
+    virtual ~cFieldingChanceEvent() {}
+
+    void SetTime(float time) { mTime = time; }
+    void SetFielder(int fielder) { mFielder = fielder; }
+
+    float mTime;  // 0x8 when it happened, in seconds of the scene
+    int mFielder; // 0xC the fielder's place in the scene's player list
+};
+
+// A fielder has put a runner out.
+class cPutOutEvent : public cGameEvent {
+public:
+    cPutOutEvent()
+        : cGameEvent(PLAYEREVENT_STATISTIC_PUT_OUT), mTime(-1.0f), mFielder(-1), mRunner(-1) {}
+    virtual ~cPutOutEvent() {}
+
+    void SetTime(float time) { mTime = time; }
+    void SetFielder(int fielder) { mFielder = fielder; }
+    void SetRunner(int runner) { mRunner = runner; }
+
+    float mTime;  // 0x08
+    int mFielder; // 0x0C
+    int mRunner;  // 0x10
+};
+
+// A fielder's error has let a runner reach a base.
+class cErrorEvent : public cGameEvent {
+public:
+    cErrorEvent()
+        : cGameEvent(PLAYEREVENT_STATISTIC_ERROR), mTime(-1.0f), mFielder(-1), mRunner(-1) {}
+    virtual ~cErrorEvent() {}
+
+    void SetTime(float time) { mTime = time; }
+    void SetFielder(int fielder) { mFielder = fielder; }
+    void SetRunner(int runner) { mRunner = runner; }
+
+    float mTime;  // 0x08
+    int mFielder; // 0x0C
+    int mRunner;  // 0x10
+};
+
+// A fielder has helped another put a runner out.
+class cAssistEvent : public cGameEvent {
+public:
+    cAssistEvent()
+        : cGameEvent(PLAYEREVENT_STATISTIC_ASSIST)
+    {
+        mTime = -1.0f;
+        mFielder = -1;
+        mPutOutFielder = -1;
+        mRunner = -1;
+    }
+    virtual ~cAssistEvent() {}
+
+    void SetTime(float time) { mTime = time; }
+    void SetFielder(int fielder) { mFielder = fielder; }
+    void SetRunner(int runner) { mRunner = runner; }
+    void SetPutOutFielder(int fielder) { mPutOutFielder = fielder; }
+
+    float mTime;        // 0x08
+    int mFielder;       // 0x0C the one who helped
+    int mRunner;        // 0x10
+    int mPutOutFielder; // 0x14 the one who made the out
 };
 
 #endif

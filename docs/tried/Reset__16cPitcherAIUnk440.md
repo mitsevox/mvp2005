@@ -16,3 +16,5 @@ The component assignments stay in source. The target uses a 0x50-byte frame
 to form and copy the two vectors before the SetBounds call. Its 1.0 stays in
 f31 across that call for the final store. The trials still build different
 stack copies and reload 1.0 after the call.
+
+Exact (100% objdiff) with both bounds built by `PitchZoneCorner` in the `SetBounds` call and `mUnk2E8` set before `mUnk2EC`.

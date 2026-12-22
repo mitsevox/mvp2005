@@ -10,9 +10,11 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
 #include "common/animation/animationevent.h"
+#include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
 #include "common/developmentswitches.h"
+#include "gc/exception/gameloop.h"
 #include "unk/audio.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
@@ -47,29 +49,11 @@ public:
     virtual void OverlaySlot23(int message);
 };
 
-// The game being played. In progress: only its setup data is declared.
-struct cGameSession {
-    int mUnk0;
-    cSceneUnk6F8* mSetup;
-};
-
-// Counts down the frames before the main view may change. In progress.
-struct cViewChangeDelay {
-    char mPad00[0x2C];
-    int mFrames;
-};
-
 extern cOverlayManager* lbl_80619D10;
-extern cGameSession* lbl_806192E0;
-extern cViewChangeDelay* lbl_8068B618;
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // A manager is arguing with the umpire.
 
-void PrintDebugText(float x, float y, const char* format, ...);
-
 extern "C" void fn_80031088(GameSounds* sounds);
-extern "C" int fn_80097190(cSceneTeam* team, int relativeIndex);
-extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
 extern "C" void fn_800AB9A8(cOverlayManager* overlays, int message);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
@@ -180,7 +164,7 @@ void cScriptPlayback::Cleanup()
     fn_8031E194(mView);
     cPresentationCamera* camera = mView->mCamera;
     if (mScene->GetLayer(cScene::kMainLayer) == mView && camera->IsOverridden())
-        lbl_8068B618->mFrames = 10;
+        gGameLoop->mBlankFrames = 10;
     fn_802D59C0(camera, 0, 0);
     cCameraHandheldSettings handheld;
     fn_802D5A64(camera, 0, 0, 0, &handheld, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -588,7 +572,7 @@ void cScriptPlayback::StartScript(unsigned int scriptHash, int unk8, int team,
     if (!keepArguments)
         mArguments = arguments;
     if (unk8 && mScene->GetLayer(cScene::kMainLayer) == mView)
-        lbl_8068B618->mFrames = 10;
+        gGameLoop->mBlankFrames = 10;
     mContexts[0].EnterScript(scriptHash, true);
     mPlaybackActive = IsActive();
 }
@@ -698,7 +682,7 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
     }
     mScriptHash = scriptHash;
     if (IsDevelopmentSwitchOn("demo_mode_button_through_scripts") ||
-        lbl_806192E0->mSetup->mGameOptions->mAutoSkipScripts == 1)
+        lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts == 1)
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
 
@@ -900,8 +884,8 @@ cPlayer* cScriptCommandContext::FindActor(int selector)
         actor = GetScenePlayer(9);
         break;
     case SCRIPTACTOR_OFFENSE_ONDECKBATTER: {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
-        actor = fn_801A4A94(scene, fn_80097300(team, fn_80097190(team, 1)));
+        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
+        actor = fn_801A4A94(scene, team->GetBatter(team->GetUpcomingBatter(1)));
         break;
     }
     case SCRIPTACTOR_OFFENSE_RUNNERONFIRST:
@@ -1149,7 +1133,7 @@ void cScriptCommandContext::DrawScriptId(float* y)
     if (mScriptHash) {
         char text[32];
         sprintf(text, "Script ID: %X", mScriptHash);
-        PrintDebugText(0.44f, *y, text);
+        Unk80303BC4(text, 0.44f, *y);
     }
     *y += 0.04f;
 }

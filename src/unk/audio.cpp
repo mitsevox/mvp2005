@@ -16,7 +16,7 @@
 cScene* GetSceneAt(unsigned int slot);
 
 // Draws text on the screen, while debug text is switched on.
-void PrintDebugText(float x, float y, const char* format, ...);
+void Unk80303BC4(const char* format, float x, float y, ...);
 extern "C" unsigned int TIMER_getticks();
 extern "C" int SNDSYS_vectortoreal();
 
@@ -242,7 +242,7 @@ void FrontendAudio::SetGroupVolume(int group, float volume, bool save)
     if (GetGroupVolume(group) != volume) {
         gFrontendAudio->mpMixer->SetGroupVolume(group, volume);
         if (save) {
-            if (cFEManager::Get()->GetUnk0B8()) {
+            if (cFEManager::Get()->GetInGame()) {
                 GetSceneAt(0)->mUnk6F8->mGameOptions->SetVolume(group, volume);
             } else {
                 lbl_8061930C->GetSavedGameOptions()->SetVolume(group, volume);
@@ -492,7 +492,7 @@ void AudioSystem::ClientSlot5()
 void AudioSystem::ShowTimer()
 {
     if (gShowTimerTicks == true) {
-        PrintDebugText(0.05f, 0.3f, "Timer Ticks = %d", TIMER_getticks());
+        Unk80303BC4("Timer Ticks = %d", 0.05f, 0.3f, TIMER_getticks());
     }
 }
 

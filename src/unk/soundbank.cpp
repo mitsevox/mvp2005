@@ -5,34 +5,13 @@
 #include <stdlib.h>
 
 #include "common/assetmanager/assetmanager.h"
+#include "common/database/gamesettings.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 #include "snd/cmn/sndevents.h"
 #include "unk/tpevents.h"
 
 extern "C" int SNDbankpatpresent(int bhandle, int patnum);
-
-// In progress. Only what the choice of the crowd's sounds reads.
-struct BallparkInfo
-{
-    char mPad00[0x10];
-    float mAttendance; // The part of the ballpark that is full.
-    char mPad14[0x28];
-    int mCapacity;
-};
-
-struct BallparkState
-{
-    char mPad00[0xC];
-    BallparkInfo* mpBallpark;
-};
-
-struct BallparkOwner
-{
-    int mUnk0;
-    BallparkState* mpState;
-};
-extern BallparkOwner* lbl_806192E0;
 
 // The sound events that are playing. A new one takes the first slot whose event has ended.
 struct SoundEventRing
@@ -462,11 +441,11 @@ int SoundBankManager::EnterMode(int mode)
             RegisterInterfaces();
         }
         UnloadModeBanks(mode);
-        BallparkState* state = lbl_806192E0->mpState;
+        cGameSettingsSlot* game = lbl_806192E0->mCurrent;
         if (mode == AUDIOMODE_FE) {
             gCrowdAttendanceLevel = CROWD_LEVEL_FULL;
-        } else if (state) {
-            gCrowdAttendanceLevel = GetCrowdLevel(state->mpBallpark->mAttendance, state->mpBallpark->mCapacity);
+        } else if (game) {
+            gCrowdAttendanceLevel = GetCrowdLevel(game->mBallpark->mAttendance, game->mBallpark->mCapacity);
         }
         mModeStates[mode] = ToAudioState(LoadModeBanks(mode));
         for (int i = 0; i < NUM_AUDIO_MODES; i++) {

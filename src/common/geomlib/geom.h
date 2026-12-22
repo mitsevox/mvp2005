@@ -121,9 +121,26 @@ inline const COORD3& v4xyz(const COORD4& v) {
     return *(const COORD3*)&v;
 }
 
+inline COORD3& v4xyz(COORD4& v) {
+    return *(COORD3*)&v;
+}
+
 // Row i of m: an axis (0 to 2) or the translation (3).
 inline const COORD4& m4row(const MATRIX4& m, int i) {
     return ((const COORD4*)m.m44)[i];
+}
+
+inline COORD4& m4row(MATRIX4& m, int i) {
+    return ((COORD4*)m.m44)[i];
+}
+
+// Component i of v, x to w for 0 to 3.
+inline float v4comp(const COORD4& v, int i) {
+    return (&v.x)[i];
+}
+
+inline float& v4comp(COORD4& v, int i) {
+    return (&v.x)[i];
 }
 
 // Row i of m.
@@ -131,12 +148,13 @@ inline COORD3& m3row(MATRIX3& m, int i) {
     return ((COORD3*)m.m33)[i];
 }
 
-// Copies v into *r component by component (lfs/stfs, never a block of words).
-inline void v4copy(COORD4* r, const COORD4& v) {
+// Copies v into *r component by component (lfs/stfs, never a block of words) and returns *r.
+inline COORD4& v4copy(COORD4* r, const COORD4& v) {
     r->x = v.x;
     r->y = v.y;
     r->z = v.z;
     r->w = v.w;
+    return *r;
 }
 
 // v * m, v a row vector.
@@ -168,10 +186,24 @@ inline GeomVec4 v4neg(const COORD4& v) {
     return GeomVec4(-v.x, -v.y, -v.z, -v.w);
 }
 
+// The cross product of a's and b's x, y and z, with a w of 0.
+inline GeomVec4 v4cross(const COORD4& a, const COORD4& b) {
+    return GeomVec4(a.y * b.z - b.y * a.z, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, 0.0f);
+}
+
+// The square root in single precision.
+inline float fsqrt(float x) {
+    return sqrt(x);
+}
+
+// The absolute value in single precision.
+inline float fabsval(float x) {
+    return fabs(x);
+}
+
 // The length of v, all four components counted.
 inline float v4length(const COORD4& v) {
-    float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w;
-    return sqrt(lengthSq);
+    return fsqrt(v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w);
 }
 
 // The dot product of a's and b's x, y and z (w is not counted).
@@ -193,6 +225,22 @@ inline void v4normalize(COORD4* v) {
     v->w *= scale;
 }
 
+// Adds v to *r.
+inline void v4addto(COORD4* r, const COORD4& v) {
+    r->x += v.x;
+    r->y += v.y;
+    r->z += v.z;
+    r->w += v.w;
+}
+
+// Takes v away from *r.
+inline void v4subfrom(COORD4* r, const COORD4& v) {
+    r->x -= v.x;
+    r->y -= v.y;
+    r->z -= v.z;
+    r->w -= v.w;
+}
+
 // Multiplies *v by s.
 inline void v4scaleby(COORD4* v, float s) {
     v->x *= s;
@@ -203,7 +251,11 @@ inline void v4scaleby(COORD4* v, float s) {
 
 // Divides *v by d.
 inline void v4divby(COORD4* v, float d) {
-    v4scaleby(v, 1.0f / d);
+    float scale = 1.0f / d;
+    v->x *= scale;
+    v->y *= scale;
+    v->z *= scale;
+    v->w *= scale;
 }
 
 // Copies v into r's x, y and z (r's w is left as it was).
@@ -228,10 +280,19 @@ inline void v3copy(COORD3* r, const COORD3& v) {
     r->z = v.z;
 }
 
+// Takes v away from *r.
+inline void v3subfrom(COORD3* r, const COORD3& v) {
+    r->x -= v.x;
+    r->y -= v.y;
+    r->z -= v.z;
+}
+
 // An axis-aligned bounding box.
 struct GeomBox {
     COORD4 mMin;  // 0x00
     COORD4 mMax;  // 0x10
+    COORD4& Min() { return mMin; }
+    COORD4& Max() { return mMax; }
     // Defined out of line (0x8035F4EC).
     GeomBox& operator=(const GeomBox& box);
 
@@ -296,6 +357,11 @@ struct GeomBox {
 // A plane: the points p with n.x*p.x + n.y*p.y + n.z*p.z + d == 0 (a, b, c, d = n.x, n.y, n.z, d).
 struct GeomPlane {
     float a, b, c, d;
+    float& D() { return d; }
+    const float& D() const { return d; }
+    // The normal (a, b, c).
+    COORD3& Normal() { return *(COORD3*)this; }
+    const COORD3& Normal() const { return *(const COORD3*)this; }
     // Defined out of line (0x8035F4E4, 0x8035F47C).
     GeomPlane();
     GeomPlane(float a, float b, float c, float d) {
@@ -305,6 +371,11 @@ struct GeomPlane {
     void Set(float a, float b, float c, float d);
     GeomPlane& operator=(const GeomPlane& plane);
 };
+
+// How far the point p is in front of the plane.
+inline float PlaneDistance(const GeomPlane& plane, const COORD4& p) {
+    return plane.a * p.x + plane.b * p.y + plane.c * p.z + plane.d * p.w;
+}
 
 // The plane with normal n through the point p.
 inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
@@ -316,6 +387,55 @@ inline GeomVec3 v3mult(const GeomPlane& plane, const MATRIX3& m) {
     return GeomVec3(m.m33[0][0] * plane.a + m.m33[1][0] * plane.b + m.m33[2][0] * plane.c,
                     m.m33[0][1] * plane.a + m.m33[1][1] * plane.b + m.m33[2][1] * plane.c,
                     m.m33[0][2] * plane.a + m.m33[1][2] * plane.b + m.m33[2][2] * plane.c);
+}
+
+// The plane's normal turned by m, the normal a row vector.
+inline GeomVec3 v3mult(const COORD3& v, const MATRIX4& m) {
+    return GeomVec3(m.m44[0][0] * v.x + m.m44[1][0] * v.y + m.m44[2][0] * v.z,
+                    m.m44[0][1] * v.x + m.m44[1][1] * v.y + m.m44[2][1] * v.z,
+                    m.m44[0][2] * v.x + m.m44[1][2] * v.y + m.m44[2][2] * v.z);
+}
+
+// v turned by m's axes, v a row vector; v keeps its w.
+inline GeomVec4 v4rotate(const COORD4& v, const MATRIX4& m) {
+    return GeomVec4(m.m44[0][0] * v.x + m.m44[1][0] * v.y + m.m44[2][0] * v.z,
+                    m.m44[0][1] * v.x + m.m44[1][1] * v.y + m.m44[2][1] * v.z,
+                    m.m44[0][2] * v.x + m.m44[1][2] * v.y + m.m44[2][2] * v.z, v.w);
+}
+
+// The plane moved by m, a rotation and a translation.
+inline GeomPlane TransformPlane(const GeomPlane& plane, const MATRIX4& m) {
+    GeomPlane r;
+    v3copy(&r.Normal(), v3mult(plane.Normal(), m));
+    r.d = plane.D() - v3dot(v4xyz(m4row(m, 3)), r.Normal());
+    return r;
+}
+
+// A matrix that an operation returns, as GeomVec4 is for a vector.
+struct GeomMatrix {
+    MATRIX4 mMatrix;
+    // Defined out of line (0x8035F4E8).
+    GeomMatrix();
+    operator const MATRIX4&() const { return mMatrix; }
+};
+
+inline MATRIX4& m4copy(MATRIX4* r, const MATRIX4& m) {
+    *r = m;
+    return *r;
+}
+
+// a * b.
+inline GeomMatrix m4mult(const MATRIX4& a, const MATRIX4& b) {
+    GeomMatrix r;
+    for (int i = 0; i < 4; i++) {
+        const COORD4& v = m4row(a, i);
+        COORD4& row = m4row(r.mMatrix, i);
+        row.x = v.x * b.m44[0][0] + v.y * b.m44[1][0] + v.z * b.m44[2][0] + v.w * b.m44[3][0];
+        row.y = v.x * b.m44[0][1] + v.y * b.m44[1][1] + v.z * b.m44[2][1] + v.w * b.m44[3][1];
+        row.z = v.x * b.m44[0][2] + v.y * b.m44[1][2] + v.z * b.m44[2][2] + v.w * b.m44[3][2];
+        row.w = v.x * b.m44[0][3] + v.y * b.m44[1][3] + v.z * b.m44[2][3] + v.w * b.m44[3][3];
+    }
+    return r;
 }
 
 // Sets r's sixteen elements, row by row.
@@ -353,8 +473,8 @@ inline void m4invertrigid(MATRIX4* r, const MATRIX4& m) {
 
 // Sets *r to the box around box moved by m.
 inline void TransformBox(GeomBox* r, const GeomBox& box, const MATRIX4& m) {
-    v4copy(&r->mMax, *(const COORD4*)m.m44[3]);
-    v4copy(&r->mMin, r->mMax);
+    v4copy(&r->Max(), m4row(m, 3));
+    v4copy(&r->Min(), r->Max());
     const float* boxMin = &box.mMin.x;
     const float* boxMax = &box.mMax.x;
     float* rMin = &r->mMin.x;
@@ -491,10 +611,11 @@ public:
 class GeomIntersectionRecord : public GeomIntersection {
 public:
     GeomPlane mPlane;   // 0x78 zero when built
-    float mUnk88;       // 0x88 GEOM_UNSET when handed out
+    float mDepth;       // 0x88 GEOM_UNSET when handed out
     char mPad8C[4];     // unknown: 0x8C..0x8F
 
     GeomPlane& Plane() { return mPlane; }
+    float& Depth() { return mDepth; }
 
     GeomIntersectionRecord() : GeomIntersection(1, 0) {
         Plane().a = Plane().b = Plane().c = Plane().d = 0.0f;
