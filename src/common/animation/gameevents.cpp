@@ -69,14 +69,15 @@ void cCaughtEvent::Set(cPlayer* player, int unk10, int kind, int unk14)
     mUnk14 = unk14;
 }
 
-// How a runner was put out: who threw, who tagged, at which base and how far from it.
+// How a runner was put out: the roster indexes of the player and of up to two fielders, the base, and
+// how far from the nearest base the runner was.
 void cRunnerOutEvent::Set(int kind, unsigned char runner, int base, unsigned char thrower,
-                          unsigned char fielder, float baseDistance)
+                          unsigned char fielder, float baseDistanceSquared)
 {
     mRunnerIndex = runner;
     mThrowerIndex = thrower;
     mFielderIndex = fielder;
     mKind = kind;
-    mBaseDistance = baseDistance;
+    mBaseDistanceSquared = baseDistanceSquared;
     mBase = base;
 }

@@ -221,11 +221,12 @@ public:
     cRunnerOutEvent() : cGameEvent(UMPIREEVENT_RUNNEROUT) {}
 
     void Set(int kind, unsigned char runner, int base, unsigned char thrower, unsigned char fielder,
-             float baseDistance);
+             float baseDistanceSquared);
 
     int mKind;                      // 0x08 a RunnerOutKind
     int mBase;                      // 0x0C the base it was made at, 3 for home, or -1
-    float mBaseDistance;            // 0x10 how far from the nearest base the runner was, in inches
+    float mBaseDistanceSquared;     // 0x10 how far from the nearest base the runner was, in inches,
+                                    //      squared
     unsigned char mRunnerIndex;     // 0x14 roster index of the player who is out
     unsigned char mThrowerIndex;    // 0x15 roster index of a fielder, or 0xFF
     unsigned char mFielderIndex;    // 0x16 roster index of another, or 0xFF
@@ -393,7 +394,7 @@ public:
     int mBase; // 0x8 the base being stolen
 };
 
-// The defense has a chance to put two runners out. In progress: what the last member measures is not
+// The defense has a chance to put two runners out. In progress: the use of the last member is not
 // known.
 class cDoublePlayPossibleEvent : public cGameEvent {
 public:
@@ -404,7 +405,7 @@ public:
 
     cPlayer* mFirstRunner;  // 0x08
     cPlayer* mSecondRunner; // 0x0C
-    float mUnk10;           // 0x10 the order of the plays goes by it
+    float mUnk10;           // 0x10 a number kept with the pair of runners
 };
 
 // A fielder has begun to chase a runner.
