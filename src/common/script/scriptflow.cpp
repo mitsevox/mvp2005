@@ -15,7 +15,7 @@ extern "C" int fn_801A4F40(cScene* scene);
 void SubmitScriptAction(cPlayer* player, cPlayerAction* action)
 {
     cPlayerAction* active = player->mActions;
-    if (active && CountLinkedActions(active) == 1 && fn_8027D670(active, player, 0))
+    if (active && CountLinkedActions(active) == 1 && active->IsFinished(player, 0))
         player->SetActions(0, 0);
 
     player->AppendActions(action, 1);
@@ -431,7 +431,7 @@ int cWaitForAnimation::Update(cScriptCommandContext* context, int track, float, 
     cPlayer* player = context->GetTrackPlayer(track);
     if (player) {
         cPlayerAction* action = player->mActions;
-        if (action && (CountLinkedActions(action) != 1 || !fn_8027D670(action, player, 0)))
+        if (action && (CountLinkedActions(action) != 1 || !action->IsFinished(player, 0)))
             return 0;
     }
     return 1;

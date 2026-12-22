@@ -20,7 +20,9 @@ class	Unk80357A80	src/gamelib/gamelibhooks.h
 class	Unk8065D448	src/gc/exception/main.cpp
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h
+class	cActionGoal12	src/common/animation/movementgoal.h
 class	cActionGoal13	src/common/animation/movementgoal.h
+class	cActionGoal15	src/common/animation/movementgoal.h
 class	cActionGoal16	src/common/animation/movementgoal.h
 class	cActionGoal17	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
@@ -64,6 +66,7 @@ declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	Unk8065D448::Slot3	src/gc/exception/main.cpp
 declared	cActionGoal0::SetUnk48	src/common/animation/movementgoal.h
+declared	cActionGoal13::GetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal16::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal17::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
@@ -283,6 +286,7 @@ declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
+declared	cMovementRequest::RaiseUnk0C	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk40	src/common/animation/movementgoal.h
@@ -814,6 +818,7 @@ symbol	ChooserSlot14__14cCircleChooserP7cChoiceP14cChooseContext	0x8027261C
 symbol	ChooserSlot13__14cLinearChooserP7cChoiceP14cChooseContext	0x80273330
 symbol	ChooserSlot14__14cLinearChooserP7cChoiceP14cChooseContext	0x8027338C
 symbol	Unk802771A0__Fi	0x802771A0
+symbol	GetUnk38Fraction__16cMovementRequest	0x8027A928
 symbol	Unk8027DE3C__10cCatchGoalRC6COORD3T1	0x8027DE3C
 symbol	Unk8027DE88__10cCatchGoalRC6COORD3T1	0x8027DE88
 symbol	Unk8027DF1C__10cCatchGoali	0x8027DF1C
