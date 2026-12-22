@@ -100,6 +100,7 @@ public:
 
 private:
     friend int ChooseStandPose(cPlayer* fielder, const COORD3&);
+    friend class cDefStrategyMgr;
 
     cFielderAIPrivate* mPrivate;  // 0x04 owned fielding state
 };

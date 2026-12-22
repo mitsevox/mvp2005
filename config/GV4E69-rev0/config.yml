@@ -135,6 +135,14 @@ add_relocations:
 - source: .text:0x8002F57C
   type: ha
   target: lbl_805A6640
+# SetStarterRelief loads the high half of gStarterRelief in three branches that share one store; dtk
+# follows only the third.
+- source: .text:0x801B2584
+  type: ha
+  target: gStarterRelief
+- source: .text:0x801B2590
+  type: ha
+  target: gStarterRelief
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as
