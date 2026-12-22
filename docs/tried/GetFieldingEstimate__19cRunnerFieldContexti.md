@@ -8,3 +8,5 @@ The query returns the default when the fielding check is disabled. On a cache mi
 | Local float minimum and explicit comparison | 90.795456% objdiff, 41 of 44 normalized instructions. The stack frame and the clamp agree. Scheduling around indexed stores differs. |
 
 The explicit comparison stays in the NonMatching runner unit.
+
+Exact (100% objdiff) with an inline `Max(0.0f, estimate)`.

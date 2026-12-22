@@ -234,6 +234,13 @@ class cStolenBaseEvent : public cGameEvent {
 public:
     cStolenBaseEvent() : cGameEvent(PLAYEREVENT_STOLENBASE) {}
 
+    // Fills in the base, and who was catching and who ran.
+    void Set(int base, int catcherIndex, int runnerIndex) {
+        mBase = base;
+        mCatcherIndex = catcherIndex;
+        mRunnerIndex = runnerIndex;
+    }
+
     int mBase;         // 0x08 the base he took, 3 for home
     int mCatcherIndex; // 0x0C roster index of the catcher
     int mRunnerIndex;  // 0x10 and of the runner

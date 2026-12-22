@@ -133,8 +133,10 @@ two orders can be told apart and whose functions are all written, the original h
 | --- | ---: | ---: | --- | --- |
 | device.cpp | 9/9 | 9/9 | differs | same |
 | device_cmn.cpp | 16/16 | 16/16 | differs | same |
+| model.cpp | 20/20 | 20/20 | differs | same |
 | rendercontext_cmn.cpp | 6/6 | 6/6 | differs | same |
 | rendermethod.cpp | 6/6 | 6/6 | differs | same |
+| tar.cpp | 30/30 | 30/30 | differs | same |
 | tevstage.cpp | 13/15 | 15/15 | differs | same |
 | texturerc.cpp | 13/13 | 13/13 | differs | same |
 | texturerc_cmn.cpp | 4/4 | 4/4 | differs | same |
@@ -148,12 +150,10 @@ functions both objects have):
 | --- | ---: | ---: | --- | --- |
 | dlopen.cpp | 18/21 | 20/21 | differs | same |
 | fonteagl.cpp | 7/9 | 7/9 | differs | same |
-| model.cpp | 19/20 | 19/20 | differs | differs |
-| profiler_cmn.cpp | 8/13 | 10/13 | differs | differs |
-| rendercontext.cpp | 50/61 | 52/61 | differs | differs |
+| profiler_cmn.cpp | 11/13 | 13/13 | differs | differs |
+| rendercontext.cpp | 53/61 | 60/61 | differs | same |
 | singledraw.cpp | 14/31 | 25/31 | differs | differs |
-| state.cpp | 28/32 | 28/32 | differs | differs |
-| tar.cpp | 28/30 | 28/30 | differs | same |
+| state.cpp | 31/32 | 31/32 | differs | differs |
 | transform.cpp | 24/31 | 30/31 | differs | same |
 | Unk803BD944.cpp (EAGLAnim) | 148/234 | 118/234 | differs | differs |
 
@@ -191,14 +191,14 @@ instruction in EAGL's placed code (0x803D7B40..0x803EB000) uses r13: PrintMessag
 library's `_impure_ptr` through it at 0x803E73D8, while the same function reads its own globals
 with `lis`. The declaration carries the small-data attribute (`include/libc/stdio.h`).
 
-**EAGL's data (2026-12-21):** the statics that a constructor fills in sit in `.data` in device,
+**EAGL's data (2026-12-21):** the statics that a constructor fills in sit in `.data` in device, tar,
 tevstage, texturerc and viewport, among the initialized ones. GCC 2.95 puts such a static in `.bss`
 unless its declaration names a section, so those class declarations carry
 `__attribute__((section(".data")))` (`EAGL_DATA`, `src/eagl/base.h`). viewport's
 `DEFAULT_BASE_VERBOSITY`, a `const int`, is in `.data` too, which the attribute also gives. The
 `_cmn` files' verbosity controls are in `.bss`, so their declarations have no attribute. No option
-does this for a whole file: none of the 358 option names from cc1plus's strings that it accepts
-puts a constructed static in `.data`, and ProDG 3.5, 3.7 and 3.8.1 use `.bss` too.
+does this for a whole file: none of the 358 option names from cc1plus's strings that it accepts puts
+a constructed static in `.data`, and ProDG 3.5, 3.7 and 3.8.1 use `.bss` too.
 
 The strings of functions ngcld dropped stay in `.rodata`. They name functions the DOL no longer
 has: device_cmn, rendermethod, rendercontext and spheremapmanager hold the text of deprecated

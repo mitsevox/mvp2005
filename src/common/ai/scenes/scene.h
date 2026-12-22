@@ -57,6 +57,7 @@ class cGameEvent;
 class cPickoffThrowEvent;
 class cRunnerAI;
 class cFielderAI;
+class cSceneUnk724;
 class cFielderGameCannon;
 class cThrowTargets;
 
@@ -392,7 +393,8 @@ public:
     cThrowTargets* mThrowTargets; // 0x718 the throwing practice's targets, built in mode 9 only
     cFielderGameCannon* mGameCannon; // 0x71C the throwing practice's cannon, built in mode 9 only
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
-    char mPad724[0x14];          // 0x724 layout unknown
+    cSceneUnk724* mUnk724;       // 0x724 keeps three views that each follow a runner
+    char mPad728[0x10];          // 0x728 layout unknown
     cSceneParticles* mParticles; // 0x738 starts the ballpark's particle effects
     char mPad73C[8];             // 0x73C layout unknown
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
