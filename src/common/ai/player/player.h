@@ -7,6 +7,7 @@
 
 #include <string.h>
 #include "common/animation/animactor.h"
+#include "common/animation/animtimecache.h"
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/clamp.h"
@@ -1076,6 +1077,9 @@ public:
 
     bool HasScored() { return mInt44 == 1; }
     bool IsOut() { return mInt44 == 2; }
+    bool GetFlag04_2() { return mFlag04_2; }
+    int GetTargetBase() { return mTargetBase; }
+    int GetInt40() { return mInt40; }
     void SetFlag04_1(int value) { mFlag04_1 = value; }
     void SetFlag04_3(int value) { mFlag04_3 = value; }
 
@@ -1119,15 +1123,11 @@ class cCatchGoal;
 class cMoveGoal;
 class cUserPickupBallGoal;
 
-// Initializes the pooled action's common movement and selected goal.
-extern "C" void fn_8027C728(cPlayerAction* action);
-// The goal an action's kind selects.
-extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
-
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).
 // The players share one pool of them. In progress: the links and action header are known.
 class cPlayerActionLink {
 public:
+    cPlayerActionLink() : mNext(0), mPrev(0) {}
     virtual ~cPlayerActionLink() {}
 
     class cPlayerAction* mNext;     // 0x00
@@ -1139,10 +1139,26 @@ public:
     cPlayerAction();
     virtual ~cPlayerAction();
 
+    // The goal the action's kind selects.
+    cMovementRequest* GetGoal();
+    // Prepares the goal the action's kind selects.
+    void Reset();
+    // Works at the goal for one step; 2 when there is nothing left to do.
+    int Update();
+    void SelectMovement(cChooseTarget* target, int event, float time, COORD3* points,
+                        int* selection, int pointCount);
+    int HasSameGoal(cPlayerAction* other, cPlayer* player, cChooseTarget* target);
+    void Predict(int event, cChooseTarget* target, float time, COORD3* points, int* selection,
+                 int pointCount);
+    int PredictEvent(float* time, COORD3* hips, COORD3* position, float* heading);
+    int PredictEvent(int event, float* time, COORD3* hips, COORD3* position, float* heading);
+    int IsSliding(int* mode);
+    int IsFinished(cPlayer* player, int);
+
     // Prepare the action for a kind of goal and return the goal.
     void Start(int kind) {
         mKind = kind;
-        fn_8027C728(this);
+        Reset();
     }
     cActionGoal0* StartSwing() { Start(0); return (cActionGoal0*)mPayload; }
     cActionGoalUnk2* StartStand() { Start(2); return (cActionGoalUnk2*)mPayload; }
@@ -1152,23 +1168,28 @@ public:
     cCatchGoal* StartCatch() { Start(6); return (cCatchGoal*)mPayload; }
     cActionGoal9* StartGoal9() { Start(9); return (cActionGoal9*)mPayload; }
     cMoveGoal* StartMove() { Start(10); return (cMoveGoal*)mPayload; }
-    cActionGoalUnk2* StartGoal11() { Start(11); return (cActionGoalUnk2*)mPayload; }
+    cActionGoal11* StartGoal11() { Start(11); return (cActionGoal11*)mPayload; }
     cActionGoal13* StartPlayerMove() { Start(13); return (cActionGoal13*)mPayload; }
     cUserPickupBallGoal* StartPickup() { Start(14); return (cUserPickupBallGoal*)mPayload; }
     cActionGoal16* StartGoal16() { Start(16); return (cActionGoal16*)mPayload; }
     cActionGoal17* StartStep() { Start(17); return (cActionGoal17*)mPayload; }
 
+    // The goal when it is of this kind, else 0.
+    cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
+    cActionGoal12* GetGoal12() { return mKind == 12 ? (cActionGoal12*)mPayload : 0; }
+    cActionGoal13* GetPlayerMove() { return mKind == 13 ? (cActionGoal13*)mPayload : 0; }
+
     // Set the shared values on the action's goal and on the movement request paired with it.
     void SetUnk34(int value) {
-        fn_8027C67C(this)->SetUnk34(value);
+        GetGoal()->SetUnk34(value);
         mMovement.SetUnk34(value);
     }
     void SetUnk38(int value) {
-        fn_8027C67C(this)->SetUnk38(value);
+        GetGoal()->SetUnk38(value);
         mMovement.SetUnk38(value);
     }
     void SetUnk40(int value) {
-        fn_8027C67C(this)->SetUnk40(value);
+        GetGoal()->SetUnk40(value);
         mMovement.SetUnk40(value);
     }
 
@@ -1177,10 +1198,7 @@ public:
     int mSkip;              // 0x14 actions with value 1 do not count as the first action
     char mPayload[0xEC];    // 0x18 the goal; its class depends on the action kind
     cGoalMovement mMovement; // 0x104 the movement request the goal drives
-    char mPad294[0xA8];     // 0x294 layout unknown
-
-    // The movement goal of a kind-10 action; 0 for any other kind.
-    cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
+    cAnimationTimeCache mTimeCache; // 0x294
 };
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
@@ -1390,6 +1408,14 @@ public:
             mValues[key][0].f = v;
         mValues[key][mInt190].f = v;
     }
+
+    // Uses the set kept for planning until Restore, so that a plan leaves the live values alone.
+    void UsePlan() {
+        mInt194 = mInt190;
+        mInt190 = 0;
+    }
+    void Restore() { mInt190 = mInt194; }
+
     // Key's value in use (mInt190 picks one of the two).
     float Get(int key) { return mValues[key][mInt190].f; }
     // The same, for a key that holds an int.
@@ -1397,7 +1423,7 @@ public:
 
     cPlayerValue734 mValues[kNumPlayerValues734][2];    // 0x000 two per key; cleared when built
     int mInt190;            // 0x190 which value of each pair is in use: 1 when built
-    int mInt194;            // 0x194 unknown use
+    int mInt194;            // 0x194 mInt190 as it was before UsePlan
 };
 
 // Seven values at +0x0C of each +0xA0C record, cleared when built. In progress: their use is
@@ -1481,6 +1507,10 @@ public:
     float mFloat9C;         // 0x9C unknown use: 0 after Reset
     cPlayer* mPlayer;       // 0xA0 the player it belongs to
 };
+
+// Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
+// Read across the game code; declared here until its owner is known.
+extern int gFrameStep;
 
 // What a fielder has to react to, worked out from the ball as it leaves the bat.
 struct cBallReaction {
@@ -1643,6 +1673,9 @@ public:
     float GetAlternateRunSpeed();
     float Unk80249070();
     float GetScaledRunSpeed(float scale);
+    // How fast the player is moving over the ground now, in inches a second.
+    float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
+    COORD3 GetPos93C() const { return mPos93C; }
     int Unk8023EB80(int index);
     void Unk802456C8(float delay, int active, cCatchGoal* goal);
     void Unk80249724();

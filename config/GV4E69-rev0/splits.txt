@@ -816,6 +816,7 @@ eagl/rendermethod.cpp:
 	.ctordtor   start:0x805A2CE0 end:0x805A2CE4 align:4
 	.rodata     start:0x8060B888 end:0x8060BCB0
 	.data       start:0x806279C0 end:0x80627A78
+	.bss        start:0x806AA938 end:0x806AA940
 
 eagl/state.cpp:
 	.text       start:0x803DA4EC end:0x803DBFF4
@@ -864,7 +865,7 @@ eagl/profiler_cmn.cpp:
 eagl/fonteagl.cpp:
 	.text       start:0x803E3280 end:0x803E3C08
 
-eagl/Unk803E3C08.cpp:
+eagl/pcode.cpp:
 	.text       start:0x803E3C08 end:0x803E4164
 
 eagl/irradiance.cpp:
@@ -873,7 +874,7 @@ eagl/irradiance.cpp:
 eagl/singledraw.cpp:
 	.text       start:0x803E4964 end:0x803E6FB8
 
-eagl/Unk803E6FB8.cpp:
+eagl/base.cpp:
 	.text       start:0x803E6FB8 end:0x803E7008
 	.data       start:0x8062C668 end:0x8062C670
 
@@ -886,6 +887,7 @@ eagl/printmessage.cpp:
 
 eagl/cmnstateprop.cpp:
 	.text       start:0x803E7400 end:0x803E7E88
+	.rodata     start:0x8060CC24 end:0x8060D134
 
 eagl/dlopen.cpp:
 	.text       start:0x803E7E88 end:0x803E9C20
@@ -896,7 +898,7 @@ eagl/sympool.cpp:
 eagl/bitfield.cpp:
 	.text       start:0x803EA2C4 end:0x803EA338
 
-eagl/Unk803EA338.cpp:
+eagl/SingleDrawTexture.cpp:
 	.text       start:0x803EA338 end:0x803EAF50
 
 eagl/symbolinit.cpp:
@@ -906,7 +908,7 @@ eagl/symbolinit.cpp:
 eagl/gcbuffer.cpp:
 	.text       start:0x803EAFE4 end:0x803EB000
 
-eagl/Unk803EB000.cpp:
+eagl/SkinGenerateMatrices.cpp:
 	.text       start:0x803EB000 end:0x803EB2AC
 
 realgraph/realfont/fontchar.cpp:

@@ -91,14 +91,14 @@ int TARExtension::InitFromShape(const SHAPE* shape) {
 // Applies the render context's sampler overrides to this archive's GX texture.
 void TARExtension::SetTextureLODStates() {
     GXTexFilter minFilter = GX_LINEAR;
-    RenderContext* context = Device::GetCurrentDevice()->GetCurrentRenderContext();
+    RenderContext* context = Device::Get()->GetCurrentRenderContext();
     int maxLod = mMipmapLevels - 1;
     if (maxLod != 0) {
         minFilter = GX_LIN_MIP_NEAR;
     }
 
     MipMapModeOverride mipOverride;
-    context->EXTENSION_OBJ.GetOverrideMipMapMode(mipOverride);
+    context->EXTENSION_OBJ.GetMipMapModeOverride(mipOverride);
     MIPMAPMode mipMode;
     if (mipOverride != MMMO_NOOVERRIDE)
         mipMode = (MIPMAPMode)mipOverride;
@@ -122,8 +122,8 @@ void TARExtension::SetTextureLODStates() {
 
     FilterModeOverride filterOverride;
     float biasOverride;
-    context->EXTENSION_OBJ.GetOverrideFilterMode(filterOverride);
-    context->EXTENSION_OBJ.GetOverrideMipmapLODBias(biasOverride);
+    context->EXTENSION_OBJ.GetFilterModeOverride(filterOverride);
+    context->EXTENSION_OBJ.GetMipmapLODBiasOverride(biasOverride);
     int filter = mFilterMode;
     float lodBias = mLODBias;
     switch (filterOverride) {
@@ -143,7 +143,7 @@ void TARExtension::SetTextureLODStates() {
 
     AnisotropyOverride anisoOverride;
     GXAnisotropy maxAniso = GX_ANISO_4;
-    context->EXTENSION_OBJ.GetOverrideMaxAniso(anisoOverride);
+    context->EXTENSION_OBJ.GetMaxAnisotropyOverride(anisoOverride);
     switch (anisoOverride) {
     case AO_ANISO_1:
         maxAniso = GX_ANISO_1;
@@ -216,7 +216,7 @@ void TAR::Use() {
 }
 
 // The source shape associated with this archive.
-const SHAPE* TAR::GetShape() {
+const SHAPE* TAR::GetShape() const {
     return EXTENSION_OBJ.mpShape;
 }
 
@@ -276,7 +276,7 @@ void TARExtension::Use(GXTexMapID map, unsigned int tlut) {
 }
 
 // Sets whether GX clamps the texture's mipmap LOD bias.
-void TARExtension::SetLODBiasClamp(unsigned char enabled) {
+void TARExtension::SetLODBiasClamp(bool enabled) {
     mLODBiasClamp = enabled;
 }
 
@@ -314,7 +314,7 @@ bool TAR::SetMIPMAPMode(MIPMAPMode mode) {
 }
 
 // Replaces the palette associated with the archive.
-bool TAR::SetClut(const SHAPE* shape) {
+bool TAR::SwapClut(const SHAPE* shape) {
     return EXTENSION_OBJ.SetClut(shape);
 }
 
@@ -354,7 +354,7 @@ bool TARExtension::SetClut(const SHAPE* shape) {
 }
 
 // Enables the number of texture coordinate generators used by the pass.
-void TARExtension::SetNumTexGens(unsigned int count) {
+void TARExtension::SetNumTexGens(int count) {
     gNumTexGens = count;
     GXSetNumTexGens(count);
 }
