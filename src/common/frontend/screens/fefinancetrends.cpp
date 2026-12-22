@@ -11,8 +11,8 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
-#include "unk/audio.h"
-#include "unk/calendar.h"
+#include "common/audio/audio.h"
+#include "common/calendar.h"
 
 // No values yet.
 cFEFinanceTrends::cFEFinanceTrends(const char* name, bool visible, bool enabled, int x, int y,

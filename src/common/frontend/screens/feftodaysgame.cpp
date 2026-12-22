@@ -8,7 +8,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/screens/feftopbar.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFEFTodaysGame::cFEFTodaysGame(const char* name, bool visible, bool enabled, int x, int y,

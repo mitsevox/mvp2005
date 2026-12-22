@@ -16,8 +16,8 @@
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/frontend/ingame/feshowdownscore.h"
 #include "gc/exception/gameloop.h"
-#include "unk/debugpages.h"
-#include "unk/debugtext.h"
+#include "common/debug/debugpages.h"
+#include "common/render/debugtext.h"
 #include <stdio.h>
 #include <string.h>
 

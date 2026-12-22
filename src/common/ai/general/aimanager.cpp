@@ -30,8 +30,8 @@
 #include "common/script/scriptcommandcontext.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
-#include "unk/animclientregistry.h"
-#include "unk/debugpages.h"
+#include "common/animation/animclientregistry.h"
+#include "common/debug/debugpages.h"
 #include <stdlib.h>
 
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);

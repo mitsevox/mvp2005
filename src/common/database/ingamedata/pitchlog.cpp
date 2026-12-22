@@ -6,7 +6,7 @@
 #include "common/animation/chooser.h"
 #include "common/database/ingamedata/backend.h"
 #include "gc/exception/gameloop.h"
-#include "unk/debugtext.h"
+#include "common/render/debugtext.h"
 
 #include <cmath>
 #include <string.h>

@@ -4,7 +4,7 @@
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/framerategraph.h"
 #include "gc/exception/gameloop.h"
-#include "unk/native_render_api.h"
+#include "common/render/native_render_api.h"
 
 extern int gReplayActive;
 extern cFrameRateGraph* gFrameRateGraph;

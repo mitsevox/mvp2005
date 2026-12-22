@@ -3,7 +3,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/fenavbar.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Where on the screen the film behind the credits is.
 extern float lbl_806221E8;

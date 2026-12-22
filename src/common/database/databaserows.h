@@ -16,7 +16,7 @@ struct DatabaseStoredRow;
 struct DatabaseStoredRows;
 struct DatabaseStoredSectionText;
 
-// What the constructors of the saved rows do (unk/unk_8052A208.cpp).
+// What the constructors of the saved rows do (common/tourneylogic/tourneylogic_all.cpp).
 extern "C" {
 void ClearDatabaseLabelRow(DatabaseLabelRow* row);
 void ClearDatabaseLabelRows(DatabaseLabelRows* rows);

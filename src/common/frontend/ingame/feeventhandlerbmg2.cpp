@@ -15,9 +15,9 @@
 #include "common/frontend/ingame/overlaymanager.h"
 #include "common/frontend/screens/feingamebmg.h"
 #include "gc/exception/gameloop.h"
-#include "unk/scenerender.h"
-#include "unk/soundbank.h"
-#include "unk/stadiumanims.h"
+#include "common/render/scenerender.h"
+#include "common/audio/soundbank.h"
+#include "common/render/stadiumanims.h"
 
 #include "realcore/realstd/ustr.h"
 

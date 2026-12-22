@@ -5,7 +5,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFELineupDefense::cFELineupDefense(const char* name, bool visible, bool enabled, int x, int y,

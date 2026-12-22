@@ -12,7 +12,7 @@
 #include "common/ai/scenes/scene.h"
 #include "eagl/transform.h"
 #include "gamelib/animlib/animgraph.h"
-#include "unk/debugtext.h"
+#include "common/render/debugtext.h"
 
 extern "C" {
 extern const COORD3 gUnitY;

@@ -11,7 +11,7 @@
 #include "common/frontend/festamps.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 unsigned int HashTableKey(const char* name);
 

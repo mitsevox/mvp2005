@@ -6,7 +6,7 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/fetext.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Starts without the parts of the layout, on the first player.
 cFEPlayersPanel::cFEPlayersPanel(const char* name, bool visible, bool enabled, int x, int y,

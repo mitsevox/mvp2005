@@ -5,7 +5,7 @@
 
 #include "common/ai/general/gameevent.h"
 #include "common/ai/player/player.h"
-#include "unk/actorrenderclient.h"
+#include "common/render/actorrenderclient.h"
 
 class cTPScene;
 

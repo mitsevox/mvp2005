@@ -24,10 +24,10 @@
 #include "common/frontend/festatemachine.h"
 #include "common/frontend/feutil.h"
 #include "gc/exception/gameloop.h"
-#include "unk/audio.h"
-#include "unk/debugmenu.h"
-#include "unk/native_render_api.h"
-#include "unk/native_render_model.h"
+#include "common/audio/audio.h"
+#include "common/debug/debugmenu.h"
+#include "common/render/native_render_api.h"
+#include "common/render/native_render_model.h"
 
 #include <string.h>
 

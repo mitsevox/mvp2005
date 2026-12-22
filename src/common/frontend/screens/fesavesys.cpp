@@ -12,9 +12,9 @@
 #include "common/frontend/screens/fesmartoptions.h"
 #include "common/frontend/screens/fetkeyboard.h"
 #include "common/database/databaselocale.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 #include "unk/unk_8016FF40.h"
-#include "unk/volumes.h"
+#include "common/audio/volumes.h"
 
 // Takes over what is to be done and starts the driver.
 cFESaveSys::cFESaveSys(const char* name, bool visible, bool enabled, int x, int y, int width,

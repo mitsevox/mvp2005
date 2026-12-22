@@ -4,7 +4,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/feshape.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Fills the panel with a player's skills at bat or on the mound.
 extern "C" void fn_80122D40(cFEGroup* panel, unsigned int player, int nameForm, int unk6, int unk7,

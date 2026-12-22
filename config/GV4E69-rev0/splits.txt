@@ -44,7 +44,7 @@ unk/unk_8000E618.cpp:
 	.rodata     start:0x805A40D0 end:0x805A4360
 	.bss        start:0x80686C30 end:0x80686CCC
 
-unk/unk_8000F598.cpp:
+common/audio/audio_all.cpp:
 	.text       start:0x8000F598 end:0x8006902C
 	.rodata     start:0x805A4360 end:0x805B1DE8
 	.bss        start:0x80686CCC end:0x80687640
@@ -151,7 +151,7 @@ unk/unk_802F3ABC.cpp:
 	.rodata     start:0x805E5940 end:0x805E7850
 	.bss        start:0x8068DFB4 end:0x8068E1C0
 
-unk/unk_80303AC4.cpp:
+common/render/render_all.cpp:
 	.text       start:0x80303AC4 end:0x80323B3C
 	.rodata     start:0x805E7850 end:0x805EA980
 	.bss        start:0x8068E1C0 end:0x806914A0
@@ -166,7 +166,7 @@ unk/unk_803249D4.cpp:
 	.rodata     start:0x805EACB8 end:0x805EBAC0
 	.bss        start:0x80691550 end:0x80691614
 
-unk/unk_80328234.cpp:
+common/debug/debug_all.cpp:
 	.text       start:0x80328234 end:0x803414A4
 	.rodata     start:0x805EBAC0 end:0x805F3568
 	.bss        start:0x80691614 end:0x80691DFC
@@ -2308,8 +2308,8 @@ dolphin/vmbase/VMBase.c:
 	.text       start:0x8043F058 end:0x8043FDB8
 	.sbss       start:0x806EF970 end:0x806EF98C
 
-unk/unk_8043FDB8.cpp:
+common/frontend/screens/screens_all.cpp:
 	.text       start:0x8043FDB8 end:0x8052A208
 
-unk/unk_8052A208.cpp:
+common/tourneylogic/tourneylogic_all.cpp:
 	.text       start:0x8052A208 end:0x805A2BB0

@@ -5,7 +5,7 @@
 #include "common/frontend/fescreen.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 extern "C" int fn_802D7EE4(int slot);
 

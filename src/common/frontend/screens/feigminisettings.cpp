@@ -11,8 +11,8 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
 #include "gc/exception/gameloop.h"
-#include "unk/audio.h"
-#include "unk/volumes.h"
+#include "common/audio/audio.h"
+#include "common/audio/volumes.h"
 
 int CheckControllerAvailable(int slot, int checkMode);
 extern "C" int fn_802D7D64(int pad);

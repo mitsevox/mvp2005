@@ -17,8 +17,8 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/fepausemenu.h"
 #include "gc/exception/gameloop.h"
-#include "unk/audio.h"
-#include "unk/soundbank.h"
+#include "common/audio/audio.h"
+#include "common/audio/soundbank.h"
 
 #include <stdio.h>
 #include <string.h>

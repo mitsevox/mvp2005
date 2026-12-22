@@ -1,6 +1,6 @@
 # GetOrInsertRow__23DatabaseIndexedRowStoreUi
 
-GV4E69-rev0, 0x8053C40C, pinned ProDG profile for `unk_8052A208.cpp`.
+GV4E69-rev0, 0x8053C40C, pinned ProDG profile for `tourneylogic_all.cpp`.
 
 | Form | Full objdiff result |
 | --- | --- |

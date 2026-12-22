@@ -15,7 +15,7 @@
 #include "common/database/databasedescriptorops.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
-#include "unk/stateregistry.h"
+#include "common/stateregistry.h"
 
 class cBackend;
 class cRandomGenerator;

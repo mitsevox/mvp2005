@@ -7,7 +7,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
 #include "gc/exception/gameloop.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 #include <stdio.h>
 

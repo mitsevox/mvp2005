@@ -8,7 +8,7 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/ingame/feeventhandlerpmg.h"
 #include "gc/exception/floatcolor.h"
-#include "unk/soundbank.h"
+#include "common/audio/soundbank.h"
 
 extern "C" {
 void fn_802D7B88(int controller, float strength, int kind, int frames);

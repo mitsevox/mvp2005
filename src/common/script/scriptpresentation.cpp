@@ -5,10 +5,10 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
-#include "unk/animclientregistry.h"
-#include "unk/native_render_api.h"
-#include "unk/particles.h"
-#include "unk/screeneffects.h"
+#include "common/animation/animclientregistry.h"
+#include "common/render/native_render_api.h"
+#include "common/render/particles.h"
+#include "common/render/screeneffects.h"
 
 extern const char* lbl_8061BE14;
 extern "C" void fn_802D5618(cPresentationCamera*);

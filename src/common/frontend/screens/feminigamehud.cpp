@@ -8,8 +8,8 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/screens/feunpluggedctrl.h"
 #include "gc/exception/gameloop.h"
-#include "unk/audio.h"
-#include "unk/soundbank.h"
+#include "common/audio/audio.h"
+#include "common/audio/soundbank.h"
 
 // How long a message stays, in frames.
 #define MESSAGE_FRAMES 120

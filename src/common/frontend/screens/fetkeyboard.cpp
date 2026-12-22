@@ -7,8 +7,8 @@
 #include "common/frontend/fetext.h"
 #include "realcore/realstd/ustr.h"
 #include "realgraph/realfont/font.h"
-#include "unk/audio.h"
-#include "unk/native_render_api.h"
+#include "common/audio/audio.h"
+#include "common/render/native_render_api.h"
 #include "common/database/databaselocale.h"
 #include "common/frontend/feutil.h"
 

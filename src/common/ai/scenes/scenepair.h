@@ -4,7 +4,7 @@
 #define SCENEPAIR_H
 
 #include "common/animation/animactor.h"
-#include "unk/stateregistry.h"
+#include "common/stateregistry.h"
 
 // In progress: what the last two virtual functions are for is unknown.
 class cScenePair : public cAnimClient, public cSceneStateRegistry {

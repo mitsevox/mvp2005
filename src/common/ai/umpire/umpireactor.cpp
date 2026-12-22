@@ -16,8 +16,8 @@
 #include "common/animation/movegoal.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
-#include "unk/animclientregistry.h"
-#include "unk/debugtext.h"
+#include "common/animation/animclientregistry.h"
+#include "common/render/debugtext.h"
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 
