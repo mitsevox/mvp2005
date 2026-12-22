@@ -31,7 +31,7 @@ class cMemHeap;
 class Geom;
 struct GeomFileHeader;
 
-// Where a camera in the stands can flash, from the ballpark's file crowd.dat.
+// Where a camera in the stands can flash, from the ballpark's file render.ifo.
 struct StadiumFlashPlace {
     COORD3 mPosition;
 };
