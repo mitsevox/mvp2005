@@ -5,15 +5,7 @@
 #define FIELDPOINTS_H
 
 #include "realcore/realmath.h"
-
-// A calendar date in the packed form of src/unk/calendar.h, set as the game starts.
-struct SeasonDate {
-    unsigned char mMonth;    // 0x00 1 for January
-    unsigned char mDay;      // 0x01
-    unsigned short mYear;    // 0x02
-
-    SeasonDate(int day, int month, int year) : mMonth(month), mDay(day), mYear(year) {}
-};
+#include "unk/calendar.h"
 
 // First, second and third base, then home plate.
 static const COORD3 kBasePositions[4] = {
@@ -43,10 +35,10 @@ static const COORD3 kThirdToFirst = Normalize(Subtract(kBasePositions[0], kBaseP
 
 // Five dates in 2005. The fourth, July 31, is the real season's trade deadline. What the game uses
 // them for is not known here.
-static const SeasonDate kSeasonDate0(1, 3, 2005);
-static const SeasonDate kSeasonDate1(29, 3, 2005);
-static const SeasonDate kSeasonDate2(15, 5, 2005);
-static const SeasonDate kSeasonDate3(31, 7, 2005);
-static const SeasonDate kSeasonDate4(1, 11, 2005);
+static const PackedCalendarDate kSeasonDate0(1, 3, 2005);
+static const PackedCalendarDate kSeasonDate1(29, 3, 2005);
+static const PackedCalendarDate kSeasonDate2(15, 5, 2005);
+static const PackedCalendarDate kSeasonDate3(31, 7, 2005);
+static const PackedCalendarDate kSeasonDate4(1, 11, 2005);
 
 #endif

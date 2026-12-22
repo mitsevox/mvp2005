@@ -43,6 +43,7 @@
 #include "unk/padinputmanager.h"
 #include "unk/platformruntime.h"
 #include "unk/screeneffects.h"
+#include "unk/unk_80329908.h"
 #include <dolphin/dvd.h>
 #include <dolphin/pad.h>
 #include <stdlib.h>
@@ -112,10 +113,7 @@ void fn_802D7AC4(int port, int player);
 void REAL_addexit(void (*callback)());
 void fn_80322450();
 void fn_803224C8();
-void fn_80329988();
-void fn_80329A50();
-void fn_80329AA8();
-void fn_8032D36C();
+void Unk8032D36C();
 void fn_802BB894(cCollisionResource* collision);
 void EnsureRenderClientPool(int alternate);
 }
@@ -237,9 +235,9 @@ void InitializeSystem(int argc, char** argv)
     DVDInit();
     VIInit();
     PADInit();
-    fn_8033E958("IOP initialized.\n");
+    ReportDebugMessage("IOP initialized.\n");
     InitializePlatformMemory();
-    fn_8033E958("SKU Mem Initialized.\n");
+    ReportDebugMessage("SKU Mem Initialized.\n");
     lbl_80624248 = RefreshHeapFreeSpaceSamples;
     GetArchiveMemoryClass();
 
@@ -254,9 +252,9 @@ void InitializeSystem(int argc, char** argv)
     SetTuningTableCapacities(22000, 500, 500, 1100, 500);
 
     THREAD_init();
-    fn_8033E958("Threads initialized.\n");
+    ReportDebugMessage("Threads initialized.\n");
     TIMER_init(60);
-    fn_8033E958("UPDATEhz = %d\n", 60);
+    ReportDebugMessage("UPDATEhz = %d\n", 60);
     StartResetPolling();
 
     FILESYSOPTS options;
@@ -271,8 +269,8 @@ void InitializeSystem(int argc, char** argv)
     GetResourceMemoryPools();
     CreateMainHeap();
     gDrawFPSCounter = drawFPSCounter;
-    fn_8033E958("Beast memory initialized\n");
-    fn_8033E958("total free mem: %d\n", MEM_totalunused(0));
+    ReportDebugMessage("Beast memory initialized\n");
+    ReportDebugMessage("total free mem: %d\n", MEM_totalunused(0));
     SetMemoryTags(95, 50, 60, 70, 110);
 
     new ((cMemHeap*)0) cRenderManager;
@@ -294,7 +292,7 @@ void InitializeSystem(int argc, char** argv)
     ini->GetInt("override_head_index", 0);
     ini->GetInt("no_wait_for_vsync", 0);
 
-    fn_8033E958("Init cPad object");
+    ReportDebugMessage("Init cPad object");
     lbl_8061B984 = new ((cMemHeap*)0) cControllerSystem;
     int status = 0;
     QueryControllerManagerStatus(&status);
@@ -309,7 +307,7 @@ void InitializeSystem(int argc, char** argv)
     CheckBootProgressiveMode();
     lbl_8061FEDC->ShowBootScreen();
 
-    fn_8033E958("About to instantiate singletons!\n");
+    ReportDebugMessage("About to instantiate singletons!\n");
     gDisplayStadiumMarkers = ini->GetInt("display_stadium_markers", 0);
     gDisplaySwingCalcs = ini->GetInt("display_batting_swing_calcs", 0);
     gDisplaySwingLines = ini->GetInt("display_batting_swing_lines", 0);
@@ -331,12 +329,12 @@ void InitializeSystem(int argc, char** argv)
     RegisterScriptCommands();
     lbl_8068F1F8 = new ((cMemHeap*)0) cLevelOfDetail;
 
-    fn_8033E958("About to setup ini file crap\n");
+    ReportDebugMessage("About to setup ini file crap\n");
     AudioSystem::Get()->Enable();
     ini->GetInt("audio_disable", 0);
     ini->GetInt("audio_enable_evlog", 0);
     ini->GetInt("print_frame_info", 0);
-    fn_8033E958("Init complete!\n");
+    ReportDebugMessage("Init complete!\n");
     AudioSystem::Get()->Start();
     cExceptionHandler::Get();
 }
@@ -390,10 +388,10 @@ void StartUp(int argc, char** argv)
 {
     InitializeSystem(argc, argv);
     REAL_addexit(ShutDown);
-    fn_8033E958("Debug text and line classes");
+    ReportDebugMessage("Debug text and line classes");
     lbl_8068F1FC = new ((cMemHeap*)0) cDebugText;
     lbl_8068F1F4 = new ((cMemHeap*)0) cDebugLines;
-    fn_8033E958("...done.\n");
+    ReportDebugMessage("...done.\n");
     cTunablesList::Get()->LoadDefaultTables();
     lbl_8061FEDC->DrawLoadingProgress(2, 8.2f / 20.5f);
     CreateGameSystems();
@@ -413,11 +411,10 @@ void StartUp(int argc, char** argv)
     fn_802BB894(GetCollisionResource());
     lbl_8061FEDC->GetDefaultView()->SetViewport(lbl_80620150);
     lbl_8061FF64->Initialize();
-    fn_80329988();
-    fn_80329AA8();
+    Unk80329908::Get()->Unk80329AA8();
     cOnDemandManager::Get();
     cFEPictureFader::Get();
-    fn_8033E958("...done.\n");
+    ReportDebugMessage("...done.\n");
     cFESettings::Get();
     lbl_8061977C->LoadSource(1, 0);
     ReleasePurgeArchiveBuffer();
@@ -425,7 +422,7 @@ void StartUp(int argc, char** argv)
     lbl_8061FEDC->DrawLoadingProgress(2, 1.0f);
     lbl_8061FEDC->RestoreScreenClear();
     lbl_8061FEDC->mLoadingBar = 0;
-    fn_8033E958("Entering game loop.\n");
+    ReportDebugMessage("Entering game loop.\n");
 }
 
 // Shows the menus until a game is chosen: from the title screen the first time, and from where the
@@ -434,16 +431,16 @@ void RunFrontend()
 {
     fn_802D7AC4(0, 0);
     fn_802D7AC4(1, 1);
-    fn_8033E958("  Initialize new game\n");
+    ReportDebugMessage("  Initialize new game\n");
     InitializeNewGame();
-    fn_8033E958("  Referencing INI file for the first time.\n");
-    fn_8033E958("  Run Frontend...\n");
+    ReportDebugMessage("  Referencing INI file for the first time.\n");
+    ReportDebugMessage("  Run Frontend...\n");
     if (lbl_80621580->GetInt("use_ini_seed", 0))
         gRandomSeed = lbl_80621580->GetInt("random_seed_to_use", 0);
     else
         gRandomSeed = GetRandomSeed();
     srand(gRandomSeed);
-    fn_8033E958("  Enter normal frontend.\n");
+    ReportDebugMessage("  Enter normal frontend.\n");
     lbl_8061930C->OpenStaffTables();
     if (gDebugEnabled)
         ReadHeadLooks();
@@ -485,7 +482,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         setup->mSettings->mSceneType = kSceneTypeBattingPractice;
     switch (setup->mSettings->mSceneType) {
     case kSceneTypeDuel: {
-        fn_8033E958("Batter/Pitcher duel!\n");
+        ReportDebugMessage("Batter/Pitcher duel!\n");
         setup->SetRandomSeed(GetRandomSeed());
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 4, lbl_805EBA3C, 0);
         gGameLoop->Add(scene);
@@ -493,7 +490,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         break;
     }
     case kSceneTypeBattingPractice: {
-        fn_8033E958("Batting practice!\n");
+        ReportDebugMessage("Batting practice!\n");
         setup->SetRandomSeed(GetRandomSeed());
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 5, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
@@ -503,7 +500,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     }
     case kSceneTypePitchingMinigame: {
         lbl_8061B990 = setup->mSettings->mUnk50;
-        fn_8033E958("TPGAMETYPE_PITCHINGMINIGAME!\n");
+        ReportDebugMessage("TPGAMETYPE_PITCHINGMINIGAME!\n");
         setup->SetRandomSeed(GetRandomSeed());
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 8, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
@@ -512,7 +509,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         break;
     }
     case kSceneTypeBattingMinigame: {
-        fn_8033E958("Batting MiniGame2!\n");
+        ReportDebugMessage("Batting MiniGame2!\n");
         setup->SetRandomSeed(GetRandomSeed());
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 7, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
@@ -521,7 +518,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         break;
     }
     case kSceneTypeFieldingMinigame: {
-        fn_8033E958("TPGAMETYPE_FIELDINGMINIGAME1!\n");
+        ReportDebugMessage("TPGAMETYPE_FIELDINGMINIGAME1!\n");
         setup->SetRandomSeed(GetRandomSeed());
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 9, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
@@ -529,7 +526,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         break;
     }
     case kSceneTypePitchingPractice: {
-        fn_8033E958("Pitching practice!\n");
+        ReportDebugMessage("Pitching practice!\n");
         setup->SetRandomSeed(GetRandomSeed());
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 10, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
@@ -537,7 +534,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         break;
     }
     case kSceneTypeScoutingReport: {
-        fn_8033E958("Scouting Report!\n");
+        ReportDebugMessage("Scouting Report!\n");
         setup->SetRandomSeed(GetRandomSeed());
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 11, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
@@ -547,7 +544,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypePitcherShowdown:
         break;
     case kSceneTypeHomeRunShowdown: {
-        fn_8033E958("Homerun Showdown Mode!\n");
+        ReportDebugMessage("Homerun Showdown Mode!\n");
         cGameSettings* settings = setup->mSettings;
         cGameSettings* secondSettings = secondSetup->mSettings;
         secondSettings->CopyFrom(settings);
@@ -576,7 +573,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         break;
     }
     case kSceneTypeBaseball: {
-        fn_8033E958("Baseball mode!\n");
+        ReportDebugMessage("Baseball mode!\n");
         int replayBufferSize = lbl_805EBA38;
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 0, replayBufferSize, 0);
         scene->mUnk558 = 1;
@@ -585,7 +582,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         break;
     }
     case kSceneTypePreviewStadium: {
-        fn_8033E958("Preview Stadium mode!\n");
+        ReportDebugMessage("Preview Stadium mode!\n");
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 12, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
@@ -628,7 +625,7 @@ int StartGame()
         lbl_8061B99C = new ((cMemHeap*)0) cDebugMenu;
         lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B99C, 0);
     }
-    fn_8032D36C();
+    Unk8032D36C();
     renderManager->mLoadingBar = 0;
     cFEManager::Get()->Init(FE_GAMESTATE_INGAME);
     renderManager->RestoreScreenClear();
@@ -692,7 +689,7 @@ void ShutDown()
     lbl_80620140 = 0;
     DELETE_AND_CLEAR(lbl_8062013C);
     lbl_8062013C = 0;
-    fn_80329A50();
+    Unk80329908::Destroy();
     if (gGeomLib)
         gGeomLib->Shutdown();
     ResetThrowErrorSpline();

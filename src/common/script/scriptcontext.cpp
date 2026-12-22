@@ -17,6 +17,7 @@
 #include "common/frontend/feingame.h"
 #include "common/inifile.h"
 #include "gc/exception/gameloop.h"
+#include "unk/animclientregistry.h"
 #include "unk/audio.h"
 #include "unk/debugtext.h"
 #include "unk/gamesounds.h"
@@ -29,7 +30,6 @@ extern int lbl_80621518;                      // The debug menu or the demo star
 
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" void fn_802D7ADC();
-extern "C" void fn_803295F0();
 void EnableControllerRumble();
 
 // Starts with nothing to play on the view.
@@ -627,8 +627,8 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
     }
     for (int actor = 0; actor < 13; ++actor)
         ReleaseTrackActors(actor + 2);
-    fn_803295F0();
-    fn_803296AC();
+    RefreshAnimClients();
+    MarkAnimModelsChanged();
     if (script) {
         mTracks[0].SetTopFrameActive(1);
         StartTrackSequence(0, script->GetCameraList());

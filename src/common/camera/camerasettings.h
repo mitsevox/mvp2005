@@ -8,7 +8,7 @@
 class cCameraTunables : public cTunables {
 public:
     explicit cCameraTunables(const char* name);
-    virtual ~cCameraTunables();
+    virtual ~cCameraTunables() {}
     virtual void Register();
 
     bool HasFog() const { return mFog; }
@@ -64,7 +64,7 @@ private:
 class cDebugCameraManual : public cCameraTunables {
 public:
     cDebugCameraManual();
-    virtual ~cDebugCameraManual();
+    virtual ~cDebugCameraManual() {}
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();

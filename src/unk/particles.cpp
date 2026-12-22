@@ -1,5 +1,6 @@
 // particles.cpp: dust, smoke and fireworks. See particles.h. Built inside unk_80303AC4.cpp; the file
 // name is ours. In progress: the function that moves and draws the particles is still in assembly.
+#include "unk/animclientregistry.h"
 #include "unk/particles.h"
 
 #include "common/ai/scenes/scene.h"
@@ -29,7 +30,6 @@ enum {
 };
 extern float lbl_806E10E4[NUM_RANDOMS];
 
-extern "C" cAnimClient* GetRegisteredAnimOwner(int index);
 
 // Makes room for the vertices and works out the sines and cosines.
 cParticleBuffer::cParticleBuffer(int capacity)

@@ -1349,7 +1349,7 @@ void DatabaseEmailKind::GetSenderText(const DatabaseCompactRow& email, unsigned 
 // Writes the day the email was sent.
 void DatabaseEmailKind::GetDateText(const DatabaseCompactRow& email, unsigned short* text) const
 {
-    PackedCalendarDate date = fn_80329FA0(email.mTiming.mDay);
+    PackedCalendarDate date = GetDayDate(email.mTiming.mDay);
     FormatDate(&date, text, FEDATE_MONTH_AND_DAY);
 }
 
@@ -2065,9 +2065,6 @@ inline float Max(float a, float b)
 
 extern "C" {
 int strcasecmp(const char* first, const char* second);
-// The number of a day, and the age on a day of someone born on another.
-int fn_80329E74(PackedCalendarDate date);
-int fn_8033E888(int birthDay, int day);
 void fn_8055F5A0(unsigned int team);
 // The position a club needs most.
 int fn_8056087C(unsigned int team);
@@ -2616,7 +2613,7 @@ void ListDraftOrder(cPickList<int>* teams)
     ListTeams(&leagues[1], TEAMS_IN_LEAGUES | TEAMS_NATIONAL_LEAGUE);
     SortByLookupPair(leagues[0], 5, 1, 0);
     SortByLookupPair(leagues[1], 5, 1, 0);
-    PackedCalendarDate date = fn_80329FA0(manager->GetGameDay(0, kTeamLevelMajor));
+    PackedCalendarDate date = GetDayDate(manager->GetGameDay(0, kTeamLevelMajor));
     int first = 0;
     int second = 1;
     if (date.year & 1) {
@@ -3820,7 +3817,7 @@ void cSeasonAwards::AddAward(int award, unsigned int player)
     unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
     if (manager->IsOnTeam(player, team)) {
         int row = manager->GetSelectedStoredRow();
-        int year = fn_80329FA0(cSeason::Get()->GetCurrentDay()).year;
+        int year = GetDayDate(cSeason::Get()->GetCurrentDay()).year;
         int kind = HONOR_ENTRY_WORLD_SERIES;
         if (row != -1) {
             if (award >= AWARD_GOLD_GLOVE_P && award <= AWARD_GOLD_GLOVE_OF) {
@@ -3860,7 +3857,7 @@ void cSeasonAwards::AddTitle(int title, unsigned int team)
     cDatabaseTableManager* manager = lbl_8061930C;
     if (team == manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0))) {
         int row = manager->GetSelectedStoredRow();
-        int year = fn_80329FA0(cSeason::Get()->GetCurrentDay()).year;
+        int year = GetDayDate(cSeason::Get()->GetCurrentDay()).year;
         int kind = HONOR_ENTRY_WORLD_SERIES;
         if (row != -1) {
             switch (title) {
@@ -4121,11 +4118,11 @@ static int IsYoung(unsigned int player)
 {
     int day = cSeason::Get()->GetDay();
     PackedCalendarDate opening;
-    opening.Reset();
+    opening.day = 1;
     opening.month = 3;
-    opening.year = fn_80329FA0(day).year;
+    opening.year = GetDayDate(day).year;
     int birthDay = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_BIRTHDAY, player);
-    return fn_8033E888(birthDay, fn_80329E74(opening)) <= 29;
+    return GetAgeOnDay(birthDay, GetDayNumber(opening)) <= 29;
 }
 
 // Ranks the players of one position for an award or an all-star team, and adds them to the candidates
@@ -5219,7 +5216,7 @@ void cPlayerDraft::SetOrder()
             }
         }
     }
-    PackedCalendarDate date = fn_80329FA0(manager->GetGameDay(0, kTeamLevelMajor));
+    PackedCalendarDate date = GetDayDate(manager->GetGameDay(0, kTeamLevelMajor));
     int isNationalFirst;
     if ((date.year & 1) == 0) {
         isNationalFirst = 1;
@@ -6309,7 +6306,7 @@ int cSeasonCalendar::CountGames(int day, int level) const
 // Whether a day of the season falls in a month.
 static inline int IsInMonth(int day, int month)
 {
-    return fn_80329FA0(day).month == month;
+    return GetDayDate(day).month == month;
 }
 
 // Whether no later game falls in the same month: the next day with games is in another one, or the
@@ -6320,7 +6317,7 @@ int cSeasonCalendar::IsLastDayOfMonth(int day, int level) const
     int first = FindFirstGame(day, level);
     if (first == kNoGame)
         return 0;
-    int month = fn_80329FA0(day).month;
+    int month = GetDayDate(day).month;
     for (unsigned int i = first; i < count; ++i) {
         int next = mSchedules[level]->GetDay(i);
         if (next != day) {
@@ -6473,7 +6470,7 @@ int cSeasonCalendar::ListMonthGames(unsigned int team, int* games, int limit, in
         int game = FindGame(next, kSearchForward, kGameAnyState, kLevelOfTeam, team, kOpponentAny,
                             NUM_TEAM_SIDES, 0, kNoDivision);
         if (game != kNoGame) {
-            int gameMonth = fn_80329FA0(mSchedules[level]->GetDay(game)).month - 1;
+            int gameMonth = GetDayDate(mSchedules[level]->GetDay(game)).month - 1;
             if (gameMonth == month) {
                 if (mSchedules[level]->GetTeam(game, TEAM_HOME)
                     != mSchedules[level]->GetTeam(game, TEAM_AWAY))
@@ -6689,7 +6686,7 @@ int cSeasonCalendar::AddAllStarGame(int month, int* games, int count, int limit,
 {
     int total = count;
     unsigned int game = FindAllStarGame(level);
-    if (game != kNoGame && month == fn_80329FA0(mSchedules[level]->GetDay(game)).month - 1) {
+    if (game != kNoGame && month == GetDayDate(mSchedules[level]->GetDay(game)).month - 1) {
         if (count == 0) {
             games[0] = game;
         } else {
@@ -7907,7 +7904,7 @@ int DatabaseEmailInbox::Update(int event, int day)
     cDatabaseTableManager* manager = lbl_8061930C;
     cSeason* season = cSeason::Get();
     if (event == kEmailEventGamePlayed) {
-        PackedCalendarDate today = fn_80329FA0(season->GetCurrentDay());
+        PackedCalendarDate today = GetDayDate(season->GetCurrentDay());
         if (today.month - 1 > 8 || lbl_80622DC4) {
             int isDynasty = lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE;
             if (mTeamNews.SendSeries(game->mGame.mState->GetTeam(0), game->mGame.mState->GetTeam(1), isDynasty))
@@ -7924,14 +7921,14 @@ int DatabaseEmailInbox::Update(int event, int day)
     unsigned int team1 = manager->ReadPayloadIntByKey(1, organization);
     unsigned int team2 = manager->ReadPayloadIntByKey(2, organization);
     unsigned int team3 = manager->ReadPayloadIntByKey(3, organization);
-    PackedCalendarDate date = fn_80329FA0(day);
+    PackedCalendarDate date = GetDayDate(day);
     int chances[12] = { 0, 0, 0, 0, 30, 40, 60, 80, 90, 0, 0, 0 };
     int month = date.month - 1;
     int chance = chances[month];
     int isApril = month == 3;
     switch (event) {
     case kEmailEventGamePlayed:
-        date = fn_80329FA0(season->GetCurrentDay());
+        date = GetDayDate(season->GetCurrentDay());
         if (date.month - 1 <= 7 || (date.month - 1 == 8 && date.day <= 14)) {
             mLeaderNews.SendGame(game->mGame.mState->GetTeam(0));
             mLeaderNews.SendGame(game->mGame.mState->GetTeam(1));
@@ -7962,7 +7959,7 @@ int DatabaseEmailInbox::Update(int event, int day)
             mPlayerReport.SendUnasked(organization, 2);
         break;
     case kEmailEventSunday:
-        if (fn_80329FA0(season->GetCurrentDay()).month > 7)
+        if (GetDayDate(season->GetCurrentDay()).month > 7)
             mPlayerAwards.SendAwards(majorTeam);
         break;
     case kEmailEventFifteenth:
@@ -7981,7 +7978,7 @@ int DatabaseEmailInbox::Update(int event, int day)
     case kEmailEventMonthEnd: {
         unsigned int allStarGame = calendar->FindAllStarGame(0);
         if (allStarGame != -1 && calendar->FindFirstGame(season->GetCurrentDay(), 0) > allStarGame
-            && fn_80329FA0(season->GetCurrentDay()).month <= 7)
+            && GetDayDate(season->GetCurrentDay()).month <= 7)
             mPlayerAwards.SendAwards(majorTeam);
         if (!isApril) {
             mRosterAdvice.SendDemotion(organization);
@@ -8816,7 +8813,7 @@ void DatabaseEmailRosterAdvice::SendPromotion(unsigned int organization)
         player = players[i];
         int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
         int set = GetLevelStatSet(manager->GetTeamLevel(manager->GetPlayerTeam(player)), 1);
-        PackedCalendarDate date = fn_80329FA0(manager->GetCurrentDay());
+        PackedCalendarDate date = GetDayDate(manager->GetCurrentDay());
         int year = date.year;
         unsigned short birthYear = (unsigned short)manager->ReadAuxiliaryFloatByKey(PLAYER_BIRTH_YEAR, player);
         if (((position == POSITION_PITCHER || position == POSITION_RELIEVER)
@@ -9219,7 +9216,7 @@ void DatabaseEmailTradeAdvice::SendPlayer(unsigned int organization)
             }
             break;
         }
-        PackedCalendarDate date = fn_80329FA0(manager->GetCurrentDay());
+        PackedCalendarDate date = GetDayDate(manager->GetCurrentDay());
         int year = date.year;
         if (year - (unsigned short)manager->ReadAuxiliaryFloatByKey(PLAYER_BIRTH_YEAR, player) <= 25) {
             unsigned int team = manager->GetPlayerTeam(player);
@@ -9382,7 +9379,7 @@ unsigned int DatabaseEmailLineupAdvice::FindPlayer(unsigned int organization, in
     ListMinorLeaguePlayers(&allPlayers, organization);
     ListPlayersOfPotential(&players, potential, &allPlayers);
     int count = players.GetCount();
-    PackedCalendarDate date = fn_80329FA0(cSeason::Get()->GetCurrentDay());
+    PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
     int months = date.month - 3;
     int innings = months * 20;
     int atBats = months * 50 + 10;
@@ -9776,7 +9773,7 @@ int DatabaseEmailScoutingReport::SendStrengthReport(unsigned int team)
 // Reports the wins of the team and how far it is behind. Not sent before May.
 int DatabaseEmailScoutingReport::SendStandingReport(unsigned int team, int level, int day)
 {
-    PackedCalendarDate date = fn_80329FA0(day);
+    PackedCalendarDate date = GetDayDate(day);
     if (date.month - 1 <= 3)
         return 0;
     unsigned int staff = 0;
@@ -9809,7 +9806,7 @@ int DatabaseEmailScoutingReport::SendStandingReport(unsigned int team, int level
 // starting pitcher instead.
 int DatabaseEmailScoutingReport::SendHitterReport(int game, unsigned int team, int level, int day)
 {
-    PackedCalendarDate date = fn_80329FA0(day);
+    PackedCalendarDate date = GetDayDate(day);
     if (date.month - 1 <= 3)
         return 0;
     unsigned int staff = 0;
@@ -9886,7 +9883,7 @@ int DatabaseEmailScoutingReport::SendStarterReport(int game, unsigned int team)
 // Reports the earned run average of the team's pitchers.
 int DatabaseEmailScoutingReport::SendPitchingReport(unsigned int team, int level, int day)
 {
-    PackedCalendarDate date = fn_80329FA0(day);
+    PackedCalendarDate date = GetDayDate(day);
     if (date.month - 1 <= 3)
         return 0;
     unsigned int staff = 0;
@@ -9916,7 +9913,7 @@ int DatabaseEmailScoutingReport::SendPitchingReport(unsigned int team, int level
 // Reports three totals of the team at bat.
 int DatabaseEmailScoutingReport::SendBattingReport(unsigned int team, int level, int day)
 {
-    PackedCalendarDate date = fn_80329FA0(day);
+    PackedCalendarDate date = GetDayDate(day);
     if (date.month - 1 <= 3)
         return 0;
     unsigned int staff = 0;
@@ -11621,7 +11618,7 @@ void cOwnerFinances::SaveYearBalance()
     if (cFESettings::Get()->IsOwner() != true)
         return;
     if (mDay != 0) {
-        int year = fn_80329FA0(mDay).year - kFirstOwnerYear;
+        int year = GetDayDate(mDay).year - kFirstOwnerYear;
         if (year >= 0)
             mYearBalances[year] = mLedger->GetBalance();
     }
@@ -11810,7 +11807,7 @@ void cOwnerFinances::UpdatePayrollRevenue(int isNewSeason)
         float revenue = 0.0f;
         cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
         if (cSeason::Get()->GetCurrentDay() == calendar->GetFirstDay()
-            && fn_80329FA0(cSeason::Get()->GetDay()).year == kFirstOwnerYear) {
+            && GetDayDate(cSeason::Get()->GetDay()).year == kFirstOwnerYear) {
             float first = excess * 0.6f;
             float second = excess * 0.25f;
             float third = excess * 0.15f;
@@ -13340,7 +13337,7 @@ int cOwnerNews::Update()
         unsigned int day = cSeason::Get()->GetDay();
         if (mLastDay < day) {
             mLastDay = day;
-            if (fn_80329FA0(cSeason::Get()->GetDay()).year == kFirstOwnerYear + 1) {
+            if (GetDayDate(cSeason::Get()->GetDay()).year == kFirstOwnerYear + 1) {
                 int daysIn = day - cSeason::Get()->mCalendar->GetFirstDay();
                 if (daysIn == 1)
                     lbl_8061930C->GetEmailInbox()->SendOwnerNews(18);
@@ -13379,7 +13376,7 @@ int cOwnerNews::CheckDebt()
     DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
     cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->mLedger;
     cSeason* season = cSeason::Get();
-    int calendarYear = fn_80329FA0(season->GetDay()).year;
+    int calendarYear = GetDayDate(season->GetDay()).year;
     short year = calendarYear - kFirstOwnerYear;
     float balance = ledger->GetBalance();
     if (balance < -10000000.0f) {
@@ -13432,7 +13429,7 @@ void cOwnerNews::CheckUpgrades()
     cSeason* season = cSeason::Get();
     cDatabaseTableManager* database = lbl_8061930C;
     DatabaseEmailInbox* inbox = database->GetEmailInbox();
-    int year = fn_80329FA0(season->GetDay()).year - kFirstOwnerYear;
+    int year = GetDayDate(season->GetDay()).year - kFirstOwnerYear;
     if (year > 0 && season->GetDay() == season->mCalendar->GetFirstDay()) {
         for (int i = 0; i < kNumStadiumUpgrades; ++i) {
             if (database->GetOwnerStadium()->GetUpgrade(i)->GetLevel() > 0)
@@ -13468,7 +13465,7 @@ void cOwnerNews::CheckSouvenirStores()
     cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
     DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
     int daysIn = season->GetDay() - season->mCalendar->GetFirstDay();
-    int year = fn_80329FA0(season->GetDay()).year - kFirstOwnerYear;
+    int year = GetDayDate(season->GetDay()).year - kFirstOwnerYear;
     if ((year == 0 && daysIn == 75)
         || (year > 0 && (season->mCalendar->HasAllStarGame(cSeason::Get()->GetDay(), 0) || daysIn == 3))) {
         for (int store = 0; store < kNumSouvenirStores; ++store) {
@@ -13503,7 +13500,7 @@ void cOwnerNews::CheckStaff()
     cSeason* season = cSeason::Get();
     DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
     cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
-    int year = fn_80329FA0(season->GetDay()).year - kFirstOwnerYear;
+    int year = GetDayDate(season->GetDay()).year - kFirstOwnerYear;
     if (year > 0
         && (season->GetDay() == season->mCalendar->GetFirstDay()
             || season->mCalendar->HasAllStarGame(season->GetDay(), 0))) {
@@ -13544,7 +13541,7 @@ void cOwnerNews::SendSeasonNews()
     unsigned int firstDay = calendar->GetFirstDay();
     unsigned int day = season->GetDay();
     int daysIn = day - firstDay;
-    unsigned int year = fn_80329FA0(day).year - kFirstOwnerYear;
+    unsigned int year = GetDayDate(day).year - kFirstOwnerYear;
     if (day > firstDay && !mHadPromotion) {
         cDatabaseTableManager* database = lbl_8061930C;
         int yesterday = day - 1;
@@ -14472,8 +14469,8 @@ const DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int 
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1StorageRow* destination, const DatabaseTable1Index::Row* source)
 {
-    const unsigned short baseYear = fn_80329FA0(1).year;
-    const unsigned short rowYear = fn_80329FA0(source->mColumn0).year;
+    const unsigned short baseYear = GetDayDate(1).year;
+    const unsigned short rowYear = GetDayDate(source->mColumn0).year;
     destination->mFields.mYearOffset = rowYear - baseYear;
     destination->mFields.mFirstCode = source->mColumn11;
     destination->mFields.mSecondCode = source->mColumn12;
@@ -14522,8 +14519,8 @@ const DatabaseTable2StorageRow* DatabaseTable2StorageIndex::GetRow(unsigned int 
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable2StorageRow* PackDatabaseTable2Row(DatabaseTable2StorageRow* destination, const DatabaseTable2Index::Row* source)
 {
-    const unsigned short baseYear = fn_80329FA0(1).year;
-    const unsigned short rowYear = fn_80329FA0(source->mColumn0).year;
+    const unsigned short baseYear = GetDayDate(1).year;
+    const unsigned short rowYear = GetDayDate(source->mColumn0).year;
     destination->mFields.mYearOffset = rowYear - baseYear;
     destination->mFields.mFirstCode = source->mColumn11;
     destination->mFields.mSecondCode = source->mColumn12;
@@ -14572,8 +14569,8 @@ const DatabaseTable3StorageRow* DatabaseTable3StorageIndex::GetRow(unsigned int 
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable3StorageRow* PackDatabaseTable3Row(DatabaseTable3StorageRow* destination, const DatabaseTable3Index::Row* source)
 {
-    const unsigned short baseYear = fn_80329FA0(1).year;
-    const unsigned short rowYear = fn_80329FA0(source->mField0).year;
+    const unsigned short baseYear = GetDayDate(1).year;
+    const unsigned short rowYear = GetDayDate(source->mField0).year;
     destination->mFields.mYearOffset = rowYear - baseYear;
     destination->mFields.mFirstCode = source->mField9;
     destination->mFields.mSecondCode = source->mField5;
@@ -14622,8 +14619,8 @@ const DatabaseTable4StorageRow* DatabaseTable4StorageIndex::GetRow(unsigned int 
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable4StorageRow* PackDatabaseTable4Row(DatabaseTable4StorageRow* destination, const DatabaseTable4Index::Row* source)
 {
-    const unsigned short baseYear = fn_80329FA0(1).year;
-    const unsigned short rowYear = fn_80329FA0(source->mField0).year;
+    const unsigned short baseYear = GetDayDate(1).year;
+    const unsigned short rowYear = GetDayDate(source->mField0).year;
     destination->mFields.mYearOffset = rowYear - baseYear;
     destination->mFields.mFirstCode = source->mField8;
     destination->mFields.mSecondCode = source->mField9;
@@ -17814,56 +17811,56 @@ int DatabaseTable4Index::GetFieldMinimum(int field)
 // Projects the packed date in the first column to its calendar year.
 float DatabaseTable1Index::ReadDateYear(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.year;
 }
 
 // Projects the packed date in the first column to its calendar day.
 float DatabaseTable1Index::ReadDateDay(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.day;
 }
 
 // Projects the packed date in the first column to its calendar year.
 float DatabaseTable2Index::ReadDateYear(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.year;
 }
 
 // Projects the packed date in the first column to its calendar day.
 float DatabaseTable2Index::ReadDateDay(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.day;
 }
 
 // Projects the packed date in the first column to its calendar year.
 float DatabaseTable3Index::ReadDateYear(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.year;
 }
 
 // Projects the packed date in the first column to its calendar day.
 float DatabaseTable3Index::ReadDateDay(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.day;
 }
 
 // Projects the packed date in the first column to its calendar year.
 float DatabaseTable4Index::ReadDateYear(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.year;
 }
 
 // Projects the packed date in the first column to its calendar day.
 float DatabaseTable4Index::ReadDateDay(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.day;
 }
 

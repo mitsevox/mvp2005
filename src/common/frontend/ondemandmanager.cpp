@@ -157,7 +157,7 @@ void cOnDemandManager::cOnDemandFile::CreateBackgroundBuffer()
     int size = cOnDemandManager::Get()->GetBufferSize(TYPE_BACKGROUND);
     mBuffer = new ((cMemHeap*)0x400) char[size];
     mBufferSize = size;
-    fn_8033E958("cOnDemandManager::cOnDemandFile - created background buffer\n");
+    ReportDebugMessage("cOnDemandManager::cOnDemandFile - created background buffer\n");
 }
 
 // Takes the memory for the stadiums to come.
@@ -168,7 +168,7 @@ void cOnDemandManager::cOnDemandFile::CreateStadiumBuffer()
     int size = cOnDemandManager::Get()->GetBufferSize(TYPE_STADIUM);
     mBuffer = new ((cMemHeap*)0x400) char[size];
     mBufferSize = size;
-    fn_8033E958("cOnDemandManager::cOnDemandFile - created stadium buffer\n");
+    ReportDebugMessage("cOnDemandManager::cOnDemandFile - created stadium buffer\n");
 }
 
 // Loads another background into the memory that the file keeps.
@@ -243,7 +243,7 @@ void cOnDemandManager::cOnDemandFile::ClearStadium()
 void cOnDemandManager::cOnDemandFile::DeleteBuffer()
 {
     ScheduleDeletion();
-    fn_8033E958("cOnDemandManager::cOnDemandFile - released buffer\n");
+    ReportDebugMessage("cOnDemandManager::cOnDemandFile - released buffer\n");
 }
 
 // The picture can no longer be found by its name.
@@ -1384,7 +1384,7 @@ void cOnDemandManager::AddToLoadQueue(int type, const char* name, cFEShape* shap
         mQueue[mQueueCount].mAsync = async;
         mQueueCount++;
     } else {
-        fn_8033E958("=====>cOnDemandManager::AddToLoadQueue can't find slot for %s - IGNORING "
+        ReportDebugMessage("=====>cOnDemandManager::AddToLoadQueue can't find slot for %s - IGNORING "
                     "REQUEST\n",
                     name);
     }

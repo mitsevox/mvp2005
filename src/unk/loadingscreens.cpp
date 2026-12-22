@@ -19,14 +19,14 @@ cLoadingScreenManager::cLoadingScreenManager()
 void cLoadingScreenManager::GetFrontendScreen(char* archive, int archiveSize, char* picture, int pictureSize)
 {
     GetScreenFiles(GetNextFrontendScreen(), archive, archiveSize, picture, pictureSize);
-    fn_8033E958("cLoadingScreenManager::Loading screen - %s - %s\n", archive, picture);
+    ReportDebugMessage("cLoadingScreenManager::Loading screen - %s - %s\n", archive, picture);
 }
 
 // The picture shown on the way from the menus into a game.
 void cLoadingScreenManager::GetGameScreen(char* archive, int archiveSize, char* picture, int pictureSize)
 {
     GetScreenFiles(GetNextGameScreen(), archive, archiveSize, picture, pictureSize);
-    fn_8033E958("cLoadingScreenManager::Loading screen - %s - %s\n", archive, picture);
+    ReportDebugMessage("cLoadingScreenManager::Loading screen - %s - %s\n", archive, picture);
 }
 
 // The picture shown when the console starts the game. There is only one.

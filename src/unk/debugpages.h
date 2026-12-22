@@ -4,6 +4,7 @@
 #ifndef DEBUGPAGES_H
 #define DEBUGPAGES_H
 
+#include "common/ai/general/zeropoints.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/database/gametuning.h"
@@ -136,7 +137,7 @@ public:
     virtual ~cCPUDecisionsPage() {}
     virtual void Enter();
     virtual void Leave();
-    virtual void HandleButton(int button);
+    virtual void HandleButton(int button) { cMenuPages::HandleButton(button); }
 
 private:
     cMenuYesNo mAlwaysPickoff; // 0x2E0
@@ -149,7 +150,7 @@ public:
     virtual ~cCatchPerformancePage() {}
     virtual void Enter();
     virtual void Leave();
-    virtual void HandleButton(int button);
+    virtual void HandleButton(int button) { cMenuPages::HandleButton(button); }
 
 private:
     cMenuYesNo mMissNextBall;           // 0x2E0
@@ -832,7 +833,6 @@ extern float gUpDownAngleToHit;
 extern float gVelocityMPHToHit;
 extern float gDebugHitIncrement;
 extern COORD3 gHitSpin;
-extern COORD3 gDefaultHitSpin;
 extern bool gUseContactPt;
 extern COORD3 gContactPt;
 extern bool gBatAlwaysBreaks;
@@ -939,7 +939,7 @@ inline void cDebugHitPage::AddItems()
     menu->AddItem(new (0) cMenuFloat("Increment", &gDebugHitIncrement, &gIncrementStep,
                                      gDebugHitIncrement, 0.0f, 10.0f));
     menu->AddItem(new (0) cMenuCoord3("HitSpin", &gHitSpin, 0, &gDebugHitIncrement, 2,
-                                      gDefaultHitSpin, kLowestHitCoord, kHighestHitCoord));
+                                      kZeroPoint3, kLowestHitCoord, kHighestHitCoord));
     ADD_PAGE(menu, "DebugHitVariance", cDebugHitVariancePage);
     menu = menu->GetParent();
     menu->AddItem(new (0) cMenuFloat("LastLeftRightAngle", &gLastLeftRightAngle, &gNoStep,

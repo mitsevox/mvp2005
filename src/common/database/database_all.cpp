@@ -2029,20 +2029,20 @@ float DatabaseWideRowIndex::ReadField4WithOffset(unsigned int row)
 // Converts the first stored column to the calendar month for the float reader.
 float DatabaseWideRowIndex::ReadDateMonth(unsigned int row)
 {
-    return fn_80329FA0(ReadInt(0, row)).month;
+    return GetDayDate(ReadInt(0, row)).month;
 }
 
 // Converts the first stored column to the calendar year for the float reader.
 float DatabaseWideRowIndex::ReadDateYear(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.year;
 }
 
 // Converts the first stored column to the calendar day for the float reader.
 float DatabaseWideRowIndex::ReadDateDay(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.day;
 }
 
@@ -8898,8 +8898,8 @@ void DatabaseTable4SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTr
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseCompactIndexRow* PackDatabaseTable0Row(DatabaseCompactIndexRow* destination, const DatabaseWideRowIndex::Row* source)
 {
-    const unsigned short baseYear = fn_80329FA0(1).year;
-    const unsigned short rowYear = fn_80329FA0(source->mField0).year;
+    const unsigned short baseYear = GetDayDate(1).year;
+    const unsigned short rowYear = GetDayDate(source->mField0).year;
     destination->mFields.mYearOffset = rowYear - baseYear;
     destination->mFields.mFirstCode = source->mField15;
     destination->mFields.mSecondCode = source->mField16;

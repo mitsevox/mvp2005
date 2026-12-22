@@ -52,7 +52,7 @@ extern "C" int ReadDelimitedFloat(const char** cursor, unsigned int* remaining, 
 extern "C" int GetPackedResourceSize(const char* path);
 extern "C" void RefreshHeapFreeSpaceSamples();
 extern "C" void ReadDelimitedToken(const char** cursor, const char** text, unsigned int* remaining, char separator);
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
 extern "C" void FlushVirtualMemoryPages(ArchiveMemoryClass* memory);
 extern "C" void* LoadPackedResourceFile(const char* path, int allocationFlags);
 extern "C" int MEM_free(void* allocation);
@@ -71,7 +71,7 @@ ResourcePoller* GetResourcePoller(cTPScene* scene);
 extern "C" void fn_8030E5E4();
 extern "C" void fn_80308E5C(RenderModelBinding* binding);
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
-extern "C" int fn_8033D1E4(char* buffer, const char* path, int size);
+extern "C" int FindOtherFile(char* buffer, const char* path, int size);
 extern "C" void fn_802C9284(cPackedAssetCache* cache, int series, const AssetTextureKey* key, int, int);
 EAGL::Model* FindModel(EAGL::DynamicLoader* loader, const char* shapes, EAGLAnim::Skeleton** skeleton);
 extern cRenderClientPool* lbl_8061FF44;
@@ -689,7 +689,7 @@ bool cAssetManager::LoadAnimationBanks(char* names, int permanent)
         names += nameLength + 1;
         remaining -= nameLength + 1;
         if (nameLength) {
-            fn_8033E958("\n\n____________________ LOADING BANK %s ____________________\n", name);
+            ReportDebugMessage("\n\n____________________ LOADING BANK %s ____________________\n", name);
             char* slash = strrchr(name, '/');
             if (slash) {
                 char* bank = name;
@@ -892,7 +892,7 @@ bool cAssetManager::ReleaseAnimationBanks(char* names, int permanent)
         CopyGraphicToken(cursor, strlen(cursor), name, sizeof(name), &nameLength);
         cursor += nameLength;
         if (nameLength) {
-            fn_8033E958("\n\n____________________ UN-LOADING BANK %s ____________________\n", name);
+            ReportDebugMessage("\n\n____________________ UN-LOADING BANK %s ____________________\n", name);
             char* slash = strrchr(name, '/');
             if (slash)
                 *slash = 0;
@@ -2648,7 +2648,7 @@ int WaitForStadiumFile(const char* path)
     if (!ResourceFileExists(path, 0)) {
         char buffer[260] = "";
         strcpy(buffer, path);
-        if (!fn_8033D1E4(buffer, path, sizeof(buffer)))
+        if (!FindOtherFile(buffer, path, sizeof(buffer)))
             return 0;
         while (!ResourceFileExists(path, 0))
             ;

@@ -5,6 +5,8 @@
 
 #include "common/animation/animactor.h"
 
+class cSceneBase;
+
 // Lines of text that stay on the screen for a while.
 class cDebugText : public cAnimClient {
 public:
@@ -41,7 +43,8 @@ public:
 
     virtual void ClientSlot5() {}
     virtual void Update() {}
-    virtual void Clear() {}
+    // Forgets the lines of a scene before it is moved on by a tick.
+    virtual void Clear(cSceneBase* scene) {}
 };
 
 extern cDebugText* lbl_8068F1FC;

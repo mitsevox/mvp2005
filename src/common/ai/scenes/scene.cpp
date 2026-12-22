@@ -39,6 +39,7 @@
 #include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/synctask.h"
+#include "unk/animclientregistry.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
@@ -1135,9 +1136,6 @@ static void UpdatePadRecording()
     }
 }
 
-extern "C" void fn_803295F0();
-extern "C" void fn_803296AC();
-
 // The rules of each kind of scene, in the order of cSceneRules.
 static const cSceneRules sGameRules = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0,
@@ -1283,8 +1281,8 @@ void cTPScene::ResetForNewScene()
         mThrowTargets->Restart();
     }
     mColliderManager->Reset();
-    fn_803295F0();
-    fn_803296AC();
+    RefreshAnimClients();
+    MarkAnimModelsChanged();
 
     lbl_8061FEDC->DrawLoadingProgress(1, 1.0f);
     lbl_8061FEDC->DrawLoadingProgress(3, 1.0f);
@@ -1752,7 +1750,7 @@ void cTPScene::SetDebugPitcher(int side)
 // Everyone on the roster starts out of sight in the dugout.
 void cTPScene::CreateTeam(int side)
 {
-    fn_8033E958("start cTPScene::CreateTeam\n");
+    ReportDebugMessage("start cTPScene::CreateTeam\n");
 
     cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
     unsigned int count = team.mRosterCount;
@@ -1771,7 +1769,7 @@ void cTPScene::CreateTeam(int side)
         }
     }
 
-    fn_8033E958("end cTPScene::CreateTeam\n");
+    ReportDebugMessage("end cTPScene::CreateTeam\n");
 }
 
 void cTPScene::CreateAPlayer()
@@ -1787,7 +1785,7 @@ void cTPScene::CreateAPlayer()
 
 void cTPScene::CreateUmpires()
 {
-    fn_8033E958("start cTPScene::CreateUmpires\n");
+    ReportDebugMessage("start cTPScene::CreateUmpires\n");
     for (int i = 0; i < 4; ++i) {
         mUmpires[i] = lbl_8061E978->CreateUmpire(this, i, this);
         char name[16];
@@ -1795,13 +1793,13 @@ void cTPScene::CreateUmpires()
         mUmpires[i]->SetName(name);
         ConnectLibNodes(&mSceneEventNode, mUmpires[i]);
     }
-    fn_8033E958("end cTPScene::CreateUmpires\n");
+    ReportDebugMessage("end cTPScene::CreateUmpires\n");
 }
 
 // A bullpen's two catchers are nobody on the roster.
 void cTPScene::CreateBullpenCatchers()
 {
-    fn_8033E958("start cTPScene::CreateBullpenCatchers\n");
+    ReportDebugMessage("start cTPScene::CreateBullpenCatchers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         for (int i = 0; i < 2; ++i) {
             mBullpenCatchers[side][i] = lbl_8061E978->CreatePlayer(this, 0, this, side, 0);
@@ -1815,7 +1813,7 @@ void cTPScene::CreateBullpenCatchers()
 
 void cTPScene::CreateTeamManagers()
 {
-    fn_8033E958("start cTPScene::CreateTeamManagers\n");
+    ReportDebugMessage("start cTPScene::CreateTeamManagers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         if (GetRoster()->GetTeam(side)->GetManagerID()) {
             mTeamManagers[side] = lbl_8061E978->CreatePlayer(this,
@@ -1834,7 +1832,7 @@ void cTPScene::CreateTeamManagers()
 // and not in the middle of a play.
 void cTPScene::BuildCatchAndTagCaches()
 {
-    fn_8033E958("Building Catch Net and Tag Net Caches\n");
+    ReportDebugMessage("Building Catch Net and Tag Net Caches\n");
     if (mRosterPlayers[0][0]) {
         cAnimationNode* node = mRosterPlayers[0][0]->mNodes618[0];
         if (node) {
@@ -1878,7 +1876,7 @@ void cTPScene::BuildCatchAndTagCaches()
             node->StartState(0.0f, 0, 0);
         }
     }
-    fn_8033E958("Done Building Catch Net and Tag Net Caches\n");
+    ReportDebugMessage("Done Building Catch Net and Tag Net Caches\n");
 }
 
 // Works out where each of the first baseman's catches and the outfielders' leaps meets the ball.
@@ -1930,7 +1928,7 @@ extern "C" int fn_800A8874(cBackend* setup, int range, const char* file, int lin
 void cTPScene::CreateSceneObjects()
 {
     gAttributeBoost.StartGame(this);
-    fn_8033E958("start cTPScene::CreateSceneObjects\n");
+    ReportDebugMessage("start cTPScene::CreateSceneObjects\n");
     CreateBalls();
     CreateBats();
     CreateBatPhysics();
@@ -1942,7 +1940,7 @@ void cTPScene::CreateSceneObjects()
     CreateBullpenCatchers();
     CreateUmpires();
     ConnectLibNodes(this, &mSceneEventNode);
-    fn_8033E958("end cTPScene::CreateSceneObjects\n");
+    ReportDebugMessage("end cTPScene::CreateSceneObjects\n");
 }
 
 void cTPScene::RefreshLineups()
@@ -2356,8 +2354,6 @@ float cSceneReplay::GetEndTime()
 
 // Has every actor take its pose from the replay camera's start.
 extern "C" void fn_802D5F74(cPresentationCamera* camera);
-extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
-extern "C" void fn_80328E50(int owner, int layer, int);
 
 // Starts the replay at the oldest frame still recorded, or goes back to the newest one.
 void cSceneReplay::SetActive(int active)
@@ -2376,7 +2372,7 @@ void cSceneReplay::SetActive(int active)
     mButtonDeadline = 0;
     mButtonPressed = 0;
     if (mActive != active) {
-        fn_803296AC();
+        MarkAnimModelsChanged();
         mScene->ReleaseAnimations();
     }
     mActive = active;
@@ -2402,7 +2398,7 @@ void cSceneReplay::SetActive(int active)
         mScreen = 0;
         float time = mScene->mSamples.GetLastFrame(1) * (1.0f / 60.0f);
         mScene->SetTime(time);
-        fn_80328E50(GetRegisteredAnimOwnerIndex(mScene), -1, 0);
+        PoseAnimOwner(GetRegisteredAnimOwnerIndex(mScene), -1, 0);
         mScene->GetLayerCamera(cTPScene::kMainLayer)->Snap();
     }
 }
