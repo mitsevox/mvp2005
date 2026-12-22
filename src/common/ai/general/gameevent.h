@@ -69,6 +69,7 @@ enum eGameEvent {
     UMPIREEVENT_SIGNAL = 0x3B,
     UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS = 0x3C,
     BALLEVENT_PITCH_RELEASED = 0x3D,
+    BALLEVENT_PITCH_RADAR = 0x3E,
     BALLEVENT_COLLIDE = 0x3F,
     BALLEVENT_STRIKEOUT = 0x40,
     BALLEVENT_STRIKE = 0x41,
@@ -153,6 +154,7 @@ enum eGameEvent {
     TEAMEVENT_PLAYER_SUBSTITUTION = 0x93,
     TEAMEVENT_PLAYER_DOUBLESWITCH = 0x94,
     TEAMEVENT_FIELDER_SWITCH = 0x95,
+    TEAMEVENT_ROSTER_INVALID = 0x96,
     TEAMEVENT_BULLPENPLAYERCHANGE = 0x97,
     TEAMEVENT_MOUND_VISIT = 0x98,
     TEAMEVENT_MANAGER_APPROACHES_UMP = 0x99,
@@ -242,6 +244,7 @@ enum RunnerOutKind {
 class cRunnerOutEvent : public cGameEvent {
 public:
     cRunnerOutEvent() : cGameEvent(UMPIREEVENT_RUNNEROUT) {}
+    int GetKind() const { return mKind; }
 
     void Set(int kind, unsigned char runner, int base, unsigned char thrower, unsigned char fielder,
              float baseDistance);
@@ -345,6 +348,16 @@ public:
     float mUnk1C;      // 0x1C
     int mUnk20;        // 0x20
     int mUnk24;        // 0x24
+};
+
+// The bat has met the ball.
+class cBallHitEvent : public cGameEvent {
+public:
+    cBallHitEvent() : cGameEvent(BALLEVENT_HIT) {}
+
+    float mTiming;     // 0x08 how early or late the swing was
+    float mLeftRight;  // 0x0C how far off it was to the side
+    cBallActor* mBall; // 0x10
 };
 
 // The umpire has called a ball.
@@ -767,10 +780,50 @@ public:
 // A batted ball goes over the wall.
 class cOverWallEvent : public cGameEvent {
 public:
+    enum eRuling {
+        RULING_HOME_RUN = 1,
+        RULING_GROUND_RULE_DOUBLE,
+        RULING_UNK_3,
+        RULING_FOUL
+    };
+
     cOverWallEvent();
 
-    int mRuling;                // 0x08 1 for a home run
+    int mRuling;                // 0x08 an eRuling
     int mUnk0C;                 // 0x0C
+    int mUnk10;                 // 0x10 1 for a home run with a message of its own
+    cBallActor* mBall;          // 0x14
+};
+
+// The batter has struck out.
+class cStrikeoutEvent : public cGameEvent {
+public:
+    cStrikeoutEvent();
+
+    int mDropped;               // 0x08 nonzero: the message about it does not show
+};
+
+// The speed of the pitch is known.
+class cPitchRadarEvent : public cGameEvent {
+public:
+    cPitchRadarEvent();
+    float GetScreenX() const { return mScreenX; }
+    float GetScreenY() const { return mScreenY; }
+
+    int mPitch;                 // 0x08 which pitch it was
+    int mSpeed;                 // 0x0C miles an hour
+    int mUnk10;                 // 0x10 0: the speed shows next to the ball
+    float mScreenX;             // 0x14 where the ball is on the screen, 0 to 1
+    float mScreenY;             // 0x18
+};
+
+// A team cannot go on with the players it has on the field.
+class cRosterInvalidEvent : public cGameEvent {
+public:
+    cRosterInvalidEvent(int side) : cGameEvent(TEAMEVENT_ROSTER_INVALID), mSide(side) {}
+    virtual ~cRosterInvalidEvent() {}
+
+    int mSide;                  // 0x08
 };
 
 // A fielder throws the ball.
@@ -934,12 +987,32 @@ public:
     float mSpeed;     // 0x14
 };
 
+// What the ball of the batting mini-game can hit. The targets are named after their points.
+enum eTargetSurface {
+    TARGET_1000,
+    TARGET_UNK_1,
+    TARGET_UNK_2,
+    TARGET_UNK_3,
+    TARGET_50,
+    TARGET_100,
+    TARGET_100_B,
+    TARGET_200,
+    TARGET_400,
+    TARGET_TRAMPOLINE,
+    TARGET_GROUND,
+    TARGET_WALL,
+    TARGET_FENCE,
+    TARGET_UNK_D,
+    TARGET_RIGHT_FOUL_POLE,
+    TARGET_LEFT_FOUL_POLE
+};
+
 // The ball in the batting mini-game hits something. In progress: how large it is is unknown.
 class cTargetCollisionEvent : public cGameEvent {
 public:
     cTargetCollisionEvent();
 
-    int mSurface; // 0x08 what the ball hit
+    int mSurface; // 0x08 an eTargetSurface
 };
 
 // A runner slides at a fielder who throws, to break up a double play.

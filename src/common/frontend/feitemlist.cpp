@@ -2,11 +2,9 @@
 #include "common/frontend/feitemlist.h"
 
 #include "common/database/databasetablemanager.h"
+#include "common/database/leagues.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
-
-// The field with a club's team in a league.
-extern "C" int fn_80083FC0(int league);
 
 // A list starts empty, on the majors, with the teams outside the league tables let in.
 cFEItemList::cFEItemList(bool wraps)
@@ -79,11 +77,11 @@ void cFEItemList::SetLeague(int league, bool byTable)
                 SelectValue(0);
             } else {
                 cDatabaseTableManager* database = lbl_8061930C;
-                if (!database->ReadPayloadValueByKey(14, fn_80075948(database, value))) {
+                if (!database->ReadPayloadValueByKey(ORG_IS_FRANCHISE, database->GetOrganization(value))) {
                     SetIndex(0);
                 } else {
-                    int field = fn_80083FC0(mLeague);
-                    int row = fn_80075948(lbl_8061930C, value);
+                    int field = GetLevelTeamField(mLeague);
+                    int row = lbl_8061930C->GetOrganization(value);
                     int club = lbl_8061930C->ReadPayloadIntByKey(field, row);
                     SelectValue(club);
                 }

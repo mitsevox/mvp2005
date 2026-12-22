@@ -1686,8 +1686,8 @@ void cAssetTextureCache::BindOverrideSet(const TextureSetSource* source)
     mOverride->Bind(source);
 }
 
-extern int lbl_8061D464;
-extern int lbl_80620830;
+extern bool gOverrideRightFielderUniform;
+extern int gTeamUniformForced;
 
 // Selects the fixed, fallback, or override texture set for an existing key.
 cAssetTextureSet* cAssetTextureCache::SelectSet(const AssetTextureKey* key, int skipFallback)
@@ -1695,7 +1695,7 @@ cAssetTextureSet* cAssetTextureCache::SelectSet(const AssetTextureKey* key, int 
     if (skipFallback == 0 && key->mBankCode == 14) {
         return &mSets[2];
     }
-    if (key->mForceOverride || (lbl_8061D464 && lbl_80620830 && mOverride &&
+    if (key->mForceOverride || (gOverrideRightFielderUniform && gTeamUniformForced && mOverride &&
                                 key->mTextureSetSlot == 0 && key->mBankCode == 8)) {
         return mOverride ? mOverride : &mSets[0];
     }

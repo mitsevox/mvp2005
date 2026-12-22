@@ -14,9 +14,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The team at home in a stadium, and whether the stadium has none.
-extern "C" int fn_80076104(int stadium, int unk1, int unk2);
-extern "C" int fn_80075EF4(int stadium);
 // The prize that unlocks a stadium, or -1, and whether it is given to everyone.
 extern "C" int fn_8013BBF0(int stadium);
 extern "C" int fn_80141710(int prize);
@@ -388,10 +385,10 @@ void cFETextList::AddStadiums(bool byTeam, bool withExtras, bool hideLocked)
             }
         }
         int textId;
-        if (!byTeam || fn_80075EF4(stadium))
+        if (!byTeam || IsNeutralBallpark(stadium))
             textId = GetStadiumNameId(stadium);
         else
-            textId = GetTeamName1Id(fn_80076104(stadium, 0, 0));
+            textId = GetTeamName1Id(GetBallparkTeam(stadium, 0, 0));
         Add(textId, stadium);
     }
 }

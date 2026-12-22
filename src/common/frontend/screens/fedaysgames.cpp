@@ -72,12 +72,12 @@ void cFEDaysGames::RestoreNavBar() {
 void cFEDaysGames::UpdateNavBar() {
     mNavBar->Attach(this);
     mNavBar->AddBack(0);
-    if (mGameCount > 0 && !lbl_8061930C->HasPairedRowHeaderCode(mGames[mGameCount - 1], mSchedule))
+    if (mGameCount > 0 && !lbl_8061930C->IsGamePlayed(mGames[mGameCount - 1], mSchedule))
         mNavBar->Add(0, 14310, 1);
     else
         mNavBar->Remove(0);
     int row = mGameGrid->GetRow();
-    if (mGames[row] != -1 && lbl_8061930C->HasPairedRowHeaderCode(mGames[row], mSchedule))
+    if (mGames[row] != -1 && lbl_8061930C->IsGamePlayed(mGames[row], mSchedule))
         mNavBar->Add(3, 10199, 5);
     else
         mNavBar->Remove(3);

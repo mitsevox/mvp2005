@@ -15,7 +15,7 @@ Commentary* gCommentary = 0;
 // How many banks there is room for, and how many were added.
 int gSpeechBankLimit = 0;
 int gSpeechBankCount = 0;
-bool gStreamOn[NUM_STREAMS];
+bool gStreamEnabled[NUM_STREAMS];
 
 // The highest number that the lists of the speech files may hold.
 static const int kMaxListValue = 1000000000;
@@ -53,7 +53,7 @@ Commentary::Commentary()
         mStreams[i].mEvents = 0;
         mStreams[i].mBankCount = -1;
         mStreams[i].mFirstBank = -1;
-        gStreamOn[i] = true;
+        gStreamEnabled[i] = true;
     }
     for (i = 0; i < NUM_AUDIO_MODES; i++) {
         mModeStates[i] = AUDIO_STATE_NONE;
@@ -256,7 +256,7 @@ int Commentary::PlaySample(int bank, int offset, int size, int interrupt)
         }
         if (!isName && index >= 0 && index < gSpeechBankLimit) {
             int stream = FindStream(index);
-            if (gStreamOn[stream] && mStreams[stream].mLoaded == true) {
+            if (gStreamEnabled[stream] && mStreams[stream].mLoaded == true) {
                 int start = mBanks[index].mOffset + offset;
                 if (interrupt > 0) {
                     Stop();

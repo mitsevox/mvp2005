@@ -45,7 +45,7 @@ enum {
 
 // What keeps a club from playing.
 enum {
-    ROSTER_TOO_FEW_PITCHERS = 3,
+    ROSTER_TOO_FEW_HITTERS = 3,
     ROSTER_TOO_SMALL = 5,
     ROSTER_OVER_BUDGET = 7
 };
@@ -55,58 +55,12 @@ enum {
     INJURY_FOR_GOOD = 255
 };
 
-// The division of a club that is in none, an all-star club.
-enum {
-    NO_DIVISION = 25
-};
-
-// The parts that the saved file of each kind of season has.
-enum {
-    DYNASTY_SECTIONS = 0x1101311,
-    OWNER_SECTIONS = 0x2131311
-};
-
 extern "C" {
-// The database's part of a season: the recorded names of new players, the tables of a new year, a
-// level's schedule, the game that was just played, and the rows that spring training changes.
-void fn_80072ABC(cDatabaseTableManager* manager);
-void fn_8007295C(cDatabaseTableManager* manager);
-void fn_800766B8(cDatabaseTableManager* manager, int schedule);
-void fn_80076758(cDatabaseTableManager* manager, cBackend* game);
-void fn_800767DC(cDatabaseTableManager* manager, cBackend* game);
-void fn_80077CF8(cDatabaseTableManager* manager);
-void fn_80077DAC(cDatabaseTableManager* manager);
-void fn_8007C134(cDatabaseTableManager* manager);
-int fn_8007C034(cDatabaseTableManager* manager, int kind, unsigned int key);
-
-// A club's games won or lost in a row, whether it may lose a player to an injury, its players of
-// each kind, and what is wrong with a player's club (0 for nothing).
-int fn_800768E0(cDatabaseTableManager* manager, unsigned int team);
-int fn_80078D00(cDatabaseTableManager* manager, unsigned int team);
-void fn_80078AE0(cDatabaseTableManager* manager, unsigned int team, int* unk1, int* unk2, int* unk3,
-                 int* pitchers);
-int fn_8007F3A0(cDatabaseTableManager* manager, unsigned int team);
-void fn_8007F330(cDatabaseTableManager* manager, unsigned int team, unsigned int player);
-void fn_80078E10(const cDatabaseTableManager* manager, unsigned int away, unsigned int home, int unk3,
-                 int* awayLineup, int* homeLineup);
-
-// An organization's payroll, the money it has left, and an amount of money as it is stored.
-float fn_80079E74(cDatabaseTableManager* manager, unsigned int organization);
-float fn_80079EFC(cDatabaseTableManager* manager, unsigned int organization);
-int fn_80079F90(cDatabaseTableManager* manager, float money);
-
 // Whether two clubs are rivals, and how much the fans care about a game.
 int fn_8055B078(cTeamRivals* rivals, unsigned int team, unsigned int opponent);
 void* fn_800D6FA0();
 int fn_800D7160(void* tuning, int game, int level, int isPlayoffs, int isSpringTraining, unsigned int team,
                 int numGames, cStandings* standings, int opponentKind);
-
-// The club of a player.
-unsigned int fn_80077BC4(cDatabaseTableManager* manager, unsigned int player);
-// Whether a team takes part in the all-star game of a day.
-int fn_80075CF0(int team, int day);
-// The payload field that holds an organization's club at a level.
-int fn_80083FC0(int level);
 
 // The fields of the five staff tables that hold a rating.
 int fn_80085FB0();
@@ -117,7 +71,6 @@ int fn_8053125C();
 int fn_80531264(int index);
 int fn_80599A64();
 int fn_80599A6C(int index);
-int fn_8008FCC8(int role);
 
 // The steps of the offseason, for the class that is not written yet.
 void fn_805536B4(cOffseason* offseason);
@@ -274,7 +227,7 @@ void cSeasonData::Create(cDatabaseTableManager* manager, cSeasonCalendar* calend
         mAudioNames = new ((cMemHeap*)0) cAudioNames;
     if (!mPoints)
         mPoints = new ((cMemHeap*)0) cSeasonPoints;
-    fn_80072ABC(lbl_8061930C);
+    lbl_8061930C->AssignAudioIDs();
 }
 
 // Stops a game that is being simulated and deletes everything.
@@ -327,7 +280,7 @@ cSeason::cSeason()
         delete this;
     } else {
         sSeason = this;
-        mFirstDay = lbl_8061930C->GetPairedRowBoundaryKey();
+        mFirstDay = lbl_8061930C->GetCurrentDay();
         if (!mCalendar)
             mCalendar = new ((cMemHeap*)0) cSeasonCalendar(lbl_8061930C);
     }
@@ -376,7 +329,7 @@ void cSeason::ClientSlot5()
             cDatabaseTableManager* database = lbl_8061930C;
             unsigned int count = database->CountPayloadRows();
             unsigned int user = lbl_8061930C->GetLabelRowWord(0);
-            int today = database->GetPairedRowBoundaryKey();
+            int today = database->GetCurrentDay();
             int day = fn_8056681C(data.mSchedule, today);
             for (unsigned int row = 0; row < count; ++row) {
                 unsigned int organization = database->GetPayloadRowKey(row);
@@ -575,15 +528,15 @@ int cSeason::IsSpringTrainingOver()
 int cSeason::IsScheduleOver()
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    int majors = database->CountPairedRows(0);
-    int tripleA = database->CountPairedRows(1);
-    int doubleA = database->CountPairedRows(2);
-    int singleA = database->CountPairedRows(3);
-    if (database->HasPairedRowHeaderCode(majors - 1, 0)
+    int majors = database->CountGames(kTeamLevelMajor);
+    int tripleA = database->CountGames(kTeamLevelAAA);
+    int doubleA = database->CountGames(kTeamLevelAA);
+    int singleA = database->CountGames(kTeamLevelA);
+    if (database->IsGamePlayed(majors - 1, kTeamLevelMajor)
         && (!singleA
-            || (database->HasPairedRowHeaderCode(tripleA - 1, 1) == 1
-                && database->HasPairedRowHeaderCode(doubleA - 1, 2) == 1
-                && database->HasPairedRowHeaderCode(singleA - 1, 3) == 1)))
+            || (database->IsGamePlayed(tripleA - 1, kTeamLevelAAA) == 1
+                && database->IsGamePlayed(doubleA - 1, kTeamLevelAA) == 1
+                && database->IsGamePlayed(singleA - 1, kTeamLevelA) == 1)))
         return 1;
     return 0;
 }
@@ -601,7 +554,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
     Reset();
     fn_804EAEE0(data.mPoints);
     if (flags & START_RELOAD)
-        fn_8007295C(database);
+        database->LoadRosters();
     if (flags & START_NEW_LEGENDS)
         ReplaceLegends();
 
@@ -619,7 +572,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
     if (mKind == SEASON_OWNER) {
         database->GetOwnerFinances()->Reset();
         database->GetOwnerStadium()->SetDefaults();
-        database->GetSavedGameOptions()->mUnk1E0 = 0;
+        database->GetSavedGameOptions()->mUsesBudget = 0;
     }
     lbl_8061930C->GetEmailInbox()->Reset();
     StartOffseason(mKind);
@@ -632,7 +585,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
     if (hasStaffDraft == 1) {
         int order = cFESettings::Get()->mData.mUnk58C;
         fn_80554284(mOffseason, order, staffDraftMode);
-        fn_8007C134(database);
+        database->RemoveAllStaff();
         if (order == DRAFT_ORDER_USERS_FIRST)
             mIsStaffDraftPending = 1;
     } else if (mKind == SEASON_DYNASTY) {
@@ -661,9 +614,9 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
     if (!hasStaffDraft && !hasFantasyDraft)
         EndOffseason();
     if (mKind != SEASON_MANAGER)
-        fn_80077CF8(database);
+        database->PrepareSecondaryRows();
     fn_80564E6C(data.mSchedule);
-    mDay = mFirstDay = lbl_8061930C->GetPairedRowBoundaryKey();
+    mDay = mFirstDay = lbl_8061930C->GetCurrentDay();
     mDaysToGo = 0;
     fn_805526D4();
     AfterLoad();
@@ -698,7 +651,7 @@ void cSeason::StartDrafts(int flags, int fantasyDraftMode, int staffDraftMode)
         fn_80554284(mOffseason, order, staffDraftMode);
         if (order == DRAFT_ORDER_USERS_FIRST)
             mIsStaffDraftPending = 1;
-        fn_8007C134(lbl_8061930C);
+        lbl_8061930C->RemoveAllStaff();
     }
 }
 
@@ -713,17 +666,17 @@ void cSeason::End(int giveAwards)
             else if (ArePlayoffsOver() || IsPlayoffs())
                 CountAwards(1);
         }
-        lbl_8061930C->GetSavedGameOptions()->mUnk1E0 = 1;
+        lbl_8061930C->GetSavedGameOptions()->mUsesBudget = 1;
     }
     lbl_8061930C->GetOwnerStadium()->ResetState();
     lbl_8061930C->ClearLabelRows();
-    fn_8007295C(lbl_8061930C);
+    lbl_8061930C->LoadRosters();
     lbl_8061930C->GetOwnerFinances()->EndSeason();
     lbl_8061930C->GetEmailInbox()->Reset();
     Reset();
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
-        lbl_8061930C->ClearPairedRows(level);
-    fn_800766B8(lbl_8061930C, 0);
+        lbl_8061930C->ClearSchedule(level);
+    lbl_8061930C->LoadSchedule(kTeamLevelMajor);
     mKind = SEASON_NONE;
     mPhase = SEASON_PHASE_NONE;
     mState = SEASON_IDLE;
@@ -796,11 +749,11 @@ void cSeason::StartRegularSeason(int)
         mStop = SEASON_STOP_REGULAR_SEASON;
         RankTeams(TEAMS_MAJORS, 1);
     } else {
-        fn_800766B8(database, 0);
+        database->LoadSchedule(kTeamLevelMajor);
     }
     int previousDay = mDay;
-    mDay = lbl_8061930C->GetPairedRowBoundaryKey();
-    mTime = lbl_8061930C->GetPairedRowBoundaryValue();
+    mDay = lbl_8061930C->GetCurrentDay();
+    mTime = lbl_8061930C->GetCurrentTime();
     mDaysToGo = mDay - previousDay;
     UpdatePhase();
 }
@@ -810,12 +763,12 @@ void cSeason::StartRegularSeason(int)
 void cSeason::StartSpringTraining(int)
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    fn_80077DAC(database);
+    database->ClearSecondaryRows();
     database->ResetPayloadEntries(database->GetLabelRowWord(0));
     fn_8056503C(mData.mSchedule);
     database->GetOwnerFinances()->StartSeason();
     mPhase = SEASON_PHASE_SPRING_TRAINING;
-    mDay = database->GetPairedRowBoundaryKey();
+    mDay = database->GetCurrentDay();
     mPreviousStep = mStep;
     mStep = SEASON_STEP_START_DAY;
     mState = SEASON_STOPPED;
@@ -845,15 +798,15 @@ void cSeason::EndRegularSeason(int)
     fn_80564EB0(data.mSchedule);
     if (!fn_80566520(data.mSchedule)) {
         cDatabaseTableManager* database = lbl_8061930C;
-        fn_80077CF8(database);
-        fn_80077DAC(database);
+        database->PrepareSecondaryRows();
+        database->ClearSecondaryRows();
         unsigned int count = database->CountPayloadRows();
         for (unsigned int row = 0; row < count; ++row)
             database->WritePayloadIntByRow(0x12, row, 0);
         int previousDay = mDay;
         mPhase = SEASON_PHASE_PLAYOFFS;
-        mDay = database->GetPairedRowBoundaryKey();
-        mTime = database->GetPairedRowBoundaryValue();
+        mDay = database->GetCurrentDay();
+        mTime = database->GetCurrentTime();
         mDaysToGo = mDay - previousDay;
         mFirstDay = -1;
         mTargetDay = -1;
@@ -873,7 +826,7 @@ void cSeason::EndPlayoffs(int)
     CountAwards(1);
     mPreviousStep = mStep;
     mStep = SEASON_STEP_OFFSEASON;
-    mDay = lbl_8061930C->GetPairedRowBoundaryKey() + 1;
+    mDay = lbl_8061930C->GetCurrentDay() + 1;
     mTime = -1;
     mTargetDay = -1;
     mTargetTime = -1;
@@ -927,8 +880,8 @@ void cSeason::Play()
     if (mState != SEASON_STOPPED) {
         cDatabaseTableManager* database = lbl_8061930C;
         int previousDay = mDay;
-        mDay = database->GetPairedRowBoundaryKey();
-        mTime = database->GetPairedRowBoundaryValue();
+        mDay = database->GetCurrentDay();
+        mTime = database->GetCurrentTime();
         mDaysToGo = mDay - previousDay;
         mFirstDay = mDay;
         mTargetDay = -1;
@@ -942,14 +895,14 @@ void cSeason::PlayToDay(int day)
 {
     if (mState != SEASON_STOPPED) {
         cDatabaseTableManager* database = lbl_8061930C;
-        mFirstDay = database->GetPairedRowBoundaryKey();
-        int lastTime = database->GetPairedRowBoundaryValue();
-        int lastDay = database->GetPairedRowBoundaryKey();
+        mFirstDay = database->GetCurrentDay();
+        int lastTime = database->GetCurrentTime();
+        int lastDay = database->GetCurrentDay();
         for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
-            int game = database->GetLastPairedRowIndex(level);
+            int game = database->GetLastGame(level);
             if (game != -1) {
-                int gameDay = database->GetPairedRowSortKey(game, level);
-                int gameTime = database->GetPairedRowHeaderValue(game, level);
+                int gameDay = database->GetGameDay(game, level);
+                int gameTime = database->GetGameTime(game, level);
                 if (lastDay <= gameDay) {
                     lastDay = gameDay;
                     if (lastTime < gameTime)
@@ -970,7 +923,7 @@ void cSeason::PlayToDay(int day)
 // The day of the first game that has not been played.
 int cSeason::GetCurrentDay() const
 {
-    return lbl_8061930C->GetPairedRowBoundaryKey();
+    return lbl_8061930C->GetCurrentDay();
 }
 
 // Stops playing days.
@@ -987,7 +940,7 @@ void cSeason::ReplaceLegends()
     draft->Prepare(1);
     draft->GeneratePlayers(1, 1);
     for (unsigned int i = 0; i < draft->mPlayers.GetCount(); ++i)
-        database->WriteAuxiliaryIntByKey(PLAYER_IS_HIDDEN, draft->mPlayers[i], 0);
+        database->WriteAuxiliaryIntByKey(PLAYERATTRIB_HIDDEN, draft->mPlayers[i], 0);
     delete draft;
 }
 
@@ -1027,9 +980,9 @@ void cSeason::ResetStaffRatings()
 void cSeason::RemoveManagers()
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    for (unsigned int row = fn_8008FCC8(0) == 1; row < database->CountManagerRows(); ++row) {
-        if (!database->ReadManagerIntByRow(0xE, row)
-            && fn_8007C034(database, 0, database->GetManagerRowKey(row)) == 1)
+    for (unsigned int row = GetFirstStaffRow(STAFF_TABLE_MANAGERS) == 1; row < database->CountManagerRows(); ++row) {
+        if (!database->ReadManagerIntByRow(MANAGER_REALLIFE, row)
+            && database->RemoveStaff(STAFF_TABLE_MANAGERS, database->GetManagerRowKey(row)) == 1)
             --row;
     }
     database->ImportPrimaryTableStorage();
@@ -1101,7 +1054,7 @@ int cSeason::Resume(int isUser)
         isResumed = 1;
         break;
     case SEASON_STOP_INJURY: {
-        unsigned int team = fn_80077BC4(lbl_8061930C, mPlayer);
+        unsigned int team = lbl_8061930C->GetPlayerTeam(mPlayer);
         if (team)
             fn_80562E34(team);
         mState = SEASON_IDLE;
@@ -1112,7 +1065,7 @@ int cSeason::Resume(int isUser)
     }
     case SEASON_STOP_PLAYER_HEALED: {
         cDatabaseTableManager* database = lbl_8061930C;
-        unsigned int team = fn_80077BC4(database, GetHealedPlayer());
+        unsigned int team = database->GetPlayerTeam(GetHealedPlayer());
         if (team)
             fn_80563140(team, GetHealedPlayer());
         mStop = SEASON_STOP_NONE;
@@ -1168,7 +1121,7 @@ int cSeason::Resume(int isUser)
         break;
     case SEASON_STOP_DISABLED_LIST: {
         cDatabaseTableManager* database = lbl_8061930C;
-        fn_8056350C(fn_80075948(database, GetListedTeam()));
+        fn_8056350C(database->GetOrganization(GetListedTeam()));
         mStop = SEASON_STOP_NONE;
         mPlayer = 0;
         mState = SEASON_RUNNING;
@@ -1249,7 +1202,7 @@ int cSeason::CheckUserRosters(unsigned int* team, int* problem)
     for (int user = 0; user < count; ++user) {
         unsigned int organization = database->GetLabelRowWord(user);
         for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
-            *team = database->ReadPayloadIntByKey(fn_80083FC0(level), organization);
+            *team = database->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
             *problem = CheckTeam(*team);
             if (*problem)
                 return 0;
@@ -1268,7 +1221,7 @@ int cSeason::CheckAllRosters(unsigned int* team, int* problem)
         if (database->ReadPayloadIntByRow(0xE, row))
             levels = kTeamLevelCount;
         for (DatabaseTeamLevel level = kTeamLevelMajor; level < levels; ++level) {
-            *team = database->ReadPayloadReferenceByRow(fn_80083FC0(level), row);
+            *team = database->ReadPayloadReferenceByRow(GetLevelTeamField(level), row);
             *problem = CheckTeam(*team);
             if (*problem)
                 return 0;
@@ -1304,9 +1257,9 @@ void cSeason::SetUpUserGame(int level, int isSimulated, int hasFanInterest)
         unsigned int away = game->GetTeam(TEAM_AWAY)->GetTeamID();
         for (unsigned int user = 0; user < database->CountLabelRows(); ++user) {
             unsigned int organization = database->GetLabelRowWord(user);
-            if (fn_80075948(database, home) == organization)
+            if (database->GetOrganization(home) == organization)
                 settings->SetController(TEAM_HOME, 0);
-            else if (fn_80075948(database, away) == organization)
+            else if (database->GetOrganization(away) == organization)
                 settings->SetController(TEAM_AWAY, 0);
         }
     }
@@ -1356,7 +1309,7 @@ void cSeason::FinishGame()
     cDatabaseTableManager* database = lbl_8061930C;
     cSeasonData& data = mData;
     NoteInjuries(wasHurt);
-    fn_80076758(database, game);
+    database->RecordGame(game);
     fn_80570138(data.mSimulator);
     for (int side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
         if (!data.mIsSimulated)
@@ -1367,10 +1320,10 @@ void cSeason::FinishGame()
 
     unsigned int home = game->GetTeam(TEAM_HOME)->GetTeamID();
     unsigned int away = game->GetTeam(TEAM_AWAY)->GetTeamID();
-    if (!fn_80075808(home) && !fn_80075808(away))
+    if (!IsAllStarTeam(home) && !IsAllStarTeam(away))
         lbl_8061930C->GetEmailInbox()->Update(kEmailEventGamePlayed, 0);
-    unsigned int homeOrganization = fn_80075948(database, home);
-    unsigned int awayOrganization = fn_80075948(database, away);
+    unsigned int homeOrganization = database->GetOrganization(home);
+    unsigned int awayOrganization = database->GetOrganization(away);
     unsigned int user = database->GetLabelRowWord(0);
     int didAwayWin = game->GetTeam(TEAM_HOME)->GetRuns() <= game->GetTeam(TEAM_AWAY)->GetRuns();
     int isUserGame = homeOrganization == user || awayOrganization == user;
@@ -1390,8 +1343,8 @@ void cSeason::FinishGame()
         database->GetSavedGameOptions()->mUnk1FC = fanInterest > 0xFF ? 0xFF : fanInterest;
         database->GetSavedGameOptions()->mUnk200 = didUserWin;
     }
-    database->AdvanceIndexedRowSequence(home);
-    database->AdvanceIndexedRowSequence(away);
+    database->AdvanceRotation(home);
+    database->AdvanceRotation(away);
     if (mStep == SEASON_STEP_GAME) {
         mPreviousStep = mStep;
         mStep = SEASON_STEP_START_DAY;
@@ -1401,7 +1354,7 @@ void cSeason::FinishGame()
 // Stores the game that a user has played.
 void cSeason::RecordUserGame()
 {
-    fn_800767DC(lbl_8061930C, lbl_806192E0->mGames[0]);
+    lbl_8061930C->RecordMiniGameAward(lbl_806192E0->mGames[0]);
 }
 
 // How much stronger or weaker than even a club is, -1 to 1, from the home club's side.
@@ -1489,7 +1442,7 @@ int cSeason::GetSeasonPart(int game, unsigned int team)
     if (IsPlayoffs() == 1)
         return SEASON_PART_LATE;
     cDatabaseTableManager* database = lbl_8061930C;
-    unsigned int count = database->CountPairedRows(fn_80078A38(database, team));
+    unsigned int count = database->CountGames(database->GetTeamLevel(team));
     float part = float(game) / float(count);
     if (part <= 0.85f) {
         if (part > 0.6f)
@@ -1505,7 +1458,7 @@ int cSeason::GetFanInterest(int game, unsigned int team)
 {
     if (!lbl_80619954) {
         cDatabaseTableManager* database = lbl_8061930C;
-        int level = fn_80078A38(database, team);
+        int level = database->GetTeamLevel(team);
         if (level == kTeamLevelCount)
             return 10;
         cStandings* standings = GetStandings(level);
@@ -1545,7 +1498,7 @@ void cSeason::AfterLoad()
 {
     UpdatePhase();
     mPreviousStep = SEASON_STEP_ROSTER_MOVES;
-    mDay = lbl_8061930C->GetPairedRowBoundaryKey();
+    mDay = lbl_8061930C->GetCurrentDay();
 }
 
 // The message event of each day of the week, from Sunday on.
@@ -1562,7 +1515,7 @@ void cSeason::StartDay()
     if (mPhase == SEASON_PHASE_NONE)
         UpdatePhase();
     cSeasonData& data = mData;
-    int day = database->GetPairedRowBoundaryKey();
+    int day = database->GetCurrentDay();
     if (fn_805666E0(data.mSchedule, day) == 1) {
         mState = SEASON_STOPPED;
         mStop = SEASON_STOP_TARGET_DAY;
@@ -1584,9 +1537,9 @@ void cSeason::StartDay()
         }
         mWasDeadlineShown = 0;
         if (mPhase == SEASON_PHASE_REGULAR) {
-            unsigned int game = database->FindPairedRowCodeBoundary(kTeamLevelMajor);
+            unsigned int game = database->GetNextGame(kTeamLevelMajor);
             if (mCalendar->IsAllStarGame(game, kTeamLevelMajor) == 1
-                && database->GetPairedRowSortKey(game, kTeamLevelMajor) == day) {
+                && database->GetGameDay(game, kTeamLevelMajor) == day) {
                 PickAllStarTeams();
                 mState = SEASON_STOPPED;
                 mStop = SEASON_STOP_ALL_STARS;
@@ -1732,8 +1685,8 @@ int cSeason::AreAllSchedulesOver()
     cDatabaseTableManager* database = lbl_8061930C;
     int areOver = 1;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
-        int isOver = !database->CountPairedRows(level)
-            || database->HasPairedRowHeaderCode(database->CountPairedRows(level) - 1, level);
+        int isOver = !database->CountGames(level)
+            || database->IsGamePlayed(database->CountGames(level) - 1, level);
         areOver = areOver && isOver;
     }
     return areOver;
@@ -1744,13 +1697,13 @@ int cSeason::IsUserGame(int level)
 {
     cDatabaseTableManager* database = lbl_8061930C;
     for (unsigned int user = 0; user < database->CountLabelRows(); ++user) {
-        unsigned int team = database->ReadPayloadIntByKey(fn_80083FC0(level), database->GetLabelRowWord(user));
-        unsigned int game = database->FindPairedRowCodeBoundary(level);
-        if (game < database->CountPairedRows(level)) {
-            unsigned int home = database->GetPairedRowTag(game, 0, level);
-            unsigned int away = database->GetPairedRowTag(game, 1, level);
+        unsigned int team = database->ReadPayloadIntByKey(GetLevelTeamField(level), database->GetLabelRowWord(user));
+        unsigned int game = database->GetNextGame(level);
+        if (game < database->CountGames(level)) {
+            unsigned int home = database->GetGameTeam(game, TEAM_HOME, level);
+            unsigned int away = database->GetGameTeam(game, TEAM_AWAY, level);
             if (home != away
-                && (home == team || away == team || fn_80075808(home) == 1 || fn_80075808(away) == 1))
+                && (home == team || away == team || IsAllStarTeam(home) == 1 || IsAllStarTeam(away) == 1))
                 return 1;
         }
     }
@@ -1771,24 +1724,24 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     settings->SetController(TEAM_AWAY, -1);
 
     cSeasonCalendar* calendar = mCalendar;
-    int seasonGame = database->FindPairedRowCodeBoundary(level);
-    int count = database->CountPairedRows(level);
-    int day = database->GetPairedRowSortKey(seasonGame, level);
-    int timeOfDay = fn_8032A278(database->GetPairedRowHeaderValue(seasonGame, level));
+    int seasonGame = database->GetNextGame(level);
+    int count = database->CountGames(level);
+    int day = database->GetGameDay(seasonGame, level);
+    int timeOfDay = fn_8032A278(database->GetGameTime(seasonGame, level));
     if (count == seasonGame) {
         EndDay();
         return 0;
     }
-    unsigned int home = database->GetPairedRowTag(seasonGame, 0, level);
-    unsigned int away = database->GetPairedRowTag(seasonGame, 1, level);
+    unsigned int home = database->GetGameTeam(seasonGame, TEAM_HOME, level);
+    unsigned int away = database->GetGameTeam(seasonGame, TEAM_AWAY, level);
     int city = database->ReadLookupIntByKey(0, home);
     if (!calendar->IsAllStarGame(seasonGame, level)) {
         cSeasonData& data = mData;
         if (fn_80565FD4(data.mSchedule, city, seasonGame) == 1) {
-            mMovedGame.mDay = database->GetPairedRowSortKey(seasonGame, level);
-            mMovedGame.mTime = database->GetPairedRowHeaderValue(seasonGame, level);
-            mMovedGame.mHome = database->GetPairedRowTag(seasonGame, 0, level);
-            mMovedGame.mAway = database->GetPairedRowTag(seasonGame, 1, level);
+            mMovedGame.mDay = database->GetGameDay(seasonGame, level);
+            mMovedGame.mTime = database->GetGameTime(seasonGame, level);
+            mMovedGame.mHome = database->GetGameTeam(seasonGame, TEAM_HOME, level);
+            mMovedGame.mAway = database->GetGameTeam(seasonGame, TEAM_AWAY, level);
             int newGame = fn_80566144(data.mSchedule, level, seasonGame);
             if (newGame != -1) {
                 mState = SEASON_STOPPED;
@@ -1805,7 +1758,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
         }
     }
     if (!home || !away || (home == away && IsPlayoffs() == 1)) {
-        database->MarkPairedRow(level, seasonGame);
+        database->MarkGamePlayed(level, seasonGame);
         return 0;
     }
 
@@ -1813,7 +1766,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     game->Reset();
     game->SetDate(level, seasonGame, day, timeOfDay);
     if (IsSpringTraining() == true)
-        introduction = database->ReadPayloadValueByKey(0x14, fn_80075948(database, home));
+        introduction = database->ReadPayloadValueByKey(ORG_SPRING, database->GetOrganization(home));
     game->mConditions->mUnk1C = introduction;
 
     cSeasonData& data = mData;
@@ -1828,7 +1781,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
 
     int homeLineup = 0;
     int awayLineup = 0;
-    fn_80078E10(database, away, home, settings->mUnk2C, &awayLineup, &homeLineup);
+    database->GetGameLineupTypes(away, home, settings->mDesignatedHitterRule, &awayLineup, &homeLineup);
     int homeSeasonPart = GetSeasonPart(seasonGame, home);
     int awaySeasonPart = GetSeasonPart(seasonGame, away);
     int homeRestMode = REST_TIRED_PLAYERS;
@@ -1843,7 +1796,8 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     } else if (!isSimulated) {
         unsigned int users = database->CountLabelRows();
         for (unsigned int user = 0; user < users; ++user) {
-            unsigned int team = database->ReadPayloadIntByKey(fn_80083FC0(level), database->GetLabelRowWord(user));
+            unsigned int team = database->ReadPayloadIntByKey(GetLevelTeamField(level),
+                                                              database->GetLabelRowWord(user));
             if (team == home) {
                 isHomeUser = 1;
                 strengthDifference = GetStrengthDifference(home, 0);
@@ -1854,9 +1808,9 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
                 awayRestMode = REST_NOBODY;
             }
         }
-        if (fn_80075808(home) == 1)
+        if (IsAllStarTeam(home) == 1)
             homeRestMode = REST_NOBODY;
-        if (fn_80075808(away) == 1)
+        if (IsAllStarTeam(away) == 1)
             awayRestMode = REST_NOBODY;
     }
     homeSetup.mTeamID = home;
@@ -1872,8 +1826,8 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     int homeInjuries = 0;
     int awayInjuries = 0;
     if (settings->mInjuries) {
-        homeInjuries = fn_80078D00(database, home);
-        awayInjuries = fn_80078D00(database, away);
+        homeInjuries = database->CanLosePlayer(home);
+        awayInjuries = database->CanLosePlayer(away);
     }
     game->GetTeam(TEAM_HOME)->mInjuriesLeft = homeInjuries;
     game->GetTeam(TEAM_AWAY)->mInjuriesLeft = awayInjuries;
@@ -1918,10 +1872,10 @@ void cSeason::PlayNextGame()
     int nextDay = -1;
     int nextTime = -1;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
-        unsigned int game = database->FindPairedRowCodeBoundary(level);
-        if (game < database->CountPairedRows(level)) {
-            int day = database->GetPairedRowSortKey(game, level);
-            int time = database->GetPairedRowHeaderValue(game, level);
+        unsigned int game = database->GetNextGame(level);
+        if (game < database->CountGames(level)) {
+            int day = database->GetGameDay(game, level);
+            int time = database->GetGameTime(game, level);
             if ((nextDay == -1 || day <= nextDay) && (nextTime == -1 || time <= nextTime || day < nextDay)) {
                 nextLevel = level;
                 nextGame = game;
@@ -1942,10 +1896,10 @@ void cSeason::PlayNextGame()
         EndDay();
     } else {
         fn_8056808C(mData.mSchedule);
-        unsigned int home = database->GetPairedRowTag(nextGame, 0, nextLevel);
-        unsigned int away = database->GetPairedRowTag(nextGame, 1, nextLevel);
+        unsigned int home = database->GetGameTeam(nextGame, TEAM_HOME, nextLevel);
+        unsigned int away = database->GetGameTeam(nextGame, TEAM_AWAY, nextLevel);
         if (!home || !away) {
-            database->MarkPairedRow(nextLevel, nextGame);
+            database->MarkGamePlayed(nextLevel, nextGame);
             mPreviousStep = mStep;
             mStep = SEASON_STEP_START_DAY;
         } else if (SetUpGame(nextLevel, 1, 1) == 1 && mState != SEASON_STOPPED) {
@@ -2023,9 +1977,9 @@ void cSeason::NoteInjuries(int (*isHurt)[2])
     cDatabaseTableManager* database = lbl_8061930C;
     for (TeamSide side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
         unsigned int team = game->GetTeam(side)->GetTeamID();
-        unsigned int count = database->GetIndexedRowWordCount(team);
+        unsigned int count = database->CountTeamPlayers(team);
         for (unsigned int i = 0; i < count; ++i) {
-            unsigned int player = fn_8007F24C(database, team, i);
+            unsigned int player = database->GetTeamPlayer(team, i);
             int injury = database->ReadAuxiliaryIntByKey(0x1E, player);
             int days = database->ReadAuxiliaryIntByKey(0x1F, player);
             if (injury && days > 0)
@@ -2047,24 +2001,25 @@ void cSeason::ReportInjuries(int (*wasHurt)[2])
     unsigned int user = database->GetLabelRowWord(0);
     for (TeamSide side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
         unsigned int team = game->GetTeam(side)->GetTeamID();
-        unsigned int count = database->GetIndexedRowWordCount(team);
+        unsigned int count = database->CountTeamPlayers(team);
         for (i = 0; i < count; ++i) {
             if (!wasHurt[i][side]) {
-                unsigned int player = fn_8007F24C(database, team, i);
+                unsigned int player = database->GetTeamPlayer(team, i);
                 unsigned int club;
-                if (fn_80075808(team) == 1)
-                    club = fn_80077BC4(database, player);
+                if (IsAllStarTeam(team) == 1)
+                    club = database->GetPlayerTeam(player);
                 else
                     club = team;
                 int injury = database->ReadAuxiliaryIntByKey(0x1E, player);
                 int days = database->ReadAuxiliaryIntByKey(0x1F, player);
                 if (injury && (days || injury != INJURY_SUSPENDED)) {
                     if (cFESettings::Get()->IsFranchise() && injury != INJURY_SUSPENDED && days != INJURY_FOR_GOOD) {
-                        int row = fn_8007A11C(database, player);
+                        int row = database->GetPlayerRow(player);
                         int trainer = 36;
                         if (club)
                             trainer = database->ReadTable4IntByKey(
-                                0xA, database->ReadPayloadReferenceByKey(0xD, fn_80075948(database, club)));
+                                TRAINER_RECOVERY,
+                                database->ReadPayloadReferenceByKey(ORG_TRAINER_NL, database->GetOrganization(club)));
                         float skill = trainer >= 70 ? (trainer - 70) / 30.0f : (trainer - 70) / 34.0f;
                         float chance = fn_8056FFB0() * 0.4f;
                         days -= int(days * skill * chance);
@@ -2074,18 +2029,18 @@ void cSeason::ReportInjuries(int (*wasHurt)[2])
                     }
                     unsigned int rotation[5];
                     for (i = 0; i <= 4; ++i) {
-                        rotation[i] = database->GetIndexedRowSequenceWord(club, i);
+                        rotation[i] = database->GetStarter(club, i);
                         if (rotation[i] == player)
                             rotation[i] = 0;
                     }
-                    database->RemoveIndexedRowWord(club, player);
-                    fn_8007F330(database, club, player);
+                    database->RemoveTeamPlayer(club, player);
+                    database->AddTeamPlayer(club, player);
                     for (i = 0; i <= 4; ++i)
-                        database->SetIndexedRowSequenceWord(club, rotation[i], i);
+                        database->SetStarter(club, rotation[i], i);
                     lbl_8061930C->GetEmailInbox()->SendInjury(player, club, injury, days);
                     if (days > 45)
                         database->WriteAuxiliaryIntByKey(0x33, player, 1);
-                    if (fn_80075948(database, club) == user) {
+                    if (database->GetOrganization(club) == user) {
                         mPlayer = player;
                         mState = SEASON_STOPPED;
                         mStop = SEASON_STOP_INJURY;
@@ -2118,7 +2073,7 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
         unsigned int club = teams[i];
         int clubProblem = CheckTeam(club);
         if (clubProblem) {
-            unsigned int organization = fn_80075948(database, club);
+            unsigned int organization = database->GetOrganization(club);
             int isUser = IsFirstUser(database, organization);
             if (isUser && !checkUser) {
                 *team = club;
@@ -2133,9 +2088,9 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
                 database->WritePayloadValueByKey(0x15, organization, 0xFFFF);
             int isStillWrong = fn_8055EBAC(club, &freeAgents);
             if (IsOffseason() && mOffseason->mStage == OFFSEASON_DONE && !isUser) {
-                float payroll = fn_80079E74(database, organization);
+                float payroll = database->GetPayroll(organization);
                 float budget = payroll * 1.1f;
-                database->WritePayloadValueByKey(0x15, organization, fn_80079F90(database, budget));
+                database->WritePayloadValueByKey(ORG_BUDGET, organization, database->GetMoneySteps(budget));
             }
             if (isStillWrong) {
                 *team = database->ReadPayloadIntByKey(0, organization);
@@ -2147,17 +2102,17 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
     return 1;
 }
 
-// What keeps a club from playing, or 0: too few players, too few pitchers, no money left.
+// What keeps a club from playing, or 0: too few players, too few healthy hitters, no money left.
 int cSeason::CheckTeam(unsigned int team)
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    int problem = fn_8007F3A0(database, team);
+    int problem = database->GetRosterProblem(team);
     if (problem)
         return problem;
-    unsigned int organization = fn_80075948(database, team);
+    unsigned int organization = database->GetOrganization(team);
     if (organization) {
         int fewest = 0;
-        switch (fn_80078A38(database, team)) {
+        switch (database->GetTeamLevel(team)) {
         case kTeamLevelMajor:
             fewest = 25;
             break;
@@ -2171,20 +2126,20 @@ int cSeason::CheckTeam(unsigned int team)
             fewest = 20;
             break;
         }
-        if (database->GetIndexedRowWordCount(team) < fewest)
+        if (database->CountTeamPlayers(team) < fewest)
             return ROSTER_TOO_SMALL;
     }
-    int unk1;
-    int unk2;
-    int unk3;
+    int hurtPitchers;
     int pitchers;
-    fn_80078AE0(database, team, &unk1, &unk2, &unk3, &pitchers);
-    if (pitchers <= 9)
-        return ROSTER_TOO_FEW_PITCHERS;
-    if (fn_8007FDF8(database) == 12 || fn_8007FDF8(database) == 13) {
-        int hasBudget = database->GetSavedGameOptions()->mUnk1E0 == 1;
+    int hurtHitters;
+    int hitters;
+    database->CountHealthyPlayers(team, &hurtPitchers, &pitchers, &hurtHitters, &hitters);
+    if (hitters < MIN_HEALTHY_HITTERS)
+        return ROSTER_TOO_FEW_HITTERS;
+    if (database->GetGameMode() == GAMEMODE_DYNASTYMODE || database->GetGameMode() == GAMEMODE_OWNERMODE) {
+        int hasBudget = database->GetSavedGameOptions()->mUsesBudget == 1;
         if (organization && hasBudget) {
-            float money = fn_80079EFC(database, organization);
+            float money = database->GetMoneyLeft(organization);
             if (money < 0.0f)
                 return ROSTER_OVER_BUDGET;
         }
@@ -2208,16 +2163,16 @@ float cSeason::GetStarterRating(unsigned int team)
         float total = 0.0f;
         float count = 0.0f;
         unsigned int player;
-        int capacity = database->GetIndexedRowSectionMappingCapacity(team, section);
+        int capacity = database->CountBatters(team, section);
         for (int i = 0; i < capacity; ++i) {
-            player = fn_8007DF5C(database, team, section, i);
-            if (!fn_8007A270(database, player)) {
-                total = total + database->ReadAuxiliaryIntByKey(PLAYER_POTENTIAL, player) + 1.0f;
+            player = database->GetBatter(team, section, i);
+            if (!database->IsPitcher(player)) {
+                total = total + database->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player) + 1.0f;
                 count += 1.0f;
             }
         }
-        player = database->GetIndexedRowCurrentWord(team);
-        total += (database->ReadAuxiliaryIntByKey(PLAYER_POTENTIAL, player) + 1.0f) * count;
+        player = database->GetNextStarter(team);
+        total += (database->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player) + 1.0f) * count;
         count += count;
         return total / (count * 5.0f);
     }
@@ -2229,7 +2184,7 @@ float cSeason::GetStarterRating(unsigned int team)
 void cSeason::SetVisitorStrength()
 {
     cBackend* game = lbl_806192E0->mGames[0];
-    if (fn_80078A38(lbl_8061930C, game->GetTeam(TEAM_HOME)->GetTeamID()) == kTeamLevelMajor)
+    if (lbl_8061930C->GetTeamLevel(game->GetTeam(TEAM_HOME)->GetTeamID()) == kTeamLevelMajor)
         game->SetVisitorStrength(GetStarterRating(game->GetTeam(TEAM_AWAY)->GetTeamID()));
     else
         game->SetVisitorStrength(0.75f);
@@ -2250,8 +2205,8 @@ void cSeason::CalculateHomeWinningPercentage()
 // How many games a club is behind the leader of its division, 0 for one that is in none.
 static inline float GetGamesBehind(cStandings* standings, unsigned int team)
 {
-    int division = lbl_8061930C->ReadLookupIntByKey(1, team);
-    if (division != NO_DIVISION)
+    int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
+    if (division != DIVISION_SPECIAL)
         return fn_80574A04(standings, division, team);
     return 0.0f;
 }
@@ -2267,30 +2222,31 @@ void cSeason::SetAttendance()
     int isUserGame = 0;
     unsigned int user = database->GetLabelRowWord(0);
     for (TeamSide side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
-        if (fn_80075948(database, game->GetTeam(side)->GetTeamID()) == user)
+        if (database->GetOrganization(game->GetTeam(side)->GetTeamID()) == user)
             isUserGame = 1;
     }
     if (!isUserGame && mKind == SEASON_OWNER && game->IsSeasonAllStarGame() == 1
-        && fn_80075CF0(cFESettings::FindTeam(database->ReadPayloadIntByKey(0, user)), Get()->GetCurrentDay()) == 1)
+        && HostsAllStarGame(cFESettings::FindTeam(database->ReadPayloadIntByKey(ORG_TEAM_MLB, user)),
+                            Get()->GetCurrentDay()) == 1)
         isUserGame = 1;
     if (!isUserGame) {
         attendance = 1.0f;
     } else {
         unsigned int home = game->GetTeam(TEAM_HOME)->GetTeamID();
         unsigned int away = game->GetTeam(TEAM_AWAY)->GetTeamID();
-        int level = fn_80078A38(database, home);
+        int level = database->GetTeamLevel(home);
         cTeamRanking homeRanking(GetLevelTeams(level));
         homeRanking.SortByPayroll();
         float homePayroll = (6 - homeRanking.GetTier(home)) / 6.0f;
         int isOwnersPark = mKind == SEASON_OWNER && level == kTeamLevelMajor
-            && (fn_80075948(database, home) == user || game->IsSeasonAllStarGame() == 1);
+            && (database->GetOrganization(home) == user || game->IsSeasonAllStarGame() == 1);
         if (isOwnersPark == 1) {
             attendance = database->GetOwnerFinances()->GetAttendance()->Fill(level);
         } else if (IsPlayoffs() == 1) {
             attendance = 1.0f;
         } else {
             cStandings* standings = 0;
-            cTeamRanking awayRanking(GetLevelTeams(fn_80078A38(database, away)));
+            cTeamRanking awayRanking(GetLevelTeams(database->GetTeamLevel(away)));
             awayRanking.SortByPayroll();
             float awayPayroll = (6 - awayRanking.GetTier(away)) / 6.0f;
             float interest = GetFanInterest(game->mConditions->mSeasonGame, home) / 10.0f;
@@ -2334,7 +2290,7 @@ void cSeason::SetFanInterest()
     unsigned int user = database->GetLabelRowWord(0);
     for (TeamSide side = TEAM_HOME; side <= TEAM_AWAY && userSide == NUM_TEAM_SIDES; ++side) {
         for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
-            unsigned int team = database->ReadPayloadIntByKey(fn_80083FC0(level), user);
+            unsigned int team = database->ReadPayloadIntByKey(GetLevelTeamField(level), user);
             if (game->GetTeam(side)->GetTeamID() == team) {
                 userSide = side;
                 break;
@@ -2380,11 +2336,11 @@ void cSeason::SetNextVisitor()
     cDatabaseTableManager* database = lbl_8061930C;
     int level = game->mConditions->mLevel;
     unsigned int home = game->GetTeam(TEAM_HOME)->GetTeamID();
-    int next = mCalendar->FindGame(database->FindPairedRowCodeBoundary(level) + 1, kSearchForward, kGameNotPlayed,
+    int next = mCalendar->FindGame(database->GetNextGame(level) + 1, kSearchForward, kGameNotPlayed,
                                    level, home, kOpponentAny, TEAM_HOME, 0, kNoDivision);
-    if (next != kNoGame && next < database->CountPairedRows(level))
+    if (next != kNoGame && next < database->CountGames(level))
         game->mGame.mState->mNextVisitor =
-            database->ReadLookupIntByKey(2, database->GetPairedRowTag(next, 1, level));
+            database->ReadLookupIntByKey(TEAM_ARTID, database->GetGameTeam(next, TEAM_AWAY, level));
 }
 
 // Tells the game how many games in a row the two clubs have won or lost.
@@ -2394,8 +2350,8 @@ void cSeason::SetStreaks()
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int home = game->mGame.GetState()->mTeams[TEAM_HOME].mRecord.mKey;
     unsigned int away = game->mGame.GetState()->mTeams[TEAM_AWAY].mRecord.mKey;
-    game->GetTeam(TEAM_AWAY)->mStreak = fn_800768E0(database, away);
-    game->GetTeam(TEAM_HOME)->mStreak = fn_800768E0(database, home);
+    game->GetTeam(TEAM_AWAY)->mStreak = database->GetStreak(away);
+    game->GetTeam(TEAM_HOME)->mStreak = database->GetStreak(home);
 }
 
 // The new year begins: every organization's payrolls of the coming years move up by one, and the
@@ -2406,7 +2362,7 @@ void cSeason::AdvancePayrolls()
     cTeamList<130> teams;
     ListTeams(&teams, TEAMS_IN_LEAGUES | TEAMS_MAJORS);
     for (unsigned int i = 0; i < teams.GetCount(); ++i) {
-        unsigned int organization = fn_80075948(database, teams[i]);
+        unsigned int organization = database->GetOrganization(teams[i]);
         database->WritePayloadValueByKey(0x16, organization, database->ReadPayloadValueByKey(0x17, organization));
         database->WritePayloadValueByKey(0x17, organization, database->ReadPayloadValueByKey(0x18, organization));
         database->WritePayloadValueByKey(0x18, organization, database->ReadPayloadValueByKey(0x19, organization));
@@ -2431,24 +2387,34 @@ void cSeason::CountAwards(int isEndOfYear)
         cSeasonAwards* awards = mData.mAwards;
         if (cFESettings::Get()->IsOwner())
             awards->GiveSeasonAwards();
-        CountAward(database, HONOR_MVP, fn_80077BC4(database, awards->GetWinner(AWARD_MVP, 0, 0)));
-        CountAward(database, HONOR_MVP, fn_80077BC4(database, awards->GetWinner(AWARD_MVP, 1, 0)));
-        CountAward(database, HONOR_ALL_STAR_MVP, fn_80077BC4(database, awards->GetWinner(AWARD_ALL_STAR_GAME, 0, 0)));
-        CountAward(database, HONOR_CY_YOUNG, fn_80077BC4(database, awards->GetWinner(AWARD_CY_YOUNG, 0, 0)));
-        CountAward(database, HONOR_CY_YOUNG, fn_80077BC4(database, awards->GetWinner(AWARD_CY_YOUNG, 1, 0)));
-        CountAward(database, HONOR_ROOKIE, fn_80077BC4(database, awards->GetWinner(AWARD_ROOKIE, 0, 0)));
-        CountAward(database, HONOR_ROOKIE, fn_80077BC4(database, awards->GetWinner(AWARD_ROOKIE, 1, 0)));
-        CountAward(database, HONOR_RELIEVER, fn_80077BC4(database, awards->GetWinner(AWARD_RELIEVER, 0, 0)));
-        CountAward(database, HONOR_RELIEVER, fn_80077BC4(database, awards->GetWinner(AWARD_RELIEVER, 1, 0)));
-        CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, awards->GetWinner(AWARD_SILVER_SLUGGER_DH, 0, 0)));
-        CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, awards->GetWinner(AWARD_SILVER_SLUGGER_P, 1, 0)));
+        CountAward(database, HONOR_MVP, database->GetPlayerTeam(awards->GetWinner(AWARD_MVP, LEAGUE_AMERICAN, 0)));
+        CountAward(database, HONOR_MVP, database->GetPlayerTeam(awards->GetWinner(AWARD_MVP, LEAGUE_NATIONAL, 0)));
+        CountAward(database, HONOR_ALL_STAR_MVP, database->GetPlayerTeam(awards->GetWinner(AWARD_ALL_STAR_GAME, 0, 0)));
+        CountAward(database, HONOR_CY_YOUNG,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_CY_YOUNG, LEAGUE_AMERICAN, 0)));
+        CountAward(database, HONOR_CY_YOUNG,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_CY_YOUNG, LEAGUE_NATIONAL, 0)));
+        CountAward(database, HONOR_ROOKIE,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_ROOKIE, LEAGUE_AMERICAN, 0)));
+        CountAward(database, HONOR_ROOKIE,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_ROOKIE, LEAGUE_NATIONAL, 0)));
+        CountAward(database, HONOR_RELIEVER,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_RELIEVER, LEAGUE_AMERICAN, 0)));
+        CountAward(database, HONOR_RELIEVER,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_RELIEVER, LEAGUE_NATIONAL, 0)));
+        CountAward(database, HONOR_SILVER_SLUGGER,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_SILVER_SLUGGER_DH, LEAGUE_AMERICAN, 0)));
+        CountAward(database, HONOR_SILVER_SLUGGER,
+                   database->GetPlayerTeam(awards->GetWinner(AWARD_SILVER_SLUGGER_P, LEAGUE_NATIONAL, 0)));
         for (i = AWARD_SILVER_SLUGGER_C; i <= AWARD_SILVER_SLUGGER_OF; ++i) {
             int winners = 1;
             if (i == AWARD_SILVER_SLUGGER_OF)
                 winners = 3;
             for (place = 0; place < winners; ++place) {
-                CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, awards->GetWinner(i, 0, place)));
-                CountAward(database, HONOR_SILVER_SLUGGER, fn_80077BC4(database, awards->GetWinner(i, 1, place)));
+                CountAward(database, HONOR_SILVER_SLUGGER,
+                           database->GetPlayerTeam(awards->GetWinner(i, LEAGUE_AMERICAN, place)));
+                CountAward(database, HONOR_SILVER_SLUGGER,
+                           database->GetPlayerTeam(awards->GetWinner(i, LEAGUE_NATIONAL, place)));
             }
         }
         for (i = AWARD_GOLD_GLOVE_P; i <= AWARD_GOLD_GLOVE_OF; ++i) {
@@ -2456,8 +2422,10 @@ void cSeason::CountAwards(int isEndOfYear)
             if (i == AWARD_GOLD_GLOVE_OF)
                 winners = 3;
             for (place = 0; place < winners; ++place) {
-                CountAward(database, HONOR_GOLD_GLOVE, fn_80077BC4(database, awards->GetWinner(i, 0, place)));
-                CountAward(database, HONOR_GOLD_GLOVE, fn_80077BC4(database, awards->GetWinner(i, 1, place)));
+                CountAward(database, HONOR_GOLD_GLOVE,
+                           database->GetPlayerTeam(awards->GetWinner(i, LEAGUE_AMERICAN, place)));
+                CountAward(database, HONOR_GOLD_GLOVE,
+                           database->GetPlayerTeam(awards->GetWinner(i, LEAGUE_NATIONAL, place)));
             }
         }
     } else {
@@ -2509,7 +2477,7 @@ void cSeason::CountAwards(int isEndOfYear)
 // Adds one honor (an HONOR_ value) to the organization a club belongs to.
 void cSeason::CountAward(cDatabaseTableManager* manager, int honor, unsigned int team)
 {
-    unsigned int organization = fn_80075948(manager, team);
+    unsigned int organization = manager->GetOrganization(team);
     manager->WriteSecondaryPayloadIntByKey(honor, organization,
                                            manager->ReadSecondaryPayloadIntByKey(honor, organization) + 1);
 }

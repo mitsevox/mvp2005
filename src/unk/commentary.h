@@ -791,6 +791,5 @@ private:
 extern Commentary* gCommentary;
 extern int gSpeechBankLimit;
 extern int gSpeechBankCount;
-extern bool gStreamOn[NUM_STREAMS];
 
 #endif

@@ -4,8 +4,8 @@ GV4E69-rev0, 0x8053CB1C, pinned ProDG profile for `unk_8052A208.cpp`.
 
 | Form | Full objdiff result |
 | --- | --- |
-| Search the five original byte slots and extend the active count through the sequence subobject. Both emit 30 instructions. The compiled loop hoists the sequence base instead of forming it after loading the index pointer. | 91.333336% |
+| Search the five places of the rotation (`mRotation`) and add to its count. Both emit 30 instructions. The compiled loop works out the address of the rotation before the loop instead of after loading the index pointer. | 91.333336% |
 
-Flattening the sequence fields produces 81.36% instruction-only agreement. Using the pointer through the local sequence reference in every access produces 70% and saves an extra register. Keeping the typed group with the row-relative index pointer reaches 93.33% instruction-only agreement.
+Separate count and place fields in the row instead of the list class produce 81.36% instruction-only agreement. Using the pointer through a local reference to the rotation in every access produces 70% and saves an extra register. Keeping the list with the row-relative index pointer reaches 93.33% instruction-only agreement.
 
 The typed source remains for comparison. The linked build retains the retail body.

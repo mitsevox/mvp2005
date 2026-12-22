@@ -2856,16 +2856,16 @@ void Commentator::OnScriptBatter(int entry, PlayState* play)
 // Says which team's ballpark this is. An owner's own park goes by the club that plays there.
 void Commentator::SayStadium(int entry, PlayState* play)
 {
-    int stadium = fn_80075E7C(mEvents[entry].mScene->mBackend->mConditions->mStadium);
+    int ballpark = GetStadiumBallpark(mEvents[entry].mScene->mBackend->mConditions->mStadium);
     int team = 0;
-    if (stadium == PARK_OWNER) {
+    if (ballpark == PARK_OWNER) {
         const int teams[16] = { 101, 114, 102, 103, 104, 115, 105, 106, 107, 108, 109, 110, 111, 112, 113, 116 };
         int owner = mEvents[entry].mScene->mBackend->mConditions->mUnk78;
         if (owner >= 1 && owner <= 16) {
             team = teams[owner - 1];
         }
     } else {
-        team = gBallparkTeams[stadium];
+        team = gBallparkTeams[ballpark];
     }
     if (team) {
         Speech_stadium_fly_in(team);
@@ -4316,8 +4316,8 @@ void Commentator::OnDefensiveAlignment(int entry, PlayState* play)
 void Commentator::OnStartingPitcher(int entry, PlayState* play)
 {
     cPlayer* pitcher = mEvents[entry].mScene->GetLineupPlayer(TEAM_AWAY, 0);
-    if (fn_80076644(POSITION_PITCHER, pitcher->Get(PLAYERATTRIB_PRIMARY_POSITION),
-                    pitcher->Get(PLAYERATTRIB_SECONDARY_POSITION))) {
+    if (CanPlayPosition(POSITION_PITCHER, pitcher->Get(PLAYERATTRIB_PRIMARY_POSITION),
+                        pitcher->Get(PLAYERATTRIB_SECONDARY_POSITION))) {
         if (play->mPitcher->mInt708 == TEAM_HOME) {
             Speech_starting_pitcher_intro(play->GetTimeOfDayMask(), play->GetFranchiseMask(),
                                           play->GetHasNameMask(play->mPitcher), play->GetPitcherName());

@@ -274,7 +274,7 @@ void cFEIGRosterPOpt::FormatInjury(unsigned short* text, int isBatting) {
     unsigned short name[100];
     FormatPlayerName(name, playerID, 0);
     int rosterIndex = team->FindRosterIndex(playerID, 1);
-    int injury = team->mPlayers.mPlayerRatings.ReadInt(PLAYER_INJURY, rosterIndex);
+    int injury = team->mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_INJURYTYPE, rosterIndex);
     USTR_substitute2(text, lbl_8061977C->GetText(14701), name,
                      lbl_8061977C->GetText(fn_800E6058(injury)));
 }

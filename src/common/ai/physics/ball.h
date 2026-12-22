@@ -305,6 +305,12 @@ public:
     // The saved state of the ball's pose: rolling, thrown and so on.
     int GetPoseState() const { return mPoseState; }
     int GetUnk38C() const { return mUnk38C; }
+
+    // The home run showdown's marks on a ball.
+    int IsMoneyBall() const { return mFlagBits.mMoneyBall; }
+    void SetMoneyBall(int moneyBall) { mFlagBits.mMoneyBall = moneyBall; }
+    int IsMeasured() const { return mFlagBits.mMeasured; }
+    void SetMeasured(int measured) { mFlagBits.mMeasured = measured; }
     // The time along the current prediction, in seconds.
     float GetFlightTime() { return mFlightTime; }
 
@@ -392,7 +398,10 @@ public:
     union {
         unsigned int mFlags; // 0x4A4 packed state flags
         struct {
-            unsigned int : 7;
+            unsigned int : 4;
+            unsigned int mMoneyBall : 1; // the pitch counts twice in the home run showdown
+            unsigned int mMeasured : 1;  // a hit ball whose distance is not counted yet
+            unsigned int mHomeRunCounted : 1;
             unsigned int mFlag4A4_1000000 : 1;
             unsigned int mFlag4A4_800000 : 1;
             unsigned int : 23;

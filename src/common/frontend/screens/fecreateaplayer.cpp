@@ -15,16 +15,16 @@
 extern "C" void fn_803043D4(int, unsigned int player);
 
 // Whether the menus say if the drawn player wears a hat.
-extern int gOverrideHatDecision;
+extern bool gOverrideHatDecision;
 
 // Whether the drawn player wears a hat then.
-extern int gWearingHat;
+extern bool gWearingHat;
 
 // gOverrideHatDecision as it was before the screen changed it.
-extern int lbl_806221F8;
+extern bool lbl_806221F8;
 
 // gWearingHat as it was before the screen changed it.
-extern int lbl_806221FC;
+extern bool lbl_806221FC;
 
 // The answer to the question whether to leave.
 void cFECreateaplayer::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {

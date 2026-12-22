@@ -37,7 +37,7 @@ void cDebugText::Add(float seconds, float x, float y, const char* text, int whit
 // Shows a line for one frame.
 void PrintDebugText(float x, float y, const char* format, ...)
 {
-    if (lbl_8068B4BC) {
+    if (gDrawDebugText) {
         char text[256];
         va_list args;
         va_start(args, format);
@@ -50,7 +50,7 @@ void PrintDebugText(float x, float y, const char* format, ...)
 // Shows a line for some seconds.
 void ShowDebugText(float seconds, float x, float y, const char* format, ...)
 {
-    if (lbl_8068B4BC) {
+    if (gDrawDebugText) {
         char text[256];
         va_list args;
         va_start(args, format);
@@ -64,13 +64,13 @@ void ShowDebugText(float seconds, float x, float y, const char* format, ...)
 // They are not written to the depth buffer.
 void cDebugText::Update()
 {
-    if (lbl_8068B4BC) {
+    if (gDrawDebugText) {
         cRenderManager* renderManager = lbl_8061FEDC;
-        if (lbl_80620334)
+        if (gDisplaySwingCalcs)
             renderManager->DrawSwingNumbersBox();
         renderManager->DisableDepthWrites();
         for (int i = 0; i < mCount; ++i)
-            renderManager->DrawText(mLines[i].mText, mLines[i].mX, mLines[i].mY, mLines[i].mWhite, 22);
+            renderManager->DrawText(mLines[i].mX, mLines[i].mY, mLines[i].mText, mLines[i].mWhite, 22);
         renderManager->EnableDepthWrites();
     }
 }
@@ -78,7 +78,7 @@ void cDebugText::Update()
 // Draws a line now, over what is already on the screen.
 void DrawDebugText(float x, float y, const char* format, ...)
 {
-    if (lbl_8068B4BC) {
+    if (gDrawDebugText) {
         char text[256];
         va_list args;
         va_start(args, format);
@@ -86,7 +86,7 @@ void DrawDebugText(float x, float y, const char* format, ...)
         va_end(args);
         cRenderManager* renderManager = lbl_8061FEDC;
         renderManager->DisableDepthWrites();
-        renderManager->DrawText(text, x, y, 1, 22);
+        renderManager->DrawText(x, y, text, 1, 22);
         renderManager->EnableDepthWrites();
     }
 }
@@ -95,7 +95,7 @@ void DrawDebugText(float x, float y, const char* format, ...)
 // the one removed: each later line is copied there in turn.
 void cDebugText::ClientSlot5()
 {
-    if (!lbl_8068B4BC) {
+    if (!gDrawDebugText) {
         Clear();
         return;
     }

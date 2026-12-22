@@ -415,11 +415,6 @@ void cPitcherAIUnk440::Reset()
 // How far the CPU's accuracy strays from a perfect pitch.
 float gCPUAccuracySpread = 0.12f;
 
-// Finds the cell that holds a point. Returns whether there is one.
-extern "C" int fn_800ADB5C(cPitchingGrid* grid, COORD2 point, int* column, int* row);
-// The pitch a cell asks for, or -1 outside the grid.
-extern "C" int fn_800ADF28(cPitchingGrid* grid, int column, int row);
-
 static const int gRecentPitches[4] = {0, 12, 8, 5};
 
 // By difficulty: the rolls out of 100 below which the CPU's quick pick takes the pitcher's first,
@@ -754,15 +749,15 @@ bool cPitcherAIUnk440::MissesZone()
 // cell asks for.
 bool cPitcherAIUnk440::ChooseGridAim(COORD2* target, int* pitch)
 {
-    cPitchingGrid* grid = fn_800AEC78(fn_800AB5C8(lbl_80619D10), mScene);
+    cPitchingGrid* grid = cOverlayManager::sManager->AsPMG()->GetGrid(mScene);
     if (grid) {
         int column, row;
         float reach = grid->mReach - 0.1f;
 #line 1214
         target->x = mScene->RandomFloat(reach * 2.0f, __FILE__, __LINE__) - reach;
         target->y = mScene->RandomFloat(reach * 2.0f, __FILE__, __LINE__) - reach;
-        fn_800ADB5C(grid, *target, &column, &row);
-        int cell = fn_800ADF28(grid, column, row);
+        grid->FindCell(*target, &column, &row);
+        int cell = grid->GetCellPitch(column, row);
         *pitch = mAI->GetUnk4C(4, cell);
     }
     return true;

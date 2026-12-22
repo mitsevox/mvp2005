@@ -25,19 +25,27 @@ enum eStadium {
     STADIUM_SPOTDAY = 29,
     STADIUM_VENUDAY = 34, // Owner mode's ballpark, by day and by night.
     STADIUM_A002DAY = 35,
-    STADIUM_MIN1DAY = 37, // The batting mini-game's.
-    STADIUM_MIN2DAY = 38,
+    STADIUM_MIN1DAY = 37, // The batting minigame's.
+    STADIUM_MIN2DAY = 38, // A minigame's too, by its name.
     STADIUM_FENCDAY = 39,
     STADIUM_SBCPNITE = 57,
     STADIUM_SAFENITE = 62,
+    STADIUM_TIGRNITE = 65,
+    STADIUM_ASTRDOME = 69,
     STADIUM_OLYMDOME = 71,
     STADIUM_TROPDOME = 72,
+    STADIUM_VETEDAY = 73,
+    STADIUM_QUALNITE = 74,
+    STADIUM_CLEVDAY = 75,
+    STADIUM_METPNITE = 76,
     STADIUM_HIRANITE = 77,
+    STADIUM_AAA1NITE = 78,
     STADIUM_AAA2NITE = 79,
     STADIUM_AAA3NITE = 80,
     STADIUM_AA01NITE = 81,
     STADIUM_AA03NITE = 83,
-    STADIUM_VENUNITE = 85
+    STADIUM_VENUNITE = 85,
+    STADIUM_CINEDAY = 86
 };
 
 void CopyStadiumAssetName(char* output, int stadium);
@@ -103,12 +111,29 @@ public:
     void InitWind();
     void SetLightPosition(const COORD3& position) { mLightPosition = position; }
     void SetNetGroup(void* group) { mNetGroup = group; }
+    // Works out how far the wind carries a ball from its speed and direction.
+    void UpdateWindVector();
     // How the wind blows along the field.
     COORD3 GetWind() const { return mWind; }
+
+    // The wind at the moment, and the wind it varies about.
     void GetWind(float& speed, float& direction) const
     {
         speed = mWindSpeed;
         direction = mWindDirection;
+    }
+    void GetBaseWind(float& speed, float& direction) const
+    {
+        speed = mBaseWindSpeed;
+        direction = mBaseWindDirection;
+    }
+    void SetWind(float speed, float direction, float baseSpeed, float baseDirection)
+    {
+        mWindSpeed = speed;
+        mWindDirection = direction;
+        mBaseWindSpeed = baseSpeed;
+        mBaseWindDirection = baseDirection;
+        UpdateWindVector();
     }
 
 private:
@@ -139,10 +164,12 @@ private:
     cStadiumTransformMarker mTransformMarkers[16]; // 0x1160
     char mPad1B60[0x1E4];                          // 0x1B60 other placement and configuration
     COORD3 mWind;                                  // 0x1D44
-    char mPad1D50[0xC];                            // 0x1D50
-    float mWindSpeed;                              // 0x1D5C
-    float mWindDirection;                          // 0x1D60
-    char mPad1D64[0x8];                            // 0x1D64
+    char mPad1D50[0x4];                            // 0x1D50 unknown
+    float mWindSpeed;                              // 0x1D54
+    float mWindDirection;                          // 0x1D58
+    float mBaseWindSpeed;                          // 0x1D5C the wind that it varies about
+    float mBaseWindDirection;                      // 0x1D60
+    char mPad1D64[0x8];                            // 0x1D64 unknown
     int mDugoutSideOrder;                          // 0x1D6C selects the first side-relative position
     char mPad1D70[0x10];                           // 0x1D70 remaining stadium allocation
 };

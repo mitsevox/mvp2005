@@ -21,7 +21,7 @@ cFEInfoMenu::cFEInfoMenu(const char* name, bool visible, bool enabled, int x, in
 void cFEInfoMenu::OnEnter() {
     cFEMenuScreen::OnEnter();
     int round = GetPlayoffRound(cFESettings::Get()->mData.mUnk600);
-    unsigned int lastGame = lbl_8061930C->CountPairedRows(0) - 1;
+    unsigned int lastGame = lbl_8061930C->CountGames(kTeamLevelMajor) - 1;
     cFEText* title = cFEManager::Get()->GetScreen("TITLETEXT")->Get("TITLE", true)->AsText();
     if (cFESettings::Get()->IsTournament()) {
         mMenu = Get("TOURNAMENT", true)->AsGridGroup();
@@ -48,14 +48,14 @@ void cFEInfoMenu::OnEnter() {
             Get("PLAYOFF", true)->SetVisible(false);
         }
         if (round == -1) {
-            if (lbl_8061930C->HasPairedRowHeaderCode(lastGame, 0)) {
+            if (lbl_8061930C->IsGamePlayed(lastGame, kTeamLevelMajor)) {
                 title->SetTextId(17500);
             } else if (cSeason::Get()->IsSpringTraining()) {
                 cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->FindScreen("FTOPBAR");
                 topBar->SetVisible(false);
                 topBar->ShowTeam();
             }
-        } else if (round > -1 && lbl_8061930C->HasPairedRowHeaderCode(lastGame, 0)) {
+        } else if (round > -1 && lbl_8061930C->IsGamePlayed(lastGame, kTeamLevelMajor)) {
             title->SetTextId(17501);
         } else {
             title->SetTextId(14423);

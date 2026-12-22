@@ -4,8 +4,8 @@
 #include "common/script/scriptstatics.h"
 #include <stdio.h>
 
-extern int lbl_80621528;
-extern int lbl_8062152C;
+extern bool gOverRideCameraSelection;
+extern int gCameraSelection;
 extern const char* lbl_8061BD80;
 extern const char* lbl_8061BE1C;
 
@@ -279,8 +279,8 @@ void cGosubRandom::Begin(cScriptCommandContext* context, int, float, float, floa
     if (count > 0) {
         int choice = context->mScene->mRandom->Random(count,
             "/mvp2004/source/common/script/gosubrandom.cpp", 92);
-        if (lbl_80621528) {
-            choice = lbl_8062152C - 1;
+        if (gOverRideCameraSelection) {
+            choice = gCameraSelection - 1;
             choice = CLAMP(choice, 0, count - 1);
         }
 
