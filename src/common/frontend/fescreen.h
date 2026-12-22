@@ -110,21 +110,48 @@ public:
     // The pointer picked an element of the screen; row and column are the cell of a grid.
     virtual bool OnPointer(cFEElement* element, int row, int column, int value) { return false; }
     virtual bool Unk258(cFEElement* element, int row, int column, int value) { return false; }
-    virtual void Unk260();
-    virtual int Unk268() { return 0; }
+    // Counts to the depth of every element. What it printed is gone.
+    virtual void PrintElements();
+    // Whether the screen has no arrangements to look for.
+    virtual int HasNoArrangements() { return 0; }
     virtual void Unk270();
 
+    // The animation with this name; 0 when the screen has none.
+    cFEScreenAnim* FindAnim(const char* name);
+    bool IsAnimating();
+    // Has the screen use the arrangements of another one.
+    void SetArrangementName(const char* name);
+    // A random number from 0 up to but not including limit; 0 when there is no limit.
+    unsigned int GetRandom(unsigned int limit);
+    bool IsArrangement() const { return mIsArrangement; }
+    // Finds the arrangements of the screen, once.
+    void FindArrangements();
+
+protected:
+    // Moves the screen on to where its animations are now.
+    void UpdateAnims();
+
 private:
+    // A moment of an animation: two arrangements, and how far it is from one to the other.
+    struct Blend {
+        int mFrom;
+        int mTo;
+        float mAmount;
+    };
+
+    // Places an element, those after it and those in them as the animations say.
+    void BlendElements(cFEElement* element, const Blend* blends, int count);
+
     cFEElement* mLastElement;
     unsigned int mEntered : 1;
-    unsigned int mUnk48Bit1 : 1;
-    unsigned int mLinked : 1;
+    unsigned int mIsArrangement : 1; // only says where the elements of another screen are
+    unsigned int mArrangementsFound : 1;
     unsigned int mUnk48Bits : 29;
     cFEScreenAnim* mFirstAnim;
-    char mPad50[4];  // Not read by the code matched so far.
-    char mUnk54[16]; // A second name, used instead of mName when it is set.
-    cFEScreen* mUnk64;
-    cFEScreen* mUnk68[50]; // The screens named after this one with a number added.
+    char mPad50[4];             // Not read by the code matched so far.
+    char mArrangementName[16];  // used instead of mName when it is set
+    cFEScreen* mShown;          // the screen that is seen: this one, unless it is an arrangement
+    cFEScreen* mArrangements[50]; // the screens named after this one with a number added
 };
 
 // A screen that hands over to the next one. All the franchise and owner mode screens derive from it.

@@ -45,6 +45,7 @@ public:
     // Plays the pitch again for a highlight, from just after its release.
     void StartHighlight();
     void CheckQuickReplayRequest();
+    void StartQuickReplay(int controller);
     // Whether there is a pitch to show again and nothing else is being shown.
     int CanReplay();
     // Runs the controls of whoever may move the replay, and leaves it when it is over.
@@ -69,7 +70,6 @@ private:
     // When the last pitch left the pitcher's hand, or -1 when none has.
     float GetPitchTime();
     void SetActive(int active);
-    void StartQuickReplay(int controller);
     void Leave();
     void UpdateSpeed(int controller);
     void UpdateCameraControls(int controller);

@@ -7,6 +7,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/fehelplayout.h"
+#include "common/frontend/feingame.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
@@ -33,8 +34,7 @@ extern "C" void fn_802B0224(cAssetManager* manager, const char* file, int memory
 extern "C" void fn_800AB498(cOverlayManager* screens);
 // Whether a stadium is one that is played with the other set of overlays.
 extern "C" int fn_80076270(int stadium);
-// Which side of the screen the score overlay is on.
-extern "C" int fn_8011B5A4();
+// The score is on the side of the screen where the batter does not stand in front of it.
 extern int lbl_8061B3B8;
 
 extern "C" void MEMCLASS_purge(int memoryClass);
@@ -251,7 +251,7 @@ cFELayout* cFEScreenFactory::BuildLayout(const char* name)
     mUnk58 = 0;
     mLayout = new ((cMemHeap*)mHeap) cFEHelpLayout(name);
     if (strcmp(name, "fes_ingameoverlay.fel") == 0) {
-        lbl_8061B3B8 = fn_8011B5A4();
+        lbl_8061B3B8 = IsBatterLeftHanded();
         if (lbl_8061B3B8)
             ReadFile("fes_hudleft.fel");
         else

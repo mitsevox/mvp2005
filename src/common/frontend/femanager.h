@@ -45,8 +45,11 @@ public:
     bool IsInGame() const { return mInGame == 1; }
     int GetInGame() const { return mInGame; }
     void SetInGame(int inGame) { mInGame = inGame; }
+    void SetKeepDrawing(int keepDrawing) { mKeepDrawing = keepDrawing; }
     float GetPixelWidth() const { return mPixelWidth; }
     float GetPixelHeight() const { return mPixelHeight; }
+    // Whether the game being played is a demonstration.
+    bool IsDemo() const { return mIsDemo; }
     // The size that the screens are laid out in.
     int GetScreenWidth() const { return 640; }
     int GetScreenHeight() const { return 480; }

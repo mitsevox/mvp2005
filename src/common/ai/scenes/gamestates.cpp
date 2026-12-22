@@ -9,14 +9,11 @@
 #include "common/ai/umpire/umpireai.h"
 #include "common/camera/presentationcamera.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/frontend/feingame.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptmanager.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
-
-extern "C" {
-int fn_8011AA4C();
-}
 
 // The step the registry holds before the game starts.
 class cInitialState : public cSceneState {
@@ -56,7 +53,7 @@ cStartOfGameState::cStartOfGameState(cTPScene* scene)
 
 void cStartOfGameState::Enter()
 {
-    if (fn_8011AA4C() != 10) {
+    if (GetSceneType() != kSceneTypePreviewStadium) {
         mScene->mUnk700->EnterGame();
         mScene->mUnk700->SetUpHalfInning();
         mUpdates = 0;

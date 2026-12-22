@@ -6,6 +6,7 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/playersort.h"
+#include "common/frontend/feingame.h"
 #include "common/frontend/fesettings.h"
 #include "common/spline.h"
 #include "common/database/databaseindex.h"
@@ -1299,8 +1300,6 @@ void KnuckleballVelocityTable::LoadFromText(const char* path)
 extern "C" {
 void fn_800DD44C(PackedCalendarDate* date, unsigned short* text, int style);
 unsigned int fn_80077BC4(cDatabaseTableManager* manager, unsigned int player);
-void fn_80119F48(char* text, float value);
-void fn_80119FF0(char* text, float value);
 int fn_800E6058(int injury);
 void fn_800DFF0C(unsigned short* text, const unsigned short* suffix);
 int fn_8057CED4(unsigned int team, unsigned int otherTeam);
@@ -1589,7 +1588,7 @@ static void WriteNumber(unsigned short* text, const int* value)
 static void WriteHundredths(unsigned short* text, const int* value)
 {
     char number[8];
-    fn_80119FF0(number, *(const float*)value);
+    FormatEarnedRunAverage(number, *(const float*)value);
     USTR_decodehex(text, (const unsigned char*)number);
 }
 
@@ -1860,7 +1859,7 @@ static void WriteEarnedRunAverage(unsigned short* text, const int* value)
 {
     float scaled = *value * 0.001f;
     char number[8];
-    fn_80119FF0(number, scaled);
+    FormatEarnedRunAverage(number, scaled);
     USTR_decodehex(text, (const unsigned char*)number);
 }
 
@@ -1869,7 +1868,7 @@ static void WriteBattingAverage(unsigned short* text, const int* value)
 {
     float scaled = *value * 0.001f;
     char number[8];
-    fn_80119F48(number, scaled);
+    FormatAverage(number, scaled);
     USTR_decodehex(text, (const unsigned char*)number);
 }
 
