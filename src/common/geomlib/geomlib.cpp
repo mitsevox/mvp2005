@@ -300,7 +300,7 @@ Geom* GeomLib::LoadShape(GeomFileHeader* file, char* shape, bool canTransform) {
     geom->mName = name;
     geom->mUserTag = tag;
     geom->mMaterial = (GeomMaterial*)material;
-    geom->Transform(&gIdentityMatrix, true);
-    geom->Transform(&gIdentityMatrix, true);
+    geom->Transform(&gIdentityMatrix.matrix, true);
+    geom->Transform(&gIdentityMatrix.matrix, true);
     return geom;
 }

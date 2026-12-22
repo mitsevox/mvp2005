@@ -353,6 +353,18 @@ library `libspchz.a`, each its own package):** realmemcard's memcard_memvectors.
 allocator pointer through r13, so small data was on (`cflags_realmemcard`, `-O2`). The functions tried
 there do not tell `-O2` from `-Os` or `-O3`; `-O2` is assumed from the other EA libraries.
 
+realmemcard is also built with `-fno-weak` (2026-12-22): all 34 functions of gc_interface.cpp are exact
+with it and 16 of 34 without. The flag makes inline functions and virtual tables private to each object, and
+the DOL shows it in three places:
+
+- gc_interface.cpp's inline functions follow the file's static initializer, inside its own range.
+- The table of `BlockCalculator` is there twice, at `0x8060E358` and `0x8060E610`.
+- The argument formats of gc_interface.h's inlines (`s`, `ss`, `sss` and so on) open the `.rodata` of all five
+  files that include it, also of files that never use them.
+
+ngcld keeps the first copy of a private inline function and sends the calls of later objects there. It keeps every
+copy of a table, but later objects read the first one. `tools/strip_unused.py` does the same to the compiled objects.
+
 spch is measured over all of its 116 functions (2026-12-21, `cflags_spch`). It is C++, and like
 realgraph its loops scale their index on every pass:
 

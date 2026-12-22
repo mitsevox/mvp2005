@@ -32,11 +32,10 @@ extern "C" void SYNCTASK_add(int (*task)(int, int), int interval, int initialDel
     }
 
     if (slot != -1) {
-        int due = lbl_806EEAE4 + initialDelay;
-        lbl_806B96D8[slot].interval = interval;
-        lbl_806B96D8[slot].running = 0;
-        lbl_806B96D8[slot].due = due;
         lbl_806B96D8[slot].task = task;
+        lbl_806B96D8[slot].interval = interval;
+        lbl_806B96D8[slot].due = lbl_806EEAE4 + initialDelay;
+        lbl_806B96D8[slot].running = 0;
     }
     --lbl_806EEACC;
 }
@@ -51,7 +50,6 @@ int SYNCTASK_run(void* context) {
             !lbl_806B96D8[i].running) {
             unsigned int tick = lbl_806EEAE4;
             lbl_806B96D8[i].running = 1;
-            // port: The GameCube callback ABI passes context as a 32-bit word.
             result |= task((int)context, tick - lbl_806B96D8[i].due);
             int interval = lbl_806B96D8[i].interval;
             lbl_806B96D8[i].running = 0;

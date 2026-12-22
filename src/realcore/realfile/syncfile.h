@@ -7,8 +7,8 @@ typedef FILEOP FileTransfer(HANDLE_def* file, int offset, void* buffer, int leng
 
 // Internal request shared by the blocking issuer and the file worker's chunk callback.
 struct SyncFileTransfer {
-    int priority;
-    HANDLE_def* file;
+    volatile int priority;
+    HANDLE_def* volatile file;
     volatile int offset;
     volatile int remaining;
     volatile int transferred;
