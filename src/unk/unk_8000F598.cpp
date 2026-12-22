@@ -18,6 +18,9 @@
 #include "unk/ambientmixer.cpp"
 #include "unk/soundbank.cpp"
 #include "unk/speechparms.cpp"
+#include "unk/commentary.cpp"
+#include "unk/commentator.cpp"
+#include "unk/speechrequest.cpp"
 
 // Allocates the backing entries before initializing their slot indexes.
 EntryRing::EntryRing(unsigned int capacity)
@@ -129,8 +132,6 @@ RingEntry* EntryRing::FindInLatestRange(int key)
     return current;
 }
 
-extern EntryRing* lbl_80687600;
-extern EntryRing* lbl_80687604;
 
 // Both histories must be clear of the requested key.
 bool IsKeyAbsentFromHistories(int key)

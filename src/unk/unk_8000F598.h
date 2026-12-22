@@ -42,6 +42,10 @@ private:
     RingEntry* mpEntries;
 };
 
+// The lines that were said lately, by their numbers.
+extern EntryRing* lbl_80687600;
+extern EntryRing* lbl_80687604;
+
 // In progress. The bank registration owner loads headers before reading entries.
 class ArchiveBankLoader
 {

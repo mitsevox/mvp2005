@@ -180,7 +180,8 @@ struct AudioModeInfo
     bool mUsesSongs;
     bool mUsesCrowd;
     bool mBanks[NUM_SOUND_BANKS];
-    int mUnk80[12];
+    bool mStreams[8]; // As many as NUM_STREAMS.
+    int mUnkA0[4];
 };
 
 // Where one sound comes from.

@@ -23,7 +23,7 @@ struct cFEDate {
 // The playoff series the game belongs to.
 struct cFESeries {
     int mRound;      // -1 no playoffs, 0 division series, 1 championship series, 2 World Series
-    int mWins[2];    // the games each of the two teams has won
+    int mWins[2];    // the games that the visitors and the home team have won
     int mLength;     // the most games it can take
 };
 
