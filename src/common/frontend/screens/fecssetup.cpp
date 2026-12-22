@@ -2,6 +2,8 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fepictureloader.h"
 
 // No part is chosen yet.
 cFECsSetup::cFECsSetup(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -20,9 +22,44 @@ cFECsSetup::cFECsSetup(const char* name, bool visible, bool enabled, int x, int 
     mCollection = lbl_8061930C->GetWeightCollection();
 }
 
+// The tenth row of the menu can be used only when the ninth part of the stadium is not the first
+// choice.
+void cFECsSetup::Update() {
+    cFEMenuScreen::Update();
+    if (!mParts[8].mList->GetIndex())
+        mSetup->SetCellEnabled(9, 0, false);
+    else
+        mSetup->SetCellEnabled(9, 0, true);
+}
+
+// Stops loading pictures.
+void cFECsSetup::OnExit() {
+    cFEMenuScreen::OnExit();
+    cFEPictureLoader::Get()->CancelLoads();
+}
+
+// The keyboard was closed: hands the new name of the stadium to the screen.
+void cFECsSetup::OnNameEntered(const unsigned short* name, int screen) {
+    ((cFECsSetup*)cFEManager::Get()->GetScreen("CSSETUP"))->SetName(name);
+}
+
+// Moves down in the menu.
+bool cFECsSetup::OnDown(int pad) {
+    mSetup->OnDown();
+    ShowSelectedPart(mSetup->GetRow());
+    return true;
+}
+
 // Down was let go: the menu stops scrolling.
 bool cFECsSetup::OnDownReleased(int pad) {
     mSetup->OnDownReleased();
+    return true;
+}
+
+// Moves up in the menu.
+bool cFECsSetup::OnUp(int pad) {
+    mSetup->OnUp();
+    ShowSelectedPart(mSetup->GetRow());
     return true;
 }
 

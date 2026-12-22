@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFEPopup;
 
 // The options for the picture. In progress.
 class cFEVideoOptions : public cFEMenuScreen {
@@ -30,10 +31,15 @@ public:
     virtual bool Unk248(int value);
     virtual void GetNextScreen(char* name);
 
+    void Unk804DE138();
+    void Unk804DE13C();
+    static void Unk804DE558();
+
 private:
     char mPad134[0x4c]; // Not read yet.
     cFEGridGroup* mCell;
-    char mPad184[0x18]; // Not read yet.
+    cFEPopup* mPopup;
+    char mPad188[0x14]; // Not read yet.
 };
 
 #endif

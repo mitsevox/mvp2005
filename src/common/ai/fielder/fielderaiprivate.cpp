@@ -78,14 +78,6 @@ extern "C" void fn_802138AC(cFielderAIPrivate* fielder, int mode, int option, fl
 // The name is ours.
 extern const float gRubberDistance;
 
-// A point with its height taken off.
-static inline COORD3 Flatten(const COORD3& point)
-{
-    COORD3 r = point;
-    r.y = 0.0f;
-    return r;
-}
-
 // The squared length of a vector's ground part (x and z).
 static inline float FlatLengthSquared(const COORD3& v)
 {
@@ -895,11 +887,11 @@ int cFielderAIPrivate::WaitForPitch(cFielderCommand* command, cPlayer* fielder)
     return state;
 }
 
-// Gets the fielder set during the windup: they face home from where they stand once the pitch is on
-// its way, and otherwise hurry to their spot.
+// Gets the fielder set during the windup: on a pitchout they face home from where they
+// stand, and otherwise they hurry to their spot.
 void cFielderAIPrivate::WaitForRelease(cFielderCommand* command, cPlayer* fielder)
 {
-    if (mLivePlay->mScene->mUnk700->mPitcherAI->mDelivery.mUnk2C) {
+    if (mLivePlay->mScene->mUnk700->mPitcherAI->mDelivery.mPitchout) {
         command->mCode = 4;
         command->mUnk0C = 3;
         command->SetDirection(GetFacing(fielder, Flatten(fielder->GetPosition()), 0));

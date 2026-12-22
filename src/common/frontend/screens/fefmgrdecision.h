@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENotifiedSimProg;
 class cFEPopup;
 
 // The franchise's main menu, one day after the other: play or simulate the day, manage the team,
@@ -30,14 +31,24 @@ public:
     virtual void GetNextScreen(char* name);
     virtual void Unk290();
 
+    void Unk8046D9E8();
+    void OnDayChanged(int day);
+    void Unk8046F048();
+    void Unk8046F07C();
     void SetNextScreen(const char* name);
+
+    // Writes the day that is played next and the day before.
+    void UpdateDates();
+    // Asks whether to leave the franchise.
+    void AskToQuit();
 
 private:
     char mPad134[0x4]; // Not read yet.
     cFEGridGroup* mFranchiseGrid;
     cFEGroup* mFranchiseGroup;
     cFEPopup* mPopup;
-    char mPad144[0xc]; // Not read yet.
+    cFENotifiedSimProg* mSimulation;
+    char mPad148[0x8]; // Not read yet.
     char mNextScreen[16];
     char mPad160[0xc]; // Not read yet.
 };

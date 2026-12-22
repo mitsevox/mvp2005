@@ -1,7 +1,9 @@
 #include "common/frontend/screens/fecreditscheck.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
 
 // Starts with nothing looked up or chosen.
 cFECreditsCheck::cFECreditsCheck(const char* name, bool visible, bool enabled, int x, int y,
@@ -12,14 +14,38 @@ cFECreditsCheck::cFECreditsCheck(const char* name, bool visible, bool enabled, i
     mCell = 0;
     mCategorySpin = 0;
     mUnk144 = 0;
-    mUnk148 = 0;
-    mUnk14C = 0;
+    mCategory = 0;
+    mFirstRow = 0;
     mUnk150 = -1;
+}
+
+// Follows the list as it scrolls: other rows in view need other pictures.
+void cFECreditsCheck::Update() {
+    cFEMenuScreen::Update();
+    int row = mCell->GetFirstVisibleRow();
+    if (row != mFirstRow) {
+        mFirstRow = row;
+        UpdatePictures();
+    }
+}
+
+// Moves up in the list of credits.
+bool cFECreditsCheck::OnUp(int pad) {
+    UpdatePictures();
+    mCell->OnUp();
+    return true;
 }
 
 // Up was let go: the list of credits stops scrolling.
 bool cFECreditsCheck::OnUpReleased(int pad) {
     mCell->OnUpReleased();
+    return true;
+}
+
+// Moves down in the list of credits.
+bool cFECreditsCheck::OnDown(int pad) {
+    UpdatePictures();
+    mCell->OnDown();
     return true;
 }
 
@@ -51,4 +77,16 @@ bool cFECreditsCheck::OnRight(int pad) {
 bool cFECreditsCheck::OnRightReleased(int pad) {
     mCategorySpin->OnNextReleased();
     return true;
+}
+
+// Another category was chosen: lists it and loads its pictures afresh.
+void cFECreditsCheck::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mCategorySpin) {
+        mCategory = spin->Get("CATEGORY", true)->AsTextList()->GetValue();
+        cFEPictureLoader::Get()->CancelLoads();
+        cFEPictureLoader::Get()->SetSlotCount(9);
+        mUnk150 = -1;
+        UpdateList();
+        UpdatePictures();
+    }
 }

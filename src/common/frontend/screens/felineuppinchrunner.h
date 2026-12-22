@@ -37,6 +37,16 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    void PickFromList1(int row);
+    void PickFromList2(int row);
+
+    // Shows the player of the selected row in the player information bar.
+    void ShowSelectedPlayer();
+    // Lights the given list and makes it the one in use.
+    void SetActiveGrid(cFEGridGroup* grid);
+    // Puts the given player of the second list into the game for the given one of the first.
+    void SwapPlayers(int row1, int row2);
+
 private:
     int mUnk134;
     cFEGridGroup* mCell1;
@@ -48,9 +58,9 @@ private:
     int mUnk150;
     int mUnk154;
     int mUnk158;
-    int mUnk15C;
-    int mUnk160;
-    int mUnk164;
+    cFEGridGroup* mActiveGrid;
+    int mPick1;
+    int mPick2;
     char mPad168[0xc8]; // Not read yet.
     int mUnk230;
 };

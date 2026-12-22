@@ -35,6 +35,9 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void Unk228(int value);
 
+    // Shows the picture and the text of the selected promotion.
+    void ShowSelectedPromotion();
+
 private:
     int mUnk134;
     int mUnk138;

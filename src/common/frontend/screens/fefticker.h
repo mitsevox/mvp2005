@@ -19,8 +19,12 @@ public:
     virtual void OnExited();
     virtual void Unk230(int value, int value2);
 
+    // Collects the news of one topic for the line.
+    void SetTopic(int topic);
+
 private:
-    char mPad134[0x8]; // Not read yet.
+    int mTopic;
+    char mPad138[0x4]; // Not read yet.
     cFEText* mScrollText;
     char mPad140[0xfa8]; // Not read yet.
 };

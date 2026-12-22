@@ -2,7 +2,23 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
 #include "common/frontend/fespingroup.h"
+#include "unk/audio.h"
+
+// Offers the buttons of the screen and finds the list of options.
+void cFEVideoOptions::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack();
+    navBar->Add(0, 8161);
+    navBar->Add(2, 15216);
+    mCell = Get("CELL", true)->AsGridGroup();
+    mPopup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
+    Unk804DE138();
+}
 
 // Has nothing of its own to do each frame.
 void cFEVideoOptions::Update() {
@@ -15,10 +31,23 @@ bool cFEVideoOptions::OnAccept(int pad) {
     return true;
 }
 
+// Puts the options back.
+bool cFEVideoOptions::OnButton2(int pad) {
+    FrontendAudio::Get()->Play(157);
+    Unk804DE138();
+    return true;
+}
+
 // Always false, as for any screen.
 bool cFEVideoOptions::Unk248(int value) {
     return false;
 }
+
+// Does nothing.
+void cFEVideoOptions::Unk804DE138() {}
+
+// Does nothing.
+void cFEVideoOptions::Unk804DE13C() {}
 
 // Moves up in the list of options.
 bool cFEVideoOptions::OnUp(int pad) {
@@ -60,3 +89,6 @@ bool cFEVideoOptions::OnRightReleased(int pad) {
 
 // Leaves the name alone: the layout decides.
 void cFEVideoOptions::GetNextScreen(char* name) {}
+
+// Does nothing.
+void cFEVideoOptions::Unk804DE558() {}

@@ -12,9 +12,23 @@ cFEPointsSummary::cFEPointsSummary(const char* name, bool visible, bool enabled,
     mTotals = 0;
 }
 
+// Moves up in the list of points and shows what they were given for.
+bool cFEPointsSummary::OnUp(int pad) {
+    mPoints->OnUp();
+    ShowDetails(0);
+    return true;
+}
+
 // Up was let go: the list of points stops scrolling.
 bool cFEPointsSummary::OnUpReleased(int pad) {
     mPoints->OnUpReleased();
+    return true;
+}
+
+// Moves down in the list of points and shows what they were given for.
+bool cFEPointsSummary::OnDown(int pad) {
+    mPoints->OnDown();
+    ShowDetails(0);
     return true;
 }
 

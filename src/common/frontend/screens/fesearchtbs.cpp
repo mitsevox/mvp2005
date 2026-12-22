@@ -3,6 +3,27 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/fespingroup.h"
 
+// Runs the command that was picked on the navigation bar.
+void cFESearchTbs::OnNavBar(int command, int pad) {
+    switch (command) {
+    case 0:
+        GoBack();
+        break;
+    case 1:
+        GoToTrade();
+        break;
+    case 2:
+        SortByColumn();
+        break;
+    case 3:
+        ShowPlayerInfo();
+        break;
+    case 4:
+        HidePlayerInfo();
+        break;
+    }
+}
+
 // Moves up in the list of players.
 bool cFESearchTbs::OnUp(int pad) {
     mCell->OnUp();
