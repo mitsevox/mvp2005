@@ -124,7 +124,7 @@ public:
     const unsigned short* mUnk4D0;
     int mUnk4D4;
     int mUnk4D8;
-    int mUnk4DC;
+    const unsigned short* mUnk4DC;
     DatabaseStoredRow* mUnk4E0;
     int mUnk4E4;
     int mUnk4E8;
@@ -161,7 +161,9 @@ public:
     int mUnk564;
     int mController;              // 0x568 the controller that opened what is shown, a menu or a
                                   //       replay, or -1 for any
-    char mPad56C[8];              // not set by the code matched so far
+    int mBattingLineupSide;       // 0x56C with FE_STAMP_ROSTER_INVALID: the side whose lineup has to be
+                                  //       changed, for the menu of the side at bat
+    int mFieldingLineupSide;      // 0x570 the same for the menu of the side in the field
     int mUnk574;
     int mUnk578;
     int mUnk57C;

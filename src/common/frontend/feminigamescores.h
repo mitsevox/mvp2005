@@ -26,7 +26,7 @@ struct cPitchingScores {
 
     char mPad0[0xAC];                    // 0x0 layout unknown
     int mPitchPoints[NUM_ROUND_PITCHES]; // 0xAC what each pitch of the round brought in
-    char mPadD4[0x4];                    // 0xD4 layout unknown
+    int mPitchCount;                     // 0xD4 the pitches thrown in the round
     int mTimed;                          // 0xD8 1 when the round is played against the clock
     char mPadDC[0x34];                   // 0xDC layout unknown
     int mRoundPoints;                    // 0x110
