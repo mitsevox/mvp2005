@@ -1079,7 +1079,7 @@ void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
     player->mRecord734.SetValue(kValue19, turn);
     mTimeCache->AddParameter(turn, 3.1415927f, -3.1415927f);
     player->mRecord734.SetValue(kValue23, speed);
-    mTimeCache->AddParameter(speed, 393.70078f, 0.0f);
+    mTimeCache->AddParameter(speed, 393.7008f, 0.0f);
     player->mRecord734.SetValue(kValue46, -1000.0f);
     player->mRecord734.SetValue(kValue47, -1000.0f);
     if (mHasBasePlay && UsesThrowSpot()) {
@@ -1999,6 +1999,7 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
             distance = distance < 0.0f ? 0.0f : distance;
         }
         if (isStretch) {
+            // The short way is meant to take a part of 0.4 seconds, but the distance is cleared first.
             if (distance < 70.8f) {
                 distance = 0.0f;
                 time += distance * (0.4f / 70.8f);

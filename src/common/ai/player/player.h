@@ -1391,7 +1391,7 @@ public:
         mValues[key][mInt190].i = v;
     }
 
-    // The same.
+    // Sets a float value.
     void SetValue(int key, float v) { SetInUse(key, v); }
 
     // Uses the set kept for planning until Restore, so that a plan leaves the live values alone.

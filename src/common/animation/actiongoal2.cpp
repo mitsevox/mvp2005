@@ -128,7 +128,8 @@ int cActionGoalUnk2::Update(cPlayer* player)
     return 1;
 }
 
-// The way the player is to face: along the goal's direction, or turned from it in pose 7.
+// The way the player is to face: along the goal's direction. Pose 7 has a turn away from it, the
+// other way round for a left-hander, but the turn is zero.
 float cActionGoalUnk2::GetFacing(cPlayer* player)
 {
     float facing = GetHeading(mDirection);
@@ -166,7 +167,7 @@ unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
             }
             float flight = ball->mFlightTime;
             float time = ball->GetUnk41C();
-            if (player->mScene->mUnk700->mUnk3A4->mUnk28C.Unk801D0294() || flight > time) {
+            if (player->mScene->mUnk700->mUnk3A4->mOffer.CountsAsSwing() || flight > time) {
                 animation = 0x94C34DBD;
                 break;
             }

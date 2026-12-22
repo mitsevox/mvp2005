@@ -20,6 +20,7 @@ void cActionGoal12::Reset()
     mStartTime = -1.0f;
 }
 
+// How fast the move plays, held from 0.1 to 10 times its own speed.
 void cActionGoal12::SetPlayRate(float rate)
 {
     if (rate <= 10.0f)
@@ -28,6 +29,7 @@ void cActionGoal12::SetPlayRate(float rate)
         mPlayRate = 10.0f;
 }
 
+// Sends the runner back to the base, on their feet or diving.
 cActionGoal12* cActionGoal12::ReturnToBase(const int& base, int kind, const float time)
 {
     COORD3 point = GetBasePosition(base);
@@ -39,6 +41,7 @@ cActionGoal12* cActionGoal12::ReturnToBase(const int& base, int kind, const floa
     return this;
 }
 
+// Has the runner take a step further off the base.
 cActionGoal12* cActionGoal12::StepOff(const COORD3& destination, const float time)
 {
     SetGroundDestination(destination);
@@ -47,6 +50,7 @@ cActionGoal12* cActionGoal12::StepOff(const COORD3& destination, const float tim
     return this;
 }
 
+// Has the runner take a few steps more as the pitch is thrown.
 cActionGoal12* cActionGoal12::TakeSecondaryLead(const COORD3& destination, const float time)
 {
     SetGroundDestination(destination);
@@ -55,6 +59,7 @@ cActionGoal12* cActionGoal12::TakeSecondaryLead(const COORD3& destination, const
     return this;
 }
 
+// Has the runner take a step back towards the base.
 cActionGoal12* cActionGoal12::StepBack(const COORD3& destination, const float time)
 {
     SetGroundDestination(destination);
@@ -63,6 +68,7 @@ cActionGoal12* cActionGoal12::StepBack(const COORD3& destination, const float ti
     return this;
 }
 
+// Has the runner walk back to the lead after a pitch.
 cActionGoal12* cActionGoal12::WalkBack(const COORD3& destination, const float time)
 {
     SetGroundDestination(destination);
