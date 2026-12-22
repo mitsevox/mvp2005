@@ -108,7 +108,7 @@ int cBackend::GetWalks(int side)
 }
 
 // Hands each event of play to the function that scores it.
-void cBackend::OnEvent(int code, void* payload)
+void cBackend::OnEvent(int code, cGameEvent* payload, int)
 {
     switch (code) {
     case BALLEVENT_PITCH_RELEASED:

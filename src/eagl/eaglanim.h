@@ -753,6 +753,9 @@ private:
     int mMode;
 };
 
+// Empties the memory that the playing animations are made in.
+void ResetPool();
+
 } // namespace EAGLAnim
 
 extern "C" EAGLAnim::MemoryPoolManager* lbl_80626DD0;

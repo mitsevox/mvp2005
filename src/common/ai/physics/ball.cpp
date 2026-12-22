@@ -135,7 +135,7 @@ void cBallActor::ResetPrediction()
     mUnk378 = 0;
     mUnk37C = 0.0f;
     mUnk380 = 0;
-    mUnk4DC = 0;
+    mHitDistance = 0;
 }
 
 // Time left in the flight model, held at zero once it has elapsed.

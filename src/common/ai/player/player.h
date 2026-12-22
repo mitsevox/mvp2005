@@ -11,6 +11,7 @@
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/clamp.h"
+#include "gamelib/corelib/libnode.h"
 #include "gamelib/tunables.h"
 #include "unk/native_render_resources.h"
 
@@ -1253,25 +1254,6 @@ public:
     cAnimationTimeCache mTimeCache; // 0x294
 };
 
-// EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
-class cLibNode {
-public:
-    cLibNode();
-    virtual ~cLibNode();
-    virtual void Slot2();
-
-    void DetachLinks();
-    void ClearLinks();
-    void RemoveIncomingLink(int index);
-    void RemoveOutgoingLink(int index);
-
-    // Unknown; cPlayer's Init calls it with (0.0f, 0, 0) on each node it holds (0x803814A4).
-    void Unk803814A4(float, int, int);
-
-    int mInt00;             // 0x00 outgoing link-list head
-    int mInt04;             // 0x04 incoming link-list head
-};
-
 // Tells where the nodes of a skeleton are.
 class cNodeSource {
 public:
@@ -1286,17 +1268,6 @@ class cPoseNode : public cLibNode, public cNodeSource {
 public:
     virtual ~cPoseNode();
     virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat);
-};
-
-// The class the player's +0x5E4 part is (its code is outside the gameplay objects, 0x8034439C).
-// In progress: what its slots do is unknown.
-class cLibNodeUser : public cLibNode {
-public:
-    cLibNodeUser() {}
-    virtual ~cLibNodeUser() {}
-    virtual void Slot2();
-    // An event has reached the node, with what it carries.
-    virtual void OnEvent(int event, void* payload);
 };
 
 // What a choice is made for: the animation choosers ask it for the player and read or place its
@@ -1687,7 +1658,7 @@ public:
     virtual void ClientSlot14();
 
     // cLibNodeUser's virtuals.
-    virtual void OnEvent(int event, void* payload);
+    virtual void OnEvent(int event, cGameEvent* payload, int value);
 
     // cChooseContext's virtuals. The chooser treats this body as the player implementing its
     // context.

@@ -20,6 +20,7 @@ struct ScriptVariantWeights {
 // In progress. Only the scene reference and the script selection state are modeled.
 class cScriptManager : public cLibNode {
 public:
+    cScriptManager(cScene* scene);
     virtual ~cScriptManager();
     virtual void RouteScriptEvent(int id);
     bool AllowsScriptMode(int mode);
@@ -59,6 +60,7 @@ private:
     int mSelectionWord328;          // 0x328: cleared with the selection counts
     char mPad32C[0x10];             // 0x32C..0x33B: unmodeled manager state
     ScriptVariantWeights* mVariantWeights[SCRIPT_COUNT]; // 0x33C: null for a script whose variants are equally likely
+    char mPad5F4[0x1C];            // 0x5F4..0x60F: unmodeled manager state
 };
 
 // Script event arguments read by the two alternate selection tables.

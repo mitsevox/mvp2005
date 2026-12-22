@@ -22,9 +22,6 @@ extern "C" void fn_80086078(const cUniformChoice* choice, char* path);
 extern "C" int fn_80075D80(int team);
 extern "C" int fn_80076058(int stadium, int timeOfDay);
 
-// Gives the scene the controllers of the game settings.
-extern "C" void fn_801A23B8(cScene* scene, int);
-
 // Whether the front end shows how long the demonstration has gone on.
 extern int lbl_8061B88C;
 // The step of a soak test of the scripted scenes.
@@ -468,7 +465,7 @@ void cFEDemo::SetUpGame(cScene* scene)
         loadHomeBullpen = true;
     if (lbl_80621580->IsOn("demo_load_away_bullpen"))
         loadAwayBullpen = true;
-    fn_801A23B8(scene, 0);
+    scene->CopyControllerSlots(0);
     if (loadBases) {
         PutRunnerOn(0, 10);
         PutRunnerOn(1, 11);

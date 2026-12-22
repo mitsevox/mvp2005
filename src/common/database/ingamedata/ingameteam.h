@@ -616,6 +616,8 @@ public:
     }
 
     // A number from the manager's row.
+    // The database key of the club's manager.
+    int GetManagerID() const { return mRecord.mManagerID; }
     int GetManagerInt(int field) { return mManager.DatabaseWideRowIndex::ReadInt(field, 0); }
 
     // The lineup.

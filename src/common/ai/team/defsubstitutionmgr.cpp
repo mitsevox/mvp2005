@@ -86,7 +86,7 @@ void cDefSubstitutionMgr::CheckBullpenPitchers(int side) {
 
 // Applies the scene's defensive substitution gate for this team.
 bool cDefSubstitutionMgr::CanCheckDefensiveSubstitutions(int side) {
-    return fn_801A7130(mScene, side) != 0;
+    return mScene->IsManagedByCPU(side) != 0;
 }
 
 // Looks for an eligible replacement from the player's own bench.

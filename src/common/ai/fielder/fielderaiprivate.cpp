@@ -702,7 +702,7 @@ void cFielderAIPrivate::ChoosePitchReadyCommands(cFielderCommandSet* commands)
         if (fielder != 0)
             WaitForPitch(command, fielder);
     }
-    if (fn_801A6DB8(mLivePlay->mScene)->mUnk4 == 1) {
+    if (mLivePlay->mScene->GetRules()->mUnk4 == 1) {
         cBallActor* ball = mLivePlay->mScene->mBall;
         cPlayer* pitcher = mLivePlay->mScene->GetLineupPlayer(4, INFIELD_PITCHER);
         if (ball->mAttachedPlayer != pitcher) {
@@ -759,7 +759,7 @@ void cFielderAIPrivate::ChoosePitchCommands(cFielderCommandSet* commands)
 // Lets the live play decide what the fielders do, in the modes that play balls out.
 void cFielderAIPrivate::ChooseLivePlayCommands(cFielderCommandSet* commands)
 {
-    if (fn_801A6DB8(mLivePlay->mScene)->mUnk4 == 1) {
+    if (mLivePlay->mScene->GetRules()->mUnk4 == 1) {
         ResetFielderPickups();
         if (mLivePlay->mScene->mUnk700->mUmpireAI->IsBallCallTimerExpired() == 1)
             UpdateRunnerChecksForTransition();
@@ -858,7 +858,7 @@ int cFielderAIPrivate::WaitForPitch(cFielderCommand* command, cPlayer* fielder)
             }
         }
     }
-    if (keepsCommand == true || fn_801A6DB8(mLivePlay->mScene)->mUnk80) {
+    if (keepsCommand == true || mLivePlay->mScene->GetRules()->mUnk80) {
         *command = *mCommands.Get(fielder->mInt460);
     } else if (state == 2) {
         command->mCode = 9;

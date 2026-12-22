@@ -146,7 +146,7 @@ float cBatterAICPU::GetZoneScore(const COORD2& point)
 {
     float score = 0.0f;
     int zone = mBatterAI->mUnk8.Unk801D7A3C(mBatterAI->mUnk8.Unk801D7998(point));
-    if (fn_801A6DB8(mScene)->mUnk30)
+    if (mScene->GetRules()->mUnk30)
         zone = 2;
     switch (zone) {
     case -1:

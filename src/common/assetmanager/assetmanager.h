@@ -7,7 +7,7 @@
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/assetmanager/resource_model_banks.h"
 
-namespace EAGL { class Model; }
+namespace EAGL { class Model; class TAR; }
 namespace EAGLAnim { class FnAnim; }
 struct SHAPE;
 struct SHAPEFILE;
@@ -96,6 +96,13 @@ struct AssetTextureColor {
 extern "C" unsigned int PackRgb5a3Color(unsigned int red, unsigned int green, unsigned int blue,
                                        unsigned int alpha);
 
+// Whether one layer of a model takes the texture that a key asks for.
+struct TextureLayerSwitch {
+    TextureLayerSwitch() : mOn(1) {}
+
+    unsigned int mOn;
+};
+
 // In progress. The filename helpers use the category, series and variant settings.
 struct AssetTextureKey {
     char mUnknown00[0x28]; // Unmodeled fields before the filename category.
@@ -114,8 +121,12 @@ struct AssetTextureKey {
     char mUnknown78[8]; // Unmodeled fields before the override condition.
     int mForceOverride;
     char mUnknown84[4]; // Unmodeled word before the layer switches.
-    unsigned int mLayerOverride[13];
+    TextureLayerSwitch mLayerOverride[13];
 };
+
+// Write the name of the file that holds the texture a key asks for.
+char* FormatTextureVariantFileName(char* name, const AssetTextureKey* key);
+void FormatPackedTextureName(char* name, const AssetTextureKey* key);
 
 // A DXT1 block keeps two endpoints and four rows of two-bit selectors.
 struct Dxt1Block {
@@ -394,6 +405,9 @@ public:
     // The skeletons are not modeled yet, so this is only where they start.
     void* GetSkeletonCache() { return mUnknown125E0; }
     int GetMowPattern() const { return mMowPattern; }
+    // The batting minigame's targets: one picture as they appear, and one they fade into.
+    EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
+    EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
 
@@ -414,7 +428,11 @@ private:
     };
 
     int mMowPattern; // 0x0004 the pattern that the ballpark's grass is mowed in
-    char mUnknown0008[0x3B00]; // Unmodeled fields before the bank status.
+    char mUnknown0008[0x36EC]; // Unmodeled fields before the target's textures.
+    EAGL::TAR* mTargetTexture; // 0x36F4
+    char mUnknown36F8[4];
+    EAGL::TAR* mGrownTargetTexture; // 0x36FC
+    char mUnknown3700[0x408]; // Unmodeled fields before the bank status.
     int mBankListLoaded;
     char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
     cHashTable mAnimationIndex;

@@ -36,7 +36,6 @@ void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
-int fn_801A37D8(cScene* scene);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
 void fn_80299B98(cPlayer* player, const COORD3& position, const float& heading);
 void fn_8025D4A4(cRunnerAIPrivate* owner, int phase);
@@ -2307,7 +2306,7 @@ cRunnerUnkA10C::cRunnerUnkA10C() {
 // Lets the user pick a runner and move the leads, unless the scene has taken control away. The
 // leads can be moved only before the pitch and while it is on its way.
 void cRunnerAIPrivate::UpdateUserControl(int phase, cPlayer* runner) {
-    if (fn_801A37D8(mScene))
+    if (mScene->IsPlayHeld())
         return;
 
     bool leads =

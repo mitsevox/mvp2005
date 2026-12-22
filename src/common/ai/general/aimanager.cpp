@@ -38,12 +38,6 @@ extern "C" void fn_80176F4C(cBullpenAI* bullpen);
 extern "C" void fn_80178CF8(cBenchAI* bench);
 extern "C" void fn_80179D90(cScene* scene);
 extern "C" void fn_8017A1FC(cScene* scene);
-extern "C" void fn_801A1EDC(cScene* scene);
-extern "C" int fn_801A57B8(cScene* scene);
-extern "C" void fn_801A6528(cScene* scene);
-extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
-extern "C" void fn_801A6820(cScene* scene);
-extern "C" int fn_801A7130(cScene* scene, int side);
 extern "C" void fn_801A9724(cDefStrategyMgr* defense);
 extern "C" void fn_801A98C4(cDefStrategyMgr* defense);
 extern "C" void fn_801ABB0C(cDefSubstitutionMgr* defense);
@@ -292,7 +286,7 @@ void cAIManager::Restart()
 void cAIManager::EnterGame()
 {
     mUnk428 = 0;
-    fn_801A6528(mScene);
+    mScene->RefreshLineups();
     mOffStrategy->EnterGame();
     mDefStrategy->EnterGame();
     mDefSubstitution->EnterGame();
@@ -358,7 +352,7 @@ void cAIManager::ClearBullpenFieldPair()
 void cAIManager::SetUpPlay()
 {
     mScene->mScoreboard->RefreshInningDisplay();
-    fn_801A1EDC(mScene);
+    mScene->ReleaseAnimations();
     if (mScene->mMode != 9) {
         mUnk3A4->SetUpCurrentBatter();
         mPitcherAI->OnSetupPlay();
@@ -430,7 +424,7 @@ void cAIManager::StartPlay()
     mUnk418 = 0;
     mInjuryState.ResetForPitch();
     fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_START_OF_PLAY, 0, 0, 0);
-    fn_801A1EDC(mScene);
+    mScene->ReleaseAnimations();
     if (mScene->mMode == 0)
         SaveLineup(&gLastPlaySnapshot);
     fn_803295F0();
@@ -469,7 +463,7 @@ void cAIManager::StartWindup()
     mFielderAI->StartWindup();
     mRunnerAI->StartWindup();
     mUnk3A4->OnEvent8017B4F8();
-    fn_801A1EDC(mScene);
+    mScene->ReleaseAnimations();
 }
 
 // Starts the pitch-in-air phase using the same release point for each role.
@@ -630,7 +624,7 @@ void cAIManager::FinishPlay()
     mUnk410 = 0;
     fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_END_OF_PLAY, 0, 0, 0);
     mInjuryState.OnPlayCleared(mScene);
-    fn_801A1EDC(mScene);
+    mScene->ReleaseAnimations();
     fn_803295F0();
 }
 
@@ -650,7 +644,7 @@ void cAIManager::CleanUpPlay()
         mOffSubstitution->FinishPlay();
     }
     fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_CLEANUP_PLAY, 0, 0, 0);
-    fn_801A1EDC(mScene);
+    mScene->ReleaseAnimations();
     fn_803295F0();
 }
 
@@ -663,7 +657,7 @@ void cAIManager::EndHalfInning()
     mRunnerAI->RemoveRunnersFromPlay();
     mDefStrategy->ResetForDefensivePlay();
     mOffSubstitution->ApplyBattingSideLineupChanges();
-    if (fn_801A6DB8(mScene)->mUnk1C) {
+    if (mScene->GetRules()->mUnk1C) {
         mScene->mBat->AttachToPlayer(0);
         mScene->mBat->SetModelNoPose(1);
         mScene->mBall->AttachToPlayer(0);
@@ -847,7 +841,7 @@ int cAIManager::RestoreLineup()
     int restored;
     if (gReloadCurrentPlayOnRestart) {
         restored = gLastPlaySnapshot.Restore();
-    } else if (fn_801A57B8(mScene)) {
+    } else if (mScene->UsesDebugScenario()) {
         SetUpScenarioStats(1);
         restored = 1;
     } else {
@@ -1034,14 +1028,14 @@ void cAIManager::StartArgument(int side, int byPlayer)
     mArgumentSide = side;
     mArgumentHeat = 0.0f;
     mDisputedCall = FindDisputedCall(side);
-    if (fn_801A7130(scene, side))
+    if (scene->IsManagedByCPU(side))
 #line 1948 "C:/mvp2004/source/common/ai/general/aimanager.cpp"
         mCPUArgumentHeat = scene->RandomFloat(1.0f, __FILE__, __LINE__);
     cManagerApproachesUmpEvent event;
     event.Set(side, mDisputedCall, byPlayer ^ 1);
     fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
     if (byPlayer)
-        fn_801A6820(mScene);
+        mScene->SetUpPlayAgain();
 }
 
 // The manager has reached the umpire.
@@ -1158,7 +1152,7 @@ void cAIManager::VisitMound(int byPlayer)
     cMoundVisitEvent event;
     event.Set(result, byPlayer);
     fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
-    fn_801A6820(scene);
+    scene->SetUpPlayAgain();
     mVisitPitcher = scene->GetPlayer(kSlotPitcher);
     mVisitBatter = scene->GetCurrentBatter();
     mVisitInning = inning;
@@ -1188,7 +1182,7 @@ int cAIManager::SubstitutePlayer(int side, cPlayer* incoming, cPlayer* outgoing,
     int changed = ReplacePlayer(side, incoming, outgoing, outgoing, eventDetail);
     if (changed == 1) {
         incoming->RefreshEntryLead();
-        fn_801A6820(mScene);
+        mScene->SetUpPlayAgain();
     }
     return changed;
 }
@@ -1230,18 +1224,18 @@ int cAIManager::MakeDoubleSwitch(int side, cPlayer* firstIn, cPlayer* firstOut, 
     if (status == 0) {
         cDoubleSwitchEvent event(firstOut, firstIn, secondOut, secondIn, firstPlace, secondPlace);
         fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-        fn_801A6820(mScene);
+        mScene->SetUpPlayAgain();
     } else {
         if (firstChanged == 1) {
             firstIn->StartEntry();
             cPlayerSubstitutionEvent event(firstOut, firstIn, 0);
             fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-            fn_801A6820(mScene);
+            mScene->SetUpPlayAgain();
         }
         if (secondChanged == 1) {
             cPlayerSubstitutionEvent event(secondOut, secondIn, 0);
             fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-            fn_801A6820(mScene);
+            mScene->SetUpPlayAgain();
         }
     }
     return status;
@@ -1282,7 +1276,7 @@ int cAIManager::SwitchFielders(int side, cPlayer* first, cPlayer* second)
         }
         cFielderSwitchEvent event(first, second, secondPosition, firstPosition);
         fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-        fn_801A6820(mScene);
+        mScene->SetUpPlayAgain();
         return 1;
     }
     return 0;
@@ -1343,7 +1337,7 @@ void cAIManager::StartWarmingUp(cPlayer* pitcher)
             mPitcherAI->RefreshBullpenPitchers(pitcher->mInt708);
         }
     }
-    fn_801A6820(mScene);
+    mScene->SetUpPlayAgain();
 }
 
 // Sits a bullpen pitcher down again.
@@ -1359,7 +1353,7 @@ void cAIManager::StopWarmingUp(cPlayer* pitcher)
                 team->mBullpen.mPitchers.RemoveAt(1);
         }
     }
-    fn_801A6820(mScene);
+    mScene->SetUpPlayAgain();
 }
 
 // What the club must fix in its lineup before play goes on, as a LineupProblem. The club at bat can
@@ -1590,7 +1584,7 @@ void cAIManager::SettleRunners()
             turnOver = true;
         else if (slot != batter->mSlot)
             turnOver = true;
-        if (turnOver && fn_801A6DB8(mScene)->mEnableBatterProgression == 1) {
+        if (turnOver && mScene->GetRules()->mEnableBatterProgression == 1) {
             mScene->AdvanceBattingOrder();
             if (mScene->mMode == 0) {
                 gFirstGameLoop->mBlankFrames = 10;

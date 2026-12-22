@@ -329,7 +329,7 @@ bool cOffSubstitutionMgr::CanCheckOffensiveSubstitutions() {
     int side = 0;
     if (mScene->mBackend->mGame.mState->mState.mBattingSide)
         side = 1;
-    return fn_801A7130(mScene, side) != 0;
+    return mScene->IsManagedByCPU(side) != 0;
 }
 
 // 0xFF is outside the batting order and guarantees the next position is new.

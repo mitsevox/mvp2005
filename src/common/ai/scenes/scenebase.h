@@ -11,21 +11,6 @@
 #include "unk/unk_803249D4.h"
 
 class cRandomGenerator;
-class cSceneObject;
-
-// What a scene's +0x54C points to. In progress: its type and every other member are unknown.
-struct cSceneUnk54C {
-    char mPad0[0xC];             // 0x000 layout unknown
-    cSceneObject* mUnkC;         // 0x00C unknown use: the linear chooser measures to its position
-    struct {
-        char mPad0[0x14];        // 0x000 layout unknown
-        int mUnk14;              // 0x014 unknown use: no debug text over the players when set
-    }* mUnk10;                   // 0x010
-    char mPad14[0x30];           // 0x014 layout unknown
-    int mReplay;                 // 0x044 the frames shown are recorded ones
-    char mPad48[0xC];            // 0x048 layout unknown
-    int mUnk54;                  // 0x054 unknown use: no debug text over the players when 1
-};
 
 // In progress: what several members and three of the virtual functions are for is unknown.
 class cSceneBase : public cAnimClient, public cLibNodeUser {
@@ -54,7 +39,7 @@ public:
     }
 
     // Receives the events of the nodes linked to this one. The base ignores them.
-    virtual void OnEvent(int event, void* payload) {}
+    virtual void OnEvent(int event, cGameEvent* payload, int value) {}
 
     cPresentationView* GetLayer(int layer);
     // The main layer's clock, in seconds.
@@ -77,7 +62,7 @@ public:
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
     cTimelineSamples mSamples;   // 0x050 what a replay plays back
     int mUnk548;                 // 0x548 cleared by Reset
-    cSceneUnk54C* mUnk54C;       // 0x54C unknown use: the linear chooser reads it
+    cPresentationView* mDrawnLayer; // 0x54C the layer being drawn
     int mUnk550;                 // 0x550 cleared by Reset
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
     int mUnk558;                 // 0x558 cleared by the constructor

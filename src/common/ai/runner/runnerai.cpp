@@ -466,7 +466,7 @@ void cRunnerAI::OnEvent8017B5F4(int event) {
 
 // Adds the batter when scene rules allow it and keeps play live for a steal already underway.
 void cRunnerAI::OnBatterRunDecision(int finishPlay, int) {
-    if (fn_801A6DB8(GetScene())->mEnableBatterProgression) {
+    if (GetScene()->GetRules()->mEnableBatterProgression) {
         mPrivate->AddCurrentBatter();
         mPrivate->mSteals.RefreshActiveSteals();
         if (!finishPlay && HasStealStarted()) {
@@ -486,7 +486,7 @@ void cRunnerAI::EndPlay(int code) {
     if (mPrivate->mPhase == RUNPHASE_ENDPITCH)
         return;
     if (code == 5) {
-        if (fn_801A6DB8(GetScene())->mUnk14) {
+        if (GetScene()->GetRules()->mUnk14) {
             mPrivate->SetPhase(RUNPHASE_FOULBALL);
         } else {
             for (int slot = 9; slot <= 12; ++slot) {
@@ -532,7 +532,7 @@ void cRunnerAI::OnBallPutInPlay() {
     if (!GetScene()->mBall->Unk8018AD20())
         mPrivate->mRunAssignments.Clear();
     mPrivate->cBaseSnapshot::Start();
-    if (fn_801A6DB8(GetScene())->mUnk14) {
+    if (GetScene()->GetRules()->mUnk14) {
         if (GetScene()->GetControllerSlot(3) == -1)
             mPrivate->mBaseCache.Clear();
         mPrivate->mRunAttrib.Roll(GetScene());

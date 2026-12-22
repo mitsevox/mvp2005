@@ -2067,7 +2067,7 @@ extern const char* const lbl_8061EBC0[13];
 void cAssetTextureCache::BindCachedModelLayers(EAGL::Model* model, const AssetTextureKey* key)
 {
     for (int layer = 1; layer <= 12; ++layer) {
-        SHAPE* shape = FindCachedTexture(&key->mLayerOverride[layer], lbl_8061EBF4[layer]);
+        SHAPE* shape = FindCachedTexture(&key->mLayerOverride[layer].mOn, lbl_8061EBF4[layer]);
         if (!shape) {
             shape = mFallbackShape;
         }

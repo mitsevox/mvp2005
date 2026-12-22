@@ -37,10 +37,13 @@ public:
     SphereMapManager(EAGL::Device* device, EAGL::RenderContext* renderContext);
     ~SphereMapManager();
 
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* object, unsigned int size) {
         EAGLInternal::EAGLFree(object, size);
     }
 
+    // Loads the model the pictures are drawn on and makes the texture that holds them.
+    bool SetupSphereMaps();
     bool CreateSphereMap();
     void SetNumSphereMaps(int count);
     void SetSphereMapSize(int size);

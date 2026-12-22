@@ -11,7 +11,6 @@
 extern unsigned int lbl_8061BE20;
 extern unsigned int lbl_8068B7D0;
 extern unsigned int lbl_8068B7D8;
-extern "C" int fn_801A4F40(cScene* scene);
 
 extern int lbl_80621518;           // A manager is arguing with the umpire.
 
@@ -112,7 +111,7 @@ void cSimToEndOfPlay::Slot8()
 // Requests end-of-play simulation through the scene's current state.
 void cSimToEndOfPlay::Begin(cScriptCommandContext* context, int, float, float, float)
 {
-    fn_801A4F40(context->mScene);
+    context->mScene->SimulateToEndOfPlay();
 }
 
 // Holds the script until the scene clears the simulation flag.

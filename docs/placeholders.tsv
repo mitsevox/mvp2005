@@ -13,8 +13,12 @@ class	StatelessF3	src/eagl/eaglanim.h
 class	Unk4	src/common/ai/pitcher/pitcheraiprivate.h
 class	Unk80048A10	src/unk/audio.h
 class	Unk800A6D30	src/common/database/ingamedata/backend.h
+class	Unk8019D014	src/common/ai/scenes/sceneprivate.h
+class	Unk802FF6B4	src/unk/scenerender.h
 class	Unk80308C74	src/unk/native_render_api.h
 class	Unk803193CC	src/gc/exception/main.cpp
+class	Unk8031A7CC	src/unk/scenerender.h
+class	Unk8031B4EC	src/unk/scenerender.h
 class	Unk8031CD88	src/unk/screeneffects.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
@@ -54,8 +58,9 @@ class	cPlayerRecord734	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF0	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
+class	cPresentationViewUnk10	src/common/ai/scenes/presentationview.h
 class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
-class	cSceneUnk54C	src/common/ai/scenes/scenebase.h
+class	cSceneUnk724	src/unk/scenerender.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk8061FE10	src/common/ai/player/player.cpp
 class	cUnk80649D70	src/common/ai/general/aimanager.h
@@ -91,7 +96,6 @@ declared	cAnimClient::ClientSlot14	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot15	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot2	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot3	src/common/animation/animactor.h
-declared	cAnimClient::ClientSlot4	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot5	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot6	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot7	src/common/animation/animactor.h
@@ -118,6 +122,7 @@ declared	cChooseContext::Unk80256C30	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256CB4	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256EBC	src/common/ai/player/player.h
 declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
+declared	cColliderManager::Slot17	src/common/ai/scenes/sceneprivate.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cFECareerStats::Unk258	src/common/frontend/screens/fecareerstats.h
 declared	cFEDaysGames::Unk228	src/common/frontend/screens/fedaysgames.h
@@ -294,7 +299,7 @@ declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
 declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
-declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
+declared	cLibNodeUser::Slot2	src/gamelib/corelib/libnode.h
 declared	cMovementRequest::GetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::PassUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::PassUnk38	src/common/animation/movementgoal.h
@@ -334,20 +339,10 @@ declared	cPresentationCamera::Slot5	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot6	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot7	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot9	src/common/camera/presentationcamera.h
-declared	cPresentationView::Slot1	src/common/ai/scenes/presentationview.h
-declared	cPresentationView::Slot2	src/common/ai/scenes/presentationview.h
-declared	cPresentationView::Slot3	src/common/ai/scenes/presentationview.h
-declared	cPresentationViewBase::Slot1	src/common/ai/scenes/presentationview.h
-declared	cPresentationViewBase::Slot2	src/common/ai/scenes/presentationview.h
-declared	cPresentationViewBase::Slot3	src/common/ai/scenes/presentationview.h
 declared	cRenderManagerBase::Slot1	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot2	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot3	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot4	src/unk/native_render_api.h
-declared	cScene::ClientSlot5	src/common/ai/scenes/scene.h
-declared	cScene::ClientSlot6	src/common/ai/scenes/scene.h
-declared	cScene::ClientSlot7	src/common/ai/scenes/scene.h
-declared	cScene::IsUnk780	src/common/ai/scenes/scene.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
 symbol	Speech_UnkC000__Fii	0x8001AA24
 symbol	Speech_Unk6075__Fii	0x8001AA84
@@ -569,6 +564,9 @@ symbol	Unk801965CC__11cBallFlightRC6COORD3ifff	0x801965CC
 symbol	ClientSlot5__9cBatActor	0x80199158
 symbol	ClientSlot5__16cBatPhysicsActor	0x8019B184
 symbol	Unk801A2400__6cScene	0x801A2400
+symbol	ClientSlot6__6cScene	0x801A27E4
+symbol	ClientSlot7__6cScene	0x801A2890
+symbol	ClientSlot5__6cScene	0x801A292C
 symbol	Slot8__14cStealTunables	0x801B0ACC
 symbol	Slot8__16cHitNRunTunables	0x801B108C
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
@@ -877,6 +875,7 @@ symbol	Unk80312DA8__14cRenderManager	0x80312DA8
 symbol	Unk80312DAC__14cRenderManageri	0x80312DAC
 symbol	Unk80313BCC__14cRenderManager	0x80313BCC
 symbol	Unk80316B88__14cRenderManageri	0x80316B88
+symbol	Unk80316B8C__14cRenderManageri	0x80316B8C
 symbol	Unk80316BC0__14cRenderManageri	0x80316BC0
 symbol	Slot2__11Unk803193CC	0x8031945C
 symbol	Slot1__14cRenderManager	0x803239C4

@@ -1,6 +1,7 @@
 #ifndef NATIVE_RENDER_API_H
 #define NATIVE_RENDER_API_H
 
+#include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
 #include "unk/loadingscreens.h"
 #include "unk/native_render_model.h"
@@ -16,7 +17,6 @@ class TextureRenderContext;
 class ViewPort;
 }
 
-class cFloatColor;
 class cPresentationView;
 struct SHAPE;
 struct SHAPEFILE;
@@ -54,6 +54,9 @@ private:
     int mHeight;                           // 0x20
     int mDepth;                            // 0x24 bits a pixel
 };
+
+extern "C" void fn_80319F68(cSharedRenderClient* client, EAGL::TAR* texture, COORD4 textureArea,
+                            COORD3 a, COORD3 b, COORD3 c, COORD3 d, EAGL::Colour color);
 
 // Holds the default view and the device's three framebuffer targets.
 struct RenderDeviceTargets
@@ -98,6 +101,15 @@ struct cDepthOfField
     }
     void SetTo(const cDepthOfFieldParameters* parameters) { mState.mTo = parameters; }
     void SetBlend(float blend) { mState.mBlend = blend; }
+
+    // Draws a texture on four points in the world.
+    void DrawQuad(EAGL::TAR* texture, COORD4 textureArea, COORD3 a, COORD3 b, COORD3 c, COORD3 d,
+                  const cFloatColor& color)
+    {
+        EAGL::Colour packed(color.PackRgba());
+        if (mClient)
+            fn_80319F68(mClient, texture, textureArea, a, b, c, d, packed);
+    }
 
     cSharedRenderClient* mClient;
     cDepthOfFieldBlend mState;
@@ -187,6 +199,7 @@ public:
     // Places the loading bar on the screen, in fractions of its width and height.
     void SetLoadingBarArea(float left, float top, float width, float height);
     void Unk80316B88(int bar);
+    void Unk80316B8C(int bar);
     void Unk80316BC0(int);
     void RestoreScreenClear();
     // Makes the texture that the shadows under the players are drawn into.
@@ -219,6 +232,7 @@ public:
     unsigned int GetTargetHeight() const { return mTargetIsTexture ? mTextureHeight : mRenderHeight; }
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
+    EAGL::Device* GetDevice() const { return mpTargets->mpDevice; }
     EAGL::RenderContext* GetRenderContext() const { return mpTargets->mpContext; }
     RenderTargetBuffers& GetTextureTarget(int index) { return mpTargets->mTextureTargets[index]; }
     cDepthOfField& GetDepthOfField() { return mDepthOfField; }

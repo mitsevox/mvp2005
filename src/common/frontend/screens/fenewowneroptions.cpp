@@ -40,7 +40,7 @@ void cFENewOwnerOptions::OnEnter() {
 
 // Has the player wait while the new game is made ready.
 bool cFENewOwnerOptions::OnAccept(int pad) {
-    cFESettings::Get()->mData.mUnk568 = pad;
+    cFESettings::Get()->mData.mController = pad;
     GetPopup()->SetWait(this, OnWaitFrame, OnWaitDone, OnWaitOver, 14945, -1, 1.2f, 1);
     GetPopup()->Open();
     MarkEntered();
@@ -49,7 +49,7 @@ bool cFENewOwnerOptions::OnAccept(int pad) {
 
 // Uses the profile that was picked, with the controller that accepted the menu.
 void cFENewOwnerOptions::Start() {
-    int pad = cFESettings::Get()->mData.mUnk568;
+    int pad = cFESettings::Get()->mData.mController;
     cFESmartOptions::OnAccept(pad);
     fn_800E2944(FindRow(OPTION_USER_PROFILE)->GetValue(), pad);
     cFEScreenName name;
