@@ -25,6 +25,7 @@ int strcasecmp(const char *s1, const char *s2);
 char *strncat(char *dest, const char *src, size_t n);
 char *strchr(const char *str, int c);
 #if defined(__GNUC__)
+char *strrchr(const char *str, int c);
 char *strstr(const char *str, const char *substr);
 #endif
 

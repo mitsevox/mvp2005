@@ -12,6 +12,7 @@
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/clamp.h"
 #include "common/database/gametuning.h"
+#include "gamelib/animlib/posenode.h"
 #include "gamelib/corelib/libnode.h"
 #include "gamelib/tunables.h"
 #include "unk/native_render_resources.h"
@@ -1191,22 +1192,6 @@ public:
     cAnimationTimeCache mTimeCache; // 0x294
 };
 
-// Tells where the nodes of a skeleton are.
-class cNodeSource {
-public:
-    virtual ~cNodeSource();
-    // Any of the three results can be left out.
-    virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat) = 0;
-};
-
-// The node that holds a model's finished pose (vtables 0x80684A30 and 0x80684A50). In progress: the
-// layout after its bases is unknown.
-class cPoseNode : public cLibNode, public cNodeSource {
-public:
-    virtual ~cPoseNode();
-    virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat);
-};
-
 // What a choice is made for: the animation choosers ask it for the player and read or place its
 // body through it (animation lane's name).
 class cChooseContext {
@@ -1547,7 +1532,7 @@ class cPlayer : public cPlayerActor,
                 public cLibNodeUser,
                 public cChooseContext {
 public:
-    cPlayer(cTPScene* scene, int int704, int int708, char byte70C);
+    cPlayer(cTPScene* scene, int int704, int int708, unsigned char byte70C);
     virtual ~cPlayer();
 
     // cAnimActor's virtuals.
@@ -2074,6 +2059,7 @@ public:
     int mIntB70;                // 0xB70 unknown use: 0 after Init
     int mIntB74;                // 0xB74 set once a script has shown the pitcher warm up; 0 after Init
     float mFloatB78;            // 0xB78 unknown use: 1 after Init
+    int mIntB7C;                // 0xB7C unknown use: not read by matched code
 };
 
 // How many players exist.
