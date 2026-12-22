@@ -9,6 +9,7 @@
 
 extern "C" int fn_802D7EE4(int slot);
 
+// The screen is the one that hears of each step.
 cFESpinGroup::cFESpinGroup(const char* name, int depth, bool visible, bool enabled, int x, int y,
                            int width, int height, cFEScreen* screen, bool flag8, bool flag9,
                            float alpha)
@@ -18,6 +19,7 @@ cFESpinGroup::cFESpinGroup(const char* name, int depth, bool visible, bool enabl
     mType = FEELEMENT_SPIN_GROUP;
 }
 
+// The arrows are the buttons "NEXT" and "PREV" of the group.
 void cFESpinGroup::Init()
 {
     cFEGroup::Init();
@@ -25,6 +27,7 @@ void cFESpinGroup::Init()
     mPreviousArrow = Get("PREV", true)->AsButton();
 }
 
+// An arrow that is held steps on by itself.
 void cFESpinGroup::Update()
 {
     int steps = mNextRepeat.GetSteps();
@@ -35,6 +38,7 @@ void cFESpinGroup::Update()
         OnPrevious(true);
 }
 
+// An arrow that is hidden makes no sound.
 void cFESpinGroup::OnNext(bool playSound)
 {
     if (mEnabled) {
@@ -48,6 +52,7 @@ void cFESpinGroup::OnNext(bool playSound)
     }
 }
 
+// The arrow stops looking pressed.
 void cFESpinGroup::OnNextReleased()
 {
     if (mNextArrow)
@@ -55,6 +60,7 @@ void cFESpinGroup::OnNextReleased()
     mNextRepeat.Release();
 }
 
+// The other way round from OnNext.
 void cFESpinGroup::OnPrevious(bool playSound)
 {
     if (mEnabled) {
@@ -68,6 +74,7 @@ void cFESpinGroup::OnPrevious(bool playSound)
     }
 }
 
+// The arrow stops looking pressed.
 void cFESpinGroup::OnPreviousReleased()
 {
     if (mPreviousArrow)
@@ -94,6 +101,7 @@ void cFESpinGroup::SpinNext()
     mScreen->OnSpin(this, true);
 }
 
+// The other way round from SpinNext.
 void cFESpinGroup::SpinPrevious()
 {
     for (cFEElement* element = mNext; element && element->mDepth > mDepth;
@@ -111,6 +119,7 @@ void cFESpinGroup::SpinPrevious()
     mScreen->OnSpin(this, false);
 }
 
+// The meters of the group stay as they are, and the screen is not told.
 void cFESpinGroup::SetIndex(int index)
 {
     for (cFEElement* element = mNext; element && element->mDepth > mDepth;
@@ -122,6 +131,7 @@ void cFESpinGroup::SetIndex(int index)
     }
 }
 
+// One look for each arrow. The GameCube has no pointer to press them with.
 bool cFESpinGroup::CheckPointer(cFEScreen* screen)
 {
     fn_802D7EE4(GetId());
@@ -129,6 +139,7 @@ bool cFESpinGroup::CheckPointer(cFEScreen* screen)
     return false;
 }
 
+// The choice still steps while its arrows are hidden.
 void cFESpinGroup::SetArrowsVisible(bool visible)
 {
     mNextArrow->SetVisible(visible);

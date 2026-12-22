@@ -6,6 +6,7 @@
 
 extern "C" int fn_802D7EE4(int slot);
 
+// The looks are given to the button once they are made.
 cFEButton::cFEButton(const char* name, int depth, bool visible, bool enabled, int x, int y,
                      int width, int height, bool followsPointer, int helpTextId, bool flag8,
                      bool flag9)
@@ -54,6 +55,7 @@ void cFEButton::Draw()
     }
 }
 
+// All the looks run, whichever shows.
 void cFEButton::Update()
 {
     cFEElement::Update();
@@ -69,6 +71,7 @@ void cFEButton::Update()
         mSelectedLook->Update();
 }
 
+// The highlighted look pulses while the button is lit.
 void cFEButton::SetHighlighted(bool highlighted)
 {
     cFEElement::SetHighlighted(highlighted);
@@ -78,6 +81,7 @@ void cFEButton::SetHighlighted(bool highlighted)
     }
 }
 
+// The looks go where the button goes.
 void cFEButton::MoveTo(int x, int y, int startFrame, int endFrame)
 {
     cFEElement::MoveTo(x, y, startFrame, endFrame);
@@ -110,6 +114,7 @@ void cFEButton::SetX(int x)
         mSelectedLook->SetX(mSelectedLook->mX + distance);
 }
 
+// The looks keep their places on the button.
 void cFEButton::SetY(int y)
 {
     int distance = y - mY;
@@ -126,6 +131,7 @@ void cFEButton::SetY(int y)
         mSelectedLook->SetY(mSelectedLook->mY + distance);
 }
 
+// The looks are on the layer of the button.
 void cFEButton::SetLayer(int layer)
 {
     mLayer = layer;
@@ -141,6 +147,7 @@ void cFEButton::SetLayer(int layer)
         mSelectedLook->SetLayer(layer);
 }
 
+// How the button looks when it is in none of the other states.
 void cFEButton::SetNormalLook(cFEElement* element)
 {
     mNormalLook = element;
@@ -148,6 +155,7 @@ void cFEButton::SetNormalLook(cFEElement* element)
     mNormalLook->SetVisible(true);
 }
 
+// How the button looks while it is held down.
 void cFEButton::SetPressedLook(cFEElement* element)
 {
     mPressedLook = element;
@@ -155,6 +163,7 @@ void cFEButton::SetPressedLook(cFEElement* element)
     mPressedLook->SetVisible(true);
 }
 
+// How the button looks while the player's choice is on it.
 void cFEButton::SetHighlightedLook(cFEElement* element)
 {
     mHighlightedLook = element;
@@ -162,6 +171,7 @@ void cFEButton::SetHighlightedLook(cFEElement* element)
     mHighlightedLook->SetVisible(true);
 }
 
+// How the button looks when it cannot be used.
 void cFEButton::SetDisabledLook(cFEElement* element)
 {
     mDisabledLook = element;
@@ -169,6 +179,7 @@ void cFEButton::SetDisabledLook(cFEElement* element)
     mDisabledLook->SetVisible(true);
 }
 
+// How the button looks when it is the one that was picked.
 void cFEButton::SetSelectedLook(cFEElement* element)
 {
     mSelectedLook = element;
@@ -195,6 +206,7 @@ bool cFEButton::CheckPointer(cFEScreen* screen)
     return cFEElement::CheckPointer(screen);
 }
 
+// The button itself draws nothing: its looks take the alpha.
 void cFEButton::SetAlpha(float alpha)
 {
     cFEElement* looks[] = {mNormalLook, mPressedLook, mHighlightedLook, mDisabledLook,
@@ -205,6 +217,7 @@ void cFEButton::SetAlpha(float alpha)
     }
 }
 
+// The looks fade with the button.
 void cFEButton::Unk0A8(float value)
 {
     cFEElement* looks[] = {mNormalLook, mPressedLook, mHighlightedLook, mDisabledLook,
@@ -215,6 +228,7 @@ void cFEButton::Unk0A8(float value)
     }
 }
 
+// SetWidth changes the button alone; this one takes its looks along.
 void cFEButton::SetAllWidths(int width)
 {
     mWidth = width;

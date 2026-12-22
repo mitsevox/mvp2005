@@ -3,6 +3,7 @@
 
 extern "C" int fn_802D7EE4(int slot);
 
+// It starts in its normal color.
 cFETextButton::cFETextButton(const char* name, int depth, bool visible, bool enabled, int x, int y,
                              int width, int height, int offsetX, int offsetY, int font, int textId,
                              int alignment, bool wraps, int lineSpacing, const cFloatColor& color,
@@ -17,30 +18,35 @@ cFETextButton::cFETextButton(const char* name, int depth, bool visible, bool ena
     mType = FEELEMENT_TEXT_BUTTON;
 }
 
+// The text takes the color of its new state.
 void cFETextButton::SetHighlighted(bool highlighted)
 {
     cFEElement::SetHighlighted(highlighted);
     ShowStateColor();
 }
 
+// The text takes the color of its new state.
 void cFETextButton::SetEnabled(bool enabled)
 {
     cFEElement::SetEnabled(enabled);
     ShowStateColor();
 }
 
+// The text takes the color of its new state.
 void cFETextButton::SetPressed(bool pressed)
 {
     cFEElement::SetPressed(pressed);
     ShowStateColor();
 }
 
+// The text takes the color of its new state.
 void cFETextButton::SetSelected(bool selected)
 {
     cFEElement::SetSelected(selected);
     ShowStateColor();
 }
 
+// Of several states the first one here decides. Only the highlighted color pulses.
 void cFETextButton::ShowStateColor()
 {
     SetPulsing(false);
@@ -74,6 +80,7 @@ void cFETextButton::Update()
     }
 }
 
+// The GameCube has no pointer to press the text with.
 bool cFETextButton::CheckPointer(cFEScreen* screen)
 {
     if (IsPointedAt())

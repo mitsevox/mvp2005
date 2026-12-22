@@ -46,6 +46,7 @@ cFEGridGroup::cFEGridGroup(const char* name, int depth, bool visible, bool enabl
     mType = FEELEMENT_GRID_GROUP;
 }
 
+// The table owns its arrays only; the cells are elements of the screen.
 cFEGridGroup::~cFEGridGroup()
 {
     FreeTables();
@@ -111,6 +112,7 @@ void cFEGridGroup::Init()
     SetHighlighted(true);
 }
 
+// The scroll bars follow the part of the table that is in view.
 void cFEGridGroup::Update()
 {
     cFEElement::Update();
@@ -120,6 +122,7 @@ void cFEGridGroup::Update()
         mHScroll->SetIndex(mFirstVisibleColumn);
 }
 
+// Frees what the table keeps, but not the elements that show its cells.
 void cFEGridGroup::FreeTables()
 {
     if (mTexts) {
@@ -148,6 +151,7 @@ void cFEGridGroup::FreeTables()
     }
 }
 
+// Whether a cell is in the part that scrolls and shows. A hidden cell is not.
 bool cFEGridGroup::IsInView(int row, int column, int firstRow, int lastRow, int firstColumn,
                             int lastColumn)
 {
@@ -157,6 +161,7 @@ bool cFEGridGroup::IsInView(int row, int column, int firstRow, int lastRow, int 
     return false;
 }
 
+// A heading above the table scrolls sideways with it.
 bool cFEGridGroup::IsHeadingRowInView(int row, int column, int firstRow, int lastRow,
                                       int firstColumn, int lastColumn)
 {
@@ -168,6 +173,7 @@ bool cFEGridGroup::IsHeadingRowInView(int row, int column, int firstRow, int las
     return false;
 }
 
+// A heading beside the table scrolls up and down with it.
 bool cFEGridGroup::IsHeadingColumnInView(int row, int column, int firstRow, int lastRow,
                                          int firstColumn, int lastColumn)
 {
@@ -349,6 +355,7 @@ bool cFEGridGroup::OnUp()
     return true;
 }
 
+// The scroll bar and the spinner "VSPIN" beside the table let go of their arrows too.
 bool cFEGridGroup::OnUpReleased()
 {
     mUpRepeat.Release();
@@ -362,6 +369,7 @@ bool cFEGridGroup::OnUpReleased()
     return true;
 }
 
+// In a table of one column, the spinners of the selected cell let go first.
 bool cFEGridGroup::OnDown()
 {
     mDownRepeat.Press();
@@ -391,6 +399,7 @@ bool cFEGridGroup::OnDown()
     return true;
 }
 
+// The scroll bar and the spinner "VSPIN" beside the table let go of their arrows too.
 bool cFEGridGroup::OnDownReleased()
 {
     mDownRepeat.Release();
@@ -435,6 +444,7 @@ bool cFEGridGroup::OnRight()
     return true;
 }
 
+// What OnRight pressed lets go, in the selected cell and beside the table.
 bool cFEGridGroup::OnRightReleased()
 {
     mRightRepeat.Release();
@@ -458,6 +468,7 @@ bool cFEGridGroup::OnRightReleased()
     return true;
 }
 
+// The other way round from OnRight.
 bool cFEGridGroup::OnLeft()
 {
     mLeftRepeat.Press();
@@ -488,6 +499,7 @@ bool cFEGridGroup::OnLeft()
     return true;
 }
 
+// What OnLeft pressed lets go.
 bool cFEGridGroup::OnLeftReleased()
 {
     mLeftRepeat.Release();
@@ -511,6 +523,7 @@ bool cFEGridGroup::OnLeftReleased()
     return true;
 }
 
+// A table that keeps its texts knows the state of the cells that are out of view too.
 bool cFEGridGroup::IsCellEnabled(int row, int column)
 {
     if (mKeepsTexts)
@@ -518,6 +531,7 @@ bool cFEGridGroup::IsCellEnabled(int row, int column)
     return GetCell(row, column)->mEnabled;
 }
 
+// Whether the cell is shown at all, not whether it is in view.
 bool cFEGridGroup::IsCellVisible(int row, int column)
 {
     if (mKeepsTexts)
@@ -525,6 +539,7 @@ bool cFEGridGroup::IsCellVisible(int row, int column)
     return GetCell(row, column)->mVisible;
 }
 
+// Whether the cell is marked as selected. More than one can be.
 bool cFEGridGroup::IsCellSelected(int row, int column)
 {
     if (mKeepsTexts)
@@ -532,6 +547,7 @@ bool cFEGridGroup::IsCellSelected(int row, int column)
     return GetCell(row, column)->mSelected;
 }
 
+// How solid a cell is drawn. A cell out of view takes it when it comes into view.
 void cFEGridGroup::SetCellAlpha(int row, int column, float alpha)
 {
     cFEGroup* cell = FindCell(row, column);
@@ -541,6 +557,7 @@ void cFEGridGroup::SetCellAlpha(int row, int column, float alpha)
         mAlphas[row * mColumnCount + column] = alpha;
 }
 
+// How solid a cell is drawn, from 0 to 1.
 float cFEGridGroup::GetCellAlpha(int row, int column)
 {
     if (mKeepsTexts)
@@ -574,6 +591,7 @@ void cFEGridGroup::MoveRow(bool up)
     mScreen->OnGridMove(this);
 }
 
+// Works like MoveRow.
 void cFEGridGroup::MoveColumn(bool left)
 {
     int step = 1;
@@ -629,6 +647,7 @@ void cFEGridGroup::SetCellValue(int row, int column, int value, eFEElementType t
     }
 }
 
+// values has an entry for each row from first on.
 void cFEGridGroup::SetColumnValues(int column, const int* values, eFEElementType type, int first,
                                    int last)
 {
@@ -637,6 +656,7 @@ void cFEGridGroup::SetColumnValues(int column, const int* values, eFEElementType
         SetCellValue(row, column, values[row - first], type);
 }
 
+// values has an entry for each column from first on.
 void cFEGridGroup::SetRowValues(int row, const int* values, eFEElementType type, int first,
                                 int last)
 {
@@ -645,6 +665,7 @@ void cFEGridGroup::SetRowValues(int row, const int* values, eFEElementType type,
         SetCellValue(row, column, values[column - first], type);
 }
 
+// A table that keeps its texts only stores it. ShowCell puts it on the screen.
 void cFEGridGroup::SetCellText(int row, int column, const unsigned short* text,
                                eFEElementType type)
 {
@@ -663,6 +684,7 @@ void cFEGridGroup::SetCellText(int row, int column, const unsigned short* text,
     }
 }
 
+// texts has an entry for each row from first on.
 void cFEGridGroup::SetColumnTexts(int column, const unsigned short** texts, eFEElementType type,
                                   int first, int last)
 {
@@ -671,6 +693,7 @@ void cFEGridGroup::SetColumnTexts(int column, const unsigned short** texts, eFEE
         SetCellText(row, column, texts[row - first], type);
 }
 
+// texts has an entry for each column from first on.
 void cFEGridGroup::SetRowTexts(int row, const unsigned short** texts, eFEElementType type,
                                int first, int last)
 {
@@ -679,6 +702,7 @@ void cFEGridGroup::SetRowTexts(int row, const unsigned short** texts, eFEElement
         SetCellText(row, column, texts[column - first], type);
 }
 
+// For a cell with a picture, the text is the name of its texture.
 void cFEGridGroup::SetCellText(int row, int column, const char* text, eFEElementType type)
 {
     if (mKeepsTexts) {
@@ -699,6 +723,7 @@ void cFEGridGroup::SetCellText(int row, int column, const char* text, eFEElement
     }
 }
 
+// A table that keeps its texts has only one for each cell, whatever the name.
 void cFEGridGroup::SetNamedText(int row, int column, const char* text, const char* name)
 {
     if (mKeepsTexts)
@@ -720,6 +745,7 @@ void cFEGridGroup::SetNamedNumber(int row, int column, int number, const char* n
     }
 }
 
+// What the cell says, in 16-bit text; 0 for a kind of element that has no text.
 const unsigned short* cFEGridGroup::GetCellText(int row, int column, eFEElementType type)
 {
     if (mKeepsTexts)
@@ -734,6 +760,7 @@ const unsigned short* cFEGridGroup::GetCellText(int row, int column, eFEElementT
     return 0;
 }
 
+// The same with plain texts, or with the names of textures.
 void cFEGridGroup::SetColumnTexts(int column, const char** texts, eFEElementType type, int first,
                                   int last)
 {
@@ -742,6 +769,7 @@ void cFEGridGroup::SetColumnTexts(int column, const char** texts, eFEElementType
         SetCellText(row, column, texts[row - first], type);
 }
 
+// The same with plain texts, or with the names of textures.
 void cFEGridGroup::SetRowTexts(int row, const char** texts, eFEElementType type, int first,
                                int last)
 {
@@ -750,6 +778,8 @@ void cFEGridGroup::SetRowTexts(int row, const char** texts, eFEElementType type,
         SetCellText(row, column, texts[column - first], type);
 }
 
+// The table goes back to its top. The scroll bar has a place for each row that can be the first one
+// in view.
 void cFEGridGroup::SetRowCount(int count, bool showRest)
 {
     cFEGroup* cell = 0;
@@ -790,6 +820,7 @@ void cFEGridGroup::SetRowCount(int count, bool showRest)
     }
 }
 
+// The scroll bar has a place for each column that can be the first one in view.
 void cFEGridGroup::SetColumnCount(int count, bool showRest)
 {
     cFEGroup* cell;
@@ -826,6 +857,7 @@ static inline bool IsPointerPressed(int slot)
     return false;
 }
 
+// The same for the button let go.
 static inline bool IsPointerReleased(int slot)
 {
     fn_802D7EE4(slot);
@@ -960,6 +992,7 @@ bool cFEGridGroup::CheckPointer(cFEScreen* screen)
     return false;
 }
 
+// 0 when no element shows the cell.
 const char* cFEGridGroup::GetCellName(int row, int column)
 {
     static char name[100];
@@ -972,6 +1005,7 @@ const char* cFEGridGroup::GetCellName(int row, int column)
     return 0;
 }
 
+// Headings are always in view. The other cells of a table that keeps its texts can be out of it.
 bool cFEGridGroup::FindCellPlace(int row, int column, int* cellRow, int* cellColumn)
 {
     int visibleRow = row;
@@ -996,6 +1030,7 @@ bool cFEGridGroup::FindCellPlace(int row, int column, int* cellRow, int* cellCol
     return true;
 }
 
+// "X<column>HILITE", by the place of the column in view.
 const char* cFEGridGroup::GetColumnHighlightName(int column)
 {
     static char name[100];
@@ -1006,6 +1041,7 @@ const char* cFEGridGroup::GetColumnHighlightName(int column)
     return name;
 }
 
+// "Y<row>HILITE", by the place of the row in view.
 const char* cFEGridGroup::GetRowHighlightName(int row)
 {
     static char name[100];
@@ -1016,6 +1052,7 @@ const char* cFEGridGroup::GetRowHighlightName(int row)
     return name;
 }
 
+// From a cell that cannot be selected, the selection goes up to one that can.
 void cFEGridGroup::SetSelection(int row, int column)
 {
     SetHighlighted(false);
@@ -1028,16 +1065,19 @@ void cFEGridGroup::SetSelection(int row, int column)
     mScreen->OnGridMove(this);
 }
 
+// 0 when no element shows the selected cell.
 cFEGroup* cFEGridGroup::GetSelectedCell()
 {
     return GetCell(mRow, mColumn);
 }
 
+// The same as FindCell.
 cFEGroup* cFEGridGroup::GetCell(int row, int column)
 {
     return FindCell(row, column);
 }
 
+// The cells are kept row by row.
 cFEGroup* cFEGridGroup::FindCell(int row, int column)
 {
     int cellRow;
@@ -1093,11 +1133,13 @@ void cFEGridGroup::SwapRows(int row1, int row2, cPickList<int>* list, int* value
     }
 }
 
+// values has a value for each row, headings included, and is put in the same order.
 void cFEGridGroup::SortRows(int column, bool descending, int* values)
 {
     SortRowsWith(column, descending, 0, values, 0);
 }
 
+// The same with a list in place of the array.
 void cFEGridGroup::SortRows(int column, bool descending, cPickList<int>* list)
 {
     SortRowsWith(column, descending, list, 0, 0);
@@ -1256,6 +1298,7 @@ int cFEGridGroup::GetSortKind(int column)
     return FESORT_WHOLE_NUMBER;
 }
 
+// Marks a cell and what is in it.
 void cFEGridGroup::SetCellSelected(int row, int column, bool selected)
 {
     cFEGroup* cell = FindCell(row, column);
@@ -1296,6 +1339,7 @@ void cFEGridGroup::SetCellEnabled(int row, int column, bool enabled)
     }
 }
 
+// A cell out of view takes it when it comes into view.
 void cFEGridGroup::SetCellVisible(int row, int column, bool visible)
 {
     cFEGroup* cell = FindCell(row, column);
@@ -1309,6 +1353,7 @@ void cFEGridGroup::SetCellVisible(int row, int column, bool visible)
     }
 }
 
+// The selection keeps its place in the table and is lit anew.
 void cFEGridGroup::ScrollLeft()
 {
     SetHighlighted(false);
@@ -1317,6 +1362,7 @@ void cFEGridGroup::ScrollLeft()
     SetHighlighted(true);
 }
 
+// The other way round from ScrollLeft.
 void cFEGridGroup::ScrollRight()
 {
     SetHighlighted(false);
@@ -1325,6 +1371,7 @@ void cFEGridGroup::ScrollRight()
     SetHighlighted(true);
 }
 
+// A table without rows has nothing to mark.
 void cFEGridGroup::SetRowSelected(int row, bool selected)
 {
     if (mRowCount) {
@@ -1334,6 +1381,7 @@ void cFEGridGroup::SetRowSelected(int row, bool selected)
     }
 }
 
+// A table without rows has nothing to enable.
 void cFEGridGroup::SetRowEnabled(int row, bool enabled)
 {
     if (mRowCount) {
@@ -1343,6 +1391,7 @@ void cFEGridGroup::SetRowEnabled(int row, bool enabled)
     }
 }
 
+// A table without rows has nothing to show.
 void cFEGridGroup::SetRowVisible(int row, bool visible)
 {
     if (mRowCount) {
@@ -1352,6 +1401,7 @@ void cFEGridGroup::SetRowVisible(int row, bool visible)
     }
 }
 
+// False when the name is not that of a cell.
 bool cFEGridGroup::ParseCellName(const char* name, int* row, int* column)
 {
     if (sscanf(name, "X%dY%d", column, row) != 2)
@@ -1365,6 +1415,7 @@ bool cFEGridGroup::ParseCellName(const char* name, int* row, int* column)
     return true;
 }
 
+// Up by a row, with the sound of the selection if it moved.
 void cFEGridGroup::SelectPreviousRow()
 {
     SetHighlighted(false);
@@ -1376,6 +1427,7 @@ void cFEGridGroup::SelectPreviousRow()
     SetHighlighted(true);
 }
 
+// Down by a row, with the sound of the selection if it moved.
 void cFEGridGroup::SelectNextRow()
 {
     SetHighlighted(false);
@@ -1387,14 +1439,17 @@ void cFEGridGroup::SelectNextRow()
     SetHighlighted(true);
 }
 
+// Called when the selection has moved. Does nothing for this table.
 void cFEGridGroup::Unk3C0() {}
 
+// A table can be silent.
 void cFEGridGroup::PlaySound(int sound)
 {
     if (mSoundEnabled)
         FrontendAudio::Get()->Play(sound);
 }
 
+// The element "Y<row>FLASH", by the place of the row in view.
 cFEElement* cFEGridGroup::FindRowFlash(int row)
 {
     char name[100];
@@ -1405,6 +1460,7 @@ cFEElement* cFEGridGroup::FindRowFlash(int row)
     return Find(name, true);
 }
 
+// The rows come up one after the other from the top, and the flash of each lights as it does.
 void cFEGridGroup::Blend(cFEElement* from, cFEElement* to, float amount)
 {
     cFEElement::Blend(from, to, amount);
@@ -1426,6 +1482,7 @@ void cFEGridGroup::Blend(cFEElement* from, cFEElement* to, float amount)
     }
 }
 
+// The same controller works the arrows and the thumb of the scroll bar.
 void cFEGridGroup::SetId(int id)
 {
     cFEElement::SetId(id);

@@ -18,6 +18,7 @@ static inline float WrapAngle(float angle)
     return angle - (float)floor(angle * 0.15915494f + 0.5f) * 6.2831855f;
 }
 
+// An animation is given as its first and last texture, such as "ab01" and "ab12".
 cFEShape::cFEShape(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                    int height, const char* texture, const char* lastTexture, bool animated,
                    int framesPerTexture, bool loops, bool flipX, bool flipY, bool flag8, bool flag9,
@@ -50,6 +51,7 @@ cFEShape::cFEShape(const char* name, int depth, bool visible, bool enabled, int 
     mInArchive = 0;
 }
 
+// The animation starts when the screen is set up, and the picture shows in its own colors.
 void cFEShape::Init()
 {
     mStartFrame = cFEManager::sFrameCount;
@@ -93,6 +95,7 @@ void cFEShape::Update()
     }
 }
 
+// These textures are drawn without smoothing.
 bool cFEShape::IsSharp(const char* texture)
 {
     const char* sharpTextures[] = {"fm00", "fm01", "fm02", "fm03", "fm04", "fm05", "fm06",
@@ -220,6 +223,7 @@ void cFEShape::Draw()
     }
 }
 
+// An animation puts its own texture back at the next update.
 void cFEShape::SetTexture(const char* name, bool find)
 {
     strncpy(mTexture, name, sizeof(mTexture));
@@ -235,35 +239,41 @@ void cFEShape::SetHighlighted(bool highlighted)
     cFEElement::SetHighlighted(highlighted);
 }
 
+// Starts the animation again.
 void cFEShape::SetPressed(bool pressed)
 {
     mStartFrame = cFEManager::sFrameCount;
     cFEElement::SetPressed(pressed);
 }
 
+// Starts the animation again, so that a picture that comes up plays it from the start.
 void cFEShape::SetVisible(bool visible)
 {
     mStartFrame = cFEManager::sFrameCount;
     cFEElement::SetVisible(visible);
 }
 
+// Starts the animation again.
 void cFEShape::SetEnabled(bool enabled)
 {
     mStartFrame = cFEManager::sFrameCount;
     cFEElement::SetEnabled(enabled);
 }
 
+// The color is laid over the texture; white leaves it as it is.
 void cFEShape::SetColor(const cFloatColor& color)
 {
     mColor = color;
 }
 
+// Starts the animation again.
 void cFEShape::SetSelected(bool selected)
 {
     mStartFrame = cFEManager::sFrameCount;
     cFEElement::SetSelected(selected);
 }
 
+// Looks up the texture, and which part of it is the picture.
 void cFEShape::FindImage()
 {
     cAssetManager* assets = lbl_8061E978;
@@ -271,6 +281,7 @@ void cFEShape::FindImage()
     mImageArea = assets->GetShapeCoordinates(mTexture);
 }
 
+// The texture and the animation are the second one's from the start. Only the angle turns evenly.
 void cFEShape::Blend(cFEElement* from, cFEElement* to, float amount)
 {
     cFEElement::Blend(from, to, amount);
@@ -291,6 +302,7 @@ void cFEShape::Blend(cFEElement* from, cFEElement* to, float amount)
     SetAngle(angle);
 }
 
+// Keeps the angle within one turn.
 void cFEShape::SetAngle(float angle)
 {
     if (angle > 6.2831855f)

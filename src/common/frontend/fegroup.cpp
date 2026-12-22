@@ -10,6 +10,7 @@ extern "C" void fn_80317120(bool on, int x);
 
 void MeasureToken(const char* str, char sep, int* len);
 
+// A new group is empty.
 cFEGroup::cFEGroup(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                    int height, bool followsPointer, bool flag8, bool flag9, float alpha)
     : cFEElement(name, FEELEMENT_GROUP, depth, visible, enabled, x, y, width, height, flag8, flag9,
@@ -19,12 +20,14 @@ cFEGroup::cFEGroup(const char* name, int depth, bool visible, bool enabled, int 
     mFollowsPointer = followsPointer;
 }
 
+// Sets up what is in the group.
 void cFEGroup::Init()
 {
     for (cFEElement* child = mFirstChild; child; child = child->mNextSibling)
         child->Init();
 }
 
+// What is in the group goes to the same layer.
 void cFEGroup::SetLayer(int layer)
 {
     mLayer = layer;
@@ -49,6 +52,7 @@ void cFEGroup::Draw()
         fn_80317120(false, 0);
 }
 
+// What is in the group lights up with it.
 void cFEGroup::SetHighlighted(bool highlighted)
 {
     cFEElement::SetHighlighted(highlighted);
@@ -56,6 +60,7 @@ void cFEGroup::SetHighlighted(bool highlighted)
         child->SetHighlighted(highlighted);
 }
 
+// What is in the group can be used when the group can.
 void cFEGroup::SetEnabled(bool enabled)
 {
     cFEElement::SetEnabled(enabled);
@@ -63,6 +68,7 @@ void cFEGroup::SetEnabled(bool enabled)
         child->SetEnabled(enabled);
 }
 
+// What is in the group is selected with it.
 void cFEGroup::SetSelected(bool selected)
 {
     cFEElement::SetSelected(selected);
@@ -70,6 +76,7 @@ void cFEGroup::SetSelected(bool selected)
         child->SetSelected(selected);
 }
 
+// What is in the group looks pressed with it.
 void cFEGroup::SetPressed(bool pressed)
 {
     cFEElement::SetPressed(pressed);
@@ -77,6 +84,7 @@ void cFEGroup::SetPressed(bool pressed)
         child->SetPressed(pressed);
 }
 
+// What is in the group pulses with it.
 void cFEGroup::SetPulsing(bool value)
 {
     mPulsing = value;
@@ -84,6 +92,7 @@ void cFEGroup::SetPulsing(bool value)
         child->SetPulsing(value);
 }
 
+// What is in the group gets the same alpha.
 void cFEGroup::SetAlpha(float alpha)
 {
     cFEElement::SetAlpha(alpha);
@@ -91,6 +100,7 @@ void cFEGroup::SetAlpha(float alpha)
         child->SetAlpha(alpha);
 }
 
+// What is in the group fades with it.
 void cFEGroup::Unk0A8(float value)
 {
     cFEElement::Unk0A8(value);
@@ -107,6 +117,7 @@ void cFEGroup::SetX(int x)
         child->SetX(child->mX + distance);
 }
 
+// What is in the group moves up or down with it.
 void cFEGroup::SetY(int y)
 {
     int distance = y - mY;
@@ -141,6 +152,7 @@ cFEElement* cFEGroup::FindPath(const char* path)
     return 0;
 }
 
+// The same as FindPath.
 cFEElement* cFEGroup::GetPath(const char* path)
 {
     cFEElement* element = FindPath(path);
@@ -172,6 +184,7 @@ cFEElement* cFEGroup::Find(const char* name, bool anyDepth)
     return 0;
 }
 
+// Goes through the group like Find, and takes the first element of the type.
 cFEElement* cFEGroup::FindType(eFEElementType type, bool anyDepth)
 {
     cFEElement* element = mNext;
@@ -194,6 +207,7 @@ cFEElement* cFEGroup::FindType(eFEElementType type, bool anyDepth)
     return 0;
 }
 
+// The same as Find.
 cFEElement* cFEGroup::Get(const char* name, bool anyDepth)
 {
     cFEElement* element = Find(name, anyDepth);
@@ -202,11 +216,13 @@ cFEElement* cFEGroup::Get(const char* name, bool anyDepth)
     return element;
 }
 
+// The same as FindType.
 cFEElement* cFEGroup::GetType(eFEElementType type, bool anyDepth)
 {
     return FindType(type, anyDepth);
 }
 
+// Everything in the group, at any depth.
 void cFEGroup::PrintAll()
 {
     for (cFEElement* element = mNext; element && element->mDepth > mDepth;

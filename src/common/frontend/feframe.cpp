@@ -12,6 +12,7 @@ static const char* sCenterParts[] = {"F4", "F5", "F6"};
 static const char* sBottomParts[] = {"F7", "F8", "F9"};
 static const char* sParts[] = {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"};
 
+// A new frame has no parts; Init finds them.
 cFEFrame::cFEFrame(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                    int height, bool followsPointer, bool flag8, bool flag9, float alpha)
     : cFEGroup(name, depth, visible, enabled, x, y, width, height, followsPointer, flag8, flag9,
@@ -127,6 +128,7 @@ void cFEFrame::Draw()
     }
 }
 
+// A frame that follows the pointer lights while it is on it.
 bool cFEFrame::CheckPointer(cFEScreen* screen)
 {
     if (mFollowsPointer)
@@ -134,6 +136,7 @@ bool cFEFrame::CheckPointer(cFEScreen* screen)
     return cFEGroup::CheckPointer(screen);
 }
 
+// The parts of every state are asked to stretch.
 void cFEFrame::SetWidth(int width)
 {
     mWidth = width;
@@ -149,6 +152,7 @@ void cFEFrame::SetWidth(int width)
         StretchWidth(width, mSelectedParts);
 }
 
+// The parts of every state are asked to stretch.
 void cFEFrame::SetHeight(int height)
 {
     mHeight = height;
@@ -194,6 +198,7 @@ void cFEFrame::StretchHeight(int height, cFEGroup* parts)
     }
 }
 
+// The places and sizes of the parts are drawn as parts of the screen.
 void cFEFrame::InitParts(cFEGroup* parts)
 {
     parts->Find(sParts[0], true);

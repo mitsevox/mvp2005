@@ -9,6 +9,7 @@ extern "C" int fn_802D7EE4(int slot);
 // The screen that is up.
 extern cFEElement* lbl_8061ABE4;
 
+// A new element belongs to no controller and is in none of the states but the two it is given.
 cFEElement::cFEElement(const char* name, eFEElementType type, int depth, bool visible, bool enabled,
                        int x, int y, int width, int height, bool flag8, bool flag9, int layer,
                        float alpha)
@@ -98,6 +99,7 @@ void cFEElement::SetVisible(bool visible)
     mVisible = visible;
 }
 
+// Highlighted: the player's choice is on it.
 void cFEElement::SetHighlighted(bool highlighted)
 {
     if (mHighlighted != highlighted)
@@ -105,6 +107,7 @@ void cFEElement::SetHighlighted(bool highlighted)
     mHighlighted = highlighted;
 }
 
+// Pressed: its button is held down.
 void cFEElement::SetPressed(bool pressed)
 {
     if (mPressed != pressed)
@@ -112,6 +115,7 @@ void cFEElement::SetPressed(bool pressed)
     mPressed = pressed;
 }
 
+// An element that is not enabled still shows, but cannot be used.
 void cFEElement::SetEnabled(bool enabled)
 {
     if (mEnabled != enabled)
@@ -119,6 +123,7 @@ void cFEElement::SetEnabled(bool enabled)
     mEnabled = enabled;
 }
 
+// Selected: it is the one that was picked, wherever the player's choice has gone since.
 void cFEElement::SetSelected(bool selected)
 {
     if (mSelected != selected)
@@ -147,6 +152,7 @@ void cFEElement::Update()
     }
 }
 
+// The frames are counted like cFEManager::sFrameCount. Update does the moving.
 void cFEElement::MoveTo(int x, int y, int startFrame, int endFrame)
 {
     mMoving = true;
@@ -156,7 +162,8 @@ void cFEElement::MoveTo(int x, int y, int startFrame, int endFrame)
     mMoveEndFrame = endFrame;
 }
 
-// Nothing checks that the element is what it is taken for.
+// The fifteen functions from here on give the element as one of its types. Nothing checks that it is
+// what it is taken for.
 cFEScreen* cFEElement::AsScreen()
 {
     return (cFEScreen*)this;
@@ -244,21 +251,25 @@ int cFEElement::GetId()
     return 0;
 }
 
+// Gives the element a controller of its own.
 void cFEElement::SetOwnId(int id)
 {
     mId = id;
 }
 
+// Leaves the element to the controller of the screen that is up.
 void cFEElement::ClearId()
 {
     mId = -1;
 }
 
+// Always no: the GameCube has no pointer.
 bool cFEElement::IsPointedAt()
 {
     return false;
 }
 
+// The GameCube has no pointer: the controller is looked up and the answer is no.
 bool cFEElement::CheckPointer(cFEScreen* screen)
 {
     if (mVisible)
@@ -266,11 +277,13 @@ bool cFEElement::CheckPointer(cFEScreen* screen)
     return false;
 }
 
+// No kind of element on the GameCube takes the value.
 bool cFEElement::Unk0B8(int value)
 {
     return false;
 }
 
+// Place, size and alpha change evenly from one to the other. An alpha near nothing is 0.
 void cFEElement::Blend(cFEElement* from, cFEElement* to, float amount)
 {
     amount = amount > 1.0f ? 1.0f : amount < 0.0f ? 0.0f : amount;

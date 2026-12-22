@@ -5,6 +5,7 @@
 #include "common/frontend/femanager.h"
 #include "unk/native_render_api.h"
 
+// The alpha it is made with is the one that it fades up to.
 cFERect::cFERect(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                  int height, bool filled, cFloatColor fillColor, bool bordered,
                  cFloatColor borderColor, int borderHeight, int borderWidth, bool flag8, bool flag9,
@@ -19,6 +20,7 @@ cFERect::cFERect(const char* name, int depth, bool visible, bool enabled, int x,
     LoadImage();
 }
 
+// Every rectangle is drawn with the texture "rect".
 void cFERect::LoadImage()
 {
     cAssetManager* assets = lbl_8061E978;
@@ -91,11 +93,13 @@ void cFERect::Draw()
     }
 }
 
+// Fades between nothing and the alpha the rectangle was made with.
 void cFERect::Unk0A8(float value)
 {
     SetAlpha(value * mFullAlpha);
 }
 
+// value picks one of fifteen colors.
 void cFERect::Unk0D0(int value)
 {
     static const int kColors[15][3] = {

@@ -19,6 +19,7 @@ extern "C" int fn_800E1990(int team);
 extern "C" int fn_800E1AC8(int team);
 extern "C" int fn_800E1ADC(int place);
 
+// A list starts without pictures.
 cFEShapeList::cFEShapeList(const char* name, int depth, bool visible, bool enabled, int x, int y,
                            int width, int height, bool wraps, bool flipX, bool flipY, bool flag8,
                            bool flag9, float alpha, float angle)
@@ -31,12 +32,14 @@ cFEShapeList::cFEShapeList(const char* name, int depth, bool visible, bool enabl
     cFEElement::SetAlpha(alpha);
 }
 
+// An empty list draws nothing.
 void cFEShapeList::Draw()
 {
     if (GetCount() > 0 && mVisible)
         cFEShape::Draw();
 }
 
+// Shows the next picture of the list.
 bool cFEShapeList::Next()
 {
     if (!mEnabled)
@@ -46,6 +49,7 @@ bool cFEShapeList::Next()
     return true;
 }
 
+// Shows the picture before it.
 bool cFEShapeList::Previous()
 {
     if (!mEnabled)
@@ -55,12 +59,14 @@ bool cFEShapeList::Previous()
     return true;
 }
 
+// Shows the picture at a place of the list.
 void cFEShapeList::SetIndex(int index)
 {
     cFEItemList::SetIndex(index);
     cFEShape::SetTexture(mTextures[GetIndex()], mFind);
 }
 
+// A new picture goes to the end of the list, and shows at once if that is the place that shows.
 void cFEShapeList::Add(const char* texture, int value, bool find)
 {
     int index = GetCount();
@@ -72,6 +78,7 @@ void cFEShapeList::Add(const char* texture, int value, bool find)
     SetCount(index + 1);
 }
 
+// The pictures after it move down by one. The one that shows stays until the list moves.
 void cFEShapeList::Remove(int index)
 {
     SetCount(GetCount() - 1);
@@ -81,12 +88,14 @@ void cFEShapeList::Remove(int index)
     }
 }
 
+// The picture that shows follows at once.
 void cFEShapeList::SetFind(bool find)
 {
     mFind = find;
     cFEShape::SetTexture(mTextures[GetIndex()], mFind);
 }
 
+// Does nothing when no picture has the value.
 void cFEShapeList::RemoveValue(int value)
 {
     int index = FindValue(value);
@@ -94,6 +103,7 @@ void cFEShapeList::RemoveValue(int value)
         Remove(index);
 }
 
+// Shows the picture with the value, if there is one.
 void cFEShapeList::SelectValue(int value)
 {
     int index = FindValue(value);
@@ -101,6 +111,7 @@ void cFEShapeList::SelectValue(int value)
         SetIndex(index);
 }
 
+// The picture with this value, or -1.
 int cFEShapeList::FindValue(int value)
 {
     for (int i = 0; i < GetCount(); ++i) {
@@ -110,11 +121,13 @@ int cFEShapeList::FindValue(int value)
     return -1;
 }
 
+// The value is what the picture stands for, such as a team.
 void cFEShapeList::SetValueAt(int index, int value)
 {
     mValues[index] = value;
 }
 
+// What a picture stands for, such as a team.
 int cFEShapeList::GetValueAt(int index)
 {
     return mValues[index];
@@ -130,6 +143,7 @@ void cFEShapeList::AddTeam(int team)
     Add(texture, key, true);
 }
 
+// The same for a team given by its key.
 void cFEShapeList::AddTeamByKey(unsigned int key)
 {
     char texture[16];
@@ -138,6 +152,7 @@ void cFEShapeList::AddTeamByKey(unsigned int key)
     Add(texture, key, true);
 }
 
+// The all-star teams are in the list on the same terms as in a text list.
 void cFEShapeList::AddTeams(bool byTable)
 {
     switch (lbl_8061AC54) {

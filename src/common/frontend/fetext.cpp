@@ -17,6 +17,7 @@ extern unsigned short lbl_8061AC58[];
 
 void MeasureText(const unsigned short* text, FONT* font, float* left, float* width);
 
+// A field that a player types in has room for 399 letters. Other texts get it as needed.
 cFEText::cFEText(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                  int height, int offsetX, int offsetY, int font, int textId, int alignment,
                  const cFloatColor& color, bool editable, bool wraps, int lineSpacing,
@@ -46,6 +47,7 @@ cFEText::cFEText(const char* name, int depth, bool visible, bool enabled, int x,
     }
 }
 
+// Frees the letters the element keeps.
 cFEText::~cFEText()
 {
     if (mText) {
@@ -54,6 +56,7 @@ cFEText::~cFEText()
     }
 }
 
+// Without the dots, a text that may be cut loses its last letter even when it fits.
 void cFEText::Draw()
 {
     if (!mVisible)
@@ -114,6 +117,7 @@ void cFEText::Draw()
     }
 }
 
+// A line of the language file is read from the file each time, unless it is shown in capitals.
 const unsigned short* cFEText::GetText()
 {
     if (mEditable || mTextId == -1 || mUpperCase)
@@ -121,6 +125,7 @@ const unsigned short* cFEText::GetText()
     return lbl_8061977C->GetText(mTextId);
 }
 
+// A field and a text in capitals take a copy of the line. -1 takes the text away.
 void cFEText::SetTextId(int id)
 {
     if (id == mTextId)
@@ -143,6 +148,7 @@ void cFEText::SetTextId(int id)
     }
 }
 
+// Only plain letters have a capital here: accented ones stay as they are.
 void cFEText::SetText(const unsigned short* text)
 {
     mTextId = -1;
@@ -182,6 +188,7 @@ void cFEText::SetText(const unsigned short* text)
     mAlignedLeft = AlignLeft(GetText());
 }
 
+// The text is made 16-bit first.
 void cFEText::SetText(const char* text)
 {
     unsigned short wide[400];
@@ -211,6 +218,8 @@ void MeasureText(const unsigned short* text, FONT* font, float* left, float* wid
     *left *= scale;
 }
 
+// The letters' own space on the left is taken off, so that the picture of the text is in the
+// middle or at the right.
 int cFEText::AlignLeft(const unsigned short* text)
 {
     if (mAlignment == FETEXT_LEFT)
@@ -234,6 +243,7 @@ int cFEText::AlignLeft(const unsigned short* text)
     return offset;
 }
 
+// The GameCube has no pointer to pick a field with.
 bool cFEText::CheckPointer(cFEScreen* screen)
 {
     if (mEditable && mEnabled)
@@ -241,6 +251,7 @@ bool cFEText::CheckPointer(cFEScreen* screen)
     return false;
 }
 
+// No text on the GameCube takes the value.
 bool cFEText::Unk0B8(int value)
 {
     return false;
@@ -288,6 +299,7 @@ int MeasureLine(const unsigned short* text, float limit, FONT* font, int space, 
     return i;
 }
 
+// A backslash takes the letter after it away with it, except that two of them draw one.
 int cFEText::DrawWrapped(bool draw)
 {
     int screenWidth = cFEManager::Get()->GetScreenWidth();
@@ -338,6 +350,7 @@ int cFEText::DrawWrapped(bool draw)
     return (int)y;
 }
 
+// how is an eFETextCut.
 void cFEText::SetCut(bool cut, int how)
 {
     mCut = cut;

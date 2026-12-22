@@ -1,6 +1,7 @@
 // fescroll.cpp: what both scroll bars share. See fescroll.h.
 #include "common/frontend/fescroll.h"
 
+// The parts are given to the bar once they are made.
 cFEScroll::cFEScroll(const char* name, eFEElementType type, int depth, bool visible, bool enabled,
                      int x, int y, int width, int height, int count, bool flag8, bool flag9)
     : cFEElement(name, type, depth, visible, enabled, x, y, width, height, flag8, flag9, 0, 1.0f)
@@ -13,6 +14,7 @@ cFEScroll::cFEScroll(const char* name, eFEElementType type, int depth, bool visi
     mThumb = 0;
 }
 
+// The arrows, the track and the thumb belong to the bar.
 cFEScroll::~cFEScroll()
 {
     if (mPreviousArrow)
@@ -36,6 +38,7 @@ bool cFEScroll::OnPrevious()
     return true;
 }
 
+// The arrow stops looking pressed.
 bool cFEScroll::OnPreviousReleased()
 {
     if (!mEnabled)
@@ -44,6 +47,7 @@ bool cFEScroll::OnPreviousReleased()
     return true;
 }
 
+// At the last place the bar stays there.
 bool cFEScroll::OnNext()
 {
     if (!mEnabled)
@@ -54,6 +58,7 @@ bool cFEScroll::OnNext()
     return true;
 }
 
+// The arrow stops looking pressed.
 bool cFEScroll::OnNextReleased()
 {
     if (!mEnabled)
@@ -62,6 +67,7 @@ bool cFEScroll::OnNextReleased()
     return true;
 }
 
+// The thumb lies on the track, and the arrows on both.
 void cFEScroll::Draw()
 {
     if (mVisible) {
@@ -76,6 +82,7 @@ void cFEScroll::Draw()
     }
 }
 
+// The thumb goes to the place that the bar shows.
 void cFEScroll::Update()
 {
     cFEElement::Update();
@@ -90,11 +97,13 @@ void cFEScroll::Update()
         mThumb->Update();
 }
 
+// The parts of the bar do not light up with it.
 void cFEScroll::SetHighlighted(bool highlighted)
 {
     cFEElement::SetHighlighted(highlighted);
 }
 
+// The parts are all sent to the same place as the bar.
 void cFEScroll::MoveTo(int x, int y, int startFrame, int endFrame)
 {
     cFEElement::MoveTo(x, y, startFrame, endFrame);
@@ -108,6 +117,7 @@ void cFEScroll::MoveTo(int x, int y, int startFrame, int endFrame)
         mThumb->MoveTo(x, y, startFrame, endFrame);
 }
 
+// The parts keep their places on the bar.
 void cFEScroll::SetX(int x)
 {
     int distance = x - mX;
@@ -122,6 +132,7 @@ void cFEScroll::SetX(int x)
         mThumb->SetX(mThumb->mX + distance);
 }
 
+// The parts keep their places on the bar.
 void cFEScroll::SetY(int y)
 {
     int distance = y - mY;
@@ -136,6 +147,7 @@ void cFEScroll::SetY(int y)
         mThumb->SetY(mThumb->mY + distance);
 }
 
+// The whole bar is on one layer.
 void cFEScroll::SetLayer(int layer)
 {
     mLayer = layer;
@@ -149,30 +161,35 @@ void cFEScroll::SetLayer(int layer)
         mThumb->SetLayer(layer);
 }
 
+// The arrow joins the layer of the bar.
 void cFEScroll::SetPreviousArrow(cFEElement* element)
 {
     mPreviousArrow = element;
     mPreviousArrow->SetLayer(mLayer);
 }
 
+// The arrow joins the layer of the bar.
 void cFEScroll::SetNextArrow(cFEElement* element)
 {
     mNextArrow = element;
     mNextArrow->SetLayer(mLayer);
 }
 
+// The track joins the layer of the bar.
 void cFEScroll::SetTrack(cFEElement* element)
 {
     mTrack = element;
     mTrack->SetLayer(mLayer);
 }
 
+// The thumb joins the layer of the bar.
 void cFEScroll::SetThumb(cFEElement* element)
 {
     mThumb = element;
     mThumb->SetLayer(mLayer);
 }
 
+// With a single place there is nothing to scroll, so the bar hides.
 void cFEScroll::SetCount(int count)
 {
     mCount = count;

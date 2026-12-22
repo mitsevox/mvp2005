@@ -1,6 +1,7 @@
 // fehscroll.cpp: the scroll bar that lies on its side. See fescroll.h.
 #include "common/frontend/fescroll.h"
 
+// A scroll bar whose first place is at the left.
 cFEHScroll::cFEHScroll(const char* name, int depth, bool visible, bool enabled, int x, int y,
                        int width, int height, int count, bool flag8, bool flag9)
     : cFEScroll(name, FEELEMENT_HSCROLL, depth, visible, enabled, x, y, width, height, count, flag8,
@@ -27,6 +28,7 @@ void cFEHScroll::PlaceThumb()
     }
 }
 
+// The thumb follows the next time the bar runs.
 void cFEHScroll::SetCount(int count)
 {
     cFEScroll::SetCount(count);

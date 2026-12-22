@@ -8,6 +8,7 @@
 extern "C" int fn_800E1990(int team);
 extern "C" int fn_80083FC0(int league);
 
+// A list starts empty, on the majors, with the teams outside the league tables let in.
 cFEItemList::cFEItemList(bool wraps)
 {
     mWraps = wraps;
@@ -22,6 +23,7 @@ cFEItemList::cFEItemList(bool wraps)
         mLastValues[league] = 0;
 }
 
+// A place outside the list becomes its nearest end.
 void cFEItemList::SetIndex(int index)
 {
     if (index > mCount - 1)
@@ -32,6 +34,7 @@ void cFEItemList::SetIndex(int index)
         mIndex = index;
 }
 
+// Past the end, a list that wraps starts over and any other stays on its last entry.
 bool cFEItemList::Next()
 {
     if (++mIndex >= mCount) {
@@ -43,6 +46,7 @@ bool cFEItemList::Next()
     return true;
 }
 
+// Before the start, a list that wraps goes to its end and any other stays on its first entry.
 bool cFEItemList::Previous()
 {
     if (--mIndex < 0)
@@ -50,6 +54,7 @@ bool cFEItemList::Previous()
     return true;
 }
 
+// Takes the entries out from the last one down.
 void cFEItemList::Clear()
 {
     while (GetCount() > 0)
@@ -87,6 +92,7 @@ void cFEItemList::SetLeague(int league, bool byTable)
     }
 }
 
+// The teams of its league come in first when the list has those of another.
 void cFEItemList::SelectTeam(unsigned int key, bool byTable)
 {
     int league = 0;

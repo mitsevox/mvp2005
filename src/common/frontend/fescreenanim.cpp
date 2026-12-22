@@ -17,12 +17,14 @@ bool cFEAnimKey::IsActive(float time) const
     return false;
 }
 
+// Times are in seconds, and the front end runs 60 frames in one.
 void cFEScreenAnim::Start()
 {
     mPlaying = 1;
     mStartTime = cFEManager::sFrameCount * (1.0f / 60.0f);
 }
 
+// The animation is as long as the step that ends last.
 void cFEScreenAnim::AddKey(cFEAnimKey* key)
 {
     mLength = key->GetEndTime() > mLength ? key->GetEndTime() : mLength;
@@ -30,6 +32,7 @@ void cFEScreenAnim::AddKey(cFEAnimKey* key)
     mFirstKey = key;
 }
 
+// The steps belong to the animation.
 cFEScreenAnim::~cFEScreenAnim()
 {
     while (mFirstKey) {
@@ -39,6 +42,7 @@ cFEScreenAnim::~cFEScreenAnim()
     }
 }
 
+// An animation that loops counts the time from the start of the round it is in.
 bool cFEScreenAnim::NextKey(float time)
 {
     time -= mStartTime;
@@ -60,6 +64,7 @@ bool cFEScreenAnim::NextKey(float time)
     return false;
 }
 
+// The amount goes from 0 to 1 over the step. One that eases starts and ends slowly.
 void cFEScreenAnim::GetKey(float time, int* from, int* to, float* amount)
 {
     time -= mStartTime;

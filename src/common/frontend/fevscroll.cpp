@@ -1,6 +1,7 @@
 // fevscroll.cpp: the scroll bar that stands upright. See fescroll.h.
 #include "common/frontend/fescroll.h"
 
+// A scroll bar whose first place is at the top.
 cFEVScroll::cFEVScroll(const char* name, int depth, bool visible, bool enabled, int x, int y,
                        int width, int height, int count, bool flag8, bool flag9)
     : cFEScroll(name, FEELEMENT_VSCROLL, depth, visible, enabled, x, y, width, height, count, flag8,
@@ -27,11 +28,13 @@ void cFEVScroll::PlaceThumb()
     }
 }
 
+// The thumb follows the next time the bar runs.
 void cFEVScroll::SetCount(int count)
 {
     cFEScroll::SetCount(count);
 }
 
+// The track is fitted once both arrows and the track are there.
 void cFEVScroll::SetPreviousArrow(cFEElement* element)
 {
     cFEScroll::SetPreviousArrow(element);
@@ -39,6 +42,7 @@ void cFEVScroll::SetPreviousArrow(cFEElement* element)
         FitTrack();
 }
 
+// The track is fitted once both arrows and the track are there.
 void cFEVScroll::SetNextArrow(cFEElement* element)
 {
     cFEScroll::SetNextArrow(element);
@@ -46,6 +50,7 @@ void cFEVScroll::SetNextArrow(cFEElement* element)
         FitTrack();
 }
 
+// The track is fitted once both arrows and the track are there.
 void cFEVScroll::SetTrack(cFEElement* element)
 {
     cFEScroll::SetTrack(element);

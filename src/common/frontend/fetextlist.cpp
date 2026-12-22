@@ -32,6 +32,7 @@ extern "C" int fn_80141710(int prize);
 // Writes an amount of money and returns the text.
 extern "C" unsigned short* fn_800DF254(unsigned short* text, float amount, int unk1, int unk2);
 
+// A list starts without entries and is not a range of numbers.
 cFETextList::cFETextList(const char* name, int depth, bool visible, bool enabled, int x, int y,
                          int width, int height, int offsetX, int offsetY, int font, int alignment,
                          const cFloatColor& color, const cFloatColor& pressedColor,
@@ -47,6 +48,7 @@ cFETextList::cFETextList(const char* name, int depth, bool visible, bool enabled
     mType = FEELEMENT_TEXT_LIST;
 }
 
+// An amount of money is written as the game does it, and any other number with the list's format.
 void cFETextList::Refresh()
 {
     char text[100];
@@ -64,6 +66,7 @@ void cFETextList::Refresh()
     }
 }
 
+// A range of numbers moves on by its step. At its end it stops or starts over.
 bool cFETextList::Next()
 {
     if (!mEnabled)
@@ -84,6 +87,7 @@ bool cFETextList::Next()
     return true;
 }
 
+// The other way round from Next.
 bool cFETextList::Previous()
 {
     if (!mEnabled)
@@ -104,6 +108,7 @@ bool cFETextList::Previous()
     return true;
 }
 
+// The entries from the given place on move up by one.
 void cFETextList::Insert(int index, int textId, int value)
 {
     for (int i = GetCount() - 1; i >= index; --i) {
@@ -115,6 +120,7 @@ void cFETextList::Insert(int index, int textId, int value)
     SetCount(GetCount() + 1);
 }
 
+// A new entry goes to the end of the list.
 void cFETextList::Add(int textId, int value)
 {
     mTextIds[GetCount()] = textId;
@@ -123,6 +129,7 @@ void cFETextList::Add(int textId, int value)
     Refresh();
 }
 
+// The entries after it move down by one.
 void cFETextList::Remove(int index)
 {
     SetCount(GetCount() - 1);
@@ -133,6 +140,7 @@ void cFETextList::Remove(int index)
     Refresh();
 }
 
+// Does nothing when no entry has the value.
 void cFETextList::RemoveValue(int value)
 {
     int index = FindValue(value);
@@ -140,12 +148,14 @@ void cFETextList::RemoveValue(int value)
         Remove(index);
 }
 
+// Shows the entry at a place of the list.
 void cFETextList::SetIndex(int index)
 {
     cFEItemList::SetIndex(index);
     Refresh();
 }
 
+// Shows the entry with the value, if there is one.
 void cFETextList::SelectValue(int value)
 {
     int index = FindValue(value);
@@ -153,6 +163,7 @@ void cFETextList::SelectValue(int value)
         SetIndex(index);
 }
 
+// Stops on the last entry when none is the number.
 void cFETextList::SelectNumber(int number)
 {
     for (int i = 0; i < GetCount(); ++i) {
@@ -164,6 +175,7 @@ void cFETextList::SelectNumber(int number)
     }
 }
 
+// The number that the text of an entry says.
 int cFETextList::GetNumberAt(int index)
 {
     char text[100];
@@ -171,16 +183,19 @@ int cFETextList::GetNumberAt(int index)
     return atoi(text);
 }
 
+// The value is what the entry stands for, such as a team.
 void cFETextList::SetValueAt(int index, int value)
 {
     mValues[index] = value;
 }
 
+// What an entry stands for, such as a team.
 int cFETextList::GetValueAt(int index)
 {
     return mValues[index];
 }
 
+// What an entry says in the language file.
 const unsigned short* cFETextList::GetTextAt(int index)
 {
     return lbl_8061977C->GetText(mTextIds[index]);
@@ -223,6 +238,7 @@ int cFETextList::GetTeamTextKind()
     return mTeamTextKind;
 }
 
+// The line of the language file with a team's name of the given kind.
 int cFETextList::GetTeamText(int kind, int team)
 {
     switch (kind) {
@@ -240,6 +256,7 @@ int cFETextList::GetTeamText(int kind, int team)
     }
 }
 
+// The entry is named the way the list names its teams.
 void cFETextList::AddTeam(int team)
 {
     int kind = GetTeamTextKind();
@@ -248,6 +265,7 @@ void cFETextList::AddTeam(int team)
     Add(textId, key);
 }
 
+// The same for a team given by its key, which is what the entries have as their values.
 void cFETextList::AddTeamByKey(unsigned int key)
 {
     int kind = GetTeamTextKind();
@@ -256,6 +274,8 @@ void cFETextList::AddTeamByKey(unsigned int key)
     Add(textId, key);
 }
 
+// An all-star team is in the list during a game it plays in. Outside a game the selected row of
+// the database decides.
 void cFETextList::AddTeams(bool byTable)
 {
     Clear();
@@ -308,6 +328,7 @@ void cFETextList::AddTeams(bool byTable)
     }
 }
 
+// hideLocked puts another text in place of the name of a stadium that is still locked.
 void cFETextList::AddStadiums(bool byTeam, bool withExtras, bool hideLocked)
 {
     Clear();
@@ -386,6 +407,7 @@ void cFETextList::AddStadiums(bool byTeam, bool withExtras, bool hideLocked)
     }
 }
 
+// The number shown is the first one to start with.
 void cFETextList::SetRange(const char* format, float first, float last, float step)
 {
     mIsNumber = true;
@@ -398,17 +420,20 @@ void cFETextList::SetRange(const char* format, float first, float last, float st
     Refresh();
 }
 
+// Shows a number of the range.
 void cFETextList::SetNumber(float number)
 {
     mNumber = number;
     Refresh();
 }
 
+// Which entry shows.
 int cFETextList::GetIndex()
 {
     return cFEItemList::GetIndex();
 }
 
+// The entry with this text, or -1.
 int cFETextList::Find(int textId)
 {
     for (int i = 0; i < GetCount(); ++i) {
@@ -418,6 +443,7 @@ int cFETextList::Find(int textId)
     return -1;
 }
 
+// The entry with this value, or -1.
 int cFETextList::FindValue(int value)
 {
     for (int i = 0; i < GetCount(); ++i) {
