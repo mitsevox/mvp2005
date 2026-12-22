@@ -1,6 +1,7 @@
 // fedemo.cpp: the demonstrations and the soak test. See fedemo.h.
 #include "common/frontend/fedemo.h"
 
+#include "common/ai/general/stadium.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
@@ -26,24 +27,6 @@ extern int lbl_8061B88C;
 extern int lbl_8062151C;
 
 enum { FRAMES_PER_SECOND = 60, NUM_TEAMS = 124 };
-
-// Some of the stadiums, by their places and names in the list of stadium files. A place that has a
-// day and a night version is two stadiums.
-enum eStadium {
-    STADIUM_FORBDAY = 10,
-    STADIUM_VENUDAY = 34,
-    STADIUM_MIN1DAY = 37,
-    STADIUM_MIN2DAY = 38,
-    STADIUM_OLYMDOME = 71,
-    STADIUM_TROPDOME = 72,
-    STADIUM_HIRANITE = 77,
-    STADIUM_AAA2NITE = 79,
-    STADIUM_AAA3NITE = 80,
-    STADIUM_AA01NITE = 81,
-    STADIUM_AA03NITE = 83,
-    STADIUM_VENUNITE = 85,
-    NUM_STADIUMS = 87
-};
 
 // The soak test of the scripted scenes, which nothing turns on, and whether its scenes run now.
 static int sSceneSoak = 0;
@@ -233,7 +216,7 @@ int cFEDemo::PickRandomStadium()
 {
     int stadium;
     do {
-        stadium = rand() % NUM_STADIUMS;
+        stadium = rand() % NUM_STADIUM_ASSETS;
     } while (!IsDemoStadium((eStadium)stadium));
     return stadium;
 }
@@ -268,7 +251,7 @@ int cFEDemo::PickAnyStadium()
 {
     int stadium;
     do {
-        stadium = rand() % NUM_STADIUMS;
+        stadium = rand() % NUM_STADIUM_ASSETS;
     } while (!IsAnyStadium((eStadium)stadium));
     return stadium;
 }
@@ -277,7 +260,7 @@ int cFEDemo::PickAnyStadium()
 inline void GetNextStadium()
 {
     ++sNextStadium;
-    sNextStadium = sNextStadium >= NUM_STADIUMS ? 0 : sNextStadium;
+    sNextStadium = sNextStadium >= NUM_STADIUM_ASSETS ? 0 : sNextStadium;
 }
 
 // Passes over the "venu" stadium, by day and by night.

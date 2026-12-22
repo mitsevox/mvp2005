@@ -2,6 +2,7 @@
 #define ASSET_MANAGER_IO_H
 
 #include "realcore/realsystem/mutex.h"
+#include <string.h>
 
 class cAssetManager;
 class cTPScene;
@@ -80,8 +81,14 @@ struct ResourcePoller {
     Track* mActiveTrack; // The resource updater selects this track before reading it.
 };
 
+struct ResourceLoaderHandle;
+extern "C" void ReleaseResourceLoaderHandle(ResourceLoaderHandle* handle);
+
 // The loader and the mounted archive buffer are released separately.
 struct ResourceLoaderHandle {
+    ResourceLoaderHandle() : mImage(0), mLoader(0), mArchive(0) {}
+    ~ResourceLoaderHandle() { ReleaseResourceLoaderHandle(this); }
+
     void* mImage;
     EAGL::DynamicLoader* mLoader;
     int mArchive;
@@ -143,8 +150,35 @@ private:
     char* mBytes;
 };
 
+// The patterns that the ballpark's grass is mowed in. The commentators have words for the first three; how each
+// one looks isn't known.
+enum {
+    kMowPattern0,
+    kMowPattern1,
+    kMowPattern2,
+    kMowPattern3,   // Owner mode's ballpark with the ground that mUnk3E4 stands for.
+    kMowPatternNone // No ballpark has been loaded.
+};
+
 // In progress. Stores the registered model tag values.
 struct ResourceTagStore {
+    enum { kStadiumNameLength = 20 }; // The letters on the sign.
+
+    // The ballpark of owner mode before anything is chosen for it.
+    void SetDefaults();
+    // Hides what the view does not reach of the parts that owner mode can take away.
+    void CullRemovableModel();
+    // Finds the pictures of the letters for the sign with the ballpark's name.
+    void SpellStadiumName();
+    void SetStadiumName(const char* name)
+    {
+        strcpy(mStadiumName, name);
+        SpellStadiumName();
+    }
+    void CullModel(EAGL::Model* model, ResourceModelVisibility* visibility);
+    // Shows the groups of a model that belong to the choices made for the ballpark. With useStep the
+    // value is the one that StepModelTags has reached instead. The third argument isn't used.
+    void ShowTaggedGroups(EAGL::Model* model, ResourceModelVisibility* visibility, int, int useStep);
     void AllocateModelVisibility(const EAGL::Model* model, ResourceModelVisibility* visibility);
 
     struct Tag {
@@ -161,11 +195,11 @@ struct ResourceTagStore {
     int mUnk310;
     int mUnk314;
     int mGrass; // 0 or 1; mUnk3E4 is set for the choice that is neither
-    int mMowPattern;
+    int mMowPattern; // kMowPattern0 or kMowPattern1
     int mBackground;
     int mUnk324; // How big a home run is celebrated, 1 to 5, when mUnk328 is set.
     int mUnk328;
-    char mUnknown32C[0xA0]; // Unmodeled state.
+    int mNameLetters[kStadiumNameLength * 2]; // 0x32C the column and row of each letter in the alphabet
     char mStadiumName[24]; // 0x3CC
     int mUnk3E4;
     int mUnknown3E8;
@@ -173,5 +207,9 @@ struct ResourceTagStore {
     int mFieldLogo;
     int mUnk3F4;
 };
+
+// Sets the value of a tag, and gives it back: 5 for one that is not registered.
+void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
+int GetResourceTagValue(ResourceTagStore* store, const char* name);
 
 #endif
