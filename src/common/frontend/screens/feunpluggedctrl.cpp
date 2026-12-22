@@ -19,7 +19,7 @@ cFEUnpluggedCtrl::cFEUnpluggedCtrl(const char* name, bool visible, bool enabled,
     mControllers[1] = NO_CONTROLLER;
     FindControllers();
     if (cFEManager::Get()->IsDemo())
-        SetWatching(this, false);
+        SetWatching(false);
 }
 
 // Lets the game go on if the message is still up.
@@ -64,8 +64,8 @@ void cFEUnpluggedCtrl::ResumeGame() {
 }
 
 // While the screen does not watch, the sticks do not move the players either.
-void cFEUnpluggedCtrl::SetWatching(cFEScreen* screen, bool isWatching) {
-    ((cFEUnpluggedCtrl*)screen)->mIsOff = !isWatching;
+void cFEUnpluggedCtrl::SetWatching(bool isWatching) {
+    mIsOff = !isWatching;
     SetSharing(!isWatching);
 }
 

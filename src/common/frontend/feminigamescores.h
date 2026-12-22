@@ -56,7 +56,7 @@ void fn_800B2390(cPitchingScores* scores);
 int fn_800B1FCC(cPitchingScores* scores);
 int fn_800B21C0(cPitchingScores* scores);
 int fn_800B2204(cPitchingScores* scores);
-// The seconds that a round against the clock starts with.
+// A number of points in a round against the clock, measured against those that the round asks for.
 int fn_800B2048(cPitchingScores* scores);
 // The text id of a kind of pitch.
 int fn_800B3150(cPitchingScores* scores, int kind);

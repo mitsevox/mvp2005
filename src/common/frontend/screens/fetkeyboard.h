@@ -75,7 +75,6 @@ private:
     void PlaceCursor();
     bool IsAllowed(char letter);
 
-    unsigned short mUnk14C[200];         // not used
     cFEText* mText;                      // 0x2DC what has been typed
     cFEKeyboardDoneCallback mOnDone;     // 0x2E0
     unsigned short mResult[98];          // 0x2E4

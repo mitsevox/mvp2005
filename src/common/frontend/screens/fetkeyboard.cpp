@@ -17,7 +17,8 @@ struct cKeyPair {
     char mPlain;
     char mShifted;
 };
-static const cKeyPair sKeyPairs[] = {
+enum { NUM_KEY_PAIRS = 21 };
+static const cKeyPair sKeyPairs[NUM_KEY_PAIRS] = {
     {'`', '~'}, {'1', '!'}, {'2', '@'}, {'3', '#'},   {'4', '$'}, {'5', '%'}, {'6', '^'},
     {'7', '&'}, {'8', '*'}, {'9', '('}, {'0', ')'},   {'-', '_'}, {'=', '+'}, {'[', '{'},
     {']', '}'}, {'|', '|'}, {';', ':'}, {'\'', '\"'}, {',', '<'}, {'.', '>'}, {'/', '?'},
@@ -238,7 +239,7 @@ void cFETKeyboard::ShowKeys(bool isUpper) {
                         if (letter >= 'A' && letter <= 'Z') {
                             letter += 'a' - 'A';
                         } else {
-                            for (int i = 0; i < 21; ++i) {
+                            for (int i = 0; i < NUM_KEY_PAIRS; ++i) {
                                 if (letter == sKeyPairs[i].mShifted) {
                                     letter = sKeyPairs[i].mPlain;
                                     break;
@@ -249,7 +250,7 @@ void cFETKeyboard::ShowKeys(bool isUpper) {
                         if (letter >= 'a' && letter <= 'z') {
                             letter -= 'a' - 'A';
                         } else {
-                            for (int i = 0; i < 21; ++i) {
+                            for (int i = 0; i < NUM_KEY_PAIRS; ++i) {
                                 if (letter == sKeyPairs[i].mPlain) {
                                     letter = sKeyPairs[i].mShifted;
                                     break;

@@ -41,7 +41,7 @@ void cFESaveLeague::OnEnter() {
     case cFECardAccess::ACTION_DELETE:
         action = lbl_8061977C->GetText(1562);
         break;
-    case 3:
+    case cFECardAccess::ACTION_UNK3:
         action = lbl_8061977C->GetText(1544);
         break;
     }

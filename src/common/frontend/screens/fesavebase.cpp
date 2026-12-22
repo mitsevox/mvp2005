@@ -50,7 +50,7 @@ void cFESaveBase::Ask(cTextRecordSource* question) {
         count = 0;
     int pad = cFEPopup::PAD_ANY;
     if (count == 0 && question->GetUnk08() == 0)
-        pad = 5;
+        pad = cFEPopup::PAD_NONE;
     mPopup->SetPad(pad);
     mPopup->SetVisible(true);
     mPopup->Set(this, OnAnswer, MayLeave, question->GetText(), count, -1, 1, choices[0], choices[1],

@@ -45,7 +45,7 @@ void cFEIGPauseInfo::OnEnter() {
     }
     if (shown)
         shown->SetVisible(true);
-    for (int i = 0; i <= 10; ++i) {
+    for (int i = 0; i <= kSceneTypePreviewStadium; ++i) {
         const char* other = GetLayoutName(i);
         if (strlen(other)) {
             cFEElement* element = Find(other, true);
@@ -113,9 +113,7 @@ void cFEIGPauseInfo::ShowBatting(cFEGroup* group) {
     cPlayer* batter = scene->GetCurrentBatter();
     ShowPlayerName(batter, playerGroup, "NAME", false);
     cOnDemandManager::Get()->LoadFace(playerGroup->Get("SH1", true)->AsShape(), batter);
-    unsigned int team = scene->mBackend->mGame.GetState()
-                            ->GetTeam(scene->mBackend->mGame.GetState()->GetBattingSide())
-                            ->mRecord.mKey;
+    unsigned int team = scene->mBackend->GetTeam(scene->mBackend->GetBattingSide())->mRecord.mKey;
     playerGroup->Get("TEAM", true)->AsShapeList()->SelectTeam(team, false);
     cBattingScores* scores = fn_800ABF3C(lbl_80619D10, GetSceneAt(0));
     int roundNumber;
@@ -148,9 +146,7 @@ void cFEIGPauseInfo::ShowPitching(cFEGroup* group) {
     cPlayer* pitcher = scene->GetPlayer(kSlotPitcher);
     ShowPlayerName(pitcher, playerGroup, "NAME", false);
     cOnDemandManager::Get()->LoadFace(playerGroup->Get("SH1", true)->AsShape(), pitcher);
-    unsigned int team = scene->mBackend->mGame.GetState()
-                            ->GetTeam(scene->mBackend->mGame.GetState()->mState.GetFieldingSide())
-                            ->mRecord.mKey;
+    unsigned int team = scene->mBackend->GetTeam(scene->mBackend->GetFieldingSide())->mRecord.mKey;
     playerGroup->Get("TEAM", true)->AsShapeList()->SelectTeam(team, false);
     cPitchingScores* scores = fn_800AEC80(fn_800AB5C8(lbl_80619D10));
     cFEGroup* timed = group->Get("TIMED", true)->AsGroup();
@@ -163,10 +159,10 @@ void cFEIGPauseInfo::ShowPitching(cFEGroup* group) {
         cFEGridGroup* cells = timed->Get("CELL", true)->AsGridGroup();
         sprintf(text, "%d", scores->mRoundPoints);
         cells->SetCellText(0, 0, text, FEELEMENT_TEXT);
-        int seconds = fn_800B2048(scores);
-        if (seconds == fn_800B2204(scores))
-            seconds = 0;
-        sprintf(text, "%d", seconds);
+        int points = fn_800B2048(scores);
+        if (points == fn_800B2204(scores))
+            points = 0;
+        sprintf(text, "%d", points);
         cells->SetCellText(1, 0, text, FEELEMENT_TEXT);
         sprintf(text, "%d", fn_800B2204(scores));
         cells->SetCellText(2, 0, text, FEELEMENT_TEXT);

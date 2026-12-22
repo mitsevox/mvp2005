@@ -52,7 +52,7 @@ bool cFEFGameOver::OnAccept(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEFGameOver::Unk248(int value) {
+bool cFEFGameOver::Unk248(cFEElement* element) {
     return false;
 }
 

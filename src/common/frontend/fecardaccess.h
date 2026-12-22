@@ -14,12 +14,15 @@ public:
     cFECardAccess(bool archiveLoaded); // 0x80134E38
     virtual ~cFECardAccess();          // 0x80134EC8
 
-    // What is done with the file. 3 has a title of its own too.
+    // What is done with the file. With a NAMED one the settings have its name, and nobody types it.
     enum {
         ACTION_LOAD,
         ACTION_SAVE,
         ACTION_DELETE,
-        ACTION_NONE = 6
+        ACTION_UNK3, // has a title of its own
+        ACTION_LOAD_NAMED,
+        ACTION_SAVE_NAMED,
+        ACTION_NONE
     };
 
     // The parts of the database a file can hold.

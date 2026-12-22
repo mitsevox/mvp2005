@@ -31,7 +31,7 @@ public:
     virtual void OnExit();
     virtual void Update();
     virtual void Unk238();
-    virtual bool Unk248(int value);
+    virtual bool Unk248(cFEElement* element);
     virtual bool CheckPointer(cFEScreen* screen);
 
     // The pictures of what can be done, in the order the replay counts them.
@@ -58,7 +58,7 @@ public:
     // Lights one of the pictures while its button is held.
     void PressButton(int button, bool isPressed);
     // Shows the play picture or the pause picture.
-    void ShowPlaying(bool isPaused);
+    void ShowPaused(bool isPaused);
     // Places the marker on the bar: 0 is the start of the replay and 1 its end.
     void SetTime(float time);
 
@@ -71,11 +71,11 @@ private:
     float mBarScale; // 1 divided by its width
     int mBarLeft;
     int mBarRight;
-    int mClicked;                      // set when the pointer picks the controls or brings them back
-    int mIsLeaving;                    // never set
-    int mIsPreview;                    // a ballpark is previewed
-    int mFrames;                       // how many frames the screen has been up
-    int mUnk154;                       // not used
+    int mClicked;   // set when the pointer picks the controls or brings them back
+    int mIsLeaving; // never set
+    int mIsPreview; // a ballpark is previewed
+    int mFrames;    // how many frames the screen has been up
+    int mUnk154;    // not used
     cFEElement* mButtons[NUM_BUTTONS]; // 0x158
     cFEElement* mPointed;              // 0x190 what the pointer picked
     cFETextButton* mShowButton;        // 0x194 never set

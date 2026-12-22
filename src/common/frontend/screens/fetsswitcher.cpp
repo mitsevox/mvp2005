@@ -39,7 +39,7 @@ int cFETSSwitcher::FindMovie() {
     if (movie >= 0)
         return movie + FIRST_MOVIE;
     int celebration = FIRST_MOVIE;
-    if (GetPlayoffRound(0) == 3)
+    if (GetPlayoffRound(kTeamLevelMajor) == 3)
         celebration = FIRST_MOVIE + 1;
     return celebration;
 }

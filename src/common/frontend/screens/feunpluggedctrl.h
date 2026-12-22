@@ -17,7 +17,7 @@ public:
     virtual void Update();
 
     // Has the screen watch the controllers or leave them alone.
-    static void SetWatching(cFEScreen* screen, bool isWatching);
+    void SetWatching(bool isWatching);
 
 private:
     void FindControllers();
@@ -27,11 +27,10 @@ private:
 
     enum { NO_CONTROLLER = 5 };
 
-    unsigned short mUnk14C[200]; // 0x14C not used
-    int mIsOff;                  // 0x2DC
-    int mWasPaused;              // 0x2E0 the game stood still before the message came up
-    int mMissing;                // 0x2E4 the controller that is gone
-    int mControllers[2];         // 0x2E8 those of the two sides
+    int mIsOff;          // 0x2DC
+    int mWasPaused;      // 0x2E0 the game stood still before the message came up
+    int mMissing;        // 0x2E4 the controller that is gone
+    int mControllers[2]; // 0x2E8 those of the two sides
 };
 
 #endif

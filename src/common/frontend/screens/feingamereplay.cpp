@@ -38,7 +38,7 @@ cFEIngameReplay::cFEIngameReplay(const char* name, bool visible, bool enabled, i
 bool cFEIngameReplay::OnButton4(int pad) {
     if ((cFESettings::Get()->mData.mController == pad || mIsPreview) && !mIsLeaving) {
         if (mIsPreview) {
-            gReplayActive = 0;
+            SetReplayActive(0);
             SetSharing(1);
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
             popup->Set(this, OnQuitAnswer, 0, 14611, 2, -1, 1, 1001, 1000, 0, 0, 0, false);
@@ -175,8 +175,7 @@ void cFEIngameReplay::Unk238() {
 }
 
 // What the pointer picked. The fixed cameras can only play, stop and wind.
-bool cFEIngameReplay::Unk248(int value) {
-    cFEElement* element = (cFEElement*)value;
+bool cFEIngameReplay::Unk248(cFEElement* element) {
     bool isUsed = false;
     if (mControls->IsVisible()) {
         if (element == mControls) {
@@ -219,8 +218,8 @@ void cFEIngameReplay::PressButton(int button, bool isPressed) {
     mButtons[button]->AsButton()->SetPressed(isPressed);
 }
 
-// The play button becomes a pause button while the replay runs.
-void cFEIngameReplay::ShowPlaying(bool isPaused) {
+// Shows the play button while the replay stands still, and the pause button while it runs.
+void cFEIngameReplay::ShowPaused(bool isPaused) {
     mButtons[BUTTON_PAUSE]->SetVisible(!isPaused);
     mButtons[BUTTON_PLAY]->SetVisible(isPaused);
 }

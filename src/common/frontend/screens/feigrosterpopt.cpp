@@ -128,8 +128,7 @@ void cFEIGRosterPOpt::EnableChoices() {
     cTPScene* scene = GetSceneAt(0);
     cFEGridGroup* menu = mMenu;
     int side = cFEPauseMenu::GetPausedSide();
-    if (scene->mScriptManager->IsNewPitcher() ||
-        scene->mBackend->mGame.GetState()->mState.GetFieldingSide() != side ||
+    if (scene->mScriptManager->IsNewPitcher() || scene->mBackend->GetFieldingSide() != side ||
         !scene->mUnk700->CanVisitMound())
         menu->AsGridGroup()->SetCellEnabled(CHOICE_MOUND_VISIT, 0, false);
     bool canReplacePitcher = CanReplacePitcher(scene, side);
@@ -240,9 +239,9 @@ void cFEIGRosterPOpt::FormatEjection(unsigned short* text, int isBatting) {
         side = cFESettings::Get()->mData.mBattingLineupSide;
     else
         side = cFESettings::Get()->mData.mFieldingLineupSide;
-    cInGameTeam* team = GetSceneAt(0)->mBackend->mGame.GetState()->GetTeam(side);
+    cInGameTeam* team = GetSceneAt(0)->mBackend->GetTeam(side);
     int playerID;
-    for (int position = 0; position <= 9; ++position) {
+    for (int position = 0; position < NUM_LINEUP_POSITIONS; ++position) {
         playerID = team->GetPlayerAtPosition((PlayerPosition)position);
         if (team->GetPlayerStatus(team->FindRosterIndex(playerID, 1)) == ROSTER_EJECTED) {
             cEjectionAudioEvent event(GetSceneAt(0)->FindPlayer(playerID));
@@ -262,9 +261,9 @@ void cFEIGRosterPOpt::FormatInjury(unsigned short* text, int isBatting) {
         side = cFESettings::Get()->mData.mBattingLineupSide;
     else
         side = cFESettings::Get()->mData.mFieldingLineupSide;
-    cInGameTeam* team = GetSceneAt(0)->mBackend->mGame.GetState()->GetTeam(side);
+    cInGameTeam* team = GetSceneAt(0)->mBackend->GetTeam(side);
     int playerID;
-    for (int position = 0; position <= 9; ++position) {
+    for (int position = 0; position < NUM_LINEUP_POSITIONS; ++position) {
         playerID = team->GetPlayerAtPosition((PlayerPosition)position);
         if (team->GetPlayerStatus(team->FindRosterIndex(playerID, 1)) == ROSTER_INJURED) {
             cInjuryAudioEvent event(GetSceneAt(0)->FindPlayer(playerID));

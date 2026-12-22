@@ -115,16 +115,18 @@ void cFECntrlSelect::SetUp(cBackend* game) {
         int side = IsSideOpen(TEAM_HOME) ? TEAM_HOME : TEAM_AWAY;
         cFEElement* place;
         cFEElement* labelPlace;
+        cFEElement* otherPlace;
+        cFEElement* otherLabelPlace;
         if (side == TEAM_HOME) {
             place = Get("RIGHTMARKER", true);
             labelPlace = Get("HIDDENRIGHTP", true);
-            Get("LEFTMARKER", true);
-            Get("HIDDENLEFTP", true);
+            otherPlace = Get("LEFTMARKER", true);
+            otherLabelPlace = Get("HIDDENLEFTP", true);
         } else {
             place = Get("LEFTMARKER", true);
             labelPlace = Get("HIDDENLEFTP", true);
-            Get("RIGHTMARKER", true);
-            Get("HIDDENRIGHTP", true);
+            otherPlace = Get("RIGHTMARKER", true);
+            otherLabelPlace = Get("HIDDENRIGHTP", true);
         }
         if (!CheckControllerAvailable(pad, 0)) {
             pad = -1;
@@ -140,7 +142,7 @@ void cFECntrlSelect::SetUp(cBackend* game) {
             Get(name, true)->SetPosition(place);
             sprintf(name, "P%d", pad + 1);
             Get(name, true)->SetPosition(labelPlace);
-            mControllers[pad].mSide = side;
+            SetSide(pad, side);
         }
     } else {
         const int* controllers;
@@ -186,7 +188,7 @@ bool cFECntrlSelect::OnLeft(int pad) {
                             cFEManager::sFrameCount + 12);
             label->MoveTo(mControllers[pad].mLabelX, mControllers[pad].mLabelY,
                           cFEManager::sFrameCount, cFEManager::sFrameCount + 12);
-            mControllers[pad].mSide = -1;
+            SetSide(pad, -1);
             break;
         case TEAM_AWAY:
             break;
@@ -197,7 +199,7 @@ bool cFECntrlSelect::OnLeft(int pad) {
                                 cFEManager::sFrameCount + 12);
                 label->MoveTo(mLeftLabelX, mLeftLabelY, cFEManager::sFrameCount,
                               cFEManager::sFrameCount + 12);
-                mControllers[pad].mSide = TEAM_AWAY;
+                SetSide(pad, TEAM_AWAY);
             }
             break;
         }
@@ -225,7 +227,7 @@ bool cFECntrlSelect::OnRight(int pad) {
                             cFEManager::sFrameCount + 12);
             label->MoveTo(mControllers[pad].mLabelX, mControllers[pad].mLabelY,
                           cFEManager::sFrameCount, cFEManager::sFrameCount + 12);
-            mControllers[pad].mSide = -1;
+            SetSide(pad, -1);
             break;
         case TEAM_HOME:
             break;
@@ -236,7 +238,7 @@ bool cFECntrlSelect::OnRight(int pad) {
                                 cFEManager::sFrameCount + 12);
                 label->MoveTo(mRightLabelX, mRightLabelY, cFEManager::sFrameCount,
                               cFEManager::sFrameCount + 12);
-                mControllers[pad].mSide = TEAM_HOME;
+                SetSide(pad, TEAM_HOME);
             }
             break;
         }

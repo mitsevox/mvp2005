@@ -29,9 +29,9 @@ cFESaveSys::cFESaveSys(const char* name, bool visible, bool enabled, int x, int 
     USTR_strcpy(mFileName, fileName);
     SetUpDriver();
     Prepare();
-    if (mAction == 5)
+    if (mAction == ACTION_SAVE_NAMED)
         mAction = ACTION_SAVE;
-    else if (mAction == 4)
+    else if (mAction == ACTION_LOAD_NAMED)
         mAction = ACTION_LOAD;
     if (mAction == ACTION_SAVE)
         WriteData();
@@ -78,11 +78,11 @@ void cFESaveSys::Update() {
         if (source->GetUnk04()) {
             CloseQuestion();
             StopTyping();
-            if (source->GetMode() == 1) {
+            if (source->GetMode() == cTextRecordSource::MODE_QUESTION) {
                 Show(0);
                 mFiles->SetHighlighted(false);
                 Ask(source);
-            } else if (source->GetMode() == 2) {
+            } else if (source->GetMode() == cTextRecordSource::MODE_NAME) {
                 Show(0);
                 mFiles->SetHighlighted(false);
                 AskForName(source);
@@ -90,7 +90,7 @@ void cFESaveSys::Update() {
                 Show(source);
             }
         }
-        if (source->GetMode() == 5) {
+        if (source->GetMode() == cTextRecordSource::MODE_DONE) {
             SetUnk130(1);
             cFESettings::Get()->mData.mUnk4F0 = 1;
             if (mAction == ACTION_LOAD) {
@@ -160,12 +160,12 @@ void cFESaveSys::Update() {
                 GoTo("CANCEL");
             }
         }
-        if (source->GetMode() == 6) {
+        if (source->GetMode() == cTextRecordSource::MODE_STOPPED) {
             if (!mIsLeaving)
                 SetUnk130(1);
             int action = cFESettings::Get()->mData.mUnk4C4;
             cFESettings::Get()->mData.mUnk4F0 = 0;
-            if (action == 4)
+            if (action == ACTION_LOAD_NAMED)
                 GoTo("BACK");
             else
                 GoTo("CANCEL");
@@ -252,7 +252,7 @@ void cFESaveSys::ShowTitle() {
     case ACTION_DELETE:
         action = lbl_8061977C->GetText(1562);
         break;
-    case 3:
+    case ACTION_UNK3:
         action = lbl_8061977C->GetText(1544);
         break;
     }
@@ -278,14 +278,14 @@ void cFESaveSys::ShowMessage(cTextRecordSource* source, cFEText* text) {
         text->SetText(" ");
 }
 
-// Fills the list, but moves the selection only when the files have changed. A file that cannot be
-// picked is switched off.
+// Fills the list. A file that cannot be picked is switched off. The highlight is set anew when the
+// files have changed, and the selection when a file was switched on or off or the row is gone.
 void cFESaveSys::ShowFiles(cTextRecordSource* source, cFEGridGroup* grid, bool isHighlighted) {
     int count = source ? source->CountRecords() : 0;
     bool isChanged = false;
     bool isMoved = false;
     if (source) {
-        grid->GetCellRowCount();
+        int cellRowCount = grid->GetCellRowCount();
         int row = grid->GetRow();
         int oldCount = grid->GetRowCount();
         for (int i = 0; i < count; ++i)
@@ -379,10 +379,11 @@ void cFESaveSys::StopTyping() {
     }
 }
 
-// The driver is told the name of the user's profile when that is what gets saved, and what kind of
-// data to expect.
+// The driver is told the name of the user's profile when that is what gets saved or when the settings
+// have the name already, and what kind of data to expect.
 void cFESaveSys::SetUpDriver() {
-    if ((mAction == ACTION_SAVE && mSections == SECTION_PROFILE) || mAction == 5 || mAction == 4) {
+    if ((mAction == ACTION_SAVE && mSections == SECTION_PROFILE) || mAction == ACTION_SAVE_NAMED ||
+        mAction == ACTION_LOAD_NAMED) {
         const unsigned short* profile = (const unsigned short*)cFESettings::Get()->mData.mUnk4E0;
         mDriver->SetInputText(profile);
     } else {

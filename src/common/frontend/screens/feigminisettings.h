@@ -40,7 +40,7 @@ public:
     virtual bool OnLeftReleased(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void SetEnabled(bool enabled);
-    virtual bool Unk248(int value);
+    virtual bool Unk248(cFEElement* element);
 
 private:
     static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
@@ -79,12 +79,12 @@ private:
     cFENavBar* mNavBar;            // 0x19C
     cGameSettings* mSettings;      // 0x1A0
     cGameSettings* mOtherSettings; // 0x1A4 those of the other player's game, or 0
-    int mHomeRow;        // 0x1A8 the two lines for how hard the minigame is, and what they said
-    int mHomeDifficulty; // 0x1AC
-    int mAwayRow;        // 0x1B0
-    int mAwayDifficulty; // 0x1B4
-    int mIsChanged;      // 0x1B8
-    cFEPopup* mPopup;    // 0x1BC
+    int mFirstRow;         // 0x1A8 the lines of the two players of a showdown, and what they said
+    int mFirstDifficulty;  // 0x1AC
+    int mSecondRow;        // 0x1B0
+    int mSecondDifficulty; // 0x1B4
+    int mIsChanged;        // 0x1B8
+    cFEPopup* mPopup;      // 0x1BC
 };
 
 #endif

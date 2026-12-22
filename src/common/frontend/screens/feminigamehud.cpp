@@ -131,7 +131,7 @@ void cFEMiniGameHud::OnRoundPassed() {
     mMessageEnd = cFEManager::sFrameCount + MESSAGE_FRAMES;
     gGameLoop->mPaused = true;
     fn_802D7ADC();
-    cFEUnpluggedCtrl::SetWatching(cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"), false);
+    ((cFEUnpluggedCtrl*)cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"))->SetWatching(false);
 }
 
 // The game ends here. The sound depends on which sounds are loaded.
@@ -144,7 +144,7 @@ void cFEMiniGameHud::OnGameOver() {
     mMessageEnd = cFEManager::sFrameCount + MESSAGE_FRAMES;
     gGameLoop->mPaused = true;
     fn_802D7ADC();
-    cFEUnpluggedCtrl::SetWatching(cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"), false);
+    ((cFEUnpluggedCtrl*)cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"))->SetWatching(false);
 }
 
 // Hands over to the summary of the round.

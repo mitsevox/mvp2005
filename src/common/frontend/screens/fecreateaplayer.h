@@ -39,7 +39,7 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void Unk240();
-    virtual bool Unk248(int value);
+    virtual bool Unk248(cFEElement* element);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual void GetNextScreen(char* name);
 

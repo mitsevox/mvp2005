@@ -37,6 +37,7 @@ protected:
     int mUnk140;
     int mUnk144;
     cFEMenuScreen* mOwner;
+    unsigned short mUnk14C[200];
 };
 
 // The box itself: a question and up to four lines to pick from.
@@ -46,6 +47,7 @@ public:
         MAX_CHOICES = 4,
         MAX_SAVED = 4,
         PAD_ANY = -1,
+        PAD_NONE = 5, // no controller has this number
         PAD_OWNER = -99 // the controller that the front end's settings name
     };
 
@@ -94,7 +96,7 @@ public:
                  cFEPopupWaitCallback onTimeUp, int textId, int width, float seconds,
                  int alignment);
     void EndWait() { mWaitOver = true; }
-    // The controller that may answer, or PAD_ANY or PAD_OWNER.
+    // The controller that may answer, or one of the three values above.
     void SetPad(int pad) { mPad = pad; }
 
     // Picks the selected line for the player.
@@ -146,7 +148,6 @@ private:
     void Reset();
     void Center();
 
-    char mPad14C[0x190]; // Not read by the code matched so far.
     cFEPopupCallback mCallback;
     cFEPopupBackCallback mMayLeave;
     cFEPopupWaitCallback mOnDone;

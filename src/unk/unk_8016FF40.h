@@ -173,7 +173,8 @@ public:
     void SetRecords(cTextRecordNode* records);
     unsigned int CountRecords();
     cTextRecordNode* GetRecord(unsigned int index);
-    // What the text is for: a question, a name to type, a list, or the end of the work.
+    // What the text is for. In every other mode it is a message, with a list of files or without.
+    enum { MODE_QUESTION = 1, MODE_NAME = 2, MODE_DONE = 5, MODE_STOPPED = 6 };
     int GetMode() const { return mUnk00; }
     int GetUnk04() const { return mUnk04; }
     int GetUnk08() const { return mUnk08; }

@@ -27,10 +27,10 @@ cFEIGMiniSettings::cFEIGMiniSettings(const char* name, bool visible, bool enable
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), cFECardAccess(false) {
     mGrid = 0;
     mNavBar = 0;
-    mHomeRow = 0;
-    mHomeDifficulty = 0;
-    mAwayRow = 0;
-    mAwayDifficulty = 0;
+    mFirstRow = 0;
+    mFirstDifficulty = 0;
+    mSecondRow = 0;
+    mSecondDifficulty = 0;
     mIsChanged = 0;
     mPopup = 0;
     mOtherSettings = 0;
@@ -43,9 +43,9 @@ bool cFEIGMiniSettings::OnButton4(int pad) {
     if (cFESettings::Get()->mData.mController == pad) {
         if (mPage == PAGE_GAMEPLAY && mSceneType == kSceneTypeHomeRunShowdown) {
             cBackend* game = lbl_806192E0->mGames[0];
-            int home = GetChoices(mGrid, mHomeRow)->GetIndex();
-            int away = GetChoices(mGrid, mAwayRow)->GetIndex();
-            if ((mHomeDifficulty != home || mAwayDifficulty != away) &&
+            int first = GetChoices(mGrid, mFirstRow)->GetIndex();
+            int second = GetChoices(mGrid, mSecondRow)->GetIndex();
+            if ((mFirstDifficulty != first || mSecondDifficulty != second) &&
                 !game->mConditions->mShortGame) {
                 AskAboutScore(1);
                 return true;
@@ -105,10 +105,10 @@ bool cFEIGMiniSettings::OnAccept(int pad) {
         switch (mPage) {
         case PAGE_GAMEPLAY:
             if (mSceneType == kSceneTypeHomeRunShowdown) {
-                int home = GetChoices(mGrid, mHomeRow)->GetIndex();
-                int away = GetChoices(mGrid, mAwayRow)->GetIndex();
+                int first = GetChoices(mGrid, mFirstRow)->GetIndex();
+                int second = GetChoices(mGrid, mSecondRow)->GetIndex();
                 cBackend* game = lbl_806192E0->mGames[0];
-                if ((mHomeDifficulty != home || mAwayDifficulty != away) &&
+                if ((mFirstDifficulty != first || mSecondDifficulty != second) &&
                     !game->mConditions->mShortGame) {
                     AskAboutScore(0);
                     break;
@@ -141,7 +141,7 @@ bool cFEIGMiniSettings::OnAccept(int pad) {
 // batting minigame has no crowd.
 void cFEIGMiniSettings::OnEnter() {
     ShowModeName(Get("MODE", true)->AsText());
-    mSceneType = (eSceneType)gFirstGameLoop->mScenes[0]->mBackend->mSettings->GetSceneType();
+    mSceneType = (eSceneType)gFirstGameLoop->GetScene(0)->mBackend->mSettings->GetSceneType();
     mSettings = GetSceneAt(0)->mBackend->mSettings;
     switch (mSceneType) {
     case kSceneTypeHomeRunShowdown:
@@ -170,10 +170,10 @@ void cFEIGMiniSettings::OnEnter() {
     if (stamp == FE_STAMP_INGAMESETTINGS_AUDIO)
         ShowPage(PAGE_AUDIO);
     if (mPage == PAGE_GAMEPLAY) {
-        mHomeRow = 0;
-        mAwayRow = 1;
-        mHomeDifficulty = GetChoices(mGrid, mHomeRow)->GetIndex();
-        mAwayDifficulty = GetChoices(mGrid, mAwayRow)->GetIndex();
+        mFirstRow = 0;
+        mSecondRow = 1;
+        mFirstDifficulty = GetChoices(mGrid, mFirstRow)->GetIndex();
+        mSecondDifficulty = GetChoices(mGrid, mSecondRow)->GetIndex();
     } else if (mPage == PAGE_CONTROLLER) {
         int rows[] = {0, 1, 2, 3};
         for (int i = 0; i < 4; ++i) {
@@ -250,8 +250,8 @@ bool cFEIGMiniSettings::OnLeftReleased(int pad) {
     return true;
 }
 
-// Lets the player hear or see a change at once. When only one side of a showdown has a player, the
-// other side is as hard as theirs.
+// Lets the player hear or see a change at once. When only one of the two players of a showdown has a
+// controller, the other one plays at the same difficulty.
 void cFEIGMiniSettings::OnSpin(cFESpinGroup* spin, bool next) {
     mIsChanged = 1;
     switch (mPage) {
@@ -276,13 +276,13 @@ void cFEIGMiniSettings::OnSpin(cFESpinGroup* spin, bool next) {
         case kSceneTypeHomeRunShowdown:
         case kSceneTypePitcherShowdown:
             if (HasPlayer(0) && !HasPlayer(1)) {
-                cFETextList* home = GetChoices(mGrid, 0);
-                cFETextList* away = GetChoices(mGrid, 1);
-                away->SetIndex(home->GetIndex());
+                cFETextList* first = GetChoices(mGrid, 0);
+                cFETextList* second = GetChoices(mGrid, 1);
+                second->SetIndex(first->GetIndex());
             } else if (HasPlayer(1) && !HasPlayer(0)) {
-                cFETextList* home = GetChoices(mGrid, 0);
-                cFETextList* away = GetChoices(mGrid, 1);
-                home->SetIndex(away->GetIndex());
+                cFETextList* first = GetChoices(mGrid, 0);
+                cFETextList* second = GetChoices(mGrid, 1);
+                first->SetIndex(second->GetIndex());
             }
             break;
         }
@@ -369,10 +369,10 @@ void cFEIGMiniSettings::ShowPage(int page) {
 
 // Stores how hard the showdown is for either player.
 void cFEIGMiniSettings::StoreGameplay() {
-    int home = GetChoices(mGrid, 0)->GetIndex();
-    int away = GetChoices(mGrid, 1)->GetIndex();
-    SetShowdownDifficulty(mSceneType, 0, home);
-    SetShowdownDifficulty(mSceneType, 1, away);
+    int first = GetChoices(mGrid, 0)->GetIndex();
+    int second = GetChoices(mGrid, 1)->GetIndex();
+    SetShowdownDifficulty(mSceneType, 0, first);
+    SetShowdownDifficulty(mSceneType, 1, second);
 }
 
 // Stores the camera, and for the minigames of one player what is drawn to help them.
@@ -437,7 +437,7 @@ void cFEIGMiniSettings::StoreVolumes() {
     audio->SetGroupVolume(VOLUME_GROUP_CROWD, crowd / 5.0f, true);
 }
 
-// Whether a side of the showdown has a player.
+// Whether one of the two players of the showdown has a controller.
 bool cFEIGMiniSettings::HasPlayer(int player) {
     switch (player) {
     case 0:
@@ -451,14 +451,14 @@ bool cFEIGMiniSettings::HasPlayer(int player) {
 
 // Shows how hard the showdown is for either player. Each can only change their own.
 void cFEIGMiniSettings::ShowGameplay() {
-    int home = GetShowdownDifficulty(mSceneType, 0);
-    int away = GetShowdownDifficulty(mSceneType, 1);
-    GetChoices(mGrid, 0)->SetIndex(home);
-    GetChoices(mGrid, 1)->SetIndex(away);
-    bool isHome = GetShowdownController(mSceneType, 0) == cFESettings::Get()->mData.mController;
-    bool isAway = GetShowdownController(mSceneType, 1) == cFESettings::Get()->mData.mController;
-    mGrid->SetCellEnabled(0, 0, isHome);
-    mGrid->SetCellEnabled(1, 0, isAway);
+    int first = GetShowdownDifficulty(mSceneType, 0);
+    int second = GetShowdownDifficulty(mSceneType, 1);
+    GetChoices(mGrid, 0)->SetIndex(first);
+    GetChoices(mGrid, 1)->SetIndex(second);
+    bool isFirst = GetShowdownController(mSceneType, 0) == cFESettings::Get()->mData.mController;
+    bool isSecond = GetShowdownController(mSceneType, 1) == cFESettings::Get()->mData.mController;
+    mGrid->SetCellEnabled(0, 0, isFirst);
+    mGrid->SetCellEnabled(1, 0, isSecond);
 }
 
 // Shows the camera, and for the minigames of one player what is drawn to help them.
@@ -566,7 +566,7 @@ void cFEIGMiniSettings::SetEnabled(bool enabled) {
 }
 
 // The pointer does nothing here.
-bool cFEIGMiniSettings::Unk248(int value) {
+bool cFEIGMiniSettings::Unk248(cFEElement* element) {
     return false;
 }
 

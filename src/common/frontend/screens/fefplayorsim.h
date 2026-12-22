@@ -22,7 +22,7 @@ public:
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
     virtual bool Unk210(int pad);
-    virtual bool Unk248(int value);
+    virtual bool Unk248(cFEElement* element);
 
     void ReadMeterWidth();
 

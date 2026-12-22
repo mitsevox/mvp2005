@@ -2405,7 +2405,7 @@ void cSceneReplay::SetActive(int active)
     if (active) {
         mScreen = (cFEIngameReplay*)cFEManager::Get()->FindScreen("INGAMEREPLAY");
         if (mScreen)
-            mScreen->ShowPlaying(true);
+            mScreen->ShowPaused(true);
         fn_802D5F74(mScene->GetLayerCamera(cTPScene::kMainLayer));
         float time = mScene->mSamples.GetFirstFrame(0) * (1.0f / 60.0f);
         mScene->SetTime(time);
@@ -2583,7 +2583,7 @@ void cSceneReplay::UpdateSpeed(int controller)
         if (mScreen) {
             mScreen->PressButton(cFEIngameReplay::BUTTON_PLAY, false);
             mScreen->PressButton(cFEIngameReplay::BUTTON_PAUSE, false);
-            mScreen->ShowPlaying(!mPlaying);
+            mScreen->ShowPaused(!mPlaying);
         }
         mButtonPressed = 0;
     }

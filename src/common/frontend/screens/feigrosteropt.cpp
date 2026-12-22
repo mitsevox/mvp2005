@@ -21,8 +21,7 @@ void cFEIGRosterOpt::OnEnter() {
     cTPScene* scene = GetSceneAt(0);
     AttachNavBar();
     mMenu = Get("MENUOPTIONS", true)->AsGridGroup();
-    bool isFielding = cFEPauseMenu::GetPausedSide() ==
-                      scene->mBackend->mGame.GetState()->mState.GetFieldingSide();
+    bool isFielding = cFEPauseMenu::GetPausedSide() == scene->mBackend->GetFieldingSide();
     bool isBatting = !isFielding;
     mMenu->SetCellEnabled(CHOICE_FIELDING, 0, isFielding);
     mMenu->SetCellEnabled(CHOICE_BATTING, 0, isBatting);
