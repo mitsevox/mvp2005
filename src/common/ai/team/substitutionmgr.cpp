@@ -956,8 +956,7 @@ void cSubstitutionMgr::AddEarlierRunsUrgency(cPlayer* pitcher, int* urgency) {
     int weight =
         weights[pitcher->IsPitching() ? 0 : pitcher->GetCurrentRole() - PITCHERROLE_STARTER];
     RaiseLateWeight(pitcher, &weight);
-    int runs = GetRunsAllowed(pitcher);
-    runs -= LimitByCurrentInningScore(pitcher, true);
+    int runs = GetRunsAllowed(pitcher) - LimitByCurrentInningScore(pitcher, true);
     *urgency += weight * runs;
 }
 
@@ -1001,8 +1000,7 @@ void cSubstitutionMgr::AddHitsUrgency(cPlayer* pitcher, int* urgency) {
     if (role <= 4)
         index = role;
     float weight = weights[index];
-    unsigned int points = (unsigned int)(GetBasesAllowed(pitcher) * weight);
-    *urgency += points;
+    *urgency += (unsigned int)(GetBasesAllowed(pitcher) * weight);
 }
 
 // Runners on base are trouble, and more so with nobody or one out.
@@ -1048,7 +1046,7 @@ void cSubstitutionMgr::AddBatterUrgency(cPlayer* pitcher, int* urgency) {
     COORD2 pointRange = { 0.0f, 30.0f };
     if (rating >= ratingRange.x) {
         float fraction = RangePosition(ratingRange.x, rating, ratingRange.y);
-        fraction = fraction > 1.0f ? 1.0f : fraction < 0.0f ? 0.0f : fraction;
+        fraction = CLAMP(fraction, 0.0f, 1.0f);
         float result = Interpolate(pointRange.x, fraction, pointRange.y);
         points = (int)result;
     }

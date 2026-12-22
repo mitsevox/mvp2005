@@ -39,7 +39,7 @@ enum eStarterRelief {
 struct cReplacementRating {
     cReplacementRating() : mPriority(0), mScore(0.0f) {}
 
-    int mPriority; // 0x0 1 to 4, or -1 when the player does not fit at all
+    int mPriority; // 0x0 0 to 4, or -1 when the player does not fit at all
     float mScore;  // 0x4
 };
 
@@ -61,7 +61,8 @@ public:
     int FindPendingLineupSlot(cPlayer* player);
     // Whether the player is already waiting to enter the game.
     bool IsPending(cPlayer* player) { return FindPendingLineupSlot(player) != 0xFF; }
-    // How much the pitcher has to come out, from 0. Above 120 anything is better.
+    // How much the pitcher has to come out. The pitcher is taken out from 120 on. A star who is
+    // pitching well can be below 0.
     int GetReplacementUrgency(cPlayer* pitcher);
     // The runs the side, or the one it plays against, has scored in the current inning.
     int GetSideInningRuns(int side, bool oppositeSide);
@@ -128,7 +129,7 @@ protected:
     int LimitByCurrentInningScore(cPlayer* player, bool oppositeSide);
 
     // Each adds its points to the urgency of a pitching change.
-    int SumEarlyUrgency(cPlayer* pitcher, int warming);
+    int SumEarlyUrgency(cPlayer* pitcher, int isPitching);
     int SumLateUrgency(cPlayer* pitcher);
     void AddStaminaUrgency(cPlayer* pitcher, int* urgency);
     void AddDeficitUrgency(cPlayer* pitcher, int* urgency);

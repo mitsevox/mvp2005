@@ -510,13 +510,13 @@ int cDefStrategyMgr::ChooseOutfieldAlignment() {
     return alignment;
 }
 
-// Choose a depth adjustment only when the batter's value reaches one of its thresholds.
+// Sends the outfield back for a power hitter and brings it in for a light one.
 int cDefStrategyMgr::CalculateOutfieldDepth() {
-    int depth = 2;
-    if (IsBatterAdjustmentHigh() == 1)
-        depth = 3;
-    if (depth == 2 && IsBatterAdjustmentLow() == 1)
-        depth = 4;
+    int depth = kDepthNormal;
+    if (IsPowerHitter() == 1)
+        depth = kDepthPlayDeep;
+    if (depth == kDepthNormal && IsLightHitter() == 1)
+        depth = kDepthPlayShallow;
     return depth;
 }
 
@@ -642,15 +642,15 @@ int cDefStrategyMgr::ShouldGuardLines() {
     return guard;
 }
 
-// Compare the live batter's adjustment with the high threshold for outfield depth.
-int cDefStrategyMgr::IsBatterAdjustmentHigh() {
+// A batter with enough power to send the outfield back.
+int cDefStrategyMgr::IsPowerHitter() {
     cPlayer* batter = GetOpposingBatter(2);
     return batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708,
                                             1) >= 0.9f;
 }
 
-// Compare the live batter's adjustment with the low threshold for outfield depth.
-int cDefStrategyMgr::IsBatterAdjustmentLow() {
+// A batter with so little power that the outfield can come in.
+int cDefStrategyMgr::IsLightHitter() {
     cPlayer* batter = GetOpposingBatter(2);
     return batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708,
                                             1) <= 0.35f;

@@ -63,7 +63,7 @@ public:
     void ApplyPendingPitcherChanges();
     void ReplaceNonPitcher();
 
-    // Whether the side has nobody ready to come in.
+    // Whether the side does not have two pitchers warm in its bullpen.
     int IsBullpenCold(int side);
     // The reasons here and below are eReplacementReason's.
     void WarmUpPlayer(cPlayer* pitcher, int reason);

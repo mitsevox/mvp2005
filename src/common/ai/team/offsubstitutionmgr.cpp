@@ -230,7 +230,7 @@ bool cOffSubstitutionMgr::ShouldPinchHitForPitcher(cPlayer* pitcher) {
 // Checks whether to replace the pitcher when his lineup spot comes up.
 void cOffSubstitutionMgr::CheckPitcherReplacementAtBat(cPlayer* player) {
     if (ShouldPinchHitForPitcher(player)) {
-        bool selection = GetAdjustedInningsRemaining(player->mInt708, 0) > 3;
+        int selection = GetAdjustedInningsRemaining(player->mInt708, 0) > 3;
         TryOffensiveReplacement(player, kFieldingOptional, selection);
     }
 }
@@ -327,8 +327,9 @@ cPlayer* cOffSubstitutionMgr::ChoosePinchHitter(cPlayer* batter, int need, int s
     return candidates.Choose(selection);
 }
 
-// Looks for fresh legs in the last two innings. The runner has to stand for the tying run or the
-// one that decides the game, and be slow.
+// Looks for fresh legs in the last two innings. The runner has to be slow, and stand for the tying
+// run or the one that puts the side ahead. The runners in front of him count as if they had scored.
+// The sum has no sign, so a side that is still behind with him in never gets its pinch runner.
 void cOffSubstitutionMgr::ConsiderPinchRunners() {
     if (GetScheduledInningsRemaining() <= 1) {
         int need = kFieldingPreferred;
@@ -410,18 +411,18 @@ cPlayer* cOffSubstitutionMgr::ChoosePinchRunner(cPlayer* runner, int need, int s
 
 // Chooses the replacement reason using the player's role and late-game situation.
 int cOffSubstitutionMgr::GetOffensiveReplacementReason(cPlayer* player) {
-    int need = 4;
+    int reason = kReplacePinch;
     if (player->mInt460 == 0) {
-        need = 3;
+        reason = kReplaceTired;
         int margin = GetLead(player->mInt708);
         if (margin >= 1 && margin <= 2) {
             if (GetScheduledInningsRemaining() <= 0)
-                need = 0;
+                reason = kReplaceWithCloser;
             else if (GetScheduledInningsRemaining() <= 1)
-                need = 1;
+                reason = kReplaceWithSetupMan;
         }
     }
-    return need;
+    return reason;
 }
 
 // 0xFF is outside the batting order and guarantees the next position is new.

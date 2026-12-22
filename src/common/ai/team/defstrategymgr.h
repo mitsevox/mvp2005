@@ -127,8 +127,8 @@ private:
     void SetDefaultAlignments(int allTeams);
     int GetMiddleCoverageFielder();
     int CalculateOutfieldDepth();
-    int IsBatterAdjustmentHigh();
-    int IsBatterAdjustmentLow();
+    int IsPowerHitter();
+    int IsLightHitter();
     int ShouldUseExtremeShift();
     int ShouldUseSprayAlignment();
     int ShouldUsePullHitterAlignment();

@@ -73,7 +73,8 @@ void cOffStrategyMgr::ResetPitchStrategy()
 void cOffStrategyMgr::Unk801AE75C() {}
 
 // Picks the play for the coming pitch and tells the pitch log. With runners on, the plays that move
-// them come first, in a fixed order. When somebody holds a controller the choice is theirs.
+// them come first, in a fixed order. When somebody holds a controller the choice is theirs. The
+// double steal at the end only comes up when the debug menu forces a steal of third.
 void cOffStrategyMgr::UpdateStrategy() {
     if (mScene->GetControllerSlot(3) != -1) {
         mStrategy = kStrategyUndecided;
@@ -155,8 +156,8 @@ int cOffStrategyMgr::ConsiderSituationalHitting() {
     return strategy;
 }
 
-// Whether a fast batter who bunts well and does not hit for average should bunt for a hit. Only
-// with nobody on, early in the count and before the last innings.
+// Whether a fast batter who bunts well and has little power should bunt for a hit. Only with nobody
+// on, early in the count and before the last innings.
 int cOffStrategyMgr::ConsiderBuntForHit(cPlayer* batter) {
     int strategy = kStrategyUndecided;
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
@@ -164,12 +165,12 @@ int cOffStrategyMgr::ConsiderBuntForHit(cPlayer* batter) {
         return kStrategyUndecided;
     int hand = pitcher->IsRightHanded();
     float bunting = batter->GetNormalized(PLAYERATTRIB_BUNTING);
-    float hitting = batter->GetBatterNormalized(1, hand);
+    float power = batter->GetBatterNormalized(LRATTRIB_POWER, hand);
     int innings = GetScheduledInningsRemaining();
     float speed = batter->GetNormalized(PLAYERATTRIB_SPEED);
     int strikes = mScene->GetRoster()->GetStrikes();
     int balls = mScene->GetRoster()->GetBalls();
-    if (speed < 0.9f || bunting < 0.8f || hitting > 0.65f || innings <= 2 || strikes > 0 ||
+    if (speed < 0.9f || bunting < 0.8f || power > 0.65f || innings <= 2 || strikes > 0 ||
         balls > 1 || CountRunnersOnBase(mScene->GetRoster()->mState.GetFieldingSide()) > 0)
         return kStrategyUndecided;
     Unk801AE75C();
@@ -184,8 +185,8 @@ int cOffStrategyMgr::ConsiderBuntForHit(cPlayer* batter) {
 }
 
 // Whether the batter gives himself up to move the runners. When a bunt is only one of the
-// possibilities, the worse he hits and the better he bunts, the more likely it is. So it is with a
-// man on second and nobody out, and late in the game.
+// possibilities, the less power he has and the better he bunts, the more likely it is. Two men on
+// with nobody out make it more likely too, and so do the last innings.
 int cOffStrategyMgr::ConsiderSacrifice(cPlayer* batter) {
     int strategy = kStrategyUndecided;
     int outlook = GetBuntOutlook(batter, 0);
@@ -195,16 +196,16 @@ int cOffStrategyMgr::ConsiderSacrifice(cPlayer* batter) {
         } else {
             int chance = 0;
             int hand = mScene->GetPlayer(kSlotPitcher)->IsRightHanded();
-            float hitting = batter->GetBatterNormalized(1, hand);
+            float power = batter->GetBatterNormalized(LRATTRIB_POWER, hand);
             float bunting = batter->GetNormalized(PLAYERATTRIB_BUNTING);
             bool first = mScene->GetPlayer(kSlotRunnerFirst) != 0;
             bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
             int outs = mScene->GetRoster()->GetOuts();
             int strikes = mScene->GetRoster()->GetStrikes();
-            AddInRange(&chance, 0.0f, 0.499f, hitting, 50);
-            AddInRange(&chance, 0.5f, 0.599f, hitting, 20);
-            AddInRange(&chance, 0.6f, 0.699f, hitting, -10);
-            AddInRange(&chance, 0.7f, 0.799f, hitting, -20);
+            AddInRange(&chance, 0.0f, 0.499f, power, 50);
+            AddInRange(&chance, 0.5f, 0.599f, power, 20);
+            AddInRange(&chance, 0.6f, 0.699f, power, -10);
+            AddInRange(&chance, 0.7f, 0.799f, power, -20);
             AddInRange(&chance, 0.0f, 0.349f, bunting, -100);
             AddInRange(&chance, 0.35f, 0.499f, bunting, -40);
             AddInRange(&chance, 0.5f, 0.599f, bunting, -20);
@@ -238,7 +239,8 @@ int cOffStrategyMgr::ConsiderSacrifice(cPlayer* batter) {
 }
 
 // Whether the batter swings while the runner on first goes, which makes a hit and run of the
-// steal. More likely for a slow runner and a good hitter.
+// steal. More likely for a slow runner and a good contact hitter. The game never gets here:
+// UpdateStrategy only asks after ConsiderHitAndRun has picked a steal, and it never picks one.
 int cOffStrategyMgr::ConsiderSwingOnSteal() {
     int strategy = kStrategyStealSecond;
     cPlayer** players = mScene->mPlayers;
@@ -254,10 +256,10 @@ int cOffStrategyMgr::ConsiderSwingOnSteal() {
     const float low = -0.25f;
     const float high = 0.25f;
     int hand = pitcher->IsRightHanded();
-    float hitting = batter->GetBatterNormalized(0, hand);
+    float contact = batter->GetBatterNormalized(LRATTRIB_CONTACT, hand);
     float speed = runner->GetNormalized(PLAYERATTRIB_SPEED);
     float chance = InterpolateSceneValue(slowRunner, speed, fastRunner);
-    float scale = InterpolateSceneValue(poorHitter, hitting, goodHitter);
+    float scale = InterpolateSceneValue(poorHitter, contact, goodHitter);
     float extra = batter->BlendTuningValues(low, high, 64);
     float total = chance * scale + extra;
 #line 501
@@ -270,7 +272,8 @@ int cOffStrategyMgr::ConsiderSwingOnSteal() {
 // Whether a runner goes. The tuning record adds up points for his speed and nerve, the pitcher's
 // pickoff move and the catcher's arm. A steal of third is a fast runner's play in the first six
 // innings, at a quarter of the chance, or an eighth with the heart of the order up. With three
-// balls and fewer than two out, a runner alone on first goes by the hitter's count instead.
+// balls and fewer than two out, a runner alone on first goes by the hitter's count instead. The
+// record has points for the score as well, but the difference it is given is always 0.
 int cOffStrategyMgr::ConsiderSteal() {
     int strategy = kStrategyUndecided;
     cPlayer* batter = mScene->GetCurrentBatter();
@@ -325,8 +328,8 @@ int cOffStrategyMgr::ConsiderSteal() {
     if (total == mStealTunables->SpeedLowMod)
         return kStrategyUndecided;
     int hand = pitcher->IsRightHanded();
-    float hitting = batter->GetBatterNormalized(1, hand);
-    if (twoOuts && hitting > 0.75f)
+    float power = batter->GetBatterNormalized(LRATTRIB_POWER, hand);
+    if (twoOuts && power > 0.75f)
         situationMod = mStealTunables->m2Outs_R1st;
     if (backend->mGame.mState->GetStrikes() == 2)
         situationMod -= 2;
@@ -424,7 +427,7 @@ int cOffStrategyMgr::GetThreeBallStealChance() {
     float contact = 1.0f;
     // The rating is thrown away, so every batter counts as one of the best.
     if (batter && pitcher)
-        batter->GetBatterNormalized(0, pitcher->IsRightHanded());
+        batter->GetBatterNormalized(LRATTRIB_CONTACT, pitcher->IsRightHanded());
     const float fairLow = 0.7f;
     const float fairHigh = 0.79f;
     const float goodLow = 0.79f;
@@ -544,8 +547,8 @@ int cOffStrategyMgr::ConsiderHitAndRun() {
         return kStrategyUndecided;
     cHitNRunTunables* tunables = mHitNRunTunables;
     int hand = mScene->GetLineupPlayer(4, 0)->IsRightHanded();
-    float contact = batter->GetBatterNormalized(0, hand);
-    float power = batter->GetBatterNormalized(1, hand);
+    float contact = batter->GetBatterNormalized(LRATTRIB_CONTACT, hand);
+    float power = batter->GetBatterNormalized(LRATTRIB_POWER, hand);
     float batterSpeed = batter->GetNormalized(PLAYERATTRIB_SPEED);
     float runnerSpeed = first->GetNormalized(PLAYERATTRIB_SPEED);
     float stealing = first->GetNormalized(PLAYERATTRIB_BASERUNNING);

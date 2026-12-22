@@ -322,16 +322,6 @@ int cDefSubstitutionMgr::WarmUpReliever(cPlayer* pitcher, int reason) {
         manager->StartWarmingUp(reliever);
         started = 1;
     }
-    if (started && !mScene->GetPlayer(kSlotPitcher)->mFlag44_1 && mPitchEventCount > 1) {
-        // Never set, so nobody walks to the mound to buy the new arm time.
-        bool canVisit = false;
-        if (canVisit && reason == kReplaceTired &&
-#line 673 "C:/mvp2004/source/common/ai/team/defsubstitutionmgr.cpp"
-            (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.4f ||
-             (GetScheduledInningsRemaining() > 5 && GetOuts() <= 1)) &&
-            pitcher->mInt708 == mScene->GetRoster()->mState.GetFieldingSide())
-            manager->VisitMound(0);
-    }
     return started;
 }
 
@@ -386,8 +376,7 @@ void cDefSubstitutionMgr::PrepareBullpen(int side, int reason, int urgency) {
     cPlayer* pitcher = mScene->GetLineupPlayer(side, 0);
     int lead = GetLead(side);
     if (IsCloser(pitcher)) {
-        int danger = CountRunnersOnBase(side);
-        danger += GetSideInningRuns(side, true);
+        int danger = CountRunnersOnBase(side) + GetSideInningRuns(side, true);
         if (danger <= lead)
             return;
         if (lead <= 0)
@@ -395,8 +384,7 @@ void cDefSubstitutionMgr::PrepareBullpen(int side, int reason, int urgency) {
     }
     int opponent = GetOpponent(side);
     if (IsCloser(mScene->GetLineupPlayer(opponent, 0))) {
-        int danger = CountRunnersOnBase(opponent);
-        danger += GetSideInningRuns(side, false);
+        int danger = CountRunnersOnBase(opponent) + GetSideInningRuns(side, false);
         if (danger <= 1 && lead < 0 &&
             mScene->GetRoster()->mState.GetFieldingSide() == opponent)
             return;
@@ -416,10 +404,10 @@ void cDefSubstitutionMgr::PrepareBullpen(int side, int reason, int urgency) {
             PITCHING_BATTERS_FACED, pitcher->mByte70C, 2, STATS_THIS_GAME);
         if (!IsBelowLimit(innings, 0) || battersFaced > 2) {
             cPlayer* batter = 0;
-            int unused;
-            if (FindMatchup(pitcher, &batter, &unused) &&
+            int spot;
+            if (FindMatchup(pitcher, &batter, &spot) &&
                 (reason == kReplaceForMatchup || reason == kReplaceAny) &&
-                WarmUpForMatchup(pitcher, kReplaceForMatchup, batter, unused))
+                WarmUpForMatchup(pitcher, kReplaceForMatchup, batter, spot))
                 reason = kReplaceForMatchup;
         }
     }
@@ -530,9 +518,9 @@ void cDefSubstitutionMgr::MakeDefensiveReplacements() {
 // The worst glove behind the pitcher, or 0 when all the positions left to check are in good hands.
 cPlayer* cDefSubstitutionMgr::FindWeakestFielder(int side, cCheckedPosition* checked) {
     float lowest = 0.65f;
-    cPositionIterator position(mScene, POSITIONS_BEHIND_PITCHER);
     cPlayer* weakest = 0;
-    for (; position.GetPosition() != cPositionIterator::END; ++position) {
+    for (cPositionIterator position(mScene, POSITIONS_BEHIND_PITCHER);
+         position.GetPosition() != cPositionIterator::END; ++position) {
         if (!checked[position.GetPosition()].mIsChecked) {
             cPlayer* fielder = mScene->GetLineupPlayer(side, position.GetPosition());
             cReplacementRating rating =
@@ -546,8 +534,8 @@ cPlayer* cDefSubstitutionMgr::FindWeakestFielder(int side, cCheckedPosition* che
     return weakest;
 }
 
-// Gives the regulars the rest of the game off once ten runs separate the clubs. A sold-out park
-// gets to see them to the end in a franchise.
+// Gives the regulars the rest of the game off once ten runs separate the clubs. In a franchise it
+// also asks that the park is no more than full, which it always is.
 void cDefSubstitutionMgr::RestRegulars() {
     if (IsBelowLimit(GetScheduledInningsRemaining(), 4)) {
         int side = mScene->GetRoster()->mState.GetFieldingSide();
@@ -574,9 +562,9 @@ void cDefSubstitutionMgr::RestRegulars() {
 // The best all-round player among the positions left to check, or 0 when nobody stands out.
 cPlayer* cDefSubstitutionMgr::FindRegularToRest(int side, cCheckedPosition* checked, int reason) {
     float highest = 0.75f;
-    cPositionIterator position(mScene, POSITIONS_BEHIND_PITCHER);
     cPlayer* regular = 0;
-    for (; position.GetPosition() != cPositionIterator::END; ++position) {
+    for (cPositionIterator position(mScene, POSITIONS_BEHIND_PITCHER);
+         position.GetPosition() != cPositionIterator::END; ++position) {
         if (!checked[position.GetPosition()].mIsChecked) {
             cPlayer* fielder = mScene->GetLineupPlayer(side, position.GetPosition());
             float rating = RateAllRound(fielder, position.GetPosition(), reason);
@@ -607,8 +595,8 @@ int cDefSubstitutionMgr::IsBullpenCold(int side) {
     cPlayer* first;
     cPlayer* second;
     bool isFirstCold = true;
-    mManager->GetBullpenPitchers(side, &first, &second);
     bool isSecondCold = true;
+    mManager->GetBullpenPitchers(side, &first, &second);
     if (first && first->GetWarmth() > 0.6f)
         isFirstCold = false;
     if (second && second->GetWarmth() > 0.6f)
@@ -635,7 +623,8 @@ int cDefSubstitutionMgr::ShouldBringInCloser(cPlayer* pitcher, int innings) {
     return shouldBringIn;
 }
 
-// Whether the closer should start throwing. The home club can wait for its own half of the eighth.
+// Whether the closer should start throwing. The home club's can start while it bats in the eighth,
+// so as to be ready for the ninth.
 int cDefSubstitutionMgr::ShouldWarmUpCloser(cPlayer* pitcher) {
     int shouldWarmUp = CanUseCloser(pitcher, 1);
     if (shouldWarmUp) {
@@ -805,8 +794,9 @@ int cDefSubstitutionMgr::FindMatchup(cPlayer* pitcher, cPlayer**, int* spot) {
     if (pitcher && GetPitcherReferenceCount(pitcher->mInt708) <= 3) {
         *spot = -1;
         int innings = pitcher->Get(PLAYERATTRIB_STARPOWER) > 1 ? 3 : 4;
-        if (IsMatchupSituation(pitcher, innings, 0, 2))
-            HasToughBatterComingUp(pitcher, 1);
+        if (IsMatchupSituation(pitcher, innings, 0, 2)) {
+            int isTough = HasToughBatterComingUp(pitcher, 1);
+        }
     }
     return 0;
 }
@@ -898,6 +888,7 @@ int cDefSubstitutionMgr::GetBullpenReference(cPlayer* pitcher) {
 void cDefSubstitutionMgr::OnWarmUp(int) {}
 
 // Makes room in the bullpen for the pitcher by sitting down the worse of the two who are throwing.
+// The trace names the second of them, whichever has to go.
 void cDefSubstitutionMgr::WarmUpPlayer(cPlayer* pitcher, int reason) {
     cPlayer* current = mScene->GetLineupPlayer(pitcher->mInt708, 0);
     cPlayer* first;
