@@ -1580,8 +1580,8 @@ void cUmpireDecision::CallFoul(cBallActor* ball, int caught) {
 }
 
 // Counts the runs of the runners who have reached home. None counts while a runner is still forced
-// to move or a hit ball is in the air. If those outs would end the inning, a runner who is home
-// leaves the play.
+// to move or a hit ball is in the air. If those outs would end the inning and no hit ball is in
+// the air, a runner who is home leaves the play.
 void cUmpireDecision::SettleRuns() {
     int outs = mScene->mBackend->mGame.mState->GetOuts();
     if (mPlayEndCode == PLAY_END_HIT_BATTER ||
