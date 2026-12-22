@@ -55,6 +55,15 @@ struct RenderIndexList {
 
 // In progress: owns model slots, their index lists and a model texture archive.
 struct RenderModelCollection {
+    RenderModelCollection() : mSlots(0), mSlotCount(0), mModel(0), mTexture(0)
+    {
+        for (int i = 0; i < 16; ++i) {
+            mIndexLists[i].mIndices = 0;
+            mIndexLists[i].mCount = 0;
+            mIndexLists[i].mCapacity = 0;
+        }
+    }
+
     RenderIndexList mIndexLists[16];
     int mComponentFlags[16];
     RenderModelSlot* mSlots;
@@ -70,10 +79,25 @@ public:
     RenderModelCollection* mCollection;
 };
 
-// In progress: the prefix used to replace the binding's owned texture archive.
+// The ballpark's flags: one model with an instance for each. In progress: the release routine at
+// 0x80308E5C establishes the members.
 struct RenderModelBinding {
-    unsigned char mPad00[4]; // An additional word reset by the native release routine.
+    RenderModelBinding()
+        : mTexture(0), mUnk08(0), mCount(0), mMatrices(0), mStates(0), mColours(0), mUVOffsets(0), mUnk20(0),
+          mInstance(0)
+    {
+    }
+
+    EAGL::Model* mModel;
     EAGL::TAR* mTexture;
+    float* mUnk08;
+    int mCount;
+    MATRIX4* mMatrices;
+    RenderInstanceState* mStates;
+    RenderInstanceVector* mColours;
+    RenderInstanceVector* mUVOffsets;
+    float* mUnk20;
+    EAGL::ModelInstance* mInstance;
 };
 
 // In progress: the visibility word follows an unrecovered halfword.

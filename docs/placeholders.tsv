@@ -17,13 +17,19 @@ class	TaskUnk8	src/realmemcard/gc_interface.h
 class	Unk4	src/common/ai/pitcher/pitcheraiprivate.h
 class	Unk80048A10	src/unk/audio.h
 class	Unk800ABDC4	src/unk/minigamesounds.cpp
+class	Unk8019B9CC	src/common/ai/scenes/scene.h
 class	Unk8019D014	src/common/ai/scenes/sceneprivate.h
+class	Unk802BE478	src/common/assetmanager/assetmanager.h
 class	Unk802FF6B4	src/unk/scenerender.h
 class	Unk80308C74	src/unk/native_render_api.h
+class	Unk8030B000	src/unk/scenerender.h
 class	Unk803193CC	src/gc/exception/main.cpp
 class	Unk8031A7CC	src/unk/scenerender.h
+class	Unk8031AC48	src/common/assetmanager/assetmanager.h
 class	Unk8031B4EC	src/unk/scenerender.h
+class	Unk8031B880	src/common/assetmanager/assetmanager.h
 class	Unk8031C228	src/unk/minigamesounds.cpp
+class	Unk8031F0C4	src/common/ai/scenes/scene.h
 class	Unk80353BF8	src/common/database/season.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
@@ -62,6 +68,7 @@ class	cSceneUnk724	src/unk/scenerender.h
 class	cUnk8061FE10	src/common/ai/player/player.cpp
 class	cUnkPrices	src/common/database/owneritems.h
 declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
+declared	ClearUnk8061EA00List	src/common/assetmanager/assetmanager.h
 declared	Commentary::HasUnk74	src/unk/audio.h
 declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
@@ -97,7 +104,6 @@ declared	cAnimationProvider::Unk802CB768	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB778	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB790	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB7A8	src/gamelib/animlib/animationprovider.h
-declared	cAssetManager::GetUnk0AF4	src/common/assetmanager/assetmanager.h
 declared	cBackend::SetUnk90	src/common/database/ingamedata/backend.h
 declared	cBackend::SetUnk94	src/common/database/ingamedata/backend.h
 declared	cBackend::SetUnk98	src/common/database/ingamedata/backend.h
@@ -219,7 +225,6 @@ declared	cSharedRenderClient::ClientSlot5	src/unk/native_render_model.h
 declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
 declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
-declared	cStadiumAssets::GetUnkAEC	src/common/assetmanager/assetmanager.h
 declared	cStadiumScoreboard::ClientSlot5	src/common/ai/general/stadium.h
 declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
 declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
@@ -735,6 +740,8 @@ symbol	ChooserSlot12__13cRandomLoadedP7cChoiceP14cChooseContexti	0x802ACB2C
 symbol	ChooserSlot13__20cShortestPathChooserP7cChoiceP14cChooseContext	0x802ACB7C
 symbol	ChooserSlot12__20cShortestPathChooserP7cChoiceP14cChooseContexti	0x802ACB84
 symbol	Unk802ACDB4__Fv	0x802ACDB4
+symbol	ClientSlot5__14cCameraFlashes	0x802B23EC
+symbol	ClearUnk8061EA00__Fv	0x802B56C8
 symbol	LoadUnk802B8F6C__FPCc	0x802B8F6C
 symbol	ReleaseUnk802B8FC0__Fv	0x802B8FC0
 symbol	LoadUnk802B9098__FPCc	0x802B9098
