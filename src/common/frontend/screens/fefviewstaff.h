@@ -6,6 +6,8 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
+class cFEPopup;
 class cFEText;
 
 // The jobs of a franchise's staff.
@@ -63,20 +65,22 @@ public:
     void UpdateList();
     // Fills the card with the selected person.
     void ShowSelectedPerson();
-    // Offers the buttons that fit the franchise and the jobs that are filled.
     void UpdateNavBar();
     // Goes back to the screen the user came from.
     void GoBack();
     // Goes to the screen that the layout calls RESIGN, with the selected person.
     void GoToContract();
-    // Goes to the screen that the layout calls ORGINFO.
     void GoToOrganization();
+    bool Unk804C7F30();
+    void AskContinue();
+    static void Unk804C8544(int choice, cFEMenuScreen* owner);
+    static void OnSimulationDone(int unused1, int unused2);
 
 private:
     int mUnk134;
     cFEGridGroup* mCell;
-    int mUnk13C;
-    int mUnk140;
+    cFEPopup* mPopup;
+    cFENavBar* mNavBar;
     cFEText* mPayroll;
     cFEText* mBank;
     cFEGroup* mPitching;

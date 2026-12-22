@@ -5,6 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEPopup;
 class cFEGridGroup;
 class cFENavBar;
 class cFEShapeList;
@@ -37,6 +38,14 @@ public:
     void Unk804E8B40();
     static void OnPopupClosed(int choice, int popup);
     void SaveProfile();
+    void ShowInfo();
+    void Unk804E8780();
+    bool Unk804E8A30(const unsigned short*);
+    static void OnNameEntered(const unsigned short* text, int unused);
+    void SetProfileName(const unsigned short* name);
+    static void OnActivateAnswer(int choice, cFEMenuScreen* owner);
+    void Unk804E8E54(int value);
+    static void OnSaveAnswer(int choice, cFEMenuScreen* owner);
 
 private:
     int mProfile;
@@ -45,8 +54,8 @@ private:
     cFESpinGroup* mTeamSpin;
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
-    int mUnk14C;
-    int mUnk150;
+    cFEScreen* mKeyboard;
+    cFEPopup* mPopup;
     int mUnk154;
     cFETextList* mTeamList;
     cFEShapeList* mTeamShapes;

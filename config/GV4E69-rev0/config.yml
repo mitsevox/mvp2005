@@ -10,6 +10,20 @@ ldscript_template: config/GV4E69-rev0/ldscript.tpl
 mw_comment_version: 11
 
 add_relocations:
+# The front end's manager in the Leave functions of the end of game screen and the pause menu: the
+# low halves sit after a branch, so dtk leaves these high halves as plain numbers.
+- source: .text:0x800F1640
+  type: ha
+  target: _10cFEManager.sManager
+  addend: 0
+- source: .text:0x80105DB4
+  type: ha
+  target: _10cFEManager.sManager
+  addend: 0
+- source: .text:0x80105DC0
+  type: ha
+  target: _10cFEManager.sManager
+  addend: 0
 # A table of 3-byte entries at 0x8061EC28, indexed from 1: the compiler folds the -1 into the base
 # (lis/addi of 0x8061EC25). Without this dtk makes a symbol at the odd address and cannot split.
 - source: .text:0x802C6358

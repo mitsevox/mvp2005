@@ -1,6 +1,8 @@
 #include "common/frontend/screens/fejukebox.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fespingroup.h"
 #include "unk/audio.h"
 
 // The songs of the menus.
@@ -24,9 +26,29 @@ void cFEJukebox::Init() {
     mCell->SetHighlightsRow(true);
 }
 
+// Moves up; the song that is left stops turning.
+bool cFEJukebox::OnUp(int pad) {
+    mCell->GetCell(mCell->GetRow(), 2)
+        ->GetType(FEELEMENT_SPIN_GROUP, true)
+        ->AsSpinGroup()
+        ->SetPressed(false);
+    mCell->OnUp();
+    return true;
+}
+
 // Up was let go: the list of songs stops scrolling.
 bool cFEJukebox::OnUpReleased(int pad) {
     mCell->OnUpReleased();
+    return true;
+}
+
+// Moves down; the song that is left stops turning.
+bool cFEJukebox::OnDown(int pad) {
+    mCell->GetCell(mCell->GetRow(), 2)
+        ->GetType(FEELEMENT_SPIN_GROUP, true)
+        ->AsSpinGroup()
+        ->SetPressed(false);
+    mCell->OnDown();
     return true;
 }
 
@@ -45,6 +67,63 @@ void cFEJukebox::ToggleSelectedSong() {
     }
 }
 
+// Turns the selected song back.
+bool cFEJukebox::OnLeft(int pad) {
+    mCell->SetColumn(1);
+    mCell->GetCell(mCell->GetRow(), 2)
+        ->GetType(FEELEMENT_SPIN_GROUP, true)
+        ->AsSpinGroup()
+        ->OnPrevious(true);
+    return true;
+}
+
+// Stops turning the selected song back.
+bool cFEJukebox::OnLeftReleased(int pad) {
+    mCell->SetColumn(1);
+    mCell->GetCell(mCell->GetRow(), 2)
+        ->GetType(FEELEMENT_SPIN_GROUP, true)
+        ->AsSpinGroup()
+        ->OnPreviousReleased();
+    return true;
+}
+
+// Turns the selected song on.
+bool cFEJukebox::OnRight(int pad) {
+    mCell->SetColumn(1);
+    mCell->GetCell(mCell->GetRow(), 2)
+        ->GetType(FEELEMENT_SPIN_GROUP, true)
+        ->AsSpinGroup()
+        ->OnNext(true);
+    return true;
+}
+
+// Stops turning the selected song on.
+bool cFEJukebox::OnRightReleased(int pad) {
+    mCell->SetColumn(1);
+    mCell->GetCell(mCell->GetRow(), 2)
+        ->GetType(FEELEMENT_SPIN_GROUP, true)
+        ->AsSpinGroup()
+        ->OnNextReleased();
+    return true;
+}
+
+// Turns the nine songs on and off again as they were when the screen opened.
+void cFEJukebox::RestoreSongs() {
+    for (unsigned int song = 0; song < 9; song++)
+        SongPlayer::Get()->SetSongOn(song, IsSongOn(mSongsBefore, song));
+}
+
+// The answer to the question whether to leave without keeping the changes.
+void cFEJukebox::OnDiscardAnswer(int choice, cFEMenuScreen* owner) {
+    cFEJukebox* screen = (cFEJukebox*)owner;
+    if (choice == 1) {
+        screen->RestoreSongs();
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, screen);
+    }
+}
+
 // Always false.
 bool cFEJukebox::Unk804E2108(int choice, int screen) {
     return false;
@@ -58,7 +137,9 @@ bool cFEJukebox::IsSongOn(int songs, int song) {
 // Shows on or off in a song's row. The first entry of the choice is on.
 void cFEJukebox::ShowSong(int row) {
     cFEGroup* cell = mCell->GetCell(row, 2);
-    cell->GetType(FEELEMENT_SPIN_GROUP, true)->AsSpinGroup()->SetIndex(IsSongOn(mSongsOn, row) ? 0 : 1);
+    cell->GetType(FEELEMENT_SPIN_GROUP, true)
+        ->AsSpinGroup()
+        ->SetIndex(IsSongOn(mSongsOn, row) ? 0 : 1);
 }
 
 // Puts a song on the list of songs that are played, or takes it off, with a click.

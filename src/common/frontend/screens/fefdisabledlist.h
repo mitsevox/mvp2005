@@ -37,6 +37,7 @@ public:
     void ShowSelectedPlayer();
     // Offers the buttons that fit the selected row.
     void UpdateNavBar();
+    void DisableRow(int row, int textId);
 
 private:
     int mTeam;

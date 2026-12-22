@@ -27,10 +27,11 @@ public:
 
     void LockLeague(bool locked);
 
-    // Shows the team of the franchise on the given bar, when that is visible.
     void ShowTeam();
     // Tells the screens that another league was chosen.
     void OnLeagueChanged();
+    void HideTeam();
+    void Unk804A77AC(int team);
 
 private:
     cFETextList* mTeamName;

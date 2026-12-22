@@ -35,6 +35,7 @@ public:
 
     // Lists the teams of the group with their records.
     void UpdateStandings();
+    void Unk8051095C();
 
 private:
     cFESpinGroup* mTeamSpin;

@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefrosteroff.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fenavbar.h"
 
 // Has no state of its own.
 cFEFRosterOff::cFEFRosterOff(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -38,4 +39,11 @@ bool cFEFRosterOff::OnPointer(cFEElement* element, int row, int column, int valu
         return true;
     }
     return false;
+}
+
+// Runs the command of the selected row.
+bool cFEFRosterOff::OnAccept(int pad) {
+    SetUnk130(0);
+    OnNavBar(mCell->GetRow(), 0);
+    return true;
 }

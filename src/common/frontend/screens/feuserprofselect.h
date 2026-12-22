@@ -24,6 +24,8 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    int GetSelectedProfile();
+
 private:
     cFEGridGroup* mProfiles;
     cFEGroup* mInfo;

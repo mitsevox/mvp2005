@@ -30,7 +30,7 @@ public:
 private:
     cFEGroup* mUser;
     cFEGridGroup* mCell;
-    char mPad13C[0x4]; // Not read yet.
+    int mUnk13C;
 };
 
 #endif

@@ -1,5 +1,6 @@
 #include "common/frontend/screens/febackimage.h"
 
+#include "common/frontend/femanager.h"
 #include "common/frontend/fepictureloader.h"
 
 #include <string.h>
@@ -28,6 +29,17 @@ cFEBackImage::cFEBackImage(const char* name, bool visible, bool enabled, int x, 
 void cFEBackImage::SetPicture(const char* name) {
     strcpy(mPictureName, name);
     mHasNewPicture = true;
+}
+
+// While the picture is off its time stands still.
+void cFEBackImage::SetEnabled(bool enabled) {
+    cFEMenuScreen::SetEnabled(enabled);
+    if (!enabled) {
+        mUnk158 = cFEManager::sFrameCount;
+    } else if (mUnk158) {
+        mUnk154 += cFEManager::sFrameCount - mUnk158;
+        mUnk158 = 0;
+    }
 }
 
 // Stops the movie and the loading of pictures.

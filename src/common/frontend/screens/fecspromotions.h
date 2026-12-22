@@ -37,6 +37,7 @@ public:
 
     // Shows the picture and the text of the selected promotion.
     void ShowSelectedPromotion();
+    void Unk804C0EC0();
 
 private:
     int mUnk134;

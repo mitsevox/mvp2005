@@ -5,7 +5,9 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEFTopBar;
 class cFEGridGroup;
+class cFEPopup;
 class cFETextList;
 
 // The order in which the teams pick, or the picks made so far, one round at a time. A franchise
@@ -38,6 +40,7 @@ public:
     void HidePlayerInfo();
     // Fills the list of rounds and the picks of the chosen one.
     void UpdateRounds();
+    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
 
 private:
     cFEGridGroup* mPicks;
@@ -45,10 +48,11 @@ private:
     cFETextList* mRoundList;
     cFESpinGroup* mRoundSpin;
     cFEScreen* mPlayerInfoBar;
-    int mUnk148;
-    int mUnk14C;
+    cFEFTopBar* mTopBar;
+    cFEPopup* mPopup;
     int mUnk150;
-    char mPad154[0x8]; // Not read yet.
+    int mUnk154;
+    int mUnk158;
     int mUnk15C;
     int mShownRounds;
 };
