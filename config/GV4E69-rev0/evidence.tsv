@@ -41789,7 +41789,7 @@ name	0x800A188C	-	CreateData__7cSeason	inferred	-	-	T3 (E6). Makes the block's o
 function	0x800A188C	0x800A18C0	CreateData__7cSeason	target	exact	exact	Existing start, confirmed by the call at 0x800B6F20; the final return is at 0x800A18BC.
 name	0x800A18C0	-	DeleteData__7cSeason	inferred	-	-	T3 (E6). Deletes them (0x800A18D0). The front end calls it as it closes. Called at 0x800B66A0.
 function	0x800A18C0	0x800A18E4	DeleteData__7cSeason	target	exact	exact	Existing start, confirmed by the call at 0x800B66A0; the final return is at 0x800A18E0.
-name	0x800A18E4	-	DraftPlayer__7cSeasonUi	inferred	-	-	T3 (E6). Passes the player to the draft (0x800A1900) sets the season going when the result is 0, and returns the result. The draft screen calls it for the pick (0x80461244) and shows a text for each reason, 1, 2 or another.
+name	0x800A18E4	-	DraftPlayer__7cSeasonUi	inferred	-	-	T3 (E6). Passes the player to the draft (0x800A1900), sets the season going when the result is 0, and returns the result. The draft screen calls it for the pick (0x80461244) and shows a text for each reason, 1, 2 or another.
 function	0x800A18E4	0x800A1930	DraftPlayer__7cSeasonUi	target	exact	exact	Existing start, confirmed by the call at 0x80461244; the final return is at 0x800A192C.
 name	0x800A1930	-	SignPlayer__7cSeasonUifii	inferred	-	-	T3 (E6). Passes the draft and its four arguments on (0x800A194C), which signs a drafted player. Called at 0x8054955C.
 function	0x800A1930	0x800A1960	SignPlayer__7cSeasonUifii	target	exact	exact	Existing start, confirmed by the call at 0x8054955C; the final return is at 0x800A195C.
