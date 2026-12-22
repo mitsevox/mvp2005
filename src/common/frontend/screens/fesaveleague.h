@@ -14,7 +14,7 @@ class cFESaveLeague : public cFEMenuScreen {
 public:
     cFESaveLeague(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
                   int layer);
-    virtual ~cFESaveLeague() {}
+    virtual ~cFESaveLeague();
 
     virtual void OnEnter();
     virtual bool OnAccept(int pad);

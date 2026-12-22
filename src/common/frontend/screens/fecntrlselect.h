@@ -11,7 +11,6 @@ class cFECntrlSelect : public cFEControllerSelect {
 public:
     cFECntrlSelect(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer);
-    virtual ~cFECntrlSelect() {}
 
     virtual void ShowSide(int side, bool isOpen);
     virtual void LockSide(int side, int isLocked);

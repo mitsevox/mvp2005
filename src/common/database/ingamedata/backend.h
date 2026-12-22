@@ -100,6 +100,7 @@ public:
     cBackend(cGameConditions* conditions);
     virtual ~cBackend();
     virtual void OnEvent(int code, cGameEvent* payload, int value);
+    cGameSettings* GetSettings() const { return mSettings; }
 
     void Reset();
     void Restart();

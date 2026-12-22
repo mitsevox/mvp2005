@@ -14,7 +14,6 @@ class cFEIGRosterOpt : public cFEMenuScreen {
 public:
     cFEIGRosterOpt(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer);
-    virtual ~cFEIGRosterOpt() {}
 
     virtual void OnEnter();
     virtual void OnExit();

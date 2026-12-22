@@ -15,8 +15,6 @@ extern "C" int fn_802D7EE4(int slot);
 // An empty text.
 extern unsigned short lbl_8061AC58[];
 
-void MeasureText(const unsigned short* text, FONT* font, float* left, float* width);
-
 // A field that a player types in has room for 399 letters. Other texts get it as needed.
 cFEText::cFEText(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                  int height, int offsetX, int offsetY, int font, int textId, int alignment,

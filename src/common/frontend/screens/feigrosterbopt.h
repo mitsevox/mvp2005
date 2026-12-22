@@ -14,7 +14,6 @@ class cFEIGRosterBOpt : public cFEMenuScreen {
 public:
     cFEIGRosterBOpt(const char* name, bool visible, bool enabled, int x, int y, int width,
                     int height, int layer);
-    virtual ~cFEIGRosterBOpt() {}
 
     virtual void OnEnter();
     virtual void OnExit();

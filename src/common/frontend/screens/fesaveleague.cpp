@@ -107,6 +107,9 @@ void cFESaveLeague::OnEnter() {
     mPopup->Unk2A0(0);
 }
 
+// Nothing of its own to give back.
+cFESaveLeague::~cFESaveLeague() {}
+
 // Picks the line that is selected.
 bool cFESaveLeague::OnAccept(int pad) {
     Pick();

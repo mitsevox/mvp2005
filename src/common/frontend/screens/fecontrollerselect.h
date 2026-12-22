@@ -13,7 +13,6 @@ class cFEControllerSelect : public cFEMenuScreen {
 public:
     cFEControllerSelect(const char* name, bool visible, bool enabled, int x, int y, int width,
                         int height, int layer);
-    virtual ~cFEControllerSelect() {}
 
     virtual void SetSideOpen(int side, bool isOpen);
     // The same, and shows or hides what the screen has for the side.

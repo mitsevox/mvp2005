@@ -14,7 +14,6 @@ class cFETSCelebrate : public cFEMenuScreen {
 public:
     cFETSCelebrate(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer);
-    virtual ~cFETSCelebrate() {}
 
     virtual void Init();
     virtual void Update();

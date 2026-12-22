@@ -19,7 +19,6 @@ class cFEPSTeamSelect : public cFEMenuScreen {
 public:
     cFEPSTeamSelect(const char* name, bool visible, bool enabled, int x, int y, int width,
                     int height, int layer);
-    virtual ~cFEPSTeamSelect() {}
 
     virtual void OnEnter();
     virtual void OnExit();

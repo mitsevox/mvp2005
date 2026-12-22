@@ -57,6 +57,10 @@ public:
     void NextCamera();
     // The last moment the replay shows, in seconds.
     float GetEndTime();
+    // Begins or ends the replay.
+    void SetActive(int active);
+    // The camera it is seen from; 0 is the free one.
+    int GetCamera() const { return mCamera; }
     // A replay is being shown.
     int IsActive() const { return mActive; }
     // It shows the last pitch only.
@@ -71,7 +75,6 @@ public:
 private:
     // When the last pitch left the pitcher's hand, or -1 when none has.
     float GetPitchTime();
-    void SetActive(int active);
     void Leave();
     void UpdateSpeed(int controller);
     void UpdateCameraControls(int controller);

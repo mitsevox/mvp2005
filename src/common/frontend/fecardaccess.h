@@ -14,16 +14,38 @@ public:
     cFECardAccess(bool archiveLoaded); // 0x80134E38
     virtual ~cFECardAccess();          // 0x80134EC8
 
-private:
+protected:
+    // What is done with the file.
+    enum {
+        ACTION_LOAD,
+        ACTION_SAVE,
+        ACTION_DELETE,
+        ACTION_NONE = 6
+    };
+
+    // The parts of the database a file can hold.
+    enum {
+        SECTION_OPTIONS = 0x10,
+        SECTIONS_SETTINGS = 0x11,
+        SECTION_PROFILE = 0x200000,
+        SECTIONS_SEASON = 0x3000000
+    };
+
+    void WriteData();
+    void ReadData();
+    void Prepare();
+    void Release(bool forNewData);
+
     cRecordCallbackDriver* mDriver;
-    char mPad04[0x24]; // Not read by the code matched so far.
-    int mSections;     // 0x28 which parts of the database are carried over
+    int mAction;
+    unsigned short mFileName[16];
+    int mSections; // 0x28 which parts of the database are carried over
     int mUnk2C;
-    char* mBanner;     // 0x30
-    int mBannerSize;
-    char* mIcon;       // 0x38
+    char* mIcon; // 0x30
     int mIconSize;
-    char* mData;       // 0x40 what is written or was read
+    char* mBanner; // 0x38
+    int mBannerSize;
+    char* mData; // 0x40 what is written or was read
     unsigned int mDataSize;
 };
 
