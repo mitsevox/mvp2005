@@ -22,6 +22,7 @@ public:
     // Collects the news of one topic for the line.
     void SetTopic(int topic);
     void SetStopped(int stopped) { mStopped = stopped; }
+    int IsStopped() const { return mStopped; }
 
 private:
     int mTopic;

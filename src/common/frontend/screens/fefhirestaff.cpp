@@ -10,11 +10,9 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
 #include "unk/audio.h"
-
-// Undoes the choice of a mode when the screens of a new season are left.
-extern "C" void fn_800E4B70(void);
 
 // Stops loading pictures.
 void cFEFHireStaff::OnExit() {
@@ -163,7 +161,7 @@ void cFEFHireStaff::OnAutoFinishAnswer(int choice, cFEMenuScreen* owner) {
 // The answer to the question whether to leave although positions are open.
 void cFEFHireStaff::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
     if (choice) {
-        fn_800E4B70();
+        StartSeasonDrafts();
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, owner);

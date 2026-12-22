@@ -7,8 +7,6 @@
 #include "common/frontend/feutil.h"
 #include "realcore/realstd/ustr.h"
 
-int CountEmails(int folder);
-
 // The titles are lit only while the screen has the controller, and so are the messages when there
 // are any.
 void cFEFEmail::SetEnabled(bool enabled) {

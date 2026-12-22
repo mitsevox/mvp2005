@@ -23,9 +23,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// The letters of a position, such as "SS".
-extern "C" const char* fn_800E5E4C(int position);
-
 static int FindPitcherWith(int stat, cInGameTeam* team, int* playerID);
 static int CountPlayersLeft(cTPScene* scene, int side, int pitchers);
 
@@ -119,7 +116,7 @@ void ShowPlayerName(cPlayer* player, cFEGroup* group, const char* name, bool sho
 // The position the player has in the lineup.
 void ShowPosition(cPlayer* player, cInGameTeam* team, cFEGroup* group, const char* name) {
     int position = team->FindPositionByPlayer(player->mInt704);
-    group->Get(name, true)->AsText()->SetText(fn_800E5E4C(position));
+    group->Get(name, true)->AsText()->SetText(GetLineupPositionName(position));
 }
 
 // The number on the player's back.

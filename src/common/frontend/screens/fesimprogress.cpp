@@ -172,10 +172,9 @@ void cFESimProgress::ShowPlayoffResults() {
     int singleA = GetPlayoffStatusText(GetPlayoffStatus(team, kTeamLevelA));
     USTR_sprintf(text, locale->GetText(14576), locale->GetText(major), locale->GetText(tripleA),
                  locale->GetText(doubleA), locale->GetText(singleA));
-    cFEPopup* popup = mPopup;
-    popup->Set(this, OnResultsClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0, 1,
-               0);
-    mPopup->Open();
+    GetPopup()->Set(this, OnResultsClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0,
+                    1, 0);
+    GetPopup()->Open();
 }
 
 // Plays on once the popup with the results of the playoffs is closed.

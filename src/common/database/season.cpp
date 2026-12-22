@@ -43,13 +43,6 @@ enum {
     OPPONENT_OTHER_LEAGUE
 };
 
-// What keeps a club from playing.
-enum {
-    ROSTER_TOO_FEW_HITTERS = 3,
-    ROSTER_TOO_SMALL = 5,
-    ROSTER_OVER_BUDGET = 7
-};
-
 // The days out of a player who does not come back.
 enum {
     INJURY_FOR_GOOD = 255
@@ -780,7 +773,7 @@ void cSeason::StartSpringTraining(int)
                 unsigned int organization = database->GetPayloadRowKey(row);
                 unsigned int team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
                 database->WritePayloadValueByKey(ORG_TIERATSTART, organization,
-                                                 database->ReadLookupIntByKey(0x36, team));
+                                                 database->ReadLookupIntByKey(TEAM_PAYROLL_TIER, team));
             }
         }
     }

@@ -303,6 +303,12 @@ enum eTeamAttrib {
     TEAM_VS_AL,
     TEAM_VS_NL
 };
+// Two more columns that the game works out (cTeamRanking): which sixth of the league a team is in by
+// what it pays and by how strong it is, 0 for the best.
+enum {
+    TEAM_PAYROLL_TIER = 0x36,
+    TEAM_STRENGTH_TIER = 0x37
+};
 
 // The columns of an organization's row (0x8062294C): its teams, its staff, whether it is one of the
 // league's franchises, its money and the goals of its owner. The four penalties are what it still pays
