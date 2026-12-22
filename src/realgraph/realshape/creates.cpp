@@ -46,7 +46,6 @@ int SHAPE_imagesize(int width, int height, int depth, int mipmaps) {
     return size;
 }
 
-
 // Indexed pixels use a palette of 16 or 256 colors.
 int SHAPE_clutentries(int depth) {
     switch (depth) {
@@ -90,13 +89,13 @@ extern "C" void SHAPE_createat(SHAPE* shape, int width, int height, int bpp, int
     if (!bpp) {
         bpp = 32;
     }
-    SHAPE* last = shape;
     int type = SHAPE_type(bpp);
     MEM_fill(shape, 0, sizeof(SHAPE));
     shape->type = type;
     shape->width = width;
     shape->height = height;
     shape->mipmaps = mipmaps;
+    SHAPE* last = shape;
     SHAPE* next = (SHAPE*)((char*)(shape + 1) + SHAPE_imagesize(width, height, bpp, mipmaps));
 
     if (bpp <= 8 && clutbpp) {
@@ -114,21 +113,18 @@ extern "C" void SHAPE_createat(SHAPE* shape, int width, int height, int bpp, int
         next->height = 1;
         next->width = colors;
 
-        int bits;
         if (clutbpp > 31) {
             unsigned char* data = (unsigned char*)INLINESHAPE_data(next);
-            bits = colors * clutBits;
             for (int i = 0; i < colors; ++i) {
-                data[i * 4] = 255;
                 data[i * 4 + 1] = data[i * 4 + 2] = data[i * 4 + 3] = i;
+                data[i * 4] = 255;
             }
         } else {
             void* data = INLINESHAPE_data(next);
-            bits = colors * clutBits;
-            MEM_fill(data, ~0U, bits / 8);
+            MEM_fill(data, ~0U, (colors * clutBits) / 8);
         }
         last = next;
-        next = (SHAPE*)((char*)(next + 1) + bits / 8);
+        next = (SHAPE*)((char*)(next + 1) + (colors * clutBits) / 8);
     }
 
     if (commentSize) {
@@ -143,8 +139,8 @@ extern "C" void SHAPE_createat(SHAPE* shape, int width, int height, int bpp, int
     if (metalSize) {
         last->next = (char*)next - (char*)last;
         MEM_fill(next, 0, metalSize + sizeof(SHAPE));
-        next->height = 16;
         next->type = SHP_METAL;
+        next->height = 16;
     }
 }
 
