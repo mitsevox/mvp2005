@@ -68,14 +68,15 @@ void ShowLineScore(cBackend* game, int over, cFEGridGroup* grid, int userAtBat, 
         int hits = 0;
         cInGameTeam* team = lines[i].mTeam;
         for (unsigned char player = 0; player < team->mRosterCount; player++)
-            hits += (int)team->GetBattingSplitAverage(BATTING_HITS, player, 2, 0);
+            hits += (int)team->GetBattingSplitAverage(BATTING_HITS, player, ALL_STAT_SPLITS,
+                                                      STATS_THIS_GAME);
         sprintf(text, "%d", hits);
         grid->GetCell(lines[i].mRow, 11)->GetType(FEELEMENT_TEXT, true)->AsText()->SetText(text);
 
         int errors = 0;
         team = lines[i].mTeam;
         for (unsigned char player = 0; player < team->mRosterCount; player++)
-            errors += team->GetFieldingStat(FIELDING_ERRORS, player, 0);
+            errors += team->GetFieldingStat(FIELDING_ERRORS, player, STATS_THIS_GAME);
         sprintf(text, "%d", errors);
         grid->GetCell(lines[i].mRow, 12)->GetType(FEELEMENT_TEXT, true)->AsText()->SetText(text);
     }
@@ -234,15 +235,15 @@ void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int a
                 ->AsShapeList()
                 ->SetLeague(league, false);
             switch (league) {
-            case 0:
+            case kTeamLevelMajor:
                 break;
-            case 1:
+            case kTeamLevelAAA:
                 logo -= 32;
                 break;
-            case 2:
+            case kTeamLevelAA:
                 logo -= 62;
                 break;
-            case 3:
+            case kTeamLevelA:
                 logo -= 92;
                 break;
             }
@@ -256,15 +257,15 @@ void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int a
                 ->AsShapeList()
                 ->SetLeague(league, false);
             switch (league) {
-            case 0:
+            case kTeamLevelMajor:
                 break;
-            case 1:
+            case kTeamLevelAAA:
                 logo -= 32;
                 break;
-            case 2:
+            case kTeamLevelAA:
                 logo -= 62;
                 break;
-            case 3:
+            case kTeamLevelA:
                 logo -= 92;
                 break;
             }
@@ -483,20 +484,20 @@ float GetPlayerBattingSplitAverage(cInGameTeam* teams, int stat, int side, unsig
     return fn_80073C10(lbl_8061930C, stat, player, level, split);
 }
 
-// A rating of a batter against left- or right-handed pitchers, with everything that changes it in
-// the game that is on.
-int GetPlayerHandRating(cInGameTeam* teams, int rating, int side, unsigned int player, int hand)
+// A rating of a batter against the left-handed (split 0) or the right-handed (split 1) pitchers,
+// with everything that changes it in the game that is on.
+int GetPlayerHandRating(cInGameTeam* teams, int rating, int side, unsigned int player, int split)
 {
     if (teams) {
         cInGameTeam* team = &teams[side];
         int row = team->FindRosterIndex(player, 1);
-        int value = team->GetHandRating(rating, row, hand);
+        int value = team->GetHandRating(rating, row, split);
         gAttributeOverride.ModifyBatterAttribute(rating, &value, side, 1);
         gAttributeBoost.ModifyBatterAttribute(rating, &value, side, 1);
         team->mAttributeModifier.ModifyBatterAttribute(rating, &value, side, 1);
         return value;
     }
-    int value = lbl_8061930C->ReadAuxiliarySecondaryIntByKey(rating, player, hand);
+    int value = lbl_8061930C->ReadAuxiliarySecondaryIntByKey(rating, player, split);
     return fn_8007ADD0(lbl_8061930C, rating, player, value);
 }
 
@@ -550,17 +551,17 @@ int IsPitcher(cInGameTeam* teams, int side, unsigned int player)
     if (teams) {
         cInGameTeam* team = &teams[side];
         int position = team->GetPrimaryPosition(team->FindRosterIndex(player, 1));
-        return position == 0 || position == 10;
+        return position == POSITION_PITCHER || position == POSITION_RELIEVER;
     }
     return fn_8007A270(lbl_8061930C, player);
 }
 
-// Gives how good a player is overall, before GetOverallRating turns it into a rating. With inGame
+// Gives how good a player is overall, before GetOverallRating turns it into a rating. With teams
 // it counts his ratings in the game that is on.
-float GetPlayerOverallValue(int inGame, unsigned int player)
+float GetPlayerOverallValue(cInGameTeam* teams, unsigned int player)
 {
     cBackend* game = 0;
-    if (inGame)
+    if (teams)
         game = lbl_806192E0->mGames[0];
     return fn_8007824C(player, game);
 }
@@ -621,7 +622,9 @@ void FindPlayerTeam(cInGameTeam** teams, int* side, unsigned int player)
         *side = scene->FindPlayer(player)->mInt708;
     } else if (cFESettings::Get()->mData.mUnk648 == 1) {
         *teams = lbl_806192E0->mGames[0]->mGame.GetState()->mTeams;
-        *side = (*teams)[TEAM_AWAY].FindRosterIndex(player, 0) == NO_ROSTER_INDEX ? 0 : 1;
+        *side = (*teams)[TEAM_AWAY].FindRosterIndex(player, 0) == NO_ROSTER_INDEX
+                    ? TEAM_HOME
+                    : TEAM_AWAY;
     } else {
         *teams = 0;
         *side = NO_TEAM_SIDE;

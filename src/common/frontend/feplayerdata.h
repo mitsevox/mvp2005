@@ -70,14 +70,14 @@ int GetPlayerBattingSplitStat(cInGameTeam* teams, int stat, int side, unsigned i
                               int split, int set, int level);
 float GetPlayerBattingSplitAverage(cInGameTeam* teams, int stat, int side, unsigned int player,
                                    int split, int set, int level);
-int GetPlayerHandRating(cInGameTeam* teams, int rating, int side, unsigned int player, int hand);
+int GetPlayerHandRating(cInGameTeam* teams, int rating, int side, unsigned int player, int split);
 int GetPlayerCareerPitchingStat(cInGameTeam* teams, int stat, int side, unsigned int player);
 float GetPlayerCareerPitchingAverage(cInGameTeam* teams, int stat, int side, unsigned int player);
 int GetPlayerCareerBattingStat(cInGameTeam* teams, int stat, int side, unsigned int player);
 float GetPlayerCareerBattingAverage(cInGameTeam* teams, int stat, int side, unsigned int player);
 int IsPitcher(cInGameTeam* teams, int side, unsigned int player);
-// How good a player is overall, from his ratings; inGame uses those of the game that is on.
-float GetPlayerOverallValue(int inGame, unsigned int player);
+// How good a player is overall, from his ratings; with teams, from those of the game that is on.
+float GetPlayerOverallValue(cInGameTeam* teams, unsigned int player);
 
 // The same for somebody in one of the database's tables of people (eFEPersonTable).
 int GetPersonAttribute(cInGameTeam* teams, int attribute, int side, int table, unsigned int key);

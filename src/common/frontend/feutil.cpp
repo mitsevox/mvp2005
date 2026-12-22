@@ -493,7 +493,7 @@ unsigned short* FormatPlayerName(unsigned short* text, cBackend* game, int side,
     unsigned char row = team->GetRosterIndex(player);
     team->GetPlayerText(PLAYER_FIRST_NAME, row, first);
     team->GetPlayerText(PLAYER_LAST_NAME, row, last);
-    int number = team->mPlayers.mPlayerRatings.ReadInt(4, row);
+    int number = team->mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_JERSEYNUM, row);
     char position[32] = { 0 };
     if (flags & FENAME_POSITION)
         strcpy(position,
@@ -724,9 +724,9 @@ int GetPitchByRank(int rank, unsigned int player)
     } pitches[5], moved;
     cInGameTeam* teams = 0;
     int side = NO_TEAM_SIDE;
-    int count = 0;
     FindPlayerTeam(&teams, &side, player);
 
+    int count = 0;
     for (int pitch = 0; pitch < 5; pitch++) {
         const cPitchColumnPair& columns = sPitchColumns[pitch];
         int type;
@@ -915,6 +915,7 @@ unsigned short* FormatMoney(unsigned short* text, int amount, int showCents, int
     char number[100];
     if (digits <= 0) {
         if (amount < -999999999) {
+            // The same wrong hundred million.
             int billions = amount / 1000000000;
             int millions = (amount - billions * 100000000) / 1000000;
             int thousands = (amount - billions * 1000000000 - millions * 1000000) / 1000;
@@ -1088,8 +1089,11 @@ static const int sRatingSteps[16] = {
 // What the menus write for an attribute of a player: some are kept in 16 steps.
 int GetShownPlayerAttribute(int attribute, unsigned int value)
 {
-    if (attribute == 12 || attribute == 14 || attribute == 15 || attribute == 16 || attribute == 17
-        || attribute == 18 || attribute == 19 || attribute == 20 || attribute == 21)
+    if (attribute == PLAYERATTRIB_BUNTING || attribute == PLAYERATTRIB_THROWSTRENGTH
+        || attribute == PLAYERATTRIB_THROWACCURACY || attribute == PLAYERATTRIB_FIELDING
+        || attribute == PLAYERATTRIB_RANGE || attribute == PLAYERATTRIB_DURABILITY
+        || attribute == PLAYERATTRIB_PLATEDISCIPLINE
+        || attribute == PLAYERATTRIB_STEALING_AGGRESSIVE || attribute == PLAYERATTRIB_BASERUNNING)
         return value < 16 ? sRatingSteps[value] : 0;
     return value;
 }
@@ -1097,8 +1101,9 @@ int GetShownPlayerAttribute(int attribute, unsigned int value)
 // The same for an attribute of a pitcher.
 int GetShownPitcherAttribute(int attribute, unsigned int value)
 {
-    if (attribute == 1 || attribute == 2 || attribute == 7 || attribute == 12 || attribute == 17
-        || attribute == 22)
+    if (attribute == PITCHER_PICKOFF || attribute == PITCHER_FASTBALL_MOVEMENT
+        || attribute == PITCHER_PITCH2_MOVEMENT || attribute == PITCHER_PITCH3_MOVEMENT
+        || attribute == PITCHER_PITCH4_MOVEMENT || attribute == PITCHER_PITCH5_MOVEMENT)
         return value < 16 ? sRatingSteps[value] : 0;
     return value;
 }
@@ -1161,7 +1166,7 @@ void ShowPlayerRows(const unsigned int* players, const int* labels, int end, int
             sprintf(number, "%d%%", GetPlayerAttribute(teams, PLAYER_FRESHNESS, side, player));
             grid->SetCellText(row, cell, number, FEELEMENT_TEXT_BUTTON);
         } else {
-            rating = GetOverallRating(GetPlayerOverallValue((int)teams, player));
+            rating = GetOverallRating(GetPlayerOverallValue(teams, player));
             sprintf(number, "%f", rating);
             grid->SetCellText(row, cell++, number, FEELEMENT_TEXT);
             if (showFreshness)
@@ -1170,30 +1175,30 @@ void ShowPlayerRows(const unsigned int* players, const int* labels, int end, int
     }
 }
 
-// Shows where a batter hits well: the nine parts of the strike zone, against the pitchers of one
-// hand.
-void ShowHotZones(unsigned int player, cFEGroup* group, int hand, cBackend* game, int gameSide)
+// Shows where a batter hits well: the nine parts of the strike zone, against the left-handed
+// (split 0) or the right-handed (split 1) pitchers.
+void ShowHotZones(unsigned int player, cFEGroup* group, int split, cBackend* game, int gameSide)
 {
     cInGameTeam* teams = 0;
     int side = NO_TEAM_SIDE;
     FindPlayerTeam(&teams, &side, player);
-    int zone = GetPlayerHandRating(teams, 2, side, player, hand);
+    int zone = GetPlayerHandRating(teams, 2, side, player, split);
     group->Get("UL", true)->AsShapeList()->SetIndex(zone);
-    zone = GetPlayerHandRating(teams, 3, side, player, hand);
+    zone = GetPlayerHandRating(teams, 3, side, player, split);
     group->Get("CL", true)->AsShapeList()->SetIndex(zone);
-    zone = GetPlayerHandRating(teams, 4, side, player, hand);
+    zone = GetPlayerHandRating(teams, 4, side, player, split);
     group->Get("LL", true)->AsShapeList()->SetIndex(zone);
-    zone = GetPlayerHandRating(teams, 5, side, player, hand);
+    zone = GetPlayerHandRating(teams, 5, side, player, split);
     group->Get("UM", true)->AsShapeList()->SetIndex(zone);
-    zone = GetPlayerHandRating(teams, 6, side, player, hand);
+    zone = GetPlayerHandRating(teams, 6, side, player, split);
     group->Get("CM", true)->AsShapeList()->SetIndex(zone);
-    zone = GetPlayerHandRating(teams, 7, side, player, hand);
+    zone = GetPlayerHandRating(teams, 7, side, player, split);
     group->Get("LM", true)->AsShapeList()->SetIndex(zone);
-    zone = GetPlayerHandRating(teams, 8, side, player, hand);
+    zone = GetPlayerHandRating(teams, 8, side, player, split);
     group->Get("UR", true)->AsShapeList()->SetIndex(zone);
-    zone = GetPlayerHandRating(teams, 9, side, player, hand);
+    zone = GetPlayerHandRating(teams, 9, side, player, split);
     group->Get("CR", true)->AsShapeList()->SetIndex(zone);
-    zone = GetPlayerHandRating(teams, 10, side, player, hand);
+    zone = GetPlayerHandRating(teams, 10, side, player, split);
     group->Get("LR", true)->AsShapeList()->SetIndex(zone);
 }
 
@@ -1239,10 +1244,10 @@ void ShowBatterRatings(cFEGroup* group, unsigned int player, int hands, int show
     char number[16];
     cInGameTeam* teams = 0;
     int side = NO_TEAM_SIDE;
-    int count = 1;
     FindPlayerTeam(&teams, &side, player);
     cFEGridGroup* grid = group->Get("BATTERINFOGRID", true)->AsGridGroup();
     grid->SetEnabled(false);
+    int count = 1;
     if (hands == 2) {
         hands = 0;
         count = 2;
@@ -1333,8 +1338,8 @@ void ShowPitcherRatings(cFEGroup* group, unsigned int player, int showFace, int 
 void ShowPitches(cFEGridGroup* grid, unsigned int player, int firstRow)
 {
     char number[16];
-    int count = 0;
     grid->SetEnabled(false);
+    int count = 0;
     int rowCount = grid->GetCellRowCount();
     int row;
     for (row = firstRow; row < rowCount; row++) {
@@ -1411,23 +1416,20 @@ int GetTeamCityId(int team)
 int GetTeamLeague(int team)
 {
     if (team <= 31)
-        return 0;
+        return kTeamLevelMajor;
     if (team <= 61)
-        return 1;
+        return kTeamLevelAAA;
     if (team <= 91)
-        return 2;
+        return kTeamLevelAA;
     if (team <= 121)
-        return 3;
-    return 0;
+        return kTeamLevelA;
+    return kTeamLevelMajor;
 }
 
 // Whether a club is one of the thirty of the major leagues.
 int IsMajorLeagueTeam(int team)
 {
-    int isMajor = 0;
-    if (GetTeamLeague(team) == 0 && team != 30 && team != 31)
-        isMajor = 1;
-    return isMajor;
+    return GetTeamLeague(team) == kTeamLevelMajor && team != 30 && team != 31;
 }
 
 // Writes what a profile's favourite club is called, with the league it plays in.
@@ -1436,9 +1438,8 @@ void FormatTeamAndLeague(unsigned int key, unsigned short* text)
     unsigned short line[32];
     DatabaseLocaleResources* locale = lbl_8061977C;
     int league = fn_80084114(lbl_8061930C->ReadLookupIntByKey(0, key));
-    const unsigned short* format = locale->GetText(0x2337);
-    const unsigned short* name = locale->GetText(GetTeamName1IdByKey(key));
-    USTR_substitute2(line, format, name, locale->GetText(fn_80083F6C(league)));
+    USTR_substitute2(line, locale->GetText(0x2337), locale->GetText(GetTeamName1IdByKey(key)),
+                     locale->GetText(fn_80083F6C(league)));
     USTR_strcpy(text, line);
 }
 
@@ -1498,8 +1499,8 @@ void ShowStadiumUpgrade(int isPart, cFEGroup* group, cStadiumUpgrade* upgrade, i
     cFEElement* pros = group->Find("PROS", false);
     if (pros) {
         if (part == 1) {
-            const unsigned short* format = locale->GetText(description->mText);
-            USTR_sprintf(text, format, ((cSeatingUpgrade*)upgrade)->GetCapacity(level));
+            USTR_sprintf(text, locale->GetText(description->mText),
+                         ((cSeatingUpgrade*)upgrade)->GetCapacity(level));
             pros->AsText()->SetText(text);
         } else {
             pros->AsText()->SetTextId(description->mText);
@@ -1712,7 +1713,7 @@ void PrepareProfileSave(int profile)
     cFEScreenData* data = &cFESettings::Get()->mData;
     data->SetUnk4C4(1, 0x200000, 0, lbl_8061977C->GetText(0x60D));
     DatabaseStoredRow* row = lbl_8061930C->GetRow(profile);
-    cFESettings::Get()->mData.mUnk4E0 = (int)row;
+    cFESettings::Get()->mData.mUnk4E0 = row;
     lbl_8061930C->SetStoredReplacementRow(profile);
 }
 
@@ -1721,7 +1722,6 @@ void LoadLogos(int memoryClass)
 {
     const char* path = "frontend/logos.big";
     char name[128];
-    int i = 0;
     LoadTemporaryArchiveBuffer();
     cAssetManager* assets = lbl_8061E978;
     assets->AllocateArchiveBuffers();
@@ -1732,7 +1732,7 @@ void LoadLogos(int memoryClass)
     float step = 0.025f;
     HANDLE_def* archive;
     FILESYS_addbigsync(path, 0x100, 0, &archive);
-    for (; i < count; i++) {
+    for (int i = 0; i < count; i++) {
         assets->PrimeArchiveRecord(BIG_entryname(header, i, name), 1);
         if (i % part == 1) {
             progress += step;
@@ -2192,8 +2192,8 @@ int GetHappinessLevel(unsigned int player)
     return level;
 }
 
-// Gives the member of an owner's staff with a job, at the majors (level 0) or in the minors, or 0
-// when the menus are not in owner mode.
+// Gives the member of an owner's staff with a role (eFEPersonTable), at the majors (level 0) or in
+// the minors, or 0 when the menus are not in owner mode.
 unsigned int GetStaffMember(unsigned int organization, int role, int level)
 {
     if (!cFESettings::Get()->IsOwner())
@@ -2201,19 +2201,19 @@ unsigned int GetStaffMember(unsigned int organization, int role, int level)
     cDatabaseTableManager* database = lbl_8061930C;
     int job = 0;
     switch (role) {
-    case 0:
+    case FEPERSON_MANAGER:
         job = level == 0 ? 0 : 1;
         break;
-    case 1:
+    case FEPERSON_TABLE_1:
         job = level == 0 ? 2 : 3;
         break;
-    case 2:
+    case FEPERSON_TABLE_2:
         job = level == 0 ? 4 : 5;
         break;
-    case 3:
+    case FEPERSON_TABLE_3:
         job = level == 0 ? 6 : 7;
         break;
-    case 4:
+    case FEPERSON_TABLE_4:
         job = 9;
         break;
     }

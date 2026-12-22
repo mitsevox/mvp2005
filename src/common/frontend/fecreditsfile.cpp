@@ -30,7 +30,7 @@ static const char* sCreditsTags[CREDITS_TAG_COUNT] = {
 static const char* sFieldSeparators = "\t\r";
 
 // Copies the next line that is not a comment. False when there is none.
-extern "C" int ReadCreditsLine(const char*& cursor, char* output, unsigned int)
+int ReadCreditsLine(const char*& cursor, char* output, unsigned int)
 {
     unsigned int copied = 0;
     do {
@@ -44,7 +44,7 @@ extern "C" int ReadCreditsLine(const char*& cursor, char* output, unsigned int)
 
 // Copies the next field of a line and steps over the separator behind it. False at the line's
 // end.
-extern "C" int ReadCreditsField(const char*& cursor, char* output, unsigned int capacity)
+int ReadCreditsField(const char*& cursor, char* output, unsigned int capacity)
 {
     int copied = 0;
     fn_80378C5C(cursor, capacity, output, capacity, sFieldSeparators, 2, &copied);

@@ -625,7 +625,8 @@ cOnDemandManager::cOnDemandManager()
     ClearLoadQueue();
 }
 
-// The menus use all archives and a game only the one with the faces.
+// The menus use all archives but the one with the logos, which LoadLogos opens by itself. A game
+// uses only the one with the faces.
 void cOnDemandManager::SetMode(int mode)
 {
     if (mode == mMode)
@@ -920,9 +921,9 @@ void cOnDemandManager::LoadPersonFaceByKey(cFEShape* shape, int table, unsigned 
     cInGameTeam* teams = 0;
     int team = NO_TEAM_SIDE;
     FindPlayerTeam(&teams, &team, key);
-    if (table >= 0 && table <= 2) {
+    if (table >= FEPERSON_MANAGER && table <= FEPERSON_TABLE_2) {
         int photo = 2;
-        if (table == 0 && lbl_8061930C->ReadTable0IntByKey(14, key))
+        if (table == FEPERSON_MANAGER && lbl_8061930C->ReadTable0IntByKey(14, key))
             photo = 1;
         switch (photo) {
         case 2: {
@@ -1043,7 +1044,8 @@ int cOnDemandManager::LoadUniforms(cFEShapeList* list, int team)
     return count;
 }
 
-// Drops the uniforms of the team that the list shows.
+// Clears the list of uniforms. It also looks for a file to let go of, by the name of the first
+// texture and ".gsh". Files are kept under their names without that, so it finds none.
 void cOnDemandManager::ClearUniforms(cFEShapeList* list)
 {
     char name[1024];

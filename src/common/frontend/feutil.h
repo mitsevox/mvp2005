@@ -9,6 +9,7 @@ class cBackend;
 class cFEElement;
 class cFEGridGroup;
 class cFEGroup;
+class cFENavBar;
 class cFEShape;
 class cFEText;
 class cFETextList;
@@ -104,7 +105,7 @@ void FillTextList35C(cFETextList* list);
 void ShowPlayerRows(const unsigned int* players, const int* labels, int end, int start,
                     cFEGridGroup* grid, int row, int column, int labelsAreTextIds, int arePitchers,
                     int showFreshness);
-void ShowHotZones(unsigned int player, cFEGroup* group, int hand, cBackend* game, int gameSide);
+void ShowHotZones(unsigned int player, cFEGroup* group, int split, cBackend* game, int gameSide);
 
 void ShowPlayerRatings(cFEGroup* group, unsigned int player, int hands, int showFace,
                        int hideMostStamina);
@@ -136,6 +137,7 @@ int GetSpecialStadiumCityId(int stadium);
 void ShowProfile(int profile, cFEGroup* group);
 void UseProfile(int profile, int pad);
 void PrepareProfileSave(int profile);
+void AddProfileButton(cFENavBar* navBar, int command);
 
 void LoadLogos(int memoryClass);
 void ReleaseLogos();

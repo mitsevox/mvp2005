@@ -120,13 +120,20 @@ enum PlayerHand {
 };
 
 // Columns of a pitcher's ratings that game code uses by name. Each of the five pitches has a run of
-// five columns, the first of them at 4.
+// five columns, the first of them at 4. EA's column list calls the ones with a movement
+// pitchattrib_fastball_movement and pitchattrib_pitch2_movement to pitchattrib_pitch5_movement.
 enum PitcherRating {
     PITCHER_STAMINA = 0,
+    PITCHER_PICKOFF = 1,
+    PITCHER_FASTBALL_MOVEMENT = 2,
     PITCHER_FIRST_PITCH = 4,
+    PITCHER_PITCH2_MOVEMENT = 7,
     PITCHER_SECOND_PITCH = 9,
+    PITCHER_PITCH3_MOVEMENT = 12,
     PITCHER_THIRD_PITCH = 14,
+    PITCHER_PITCH4_MOVEMENT = 17,
     PITCHER_FOURTH_PITCH = 19,
+    PITCHER_PITCH5_MOVEMENT = 22,
     PITCHER_FIFTH_PITCH = 24,
     PITCHER_ENERGY = 27
 };

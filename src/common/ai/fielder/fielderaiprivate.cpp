@@ -29,8 +29,6 @@ extern "C" int fn_801E1758(cTPScene* scene, cPlayer* fielder, cFielderCommand* c
 // The heading in radians of the camera a controller's user looks through.
 extern "C" float fn_802D7F40(int controller);
 extern "C" void fn_8024A678(cPlayer* fielder);
-// Puts a player at a point at once, turned to a heading when one is given.
-extern "C" void fn_80299B98(cPlayer* player, const COORD3& point, const float* heading);
 extern "C" void fn_802D7B88(int controller, float strength, int kind, int frames);
 
 // The debug setting that has every leading runner draw a pickoff. The setting's name is unknown.
@@ -1238,9 +1236,9 @@ cPlayerAction* PlaceFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand* 
 {
     if (command->mHasDirection == 1) {
         float heading = GetHeading(command->GetDirection());
-        fn_80299B98(fielder, command->GetDestination(), &heading);
+        PlacePlayer(fielder, command->GetDestination(), &heading);
     } else {
-        fn_80299B98(fielder, command->GetDestination(), 0);
+        PlacePlayer(fielder, command->GetDestination(), 0);
     }
 
     cPlayerAction* action = fielder->TakePooledActions(1);
@@ -1923,7 +1921,7 @@ cPlayerAction* MeetPlayerAction(cTPScene*, cPlayer* fielder, cFielderCommand* co
     first->SetUnk40(6);
 
     cPlayerAction* action = first->mNext;
-    fn_80298F30(action->StartPlayerMove(), destination)
+    action->StartPlayerMove()->SetDestination(destination)
         ->SetDirection(direction)
         ->SetAlternatePlayer(command->mTargetPlayer, 0);
     action->SetUnk38(command->mUnk0C);
