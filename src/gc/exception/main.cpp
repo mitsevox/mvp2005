@@ -10,6 +10,7 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/frontend/femovieplayer.h"
 #include "common/frontend/feoptionrow.h"
 #include "common/frontend/fepictureloader.h"
 #include "common/frontend/fesettings.h"
@@ -129,8 +130,6 @@ void fn_8007295C(cDatabaseTableManager* manager);
 void fn_800766B8(cDatabaseTableManager* manager, int unk);
 void fn_800A152C();
 void fn_800907A4(void* locale, int unk4, int unk5);
-void fn_800B8108();
-void fn_800B8150();
 void fn_800C5E28();
 void fn_80322450();
 void fn_803224C8();
@@ -221,7 +220,7 @@ void CreateGameSystems()
     lbl_8061E978->MountFontArchive();
     lbl_8061FEDC->Unk80313BCC();
     lbl_8068DA4C = new ((cMemHeap*)0) cCollisionResource;
-    fn_800B8108();
+    cFEMoviePlayer::Create();
     FrontendAudio::Create();
     cFEStateMachine::Create();
     cFEOptionRows::Get();
@@ -240,7 +239,7 @@ void DestroyGameSystems()
     DELETE_AND_CLEAR(lbl_8068DA4C);
     delete gPlayerNames;
     gPlayerNames = 0;
-    fn_800B8150();
+    cFEMoviePlayer::Destroy();
     FrontendAudio::Destroy();
     cFEStateMachine::Destroy();
     cFEOptionRows::Destroy();
@@ -490,26 +489,26 @@ void RunFrontend()
     if (lbl_8061B9A4) {
         while (lbl_8061FF3C + 240 > (int)TIMER_getticks()) {
         }
-        cFEManager::Get()->Init(cFEManager::kStageBoot);
+        cFEManager::Get()->Init(FE_GAMESTATE_TITLE);
         gGameLoop->Run();
-        cFEManager::Get()->Shutdown();
-        cFEManager::Get()->Init(cFEManager::kStageMainMenu);
+        cFEManager::Get()->Purge();
+        cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND_START);
     } else {
         lbl_8061FEDC->mLoadingBar = 4;
         lbl_8061FEDC->Unk80316B88(4);
         lbl_8061FEDC->SetLoadingBarArea(0.392f, 0.892f, 0.358f, 0.022f);
         lbl_8061FEDC->DrawLoadingProgress(4, 0.1f);
-        cFEManager::Get()->Shutdown();
+        cFEManager::Get()->Purge();
         cTunablesList::Get()->ClearOverrides();
         cTunablesList::Get()->LoadFallback();
         if (lbl_806221E0 == 1)
-            cFEManager::Get()->Init(cFEManager::kStageMainMenu);
+            cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND_START);
         else
-            cFEManager::Get()->Init(cFEManager::kStageAfterGame);
+            cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND);
         lbl_8061FEDC->mLoadingBar = 0;
     }
 
-    lbl_806192E0->mCurrent->SetRandomSeed(0);
+    lbl_806192E0->mGames[0]->SetRandomSeed(0);
     UsePerAxisControllerDeadZone();
     lbl_8061FEDC->RestoreScreenClear();
 }
@@ -583,7 +582,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         gGameLoop->Add(scene);
         break;
     }
-    case kSceneTypeUnk2:
+    case kSceneTypePitcherShowdown:
         break;
     case kSceneTypeHomeRunShowdown: {
         fn_8033E958("Homerun Showdown Mode!\n");
@@ -643,11 +642,11 @@ int StartGame()
     cRenderManager* renderManager = lbl_8061FEDC;
     lbl_8061B9A4 = 0;
     UseRadialControllerDeadZone();
-    cFEManager::Get()->Shutdown();
+    cFEManager::Get()->Purge();
     SetDebugMenuControls(27, 28);
     DELETE_AND_CLEAR(lbl_8061B998);
     DELETE_AND_CLEAR(lbl_8061B9A0);
-    cBackend* setup = lbl_806192E0->mCurrent;
+    cBackend* setup = lbl_806192E0->mGames[0];
     setup->Unk8006A1F4();
     EnterGameMode();
     InitializeNewGame();
@@ -658,7 +657,7 @@ int StartGame()
     if (!gGameLoop->LoadGameAssets(setup))
         return 0;
     cSkillTunables::CacheProfiles();
-    CreateScenes(setup, lbl_806192E0->mMenu);
+    CreateScenes(setup, lbl_806192E0->mGames[1]);
     if (lbl_8061D45C)
         gFirstGameLoop->GetScene(0)->GetLayerCamera(1)->RequestNamedCamera(1, "HeadViewer");
     gGameLoop->mPaused = 0;
@@ -669,7 +668,7 @@ int StartGame()
     }
     fn_8032D36C();
     renderManager->mLoadingBar = 0;
-    cFEManager::Get()->Init(cFEManager::kStageGame);
+    cFEManager::Get()->Init(FE_GAMESTATE_INGAME);
     renderManager->RestoreScreenClear();
     return 1;
 }
@@ -680,11 +679,11 @@ void EndGame()
     cRenderManager* renderManager = lbl_8061FEDC;
     if (fn_8031C6A8())
         fn_8031C6A8()->Stop();
-    cFEManager::Get()->Shutdown();
+    cFEManager::Get()->Purge();
     DELETE_AND_CLEAR(lbl_8061B99C);
     DELETE_AND_CLEAR(lbl_8061B998);
     fn_802B832C(lbl_8061E978);
-    gGameLoop->UnloadGameAssets(lbl_806192E0->mCurrent);
+    gGameLoop->UnloadGameAssets(lbl_806192E0->mGames[0]);
     renderManager->mDepthOfField.Release();
     lbl_8061FE20 = 0;
     GetResourceMemoryPools()->SetPoolMode(0);

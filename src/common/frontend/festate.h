@@ -92,6 +92,9 @@ public:
 
     unsigned int GetFile() const { return mFileName; }
     unsigned int GetNameHash() const { return mName; }
+    bool IsGameState() const { return mIsGameState; }
+    int GetGameState() const { return mGameState; }
+    const char* GetLayoutName() const { return mLayoutName; }
 
 private:
     cFETransitionList mTransitions; // 0x4
