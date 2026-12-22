@@ -50,6 +50,7 @@ public:
 
     void SetTypedName(const unsigned short* name);
     void ClearTypedName();
+    const unsigned short* GetTypedName() const { return mTypedName; }
 
 private:
     unsigned short mTypedName[21];  // 0x10

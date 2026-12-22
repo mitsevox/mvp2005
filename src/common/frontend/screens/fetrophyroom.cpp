@@ -1,10 +1,10 @@
 #include "common/frontend/screens/fetrophyroom.h"
 
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFETrophyRoom::cFETrophyRoom(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -22,7 +22,7 @@ cFETrophyRoom::cFETrophyRoom(const char* name, bool visible, bool enabled, int x
 // Makes room for nine pictures and finds the elements that show a trophy and its history.
 void cFETrophyRoom::Init() {
     cFEMenuScreen::Init();
-    cFEPictureLoader::Get()->SetSlotCount(9);
+    cOnDemandManager::Get()->SetFileLimit(9);
     mUser = Get("USER", true)->AsGroup();
     mTrophySpin = Get("SPIN", true)->AsSpinGroup();
     mTrophyList = mTrophySpin->Get("TROPHY", true)->AsTextList();
@@ -34,7 +34,7 @@ void cFETrophyRoom::Init() {
 
 // Stops loading the pictures and leaves the screen.
 bool cFETrophyRoom::OnBack(int pad) {
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
     cFEScreenName name;
     name = "BACK";
     cFEManager::Get()->GoToScreen(name.mText, this);

@@ -3,13 +3,12 @@
 #include "common/database/gamesettings.h"
 #include "common/clamp.h"
 #include "common/database/databaselocale.h"
+#include "common/frontend/feutil.h"
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
 
 #include <math.h>
 #include <stdio.h>
-
-extern "C" int fn_800E1AC8(int team);
 
 // EA's letters for a club's uniforms, one for each variant.
 extern const char lbl_805B6B98[];
@@ -31,31 +30,31 @@ void TextureSetSource::SetVariantLetter(char letter)
 // Writes the number the files of the club go by.
 void TextureSetSource::GetTeamName(char* name) const
 {
-    sprintf(name, "%03d", fn_800E1AC8(mSourceKey));
+    sprintf(name, "%03d", GetTeamPicture(mSourceKey));
 }
 
 // Writes the name of the uniform's texture file.
 void TextureSetSource::GetFileName(char* name) const
 {
-    sprintf(name, "%03d%c.%s", fn_800E1AC8(mSourceKey), lbl_805B6B98[mVariantKey], "gsh");
+    sprintf(name, "%03d%c.%s", GetTeamPicture(mSourceKey), lbl_805B6B98[mVariantKey], "gsh");
 }
 
 // Writes the club's number and the letter of the uniform.
 void TextureSetSource::GetName(char* name) const
 {
-    sprintf(name, "%03d%c", fn_800E1AC8(mSourceKey), lbl_805B6B98[mVariantKey]);
+    sprintf(name, "%03d%c", GetTeamPicture(mSourceKey), lbl_805B6B98[mVariantKey]);
 }
 
 // Writes the name of the uniform's texture file for the players on the field.
 void TextureSetSource::GetUniformFileName(char* name) const
 {
-    sprintf(name, "u%03d%c.%s", fn_800E1AC8(mSourceKey), lbl_805B6B98[mVariantKey], "gsh");
+    sprintf(name, "u%03d%c.%s", GetTeamPicture(mSourceKey), lbl_805B6B98[mVariantKey], "gsh");
 }
 
 // Writes the name of the file with the uniform's lettering.
 void TextureSetSource::GetFontFileName(char* name) const
 {
-    sprintf(name, "f%03d%c.%s", fn_800E1AC8(mSourceKey), lbl_805B6B98[mVariantKey], "gsh");
+    sprintf(name, "f%03d%c.%s", GetTeamPicture(mSourceKey), lbl_805B6B98[mVariantKey], "gsh");
 }
 
 // Starts with the default settings.

@@ -2,9 +2,9 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFEChampions::cFEChampions(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -24,7 +24,7 @@ void cFEChampions::Unk230(int value, int value2) {
 // Stops loading pictures.
 void cFEChampions::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Goes on, except from the champion of a tournament.

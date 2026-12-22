@@ -3,6 +3,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feutil.h"
 
 // Starts with nothing looked up or chosen.
 cFEMyMvp::cFEMyMvp(const char* name, bool visible, bool enabled, int x, int y, int width,

@@ -14,13 +14,9 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/gameloop.h"
-
-// Fills a list with the names of the pitches.
-extern "C" void fn_800DEA90(cFETextList* list);
-// A player's name as the menus write it.
-extern "C" void fn_800DE274(unsigned short* text, cPlayer* player, int flags);
 
 // The groups are found once the layout is read.
 cFEBullpen::cFEBullpen(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -48,7 +44,7 @@ void cFEBullpen::Init() {
             pitches[pitch].mName = line->Get("PITCH", true)->AsTextList();
             pitches[pitch].mBar = line->Get("METERBAR", true)->AsShape();
             if (pitch != 0)
-                fn_800DEA90(pitches[pitch].mName);
+                RefillTextList(pitches[pitch].mName);
         }
         pitcher->mPitchBarWidth = mPitchers[i].mPitches[0].mBar->mWidth;
         pitcher->mName = group->Get("NAME", true)->AsText();
@@ -96,7 +92,7 @@ void cFEBullpen::ShowPitcher(int place, cPlayer* player) {
     cTPScene* scene = GetSceneAt(0);
     pitcher->mPitchTypes->SetIndex(scene->mUnk700->mPitcherAI->mDelivery.mPitchCount);
     unsigned short name[128];
-    fn_800DE274(name, player, 1);
+    FormatPlayerName(name, player, FENAME_INITIAL);
     pitcher->mName->SetText(name);
     char number[16];
     sprintf(number, "%d", player->Get(PLAYERATTRIB_JERSEYNUM));

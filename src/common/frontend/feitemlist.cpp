@@ -3,9 +3,9 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
 
-// The league a team of the menus plays in, and the field with a club's team in a league.
-extern "C" int fn_800E1990(int team);
+// The field with a club's team in a league.
 extern "C" int fn_80083FC0(int league);
 
 // A list starts empty, on the majors, with the teams outside the league tables let in.
@@ -97,7 +97,7 @@ void cFEItemList::SelectTeam(unsigned int key, bool byTable)
 {
     int league = 0;
     if (key)
-        league = fn_800E1990(cFESettings::FindTeam(key));
+        league = GetTeamLeague(cFESettings::FindTeam(key));
     if (league != mLeague)
         SetLeague(league, byTable);
     SelectValue(key);

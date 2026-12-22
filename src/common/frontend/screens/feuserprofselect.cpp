@@ -2,9 +2,7 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/fesettings.h"
-
-// Fills the panel with the details of a profile.
-extern "C" void fn_800E26B4(int profile, cFEGroup* panel);
+#include "common/frontend/feutil.h"
 
 // Starts with nothing looked up or chosen.
 cFEUserProfSelect::cFEUserProfSelect(const char* name, bool visible, bool enabled, int x, int y,
@@ -39,7 +37,7 @@ int cFEUserProfSelect::GetSelectedProfile() {
 // Shows the profile that is now selected.
 void cFEUserProfSelect::OnGridMove(cFEGridGroup* grid) {
     if (grid == mProfiles)
-        fn_800E26B4(GetSelectedProfile(), mInfo);
+        ShowProfile(GetSelectedProfile(), mInfo);
 }
 
 // Moves up in the list of profiles.
