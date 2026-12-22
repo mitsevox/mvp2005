@@ -92,13 +92,13 @@ cThrowTargets::~cThrowTargets()
 void cThrowTargets::ClientSlot5()
 {
     cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C == 0)
+    if (ball->mAction == 0)
         return;
     for (int i = 0; i < kNumTargets; i++) {
         float delay = 0.0f;
         if (mTargets[i].mShown == 1) {
             COORD3 hit;
-            if (FindSegmentPlaneCrossing(ball->mPosition, ball->Unk8018959C(3.0f * (1.0f / 60.0f)),
+            if (FindSegmentPlaneCrossing(ball->mPosition, ball->GetPositionAfter(3.0f * (1.0f / 60.0f)),
                                          mTargets[i].mPlane, hit, 0.0f, 3.0f * (1.0f / 60.0f),
                                          &delay) == 1) {
                 COORD3 local = gNoCoords;
@@ -120,7 +120,7 @@ void cThrowTargets::ClientSlot5()
                 mTargets[i].mShowTime = mScene->GetFrameTime() + downTime;
                 mLastHit = i;
                 mTargets[i].mHitTime = never;
-                COORD3 velocity = ball->Unk80189618(0.0f);
+                COORD3 velocity = ball->GetVelocityAfter(0.0f);
                 float speed = Length(velocity);
                 velocity = Normalize(velocity);
                 speed *= 0.1f;

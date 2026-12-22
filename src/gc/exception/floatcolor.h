@@ -51,7 +51,13 @@ public:
         mColor.w = CLAMP(alpha, 0.0f, 1.0f);
     }
 
+    float GetRed() const { return mColor.x; }
+    float GetGreen() const { return mColor.y; }
+    float GetBlue() const { return mColor.z; }
     float GetAlpha() const { return mColor.w; }
+    void SetRed(float red) { mColor.x = CLAMP(red, 0.0f, 1.0f); }
+    void SetGreen(float green) { mColor.y = CLAMP(green, 0.0f, 1.0f); }
+    void SetBlue(float blue) { mColor.z = CLAMP(blue, 0.0f, 1.0f); }
     void SetAlpha(float alpha) { mColor.w = CLAMP(alpha, 0.0f, 1.0f); }
     void ScaleAlpha(float scale) { mColor.w *= scale; }
 
@@ -78,5 +84,18 @@ inline cFloatColor operator-(const cFloatColor& a, const cFloatColor& b)
 {
     return cFloatColor(a.GetColor() - b.GetColor(), 1.0f);
 }
+
+// The plain colours. The names are ours.
+extern const cFloatColor gColorPaleRed;
+extern const cFloatColor gColorRed;
+extern const cFloatColor gColorGreen;
+extern const cFloatColor gColorDarkGreen;
+extern const cFloatColor gColorBlue;
+extern const cFloatColor gColorPurple;
+extern const cFloatColor gColorBlack;
+extern const cFloatColor gColorWhite;
+extern const cFloatColor gColorYellow;
+extern const cFloatColor gColorCyan;
+extern const cFloatColor gColorOrange;
 
 #endif

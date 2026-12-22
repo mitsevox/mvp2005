@@ -32,6 +32,11 @@ extern cQuat gIdentityQuat;
 // The zero quaternion (all four 0), filled in at startup.
 extern cQuat gZeroQuat;
 
+// Adds a word to the stream a pose is saved to, and moves the stream past it.
+inline void SaveWord(unsigned int** stream, unsigned int value) {
+    *(*stream)++ = value;
+}
+
 // An object placed in the world. Code saves and blends its placement through word streams, the
 // recorded poses an animated actor plays back (animactor.h).
 class cSceneObject {

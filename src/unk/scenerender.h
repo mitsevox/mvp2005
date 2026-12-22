@@ -75,6 +75,15 @@ private:
     char mPad24[0xC8];
 };
 
+// One of the things that move around the ballpark. In progress: only its actor is known.
+struct Unk8031C228 {
+    char mPad000[0x120];
+    cAnimActor* mActor; // 0x120
+};
+
+// Finds one of the ballpark's things by its name. 0 without it.
+extern "C" Unk8031C228* fn_8031C228(Unk8031B4EC* things, const char* name);
+
 // A client with one member of its own (constructor 0x802FF6B4). What it draws is unknown.
 class Unk802FF6B4 : public cAnimClient {
 public:

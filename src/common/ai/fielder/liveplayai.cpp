@@ -310,15 +310,15 @@ void cLivePlayAI::GetFielderPrediction(int slot, COORD3* position, float* time)
 void cLivePlayAI::CheckPlayStart()
 {
     cBallActor* ball = mBall;
-    float remaining = ball->Unk8018A214();
+    float remaining = ball->GetRemainingTime();
     float fourth = ball->FindNextEventTime(ball->mFlightTime, 4);
     float third = ball->FindNextEventTime(ball->mFlightTime, 3);
     float limit = 12.0f;
-    if (!mScene->IsGameCannon() || ball->mUnk38C == 1) {
+    if (!mScene->IsGameCannon() || ball->mAction == 1) {
         if (third != -1.0f && third < limit)
             limit = third + 0.5f;
-        if (ball->Unk8018AD2C()) {
-            if (ball->mFlight->Unk80195E60(ball->mFlight->mUnkAB4) == 1) {
+        if (ball->IsPlayable()) {
+            if (ball->mFlight->NeedsShortSteps(ball->mFlight->mPrediction) == 1) {
                 mUnkC0 = 1;
             } else {
                 if (fourth > 0.0f)
@@ -360,7 +360,7 @@ bool cLivePlayAI::PreparePlay(cFielderCommandSet* commands)
     int kind;
     if (holder == 0) {
         int catchCode = mScene->mUnk700->mCatchCode;
-        if (ball->mUnk38C != 1 && !mScene->IsGameCannon()) {
+        if (ball->mAction != 1 && !mScene->IsGameCannon()) {
             if (catchCode == 10) {
                 kind = 2;
                 start = true;
@@ -527,8 +527,8 @@ void cLivePlayAI::CoverPlay(int play)
 cPlayer* cLivePlayAI::GetBallHolderOrThrowTarget(cBallActor* ball)
 {
     cPlayer* player = ball->mAttachedPlayer;
-    if (player == 0 && ball->mUnk38C == 3 && ball->mUnk380 == 0)
-        player = ball->mUnk378;
+    if (player == 0 && ball->mAction == 3 && ball->mThrowTimeKnown == 0)
+        player = ball->mThrower;
     return player;
 }
 
@@ -725,9 +725,9 @@ cPlayer* cLivePlayAI::GetBallPlayerFor(cBallActor* ball, cPlayer* player)
     if (target) {
         if (target == player)
             target = GetDefender(INFIELD_PITCHER);
-    } else if (ball->mUnk38C == 3) {
-        cPlayer* receiver = (cPlayer*)ball->mUnk374;
-        target = receiver == player ? ball->mUnk378 : receiver;
+    } else if (ball->mAction == 3) {
+        cPlayer* receiver = ball->mReceiver;
+        target = receiver == player ? ball->mThrower : receiver;
     } else if (mSituation.mSelectedFielderSlot != -1) {
         target = GetDefender(mSituation.mSelectedFielderSlot);
     } else {
@@ -824,8 +824,8 @@ int cLivePlayAI::Unk801F4EF4(int base, int slot)
 {
     cBallActor* ball = mScene->mBall;
     int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
-    if (coverSlot != -1 && ball->mUnk378 == GetDefender(slot) &&
-        (cPlayer*)ball->mUnk374 == GetDefender(coverSlot))
+    if (coverSlot != -1 && ball->mThrower == GetDefender(slot) &&
+        ball->mReceiver == GetDefender(coverSlot))
         return 0;
     if (base == 3 && slot != INFIELD_CATCHER)
         return CountRunnersForTest(3) > 1;
@@ -3861,7 +3861,7 @@ void cDefensiveLineup::LoadDefensiveRoster()
 bool cLivePlayAI::IsHardHitBall(int, COORD3 velocity)
 {
     bool hard;
-    if (mBall->mUnk38C == 1) {
+    if (mBall->mAction == 1) {
         float speed = Length(velocity) * (1.0f / 17.6f);
         const float hardHitSpeed = 65.0f;
         hard = speed >= hardHitSpeed;

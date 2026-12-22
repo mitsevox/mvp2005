@@ -187,7 +187,7 @@ public:
     int mUnk16C[2];                 // 0x16C
     int mUnk174[2];                 // 0x174
     int mUnk17C[2];                 // 0x17C
-    int mUnk184;                    // 0x184 to 0x190, each a choice of the options menus
+    int mShowPitchTrail;            // 0x184 a choice of the options menus, with the next three
     int mUnk188;                    // 0x188
     int mUnk18C;                    // 0x18C which of two pitching games
     int mUnk190;                    // 0x190

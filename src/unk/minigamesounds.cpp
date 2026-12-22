@@ -12,13 +12,6 @@
 #include "unk/audio.h"
 #include "unk/scenerender.h"
 
-// One of the things that move around the ballpark. In progress: only its actor is known.
-struct Unk8031C228
-{
-    char mPad000[0x120];
-    cAnimActor* mActor; // 0x120
-};
-
 // How a player does in a minigame. In progress: only the score is known.
 struct Unk800ABDC4
 {
@@ -27,9 +20,6 @@ struct Unk800ABDC4
 };
 
 extern "C" {
-// Finds one of the ballpark's things by its name. 0 without it.
-Unk8031C228* fn_8031C228(Unk8031B4EC* things, const char* name);
-
 // How the player of a scene is doing.
 Unk800ABDC4* fn_800ABDC4(cOverlayManager* screens, cTPScene* scene);
 }
@@ -37,18 +27,6 @@ Unk800ABDC4* fn_800ABDC4(cOverlayManager* screens, cTPScene* scene);
 enum
 {
     HIGH_SCORE = 4000
-};
-
-// What the ball of the batting minigame can hit.
-enum
-{
-    TARGET_TRAMPOLINE = 9,
-    TARGET_GROUND,
-    TARGET_WALL,
-    TARGET_FENCE,
-    TARGET_UNK_D,
-    TARGET_RIGHT_FOUL_POLE,
-    TARGET_LEFT_FOUL_POLE
 };
 
 // The crowd of a minigame is for the player who has a controller. When the other side is at bat, it takes
@@ -276,8 +254,8 @@ void DerbySounds::OnEvent(int scene, int event, cGameEvent* payload, int value)
             overWall = GAME_EVENT(cOverWallEvent, payload, event);
             if (overWall->mRuling == 1) {
                 cBallActor* ball = mBallActors[scene];
-                float time = ball->mUnk3F0 - ball->mFlightTime;
-                COORD3 landing = ball->Unk8018959C(time);
+                float time = ball->mLandingTime - ball->mFlightTime;
+                COORD3 landing = ball->GetPositionAfter(time);
                 if (landing.x >= 0.0f && landing.z >= 0.0f) {
                     CrowdSounds::React(GetCrowdKind(scene, CROWD_CHEER_APPLAUSE), CROWD_HIGH, 0);
                     OnFairHomeRun();
@@ -564,9 +542,9 @@ void DerbySounds::PlayHitReaction(int cue)
     int scene = mCues[cue].mScene;
     if (!mReacted[scene]) {
         mReacted[scene] = true;
-        float time = mBallActors[scene]->mUnk3F0 - mBallActors[scene]->mFlightTime;
-        float left = mBallActors[scene]->Unk8018A214();
-        COORD3 landing = mBallActors[scene]->Unk8018959C(time);
+        float time = mBallActors[scene]->mLandingTime - mBallActors[scene]->mFlightTime;
+        float left = mBallActors[scene]->GetRemainingTime();
+        COORD3 landing = mBallActors[scene]->GetPositionAfter(time);
         float distance = FlatLength(landing) * (1.0f / 12.0f);
         if (left < time) {
             distance = distance * time / left * 0.83f;
@@ -851,7 +829,7 @@ void BattingSounds::OnTargetCollision(int scene, cGameEvent* payload)
         float heading = atan2f(position.x, position.z);
         float standsTime = ball->FindNextEventTime(0.0f, 3);
         if (standsTime > 0.0f) {
-            COORD3 stands = ball->Unk8018959C(standsTime - ball->mFlightTime);
+            COORD3 stands = ball->GetPositionAfter(standsTime - ball->mFlightTime);
             float ballDistance = FlatLength(position);
             float standsDistance = FlatLength(stands);
             past = ballDistance > standsDistance;

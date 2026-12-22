@@ -361,7 +361,7 @@ void cBatterAI::OnBallPutInPlay() {
     if (mScene->GetMode() == 2 || mScene->GetMode() == 3 || mScene->GetMode() == 4)
         return;
     bool run = true;
-    if (mSwing.mSwingClass != 5 && mScene->mBall->Unk8018AD20() && mScene->mBall->Unk8018AD2C())
+    if (mSwing.mSwingClass != 5 && mScene->mBall->IsFoul() && mScene->mBall->IsPlayable())
         run = !StartWait(0.0f);
     if (run)
         SetState(9);
@@ -381,7 +381,7 @@ void cBatterAI::OnBallPutInPlay() {
 // only marked.
 void cBatterAI::CheckForSacrificeFly(int force) {
     cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C == 1 && ball->mPoseState == 3 || force) {
+    if (ball->mAction == 1 && ball->mPoseState == 3 || force) {
         COORD3 position = ball->mPosition;
         float distance = Length(Subtract(position, kBasePositions[3]));
         int third = mScene->mPlayers[kSlotRunnerThird] != 0;
@@ -396,7 +396,7 @@ void cBatterAI::CheckForSacrificeFly(int force) {
 // caught for the out with a runner on third, the runners may tag up. Any other catch only marks it.
 void cBatterAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason) {
     cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C == 1 && ball->mPoseState == 3) {
+    if (ball->mAction == 1 && ball->mPoseState == 3) {
         COORD3 position = ball->mPosition;
         float distance = Length(Subtract(position, kBasePositions[3]));
         int third = mScene->mPlayers[kSlotRunnerThird] != 0;
@@ -617,7 +617,7 @@ void cBatterAI::GetSwingChooserCoordinates(float* x, float* y) {
         adjustment = -adjustment;
     const float verticalScale = 0.28f;
     const float verticalOffset = 0.4f;
-    adjustment /= mScene->mBall->mUnk438;
+    adjustment /= mScene->mBall->mZoneHalfWidth;
     *x = (point.x + adjustment) * 0.3f + 0.5f;
     *y = point.y * verticalScale + verticalOffset;
 }
@@ -807,7 +807,7 @@ void cBatterAI::UpdateState() {
             break;
         case 3:
             if (batter->Get(33) != 14 && mSwing.mSwingClass == 0 &&
-                mAIManager->mPitcherAI->GetUnk8() == 3 && !ball->Unk8018AD2C()) {
+                mAIManager->mPitcherAI->GetUnk8() == 3 && !ball->IsPlayable()) {
                 mScene->GetCurrentBatter()->mInt92C = 15;
                 mScene->mUnk700->mUnk3A4->mFinishReason = 5;
                 SetState(4);
@@ -865,7 +865,7 @@ int cBatterAI::ReadSwingModeInput(int* mode, int* latePitch) {
         found = 1;
     } else if (IsControllerControlActive(pad, 0xB9)) {
         cBallActor* ball = mScene->mBall;
-        if (ball->mUnk38C == 2 && ball->mFlightTime > 0.08f) {
+        if (ball->mAction == 2 && ball->mFlightTime > 0.08f) {
             *mode = 1;
             *latePitch = 1;
             found = 1;
@@ -971,7 +971,7 @@ void cBatterAI::FinishSwing(int reason) {
 // does sends the ball off it.
 void cBatterAI::CheckBallHitsBat() {
     cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C != 2)
+    if (ball->mAction != 2)
         return;
     cPlayer* batter = mScene->GetCurrentBatter();
     COORD3 handle;
@@ -1099,7 +1099,7 @@ COORD3 cBatterAI::GetBallVelocityAtSwingTime() {
     float time = mSwing.mContactTime - mScene->GetFrameTime();
     if (time < 0.0f)
         time = 0.0f;
-    return ball->Unk80189618(time);
+    return ball->GetVelocityAfter(time);
 }
 
 // The way the ball leaves a flat bat it bounces straight off: velocity turned back across the
@@ -1347,7 +1347,7 @@ float cBatterAI::GetPitchSpeedSwingFactor() {
     const float high = 105.0f;
     COORD3 pitch = GetBallVelocityAtSwingTime();
     float speed = Sqrt(pitch.x * pitch.x + pitch.y * pitch.y + pitch.z * pitch.z) * 0.05681818f;
-    speed /= mScene->mBall->mUnk3E8;
+    speed /= mScene->mBall->mTimeScale;
 
     float fraction = speed > high ? 1.0f : ((speed >= low ? speed : low) - low) * 0.025f;
     fraction = CLAMP(fraction, 0.0f, 1.0f);
@@ -1607,7 +1607,7 @@ void cBatterAI::CheckSwingChoice() {
     float limit = Interpolate(0.35f, rating, 0.9f);
     if (HasNoBatterPad())
         limit *= 0.9f;
-    if (ball->mUnk38C == 2) {
+    if (ball->mAction == 2) {
         bool outside = false;
         bool inside = false;
         bool pull = false;
@@ -2152,10 +2152,10 @@ void cBatterAI::MissBall() {
     cBallActor* ball;
     if (target.y < 0.5f) {
         ball = mScene->mBall;
-        mSwing.mSwingTarget.y = target.y + 3.0f / (ball->mUnk43C * fn_801C17EC(ball));
+        mSwing.mSwingTarget.y = target.y + 3.0f / (ball->mZoneHalfHeight * fn_801C17EC(ball));
     } else {
         ball = mScene->mBall;
-        mSwing.mSwingTarget.y = target.y - 3.0f / (ball->mUnk43C * fn_801C17EC(ball));
+        mSwing.mSwingTarget.y = target.y - 3.0f / (ball->mZoneHalfHeight * fn_801C17EC(ball));
     }
     if (mSwing.mContactTime <= 0.0f)
         return;
@@ -2186,10 +2186,10 @@ void cBatterAI::MissBall() {
             COORD3 offset = Subtract(nearest, mSwing.mPlaneCrossing);
             if (offset.y > 0.0f) {
                 ball = mScene->mBall;
-                mSwing.mSwingTarget.y += further / (ball->mUnk43C * fn_801C17EC(ball));
+                mSwing.mSwingTarget.y += further / (ball->mZoneHalfHeight * fn_801C17EC(ball));
             } else {
                 ball = mScene->mBall;
-                mSwing.mSwingTarget.y -= further / (ball->mUnk43C * fn_801C17EC(ball));
+                mSwing.mSwingTarget.y -= further / (ball->mZoneHalfHeight * fn_801C17EC(ball));
             }
         }
     }
@@ -2233,11 +2233,11 @@ void cBatterAI::PlaceContact(float quality) {
             }
             float up = offset.y;
             cBallActor* ball = mScene->mBall;
-            target.y += up / (ball->mUnk43C * fn_801C17EC(ball));
+            target.y += up / (ball->mZoneHalfHeight * fn_801C17EC(ball));
             COORD3 flat = offset;
             flat.y = 0.0f;
             float side = Length(flat);
-            float across = side / mScene->mBall->mUnk438;
+            float across = side / mScene->mBall->mZoneHalfWidth;
             if (DotProduct(forward, flat) > 0.0f)
                 target.x += across;
             else
@@ -2305,8 +2305,8 @@ float cBatterAI::GetTimingScore() {
     mSwing.mResult = 6;
     mSwing.mTimingError = 0.0f;
     mSwing.mTimingShare = 0.0f;
-    if (ball->mUnk38C == 2) {
-        float early = ball->GetUnk41C() - ball->mFlightTime;
+    if (ball->mAction == 2) {
+        float early = ball->GetPlateTime() - ball->mFlightTime;
         float offset = GetSwingTimingOffset(mSwing.mLeftRight);
         mSwing.mTimingError = early - offset;
         mSwing.mTimingShare = mSwing.mTimingError / window;
@@ -2400,7 +2400,7 @@ float cBatterAI::GetUpDownVsPitchTypeScore() {
 // Works out how well the batter can hit this pitch from the batter's rating and how good the pitch
 // is, 0.5 when they are equal.
 void cBatterAI::UpdatePitchContact() {
-    if (mScene->mBall->mUnk38C != 2) {
+    if (mScene->mBall->mAction != 2) {
         mPitchContact = 0.0f;
         return;
     }
@@ -2427,7 +2427,7 @@ void cBatterAI::UpdatePitchContact() {
 void cBatterAI::UpdateContactFactors() {
     for (int i = 0; i < 6; i++)
         mSwing.mContactFactors[i] = 0.0f;
-    if (mScene->mBall->mUnk38C == 2) {
+    if (mScene->mBall->mAction == 2) {
         UpdateDesiredUpDown();
         mSwing.mContactFactors[1] = GetHotColdZoneScore();
         mSwing.mContactFactors[2] = mPitchContact;
@@ -2483,7 +2483,7 @@ float cBatterAI::GetPitchLocationUpDown() {
 float cBatterAI::GetPitchTypeUpDown() {
     const float highest = 18.0f;
     const float lowest = -18.0f;
-    if (mScene->mBall->mUnk38C != 2)
+    if (mScene->mBall->mAction != 2)
         return 0.0f;
     float effectiveness = abs(mAIManager->mPitcherAI->GetEffectiveness());
     const float angles[16][2] = {
@@ -2514,12 +2514,12 @@ float cBatterAI::GetPitchTypeUpDown() {
 // before the bat is up.
 void cBatterAI::JudgeBuntTiming() {
     cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C != 2 || ball->mFlightTime < 0.1f) {
+    if (ball->mAction != 2 || ball->mFlightTime < 0.1f) {
         mSwing.mResult = 4;
         return;
     }
     mSwing.mResult = 6;
-    float left = ball->GetUnk41C() - ball->mFlightTime;
+    float left = ball->GetPlateTime() - ball->mFlightTime;
     float ready = mSwing.mSwingTime - (mScene->mFrameCount - mSwing.mStartFrame) * (1.0f / 60.0f);
     if (ready <= 0.0f)
         ready = 0.0f;
@@ -2686,7 +2686,7 @@ float cBatterAI::GetHorizontalPitchTargetAdjustment() {
     float adjustment = GetBoxPlaceOffset();
     if (mScene->GetCurrentBatter()->SceneSlot4())
         adjustment = -adjustment;
-    return adjustment / ball->mUnk438;
+    return adjustment / ball->mZoneHalfWidth;
 }
 
 // Subtracts the batter's horizontal adjustment from the pitcher's target.
@@ -2719,7 +2719,7 @@ float cBatterAI::GetBatterMaxY() {
 
 // Checks the adjusted target against both limits on each axis when the ball is in state 2.
 bool cBatterAI::IsAdjustedPitchInRange() {
-    if (mScene->mBall->mUnk38C != 2)
+    if (mScene->mBall->mAction != 2)
         return false;
     COORD2 target = GetAdjustedPitchTarget();
     bool outside = target.x >= GetBatterMaxX();
@@ -3130,9 +3130,9 @@ void cBatterAI::AbortBunt() {
     cBatterOffer* offer = &mOffer;
     cBallActor* ball = mScene->mBall;
     if (offer->mOpen) {
-        if (ball->mUnk38C == 2) {
+        if (ball->mAction == 2) {
             const float lateTime = 0.2f;
-            if (ball->GetUnk41C() - ball->mFlightTime >= lateTime) {
+            if (ball->GetPlateTime() - ball->mFlightTime >= lateTime) {
                 offer->ChangeKind(OFFER_BUNT_PULLED_BACK);
                 RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
             } else {
@@ -3156,8 +3156,8 @@ void cBatterAI::CheckSwing() {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (!batter || mSwing.mKind == 2)
         return;
-    if (mScene->mBall->mUnk38C == 2)
-        mScene->mBall->SetUnk4B8(0, 0.0f, 0.0f, 0.0f);
+    if (mScene->mBall->mAction == 2)
+        mScene->mBall->SetSwingPoint(0, 0.0f, 0.0f, 0.0f);
     if (!mSwing.mBrokeStrikePlane)
         mOffer.ChangeKind(OFFER_CHECKED);
     else
@@ -3281,7 +3281,7 @@ float cBatterAI::GetSwingTimingOffset(float value) {
 // upright bat plane at a time in the swing. Returns whether the ball crosses that plane.
 int cBatterAI::GetCrossingOffset(float time, float* offset) {
     cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C == 2) {
+    if (ball->mAction == 2) {
         cPlane plane;
         COORD3 handle;
         COORD3 tip;
@@ -3309,7 +3309,7 @@ void cBatterAI::ApplyBallCrossingOffsets(float first, float second, float third)
     int secondFound = GetCrossingOffset(second, &secondResult);
     int thirdFound = GetCrossingOffset(third, &thirdResult);
     if (firstFound && secondFound && thirdFound)
-        mScene->mBall->SetUnk4B8(1, firstResult, secondResult, thirdResult);
+        mScene->mBall->SetSwingPoint(1, firstResult, secondResult, thirdResult);
 }
 
 // Reads when the batter's swing animation reaches each of its five events, 8 to 12.
@@ -3333,7 +3333,7 @@ void cBatterAI::JudgeTiming() {
     mSwing.mRate = 1.0f;
     const float pull = 1.0f / 240.0f;
     const float push = 1.0f / 240.0f;
-    if (ball->mUnk38C == 2) {
+    if (ball->mAction == 2) {
         const float earliest[6] = {0.15666667f, 0.18055557f, 0.17388889f,
                                    0.16111112f, 0.16111112f, 0.0f};
         const float middles[6] = {0.175f, 0.20222221f, 0.19472222f,

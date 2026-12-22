@@ -1438,7 +1438,7 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
                                         &lbl_806EF9CB, &lbl_806EF9CC, &lbl_806EF9C5,
                                         &lbl_806EF9C4, &lbl_806EF9CD };
         // The ball goes by the other constraint once it is in the player's hand.
-        if (rightConstraint && mHeldBall && this == mHeldBall->mUnk4D4)
+        if (rightConstraint && mHeldBall && this == mHeldBall->mBareHandPlayer)
             nodes[5] = &lbl_806EF9C4;
         for (int i = 0; i < 8; i++) {
             int node = *nodes[i];
@@ -2942,7 +2942,7 @@ void cPlayer::ApplyTrack(int track)
             }
         }
         if (shown->mFrame == 0 && mScene->mReplay->IsQuick())
-            AddTo(position, mScene->mBall->GetUnkC04());
+            AddTo(position, mScene->mBall->GetPathOffset());
     }
     mPose.SetPosition(position);
     mPose.SetScale(mScale);
@@ -3358,7 +3358,7 @@ extern "C" void fn_8018A930(cBallActor* ball, float time, int bounced, const COO
 void cPlayer::DeflectBall(const COORD3& normal, const COORD3* from, float base, float scale)
 {
     cBallActor* ball = mScene->mBall;
-    COORD3 velocity = ball->Unk80189618(0.0f);
+    COORD3 velocity = ball->GetVelocityAfter(0.0f);
     float speed = Length(velocity);
     velocity = Normalize(velocity);
     float into = DotProduct(normal, velocity);
@@ -3556,8 +3556,8 @@ float cPlayer::GetFieldingTime(const COORD3& point, const COORD3* ball, int mode
                 int isHardHit = 0;
                 if (distance > 72.0f) {
                     cBallActor* hit = mScene->mBall;
-                    if (hit && hit->mUnk38C == 1) {
-                        COORD3 velocity = hit->Unk80189618(0.0f);
+                    if (hit && hit->mAction == 1) {
+                        COORD3 velocity = hit->GetVelocityAfter(0.0f);
                         float speed = GroundLengthSquared(velocity);
                         isHardHit = speed > 1232.0f * 1232.0f;
                     }

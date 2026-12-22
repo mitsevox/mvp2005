@@ -75,6 +75,8 @@ public:
 
     void InitializeRegistration(int kind, void* owner);
     void Unregister();
+    // Keeps the pose the client has now for the replays, as of seconds into the frame.
+    void RecordPose(float seconds);
 
     void* mOwner; // 0x1C object the animation client is registered with
 

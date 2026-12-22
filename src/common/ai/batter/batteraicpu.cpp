@@ -89,7 +89,7 @@ void cBatterAICPU::OnNewBatter()
 // Starts the CPU timing state once the pitch prediction reaches its flight window.
 void cBatterAICPU::CheckPitchFlightTime()
 {
-    if (!mPlanned && mScene->mBall->mUnk38C == 2) {
+    if (!mPlanned && mScene->mBall->mAction == 2) {
         if (mScene->mBall->mFlightTime <= 1.0f / 30.0f || mScene->mBall->mFlightTime >= 0.5f)
             return;
         PlanSwing();
@@ -816,7 +816,7 @@ void cBatterAICPU::TimeShowdownSwing()
     float base = mBatterAI->GetSwingTimingOffset(mPlan.mLeftRight);
     float window = mBatterAI->GetTimingWindow();
     float expected = mExpectedSpeed.GetSpeed(mScene->GetPitchingSide());
-    float speed = Length(mScene->mBall->Unk80189618(0.0f)) * 0.05681818f;
+    float speed = Length(mScene->mBall->GetVelocityAfter(0.0f)) * 0.05681818f;
     int difficulty = GetOtherSceneDifficulty();
     float par = 15.0f;
     switch (difficulty) {
@@ -898,7 +898,7 @@ void cBatterAICPU::TimeSwing()
 {
     cBallActor* ball = mScene->mBall;
     float expected = mExpectedSpeed.GetSpeed(mScene->GetPitchingSide());
-    float speed = Length(ball->Unk80189618(0.0f)) * 0.05681818f;
+    float speed = Length(ball->GetVelocityAfter(0.0f)) * 0.05681818f;
     float surprise = abs(expected - speed) * (1.0f / 12.0f);
     surprise = CLAMP(surprise, 0.0f, 1.0f);
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
@@ -1073,7 +1073,7 @@ bool cBatterAICPU::CanUseSwingDecision()
 {
     if (!mBatterAI->mOffer.IsOpen() || (mPlanned && !mPlan.mSwings))
         return true;
-    return mScene->mBall->Unk8018AD20() != 0;
+    return mScene->mBall->IsFoul() != 0;
 }
 
 // Where the planned swing is aimed.
@@ -1101,8 +1101,8 @@ int cBatterAICPU::SelectSwingAction(int* action, int* strategySwing, int* timing
                 *action = 2;
                 return 1;
             }
-        } else if (mPlanned && mPlan.mSwings && ball->mUnk38C == 2) {
-            float remaining = ball->GetUnk41C() - ball->mFlightTime;
+        } else if (mPlanned && mPlan.mSwings && ball->mAction == 2) {
+            float remaining = ball->GetPlateTime() - ball->mFlightTime;
             if (remaining <= mPlan.mTiming + 1.5 * (1.0f / 60.0f)) {
                 *action = 1;
                 *strategySwing = 1;
@@ -1110,8 +1110,8 @@ int cBatterAICPU::SelectSwingAction(int* action, int* strategySwing, int* timing
                 return 1;
             }
         }
-    } else if (mPlanned && mPlan.mSwings && ball->mUnk38C == 2) {
-        float remaining = ball->GetUnk41C() - ball->mFlightTime;
+    } else if (mPlanned && mPlan.mSwings && ball->mAction == 2) {
+        float remaining = ball->GetPlateTime() - ball->mFlightTime;
         if (remaining <= mPlan.mTiming + 1.5 * (1.0f / 60.0f)) {
             *action = 1;
             *timingFlag = mPlan.mTimed;
@@ -1210,7 +1210,7 @@ void cBatterAICPU::OnPitchReleased(const COORD3& position)
 {
     mPlanned = 0;
     mPlan.Clear();
-    float speed = Length(mScene->mBall->Unk80189618(0.0f)) * 0.05681818f;
+    float speed = Length(mScene->mBall->GetVelocityAfter(0.0f)) * 0.05681818f;
     mExpectedSpeed.AddPitch(speed, mScene->GetPitchingSide());
 }
 

@@ -490,7 +490,7 @@ int PlayState::GetPitchZoneMask()
     COORD2 target = pitcherAI->GetPitchTarget();
     if (pitcherAI->IsWithin(&target, 1.0f) == true) {
         zone = ball->GetZoneIndex(mBatter->Unk80256AF8(), 0);
-        taken = ball->HasUnkZoneKind();
+        taken = ball->IsInZoneCorner();
     }
     bool unknown = false;
     if (IsBunt() && mUnk40C) {

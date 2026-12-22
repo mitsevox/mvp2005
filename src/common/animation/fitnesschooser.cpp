@@ -519,11 +519,11 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
         if (!ball)
             continue;
         if (lbl_806EF9D0) {
-            ballStart = ball->Unk8018959C(startTime + 0.5f);
-            ballEnd = ball->Unk8018959C(endTime + 0.5f);
+            ballStart = ball->GetPositionAfter(startTime + 0.5f);
+            ballEnd = ball->GetPositionAfter(endTime + 0.5f);
         } else {
-            ballStart = ball->Unk8018959C(startTime);
-            ballEnd = ball->Unk8018959C(endTime);
+            ballStart = ball->GetPositionAfter(startTime);
+            ballEnd = ball->GetPositionAfter(endTime);
         }
         tries++;
         if (firstState == 3 && state == 3) {
@@ -635,7 +635,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
         choice->mFit.mHasRate = choice->mFit.mRate > 1.0001f || choice->mFit.mRate < 0.9999f;
 
         placement.Inverse();
-        ballEnd = ball->Unk8018959C(bestTime);
+        ballEnd = ball->GetPositionAfter(bestTime);
         placement.TransformPoint(ballEnd, ballStart);
         choice->mFit.mOffset = Subtract(ballStart, entry.mPosition);
         if (player->SceneSlot4())

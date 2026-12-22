@@ -710,12 +710,6 @@ void cLivePlayAI::QueueWatchTask(float time, int first, int second)
     task->mUnk50.y = 0.0f;
 }
 
-// The square of the distance between two points.
-static inline float DistanceSquared(const COORD3& a, const COORD3& b)
-{
-    return LengthSquared(Subtract(a, b));
-}
-
 // How far a fielder deep in the field has to throw: 1 for a throw within 170 feet, 2 for a longer
 // one, 0 for a fielder within 160 feet of home plate.
 int cLivePlayAI::GetThrowDepth(cPlayer* player, COORD3 point)
@@ -834,9 +828,9 @@ bool cLivePlayAI::IsMiddleInfielderReceiving(cPlayer* player, int wide)
         return false;
     cBallActor* ball = player->mScene->mBall;
     if (ball->mAttachedPlayer == player) {
-        if (ball->mUnk390 != 3)
+        if (ball->mLastAction != 3)
             return false;
-    } else if (ball->mUnk38C != 3 || (cPlayer*)ball->mUnk374 != player) {
+    } else if (ball->mAction != 3 || ball->mReceiver != player) {
         return false;
     }
     return true;
@@ -1120,7 +1114,7 @@ void cLivePlayAI::ResetTaskOptionsForOtherHolder(int slot, FielderTaskRecord* re
 void cLivePlayAI::UpdateTask32(int slot, FielderTaskRecord* record)
 {
     cPlayer* fielder = GetDefender(slot);
-    bool thrown = mBall->mUnk38C == 3;
+    bool thrown = mBall->mAction == 3;
     if (thrown == 1) {
         record->mList.mTasks[0].ResetOptions();
         ClearBothBaseAssignments(slot);
@@ -1348,13 +1342,13 @@ bool cLivePlayAI::QueuePitcherAlternateHomeTask()
 bool cLivePlayAI::FollowThrowToBase(int slot)
 {
     cBallActor* ball = mScene->mBall;
-    cPlayer* receiver = (cPlayer*)ball->mUnk374;
+    cPlayer* receiver = ball->mReceiver;
     if (ball->mAttachedPlayer == 0 && receiver) {
         int base = mSituation.mBaseAssignments90.FindLastAssignedBase(receiver->mInt460);
         SelectTaskFielder(slot);
         if (IsUserFielding() == 1 && (base != 3 || GetAdditionalFielderSlot() == -1)) {
             ClearSelectedTasks(0, 0);
-            fn_8022A71C(this, base, ball->mUnk378);
+            fn_8022A71C(this, base, ball->mThrower);
             QueueTask41();
             return true;
         }
@@ -1525,7 +1519,7 @@ int cLivePlayAI::FindNearestFielder(int exceptSlot, int infielders, int check)
     cBallActor* ball = mScene->mBall;
     if (!timed) {
         const float ahead = 1.5f;
-        point = ball->Unk8018959C(ahead);
+        point = ball->GetPositionAfter(ahead);
     }
     for (int slot = 0; slot < 9; slot++) {
         if (slot == exceptSlot)

@@ -12,6 +12,13 @@ struct GeomIntersectionList {
     GeomIntersection* mTail;  // 0x04 the last result
     int mCount;               // 0x08 how many results the list holds
 
+    GeomIntersectionList() {
+        mCount = 0;
+        mHead = 0;
+        mTail = 0;
+    }
+    ~GeomIntersectionList() { Release(); }
+
     // Puts a filled-in result in the list, before the first one farther away.
     void Add(GeomIntersection* result) {
 #line 114 "/mvp2004/source/common/geomlib/constraintgroup.h"

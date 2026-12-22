@@ -350,7 +350,7 @@ void cUmpireAI::SignalDroppedThirdStrike(cBallActor*) {
 
 // Requests a ruling from the ball's position while the live-ball ruling is pending.
 void cUmpireDecision::CheckUnruledLiveBall(cBallActor* ball) {
-    if (ball->mUnk38C == 1 && mBallRuling == -1)
+    if (ball->mAction == 1 && mBallRuling == -1)
         fn_801BDB84(this, ball, 0, 0, gZeroCoord3);
 }
 
@@ -371,7 +371,7 @@ void cUmpireDecision::UseLiveBallRuling(cBallActor* ball) {
     mBallRuling = 0;
     mDecisionPhase = 1;
     mPlayEndCode = 6;
-    if (ball->mUnk38C == 1)
+    if (ball->mAction == 1)
         RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_FAIR, 0, 0, 0);
 }
 

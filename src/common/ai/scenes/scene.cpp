@@ -125,7 +125,7 @@ extern const char* lbl_80620150;                // The name of the viewport that
 // mode is what is played: 0 for a game, 1 for the picture of a player being created, 2 to 11 for
 // the practices and 12 for a scene without the computer's AI.
 cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
-    : mUnk6C8(0), mMode(mode), mBackend(setup), mUnk700(0)
+    : mThrowSolver(0), mMode(mode), mBackend(setup), mUnk700(0)
 {
     int i;
     mUnk748 = unk748;
@@ -320,7 +320,7 @@ cTPScene::~cTPScene()
     SAFE_DELETE(mColliderManager);
     SAFE_DELETE(mScriptInput);
     SAFE_DELETE(mLightCollider);
-    SAFE_DELETE(mUnk6C8);
+    SAFE_DELETE(mThrowSolver);
     Clear();
     SAFE_DELETE(mStadium);
     for (int slot = 0; slot < mBallSlotCount; ++slot)
@@ -564,7 +564,7 @@ void cTPScene::ThrowDebugBall()
             COORD3 ahead, up, side;
             GetLayerCamera(kMainLayer)->mDebugView->CopyViewAxes(&ahead, &up, &side);
             ahead = Scale(Normalize(ahead), lbl_8061CA28);
-            ball->mFlight->mUnkAF0 = 1;
+            ball->mFlight->mUsesBallpark = 1;
             fn_8018C9C8(ball, &position, &ahead, &lbl_8068BEB8);
         }
     }
@@ -694,10 +694,10 @@ void cTPScene::DrawHitTargets()
         cBallActor* ball = mBall;
         float time = 0.0f;
         float landed = 999999.0f;
-        if (ball->mUnk38C == 1) {
+        if (ball->mAction == 1) {
             time = ball->GetFlightTime();
-            float event11 = ball->GetFirstEvent11Time();
-            float event10 = ball->GetFirstEvent10Time();
+            float event11 = ball->GetFirstGroundTime();
+            float event10 = ball->GetFirstWallTime();
             float event24 = ball->FindNextEventTime(0.0f, 24);
             float event13 = ball->FindNextEventTime(0.0f, 13);
             float event14 = ball->FindNextEventTime(0.0f, 14);
@@ -1677,8 +1677,8 @@ void cTPScene::UpdateHitDistances()
         cBallActor* ball = mBallSlots[i].mBall;
         int distance = 0;
         bool hit = mMode == 7
-            ? ball->mUnk38C == 1 || ball->mUnk38C == 4
-            : ball->mUnk38C == 1
+            ? ball->mAction == 1 || ball->mAction == 4
+            : ball->mAction == 1
                 && (ball->GetPoseState() == 3 || ball->GetPoseState() == 4
                     || ball->GetPoseState() == 5);
         if (hit) {
@@ -2257,7 +2257,7 @@ int cTPScene::IsLivePlayShown()
         cBallActor* ball = mBall;
         if (!camera->Slot9() && !mReplay->IsActive() && !layer->mReplay)
             return 1;
-        if (camera->Slot9() && ball->mUnk38C == 1 && ball->Unk8018AD2C())
+        if (camera->Slot9() && ball->mAction == 1 && ball->IsPlayable())
             return 1;
     }
     return 0;
@@ -2362,7 +2362,7 @@ float cSceneReplay::GetEndTime()
 {
     float time = mScene->mSamples.GetLastFrame(0) * (1.0f / 60.0f);
     if (mQuick) {
-        float ballTime = mScene->mBall->GetUnkTrackTotal() + 0.16f;
+        float ballTime = mScene->mBall->GetPathEndTime() + 0.16f;
         if (ballTime < time)
             time = ballTime;
     }
@@ -2386,10 +2386,10 @@ void cSceneReplay::SetActive(int active)
     if (!active) {
         mAutoPlay = 0;
         mQuick = 0;
-        mScene->mBall->SetUnk4B0(0.0f);
+        mScene->mBall->SetTrailStrength(0.0f);
     } else {
         cBallActor* ball = mScene->mBall;
-        ball->SetUnk4B4(fn_801886C0(ball));
+        ball->SetTrailLength(fn_801886C0(ball));
     }
 
     mCamera = 0;
@@ -2473,7 +2473,7 @@ int cSceneReplay::CanReplay()
     if (pitchTime < first)
         return 0;
     cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C == 2 && ball->GetFlightTime() < ball->GetUnk41C() + 0.2f)
+    if (ball->mAction == 2 && ball->GetFlightTime() < ball->GetPlateTime() + 0.2f)
         return 0;
     if (mScene->GetCurrentID() == kStateLivePlay && !mScene->GetLayerCamera(cTPScene::kMainLayer)->Slot9())
         return 0;
@@ -2669,7 +2669,7 @@ void cSceneReplay::Draw()
             fn_80188044(mScene->mBall, 0);
         } else {
             cBallActor* ball = mScene->mBall;
-            ball->SetUnk4B0(1.1f);
+            ball->SetTrailStrength(1.1f);
             fn_801889C0(ball);
         }
     }

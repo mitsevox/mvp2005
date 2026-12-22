@@ -221,7 +221,7 @@ void cMovementRequest::WatchBall(cTPScene* scene, cPlayer* player, int options)
     if (player->IsWarmingUp())
         return;
     int calling = scene->mUnk700->mUmpireAI->IsBallCallTimerRunning();
-    int moving = scene->mBall->Unk8018AD2C();
+    int moving = scene->mBall->IsPlayable();
     int inPlay = scene->mUnk700->mUmpireAI->GetBallPutInPlay();
     int slot = player->mSlot;
     if (calling || !moving) {
@@ -232,15 +232,15 @@ void cMovementRequest::WatchBall(cTPScene* scene, cPlayer* player, int options)
     } else if (player->mHeldBall == 0) {
         player->SetWatchingBall(1);
         cBallActor* ball = scene->mBall;
-        if (ball->mUnk38C == 3 && (cPlayer*)ball->mUnk374 != player) {
-            player->LookAt(ball->mUnk3D0, 0.2f, 0);
+        if (ball->mAction == 3 && ball->mReceiver != player) {
+            player->LookAt(ball->mThrowTarget, 0.2f, 0);
         } else if (inPlay == 0 && slot != 1 && slot != 14) {
             COORD3 point = gZeroCoord3;
             point.y = 36.0f;
             player->LookAt(point, 0.2f, 0);
         } else {
             float duration = 0.2f;
-            if (ball->mUnk38C == 1 && slot != 1 && slot != 14)
+            if (ball->mAction == 1 && slot != 1 && slot != 14)
                 duration = 0.001f;
             player->LookAtBall(duration, options);
         }
@@ -406,12 +406,12 @@ int cMovementRequest::ShouldFinishTurn(cPlayer* player, cChooseTarget* target, c
 int cMovementRequest::GetRollingSpeedKind(cPlayer* player, cBallActor* ball, float time)
 {
     if (ball->mAttachedPlayer == 0) {
-        float height = ball->Unk8018959C(time).y;
+        float height = ball->GetPositionAfter(time).y;
         if (height < 12.0f) {
             float crawl = (lbl_8061E6A0 * 17.6f) * (lbl_8061E6A0 * 17.6f);
             float slow = (lbl_8061E6A4 * 17.6f) * (lbl_8061E6A4 * 17.6f);
             float medium = (lbl_8061E6A8 * 17.6f) * (lbl_8061E6A8 * 17.6f);
-            COORD3 velocity = ball->Unk80189618(time);
+            COORD3 velocity = ball->GetVelocityAfter(time);
             float speed = DotProduct(velocity, velocity);
             if (speed < crawl)
                 return 1;

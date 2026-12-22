@@ -880,7 +880,7 @@ public:
 
     float mThrowAccuracy;   // 0x5C the player's fielding ratings, 0 to 1
     float mThrowStrength;   // 0x60
-    float mFloat64;         // 0x64 unknown use: 0 after Reset
+    float mThrowSpeed;      // 0x64 of the throw being made, inches a second
     float mFielding;        // 0x68
     float mRange;           // 0x6C
     int mInt70;             // 0x70 unknown use: 0 after Reset

@@ -1,6 +1,7 @@
 #ifndef SCENEPRIVATE_H
 #define SCENEPRIVATE_H
 
+#include "common/ai/physics/throwsolver.h"
 #include "common/animation/animactor.h"
 #include "common/clamp.h"
 #include "realcore/realmath.h"
@@ -28,12 +29,6 @@ public:
 
 private:
     char mPad24[0x3C8];
-};
-
-// Something the scene can own that nothing in this build makes (destructor 0x8019D014).
-class Unk8019D014 {
-public:
-    ~Unk8019D014();
 };
 
 // The scene-owned replay state. In progress: only the fields used here are described.

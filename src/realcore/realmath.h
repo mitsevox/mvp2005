@@ -175,6 +175,16 @@ inline COORD4 MakePoint(const COORD3& point, float w) {
     return c;
 }
 
+// A place, whose fourth number is 1 so that a matrix moves it as well as turns it.
+inline COORD4 MakePoint(const COORD3& point) {
+    COORD4 c;
+    c.x = point.x;
+    c.y = point.y;
+    c.z = point.z;
+    c.w = 1.0f;
+    return c;
+}
+
 inline COORD3 Add(const COORD3& a, const COORD3& b) {
     COORD3 r;
     r.x = a.x + b.x;
@@ -296,6 +306,11 @@ inline float DotProduct(const COORD3& a, const COORD3& b) {
 
 inline float LengthSquared(COORD3 v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+// The squared distance between two points.
+inline float DistanceSquared(const COORD3& a, const COORD3& b) {
+    return LengthSquared(Subtract(a, b));
 }
 
 inline float Length(const COORD3& v) {

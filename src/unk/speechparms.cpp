@@ -1580,7 +1580,7 @@ int InfieldGapToMask(int depth, int catchDepth, int area, int hitType, int hitKi
         COORD3 point;
         float time;
         cPlayer* fielder = fn_801DC1CC(scene->mUnk700->mFielderAI, &point, &time);
-        float ballTime = ball->GetFirstEvent11Time();
+        float ballTime = ball->GetFirstGroundTime();
         if (side && fielder) {
             float runTime = fielder->GetRunTime(point, 3, 9);
             if (runTime > ballTime - ball->mFlightTime) {

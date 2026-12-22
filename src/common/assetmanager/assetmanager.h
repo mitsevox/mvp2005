@@ -559,6 +559,8 @@ public:
     int GetMowPattern() const { return mMowPattern; }
     // The batting minigame's targets: one picture as they appear, and one they fade into.
     EAGL::TAR* GetTargetTexture() const { return mStadium.GetTargetTexture(); }
+    EAGL::TAR* GetBallShadowTexture() const { return mPreloadAssets.mBallShadowTexture; }
+    EAGL::TAR* GetBallSpriteTexture() const { return mPreloadAssets.mBallSpriteTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mStadium.GetGrownTargetTexture(); }
     void LoadFont(int font);
     int FindFont(const char* name) const;

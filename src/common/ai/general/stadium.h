@@ -86,7 +86,11 @@ private:
     void UpdateComponentFlag(int component, cStadiumComponentFlags* destination,
                              cStadiumComponentSource* source, bool publish);
 
-    char mPad360[0x10];                            // 0x360 other stadium state not read here
+public:
+    int mStrongShadows;                             // 0x360 the light casts the shadows of a clear day
+    COORD3 mShadowLight;                            // 0x364 where the light that casts them is
+
+private:
     EAGL::Colour mIrradianceColour;                 // 0x370 stadium's lighting contribution
     char mPad374[0x4];                             // 0x374 other in-game stadium state
     float mNetScale;                               // 0x378 scale from the stadium net model

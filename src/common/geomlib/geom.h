@@ -283,6 +283,10 @@ inline GeomVec3 v3scale(const COORD3& v, float s) {
     return GeomVec3(v.x * s, v.y * s, v.z * s);
 }
 
+inline GeomVec3 v3sub(const COORD3& a, const COORD3& b) {
+    return GeomVec3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
 inline float v3dot(const COORD3& a, const COORD3& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }

@@ -1076,7 +1076,7 @@ void cPitcherAIState::InitiatePitch()
     if (mUnkC == 0)
         PrepareCPUPitch();
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
-    GetBall()->SetUnk394(mUnkC);
+    GetBall()->SetPitch(mUnkC);
     InstallOwnedAction(CreateWindupActions());
     pitcher->mInt8F0 = 1;
     RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_PITCH_INITIATED, 0, 0, 0);
@@ -1415,7 +1415,7 @@ void cPitcherAIState::ReleasePitch(const COORD3& position)
             delivery.mEffectiveness = 1.0f;
             mAccuracy = delivery.mAccuracy;
             mEffectiveness = delivery.mEffectiveness;
-            mScene->mBall->SetUnk394(15);
+            mScene->mBall->SetPitch(15);
         }
     }
 
@@ -1775,7 +1775,7 @@ void cPitcherAI::UpdateState1()
                 mState->InitiatePitch();
                 cBallActor* ball = GetScene()->mBall;
                 if (!ball->HasPitcherRatingKind())
-                    ball->SetUnk4B0(99.0f);
+                    ball->SetTrailStrength(99.0f);
             }
         }
     }
@@ -1879,7 +1879,7 @@ void cPitcherAI::OnSetupPlay()
     RefreshPitchList();
     cBallActor* ball = GetScene()->mBall;
     cPlayer* pitcher = GetScene()->mPlayers[0];
-    if (ball && pitcher && ball->Unk8018AD2C() == 1)
+    if (ball && pitcher && ball->IsPlayable() == 1)
         ball->AttachToPlayer(pitcher);
 
     if (GetScene()->mMode == 3) {
@@ -2011,7 +2011,7 @@ void cPitcherAI::OnEvent8017B5F4(int)
     } else {
         mManager->mUnk8.mUnkC = 0;
     }
-    GetScene()->mBall->SetUnk4B0(0.0f);
+    GetScene()->mBall->SetTrailStrength(0.0f);
 }
 
 // Marks the shared event while setting the pitcher's event flag.
@@ -2030,7 +2030,7 @@ void cPitcherAI::Unk8023590C()
     event.mUnkC = 1;
     event.mUnk10 = 0;
     SetUnk60(1);
-    GetScene()->mBall->SetUnk4B0(0.0f);
+    GetScene()->mBall->SetTrailStrength(0.0f);
 }
 
 // Waits three seconds after a play before the next pitch, and counts the pitches the side has

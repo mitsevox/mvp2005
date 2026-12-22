@@ -47,10 +47,12 @@ enum eGameEvent {
     UMPIREEVENT_SIGNAL = 0x3B,
     UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS = 0x3C,
     BALLEVENT_PITCH_RELEASED = 0x3D,
+    BALLEVENT_PITCH_RADAR = 0x3E,
     BALLEVENT_COLLIDE = 0x3F,
     BALLEVENT_STRIKEOUT = 0x40,
     BALLEVENT_STRIKE = 0x41,
     BALLEVENT_HIT = 0x42,
+    BALLEVENT_LOOSE = 0x43,
     BALLEVENT_CHECKSWINGCONTACT = 0x44,
     BALLEVENT_FOUL = 0x45,
     BALLEVENT_FOUL_TEXTONLY = 0x46,
@@ -302,11 +304,11 @@ public:
     void Set(const COORD2& location, int pitch, float flightTime, float unk18, float unk1C, int unk20,
              int unk24)
     {
+        mPitch = pitch;
         mLocation = location;
         mFlightTime = flightTime;
         mUnk18 = unk18;
         mUnk1C = unk1C;
-        mPitch = pitch;
         mUnk20 = unk20;
         mUnk24 = unk24;
     }
@@ -318,6 +320,24 @@ public:
     float mUnk1C;      // 0x1C
     int mUnk20;        // 0x20
     int mUnk24;        // 0x24
+};
+
+// The bat has hit the ball.
+class cBallHitEvent : public cGameEvent {
+public:
+    cBallHitEvent() : cGameEvent(BALLEVENT_HIT), mBall(0) {}
+    virtual ~cBallHitEvent() {}
+
+    void Set(float timing, float leftRight, cBallActor* ball)
+    {
+        mTiming = timing;
+        mLeftRight = leftRight;
+        mBall = ball;
+    }
+
+    float mTiming;      // 0x08 how early or late the swing was
+    float mLeftRight;   // 0x0C how far to the side the hit went
+    cBallActor* mBall;  // 0x10
 };
 
 // The umpire has called a ball.
@@ -801,15 +821,46 @@ public:
     int mUnk14;                 // 0x14
 };
 
+// The catcher has caught a pitch, and the radar gun shows its speed. In progress: what two of the
+// members are is unknown.
+class cPitchRadarEvent : public cGameEvent {
+public:
+    cPitchRadarEvent() : cGameEvent(BALLEVENT_PITCH_RADAR) {}
+    virtual ~cPitchRadarEvent() {}
+
+    void SetSpeed(int speed) {
+        mSpeed = speed;
+        mUnk10 = 0;
+    }
+    void SetScreenPosition(float x, float y) {
+        mScreenX = x;
+        mScreenY = y;
+    }
+
+    int mUnk08;      // 0x08
+    int mSpeed;      // 0x0C miles an hour
+    int mUnk10;      // 0x10 set to 0 with the speed
+    float mScreenX;  // 0x14 where the pitch crossed the plate, as a part of the screen
+    float mScreenY;  // 0x18
+};
+
 // The ball hits a player.
 class cHitByBallEvent : public cGameEvent {
 public:
-    cHitByBallEvent();
+    cHitByBallEvent() : cGameEvent(PLAYEREVENT_HIT_BY_BALL) {}
+    virtual ~cHitByBallEvent() {}
+
+    void Set(cPlayer* player, float speed, int action, int part) {
+        mPlayer = player;
+        mSpeed = speed;
+        mAction = action;
+        mPart = part;
+    }
 
     cPlayer* mPlayer;           // 0x08
     float mSpeed;               // 0x0C of the ball, in inches a second
-    int mUnk10;                 // 0x10
-    int mUnk14;                 // 0x14
+    int mAction;                // 0x10 an eBallAction: what was last done with the ball
+    int mPart;                  // 0x14 the part of the body, as the hit shape is tagged
 };
 
 // A runner runs into the catcher.
@@ -839,21 +890,38 @@ public:
     COORD3 mPosition;           // 0x08
 };
 
-// The ball hits a foul pole. In progress.
+// The ball hits a foul pole.
 class cFoulPoleCollisionEvent : public cGameEvent {
 public:
-    cFoulPoleCollisionEvent();
+    cFoulPoleCollisionEvent() : cGameEvent(BALLEVENT_FOUL_POLE_COLLISION) {}
+    virtual ~cFoulPoleCollisionEvent() {}
 
     COORD3 GetPosition() const { return mPosition; }
+    void SetPosition(const COORD3& position) { mPosition = position; }
+    void SetSpeed(float speed) { mSpeed = speed; }
 
     COORD3 mPosition; // 0x08
     float mSpeed;     // 0x14
 };
 
-// The ball in the batting mini-game hits something. In progress: how large it is is unknown.
+// What the ball of the batting mini-game can hit. In progress: the ones without a name are made of
+// metal up to TARGET_UNK_D, and of wood from 1 to 3.
+enum eTargetSurface {
+    TARGET_TRAMPOLINE = 9,
+    TARGET_GROUND,
+    TARGET_WALL,
+    TARGET_FENCE,
+    TARGET_UNK_D,
+    TARGET_RIGHT_FOUL_POLE,
+    TARGET_LEFT_FOUL_POLE
+};
+
+// The ball in the batting mini-game hits something.
 class cTargetCollisionEvent : public cGameEvent {
 public:
-    cTargetCollisionEvent();
+    cTargetCollisionEvent() : cGameEvent(BATTINGMINIMODEEVENT_TARGET_COLLISION), mSurface(0) {}
+    virtual ~cTargetCollisionEvent() {}
+    void SetSurface(int surface) { mSurface = surface; }
 
     int mSurface; // 0x08 what the ball hit
 };

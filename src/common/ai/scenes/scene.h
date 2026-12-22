@@ -68,7 +68,7 @@ class cColliderManager;
 class cCrowdRender;
 class cFlagRender;
 class cParticleManager;
-class Unk8019D014;
+class cThrowSolver;
 class Unk802FF6B4;
 class Unk8031A7CC;
 class Unk8031B4EC;
@@ -181,7 +181,7 @@ public:
     void OnBallPutInPlay();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail);
-    void OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner);
+    void OnBallDeflected(int event, cBallActor* ball, cPlayer* player);
     void RefreshRosterAssignments();
     void ResetFieldingAndPitchCountdown();
     int GetWindupEvent();
@@ -361,6 +361,7 @@ class cScriptManager;
 // The field slots with a fixed role.
 enum ePlayerSlot {
     kSlotPitcher = 0,
+    kSlotCatcher = 1,
     kSlotBatter = 9,
     kSlotRunnerFirst = 10,
     kSlotRunnerSecond = 11,
@@ -430,7 +431,7 @@ public:
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
     cStadiumScoreboard* mScoreboard; // 0x6C0 stadium scoreboard
     cCollider* mLightCollider;   // 0x6C4 the geometry that the ground's light is read from
-    Unk8019D014* mUnk6C8;        // 0x6C8 unknown use: only deleted, never made
+    cThrowSolver* mThrowSolver;  // 0x6C8 works out throws, made with the first ball
     cBallActor* mBall;           // 0x6CC the ball in play
     int mBallPoolCursor;         // 0x6D0 start index when scanning the ball pool backwards
     int mSelectedBallSlot;      // 0x6D4 selected pool index, or -1 when no ball is selected

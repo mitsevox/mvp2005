@@ -411,9 +411,9 @@ int SceneSounds::GetLandingArea(int obviousFoul, COORD3 landing, int direction, 
     COORD3 barrier = { -1.0f, -1.0f, -1.0f };
     if (depth == 3) {
         if (standsTime > 0.0f && standsTime < groundTime) {
-            barrier = ball->Unk8018959C(standsTime - ball->GetFlightTime());
+            barrier = ball->GetPositionAfter(standsTime - ball->GetFlightTime());
         } else if (fenceTime > 0.0f && fenceTime < groundTime) {
-            barrier = ball->Unk8018959C(fenceTime - ball->GetFlightTime());
+            barrier = ball->GetPositionAfter(fenceTime - ball->GetFlightTime());
         }
     }
     int area;

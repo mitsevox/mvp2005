@@ -237,11 +237,11 @@ int cBatActor::SavePose(unsigned int** stream)
             player = (unsigned char)mPlayer->mByte70C;
             team = mPlayer->mInt708;
         }
-        out[0] = mUnk380;
-        out[1] = mBatKind;
-        out[2] = player;
-        out[3] = team;
-        *stream = out + 4;
+        SaveWord(&out, mUnk380);
+        SaveWord(&out, mBatKind);
+        SaveWord(&out, player);
+        SaveWord(&out, team);
+        *stream = out;
         return 1;
     }
     return 0;

@@ -110,7 +110,7 @@ bool cPlayer::RollCleanCatch(int catchKind)
 {
     if (!mScene || (mScene->mBackend->mSettings && !mScene->mBackend->mSettings->mFieldingErrors))
         return true;
-    float speed = Length(mScene->mBall->Unk80189618(0.0f));
+    float speed = Length(mScene->mBall->GetVelocityAfter(0.0f));
     const float slowest = 352.0f;
     if (speed < slowest)
         return true;
@@ -706,7 +706,7 @@ void cPlayerRunnerWatch::Reset()
     mFielding = 0.0f;
     mRange = 0.0f;
     mFloatA0 = 0.0f;
-    mFloat64 = 0.0f;
+    mThrowSpeed = 0.0f;
     mFloat80 = 0.0f;
     mInt9C = -1;
     mInt94 = -1;

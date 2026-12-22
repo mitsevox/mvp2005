@@ -62,17 +62,58 @@ public:
 class cBallFlight;
 class cPlayer;
 class cTPScene;
+class cGameEvent;
 
-// Where the ball is and how it is turned. In progress: what mUnk1C counts is not known.
+// What was last done with the ball.
+enum eBallAction {
+    BALL_HELD = 0,
+    BALL_HIT = 1,
+    BALL_PITCHED = 2,
+    BALL_THROWN = 3,
+    BALL_LOOSE = 4      // dropped, or knocked off its path
+};
+
+// How the ball is moving.
+enum eBallPoseState {
+    BALL_IN_HAND = 1,
+    BALL_CAUGHT_UP = 2, // it flew into something that holds it, such as a net
+    BALL_IN_AIR = 3,
+    BALL_BOUNCING = 4,
+    BALL_ROLLING = 5,
+    BALL_STOPPED = 6
+};
+
+// What can happen to the ball along its path. In progress: the kinds that nothing reads by name
+// are only described.
+enum eBallFlightEvent {
+    FLIGHT_STOPPED = 1,
+    FLIGHT_BOUNCE = 2,
+    FLIGHT_FIRST_BOUNCE = 3,
+    FLIGHT_CAUGHT_UP = 4,
+    FLIGHT_ABOVE_TEN_FEET = 5,          // before the first bounce, on the way up
+    FLIGHT_BELOW_TEN_FEET = 6,          // before the first bounce, on the way down
+    FLIGHT_FIRST_BELOW_SIX_FEET = 7,    // before the first bounce
+    FLIGHT_BELOW_TEN_FEET_AGAIN = 8,    // at any time
+    FLIGHT_BELOW_FIVE_FEET = 9,         // at any time
+    FLIGHT_BALLPARK = 10,               // something in the ballpark other than the ground
+    FLIGHT_GROUND = 11,
+    FLIGHT_FOUL_POLE = 12,
+    FLIGHT_PADDED_WALL = 13,
+    FLIGHT_WALL = 14,
+    FLIGHT_PEAK = 25
+};
+
+// Where the ball is, how it is turned and how it is moving.
 class cBallPose {
 public:
-    cBallPose() : mOrientation(gZeroQuat), mPosition(gZeroCoord3), mUnk1C(0) {}
-    // Moves the pose to position; mUnk1C becomes 3, as Reset leaves it.
-    void SetPosition(const COORD3& position) { mPosition = position; mUnk1C = 3; }
+    cBallPose() : mOrientation(gZeroQuat), mPosition(gZeroCoord3), mState(0) {}
+    const COORD3& GetPosition() const { return mPosition; }
+    // Moves the pose to position, in the air.
+    void SetPosition(const COORD3& position) { mPosition = position; mState = BALL_IN_AIR; }
 
     cQuat mOrientation;  // 0x00
     COORD3 mPosition;    // 0x10
-    int mUnk1C;          // 0x1C 0 when built, 3 after Reset
+    int mState;          // 0x1C an eBallPoseState
 };
 
 // One event in the flight model's table of 100. The event retains its pose state and position.
@@ -80,155 +121,201 @@ class cBallFlightEntry {
 public:
     // Flight events preserve the pose position and state for later queries.
     cBallFlightEntry(const cBallPose& pose, int kind, float time)
-        : mKind(kind), mTime(time), mPosition(pose.mPosition), mPoseKind(pose.mUnk1C) {}
+        : mKind(kind), mTime(time), mPosition(pose.mPosition), mPoseState(pose.mState) {}
     cBallFlightEntry() : mKind(0), mTime(-1.0f) {}
 
-    int GetPoseKind() const { return mPoseKind; }
+    int GetKind() const { return mKind; }
+    int GetPoseState() const { return mPoseState; }
 
-    int mKind;           // 0x00
+    int mKind;           // 0x00 an eBallFlightEvent
     float mTime;         // 0x04
     COORD3 mPosition;    // 0x08 position at the event
-    int mPoseKind;       // 0x14 pose state at the event
+    int mPoseState;      // 0x14 pose state at the event
 };
 
-// A snapshot of the ball for the flight model: its pose, four vectors and the model's entry table.
-// The flight model holds two (0x58 and 0xA34). In progress: the vectors' and counters' meanings
-// are not known yet.
+// How a ballpark's ground takes a bounce.
+struct cBallSurface {
+    float mInfieldBounce;   // 0x00 part of the speed into the ground that comes back
+    float mOutfieldBounce;  // 0x04
+    float mGrip;            // 0x08 part of the ball's slide that a bounce takes away
+    float mMaxGrip;         // 0x0C most speed a rolling ball loses in one step
+    float mSpinKept;        // 0x10 part of the spin that a bounce leaves
+};
+
+// How a ballpark's air acts on the ball.
+struct cBallAir {
+    float mDrag;    // 0x0
+    float mLift;    // 0x4 the pull of its spin across its path
+    float mGyro;    // 0x8 the pull along the axis that it is turned around
+};
+
+// The ground, walls and air of one ballpark.
+struct cBallConditions {
+    cBallSurface mSurface;  // 0x00
+    float mWallBounce;      // 0x14
+    cBallAir mAir;          // 0x18
+};
+
+class cBallPrediction;
+
+// A moment of the ball's flight, which the flight model moves on one frame at a time.
 class cBallState {
 public:
     cBallState();
     cBallState(cBallFlight* flight);
     // Back to the starting values, owned by flight.
     void Reset(cBallFlight* flight);
-    // Called right after mUnk40 and mUnk4C are set. Both are empty in this build.
-    void OnSetUnk40();
-    void OnSetUnk4C();
-    // 0 once mUnk70 is set; otherwise sets it when the pose's mUnk1C is 6 or 2, and returns 1.
+    // Called right after the velocity and the spin are set. Both are empty in this build.
+    int GetAction() const { return mAction; }
+    int HasBounced() const { return mHasBounced; }
+    int IsNearWalls() const { return mNearWalls; }
+    void OnSetVelocity();
+    void OnSetSpin();
+    // 0 once mFinished is set; otherwise sets it when the ball has stopped, and returns 1.
     int IsRunning();
     const cBallFlightEntry* FindNextEvent(float time);
-    float FindNextEventTime(float time, int kind);
+    float FindNextEventTime(int kind, float time);
     const cBallFlightEntry* FindPreviousEvent(float time);
-    float FindPreviousEventTime(float time, int kind);
-    int Unk80193AB0();
-    void Unk8019427C();
+    float FindPreviousEventTime(int kind, float time);
+    // Bounces the ball off whatever it meets between two points. 1 when it met something.
+    int CollideWithBallpark(const COORD3* from, const COORD3* to);
+    int MoveStep();
+    void AccelerateStep();
+    // Fills in the prediction as the ball passes the moments it asks for. 1 once it has passed them.
+    int UpdatePrediction(cBallPrediction* prediction, const cBallState* previous);
     void InsertEvent(const cBallFlightEntry& event);
     void RecordPoseEvent(const cBallPose& pose, int kind, float time);
     int AdvancePredictionStep();
 
     cBallFlight* mFlight;       // 0x00
     cBallPose mPose;            // 0x04
-    int mUnk24;                 // 0x24
-    COORD3 mUnk28;              // 0x28
-    COORD3 mUnk34;              // 0x34
-    COORD3 mUnk40;              // 0x40
-    COORD3 mUnk4C;              // 0x4C
-    float mUnk58;               // 0x58
-    float mUnk5C;               // 0x5C 1 after Reset
-    float mUnk60;               // 0x60
-    int mUnk64;                 // 0x64
-    int mUnk68;                 // 0x68
-    int mUnk6C;                 // 0x6C
-    int mUnk70;                 // 0x70 set by IsRunning, 0 after Reset
+    int mAction;                // 0x24 an eBallAction
+    COORD3 mFrom;               // 0x28 where it set off
+    COORD3 mTarget;             // 0x34 where it is meant to go
+    COORD3 mVelocity;           // 0x40 inches a second
+    COORD3 mSpin;               // 0x4C the axis it turns around, as long as it turns fast
+    float mTime;                // 0x58 seconds since it set off
+    float mTimeScale;           // 0x5C how fast its time runs
+    float mRollTimer;           // 0x60 until a rolling ball counts as off the ground
+    int mPastPeak;              // 0x64
+    int mHasBounced;            // 0x68
+    int mNearWalls;             // 0x6C it has come near enough to the walls to test them
+    int mFinished;              // 0x70 it has stopped for good
     int mEventCount;            // 0x74 number of entries in use
     cBallFlightEntry* mEntries; // 0x78 the owner's table
 };
 
-// The data of a cBallFlightUnkRecord. In progress: what the values are is not known; three are set
-// to -1 and two vectors to zero when the record's kind is 3.
-class cBallFlightUnkData {
-public:
-    float mUnk00;        // 0x00
-    COORD3 mUnk04;       // 0x04
-    float mUnk10;        // 0x10
-    COORD3 mUnk14;       // 0x14
-    float mUnk20;        // 0x20
-    int mUnk24;          // 0x24
+// What a prediction works out about a throw.
+struct cThrowOutcome {
+    float mTargetHeightTime;    // 0x00 when it falls to its target's height
+    COORD3 mTargetHeightPoint;  // 0x04
+    float mStopTime;            // 0x10 when it stops
+    COORD3 mStopPoint;          // 0x14
+    float mArrivalTime;         // 0x20 when it reaches its target's plane
+    int mHasStopped;            // 0x24
 };
 
-// A kind (0..3) and its data; building it with a kind sets the data that kind uses. In progress:
-// what the kinds are is not known.
-class cBallFlightUnkRecord {
+// What a prediction works out, which depends on what was done with the ball.
+class cBallOutcome {
 public:
-    cBallFlightUnkRecord() : mKind(0) {}
-    cBallFlightUnkRecord(int kind);
+    cBallOutcome() : mAction(BALL_HELD) {}
+    cBallOutcome(int action);
 
-    int mKind;                  // 0x00
-    cBallFlightUnkData mData;   // 0x04
+    int mAction;                // 0x00 an eBallAction
+    union {
+        float mPeakHeight;      // 0x04 how high a hit goes
+        float mPlateTime;       // 0x04 when a pitch reaches its target's plane
+        cThrowOutcome mThrow;   // 0x04
+    };
 };
 
-// The flight model's member at 0xAB4: a vector, a float and a record whose kind Reset takes from
-// the state at 0xA34. In progress: the meanings are not known.
-class cBallFlightUnkAB4 {
+// Where and when the ball is predicted to come down or arrive.
+class cBallPrediction {
 public:
-    cBallFlightUnkAB4() : mUnk00(gZeroCoord3), mUnk0C(0.0f) {}
-    cBallFlightUnkAB4(int kind) : mUnk00(gZeroCoord3), mUnk0C(0.0f), mRecord(kind) {}
+    cBallPrediction() : mPosition(gZeroCoord3), mTime(0.0f) {}
+    cBallPrediction(int action) : mPosition(gZeroCoord3), mTime(0.0f), mOutcome(action) {}
+    cBallPrediction(const cBallPrediction& other) { *this = other; }
 
-    COORD3 mUnk00;                  // 0x00
-    float mUnk0C;                   // 0x0C
-    cBallFlightUnkRecord mRecord;   // 0x10
+    const COORD3& GetPosition() const { return mPosition; }
+    float GetTime() const { return mTime; }
+    cThrowOutcome& GetThrow() { return mOutcome.mThrow; }
+
+    COORD3 mPosition;           // 0x00
+    float mTime;                // 0x0C
+    cBallOutcome mOutcome;      // 0x10
 };
 
-class cAnimActor;
+class cBallActor;
 
-// The ball's flight model, 0xB04 bytes, which the ball actor points to. mode (nonzero or not)
-// picks one of two sets of six floats. In progress: only the members matched code uses are
-// declared.
+// The ball's flight model, 0xB04 bytes, which the ball actor points to. It keeps the ball's path
+// predicted for some seconds ahead. mode (nonzero or not) picks one of two sets of six times.
 class cBallFlight {
 public:
-    cBallFlight(cAnimActor* actor, int mode);
+    cBallFlight(cBallActor* actor, int mode);
     ~cBallFlight();
-    // Copies the state at 0xA34 to 0x58, zeroes 0x44..0x54 and rebuilds 0xAB4 with that state's
-    // mUnk24 as its kind.
+    // Goes back to the start (mStart) with nothing predicted.
     void Reset();
     // Selects the state of the nearer sampled pose.
     int GetPoseState(float time);
     // Sets up flight state and sample storage for the scene.
     void InitSceneFlight();
-    // Fills the state at 0xA34: Reset, then the pose, the vectors, mUnk24 and mUnk5C from the
-    // arguments (position also goes to mUnk28).
-    void SetStart(const COORD3& position, const COORD3& unk34, const COORD3& unk40,
-                  const COORD3& unk4C, const cQuat& orientation, int unk24, float unk5C);
+    // Sets where and how the ball sets off.
+    void SetStart(const COORD3& position, const COORD3& target, const COORD3& velocity,
+                  const COORD3& spin, const cQuat& orientation, int action, float timeScale);
+    // Works out where a ball would go without changing the prediction that is under way.
+    cBallPrediction Predict(float timeScale, const COORD3& from, const COORD3& target,
+                            const COORD3& velocity, const COORD3& spin, int action);
     // Event lookups use the current prediction's state.
-    const cBallFlightEntry* FindNextEvent(float time) { return mUnk58.FindNextEvent(time); }
-    float FindNextEventTime(float time, int kind) { return mUnk58.FindNextEventTime(time, kind); }
-    const cBallFlightEntry* FindPreviousEvent(float time) { return mUnk58.FindPreviousEvent(time); }
-    // Clears the three flags at 0xAF8 and sets the one at index, held to 0..2.
-    void SelectUnkAF8(int index);
-    // 1 while mUnk48 - t is at most mUnk2C and the current state's mUnk70 is clear.
-    int IsWithinLimit(float t);
+    const cBallFlightEntry* FindNextEvent(float time) { return mCurrent.FindNextEvent(time); }
+    float FindNextEventTime(float time, int kind) { return mCurrent.FindNextEventTime(kind, time); }
+    const cBallFlightEntry* FindPreviousEvent(float time) { return mCurrent.FindPreviousEvent(time); }
+    float FindPreviousEventTime(float time, int kind) {
+        return mCurrent.FindPreviousEventTime(kind, time);
+    }
+    // Marks one of the three walls (held to 0..2) as the padded one.
+    void SelectPaddedWall(int index);
+    // 1 while what is predicted beyond time is short and the ball has not stopped.
+    int IsWithinLimit(float time);
     int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
-    bool Unk80195E60(const cBallFlightUnkAB4& record);
-    float GetUnk80195EE0();
-    void Unk80195F50(float time);
-    cBallFlightUnkAB4 Unk8019601C(float time);
-    void Unk801965CC(const COORD3& point, int mode, float start, float end, float limit);
+    bool NeedsShortSteps(const cBallPrediction& prediction);
+    float GetStepSeconds();
+    void KeepAhead(float time);
+    cBallPrediction Extend(float seconds);
+    void BendPath(const COORD3& point, int easeIn, float start, float end, float limit);
     int FindSampleIndex(float time, float* blend);
     float GetSamplePair(cBallPose& from, cBallPose& to, float time);
     COORD3 SamplePosition(float time);
     COORD3 SampleVelocity(float time);
+    float GetThrowTime(cPlayer* player, const COORD3& from, const COORD3& to, float speed);
+    cQuat SampleOrientation(float time);
+    // The velocity of a throw or a pitch, as the ball's throw solver works it out.
+    COORD3 FindVelocity(const COORD3& from, const COORD3& to, const COORD3& spin, int action,
+                        int maxTries, cBallPrediction* prediction, float speed, float lob,
+                        float timeScale, float unk4, float maxError);
 
-    cAnimActor* mActor;                 // 0x00
-    char mPad04[0x24];                  // 0x04 unknown: not read by matched code
+    cBallActor* mActor;                 // 0x00
+    cBallConditions mConditions;        // 0x04 what the ballpark does to the ball
     float mUnk28;                       // 0x28 0.5, or 2 with mode
-    float mUnk2C;                       // 0x2C 2.5, or 12.25
-    float mUnk30;                       // 0x30 3.5, or 13
-    float mUnk34;                       // 0x34 0.5, or 2
-    float mUnk38;                       // 0x38 2.75, or 6
-    float mUnk3C;                       // 0x3C 2.75, or 4
+    float mMaxAhead;                    // 0x2C 2.5, or 12.25: more is predicted when less is left
+    float mTargetAhead;                 // 0x30 3.5, or 13: how far ahead that takes it
+    float mMaxStep;                     // 0x34 0.5, or 2: most seconds predicted in one go
+    float mFirstStep;                   // 0x38 2.75, or 6: seconds predicted when it sets off
+    float mFirstLooseStep;              // 0x3C 2.75, or 4: the same for a loose ball
     int mSampleCapacity;                 // 0x40 number of positions in the sample buffer
-    float mUnk44;                       // 0x44
-    float mUnk48;                       // 0x48
-    int mUnk4C;                         // 0x4C
-    int mUnk50;                         // 0x50
-    int mUnk54;                         // 0x54
-    cBallState mUnk58;                  // 0x58 Reset copies 0xA34 here
+    float mStartTime;                   // 0x44 time of the oldest sample
+    float mEndTime;                     // 0x48 time of the newest
+    int mReachedTarget;                 // 0x4C the prediction has passed all it was asked about
+    int mFirstSample;                   // 0x50 index of the oldest sample
+    int mNextSample;                    // 0x54 index the next sample goes to
+    cBallState mCurrent;                // 0x58 the end of what is predicted
     cBallFlightEntry mEntries[100];     // 0xD4
-    cBallState mUnkA34;                 // 0xA34
-    cBallPose* mUnkAB0;                 // 0xAB0 sampled poses, freed by the destructor
-    cBallFlightUnkAB4 mUnkAB4;          // 0xAB4
-    int mUnkAF0;                        // 0xAF0 1 when built
-    char mPadAF4[0x4];                  // 0xAF4 unknown: not read by matched code
-    int mUnkAF8[3];                     // 0xAF8 one of the three is 1 (SelectUnkAF8)
+    cBallState mStart;                  // 0xA34 how the ball set off
+    cBallPose* mSamples;                // 0xAB0 sampled poses, freed by the destructor
+    cBallPrediction mPrediction;        // 0xAB4
+    int mUsesBallpark;                  // 0xAF0 the ballpark's walls are tested; 1 when built
+    float mHeightAtFence;               // 0xAF4 written at the first bounce off the ballpark; over
+                                        //       180 counts toward a home run
+    int mPaddedWalls[3];                // 0xAF8 one of the three is 1 (SelectPaddedWall)
 };
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
@@ -240,72 +327,99 @@ bool Unk8018AA98(int pitch);
 struct cBallPlaybackSample {
     float mTime;          // 0x00
     COORD3 mPosition;     // 0x04
-    COORD3 mUnk10;        // 0x10
-    int mFlag;            // 0x1C
+    COORD3 mFlightPosition;// 0x10 where the flight model has it
+    int mFlag;            // 0x1C the ball is on the ground
     int mMode;            // 0x20
 };
 
-// One stored step of the ball's prediction. In progress: only its first scalar is used here.
-struct cBallTrackEntry {
-    float mUnk00;         // 0x00 used with the actor's +0x418 scalar
-    char mPad04[0x1C];   // 0x04 unmodeled fields, including the quaternion at +0x10
+// One point of a pitch's path, kept so that the trail and the replays can draw the path again.
+struct cPitchPathPoint {
+    cPitchPathPoint() { Reset(); }
+    void Reset() {
+        mTime = 0.0f;
+        mPosition = gZeroCoord3;
+        mOrientation = gZeroQuat;
+    }
+
+    float mTime;          // 0x00 since the pitch was released
+    COORD3 mPosition;     // 0x04
+    cQuat mOrientation;   // 0x10
 };
+
+// How tall the batter's model is, 1 for the usual height or without a batter.
+extern "C" float fn_801C17EC(cBallActor* ball);
+
+// Bounces the ball off a surface: changes its velocity, and its spin with it. surface is what it
+// hits, an eBallSurface.
+bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, COORD3& spin,
+                const cBallConditions& conditions, int surface, int isPadded);
+// How steeply a throw is aimed above its target for its speed: more for the slow ones.
+float GetThrowLob(float speed);
 
 // The ball in play: the actor at the scene's +0x6CC (constructor 0x80187190, which builds the
 // cAnimActor base first). The name is ours. In progress: only the fields accessed by the current
 // declarations and implementations are identified.
 class cBallActor : public cAnimActor, public cLibNodeUser {
 public:
-    // The scene is retained at +0x44C. A nonzero mode also allocates 120 0x20-byte objects
-    // at +0xBFC and is passed on as the flight model's mode.
+    // Points in the path of a pitch.
+    enum { kPathPoints = 120 };
+
+    // A nonzero mode keeps the path of each pitch and is passed on as the flight model's mode.
     cBallActor(cTPScene* scene, int mode);
     virtual ~cBallActor();
     virtual void ClientSlot5();
     virtual int SavePose(unsigned int** stream);
+    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
+    virtual void ApplyTrack(int track);
     virtual void ClearTrack(int track);
+    virtual void Update();
     virtual void SetModelNoPose(int noPose);
     // Called by the player who has it in their hand while they are drawn.
     virtual void Draw(cPlayer* player);
+    // Does nothing in this build.
+    virtual void Slot11();
 
     // Puts the ball back to how it starts a game, in nobody's hands.
     void Init();
-    // True when +0x4E8 is above the scene's frame count scaled by a constant (0x80188EF4).
-    bool Unk80188EF4();
+    // Whether it is still loose in the hand of the player who has it, who may be juggling it.
+    bool IsLooseInHand();
+    // Whether the trail of a pitch is shown.
+    bool ShowsTrail();
     // Position after a time offset, or the held ball's current position.
-    COORD3 Unk8018959C(float);
+    COORD3 GetPositionAfter(float);
     // Velocity after a time offset, or zero while the ball is held.
-    COORD3 Unk80189618(float);
+    COORD3 GetVelocityAfter(float);
     // Remaining time in the flight model, held at zero.
-    float Unk8018A214();
+    float GetRemainingTime();
     void ResetPrediction();
-    void Unk8018A8C4(const COORD3& point, int mode, float start, float end, float limit);
-    // Checks the ball state and the scene mode.
-    bool Unk8018AD2C();
-    // Bit 22 of +0x4A4 (0x8018B648).
-    bool Unk8018B648();
-    void SetUnk4B0(float value);
-    int GetUnk4B4();
-    void SetUnk4B4(int value);
-    void SetUnk4B8(int enabled, float x, float y, float z);
+    void BendPath(float start, float end, float limit, const COORD3& point, int easeIn);
+    // False for a hit ball in a game that nobody will be able to play.
+    bool IsPlayable();
+    bool IsHomeRun();
+    void SetTrailStrength(float value);
+    int GetTrailLength();
+    void SetTrailLength(int value);
+    void SetSwingPoint(int enabled, float x, float y, float z);
     bool HasPitcherRatingKind();
-    COORD3 GetUnkC04();
-    void SetUnk4E8(float seconds);
-    bool Unk8018AD20();
+    COORD3 GetPathOffset();
+    // It is loose in the hand for some seconds from now (EA's event ANIMEVENT_LOOSEBALL).
+    void SetLooseInHand(float seconds);
+    bool IsFoul();
     void GetLaunchParameters(float& azimuth, float& elevation, float& speed);
     // How fast the pitch is, in miles an hour.
-    float GetPitchSpeed() const { return mUnk3F8 * (1.0f / 17.6f); }
+    float GetPitchSpeed() const { return mReleaseSpeed * (1.0f / 17.6f); }
     // The saved state of the ball's pose: rolling, thrown and so on.
     int GetPoseState() const { return mPoseState; }
-    int GetUnk38C() const { return mUnk38C; }
+    int GetAction() const { return mAction; }
     // The time along the current prediction, in seconds.
     float GetFlightTime() { return mFlightTime; }
 
-    float GetFirstEvent3Time();
-    float GetFirstEvent6Time();
-    float GetFirstEvent11Time();
-    float GetFirstEvent10Time();
-    float Unk8018CB68();
-    float Unk8018CBA4();
+    float GetFirstBounceTime();
+    float GetFallBelowTenFeetTime();
+    float GetFirstGroundTime();
+    float GetFirstWallTime();
+    float GetHangTime();
+    float GetPeakHeight();
     float GetRemainingEvent6Time();
     float GetRemainingEvent7Time();
     float GetRemainingEvent8Time();
@@ -314,98 +428,196 @@ public:
     float FindNextEventTime(float time, int kind);
     const cBallFlightEntry* FindPreviousEvent(float time);
     int GetZoneIndex(int flip, const COORD2* point);
-    bool HasUnkZoneKind();
-    int IsLineupPlayerInRange(int index, const COORD3* position, float radius);
+    bool IsInZoneCorner();
+    int IsLineupPlayerInRange(int index, COORD3 position, float radius);
     float GetFirstSelectedEventTime(int* kind);
     int GetPoseStateAtOffset(float time);
     bool ShouldUpdateBall();
     void UpdatePrimaryBallEvents();
     // Event handlers called by UpdatePrimaryBallEvents.
-    void Unk8018ED00();
-    void Unk8018EB14();
+    void CheckHitBatter();
+    void CheckBodyHits();
     void CheckFlightDeflection();
     int TryDeflection(const COORD3& from, const COORD3& to);
     void LoadSceneTuning();
-    void RecordPlaybackSample(const COORD3* position, float time, const COORD3* detail,
-                              int mode, int flag);
+    void RecordPlaybackSample(COORD3 position, float time, COORD3 flightPosition, int mode, int flag);
     int FindPlaybackSamples(float time, int* fromMarked, int* from, int* to,
                             float* markedBlend, float* blend);
     void AttachToPlayer(cPlayer* player);
-    float GetUnkTrackTotal();
+    void Catch(cPlayer* player, float seconds);
+    // Has the ball held in the bare hand for a while: from now if they hold it, or once they do.
+    void HoldInBareHand(cPlayer* player, float seconds);
+    float GetPathEndTime();
     virtual void SetPosition(float x, float y, float z);
     virtual void SetPosition(const COORD3& position);
-    void SetUnk394(int value);
-    float GetUnk41C();
-    void ClearUnkBF8();
+    void SetPitch(int value);
+    float GetPlateTime();
+    void ClearPlayback();
     void Unk8018D254();
-    void Unk8018D894(float seconds, int mode);
-    void Unk8018E4CC();
-    int Unk8018B654();
-    void Unk8018E8C4();
+    void Advance(int mode, float seconds);
+    void MeasureMeeting(float time, const COORD3& point, COORD3* meeting, float* distance);
+    float FindNearestTime(const COORD3& point, COORD3* meeting, float from, float to,
+                          float* distance);
+    void CheckMiniGameTargets();
+    // Whether the pitch is aimed at the edge of the strike zone.
+    int IsOnZoneEdge();
+    void UpdateMiniGame();
     int GetSurfaceGroup(int kind);
     int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
 
+    // Sends the ball off on a new path.
+    cBallPrediction Launch(const COORD3& from, const COORD3& target, const COORD3& velocity,
+                           const COORD3& spin, int action, int keepOrientation);
+    // The pitcher lets go of the ball, which is to cross the plate at a point of the strike zone.
+    void Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3& spin, float speed,
+               float timeScale);
+    // Throws the ball to a target. The speed is the thrower's own for any milesPerHour but 0, which
+    // makes it a random one. isExact bends the path so that the ball does get there.
+    void Throw(const COORD3& target, cPlayer* thrower, cPlayer* receiver, int isExact,
+               float milesPerHour);
+    // Bends the path so that the ball passes through point, ahead seconds from now, from start
+    // on. reach is how many feet a second it may be moved by, or below 0 for no limit. movesTrail
+    // moves what is shown of the path with it.
+    void BendToCatch(const COORD3& point, int movesTrail, float start, float ahead, float reach);
+    // The ball leaves the bat.
+    void Hit(const COORD3& from, float contactOffset, const COORD3& velocity, const COORD3& spin,
+             float timing, float leftRight);
+    // Sends the ball off on another path. It counts as loose from then on, except for a hit that has
+    // not come down yet and only touches somebody (isDeflected). from is 0 for where the ball is
+    // now.
+    void Deflect(int isDeflected, const COORD3& velocity, const COORD3& spin, const COORD3* from,
+                 float time);
+    // Hits the ball as the debug menu asks for.
+    void LaunchDebugBall(const COORD3& from, const COORD3& velocity, const COORD3& spin);
+    // The ball gets away from whoever it was thrown to.
+    void BreakLoose();
+    // What is drawn of the ball besides itself.
+    void DrawShadow();
+    void DrawTrail();
+    float DrawPath(int isTrail);
+    void TintNearSwing(const COORD3& point);
+    int GetPathPoint(COORD3* point);
+    void FindShadowPoint(const COORD3& light, const COORD3& point, COORD3& shadow);
+    void GetShadowCorners(float height, const COORD3& center, COORD3& a, COORD3& b, COORD3& c,
+                          COORD3& d);
+    // How many points of the path the trail of a pitch covers to begin with, 0 for no trail.
+    int GetDefaultTrailLength();
+    // Where the bat can meet a pitch that is aimed at a point of the strike zone.
+    COORD3 GetPlatePoint(const COORD2& zonePoint);
+    // The middle of the strike zone of the batter at the plate.
+    COORD3 GetBatterZoneCenter() {
+        COORD3 center = mZoneBottom;
+        center.y *= fn_801C17EC(this);
+        return center;
+    }
+    // Tells the scene what the ball hits this frame.
+    void RaiseCollisionEvents();
+    void CheckIvyDouble();
+    // Has the batter get out of the way of a pitch that is about to hit them.
+    void CheckDodge(cPlayer* batter);
+    // Works out whether the pitch will hit the batter, and where (mHitBatterCheck, mHitBatterPart).
+    void PredictHitBatter(cPlayer* batter);
+    // Bounces the ball off the player or umpire if it hit them this frame, and tells where. It
+    // leaves no faster than maxSpeed, unless that is 0.
+    bool HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreGroup0);
+    // Keeps the path of the pitch just thrown.
+    void RecordPitchPath();
+    // The three things that can be asked about a throw (cThrowSolver).
+    float GetThrowTime(cPlayer* player, const COORD3& from, const COORD3& to, float speed);
+    float GetThrowSpeed(const COORD3& from, const COORD3& to, float time);
+    float GetMaxThrowSpeed(const COORD3& from, const COORD3& to);
+    // Whether the hit ball lands foul.
+    bool CheckFoul();
+    // Whether the hit ball goes out of the ballpark.
+    bool CheckHomeRun();
+    // Works out whether the hit ball can be played.
+    bool CheckPlayable();
+    // Changes what was last done with the ball, and what that makes of its path.
+    void SetAction(int action) {
+        mLastAction = mAction;
+        mAction = action;
+        mFlagBits.mIsFoul = CheckFoul();
+        mFlagBits.mIsHomeRun = CheckHomeRun();
+    }
+
     cPlayer* mAttachedPlayer; // 0x36C holder, or 0 during free motion
-    int mUnk370;            // 0x370 reset when clearing a track
-    int mUnk374;            // 0x374 cleared on prediction reset
-    cPlayer* mUnk378;       // 0x378 player supplied to the throw, cleared on prediction reset
-    float mUnk37C;          // 0x37C cleared on prediction reset
-    int mUnk380;            // 0x380 cleared on prediction reset
-    float mUnk384;          // 0x384 cleared with the pending player
-    int mPoseState;         // 0x388 saved pose state of the actor
-    int mUnk38C;            // 0x38C unknown use: the linear chooser compares it with 1
-    int mUnk390;            // 0x390 previous value of mUnk38C
-    int mUnk394;            // 0x394 supplied by the pitcher AI
+    cPlayer* mDrawingPlayer; // 0x370 the player who draws the ball with them, or 0
+    cPlayer* mReceiver;     // 0x374 who the ball was thrown to, cleared on prediction reset
+    cPlayer* mThrower;      // 0x378 who threw it, cleared on prediction reset
+    float mThrowTime;       // 0x37C seconds the throw takes, cleared on prediction reset
+    int mThrowTimeKnown;    // 0x380 mThrowTime needs no more work, cleared on prediction reset
+    float mBareHandUntil;   // 0x384 scene time at which the ball leaves the bare hand
+    int mPoseState;         // 0x388 an eBallPoseState
+    int mAction;            // 0x38C an eBallAction
+    int mLastAction;        // 0x390 the one before it
+    int mPitch;             // 0x394 which pitch it is; 15 for none
     char mPad398[0x20];     // 0x398 layout unknown
-    COORD2 mZonePoint;      // 0x3B8 default point for zone queries
-    char mPad3C0[0x10];     // 0x3C0 layout unknown
-    COORD3 mUnk3D0;         // 0x3D0 where the fielders look during a throw
-    char mPad3DC[0xC];      // 0x3DC layout unknown
-    float mUnk3E8;          // 0x3E8 divisor for the batter's pitch-speed calculation
-    char mPad3EC[4];        // 0x3EC layout unknown
-    float mUnk3F0;          // 0x3F0 a later time along the prediction
+    COORD2 mZonePoint;      // 0x3B8 where the pitch is aimed, 1 being the edge of the strike zone
+    COORD3 mPitchTarget;    // 0x3C0 the same point over the plate
+    float mPlateSpeed;      // 0x3CC miles an hour as the pitch reaches the plate
+    COORD3 mThrowTarget;    // 0x3D0 where the ball was thrown to
+    COORD3 mThrowStart;     // 0x3DC and where from
+    float mTimeScale;       // 0x3E8 how fast the ball's time runs
+    float mUnk3EC;          // 0x3EC cleared by Init
+    float mLandingTime;     // 0x3F0 when the ball comes down or arrives, along the prediction
     float mFlightTime;      // 0x3F4 time along the current prediction
-    float mUnk3F8;          // 0x3F8 cleared with the flight time
+    float mReleaseSpeed;    // 0x3F8 speed of the pitch or the throw, inches a second
     float mLaunchAzimuth;   // 0x3FC launch direction in the horizontal plane
     float mLaunchElevation; // 0x400 launch angle above the horizontal plane
     float mLaunchSpeed;     // 0x404 launch speed
-    char mPad408[0x10];     // 0x408 layout unknown
-    float mUnk418;          // 0x418 added to the final entry's scalar
-    float mUnk41C;          // 0x41C read by ball, batter, and animation code
-    char mPad420[0x18];     // 0x420 layout unknown
-    float mUnk438;          // 0x438 scale used for the horizontal batting adjustment
-    float mUnk43C;          // 0x43C the same for the height of the pitch
-    char mPad440[8];        // 0x440 layout unknown
+    COORD3 mContactPoint;   // 0x408 where the bat met the ball
+    float mContactOffset;   // 0x414 how far into its frame that was, in seconds
+    float mReleaseTime;     // 0x418 scene time at which the pitch was released
+    float mPlateTime;       // 0x41C seconds the pitch takes to reach the plate
+    COORD3 mZoneBottom;     // 0x420 both start out as the middle of an average strike zone
+    COORD3 mZoneCenter;     // 0x42C
+    float mZoneHalfWidth;   // 0x438 half the strike zone, in inches
+    float mZoneHalfHeight;  // 0x43C
+    float mWideZoneHalfWidth;  // 0x440 the same for the wider area that is shown around it
+    float mWideZoneHalfHeight; // 0x444
     cBallFlight* mFlight;   // 0x448 the actor's flight model
     cTPScene* mScene;       // 0x44C the containing scene
-    char mPad450[0x54];     // 0x450 layout unknown
+    char mPad450[0x10];     // 0x450 layout unknown
+    EAGL::Transform mShownTransform; // 0x460 where the ball was last drawn
+    unsigned int mLastBodyHitFrame; // 0x4A0 scene frame at which it last hit somebody
     union {
         unsigned int mFlags; // 0x4A4 packed state flags
         struct {
-            unsigned int : 8;
-            unsigned int mFlag4A4_800000 : 1;
-            unsigned int : 23;
+            unsigned int mHitSomebody : 1;    // since it was hit
+            unsigned int mHitBatter : 1;      // which makes it foul
+            unsigned int mUnk4A4_2 : 1;
+            unsigned int mUnk4A4_3 : 1;
+            unsigned int mUnk4A4_4 : 1;
+            unsigned int mUnk4A4_5 : 1;
+            unsigned int mUnk4A4_6 : 1;
+            unsigned int mHasMoved : 1;       // it may meet something this frame
+            unsigned int mHasSwingPoint : 1;  // mSwingPoint is set
+            unsigned int mIsHomeRun : 1;
+            unsigned int mIsFoul : 1;
+            unsigned int : 21;
         } mFlagBits;
     };
-    char mPad4A8[0x8];     // 0x4A8 layout unknown
-    float mUnk4B0;          // 0x4B0 supplied by the pitcher AI
-    int mUnk4B4;            // 0x4B4 separately stored integer setting
-    COORD3 mUnk4B8;        // 0x4B8 components supplied with state flag 23
-    int mUnk4C4;            // 0x4C4 checked against 1 in scene mode 0
-    char mPad4C8[0xC];      // 0x4C8 layout unknown
-    cPlayer* mUnk4D4;      // 0x4D4 player retained while a change is pending
-    char mPad4D8[4];        // 0x4D8 layout unknown
+    int mHitBatterCheck;    // 0x4A8 whether the pitch will hit the batter: 0 not known yet, 1 yes, 2 no
+    int mHitBatterPart;     // 0x4AC the part of the body, as GetSurfaceGroup gives it
+    float mTrailStrength;   // 0x4B0 how strongly the trail shows
+    int mTrailLength;       // 0x4B4 how many points of the path the trail covers
+    COORD3 mSwingPoint;     // 0x4B8 where the bat will be, which colours the path
+    int mPlayable;          // 0x4C4 0 not worked out, 1 the hit ball can be played, 2 it cannot
+    int mHitTargets[3];     // 0x4C8 the batting mini game's moving targets it has hit
+    cPlayer* mBareHandPlayer; // 0x4D4 who has the ball in the bare hand, or 0
+    cPlayer* mShownBareHandPlayer;       // 0x4D8 who has it in the bare hand in the pose that is drawn, or 0
     int mHitDistance;       // 0x4DC feet from home plate once the ball is hit, 0 before that
     int mUnk4E0;            // 0x4E0 cleared on prediction reset
-    char mPad4E4[4];        // 0x4E4 layout unknown
-    float mUnk4E8;          // 0x4E8 threshold in scene seconds
-    char mPad4EC[0x4];      // 0x4EC layout unknown
-    cBallPlaybackSample mPlaybackSamples[50]; // 0x4F0 samples indexed by mUnkBF8
-    int mUnkBF8;            // 0xBF8 cleared by the reset path
-    cBallTrackEntry* mBallTrack; // 0xBFC array of 120 prediction entries, or 0
-    char mPadC00[4];        // 0xC00 layout unknown
-    COORD3 mUnkC04;         // 0xC04 stored vector
-    char mPadC10[0x10];     // 0xC10 unknown through the end of the retail allocation
+    int mOwnerSlot;         // 0x4E4 0 for the ball of the first scene, else 5
+    float mLooseInHandUntil;          // 0x4E8 scene time
+    int mSmoothing;         // 0x4EC in a hand it is shown between there and where it last was
+    cBallPlaybackSample mPlaybackSamples[50]; // 0x4F0 samples indexed by mPlaybackSampleCount
+    int mPlaybackSampleCount; // 0xBF8 cleared by the reset path
+    cPitchPathPoint* mPitchPath; // 0xBFC the path of the last pitch, or 0
+    int mUnkC00;            // 0xC00 cleared by Init
+    COORD3 mPathOffset;     // 0xC04 moves the shown path
+    float mPathOffsetUntil; // 0xC10 time along the path until which it does
+    char mPadC14[0xC];      // 0xC14 unknown through the end of the retail allocation
 };
 
 #endif

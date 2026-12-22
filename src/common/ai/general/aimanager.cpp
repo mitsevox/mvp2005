@@ -599,10 +599,10 @@ void cAIManager::OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, i
     fn_801BB800(mUmpireAI, event, ball, player, detail);
 }
 
-// Gives the fielders the runner-play event and both participants.
-void cAIManager::OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner)
+// Tells the fielders that the ball was knocked off its path, and by whom.
+void cAIManager::OnBallDeflected(int event, cBallActor* ball, cPlayer* player)
 {
-    mFielderAI->OnRunnerPlayEvent(event, player, runner);
+    mFielderAI->OnBallDeflected(event, ball, player);
 }
 
 // The umpire has made the last call of the play.

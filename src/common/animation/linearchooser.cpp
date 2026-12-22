@@ -253,7 +253,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kDroppedBall:
-        if (player->mScene->mBall->Unk80188EF4())
+        if (player->mScene->mBall->IsLooseInHand())
             value = 1.0f;
         else
             value = 0.0f;
@@ -413,7 +413,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     case kManualActionStick: {
         int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
-        COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
+        COORD3 ball = player->mScene->mBall->GetPositionAfter(0.5f);
         value = 0.35f;
         if (ball.y <= 36.0f) {
             if (stick == 1)
@@ -459,7 +459,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kManualRunStretch: {
         int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         value = 0.151f;
-        COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
+        COORD3 ball = player->mScene->mBall->GetPositionAfter(0.5f);
         if (ball.y >= 60.0f) {
             if (stick == 2)
                 value = 0.151f;
@@ -500,7 +500,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     }
     case kManualStandStretch: {
         int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
-        COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
+        COORD3 ball = player->mScene->mBall->GetPositionAfter(0.5f);
         int nearer = IsPlayerCloser(player);
         int right = player->GetThrowHand() == 0;
         value = 0.1f;
@@ -541,14 +541,14 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         cBallActor* ball = player->mScene->mBall;
         COORD3 spot = gZeroCoord3;
         if (!player->mScene->mUnk700->mFielderAI->GetTimedFieldingPoint(&spot, 0)) {
-            spot = ball->Unk8018959C(0.5f);
+            spot = ball->GetPositionAfter(0.5f);
             spot.y = 0.0f;
         }
         COORD3 position = player->mPosition;
         int side = Side(position, spot) < 0.0f;
         FielderSlotRules rules;
         COORD3 from = spot;
-        COORD3 land = ball->Unk8018959C(ball->Unk8018A214());
+        COORD3 land = ball->GetPositionAfter(ball->GetRemainingTime());
         if (Differs(from, land)) {
             COORD3 closest = rules.Unk8020D028(player, from, land);
             const float range = 1296.0f;
@@ -787,7 +787,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     case kRightStick: {
         int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
-        COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
+        COORD3 ball = player->mScene->mBall->GetPositionAfter(0.5f);
         int nearer = IsPlayerCloser(player);
         int right = player->GetThrowHand() == 0;
         if (IsControllerControlActive(player->mScene->GetControllerSlot(4), 0xBE)) {
@@ -852,7 +852,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     case kPitcherWalkbackStyle:
         value = 0.1f;
-        if (!player->mScene->mBall->Unk8018AD2C())
+        if (!player->mScene->mBall->IsPlayable())
             value = 0.2f;
         mState = 2;
         noBlend = 1;
@@ -875,7 +875,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
                     obvious = 1;
             }
         }
-        if (obvious && ball->Unk8018B648()) {
+        if (obvious && ball->IsHomeRun()) {
             ShowDebugText(4.0f, 0.3f, 0.5f, "OBVIOUS HOME RUN");
             ShowDebugText(4.0f, 0.3f, 0.55f, "  CELEBRATION   ");
             value = 1.0f;
@@ -887,8 +887,8 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kBattedBallSpeed: {
         value = 0.0f;
         cBallActor* ball = player->mScene->mBall;
-        if (ball && ball->mUnk38C == 1) {
-            float speed = Length(ball->Unk80189618(0.0f));
+        if (ball && ball->mAction == 1) {
+            float speed = Length(ball->GetVelocityAfter(0.0f));
             float fraction = Fraction(0.0f, speed, 2640.0f);
             value = fraction;
         }

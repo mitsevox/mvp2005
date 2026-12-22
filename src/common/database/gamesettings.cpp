@@ -171,7 +171,7 @@ void cGameSettings::Reset(int first)
     mUnk148 = 0;
     mUnk14C = 1;
     mUnk150 = 1;
-    mUnk184 = 1;
+    mShowPitchTrail = 1;
     mUnk188 = 1;
 
     mScenarioInning = 1;
@@ -408,7 +408,7 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     }
     transfer.TransferBytes(cursor, &mUnk18C, sizeof(mUnk18C));
     transfer.TransferBytes(cursor, &mUnk190, sizeof(mUnk190));
-    transfer.TransferBytes(cursor, &mUnk184, sizeof(mUnk184));
+    transfer.TransferBytes(cursor, &mShowPitchTrail, sizeof(mShowPitchTrail));
     transfer.TransferBytes(cursor, &mUnk1D4, sizeof(mUnk1D4));
     transfer.TransferBytes(cursor, &mUnk1D8, sizeof(mUnk1D8));
     transfer.TransferBytes(cursor, &mUnk1DC, sizeof(mUnk1DC));

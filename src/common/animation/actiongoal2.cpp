@@ -158,7 +158,7 @@ unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
         break;
     case 9: {
         cBallActor* ball = player->mScene->mBall;
-        if (ball->mUnk38C == 2) {
+        if (ball->mAction == 2) {
             COORD3 position = ball->GetPosition();
             position.y = 0.0f;
             float distance = LengthSquared(Subtract(position, kBasePositions[3]));
@@ -166,7 +166,7 @@ unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
                 animation = 0x0AB6992B;
             } else {
                 float flight = ball->mFlightTime;
-                float time = ball->GetUnk41C();
+                float time = ball->GetPlateTime();
                 if (player->mScene->mUnk700->mUnk3A4->mOffer.CountsAsSwing() || flight > time)
                     animation = 0x94C34DBD;
                 else
