@@ -410,7 +410,7 @@ void cRenderManager::Init()
     SetUpScreen(640, 448, 24, 32, true);
     RegisterRenderStates();
     EAGLAnim::Initializer::InitInternal(0x43238, false);
-    mpTargets->mpDefaultView = new ((cMemHeap*)0) cPresentationView(0, 0, 3, 0);
+    mpTargets->mpDefaultView = new ((cMemHeap*)0) cPresentationView(0, 0, cPresentationView::kScreenView, 0);
     FONT_installdriver(&EAGL::EAGLdriver);
     FONT_installdriverextensions(&EAGL::EAGLdriverext);
     FONT_init();
@@ -500,7 +500,7 @@ void cRenderManager::EndPicture(int mode)
         if (gForceVSyncOff != lbl_8061FF10) {
             lbl_8061FF10 = gForceVSyncOff;
             mpTargets->mpContext->SetSyncToVBL(!gForceVSyncOff);
-            fn_8033E958("%d Switching it\n", lbl_8061E9F4);
+            ReportDebugMessage("%d Switching it\n", lbl_8061E9F4);
         }
     }
 }
@@ -983,7 +983,7 @@ void cRenderManager::DrawLoadingProgress(int bar, float progress)
     }
     if (mLoadingBar == bar) {
         static int startTime = TIMER_getticks();
-        fn_8033E958("DrawLoadingProgress: %d, %.3f @ %.3f seconds\n", bar, progress,
+        ReportDebugMessage("DrawLoadingProgress: %d, %.3f @ %.3f seconds\n", bar, progress,
                     (float)(TIMER_getticks() - startTime) / (float)TIMER_getfrequency());
         EAGL::TAR* texture = mLoadingBarTexture;
         if (progress > 1.0f)

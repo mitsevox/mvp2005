@@ -15,7 +15,7 @@
 
 extern "C" int BIG_entryoffset(const void* header, const char* filename);
 extern "C" void* LoadResourceFile(const char* path, int* length, int flags);
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
 
 extern int gSpeechBankLimit;
 extern int gSpeechBankCount;
@@ -92,7 +92,7 @@ void PlayerNames::Load()
     LoadPbpStadiums();
     int total = mNumPaPlayers + mNumPaTeams + mNumPbpTeams + mNumPbpPlayers + mNumPbpStadiums;
     MEM_validateclasses();
-    fn_8033E958("Name manager loaded a total of %d banks taking up %d bytes in memory.\n", total, mBytes);
+    ReportDebugMessage("Name manager loaded a total of %d banks taking up %d bytes in memory.\n", total, mBytes);
     mLoaded = true;
 }
 

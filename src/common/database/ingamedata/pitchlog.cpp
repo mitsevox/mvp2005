@@ -11,7 +11,7 @@
 #include <cmath>
 #include <string.h>
 
-int fn_8033E958(const char* format, ...);
+int ReportDebugMessage(const char* format, ...);
 
 // The scene of the game being played, or 0 when what is played is not a whole game.
 cTPScene* GetGameScene()
@@ -203,8 +203,8 @@ void cPitchLog::AddPitch(int side, int pitcherID, int batterID, COORD2 location,
     if (mCount < MAX_PITCHES - 1) {
         mLastIndex = mCount++;
     } else {
-        fn_8033E958(" *** WARNING!!! Ran outta room to record more pitches, deleting the first!\n");
-        fn_8033E958("                This is pitch number %d\n", mLastIndex);
+        ReportDebugMessage(" *** WARNING!!! Ran outta room to record more pitches, deleting the first!\n");
+        ReportDebugMessage("                This is pitch number %d\n", mLastIndex);
         for (int to = 0, from = PITCHES_REMOVED; to < MAX_PITCHES - PITCHES_REMOVED; ++to, ++from)
             mPitches[to] = mPitches[from];
         mCount = MAX_PITCHES - PITCHES_REMOVED;

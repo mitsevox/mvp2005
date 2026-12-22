@@ -39,6 +39,7 @@
 #include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/synctask.h"
+#include "unk/animclientregistry.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
@@ -196,7 +197,8 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         CopyControllerSlots(0);
 
     if (mMode == 1) {
-        mLayers[kMainLayer] = new (0) cPresentationView(this, "createaplayer", 3, 0);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, "createaplayer",
+                                                         cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->CreatePlayback(this);
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->mVisible = 1;
@@ -204,7 +206,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         CreateBats();
         CreateBatPhysics();
     } else if (mMode == 12) {
-        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->CreatePlayback(this);
@@ -221,23 +223,23 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     } else {
         mUnk700 = new ((cMemHeap*)0x400) cAIManager(this);
 
-        mLayers[5] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
-        mLayers[5]->mVisible = 0;
-        mLayers[5]->CreateCamera(this);
-        mLayers[5]->CreatePlayback(this);
-        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[kInsetLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+        mLayers[kInsetLayer]->mVisible = 0;
+        mLayers[kInsetLayer]->CreateCamera(this);
+        mLayers[kInsetLayer]->CreatePlayback(this);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->CreatePlayback(this);
-        mLayers[2] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[2] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[2]->mVisible = 0;
         mLayers[2]->mUnk38 = 1;
         mLayers[2]->CreateBaseCamera(this);
-        mLayers[3] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[3] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[3]->mVisible = 0;
         mLayers[3]->mUnk38 = 1;
         mLayers[3]->CreateBaseCamera(this);
-        mLayers[4] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[4] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
         mLayers[4]->mVisible = 0;
         mLayers[4]->mUnk38 = 1;
         mLayers[4]->CreateBaseCamera(this);
@@ -283,7 +285,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     mSphereMaps->SetSphereMapSize(64);
     mSphereMaps->SetupSphereMaps();
     mSphereMaps->SetIrradBlock(0, &lbl_8068F0CC);
-    SetIrradiance(cBeastLight::Get()->mIrradiance[0]);
+    SetIrradiance(cBeastLight::Get()->mIrradiance[LIGHT_AREA_FIELD]);
     EAGL::DynamicLoader::UnRegisterVar("SphereMap");
 }
 
@@ -859,7 +861,7 @@ void cTPScene::SetManagerMenuOpen(int open)
 {
     if (open) {
         if (!mManagerMenuOpen) {
-            cPresentationView* layer = GetLayer(5);
+            cPresentationView* layer = GetLayer(kInsetLayer);
             if (layer && layer->mPlayback)
                 layer->mPlayback->StopAll();
             layer = GetLayer(0);
@@ -885,7 +887,7 @@ int cTPScene::IsPlayHeld()
 // Shows the small second picture beside the menus, on the side the batter doesn't stand.
 void cTPScene::ShowInset()
 {
-    cPresentationView* inset = GetLayer(5);
+    cPresentationView* inset = GetLayer(kInsetLayer);
     if (inset) {
         cPlayer* batter = GetCurrentBatter();
         if (batter && batter->SceneSlot4())
@@ -903,7 +905,7 @@ void cTPScene::ShowInset()
 // Puts the picture that a script was showing back when the inset closes.
 void cTPScene::HideInset()
 {
-    cPresentationView* inset = GetLayer(5);
+    cPresentationView* inset = GetLayer(kInsetLayer);
     if (inset) {
         inset->mVisible = 0;
         if (GetLayerPlayback(0) && GetLayerPlayback(0)->mPlaybackActive) {
@@ -1135,9 +1137,6 @@ static void UpdatePadRecording()
     }
 }
 
-extern "C" void fn_803295F0();
-extern "C" void fn_803296AC();
-
 // The rules of each kind of scene, in the order of cSceneRules.
 static const cSceneRules sGameRules = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0,
@@ -1283,8 +1282,8 @@ void cTPScene::ResetForNewScene()
         mThrowTargets->Restart();
     }
     mColliderManager->Reset();
-    fn_803295F0();
-    fn_803296AC();
+    RefreshAnimClients();
+    MarkAnimModelsChanged();
 
     lbl_8061FEDC->DrawLoadingProgress(1, 1.0f);
     lbl_8061FEDC->DrawLoadingProgress(3, 1.0f);
@@ -1377,8 +1376,6 @@ cPlayer* cTPScene::GetLineupPlayer(int side, int index)
         return 0;
 }
 
-extern "C" int fn_800A8898(cBackend* setup);
-
 // Finds the live player for a saved roster ID, with the team lookup's first-slot fallback.
 cPlayer* cTPScene::GetPlayerByID(int side, int playerID)
 {
@@ -1452,7 +1449,7 @@ cUmpire* cTPScene::GetUmpire(int slot)
 void cTPScene::AdvanceBattingOrder()
 {
     cBackend* setup = mBackend;
-    int side = fn_800A8898(setup);
+    int side = setup->GetTeamAtBat();
     cInGameTeam& team = setup->mGame.mState->mTeams[side];
     team.mLineup.mOrder.Step();
     setup->mGame.mState->ResetCount();
@@ -1752,7 +1749,7 @@ void cTPScene::SetDebugPitcher(int side)
 // Everyone on the roster starts out of sight in the dugout.
 void cTPScene::CreateTeam(int side)
 {
-    fn_8033E958("start cTPScene::CreateTeam\n");
+    ReportDebugMessage("start cTPScene::CreateTeam\n");
 
     cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
     unsigned int count = team.mRosterCount;
@@ -1771,7 +1768,7 @@ void cTPScene::CreateTeam(int side)
         }
     }
 
-    fn_8033E958("end cTPScene::CreateTeam\n");
+    ReportDebugMessage("end cTPScene::CreateTeam\n");
 }
 
 void cTPScene::CreateAPlayer()
@@ -1787,7 +1784,7 @@ void cTPScene::CreateAPlayer()
 
 void cTPScene::CreateUmpires()
 {
-    fn_8033E958("start cTPScene::CreateUmpires\n");
+    ReportDebugMessage("start cTPScene::CreateUmpires\n");
     for (int i = 0; i < 4; ++i) {
         mUmpires[i] = lbl_8061E978->CreateUmpire(this, i, this);
         char name[16];
@@ -1795,13 +1792,13 @@ void cTPScene::CreateUmpires()
         mUmpires[i]->SetName(name);
         ConnectLibNodes(&mSceneEventNode, mUmpires[i]);
     }
-    fn_8033E958("end cTPScene::CreateUmpires\n");
+    ReportDebugMessage("end cTPScene::CreateUmpires\n");
 }
 
 // A bullpen's two catchers are nobody on the roster.
 void cTPScene::CreateBullpenCatchers()
 {
-    fn_8033E958("start cTPScene::CreateBullpenCatchers\n");
+    ReportDebugMessage("start cTPScene::CreateBullpenCatchers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         for (int i = 0; i < 2; ++i) {
             mBullpenCatchers[side][i] = lbl_8061E978->CreatePlayer(this, 0, this, side, 0);
@@ -1815,7 +1812,7 @@ void cTPScene::CreateBullpenCatchers()
 
 void cTPScene::CreateTeamManagers()
 {
-    fn_8033E958("start cTPScene::CreateTeamManagers\n");
+    ReportDebugMessage("start cTPScene::CreateTeamManagers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         if (GetRoster()->GetTeam(side)->GetManagerID()) {
             mTeamManagers[side] = lbl_8061E978->CreatePlayer(this,
@@ -1834,7 +1831,7 @@ void cTPScene::CreateTeamManagers()
 // and not in the middle of a play.
 void cTPScene::BuildCatchAndTagCaches()
 {
-    fn_8033E958("Building Catch Net and Tag Net Caches\n");
+    ReportDebugMessage("Building Catch Net and Tag Net Caches\n");
     if (mRosterPlayers[0][0]) {
         cAnimationNode* node = mRosterPlayers[0][0]->mNodes618[0];
         if (node) {
@@ -1878,7 +1875,7 @@ void cTPScene::BuildCatchAndTagCaches()
             node->StartState(0.0f, 0, 0);
         }
     }
-    fn_8033E958("Done Building Catch Net and Tag Net Caches\n");
+    ReportDebugMessage("Done Building Catch Net and Tag Net Caches\n");
 }
 
 // Works out where each of the first baseman's catches and the outfielders' leaps meets the ball.
@@ -1925,24 +1922,22 @@ void cTPScene::FindRosterIndex(cPlayer* player, int side, int* index)
     *index = NO_ROSTER_INDEX;
 }
 
-extern "C" int fn_800A8874(cBackend* setup, int range, const char* file, int line);
-
 void cTPScene::CreateSceneObjects()
 {
     gAttributeBoost.StartGame(this);
-    fn_8033E958("start cTPScene::CreateSceneObjects\n");
+    ReportDebugMessage("start cTPScene::CreateSceneObjects\n");
     CreateBalls();
     CreateBats();
     CreateBatPhysics();
     CreateStadium();
-    mBackend->mConditions->Unk8006F918(fn_800A8874(mBackend, 100, 0, 0));
+    mBackend->mConditions->Unk8006F918(mBackend->GetRandomNumber(100, 0, 0));
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side)
         CreateTeam(side);
     CreateTeamManagers();
     CreateBullpenCatchers();
     CreateUmpires();
     ConnectLibNodes(this, &mSceneEventNode);
-    fn_8033E958("end cTPScene::CreateSceneObjects\n");
+    ReportDebugMessage("end cTPScene::CreateSceneObjects\n");
 }
 
 void cTPScene::RefreshLineups()
@@ -2356,8 +2351,6 @@ float cSceneReplay::GetEndTime()
 
 // Has every actor take its pose from the replay camera's start.
 extern "C" void fn_802D5F74(cPresentationCamera* camera);
-extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
-extern "C" void fn_80328E50(int owner, int layer, int);
 
 // Starts the replay at the oldest frame still recorded, or goes back to the newest one.
 void cSceneReplay::SetActive(int active)
@@ -2376,7 +2369,7 @@ void cSceneReplay::SetActive(int active)
     mButtonDeadline = 0;
     mButtonPressed = 0;
     if (mActive != active) {
-        fn_803296AC();
+        MarkAnimModelsChanged();
         mScene->ReleaseAnimations();
     }
     mActive = active;
@@ -2392,7 +2385,7 @@ void cSceneReplay::SetActive(int active)
         fn_802D5F74(mScene->GetLayerCamera(cTPScene::kMainLayer));
         float time = mScene->mSamples.GetFirstFrame(0) * (1.0f / 60.0f);
         mScene->SetTime(time);
-        cPresentationView* layer = mScene->GetLayer(5);
+        cPresentationView* layer = mScene->GetLayer(cTPScene::kInsetLayer);
         if (layer && layer->mPlayback)
             layer->mPlayback->StopAll();
         layer = mScene->GetLayer(0);
@@ -2402,7 +2395,7 @@ void cSceneReplay::SetActive(int active)
         mScreen = 0;
         float time = mScene->mSamples.GetLastFrame(1) * (1.0f / 60.0f);
         mScene->SetTime(time);
-        fn_80328E50(GetRegisteredAnimOwnerIndex(mScene), -1, 0);
+        PoseAnimOwner(GetRegisteredAnimOwnerIndex(mScene), -1, 0);
         mScene->GetLayerCamera(cTPScene::kMainLayer)->Snap();
     }
 }
@@ -2655,7 +2648,7 @@ void cSceneReplay::Draw()
     }
 
     cPresentationView* view = mScene->mDrawnLayer;
-    if (!mScene->mUnk700->mUmpireAI->GetBlownCall() && view == mScene->GetLayer(5)
+    if (!mScene->mUnk700->mUmpireAI->GetBlownCall() && view == mScene->GetLayer(cTPScene::kInsetLayer)
         && view->mPlayback->Unk8016AD44())
         mScene->mBall->DrawPath(0);
 }

@@ -9,7 +9,7 @@
 #include "unk/speechstate.h"
 #include "unk/unk_8000F598.h"
 
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
 void LoadUnk802B912C(const char* path);
 void ReleaseUnk802B9180();
 
@@ -406,7 +406,7 @@ cPeriodSpeechTracker<SPEECH_PERIOD_PLAY>* cSpeechDB::GetPlayTracker(int category
 {
     cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_PLAY);
     if (!tracker) {
-        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+        ReportDebugMessage("SpeechDB error: Missing %s tracker for category: %s\n",
                     gSpeechTrackerNames[SPEECH_TRACKER_PLAY], gSpeechCategoryNames[category]);
     }
     return (cPeriodSpeechTracker<SPEECH_PERIOD_PLAY>*)tracker;
@@ -416,7 +416,7 @@ cPeriodSpeechTracker<SPEECH_PERIOD_GAME>* cSpeechDB::GetGameTracker(int category
 {
     cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_GAME);
     if (!tracker) {
-        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+        ReportDebugMessage("SpeechDB error: Missing %s tracker for category: %s\n",
                     gSpeechTrackerNames[SPEECH_TRACKER_GAME], gSpeechCategoryNames[category]);
     }
     return (cPeriodSpeechTracker<SPEECH_PERIOD_GAME>*)tracker;
@@ -426,7 +426,7 @@ cBatterSpeechTracker* cSpeechDB::GetBatterTracker(int category)
 {
     cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_BATTER);
     if (!tracker) {
-        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+        ReportDebugMessage("SpeechDB error: Missing %s tracker for category: %s\n",
                     gSpeechTrackerNames[SPEECH_TRACKER_BATTER], gSpeechCategoryNames[category]);
     }
     return (cBatterSpeechTracker*)tracker;
@@ -436,7 +436,7 @@ cPitcherSpeechTracker* cSpeechDB::GetPitcherTracker(int category)
 {
     cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_PITCHER);
     if (!tracker) {
-        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+        ReportDebugMessage("SpeechDB error: Missing %s tracker for category: %s\n",
                     gSpeechTrackerNames[SPEECH_TRACKER_PITCHER], gSpeechCategoryNames[category]);
     }
     return (cPitcherSpeechTracker*)tracker;
@@ -446,7 +446,7 @@ cPeriodSpeechTracker<SPEECH_PERIOD_INNING>* cSpeechDB::GetInningTracker(int cate
 {
     cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_INNING);
     if (!tracker) {
-        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+        ReportDebugMessage("SpeechDB error: Missing %s tracker for category: %s\n",
                     gSpeechTrackerNames[SPEECH_TRACKER_INNING], gSpeechCategoryNames[category]);
     }
     return (cPeriodSpeechTracker<SPEECH_PERIOD_INNING>*)tracker;
@@ -456,7 +456,7 @@ cPeriodSpeechTracker<SPEECH_PERIOD_AT_BAT>* cSpeechDB::GetAtBatTracker(int categ
 {
     cSpeechTracker* tracker = FindTracker(category, SPEECH_TRACKER_AT_BAT);
     if (!tracker) {
-        fn_8033E958("SpeechDB error: Missing %s tracker for category: %s\n",
+        ReportDebugMessage("SpeechDB error: Missing %s tracker for category: %s\n",
                     gSpeechTrackerNames[SPEECH_TRACKER_AT_BAT], gSpeechCategoryNames[category]);
     }
     return (cPeriodSpeechTracker<SPEECH_PERIOD_AT_BAT>*)tracker;

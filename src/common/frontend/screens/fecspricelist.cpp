@@ -196,7 +196,7 @@ void cFECsPriceList::ShowSales(int item)
         }
         if (mPage == PAGE_OPPONENT_GAMES) {
             PackedCalendarDate date =
-                fn_80329FA0(lbl_8061930C->GetGameDay(mLedger->GetGame(games[row - 1]), 0));
+                GetDayDate(lbl_8061930C->GetGameDay(mLedger->GetGame(games[row - 1]), 0));
             FormatDate(&date, text, FEDATE_SHORT);
             grid->SetCellText(row, 0, text, FEELEMENT_TEXT);
         }
@@ -301,7 +301,7 @@ void cFECsPriceList::ShowSalesGraph(int item)
             mGraph.SetBar(0, i, sold);
             mGraph.SetBar(1, i, average);
             PackedCalendarDate date =
-                fn_80329FA0(lbl_8061930C->GetGameDay(mLedger->GetGame(games[i]), 0));
+                GetDayDate(lbl_8061930C->GetGameDay(mLedger->GetGame(games[i]), 0));
             if (mLedger->GetSale(GetAccount(), item, games[i])->mAvailable > 0) {
                 unsigned short money[52];
                 unsigned short day[52];

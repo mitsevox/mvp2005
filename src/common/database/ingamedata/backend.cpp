@@ -3,6 +3,7 @@
 #include "common/database/ingamedata/pitchlog.h"
 
 #include "common/ai/scenes/scene.h"
+#include "common/database/leagues.h"
 #include "common/database/ownerfinances.h"
 #include "common/database/season.h"
 #include "gc/exception/gameloop.h"
@@ -52,7 +53,7 @@ void cBackend::Restart()
 // Sets the day the game is played on and its place in the schedule.
 void cBackend::SetDate(int level, int seasonGame, int day, int timeOfDay)
 {
-    mConditions->mDate = fn_80329FA0(day);
+    mConditions->mDate = GetDayDate(day);
     mConditions->mLevel = level;
     mConditions->mSeasonGame = seasonGame;
     mConditions->mTimeOfDay = timeOfDay;
@@ -255,7 +256,7 @@ void cBackend::SaveToSeason()
         statLevels[TEAM_HOME] = GetLevelStatSet(levels[TEAM_HOME], 1);
         statLevels[TEAM_AWAY] = GetLevelStatSet(levels[TEAM_AWAY], 1);
         cSeason* season = cSeason::Get();
-        short year = fn_80329FA0(database->GetCurrentDay()).year;
+        short year = GetDayDate(database->GetCurrentDay()).year;
         for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
             cInGameTeam& team = mGame.GetState()->mTeams[side];
             int teamID = team.mRecord.mKey;
@@ -958,7 +959,8 @@ void cBackend::OnRunnerScores(cRunnerScoresEvent* event)
     unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
     unsigned char batter = batting.GetCurrentBatterIndex();
     int found = 0;
-    for (unsigned int base = BASE_FIRST; base < BASE_HOME && !found; ++base) {
+    unsigned int base = BASE_FIRST;
+    for (base = BASE_FIRST; base < BASE_HOME && !found; ++base) {
         if (state->GetBaseRunner(FieldBase(base))->mRosterIndex == runner) {
             found = 1;
             unsigned char charged = state->GetBaseRunner(FieldBase(base))->mPitcherIndex;
@@ -1561,7 +1563,7 @@ cInGameData::cInGameData() : mState(0), mWinningPitcherID(0), mLosingPitcherID(0
 // Sets the defaults and makes the log of plays.
 cGameConditions::cGameConditions()
     : mPitchLog(0), mAttendance(1.0f), mFanInterest(0), mVisitorStrength(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
-      mPark(0x38), mClimate(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(lbl_806877AC), mTimeOfDay(0),
+      mPark(0x38), mClimate(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(kTradeDeadline), mTimeOfDay(0),
       mLevel(4), mSeasonGame(-1), mUnk8C(0), mUnk90(0.0f), mUnk94(0.0f), mUnk98(0.0f), mUnk9C(0.0f)
 {
     mShortGame = 0;
@@ -1584,10 +1586,7 @@ void cGameConditions::Reset()
     mClimate = 0;
     mTimeOfDay = 0;
     mUnk34 = 0;
-    PackedCalendarDate date;
-    date.month = lbl_806877AC.month;
-    date.day = lbl_806877AC.day;
-    date.year = 2005;
+    PackedCalendarDate date(kTradeDeadline.day, kTradeDeadline.month, 2005);
     mShortGame = 0;
     mDate = date;
     ClearLog();

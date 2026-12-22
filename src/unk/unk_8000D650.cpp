@@ -5,7 +5,7 @@
 #include <stdlib.h>
 
 extern "C" void InitializeVirtualMemory();
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
 extern int MEM_initarena();
 extern "C" int MEM_free(void* pointer);
 extern "C" void* AllocatePlatformMemory(int length);
@@ -23,12 +23,12 @@ extern const char lbl_805A405C[];
 extern "C" void InitializePlatformMemory()
 {
     InitializeVirtualMemory();
-    fn_8033E958(lbl_805A4050);
+    ReportDebugMessage(lbl_805A4050);
     MEM_initarena();
     lbl_806EEB30 = AllocatePlatformMemory;
     lbl_806EEB34 = FreePlatformMemory;
     int bytes = MEM_totalunused(0);
-    fn_8033E958(lbl_805A405C, bytes, bytes / 1024);
+    ReportDebugMessage(lbl_805A405C, bytes, bytes / 1024);
 }
 
 // Enables the progressive-mode request on compatible video hardware with a saved setting or held B.

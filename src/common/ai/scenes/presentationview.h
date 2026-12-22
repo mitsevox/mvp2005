@@ -7,6 +7,7 @@
 #define PRESENTATIONVIEW_H
 
 #include "eagl/viewport.h"
+#include "unk/animclientregistry.h"
 
 class cAnimClient;
 class cCameraView;
@@ -14,8 +15,6 @@ class cPresentationCamera;
 class cTPScene;
 class cScriptPlayback;
 class cViewport;
-
-extern "C" void fn_803296AC();
 
 // What the renderer asks of a layer.
 class cPresentationViewBase {
@@ -27,6 +26,9 @@ public:
 
 class cPresentationView : public cPresentationViewBase {
 public:
+    // A view with a number other than 3 draws into one of the render manager's textures.
+    enum { kScreenView = 3 };
+
     // viewport names the part of the screen the layer draws to. Without a scene the layer is flat,
     // as the menus are.
     cPresentationView(cTPScene* scene, const char* viewport, int kind, EAGL::ViewPort* viewPort);
@@ -88,7 +90,7 @@ public:
     void SetReplay(int replay)
     {
         if (mReplay != replay)
-            fn_803296AC();
+            MarkAnimModelsChanged();
         mReplay = replay;
     }
 

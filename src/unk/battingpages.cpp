@@ -11,6 +11,12 @@
 #include "common/ai/fielder/defensivealignments.h"
 #include "common/database/ingamedata/pitchlog.h"
 
+// The spin of a hit made from the hit page.
+COORD3 gHitSpin = gZeroCoord3;
+// The wind, and the one that the pages count its changes from.
+COORD2 gCurrentWind = gZeroCoord2;
+COORD2 gBaselineWind = gZeroCoord2;
+
 // The game's own switches and numbers that the pages change.
 extern bool gAbbrvSwingCalcs;
 extern int gBatBallContactTry;
@@ -719,8 +725,13 @@ void DumpCurrentValues()
         strncpy(piece, text + start, count);
         start += count;
         piece[count] = '\0';
-        fn_8033E958(piece);
+        ReportDebugMessage(piece);
     }
+}
+
+// Called once a game has made its scenes and the debug menu. Nothing is left of what it did.
+extern "C" void Unk8032D36C()
+{
 }
 
 // Starts the sweep again when one of its sizes has changed.

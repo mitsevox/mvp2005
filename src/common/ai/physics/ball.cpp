@@ -23,6 +23,7 @@
 #include "eagl/tevstage.h"
 #include "gc/exception/floatcolor.h"
 #include "unk/actorrenderclient.h"
+#include "unk/animclientregistry.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
@@ -30,7 +31,6 @@
 #include "unk/scenerender.h"
 #include <math.h>
 
-extern "C" int FindAnimOwnerSlot(void* owner);
 // The tuning of throws and of the way the ball is turned in the hand, and the name it is found by.
 extern cBallTunables* gBallTuning;
 extern unsigned int gBallTuningHash;
@@ -474,17 +474,17 @@ float cBallActor::DrawPath(int isTrail)
                     size *= 0.1f;
                     size = 1.0f - size;
                     place.PrependScale(size, size, size, 1.0f);
-                    light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+                    light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
                 } else {
                     TintNearSwing(point);
-                    light->LightPlayer(part, 0, 0, 1, view, track, 1, 3.0f);
+                    light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 1, 3.0f);
                 }
                 EAGL::TevStage::SetPS2StyleOverBright(true, false);
                 drawn++;
                 model->Draw(place.m);
                 EAGL::TevStage::SetPS2StyleOverBright(false, false);
                 GlobalDiffuse = diffuse;
-                light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+                light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
                 if (drawn > count)
                     break;
             }
@@ -614,7 +614,7 @@ void cBallActor::DrawTrail()
     mTrailStrength -= 0.1f;
     if (mTrailStrength <= 0.1f) {
         if (light)
-            light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+            light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
         return;
     }
     // By the kind of pitch.
@@ -633,10 +633,10 @@ void cBallActor::DrawTrail()
         color.SetGreen(color.GetGreen() + glow);
         color.SetBlue(color.GetBlue() + glow);
         GlobalDiffuse = color.GetColor();
-        light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+        light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
     } else {
         GlobalDiffuse = color.GetColor();
-        light->LightPlayer(part, 0, 0, 1, view, track, 0, 0.0f);
+        light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
     }
 }
 

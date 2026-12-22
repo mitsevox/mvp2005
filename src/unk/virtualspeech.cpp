@@ -154,14 +154,14 @@ void cSpeechDB::SayBatterCurrentSeasonStat(SpeechRequest* request, PlayState* pl
     int index = team->FindRosterIndex(pitcher->GetRosterID(), 1);
     int i;
     for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-        if (team->Unk8009DC00(index, i, 1) == 0) {
+        if (team->GetBattingRank(index, i, 1) == 0) {
             rank = 1;
             categories[count++] = i;
         }
     }
     if (count == 0) {
         for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-            signed char place = team->Unk8009DC00(index, i, 1);
+            signed char place = team->GetBattingRank(index, i, 1);
             if (place >= 0 && place <= 4) {
                 rank = 2;
                 categories[count++] = i;
@@ -170,7 +170,7 @@ void cSpeechDB::SayBatterCurrentSeasonStat(SpeechRequest* request, PlayState* pl
     }
     if (count == 0) {
         for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-            signed char place = team->Unk8009DC00(index, i, 1);
+            signed char place = team->GetBattingRank(index, i, 1);
             if (place >= 0 && place <= 9) {
                 rank = 4;
                 categories[count++] = i;
@@ -214,14 +214,14 @@ void cSpeechDB::SayBatterPreviousSeasonStat(SpeechRequest* request, PlayState* p
     int index = team->FindRosterIndex(pitcher->GetRosterID(), 1);
     int i;
     for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-        if (team->Unk8009DC00(index, i, 0) == 0) {
+        if (team->GetBattingRank(index, i, 0) == 0) {
             rank = 1;
             categories[count++] = i;
         }
     }
     if (count == 0) {
         for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-            signed char place = team->Unk8009DC00(index, i, 0);
+            signed char place = team->GetBattingRank(index, i, 0);
             if (place >= 0 && place <= 4) {
                 rank = 2;
                 categories[count++] = i;
@@ -230,7 +230,7 @@ void cSpeechDB::SayBatterPreviousSeasonStat(SpeechRequest* request, PlayState* p
     }
     if (count == 0) {
         for (i = 0; i < NUM_RANKED_CATEGORIES; i++) {
-            signed char place = team->Unk8009DC00(index, i, 0);
+            signed char place = team->GetBattingRank(index, i, 0);
             if (place >= 0 && place <= 9) {
                 rank = 4;
                 categories[count++] = i;

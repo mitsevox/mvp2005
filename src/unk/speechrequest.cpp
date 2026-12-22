@@ -3,7 +3,7 @@
 #include "unk/speechparms.h"
 #include "unk/speechstate.h"
 
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
 
 SpeechRequest gNoSpeechRequest;
 
@@ -415,7 +415,7 @@ void FillSpeechRequest(SpeechRequest* request, PlayState* play)
     SPEECH_LINE(ptcom_stuff_cc, *request, )
     SPEECH_LINE(ptcom_no_stuff_cc, *request, )
     default:
-        fn_8033E958("Attempt to create event number %d failed\n", request->mEvent);
+        ReportDebugMessage("Attempt to create event number %d failed\n", request->mEvent);
         break;
     }
 }

@@ -4140,9 +4140,9 @@ void Commentator::SayNoHitter(int entry, PlayState* play)
     int winner = IsHomeAhead(entry) ? TEAM_HOME : TEAM_AWAY;
     cInGameTeam* team = backend->mGame.mState->GetTeam(winner);
     int pitcher = team->mLineup.mPositions[POSITION_PITCHER];
-    if (fn_8009DB0C(team, pitcher)) {
+    if (team->HasPerfectGame(pitcher)) {
         Speech_perfect_game_cc(play->GetLeadingPitcherName());
-    } else if (fn_8009DA60(team, pitcher)) {
+    } else if (team->HasNoHitter(pitcher)) {
         Speech_no_hitter(play->GetLeadingPitcherName());
     }
 }

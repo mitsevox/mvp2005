@@ -106,7 +106,9 @@ unsigned int cDatabaseIndex::GetRowKey(int row) const
     unsigned int key = 0;
     int first = -1;
     int second = -1;
-    for (int i = 0, count = mLookup->GetCount(); i < count; ++i) {
+    int i = 0;
+    int count = mLookup->GetCount();
+    for (i = 0; i < count; ++i) {
         mLookup->GetValues(first, second, i);
         if (first == row) {
             key = mLookup->GetKeyAt(i);
@@ -129,9 +131,9 @@ void cDatabaseIndex::LoadFromText()
     strcpy(path, mSourceName);
     int length = 0;
     char* text = (char*)fn_802B9300(path, 0x100, 4, &length);
-    fn_8033E958("Data ptr value is 0x%08X", text);
+    ReportDebugMessage("Data ptr value is 0x%08X", text);
     char* end = text + length;
-    fn_8033E958(" End of file is 0x%08X\n", end);
+    ReportDebugMessage(" End of file is 0x%08X\n", end);
     if (text && length > 0) {
         int columns[MAX_TEXT_COLUMNS];
         int types[MAX_TEXT_COLUMNS];

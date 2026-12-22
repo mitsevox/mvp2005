@@ -24,8 +24,6 @@
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
-// Scores a pitch from its ratings.
-extern "C" float fn_8008A9DC(int pitch, float unk4, float, float unk8, float speed);
 // By pitch code: scales how fast the pitch spins.
 extern float gPitchSpinScales[16];
 // The unit vectors along x, y and z.
@@ -878,7 +876,7 @@ void cPitcherAIState::BuildPlayerRepertoire(cPlayer* pitcher)
         int kind;
         if (slot == 0) {
             pitch = 15;
-            kind = 0;
+            kind = PITCHTYPE_FASTBALL;
         } else {
             pitch = ratings.GetPitcherRating(columns.mType);
             kind = pitch;
@@ -900,7 +898,7 @@ void cPitcherAIState::BuildPlayerRepertoire(cPlayer* pitcher)
         entry.mMovement *= gMovementByForm[form];
         entry.mControl *= gControlByForm[form];
         float speed = ratings.GetPitcherNormalized(columns.mVelocity) + speedChanges[form] * direction * 0.01f;
-        float score = fn_8008A9DC(kind, entry.mMovement, 0.0f, entry.mControl, speed);
+        float score = ScorePitch(kind, entry.mMovement, 0.0f, entry.mControl, speed);
         entry.SetBaseScore(score);
         entry.SetLateScore(score);
         entry.mMovement = ClampToUnit(entry.mMovement);
