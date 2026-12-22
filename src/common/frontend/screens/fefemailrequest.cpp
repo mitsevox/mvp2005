@@ -2,6 +2,23 @@
 
 #include "common/frontend/fegridgroup.h"
 
+// Fills one of the ten rows of the list.
+void cFEFEmailRequest::SetRow(int row, int value, int kind) {
+    if (row < 10) {
+        mRows[row].mValue = value;
+        mRows[row].mKind = kind;
+    }
+}
+
+// Another row was selected: shows what belongs to it.
+void cFEFEmailRequest::OnGridMove(cFEGridGroup* grid) {
+    if (grid == mCellGrid) {
+        Unk804AFCCC();
+    } else if (grid == mCell) {
+        ShowSelectedRequest();
+    }
+}
+
 // Moves up in the requests and shows the player of the one there.
 bool cFEFEmailRequest::OnUp(int pad) {
     mCell->OnUp();

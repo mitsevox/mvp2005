@@ -11,9 +11,9 @@ cFELineupPinchHitter::cFELineupPinchHitter(const char* name, bool visible, bool 
     mUnk134 = 0;
     mCell1 = 0;
     mCell2 = 0;
-    mUnk140 = 0;
-    mUnk144 = 0;
-    mUnk148 = 0;
+    mNavBar = 0;
+    mPlayerInfoBar = 0;
+    mBatPitchInfo = 0;
     mActiveGrid = 0;
     mPick1 = -1;
     mPick2 = -1;
@@ -21,6 +21,19 @@ cFELineupPinchHitter::cFELineupPinchHitter(const char* name, bool visible, bool 
     mUnk224 = 0;
     mUnk228 = 0;
     mUnk22C = 0;
+}
+
+// Picks the selected player from the list in use.
+bool cFELineupPinchHitter::OnAccept(int pad) {
+    if (Unk8047F450() || mUnk220)
+        return false;
+    int row = mActiveGrid->GetRow();
+    if (mActiveGrid == mCell1) {
+        PickFromList1(row);
+    } else if (mActiveGrid == mCell2) {
+        PickFromList2(row);
+    }
+    return true;
 }
 
 // Leaves the screen, unless both flags that hold it back are set.

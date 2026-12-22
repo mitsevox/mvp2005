@@ -25,6 +25,11 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual void GetNextScreen(char* name);
 
+    void AskAutoRosters();
+    static void OnAutoRostersAnswer(int choice, cFEMenuScreen* owner);
+    void AskAutoSelect();
+    static void Unk80474BB8(int choice, cFEMenuScreen* owner);
+
 private:
     cFEGridGroup* mCell;
 };

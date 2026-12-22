@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFEPopup;
 class cFEShapeList;
 class cFEText;
 class cFETextList;
@@ -59,7 +60,7 @@ public:
     void SetActiveGrid(cFEElement* element);
     // Goes to the screen that the layout calls ADVANCE, with the selected player.
     void GoToPlayer();
-    void Unk804617C8();
+    void AskLeave();
     void Unk80461910();
     void Unk80461A14();
     // Goes to the screen that the layout calls ADVANCE, with the contract of the selected player.
@@ -69,17 +70,26 @@ public:
     void GoToOption2();
     void Unk80461DB8();
     void Unk80461E5C();
+    static void OnSimulateAnswer(int choice, cFEMenuScreen* owner);
+    static void OnDraftAnswer(int choice, cFEMenuScreen* owner);
+    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
+    void Unk8045FBF8();
+    void Unk80460278();
+    void Unk80460E70();
+    void DraftPlayer(int player);
+    void SetLeague(int league);
 
 private:
     int mUnk134;
-    char mPad138[0xc]; // Not read yet.
+    char mPad138[0x8]; // Not read yet.
+    int mTeam;
     cFEGridGroup* mUnsignedGrid;
     cFEGridGroup* mTeamGrid;
     cFEGridGroup* mActiveGrid;
     cFESpinGroup* mPositionSpin;
     cFETextList* mPositionList;
     cFESpinGroup* mTeamSpin;
-    char mPad15C[0x4]; // Not read yet.
+    cFEPopup* mPopup;
     cFEGroup* mTeamRatings;
     cFEGroup* mRookiePotential;
     cFEGridGroup* mPitcherPotential;

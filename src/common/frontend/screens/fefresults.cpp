@@ -45,3 +45,10 @@ bool cFEFResults::OnRightReleased(int pad) {
     mResultsOption->OnRightReleased();
     return true;
 }
+
+// The pointer runs the selected command.
+bool cFEFResults::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mResultsOption)
+        OnAccept(GetId());
+    return true;
+}

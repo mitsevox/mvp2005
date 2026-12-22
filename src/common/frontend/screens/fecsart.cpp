@@ -15,3 +15,12 @@ void cFECsArt::OnEnter() {
     navBar->Attach(this);
     navBar->AddBack(0);
 }
+
+// The only command leaves the screen.
+void cFECsArt::OnNavBar(int command, int pad) {
+    if (!command) {
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    }
+}

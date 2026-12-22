@@ -1,5 +1,6 @@
 #include "common/frontend/screens/fetrophyroom.h"
 
+#include "common/frontend/femanager.h"
 #include "common/frontend/fepictureloader.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
@@ -29,6 +30,15 @@ void cFETrophyRoom::Init() {
     mTrophyShape = Get("TROPHY", true)->AsShape();
     mHistory = Get("HISTORY", true)->AsGroup();
     mTotal = Get("TOTAL", true)->AsGroup();
+}
+
+// Stops loading the pictures and leaves the screen.
+bool cFETrophyRoom::OnBack(int pad) {
+    cFEPictureLoader::Get()->CancelLoads();
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
 }
 
 // Left turns back the trophy.

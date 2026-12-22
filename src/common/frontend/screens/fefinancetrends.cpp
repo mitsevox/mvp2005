@@ -1,7 +1,18 @@
 #include "common/frontend/screens/fefinancetrends.h"
 
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+
+// The button offers the kind of chart that is not shown.
+void cFEFinanceTrends::UpdateNavBar() {
+    if (mUnk164) {
+        if (mUnk13C)
+            mNavBar->Add(3, 23751, 1);
+        else
+            mNavBar->Add(3, 23750, 1);
+    }
+}
 
 // Lists the four categories the graph can show, with the first one selected.
 void cFEFinanceTrends::FillCategories() {
