@@ -34,8 +34,7 @@ void Irradiance::UpdateCoeffs(COORD4 colour, float weight, float x, float y, flo
     const float* channels = &colour.x;
     for (int i = 0; i < 4; ++i) {
         float coeffs[9];
-        float c;
-        c = 0.282095f;
+        float c = 0.282095f;
         coeffs[0] = channels[i] * c * weight;
         c = 0.488603f;
         coeffs[1] = channels[i] * (c * y) * weight;
@@ -79,7 +78,8 @@ void Irradiance::AddScaled(const Irradiance& source, Colour colour, float weight
 
 // Turns the light with the rotation part of transform. The coefficients are those of a quadratic
 // in the surface normal, so each new one is what the old quadratic gives when the turned axes are
-// put in for x, y and z.
+// put in for x, y and z. The constant term is the same from every direction, so turning the light
+// leaves it as it is.
 void Irradiance::Rotate(Transform transform)
 {
     float m00 = transform.m.m44[0][0];

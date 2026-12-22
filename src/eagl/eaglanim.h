@@ -344,8 +344,6 @@ public:
         return GetFieldsEnd() + 2;
     }
     unsigned char* GetKey(int key) const { return GetKeys() + key * mKeySize; }
-    float GetKeyTime(int key) const { return *(float*)GetKey(key); }
-    unsigned char* GetKeyState(int key) const { return GetKey(key) + sizeof(float); }
 
     unsigned short mNumFrames;
     unsigned short mNumKeys;

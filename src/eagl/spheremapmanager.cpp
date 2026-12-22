@@ -112,6 +112,8 @@ void BuildHemisphere(unsigned int columns, unsigned int rows, COORD3* vertices, 
             ++vertices;
             ++normals;
         }
+        // Not after the last row. This compares with the columns, which works because the only
+        // caller asks for a square.
         if (row < columns - 2) {
             vertices->x = 1.0f;
             vertices->y = bottom;
@@ -250,7 +252,8 @@ bool SphereMapManager::SetupSphereMaps() {
         }
         mLoadedModel = (Model*)model;
 
-        // CreateSphereMap writes each view's light into the model's own light variable.
+        // CreateSphereMap writes each view's light into the model's own light variable. It is looked
+        // up twice, and the first answer isn't used.
         const Model::VariableTable& variables = mLoadedModel->GetVariableTable();
         Model::VariableTable::iterator variable = variables.find_first("IrradLight::IrradBlock");
         variable = variables.find_first("IrradLight::IrradBlock");

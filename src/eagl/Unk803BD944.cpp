@@ -172,17 +172,17 @@ void MemoryPoolManager::FreeBlockAux(void* block) {
 
 // The loaded map owns embedded players. Recycle separately allocated players by kind.
 void MemoryPoolManager::DeleteFnAnimAux(FnAnim* animation) {
-    AnimTypeId::Type kind = animation->mKind;
-    if (kind == AnimTypeId::StatelessQuaternion) {
+    if (animation->mKind == AnimTypeId::StatelessQuaternion) {
         return;
     }
-    if (kind == AnimTypeId::StatelessThreeComponent) {
+    if (animation->mKind == AnimTypeId::StatelessThreeComponent) {
         return;
     }
-    if (kind == AnimTypeId::PalettePose) {
+    if (animation->mKind == AnimTypeId::PalettePose) {
         return;
     }
     animation->~FnAnim();
+    // The destructor leaves the kind in the block, so it can still be read here.
     lbl_80626DD0->FreeBlockByIdxAux(animation->mKind, animation);
 }
 
