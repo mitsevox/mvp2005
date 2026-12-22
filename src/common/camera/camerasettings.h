@@ -11,8 +11,19 @@ public:
     virtual ~cCameraTunables();
     virtual void Register();
 
+    bool HasFog() const { return mFog; }
+    // The catcher is drawn further back.
+    bool IsCatcherMoved() const { return mCatcherPosOride; }
+
 private:
-    char mPad04[0x1C];  // Common tuning members initialized before the derived state.
+    // EA's names, from Register.
+    bool mCatcherPosOride; // 0x04
+    bool mHideCatcher;     // 0x08
+    bool mHideCatcherLegs; // 0x0C
+    bool mHideNet;         // 0x10
+    bool mSnapOnFocus;     // 0x14
+    bool mUpdateOnlyOnce;  // 0x18
+    bool mFog;             // 0x1C
 };
 
 // Camera offsets and damping relative to a location object or marker.
