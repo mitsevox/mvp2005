@@ -496,14 +496,14 @@ void cFENotifiedSimProg::Update() {
         return;
     int targetDay = season->mTargetDay;
     int day = season->GetCurrentDay();
-    bool skipsPopups = !mUnk338;
+    bool unk2DC = !mUnk338; // both functions keep it in mUnk2DC
     if ((GetState() == SIMSTATE_SIMMING && mTargetDay != day && targetDay != -1 && !mUnk338) ||
         GetState() == SIMSTATE_CHECKING_START_DAY_TASKS || mTarget == SIM_TARGET_YEAR_END) {
-        if (Unk800E8C3C(skipsPopups))
+        if (Unk800E8C3C(unk2DC))
             return;
     }
     if (GetState() != SIMSTATE_CHECKING_START_DAY_TASKS) {
-        if (Unk800E8E18(skipsPopups))
+        if (Unk800E8E18(unk2DC))
             return;
     }
     if (GetState() == SIMSTATE_YEAR_END) {
