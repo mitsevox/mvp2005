@@ -11,6 +11,8 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/database/mvppoints.h"
+#include "common/database/teamrecords.h"
 #include "common/inifile.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femovieplayer.h"
@@ -46,21 +48,12 @@ extern cRenderClientPool* lbl_8061FF44;
 extern "C" void fn_800A188C(cSeason* season);
 extern "C" void fn_800A18C0(cSeason* season);
 extern "C" int fn_800A2EB4(cSeason* season);
-extern "C" int fn_8057CF60(int row, unsigned int level);
 extern "C" void fn_804CE2AC(int, int level);
 extern "C" int fn_805560A8(unsigned int row, int level);
 
 // The database row of a user.
 extern "C" int fn_8007DA34(cDatabaseTableManager* manager, int user);
 extern "C" void fn_800804D8(cDatabaseTableManager* manager);
-
-// The points that a user earned in the finished game, by the kind of game.
-extern "C" int fn_8057E070(int side);
-extern "C" int fn_8057F14C(int side);
-extern "C" int fn_8057FD34(int side);
-extern "C" int fn_80580140();
-extern "C" int fn_805806CC();
-extern "C" int fn_80580C50();
 
 cTPScene* GetSceneAt(unsigned int slot);
 extern "C" int fn_8011AA4C();
@@ -346,25 +339,25 @@ bool cFEManager::AwardPoints()
     int points = 0;
     cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
     if (settings->mSceneType == kSceneTypeHomeRunShowdown) {
-        points = fn_8057F14C(0);
-        points += fn_8057F14C(1);
+        points = AwardHomeRunShowdown(0);
+        points += AwardHomeRunShowdown(1);
     } else if (settings->mSceneType == kSceneTypePitcherShowdown) {
-        points = fn_8057FD34(0);
-        points += fn_8057FD34(1);
+        points = AwardPitcherShowdown(0);
+        points += AwardPitcherShowdown(1);
     } else if (settings->mSceneType == kSceneTypeBattingMinigame
                || (!cFESettings::Get()->IsFranchise()
                    && cFESettings::Get()->mData.mUnk658 == GAMEMODE_BATTINGMINIGAME2)) {
-        points = fn_80580140();
+        points = AwardBattingMinigame();
     } else if (settings->mSceneType == kSceneTypePitchingMinigame
                || (!cFESettings::Get()->IsFranchise()
                    && cFESettings::Get()->mData.mUnk658 == GAMEMODE_PITCHINGMINIGAME)) {
         if (!settings->mUnk18C)
-            points = fn_80580C50();
+            points = AwardPitchingMinigame2();
         else
-            points = fn_805806CC();
+            points = AwardPitchingMinigame1();
     } else if (settings->mGameMode == GAMEMODE_PLAYNOW) {
-        points = fn_8057E070(0);
-        points += fn_8057E070(1);
+        points = AwardGame(0);
+        points += AwardGame(1);
     }
     return points > 0;
 }
@@ -707,7 +700,7 @@ void cFEManager::PrepareGame()
     int level = game->mConditions->mLevel;
     if (cFESettings::Get()->IsFranchise() && mSubGameMode != GAMEMODE_PREVIEW_STADIUM) {
         unsigned int row = lbl_8061930C->GetLabelRowWord(0);
-        int payload = fn_8057CF60(row, level);
+        int payload = GetAffiliate(row, level);
         if (fn_800A2EB4(cSeason::Get())) {
             fn_804CE2AC(game->mConditions->mSeasonGame, level);
             cFESettings::Get()->SetUnk698(4, payload);

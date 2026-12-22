@@ -582,6 +582,23 @@ public:
         return runs;
     }
 
+    // The bases the club has stolen in this game.
+    int GetSteals()
+    {
+        int steals = 0;
+        for (unsigned char row = 0; row < mRosterCount; ++row)
+            steals += GetBattingStat(BATTING_STEALS, row, STATS_THIS_GAME);
+        return steals;
+    }
+
+    // What a player has done in this game.
+    int GetGrandSlams(int rosterIndex) const { return mPlayers.mEntries[rosterIndex].mGrandSlams; }
+    int GetStealsOfHome(int rosterIndex) const { return mPlayers.mEntries[rosterIndex].mStealsOfHome; }
+    int GetRunnersThrownOutAtHome(int rosterIndex) const
+    {
+        return mPlayers.mEntries[rosterIndex].mRunnersThrownOutAtHome;
+    }
+
     void AddRun(unsigned char inning)
     {
         if (mRecord.mBytes[inning] < 255)
@@ -773,8 +790,10 @@ public:
 
 // One club's line in the standings. In progress: the rest of the line is unknown.
 struct cStanding {
-    int mTeamID;    // 0x00
-    int mUnk04[8];  // 0x04 unknown
+    int mTeamID;         // 0x00
+    int mUnk04[3];       // 0x04 unknown
+    float mGamesBehind;  // 0x10
+    int mUnk14[4];       // 0x14 unknown
 };
 
 // A division's clubs, first place first.
@@ -786,8 +805,6 @@ struct cStandingList {
 };
 
 extern "C" {
-const cStandingList& fn_8057CFA8(int division, int);
-
 // The game's own random numbers, from 0 to 1.
 float fn_8056FFB0();
 

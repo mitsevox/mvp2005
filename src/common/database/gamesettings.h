@@ -6,7 +6,9 @@
 #include "common/animation/animactor.h"
 #include "common/assetmanager/texturesetsource.h"
 #include "common/database/databaseindex.h"
+#include "common/database/databaserows.h"
 #include "common/database/gametuning.h"
+#include "common/database/seasoncalendar.h"
 
 class cDatabaseTableManager;
 class cBackend;
@@ -237,7 +239,6 @@ extern cGameSettingsStore* lbl_806192E0;
 extern "C" void fn_8007FDD4(cDatabaseTableManager* manager, int mode);
 extern "C" int fn_8007FDF8(cDatabaseTableManager* manager);
 
-class cSeasonCalendar;
 struct cSeasonAwards;
 
 // The points one team's owner has been awarded in the season. In progress.
@@ -252,9 +253,6 @@ struct cSeasonPoints {
     char mPad00[8];
     cSeasonTeamPoints mTeams[4]; // 0x8
 };
-
-// Whether day is the last one of its month in one of the calendar's schedules.
-extern "C" int fn_8056AA08(cSeasonCalendar* calendar, int day, int schedule);
 
 // The season being played: its calendar and what its teams have earned. In progress.
 class cSeason : public cAnimClient {
@@ -278,7 +276,7 @@ public:
     // Whether it is a regular season day (0x800A2E90).
     bool IsRegularSeason() const;
 
-    int IsLastDayOfMonth(int day) const { return fn_8056AA08(mCalendar, day, 0); }
+    int IsLastDayOfMonth(int day) const { return mCalendar->IsLastDayOfMonth(day, 0); }
 
     char mPad24[4];
     cSeasonCalendar* mCalendar; // 0x28
@@ -286,14 +284,15 @@ public:
     cSeasonAwards* mAwards;     // 0x5C
     char mPad60[4];
     cSeasonPoints* mPoints;     // 0x64
-    char mPad68[0x1C];
+    char mPad68[0x0C];
+    int mUnk74;                 // 0x74 unknown use: no trade offers are looked for while it is 2
+    char mPad78[0x0C];
     int mDay;                   // 0x84 the day that is played now
+    char mPad88[0x20];
+    DatabaseLinkRow mTradeOffer; // 0xA8 the trade that another team offers
 
 private:
     static cSeason* sSeason;
 };
-
-// The playoff round a series belongs to, or -1 in the regular season.
-extern "C" int fn_8057CE00(int series);
 
 #endif
