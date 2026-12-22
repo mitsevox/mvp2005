@@ -44,6 +44,16 @@ add_relocations:
   type: ha
   target: lbl_805DD548
   addend: 0
+# The turn worked out in Update__9cMoveGoalP7cPlayer: the two ways in share the low halves after a
+# branch, so dtk leaves the high halves on one of them as plain numbers.
+- source: .text:0x8028B9BC
+  type: ha
+  target: lbl_805DD700
+  addend: 0
+- source: .text:0x8028B9C4
+  type: ha
+  target: lbl_805DD704
+  addend: 0
 # The entry code clears .sbss up to its end (0x806EFC40, where .sdata2 starts). dtk names the low
 # half after the CodeWarrior linker symbol _stack_end, which SN's link script does not define.
 - source: .init:0x80003160

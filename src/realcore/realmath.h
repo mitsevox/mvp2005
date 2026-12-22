@@ -203,6 +203,15 @@ inline COORD4 MakeCoords(float x, float y, float z, float w) {
     return c;
 }
 
+// The three coordinates of such a point.
+inline COORD3 DropW(const COORD4& point) {
+    COORD3 r;
+    r.x = point.x;
+    r.y = point.y;
+    r.z = point.z;
+    return r;
+}
+
 inline COORD3 Add(const COORD3& a, const COORD3& b) {
     COORD3 r;
     r.x = a.x + b.x;

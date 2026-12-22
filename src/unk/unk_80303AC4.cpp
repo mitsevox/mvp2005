@@ -273,7 +273,7 @@ cActorModel::cActorModel() : mNodes(0, 5)
 // Places the part in the active list at the caller's priority.
 void cActorModel::AddPart(cActorModelPart* part, int priority)
 {
-    fn_802A6458(&mNodes, part, priority);
+    mNodes.Insert(part, priority);
 }
 
 // Returns the first active part with this id, or null when the id is absent.

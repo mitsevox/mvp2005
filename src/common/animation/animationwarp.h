@@ -9,7 +9,7 @@ class cChooseContext;
 class cChooseTarget;
 class cWarpObject;
 struct cWarpPlayback;
-struct cWarpPlaybackState;
+struct cChoice;
 
 // Animation warps adjust a player's timing or placement while playing a recorded motion.
 class cAnimationWarp : public cTunables {
@@ -18,12 +18,12 @@ public:
     cAnimationWarp(unsigned int typeId) : cTunables(typeId) {}
 
     // Captures any player state the warp needs at the start of playback.
-    virtual void Begin(cWarpPlaybackState* state, cChooseContext* context) {}
+    virtual void Begin(cChoice* choice, cChooseContext* context) {}
     // Adjusts the time used to play the selected motions.
-    virtual void AdjustTime(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void AdjustTime(cWarpPlayback* playback, cChoice* choice,
                             cChooseContext* context) {}
     // Updates the player's pose using the active playback records.
-    virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void Apply(cWarpPlayback* playback, cChoice* choice,
                        cChooseContext* context, cWarpObject* object) {}
     // Supplies the target that the motion should reach.
     virtual void SetTarget(cChooseContext* context, cChooseTarget* target) {}
