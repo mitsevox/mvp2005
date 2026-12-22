@@ -1773,7 +1773,7 @@ void cPitcherAI::UpdateState1()
     if (!mDelivery.mUnk0)
         mState->UpdateMeterAim();
     mState->mCountdown.Update();
-    if (mState->mCountdown.IsDone() && mManager->mFielderAI->HasActiveFieldingState() != 1) {
+    if (mState->mCountdown.IsDone() && mManager->mFielderAI->HasPickoffPlan() != 1) {
         int controller = GetScene()->GetControllerSlot(4);
         bool userReady = controller != -1 && mDelivery.mUnk0;
         if (ready || userReady) {

@@ -58,6 +58,7 @@ enum eGameEvent {
     PLAYEREVENT_CAUGHTSTEALING = 0x60,
     PLAYEREVENT_RUNNER_SCORES = 0x61,
     PLAYEREVENT_RUNNER_REACHED_BASE = 0x62,
+    PLAYEREVENT_RUNNER_TAGGED_UP = 0x63,
     PLAYEREVENT_BATTER_MISEXECUTE_SWING = 0x64,
     PLAYEREVENT_BATTER_SWING_MISS = 0x65,
     PLAYEREVENT_BATTER_BUNT_ABORT = 0x66,
@@ -440,6 +441,32 @@ public:
 
     cPlayer* mRunner; // 0x8 the runner stealing
     int mFromBase;    // 0xC the runner's base word (player +0x5BC) as they break
+};
+
+// A runner has got to a base.
+class cRunnerReachedBaseEvent : public cGameEvent {
+public:
+    cRunnerReachedBaseEvent() : cGameEvent(PLAYEREVENT_RUNNER_REACHED_BASE), mCallDelay(-1.0f) {}
+
+    // Fills in the event. how is the way they arrived; the event keeps its own numbering of it.
+    void Set(int base, cPlayer* runner, int how, int changed);
+    void SetCallDelay(float seconds) { mCallDelay = seconds; }
+
+    int mBase;        // 0x08
+    cPlayer* mRunner; // 0x0C
+    int mHow;         // 0x10 4 when base is behind the one they started from, else 0 to 3
+    int mChanged;     // 0x14 whether base is new to them
+    float mCallDelay; // 0x18 how long the umpire's call on it was late, in seconds, or -1
+};
+
+// A runner has touched their base after a catch and is free to go.
+class cRunnerTaggedUpEvent : public cGameEvent {
+public:
+    cRunnerTaggedUpEvent(cPlayer* runner, int base)
+        : cGameEvent(PLAYEREVENT_RUNNER_TAGGED_UP), mBase(base), mRunner(runner) {}
+
+    int mBase;        // 0x8
+    cPlayer* mRunner; // 0xC
 };
 
 // A runner starts a step away from the base or back to it.

@@ -302,7 +302,7 @@ void cUmpireAI::RecordBaseCall(cPlayer* player, int base) {
 // Saves the scene time and whether the runner's recorded base agrees with the call.
 void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
     if (base != -1) {
-        int callCode = player->Unk80254EA4(0) == base ? 1 : 2;
+        int callCode = player->GetForceBase(0) == base ? 1 : 2;
         float time = mScene->mFrameCount * (1.0f / 60.0f);
         BaseCall& call = mBaseCalls[base];
         call.mPlayer = player;

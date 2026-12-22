@@ -533,7 +533,7 @@ void cBatterAICPU::ScorePitchForTiming(float* primary, float* secondary)
     float effectiveness = abs(pitcherAI->GetEffectiveness());
     int pitchType = pitcherAI->GetUnkC();
     float pitchScore = abs(pitcherAI->GetBasePitchScore(pitcher->mInt708, pitchType));
-    float batterScore = batter->mPartA0C.Unk8024F20C(batter->mIntA04, batter->mScene, batter->mInt708, 1);
+    float batterScore = batter->mBattingRatings.GetContact(batter->mPitcherHand, batter->mScene, batter->mInt708, 1);
     batterScore = batterScore > 1.0f ? 1.0f : batterScore >= 0.0f ? batterScore : 0.0f;
     batterScore *= batterScore;
     float mix = RecordPitchAndGetMixAdjustment(pitchType, *secondary);
@@ -897,8 +897,8 @@ bool cBatterAIUnkE0::IsRunnerAdvancingBase(cPlayer* runner)
 {
     cPlayerPart58C& movement = *runner;
     int base = movement.mTargetBase;
-    if (movement.mInt34 != -1)
-        base = movement.mInt34;
+    if (movement.mTagUpBase != -1)
+        base = movement.mTagUpBase;
     return base > RunnerSlotToBase(runner->mSlot);
 }
 

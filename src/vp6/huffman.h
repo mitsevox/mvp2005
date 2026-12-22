@@ -2,10 +2,23 @@
 #define VP6_HUFFMAN_H
 
 // A tree branch identifies either another node or a decoded symbol.
-typedef struct {
-    unsigned int index : 7;
-    unsigned int isLeaf : 1;
+// The lookup tables keep the same two fields as one packed byte.
+typedef union {
+    struct {
+        unsigned int index : 7;
+        unsigned int isLeaf : 1;
+    } branch;
+    unsigned int packed : 8;
 } HUFF_CHILD;
+
+// How the decoder reads an entry of a lookup table, which is built as a plain 16-bit word: how many bits the
+// code takes, then the same two fields as a branch.
+typedef struct {
+    unsigned short length : 4;
+    unsigned short unused : 6;
+    unsigned short index : 5;
+    unsigned short isLeaf : 1;
+} HUFF_LOOKUP_ENTRY;
 
 // The bitstream probability belongs to the split between these two branches.
 typedef struct {
