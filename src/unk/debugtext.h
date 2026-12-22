@@ -43,7 +43,7 @@ public:
 
     virtual void ClientSlot5() {}
     virtual void Update() {}
-    // Forgets the lines of a scene before it is moved on by a tick.
+    // Called for a scene before it is moved on by a tick. There are no lines to forget here.
     virtual void Clear(cSceneBase* scene) {}
 };
 

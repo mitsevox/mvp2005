@@ -13,10 +13,13 @@ struct AnimClientRegistration {
     int next;
 };
 
+// How many kinds of client there are, and how many clients there can be at once.
+enum { kAnimKindCount = 20, kAnimRegistrationCount = 250 };
+
 // The first entry of the list of each kind, for no scene and for each of the two scenes. 0 is an
 // empty list.
-extern int gAnimClientHeads[3][20];
-extern AnimClientRegistration gAnimRegistrations[250];
+extern int gAnimClientHeads[3][kAnimKindCount];
+extern AnimClientRegistration gAnimRegistrations[kAnimRegistrationCount];
 // The two scenes, from the second place on.
 extern cSceneBase* gAnimOwners[3];
 // How many places of the table above are taken, counting the one for no scene.

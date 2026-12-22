@@ -6,6 +6,7 @@
 #include "realcore/realmath.h"
 
 class cFloatColor;
+class cTPScene;
 
 // A curve between two heights, from its slope at each end.
 class CubicHermiteSegment {
@@ -37,7 +38,7 @@ public:
     float GetLength(int unused, float start);
     float FindClosest(const COORD3& point, float start, float unused);
     float GetCurvature(int isSigned, float t);
-    void Draw(float start, const COORD3* position, const cFloatColor* colour, float size);
+    void Draw(cTPScene* scene, const cFloatColor& colour, float start, float size);
 
 private:
     int mPointCount;

@@ -11,7 +11,8 @@
 #include "unk/unk_803249D4.h"
 
 // The kinds in the order that they are moved in each tick.
-extern int gAnimUpdateKinds[17];
+enum { kAnimUpdateKindCount = 17 };
+extern int gAnimUpdateKinds[kAnimUpdateKindCount];
 // Where to start looking for a free entry.
 extern int gFreeAnimRegistration;
 // Whether a tick is running, and whether it is the second half of a frame.
@@ -113,7 +114,7 @@ extern "C" void UnregisterAnimOwner(cSceneBase* scene)
         int slot = FindAnimOwnerSlot(scene);
         scene->Unregister();
         if (slot >= 0) {
-            for (int kind = 0; kind < 20; ++kind) {
+            for (int kind = 0; kind < kAnimKindCount; ++kind) {
                 gAnimClientHeads[slot][kind] = 0;
             }
             gAnimOwners[slot] = 0;
@@ -240,7 +241,7 @@ void UpdateAnimClients(const int* kinds, int count, int owner)
     if (scene)
         gIsSecondHalfFrame = scene->mFrameCount & 1;
     int* heads = gAnimClientHeads[slot];
-    for (int i = 0; i < 17; ++i) {
+    for (int i = 0; i < kAnimUpdateKindCount; ++i) {
         int index = heads[gAnimUpdateKinds[i]];
         while (index > 0) {
             AnimClientRegistration* entry = &gAnimRegistrations[index];
@@ -264,7 +265,7 @@ void UpdateAnimClients(const int* kinds, int count, int owner)
 // Moves everything in a scene forward by a tick.
 void UpdateAnimOwner(int owner)
 {
-    UpdateAnimClients(gAnimUpdateKinds, 17, owner);
+    UpdateAnimClients(gAnimUpdateKinds, kAnimUpdateKindCount, owner);
 }
 
 // Records how everything in a scene stands, for the replays.
@@ -415,7 +416,7 @@ void PoseAnimOwner(int owner, int track, int useNewest)
                     float fromTime = 0.0f;
                     float toTime = 0.0f;
                     if (hash) {
-                        int tag = (hash ^ (hash >> 16)) & 0xFFFF;
+                        unsigned short tag = hash ^ (hash >> 16);
                         for (int j = 0; j < count; ++j) {
                             if (poses[j * 2].mTag == tag) {
                                 from = poses[j * 2].mChunk;
@@ -525,7 +526,7 @@ void RefreshAnimClients()
 {
     for (int slot = 0; slot < 3; ++slot) {
         int* heads = gAnimClientHeads[slot];
-        for (int i = 0; i < 17; ++i) {
+        for (int i = 0; i < kAnimUpdateKindCount; ++i) {
             int index = heads[gAnimUpdateKinds[i]];
             while (index > 0) {
                 AnimClientRegistration* entry = &gAnimRegistrations[index];
@@ -558,12 +559,12 @@ void DrawAnimOwner(cTPScene* scene)
 // from the start of the table. Returns 0 when the table is full.
 int cAnimClient::FindFreeRegistration()
 {
-    for (int index = gFreeAnimRegistration; index < 250; ++index) {
+    for (int index = gFreeAnimRegistration; index < kAnimRegistrationCount; ++index) {
         if (gAnimRegistrations[index].client == 0) {
             return index;
         }
     }
-    for (int index = 0; index < 250; ++index) {
+    for (int index = 0; index < kAnimRegistrationCount; ++index) {
         if (gAnimRegistrations[index].client == 0) {
             return index;
         }

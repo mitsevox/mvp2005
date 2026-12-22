@@ -189,9 +189,9 @@ float cSpline::EvaluateSegment(int point, float t)
     float right = mPoints[point + 1].mValue;
     float leftTangent = mPoints[point].mTangent * 10.0f;
     float rightTangent = mPoints[point + 1].mTangent * 10.0f;
-    return (t3 + t3 - 3.0f * t2 + 1.0f) * left +
+    return (2.0f * t3 - 3.0f * t2 + 1.0f) * left +
            (-2.0f * t3 + 3.0f * t2) * right +
-           (t3 - (t2 + t2) + t) * leftTangent +
+           (t3 - 2.0f * t2 + t) * leftTangent +
            (t3 - t2) * rightTangent;
 }
 
@@ -200,9 +200,9 @@ float InterpolateCubicHermite(float left, float right, float leftTangent, float 
 {
     float t2 = t * t;
     float t3 = t2 * t;
-    return (t3 + t3 - 3.0f * t2 + 1.0f) * left +
+    return (2.0f * t3 - 3.0f * t2 + 1.0f) * left +
            (-2.0f * t3 + 3.0f * t2) * right +
-           (t3 - (t2 + t2) + t) * leftTangent +
+           (t3 - 2.0f * t2 + t) * leftTangent +
            (t3 - t2) * rightTangent;
 }
 
@@ -237,8 +237,8 @@ float CubicHermiteSegment::Evaluate(float t) const
     float t2 = t * t;
     float t3 = t2 * t;
     result = mLeft + t * mLeftTangent
-           - t2 * (3.0f * (mLeft - mRight) + (mLeftTangent + mLeftTangent) + mRightTangent)
-           + t3 * ((mLeft - mRight) + (mLeft - mRight) + mLeftTangent + mRightTangent);
+           - t2 * (3.0f * (mLeft - mRight) + 2.0f * mLeftTangent + mRightTangent)
+           + t3 * (2.0f * (mLeft - mRight) + mLeftTangent + mRightTangent);
     return result;
 }
 
@@ -511,6 +511,6 @@ float VectorHermiteCurve::GetCurvature(int isSigned, float t)
 }
 
 // Would draw the curve for the programmers. Nothing is left of it.
-void VectorHermiteCurve::Draw(float start, const COORD3* position, const cFloatColor* colour, float size)
+void VectorHermiteCurve::Draw(cTPScene* scene, const cFloatColor& colour, float start, float size)
 {
 }

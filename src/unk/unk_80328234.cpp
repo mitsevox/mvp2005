@@ -18,8 +18,9 @@
 extern const unsigned int kSortGaps[62];
 
 // Puts records in rising order of their key, by comparing ones far apart first and then closer and
-// closer. The distances are prime numbers, or near them, each about 1.27 times the one before.
-// With useSecondKey, records with the same key are ordered by the second one.
+// closer. The distances start at 1, 1, 2 and 3 and grow to about 1.28 times the one before; the last
+// is a stop above any count. With useSecondKey, records with the same key are ordered by the second
+// one.
 void SortByKeys(SortRecord* records, unsigned int count, int useSecondKey)
 {
     SortRecord record;

@@ -140,7 +140,7 @@ extern "C" int GetTimeOfDay(int minutes)
 extern "C" int GetDaysInMonth(int month, unsigned short year)
 {
     if (month == 1) {
-        unsigned char days = kDaysInMonths[month] + (IsGregorianLeapYear(year) == 1 ? 1 : 0);
+        unsigned char days = kDaysInMonths[month] + (IsGregorianLeapYear(year) == 1);
         return days;
     }
     return kDaysInMonths[month];
