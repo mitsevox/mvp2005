@@ -198,7 +198,7 @@ void cPracticeStartOfPlayState::Update()
             time = ball->GetFirstWallTime();
             if (time > 0.0f && time < ball->mFlightTime)
                 settled = true;
-            time = ball->GetFirstBounceTime();
+            time = ball->GetOverWallTime();
             if (time > 0.0f && time < ball->mFlightTime)
                 settled = true;
             if (ball->mAction != 2 || settled) {
@@ -277,8 +277,8 @@ void cPracticeLivePlayState::Update()
                 if (state == 5)
                     over = true;
             }
-            float bounceTime = ball->FindNextEventTime(0.0f, 3);
-            if (bounceTime > 0.0f && ball->mFlightTime > bounceTime + 3.0f)
+            float overWallTime = ball->FindNextEventTime(0.0f, 3);
+            if (overWallTime > 0.0f && ball->mFlightTime > overWallTime + 3.0f)
                 over = true;
             if (ball->mFlightTime > 28.0f)
                 over = true;
@@ -289,11 +289,11 @@ void cPracticeLivePlayState::Update()
         } else if (mScene->GetMode() == 9) {
             float timeSinceThrow = ball->GetFlightTime() - ball->GetFirstGroundTime();
             float flightTime = ball->GetFlightTime();
-            float bounceTime = ball->GetFirstBounceTime();
+            float overWallTime = ball->GetOverWallTime();
             int dead = 0;
             if (ball->mPoseState == 2 || ball->mPoseState == 6)
                 dead = 1;
-            const float bounceLimit = 1.0f;
+            const float overWallLimit = 1.0f;
             const float throwLimit = 3.0f;
             float distanceSquared =
                 (mScene->mPlayers[5]->mPosition.x - ball->mPosition.x) *
@@ -302,7 +302,7 @@ void cPracticeLivePlayState::Update()
                     (mScene->mPlayers[5]->mPosition.z - ball->mPosition.z);
             const float distanceLimit = 1440000.0f;
             int over = 0;
-            if (bounceTime > 0.0f && (flightTime > bounceTime + bounceLimit || dead == 1))
+            if (overWallTime > 0.0f && (flightTime > overWallTime + overWallLimit || dead == 1))
                 over = 1;
             else if (mScene->mThrowTargets->HasTargetDown() == 1)
                 over = 1;

@@ -39,7 +39,7 @@ COORD3 cThrowSolver::FindVelocity(cBallActor* ball, const COORD3& from, const CO
     COORD3 target = Add(to, offset);
     COORD3 best = gZeroCoord3;
     float distance = Length(Subtract(to, from));
-    COORD3 correction = (COORD3){0.0f, GetThrowLob(speed) * distance, 0.0f};
+    COORD3 correction = {0.0f, GetThrowLob(speed) * distance, 0.0f};
     int tries = 0;
     cBallPrediction result;
     float maxErrorSquared = maxError * maxError;
@@ -101,7 +101,7 @@ void cThrowSolver::BuildTable(cBallActor* ball, cPlayer* player)
             row->mSpeed = speed;
             COORD3 from = kThrowTableStart;
             float reach = distance;
-            COORD3 to = (COORD3){reach, 0.0f, 0.0f};
+            COORD3 to = {reach, 0.0f, 0.0f};
             to = Add(to, from);
             const float kMaxError = 60.0f;
             cBallPrediction prediction;

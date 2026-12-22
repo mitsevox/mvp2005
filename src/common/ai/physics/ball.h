@@ -22,9 +22,7 @@ public:
     float mLowRangeThrowSpeed;      // 0x18
     float MinThrowSpeed;            // 0x1C
     bool Override;                  // 0x20 use the orientation below
-    float X;                        // 0x24 orientation
-    float Y;                        // 0x28
-    float Z;                        // 0x2C
+    COORD3 mAxis;                   // 0x24 X, Y and Z in the menu: what it is turned around
     float R;                        // 0x30
 
     cBallTunables();
@@ -87,12 +85,12 @@ enum eBallPoseState {
 // are only described.
 enum eBallFlightEvent {
     FLIGHT_STOPPED = 1,
-    FLIGHT_BOUNCE = 2,
-    FLIGHT_FIRST_BOUNCE = 3,
+    FLIGHT_STARTS_ROLLING = 2,
+    FLIGHT_OVER_WALL = 3,               // it passes over the top of a wall
     FLIGHT_CAUGHT_UP = 4,
-    FLIGHT_ABOVE_TEN_FEET = 5,          // before the first bounce, on the way up
-    FLIGHT_BELOW_TEN_FEET = 6,          // before the first bounce, on the way down
-    FLIGHT_FIRST_BELOW_SIX_FEET = 7,    // before the first bounce
+    FLIGHT_ABOVE_TEN_FEET = 5,          // before it is over a wall, on the way up
+    FLIGHT_BELOW_TEN_FEET = 6,          // before it is over a wall, on the way down
+    FLIGHT_FIRST_BELOW_SIX_FEET = 7,    // before it is over a wall
     FLIGHT_BELOW_TEN_FEET_AGAIN = 8,    // at any time
     FLIGHT_BELOW_FIVE_FEET = 9,         // at any time
     FLIGHT_BALLPARK = 10,               // something in the ballpark other than the ground
@@ -150,10 +148,11 @@ public:
 // What the ball can hit.
 enum eBallSurface {
     SURFACE_GROUND = 0,
+    SURFACE_WALL = 1,       // any wall, where the walls are tested and not the triangles
     SURFACE_BODY = 2,
     SURFACE_NET = 3,
     SURFACE_FOUL_POLE = 4,
-    SURFACE_MOVING = 5,     // something that moves in the ballpark
+    SURFACE_BASE = 5,       // one of the three bags
     SURFACE_LEFT_WALL = 6,
     SURFACE_CENTER_WALL = 7,
     SURFACE_RIGHT_WALL = 8,
@@ -207,7 +206,7 @@ public:
     // Back to the starting values, owned by flight.
     void Reset(cBallFlight* flight);
     int GetAction() const { return mAction; }
-    int HasBounced() const { return mHasBounced; }
+    int IsOverWall() const { return mIsOverWall; }
     const COORD3& GetPosition() const { return mPose.GetPosition(); }
     const COORD3& GetFrom() const { return mFrom; }
     const COORD3& GetTarget() const { return mTarget; }
@@ -249,7 +248,7 @@ public:
     float mTimeScale;           // 0x5C how fast its time runs
     float mRollTimer;           // 0x60 until a rolling ball counts as off the ground
     int mPastPeak;              // 0x64
-    int mHasBounced;            // 0x68
+    int mIsOverWall;            // 0x68 it has gone over a wall
     int mNearWalls;             // 0x6C it has come near enough to the walls to test them
     int mFinished;              // 0x70 it has stopped for good
     int mEventCount;            // 0x74 number of entries in use
@@ -331,7 +330,7 @@ public:
         return mCurrent.FindPreviousEventTime(kind, time);
     }
     int HasEvent(int kind) { return FindNextEventTime(0.0f, kind) >= 0.0f; }
-    void SetHeightAtFence(float height) { mHeightAtFence = height; }
+    void SetHeightOverWall(float height) { mHeightOverWall = height; }
     // Marks one of the three walls (held to 0..2) as the hard one.
     void SelectHardWall(int index);
     // 1 while what is predicted beyond time is short and the ball has not stopped.
@@ -373,8 +372,7 @@ public:
     cBallPose* mSamples;                // 0xAB0 sampled poses, freed by the destructor
     cBallPrediction mPrediction;        // 0xAB4
     int mUsesBallpark;                  // 0xAF0 the ballpark's walls are tested; 1 when built
-    float mHeightAtFence;               // 0xAF4 written at the first bounce off the ballpark; over
-                                        //       180 counts toward a home run
+    float mHeightOverWall;               // 0xAF4 how far above the top of the wall it went over
     int mHardWalls[3];                  // 0xAF8 one of the three is hard (SelectHardWall)
 };
 
@@ -482,16 +480,16 @@ public:
     // The time along the current prediction, in seconds.
     float GetFlightTime() { return mFlightTime; }
 
-    float GetFirstBounceTime();
+    float GetOverWallTime();
     float GetFallBelowTenFeetTime();
     float GetFirstGroundTime();
     float GetFirstWallTime();
-    float GetHangTime();
+    float GetWallClearedTime();
     float GetPeakHeight();
-    float GetRemainingEvent6Time();
-    float GetRemainingEvent7Time();
-    float GetRemainingEvent8Time();
-    float GetRemainingEvent9Time();
+    float GetTimeUntilBelowTenFeet();
+    float GetTimeUntilBelowSixFeet();
+    float GetTimeUntilBelowTenFeetAgain();
+    float GetTimeUntilBelowFiveFeet();
     const cBallFlightEntry* FindNextEvent(float time);
     float FindNextEventTime(float time, int kind);
     const cBallFlightEntry* FindPreviousEvent(float time);
@@ -513,7 +511,7 @@ public:
     int FindPlaybackSamples(float time, int* fromMarked, int* from, int* to,
                             float* markedBlend, float* blend);
     void AttachToPlayer(cPlayer* player);
-    void Catch(cPlayer* player, float seconds);
+    void Catch(cPlayer* player, float time);
     // Has the ball held in the bare hand for a while: from now if they hold it, or once they do.
     void HoldInBareHand(cPlayer* player, float seconds);
     float GetPathEndTime();
@@ -685,7 +683,7 @@ public:
     cPitchPathPoint* mPitchPath; // 0xBFC the path of the last pitch, or 0
     int mUnkC00;            // 0xC00 cleared by Init
     COORD3 mPathOffset;     // 0xC04 moves the shown path
-    float mPathOffsetUntil; // 0xC10 time along the path until which it does
+    float mPathOffsetUntil; // 0xC10 scene time until which it does
     char mPadC14[0xC];      // 0xC14 unknown through the end of the retail allocation
 };
 

@@ -54,11 +54,13 @@ public:
         float mMax;             // 0x4
     };
 
-    // Tests a line against the walls and against the triangles. Returns what the first thing it
-    // meets is made of, or -1. share is how much of the line comes before it. In progress: their
-    // code is in another object.
+    // Tests a line against the walls. Returns 1 when it runs into one, else -1. share is how much
+    // of the line comes before that. When it passes over the top of a wall, isOver is set to 1 and
+    // heightOver to how far above. In progress: the code of these four is in another object.
     int CastRayAtWalls(const COORD3* from, const COORD3* to, float* share, COORD3* hit,
-                       COORD3* normal, int* isWall, float* fence, float radius);
+                       COORD3* normal, int* isOver, float* heightOver, float radius);
+    // Tests a line against the triangles. Returns what the first one it meets is made of (an
+    // eBallSurface), or -1.
     int CastRayAtTriangles(const COORD3* from, const COORD3* to, float* share, COORD3* hit,
                            COORD3* normal, float radius);
     int CastRayAtBases(const COORD3* from, const COORD3* to, float* share, COORD3* hit,
@@ -108,15 +110,15 @@ public:
     cCollider(cTPScene* scene);
     virtual ~cCollider();
 
-    // Casts a line between two points and returns what the first wall in its way is made of, or
-    // -1. share is how much of the line comes before the hit, and normal the way the wall faces.
+    // Casts a line between two points at the walls, as CastRayAtWalls does. normal is the way that
+    // the wall faces.
     int CastRay(const COORD3* from, const COORD3* to, float* share, COORD3* hit, COORD3* normal,
-                int* isWall, float* fence, float radius);
-    // The same against walls and triangles. The triangles are left out for a line near no wall,
-    // unless the ball has bounced or testsAll is set.
-    int CastBallRay(const COORD3* from, const COORD3* to, float radius, int hasBounced,
-                    int testsAll, float* share, COORD3* hit, COORD3* normal, int* isWall,
-                    int* isNearWalls, float* fence);
+                int* isOver, float* heightOver, float radius);
+    // The same against walls and triangles, for the ball: 1 for a wall, or what the triangle is
+    // made of. The triangles only count once the ball is over a wall, or when testsAll is set.
+    int CastBallRay(const COORD3* from, const COORD3* to, float radius, int isOverWall,
+                    int testsAll, float* share, COORD3* hit, COORD3* normal, int* isOver,
+                    int* isNearWalls, float* heightOver);
     // The same against the three bags.
     int CastRayAtBases(const COORD3* from, const COORD3* to, float* share, COORD3* hit,
                        COORD3* normal, float radius);

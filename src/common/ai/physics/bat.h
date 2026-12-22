@@ -17,12 +17,6 @@ class cBatPoseHistory {
 public:
     enum { kSampleCount = 15 };
 
-    cBatPoseHistory() : mCount(kSampleCount), mCurrent(-1)
-    {
-        mSamples = new (0) cSample[kSampleCount];
-        mMoves = new (0) cMove[kSampleCount - 1];
-    }
-
     // Where the bat was in one frame.
     struct cSample {
         cSample() { Clear(); }
@@ -57,6 +51,12 @@ public:
                                     //      radians a second
         int mValid;                 // 0x18
     };
+
+    cBatPoseHistory() : mCount(kSampleCount), mCurrent(-1)
+    {
+        mSamples = new (0) cSample[kSampleCount];
+        mMoves = new (0) cMove[kSampleCount - 1];
+    }
 
     virtual ~cBatPoseHistory()
     {

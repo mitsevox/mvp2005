@@ -694,8 +694,8 @@ void cTPScene::DrawHitTargets()
         float landed = 999999.0f;
         if (ball->mAction == 1) {
             time = ball->GetFlightTime();
-            float event11 = ball->GetFirstGroundTime();
-            float event10 = ball->GetFirstWallTime();
+            float groundTime = ball->GetFirstGroundTime();
+            float wallTime = ball->GetFirstWallTime();
             float event24 = ball->FindNextEventTime(0.0f, 24);
             float event13 = ball->FindNextEventTime(0.0f, 13);
             float event14 = ball->FindNextEventTime(0.0f, 14);
@@ -710,15 +710,15 @@ void cTPScene::DrawHitTargets()
                 if (event13 < landed)
                     landed = event13;
             }
-            if (event11 != -1.0f) {
+            if (groundTime != -1.0f) {
                 found = true;
-                if (event11 < landed)
-                    landed = event11;
+                if (groundTime < landed)
+                    landed = groundTime;
             }
-            if (event10 != -1.0f) {
+            if (wallTime != -1.0f) {
                 found = true;
-                if (event10 < landed)
-                    landed = event10;
+                if (wallTime < landed)
+                    landed = wallTime;
             }
             if (event24 != -1.0f) {
                 found = true;

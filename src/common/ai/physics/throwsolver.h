@@ -30,14 +30,15 @@ public:
     cThrowSolver();
     ~cThrowSolver();
 
-    // Finds the velocity that throws the ball from one point to another at speed. The ball aims
-    // lob above the straight line at first, then closer until the throw misses by less than
-    // maxError. The velocity that comes back is in the way it was thrown, and prediction, if there
-    // is one, is how that throw goes.
+    // Finds the velocity that throws the ball from one point to another at speed. The first
+    // one is aimed above the target by GetThrowLob's share of the distance, and each one after it
+    // is corrected by how far the last one missed, until one misses by less than maxError. lob is
+    // the steepest that a throw may rise. The best of them comes back. prediction, if there is
+    // one, is how the last of them goes, which can be another one.
     COORD3 FindVelocity(cBallActor* ball, const COORD3& from, const COORD3& to,
                         const COORD3& spin, int action, int maxTries, cBallPrediction* prediction,
                         float speed, float lob, float timeScale, float unk4, float maxError);
-    // Fills in the table with a player's throws.
+    // Fills in the table. It is the same for every player: player is not used.
     void BuildTable(cBallActor* ball, cPlayer* player);
     // How long a throw of a distance takes at the speed of a row, or 15 when it falls short.
     float GetTime(int row, float distance);

@@ -74,7 +74,7 @@ void cBatMotion::Update()
     while (now < end) {
         float step = end - now;
         switch (mState) {
-        case 3: {
+        case BAT_MOTION_FLYING: {
             to = from;
             AdvancePose(&to, step);
             TransformPosePoints(&from, (COORD3*)mPreviousPoints);
@@ -499,7 +499,7 @@ void cBatActor::UpdateLoosePose()
     HitGround(&fromBalance, &fromHandle, &fromTip, &balance, &handle, &tip);
     cQuat turn = QuatBetween(gUnitX, DropW(tip - balance));
     EAGL::Transform rotation;
-    rotation.BuildQuatTrans((const COORD4*)&turn, &gZeroCoord4);
+    rotation.BuildQuatTrans(&turn, &gZeroCoord4);
     COORD4 offset = *GetBalancePoint() * -1.0f;
     MATRIX4_vect4mult(&offset, &rotation.m, &offset);
     SetPosition(DropW(offset + balance));
@@ -570,8 +570,7 @@ void cBatActor::BounceEnd(const COORD4* from, const COORD4* fromOther, const COO
 // Turns the two ends of the bat around its balance point by one frame of its spin.
 void cBatActor::RotateContactPoints(const COORD4* pivot, COORD4* first, COORD4* second)
 {
-    const COORD3& spin = mSpin;
-    float speed = Sqrt(spin.x * spin.x + spin.y * spin.y + spin.z * spin.z);
+    float speed = Length(mSpin);
     if (speed >= 0.0001f) {
         EAGL::Transform transform;
         transform.BuildIdentity();
@@ -784,7 +783,7 @@ int cBatActor::SavePose(unsigned int** stream)
         unsigned int player = 0xFF;
         int team = 0;
         if (mPlayer != 0) {
-            player = (unsigned char)mPlayer->mByte70C;
+            player = mPlayer->mByte70C;
             team = mPlayer->mInt708;
         }
         SaveWord(&out, mBatColour);

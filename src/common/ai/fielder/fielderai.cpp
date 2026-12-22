@@ -130,8 +130,9 @@ void cFielderAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
     mPrivate->OnRunnerRemoved(runner, fielder, reason);
 }
 
-// The ball was knocked off its path by a player (event 0) or by something in the ballpark (1 or 3),
-// or dropped (2). It no longer matters once the umpire has recorded play-end code 4.
+// The ball was knocked off its path by a player (event 0), by a bag (1) or by one of the mini
+// game's targets (3), or dropped (2). It no longer matters once the umpire has recorded play-end
+// code 4.
 void cFielderAI::OnBallDeflected(int event, cBallActor* ball, cPlayer* player)
 {
     if (GetScene()->mUnk700->mUmpireAI->GetPlayEndCode() != 4)

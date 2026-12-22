@@ -3738,8 +3738,8 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
     int result = kCatchCaught;
     if (!isWarmingUp && isCaught && mScene->mUnk700->mUmpireAI->HasDeadBallRuling()) {
         cBallActor* played = mScene->mBall;
-        float landing = played->FindNextEventTime(0.0f, 3);
-        if (landing != -1.0f && played->mFlightTime > landing)
+        float overWallTime = played->FindNextEventTime(0.0f, 3);
+        if (overWallTime != -1.0f && played->mFlightTime > overWallTime)
             isCaught = false;
     }
     if (isCaught) {
@@ -5139,10 +5139,10 @@ void cPlayer::KeepOffWalls()
 }
 
 // Moves from one point to another, sliding along the walls and fences in the way as a fielder does.
-// end is where that leads. Returns whether anything was hit, and then the way the last surface
-// faces and whether it was a wall.
+// end is where that leads. Returns whether anything was hit, and then the way the last wall faces
+// and whether the line passed over the top of one. With isOver a wall below the line counts too.
 int cPlayer::SlideAlongWalls(const COORD3& from, const COORD3& to, COORD3* end, COORD3* normal,
-                             int* isWall)
+                             int* isOver)
 {
     cCollider* collider = mScene->mCollider;
     if (!collider) {
@@ -5150,13 +5150,13 @@ int cPlayer::SlideAlongWalls(const COORD3& from, const COORD3& to, COORD3* end, 
         return 0;
     }
     float fraction = 0.0f;
-    float other = 0.0f;
+    float heightOver = 0.0f;
     const float radius = 1.0f;
     COORD3 hit = gZeroCoord3;
     COORD3 facing = gZeroCoord3;
     COORD3 start = from;
     COORD3 finish = to;
-    int hitWall = 0;
+    int isAbove = 0;
     int isMoving = 1;
     int wasHit = 0;
     float distance = Length(Subtract(start, finish));
@@ -5166,14 +5166,14 @@ int cPlayer::SlideAlongWalls(const COORD3& from, const COORD3& to, COORD3* end, 
     for (int tries = 9; tries > 0; tries--) {
         if (distance < shortest)
             isMoving = 0;
-        else if (collider->CastRay(&start, &finish, &fraction, &hit, &facing, &hitWall, &other,
+        else if (collider->CastRay(&start, &finish, &fraction, &hit, &facing, &isAbove, &heightOver,
                                    radius) != -1
-                 || (hitWall && isWall)) {
+                 || (isAbove && isOver)) {
             wasHit = 1;
             if (normal)
                 *normal = facing;
-            if (isWall)
-                *isWall = hitWall;
+            if (isOver)
+                *isOver = isAbove;
             start = hit;
             start = Add(start, Scale(facing, radius + gap));
             COORD3 left = Subtract(finish, start);

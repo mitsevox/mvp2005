@@ -1570,7 +1570,7 @@ public:
     void KeepOffWalls();
     COORD3 GetWallCheckPosition() const { return mWallCheckPosition; }
     int SlideAlongWalls(const COORD3& from, const COORD3& to, COORD3* end, COORD3* normal,
-                        int* isWall);
+                        int* isOver);
     void DeflectBall(const COORD3& normal, float base, float scale, const COORD3* from);
     float GetFieldingTime(const COORD3& point, const COORD3* ball, int mode, int allowance,
                           int option, const float* facing);

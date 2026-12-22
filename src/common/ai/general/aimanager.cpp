@@ -595,7 +595,8 @@ void cAIManager::OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, i
     fn_801BB800(mUmpireAI, event, ball, player, detail);
 }
 
-// Tells the fielders that the ball was knocked off its path, and by whom.
+// Tells the fielders that the ball was knocked off its path or dropped, and by which player if one
+// did.
 void cAIManager::OnBallDeflected(int event, cBallActor* ball, cPlayer* player)
 {
     mFielderAI->OnBallDeflected(event, ball, player);

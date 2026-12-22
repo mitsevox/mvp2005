@@ -171,24 +171,24 @@ cCollider::~cCollider()
 }
 
 int cCollider::CastRay(const COORD3* from, const COORD3* to, float* share, COORD3* hit,
-                       COORD3* normal, int* isWall, float* fence, float radius)
+                       COORD3* normal, int* isOver, float* heightOver, float radius)
 {
-    return mGeometry->CastRayAtWalls(from, to, share, hit, normal, isWall, fence, radius);
+    return mGeometry->CastRayAtWalls(from, to, share, hit, normal, isOver, heightOver, radius);
 }
 
-int cCollider::CastBallRay(const COORD3* from, const COORD3* to, float radius, int hasBounced,
-                           int testsAll, float* share, COORD3* hit, COORD3* normal, int* isWall,
-                           int* isNearWalls, float* fence)
+int cCollider::CastBallRay(const COORD3* from, const COORD3* to, float radius, int isOverWall,
+                           int testsAll, float* share, COORD3* hit, COORD3* normal, int* isOver,
+                           int* isNearWalls, float* heightOver)
 {
     if (!testsAll && mGeometry->IsOpenBetween(from, to))
         return -1;
     *isNearWalls = 1;
-    int wall = mGeometry->CastRayAtWalls(from, to, share, hit, normal, isWall, fence, radius);
+    int wall = mGeometry->CastRayAtWalls(from, to, share, hit, normal, isOver, heightOver, radius);
     int triangle = -1;
     COORD3 point;
     COORD3 facing;
     float time;
-    if (testsAll || hasBounced || *isWall)
+    if (testsAll || isOverWall || *isOver)
         triangle = mGeometry->CastRayAtTriangles(from, to, &time, &point, &facing, radius);
     if (triangle != -1 && (wall == -1 || time < *share)) {
         *share = time;
@@ -226,10 +226,10 @@ static int IsBoxOpen(const COORD2& low, const COORD2& high, cBallparkGeometry* g
         COORD3 hit;
         COORD3 normal;
         float share;
-        float fence;
-        int isWall;
+        float heightOver;
+        int isOver;
         if (geometry->CastRayAtWalls(&corners[i], &corners[next], &share, &hit, &normal,
-                                     &isWall, &fence, 0.0f) != -1)
+                                     &isOver, &heightOver, 0.0f) != -1)
             return 0;
     }
     return 1;
@@ -281,29 +281,20 @@ int cBallparkGeometry::GetSector(float x, float z)
     return sector + quarter * 4;
 }
 
-// The point on the ground for a place on the plan of the ballpark.
-static inline COORD3 ToGround(const COORD2& place)
-{
-    COORD3 point = {0.0f};
-    point.x = place.x;
-    point.z = place.y;
-    return point;
-}
-
 // The wall nearest to from on the way to to: where the line meets it, or 0, 0 when it meets none.
 static COORD2 FindNearestHit(const COORD2& from, const COORD2& to, cBallparkGeometry* geometry)
 {
-    COORD3 start = (COORD3){from.x, 0.0f, from.y};
-    COORD3 end = (COORD3){to.x, 0.0f, to.y};
+    COORD3 start = {from.x, 0.0f, from.y};
+    COORD3 end = {to.x, 0.0f, to.y};
     COORD2 last = gZeroCoord2;
     int found;
     do {
         COORD3 hit;
         COORD3 normal;
         float share;
-        float fence;
-        int isWall;
-        found = geometry->CastRayAtWalls(&start, &end, &share, &hit, &normal, &isWall, &fence,
+        float heightOver;
+        int isOver;
+        found = geometry->CastRayAtWalls(&start, &end, &share, &hit, &normal, &isOver, &heightOver,
                                          0.0f);
         if (found != -1) {
             last.x = hit.x;

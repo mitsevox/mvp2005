@@ -12,7 +12,7 @@
 
 
 // A rotation as a quaternion (x, y, z, w). The default constructor (0x80379324) sets all four to 0.
-class cQuat {
+class cQuat : public COORD4 {
 public:
     cQuat();
     cQuat(const COORD4& q);
@@ -20,8 +20,6 @@ public:
     // The scalar and the vector part.
     cQuat(float scalar, const COORD3& vector);
     cQuat(const cQuat& q);
-
-    float x, y, z, w;
 };
 
 // The turn by angle around an axis.

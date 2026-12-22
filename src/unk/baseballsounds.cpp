@@ -580,7 +580,7 @@ void BaseballSounds::JudgeHit()
     mState.mFielderTime = mScenes[0]->mUnk700->mFielderAI->GetCachedUnk7B8();
     mState.mFielder = mScenes[0]->mUnk700->mFielderAI->GetSelectedFielder();
     if (mState.mFielder) {
-        mState.mUnk464 = ball->GetRemainingEvent7Time()
+        mState.mUnk464 = ball->GetTimeUntilBelowSixFeet()
                 - mScenes[0]->mUnk700->mFielderAI->EstimateFielderTravelTime(mState.mFielder)
             < 0.5f;
     }

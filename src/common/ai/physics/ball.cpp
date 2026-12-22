@@ -126,12 +126,12 @@ static inline cQuat SpinRate(const COORD3& spin, const cQuat& q)
 
 static inline cQuat Scale(const cQuat& q, float s)
 {
-    return (const COORD4&)q * s;
+    return q * s;
 }
 
 static inline cQuat Add(const cQuat& a, const cQuat& b)
 {
-    return (const COORD4&)a + (const COORD4&)b;
+    return a + b;
 }
 
 // The same rotation at length 1.
@@ -139,14 +139,17 @@ static inline COORD4 Normalize(const cQuat& v)
 {
     float length = Sqrt(v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w);
     if (length != 0.0f)
-        return (const COORD4&)v / length;
+        return v / length;
     return gZeroCoord4;
 }
 
-static inline void Interpolate(cQuat& result, const cQuat& from, const cQuat& to, float t)
+// The turn part of the way from one pose to another.
+static inline void InterpolateTurn(cQuat& result, const cBallPose& from, const cBallPose& to,
+                                   float t)
 {
-    BlendQuats(result, from, to, t);
+    BlendQuats(result, from.GetOrientation(), to.GetOrientation(), t);
 }
+
 // A throw at a target below the ground bounces after this share of the way, and at most so many
 // inches short of it.
 extern float gShortThrowShare;
@@ -230,9 +233,8 @@ static inline COORD4 BounceOffBody(GeomIntersectionRecord* hit, const COORD4& ve
     float kept;
     float slideSquared;
     float slideSpeed;
-    float across;
     friction = hit->mMaterialA->mUnk10 * hit->mMaterialB->mUnk10;
-    across = v3dot(v4xyz(hit->mUnk58), v4xyz(hit->mPlane));
+    float across = v3dot(v4xyz(hit->mUnk58), v4xyz(hit->mPlane));
     GeomVec3 slide = v3sub(v4xyz(hit->mUnk58), v3scale(v4xyz(hit->mPlane), across));
     slideSquared = v3dot(slide, slide);
     slideSpeed = fsqrt(slideSquared);
@@ -422,9 +424,9 @@ int cBallActor::GetPathPoint(COORD3* point)
     return 0;
 }
 
-// Draws a ball at each point of the path that the pitch has passed. For a trail they shrink and
-// brighten with the distance from the ball, and only the start of the path is drawn. Returns how
-// much brighter they are than the colour of the trail.
+// Draws a ball at each point of the path that the pitch has passed. For a trail they shrink with
+// the distance from the ball, all of them are brightened by the same amount, which grows with the
+// way the pitch has gone, and only the start of the path is drawn. Returns that amount.
 float cBallActor::DrawPath(int isTrail)
 {
     int track = mScene->mDrawnTrack;
@@ -660,9 +662,9 @@ void cBallActor::SetModelNoPose(int noPose)
         AttachToPlayer(0);
 }
 
-// The ball ends up in a player's hand, seconds into the frame. For a pitch that the catcher takes
-// the radar gun shows how fast it was.
-void cBallActor::Catch(cPlayer* player, float seconds)
+// The ball ends up in a player's hand. time is the scene time at which a pitch gets there. For a
+// pitch that the catcher takes the radar gun shows how fast it was.
+void cBallActor::Catch(cPlayer* player, float time)
 {
     if (mScene->GetMode() != 3 && mScene->GetMode() != 2 && mScene->GetMode() != 4 &&
         mAction == BALL_PITCHED && player->mSlot == kSlotCatcher && mPoseState == BALL_IN_AIR) {
@@ -682,10 +684,10 @@ void cBallActor::Catch(cPlayer* player, float seconds)
     float caughtAt = now;
     float remaining = 1.0f / 60.0f;
     int isOnTime = 1;
-    if (mAction == BALL_PITCHED && seconds > 0.0f) {
-        remaining = seconds - now;
+    if (mAction == BALL_PITCHED && time > 0.0f) {
+        remaining = time - now;
         remaining = CLAMP(remaining, 0.0f, 1.0f / 30.0f);
-        caughtAt = seconds - 1.0f / 60.0f;
+        caughtAt = time - 1.0f / 60.0f;
         caughtAt = CLAMP(caughtAt, now - 1.0f / 60.0f + kInstant, now + 1.0f / 60.0f);
     }
     if (remaining <= 0.001f)
@@ -962,8 +964,12 @@ void cBallActor::ResetPrediction()
     mThrowTime = 0.0f;
     mReleaseSpeed = 0.0f;
     mThrowTimeKnown = 0;
-    mUnk4E0 = mHitDistance = 0;
-    mFlags &= 0xC9FFFFFFu;
+    mHitDistance = 0;
+    mUnk4E0 = 0;
+    mFlagBits.mUnk4A4_2 = 0;
+    mFlagBits.mMeasured = 0;
+    mFlagBits.mHomeRunCounted = 0;
+    mFlagBits.mUnk4A4_3 = 0;
 }
 
 // How long the ball still has until it comes down or arrives.
@@ -1070,8 +1076,8 @@ bool cBallActor::CheckFoul()
         if (isDriven || mFlagBits.mHitBatter) {
             isFoul = true;
         } else {
-            int kinds[] = { FLIGHT_STOPPED, FLIGHT_BOUNCE, FLIGHT_GROUND, FLIGHT_BALLPARK,
-                            FLIGHT_FIRST_BOUNCE, FLIGHT_CAUGHT_UP };
+            int kinds[] = { FLIGHT_STOPPED, FLIGHT_STARTS_ROLLING, FLIGHT_GROUND, FLIGHT_BALLPARK,
+                            FLIGHT_OVER_WALL, FLIGHT_CAUGHT_UP };
             for (int i = 0; i < 6; i++) {
                 float now = mFlightTime;
                 float time = FindNextEventTime(0.0f, kinds[i]);
@@ -1098,24 +1104,26 @@ bool cBallActor::CheckFoul()
 // Whether the hit ball lands foul, as CheckFoul found.
 bool cBallActor::IsFoul()
 {
-    return (mFlags >> 21) & 1;
+    return mFlagBits.mIsFoul;
 }
 
 // Only a hit in a game, or a ball that got loose after one, can be out of everybody's reach.
 bool cBallActor::IsPlayable()
 {
-    if (!(mAction == 1 || (mAction == 4 && mLastAction == 1)))
+    if (!(mAction == BALL_HIT || (mAction == BALL_LOOSE && mLastAction == BALL_HIT)))
         return true;
     if (mScene->mMode != 0)
         return true;
     return mPlayable == 1;
 }
 
-// A bunt can always be played. A foul cannot when it comes down within three and a half feet of
+// A bunt can always be played, and so can a fair ball that goes over the wall in fair ground or
+// within 100 feet of a foul pole. A foul cannot when it comes down within three and a half feet of
 // the middle of the batter, within half a second, or against something in the ballpark at once or
-// high up. A fair ball cannot when it is far out in the stands. One that never comes down on the
-// field can only be played if it goes more than six feet up near one of the five fielders who back
-// each other up there.
+// high up. Any other ball that goes over a wall can be played when it takes at least a second to
+// get there and is less than 20 feet up, or less than 80 feet and climbing or falling steeply. A
+// foul that stays inside the walls has to go more than six feet up and come down near the catcher,
+// the first or third baseman, or the right or left fielder.
 bool cBallActor::CheckPlayable()
 {
     if (mScene->mUnk700->mUnk3A4->mOffer.IsBunt()) {
@@ -1124,18 +1132,18 @@ bool cBallActor::CheckPlayable()
     }
     bool isFoul = IsFoul();
     cBallActor* ball = mScene->mBall;
-    float bounceTime = GetFirstBounceTime();
-    COORD3 landing = ball->GetPositionAfter(bounceTime);
+    float overTime = GetOverWallTime();
+    COORD3 landing = ball->GetPositionAfter(overTime);
     float groundTime = ball->FindNextEventTime(0.0f, FLIGHT_GROUND);
-    if (!isFoul && bounceTime != -1.0f) {
+    if (!isFoul && overTime != -1.0f) {
         if (landing.x >= 0.0f && landing.z >= 0.0f) {
             mPlayable = 1;
             return true;
         }
-        const float reach = 100.0f;
+        const float reach = 100.0f * 12.0f;
         float left = FlatLengthSquared(Subtract(landing, *mScene->mCollider->GetLeftFoulPole()));
         float right = FlatLengthSquared(Subtract(landing, *mScene->mCollider->GetRightFoulPole()));
-        if (left < 1440000.0f || right < 1440000.0f) {
+        if (left < reach * reach || right < reach * reach) {
             mPlayable = 1;
             return true;
         }
@@ -1169,8 +1177,8 @@ bool cBallActor::CheckPlayable()
             }
         }
     }
-    if (bounceTime >= 0.0f) {
-        float time = ball->FindNextEventTime(0.0f, FLIGHT_FIRST_BOUNCE);
+    if (overTime >= 0.0f) {
+        float time = ball->FindNextEventTime(0.0f, FLIGHT_OVER_WALL);
         if (time < 1.0f) {
             mPlayable = 2;
             return false;
@@ -1255,33 +1263,33 @@ int cBallActor::IsLineupPlayerInRange(int index, COORD3 position, float radius)
     return 0;
 }
 
-// A fair hit is a home run when it is still over the fence as it comes down: it touches nothing
-// in the ballpark before its first bounce, that bounce is in fair ground, and it passed the fence
-// high enough.
+// A fair hit is a home run when it goes over the wall in fair ground and touches nothing before
+// that. One that clears the wall by more than 15 feet counts at once, any other when it is past the
+// wall.
 bool cBallActor::CheckHomeRun()
 {
     bool isHomeRun = false;
     if (mAction == BALL_HIT) {
         if (IsFoul())
             return false;
-        float bounceTime = FindNextEventTime(0.0f, FLIGHT_FIRST_BOUNCE);
+        float overTime = FindNextEventTime(0.0f, FLIGHT_OVER_WALL);
         float now = mFlightTime;
-        if (bounceTime != -1.0f) {
+        if (overTime != -1.0f) {
             float touchTime = -1.0f;
             float wallTime = FindNextEventTime(0.0f, FLIGHT_BALLPARK);
             float groundTime = FindNextEventTime(0.0f, FLIGHT_GROUND);
-            COORD3 landing = GetPositionAfter(bounceTime);
+            COORD3 landing = GetPositionAfter(overTime);
             if (wallTime < 0.0f)
                 touchTime = groundTime;
             else if (groundTime < 0.0f)
                 touchTime = wallTime;
             else
                 touchTime = wallTime <= groundTime ? wallTime : groundTime;
-            if (touchTime > 0.0f && touchTime < bounceTime)
+            if (touchTime > 0.0f && touchTime < overTime)
                 isHomeRun = false;
             else if (landing.x < 0.0f || landing.z < 0.0f)
                 isHomeRun = false;
-            else if (now > bounceTime || mFlight->mHeightAtFence > 180.0f)
+            else if (now > overTime || mFlight->mHeightOverWall > 180.0f)
                 isHomeRun = true;
         }
     }
@@ -1291,7 +1299,7 @@ bool cBallActor::CheckHomeRun()
 // Whether the hit ball leaves the ballpark, as CheckHomeRun found.
 bool cBallActor::IsHomeRun()
 {
-    return (mFlags >> 22) & 1;
+    return mFlagBits.mIsHomeRun;
 }
 
 int cBallActor::IsOnZoneEdge()
@@ -1369,7 +1377,7 @@ void cBallActor::Throw(const COORD3& target, cPlayer* thrower, cPlayer* receiver
     SetAction(BALL_THROWN);
     COORD3 aim = target;
     bool isBelowGround = target.y < 0.0f;
-    int isBounced = isBelowGround;
+    bool isBounced = isBelowGround;
     if (isBelowGround) {
         float distance = Length(Subtract(from, target));
         float gap = distance * (1.0f - gShortThrowShare);
@@ -1413,8 +1421,7 @@ void cBallActor::BendToCatch(const COORD3& point, int movesTrail, float start, f
         COORD3 target = point;
         COORD3 position = GetPositionAfter(ahead);
         if (movesTrail) {
-            COORD3 offset = Subtract(target, position);
-            mPathOffset = offset;
+            mPathOffset = Subtract(target, position);
             mPathOffsetUntil = mScene->GetLiveTime() + ahead;
         }
         float endTime = mFlight->FindNextEventTime(mFlightTime, FLIGHT_GROUND);
@@ -1455,34 +1462,34 @@ void cBallActor::GetLaunchParameters(float& azimuth, float& elevation, float& sp
     speed = mLaunchSpeed;
 }
 
-// When the ball first comes down, along its path. -1 when it does not, as for the next three.
-float cBallActor::GetFirstBounceTime()
+// When the ball goes over a wall, along its path. -1 when it does not, as for the next three.
+float cBallActor::GetOverWallTime()
 {
-    return mFlight->FindNextEventTime(0.0f, 3);
+    return mFlight->FindNextEventTime(0.0f, FLIGHT_OVER_WALL);
 }
 
 // When it first comes down past ten feet.
 float cBallActor::GetFallBelowTenFeetTime()
 {
-    return mFlight->FindNextEventTime(0.0f, 6);
+    return mFlight->FindNextEventTime(0.0f, FLIGHT_BELOW_TEN_FEET);
 }
 
 // When it first hits the ground.
 float cBallActor::GetFirstGroundTime()
 {
-    return mFlight->FindNextEventTime(0.0f, 11);
+    return mFlight->FindNextEventTime(0.0f, FLIGHT_GROUND);
 }
 
 // When it first hits something in the ballpark other than the ground.
 float cBallActor::GetFirstWallTime()
 {
-    return mFlight->FindNextEventTime(0.0f, 10);
+    return mFlight->FindNextEventTime(0.0f, FLIGHT_BALLPARK);
 }
 
-// How long the ball stays in the air before it first comes down.
-float cBallActor::GetHangTime()
+// The same time as GetOverWallTime gives.
+float cBallActor::GetWallClearedTime()
 {
-    return mFlight->FindNextEventTime(0.0f, 3);
+    return mFlight->FindNextEventTime(0.0f, FLIGHT_OVER_WALL);
 }
 
 // How high a hit goes.
@@ -1492,36 +1499,36 @@ float cBallActor::GetPeakHeight()
 }
 
 // How long until the ball comes down past ten feet, or not above 0 when that is over.
-float cBallActor::GetRemainingEvent6Time()
+float cBallActor::GetTimeUntilBelowTenFeet()
 {
-    float eventTime = mFlight->FindNextEventTime(0.0f, 6);
+    float eventTime = mFlight->FindNextEventTime(0.0f, FLIGHT_BELOW_TEN_FEET);
     if (eventTime > 0.0f)
         eventTime -= mFlightTime;
     return eventTime;
 }
 
-// The same for six feet, before the first bounce.
-float cBallActor::GetRemainingEvent7Time()
+// The same for six feet, before the ball is over a wall.
+float cBallActor::GetTimeUntilBelowSixFeet()
 {
-    float eventTime = mFlight->FindNextEventTime(0.0f, 7);
+    float eventTime = mFlight->FindNextEventTime(0.0f, FLIGHT_FIRST_BELOW_SIX_FEET);
     if (eventTime > 0.0f)
         eventTime -= mFlightTime;
     return eventTime;
 }
 
-// The same for ten feet after any bounce.
-float cBallActor::GetRemainingEvent8Time()
+// The same for ten feet, whether or not the ball is over a wall.
+float cBallActor::GetTimeUntilBelowTenFeetAgain()
 {
-    float eventTime = mFlight->FindNextEventTime(0.0f, 8);
+    float eventTime = mFlight->FindNextEventTime(0.0f, FLIGHT_BELOW_TEN_FEET_AGAIN);
     if (eventTime > 0.0f)
         eventTime -= mFlightTime;
     return eventTime;
 }
 
-// The same for five feet after any bounce.
-float cBallActor::GetRemainingEvent9Time()
+// The same for five feet, whether or not the ball is over a wall.
+float cBallActor::GetTimeUntilBelowFiveFeet()
 {
-    float eventTime = mFlight->FindNextEventTime(0.0f, 9);
+    float eventTime = mFlight->FindNextEventTime(0.0f, FLIGHT_BELOW_FIVE_FEET);
     if (eventTime > 0.0f)
         eventTime -= mFlightTime;
     return eventTime;
@@ -1559,13 +1566,13 @@ int cBallActor::GetZoneIndex(int flip, const COORD2* point)
         x = -x;
     float y = location.y;
     const float high = 0.5f;
-    if (!(x >= -0.5f))
+    if (x < -0.5f)
         column = 0;
-    else if (!(x <= high))
+    else if (x > high)
         column = 2;
-    if (!(y >= -0.5f))
+    if (y < -0.5f)
         row = 0;
-    else if (!(y <= high))
+    else if (y > high)
         row = 2;
     return zone[row * 3 + column];
 }
@@ -1613,10 +1620,11 @@ float cBallActor::GetFirstSelectedEventTime(int* kind)
     float earliest = -1.0f;
     if (kind)
         *kind = 0;
-    int kinds[] = {11, 10, 3, 4, 12};
+    int kinds[] = { FLIGHT_GROUND, FLIGHT_BALLPARK, FLIGHT_OVER_WALL, FLIGHT_CAUGHT_UP,
+                    FLIGHT_FOUL_POLE };
     for (int i = 0; i < 5; ++i) {
         float time = FindNextEventTime(0.0f, kinds[i]);
-        if (!(time <= 0.0f) && (earliest < 0.0f || !(time >= earliest))) {
+        if (time > 0.0f && (earliest < 0.0f || time < earliest)) {
             if (kind)
                 *kind = kinds[i];
             earliest = time;
@@ -1735,13 +1743,13 @@ void cBallActor::Advance(int mode, float seconds)
         return;
     int isPractice = mScene->mMode == 1;
     if (!mAttachedPlayer && mode == 0) {
-        float bounceTime = GetFirstBounceTime();
-        if (bounceTime >= 0.0f) {
+        float overTime = GetOverWallTime();
+        if (overTime >= 0.0f) {
             int isDown = 0;
             if (!mAttachedPlayer) {
-                if (mFlightTime > bounceTime)
+                if (mFlightTime > overTime)
                     isDown = mPoseState == BALL_BOUNCING;
-                if (mFlightTime - 1.0f / 6.0f > bounceTime)
+                if (mFlightTime - 1.0f / 6.0f > overTime)
                     isDown = 1;
                 if (mPoseState == BALL_CAUGHT_UP)
                     isDown = 1;
@@ -1751,7 +1759,7 @@ void cBallActor::Advance(int mode, float seconds)
                     mPoseState != BALL_BOUNCING) {
                     isDown = 0;
                 } else if (mAction == BALL_THROWN && mPoseState == BALL_BOUNCING) {
-                    // A bounced throw only counts once a wall stands between it and third base.
+                    // A bounced throw only counts once a wall stands between it and home plate.
                     cPlayer* player = mScene->GetPlayer(kSlotPitcher);
                     if (player) {
                         COORD3 end;
@@ -1924,7 +1932,7 @@ void cBallActor::CheckIvyDouble()
 void cBallActor::UpdatePrimaryBallEvents()
 {
     cBallActor* ball = mScene->mBall;
-    if (ball == this && (ball->mFlags & (1u << 24))) {
+    if (ball == this && ball->mFlagBits.mHasMoved) {
         ball->CheckHitBatter();
         ball->CheckBodyHits();
         ball->CheckFlightDeflection();
@@ -1954,7 +1962,8 @@ void cBallActor::CheckMiniGameTargets()
                     COORD3 normal = Normalize(Subtract(position, middle));
                     COORD3 spin = gUnitX;
                     COORD3 velocity = GetVelocityAfter(0.0f);
-                    BounceBall(velocity, middle, normal, spin, mFlight->mConditions, 2, 0);
+                    BounceBall(velocity, middle, normal, spin, mFlight->mConditions, SURFACE_BODY,
+                               0);
                     mScene->mUnk700->OnBallPlayEvent(3, this, 0, 15);
                     Deflect(0, velocity, spin, 0, 0.0f);
                     mScene->mUnk700->OnBallDeflected(3, this, 0);
@@ -1975,8 +1984,7 @@ void cBallActor::UpdateMiniGame()
         CheckMiniGameTargets();
 }
 
-// Bounces the ball off whatever moves in the ballpark and stands between two points. 1 when
-// something did.
+// Bounces the ball off a bag that lies between two points. 1 when one did.
 int cBallActor::TryDeflection(const COORD3& from, const COORD3& to)
 {
     float time = 0.0f;
@@ -1986,7 +1994,7 @@ int cBallActor::TryDeflection(const COORD3& from, const COORD3& to)
     if (isHit) {
         COORD3 spin = gUnitX;
         COORD3 velocity = GetVelocityAfter(0.0f);
-        BounceBall(velocity, point, normal, spin, mFlight->mConditions, 5, 0);
+        BounceBall(velocity, point, normal, spin, mFlight->mConditions, SURFACE_BASE, 0);
         mScene->mUnk700->OnBallPlayEvent(1, this, 0, 15);
         Deflect(0, velocity, spin, &point, time);
         mScene->mUnk700->OnBallDeflected(1, this, 0);
@@ -1995,16 +2003,16 @@ int cBallActor::TryDeflection(const COORD3& from, const COORD3& to)
     return 0;
 }
 
-// Tests the last frame for something that moves in the ballpark, in two parts when an event of the
-// path lies in it.
+// Tests whether a hit met a bag in the last frame, in two parts when an event of the path lies in
+// it.
 void cBallActor::CheckFlightDeflection()
 {
-    if (mAction == 1 && mScene->mMode == 0) {
+    if (mAction == BALL_HIT && mScene->mMode == 0) {
         COORD3 position = mPosition;
         COORD3 previous = GetPositionAfter(-1.0f / 60.0f);
         float previousTime = mFlightTime - 1.0f / 60.0f;
         const cBallFlightEntry* event = mFlight->mCurrent.FindNextEvent(previousTime);
-        if (event && !(event->mTime >= mFlightTime)) {
+        if (event && event->mTime < mFlightTime) {
             if (!TryDeflection(previous, event->mPosition))
                 TryDeflection(event->mPosition, position);
         } else {
@@ -2024,11 +2032,11 @@ void cBallActor::CheckBodyHits()
         const float maxSpeed = 1000.0f;
         cPlayer** players = scene->mPlayers;
         bool isSlow = Length(GetVelocityAfter(0.0f)) < 12.0f * 17.6f;
-        HitBody(players[9], &part, maxSpeed, isSlow);
-        HitBody(players[12], &part, maxSpeed, isSlow);
+        HitBody(players[kSlotBatter], &part, maxSpeed, isSlow);
+        HitBody(players[kSlotRunnerThird], &part, maxSpeed, isSlow);
         if (scene->mMode == 0) {
-            HitBody(players[1], &part, maxSpeed, isSlow);
-            HitBody(players[0], &part, maxSpeed, isSlow);
+            HitBody(players[kSlotCatcher], &part, maxSpeed, isSlow);
+            HitBody(players[kSlotPitcher], &part, maxSpeed, isSlow);
             HitBody(players[2], &part, maxSpeed, isSlow);
             HitBody(players[3], &part, maxSpeed, isSlow);
             HitBody(players[4], &part, maxSpeed, isSlow);
@@ -2038,7 +2046,7 @@ void cBallActor::CheckBodyHits()
             HitBody(players[8], &part, maxSpeed, isSlow);
         }
         for (; umpire <= 3; umpire++)
-            HitBody(scene->GetUmpire(umpire), &part, 1000.0f, isSlow);
+            HitBody(scene->GetUmpire(umpire), &part, maxSpeed, isSlow);
     }
 }
 
@@ -2181,7 +2189,7 @@ void cBallActor::PredictHitBatter(cPlayer* batter)
             COORD3 end = after;
             COORD3 offset = Add(Scale(gUnitY, j), Scale(across, i));
             offset = Normalize(offset);
-            ScaleBy(offset, 5.5f);
+            ScaleBy(offset, spacing);
             AddTo(end, offset);
             hit = batter->FindHit(before, end, &hits, 1, 0);
             if (hit) {
@@ -2208,7 +2216,7 @@ bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreG
     middle.y += 21.0f;
     const float reach = 126.0f;
     const float reachSquared = reach * reach;
-    if (LengthSquared(Subtract(middle, position)) > reachSquared)
+    if (DistanceSquared(middle, position) > reachSquared)
         return false;
     GeomIntersectionRecord* hit =
         (GeomIntersectionRecord*)person->FindHit(previous, position, &hits, 0, ignoreGroup0);
@@ -2451,7 +2459,7 @@ void cBallActor::ApplyTrack(int track)
     }
     if (gBallTuning->Override) {
         cQuat orientation =
-            QuatFromAxisAngle(*(const COORD3*)&gBallTuning->X, gBallTuning->R);
+            QuatFromAxisAngle(gBallTuning->mAxis, gBallTuning->R);
         GetPose()->SetQuat(orientation);
     }
     const unsigned int* fromWord = from;
@@ -2610,7 +2618,7 @@ void cBallActor::RecordPlaybackSample(COORD3 position, float time, COORD3 flight
     int index = mPlaybackSampleCount;
     for (int i = 0; i < mPlaybackSampleCount; ++i) {
         float sampleTime = mPlaybackSamples[i].mTime;
-        if (!(time >= sampleTime)) {
+        if (time < sampleTime) {
             index = i;
             break;
         }
@@ -2635,30 +2643,27 @@ int cBallActor::FindPlaybackSamples(float time, int* fromMarked, int* from, int*
         *from = -1;
         for (int i = 0; i < mPlaybackSampleCount; ++i) {
             float sampleTime = mPlaybackSamples[i].mTime;
-            if (!(sampleTime >= time)) {
+            if (sampleTime < time) {
                 *from = i;
                 if (mPlaybackSamples[i].mMode != 0)
                     *fromMarked = i;
-                if (sampleTime < time)
-                    continue;
             }
-            if (*fromMarked < 0 || i <= 0 || mPlaybackSamples[i].mMode == 0)
-                continue;
+            if (sampleTime >= time && *fromMarked >= 0 && i > 0 && mPlaybackSamples[i].mMode != 0) {
+                *to = i;
+                *markedBlend = (time - mPlaybackSamples[*fromMarked].mTime) /
+                               (sampleTime - mPlaybackSamples[*fromMarked].mTime);
+                *markedBlend = *markedBlend > 1.0f ? 1.0f
+                             : *markedBlend >= 0.0f ? *markedBlend : 0.0f;
 
-            *to = i;
-            *markedBlend = (time - mPlaybackSamples[*fromMarked].mTime) /
-                           (sampleTime - mPlaybackSamples[*fromMarked].mTime);
-            *markedBlend = *markedBlend > 1.0f ? 1.0f
-                         : *markedBlend >= 0.0f ? *markedBlend : 0.0f;
-
-            if (*from == *to - 1) {
-                *blend = (time - mPlaybackSamples[*from].mTime) /
-                         (sampleTime - mPlaybackSamples[*from].mTime);
-                *blend = *blend > 1.0f ? 1.0f : *blend >= 0.0f ? *blend : 0.0f;
-            } else {
-                *blend = 0.0f;
+                if (*from == *to - 1) {
+                    *blend = (time - mPlaybackSamples[*from].mTime) /
+                             (sampleTime - mPlaybackSamples[*from].mTime);
+                    *blend = *blend > 1.0f ? 1.0f : *blend >= 0.0f ? *blend : 0.0f;
+                } else {
+                    *blend = 0.0f;
+                }
+                return 1;
             }
-            return 1;
         }
     }
     *fromMarked = 0;
@@ -2704,9 +2709,9 @@ void cBallTunables::Register()
     BeginGroup("Orientation");
     AddBool("Override", &Override, 0, 0);
     AddFloat("R", &R, "0,5,.05", 0);
-    AddFloat("X", &X, "-1,1,.01", 0);
-    AddFloat("Y", &Y, "-1,1,.01", 0);
-    AddFloat("Z", &Z, "-1,1,.01", 0);
+    AddFloat("X", &mAxis.x, "-1,1,.01", 0);
+    AddFloat("Y", &mAxis.y, "-1,1,.01", 0);
+    AddFloat("Z", &mAxis.z, "-1,1,.01", 0);
     EndGroup("Orientation");
 }
 
@@ -2753,7 +2758,7 @@ cBallState::cBallState(cBallFlight* flight)
 void cBallState::Reset(cBallFlight* flight)
 {
     mAction = 0;
-    mPose.mState = 3;
+    mPose.mState = BALL_IN_AIR;
     mFrom = gZeroCoord3;
     mTarget = gZeroCoord3;
     mVelocity = gZeroCoord3;
@@ -2761,7 +2766,7 @@ void cBallState::Reset(cBallFlight* flight)
     mTime = 0.0f;
     mTimeScale = 1.0f;
     mPastPeak = 0;
-    mHasBounced = 0;
+    mIsOverWall = 0;
     mNearWalls = 0;
     mRollTimer = 0.0f;
     mEventCount = 0;
@@ -2916,7 +2921,7 @@ bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, 
                 damping = conditions.mSurface.mInfieldDamping;
             else
                 damping = conditions.mSurface.mOutfieldDamping;
-        } else if (surface == SURFACE_MOVING) {
+        } else if (surface == SURFACE_BASE) {
             damping = 1.5f;
         } else if (surface == SURFACE_LEFT_WALL) {
             damping = isHard ? 0.6f : 0.99f;
@@ -2947,8 +2952,8 @@ bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, 
 }
 
 // Bounces the ball off what it meets between two points, up to three times in one frame, and moves
-// it to where that leaves it. In the ballpark's nets it hangs. The first bounce of a hit or a loose
-// ball decides how high it was at the fence. 1 when it met something.
+// it to where that leaves it. In the ballpark's nets it hangs. The first time that it passes over
+// a wall is kept, and how far above the wall it was. 1 when it met something.
 int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
 {
     int testsAll = 0;
@@ -2998,14 +3003,14 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
             isFound = 1;
         }
         bool isHard = false;
-        int isBallpark = 0;
+        int isOverWall = 0;
         if (mFlight->mUsesBallpark) {
             COORD3 facing;
             COORD3 point;
-            float fence;
-            int found = scene->mCollider->CastBallRay(&start, &end, 1.5f, mHasBounced, testsAll,
-                                                       &share, &point, &facing, &isBallpark,
-                                                       &mNearWalls, &fence);
+            float heightOver;
+            int found = scene->mCollider->CastBallRay(&start, &end, 1.5f, mIsOverWall, testsAll,
+                                                       &share, &point, &facing, &isOverWall,
+                                                       &mNearWalls, &heightOver);
             if (found != -1) {
                 hitTime = (endTime - startTime) * share;
                 surface = found;
@@ -3064,13 +3069,13 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
                     event = FLIGHT_SECOND_FOUL_POLE;
                 }
             }
-            if (isBallpark && !mFlight->HasEvent(FLIGHT_FIRST_BOUNCE)) {
+            if (isOverWall && !mFlight->HasEvent(FLIGHT_OVER_WALL)) {
                 float when = (endTime - startTime) * share;
                 if (isFound)
                     when -= 1.0f / 6000.0f;
-                RecordPoseEvent(mPose, FLIGHT_FIRST_BOUNCE, startTime + when);
-                mHasBounced = 1;
-                mFlight->SetHeightAtFence(fence);
+                RecordPoseEvent(mPose, FLIGHT_OVER_WALL, startTime + when);
+                mIsOverWall = 1;
+                mFlight->SetHeightOverWall(heightOver);
             }
         }
         if (isFound) {
@@ -3093,7 +3098,7 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
             SetSpin(spin);
             if (isRolling) {
                 if (mPose.mState != BALL_ROLLING)
-                    RecordPoseEvent(pose, FLIGHT_BOUNCE, mTime);
+                    RecordPoseEvent(pose, FLIGHT_STARTS_ROLLING, mTime);
                 const float gap = 0.1f;
                 float above = DotProduct(normal, Subtract(end, hit)) - gap;
                 end = Subtract(end, Scale(normal, above));
@@ -3147,11 +3152,11 @@ void cBallState::InsertEvent(const cBallFlightEntry& event)
         return;
 
     int index = -1;
-    if (mEventCount == 0 || !(time < mEntries[mEventCount - 1].mTime)) {
+    if (mEventCount == 0 || time >= mEntries[mEventCount - 1].mTime) {
         index = mEventCount;
     } else {
         for (int i = 0; i < mEventCount; ++i) {
-            if (!(time >= mEntries[i].mTime)) {
+            if (time < mEntries[i].mTime) {
                 index = i;
                 break;
             }
@@ -3185,7 +3190,7 @@ int cBallState::MoveStep()
         SetPosition(to);
     COORD3 now = mPose.mPosition;
     float time = mTime + 1.0f / 60.0f;
-    if (!mHasBounced) {
+    if (!mIsOverWall) {
         if (SignOrZero(from.y - 120.0f) != SignOrZero(now.y - 120.0f)) {
             if (now.y <= 120.0f)
                 RecordPoseEvent(mPose, FLIGHT_BELOW_TEN_FEET, time);
@@ -3212,9 +3217,9 @@ int cBallState::MoveStep()
 }
 
 // Changes the velocity by one frame of the ball's weight, the air it flies through and its spin.
-// The wind blows less near the ground, and only on a hit. A fast spin pulls the ball across its
-// path and wears off; a pitch that turns around the way it flies is pulled along the ball's own
-// axis. A rolling ball that has slowed enough stops.
+// The wind blows less near the ground, and only on a hit or a loose ball. A fast spin pulls the
+// ball across its path and wears off; a pitch that turns around the way it flies is pulled along
+// the ball's own axis. A rolling ball that has slowed enough stops.
 void cBallState::AccelerateStep()
 {
     const cBallAir& air = mFlight->mConditions.mAir;
@@ -3255,7 +3260,7 @@ void cBallState::AccelerateStep()
             cSceneObject object;
             object.SetQuat(mPose.mOrientation);
             object.TransformLocalPoint(&side, &turned);
-            COORD3 pull = (COORD3){turned.x, turned.y, turned.z};
+            COORD3 pull = {turned.x, turned.y, turned.z};
             pull = Normalize(pull);
             float along = DotProduct(pull, direction);
             pull = Scale(Scale(Scale(pull, along), air.mGyro), speed);
@@ -3288,7 +3293,7 @@ int cBallState::IsRunning()
 {
     if (mFinished)
         return 0;
-    if (mPose.mState == 6 || mPose.mState == 2)
+    if (mPose.mState == BALL_STOPPED || mPose.mState == BALL_CAUGHT_UP)
         mFinished = 1;
     return 1;
 }
@@ -3312,7 +3317,7 @@ int cBallState::UpdatePrediction(cBallPrediction* prediction, const cBallState* 
                                   previous->mTime, mTime, &time);
         }
         int isDown = 0;
-        if (mHasBounced ||
+        if (mIsOverWall ||
             (mPose.mState != BALL_IN_AIR && previous->mPose.mState == BALL_IN_AIR) ||
             (mFlight->mActor->mScene->GetRules()->mUnk78 && mTime > 1.0f))
             isDown = 1;
@@ -3333,7 +3338,7 @@ int cBallState::UpdatePrediction(cBallPrediction* prediction, const cBallState* 
             float height = GetTarget().y;
             float time;
             if (previous->GetPosition().y > height && GetPosition().y <= height) {
-                cPlane level = (cPlane){ { 0.0f, 1.0f, 0.0f }, height };
+                cPlane level = { { 0.0f, 1.0f, 0.0f }, height };
                 COORD3 point;
                 FindSegmentPlaneCrossing(previous->GetPosition(), GetPosition(), level, point,
                                          previous->mTime, mTime, &time);
@@ -3408,7 +3413,8 @@ cBallFlight::~cBallFlight()
 }
 
 // Sets up what the ballpark does to the ball and makes room for the predicted path. The first ball
-// of a scene also makes its throw solver, with a table for each team's best arm.
+// of a scene also makes its throw solver and fills in its table, once for each team that has
+// players. The table comes out the same both times.
 void cBallFlight::InitSceneFlight()
 {
     int stadium = mActor->mScene->mBackend->mConditions->mStadium;
@@ -3439,7 +3445,7 @@ void cBallFlight::InitSceneFlight()
         cThrowSolver* solver = new (0) cThrowSolver;
         mActor->mScene->mThrowSolver = solver;
         if (mActor->mScene->mMode != 1) {
-            for (unsigned int side = 0; side <= 1; side++) {
+            for (unsigned int side = 0; side < 2; side++) {
                 if (mActor->mScene->mBackend->GetTeam(side)->mRosterCount) {
                     cPlayer* player = mActor->mScene->GetRosterPlayer(side, 0);
                     solver->BuildTable(mActor, player);
@@ -3514,8 +3520,8 @@ cBallPrediction cBallFlight::Predict(float timeScale, const COORD3& from, const 
     return prediction;
 }
 
-// Once the prediction has all it was asked about, a ball that bounced, is near the walls, is a
-// pitch or is a throw that did not stop is predicted a short stretch at a time.
+// Once the prediction has all it was asked about, a ball that has gone over a wall, is near one, is
+// a pitch or is a throw that did not stop is predicted a short stretch at a time.
 bool cBallFlight::NeedsShortSteps(const cBallPrediction& prediction)
 {
     if (mReachedTarget == 0)
@@ -3523,7 +3529,7 @@ bool cBallFlight::NeedsShortSteps(const cBallPrediction& prediction)
 
     if (mCurrent.GetAction() == BALL_THROWN && mCurrent.mPose.mState == BALL_IN_AIR)
         return false;
-    if (mCurrent.HasBounced())
+    if (mCurrent.IsOverWall())
         return true;
     if (mCurrent.IsNearWalls())
         return true;
@@ -3537,7 +3543,7 @@ float cBallFlight::GetStepSeconds()
 {
     if (NeedsShortSteps(mPrediction)) {
         const cBallState& state = mCurrent;
-        if (state.mHasBounced != 0 || state.mAction == 2)
+        if (state.mIsOverWall != 0 || state.mAction == BALL_PITCHED)
             return 0.1f;
         return 0.25f;
     }
@@ -3618,12 +3624,12 @@ cBallPrediction cBallFlight::Extend(float seconds)
 int cBallFlight::FindSampleIndex(float time, float* blend)
 {
     time -= mStartTime;
-    if (!(time >= 0.0f)) {
+    if (time < 0.0f) {
         if (blend)
             *blend = 0.0f;
         return mFirstSample;
     }
-    if (!(time <= mEndTime - mStartTime)) {
+    if (time > mEndTime - mStartTime) {
         if (blend)
             *blend = 0.0f;
         int index = mNextSample - 1;
@@ -3763,7 +3769,7 @@ cQuat cBallFlight::SampleOrientation(float time)
     cBallPose to;
     float blend = GetSamplePair(from, to, time);
     cQuat result;
-    Interpolate(result, from.GetOrientation(), to.GetOrientation(), blend);
+    InterpolateTurn(result, from, to, blend);
     return result;
 }
 
