@@ -20,6 +20,7 @@
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/animation/animationevent.h"
+#include "common/database/ingamedata/backend.h"
 #include "common/frontend/fesettings.h"
 #include "common/main/processorclock.h"
 #include "common/script/scriptcommandcontext.h"
@@ -29,10 +30,7 @@
 
 class cUnk806204F0;
 
-extern "C" int fn_8006BE18(cGameSetup* setup);
-extern "C" void fn_80089094(void* unknown, int playerID);
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
-extern "C" int fn_8006A1B4(cGameSetup* setup);
 extern unsigned int lbl_8068BE9C; // name hash of the mixer in use
 extern "C" void fn_80176884(cBullpenAI* bullpen);
 extern "C" void fn_80176C4C(cBullpenAI* bullpen);
@@ -192,7 +190,7 @@ void cAIManager::Update()
         }
     }
 
-    cGameSettings* options = mScene->mUnk6F8->mSettings;
+    cGameSettings* options = mScene->mBackend->mSettings;
     if (mControllers[0] != options->GetController(0) ||
         mControllers[1] != options->GetController(1)) {
         RefreshRunRates();
@@ -220,7 +218,7 @@ void cAIManager::Update()
         fn_801BAB5C(mUmpireAI);
         mBenchAI->UpdateFrame();
         if (mScene->mMode == 0) {
-            if (mScene->mUnk6F8->mRoster->mState.GetOuts() <= 2) {
+            if (mScene->mBackend->mGame.mState->mState.GetOuts() <= 2) {
                 fn_801AE760(mOffStrategy);
                 mDefStrategy->UpdateForPlay();
                 mRunnerAI->UpdateRunners();
@@ -243,7 +241,7 @@ void cAIManager::Update()
     int side = mArguingSide;
     if (side != 2) {
         CoolArgument();
-        if (mScene->mUnk6F8->mSettings->GetController(side) == -1 &&
+        if (mScene->mBackend->mSettings->GetController(side) == -1 &&
             mArgumentHeat < mCPUArgumentHeat)
             RaiseCPUArgument();
     }
@@ -267,7 +265,7 @@ void cAIManager::Restart()
 {
     Clear();
     gLastPlaySnapshot.Init(mScene);
-    cGameSetup* setup = mScene->mUnk6F8;
+    cBackend* setup = mScene->mBackend;
     setup->SetRandomSeed(GetProcessorClock());
     mScene->mStadium->InitWind();
     RestoreLineup();
@@ -286,7 +284,7 @@ void cAIManager::Restart()
         fn_80176C4C(mBullpenAI);
     mBenchAI->Restart();
     mUmpireAI->ResetForGame();
-    if (mScene->mUnk6F8->mSettings->mGameMode == GAMEMODE_SCENARIOMODE)
+    if (mScene->mBackend->mSettings->mGameMode == GAMEMODE_SCENARIOMODE)
         mLineupRestored = 0;
 }
 
@@ -409,7 +407,7 @@ void cAIManager::StartPlay()
     }
     mScene->mPitchMeter->mUnk2C = 1;
     if (gFastForward && gFastForwardInning > 0 &&
-        gFastForwardInning <= mScene->mUnk6F8->mRoster->mState.mInning) {
+        gFastForwardInning <= mScene->mBackend->mGame.mState->mState.mInning) {
         gFastForward = 0;
         mScene->SetTime(mScene->mFrameCount / 60.0f);
     }
@@ -701,25 +699,25 @@ void cAIManager::EndGame()
 // Saves the situation, so that the scene can come back to it.
 void cAIManager::SaveLineup(cLineupSnapshot* snapshot)
 {
-    snapshot->mOuts = mScene->mUnk6F8->mRoster->mState.mOuts;
-    snapshot->mInning = mScene->mUnk6F8->mRoster->mState.mInning;
+    snapshot->mOuts = mScene->mBackend->mGame.mState->mState.mOuts;
+    snapshot->mInning = mScene->mBackend->mGame.mState->mState.mInning;
     for (int side = 0; side < 2; ++side) {
         for (int inning = 0; inning < 10; ++inning) {
             int slot = inning > 10 ? 10 : inning;
             snapshot->mRunsByInning[side][slot] =
-                mScene->mUnk6F8->mRoster->GetTeam(side)->GetInningRuns(side);
+                mScene->mBackend->mGame.mState->GetTeam(side)->GetInningRuns(side);
         }
     }
-    snapshot->mStrikes = mScene->mUnk6F8->mRoster->mState.mStrikes;
-    snapshot->mBalls = mScene->mUnk6F8->mRoster->mState.mBalls;
-    snapshot->mHalfInning = mScene->mUnk6F8->mRoster->mState.GetFieldingSide();
+    snapshot->mStrikes = mScene->mBackend->mGame.mState->mState.mStrikes;
+    snapshot->mBalls = mScene->mBackend->mGame.mState->mState.mBalls;
+    snapshot->mHalfInning = mScene->mBackend->mGame.mState->mState.GetFieldingSide();
     snapshot->mRunnerIDs[0] = GetLineupPlayerID(mScene->GetCurrentBatter());
     snapshot->mRunnerIDs[1] = GetLineupPlayerID(mScene->GetPlayer(10));
     snapshot->mRunnerIDs[2] = GetLineupPlayerID(mScene->GetPlayer(11));
     snapshot->mRunnerIDs[3] = GetLineupPlayerID(mScene->GetPlayer(12));
 
-    cInGameTeam* home = &mScene->mUnk6F8->mRoster->mTeams[0];
-    cInGameTeam* away = &mScene->mUnk6F8->mRoster->mTeams[1];
+    cInGameTeam* home = &mScene->mBackend->mGame.mState->mTeams[0];
+    cInGameTeam* away = &mScene->mBackend->mGame.mState->mTeams[1];
     snapshot->mPitchers[0].mRosterID = home->GetPlayerAtPosition(POSITION_PITCHER);
     snapshot->mPitchers[0].mStaminaPercent = int(home->GetPitcherEnergy() * 100.0f);
     snapshot->mPitchers[1].mRosterID = away->GetPlayerAtPosition(POSITION_PITCHER);
@@ -729,7 +727,7 @@ void cAIManager::SaveLineup(cLineupSnapshot* snapshot)
 // Puts the scenario's situation in place. Each side's score is dealt out over the innings played.
 void cAIManager::SetUpScenario()
 {
-    cGameSetup* setup = mScene->mUnk6F8;
+    cBackend* setup = mScene->mBackend;
     cGameSettings* options = setup->mSettings;
     cLineupSnapshot snapshot(mScene);
     snapshot.mBalls = options->GetScenarioBalls();
@@ -767,7 +765,7 @@ void cAIManager::SetUpScenario()
     snapshot.mPitchers[0].mStaminaPercent = options->GetScenarioPitcherStamina(0);
     snapshot.mPitchers[1].mRosterID = options->GetScenarioPlayer(kScenarioSecondPitcher);
     snapshot.mPitchers[1].mStaminaPercent = options->GetScenarioPitcherStamina(1);
-    setup->mInfo->mUnk600 = 1;
+    setup->mConditions->mShortGame = 1;
     snapshot.Restore();
 }
 
@@ -775,10 +773,10 @@ void cAIManager::SetUpScenario()
 void cAIManager::SetUpPitcherStats(int side, unsigned int runsAllowed, unsigned int runs)
 {
     cPlayer* pitcher = mScene->GetLineupPlayer(side, 0);
-    cGameSetup* setup = mScene->mUnk6F8;
-    cInGameTeam* team = &setup->mRoster->mTeams[side];
+    cBackend* setup = mScene->mBackend;
+    cInGameTeam* team = &setup->mGame.mState->mTeams[side];
     int other = side == 0;
-    cInGameTeam* opponent = &setup->mRoster->mTeams[other];
+    cInGameTeam* opponent = &setup->mGame.mState->mTeams[other];
     unsigned int i;
     if (runsAllowed > opponent->GetRuns()) {
         for (i = opponent->GetRuns(); i < runsAllowed; ++i)
@@ -794,18 +792,18 @@ void cAIManager::SetUpPitcherStats(int side, unsigned int runsAllowed, unsigned 
         }
     }
     unsigned int innings = pitcher->Unk80253DF4(1, 0);
-    if (innings < setup->mRoster->mState.mInning) {
-        for (i = innings; i < setup->mRoster->mState.mInning; ++i)
+    if (innings < setup->mGame.mState->mState.mInning) {
+        for (i = innings; i < setup->mGame.mState->mState.mInning; ++i)
             team->AddPitchingStat(PITCHING_INNINGS, pitcher->mByte70C, 1, STATS_THIS_GAME);
     }
 
     unsigned int outs = 0;
     unsigned int out = pitcher->Unk80253DF4(2, 0);
-    if (side == 1 && setup->mRoster->mState.mBattingSide == 1) {
-    } else if (side == 0 && setup->mRoster->mState.mBattingSide == 0) {
+    if (side == 1 && setup->mGame.mState->mState.mBattingSide == 1) {
+    } else if (side == 0 && setup->mGame.mState->mState.mBattingSide == 0) {
         team->AddPitchingStat(PITCHING_INNINGS, pitcher->mByte70C, 1, STATS_THIS_GAME);
     } else {
-        outs = setup->mRoster->mState.mOuts;
+        outs = setup->mGame.mState->mState.mOuts;
     }
     for (i = out; i < outs; ++i)
         team->AddPitchingStat(PITCHING_OUTS, pitcher->mByte70C, 1, STATS_THIS_GAME);
@@ -820,24 +818,24 @@ void cAIManager::SetUpPitcherStats(int side, unsigned int runsAllowed, unsigned 
 
     if (pitcher) {
         if (runs > runsAllowed)
-            setup->mWinningPitcher = pitcher->mInt704;
+            setup->mGame.mWinningPitcherID = pitcher->mInt704;
         else
-            setup->mLosingPitcher = pitcher->mInt704;
+            setup->mGame.mLosingPitcherID = pitcher->mInt704;
     }
 }
 
 // Gives both pitchers their statistics, from the score or from nothing.
 void cAIManager::SetUpScenarioStats(int fromStart)
 {
-    cGameSetup* setup = mScene->mUnk6F8;
+    cBackend* setup = mScene->mBackend;
     unsigned int firstRuns;
     unsigned int secondRuns;
     if (fromStart) {
         firstRuns = 0;
         secondRuns = 0;
     } else {
-        firstRuns = setup->mRoster->mTeams[0].GetRuns();
-        secondRuns = setup->mRoster->mTeams[1].GetRuns();
+        firstRuns = setup->mGame.mState->mTeams[0].GetRuns();
+        secondRuns = setup->mGame.mState->mTeams[1].GetRuns();
     }
     SetUpPitcherStats(1, firstRuns, secondRuns);
     SetUpPitcherStats(0, secondRuns, firstRuns);
@@ -955,7 +953,7 @@ int cAIManager::GetBatterRunning()
 // Converts the plate-appearance count to a pitch-selection table index.
 int cAIManager::GetPitchCountIndex()
 {
-    const cInGameState& roster = *mScene->mUnk6F8->mRoster;
+    const cInGameState& roster = *mScene->mBackend->mGame.mState;
     return roster.mState.mBalls + roster.mState.mStrikes * 4;
 }
 
@@ -964,8 +962,8 @@ bool cAIManager::CanVisitMound()
 {
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
     cPlayer* batter = mScene->GetCurrentBatter();
-    int inning = mScene->mUnk6F8->mRoster->mState.mInning;
-    if (!GetLineupProblem(mScene->mUnk6F8->mRoster->mState.GetFieldingSide(), 0)
+    int inning = mScene->mBackend->mGame.mState->mState.mInning;
+    if (!GetLineupProblem(mScene->mBackend->mGame.mState->mState.GetFieldingSide(), 0)
         && (pitcher != mVisitPitcher || mVisitInning != inning) && mVisitBatter != batter)
         return true;
     return false;
@@ -974,7 +972,7 @@ bool cAIManager::CanVisitMound()
 // A manager can argue once a pitch, about a play that had a batter, while nobody else is.
 bool cAIManager::CanArgue(int side)
 {
-    cInGameTeam* team = mScene->mUnk6F8->mRoster->GetTeam(side);
+    cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(side);
     if (!team->mUnk108 && !team->mUnk10C && mArgumentSide == 2) {
         if (!mScene->mSamples.GetCachedPlayer(kSlotBatter))
             return false;
@@ -1057,8 +1055,8 @@ void cAIManager::BeginArguing()
 // behind, and never argue balls and strikes.
 bool cAIManager::ShouldCPUArgue(int side)
 {
-    cInGameTeam* team = mScene->mUnk6F8->mRoster->GetTeam(side);
-    cInGameTeam* other = mScene->mUnk6F8->mRoster->GetTeam(side == 0);
+    cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(side);
+    cInGameTeam* other = mScene->mBackend->mGame.mState->GetTeam(side == 0);
     if (!CanArgue(side) || mArgumentSide != 2 || team->mArguments > 1
         || team->GetRuns() - other->GetRuns() > 3)
         return false;
@@ -1118,7 +1116,7 @@ void cAIManager::FinishArgument(float heat, int* umpireResult, int* playerResult
 // is too soon and always hurts.
 void cAIManager::VisitMound(int byPlayer)
 {
-    int inning = mScene->mUnk6F8->mRoster->mState.mInning;
+    int inning = mScene->mBackend->mGame.mState->mState.mInning;
     int result = kMoundVisitNoChange;
     float chances[4][3] = {
         { 0.3f, 0.9f, 1.0f }, { 0.4f, 0.9f, 1.0f }, { 0.5f, 0.9f, 1.0f }, { 0.6f, 0.9f, 1.0f }
@@ -1208,7 +1206,7 @@ int cAIManager::MakeDoubleSwitch(int side, cPlayer* firstIn, cPlayer* firstOut, 
     if (firstChanged == 1 && secondChanged == 1) {
         firstIn->StartEntry();
         int changedSide = firstOut->mInt708;
-        cInGameTeam* team = mScene->mUnk6F8->mRoster->GetTeam(changedSide);
+        cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(changedSide);
         firstPlace = (unsigned char)team->FindLineupSpot(team->FindRosterIndex(firstIn->mInt704, 1));
         secondPlace = (unsigned char)team->FindLineupSpot(team->FindRosterIndex(secondIn->mInt704, 1));
         if (firstPlace < team->mLineup.mOrder.GetCount() && secondPlace < team->mLineup.mOrder.GetCount()) {
@@ -1220,7 +1218,7 @@ int cAIManager::MakeDoubleSwitch(int side, cPlayer* firstIn, cPlayer* firstOut, 
             if (firstIn && secondIn) {
                 cPlayer* batter = mScene->GetCurrentBatter();
                 if (firstIn == batter || secondIn == batter)
-                    fn_80089094(mScene->mUnk6F8->mInfo->mLog, batter->mInt704);
+                    fn_80089094(mScene->mBackend->mConditions->mPitchLog, batter->mInt704);
             }
         } else {
             status = 1;
@@ -1255,12 +1253,12 @@ int cAIManager::SwitchFielders(int side, cPlayer* first, cPlayer* second)
     int firstPosition = first->mInt460;
     int secondPosition = second->mInt460;
     if (firstPosition >= 0 && firstPosition <= 8 && secondPosition >= 0 && secondPosition <= 8) {
-        cInGameTeam* team = mScene->mUnk6F8->mRoster->GetTeam(side);
+        cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(side);
         team->mLineup.mPositions[firstPosition] = second->mByte70C;
         team->mLineup.mPositions[secondPosition] = first->mByte70C;
         first->mInt460 = secondPosition;
         second->mInt460 = firstPosition;
-        if (side == mScene->mUnk6F8->mRoster->mState.GetFieldingSide()) {
+        if (side == mScene->mBackend->mGame.mState->mState.GetFieldingSide()) {
             int firstSlot = first->mSlot;
             int secondSlot = second->mSlot;
             COORD3 firstPoint = first->GetPosition();
@@ -1295,7 +1293,7 @@ bool cAIManager::IsWarmingUp(cPlayer* pitcher)
 {
     bool warming = false;
     if (pitcher) {
-        cInGameTeam* team = mScene->mUnk6F8->mRoster->GetTeam(pitcher->mInt708);
+        cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(pitcher->mInt708);
         int count = team->mBullpen.mPitchers.GetCount();
         if (count > 0 && pitcher->GetRosterID() == team->GetBullpenPlayer(0))
             warming = true;
@@ -1308,7 +1306,7 @@ bool cAIManager::IsWarmingUp(cPlayer* pitcher)
 // Returns how many pitchers are assigned to warm up for the selected side.
 int cAIManager::GetBullpenPitcherCount(int side)
 {
-    const cInGameTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+    const cInGameTeam& team = mScene->mBackend->mGame.mState->mTeams[side];
     return team.mBullpen.mPitchers.GetCount();
 }
 
@@ -1317,7 +1315,7 @@ void cAIManager::GetBullpenPitchers(int side, cPlayer** first, cPlayer** second)
 {
     *first = 0;
     *second = 0;
-    cInGameTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+    cInGameTeam& team = mScene->mBackend->mGame.mState->mTeams[side];
     int count = team.mBullpen.mPitchers.GetCount();
     if (count > 0) {
         int playerID = team.GetBullpenPlayer(0);
@@ -1334,7 +1332,7 @@ void cAIManager::StartWarmingUp(cPlayer* pitcher)
 {
     if (pitcher) {
         fn_801AE17C(mDefSubstitution, pitcher->mInt708);
-        cInGameTeam* team = mScene->mUnk6F8->mRoster->GetTeam(pitcher->mInt708);
+        cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(pitcher->mInt708);
         int count = team->mBullpen.mPitchers.GetCount();
         if (!IsWarmingUp(pitcher) && count <= 1) {
             team->AddBullpenPlayer(pitcher->mInt704);
@@ -1352,7 +1350,7 @@ void cAIManager::StartWarmingUp(cPlayer* pitcher)
 void cAIManager::StopWarmingUp(cPlayer* pitcher)
 {
     if (pitcher) {
-        cInGameTeam* team = mScene->mUnk6F8->mRoster->GetTeam(pitcher->mInt708);
+        cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(pitcher->mInt708);
         int count = team->mBullpen.mPitchers.GetCount();
         if (count > 0) {
             if (pitcher->GetRosterID() == team->GetBullpenPlayer(0))
@@ -1368,14 +1366,14 @@ void cAIManager::StopWarmingUp(cPlayer* pitcher)
 // wait with a hitter in the pitcher's place, and with a hurt pitcher until its half-inning ends.
 int cAIManager::GetLineupProblem(int side, int* playerID)
 {
-    if (fn_8006BE18(mScene->mUnk6F8) == 1)
+    if (mScene->mBackend->IsGameOver() == 1)
         return LINEUP_OK;
-    int designatedHitter = mScene->mUnk6F8->mRoster->mTeams[TEAM_HOME].UsesDesignatedHitter();
-    int problem = mScene->mUnk6F8->mRoster->mTeams[side].GetLineupProblem(designatedHitter, playerID);
-    if (mScene->mUnk6F8->mRoster->GetBattingSide() == side && problem == LINEUP_HITTER_PITCHING)
+    int designatedHitter = mScene->mBackend->mGame.mState->mTeams[TEAM_HOME].UsesDesignatedHitter();
+    int problem = mScene->mBackend->mGame.mState->mTeams[side].GetLineupProblem(designatedHitter, playerID);
+    if (mScene->mBackend->mGame.mState->GetBattingSide() == side && problem == LINEUP_HITTER_PITCHING)
         return LINEUP_OK;
-    if (mScene->mUnk6F8->mRoster->GetBattingSide() == side && problem == LINEUP_PITCHER_INJURED
-        && mScene->mUnk6F8->mRoster->mState.mOuts == 3)
+    if (mScene->mBackend->mGame.mState->GetBattingSide() == side && problem == LINEUP_PITCHER_INJURED
+        && mScene->mBackend->mGame.mState->mState.mOuts == 3)
         return LINEUP_OK;
     return problem;
 }
@@ -1443,19 +1441,19 @@ int cAIManager::ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPl
     if (incoming)
         incoming->RefreshRunRates();
     if (fielder->mInt460 != -1 && incoming->mInt460 == -1
-        && mScene->mUnk6F8->mRoster->GetTeam(side)->GetPlayerStatus(incoming->mByte70C) == ROSTER_AVAILABLE
+        && mScene->mBackend->mGame.mState->GetTeam(side)->GetPlayerStatus(incoming->mByte70C) == ROSTER_AVAILABLE
         && !mOffSubstitution->IsPending(incoming) && !mDefSubstitution->IsPending(incoming)) {
         int position = fielder->mInt460;
-        cInGameState* roster = mScene->mUnk6F8->mRoster;
+        cInGameState* roster = mScene->mBackend->mGame.mState;
         cInGameTeam* team = roster->GetTeam(side);
         cPlayer* leaving = side == roster->mState.GetFieldingSide() ? fielder : batter;
         if (position == POSITION_PITCHER) {
             int opponent = GetOpponent(side);
-            int runs = mScene->mUnk6F8->mRoster->GetTeam(side)->GetRuns();
-            int opponentRuns = mScene->mUnk6F8->mRoster->GetTeam(opponent)->GetRuns();
-            int runners = mScene->mUnk6F8->mRoster->CountBaseRunners();
+            int runs = mScene->mBackend->mGame.mState->GetTeam(side)->GetRuns();
+            int opponentRuns = mScene->mBackend->mGame.mState->GetTeam(opponent)->GetRuns();
+            int runners = mScene->mBackend->mGame.mState->CountBaseRunners();
             team->ChangePitcher(incoming->mInt704, runs, opponentRuns,
-                                mScene->mUnk6F8->mRoster->mState.mInning, runners);
+                                mScene->mBackend->mGame.mState->mState.mInning, runners);
         } else {
             team->Substitute(incoming->mByte70C, position);
         }
@@ -1543,7 +1541,7 @@ int cAIManager::ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPl
 // Writes down which base a runner now holds.
 void cAIManager::RecordRunnerBase(cPlayer* runner, FieldBase base)
 {
-    cInGameState* roster = mScene->mUnk6F8->mRoster;
+    cInGameState* roster = mScene->mBackend->mGame.mState;
     if (!runner || !roster)
         return;
     if (runner->mSlot == kSlotBatter) {
@@ -1615,9 +1613,9 @@ void cAIManager::SettleRunners()
             cPlayerPart58C& movement = *runner;
             int base = movement.mTargetBase;
             if (movement.mInt44 == 2 || movement.mFlag04_2
-                || mScene->mUnk6F8->mRoster->mState.mOuts == 3) {
+                || mScene->mBackend->mGame.mState->mState.mOuts == 3) {
                 if (runner->mSlot != kSlotBatter)
-                    mScene->mUnk6F8->mRoster->ClearBaseRunner((FieldBase)RunnerSlotToBase(runner->mSlot));
+                    mScene->mBackend->mGame.mState->ClearBaseRunner((FieldBase)RunnerSlotToBase(runner->mSlot));
                 mScene->AssignPlayerSlot(runner, 13);
             } else {
                 int newSlot = BaseToRunnerSlot(base);
@@ -1671,7 +1669,7 @@ void cAIManagerUnk8::OnPreparePitch()
 // Keeps the strike count that was in effect before the next pitch.
 void cAIManagerUnk8::SnapshotStrikeCount()
 {
-    mStrikesBeforePitch = mScene->mUnk6F8->mRoster->mState.mStrikes;
+    mStrikesBeforePitch = mScene->mBackend->mGame.mState->mState.mStrikes;
 }
 
 // Acknowledges the event while keeping the separate windup word.
@@ -1832,7 +1830,7 @@ void cEmotionMixer::Slot8()
 
 // Works out what kind of game this is, and how much the park and the opponent mean to the home team.
 cAIEmotionState::cAIEmotionState(cScene* scene)
-    : mScene(scene), mManager(0), mSetup(0), mMixer(0), mCue(scene), mBaseIntensity(0.0f),
+    : mScene(scene), mManager(0), mBackend(0), mMixer(0), mCue(scene), mBaseIntensity(0.0f),
       mGameIntensity(0.0f), mWindupIntensity(0.0f), mPeakTransientIntensity(0.0f),
       mTransientIntensity(0.0f), mUnk34(0.0f), mUnk38(0.0f), mUnk3C(0.0f), mUnk40(0.0f),
       mUnk44(0.0f), mUnk48(0), mLastSample(-1), mUnk1E0(0), mStadiumIntensity(0), mTeamMatchup(0),
@@ -1840,9 +1838,9 @@ cAIEmotionState::cAIEmotionState(cScene* scene)
 {
     mMixer = cEmotionMixer::Find(lbl_8068BE9C);
 
-    cGameSetup* setup = mScene->mUnk6F8;
-    cInGameTeam& home = setup->mRoster->mTeams[TEAM_HOME];
-    cInGameTeam& away = setup->mRoster->mTeams[TEAM_AWAY];
+    cBackend* setup = mScene->mBackend;
+    cInGameTeam& home = setup->mGame.mState->mTeams[TEAM_HOME];
+    cInGameTeam& away = setup->mGame.mState->mTeams[TEAM_AWAY];
     int matchup = away.mTeamInfo.ReadInt(2, 0) + 21;
     mStadiumIntensity = home.mTeamInfo.ReadInt(3, 0);
     mTeamMatchup = 0;
@@ -1853,7 +1851,7 @@ cAIEmotionState::cAIEmotionState(cScene* scene)
         cFESeries series = cFESettings::Get()->mSeries;
         switch (series.mRound) {
         case -1:
-            mAllStarGame = fn_8006A1B4(setup);
+            mAllStarGame = setup->IsSeasonAllStarGame();
             mRegularGame = mAllStarGame ^ 1;
             break;
         case 0:
@@ -1895,7 +1893,7 @@ void cAIEmotionState::OnEvent(int event, cGameEvent* payload, int value)
 void cAIEmotionState::Restart()
 {
     mManager = mScene->mUnk700;
-    mSetup = mScene->mUnk6F8;
+    mBackend = mScene->mBackend;
     mCue.Start();
     mUnk48 = 0;
     mLastSample = -1;
@@ -2027,11 +2025,11 @@ float cAIEmotionState::CalculateMultiplier()
 {
     float multiplier = 1.0f;
     if (!mUnk1FC) {
-        int battingRuns = mSetup->mRoster->GetTeam(mSetup->mRoster->GetBattingSide())->GetRuns();
-        int fieldingRuns = mSetup->mRoster->GetTeam(mSetup->mRoster->mState.GetFieldingSide())->GetRuns();
+        int battingRuns = mBackend->mGame.mState->GetTeam(mBackend->mGame.mState->GetBattingSide())->GetRuns();
+        int fieldingRuns = mBackend->mGame.mState->GetTeam(mBackend->mGame.mState->mState.GetFieldingSide())->GetRuns();
         int lead = battingRuns - fieldingRuns;
         unsigned int margin = lead < 0 ? -lead : lead;
-        float progress = (mSetup->mRoster->mState.mInning + 1) / mSetup->mSettings->mInningLimit;
+        float progress = (mBackend->mGame.mState->mState.mInning + 1) / mBackend->mSettings->mInningLimit;
         if (progress > 1.0f)
             progress = 1.0f;
         multiplier = progress * mMixer->GetMultipliers().MaxInningInGame + 1.0f;
@@ -2063,11 +2061,11 @@ float cAIEmotionState::CalculateSituationIntensity()
         if (batter.Get(22) == 4)
             intensity += mMixer->GetAdditives().StarBatter;
         cPlayerRatings& pitcher =
-            *mScene->GetLineupPlayer(mScene->mUnk6F8->mRoster->mState.GetFieldingSide(), 0);
+            *mScene->GetLineupPlayer(mScene->mBackend->mGame.mState->mState.GetFieldingSide(), 0);
         if (pitcher.Get(22) == 4)
             intensity += mMixer->GetAdditives().StarPitcher;
 
-        cInGameState* roster = mSetup->mRoster;
+        cInGameState* roster = mBackend->mGame.mState;
         intensity += roster->mState.mOuts * mMixer->GetAdditives().OutsInInning;
         intensity += roster->mState.mBalls * mMixer->GetAdditives().BallsInCount;
         intensity += roster->mState.mStrikes * mMixer->GetAdditives().StrikesInCount;
@@ -2082,7 +2080,7 @@ float cAIEmotionState::CalculateSituationIntensity()
         intensity += runners * mMixer->GetAdditives().MenOnBase;
 
         int battingRuns = roster->GetTeam(roster->GetBattingSide())->GetRuns();
-        int fieldingRuns = mSetup->mRoster->GetTeam(mSetup->mRoster->mState.GetFieldingSide())->GetRuns();
+        int fieldingRuns = mBackend->mGame.mState->GetTeam(mBackend->mGame.mState->mState.GetFieldingSide())->GetRuns();
         if (battingRuns < fieldingRuns) {
             int reachable = battingRuns + runners + 1;
             if (reachable == fieldingRuns)
@@ -2164,7 +2162,7 @@ int cLineupSnapshot::CountRuns(int side)
 // they are, the score, the runners and the batting order.
 int cLineupSnapshot::Restore()
 {
-    cInGameState* roster = mScene->mUnk6F8->mRoster;
+    cInGameState* roster = mScene->mBackend->mGame.mState;
     int battingSide = mHalfInning == 0;
     int fieldingSide = battingSide == 0;
     cInGameTeam* batting = roster->GetTeam(battingSide);
@@ -2233,7 +2231,7 @@ int cLineupSnapshot::Restore()
 // Searches backward in the batting order for a player without an active slot.
 cPlayer* FindUnassignedLineupPlayer(cScene* scene)
 {
-    cInGameState* roster = scene->mUnk6F8->mRoster;
+    cInGameState* roster = scene->mBackend->mGame.mState;
     int side = 0;
     if (roster->mState.mBattingSide != 0)
         side = 1;
@@ -2266,7 +2264,7 @@ bool ReleaseRestoredRunner(cPlayer* runner)
     cPlayerPart58C& movement = *runner;
     int base = movement.Unk8035E318();
     if (unsigned(base) <= 2)
-        runner->mScene->mUnk6F8->mRoster->ClearBaseRunner((FieldBase)base);
+        runner->mScene->mBackend->mGame.mState->ClearBaseRunner((FieldBase)base);
     runner->mScene->AssignPlayerSlot(runner, 13);
     movement.SaveCurrentBase(true);
     runner->SetModelNoPose(1);
@@ -2280,7 +2278,7 @@ cPlayer* RestoreBaseRunner(cScene* scene, int base, int slot, int playerID)
 {
     if (!scene || scene->mMode != 0)
         return 0;
-    cInGameState* roster = scene->mUnk6F8->mRoster;
+    cInGameState* roster = scene->mBackend->mGame.mState;
     int side = roster->GetBattingSide();
     cPlayer* runner = 0;
     if (playerID)
@@ -2318,9 +2316,9 @@ cPlayer* RestoreBaseRunner(cScene* scene, int base, int slot, int playerID)
 // Copies the saved score, count and inning into the scene. Returns whether anything was different.
 int RestoreSituation(cScene* scene, cLineupSnapshot* snapshot)
 {
-    cGameSetup* setup = scene->mUnk6F8;
+    cBackend* setup = scene->mBackend;
     int changed = 0;
-    cInGameTeam* teams[2] = { &setup->mRoster->mTeams[TEAM_HOME], &setup->mRoster->mTeams[TEAM_AWAY] };
+    cInGameTeam* teams[2] = { &setup->mGame.mState->mTeams[TEAM_HOME], &setup->mGame.mState->mTeams[TEAM_AWAY] };
     for (int side = 0; side < 2; ++side) {
         if (snapshot->CountRuns(side) != teams[side]->GetRuns()) {
             for (unsigned char inning = 0; inning < 10; ++inning) {
@@ -2331,25 +2329,25 @@ int RestoreSituation(cScene* scene, cLineupSnapshot* snapshot)
             }
         }
     }
-    if (snapshot->mOuts != setup->mRoster->mState.mOuts) {
-        setup->mRoster->mState.mOuts = snapshot->mOuts;
+    if (snapshot->mOuts != setup->mGame.mState->mState.mOuts) {
+        setup->mGame.mState->mState.mOuts = snapshot->mOuts;
         changed = 1;
     }
-    if (snapshot->mBalls != setup->mRoster->mState.mBalls) {
-        setup->mRoster->mState.mBalls = snapshot->mBalls;
+    if (snapshot->mBalls != setup->mGame.mState->mState.mBalls) {
+        setup->mGame.mState->mState.mBalls = snapshot->mBalls;
         changed = 1;
     }
-    if (snapshot->mStrikes != setup->mRoster->mState.mStrikes) {
-        setup->mRoster->mState.mStrikes = snapshot->mStrikes;
+    if (snapshot->mStrikes != setup->mGame.mState->mState.mStrikes) {
+        setup->mGame.mState->mState.mStrikes = snapshot->mStrikes;
         changed = 1;
     }
-    if (snapshot->mInning != setup->mRoster->mState.mInning) {
-        setup->mRoster->mState.mInning = snapshot->mInning;
+    if (snapshot->mInning != setup->mGame.mState->mState.mInning) {
+        setup->mGame.mState->mState.mInning = snapshot->mInning;
         changed = 1;
     }
     int battingSide = snapshot->mHalfInning == 0;
-    if (battingSide != setup->mRoster->mState.mBattingSide) {
-        setup->mRoster->mState.mBattingSide = battingSide == 1 ? TEAM_HOME : TEAM_AWAY;
+    if (battingSide != setup->mGame.mState->mState.mBattingSide) {
+        setup->mGame.mState->mState.mBattingSide = battingSide == 1 ? TEAM_HOME : TEAM_AWAY;
         changed = 1;
     }
     return changed;
@@ -2358,7 +2356,7 @@ int RestoreSituation(cScene* scene, cLineupSnapshot* snapshot)
 // Moves the batting order on until the saved batter is up, and puts everyone it passes away.
 cPlayer* RestoreBatter(cScene* scene, int playerID)
 {
-    cInGameState* roster = scene->mUnk6F8->mRoster;
+    cInGameState* roster = scene->mBackend->mGame.mState;
     cPlayer* batter = 0;
     int side = 0;
     if (roster->mState.mBattingSide != 0)
@@ -2372,7 +2370,7 @@ cPlayer* RestoreBatter(cScene* scene, int playerID)
         return 0;
     ReleaseRestoredRunner(current);
     int passed = 0;
-    int count = scene->mUnk6F8->mRoster->GetTeam(side)->mLineup.mOrder.GetCount();
+    int count = scene->mBackend->mGame.mState->GetTeam(side)->mLineup.mOrder.GetCount();
     while (current != batter && passed < count) {
         current->SetModelNoPose(1);
         ++passed;

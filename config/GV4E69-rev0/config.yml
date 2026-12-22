@@ -43,6 +43,22 @@ add_relocations:
 - source: .text:0x8019E8B0
   type: ha
   target: lbl_8068BD78
+# Two scouting reports pick a coach by level. Each branch loads the high half of lbl_8061930C and the
+# branches meet at the load through it; dtk follows only the branch that falls into the load.
+- source: .text:0x8058B7E0
+  type: ha
+  target: lbl_8061930C
+- source: .text:0x8058B998
+  type: ha
+  target: lbl_8061930C
+# One function builds a list of players in each of two branches, and the branches share the end that
+# puts the list's vtable back. dtk loses the high half that each branch loaded.
+- source: .text:0x80589588
+  type: ha
+  target: _vt.t9cPickList1Zi
+- source: .text:0x805896EC
+  type: ha
+  target: _vt.t9cPickList1Zi
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

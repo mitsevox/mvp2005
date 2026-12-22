@@ -32,6 +32,7 @@ enum eGameEvent {
     UMPIREEVENT_RUNNEROUT = 0x39,
     UMPIREEVENT_WALK = 0x3A,
     UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS = 0x3C,
+    BALLEVENT_PITCH_RELEASED = 0x3D,
     BALLEVENT_STRIKE = 0x41,
     BALLEVENT_HIT = 0x42,
     BALLEVENT_CHECKSWINGCONTACT = 0x44,
@@ -49,6 +50,8 @@ enum eGameEvent {
     PLAYEREVENT_CHECKSWING = 0x56,
     PLAYEREVENT_PITCH_SELECTED = 0x59,
     PLAYEREVENT_PITCH_INITIATED = 0x5A,
+    PLAYEREVENT_NEW_BATTER = 0x5B,
+    PLAYEREVENT_NEW_PITCHER = 0x5C,
     PLAYEREVENT_ATTEMPTS_STOLENBASE = 0x5E,
     PLAYEREVENT_STOLENBASE = 0x5F,
     PLAYEREVENT_RUNNER_SCORES = 0x61,
@@ -58,10 +61,14 @@ enum eGameEvent {
     PLAYEREVENT_BATTER_BUNT_ABORT = 0x66,
     PLAYEREVENT_BATTER_READY = 0x67,
     PLAYEREVENT_PICK_OFF_THROW = 0x6A,
+    PLAYEREVENT_PICKEDOFFRUNNER = 0x6B,
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
     PLAYEREVENT_INJURY = 0x76,
     PLAYEREVENT_EXTREME_INJURY = 0x77,
+    PLAYEREVENT_EJECTION = 0x79,
     PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C,
+    PLAYEREVENT_HITRESULT = 0x7D,
+    PLAYEREVENT_SACRIFICEHIT = 0x7E,
     PLAYEREVENT_STATISTIC_FIELDING_CHANCE = 0x82,
     PLAYEREVENT_STATISTIC_PUT_OUT = 0x83,
     PLAYEREVENT_STATISTIC_ERROR = 0x84,
@@ -69,6 +76,8 @@ enum eGameEvent {
     PLAYEREVENT_STATISTIC_GAMES = 0x86,
     PLAYEREVENT_RUNNER_LEADOFF = 0x8A,
     PLAYEREVENT_BATTERSWINGSATPITCH = 0x8E,
+    PLAYEREVENT_BATTING_MILESTONE = 0x90,
+    PLAYEREVENT_PITCHING_MILESTONE = 0x91,
     TEAMEVENT_PLAYER_SUBSTITUTION = 0x93,
     TEAMEVENT_PLAYER_DOUBLESWITCH = 0x94,
     TEAMEVENT_FIELDER_SWITCH = 0x95,
@@ -115,6 +124,33 @@ public:
     cLibNode* mSource; // 0x8 the node that raised it
 };
 
+// How a runner or the batter was put out.
+enum RunnerOutKind {
+    OUT_AT_BASE = 1,
+    OUT_PICKED_OFF = 2,
+    OUT_CAUGHT_STEALING = 3,
+    OUT_TAGGED = 4,
+    OUT_FLY = 5,
+    OUT_STRIKEOUT = 6,
+    OUT_FOUL_FLY = 7,
+    OUT_UNK8 = 8
+};
+
+// The umpire has called a runner or the batter out. In progress: two members are unknown.
+class cRunnerOutEvent : public cGameEvent {
+public:
+    cRunnerOutEvent() : cGameEvent(UMPIREEVENT_RUNNEROUT) {}
+
+    int mKind;                      // 0x08 a RunnerOutKind
+    int mBase;                      // 0x0C the base it was made at, 3 for home, or -1
+    unsigned char mUnk10[4];        // 0x10 unknown
+    unsigned char mRunnerIndex;     // 0x14 roster index of the player who is out
+    unsigned char mThrowerIndex;    // 0x15 roster index of a fielder, or 0xFF
+    unsigned char mFielderIndex;    // 0x16 roster index of another, or 0xFF
+    int mBatterOut;                 // 0x18 1 when the out ends the batter's turn
+    float mTime;                    // 0x1C
+};
+
 // The batter is given first base.
 class cWalkEvent : public cGameEvent {
 public:
@@ -137,6 +173,89 @@ public:
     int mHitByPitch;  // 0x14
     COORD2 mTarget;   // 0x18 where the pitcher aimed
     int mBlownCall;   // 0x20 the umpire got the last pitch wrong
+};
+
+// The pitch has left the pitcher's hand. In progress: what the last members are is unknown.
+class cPitchReleasedEvent : public cGameEvent {
+public:
+    cPitchReleasedEvent() : cGameEvent(BALLEVENT_PITCH_RELEASED) {}
+    virtual ~cPitchReleasedEvent() {}
+
+    void Set(const COORD2& location, int pitch, float speed, float unk18, float unk1C, int unk20,
+             int unk24)
+    {
+        mLocation = location;
+        mSpeed = speed;
+        mUnk18 = unk18;
+        mUnk1C = unk1C;
+        mPitch = pitch;
+        mUnk20 = unk20;
+        mUnk24 = unk24;
+    }
+
+    COORD2 mLocation;  // 0x08 where it is aimed
+    float mSpeed;      // 0x10
+    int mPitch;        // 0x14 which pitch it is
+    float mUnk18;      // 0x18
+    float mUnk1C;      // 0x1C
+    int mUnk20;        // 0x20
+    int mUnk24;        // 0x24
+};
+
+// The umpire has called a ball.
+class cBallEvent : public cGameEvent {
+public:
+    cBallEvent() : cGameEvent(BALLEVENT_BALL) {}
+
+    cPlayer* mPlayer;  // 0x8
+    int mIntentional;  // 0xC the pitch was thrown wide on purpose
+};
+
+// The next batter is up.
+class cNewBatterEvent : public cGameEvent {
+public:
+    cNewBatterEvent() : cGameEvent(PLAYEREVENT_NEW_BATTER) {}
+
+    int mPitcherIndex; // 0x8 roster indexes, or 0xFF
+    int mBatterIndex;  // 0xC
+};
+
+// A runner has stolen a base.
+class cStolenBaseEvent : public cGameEvent {
+public:
+    cStolenBaseEvent() : cGameEvent(PLAYEREVENT_STOLENBASE) {}
+
+    // Fills in the base, and who was catching and who ran.
+    void Set(int base, int catcherIndex, int runnerIndex) {
+        mBase = base;
+        mCatcherIndex = catcherIndex;
+        mRunnerIndex = runnerIndex;
+    }
+
+    int mBase;         // 0x08 the base he took, 3 for home
+    int mCatcherIndex; // 0x0C roster index of the catcher
+    int mRunnerIndex;  // 0x10 and of the runner
+};
+
+// A run has scored.
+class cRunnerScoresEvent : public cGameEvent {
+public:
+    cRunnerScoresEvent() : cGameEvent(PLAYEREVENT_RUNNER_SCORES) {}
+
+    int mSide;         // 0x08 the club that scored
+    int mRunnerIndex;  // 0x0C roster index of the runner
+    int mBatterIndex;  // 0x10 and of the batter who drove him in
+    int mUnearned;     // 0x14
+    int mBattedIn;     // 0x18 1 when the batter gets credit
+};
+
+// The pitcher has picked a runner off his base.
+class cPickedOffRunnerEvent : public cGameEvent {
+public:
+    cPickedOffRunnerEvent() : cGameEvent(PLAYEREVENT_PICKEDOFFRUNNER) {}
+
+    int mRunnerIndex;  // 0x8
+    int mPitcherIndex; // 0xC
 };
 
 // A manager walks out to the umpire. Side 2 is neither team.
@@ -314,23 +433,6 @@ public:
     int mFromBase;    // 0xC the runner's base word (player +0x5BC) as they break
 };
 
-// A runner has stolen a base.
-class cStolenBaseEvent : public cGameEvent {
-public:
-    cStolenBaseEvent() : cGameEvent(PLAYEREVENT_STOLENBASE) {}
-
-    // Fills in the base, and the catcher and runner by their +0x70C.
-    void Set(int base, int catcherId, int runnerId) {
-        mBase = base;
-        mCatcherId = catcherId;
-        mRunnerId = runnerId;
-    }
-
-    int mBase;      // 0x08 the base stolen
-    int mCatcherId; // 0x0C the catcher's +0x70C
-    int mRunnerId;  // 0x10 the runner's +0x70C
-};
-
 // A runner starts a step away from the base or back to it.
 class cRunnerLeadoffEvent : public cGameEvent {
 public:
@@ -454,5 +556,81 @@ public:
     int mRunner;        // 0x10
     int mPutOutFielder; // 0x14 the one who made the out
 };
+
+// The umpire has thrown a player out of the game.
+class cEjectionEvent : public cGameEvent {
+public:
+    cEjectionEvent() : cGameEvent(PLAYEREVENT_EJECTION) {}
+
+    int mPlayerID; // 0x8
+    int mSide;     // 0xC
+};
+
+// What the batter made of the ball he put in play.
+enum HitResult {
+    HIT_NONE,
+    HIT_SINGLE,
+    HIT_DOUBLE,
+    HIT_TRIPLE,
+    HIT_HOME_RUN,
+    HIT_GROUND_RULE_DOUBLE,
+    HIT_INSIDE_THE_PARK_HOME_RUN,
+    HIT_ERROR,
+    HIT_FIELDERS_CHOICE,
+    HIT_UNK9
+};
+
+// The batter has reached base, or has not.
+class cHitResultEvent : public cGameEvent {
+public:
+    cHitResultEvent() : cGameEvent(PLAYEREVENT_HITRESULT) {}
+
+    int mResult;       // 0x08 a HitResult
+    int mBatterID;     // 0x0C
+    int mPitcherID;    // 0x10
+    COORD2 mLocation;  // 0x14 where the pitch crossed the plate
+};
+
+// The two ways to give up an out for a runner.
+enum SacrificeKind {
+    SACRIFICE_BUNT = 1,
+    SACRIFICE_FLY = 2
+};
+
+class cSacrificeHitEvent : public cGameEvent {
+public:
+    cSacrificeHitEvent() : cGameEvent(PLAYEREVENT_SACRIFICEHIT) {}
+
+    int mKind;     // 0x8 a SacrificeKind
+    int mBatterID; // 0xC
+};
+
+// A record has been broken or is near.
+class cPitchingMilestoneEvent : public cGameEvent {
+public:
+    cPitchingMilestoneEvent(int record, int remaining, int unk10)
+        : cGameEvent(PLAYEREVENT_PITCHING_MILESTONE), mRecord(record), mRemaining(remaining),
+          mUnk10(unk10) {}
+
+    int mRecord;    // 0x08 a PitchingRecord
+    int mRemaining; // 0x0C how far the pitcher is from it, negative past it
+    int mUnk10;     // 0x10 whether the record's second number is 1
+};
+
+class cBattingMilestoneEvent : public cGameEvent {
+public:
+    cBattingMilestoneEvent(int record, int remaining, int unk10, int playerID)
+        : cGameEvent(PLAYEREVENT_BATTING_MILESTONE), mRecord(record), mRemaining(remaining),
+          mUnk10(unk10), mPlayerID(playerID) {}
+
+    int mRecord;    // 0x08 a BattingRecord
+    int mRemaining; // 0x0C how far the batter is from it, negative past it
+    int mUnk10;     // 0x10 whether the record's second number is 1
+    int mPlayerID;  // 0x14
+};
+
+// Reads the record an event carries, or returns 0 when the event came without one of its own.
+#define GAME_EVENT(type, payload, code) \
+    ((payload) ? ((code) == ((cGameEvent*)(payload))->mCode ? (type*)(payload) : 0) : 0)
 
 #endif

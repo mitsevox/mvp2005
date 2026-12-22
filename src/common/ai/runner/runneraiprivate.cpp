@@ -50,7 +50,7 @@ void fn_8025FDA4(cRunnerAIPrivate* owner, cRunnerCommand* command, float margin)
 void fn_8026112C(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command);
 bool fn_8025F474(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command, int);
 void fn_80264378(cRunnerAIPrivate* owner, cRunnerCommands* commands, int);
-void fn_8008801C(cGameLog* log, cPlayer* runner, cPlayer* catcher, int base, int safe);
+void fn_8008801C(DatabaseCountedRecords* log, cPlayer* runner, cPlayer* catcher, int base, int safe);
 extern int gForceRunnerLeadoffLength;
 extern int gUmpireCall34Pending;
 extern cStolenBaseEvent lbl_8068BEF0;
@@ -838,11 +838,11 @@ void cRunnerAIPrivate::ResetRunnersOnBase() {
 // Restores each occupied base from the batting club's recorded runners.
 void cRunnerAIPrivate::RestoreRunnersFromRoster() {
     for (int base = 0; base < 3; ++base) {
-        int rosterIndex = mScene->mUnk6F8->mRoster->GetBaseRunner((FieldBase)base)->mRosterIndex;
+        int rosterIndex = mScene->mBackend->mGame.mState->GetBaseRunner((FieldBase)base)->mRosterIndex;
         if (rosterIndex == 0xFF)
             continue;
         int side = 0;
-        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+        if (mScene->mBackend->mGame.mState->mState.mBattingSide)
             side = 1;
         cPlayer* runner = mScene->GetRosterPlayer(side, rosterIndex);
         if (!runner)
@@ -1076,7 +1076,7 @@ bool cRunnerAIPrivate::IsRunnerExcludedFromBaseSearch(cPlayer* runner) {
     if (state == 2)
         return true;
     cScene* scene = mScene;
-    int outs = scene->mUnk6F8->mRoster->mState.mOuts;
+    int outs = scene->mBackend->mGame.mState->mState.mOuts;
     if (outs > 2)
         return true;
     if (state == 1) {
@@ -1173,7 +1173,7 @@ void cRunnerAIPrivate::UpdateFollowingRunners(cRunnerCommands* commands, int unk
 // Applies the runner state after an update and ends the play when the half-inning is over.
 extern "C" void UpdateRunnerPlayFlag(cRunnerAIPrivate* owner, int state)
 {
-    int outs = owner->mScene->mUnk6F8->mRoster->mState.mOuts;
+    int outs = owner->mScene->mBackend->mGame.mState->mState.mOuts;
     if (outs > 2) {
         owner->SetPhase(RUNPHASE_ENDPLAY);
         owner->mRunnerAI->SetRunFlag(1);
@@ -1865,7 +1865,7 @@ void cSteals::NotifyBreak(cPlayer* runner) {
 void cSteals::FinishSteal(cPlayer* runner, int base, bool safe) {
     if (runner->mSlot != 9) {
         cPlayer* catcher = mScene->GetLineupPlayer(4, 1);
-        fn_8008801C(mScene->mUnk6F8->mInfo->mLog, runner, catcher, base, safe);
+        fn_8008801C(mScene->mBackend->mConditions->mPitchLog, runner, catcher, base, safe);
         if (!mRecords[runner->mSlot - 9].mStolen && safe) {
             cPlayerPart58C& movement = *runner;
             int targetBase = movement.mTargetBase;

@@ -138,7 +138,7 @@ void cRunAttrib::RollDelays(float base) {
         } else {
             int group = PickIndex(runner->GetNormalized(PLAYERATTRIB_BASERUNNING), kSkillShares, 4);
             float modifier = 0.0f;
-            if (mScene->mUnk6F8->mRoster->mState.mOuts == 2)
+            if (mScene->mBackend->mGame.mState->mState.mOuts == 2)
                 modifier += 0.05f;
             else
                 modifier -= 0.05f;

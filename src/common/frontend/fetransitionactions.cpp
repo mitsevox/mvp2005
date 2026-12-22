@@ -4,6 +4,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/backend.h"
 #include "common/frontend/fechoices.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
