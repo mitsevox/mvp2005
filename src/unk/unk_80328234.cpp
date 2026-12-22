@@ -474,7 +474,7 @@ cAnimClient::cAnimClient(int kind, void* owner) : mRegistrationKind(0)
     InitializeRegistration(kind, owner);
 }
 
-// A client that is none of the kinds of actor.
+// A client of kind 19, for the classes that name no kind.
 cAnimClient::cAnimClient(void* owner) : mRegistrationKind(0)
 {
     InitializeRegistration(19, owner);

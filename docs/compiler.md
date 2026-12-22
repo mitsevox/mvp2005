@@ -244,7 +244,8 @@ Two build rules came with it (`GameObject` in `configure.py`):
   the dropped copy. `tools/linkonce_pool.py` gathers the first copy of each from our objects into
   the compiled side of `linkonce/pool.s`, so objdiff and `literal_check.py` compare it like any
   other function and it counts as exact when it is. It leaves out, and names, a copy that calls
-  another function than the original's does, because objdiff does not see that. And
+  another function than the original's does, or uses a vtable or variable that `symbols.txt` does not
+  name, because neither tool sees that. And
   `linkonce_data.py` diffs each dropped function against the original's bytes at its `symbols.txt`
   address first (instructions compared, the fields relocations fill masked, their targets not
   compared). It prints a difference, or a function `symbols.txt` does not name yet; for a Matching

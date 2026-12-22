@@ -30,6 +30,7 @@ class Pool(unittest.TestCase):
     """Two functions in the original's pool: First calls Helper, Second returns 7."""
 
     ADDRESSES = {"First": (BASE, 8), "Second": (BASE + 8, 8), "Helper": (HELPER, 4), "Other": (HELPER + 4, 4)}
+    NAMES = [*ADDRESSES, "_vt.Named"]
     ORIGINAL = code(bl(BASE, HELPER), BLR, LI_R3 | 7, BLR)
 
     def setUp(self):
@@ -59,6 +60,7 @@ class Pool(unittest.TestCase):
         with mock.patch.object(linkonce_pool, "unit_ranges", lambda unit: {".text": [(BASE, BASE + 16)]}), \
                 mock.patch.object(linkonce_pool, "symbol_addresses", lambda: self.ADDRESSES), \
                 mock.patch.object(linkonce_pool, "dol_reader", lambda: read), \
+                mock.patch.object(linkonce_pool, "Symbols", lambda path: mock.Mock(by_name=self.NAMES)), \
                 mock.patch.object(sys, "argv", ["linkonce_pool.py", "--out", str(out), f"@{listing}"]), \
                 contextlib.redirect_stderr(printed):
             linkonce_pool.main()
@@ -98,6 +100,14 @@ class Pool(unittest.TestCase):
         obj, printed = self.gather()
         self.assertNotIn("First", obj.functions)
         self.assertIn("it calls Unknown", printed)
+
+    def test_a_table_without_a_name_leaves_its_function_out(self):
+        self.object({"First": ([LFS_F1, BLR], [(2, ADDR16_LO, "_vt.Named", 0)]),
+                     "Second": ([LFS_F1, BLR], [(2, ADDR16_LO, "_vt.Unnamed", 0)])},
+                    symbols=["_vt.Named", "_vt.Unnamed"])
+        obj, printed = self.gather()
+        self.assertEqual(list(obj.functions), ["First"])
+        self.assertIn("Second: left out, it uses _vt.Unnamed at +0x0, which symbols.txt does not name", printed)
 
     def test_padding_goes_and_code_stays(self):
         self.object({"Second": ([LI_R3 | 7, BLR, 0], [])})

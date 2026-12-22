@@ -28,7 +28,7 @@ class cAnimAsset;
 struct cChoice;
 
 // What the animation graph's state records and the animations a list names have in common.
-// In progress: virtual slots 11, 13 and 14 are unknown.
+// In progress: what virtual slots 11 and 13 are for is unknown.
 class cAnimRecord : public cTunables {
 public:
     cAnimRecord(unsigned int typeId) : cTunables(typeId) {}

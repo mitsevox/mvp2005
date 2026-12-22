@@ -11,8 +11,9 @@ This tool makes that something. For every function symbols.txt names in the pool
 takes the copy from the first of our objects, in link order, that has one, and writes them as one
 object: the compiled side of the unit linkonce/pool.s. It adds no code and picks no better copy: when
 the first one differs from the original's, objdiff shows the difference. Functions none of our objects
-makes stay absent, and so does a copy that calls another function than the original does: objdiff
-does not compare that, and would count it as exact.
+makes stay absent. So does a copy that calls another function than the original does, or uses a vtable
+or variable that symbols.txt does not name: neither objdiff nor literal_check.py would notice, and the
+copy would count as exact.
 
 A function's relocations keep their targets. What it reads from its own object's .rodata, .data or
 .bss (a string, a float) comes along, so tools/literal_check.py can compare the values.
@@ -25,8 +26,8 @@ from pathlib import Path
 import struct
 import sys
 
-from linkonce_data import dol_reader, symbol_addresses
-from literal_check import Elf, R_PPC_REL14, R_PPC_REL24
+from linkonce_data import ROOT, VER, dol_reader, symbol_addresses
+from literal_check import Elf, R_PPC_REL14, R_PPC_REL24, Symbols
 from strip_unused import unit_ranges
 
 UNIT = "linkonce/pool.s"
@@ -183,20 +184,27 @@ class Pool:
         Path(path).write_bytes(file + headers)
 
 
-def wrong_call(name, path, elf, index, addresses, read):
-    """(offset, our callee, the original's address) for the first call that goes elsewhere, or to a
-    function symbols.txt does not name: nothing shows then that the original's goes there too."""
+def wrong_target(name, path, elf, index, addresses, names, read):
+    """What is wrong with the first thing the copy reaches that is not known to be the original's: a
+    call that goes elsewhere, or something symbols.txt does not name. None when all of it is known."""
     for off, typ, sym, addend in elf.relocs.get(index, []):
         sym = elf.symbols[sym]
-        if typ != R_PPC_REL24 or sym["shndx"] == index or sym["name"] == name:
+        if sym["shndx"] == index or sym["name"] == name:
             continue
-        callee, addend = named(path, elf, sym, addend)
+        target = named(path, elf, sym, addend)
+        if not target:
+            continue
+        what, addend = target
+        if typ != R_PPC_REL24:
+            if what not in names:
+                return f"it uses {what} at +{off & ~3:#x}, which symbols.txt does not name"
+            continue
         at = addresses[name][0] + (off & ~3)
         insn, = struct.unpack(">I", read(at, 4))
         reached = at + (insn & 0x01FFFFFC) - (insn & 0x02000000)
-        known = addresses.get(callee)
+        known = addresses.get(what)
         if insn >> 26 == 18 and (not known or reached != known[0] + addend):
-            return off & ~3, callee, reached
+            return f"it calls {what} at +{off & ~3:#x} and the original calls {reached:#010x}"
     return None
 
 
@@ -207,6 +215,7 @@ def main():
     args = parser.parse_args()
     (start, end), = unit_ranges(UNIT)[".text"]
     addresses, read = symbol_addresses(), dol_reader()
+    names = Symbols(os.path.join(ROOT, "config", VER, "symbols.txt")).by_name
     wanted = {name: (addr, size) for name, (addr, size) in addresses.items() if start <= addr < end}
     first = {}
     for path in Path(args.objects.lstrip("@")).read_text().split():
@@ -218,10 +227,9 @@ def main():
     pool = Pool()
     for name in sorted(first, key=lambda n: wanted[n][0]):
         path, elf, index = first[name]
-        wrong = wrong_call(name, path, elf, index, addresses, read)
+        wrong = wrong_target(name, path, elf, index, addresses, names, read)
         if wrong:
-            print(f"linkonce_pool: {name}: left out, it calls {wrong[1]} at +{wrong[0]:#x} "
-                  f"and the original calls {wrong[2]:#010x}", file=sys.stderr)
+            print(f"linkonce_pool: {name}: left out, {wrong}", file=sys.stderr)
             continue
         pool.function(name, path, elf, index, wanted[name][1])
     pool.write(args.out)
