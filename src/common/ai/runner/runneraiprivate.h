@@ -6,6 +6,7 @@
 
 #include "common/ai/general/countdown.h"
 #include "common/ai/runner/runattrib.h"
+#include "common/animation/chooser.h"
 
 class cRunnerAI;
 class cRunnerAIPrivate;
@@ -15,6 +16,7 @@ class cRunnerCommand;
 // Phases used by the runner AI, numbered by the play-phase name table.
 enum eRunPhase {
     RUNPHASE_STARTPLAY = 1,
+    RUNPHASE_PREPITCH = 2,
     RUNPHASE_PICKOFF = 3,
     RUNPHASE_WINDUP = 4,
     RUNPHASE_PITCHINAIR = 5,
@@ -28,6 +30,11 @@ enum eRunPhase {
 int NextBase(int base);
 
 bool IsBaseMove(int move);
+
+// A whole number from 0 to range - 1 from the scene's generator.
+static inline int RandomInt(cRandomGenerator* generator, unsigned int range, const char* file, int line) {
+    return generator->Random(range, file, line);
+}
 
 // The runners queued during a play for an injury roll, in four lists by what queued them; lives at
 // +0x4 of the runner AI's private object. Each list is indexed by slot - 9 and holds the player or
@@ -136,7 +143,7 @@ public:
 class cRunAssignments {
 public:
     int mUnk0;                    // 0x00 unknown use: cleared with the records and at a play's start
-    int mUnk4;                    // 0x04 unknown use: the windup zeroes it
+    int mPickoffs;                // 0x04 pickoff throws made before this pitch; the windup zeroes it
     int mUnk8;                    // 0x08 unknown use: cleared with the records
     cRunAssignment mRunners[4];   // 0x0C
 
@@ -151,6 +158,8 @@ public:
     bool SetState(cPlayer* runner, int state);
     int GetState(cPlayer* runner);
     int GetLeadSteps(cPlayer* runner);
+    void CountPickoff() { mPickoffs++; }
+    int GetPickoffs() { return mPickoffs; }
 };
 
 // Lead tuning kept at private offset +0xBC and initialized by 0x80268E38. In progress: the
@@ -262,6 +271,13 @@ public:
     int mUnk10[4];     // 0x10 cleared with the bases
 
     cRunnerBaseCache();
+    void Clear();
+    int GetBase(cPlayer* runner);
+    int GetBase(int slot);
+    void SetBase(cPlayer* runner, int base);
+    void SetUnk10(int slot, int value);
+    int GetUnk10(int slot);
+    void SetBase(int slot, int base);
 };
 
 // The 0x38-byte command for a runner. In progress: some state and timing codes are unmodeled.
@@ -281,6 +297,22 @@ public:
     int mUnk34;         // 0x34 cleared at reset
 
     void SetState(int state, const char*, int);
+
+    // No movement asked for.
+    void Clear() {
+        mUnk08 = 4;
+        mBase = -1;
+        mState = 0;
+        mAction = 0;
+        mUnk18 = -1.0f;
+        mUnk1C = -1.0f;
+        mUnk20 = 6;
+        mUnk24 = 0;
+        mTarget = gZeroCoord3;
+        mRunner = 0;
+        mUnk0 = 0;
+        mUnk34 = 0;
+    }
 };
 
 // The four commands tracked by slot.
@@ -290,15 +322,18 @@ public:
     cRunnerCommand mRecords[4];
 
     void Reset(cRunnerAIPrivate* owner);
+    void Clear(int slot);
+    cRunnerCommand* Get(int slot);
 };
-
-// Looks up the recorded command for a baserunning slot.
-extern "C" cRunnerCommand* fn_8035E8CC(cRunnerCommands* commands, int slot);
 
 // The runner AI's private object (0x548 bytes, its vtable 0x806617E8 holds only the destructor).
 // In progress: only the members reconstructed code reads or builds are declared.
 class cRunnerAIPrivate {
 public:
+    // The runners on the bases, in the order they are kept.
+    int GetRunnerCount() { return mRunnerCount; }
+    cPlayer* GetRunner(int i) { return mRunners[i]; }
+
     char mPad000[0x4];             // 0x000 layout unknown
     cInjuryChecks mInjuries;       // 0x004
     cRunnerFieldContext mFieldContext;  // 0x048 the scene view used by field estimates

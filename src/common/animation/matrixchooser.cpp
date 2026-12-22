@@ -4,6 +4,7 @@
 #include "common/animation/matrixchooser.h"
 #include "common/ai/batter/batterai.h"
 #include "common/animation/blendevents.h"
+#include "common/clamp.h"
 #include "gamelib/animlib/animgraph.h"
 #include "gamelib/animlib/animinfo.h"
 #include "realcore/realmath.h"
@@ -14,8 +15,6 @@
 
 extern signed char lbl_806EF9C7;    // the hips node
 extern signed char lbl_806EF9CB;    // the right foot node
-
-#define CLAMP(value, low, high) ((value) > (high) ? (high) : (value) < (low) ? (low) : (value))
 
 static inline int GetSwing(cPlayer* batter, float* x, float* y) {
     *x = batter->mFloatB40;

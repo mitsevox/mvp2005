@@ -69,7 +69,25 @@ extern const MATRIX4 kIdentityMatrix;
 // The zero vector (all three 0).
 extern const COORD3 gZeroCoord3;
 
+// The zero 2-component vector.
+extern const COORD2 gZeroCoord2;
+
+// A plane: the points p with mNormal . p == mDistance. The names are ours.
+struct cPlane {
+    COORD3 mNormal;     // 0x0
+    float mDistance;    // 0xC
+};
+
 // Vector arithmetic on COORD3. The names are ours; every use is inlined, so the binary keeps none.
+// The point (x, y, z).
+inline COORD3 MakeCoords(float x, float y, float z) {
+    COORD3 c;
+    c.x = x;
+    c.y = y;
+    c.z = z;
+    return c;
+}
+
 inline COORD3 Add(const COORD3& a, const COORD3& b) {
     COORD3 r;
     r.x = a.x + b.x;
@@ -98,14 +116,6 @@ inline void SubtractFrom(COORD3& v, const COORD3& a) {
     v.z -= a.z;
 }
 
-inline COORD3 Negate(const COORD3& v) {
-    COORD3 r;
-    r.x = -v.x;
-    r.y = -v.y;
-    r.z = -v.z;
-    return r;
-}
-
 inline COORD3 Scale(const COORD3& v, float s) {
     COORD3 r;
     r.x = v.x * s;
@@ -129,8 +139,30 @@ inline void ScaleBy(COORD3& v, float s) {
     v.z *= s;
 }
 
+// v turned the other way.
+inline COORD3 Negate(const COORD3& v) {
+    COORD3 r;
+    r.x = -v.x;
+    r.y = -v.y;
+    r.z = -v.z;
+    return r;
+}
+
+// The vector at right angles to both a and b.
+inline COORD3 CrossProduct(const COORD3& a, const COORD3& b) {
+    COORD3 r;
+    r.x = a.y * b.z - b.y * a.z;
+    r.y = b.x * a.z - a.x * b.z;
+    r.z = a.x * b.y - b.x * a.y;
+    return r;
+}
+
 inline float DotProduct(const COORD3& a, const COORD3& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+inline float LengthSquared(COORD3 v) {
+    return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
 inline float Length(const COORD3& v) {
@@ -148,6 +180,11 @@ inline COORD3 Normalize(const COORD3& v) {
     if (length != 0.0f)
         return Divide(v, length);
     return gZeroCoord3;
+}
+
+// The value, held between 0 and 1.
+inline float ClampToUnit(float value) {
+    return value > 1.0f ? 1.0f : value < 0.0f ? 0.0f : value;
 }
 
 // The value a fraction of the way from start to end.

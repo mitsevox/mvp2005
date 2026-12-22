@@ -6,14 +6,13 @@
 #include "common/animation/exitevents.h"
 #include "common/animation/movementgoal.h"
 #include "common/ai/physics/ball.h"
+#include "common/clamp.h"
 #include "gamelib/gamelib.h"
 #include "gamelib/animlib/animinfo.h"
 #include "eagl/transform.h"
 #include "realcore/realmath.h"
 #include <cmath>
 #include <stdlib.h>
-
-#define CLAMP(value, low, high) ((value) > (high) ? (high) : (value) < (low) ? (low) : (value))
 
 extern "C" {
 float fn_8037AF10(const COORD3* point, const COORD3* start, const COORD3* end, int, int);

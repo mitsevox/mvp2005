@@ -31,7 +31,7 @@ public:
 
 class cAnimClient : public cAnimClientBase {
 public:
-    cAnimClient(int kind);
+    cAnimClient(void* owner);
     cAnimClient(int kind, void* owner);
     virtual ~cAnimClient();
 
@@ -180,7 +180,7 @@ struct cAnimActorWord {
 // 0x358..0x35F are not read by matched code.
 class cAnimActor : public cSceneObject, public cAnimActorWord, public cAnimClient {
 public:
-    cAnimActor(int kind);
+    cAnimActor(void* owner);
     cAnimActor(int kind, void* owner);
     virtual ~cAnimActor();
 
@@ -200,6 +200,7 @@ public:
     virtual const cSceneObject* GetPose() const { return &mPose; }
     virtual void SetModelNoPose(int noPose) { mModelNoPose = noPose; }
     virtual void SetNoPose(int noPose) { mNoPose = noPose; }
+    void SetFloat350(float value) { mFloat350 = value; }
 
     // Resets the actor's own placement and pose state; the constructors call it.
     void Init();

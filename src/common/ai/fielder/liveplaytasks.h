@@ -1,6 +1,7 @@
 #ifndef LIVEPLAYTASKS_H
 #define LIVEPLAYTASKS_H
 
+#include "common/database/ingamedata/ingamestate.h"
 #include "realcore/realmath.h"
 
 class cPlayer;
@@ -163,6 +164,13 @@ struct BaseFielderAssignments {
 
 // One fielder or base in a live-play ranking. The primary score depends on the sort's caller.
 struct LivePlayRank {
+    void Reset()
+    {
+        mSlot = -1;
+        mScore = -1.0f;
+        mDistance = 0.0f;
+    }
+
     int mSlot;                   // 0x00 player or base slot
     float mScore;                // 0x04 primary sort value
     float mDistance;             // 0x08 distance used to break ties
