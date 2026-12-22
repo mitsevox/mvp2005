@@ -863,7 +863,7 @@ public:
 
     cPlayer* mPlayer;           // 0x08
     cPlayer* mReceiver;         // 0x0C who the throw is for
-    float mUnk10;               // 0x10 a quarter of the throwing animation's number
+    float mUnk10;               // 0x10 a quarter of how hard the throw is to make (0 to 4)
     cBallActor* mBall;          // 0x14
     int mIsLow;                 // 0x18 the throw ends up to two feet under the ground
     int mIsTracked;             // 0x1C the receiver is the fielder the fielding AI tracks
