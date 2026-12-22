@@ -131,7 +131,7 @@ int PlayState::GetPitches(cPitcherAIUnk38::PitchEntry* entries)
 int PlayState::FindPitchColumn(int pitch, int playerID)
 {
     int column = 28;
-    cInGameTeam* team = lbl_806192E0->mCurrent->mGame.mState->GetTeam(mPitcher->mInt708);
+    cInGameTeam* team = lbl_806192E0->mGames[0]->mGame.mState->GetTeam(mPitcher->mInt708);
     unsigned int row = team->FindRosterIndex(playerID, 1);
     if (team->mPlayers.mPitcherRatings.ReadInt(6, row) == pitch) {
         column = 6;
@@ -152,7 +152,7 @@ float PlayState::GetPitchRating(int playerID, int pitch)
     if (pitch != 15 && pitch != 8) {
         int column = FindPitchColumn(pitch, playerID);
         if (column != 28) {
-            cInGameTeam* team = lbl_806192E0->mCurrent->mGame.mState->GetTeam(mPitcher->mInt708);
+            cInGameTeam* team = lbl_806192E0->mGames[0]->mGame.mState->GetTeam(mPitcher->mInt708);
             unsigned int row = team->FindRosterIndex(playerID, 1);
             switch (column) {
             case 6:

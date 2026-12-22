@@ -31,7 +31,6 @@ extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
 extern "C" void fn_801A6820(cScene* scene);
 extern "C" void fn_802D7ADC();
-extern "C" void fn_80316BC0(cRenderManager* renderer, int);
 extern "C" void fn_8031E194(cPresentationView* view);
 extern "C" void fn_803295F0();
 extern "C" void fn_8037EBE8(cLibNode* node);
@@ -142,7 +141,7 @@ void cScriptPlayback::Cleanup()
         mView->mVisible = 0;
     mScene->GetLayer(cScene::kMainLayer)->SetViewport(lbl_80620150);
     if (mScene->GetLayer(0) == mView)
-        fn_80316BC0(lbl_8061FEDC, 1);
+        lbl_8061FEDC->Unk80316BC0(1);
     if (mScene->GetLayer(cScene::kMainLayer) == mView) {
         lbl_8061FEDC->GetDepthOfField().SetFrom(0);
         if (fn_8011AA4C() != 10)
@@ -651,7 +650,7 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
     }
     mScriptHash = scriptHash;
     if (lbl_80621580->GetInt("demo_mode_button_through_scripts", 0) ||
-        lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts == 1)
+        lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1)
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
 

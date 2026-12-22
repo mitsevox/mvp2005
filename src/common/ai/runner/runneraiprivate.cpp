@@ -17,6 +17,7 @@
 #include "common/animation/animationevent.h"
 #include "common/animation/catchgoal.h"
 #include "gc/exception/basepositions.h"
+#include "unk/debugtext.h"
 
 #include <string.h>
 
@@ -1741,8 +1742,8 @@ int cRunnerFieldContext::WillFlyBallBeCaught() {
                 if (reach < distance) {
                     reaches = false;
                     COORD2 where = {0.18f, 0.08f};
-                    Unk80303CA0("Derek says: Please Dump DebugHit if Flyball Caught #2", 4.0f, where.x,
-                                where.y);
+                    ShowDebugText(4.0f, where.x, where.y,
+                                  "Derek says: Please Dump DebugHit if Flyball Caught #2");
                 }
             }
             if (reaches && landing >= 0.0f && time >= 0.0f && time < landing)

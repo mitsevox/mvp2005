@@ -530,6 +530,8 @@ public:
     void RestoreSnapshot();
     void ResetGameData();
     void StartGame(int mode, unsigned int gameMode);
+    // Reads whether the club leads its division or is at the bottom of it.
+    void LoadStandings();
 
     // The roster. An index is a place in mPlayers; NO_ROSTER_INDEX stands for nobody.
     unsigned char FindRosterIndex(int playerID, int useFirst);
@@ -726,8 +728,7 @@ private:
     void ApplyRatingBoost(float boost);
     void ApplyOutOfPositionPenalties();
 
-    // The club's place in its division and its players' places among the league's leaders.
-    void LoadStandings();
+    // The players' places among the league's leaders.
     void LoadLeagueRanks();
     void LoadLevelRanks(int level, const int* teams, int teamCount);
     void GetLeaders(cPickListBase<int>& list, int* leaders, int count);

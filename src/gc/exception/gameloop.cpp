@@ -70,7 +70,7 @@ int QueryControllerManagerStatus(int* status);
 extern int lbl_8061B928;
 extern int lbl_8061B92C;
 extern int lbl_8061B930;
-extern unsigned int lbl_8061B934;
+extern int lbl_8061B934;
 extern int lbl_8061E770[2];
 extern int lbl_8061EE14;
 
@@ -320,7 +320,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
 
     int sceneType = setup->mSettings->mSceneType;
     bool isShowdown = sceneType == kSceneTypeHomeRunShowdown;
-    bool isUnk2 = sceneType == kSceneTypeUnk2;
+    bool isUnk2 = sceneType == kSceneTypePitcherShowdown;
     cRenderManager* renderManager = lbl_8061FEDC;
     float left = 0.393f;
     float top = 0.892f;
@@ -350,14 +350,14 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     Unk801498B8(setup);
     renderManager->mUnk34 = 0;
     renderManager->mDepthOfField.Initialize();
-    renderManager->Unk80313B44();
+    renderManager->CreateTextureTarget();
     for (int i = 0; i < 2; ++i)
         lbl_8061E770[i] = 0;
 
     cAssetManager* assetManager = lbl_8061E978;
     assetManager->MountModelArchives();
     assetManager->MountMiscModelArchive();
-    if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypeUnk2 || sceneType == kSceneTypeDuel) {
+    if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypePitcherShowdown || sceneType == kSceneTypeDuel) {
         lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
         lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
         AudioSystem::Get()->EnterMode(AUDIOMODE_SPLITSCREENDERBY);
@@ -383,7 +383,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
 
     int stadium = setup->mConditions->mStadium;
     fn_802B8388(lbl_8061E978);
-    lbl_8061B92C = sceneType == kSceneTypeUnk2;
+    lbl_8061B92C = sceneType == kSceneTypePitcherShowdown;
     lbl_8061B930 = sceneType == kSceneTypeHomeRunShowdown;
     fn_802AE398(assetManager, stadium, setup->mConditions->mAttendance);
 
@@ -416,7 +416,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     lbl_8061FEDC->DrawLoadingProgress(3, 7.6f / 10.5f);
     lbl_8061FEDC->DrawLoadingProgress(5, 7.6f / 11.3f);
     assetManager->BindFallbackTextureSet(useAlternateBank);
-    if (sceneType == kSceneTypeUnk2) {
+    if (sceneType == kSceneTypePitcherShowdown) {
         TextureSetSource source(cFESettings::FindTeam(cFESettings::Get()->mData.mUnk54C), 0);
         assetManager->BindOverrideTextureSet(&source);
     }
@@ -442,7 +442,7 @@ void cGameLoop::UnloadGameAssets(cBackend* setup)
     assetManager->ReleaseAllTrackedAnimationBanks();
     Clear();
 
-    if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypeUnk2 || sceneType == kSceneTypeDuel) {
+    if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypePitcherShowdown || sceneType == kSceneTypeDuel) {
         AudioSystem::Get()->LeaveMode(AUDIOMODE_SPLITSCREENDERBY);
     } else if (sceneType == kSceneTypeBattingMinigame) {
         lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
