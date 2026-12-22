@@ -6,7 +6,8 @@
 #include "common/ai/scenes/scene.h"
 
 // Plays the windup and goes on to the pitch from it: at once when the goal asks for one of the two
-// deliveries, else once the wait that follows has been played for a moment.
+// deliveries, else once the player is in the wait that follows. With an action of kind 4 next, the
+// wait has to be 98% through.
 int cActionGoal1::Update(cPlayer* player)
 {
     cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];

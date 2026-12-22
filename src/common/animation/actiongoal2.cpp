@@ -20,7 +20,7 @@ void cActionGoal3::Reset()
     mUnk48 = 0;
 }
 
-// Hides the player. A goal told to wait first lets the current animation play for a second.
+// Hides the player. A goal told to wait first lets the current animation play to its end.
 int cActionGoal3::Update(cPlayer* player)
 {
     cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
@@ -36,8 +36,8 @@ void cActionGoal11::Reset()
     mStarted = 0;
 }
 
-// Plays the animation from its start, once, and is done while the player is in it and the scene is
-// of kind 3.
+// Plays the animation from its start, once, and is done when the player is in it. In scene mode 3 the
+// next action then starts in the same frame.
 int cActionGoal11::Update(cPlayer* player)
 {
     cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
@@ -164,18 +164,17 @@ unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
             float distance = LengthSquared(Subtract(position, kBasePositions[3]));
             if (distance < 9216.0f) {
                 animation = 0x0AB6992B;
-                break;
+            } else {
+                float flight = ball->mFlightTime;
+                float time = ball->GetUnk41C();
+                if (player->mScene->mUnk700->mUnk3A4->mOffer.CountsAsSwing() || flight > time)
+                    animation = 0x94C34DBD;
+                else
+                    animation = 0x18A18DEB;
             }
-            float flight = ball->mFlightTime;
-            float time = ball->GetUnk41C();
-            if (player->mScene->mUnk700->mUnk3A4->mOffer.CountsAsSwing() || flight > time) {
-                animation = 0x94C34DBD;
-                break;
-            }
-            animation = 0x18A18DEB;
-            break;
+        } else {
+            animation = 0x94C34DBD;
         }
-        animation = 0x94C34DBD;
         break;
     }
     case 6:
@@ -258,6 +257,7 @@ int cActionGoalUnk2::GetPose() const
                 pose = 9;
                 break;
             }
+            // Falls through: a batter who is safe on a base stands like a runner.
         case 10:
         case 11:
         case 12:

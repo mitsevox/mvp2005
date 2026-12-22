@@ -540,7 +540,7 @@ instructions alike:
 
 **Animation (`common/animation/animation_all.cpp`):** measured by the animation lane.
 `fn_8027342C` (snaps a float to the nearer of two bounds) is identical only with all four flags:
-93 at `-O2`, 82 without `-ffast-math`, 33 without `-ffloat-store`. `fn_80287A9C` is identical at
+93 at `-O2`, 82 without `-ffast-math`, 33 without `-ffloat-store`. `MirrorPoint` is identical at
 `-Os -G0 -ffloat-store` and 78 at `-O2`, `-O3` and `-O2 -fno-strength-reduce`.
 `GetTurnTolerance` (0x80289390) is 39 without `-ffloat-store`. `-G0`: `fn_802A7A7C` reads the
 4-byte heap word `lbl_806EF9B4` with `lis`, and through r13 at default small data. The `compiler`

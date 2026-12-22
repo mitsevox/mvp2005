@@ -407,6 +407,7 @@ int cActionGoal0::Update(cPlayer* player) {
         fn_80381E9C(node, 0x294A8535, 0, 0);
         if (node->mUnk83C == 0x294A8535)
             break;
+        // Falls through: once the check has played, the bat comes back.
     case 2:
         switch (mUnk4C) {
         case 0:

@@ -1766,7 +1766,7 @@ void cCatchGoal::SetBasePlay(const cBasePlaySetup& setup)
 }
 
 // Works out the catch of a play at a base before it is made: how many seconds it takes, where the
-// glove meets the throw, and for a stretch where the fielder stands. Returns 0 when the goal has
+// glove meets the throw, and for play 7 where the fielder stands. Returns 0 when the goal has
 // no play at a base.
 int cCatchGoal::GetCatchAtBase(float* time, COORD3* glove, int quick, COORD3* stand, int unused)
 {
@@ -1850,14 +1850,15 @@ int cCatchGoal::GetCatchAtBase(float* time, COORD3* glove, int quick, COORD3* st
     return 1;
 }
 
-// How many seconds the player needs to get to a point and into the stance for a play at a base:
-// the start of the run, the turn, the run itself and the stop.
+// How many seconds the player needs to get to a point and into the stance for a play at a base: the
+// start of the run, the turn, the run itself and, for the plays that end with one, a last step of 0.4
+// seconds.
 float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 point, int play,
                                  int quick, int)
 {
     float time = 0.0f;
     float speed = player->GetRunRate(mUnk38);
-    int isStretch;
+    int hasLastStep;
     switch (play) {
     case 2:
     case 3:
@@ -1865,10 +1866,10 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
     case 5:
     case 6:
     case 8:
-        isStretch = 1;
+        hasLastStep = 1;
         break;
     default:
-        isStretch = 0;
+        hasLastStep = 0;
         break;
     }
     COORD3 position = gZeroCoord3;
@@ -1904,11 +1905,13 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
         case 0x97F6F9F4:
         case 0xC96D745B:
         case 0xF469A7C1:
+            // Falls through, and the next line replaces the value at once.
             settlePart = left;
         case 0x7133B4CB:
         case 0xDB410FF7:
             settlePart = left * 1.5f;
             settles = 1;
+            // Falls through: the turn comes after the settling.
         case 0xA713FF5B:
         case 0x3453C76B:
         case 0x44D39191:
@@ -1916,6 +1919,7 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
             part = left;
             if (!settles)
                 turns = 1;
+            // Falls through: how long the turn takes depends on its angle.
         case 0x7942CA79:
         case 0xB4F5C907:
         case 0xEA68D008:
@@ -1941,7 +1945,7 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
             break;
         }
         }
-        if (quick && isStretch && settles)
+        if (quick && hasLastStep && settles)
             return settleTime;
         float extra = 0.0f;
         if (IsAnimationCode28Or29(player, target) == 1)
@@ -1956,21 +1960,21 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
             share = CLAMP(share, 0.5f, 1.0f);
             turnPart = part * share;
         }
-        if (settles && isStretch == 1) {
+        if (settles && hasLastStep == 1) {
             float off = Abs(AngleBetween(heading, way));
             if (off < 0.7853982f) {
                 distance -= left * 70.8f;
-                distance = distance < 0.0f ? 0.0f : distance;
+                distance = MAX(distance, 0.0f);
             }
         }
         if (distance > 48.0f) {
             distance -= turnPart * 48.0f;
         } else {
-            float share = distance * (1.0f / 48.0f);
+            float share = distance / 48.0f;
             distance = 0.0f;
             turnPart *= share;
         }
-        distance = distance < 0.0f ? 0.0f : distance;
+        distance = MAX(distance, 0.0f);
         float settleLeft = 0.0f;
         if (settles && settleTime > 0.0f)
             settleLeft = settleTime;
@@ -1996,13 +2000,14 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
             rate = CLAMP(rate, 0.0f, speed);
             time += length / rate;
             distance -= lbl_8061E6FC;
-            distance = distance < 0.0f ? 0.0f : distance;
+            distance = MAX(distance, 0.0f);
         }
-        if (isStretch) {
-            // The short way is meant to take a part of 0.4 seconds, but the distance is cleared first.
+        if (hasLastStep) {
+            // The short way is meant to take a part of 0.4 seconds, but the distance is cleared
+            // first.
             if (distance < 70.8f) {
                 distance = 0.0f;
-                time += distance * (0.4f / 70.8f);
+                time += distance / 70.8f * 0.4f;
             } else {
                 distance -= 70.8f;
                 time += 0.4f;

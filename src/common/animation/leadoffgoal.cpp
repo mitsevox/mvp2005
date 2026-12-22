@@ -91,7 +91,8 @@ bool cActionGoal12::IsDivingBack() const
 }
 
 // Notes where the move starts and works out how fast it has to play, then moves the runner until
-// they have covered the distance: half of it for the moves that only shift the lead.
+// they have covered the distance, or about 71% of it (half of its square) for the moves that only
+// shift the lead.
 int cActionGoal12::Update(cPlayer* player)
 {
     cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
@@ -259,8 +260,9 @@ void cActionGoal12::SetChooserValues(cPlayer* player)
     }
 }
 
-// Plans the move from where the plan is, turned to face across the line between the bases, and
-// puts the runner at its end.
+// Plans the move from where the plan is and puts the runner at its end. A turn faces along the line
+// from the base to the destination, a lead or a step back across it, and a return keeps the way the
+// runner faces.
 void cActionGoal12::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                                    COORD3* points, int* selection, int pointCount)
 {
@@ -362,7 +364,8 @@ unsigned int cActionGoal12::GetEventKey(int event)
 }
 
 // Plays the move's animation in the plan: up to where it takes hold, then on to the event with the
-// runner heading for the destination. Returns the seconds left when time ran out before the event.
+// runner heading for the destination. Returns the seconds the second part took, or what was left of
+// time when there is no second part.
 float cActionGoal12::PlanMove(cPlayer* player, cChooseTarget* target, int event, float time,
                               COORD3* points, int* selection, int pointCount)
 {

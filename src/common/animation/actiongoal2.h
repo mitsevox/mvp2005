@@ -17,7 +17,6 @@ public:
     bool IsUnk4CSet() const { return mUnk4C == 1; }
 
 private:
-
     float GetFacing(cPlayer* player);
     unsigned int GetAnimation(cPlayer* player, int pose);
     unsigned int GetTurnAnimation(cPlayer*, int pose);

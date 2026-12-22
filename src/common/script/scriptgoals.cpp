@@ -17,7 +17,6 @@ extern int lbl_8068B878;
 
 void ResolveIdleGoalSettings(int& urgency, int& intensity, int& accuracy);
 
-
 // Creates an idle command whose settings come from registration and the tuning hooks.
 cScriptIdleGoal::cScriptIdleGoal() : cScriptCommand(TYPE_ID)
 {

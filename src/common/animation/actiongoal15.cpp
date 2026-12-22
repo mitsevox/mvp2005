@@ -33,6 +33,7 @@ int cActionGoal15::Update(cPlayer* player)
             animation = 0x64FBD939;
             break;
         }
+        // Falls through: in animation code 4 the player reacts as in the cases below.
     case 1:
     case 2:
     case 3:

@@ -22,7 +22,6 @@
 // result.
 #define PITCH_CHECK(cond) ((void)(cond))
 
-// Moves a player straight to a point and a heading.
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
 // Scores a pitch from its ratings.
