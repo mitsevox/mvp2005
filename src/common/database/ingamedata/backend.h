@@ -134,6 +134,9 @@ public:
     }
 
     static int GetOtherTeam(int team) { return team ^ 1; }
+    // The side at bat and the side in the field.
+    int GetBattingSide() const { return mGame.GetState()->mState.GetBattingSide(); }
+    int GetFieldingSide() const { return mGame.GetState()->mState.GetFieldingSide(); }
     // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
     // the field.
     int GetTeamIndex(int side) const

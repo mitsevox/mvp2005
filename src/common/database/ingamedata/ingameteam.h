@@ -760,7 +760,10 @@ public:
     unsigned char mRosterCount;                           // 0x3E4
     cInGamePlayers mPlayers;                              // 0x3E8
     int mPracticePitcherID;                               // 0xD6C the pitcher of a practice
-    int mArguments;                                       // 0xD70 times the manager has argued
+    int mGameStakes;                                      // 0xD70 what a win is worth to the club: 1 a game
+                                                          //       of the season, 2 of a playoff series, 4 of
+                                                          //       the last one, and 1 more when it settles
+                                                          //       the series
     int mUnkD74;                                          // 0xD74 unknown use: cleared by Reset
     cInGameSnapshot mSnapshot;                            // 0xD78
     unsigned char mSavedStamina[MAX_ROSTER_PLAYERS];      // 0xE48 part of the snapshot

@@ -148,7 +148,10 @@ struct ResourceTagStore {
 
     Tag tags[32];
     int count;
-    char mUnknown304[0xF4]; // Unmodeled state following the tag count.
+    char mUnknown304[0x20]; // Unmodeled state following the tag count.
+    int mUnk324; // How big a home run is celebrated, 1 to 5, when mUnk328 is set.
+    int mUnk328;
+    char mUnknown32C[0xCC]; // Unmodeled state.
 };
 
 #endif

@@ -139,7 +139,7 @@ void cGameSettings::Reset(int first)
     mUnk130 = 1;
     mUnk134 = 1;
     mUnk138 = 1;
-    mUnk13C = 2;
+    mReplaySetting = 2;
     mUnk140 = 2;
     mUnk12C = 1;
     mUnk144 = 0;
@@ -394,7 +394,7 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mUnk130, sizeof(mUnk130));
     transfer.TransferBytes(cursor, &mUnk134, sizeof(mUnk134));
     transfer.TransferBytes(cursor, &mUnk138, sizeof(mUnk138));
-    transfer.TransferBytes(cursor, &mUnk13C, sizeof(mUnk13C));
+    transfer.TransferBytes(cursor, &mReplaySetting, sizeof(mReplaySetting));
     transfer.TransferBytes(cursor, &mUnk140, sizeof(mUnk140));
     transfer.TransferBytes(cursor, &mUnk144, sizeof(mUnk144));
     transfer.TransferBytes(cursor, &mUnk14C, sizeof(mUnk14C));

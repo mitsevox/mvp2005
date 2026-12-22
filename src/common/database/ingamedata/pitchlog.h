@@ -229,7 +229,7 @@ public:
     cPitchRecord* mPitches; // 0x0F5C
     cAtBatList mAtBats;     // 0x0F60
     int mPitchPending;      // 0x1744 the last pitch is not in the history yet
-    float mPitchRepetition;  // 0x1748 1.0 to 1.2, more for each recent pitch like the last one
+    float mPitchRepetition; // 0x1748 1.0 to 1.2, more for each recent pitch like the last one
     int mObviousPitch;      // 0x174C the same pitch comes again and again
     int mSkipPitch;         // 0x1750
 

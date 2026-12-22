@@ -386,6 +386,7 @@ public:
     void ReleaseTrackedAnimationBank(char* name);
     void ReleaseAllTrackedAnimationBanks();
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
+    void* GetUnk0AF4() { return mUnk0AF4; }
     FONT* GetReservedFont() const { return mFonts[22]; }
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }
@@ -414,7 +415,9 @@ private:
     };
 
     int mMowPattern; // 0x0004 the pattern that the ballpark's grass is mowed in
-    char mUnknown0008[0x3B00]; // Unmodeled fields before the bank status.
+    char mUnknown0008[0xAEC]; // Unmodeled fields.
+    char mUnk0AF4[0x24]; // Told when a home run goes over the wall (0x802B2ED0).
+    char mUnknown0B18[0x2FF0]; // Unmodeled fields before the bank status.
     int mBankListLoaded;
     char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
     cHashTable mAnimationIndex;
