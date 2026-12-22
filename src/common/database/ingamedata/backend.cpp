@@ -633,9 +633,9 @@ void cBackend::ClearGameOver()
 }
 
 // Hands a number and the scorekeeper to code that is still to be matched.
-void cBackend::Unk8006C038(int value)
+float cBackend::Unk8006C038(int value)
 {
-    fn_8007824C(value, this);
+    return fn_8007824C(value, this);
 }
 
 // Forgets the last plate appearance, and that the game has started or ended.
