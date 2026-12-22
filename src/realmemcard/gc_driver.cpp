@@ -84,7 +84,7 @@ CardResult GCDriver::CardExists(const CardID& card) {
     int cardResult;
     do {
         cardResult = CARDProbeEx(card.mChannel, &memorySize, &sectorSize);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (cardResult == CARD_RESULT_BUSY);
     CardResult result = ConvertCardResult(cardResult);
     if (result == CardReady && sectorSize != lbl_806EEA80) {
@@ -127,7 +127,7 @@ unsigned int GCDriver::GetSectorSize(const CardID& card) {
     u32 sectorSize = sdkResult = 0;
     do {
         sdkResult = CARDGetSectorSize(card.mChannel, &sectorSize);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (sdkResult == CARD_RESULT_BUSY);
 
     CardResult result = ConvertCardResult(sdkResult);
@@ -159,7 +159,7 @@ CardResult GCDriver::Mount(const CardID& card) {
     int sdkResult;
     do {
         sdkResult = CARDProbeEx(card.mChannel, &memorySize, &sectorSize);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (sdkResult == CARD_RESULT_BUSY);
 
     CardResult result = ConvertCardResult(sdkResult);
@@ -169,7 +169,7 @@ CardResult GCDriver::Mount(const CardID& card) {
 
     do {
         sdkResult = CARDMount(card.mChannel, mMountWorkArea, CardDetachCallback);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (sdkResult == CARD_RESULT_BUSY);
 
     result = ConvertCardResult(sdkResult);
@@ -179,7 +179,7 @@ CardResult GCDriver::Mount(const CardID& card) {
 
     do {
         sdkResult = CARDCheck(card.mChannel);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (sdkResult == CARD_RESULT_BUSY);
 
     result = ConvertCardResult(sdkResult);
@@ -207,7 +207,7 @@ CardResult GCDriver::Unmount(const CardID& card) {
         int result;
         do {
             result = CARDUnmount(card.mChannel);
-            lbl_806EEA34->Yield(1);
+            gWorkerThread->Yield(1);
         } while (result == CARD_RESULT_BUSY);
         return ConvertCardResult(result);
     }
@@ -241,7 +241,7 @@ CardResult GCDriver::OpenFile(const CardID& card, const FileInfo* file, FileOpen
                 unsigned int fileSize = blocks * mSectorSize;
                 do {
                     sdkResult = CARDCreate(card.mChannel, file->mName, fileSize, &descriptor->mCardFile);
-                    lbl_806EEA34->Yield(1);
+                    gWorkerThread->Yield(1);
                 } while (sdkResult == CARD_RESULT_BUSY);
             } else {
                 sdkResult = CARD_RESULT_IOERROR;
@@ -260,7 +260,7 @@ CardResult GCDriver::OpenFile(const CardID& card, const FileInfo* file, FileOpen
             } else {
                 sdkResult = CARDOpen(card.mChannel, file->mName, &descriptor->mCardFile);
             }
-            lbl_806EEA34->Yield(1);
+            gWorkerThread->Yield(1);
         } while (sdkResult == CARD_RESULT_BUSY);
     }
 
@@ -406,7 +406,7 @@ CardResult GCDriver::WriteFile(OpenFileDescriptor* file, void* buffer, int count
             int sdkResult;
             do {
                 sdkResult = CARDWrite(&descriptor->mCardFile, mSectorBuffer, mSectorSize, descriptor->mCardOffset);
-                lbl_806EEA34->Yield(1);
+                gWorkerThread->Yield(1);
             } while (sdkResult == CARD_RESULT_BUSY);
             result = ConvertCardResult(sdkResult);
             if (result != CardReady) {
@@ -419,7 +419,7 @@ CardResult GCDriver::WriteFile(OpenFileDescriptor* file, void* buffer, int count
                 (unsigned int)descriptor->mCardOffset) {
                 do {
                     sdkResult = CARDRead(&descriptor->mCardFile, mSectorBuffer, mSectorSize, descriptor->mCardOffset);
-                    lbl_806EEA34->Yield(1);
+                    gWorkerThread->Yield(1);
                 } while (sdkResult == CARD_RESULT_BUSY);
                 result = ConvertCardResult(sdkResult);
                 if (result != CardReady) {
@@ -450,7 +450,7 @@ CardResult GCDriver::FlushWriteBuffer(OpenFileDescriptor* file) {
         int sdkResult;
         do {
             sdkResult = CARDWrite(&descriptor->mCardFile, mSectorBuffer, mSectorSize, descriptor->mCardOffset);
-            lbl_806EEA34->Yield(1);
+            gWorkerThread->Yield(1);
         } while (sdkResult == CARD_RESULT_BUSY);
         result = ConvertCardResult(sdkResult);
     }
@@ -519,7 +519,7 @@ int GCDriver::SetHeaderInfo(GcFileDescriptor* file) {
     int result;
     do {
         result = CARDSetStatus(file->mCard.mChannel, file->mFileNumber, status);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (result == CARD_RESULT_BUSY);
 
     if (ConvertCardResult(result) != CardReady) {
@@ -554,7 +554,7 @@ CardResult GCDriver::ReadFile(OpenFileDescriptor* file, void* buffer, int count,
             int sdkResult;
             do {
                 sdkResult = CARDRead(&descriptor->mCardFile, mSectorBuffer, mSectorSize, descriptor->mCardOffset);
-                lbl_806EEA34->Yield(1);
+                gWorkerThread->Yield(1);
             } while (sdkResult == CARD_RESULT_BUSY);
             result = ConvertCardResult(sdkResult);
             if (result != CardReady) {
@@ -594,12 +594,12 @@ CardResult GCDriver::CloseFile(OpenFileDescriptor* file) {
         }
         do {
             sdkResult = CARDClose(&descriptor->mCardFile);
-            lbl_806EEA34->Yield(1);
+            gWorkerThread->Yield(1);
         } while (sdkResult == CARD_RESULT_BUSY);
     } else {
         do {
             sdkResult = CARDClose(&descriptor->mCardFile);
-            lbl_806EEA34->Yield(1);
+            gWorkerThread->Yield(1);
         } while (sdkResult == CARD_RESULT_BUSY);
         result = ConvertCardResult(sdkResult);
     }
@@ -638,7 +638,7 @@ CardResult GCDriver::DeleteFile(const CardID& card, const FileInfo* file) {
         } else {
             result = ConvertCardResult(CARDDelete(card.mChannel, file->mName));
         }
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (result == CardBusy);
     return result;
 }
@@ -648,7 +648,7 @@ CardResult GCDriver::RenameFile(const CardID& card, const FileInfo* file, const 
     int result;
     do {
         result = CARDRename(card.mChannel, file->mName, name);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (result == CARD_RESULT_BUSY);
     return ConvertCardResult(result);
 }
@@ -658,7 +658,7 @@ CardResult GCDriver::FormatCard(const CardID& card) {
     int result;
     do {
         result = CARDFormat(card.mChannel);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (result == CARD_RESULT_BUSY);
     return ConvertCardResult(result);
 }
@@ -693,7 +693,7 @@ CardResult GCDriver::FindNext() {
         int sdkResult;
         do {
             sdkResult = CARDGetStatus(mFindInfo->mCard.mChannel, mFindInfo->mFileNumber, &lbl_806ADDE0);
-            lbl_806EEA34->Yield(1);
+            gWorkerThread->Yield(1);
         } while (sdkResult == CARD_RESULT_BUSY);
         ++mFindInfo->mFileNumber;
         if (ConvertCardResult(sdkResult) == CardReady) {
@@ -760,7 +760,7 @@ CardResult GCDriver::FindFileNumber(char* filename, int* number) {
         int sdkResult;
         do {
             sdkResult = CARDGetStatus(0, index, &stat);
-            lbl_806EEA34->Yield(1);
+            gWorkerThread->Yield(1);
         } while (sdkResult == CARD_RESULT_BUSY);
 
         CardResult result = ConvertCardResult(sdkResult);
@@ -799,7 +799,7 @@ CardResult GCDriver::NGCSportsBioRead(GcFileDescriptor* file, void* buffer, int 
     int sdkResult;
     do {
         sdkResult = CARDRead(&file->mCardFile, buffer, count, file->mCardOffset);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (sdkResult == CARD_RESULT_BUSY);
 
     switch (ConvertCardResult(sdkResult)) {
@@ -821,7 +821,7 @@ CardResult GCDriver::NGCSportsBioWrite(GcFileDescriptor* file, void* buffer, int
     int sdkResult;
     do {
         sdkResult = CARDWrite(&file->mCardFile, buffer, count, file->mCardOffset);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (sdkResult == CARD_RESULT_BUSY);
 
     CardResult result = ConvertCardResult(sdkResult);
@@ -850,7 +850,7 @@ CardResult GCDriver::NGCSportsBioClose(GcFileDescriptor* file) {
     int sdkResult;
     do {
         sdkResult = CARDClose(&file->mCardFile);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (sdkResult == CARD_RESULT_BUSY);
 
     CardResult result = ConvertCardResult(sdkResult);
@@ -866,7 +866,7 @@ int GCDriver::NGCSportsBioCreate(GcFileDescriptor* file) {
     do {
         result = CARDCreate(file->mCard.mChannel, file->mFile.mName, file->mFile.mSize,
                             &file->mCardFile);
-        lbl_806EEA34->Yield(1);
+        gWorkerThread->Yield(1);
     } while (result == CARD_RESULT_BUSY);
 
     switch (result) {

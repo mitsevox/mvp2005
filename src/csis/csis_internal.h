@@ -58,6 +58,13 @@ struct RegistryLink {
     RegistryLink* pPrev;
 };
 
+// The interface blocks that the game has published, latest first.
+struct RegistryList {
+    RegistryList() : pHead(0) {}
+
+    RegistryLink* pHead;
+};
+
 // In progress. The serialized interface header precedes its published entry tables.
 struct Registry {
     char mPad0[0xA]; // Header words ahead of the observed entry counts.
