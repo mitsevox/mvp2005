@@ -129,7 +129,7 @@ void cFEMainMenu::Unk290() {
 // Asks a new player whether to make a profile.
 void cFEMainMenu::AskForProfile() {
     mPopup->Set(this, OnProfileAnswer, 0, 22211, 2, 450, 1, 1000, 1001, 0, 0, 0, 0);
-    mPopup->Unk2A0(1);
+    mPopup->SetOpenSound(1);
     mPopup->Open();
 }
 

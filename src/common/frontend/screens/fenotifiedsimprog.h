@@ -54,10 +54,10 @@ public:
     virtual void OnEnter();
     virtual bool OnAccept(int pad);
     virtual bool Unk248(cFEElement* element);
-    virtual void Unk370();
-    virtual void Unk380(int stop);
-    virtual void Unk388(int stop);
-    virtual void Unk390(int stop);
+    virtual void ReviewTrade();
+    virtual void OnStopSeen(int stop);
+    virtual void QuitDays(int stop);
+    virtual void ContinueDays(int stop);
 
     // Closes the popup and tells the screen that opened it. The reason is for the programmers.
     virtual void End(const char* reason);

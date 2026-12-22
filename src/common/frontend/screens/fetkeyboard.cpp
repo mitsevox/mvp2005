@@ -52,7 +52,7 @@ void cFETKeyboard::Finish() {
     if (mHasPausedMovie)
         cFEMoviePlayer::Get()->Pause(0, 0);
     cFEManager::Get()->SetUnkC0(!mWasOff);
-    Unk2C8(true);
+    SetClosed(true);
 }
 
 // Opens the keyboard. The first letter is a capital and takes the place of the text.
@@ -67,7 +67,7 @@ void cFETKeyboard::Start(int allowed, bool withSound, int widthKind) {
     mReplacesText = true;
     if (withSound)
         FrontendAudio::Get()->Play(157);
-    Unk2C8(false);
+    SetClosed(false);
     if (cFEMoviePlayer::Get()->IsPaused()) {
         mHasPausedMovie = false;
     } else {

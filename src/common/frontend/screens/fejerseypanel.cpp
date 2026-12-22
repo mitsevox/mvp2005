@@ -17,7 +17,6 @@
 #include <string.h>
 
 // Whether the user of a profile may wear the special uniform of a club.
-extern "C" int fn_800E62C4(int profile, int team);
 
 enum { NUM_JERSEY_NAMES = 433, NUM_LOCKED_JERSEYS = 119 };
 
@@ -212,7 +211,7 @@ void cFEJerseyPanel::Update()
     cFEPanel::Update();
     const char* picture = GetPicture();
     int profile = lbl_8061930C->GetSelectedStoredRow();
-    if (picture[3] == 'p' && !fn_800E62C4(profile, mTeamID))
+    if (picture[3] == 'p' && !IsUniformUnlocked(profile, mTeamID))
         mSpin->SpinNext();
     UpdateLock();
 }
@@ -306,7 +305,7 @@ bool cFEJerseyPanel::OnUp(int pad)
         mSpin->OnPrevious(true);
         const char* picture = GetPicture();
         if (picture[3] == 'p'
-            && !fn_800E62C4(lbl_8061930C->GetControllerProfile(mController), mTeamID))
+            && !IsUniformUnlocked(lbl_8061930C->GetControllerProfile(mController), mTeamID))
             mSpin->SpinPrevious();
         ShowJerseyName();
     }
@@ -330,7 +329,7 @@ bool cFEJerseyPanel::OnDown(int pad)
         mSpin->OnNext(true);
         const char* picture = GetPicture();
         if (picture[3] == 'p'
-            && !fn_800E62C4(lbl_8061930C->GetControllerProfile(mController), mTeamID))
+            && !IsUniformUnlocked(lbl_8061930C->GetControllerProfile(mController), mTeamID))
             mSpin->SpinNext();
         ShowJerseyName();
     }
@@ -376,7 +375,7 @@ void cFEJerseyPanel::OnSpin(cFESpinGroup* spin, bool next)
     if (spin == mSpin && !mScreen->FindAnim("ENTER")->mPlaying) {
         const char* picture = GetPicture();
         if (picture[3] == 'p'
-            && !fn_800E62C4(lbl_8061930C->GetControllerProfile(mController), mTeamID)) {
+            && !IsUniformUnlocked(lbl_8061930C->GetControllerProfile(mController), mTeamID)) {
             if (!next)
                 mSpin->SpinPrevious();
             else

@@ -5,8 +5,8 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feutil.h"
 
-extern "C" void fn_800E49A4();
 
 // Starts with nothing looked up or chosen.
 cFEFOwnerBox::cFEFOwnerBox(const char* name, bool visible, bool enabled, int x, int y, int width,

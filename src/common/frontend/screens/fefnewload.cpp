@@ -2,8 +2,8 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/feutil.h"
 
-extern "C" void fn_800E49A4();
 
 // Has no state of its own.
 cFEFNewLoad::cFEFNewLoad(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -13,7 +13,7 @@ cFEFNewLoad::cFEFNewLoad(const char* name, bool visible, bool enabled, int x, in
 // Forgets what was picked the last time.
 void cFEFNewLoad::Init() {
     cFEMenuScreen::Init();
-    fn_800E49A4();
+    ClearSeasonChoices();
 }
 
 // Has nothing of its own to do each frame.

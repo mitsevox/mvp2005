@@ -16,7 +16,6 @@
 #include <string.h>
 
 // Always 1.
-extern "C" int fn_800E4FDC(void);
 
 // Has the computer set the rosters of an organization.
 extern "C" void fn_8055EAFC(unsigned int organization);
@@ -62,7 +61,7 @@ void cFEFOptions::OnEnter() {
         }
         Get("TRANSACTIONS", true)->SetVisible(false);
         text->SetTextId(624);
-        if (!fn_800E4FDC()) {
+        if (!AreRosterMovesAllowed()) {
             mCell->SetCellEnabled(6, 0, false);
             mCell->SetCellEnabled(4, 0, false);
         }

@@ -14,9 +14,12 @@ class cFEShape;
 class cFEText;
 class cFETextList;
 class cFloatColor;
+class cGameSettings;
 class cInGameTeam;
 class cPlayer;
 class cStadiumUpgrade;
+struct DatabaseCompactRow;
+struct DatabaseLinkRow;
 struct DatabaseTeamRatings;
 
 // How FormatDate writes a date.
@@ -36,10 +39,18 @@ enum eFENameFlag {
     FENAME_POSITION = 0x10      // the position in front of it all
 };
 
-// The face beside an email in owner mode: somebody on the owner's staff, for the majors or for the
-// minors. The numbers are those of the tables of people.
+// The kind of picture beside an email, by who wrote it. From FEEMAILPICTURE_MANAGER on it is a face
+// in owner mode: somebody on the owner's staff, for the majors or for the minors. The numbers are
+// those of DatabaseEmailKind::GetPicture.
 enum eFEEmailPicture {
-    FEEMAILPICTURE_MANAGER = 7,
+    FEEMAILPICTURE_FANS,
+    FEEMAILPICTURE_TEAM,
+    FEEMAILPICTURE_LEAGUE,
+    FEEMAILPICTURE_TRADE,
+    FEEMAILPICTURE_PLAYER,
+    FEEMAILPICTURE_OWNER,
+    FEEMAILPICTURE_UNK6,
+    FEEMAILPICTURE_MANAGER,
     FEEMAILPICTURE_MINORS_MANAGER,
     FEEMAILPICTURE_STAFF_1,
     FEEMAILPICTURE_MINORS_STAFF_1,
@@ -47,7 +58,16 @@ enum eFEEmailPicture {
     FEEMAILPICTURE_MINORS_STAFF_2,
     FEEMAILPICTURE_STAFF_3,
     FEEMAILPICTURE_MINORS_STAFF_3,
-    FEEMAILPICTURE_STAFF_4 = 16
+    FEEMAILPICTURE_UNK15,
+    FEEMAILPICTURE_STAFF_4
+};
+
+// The folders of the email screen.
+enum eFEEmailFolder {
+    FEEMAILFOLDER_NEW,     // what has not been read
+    FEEMAILFOLDER_PLAYERS, // trades, and what the players say
+    FEEMAILFOLDER_TEAM,    // what the club's own people write
+    FEEMAILFOLDER_LEAGUE   // the league's news
 };
 
 // Paints a soft band of a colour into a palette of 256 colours.
@@ -88,8 +108,6 @@ int GetPitchType(int pitch, unsigned int player);
 float GetPitchRating(int pitch, unsigned int player);
 int GetPitchByRank(int rank, unsigned int player);
 
-// Shows in the group's meter how the fans of the user's club feel.
-void ShowFanHappiness(cFEGroup* group); // 0x800E5380
 char* DropLeadingZero(char* text);
 unsigned short* FormatMoney(unsigned short* text, float amount, int showCents, int digits);
 unsigned short* FormatMoney(unsigned short* text, int amount, int showCents, int digits);
@@ -163,5 +181,41 @@ void ShowHappiness(cFEGroup* group, unsigned int player);
 int GetHappinessLevel(unsigned int player);
 unsigned int GetStaffMember(unsigned int organization, int role, int level);
 int GetEmailPictureTable(eFEEmailPicture picture);
+
+bool IsEmailInFolder(int folder, const DatabaseCompactRow* email);
+int CountEmails(int folder);
+int GetEmailIcon(int picture);
+
+void ClearSeasonChoices();
+void StartNewSeason();
+void StartSeasonDrafts();
+void ShowRosterRequirements(unsigned int organization, cFEGroup* panel);
+int AreRosterMovesAllowed();
+void ShowMoney(cFEGroup* group, unsigned int organization);
+void FormatTrade(unsigned short* text, const DatabaseLinkRow* trade);
+
+int GetAverageAttendance(int games);
+void ShowFanHappiness(cFEGroup* group);
+void ShowHomeGame(cFEGroup* group, int game, unsigned int team);
+float GetClubValue();
+
+int CountMiniGames(int miniGame);
+int GetMiniGamePoints(int player, int miniGame, int hand);
+int GetMiniGame(int stamp);
+
+int GetContractYearsTextId(unsigned int player);
+const char* GetLineupPositionName(int position);
+const char* GetPositionName(int position);
+int GetInjuryTextId(int injury);
+int GetHandTextId(int hand);
+
+void UnlockEverythingAndUniform();
+void UnlockEverything();
+void UnlockUniform(int profile, int team);
+int IsUniformUnlocked(int profile, int team);
+void UnlockSpecialUniform(int profile);
+
+void LowerText(char* text);
+void SetDifficultyOptions(cGameSettings* settings);
 
 #endif

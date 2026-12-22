@@ -92,6 +92,9 @@ enum eSeasonStop {
     SEASON_STOP_OWNER_NEWS
 };
 
+// What the user's players do in spring training, as the list of results has it.
+enum { MINIGAME_BATTING = 7, MINIGAME_PITCHING = 8, MINIGAME_NONE = 13 };
+
 // The part of an organization's year that has been played, when a club's fans judge a game.
 enum eSeasonPart {
     SEASON_PART_EARLY,

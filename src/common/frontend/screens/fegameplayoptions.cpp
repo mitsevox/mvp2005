@@ -2,9 +2,9 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
 
 // Sets the options that go with the easier of the two sides' difficulties.
-extern "C" void fn_800E63A4(cGameSettings* settings);
 
 // The rows from top to bottom.
 static eFEOption sGameplayOptions[] = {
@@ -30,11 +30,11 @@ void cFEGameplayOptions::OnEnter() {
             cGameSettings* saved = lbl_8061930C->GetSavedGameOptions();
             saved->mDifficulty[1] = settings->mDifficulty[1];
             saved->mDifficulty[0] = settings->mDifficulty[0];
-            fn_800E63A4(saved);
+            SetDifficultyOptions(saved);
         }
     } else if (!AreOptionsKept()
                && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_UPDATE_BACKEND) {
-        fn_800E63A4(settings);
+        SetDifficultyOptions(settings);
     }
     cFEUnkSmartOptions::OnEnter();
     SetTitle(13200);

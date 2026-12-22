@@ -340,7 +340,7 @@ void cFEFTeamGoals::OnNavBar(int command, int pad) {
 // The time of the waiting box is over: it may close, and the season of the franchise ends.
 void cFEFTeamGoals::OnWaitOver(cFEMenuScreen* screen) {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Unk2A8(0);
+    popup->SetCloseSound(0);
     popup->EndWait();
     cSeason::Get()->End(1);
 }

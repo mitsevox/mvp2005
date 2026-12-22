@@ -8,10 +8,10 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "gc/exception/gameloop.h"
 
 // The short name of a position on the field.
-extern "C" const char* fn_800E5F38(int position);
 
 // The base does the work.
 cFEIngameHrd::cFEIngameHrd(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -55,7 +55,7 @@ void cFEIngameHrd::ShowMatchup(cTPScene* scene, cFEGroup* group) {
     cFEGroup* player = group->Get("PLAYER", true)->AsGroup();
     ShowPlayerName(batter, player, "NAME", false);
     int position = batter->Get(PLAYERATTRIB_PRIMARY_POSITION);
-    player->Get("POSITION", true)->AsText()->SetText(fn_800E5F38(position));
+    player->Get("POSITION", true)->AsText()->SetText(GetPositionName(position));
     ShowJerseyNumber(batter, player, "NUMBER");
     cFEGroup* stats = group->Get("STATS2", true)->AsGroup();
     stats->Get("LABEL1", true)->AsText()->SetTextId(6507);
@@ -70,7 +70,7 @@ void cFEIngameHrd::ShowBatter(cTPScene* scene, cFEGroup* group) {
     cFEGroup* player = group->Get("PLAYER", true)->AsGroup();
     ShowPlayerName(batter, player, "NAME", true);
     int position = batter->Get(PLAYERATTRIB_PRIMARY_POSITION);
-    player->Get("POSITION", true)->AsText()->SetText(fn_800E5F38(position));
+    player->Get("POSITION", true)->AsText()->SetText(GetPositionName(position));
     ShowJerseyNumber(batter, player, "NUMBER");
 }
 
