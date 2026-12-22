@@ -364,7 +364,7 @@ int PlayState::GetUnreachableHitMask()
     cFielderAI* fielderAI = manager->mFielderAI;
     cBatterAI* batterAI = manager->mUnk3A4;
     cPlayer* fielder = fielderAI->GetSelectedFielder();
-    int hit = batterAI->mUnkE0.mUnk28;
+    int hit = batterAI->mOutcome.mLastSafeBase;
     if (fielder != 0) {
         canReach = fielderAI->CanReachFieldingPlay(fielder);
     }

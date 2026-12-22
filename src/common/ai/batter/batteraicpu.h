@@ -21,9 +21,9 @@ struct cBatterSwingPlan {
     int mTimed;     // 0x08 1 when the swing is on time
     float mLeftRight; // 0x0C where the swing is aimed, from -1 to 1 each way
     float mUpDown;  // 0x10
-    int mUnk14;     // 0x14
-    int mUnk18;     // 0x18
-    int mUnk1C;     // 0x1C
+    int mChecksSwing; // 0x14 1 to hold the swing up
+    int mCheckFrames; // 0x18 how many frames into the swing to do it
+    int mChecksPastPlane; // 0x1C 1 to hold it up too late, with the bat across the plate
     int mChargesMound;     // 0x20 1 to go for the pitcher who hit him
     float mChargeMoundTime; // 0x24 when, in seconds of the scene's time
 
@@ -36,9 +36,9 @@ struct cBatterSwingPlan {
         mTimed = 0;
         mLeftRight = 0.0f;
         mUpDown = 0.0f;
-        mUnk14 = 0;
-        mUnk18 = 0;
-        mUnk1C = 0;
+        mChecksSwing = 0;
+        mCheckFrames = 0;
+        mChecksPastPlane = 0;
         mChargesMound = 0;
         mChargeMoundTime = 0.0f;
     }
@@ -68,41 +68,41 @@ struct cBatterPitchSample {
 class cBatterAICPU {
 public:
     cBatterPitchSample mPitchHistory[5]; // 0x00 oldest pitch first
-    int mUnk28;         // 0x28 count of retained pitches
+    int mPitchCount;    // 0x28 how many pitches mPitchHistory holds
     cBatterAI* mBatterAI; // 0x2C the batter AI that holds this one
     cTPScene* mScene;   // 0x30
-    cAIManager* mUnk34; // 0x34 the scene's mUnk700
-    int mUnk38;         // 0x38 Unk801D5C1C and Unk801D5C7C clear it
-    int mUnk3C;         // 0x3C Unk801D5CF0 clears it
-    int mUnk40;         // 0x40 Unk801D5CF0 clears it
+    cAIManager* mAIManager; // 0x34
+    int mPlanned;       // 0x38 1 once mPlan is made for this pitch
+    int mStep;          // 0x3C 1 to move in the box before the next pitch
+    int mStepCloser;    // 0x40 which way: 1 toward the plate, 0 away from it
     cBatterSwingPlan mPlan; // 0x44 the swing at the pitch in flight
     cExpectedPitchSpeed mExpectedSpeed; // 0x6C
 
     cBatterAICPU();
-    void Unk801D03FC(cBatterAI* batterAI, cTPScene* scene);
-    void Unk801D043C();
+    void Init(cBatterAI* batterAI, cTPScene* scene);
+    void OnNewBatter();
     int GetOtherSceneDifficulty();
     int GetPitchingSideDifficulty();
     int HasObviousRepeatPitch();
     float GetZoneScore(const COORD2& point);
     float GetPitchWeakness();
     void OnPitchReleased(const COORD3& position);
-    int Unk801D0C30();
+    int DecideShowdownSwing();
     void DrawSwingForWidePitch();
     bool HasEmptyBasesStrategyFlag();
     int SelectSwingAction(int* action, int* strategySwing, int* timingFlag);
-    int Unk801D5914(int a, int flag);
+    int ShouldCheckSwing(int startFrame, int brokePlane);
     int IsTimeToChargeMound();
     bool CanUseSwingDecision();
-    void Unk801D5A50(float* a, float* b);
-    void Unk801D5C1C();
-    void Unk801D5C5C();
-    void Unk801D5C7C();
-    void Unk801D5CDC(int* a, int* b);
-    void Unk801D5CF0();
-    void Unk801D5F2C();
-    void Unk801D63A8();
-    void Unk801D67CC();
+    void GetAim(float* leftRight, float* upDown);
+    void OnPitchCountdownStarted();
+    void OnBatterSetUp();
+    void OnEndOfPlay();
+    void GetStep(int* step, int* closer);
+    void ClearStep();
+    void OnPitchBounce();
+    void PlanPerfectSwing();
+    void CancelSwing();
     void SetSwingTimingWithStrongAdjustment(int positive);
     void SetSwingTimingWithReducedAdjustment(int positive);
     void SetSwingTimingWithRandomAdjustment();
@@ -110,9 +110,9 @@ public:
     void SetSwingTimingWithRandomFactors();
     float RecordPitchAndGetMixAdjustment(int pitchType, float targetDisplacement);
     void DrawSignedSwingFactors();
-    void Unk801D34E4();
+    void AimBuntForHit();
     void Update();
-    void Unk801D5CBC();
+    void StartWindup();
     void GuessPitchSide();
     void ResetExpectedPitchSpeed();
     void DecideToChargeMound(int hitByPitch, int intentional);
@@ -135,7 +135,7 @@ public:
     void TimeSwingAtRepeatPitch();
     void TimeSwingAtMissedPitch();
     void ChooseSwingTiming();
-    float Unk801D18B4();
+    float GetTimingBonus();
     float GetZoneSwingChance(const COORD2& point);
     float GetChaseChance(const COORD2& point);
     float GetCountChaseChance(const COORD2& point);
@@ -146,19 +146,10 @@ public:
     void CheckPitchFlightTime();
     void PlanSwing();
     void ScorePitchForTiming(float* primary, float* secondary);
-    void CheckUnkTiming(float primary, float secondary);
+    void TimeSwingOrTakePitch(float primary, float secondary);
     void ChooseSwingTimingAdjustment(float primary, float secondary);
-    void SelectUnkTiming();
+    void TimeSwingByPitchScore();
 };
-
-// Changes the outcome of the two-input CPU timing check.
-extern float lbl_8061CBE0;
-extern float lbl_8061CBDC;
-extern float lbl_8061CBE4;
-extern float lbl_8061CBE8;
-extern float lbl_8061CBEC;
-extern float lbl_8061CBF0;
-extern float lbl_8061CBF4;
 
 // One named weight in cBatterTunable. A weight with no name is unused.
 struct cBatterWeight {

@@ -187,7 +187,7 @@ cPlayerAction* CreateTeleportAction(cTPScene* scene, cPlayer* runner, cRunnerCom
     if (runner->mSlot == 9 && command->mBase == -1) {
         COORD3 position;
         COORD3 direction;
-        scene->mUnk700->mUnk3A4->Unk801C33B0(&position, &direction);
+        scene->mUnk700->mUnk3A4->GetBoxPlaceAndFacing(&position, &direction);
         float heading = GetHeading(direction);
         fn_80299B98(runner, position, &heading);
         cActionGoalUnk2* stand = action->StartStand();
@@ -391,7 +391,7 @@ cPlayerAction* CreateFoulBallAction(cTPScene* scene, cPlayer* runner, cRunnerCom
     if (runner->mSlot == 9) {
         COORD3 destination;
         COORD3 direction;
-        scene->mUnk700->mUnk3A4->Unk801C33B0(&destination, &direction);
+        scene->mUnk700->mUnk3A4->GetBoxPlaceAndFacing(&destination, &direction);
         goal->SetDestination(destination);
         goal->mUnk38 = 1;
         action = action->mNext;
@@ -454,7 +454,7 @@ cPlayerAction* CreateRetreatAction(cTPScene* scene, cPlayer* runner, cRunnerComm
     if (i == -1) {
         COORD3 position;
         COORD3 direction;
-        scene->mUnk700->mUnk3A4->Unk801C33B0(&position, &direction);
+        scene->mUnk700->mUnk3A4->GetBoxPlaceAndFacing(&position, &direction);
         goal->SetDestination(position);
         action = action->mNext;
         cActionGoalUnk2* stand = action->StartStand();
@@ -817,7 +817,7 @@ bool cBaseSnapshot::ShouldKeepUnblockedAdvance(cPlayer* runner) {
     cPlayerPart58C& movement = *runner;
     int nextBase = movement.GetNextBase(true);
     bool baseIsFree = mOwner->FindRunnerForBase(runner->mSlot, nextBase) == 0;
-    int batterMode = mOwner->mManager->mUnk3A4->mUnk28C.Unk801D0314();
+    int batterMode = mOwner->mManager->mUnk3A4->mOffer.GetStyle();
     bool keep = false;
     if (batterMode == 2 && baseIsFree) {
         cBallActor* ball = mOwner->mScene->mBall;
@@ -1726,7 +1726,7 @@ bool cRunnerAIPrivate::StartRequestedAdvance(cPlayer* runner, cRunnerCommand* co
 #line 2066
         command->SetState(RUNASSIGNMENT_ADVANCE, __FILE__, __LINE__);
         command->mUnk08 = 1;
-        if (runner->mSlot == 9 && mManager->mUnk3A4->mUnk28C.Unk801D0368())
+        if (runner->mSlot == 9 && mManager->mUnk3A4->mOffer.IsCheckedSwing())
             command->mUnk08 = 2;
         return true;
     }
@@ -2028,7 +2028,7 @@ void cRunnerAIPrivate::ChooseMove(cRunnerCommand* command, float margin) {
                 float batter = mLeadTuning.GetValue(0, 9, (unsigned int)mScene->GetCurrentBatter(), 0);
                 float late = time - second;
                 const float close = 0.2f;
-                if (mManager->mUnk3A4->mUnk28C.Unk801D0314() == 2 || late < close ||
+                if (mManager->mUnk3A4->mOffer.GetStyle() == 2 || late < close ||
                     mScene->GetCurrentBatter()->cPlayerPart58C::mSafeTime != 0.0f ||
                     batter < first - 0.5f || mOuts == 2)
                     move = 11;
@@ -2266,7 +2266,7 @@ void cRunnerAIPrivate::ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* com
     if (!options.ApplyUserMove())
         options.ChooseBestOption(command, &mRunAttrib);
 
-    if (mManager->mUnk3A4->mUnk28C.Unk801D02E0() && runner->IsStaying()) {
+    if (mManager->mUnk3A4->mOffer.IsBunt() && runner->IsStaying()) {
         cBallActor* ball = mScene->mBall;
         if (command->mUnk1C > 0.35f && ball->mUnk38C == 1)
 #line 3023
@@ -2464,8 +2464,8 @@ void cRunnerAIPrivate::UpdateBatterBases() {
             break;
         lastTry = base;
     } while (++base <= 2);
-    mManager->mUnk3A4->mUnkE0.mUnk24 = lastTry;
-    mManager->mUnk3A4->mUnkE0.mUnk28 = lastSafe;
+    mManager->mUnk3A4->mOutcome.mLastTryBase = lastTry;
+    mManager->mUnk3A4->mOutcome.mLastSafeBase = lastSafe;
 }
 
 // Keeps two runners between the same bases from running into each other. One who comes at or past the
