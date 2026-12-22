@@ -2,19 +2,8 @@
 // fog is off for a view whose camera shows none, and while shadows and the shared client's quads are
 // drawn. Built inside unk_80303AC4.cpp; the file name is ours.
 #include "eagl/rendercontext.h"
+#include "unk/fog.h"
 #include "unk/native_render_api.h"
-
-// The part of the record that is about the fog. Its members' names are EA's; mUnk18 is ours
-// (evidence.tsv).
-struct cFogSettings {
-    int mRed;       // 0x00 0 to 255
-    int mGreen;     // 0x04
-    int mBlue;      // 0x08
-    float mNear;    // 0x0C where it starts, from 0 to 1
-    float mFar;     // 0x10 where it hides everything
-    float mDensity; // 0x14 only copied
-    int mUnk18;     // 0x18 only copied
-};
 
 // The fog that was set last, and whether it is on.
 extern cFogSettings lbl_80691480;

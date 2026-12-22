@@ -97,13 +97,12 @@ public:
         TARList(const ModelShape& shape) : ModelShape(shape) {}
     };
 
-    // One of the model's render variables, such as a light or a colour. In progress: the word
-    // at 0x08 is unknown.
+    // One of the model's render variables, such as a light or a colour.
     struct Variable {
         const char* mName;
         short mSize; // Of one value, in bytes.
         unsigned short mFlags;
-        char mPad08[4]; // The unknown word before the value.
+        int mCount; // How many values there are.
         void* mValue;
 
         bool IsModifiable() const;
@@ -115,6 +114,11 @@ public:
             }
             value = 0;
             return false;
+        }
+        // Copies as many values as the variable has, so there must be that many.
+        template <class T> void SetValues(const T* values) const {
+            for (int i = 0; i < mCount; ++i)
+                ((T*)mValue)[i] = values[i];
         }
     };
 
