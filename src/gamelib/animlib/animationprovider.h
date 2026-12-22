@@ -4,7 +4,7 @@
 
 namespace EAGLAnim { class FnAnim; }
 
-// What the animation library asks the game for: animations by name, and the skeleton's numbers.
+// Supplies animations by name, and the numbers of the skeleton's bones.
 class cAnimationProvider {
 public:
     virtual float QueryAnimationDuration(unsigned int hash) = 0;

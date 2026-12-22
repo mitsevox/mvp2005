@@ -1105,7 +1105,7 @@ int cPlayerNode618::ListPlaybacks(char** lines, int capacity)
     int i;
     for (i = 0; i < mSavedPlaybacks.mCount && i < capacity; ++i) {
         bool flip = mSavedPlaybacks.mEntries[i].mInfo->IsMirrored() || mContext->Unk80256EBC();
-        sprintf(lines[i], "%d%%%s - %x(%#5.1f) r:%.1f",
+        sprintf(lines[i], "%d%%%%%s - %x(%#5.1f) r:%.1f",
                 (int)(mSavedPlaybacks.mEntries[i].mWeight * 100.0f), flip ? "(flip)" : "",
                 mSavedPlaybacks.mEntries[i].mAnimName,
                 mSavedPlaybacks.mEntries[i].mFraction * 100.0f,
@@ -2589,7 +2589,7 @@ void cSubContainer::CopyTo(cSubContainer* destination)
     *destination = *this;
 }
 
-// Keeps the chooser it has found.
+// The container keeps nothing of the name it was found by.
 void cSubContainer::Slot8()
 {
 }

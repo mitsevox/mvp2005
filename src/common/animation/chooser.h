@@ -1,7 +1,7 @@
 // chooser.h: cChooser, the base of the tuning records that pick an animation for a player
 // (cRandom, cLinearChooser, cPitchChooser and the other "cXxxChooser" records), and the classes
-// a choice reads. The base's own code is outside the animation object (0x80382D70..0x8038B8AC,
-// unsplit); its file is not known, and every name here is ours (evidence.tsv).
+// a choice reads. The base's own code is in the animation library
+// (gamelib/animlib/Unk8037B3AC.cpp), and every name here is ours (evidence.tsv).
 #ifndef CHOOSER_H
 #define CHOOSER_H
 
@@ -327,7 +327,7 @@ public:
     int mAnimationCode;         // 0x830 code used when there is no chooser target
     cState* mState;             // 0x834 the state being played
     unsigned int mKindId;       // 0x838 its name hash, compared with batter kind IDs
-    unsigned int mUnk83C;       // 0x83C the animation last played over the current one
+    unsigned int mUnk83C;       // 0x83C the state asked for last
     unsigned int mLockedState;  // 0x840 the only state that may be asked for, or 0
     cAnimationConnection* mStateConnection; // 0x844 from the state to the next one
     cAnimationConnection* mConnection;      // 0x848 the same for its animation
