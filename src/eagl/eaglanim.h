@@ -2,6 +2,7 @@
 #define EAGL_EAGLANIM_H
 
 #include "eagl/base.h"
+#include "eagl/skeleton.h"
 #include "realcore/realmath.h"
 
 namespace EAGL {
@@ -17,7 +18,6 @@ class AttributeBlock;
 class EventHandler;
 class PhaseChannel;
 class PosePaletteBank;
-class Skeleton;
 class State;
 
 // Recycled storage uses its first word for the next free block.
@@ -115,14 +115,6 @@ public:
 
 private:
     unsigned int mBits[8];
-};
-
-// Mixes two poses, twelve numbers for each bone.
-class FnPoseBlender {
-public:
-    // Bones that are not in the mask are left alone.
-    static void Blend(int boneCount, float weight, const float* from, const float* to,
-                      float* output, const BoneMask* mask);
 };
 
 // Sorted animation-name directory. In progress: layout follows the target lookup and load callback.
@@ -275,6 +267,9 @@ class FnAnim : public FnAnimUnkBase {
     friend class MemoryPoolManager;
 
 public:
+    // Starts a player in memory that is already there, as EAGL's TAR class does.
+    static void* operator new(unsigned int, void* place) { return place; }
+    FnAnim() : mUnk04(0) {}
     virtual ~FnAnim();
     virtual int GetDimension() const;
     virtual void UseFPS(bool enabled);
@@ -307,6 +302,9 @@ protected:
     unsigned int mUnk04; // Cleared by the mapped player constructor.
     AnimTypeId::Type mKind;
 };
+
+inline FnAnim::~FnAnim() {
+}
 
 // Playback with a bound map. In progress: the retail table adds the map accessors.
 class FnAnimWithMap : public FnAnim {
@@ -356,6 +354,7 @@ public:
 // Only the shared player prefix is declared here.
 class FnRawStateChan : public FnAnimWithMap {
 public:
+    FnRawStateChan() : mCurrentKey(0) { mKind = AnimTypeId::RawState; }
     virtual ~FnRawStateChan();
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
@@ -372,19 +371,242 @@ private:
     int mCurrentKey;
 };
 
-// The raw pose track stores the sample count alongside the sample data. In progress.
+// Something that happens at a set time of an animation.
+struct RawEvent {
+    int mId; // Picks the handler.
+    float mTime;
+    float mUnk08; // The last two are for the handler. A sound event leaves them 0.
+    float mUnk0C;
+};
+
+// Does what an event asks for. In progress: the first member isn't known.
+class EventHandler {
+public:
+    int mUnk00;
+    virtual void HandleEvent(float time, const RawEvent* event, void* data);
+};
+
+// A track of events, in the order of their times.
+class RawEventChannel : public AnimMemoryMap {
+public:
+    void HandleEvents(float time, EventHandler** handlers, void* data, const RawEvent& event) {
+        EventHandler* handler = handlers[event.mId];
+        if (handler) {
+            handler->HandleEvent(time, &event, data);
+        }
+    }
+    void Eval(float previousTime, float time, int& index, float& lastTime, EventHandler** handlers,
+              void* data);
+
+    int mNumEvents;
+    RawEvent mEvents[1];
+};
+
+// Hands the events that the playback passes to their handlers.
+class FnRawEventChannel : public FnAnimWithMap {
+public:
+    FnRawEventChannel() : mIndex(0), mLastTime(0.0f) { mKind = AnimTypeId::RawEvent; }
+    virtual ~FnRawEventChannel() {}
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map) {
+        mMap = map;
+        mIndex = 0;
+        mLastTime = 0.0f;
+    }
+    virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data) {
+        ((RawEventChannel*)mMap)->Eval(previousTime, time, mIndex, mLastTime, handlers, data);
+        return true;
+    }
+    // The values are the event handlers here.
+    virtual void Eval(float previousTime, float time, float* values) {
+        EvalEvent(previousTime, time, (EventHandler**)values, 0);
+    }
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    int mIndex; // The next event.
+    float mLastTime;
+};
+
+// A sound event of an animation.
+struct CsisEvent {
+    unsigned short mSound; // Which of the track's sounds.
+    unsigned short mOffset; // Which entry of mOffsets says where its packed values are.
+    float mTime;
+};
+
+// The sounds of a track of sound events, with the range of each value a sound takes.
+struct CsisSounds {
+    struct Sound {
+        int mEventId;
+        unsigned short mNumValues;
+        unsigned short mUnk06; // Handed to the handler.
+        int mFirstValue; // Its place in the two lists.
+    };
+
+    int GetLowest(int sound, unsigned short value) const {
+        return mLowest[mSounds[sound].mFirstValue + value];
+    }
+    int GetBitCount(int sound, unsigned short value) const {
+        return mBitCounts[mSounds[sound].mFirstValue + value];
+    }
+
+    int mUnk00;
+    int* mLowest; // The lowest value.
+    unsigned char* mBitCounts; // How many bits the packed difference from the lowest takes.
+    Sound mSounds[1];
+};
+
+// What the handler of a sound event gets as its data.
+struct CsisEventData {
+    void* mData;
+    unsigned short mUnk04; // CsisSounds::Sound's mUnk06.
+    int mNumValues;
+    int* mValues;
+};
+
+// A track of sound events. The values of each are packed bit by bit.
+class CsisEventChannel : public AnimMemoryMap {
+public:
+    void HandleEvents(float time, EventHandler** handlers, void* data, CsisEvent& event);
+    void Eval(float previousTime, float time, int& index, float& lastTime, EventHandler** handlers,
+              void* data);
+
+    int mNumEvents;
+    CsisSounds* mSounds;
+    unsigned short* mOffsets;
+    unsigned char* mBits;
+    CsisEvent mEvents[1];
+};
+
+// Plays the sound events that the playback passes.
+class FnCsisEventChannel : public FnAnimWithMap {
+public:
+    FnCsisEventChannel() : mIndex(0), mLastTime(0.0f) { mKind = AnimTypeId::CsisEvent; }
+    virtual ~FnCsisEventChannel() {}
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map) {
+        mMap = map;
+        mIndex = 0;
+        mLastTime = 0.0f;
+    }
+    virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data) {
+        ((CsisEventChannel*)mMap)->Eval(previousTime, time, mIndex, mLastTime, handlers, data);
+        return true;
+    }
+    // The values are the event handlers here.
+    virtual void Eval(float previousTime, float time, float* values) {
+        EvalEvent(previousTime, time, (EventHandler**)values, 0);
+    }
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    int mIndex; // The next event.
+    float mLastTime;
+};
+
+// A track of plain numbers, one for each channel in every frame.
+class RawLinearChannel : public AnimMemoryMap {
+public:
+    // The samples follow the channel list, from the next 4-byte boundary on.
+    const float* GetFrames() const {
+        const unsigned short* channels = mChannels;
+        return (const float*)&channels[(mNumChannels + 1) / 2 * 2];
+    }
+
+    // The values at a time, between two of the frames when it falls there and that is asked for.
+    void Eval(float time, float* values, bool interpolate) const {
+        int frame = (int)time;
+        if (frame < 0) {
+            const unsigned short* channels = mChannels;
+            const float* samples = GetFrames();
+            for (int i = 0; i < mNumChannels; i++) {
+                values[channels[i]] = samples[i];
+            }
+        } else if (frame >= mNumFrames - 1) {
+            const unsigned short* channels = mChannels;
+            const float* samples = GetFrames() + (mNumFrames - 1) * mNumChannels;
+            for (int i = 0; i < mNumChannels; i++) {
+                values[channels[i]] = samples[i];
+            }
+        } else {
+            const unsigned short* channels;
+            float weight = time - frame;
+            if (weight != 0.0f && interpolate) {
+                channels = mChannels;
+                int nextFrame = frame + 1;
+                const float* samples = GetFrames() + frame * mNumChannels;
+                const float* nextSamples = GetFrames() + nextFrame * mNumChannels;
+                for (int i = 0; i < mNumChannels; i++) {
+                    values[channels[i]] = weight * (nextSamples[i] - samples[i]) + samples[i];
+                }
+            } else {
+                channels = mChannels;
+                const float* samples = GetFrames() + frame * mNumChannels;
+                for (int i = 0; i < mNumChannels; i++) {
+                    values[channels[i]] = samples[i];
+                }
+            }
+        }
+    }
+
+    unsigned short mNumChannels;
+    unsigned short mNumFrames;
+    unsigned short mChannels[1]; // Where each channel goes in the values.
+};
+
+// Plays a track of plain numbers.
+class FnRawLinearChannel : public FnAnimWithMap {
+public:
+    FnRawLinearChannel() : mInterpolate(true) { mKind = AnimTypeId::RawLinear; }
+    virtual ~FnRawLinearChannel() {}
+    virtual void Eval(float previousTime, float time, float* values) {
+        ((const RawLinearChannel*)mMap)->Eval(time, values, mInterpolate);
+    }
+    virtual bool GetLength(float& length) const {
+        int frames = ((const RawLinearChannel*)mMap)->mNumFrames;
+        length = frames;
+        return true;
+    }
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    bool mInterpolate;
+};
+
+// A track of whole poses. A list says what each bone stores: the number of values, then the kind of
+// each value. Loading the track puts the function that reads the value in place of its kind. The
+// list is there twice, for reading one frame and for blending two. The frames follow.
 class RawPoseChannel : public AnimMemoryMap {
 public:
+    typedef void (*ReadFunction)(float*& data, float* bone);
+    typedef void (*BlendFunction)(float weight, float*& data, float*& nextData, float* bone);
+
+    union Layout {
+        int mCount;
+        int mKind; // 0: a rotation, 1: a rotation as three angles, 2: a translation.
+        ReadFunction mRead;
+        BlendFunction mBlend;
+    };
+
     static void InitAnimMemoryMap(AnimMemoryMap* map);
     void Eval(float time, float* pose, bool interpolate, const BoneMask* mask);
+    void EvalFrame(int frame, float* pose, const BoneMask* mask);
 
-    char mPad04[8]; // Track metadata before the sample count.
+    int mNumLayoutWords; // In one of the two lists.
+    int mFrameSize; // In numbers.
     int mNumFrames;
+    Layout mLayout[1];
 };
 
 // A raw pose can be evaluated over an interval or directly as a masked SQT pose.
 class FnRawPoseChannel : public FnAnimWithMap {
 public:
+    FnRawPoseChannel() : mInterpolate(true) { mKind = AnimTypeId::RawPose; }
     virtual ~FnRawPoseChannel();
     static void operator delete(void* pointer, unsigned int size);
     virtual void Eval(float previousTime, float time, float* values);
@@ -395,21 +617,37 @@ private:
     bool mInterpolate;
 };
 
-// The stride track of a run: when the first step starts and how long the steps take. In progress:
-// the packed angles that follow the step lengths aren't declared.
+// The stride track of a run: when the first step starts, how long the steps take, and the points of
+// the stride as angles, one for every 1, 2, 4 or 8 frames.
 class PhaseChannel : public AnimMemoryMap {
 public:
+    // The angles follow the step lengths.
+    const unsigned char* GetAngles() const {
+        int numSteps = mNumSteps > 1 ? mNumSteps : 2;
+        return &mStepLengths[numSteps];
+    }
+    // A byte covers the whole circle.
+    float GetAngle(int key) const {
+        return GetAngles()[key] / 255.0f * 360.0f - 180.0f;
+    }
+
     unsigned short mNumFrames;
     unsigned short mStartFrame;
-    unsigned char mFlags; // Bit 0: the steps count from mStartFrame, else from the second step.
+    // Bit 0: the steps count from mStartFrame, else from the second step. Bit 1: a cycle. Bits 3 to
+    // 6: 1, 2, 4 or 8 frames for each angle.
+    unsigned char mFlags;
     unsigned char mNumSteps;
     unsigned char mStepLengths[2]; // In frames. There is room for two even when mNumSteps is 1.
 };
 
-// Phase playback caches the key count and the number of phase lanes. In progress.
+// Plays the stride track of a run. In progress: mUnk10 isn't known.
 class FnPhaseChan : public FnAnimWithMap {
 public:
-    virtual ~FnPhaseChan();
+    FnPhaseChan() : mUnk10(0), mFramesPerAngle(1) { mKind = AnimTypeId::Phase; }
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+    virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
     virtual PhaseChannel* GetPhaseChan();
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
@@ -418,16 +656,38 @@ private:
     unsigned short mUnk10; // Cleared when the player binds a map.
     unsigned short mStartFrame;
     bool mFlag14; // Inverse of the map's low flag bit.
-    unsigned char mNumLanes;
+    unsigned char mFramesPerAngle;
 };
 
-// A track of poses taken from a palette. In progress: the keys aren't declared.
+// Whole poses that tracks refer to by number.
+struct PosePalette {
+    const float* mPoses; // Each pose has its rotations, then its positions, 4 floats each.
+    const unsigned short* mOffsets; // Where each of them goes in a player's pose.
+    unsigned char mUnk08;
+    unsigned char mNumRotations;
+    unsigned char mNumPositions;
+};
+
+// The palettes of one animation bank.
+class PosePaletteBank {
+public:
+    int mUnk00;
+    int mUnk04;
+    const PosePalette* mPalettes[1];
+};
+
+// A track of poses taken from a palette.
 class PoseAnim : public AnimMemoryMap {
 public:
     static void InitAnimMemoryMap(AnimMemoryMap* map);
+
+    unsigned short mNumFrames;
+    unsigned char mPalette;
+    const unsigned char* mPoses; // The palette's pose for each key.
+    const unsigned short* mFrameNumbers;
 };
 
-// Map binding and sample width are recovered. In progress.
+// Plays a track of poses taken from a palette.
 class FnPoseAnim : public FnAnimWithMap {
 public:
     FnPoseAnim();
@@ -446,6 +706,9 @@ private:
 // Evaluation of the compound map's child tracks. In progress.
 class FnCompoundChannel : public FnAnimWithMap {
 public:
+    FnCompoundChannel() : mChildren(0), mUseFPS(false), mFramesPerSecond(0) {
+        mKind = AnimTypeId::Compound;
+    }
     virtual ~FnCompoundChannel();
     virtual void UseFPS(bool enabled);
     virtual bool EvalAtTime(float time, float* values);
@@ -475,7 +738,8 @@ private:
     unsigned char mFramesPerSecond;
 };
 
-// Stateless quaternion sample data. In progress: only frame timing and attributes are declared.
+// Whole rotations for every stored frame, as four halfwords each, with the track of the positions
+// that go with them. Without frame numbers every frame is stored.
 class StatelessQ : public AnimMemoryMap {
 public:
     static void InitAnimMemoryMap(AnimMemoryMap* map);
@@ -486,11 +750,21 @@ public:
     FnStatelessF3* mPositionTrack;
     unsigned short mNumFrames;
     unsigned char mNumBones;
+    unsigned char mNumConstBones; // Their indices and rotations follow those of the others.
+    unsigned short mRotations[1];
 };
 
-// Stateless three-component sample data. In progress: only frame timing and attributes are declared.
+// Three-part values, such as positions, for every stored frame. In progress: Range's other floats
+// and mUnk14 aren't known.
 class StatelessF3 : public AnimMemoryMap {
 public:
+    // How the samples of a three-component value are packed.
+    struct Range {
+        float mUnk00[4];
+        float mScale[3];
+        float mUnk1C;
+    };
+
     static void InitAnimMemoryMap(AnimMemoryMap* map);
 
     const AttributeBlock* mAttributes;
@@ -498,10 +772,12 @@ public:
     const unsigned short* mComponentOffsets;
     unsigned short mNumFrames;
     unsigned char mNumComponents;
+    unsigned char mNumConstComponents; // Their offsets and values follow those of the others.
+    int mUnk14;
+    Range mRanges[1];
 };
 
-// Frame timing and attributes from a stateless quaternion map. In progress.
-// Only the shared player prefix is declared here.
+// Plays a track of whole rotations and the track of positions that goes with it.
 class FnStatelessQ : public FnAnimWithMap {
 public:
     FnStatelessQ();
@@ -522,14 +798,16 @@ public:
     }
 
 private:
+    bool EvalSQTMask(float time, float* pose, const BoneMask* mask, bool interpolate, int key,
+                     float weight);
+
     unsigned short mKeyIndex;
     unsigned char mUseFPS;
     unsigned char mFramesPerSecond;
-    char mPad14[4]; // Remaining stateless playback controls.
+    const BoneMask* mCachedMask;
 };
 
-// Frame timing and attributes from a stateless three-component map. In progress.
-// Only the shared player prefix is declared here.
+// Plays a track of whole positions.
 class FnStatelessF3 : public FnAnimWithMap {
 public:
     FnStatelessF3();
@@ -543,6 +821,8 @@ public:
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual const AttributeBlock* GetAttributeBlock();
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+    bool EvalSQTfast(float time, float* pose, const BoneMask* mask, bool interpolate, int key,
+                     float weight);
 
     // Releases player storage through the same allocator as the channel pool.
     static void operator delete(void* pointer, unsigned int size) {
@@ -550,20 +830,98 @@ public:
     }
 
 private:
+    bool EvalSQTMask(float time, float* pose, const BoneMask* mask, bool interpolate, int key,
+                     float weight);
+
     unsigned short mKeyIndex;
     unsigned char mUseFPS;
     unsigned char mFramesPerSecond;
-    char mPad14[4]; // Remaining stateless playback controls.
+    const BoneMask* mCachedMask;
 };
 
-// Fast quaternion map prefix. In progress: playback uses its packed bone list.
+// The smallest step of one bone's rotation in each of the four parts, and how far the steps spread.
+struct DeltaQFastScale {
+    COORD4 mMin;
+    COORD4 mSpan;
+};
+
+// The same as the map stores it: whole numbers for -1 to 1 and for 0 to 2.
+struct DeltaQFastRange {
+    unsigned short mMin[4];
+    unsigned short mSpan[4];
+
+    void Unpack(DeltaQFastScale& scale) const {
+        scale.mMin.x = mMin[0] * (2.0f / 65535.0f) - 1.0f;
+        scale.mMin.y = mMin[1] * (2.0f / 65535.0f) - 1.0f;
+        scale.mMin.z = mMin[2] * (2.0f / 65535.0f) - 1.0f;
+        scale.mMin.w = mMin[3] * (2.0f / 65535.0f) - 1.0f;
+        scale.mSpan.x = mSpan[0] * (2.0f / 65535.0f);
+        scale.mSpan.y = mSpan[1] * (2.0f / 65535.0f);
+        scale.mSpan.z = mSpan[2] * (2.0f / 65535.0f);
+        scale.mSpan.w = mSpan[3] * (2.0f / 65535.0f);
+    }
+};
+
+// A whole rotation, 12 bits for each part. The bits of the fourth part fill up the other three.
+struct DeltaQFastPhysical {
+    unsigned short mX : 12;
+    unsigned char mW0 : 4;
+    unsigned short mY : 12;
+    unsigned char mW1 : 4;
+    unsigned short mZ : 12;
+    unsigned char mW2 : 4;
+
+    void Unpack(COORD4& rotation) const {
+        rotation.x = mX * (2.0f / 4095.0f) - 1.0f;
+        rotation.y = mY * (2.0f / 4095.0f) - 1.0f;
+        rotation.z = mZ * (2.0f / 4095.0f) - 1.0f;
+        int w = (mW0 << 8) + (mW1 << 4);
+        rotation.w = (mW2 | w) * (2.0f / 4095.0f) - 1.0f;
+    }
+};
+
+// The step from one frame's rotation to the next, 6 bits for each part, packed the same way.
+struct DeltaQFastDelta {
+    unsigned char mX : 6;
+    unsigned char mW0 : 2;
+    unsigned char mY : 6;
+    unsigned char mW1 : 2;
+    unsigned char mZ : 6;
+    unsigned char mW2 : 2;
+
+    void Unpack(const DeltaQFastScale& scale, COORD4& step) const {
+        step.x = scale.mSpan.x * (1.0f / 63.0f) * mX + scale.mMin.x;
+        step.y = scale.mSpan.y * (1.0f / 63.0f) * mY + scale.mMin.y;
+        step.z = scale.mSpan.z * (1.0f / 63.0f) * mZ + scale.mMin.z;
+        int w = (mW0 << 4) + (mW1 << 2);
+        step.w = scale.mSpan.w * (1.0f / 63.0f) * (w | mW2) + scale.mMin.w;
+    }
+};
+
+// Rotations in bins of 1 << mBinShift frames. A bin starts with a whole rotation for each bone; for
+// every later frame it has one step for each bone. The bins follow the ranges. After them come the
+// numbers of the bones that do not move and one whole rotation for each of those.
 class DeltaQFast : public AnimMemoryMap {
 public:
     unsigned short mNumFrames;
     unsigned char mNumBones;
-    char mPad07[1]; // Unresolved metadata before the frame indices.
+    unsigned char mNumConstBones;
     const unsigned short* mFrameNumbers;
     const unsigned char* mBones;
+    unsigned char mBinShift;
+    unsigned char mUnk11;
+    DeltaQFastRange mRanges[1];
+
+    int GetBinLength() const { return 1 << mBinShift; }
+    unsigned int GetBinMask() const { return 0x7FFFFFFFu >> (31 - mBinShift); }
+    // The bytes that a number of frames take in a bin.
+    int GetFramesSize(int numFrames) const {
+        return mNumBones *
+               (sizeof(DeltaQFastPhysical) + (numFrames - 1) * sizeof(DeltaQFastDelta));
+    }
+    int GetBinSize() const { return (GetFramesSize(GetBinLength()) + 1) & ~1; }
+    unsigned char* GetConstBoneIdx();
+    DeltaQFastPhysical* GetConstPhysical();
 };
 
 // Sparse frame index data for playback timing. In progress.
@@ -622,30 +980,53 @@ public:
     ChannelParameters mChannelParameters[1];
 };
 
-// Encoded channel metadata. In progress: sampling uses the leading channel count.
-class DeltaCompressedData {
-public:
-    unsigned short mNumChannels;
+// How the steps of a channel are packed.
+struct ChannelRange {
+    float mBase;
+    float mScale;
+    float mFirst; // The value of the first frame.
 };
 
-// Keyed map header and trailing channel offsets. In progress.
+// The channels of a packed track. Each frame stores only the step from the frame before it, in 4, 8
+// or 16 bits a channel. The steps follow the ranges.
+class DeltaCompressedData {
+public:
+    void DecompressValues(int start, int count, int from, int to, const float* previous,
+                          float* values) const;
+    void DecompressValuesIndexed(int start, int count, int from, int to, const float* previous,
+                                 float* values, int groupSize, unsigned short* indices,
+                                 float weight) const;
+    void DecompressValues(int groupSize, int from, int to, const float* previous, float* values,
+                          int numGroups, const unsigned short* groups) const;
+    void DecompressValuesIndexed(int from, int to, const float* previous, float* values,
+                                 int groupSize, unsigned short* indices, float weight,
+                                 int numGroups, const unsigned short* groups) const;
+
+    unsigned short mNumChannels;
+    unsigned char mNumBits; // Of a step.
+    ChannelRange mRanges[1];
+};
+
+// A packed track whose keys are at uneven times.
 class KeyDeltaMap : public AnimMemoryMap {
 public:
     const DeltaCompressedData* mData;
     const unsigned short* mFrameNumbers;
     unsigned short mNumFrames;
-    unsigned short mBoneOffsets[1];
+    unsigned short mBoneOffsets[1]; // Where each value or rotation goes in the pose.
 };
 
-// Frame count header consumed by delta channel playback. In progress.
+// A packed track with a key for every frame.
 class DeltaPlaybackMap : public AnimMemoryMap {
 public:
     const DeltaCompressedData* mData;
     unsigned short mNumFrames;
-    unsigned short mBoneOffsets[1];
+    unsigned short mBoneOffsets[1]; // Where each group goes in the values.
 };
 
-// Fast quaternion delta player. In progress: maps and evaluation remain linked.
+// Plays a track of rotations stored as steps. It keeps the rotations of the last key and of the one
+// after it, so that the next call adds only the steps in between. In progress: mUnk20 and mUnk2C
+// are the places of the two sets when the track is bound; no code reads them.
 class FnDeltaQFast : public FnAnimWithMap {
 public:
     FnDeltaQFast();
@@ -661,17 +1042,29 @@ public:
     }
 
 private:
-    void* mSampleBuffer;
-    const void* mDeltaData;
-    int mDeltaStride;
-    int mCachedCurrentFrame;
-    void* mCurrentSamples;
-    void* mCurrentSampleBuffer;
-    int mCachedNextFrame;
-    void* mNextSamples;
-    void* mNextSampleBuffer;
-    const void* mUnk34;
-    const void* mUnk38;
+    bool EvalSQTMask(float time, float* pose, const BoneMask* mask);
+    void AddDelta(DeltaQFastPhysical* physical, DeltaQFast* map, int first, int last,
+                  COORD4* rotations);
+    void SubDelta(DeltaQFastPhysical* physical, DeltaQFast* map, int first, int last,
+                  COORD4* rotations);
+    void AddDeltaMask(DeltaQFastPhysical* physical, DeltaQFast* map, int first, int last,
+                      COORD4* rotations, const BoneMask* mask);
+    void SubDeltaMask(DeltaQFastPhysical* physical, DeltaQFast* map, int first, int last,
+                      COORD4* rotations, const BoneMask* mask);
+    void UpdateNextQs(DeltaQFast* map, int key, int bin, int binFrame);
+    void UpdateNextQsMask(DeltaQFast* map, int key, int bin, int binFrame, const BoneMask* mask);
+
+    DeltaQFastScale* mScales; // One allocation holds the scales and both sets of rotations.
+    unsigned char* mBins;
+    int mBinSize;
+    int mKey; // The key that mRotations holds, -1 for none.
+    COORD4* mUnk20;
+    COORD4* mRotations;
+    int mNextKey; // The same for mNextRotations.
+    COORD4* mUnk2C;
+    COORD4* mNextRotations;
+    unsigned char* mConstBones;
+    DeltaQFastPhysical* mConstRotations;
     const BoneMask* mCachedMask;
 };
 
@@ -804,6 +1197,9 @@ private:
 // Shared map and decode cache for the two keyed delta players.
 class FnKeyDeltaChan : public FnAnimWithMap {
 public:
+    FnKeyDeltaChan()
+        : mCachedFrame(-1), mSampleBuffer(0), mIndexedBoneCount(0), mIndexedBones(0),
+          mCachedMask(0) {}
     virtual ~FnKeyDeltaChan();
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
     virtual bool GetLength(float& length) const;
@@ -812,31 +1208,43 @@ public:
         EAGLInternal::EAGLFree(pointer, size);
     }
 
-private:
+protected:
+    int FindKey(float time);
+    int DecompressKey(float time);
+    int DecompressKey(int groupSize, float time);
+
     int mCachedFrame;
-    void* mSampleBuffer;
+    float* mSampleBuffer;
     int mIndexedBoneCount;
     unsigned short* mIndexedBones;
     const BoneMask* mCachedMask;
 };
 
-// In progress. Shared prefix of the linearly interpolated key player.
+// Plays a keyed track of plain values.
 class FnKeyLerpChan : public FnKeyDeltaChan {
 public:
-    virtual ~FnKeyLerpChan();
+    FnKeyLerpChan() { mKind = AnimTypeId::KeyLerp; }
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
+
+private:
+    bool EvalSQTMask(float time, float* pose, const BoneMask* mask);
 };
 
-// In progress. Shared prefix of the keyed quaternion player.
+// Plays a keyed track of rotations.
 class FnKeyQuatChan : public FnKeyDeltaChan {
 public:
-    virtual ~FnKeyQuatChan();
+    FnKeyQuatChan() { mKind = AnimTypeId::KeyQuat; }
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
+
+private:
+    bool EvalSQTMask(float time, float* pose, const BoneMask* mask);
 };
 
-// In progress. Shared prefix of the mapped delta channel players.
+// What the two players of packed tracks with a key for every frame share.
 class FnDeltaChan : public FnAnimWithMap {
 public:
     FnDeltaChan();
@@ -847,28 +1255,43 @@ public:
     }
     virtual bool GetLength(float& length) const;
 
-private:
+protected:
+    void DecompressFrame(int frame);
+    void DecompressFrame(int groupSize, int frame);
+
     int mCachedFrame;
-    void* mSampleBuffer;
+    float* mSampleBuffer;
     int mIndexedBoneCount;
     unsigned short* mIndexedBones;
     const BoneMask* mCachedMask;
 };
 
-// In progress. Shared prefix of the linearly interpolated delta player.
+// Plays such a track of plain values.
 class FnDeltaLerpChan : public FnDeltaChan {
 public:
-    virtual ~FnDeltaLerpChan();
+    FnDeltaLerpChan() { mKind = AnimTypeId::DeltaLerp; }
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool EvalAtTime(float time, float* values);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual bool EvalVel2D(float time, float* velocity);
+
+private:
+    void EvalAll(float time, float* values);
+    bool EvalSQTMask(float time, float* pose, const BoneMask* mask);
 };
 
-// In progress. Quaternion playback shares the mapped delta player prefix.
+// Plays such a track of rotations.
 class FnDeltaQuatChan : public FnDeltaChan {
 public:
-    virtual ~FnDeltaQuatChan();
+    FnDeltaQuatChan() { mKind = AnimTypeId::DeltaQuat; }
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
+
+private:
+    void EvalAll(float time, float* values);
+    bool EvalSQTMask(float time, float* pose, const BoneMask* mask);
 };
 
 // Plays two neighbouring runs of a set at once, for example a jog and a sprint. The weight picks
@@ -967,9 +1390,151 @@ private:
     int mAlignReady;
 };
 
+// Goes from one player to another over a stretch of time by mixing their poses. A pose has twelve
+// numbers for each bone.
+class FnPoseBlender : public FnAnim {
+public:
+    FnPoseBlender() {
+        mSkeleton = 0;
+        mToPose = 0;
+        mFromPose = 0;
+        mFillToPose = false;
+        mAlignBone = -1;
+        mFillFromPose = false;
+        mKind = AnimTypeId::PoseBlend;
+    }
+    virtual ~FnPoseBlender();
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+    static void operator delete(void* pointer, unsigned int size);
+
+    // Bones that are not in the mask are left alone.
+    static void Blend(int boneCount, float weight, const float* from, const float* to,
+                      float* output, const BoneMask* mask);
+
+private:
+    Skeleton* mSkeleton;
+    float* mFromPose;
+    float* mToPose;
+    FnAnim* mFrom;
+    FnAnim* mTo;
+    float mFromStart; // The player's own time 0.
+    float mToStart;
+    int mAlignBone;    // The bone of the second pose that mAlign moves. Negative for none.
+    char mPad2C[0x14]; // Not used by the functions known so far.
+    EAGL::Transform mAlign;
+    float mBlendStart;
+    float mBlendLength;
+    float mBlendEnd;
+    bool mFillFromPose; // Start from the skeleton's still pose, for tracks with only some bones.
+    bool mFillToPose;
+};
+
+// Plays another player's pose with the left and right sides swapped.
+class FnPoseMirror : public FnAnim {
+public:
+    FnPoseMirror() : mPlayer(0), mSkeleton(0), mKeepRoot(false), mMirror(true) {
+        mKind = AnimTypeId::PoseMirror;
+    }
+    virtual ~FnPoseMirror() {}
+    virtual void Eval(float previousTime, float time, float* values) {
+        if (mMirror) {
+            mPlayer->Eval(previousTime, time, mPose);
+            mSkeleton->MirrorPose(mPose, values, mKeepRoot, 0);
+        } else {
+            mPlayer->Eval(previousTime, time, values);
+        }
+    }
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask) {
+        bool played;
+        if (mMirror) {
+            played = mPlayer->EvalSQT(time, mPose, mask);
+            if (played) {
+                mSkeleton->MirrorPose(mPose, pose, mKeepRoot, mask);
+            }
+        } else {
+            played = mPlayer->EvalSQT(time, pose, mask);
+        }
+        return played;
+    }
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    FnAnim* mPlayer;
+    Skeleton* mSkeleton;
+    float* mPose; // Room for the pose before it is mirrored.
+    bool mKeepRoot;
+    bool mMirror;
+};
+
+// Plays several players into the same values, one after the other.
+class FnGraft : public FnAnim {
+public:
+    FnGraft() { mKind = AnimTypeId::Graft; }
+    virtual ~FnGraft() {}
+    virtual void Eval(float previousTime, float time, float* values) {
+        for (int i = 0; i < mNumPlayers; ++i) {
+            mPlayers[i]->Eval(previousTime, time, values);
+        }
+    }
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    FnAnim** mPlayers;
+    int mNumPlayers;
+};
+
+// Repeats the stretch from mStart to mEnd of another player.
+class FnCycle : public FnAnim {
+    // Moves a time outside the stretch back into it.
+    float WrapTime(float time) const {
+        int cycles;
+        if (time < mStart) {
+            time -= mStart;
+            cycles = (int)(time / mLength);
+            return mEnd - (time - cycles * mLength);
+        } else if (time > mEnd) {
+            time -= mEnd;
+            cycles = (int)(time / mLength);
+            return mStart + (time - cycles * mLength);
+        }
+        return time;
+    }
+
+public:
+    FnCycle() { mKind = AnimTypeId::Cycle; }
+    virtual ~FnCycle() {}
+    virtual void Eval(float previousTime, float time, float* values) {
+        mPlayer->Eval(WrapTime(previousTime), WrapTime(time), values);
+    }
+    virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data) {
+        return mPlayer->EvalEvent(WrapTime(previousTime), WrapTime(time), handlers, data);
+    }
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask) {
+        return mPlayer->EvalSQT(WrapTime(time), pose, mask);
+    }
+    virtual bool EvalPhase(float time, PhaseValue& phase) {
+        return mPlayer->EvalPhase(WrapTime(time), phase);
+    }
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    float mStart;
+    float mEnd;
+    float mLength;
+    FnAnim* mPlayer;
+};
+
 // Blends the source tracks' events. In progress.
 class FnEventBlender : public FnAnim {
 public:
+    FnEventBlender() { mKind = AnimTypeId::EventBlend; }
     virtual ~FnEventBlender();
     virtual void Eval(float previousTime, float time, float* values);
     static void operator delete(void* pointer, unsigned int size);

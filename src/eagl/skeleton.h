@@ -23,6 +23,8 @@ public:
     // Mirrors a pose for the bones from first to last: each bone trades places with its partner on
     // the other side of the body. Without keepRoot the root is also turned half a circle.
     void MirrorPose(int first, int last, float* pose, float* output, bool keepRoot);
+    // The same for every bone of the mask, or for the whole pose without one.
+    void MirrorPose(float* pose, float* output, bool keepRoot, const BoneMask* mask);
     void GetBoneStillPose(int bone, StillPose* output) const;
     void PostMultiplyBoneSkinTransform(int bone, const EAGL::Transform& transform);
 

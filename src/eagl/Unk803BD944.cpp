@@ -15,6 +15,7 @@ extern unsigned int lbl_80626E10; // Reserved bytes.
 extern unsigned short lbl_80626E14; // Cleared when the pool is initialized.
 extern EAGLAnim::FreeBlock* lbl_80626E18[26]; // Type-specific free lists.
 extern EAGLAnim::FreeBlock* lbl_80626E80[256]; // Size-bucket free lists.
+extern int lbl_80627280; // Whether playing backwards takes steps back, not a bin from its start.
 }
 
 namespace EAGLAnim {
@@ -30,6 +31,83 @@ static inline Player* PlacePlayer(AnimMemoryMap* map) {
 
 // Releasing the manager itself leaves the shared pool to CleanupAux.
 MemoryPoolManager::~MemoryPoolManager() {
+}
+
+// Makes a player of the given kind in a block of the pool.
+FnAnim* MemoryPoolManager::NewFnAnimAux(AnimTypeId::Type type) {
+    FnAnim* animation = (FnAnim*)lbl_80626DD0->NewBlockByIdxAux(type);
+    switch (type) {
+    case AnimTypeId::RawPose:
+        new (animation) FnRawPoseChannel;
+        break;
+    case AnimTypeId::RawEvent:
+        new (animation) FnRawEventChannel;
+        break;
+    case AnimTypeId::RawLinear:
+        new (animation) FnRawLinearChannel;
+        break;
+    case AnimTypeId::Cycle:
+        new (animation) FnCycle;
+        break;
+    case AnimTypeId::EventBlend:
+        new (animation) FnEventBlender;
+        break;
+    case AnimTypeId::Graft:
+        new (animation) FnGraft;
+        break;
+    case AnimTypeId::PoseBlend:
+        new (animation) FnPoseBlender;
+        break;
+    case AnimTypeId::PoseMirror:
+        new (animation) FnPoseMirror;
+        break;
+    case AnimTypeId::RunBlend:
+        new (animation) FnRunBlender;
+        break;
+    case AnimTypeId::TurnBlend:
+        new (animation) FnTurnBlender;
+        break;
+    case AnimTypeId::DeltaLerp:
+        new (animation) FnDeltaLerpChan;
+        break;
+    case AnimTypeId::DeltaQuat:
+        new (animation) FnDeltaQuatChan;
+        break;
+    case AnimTypeId::KeyLerp:
+        new (animation) FnKeyLerpChan;
+        break;
+    case AnimTypeId::KeyQuat:
+        new (animation) FnKeyQuatChan;
+        break;
+    case AnimTypeId::Phase:
+        new (animation) FnPhaseChan;
+        break;
+    case AnimTypeId::Compound:
+        new (animation) FnCompoundChannel;
+        break;
+    case AnimTypeId::RawState:
+        new (animation) FnRawStateChan;
+        break;
+    case AnimTypeId::DeltaQuaternion:
+        new (animation) FnDeltaQ;
+        break;
+    case AnimTypeId::DeltaFastQuaternion:
+        new (animation) FnDeltaQFast;
+        break;
+    case AnimTypeId::DeltaSingleQuaternion:
+        new (animation) FnDeltaSingleQ;
+        break;
+    case AnimTypeId::DeltaThreeComponent:
+        new (animation) FnDeltaF3;
+        break;
+    case AnimTypeId::DeltaSingleComponent:
+        new (animation) FnDeltaF1;
+        break;
+    case AnimTypeId::CsisEvent:
+        new (animation) FnCsisEventChannel;
+        break;
+    }
+    return animation;
 }
 
 // Makes a player for a loaded map and binds the two. The stateless and palette tracks have room
@@ -933,7 +1011,6 @@ const AttributeBlock* FnAnim::GetAttributeBlock() {
 
 // A mapped player starts unbound with its playback word cleared.
 FnAnimWithMap::FnAnimWithMap() {
-    mUnk04 = 0;
     mMap = 0;
 }
 
@@ -1019,7 +1096,7 @@ bool FnPhaseChan::GetLength(float& length) const {
     return true;
 }
 
-// Restarts phase tracking and reads the lane count encoded in the map flags.
+// Binds a track. Its flags say how many frames lie between two angles.
 void FnPhaseChan::SetAnimMemoryMap(AnimMemoryMap* map) {
     mMap = map;
     const PhaseChannel* channel = (const PhaseChannel*)map;
@@ -1027,17 +1104,17 @@ void FnPhaseChan::SetAnimMemoryMap(AnimMemoryMap* map) {
     mStartFrame = channel->mStartFrame;
     bool lowFlag = channel->mFlags & 1;
     mFlag14 = !lowFlag;
-    unsigned char lanes;
+    unsigned char framesPerAngle;
     if (channel->mFlags & 8) {
-        lanes = 1;
+        framesPerAngle = 1;
     } else if (channel->mFlags & 16) {
-        lanes = 2;
+        framesPerAngle = 2;
     } else if (channel->mFlags & 32) {
-        lanes = 4;
+        framesPerAngle = 4;
     } else {
-        lanes = (channel->mFlags & 64) ? 8 : 1;
+        framesPerAngle = (channel->mFlags & 64) ? 8 : 1;
     }
-    mNumLanes = lanes;
+    mFramesPerAngle = framesPerAngle;
 }
 
 // A loaded track has room for its player, but the player has no dispatch table yet. It gets the
@@ -1392,13 +1469,8 @@ static inline void QuatFromFacings(const float* from, const float* to, COORD4& r
     }
 }
 
-// Ends playback through the inherited lifetime base.
-inline FnAnim::~FnAnim() {
-}
-
 // Starts with no runs and no turn collected.
 FnRunBlender::FnRunBlender() {
-    mUnk04 = 0;
     mPoseMaps = 0;
     mPhaseTracks = 0;
     mVelocityMaps = 0;
@@ -1806,7 +1878,6 @@ void FnRunBlender::ComputeEndRootQ(COORD4& root) const {
 
 // Starts with no runs and no turn collected.
 FnTurnBlender::FnTurnBlender() {
-    mUnk04 = 0;
     mRunBlenders = 0;
     mWeight = 0.0f;
     mNumRunBlenders = 0;
@@ -2192,10 +2263,12 @@ void FnDeltaChan::SetAnimMemoryMap(AnimMemoryMap* map) {
         int previous = ((const DeltaPlaybackMap*)mMap)->mData->mNumChannels;
         if (requested >= previous) {
             lbl_80626DD0->FreeBlockAux(mSampleBuffer);
-            mSampleBuffer = lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+            mSampleBuffer =
+                (float*)lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
         }
     } else {
-        mSampleBuffer = lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+        mSampleBuffer =
+            (float*)lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
     }
     mMap = map;
     mCachedFrame = -1;
@@ -2368,7 +2441,7 @@ FnDeltaChan::FnDeltaChan()
 }
 
 // Gives the player's owned decode storage back to the pool.
-FnDeltaChan::~FnDeltaChan() {
+inline FnDeltaChan::~FnDeltaChan() {
     if (mSampleBuffer != 0) {
         lbl_80626DD0->FreeBlockAux(mSampleBuffer);
     }
@@ -2379,21 +2452,20 @@ FnDeltaChan::~FnDeltaChan() {
 
 // Starts fast quaternion playback with no bound map or decoded samples.
 FnDeltaQFast::FnDeltaQFast()
-    : mSampleBuffer(0), mDeltaData(0), mDeltaStride(-1), mCachedCurrentFrame(-1),
-      mCurrentSamples(0), mCurrentSampleBuffer(0), mCachedNextFrame(-1),
-      mNextSamples(0), mNextSampleBuffer(0), mUnk34(0), mUnk38(0), mCachedMask(0) {
+    : mScales(0), mBins(0), mBinSize(-1), mKey(-1), mUnk20(0), mRotations(0), mNextKey(-1),
+      mUnk2C(0), mNextRotations(0), mConstBones(0), mConstRotations(0), mCachedMask(0) {
     mKind = AnimTypeId::DeltaFastQuaternion;
 }
 
 // Returns the allocation that backs the fast player's sample buffers.
 FnDeltaQFast::~FnDeltaQFast() {
-    if (mSampleBuffer != 0) {
-        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+    if (mScales != 0) {
+        lbl_80626DD0->FreeBlockAux(mScales);
     }
 }
 
 // Releases the separately allocated keyed samples and selected bone indices.
-FnKeyDeltaChan::~FnKeyDeltaChan() {
+inline FnKeyDeltaChan::~FnKeyDeltaChan() {
     if (mSampleBuffer != 0) {
         lbl_80626DD0->FreeBlockAux(mSampleBuffer);
     }
@@ -2410,10 +2482,12 @@ void FnKeyDeltaChan::SetAnimMemoryMap(AnimMemoryMap* map) {
         int previous = ((const KeyDeltaMap*)mMap)->mData->mNumChannels;
         if (requested >= previous) {
             lbl_80626DD0->FreeBlockAux(mSampleBuffer);
-            mSampleBuffer = lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+            mSampleBuffer =
+                (float*)lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
         }
     } else {
-        mSampleBuffer = lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+        mSampleBuffer =
+            (float*)lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
     }
     mMap = map;
     mCachedFrame = -1;
@@ -2424,6 +2498,2125 @@ bool FnKeyDeltaChan::GetLength(float& length) const {
     const KeyDeltaMap* channel = (const KeyDeltaMap*)mMap;
     int frames = channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
     length = frames;
+    return true;
+}
+
+// Where blending two frames keeps the bone of the earlier one: a rotation, then a translation.
+static float gEarlierBone[8];
+
+static inline float DegToRad(float degrees) {
+    return degrees * 0.017453292f;
+}
+
+// Turns three angles about x, y and z into a rotation.
+static inline void EulerToQuat(const float* angles, float* quat) {
+    float x = angles[0] * 0.5f;
+    float y = angles[1] * 0.5f;
+    float z = angles[2] * 0.5f;
+    float cosX = cosf(x);
+    float cosY = cosf(y);
+    float cosZ = cosf(z);
+    float sinX = sinf(x);
+    float sinY = sinf(y);
+    float sinZ = sinf(z);
+    float cosXCosZ = cosX * cosZ;
+    float sinXCosZ = sinX * cosZ;
+    float cosXSinZ = cosX * sinZ;
+    float sinXSinZ = sinX * sinZ;
+    quat[0] = cosY * sinXCosZ - sinY * cosXSinZ;
+    quat[1] = cosY * sinXSinZ + sinY * cosXCosZ;
+    quat[2] = cosY * cosXSinZ - sinY * sinXCosZ;
+    quat[3] = cosY * cosXCosZ + sinY * sinXSinZ;
+}
+
+// Reads a rotation stored as three angles in degrees.
+inline void EulF3(float*& data, float* bone) {
+    float angles[3];
+    angles[0] = DegToRad(*data++);
+    angles[1] = DegToRad(*data++);
+    angles[2] = DegToRad(*data++);
+    EulerToQuat(angles, bone);
+}
+
+// Reads a rotation stored as it is.
+inline void QuatF4(float*& data, float* bone) {
+    bone[0] = *data++;
+    bone[1] = *data++;
+    bone[2] = *data++;
+    bone[3] = *data++;
+}
+
+// Reads a translation.
+inline void TranF3(float*& data, float* bone) {
+    bone[4] = *data++;
+    bone[5] = *data++;
+    bone[6] = *data++;
+}
+
+// Reads a rotation stored as angles from two frames and blends them.
+inline void EulF3Interp(float weight, float*& data, float*& nextData, float* bone) {
+    EulF3(data, gEarlierBone);
+    EulF3(nextData, bone);
+    QuatBlend(*(COORD4*)gEarlierBone, *(COORD4*)bone, weight, *(COORD4*)bone);
+}
+
+// The same for a rotation stored as it is.
+inline void QuatF4Interp(float weight, float*& data, float*& nextData, float* bone) {
+    QuatF4(data, gEarlierBone);
+    QuatF4(nextData, bone);
+    QuatBlend(*(COORD4*)gEarlierBone, *(COORD4*)bone, weight, *(COORD4*)bone);
+}
+
+// The same for a translation.
+inline void TranF3Interp(float weight, float*& data, float*& nextData, float* bone) {
+    TranF3(data, gEarlierBone);
+    TranF3(nextData, bone);
+    const float* from = gEarlierBone + 4;
+    float* translation = bone + 4;
+    translation[0] = weight * (translation[0] - from[0]) + from[0];
+    translation[1] = weight * (translation[1] - from[1]) + from[1];
+    translation[2] = weight * (translation[2] - from[2]) + from[2];
+}
+
+// Replaces the kinds of value listed for each bone with the functions that read them.
+void RawPoseChannel::InitAnimMemoryMap(AnimMemoryMap* map) {
+    RawPoseChannel* channel = (RawPoseChannel*)map;
+    int numWords = channel->mNumLayoutWords;
+    Layout* layout = channel->mLayout;
+    int count;
+    int i = 0;
+    while (i < numWords) {
+        count = layout->mCount;
+        layout++;
+        i++;
+        for (int j = 0; j < count; j++) {
+            i++;
+            switch (layout->mKind) {
+            case 1:
+                layout->mRead = EulF3;
+                break;
+            case 0:
+                layout->mRead = QuatF4;
+                break;
+            case 2:
+                layout->mRead = TranF3;
+                break;
+            default:
+                printf("Bad signature channel type\n");
+                break;
+            }
+            layout++;
+        }
+    }
+    Layout* readLayout = channel->mLayout;
+    layout = readLayout + channel->mNumLayoutWords;
+    i = 0;
+    while (i < numWords) {
+        count = layout->mCount;
+        layout++;
+        i++;
+        for (int j = 0; j < count; j++) {
+            i++;
+            switch (layout->mKind) {
+            case 1:
+                layout->mBlend = EulF3Interp;
+                break;
+            case 0:
+                layout->mBlend = QuatF4Interp;
+                break;
+            case 2:
+                layout->mBlend = TranF3Interp;
+                break;
+            default:
+                printf("Bad signature channel type\n");
+                break;
+            }
+            layout++;
+        }
+    }
+}
+
+// The pose at a time, blended from the frames around it when asked to.
+void RawPoseChannel::Eval(float time, float* pose, bool interpolate, const BoneMask* mask) {
+    int count;
+    int i;
+    BlendFunction blend;
+    int frame = (int)time;
+    if (frame < 0) {
+        EvalFrame(0, pose, mask);
+    } else if (frame >= mNumFrames - 1) {
+        EvalFrame(mNumFrames - 1, pose, mask);
+    } else {
+        float weight = time - frame;
+        if (weight != 0.0f && interpolate) {
+            Layout* readLayout = mLayout;
+            Layout* layout = readLayout + mNumLayoutWords;
+            float* bone = pose;
+            float* data = (float*)(layout + mNumLayoutWords) + frame * mFrameSize;
+            float* nextData = (float*)(layout + mNumLayoutWords) + (frame + 1) * mFrameSize;
+            Layout* end = layout + mNumLayoutWords;
+            if (mask == 0) {
+                while (layout < end) {
+                    count = (layout++)->mCount;
+                    for (i = 0; i < count; i++) {
+                        blend = (layout++)->mBlend;
+                        blend(weight, data, nextData, bone + 4);
+                    }
+                    bone += 12;
+                }
+            } else {
+                int index = 0;
+                while (layout < end) {
+                    count = (layout++)->mCount;
+                    if (mask->IsBoneSet(index)) {
+                        for (i = 0; i < count; i++) {
+                            blend = (layout++)->mBlend;
+                            blend(weight, data, nextData, bone + 4);
+                        }
+                    } else {
+                        for (i = 0; i < count; i++) {
+                            blend = (layout++)->mBlend;
+                            if (blend == EulF3Interp || blend == TranF3Interp) {
+                                data += 3;
+                                nextData += 3;
+                            } else if (blend == QuatF4Interp) {
+                                data += 4;
+                                nextData += 4;
+                            }
+                        }
+                    }
+                    bone += 12;
+                    index++;
+                }
+            }
+        } else {
+            EvalFrame(frame, pose, mask);
+        }
+    }
+}
+
+// The pose of one stored frame.
+void RawPoseChannel::EvalFrame(int frame, float* pose, const BoneMask* mask) {
+    int count;
+    int i;
+    ReadFunction read;
+    Layout* layout = mLayout;
+    float* data = (float*)(layout + mNumLayoutWords + mNumLayoutWords) + frame * mFrameSize;
+    Layout* end = layout + mNumLayoutWords;
+    if (mask == 0) {
+        while (layout < end) {
+            count = (layout++)->mCount;
+            for (i = 0; i < count; i++) {
+                read = (layout++)->mRead;
+                read(data, pose + 4);
+            }
+            pose += 12;
+        }
+    } else {
+        int bone = 0;
+        while (layout < end) {
+            count = (layout++)->mCount;
+            if (mask->IsBoneSet(bone)) {
+                for (i = 0; i < count; i++) {
+                    read = (layout++)->mRead;
+                    read(data, pose + 4);
+                }
+            } else {
+                for (i = 0; i < count; i++) {
+                    read = (layout++)->mRead;
+                    if (read == EulF3 || read == TranF3) {
+                        data += 3;
+                    } else if (read == QuatF4) {
+                        data += 4;
+                    }
+                }
+            }
+            pose += 12;
+            bone++;
+        }
+    }
+}
+
+// Tells the handlers about the events between the last playback time and this one. Playback that
+// jumps back starts again from the event at the new place, and playback past the end of the track
+// runs through to its last event first. A handler is found by the event's number.
+void RawEventChannel::Eval(float previousTime, float time, int& index, float& lastTime,
+                           EventHandler** handlers, void* data) {
+    int numEvents = mNumEvents;
+    const RawEvent* events = mEvents;
+    int i;
+    if (previousTime < lastTime) {
+        for (i = index; i >= 0; i--) {
+            if (events[i].mTime <= previousTime) {
+                break;
+            }
+        }
+        index = i + 1;
+    }
+    for (i = index; i < numEvents; i++) {
+        if (events[i].mTime > previousTime) {
+            break;
+        }
+    }
+    index = i;
+    if (previousTime == time) {
+        if (index >= numEvents) {
+            index = numEvents - 1;
+        }
+        for (i = index; i >= 0; i--) {
+            if (events[i].mTime < time) {
+                break;
+            }
+        }
+        index = i + 1;
+    } else if (time < previousTime) {
+        for (i = index; i < numEvents; i++) {
+            HandleEvents(time, handlers, data, events[i]);
+        }
+        index = 0;
+    }
+    for (i = index; i < numEvents; i++) {
+        if (events[i].mTime <= time) {
+            HandleEvents(time, handlers, data, events[i]);
+        } else {
+            break;
+        }
+    }
+    index = i;
+    if (index >= numEvents) {
+        index = numEvents - 1;
+    }
+    lastTime = time;
+}
+
+// Unpacks a sound event's parameters and hands the event to its handler.
+void CsisEventChannel::HandleEvents(float time, EventHandler** handlers, void* data,
+                                    CsisEvent& event) {
+    const CsisSounds* sounds = mSounds;
+    RawEvent rawEvent;
+    rawEvent.mId = sounds->mSounds[event.mSound].mEventId;
+    rawEvent.mTime = event.mTime;
+    rawEvent.mUnk08 = 0.0f;
+    rawEvent.mUnk0C = 0.0f;
+    CsisEventData eventData;
+    int values[256];
+    int numValues = sounds->mSounds[event.mSound].mNumValues;
+    eventData.mUnk04 = sounds->mSounds[event.mSound].mUnk06;
+    eventData.mData = data;
+    eventData.mNumValues = numValues;
+    eventData.mValues = values;
+    const unsigned char* bits = mBits + mOffsets[event.mOffset];
+    unsigned int shift = 0;
+    for (int i = 0; i < numValues; i++) {
+        int bitsLeft = sounds->GetBitCount(event.mSound, i);
+        int valueShift = 0;
+        int value = 0;
+        do {
+            int count = bitsLeft;
+            if (bitsLeft > (int)(8 - shift)) {
+                count = 8 - shift;
+            }
+            value |= ((*bits >> shift) & ((1 << count) - 1)) << valueShift;
+            bitsLeft -= count;
+            shift += count;
+            valueShift += count;
+            if (shift > 7) {
+                shift = 0;
+                bits++;
+            }
+        } while (bitsLeft > 0);
+        values[i] = sounds->GetLowest(event.mSound, i) + value;
+    }
+    EventHandler* handler = handlers[rawEvent.mId];
+    if (handler) {
+        handler->HandleEvent(time, &rawEvent, &eventData);
+    }
+}
+
+// As RawEventChannel::Eval, for sound events.
+void CsisEventChannel::Eval(float previousTime, float time, int& index, float& lastTime,
+                            EventHandler** handlers, void* data) {
+    int numEvents = mNumEvents;
+    CsisEvent* events = mEvents;
+    int i;
+    if (previousTime < lastTime) {
+        for (i = index; i >= 0; i--) {
+            if (events[i].mTime <= previousTime) {
+                break;
+            }
+        }
+        index = i + 1;
+    }
+    for (i = index; i < numEvents; i++) {
+        if (events[i].mTime > previousTime) {
+            break;
+        }
+    }
+    index = i;
+    if (previousTime == time) {
+        if (index >= numEvents) {
+            index = numEvents - 1;
+        }
+        for (i = index; i >= 0; i--) {
+            if (events[i].mTime < time) {
+                break;
+            }
+        }
+        index = i + 1;
+    } else if (time < previousTime) {
+        for (i = index; i < numEvents; i++) {
+            HandleEvents(time, handlers, data, events[i]);
+        }
+        index = 0;
+    }
+    for (i = index; i < numEvents; i++) {
+        if (events[i].mTime <= time) {
+            HandleEvents(time, handlers, data, events[i]);
+        } else {
+            break;
+        }
+    }
+    index = i;
+    if (index >= numEvents) {
+        index = numEvents - 1;
+    }
+    lastTime = time;
+}
+
+// The point of the stride at a time, blended from the packed angles around it. Past the last angle
+// it goes on at the pace of the last two. A cycle repeats outside its frames.
+void FnPhaseChan::Eval(float, float time, float* values) {
+    const PhaseChannel* channel = (const PhaseChannel*)mMap;
+    int lastFrame = channel->mNumFrames - 1;
+    int cycles;
+    if (channel->mFlags & 2) {
+        if (time < 0.0f) {
+            cycles = (int)(time / lastFrame);
+            time = lastFrame - (time - cycles * lastFrame);
+        } else if (time > lastFrame) {
+            float over = time - lastFrame;
+            cycles = (int)(over / lastFrame);
+            time = over - cycles * lastFrame;
+        }
+    }
+    int key = (int)time / mFramesPerAngle;
+    float weight = (time - key * mFramesPerAngle) / mFramesPerAngle;
+    float angle = channel->GetAngle(key);
+    *values = angle;
+    if (key < lastFrame / mFramesPerAngle + 1) {
+        *values = (1.0f - weight) * angle + weight * channel->GetAngle(key + 1);
+    } else {
+        *values = (1.0f + weight) * angle - weight * channel->GetAngle(key - 1);
+    }
+}
+
+// Brings a run of the channels from one frame to a later one by adding the packed steps in between.
+// Going back, or without a frame to start from, it begins again with the first frame. The previous
+// values can be in the same place as the new ones.
+void DeltaCompressedData::DecompressValues(int start, int count, int from, int to,
+                                           const float* previous, float* values) const {
+    int frame;
+    int i;
+    const ChannelRange* range;
+    unsigned char pair;
+    int last;
+    if (to == from) {
+        return;
+    }
+    const ChannelRange* allRanges = mRanges;
+    const ChannelRange* ranges = allRanges + start;
+    if (to < from || to == 0 || from == -1) {
+        range = ranges;
+        for (i = 0; i < count; i++) {
+            values[i] = range->mFirst;
+            range++;
+        }
+        from = 0;
+    } else if (values != previous) {
+        memcpy(values, previous, count * sizeof(float));
+    }
+    if (to == 0) {
+        return;
+    }
+    const unsigned char* steps = (const unsigned char*)(allRanges + mNumChannels);
+    switch (mNumBits) {
+    case 16: {
+        const unsigned short* step = (const unsigned short*)steps + from * mNumChannels + start;
+        for (frame = from; frame < to; frame++) {
+            range = ranges;
+            for (i = 0; i < count; i++) {
+                values[i] += *step * range->mScale + range->mBase;
+                step++;
+                range++;
+            }
+        }
+        break;
+    }
+    case 8: {
+        const unsigned char* step = steps + from * mNumChannels + start;
+        for (frame = from; frame < to; frame++) {
+            range = ranges;
+            for (i = 0; i < count; i++) {
+                values[i] += *step * range->mScale + range->mBase;
+                step++;
+                range++;
+            }
+        }
+        break;
+    }
+    case 4: {
+        const unsigned char* step = steps + from * ((mNumChannels + 1) >> 1) + start;
+        last = count - 1;
+        if (!(start & 1)) {
+            for (frame = from; frame < to; frame++) {
+                range = ranges;
+                i = 0;
+                while (i < last) {
+                    pair = *step++;
+                    values[i] += (pair & 15) * range->mScale + range->mBase;
+                    range++;
+                    i++;
+                    values[i] += (pair >> 4) * range->mScale + range->mBase;
+                    range++;
+                    i++;
+                }
+                if (count & 1) {
+                    pair = *step++;
+                    values[i] += (pair & 15) * range->mScale + range->mBase;
+                }
+            }
+        } else {
+            for (frame = from; frame < to; frame++) {
+                range = ranges;
+                i = 0;
+                if (i < last) {
+                    pair = *step++;
+                    values[i] += (pair >> 4) * range->mScale + range->mBase;
+                    range++;
+                    i++;
+                }
+                while (i < last) {
+                    pair = *step++;
+                    values[i] += (pair & 15) * range->mScale + range->mBase;
+                    range++;
+                    i++;
+                    values[i] += (pair >> 4) * range->mScale + range->mBase;
+                    range++;
+                    i++;
+                }
+                if (last & 1) {
+                    pair = *step++;
+                    values[i] += (pair & 15) * range->mScale + range->mBase;
+                }
+            }
+        }
+        break;
+    }
+    }
+}
+
+// The same for all channels, with only a part of the last steps and with the values put where the
+// index list says. Each entry of the list is for a group of channels.
+void DeltaCompressedData::DecompressValuesIndexed(int start, int count, int from, int to,
+                                                  const float* previous, float* values,
+                                                  int groupSize, unsigned short* indices,
+                                                  float weight) const {
+    int frame;
+    int i;
+    int j;
+    if (to == from) {
+        return;
+    }
+    count /= groupSize;
+    const ChannelRange* allRanges = mRanges;
+    const ChannelRange* ranges = allRanges + start;
+    if (to == 0 || from == -1 || to < from) {
+        const ChannelRange* range = ranges;
+        for (i = 0; i < count; i++) {
+            unsigned short index = indices[i];
+            for (j = 0; j < groupSize; j++) {
+                values[index + j] = range->mFirst;
+                range++;
+            }
+        }
+        from = 0;
+    } else {
+        int channel = 0;
+        for (i = 0; i < count; i++) {
+            unsigned short index = indices[i];
+            for (j = 0; j < groupSize; j++) {
+                values[index + j] = previous[channel];
+                channel++;
+            }
+        }
+    }
+    if (to == 0) {
+        return;
+    }
+    const unsigned char* steps = (const unsigned char*)(allRanges + mNumChannels);
+    switch (mNumBits) {
+    case 16: {
+        const unsigned short* step = (const unsigned short*)steps + from * mNumChannels;
+        for (frame = from; frame < to; frame++) {
+            const ChannelRange* range = ranges;
+            for (i = 0; i < count; i++) {
+                unsigned short index = indices[i];
+                for (j = 0; j < groupSize; j++) {
+                    values[index + j] += (*step * range->mScale + range->mBase) * weight;
+                    step++;
+                    range++;
+                }
+            }
+        }
+        break;
+    }
+    case 8: {
+        const unsigned char* step = steps + from * mNumChannels;
+        for (frame = from; frame < to; frame++) {
+            const ChannelRange* range = ranges;
+            for (i = 0; i < count; i++) {
+                unsigned short index = indices[i];
+                for (j = 0; j < groupSize; j++) {
+                    values[index + j] += (*step * range->mScale + range->mBase) * weight;
+                    step++;
+                    range++;
+                }
+            }
+        }
+        break;
+    }
+    case 4: {
+        const unsigned char* step = steps + from * ((mNumChannels + 1) >> 1);
+        bool low = !(start & ~1);
+        for (frame = from; frame < to; frame++) {
+            const ChannelRange* range = ranges;
+            for (i = 0; i < count; i++) {
+                unsigned short index = indices[i];
+                for (j = 0; j < groupSize; j++) {
+                    unsigned char value = *step;
+                    if (low) {
+                        value &= 15;
+                    } else {
+                        value >>= 4;
+                        step++;
+                    }
+                    low = !low;
+                    values[index + j] += (value * range->mScale + range->mBase) * weight;
+                    range++;
+                }
+            }
+            if (!low) {
+                step++;
+                low = true;
+            }
+        }
+        break;
+    }
+    }
+}
+
+// DecompressValues for a selection of the groups. The other values stay as they are. There is no
+// 4-bit form.
+void DeltaCompressedData::DecompressValues(int groupSize, int from, int to, const float* previous,
+                                           float* values, int numGroups,
+                                           const unsigned short* groups) const {
+    int i;
+    int j;
+    int channel;
+    const ChannelRange* range;
+    if (to == from) {
+        return;
+    }
+    const ChannelRange* allRanges = mRanges;
+    if (to < from || to == 0 || from == -1) {
+        for (i = 0; i < numGroups; i++) {
+            channel = groups[i] * groupSize;
+            range = allRanges + channel;
+            for (j = 0; j < groupSize; j++) {
+                values[channel + j] = range->mFirst;
+                range++;
+            }
+        }
+        from = 0;
+    } else if (values != previous) {
+        for (i = 0; i < numGroups; i++) {
+            channel = groups[i] * groupSize;
+            for (j = 0; j < groupSize; j++) {
+                values[channel + j] = previous[channel + j];
+            }
+        }
+    }
+    if (to == 0) {
+        return;
+    }
+    const unsigned char* steps = (const unsigned char*)(allRanges + mNumChannels);
+    switch (mNumBits) {
+    case 16:
+        for (; from < to; from++) {
+            for (i = 0; i < numGroups; i++) {
+                channel = groups[i] * groupSize;
+                const unsigned short* step =
+                    (const unsigned short*)steps + from * mNumChannels + channel;
+                range = allRanges + channel;
+                for (j = 0; j < groupSize; j++) {
+                    values[channel + j] += *step * range->mScale + range->mBase;
+                    step++;
+                    range++;
+                }
+            }
+        }
+        break;
+    case 8:
+        for (; from < to; from++) {
+            for (i = 0; i < numGroups; i++) {
+                channel = groups[i] * groupSize;
+                const unsigned char* step = steps + from * mNumChannels + channel;
+                range = allRanges + channel;
+                for (j = 0; j < groupSize; j++) {
+                    values[channel + j] += *step * range->mScale + range->mBase;
+                    step++;
+                    range++;
+                }
+            }
+        }
+        break;
+    }
+}
+
+// DecompressValuesIndexed for a selection of the groups. There is no 4-bit form.
+void DeltaCompressedData::DecompressValuesIndexed(int from, int to, const float* previous,
+                                                  float* values, int groupSize,
+                                                  unsigned short* indices, float weight,
+                                                  int numGroups,
+                                                  const unsigned short* groups) const {
+    int i;
+    int j;
+    int first; // The first of the group, in the track and then in the values.
+    const ChannelRange* range;
+    if (to == from) {
+        return;
+    }
+    const ChannelRange* allRanges = mRanges;
+    if (to == 0 || from == -1 || to < from) {
+        for (i = 0; i < numGroups; i++) {
+            range = allRanges + groups[i] * groupSize;
+            first = indices[groups[i]];
+            for (j = 0; j < groupSize; j++) {
+                values[first + j] = range->mFirst;
+                range++;
+            }
+        }
+        from = 0;
+    } else {
+        for (i = 0; i < numGroups; i++) {
+            first = indices[groups[i]];
+            for (j = 0; j < groupSize; j++) {
+                values[first + j] = previous[groups[i] * groupSize + j];
+            }
+        }
+    }
+    if (to == 0) {
+        return;
+    }
+    const unsigned char* steps = (const unsigned char*)(allRanges + mNumChannels);
+    switch (mNumBits) {
+    case 16:
+        for (; from < to; from++) {
+            for (i = 0; i < numGroups; i++) {
+                first = groups[i] * groupSize;
+                const unsigned short* step =
+                    (const unsigned short*)steps + from * mNumChannels + first;
+                range = allRanges + first;
+                first = indices[groups[i]];
+                for (j = 0; j < groupSize; j++) {
+                    values[first + j] += (*step * range->mScale + range->mBase) * weight;
+                    step++;
+                    range++;
+                }
+            }
+        }
+        break;
+    case 8:
+        for (; from < to; from++) {
+            for (i = 0; i < numGroups; i++) {
+                first = groups[i] * groupSize;
+                const unsigned char* step = steps + from * mNumChannels + first;
+                range = allRanges + first;
+                first = indices[groups[i]];
+                for (j = 0; j < groupSize; j++) {
+                    values[first + j] += (*step * range->mScale + range->mBase) * weight;
+                    step++;
+                    range++;
+                }
+            }
+        }
+        break;
+    }
+}
+
+// Brings the sample buffer to a frame of the track, or to the nearest one it has.
+inline void FnDeltaChan::DecompressFrame(int frame) {
+    const DeltaPlaybackMap* map = (const DeltaPlaybackMap*)mMap;
+    const DeltaCompressedData* data = map->mData;
+    if (frame >= map->mNumFrames) {
+        frame = map->mNumFrames - 1;
+    } else if (frame < 0) {
+        frame = 0;
+    }
+    data->DecompressValues(0, data->mNumChannels, mCachedFrame, frame, mSampleBuffer,
+                           mSampleBuffer);
+    mCachedFrame = frame;
+}
+
+// The same for the groups that the mask picks.
+inline void FnDeltaChan::DecompressFrame(int groupSize, int frame) {
+    const DeltaPlaybackMap* map = (const DeltaPlaybackMap*)mMap;
+    const DeltaCompressedData* data = map->mData;
+    if (frame >= map->mNumFrames) {
+        frame = map->mNumFrames - 1;
+    } else if (frame < 0) {
+        frame = 0;
+    }
+    data->DecompressValues(groupSize, mCachedFrame, frame, mSampleBuffer, mSampleBuffer,
+                           mIndexedBoneCount, mIndexedBones);
+    mCachedFrame = frame;
+}
+
+void FnDeltaLerpChan::Eval(float, float time, float* values) {
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int nextFrame = frame + 1;
+    DecompressFrame(frame);
+    DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
+    int numFrames = map->mNumFrames;
+    unsigned short* places = map->mBoneOffsets;
+    const DeltaCompressedData* data = map->mData;
+    int numChannels = data->mNumChannels;
+    if (time == wholeFrames || nextFrame >= numFrames) {
+        for (int i = 0; i < numChannels; i++) {
+            values[places[i]] = mSampleBuffer[i];
+        }
+    } else {
+        data->DecompressValuesIndexed(0, numChannels, frame, nextFrame, mSampleBuffer, values, 1,
+                                      places, time - wholeFrames);
+    }
+}
+
+bool FnDeltaLerpChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    if (mask == 0) {
+        if (mCachedMask != 0) {
+            mCachedMask = mask;
+            mCachedFrame = -1;
+        }
+        int frame = (int)time;
+        int wholeFrames = frame;
+        int nextFrame = frame + 1;
+        DecompressFrame(frame);
+        DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
+        int numFrames = map->mNumFrames;
+        unsigned short* places = map->mBoneOffsets;
+        const DeltaCompressedData* data = map->mData;
+        int numChannels = data->mNumChannels;
+        if (time == wholeFrames || nextFrame >= numFrames) {
+            for (int i = 0; i < numChannels; i++) {
+                pose[places[i]] = mSampleBuffer[i];
+            }
+        } else {
+            data->DecompressValuesIndexed(0, numChannels, frame, nextFrame, mSampleBuffer, pose, 1,
+                                          places, time - wholeFrames);
+        }
+    } else {
+        return EvalSQTMask(time, pose, mask);
+    }
+    return true;
+}
+
+bool FnDeltaLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
+    int i;
+    if (mask != mCachedMask) {
+        mCachedMask = mask;
+        mCachedFrame = -1;
+    }
+    DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
+    const DeltaCompressedData* data = map->mData;
+    unsigned short* places = map->mBoneOffsets;
+    int numFrames = map->mNumFrames;
+    int numChannels = data->mNumChannels;
+    if (mIndexedBones == 0 && numChannels != 0) {
+        mIndexedBones =
+            (unsigned short*)lbl_80626DD0->NewBlockAux(numChannels * sizeof(unsigned short));
+        for (i = 0; i < numChannels; i++) {
+            unsigned char bone = places[i] / 12;
+            if (mask->IsBoneSet(bone)) {
+                mIndexedBones[mIndexedBoneCount++] = i;
+            }
+        }
+    }
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int nextFrame = frame + 1;
+    DecompressFrame(1, frame);
+    if (time == wholeFrames || nextFrame >= numFrames) {
+        for (i = 0; i < mIndexedBoneCount; i++) {
+            int index = mIndexedBones[i];
+            pose[places[index]] = mSampleBuffer[index];
+        }
+    } else {
+        data->DecompressValuesIndexed(frame, nextFrame, mSampleBuffer, pose, 1, places,
+                                      time - wholeFrames, mIndexedBoneCount, mIndexedBones);
+    }
+    return true;
+}
+
+void FnDeltaQuatChan::Eval(float, float time, float* values) {
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int nextFrame = frame + 1;
+    DecompressFrame(frame);
+    DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
+    int numFrames = map->mNumFrames;
+    unsigned short* places = map->mBoneOffsets;
+    const DeltaCompressedData* data = map->mData;
+    int numChannels = data->mNumChannels;
+    if (time == wholeFrames || nextFrame >= numFrames) {
+        for (int i = 0, group = 0; i < numChannels; i += 4, group++) {
+            *(COORD4*)&values[places[group]] = *(COORD4*)&mSampleBuffer[i];
+        }
+    } else {
+        data->DecompressValuesIndexed(0, numChannels, frame, nextFrame, mSampleBuffer, values, 4,
+                                      places, time - wholeFrames);
+    }
+}
+
+bool FnDeltaQuatChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    if (mask == 0) {
+        if (mCachedMask != 0) {
+            mCachedMask = mask;
+            mCachedFrame = -1;
+        }
+        DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
+        unsigned short* places = map->mBoneOffsets;
+        const DeltaCompressedData* data = map->mData;
+        int numFrames = map->mNumFrames;
+        int numChannels = data->mNumChannels;
+        int frame = (int)time;
+        int wholeFrames = frame;
+        int nextFrame = frame + 1;
+        DecompressFrame(frame);
+        if (time == wholeFrames || nextFrame >= numFrames) {
+            for (int i = 0, group = 0; i < numChannels; i += 4, group++) {
+                *(COORD4*)&pose[places[group]] = *(COORD4*)&mSampleBuffer[i];
+            }
+        } else {
+            data->DecompressValuesIndexed(0, numChannels, frame, nextFrame, mSampleBuffer, pose, 4,
+                                          places, time - wholeFrames);
+        }
+    } else {
+        return EvalSQTMask(time, pose, mask);
+    }
+    return true;
+}
+
+bool FnDeltaQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
+    int i;
+    if (mask != mCachedMask) {
+        mCachedMask = mask;
+        mCachedFrame = -1;
+    }
+    DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
+    const DeltaCompressedData* data = map->mData;
+    unsigned short* places = map->mBoneOffsets;
+    int numFrames = map->mNumFrames;
+    int numChannels = data->mNumChannels;
+    if (mIndexedBones == 0 && numChannels != 0) {
+        mIndexedBones =
+            (unsigned short*)lbl_80626DD0->NewBlockAux(numChannels * sizeof(unsigned short));
+        int channel;
+        for (i = 0, channel = 0; channel < numChannels; i++, channel += 4) {
+            unsigned char bone = places[i] / 12;
+            if (mask->IsBoneSet(bone)) {
+                mIndexedBones[mIndexedBoneCount++] = i;
+            }
+        }
+    }
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int nextFrame = frame + 1;
+    DecompressFrame(4, frame);
+    if (time == wholeFrames || nextFrame >= numFrames) {
+        for (i = 0; i < mIndexedBoneCount; i++) {
+            int index = mIndexedBones[i];
+            *(COORD4*)&pose[places[index]] = *(COORD4*)&mSampleBuffer[index * 4];
+        }
+    } else {
+        data->DecompressValuesIndexed(frame, nextFrame, mSampleBuffer, pose, 4, places,
+                                      time - wholeFrames, mIndexedBoneCount, mIndexedBones);
+    }
+    return true;
+}
+
+// The first key whose frame is after a time. Key 0 stands for the start of the track, before the
+// first listed frame. The search starts at the key of the last call.
+inline int FnKeyDeltaChan::FindKey(float time) {
+    const KeyDeltaMap* map = (const KeyDeltaMap*)mMap;
+    int frame = (int)time;
+    const unsigned short* frameNumbers = map->mFrameNumbers;
+    int numKeys = map->mNumFrames;
+    if (time < frameNumbers[0]) {
+        return 0;
+    }
+    int i;
+    if (mCachedFrame <= 0) {
+        i = 0;
+    } else {
+        i = mCachedFrame - 1;
+    }
+    if (frameNumbers[i] <= frame) {
+        while (i < numKeys - 2 && frameNumbers[i + 1] <= frame) {
+            i++;
+        }
+    } else {
+        while (i > 0 && frameNumbers[i] > frame) {
+            i--;
+        }
+    }
+    return i + 1;
+}
+
+inline int FnKeyDeltaChan::DecompressKey(float time) {
+    int key = FindKey(time);
+    const DeltaCompressedData* data = ((const KeyDeltaMap*)mMap)->mData;
+    data->DecompressValues(0, data->mNumChannels, mCachedFrame, key, mSampleBuffer, mSampleBuffer);
+    mCachedFrame = key;
+    return key;
+}
+
+// The same for the groups that the mask picks.
+inline int FnKeyDeltaChan::DecompressKey(int groupSize, float time) {
+    int key = FindKey(time);
+    const DeltaCompressedData* data = ((const KeyDeltaMap*)mMap)->mData;
+    data->DecompressValues(groupSize, mCachedFrame, key, mSampleBuffer, mSampleBuffer,
+                           mIndexedBoneCount, mIndexedBones);
+    mCachedFrame = key;
+    return key;
+}
+
+bool FnKeyLerpChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    if (mask == 0) {
+        if (mCachedMask != 0) {
+            mCachedMask = mask;
+            mCachedFrame = -1;
+        }
+        int key = DecompressKey(time);
+        KeyDeltaMap* map = (KeyDeltaMap*)mMap;
+        const DeltaCompressedData* data = map->mData;
+        int numChannels = data->mNumChannels;
+        int numKeys = map->mNumFrames;
+        const unsigned short* frameNumbers = map->mFrameNumbers;
+        unsigned short* places = map->mBoneOffsets;
+        int keyFrame;
+        if (key == 0) {
+            keyFrame = 0;
+        } else {
+            keyFrame = frameNumbers[key - 1];
+        }
+        if (keyFrame == time || (key == numKeys - 1 && time > frameNumbers[numKeys - 2]) ||
+            (key == 0 && time < 0.0f)) {
+            for (int i = 0; i < numChannels; i++) {
+                pose[places[i]] = mSampleBuffer[i];
+            }
+        } else {
+            data->DecompressValuesIndexed(0, numChannels, key, key + 1, mSampleBuffer, pose, 1,
+                                          places,
+                                          (time - keyFrame) / (frameNumbers[key] - keyFrame));
+        }
+    } else {
+        return EvalSQTMask(time, pose, mask);
+    }
+    return true;
+}
+
+bool FnKeyLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
+    int i;
+    if (mask != mCachedMask) {
+        mCachedMask = mask;
+        mCachedFrame = -1;
+    }
+    KeyDeltaMap* map = (KeyDeltaMap*)mMap;
+    const DeltaCompressedData* data = map->mData;
+    int numChannels = data->mNumChannels;
+    int numKeys = map->mNumFrames;
+    const unsigned short* frameNumbers = map->mFrameNumbers;
+    unsigned short* places = map->mBoneOffsets;
+    if (mIndexedBones == 0 && numChannels != 0) {
+        mIndexedBones =
+            (unsigned short*)lbl_80626DD0->NewBlockAux(numChannels * sizeof(unsigned short));
+        for (i = 0; i < numChannels; i++) {
+            unsigned char bone = places[i] / 12;
+            if (mask->IsBoneSet(bone)) {
+                mIndexedBones[mIndexedBoneCount++] = i;
+            }
+        }
+    }
+    int key = DecompressKey(1, time);
+    int keyFrame;
+    if (key == 0) {
+        keyFrame = 0;
+    } else {
+        keyFrame = frameNumbers[key - 1];
+    }
+    if (keyFrame == time || (key == numKeys - 1 && time > frameNumbers[numKeys - 2]) ||
+        (key == 0 && time < 0.0f)) {
+        for (i = 0; i < mIndexedBoneCount; i++) {
+            int index = mIndexedBones[i];
+            pose[places[index]] = mSampleBuffer[index];
+        }
+    } else {
+        data->DecompressValuesIndexed(key, key + 1, mSampleBuffer, pose, 1, places,
+                                      (time - keyFrame) / (frameNumbers[key] - keyFrame),
+                                      mIndexedBoneCount, mIndexedBones);
+    }
+    return true;
+}
+
+bool FnKeyQuatChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    int i;
+    int channel;
+    if (mask == 0) {
+        if (mCachedMask != 0) {
+            mCachedMask = mask;
+            mCachedFrame = -1;
+        }
+        KeyDeltaMap* map = (KeyDeltaMap*)mMap;
+        const DeltaCompressedData* data = map->mData;
+        int numChannels = data->mNumChannels;
+        int numKeys = map->mNumFrames;
+        const unsigned short* frameNumbers = map->mFrameNumbers;
+        unsigned short* places = map->mBoneOffsets;
+        int key = DecompressKey(time);
+        int keyFrame;
+        if (key == 0) {
+            keyFrame = 0;
+        } else {
+            keyFrame = frameNumbers[key - 1];
+        }
+        if (keyFrame == time || (key == numKeys - 1 && time > frameNumbers[numKeys - 2]) ||
+            (key == 0 && time < 0.0f)) {
+            for (i = 0, channel = 0; channel < numChannels; i++, channel += 4) {
+                *(COORD4*)&pose[places[i]] = *(COORD4*)&mSampleBuffer[channel];
+            }
+        } else {
+            float weight = (time - keyFrame) / (frameNumbers[key] - keyFrame);
+            float next[4];
+            for (i = 0, channel = 0; channel < numChannels; i++, channel += 4) {
+                data->DecompressValues(channel, 4, key, key + 1, &mSampleBuffer[channel], next);
+                COORD4* bone = (COORD4*)&pose[places[i]];
+                QuatBlend(*(COORD4*)&mSampleBuffer[channel], *(COORD4*)next, weight, *bone);
+            }
+        }
+    } else {
+        return EvalSQTMask(time, pose, mask);
+    }
+    return true;
+}
+
+bool FnKeyQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
+    int i;
+    if (mask != mCachedMask) {
+        mCachedMask = mask;
+        mCachedFrame = -1;
+    }
+    KeyDeltaMap* map = (KeyDeltaMap*)mMap;
+    const DeltaCompressedData* data = map->mData;
+    int numChannels = data->mNumChannels;
+    int numKeys = map->mNumFrames;
+    const unsigned short* frameNumbers = map->mFrameNumbers;
+    unsigned short* places = map->mBoneOffsets;
+    if (mIndexedBones == 0 && numChannels != 0) {
+        mIndexedBones =
+            (unsigned short*)lbl_80626DD0->NewBlockAux(numChannels * sizeof(unsigned short));
+        int channel;
+        for (i = 0, channel = 0; channel < numChannels; i++, channel += 4) {
+            unsigned char bone = places[i] / 12;
+            if (mask->IsBoneSet(bone)) {
+                mIndexedBones[mIndexedBoneCount++] = i;
+            }
+        }
+    }
+    int key = DecompressKey(4, time);
+    int keyFrame;
+    if (key == 0) {
+        keyFrame = 0;
+    } else {
+        keyFrame = frameNumbers[key - 1];
+    }
+    if (keyFrame == time || (key == numKeys - 1 && time > frameNumbers[numKeys - 2]) ||
+        (key == 0 && time < 0.0f)) {
+        for (i = 0; i < mIndexedBoneCount; i++) {
+            int index = mIndexedBones[i];
+            *(COORD4*)&pose[places[index]] = *(COORD4*)&mSampleBuffer[index * 4];
+        }
+    } else {
+        float weight = (time - keyFrame) / (frameNumbers[key] - keyFrame);
+        float next[4];
+        for (i = 0; i < mIndexedBoneCount; i++) {
+            data->DecompressValues(mIndexedBones[i] * 4, 4, key, key + 1,
+                                   &mSampleBuffer[mIndexedBones[i] * 4], next);
+            COORD4* bone = (COORD4*)&pose[places[mIndexedBones[i]]];
+            QuatBlend(*(COORD4*)&mSampleBuffer[mIndexedBones[i] * 4], *(COORD4*)next, weight, *bone);
+        }
+    }
+    return true;
+}
+
+// The next address that a float can have.
+static inline const void* Align4(const void* data) {
+    return (const void*)(((int)data + 3) & ~3);
+}
+
+// Reads three packed values and moves on to the next three.
+static inline void UnpackF3(const StatelessF3::Range& range, const short*& sample, float* value) {
+    value[0] = range.mScale[0] * sample[0];
+    value[1] = range.mScale[1] * sample[1];
+    value[2] = range.mScale[2] * sample[2];
+    sample += 3;
+}
+
+// Puts the positions at a time into a pose, between two of the stored frames when the time falls
+// there. A track without frame numbers has every frame.
+bool FnStatelessF3::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    if (mUseFPS) {
+        time *= mFramesPerSecond;
+    }
+    int frame = (int)time;
+    int wholeFrames = frame;
+    const StatelessF3* channel = (const StatelessF3*)mMap;
+    int key;
+    bool interpolate;
+    float weight = 0.0f;
+    if (channel->mFrameNumbers == 0) {
+        if (frame < 0) {
+            key = 0;
+        } else if (frame >= channel->mNumFrames) {
+            key = channel->mNumFrames - 1;
+        } else {
+            key = frame;
+        }
+        interpolate = time != wholeFrames;
+        weight = time - wholeFrames;
+        if (key >= channel->mNumFrames - 1) {
+            interpolate = false;
+        }
+    } else {
+        if (frame < channel->mFrameNumbers[0]) {
+            key = 0;
+        } else {
+            int last = mKeyIndex > 0 ? mKeyIndex - 1 : 0;
+            if (channel->mFrameNumbers[last] <= frame) {
+                while (last < channel->mNumFrames - 2 &&
+                       channel->mFrameNumbers[last + 1] <= frame) {
+                    last++;
+                }
+            } else {
+                while (last > 0 && channel->mFrameNumbers[last] > frame) {
+                    last--;
+                }
+            }
+            key = last + 1;
+        }
+        if (key == 0) {
+            interpolate = time != 0.0f;
+            if (interpolate) {
+                weight = time / (float)(unsigned int)channel->mFrameNumbers[0];
+            }
+        } else {
+            float keyTime = (float)(unsigned int)channel->mFrameNumbers[key - 1];
+            interpolate = time != keyTime;
+            if (interpolate) {
+                weight = (time - keyTime) /
+                         ((float)(unsigned int)channel->mFrameNumbers[key] - keyTime);
+            }
+        }
+        if (key >= channel->mNumFrames - 1) {
+            interpolate = false;
+        }
+    }
+    mKeyIndex = key;
+    if (mask == 0) {
+        int numComponents = channel->mNumComponents;
+        const StatelessF3::Range* ranges = channel->mRanges;
+        const unsigned short* offsets = channel->mComponentOffsets;
+        const short* samples = (const short*)(ranges + numComponents);
+        const short* sample = samples + key * 3 * numComponents;
+        int i;
+        if (interpolate) {
+            const short* nextSample = samples + (key + 1) * 3 * numComponents;
+            for (i = 0; i < numComponents; i++) {
+                COORD3 from;
+                COORD3 to;
+                UnpackF3(ranges[i], sample, &from.x);
+                UnpackF3(ranges[i], nextSample, &to.x);
+                int offset = offsets[i];
+                pose[offset] = weight * (to.x - from.x) + from.x;
+                pose[offset + 1] = weight * (to.y - from.y) + from.y;
+                pose[offset + 2] = weight * (to.z - from.z) + from.z;
+            }
+        } else {
+            for (i = 0; i < numComponents; i++) {
+                int offset = offsets[i];
+                const float* scale = ranges[i].mScale;
+                pose[offset] = scale[0] * sample[0];
+                pose[offset + 1] = scale[1] * sample[1];
+                pose[offset + 2] = scale[2] * sample[2];
+                sample += 3;
+            }
+        }
+        if (channel->mNumConstComponents != 0) {
+            const COORD3* values = (const COORD3*)Align4(
+                samples + channel->mNumFrames * 3 * channel->mNumComponents);
+            const unsigned short* constOffsets =
+                channel->mComponentOffsets + channel->mNumComponents;
+            for (i = 0; i < channel->mNumConstComponents; i++) {
+                int offset = constOffsets[i];
+                pose[offset] = values[i].x;
+                pose[offset + 1] = values[i].y;
+                pose[offset + 2] = values[i].z;
+            }
+        }
+    } else {
+        return EvalSQTMask(time, pose, mask, interpolate, key, weight);
+    }
+    return true;
+}
+
+// The same for the bones of a mask, with the key and the weight already found. The stored positions
+// are only passed over for bones in the mask, so the ones after a bone outside it shift. The bones
+// that keep one position are tested with the numbers of the first moving bones.
+bool FnStatelessF3::EvalSQTMask(float time, float* pose, const BoneMask* mask, bool interpolate,
+                                int key, float weight) {
+    int i;
+    int offset;
+    if (mask != mCachedMask) {
+        mCachedMask = mask;
+    }
+    const StatelessF3* channel = (const StatelessF3*)mMap;
+    int numComponents = channel->mNumComponents;
+    const StatelessF3::Range* ranges = channel->mRanges;
+    const unsigned short* offsets = channel->mComponentOffsets;
+    const short* samples = (const short*)(ranges + numComponents);
+    const short* sample = samples + key * 3 * numComponents;
+    unsigned char bones[120];
+    int j = 0;
+    if (numComponents != 0) {
+        do {
+            bones[j] = offsets[j] / sizeof(COORD3);
+            j++;
+        } while (j < channel->mNumComponents);
+    }
+    if (interpolate) {
+        const short* nextSample = samples + (key + 1) * 3 * channel->mNumComponents;
+        for (i = 0; i < numComponents; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                COORD3 from;
+                COORD3 to;
+                UnpackF3(ranges[i], sample, &from.x);
+                UnpackF3(ranges[i], nextSample, &to.x);
+                offset = offsets[i];
+                pose[offset] = weight * (to.x - from.x) + from.x;
+                pose[offset + 1] = weight * (to.y - from.y) + from.y;
+                pose[offset + 2] = weight * (to.z - from.z) + from.z;
+            }
+        }
+    } else {
+        for (i = 0; i < numComponents; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                offset = offsets[i];
+                const float* scale = ranges[i].mScale;
+                pose[offset] = scale[0] * sample[0];
+                pose[offset + 1] = scale[1] * sample[1];
+                pose[offset + 2] = scale[2] * sample[2];
+                sample += 3;
+            }
+        }
+    }
+    if (channel->mNumConstComponents != 0) {
+        const COORD3* values = (const COORD3*)Align4(
+            samples + channel->mNumFrames * 3 * channel->mNumComponents);
+        const unsigned short* constOffsets = channel->mComponentOffsets + channel->mNumComponents;
+        for (i = 0; i < channel->mNumConstComponents; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                offset = constOffsets[i];
+                pose[offset] = values[i].x;
+                pose[offset + 1] = values[i].y;
+                pose[offset + 2] = values[i].z;
+            }
+        }
+    }
+    return true;
+}
+
+// EvalSQT with the key and the weight that the rotation track already found.
+bool FnStatelessF3::EvalSQTfast(float time, float* pose, const BoneMask* mask, bool interpolate,
+                                int key, float weight) {
+    mKeyIndex = key;
+    if (mask == 0) {
+        const StatelessF3* channel = (const StatelessF3*)mMap;
+        int numComponents = channel->mNumComponents;
+        const StatelessF3::Range* ranges = channel->mRanges;
+        const unsigned short* offsets = channel->mComponentOffsets;
+        const short* samples = (const short*)(ranges + numComponents);
+        const short* sample = samples + key * 3 * numComponents;
+        int i;
+        if (interpolate) {
+            const short* nextSample = samples + (key + 1) * 3 * numComponents;
+            for (i = 0; i < numComponents; i++) {
+                COORD3 from;
+                COORD3 to;
+                UnpackF3(ranges[i], sample, &from.x);
+                UnpackF3(ranges[i], nextSample, &to.x);
+                int offset = offsets[i];
+                pose[offset] = weight * (to.x - from.x) + from.x;
+                pose[offset + 1] = weight * (to.y - from.y) + from.y;
+                pose[offset + 2] = weight * (to.z - from.z) + from.z;
+            }
+        } else {
+            for (i = 0; i < numComponents; i++) {
+                int offset = offsets[i];
+                const float* scale = ranges[i].mScale;
+                pose[offset] = scale[0] * sample[0];
+                pose[offset + 1] = scale[1] * sample[1];
+                pose[offset + 2] = scale[2] * sample[2];
+                sample += 3;
+            }
+        }
+        if (channel->mNumConstComponents != 0) {
+            const COORD3* values = (const COORD3*)Align4(
+                samples + channel->mNumFrames * 3 * channel->mNumComponents);
+            const unsigned short* constOffsets =
+                channel->mComponentOffsets + channel->mNumComponents;
+            for (i = 0; i < channel->mNumConstComponents; i++) {
+                int offset = constOffsets[i];
+                pose[offset] = values[i].x;
+                pose[offset + 1] = values[i].y;
+                pose[offset + 2] = values[i].z;
+            }
+        }
+    } else {
+        return EvalSQTMask(time, pose, mask, interpolate, key, weight);
+    }
+    return true;
+}
+
+// Rotations are stored in half words: a float without its lowest 15 bits and the top bit of its
+// exponent, which is 0 for values below 2.
+static inline void ExpandHalf(unsigned short half, float* value) {
+    *(unsigned int*)value = ((half & 0x8000) << 16) | ((half & 0x7FFF) << 15);
+}
+
+// Puts the rotations at a time into a pose, as FnStatelessF3::EvalSQT does for positions, and then
+// the positions of the track that goes with them. The blended rotations are not normalized.
+bool FnStatelessQ::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    int i;
+    int index;
+    if (mUseFPS) {
+        time *= mFramesPerSecond;
+    }
+    int frame = (int)time;
+    int wholeFrames = frame;
+    const StatelessQ* channel = (const StatelessQ*)mMap;
+    int key;
+    bool interpolate;
+    float weight = 0.0f;
+    if (channel->mFrameNumbers == 0) {
+        if (frame < 0) {
+            key = 0;
+        } else if (frame >= channel->mNumFrames) {
+            key = channel->mNumFrames - 1;
+        } else {
+            key = frame;
+        }
+        interpolate = time != wholeFrames;
+        weight = time - wholeFrames;
+        if (key >= channel->mNumFrames - 1) {
+            interpolate = false;
+        }
+    } else {
+        if (frame < channel->mFrameNumbers[0]) {
+            key = 0;
+        } else {
+            int last = mKeyIndex > 0 ? mKeyIndex - 1 : 0;
+            if (channel->mFrameNumbers[last] <= frame) {
+                while (last < channel->mNumFrames - 2 &&
+                       channel->mFrameNumbers[last + 1] <= frame) {
+                    last++;
+                }
+            } else {
+                while (last > 0 && channel->mFrameNumbers[last] > frame) {
+                    last--;
+                }
+            }
+            key = last + 1;
+        }
+        if (key == 0) {
+            interpolate = time != 0.0f;
+            if (interpolate) {
+                weight = time / (float)(unsigned int)channel->mFrameNumbers[0];
+            }
+        } else {
+            float keyTime = (float)(unsigned int)channel->mFrameNumbers[key - 1];
+            interpolate = time != keyTime;
+            if (interpolate) {
+                weight = (time - keyTime) /
+                         ((float)(unsigned int)channel->mFrameNumbers[key] - keyTime);
+            }
+        }
+        if (key >= channel->mNumFrames - 1) {
+            interpolate = false;
+        }
+    }
+    mKeyIndex = key;
+    if (mask == 0) {
+        if (mCachedMask != 0) {
+            mCachedMask = mask;
+        }
+        int numBones = channel->mNumBones;
+        const unsigned short* rotations = channel->mRotations;
+        const unsigned short* rotation = rotations + key * 4 * numBones;
+        const unsigned char* bones = channel->mBoneIndices;
+        float* values = pose + 4;
+        if (interpolate && key < channel->mNumFrames - 1) {
+            const unsigned short* nextRotation = rotations + (key + 1) * 4 * numBones;
+            for (i = 0; i < numBones; i++) {
+                COORD4 from;
+                COORD4 to;
+                ExpandHalf(*rotation++, &from.x);
+                ExpandHalf(*rotation++, &from.y);
+                ExpandHalf(*rotation++, &from.z);
+                ExpandHalf(*rotation++, &from.w);
+                ExpandHalf(*nextRotation++, &to.x);
+                ExpandHalf(*nextRotation++, &to.y);
+                ExpandHalf(*nextRotation++, &to.z);
+                ExpandHalf(*nextRotation++, &to.w);
+                index = bones[i] * 12;
+                values[index] = weight * (to.x - from.x) + from.x;
+                values[index + 1] = weight * (to.y - from.y) + from.y;
+                values[index + 2] = weight * (to.z - from.z) + from.z;
+                values[index + 3] = weight * (to.w - from.w) + from.w;
+            }
+        } else {
+            for (i = 0; i < numBones; i++) {
+                index = bones[i] * 12;
+                ExpandHalf(*rotation++, &values[index++]);
+                ExpandHalf(*rotation++, &values[index++]);
+                ExpandHalf(*rotation++, &values[index++]);
+                ExpandHalf(*rotation++, &values[index]);
+            }
+        }
+        int numConstBones = channel->mNumConstBones;
+        if (numConstBones > 0) {
+            const unsigned short* constRotation =
+                rotations + channel->mNumFrames * 4 * channel->mNumBones;
+            const unsigned char* constBones = channel->mBoneIndices + channel->mNumBones;
+            for (i = 0; i < numConstBones; i++) {
+                index = constBones[i] * 12;
+                ExpandHalf(*constRotation++, &values[index++]);
+                ExpandHalf(*constRotation++, &values[index++]);
+                ExpandHalf(*constRotation++, &values[index++]);
+                ExpandHalf(*constRotation++, &values[index]);
+            }
+        }
+    } else {
+        EvalSQTMask(time, pose, mask, interpolate, key, weight);
+    }
+    if (channel->mPositionTrack != 0) {
+        channel->mPositionTrack->EvalSQTfast(time, pose, mask, interpolate, key, weight);
+    }
+    return true;
+}
+
+// The rotations for the bones of a mask. The stored rotations of the bones that do not move are
+// only passed over for bones in the mask.
+bool FnStatelessQ::EvalSQTMask(float time, float* pose, const BoneMask* mask, bool interpolate,
+                               int key, float weight) {
+    int i;
+    int index;
+    const unsigned short* from16;
+    const unsigned short* to16;
+    if (mask != mCachedMask) {
+        mCachedMask = mask;
+    }
+    const StatelessQ* channel = (const StatelessQ*)mMap;
+    int numBones = channel->mNumBones;
+    const unsigned char* bones = channel->mBoneIndices;
+    const unsigned short* rotations = channel->mRotations;
+    const unsigned short* rotation = rotations + key * 4 * numBones;
+    float* values = pose + 4;
+    if (interpolate && key < channel->mNumFrames - 1) {
+        const unsigned short* nextRotation = rotations + (key + 1) * 4 * numBones;
+        for (i = 0; i < numBones; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                from16 = rotation + i * 4;
+                to16 = nextRotation + i * 4;
+                COORD4 from;
+                COORD4 to;
+                ExpandHalf(*from16++, &from.x);
+                ExpandHalf(*from16++, &from.y);
+                ExpandHalf(*from16++, &from.z);
+                ExpandHalf(*from16++, &from.w);
+                ExpandHalf(*to16++, &to.x);
+                ExpandHalf(*to16++, &to.y);
+                ExpandHalf(*to16++, &to.z);
+                ExpandHalf(*to16++, &to.w);
+                index = bones[i] * 12;
+                values[index] = weight * (to.x - from.x) + from.x;
+                values[index + 1] = weight * (to.y - from.y) + from.y;
+                values[index + 2] = weight * (to.z - from.z) + from.z;
+                values[index + 3] = weight * (to.w - from.w) + from.w;
+            }
+        }
+    } else {
+        for (i = 0; i < numBones; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                from16 = rotation + i * 4;
+                index = bones[i] * 12;
+                ExpandHalf(*from16++, &values[index++]);
+                ExpandHalf(*from16++, &values[index++]);
+                ExpandHalf(*from16++, &values[index++]);
+                ExpandHalf(*from16++, &values[index]);
+            }
+        }
+    }
+    int numConstBones = channel->mNumConstBones;
+    if (numConstBones > 0) {
+        const unsigned short* constRotation =
+            rotations + channel->mNumFrames * 4 * channel->mNumBones;
+        const unsigned char* constBones = channel->mBoneIndices + channel->mNumBones;
+        for (i = 0; i < numConstBones; i++) {
+            if (mask->IsBoneSet(constBones[i])) {
+                index = constBones[i] * 12;
+                ExpandHalf(*constRotation++, &values[index++]);
+                ExpandHalf(*constRotation++, &values[index++]);
+                ExpandHalf(*constRotation++, &values[index++]);
+                ExpandHalf(*constRotation++, &values[index]);
+            }
+        }
+    }
+    return true;
+}
+
+// Mixes two rotations part by part, without the way round or the length.
+static inline void Lerp(const COORD4& from, const COORD4& to, float weight, COORD4& result) {
+    result.x = weight * (to.x - from.x) + from.x;
+    result.y = weight * (to.y - from.y) + from.y;
+    result.z = weight * (to.z - from.z) + from.z;
+    result.w = weight * (to.w - from.w) + from.w;
+}
+
+// Takes the rotations of a bin from its frame first to its frame last, one step for each frame.
+inline void FnDeltaQFast::AddDelta(DeltaQFastPhysical* physical, DeltaQFast* map, int first,
+                                   int last, COORD4* rotations) {
+    DeltaQFastDelta* delta = (DeltaQFastDelta*)(physical + map->mNumBones) + first * map->mNumBones;
+    for (int frame = first; frame < last; frame++) {
+        for (int i = 0; i < map->mNumBones; i++) {
+            COORD4 step;
+            delta->Unpack(mScales[i], step);
+            rotations[i].x += step.x;
+            rotations[i].y += step.y;
+            rotations[i].z += step.z;
+            rotations[i].w += step.w;
+            delta++;
+        }
+    }
+}
+
+// The same backwards, from a later frame to an earlier one.
+inline void FnDeltaQFast::SubDelta(DeltaQFastPhysical* physical, DeltaQFast* map, int first,
+                                   int last, COORD4* rotations) {
+    DeltaQFastDelta* delta =
+        (DeltaQFastDelta*)(physical + map->mNumBones) + (first * map->mNumBones - 1);
+    for (int frame = first - 1; frame >= last; frame--) {
+        for (int i = map->mNumBones - 1; i >= 0; i--) {
+            COORD4 step;
+            delta->Unpack(mScales[i], step);
+            rotations[i].x -= step.x;
+            rotations[i].y -= step.y;
+            rotations[i].z -= step.z;
+            rotations[i].w -= step.w;
+            delta--;
+        }
+    }
+}
+
+// Finds the parts of the new map and makes room for the bones' scales and two sets of rotations.
+// A player that already had a map would lose its earlier allocation.
+void FnDeltaQFast::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+    DeltaQFast* channel = (DeltaQFast*)map;
+    DeltaQFastRange* ranges = channel->mRanges;
+    mBins = (unsigned char*)&ranges[channel->mNumBones];
+    mConstBones = channel->GetConstBoneIdx();
+    mConstRotations = channel->GetConstPhysical();
+    mBinSize = channel->GetBinSize();
+    if (channel->mNumBones != 0) {
+        int rangesSize = channel->mNumBones * sizeof(DeltaQFastScale);
+        int samplesSize = channel->mNumBones * sizeof(COORD4);
+        char* block = (char*)lbl_80626DD0->NewBlockAux(samplesSize + samplesSize + rangesSize);
+        mScales = (DeltaQFastScale*)block;
+        mUnk20 = (COORD4*)(block + rangesSize);
+        mRotations = mUnk20;
+        mUnk2C = (COORD4*)(block + rangesSize + samplesSize);
+        mNextRotations = mUnk2C;
+        for (int i = 0; i < channel->mNumBones; i++) {
+            ranges[i].Unpack(mScales[i]);
+        }
+    }
+}
+
+// The numbers of the bones that do not move. They follow the last bin, which can be short.
+inline unsigned char* DeltaQFast::GetConstBoneIdx() {
+    int numBins = mNumFrames / (unsigned int)GetBinLength();
+    DeltaQFastRange* ranges = mRanges;
+    unsigned char* data = (unsigned char*)&ranges[mNumBones] + GetBinSize() * numBins;
+    int rest = mNumFrames - numBins * GetBinLength();
+    if (rest > 0) {
+        data += GetFramesSize(rest);
+    }
+    return data;
+}
+
+// Their rotations, from the next even address.
+inline DeltaQFastPhysical* DeltaQFast::GetConstPhysical() {
+    return (DeltaQFastPhysical*)(((int)GetConstBoneIdx() + mNumConstBones + 1) & ~1);
+}
+
+// Puts the rotations at a time into a pose. The player keeps the rotations of the last key and
+// reaches a key nearby by single steps; another bin starts from its whole rotations.
+bool FnDeltaQFast::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    if (mask == 0) {
+        if (mCachedMask != 0) {
+            mCachedMask = mask;
+            mNextKey = mKey = -1;
+        }
+        DeltaQFast* map = (DeltaQFast*)mMap;
+        COORD4* rotations = (COORD4*)(pose + 4);
+        const unsigned char* bones = map->mBones;
+        if (map->mNumBones != 0) {
+            int frame = (int)time;
+            int wholeFrames = frame;
+            int key;
+            if (map->mFrameNumbers == 0) {
+                if (frame < 0) {
+                    key = 0;
+                } else if (frame >= map->mNumFrames) {
+                    key = map->mNumFrames - 1;
+                } else {
+                    key = frame;
+                }
+            } else {
+                if (frame < map->mFrameNumbers[0]) {
+                    key = 0;
+                } else {
+                    int last;
+                    if (mKey <= 0) {
+                        last = 0;
+                    } else {
+                        last = mKey - 1;
+                    }
+                    if (map->mFrameNumbers[last] <= frame) {
+                        while (last < map->mNumFrames - 2 &&
+                               map->mFrameNumbers[last + 1] <= frame) {
+                            last++;
+                        }
+                    } else {
+                        while (last > 0 && map->mFrameNumbers[last] > frame) {
+                            last--;
+                        }
+                    }
+                    key = last + 1;
+                }
+            }
+            int cachedBin = mKey >> map->mBinShift;
+            int bin = key >> map->mBinShift;
+            int binMask = map->GetBinMask();
+            int binFrame = key & binMask;
+            int nextKey = key + 1;
+            if (mNextKey == key) {
+                COORD4* next = mNextRotations;
+                COORD4* current = mRotations;
+                mRotations = next;
+                mNextRotations = current;
+                mNextKey = mKey;
+            } else {
+                if (mKey == nextKey) {
+                    for (int i = 0; i < map->mNumBones; i++) {
+                        mNextRotations[i] = mRotations[i];
+                    }
+                    mNextKey = mKey;
+                }
+                DeltaQFastPhysical* physical = (DeltaQFastPhysical*)(mBins + bin * mBinSize);
+                bool restart = key < mKey && !lbl_80627280;
+                int cachedBinFrame;
+                if (mKey == -1 || bin != cachedBin || binFrame == 0 || restart) {
+                    for (int i = 0; i < map->mNumBones; i++) {
+                        physical[i].Unpack(mRotations[i]);
+                    }
+                    cachedBinFrame = 0;
+                } else {
+                    cachedBinFrame = mKey & binMask;
+                }
+                if (cachedBinFrame < binFrame) {
+                    AddDelta(physical, map, cachedBinFrame, binFrame, mRotations);
+                } else if (cachedBinFrame > binFrame) {
+                    SubDelta(physical, map, cachedBinFrame, binFrame, mRotations);
+                }
+            }
+            mKey = key;
+            bool interpolate;
+            float weight;
+            if (map->mFrameNumbers == 0) {
+                interpolate = time != wholeFrames;
+                if (interpolate) {
+                    weight = time - wholeFrames;
+                }
+            } else if (key == 0) {
+                interpolate = time != 0.0f;
+                if (interpolate) {
+                    weight = time / (float)(unsigned int)map->mFrameNumbers[0];
+                }
+            } else {
+                float keyTime = (float)(unsigned int)map->mFrameNumbers[key - 1];
+                interpolate = time != keyTime;
+                if (interpolate) {
+                    weight = (time - keyTime) /
+                             ((float)(unsigned int)map->mFrameNumbers[key] - keyTime);
+                }
+            }
+            if (interpolate && key < map->mNumFrames - 1) {
+                UpdateNextQs(map, nextKey, bin, binFrame);
+                for (int i = 0; i < map->mNumBones; i++) {
+                    Lerp(mRotations[i], mNextRotations[i], weight, rotations[bones[i] * 3]);
+                }
+            } else {
+                for (int i = 0; i < map->mNumBones; i++) {
+                    rotations[bones[i] * 3] = mRotations[i];
+                }
+            }
+        }
+        if (map->mNumConstBones != 0) {
+            for (int i = 0; i < map->mNumConstBones; i++) {
+                mConstRotations[i].Unpack(rotations[mConstBones[i] * 3]);
+            }
+        }
+        return true;
+    }
+    return EvalSQTMask(time, pose, mask);
+}
+
+// Makes the rotations of the key after the current one: a step on, or the start of the next bin.
+void FnDeltaQFast::UpdateNextQs(DeltaQFast* map, int key, int bin, int binFrame) {
+    if (key != mNextKey) {
+        int nextBin = key >> map->mBinShift;
+        DeltaQFastPhysical* physical = (DeltaQFastPhysical*)(mBins + nextBin * mBinSize);
+        if (nextBin != bin) {
+            for (int i = 0; i < map->mNumBones; i++) {
+                physical[i].Unpack(mNextRotations[i]);
+            }
+        } else {
+            DeltaQFastDelta* delta =
+                (DeltaQFastDelta*)(physical + map->mNumBones) + binFrame * map->mNumBones;
+            for (int i = 0; i < map->mNumBones; i++) {
+                COORD4 step;
+                delta->Unpack(mScales[i], step);
+                mNextRotations[i].x = step.x + mRotations[i].x;
+                mNextRotations[i].y = step.y + mRotations[i].y;
+                mNextRotations[i].z = step.z + mRotations[i].z;
+                mNextRotations[i].w = step.w + mRotations[i].w;
+                delta++;
+            }
+        }
+        mNextKey = key;
+    }
+}
+
+// The same as EvalSQT for the bones of a mask.
+bool FnDeltaQFast::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
+    if (mask != mCachedMask) {
+        mCachedMask = mask;
+        mNextKey = mKey = -1;
+    }
+    DeltaQFast* map = (DeltaQFast*)mMap;
+    COORD4* rotations = (COORD4*)(pose + 4);
+    const unsigned char* bones = map->mBones;
+    if (map->mNumBones != 0) {
+        int frame = (int)time;
+        int wholeFrames = frame;
+        int key;
+        if (map->mFrameNumbers == 0) {
+            if (frame < 0) {
+                key = 0;
+            } else if (frame >= map->mNumFrames) {
+                key = map->mNumFrames - 1;
+            } else {
+                key = frame;
+            }
+        } else {
+            if (frame < map->mFrameNumbers[0]) {
+                key = 0;
+            } else {
+                int last;
+                if (mKey <= 0) {
+                    last = 0;
+                } else {
+                    last = mKey - 1;
+                }
+                if (map->mFrameNumbers[last] <= frame) {
+                    while (last < map->mNumFrames - 2 && map->mFrameNumbers[last + 1] <= frame) {
+                        last++;
+                    }
+                } else {
+                    while (last > 0 && map->mFrameNumbers[last] > frame) {
+                        last--;
+                    }
+                }
+                key = last + 1;
+            }
+        }
+        int cachedBin = mKey >> map->mBinShift;
+        int bin = key >> map->mBinShift;
+        int binMask = map->GetBinMask();
+        int binFrame = key & binMask;
+        int nextKey = key + 1;
+        if (mNextKey == key) {
+            COORD4* next = mNextRotations;
+            COORD4* current = mRotations;
+            mRotations = next;
+            mNextRotations = current;
+            mNextKey = mKey;
+        } else {
+            if (mKey == nextKey) {
+                for (int i = 0; i < map->mNumBones; i++) {
+                    mNextRotations[i] = mRotations[i];
+                }
+                mNextKey = mKey;
+            }
+            DeltaQFastPhysical* physical = (DeltaQFastPhysical*)(mBins + bin * mBinSize);
+            bool restart = key < mKey && !lbl_80627280;
+            int cachedBinFrame;
+            if (mKey == -1 || bin != cachedBin || restart) {
+                for (int i = 0; i < map->mNumBones; i++) {
+                    if (mask->IsBoneSet(bones[i])) {
+                        physical[i].Unpack(mRotations[i]);
+                    }
+                }
+                cachedBinFrame = 0;
+            } else {
+                cachedBinFrame = mKey & binMask;
+            }
+            if (cachedBinFrame < binFrame) {
+                AddDeltaMask(physical, map, cachedBinFrame, binFrame, mRotations, mask);
+            } else if (cachedBinFrame > binFrame) {
+                SubDeltaMask(physical, map, cachedBinFrame, binFrame, mRotations, mask);
+            }
+        }
+        mKey = key;
+        bool interpolate;
+        float weight;
+        if (map->mFrameNumbers == 0) {
+            interpolate = time != wholeFrames;
+            if (interpolate) {
+                weight = time - wholeFrames;
+            }
+        } else if (key == 0) {
+            interpolate = time != 0.0f;
+            if (interpolate) {
+                weight = time / (float)(unsigned int)map->mFrameNumbers[0];
+            }
+        } else {
+            float keyTime = (float)(unsigned int)map->mFrameNumbers[key - 1];
+            interpolate = time != keyTime;
+            if (interpolate) {
+                weight =
+                    (time - keyTime) / ((float)(unsigned int)map->mFrameNumbers[key] - keyTime);
+            }
+        }
+        if (interpolate && key < map->mNumFrames - 1) {
+            UpdateNextQsMask(map, nextKey, bin, binFrame, mask);
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    Lerp(mRotations[i], mNextRotations[i], weight, rotations[bones[i] * 3]);
+                }
+            }
+        } else {
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    rotations[bones[i] * 3] = mRotations[i];
+                }
+            }
+        }
+    }
+    if (map->mNumConstBones != 0) {
+        for (int i = 0; i < map->mNumConstBones; i++) {
+            if (mask->IsBoneSet(mConstBones[i])) {
+                mConstRotations[i].Unpack(rotations[mConstBones[i] * 3]);
+            }
+        }
+    }
+    return true;
+}
+
+// AddDelta for the bones of a mask.
+void FnDeltaQFast::AddDeltaMask(DeltaQFastPhysical* physical, DeltaQFast* map, int first,
+                                int last, COORD4* rotations, const BoneMask* mask) {
+    const unsigned char* bones = map->mBones;
+    DeltaQFastDelta* delta = (DeltaQFastDelta*)(physical + map->mNumBones) + first * map->mNumBones;
+    for (int frame = first; frame < last; frame++) {
+        for (int i = 0; i < map->mNumBones; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                COORD4 step;
+                delta->Unpack(mScales[i], step);
+                rotations[i].x += step.x;
+                rotations[i].y += step.y;
+                rotations[i].z += step.z;
+                rotations[i].w += step.w;
+            }
+            delta++;
+        }
+    }
+}
+
+// SubDelta for the bones of a mask.
+void FnDeltaQFast::SubDeltaMask(DeltaQFastPhysical* physical, DeltaQFast* map, int first,
+                                int last, COORD4* rotations, const BoneMask* mask) {
+    const unsigned char* bones = map->mBones;
+    DeltaQFastDelta* delta =
+        (DeltaQFastDelta*)(physical + map->mNumBones) + (first * map->mNumBones - 1);
+    for (int frame = first - 1; frame >= last; frame--) {
+        for (int i = map->mNumBones - 1; i >= 0; i--) {
+            if (mask->IsBoneSet(bones[i])) {
+                COORD4 step;
+                delta->Unpack(mScales[i], step);
+                rotations[i].x -= step.x;
+                rotations[i].y -= step.y;
+                rotations[i].z -= step.z;
+                rotations[i].w -= step.w;
+            }
+            delta--;
+        }
+    }
+}
+
+// UpdateNextQs for the bones of a mask.
+void FnDeltaQFast::UpdateNextQsMask(DeltaQFast* map, int key, int bin, int binFrame,
+                                    const BoneMask* mask) {
+    if (key != mNextKey) {
+        int nextBin = key >> map->mBinShift;
+        const unsigned char* bones = map->mBones;
+        DeltaQFastPhysical* physical = (DeltaQFastPhysical*)(mBins + nextBin * mBinSize);
+        if (nextBin != bin) {
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    physical[i].Unpack(mNextRotations[i]);
+                }
+            }
+        } else {
+            DeltaQFastDelta* delta =
+                (DeltaQFastDelta*)(physical + map->mNumBones) + binFrame * map->mNumBones;
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    COORD4 step;
+                    delta->Unpack(mScales[i], step);
+                    mNextRotations[i].x = step.x + mRotations[i].x;
+                    mNextRotations[i].y = step.y + mRotations[i].y;
+                    mNextRotations[i].z = step.z + mRotations[i].z;
+                    mNextRotations[i].w = step.w + mRotations[i].w;
+                }
+                delta++;
+            }
+        }
+        mNextKey = key;
+    }
+}
+
+// Puts the palette's pose at a time into a pose. Between two keys the weight follows a smooth
+// curve. A palette lists its values from the first bone, and the loops run from the last.
+bool FnPoseAnim::EvalPose(float time, const PosePaletteBank* palette, float* pose) {
+    const PoseAnim* channel = (const PoseAnim*)mMap;
+    int frame = (int)time;
+    bool interpolate = false;
+    float weight = 0.0f;
+    int key;
+    int i;
+    if (time <= channel->mFrameNumbers[0]) {
+        key = 0;
+    } else {
+        if (time >= channel->mFrameNumbers[channel->mNumFrames - 1]) {
+            key = channel->mNumFrames - 1;
+        } else {
+            const unsigned short* frameNumbers = channel->mFrameNumbers;
+            key = mKeyIndex;
+            if (frameNumbers[key] <= frame) {
+                while (key < channel->mNumFrames - 1 && frameNumbers[key + 1] <= frame) {
+                    key++;
+                }
+            } else {
+                while (key > 0 && frameNumbers[key] > frame) {
+                    key--;
+                }
+            }
+            if (channel->mNumFrames != 0) {
+                float keyTime = (float)(unsigned int)frameNumbers[key];
+                interpolate = time != keyTime;
+                if (interpolate) {
+                    weight = (time - keyTime) /
+                             ((float)(unsigned int)frameNumbers[key + 1] - keyTime);
+                }
+            }
+        }
+    }
+    mKeyIndex = key;
+    const PosePalette* poses = palette->mPalettes[channel->mPalette];
+    int index = channel->mPoses[key];
+    const float* values = poses->mPoses;
+    int numRotations = poses->mNumRotations;
+    int numPositions = poses->mNumPositions;
+    const unsigned short* offsets = poses->mOffsets;
+    if (interpolate) {
+        int nextIndex = channel->mPoses[key + 1];
+        weight = weight * ((3.0f - 2.0f * weight) * weight);
+        int from = (index + 1) * ((numRotations + numPositions) * 4) - 4;
+        int to = (nextIndex + 1) * ((numRotations + numPositions) * 4) - 4;
+        for (i = numPositions - 1; i >= 0; i--) {
+            int offset = offsets[numRotations + i];
+            pose[offset] = (values[to] - values[from]) * weight + values[from];
+            pose[offset + 1] = (values[to + 1] - values[from + 1]) * weight + values[from + 1];
+            pose[offset + 2] = (values[to + 2] - values[from + 2]) * weight + values[from + 2];
+            from -= 4;
+            to -= 4;
+        }
+        for (i = numRotations - 1; i >= 0; i--) {
+            QuatBlend(*(const COORD4*)&values[from], *(const COORD4*)&values[to], weight,
+                      *(COORD4*)&pose[offsets[i]]);
+            from -= 4;
+            to -= 4;
+        }
+    } else {
+        int from = (index + 1) * ((numRotations + numPositions) * 4) - 4;
+        for (i = numPositions - 1; i >= 0; i--) {
+            int offset = offsets[numRotations + i];
+            pose[offset] = values[from];
+            pose[offset + 1] = values[from + 1];
+            pose[offset + 2] = values[from + 2];
+            from -= 4;
+        }
+        for (i = numRotations - 1; i >= 0; i--) {
+            int offset = offsets[i];
+            pose[offset] = values[from];
+            pose[offset + 1] = values[from + 1];
+            pose[offset + 2] = values[from + 2];
+            pose[offset + 3] = values[from + 3];
+            from -= 4;
+        }
+    }
     return true;
 }
 
