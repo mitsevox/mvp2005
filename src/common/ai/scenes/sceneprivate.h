@@ -1,16 +1,37 @@
 #ifndef SCENEPRIVATE_H
 #define SCENEPRIVATE_H
 
+#include "common/animation/animactor.h"
 #include "common/clamp.h"
 #include "realcore/realmath.h"
 
+class cPlayer;
 class cScene;
-class cSceneObject;
 
 // A scene actor and the art asset key used to order it.
 struct cSceneSortEntry {
-    cSceneObject* mObject;
+    cPlayer* mPlayer;
     char mKey[16];
+};
+
+// Keeps what the ballpark's collision tests find (constructor 0x8019B24C). In progress: its code is
+// still in assembly.
+class cColliderManager : public cAnimClient {
+public:
+    cColliderManager(cScene* scene);
+    virtual ~cColliderManager();
+    virtual void Slot17();
+
+    void Reset();
+
+private:
+    char mPad24[0x3C8];
+};
+
+// Something the scene can own that nothing in this build makes (destructor 0x8019D014).
+class Unk8019D014 {
+public:
+    ~Unk8019D014();
 };
 
 // The scene-owned replay state. In progress: only the fields used here are described.
@@ -21,34 +42,54 @@ public:
 
     void Reset();
     void Stop();
+    // Plays the pitch again for a highlight, from just after its release.
+    void StartHighlight();
     void CheckQuickReplayRequest();
+    // Whether there is a pitch to show again and nothing else is being shown.
+    int CanReplay();
+    // Runs the controls of whoever may move the replay, and leaves it when it is over.
+    void Update();
     bool NextController(int& controller);
-    void ClearCameraRequest();
+    void StopAutoPlay();
     void NextCamera();
+    // The last moment the replay shows, in seconds.
+    float GetEndTime();
     // A replay is being shown.
     int IsActive() const { return mActive; }
-    // The player of the game steers its camera by hand.
-    int IsManual() const { return mManual; }
+    // It shows the last pitch only.
+    int IsQuick() const { return mQuick; }
+    // Draws what is shown over a replay.
+    void Draw();
+    // How fast it is moved by hand: 1 is as fast as the game.
+    float GetSpeed() const { return mSpeed; }
+    // The play button is down: the replay runs as fast as the game.
+    int IsPlaying() const { return mPlaying; }
 
 private:
+    // When the last pitch left the pitcher's hand, or -1 when none has.
+    float GetPitchTime();
     void SetActive(int active);
     void StartQuickReplay(int controller);
+    void Leave();
+    void UpdateSpeed(int controller);
     void UpdateCameraControls(int controller);
     void UpdateManualCameraPosition(int controller);
-    void StartCameraTransition();
+    void PressPlayButton();
+    void DrawCameraMarker();
+    void SetSpeed(float speed) { mSpeed = speed; }
 
     cScene* mScene;        // 0x00 owns this replay state
     COORD3 mPosition;      // 0x04 replay position
     int mUnk10;            // 0x10 written by the camera update
     int mUnk14;            // 0x14 read by the camera update
-    int mManual;           // 0x18 selects which camera modes to skip
-    int mCameraRequest;    // 0x1C cleared when a camera request is consumed
+    int mQuick;            // 0x18 shows the last pitch only, with cameras of its own
+    int mAutoPlay;         // 0x1C runs slowly by itself until someone moves it
     int mActive;           // 0x20 replay activation state
-    float mUnk24;          // 0x24 clock value in replay setup
-    void* mCameraResource; // 0x28 loaded replay camera resource
-    int mUnk2C;            // 0x2C still unresolved
-    int mCameraTransitionDeadline; // 0x30 timer tick when the transition expires
-    int mCameraTransitionPending;  // 0x34 remains set until the transition expires
+    float mSpeed;          // 0x24 how fast it is moved: 1 is as fast as the game
+    void* mScreen;         // 0x28 the replay's controls on the screen, or 0
+    int mPlaying;          // 0x2C runs at full speed by itself
+    int mButtonDeadline;   // 0x30 timer tick when the play button lets go
+    int mButtonPressed;    // 0x34 the play button is shown pressed
     int mCamera;           // 0x38 selected replay-camera index
 };
 

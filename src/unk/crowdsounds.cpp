@@ -13,7 +13,7 @@ void LoadUnk802B9098(const char* path);
 void ReleaseUnk802B90EC();
 
 // Changes what the people in the stands do.
-extern "C" void fn_80306AC0(cBallparkCrowd* crowd, int animation);
+extern "C" void fn_80306AC0(cCrowdRender* crowd, int animation);
 
 // The tables start empty: no reaction to any play, and no shouts.
 CrowdSounds::CrowdSounds()

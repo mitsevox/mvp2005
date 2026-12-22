@@ -52,7 +52,7 @@ void cSceneBase::Reset()
     mUnk55C = 0;
     mLastFrame = 0;
     mFrameCount = 0;
-    mUnk54C = 0;
+    mDrawnLayer = 0;
     mUnk550 = 0;
     mUnk548 = 0;
 }

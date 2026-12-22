@@ -100,7 +100,7 @@ class cBackend : public cLibNodeUser {
 public:
     cBackend(cGameConditions* conditions);
     virtual ~cBackend();
-    virtual void OnEvent(int code, void* payload);
+    virtual void OnEvent(int code, cGameEvent* payload, int value);
 
     void Reset();
     void Restart();

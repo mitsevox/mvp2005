@@ -5,6 +5,7 @@
 #ifndef BALL_H
 #define BALL_H
 
+#include "gamelib/corelib/libnode.h"
 #include "gamelib/tunables.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/animactor.h"
@@ -251,16 +252,19 @@ struct cBallTrackEntry {
 // The ball in play: the actor at the scene's +0x6CC (constructor 0x80187190, which builds the
 // cAnimActor base first). The name is ours. In progress: only the fields accessed by the current
 // declarations and implementations are identified.
-class cBallActor : public cAnimActor {
+class cBallActor : public cAnimActor, public cLibNodeUser {
 public:
     // The scene is retained at +0x44C. A nonzero mode also allocates 120 0x20-byte objects
     // at +0xBFC and is passed on as the flight model's mode.
     cBallActor(cScene* scene, int mode);
+    virtual ~cBallActor();
     virtual void ClientSlot5();
     virtual int SavePose(unsigned int** stream);
     virtual void ClearTrack(int track);
     virtual void SetModelNoPose(int noPose);
 
+    // Puts the ball back to how it starts a game, in nobody's hands.
+    void Init();
     // True when +0x4E8 is above the scene's frame count scaled by a constant (0x80188EF4).
     bool Unk80188EF4();
     // Position after a time offset, or the held ball's current position.
@@ -284,6 +288,8 @@ public:
     void SetUnk4E8(float seconds);
     bool Unk8018AD20();
     void GetLaunchParameters(float& azimuth, float& elevation, float& speed);
+    // The saved state of the ball's pose: rolling, thrown and so on.
+    int GetPoseState() const { return mPoseState; }
     // The time along the current prediction, in seconds.
     float GetFlightTime() { return mFlightTime; }
 
@@ -331,7 +337,6 @@ public:
     int GetSurfaceGroup(int kind);
     int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
 
-    char mPad360[0xC];      // 0x360 secondary cLibNode subobject
     cPlayer* mAttachedPlayer; // 0x36C holder, or 0 during free motion
     int mUnk370;            // 0x370 reset when clearing a track
     int mUnk374;            // 0x374 cleared on prediction reset
@@ -382,7 +387,7 @@ public:
     char mPad4C8[0xC];      // 0x4C8 layout unknown
     cPlayer* mUnk4D4;      // 0x4D4 player retained while a change is pending
     char mPad4D8[4];        // 0x4D8 layout unknown
-    int mUnk4DC;            // 0x4DC cleared on prediction reset
+    int mHitDistance;       // 0x4DC feet from home plate once the ball is hit, 0 before that
     int mUnk4E0;            // 0x4E0 cleared on prediction reset
     char mPad4E4[4];        // 0x4E4 layout unknown
     float mUnk4E8;          // 0x4E8 threshold in scene seconds

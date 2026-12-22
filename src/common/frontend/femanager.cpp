@@ -3,6 +3,7 @@
 
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
+#include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
@@ -39,8 +40,6 @@ extern "C" void* fn_800C5E28();
 extern "C" void fn_800C5F40(void* loader);
 extern "C" void fn_800C6624(void* loader);
 
-// The loading bar of the disc's loading screen.
-extern "C" void fn_80316B8C(cRenderManager* manager, int);
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern cRenderClientPool* lbl_8061FF44;
 
@@ -65,7 +64,6 @@ extern "C" int fn_80580C50();
 
 cScene* GetSceneAt(unsigned int slot);
 extern "C" int fn_8011AA4C();
-extern "C" void fn_801A7B5C(cSceneReplay* replay);
 extern "C" void fn_800E1EF8();
 
 int IsControllerControlActive(int pad, int control);
@@ -453,7 +451,7 @@ void cFEManager::Init(int gameState)
     mLayout->InitScreens();
     mLayout->OnEnter();
     mLayout->Update();
-    fn_80316B8C(lbl_8061FEDC, 3);
+    lbl_8061FEDC->Unk80316B8C(3);
     mUnkC0 = !mInGame;
     SetUnk8061AC54(2);
     cScene* scene = gFirstGameLoop->GetScene(0);
@@ -502,7 +500,7 @@ void cFEManager::ClientSlot5()
         if (gReplayActive && mInGame) {
             cFEScreen* screen = FindScreen("UNPLUGGEDCTRL");
             if (!screen || !screen->IsVisible())
-                fn_801A7B5C(GetSceneAt(0)->mReplay);
+                GetSceneAt(0)->mReplay->Update();
         }
         if (mIsDemo) {
             int over = 0;
@@ -618,7 +616,7 @@ void cFEManager::Update()
         if (scene) {
             if (scene->GetLayerCamera(1)->Slot9())
                 cameraActive = true;
-            if (scene->mUnk784 || scene->IsUnk780())
+            if (scene->mBullpenMenuOpen || scene->IsManagerMenuOpen())
                 sceneAsks = true;
         }
     }

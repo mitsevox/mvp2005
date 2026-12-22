@@ -325,7 +325,7 @@ float cBatterAICPU::GetZoneScore(const COORD2& point)
 {
     float score = 0.0f;
     int zone = mBatterAI->mUnk8.Unk801D7A3C(mBatterAI->mUnk8.Unk801D7998(point));
-    if (fn_801A6DB8(mScene)->mUnk30)
+    if (mScene->GetRules()->mUnk30)
         zone = 2;
     switch (zone) {
     case -1:
@@ -1830,7 +1830,7 @@ void cBatterAIUnkE0::SendAtBatResult()
             mUnk38 = 0;
     }
 
-    if (fn_801A6DB8(mScene)->mEnableBatterProgression
+    if (mScene->GetRules()->mEnableBatterProgression
         && (mScene->mUnk700->mUmpireAI->GetBallPutInPlay() || mScene->mUnk700->GetBatterRunning())) {
         int pitcherID = 0;
         cPlayer* batter = mScene->mPlayers[kSlotBatter];

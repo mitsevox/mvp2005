@@ -66,13 +66,7 @@ int fn_80389B34(cLibNode* node, int nodeIndex, COORD3* position, MATRIX3* rotati
 void fn_802D7B88(int controller, int kind, int frames, float strength);
 void InstallOwnedAction(cPlayerAction* action);
 void fn_80299B98(cPlayer* player, const COORD3& point, const float* heading);
-// Tells the scene who is batting, who batted before them and who is next.
-void fn_801A6A5C(cScene* scene, cInGameTeam* team, int side, cPlayer* previous, cPlayer* batter,
-                 cPlayer* next);
 void ReturnOwnedActionChain(cPlayerAction* action);
-// Drops the bat's broken pieces: from the hands' end, along the bat, for a left-handed batter or
-// not.
-void fn_801A6750(cScene* scene, const COORD3& handle, const COORD3& along, int leftHanded);
 // Puts the ball at a point of its flight.
 void fn_8018C4D0(cBallActor* ball, const COORD3& position, int unknown, float start, float time,
                  float end);
@@ -274,7 +268,7 @@ void cBatterAI::OnNewBatter() {
         previous = mScene->GetPlayerByID(side, previousID);
     if (nextID)
         next = mScene->GetPlayerByID(side, nextID);
-    fn_801A6A5C(mScene, team, side, previous, batter, next);
+    mScene->LoadBatterAnimations(team, side, previous, batter, next);
 }
 
 // The pitcher has thrown to a base: waits 2 seconds in state 7.
@@ -541,7 +535,7 @@ COORD3 cBatterAI::GetBoxPosition() {
 // Sends the batter to state 7, seconds from now (at once for 0), when the rules allow it and the
 // batter is not running. Returns whether it did.
 bool cBatterAI::StartWait(float seconds) {
-    if (fn_801A6DB8(mScene)->mUnk4) {
+    if (mScene->GetRules()->mUnk4) {
         cPlayerPart58C& movement = *mScene->GetCurrentBatter();
         if (movement.mInt40 && mScene->mUnk700->GetBatterRunning() != 1) {
             mWaitUntil = seconds > 0.0f ? mScene->GetFrameTime() + seconds : 0.0f;
@@ -594,7 +588,7 @@ void cBatterAI::SetUpBatter(cPlayer* batter) {
     movement.SetRunningFlag(0);
     mScene->mBat->AttachToPlayer(batter);
     mScene->mBat->SetBatKind(1);
-    mScene->mOnDeckBat->SetModelNoPose(1);
+    mScene->mSecondBat->SetModelNoPose(1);
     movement.SetSafe(true);
     cPlayerAction* action = batter->mActions;
     if (action)
@@ -2330,7 +2324,7 @@ float cBatterAI::GetHotColdZoneScore() {
     float score = 0.0f;
     COORD2 target = mAIManager->mPitcherAI->GetTarget();
     int zone = mUnk8.Unk801D7A3C(mUnk8.Unk801D7998(target));
-    if (fn_801A6DB8(mScene)->mUnk30)
+    if (mScene->GetRules()->mUnk30)
         zone = 2;
     switch (zone) {
     case -1:
@@ -2420,7 +2414,7 @@ void cBatterAI::UpdatePitchContact() {
     float pitch = attribute;
     pitch *= effectiveness;
     pitch *= 1.0f - accuracy;
-    if (fn_801A6DB8(mScene)->mUnk74)
+    if (mScene->GetRules()->mUnk74)
         pitch = 0.0f;
     pitch = CLAMP(pitch, 0.0f, 1.0f);
     rating = CLAMP(rating, 0.0f, 1.0f);
@@ -2848,8 +2842,7 @@ void cBatterAI::MaybeBreakBat(const COORD3& velocity) {
     if (lbl_8062040C)
         broken = 1;
     if (allowed && broken) {
-        fn_801A6750(mScene, mSwing.mHandle, Subtract(mSwing.mTip, mSwing.mHandle),
-                    batter->SceneSlot4());
+        mScene->BreakBat(mSwing.mHandle, Subtract(mSwing.mTip, mSwing.mHandle), batter->SceneSlot4());
     }
 }
 
@@ -3068,9 +3061,9 @@ void cBatterAI::UpdateSwingDirection() {
 // Starts a swing when the player or the CPU batter asks for one. Returns whether one started.
 int cBatterAI::CheckForSwing() {
     int swung = 0;
-    if (fn_801A37D8(mScene))
+    if (mScene->IsPlayHeld())
         return 0;
-    if (fn_801A6DB8(mScene)->mUnk7C)
+    if (mScene->GetRules()->mUnk7C)
         return 0;
     if (HasNoBatterPad()) {
         int bunt = 0;
