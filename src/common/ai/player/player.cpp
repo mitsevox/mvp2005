@@ -981,11 +981,11 @@ void* cPlayer::GetAction13Data()
 }
 
 // Returns data only if the first active action is of kind 5.
-void* cPlayer::GetAction5Data()
+cPlayerAction5Data* cPlayer::GetAction5Data()
 {
     cPlayerAction* action = GetFirstAction();
     if (action)
-        return action->mKind == 5 ? action->mPayload : 0;
+        return action->mKind == 5 ? (cPlayerAction5Data*)action->mPayload : 0;
     return 0;
 }
 

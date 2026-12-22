@@ -10,3 +10,5 @@ The target compares squared horizontal distance from the coordinate at 0x805DBA3
 | Put the scaled range on the left of the comparison | 14 of 22 normalized instructions in order. The compiler reverses the operands used by the comparison and rearranges the preceding loads and multiplies. |
 
 The original remains linked through the NonMatching runner unit.
+
+Exact (100% objdiff) with the inline `GroundDistanceSquared` of the position and `kMoundPosition`, now defined in the same object.
