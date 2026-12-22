@@ -1,6 +1,8 @@
 #ifndef UNK_8000F598_H
 #define UNK_8000F598_H
 
+#include "unk/speechevents.h"
+
 // Each entry belongs to a fixed storage slot even when its contents are replaced.
 struct RingEntry
 {
@@ -10,6 +12,12 @@ struct RingEntry
     {
         mTimestamp = timestamp;
         mKey = key;
+    }
+    void Clear(unsigned int index)
+    {
+        mTimestamp = -1.0f;
+        mKey = SPEECH_EVENTS_NUM;
+        mIndex = index;
     }
 
     float mTimestamp;
@@ -31,10 +39,12 @@ public:
     RingEntry* At(unsigned int index);
     RingEntry* Previous(const RingEntry* entry);
     RingEntry* FindLatest(int key, const unsigned int* firstIndex);
+    void FindPlayRange(RingEntry** stop, RingEntry** current);
     RingEntry* FindInLatestRange(int key);
 
 private:
     bool HasEntries() const { return mWrite != mRead; }
+    unsigned int GetIndexBefore(unsigned int index) const { return index ? index - 1 : mCapacity - 1; }
 
     unsigned int mWrite;
     unsigned int mRead;
@@ -45,12 +55,5 @@ private:
 // The lines that were said lately, by their numbers.
 extern EntryRing* lbl_80687600;
 extern EntryRing* lbl_80687604;
-
-// In progress. The bank registration owner loads headers before reading entries.
-class ArchiveBankLoader
-{
-public:
-    void* LoadArchiveHeader(const char* path);
-};
 
 #endif

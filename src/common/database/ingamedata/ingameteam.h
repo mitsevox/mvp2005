@@ -760,7 +760,7 @@ public:
     }
 
     // A player's place among the leaders in a batting category, of the season (1) or of the other set (0).
-    int GetBattingRank(int rosterIndex, int field, int level) const;
+    int GetBattingRank(unsigned char rosterIndex, int field, int level) const;
 
     // An argument of the manager moves some of the team's ratings by this much.
     void SetMoodBoost(int boost);

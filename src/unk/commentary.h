@@ -25,7 +25,8 @@ enum
 };
 
 // The situations of a game that the announcers may talk about. BaseballSounds names one to
-// Commentary::Say when it happens. The names are ours, from what makes each one happen.
+// Commentary::Say when it happens. The names are ours, from what makes each one happen, or from what is said
+// about it. Nothing in the game starts some of them, a triple play and a hit for the cycle among them.
 enum
 {
     SITUATION_SCRIPT_START,
@@ -351,12 +352,29 @@ public:
     void Reset();
     void MarkSaid();
     void Say(PlayState* play);
+    int PickFact(int batter, PlayState* play);
+    int GetFact(int fact, int* value, PlayState* play);
 
 private:
     enum
     {
-        MAX_BATTERS = 50,
-        NUM_FACTS = 9
+        MAX_BATTERS = 50
+    };
+
+    // What can be told about a batter's game so far.
+    enum
+    {
+        FACT_STEALS,
+        FACT_HITS,
+        FACT_SINGLES,
+        FACT_DOUBLES,
+        FACT_TRIPLES,
+        FACT_RUNS,
+        FACT_HOME_RUNS,
+        FACT_RUNS_BATTED_IN,
+        FACT_WALKS,
+        NUM_FACTS,
+        FACT_NONE = -1
     };
 
     struct Batter
@@ -607,6 +625,8 @@ public:
     cSpeechDB* GetSpeechDB() const { return mSpeechDB; }
     BatterIntros* GetIntros() const { return mpIntros; }
     int GetPlayStart() const { return mPlayStart; }
+    int GetPlayEnd() const { return mPlayEnd; }
+    cPlayer* GetCatcher(int index) const { return mCatchers[index]; }
 
     typedef void (Commentator::*Handler)(int entry, PlayState* play);
 
@@ -741,6 +761,7 @@ public:
     void SetVolume(int stream, int percent);
 
     void Enable() { mEnabled = true; }
+    int GetVolume(int stream) const { return mStreams[stream].mVolume; }
     void StartGame() { mCommentator.StartGame(); }
     bool IsReady() const
     {

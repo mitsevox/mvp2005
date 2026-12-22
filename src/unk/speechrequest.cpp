@@ -5,6 +5,8 @@
 
 extern "C" int ReportDebugMessage(const char* format, ...);
 
+SpeechRequest gNoSpeechRequest;
+
 // One case of the switches below. What it does with its line's parameters calls them parms.
 #define SPEECH_LINE(event, line, action)                                                                        \
     case SPEECH_EVENT_##event: {                                                                                \
