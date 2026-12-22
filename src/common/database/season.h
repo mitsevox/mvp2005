@@ -423,7 +423,7 @@ public:
     void DeleteData();
 
     // The draft and the offseason, for the menus.
-    void DraftPlayer(unsigned int player);
+    int DraftPlayer(unsigned int player);
     int SignPlayer(unsigned int player, float salary, int years, int isUser);
     cPlayerDraft* GetDraft() const;
     cPickList<int>* GetDraftPlayers();

@@ -35,6 +35,13 @@ void cFEFNewLoad::Unk238() {}
 // Nothing to do.
 void cFEFNewLoad::Unk240() {}
 
+// Leaves the screen the way it was entered.
+bool cFEFNewLoad::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
+}
+
 // Goes on to the next screen.
 bool cFEFNewLoad::OnAccept(int pad) {
     cFEManager::Get()->GoToNextScreen(this);

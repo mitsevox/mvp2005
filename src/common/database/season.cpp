@@ -509,14 +509,17 @@ void cSeason::DeleteData()
     mData.Delete();
 }
 
-// The user picks a player in the draft. A good pick lets the draft go on.
-void cSeason::DraftPlayer(unsigned int player)
+// The user picks a player in the draft. A good pick lets the draft go on and gives 0, else the
+// result is the reason why the club can't have the player.
+int cSeason::DraftPlayer(unsigned int player)
 {
-    if (fn_805467E0(mOffseason->mDraft, player) == 0) {
+    int reason = fn_805467E0(mOffseason->mDraft, player);
+    if (reason == 0) {
         mPlayer = 0;
         mState = SEASON_RUNNING;
         mStop = SEASON_STOP_NONE;
     }
+    return reason;
 }
 
 // Signs a player who was drafted.

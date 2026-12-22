@@ -52,6 +52,9 @@ public:
     // Lists the votes for the all-star teams.
     void ShowAllStarVoting();
     void Unk8046B390(int race);
+    void ShowLeague();
+    void Unk8046BBC0(int value);
+    int Unk8046C5C0();
 
 private:
     char mPad134[0x4]; // Not read yet.

@@ -7,6 +7,12 @@
 
 class cFEGridGroup;
 
+// A row of the list. In progress.
+struct cRequestRow {
+    int mKind;
+    int mValue;
+};
+
 // The requests in the franchise's inbox, with the player that each one is about. In progress.
 class cFEFEmailRequest : public cFEMenuScreen {
 public:
@@ -25,13 +31,15 @@ public:
     // Shows the player that the selected request is about.
     void ShowSelectedRequest();
     void Unk804AFCCC();
+    void SetRow(int row, int value, int kind);
 
 private:
     char mPad134[0x4]; // Not read yet.
     cFEGridGroup* mCell;
     cFEGridGroup* mCellGrid;
     cFEGroup* mPlayer;
-    char mPad144[0x110]; // Not read yet.
+    char mPad144[0x8]; // Not read yet.
+    cRequestRow mRows[10];
 };
 
 #endif

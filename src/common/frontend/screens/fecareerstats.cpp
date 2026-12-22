@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fecareerstats.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "unk/audio.h"
@@ -73,6 +74,17 @@ bool cFECareerStats::OnPointer(cFEElement* element, int row, int column, int val
     return false;
 }
 
+// The pointer picks a player and opens the player's card.
+bool cFECareerStats::Unk258(cFEElement* element, int row, int column, int value) {
+    if (element == mPlayerGrid) {
+        mActiveList = 1;
+        mPlayerGrid->SetRow(column);
+        Refresh(-1, -1, -1);
+        OnButton3(GetId());
+    }
+    return false;
+}
+
 // Does nothing.
 void cFECareerStats::Unk80506E70() {}
 
@@ -104,10 +116,86 @@ bool cFECareerStats::OnRightReleased(int pad) {
     return true;
 }
 
+// Moves up in the list in use. In the list of what to show the players change at once.
+bool cFECareerStats::OnUp(int pad) {
+    GetActiveGrid()->OnUp();
+    if (!mActiveList) {
+        HidePlayerInfo();
+        Refresh(1, -1, -1);
+    }
+    Unk80507DD0();
+    UpdateNavBar();
+    return true;
+}
+
+// Up was let go: the list in use stops scrolling.
+bool cFECareerStats::OnUpReleased(int pad) {
+    GetActiveGrid()->OnUpReleased();
+    Unk80507DD0();
+    UpdateNavBar();
+    return true;
+}
+
+// Moves down in the list in use. In the list of what to show the players change at once.
+bool cFECareerStats::OnDown(int pad) {
+    GetActiveGrid()->OnDown();
+    if (!mActiveList) {
+        HidePlayerInfo();
+        Refresh(1, -1, -1);
+    }
+    Unk80507DD0();
+    UpdateNavBar();
+    return true;
+}
+
+// Down was let go: the list in use stops scrolling.
+bool cFECareerStats::OnDownReleased(int pad) {
+    GetActiveGrid()->OnDownReleased();
+    Unk80507DD0();
+    UpdateNavBar();
+    return true;
+}
+
+// Turns the sorting back, or goes up a page of ten players.
+bool cFECareerStats::OnPrevious(int pad) {
+    if (!mActiveList) {
+        mSortSpin->OnPrevious(true);
+        HidePlayerInfo();
+        Refresh(2, -1, -1);
+    } else if (!Unk80507C80() && mPlayerGrid->GetRowCount() > 0) {
+        if (mPlayerGrid->GetRow() - 10 >= 0)
+            mPlayerGrid->SetRow(mPlayerGrid->GetRow() - 10);
+        else
+            mPlayerGrid->SetRow(0);
+        Get("SCROLLSG", true)->AsSpinGroup()->OnPrevious(true);
+        Unk80507DD0();
+        Refresh(-1, -1, -1);
+    }
+    return false;
+}
+
 // Stops turning back the order of the list and the columns in view.
 bool cFECareerStats::OnPreviousReleased(int pad) {
     mSortSpin->OnPreviousReleased();
     Get("SCROLLSG", true)->AsSpinGroup()->OnPreviousReleased();
+    return false;
+}
+
+// Turns the sorting on, or goes down a page of ten players.
+bool cFECareerStats::OnNext(int pad) {
+    if (!mActiveList) {
+        mSortSpin->OnNext(true);
+        HidePlayerInfo();
+        Refresh(2, -1, -1);
+    } else if (!Unk80507C80() && mPlayerGrid->GetRowCount() > 0) {
+        if (mPlayerGrid->GetRow() + 10 < mPlayerGrid->GetRowCount())
+            mPlayerGrid->SetRow(mPlayerGrid->GetRow() + 10);
+        else
+            mPlayerGrid->SetRow(mPlayerGrid->GetRowCount() - 1);
+        Get("SCROLLSG", true)->AsSpinGroup()->OnNext(true);
+        Unk80507DD0();
+        Refresh(-1, -1, -1);
+    }
     return false;
 }
 
@@ -139,9 +227,30 @@ bool cFECareerStats::Unk80507CC8() {
     return false;
 }
 
+// Offers what can be done with a player, while the players are in use and there are any.
+void cFECareerStats::UpdateNavBar() {
+    mNavBar->AddBack(1);
+    if (mActiveList == 1 && mPlayerGrid->GetRowCount() > 0) {
+        mNavBar->AddAccept(0);
+        mNavBar->Add(3, Unk80507CC8() ? 14242 : 6703);
+    } else {
+        mNavBar->Remove(0);
+        mNavBar->Remove(3);
+    }
+}
+
 // The number of the other one of the two lists.
 int cFECareerStats::GetOtherList(int list) {
     return list == 0;
+}
+
+// The list in use, or 0.
+cFEGridGroup* cFECareerStats::GetActiveGrid() {
+    if (mActiveList == 1)
+        return mPlayerGrid;
+    if (!mActiveList)
+        return mSortGrid;
+    return 0;
 }
 
 // Asks for the chosen league and does nothing with it.

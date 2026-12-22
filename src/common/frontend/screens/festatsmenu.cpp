@@ -1,7 +1,14 @@
 #include "common/frontend/screens/festatsmenu.h"
 
+#include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/screens/feftopbar.h"
+
+#include <string.h>
 
 // Starts with nothing looked up or chosen.
 cFEStatsMenu::cFEStatsMenu(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -13,6 +20,34 @@ cFEStatsMenu::cFEStatsMenu(const char* name, bool visible, bool enabled, int x, 
 // Has nothing of its own to find in the layout.
 void cFEStatsMenu::Init() {
     cFEMenuScreen::Init();
+}
+
+// Shows the menu of the franchise. In the playoffs the row of the leaders has another text; in
+// spring training the bar at the top is hidden.
+void cFEStatsMenu::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack();
+    navBar->AddAccept();
+    Get("TOURNAMENT", true)->SetVisible(false);
+    mFranchiseGrid = Get("FRANCHISE", true)->AsGridGroup();
+    mFranchiseGrid->SetSkipsDisabled(true);
+    if (cSeason::Get()->IsPlayoffs() == 1) {
+        mFranchiseGrid->GetCell(4, 0)->Get("LEADERS", true)->AsTextButton()->SetTextId(14430);
+    } else if (cSeason::Get()->IsSpringTraining()) {
+        cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->FindScreen("FTOPBAR");
+        topBar->SetVisible(false);
+        topBar->ShowTeam();
+    }
+    mFranchiseGrid->SetVisible(true);
+}
+
+// Leaves the screen the way it was entered.
+bool cFEStatsMenu::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
 }
 
 // Goes on to the next screen.
@@ -43,6 +78,12 @@ bool cFEStatsMenu::OnDown(int pad) {
 bool cFEStatsMenu::OnDownReleased(int pad) {
     mFranchiseGrid->OnDownReleased();
     return true;
+}
+
+// Every row's button is named after the screen it opens.
+void cFEStatsMenu::GetNextScreen(char* name) {
+    strncpy(name, mFranchiseGrid->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName,
+            16);
 }
 
 // The pointer picks what is lit: goes on to the next screen.

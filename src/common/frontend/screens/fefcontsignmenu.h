@@ -25,8 +25,11 @@ public:
 
     static void AskToFinish(cFEMenuScreen* screen);
 
-    // Goes on to the screen that the layout calls DONE.
     static void OnFinished(cFEMenuScreen* screen);
+    void AskContinue();
+    static void Unk8044F284(int choice, cFEMenuScreen* owner);
+    void AskRelease();
+    static void OnReleaseAnswer(int choice, cFEMenuScreen* owner);
 
 private:
     char mPad134[0x4]; // Not read yet.

@@ -2,6 +2,7 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 
@@ -181,6 +182,44 @@ void cFEFLeagueNews::SetAwardRaces(bool all) {
         mRaceList->SetIndex(0);
 }
 
+// Shows the teams of the chosen league and the report on the first of them.
+void cFEFLeagueNews::ShowLeague() {
+    int league = mLeagueNameList->GetValue();
+    mTeamLogos->SetLeague(league, false);
+    mTeamList->SetLeague(league, false);
+    OnSpin(mReports->Get("SG1", true)->AsSpinGroup(), true);
+}
+
+// Moves down in the list in use, where that is possible.
+bool cFEFLeagueNews::OnDown(int pad) {
+    if (Unk8046C5C0())
+        mActiveGrid->OnDown();
+    Unk8046BBC0(0);
+    return true;
+}
+
+// Down was let go: the list in use stops scrolling.
+bool cFEFLeagueNews::OnDownReleased(int pad) {
+    mActiveGrid->OnDownReleased();
+    Unk8046BBC0(0);
+    return true;
+}
+
+// Moves up in the list in use, where that is possible.
+bool cFEFLeagueNews::OnUp(int pad) {
+    if (Unk8046C5C0())
+        mActiveGrid->OnUp();
+    Unk8046BBC0(0);
+    return true;
+}
+
+// Up was let go: the list in use stops scrolling.
+bool cFEFLeagueNews::OnUpReleased(int pad) {
+    mActiveGrid->OnUpReleased();
+    Unk8046BBC0(0);
+    return true;
+}
+
 // Left turns back to the page before.
 bool cFEFLeagueNews::OnLeft(int pad) {
     mPage->Get("SG1", true)->AsSpinGroup()->OnPrevious(true);
@@ -225,6 +264,20 @@ bool cFEFLeagueNews::OnNext(int pad) {
 // Stops turning on the first choice of the page that is shown.
 bool cFEFLeagueNews::OnNextReleased(int pad) {
     mActivePage->Get("SG1", true)->AsSpinGroup()->OnNextReleased();
+    return false;
+}
+
+// Turns the page's own spin group back.
+bool cFEFLeagueNews::OnPrevious(int pad) {
+    mActivePage->Get("SG1", true)->AsSpinGroup()->OnPrevious(true);
+    Unk8046BBC0(1);
+    return false;
+}
+
+// Stops turning the page's own spin group back.
+bool cFEFLeagueNews::OnPreviousReleased(int pad) {
+    mActivePage->Get("SG1", true)->AsSpinGroup()->OnPreviousReleased();
+    Unk8046BBC0(1);
     return false;
 }
 

@@ -4,6 +4,8 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
+#include <string.h>
+
 // Has no state of its own.
 cFEFSelectStadium::cFEFSelectStadium(const char* name, bool visible, bool enabled, int x, int y,
                                      int width, int height, int layer)
@@ -32,6 +34,13 @@ void cFEFSelectStadium::OnExit() {
 
 // Nothing is left to do.
 void cFEFSelectStadium::OnExited() {}
+
+// Leaves the screen the way it was entered.
+bool cFEFSelectStadium::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
+}
 
 // Goes on to the next screen.
 bool cFEFSelectStadium::OnAccept(int pad) {
@@ -94,4 +103,9 @@ bool cFEFSelectStadium::OnPointer(cFEElement* element, int row, int column, int 
         return true;
     }
     return false;
+}
+
+// Every row's button is named after the screen it opens.
+void cFEFSelectStadium::GetNextScreen(char* name) {
+    strncpy(name, mGrid->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName, 16);
 }

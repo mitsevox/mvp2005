@@ -50,6 +50,15 @@ bool cFEPointsSummary::OnRightReleased(int pad) {
     return false;
 }
 
+// The pointer selects a row.
+bool cFEPointsSummary::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mPoints) {
+        mPoints->SetRow(column);
+        return true;
+    }
+    return false;
+}
+
 // Has nothing of its own to do each frame.
 void cFEPointsSummary::Update() {
     cFEMenuScreen::Update();

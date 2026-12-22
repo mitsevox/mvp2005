@@ -42,6 +42,14 @@ public:
     void Unk804A8750();
     // Offers the buttons that fit the list in use.
     void UpdateNavBar();
+    void Unk804A8B9C();
+    void Unk804A8C1C();
+    void Unk804A8CE8();
+    void Unk804A8ED4();
+    void Unk804A90C8();
+    static void OnAddAnswer(int choice, cFEMenuScreen* owner);
+    void Unk804A9228();
+    static void OnRemoveAnswer(int choice, cFEMenuScreen* owner);
 
 private:
     char mPad134[0xc]; // Not read yet.

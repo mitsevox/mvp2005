@@ -44,7 +44,7 @@ void cFEFGameOver::Unk238() {}
 // Nothing to do.
 void cFEFGameOver::Unk240() {}
 
-// The accept button: starts the next season and goes on.
+// The accept button: ends the season of the franchise and goes on.
 bool cFEFGameOver::OnAccept(int pad) {
     cSeason::Get()->End(1);
     cFEManager::Get()->GoToNextScreen(this);

@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFETextList;
 
 // The players who lead the league in one statistic. In progress.
@@ -56,7 +57,7 @@ private:
     cFETextList* mStatList;
     cFETextList* mLeagueList;
     cFEGridGroup* mFranchiseGrid;
-    int mUnk164;
+    cFENavBar* mNavBar;
     int mUnk168;
     int mUnk16C;
     int mUnk170;

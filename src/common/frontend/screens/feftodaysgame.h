@@ -7,6 +7,7 @@
 
 class cFEGridGroup;
 class cFEShape;
+class cFEShapeList;
 
 // The next game of the user's franchise team: both line-ups, both starting pitchers and what the
 // game means. In progress.
@@ -35,6 +36,9 @@ public:
     virtual void GetNextScreen(char* name);
 
     static void Unk804A7284(int choice, int screen);
+    void Unk804A4558(int day);
+    void Unk804A560C();
+    void Unk804A5854(int value);
 
 private:
     int mUnk134;
@@ -46,14 +50,14 @@ private:
     int mUnk210;
     char mPad214[0x4]; // Not read yet.
     int mUnk218;
-    int mUnk21C;
+    cFEScreen* mPlayerInfoBar;
     cFEGridGroup* mLineupGrid;
     cFESpinGroup* mSpin;
     cFEGridGroup* mMatchupGrid;
-    int mUnk22C;
-    int mUnk230;
-    int mUnk234;
-    int mUnk238;
+    cFEShapeList* mUserTeamLogo;
+    cFEShapeList* mWordmark;
+    cFEShapeList* mColorBar;
+    cFEShapeList* mGradient;
     cFEShape* mLargeFace;
     cFEShape* mFace;
     cFEGroup* mGameImpact;

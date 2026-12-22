@@ -31,7 +31,6 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
 
-    // Goes to the screen that the layout calls BACK.
     void GoBack();
     // Goes to the screen that the layout calls TRADE, with the selected player.
     void GoToTrade();
@@ -41,6 +40,8 @@ public:
     void ShowPlayerInfo();
     // Puts the player information bar away.
     void HidePlayerInfo();
+    void Unk804AB774();
+    void Unk804AB860();
 
 private:
     char mPad134[0xc]; // Not read yet.

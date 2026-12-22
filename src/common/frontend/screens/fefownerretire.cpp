@@ -1,6 +1,10 @@
 #include "common/frontend/screens/fefownerretire.h"
 
+#include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 
 // Starts with nothing looked up or chosen.
 cFEFOwnerRetire::cFEFOwnerRetire(const char* name, bool visible, bool enabled, int x, int y,
@@ -34,4 +38,14 @@ bool cFEFOwnerRetire::OnDown(int pad) {
 bool cFEFOwnerRetire::OnDownReleased(int pad) {
     mCell->OnDownReleased();
     return true;
+}
+
+// The only command ends the season of the franchise and goes on to the ADVANCE screen.
+void cFEFOwnerRetire::OnNavBar(int command, int pad) {
+    if (!command) {
+        cSeason::Get()->End(0);
+        cFEScreenName name;
+        name = "ADVANCE";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    }
 }
