@@ -355,6 +355,9 @@ public:
     int GetUnk4C() const { return mUnk4C; }
 
 private:
+    int FitStep(cPlayer* player);
+    void Finish();
+
     int mUnk48;            // 0x48: 1, 2 or 3, supplied by the batter's AI; cleared at reset
     int mUnk4C;            // 0x4C: cleared at reset
     int mUnk50;            // 0x50: cleared at reset

@@ -16,7 +16,7 @@ public:
     // Supplies the class's hashed tuning identifier.
     virtual unsigned int GetTypeId() { return 0xDEA30859; }
     virtual cTunables* Create();
-    virtual void AdjustTime(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void AdjustTime(cWarpPlayback* playback, cChoice* choice,
                             cChooseContext* context);
 
 private:
@@ -37,7 +37,7 @@ public:
     // Supplies the class's hashed tuning identifier.
     virtual unsigned int GetTypeId() { return 0x1C105B31; }
     virtual cTunables* Create();
-    virtual void AdjustTime(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void AdjustTime(cWarpPlayback* playback, cChoice* choice,
                             cChooseContext* context);
 
 private:
@@ -58,7 +58,7 @@ public:
     // Supplies the class's hashed tuning identifier.
     virtual unsigned int GetTypeId() { return 0xBFEB4CCE; }
     virtual cTunables* Create();
-    virtual void AdjustTime(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void AdjustTime(cWarpPlayback* playback, cChoice* choice,
                             cChooseContext* context);
 
 private:
@@ -79,10 +79,10 @@ public:
     // Supplies the class's hashed tuning identifier.
     virtual unsigned int GetTypeId() { return 0x05B43FAD; }
     virtual cTunables* Create();
-    virtual void Begin(cWarpPlaybackState* state, cChooseContext* context);
-    virtual void AdjustTime(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void Begin(cChoice* choice, cChooseContext* context);
+    virtual void AdjustTime(cWarpPlayback* playback, cChoice* choice,
                             cChooseContext* context);
-    virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void Apply(cWarpPlayback* playback, cChoice* choice,
                        cChooseContext* context, cWarpObject* object);
 
 private:

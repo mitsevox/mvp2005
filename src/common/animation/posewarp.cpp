@@ -4,6 +4,11 @@
 #include "common/animation/posewarp.h"
 #include "common/animation/chooser.h"
 
+// The hashes of the three limb names, worked out at start-up: LeftFoot, RightFoot and RootBone.
+extern const unsigned int gLeftFootName;
+extern const unsigned int gRightFootName;
+extern const unsigned int gRootBoneName;
+
 extern "C" const char lbl_805DBD58[];  // Shared "0" default for optional tuning switches.
 
 // Limb locking starts enabled with no limb chosen or optional corrections enabled.
@@ -29,13 +34,57 @@ cLimbLockWarp::~cLimbLockWarp() {
 }
 
 // Applies one of the player's pending heading steps when the lock is allowed to turn.
-void cLimbLockWarp::Begin(cWarpPlaybackState*, cChooseContext* context) {
+void cLimbLockWarp::Begin(cChoice*, cChooseContext* context) {
     if (mEnabled) {
         cPlayer* player = context->GetPlayer();
         if (mHeadingWarp && player->mInt95C < player->mInt958) {
             cAnimationNode* node = player->mNodes618[0];
             player->Unk80244858(node->GetHeading() + player->mFloat954);
             ++player->mInt95C;
+        }
+    }
+}
+
+// Pulls the player a quarter of the way back to the spot each time the limb has moved off it.
+void cLimbLockWarp::Apply(cWarpPlayback* playback, cChoice* choice, cChooseContext* context,
+                          cWarpObject*)
+{
+    if (!mEnabled)
+        return;
+    cPlayer* player = context->GetPlayer();
+    COORD3 spot = player->GetPos948();
+    if (spot.y == -1000.0f)
+        return;
+    int active = 1;
+    if (mUseCurrentStartEnd) {
+        if (choice->mFit.mHasRate)
+            active = playback->mFraction >= choice->mFit.mRateStart
+                     && playback->mFraction <= choice->mFit.mRateEnd;
+        else
+            active = 0;
+    }
+    if (active) {
+        COORD3 limb = gZeroCoord3;
+        int found = 0;
+        if (mLimb == gRightFootName) {
+            if (player->mNodes618[0]->mUnk85C) {
+                player->GetBodyPoints(0, 0, 0, &limb, 0, 0, 0, 0);
+                found = 1;
+            }
+        } else if (mLimb == gRootBoneName) {
+            limb = player->mPosition;
+            found = 1;
+        } else if (mLimb == gLeftFootName) {
+            if (player->mNodes618[0]->mUnk85C) {
+                player->GetBodyPoints(0, 0, &limb, 0, 0, 0, 0, 0);
+                found = 1;
+            }
+        }
+        if (found) {
+            COORD3 way = Subtract(spot, limb);
+            if (!mYWarp)
+                way.y = 0.0f;
+            player->SetPosition(Add(player->mPosition, Scale(way, 0.25f)));
         }
     }
 }
@@ -60,7 +109,7 @@ cHeadingWarp::~cHeadingWarp() {
 }
 
 // Takes the next pending heading step, then records the pose at the start of playback.
-void cHeadingWarp::Begin(cWarpPlaybackState*, cChooseContext* context) {
+void cHeadingWarp::Begin(cChoice*, cChooseContext* context) {
     if (mEnabled) {
         cPlayer* player = context->GetPlayer();
         if (player->mInt95C < player->mInt958) {
@@ -70,6 +119,24 @@ void cHeadingWarp::Begin(cWarpPlaybackState*, cChooseContext* context) {
         }
         mStartPosition = player->mPosition;
         mStartHeading = player->mNodes618[0]->GetHeading();
+    }
+}
+
+// Turns the player's course by the frame's share of the turn asked for, about where they stood
+// when the frame began.
+void cHeadingWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* context, cWarpObject*)
+{
+    if (!mEnabled)
+        return;
+    cPlayer* player = context->GetPlayer();
+    if (player->mInt95C < player->mInt958) {
+        COORD4 way = MakePoint(Subtract(player->mPosition, mStartPosition), 0.0f);
+        float turn = AngleBetween(player->mNodes618[0]->GetHeading(), mStartHeading);
+        cSceneObject frame;
+        frame.SetHeadingAngle(turn - player->mFloat954 * player->mInt95C);
+        COORD4 moved;
+        frame.TransformLocalPoint(&way, &moved);
+        player->SetPosition(Add(mStartPosition, DropW(moved)));
     }
 }
 
@@ -93,9 +160,27 @@ cTranslationWarp::~cTranslationWarp() {
 }
 
 // Saves the initial player position as the origin for translation corrections.
-void cTranslationWarp::Begin(cWarpPlaybackState*, cChooseContext* context) {
+void cTranslationWarp::Begin(cChoice*, cChooseContext* context) {
     if (mEnabled) {
         mStartPosition = context->GetPlayer()->mPosition;
+    }
+}
+
+// Stretches what the player moved in this frame and adds the frame's share of the shift asked for.
+void cTranslationWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* context, cWarpObject*)
+{
+    if (!mEnabled)
+        return;
+    cPlayer* player = context->GetPlayer();
+    if (player->mInt978 < player->mInt974) {
+        COORD3 way = Subtract(player->mPosition, mStartPosition);
+        COORD3 shift = player->GetPos960();
+        float across = player->mFloat96C;
+        float along = player->mFloat970;
+        way.x *= across;
+        way.z *= along;
+        player->SetPosition(Add(Add(mStartPosition, way), shift));
+        player->mInt978++;
     }
 }
 

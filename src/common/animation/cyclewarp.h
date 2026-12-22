@@ -18,7 +18,7 @@ public:
     virtual unsigned int GetTypeId() { return 0x395EE741; }
     virtual cTunables* Create();
 
-    virtual void AdjustTime(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void AdjustTime(cWarpPlayback* playback, cChoice* choice,
                             cChooseContext* context);
 
 private:

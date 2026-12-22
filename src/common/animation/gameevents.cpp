@@ -1,0 +1,74 @@
+// What the game events' records are filled in with before they are raised (gameevent.h). Provisional
+// home: the code sits in the animation object, between the leave events and the registration.
+#include "common/ai/general/gameevent.h"
+#include "common/ai/player/player.h"
+
+void cStealThrowEvent::SetBase(int base)
+{
+    mBase = base;
+}
+
+void cPickoffThrowEvent::SetBase(int base)
+{
+    mBase = base;
+}
+
+void cDoublePlayPossibleEvent::SetRunners(cPlayer* first, cPlayer* second)
+{
+    mFirstRunner = first;
+    mSecondRunner = second;
+}
+
+void cDoublePlayPossibleEvent::SetUnk10(float value)
+{
+    mUnk10 = value;
+}
+
+void cChaseRunnerEvent::SetRunner(cPlayer* runner)
+{
+    mRunner = runner;
+}
+
+void cChaseRunnerEvent::SetFielder(cPlayer* fielder)
+{
+    mFielder = fielder;
+}
+
+// A base behind the runner's own is a retreat. Otherwise how they got there decides, as numbered by
+// the caller.
+void cRunnerReachedBaseEvent::Set(int base, cPlayer* runner, int how, int changed)
+{
+    mHow = -1;
+    mRunner = runner;
+    mBase = base;
+    if (base < runner->GetInt30())
+        mHow = 4;
+    else if (how == 2)
+        mHow = 0;
+    else if (how == 4)
+        mHow = 1;
+    else if (how == 5)
+        mHow = 2;
+    else if (how == 6 || how == 3)
+        mHow = 3;
+    mChanged = changed;
+}
+
+void cCaughtEvent::Set(cPlayer* player, int unk10, int kind, int unk14)
+{
+    mPlayer = player;
+    mUnk10 = unk10;
+    mKind = kind;
+    mUnk14 = unk14;
+}
+
+void cRunnerOutEvent::Set(int kind, unsigned char runner, int base, unsigned char thrower,
+                          unsigned char fielder, float baseDistance)
+{
+    mRunnerIndex = runner;
+    mThrowerIndex = thrower;
+    mFielderIndex = fielder;
+    mKind = kind;
+    mBaseDistance = baseDistance;
+    mBase = base;
+}

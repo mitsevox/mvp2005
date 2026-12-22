@@ -16,8 +16,8 @@ public:
     // Selects the limb-lock tuning record by its name hash.
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
-    virtual void Begin(cWarpPlaybackState* state, cChooseContext* context);
-    virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void Begin(cChoice* choice, cChooseContext* context);
+    virtual void Apply(cWarpPlayback* playback, cChoice* choice,
                        cChooseContext* context, cWarpObject* object);
 
 private:
@@ -43,8 +43,8 @@ public:
     // Selects the heading tuning record by its name hash.
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
-    virtual void Begin(cWarpPlaybackState* state, cChooseContext* context);
-    virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void Begin(cChoice* choice, cChooseContext* context);
+    virtual void Apply(cWarpPlayback* playback, cChoice* choice,
                        cChooseContext* context, cWarpObject* object);
 
 private:
@@ -71,8 +71,8 @@ public:
     // Selects the translation tuning record by its name hash.
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
-    virtual void Begin(cWarpPlaybackState* state, cChooseContext* context);
-    virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void Begin(cChoice* choice, cChooseContext* context);
+    virtual void Apply(cWarpPlayback* playback, cChoice* choice,
                        cChooseContext* context, cWarpObject* object);
 
 private:
