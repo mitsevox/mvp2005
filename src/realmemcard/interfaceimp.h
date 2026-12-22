@@ -6,8 +6,14 @@
 
 namespace Realmc {
 
-// In progress. User responses select one of up to four offered options.
+// What the game tells the worker: the outcome of its part of a load or save, or the button that the
+// player chose of up to four.
 enum UserMessage {
+    kUserMessageNone = 0,
+    kUserMessageWriteDone = 1,
+    kUserMessageReadDone = 2,
+    kUserMessageFileGood = 6,
+    kUserMessageFileDamaged = 7,
     kUserMessageCancelWait = 8,
     kUserMessageSetFlag = 9,
     kUserMessageOption1 = 10,

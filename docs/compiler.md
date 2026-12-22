@@ -398,6 +398,14 @@ the DOL shows it in three places:
 ngcld keeps the first copy of a private inline function and sends the calls of later objects there. It keeps every
 copy of a table, but later objects read the first one. `tools/strip_unused.py` does the same to the compiled objects.
 
+The compares of a `switch` depend on the type it tests (2026-12-22). On an `int` whose cases all lie between 0
+and 127 this compiler weighs the cases as if they were characters; on an enum it builds a balanced tree. In
+`UpdateTaskTrcCardExists` that decides the match: 115 of 115 instructions with the enum and 95.7% alike with an
+`int`. An enum with a value above `INT_MAX` is unsigned, and its compares are `cmplwi`.
+
+**Csis (2026-12-22, EA's sound interface library `libcsisgcz.a`):** built with SND's flags. All 45 functions of
+csis.cpp are exact with them and the file links from its source.
+
 spch is measured over all of its 116 functions (2026-12-21, `cflags_spch`). It is C++, and like
 realgraph its loops scale their index on every pass:
 
