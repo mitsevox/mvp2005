@@ -817,13 +817,13 @@ public:
     // watch (0x8024FC94).
     void Unk8024FC94();
 
-    // When inactive: calls Unk801D865C on the batter's AI's +0xE0, then hands over to
+    // When inactive: calls RecordBatterTarget on the batter's AI's +0xE0, then hands over to
     // Unk8024FAE0 when the batter's AI's +0xF8 is set; otherwise watches the runner in slot
     // (going to the base its slot stands for when mode is 1, else to its mTargetBase), clears
     // the other records and stores active in mActive (0x8024F810).
     void Unk8024F810(int active, int unused, int slot, int mode);
 
-    // When inactive: calls Unk801D865C on the batter's AI's +0xE0, then watches each runner
+    // When inactive: calls RecordBatterTarget on the batter's AI's +0xE0, then watches each runner
     // whose +0x58C part's IsLiveRunner returns 1 (going to its mTargetBase, or to Unk80255028
     // when the part's +0x08 is 0), storing active in mActive; clears the other records
     // (0x8024FAE0).
