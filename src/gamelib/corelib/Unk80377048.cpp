@@ -739,7 +739,8 @@ void cLibNode::RemoveOutgoingLink(int index)
     ReleaseLibNodeLink(index);
 }
 
-// Copies the text up to a separator string. Output keeps its last byte for the terminator.
+// Copies the text up to a separator string. Output keeps its last byte for the terminator. full and
+// found are never set, so only the breaks end the loop.
 void CopyTextToSeparator(const char* text, unsigned int size, char* output, int capacity,
                          const char* separator, unsigned int separatorLength, unsigned int* copied)
 {
@@ -765,7 +766,7 @@ void CopyTextToSeparator(const char* text, unsigned int size, char* output, int 
     }
 }
 
-// Copies the text up to the first of several separator characters.
+// Copies the text up to the first of several separator characters. full is never set.
 void CopyTextToAnySeparator(const char* text, unsigned int size, char* output,
                             unsigned int capacity,
                             const char* separators, unsigned int separatorCount, int* copied)
@@ -1023,7 +1024,6 @@ cQuat::cQuat(float xValue, float yValue, float zValue, float wValue)
     w = wValue;
 }
 
-// The four-part vector with v's parts and w.
 // Supplies the vector part as a point and the scalar beside it.
 cQuat::cQuat(float scalar, const COORD3& vector)
 {

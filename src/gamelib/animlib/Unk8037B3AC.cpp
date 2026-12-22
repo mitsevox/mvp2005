@@ -92,7 +92,6 @@ extern const char lbl_80605C00[], lbl_80605C0C[], lbl_80605C14[], lbl_80605C24[]
 extern const char lbl_80605C30[], lbl_80605C44[];
 extern const float lbl_80605BFC;
 extern const char lbl_80605C50[], lbl_80605C5C[], lbl_80605C6C[], lbl_80605C7C[];
-extern const char lbl_806059E8[], lbl_806059EC[];
 extern const char lbl_80605CAC[], lbl_80605CB8[], lbl_80605CBC[];
 extern const char lbl_80605CC8[], lbl_80605CD4[], lbl_80605CE0[];
 extern const char* lbl_80624284;
@@ -116,11 +115,13 @@ float FindTransition(cTunables** connections, int count, cAnimInfo* info, unsign
 cTransition* FindBlendTransition(cAnimationConnection* connection, cAnimInfo* info,
                                  unsigned int animName, float last, float fraction);
 
+// The smaller of two numbers.
 inline float Smaller(float a, float b)
 {
     return a > b ? b : a;
 }
 
+// The larger of two numbers.
 inline float Larger(float a, float b)
 {
     return a > b ? a : b;
@@ -1029,8 +1030,8 @@ void cAnimationNode::Reset()
     mUnk85C = 0;
 }
 
-// Hands the body over: its own pose is kept when a state starts, and shown again when the last
-// one stops.
+// The pose goes back to the bare skeleton when the node starts to play, and lets go of its
+// animations when it stops.
 void cAnimationNode::SetActive(int active)
 {
     if (active && !mActive) {
@@ -1049,20 +1050,20 @@ void cAnimationNode::SetPosing(int posing)
     if (posing && !mPosing && !mUnk862) {
         // Nothing is left here: the start of the posing needs no work.
     } else if (!mUnk862 && !posing && mPosing) {
-        mPose->Begin(8);
-        mPose->Finish(8);
+        mPose->Begin(cWarpObject::kAlternateBank);
+        mPose->Finish(cWarpObject::kAlternateBank);
     }
     mPosing = posing;
 }
 
 // Lets go of every animation the pose uses, in both of its sets.
-void cAnimationNode::ShowRestPose()
+void cAnimationNode::ReleaseAnimations()
 {
     mPose->Begin(0);
     mPose->Finish(0);
     lbl_806242AC = 1;
-    mPose->Begin(8);
-    mPose->Finish(8);
+    mPose->Begin(cWarpObject::kAlternateBank);
+    mPose->Finish(cWarpObject::kAlternateBank);
     lbl_806242AC = 0;
 }
 
@@ -1077,7 +1078,8 @@ void cAnimationNode::Slot::SetInUse(int inUse)
     }
 }
 
-// The two shares make 1. When the blend is over, the slot blended from is free again.
+// The two shares make 1. When the blend is over, the slot blended from is free again. Before the
+// blend starts, the share it starts from is stored, but the interpolated one replaces it at once.
 void cAnimationNode::UpdateBlend(float* weights)
 {
     float weight;
@@ -1124,9 +1126,10 @@ void cAnimationNode::FinishPose(int flags)
 void cAnimationNode::ShowSavedPose()
 {
     if (!mUnk862)
-        mPose->Begin(8);
+        mPose->Begin(cWarpObject::kAlternateBank);
     if (!mUnk862 || !mContext->Unk80256BB0() || (mContext->IsUnk71CPositive() && mUnk862 == 1))
-        mPose->Pose(mSavedPlaybacks.mEntries, mSavedPlaybacks.mCount, 10, mUnk862);
+        mPose->Pose(mSavedPlaybacks.mEntries, mSavedPlaybacks.mCount,
+                    cWarpObject::kAlternateBank | 2, mUnk862);
 }
 
 // Words and half words of a stream that a caller keeps the position in.
@@ -1331,9 +1334,8 @@ void cAnimationNode::StartSlot(float offset, unsigned int state, int mode, unsig
                                                    ->GetAnimation();
                         cAnimationEventList& events = previous->GetAnimInfo()->GetEvents();
                         int index = events.FindEventType(fromEvent);
-                        float previousTime;
+                        float previousTime = events.GetEventTime(index);
                         float previousDuration = events.GetEventDuration(index);
-                        previousTime = events.GetEventTime(index);
                         if (previousDuration < 1.0f)
                             previousDuration = 1.0f;
                         part = (mSlots[(mSlot + 2) % 3].mTime * previous->GetFrameCount() -
@@ -1510,8 +1512,8 @@ float FindTransition(cTunables** connections, int count, cAnimInfo* info, unsign
     return time;
 }
 
-// The connection's transition for the start of an animation or for one of its events between two
-// moments (fractions of it), if it is one that starts a blend at once.
+// The connection's transition for the start of an animation. Without one it is the transition of the
+// last event between two moments (fractions of the animation) that has one with a blend start set.
 cTransition* FindBlendTransition(cAnimationConnection* connection, cAnimInfo* info,
                                  unsigned int animName, float last, float fraction)
 {
@@ -1533,7 +1535,7 @@ cTransition* FindBlendTransition(cAnimationConnection* connection, cAnimInfo* in
                 float time = events.GetEventTime(i);
                 if (time < end) {
                     float timeEnd = time + events.GetEventDuration(i);
-                    if (!(timeEnd >= start))
+                    if (timeEnd < start)
                         transition = 0;
                 } else {
                     transition = 0;
@@ -1623,7 +1625,7 @@ int cAnimationNode::GoToState(cAnimationConnection* connection)
     return loaded;
 }
 
-// Asks each of the state's connections in turn; only one that really leads there counts.
+// Asks the state for one connection with that key. It counts only if it really leads there.
 cAnimationConnection* cAnimationNode::FindStateConnection(cState* from, unsigned int to)
 {
     if (!from)
@@ -1778,7 +1780,7 @@ float cAnimationNode::GetTimeToEvent(unsigned int event, int ignoreRate)
 }
 
 // Goes on after *last. An event counts if the average of when it comes in the animations, as a
-// fraction of each, is between from and to; one at the end of the animation needs includeLast.
+// fraction of each, is between from and to; one at the end of the animation needs includeEnd.
 int cAnimationNode::FindEvents(float from, float to, const float* lengths, const float* weights,
                                cAnimInfo** infos, int count, int* last, int* found, int,
                                int* foundCount, int includeEnd)
@@ -2132,12 +2134,9 @@ unsigned int cConduit::GetDestination(unsigned int key, cChooseContext* context)
         mChooser = (cChooser*)cTunablesList::Get()->FindValue(mChooserName);
     cChoice choice;
     mChooser->Choose(&choice, context, 0, 0);
-    unsigned int destination;
-    if (choice.mAssetCount == 1)
-        destination = choice.mAssets[0]->GetState()->mNameHash;
-    else
-        destination = mPaths.GetNameHash(key, 0);
-    return destination;
+    if (choice.mAssetCount != 1)
+        return mPaths.GetNameHash(key, 0);
+    return choice.mAssets[0]->GetState()->mNameHash;
 }
 
 // Starts with no transition markers and zero blend timing.
@@ -2180,7 +2179,7 @@ void cTransition::GetBlend(float* duration, float* offset, int* start, int* func
 // Starts without a name, a connection or a known length.
 cAnimation::cAnimation() : cAnimAsset(lbl_80695968)
 {
-    mUnk1E = -1;
+    mFirstPlace = -1;
     mFrameCount = 0;
     mConnectionsResolved = 0;
     mFlag1D = 0;
@@ -2674,14 +2673,11 @@ cWarpObject::~cWarpObject()
         delete[] mShownPose;
         mShownPose = 0;
     }
-    if (lbl_806242D4[0])
-        delete[] lbl_806242D4[0];
-    if (lbl_806242D4[1])
-        delete[] lbl_806242D4[1];
-    if (lbl_806242D4[2])
-        delete[] lbl_806242D4[2];
-    lbl_806242D4[1] = 0;
+    delete[] lbl_806242D4[0];
+    delete[] lbl_806242D4[1];
+    delete[] lbl_806242D4[2];
     lbl_806242D4[0] = 0;
+    lbl_806242D4[1] = 0;
     lbl_806242D4[2] = 0;
     ReleaseAll();
 }
@@ -2942,9 +2938,9 @@ void cWarpObject::AdvanceFraction(cAnimInfo* info, float* fraction, float durati
         rate = settings->mDataRate;
         speed = 1.0f;
     }
-    if (!(rate > 0.0f))
+    if (rate <= 0.0f)
         rate = 60.0f;
-    if (!(speed > 0.0f))
+    if (speed <= 0.0f)
         speed = 1.0f;
     float step = time * rate * speed;
     frame += step;

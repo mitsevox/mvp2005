@@ -371,7 +371,7 @@ static void ReleasePlayerAnimations(cPlayer* player)
 {
     if (player) {
         for (int i = 0; i < 3; ++i)
-            player->mNodes618[i]->ShowRestPose();
+            player->mNodes618[i]->ReleaseAnimations();
     }
 }
 
@@ -2108,7 +2108,7 @@ void cTPScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlay
         mLoadedBatters[side][count - 1] = batter;
     } else {
         if (count == 3) {
-            mLoadedBatters[side][0]->mNodes618[0]->ShowRestPose();
+            mLoadedBatters[side][0]->mNodes618[0]->ReleaseAnimations();
             fn_802B898C(assets, team, mLoadedBatters[side][0]->mInt704);
             for (i = 0; i < 2; ++i)
                 mLoadedBatters[side][i] = mLoadedBatters[side][i + 1];

@@ -166,7 +166,7 @@ private:
     int mFrameCount : 14; // 0 until GetFrameCount has asked for it.
     unsigned int mConnectionsResolved : 1;
     unsigned int mFlag1D : 1; // Unknown use.
-    int mUnk1E : 16;          // Unknown use, -1 at the start.
+    int mFirstPlace : 16;     // The first of its noted node places, -1 for none.
 };
 
 // The tuning record for one animation-graph state. In progress.

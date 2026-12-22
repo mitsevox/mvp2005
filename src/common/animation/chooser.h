@@ -252,10 +252,10 @@ public:
 
     void Reset();
     void SetActive(int active);
-    // Whether the player's body is moved at all.
+    // Whether the pose's second set of animations is in use. Turning it off gives them back.
     void SetPosing(int posing);
-    // Puts the body in the pose of the bare skeleton.
-    void ShowRestPose();
+    // Gives back every animation that the pose holds, in both of its sets.
+    void ReleaseAnimations();
     // Advances the blend and gives the share of the previous and the current animation.
     void UpdateBlend(float* weights);
     // Writes a line of text for each animation being played; returns how many.
@@ -285,7 +285,7 @@ public:
     // Picks an animation for a state and puts it in a slot; returns whether there was one.
     int LoadSlot(unsigned int state, Slot* slot, cChooseContext* context, int b, int c);
     int LoadNextSlot(unsigned int state);
-    void StartSlot(float fraction, unsigned int state, int mode, unsigned int fromEvent,
+    void StartSlot(float offset, unsigned int state, int mode, unsigned int fromEvent,
                    unsigned int toEvent);
     void Save(SavedState* saved);
     void Restore(const SavedState* saved);
