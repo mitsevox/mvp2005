@@ -1,0 +1,34 @@
+// feboxscores.h: BOXSCORES, one of the menu screens. The factory (0x800BCF98) builds cFEBoxScores
+// for that name.
+#ifndef FEBOXSCORES_H
+#define FEBOXSCORES_H
+
+#include "common/frontend/fescreen.h"
+
+// The box scores of the games that were played. The first column stays in place while the others
+// scroll. In progress.
+class cFEBoxScores : public cFEMenuScreen {
+public:
+    cFEBoxScores(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
+                 int layer);
+
+    virtual void Init();
+    virtual void Update();
+    virtual void OnEnter();
+    virtual void OnExit();
+    virtual void OnExited();
+    virtual bool OnBack(int pad);
+    virtual bool OnUp(int pad);
+    virtual bool OnUpReleased(int pad);
+    virtual bool OnDown(int pad);
+    virtual bool OnDownReleased(int pad);
+    virtual void Unk238();
+    virtual void Unk240();
+    virtual bool Unk248(int value);
+
+private:
+    int mUnk134;
+    int mUnk138;
+};
+
+#endif

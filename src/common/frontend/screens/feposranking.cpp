@@ -1,6 +1,7 @@
 #include "common/frontend/screens/feposranking.h"
 
 #include "common/frontend/fetext.h"
+#include "unk/audio.h"
 
 // Fills the list of positions, 1 for the pitcher to 9 for the right fielder.
 void cFEPosRanking::Init() {
@@ -22,6 +23,22 @@ void cFEPosRanking::Update() {
     cFEMenuScreen::Update();
 }
 
+// Makes one of the two lists the one in use and lights it.
+void cFEPosRanking::SetActiveList(int list) {
+    mActiveList = list;
+    LightActiveList();
+}
+
+// Ranks the players at another position, unless it is -1, and brings the rest of the screen up to
+// date.
+void cFEPosRanking::Refresh(int position) {
+    if (position != -1)
+        Unk80458BA4(position);
+    Unk8045AB6C();
+    Unk8045AC2C();
+    LightActiveList();
+}
+
 // Nothing to do when a choice is turned.
 void cFEPosRanking::OnSpin(cFESpinGroup* spin, bool next) {}
 
@@ -35,8 +52,27 @@ bool cFEPosRanking::OnAccept(int pad) {
     return true;
 }
 
+// Does nothing.
+void cFEPosRanking::Unk80459224() {}
+
+// Goes over to the other list.
+bool cFEPosRanking::OnLeft(int pad) {
+    FrontendAudio::Get()->Play(155);
+    mActiveList = GetOtherList(mActiveList);
+    Refresh(-1);
+    return true;
+}
+
 // Takes the button and does nothing with it.
 bool cFEPosRanking::OnLeftReleased(int pad) {
+    return true;
+}
+
+// Goes over to the other list.
+bool cFEPosRanking::OnRight(int pad) {
+    FrontendAudio::Get()->Play(156);
+    mActiveList = GetOtherList(mActiveList);
+    Refresh(-1);
     return true;
 }
 

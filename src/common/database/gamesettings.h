@@ -72,6 +72,8 @@ public:
     // How hard the game is for a side, 0 or 1.
     int GetDifficulty(int side) const { return mDifficulty[side]; }
     void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
+    // Stores the volume, from 0 to 1, as a byte.
+    void SetVolume(int group, float volume);
 
     char mPad000[4];
     cVolumeSettings mVolumes;       // 0x004
@@ -87,7 +89,7 @@ public:
     char mPad02C[0x24];
     int mUnk50;                     // 0x050 kept aside for the pitching minigame
     char mPad054[0x18];
-    int mTeams[2];                  // 0x06C the club on each side, or -1
+    int mControllerSlots[2];        // 0x06C the controller that plays each team, or -1
     int mSceneType;                 // 0x074 an eSceneType
     TextureSetSource mUniforms[2];  // 0x078 what each side wears
     char mPad088[0x98];
@@ -112,11 +114,13 @@ struct cGameLog {
 struct cGameInfo {
     char mPad00[0xC];
     cGameLog* mLog;   // 0x0C
-    float mTimeOfDay; // 0x10 what the ballpark's lights are set up for
+    float mAttendance; // 0x10 the part of the ballpark that is full
     char mPad14[0x10];
     int mStadium;     // 0x24 the ballpark's number
     int mUnk28;       // 0x28
-    char mPad2C[0x58];
+    char mPad2C[0x10];
+    int mCapacity;    // 0x3C how many people the ballpark holds
+    char mPad40[0x44];
     int mUnk84;       // 0x84 nonzero: no injuries when the settings' mInjuries is 2
 };
 

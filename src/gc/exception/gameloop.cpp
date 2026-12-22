@@ -4,8 +4,8 @@
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/gamesettings.h"
-#include "common/frontend/archiveload.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fesettings.h"
 #include "common/inifile.h"
 #include "gamelib/gamelib.h"
@@ -14,6 +14,7 @@
 #include "gc/exception/gameloop.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/mutex.h"
+#include "unk/audio.h"
 #include "unk/native_render_api.h"
 #include "unk/padinputmanager.h"
 #include "unk/platformruntime.h"
@@ -43,10 +44,6 @@ extern unsigned int gIntervalStarts[3];
 extern unsigned int gIntervalEnds[3];
 extern float gCyclesPerTick;
 
-class cSoundPlayer;
-class cSoundSystem;
-class Unk80040640;
-
 extern "C" {
 int MUTEX_create(MUTEX* mutex);
 unsigned int CPU_detect();
@@ -57,16 +54,8 @@ void fn_802D75D4(cCameraView* camera);
 void fn_803289C0(int owner);
 void fn_803289F0(int owner);
 
-ArchiveRequestQueue* fn_800C33D0();
-Unk80040640* fn_8004072C();
-void fn_80042D5C(Unk80040640* unk);
-cSoundPlayer* fn_8001BC4C();
-void fn_8001BDAC(cSoundPlayer* player, int sound);
-cSoundSystem* fn_8001C394();
-void fn_8001C620(cSoundSystem* system, int bankSet);
-void fn_8001C89C(cSoundSystem* system, int bankSet);
 void fn_802B8388(cAssetManager* manager);
-void fn_802AE398(cAssetManager* manager, int stadium, float timeOfDay);
+void fn_802AE398(cAssetManager* manager, int stadium, float attendance);
 void fn_802AE42C(cAssetManager* manager);
 void fn_802AE474(cAssetManager* manager, const TextureSetSource* source);
 void fn_802AE4C0(cAssetManager* manager, const TextureSetSource* source);
@@ -327,7 +316,7 @@ int cGameLoop::LoadGameAssets(cGameSetup* setup)
 {
     mBlankFrames = 0;
     ReleaseRenderClientPool();
-    fn_800C33D0()->ReleaseFinished();
+    cFEPictureLoader::Get()->ReleaseFinished();
 
     int sceneType = setup->mSettings->mSceneType;
     bool isShowdown = sceneType == kSceneTypeHomeRunShowdown;
@@ -353,9 +342,9 @@ int cGameLoop::LoadGameAssets(cGameSetup* setup)
 
     cTunablesList::Get()->ClearOverrides();
     if (!lbl_80621580->GetInt("fe_music_off", 0))
-        fn_80042D5C(fn_8004072C());
-    fn_8001BDAC(fn_8001BC4C(), 0xB2);
-    fn_8001BDAC(fn_8001BC4C(), 0xB3);
+        SoundBankManager::Get()->UnloadGameBanks();
+    FrontendAudio::Get()->Play(0xB2);
+    FrontendAudio::Get()->Play(0xB3);
     EnsureRenderClientPool(0);
     lbl_8061FEDC->ShowGameLoadingScreen();
     Unk801498B8(setup);
@@ -371,32 +360,32 @@ int cGameLoop::LoadGameAssets(cGameSetup* setup)
     if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypeUnk2 || sceneType == kSceneTypeDuel) {
         lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
         lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
-        fn_8001C620(fn_8001C394(), 2);
+        AudioSystem::Get()->EnterMode(AUDIOMODE_SPLITSCREENDERBY);
     } else if (sceneType == kSceneTypeBattingMinigame) {
         lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
         lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
-        fn_8001C620(fn_8001C394(), 1);
+        AudioSystem::Get()->EnterMode(AUDIOMODE_BMG);
     } else if (sceneType == kSceneTypePitchingMinigame) {
         lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
         lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
-        fn_8001C620(fn_8001C394(), 5);
+        AudioSystem::Get()->EnterMode(AUDIOMODE_PMG);
     } else if (sceneType == kSceneTypeFieldingMinigame) {
         lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
         lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
-        fn_8001C620(fn_8001C394(), 7);
+        AudioSystem::Get()->EnterMode(AUDIOMODE_FMG);
     } else if (sceneType == kSceneTypeBaseball || sceneType == kSceneTypePreviewStadium) {
         lbl_8061FEDC->DrawLoadingProgress(1, 1.0f / 17.0f);
-        int bankSet = 3;
+        int audioMode = AUDIOMODE_BASEBALL;
         if (setup->mInfo->mUnk28 == 55)
-            bankSet = 6;
-        fn_8001C620(fn_8001C394(), bankSet);
+            audioMode = AUDIOMODE_CREATE_BALLPARK;
+        AudioSystem::Get()->EnterMode(audioMode);
     }
 
     int stadium = setup->mInfo->mStadium;
     fn_802B8388(lbl_8061E978);
     lbl_8061B92C = sceneType == kSceneTypeUnk2;
     lbl_8061B930 = sceneType == kSceneTypeHomeRunShowdown;
-    fn_802AE398(assetManager, stadium, setup->mInfo->mTimeOfDay);
+    fn_802AE398(assetManager, stadium, setup->mInfo->mAttendance);
 
     TextureSetSource first = setup->mSettings->mUniforms[0];
     TextureSetSource second = setup->mSettings->mUniforms[1];
@@ -439,7 +428,7 @@ int cGameLoop::LoadGameAssets(cGameSetup* setup)
 // Lets go of everything LoadGameAssets loaded, and shows the picture for the way back to the menus.
 void cGameLoop::UnloadGameAssets(cGameSetup* setup)
 {
-    fn_800C33D0()->ReleaseFinished();
+    cFEPictureLoader::Get()->ReleaseFinished();
     lbl_8061B934 = TIMER_getticks();
     int sceneType = setup->mSettings->mSceneType;
     cAssetManager* assetManager = lbl_8061E978;
@@ -454,20 +443,20 @@ void cGameLoop::UnloadGameAssets(cGameSetup* setup)
     Clear();
 
     if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypeUnk2 || sceneType == kSceneTypeDuel) {
-        fn_8001C89C(fn_8001C394(), 2);
+        AudioSystem::Get()->LeaveMode(AUDIOMODE_SPLITSCREENDERBY);
     } else if (sceneType == kSceneTypeBattingMinigame) {
         lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
         lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
-        fn_8001C89C(fn_8001C394(), 1);
+        AudioSystem::Get()->LeaveMode(AUDIOMODE_BMG);
     } else if (sceneType == kSceneTypePitchingMinigame) {
-        fn_8001C89C(fn_8001C394(), 5);
+        AudioSystem::Get()->LeaveMode(AUDIOMODE_PMG);
     } else if (sceneType == kSceneTypeFieldingMinigame) {
-        fn_8001C89C(fn_8001C394(), 7);
+        AudioSystem::Get()->LeaveMode(AUDIOMODE_FMG);
     } else if (sceneType == kSceneTypeBaseball || sceneType == kSceneTypePreviewStadium) {
         if (setup->mInfo->mUnk28 == 55)
-            fn_8001C89C(fn_8001C394(), 6);
+            AudioSystem::Get()->LeaveMode(AUDIOMODE_CREATE_BALLPARK);
         else
-            fn_8001C89C(fn_8001C394(), 3);
+            AudioSystem::Get()->LeaveMode(AUDIOMODE_BASEBALL);
     }
 
     ReleaseRenderClientPool();

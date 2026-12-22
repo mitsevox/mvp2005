@@ -1,6 +1,6 @@
 # cBatterAI::Unk801C6FD8 (0x801C6FD8)
 
-The target reads mUnk140. It returns 11.0 when the magnitude fails the at-least-0.28
+The target reads mSwing.mUpDown. It returns 11.0 when the magnitude fails the at-least-0.28
 test. Outside that range it uses -3 times the magnitude for the negative side and 31
 times the value for the positive side.
 

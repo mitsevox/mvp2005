@@ -15,6 +15,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/inifile.h"
 #include "gc/exception/gameloop.h"
+#include "unk/audio.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
@@ -53,10 +54,7 @@ extern cOverlayManager* lbl_80619D10;
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // A manager is arguing with the umpire.
 
-class cSpeechManager;
-
-extern "C" cSpeechManager* fn_80030938();
-extern "C" void fn_80031088(cSpeechManager* speech);
+extern "C" void fn_80031088(GameSounds* sounds);
 extern "C" void fn_800AB9A8(cOverlayManager* overlays, int message);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
@@ -403,7 +401,7 @@ void cScriptPlayback::Update()
         if (--mSkipCountdown > 0)
             return;
         SkipToNextList();
-        fn_80031088(fn_80030938());
+        fn_80031088(GameSounds::Get());
     }
     bool wasActive = HasActiveControlTracks();
     UpdateContexts();

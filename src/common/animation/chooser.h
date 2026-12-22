@@ -16,6 +16,11 @@ inline float cScene::RandomFloat(float top, const char* file, int line) {
     return mRandom->Random(1000000, file, line) * top * 0.000001f;
 }
 
+inline int cScene::Random(int range, const char* file, int line)
+{
+    return mRandom->Random(range, file, line);
+}
+
 class cAnimation;
 class cSubContainer;
 

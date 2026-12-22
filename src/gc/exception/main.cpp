@@ -10,7 +10,7 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
-#include "common/frontend/archiveload.h"
+#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festatemachine.h"
 #include "common/geomlib/geomlib.h"
@@ -25,6 +25,7 @@
 #include "realcore/realfile/filesys.h"
 #include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
+#include "unk/audio.h"
 #include "unk/debugmenu.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
@@ -51,16 +52,6 @@ void ReleaseStartupArchiveBuffer();
 void FreeTuningMembers();
 void ResetThrowErrorSpline();
 cCollisionResource* GetCollisionResource();
-
-// The audio code's two objects. In progress: their code is in the early game code object.
-class cSoundPlayer;
-class cSoundSystem;
-
-// In progress: an object of the early game code, known here only for being deleted at the end.
-class Unk8006446C {
-public:
-    ~Unk8006446C();
-};
 
 // Checks that the render libraries are ready. In progress.
 class Unk803193CC {
@@ -120,8 +111,6 @@ void fn_80316B90();
 void fn_80377048();
 void fn_802D3804();
 void fn_802D75D4(cCameraView* view);
-void fn_8001C50C(cSoundSystem* system);
-void fn_8001C568(cSoundSystem* system);
 void fn_802D7AC4(int port, int player);
 unsigned int fn_800734D4(cDatabaseTableManager* manager, unsigned int sections);
 void fn_80071F00();
@@ -131,7 +120,7 @@ void fn_80072B98(cDatabaseTableManager* manager);
 void fn_80072B60(cDatabaseTableManager* manager);
 void fn_8006A070(cGameSetup* setup);
 void fn_80086278(cGameSettings* settings, const cGameSettings* from);
-void fn_80086EC0(cGameSettings* settings, int side, int team);
+void fn_80086EC0(cGameSettings* settings, int side, int controller);
 void REAL_addexit(void (*callback)());
 void fn_80337598();
 void fn_80070E38();
@@ -143,7 +132,6 @@ void fn_800907A4(void* locale, int unk4, int unk5);
 int fn_8006A1F4(cGameSetup* setup);
 void fn_800B8108();
 void fn_800B8150();
-ArchiveRequestQueue* fn_800C33D0();
 void fn_800C5E28();
 void fn_805210A0();
 void fn_805210EC();
@@ -158,12 +146,6 @@ void fn_8032D36C();
 void fn_802ACFB0(cAssetManager* manager);
 void fn_802B832C(cAssetManager* manager);
 void fn_802BB894(cCollisionResource* collision);
-void fn_8001BC10();
-void fn_8001BC58();
-cSoundPlayer* fn_8001BC4C();
-void fn_8001C05C(cSoundPlayer* player, int channel, float volume, int unk);
-cSoundSystem* fn_8001C394();
-void fn_8001C410(cSoundSystem* system);
 void EnsureRenderClientPool(int alternate);
 }
 
@@ -199,7 +181,6 @@ extern int lbl_8061FF3C;
 extern int lbl_806221E0;
 extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
-extern Unk8006446C* lbl_80618FBC;
 extern Unk803193CC* lbl_8068F1F8;
 extern Unk803193CC* lbl_8061FF64;
 extern cControllerSystem* lbl_8061B984;
@@ -244,7 +225,7 @@ void CreateGameSystems()
     lbl_8061FEDC->Unk80313BCC();
     lbl_8068DA4C = new ((cMemHeap*)0) cCollisionResource;
     fn_800B8108();
-    fn_8001BC10();
+    FrontendAudio::Create();
     cFEStateMachine::Create();
     fn_805210A0();
     lbl_8062013C = new ((cMemHeap*)0) cPresentationTransition;
@@ -260,10 +241,10 @@ void DestroyGameSystems()
     DELETE_AND_CLEAR(lbl_8061E978);
     DELETE_AND_CLEAR(lbl_8068F1F8);
     DELETE_AND_CLEAR(lbl_8068DA4C);
-    delete lbl_80618FBC;
-    lbl_80618FBC = 0;
+    delete gPlayerNames;
+    gPlayerNames = 0;
     fn_800B8150();
-    fn_8001BC58();
+    FrontendAudio::Destroy();
     cFEStateMachine::Destroy();
     fn_805210EC();
     fn_803224C8();
@@ -378,7 +359,7 @@ void InitializeSystem(int argc, char** argv)
     lbl_80620340 = ini->GetInt("display_batting_bat_ball_contact_lines", 0);
     lbl_8061CBD0 = ini->GetInt("disable_check_swings", 0);
     lbl_8061BE30 = 1;
-    fn_8001C394();
+    AudioSystem::Get();
     DVDChangeDir("DATA");
     lbl_8061FEDC->mLoadingBar = 2;
     lbl_8061FEDC->SetLoadingBarArea(0.323f, 0.838f, 0.358f, 0.022f);
@@ -393,12 +374,12 @@ void InitializeSystem(int argc, char** argv)
     lbl_8068F1F8 = new ((cMemHeap*)0) Unk803193CC;
 
     fn_8033E958("About to setup ini file crap\n");
-    fn_8001C50C(fn_8001C394());
+    AudioSystem::Get()->Enable();
     ini->GetInt("audio_disable", 0);
     ini->GetInt("audio_enable_evlog", 0);
     ini->GetInt("print_frame_info", 0);
     fn_8033E958("Init complete!\n");
-    fn_8001C568(fn_8001C394());
+    AudioSystem::Get()->Start();
     cExceptionHandler::Get();
 }
 
@@ -460,13 +441,13 @@ void StartUp(int argc, char** argv)
     CreateGameSystems();
     lbl_80624270 = gGameLoop;
     lbl_80624278 = lbl_8061E978;
-    const cVolumeSettings* volumes = &fn_8007FE04(lbl_8061930C)->mVolumes;
-    cSoundPlayer* player = fn_8001BC4C();
-    fn_8001C05C(player, 0, volumes->GetVolume(0) / 255.0f, 1);
-    fn_8001C05C(player, 3, volumes->GetVolume(3) / 255.0f, 1);
-    fn_8001C05C(player, 1, volumes->GetVolume(1) / 255.0f, 1);
-    fn_8001C05C(player, 4, volumes->GetVolume(4) / 255.0f, 1);
-    fn_8001C05C(player, 2, volumes->GetVolume(2) / 255.0f, 1);
+    const cVolumeSettings* volumes = &lbl_8061930C->GetSavedGameOptions()->mVolumes;
+    FrontendAudio* audio = FrontendAudio::Get();
+    audio->SetGroupVolume(0, volumes->GetVolume(0) / 255.0f, true);
+    audio->SetGroupVolume(3, volumes->GetVolume(3) / 255.0f, true);
+    audio->SetGroupVolume(1, volumes->GetVolume(1) / 255.0f, true);
+    audio->SetGroupVolume(4, volumes->GetVolume(4) / 255.0f, true);
+    audio->SetGroupVolume(2, volumes->GetVolume(2) / 255.0f, true);
     fn_8031CE68();
     fn_802ACFB0(lbl_8061E978);
     lbl_8061FEDC->DrawLoadingProgress(2, 16.0f / 20.5f);
@@ -476,7 +457,7 @@ void StartUp(int argc, char** argv)
     lbl_8061FF64->Slot2();
     fn_80329988();
     fn_80329AA8();
-    fn_800C33D0();
+    cFEPictureLoader::Get();
     fn_800C5E28();
     fn_8033E958("...done.\n");
     cFESettings::Get();
@@ -612,16 +593,16 @@ void CreateScenes(cGameSetup* setup, cGameSetup* secondSetup)
         cGameSettings* settings = setup->mSettings;
         cGameSettings* secondSettings = secondSetup->mSettings;
         fn_80086278(secondSettings, settings);
-        int firstTeam = settings->mTeams[0];
-        int secondTeam = settings->mTeams[1];
+        int firstController = settings->mControllerSlots[0];
+        int secondController = settings->mControllerSlots[1];
         int firstDifficulty = settings->GetDifficulty(0);
         int secondDifficulty = settings->GetDifficulty(1);
         fn_80086EC0(settings, 0, -1);
-        fn_80086EC0(settings, 1, secondTeam);
+        fn_80086EC0(settings, 1, secondController);
         settings->SetDifficulty(1, secondDifficulty);
         settings->SetDifficulty(0, 1);
         fn_80086EC0(secondSettings, 0, -1);
-        fn_80086EC0(secondSettings, 1, firstTeam);
+        fn_80086EC0(secondSettings, 1, firstController);
         secondSettings->SetDifficulty(0, 1);
         secondSettings->SetDifficulty(1, firstDifficulty);
 
@@ -763,7 +744,7 @@ void ShutDown()
     fn_8031D0F0();
     DestroyGameSystems();
     cTunablesList::Get()->Shutdown();
-    fn_8001C410(fn_8001C394());
+    AudioSystem::Get()->Destroy();
     ReleaseStartupArchiveBuffer();
     FreeTuningMembers();
 }

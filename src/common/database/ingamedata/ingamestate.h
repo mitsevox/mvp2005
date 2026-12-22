@@ -126,6 +126,7 @@ struct cInGameSituation {
         return 0;
     }
     int GetFieldingSide() const { return mBattingSide == 0; }
+    int GetOuts() const { return mOuts; }
 
     unsigned char mInning;                // 0x00 counted from 0
     unsigned char mOuts;                  // 0x01 in this half-inning
@@ -168,6 +169,10 @@ public:
     void ResetSituation();
 
     cInGameTeam* GetTeam(int team) { return &mTeams[team]; }
+
+    int GetInning() const { return mState.mInning; }
+    int GetOuts() const { return mState.mOuts; }
+    int GetStrikes() const { return mState.mStrikes; }
 
     // The side at bat, as an index into the teams.
     bool GetBattingSide() const

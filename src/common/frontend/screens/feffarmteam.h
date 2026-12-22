@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEShapeList;
 
 // The franchise's farm teams: moves players between the active list and the inactive list of a
@@ -40,15 +41,32 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    int Unk804637F4();
+
+    // Moves the selected player to the other list, or says why it cannot be done.
+    void MoveSelectedPlayer();
+    // Fills the active and the inactive list of the team.
+    void UpdateLists();
+    // Whether the player information bar is up.
+    int IsPlayerInfoShown();
+    // Lights the given list and makes it the one in use.
+    void SetActiveGrid(cFEGridGroup* grid);
+    // Offers the buttons that fit the selected player.
+    void UpdateNavBar();
+
 private:
-    char mPad134[0x4]; // Not read yet.
-    cFEGridGroup* mActiveGrid;
     cFEGridGroup* mInactiveGrid;
+    cFEGridGroup* mActiveGrid;
+    cFEGridGroup* mSelectedGrid;
     cFESpinGroup* mTeamSpin;
     cFEShapeList* mTeamLogos;
-    char mPad148[0xc]; // Not read yet.
+    cFENavBar* mNavBar;
+    cFEScreen* mPlayerInfoBar;
+    int mTeam;
     int mUnk154;
-    char mPad158[0x178]; // Not read yet.
+    char mPad158[0x170]; // Not read yet.
+    int mUnk2C8;
+    char mPad2CC[0x4]; // Not read yet.
 };
 
 #endif

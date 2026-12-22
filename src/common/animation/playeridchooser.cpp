@@ -240,7 +240,7 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
                     if (!player->GetSpecialSignature(&signature))
                         signature = id;
                 } else if (type == SIG_POWERSWING) {
-                    if (scene->mUnk700->mUnk3A4->mUnk128 == 5) {
+                    if (scene->mUnk700->mUnk3A4->mSwing.mUnk8 == 5) {
                         if (player->SceneSlot4())
                             signature = 3;
                         else

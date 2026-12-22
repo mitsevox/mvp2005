@@ -4,6 +4,7 @@
 class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class DatabaseNodeTreeOwner;
+class DatabaseWeightCollection;
 struct DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
 class cHashTable;
@@ -319,6 +320,8 @@ private:
 // In progress. The constructor passes each descriptor at its fixed offset.
 class cDatabaseTableManager {
 public:
+    // The settings of the game being set up.
+    cGameSettings* GetSavedGameOptions();
     // Writes the chosen sections to a buffer, or reads them back, as the transfer decides.
     void TransferSections(char* buffer, unsigned int size, unsigned int sections, int unk,
                           DatabaseBufferTransfer& transfer);
@@ -653,6 +656,8 @@ public:
         cDatabaseIndex* mTailIndex;
     };
 
+    DatabaseWeightCollection* GetWeightCollection() { return mWeightCollection; }
+
 private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
@@ -675,7 +680,8 @@ private:
     DatabaseCompactRows* mCompactRows; // 0x20
     char mUnknown024[4]; // Unresolved word before the scalar store.
     DatabaseScalarStore* mScalarStore; // 0x28
-    char mUnknown02C[0xC]; // Unresolved fields before the payload descriptor.
+    char mUnknown02C[8]; // Unresolved fields before the weight collection.
+    DatabaseWeightCollection* mWeightCollection; // 0x34
     DatabaseIndexedDescriptorView mPayloadTable; // 0x38
     cDatabaseIndex* mSecondaryPayloadIndex; // 0x44
     DatabasePayloadStore* mPayloadStore;   // 0x48
@@ -737,9 +743,6 @@ extern cDatabaseTableManager* lbl_8061930C;
 // a place in a table; the statistics take a field, a level of play and, for the split ones, the
 // opponent's hand.
 extern "C" {
-// The settings of the game being set up.
-cGameSettings* fn_8007FE04(const cDatabaseTableManager* manager);
-
 // A club's level of play (0 for the majors), its organization, and the set of statistics a level
 // uses, for this season or the last.
 int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);

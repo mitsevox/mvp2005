@@ -7,6 +7,7 @@
 #include "common/frontend/fescreendata.cpp"
 #include "common/frontend/archiveload.h"
 #include "common/frontend/archivetext.h"
+#include "common/frontend/fepictureloader.h"
 
 #include "common/assetmanager/assetmanager.h"
 
@@ -170,7 +171,7 @@ void ArchiveLoadRequest::Reset()
 }
 
 // Releases buffers for finished requests and makes their slots reusable.
-void ArchiveRequestQueue::ReleaseFinished()
+void cFEPictureLoader::ReleaseFinished()
 {
     for (int index = 0; index < 10; ++index) {
         ArchiveLoadRequest& archive = mArchives[index];
@@ -182,7 +183,7 @@ void ArchiveRequestQueue::ReleaseFinished()
 }
 
 // Polls each request before dispatching the ready queue entries.
-void ArchiveRequestQueue::Poll()
+void cFEPictureLoader::Poll()
 {
     for (int index = 0; index < 10; ++index)
         mArchives[index].Poll();
