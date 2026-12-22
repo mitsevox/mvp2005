@@ -23,7 +23,8 @@ public:
     virtual ~cCollider();
 
     // Casts a ray between the points from and to and returns the first hit in hit, in inches. The
-    // other outputs are unknown; the fielder reads none of them.
+    // point after it is the way the surface that was hit faces, and the int whether it is a wall.
+    // The two floats that are written are unknown; nothing we have reads them.
     int CastRay(const COORD3* from, const COORD3* to, float*, COORD3* hit, COORD3*, int*, float*,
                 float);
 

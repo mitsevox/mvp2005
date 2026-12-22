@@ -880,7 +880,7 @@ void cPlayer::ClientSlot5()
                 }
             }
             if (HasPose()) {
-                for (int i = 0; i <= 2; i++) {
+                for (int i = 0; i < 3; i++) {
                     if (i == 0 && mInt938) {
                         fn_8037F3E4(mNodes618[i], 2);
                         mInt938 = 0;
@@ -1128,14 +1128,14 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
                                key->mForceOverride) <= 2003)
         key->mLayerOverride[12].mOn = 1;
     else
-        key->mLayerOverride[12].mOn = hasFlag;
+        key->mLayerOverride[12].mOn = 0;
     key->mPackedGroup = mAppearance.mBodyType;
     key->mBoneProfile = mAppearance.mBoneProfile;
 }
 
 extern const int lbl_8061D420[15];
 
-// Looks up the setting stored in the player's action record.
+// The skin tone of a generic face.
 int cPlayer::GetGenericFaceSkinTone(int index)
 {
     return lbl_8061D420[index];
@@ -1208,7 +1208,8 @@ void cPlayer::Unk8023ECD4(int index, COORD3* point)
         *point = best->mPoints[index];
 }
 
-// Leave the player in a slot out of the picture. Nothing in this build sets them.
+// Leave the player in a slot out of the picture. The debug menu has an item for the batter; nothing
+// in this build sets the others.
 extern int gHideBatter;
 extern int gHideRunner1;
 extern int gHideRunner2;
@@ -1235,12 +1236,13 @@ int cPlayer::IsVisible(int track, const cPresentationView* view, int isPitchCame
     int isVisible = 1;
     if (scene->GetMode() == 1)
         return 1;
-    track = CLAMP(track, 0, 6);
+    track = Clamp(track, 0, 6);
     const cAnimTrack& shown = mTracks[track];
     if (shown.mNoPose)
         isVisible = 0;
     else {
-        switch (mShownSlot = shown.mFrame) {
+        mShownSlot = shown.mFrame;
+        switch (mShownSlot) {
         case 9:
             if (gHideBatter || !scene->GetRules()->mUnk8)
                 isVisible = 0;
@@ -1292,36 +1294,36 @@ int cPlayer::IsVisible(int track, const cPresentationView* view, int isPitchCame
             if (scene->mReplay->IsActive() || view->mReplay)
                 isVisible = 0;
             break;
-    case 2:
-        isVisible = gHideFirstBaseman == 0;
-        break;
-    case 3:
-        isVisible = gHideSecondBaseman == 0;
-        break;
-    case 4:
-        isVisible = gHideThirdBaseman == 0;
-        break;
-    case 5:
-        isVisible = gHideShortstop == 0;
-        break;
-    case 6:
-        isVisible = gHideLeftFielder == 0;
-        break;
-    case 7:
-        isVisible = gHideCenterFielder == 0;
-        break;
-    case 8:
-        isVisible = gHideRightFielder == 0;
-        break;
-    case 10:
-        isVisible = gHideRunner1 == 0;
-        break;
-    case 11:
-        isVisible = gHideRunner2 == 0;
-        break;
-    case 12:
-        isVisible = gHideRunner3 == 0;
-        break;
+            case 2:
+                isVisible = gHideFirstBaseman == 0;
+                break;
+            case 3:
+                isVisible = gHideSecondBaseman == 0;
+                break;
+            case 4:
+                isVisible = gHideThirdBaseman == 0;
+                break;
+            case 5:
+                isVisible = gHideShortstop == 0;
+                break;
+            case 6:
+                isVisible = gHideLeftFielder == 0;
+                break;
+            case 7:
+                isVisible = gHideCenterFielder == 0;
+                break;
+            case 8:
+                isVisible = gHideRightFielder == 0;
+                break;
+            case 10:
+                isVisible = gHideRunner1 == 0;
+                break;
+            case 11:
+                isVisible = gHideRunner2 == 0;
+                break;
+            case 12:
+                isVisible = gHideRunner3 == 0;
+                break;
         }
     }
     return isVisible;
@@ -1425,7 +1427,7 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
                           leftConstraint, neck };
     int isMissing = 0;
     int i;
-    for (i = 0; i <= 7; i++) {
+    for (i = 0; i < 8; i++) {
         if (points[i] && !mInt97C[i]) {
             isMissing = 1;
             break;
@@ -1683,17 +1685,11 @@ void cPlayer::Update()
                 }
             }
 
-            int isBallShown = 1;
             cBatActor* bat = scene->mBat;
             cBatActor* secondBat = scene->mSecondBat;
-            if (!mShownBall)
-                isBallShown = 0;
-            int hasBat = 0;
-            if (bat)
-                hasBat = bat->mUnk36C == this;
-            int hasSecondBat = 0;
-            if (secondBat)
-                hasSecondBat = secondBat->mUnk36C == this;
+            int isBallShown = mShownBall != 0;
+            int hasBat = bat && bat->mUnk36C == this;
+            int hasSecondBat = secondBat && secondBat->mUnk36C == this;
             if (choice) {
                 int isFar = choice->mPriority == 3;
                 if (gDisplayLodStats) {
@@ -1806,10 +1802,8 @@ int cPlayer::IsAnimatedThisFrame(int level)
         unsigned int kind = ((cPlayerNode618*)mNodes618[0])->mKindId;
         if (kind == 0x64E185D4 || kind == 0x64FBD939)
             isCalling = 1;
-        if (level && !isCalling) {
-            if (lbl_8061E9F4 % 2 == 1)
-                isAnimated = 0;
-        }
+        if (level && !isCalling && lbl_8061E9F4 % 2 == 1)
+            isAnimated = 0;
     } else if (mSlot == 13 || mSlot == 17) {
         if (level == 3 && lbl_8061E9F4 % 3 != 2)
             isAnimated = 0;
@@ -1922,13 +1916,9 @@ void cPlayer::PrepareModel(int track)
             if (view)
                 camera = view->mCameraView;
             if (isDrawn) {
-                int isSet454 = 1;
                 cBatActor* bat = scene->mBat;
-                if (!mShownBall)
-                    isSet454 = 0;
-                int holdingBat = 0;
-                if (bat)
-                    holdingBat = bat->mUnk36C == this;
+                int isBallShown = mShownBall != 0;
+                int hasBat = bat && bat->mUnk36C == this;
 
                 mShownLevel = GetShownLevel(current);
                 if (mShownLevel != 4) {
@@ -1956,12 +1946,11 @@ void cPlayer::PrepareModel(int track)
                     }
                     ShowUniform(choice, hideLegs, slot, &key);
                     ShowHat(choice, slot, &key);
-                    ShowHands(choice, isSet454, holdingBat, slot, &key);
+                    ShowHands(choice, isBallShown, hasBat, slot, &key);
                     if (slot == 1 || slot == 16)
                         ShowCatcherGear(choice, hideLegs, slot, &key);
 
                     EAGL::Transform transform;
-                    float nearMound;
                     view->mCameraView->CopyViewTransform(&transform);
                     RefreshArea(slot, shown, choice);
                     cBeastLight* light = cBeastLight::Get();
@@ -1998,8 +1987,8 @@ void cPlayer::PrepareModel(int track)
                         }
                     }
 
-                    if (GroundDistanceSquared(shown->mPosition, kMoundPosition)
-                        < (nearMound = 48013.57f))
+                    const float nearMound = 48013.57f;
+                    if (GroundDistanceSquared(shown->mPosition, kMoundPosition) < nearMound)
                         mIsNearMound = 1;
                     else
                         mIsNearMound = 0;
@@ -3270,10 +3259,8 @@ extern signed char lbl_8061EC9C[];
 // Where the player's hips will be the given time from now.
 COORD3 cPlayer::GetHipsAtTime(const float time)
 {
-    COORD3 position;
-    int node;
-    position = gNoCoords;
-    node = lbl_806EF9C7;
+    COORD3 position = gNoCoords;
+    int node = lbl_806EF9C7;
     GetNodesAtTime(time, 1, &node, &position);
     return position;
 }
@@ -3639,9 +3626,7 @@ float cPlayer::GetFieldingTime(const COORD3& point, const COORD3* ball, int mode
 int cPlayer::MustSlowDownFor(const COORD3& point)
 {
     int mustSlowDown = 0;
-    bool isRunning = false;
-    if (IsAnimationCode9Or11(this, 0) || IsAnimationCode24(this, 0))
-        isRunning = true;
+    bool isRunning = IsAnimationCode9Or11(this, 0) || IsAnimationCode24(this, 0);
     if (isRunning) {
         COORD3 direction = Subtract(point, GetGroundPosition());
         float wanted = Heading(direction);
@@ -4227,25 +4212,24 @@ int cPlayer::SlideAlongWalls(const COORD3& from, const COORD3& to, COORD3* end, 
     const float bounce = 1.1f;
     const float gap = 0.3f;
     for (int tries = 9; tries > 0; tries--) {
-        if (distance >= shortest) {
-            if (collider->CastRay(&start, &finish, &fraction, &hit, &facing, &hitWall, &other,
-                                  radius) != -1
-                || (hitWall && isWall)) {
-                wasHit = 1;
-                if (normal)
-                    *normal = facing;
-                if (isWall)
-                    *isWall = hitWall;
-                start = hit;
-                start = Add(start, Scale(facing, radius + gap));
-                COORD3 left = Subtract(finish, start);
-                float into = DotProduct(left, facing);
-                into *= -bounce;
-                left = Add(Scale(facing, into), left);
-                finish = Add(start, left);
-                distance = Length(Subtract(start, finish));
-            } else
-                isMoving = 0;
+        if (distance < shortest)
+            isMoving = 0;
+        else if (collider->CastRay(&start, &finish, &fraction, &hit, &facing, &hitWall, &other,
+                                   radius) != -1
+                 || (hitWall && isWall)) {
+            wasHit = 1;
+            if (normal)
+                *normal = facing;
+            if (isWall)
+                *isWall = hitWall;
+            start = hit;
+            start = Add(start, Scale(facing, radius + gap));
+            COORD3 left = Subtract(finish, start);
+            float into = DotProduct(left, facing);
+            into *= -bounce;
+            left = Add(Scale(facing, into), left);
+            finish = Add(start, left);
+            distance = Length(Subtract(start, finish));
         } else
             isMoving = 0;
         if (!isMoving)
@@ -4850,14 +4834,15 @@ bool cPlayer::RollDive()
     return roll <= chance;
 }
 
-// Whether a batter is stepping out of the box or back in, once the step's animation is chosen.
-// away is set to 1 when they are stepping out, and timeLeft to the seconds until the step ends.
-int cPlayer::IsStepping(int* away, float* timeLeft)
+// Whether a batter is stepping closer to the plate or back from it, once the step's animation is
+// chosen. closer is set to 1 for a step toward the plate, and timeLeft to the seconds until the
+// step ends.
+int cPlayer::IsStepping(int* closer, float* timeLeft)
 {
     int isStepping = 0;
     cPlayerAction* action = mActions;
-    if (away)
-        *away = 0;
+    if (closer)
+        *closer = 0;
     if (timeLeft)
         *timeLeft = 0.0f;
     if (action) {
@@ -4874,8 +4859,8 @@ int cPlayer::IsStepping(int* away, float* timeLeft)
                             & 0x10000)
                         *timeLeft = time;
                 }
-                if (direction == 1 && away)
-                    *away = 1;
+                if (direction == 1 && closer)
+                    *closer = 1;
             }
         }
     }
@@ -5072,7 +5057,7 @@ void cPlayerAppearance::Reset()
     mOldUniform = 0;
 }
 
-// Sets the record used by the player's current animation selection.
+// Sets the textures that the player's face is drawn with.
 void cPlayer::SetFaceTextures(AssetTextureCacheRecord* value)
 {
     mFaceTextures = value;

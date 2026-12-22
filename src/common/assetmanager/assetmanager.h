@@ -178,7 +178,6 @@ struct Dxt1Tile {
     Dxt1Block mBlocks[4];
 };
 
-// In progress. The archive buffer backs the named shape in this record.
 // What a player's face texture depends on, packed so that two can be compared at once.
 struct FaceTextureId {
     FaceTextureId(const AssetTextureKey* key);
@@ -263,6 +262,7 @@ struct ModelTextureId {
     };
 };
 
+// In progress. The archive buffer backs the named shape in this record.
 struct AssetTextureShapeRecord {
     SHAPE* mShape;
     void* mBuffer;

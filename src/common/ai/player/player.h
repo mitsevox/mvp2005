@@ -1697,7 +1697,7 @@ public:
     // Whether the player's model is moved to a pose each frame.
     bool HasPose() const { return !mModelNoPose; }
     int IsHeadingIntoSlide();
-    int IsStepping(int* away, float* timeLeft);
+    int IsStepping(int* closer, float* timeLeft);
     cPlayerAction5Data* GetAction5Data();
     bool IsInfieldSlot() const;
     bool IsOutfieldSlot() const;
@@ -1864,10 +1864,10 @@ public:
 
     // Sets how fast the player runs, in inches a second.
     void SetRunSpeed(float speed) { mRecord734.SetInUse(kValue01, speed); }
-    // How fast the next animation plays, 1 for its own speed.
     void SetValue02(float heading) { mRecord734.SetInUse(kValue02, heading); }
     void SetValue03(int value) { mRecord734.SetInUse(kValue03, value); }
     void SetValue43(int value) { mRecord734.SetInUse(kValue43, value); }
+    // How fast the next animation plays, 1 for its own speed.
     void SetPlaySpeed(float speed) { mRecord734.SetInUse(kValue09, speed); }
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
     void RefreshRunRates();
