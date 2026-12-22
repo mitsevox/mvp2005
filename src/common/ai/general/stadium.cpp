@@ -251,6 +251,7 @@ void cStadiumScoreboard::StartCelebration()
     GetScene()->mGeometryAnims->Start(saHOME_HR_CELEBRATION);
 }
 
+// The celebration is over, or was never needed: everything stops moving.
 void cStadiumScoreboard::StopCelebration()
 {
     mDisplayState = 1;

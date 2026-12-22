@@ -3896,9 +3896,9 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         float up = gCatchTipUp - mScene->RandomFloat(gCatchTipUpRandom, __FILE__, __LINE__);
         direction.y += up;
         direction = Normalize(direction);
-        mScene->mUnk700->OnBallPlayEvent(0, ball, this, 15);
+        mScene->mUnk700->OnBallPlayEvent(BALL_CONTACT_PLAYER, ball, this, 15);
         DeflectBall(direction, gCatchTipSpeed, gCatchTipSpeedKept, hand);
-        mScene->mUnk700->OnBallDeflected(0, ball, this);
+        mScene->mUnk700->OnBallDeflected(BALL_CONTACT_PLAYER, ball, this);
         if (ball->mAction == BALL_THROWN)
             ball->BreakLoose();
         cDroppedBallEvent event;
@@ -3918,10 +3918,10 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         }
         mRepeatedCatch.mFramesLeft = 0.0f;
         LookAt((cSceneObject*)0, 1.0f / 12.0f, 0, 0);
-        mScene->mUnk700->OnBallPlayEvent(2, ball, this, 15);
+        mScene->mUnk700->OnBallPlayEvent(BALL_CONTACT_GLOVE, ball, this, 15);
         ball->Catch(this, fraction);
         SetFloat74(mScene->GetFrameTime());
-        mScene->mUnk700->OnBallDeflected(2, ball, this);
+        mScene->mUnk700->OnBallDeflected(BALL_CONTACT_GLOVE, ball, this);
         if (ball->mAction == BALL_THROWN)
             ball->BreakLoose();
         cDroppedBallEvent event;

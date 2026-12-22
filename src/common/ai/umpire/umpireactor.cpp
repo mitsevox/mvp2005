@@ -4,6 +4,7 @@
 #include "common/ai/umpire/umpireactor.h"
 
 #include "common/ai/fielder/fielderslotrules.h"
+#include "common/ai/general/fieldpoints.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/physics/collider.h"
@@ -170,7 +171,7 @@ void cUmpire::TrackBattedBall() {
                 if (ball->IsPlayable()) {
                     COORD3 position = mPosition;
                     COORD3 offset = Subtract(ball->GetPositionAfter(0.0f), position);
-                    if (FlatLengthSquared(Subtract(offset, mBallOffset)) >= 2304.0f) {
+                    if (FlatLengthSquared(Subtract(offset, mBallOffset)) >= FEET_SQUARED(4.0f)) {
                         mBallOffset = offset;
                         MoveTo(offset, position, 0);
                     }
@@ -180,8 +181,8 @@ void cUmpire::TrackBattedBall() {
     }
 }
 
-// Steps aside when the ball is about to pass within 6 feet of the umpire: 8 feet away from its path,
-// still facing it.
+// Steps aside when the ball is about to pass within 6 feet of the umpire: 8 feet away from its
+// path, still facing it.
 void cUmpire::TrackFieldUmpireBall() {
     if (mMotion->mTracksPlay && mCallDelay <= 0.0f && mScene->mUnk700->mUnk8.mUnkC) {
         cBallActor* ball;
@@ -192,7 +193,7 @@ void cUmpire::TrackFieldUmpireBall() {
             int state = ball->GetPoseState();
             if (state != 0 && state != BALL_IN_HAND && state != BALL_CAUGHT_UP &&
                 state != BALL_STOPPED) {
-                const float range = 5184.0f;
+                const float range = FEET_SQUARED(6.0f);
                 COORD3 start;
                 COORD3 end;
                 COORD3 from = ball->mPosition;
@@ -250,7 +251,7 @@ void cUmpire::TrackLivePlayActors() {
             cBallActor* ball = mScene->mBall;
             if (ball) {
                 float distance = FlatDistanceSquared(playerPosition, position);
-                if (distance <= 129600.0f) {
+                if (distance <= FEET_SQUARED(30.0f)) {
                     COORD3 start = playerPosition;
                     COORD3 end = gZeroCoord3;
                     FielderSlotRules rules;
@@ -274,7 +275,7 @@ void cUmpire::TrackLivePlayActors() {
                     if (!IsSamePoint(start, end)) {
                         COORD3 nearest = rules.Unk8020D028(this, start, end);
                         COORD3 offset = Subtract(position, nearest);
-                        if (GetFlatSquare(offset) < 5184.0f) {
+                        if (GetFlatSquare(offset) < FEET_SQUARED(6.0f)) {
                             if (mPositionInWay == -1) {
                                 mPositionInWay = player->mInt460;
                                 --mWatchedSlot;
@@ -332,7 +333,7 @@ void cUmpire::MoveTo(COORD3 facing, COORD3 destination, int pace) {
 
 // Turns to the runner who is closest to second base, if there is one.
 void cUmpire::FaceRunnerNearSecond() {
-    cPlayer* runner = mScene->mUnk700->mRunnerAI->FindClosestRunnerToBase(1);
+    cPlayer* runner = mScene->mUnk700->mRunnerAI->FindClosestRunnerToBase(BASE_SECOND);
     if (runner) {
         float heading = GetHeadingTo(mPosition, runner->mPosition);
         float target = mNodes618[0]->GetHeading() +
@@ -348,13 +349,13 @@ void cUmpire::FaceRunnerNearSecond() {
     }
 }
 
-// The umpires stand elsewhere for a left-handed batter.
+// The second base umpire stands elsewhere for a left-handed batter.
 void cUmpire::OnBatterChange(cPlayer* batter) {
     if (batter)
         TakePlace(batter->Unk80256AF8());
 }
 
-// Between innings the umpires stand where they do for a right-handed batter.
+// Between innings the umpire goes back to their place, the one for a right-handed batter.
 void cUmpire::EndHalfInning() {
     TakePlace(0);
 }
@@ -472,22 +473,22 @@ void cUmpire::SignalThrownAway() {
     mMotion->Signal(GetBasePosition(BASE_HOME), UMPIRE_SIGNAL_GROUND_RULE_DOUBLE);
 }
 
-// Points a foul ball down the first base line foul when it was close: a ball that lands short of the
-// base while it heads for it, one that is within 5 feet of the line, or one that went over the wall
-// near a pole.
+// Points a foul ball down the first base line foul when it was close: a ball that lands short of
+// the base while it heads for it, one that is within 5 feet of the line, or one that went over the
+// wall near a pole.
 void cUmpire::SignalFoulLeft() {
     cBallActor* ball = mScene->mBall;
     float time = ball->FindNextEventTime(0.0f, FLIGHT_GROUND);
     if (time != -1.0f) {
         COORD3 landing = ball->FindNextEvent(time)->mPosition;
-        if (landing.z < GetBasePosition(0).z) {
+        if (landing.z < GetBasePosition(BASE_FIRST).z) {
             FielderSlotRules rules;
             COORD3 direction =
                 Normalize(GetGroundPath(ball->GetVelocityAfter(time - ball->GetFlightTime())));
             float distance;
             float cosine;
-            if (rules.IsHeadedToward(landing, direction, GetBasePosition(0), &distance,
-                                     &cosine) == true) {
+            if (rules.IsHeadedFor(landing, direction, GetBasePosition(BASE_FIRST), &distance,
+                                  &cosine) == true) {
                 if (cosine > 0.99)
                     mMotion->Signal(GetBasePosition(BASE_HOME), UMPIRE_SIGNAL_FOUL_LEFT);
             }
@@ -510,14 +511,14 @@ void cUmpire::SignalFoulRight() {
     float time = ball->FindNextEventTime(0.0f, FLIGHT_GROUND);
     if (time != -1.0f) {
         COORD3 landing = ball->FindNextEvent(time)->mPosition;
-        if (landing.x < GetBasePosition(2).x) {
+        if (landing.x < GetBasePosition(BASE_THIRD).x) {
             FielderSlotRules rules;
             COORD3 direction =
                 Normalize(GetGroundPath(ball->GetVelocityAfter(time - ball->GetFlightTime())));
             float distance;
             float cosine;
-            if (rules.IsHeadedToward(landing, direction, GetBasePosition(2), &distance,
-                                     &cosine) == true) {
+            if (rules.IsHeadedFor(landing, direction, GetBasePosition(BASE_THIRD), &distance,
+                                  &cosine) == true) {
                 if (cosine > 0.99)
                     mMotion->Signal(GetBasePosition(BASE_HOME), UMPIRE_SIGNAL_FOUL_RIGHT);
             }
@@ -550,8 +551,7 @@ int cUmpire::IsBallNearFoulPole() {
     return 0;
 }
 
-// Behind the plate, near first or near third. The first and third base umpires stand farther out for
-// a batter who is likely to pull the ball at them.
+// Behind the plate, near first or near third.
 void cUmpire::TakePlace(int leftHanded) {
     int index = GetUmpireIndex();
     if (index == kUmpireSecond) {
@@ -669,7 +669,8 @@ void cUmpireMotion::StartLiveBallSignal() {
     InstallOwnedAction(action);
 }
 
-// The umpire turns to the point at once, gives the signal and then stands there. Scripts use it too.
+// The umpire turns to the point at once, gives the signal and then stands there. Scripts use it
+// too.
 cPlayerAction* CreateUmpireSignal(cPlayer* umpire, int signal, COORD3 facing) {
     float heading = GetHeadingTo(umpire->mPosition, facing);
     float target = umpire->mNodes618[0]->GetHeading() +

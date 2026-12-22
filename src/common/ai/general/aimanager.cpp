@@ -430,7 +430,7 @@ void cAIManager::SetFieldingMode7(int)
 // The pitcher has thrown to a base.
 void cAIManager::OnPickoffThrow(const cPickoffThrowEvent* event)
 {
-    mUmpireAI->UseLiveBallStateFour();
+    mUmpireAI->OnPickoffThrow();
     mRunnerAI->OnPickoffThrow(event);
     mPitcherAI->OnPickoffThrow(event);
     mUnk3A4->OnPickoffThrow(event);

@@ -2795,7 +2795,7 @@ void BaseballSounds::OnOverWall()
         mDetails.mUnk00 = event->mUnk0C;
         Say(SITUATION_GROUND_RULE_DOUBLE, mScenes[0]->GetLastFrameTime());
         break;
-    case cOverWallEvent::RULING_UNK_3:
+    case cOverWallEvent::RULING_THROWN_AWAY:
         break;
     case cOverWallEvent::RULING_FOUL:
         Say(SITUATION_LANDED_FOUL, mScenes[0]->GetLastFrameTime());

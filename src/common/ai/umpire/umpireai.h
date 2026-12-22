@@ -2,6 +2,7 @@
 #define UMPIREAI_H
 
 #include "common/ai/general/aibase.h"
+#include "common/ai/general/gameevent.h"
 #include "realcore/realmath.h"
 
 class cAIManager;
@@ -35,17 +36,6 @@ enum eRulingState {
     RULING_STATE_HIT_BATTER = 2,
     RULING_STATE_PITCH = 3,         // that nobody hit
     RULING_STATE_PICKOFF = 4
-};
-
-// Why a play is over at once, whatever the players do.
-enum ePlayEnd {
-    PLAY_END_HOME_RUN = 0,
-    PLAY_END_GROUND_RULE_DOUBLE = 1,
-    PLAY_END_THROWN_AWAY = 2,       // a throw has left the field
-    PLAY_END_HIT_BATTER = 3,
-    PLAY_END_RUNNER_HIT = 4,        // the batted ball has hit a runner
-    PLAY_END_FOUL = 5,
-    PLAY_END_NONE = 6
 };
 
 // The umpire's judgments about the ball and the players, and when the play ends.
@@ -134,7 +124,7 @@ public:
 
     void Reset();
     void ResetForGame();
-    void UseLiveBallStateFour();
+    void OnPickoffThrow();
     void StartWindup();
     void OnPitchBounce();
     void OnBatterStartsRunning();
@@ -186,7 +176,7 @@ public:
     void OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail);
     void OnBallHitBallpark(cBallActor* ball, int kind, const COORD3& position);
     void OnBallLeftField(cBallActor* ball);
-    void CallOverWall(cBallActor* ball, int ruling, int unk0C, int grandSlam);
+    void CallOverWall(cBallActor* ball, int playEnd, int unk0C, int grandSlam);
     int OnBallCaught(cBallActor* ball, cPlayer* fielder, int* base);
 
     // The calls on the runners.
@@ -220,9 +210,16 @@ private:
     void MeasureLateTag(cPlayer* runner, int base);
     void MeasureLateThrow(int base);
 
+    enum eBaseCall {
+        BASE_CALL_NONE = -1,
+        BASE_CALL_OUT = 0,
+        BASE_CALL_SAFE_FORCED = 1,  // a runner who was forced to the base
+        BASE_CALL_SAFE = 2
+    };
+
     // The last call at a base.
     struct BaseCall {
-        bool IsSet() const { return mCallCode != -1; }
+        bool IsSet() const { return mCallCode != BASE_CALL_NONE; }
         void Set(cPlayer* player, int callCode, float time) {
             mPlayer = player;
             mCallCode = callCode;
@@ -230,12 +227,12 @@ private:
         }
         void Clear() {
             mPlayer = 0;
-            mCallCode = -1;
+            mCallCode = BASE_CALL_NONE;
             mTime = 0.0f;
         }
 
         cPlayer* mPlayer;
-        int mCallCode;  // 0 for an out, 1 for a runner who was forced to the base, 2 for another
+        int mCallCode;  // an eBaseCall
         float mTime;
     };
 

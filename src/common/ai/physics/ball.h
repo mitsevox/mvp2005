@@ -71,6 +71,14 @@ enum eBallAction {
     BALL_LOOSE = 4      // dropped, or knocked off its path
 };
 
+// What the ball in play has touched, for the umpires and the fielders.
+enum eBallContact {
+    BALL_CONTACT_PLAYER = 0,
+    BALL_CONTACT_BASE = 1,
+    BALL_CONTACT_GLOVE = 2,     // of a fielder who then drops it
+    BALL_CONTACT_TARGET = 3     // in the batting mini game
+};
+
 // How the ball is moving.
 enum eBallPoseState {
     BALL_IN_HAND = 1,

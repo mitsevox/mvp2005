@@ -1914,7 +1914,8 @@ void cBallActor::CheckIvyDouble()
 #line 3619 "C:/mvp2004/source/common/ai/physics/ball.cpp"
                 if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.15f) {
                     SetModelNoPose(1);
-                    mScene->mUnk700->mUmpireAI->CallOverWall(this, PLAY_END_GROUND_RULE_DOUBLE, 1, 0);
+                    mScene->mUnk700->mUmpireAI->CallOverWall(this, PLAY_END_GROUND_RULE_DOUBLE,
+                                                                      1, 0);
                 }
             }
         }
@@ -1957,9 +1958,9 @@ void cBallActor::CheckMiniGameTargets()
                     COORD3 velocity = GetVelocityAfter(0.0f);
                     BounceBall(velocity, middle, normal, spin, mFlight->mConditions, SURFACE_BODY,
                                0);
-                    mScene->mUnk700->OnBallPlayEvent(3, this, 0, 15);
+                    mScene->mUnk700->OnBallPlayEvent(BALL_CONTACT_TARGET, this, 0, 15);
                     Deflect(0, velocity, spin, 0, 0.0f);
-                    mScene->mUnk700->OnBallDeflected(3, this, 0);
+                    mScene->mUnk700->OnBallDeflected(BALL_CONTACT_TARGET, this, 0);
                     mHitTargets[i] = 1;
                     cTargetCollisionEvent event;
                     RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
@@ -1988,9 +1989,9 @@ int cBallActor::TryDeflection(const COORD3& from, const COORD3& to)
         COORD3 spin = gUnitX;
         COORD3 velocity = GetVelocityAfter(0.0f);
         BounceBall(velocity, point, normal, spin, mFlight->mConditions, SURFACE_BASE, 0);
-        mScene->mUnk700->OnBallPlayEvent(1, this, 0, 15);
+        mScene->mUnk700->OnBallPlayEvent(BALL_CONTACT_BASE, this, 0, 15);
         Deflect(0, velocity, spin, &point, time);
-        mScene->mUnk700->OnBallDeflected(1, this, 0);
+        mScene->mUnk700->OnBallDeflected(BALL_CONTACT_BASE, this, 0);
         return 1;
     }
     return 0;
@@ -2243,14 +2244,14 @@ bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreG
             float flightTime = mFlightTime;
             cAIManager* manager = mScene->mUnk700;
             int action = mAction;
-            manager->OnBallPlayEvent(0, this, person, *part);
+            manager->OnBallPlayEvent(BALL_CONTACT_PLAYER, this, person, *part);
             if (mAction == BALL_HIT) {
                 mFlagBits.mHitSomebody = 1;
                 if (person->mSlot == kSlotBatter)
                     mFlagBits.mHitBatter = 1;
             }
             Deflect(1, MakeCoords(bounced), Scale(gUnitZ, 100.0f), 0, time);
-            manager->OnBallDeflected(0, this, person);
+            manager->OnBallDeflected(BALL_CONTACT_PLAYER, this, person);
             cHitByBallEvent event;
             event.Set(person, v4length(velocity), mAction, *part);
             RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);

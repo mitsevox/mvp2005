@@ -1,5 +1,6 @@
-// umpireai.cpp: how the umpires call a game. It judges every pitch, rules batted balls fair or foul,
-// puts runners out, counts their runs, warns and throws people out, and decides when a play is over.
+// umpireai.cpp: how the umpires call a game. It judges every pitch, rules batted balls fair or
+// foul, puts runners out, counts their runs, warns and throws people out, and decides when a play
+// is over.
 // The path is EA's, from the Random calls below. Edges with neighboring source files remain
 // provisional.
 #include "common/ai/umpire/umpireai.h"
@@ -123,10 +124,8 @@ void cUmpireDecision::ConsiderWarning(cPlayer* pitcher, cPlayer* batter) {
                        backend->mGame.mState->mTeams[1].GetRuns();
             bool closeAndLate = false;
             bool oneSided = false;
-            if (inning > 5) {
-                if (lead >= -1 && lead <= 1)
-                    closeAndLate = true;
-            }
+            if (inning > 5 && lead >= -1 && lead <= 1)
+                closeAndLate = true;
             if (lead < -4 || lead > 4)
                 oneSided = true;
             float chance = hitBatters * 0.2f;
@@ -147,11 +146,8 @@ void cUmpireDecision::ConsiderWarning(cPlayer* pitcher, cPlayer* batter) {
 bool cUmpireDecision::LooksLikeRevenge() {
     cBackend* backend = mScene->mBackend;
     int play = backend->mConditions->mPitchLog->GetLastPlayResult();
-    bool revenge = false;
-    if ((play == PLAY_HOME_RUN || play == PLAY_HIT_BY_PITCH) &&
-        backend->mGame.mState->GetStrikes() == 0)
-        revenge = true;
-    return revenge;
+    return (play == PLAY_HOME_RUN || play == PLAY_HIT_BY_PITCH) &&
+           backend->mGame.mState->GetStrikes() == 0;
 }
 
 // Nobody hits a batter on purpose with two strikes on them.
@@ -181,7 +177,7 @@ void cUmpireDecision::ConsiderEjection(cPlayer* pitcher, cPlayer* batter) {
 
 // Selects the next decision cue after the pitcher hits the batter.
 void cUmpireDecision::CheckPitcherAfterHitByPitch(cPlayer* batter) {
-    cPlayer* pitcher = mScene->GetPlayer(0);
+    cPlayer* pitcher = mScene->GetPlayer((int)kSlotPitcher);
     if (pitcher && CanReplace(pitcher)) {
         if (!mTeamsWarned)
             ConsiderWarning(pitcher, batter);
@@ -285,13 +281,13 @@ void cUmpireDecision::CheckInfieldFly() {
                 float peak = ball->FindNextEventTime(0.0f, FLIGHT_PEAK);
                 if (ball->mFlightTime >= peak) {
                     mMayBeInfieldFly = 0;
-                    if (mUmpire->PutOut(mScene->GetCurrentBatter(), 0, OUT_FOUL_FLY, 1) == 1) {
+                    if (mUmpire->PutOut(mScene->GetCurrentBatter(), 0, OUT_INFIELD_FLY, 1) == 1) {
                         mUmpire->mSignals->SignalOutAtBall(ball);
                         mScene->mUnk700->mRunnerAI->SetRunOutState(1);
                         RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_INFIELDFLY, 0, 0, 0);
                         cRunnerOutEvent event;
-                        event.Set(OUT_FOUL_FLY, mScene->GetCurrentBatter()->mByte70C, -1, 255, 255,
-                                  0.0f);
+                        event.Set(OUT_INFIELD_FLY, mScene->GetCurrentBatter()->mByte70C, -1, 255,
+                                  255, 0.0f);
                         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                     }
                 }
@@ -331,7 +327,7 @@ void cUmpireDecision::UpdateEndPlayTimer() {
             if (events.mUnkC && !events.mUnk10 &&
                 !runners->HasRunnerEligibleForBasePlay()) {
                 if (!ball->mAttachedPlayer) {
-                    if ((ball->GetAction() == 3 || ball->GetAction() == 4) &&
+                    if ((ball->GetAction() == BALL_THROWN || ball->GetAction() == BALL_LOOSE) &&
                         ball->mLandingTime - ball->mFlightTime >= -2.0f)
                         fieldersDone = 0;
                     else
@@ -396,7 +392,7 @@ void cUmpireDecision::UpdateEndPlayTimer() {
                     mBallCallTimer = gUmpireBallCallDelay;
             }
         }
-        mBallCallTimer = mBallCallTimer - 1.0f / 60.0f;
+        mBallCallTimer -= 1.0f / 60.0f;
     } else {
         mBallCallTimer = gUmpireBallCallDelay;
     }
@@ -568,8 +564,8 @@ void cUmpireAI::ClearTeamPitchFlags() {
     mScene->mBackend->mGame.mState->mTeams[1].SetArguedPitch(0);
 }
 
-// Makes the current ball live and selects the umpire's state-four handling.
-void cUmpireAI::UseLiveBallStateFour() {
+// The pitcher has thrown to a base. The ball is live, and the play did not begin with a pitch.
+void cUmpireAI::OnPickoffThrow() {
     ClearTeamPitchFlags();
     mDecision->UseLiveBallRuling(mScene->mBall);
     mDecision->mRulingState = RULING_STATE_PICKOFF;
@@ -581,7 +577,7 @@ void cUmpireAI::StartWindup() {
     cUmpireDecision* decision = mDecision;
     decision->mDecisionPhase = PLAY_PHASE_LIVE;
     decision->mPlayEndCode = PLAY_END_NONE;
-    cUmpire* umpire = mScene->GetUmpire(0);
+    cUmpire* umpire = mScene->GetUmpire(kUmpirePlate);
     if (umpire)
         umpire->StartPitchSignal();
 }
@@ -609,7 +605,7 @@ void cUmpireAI::JudgePitch(int stealing) {
         mDecision->mBallRuling = RULING_LIVE;
         mStealing = 1;
     } else {
-        mStealing = stealing;
+        mStealing = 0;
     }
     mBlownCall = 0;
     int isStrike = 0;
@@ -721,9 +717,8 @@ void cUmpireAI::OnBallPutInPlay() {
 // they are forced to.
 void cUmpireAI::CallHitByBattedBall(cPlayer* runner) {
     if (PutOut(runner, 0, OUT_UMPIRE_RULING, 1) == 1) {
-        cUmpireSignals* signals = mSignals;
         float distance = 0.0f;
-        signals->SignalBaseCall(runner, runner->GetNearestBase(&distance), 1);
+        mSignals->SignalBaseCall(runner, runner->GetNearestBase(&distance), 1);
         cRunnerOutEvent event;
         event.Set(OUT_UMPIRE_RULING, runner->mByte70C, runner->mTargetBase, 255, 255, distance);
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
@@ -747,12 +742,12 @@ void cUmpireAI::CallHitByBattedBall(cPlayer* runner) {
     }
 }
 
-// A player has got to the ball, or the ball to a player.
+// Rules on a ball that is in play once it touches something. One that hits a base is fair.
 void cUmpireAI::OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail) {
     if (ball == mScene->mBall) {
-        if (event == 1) {
+        if (event == BALL_CONTACT_BASE) {
             mDecision->UseLiveBallRuling(ball);
-        } else if (event == 0 || event == 2) {
+        } else if (event == BALL_CONTACT_PLAYER || event == BALL_CONTACT_GLOVE) {
             if (ball->mAction == BALL_HIT && !ball->mFlagBits.mHitSomebody) {
                 if (player->mSlot == kSlotBatter) {
                     if (!mManager->IsBatterAwayFromBox(ball, player)) {
@@ -769,7 +764,7 @@ void cUmpireAI::OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, in
                     mDecision->RuleFairOrFoul(ball, 1, 0, gZeroCoord3);
                 }
             }
-        } else if (event == 3) {
+        } else if (event == BALL_CONTACT_TARGET) {
             mDecision->RuleFairOrFoul(ball, 1, 0, gZeroCoord3);
         }
     }
@@ -794,7 +789,7 @@ void cUmpireAI::FinishPlay() {
 // Lets the active umpire actors follow the flight of the batted ball between calls.
 void cUmpireAI::UpdateBattedBallTracking() {
     if (mScene->mMode == 0) {
-        for (int index = 0; index < 4; ++index) {
+        for (int index = 0; index < kUmpires; ++index) {
             cUmpire* umpire = mScene->GetUmpire(index);
             if (umpire)
                 umpire->TrackBattedBall();
@@ -805,8 +800,8 @@ void cUmpireAI::UpdateBattedBallTracking() {
 // Only field umpires reposition for the next predicted event along the ball's path.
 void cUmpireAI::UpdateFieldUmpires() {
     if (mScene->mMode == 0) {
-        for (int index = 0; index < 4; ++index) {
-            if (index != 0) {
+        for (int index = 0; index < kUmpires; ++index) {
+            if (index != kUmpirePlate) {
                 cUmpire* umpire = mScene->GetUmpire(index);
                 if (umpire)
                     umpire->TrackFieldUmpireBall();
@@ -818,7 +813,7 @@ void cUmpireAI::UpdateFieldUmpires() {
 // Updates each umpire's position relative to the players and ball in live play.
 void cUmpireAI::UpdateLivePlayTracking() {
     if (mScene->mMode == 0) {
-        for (int index = 0; index < 4; ++index) {
+        for (int index = 0; index < kUmpires; ++index) {
             cUmpire* umpire = mScene->GetUmpire(index);
             if (umpire)
                 umpire->TrackLivePlayActors();
@@ -829,7 +824,7 @@ void cUmpireAI::UpdateLivePlayTracking() {
 // The end of tracked play releases the plate umpire in the main game scene.
 void cUmpireAI::StopPlateUmpireTracking() {
     if (mScene->mMode == 0) {
-        cUmpire* umpire = mScene->GetUmpire(0);
+        cUmpire* umpire = mScene->GetUmpire(kUmpirePlate);
         if (umpire)
             umpire->StopTrackingPlay();
     }
@@ -890,7 +885,8 @@ void cUmpireAI::JudgeLocation(int* isStrike) {
             *isStrike = 0;
         }
         if (mDecision->mOwnZoneCall) {
-            float overall = scene->mBackend->GetPlayerOverall(scene->GetPlayer(kSlotPitcher)->mInt704);
+            float overall =
+                scene->mBackend->GetPlayerOverall(scene->GetPlayer(kSlotPitcher)->mInt704);
             int chance;
             if (overall > 0.9f) {
                 chance = 90;
@@ -969,7 +965,7 @@ void cUmpireAI::BeginLiveBall(cBallActor* ball) {
     mManager->OnBallPutInPlay();
     mDecision->StartInfieldFlyCheck(ball);
     mDecision->mRulingState = RULING_STATE_BATTED_BALL;
-    cUmpire* plate = mScene->GetUmpire(0);
+    cUmpire* plate = mScene->GetUmpire(kUmpirePlate);
     if (plate)
         plate->StartLiveBallSignal();
 }
@@ -977,13 +973,13 @@ void cUmpireAI::BeginLiveBall(cBallActor* ball) {
 // The ball has left the field. A batted ball is a home run, or a double if it bounced on the way.
 // A thrown one gives the runners bases.
 void cUmpireAI::OnBallLeftField(cBallActor* ball) {
-    if (mScene->mBall == ball && mScene->mMode != 9) {
+    if (mScene->mBall == ball && !mScene->IsGameCannon()) {
         int grandSlam = 0;
-        int ruling;
+        int playEnd;
         if (ball->mAction == BALL_HIT) {
             mDecision->RuleFairOrFoul(ball, 1, 0, gZeroCoord3);
             if (mDecision->mBallRuling == RULING_DEAD) {
-                ruling = PLAY_END_FOUL;
+                playEnd = PLAY_END_FOUL;
             } else {
                 bool bounced = false;
                 float overWall = ball->GetOverWallTime();
@@ -996,40 +992,40 @@ void cUmpireAI::OnBallLeftField(cBallActor* ball) {
                 cPlayer* third = players[kSlotRunnerThird];
                 if (first && second && third)
                     grandSlam = 1;
-                ruling = PLAY_END_HOME_RUN;
+                playEnd = PLAY_END_HOME_RUN;
                 if (bounced)
-                    ruling = PLAY_END_GROUND_RULE_DOUBLE;
+                    playEnd = PLAY_END_GROUND_RULE_DOUBLE;
             }
         } else {
-            ruling = PLAY_END_THROWN_AWAY;
+            playEnd = PLAY_END_THROWN_AWAY;
         }
-        CallOverWall(ball, ruling, 0, grandSlam);
+        CallOverWall(ball, playEnd, 0, grandSlam);
     }
 }
 
 // Rules on a ball that is over the wall, ends the play, moves the runners and has the umpires show
 // it. A home run by the home team may end the game.
-void cUmpireAI::CallOverWall(cBallActor* ball, int ruling, int unk0C, int grandSlam) {
+void cUmpireAI::CallOverWall(cBallActor* ball, int playEnd, int unk0C, int grandSlam) {
     int fairOrFoul = RULING_NONE;
     if (ball->mAction == BALL_HIT) {
         mDecision->RuleFairOrFoul(ball, 1, 0, gZeroCoord3);
         fairOrFoul = mDecision->mBallRuling;
     }
     cOverWallEvent event;
-    event.Set(ruling, unk0C, grandSlam, ball);
+    event.Set(playEnd, unk0C, grandSlam, ball);
     RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     if (fairOrFoul != RULING_DEAD) {
-        mManager->EndPlay(ruling);
+        mManager->EndPlay(playEnd);
         if (mScene->mMode == 0) {
-            if (ruling == PLAY_END_HOME_RUN) {
+            if (playEnd == PLAY_END_HOME_RUN) {
                 AwardHomeRun();
                 mSignals->SignalHomeRun(ball);
                 if (!mScene->mBackend->mGame.mState->GetBattingSide())
                     mDecision->mUnk10 = 1;
-            } else if (ruling == PLAY_END_GROUND_RULE_DOUBLE) {
+            } else if (playEnd == PLAY_END_GROUND_RULE_DOUBLE) {
                 AwardGroundRuleDouble();
                 mSignals->SignalGroundRuleDouble(ball);
-            } else if (ruling == PLAY_END_THROWN_AWAY) {
+            } else if (playEnd == PLAY_END_THROWN_AWAY) {
                 AwardThrowError();
                 mSignals->SignalThrownAway(ball);
             }
@@ -1083,7 +1079,7 @@ void cUmpireAI::AwardThrowError() {
                 if (runner->mSlot == kSlotBatter) {
                     float distance;
                     int nearest = runner->GetNearestBase(&distance);
-                    if (distance < 32400.0f && movement.mTargetBase == nearest &&
+                    if (distance < FEET_SQUARED(15.0f) && movement.mTargetBase == nearest &&
                         movement.mTargetBase == BASE_FIRST)
                         bases = 1;
                 }
@@ -1127,7 +1123,8 @@ int cUmpireAI::PutOut(cPlayer* runner, cPlayer* fielder, int kind, int force) {
             if (fielder) {
                 cPlayerPart58C& part = *fielder;
                 if (part.mLateOutTime != 0.0f)
-                    ShowDebugText(4.0f, 0.1f, 0.8f, "Blown Out Call at %d", part.mLateOutBase + 1);
+                    ShowDebugText(4.0f, 0.1f, 0.8f, "Blown Out Call at %d",
+                                  part.mLateOutBase + 1);
             }
             if (mBlownCall == 0) {
                 cBatterAI* batterAI = mManager->mUnk3A4;
@@ -1319,7 +1316,8 @@ void cUmpireAI::RuleBaseOut(int base, cPlayer* fielder) {
                             mBlownCallTunables->GetBaseProbability(base))
                             runner->SetLateOutCall(1, base, fielder);
                     }
-                    if (runner->GetLateOutTime() == 0.0f && PutOut(runner, fielder, OUT_AT_BASE, 0) == 1) {
+                    if (runner->GetLateOutTime() == 0.0f &&
+                        PutOut(runner, fielder, OUT_AT_BASE, 0) == 1) {
                         isOut = 1;
                         float distance =
                             Length(Subtract(Flatten(runner->mPosition), GetBasePosition(base)));
@@ -1681,9 +1679,9 @@ void cUmpireAI::CheckPassedRunners() {
                             behind.mInt3C == -1) {
                             float lead = progress - otherProgress;
                             if (lead < -0.05f && PutOut(runner, 0, OUT_UMPIRE_RULING, 0)) {
-                                cUmpireSignals* signals = mSignals;
                                 float distance;
-                                signals->SignalBaseCall(runner, runner->GetNearestBase(&distance), 1);
+                                mSignals->SignalBaseCall(runner,
+                                                         runner->GetNearestBase(&distance), 1);
                                 cRunnerOutEvent event;
                                 event.Set(OUT_UMPIRE_RULING, runner->mByte70C, movement.mTargetBase,
                                           255, 255, distance);
@@ -1733,7 +1731,8 @@ void cUmpireAI::UpdateRunner(cPlayer* runner) {
             base = -1;
         } else {
             isSafe = true;
-            if (base == -1 && (runner->GetTargetBase() > BASE_SECOND || runner->GetInt30() == BASE_HOME))
+            if (base == -1 &&
+                (runner->GetTargetBase() > BASE_SECOND || runner->GetInt30() == BASE_HOME))
                 base = BASE_HOME;
             if (runner->GetInt40() == base) {
                 runner->SetInt40(-1);
@@ -1762,7 +1761,8 @@ void cUmpireAI::UpdateRunner(cPlayer* runner) {
                 RecordBaseArrival(runner, base);
                 mManager->OnRunnerBaseEvent(runner, base, 7);
             }
-        } else if (runner->GetInt3C() != -1 && base != -1 && runner->GetInt30() < runner->GetInt3C()) {
+        } else if (runner->GetInt3C() != -1 && base != -1 &&
+                   runner->GetInt30() < runner->GetInt3C()) {
             runner->SetTargetBase(base - 1);
         }
         if (runner->GetInt40() == -1 && !isAwarded) {
@@ -1839,8 +1839,9 @@ void cUmpireAI::CheckTag(cPlayer* runner) {
         COORD3 rightConstraint;
         COORD3 leftConstraint;
         COORD3 points[10];
-        int hasRunner = runner->GetBodyPoints(&points[0], &points[1], &points[2], &points[3], &spine,
-                                              &rightConstraint, &leftConstraint, &points[4]);
+        int hasRunner = runner->GetBodyPoints(&points[0], &points[1], &points[2], &points[3],
+                                              &spine, &rightConstraint, &leftConstraint,
+                                              &points[4]);
         int hasFielder = fielder->GetBodyPoints(0, 0, 0, 0, 0, &fielderSpine, 0, 0);
         points[5] = Scale(Add(points[4], spine), 0.5f);
         points[6] = Scale(Add(points[0], points[5]), 0.5f);
@@ -1853,7 +1854,7 @@ void cUmpireAI::CheckTag(cPlayer* runner) {
                 !IsAnimationCode33(fielder, 0) && !IsAnimationCode34(fielder, 0)) {
 #line 3552
                 isLate = mScene->RandomFloat(1.0f, __FILE__, __LINE__) <
-                             mBlownCallTunables->mTagProbability;
+                         mBlownCallTunables->mTagProbability;
                 movement.SetLateTagCall(isLate);
                 if (gDebugEnabled && isLate)
                     ShowDebugText(1.0f, 0.3f, 0.3f, "blown call");
@@ -1867,7 +1868,7 @@ void cUmpireAI::CheckTag(cPlayer* runner) {
                 !IsAnimationCode33(fielder, 0) && !IsAnimationCode34(fielder, 0)) {
 #line 3575
                 isLate = mScene->RandomFloat(1.0f, __FILE__, __LINE__) <
-                             mBlownCallTunables->mTagProbability;
+                         mBlownCallTunables->mTagProbability;
                 movement.SetLateTagCall(isLate);
                 if (gDebugEnabled && isLate)
                     ShowDebugText(1.0f, 0.3f, 0.3f, "blown call");
@@ -1883,7 +1884,7 @@ void cUmpireAI::CheckTag(cPlayer* runner) {
                         !IsAnimationCode33(fielder, 0) && !IsAnimationCode34(fielder, 0)) {
 #line 3613
                         isLate = mScene->RandomFloat(1.0f, __FILE__, __LINE__) <
-                                     mBlownCallTunables->mTagProbability;
+                                 mBlownCallTunables->mTagProbability;
                         movement.SetLateTagCall(isLate);
                     }
                     if (runner->mLateTagTime == 0.0f)
@@ -1898,14 +1899,15 @@ void cUmpireAI::CheckTag(cPlayer* runner) {
 // Records the player and time of a call at a valid base.
 void cUmpireAI::RecordBaseCall(cPlayer* player, int base) {
     if (base != -1) {
-        mBaseCalls[base].Set(player, 0, mScene->GetLiveTime());
+        mBaseCalls[base].Set(player, BASE_CALL_OUT, mScene->GetLiveTime());
     }
 }
 
 // Saves the scene time and whether the runner's recorded base agrees with the call.
 void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
     if (base != -1) {
-        int callCode = player->GetForceBase(0) == base ? 1 : 2;
+        int callCode = player->GetForceBase(0) == base ? BASE_CALL_SAFE_FORCED
+                                                             : BASE_CALL_SAFE;
         mBaseCalls[base].Set(player, callCode, mScene->GetLiveTime());
     }
 }
@@ -1913,7 +1915,7 @@ void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
 // A runner who was put out has got to the base after all: adds to the recorded out how late they
 // were.
 void cUmpireAI::MeasureLateRunner(cPlayer* runner, int base) {
-    if (base != -1 && mBaseCalls[base].IsSet() && mBaseCalls[base].mCallCode == 0 &&
+    if (base != -1 && mBaseCalls[base].IsSet() && mBaseCalls[base].mCallCode == BASE_CALL_OUT &&
         mBaseCalls[base].mPlayer == runner) {
         mScene->mSamples.LowerEventEnd(UMPIREEVENT_RUNNEROUT,
                                        mBaseCalls[base].mTime, runner->mSlot, base,
@@ -1924,7 +1926,7 @@ void cUmpireAI::MeasureLateRunner(cPlayer* runner, int base) {
 
 // A runner who was safe has been tagged after all: adds to the recorded arrival how late it was.
 void cUmpireAI::MeasureLateTag(cPlayer* runner, int base) {
-    if (base != -1 && mBaseCalls[base].IsSet() && mBaseCalls[base].mCallCode != 0 &&
+    if (base != -1 && mBaseCalls[base].IsSet() && mBaseCalls[base].mCallCode != BASE_CALL_OUT &&
         mBaseCalls[base].mPlayer == runner) {
         mScene->mSamples.LowerEventEnd(PLAYEREVENT_RUNNER_REACHED_BASE,
                                        mBaseCalls[base].mTime, runner->mSlot, base,
@@ -1936,7 +1938,7 @@ void cUmpireAI::MeasureLateTag(cPlayer* runner, int base) {
 // The ball has got to a base that a forced runner beat it to: adds to the recorded arrival how
 // late it was.
 void cUmpireAI::MeasureLateThrow(int base) {
-    if (base != -1 && mBaseCalls[base].IsSet() && mBaseCalls[base].mCallCode == 1) {
+    if (base != -1 && mBaseCalls[base].IsSet() && mBaseCalls[base].mCallCode == BASE_CALL_SAFE_FORCED) {
         mScene->mSamples.LowerEventEnd(PLAYEREVENT_RUNNER_REACHED_BASE,
                                        mBaseCalls[base].mTime, mBaseCalls[base].mPlayer->mSlot,
                                        base, mScene->GetLiveTime() - mBaseCalls[base].mTime);
@@ -1976,7 +1978,7 @@ void cUmpireSignals::SignalHitByPitch() {
         umpire->SignalHitByPitch();
 }
 
-// Sends the strike cue and its alternate form to the plate umpire.
+// Lets the plate umpire signal a strike, on a swing or on a pitch that the batter let go by.
 void cUmpireSignals::SignalStrike(int swung) {
     cUmpire* umpire = GetUmpireForBase(BASE_HOME);
     if (umpire)
@@ -1997,7 +1999,7 @@ void cUmpireSignals::SignalDroppedThirdStrike() {
         umpire->SignalDroppedThirdStrike();
 }
 
-// Lets the plate umpire signal the strikeout and its alternate form.
+// Lets the plate umpire signal a strikeout, in one of the same two ways.
 void cUmpireSignals::SignalStrikeout(int swung) {
     cUmpire* umpire = GetUmpireForBase(BASE_HOME);
     if (umpire)
@@ -2038,7 +2040,8 @@ void cUmpireSignals::SignalBaseCall(cPlayer* runner, int base, int isOut) {
             umpire->SignalOut(GetBasePosition(base), runner, isClose);
             cPlayerPart58C& movement = *runner;
             if (movement.mLateSafeTime != 0.0f)
-                ShowDebugText(4.0f, 0.1f, 0.8f, "Blown Safe Call at %d", movement.mLateSafeBase + 1);
+                ShowDebugText(4.0f, 0.1f, 0.8f, "Blown Safe Call at %d",
+                              movement.mLateSafeBase + 1);
         } else {
             umpire->SignalSafe(GetBasePosition(base), runner, isClose);
             cPlayerPart58C& movement = *runner;
@@ -2112,17 +2115,17 @@ void cUmpireSignals::SignalFoul(cBallActor* ball) {
 cUmpire* cUmpireSignals::GetUmpireForBase(int base) {
     int slot;
     switch (base) {
-    case 0:
-        slot = 1;
+    case BASE_FIRST:
+        slot = kUmpireFirst;
         break;
-    case 1:
-        slot = 2;
+    case BASE_SECOND:
+        slot = kUmpireSecond;
         break;
-    case 2:
-        slot = 3;
+    case BASE_THIRD:
+        slot = kUmpireThird;
         break;
     default:
-        slot = 0;
+        slot = kUmpirePlate;
         break;
     }
     return mScene->GetUmpire(slot);
@@ -2132,7 +2135,7 @@ cUmpire* cUmpireSignals::GetUmpireForBase(int base) {
 cUmpire* cUmpireSignals::FindNearestUmpire(COORD3 position) {
     float nearestDistance = 0.0f;
     int nearest = -1;
-    for (int slot = 0; slot < 4; ++slot) {
+    for (int slot = 0; slot < kUmpires; ++slot) {
         const COORD3& umpirePosition = mScene->GetUmpire(slot)->mPosition;
         COORD3 offset = Subtract(position, umpirePosition);
         float distance = offset.x * offset.x + offset.z * offset.z;
@@ -2173,13 +2176,13 @@ cTunables* cBlownCallTunables::Create() {
 // Other base indices have no probability of a missed call.
 float cBlownCallTunables::GetBaseProbability(int base) {
     switch (base) {
-    case 0:
+    case BASE_FIRST:
         return mFirstBaseProbability;
-    case 1:
+    case BASE_SECOND:
         return mSecondBaseProbability;
-    case 2:
+    case BASE_THIRD:
         return mThirdBaseProbability;
-    case 3:
+    case BASE_HOME:
         return mHomeProbability;
     default:
         return 0.0f;

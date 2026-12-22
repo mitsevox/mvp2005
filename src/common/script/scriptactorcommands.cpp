@@ -188,7 +188,8 @@ void cScriptUmpireSignal::Begin(cScriptCommandContext* context, int track, float
     if (mUmpireSignal) {
         cPlayer* umpire = context->GetTrackPlayer(track);
         if (umpire)
-            SubmitScriptAction(umpire, CreateUmpireSignal(umpire, mUmpireSignal, GetBasePosition(3)));
+            SubmitScriptAction(
+                umpire, CreateUmpireSignal(umpire, mUmpireSignal, GetBasePosition(BASE_HOME)));
     }
 }
 

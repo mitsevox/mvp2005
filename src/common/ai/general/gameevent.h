@@ -237,7 +237,7 @@ enum RunnerOutKind {
     OUT_AT_BASE = 4,
     OUT_FLY = 5,
     OUT_STRIKEOUT = 6,
-    OUT_FOUL_FLY = 7,
+    OUT_INFIELD_FLY = 7,
     OUT_UMPIRE_RULING = 8
 };
 
@@ -808,35 +808,44 @@ public:
                       //     hit their head or body, else 0
 };
 
-// The events below are only read so far. Their constructors are in the code that raises them.
+// Why a play is over at once, whatever the players do.
+enum ePlayEnd {
+    PLAY_END_HOME_RUN = 0,
+    PLAY_END_GROUND_RULE_DOUBLE = 1,
+    PLAY_END_THROWN_AWAY = 2,       // a throw has left the field
+    PLAY_END_HIT_BATTER = 3,
+    PLAY_END_RUNNER_HIT = 4,        // the batted ball has hit a runner
+    PLAY_END_FOUL = 5,
+    PLAY_END_NONE = 6
+};
 
-// A batted ball goes over the wall.
+// The ball goes over the wall.
 class cOverWallEvent : public cGameEvent {
 public:
     enum eRuling {
         RULING_HOME_RUN = 1,
         RULING_GROUND_RULE_DOUBLE,
-        RULING_UNK_3,
+        RULING_THROWN_AWAY,
         RULING_FOUL
     };
 
-    cOverWallEvent() : cGameEvent(BALLEVENT_OVER_WALL), mRuling(0), mUnk0C(0), mUnk10(0) {}
+    cOverWallEvent() : cGameEvent(BALLEVENT_OVER_WALL), mRuling(0), mUnk0C(0), mGrandSlam(0) {}
     virtual ~cOverWallEvent() {}
 
     // Fills in the event from the umpire's code for how the play ended.
-    void Set(int playEnd, int unk0C, int unk10, cBallActor* ball) {
+    void Set(int playEnd, int unk0C, int grandSlam, cBallActor* ball) {
         int ruling;
         switch (playEnd) {
-        case 0:
+        case PLAY_END_HOME_RUN:
             ruling = RULING_HOME_RUN;
             break;
-        case 1:
+        case PLAY_END_GROUND_RULE_DOUBLE:
             ruling = RULING_GROUND_RULE_DOUBLE;
             break;
-        case 2:
-            ruling = RULING_UNK_3;
+        case PLAY_END_THROWN_AWAY:
+            ruling = RULING_THROWN_AWAY;
             break;
-        case 5:
+        case PLAY_END_FOUL:
             ruling = RULING_FOUL;
             break;
         default:
@@ -845,13 +854,13 @@ public:
         }
         mRuling = ruling;
         mUnk0C = unk0C;
-        mUnk10 = unk10;
+        mGrandSlam = grandSlam;
         mBall = ball;
     }
 
     int mRuling;                // 0x08 an eRuling
     int mUnk0C;                 // 0x0C
-    int mUnk10;                 // 0x10 1 for a home run with a message of its own
+    int mGrandSlam;             // 0x10 a home run with a runner on every base
     cBallActor* mBall;          // 0x14
 };
 

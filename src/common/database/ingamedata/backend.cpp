@@ -760,7 +760,7 @@ void cBackend::OnRunnerOut(cRunnerOutEvent* event)
             fielding.AddFieldingStat(
                 FIELDING_PUT_OUTS,
                 mGame.GetState()->mTeams[fieldingSide].mLineup.mPositions[POSITION_CATCHER]);
-        } else if (event->mKind == OUT_FOUL_FLY) {
+        } else if (event->mKind == OUT_INFIELD_FLY) {
             result = PLAY_FLYBALL;
             AddPlateAppearance();
             mConditions->mPitchLog->SetPitchResult(PITCH_CONTACT_FAIR);
