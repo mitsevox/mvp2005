@@ -9948,5 +9948,6 @@ int cDatabaseTableManager::GetStoredReplacementRow() const
     return mRows->mReplacementRow;
 }
 
+#include "common/database/ingamedata/backend.cpp"
 #include "common/database/ingamedata/ingamestate.cpp"
 #include "common/database/ingamedata/ingameteam.cpp"

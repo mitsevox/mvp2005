@@ -74,4 +74,31 @@ public:
     void FreeArrays();
 };
 
+// Fills the mesh's own arrays at its scale: points gives the unscaled points, and the planes come
+// from the data's. Each plane goes through its scaled point nearest the origin, and its normal is
+// scaled by the inverse scale.
+inline void ScaleMeshArrays(GeomMesh* mesh, const GeomVec4* points) {
+    MATRIX3 inverse;
+    COORD4 point;
+    COORD4 normal;
+    int i;
+    for (i = mesh->mNumPoints - 1; i >= 0; i--)
+        v4copy(&mesh->mPoints[i],
+               GeomVec4(points[i].x * mesh->mScale.x, points[i].y * mesh->mScale.y,
+                        points[i].z * mesh->mScale.z, points[i].w * mesh->mScale.w));
+    v3copy(&m3row(inverse, 0), GeomVec3(1.0f / mesh->mScale.x, 0.0f, 0.0f));
+    v3copy(&m3row(inverse, 1), GeomVec3(0.0f, 1.0f / mesh->mScale.y, 0.0f));
+    v3copy(&m3row(inverse, 2), GeomVec3(0.0f, 0.0f, 1.0f / mesh->mScale.z));
+    const GeomPlane* planes = mesh->mData->mPlanes;
+    for (i = mesh->mNumPlanes - 1; i >= 0; i--) {
+        const GeomPlane& plane = planes[i];
+        v4copy(&point, GeomVec4(plane.a * -plane.d * mesh->mScale.x,
+                                plane.b * -plane.d * mesh->mScale.y,
+                                plane.c * -plane.d * mesh->mScale.z, 1.0f));
+        v4copy(&normal, GeomVec4(v3mult(plane, inverse), 0.0f));
+        v4normalize(&normal);
+        mesh->mPlanes[i] = PlaneThrough(normal, point);
+    }
+}
+
 #endif

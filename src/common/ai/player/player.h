@@ -1231,7 +1231,8 @@ public:
     cLibNodeUser() {}
     virtual ~cLibNodeUser() {}
     virtual void Slot2();
-    virtual void Slot3();
+    // An event has reached the node, with what it carries.
+    virtual void OnEvent(int event, void* payload);
 };
 
 // What a choice is made for: the animation choosers ask it for the player and read or place its
@@ -1585,7 +1586,7 @@ public:
     virtual void ClientSlot14();
 
     // cLibNodeUser's virtuals.
-    virtual void Slot3();
+    virtual void OnEvent(int event, void* payload);
 
     // cChooseContext's virtuals. The chooser treats this body as the player implementing its
     // context.

@@ -139,10 +139,10 @@ int cInGameTeam::GetLineupProblem(int designatedHitter, int* playerID)
     for (PlayerPosition position = POSITION_PITCHER; position <= last; ++position) {
         int player = GetPlayerAtPosition(position);
         int status = GetPlayerStatus(FindRosterIndex(player, 1));
-        if (status == ROSTER_UNK3) {
+        if (status == ROSTER_EJECTED) {
             if (playerID)
                 *playerID = player;
-            return position == POSITION_PITCHER ? LINEUP_PITCHER_UNK3 : LINEUP_FIELDER_UNK3;
+            return position == POSITION_PITCHER ? LINEUP_PITCHER_EJECTED : LINEUP_FIELDER_EJECTED;
         }
         if (status == ROSTER_INJURED) {
             if (playerID)
@@ -194,10 +194,10 @@ void cInGameTeam::RestoreSnapshot()
 inline void cInGameRosterEntry::ResetGameData()
 {
     mStatus = ROSTER_AVAILABLE;
-    mUnk08 = 0;
-    mUnk09 = 0;
-    mUnk0A = 0;
-    mUnk0B = 0;
+    mGrandSlams = 0;
+    mInsideTheParkHomeRuns = 0;
+    mStealsOfHome = 0;
+    mRunnersThrownOutAtHome = 0;
     for (PlayerPosition position = POSITION_PITCHER; position < NUM_LINEUP_POSITIONS; ++position)
         mPositionsPlayed[position] = 0;
 }
@@ -1262,7 +1262,7 @@ void cInGameTeam::SetPitchingRank(int count, const int* leaders, unsigned char r
 void cInGameTeam::LoadLeagueRanks()
 {
     int teamIDs[MAX_LEAGUE_TEAMS];
-    cPickListOf<int, 40> teams;
+    cTeamList<40> teams;
     int level = mRecord.mLevel;
     fn_805371C4(&teams, fn_80539A84(level));
     int count = teams.GetCount();
@@ -1279,7 +1279,7 @@ void cInGameTeam::LoadLeagueRanks()
 // Ranks the club's players against the teams' in fourteen categories.
 void cInGameTeam::LoadLevelRanks(int level, const int* teams, int teamCount)
 {
-    cPickListOf<int, MAX_LEAGUE_PLAYERS> players;
+    cPlayerList<MAX_LEAGUE_PLAYERS> players;
     int leaders[NUM_LEADERS];
     float values[MAX_LEAGUE_PLAYERS];
     cDatabaseTableManager* database = lbl_8061930C;

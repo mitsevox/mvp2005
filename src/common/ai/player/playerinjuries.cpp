@@ -21,11 +21,11 @@ int cPlayer::IsInjuryEventEnabled(int event)
 bool cPlayer::CanRollInjury()
 {
     int side = mInt708;
-    cGameSetup* game = mScene->mUnk6F8;
+    cBackend* game = mScene->mBackend;
     if (mScene->mMode == 0 &&
         (game->mSettings->mInjuries == 1 ||
-         (game->mSettings->mInjuries == 2 && !game->mInfo->mLevel)) &&
-        game->mRoster->mTeams[side].mInjuriesLeft)
+         (game->mSettings->mInjuries == 2 && !game->mConditions->mLevel)) &&
+        game->mGame.mState->mTeams[side].mInjuriesLeft)
         return true;
     return false;
 }
