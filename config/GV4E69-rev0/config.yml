@@ -242,6 +242,11 @@ add_relocations:
 - source: .text:0x800EBA80
   type: ha
   target: _10cFEManager.sManager
+# The rundown in UpdateTask26 works out how far from the base to throw in two branches that share
+# their end: this one loads the high half of 144.0's address and jumps to the code that reads it.
+- source: .text:0x80221638
+  type: ha
+  target: lbl_805D630C
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

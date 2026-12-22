@@ -692,8 +692,8 @@ void cBatActor::SetUpModels()
 void cBatActor::Light()
 {
     cActorRenderClient* bat = (cActorRenderClient*)mModel.FindPart(23);
-    cBeastLight::Get()->LightPlayer(bat, 0, 0, 1, mScene->mDrawnLayer, mScene->mDrawnTrack, 0,
-                                    0.0f);
+    cBeastLight::Get()->LightPlayer(bat, 0, LIGHT_AREA_FIELD, 1, mScene->mDrawnLayer,
+                                    mScene->mDrawnTrack, 0, 0.0f);
 }
 
 // Draws the bat when nobody holds it in the layer being drawn.

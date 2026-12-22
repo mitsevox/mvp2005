@@ -234,6 +234,10 @@ public:
     void EndPicture(int mode);
     // How high the ground is that shadows fall on.
     void SetReferenceHeight(float height);
+    // Takes over the colour of the players' shadows.
+    void SetShadowColour(const cBeastLight* light);
+    // Turns the ballpark's fog on, if it has any, or off.
+    void SetFog(int enable);
     // Keep a copy of the picture that is on the screen, draw it again, and free it.
     void SavePicture();
     void DrawSavedPicture();

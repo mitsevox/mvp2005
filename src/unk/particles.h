@@ -72,6 +72,7 @@ public:
     void SetTexture(EAGL::TAR* texture);
     void SetBlend(int blend);
     void Clear() { mCount = 0; }
+    int GetCount() const { return mCount; }
     // Adds one particle. up and side are the directions of its sides. angle turns its picture, with 1
     // for a full circle.
     void Add(const COORD3* place, const COORD3* up, const COORD3* side, float size,

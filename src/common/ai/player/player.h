@@ -460,7 +460,7 @@ public:
 
 class cPlayer;
 
-// The settings for how the fielders play the ball, all shared. In progress: only two of its values
+// The settings for how the fielders play the ball, all shared. In progress: only four of its values
 // have a known use; the others are named by address.
 class cPlayerFieldingTuning {
 public:
@@ -468,7 +468,9 @@ public:
     virtual ~cPlayerFieldingTuning() {}
 
     float GetAssistTimeScale() { return sAssistTimeScale; }
+    float GetStickAimCosine() { return sStickAimCosine; }
     float GetPlayTimeLimit() { return sPlayTimeLimit; }
+    float GetRelayFeet() { return sRelayFeet; }
 
     static float sUnkD55C;
     static float sUnkD560;
@@ -491,7 +493,7 @@ public:
     static float sUnkD5A4;
     static float sUnkD5A8;
     static float sUnkD5AC;
-    static float sUnkD5B0;
+    static float sStickAimCosine;
     static float sUnkD5B4;
     static float sPlayTimeLimit;
     static float sUnkD5BC;
@@ -508,7 +510,7 @@ public:
     static float sUnkD5E8;
     static float sUnkD5EC;
     static float sUnkD5F0;
-    static float sUnkD5F4;
+    static float sRelayFeet;
 };
 
 // The settings for how soon a fielder reacts to a batted ball, all shared. A fielding rating picks
@@ -1974,8 +1976,8 @@ public:
     int mModelChanged[6];       // 0x6A4 the track's model must be looked up again
     int mShownLevel;            // 0x6BC the detail level that was made ready last: 3 after Init
     int mDrawnLevel;            // 0x6C0 the detail level drawn last; 4 for none
-    int mArea[4];               // 0x6C4 where the model shown at each detail level stands: 0 on the
-                                //       field, 1 in a bullpen, 2 and 3 in a dugout
+    int mArea[4];               // 0x6C4 where the model shown at each detail level stands, an
+                                //       eLightArea
     float mFloat6D4[6];         // 0x6D4 unknown use: 1e13 when built
     int mModelReady[6];         // 0x6EC the track's model is ready to be drawn
     int mInt704;                // 0x704 unknown use: constructor argument; Init compares it

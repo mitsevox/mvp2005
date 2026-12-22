@@ -10,6 +10,7 @@
 #include "realcore/realmath.h"
 #include "realgraph/realshape/shape.h"
 #include "unk/native_render_api.h"
+#include "unk/stadiumrender.h"
 #include <string.h>
 
 // How the triangles of each kind of thing are drawn. The names without one of EA's have no use in a
@@ -33,20 +34,6 @@ extern EAGL::GeoPrimState line_no_depth_write_state;
 extern EAGL::GeoPrimState stadium_state;
 extern EAGL::GeoPrimState env_state;
 extern EAGL::GeoPrimState crowd_state;
-
-// The three lights on the flags. The last colour is not set here.
-struct cFlagLightBlock {
-    void SetLight(int light, const COORD4& direction, const COORD4& colour)
-    {
-        mDirections[light] = direction;
-        mColours[light] = colour;
-    }
-
-    COORD4 mDirections[3]; // 0x00
-    COORD4 mColours[3];    // 0x30
-    COORD4 mUnk60;         // 0x60
-};
-extern cFlagLightBlock FlagLightBlock;
 
 // What the models' draw code reads: matrices, colours, and where the camera is and looks.
 extern MATRIX4 EAGLAnimationBuffer[90];
@@ -317,4 +304,25 @@ void cRenderManager::RegisterRenderStates()
     FlagLightBlock.SetLight(1, second, white);
     COORD4 third = {-0.901511371f, 0.901511371f, -0.901511371f, 1.0f};
     FlagLightBlock.SetLight(2, third, white);
+}
+
+// Turns the ballpark's fog on, if it has any, or off.
+void cRenderManager::SetFog(int enable)
+{
+    cBeastStadiumRender* settings = cBeastStadiumRender::Get();
+    ::SetFog(settings->GetFog(), settings->IsFogEnabled() && enable);
+}
+
+// Takes over the colour of the players' shadows.
+void cRenderManager::SetShadowColour(const cBeastLight* light)
+{
+    gShadowColour = light->mPlayerShadow;
+}
+
+// How high the ground is that shadows fall on.
+void cRenderManager::SetReferenceHeight(float height)
+{
+    ReferenceTriangle[0].y = height;
+    ReferenceTriangle[1].y = height;
+    ReferenceTriangle[2].y = height;
 }
