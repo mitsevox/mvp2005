@@ -5,13 +5,29 @@
 #define RUNNERAIPRIVATE_H
 
 #include "common/ai/general/countdown.h"
+#include "common/ai/general/fieldpoints.h"
+#include "common/ai/general/zeropoints.h"
+#include "common/ai/runner/runassignment.h"
 #include "common/ai/runner/runattrib.h"
 #include "common/animation/chooser.h"
+#include "gc/exception/floatcolor.h"
 
 class cRunnerAI;
 class cRunnerAIPrivate;
 class cFielderAI;
-class cRunnerCommand;
+
+// How far from first, second and third base the runner there stands for their first lead, eight feet
+// or so off, and for the longer one they take as the pitcher throws.
+static const COORD3 kInitialLeads[3] = {
+    { 96.0f, 0.0f, 0.0f },
+    { 48.0f, 0.0f, -144.0f },
+    { -96.0f, 0.0f, -72.0f },
+};
+static const COORD3 kSecondaryLeads[3] = {
+    { 168.0f, 0.0f, 0.0f },
+    { 48.0f, 0.0f, -216.0f },
+    { -168.0f, 0.0f, -72.0f },
+};
 
 // Phases used by the runner AI, numbered by the play-phase name table.
 enum eRunPhase {
@@ -84,7 +100,7 @@ public:
 // One runner's steal on this pitch, in cSteals. The class name is ours.
 class cStealRecord {
 public:
-    int mUnk0;          // 0x00 unknown use: only cleared
+    int mStolen;        // 0x00 nonzero once message 0x5F, the stolen base, went to the scene
     int mNotified;      // 0x04 nonzero once message 0x5E went to the scene for this runner
     cPlayer* mRunner;   // 0x08 the runner once they break; 0 before
     int mUnkC;          // 0x0C destination base recorded for the move; -1 when clear
@@ -93,7 +109,7 @@ public:
     // An empty record.
     void Clear() {
         mNotified = 0;
-        mUnk0 = 0;
+        mStolen = 0;
         mRunner = 0;
         mUnkC = -1;
         mDelay.Clear();
@@ -121,7 +137,7 @@ public:
     bool IsStealInProgress(cPlayer* runner);
     cPlayer* GetRunnerStealingTo(int base);
     void EndPlay();
-    void Unk80268228(cPlayer* runner, int base, bool);
+    void FinishSteal(cPlayer* runner, int base, bool safe);
     void RefreshActiveSteals();
     void SetDestination(cPlayer* runner, int base);
     void RecordBreak(cPlayer* runner);
@@ -158,6 +174,9 @@ public:
     bool SetState(cPlayer* runner, int state);
     int GetState(cPlayer* runner);
     int GetLeadSteps(cPlayer* runner);
+    int GetIndex(int slot);
+    int GetStartLeadSteps(int i);
+    int GetLeadSteps(int i);
     void CountPickoff() { mPickoffs++; }
     int GetPickoffs() { return mPickoffs; }
 };
@@ -183,6 +202,26 @@ public:
     void RefreshValues();
 };
 
+// The catch the runners are waiting on, as the fielding AI predicts it (0x1C bytes). The class name
+// is ours.
+class cRunnerCatchEstimate {
+public:
+    int mReady;         // 0x00 nonzero once the prediction has been asked for on this play
+    cPlayer* mFielder;  // 0x04 the fielder expected to reach the ball; 0 for none
+    COORD3 mPoint;      // 0x08 where they reach it
+    float mTime;        // 0x14 when they reach it
+    int mUnk18;         // 0x18 set when that fielder has no catch with request flag 12
+
+    // No prediction yet.
+    void Clear() {
+        mUnk18 = 0;
+        mReady = 0;
+        mFielder = 0;
+        mPoint = gZeroCoord3;
+        mTime = 0.0f;
+    }
+};
+
 // The runner's view of the scene used for fielding and ball estimates, embedded at +0x48.
 // In progress: the cached pointers and per-base estimate records are declared.
 class cRunnerFieldContext {
@@ -199,11 +238,7 @@ public:
     cFielderAI* mFielder;      // 0x10 cached fielding AI
     cBallActor* mBall;          // 0x14 cached scene ball
     BaseEstimate mBaseEstimates[4]; // 0x18 cached fielding estimates by base
-    int mUnk38;                // 0x38 cleared with the fielding estimates
-    cPlayer* mUnk3C;           // 0x3C cached player consulted by the field estimate
-    COORD3 mUnk40;             // 0x40 reference coordinate cleared with the estimates
-    float mUnk4C;              // 0x4C cleared with the fielding estimates
-    int mUnk50;                // 0x50 cleared with the fielding estimates
+    cRunnerCatchEstimate mCatch;    // 0x38 the catch the runners wait on
 
     cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner);
     void RefreshScenePointers();
@@ -219,12 +254,17 @@ public:
     float GetScaledRunnerSpeed(cPlayer* runner, float scale);
     int Unk802665DC(int lead, int runners, int situation);
     int GetRunnerMoveIdForFielder();
+    int WillFlyBallBeCaught();
+    int GetBaseNearBall();
+    void GetSecondBaseCover(cPlayer** fielder, float* distanceSquared);
     cPlayer* GetSelectedFielder(COORD3* point, float* time);
     int FindFielderBaseInRange(float distance);
     bool IsLongHit();
     float EstimateBallTravelTime(cPlayer* runner);
     bool IsFielderNearBase(int base, cPlayer** fielder, float distanceSquared);
     bool Unk8026774C(const COORD3& position, float distance);
+    bool GetBallFieldingPoint(COORD3* point);
+    float GetFielderTravelTime(COORD3* point);
 };
 
 // Three candidate bases and their estimates for one runner. In progress: the meaning of
@@ -237,6 +277,7 @@ public:
         int mUnk08;       // +0x08 cleared when building options
         int mBase;         // +0x0C base represented by this option
         float mEstimates[3]; // +0x10 three measurements for this base
+        void Set(int enabled, int state) { mEnabled = enabled; mState = state; }
     };
     cRunnerAIPrivate* mOwner; // +0x00 owns the runner's base snapshot
     Option mOptions[3];      // +0x04
@@ -247,21 +288,29 @@ public:
     int FindOption(int base);
     void ExcludeOccupiedBases();
     void ApplyBaseSnapshot();
+    bool IsThrowSlower(Option* option, cPlayer* runner, cPlayer* receiver);
+    void ApplyThrowReceiver();
 };
 
 // The per-runner table at +0x2E8 tracks six entries per runner for the current play.
 class cRunnerTable {
 public:
     struct Entry {
-        int mUnk0;
-        float mUnk4;
-        int mUnk8;
+        int mBase;      // 0x0 the base the runner was given
+        float mTime;    // 0x4 the scene's time in seconds
+        int mReason;    // 0x8 why: an eRunReason
     };
     Entry mEntries[4][6];       // 0x000
     int mCount[4];              // 0x120 entries occupied in each group
     cScene* mScene;             // 0x130 scene supplying runners by slot
 
+    cRunnerTable(cScene* scene) {
+        mScene = scene;
+        ClearRunnerRecords(-1.0f);
+    }
     void ClearRunnerRecords(float);
+    // Meant to note that the runner in slot was given base for a reason at a time.
+    void Add(int slot, int reason, float time, int base);
 };
 
 // The base and its companion value for each baserunner, indexed by slot less nine.
@@ -280,41 +329,6 @@ public:
     void SetBase(int slot, int base);
 };
 
-// The 0x38-byte command for a runner. In progress: some state and timing codes are unmodeled.
-class cRunnerCommand {
-public:
-    int mUnk0;
-    int mState;
-    int mUnk08;         // 0x08 cleared to 4 at reset
-    int mBase;          // 0x0C destination for the command, or -1
-    cPlayer* mRunner;   // 0x10 runner for this command
-    cPlayerAction* mAction; // 0x14 action queued by this command
-    float mUnk18;       // 0x18 cleared to -1.0 at reset
-    float mUnk1C;       // 0x1C cleared to -1.0 at reset
-    int mUnk20;         // 0x20 checked for values 2 and 3 by the base-command query
-    int mUnk24;         // 0x24 cleared at reset
-    COORD3 mTarget;     // 0x28 position passed to the movement goal
-    int mUnk34;         // 0x34 cleared at reset
-
-    void SetState(int state, const char*, int);
-
-    // No movement asked for.
-    void Clear() {
-        mUnk08 = 4;
-        mBase = -1;
-        mState = 0;
-        mAction = 0;
-        mUnk18 = -1.0f;
-        mUnk1C = -1.0f;
-        mUnk20 = 6;
-        mUnk24 = 0;
-        mTarget = gZeroCoord3;
-        mRunner = 0;
-        mUnk0 = 0;
-        mUnk34 = 0;
-    }
-};
-
 // The four commands tracked by slot.
 class cRunnerCommands {
 public:
@@ -326,18 +340,34 @@ public:
     cRunnerCommand* Get(int slot);
 };
 
+// An empty object built twice in the private object. The class name is a placeholder: its constructor
+// (0x8026A10C) does nothing.
+class cRunnerUnkA10C {
+public:
+    cRunnerUnkA10C();
+};
+
+// One of the private object's four coloured records. In progress: only the last word is written by
+// code read so far.
+struct cRunnerColorRecord {
+    int mUnk0;          // 0x00 unknown use
+    int mUnk4;          // 0x04 unknown use
+    cFloatColor mColor; // 0x08
+    int mUnk18;         // 0x18 unknown use
+};
+
 // The runner AI's private object (0x548 bytes, its vtable 0x806617E8 holds only the destructor).
+// Its constructor sets the vtable after the first four parts, so those are bases.
 // In progress: only the members reconstructed code reads or builds are declared.
-class cRunnerAIPrivate {
+class cRunnerAIPrivate : public cRunnerUnkA10C,      // 0x000
+                         public cInjuryChecks,       // 0x004
+                         public cRunnerFieldContext, // 0x048
+                         public cBaseSnapshot {      // 0x09C
 public:
     // The runners on the bases, in the order they are kept.
     int GetRunnerCount() { return mRunnerCount; }
     cPlayer* GetRunner(int i) { return mRunners[i]; }
 
-    char mPad000[0x4];             // 0x000 layout unknown
-    cInjuryChecks mInjuries;       // 0x004
-    cRunnerFieldContext mFieldContext;  // 0x048 the scene view used by field estimates
-    cBaseSnapshot mBases;          // 0x09C
     cRunnerLeadTuning mLeadTuning;  // 0x0BC lead values for the current runners
     cSteals mSteals;               // 0x124
     cRunAssignments mRunAssignments;  // 0x190
@@ -359,13 +389,13 @@ public:
     int mRunnerCount;             // 0x448 how many of mRunners are in use
     unsigned int mPlayFlags;      // 0x44C includes the umpire's ball-put-in-play flag
     int mUnk450[4];               // 0x450 values indexed by runner slot - 9
-    char mPad460[4];              // 0x460 layout unmodeled
-    int mUnk464;                  // 0x464 cleared at reset
+    cRunnerUnkA10C mUnk460;       // 0x460 an empty object
+    int mOuts;                    // 0x464 outs when the play began
     cRunAttrib mRunAttrib;         // 0x468
     int mUnk4BC;                   // 0x4BC cleared at reset
     float mUnk4C0;                 // 0x4C0 cleared at reset
     int mUnk4C4[4];               // 0x4C4 one value per runner, indexed by slot - 9
-    char mPad4D4[0x70];            // 0x4D4 layout unknown
+    cRunnerColorRecord mUnk4D4[4]; // 0x4D4 one record per runner
 
     cRunnerAIPrivate(cRunnerAI* owner, cAIManager* manager, cScene* scene);
     virtual ~cRunnerAIPrivate();
@@ -381,6 +411,7 @@ public:
     cPlayer* GetRunnerBehind(int slot);
 
     void ClearRunnerList();
+    void BuildRunnerList();
     void ResetRunnersOnBase();
     void RestoreRunnersFromRoster();
     void ResetRunnerOnBase(cPlayer* runner, bool slot);
@@ -413,6 +444,30 @@ public:
     void ResetActiveRunnerCommands();
     void CompleteLeadCommand(cPlayer* runner, int style);
     float GetStealSpeedTuning(cPlayer* runner);
+    bool IsNextRunnerClose(int i);
+    bool IsPreviousRunnerClose(int i);
+    void ApplyLeadSteps();
+    bool ReadLeadControls(int* advanceSelected, int* retreatSelected, int* advanceAll,
+                          int* retreatAll);
+    void SteerLeads(cPlayer* selected);
+    void SelectRunnerFromInset();
+    void ApplyStealStrategy();
+    void UpdateUserControl(int phase, cPlayer* runner);
+    bool GetThrowReceiver(cPlayer** receiver);
+    void StartCommandAction(cRunnerCommand* command, cPlayer* runner);
+    void CutOffTurn(cPlayerAction* action, cPlayer* runner);
+    float GetComputerAllowance(cPlayer* runner, int base);
+    bool StartRequestedAdvance(cPlayer* runner, cRunnerCommand* command);
+    bool StartUserRetreat(cRunnerCommand* command);
+    void StartInitialLead(cRunnerCommand* command, cPlayer* runner);
+    COORD3 GetLeadSpot(int phase, int slot);
+    void SetLeadTarget(cRunnerCommand* command, int phase, int slot);
+    void UpdateSelectedRunner();
+    void UpdateBallWatch();
+    void UpdateBatterBases();
+    void UpdateTagUp(cPlayer* runner, cRunnerCommand* command);
+    void UpdateLeadOff(cPlayer* runner, cRunnerCommand* command, int);
+    void UpdateFollowingRunners(cRunnerCommands* commands, int, int);
 };
 
 #endif

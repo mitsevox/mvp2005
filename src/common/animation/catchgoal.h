@@ -45,6 +45,7 @@ public:
     cCatchGoal* SetFlag23(int enabled);
     int GetAnimation() const { return mAnimation; }
     bool HasFlag12();
+    int GetFlag12() const { return mFlag12; }
     COORD3 GetCatchTargetPoint();
     float GetCombinedTime();
 
