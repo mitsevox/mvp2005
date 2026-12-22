@@ -4,6 +4,7 @@
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -17,12 +18,6 @@
 
 // The field of an organization that holds its team at a level.
 extern "C" int fn_80083FC0(int level);
-
-// Ends the season of the franchise and gets the clubs ready for the next one.
-extern "C" void fn_800A2030(cSeason* season, int);
-
-// Gives the user another team.
-extern "C" void fn_800A2188(cSeason* season, unsigned int team);
 
 extern "C" int fn_800D83A0();
 
@@ -100,7 +95,7 @@ void cFEFTeamGoals::ShowForNewSeason() {
     SetEnabled(false);
     Get("BUTTONS", true)->SetHighlighted(false);
     Unk8049FC58(2);
-    fn_800A2188(cSeason::Get(), cFESettings::GetTeamKey(mTeam));
+    cSeason::Get()->SetUserOrganization(cFESettings::GetTeamKey(mTeam));
 }
 
 // Page 3: how the goals stand at the end of a month.
@@ -154,7 +149,7 @@ void cFEFTeamGoals::OnExited() {
     if (mCanChangeTeam) {
         unsigned int key = cFESettings::GetTeamKey(mTeam);
         int organization = fn_80075948(lbl_8061930C, key);
-        fn_800A2188(cSeason::Get(), organization);
+        cSeason::Get()->SetUserOrganization(organization);
         if (!lbl_8061930C->ReadPayloadValueByKey(15, organization)) {
             int row = lbl_8061930C->ReadLookupIntByKey(55, key);
             lbl_8061930C->GetEmailInbox()->SendWelcome(1);
@@ -349,5 +344,5 @@ void cFEFTeamGoals::OnWaitOver(cFEMenuScreen* screen) {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
     popup->Unk2A8(0);
     popup->EndWait();
-    fn_800A2030(cSeason::Get(), 1);
+    cSeason::Get()->End(1);
 }

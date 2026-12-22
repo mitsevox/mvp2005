@@ -5,23 +5,7 @@
 
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/picklist.h"
-
-// The standings of one level of play. In progress.
-class DatabaseStandings {
-public:
-    char mPad000[0xDBC];
-    virtual void Unk08();
-    virtual void Unk10();
-    virtual void Unk18();
-    virtual const cStandingList& GetDivision(int division);
-    virtual const cStandingList& GetLeague(int league);
-    virtual void Unk30();
-    virtual void Unk38();
-    // Of the two halves of a season that is played in two.
-    virtual const cStandingList& GetFirstHalf(int division);
-    virtual const cStandingList& GetSecondHalf(int division);
-    virtual const cStandingList& GetWildCard(int division);
-};
+#include "common/database/standings.h"
 
 struct cTeamRecord {
     int mWins;
@@ -64,8 +48,8 @@ int CountRivalSeriesWon(unsigned int team);
 int LeadsLeague(int team, int lead);
 void GetTeamRecords(unsigned int team, unsigned int game, cTeamRecords* records);
 
-// The playoff round a series belongs to, or -1 in the regular season.
-int GetPlayoffRound(int series);
+// The round of a level's playoffs that is played now, or -1 in the regular season.
+int GetPlayoffRound(int level);
 
 // The team an organization has at a level, and whether a team is one of its four.
 int GetAffiliate(int organization, unsigned int level);
@@ -73,9 +57,11 @@ int IsAffiliate(unsigned int organization, unsigned int team);
 
 // The standings of one division, by its number. The leagues that play their season in two halves
 // have standings for each.
-const cStandingList& GetDivisionStandings(int division, int isFirstHalf);
-const cStandingList* GetWildCardStandings(int division);
-const cStandingList* GetLeagueStandings(int league);
+cDivisionStandings& GetDivisionStandings(int division, int isFirstHalf);
+// The clubs that won neither half, in the one league that has a wild card by division, or 0.
+cDivisionStandings* GetWildCardStandings(int division);
+// The race for the wild card in a league, or 0 for a league without one.
+cWildCardStandings* GetWildCardRace(int league);
 int IsSecondHalf(int level);
 
 // Teams in order, by wins, by strength or by payroll. A front office plans by the sixth of the order
@@ -104,7 +90,7 @@ private:
     void Sort();
 
     cTeamList<130> mTeams;  // 0x000
-    float mValues[130];     // 0x220
+    float mValues[126];     // 0x220
 };
 
 #endif

@@ -5588,7 +5588,7 @@ int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsi
 }
 
 // Returns an active row's mutable payload, with null for an invalid index.
-DatabaseStoredRowPayload* cDatabaseTableManager::GetStoredRowPayload(int row) const
+cHighScores* cDatabaseTableManager::GetStoredRowPayload(int row) const
 {
     DatabaseStoredRows* rows = mRows;
     if (row >= 0 && row < (int)rows->mCount)
@@ -9990,3 +9990,5 @@ int cDatabaseTableManager::GetStoredReplacementRow() const
 #include "common/database/gamesettings.cpp"
 #include "common/database/ingamedata/pitchlog.cpp"
 #include "common/database/ingamedata/ingameteam.cpp"
+#include "common/database/season.cpp"
+#include "common/database/highscores.cpp"

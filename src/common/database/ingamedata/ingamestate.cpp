@@ -34,7 +34,7 @@ void cInGameState::Reset()
     mFavoriteOdds = 0.0f;
     mRatingBoost[TEAM_HOME] = 0.0f;
     mRatingBoost[TEAM_AWAY] = 0.0f;
-    mUnk1D50 = 0;
+    mNextVisitor = 0;
     ResetSituation();
     mSavedState.Reset();
 }
@@ -81,18 +81,18 @@ void cInGameState::Setup(const cTeamSetup* home, const cTeamSetup* away, int rat
 }
 
 // Sets up a batting practice between two players of one club.
-void cInGameState::SetupMatchup(unsigned int teamID, int hitterID, int pitcherID)
+void cInGameState::SetupMatchup(unsigned int teamID, int pitcherID, int hitterID)
 {
     Reset();
-    mTeams[TEAM_HOME].SetupHitter(teamID, hitterID, 0);
-    mTeams[TEAM_AWAY].SetupPitcher(teamID, pitcherID);
+    mTeams[TEAM_HOME].SetupPitcher(teamID, pitcherID, 0);
+    mTeams[TEAM_AWAY].SetupHitter(teamID, hitterID);
 }
 
-// Sets up a hitter and the catcher behind him, for a practice.
-void cInGameState::SetupHitter(unsigned int teamID, int playerID)
+// Sets up a pitcher with a catcher, for a practice.
+void cInGameState::SetupPitcher(unsigned int teamID, int playerID)
 {
     Reset();
-    mTeams[TEAM_HOME].SetupHitter(teamID, playerID, 1);
+    mTeams[TEAM_HOME].SetupPitcher(teamID, playerID, 1);
 }
 
 // Sets up a whole batting order, for a practice.
@@ -101,23 +101,23 @@ void cInGameState::SetupLineup(unsigned int teamID, unsigned int lineupType)
     mTeams[TEAM_AWAY].SetupLineup(teamID, lineupType);
 }
 
-// Sets up a hitter of one club, with a catcher, against a pitcher of another.
-void cInGameState::SetupMatchup(unsigned int hitterTeamID, unsigned int pitcherTeamID, int hitterID,
-                                int pitcherID)
+// Sets up a pitcher of one club, with a catcher, against a hitter of another.
+void cInGameState::SetupMatchup(unsigned int pitcherTeamID, unsigned int hitterTeamID, int pitcherID,
+                                int hitterID)
 {
     Reset();
-    mTeams[TEAM_HOME].SetupHitter(hitterTeamID, hitterID, 1);
-    mTeams[TEAM_AWAY].SetupPitcher(pitcherTeamID, pitcherID);
+    mTeams[TEAM_HOME].SetupPitcher(pitcherTeamID, pitcherID, 1);
+    mTeams[TEAM_AWAY].SetupHitter(hitterTeamID, hitterID);
 }
 
 // Sets up the same matchup as the four-player form above; what tells their two practices apart is
 // unknown.
-void cInGameState::Unk80081088(unsigned int hitterTeamID, unsigned int pitcherTeamID, int hitterID,
-                               int pitcherID)
+void cInGameState::Unk80081088(unsigned int pitcherTeamID, unsigned int hitterTeamID, int pitcherID,
+                               int hitterID)
 {
     Reset();
-    mTeams[TEAM_HOME].SetupHitter(hitterTeamID, hitterID, 1);
-    mTeams[TEAM_AWAY].SetupPitcher(pitcherTeamID, pitcherID);
+    mTeams[TEAM_HOME].SetupPitcher(pitcherTeamID, pitcherID, 1);
+    mTeams[TEAM_AWAY].SetupHitter(hitterTeamID, hitterID);
 }
 
 // Fills in the all-time records that players chase, for the commentary and the screens to compare

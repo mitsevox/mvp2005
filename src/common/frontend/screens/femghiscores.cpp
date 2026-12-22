@@ -12,11 +12,6 @@
 #include "common/frontend/fetext.h"
 #include "gc/exception/gameloop.h"
 
-// Reads one of the best results of the user profile: whose it is and how many points. The points
-// are -1 when there is none.
-extern "C" void fn_800A7404(void* profile, int game, int difficulty, int place,
-                            unsigned short* player, int* points);
-
 // The parts are found once the layout is read.
 cFEMGHiScores::cFEMGHiScores(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)
@@ -77,7 +72,7 @@ void cFEMGHiScores::OnSpin(cFESpinGroup* spin, bool next) {
 
 // Shows the players and their points. The pitching minigame has two lists, with and without a clock.
 void cFEMGHiScores::ShowScores() {
-    void* profile = &lbl_806192E0->mGames[0]->mConditions->mUnkA0;
+    cHighScores* scores = &lbl_806192E0->mGames[0]->mConditions->mHighScores;
     int place = 0;
     int difficulty = 1;
     switch (mSkills->GetIndex()) {
@@ -109,7 +104,7 @@ void cFEMGHiScores::ShowScores() {
         unsigned short player[12];
         char text[24];
         int points;
-        fn_800A7404(profile, game, difficulty, place, player, &points);
+        scores->GetScore(game, difficulty, place, player, &points);
         sprintf(text, "SCORES/CELL/X0Y%d", place);
         cFEGroup* group = GetPath(text)->AsGroup();
         cFEText* cell = group->GetPath("PLAYER")->AsText();

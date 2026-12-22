@@ -9,6 +9,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/picklist.h"
+#include "common/database/standings.h"
 
 #include <stdlib.h>
 
@@ -315,7 +316,7 @@ struct cTeamSetup {
     unsigned int mTeamID;  // 0x00 database key of the club
     int mLineupType;       // 0x04 which of the club's saved lineups to use (cInGameLineup::mType)
     int mRestMode;         // 0x08 a RestMode
-    int mRestDays;         // 0x0C days of rest, which lower the chance of a player sitting out
+    int mSeasonPart;       // 0x0C an eSeasonPart, for the chances that a tired player sits out
 };
 
 // One player on the club. In progress: four bytes are unknown.
@@ -531,8 +532,8 @@ public:
     void Reset();
     void Setup(const cTeamSetup* setup, int ratingsOnly, int keep, float boost);
     void SetupLineup(unsigned int teamID, unsigned int lineupType);
-    void SetupPitcher(unsigned int teamID, int playerID);
-    void SetupHitter(unsigned int teamID, int playerID, int withCatcher);
+    void SetupHitter(unsigned int teamID, int playerID);
+    void SetupPitcher(unsigned int teamID, int playerID, int withCatcher);
     void SaveSnapshot();
     void RestoreSnapshot();
     void ResetGameData();
@@ -646,9 +647,10 @@ public:
         mPlayers.mStats[STATS_THIS_GAME].mPitchingSplits[split]->WriteInt(field, row, count + 1);
     }
 
-    // A number from the manager's row.
-    // The database key of the club's manager.
+    // The database keys of the club and of its manager.
+    unsigned int GetTeamID() const { return mRecord.mKey; }
     int GetManagerID() const { return mRecord.mManagerID; }
+    // A number from the manager's row.
     int GetManagerInt(int field) { return mManager.DatabaseWideRowIndex::ReadInt(field, 0); }
 
     // The lineup.
@@ -756,12 +758,12 @@ private:
     void LoadPlayers(int ratingsOnly);
     void LoadPitchingStaff();
     void LoadLineup(int type);
-    void RestPlayers(int mode, int days);
-    void RestTiredPlayers(int days);
-    void GetRestChances(int* chances, int days);
+    void RestPlayers(int mode, int seasonPart);
+    void RestTiredPlayers(int seasonPart);
+    void GetRestChances(int* chances, int seasonPart);
     PlayerPosition FindHighestChance(const int* chances);
     void RestPlayer(PlayerPosition position, int* chances, cPickListBase<unsigned char>& rested);
-    void RestPlayersByDurability(int days);
+    void RestPlayersByDurability(int seasonPart);
     void RestTiredStarter();
     int FindReplacement(PlayerPosition position, cPickListBase<unsigned char>& rested,
                         int allowAny);
@@ -806,25 +808,9 @@ public:
                                                           //       of the season, 2 of a playoff series, 4 of
                                                           //       the last one, and 1 more when it settles
                                                           //       the series
-    int mUnkD74;                                          // 0xD74 unknown use: cleared by Reset
+    int mStreak;                                          // 0xD74 games won in a row, or lost when below 0
     cInGameSnapshot mSnapshot;                            // 0xD78
     unsigned char mSavedStamina[MAX_ROSTER_PLAYERS];      // 0xE48 part of the snapshot
-};
-
-// One club's line in the standings. In progress: the rest of the line is unknown.
-struct cStanding {
-    int mTeamID;         // 0x00
-    int mUnk04[3];       // 0x04 unknown
-    float mGamesBehind;  // 0x10
-    int mUnk14[4];       // 0x14 unknown
-};
-
-// A division's clubs, first place first.
-struct cStandingList {
-    const cStanding& operator[](int index) const { return mItems[index]; }
-
-    cStanding* mItems;  // 0x0
-    int mCount;         // 0x4
 };
 
 extern "C" {

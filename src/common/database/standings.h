@@ -1,0 +1,217 @@
+// standings.h: the standings of the league: who leads each division and the race for the wild card,
+// for each of the four levels of play. The names are ours (evidence.tsv).
+#ifndef STANDINGS_H
+#define STANDINGS_H
+
+#include "common/database/picklist.h"
+
+class cDatabaseTableManager;
+class cSeasonCalendar;
+
+// One club's place in the race for the wild card. In progress: the members named mUnk are unknown.
+struct cWildCardStanding {
+    int operator==(const cWildCardStanding& other) const
+    {
+        int isSameRecord = mWins == other.mWins && mLosses == other.mLosses;
+        return other.mTeam == mTeam && isSameRecord;
+    }
+
+    unsigned int mTeam;  // 0x00
+    int mUnk04;          // 0x04
+    int mWins;           // 0x08
+    int mLosses;         // 0x0C
+    float mGamesBehind;  // 0x10
+    int mUnk14;          // 0x14
+    int mUnk18;          // 0x18
+};
+
+// One club's place in its division. In progress, like the one above.
+struct cDivisionStanding : public cWildCardStanding {
+    int operator==(const cDivisionStanding& other) const
+    {
+        return other.mUnk1C == mUnk1C && mUnk20 == other.mUnk20 && cWildCardStanding::operator==(other);
+    }
+
+    int mUnk1C;  // 0x1C
+    int mUnk20;  // 0x20
+};
+
+// Clubs in order, best first, with up to two that are left out of the count.
+template <class T, int N>
+class cStandingList : public cPickListBase<T> {
+public:
+    inline cStandingList();
+    virtual ~cStandingList() {}
+
+    virtual void ClearSkipped() { mSkipped.Clear(); }
+    // Leaves a club out from now on.
+    virtual void Skip(unsigned int team)
+    {
+        if (mSkipped.Find(team) == -1)
+            mSkipped.Append(team);
+    }
+    virtual unsigned int CountSkipped() { return mSkipped.GetCount(); }
+    // Whether the club in a place counts.
+    virtual int IsCounted(unsigned int index)
+    {
+        const T& standing = mValues[index];
+        for (unsigned int i = 0; i < mSkipped.GetCount(); ++i) {
+            if (standing.mTeam == mSkipped[i])
+                return 0;
+        }
+        return 1;
+    }
+    virtual unsigned int CountCounted()
+    {
+        unsigned int count = 0;
+        unsigned int i = 0;
+        while (i < mCount) {
+            if (IsCounted(i++) == 1)
+                ++count;
+        }
+        return count;
+    }
+    // The place of one of the clubs that count, and a new value for it.
+    virtual T& GetCounted(unsigned int place)
+    {
+        unsigned int count = 0;
+        for (unsigned int i = 0; i < mCount; ++i) {
+            if (IsCounted(i) == 1 && count++ >= place)
+                return mValues[i];
+        }
+        return mValues[0];
+    }
+    virtual void SetCounted(unsigned int place, const T& standing)
+    {
+        unsigned int count = 0;
+        for (unsigned int i = 0; i < mCount; ++i) {
+            if (IsCounted(i) == 1 && count++ >= place) {
+                Set(i, standing);
+                break;
+            }
+        }
+    }
+
+private:
+    cPickListBase<int> mSkipped; // 0x14
+    int mSkippedStorage[2];      // 0x28
+    T mStorage[N];               // 0x30
+};
+
+typedef cStandingList<cDivisionStanding, 8> cDivisionStandings;
+typedef cStandingList<cWildCardStanding, 4> cWildCardStandings;
+
+// The standings of one level of play. In progress: the functions are in unk_8052A208.
+class cStandings {
+public:
+    enum {
+        NUM_DIVISIONS = 9,
+        NUM_WILD_CARD_RACES = 3
+    };
+
+    cStandings(int level, cDatabaseTableManager* manager, cSeasonCalendar* calendar)
+        : mLevel(level), mManager(manager), mCalendar(calendar)
+    {
+        Clear();
+    }
+    virtual ~cStandings() {}
+    virtual void Clear();
+    // Works the standings out from the season's games.
+    virtual void Update() = 0;
+    virtual cDivisionStandings* GetDivision(int division) = 0;
+    virtual cWildCardStandings* GetWildCardRace(int league) = 0;
+    virtual void UpdateDivision(cPickList<int>* teams, int division);
+    virtual void UpdateWildCardRace(int league);
+
+    int mLevel;                                         // 0x000
+    cDatabaseTableManager* mManager;                    // 0x004
+    cSeasonCalendar* mCalendar;                         // 0x008
+    cDivisionStandings mDivisions[NUM_DIVISIONS];       // 0x00C
+    cWildCardStandings mWildCards[NUM_WILD_CARD_RACES]; // 0xBDC
+};
+
+template <class T, int N>
+inline cStandingList<T, N>::cStandingList()
+    : cPickListBase<T>(mStorage, N), mSkipped(mSkippedStorage, 2)
+{
+}
+
+// The majors. A division's number runs on from level to level; theirs are the first six.
+class cMajorLeagueStandings : public cStandings {
+public:
+    cMajorLeagueStandings(cDatabaseTableManager* manager, cSeasonCalendar* calendar)
+        : cStandings(0, manager, calendar)
+    {
+    }
+    virtual void Update();
+    virtual cDivisionStandings* GetDivision(int division) { return &mDivisions[division]; }
+    virtual cWildCardStandings* GetWildCardRace(int league) { return &mWildCards[league]; }
+};
+
+// Triple-A, from division 6 and wild card race 2 on.
+class cTripleAStandings : public cStandings {
+public:
+    cTripleAStandings(cDatabaseTableManager* manager, cSeasonCalendar* calendar)
+        : cStandings(1, manager, calendar)
+    {
+    }
+    virtual void Update();
+    virtual cDivisionStandings* GetDivision(int division) { return &mDivisions[division - 6]; }
+    virtual cWildCardStandings* GetWildCardRace(int league) { return &mWildCards[league - 2]; }
+};
+
+// A level that plays its season in two halves, with standings for each of them. In one league of
+// Single-A the clubs of a division that won neither half race for a wild card. In progress: what two
+// of the functions do is unknown.
+class cSplitSeasonStandings : public cStandings {
+public:
+    cSplitSeasonStandings(int level, cDatabaseTableManager* manager, cSeasonCalendar* calendar)
+        : cStandings(level, manager, calendar)
+    {
+        Clear();
+    }
+    virtual void Clear();
+    virtual cDivisionStandings* GetDivision(int division) { return GetFirstHalf(division); }
+    virtual void UpdateDivision(cPickList<int>* teams, int division);
+    virtual cDivisionStandings* GetFirstHalf(int division) = 0;
+    virtual cDivisionStandings* GetSecondHalf(int division) = 0;
+    virtual cDivisionStandings* GetWildCard(int division) = 0;
+    virtual void UpdateFirstHalf(cPickList<int>* teams, int division);
+    virtual void UpdateSecondHalf(cPickList<int>* teams, int division);
+    virtual void Unk68();
+    virtual void UpdateWildCard(cPickList<int>* teams, int division);
+    virtual void Unk78();
+
+    cDivisionStandings mSecondHalf[NUM_DIVISIONS];        // 0x0DC0 the first half's are in mDivisions
+    cDivisionStandings mDivisionWildCards[NUM_DIVISIONS]; // 0x1990
+};
+
+// Double-A, from division 13 on. It has no wild card.
+class cDoubleAStandings : public cSplitSeasonStandings {
+public:
+    cDoubleAStandings(cDatabaseTableManager* manager, cSeasonCalendar* calendar)
+        : cSplitSeasonStandings(2, manager, calendar)
+    {
+    }
+    virtual void Update();
+    virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
+    virtual cDivisionStandings* GetFirstHalf(int division) { return &mDivisions[division - 13]; }
+    virtual cDivisionStandings* GetSecondHalf(int division) { return &mSecondHalf[division - 13]; }
+    virtual cDivisionStandings* GetWildCard(int) { return 0; }
+};
+
+// Single-A, from division 19 on. It has no wild card for a whole league.
+class cSingleAStandings : public cSplitSeasonStandings {
+public:
+    cSingleAStandings(cDatabaseTableManager* manager, cSeasonCalendar* calendar)
+        : cSplitSeasonStandings(3, manager, calendar)
+    {
+    }
+    virtual void Update();
+    virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
+    virtual cDivisionStandings* GetFirstHalf(int division) { return &mDivisions[division - 19]; }
+    virtual cDivisionStandings* GetSecondHalf(int division) { return &mSecondHalf[division - 19]; }
+    virtual cDivisionStandings* GetWildCard(int division) { return &mDivisionWildCards[division - 19]; }
+};
+
+#endif

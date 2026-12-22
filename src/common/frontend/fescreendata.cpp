@@ -3,6 +3,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/database/teamrecords.h"
 
 extern "C" void ClearDatabaseLinkRow(DatabaseLinkRow* row);

@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefinances.h"
 
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"

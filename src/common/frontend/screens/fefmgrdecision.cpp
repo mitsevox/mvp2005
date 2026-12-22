@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefmgrdecision.h"
 
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -10,9 +11,6 @@
 #include "common/frontend/screens/fenotifiedsimprog.h"
 
 #include <string.h>
-
-// Whether the season has come to its end.
-extern "C" int fn_800A1A6C(cSeason* season);
 
 // Settles whose turn it is when nobody has been chosen yet.
 void cFEFMgrDecision::Init() {
@@ -182,7 +180,7 @@ void cFEFMgrDecision::OnSimulationDone(int unused, int finished) {
         if (cFESettings::Get()->IsDynasty()) {
             cFEScreenName name;
             screen->GetNextScreen(name.mText);
-            if (!strcmp(name.mText, "ENDDAY") && fn_800A1A6C(cSeason::Get()))
+            if (!strcmp(name.mText, "ENDDAY") && cSeason::Get()->IsRegularSeasonOver())
                 screen->SetNextScreen("SEASONEND");
         }
         cFEManager::Get()->GoToNextScreen(screen);

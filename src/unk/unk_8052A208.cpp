@@ -10,6 +10,7 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/playersort.h"
+#include "common/database/season.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
@@ -2012,19 +2013,12 @@ int fn_80076A24(const cDatabaseTableManager* manager, unsigned int team);
 int fn_80077238(const cDatabaseTableManager* manager, unsigned int team, int set);
 int fn_80077320(const cDatabaseTableManager* manager, unsigned int team, int set);
 float fn_80077A18(const cDatabaseTableManager* manager, unsigned int team, int set);
-void fn_80078E10(const cDatabaseTableManager* manager, unsigned int home, unsigned int away, int unk3,
-                 int* homeLineup, int* awayLineup);
+void fn_80078E10(const cDatabaseTableManager* manager, unsigned int away, unsigned int home, int unk3,
+                 int* awayLineup, int* homeLineup);
 int fn_8007A0D0(const cDatabaseTableManager* manager, unsigned int team);
 int fn_80083FC0(int level);
 int fn_8008FE14(int role);
 int fn_8009005C(int skill, float roll);
-// Whether the playoffs are on.
-int fn_800A2EB4(cSeason* season);
-float fn_800A5A1C(cSeason* season, unsigned int team);
-int fn_800A3C98(cSeason* season, int game, unsigned int team);
-DatabaseStandings* fn_800A3AB0(cSeason* season);
-float fn_800A39C4(cSeason* season, unsigned int team);
-int fn_800A4EA4(cSeason* season);
 void fn_80535360(cPickList<int>* players, unsigned int organization);
 void fn_80535650(cPickList<int>* players, unsigned int team);
 void fn_80535A1C(cPickList<int>* players, unsigned int organization);
@@ -2089,10 +2083,6 @@ int fn_800845E4(int league);
 int fn_8008463C(int division);
 int fn_80084954(int division);
 int fn_8008499C(int division);
-int fn_800A1AC0(cSeason* season);
-DatabaseStandings* fn_800A3A10(cSeason* season, int level);
-int fn_800A74B0(DatabaseStoredRowPayload* payload, int level);
-int fn_800A74C0(DatabaseStoredRowPayload* payload);
 void fn_80535764(cPickList<int>* players, unsigned int team);
 void fn_80539128(cPickList<int>* players, cPickList<int>* removed);
 unsigned int fn_805399BC(int league);
@@ -2392,7 +2382,7 @@ int cSeasonCalendar::IsDayPlayed(int day, int level) const
     unsigned int first = FindFirstGame(day, level);
     unsigned int last = FindLastGame(day, level);
     if (first != kNoGame && last != kNoGame) {
-        if (!fn_800A2EB4(cSeason::Get())) {
+        if (!cSeason::Get()->IsPlayoffs()) {
             while (!manager->GetPairedRowTag(last, 1, level)) {
                 --last;
                 if (last < first)
@@ -3033,21 +3023,22 @@ int cTeamRanking::GetLastTeam(int tier) const
     return mTeams[place];
 }
 
-// The number of games in the schedule tells how far the playoffs are: 20 with the first round, 34 with
-// the second. Series 0 and 3 are of the lower round.
-int GetPlayoffRound(int series)
+// The number of games in the majors' schedule tells how far the playoffs are: 20 with the first round,
+// 34 with the second. The majors and Single-A play a round before the one that the other two levels
+// start with.
+int GetPlayoffRound(int level)
 {
     cSeason* season = cSeason::Get();
     if (season->IsRegularSeason() == 1 || season->IsSpringTraining() == 1)
         return -1;
-    if (fn_800A2EB4(season) == 1 && fn_800A1AC0(season) != 1) {
+    if (season->IsPlayoffs() == 1 && season->ArePlayoffsOver() != 1) {
         int games = lbl_8061930C->CountPairedRows(0);
         if (games == 20) {
-            if (series == 0 || series == 3)
+            if (level == kTeamLevelMajor || level == kTeamLevelA)
                 return 0;
             return 1;
         }
-        if (games == 34 && (series == 0 || series == 3))
+        if (games == 34 && (level == kTeamLevelMajor || level == kTeamLevelA))
             return 1;
         return 2;
     }
@@ -3074,35 +3065,37 @@ int GetAffiliate(int organization, unsigned int level)
 
 // The standings of a division. When its league plays two halves, those of the second half once it has
 // begun, unless the first is asked for.
-const cStandingList& GetDivisionStandings(int division, int isFirstHalf)
+cDivisionStandings& GetDivisionStandings(int division, int isFirstHalf)
 {
     if (fn_80084954(division) == 1) {
         int level = fn_8008463C(division);
-        DatabaseStandings* standings = fn_800A3A10(cSeason::Get(), level);
+        cSplitSeasonStandings* standings = (cSplitSeasonStandings*)cSeason::Get()->GetStandings(level);
         if (!IsSecondHalf(level) || isFirstHalf == 1)
-            return standings->GetFirstHalf(division);
-        return standings->GetSecondHalf(division);
+            return *standings->GetFirstHalf(division);
+        return *standings->GetSecondHalf(division);
     }
     int level = fn_8008463C(division);
-    return fn_800A3A10(cSeason::Get(), level)->GetDivision(division);
+    return *cSeason::Get()->GetStandings(level)->GetDivision(division);
 }
 
-// The standings for the wild card. Only one league has them, the others give 0.
-const cStandingList* GetWildCardStandings(int division)
+// The clubs of a division that won neither half of the season, for the wild card. Only one league
+// has it, the others give 0.
+cDivisionStandings* GetWildCardStandings(int division)
 {
     if (fn_8008499C(division) == 1) {
         int level = fn_8008463C(division);
-        return &fn_800A3A10(cSeason::Get(), level)->GetWildCard(division);
+        return ((cSplitSeasonStandings*)cSeason::Get()->GetStandings(level))->GetWildCard(division);
     }
     return 0;
 }
 
-// The standings of a whole league. Only the leagues of the majors and the first minor league have them.
-const cStandingList* GetLeagueStandings(int league)
+// The race for the wild card in a league. Only the leagues of the majors and the first minor league
+// have one.
+cWildCardStandings* GetWildCardRace(int league)
 {
     if (fn_800845E4(league) == 1) {
         int level = fn_80084114(league);
-        return &fn_800A3A10(cSeason::Get(), level)->GetLeague(league);
+        return cSeason::Get()->GetStandings(level)->GetWildCardRace(league);
     }
     return 0;
 }
@@ -3399,8 +3392,8 @@ int cTradeOffers::Update()
     if (lbl_8061930C->GetSavedGameOptions()->mUnk1D8 != 1)
         return kNoOffer;
     cSeason* season = cSeason::Get();
-    if ((lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && fn_800A4EA4(season))
-        || fn_800A2EB4(season) || season->mUnk74 == 2)
+    if ((lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && season->IsTradeDeadlineOver())
+        || season->IsPlayoffs() || season->mState == SEASON_STOPPED)
         return kNoOffer;
     if (fn_80545BB8(&season->mTradeOffer, 0))
         mState = kOfferWaiting;
@@ -3424,7 +3417,7 @@ cPointsGame::~cPointsGame()
 int AwardGame(int side)
 {
     cFullGamePoints game(side);
-    fn_804EADC4(cSeason::Get()->mPoints, game.mProfile, game.GetPlayer().mDifficulty);
+    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
     bool counts = true;
     counts = counts && game.mGame->mGame.GetState()->GetInning() > 7 && !game.GetPlayer().mIsComputer;
     counts = counts && game.GetOpponent().mIsComputer;
@@ -3574,7 +3567,7 @@ int cFullGamePoints::AwardPitching()
 int AwardHomeRunShowdown(int side)
 {
     cHomeRunShowdownPoints game(side);
-    fn_804EADC4(cSeason::Get()->mPoints, game.mProfile, game.GetPlayer().mDifficulty);
+    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
     bool counts = true;
     counts = counts && !game.GetPlayer().mIsComputer && game.GetOpponent().mIsComputer;
     counts = counts && game.mGame->OwnsConditions();
@@ -3655,7 +3648,7 @@ int AwardHomeRunShowdown(int side)
 int AwardPitcherShowdown(int side)
 {
     cPitcherShowdownPoints game(side);
-    fn_804EADC4(cSeason::Get()->mPoints, game.mProfile, game.GetPlayer().mDifficulty);
+    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
     bool counts = true;
     counts = counts && !game.GetPlayer().mIsComputer && game.GetOpponent().mIsComputer;
     counts = counts && game.mGame->OwnsConditions();
@@ -3670,7 +3663,7 @@ int AwardPitcherShowdown(int side)
 int AwardGameStatistics(int side)
 {
     cFullGamePoints game(side);
-    fn_804EADC4(cSeason::Get()->mPoints, game.mProfile, game.GetPlayer().mDifficulty);
+    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
     return game.AwardStatistics();
 }
 
@@ -3684,8 +3677,8 @@ int AwardBattingMinigame()
     counts = counts && game.mManager->GetStoredRowPayload(game.mProfile);
     if (!counts)
         return 0;
-    fn_804EADC4(cSeason::Get()->mPoints, game.mProfile, game.GetPlayer().mDifficulty);
-    int level = fn_800A74C0(game.mManager->GetStoredRowPayload(game.mProfile));
+    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    int level = game.mManager->GetStoredRowPayload(game.mProfile)->GetBestRound();
     cPointsGoal* const goals[] = {
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_BATTING_MINIGAME, level, 2, 100),
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_BATTING_MINIGAME + 1, level, 3, 100),
@@ -3693,15 +3686,15 @@ int AwardBattingMinigame()
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_BATTING_MINIGAME + 3, level, 5, 100),
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_BATTING_MINIGAME + 4, level, 6, 100),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_BATTING_MINIGAME_COUNT + 4,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 0), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(0), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_BATTING_MINIGAME_COUNT + 3,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 1), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(1), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_BATTING_MINIGAME_COUNT + 2,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 2), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(2), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_BATTING_MINIGAME_COUNT + 1,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 3), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(3), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_BATTING_MINIGAME_COUNT,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 4), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(4), 1),
         0
     };
     int points = AwardGoals(goals);
@@ -3718,8 +3711,8 @@ int AwardPitchingMinigame1()
     counts = counts && game.mManager->GetStoredRowPayload(game.mProfile);
     if (!counts)
         return 0;
-    fn_804EADC4(cSeason::Get()->mPoints, game.mProfile, game.GetPlayer().mDifficulty);
-    int level = fn_800A74C0(game.mManager->GetStoredRowPayload(game.mProfile));
+    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    int level = game.mManager->GetStoredRowPayload(game.mProfile)->GetBestRound();
     cPointsGoal* const goals[] = {
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_1, level, 2, 100),
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_1 + 1, level, 3, 100),
@@ -3727,15 +3720,15 @@ int AwardPitchingMinigame1()
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_1 + 3, level, 5, 100),
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_1 + 4, level, 6, 100),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_1_COUNT + 4,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 0), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(0), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_1_COUNT + 3,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 1), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(1), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_1_COUNT + 2,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 2), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(2), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_1_COUNT + 1,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 3), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(3), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_1_COUNT,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 4), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(4), 1),
         0
     };
     int points = AwardGoals(goals);
@@ -3752,8 +3745,8 @@ int AwardPitchingMinigame2()
     counts = counts && game.mManager->GetStoredRowPayload(game.mProfile);
     if (!counts)
         return 0;
-    fn_804EADC4(cSeason::Get()->mPoints, game.mProfile, game.GetPlayer().mDifficulty);
-    int level = fn_800A74C0(game.mManager->GetStoredRowPayload(game.mProfile));
+    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    int level = game.mManager->GetStoredRowPayload(game.mProfile)->GetBestRound();
     cPointsGoal* const goals[] = {
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_2, level, 2, 100),
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_2 + 1, level, 3, 100),
@@ -3761,15 +3754,15 @@ int AwardPitchingMinigame2()
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_2 + 3, level, 5, 100),
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_2 + 4, level, 6, 100),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_2_COUNT + 4,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 0), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(0), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_2_COUNT + 3,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 1), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(1), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_2_COUNT + 2,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 2), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(2), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_2_COUNT + 1,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 3), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(3), 1),
         new ((cMemHeap*)0x100) cCountGoal(&game, GOAL_PITCHING_MINIGAME_2_COUNT,
-            fn_800A74B0(game.mManager->GetStoredRowPayload(game.mProfile), 4), 1),
+            game.mManager->GetStoredRowPayload(game.mProfile)->IsPlaceNew(4), 1),
         0
     };
     int points = AwardGoals(goals);
@@ -4184,7 +4177,7 @@ void DatabaseEmailPlayerAwards::SendAwards(unsigned int team)
             fn_805371C4(&teams, 0x70000007);
         else if (league == 1)
             fn_805371C4(&teams, 0x70000038);
-        cSeasonAwards* awards = cSeason::Get()->mAwards;
+        cSeasonAwards* awards = cSeason::Get()->GetAwards();
         float value;
         unsigned int pitcher = fn_8053E8B8(awards, &teams, 1, &value);
         unsigned int player = fn_8053E96C(awards, &teams, 1, &value);
@@ -4322,7 +4315,7 @@ int DatabaseEmailTeamNews::WasSent(int code, int first, int second) const
 // Tells the player that his team won the championship, or lost its last series.
 int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, int isDynasty)
 {
-    if (fn_800A2EB4(cSeason::Get()) || lbl_80622DC4) {
+    if (cSeason::Get()->IsPlayoffs() || lbl_80622DC4) {
         unsigned int team = first->mRecord.mKey;
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int otherTeam = second->mRecord.mKey;
@@ -5524,7 +5517,7 @@ int DatabaseEmailScoutingReport::GetReport(const DatabaseCompactRow& email) cons
 // at random, and falls back on the ratings.
 void DatabaseEmailScoutingReport::SendGameReport(int day, unsigned int team, int level)
 {
-    if (level != 0 || fn_800A2EB4(cSeason::Get()) || mBlocked)
+    if (level != 0 || cSeason::Get()->IsPlayoffs() || mBlocked)
         return;
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     if (calendar->HasGame(day, team) != 1)
@@ -5811,15 +5804,15 @@ int DatabaseEmailScoutingReport::SendStandingReport(unsigned int team, int level
     if (!cSeason::Get()->IsRegularSeason())
         return 0;
     int division = lbl_8061930C->ReadLookupIntByKey(1, team);
-    const cStandingList& standings = fn_800A3AB0(cSeason::Get())->GetDivision(division);
-    cStanding standing;
+    cDivisionStandings& standings = *cSeason::Get()->GetMajorLeagueStandings()->GetDivision(division);
+    cDivisionStanding standing;
     unsigned int i;
-    for (i = 0; i < standings.mCount; ++i) {
+    for (i = 0; i < standings.GetCount(); ++i) {
         standing = standings[i];
-        if (team == standing.mTeamID)
+        if (team == standing.mTeam)
             break;
     }
-    if (i >= standings.mCount)
+    if (i >= standings.GetCount())
         return 0;
     float gamesBehind = standing.mGamesBehind;
     int wins = (int)lbl_8061930C->ReadLookupPairFloatByKey(0, team, 1);
@@ -6383,7 +6376,7 @@ void DatabaseEmailMoraleReport::CheckTeam(unsigned int team)
     cDatabaseTableManager* manager = lbl_8061930C;
     if (!manager->GetSavedGameOptions()->mUseRatingBoost)
         return;
-    float percentage = fn_800A39C4(cSeason::Get(), team);
+    float percentage = cSeason::Get()->GetTeamStrength(team);
     if (percentage <= 0.4f) {
         unsigned int player = 0;
         fn_80552638(1);
@@ -6637,7 +6630,7 @@ int DatabaseEmailTradeBlockNews::CheckAction(const DatabaseCompactRow& email) co
     int result = DatabaseEmailKind::CheckAction(email);
     if (result != 1)
         return result;
-    if (lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && fn_800A4EA4(cSeason::Get()) != 0)
+    if (lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && cSeason::Get()->IsTradeDeadlineOver() != 0)
         return 3;
     return 6;
 }
@@ -7700,7 +7693,7 @@ void cOwnerFinances::RecordGame()
     if (cFESettings::Get()->IsOwner() != true)
         return;
     cSeason* season = cSeason::Get();
-    if (!season->IsRegularSeason() && !fn_800A2EB4(season))
+    if (!season->IsRegularSeason() && !season->IsPlayoffs())
         return;
     cBackend* setup = lbl_806192E0->mGames[0];
     cDatabaseTableManager* database = lbl_8061930C;
@@ -7724,7 +7717,7 @@ void cOwnerFinances::RecordGame()
     if (isHome) {
         int last = mLedger->GetLastGame();
         int lastGame = last >= 0 ? mLedger->GetGame(last) : -1;
-        if (game > lastGame || fn_800A2EB4(season)) {
+        if (game > lastGame || season->IsPlayoffs()) {
             mLedger->RecordGame(game);
             mTicketPrices->RecordSales();
             mConcessionPrices->RecordSales();
@@ -7743,7 +7736,7 @@ void cOwnerFinances::PassDays()
     cSeason* season = cSeason::Get();
     int day = season->GetDay();
     while (day > mDay) {
-        if (season->IsRegularSeason() || fn_800A2EB4(season))
+        if (season->IsRegularSeason() || season->IsPlayoffs())
             mLedger->PassDay();
         ++mDay;
     }
@@ -7893,7 +7886,7 @@ void cOwnerLedger::AddExpense(float amount, int account, int item, int isYearly)
 // Returns the last home game of the regular season, or of the playoffs once they have begun.
 int cOwnerLedger::GetLastGame()
 {
-    if (fn_800A2EB4(cSeason::Get()))
+    if (cSeason::Get()->IsPlayoffs())
         return mLastPlayoffGame;
     return mLastGame;
 }
@@ -7902,7 +7895,7 @@ int cOwnerLedger::GetLastGame()
 int cOwnerLedger::GetGameCount()
 {
     int last;
-    if (!fn_800A2EB4(cSeason::Get()))
+    if (!cSeason::Get()->IsPlayoffs())
         last = mLastGame;
     else
         last = mLastPlayoffGame;
@@ -7936,7 +7929,7 @@ void cOwnerLedger::AddRevenue(int account, int item, float price, int available,
 {
     if (isYearly) {
         mYearlyRevenue[account][item].mAmount += price;
-    } else if (!fn_800A2EB4(cSeason::Get())) {
+    } else if (!cSeason::Get()->IsPlayoffs()) {
         mSales[mLastGame][account][item].mPrice = price;
         mSales[mLastGame][account][item].mAvailable = available;
         mSales[mLastGame][account][item].mSold = sold;
@@ -8067,7 +8060,7 @@ void cOwnerLedger::PassDay()
         BookDay();
         if (mDaysPassed < mSeasonDays)
             ++mDaysPassed;
-    } else if (fn_800A2EB4(cSeason::Get())) {
+    } else if (cSeason::Get()->IsPlayoffs()) {
         int state = fn_805560A8(lbl_8061930C->GetLabelRowWord(0), 0);
         if (state != 2 && state != 0)
             BookDay();
@@ -8102,7 +8095,7 @@ float cOwnerLedger::GetRevenue(int account)
     }
     for (item = 0; item < kNumLedgerItems; ++item)
         total += mRevenue[account][item];
-    if (fn_800A2EB4(cSeason::Get())) {
+    if (cSeason::Get()->IsPlayoffs()) {
         for (game = 0; game <= mLastPlayoffGame; ++game) {
             for (item = 0; item < kNumLedgerItems; ++item) {
                 Sale& sale = mPlayoffSales[game][account][item];
@@ -8123,7 +8116,7 @@ float cOwnerLedger::GetRevenue(int account, int item)
         total += sale.mPrice * sale.mSold;
     }
     total += mRevenue[account][item];
-    if (fn_800A2EB4(cSeason::Get())) {
+    if (cSeason::Get()->IsPlayoffs()) {
         for (game = 0; game <= mLastPlayoffGame; ++game) {
             Sale& sale = mPlayoffSales[game][account][item];
             total += sale.mPrice * sale.mSold;
@@ -8137,7 +8130,7 @@ float cOwnerLedger::GetExpectedExpense(int account)
 {
     float total = GetExpense(account);
     float daily = 0.0f;
-    if (!fn_800A2EB4(cSeason::Get())) {
+    if (!cSeason::Get()->IsPlayoffs()) {
         for (int item = 0; item < kNumLedgerItems; ++item)
             daily += mYearlyExpenses[account][item].mAmount / mSeasonDays;
         total += daily * (mSeasonDays - mDaysPassed);
@@ -8149,7 +8142,7 @@ float cOwnerLedger::GetExpectedExpense(int account)
 float cOwnerLedger::GetExpectedExpense(int account, int item)
 {
     float total = GetExpense(account, item);
-    if (!fn_800A2EB4(cSeason::Get())) {
+    if (!cSeason::Get()->IsPlayoffs()) {
         float daily = mYearlyExpenses[account][item].mAmount / mSeasonDays;
         total += daily * (mSeasonDays - mDaysPassed);
     }
@@ -8163,7 +8156,7 @@ float cOwnerLedger::GetExpectedRevenue(int account)
     float perGame = 0.0f;
     float daily = 0.0f;
     float total = GetRevenue(account);
-    if (!fn_800A2EB4(cSeason::Get())) {
+    if (!cSeason::Get()->IsPlayoffs()) {
         for (item = 0; item < kNumLedgerItems; ++item) {
             perGame += GetAverageRevenue(account, item);
             daily += mYearlyRevenue[account][item].mAmount / mSeasonDays;
@@ -8178,7 +8171,7 @@ float cOwnerLedger::GetExpectedRevenue(int account)
 float cOwnerLedger::GetExpectedRevenue(int account, int item)
 {
     float total = GetRevenue(account, item);
-    if (!fn_800A2EB4(cSeason::Get())) {
+    if (!cSeason::Get()->IsPlayoffs()) {
         int gamesLeft = cSeason::Get()->mCalendar->GetSeasonLength(TEAM_HOME) - GetGameCount();
         total = total + GetAverageRevenue(account, item) * gamesLeft
             + mYearlyRevenue[account][item].mAmount / mSeasonDays * (mSeasonDays - mDaysPassed);
@@ -8242,7 +8235,7 @@ void cOwnerLedger::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 // Returns where a home game is in the calendar, or -1 when it has not been played.
 int cOwnerLedger::GetGame(int index)
 {
-    if (!fn_800A2EB4(cSeason::Get())) {
+    if (!cSeason::Get()->IsPlayoffs()) {
         if (index >= 0 && index <= mLastGame)
             return mGames[index].mGame;
     } else {
@@ -8320,7 +8313,7 @@ int cOwnerLedger::GetAveragePercentSold(int account, int item, int games)
 // Returns what a home game sold of an item.
 cOwnerLedger::Sale* cOwnerLedger::GetSale(int account, int item, int game)
 {
-    if (!fn_800A2EB4(cSeason::Get()))
+    if (!cSeason::Get()->IsPlayoffs())
         return &mSales[game][account][item];
     return &mPlayoffSales[game][account][item];
 }
@@ -8330,7 +8323,7 @@ float cOwnerLedger::GetGameRevenue(int game)
 {
     int account, item;
     float total = 0.0f;
-    if (!fn_800A2EB4(cSeason::Get())) {
+    if (!cSeason::Get()->IsPlayoffs()) {
         for (account = 0; account < kNumOwnerRevenues; ++account) {
             for (item = 0; item < kNumLedgerItems; ++item)
                 total += mSales[game][account][item].mSold * mSales[game][account][item].mPrice;
@@ -8354,7 +8347,7 @@ int cOwnerLedger::FindGameAgainst(int team, int index, int isBefore)
     int isFound = 0;
     while (!isFound && index >= 0) {
         int visitors;
-        if (!fn_800A2EB4(cSeason::Get())) {
+        if (!cSeason::Get()->IsPlayoffs()) {
             int home = database->GetPairedRowTag(mGames[index].mGame, 0, 0);
             visitors = calendar->GetOpponent(0, mGames[index].mGame, home);
         } else {
@@ -8373,7 +8366,7 @@ void cOwnerLedger::RecordGame(int game)
 {
     cBackend* setup = lbl_806192E0->mGames[0];
     int attendance = lbl_8061930C->GetOwnerFinances()->mAttendance->GetTotal();
-    if (!fn_800A2EB4(cSeason::Get())) {
+    if (!cSeason::Get()->IsPlayoffs()) {
         ++mLastGame;
         mGames[mLastGame].mGame = game;
         int fanInterest = setup->mConditions->mFanInterest;
@@ -8393,7 +8386,7 @@ void cOwnerLedger::RecordGame(int game)
             mAverageAttendance = attendance;
         else
             mAverageAttendance = (mAverageAttendance * mLastGame + attendance) / (mLastGame + 1);
-    } else if (fn_800A2EB4(cSeason::Get())) {
+    } else if (cSeason::Get()->IsPlayoffs()) {
         if (mLastPlayoffGame <= 0)
             mAveragePlayoffAttendance = attendance;
         else
@@ -8413,7 +8406,7 @@ int cOwnerLedger::FindGame(int game)
 {
     int found = -1;
     int index = 0;
-    if (!fn_800A2EB4(cSeason::Get())) {
+    if (!cSeason::Get()->IsPlayoffs()) {
         for (; index <= mLastGame; ++index) {
             if (game == mGames[index].mGame) {
                 found = index;
@@ -8435,7 +8428,7 @@ int cOwnerLedger::FindGame(int game)
 int cOwnerLedger::GetFanInterest(int game)
 {
     int index = FindGame(game);
-    if (!fn_800A2EB4(cSeason::Get()))
+    if (!cSeason::Get()->IsPlayoffs())
         return mGames[index].mFanInterest;
     return mPlayoffGames[index].mFanInterest;
 }
@@ -8444,7 +8437,7 @@ int cOwnerLedger::GetFanInterest(int game)
 float cOwnerLedger::GetVisitorStrength(int game)
 {
     int index = FindGame(game);
-    if (!fn_800A2EB4(cSeason::Get()))
+    if (!cSeason::Get()->IsPlayoffs())
         return mGames[index].mVisitorStrength;
     return mPlayoffGames[index].mVisitorStrength;
 }
@@ -8453,7 +8446,7 @@ float cOwnerLedger::GetVisitorStrength(int game)
 int cOwnerLedger::GetAttendance(int game)
 {
     int index = FindGame(game);
-    if (!fn_800A2EB4(cSeason::Get()))
+    if (!cSeason::Get()->IsPlayoffs())
         return mGames[index].mAttendance;
     return mPlayoffGames[index].mAttendance;
 }
@@ -8461,7 +8454,7 @@ int cOwnerLedger::GetAttendance(int game)
 // Returns how many fans come to a home game, in the regular season or in the playoffs.
 int cOwnerLedger::GetAverageAttendance()
 {
-    if (fn_800A2EB4(cSeason::Get()))
+    if (cSeason::Get()->IsPlayoffs())
         return mAveragePlayoffAttendance;
     return mAverageAttendance;
 }
@@ -9141,7 +9134,7 @@ float cOwnerPromotions::GetVisitorStrength(int game)
         cDatabaseTableManager* database = lbl_8061930C;
         unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
         unsigned int visitors = cSeason::Get()->mCalendar->GetOpponent(0, game, team);
-        strength = fn_800A5A1C(cSeason::Get(), visitors);
+        strength = cSeason::Get()->GetStarterRating(visitors);
     }
     return strength;
 }
@@ -9164,7 +9157,7 @@ int cOwnerPromotions::GetFanInterest(int game)
     } else {
         cDatabaseTableManager* database = lbl_8061930C;
         unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
-        interest = fn_800A3C98(cSeason::Get(), game, team);
+        interest = cSeason::Get()->GetFanInterest(game, team);
     }
     return interest;
 }
@@ -9602,7 +9595,7 @@ cOwnerAttendance::cOwnerAttendance() {}
 // Decides how many fans come to the game that is set up, section by section. The ticket price fills
 // a part of the seats, and the club's record, the fans' interest, the visitors, a promotion and the
 // playoffs make it more or less. The all-star game does not depend on the clubs.
-float cOwnerAttendance::Fill()
+float cOwnerAttendance::Fill(int)
 {
     int capacity = 0;
     cSeatingUpgrade* seating = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
@@ -9620,7 +9613,7 @@ float cOwnerAttendance::Fill()
         winning = GetWinningFactor(percentage);
     float visitor = 1.0f;
     if (!isAllStarGame) {
-        float strength = fn_800A5A1C(cSeason::Get(), visitors);
+        float strength = cSeason::Get()->GetStarterRating(visitors);
         visitor = GetVisitorFactor(strength);
     }
     float interest = GetInterestFactor(setup->mConditions->mFanInterest);
@@ -9715,7 +9708,7 @@ void cOwnerAttendance::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 float cOwnerAttendance::GetPlayoffFactor()
 {
     float factor = 1.0f;
-    if (fn_800A2EB4(cSeason::Get())) {
+    if (cSeason::Get()->IsPlayoffs()) {
         int round = GetPlayoffRound(0);
         if (round == 0)
             factor += 0.12f;
@@ -12102,7 +12095,7 @@ extern "C" int TestDatabaseStoredRowBit(const DatabaseStoredRow* row, unsigned i
 }
 
 // Returns the inline payload of the selected record.
-extern "C" DatabaseStoredRowPayload* GetDatabaseStoredRowPayload(DatabaseStoredRow* row)
+extern "C" cHighScores* GetDatabaseStoredRowPayload(DatabaseStoredRow* row)
 {
     return &row->mPayload;
 }
@@ -12127,8 +12120,6 @@ extern "C" int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsi
     return index;
 }
 
-extern "C" void fn_800A724C(DatabaseStoredRowPayload* payload, char*& cursor, DatabaseBufferTransfer& transfer);
-
 // Transfers the fixed row blocks before the entry arrays and trailing payload.
 extern "C" void TransferDatabaseStoredRow(DatabaseStoredRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -12146,7 +12137,7 @@ extern "C" void TransferDatabaseStoredRow(DatabaseStoredRow* row, char*& cursor,
         transfer.TransferBytes(cursor, &row->mLabel[index], sizeof(row->mLabel[index]));
     if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
         row->mLabel[8] = 0;
-    fn_800A724C(&row->mPayload, cursor, transfer);
+    row->mPayload.Transfer(cursor, transfer);
 }
 
 // Transfers the header and its four fixed records, then clears the replacement selector when loading with copying enabled.

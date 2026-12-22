@@ -2,14 +2,12 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/screens/feautocomplete.h"
-
-// Handles the event the season has stopped at.
-extern "C" int fn_800A2F9C(cSeason* season, int);
 
 // Releases the players of an organization who have no contract.
 extern "C" void fn_80560A24(unsigned int organization);
@@ -65,7 +63,7 @@ void cFEFContSignMenu::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
         break;
     case 1:
         fn_80560A24(lbl_8061930C->GetLabelRowWord(0));
-        fn_800A2F9C(cSeason::Get(), 0);
+        cSeason::Get()->Resume(0);
         OnFinished(owner);
         break;
     }

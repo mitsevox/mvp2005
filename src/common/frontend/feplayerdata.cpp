@@ -7,6 +7,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
@@ -297,7 +298,7 @@ void StartSeason()
         cFESettings::Get()->mData.mUnk550 = 0;
         cFESettings::Get()->mData.mUnk554 = 0;
     }
-    fn_800A1C54(cSeason::Get(), 2, 2, 0, 0, 162);
+    cSeason::Get()->Start(SEASON_MANAGER, cSeason::START_UNK2, 0, 0, 162);
     sSeasonStarted = 1;
 }
 
@@ -320,7 +321,7 @@ void SetUpGame(unsigned int homeTeam, unsigned int awayTeam, int homeController,
     database->AppendPairedRow(0, homeTeam, awayTeam, day, 0, 0);
     database->AppendPairedRow(0, homeTeam, awayTeam, day, 0, 0);
     bool allStar = fn_80075808(awayTeam) == 1 && fn_80075808(homeTeam) == 1;
-    fn_800A3490(season, 0, 0, !allStar);
+    season->SetUpUserGame(0, 0, !allStar);
     settings->SetController(TEAM_HOME, homeController);
     settings->SetController(TEAM_AWAY, awayController);
 }

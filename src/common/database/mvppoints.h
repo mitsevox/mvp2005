@@ -9,6 +9,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/database/ingamedata/ingameteam.h"
+#include "common/database/season.h"
 #include "common/frontend/fesettings.h"
 
 // What gives points. The numbers are the bits that mark them done in a profile, and the places in
@@ -117,7 +118,7 @@ extern "C" {
 void fn_804EADC4(cSeasonPoints* points, int profile, int difficulty);
 void fn_804EADD4(cSeasonPoints* points, int profile, int goal, int value);
 // The profile that a controller plays with, or -1.
-int fn_8007DA34(cDatabaseTableManager* manager, int controller);
+int fn_8007DA34(const cDatabaseTableManager* manager, int controller);
 // The team whose ballpark a stadium is.
 int fn_80075F1C(int stadium, int isMinors, int isSpecial);
 int fn_8009DA60(cInGameTeam* team, int rosterIndex);
@@ -257,7 +258,7 @@ public:
         int points = ScalePoints(GetGoalPoints(mGoal), mGame->mPlayer.mDifficulty);
         mGame->mManager->AccumulateRowCounters(mGame->mProfile, points);
         mGame->mManager->SetRowBit(mGame->mProfile, mGoal);
-        fn_804EADD4(cSeason::Get()->mPoints, mGame->mProfile, mGoal, GetGoalPoints(mGoal));
+        fn_804EADD4(cSeason::Get()->GetPoints(), mGame->mProfile, mGoal, GetGoalPoints(mGoal));
         return points;
     }
 
@@ -362,7 +363,7 @@ public:
         for (int i = 0; i < (mGame->mPlayer.mTeam->*mCount)(mRosterIndex); ++i) {
             mGame->mManager->AccumulateRowCounters(mGame->mProfile, points);
             mGame->mManager->SetRowBit(mGame->mProfile, mGoal);
-            fn_804EADD4(cSeason::Get()->mPoints, mGame->mProfile, mGoal, GetGoalPoints(mGoal));
+            fn_804EADD4(cSeason::Get()->GetPoints(), mGame->mProfile, mGoal, GetGoalPoints(mGoal));
         }
         return points;
     }
