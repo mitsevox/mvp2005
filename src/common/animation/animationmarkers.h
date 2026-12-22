@@ -130,6 +130,8 @@ public:
 
     // How hard the ball is thrown.
     float GetThrowSpeedMPH() const { return mThrowSpeedMPH; }
+    // How hard the throw is to make.
+    int GetThrowDifficulty() const { return mThrowDifficulty; }
 
 private:
     enum { TYPE_ID = 0x2F71A764 };

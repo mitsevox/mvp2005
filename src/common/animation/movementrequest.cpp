@@ -998,7 +998,7 @@ int cPlayerAction::IsFinished(cPlayer* player, cChooseTarget* target)
     case 3:
         return 0;
     case 4:
-        return ((cMovementGoal4*)mPayload)->IsEligible(player);
+        return ((cMovementGoal4*)mPayload)->IsFinished(player, target);
     case 10:
         return ((cMoveGoal*)mPayload)->IsFinished(player, target);
     case 12:

@@ -271,11 +271,11 @@ float cLivePlayAI::EstimateThrowRelease(cBallActor* ball, cPlayer* player, int b
 float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const COORD3& target,
                                        int animation, COORD3* point, float* throwSpeed)
 {
-    if (animation == 1) {
+    if (animation == ANIM_THROW_UNKNOWN) {
         fn_8033E958("BUG_HUNT! throw_style = ANIM_THROW_UNKNOWN\n");
         *(int*)5 = 6;
     }
-    if (animation == 0) {
+    if (animation == ANIM_THROW_NONE) {
         fn_8033E958("BUG_HUNT! throw_style = ANIM_THROW_NONE\n");
         *(int*)7 = 8;
     }
@@ -288,7 +288,7 @@ float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const 
     float time = 0.0f;
     int found = action->PredictEvent(&time, point, 0, 0);
     if (throwSpeed)
-        *throwSpeed = goal->GetSelectionTime();
+        *throwSpeed = goal->GetThrowSpeed();
     if (found == 1) {
         if (point && point->y == -1000.0f)
             *point = ball->mPosition;
@@ -321,7 +321,7 @@ float cLivePlayAI::TabulateThrowRelease(cBallActor* ball, cPlayer* player, const
     goal->SelectAnimation(animation);
     action->SetUnk40(10);
     if (throwSpeed)
-        *throwSpeed = goal->GetSelectionTime();
+        *throwSpeed = goal->GetThrowSpeed();
     ReturnOwnedActionChain(action);
 
     float heading = player->mNodes618[0]->GetHeading();
@@ -409,7 +409,7 @@ float cLivePlayAI::GetBaseTossTime(cPlayer* player, int base, COORD3* point, flo
     cPlayerAction* action = player->TakePooledActions(1);
     cActionGoalUnk5* goal = action->StartThrow();
     goal->SelectAnimation(8);
-    *throwSpeed = goal->GetSelectionTime();
+    *throwSpeed = goal->GetThrowSpeed();
     ReturnOwnedActionChain(action);
     return time;
 }

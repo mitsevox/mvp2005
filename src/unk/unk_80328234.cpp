@@ -1,5 +1,6 @@
 #include "common/animation/animactor.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/hermitecurve.h"
 #include "common/spline.h"
 #include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
@@ -361,21 +362,6 @@ float InterpolateCubicHermite(float left, float right, float leftTangent, float 
            (t3 - t2) * rightTangent;
 }
 
-class CubicHermiteSegment {
-public:
-    void Set(float left, float right, float leftTangent, float rightTangent);
-    void Get(float& left, float& right, float& leftTangent, float& rightTangent) const;
-    float Evaluate(float t) const;
-    float EvaluateDerivative(float t) const;
-    float EvaluateSecondDerivative(float t) const;
-
-private:
-    float mLeft;
-    float mRight;
-    float mLeftTangent;
-    float mRightTangent;
-};
-
 // Stores the segment's two endpoint values followed by their two tangents.
 void CubicHermiteSegment::Set(float left, float right, float leftTangent, float rightTangent)
 {
@@ -425,29 +411,6 @@ float CubicHermiteSegment::EvaluateSecondDerivative(float t) const
            + t * (6.0f * ((mLeft - mRight) + (mLeft - mRight) + mLeftTangent + mRightTangent));
     return result;
 }
-
-class VectorHermiteCurve {
-public:
-    void Reset(float relativeTolerance);
-    COORD3 EvaluatePosition(float t) const;
-    COORD3 EvaluateDerivative(float t) const;
-    COORD3 EvaluateSecondDerivative(float t) const;
-    void AppendPoint(const COORD3& point, const COORD3& tangent);
-    void AppendCurve(const VectorHermiteCurve& curve);
-    int SelectSegment(float* parameter) const;
-
-private:
-    int mPointCount;
-    CubicHermiteSegment mX[3];
-    CubicHermiteSegment mY[3];
-    CubicHermiteSegment mZ[3];
-    COORD3 mLastPoint;
-    COORD3 mLastTangent;
-    float mPreviousSearchStep;
-    float mRelativeTolerance;
-    float mMaxDistanceRatioSquared;
-    float mMinDistanceRatioSquared;
-};
 
 // Empties the curve and initializes the relative bounds for its distance search.
 void VectorHermiteCurve::Reset(float relativeTolerance)

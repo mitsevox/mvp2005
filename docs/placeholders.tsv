@@ -92,6 +92,7 @@ declared	cBackend::SetUnk98	src/common/database/ingamedata/backend.h
 declared	cBackend::SetUnk9C	src/common/database/ingamedata/backend.h
 declared	cCatchCandidates::ClearUnkB4	src/common/ai/fielder/liveplaytasks.h
 declared	cCatchCandidates::GetUnkB8	src/common/ai/fielder/liveplaytasks.h
+declared	cCatchGoal::GetUnk7C	src/common/animation/catchgoal.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256B90	src/common/ai/player/player.h
@@ -180,6 +181,7 @@ declared	cGameConditions::SetUnk94	src/common/database/ingamedata/backend.h
 declared	cGameConditions::SetUnk98	src/common/database/ingamedata/backend.h
 declared	cGameConditions::SetUnk9C	src/common/database/ingamedata/backend.h
 declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
+declared	cGoalMovement::GetUnk80	src/common/animation/movementgoal.h
 declared	cGoalMovement::SetUnk78	src/common/animation/movementgoal.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cHotColdZones::SetUnk24	src/common/ai/batter/batterai.h

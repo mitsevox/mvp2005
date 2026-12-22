@@ -1649,16 +1649,16 @@ public:
     void SetPlayRate(float rate) { mRecord734.SetInUse(kValue09, rate); }
     // Turns the player by an angle a frame, for a number of frames.
     void TurnBy(float angle, int frames) {
+        mFloat954 = angle;
         mInt95C = 0;
         mInt958 = frames;
-        mFloat954 = angle;
     }
     // For a number of frames, stretches what the animation moves the player in x and z, and moves
     // them by shift as well.
     void ShiftBy(COORD3 shift, float stretchX, float stretchZ, int frames) {
-        mInt978 = 0;
         mFloat96C = stretchX;
         mFloat970 = stretchZ;
+        mInt978 = 0;
         mPos960 = shift;
         mInt974 = frames;
     }
@@ -1931,7 +1931,7 @@ public:
     float mFloat8E8;            // 0x8E8 the square of the distance moved in an update, smoothed
     float mFloat8EC;            // 0x8EC unknown use: 1 after Init
     int mThrowKind;             // 0x8F0 an eThrowKind: what the player is about to throw
-    int mThrowSelection;        // 0x8F4 the animation picked for their last throw to a fielder
+    int mThrowDifficulty;       // 0x8F4 how hard their last throw to a fielder was to make, 0 to 4
     COORD3 mPos8F8;             // 0x8F8 where a throw to the player is aimed
     float mFloat904;            // 0x904 unknown use: 0 after Init; the time a warm-up throw to the
                                 //       player ends

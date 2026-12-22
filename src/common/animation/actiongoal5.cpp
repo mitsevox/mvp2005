@@ -1,17 +1,22 @@
 #include "common/animation/actiongoal5.h"
+#include "common/ai/general/fieldpoints.h"
+#include "common/ai/general/gameevent.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
+#include "common/ai/scenes/scene.h"
+#include "common/animation/animationmarkers.h"
+#include "common/animation/chooser.h"
 
-// Plays the throw picked for the goal.
-extern "C" int fn_8029A308(cActionGoalUnk5* goal, cPlayer* player, int selection);
-// The throw to play for a requested selection.
-extern "C" int fn_8029ADC8(cActionGoalUnk5* goal, int selection);
+extern "C" cPlayer* GetMovementRequestOwner(const cMovementRequest* request);
+extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
 
 // Restores the default fielding selection before the action's parameters arrive.
 void cActionGoalUnk5::Reset()
 {
     mEvent = 3;
-    mAnimation = 1;
-    mUnk4C = 0;
-    mTargetPlayer = 0;
+    mAnimation = ANIM_THROW_UNKNOWN;
+    mReceiver = 0;
+    mRunner = 0;
     mUnk54 = 0;
     mUnk60 = 0;
 }
@@ -26,7 +31,7 @@ cActionGoalUnk5* cActionGoalUnk5::SetDestination(COORD3 destination)
 // Supplies the other player's state for the two-player fielding option.
 void cActionGoalUnk5::SetTargetPlayer(cPlayer* player)
 {
-    mTargetPlayer = player;
+    mRunner = player;
 }
 
 // Sets the selector used when choosing the fielding animation.
@@ -42,7 +47,117 @@ int cActionGoalUnk5::Update(cPlayer* player)
 {
     if (player->mInt98 == 1 && mUnk60 == 1)
         return UpdateAnimationC331A6BF(player);
-    return fn_8029A308(this, player, fn_8029ADC8(this, mAnimation));
+    return PlayThrow(player, GetThrowAnimation(mAnimation));
+}
+
+// Sets how fast the throw plays. One over a runner who slides at the thrower is timed so that they
+// jump as the runner gets there; when even three times its speed is too slow, the runner takes them
+// down in the middle of it.
+void cActionGoalUnk5::SetPlayRate(cPlayer* player)
+{
+    if (mAnimation == ANIM_THROW_PIVOT_JUMP || mAnimation == ANIM_THROW_JUMP) {
+        cChooseTarget state;
+        float arrival = 0.0f;
+        mRunner->mActions->PredictEvent(7, &arrival, 0, 0, 0);
+        if (IsAnimationCode20(player, 0) == true
+            && player->mPosition.x < kBasePositions[BASE_SECOND].x) {
+            const float early = 0.17f;
+            arrival -= early;
+        }
+        unsigned int animation = 0;
+        switch (mAnimation) {
+        case ANIM_THROW_PIVOT_JUMP:
+            animation = 0xF951234A;
+            break;
+        case ANIM_THROW_JUMP:
+            animation = 0xB88DC566;
+            break;
+        }
+        float time = 0.0f;
+        state.Set(player);
+        cAnimationState* start = &state;
+        player->mNodes618[0]->PlayAhead(start, animation, 0xA5422C1B, &time, 0);
+        // Set again below, before it is used.
+        float rate = 1.0f;
+        const float mostPivot = 1.7f;
+        const float mostJump = 1.9f;
+        const float mostHit = 1.6f;
+        const float leastHit = 0.5f;
+        const float tooFast = 3.0f;
+        float most = 1.0f;
+        float least = 0.0f;
+        switch (mAnimation) {
+        case ANIM_THROW_PIVOT_JUMP:
+            most = mostPivot;
+            break;
+        case ANIM_THROW_JUMP:
+            most = mostJump;
+            break;
+        }
+        rate = arrival > 0.0f ? time / arrival : 99.0f;
+        if (rate > tooFast) {
+            cSlideEvent slide;
+            slide.mThrower = player;
+            mAnimation = ANIM_THROW_TAKEN_DOWN;
+            slide.SetUnkC(0);
+            RaiseEvent(&GetMovementRequestScene(this)->mSceneEventNode, slide.mCode, &slide, 0, 0);
+            float hitTime = 0.0f;
+            state.Set(player);
+            player->mNodes618[0]->PlayAhead(start, 0xF1977099, 0x6A552F40, &hitTime, 0);
+            most = mostHit;
+            least = leastHit;
+            rate = arrival > 0.0f ? hitTime / arrival : most;
+        }
+        rate = CLAMP(rate, least, most);
+        player->mRecord734.SetValue(kValue09, rate);
+    } else if (mAnimation != 29) {
+        player->mRecord734.SetValue(kValue09, -1.0f);
+    }
+}
+
+// Plays the throw. The thrower looks at the target from a fifth of a second in. Returns 0 once
+// somebody else has the ball or it is in the air.
+int cActionGoalUnk5::PlayThrow(cPlayer* player, unsigned int animation)
+{
+    cTPScene* scene = player->mScene;
+    cAnimationNode* node = player->mNodes618[0];
+    float now = scene->GetFrameTime();
+    cBallActor* ball = scene->mBall;
+    if (ball->IsLooseInHand())
+        return 1;
+    if (mUnk0C <= 3)
+        SetThrowValues(player, 0, 0);
+    if (mUnk0C <= 2) {
+        mStartHeading = player->mNodes618[0]->GetHeading();
+        SetPlayRate(player);
+        // Not used: the throw asked for plays even when the runner takes the thrower down.
+        unsigned int changed = GetThrowAnimation(mAnimation);
+    } else if (mAnimation == ANIM_THROW_TAKEN_DOWN) {
+        player->Unk8024D178(0);
+    }
+    if (mUnk0C <= 1)
+        mStartTime = now;
+    if (now > mStartTime + 0.2f && !ball->IsLooseInHand()) {
+        if (mReceiver) {
+            player->LookAt(mReceiver, 0.2f, 0, 0);
+            player->SetWatchingBall(1);
+        } else if (mHasDestination) {
+            player->LookAt(GetDestination(), 0.2f, 0);
+            player->SetWatchingBall(1);
+        }
+    }
+    RaiseUnk0C(3);
+    unsigned int kind = node->mKindId;
+    if (!node->GetPreviousAnimationKind())
+        node->SetState(animation, false, 0);
+    if (kind != animation && kind != 0xC4FBE281) {
+        mStartHeading = player->mNodes618[0]->GetHeading();
+        return 1;
+    }
+    RaiseUnk0C(4);
+    if (ball && ball->mAttachedPlayer != player)
+        return 0;
+    return 1;
 }
 
 // Plays that animation. Done, with the player's mark taken off, once nothing is left of the one
@@ -58,21 +173,245 @@ int cActionGoalUnk5::UpdateAnimationC331A6BF(cPlayer* player)
     return 1;
 }
 
-// Resolves the requested selection against the acting fielder's current state.
-int cActionGoalUnk5::GetSelection(cPlayer* player)
+// The way the ball goes, from where the thrower is or will be to a point. Before the throw starts,
+// some of the throws count from eight feet ahead of the thrower.
+float cActionGoalUnk5::GetThrowHeading(cPlayer* player, COORD3 destination, cChooseTarget* target,
+                                       int planned)
 {
-    return GetSelectionForPlayer(player);
+    COORD3 position = gZeroCoord3;
+    float heading = 0.0f;
+    GetStart(player, target, &position, &heading, 0, 0, 0, 0);
+    if (!planned) {
+        switch (mAnimation) {
+        case 6:
+        case 7:
+        case 11:
+        case 13:
+            float ahead = 8.0f * 12.0f;
+            AddTo(position, Scale(HeadingDirection(heading), ahead));
+            break;
+        }
+    }
+    float throwHeading = HeadingTo(position, destination);
+    return throwHeading;
 }
 
-// A negative selection time leaves the fielding task's default in place.
-float cActionGoalUnk5::GetSelectionTime()
+// How hard the throw is to make for a player.
+int cActionGoalUnk5::GetThrowDifficulty(cPlayer* player)
 {
-    float time = 60.0f;
-    float selectionTime = -1.0f;
-    ReadSelection(&selectionTime, 0);
-    if (selectionTime >= 0.0f)
-        time = selectionTime;
-    return time;
+    return GetThrowDifficultyForPlayer(player);
+}
+
+// How hard the throw is to make: 1 to 3 from the animation, or 0. Throw 6 is easier within 60 degrees
+// of the way the player faces, and any throw is harder to more than 100 degrees from it.
+int cActionGoalUnk5::GetThrowDifficultyForPlayer(cPlayer* player)
+{
+    int read = -1;
+    int difficulty = 0;
+    ReadThrow(0, &read);
+    if (read >= 0.0f)
+        difficulty = read;
+    if (difficulty >= 1 && difficulty <= 3) {
+        float turn = AngleBetween(GetHeading(Subtract(GetDestination(), player->GetPosition())),
+                                  player->mNodes618[0]->GetHeading());
+        if (Abs(turn) < 60.0f * (3.141593f / 180.0f) && mAnimation == 6)
+            difficulty--;
+        if (Abs(turn) > 100.0f * (3.141593f / 180.0f))
+            difficulty++;
+    }
+    return difficulty;
+}
+
+// How fast the ball is thrown, in miles an hour: 60 when the animation does not say.
+float cActionGoalUnk5::GetThrowSpeed()
+{
+    float speed = 60.0f;
+    float read = -1.0f;
+    ReadThrow(&read, 0);
+    if (read >= 0.0f)
+        speed = read;
+    return speed;
+}
+
+// Plans the throw up to the event; for a player who is still throwing, what comes between two throws
+// is played first. Gives the points the player passes, and moves the target on to where and when it
+// ends.
+void cActionGoalUnk5::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                                     COORD3* points, int* selection, int pointCount)
+{
+    if (event == 1)
+        event = mEvent;
+    int flags = 0;
+    unsigned int animation = GetThrowAnimation(mAnimation);
+    unsigned int key = GetEventKey(event);
+    SetThrowValues(player, target, 1);
+    cAnimationNode* node = player->mNodes618[0];
+    float left = 0.0f;
+    if (mUnk0C <= 2 && IsAnimationCode28Or29(player, target)) {
+        node->PlayAhead(target, 0xC331A6BF, lbl_806242B0, &left, pointCount, selection, points, 0,
+                        0, cAnimationNode::kMoveState);
+        target->AddPlanTime(left);
+    }
+    if (time >= 0.0f) {
+        left = time - target->mPlanTime;
+        if (left <= 0.0f) {
+            target->EndAt(time);
+            return;
+        }
+        flags = cAnimationNode::kLimitTime;
+    }
+    if (points) {
+        int isGlove = selection[1] == lbl_8061EC9C[0];
+        node->PlayAhead(target, animation, key, &left, pointCount, selection, points, 0, 0,
+                        flags | cAnimationNode::kMoveState);
+        if (isGlove && selection[1] == lbl_8061EC9C[0]) {
+            points[0] = target->GetPoint();
+            points[1] = gZeroCoord3;
+            points[1].y = -1000.0f;
+        }
+    } else {
+        node->PlayAhead(target, animation, key, &left, flags | cAnimationNode::kMoveState);
+    }
+    target->AddPlanTime(left);
+    switch (mAnimation) {
+    case 2:
+    case 3:
+    case 6:
+    case 7:
+    case 11:
+    case 13:
+    case 28:
+        target->SetAnimationCode(29);
+        // EA's bug: there is no break, so code 29 is never kept.
+    default:
+        target->SetAnimationCode(28);
+        break;
+    }
+    target->mUnkD8 = 1;
+}
+
+// Reads how hard and how fast the ball is thrown from the throw's animation, at the moment it is let
+// go. Either may be 0.
+void cActionGoalUnk5::ReadThrow(float* speed, int* difficulty)
+{
+    if (mAnimation == ANIM_THROW_TAKEN_DOWN) {
+        // EA goes on from here, and the values of the animation take their place.
+        if (speed)
+            *speed = 0.0f;
+        if (difficulty)
+            *difficulty = 0;
+    }
+    cPlayer* player = GetMovementRequestOwner(this);
+    unsigned int animation = GetThrowAnimation(mAnimation);
+    unsigned int key = GetEventKey(mEvent);
+    player->mRecord734.UsePlan();
+    SetThrowValues(player, 0, 1);
+    cAnimationState state;
+    cAnimationEvent* event;
+    float left = 0.0f;
+    state.mFlags = 0;
+    int result = player->mNodes618[0]->PlayAhead(&state, animation, key, &left, 0, 0, 0, 0, &event,
+                                                 0);
+    if (!(result & cAnimationNode::kNoEvent)) {
+        cReleaseBall* release = (cReleaseBall*)event;
+        if (speed)
+            *speed = release->GetThrowSpeedMPH();
+        if (difficulty)
+            *difficulty = release->GetThrowDifficulty();
+    }
+    player->mRecord734.Restore();
+}
+
+// The animation of a throw, by its number; 0 for the numbers that have none.
+unsigned int cActionGoalUnk5::GetThrowAnimation(int style)
+{
+    unsigned int animation = 0;
+    switch (style) {
+    case ANIM_THROW_UNKNOWN:
+        break;
+    case 2:
+        animation = 0x3CB4E440;
+        break;
+    case 3:
+        animation = 0xDB07F9E2;
+        break;
+    case 4:
+        animation = 0xA1BE7E8B;
+        break;
+    case 5:
+        animation = 0xC6D1F6CD;
+        break;
+    case 6:
+        animation = 0x6ED777BA;
+        break;
+    case 7:
+        animation = 0x75D8282C;
+        break;
+    case 8:
+        animation = 0xFDBC7097;
+        break;
+    case 9:
+        animation = 0xDB1EA395;
+        break;
+    case 10:
+        animation = 0xBAA6A49C;
+        break;
+    case 11:
+        animation = 0x9F158777;
+        break;
+    case 16:
+        animation = 0xF0BD397B;
+        break;
+    case 17:
+        animation = 0x79FC6B13;
+        break;
+    case 19:
+        animation = 0xD78C3087;
+        break;
+    case 18:
+        animation = 0x7AF90F46;
+        break;
+    case 20:
+        animation = 0x60605AAC;
+        break;
+    case 22:
+        animation = 0xE039EB20;
+        break;
+    case 21:
+        animation = 0xD322191F;
+        break;
+    case ANIM_THROW_PIVOT_JUMP:
+        animation = 0xF951234A;
+        break;
+    case ANIM_THROW_JUMP:
+        animation = 0xB88DC566;
+        break;
+    case ANIM_THROW_TAKEN_DOWN:
+        animation = 0xF1977099;
+        break;
+    case 26:
+        animation = 0x0C1AEC03;
+        break;
+    case 27:
+        animation = 0x313F6F12;
+        break;
+    case 30:
+        animation = 0x7A4EF4D1;
+        break;
+    case 12:
+        animation = 0xF69F4563;
+        break;
+    case 13:
+        animation = 0x27A12553;
+        break;
+    case 28:
+        animation = 0xABED4526;
+        break;
+    case 29:
+        animation = 0xAADBF77D;
+        break;
+    }
+    return animation;
 }
 
 // The animation event behind an event number, as a throw plays it. Event 3 lets go of the ball.
@@ -88,4 +427,91 @@ unsigned int cActionGoalUnk5::GetEventKey(int event)
         break;
     }
     return key;
+}
+
+// Fills the numbers the throw's animation is picked and turned by: how far and which way the target is
+// and, for a jump in the turn of a double play, which way they jump, from the side of the bag they are
+// on (2 past it, 3 short of it) and the runner's slide.
+void cActionGoalUnk5::SetThrowValues(cPlayer* player, cChooseTarget* target, int planned)
+{
+    if (!mHasDestination)
+        return;
+    COORD3 position;
+    float speed = 0.0f;
+    GetStart(player, target, &position, 0, &speed, 0, 0, 0);
+    COORD3 destination;
+    if (mReceiver)
+        destination = mReceiver->mPosition;
+    else
+        destination = GetDestination();
+    float distance = Length(Subtract(destination, position));
+    float throwHeading = GetThrowHeading(player, GetDestination(), target, planned);
+    float direction = HeadingTo(position, GetDestination());
+    if (mAnimation == ANIM_THROW_PIVOT_JUMP) {
+        if (!mRunner) {
+            player->mRecord734.SetInUse(kValue49, 0);
+        } else {
+            int move = mRunner->mInt5B4;
+            int side = player->GetPivotSide();
+            switch (move) {
+            case 12:
+            case 14:
+                if (side == 3)
+                    player->mRecord734.SetInUse(kValue49, 1);
+                else
+                    player->mRecord734.SetInUse(kValue49, 0);
+                break;
+            case 13:
+            case 15:
+                if (side == 2)
+                    player->mRecord734.SetInUse(kValue49, 0);
+                else
+                    player->mRecord734.SetInUse(kValue49, 1);
+                break;
+            case 11:
+            case 16:
+                if (side == 3)
+                    player->mRecord734.SetInUse(kValue49, 1);
+                else if (side == 2)
+                    player->mRecord734.SetInUse(kValue49, 0);
+                else
+                    player->mRecord734.SetInUse(kValue49, 2);
+                break;
+            default:
+                player->mRecord734.SetInUse(kValue49, 0);
+                break;
+            }
+        }
+    }
+    player->mRecord734.SetValue(kValue04, throwHeading);
+    player->mRecord734.SetValue(kValueDiveDirection, direction);
+    player->mRecord734.SetValue(kValue05, distance);
+    player->mRecord734.SetValue(kValue23, speed);
+    // Set twice in EA's code too.
+    player->mRecord734.SetValue(kValue23, speed);
+}
+
+// Whether another throw is the same as this one, already under way: to the same player, or to within
+// 15 feet of the same point. A throw over a runner may have turned into the one where they take the
+// thrower down. The test of throw 29 stands here twice, as in EA's code.
+bool cActionGoalUnk5::HasSameGoal(const cActionGoalUnk5* other)
+{
+    bool same = false;
+    if (other && !(mAnimation == 29 && other->mAnimation != 29)) {
+        if ((mAnimation == ANIM_THROW_TAKEN_DOWN && other->mAnimation != ANIM_THROW_JUMP
+             && other->mAnimation != ANIM_THROW_PIVOT_JUMP && other->mAnimation != 26)
+            || (mAnimation == 29 && other->mAnimation != 29) || other->mUnk60 == 1 || mUnk60 == 1) {
+            same = false;
+        } else {
+            cPlayer* receiver = mReceiver;
+            cPlayer* otherReceiver = other->mReceiver;
+            if (receiver && otherReceiver) {
+                same = receiver == otherReceiver;
+            } else {
+                float distance = FlatDistanceSquared(GetDestination(), other->GetDestination());
+                same = distance < 180.0f * 180.0f;
+            }
+        }
+    }
+    return same;
 }
