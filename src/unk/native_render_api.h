@@ -42,6 +42,8 @@ public:
     void FinishFramebuffer();
     void CopyFramebuffer(EAGL::TAR* texture);
     EAGL::TAR* GetTexture() const { return mTexture; }
+    EAGL::ViewPort* GetViewPort() const { return mViewPort; }
+    EAGL::TextureRenderContext* GetContext() const { return mContext; }
 
 private:
     EAGL::ViewPort* mViewPort;             // 0x00
@@ -222,6 +224,8 @@ public:
     // Every picture is drawn between these two. Every caller passes 3.
     void BeginPicture(int mode);
     void EndPicture(int mode);
+    // How high the ground is that shadows fall on.
+    void SetReferenceHeight(float height);
     // Keep a copy of the picture that is on the screen, draw it again, and free it.
     void SavePicture();
     void DrawSavedPicture();

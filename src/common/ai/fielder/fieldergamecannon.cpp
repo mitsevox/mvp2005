@@ -211,7 +211,7 @@ void cFielderGameCannon::ClientSlot5()
 // Draws the cannon as two flat upright sheets, light for the stand and dark for the barrel.
 void cFielderGameCannon::Update()
 {
-    if (mScene && mScene->mUnk550 == 1) {
+    if (mScene && mScene->mDrawnTrack == 1) {
         mMuzzle = GetMuzzle(mDirection);
 
         EAGL::DrawGouraud draw;

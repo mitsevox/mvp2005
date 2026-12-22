@@ -253,7 +253,7 @@ void CrowdSounds::Unload()
 }
 
 // Unloads and loads the crowd.
-void CrowdSounds::Reload()
+void CrowdSounds::Reload(int mode)
 {
     Unload();
     if (Load() == true) {

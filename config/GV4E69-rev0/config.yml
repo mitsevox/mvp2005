@@ -65,6 +65,14 @@ add_relocations:
 - source: .text:0x803D80BC
   type: ha
   target: _Q212EAGLInternal13DevicePrivate.gpCurrentContext
+# cPlayer::Update prints a debug line in five switch cases, each loading the high half of the 0.1 at
+# lbl_805D8FC8 before a jump to shared code; dtk follows only the case that falls into it.
+- source: .text:0x802406F0
+  type: ha
+  target: lbl_805D8FC8
+- source: .text:0x8024070C
+  type: ha
+  target: lbl_805D8FC8
 # SetLeadTarget loads the high half of the 1.6 at lbl_805DB1B4 in two branches that share one load of
 # the low half; dtk follows only the second.
 - source: .text:0x8025E34C
@@ -115,6 +123,26 @@ add_relocations:
 - source: .text:0x800D2064
   type: ha
   target: lbl_8061FEDC
+# The full game's sound listener converts the clock to seconds in branches that share one load of the
+# 1/60; dtk follows only the last branch.
+- source: .text:0x80026C18
+  type: ha
+  target: lbl_805A61F0
+- source: .text:0x80027590
+  type: ha
+  target: lbl_805A6210
+- source: .text:0x8002B6EC
+  type: ha
+  target: lbl_805A63C8
+- source: .text:0x8002DB40
+  type: ha
+  target: lbl_805A64D0
+- source: .text:0x8002F54C
+  type: ha
+  target: lbl_805A6640
+- source: .text:0x8002F57C
+  type: ha
+  target: lbl_805A6640
 # SetStarterRelief loads the high half of gStarterRelief in three branches that share one store; dtk
 # follows only the third.
 - source: .text:0x801B2584

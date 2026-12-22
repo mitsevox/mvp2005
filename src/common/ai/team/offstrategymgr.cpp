@@ -176,7 +176,7 @@ int cOffStrategyMgr::ConsiderBuntForHit(cPlayer* batter) {
     Unk801AE75C();
     const float low = 0.0f;
     const float high = 2.0f;
-    float scale = batter->BlendTuningValues(low, high, 65);
+    float scale = batter->BlendTuningValues(65, low, high);
     float chance = speed * 5.0f * bunting * scale;
     float roll = mBuntRoll;
     if (roll < chance)
@@ -260,7 +260,7 @@ int cOffStrategyMgr::ConsiderSwingOnSteal() {
     float speed = runner->GetNormalized(PLAYERATTRIB_SPEED);
     float chance = InterpolateSceneValue(slowRunner, speed, fastRunner);
     float scale = InterpolateSceneValue(poorHitter, contact, goodHitter);
-    float extra = batter->BlendTuningValues(low, high, 64);
+    float extra = batter->BlendTuningValues(64, low, high);
     float total = chance * scale + extra;
 #line 501
     float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
@@ -381,7 +381,7 @@ int cOffStrategyMgr::ConsiderSteal() {
     if (total > 0) {
         const float low = 0.0f;
         const float high = 2.0f;
-        float scale = runner->BlendTuningValues(low, high, 40);
+        float scale = runner->BlendTuningValues(40, low, high);
 #line 766
         roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         chance *= scale;
@@ -576,7 +576,7 @@ int cOffStrategyMgr::ConsiderHitAndRun() {
                tunables->I_Mod);
     const float low = 0.0f;
     const float high = 2.0f;
-    float scale = batter->BlendTuningValues(low, high, 64);
+    float scale = batter->BlendTuningValues(64, low, high);
 #line 1211
     float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
     float chance = total * scale;

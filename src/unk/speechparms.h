@@ -32,9 +32,9 @@ int StrikeoutMilestoneToMask(int strikeouts);
 int RunsScoredToMask(int runs);
 int HomeRunDistanceToMask(int feet);
 int Unk80043348(unsigned int value);
-int LandingAreaToMask(int area);
+int HitKindToMask(int kind);
 int HitSideToMask(int side, int hand);
-int Unk80043628(int value);
+int HitStrengthToMask(int strength);
 int HandToMask(int hand);
 int Unk80043664(int value);
 int PitchTypeToMask(int pitch);
@@ -54,7 +54,7 @@ int TimeOfDayToMask(int timeOfDay);
 int MatchupToMask(const cBackend* game);
 int SeriesGameToMask(int, int, int, const cBackend* game);
 int ThrowSpeedToMask(int speed);
-int FoulAreaToMask(int area, int distance, int unknown);
+int FoulAreaToMask(int area, int depth, int unknown);
 int CompareToMask(int a, int b);
 int PositionToBit(int position);
 int Unk80044820(int side);
@@ -81,8 +81,8 @@ int Unk80044A78(int value);
 int Unk80044B2C(int value);
 void SaveParameterValue(void*, int parameter, int value);
 int Unk80044C10();
-int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, int unknown4, int area);
-int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unknown2, const cTPScene* scene);
+int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, int unknown4, int hitKind);
+int HitDirectionToMask(int depth, int area, int side, int unknown1, int unknown2, const cTPScene* scene);
 int UnreachableHitToMask(int canReach, int hit);
 int RunsToMask(unsigned int runs);
 int Unk80045740(unsigned int count);
@@ -151,7 +151,7 @@ int DoublePlaysToMask(int doublePlays);
 int PitchRatingToMask(int rating);
 int BaseAreaToMask(const COORD3& point);
 int EntryPositionToMask(cPlayer* player, unsigned int inningLimit, unsigned int inning);
-int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int area, const cTPScene* scene,
+int InfieldGapToMask(int depth, int catchDepth, int area, int hitType, int hitKind, const cTPScene* scene,
                      const COORD3* point1, const COORD3* point2, const COORD3* point3);
 
 #endif

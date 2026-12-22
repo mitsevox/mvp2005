@@ -256,7 +256,7 @@ bool FielderSlotRules::IsInInfield(const COORD3& point)
 // Estimates the fielder's arrival time when moving toward and facing the same point.
 float cLivePlayAI::EstimateFielderArrivalTime(cPlayer* player, const COORD3* point, int mode)
 {
-    return fn_80248488(player, point, point, mode, 9, 0, 0);
+    return player->GetFieldingTime(*point, point, mode, 9, 0, 0);
 }
 
 // Plays out a fielder's throw to a point and returns when the ball leaves their hand.

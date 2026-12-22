@@ -175,10 +175,10 @@ void cPlayerPitcher::Tire(float amount)
     gAttributeBoost.mActive = 0;
     float rated = mPlayer->GetPitcherRating(PITCHATTRIB_STAMINA);
     gAttributeBoost.mActive = 1;
+    int left = (int)(rated * mStaminaFraction + 0.5f);
     cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
     team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::WriteInt(
-        PITCHATTRIB_CURRENT_STAMINA_NL, (unsigned char)mPlayer->mByte70C,
-        (int)(rated * mStaminaFraction + 0.5f));
+        PITCHATTRIB_CURRENT_STAMINA_NL, (unsigned char)mPlayer->mByte70C, left);
 }
 
 // Saves the mound visit boost and marks it active before logging the event.
@@ -249,20 +249,15 @@ static inline int GetRoleIndex(int role)
     return index;
 }
 
-static inline int GetWarmUpPitches(int role)
-{
-    return kWarmUpPitches[GetRoleIndex(role)];
-}
-
 // Counts pitches the pitcher has thrown without facing a batter. On the mound they stop counting
 // once the pitcher is warm. In the bullpen they go on: a user's pitcher kept throwing past the
 // grace period tires, unless the pitches are free. Back in the dugout the pitcher cools off.
 void cPlayerPitcher::WarmUp(int pitches, int free)
 {
-    int needed = GetWarmUpPitches(mRole);
+    int needed = kWarmUpPitches[GetRoleIndex(mRole)];
     int slot = mPlayer->mSlot;
     float scale = 2.0f;
-    float grace = mPlayer->BlendTuningValues(0.0f, 10.0f, TUNING_BULLPEN_FATIGUE_GRACE_PERIOD);
+    float grace = mPlayer->BlendTuningValues(TUNING_BULLPEN_FATIGUE_GRACE_PERIOD, 0.0f, 10.0f);
     int extra = (int)(scale * grace);
     if (slot == 0) {
         if (mWarmUpPitches < needed) {
@@ -301,7 +296,7 @@ float cPlayerPitcher::GetWarmth()
     pitches += mInt38 * 5;
     if (pitches < 0)
         pitches = 0;
-    int needed = GetWarmUpPitches(mRole);
+    int needed = kWarmUpPitches[GetRoleIndex(mRole)];
     if (mPlayer->mIsPitching || mFlag44_2 || pitches >= needed)
         return 1.0f;
     float warmth = (float)pitches / needed;

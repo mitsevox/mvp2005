@@ -992,7 +992,7 @@ void cRunnerAIPrivate::SteerAllRunners(int phase) {
     int controller = mScene->GetControllerSlot(3);
     float advance = ReadControllerValue(controller, 0xD3);
     float retreat = ReadControllerValue(controller, 0xD4);
-    float threshold = mScene->GetCurrentBatter()->BlendTuningValues(0.1f, 1.0f, 0x33);
+    float threshold = mScene->GetCurrentBatter()->BlendTuningValues(0x33, 0.1f, 1.0f);
     bool advanceAll = advance > threshold;
     bool retreatAll = retreat > threshold;
     if (advanceAll || retreatAll) {
@@ -1005,8 +1005,8 @@ void cRunnerAIPrivate::SteerAllRunners(int phase) {
             GetNextTwoBases(current, &next, &following);
             if (advanceAll && !IsNextRunnerClose(i)) {
                 float distance =
-                    (mScene->GetCurrentBatter()->BlendTuningValues(15.0f, 45.0f, 0x43) * 12.0f) *
-                    (mScene->GetCurrentBatter()->BlendTuningValues(15.0f, 45.0f, 0x43) * 12.0f);
+                    (mScene->GetCurrentBatter()->BlendTuningValues(0x43, 15.0f, 45.0f) * 12.0f) *
+                    (mScene->GetCurrentBatter()->BlendTuningValues(0x43, 15.0f, 45.0f) * 12.0f);
                 if (DistanceSquaredToBase(runner, next) > distance)
                     mBaseCache.SetBase(runner, next);
                 else
@@ -1435,7 +1435,7 @@ void cRunnerAIPrivate::RollStealDelays() {
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
     mManager->mPitcherAI->GetWindupTime(&windup);
     float slow = windup - usualWindup;
-    float share = mScene->BlendTuningValues(0.0f, 1.0f, 0x32);
+    float share = mScene->BlendTuningValues(0x32, 0.0f, 1.0f);
     slow *= share;
 #line 1546
     float roll = mScene->RandomFloat(range, __FILE__, __LINE__);
@@ -2602,7 +2602,7 @@ inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* comm
     float risk = GetRiskAllowance(runner, next, 1);
     if (next > 0)
         throwNext += risk;
-    float jump = runner->BlendTuningValues(1.0f, -0.5f, 0x42) + 0.105f;
+    float jump = runner->BlendTuningValues(0x42, 1.0f, -0.5f) + 0.105f;
     float spare = MinOf(throwBack, ball->GetFirstSelectedEventTime(0)) - jump;
     float fromHome = GroundLengthSquared(spot);
     if (fromBase < 1166400.0f || fromHome < 3686400.0f) {
@@ -2827,7 +2827,7 @@ inline int cRunnerAIPrivate::ReadFlyBall(cPlayer* runner, cRunnerCommand*, float
                 float caught = 1.06f;
                 float ratio = 0.0f;
                 landingTime = mScene->mFrameCount * (1.0f / 60.0f) + time;
-                late = (fielderTime - time) * runner->BlendTuningValues(1.0f, 2.0f, 0x45);
+                late = (fielderTime - time) * runner->BlendTuningValues(0x45, 1.0f, 2.0f);
                 float decision = 0.0f;
                 {
                     float distance = Sqrt(FlatLengthSquared(Subtract(landing, fielder->mPosition)));

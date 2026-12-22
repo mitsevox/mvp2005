@@ -530,7 +530,6 @@ public:
     // Selects the warp-end notification during playback.
     virtual int GetMarkerKind() { return 31; }
 
-private:
     enum { TYPE_ID = 0xA0756559 };
 };
 
@@ -722,6 +721,25 @@ private:
     enum { TYPE_ID = 0xD76C1AC5, MARKER_KIND = 5 };
 };
 
+class cUmpire;
+
+// What an audio trigger is for. The names are EA's, from the list that the tuning record offers; the
+// prefix is ours.
+enum AudioTriggerType {
+    AUDIO_TRIGGER_UMPIRE_SAFE,
+    AUDIO_TRIGGER_UMPIRE_SAFE_CLOSE,
+    AUDIO_TRIGGER_UMPIRE_OUT,
+    AUDIO_TRIGGER_UMPIRE_OUT_CLOSE,
+    AUDIO_TRIGGER_UMPIRE_STRIKE_LOOKING,
+    AUDIO_TRIGGER_UMPIRE_3RD_STRIKE_LOOKING,
+    AUDIO_TRIGGER_UMPIRE_BALL,
+    AUDIO_TRIGGER_UMPIRE_STRIKE,
+    AUDIO_TRIGGER_UMPIRE_FOUL,
+    AUDIO_TRIGGER_UMPIRE_WALK,
+    AUDIO_TRIGGER_FIELDER_CALL_BALL,
+    AUDIO_TRIGGER_RELAY_CALL_BALL
+};
+
 // Tuning record for a playback audio notification. In progress.
 class cAudioTrigger : public cAnimationMarker {
 public:
@@ -740,8 +758,10 @@ public:
 
 private:
     enum { TYPE_ID = 0x9F4A38CE, MARKER_KIND = 34 };
-    int mTriggerType;
-    char mPad08[4]; // Unknown trailing word included in the original allocation.
+
+public:
+    int mTriggerType; // 0x04 an AudioTriggerType
+    cUmpire* mUmpire; // 0x08 the umpire whose animation has the trigger
 };
 
 // Starts the paired move identified by its animation state.

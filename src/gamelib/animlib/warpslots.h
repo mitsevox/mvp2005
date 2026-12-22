@@ -26,13 +26,16 @@ public:
     virtual void ResetPose();
     virtual void PoseSlot9();
     virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat);
-    // Moves the eyes and the hat or helmet to where the player's own face has them.
-    virtual void PlaceFace(int hatOnly);
+    // Moves the eyes and the hat or helmet to where the player's own face has them, before a
+    // model of this detail level is drawn. Only level 0, the closest, has eyes.
+    virtual void PlaceFace(int level);
     virtual float* GetPose() { return mPose; }
     virtual void SetPose(float* pose) { mPose = pose; }
     virtual float* GetShownPose() { return mShownPose; }
     virtual void SetShownPose(float* pose) { mShownPose = pose; }
     virtual void* PoseSlot15() { return mUnk294; }
+
+    EAGLAnim::Skeleton* GetSkeleton() const { return mSkeleton; }
 
     void ClearSlotMarks(int flags);
     int MarkSlotByKey(int flags, unsigned int key, float);

@@ -3,6 +3,7 @@
 #define ACTORRENDERCLIENT_H
 
 #include "common/animation/animactor.h"
+#include "common/assetmanager/resource_model_banks.h"
 
 namespace EAGL { class Model; }
 class cPoseNode;
@@ -15,9 +16,31 @@ public:
                        cPoseNode* pose);
     virtual ~cActorRenderClient();
     void SetModel(EAGL::Model* model);
+    // Takes a copy of the model to draw.
+    void SetModel(const RenderModelSnapshot& model);
+    // Draws nothing.
+    void ClearModel()
+    {
+        mShown.mModel = 0;
+        mShown.GetGroupSlots()->Reset();
+    }
+    EAGL::Model* GetModel();
+    // The colour of the ballpark's light where the part is, which its model is drawn with.
+    COORD4 GetLight();
+    void SetDiffuse(EAGL::Model* model, const COORD4& colour);
 
 private:
-    char mPad0C[0x18C]; // The model's bindings start at 0x24; the rest is not read yet.
+    char mPad0C[0x10]; // 0x0C not read yet
+    cPoseNode* mPose;  // 0x1C
+    int mUnk20;        // 0x20 not read yet
+
+public:
+    RenderModelSnapshot mShown; // 0x24 the model that is drawn
+
+private:
+    cAnimActor* mActor; // 0x18C
+    void* mOwner;       // 0x190
+    int mUnk194;        // 0x194 not read yet
 };
 
 // Draws the ball, which has no pose (vtable 0x80665BB8).

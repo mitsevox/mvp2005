@@ -693,9 +693,9 @@ void cRunnerAI::PlayPickoff(cPlayer* runner, int safe, int leaning) {
             mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
             return;
         }
-        delay = runner->BlendTuningValues(-0.08f, 0.92f, 0x46);
+        delay = runner->BlendTuningValues(0x46, -0.08f, 0.92f);
     } else {
-        delay = runner->BlendTuningValues(0.25f, -0.75f, 0x47);
+        delay = runner->BlendTuningValues(0x47, 0.25f, -0.75f);
     }
     delay += throwTime - runnerTime;
     cGameSettings* settings = GetScene()->mBackend->mSettings;

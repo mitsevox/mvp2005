@@ -16,8 +16,6 @@
 
 extern "C" {
 void fn_8018C4D0(cBallActor* ball, const COORD3* position, int, float, float time, float);
-int fn_8024B99C(cPlayer* player, const COORD3* from, const COORD3* to, COORD3* wall, COORD3* normal,
-                int* hit);
 void MATRIX4_multyrot(const MATRIX4* matrix, float turns, MATRIX4* result);
 }
 
@@ -593,7 +591,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
                             COORD3 wall;
                             COORD3 normal;
                             int hit = 0;
-                            if (fn_8024B99C(player, &position, &glove, &wall, &normal, &hit) &&
+                            if (player->SlideAlongWalls(position, glove, &wall, &normal, &hit) &&
                                 hit) {
                                 SubtractFrom(wall, glove);
                                 float wallDistance = wall.x * wall.x + wall.z * wall.z;

@@ -480,6 +480,7 @@ public:
     void Reset();
     void SetFielderAI(cFielderAIPrivate* ai);
     void SelectTaskFielder(int slot);
+    LivePlaySituation* GetSituation() { return &mSituation; }
     int GetTaskCount(int slot) const { return mTasks.mRecords[slot].mList.mCount; }
     FielderTaskRecord* GetTasks(int slot) { return mTasks.Get(slot); }
     // Ends every fielder's tasks.

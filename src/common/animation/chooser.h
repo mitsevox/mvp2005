@@ -247,6 +247,8 @@ public:
         Slot mNextSlot;                         // 0x34
     };
 
+    // Whether any animation is playing, so that there is a pose to show.
+    bool IsPlaying() const { return mSavedPlaybacks.mCount != 0; }
     // How the current animation is being played.
     cChoice GetPlayback() { return mSlots[mSlot].mChoice; }
 
@@ -335,7 +337,7 @@ public:
     int mTransitionDue;         // 0x850 whether the next frame starts the transition
     int mActive;                // 0x854 whether a state is being played
     int mPosing;                // 0x858 see SetPosing
-    int mUnk85C;                // 0x85C unknown use: set when an update may not blend
+    int mUnk85C;                // 0x85C cleared before each update; 0 while there is no pose to ask
     signed char mPlaybackIndex; // 0x860 the current animation's place in mPlaybacks, -1 for none
     signed char mSlot;          // 0x861 the slot of the current animation
     signed char mUnk862;        // 0x862 zero for the player's own body, others unknown

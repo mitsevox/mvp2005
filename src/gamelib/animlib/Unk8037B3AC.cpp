@@ -1737,7 +1737,7 @@ void cAnimationNode::HandleEvent(int event, void* payload, int value)
         }
     }
     if (mTransitionDue)
-        mContext->Unk8024DB58(event, payload, value);
+        mContext->OnAnimationEvent(event, (const float*)payload, value);
 }
 
 // The animations count by their share of the player's movement.
@@ -2817,10 +2817,10 @@ void cWarpObject::Finish(int flags)
 }
 
 // The eyes come from the first two of the player's points, the hat from the other two.
-void cWarpObject::PlaceFace(int hatOnly)
+void cWarpObject::PlaceFace(int level)
 {
     cChooseContext* context = mContext;
-    if (!hatOnly) {
+    if (level == 0) {
         COORD3 left;
         COORD3 right;
         context->GetChoicePoint0(&left);

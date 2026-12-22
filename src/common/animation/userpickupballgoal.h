@@ -18,6 +18,7 @@ public:
     cUserPickupBallGoal* SetHeading(const COORD3& direction);
     cUserPickupBallGoal* SetRunSpeedScale(float scale);
     void SetUnk60(int value);
+    int GetUnk60() const { return mUnk60; }
     cUserPickupBallGoal* SetFlag23(int enabled);
     int GetPickupGroup(const cAnimationNode* node);
     bool IsUnkCCZero();

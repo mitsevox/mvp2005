@@ -865,7 +865,7 @@ void cOnDemandManager::LoadFace(cFEShape* shape, cPlayer* player)
         switch (player->Get(PLAYERATTRIB_PHOTO)) {
         case 2: {
             AssetTextureKey key;
-            player->Unk8023E674(&key, -1);
+            player->FillTextureKey(&key, -1);
             LoadGeneratedFace(shape, key.mSeries - 901, key.mFirstVariant, key.mSecondVariant,
                               key.mThirdVariant);
             break;
@@ -907,7 +907,7 @@ void cOnDemandManager::LoadPersonFace(cFEShape* shape, int table, cPlayer* playe
 {
     if (cFEManager::Get()->GetInGame() == 1) {
         AssetTextureKey key;
-        player->Unk8023E674(&key, -1);
+        player->FillTextureKey(&key, -1);
         LoadGeneratedFace(shape, key.mSeries - 901, key.mFirstVariant, key.mSecondVariant,
                           key.mThirdVariant);
     } else {
