@@ -741,7 +741,7 @@ void cPlayer::Init()
     mThrowHand = 0;
     mBatHand = 0;
     mPitcherHand = 0;
-    mLeftHanded = 0;
+    mLeftHanded = false;
     mPosedTime = 0.0f;
     mLookedTime = 0.0f;
     mDustOn = 0;
@@ -1209,7 +1209,7 @@ int cPlayer::GetGenericFaceSkinTone(int index)
 // Whether the player is left-handed in a scene with no game to play, for the hands they bat and
 // throw with; false in a game. The batter bats with theirs, left-handed if they can do both, and
 // everybody else throws. Catchers throw right-handed.
-int cPlayer::IsLeftHanded(int batHand, int throwHand)
+bool cPlayer::IsLeftHanded(int batHand, int throwHand)
 {
     int hand = 0;
     if (!mScene || mScene->mMode == 1) {
@@ -1236,7 +1236,7 @@ int cPlayer::SceneSlot5(int track)
 // team in the field throws, and one warming up in the bullpen always throws.
 void cPlayer::RefreshHandedness()
 {
-    int leftHanded = 0;
+    bool leftHanded = false;
     cTPScene* scene = mScene;
     RefreshHands();
     if (scene) {

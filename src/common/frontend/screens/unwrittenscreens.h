@@ -4,7 +4,6 @@
 #ifndef UNWRITTENSCREENS_H
 #define UNWRITTENSCREENS_H
 
-#include "common/frontend/feoneteamscreen.h"
 #include "common/frontend/fescreen.h"
 #include "common/frontend/screens/fesavebase.h"
 #include "common/frontend/screens/fesimprogress.h"
@@ -17,16 +16,6 @@ public:
 
 private:
     char mPad370[0xE08]; // Not read yet.
-};
-
-// MINIPLAYSEL.
-class cFEMiniPlaySel : public cFEOneTeamScreen {
-public:
-    cFEMiniPlaySel(const char* name, bool visible, bool enabled, int x, int y, int width,
-                   int height, int layer);
-
-private:
-    char mPad1CC[0xB2C]; // Not read yet.
 };
 
 // PITCHEREFFECT.

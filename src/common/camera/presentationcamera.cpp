@@ -857,11 +857,11 @@ void cPresentationCamera::ResolveBattingView(int* view) {
     }
 }
 
-COORD3 cPresentationCamera::GetPitchTarget() {
+COORD3 cPresentationCamera::GetPitcherMeterPoint() {
     int view = mScene->mBackend->mSettings->mUnk124;
-    COORD3 target = kMoundPosition;
+    COORD3 point = kMoundPosition;
     cStadium* stadium = mScene->mStadium;
-    target.y = stadium->GetHeight(target);
+    point.y = stadium->GetHeight(point);
     float rightUp;
     float rightAside;
     float leftUp;
@@ -879,18 +879,18 @@ COORD3 cPresentationCamera::GetPitchTarget() {
             leftAside = 1.5f;
         }
         if (mScene->GetCurrentBatter()->Unk80256AF8()) {
-            target.x -= leftAside;
-            target.y += leftUp;
-            target.z += leftAside;
+            point.x -= leftAside;
+            point.y += leftUp;
+            point.z += leftAside;
         } else {
-            target.x += rightAside;
-            target.y += rightUp;
-            target.z -= rightAside;
+            point.x += rightAside;
+            point.y += rightUp;
+            point.z -= rightAside;
         }
     } else {
-        target.y += 65.0f;
+        point.y += 65.0f;
     }
-    return target;
+    return point;
 }
 
 // The free camera is a pole whose length and turn the player changes.

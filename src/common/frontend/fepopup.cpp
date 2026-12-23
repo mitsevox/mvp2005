@@ -314,6 +314,36 @@ void cFEPopup::SetWait(cFEMenuScreen* owner, cFEPopupWaitCallback onFrame,
     Center();
 }
 
+// Sets the box up again as it was when Save kept it. Open shows it. Whether a box was kept at all is
+// not tested.
+void cFEPopup::Restore(int age) {
+    Reset();
+    SetEnabled(false);
+    SetVisible(false);
+    Saved* saved = new ((cMemHeap*)0x100) Saved;
+    TakeSaved(saved, age);
+    mCallback = saved->mCallback;
+    SetMayLeave(saved->mMayLeave);
+    mOnDone = saved->mOnDone;
+    mOnFrame = saved->mOnFrame;
+    SetOwner(saved->mOwner);
+    SetKind(saved->mKind, saved->mSeconds);
+    cFEGridGroup* grid = Get("GRID", true)->AsGridGroup();
+    grid->SetRowCount(saved->mChoiceCount, false);
+    grid->Init();
+    mAlignment = saved->mAlignment;
+    mChoiceCount = saved->mChoiceCount;
+    SetTexts(saved->mText, saved->mChoiceCount, saved->mChoiceTexts[0], saved->mChoiceTexts[1],
+             saved->mChoiceTexts[2], saved->mChoiceTexts[3], 0);
+    ShowTexts();
+    if (Find("ART", true))
+        Arrange(1, 25, 4, 12, 12, 12, saved->mWidth);
+    else
+        Arrange(0, 25, 12, 12, 12, 0, saved->mWidth);
+    Center();
+    delete saved;
+}
+
 // Fills the text and the lines. A blank keeps the text's place when there is none.
 void cFEPopup::ShowTexts() {
     cFEText* text = Get("MAINTEXT", true)->AsText();
@@ -326,6 +356,40 @@ void cFEPopup::ShowTexts() {
     Get("OPTION1", true)->AsTextButton()->SetText(mChoiceTexts[1]);
     Get("OPTION2", true)->AsTextButton()->SetText(mChoiceTexts[2]);
     Get("OPTION3", true)->AsTextButton()->SetText(mChoiceTexts[3]);
+}
+
+// Puts the backgrounds of both looks in the middle, a border of 12 smaller than the box, and a
+// shade over three tenths of the box at either end.
+void cFEPopup::PlaceBackground(int width, int height) {
+    cFEShape* left = Get("GRADLEFT", true)->AsShape();
+    cFEShape* right = Get("GRADRIGHT", true)->AsShape();
+    cFEElement* normal = Get("NORMAL", true);
+    cFEElement* reward = Get("REWARD", true);
+    const float share = 0.3f;
+    int value = width - 24;
+    normal->SetWidth(value);
+    reward->SetWidth(value);
+    int halfWidth = normal->mWidth / 2;
+    value = mAreaX + (mAreaWidth / 2 - halfWidth);
+    normal->SetX(value);
+    reward->SetX(value);
+    value = height - 24;
+    normal->SetHeight(value);
+    reward->SetHeight(value);
+    value = mAreaHeight / 2 - normal->mHeight / 2;
+    normal->SetY(value);
+    reward->SetY(value);
+    value = width * share;
+    left->SetWidth(value);
+    right->SetWidth(value);
+    left->SetX(normal->mX);
+    right->SetX(normal->mX + normal->mWidth - right->mWidth);
+    int shadeHeight = normal->mHeight;
+    left->SetHeight(shadeHeight);
+    right->SetHeight(shadeHeight);
+    int shadeY = normal->mY;
+    left->SetY(shadeY);
+    right->SetY(shadeY);
 }
 
 // Shows the box with its first line selected.
@@ -450,6 +514,75 @@ bool cFEPopup::Save() {
     ++mSavedCount;
     SkipSound();
     return true;
+}
+
+// Takes one of the kept boxes out, and moves those that were kept after it one place down. Their
+// kinds and seconds stay behind, though, and their texts are copied into the memory of the box
+// before, which is only as long as that one's text was.
+bool cFEPopup::TakeSaved(Saved* saved, int age) {
+    if (mSavedCount > 0) {
+        --mSavedCount;
+        int index = 0;
+        switch (age) {
+        case 0:
+            index = mSavedCount;
+            break;
+        case 1:
+            index = mSavedCount - 1;
+            break;
+        case 2:
+            index = mSavedCount - 2;
+            break;
+        case 3:
+            index = mSavedCount - 3;
+            break;
+        }
+        saved->mText =
+            new ((cMemHeap*)0x100) unsigned short[USTR_strlen(mSaved[index].mText) + 1];
+        USTR_strcpy(saved->mText, mSaved[index].mText);
+        saved->mChoiceCount = mSaved[index].mChoiceCount;
+        saved->mOwner = mSaved[index].mOwner;
+        saved->mCallback = mSaved[index].mCallback;
+        saved->mMayLeave = mSaved[index].mMayLeave;
+        saved->mOnDone = mSaved[index].mOnDone;
+        saved->mOnFrame = mSaved[index].mOnFrame;
+        saved->mWidth = mSaved[index].mWidth;
+        saved->mAlignment = mSaved[index].mAlignment;
+        saved->mKind = mSaved[index].mKind;
+        saved->mSeconds = mSaved[index].mSeconds;
+        if (mSaved[index].mChoiceCount > 0) {
+            USTR_strcpy(saved->mChoiceTexts[0], mSaved[index].mChoiceTexts[0]);
+            if (mSaved[index].mChoiceCount > 1) {
+                USTR_strcpy(saved->mChoiceTexts[1], mSaved[index].mChoiceTexts[1]);
+                if (mSaved[index].mChoiceCount > 2) {
+                    USTR_strcpy(saved->mChoiceTexts[2], mSaved[index].mChoiceTexts[2]);
+                    if (mSaved[index].mChoiceCount > 3)
+                        USTR_strcpy(saved->mChoiceTexts[3], mSaved[index].mChoiceTexts[3]);
+                }
+            }
+        }
+        if (index != mSavedCount) {
+            for (int i = index; i < mSavedCount; ++i) {
+                USTR_strcpy(mSaved[i].mText, mSaved[i + 1].mText);
+                mSaved[i].mChoiceCount = mSaved[i + 1].mChoiceCount;
+                USTR_strcpy(mSaved[i].mChoiceTexts[0], mSaved[i + 1].mChoiceTexts[0]);
+                USTR_strcpy(mSaved[i].mChoiceTexts[1], mSaved[i + 1].mChoiceTexts[1]);
+                USTR_strcpy(mSaved[i].mChoiceTexts[2], mSaved[i + 1].mChoiceTexts[2]);
+                USTR_strcpy(mSaved[i].mChoiceTexts[3], mSaved[i + 1].mChoiceTexts[3]);
+                mSaved[i].mOwner = mSaved[i + 1].mOwner;
+                mSaved[i].mCallback = mSaved[i + 1].mCallback;
+                mSaved[i].mMayLeave = mSaved[i + 1].mMayLeave;
+                mSaved[i].mOnDone = mSaved[i + 1].mOnDone;
+                mSaved[i].mOnFrame = mSaved[i + 1].mOnFrame;
+                mSaved[i].mWidth = mSaved[i + 1].mWidth;
+                mSaved[i].mAlignment = mSaved[i + 1].mAlignment;
+            }
+        }
+        SkipSound();
+        return true;
+    }
+    SkipSound();
+    return false;
 }
 
 // Lets go of their texts.
