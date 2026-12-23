@@ -121,8 +121,8 @@ constants out of each file's range; the unit needs no extra flag (evidence.tsv, 
 
 **EAGL (2026-12-21, EA's graphics library `libeaglSNz.a`, `src/eagl/`):** the whole library is
 ProDG 3.9.3 at `-O3 -G0` (`cflags_eagl`), without `-ffloat-store`. Its animation library, EAGLAnim
-(`eagl/Unk803BD944.cpp`), is `-O2 -G0` (`cflags_eaglanim`). Earlier notes had three files at `-O2`;
-the order of the functions in each object settled it.
+(`eagl/Unk803BD944.cpp` and `eagl/Unk803BA9DC.cpp`), is `-O2 -G0` (`cflags_eaglanim`). Earlier notes
+had three files at `-O2`; the order of the functions in each object settled it.
 
 At `-O3` GCC 2.95 inlines small functions that nobody declared `inline`. It keeps every such
 candidate back and writes it out at the end of the object, after the static initializer, in the
@@ -360,21 +360,25 @@ allocator.cpp, is exact with the same flags. EA SND, linked right after it, uses
 (`cflags_snd` in configure.py, with `-fno-strength-reduce`).
 
 **rcmp (2026-12-01, EA's movie and audio player: `librcmpz.a`, `librcmpavz.a`, `librcmpvdz.a`,
-`librcmpdecoderz.a`, one tree, the maps' `src/lib/gc/rcmp/lib/`):** `-O2` with small data on,
-without `-ffloat-store` or `-fno-strength-reduce` (`cflags_rcmp`), measured on rcmpdecoder and
-rcmpav. rcmp (rcmpbase.cpp) rules out `-O3` itself; its other flags and all of rcmpvd's are
-assumed to be the same (the `compiler` row for `rcmp` has the details):
+`librcmpdecoderz.a`, one tree, the maps' `src/lib/gc/rcmp/lib/`):** `-O2 -mps-float -fno-weak` with small data on,
+without `-ffloat-store` or `-fno-strength-reduce` (`cflags_rcmp`). Every function of the library is
+exact with this one set (2026-12-23). `-mps-float` shows only in the two files that save
+floating-point registers: without it hwvideodisplaylist.cpp's `iDraw` is 92.1% and
+bigyuvswizzler.cpp's `tBigYUVSwizzler_DrawSetup` 96.0%. `-fno-weak` shows in where things stand:
+CODEC's virtual table is in two files (0x806061F0, 0x806063D8), and the inlines of a class are in
+the file's own `.text`, between its static initializer and the wrapper (0x8038F52C to 0x8038F6B0).
+The rest was measured first on five functions (the `compiler` row for `rcmp` has the details):
 
 | Function | `-O2` | `-O2 -G0` | `-Os` | `-O3` | `-O2 -fno-strength-reduce` | `-O2 -ffloat-store` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fn_80390504` (maddec.cpp, bit skip) | 22/22 | 10/22 | 12/22 | 22/22 | 22/22 | 22/22 |
-| `fn_8039055C` (maddec.cpp, calls it) | 17/17 | 9/17 | 17/17 | 8/17 | 17/17 | 17/17 |
-| `fn_80390214` (rcmp_mad_codec_chunk_types.cpp) | 13/13 | 13/13 | 9/13 | 13/13 | 4/13 | 13/13 |
-| `fn_8038DDE8` (avplayer.cpp, get frame) | 33/33 | 33/33 | 33/33 | 33/33 | 33/33 | 10/33 |
-| `fn_8038EB78` (rcmpbase.cpp, static init) | 21/21 | 21/21 | 21/21 | 10/21 | 21/21 | 21/21 |
+| `discardbits` (maddec.cpp, 0x80390504) | 22/22 | 10/22 | 12/22 | 22/22 | 22/22 | 22/22 |
+| `getdelta` (maddec.cpp, calls it) | 17/17 | 9/17 | 17/17 | 8/17 | 17/17 | 17/17 |
+| `MAD_CODEC_is_chunk_for_codec` (rcmp_mad_codec_chunk_types.cpp) | 13/13 | 13/13 | 9/13 | 13/13 | 4/13 | 13/13 |
+| `AV_PLAYER::GetFrame` (avplayer.cpp) | 33/33 | 33/33 | 33/33 | 33/33 | 33/33 | 10/33 |
+| the static initializer of rcmpbase.cpp (0x8038EB78) | 21/21 | 21/21 | 21/21 | 10/21 | 21/21 | 21/21 |
 
 `-O3` inlines the bit skip into its same-file caller (`bl` at 0x80390584), and the constructor of
-rcmpbase.cpp's static object, `fn_8038E7B8`, into the file's static init (`bl` at 0x8038EBA4).
+rcmpbase.cpp's static object, `RCMP_SYSTEM::RCMP_SYSTEM`, into the file's static init (`bl` at 0x8038EBA4).
 
 **EA SND (2026-12-01):** the flags come from the nfsmw import, whose 16 files compile byte-exact
 with `cflags_snd`. The map-split stream, mixer, and system units reconstructed so far use the

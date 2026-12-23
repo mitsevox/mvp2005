@@ -1236,7 +1236,7 @@ unit	snd/Unk803B445C.c	0x803B445C
 unit	snd/Unk803B4624.c	0x803B4624
 unit	snd/Unk803B5854.c	0x803B5854
 unit	snd/Unk803B5A00.c	0x803B5A00
-unit	csis/Unk803BA9DC.cpp	0x803BA9DC
+unit	eagl/Unk803BA9DC.cpp	0x803BA9DC
 unit	eagl/Unk803BD944.cpp	0x803BD944
 unit	eagl/Unk803D7868.cpp	0x803D7868
 unit	eagl/Unk803EA338.s	0x803EA338
