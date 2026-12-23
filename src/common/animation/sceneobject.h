@@ -140,8 +140,8 @@ public:
                        int toQuat);
 
     int mMatrixValid;        // 0x00 0 when the placement changed since the matrix was built
-    char mPad04[0x1C];       // 0x04 unknown: not read by matched code
-    EAGL::Transform mTransform; // 0x20 cached transform matrix
+    // 0x20 cached transform matrix, on a cache line of its own
+    EAGL::Transform mTransform __attribute__((aligned(32)));
     COORD3 mPosition;        // 0x60
     int mUseQuat;            // 0x6C nonzero: mQuat holds the rotation, else mAngles
     COORD3 mAngles;          // 0x70

@@ -441,6 +441,11 @@ inline float Sign(float value) {
     return value < 0.0f ? -1.0f : 1.0f;
 }
 
+// Takes whole turns off an angle in radians, so that it is between -pi and pi.
+inline float WrapAngle(float angle) {
+    return angle - (float)floor(angle * 0.15915494f + 0.5f) * 6.2831855f;
+}
+
 // The value, held between 0 and 1.
 inline float ClampToUnit(float value) {
     return value > 1.0f ? 1.0f : value < 0.0f ? 0.0f : value;

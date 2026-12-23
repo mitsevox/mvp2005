@@ -41,6 +41,10 @@ public:
     void SetActive(int active);
     // The camera it is seen from; 0 is the free one.
     int GetCamera() const { return mCamera; }
+    // The free camera's place, or who it stands by.
+    const COORD3& GetPosition() const { return mPosition; }
+    cPlayer* GetHighlightPlayer() const { return mHighlightPlayer; }
+    cAnimActor* GetHighlightActor() const { return mHighlightActor; }
     // A replay is being shown.
     int IsActive() const { return mActive; }
     // It shows the last pitch only.
@@ -65,8 +69,8 @@ private:
 
     cTPScene* mScene;      // 0x00 owns this replay state
     COORD3 mPosition;      // 0x04 replay position
-    int mUnk10;            // 0x10 written by the camera update
-    int mUnk14;            // 0x14 read by the camera update
+    cPlayer* mHighlightPlayer; // 0x10 the player that the free camera stands by, or 0
+    cAnimActor* mHighlightActor; // 0x14 the player or the ball it stands by, or 0
     int mQuick;            // 0x18 shows the last pitch only, with cameras of its own
     int mAutoPlay;         // 0x1C runs slowly by itself until someone moves it
     int mActive;           // 0x20 replay activation state

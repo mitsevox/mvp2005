@@ -660,9 +660,9 @@ unsigned int cUserPickupBallGoal::GetWallClimb(cPlayer* player, int octant, bool
             hasWall = TurnToWall(player, point);
         }
         if (!hasWall && (octant == 0 || octant == 7 || octant == 1)) {
-            if (strcmp(GetMovementRequestScene(this)->GetLayerCamera(1)->mShotName,
+            if (strcmp(GetMovementRequestScene(this)->GetLayerCamera(1)->GetFieldingCamera(),
                        "BehindHomeFirst ") == 0 ||
-                strcmp(GetMovementRequestScene(this)->GetLayerCamera(1)->mShotName,
+                strcmp(GetMovementRequestScene(this)->GetLayerCamera(1)->GetFieldingCamera(),
                        "BehindHomeThird ") == 0) {
                 point = GetBasePosition(BASE_HOME);
                 point.x -= far;

@@ -11,12 +11,6 @@
 #include "common/render/screeneffects.h"
 
 extern const char* lbl_8061BE14;
-extern "C" void fn_802D5618(cPresentationCamera*);
-extern "C" void fn_802D57E4(cPresentationCamera*, int, unsigned int, unsigned int, unsigned int);
-extern "C" void fn_802D59C0(cPresentationCamera*, int, unsigned int);
-extern "C" void fn_802D5A64(cPresentationCamera*, int, unsigned int, unsigned int,
-                           const cCameraHandheldSettings*, float, float, float,
-                           float, float, float, int);
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
@@ -86,12 +80,12 @@ void cBlendCameras::Register()
     EndGroup("SplineBlend");
 }
 
-// Captures the current camera state and applies the blend's handheld settings.
+// Takes the events of the script and applies the blend's handheld settings.
 void cBlendCameras::Begin(cScriptCommandContext* context, int, float, float, float)
 {
     cPresentationCamera* camera = context->mPresentationView->mCamera;
-    fn_802D5618(camera);
-    fn_802D5A64(camera, 0, 0, 0, &mHandheld, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1);
+    camera->TakeScriptArguments();
+    camera->SetScriptMovement(0, 0, 0, &mHandheld, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1);
 }
 
 // Moves the camera along the transition, and ends early when a replay runs out of recording.
@@ -123,8 +117,8 @@ int cBlendCameras::Update(cScriptCommandContext* context, int, float start, floa
         startCamera = HashString(camera->GetStateCameraName(mStartState), 0);
     if (mUseGameplayCamera2)
         endCamera = HashString(camera->GetStateCameraName(mEndState), 0);
-    fn_802D5A64(camera, 1, startCamera, endCamera, &mHandheld, blend, mPosDamp, mPitchDamp,
-                mHeadDamp, mRollDamp, mFOVDamp, mSnapOnStart);
+    camera->SetScriptMovement(1, startCamera, endCamera, &mHandheld, blend, mPosDamp, mPitchDamp,
+                              mHeadDamp, mRollDamp, mFOVDamp, mSnapOnStart);
     return time >= start + duration;
 }
 
@@ -355,12 +349,12 @@ void cSetCamera::Slot8()
 {
 }
 
-// Captures the current camera state before selecting the named camera.
+// Takes the events of the script before selecting the named camera.
 void cSetCamera::Begin(cScriptCommandContext* context, int, float, float, float)
 {
     cPresentationCamera* camera = context->mPresentationView->mCamera;
-    fn_802D5618(camera);
-    fn_802D59C0(camera, 1, mCamName);
+    camera->TakeScriptArguments();
+    camera->SetScriptCamera(1, mCamName);
 }
 
 // The depth-of-field record is selected by name when this command is configured.
@@ -517,7 +511,7 @@ cTunables* cScriptPIP::Create()
 void cScriptPIP::Begin(cScriptCommandContext* context, int, float, float, float)
 {
     cPresentationCamera* camera = context->mScene->GetLayerCamera(cSceneBase::kMainLayer);
-    fn_802D57E4(camera, mVisible, mMainViewport, mPIPViewport, mPIPScriptName);
+    camera->SetPictureInPicture(mVisible, mMainViewport, mPIPViewport, mPIPScriptName);
 }
 
 // The dispatcher waits until the end of this command's interval.

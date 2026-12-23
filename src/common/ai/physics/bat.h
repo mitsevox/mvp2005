@@ -29,10 +29,8 @@ public:
         }
 
         float mTime;                // 0x00 in seconds
-        char mPad04[0x1C];          // 0x04 not read by matched code
-        EAGL::Transform mTransform; // 0x20
+        EAGL::Transform mTransform __attribute__((aligned(32))); // 0x20
         int mValid;                 // 0x60 the sample has been filled in
-        char mPad64[0x1C];          // 0x64 not read by matched code
     };
 
     // How the bat moved from one sample to the next.
@@ -201,13 +199,12 @@ public:
     int mBatColour;             // 0x380 which of the eight loaded bats it looks like
     int mPoseState;             // 0x384 an eBatPoseState
     int mHasHitGround;          // 0x388 it came down since it left the hand
-    char mPad38C[0x14];         // 0x38C not read by matched code
-    EAGL::Transform mDrawnTransform; // 0x3A0 the hand that holds it in the layer being drawn
+    // 0x3A0 the hand that holds it in the layer being drawn
+    EAGL::Transform mDrawnTransform __attribute__((aligned(32)));
     cTPScene* mScene;           // 0x3E0
     COORD3 mVelocity;           // 0x3E4 of a loose bat, in inches a second
     COORD3 mSpin;               // 0x3F0 rotation axis with angular speed as its length
     cBatPoseHistory mHistory;   // 0x3FC
-    char mPad410[0x10];         // 0x410 not read by matched code
 };
 
 // Where a point of the bat that flies on its own goes through the ground.
