@@ -240,8 +240,8 @@ public:
     int mPlayersTire;               // 0x1F0 how fresh the players are counts
     int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
     float mUnk1F8;                  // 0x1F8
-    char mUnk1FC;                   // 0x1FC
-    int mUnk200;                    // 0x200
+    unsigned char mFanInterest;     // 0x1FC how much the fans cared about the user's last game
+    int mHasUserWon;                // 0x200 whether the user won it
     unsigned short mModeName[MAX_MODE_NAME + 1]; // 0x204
     int mGameMode;                  // 0x22C an eGameMode
     int mUnk230;                    // 0x230 a choice of the options menus

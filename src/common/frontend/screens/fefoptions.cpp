@@ -2,6 +2,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/rosters.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -14,9 +15,6 @@
 #include "common/frontend/feutil.h"
 
 #include <string.h>
-
-// Has the computer set the rosters of an organization.
-extern "C" void fn_8055EAFC(unsigned int organization);
 
 // Starts with nothing looked up or chosen.
 cFEFOptions::cFEFOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -143,7 +141,7 @@ void cFEFOptions::AskAutoRosters() {
 void cFEFOptions::OnAutoRostersAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 1) {
         lbl_8061930C->SetPayloadHighFlag(lbl_8061930C->GetLabelRowWord(0), 0);
-        fn_8055EAFC(lbl_8061930C->GetLabelRowWord(0));
+        FixRosters(lbl_8061930C->GetLabelRowWord(0));
     }
 }
 

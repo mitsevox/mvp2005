@@ -146,7 +146,7 @@ int cFEBEASTMomentumLogic::GetGameImpact(int game, int level, int isPlayoffs, in
             float games = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, 1);
             float played = games / numGames;
             int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
-            int race = fn_8057493C(standings, division, team);
+            int race = standings->GetStatus(division, team);
             if (race == RACE_FACING_ELIMINATION)
                 return FacingElimination;
             else if (race == RACE_ELIMINATED)
@@ -165,7 +165,7 @@ int cFEBEASTMomentumLogic::GetGameImpact(int game, int level, int isPlayoffs, in
                 impact += DivisionGameImpact;
 
             int points = 0;
-            float behind = fn_80574A04(standings, division, team);
+            float behind = standings->GetGamesBehind(division, team);
             if (behind >= 0.0f && behind < 4.0f)
                 points = ZeroToThreeGB;
             else if (behind >= 4.0f && behind < 8.0f)
@@ -183,7 +183,7 @@ int cFEBEASTMomentumLogic::GetGameImpact(int game, int level, int isPlayoffs, in
             int opponentDivision = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, opponent);
             if (lbl_8061930C->GetTeamLevel(team) == lbl_8061930C->GetTeamLevel(opponent)) {
                 if (opponentDivision != DIVISION_SPECIAL)
-                    behind = fn_80574A04(standings, opponentDivision, opponent);
+                    behind = standings->GetGamesBehind(opponentDivision, opponent);
                 else
                     behind = 0.0f;
             }

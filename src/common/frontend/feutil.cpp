@@ -38,15 +38,14 @@
 #include "realgraph/realfont/font.h"
 #include "common/audio/audio.h"
 #include "common/render/native_render_api.h"
+#include "common/database/happiness.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
 extern "C" {
-float fn_80551A80(unsigned int team, int unk);
 char* BIG_entryname(const void* header, int index, char* destination);
-float fn_805520E4(unsigned int player, float*, float*, float*, float*);
 }
 
 extern cSpline gPlayerRatingSpline;
@@ -2170,7 +2169,7 @@ static const float sHappinessSteps[5] = { 75.0f, 60.0f, 45.0f, 25.0f, 0.0f };
 // Gives how happy a player is, from 0 for the happiest to 4.
 int GetHappinessLevel(unsigned int player)
 {
-    float happiness = fn_805520E4(player, 0, 0, 0, 0);
+    float happiness = GetPlayerHappiness(player, 0, 0, 0, 0);
     int level = 0;
     for (int i = 0; i <= 4; i++) {
         if (happiness > sHappinessSteps[i]) {
@@ -2524,7 +2523,7 @@ void ShowFanHappiness(cFEGroup* group)
 {
     unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
     unsigned int team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
-    float happiness = fn_80551A80(team, 0);
+    float happiness = GetFanHappiness(team, 0);
     SetMeterValue(group->Get("METER", true)->AsGroup(), happiness);
 }
 

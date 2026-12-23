@@ -440,8 +440,12 @@ enum { NO_ROSTER_INDEX = 0xFF };
 // The starting pitchers who take turns.
 enum { NUM_ROTATION_PLACES = 5 };
 
-// The two disabled lists of a team.
-enum { NUM_DISABLED_LISTS = 2 };
+// The disabled lists of a team: for injuries of 15 to 39 days, and for longer ones.
+enum eDisabledList {
+    DISABLED_LIST_15_DAYS,
+    DISABLED_LIST_60_DAYS,
+    NUM_DISABLED_LISTS
+};
 
 // The lists of relief pitchers in a roster row.
 enum {

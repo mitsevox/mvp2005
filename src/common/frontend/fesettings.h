@@ -263,8 +263,8 @@ public:
     int mUnk674;
     int mUnk678;
     unsigned int mTeamKey; // 0x67C
-    float mUnk680;
-    int mUnk684;
+    float mForcedManagerShare;    // 0x680 how well the manager does, 0 to 1, while
+    int mIsManagerShareForced;    // 0x684 this is on
     cFESeries mSeries;     // 0x688
     int mUnk698;
     int mUnk69C;

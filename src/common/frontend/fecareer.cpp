@@ -4,6 +4,7 @@
 #include "common/calendar.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/happiness.h"
 #include "common/database/ownerfinances.h"
 #include "common/database/ownerledger.h"
 #include "common/database/playerlists.h"
@@ -12,15 +13,13 @@
 
 #include <stdlib.h>
 
-// What the club's owner thinks of the manager, from 0 to 10.
-extern "C" int fn_80552D98();
 // How much the fans care about a team, from 0 to 10.
 int GetFanInterest(unsigned int team);
 
 // The owner lets the manager go once there is no trust left.
 int IsManagerFired()
 {
-    return fn_80552D98() == 0;
+    return GetManagerRating() == 0;
 }
 
 // The club that wants the manager next season, if there is one. A fired manager can go to the club

@@ -10,6 +10,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/mvppoints.h"
 #include "common/database/freeagents.h"
+#include "common/database/happiness.h"
 #include "common/database/seasoncalendar.h"
 #include "common/database/teamrecords.h"
 #include "common/database/tradeteam.h"
@@ -17,9 +18,12 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/playersort.h"
+#include "common/database/playoffs.h"
+#include "common/database/rosters.h"
 #include "common/database/season.h"
 #include "common/frontend/feingame.h"
 #include "common/deleteandclear.h"
+#include "common/delimitedtext.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
 #include "common/spline.h"
@@ -2347,14 +2351,6 @@ extern cSpline gPlayerRatingSpline;
 extern int lbl_80622DC4;
 extern int lbl_80622DC8;
 
-extern "C" {
-float fn_805520E4(unsigned int player, float* unk1, float* unk2, float* unk3, float* unk4);
-void fn_80552638(int isOn);
-int fn_80552BE0(unsigned int player, int position, int* reason);
-int fn_8055207C(float strength);
-int fn_80552D98();
-}
-
 // Text with its own storage.
 template <int N> struct DatabaseTextBuffer {
     unsigned short* GetText() { return mText; }
@@ -2387,11 +2383,15 @@ int fn_80545BB8(DatabaseLinkRow* trade, int unk);
 extern "C" {
 int strcasecmp(const char* first, const char* second);
 void fn_8055F5A0(unsigned int team);
-// The position a club needs most.
-int fn_8056087C(unsigned int team);
 // Whether a player would earn his place in a team.
 int fn_8055F104(unsigned int team, unsigned int player, int unk, int* unk2);
+void fn_8055D124(cDatabaseTableManager* manager, unsigned int team);
+void fn_80560B44(unsigned int organization, int day, int unk);
+int fn_8055EBAC(unsigned int team, cPickList<int>* freeAgents);
 }
+
+static int RecoverStamina(int stamina, int fullStamina, int trainer);
+static void SignPicks(unsigned int organization, cPlayerDraft* draft, int turn);
 
 // What a free agent without an offer is said to have.
 extern int gNoOfferStatus;
@@ -2422,6 +2422,20 @@ extern int kLegendLastNames[63];
 extern const int kRosterNeeds[cDraftRoster::kNumPlaces];
 // The field of the organization that keeps each of its goals, and what picks each of them.
 extern const int kGoalFields[cTeamGoals::kNumGoals];
+// The ratings of the manager go from 0 to the highest one, and the table that gives them has a column for each step
+// of the share of games won.
+enum { MAX_MANAGER_RATING = 10, NUM_MANAGER_RATING_STEPS = 15 };
+
+// What each rating of the manager stands for: the share that it begins at, the text on the screens, and
+// a sum, which grows with the rating and which nothing found yet reads.
+struct cManagerRating {
+    float mShare;
+    int mText;
+    int mMoney;
+};
+extern const cManagerRating kManagerRatings[MAX_MANAGER_RATING + 1];
+// What counts for the happiness of the fans: winning, the ballpark and the stars.
+extern float gHappinessModifiers[3];
 extern int (*kGoalPickers[cTeamGoals::kNumGoals])(int tier, unsigned int seed, int isLong);
 
 // The player whom ChoosePlayer likes best so far.
@@ -4717,6 +4731,77 @@ static int IsTaken(unsigned int player, int skipInjured, int numTaken, const cAw
     return 0;
 }
 
+// Sets the budgets of all the franchises to a tenth more than they pay now.
+void SetBudgets()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int count = manager->CountPayloadRows();
+    for (unsigned int row = 0; row < count; ++row) {
+        if (manager->ReadPayloadIntByRow(ORG_IS_FRANCHISE, row))
+            SetBudget(manager->GetPayloadRowKey(row));
+    }
+}
+
+// Gives an organization a tenth more than it pays. The table counts from the lowest salary instead of from
+// nothing.
+void SetBudget(unsigned int organization)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    float budget = manager->GetPayroll(organization) * 1.1f;
+    budget -= manager->mSalaryBase;
+    manager->WritePayloadValueByKey(ORG_BUDGET, organization, (int)(budget / manager->mMoneyStep));
+}
+
+// Changes the budgets of the major league's organizations for the next year, with or without the first user's.
+void ChangeBudgets(int withoutUser)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int i = 0;
+    unsigned int user = manager->GetLabelRowWord(0);
+    cTeamList<130> teams;
+    ListTeams(&teams, TEAMS_IN_LEAGUES | TEAMS_MAJORS);
+    unsigned int count = teams.GetCount();
+    for (; i < count; ++i) {
+        unsigned int organization = manager->GetOrganization(teams[i]);
+        if (!withoutUser || organization != user)
+            ChangeBudget(organization);
+    }
+}
+
+// Changes the first user's budget.
+int ChangeUserBudget()
+{
+    return ChangeBudget(lbl_8061930C->GetLabelRowWord(0));
+}
+
+// By the club's tier in what it pays and the manager's rating from 0 to 10, in steps of money. 0 is a manager
+// without a rating.
+extern const int kBudgetChanges[6][11];
+// What the organizations that are not the user's get.
+extern int gComputerBudgetChange;
+
+// The change is the user's by the manager's rating, and always the same for the others. A budget cannot get below
+// 0. Returns the change in steps.
+int ChangeBudget(unsigned int organization)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int user = manager->GetLabelRowWord(0);
+    int rating = GetManagerRating();
+    int tier = manager->ReadLookupIntByKey(TEAM_PAYROLL_TIER, manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
+    int change = kBudgetChanges[tier][rating];
+    if (organization == user) {
+        if (rating == 0)
+            change = 0;
+    } else {
+        change = gComputerBudgetChange;
+    }
+    int budget = manager->GetMoneySteps(manager->GetBudget(organization)) + change;
+    if (budget < 0)
+        budget = 0;
+    manager->WritePayloadValueByKey(ORG_BUDGET, organization, budget);
+    return change;
+}
+
 // Starts over with empty rosters for the clubs that take part.
 void cDraftStrategy::Start()
 {
@@ -5119,7 +5204,7 @@ unsigned int cPlayerDraft::ChoosePlayer()
     unsigned int i = 0;
     unsigned int count = players->GetCount();
     int method = rand() % 4;
-    int need = fn_8056087C(mTurns.GetPicked());
+    int need = GetWeakestPosition(mTurns.GetPicked());
     cDraftChoice best;
     best.mPlayer = 0;
     best.mPotential = 0;
@@ -6813,6 +6898,132 @@ int cStaffGenerator::ChooseSalary(int rating, int lowest, int highest)
     return lowest + value * (highest - lowest) / 127;
 }
 
+// The day's moves are over until Start.
+cRosterMoves::cRosterMoves()
+    : mStage(ROSTER_MOVES_STAGE_OVER), mResult(ROSTER_MOVES_DONE), mTradeOffers(0), mRecovery(0)
+{
+    mTradeOffers = new ((cMemHeap*)0) cTradeOffers;
+    if (!mRecovery)
+        mRecovery = new ((cMemHeap*)0) cPlayerRecovery;
+}
+
+// Deletes the two parts.
+cRosterMoves::~cRosterMoves()
+{
+    DELETE_AND_CLEAR(mTradeOffers);
+    DELETE_AND_CLEAR(mRecovery);
+}
+
+// Begins a new day.
+void cRosterMoves::Start()
+{
+    mStage = ROSTER_MOVES_STAGE_TRADES;
+    mResult = ROSTER_MOVES_DONE;
+    mTradeOffers->Start();
+    mRecovery->Start();
+}
+
+// Goes on with the day. Stops when there is something to tell the user.
+int cRosterMoves::Update()
+{
+    mResult = ROSTER_MOVES_RUNNING;
+    switch (mStage) {
+    case ROSTER_MOVES_STAGE_TRADES:
+        mTradeOffers->Update();
+        if (mTradeOffers->GetState() == cTradeOffers::kNoOffer)
+            ++mStage;
+        else if (mTradeOffers->GetState() == cTradeOffers::kOfferWaiting)
+            mResult = ROSTER_MOVES_TRADE_OFFER;
+        break;
+    case ROSTER_MOVES_STAGE_RECOVERY: {
+        int i = 0;
+        do {
+            if (i % 512 == 0)
+                SYNCTASK_run(0);
+            ++i;
+            mRecovery->Update();
+        } while (mRecovery->mResult == RECOVERY_NONE);
+        switch (mRecovery->mResult) {
+        case RECOVERY_OVER:
+            ++mStage;
+            break;
+        case RECOVERY_OTHER_HEALED:
+            FixRosters(mRecovery->mTeam);
+            break;
+        case RECOVERY_USER_HEALED:
+            mResult = ROSTER_MOVES_PLAYER_HEALED;
+            break;
+        }
+        break;
+    }
+    case ROSTER_MOVES_STAGE_DISABLED_LISTS:
+        if (ActivateDisabledPlayers(0, 1))
+            mResult = ROSTER_MOVES_STAY_OVER;
+        else
+            ++mStage;
+        break;
+    case ROSTER_MOVES_STAGE_OVER:
+        mResult = ROSTER_MOVES_DONE;
+        break;
+    default:
+        mResult = ROSTER_MOVES_DONE;
+        break;
+    }
+    return mResult;
+}
+
+// The user's player who is fit again.
+unsigned int cRosterMoves::GetHealedPlayer() const
+{
+    return mRecovery->mPlayer;
+}
+
+// The injury he had.
+int cRosterMoves::GetHealedInjury() const
+{
+    return mRecovery->mInjury;
+}
+
+// Brings back the players who have been on a disabled list long enough, in the user's clubs, in the others or in
+// both. In the clubs that are left alone the last such player is noted, and the result is 1. FixRosters is given
+// the organization here, where the other callers give it a club.
+int cRosterMoves::ActivateDisabledPlayers(int forUser, int forOthers)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cTeamList<130> teams;
+    int isWaiting = 0;
+    ListTeams(&teams, TEAMS_ALL_LEVELS);
+    int today = cSeason::Get()->GetCurrentDay();
+    for (unsigned int i = 0; i < teams.GetCount(); ++i) {
+        unsigned int team = teams[i];
+        for (unsigned int list = 0; list < NUM_DISABLED_LISTS; ++list) {
+            unsigned int count = manager->CountDisabledPlayers(team, list);
+            for (unsigned int place = 0; place < count; ++place) {
+                unsigned int player = manager->GetDisabledPlayer(team, list, place);
+                if (manager->GetDisabledDaysLeft(team, list, player, today) <= 0) {
+                    unsigned int user = manager->GetLabelRowWord(0);
+                    unsigned int major = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, user);
+                    unsigned int tripleA = manager->ReadPayloadIntByKey(ORG_TEAM_AAA, user);
+                    unsigned int doubleA = manager->ReadPayloadIntByKey(ORG_TEAM_AA, user);
+                    unsigned int singleA = manager->ReadPayloadIntByKey(ORG_TEAM_A, user);
+                    int isUser = team == major || team == tripleA || team == doubleA || team == singleA;
+                    if ((isUser && forUser) || (!isUser && forOthers)) {
+                        unsigned int organization = lbl_8061930C->GetOrganization(team);
+                        ActivatePlayers(organization, lbl_8061930C->GetTeamLevel(team));
+                        FixRosters(organization);
+                        break;
+                    }
+                    mListedPlayer = player;
+                    isWaiting = 1;
+                    mListedTeam = team;
+                    mDisabledList = list;
+                }
+            }
+        }
+    }
+    return isWaiting;
+}
+
 // The goals of the club of an organization.
 cTeamGoals::cTeamGoals(unsigned int organization, cDatabaseTableManager* manager)
     : mOrganization(organization), mManager(manager)
@@ -7620,6 +7831,1019 @@ void cTeamGoals::GetProgressText(int slot, unsigned short* text)
     }
 }
 
+float GetStarPower(unsigned int team);
+static float GetRaceHappiness(unsigned int team, float happiness);
+static int GetPitcherRole(int isStarter, int starts, unsigned int team, int games, int innings, float saveShare);
+
+// How happy the fans of the user's club are, from 0 to 1.
+float gFanHappiness = 0.0f;
+// While this is on, the fans are as happy as gForcedFanHappiness says.
+int gIsFanHappinessForced = 0;
+float gForcedFanHappiness = 0.5f;
+
+// The most that each part can add to the happiness of a player, by his personality. One who has not
+// played enough yet, or whose club has not, gets less.
+float gHappinessWeights[NUM_PERSONALITIES][NUM_HAPPINESS_PARTS] = {
+    { 0.3f, 0.05f, 0.3f, 0.35f },
+    { 0.3f, 0.15f, 0.3f, 0.25f },
+    { 0.25f, 0.3f, 0.25f, 0.2f },
+    { 0.25f, 0.4f, 0.2f, 0.15f },
+};
+// The same for the first 14 games of the club, for every personality: they give way to the others with
+// each game.
+float gFirstHappinessWeights[NUM_HAPPINESS_PARTS] = { 0.2f, 0.2f, 0.2f, 0.4f };
+
+// The shares of games won that the steps begin at.
+float gWinningSteps[NUM_WINNING_STEPS] = { 0.6f, 0.55f, 0.5f, 0.475f, 0.425f, 0.375f, 0.0f };
+
+// While the first is on, the part of the club is worked out once and kept with the club it is for.
+int gIsTeamHappinessKept = 0;
+unsigned int gKeptTeam = 0;
+float gKeptTeamHappiness = 0.0f;
+
+// The stars of the user's club when they were last saved (GetStarPower).
+extern float gSavedStarPower;
+
+// How much one of a player's numbers counts for how he feels about his play, and how far from what he
+// expects of himself, as a share of it, it is good or bad.
+struct cOwnMark {
+    float mWeight;
+    float mSpread;
+};
+
+// What counts for a hitter, for a starter, for the pitcher who saves games and for any other reliever.
+static const cOwnMark kHitterMarks[4] = {
+    { 0.65f, 0.04f }, // batting average
+    { 0.0f, 0.15f },  // runs batted in
+    { 0.25f, 0.1f },  // home runs
+    { 0.1f, 0.1f },   // steals
+};
+static const cOwnMark kStarterMarks[3] = {
+    { 0.4f, 0.2f },  // wins
+    { 0.4f, 0.15f }, // earned run average
+    { 0.2f, 0.1f },  // strikeouts
+};
+static const cOwnMark kCloserMarks[3] = {
+    { 0.6f, 0.3f },  // saves
+    { 0.4f, 0.15f }, // earned run average
+    { 0.2f, 0.1f },  // strikeouts
+};
+static const cOwnMark kRelieverMarks[2] = {
+    { 0.6f, 0.25f }, // earned run average
+    { 0.4f, 0.15f }, // strikeouts
+};
+
+// What the role that a player was promised in his contract adds, from the worst against what he asked for
+// to the best (SetContractAdjustments).
+static const unsigned char kPromiseHappiness[5] = { 0, 1, 2, 3, 4 };
+
+// What the role adds: two or more below the promise, one below, as promised, one above and more.
+static const unsigned char kRoleHappiness[5] = { 0, 8, 13, 18, 24 };
+
+// The same for the salary and for the years.
+static const unsigned char kSalaryHappiness[3] = { 0, 9, 17 };
+static const unsigned char kYearsHappiness[3] = { 0, 2, 4 };
+
+// What the last game adds, by how much the fans cared about it: lost, won.
+static const unsigned char kLastGameHappiness[3][2] = { { 4, 6 }, { 2, 8 }, { 0, 10 } };
+
+// What the club's record adds, for each sixth of the league by how strong the club should be.
+static const unsigned char kRecordHappiness[cTeamRanking::kNumTiers][NUM_WINNING_STEPS] = {
+    { 12, 8, 4, 2, 0, 0, 0 },
+    { 13, 11, 8, 4, 2, 0, 0 },
+    { 14, 12, 10, 9, 6, 3, 0 },
+    { 15, 14, 12, 10, 9, 6, 0 },
+    { 15, 14, 12, 10, 9, 9, 0 },
+    { 15, 14, 13, 11, 9, 8, 0 },
+};
+
+// How content the fans are with what the club wins, for each sixth of the league by what it pays: those
+// of a club that pays little are content with less. In twentieths.
+static const unsigned char kWinningHappiness[cTeamRanking::kNumTiers][NUM_WINNING_STEPS] = {
+    { 16, 12, 8, 4, 0, 0, 0 },
+    { 18, 16, 12, 8, 4, 0, 0 },
+    { 18, 17, 16, 12, 8, 4, 0 },
+    { 19, 18, 17, 16, 12, 8, 4 },
+    { 19, 18, 17, 16, 15, 12, 8 },
+    { 20, 19, 18, 17, 16, 15, 8 },
+};
+
+// The plate appearances in each game of the club that the roles of the hitters begin at.
+static const float kHitterRoleSteps[NUM_HITTER_ROLES] = { 4.2f, 3.5f, 2.65f, 1.35f };
+
+// What the roles of the pitchers take, by how many times 20 games the club has played: the starts of the
+// best starter, the starts that make a starter and a spot starter of a pitcher outside the rotation, and
+// the innings of a reliever.
+static const unsigned char kPitcherRoleSteps[4][9] = {
+    { 1, 4, 8, 12, 16, 20, 24, 28, 32 },
+    { 1, 3, 7, 10, 13, 17, 20, 23, 27 },
+    { 1, 1, 3, 5, 7, 9, 11, 13, 15 },
+    { 1, 7, 16, 25, 34, 43, 52, 60, 68 },
+};
+
+// How much a part of his happiness counts for a player. His own numbers count less until he has been in 4
+// games as a pitcher or has 50 plate appearances, the minors included. The other parts count as
+// gFirstHappinessWeights says at first, and as his personality says after 15 games of the club.
+static float GetPartWeight(unsigned int player, int personality, int part, int games)
+{
+    if (part == HAPPINESS_OWN) {
+        int set = cSeason::Get()->IsRegularSeason() ? STATS_THIS_YEAR : STATS_LAST_YEAR;
+        cDatabaseTableManager* manager = lbl_8061930C;
+        int played;
+        int enough;
+        if (manager->IsPitcher(player)) {
+            enough = 4;
+            played = manager->GetPitchingStat(PITCHING_GAMES, player, set);
+            played += manager->GetPitchingStat(PITCHING_GAMES, player, STATS_AAA);
+            played += manager->GetPitchingStat(PITCHING_GAMES, player, STATS_AA);
+            played += manager->GetPitchingStat(PITCHING_GAMES, player, STATS_A);
+        } else {
+            enough = 50;
+            played = manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, set, ALL_STAT_SPLITS);
+            played += manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, STATS_AAA, ALL_STAT_SPLITS);
+            played += manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, STATS_AA, ALL_STAT_SPLITS);
+            played += manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, STATS_A, ALL_STAT_SPLITS);
+        }
+        if (played < enough) {
+            float share = (float)played / (float)enough;
+            return gHappinessWeights[personality][part] * share;
+        }
+    } else if (games < 15) {
+        const float game = 1.0f / 15.0f;
+        float early = (float)(15 - games) * game;
+        float late = (float)games * game;
+        float first = gFirstHappinessWeights[part] * early;
+        float second = gHappinessWeights[personality][part] * late;
+        return first + second;
+    }
+    return gHappinessWeights[personality][part];
+}
+
+// 0 to 24 for a number: above the first two limits, below the last, below the one before it, or between.
+inline int GetMark(int value, int great, int good, int poor, int bad)
+{
+    if (value > great)
+        return 24;
+    if (value > good)
+        return 15;
+    if (value < bad)
+        return 0;
+    if (value < poor)
+        return 9;
+    return 12;
+}
+
+// The same for an average.
+inline int GetMark(float value, float great, float good, float poor, float bad)
+{
+    if (value > great)
+        return 24;
+    if (value > good)
+        return 15;
+    if (value < bad)
+        return 0;
+    if (value < poor)
+        return 9;
+    return 12;
+}
+
+// How a player feels about his own numbers, 0 to 24, or up to 28.8 for one who saves games, because the
+// weights of his numbers add up to 1.2. Each number is held against what he should have by now. A pitcher
+// should do as well as last year: his earned run average and his strikeouts count, and by his real role his
+// saves or his wins. The two roles for relief are those of the majors, so every pitcher of the minors is
+// judged by his wins. Last year's saves, wins and strikeouts count by the part of the season played, and when
+// that comes to less than 1, as it also does early in the season, he should have 10 saves or wins or 100
+// strikeouts. Without an average last year it is 4.2. A hitter should do what his ratings say: home runs by
+// power, average by contact and steals by speed. His runs batted in are held against last year's, but they
+// count for nothing. EA's mistake: the limits of the earned run average are on the wrong side. Any average
+// below what it should be plus the spread gets all 24, and any other gets 0. Also, saves, wins and the batting
+// average never get the 9, because the limit for it is the one for 0.
+static float GetOwnHappiness(unsigned int player, unsigned int team, int games, int set)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int seasonGames = 162;
+    float played = (float)games / (float)seasonGames;
+    float happiness = 0.0f;
+    if (manager->IsPitcher(player)) {
+        int starts = manager->GetPitchingStat(PITCHING_STARTS, player, set);
+        int innings = manager->GetPitchingStat(PITCHING_INNINGS, player, set);
+        int saves = manager->GetPitchingStat(PITCHING_SAVES, player, set);
+        int blownSaves = manager->GetPitchingStat(PITCHING_BLOWN_SAVES, player, set);
+        float saveShare = ((float)saves + (float)blownSaves) / (float)games;
+        int role = GetPitcherRole(manager->IsStarter(team, player), starts, team, games, innings, saveShare);
+        if (role == PITCHER_ROLE_CLOSER) {
+            int saves = manager->GetPitchingStat(PITCHING_SAVES, player, set);
+            int expected = (int)(manager->GetPitchingStat(PITCHING_SAVES, player, STATS_LAST_YEAR) * played);
+            expected = expected ? expected : 10;
+            int spread = (int)(expected * kCloserMarks[0].mSpread);
+            int badSaves = expected - spread * 2;
+            int poorSaves = expected - spread * 2;
+            int goodSaves = expected + spread / 2;
+            int greatSaves = expected + spread;
+            int strikeouts = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, set, ALL_STAT_SPLITS);
+            int expectedStrikeouts = (int)(manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, STATS_LAST_YEAR, ALL_STAT_SPLITS) * played);
+            expectedStrikeouts = expectedStrikeouts ? expectedStrikeouts : 100;
+            int strikeoutSpread = (int)(expectedStrikeouts * kCloserMarks[2].mSpread);
+            int badStrikeouts = expectedStrikeouts - strikeoutSpread * 2;
+            int poorStrikeouts = expectedStrikeouts - strikeoutSpread / 2;
+            int goodStrikeouts = expectedStrikeouts + strikeoutSpread / 2;
+            int greatStrikeouts = expectedStrikeouts + strikeoutSpread;
+            float average = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set);
+            float expectedAverage = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, STATS_LAST_YEAR);
+            expectedAverage = expectedAverage == 0.0f ? 4.2f : expectedAverage;
+            float averageSpread = expectedAverage * kCloserMarks[1].mSpread;
+            float badAverage = expectedAverage - averageSpread * 2.0f;
+            float poorAverage = expectedAverage - averageSpread * 0.5f;
+            float goodAverage = expectedAverage + averageSpread * 0.5f;
+            float greatAverage = expectedAverage + averageSpread;
+            happiness += GetMark(saves, greatSaves, goodSaves, poorSaves, badSaves) * kCloserMarks[0].mWeight;
+            happiness += GetMark(strikeouts, greatStrikeouts, goodStrikeouts, poorStrikeouts, badStrikeouts) * kCloserMarks[2].mWeight;
+            happiness += GetMark(-average, -greatAverage, -goodAverage, -poorAverage, -badAverage) * kCloserMarks[1].mWeight;
+        } else if (role == PITCHER_ROLE_RELIEVER) {
+            int strikeouts = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, set, ALL_STAT_SPLITS);
+            int expected = (int)(manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, STATS_LAST_YEAR, ALL_STAT_SPLITS) * played);
+            expected = expected ? expected : 100;
+            int spread = (int)(expected * kRelieverMarks[1].mSpread);
+            int badStrikeouts = expected - spread * 2;
+            int poorStrikeouts = expected - spread / 2;
+            int goodStrikeouts = expected + spread / 2;
+            int greatStrikeouts = expected + spread;
+            float average = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set);
+            float expectedAverage = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, STATS_LAST_YEAR);
+            expectedAverage = expectedAverage == 0.0f ? 4.2f : expectedAverage;
+            float averageSpread = expectedAverage * kRelieverMarks[0].mSpread;
+            float badAverage = expectedAverage - averageSpread * 2.0f;
+            float poorAverage = expectedAverage - averageSpread * 0.5f;
+            float goodAverage = expectedAverage + averageSpread * 0.5f;
+            float greatAverage = expectedAverage + averageSpread;
+            happiness += GetMark(strikeouts, greatStrikeouts, goodStrikeouts, poorStrikeouts, badStrikeouts) * kRelieverMarks[1].mWeight;
+            happiness += GetMark(-average, -greatAverage, -goodAverage, -poorAverage, -badAverage) * kRelieverMarks[0].mWeight;
+        } else {
+            int wins = manager->GetPitchingStat(PITCHING_WINS, player, set);
+            int expected = (int)(manager->GetPitchingStat(PITCHING_WINS, player, STATS_LAST_YEAR) * played);
+            expected = expected ? expected : 10;
+            int spread = (int)(expected * kStarterMarks[0].mSpread);
+            int badWins = expected - spread * 2;
+            int poorWins = expected - spread * 2;
+            int goodWins = expected + spread / 2;
+            int greatWins = expected + spread;
+            int strikeouts = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, set, ALL_STAT_SPLITS);
+            int expectedStrikeouts = (int)(manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, STATS_LAST_YEAR, ALL_STAT_SPLITS) * played);
+            expectedStrikeouts = expectedStrikeouts ? expectedStrikeouts : 100;
+            int strikeoutSpread = (int)(expectedStrikeouts * kStarterMarks[2].mSpread);
+            int badStrikeouts = expectedStrikeouts - strikeoutSpread * 2;
+            int poorStrikeouts = expectedStrikeouts - strikeoutSpread / 2;
+            int goodStrikeouts = expectedStrikeouts + strikeoutSpread / 2;
+            int greatStrikeouts = expectedStrikeouts + strikeoutSpread;
+            float average = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set);
+            float expectedAverage = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, STATS_LAST_YEAR);
+            expectedAverage = expectedAverage == 0.0f ? 4.2f : expectedAverage;
+            float averageSpread = expectedAverage * kStarterMarks[1].mSpread;
+            float badAverage = expectedAverage - averageSpread * 2.0f;
+            float poorAverage = expectedAverage - averageSpread * 0.5f;
+            float goodAverage = expectedAverage + averageSpread * 0.5f;
+            float greatAverage = expectedAverage + averageSpread;
+            happiness += GetMark(wins, greatWins, goodWins, poorWins, badWins) * kStarterMarks[0].mWeight;
+            happiness += GetMark(strikeouts, greatStrikeouts, goodStrikeouts, poorStrikeouts, badStrikeouts) * kStarterMarks[2].mWeight;
+            happiness += GetMark(-average, -greatAverage, -goodAverage, -poorAverage, -badAverage) * kStarterMarks[1].mWeight;
+        }
+    } else {
+        float contact = (manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, 0)
+                         + manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, 1)) / 2 * 0.01f;
+        float power = (manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, 0)
+                       + manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, 1)) / 2 * 0.01f;
+        float speed = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SPEED, player) * 0.01f;
+        int hits = (int)manager->GetBattingAverage(BATTING_HITS, player, set, ALL_STAT_SPLITS);
+        int homeRuns = manager->GetBattingSplitStat(BATTING_HOME_RUNS, player, set, ALL_STAT_SPLITS);
+        int expectedHomeRuns = (int)((-0.162687f + 0.4585953f * power) * hits);
+        int homeRunSpread = (int)(expectedHomeRuns * kHitterMarks[2].mSpread);
+        int badHomeRuns = expectedHomeRuns - homeRunSpread * 2;
+        int poorHomeRuns = expectedHomeRuns - homeRunSpread / 2;
+        int goodHomeRuns = expectedHomeRuns + homeRunSpread / 2;
+        int greatHomeRuns = expectedHomeRuns + homeRunSpread;
+        int runsBattedIn = manager->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player, set, ALL_STAT_SPLITS);
+        int expectedRuns = (int)(manager->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player, STATS_LAST_YEAR, ALL_STAT_SPLITS) * played);
+        int runSpread = (int)(expectedRuns * kHitterMarks[1].mSpread);
+        int badRunsBattedIn = expectedRuns - runSpread * 2;
+        int poorRunsBattedIn = expectedRuns - runSpread / 2;
+        int goodRunsBattedIn = expectedRuns + runSpread / 2;
+        int greatRunsBattedIn = expectedRuns + runSpread;
+        float average = manager->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS);
+        float expectedAverage = 0.0395314f + 0.2857735f * contact;
+        float averageSpread = expectedAverage * kHitterMarks[0].mSpread;
+        float badAverage = expectedAverage - averageSpread * 2.0f;
+        float poorAverage = expectedAverage - averageSpread * 2.0f;
+        float goodAverage = expectedAverage + averageSpread * 0.5f;
+        float greatAverage = expectedAverage + averageSpread;
+        int extraBases = (int)manager->GetBattingAverage(BATTING_TOTAL_BASES, player, set, ALL_STAT_SPLITS) - hits;
+        int timesOnFirst = hits - extraBases / 4;
+        timesOnFirst += (int)manager->GetBattingAverage(BATTING_WALKS_DRAWN, player, set, ALL_STAT_SPLITS);
+        int steals = manager->GetBattingStat(BATTING_STEALS, player, set);
+        int expectedSteals = (int)((-0.055534f + 0.2547736f * speed * speed) * timesOnFirst);
+        int stealSpread = (int)(expectedSteals * kHitterMarks[3].mSpread);
+        int badSteals = expectedSteals - stealSpread * 2;
+        int poorSteals = expectedSteals - stealSpread / 2;
+        int goodSteals = expectedSteals + stealSpread / 2;
+        int greatSteals = expectedSteals + stealSpread;
+        happiness += GetMark(homeRuns, greatHomeRuns, goodHomeRuns, poorHomeRuns, badHomeRuns) * kHitterMarks[2].mWeight;
+        happiness += GetMark(runsBattedIn, greatRunsBattedIn, goodRunsBattedIn, poorRunsBattedIn, badRunsBattedIn) * kHitterMarks[1].mWeight;
+        happiness += GetMark(average, greatAverage, goodAverage, poorAverage, badAverage) * kHitterMarks[0].mWeight;
+        happiness += GetMark(steals, greatSteals, goodSteals, poorSteals, badSteals) * kHitterMarks[3].mWeight;
+    }
+    return happiness;
+}
+
+// The step of a club's record of last year, or of this one in the regular season.
+static int GetTeamWinningStep(unsigned int team)
+{
+    float winning = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, cSeason::Get()->IsRegularSeason());
+    int step;
+    for (step = 0; step < NUM_WINNING_STEPS; ++step) {
+        if (winning >= gWinningSteps[step])
+            break;
+    }
+    return step;
+}
+
+// How content the fans are with what the club wins, 0 to 1. Last year counts less and less, and not at all
+// after a third of the season. In the first year last year's record is what a club that pays as much
+// should win.
+static float GetWinningHappiness(unsigned int team)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int user = manager->GetLabelRowWord(0);
+    cSeason* season = cSeason::Get();
+    cSeasonCalendar* calendar = season->mCalendar;
+    float now = 0.0f;
+    float before = 0.0f;
+    int year = manager->ReadPayloadValueByKey(ORG_NUMYEARSIN, user);
+    unsigned int major = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, manager->GetOrganization(team));
+    float played = season->IsRegularSeason()
+                       ? (float)(season->GetCurrentDay() - calendar->GetFirstDay())
+                             / (float)(calendar->GetLastDay() - calendar->GetFirstDay())
+                       : 1.0f;
+    float weight = Min(played * 3.0f, 1.0f);
+    cTeamRanking ranking(TEAMS_MAJORS);
+    ranking.SortByPayroll();
+    int tier = ranking.GetTier(major);
+    now = (unsigned int)kWinningHappiness[tier][GetTeamWinningStep(major)] * 0.05f;
+    float winning = 0.0f;
+    if (year == 0)
+        winning = gWinningSteps[tier] - 0.005f;
+    else
+        winning = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 0);
+    int step;
+    for (step = 0; step < NUM_WINNING_STEPS; ++step) {
+        if (winning >= gWinningSteps[step])
+            break;
+    }
+    before = (unsigned int)kWinningHappiness[tier][step] * 0.05f;
+    now = Min(before * (1.0f - weight) + now * weight, 1.0f);
+    return now;
+}
+
+// How happy the players are with the club, 0 to 25, or 13 for the first 14 games. A club of the minors
+// gets the 8 of a game won.
+static float GetClubHappiness(unsigned int team, int games, int isThisYear)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (gIsTeamHappinessKept && team == gKeptTeam)
+        return gKeptTeamHappiness;
+    if (games > 14) {
+        unsigned int organization = manager->GetOrganization(team);
+        int tier = manager->ReadLookupIntByKey(TEAM_STRENGTH_TIER, manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
+        float winning = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, isThisYear);
+        int step;
+        for (step = 0; step < NUM_WINNING_STEPS; ++step) {
+            if (winning > gWinningSteps[step])
+                break;
+        }
+        int interest = 0;
+        int hasWon = manager->GetSavedGameOptions()->mHasUserWon;
+        if (manager->GetTeamLevel(team) == kTeamLevelMajor) {
+            int fanInterest = manager->GetSavedGameOptions()->mFanInterest;
+            if (fanInterest > 6)
+                interest = 2;
+            else if (fanInterest > 3)
+                interest = 1;
+        } else {
+            interest = 1;
+            hasWon = 1;
+        }
+        int happiness = kLastGameHappiness[interest][hasWon != 0] + kRecordHappiness[tier][step];
+        gKeptTeamHappiness = happiness;
+    } else {
+        gKeptTeamHappiness = 13.0f;
+    }
+    gKeptTeam = team;
+    return gKeptTeamHappiness;
+}
+
+// The role that a hitter really has. One who bats less than the last step has the first role of the next
+// level down, but in the club's first 20 games he has the best one of his own level.
+static int GetHitterRole(int plateAppearances, unsigned int team, int games)
+{
+    int role = 0;
+    switch (lbl_8061930C->GetTeamLevel(team)) {
+    case kTeamLevelMajor:
+        break;
+    case kTeamLevelAAA:
+        role = NUM_HITTER_ROLES;
+        break;
+    case kTeamLevelAA:
+        role = NUM_HITTER_ROLES * 2;
+        break;
+    case kTeamLevelA:
+        role = NUM_HITTER_ROLES * 3;
+        break;
+    }
+    float perGame = 5.0f;
+    if (games)
+        perGame = (float)plateAppearances / (float)games;
+    int i;
+    for (i = 0; i < NUM_HITTER_ROLES; ++i) {
+        if (perGame > kHitterRoleSteps[i]) {
+            role += i;
+            break;
+        }
+    }
+    if (i == NUM_HITTER_ROLES && games > 20)
+        role += NUM_HITTER_ROLES;
+    return role;
+}
+
+// The role that a pitcher really has, by his starts, his share of games with a chance to save them and his
+// innings. A starter is never less than the second. A reliever with too few innings gets the first or the
+// second role of the next level down.
+static int GetPitcherRole(int isStarter, int starts, unsigned int team, int games, int innings, float saveShare)
+{
+    int step = games / 20;
+    int role = 0;
+    switch (lbl_8061930C->GetTeamLevel(team)) {
+    case kTeamLevelMajor:
+        break;
+    case kTeamLevelAAA:
+        role = NUM_PITCHER_ROLES;
+        break;
+    case kTeamLevelAA:
+        role = NUM_PITCHER_ROLES * 2;
+        break;
+    case kTeamLevelA:
+        role = NUM_PITCHER_ROLES * 3;
+        break;
+    }
+    if (isStarter) {
+        if (starts < kPitcherRoleSteps[0][step])
+            role += PITCHER_ROLE_STARTER;
+    } else if (starts >= kPitcherRoleSteps[1][step]) {
+        role += PITCHER_ROLE_STARTER;
+    } else if (starts >= kPitcherRoleSteps[2][step]) {
+        role += PITCHER_ROLE_SPOT_STARTER;
+    } else if (saveShare >= 0.2f) {
+        role += PITCHER_ROLE_CLOSER;
+    } else {
+        role += PITCHER_ROLE_RELIEVER;
+        if (innings <= kPitcherRoleSteps[3][step]) {
+            if (innings > kPitcherRoleSteps[3][step] / 2)
+                role += 1;
+            else
+                role += 2;
+        }
+    }
+    return role;
+}
+
+// How happy a player is with how much he plays, 0 to 24. Nobody minds in the first 14 games, and the two
+// best roles of the majors are always good enough.
+static float GetRoleHappiness(unsigned int player, unsigned int team, int games, int set)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (games < 15)
+        return kRoleHappiness[2];
+    int happiness;
+    int difference;
+    if (manager->IsPitcher(player)) {
+        int starts = manager->GetPitchingStat(PITCHING_STARTS, player, set);
+        int innings = manager->GetPitchingStat(PITCHING_INNINGS, player, set);
+        int saves = manager->GetPitchingStat(PITCHING_SAVES, player, set);
+        int blownSaves = manager->GetPitchingStat(PITCHING_BLOWN_SAVES, player, set);
+        float saveShare = ((float)saves + (float)blownSaves) / (float)games;
+        int promised = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PROMISEDROLE, player);
+        int role = GetPitcherRole(manager->IsStarter(team, player), starts, team, games, innings, saveShare);
+        difference = promised - role;
+        if (role == PITCHER_ROLE_ACE || role == PITCHER_ROLE_STARTER) {
+            happiness = kRoleHappiness[4];
+            return happiness;
+        }
+    } else {
+        int plateAppearances = manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, set, ALL_STAT_SPLITS);
+        int promised = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PROMISEDROLE, player);
+        int role = GetHitterRole(plateAppearances, team, games);
+        difference = promised - role;
+        if (role == HITTER_ROLE_EVERY_DAY || role == HITTER_ROLE_REGULAR) {
+            happiness = kRoleHappiness[4];
+            return happiness;
+        }
+    }
+    switch (difference) {
+    case 1:
+        happiness = kRoleHappiness[3];
+        break;
+    case 0:
+        happiness = kRoleHappiness[2];
+        break;
+    case -1:
+        happiness = kRoleHappiness[1];
+        break;
+    default:
+        if (difference > 1)
+            happiness = kRoleHappiness[4];
+        else
+            happiness = kRoleHappiness[0];
+        break;
+    }
+    return happiness;
+}
+
+// How happy a player is with his contract, 0 to 25.
+static float GetContractHappiness(unsigned int player)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int happiness = kSalaryHappiness[manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTVALUEADJ, player)];
+    happiness += kYearsHappiness[manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTYEARADJ, player)];
+    happiness += kPromiseHappiness[manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTROLEADJ, player)];
+    return happiness;
+}
+
+// The four functions for the debug menu. This one reads how much a part counts for a personality.
+float GetHappinessWeight(int personality, int part)
+{
+    return gHappinessWeights[personality][part];
+}
+
+// Changes how much a part counts for a personality.
+void SetHappinessWeight(int personality, int part, float weight)
+{
+    gHappinessWeights[personality][part] = weight;
+}
+
+// Where a step of the share of games won begins.
+float GetWinningStep(int step)
+{
+    return gWinningSteps[step];
+}
+
+// Moves where a step begins.
+void SetWinningStep(int step, float winning)
+{
+    gWinningSteps[step] = winning;
+}
+
+// Moves the happiness of the fans and the stars it began with between the season and a saved game.
+void TransferFanHappiness(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &gFanHappiness, sizeof(gFanHappiness));
+    transfer.TransferBytes(cursor, &gSavedStarPower, sizeof(gSavedStarPower));
+}
+
+// Three things count, as much as the finance tuning says: what the club wins, the ballpark, and whether
+// the club has more stars than it had when they were saved. A close race near the end of the season adds
+// up to a fifth.
+float GetFanHappiness(unsigned int team, int isUpdate)
+{
+    if (!gIsFanHappinessForced) {
+        float happiness = 0.0f;
+        if (cSeason::Get()->mKind == SEASON_OWNER && isUpdate) {
+            cDatabaseTableManager* manager = lbl_8061930C;
+            float stars = GetStarPower(team);
+            stars = (stars - gSavedStarPower) / gSavedStarPower;
+            stars += 0.5f;
+            stars = MAX(MIN(stars, 1.0f), 0.0f);
+            happiness = gHappinessModifiers[0] * GetWinningHappiness(team)
+                        + gHappinessModifiers[1] * manager->GetOwnerFinances()->GetBallparkRating()
+                        + gHappinessModifiers[2] * stars;
+            happiness += GetRaceHappiness(team, happiness) * 0.2f;
+            happiness = Max(Min(happiness, 1.0f), 0.0f);
+            gFanHappiness = happiness;
+        }
+        return gFanHappiness;
+    }
+    return gForcedFanHappiness;
+}
+
+// What the race adds to the happiness of the fans, 0 to 1. In the second half of the season it grows to the
+// end, and a club loses a tenth of it for each game it is behind the first of its division or the wild card,
+// whichever is nearer. The playoffs count in full. Fans who are very happy already get nothing, and
+// fans who are more than half happy get less.
+static float GetRaceHappiness(unsigned int team, float happiness)
+{
+    float race = 0.0f;
+    cSeason* season = cSeason::Get();
+    if (season->IsRegularSeason()) {
+        cSeasonCalendar* calendar = season->mCalendar;
+        float played = (float)(season->GetCurrentDay() - calendar->GetFirstDay())
+                       / (float)(calendar->GetLastDay() - calendar->GetFirstDay());
+        if (played > 0.5f) {
+            int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
+            int league = GetDivisionLeague(division);
+            cStandings* standings = season->GetMajorLeagueStandings();
+            if (team == (*standings->GetDivision(division))[0].mTeam || team == (*standings->GetWildCardRace(league))[0].mTeam) {
+                race = 1.0f;
+            } else {
+                int place = standings->GetDivision(division)->FindTeam(team);
+                float gamesBehind = (*standings->GetDivision(division))[place].mGamesBehind;
+                unsigned int leader = (*standings->GetWildCardRace(league))[0].mTeam;
+                float leaderWins = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, leader, 1);
+                float leaderLosses = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, leader, 1);
+                float wins = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
+                float losses = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
+                float wildCardGamesBehind = ((leaderWins - leaderLosses) - (wins - losses)) * 0.5f;
+                float nearest = MIN(wildCardGamesBehind, gamesBehind);
+                float share = 1.0f - nearest * 0.1f;
+                race = Max(Min(share, 1.0f), 0.0f);
+            }
+            race = race * (played - 0.5f) * 2.0f;
+        }
+    } else if (season->IsPlayoffs()) {
+        race = 1.0f;
+    }
+    if (happiness > 0.8f)
+        race = 0.0f;
+    else if (happiness >= 0.5f)
+        race = (0.8f - happiness) * race / 0.3f;
+    race = Max(Min(race, 1.0f), 0.0f);
+    return race;
+}
+
+// Keeps the stars of the club, for GetFanHappiness to compare with.
+void SaveStarPower(unsigned int team)
+{
+    gSavedStarPower = GetStarPower(team);
+}
+
+// 3 over 0.8, 2 over 0.6, 1 over 0.4 and 0 otherwise.
+int GetHappinessTier(float happiness)
+{
+    int tier = 0;
+    if (happiness > 0.8f)
+        tier = 3;
+    else if (happiness > 0.6f)
+        tier = 2;
+    else if (happiness > 0.4f)
+        tier = 1;
+    return tier;
+}
+
+// The part of the role also moves his own part and the club's: a player who cannot play as promised gets
+// as little as half of them. The sum is taken as a share of the most he could have. On the trade block
+// an unhappy player gains 15 and a happy one loses them. In spring training everybody has 70. A player
+// without a club has 50.
+float GetPlayerHappiness(unsigned int player, float* own, float* team, float* role, float* contract)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int club = manager->GetPlayerTeam(player);
+    if (!club)
+        return 50.0f;
+    float ownPart, teamPart, rolePart, contractPart;
+    own = own ? own : &ownPart;
+    team = team ? team : &teamPart;
+    role = role ? role : &rolePart;
+    contract = contract ? contract : &contractPart;
+    int isThisYear = 1;
+    int level = manager->GetTeamLevel(club);
+    int set = GetLevelStatSet(level, 1);
+    if (!cSeason::Get()->IsRegularSeason()) {
+        if (level == kTeamLevelMajor)
+            set = STATS_LAST_YEAR;
+        isThisYear = 0;
+    }
+    int games = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, club, isThisYear);
+    int personality = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
+    float ownWeight = GetPartWeight(player, personality, HAPPINESS_OWN, games);
+    float teamWeight = GetPartWeight(player, personality, HAPPINESS_TEAM, games);
+    float roleWeight = GetPartWeight(player, personality, HAPPINESS_ROLE, games);
+    float contractWeight = GetPartWeight(player, personality, HAPPINESS_CONTRACT, games);
+    float mostOwn = ownWeight * 25.0f;
+    float mostTeam = teamWeight * 25.0f;
+    float mostRole = roleWeight * 25.0f;
+    float mostContract = contractWeight * 25.0f;
+    float most = mostOwn + mostTeam + mostRole + mostContract;
+    *own = GetOwnHappiness(player, club, games, set) * ownWeight;
+    *team = GetClubHappiness(club, games, isThisYear) * teamWeight;
+    *role = GetRoleHappiness(player, club, games, set) * roleWeight;
+    *contract = GetContractHappiness(player) * contractWeight;
+    float share = *role / mostRole * 0.5f + 0.5f;
+    *own *= share;
+    *team *= share;
+    float sum = *own + *team + *role + *contract;
+    float happiness = sum / most * 100.0f;
+    if (lbl_8061930C->IsOnTradeBlock(club, player)) {
+        if (happiness < 50.0f)
+            happiness += 15.0f;
+        else
+            happiness -= 15.0f;
+    }
+    happiness = Max(Min(happiness, 100.0f), 0.0f);
+    if (cSeason::Get()->IsSpringTraining()) {
+        const float springShare = 0.7f;
+        *own = mostOwn * springShare;
+        *team = mostTeam * springShare;
+        *role = mostRole * springShare;
+        return 70.0f;
+    }
+    return happiness;
+}
+
+// Weighs each player by the square of his stars, one to five. 70 in spring training.
+float GetTeamChemistry(unsigned int team)
+{
+    if (cSeason::Get()->IsSpringTraining() || !team)
+        return 70.0f;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    float chemistry = 0.0f;
+    int sum = 0;
+    int i;
+    KeepTeamHappiness(1);
+    int count = manager->CountTeamPlayers(team);
+    for (i = 0; i < count; ++i) {
+        int stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, manager->GetTeamPlayer(team, i)) + 1;
+        sum += stars * stars;
+    }
+    for (i = 0; i < count; ++i) {
+        unsigned int player = manager->GetTeamPlayer(team, i);
+        float happiness = GetPlayerHappiness(player, 0, 0, 0, 0);
+        int stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player) + 1;
+        chemistry += (float)(stars * stars) / (float)sum * happiness;
+    }
+    KeepTeamHappiness(0);
+    return chemistry;
+}
+
+// The four parts of a player who has played enough add up to 25 at most.
+float GetMostHappiness(unsigned int player, int personality, int part, int games)
+{
+    return GetPartWeight(player, personality, part, games) * 25.0f;
+}
+
+// Forgets the club that was kept before.
+void KeepTeamHappiness(int isOn)
+{
+    gIsTeamHappinessKept = isOn;
+    gKeptTeam = 0;
+}
+
+// Last season's outside the regular season, and 0 for a player without a club.
+int CountClubGames(unsigned int player)
+{
+    int isThisYear = 1;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int team = manager->GetPlayerTeam(player);
+    if (!cSeason::Get()->IsRegularSeason())
+        isThisYear = 0;
+    if (!team)
+        return 0;
+    return (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, isThisYear);
+}
+
+// The role depends on the player's rating, with a little for his stars, against the best rating of the
+// club's level: 100, 72, 60 or 50. A starter gets one of the first three roles, any other pitcher
+// the last. The personality is drawn. The contract is what he has already, held against what he would ask
+// for.
+void SetFirstRoles()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
+    cPlayerDraft* draft = cSeason::Get()->GetDraft();
+    demands->ClearSingleASalaries();
+    cTeamList<130> teams;
+    ListTeams(&teams, TEAMS_ALL);
+    for (unsigned int i = 0; i < teams.GetCount(); ++i) {
+        SYNCTASK_run(0);
+        unsigned int team = teams[i];
+        int level = manager->GetTeamLevel(team);
+        cPickListOf<int, 250> players;
+        ListTeamPlayers(&players, team);
+        for (unsigned int j = 0; j < players.GetCount(); ++j) {
+            unsigned int player = players[j];
+            float rating = GetOverallRating(GetPlayerOverall(player, 0));
+            rating += manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player) * 0.025f;
+            float best = 0.0f;
+            switch (level) {
+            case kTeamLevelMajor:
+                best = 1.0f;
+                break;
+            case kTeamLevelAAA:
+                best = 0.72f;
+                break;
+            case kTeamLevelAA:
+                best = 0.6f;
+                break;
+            case kTeamLevelA:
+                best = 0.5f;
+                break;
+            }
+            int role;
+            if (manager->IsPitcher(player) == 1) {
+                int isStarter;
+                if (draft && draft->mIsFantasy == 1)
+                    isStarter = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player) == POSITION_PITCHER;
+                else
+                    isStarter = manager->IsStarter(team, player);
+                if (isStarter) {
+                    if (rating >= best * 0.9f)
+                        role = PITCHER_ROLE_ACE;
+                    else if (rating >= best * 0.8f)
+                        role = PITCHER_ROLE_STARTER;
+                    else
+                        role = PITCHER_ROLE_SPOT_STARTER;
+                } else {
+                    role = PITCHER_ROLE_RELIEVER;
+                }
+                switch (level) {
+                case kTeamLevelMajor:
+                    break;
+                case kTeamLevelAAA:
+                    role += NUM_PITCHER_ROLES;
+                    break;
+                case kTeamLevelAA:
+                    role += NUM_PITCHER_ROLES * 2;
+                    break;
+                case kTeamLevelA:
+                    role += NUM_PITCHER_ROLES * 3;
+                    break;
+                }
+            } else {
+                if (rating >= best * 0.9f)
+                    role = HITTER_ROLE_EVERY_DAY;
+                else if (rating >= best * 0.8f)
+                    role = HITTER_ROLE_REGULAR;
+                else if (rating >= best * 0.7f)
+                    role = HITTER_ROLE_PLATOON;
+                else
+                    role = HITTER_ROLE_BENCH;
+                switch (level) {
+                case kTeamLevelMajor:
+                    break;
+                case kTeamLevelAAA:
+                    role += NUM_HITTER_ROLES;
+                    break;
+                case kTeamLevelAA:
+                    role += NUM_HITTER_ROLES * 2;
+                    break;
+                case kTeamLevelA:
+                    role += NUM_HITTER_ROLES * 3;
+                    break;
+                }
+            }
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PROMISEDROLE, player, role);
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player, rand() % NUM_PERSONALITIES);
+            float salary;
+            unsigned int years;
+            int askedRole;
+            demands->Ask(team, player, &salary, &years, &askedRole, 0, 1);
+            cContract contract;
+            contract.mSalary = manager->GetSalary(manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
+            contract.mYears = MAX(manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player), 1);
+            contract.mRole = role;
+            cContract demand;
+            demand.mSalary = demands->mSalary;
+            demand.mYears = demands->mYears;
+            demand.mRole = demands->mRole;
+            cContract lowest;
+            lowest.mSalary = demands->mLowestSalary;
+            lowest.mYears = demands->mFewestYears;
+            lowest.mRole = demands->mLowestRole;
+            manager->SetContractAdjustments(player, &contract, &demand, &lowest);
+        }
+    }
+}
+
+// The parts, in the order that IsUnhappy compares them.
+static const int kHappinessParts[NUM_HAPPINESS_PARTS] = { HAPPINESS_OWN, HAPPINESS_TEAM, HAPPINESS_ROLE, HAPPINESS_CONTRACT };
+
+// Unhappy is under 40. The part to blame is the one that gives the smallest share of what it could.
+int IsUnhappy(unsigned int player, int personality, int* part)
+{
+    float parts[NUM_HAPPINESS_PARTS] = { 0.0f };
+    float happiness = GetPlayerHappiness(player, &parts[HAPPINESS_OWN], &parts[HAPPINESS_TEAM],
+                                         &parts[HAPPINESS_ROLE], &parts[HAPPINESS_CONTRACT]);
+    if (happiness < 40.0f) {
+        float lowest = 99999.9f;
+        float share = 0.0f;
+        int games = CountClubGames(player);
+        for (int i = 0; i < NUM_HAPPINESS_PARTS; ++i) {
+            share = parts[i] / GetMostHappiness(player, personality, kHappinessParts[i], games);
+            if (share < lowest) {
+                lowest = share;
+                *part = i;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// The rating for a share of 0 to 1, by steps of 0.05 from 0.49 to 0.94.
+static int GetShareRating(float share)
+{
+    const float steps[MAX_MANAGER_RATING] = { 0.94f, 0.89f, 0.84f, 0.79f, 0.74f, 0.69f, 0.64f, 0.59f, 0.54f, 0.49f };
+    for (int i = 0; i < MAX_MANAGER_RATING; ++i) {
+        if (share > steps[i])
+            return MAX_MANAGER_RATING - i;
+    }
+    return 0;
+}
+
+// The shares of games won that the columns of the table of ratings begin at, and the one of them that
+// each sixth of the league by strength is held to in the first year.
+static const float kManagerRatingSteps[NUM_MANAGER_RATING_STEPS] = { 0.648f, 0.623f, 0.598f, 0.574f, 0.549f, 0.524f, 0.5f, 0.475f,
+                                       0.45f, 0.425f, 0.401f, 0.376f, 0.351f, 0.327f, 0.0f };
+static const signed char kFirstYearSteps[cTeamRanking::kNumTiers] = { 2, 4, 5, 6, 7, 9 };
+static const int kRatings[cTeamRanking::kNumTiers][NUM_MANAGER_RATING_STEPS] = {
+    { 6, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+    { 7, 6, 5, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0 },
+    { 7, 6, 6, 5, 4, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0 },
+    { 8, 7, 6, 6, 5, 4, 4, 3, 2, 1, 0, 0, 0, 0, 0 },
+    { 8, 8, 7, 7, 6, 6, 5, 4, 4, 3, 2, 1, 0, 0, 0 },
+    { 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 2, 1, 0 },
+};
+
+// The rating comes from the share of games won and from how strong the club should be. Last year counts less
+// and less, and not at all after about six tenths of the season. Each goal of the owner that is reached,
+// or that a long one is on course for after a third of the season, adds to it. Outside the
+// regular season more than 6 games won are worth a 6 at least, and more than 10 an 8.
+int GetManagerRating()
+{
+    if (cFESettings::Get()->mIsManagerShareForced)
+        return GetShareRating(cFESettings::Get()->mForcedManagerShare);
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cSeason* season = cSeason::Get();
+    unsigned int user = manager->GetLabelRowWord(0);
+    cSeasonCalendar* calendar = season->mCalendar;
+    int isRegularSeason = season->IsRegularSeason();
+    float played = season->IsRegularSeason()
+                       ? (float)(season->GetCurrentDay() - calendar->GetFirstDay())
+                             / (float)(calendar->GetLastDay() - calendar->GetFirstDay())
+                       : 1.0f;
+    int year = manager->ReadPayloadValueByKey(ORG_NUMYEARSIN, user);
+    unsigned int team = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, user);
+    int tier = manager->ReadLookupIntByKey(TEAM_STRENGTH_TIER, team);
+    float weight = Min(played * 1.7f, 1.0f);
+    int isThisYear = 0;
+    if (isRegularSeason)
+        isThisYear = 1;
+    float now = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, isThisYear);
+    float before;
+    if (year == 0)
+        before = kManagerRatingSteps[kFirstYearSteps[tier]] + 0.005f;
+    else
+        before = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 0);
+    float winning = Min(before * (1.0f - weight) + now * weight, 1.0f);
+    int step;
+    for (step = 0; step < NUM_MANAGER_RATING_STEPS; ++step) {
+        if (winning >= kManagerRatingSteps[step])
+            break;
+    }
+    int rating = step != NUM_MANAGER_RATING_STEPS ? kRatings[tier][step] : 0;
+    cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
+    const float points[cTeamGoals::kNumGoals] = { 1.0f, 0.5f, 0.5f, 0.4f, 0.4f, 0.5f, 0.4f, 0.4f };
+    float sum = 0.0f;
+    int slot;
+    for (slot = 0; slot < cTeamGoals::kNumLongGoals; ++slot) {
+        if (played > 0.333f) {
+            if (goals.IsOnCourse(slot, year % 3))
+                sum += points[slot];
+        } else if (goals.IsReached(slot)) {
+            sum += points[slot];
+        }
+    }
+    for (; slot < cTeamGoals::kNumGoals; ++slot) {
+        if (goals.IsReached(slot))
+            sum += points[slot];
+    }
+    rating = Min(rating + (int)sum, MAX_MANAGER_RATING);
+    if (!isRegularSeason) {
+        int wins = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
+        if (wins > 10)
+            rating = Max(8, rating);
+        else if (wins > 6)
+            rating = Max(6, rating);
+    }
+    return rating;
+}
+
+// The text that the screens show for a rating.
+int GetManagerRatingText(int rating)
+{
+    return kManagerRatings[rating].mText;
+}
+
+// The same for the rating that the manager has now.
+int GetManagerRatingText()
+{
+    return GetManagerRatingText(GetManagerRating());
+}
+
 // Reads the odds that a club keeps its players.
 cOffseasonTeam::cOffseasonTeam()
 {
@@ -7673,6 +8897,1232 @@ void cOffseasonTeam::ResignPlayers()
     }
 }
 
+// The offseason has no draft and nobody to sign yet.
+cOffseason::cOffseason()
+    : mProgress(0),
+      mPlayerGenerator(0),
+      mDraft(0),
+      mTeam(0),
+      mStage(OFFSEASON_PREPARE),
+      mOrganization(0),
+      mHasListedPlayers(0),
+      mBidders(kAllBidders),
+      mUserPasses(0)
+{
+}
+
+// Deletes what is left.
+cOffseason::~cOffseason()
+{
+    Delete();
+}
+
+// Empties the user's email and makes what the offseason works with.
+void cOffseason::Create()
+{
+    lbl_8061930C->GetEmailInbox()->Clear();
+    if (!mPlayerGenerator)
+        mPlayerGenerator = new ((cMemHeap*)0x100) cPlayerGenerator;
+    if (!mDraft)
+        mDraft = new ((cMemHeap*)0x100) cPlayerDraft;
+    if (!mTeam)
+        mTeam = new ((cMemHeap*)0x100) cOffseasonTeam;
+}
+
+// Has the next Update begin the offseason.
+void cOffseason::Start()
+{
+    mStage = OFFSEASON_START;
+}
+
+// Prepares the signing of the free agents, once: lists them, best first, and works out how much money and
+// how many places each club has.
+void cOffseason::ListPlayers(int withUser)
+{
+    if (mHasListedPlayers)
+        return;
+    lbl_8061930C->ClearLinkRows();
+    cDatabaseTableManager* manager = lbl_8061930C;
+    float reserve = manager->mSalaryBase * 15.0f;
+    ListFreeAgents(&mPlayers, 0);
+    unsigned int user = manager->GetLabelRowWord(0);
+    for (int i = 0; i < kNumClubs; ++i) {
+        unsigned int organization = manager->GetPayloadRowKey(i);
+        if (organization == user && !withUser) {
+            mMoney[i] = 0.0f;
+            mOpenPlaces[i] = 0;
+        } else {
+            mMoney[i] = manager->GetMoneyLeft(organization) - reserve;
+            cPickListOf<int, 250> players;
+            ListOrganizationPlayers(&players, organization);
+            mOpenPlaces[i] = kMaxOrganizationPlayers - players.GetCount();
+        }
+    }
+    SortByOverall(&mPlayers, 1);
+    mBidders = kAllBidders;
+    if (mUserPasses) {
+        cDatabaseTableManager* manager = lbl_8061930C;
+        unsigned int user = manager->GetLabelRowWord(0);
+        for (int i = 0; i < kNumClubs; ++i) {
+            if (manager->GetPayloadRowKey(i) == user) {
+                mBidders &= ~(1 << i);
+                break;
+            }
+        }
+    }
+    mHasListedPlayers = 1;
+}
+
+// Leaves the user's club out of the signing.
+void cOffseason::PassOnFreeAgents()
+{
+    mUserPasses = 1;
+}
+
+// Takes up to 50 turns. In each a club is drawn at random, the same one again perhaps, and signs the best free
+// agent it can pay who would find a place. EA's mistake: the cases for the pitchers have no breaks, so every
+// one of them is promised a reliever's role.
+void cOffseason::SignFreeAgents()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (int turn = 0; turn < 50; ++turn) {
+        int club = (int)(GetRandomFraction() * kNumClubs);
+        if (mBidders & (1 << club)) {
+            int count = Min((int)mPlayers.GetCount(), 200);
+            int i;
+            for (i = 0; i < count; ++i) {
+                if (i % 32 == 0)
+                    SYNCTASK_run(0);
+                unsigned int player = mPlayers[i];
+                float salary = manager->GetSalary(manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
+                if (mMoney[club] > salary) {
+                    unsigned int organization = manager->GetPayloadRowKey(club);
+                    int place;
+                    if (fn_8055F104(organization, player, 0, &place)) {
+                        cContract contract;
+                        contract.mSalary = salary;
+                        contract.mYears = 3;
+                        if (manager->IsPitcher(player)) {
+                            switch (place) {
+                            case 8:
+                            case 9:
+                                contract.mRole = PITCHER_ROLE_ACE;
+                            case 10:
+                            case 11:
+                            case 12:
+                                contract.mRole = PITCHER_ROLE_STARTER;
+                            case 13:
+                            case 14:
+                            case 15:
+                            case 16:
+                            default:
+                                contract.mRole = PITCHER_ROLE_RELIEVER;
+                            }
+                        } else {
+                            contract.mRole = place <= 16 ? HITTER_ROLE_REGULAR : HITTER_ROLE_BENCH;
+                        }
+                        cContract signedContract = contract;
+                        cContract lowest = contract;
+                        manager->SignPlayer(player, organization, &contract, &signedContract, &lowest, 0);
+                        mMoney[club] -= salary;
+                        --mOpenPlaces[club];
+                        mPlayers.Remove(i);
+                        --i;
+                        break;
+                    }
+                }
+            }
+            if (i == count)
+                mMoney[club] = 0.0f;
+        }
+        if (mMoney[club] < manager->mSalaryBase || mOpenPlaces[club] <= 0)
+            mBidders &= ~(1 << club);
+        if (!mBidders)
+            break;
+    }
+}
+
+// Puts the clubs of the organizations in order with the free agents who are left.
+void cOffseason::FillRosters(int withUser)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int user = manager->GetLabelRowWord(0);
+    for (int i = 0; i < kNumClubs; ++i) {
+        unsigned int organization = manager->GetPayloadRowKey(i);
+        unsigned int team = manager->ReadPayloadReferenceByRow(ORG_TEAM_MLB, i);
+        if (organization != user || withUser)
+            fn_8055EBAC(team, &mPlayers);
+    }
+}
+
+// The points of ability that a player wins or loses by a minigame of spring training. A score over the
+// limit gives one for each time the limit fits in what is above it, and a score of three quarters of the limit
+// or less costs two, of half of it or less four. With what the player has already, it stays from -4 to 5.
+int cOffseason::GetMiniGameReward(unsigned int player, int miniGame, int hand, int score) const
+{
+    int limit = miniGame == MINIGAME_PITCHING ? 6000 : 15000;
+    int points = 0;
+    switch (miniGame) {
+    case MINIGAME_UNK6:
+    case MINIGAME_BATTING:
+    case MINIGAME_PITCHING:
+        if (score > limit)
+            points = (score - limit) / limit;
+        else if (score <= limit * 3 / 4) {
+            if (score > limit / 2)
+                points = -2;
+            else
+                points = -4;
+        }
+        break;
+    }
+    return CLAMP(points, -4 - GetMiniGamePoints(player, miniGame, hand), 5 - GetMiniGamePoints(player, miniGame, hand));
+}
+
+// Deletes what the offseason works with.
+void cOffseason::Delete()
+{
+    DELETE_AND_CLEAR(mProgress);
+    DELETE_AND_CLEAR(mPlayerGenerator);
+    DELETE_AND_CLEAR(mDraft);
+    DELETE_AND_CLEAR(mTeam);
+}
+
+// The players of the draft.
+cPickList<int>* cOffseason::GetDraftPlayers()
+{
+    return &mDraft->mPlayers;
+}
+
+// The clubs, in the order they pick.
+cPickList<int>* cOffseason::GetDraftTurns()
+{
+    return &mDraft->mTurns;
+}
+
+// The organizations, in the order they pick their staff.
+cPickList<int>* cOffseason::GetStaffDraftTurns()
+{
+    return &mDraft->mStaffTurns;
+}
+
+// Goes on with the offseason. Each call does one stage, one pick of the draft, one lot of signings or one
+// organization.
+void cOffseason::Update()
+{
+    switch (mStage) {
+    case OFFSEASON_START: {
+        ProgressPlayers();
+        cDatabaseTableManager* manager = lbl_8061930C;
+        manager->ResetPlayerConditions(RESET_FRESHNESS);
+        manager->ResetPitcherEnergy(1);
+        ChooseProspects();
+        lbl_8061930C->ClearSecondaryRows();
+        mStage = OFFSEASON_DONE;
+        break;
+    }
+    case OFFSEASON_PREPARE:
+        mDraft->Prepare(0);
+        ++mStage;
+        break;
+    case OFFSEASON_RETIREMENTS:
+        ResetPlayers();
+        mDraft->GeneratePlayers(1, 0);
+        mDraft->Start();
+        ++mStage;
+        ClearOfferCounts();
+        ClearTradeBlocks();
+        break;
+    case OFFSEASON_DRAFT_ORDER:
+        mStage = OFFSEASON_DRAFT;
+        break;
+    case OFFSEASON_DRAFT:
+        if (!mDraft->IsDone())
+            Draft();
+        if (mDraft->IsDone()) {
+            if (mDraft->mIsFantasy == 1) {
+                SetBudgets();
+                cSeason::Get()->FillRosters();
+                cDatabaseTableManager* manager = lbl_8061930C;
+                unsigned int user = manager->GetLabelRowWord(0);
+                for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
+                    fn_8055D124(manager, manager->ReadPayloadIntByKey(GetLevelTeamField(level), user));
+            }
+            ++mStage;
+        }
+        break;
+    case OFFSEASON_DRAFT_DONE:
+        if (mDraft->mIsFantasy == 1) {
+            mStage = OFFSEASON_DONE;
+        } else {
+            mStage = OFFSEASON_CONTRACTS;
+            AdvanceContracts();
+        }
+        break;
+    case OFFSEASON_CONTRACTS:
+        lbl_8061930C->ResetRotations();
+        ChangeBudgets(1);
+        SignDraftedPlayers(ORGANIZATIONS_WITHOUT_USERS);
+        ResignPlayers(ORGANIZATIONS_WITHOUT_USERS);
+        Unk8055440C();
+        ++mStage;
+        break;
+    case OFFSEASON_FREE_AGENTS:
+        Unk8055440C();
+        ListPlayers(0);
+        SignFreeAgents();
+        if (!mBidders) {
+            FillRosters(0);
+            mOrganization = 0;
+            ++mStage;
+            if (cFESettings::Get()->IsDynasty())
+                ++mStage;
+        }
+        break;
+    case OFFSEASON_STAFF:
+        mStage = OFFSEASON_ROSTERS;
+        break;
+    case OFFSEASON_ROSTERS:
+        if (mOrganization < lbl_8061930C->CountPayloadRows()) {
+            if (lbl_8061930C->ReadPayloadIntByRow(ORG_IS_FRANCHISE, mOrganization)) {
+                unsigned int organization = lbl_8061930C->GetPayloadRowKey(mOrganization);
+                if (organization != lbl_8061930C->GetLabelRowWord(0)) {
+                    SYNCTASK_run(0);
+                    fn_80560B44(organization, 0, 1);
+                }
+            }
+            ++mOrganization;
+        } else {
+            ++mStage;
+        }
+        break;
+    case OFFSEASON_DONE:
+        break;
+    }
+}
+
+// Goes straight to the draft, for a league that begins with one.
+void cOffseason::StartWithDraft()
+{
+    ResetPlayers();
+    SetBudgets();
+    mStage = OFFSEASON_DRAFT;
+}
+
+// Starts the draft of the whole league.
+void cOffseason::StartFantasyDraft(int order, int pickMode)
+{
+    mDraft->StartFantasyDraft(order, pickMode);
+}
+
+// Starts the draft of the staff.
+void cOffseason::StartStaffDraft(int order, int pickMode)
+{
+    mDraft->StartStaffDraft(order, pickMode);
+}
+
+// Gives every organization of a dynasty its staff.
+void cOffseason::AssignDynastyStaff()
+{
+    mDraft->AssignDynastyStaff();
+}
+
+// Has the organizations pick their staff.
+void cOffseason::DraftStaff()
+{
+    mDraft->DraftStaff();
+}
+
+// Signs the players that the clubs have drafted: for the organizations that are nobody's, for those of the
+// users, or for all of them.
+void cOffseason::SignDraftedPlayers(int which)
+{
+    unsigned int turn = 0;
+    cPlayerDraft* draft = mDraft;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int count = draft->mTurns.GetCount();
+    for (turn = 0; turn < count; ++turn) {
+        if (turn % 16 == 0)
+            SYNCTASK_run(0);
+        unsigned int organization = manager->GetOrganization(draft->mTurns[turn]);
+        int isIncluded = 1;
+        if (which == ORGANIZATIONS_WITHOUT_USERS) {
+            for (unsigned int i = 0; i < manager->CountLabelRows(); ++i) {
+                if (manager->GetLabelRowWord(i) == organization) {
+                    isIncluded = 0;
+                    break;
+                }
+            }
+        } else if (which == ORGANIZATIONS_OF_USERS) {
+            isIncluded = 0;
+            for (unsigned int i = 0; i < manager->CountLabelRows(); ++i) {
+                if (manager->GetLabelRowWord(i) == organization) {
+                    isIncluded = 1;
+                    break;
+                }
+            }
+        }
+        if (isIncluded == 1)
+            SignPicks(organization, mDraft, turn);
+    }
+}
+
+// Does nothing.
+void cOffseason::Unk8055440C()
+{
+}
+
+// Settles the contracts that are over, for the same organizations as SignDraftedPlayers.
+void cOffseason::ResignPlayers(int which)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int count = manager->CountPayloadRows();
+    int today = manager->GetCurrentDay();
+    for (unsigned int row = 0; row < count; ++row) {
+        SYNCTASK_run(0);
+        if (manager->ReadPayloadIntByRow(ORG_IS_FRANCHISE, row)) {
+            unsigned int organization = manager->GetPayloadRowKey(row);
+            int isIncluded = 1;
+            if (which == ORGANIZATIONS_WITHOUT_USERS) {
+                for (unsigned int i = 0; i < manager->CountLabelRows(); ++i) {
+                    if (organization == manager->GetLabelRowWord(i)) {
+                        isIncluded = 0;
+                        break;
+                    }
+                }
+            } else if (which == ORGANIZATIONS_OF_USERS) {
+                isIncluded = 0;
+                for (unsigned int i = 0; i < manager->CountLabelRows(); ++i) {
+                    if (organization == manager->GetLabelRowWord(i)) {
+                        isIncluded = 1;
+                        break;
+                    }
+                }
+            }
+            if (isIncluded == 1)
+                ResignOrganization(organization, today);
+        }
+    }
+}
+
+// Settles them for the four clubs of an organization.
+void cOffseason::ResignOrganization(unsigned int organization, int today)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int major = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+    unsigned int tripleA = manager->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
+    unsigned int doubleA = manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
+    unsigned int singleA = manager->ReadPayloadIntByKey(ORG_TEAM_A, organization);
+    mTeam->Load(major, today);
+    mTeam->ResignPlayers();
+    mTeam->Load(tripleA, today);
+    mTeam->ResignPlayers();
+    mTeam->Load(doubleA, today);
+    mTeam->ResignPlayers();
+    mTeam->Load(singleA, today);
+    mTeam->ResignPlayers();
+}
+
+// What a rating of the staff adds to the odds that a player gets better, in percent.
+static inline int GetStaffEffect(int rating)
+{
+    if (rating < 40)
+        return -20;
+    if (rating <= 60)
+        return -10;
+    if (rating <= 70)
+        return 0;
+    if (rating <= 90)
+        return 10;
+    return 20;
+}
+
+// Fills in what an organization's staff does for its players, with the major league club or in the minors. A
+// job that is open leaves its numbers as they are.
+static void GetStaffEffects(cDatabaseTableManager* manager, cStaffEffects* effects, unsigned int organization,
+                            int isMinors)
+{
+    unsigned int member = manager->ReadPayloadReferenceByKey(
+        isMinors ? ORG_MINORS_HITTINGCOACH_NL : ORG_MLB_HITTINGCOACH_NL, organization);
+    if (member) {
+        effects->mPower = GetStaffEffect(manager->ReadTable1IntByKey(HITTINGCOACH_POWER, member));
+        effects->mContact = GetStaffEffect(manager->ReadTable1IntByKey(HITTINGCOACH_CONTACT, member));
+        effects->mBunting = GetStaffEffect(manager->ReadTable1IntByKey(HITTINGCOACH_BUNTING, member));
+        effects->mDiscipline = GetStaffEffect(manager->ReadTable1IntByKey(HITTINGCOACH_DISCIPLINE, member));
+    }
+    member = manager->ReadPayloadReferenceByKey(
+        isMinors ? ORG_MINORS_PITCHINGCOACH_NL : ORG_MLB_PITCHINGCOACH_NL, organization);
+    if (member) {
+        effects->mUnk10 = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_BUNTING_2, member));
+        effects->mControl = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_CONTROL, member));
+        effects->mUnk18 = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_CONTACT, member));
+        effects->mUnk1C = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_BUNTING, member));
+        effects->mUnk20 = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_BUNTING_3, member));
+    }
+    member = manager->ReadPayloadReferenceByKey(ORG_TRAINER_NL, organization);
+    if (member) {
+        effects->mDurability = GetStaffEffect(manager->ReadTable4IntByKey(TRAINER_DURABILITY, member));
+        effects->mArmStrength = GetStaffEffect(manager->ReadTable4IntByKey(TRAINER_ARMSTRENGTH, member));
+        effects->mLegStrength = GetStaffEffect(manager->ReadTable4IntByKey(TRAINER_LEGSTRENGTH, member));
+    }
+    member = manager->ReadPayloadReferenceByKey(
+        isMinors ? ORG_MINORS_MANAGER : ORG_MLB_MANAGER, organization);
+    if (member) {
+        effects->mBaserunning = GetStaffEffect(manager->ReadTable0IntByKey(MANAGER_BASERUNNING, member));
+        effects->mFielding = GetStaffEffect(manager->ReadTable0IntByKey(MANAGER_FIELDING, member));
+    }
+}
+
+// Changes every player's abilities for the next year. The user's players also have the help of their staff,
+// and those who hardly played are more likely to get worse: a hitter by 20 percent without a plate appearance,
+// and by less for each one up to 30. EA's mistake: the pitchers' number is the wrong way round. It is minus
+// the innings, so 19 innings cost 19 percent and none cost nothing. What the players won in the minigames of
+// spring training is added at the end.
+void cOffseason::ProgressPlayers()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (!mProgress)
+        mProgress = new ((cMemHeap*)0x100) cPlayerProgress;
+    cStaffEffects effects;
+    memset(&effects, 0, sizeof(effects));
+    int i;
+    unsigned int user = manager->GetLabelRowWord(0);
+    cPickListOf<int, 250> userPlayers;
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        cPickListOf<int, 250> players;
+        unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), user);
+        players.Clear();
+        ListTeamPlayers(&players, team);
+        memset(&effects, 0, sizeof(effects));
+        GetStaffEffects(manager, &effects, user, level != kTeamLevelMajor);
+        int count = players.GetCount();
+        for (i = 0; i < count; ++i) {
+            unsigned int player = players.GetPicked();
+            int shift = 0;
+            if (manager->IsPitcher(player)) {
+                int innings = manager->GetPitchingStat(PITCHING_INNINGS, player, STATS_THIS_YEAR);
+                if (innings < 20)
+                    shift = (int)(-1.0f * innings);
+            } else {
+                int plateAppearances =
+                    manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, STATS_THIS_YEAR, ALL_STAT_SPLITS);
+                if (plateAppearances < 30)
+                    shift = -20 - (int)(plateAppearances * (-20.0f / 30.0f));
+            }
+            fn_80556FB4(mProgress, player, &effects, shift);
+            players.Step();
+        }
+        userPlayers.AppendList(players);
+    }
+    int count = manager->CountAuxiliaryTableRows();
+    for (i = 1; i < count; ++i) {
+        if (!manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, i)) {
+            unsigned int player = manager->GetAuxiliaryGroupRowKey(i, 1);
+            if (userPlayers.Find(player) == -1)
+                fn_80556FB4(mProgress, player, 0, 0);
+        }
+        manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_TOOINJURED, i, 0);
+    }
+    DELETE_AND_CLEAR(mProgress);
+    int numEntries = manager->CountPayloadEntries(user);
+    for (i = 0; i < numEntries; ++i) {
+        unsigned int player = manager->GetPayloadEntryFirstWord(user, i);
+        int miniGame = manager->GetPayloadEntrySecondWord(user, i);
+        int points = manager->GetPayloadEntryFourthWord(user, i);
+        switch (miniGame) {
+        case MINIGAME_UNK6:
+        case MINIGAME_BATTING: {
+            int side = manager->GetPayloadEntryFifthWord(user, i) == 1 ? 0 : 1;
+            manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, side,
+                manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, side) + points);
+            manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, side,
+                manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, side) + points);
+            break;
+        }
+        case MINIGAME_PITCHING: {
+            int fields[5] = { PITCHATTRIB_FASTBALL_CONTROL, PITCHATTRIB_PITCH2_CONTROL, PITCHATTRIB_PITCH3_CONTROL,
+                              PITCHATTRIB_PITCH4_CONTROL, PITCHATTRIB_PITCH5_CONTROL };
+            for (int j = 0; j < 5; ++j) {
+                int control = manager->ReadExtendedIntByKey(fields[j], player);
+                manager->WriteExtendedIntByKey(fields[j], player, control + points);
+            }
+            break;
+        }
+        }
+    }
+}
+
+// Takes a year off every contract, the players' and those of the user's staff.
+void cOffseason::AdvanceContracts()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int count = manager->CountAuxiliaryTableRows();
+    unsigned int row = 0;
+    int years = 0;
+    for (row = 0; row < count; ++row) {
+        if (row % 256 == 0)
+            SYNCTASK_run(0);
+        years = manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_CONTRACT_LENGTH, row);
+        manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_CONTRACT_LENGTH, row, years > 1 ? years - 1 : 0);
+    }
+    unsigned int user = manager->GetLabelRowWord(0);
+    for (eStaffPosition position = STAFF_MLB_MANAGER; position <= STAFF_TRAINER; ++position) {
+        int field = GetStaffField(position);
+        int kind = GetStaffKind(position);
+        unsigned int member = manager->ReadPayloadReferenceByKey(field, user);
+        if (member) {
+            years = GetStaffContractYears(kind, member);
+            if (years > 0)
+                SetStaffContractYears(kind, member, years - 1);
+        }
+    }
+}
+
+// Forgets how many offers each player has had.
+void cOffseason::ClearOfferCounts()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int count = manager->CountAuxiliaryTableRows();
+    for (unsigned int row = 1; row < count; ++row)
+        manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_OFFERCOUNT, row, 0);
+}
+
+// Takes everybody off the trade blocks of the clubs in the leagues.
+void cOffseason::ClearTradeBlocks()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cTeamList<130> teams;
+    ListTeams(&teams, TEAMS_IN_LEAGUES | TEAMS_ALL_LEVELS);
+    int count = teams.GetCount();
+    for (int i = 0; i < count; ++i) {
+        SYNCTASK_run(0);
+        manager->ClearTradeBlock(teams[i]);
+    }
+}
+
+// Heals and rests all the players, and takes them off the disabled lists.
+void cOffseason::ResetPlayers()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    manager->ResetPlayerConditions(RESET_FRESHNESS | RESET_INJURIES);
+    manager->ResetPitcherEnergy(1);
+    manager->ClearLinkRows();
+    unsigned int count = manager->CountTeamRows();
+    for (unsigned int row = 0; row < count; ++row) {
+        unsigned int team = manager->FindLookupKeyByFirstValue(row);
+        for (unsigned int list = 0; list < NUM_DISABLED_LISTS; ++list) {
+            while (manager->CountDisabledPlayers(team, list))
+                ActivatePlayer(team, list, 0);
+        }
+    }
+}
+
+// Lets the club whose turn it is pick, when it is not a user's.
+void cOffseason::Draft()
+{
+    if (!mDraft->IsUserTurn())
+        mDraft->PickForTeam(0);
+}
+
+// Brings the number of top prospects back to 100. A player stays one as long as he can be one; others take the
+// free places, drawn at random from those with the most stars.
+void cOffseason::ChooseProspects()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int numProspects = 0;
+    cPlayerList<3250> players;
+    cPlayerList<120> best;
+    cPlayerList<120> good;
+    ListAllPlayers(&players);
+    players.Rewind();
+    PackedCalendarDate opening;
+    int day = cSeason::Get()->GetDay();
+    opening.day = 1;
+    opening.month = 3;
+    opening.year = GetDayDate(day).year;
+    day = GetDayNumber(opening);
+    for (unsigned int i = 0; i < players.GetCount(); ++i) {
+        unsigned int player = players.GetPicked();
+        int canBeProspect = CanBeProspect(player, day);
+        int isProspect = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_TOPPROSPECT, player);
+        if (!canBeProspect) {
+            if (isProspect)
+                manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_TOPPROSPECT, player, 0);
+        } else if (!isProspect) {
+            int stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player);
+            if (stars == 4 && !best.IsFull())
+                best.Append(player);
+            else if (stars == 3)
+                good.Append(player);
+        } else {
+            ++numProspects;
+        }
+        players.Step();
+    }
+    int numOpen = 100 - numProspects;
+    for (int i = 0; i < numOpen; ++i) {
+        if (best.GetCount()) {
+            unsigned int place = rand() % best.GetCount();
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_TOPPROSPECT, best[place], 1);
+            best.Remove(place);
+        } else if (good.GetCount()) {
+            unsigned int place = rand() % good.GetCount();
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_TOPPROSPECT, good[place], 1);
+            good.Remove(place);
+        } else {
+            break;
+        }
+    }
+}
+
+// Whether a player can be a top prospect: four or five stars, under 30, and with little experience in the
+// majors: up to 14 games for a pitcher, up to 29 for the others.
+int cOffseason::CanBeProspect(unsigned int player, int today) const
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player);
+    if (stars != 3 && stars != 4)
+        return 0;
+    if (GetAgeOnDay(manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_BIRTHDAY, player), today) > 29)
+        return 0;
+    int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+    if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
+        if (manager->ReadExtendedTailIntByKey(CAREER_PITCHER_GAMES, player) > 14)
+            return 0;
+    } else {
+        if (manager->ReadAuxiliaryTailIntByKey(CAREER_GAMES, player) > 29)
+            return 0;
+    }
+    return 1;
+}
+
+// The first round that a level's clubs play.
+int GetFirstPlayoffRound(int level)
+{
+    switch (level) {
+    case kTeamLevelMajor:
+    case kTeamLevelA:
+        return PLAYOFF_ROUND_DIVISION;
+    case kTeamLevelAAA:
+    case kTeamLevelAA:
+        return PLAYOFF_ROUND_LEAGUE;
+    }
+    return PLAYOFF_ROUND_UNKNOWN;
+}
+
+// The schedule has the first game of every series of a round first, and then their other games as they
+// come. A game belongs to the series that one of its clubs plays in.
+int ListPlayoffSeries(int round, cPlayoffSeries* series, int count, int level)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int numSeries = GetNumPlayoffSeries(round, level);
+    int i;
+    int firstGame = 0;
+    int lastGame = 0;
+    for (i = 0; i < count; ++i)
+        series[i].Reset();
+    switch (round) {
+    case PLAYOFF_ROUND_DIVISION:
+        firstGame = 0;
+        lastGame = CountPlayoffGames(PLAYOFF_ROUND_DIVISION, level);
+        break;
+    case PLAYOFF_ROUND_LEAGUE:
+        firstGame = CountPlayoffGames(PLAYOFF_ROUND_DIVISION, level);
+        lastGame = firstGame + CountPlayoffGames(PLAYOFF_ROUND_LEAGUE, level);
+        break;
+    case PLAYOFF_ROUND_FINAL:
+        firstGame = CountPlayoffGames(PLAYOFF_ROUND_DIVISION, level);
+        firstGame += CountPlayoffGames(PLAYOFF_ROUND_LEAGUE, level);
+        lastGame = manager->CountGames(level);
+        break;
+    }
+    eLeague league = LEAGUE_AMERICAN;
+    eLeague lastLeague = LEAGUE_NATIONAL;
+    GetLevelLeagues(level, &league, &lastLeague);
+    int numLeagueSeries = GetNumLeagueSeries(round);
+    if (level == kTeamLevelMajor && numLeagueSeries > 1)
+        numLeagueSeries /= 2;
+    for (int first = 0; first < numSeries;) {
+        for (int j = 0; j < numLeagueSeries; ++j)
+            series[first + j].SetUp(league, round);
+        first += numLeagueSeries;
+        ++league;
+    }
+    unsigned int teams[kMaxPlayoffSeries];
+    int game = firstGame;
+    for (i = 0; i < numSeries; ++i, ++game) {
+        series[i].AddGame(game);
+        teams[i] = series[i].GetHomeTeam();
+    }
+    for (; game < lastGame; ++game) {
+        unsigned int home = manager->GetGameTeam(game, TEAM_HOME, level);
+        unsigned int away = manager->GetGameTeam(game, TEAM_AWAY, level);
+        for (i = 0; i < numSeries; ++i) {
+            if (home == teams[i] || away == teams[i]) {
+                series[i].AddGame(game);
+                break;
+            }
+        }
+    }
+    return numSeries;
+}
+
+// Looks at the clubs that play each series of the round.
+int FindPlayoffSeries(cPlayoffSeries* series, int* index, int round, unsigned int team)
+{
+    *index = 0;
+    cPlayoffSeries all[kMaxPlayoffSeries];
+    int count = ListPlayoffSeries(round, all, kMaxPlayoffSeries, lbl_8061930C->GetTeamLevel(team));
+    for (int i = 0; i < count; ++i) {
+        if (all[i].GetHomeTeam() == team || all[i].GetAwayTeam() == team) {
+            *series = all[i];
+            *index = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// The most games that a level can play in a round.
+int CountPlayoffGames(int round, int level)
+{
+    int count = 0;
+    switch (level) {
+    case kTeamLevelMajor:
+        count = GetNumPlayoffSeries(round, level) * GetPlayoffSeriesLength(round, LEAGUE_AMERICAN);
+        break;
+    case kTeamLevelAAA:
+    case kTeamLevelAA:
+    case kTeamLevelA: {
+        eLeague league = LEAGUE_AMERICAN;
+        eLeague lastLeague = LEAGUE_NATIONAL;
+        GetLevelLeagues(level, &league, &lastLeague);
+        for (; league <= lastLeague; ++league)
+            count += GetNumLeagueSeries(round) * GetPlayoffSeriesLength(round, league);
+        break;
+    }
+    default:
+        count = 0;
+        break;
+    }
+    return count;
+}
+
+// The series of a round in one league, or in both leagues of the majors.
+int GetNumLeagueSeries(int round)
+{
+    switch (round) {
+    case PLAYOFF_ROUND_DIVISION:
+        return 4;
+    case PLAYOFF_ROUND_LEAGUE:
+        return 2;
+    case PLAYOFF_ROUND_FINAL:
+        return 1;
+    }
+    return 0;
+}
+
+// The series of a round, for each level.
+extern const int kNumDivisionSeries[4];
+extern const int kNumLeagueSeries[4];
+extern const int kNumFinalSeries[4];
+// The most games of a series of each round, for each league.
+extern const int kDivisionSeriesLengths[10];
+extern const int kLeagueSeriesLengths[10];
+extern const int kFinalSeriesLengths[10];
+
+// The series that all the clubs of a level play in a round.
+int GetNumPlayoffSeries(int round, int level)
+{
+    switch (round) {
+    case PLAYOFF_ROUND_DIVISION:
+        return kNumDivisionSeries[level];
+    case PLAYOFF_ROUND_LEAGUE:
+        return kNumLeagueSeries[level];
+    case PLAYOFF_ROUND_FINAL:
+        return kNumFinalSeries[level];
+    }
+    return 0;
+}
+
+// The most games that a series of the round can have.
+int GetPlayoffSeriesLength(int round, int league)
+{
+    switch (round) {
+    case PLAYOFF_ROUND_DIVISION:
+        return kDivisionSeriesLengths[league];
+    case PLAYOFF_ROUND_LEAGUE:
+        return kLeagueSeriesLengths[league];
+    case PLAYOFF_ROUND_FINAL:
+        return kFinalSeriesLengths[league];
+    }
+    return 0;
+}
+
+// The round is over when all its series are, and the games of the next round are not on the schedule yet.
+int IsPlayoffRoundOver(int level)
+{
+    int round = GetPlayoffRound(level);
+    if (round >= PLAYOFF_ROUND_DIVISION && round <= PLAYOFF_ROUND_FINAL) {
+        cPlayoffSeries series[kMaxPlayoffSeries];
+        int count = ListPlayoffSeries(round, series, kMaxPlayoffSeries, level);
+        for (int i = 0; i < count; ++i) {
+            if (!series[i].IsOver())
+                return 0;
+        }
+        if (round <= PLAYOFF_ROUND_LEAGUE) {
+            int numPlanned = 0;
+            int numGames = lbl_8061930C->CountGames(level);
+            switch (round + 1) {
+            case PLAYOFF_ROUND_LEAGUE:
+                numPlanned = CountPlayoffGames(PLAYOFF_ROUND_DIVISION, level);
+                break;
+            case PLAYOFF_ROUND_FINAL:
+                numPlanned = CountPlayoffGames(PLAYOFF_ROUND_DIVISION, level);
+                numPlanned += CountPlayoffGames(PLAYOFF_ROUND_LEAGUE, level);
+                break;
+            }
+            if (numGames > numPlanned)
+                return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// What is decided for a club, an eDivisionRace. In the playoffs a series that it has won counts as clinched, and
+// a series lost or no game left as eliminated. In the regular season the standings of its division say it.
+int GetPlayoffStatus(unsigned int team, int level)
+{
+    unsigned int club = GetAffiliate(team, level);
+    int round = GetPlayoffRound(level);
+    if (round > PLAYOFF_ROUND_FINAL)
+        round = PLAYOFF_ROUND_FINAL;
+    if (round > PLAYOFF_ROUND_NONE) {
+        cPlayoffSeries series[kMaxPlayoffSeries];
+        int count = ListPlayoffSeries(round, series, kMaxPlayoffSeries, level);
+        unsigned int loser = 0;
+        for (int i = 0; i < count; ++i) {
+            if (series[i].IsOver()) {
+                if (series[i].GetWinner(&loser) == club)
+                    return RACE_CLINCHED;
+                if (loser == club)
+                    return RACE_ELIMINATED;
+            }
+        }
+        int game = lbl_8061930C->GetNextGame(level);
+        return cSeason::Get()->mCalendar->FindGame(game, kSearchForward, kGameNotPlayed, level, club, kOpponentAny,
+                                                   NUM_TEAM_SIDES, 0, kNoDivision) == kNoGame
+                   ? RACE_ELIMINATED
+                   : RACE_OPEN;
+    }
+    cStandings* standings = cSeason::Get()->GetStandings(level);
+    int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, club);
+    if (HasLeagueHalves(GetDivisionLeague(division)) == 1) {
+        int status = RACE_ELIMINATED;
+        switch (level) {
+        case kTeamLevelAA:
+            status = standings->GetStatus(division, club);
+            if (status == RACE_ELIMINATED)
+                status = ((cSplitSeasonStandings*)standings)->GetSecondHalfStatus(division, club);
+            break;
+        case kTeamLevelA:
+            status = standings->GetStatus(division, club);
+            if (status == RACE_ELIMINATED)
+                status = ((cSplitSeasonStandings*)standings)->GetSecondHalfStatus(division, club);
+            break;
+        }
+        return status;
+    }
+    return standings->GetStatus(division, club);
+}
+
+// Asks only when the playoffs are over.
+int IsWorldChampion(unsigned int organization)
+{
+    if (GetPlayoffRound(kTeamLevelMajor) == PLAYOFF_ROUND_OVER) {
+        cPlayoffSeries series;
+        ListPlayoffSeries(PLAYOFF_ROUND_FINAL, &series, 1, kTeamLevelMajor);
+        unsigned int loser = 0;
+        if (series.GetWinner(&loser) == lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization))
+            return 1;
+    }
+    return 0;
+}
+
+// A series without games.
+cPlayoffSeries::cPlayoffSeries() : mLeague(LEAGUE_AMERICAN), mRound(PLAYOFF_ROUND_LEAGUE), mNumGames(0)
+{
+    Reset();
+}
+
+// Forgets the games.
+void cPlayoffSeries::Reset()
+{
+    mLeague = LEAGUE_AMERICAN;
+    mNumGames = 0;
+    mRound = PLAYOFF_ROUND_LEAGUE;
+    for (int i = 0; i < kMaxGames; ++i)
+        mGames[i] = kNoGame;
+}
+
+// The club at home in the first game.
+unsigned int cPlayoffSeries::GetHomeTeam() const
+{
+    int game = mGames[0];
+    int level = GetLeagueLevel(mLeague);
+    return lbl_8061930C->GetGameTeam(game, TEAM_HOME, level);
+}
+
+// Its opponent.
+unsigned int cPlayoffSeries::GetAwayTeam() const
+{
+    int game = mGames[0];
+    int level = GetLeagueLevel(mLeague);
+    return lbl_8061930C->GetGameTeam(game, TEAM_AWAY, level);
+}
+
+// The club that has won the most games. When both have won as many, it is the visitor of the first game.
+unsigned int cPlayoffSeries::GetWinner(unsigned int* loser) const
+{
+    int home = 0;
+    int away = 0;
+    CountWins(&home, &away);
+    if (home > away) {
+        *loser = GetAwayTeam();
+        return GetHomeTeam();
+    }
+    *loser = GetHomeTeam();
+    return GetAwayTeam();
+}
+
+// A series ends when a club has won more than half of the games it can have.
+int cPlayoffSeries::IsOver() const
+{
+    int length = GetPlayoffSeriesLength(mRound, mLeague);
+    int home = 0;
+    int away = 0;
+    CountWins(&home, &away);
+    return home > length / 2 || away > length / 2;
+}
+
+// The games each club has won so far. The clubs change places in the course of a series, so each game's winner is
+// compared with the visitor of the first one.
+void cPlayoffSeries::CountWins(int* home, int* away) const
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int homeTeam = 0;
+    unsigned int team = GetAwayTeam();
+    *home = 0;
+    *away = 0;
+    for (int i = 0; i < mNumGames; ++i) {
+        int game = mGames[i];
+        int level = GetLeagueLevel(mLeague);
+        if (!manager->IsGamePlayed(game, level))
+            return;
+        int awayRuns = manager->GetGameRuns(game, TEAM_AWAY, level);
+        int homeRuns = manager->GetGameRuns(game, TEAM_HOME, level);
+        unsigned int awayTeam = manager->GetGameTeam(game, TEAM_AWAY, level);
+        homeTeam = manager->GetGameTeam(game, TEAM_HOME, level);
+        if (awayRuns > homeRuns) {
+            if (awayTeam == team)
+                ++*away;
+            else
+                ++*home;
+        } else if (homeRuns > awayRuns) {
+            if (homeTeam == team)
+                ++*away;
+            else
+                ++*home;
+        }
+    }
+}
+
+// Adds a game of the schedule.
+void cPlayoffSeries::AddGame(int game)
+{
+    mGames[mNumGames] = game;
+    ++mNumGames;
+}
+
+// Reads the odds that a rating goes up, goes down or stays. The file has a line for each age, from 18 to 45, one
+// block of them for each number of stars, and the lines begin with the age and the stars.
+void cProgressTable::LoadAdjust(const char* path)
+{
+    unsigned int remaining = 0;
+    char* text = (char*)LoadResource(path, 0x100, 7, (int*)&remaining);
+    const char* cursor = text;
+    const char* token;
+    ReadDelimitedToken(&cursor, &token, &remaining, '\n');
+    for (int stars = 0; stars < kNumStars; ++stars) {
+        for (int age = 0; age < kNumAges; ++age) {
+            int fileAge;
+            int fileStars;
+            ReadDelimitedIntInRange(&cursor, &remaining, &fileAge, kFirstAge, kFirstAge + kNumAges - 1, ',');
+            ReadDelimitedIntInRange(&cursor, &remaining, &fileStars, 1, kNumStars, ',');
+            for (int i = 0; i < NUM_PROGRESS; ++i) {
+                float value;
+                ReadDelimitedFloat(&cursor, &remaining, &value, i == NUM_PROGRESS - 1 ? '\n' : ',');
+                mAdjust[age][stars][i] = value;
+            }
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 7);
+}
+
+// Reads the odds of the sizes of a change, from a file for each direction. After two lines of titles comes a line
+// for each age, which has three numbers for each group of ratings.
+void cProgressTable::LoadChanges(const char* increases, const char* decreases)
+{
+    struct File {
+        const char* mPath;
+        float (*mTable)[kNumRatingGroups][kNumSizes];
+    };
+    float value;
+    File files[2] = { { increases, mIncreases }, { decreases, mDecreases } };
+    for (int i = 0; i < 2; ++i) {
+        unsigned int remaining = 0;
+        char* text = (char*)LoadResource(files[i].mPath, 0x100, 7, (int*)&remaining);
+        const char* cursor = text;
+        const char* token;
+        ReadDelimitedToken(&cursor, &token, &remaining, '\n');
+        ReadDelimitedToken(&cursor, &token, &remaining, '\n');
+        for (int age = 0; age < kNumAges; ++age) {
+            int fileAge;
+            ReadDelimitedIntInRange(&cursor, &remaining, &fileAge, kFirstAge, kFirstAge + kNumAges - 1, ',');
+            for (int group = 0; group < kNumRatingGroups; ++group) {
+                for (int size = 0; size < kNumSizes; ++size) {
+                    ReadDelimitedFloat(&cursor, &remaining, &value,
+                                       size == kNumSizes - 1 && group == kNumRatingGroups - 1 ? '\n' : ',');
+                    files[i].mTable[age][group][size] = value;
+                }
+            }
+        }
+        ReleaseResourceArchiveBuffer(text, 7);
+    }
+}
+
+// The ratings are in groups of 20 points, and the last one begins above 79.
+const float* cProgressTable::GetSizes(float rating, int age, int progress) const
+{
+    int group;
+    if (rating > 79.0f)
+        group = 3;
+    else if (rating > 59.0f)
+        group = 2;
+    else if (rating > 39.0f)
+        group = 1;
+    else
+        group = 0;
+    switch (progress) {
+    case PROGRESS_UP:
+        return mIncreases[age][group];
+    case PROGRESS_DOWN:
+        return mDecreases[age][group];
+    }
+    return 0;
+}
+
+// Draws the direction of the change first and then its size. A rating that stays still goes up
+// by a point one time in three.
+// EA's mistake: the help is turned around when the place in the order is 1, not when the rating goes down, and
+// the place cannot be 1 here. So help makes a drop bigger too.
+float cProgressTable::Change(float rating, int age, int stars, int shift, int sizeShift) const
+{
+    int row = Min(age - kFirstAge, kNumAges - 1);
+    int order[NUM_PROGRESS] = { PROGRESS_DOWN, PROGRESS_NONE, PROGRESS_UP };
+    float roll = GetRandomFraction() + shift * 0.01f;
+    if (roll < 0.0f)
+        roll = 0.0f;
+    float sum = 0.0f;
+    int i;
+    for (i = 0; i < NUM_PROGRESS; ++i) {
+        sum += mAdjust[row][stars][order[i]];
+        if (roll < sum)
+            break;
+    }
+    if (i == NUM_PROGRESS || order[i] == PROGRESS_NONE)
+        return rating + (int)(GetRandomFraction() * 3.0f - 1.0f);
+    const float* sizes = GetSizes(rating, row, order[i]);
+    int help = i == PROGRESS_DOWN ? -sizeShift : sizeShift;
+    roll = GetRandomFraction() + help * 0.01f;
+    sum = 0.0f;
+    int size;
+    for (size = 0; size < kNumSizes; ++size) {
+        sum += sizes[size];
+        if (roll < sum)
+            break;
+    }
+    if (size == kNumSizes)
+        size = 0;
+    int change = (int)(mStep * GetRandomFraction()) + mStep * size;
+    if (order[i] == PROGRESS_DOWN)
+        change = -change;
+    else
+        change += stars / 2;
+    return rating + change;
+}
+
+// Reads the tables, one for the hitters and one for the pitchers.
+cPlayerProgress::cPlayerProgress() : mHitters(0), mPitchers(0)
+{
+    LoadProgressBuffer();
+    if (!mHitters)
+        mHitters = new ((cMemHeap*)0x100) cProgressTable;
+    mHitters->LoadAdjust("progbadj.csv");
+    mHitters->LoadChanges("progbinc.csv", "progbdec.csv");
+    mHitters->mStep = 5;
+    if (!mPitchers)
+        mPitchers = new ((cMemHeap*)0x100) cProgressTable;
+    mPitchers->LoadAdjust("progpadj.csv");
+    mPitchers->LoadChanges("progpinc.csv", "progpdec.csv");
+    mPitchers->mStep = 3;
+    ReleaseProgressBuffer();
+}
+
+// Deletes the tables.
+cPlayerProgress::~cPlayerProgress()
+{
+    DELETE_AND_CLEAR(mHitters);
+    DELETE_AND_CLEAR(mPitchers);
+}
+
+// The slowest and the fastest that each pitch is thrown, in miles per hour.
+struct cPitchSpeeds {
+    signed char mSlowest;
+    signed char mFastest;
+};
+extern const cPitchSpeeds kPitchSpeeds[PITCH_FASTBALL];
+
+// Only the six slow kinds of pitch change, by twice the change the other way, so a pitcher whose fastball
+// gets faster throws them slower. Every pitch is then held to the limits of its kind, and all but the fastball to
+// two miles per hour less than the fastball.
+static void ChangePitchSpeed(cDatabaseTableManager* manager, int typeField, int speedField, unsigned int player,
+                             int change)
+{
+    int speed = manager->ReadExtendedIntByKey(speedField, player);
+    int pitch;
+    if (typeField != NUM_PITCH_ATTRIBS)
+        pitch = manager->ReadExtendedIntByKey(typeField, player);
+    else
+        pitch = PITCHTYPE_NONE;
+    switch (pitch) {
+    case PITCH_CHANGEUP:
+    case PITCH_CURVE:
+    case PITCH_KNUCKLE:
+    case PITCH_CIRCLECHANGE:
+    case PITCH_KNUCKLECURVE:
+    case PITCH_PALMBALL:
+        speed += change * -2;
+        break;
+    }
+    int fastball = manager->ReadExtendedIntByKey(PITCHATTRIB_FASTBALL_VELOCITY, player);
+    speed = CLAMP(speed, kPitchSpeeds[pitch].mSlowest, kPitchSpeeds[pitch].mFastest);
+    if (pitch != PITCHTYPE_NONE)
+        speed = CLAMP(speed, kPitchSpeeds[pitch].mSlowest, fastball - 2);
+    manager->WriteExtendedIntByKey(speedField, player, speed);
+}
+
 // The whole number nearest to a value that is not negative.
 static inline unsigned int RoundToNearest(const float& value)
 {
@@ -7705,6 +10155,111 @@ void SetSwingRatings(unsigned int player)
         manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_MISSSLOWBREAK, player, split, missSlowBreak);
         manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_MISSHARDBREAK, player, split, missHardBreak);
     }
+}
+
+// Nobody is left to go through until Start.
+cPlayerRecovery::cPlayerRecovery() : mResult(RECOVERY_OVER)
+{
+}
+
+// Frees nothing.
+cPlayerRecovery::~cPlayerRecovery()
+{
+}
+
+// Begins with the first player of the table.
+void cPlayerRecovery::Start()
+{
+    mRow = 0;
+    mNumRows = lbl_8061930C->CountAuxiliaryTableRows();
+    mUser = lbl_8061930C->GetLabelRowWord(0);
+}
+
+// Gives one player a day. His injury gets a day shorter, unless it lasts a year or he is suspended. What he did
+// today costs him energy, and a player who rested wins energy back. A pitcher's stamina comes back too, the faster
+// the better the club's trainer is.
+int cPlayerRecovery::Update()
+{
+    mResult = RECOVERY_NONE;
+    if (mRow >= mNumRows) {
+        mResult = RECOVERY_OVER;
+        return RECOVERY_OVER;
+    }
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int injury = manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_INJURYTYPE, mRow);
+    int days = manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_INJURYDURATION, mRow);
+    if (injury && injury != INJURY_SUSPENDED && days > 0 && days <= 364)
+        --days;
+    if (injury) {
+        if (days <= 0) {
+            manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_INJURYDURATION, mRow, 0);
+            manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_INJURYTYPE, mRow, 0);
+            unsigned int player = manager->FindAuxiliaryKeyByFirstValue(mRow);
+            unsigned int team = manager->GetPlayerTeam(player);
+            if (team) {
+                unsigned int major = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, mUser);
+                unsigned int tripleA = manager->ReadPayloadIntByKey(ORG_TEAM_AAA, mUser);
+                unsigned int doubleA = manager->ReadPayloadIntByKey(ORG_TEAM_AA, mUser);
+                unsigned int singleA = manager->ReadPayloadIntByKey(ORG_TEAM_A, mUser);
+                mPlayer = player;
+                mTeam = team;
+                mLevel = GetLeagueLevel(manager->ReadLookupIntByKey(TEAM_LEAGUE, team));
+                mInjury = injury;
+                if (team == major || team == tripleA || team == doubleA || team == singleA)
+                    mResult = RECOVERY_USER_HEALED;
+                else
+                    mResult = RECOVERY_OTHER_HEALED;
+            }
+        } else {
+            manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_INJURYDURATION, mRow, days);
+        }
+    }
+    float effort = manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_PLAYEDTODAY, mRow) / 16.0f;
+    int energy = manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_ENERGYLEVEL, mRow);
+    if (effort < 1.0f) {
+        float gain = (1.0f - effort) * 30.0f;
+        energy += (int)(gain + 0.5f);
+    } else {
+        float loss = (effort - 1.0f) * 2.0f;
+        energy -= (int)(loss + 0.5f);
+    }
+    manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_ENERGYLEVEL, mRow, energy);
+    manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_PLAYEDTODAY, mRow, 0);
+    unsigned int player = manager->FindAuxiliaryKeyByFirstValue(mRow);
+    if (manager->HasExtendedKey(player) == 1) {
+        unsigned int row = manager->FindExtendedRowOrDefault(player);
+        int stamina = manager->ReadExtendedIntByRow(PITCHATTRIB_CURRENT_STAMINA_NL, row);
+        int fullStamina = manager->ReadExtendedIntByRow(PITCHATTRIB_STAMINA, row);
+        if (stamina < fullStamina) {
+            int recovery = 70;
+            unsigned int team = manager->GetPlayerTeam(player);
+            if (team)
+                recovery = manager->ReadTable4IntByKey(TRAINER_RECOVERY,
+                    manager->ReadPayloadReferenceByKey(ORG_TRAINER_NL, manager->GetOrganization(team)));
+            manager->WriteExtendedIntByRow(PITCHATTRIB_CURRENT_STAMINA_NL, row,
+                                           RecoverStamina(stamina, fullStamina, recovery));
+        }
+    }
+    ++mRow;
+    return mResult;
+}
+
+// A pitcher wins back ten points a day and 15 percent of his full stamina, and by luck some more with a trainer
+// who is better than 70: fewer points than a sixth of what the trainer has above that.
+static int RecoverStamina(int stamina, int fullStamina, int trainer)
+{
+    int luck = 0;
+    if (trainer > 70) {
+        const float range = 30.0f;
+        float above = trainer - 70.0f;
+        float share = above / range;
+        float most = share * 5.0f;
+        if ((int)most > 0)
+            luck = rand() % (int)most;
+    }
+    int bonus = luck + 10;
+    int gain = (int)(fullStamina * 0.15f) + bonus;
+    return CLAMP(stamina + gain, 0, fullStamina);
 }
 
 // Orders keys of teams.
@@ -8103,6 +10658,253 @@ int cDraftPool::IsLeaving(int row, int extraYears, int isOldOnly)
     return roll < odds;
 }
 
+// Lists the free agents of the whole league for it.
+void FixRosters(unsigned int team)
+{
+    cPlayerList<3250> freeAgents;
+    ListFreeAgents(&freeAgents, 0);
+    fn_8055EBAC(team, &freeAgents);
+}
+
+// Signs the players that an organization picked in a place of the order, for what they ask of its major league
+// club, and sends them to Double-A.
+static void SignPicks(unsigned int organization, cPlayerDraft* draft, int turn)
+{
+    cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
+    unsigned int count = draft->mRound;
+    for (unsigned int round = 0; round < count; ++round) {
+        unsigned int player = draft->GetPick(turn, round);
+        if (!draft->IsPickSigned(turn, round)) {
+            float salary = 0.0f;
+            unsigned int years = 0;
+            int role;
+            demands->Ask(lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization), player, &salary, &years, &role,
+                         1, 0);
+            draft->Sign(player, salary, years, kTeamLevelAA);
+        }
+    }
+}
+
+// The next player takes the place of one who leaves, so the count only goes up when a player stays. A suspended
+// player is left alone.
+void DisableInjuredPlayers(unsigned int organization, int firstLevel)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (DatabaseTeamLevel level = (DatabaseTeamLevel)firstLevel; level <= kTeamLevelA; ++level) {
+        unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
+        unsigned int i = 0;
+        while (i < manager->CountTeamPlayers(team)) {
+            unsigned int player = manager->GetTeamPlayer(team, i);
+            int injury = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player);
+            if (injury && injury != INJURY_SUSPENDED) {
+                if (!DisablePlayer(team, player))
+                    ++i;
+            } else
+                ++i;
+        }
+    }
+}
+
+// An injury of 15 to 39 days takes a player to the first list and a longer one to the second. Each has room for
+// two. Whether he went.
+int DisablePlayer(unsigned int team, unsigned int player)
+{
+    int isDisabled = 0;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int today = cSeason::Get()->GetCurrentDay();
+    int days = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
+    if (days >= 15) {
+        if (days < 40) {
+            if (manager->CountDisabledPlayers(team, DISABLED_LIST_15_DAYS) < 2) {
+                isDisabled = 1;
+                manager->RemoveTeamPlayer(team, player);
+                manager->AddDisabledPlayer(team, DISABLED_LIST_15_DAYS, player, today);
+            }
+        } else {
+            if (manager->CountDisabledPlayers(team, DISABLED_LIST_60_DAYS) < 2) {
+                isDisabled = 1;
+                manager->RemoveTeamPlayer(team, player);
+                manager->AddDisabledPlayer(team, DISABLED_LIST_60_DAYS, player, today);
+            }
+        }
+    }
+    return isDisabled;
+}
+
+// Looks through a list again after each player who comes back.
+void ActivatePlayers(unsigned int organization, int firstLevel)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (DatabaseTeamLevel level = (DatabaseTeamLevel)firstLevel; level <= kTeamLevelA; ++level) {
+        unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
+        for (int list = 0; list < NUM_DISABLED_LISTS; ++list) {
+            int hasActivated;
+            do {
+                hasActivated = 0;
+                unsigned int count = manager->CountDisabledPlayers(team, list);
+                unsigned int place = 0;
+                if (place < count) {
+                    do {
+                        unsigned int player = manager->GetDisabledPlayer(team, list, place);
+                        if (manager->GetDisabledDaysLeft(team, list, player, cSeason::Get()->GetCurrentDay()) <= 0) {
+                            ActivatePlayer(team, list, place);
+                            hasActivated = 1;
+                            break;
+                        }
+                        ++place;
+                    } while (place < count);
+                }
+            } while (hasActivated);
+        }
+    }
+}
+
+// The player goes to the first of the organization's clubs that has fewer than 25. When all are full, he takes the
+// place of the worst player of his position who is worse than he is, or else of the worst pitcher or hitter.
+void ActivatePlayer(unsigned int team, unsigned int list, unsigned int place)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int isPlaced = 0;
+    unsigned int player = manager->GetDisabledPlayer(team, list, place);
+    unsigned int organization = manager->GetOrganization(team);
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        unsigned int club = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
+        if (manager->CountTeamPlayers(club) < 25) {
+            manager->RemoveDisabledPlayer(team, list, player);
+            isPlaced = 1;
+            manager->AddTeamPlayer(club, player);
+            break;
+        }
+    }
+    cPickListOf<int, 250> players;
+    if (!isPlaced) {
+        ListAllRosters(&players, organization);
+        unsigned int worst = 0;
+        SortByOverall(&players, 0);
+        int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+        float overall = GetPlayerOverall(player, 0);
+        float lowest = 0.0f;
+        for (unsigned int i = 0; i < players.GetCount(); ++i) {
+            unsigned int other = players[i];
+            if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, other) == position) {
+                float otherOverall = GetPlayerOverall(other, 0);
+                if (otherOverall < overall && (!worst || otherOverall < lowest)) {
+                    lowest = otherOverall;
+                    worst = other;
+                }
+            }
+        }
+        if (!worst) {
+            int isPitcher = manager->IsPitcher(player);
+            for (unsigned int i = 0; i < players.GetCount(); ++i) {
+                unsigned int other = players[i];
+                if (manager->IsPitcher(other) == isPitcher) {
+                    worst = other;
+                    break;
+                }
+            }
+        }
+        unsigned int club = manager->GetPlayerTeam(worst);
+        manager->ReleasePlayer(worst, 0);
+        manager->RemoveDisabledPlayer(team, list, player);
+        manager->AddTeamPlayer(club, player);
+    }
+    int injury = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player);
+    int days = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
+    if (injury && days > 0)
+        DisablePlayer(manager->GetPlayerTeam(player), player);
+}
+
+// Five places count for pitchers, three for an outfield position and one for any other. EA's mistakes: a player
+// who is better than one place goes into that place and then into every later one he beats too, so the best player
+// can fill them all, where the average of the best few was meant. And the places are never cleared, so each begins
+// as whatever its memory held.
+float GetPositionStrength(unsigned int team, int position)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int storage[25];
+    cPickListBase<int> players(storage, 25);
+    unsigned int count = manager->CountTeamPlayers(team);
+    unsigned int i;
+    for (i = 0; i < count; ++i) {
+        unsigned int player = manager->GetTeamPlayer(team, i);
+        int first = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+        int second = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player);
+        if (CanPlayPosition(position, first, second))
+            players.Append(player);
+    }
+    unsigned int numPlayers = players.GetCount();
+    unsigned int numCounted = 5;
+    if (position != POSITION_PITCHER) {
+        numCounted = 1;
+        if (position >= POSITION_LEFT_FIELD && position <= POSITION_RIGHT_FIELD)
+            numCounted = 3;
+    }
+    float best[5];
+    for (i = 0; i < numPlayers; ++i) {
+        float overall = GetPlayerOverall(players[i], 0);
+        for (unsigned int j = 0; j < numCounted; ++j) {
+            if (overall > best[j]) {
+                for (unsigned int k = numCounted - 1; k > j; --k)
+                    best[k] = best[k - 1];
+                best[j] = overall;
+            }
+        }
+    }
+    float sum = 0.0f;
+    for (i = 0; i < numCounted; ++i)
+        sum += best[i];
+    float average = sum / numCounted;
+    return average;
+}
+
+// Compares the nine positions of the field.
+int GetWeakestPosition(unsigned int team)
+{
+    float strength = 0.0f;
+    float lowest = 100.0f;
+    unsigned int position = 0;
+    unsigned int weakest = 0;
+    for (position = 0; position <= POSITION_RIGHT_FIELD; ++position) {
+        strength = GetPositionStrength(team, position);
+        if (lowest > strength) {
+            lowest = strength;
+            weakest = position;
+        }
+    }
+    return weakest;
+}
+
+// Looks at the players of all four clubs.
+int HasExpiredContract(unsigned int organization)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPickListOf<int, 250> players;
+    ListAllRosters(&players, organization);
+    int count = players.GetCount();
+    for (int i = 0; i < count; ++i) {
+        if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, players.GetPicked()) == 0)
+            return 1;
+        players.Step();
+    }
+    return 0;
+}
+
+// Releases them.
+void ReleaseExpiredPlayers(unsigned int organization)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPickListOf<int, 250> players;
+    ListAllRosters(&players, organization);
+    int count = players.GetCount();
+    for (int i = 0; i < count; ++i) {
+        unsigned int player = players.GetPicked();
+        if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player) == 0)
+            manager->ReleasePlayer(player, 0);
+        players.Step();
+    }
+}
+
 // Finds a club the free agent to go for: of those it can pay, the one whose place by overall is the
 // rank, which counts from 0 for the best, or the last one. Returns whether he would earn his place in the
 // team, or 0 when it can pay none.
@@ -8444,8 +11246,8 @@ int cPlayerDemands::IsAcceptable(unsigned int player, unsigned int team, float s
     return isEnough && isLongEnough && isGoodRole;
 }
 
-// Takes the salaries of the players in Single-A away.
-void ClearSingleASalaries()
+// Takes the salary of every player of the single-A teams, the last level, down to 0.
+void cPlayerDemands::ClearSingleASalaries()
 {
     cTeamList<130> teams;
     ListTeams(&teams, TEAMS_A);
@@ -9173,6 +11975,198 @@ float GetRandomFraction()
 {
     float fraction = gDatabaseRandom.Random(1000000, 0, 0) * 0.000001f;
     return fraction;
+}
+
+// The factors of the clubs' home parks (stadium.csv). Only the first two of each four are cleared; a
+// club that the file leaves out would keep whatever its memory held in the other two.
+cStadiumFactors::cStadiumFactors()
+{
+    for (int i = 0; i < kNumTeams; ++i) {
+        mFactors[i].mHomeRuns = 0.0f;
+        mFactors[i].mHits = 0.0f;
+    }
+    Load();
+}
+
+// Reads the file: after a line of titles, one line for each club with its name and the four factors.
+// The end of the name is written one byte late, past a byte that is already 0.
+void cStadiumFactors::Load()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    LoadProgressBuffer();
+    int length = 0;
+    char* text = (char*)LoadResource("stadium.csv", 0x100, 7, &length);
+    char* cursor = text;
+    char* end = text + length;
+    while (cursor < end && *cursor != '\n')
+        ++cursor;
+    for (++cursor; cursor < end; ++cursor) {
+        int nameLength = GetIdentifierLength(cursor);
+        char name[128] = { 0 };
+        strncpy(name, cursor, nameLength);
+        name[nameLength + 1] = 0;
+        int row = manager->GetTeamRow(HashTableKey(name));
+        if (row >= 0) {
+            while (cursor < end && *cursor != '\n' && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float homeRuns = atof(cursor);
+            while (cursor < end && *cursor != '\n' && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float hits = atof(cursor);
+            while (cursor < end && *cursor != '\n' && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float triples = atof(cursor);
+            while (cursor < end && *cursor != '\n' && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float doubles = atof(cursor);
+            mFactors[row].mHomeRuns = homeRuns;
+            mFactors[row].mHits = hits;
+            mFactors[row].mTriples = triples;
+            mFactors[row].mDoubles = doubles;
+        }
+        while (cursor < end && *cursor != '\n')
+            ++cursor;
+    }
+    ReleaseResourceArchiveBuffer(text, 7);
+    ReleaseProgressBuffer();
+}
+
+// The club's row in the database, which is also its place in the table.
+int cStadiumFactors::GetRow(unsigned int team) const
+{
+    return lbl_8061930C->GetTeamRow(team);
+}
+
+// How many more home runs than normal there are in the club's park: 0.1 is ten percent more, and 0 is a
+// normal park. A club with no row has a normal one.
+float cStadiumFactors::GetHomeRuns(unsigned int team) const
+{
+    unsigned int row = GetRow(team);
+    if (row < kNumTeams)
+        return mFactors[row].mHomeRuns;
+    return 0.0f;
+}
+
+// The same for hits of every kind.
+float cStadiumFactors::GetHits(unsigned int team) const
+{
+    unsigned int row = GetRow(team);
+    if (row < kNumTeams)
+        return mFactors[row].mHits;
+    return 0.0f;
+}
+
+// The same for triples.
+float cStadiumFactors::GetTriples(unsigned int team) const
+{
+    unsigned int row = GetRow(team);
+    if (row < kNumTeams)
+        return mFactors[row].mTriples;
+    return 0.0f;
+}
+
+// The same for doubles.
+float cStadiumFactors::GetDoubles(unsigned int team) const
+{
+    unsigned int row = GetRow(team);
+    if (row < kNumTeams)
+        return mFactors[row].mDoubles;
+    return 0.0f;
+}
+
+// Empties the standings of the divisions and the races for the wild card.
+void cStandings::Clear()
+{
+    for (unsigned int i = 0; i < NUM_DIVISIONS; ++i) {
+        mDivisions[i].Clear();
+        mDivisions[i].cDivisionStandings::ClearSkipped();
+    }
+    for (unsigned int i = 0; i < NUM_WILD_CARD_RACES; ++i) {
+        mWildCards[i].Clear();
+        mWildCards[i].cWildCardStandings::ClearSkipped();
+    }
+}
+
+// RACE_OPEN for a club of another division.
+int cStandings::GetStatus(int division, unsigned int team)
+{
+    unsigned int count = GetDivision(division)->GetCount();
+    for (unsigned int i = 0; i < count; ++i) {
+        if ((*GetDivision(division))[i].mTeam == team)
+            return (*GetDivision(division))[i].mRace;
+    }
+    return RACE_OPEN;
+}
+
+// 0 for a club of another division. EA asks whether it is an all-star or bonus club, which gives 0 too.
+float cStandings::GetGamesBehind(int division, unsigned int team)
+{
+    unsigned int count = GetDivision(division)->GetCount();
+    for (unsigned int i = 0; i < count; ++i) {
+        if ((*GetDivision(division))[i].mTeam == team)
+            return (*GetDivision(division))[i].mGamesBehind;
+    }
+    if (IsSpecialTeam(team))
+        return 0.0f;
+    return 0.0f;
+}
+
+// Empties the standings of both halves and the wild cards.
+void cSplitSeasonStandings::Clear()
+{
+    cStandings::Clear();
+    for (unsigned int i = 0; i < NUM_DIVISIONS; ++i) {
+        mSecondHalf[i].Clear();
+        mSecondHalf[i].cDivisionStandings::ClearSkipped();
+        mDivisionWildCards[i].Clear();
+        mDivisionWildCards[i].cDivisionStandings::ClearSkipped();
+    }
+}
+
+// In a division whose season has no halves, the status of the whole season.
+int cSplitSeasonStandings::GetSecondHalfStatus(int division, unsigned int team)
+{
+    if (HasDivisionHalves(division) == 1) {
+        int place = GetSecondHalf(division)->FindTeam(team);
+        if (place != -1)
+            return (*GetSecondHalf(division))[place].mRace;
+        return RACE_OPEN;
+    }
+    return GetStatus(division, team);
+}
+
+// Works out a division: each half, and the clubs that race for the wild card.
+void cSplitSeasonStandings::UpdateDivision(cPickList<int>* teams, int division)
+{
+    UpdateFirstHalf(teams, division);
+    UpdateSecondHalf(teams, division);
+    UpdateWildCard(teams, division);
+}
+
+// A division whose season has no halves has its whole season here.
+void cSplitSeasonStandings::UpdateFirstHalf(cPickList<int>* teams, int division)
+{
+    if (HasDivisionHalves(division) == 1)
+        UpdateHalf(teams, division, 0, GetFirstHalf(division));
+    else
+        cStandings::UpdateDivision(teams, division);
+}
+
+// Most divisions leave the first club of the first half out of the second, but only while mUnk1C of its entry,
+// which is not known, is 0.
+void cSplitSeasonStandings::UpdateSecondHalf(cPickList<int>* teams, int division)
+{
+    if (HasDivisionHalves(division) == 1) {
+        cDivisionStandings* first = GetFirstHalf(division);
+        cDivisionStandings* second = GetSecondHalf(division);
+        if (!CanDivisionWinBothHalves(division) && !first->GetCounted(0).mUnk1C)
+            second->Skip(first->GetCounted(0).mTeam);
+        UpdateHalf(teams, division, 1, second);
+    }
 }
 
 // Counts the wins and losses in the games that fit, up to a number of games, and the share won. A team
@@ -10728,7 +13722,7 @@ void DatabaseEmailTeamNews::SendWelcome(int isFirst)
 void DatabaseEmailTeamNews::SendRatingWarning(unsigned int team)
 {
     if (lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE) {
-        int rating = fn_80552D98();
+        int rating = GetManagerRating();
         if (rating <= 2) {
             DatabasePackedCodesRow email(GetKind(), team, (unsigned int)rating, 0, 0, 0, 0, 2, 0);
             Send(&email, 0, 0, 0);
@@ -11394,7 +14388,7 @@ void DatabaseEmailPlayerReport::SendUnasked(unsigned int organization, int sende
 {
     if (mBlocked)
         return;
-    fn_80552638(1);
+    KeepTeamHappiness(1);
     cPlayerList<40> players;
     cPlayerList<40> teamPlayers;
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -11412,7 +14406,7 @@ void DatabaseEmailPlayerReport::SendUnasked(unsigned int organization, int sende
                 int isListed = manager->IsDisabledPlayer(team, 0, player);
                 isListed = (isListed != 0) | (manager->IsDisabledPlayer(team, 1, player) != 0);
                 int injury = manager->ReadAuxiliaryIntByKey(0x1F, player);
-                if (fn_80552BE0(player, manager->ReadAuxiliaryIntByKey(0x1B, player), &reason) && !isListed
+                if (IsUnhappy(player, manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player), &reason) && !isListed
                     && !manager->ReadAuxiliaryIntByKey(0x33, player) && !injury
                     && !WasPlayerEmailed(player, kEmailPlayerReport)) {
                     unsigned int staff = 0;
@@ -11427,7 +14421,7 @@ void DatabaseEmailPlayerReport::SendUnasked(unsigned int organization, int sende
             }
         }
     }
-    fn_80552638(0);
+    KeepTeamHappiness(0);
 }
 
 // Picks the text by who writes: the manager, or one of two others.
@@ -11492,7 +14486,7 @@ int DatabaseEmailPlayerReport::SendReply(int slot, int day)
         isListed = (isListed != 0) | (manager->IsDisabledPlayer(team, 1, player) != 0);
         bool isHurt =
             manager->ReadAuxiliaryIntByKey(0x1F, player) || manager->ReadAuxiliaryIntByKey(0x33, player);
-        int hasReason = fn_80552BE0(player, manager->ReadAuxiliaryIntByKey(0x1B, player), &reason);
+        int hasReason = IsUnhappy(player, manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player), &reason);
         if (isListed && hasReason) {
             answer = 3;
         } else if (isHurt) {
@@ -12851,13 +15845,13 @@ void DatabaseEmailMoraleReport::CheckTeam(unsigned int team)
     float percentage = cSeason::Get()->GetTeamStrength(team);
     if (percentage <= 0.4f) {
         unsigned int player = 0;
-        fn_80552638(1);
+        KeepTeamHappiness(1);
         int isFound = 0;
         float lowest = 10000000.0f;
         int count = manager->CountTeamPlayers(team);
         for (int i = 0; i < count; ++i) {
             unsigned int candidate = manager->GetTeamPlayer(team, i);
-            float morale = fn_805520E4(candidate, 0, 0, 0, 0);
+            float morale = GetPlayerHappiness(candidate, 0, 0, 0, 0);
             if (morale < lowest && !WasPlayerEmailed(candidate, kEmailMoraleReport)) {
                 player = candidate;
                 isFound = 1;
@@ -12866,24 +15860,24 @@ void DatabaseEmailMoraleReport::CheckTeam(unsigned int team)
         }
         if (isFound) {
             int reason = 3;
-            fn_80552BE0(player, manager->ReadAuxiliaryIntByKey(0x1B, player), &reason);
+            IsUnhappy(player, manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player), &reason);
             int level = manager->GetTeamLevel(team);
             DatabasePackedCodesRow email(kEmailMoraleReport, player, 0,
                                          GetStaffMember(manager->GetLabelRowWord(0), 0, level),
                                          (signed char)reason, (signed char)level, 0, 0, 0);
             Send(&email, 0, 0, 0);
         }
-        fn_80552638(0);
+        KeepTeamHappiness(0);
     } else if (percentage >= 0.6f) {
         unsigned int player = 0;
-        fn_80552638(1);
+        KeepTeamHappiness(1);
         int isFound = 0;
         float highest = 0.0f;
         int count = manager->CountTeamPlayers(team);
         for (int i = 0; i < count; ++i) {
             unsigned int candidate = manager->GetTeamPlayer(team, i);
-            float morale = fn_805520E4(candidate, 0, 0, 0, 0);
-            if (manager->ReadAuxiliaryIntByKey(0x1B, candidate) == 3 && morale > highest && morale >= 60.0f
+            float morale = GetPlayerHappiness(candidate, 0, 0, 0, 0);
+            if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, candidate) == 3 && morale > highest && morale >= 60.0f
                 && !WasPlayerEmailed(candidate, kEmailMoraleReport)) {
                 player = candidate;
                 isFound = 1;
@@ -12900,7 +15894,7 @@ void DatabaseEmailMoraleReport::CheckTeam(unsigned int team)
             do {
                 other = players.RemoveAt(players.PickPosition());
                 if (other != player) {
-                    morale = fn_805520E4(other, 0, 0, 0, 0);
+                    morale = GetPlayerHappiness(other, 0, 0, 0, 0);
                     if (morale >= 50.0f) {
                         isFound = 1;
                         break;
@@ -12914,7 +15908,7 @@ void DatabaseEmailMoraleReport::CheckTeam(unsigned int team)
                 Send(&email, 0, 0, 0);
             }
         }
-        fn_80552638(0);
+        KeepTeamHappiness(0);
     }
 }
 
@@ -13335,8 +16329,6 @@ extern float lbl_80622DD8[kNumSeatSections];
 extern int lbl_80622DEC;
 extern int lbl_80622DF0;
 
-void fn_80551A04(char*& cursor, DatabaseBufferTransfer& transfer);
-float fn_80551A80(unsigned int team, int unk1);
 int fn_805986F8(unsigned int team);
 float fn_80598764();
 float fn_8059889C(unsigned int team);
@@ -14208,7 +17200,7 @@ void cOwnerFinances::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     mStores->Transfer(cursor, transfer);
     mSouvenirPrices->Transfer(cursor, transfer);
     mPromotions->Transfer(cursor, transfer);
-    fn_80551A04(cursor, transfer);
+    TransferFanHappiness(cursor, transfer);
     mNews->Transfer(cursor, transfer);
     mAttendance->Transfer(cursor, transfer);
     transfer.TransferBytes(cursor, mYearBalances, sizeof(mYearBalances));
@@ -14506,7 +17498,8 @@ void cOwnerLedger::BookDay()
     }
 }
 
-// Books a day of the regular season, or of the playoffs while the club is still in them.
+// Books a day of the regular season. In the playoffs it books one only after the club has won a series of the
+// round: while the series is open nothing is booked.
 void cOwnerLedger::PassDay()
 {
     if (cSeason::Get()->IsRegularSeason()) {
@@ -14514,8 +17507,8 @@ void cOwnerLedger::PassDay()
         if (mDaysPassed < mSeasonDays)
             ++mDaysPassed;
     } else if (cSeason::Get()->IsPlayoffs()) {
-        int state = GetPlayoffStatus(lbl_8061930C->GetLabelRowWord(0), 0);
-        if (state != 2 && state != 0)
+        int state = GetPlayoffStatus(lbl_8061930C->GetLabelRowWord(0), kTeamLevelMajor);
+        if (state != RACE_ELIMINATED && state != RACE_OPEN)
             BookDay();
     }
 }
@@ -15693,7 +18686,7 @@ float cOwnerPromotions::GetAttendanceBoost(int game)
             for (int i = 0; i < earlier; ++i)
                 boost *= factors[promotion->mItem];
         }
-        switch (fn_8055207C(GetVisitorStrength(game))) {
+        switch (GetHappinessTier(GetVisitorStrength(game))) {
         case 0:
             break;
         case 1:
@@ -16060,7 +19053,7 @@ float cOwnerAttendance::Fill(int)
     unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
     unsigned int visitors = setup->mGame.mState->mTeams[1].mRecord.mKey;
     int isAllStarGame = cSeason::Get()->mCalendar->IsAllStarGame(setup->mConditions->mSeasonGame, 0);
-    float percentage = fn_80551A80(team, 0) * 100.0f;
+    float percentage = GetFanHappiness(team, 0) * 100.0f;
     float winning = 1.0f;
     if (!isAllStarGame)
         winning = GetWinningFactor(percentage);
@@ -16171,6 +19164,17 @@ float cOwnerAttendance::GetPlayoffFactor()
             factor += 0.3f;
     }
     return factor;
+}
+
+// How good a club's stars are, as a share of what they would be if every player had all five.
+float GetStarPower(unsigned int team)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int stars = 0;
+    int count = manager->CountTeamPlayers(team);
+    for (int i = 0; i < count; ++i)
+        stars = stars + manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, manager->GetTeamPlayer(team, i)) + 1;
+    return (float)stars / ((float)count * 5.0f);
 }
 
 // Rounds to the nearest whole number.

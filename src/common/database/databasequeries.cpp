@@ -948,25 +948,25 @@ void cDatabaseTableManager::RecordMiniGameAward(cBackend* game)
 {
     int hand = 0;
     unsigned int player;
-    int award;
+    int miniGame;
     switch (cFESettings::Get()->mData.mUnk658) {
     case GAMEMODE_BATTINGMINIGAME2:
         player = game->GetTeam(TEAM_AWAY)->GetPlayerID(game->GetTeam(TEAM_AWAY)->GetCurrentBatterIndex());
-        award = MINIGAME_BATTING;
+        miniGame = MINIGAME_BATTING;
         hand = game->GetTeam(TEAM_HOME)->GetPitchingHand();
         break;
     case GAMEMODE_PITCHINGMINIGAME:
-        award = MINIGAME_PITCHING;
+        miniGame = MINIGAME_PITCHING;
         player = game->GetTeam(TEAM_HOME)->GetPlayerAtPosition(POSITION_PITCHER);
         break;
     default:
         player = 0;
-        award = MINIGAME_NONE;
+        miniGame = MINIGAME_NONE;
         break;
     }
-    if (player != 0 && award != MINIGAME_NONE) {
-        int value = cSeason::Get()->GetAwardValue(player, award, hand, game->mGame.GetScore());
-        AppendPayloadEntry(GetLabelRowWord(0), player, award, game->mGame.GetScore(), hand, value);
+    if (player != 0 && miniGame != MINIGAME_NONE) {
+        int points = cSeason::Get()->GetMiniGameReward(player, miniGame, hand, game->mGame.GetScore());
+        AppendPayloadEntry(GetLabelRowWord(0), player, miniGame, game->mGame.GetScore(), hand, points);
     }
 }
 
@@ -1938,7 +1938,7 @@ void cDatabaseTableManager::ResetPlayerConditions(int conditions)
 }
 
 // Gives every pitcher his full energy, which is his stamina.
-void cDatabaseTableManager::ResetPitcherEnergy()
+void cDatabaseTableManager::ResetPitcherEnergy(int)
 {
     for (unsigned int row = 0, count = CountExtendedTableRows(); row < count; ++row) {
         if (row % ROWS_PER_TURN == 0)

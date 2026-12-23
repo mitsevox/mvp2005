@@ -52,7 +52,7 @@ void cFEAutoComplete::Start(int stop, cFEMenuScreen* screen, cFEAutoCompleteCall
                 && current != SEASON_STOP_USER_PICK)
                 mIsReached = 1;
             break;
-        case SEASON_STOP_UNK18:
+        case SEASON_STOP_CONTRACTS:
             if (current == SEASON_STOP_FREE_AGENTS
                 || current == SEASON_STOP_SPRING_TRAINING
                 || current == SEASON_STOP_STAFF)
@@ -122,7 +122,7 @@ int cFEAutoComplete::GetStopText() {
         return 23704;
     case SEASON_STOP_DRAFT_DONE:
         return 7100;
-    case SEASON_STOP_UNK18:
+    case SEASON_STOP_CONTRACTS:
         return 16700;
     case SEASON_STOP_FREE_AGENTS:
         return 6412;

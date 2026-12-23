@@ -1,14 +1,13 @@
 #include "common/frontend/screens/ferostermanage.h"
 
 #include "common/database/databasetablemanager.h"
+#include "common/database/rosters.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fepopup.h"
 
 #include <string.h>
 
-// Has the computer set the rosters of an organization.
-extern "C" void fn_8055EAFC(unsigned int organization);
 
 // Sets the roster of a team without an organization.
 extern "C" void fn_8055F5A0(unsigned int team);
@@ -98,7 +97,7 @@ void cFERosterManage::OnAutoRosterAnswer(int choice, cFEMenuScreen* owner) {
         if (!lbl_8061930C->GetOrganization(screen->mUnk19C))
             fn_8055F5A0(screen->mUnk19C);
         else
-            fn_8055EAFC(screen->mUnk19C);
+            FixRosters(screen->mUnk19C);
         screen->OnBack(0);
         break;
     }
