@@ -11,6 +11,8 @@ class cTPScene;
 
 // Whether the reflections on shiny surfaces are drawn.
 extern int gDrawReflections;
+// The players far out in the field are not all moved every frame.
+extern bool gFarPlayersTakeTurns;
 
 class cSceneRenderer {
 public:

@@ -46,10 +46,9 @@ enum { kPiPAnimKindCount = 2, kPlayerAnimKindCount = 1 };
 extern int gPiPAnimKinds[kPiPAnimKindCount];
 extern int gPlayerAnimKinds[kPlayerAnimKindCount];
 
-extern bool gDrawPRSUmpires;      // lets ListShowdownPlayers draw the umpires in its table
-extern bool gBallJustHit;         // the players are listed by the hit's table
-extern bool gLivePlayShown;       // nothing reads it
-extern bool gFarPlayersTakeTurns; // far players are not all moved every frame
+extern bool gDrawPRSUmpires; // lets ListShowdownPlayers draw the umpires in its table
+extern bool gBallJustHit;    // the players are listed by the hit's table
+extern bool gLivePlayShown;  // nothing reads it
 
 // Up to which measure of distance a player has each level, on the screen and in a texture.
 extern float gLevelLimits[kModelLevelCount];
@@ -595,7 +594,7 @@ void cSceneRenderer::ListPlayersByDistance(int slot, LevelChoice* choices, int* 
                             COORD3 inward = Subtract(Add(eye, nearest), position);
                             float offset = Length(inward);
                             DivideBy(inward, offset);
-                            offset = offset > 36.0f ? 36.0f : offset;
+                            offset = MIN(offset, 36.0f);
                             nearest = Add(position, Scale(inward, offset));
                             toPlayer = Subtract(nearest, eye);
                             float length = Length(toPlayer);
@@ -638,7 +637,8 @@ void cSceneRenderer::ListPlayersByDistance(int slot, LevelChoice* choices, int* 
     }
 }
 
-// Moves a layer's camera on, once for each tick of the frame but at most three times.
+// Moves a layer's camera on, once for each tick of the frame but at most three times. The view is
+// not used.
 void cSceneRenderer::UpdateCamera(cPresentationView* view, cPresentationCamera* camera, int track)
 {
     if (camera) {
@@ -831,7 +831,8 @@ void cSceneRenderer::DrawLayer(float* unused, int slot, int track, bool isPiP)
         COORD3 up;
         COORD3 eye = mainView->mCameraView->GetPosition();
         mainView->mCameraView->CopyViewAxes(&forward, &up, &side);
-        COORD3 direction = Subtract(Subtract(kBasePositions[3], MakeCoords(240.0f, 0.0f, 240.0f)), eye);
+        COORD3 direction =
+            Subtract(Subtract(kBasePositions[3], MakeCoords(240.0f, 0.0f, 240.0f)), eye);
         direction.y = 0.0f;
         forward.y = 0.0f;
         float cosine = DotProduct(Normalize(direction), Normalize(forward));

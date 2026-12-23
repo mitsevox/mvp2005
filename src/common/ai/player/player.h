@@ -1536,9 +1536,9 @@ public:
     // Reports the current player state through the scene virtual.
     virtual bool Unk80256AF8() { return SceneSlot4(); }
     virtual void ResetPlayer();
-    // Gets the indexed value, initially set to the large sentinel in the constructor.
+    // What chose the player's level of detail on a layer last: small when he is near the camera or
+    // near the middle of the picture. 1e13 when he was not seen.
     virtual float GetLevelDistance(int track) { return mLevelDistances[track]; }
-    // Replaces the indexed value without changing the other slots.
     virtual void SetLevelDistance(int track, float distance) { mLevelDistances[track] = distance; }
     // The best detail level of the choices the tracks show.
     virtual int GetBestChoicePriority();
@@ -1683,6 +1683,7 @@ public:
                           int option, const float* facing);
     float GetTimeToBase(int base, int mode, int);
     int IsAnimatedThisFrame(int level);
+    // Whether his shadow is drawn on a layer.
     void SetHasShadow(int track, int hasShadow) { mHasShadow[track] = hasShadow; }
     int IsMovingWithPlayer();
     // Whether the player's model is moved to a pose each frame.

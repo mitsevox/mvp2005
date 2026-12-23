@@ -1831,8 +1831,6 @@ void cPlayer::Update()
     }
 }
 
-extern bool gFarPlayersTakeTurns;
-
 // Whether the player's animations are worked out this frame. All of them are while a replay or a
 // scripted scene is shown. Otherwise the ones hard to see take turns.
 int cPlayer::IsAnimatedThisFrame(int level)

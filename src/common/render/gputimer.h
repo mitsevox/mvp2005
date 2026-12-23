@@ -21,7 +21,8 @@ public:
     virtual void Draw();
 
 protected:
-    // How long the last picture took, in the unit that Draw shows a hundredth of.
+    // How long the last picture took. Draw prints it times 100, and at 1 its bar ends at the right
+    // edge of the screen.
     virtual float GetTime();
 
 private:
