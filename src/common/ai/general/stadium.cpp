@@ -77,7 +77,8 @@ bool gDrawField = true;
 bool gDrawNet = true; // hides the net's group of the model
 bool gDrawNetPart = true; // skips the whole part; nothing changes it
 bool gDrawCameraMen = true;
-bool gUseSuperCheapField = false; // leaves out what gUseCheapField does, the grass and the track
+// Leaves out what gUseCheapField does, and the glow, the grass lines and the track.
+bool gUseSuperCheapField = false;
 bool gUseCheapField = false; // leaves out the noise, the smudges and the curved lines
 
 // The hashed names of the places that a ballpark's file can mark.
