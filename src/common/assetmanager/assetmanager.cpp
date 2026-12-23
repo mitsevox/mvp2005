@@ -7,7 +7,9 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/ai/player/player.h"
+#include "common/ai/general/fieldpoints.h"
 #include "common/ai/general/stadium.h"
+#include "common/ai/general/zeropoints.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
@@ -39,6 +41,7 @@
 #include "common/render/actorrenderclient.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
+#include "common/testhash.h"
 #include "unk/platformruntime.h"
 #include "common/render/particles.h"
 #include "common/render/rain.h"
@@ -73,8 +76,6 @@ ResourcePoller* GetResourcePoller(cTPScene* scene);
 extern "C" void fn_80308E5C(RenderModelBinding* binding);
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern "C" int FindOtherFile(char* buffer, const char* path, int size);
-extern "C" void fn_802C96C8(cAssetSkeletonCache* skeletons, const EAGL::DynamicLoader& loader);
-extern "C" void fn_802C9EF4(cAssetSkeletonCache* skeletons);
 EAGL::Model* FindModel(EAGL::DynamicLoader* loader, const char* shapes, EAGLAnim::Skeleton** skeleton);
 extern cRenderClientPool* lbl_8061FF44;
 
@@ -116,9 +117,6 @@ extern "C" void fn_80314B8C(cRenderManager* manager, EAGL::Model* model, cStadiu
 extern int lbl_8061B930;
 extern int gIsPitcherShowdown;
 
-// The number of the hips in the skeleton.
-extern signed char lbl_806EF9C7;
-
 // Whether the animation files come from the one big archive instead of their folder.
 extern int lbl_8061E9F8;
 
@@ -147,11 +145,9 @@ void LoadUnk802B8F6C(const char* path);
 void ReleaseUnk802B8FC0();
 void LoadStartupArchiveBuffer();
 void LoadPurgeArchiveBuffer();
-extern "C" void fn_802BACDC(ResourceModelBanks* banks);
-extern "C" void fn_802BB074(ResourceModelBanks* banks);
 
 // The name of the record that holds the light from each direction.
-extern unsigned int gIrradBlockName;
+static const unsigned int gIrradBlockName = HashString("irparams", 0);
 
 // The store of tags, and what fills it with its defaults.
 extern const char lbl_805E02C0[];
@@ -214,7 +210,7 @@ void cAssetManager::ReadStadiumLightingIndex(const char* text, unsigned int leng
 void cAssetManager::LoadStadiumLightingIndex()
 {
     int length = 0;
-    void* entries = fn_802B9300("stadium/lighting.csv", 0, 14, &length);
+    void* entries = LoadResource("stadium/lighting.csv", 0, 14, &length);
     ReadStadiumLightingIndex((const char*)entries, length);
 }
 
@@ -237,30 +233,30 @@ void cAssetManager::LoadPreloadAssets()
 
         char path[64];
         sprintf(path, "models/textures/helmenvm.%s", "gsh");
-        mPreloadAssets.mDefaultHelmetEnvMapShapeFile = (SHAPEFILE*)fn_802B9300(path, 0x400, 1, 0);
+        mPreloadAssets.mDefaultHelmetEnvMapShapeFile = (SHAPEFILE*)LoadResource(path, 0x400, 1, 0);
 #line 696 "/mvp2004/source/common/assetmanager/assetmanager.cpp"
         assert(mPreloadAssets.mDefaultHelmetEnvMapShapeFile && "unable to find helmet enviroment map texture in shape file");
         mSpecularTexture = new EAGL::TAR(INLINESHAPE_pointer(mPreloadAssets.mDefaultHelmetEnvMapShapeFile, 0));
-        fn_802BACDC(&mModelBanks);
+        mBatModels.Load();
 
         sprintf(path, "models/textures/ballshdw.%s", "gsh");
-        mPreloadAssets.mBallShadowShapeFile = (SHAPEFILE*)fn_802B9300(path, 0x400, 1, 0);
+        mPreloadAssets.mBallShadowShapeFile = (SHAPEFILE*)LoadResource(path, 0x400, 1, 0);
 #line 706
         assert(mPreloadAssets.mBallShadowShapeFile && "unable to find ball shadow texture in shape file");
         mPreloadAssets.mBallShadowTexture = new EAGL::TAR(INLINESHAPE_pointer(mPreloadAssets.mBallShadowShapeFile, 0));
 
         sprintf(path, "models/textures/white.%s", "gsh");
-        mPreloadAssets.mWhiteShapeFile = (SHAPEFILE*)fn_802B9300(path, 0x400, 1, 0);
+        mPreloadAssets.mWhiteShapeFile = (SHAPEFILE*)LoadResource(path, 0x400, 1, 0);
         mPreloadAssets.mWhiteTexture = new EAGL::TAR(INLINESHAPE_pointer(mPreloadAssets.mWhiteShapeFile, 0));
 
         sprintf(path, "models/textures/ballsprt.%s", "gsh");
-        mPreloadAssets.mBallSpriteFile = (SHAPEFILE*)fn_802B9300(path, 0x400, 1, 0);
+        mPreloadAssets.mBallSpriteFile = (SHAPEFILE*)LoadResource(path, 0x400, 1, 0);
 #line 726
         assert(mPreloadAssets.mBallSpriteFile && "unable to find ball sprite texture in shape file");
         mPreloadAssets.mBallSpriteTexture = new EAGL::TAR(INLINESHAPE_pointer(mPreloadAssets.mBallSpriteFile, 0));
 
         sprintf(path, "models/textures/ball.%s", "gsh");
-        mPreloadAssets.mBallShapeFile = (SHAPEFILE*)fn_802B9300(path, 0x400, 1, 0);
+        mPreloadAssets.mBallShapeFile = (SHAPEFILE*)LoadResource(path, 0x400, 1, 0);
         LoadBallModel();
         mTextureCache.LoadPlayerTextures();
         mPackedAssetCache.LoadModels();
@@ -274,7 +270,7 @@ void cAssetManager::LoadPreloadAssets()
 void RenderModelSnapshot::Load(ResourceLoaderHandle* handle, const char* path, const char* const* names, int count)
 {
     int length;
-    handle->mImage = fn_802B9300(path, 0x400, 1, &length);
+    handle->mImage = LoadResource(path, 0x400, 1, &length);
     handle->mArchive = 1;
     handle->mLoader = new EAGL::DynamicLoader(handle->mImage, length, FindRenderVariable);
     int index = 0;
@@ -292,16 +288,16 @@ void RenderModelSnapshot::Load(ResourceLoaderHandle* handle, const char* path, c
         ((EAGL::GeoPrimState*)value)->SetDepthTestMethod(EAGL::DTM_LESS);
 }
 
-// Supplies a copy from the first loaded model set for a separate instance.
-RenderModelSnapshot cAssetManager::CopyFirstResourceModel(int index) const
+// The model of the bat in one of its colours, for the batter's own bat.
+RenderModelSnapshot cAssetManager::CopyBatModel(int index) const
 {
-    return mModelBanks.CopyFirst(index);
+    return mBatModels.CopyBat(index);
 }
 
-// Supplies a copy from the second loaded model set for a separate instance.
-RenderModelSnapshot cAssetManager::CopySecondResourceModel(int index) const
+// The model of the broken bat in one of its colours.
+RenderModelSnapshot cAssetManager::CopyBrokenBatModel(int index) const
 {
-    return mModelBanks.CopySecond(index);
+    return mBatModels.CopyBrokenBat(index);
 }
 
 // Lights the players, their equipment and the ball with a light, or with the ballpark's. How much
@@ -354,7 +350,7 @@ void cAssetManager::SetActorLighting(cBeastLight* light)
         for (unsigned int i = 0; i < NUM_LIGHT_AREAS; ++i)
             stadiumLight->UpdateLight(i, skyBlock, stadiumBlock, groundBlock, particleBlock);
         mPackedAssetCache.LightModels();
-        fn_802BB074(&mModelBanks);
+        mBatModels.LightModels();
         LightModel(mPreloadAssets.mBallModel);
         Unk802ACDB4();
     }
@@ -420,7 +416,7 @@ void cAssetManager::LoadBallModel()
     int length;
     int index = 0;
     EAGL::DynamicLoader::Symbol symbol;
-    mPreloadAssets.mBallLoader.mImage = fn_802B9300("models/ball.o", 0x400, 1, &length);
+    mPreloadAssets.mBallLoader.mImage = LoadResource("models/ball.o", 0x400, 1, &length);
     mPreloadAssets.mBallLoader.mArchive = 1;
     mPreloadAssets.mBallLoader.mLoader = new EAGL::DynamicLoader(mPreloadAssets.mBallLoader.mImage, length,
                                                                  FindRenderVariable);
@@ -544,7 +540,7 @@ cPlayer* cAssetManager::CreatePlayer(cTPScene* scene, int playerID, cTPScene* ow
 {
     cPlayer* player = new ((cMemHeap*)0) cPlayer(scene, playerID, side, rosterIndex);
     cWarpObject* pose = new ((cMemHeap*)0)
-        cWarpObject(player, mSkeletonCache.GetSkeleton(), lbl_806EF9C7);
+        cWarpObject(player, mSkeletonCache.GetSkeleton(), gHipsNode);
     player->mNodeAB8 = pose;
     player->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 0, owner, player), 0);
     player->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 1, owner, player), 1);
@@ -560,7 +556,7 @@ cUmpire* cAssetManager::CreateUmpire(cTPScene* scene, int umpireIndex, cTPScene*
 {
     cUmpire* umpire = new ((cMemHeap*)0) cUmpire(scene, umpireIndex);
     cWarpObject* pose = new ((cMemHeap*)0)
-        cWarpObject(umpire, mSkeletonCache.GetSkeleton(), lbl_806EF9C7);
+        cWarpObject(umpire, mSkeletonCache.GetSkeleton(), gHipsNode);
     umpire->mNodeAB8 = pose;
     umpire->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 0, owner, umpire), 0);
     umpire->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 1, owner, umpire), 1);
@@ -655,7 +651,7 @@ bool cAssetManager::ApplyAnimationBankList(const char* name, int permanent, int 
         return false;
 
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 14, &length);
+    char* text = (char*)LoadResource(path, 0x100, 14, &length);
     if (length > 0) {
         text[length - 1] = 0;
         if (load)
@@ -722,7 +718,7 @@ bool cAssetManager::RegisterAnimationBank(const char* name, int storage, int per
     int needsFile = 0;
     int tokenLength = 0;
     int length = 0;
-    const char* text = (const char*)fn_802B9300(path, 0x100, 14, &length);
+    const char* text = (const char*)LoadResource(path, 0x100, 14, &length);
     if (!length || !text)
         return false;
 
@@ -804,17 +800,17 @@ bool cAssetManager::LoadAnimationBankFile(const char* name, int permanent)
 
     int length = 0;
     if (permanent) {
-        void* file = fn_802B9300(path, 0, 14, &length);
+        void* file = LoadResource(path, 0, 14, &length);
         data = MEM_alloc("animation bank", length, GetArchiveMemoryClassId(GetArchiveMemoryClass()));
         MEM_copy(data, file, length);
         FlushVirtualMemoryPages(GetArchiveMemoryClass());
         delete file;
     } else {
-        data = fn_802B9300(path, 0, 14, &length);
+        data = LoadResource(path, 0, 14, &length);
     }
 
     int relocationLength = 0;
-    void* relocations = fn_802B9300(relocationPath, permanent ? 0x100 : 0, 14, &relocationLength);
+    void* relocations = LoadResource(relocationPath, permanent ? 0x100 : 0, 14, &relocationLength);
     loader = new EAGL::DynamicLoader(data, length, relocations, false, FindRenderVariable);
     if (!loader)
         return false;
@@ -925,9 +921,9 @@ bool cAssetManager::UnloadAnimationBankFile(const char* name, int permanent)
         }
         delete record->mData;
         int length = 0;
-        void* data = fn_802B9300(path, 0, 14, &length);
+        void* data = LoadResource(path, 0, 14, &length);
         int relocationLength = 0;
-        void* relocations = fn_802B9300(relocationPath, permanent ? 0x100 : 0, 14, &relocationLength);
+        void* relocations = LoadResource(relocationPath, permanent ? 0x100 : 0, 14, &relocationLength);
         delete loader;
         loader = new EAGL::DynamicLoader(data, length, relocations, false, FindRenderVariable);
         record->Bind(record->mName, data, relocations, loader);
@@ -1126,7 +1122,7 @@ void cAssetManager::LoadShapeFile(const char* path, int packed, int memoryClass,
         if (packed)
             mResources[slot] = LoadPackedResourceFile(path, memoryClass);
         else
-            mResources[slot] = fn_802B9300(path, memoryClass, 14, 0);
+            mResources[slot] = LoadResource(path, memoryClass, 14, 0);
         mResourceIndex.SetEntry(slot, 0, hash);
         RegisterShapes(INLINESHAPE_pointer(mResources[slot], 0), slot, previous, 0);
     }
@@ -1498,7 +1494,7 @@ void cStadiumAssets::LoadAnimatedModel(const char* path, const char* textures, S
     char texturePath[64];
     int textureSize = 0;
     sprintf(texturePath, "misc/textures/%s.%s", textures, "gsh");
-    model->mShapeFile = (SHAPEFILE*)fn_802B9300(texturePath, 0x400, 14, &textureSize);
+    model->mShapeFile = (SHAPEFILE*)LoadResource(texturePath, 0x400, 14, &textureSize);
     model->mImage = LoadPackedResourceFile(path, 0x400);
     int modelSize = GetPackedResourceSize(path);
     model->mLoader = new EAGL::DynamicLoader(model->mImage, modelSize, FindRenderVariable);
@@ -3003,15 +2999,15 @@ int cStadiumAssets::Load(int stadium, float attendance)
             char name[32];
             if (i == kFileFieldModel || i == kFileFieldRelocations || i == kFileFieldTextures) {
                 sprintf(name, names[i], field);
-                images[i] = fn_802B9300(name, memoryClasses[i], 8, &sizes[i]);
+                images[i] = LoadResource(name, memoryClasses[i], 8, &sizes[i]);
             } else if (i == kFileCrowdTextures) {
                 sprintf(name, names[i], crowd);
-                images[i] = fn_802B9300(name, memoryClasses[i], 8, &sizes[i]);
+                images[i] = LoadResource(name, memoryClasses[i], 8, &sizes[i]);
             } else if (i == kFileSkyModel || i == kFileSkyRelocations || i == kFileSkyTextures) {
                 sprintf(name, names[i], sky);
-                images[i] = fn_802B9300(name, memoryClasses[i], 8, &sizes[i]);
+                images[i] = LoadResource(name, memoryClasses[i], 8, &sizes[i]);
             } else {
-                images[i] = fn_802B9300(names[i], memoryClasses[i], 8, &sizes[i]);
+                images[i] = LoadResource(names[i], memoryClasses[i], 8, &sizes[i]);
             }
             if (i == kFileStadiumTextures || i == kFileFieldTextures || i == kFileCrowdTextures ||
                 i == kFileSkyTextures) {
@@ -3357,12 +3353,12 @@ int cStadiumAssets::Load(int stadium, float attendance)
     if (stadium == STADIUM_MIN1DAY) {
         char targetPath[100];
         sprintf(targetPath, "misc/textures/batcod1.%s", "gsh");
-        mBattingMiniModeCircleOfDeath1ShapeFile = (SHAPEFILE*)fn_802B9300(targetPath, 0x400, 14, 0);
+        mBattingMiniModeCircleOfDeath1ShapeFile = (SHAPEFILE*)LoadResource(targetPath, 0x400, 14, 0);
 #line 7236
         assert(mBattingMiniModeCircleOfDeath1ShapeFile && "unable to circle of death shape file");
         mTargetTexture = new EAGL::TAR(GetShape(mBattingMiniModeCircleOfDeath1ShapeFile, 0));
         sprintf(targetPath, "misc/textures/batcod2.%s", "gsh");
-        mBattingMiniModeCircleOfDeath2ShapeFile = (SHAPEFILE*)fn_802B9300(targetPath, 0x400, 14, 0);
+        mBattingMiniModeCircleOfDeath2ShapeFile = (SHAPEFILE*)LoadResource(targetPath, 0x400, 14, 0);
 #line 7241
         assert(mBattingMiniModeCircleOfDeath2ShapeFile && "unable to circle of death shape file");
         mGrownTargetTexture = new EAGL::TAR(GetShape(mBattingMiniModeCircleOfDeath2ShapeFile, 0));

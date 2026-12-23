@@ -23,3 +23,6 @@ Forms of the two corners in `GetBounds`:
 | An inline that returns the pointer, or a reference to each corner | 97 | 90.7% |
 | An inline that returns each corner by value | 97 | 91.8% |
 | An inline that returns `this` as `const int*`, then the sum | 97 | 91.8% |
+| The words of the group in a local pointer or in a union, indexed with `mBoundsOffset` and with + 4 | 97 | 91.8% |
+| A pointer to the first corner that is stepped to the second | 94 | 46.1% |
+| The offset in a local `int`, in words or in bytes, or a reference to an array of two corners | 95 | 40.6% |

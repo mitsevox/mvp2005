@@ -12,7 +12,10 @@ target's; only two registers are exchanged. The target has the object in r30 and
 | An `if` before the delete of the picture, or the picture in a local | 29 | 72.4% |
 | `int i` declared outside, or a `while` loop | 29 | 72.4% |
 | The title in a local, an early return without one, or an inline that takes a reference to it | 29 | 72.4% |
+| An inline `GetPicture(i)`, or an inline that deletes and clears one picture | 29 | 72.4% |
 | The loop counts down, or `unsigned int i` | 29 | 58.6% |
+| `SetPicture` deletes the old picture, or the 0 in a local | 29 | 44.8% |
+| `DELETE_AND_CLEAR` for the picture inside a test, then cleared again | 31 | 63.3% |
 | A pointer or a reference to the picture | 28 | 52.6% |
 | `short i` | 30 | 33.9% |
 | A `do` loop | 29 | 37.9% |

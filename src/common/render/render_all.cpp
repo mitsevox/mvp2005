@@ -333,7 +333,7 @@ void cActorModel::Update()
             part->UpdatePose();
         }
         if (part->GetId() == kPartHead)
-            part->DrawHead(lbl_806EF9DD);
+            part->DrawHead(gHeadNode);
         else
             part->Draw();
     }

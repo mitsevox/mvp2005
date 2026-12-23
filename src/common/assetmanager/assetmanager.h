@@ -4,11 +4,13 @@
 #include "common/ai/general/stadium.h"
 #include "common/animation/animactor.h"
 #include "common/assetmanager/texturesetsource.h"
+#include "common/database/databasecolumns.h"
 #include "gamelib/animlib/animationprovider.h"
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmath.h"
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/assetmanager/resource_model_banks.h"
+#include "common/assetmanager/skeletonnodes.h"
 #include "common/render/stadiumanims.h"
 
 namespace EAGL { class Model; class TAR; }
@@ -105,7 +107,7 @@ extern "C" void fn_80308B5C(RenderModelCollection* collection);
 extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" int GetResourceFileSize(const char* path);
 extern "C" void* LoadResourceArchiveHeader(const char* path, int flags);
-extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
+void* LoadResource(const char* path, int memoryClass, int archive, int* length);
 extern "C" void ReleaseResourceArchiveBuffer(void* buffer, int archive);
 
 // In progress. The indexed pool queries identify two 0x1C-byte regions.
@@ -128,6 +130,8 @@ private:
         const char* mArchivePath;
     };
 
+    void OnRegionCleared(Region& region);
+    void OnRegionsChange();
     void RegisterRegion(Region& region);
     void RemoveRegion(Region& region);
     void OpenRegion(Region& region);
@@ -143,6 +147,7 @@ class cCollisionResource {
 public:
     cCollisionResource();
     ~cCollisionResource();
+    void Load();
 
     Geom* GetGeometry() const { return mGeometry; }
 
@@ -668,26 +673,94 @@ private:
     unsigned char mBufferCount;
 };
 
+// The bones that a profile can scale, in the order of its scales. Fingers with a B are the outer half of a finger.
+enum eScaledBone {
+    SCALED_HIPS,
+    SCALED_LOWER_SPINE,
+    SCALED_MIDDLE_SPINE,
+    SCALED_UPPER_SPINE,
+    SCALED_R_COLLER_BONE,
+    SCALED_R_ARM,
+    SCALED_R_ARM_TWIST,
+    SCALED_R_FOREARM,
+    SCALED_R_FOREARM_TWIST,
+    SCALED_L_COLLER_BONE,
+    SCALED_L_ARM,
+    SCALED_L_ARM_TWIST,
+    SCALED_L_FOREARM,
+    SCALED_L_FOREARM_TWIST,
+    SCALED_R_LEG,
+    SCALED_R_SHIN,
+    SCALED_L_LEG,
+    SCALED_L_SHIN,
+    SCALED_NECK,
+    SCALED_HEAD,
+    SCALED_JAW,
+    SCALED_L_FOOT,
+    SCALED_R_FOOT,
+    SCALED_R_THUMB,
+    SCALED_L_THUMB,
+    SCALED_R_THUMB_B,
+    SCALED_L_THUMB_B,
+    SCALED_R_INDEX,
+    SCALED_L_INDEX,
+    SCALED_R_INDEX_B,
+    SCALED_L_INDEX_B,
+    SCALED_R_MIDDLE,
+    SCALED_L_MIDDLE,
+    SCALED_R_MIDDLE_B,
+    SCALED_L_MIDDLE_B,
+    SCALED_R_RING,
+    SCALED_L_RING,
+    SCALED_R_RING_B,
+    SCALED_L_RING_B,
+    SCALED_R_HAND,
+    SCALED_L_HAND,
+    NUM_SCALED_BONES
+};
+
+// The number of each of these bones in the skeleton. FindBones sets them.
+extern int gScaledNodes[NUM_SCALED_BONES];
+
 // In progress. Retains the loaded Skeleton object and per-entry cache values.
 class cAssetSkeletonCache {
 public:
-    enum { kScaledBoneCount = 41 };
+    // How much thicker each bone is than the skeleton's own, in its y and its z direction.
+    struct BoneProfile {
+        float mScales[NUM_SCALED_BONES * 2];
+        unsigned int mIsScaled[NUM_SCALED_BONES]; // 0 for a bone that keeps its size
+    };
 
-    // How one build of a player differs from the skeleton that all of them share.
-    struct Entry {
-        float mScales[kScaledBoneCount * 2];       // along y and z, for each bone
-        unsigned int mIsScaled[kScaledBoneCount];
+    // The first profile scales nothing. Those of the created players follow, then those of the file.
+    enum {
+        kFirstFileProfile = 1 + NUM_CREATED_PLAYERS,
+        kProfileCount = 38
     };
 
     cAssetSkeletonCache();
     virtual ~cAssetSkeletonCache();
-    Entry* GetEntry(int index);
+    void LoadBoneProfiles();
+    void LoadCreatedPlayerProfiles();
+    void SetScaleY(int profile, int bone, float scale)
+    {
+        mProfiles[profile].mScales[bone * 2] = scale;
+        if (scale != 1.0f)
+            mProfiles[profile].mIsScaled[bone] = 1;
+    }
+    void SetScaleZ(int profile, int bone, float scale)
+    {
+        mProfiles[profile].mScales[bone * 2 + 1] = scale;
+        if (scale != 1.0f)
+            mProfiles[profile].mIsScaled[bone] = 1;
+    }
+    BoneProfile* GetBoneProfile(int index);
+    void FindBones(const EAGL::DynamicLoader& loader);
     int FindDummyBoneIndex(const char* name, const EAGL::DynamicLoader& loader);
     void FindSkeleton(const EAGL::DynamicLoader& loader);
     EAGLAnim::Skeleton* GetSkeleton() const { return mSkeleton; }
 
 private:
-    Entry mEntries[38];
+    BoneProfile mProfiles[kProfileCount];
     EAGLAnim::Skeleton* mSkeleton;
 };
 
@@ -1124,7 +1197,7 @@ class cAssetManager : public cAnimationProvider {
 public:
     cAssetManager();
     virtual float QueryAnimationDuration(unsigned int hash);
-    virtual void Slot2();
+    virtual const char* QueryAnimationName(unsigned int hash);
     virtual void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
                                           EAGLAnim::FnAnim* auxiliary);
     virtual bool AcquireAnimationResource(unsigned int hash, float* duration,
@@ -1202,9 +1275,9 @@ public:
     COORD4 GetShapeCoordinates(const char* name);      // 0x802B0ACC
     EAGL::TAR* GetWhiteTexture() const { return mPreloadAssets.mWhiteTexture; }
     void SetShapeCoordinates(const char* name, const COORD4* coordinates);
-    RenderModelSnapshot CopyFirstResourceModel(int index) const;
-    RenderModelSnapshot CopySecondResourceModel(int index) const;
-    RenderModelSnapshot CopyBatShadowModel() const { return mModelBanks.CopyBatShadow(); }
+    RenderModelSnapshot CopyBatModel(int index) const;
+    RenderModelSnapshot CopyBrokenBatModel(int index) const;
+    RenderModelSnapshot CopyBatShadowModel() const { return mBatModels.CopyBatShadow(); }
 
     void PrimeArchiveRecord(const char* name, int load);
     void AllocateArchiveBuffers();
@@ -1236,6 +1309,8 @@ public:
     EAGL::TAR* GetJumbotronTexture() const { return mJumbotronTexture; }
     ResourceArchiveCache* GetArchiveCache() { return &mArchiveCache; }
     cAssetSkeletonCache* GetSkeletonCache() { return &mSkeletonCache; }
+    void SetBoneScaleY(int profile, int bone, float scale) { mSkeletonCache.SetScaleY(profile, bone, scale); }
+    void SetBoneScaleZ(int profile, int bone, float scale) { mSkeletonCache.SetScaleZ(profile, bone, scale); }
     // The big screen shows the game: the texture for it, and a copy of the picture into it.
     void CreateJumbotronTexture();
     void ReleaseJumbotronTexture();
@@ -1348,7 +1423,7 @@ private:
     cAssetTextureCache mTextureCache;
     cPackedAssetCache mPackedAssetCache;
     cAssetSkeletonCache mSkeletonCache; // 0x125E0
-    ResourceModelBanks mModelBanks;
+    cBatModels mBatModels;
     EAGL::TAR* mSpecularTexture; // 0x18700 what the shine on the models is drawn with
     HANDLE_def* mModelArchive;
     HANDLE_def* mHeadArchive;

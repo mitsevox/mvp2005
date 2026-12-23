@@ -13,7 +13,6 @@
 
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitY;
-extern "C" signed char lbl_806EF9C4;
 extern bool gDrawPlayers;
 extern int gHideLooseBat;
 
@@ -417,7 +416,7 @@ void cBatActor::UpdateAttachedPose()
     if (mPlayer) {
         EAGL::Transform hand;
         COORD3 position;
-        mPlayer->mNodeAB8->GetNodeTransform(lbl_806EF9C4, &hand, 3);
+        mPlayer->mNodeAB8->GetNodeTransform(gLConstraintNode, &hand, 3);
         cQuat rotation;
         ExtractBatPose(&hand.m, &rotation, &position);
         SetPosition(position);
@@ -672,12 +671,12 @@ void cBatActor::ShowPart(RenderModelGroupSlots* groups)
 void cBatActor::SetUpModels()
 {
     cActorRenderClient* bat = (cActorRenderClient*)mModel.FindPart(kPartBat);
-    bat->SetModel(lbl_8061E978->CopyFirstResourceModel(mDrawnBatColour));
+    bat->SetModel(lbl_8061E978->CopyBatModel(mDrawnBatColour));
     cActorRenderClient* shadow = (cActorRenderClient*)mModel.FindPart(kPartBatShadow);
     if (mDrawnBatKind == BAT_WHOLE)
-        bat->SetModel(lbl_8061E978->CopyFirstResourceModel(mDrawnBatColour));
+        bat->SetModel(lbl_8061E978->CopyBatModel(mDrawnBatColour));
     else
-        bat->SetModel(lbl_8061E978->CopySecondResourceModel(mDrawnBatColour));
+        bat->SetModel(lbl_8061E978->CopyBrokenBatModel(mDrawnBatColour));
     COORD4 white;
     white.x = 1.0f;
     white.y = 1.0f;
@@ -717,7 +716,7 @@ void cBatActor::Draw()
     if (!gDrawPlayers || !mDrawnPlayer)
         return;
     EAGL::Transform hand;
-    mDrawnPlayer->mNodeAB8->GetNodeTransform(lbl_806EF9C4, &hand, 1);
+    mDrawnPlayer->mNodeAB8->GetNodeTransform(gLConstraintNode, &hand, 1);
     mDrawnTransform = hand;
     SetUpModels();
     Light();

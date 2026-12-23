@@ -18,8 +18,6 @@
 #include "eagl/skeleton.h"
 #include "gamelib/animlib/warpslots.h"
 
-extern signed char lbl_806EF9DD; // Head
-extern signed char lbl_806EF9E6; // Bat
 extern COORD4 GlobalDiffuse; // what a model's colours are multiplied by
 
 extern int gMirroringOff; // left-handed players look right-handed; nothing sets it
@@ -36,10 +34,9 @@ extern int gBoneScalingIndex;
 extern int gHeadTestFrames;
 extern int gHeadTestBone;
 
-// The bones that a player's build makes longer or thicker, and how the skeleton holds them before that.
-extern int gScaledBones[cAssetSkeletonCache::kScaledBoneCount];
-extern EAGL::Transform gSavedSkin[cAssetSkeletonCache::kScaledBoneCount];
-extern int gIsSkinSaved[cAssetSkeletonCache::kScaledBoneCount];
+// How the skeleton holds the bones that a player's build makes thicker before that.
+extern EAGL::Transform gSavedSkin[NUM_SCALED_BONES];
+extern int gIsSkinSaved[NUM_SCALED_BONES];
 extern int gClearSavedSkin; // until the first pose
 
 // Joins the model of the actor. Without a pose it draws something stiff, such as the ballpark.
@@ -90,7 +87,7 @@ void SetMenuPlayer(int isNew, unsigned int player)
 void cActorRenderClient::UpdatePose()
 {
     if (gClearSavedSkin) {
-        for (int i = 0; i < cAssetSkeletonCache::kScaledBoneCount; ++i)
+        for (int i = 0; i < NUM_SCALED_BONES; ++i)
             gIsSkinSaved[i] = 0;
         gClearSavedSkin = 0;
     }
@@ -112,29 +109,29 @@ void cActorRenderClient::UpdatePose()
         } else {
             // The created players have the places 1 to 25, for the numbers 0 to 24. EA's slip: 25, which the
             // random players of one body type get, stays 25, so they are built like the last created player.
-            int build = player->mAppearance.mBoneProfile;
-            if (build < LAST_FREE_BONE_PROFILE)
-                profile = build + 1;
+            int column = player->mAppearance.mBoneProfile;
+            if (column < LAST_CREATED_BONE_PROFILE)
+                profile = column + 1;
             else
-                profile = build;
+                profile = column;
         }
         if (gOverrideBoneScaling)
             profile = gBoneScalingIndex;
-        cAssetSkeletonCache::Entry* entry = lbl_8061E978->GetSkeletonCache()->GetEntry(profile);
+        cAssetSkeletonCache::BoneProfile* build = lbl_8061E978->GetSkeletonCache()->GetBoneProfile(profile);
         EAGLAnim::Skeleton* skeleton = mPose->GetSkeleton();
         // A player far away is drawn without their build.
         int level = player->GetDrawnLevel();
         if (level != kFarthestModelLevel) {
-            for (int i = 0; i < cAssetSkeletonCache::kScaledBoneCount; ++i) {
-                if (entry->mIsScaled[i]) {
+            for (int i = 0; i < NUM_SCALED_BONES; ++i) {
+                if (build->mIsScaled[i]) {
                     EAGL::Transform scale;
                     EAGL::Transform* boneScale = &scale;
-                    boneScale->BuildScale(1.0f, entry->mScales[i * 2], entry->mScales[i * 2 + 1], 1.0f);
+                    boneScale->BuildScale(1.0f, build->mScales[i * 2], build->mScales[i * 2 + 1], 1.0f);
                     if (!gIsSkinSaved[i]) {
-                        skeleton->GetBoneSkinTransform(gScaledBones[i], &gSavedSkin[i]);
+                        skeleton->GetBoneSkinTransform(gScaledNodes[i], &gSavedSkin[i]);
                         gIsSkinSaved[i] = 1;
                     }
-                    skeleton->PostMultiplyBoneSkinTransform(gScaledBones[i], *boneScale);
+                    skeleton->PostMultiplyBoneSkinTransform(gScaledNodes[i], *boneScale);
                 }
             }
         }
@@ -145,14 +142,14 @@ void cActorRenderClient::UpdatePose()
             mPose->GetSkeleton()->PoseSQTToSkin(pose, bones, 0);
         }
         if (level != kFarthestModelLevel) {
-            for (int i = 0; i < cAssetSkeletonCache::kScaledBoneCount; ++i) {
-                if (entry->mIsScaled[i])
-                    skeleton->SetBoneSkinTransform(gScaledBones[i], gSavedSkin[i]);
+            for (int i = 0; i < NUM_SCALED_BONES; ++i) {
+                if (build->mIsScaled[i])
+                    skeleton->SetBoneSkinTransform(gScaledNodes[i], gSavedSkin[i]);
             }
         }
     }
     // The bat is where the hands hold it.
-    bones[lbl_806EF9E6] = bones[lbl_806EF9C4];
+    bones[gBatNode] = bones[gLConstraintNode];
 }
 
 // The colour is the same for every model, so the model is not used.
@@ -251,9 +248,9 @@ void cActorRenderClient::DrawHead(int)
     }
 }
 
-// Draws the shadow of a player: their model, pressed flat on the ground. The batter's is soft and has the bat
-// in it whenever no live play is shown: more copies, a little larger and smaller, are drawn over it, each one weaker.
-// In a live play the batter gets the plain shadow of everyone else, without the bat.
+// Draws the shadow of a player: their model, pressed flat on the ground. The batter's is soft and has the
+// bat in it whenever no live play is shown: more copies, a little larger and smaller, are drawn over it, each
+// one weaker. In a live play the batter gets the plain shadow of everyone else, without the bat.
 void cActorShadowRenderClient::DrawShadow(EAGL::Model* model, const MATRIX4& place, COORD3& position,
                                           cTPScene* scene, const COORD3& middle)
 {

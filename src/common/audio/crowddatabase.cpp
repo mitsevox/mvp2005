@@ -340,7 +340,7 @@ void CrowdDatabaseReader::LoadHeckles(CrowdHeckleTable& shouts, const char* path
     unsigned int length = 0;
     int lead = 0;
     unsigned int number = 0;
-    file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     bool more = true;
     text = file;
     if (length) {
@@ -377,7 +377,7 @@ void CrowdDatabaseReader::LoadGeneralHeckles(CrowdGeneralHeckleTable& shouts, co
     unsigned int length = 0;
     int lead = 0;
     unsigned int number = 0;
-    file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     bool more = true;
     text = file;
     if (length) {
@@ -414,7 +414,7 @@ void CrowdDatabaseReader::LoadChants(CrowdChantTable& shouts, const char* path)
     unsigned int length = 0;
     int lead = 0;
     unsigned int number = 0;
-    file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     bool more = true;
     text = file;
     if (length) {
@@ -448,7 +448,7 @@ void CrowdDatabaseReader::LoadCountTable(CrowdCountTable& table, const char* pat
                                          int maxBalls, int minStrikes, int maxStrikes)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     if (length) {
@@ -486,7 +486,7 @@ void CrowdDatabaseReader::LoadCountTable(CrowdCountTable& table, const char* pat
 void CrowdDatabaseReader::LoadRunnersTable(CrowdRunnersTable& table, const char* path)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     if (length) {
@@ -520,7 +520,7 @@ void CrowdDatabaseReader::LoadStrikeoutTable(CrowdStrikeoutTable& table, const c
                                              int maxOuts)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     if (length) {
@@ -559,7 +559,7 @@ void CrowdDatabaseReader::LoadCatchOutTable(CrowdCatchOutTable& table, const cha
                                             int maxOuts)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     if (length) {
@@ -602,7 +602,7 @@ void CrowdDatabaseReader::LoadCatchOutTable(CrowdCatchOutTable& table, const cha
 void CrowdDatabaseReader::LoadLandFairTable(CrowdLandFairTable& table, const char* path)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     if (length) {
@@ -635,7 +635,7 @@ void CrowdDatabaseReader::LoadLandFairTable(CrowdLandFairTable& table, const cha
 void CrowdDatabaseReader::LoadLandFoulTable(CrowdLandFoulTable& table, const char* path)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     if (length) {
@@ -673,7 +673,7 @@ void CrowdDatabaseReader::LoadLandFoulTable(CrowdLandFoulTable& table, const cha
 void CrowdDatabaseReader::LoadHitContactTable(CrowdHitContactTable& table, const char* path)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     if (length) {
@@ -717,7 +717,7 @@ void CrowdDatabaseReader::LoadHitContactTable(CrowdHitContactTable& table, const
 void CrowdDatabaseReader::LoadFoulContactTable(CrowdFoulContactTable& table, const char* path)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     if (length) {
@@ -766,7 +766,7 @@ void CrowdDatabaseReader::LoadFoulContactTable(CrowdFoulContactTable& table, con
 void CrowdDatabaseReader::LoadRunScoredTable(CrowdRunScoredTable& table, const char* path)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     int tied = 0;
@@ -816,7 +816,7 @@ void CrowdDatabaseReader::LoadForceOutTable(CrowdForceOutTable& table, const cha
                                             int maxOuts)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     int flag = 0;
@@ -866,7 +866,7 @@ void CrowdDatabaseReader::LoadHitResultTable(CrowdHitResultTable& table, const c
                                              int minRunners, int maxRunners)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     int flag = 0;
@@ -916,7 +916,7 @@ void CrowdDatabaseReader::LoadHomeRunTable(CrowdRunnersTable& table, const char*
                                            int maxRuns)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     if (length) {
@@ -950,7 +950,7 @@ void CrowdDatabaseReader::LoadHomeRunTable(CrowdRunnersTable& table, const char*
 void CrowdDatabaseReader::LoadFlagTable(CrowdFlagTable& table, const char* path)
 {
     unsigned int length = 0;
-    const char* file = (const char*)fn_802B9300(path, 0x500, 11, (int*)&length);
+    const char* file = (const char*)LoadResource(path, 0x500, 11, (int*)&length);
     const char* text = file;
     const char* end = file + length;
     int flag = 0;

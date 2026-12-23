@@ -5060,7 +5060,7 @@ void DatabaseLocaleResources::LoadSource(int localeIndex, int primary)
     void** source = primary ? &mPrimarySource : &mSecondarySource;
     if (!*source) {
         mLocaleIndex = localeIndex;
-        *source = fn_802B9300(lbl_80619764[localeIndex], 0, 14, 0);
+        *source = LoadResource(lbl_80619764[localeIndex], 0, 14, 0);
         LOCALE_create(*source, 1);
     }
 }
@@ -10094,7 +10094,7 @@ int DatabaseNodeTreeOwner::CollectFilteredRelatedKeys(int nodeKey, int attachmen
 // Rebuilds the tree from its archived records and releases the input buffer.
 void DatabaseNodeTreeOwner::LoadTreeArchive()
 {
-    char* buffer = static_cast<char*>(fn_802B9300(lbl_805B4254, 0x100, 4, 0));
+    char* buffer = static_cast<char*>(LoadResource(lbl_805B4254, 0x100, 4, 0));
     char* cursor = buffer;
     DatabaseBufferReader reader;
     Transfer(cursor, reader);

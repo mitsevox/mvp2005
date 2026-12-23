@@ -47,8 +47,6 @@ extern bool gIgnorePowerAttribute;
 extern int lbl_806242A0;
 // The direction an unturned object faces.
 extern const COORD4 lbl_80605618;
-// The index of the LConstraint animation node, which the bat hangs from.
-extern signed char lbl_806EF9C4;
 
 extern "C" {
 void fn_802D7B88(int controller, int kind, int frames, float strength);
@@ -193,7 +191,7 @@ void cBatterAI::SetUpCurrentBatter() {
         }
     }
     if (batter)
-        batter->mInt92C = 15;
+        batter->mHitBodyPart = BODYPART_NONE;
     if (CanSetUpBatter(batter))
         SetUpBatter(batter);
     mCPU.OnBatterSetUp();
@@ -798,7 +796,7 @@ void cBatterAI::UpdateState() {
         case 3:
             if (batter->Get(33) != 14 && mSwing.mSwingClass == 0 &&
                 mAIManager->mPitcherAI->GetUnk8() == 3 && !ball->IsPlayable()) {
-                mScene->GetCurrentBatter()->mInt92C = 15;
+                mScene->GetCurrentBatter()->mHitBodyPart = BODYPART_NONE;
                 mScene->mUnk700->mUnk3A4->mFinishReason = 5;
                 SetState(4);
             } else if (mAIManager->mUnk8.mUnkC == 1 || IsPitchOver() == 1) {
@@ -1055,7 +1053,7 @@ cPlane cBatterAI::GetBatPlane(cPlayer* batter, COORD3* handle, COORD3* tip) {
     COORD3 along;
     COORD3 side;
     COORD3 up;
-    batter->mNodeAB8->GetNode(lbl_806EF9C4, &position, &rotation, 0, 3);
+    batter->mNodeAB8->GetNode(gLConstraintNode, &position, &rotation, 0, 3);
     PlaceBat(batter, position, rotation, handle, tip, &along, &side, &up);
     plane.mDistance = 0.0f;
     plane.mNormal = gZeroCoord3;
