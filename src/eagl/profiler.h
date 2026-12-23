@@ -67,15 +67,22 @@ public:
     static bool gAverageMode;
     static unsigned int gStartFrameCycleCount;
     static Profiler* gCurrentProfile;
-    static ProfilerRegion gProfiler;
-    static ProfilerRegion gUnprofiled;
-    static Profiler gRoot;
+    static ProfilerRegion gProfiler EAGL_DATA;
+    static ProfilerRegion gUnprofiled EAGL_DATA;
+    static Profiler gRoot EAGL_DATA;
 
     Profiler(ProfilerRegion& region);
     ~Profiler();
     void OpenProfileSection();
     void CloseProfileSection();
     static void ProcessProfile();
+    // Pauses the section that is running and times this one inside it.
+    void Interrupt() {
+        mPreviousProfile = gCurrentProfile;
+        gCurrentProfile->mNextProfile = this;
+        mPreviousProfile->CloseProfileSection();
+        OpenProfileSection();
+    }
     // Reads the low hardware timebase word.
     static unsigned int GetTick() {
         unsigned int ticks;

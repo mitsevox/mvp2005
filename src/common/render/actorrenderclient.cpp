@@ -459,8 +459,7 @@ void RenderModelSnapshot::BindGroups(const char* const* names, int count, int us
 // Each value is two halfwords, and the number goes in the first.
 void RenderModelSnapshot::SetComputationIndex(int index)
 {
-    for (const EAGL::Model::Variable* variable = mFirst2.mVariable; variable != mEnd2.mVariable;
-         ++variable) {
+    for (VariableIterator variable = mFirst2; variable != mEnd2; ++variable) {
         void* value;
         int count = 0;
         if (variable->GetModifiableValue(value, count)) {
