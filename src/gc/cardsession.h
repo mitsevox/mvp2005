@@ -65,11 +65,11 @@ private:
 
     // Copies the texts of the buttons under the dialog.
     void SetOptions(const Realmc::GCMessage* message) {
-        Option* options = mOptions;
-        options[0].mText = message->mData.mOptionCount > 0 ? message->mData.mOptionText[0] : 0;
-        options[1].mText = message->mData.mOptionCount > 1 ? message->mData.mOptionText[1] : 0;
-        options[2].mText = message->mData.mOptionCount > 2 ? message->mData.mOptionText[2] : 0;
-        options[3].mText = message->mData.mOptionCount > 3 ? message->mData.mOptionText[3] : 0;
+        const unsigned short** options = mOptionTexts;
+        options[0] = message->mData.mOptionCount > 0 ? message->mData.mOptionText[0] : 0;
+        options[1] = message->mData.mOptionCount > 1 ? message->mData.mOptionText[1] : 0;
+        options[2] = message->mData.mOptionCount > 2 ? message->mData.mOptionText[2] : 0;
+        options[3] = message->mData.mOptionCount > 3 ? message->mData.mOptionText[3] : 0;
     }
 
     // Frees the text that was written for the last dialog.

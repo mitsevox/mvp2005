@@ -26,8 +26,7 @@ enum ePadAxis {
     AXIS_CSTICK_LEFT = 18,
     AXIS_CSTICK_UP = 19,
     AXIS_CSTICK_DOWN = 20,
-    NUM_AXES = 21,
-    AXES_PER_STICK = 4
+    NUM_AXES = 21
 };
 
 // One sample of a pad. Every axis goes from 0 to 1.

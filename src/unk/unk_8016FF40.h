@@ -118,16 +118,11 @@ public:
 protected:
     enum { NUM_OPTIONS = 4 };
 
-    // A button under the dialog.
-    struct Option {
-        const unsigned short* mText; // Null when there is no such button.
-    };
-
     // Takes the text and the buttons away.
     void ClearMessage() {
         mMessageText = 0;
         for (int i = 0; i < NUM_OPTIONS; ++i)
-            mOptions[i].mText = 0;
+            mOptionTexts[i] = 0;
     }
 
     enum { kCapacity = 5 };
@@ -148,7 +143,7 @@ protected:
     Realmc::BaseInterface* mInterface;
     unsigned short mGameTitle[28];
     const unsigned short* mMessageText; // 0xA0 the dialog for the player, null for none
-    Option mOptions[NUM_OPTIONS];
+    const unsigned short* mOptionTexts[NUM_OPTIONS]; // null where there is no button
     int mUnkB4;
     int mUnkB8;
     int mAnswerNeeded; // Set while the player has to choose a button.

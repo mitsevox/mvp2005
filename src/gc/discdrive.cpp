@@ -1,3 +1,5 @@
+// The disc drive and the reset button: the message for a disc problem, and restarting the console. The game
+// asks for both while it waits for a file.
 #include "unk/platformruntime.h"
 #include "common/ai/general/fieldpoints.h"
 #include "common/audio/sndmixer.h"
@@ -8,6 +10,7 @@
 #include <dolphin/os/OSReset.h>
 #include <dolphin/pad.h>
 
+// The answers of the SDK that mean a problem.
 enum DiscDriveStatus {
     FatalDriveStatus = -1,
     DiscMissing = 4,
@@ -27,13 +30,14 @@ enum PlatformDriveState {
     NumDriveMessages = 5
 };
 
+// What the reset button leads to, once it is let go.
 enum ResetRequest {
     RestartRequested = 1,
     HotResetRequested = 2,
     BootMenuRequested = 3
 };
 
-// In progress. Tracks the normalized status and interruption state for the disc drive.
+// What the game knows about the disc drive while there is a problem. It exists only then.
 class cPlatformDriveState {
 public:
     cPlatformDriveState();
@@ -46,8 +50,8 @@ public:
 
     int mInterruptionActive;
     int mState;
-    char mUnk08[4]; // The word before the interface flag is unresolved.
-    int mInterfaceActive;
+    char mUnk08[4]; // Not read or written by this file.
+    int mPictureSaved; // Set while the screen from before the message is kept.
 };
 
 extern cRenderManager* lbl_8061FEDC;
@@ -192,7 +196,7 @@ void CreatePlatformDriveState()
     gDriveState = new cPlatformDriveState;
 }
 
-// Ends the interruption interface and releases the drive-state holder.
+// Lets go of the kept picture and of the holder.
 void DestroyPlatformDriveState()
 {
     gDriveState->ReleasePicture();
@@ -203,7 +207,7 @@ void DestroyPlatformDriveState()
 // Starts in the normal drive state with no interruption or pending reset.
 cPlatformDriveState::cPlatformDriveState()
 {
-    mInterfaceActive = 0;
+    mPictureSaved = 0;
     gLastDriveStatus = 0;
     mState = NormalDriveState;
     gResetRequest = 0;
@@ -220,9 +224,9 @@ cPlatformDriveState::~cPlatformDriveState()
 // does it.
 void cPlatformDriveState::SavePicture()
 {
-    if (!mInterfaceActive && !EAGL::RenderContextExtension::GetScreenClearOptimization()) {
+    if (!mPictureSaved && !EAGL::RenderContextExtension::GetScreenClearOptimization()) {
         lbl_8061FEDC->SavePicture();
-        mInterfaceActive = 1;
+        mPictureSaved = 1;
     }
 }
 
@@ -236,7 +240,7 @@ void cPlatformDriveState::DrawLoadingMessage()
 // Lets go of the kept picture.
 void cPlatformDriveState::ReleasePicture()
 {
-    mInterfaceActive = 0;
+    mPictureSaved = 0;
     lbl_8061FEDC->ReleaseSavedPicture();
 }
 

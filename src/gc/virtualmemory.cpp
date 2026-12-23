@@ -1,3 +1,4 @@
+// The memory that the game keeps in the audio RAM and reads through pages in main memory.
 #include "unk/platformruntime.h"
 #include "common/ai/general/basedirections.h"
 #include "gamelib/gamelib.h"

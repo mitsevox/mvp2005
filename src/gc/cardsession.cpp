@@ -1,3 +1,5 @@
+// The memory card: loading, saving, deleting and listing the game's files, and the dialogs that the card
+// library asks for. The font for the first screens is in here too.
 #include "gc/cardsession.h"
 
 #include "common/ai/general/basedirections.h"
@@ -22,7 +24,7 @@ extern char* kAnyFile;
 static const char* kCommentFormat = "%s-%s";
 static const char* kFileExtension = ".dat";
 
-// The game's name on the console's card screen. The third letter of the end is the trade mark sign.
+// The game's name on the console's card screen, with the trade mark sign.
 static const char kGameTitle[] = "MVP Baseball\x99 2005";
 
 // Gives the letters that are built into the game, for text before any file is loaded.
@@ -251,8 +253,10 @@ void cCardRecordSession::StartGame()
     mUpdate = &cCardRecordSession::UpdateStartGame;
 }
 
-// Goes on with the check at the start. Each save found is ticked off in the list of those the game
-// makes. The options are loaded next when they are there and the game asked for them.
+// Goes on with the check at the start. Each kind of save that is found is ticked off in the list of those
+// that the game makes. The library asks whether a save will be replaced, so that its room counts as free;
+// nothing sets willReplace, so the answer is always no. When a load is waiting, it follows once the options
+// were found.
 void cCardRecordSession::UpdateStartGame()
 {
     if (mUpdate) {
@@ -466,7 +470,7 @@ void cCardRecordSession::UpdateDelete()
                 if (message->mTaskResult == Realmc::kTaskNoCard || message->mTaskResult == Realmc::kTaskCardRemoved)
                     Delete();
                 else
-                    mSuccess = message->mTaskResult == Realmc::kTaskCancelled ? 0 : 1;
+                    mSuccess = message->mTaskResult != Realmc::kTaskCancelled;
                 break;
             }
         } else {
@@ -641,8 +645,8 @@ void cCardRecordSession::SetNoSpaceMessage(const Realmc::GCMessage* message)
     SetOptions(message);
 }
 
-// Asks whether to write over a save. For the options, which have no name of their own, the part of the
-// text from the 5 to the M is cut out.
+// Asks whether to write over a save. When the first kind of save is the options, what stands between the
+// letter after a 5 and the next M is cut out of the text.
 void cCardRecordSession::SetOverwriteMessage(const Realmc::GCMessage* message)
 {
     unsigned short text[400];
@@ -671,7 +675,9 @@ void cCardRecordSession::SetOverwriteMessage(const Realmc::GCMessage* message)
     SetOptions(message);
 }
 
-// Shows a dialog of the card library, or answers it for the player while the game starts.
+// Shows a dialog of the card library, or answers it for the player: the notice before a load that belongs
+// to the start of the game, and a card without use when the question was only about its free space. The text
+// about an unknown dialog goes nowhere.
 void cCardRecordSession::ShowMessage(const Realmc::GCMessage* message)
 {
     if (message && message->mTaskID == Realmc::kReplyMessage) {
@@ -735,9 +741,9 @@ void cCardRecordSession::ShowMessage(const Realmc::GCMessage* message)
         case Realmc::kTextAskDelete:
         case Realmc::kTextDeleteFailed:
         case Realmc::kTextCardRemoved:
-        case 35:
-        case 36:
-        case 37:
+        case Realmc::kTextUnk35:
+        case Realmc::kTextUnk36:
+        case Realmc::kTextUnk37:
             mAnswerNeeded = 1;
             break;
         default: {

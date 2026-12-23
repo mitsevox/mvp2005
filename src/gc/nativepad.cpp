@@ -15,9 +15,12 @@ extern int gUseRadialDeadZone;
 extern PADStatus gLastPadStatus[PAD_MAX_CONTROLLERS];
 extern PADStatus gPadStatus[PAD_MAX_CONTROLLERS];
 
-// What the motor code counts in.
+// A direction of a stick is an axis of its own and never goes below zero.
 #define NOT_BELOW_ZERO(value) ((value) < 0.0f ? 0.0f : (value))
+// Takes the first part of an axis away and stretches the rest over the whole range again.
 #define REMOVE_DEAD_ZONE(value, zone) ((value) < (zone) ? 0.0f : ((value) - (zone)) * (1.0f / (1.0f - (zone))))
+
+// What the motor code counts in.
 enum {
     RUMBLE_NO_END = -1,
     MAX_MOTOR_FRAMES = 120, // the motor runs no longer than two seconds at a time
@@ -31,9 +34,12 @@ static const unsigned int kPortMasks[PAD_MAX_CONTROLLERS] = {
 };
 static const int kPortChannels[PAD_MAX_CONTROLLERS] = { 0, 1, 2, 3 };
 
+// How far a stick is pushed before it counts, when the dead zone is a circle. The constant reads itself while
+// it is still 0, so it becomes -0.2: nothing is taken away, and a stick at rest is the only one that reads 0.
 static const float kRadialDeadZone = kRadialDeadZone - 0.2f;
 static const float kRadialScale = 1.0f / (1.0f - kRadialDeadZone);
 static const float kRadialDeadZoneSquared = kRadialDeadZone * kRadialDeadZone;
+// Nothing reads this copy of the name.
 static const char* const kBackendName = gPadBackendName;
 
 // Sets the sampling interval and opens the requested controller ports.
@@ -68,7 +74,7 @@ cNativePad::cNativePad(int port)
 }
 
 // Gives the pad's buttons their axes, and changes the controls that other consoles have different
-// buttons for.
+// buttons for. The numbers below NUM_CONTROLS are controls of the game; their names are not known.
 void cNativePad::SetConsoleMappings()
 {
     mMappings[NUM_CONTROLS + PAD_START] = cPadMapping(AXIS_START, PAD_VALUE);
@@ -183,13 +189,12 @@ void cNativePad::SampleState(void* destination)
     int answered = 1;
     int error = sample->err;
     if (error == PAD_ERR_NONE) {
-        int lastError = last->err;
-        if (lastError == PAD_ERR_NO_CONTROLLER) {
+        if (last->err == PAD_ERR_NO_CONTROLLER) {
             MEM_fill(last, 0, sizeof(PADStatus));
             if (PADReset(kPortMasks[mPort]))
                 last->err = error;
             else
-                last->err = lastError;
+                last->err = PAD_ERR_NO_CONTROLLER;
         } else {
             MEM_copy(last, sample, sizeof(PADStatus));
         }
