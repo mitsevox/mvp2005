@@ -87,13 +87,20 @@ private:
     // The player in a field slot, as they are on a track.
     cPlayer* GetTrackPlayer(int track, int slot);
 
-    char mPad9C[0x04];          // 0x9C layout unknown
     cCameraTunables* mTunables; // 0xA0
     float mProjectionScale;     // 0xA4 the field of view
     float mLetterbox;           // 0xA8
     float mProjectionRatio;     // 0xAC
-    float mUnkB0[8];            // 0xB0 unknown use: the constructor sets them to 0
-    float mUnkD0;               // 0xD0 the same
+    // Unknown use: the constructor sets them to 0.
+    float mUnkB0;               // 0xB0
+    float mUnkB4;               // 0xB4
+    float mUnkB8;               // 0xB8
+    float mUnkBC;               // 0xBC
+    float mUnkC0;               // 0xC0
+    float mUnkC4;               // 0xC4
+    float mUnkC8;               // 0xC8
+    float mUnkCC;               // 0xCC
+    float mUnkD0;               // 0xD0
     cAnimActor* mTrackedActor;  // 0xD4
     cTPScene* mScene;           // 0xD8
     bool mSnapOnUpdate;         // 0xDC
@@ -104,13 +111,11 @@ private:
     COORD3 mPoleBase;           // 0xF0 where the pole stood
     COORD3 mTarget;             // 0xFC what the view looked at
 
-    char mPad108[0x18];         // 0x108 layout unknown
-    EAGL::Transform mTransposedViewTransform; // 0x120
+    EAGL::Transform mTransposedViewTransform __attribute__((aligned(32))); // 0x120
     COORD3 mViewAxisZ;          // 0x160
     COORD3 mViewAxisY;          // 0x16C
     COORD3 mViewAxisNegativeX;  // 0x178
     ScriptDispatchArguments mScriptArguments; // 0x184
-    char mPad1CC[0x14];         // 0x1CC layout unknown
 };
 
 #endif

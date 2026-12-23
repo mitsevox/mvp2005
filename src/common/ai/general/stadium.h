@@ -70,10 +70,10 @@ struct cStadiumModelMarker {
 // In progress: a named model element with space for its runtime transform.
 struct cStadiumTransformMarker {
     COORD3 mPosition;
-    char mPadC[0x60]; // 0x0C other placement and transformation data
+    EAGL::Transform mTransform __attribute__((aligned(32))); // 0x20
+    COORD3 mUnk60;    // 0x60 unknown use: the constructor sets it to 0
     void* mResource;  // 0x6C
     char mName[32];   // 0x70
-    char mPad90[0x10]; // 0x90 other element state
 };
 
 // The stadium's named position and rotation, with the rotation in degrees.
@@ -183,7 +183,6 @@ private:
     int mNamedResourceCount;                       // 0x540
     cStadiumModelMarker mModelMarkers[64];         // 0x544
     int mTransformMarkerCount;                    // 0x1144
-    char mPad1148[0x18];                           // 0x1148 other registration state
     cStadiumTransformMarker mTransformMarkers[16]; // 0x1160
     char mPad1B60[0x1E4];                          // 0x1B60 other placement and configuration
     COORD3 mWind;                                  // 0x1D44
@@ -194,7 +193,6 @@ private:
     float mBaseWindDirection;                      // 0x1D60
     char mPad1D64[0x8];                            // 0x1D64 unknown
     int mDugoutSideOrder;                          // 0x1D6C selects the first side-relative position
-    char mPad1D70[0x10];                           // 0x1D70 remaining stadium allocation
 };
 
 // In progress: the animation client driving the stadium's scoreboard.

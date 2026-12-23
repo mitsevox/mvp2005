@@ -458,7 +458,6 @@ public:
                             //       runners, per the runner code), -1 for none
     int mShownSlot;         // 0x45C the field slot of the pose shown last, -1 before the first
     int mInt460;            // 0x460 unknown use: Init sets -1
-    char mPad464[0x1C];     // 0x464 unknown: not read by matched code
 };
 
 class cPlayer;
@@ -2122,7 +2121,6 @@ public:
     int mIntB70;                // 0xB70 unknown use: 0 after Init
     int mIntB74;                // 0xB74 set once a script has shown the pitcher warm up; 0 after Init
     float mFloatB78;            // 0xB78 unknown use: 1 after Init
-    int mIntB7C;                // 0xB7C unknown use: not read by matched code
 };
 
 // The tuning record registered under "Throw_Meter". The error curve lives separately.

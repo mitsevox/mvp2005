@@ -606,8 +606,8 @@ public:
     float mWideZoneHalfHeight; // 0x444
     cBallFlight* mFlight;   // 0x448 the actor's flight model
     cTPScene* mScene;       // 0x44C the containing scene
-    char mPad450[0x10];     // 0x450 layout unknown
-    EAGL::Transform mShownTransform; // 0x460 where the ball was last drawn
+    // 0x460 where the ball was last drawn
+    EAGL::Transform mShownTransform __attribute__((aligned(32)));
     unsigned int mLastBodyHitFrame; // 0x4A0 scene frame at which it last hit somebody
     union {
         unsigned int mFlags; // 0x4A4 packed state flags
@@ -646,7 +646,6 @@ public:
     int mUnkC00;            // 0xC00 cleared by Init
     COORD3 mPathOffset;     // 0xC04 moves the shown path
     float mPathOffsetUntil; // 0xC10 scene time until which it does
-    char mPadC14[0xC];      // 0xC14 unknown through the end of the retail allocation
 };
 
 #endif

@@ -216,15 +216,8 @@ struct cAnimTrack {
     const unsigned int* mTo;    // 0x1C
 };
 
-
-// The word between the actor's two bases. In progress: no matched code reads it.
-struct cAnimActorWord {
-    int mWord;          // actor 0x9C unknown
-};
-
-// An animated object. In progress: 0x9C, 0x184..0x19F, 0x23C, 0x26C..0x27F, 0x31C and
-// 0x358..0x35F are not read by matched code.
-class cAnimActor : public cSceneObject, public cAnimActorWord, public cAnimClient {
+// An animated object.
+class cAnimActor : public cSceneObject, public cAnimClient {
 public:
     cAnimActor(void* owner);
     cAnimActor(int kind, void* owner);
@@ -262,23 +255,18 @@ public:
     }
 
     cAnimTrack mTracks[6];     // 0x0C4
-    char mPad184[0x1C];        // 0x184 unknown: not read by matched code
     cSceneObject mPose;        // 0x1A0 the pose the tracks blend into
-    int mInt23C;               // 0x23C unknown: not read by matched code
     int mNoPose;               // 0x240 no pose to show; Update leaves the model alone
     cActorModel mModel;        // 0x244
     int mModelNoPose;          // 0x264 saved as the pose header's noPose bit
     int mModelMode;            // 0x268 saved as the pose header's mode
-    char mPad26C[0x14];        // 0x26C unknown: not read by matched code
     cSceneObject mObject280;   // 0x280 unknown use: Init resets it
-    int mInt31C;               // 0x31C unknown: not read by matched code
     COORD3 mVec320;            // 0x320 a vector for the animations: x and z are recorded
     COORD3 mVec32C;            // 0x32C another: y is recorded
     COORD3 mVec338;            // 0x338 mVec320 as last shown
     COORD3 mVec344;            // 0x344 mVec32C as last shown
     float mFloat350;           // 0x350 unknown use: Init zeroes it
     int mFrame;                // 0x354 saved as the pose header's frame
-    char mPad358[0x8];         // 0x358 unknown: not read by matched code
 };
 
 #endif
