@@ -21,7 +21,7 @@ eagl/irradiance.cpp	.rodata	leftover	0x8060CA74	0x8060CA88	floats 0.5, 0, 20, 1,
 eagl/irradiance.cpp	.rodata	filler	0x8060CA88	0x8060CA88	our object pads 4 bytes before AddScaled's int-to-float double; with the leftovers in place it needs none
 eagl/irradiance.cpp	.rodata	leftover	0x8060CA94	0x8060CAB8	padding, two pairs of the int-to-float double and 255, and a zero word, of functions the linker dropped between AddScaled and Clear
 eagl/irradiance.cpp	.rodata	leftover	0x8060CAC4	0x8060CAC8	a zero word after the last constant our code uses, a constant or the padding at the end
-eagl/model.cpp	.rodata	leftover	0x8060ACAC	0x8060ACCC	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 37 other places
+eagl/model.cpp	.rodata	leftover	0x8060ACAC	0x8060ACCC	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 eagl/model.cpp	.rodata	leftover	0x8060ACCC	0x8060ACD0	int 4, a verbosity constant nothing reads
 eagl/model.cpp	.rodata	leftover	0x8060ACD0	0x8060ACE4	floats 1, 0 and the string DisplayList, before DynamicModel's constants
 eagl/model.cpp	.rodata	leftover	0x8060AD08	0x8060AD28	string "Dynamic Model DrawArray list", between DynamicModel's two list names
@@ -32,7 +32,7 @@ eagl/rendercontext.cpp	.rodata	leftover	0x8060B710	0x8060B82C	the names given to
 eagl/rendercontext.cpp	.rodata	leftover	0x8060B834	0x8060B858	strings End Frame and Wait for GP and an int-to-float double, of a function the linker dropped
 eagl/rendercontext.cpp	.rodata	leftover	0x8060B86C	0x8060B874	floats 3.99 and -4 of a dropped function
 eagl/rendercontext.cpp	.data	leftover	0x8062735C	0x80627374	six zero words, where the compiler puts statics declared inside functions: one for each of the six dropped functions that warn that they are deprecated, by their names in this object's strings
-eagl/singledraw.cpp	.rodata	leftover	0x8060CB04	0x8060CB24	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 37 other places
+eagl/singledraw.cpp	.rodata	leftover	0x8060CB04	0x8060CB24	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 eagl/state.cpp	.rodata	leftover	0x8060C408	0x8060C418	string "Set State" and the padding after it, behind the last string our code uses
 eagl/transform.cpp	.rodata	leftover	0x8060C700	0x8060C714	floats 0, 1 and 1 degree in radians, 0, 1, of functions the linker dropped before BuildRotate
 eagl/transform.cpp	.rodata	leftover	0x8060C734	0x8060C740	floats 0, 1, 0, of functions the linker dropped between BuildIdentity and mload44
@@ -53,3 +53,44 @@ eagl/spheremapmanager.cpp	.rodata	leftover	0x8060A53C	0x8060A55C	strings PreMorp
 eagl/spheremapmanager.cpp	.rodata	leftover	0x8060A57C	0x8060A640	a line of equals signs and the text of EAGL's 'has been deprecated' warning for SetSphereMapFilename, which names SetSphereModelFile as its replacement; the linker dropped the function
 eagl/spheremapmanager.cpp	.rodata	filler	0x8060A640	0x8060A640	our object pads 4 bytes before BuildHemisphere's int-to-float double; with the leftovers in place it needs none
 eagl/spheremapmanager.cpp	.rodata	leftover	0x8060AC68	0x8060AC70	string "shape_", after the last constant our code uses, of a function the linker dropped
+gc/discdrive.cpp	.rodata	leftover	0x805A316C	0x805A319C	path string of geomsphere.h, from an inline the game never uses
+gc/discdrive.cpp	.rodata	leftover	0x805A319C	0x805A31D0	path string of geomspheremesh.h, from an inline the game never uses
+gc/discdrive.cpp	.rodata	leftover	0x805A31D0	0x805A3200	path string of geomskeleton.h, from an inline the game never uses
+gc/discdrive.cpp	.rodata	leftover	0x805A32A0	0x805A32C0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+gc/discdrive.cpp	.rodata	leftover	0x805A32C0	0x805A3340	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+gc/discdrive.cpp	.rodata	leftover	0x805A3340	0x805A3364	path string of tp.h, from an inline the game never uses
+gc/discdrive.cpp	.rodata	leftover	0x805A3398	0x805A33E0	path string of FnPoseBlender.h and "0", the text of its assert, from an inline the game never uses
+gc/cardsession.cpp	.rodata	leftover	0x805A3494	0x805A34C4	path string of geomsphere.h, from an inline the game never uses
+gc/cardsession.cpp	.rodata	leftover	0x805A34C4	0x805A34F8	path string of geomspheremesh.h, from an inline the game never uses
+gc/cardsession.cpp	.rodata	leftover	0x805A34F8	0x805A3528	path string of geomskeleton.h, from an inline the game never uses
+gc/cardsession.cpp	.rodata	leftover	0x805A35C8	0x805A35E8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+gc/cardsession.cpp	.rodata	leftover	0x805A35E8	0x805A3668	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+gc/cardsession.cpp	.rodata	leftover	0x805A3668	0x805A368C	path string of tp.h, from an inline the game never uses
+gc/cardsession.cpp	.rodata	leftover	0x805A36A4	0x805A36B4	string "fe_movie_off", of a function the linker dropped between MakeFileName and StartGame
+gc/cardsession.cpp	.rodata	leftover	0x805A374C	0x805A3778	string "%s \nThis may take longer than a minute.", of a function the linker dropped between SetNoSpaceMessage and ShowMessage
+gc/cardsession.cpp	.rodata	leftover	0x805A3778	0x805A37A4	string "%s \nThis may take longer than 30 seconds.", of a function the linker dropped between SetNoSpaceMessage and ShowMessage
+gc/nativepad.cpp	.rodata	leftover	0x805A385C	0x805A388C	path string of geomsphere.h, from an inline the game never uses
+gc/nativepad.cpp	.rodata	leftover	0x805A388C	0x805A38C0	path string of geomspheremesh.h, from an inline the game never uses
+gc/nativepad.cpp	.rodata	leftover	0x805A38C0	0x805A38F0	path string of geomskeleton.h, from an inline the game never uses
+gc/nativepad.cpp	.rodata	leftover	0x805A3990	0x805A39B0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+gc/nativepad.cpp	.rodata	leftover	0x805A39B0	0x805A3A30	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+gc/nativepad.cpp	.rodata	leftover	0x805A3A30	0x805A3A54	path string of tp.h, from an inline the game never uses
+unk/unk_8000C840.cpp	.rodata	leftover	0x805A3B9C	0x805A3BCC	path string of geomsphere.h, from an inline the game never uses
+unk/unk_8000C840.cpp	.rodata	leftover	0x805A3BCC	0x805A3C00	path string of geomspheremesh.h, from an inline the game never uses
+unk/unk_8000C840.cpp	.rodata	leftover	0x805A3C00	0x805A3C30	path string of geomskeleton.h, from an inline the game never uses
+unk/unk_8000C840.cpp	.rodata	leftover	0x805A3CD0	0x805A3CF0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+unk/unk_8000C840.cpp	.rodata	leftover	0x805A3CF0	0x805A3D70	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+unk/unk_8000C840.cpp	.rodata	leftover	0x805A3D70	0x805A3D94	path string of tp.h, from an inline the game never uses
+gc/platformmemory.cpp	.rodata	leftover	0x805A3E1C	0x805A3E4C	path string of geomsphere.h, from an inline the game never uses
+gc/platformmemory.cpp	.rodata	leftover	0x805A3E4C	0x805A3E80	path string of geomspheremesh.h, from an inline the game never uses
+gc/platformmemory.cpp	.rodata	leftover	0x805A3E80	0x805A3EB0	path string of geomskeleton.h, from an inline the game never uses
+gc/platformmemory.cpp	.rodata	leftover	0x805A3F50	0x805A3F70	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+gc/platformmemory.cpp	.rodata	leftover	0x805A3F70	0x805A3FF0	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+gc/platformmemory.cpp	.rodata	leftover	0x805A3FF0	0x805A4014	path string of tp.h, from an inline the game never uses
+gc/platformmemory.cpp	.data	leftover	0x806164BC	0x806164C0	a zero word after gProgressiveMode, a variable nothing reads or the padding at the end
+gc/virtualmemory.cpp	.rodata	leftover	0x805A4114	0x805A4144	path string of geomsphere.h, from an inline the game never uses
+gc/virtualmemory.cpp	.rodata	leftover	0x805A4144	0x805A4178	path string of geomspheremesh.h, from an inline the game never uses
+gc/virtualmemory.cpp	.rodata	leftover	0x805A4178	0x805A41A8	path string of geomskeleton.h, from an inline the game never uses
+gc/virtualmemory.cpp	.rodata	leftover	0x805A4248	0x805A4268	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+gc/virtualmemory.cpp	.rodata	leftover	0x805A4268	0x805A42E8	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+gc/virtualmemory.cpp	.rodata	leftover	0x805A42E8	0x805A430C	path string of tp.h, from an inline the game never uses

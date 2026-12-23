@@ -1,6 +1,6 @@
 // Carries out the game's direct memory card requests: mount, open, read, write, delete and search.
 // EA's name for this file is unknown.
-#include "gc_interface.h"
+#include "gc_messages.h"
 
 #include <string.h>
 

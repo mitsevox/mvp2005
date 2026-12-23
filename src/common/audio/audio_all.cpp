@@ -4,6 +4,7 @@
 #include "common/audio/entryring.h"
 
 #include "common/ai/general/basedirections.h"
+#include "common/audio/audioaimixer.h"
 #include "common/audio/sndmixer.h"
 
 #include "common/assetmanager/assetmanager.h"

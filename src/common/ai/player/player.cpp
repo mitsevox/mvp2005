@@ -1954,6 +1954,7 @@ void cPlayer::PrepareModel(int track)
         }
 
         for (i = 0; i < count; ++i) {
+            // Always 1, and still tested twice.
             int isDrawn = 1;
             cPresentationView* view = scene->GetLayer(tracks[i]);
             int current = tracks[i];
@@ -1997,6 +1998,7 @@ void cPlayer::PrepareModel(int track)
                     if (slot == 1 || slot == 16)
                         ShowCatcherGear(choice, hideLegs, slot, &key);
 
+                    // The camera's view is copied here, but nothing uses the copy.
                     EAGL::Transform transform;
                     view->mCameraView->CopyViewTransform(&transform);
                     RefreshArea(slot, shown, choice);
@@ -2005,6 +2007,7 @@ void cPlayer::PrepareModel(int track)
                         EAGLUtil::SphereMapManager* maps = scene->mSphereMaps;
                         scene->SetIrradiance(light->mIrradiance[LIGHT_AREA_FIELD]);
 
+                        // Where GetValue fails it has cleared values already; both places clear it again.
                         float* values = 0;
                         const EAGL::Model* model = choice->mSelected->mModel;
                         EAGL::Model::VariableTable::iterator variable =
@@ -2360,16 +2363,15 @@ void cPlayer::DrawMoundShadow()
                 model->GetVariableTable().find_first("GeoPrimState::State");
             EAGL::Model::VariableTable::iterator end =
                 model->GetVariableTable().find_end("GeoPrimState::State");
-            const EAGL::Model::Variable* it;
-            for (it = first.mVariable; it != end.mVariable; ++it) {
+            for (EAGL::Model::VariableTable::iterator it = first; it != end; ++it) {
                 EAGL::GeoPrimState* state;
-                if (GetPrimState(it, state))
+                if (GetPrimState(it.mVariable, state))
                     state->SetDepthTestMethod(EAGL::DTM_ALWAYS);
             }
             shadow->Draw(world, 0);
-            for (it = first.mVariable; it != end.mVariable; ++it) {
+            for (EAGL::Model::VariableTable::iterator it = first; it != end; ++it) {
                 EAGL::GeoPrimState* state;
-                if (GetPrimState(it, state))
+                if (GetPrimState(it.mVariable, state))
                     state->SetDepthTestMethod(EAGL::DTM_LESS);
             }
             lbl_8061FEDC->SetFog(1);

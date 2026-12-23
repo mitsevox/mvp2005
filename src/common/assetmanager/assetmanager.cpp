@@ -272,8 +272,8 @@ void RenderModelSnapshot::Load(ResourceLoaderHandle* handle, const char* path, c
     if (names)
         BindGroups(names, count, 0);
     const EAGL::Model::VariableTable& variables = mModel->GetVariableTable();
-    const EAGL::Model::Variable* state = variables.find_first("GeoPrimState::State").mVariable;
-    if (state == variables.end().mVariable)
+    EAGL::Model::VariableTable::iterator state = variables.find_first("GeoPrimState::State");
+    if (state == variables.end())
         return;
     void* value;
     if (state->GetModifiableValue(value))
