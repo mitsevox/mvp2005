@@ -24,9 +24,14 @@ says what was measured.
 - `.ctors`/`.dtors` (DOL section 7) use the GNU format: each list starts with 0xFFFFFFFF and ends
   with 0.
   dtk calls the one section that holds both lists `.ctordtor`. A unit with a global object links once
-  splits.txt gives it its word there: build it with `StaticInitObject` in `configure.py`, which renames
-  its `.ctors` to match (first unit: `realcore/realmem/memalloc.cpp`). A unit that also has a `.dtors`
-  word needs two ranges in that section and has no route yet.
+  splits.txt gives it the word of its start-up function there. Build it with `StaticInitObject` in
+  `configure.py`, or as a `GameObject`, which runs the same step when it is `Matching`.
+- A unit whose object also has a destructor has a word in the second list, `__DTOR_LIST__`
+  (2026-12-23, first units: `rcmp/rcmpbase.cpp`, `rcmp/rcmp_vp6_codec.cpp` and
+  `realmemcard/gc_interface.cpp`). It needs no split for that word: dtk cannot place a unit twice in one
+  section, so the list stays asm and names the unit's exit function. `tools/init_lists.py` checks that the
+  list holds the function the object asks for and lets the list see it. The game never runs the list: ngcld
+  dropped libgcc's function for it.
 - All small data, `.sdata2` included, is reached through r13. r2 is loaded (0x807069C0) but never
   used as a base. Nintendo's GX library, compiled by CodeWarrior, reaches `__GXData` in `.sdata2`
   through r13 as well, so the linker rewrote its r2 relocations: SN's linker does that, CodeWarrior's
@@ -400,7 +405,9 @@ the DOL shows it in three places:
   files that include it, also of files that never use them.
 
 ngcld keeps the first copy of a private inline function and sends the calls of later objects there. It keeps every
-copy of a table, but later objects read the first one. `tools/strip_unused.py` does the same to the compiled objects.
+copy of a table, but later objects read the first one. `tools/strip_unused.py` does the same to the compiled objects,
+and lets the others see the copies in the first one (2026-12-23), so build a `-fno-weak` file that links as a
+`GameObject`.
 
 The compares of a `switch` depend on the type it tests (2026-12-22). On an `int` whose cases all lie between 0
 and 127 this compiler weighs the cases as if they were characters; on an enum it builds a balanced tree. In

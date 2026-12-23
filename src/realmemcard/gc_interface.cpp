@@ -1,13 +1,23 @@
-// The two SN maps anchor the memory-card factory here. The retail destructor
-// table identifies the final wrapper in this unit.
+// The memory card interface that the game talks to: the worker thread that serves its requests, the
+// requests themselves and the replies.
 #include "gc_interface.h"
 
 #include <stdio.h>
 #include <string.h>
 
-extern char lbl_806EE950[0x60];
+char* kAnyFile = "*"; // The name that stands for every file on the card.
+bool gReadFailed = false;
+bool gWriteFailed = false;
+int gUserFlagOff = 0;
+Realmc::GCDriver* Realmc::GCInterface::mpDriver = 0;
+Realmc::UserMessage gUserMessage = Realmc::kUserMessageNone;
+Realmc::ThreadInterface* gWorkerThread = 0;
+Realmc::MutexInterface* gWorkerMutex = 0;
+bool gStopWorker = false;
+Realmc::GCMessage* gReadyReply = 0;
 
-Realmc::CardID lbl_806EF460;
+char Realmc::GCInterface::mUnk806EE950[0x60];
+Realmc::CardID gNoCard; // Nothing reads it.
 Realmc::BlockCalculatorImp Realmc::GCInterface::mBlockCalculator;
 Realmc::MessageWait gMessageWait;
 Realmc::TaskManager Realmc::GCInterface::mTaskManager;
@@ -54,7 +64,7 @@ BaseInterface* Interface::CreateInstance(const SystemInterface& system) {
 
 // Clears the shared card state, then starts the worker thread that serves the requests.
 GCInterface::GCInterface(const SystemInterface& system) : InterfaceImp(system) {
-    memset(lbl_806EE950, 0, sizeof(lbl_806EE950));
+    memset(mUnk806EE950, 0, sizeof(mUnk806EE950));
     gMessageWait.mSeconds = 3;
     mpDriver = 0;
     gUserMessage = kUserMessageNone;
@@ -88,10 +98,10 @@ GCInterface::~GCInterface() {
 // The worker thread: advances the current request until it has a reply for the game.
 int GCInterface::RunTasks(void*) {
     while (!gStopWorker) {
-        if (!lbl_806EEA40 && mTaskManager.mCurrentTask) {
+        if (!gReadyReply && mTaskManager.mCurrentTask) {
             gWorkerMutex->Lock();
             gReply.Clear();
-            lbl_806EEA40 = 0;
+            gReadyReply = 0;
             switch (mTaskManager.mCurrentTask->mTaskID) {
             case kTaskTrcStartGame:
                 UpdateTaskTrcStartGame();
@@ -164,7 +174,7 @@ int GCInterface::RunTasks(void*) {
                 break;
             }
             if (gReply.mTaskID) {
-                lbl_806EEA40 = &gReply;
+                gReadyReply = &gReply;
             }
             gWorkerMutex->Unlock();
         }
@@ -181,10 +191,10 @@ GCMessage* GCInterface::GetMessage(int elapsed) {
     GCMessage* reply = 0;
     static GCMessage message;
     message.Clear();
-    if (lbl_806EEA40) {
+    if (gReadyReply) {
         gWorkerMutex->Lock();
-        message = *lbl_806EEA40;
-        lbl_806EEA40 = 0;
+        message = *gReadyReply;
+        gReadyReply = 0;
         reply = &message;
         gWorkerMutex->Unlock();
     }
@@ -197,7 +207,7 @@ void GCInterface::SendMessage(UserMessage message, int argument) {
     gUserMessage = message;
     if (message != kUserMessageCancelWait) {
         if (message == kUserMessageSetFlag) {
-            lbl_806EEA28 = argument == 0;
+            gUserFlagOff = argument == 0;
         }
     } else {
         gMessageWait.mWaiting = false;

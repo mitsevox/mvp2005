@@ -1023,6 +1023,7 @@ public:
     static TaskManager mTaskManager;
     static BlockCalculatorImp mBlockCalculator;
     static GCDriver* mpDriver;
+    static char mUnk806EE950[0x60]; // Cleared by the constructor. Nothing else touches it.
 
 private:
     static int RunTasks(void*);
@@ -1084,10 +1085,10 @@ extern Realmc::FindReply gFindReply;
 extern Realmc::GCMessage gReply;
 extern bool gReadFailed; // Set by a transfer, for the save or load request that waits for it.
 extern bool gWriteFailed;
-extern int lbl_806EEA28;
+extern int gUserFlagOff; // 1 when the game sends kUserMessageSetFlag with 0. Nothing reads it.
 extern Realmc::UserMessage gUserMessage;
 extern Realmc::MutexInterface* gWorkerMutex;
 extern bool gStopWorker;
-extern Realmc::GCMessage* lbl_806EEA40;
+extern Realmc::GCMessage* gReadyReply; // The reply that the game has not fetched yet.
 
 #endif
