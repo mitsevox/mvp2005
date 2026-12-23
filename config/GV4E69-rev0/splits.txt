@@ -131,6 +131,7 @@ common/assetmanager/assetmanager_all.cpp:
 
 common/camera/camera_all.cpp:
 	.text       start:0x802CB808 end:0x802D73E8
+	.ctordtor   start:0x805A2C20 end:0x805A2C24 align:4
 	.rodata     start:0x805E2430 end:0x805E4360
 	.data       start:0x8061ECA8 end:0x8061EDF8
 	.bss        start:0x8068DAF4 end:0x8068DE70

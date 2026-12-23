@@ -229,6 +229,11 @@ Two build rules came with it (`GameObject` in `configure.py`):
   order, and the arguments of a call to an empty inline stay as well. A run of unread strings there
   means a missing inline in a header: look for it in the DWARF and the maps, and list the bytes as
   leftovers only when no source names it.
+- **Texts such an inline shares with the code (2026-12-23).** ProDG writes a text once in an object,
+  where it first has it. "0" stands behind the path of EAGL's `FnPoseBlender.h`, the condition of an
+  assert, and the empty text behind the path of `geomlib.h`, in every game object that reads those
+  headers. Code further on that uses either text reads that copy. The inlines are lost, so our
+  object has the texts later; a `shared` row of `leftover_data.tsv` moves them (the cameras).
 - **Common symbols (2026-12-22).** A static member or global defined without a value is a common
   symbol. ngcld puts all commons after the other `.sbss` or `.bss` data, in link order. The first
   ones identified are at 0x806EFA0C in `.sbss` and 0x806E4678 in `.bss`. Their split

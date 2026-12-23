@@ -1,5 +1,6 @@
 // The scene supplies gameplay AI with controller, roster and player state.
 // EA's scene.cpp path appears at 0x801A0B04. The file's extent within ai_all is still open.
+#include "common/main/tp.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/bench/benchai.h"
@@ -65,8 +66,8 @@ inline void SampleSceneNormalPair(cRandomGenerator* random, float& x, float& y)
 {
     float u, v, radius;
     do {
-        u = random->Random(10000, "C:/mvp2004/source/common/main/tp.h", 463) * 0.0001f * 2.0f - 1.0f;
-        v = random->Random(10000, "C:/mvp2004/source/common/main/tp.h", 463) * 0.0001f * 2.0f - 1.0f;
+        u = RandomFraction(random) * 2.0f - 1.0f;
+        v = RandomFraction(random) * 2.0f - 1.0f;
         radius = u * u + v * v;
     } while (radius >= 1.0f);
     radius = Sqrt(-2.0f * logf(radius) / radius);
