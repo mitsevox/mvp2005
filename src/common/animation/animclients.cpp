@@ -317,7 +317,7 @@ void PoseAnimClients()
             time = layer->GetTime();
             PoseAnimOwner(owner, cSceneBase::kMainLayer, 0);
         }
-        layer = scene->GetLayer(0);
+        layer = scene->GetLayer(cSceneBase::kJumboLayer);
         if (layer && layer->mVisible) {
             if (layer->GetTime() == time) {
                 int* heads = gAnimClientHeads[owner];
@@ -338,7 +338,7 @@ void PoseAnimClients()
                 PoseAnimOwner(owner, 0, 0);
             }
         }
-        layer = scene->GetLayer(5);
+        layer = scene->GetLayer(cSceneBase::kInsetLayer);
         if (layer && layer->mVisible) {
             if (layer->GetTime() == time) {
                 int* heads = gAnimClientHeads[owner];

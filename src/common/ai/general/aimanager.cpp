@@ -1562,8 +1562,8 @@ int cAIManager::ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPl
         COORD3 vec320 = leaving->GetVec320();
         COORD3 vec32C = leaving->GetVec32C();
         mScene->GetLayerPlayback(1)->StopAll();
-        if (mScene->GetLayer(0))
-            mScene->GetLayer(0)->mPlayback->StopAll();
+        if (mScene->GetLayer(cSceneBase::kJumboLayer))
+            mScene->GetLayer(cSceneBase::kJumboLayer)->mPlayback->StopAll();
         mScene->mSamples.ActivateSecondaryBuffer();
         mScene->mSamples.ResetAfterBufferSwitch();
         mScene->SetTime(mScene->GetTime() + 3 * (1.0f / 60.0f));

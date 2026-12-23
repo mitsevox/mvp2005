@@ -330,6 +330,14 @@ inline COORD3 Divide(const COORD3& v, float d) {
     return r;
 }
 
+// Divides the vector itself.
+inline void DivideBy(COORD3& v, float d) {
+    float s = 1.0f / d;
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+}
+
 inline void ScaleBy(COORD3& v, float s) {
     v.x *= s;
     v.y *= s;

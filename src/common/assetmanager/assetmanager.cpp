@@ -2191,7 +2191,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
         scene->mCrowd580 = new ((cMemHeap*)0) cCrowdRender(scene);
         scene->mCrowd584 = new ((cMemHeap*)0) cCrowdRender(scene);
     }
-    scene->mLightCollider = new ((cMemHeap*)0) Unk8031F0C4(scene);
+    scene->mLightCollider = new ((cMemHeap*)0) cStadiumShadow(scene);
 
     cCrowdRender* crowd = scene->mCrowd;
     fn_80306780(crowd, &mCrowdInstances);

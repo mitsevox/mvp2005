@@ -71,6 +71,7 @@
 #include "common/render/native_render_api.h"
 #include "common/render/particles.h"
 #include "common/render/rain.h"
+#include "common/render/scenerenderer.h"
 #include "unk/unk_803249D4.h"
 #include <math.h>
 #include <stdio.h>
@@ -614,9 +615,9 @@ cPlayer::cPlayer(cTPScene* scene, int int704, int int708, unsigned char byte70C)
         mShownLevels[i].mWanted = 4;
         mShownLevels[i].mChangeFrame = 0;
         mModelChanged[i] = 0;
-        mFloat6D4[i] = 1e13f;
+        mLevelDistances[i] = 1e13f;
         mModelReady[i] = 0;
-        mInt640[i] = 0;
+        mHasShadow[i] = 0;
     }
     mFaceTextures = 0;
     mNodeAB8 = 0;
@@ -1742,22 +1743,22 @@ void cPlayer::Update()
                 int isFar = choice->mPriority == 3;
                 if (gDisplayLodStats) {
                     switch (track) {
-                    case 0:
+                    case cSceneBase::kJumboLayer:
                         PrintDebugText(0.1f, gLodStatsY, "JUMBO: %s[%d],%d", mAppearance.mLastName,
                                        mAppearance.mJerseyNumber, choice->mPriority);
                         break;
-                    case 1:
+                    case cSceneBase::kMainLayer:
                         PrintDebugText(0.1f, gLodStatsY, "MAIN: %s[%d],%d", mAppearance.mLastName,
                                        mAppearance.mJerseyNumber, choice->mPriority);
                         break;
-                    case 2:
-                    case 3:
-                    case 4:
+                    case cSceneBase::kFirstPiPLayer:
+                    case cSceneBase::kFirstPiPLayer + 1:
+                    case cSceneBase::kLastPiPLayer:
                         PrintDebugText(0.1f, gLodStatsY, "PIP[%d]: %s[%d],%d", track - 1,
                                        mAppearance.mLastName,
                                        mAppearance.mJerseyNumber, choice->mPriority);
                         break;
-                    case 5:
+                    case cSceneBase::kInsetLayer:
                         PrintDebugText(0.1f, gLodStatsY, "SCRIPT: %s[%d],%d", mAppearance.mLastName,
                                        mAppearance.mJerseyNumber, choice->mPriority);
                         break;
@@ -1792,7 +1793,7 @@ void cPlayer::Update()
                     head->SetModel(*choice->mSelected);
                     cActorRenderClient* shadow = GetShadowPart();
                     int isBelowGround = shown->mPosition.y < -2.0f;
-                    if (track == 0 || isBelowGround || !mInt640[track])
+                    if (track == cSceneBase::kJumboLayer || isBelowGround || !mHasShadow[track])
                         shadow->ClearModel();
                     else {
                         shadow->SetModel(*choice->mShadowModel);
@@ -1830,7 +1831,7 @@ void cPlayer::Update()
     }
 }
 
-extern int lbl_806201C8; // players far out in the field take turns
+extern bool gFarPlayersTakeTurns;
 
 // Whether the player's animations are worked out this frame. All of them are while a replay or a
 // scripted scene is shown. Otherwise the ones hard to see take turns.
@@ -1839,10 +1840,10 @@ int cPlayer::IsAnimatedThisFrame(int level)
     int isAnimated = 1;
     if (mScene->mReplay->IsActive())
         return 1;
-    cScriptPlayback* playback = mScene->GetLayerPlayback(0);
+    cScriptPlayback* playback = mScene->GetLayerPlayback(cSceneBase::kJumboLayer);
     if (playback && playback->GetPlaybackActive())
         return 1;
-    playback = mScene->GetLayerPlayback(5);
+    playback = mScene->GetLayerPlayback(cSceneBase::kInsetLayer);
     if (playback && playback->GetPlaybackActive())
         return 1;
     if (mSlot == 14) {
@@ -1855,7 +1856,7 @@ int cPlayer::IsAnimatedThisFrame(int level)
     } else if (mSlot == 13 || mSlot == 17) {
         if (level == kFarthestModelLevel && lbl_8061E9F4 % 3 != 2)
             isAnimated = 0;
-    } else if (lbl_806201C8) {
+    } else if (gFarPlayersTakeTurns) {
         COORD3 position = mPosition;
         if (position.x > 1020.0f || position.z > 1020.0f) {
             if (mInt708 == mScene->mBackend->mGame.mState->mState.GetBattingSide()) {
@@ -1903,8 +1904,6 @@ void cPlayer::RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* c
     }
 }
 
-// Drawing the shine on the players needs the reflections.
-extern int lbl_80620164;
 int gKeepModelTextures = 0; // set, the models keep the textures they have
 
 // Points value at what a model's variable holds, if it can be changed.
@@ -1981,8 +1980,9 @@ void cPlayer::PrepareModel(int track)
                     int hideLegs = 0;
                     if (slot == 1) {
                         int isScripted = 0;
-                        if (mScene->GetLayerPlayback(5))
-                            isScripted = mScene->GetLayerPlayback(5)->mPlaybackActive;
+                        if (mScene->GetLayerPlayback(cSceneBase::kInsetLayer))
+                            isScripted =
+                                mScene->GetLayerPlayback(cSceneBase::kInsetLayer)->mPlaybackActive;
                         if (camera && camera->GetTunables()
                             && !camera->GetTunables()->IsCatcherHidden()
                             && camera->GetTunables()->AreCatcherLegsHidden() == true) {
@@ -2001,7 +2001,7 @@ void cPlayer::PrepareModel(int track)
                     view->mCameraView->CopyViewTransform(&transform);
                     RefreshArea(slot, shown, choice);
                     cBeastLight* light = cBeastLight::Get();
-                    if (lbl_80620164) {
+                    if (gDrawReflections) {
                         EAGLUtil::SphereMapManager* maps = scene->mSphereMaps;
                         scene->SetIrradiance(light->mIrradiance[LIGHT_AREA_FIELD]);
 

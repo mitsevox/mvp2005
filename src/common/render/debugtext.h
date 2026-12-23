@@ -45,6 +45,8 @@ public:
     virtual void Update() {}
     // Called for a scene before it is moved on by a tick. There are no lines to forget here.
     virtual void Clear(cSceneBase* scene) {}
+    // Called for a scene after its layer is drawn.
+    virtual void Draw(cSceneBase* scene) {}
 };
 
 extern cDebugText* lbl_8068F1FC;

@@ -1537,9 +1537,9 @@ public:
     virtual bool Unk80256AF8() { return SceneSlot4(); }
     virtual void ResetPlayer();
     // Gets the indexed value, initially set to the large sentinel in the constructor.
-    virtual float GetUnk6D4(int slot) { return mFloat6D4[slot]; }
+    virtual float GetLevelDistance(int track) { return mLevelDistances[track]; }
     // Replaces the indexed value without changing the other slots.
-    virtual void SetUnk6D4(int slot, float value) { mFloat6D4[slot] = value; }
+    virtual void SetLevelDistance(int track, float distance) { mLevelDistances[track] = distance; }
     // The best detail level of the choices the tracks show.
     virtual int GetBestChoicePriority();
     virtual int GetDrawnLevel() const;
@@ -1683,6 +1683,7 @@ public:
                           int option, const float* facing);
     float GetTimeToBase(int base, int mode, int);
     int IsAnimatedThisFrame(int level);
+    void SetHasShadow(int track, int hasShadow) { mHasShadow[track] = hasShadow; }
     int IsMovingWithPlayer();
     // Whether the player's model is moved to a pose each frame.
     bool HasPose() const { return !mModelNoPose; }
@@ -1992,7 +1993,7 @@ public:
                                 //       others unknown; deleted with the player
     float mFloat624;            // 0x624 unknown use: 0 after Init
     cPlayerChoice628* mChoices628[6]; // 0x628 one selection record per slot, or 0
-    int mInt640[6];             // 0x640 zero for a track whose picture leaves the shadow out
+    int mHasShadow[6];          // 0x640 whether the shadow is drawn, for each layer
     AssetTextureCacheRecord* mFaceTextures; // 0x658 the player's own face, for the close levels
     // The detail level a track's model has. Level 4 is no model.
     struct cShownLevel {
@@ -2006,7 +2007,7 @@ public:
     int mDrawnLevel;            // 0x6C0 the detail level drawn last; 4 for none
     int mArea[4];               // 0x6C4 where the model shown at each detail level stands, an
                                 //       eLightArea
-    float mFloat6D4[6];         // 0x6D4 unknown use: 1e13 when built
+    float mLevelDistances[6];   // 0x6D4 what chose the level of detail last, for each layer
     int mModelReady[6];         // 0x6EC the track's model is ready to be drawn
     int mInt704;                // 0x704 unknown use: constructor argument; Init compares it
                                 //       with the team record's +0x1A0

@@ -744,7 +744,7 @@ void cPresentationCamera::SetPictureInPicture(int visible, unsigned int mainView
         mView->SetViewport(mainViewport);
     } else {
         mScene->GetLayer(cTPScene::kMainLayer)->SetViewport(lbl_80620150);
-        mScene->GetLayer(0)->mPlayback->StopAll();
+        mScene->GetLayer(cSceneBase::kJumboLayer)->mPlayback->StopAll();
     }
 }
 
@@ -824,22 +824,22 @@ void cPresentationCamera::RequestNamedCamera(int useName, const char* name)
     }
 }
 
-int cPresentationCamera::IsBattingView() {
+bool cPresentationCamera::IsBattingView() {
     if (mState == kCameraBatting && !mCameraOverridden && !mMovementOverridden)
-        return 1;
-    return 0;
+        return true;
+    return false;
 }
 
-int cPresentationCamera::IsPitcherView() {
+bool cPresentationCamera::IsPitcherView() {
     if (IsBattingView()) {
         int view = mScene->mBackend->mSettings->mUnk124;
         ResolveBattingView(&view);
         if (mPreviewing)
             view = mPreviewView;
         if (view == kPitcherView)
-            return 1;
+            return true;
     }
-    return 0;
+    return false;
 }
 
 // The choices from the seventh on are for the half-innings at bat only. While nobody plays the side

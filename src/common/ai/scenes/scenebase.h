@@ -15,8 +15,17 @@ class cRandomGenerator;
 // In progress: what several members and three of the virtual functions are for is unknown.
 class cSceneBase : public cAnimClient, public cLibNodeUser {
 public:
-    // The inset is the small second picture beside the menus.
-    enum { kLayerCount = 6, kMainLayer = 1, kInsetLayer = 5 };
+    // The first layer is for a picture on the ballpark's big screen, but nothing makes it. The ones
+    // after the main layer are the small pictures of the bases. The inset is the small second
+    // picture beside the menus.
+    enum {
+        kJumboLayer = 0,
+        kMainLayer = 1,
+        kFirstPiPLayer = 2,
+        kLastPiPLayer = 4,
+        kInsetLayer = 5,
+        kLayerCount = 6
+    };
 
     cSceneBase();
     virtual ~cSceneBase();
@@ -64,7 +73,7 @@ public:
     unsigned int mLastFrame;     // 0x048 the highest frame reached
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
     cTimelineSamples mSamples;   // 0x050 what a replay plays back
-    int mUnk548;                 // 0x548 cleared by Reset
+    int mIsHidden;               // 0x548 the scene is not drawn; nothing sets it
     cPresentationView* mDrawnLayer; // 0x54C the layer being drawn
     int mDrawnTrack;             // 0x550 the track of the players the drawn layer shows
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from

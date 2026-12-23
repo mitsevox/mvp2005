@@ -551,7 +551,7 @@ void cScriptManager::StartJumbotronScripts()
 {
     if (gDisableJumbotronContent)
         return;
-    cPresentationView* view = mScene->GetLayer(0);
+    cPresentationView* view = mScene->GetLayer(cSceneBase::kJumboLayer);
     view->SetViewport(lbl_80620150);
     view->mVisible = 1;
     lbl_8061FEDC->Unk80316BC0(0);
@@ -573,7 +573,7 @@ void cScriptManager::StartPostPlayScripts()
 {
     if (mFoulReplayTime > 0.0f)
         StartFoulReplay();
-    if (!mScene->GetLayerPlayback(5)->GetPlaybackActive()) {
+    if (!mScene->GetLayerPlayback(cSceneBase::kInsetLayer)->GetPlaybackActive()) {
         if (!StartHitByPitchScripts()) {
             StartSwingAppeal();
             StartPlayReaction();
@@ -1699,7 +1699,7 @@ void cScriptManager::StartWalk()
 bool cScriptManager::AreScenePlaybackLayersIdle()
 {
     if (mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() ||
-        mScene->GetLayerPlayback(5)->GetPlaybackActive())
+        mScene->GetLayerPlayback(cSceneBase::kInsetLayer)->GetPlaybackActive())
         return false;
     return true;
 }
@@ -1708,7 +1708,7 @@ bool cScriptManager::AreScenePlaybackLayersIdle()
 bool cScriptManager::AreScenePlaybackLayersIdleForCue8()
 {
     if (mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() ||
-        mScene->GetLayerPlayback(5)->GetPlaybackActive())
+        mScene->GetLayerPlayback(cSceneBase::kInsetLayer)->GetPlaybackActive())
         return false;
     return true;
 }
@@ -1850,7 +1850,7 @@ void cScriptManager::StartRecordingPlay()
 {
     cTimelineSamples& samples = mScene->mSamples;
     mReplayShown = 0;
-    cPresentationView* view = mScene->GetLayer(0);
+    cPresentationView* view = mScene->GetLayer(cSceneBase::kJumboLayer);
     if (view)
         view->mPlayback->StopAll();
     fn_80327214(&samples);
@@ -1964,7 +1964,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
         mFoulReplayTime = scene->GetLiveTime() + 2.0f;
         break;
     case PLAYEREVENT_PITCH_SELECTED: {
-        cPresentationView* view = scene->GetLayer(0);
+        cPresentationView* view = scene->GetLayer(cSceneBase::kJumboLayer);
         if (view)
             view->mPlayback->StopAll();
         break;

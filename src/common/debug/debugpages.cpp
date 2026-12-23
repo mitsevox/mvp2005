@@ -2477,7 +2477,7 @@ void PlayScript()
 {
     int script = gScriptToPlay;
     cTPScene* scene = gFirstGameLoop->GetScene(0);
-    cPresentationView* view = scene->GetLayer(0);
+    cPresentationView* view = scene->GetLayer(cSceneBase::kJumboLayer);
     cScriptPlayback* playback = scene->GetLayerPlayback(1);
     if (gUseJumbotron)
         playback = view->mPlayback;

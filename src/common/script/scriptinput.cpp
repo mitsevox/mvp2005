@@ -113,8 +113,8 @@ void cScriptInput::SkipScripts()
             SkipPlayback(second->GetLayerPlayback(cTPScene::kMainLayer));
     } else {
         SkipPlayback(mScene->GetLayerPlayback(cTPScene::kMainLayer));
-        if (mScene->GetLayerPlayback(5)->GetPlaybackActive())
-            SkipPlayback(mScene->GetLayerPlayback(5));
+        if (mScene->GetLayerPlayback(cSceneBase::kInsetLayer)->GetPlaybackActive())
+            SkipPlayback(mScene->GetLayerPlayback(cSceneBase::kInsetLayer));
     }
 }
 

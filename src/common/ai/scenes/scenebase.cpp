@@ -53,7 +53,7 @@ void cSceneBase::Reset()
     mFrameCount = 0;
     mDrawnLayer = 0;
     mDrawnTrack = 0;
-    mUnk548 = 0;
+    mIsHidden = 0;
 }
 
 cPresentationView* cSceneBase::GetLayer(int layer)

@@ -187,15 +187,19 @@ public:
 
     void Reset();
 
-private:
-    enum { kMaxPlayers = 60 };
-
     struct cEntry {
         cPlayer* mPlayer;       // 0x0
         int mRank;              // 0x4 who stays: the higher of the two
         float mDistance;        // 0x8 from home plate, in inches
         int mCanOverlap;        // 0xC left alone for now
     };
+
+    // The players in the scene, from the nearest to home plate to the farthest.
+    int GetCount() const { return mCount; }
+    const cEntry& GetEntry(int i) const { return mEntries[i]; }
+
+private:
+    enum { kMaxPlayers = 60 };
 
     void AddPlayer(cPlayer* player, int isBatting);
     void MeasurePlayers();

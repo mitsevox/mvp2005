@@ -38,7 +38,7 @@ void cFEPauseMenu::OnEnter() {
     }
     ReadPadBackendWord();
     cTPScene* scene = gFirstGameLoop->mScenes[0];
-    cScriptPlayback* playback = scene->GetLayerPlayback(5);
+    cScriptPlayback* playback = scene->GetLayerPlayback(cSceneBase::kInsetLayer);
     if (playback && playback->GetPlaybackActive())
         playback->StopAll();
     gFirstGameLoop->mPaused = true;
