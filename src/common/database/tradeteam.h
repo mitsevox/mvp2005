@@ -49,6 +49,8 @@ class cTradeTeam {
 public:
     enum { kMaxPlayers = 29, kNumNeeds = 4 };
 
+    cTradeTeam() {}
+
     // A position the team is weak at.
     struct Need {
         int mPosition;
@@ -60,8 +62,18 @@ public:
 
     // What a player is worth to a team of a payroll tier, 0 to 1.
     float GetPlayerValue(int index, int tier) const;
+    int IsFairMatch(int index, int tier, float value, float above, float below, float winningPercentage) const;
 
     unsigned int GetID() const { return mTeam; }
+    // The place of a player among the team's, or -1.
+    int FindPlayer(unsigned int player) const
+    {
+        for (unsigned int i = 0; i < mPlayerCount; ++i) {
+            if (mPlayers[i].mPlayer == player)
+                return i;
+        }
+        return -1;
+    }
 
     unsigned int mTeam;                    // 0x000
     int mDay;                              // 0x004
@@ -87,6 +99,8 @@ public:
     cTradeTeam* GetTeam(int index);
     // A team that is not there takes the last place.
     cTradeTeam* FindTeam(unsigned int team);
+
+    unsigned int GetCount() const { return mCount; }
 
 private:
     unsigned int mCount;           // 0x0
