@@ -59,6 +59,86 @@ void cLivePlayAI::HaveFielderCoverFor(int slot, int base, int leavingSlot, const
     }
 }
 
+// Goes through the runners who are in play, the leading one first. A runner is bound for the base
+// they are forced to, else the one they can advance to, else the one they head for. In mode 0 that
+// base needs a cover, and so does the one they come from, or the one after it when they are not
+// past their last base yet. In mode 1 it needs one only for a runner who has yet to get half way
+// there, with the ball fielded over 30 feet from the base, and the base after it may need one
+// until the ball is all but fielded.
+void BaseCoverNeeds::Find()
+{
+    bool imminent = mFielderAI->IsBallControlImminent();
+    COORD3 point = gNoCoords;
+    mFielderAI->EstimateBallControlTime(&point);
+    for (cPlayer* runner = mRunnerAI->GetLeadingRunnerBySlot(); runner;
+         runner = mRunnerAI->GetRunnerBehind(runner, 0)) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.IsLiveRunner() == 1) {
+            int next = BASE_FIRST;
+            int reached = movement.mTargetBase;
+            if (movement.mInt30 != -1)
+                next = movement.mInt30;
+            int base;
+            if (movement.GetForceBase(0) != -1)
+                base = movement.GetForceBase(0);
+            else if (movement.Unk80255028() != -1)
+                base = movement.Unk80255028();
+            else
+                base = next;
+            bool ahead = base > reached;
+            if (ahead == true) {
+                switch (mMode) {
+                case 0:
+                    if (reached != -1) {
+                        mBases[reached].mNeeded = 1;
+                        if (mBases[reached].mRunner == 0)
+                            mBases[reached].mRunner = runner;
+                    }
+                    SetNeeded(base, 1);
+                    mBases[base].mRunner = runner;
+                    break;
+                case 1: {
+                    float progress = 0.0f;
+                    int from = -1;
+                    int to = -1;
+                    mRunnerAI->GetBaseProgress(runner->mSlot, &progress, &from, &to);
+                    if (to < base || progress < 0.5f) {
+                        if (FlatDistanceSquared(point, GetBasePosition(base))
+                            > FEET_SQUARED(30.0f)) {
+                            SetNeeded(base, 1);
+                            mBases[base].mRunner = runner;
+                        }
+                    }
+                    if (!imminent && base <= BASE_THIRD) {
+                        mBases[base + 1].mMayBeNeeded = 1;
+                        if (mBases[base + 1].mRunner == 0)
+                            mBases[base + 1].mRunner = runner;
+                    }
+                    break;
+                }
+                }
+            } else {
+                switch (mMode) {
+                case 0:
+                    SetNeeded(base, 1);
+                    mBases[base].mRunner = runner;
+                    SetNeeded(base + 1, 1);
+                    if (mBases[base + 1].mRunner == 0)
+                        mBases[base + 1].mRunner = runner;
+                    break;
+                case 1:
+                    if (!imminent) {
+                        mBases[base + 1].mMayBeNeeded = 1;
+                        if (mBases[base + 1].mRunner == 0)
+                            mBases[base + 1].mRunner = runner;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+}
+
 // Invalidates the time and slot values before starting a new fielding prediction.
 void FielderPositionRecord::Reset()
 {

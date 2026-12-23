@@ -636,12 +636,14 @@ void cUmpireAI::JudgePitch(int stealing) {
     }
 }
 
-// The umpire may get a checked swing wrong when the catcher holds a ball outside the zone.
+// The umpire may get a checked swing wrong on a ball outside the zone that the catcher catches, or
+// that gets by them with nobody on base and fewer than two strikes.
 void cUmpireAI::RollBlownCall(int stealing, int isStrike) {
     cAIManager* manager = mManager;
     cBackend* backend = mScene->mBackend;
-    int catchCode = manager->mFielderAI->GetUnk78C();
-    if (!stealing && !isStrike && (catchCode == 11 || catchCode == 13)) {
+    int pitchCatch = manager->mFielderAI->GetPitchCatch();
+    if (!stealing && !isStrike
+        && (pitchCatch == PITCH_CATCH_HELD || pitchCatch == PITCH_CATCH_HARMLESS)) {
         int offer = manager->mUnk3A4->mOffer.GetKind();
         if (offer == OFFER_CHECKED_TOO_LATE || offer == OFFER_CHECKED) {
             int setting = mScene->mBackend->mSettings->mUnk140;

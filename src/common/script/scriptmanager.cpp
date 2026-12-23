@@ -2257,15 +2257,16 @@ void cScriptManager::Update()
         StartHomeRun(mScene->mBackend->mGame.GetState()->GetBattingSide() ^ 1);
 }
 
-// Shows the batter's walk to first base in a second, when no runner steals.
+// Shows the batter's walk to first base in a second, when no runner steals and the last pitch did
+// not get away from the catcher with something at stake.
 void cScriptManager::OnWalk(cWalkEvent* event, float now)
 {
     if (event->mHitByPitch) {
         StartHitByPitch();
     } else {
-        int unk = mScene->mUnk700->mFielderAI->GetUnk78C();
+        int pitchCatch = mScene->mUnk700->mFielderAI->GetPitchCatch();
         bool ready = false;
-        if (unk == 11 || unk == 13)
+        if (pitchCatch == PITCH_CATCH_HELD || pitchCatch == PITCH_CATCH_HARMLESS)
             ready = true;
         if (ready && !mScene->mUnk700->mRunnerAI->HasStealStarted())
             mWalkTime = mScene->GetLiveTime() + 1.0f;
