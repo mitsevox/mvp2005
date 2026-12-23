@@ -36,10 +36,13 @@ public:
     // The round is over: the same as OnGameOver, but the game goes on.
     void OnRoundPassed();
 
-private:
-    bool IsPlaying(int pad);
+protected:
+    // The summaries come up.
     void ShowRoundSummary();
     void ShowGameSummary();
+
+private:
+    bool IsPlaying(int pad);
 
     int mMessageEnd; // the frame at which the screen goes on, 0 while the game is played
 };

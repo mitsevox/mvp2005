@@ -64,8 +64,8 @@ public:
                            float fovDamp, int snap);
     // Has the layer follow a runner, or hides it without one.
     void ShowRunner(cPlayer* runner);
-    // A point above the pitcher, where the screen puts the marks that belong to the pitch.
-    COORD3 GetPitchTarget();
+    // A point above the pitcher, where the screen puts the meter of the throw.
+    COORD3 GetPitcherMeterPoint();
     // Starts the replay's free camera from its settings.
     void ResetReplayCamera();
     // Chooses the cameras behind the plate by the player's choice of view and the batter's height

@@ -76,6 +76,8 @@ public:
     void ChooseSelected();
     // Keeps the box as it is, so that another one can take its place.
     bool Save();
+    // Sets the box up as one of the kept ones: 0 is the last that was kept, 1 the one before it.
+    void Restore(int age);
     // Drops the kept boxes.
     bool ClearSaved();
     bool HasNoSaved();
@@ -116,6 +118,8 @@ private:
                   const unsigned short* choice4, int withDate);
     void ShowTexts();
     void Arrange(int hasArt, int textGap, int choiceGap, int top, int bottom, int side, int width);
+    void PlaceBackground(int width, int height);
+    bool TakeSaved(Saved* saved, int age);
     void SetMayLeave(cFEPopupBackCallback mayLeave);
     bool IsPadAllowed(int pad);
     void Reset();

@@ -2993,7 +2993,7 @@ int cBatterAI::CheckForStep() {
                 closer = batter->SceneSlot4();
             } else if (IsControllerControlActive(pad, 0xB6)) {
                 step = 1;
-                closer = batter->SceneSlot4() ^ 1;
+                closer = !batter->SceneSlot4();
             }
         }
     } else {

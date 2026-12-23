@@ -24,8 +24,6 @@ extern int lbl_8061A48C;
 
 // Carries a trade out and puts the rosters of both clubs in order.
 extern "C" void fn_80546258(const DatabaseLinkRow* trade);
-// Shows a box again that was set aside.
-extern "C" void fn_80132630(cFEPopup* popup, int index);
 
 // Finds the popup that asks the questions.
 void cFESeasonOverlay::Init()
@@ -409,7 +407,7 @@ void cFESeasonOverlay::ShowRosters()
 // Shows the box that another one took the place of.
 void cFESeasonOverlay::ShowSavedPopup()
 {
-    fn_80132630(GetPopup(), 0);
+    GetPopup()->Restore(0);
     GetPopup()->Open();
 }
 

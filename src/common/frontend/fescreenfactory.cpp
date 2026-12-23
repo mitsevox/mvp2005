@@ -156,6 +156,7 @@
 #include "common/frontend/screens/femgresults.h"
 #include "common/frontend/screens/femgroundsum.h"
 #include "common/frontend/screens/feminigames.h"
+#include "common/frontend/screens/feminiplaysel.h"
 #include "common/frontend/screens/femvprewards.h"
 #include "common/frontend/screens/femymvp.h"
 #include "common/frontend/screens/fenetworkstatus.h"
@@ -230,7 +231,7 @@
 #include <string.h>
 
 // The score is on the side of the screen where the batter does not stand in front of it.
-extern int lbl_8061B3B8;
+extern int gBattingHudLeftHanded;
 
 const void* BIG_entrydata(const void* header, const char* filename);
 extern "C" void TraceProgress(const char* text);
@@ -448,8 +449,8 @@ cFELayout* cFEScreenFactory::BuildLayout(const char* name)
     mScreenCount = 0;
     mLayout = new ((cMemHeap*)mHeap) cFEHelpLayout(name);
     if (strcmp(name, "fes_ingameoverlay.fel") == 0) {
-        lbl_8061B3B8 = IsBatterLeftHanded();
-        if (lbl_8061B3B8)
+        gBattingHudLeftHanded = IsBatterLeftHanded();
+        if (gBattingHudLeftHanded)
             ReadFile("fes_hudleft.fel");
         else
             ReadFile("fes_hudright.fel");
