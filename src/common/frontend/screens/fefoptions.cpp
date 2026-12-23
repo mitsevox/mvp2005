@@ -39,7 +39,7 @@ void cFEFOptions::OnEnter() {
         Get("SPRINGROSTERS", true)->SetVisible(false);
         Get("TRANSACTIONS", true)->SetVisible(true);
         text->SetTextId(4520);
-        if (lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && cSeason::Get()->IsTradeDeadlineOver()) {
+        if (lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1 && cSeason::Get()->IsTradeDeadlineOver()) {
             mCell->SetCellEnabled(0, 0, false);
             mCell->SetCellEnabled(1, 0, false);
             mCell->SetCellEnabled(2, 0, false);

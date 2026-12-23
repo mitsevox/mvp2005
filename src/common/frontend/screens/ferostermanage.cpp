@@ -8,10 +8,6 @@
 
 #include <string.h>
 
-
-// Sets the roster of a team without an organization.
-extern "C" void fn_8055F5A0(unsigned int team);
-
 // Starts with nothing looked up or chosen.
 cFERosterManage::cFERosterManage(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
@@ -95,7 +91,7 @@ void cFERosterManage::OnAutoRosterAnswer(int choice, cFEMenuScreen* owner) {
         break;
     case 1:
         if (!lbl_8061930C->GetOrganization(screen->mUnk19C))
-            fn_8055F5A0(screen->mUnk19C);
+            RebuildTeam(screen->mUnk19C);
         else
             FixRosters(screen->mUnk19C);
         screen->OnBack(0);
