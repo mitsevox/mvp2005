@@ -127,9 +127,9 @@ void cFEFPlayerContract::OnNavBar(int command, int pad) {
         break;
     case 3:
         int button = GetSelectedButton();
-        if (button == 4) {
+        if (button == BUTTON_SIGN) {
             OnNavBar(1, pad);
-        } else if (button == 5) {
+        } else if (button == BUTTON_RELEASE) {
             OnNavBar(2, pad);
         }
         break;
@@ -293,11 +293,9 @@ void cFEFPlayerContract::MakeOffer() {
                 mPopup->Open();
             }
         } else {
-            if (offers < 2) {
-                if (rand() % 100 < 40) {
-                    ++offers;
-                    tables->WriteAuxiliaryIntByKey(PLAYERATTRIB_OFFERCOUNT, mPlayer, offers);
-                }
+            if (offers < 2 && rand() % 100 < 40) {
+                ++offers;
+                tables->WriteAuxiliaryIntByKey(PLAYERATTRIB_OFFERCOUNT, mPlayer, offers);
             }
             switch (offers) {
             case 0:
@@ -327,8 +325,8 @@ void cFEFPlayerContract::AskToRelease() {
     FormatPlayerName(name, mPlayer, FENAME_INITIAL);
     USTR_substitute(text, lbl_8061977C->GetText(GetContractYearsTextId(mPlayer)), name);
     mPopup->SetOpenSound(1);
-    const unsigned short* yes = lbl_8061977C->GetText(1001);
-    mPopup->Set(this, OnReleaseAnswer, cFEPopup::MayAlwaysStay, text, 2, -1, 1, yes,
+    const unsigned short* no = lbl_8061977C->GetText(1001);
+    mPopup->Set(this, OnReleaseAnswer, cFEPopup::MayAlwaysStay, text, 2, -1, 1, no,
                 lbl_8061977C->GetText(1000), 0, 0, 0, false);
     mPopup->Open();
 }
@@ -351,15 +349,15 @@ void cFEFPlayerContract::ReleasePlayer() {
 // The place of a role's level in the list of levels: 0 is Single-A and 3 the majors.
 int cFEFPlayerContract::GetRoleLevel(int role, int isPitcher) {
     if (isPitcher)
-        return 3 - role / 5;
-    return 3 - role / 4;
+        return 3 - role / NUM_PITCHER_ROLES;
+    return 3 - role / NUM_HITTER_ROLES;
 }
 
 // The place of a role in the list for its level.
 int cFEFPlayerContract::GetRoleStatus(int role, int isPitcher) {
     if (isPitcher)
-        return 4 - role % 5;
-    return 3 - role % 4;
+        return NUM_PITCHER_ROLES - 1 - role % NUM_PITCHER_ROLES;
+    return NUM_HITTER_ROLES - 1 - role % NUM_HITTER_ROLES;
 }
 
 // The text for a role within its level.
@@ -489,7 +487,8 @@ void cFEFPlayerContract::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
         screen->ReleasePlayer();
 }
 
-// The same for a player who was released or who thinks about an offer.
+// The message about a release, or about an offer that the player has to think about, was closed: goes
+// back to the list, or to the screen without one when no player with a contract that runs out is left.
 void cFEFPlayerContract::OnDone(int choice, cFEMenuScreen* owner) {
     cFEFPlayerContract* screen = (cFEFPlayerContract*)owner;
     bool isLast = false;
@@ -522,26 +521,26 @@ void cFEFPlayerContract::OnReleased(int choice, cFEMenuScreen* owner) {
 int cFEFPlayerContract::GetSelectedButton() {
     cFEGroup* group = mCell->GetSelectedCell();
     if (group->Find("SALARY", true))
-        return 0;
+        return BUTTON_SALARY;
     if (group->Find("TERM", true))
-        return 1;
+        return BUTTON_TERM;
     if (group->Find("STATUS", true))
-        return 2;
+        return BUTTON_STATUS;
     if (group->Find("LEVEL", true))
-        return 3;
+        return BUTTON_LEVEL;
     if (group->Find("RESIGNPLAYERST", true))
-        return 4;
+        return BUTTON_SIGN;
     // The last button is what is left, whether or not it is found.
     if (group->Find("RELEASEPLAYERST", true))
-        return 5;
-    return 5;
+        return BUTTON_RELEASE;
+    return BUTTON_RELEASE;
 }
 
 // Whether one of the two buttons is selected and not a part of the offer.
 bool cFEFPlayerContract::IsOnButton(cFEElement* element) {
     switch (GetSelectedButton()) {
-    case 4:
-    case 5:
+    case BUTTON_SIGN:
+    case BUTTON_RELEASE:
         return true;
     default:
         return false;
@@ -559,7 +558,7 @@ void cFEFPlayerContract::OnGridMove(cFEGridGroup* grid) {
 }
 
 // A pick with the pointer: signs or releases the player when it is on one of those two buttons.
-bool cFEFPlayerContract::OnPointer(cFEElement* element, int row, int column, int role) {
+bool cFEFPlayerContract::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell && IsOnButton(element)) {
         OnNavBar(3, 0);
         return true;
@@ -570,7 +569,7 @@ bool cFEFPlayerContract::OnPointer(cFEElement* element, int row, int column, int
 // Another level was chosen: the lowest salary goes with it.
 void cFEFPlayerContract::OnSpin(cFESpinGroup* spin, bool next) {
     float salary = mSalaryList->GetNumber();
-    float lowest = mLevelList->GetIndex() != 3 ? lbl_8061930C->mSalaryBase : 300000.0f;
+    float lowest = mLevelList->GetIndex() != 3 ? lbl_8061930C->GetSalaryBase() : 300000.0f;
     mSalaryList->SetRange("$", lowest, mSalaryList->GetLastNumber(), mSalaryList->GetStep());
     mSalaryList->SetNumber(salary < lowest ? lowest : salary);
 }

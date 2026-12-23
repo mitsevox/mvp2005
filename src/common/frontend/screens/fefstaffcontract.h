@@ -31,7 +31,7 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     // Does nothing: the staff is not promised a role. A player's contract fills its list of roles here.
     void FillStatusList();
@@ -39,12 +39,15 @@ public:
     void ShowDemands();
     void ShowMoney();
 
+    // The rows of the terms. A contract for staff has no status and no level.
+    enum BUTTON { BUTTON_SALARY, BUTTON_TERM, BUTTON_SIGN = 4, BUTTON_RELEASE };
+
     void GoBack();
     // Makes the person the offer.
     void MakeOffer();
     // Asks whether to release the person.
     void AskToRelease();
-    // What the selected row of the terms is: salary, term, or one of the buttons.
+    // What the selected row of the terms is: a BUTTON.
     int GetSelectedButton();
     // Whether the selection is on the button that signs the person or the one that releases the person.
     bool IsOnButton(cFEElement* element);

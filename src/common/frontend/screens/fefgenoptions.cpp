@@ -100,7 +100,7 @@ bool cFEFGenOptions::OnDownReleased(int pad) {
 }
 
 // A pick with the pointer works like the accept button.
-bool cFEFGenOptions::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFGenOptions::OnPointer(cFEElement* element, int cell, int row, int column) {
     const char* button = mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;
     cFEScreenName name;
     name = button;

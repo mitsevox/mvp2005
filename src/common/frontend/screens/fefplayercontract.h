@@ -32,7 +32,7 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     // A contract promises a role: each level has five of them for a pitcher and four for a hitter,
     // and the majors' come first. The lists on the screen run the other way, for the role in its
@@ -43,12 +43,22 @@ public:
     static int GetRoleStatus(int role, int isPitcher);
     static int GetLevelTextId(int role, int isPitcher);
 
+    // The rows of the terms.
+    enum BUTTON {
+        BUTTON_SALARY,
+        BUTTON_TERM,
+        BUTTON_STATUS,
+        BUTTON_LEVEL,
+        BUTTON_SIGN,
+        BUTTON_RELEASE
+    };
+
     void GoBack();
     // Makes the player the offer.
     void MakeOffer();
     // Asks whether to release the player.
     void AskToRelease();
-    // What the selected row of the terms is: salary, term, level, status, or one of the buttons.
+    // What the selected row of the terms is: a BUTTON.
     int GetSelectedButton();
     // Whether the selection is on the button that signs the player or the one that releases the player.
     bool IsOnButton(cFEElement* element);

@@ -256,9 +256,9 @@ void cFEFDisabledList::OnNavBar(int command, int pad) {
 }
 
 // The pointer selects a player.
-bool cFEFDisabledList::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFDisabledList::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
-        mCell->SetRow(column);
+        mCell->SetRow(row);
         ShowSelectedPlayer();
         UpdateNavBar();
         return true;
@@ -311,7 +311,7 @@ int cFEFDisabledList::FillList() {
     return numPlayers;
 }
 
-// Turns a player's row off and says why.
+// Makes a row the title of a part of the list. It shows only the text and cannot be selected.
 void cFEFDisabledList::DisableRow(int row, int textId) {
     mCell->SetCellVisible(row, 2, false);
     mCell->SetCellText(row, 5, lbl_8061977C->GetText(textId), FEELEMENT_TEXT_BUTTON);
@@ -319,8 +319,8 @@ void cFEFDisabledList::DisableRow(int row, int textId) {
 }
 
 // Fills rows of the list with players: position, name, rating, how long the injury lasts and how
-// long the player has to stay on the list. A part without players has one row that says so. Returns
-// how many rows were used.
+// long the player has to stay on the list. A part without players has one row that says so. Every
+// pass turns on the first of the rows and not the player's own. Returns how many rows were used.
 int cFEFDisabledList::FillRows(int row, const int* players, int count) {
     char number[400];
     unsigned short text[400];
@@ -476,8 +476,9 @@ void cFEFDisabledList::UpdateNavBar() {
     mNavBar->AddBack();
 }
 
-// The player in a row, or 0. Each part of the list starts after a title, and has a row even when
-// nobody is in it.
+// The player in a row. Each part of the list starts after a title, and has a row even when nobody is
+// in it. It is right only for rows with a player, which the callers check first: for the first title
+// it reads in front of the injured players, and each part takes in the row behind its last.
 unsigned int cFEFDisabledList::GetPlayer(int row) {
     unsigned int player = 0;
     int isFound = 0;

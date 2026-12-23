@@ -221,10 +221,10 @@ bool cFEFOfferStatus::OnDownReleased(int pad) {
 }
 
 // The pointer picks an offer and opens it.
-bool cFEFOfferStatus::Unk258(cFEElement* element, int row, int column, int value) {
+bool cFEFOfferStatus::Unk258(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
-        mCell->SetRow(column);
-        OnNavBar(1, 0);
+        mCell->SetRow(row);
+        OnNavBar(COMMAND_SHOW_PLAYER, 0);
     }
     return false;
 }

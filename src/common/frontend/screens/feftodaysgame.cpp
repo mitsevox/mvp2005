@@ -49,7 +49,7 @@ cFEFTodaysGame::cFEFTodaysGame(const char* name, bool visible, bool enabled, int
     mLargeFace = 0;
     mFace = 0;
     mGameImpact = 0;
-    mHasPlayed = 1;
+    mHasPlayed = true;
     mRow = 0;
 }
 
@@ -71,7 +71,7 @@ void cFEFTodaysGame::OnEnter() {
     navBar->Attach(this);
     navBar->AddBack();
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, (void (*)())Unk804A7284, 0, 0, 1, 1, 0);
+    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, Unk804A7284, 0, 0, 1, 1, 0);
     mGameImpact = GetPath("ANIMFROMRIGHT1/MAIN/TEAMMATCHUP/GAMEIMPACT")->AsGroup();
     mGameImpact->SetVisible(false);
     FindGame(cFESettings::Get()->mData.GetUnk600Payload());
@@ -221,15 +221,15 @@ void cFEFTodaysGame::OnNavBar(int command, int pad) {
 
 // Selects the batter that the pointer is on and shows the ratings, unless the player
 // information bar is open.
-bool cFEFTodaysGame::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFTodaysGame::OnPointer(cFEElement* element, int cell, int row, int column) {
     cFEGridGroup* lineup = mLineupGrid;
     if (lineup == element && !mPlayerInfoBar->mVisible) {
         cFEGroup* info = Get("INFOGROUP", true)->AsGroup();
-        lineup->SetRow(column);
-        ShowBatterRatings(info, lbl_8061930C->GetBatter(mOpponent, mLineup, column), 2, true);
-        if (column != mRow) {
+        lineup->SetRow(row);
+        ShowBatterRatings(info, lbl_8061930C->GetBatter(mOpponent, mLineup, row), 2, true);
+        if (row != mRow) {
             FrontendAudio::Get()->Play(153);
-            mRow = column;
+            mRow = row;
         }
         return true;
     }
@@ -669,5 +669,5 @@ void cFEFTodaysGame::GetNextScreen(char* name) {
     name[0] = 0;
 }
 
-// Does nothing: there is nothing to do after the popup.
-void cFEFTodaysGame::Unk804A7284(int choice, int screen) {}
+// Does nothing. The player information bar gets it to call.
+void cFEFTodaysGame::Unk804A7284() {}

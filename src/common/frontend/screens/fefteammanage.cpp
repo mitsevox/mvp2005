@@ -93,7 +93,7 @@ bool cFEFTeamManage::OnUpReleased(int pad) {
 }
 
 // The pointer picks what is lit: goes on to the next screen.
-bool cFEFTeamManage::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFTeamManage::OnPointer(cFEElement* element, int cell, int row, int column) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
 }

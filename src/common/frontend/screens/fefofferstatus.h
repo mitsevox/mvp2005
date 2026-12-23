@@ -24,7 +24,7 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
     // Lists the offers.
     void ShowOffers();

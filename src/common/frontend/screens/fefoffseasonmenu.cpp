@@ -102,10 +102,10 @@ bool cFEFOffSeasonMenu::OnAccept(int pad) {
     return true;
 }
 
-// A pick in the menu runs the command with the number of its column.
-bool cFEFOffSeasonMenu::OnPointer(cFEElement* element, int row, int column, int value) {
+// A pick in the menu runs the command with the number of its row.
+bool cFEFOffSeasonMenu::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
-        OnNavBar(column, 0);
+        OnNavBar(row, 0);
         return true;
     }
     return false;
@@ -178,7 +178,7 @@ void cFEFOffSeasonMenu::GoOn() {
         unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
         if (!lbl_8061930C->ReadPayloadValueByKey(ORG_NUMYEARSIN, organization)) {
             unsigned int team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
-            unsigned int strength = lbl_8061930C->ReadLookupIntByKey(TEAM_STRENGTH_TIER, team);
+            int strength = lbl_8061930C->ReadLookupIntByKey(TEAM_STRENGTH_TIER, team);
             lbl_8061930C->GetEmailInbox()->SendGoals(team, strength);
         }
     }
@@ -246,8 +246,8 @@ void cFEFOffSeasonMenu::OnNavBar(int command, int pad) {
             const unsigned short* question = locale->GetText(6417);
             USTR_substitute(text, question, button->GetText());
         }
-        const unsigned short* yes = locale->GetText(1001);
-        mPopup->Set(this, OnSimulateAnswer, 0, text, 2, -1, 1, yes, locale->GetText(1000), 0, 0, 0,
+        const unsigned short* no = locale->GetText(1001);
+        mPopup->Set(this, OnSimulateAnswer, 0, text, 2, -1, 1, no, locale->GetText(1000), 0, 0, 0,
                     false);
         mPopup->Open();
     } else {

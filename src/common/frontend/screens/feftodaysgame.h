@@ -33,10 +33,10 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void Unk230(int value, int team);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
-    static void Unk804A7284(int choice, int screen);
+    static void Unk804A7284();
     void FindGame(int team);
     void ShowOpponent();
     void ShowPage(int page);
@@ -79,8 +79,8 @@ private:
     cFEShape* mLargeFace;
     cFEShape* mFace;
     cFEGroup* mGameImpact;
-    int mHasPlayed; // 0x248 whether the two teams have met this season
-    int mRow;       // 0x24C the batter that the pointer was on last
+    bool mHasPlayed; // 0x248 whether the two teams have met this season
+    int mRow;        // 0x24C the batter that the pointer was on last
 };
 
 #endif

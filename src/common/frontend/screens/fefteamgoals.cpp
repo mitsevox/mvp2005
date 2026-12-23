@@ -15,6 +15,7 @@
 #include "common/database/teamgoals.h"
 #include "common/database/teamrecords.h"
 #include "common/frontend/fecareer.h"
+#include "common/frontend/fechoices.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -427,7 +428,7 @@ void cFEFTeamGoals::ShowForPlayoffsEnd() {
     ShowTitle(PAGE_PLAYOFFS_END);
 }
 
-// The goals of the teams that offer the user a job.
+// The page for a job: the bar of the first team and the two buttons. The goals are hidden.
 void cFEFTeamGoals::ShowForNewJob() {
     mHidesTopBar = false;
     mHidesTicker = true;
@@ -804,14 +805,14 @@ void cFEFTeamGoals::ShowGoals() {
 void cFEFTeamGoals::ShowRivals() {
     cTeamRivals* rivals = lbl_8061930C->GetTeamRivals();
     LevelBar& bar = mLevels[kTeamLevelMajor];
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < FE_NUM_ELEMENTS(bar.mRivals); ++i) {
         unsigned int rival = rivals->GetRivalAt(mTeam, i);
         bar.mRivals[i]->SelectTeam(rival, false);
     }
 }
 
-// Where the screen leads to at the end of a season: a manager can be fired, and one without a
-// contract can get an offer from another team.
+// Where the screen leads to at the end of a season: a manager can be fired, and one who stays is
+// asked by the same club again in the last of each three seasons.
 void cFEFTeamGoals::GetNextScreen(char* name) {
     name[0] = '\0';
     const char* next;
@@ -1090,7 +1091,8 @@ void cFEFTeamGoals::OnExit() {
     cOnDemandManager::Get()->CancelLoads();
 }
 
-// Goes on: an owner hires the staff next, a manager goes back to the page the screen started with.
+// Goes on: an owner hires the staff next, a manager turns between the four teams of the club and the
+// goals of the chosen one.
 void cFEFTeamGoals::OnNavBar(int command, int pad) {
     if (!command) {
         if (cFESettings::Get()->IsOwner()) {

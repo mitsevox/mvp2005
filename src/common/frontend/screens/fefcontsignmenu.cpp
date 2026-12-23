@@ -79,6 +79,7 @@ void cFEFContSignMenu::OnNavBar(int command, int pad) {
             return;
         }
         cSeason::Get()->Resume(0);
+        // Goes on to the screen of the row, as the other rows do.
     case 0:
     case 1:
     case 2:
@@ -176,10 +177,10 @@ void cFEFContSignMenu::OnFinished(cFEMenuScreen* screen) {
     cFEManager::Get()->GoToScreen(name.mText, screen);
 }
 
-// A pick in the menu runs the command with the number of its column.
-bool cFEFContSignMenu::OnPointer(cFEElement* element, int row, int column, int value) {
+// A pick in the menu runs the command with the number of its row.
+bool cFEFContSignMenu::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
-        OnNavBar(column, 0);
+        OnNavBar(row, 0);
         return true;
     }
     return false;

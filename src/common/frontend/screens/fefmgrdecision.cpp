@@ -361,7 +361,7 @@ void cFEFMgrDecision::RunCommand() {
 }
 
 // Says what is wrong with the roster of a club and asks whether the computer is to put it right.
-void cFEFMgrDecision::AskFixRoster(int team, int problem) {
+void cFEFMgrDecision::AskFixRoster(unsigned int team, int problem) {
     unsigned short text[1000];
     FormatRosterProblem(team, problem, text);
     AppendText(text, lbl_8061977C->GetText(17617));
@@ -544,10 +544,10 @@ void cFEFMgrDecision::GetNextScreen(char* name) {
 }
 
 // The pointer runs the command it is on, if that is on offer.
-bool cFEFMgrDecision::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFMgrDecision::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element != mFranchiseGrid)
         return false;
-    if (mFranchiseGrid->GetCell(column, value)->mEnabled) {
+    if (mFranchiseGrid->GetCell(row, column)->mEnabled) {
         RunCommand();
         return true;
     }

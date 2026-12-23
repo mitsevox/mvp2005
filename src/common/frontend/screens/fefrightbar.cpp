@@ -42,8 +42,8 @@ void cFEFRightBar::Init() {
     FindArt();
 }
 
-// Opens the panel on the page that was on show last. In spring training only its own sign is
-// shown, and some screens have no room for the panel.
+// Opens the panel on the page that was on show last. In spring training its sign is turned on, but
+// the whole panel stays hidden, as on the screens that have no room for it.
 void cFEFRightBar::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFESettings* settings = cFESettings::Get();
@@ -488,7 +488,7 @@ void cFEFRightBar::ShowStandings() {
         sprintf(text, "%d", standing.mLosses);
         grid->SetCellText(i + 1, 2, text, FEELEMENT_TEXT_BUTTON);
         float percentage = standing.mWins + standing.mLosses > 0
-                               ? (float)standing.mWins / (float)(standing.mWins + standing.mLosses)
+                               ? (float)standing.mWins / (standing.mWins + standing.mLosses)
                                : 0.0f;
         sprintf(text, "%.3f", percentage);
         grid->SetCellText(i + 1, 3, DropLeadingZero(text), FEELEMENT_TEXT_BUTTON);
@@ -629,7 +629,7 @@ void cFEFRightBar::FindTop() {
     }
 }
 
-// The group that holds the whole bar.
+// The top for this kind of franchise.
 cFEGroup* cFEFRightBar::GetTop() {
     if (!mTop)
         FindTop();

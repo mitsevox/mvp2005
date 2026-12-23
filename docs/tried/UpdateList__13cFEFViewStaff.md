@@ -3,7 +3,7 @@
 GV4E69-rev0, `src/common/frontend/screens/fefviewstaff.cpp`. ProDG 3.9.3,
 `-Os -G0 -ffloat-store -ffast-math`.
 
-- Lists the ten jobs of the user's club. 280 instructions against 280, 98.3% alike: the target sets
+- Lists the ten jobs of the user's club. 280 instructions against 281, 98.3% alike: the target sets
   the first position with a `li r0,0` of its own; ours copies a zero that it already keeps.
 - Tried without a change: the position declared before the loop.
 - Further away, alike with ours: an int for the position 79.0%; a while loop 86.7%; `salary`

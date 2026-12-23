@@ -96,7 +96,8 @@ void cFEFFreeAgentSign::OnNavBar(int command, int pad) {
     }
 }
 
-// Shows which round it is. After the last one only the offers and the end of the signings are left.
+// Shows which round it is. After the last one row 0, which plays the next, row 2 and row 5 are
+// turned off. Row 1, the offers, is on only while there are some.
 void cFEFFreeAgentSign::UpdateMenu() {
     if (mRound < cFreeAgentOffers::kLastRound) {
         unsigned short text[50];
@@ -196,7 +197,6 @@ void cFEFFreeAgentSign::AskToFinish(cFEMenuScreen* screen) {
 // Leaves the free agents and clears the offers the clubs have made.
 void cFEFFreeAgentSign::OnFinished(cFEMenuScreen* screen) {
     cFEScreenName name;
-
     name = "DONE";
     cFEManager::Get()->GoToScreen(name.mText, screen);
     cSeason::Get()->mData.mOffers->Clear();
@@ -258,10 +258,10 @@ bool cFEFFreeAgentSign::OnDownReleased(int pad) {
     return true;
 }
 
-// A pick in the menu runs the command with the number of its column.
-bool cFEFFreeAgentSign::OnPointer(cFEElement* element, int row, int column, int value) {
+// A pick in the menu runs the command with the number of its row.
+bool cFEFFreeAgentSign::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
-        OnNavBar(column, 0);
+        OnNavBar(row, 0);
         return true;
     }
     return false;

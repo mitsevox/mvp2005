@@ -79,9 +79,9 @@ void cFEFStaffContract::OnNavBar(int command, int pad) {
         break;
     case 3:
         int button = GetSelectedButton();
-        if (button == 4) {
+        if (button == BUTTON_SIGN) {
             OnNavBar(1, pad);
-        } else if (button == 5) {
+        } else if (button == BUTTON_RELEASE) {
             OnNavBar(2, pad);
         }
         break;
@@ -187,7 +187,7 @@ void cFEFStaffContract::MakeOffer() {
 void cFEFStaffContract::AskToRelease() {
     unsigned short text[256];
     unsigned short name[64];
-    FormatPersonName(name, GetStaffKind(mPosition), mStaff, 1);
+    FormatPersonName(name, GetStaffKind(mPosition), mStaff, FENAME_INITIAL);
     USTR_substitute(text, lbl_8061977C->GetText(6727), name);
     mPopup->Set(this, OnReleaseAnswer, cFEPopup::MayAlwaysStay, text, 2, -1, 1,
                 lbl_8061977C->GetText(1001), lbl_8061977C->GetText(1000), 0, 0, 0, 0);
@@ -232,7 +232,7 @@ void cFEFStaffContract::OnSigned(int choice, cFEMenuScreen* owner) {
     cFEFStaffContract* screen = (cFEFStaffContract*)owner;
     if (screen) {
         int position = cFESettings::Get()->mData.mContractPosition;
-        int staff = cFESettings::Get()->mData.mContractStaff;
+        unsigned int staff = cFESettings::Get()->mData.mContractStaff;
         screen->mStaffInfoBar->ShowStaff(
             0, position, staff, cFESettings::Get()->mData.mContractPosition, 0, 1, 0, 0, 0, 0, 0);
         screen->GoBack();
@@ -260,22 +260,22 @@ void cFEFStaffContract::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
 int cFEFStaffContract::GetSelectedButton() {
     cFEGroup* group = mCell->GetSelectedCell();
     if (group->Find("SALARY", true))
-        return 0;
+        return BUTTON_SALARY;
     if (group->Find("TERM", true))
-        return 1;
+        return BUTTON_TERM;
     if (group->Find("RESIGNPLAYERST", true))
-        return 4;
+        return BUTTON_SIGN;
     // The last button is what is left, whether or not it is found.
     if (group->Find("RELEASEPLAYERST", true))
-        return 5;
-    return 5;
+        return BUTTON_RELEASE;
+    return BUTTON_RELEASE;
 }
 
 // Whether one of the two buttons is selected and not a part of the offer.
 bool cFEFStaffContract::IsOnButton(cFEElement* element) {
     switch (GetSelectedButton()) {
-    case 4:
-    case 5:
+    case BUTTON_SIGN:
+    case BUTTON_RELEASE:
         return true;
     default:
         return false;
@@ -293,7 +293,7 @@ void cFEFStaffContract::OnGridMove(cFEGridGroup* grid) {
 }
 
 // A pick with the pointer: signs or releases the person when it is on one of those two buttons.
-bool cFEFStaffContract::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFStaffContract::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell && IsOnButton(element)) {
         OnNavBar(3, 0);
         return true;

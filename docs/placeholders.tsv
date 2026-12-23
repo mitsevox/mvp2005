@@ -860,7 +860,7 @@ symbol	Unk804A334C__15cFEFTerminationii	0x804A334C
 symbol	Unk248__15cFEFTerminationP10cFEElement	0x804A3354
 symbol	Unk230__10cFEFTickerii	0x804A4000
 symbol	Unk230__14cFEFTodaysGameii	0x804A4AA8
-symbol	Unk804A7284__14cFEFTodaysGameii	0x804A7284
+symbol	Unk804A7284__14cFEFTodaysGame	0x804A7284
 symbol	Unk230__13cFETradeBlockii	0x804A7E44
 symbol	Unk240__13cFETradeBlock	0x804A7E68
 symbol	Unk804AB774__12cFESearchTbs	0x804AB774

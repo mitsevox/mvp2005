@@ -121,7 +121,7 @@ bool cFEFOptions::OnUpReleased(int pad) {
 }
 
 // A pick with the pointer works like the accept button.
-bool cFEFOptions::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFOptions::OnPointer(cFEElement* element, int cell, int row, int column) {
     OnAccept(0);
     return true;
 }

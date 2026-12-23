@@ -38,7 +38,7 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
     // Which players the screen lists.
     enum LIST {
@@ -54,6 +54,9 @@ public:
     void ShowPlayer();
 
 private:
+    // The most players of one level, and of the four that a club has.
+    enum { MAX_LEVEL_PLAYERS = 29, MAX_PLAYERS = 4 * MAX_LEVEL_PLAYERS };
+
     char mPad134[0x4]; // Not read yet.
     cFEGridGroup* mCell;
     cFEText* mBudget;
@@ -66,9 +69,9 @@ private:
     cFETextList* mLeagueList;
     int mSortColumn;
     bool mSortDescending;
-    int mPlayers[116]; // The players of the list, 0 behind the last one.
-    int mList;         // LIST
-    int mHasExpired;   // Whether one of the listed players has no contract left.
+    int mPlayers[MAX_PLAYERS]; // The players of the list. Only the first level's worth is cleared.
+    int mList;                 // LIST
+    int mHasExpired;           // Whether one of the listed players has no contract left.
 };
 
 #endif

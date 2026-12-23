@@ -35,8 +35,8 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk230(int value, int value2) {}
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
     eStaffPosition GetSelectedPosition();

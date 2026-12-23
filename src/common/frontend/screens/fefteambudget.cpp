@@ -180,9 +180,9 @@ bool cFEFTeamBudget::OnDownReleased(int pad) {
 }
 
 // The pointer picks a player and opens the player's card.
-bool cFEFTeamBudget::Unk258(cFEElement* element, int row, int column, int value) {
+bool cFEFTeamBudget::Unk258(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
-        mCell->SetRow(column);
+        mCell->SetRow(row);
         OnNavBar(COMMAND_OPEN_INFO, 0);
     }
     return false;
@@ -252,9 +252,9 @@ void cFEFTeamBudget::OnNavBar(int command, int pad) {
     }
 }
 
-// Forgets the players of the list.
+// Forgets the players of the list, but only as many as one level can have.
 void cFEFTeamBudget::ClearPlayers() {
-    for (int i = 0; i < 29; i++)
+    for (int i = 0; i < MAX_LEVEL_PLAYERS; i++)
         mPlayers[i] = 0;
 }
 
@@ -277,11 +277,6 @@ void cFEFTeamBudget::OnSpin(cFESpinGroup* spin, bool next) {
         mCell->SetRow(0);
         mCell->SetColumn(column);
     }
-}
-
-// The player in a row of the list.
-static inline const int& GetPlayer(const int* players, int row) {
-    return players[row];
 }
 
 // Fills the list with the players of a level, or of all, and what each earns or asks for. Players
@@ -314,11 +309,10 @@ void cFEFTeamBudget::ShowPlayers() {
         isWholeOrganization = 1;
         break;
     }
-    int count;
+    int count = 0;
+    ClearPlayers();
     {
-        ClearPlayers();
-        count = 0;
-        cPickListOf<int, 120> players;
+        cPlayerList<120> players;
         switch (mList) {
         case LIST_ROOKIES: {
             int round = 0;
@@ -358,14 +352,14 @@ void cFEFTeamBudget::ShowPlayers() {
             break;
         }
         }
-        mHasExpired = 0;
     }
+    mHasExpired = 0;
     if (count) {
         cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
         mCell->SetRowCount(count, false);
         mCell->Init();
         for (int row = 0; row < count; ++row) {
-            unsigned int player = GetPlayer(mPlayers, row);
+            unsigned int player = mPlayers[row];
             if (mList == LIST_ROOKIES) {
                 mCell->SetCellText(row, COLUMN_EXPIRED, " ", FEELEMENT_TEXT);
             } else {

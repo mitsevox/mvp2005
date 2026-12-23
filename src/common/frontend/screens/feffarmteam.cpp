@@ -296,8 +296,8 @@ int cFEFFarmTeam::SwapPlayers(unsigned int active, unsigned int inactive,
     return 0;
 }
 
-// Lists the team's players and the healthy ones without a team spot, the best first, with their
-// position, name and rating.
+// Lists all of the team's players and beside them those who are not hurt, the best first, with
+// their position, name and rating.
 void cFEFFarmTeam::UpdateLists() {
     char number[500];
     unsigned short name[400];

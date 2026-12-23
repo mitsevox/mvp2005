@@ -74,10 +74,10 @@ bool cFEFRosterOff::OnDownReleased(int pad) {
     return true;
 }
 
-// A pick in the menu runs the command with the number of its column.
-bool cFEFRosterOff::OnPointer(cFEElement* element, int row, int column, int value) {
+// A pick in the menu runs the command with the number of its row.
+bool cFEFRosterOff::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
-        OnNavBar(column, 0);
+        OnNavBar(row, 0);
         return true;
     }
     return false;

@@ -165,16 +165,16 @@ bool cFEFViewStaff::OnNextReleased(int pad) {
 }
 
 // A pick with the pointer shows the person there.
-bool cFEFViewStaff::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFViewStaff::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell)
         OnPicked();
     return false;
 }
 
 // The pointer selects a person.
-bool cFEFViewStaff::Unk258(cFEElement* element, int row, int column, int value) {
+bool cFEFViewStaff::Unk258(cFEElement* element, int cell, int row, int column) {
     if (element == mCell)
-        mCell->SetRow(column);
+        mCell->SetRow(row);
     return false;
 }
 
@@ -231,7 +231,7 @@ bool cFEFViewStaff::HasExpiredContract() {
     for (eStaffPosition position = STAFF_MLB_MANAGER; position < STAFF_POSITION_COUNT; ++position) {
         int field = GetStaffField(position);
         int kind = GetStaffKind(position);
-        int staff = tables->ReadPayloadReferenceByKey(field, organization);
+        unsigned int staff = tables->ReadPayloadReferenceByKey(field, organization);
         if (staff && GetStaffContractYears(kind, staff) == 0)
             return true;
     }
@@ -404,7 +404,7 @@ void cFEFViewStaff::OnSimulationDone(int cancelled, int value) {
 void cFEFViewStaff::GoToContract() {
     unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
     int field = GetStaffField(mCell->GetRow());
-    int staff = lbl_8061930C->ReadPayloadReferenceByKey(field, organization);
+    unsigned int staff = lbl_8061930C->ReadPayloadReferenceByKey(field, organization);
     cFESettings::Get()->mData.mContractStaff = staff;
     cFEScreenData& data = cFESettings::Get()->mData;
     data.mContractPosition = mCell->GetRow();

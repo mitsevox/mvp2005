@@ -27,7 +27,7 @@ public:
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
     virtual void Unk290();
 
@@ -63,7 +63,7 @@ public:
     static bool MayNotLeave() { return false; }
     // There is nothing to do after the message of TellWhoIsInPlayoffs.
     static void OnPlayoffsMessageClosed(int choice, cFEMenuScreen* owner) {}
-    void AskFixRoster(int team, int problem);
+    void AskFixRoster(unsigned int team, int problem);
     static void OnFixRosterAnswer(int choice, cFEMenuScreen* owner);
 
 private:
@@ -79,7 +79,7 @@ private:
         STEP_END_CAREER
     };
 
-    int mTeamToFix; // 0x134
+    unsigned int mTeamToFix; // 0x134
     cFEGridGroup* mFranchiseGrid;
     cFEGroup* mFranchiseGroup;
     cFEPopup* mPopup;
