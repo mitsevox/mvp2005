@@ -14,6 +14,7 @@
 #include "common/geomlib/geomskeleton.h"
 #include "common/geomlib/constraintgroup.h"
 #include "common/geomlib/geomlib.h"
+#include "common/animation/animactor.h"
 #include "eagl/gcbuffer.h"
 #include "rendermethods/Texture.h"
 

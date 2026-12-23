@@ -180,7 +180,7 @@ void cUmpire::TrackFieldUmpireBall() {
                 float ahead = 2.0f;
                 float now = ball->GetFlightTime();
                 float last = now + ahead;
-                float hit = ball->FindNextEventTime(now, FLIGHT_BALLPARK);
+                float hit = ball->FindNextEventTime(FLIGHT_BALLPARK, now);
                 if (hit > 0.0f && hit < last)
                     ahead = hit - now;
                 start = from;
@@ -454,7 +454,7 @@ void cUmpire::SignalThrownAway() {
 // wall near a pole.
 void cUmpire::SignalFoulLeft() {
     cBallActor* ball = mScene->mBall;
-    float time = ball->FindNextEventTime(0.0f, FLIGHT_GROUND);
+    float time = ball->FindNextEventTime(FLIGHT_GROUND, 0.0f);
     if (time != -1.0f) {
         COORD3 landing = ball->FindNextEvent(time)->mPosition;
         if (landing.z < GetBasePosition(BASE_FIRST).z) {
@@ -484,7 +484,7 @@ void cUmpire::SignalFoulLeft() {
 // The same for the third base line.
 void cUmpire::SignalFoulRight() {
     cBallActor* ball = mScene->mBall;
-    float time = ball->FindNextEventTime(0.0f, FLIGHT_GROUND);
+    float time = ball->FindNextEventTime(FLIGHT_GROUND, 0.0f);
     if (time != -1.0f) {
         COORD3 landing = ball->FindNextEvent(time)->mPosition;
         if (landing.x < GetBasePosition(BASE_THIRD).x) {

@@ -1,5 +1,6 @@
 // The memory card: loading, saving, deleting and listing the game's files, and the dialogs that the card
-// library asks for. The font for the first screens is in here too.
+// library asks for.
+#include "common/main/tp.h"
 #include "gc/cardsession.h"
 
 #include "common/ai/general/basedirections.h"
@@ -8,43 +9,21 @@
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/realsystem.h"
-#include "realgraph/realfont/font.h"
 #include "unk/platformruntime.h"
 
 #include <dolphin/os/OSReset.h>
 #include <stdio.h>
 #include <string.h>
 
-extern int gDebugFontReady;
-extern FONT gDebugFontData;
-extern FONT* gDebugFont;
 extern int gPlatformPollingGate;
 
+// The second line on the console's card screen.
 static const char* kCommentFormat = "%s-%s";
+// The end of a file's name on the card.
 static const char* kFileExtension = ".dat";
 
 // The game's name on the console's card screen, with the trade mark sign.
 static const char kGameTitle[] = "MVP Baseball\x99 2005";
-
-// Gives the letters that are built into the game, for text before any file is loaded.
-FONT* GetDebugFontData()
-{
-    return &gDebugFontData;
-}
-
-// Gives the font made from those letters.
-FONT* GetDebugFont()
-{
-    return gDebugFont;
-}
-
-// Makes the font for the text that the game shows before any file is loaded.
-void CreateDebugFont()
-{
-    gDebugFont = FONT_create(&gDebugFontData);
-    FONT_setdepth(gDebugFont, 0.0f);
-    gDebugFontReady = 1;
-}
 
 // Makes the session for a card slot.
 cCardRecordSession* CreateCardRecordSession(int slot)

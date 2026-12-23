@@ -521,13 +521,13 @@ void PlayState::CountBounces(cPlayer* fielder, float time)
     if (fielder && fielder->IsInfieldSlot() && (mHitKind == HIT_WEAK_LINE_DRIVE || mHitKind == HIT_GROUNDER)) {
         cBallActor* ball = mPitcher->mScene->mBall;
         int bounces = 0;
-        float rollTime = ball->FindNextEventTime(0.0f, 2);
+        float rollTime = ball->FindNextEventTime(FLIGHT_STARTS_ROLLING, 0.0f);
         if (rollTime < time) {
             mHitKind = HIT_ROLLER;
         } else {
             float from = 0.0f;
             for (int i = 0; i <= 4; ++i) {
-                float bounceTime = ball->FindNextEventTime(from, 11);
+                float bounceTime = ball->FindNextEventTime(FLIGHT_GROUND, from);
                 if (bounceTime < time) {
                     ++bounces;
                     from = bounceTime + 0.001f;
@@ -611,7 +611,7 @@ void BaseballSounds::JudgeHit()
     mState.mNearLine = (Abs(mState.mLanding.z) < 4.0f && mState.mLanding.x > 0.0f)
         || (Abs(mState.mLanding.x) < 4.0f && mState.mLanding.z > 0.0f);
     float margin = 10.0f;
-    if (mScenes[0]->mBall->FindNextEventTime(0.0f, 12) >= 0.0f) {
+    if (mScenes[0]->mBall->FindNextEventTime(FLIGHT_FOUL_POLE, 0.0f) >= 0.0f) {
         mState.mUnk3EC = 1;
         mState.mUnk3F0 = 1;
     } else {
@@ -631,9 +631,9 @@ void BaseballSounds::JudgeHit()
     mSavedBall->mPoseState = ball->GetPoseState();
     mAmbience->PlayContact();
     FindCatcher(peak, flightTime);
-    float fenceTime = ball->FindNextEventTime(0.0f, 10);
-    float groundTime = ball->FindNextEventTime(0.0f, 11);
-    float standsTime = ball->FindNextEventTime(0.0f, 3);
+    float fenceTime = ball->FindNextEventTime(FLIGHT_BALLPARK, 0.0f);
+    float groundTime = ball->FindNextEventTime(FLIGHT_GROUND, 0.0f);
+    float standsTime = ball->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
     mState.mUnk550 = mState.mFielderTime > groundTime;
     if (mState.mFielderTime > 0.0f && !mState.mUnk550
         && (mState.mHitKind == HIT_WEAK_LINE_DRIVE || mState.mHitKind == HIT_GROUNDER

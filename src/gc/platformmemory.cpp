@@ -1,5 +1,6 @@
 // The game's memory at the start: the arena, the functions that other libraries allocate with, and the
 // progressive-scan setting of the TV picture.
+#include "common/main/tp.h"
 #include "unk/platformruntime.h"
 #include "common/ai/general/basedirections.h"
 #include "realcore/realmem.h"
@@ -11,12 +12,31 @@ extern "C" void InitializeVirtualMemory();
 extern "C" int ReportDebugMessage(const char* format, ...);
 extern int MEM_initarena();
 extern "C" int MEM_free(void* pointer);
-extern "C" void* AllocatePlatformMemory(int length);
-extern "C" int FreePlatformMemory(void* allocation);
 
 extern void* (*gPlatformAllocate)(int size);
 extern int (*gPlatformFree)(void* allocation);
-extern int gProgressiveMode;
+
+// Set to 1 when the TV picture is to be progressive.
+int gProgressiveMode = 0;
+
+// The platform allocation callback uses the original default arena.
+static inline void* AllocatePlatformMemory(int length)
+{
+    return MEM_alloc("ProDGRegisteredMEM_alloc allocation", length, 0x100);
+}
+
+// Forwards releases from the platform callback to RealMem.
+static inline int FreePlatformMemory(void* allocation)
+{
+    return MEM_free(allocation);
+}
+
+// C-library allocations use the same arena with their own allocation tag. It is public in spite of
+// static, because stdlib.h has declared it so.
+static inline void* malloc(size_t length)
+{
+    return MEM_alloc("GC malloc() allocation", length, 0x100);
+}
 
 // Initializes the arena and publishes the allocator callbacks before reporting available memory.
 extern "C" void InitializePlatformMemory()
@@ -50,22 +70,4 @@ extern "C" void CheckBootProgressiveMode()
             }
         }
     }
-}
-
-// The platform allocation callback uses the original default arena.
-extern "C" void* AllocatePlatformMemory(int length)
-{
-    return MEM_alloc("ProDGRegisteredMEM_alloc allocation", length, 0x100);
-}
-
-// Forwards releases from the platform callback to RealMem.
-extern "C" int FreePlatformMemory(void* allocation)
-{
-    return MEM_free(allocation);
-}
-
-// C-library allocations use the same arena with their own allocation tag.
-extern "C" void* malloc(size_t length)
-{
-    return MEM_alloc("GC malloc() allocation", length, 0x100);
 }

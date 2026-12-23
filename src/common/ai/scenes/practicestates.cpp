@@ -277,7 +277,7 @@ void cPracticeLivePlayState::Update()
                 if (state == 5)
                     over = true;
             }
-            float overWallTime = ball->FindNextEventTime(0.0f, 3);
+            float overWallTime = ball->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
             if (overWallTime > 0.0f && ball->mFlightTime > overWallTime + 3.0f)
                 over = true;
             if (ball->mFlightTime > 28.0f)
