@@ -983,12 +983,6 @@ unsigned short* FormatMoney(unsigned short* text, int amount, int showCents, int
     return text;
 }
 
-// Writes an amount with three of its digits and the letter for the thousands or millions.
-static inline void FormatMillions(unsigned short* text, float amount)
-{
-    FormatMoney(text, amount, 0, 3);
-}
-
 // Writes what a player earns.
 void FormatSalary(unsigned short* text, unsigned int player)
 {

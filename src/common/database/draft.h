@@ -106,6 +106,11 @@ public:
     unsigned int GetPick(int turn, int round) const;
     unsigned int GetTeam(int turn, int round) const;
     int IsPicked(unsigned int index) const;
+    // Nobody is left, or the last round is over.
+    int IsOver() const
+    {
+        return !mPicksLeft || (!mIsFantasy && mRound >= 10) || (mIsFantasy == 1 && mRound >= 95);
+    }
     int IsPickSigned(int turn, int round) const;
     int IsUserTurn() const;
     void PutUsersFirst();

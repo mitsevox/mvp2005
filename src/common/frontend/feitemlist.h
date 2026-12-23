@@ -42,6 +42,7 @@ public:
     virtual void SelectTeam(unsigned int key, bool byTable);
     // Shows a team that is in the list already.
     void SelectTeamByKey(unsigned int key) { SelectValue(key); }
+    int FindTeamKey(unsigned int key) { return FindValue(key); }
     unsigned int GetTeamKey() { return GetValue(); }
     virtual int GetTeam() { return GetValue(); }
     // Fills the list with the teams of the league, in the order of the teams or of a table.

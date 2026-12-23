@@ -22,6 +22,8 @@ public:
     virtual void OnExit();
 
     void Hide();
+    void ShowPlayer(unsigned int player, bool unk1, int unk2, bool unk3, bool unk4, int unk5,
+                    bool unk6);
 
 private:
     cFEText* mName;

@@ -122,10 +122,10 @@ float fn_80551A80(unsigned int team, int unk);
 float fn_8055248C(unsigned int team);
 void fn_805526D4();
 
-// Series of the playoffs: the ones of a round, whether one is over, and who won it.
+// Series of the playoffs: the ones of a round, whether one is over, and who won it and who lost.
 int fn_805559D4(int round, cPlayoffSeries* series, int count, int level);
 int fn_805564DC(cPlayoffSeries* series);
-unsigned int fn_8055645C(cPlayoffSeries* series, int* wins);
+unsigned int fn_8055645C(cPlayoffSeries* series, unsigned int* loser);
 
 // Players and rosters: signs an organization's players for the spring, puts its clubs in order with
 // the free agents of a list, and one club's lineups after an injury.
@@ -2405,46 +2405,46 @@ void cSeason::CountAwards(int isEndOfYear)
             }
         }
     } else {
-        int wins = 0;
+        unsigned int loser = 0;
         cPlayoffSeries series[12];
         int count = fn_805559D4(0, series, 12, kTeamLevelMajor);
         for (i = 0; i < count; ++i) {
             if (fn_805564DC(&series[i]))
-                CountAward(database, HONOR_DIVISION_SERIES, fn_8055645C(&series[i], &wins));
+                CountAward(database, HONOR_DIVISION_SERIES, fn_8055645C(&series[i], &loser));
         }
         if (::GetPlayoffRound(kTeamLevelMajor) > 0) {
             count = fn_805559D4(1, series, 12, kTeamLevelMajor);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))
-                    CountAward(database, HONOR_LEAGUE_SERIES, fn_8055645C(&series[i], &wins));
+                    CountAward(database, HONOR_LEAGUE_SERIES, fn_8055645C(&series[i], &loser));
             }
         }
         if (::GetPlayoffRound(kTeamLevelMajor) > 1) {
             count = fn_805559D4(2, series, 12, kTeamLevelMajor);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))
-                    CountAward(database, HONOR_WORLD_SERIES, fn_8055645C(&series[i], &wins));
+                    CountAward(database, HONOR_WORLD_SERIES, fn_8055645C(&series[i], &loser));
             }
         }
         if (::GetPlayoffRound(kTeamLevelAAA) > 1) {
             count = fn_805559D4(2, series, 12, kTeamLevelAAA);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))
-                    CountAward(database, HONOR_AAA_TITLE, fn_8055645C(&series[i], &wins));
+                    CountAward(database, HONOR_AAA_TITLE, fn_8055645C(&series[i], &loser));
             }
         }
         if (::GetPlayoffRound(kTeamLevelAA) > 1) {
             count = fn_805559D4(2, series, 12, kTeamLevelAA);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))
-                    CountAward(database, HONOR_AA_TITLE, fn_8055645C(&series[i], &wins));
+                    CountAward(database, HONOR_AA_TITLE, fn_8055645C(&series[i], &loser));
             }
         }
         if (::GetPlayoffRound(kTeamLevelA) > 1) {
             count = fn_805559D4(2, series, 12, kTeamLevelA);
             for (i = 0; i < count; ++i) {
                 if (fn_805564DC(&series[i]))
-                    CountAward(database, HONOR_A_TITLE, fn_8055645C(&series[i], &wins));
+                    CountAward(database, HONOR_A_TITLE, fn_8055645C(&series[i], &loser));
             }
         }
     }

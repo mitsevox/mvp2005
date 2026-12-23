@@ -3,12 +3,14 @@
 #ifndef FEPLAYOFFTREE_H
 #define FEPLAYOFFTREE_H
 
+#include "common/database/season.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFETextList;
 
-// The tree of the playoffs, up to the champion. In progress.
+// The tree of the playoffs, up to the champion.
 class cFEPlayoffTree : public cFEMenuScreen {
 public:
     cFEPlayoffTree(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -35,15 +37,42 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk230(int value, int value2);
 
-    void ShowLeague(int year, int round, int league);
-    void Unk8050B220(int year, int round, int league);
+    void ShowLevel(int round, int place, int league);
+    void ShowLeague(int round, int place, int league);
+    void ShowSeries(int round, int place, int league);
+    static void OnRoundPlayed(int cancelled, int value);
+    cFEGridGroup* GetRoundGrid(int round);
+    cFEGridGroup* GetGrid();
+    int FindFirstSeries(int league);
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    // What the buttons of the bar do.
+    enum eCommand {
+        COMMAND_BACK,
+        COMMAND_SUMMARY,
+        COMMAND_PLAY_ROUND,
+        COMMAND_NEXT_ROUND
+    };
+
+    // The rounds of the playoffs. Only the major league and AAA play the first one.
+    enum eRound {
+        ROUND_DIVISION,
+        ROUND_LEAGUE,
+        ROUND_WORLD_SERIES,
+        ROUND_OVER
+    };
+
+    enum {
+        MAX_SERIES = 12
+    };
+
+    int mRound;
     cFETextList* mRoundList;
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
-    char mPad144[0x1e8]; // Not read yet.
+    cFENavBar* mNavBar;
+    int mSeriesCount;
+    cPlayoffSeries mSeries[MAX_SERIES];
 };
 
 #endif

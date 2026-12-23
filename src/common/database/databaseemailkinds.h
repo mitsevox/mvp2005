@@ -418,6 +418,9 @@ public:
     void UpdateKinds(int day);
     void Ask(unsigned int kind, int slot, int choice);
     const DatabaseEmailKind* GetKind(int kind) const;
+    const DatabaseEmailSlot* GetSlot(int kind, int slot) const {
+        return GetKind(kind)->GetSlot(slot);
+    }
     DatabaseEmailKind* GetKind(int kind);
 
 private:

@@ -6,13 +6,14 @@
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
+class cFEBatPitchInfo;
 class cFEGridGroup;
 class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
 // CONFLINEUP2 with the BATTING stamp: the batting order of a team, next to the players on the
-// bench. In progress.
+// bench.
 class cFELineupBatting : public cFEMenuScreen {
 public:
     cFELineupBatting(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -39,9 +40,9 @@ public:
     virtual bool OnNext2(int pad);
     virtual bool OnNext2Released(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk230(int value, int value2);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual void Unk230(int league, int team);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
     void SetLineup(int lineup);
 
@@ -55,14 +56,18 @@ public:
     // Picks a player of the first list, or swaps the player with the one who is picked already.
     void PickFromList1(int row);
     void PickFromList2(int row);
-    int IsPlayerInfoShown();
-    void Unk8044B454(int team);
-    void Unk8044C314(int value, int value2);
-    void Unk8044ADA4();
+    bool IsPlayerInfoShown();
+    void ShowTeam(unsigned int team);
+    // Puts a player from the bench at a place in the batting order.
+    void SwapPlayers(int row1, int row2);
+    void UpdateNavBar();
+    // Whether a team's lineups are complete. If not, the user is asked what to do about it.
+    bool CheckLineups(unsigned int team);
+    static void OnLineupsAnswer(int choice, cFEMenuScreen* owner);
     bool IsActivePlayerShown();
 
 private:
-    int mUnk134;
+    unsigned int mTeam;
     int mLineup;
     cFEGridGroup* mCell1;
     cFEGridGroup* mCell2;
@@ -74,15 +79,16 @@ private:
     cFETextList* mTeamName;
     cFENavBar* mNavBar;
     cFEPlayerInfoBar* mPlayerInfoBar;
-    cFEScreen* mBatPitchInfo;
+    cFEBatPitchInfo* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;
-    int mUnk174;
-    char mPad178[0xc8]; // Not read yet.
-    int mUnk240;
-    int mUnk244;
-    int mUnk248;
+    int mEmptyRow; // 0x174 the last place of the order without a player
+    unsigned int mPlayers1[25]; // 0x178 the players of each list, row by row
+    unsigned int mPlayers2[25]; // 0x1DC
+    bool mCanChangeLineup; // 0x240
+    unsigned int mTeamToFix; // 0x244 its lineups are incomplete
+    bool mIsFranchise;
 };
 
 #endif

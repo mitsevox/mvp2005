@@ -1681,8 +1681,9 @@ void DatabaseEmailKind::GetSenderText(const DatabaseCompactRow& email, unsigned 
     GetText(0, email, text, limit);
 }
 
-// Writes the day the email was sent.
-void DatabaseEmailKind::GetDateText(const DatabaseCompactRow& email, unsigned short* text) const
+// Writes the day the email was sent. It is short enough for any buffer, so the limit is not used.
+void DatabaseEmailKind::GetDateText(const DatabaseCompactRow& email, unsigned short* text,
+                                    int limit) const
 {
     PackedCalendarDate date = GetDayDate(email.mTiming.mDay);
     FormatDate(&date, text, FEDATE_MONTH_AND_DAY);
@@ -1834,7 +1835,7 @@ int DatabaseEmailKind::Send(DatabasePackedCodesRow* email, int day, int isReply,
         DatabaseEmailSlot* reply = GetSlot(slot);
         reply->mEmail = *email;
         reply->mEmail.SetReply();
-        reply->mReplied = 1;
+        reply->mReplied = true;
     }
     if (!mBlocked || isReply)
         lbl_8061930C->AppendCompactRow(email);

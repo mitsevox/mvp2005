@@ -24,11 +24,11 @@ void cFEScreenData::SetToDefaults()
     ResetUnk020();
     mUnk028 = 0;
     mUnk038 = 0;
-    mCompactRow.Clear();
-    mUnk054 = -1;
-    mUnk058 = 0;
-    mUnk05C = 0;
-    mUnk060 = 0;
+    mEmail.Clear();
+    mEmailRow = -1;
+    mEmailFolder = 0;
+    mEmailPlace = 0;
+    mDeletesEmail = 0;
     mUnk064 = 0;
     mUnk068 = 0;
     mUnk06C = 0;

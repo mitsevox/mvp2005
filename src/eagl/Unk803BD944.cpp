@@ -1,6 +1,5 @@
 // The EAGLAnim pool and animation-directory routines in the existing retail text range.
 #include "eagl/eaglanim.h"
-#include "eagl/quatblend.h"
 #include "eagl/scratchbuffer.h"
 #include "eagl/skeleton.h"
 
@@ -36,7 +35,7 @@ MemoryPoolManager::~MemoryPoolManager() {
 
 // Makes a player of the given kind in a block of the pool.
 FnAnim* MemoryPoolManager::NewFnAnimAux(AnimTypeId::Type type) {
-    FnAnim* animation = (FnAnim*)gMemoryPoolManager->NewBlockByIdxAux(type);
+    FnAnim* animation = (FnAnim*)lbl_80626DD0->NewBlockByIdxAux(type);
     switch (type) {
     case AnimTypeId::RawPose:
         new (animation) FnRawPoseChannel;
@@ -127,7 +126,7 @@ FnAnim* MemoryPoolManager::NewFnAnimAux(AnimMemoryMap* map) {
         break;
     default: {
         AnimTypeId id = map->GetTypeId();
-        animation = (FnAnimWithMap*)gMemoryPoolManager->NewFnAnimAux(id);
+        animation = (FnAnimWithMap*)lbl_80626DD0->NewFnAnimAux(id);
         break;
     }
     }
@@ -180,7 +179,7 @@ unsigned int MemoryPoolManager::GetUsedPoolSizeAux() {
 
 // Reports capacity that has not yet been carved out of the pool.
 unsigned int MemoryPoolManager::GetFreePoolSizeAux() {
-    return lbl_80626E10 - gMemoryPoolManager->GetUsedPoolSizeAux();
+    return lbl_80626E10 - lbl_80626DD0->GetUsedPoolSizeAux();
 }
 
 // Allocates a channel from the free list for its kind or carves a new slot.
@@ -226,7 +225,7 @@ void MemoryPoolManager::InitAux(unsigned int size) {
     lbl_80626E10 = size;
     lbl_80626E08 = (char*)EAGLInternal::EAGLMalloc(size, "EAGLAnim Memory Pool");
     lbl_80626E14 = 0;
-    gMemoryPoolManager->ResetPoolAux();
+    lbl_80626DD0->ResetPoolAux();
 }
 
 // Returns the pool's original allocation to EAGL.
@@ -262,7 +261,7 @@ void MemoryPoolManager::DeleteFnAnimAux(FnAnim* animation) {
     }
     animation->~FnAnim();
     // The destructor leaves the kind in the block, so it can still be read here.
-    gMemoryPoolManager->FreeBlockByIdxAux(animation->mKind, animation);
+    lbl_80626DD0->FreeBlockByIdxAux(animation->mKind, animation);
 }
 
 // Unpacks one key of a state track. Fields of 1, 2 and 4 bits share bytes, from the top bit down.
@@ -402,7 +401,7 @@ void BoneMask::SetBone(int bone, bool enabled) {
 void AnimBank::Constructor(void* data, EAGL::DynamicLoader*, const char*) {
     AnimBank* bank = (AnimBank*)data;
     for (int i = bank->mNumAnims - 1; i >= 0; --i) {
-        gMemoryPoolManager->InitAnimMemoryMapAux(bank->mAnims[i]);
+        lbl_80626DD0->InitAnimMemoryMapAux(bank->mAnims[i]);
     }
 }
 
@@ -432,7 +431,7 @@ int AnimBank::GetAnimIndex(const char* name) {
 void CompoundChannel::InitAnimMemoryMap(AnimMemoryMap* map) {
     CompoundChannel* channel = (CompoundChannel*)map;
     for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-        gMemoryPoolManager->InitAnimMemoryMapAux(channel->mChildren[i]);
+        lbl_80626DD0->InitAnimMemoryMapAux(channel->mChildren[i]);
     }
 }
 
@@ -479,9 +478,9 @@ bool FnAnim::GetAnimatedBonesAux(BoneMask*, int&, int&, int&) {
 PhaseChannel* FnCompoundChannel::GetPhaseChan() {
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     if (mChildren == 0) {
-        mChildren = (FnAnim**)gMemoryPoolManager->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
         for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-            mChildren[i] = gMemoryPoolManager->NewFnAnimAux(channel->mChildren[i]);
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
         }
     }
     for (int i = channel->mNumChildren - 1; i >= 0; --i) {
@@ -498,9 +497,9 @@ bool FnCompoundChannel::GetAnimatedBonesAux(BoneMask* mask, int& count, int& fir
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     bool found = false;
     if (mChildren == 0) {
-        mChildren = (FnAnim**)gMemoryPoolManager->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
         for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-            mChildren[i] = gMemoryPoolManager->NewFnAnimAux(channel->mChildren[i]);
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
         }
     }
     for (int i = channel->mNumChildren - 1; i >= 0; --i) {
@@ -513,9 +512,9 @@ bool FnCompoundChannel::GetAnimatedBonesAux(BoneMask* mask, int& count, int& fir
 FnCompoundChannel::~FnCompoundChannel() {
     if (mChildren != 0) {
         for (int i = ((const CompoundChannel*)mMap)->mNumChildren - 1; i >= 0; --i) {
-            gMemoryPoolManager->DeleteFnAnimAux(mChildren[i]);
+            lbl_80626DD0->DeleteFnAnimAux(mChildren[i]);
         }
-        gMemoryPoolManager->FreeBlockAux(mChildren);
+        lbl_80626DD0->FreeBlockAux(mChildren);
     }
 }
 
@@ -524,9 +523,9 @@ void FnCompoundChannel::SetAnimMemoryMap(AnimMemoryMap* map) {
     mMap = map;
     if (mChildren != 0) {
         for (int i = ((const CompoundChannel*)map)->mNumChildren - 1; i >= 0; --i) {
-            gMemoryPoolManager->DeleteFnAnimAux(mChildren[i]);
+            lbl_80626DD0->DeleteFnAnimAux(mChildren[i]);
         }
-        gMemoryPoolManager->FreeBlockAux(mChildren);
+        lbl_80626DD0->FreeBlockAux(mChildren);
     }
     mChildren = 0;
 }
@@ -779,9 +778,9 @@ bool FnCompoundChannel::EvalEvent(float previousTime, float time, EventHandler**
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     bool found = false;
     if (mChildren == 0) {
-        mChildren = (FnAnim**)gMemoryPoolManager->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
         for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-            mChildren[i] = gMemoryPoolManager->NewFnAnimAux(channel->mChildren[i]);
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
         }
     }
     if (mUseFPS) {
@@ -799,9 +798,9 @@ bool FnCompoundChannel::EvalSQT(float time, float* pose, const BoneMask* mask) {
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     bool found = false;
     if (mChildren == 0) {
-        mChildren = (FnAnim**)gMemoryPoolManager->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
         for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-            mChildren[i] = gMemoryPoolManager->NewFnAnimAux(channel->mChildren[i]);
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
         }
     }
     if (mUseFPS) {
@@ -818,9 +817,9 @@ bool FnCompoundChannel::EvalPose(float time, const PosePaletteBank* palette, flo
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     bool found = false;
     if (mChildren == 0) {
-        mChildren = (FnAnim**)gMemoryPoolManager->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
         for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-            mChildren[i] = gMemoryPoolManager->NewFnAnimAux(channel->mChildren[i]);
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
         }
     }
     if (mUseFPS) {
@@ -837,9 +836,9 @@ bool FnCompoundChannel::EvalAtTime(float time, float* values) {
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     bool found = false;
     if (mChildren == 0) {
-        mChildren = (FnAnim**)gMemoryPoolManager->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
         for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-            mChildren[i] = gMemoryPoolManager->NewFnAnimAux(channel->mChildren[i]);
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
         }
     }
     if (mUseFPS) {
@@ -856,9 +855,9 @@ bool FnCompoundChannel::EvalVel2D(float time, float* velocity) {
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     bool found = false;
     if (mChildren == 0) {
-        mChildren = (FnAnim**)gMemoryPoolManager->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
         for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-            mChildren[i] = gMemoryPoolManager->NewFnAnimAux(channel->mChildren[i]);
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
         }
     }
     if (mUseFPS) {
@@ -875,9 +874,9 @@ bool FnCompoundChannel::EvalState(float time, State* state) {
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     bool found = false;
     if (mChildren == 0) {
-        mChildren = (FnAnim**)gMemoryPoolManager->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
         for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-            mChildren[i] = gMemoryPoolManager->NewFnAnimAux(channel->mChildren[i]);
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
         }
     }
     if (mUseFPS) {
@@ -893,9 +892,9 @@ bool FnCompoundChannel::EvalState(float time, State* state) {
 void FnCompoundChannel::Eval(float previousTime, float time, float* values) {
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     if (mChildren == 0) {
-        mChildren = (FnAnim**)gMemoryPoolManager->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
         for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-            mChildren[i] = gMemoryPoolManager->NewFnAnimAux(channel->mChildren[i]);
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
         }
     }
     if (mUseFPS) {
@@ -1409,6 +1408,31 @@ static inline void QuatMultiply(const COORD4* a, const COORD4* b, COORD4* result
     result->w = -a->x * b->x - a->y * b->y - a->z * b->z + a->w * b->w;
 }
 
+// Scales a quaternion to length 1.
+static inline void QuatNormalize(COORD4& q) {
+    float scale = 1.0f / sqrtf(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    q.x *= scale;
+    q.y *= scale;
+    q.z *= scale;
+    q.w *= scale;
+}
+
+// Mixes two rotations the short way round: b counts as -b when it lies in the other half.
+static inline void QuatBlend(const COORD4& a, const COORD4& b, float weight, COORD4& result) {
+    if (a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w > 0.0f) {
+        result.x = a.x + weight * (b.x - a.x);
+        result.y = a.y + weight * (b.y - a.y);
+        result.z = a.z + weight * (b.z - a.z);
+        result.w = a.w + weight * (b.w - a.w);
+    } else {
+        result.x = a.x - weight * (b.x + a.x);
+        result.y = a.y - weight * (b.y + a.y);
+        result.z = a.z - weight * (b.z + a.z);
+        result.w = a.w - weight * (b.w + a.w);
+    }
+    QuatNormalize(result);
+}
+
 // Turns a point by a rotation.
 static inline void QuatRotatePoint(const COORD4& q, const COORD4& point, COORD4& result) {
     float x2 = q.x + q.x;
@@ -1469,31 +1493,31 @@ FnRunBlender::FnRunBlender() {
 // Gives back the players of the two runs in use, the shared pose memory and the lists of tracks.
 FnRunBlender::~FnRunBlender() {
     if (mPoses[0] != 0) {
-        gMemoryPoolManager->DeleteFnAnimAux(mPoses[0]);
+        lbl_80626DD0->DeleteFnAnimAux(mPoses[0]);
     }
     if (mPoses[1] != 0) {
-        gMemoryPoolManager->DeleteFnAnimAux(mPoses[1]);
+        lbl_80626DD0->DeleteFnAnimAux(mPoses[1]);
     }
     if (mVelocities[0] != 0) {
-        gMemoryPoolManager->DeleteFnAnimAux(mVelocities[0]);
+        lbl_80626DD0->DeleteFnAnimAux(mVelocities[0]);
     }
     if (mVelocities[1] != 0) {
-        gMemoryPoolManager->DeleteFnAnimAux(mVelocities[1]);
+        lbl_80626DD0->DeleteFnAnimAux(mVelocities[1]);
     }
     if (mNumRuns != 0) {
-        ScratchBuffer::GetScratchBuffer(0).FreeBuffer();
+        GetScratchBuffer(0).FreeBuffer();
     }
     if (mPoseMaps != 0) {
-        gMemoryPoolManager->FreeBlockAux(mPoseMaps);
+        lbl_80626DD0->FreeBlockAux(mPoseMaps);
     }
     if (mPhaseTracks != 0) {
-        gMemoryPoolManager->FreeBlockAux(mPhaseTracks);
+        lbl_80626DD0->FreeBlockAux(mPhaseTracks);
     }
     if (mVelocityMaps != 0) {
-        gMemoryPoolManager->FreeBlockAux(mVelocityMaps);
+        lbl_80626DD0->FreeBlockAux(mVelocityMaps);
     }
     if (mUnk7C != 0) {
-        gMemoryPoolManager->FreeBlockAux(mUnk7C);
+        lbl_80626DD0->FreeBlockAux(mUnk7C);
     }
 }
 
@@ -1515,7 +1539,7 @@ bool FnRunBlender::EvalSQT(float time, float* pose, const BoneMask*) {
         return false;
     }
     if (mWeight != 0.0f) {
-        float* second = (float*)ScratchBuffer::GetScratchBuffer(0).mBuffer;
+        float* second = (float*)GetScratchBuffer(0).mBuffer;
         mSkeleton->GetStillPose(second, 0);
         if (!mPoses[1]->EvalSQT(time1, second, 0)) {
             return false;
@@ -1546,41 +1570,41 @@ void FnRunBlender::SetWeight(float weight) {
         mTimeOffset = oldFrequency / mFrequency * (mTime + mTimeOffset) - mTime;
     } else {
         if (index == mRunIndex + 1) {
-            gMemoryPoolManager->DeleteFnAnimAux(mPoses[0]);
+            lbl_80626DD0->DeleteFnAnimAux(mPoses[0]);
             mPoses[0] = mPoses[1];
-            mPoses[1] = gMemoryPoolManager->NewFnAnimAux(mPoseMaps[index + 1]);
+            mPoses[1] = lbl_80626DD0->NewFnAnimAux(mPoseMaps[index + 1]);
         } else if (index == mRunIndex - 1) {
-            gMemoryPoolManager->DeleteFnAnimAux(mPoses[1]);
+            lbl_80626DD0->DeleteFnAnimAux(mPoses[1]);
             mPoses[1] = mPoses[0];
-            mPoses[0] = gMemoryPoolManager->NewFnAnimAux(mPoseMaps[index]);
+            mPoses[0] = lbl_80626DD0->NewFnAnimAux(mPoseMaps[index]);
         } else {
             if (mPoses[0] != 0) {
-                gMemoryPoolManager->DeleteFnAnimAux(mPoses[0]);
+                lbl_80626DD0->DeleteFnAnimAux(mPoses[0]);
             }
             if (mPoses[1] != 0) {
-                gMemoryPoolManager->DeleteFnAnimAux(mPoses[1]);
+                lbl_80626DD0->DeleteFnAnimAux(mPoses[1]);
             }
-            mPoses[0] = gMemoryPoolManager->NewFnAnimAux(mPoseMaps[index]);
-            mPoses[1] = gMemoryPoolManager->NewFnAnimAux(mPoseMaps[index + 1]);
+            mPoses[0] = lbl_80626DD0->NewFnAnimAux(mPoseMaps[index]);
+            mPoses[1] = lbl_80626DD0->NewFnAnimAux(mPoseMaps[index + 1]);
         }
         if (mVelocityMaps != 0) {
             if (index == mRunIndex + 1) {
-                gMemoryPoolManager->DeleteFnAnimAux(mVelocities[0]);
+                lbl_80626DD0->DeleteFnAnimAux(mVelocities[0]);
                 mVelocities[0] = mVelocities[1];
-                mVelocities[1] = gMemoryPoolManager->NewFnAnimAux(mVelocityMaps[index + 1]);
+                mVelocities[1] = lbl_80626DD0->NewFnAnimAux(mVelocityMaps[index + 1]);
             } else if (index == mRunIndex - 1) {
-                gMemoryPoolManager->DeleteFnAnimAux(mVelocities[1]);
+                lbl_80626DD0->DeleteFnAnimAux(mVelocities[1]);
                 mVelocities[1] = mVelocities[0];
-                mVelocities[0] = gMemoryPoolManager->NewFnAnimAux(mVelocityMaps[index]);
+                mVelocities[0] = lbl_80626DD0->NewFnAnimAux(mVelocityMaps[index]);
             } else {
                 if (mVelocities[0] != 0) {
-                    gMemoryPoolManager->DeleteFnAnimAux(mVelocities[0]);
+                    lbl_80626DD0->DeleteFnAnimAux(mVelocities[0]);
                 }
                 if (mVelocities[1] != 0) {
-                    gMemoryPoolManager->DeleteFnAnimAux(mVelocities[1]);
+                    lbl_80626DD0->DeleteFnAnimAux(mVelocities[1]);
                 }
-                mVelocities[0] = gMemoryPoolManager->NewFnAnimAux(mVelocityMaps[index]);
-                mVelocities[1] = gMemoryPoolManager->NewFnAnimAux(mVelocityMaps[index + 1]);
+                mVelocities[0] = lbl_80626DD0->NewFnAnimAux(mVelocityMaps[index]);
+                mVelocities[1] = lbl_80626DD0->NewFnAnimAux(mVelocityMaps[index + 1]);
             }
         }
         if (mPhaseTracks[index]->mFlags & 1) {
@@ -1745,7 +1769,7 @@ bool FnRunBlender::BlendVel2D(float time0, float time1, float* velocity) const {
 
 // Which way the root faces at these times of the two runs, as a ground direction.
 bool FnRunBlender::BlendFacing(float time0, float time1, float* facing) const {
-    float* pose = (float*)ScratchBuffer::GetScratchBuffer(0).mBuffer;
+    float* pose = (float*)GetScratchBuffer(0).mBuffer;
     if (!mPoses[0]->EvalSQT(time0, pose, 0)) {
         return false;
     }
@@ -1773,7 +1797,7 @@ bool FnRunBlender::BlendFacing(float time0, float time1, float* facing) const {
 // The rotation of the root at these times of the two runs. When a run has no pose the result is
 // left alone.
 void FnRunBlender::ComputeRootQ(float time0, float time1, COORD4& root) const {
-    float* pose = (float*)ScratchBuffer::GetScratchBuffer(0).mBuffer;
+    float* pose = (float*)GetScratchBuffer(0).mBuffer;
     if (!mPoses[0]->EvalSQT(time0, pose, 0)) {
         return;
     }
@@ -1872,10 +1896,10 @@ FnTurnBlender::FnTurnBlender() {
 // belong to someone else.
 FnTurnBlender::~FnTurnBlender() {
     if (mNumRunBlenders != 0) {
-        ScratchBuffer::GetScratchBuffer(1).FreeBuffer();
+        GetScratchBuffer(1).FreeBuffer();
     }
     if (mRunBlenders != 0) {
-        gMemoryPoolManager->FreeBlockAux(mRunBlenders);
+        lbl_80626DD0->FreeBlockAux(mRunBlenders);
     }
 }
 
@@ -1938,7 +1962,7 @@ bool FnTurnBlender::EvalSQT(float time, float* pose, const BoneMask*) {
         return false;
     }
     if (mWeight != 0.0f) {
-        float* second = (float*)ScratchBuffer::GetScratchBuffer(1).mBuffer;
+        float* second = (float*)GetScratchBuffer(1).mBuffer;
         mSkeleton->GetStillPose(second, 0);
         if (!mRuns[1]->EvalSQT(time1, second, 0)) {
             return false;
@@ -2238,13 +2262,13 @@ void FnDeltaChan::SetAnimMemoryMap(AnimMemoryMap* map) {
         int requested = delta->mData->mNumChannels;
         int previous = ((const DeltaPlaybackMap*)mMap)->mData->mNumChannels;
         if (requested >= previous) {
-            gMemoryPoolManager->FreeBlockAux(mSampleBuffer);
+            lbl_80626DD0->FreeBlockAux(mSampleBuffer);
             mSampleBuffer =
-                (float*)gMemoryPoolManager->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+                (float*)lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
         }
     } else {
         mSampleBuffer =
-            (float*)gMemoryPoolManager->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+            (float*)lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
     }
     mMap = map;
     mCachedFrame = -1;
@@ -2310,10 +2334,10 @@ void FnDeltaF3::InitBuffersAsRequired() {
         return;
     }
     mSampleBuffer = mCurrentSamples =
-        (COORD4*)gMemoryPoolManager->NewBlockAux(channel->mNumBoneOffsets * sizeof(COORD4));
+        (COORD4*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(COORD4));
     mNextSampleBuffer = mNextSamples =
-        (COORD4*)gMemoryPoolManager->NewBlockAux(channel->mNumBoneOffsets * sizeof(COORD4));
-    mDecodeTable = (DecodeParameters*)gMemoryPoolManager->NewBlockAux(channel->mNumBoneOffsets * sizeof(DecodeParameters));
+        (COORD4*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(COORD4));
+    mDecodeTable = (DecodeParameters*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(DecodeParameters));
     const DeltaF3::ChannelParameters* input = channel->mChannelParameters;
     for (int i = 0; i < channel->mNumBoneOffsets; ++input, ++i) {
         for (int component = 0; component < 3; ++component) {
@@ -2339,9 +2363,9 @@ FnDeltaF3::FnDeltaF3()
 // Releases the three allocations made for delta sample decoding.
 FnDeltaF3::~FnDeltaF3() {
     if (mCurrentSamples != 0) {
-        gMemoryPoolManager->FreeBlockAux(mSampleBuffer);
-        gMemoryPoolManager->FreeBlockAux(mNextSampleBuffer);
-        gMemoryPoolManager->FreeBlockAux(mDecodeTable);
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mNextSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mDecodeTable);
     }
 }
 
@@ -2352,10 +2376,10 @@ void FnDeltaF1::InitBuffersAsRequired() {
         return;
     }
     mSampleBuffer = mCurrentSamples =
-        (float*)gMemoryPoolManager->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
+        (float*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
     mNextSampleBuffer = mNextSamples =
-        (float*)gMemoryPoolManager->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
-    mDecodeTable = (DecodeParameters*)gMemoryPoolManager->NewBlockAux(channel->mNumBoneOffsets * sizeof(DecodeParameters));
+        (float*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
+    mDecodeTable = (DecodeParameters*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(DecodeParameters));
     const DeltaF1::ChannelParameters* input = channel->mChannelParameters;
     for (int i = 0; i < channel->mNumBoneOffsets; ++i, ++input) {
         mDecodeTable[i].mBase = input->mBase;
@@ -2379,9 +2403,9 @@ FnDeltaF1::FnDeltaF1()
 // Releases the three allocations made for delta sample decoding.
 FnDeltaF1::~FnDeltaF1() {
     if (mCurrentSamples != 0) {
-        gMemoryPoolManager->FreeBlockAux(mSampleBuffer);
-        gMemoryPoolManager->FreeBlockAux(mNextSampleBuffer);
-        gMemoryPoolManager->FreeBlockAux(mDecodeTable);
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mNextSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mDecodeTable);
     }
 }
 
@@ -2395,7 +2419,7 @@ FnDeltaQ::FnDeltaQ()
 // Gives the player's owned decode storage back to the pool.
 FnDeltaQ::~FnDeltaQ() {
     if (mSampleBuffer != 0) {
-        gMemoryPoolManager->FreeBlockAux(mSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
     }
 }
 
@@ -2409,9 +2433,9 @@ FnDeltaSingleQ::FnDeltaSingleQ()
 // Gives the player's owned decode storage back to the pool.
 FnDeltaSingleQ::~FnDeltaSingleQ() {
     if (mSampleBuffer != 0) {
-        gMemoryPoolManager->FreeBlockAux(mSampleBuffer);
-        gMemoryPoolManager->FreeBlockAux(mBefore);
-        gMemoryPoolManager->FreeBlockAux(mAfter);
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mBefore);
+        lbl_80626DD0->FreeBlockAux(mAfter);
     }
 }
 
@@ -2423,10 +2447,10 @@ FnDeltaChan::FnDeltaChan()
 // Gives the player's owned decode storage back to the pool.
 inline FnDeltaChan::~FnDeltaChan() {
     if (mSampleBuffer != 0) {
-        gMemoryPoolManager->FreeBlockAux(mSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
     }
     if (mIndexedBones != 0) {
-        gMemoryPoolManager->FreeBlockAux(mIndexedBones);
+        lbl_80626DD0->FreeBlockAux(mIndexedBones);
     }
 }
 
@@ -2440,17 +2464,17 @@ FnDeltaQFast::FnDeltaQFast()
 // Returns the allocation that backs the fast player's sample buffers.
 FnDeltaQFast::~FnDeltaQFast() {
     if (mScales != 0) {
-        gMemoryPoolManager->FreeBlockAux(mScales);
+        lbl_80626DD0->FreeBlockAux(mScales);
     }
 }
 
 // Releases the separately allocated keyed samples and selected bone indices.
 inline FnKeyDeltaChan::~FnKeyDeltaChan() {
     if (mSampleBuffer != 0) {
-        gMemoryPoolManager->FreeBlockAux(mSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
     }
     if (mIndexedBones != 0) {
-        gMemoryPoolManager->FreeBlockAux(mIndexedBones);
+        lbl_80626DD0->FreeBlockAux(mIndexedBones);
     }
 }
 
@@ -2461,13 +2485,13 @@ void FnKeyDeltaChan::SetAnimMemoryMap(AnimMemoryMap* map) {
         int requested = delta->mData->mNumChannels;
         int previous = ((const KeyDeltaMap*)mMap)->mData->mNumChannels;
         if (requested >= previous) {
-            gMemoryPoolManager->FreeBlockAux(mSampleBuffer);
+            lbl_80626DD0->FreeBlockAux(mSampleBuffer);
             mSampleBuffer =
-                (float*)gMemoryPoolManager->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+                (float*)lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
         }
     } else {
         mSampleBuffer =
-            (float*)gMemoryPoolManager->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+            (float*)lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
     }
     mMap = map;
     mCachedFrame = -1;
@@ -3330,7 +3354,7 @@ bool FnDeltaLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask)
     int numChannels = data->mNumChannels;
     if (mIndexedBones == 0 && numChannels != 0) {
         mIndexedBones =
-            (unsigned short*)gMemoryPoolManager->NewBlockAux(numChannels * sizeof(unsigned short));
+            (unsigned short*)lbl_80626DD0->NewBlockAux(numChannels * sizeof(unsigned short));
         for (i = 0; i < numChannels; i++) {
             unsigned char bone = places[i] / FLOATS_PER_BONE;
             if (mask->IsBoneSet(bone)) {
@@ -3420,7 +3444,7 @@ bool FnDeltaQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask)
     int numChannels = data->mNumChannels;
     if (mIndexedBones == 0 && numChannels != 0) {
         mIndexedBones =
-            (unsigned short*)gMemoryPoolManager->NewBlockAux(numChannels * sizeof(unsigned short));
+            (unsigned short*)lbl_80626DD0->NewBlockAux(numChannels * sizeof(unsigned short));
         int channel;
         for (i = 0, channel = 0; channel < numChannels; i++, channel += 4) {
             unsigned char bone = places[i] / FLOATS_PER_BONE;
@@ -3545,7 +3569,7 @@ bool FnKeyLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     unsigned short* places = map->mBoneOffsets;
     if (mIndexedBones == 0 && numChannels != 0) {
         mIndexedBones =
-            (unsigned short*)gMemoryPoolManager->NewBlockAux(numChannels * sizeof(unsigned short));
+            (unsigned short*)lbl_80626DD0->NewBlockAux(numChannels * sizeof(unsigned short));
         for (i = 0; i < numChannels; i++) {
             unsigned char bone = places[i] / FLOATS_PER_BONE;
             if (mask->IsBoneSet(bone)) {
@@ -3634,7 +3658,7 @@ bool FnKeyQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     unsigned short* places = map->mBoneOffsets;
     if (mIndexedBones == 0 && numChannels != 0) {
         mIndexedBones =
-            (unsigned short*)gMemoryPoolManager->NewBlockAux(numChannels * sizeof(unsigned short));
+            (unsigned short*)lbl_80626DD0->NewBlockAux(numChannels * sizeof(unsigned short));
         int channel;
         for (i = 0, channel = 0; channel < numChannels; i++, channel += 4) {
             unsigned char bone = places[i] / FLOATS_PER_BONE;
@@ -4164,7 +4188,7 @@ void FnDeltaQFast::SetAnimMemoryMap(AnimMemoryMap* map) {
     if (channel->mNumBones != 0) {
         int rangesSize = channel->mNumBones * sizeof(DeltaQFastScale);
         int samplesSize = channel->mNumBones * sizeof(COORD4);
-        char* block = (char*)gMemoryPoolManager->NewBlockAux(samplesSize * 2 + rangesSize);
+        char* block = (char*)lbl_80626DD0->NewBlockAux(samplesSize * 2 + rangesSize);
         mScales = (DeltaQFastScale*)block;
         mUnk20 = (COORD4*)(block + rangesSize);
         mRotations = mUnk20;
@@ -4925,7 +4949,7 @@ inline void FnDeltaQ::InitBuffersAsRequired() {
         mConstRotations = map->GetConstPhysical();
         mBinSize = map->GetBinSize();
         if (map->mNumBones != 0) {
-            mSampleBuffer = (COORD4*)gMemoryPoolManager->NewBlockAux(map->mNumBones * sizeof(COORD4));
+            mSampleBuffer = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
             mRotations = mSampleBuffer;
             mRanges = ranges;
         }
@@ -5661,11 +5685,11 @@ inline void FnDeltaSingleQ::InitBuffersAsRequired() {
         DeltaSingleQ* map = (DeltaSingleQ*)mMap;
         map->GetBins(mBins);
         mBinSize = map->GetBinSize();
-        mSampleBuffer = (COORD4*)gMemoryPoolManager->NewBlockAux(map->mNumBones * sizeof(COORD4));
+        mSampleBuffer = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
         mRotations = mSampleBuffer;
         mRanges = map->mRanges;
-        mBefore = (COORD4*)gMemoryPoolManager->NewBlockAux(map->mNumBones * sizeof(COORD4));
-        mAfter = (COORD4*)gMemoryPoolManager->NewBlockAux(map->mNumBones * sizeof(COORD4));
+        mBefore = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
+        mAfter = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
         for (int i = 0; i < map->mNumBones; i++) {
             float angles[3];
             DeltaSingleQScale scale;

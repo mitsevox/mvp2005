@@ -333,8 +333,11 @@ class cPlayoffSeries {
 public:
     cPlayoffSeries();
 
+    int GetLeague() const { return mLeague; }
+
 private:
-    char mPad00[0x28];
+    int mLeague; // an eLeague
+    char mPad04[0x24]; // Not read yet.
 };
 
 // The objects the season works with, made when a season is played and deleted with it.

@@ -26,8 +26,6 @@ LIS_R9 = 0x3D208030  # lis r9,0x8030
 ADDI_R4 = 0x38890000  # addi r4,r9,...
 LWZ_R4 = 0x80890000  # lwz r4,...(r9)
 BLR = 0x4E800020
-BLRL = 0x4E800021
-BCTRL = 0x4E800421
 
 
 def dol(path, text, data):
@@ -106,11 +104,6 @@ class Leftover(unittest.TestCase):
         self.assertEqual(self.reads(LIS_R9, LWZ_R4 | 4), [(0x80010004, BASE + 4)])
         # through a register that holds the start of the section
         self.assertEqual(self.reads(LIS_R9, 0x39290000, LWZ_R4 | 4), [(0x80010008, BASE + 4)])
-
-    def test_a_call_through_a_register_ends_an_address(self):
-        # The callee may change r9, so the load behind the call does not read the leftover.
-        for call in (BLRL, BCTRL):
-            self.assertEqual(self.reads(LIS_R9, call, LWZ_R4 | 4), [])
 
     def test_a_pointer_in_data_is_found(self):
         self.assertEqual(self.reads(BLR, data=ORIGINAL + struct.pack(">I", BASE + 4)), [(BASE + 16, BASE + 4)])

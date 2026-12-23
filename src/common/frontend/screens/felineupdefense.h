@@ -6,12 +6,13 @@
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
+class cFEBatPitchInfo;
 class cFEGridGroup;
 class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
-// CONFLINEUP2 with the DEFENSE stamp: who plays which position. In progress.
+// CONFLINEUP2 with the DEFENSE stamp: who plays which position.
 class cFELineupDefense : public cFEMenuScreen {
 public:
     cFELineupDefense(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -38,9 +39,9 @@ public:
     virtual bool OnNext2(int pad);
     virtual bool OnNext2Released(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk230(int value, int value2);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual void Unk230(int league, int team);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
     void SetLineup(int lineup);
     void PickFromList1(int row);
@@ -57,13 +58,16 @@ public:
     void SwapWithBench(int fielder, int player);
     // Swaps the positions of two fielders.
     void SwapFielders(int from, int to);
-    void Unk80453D84(int team);
-    int IsPlayerInfoShown();
-    void Unk8045373C();
+    void ShowTeam(unsigned int team);
+    bool IsPlayerInfoShown();
+    void UpdateNavBar();
+    // Whether a team's lineups are complete. If not, the user is asked what to do about it.
+    bool CheckLineups(unsigned int team);
+    static void OnLineupsAnswer(int choice, cFEMenuScreen* owner);
     bool IsActivePlayerShown();
 
 private:
-    int mUnk134;
+    unsigned int mTeam;
     int mLineup;
     cFEGridGroup* mCell1;
     cFEGridGroup* mCell2;
@@ -75,15 +79,15 @@ private:
     cFETextList* mLeagueList;
     cFENavBar* mNavBar;
     cFEPlayerInfoBar* mPlayerInfoBar;
-    cFEScreen* mBatPitchInfo;
+    cFEBatPitchInfo* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;
-    char mPad174[0x64]; // Not read yet.
-    int mBenchPlayers[25];
-    int mUnk23C;
-    int mUnk240;
-    char mPad244[0x4]; // Not read yet.
+    unsigned int mFielders[25]; // 0x174 the players of each list, row by row
+    unsigned int mBenchPlayers[25]; // 0x1D8
+    bool mCanChangeLineup; // 0x23C
+    bool mIsFranchise;
+    unsigned int mTeamToFix; // 0x244 its lineups are incomplete
 };
 
 #endif

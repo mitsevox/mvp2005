@@ -3,6 +3,7 @@
 #ifndef FELINEUPPINCHHITTER_H
 #define FELINEUPPINCHHITTER_H
 
+#include "common/database/ingamedata/ingamestate.h"
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
@@ -11,7 +12,7 @@ class cFEGridGroup;
 class cFENavBar;
 
 // CONFLINEUP2 with the PINCH_HITTER or DEFENSIVE_SUB stamp: puts a player from the bench into the
-// game. In progress.
+// game.
 class cFELineupPinchHitter : public cFEMenuScreen {
 public:
     cFELineupPinchHitter(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -36,8 +37,8 @@ public:
     virtual bool OnPrevious2Released(int pad);
     virtual bool OnNext2(int pad);
     virtual bool OnNext2Released(int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
     void PickFromList1(int row);
     void PickFromList2(int row);
@@ -48,12 +49,15 @@ public:
     void SetActiveGrid(cFEGridGroup* grid);
     // Puts the given player of the second list into the game for the given one of the first.
     void SwapPlayers(int row1, int row2);
-    int IsPlayerInfoShown();
-    void Unk8047E244();
+    bool IsPlayerInfoShown();
+    void UpdateNavBar();
     bool IsActivePlayerShown();
+    void ShowTeam(int team);
+    void UpdateLists();
+    TeamSide GetSide();
 
 private:
-    int mUnk134;
+    int mTeam;
     cFEGridGroup* mCell1;
     cFEGridGroup* mCell2;
     cFENavBar* mNavBar;
@@ -62,12 +66,12 @@ private:
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;
-    int mUnk158[25];
-    int mUnk1BC[25];
-    int mUnk220;
-    int mUnk224;
-    int mUnk228;
-    int mUnk22C;
+    int mPlayers1[25];
+    int mPlayers2[25];
+    bool mIsBenchEmpty;
+    int mPlayerToReplace;
+    bool mIsDefensiveSub;
+    bool mMustReplace;
 };
 
 #endif

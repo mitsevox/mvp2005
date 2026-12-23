@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// How often the franchise sends each kind of message. In progress.
+// How often the franchise sends each kind of message.
 class cFEFEmailFrequency : public cFEMenuScreen {
 public:
     cFEFEmailFrequency(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -30,12 +30,21 @@ public:
 
     // Fills the list with how often each kind of message is sent.
     void UpdateList();
-    static void Unk804B0504(int choice, cFEMenuScreen* owner);
+    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
 
 private:
+    // The places in the list of a row.
+    enum { CHOICE_ON, CHOICE_OFF };
+
+    static int GetChoice(unsigned int isBlocked) {
+        if (isBlocked)
+            return CHOICE_OFF;
+        return CHOICE_ON;
+    }
+
     cFEGridGroup* mCell;
-    int mUnk138;
-    char mPad13C[0x40]; // Not read yet.
+    int mIsChanged;
+    int mKinds[16]; // the kind of message that each row is for
 };
 
 #endif

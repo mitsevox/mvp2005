@@ -3,17 +3,21 @@
 #ifndef FEFEMAILREQUEST_H
 #define FEFEMAILREQUEST_H
 
+#include "common/database/playerlists.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
+class cFEPlayerInfoBar;
 
-// A row of the list. In progress.
+// A row of the list: a question that a kind of email answers.
 struct cRequestRow {
+    int mSlot;
     int mKind;
-    int mValue;
 };
 
-// The requests in the franchise's inbox, with the player that each one is about. In progress.
+// What the user can ask the club's own people for: reports on the next opponents and on one of the
+// user's own players. The answer comes as an email.
 class cFEFEmailRequest : public cFEMenuScreen {
 public:
     cFEFEmailRequest(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -30,17 +34,31 @@ public:
 
     // Shows the player that the selected request is about.
     void ShowSelectedRequest();
-    void Unk804AFCCC();
-    void SetRow(int row, int value, int kind);
+    void ShowSelectedPlayer();
+    void SetRow(int row, int kind, int slot);
+    void ListRequests();
+    void ShowDay(int day, int row);
+    void ShowPlayerList(bool isShown);
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    // What the buttons of the navigation bar do.
+    enum eCommand {
+        COMMAND_BACK,
+        COMMAND_ASK,
+        COMMAND_PICK_PLAYER,
+        COMMAND_CLOSE_PLAYERS,
+        COMMAND_READ
+    };
+    enum { MAX_REQUESTS = 10 };
+
+    cFENavBar* mNavBar;
     cFEGridGroup* mCell;
-    cFEGridGroup* mCellGrid;
-    cFEGroup* mPlayer;
-    char mPad144[0x8]; // Not read yet.
-    cRequestRow mRows[10];
-    char mPad19C[0xB8]; // Not read yet.
+    cFEGridGroup* mCellGrid; // the players of a team, over the requests
+    cFEGroup* mPlayer;       // and the panel they are on
+    unsigned int mAskedPlayer;
+    cFEPlayerInfoBar* mPlayerInfoBar;
+    cRequestRow mRows[MAX_REQUESTS];
+    cPlayerList<40> mPlayers;
 };
 
 #endif

@@ -89,6 +89,7 @@
 #include "common/frontend/screens/fefplayercontract.h"
 #include "common/frontend/screens/fefplayorsim.h"
 #include "common/frontend/screens/fefplayorsimmulti.h"
+#include "common/frontend/screens/fefplayerprogress.h"
 #include "common/frontend/screens/fefpromotedemote.h"
 #include "common/frontend/screens/fefranchiseoptions.h"
 #include "common/frontend/screens/fefresults.h"

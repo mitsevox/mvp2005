@@ -3,6 +3,7 @@
 #ifndef FELINEUPPINCHRUNNER_H
 #define FELINEUPPINCHRUNNER_H
 
+#include "common/database/ingamedata/ingamestate.h"
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
@@ -12,7 +13,7 @@ class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
-// CONFLINEUP2 with the PINCH_RUNNER stamp: puts a runner from the bench into the game. In progress.
+// CONFLINEUP2 with the PINCH_RUNNER stamp: puts a runner from the bench into the game.
 class cFELineupPinchRunner : public cFEMenuScreen {
 public:
     cFELineupPinchRunner(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -37,8 +38,8 @@ public:
     virtual bool OnPrevious2Released(int pad);
     virtual bool OnNext2(int pad);
     virtual bool OnNext2Released(int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
     void PickFromList1(int row);
     void PickFromList2(int row);
@@ -49,12 +50,15 @@ public:
     void SetActiveGrid(cFEGridGroup* grid);
     // Puts the given player of the second list into the game for the given one of the first.
     void SwapPlayers(int row1, int row2);
-    int IsPlayerInfoShown();
-    void Unk80480380();
+    bool IsPlayerInfoShown();
+    void UpdateNavBar();
     bool IsActivePlayerShown();
+    void ShowTeam(int team);
+    void UpdateLists();
+    TeamSide GetSide();
 
 private:
-    int mUnk134;
+    int mTeam;
     cFEGridGroup* mCell1;
     cFEGridGroup* mCell2;
     cFESpinGroup* mTeamSpin;
@@ -67,9 +71,9 @@ private:
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;
-    int mUnk168[25];
-    int mUnk1CC[25];
-    int mUnk230;
+    int mPlayers1[25];
+    int mPlayers2[25];
+    bool mIsBenchEmpty;
 };
 
 #endif

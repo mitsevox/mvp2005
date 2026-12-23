@@ -3,9 +3,11 @@
 #ifndef FEFDRAFTPLAYER_H
 #define FEFDRAFTPLAYER_H
 
+#include "common/database/picklist.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEPlayerInfoBar;
 class cFEPopup;
 class cFEShapeList;
@@ -13,7 +15,7 @@ class cFEText;
 class cFETextList;
 
 // The draft of a franchise: the players nobody has taken yet, the players of a team and what is
-// known about the selected one. In progress.
+// known about the selected one.
 class cFEFDraftPlayer : public cFEMenuScreen {
 public:
     cFEFDraftPlayer(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -47,48 +49,74 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk230(int value, int value2);
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
-    void Unk8045FCAC();
-    void HideTeamRatings();
-    int GetUnsignedPlayer(int row);
+    // What the screen is used for.
+    enum eMode {
+        MODE_ROOKIE_DRAFT,  // the user's turn in the yearly draft
+        MODE_FANTASY_DRAFT, // the draft of the whole league
+        MODE_SEASON,        // signing and releasing players in a franchise
+        MODE_FREE_AGENTS,   // the same in the off-season's days for free agents
+        MODE_NO_FRANCHISE   // changing the roster of any team outside a franchise
+    };
+    // The commands of the navigation bar.
+    enum eCommand {
+        COMMAND_ADVANCE,
+        COMMAND_LEAVE,
+        COMMAND_DRAFT,
+        COMMAND_SIGN,
+        COMMAND_OFFER_CONTRACT,
+        COMMAND_RELEASE,
+        COMMAND_OPTION2,
+        COMMAND_FINISH,
+        COMMAND_SHOW_INFO
+    };
 
-    // Fills the panel with the selected player.
+    void ReleaseSelected();
+    int GetPosition();
+    void ShowUnsignedPlayers();
+    void ShowTeamPlayers();
+    void HideTeamRatings();
     void ShowSelectedPlayer();
-    // Lights the given list and makes it the one in use.
+    void UpdateNavBar();
+    void ShowRequirements();
+    int GetUnsignedPlayer(int row);
+    void DraftPlayer(int player);
+    int IsActivePlayerShown();
+    bool IsPlayerInfoShown();
     void SetActiveGrid(cFEElement* element);
-    // Goes to the screen that the layout calls ADVANCE, with the selected player.
+    bool IsSigning();
+    // Whether the season is at the user's pick in the draft or at the days for free agents.
+    bool IsInOffseason() const { return mMode == MODE_ROOKIE_DRAFT || mMode == MODE_FREE_AGENTS; }
+    void SetLeague(int league);
+    void SelectTeam(unsigned int team);
+    void TogglePlayerInfo();
+
     void GoToPlayer();
+    void GoToContract();
+    void GoToOption2();
     void AskLeave();
     void AskDraft();
     void AskSign();
-    // Goes to the screen that the layout calls ADVANCE, with the contract of the selected player.
-    void GoToContract();
-    void Unk80461BF8();
-    // Goes to the screen that the layout calls OPTION2, with the selected player.
-    void GoToOption2();
-    void Unk80461DB8();
-    void Unk80461E5C();
-    static void OnSimulateAnswer(int choice, cFEMenuScreen* owner);
+    void AskRelease();
+    void AskFinish();
+    static void OnReleaseAnswer(int choice, cFEMenuScreen* owner);
+    static void OnSignAnswer(int choice, cFEMenuScreen* owner);
+    static void OnFinishAnswer(int choice, cFEMenuScreen* owner);
     static void OnDraftAnswer(int choice, cFEMenuScreen* owner);
     static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
-    void Unk8045FBF8();
-    void Unk80460278();
-    void Unk80460E70();
-    void DraftPlayer(int player);
-    void SetLeague(int league);
-    static void Unk8045F760(int choice, cFEMenuScreen* owner);
-    static void Unk8045F974(int choice, cFEMenuScreen* owner);
-    int IsPlayerInfoShown();
+    static void OnInfoChanged();
+    // The message has been read.
+    static void IgnoreAnswer(int choice, cFEMenuScreen* owner) {}
     // The questions of the screen have to be answered.
     static bool MayNotLeave() { return false; }
 
 private:
-    int mUnk134;
-    char mPad138[0x4]; // Not read yet.
-    int mUnk13C;
+    int mMode;        // an eMode
+    int mIsDraftOver;
+    int mIsFinishing; // the computer finishes the draft
     int mTeam;
     cFEGridGroup* mUnsignedGrid;
     cFEGridGroup* mTeamGrid;
@@ -101,13 +129,15 @@ private:
     cFEGroup* mRookiePotential;
     cFEGridGroup* mPitcherPotential;
     cFEGridGroup* mBatterPotential;
-    char mPad170[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
     cFEPlayerInfoBar* mPlayerInfoBar;
     cFEText* mPlayerCount;
     cFEText* mPitcherCount;
     cFEText* mBank;
-    char mPad184[0x32e4]; // Not read yet.
-    int mUnsignedPlayers[3275];
+    cPickList<int>* mPlayers; // 0x184 who can be had: mFreeAgents or the list of the draft
+    cPlayerList<3250> mFreeAgents;      // 0x188
+    unsigned int mUnsignedPlayers[3250]; // 0x3468 the rows of mUnsignedGrid
+    unsigned int mTeamPlayers[25];      // 0x6730 the rows of mTeamGrid
     cFEText* mNameText;
     cFEText* mBatsThrowsText;
     cFEText* mAgeText;
@@ -117,7 +147,8 @@ private:
     cFETextList* mLeagueList;
     cFEShapeList* mTeamLogos;
     cFETextList* mTeamNames;
-    char mPad67B8[0x8]; // Not read yet.
+    bool mAreGridsSized; // the grids have room for all their rows
+    bool mIsFranchise;   // 0x67BC
 };
 
 #endif

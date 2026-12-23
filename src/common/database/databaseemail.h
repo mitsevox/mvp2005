@@ -30,27 +30,29 @@ public:
 class DatabaseEmailSlot {
 public:
     DatabaseEmailSlot(int sender, int subject, int unk28)
-        : mAsked(0), mReplied(0), mEmail(0x10), mSender(sender), mSubject(subject), mUnk28(unk28)
+        : mAsked(0), mReplied(false), mEmail(0x10), mSender(sender), mSubject(subject),
+          mUnk28(unk28)
     {
     }
 
     void Clear()
     {
         mAsked = 0;
-        mReplied = 0;
+        mReplied = false;
         mEmail = DatabasePackedCodesRow(0x10);
     }
     void ClearReply()
     {
         mEmail = DatabasePackedCodesRow(0x10);
-        mReplied = 0;
+        mReplied = false;
     }
     void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     bool IsAsked() const { return mAsked != 0; }
+    DatabasePackedCodesRow GetEmail() const { return mEmail; }
 
     unsigned int mAsked;   // The day the player asked, or 0.
-    unsigned int mReplied; // The reply is ready in mEmail.
+    bool mReplied;         // The reply is ready in mEmail.
     DatabasePackedCodesRow mEmail;
     int mSender;
     int mSubject;
@@ -73,6 +75,22 @@ enum DatabaseEmailAction {
     kEmailActionStore,
     kEmailActionPromoDay,
     kEmailActionAttractions
+};
+
+// What CheckAction finds out about the button on an email.
+enum DatabaseEmailActionCheck {
+    kEmailCheckNoAction,
+    kEmailCheckUsable,
+    kEmailCheckSameDayOnly,       // usable on the day the email came
+    kEmailCheckTradesOnly,        // usable until the trade deadline
+    kEmailCheckRegularSeasonOnly, // usable in the regular season
+    kEmailCheckLevel,             // usable while the player is at the same level
+    kEmailCheckTradeBlock,        // usable while the player is on the trade block
+    kEmailCheckLeftOrganization,
+    kEmailCheckWithoutTeam,
+    kEmailCheckJoinedOrganization,
+    kEmailCheckRecovered,
+    kEmailCheckSuspensionOver
 };
 
 // One of the sixteen kinds of email a season sends. Each kind decides when to send,
@@ -98,7 +116,7 @@ public:
     virtual int GetReplyTextId(int part, const DatabaseCompactRow& email) const { return -1; }
     virtual int GetTextId(int part, const DatabaseCompactRow& email) const = 0;
 
-    void GetDateText(const DatabaseCompactRow& email, unsigned short* text) const;
+    void GetDateText(const DatabaseCompactRow& email, unsigned short* text, int limit) const;
     void GetSubjectText(const DatabaseCompactRow& email, unsigned short* text, int limit) const;
     void GetBodyText(const DatabaseCompactRow& email, unsigned short* text, int limit) const;
     int HasAction(const DatabaseCompactRow& email) const;

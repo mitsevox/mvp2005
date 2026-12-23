@@ -11,9 +11,19 @@ class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
-// Moves players up and down between two teams of the franchise's organization. In progress.
+// Moves players up and down between two teams of the franchise's organization.
 class cFEFPromoteDemote : public cFEMenuScreen {
 public:
+    // The two levels of the organization that are compared, the lower one on the left.
+    enum eLevels {
+        AAA_AND_MAJORS,
+        AA_AND_MAJORS,
+        A_AND_MAJORS,
+        AA_AND_AAA,
+        A_AND_AAA,
+        A_AND_AA
+    };
+
     cFEFPromoteDemote(const char* name, bool visible, bool enabled, int x, int y, int width,
                       int height, int layer);
 
@@ -39,32 +49,35 @@ public:
     virtual bool OnNext2(int pad);
     virtual bool OnNext2Released(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
-    static void Unk80488CD4(int choice, int screen);
-    static void Unk80488CD8(int choice, int screen);
+    static void OnLeftNoticeClosed(int choice, cFEMenuScreen* owner);
+    static void OnRightNoticeClosed(int choice, cFEMenuScreen* owner);
 
     // Fills the panel with the selected player.
     void ShowSelectedPlayer();
     // Lights the given list and makes it the one in use.
     void SetActiveGrid(cFEGridGroup* grid);
-    void Unk80486800();
-    void Unk80486D7C();
+    void ShowTeams();
+    void UpdateLists();
     void PickFromLeft(int row);
     void PickFromRight(int row);
-    void Unk80487D44(int value, int value2);
-    void Unk804881F4();
+    void SwapPlayers(int leftRow, int rightRow);
+    void AskSwap();
     static void OnMoveAnswer(int choice, cFEMenuScreen* owner);
     void AskMoveRight();
     void AskMoveLeft();
-    void Unk80488A14();
-    void Unk80488B74();
-    void Unk80486650();
+    void TellSwapRight();
+    void TellSwapLeft();
+    void UpdateNavBar();
     bool IsActivePlayerShown();
-    int IsPlayerInfoShown();
-    static void Unk8048884C(int choice, cFEMenuScreen* owner);
-    static void Unk80488930(int choice, cFEMenuScreen* owner);
+    bool IsPlayerInfoShown();
+    static void OnMoveRightAnswer(int choice, cFEMenuScreen* owner);
+    static void OnMoveLeftAnswer(int choice, cFEMenuScreen* owner);
+
+    // No popup of this screen can be left without an answer.
+    static bool MayNotLeave() { return false; }
 
 private:
     cFENavBar* mNavBar;
@@ -75,12 +88,12 @@ private:
     cFEGroup* mRightInfo;
     cFESpinGroup* mPromotionSpin;
     cFEGridGroup* mActiveGrid;
-    int mUnk154;
-    int mUnk158;
-    int mUnk15C;
-    int mUnk160;
-    int mUnk164[25];
-    int mUnk1C8[25];
+    int mLeftPick;
+    int mRightPick;
+    unsigned int mLeftShown;
+    unsigned int mRightShown;
+    unsigned int mLeftPlayers[25];
+    unsigned int mRightPlayers[25];
     cFEShapeList* mLeftLogos;
     cFEShapeList* mLeftLogos2;
     cFEShapeList* mRightLogos;
@@ -90,11 +103,11 @@ private:
     cFESpinGroup* mOrganizationSpin;
     cFETextList* mTeamNames;
     cFEShapeList* mTeamLogos;
-    int mUnk250;
-    int mUnk254;
-    int mUnk258;
-    int mUnk25C;
-    int mUnk260;
+    int mLevels; // 0x250 one of eLevels
+    unsigned int mOrganization;
+    unsigned int mLeftTeam;
+    unsigned int mRightTeam;
+    bool mIsFranchise;
 };
 
 #endif

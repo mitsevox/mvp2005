@@ -581,9 +581,9 @@ bool cAssetManager::AcquireAnimationInstances(unsigned int hash, float* duration
             LoadAnimationBankFile(entry->mLoaderRecord->GetName(), 0);
 
         entry->mLoaderRecord->AddReference();
-        *animation = EAGLAnim::gMemoryPoolManager->NewFnAnimAux(entry->mHandles[0]);
+        *animation = lbl_80626DD0->NewFnAnimAux(entry->mHandles[0]);
         *duration = entry->mDuration;
-        *auxiliary = EAGLAnim::gMemoryPoolManager->NewFnAnimAux(entry->mHandles[1]);
+        *auxiliary = lbl_80626DD0->NewFnAnimAux(entry->mHandles[1]);
         return true;
     }
     return false;
@@ -599,9 +599,9 @@ void cAssetManager::ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAni
         record = ((ResourceRegistryEntry*)index)->mLoaderRecord;
 
     if (animation)
-        EAGLAnim::gMemoryPoolManager->DeleteFnAnimAux(animation);
+        lbl_80626DD0->DeleteFnAnimAux(animation);
     if (auxiliary)
-        EAGLAnim::gMemoryPoolManager->DeleteFnAnimAux(auxiliary);
+        lbl_80626DD0->DeleteFnAnimAux(auxiliary);
     if (record)
         record->ReleaseReference();
 }
@@ -844,10 +844,10 @@ bool cAssetManager::LoadAnimationBankFile(const char* name, int permanent)
                     if ((int)entry != -1) {
                         if (!part)
                             ++entry->mReferenceCount;
-                        EAGLAnim::FnAnim* animation = EAGLAnim::gMemoryPoolManager->NewFnAnimAux(map);
+                        EAGLAnim::FnAnim* animation = lbl_80626DD0->NewFnAnimAux(map);
                         float duration = 0.0f;
                         animation->GetLength(duration);
-                        EAGLAnim::gMemoryPoolManager->DeleteFnAnimAux(animation);
+                        lbl_80626DD0->DeleteFnAnimAux(animation);
                         entry->SetDuration(duration);
                         entry->SetHandle(part, map);
                         entry->SetLoaderRecord(record);

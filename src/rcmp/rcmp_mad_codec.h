@@ -9,10 +9,6 @@ class MAD_FRAME : public RCMP::FRAME, public RCMP::FRAME_LINK {
 public:
     MAD_FRAME(unsigned int width, unsigned int height);
     ~MAD_FRAME();
-    // Frames live in the memory of whoever plays the movie.
-    void* operator new(size_t size) {
-        return RCMP::rcmp_sys.mAlloc("", size, 0, 0, RCMP::rcmp_sys.mAllocContext);
-    }
     void operator delete(void* pointer) { RCMP::rcmp_sys.mFree(pointer); }
 
     int mRefCount;
@@ -33,23 +29,19 @@ public:
     virtual void ReleaseFrame(RCMP::FRAME* frame);
 
 private:
-    // Makes one more frame for the decoder to work with.
-    void AddFrame(int width, int height) {
-        mFreeFrames.Prepend(new MAD_FRAME(width, height));
-    }
-
     void GetNextChunk(RCMP::CHUNK** chunk);
     void ReleaseChunk(RCMP::CHUNK* chunk);
-    MAD_FRAME* DecodeChunk(RCMP::CHUNK* chunk);
+    RCMP::FRAME* DecodeChunk(RCMP::CHUNK* chunk);
     MAD_FRAME* CreateIorP();
     MAD_FRAME* CreateB();
 
     float mFrameRate;
-    int mFrameTime; // How long a picture stays, in milliseconds with 16 bits of fraction.
-    bool mNeedsHeader; // Until the first chunk has been read.
-    int mWidth;
-    int mHeight;
-    MAD_FRAME* mFrame; // The picture that the next one is worked out from.
+    // The header timing word at +8 is in progress.
+    char mPad08[4];
+    int mNeedsHeader;
+    // Movie dimensions between the header flag and held frame are in progress.
+    char mPad10[8];
+    RCMP::FRAME* mFrame;
     unsigned int mFrameNumber;
     RCMP::FRAME_LIST mUsedFrames;
     RCMP::FRAME_LIST mFreeFrames;

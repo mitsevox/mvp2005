@@ -109,15 +109,15 @@ CODEC_IDATA::CODEC_IDATA()
 {
     mStreamer = 0;
     mGetChunk = 0;
-    mExtraFrames = 2;
+    mMode = 2;
     mReleaseChunk = 0;
 }
 
 // Bind the stream callbacks for one track.
 CODEC_IDATA::CODEC_IDATA(STREAMER* streamer, GetChunkCallback getChunk, ReleaseChunkCallback releaseChunk,
-                         unsigned int extraFrames)
+                         unsigned int mode)
 {
-    mExtraFrames = extraFrames;
+    mMode = mode;
     mStreamer = streamer;
     mGetChunk = getChunk;
     mReleaseChunk = releaseChunk;

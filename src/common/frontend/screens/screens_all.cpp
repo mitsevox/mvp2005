@@ -37,6 +37,7 @@
 #include "common/frontend/screens/fefplayercontract.cpp"
 #include "common/frontend/screens/fefplayorsim.cpp"
 #include "common/frontend/screens/fefplayorsimmulti.cpp"
+#include "common/frontend/screens/fefplayerprogress.cpp"
 #include "common/frontend/screens/felineuppinchhitter.cpp"
 #include "common/frontend/screens/felineuppinchrunner.cpp"
 #include "common/frontend/screens/felineuppitching.cpp"
@@ -162,30 +163,6 @@
 #include "realcore/realmath/random.h"
 
 #include <string.h>
-
-// Stores one byte in the first range, using a slot selected by the caller.
-void NativeByteRow::SetFirstByte(int index, unsigned char value)
-{
-    mFirst[index] = value;
-}
-
-// Reads an unsigned byte from the first range.
-unsigned char NativeByteRow::GetFirstByte(int index) const
-{
-    return mFirst[index];
-}
-
-// Stores one byte in the second range, using a slot selected by the caller.
-void NativeByteRow::SetSecondByte(int index, unsigned char value)
-{
-    mSecond[index] = value;
-}
-
-// Reads an unsigned byte from the second range.
-unsigned char NativeByteRow::GetSecondByte(int index) const
-{
-    return mSecond[index];
-}
 
 // Releases the 16-bit storage and leaves the corresponding slot empty.
 void NativeWideBufferOwner::ReleaseBuffer()

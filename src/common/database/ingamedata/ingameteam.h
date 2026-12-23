@@ -775,14 +775,16 @@ public:
     void SetMoodBoost(int boost);
     void AddMoodBoost(int amount);
 
+    // One step of Setup, which the lineup screens also use after a change of the pitchers' roles.
+    void LoadPitchingStaff();
+
 private:
     void AddToLineup(int playerID);
     int HasAvailablePitcher(const cPickListBase<unsigned char>& pitchers);
 
-    // The steps of Setup.
+    // The other steps of Setup.
     void LoadRoster();
     void LoadPlayers(int ratingsOnly);
-    void LoadPitchingStaff();
     void RestPlayers(int mode, int seasonPart);
     void RestTiredPlayers(int seasonPart);
     void GetRestChances(int* chances, int seasonPart);

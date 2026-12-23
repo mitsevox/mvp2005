@@ -15,14 +15,12 @@ namespace RCMP {
 // In progress. The movie host draws a new frame or redraws the current one through this interface.
 class VD {
 public:
-    // A display borrows its decoder from the player.
-    virtual ~VD() {}
+    virtual ~VD();
     virtual void SetPosition(float x, float y, float z) = 0;
     virtual void SetScale(float x, float y) = 0;
     virtual void Draw(FRAME* frame) = 0;
     virtual void Redraw() = 0;
-    // A display that has nothing to get ready for the next frame leaves this empty.
-    virtual void BeforeDecode() {}
+    virtual void BeforeDecode();
 
 protected:
     VD(DECODER* decoder) : mDecoder(decoder) {}

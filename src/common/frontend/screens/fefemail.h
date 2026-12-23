@@ -6,8 +6,9 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 
-// The franchise's inbox: the messages, and their titles in a list next to them. In progress.
+// The franchise's inbox: the messages, and their titles in a list next to them.
 class cFEFEmail : public cFEMenuScreen {
 public:
     cFEFEmail(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -29,24 +30,32 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    void AskWhatToDelete();
+    static void OnWhatToDeleteAnswer(int choice, cFEMenuScreen* owner);
     static void AskDelete(cFEMenuScreen* owner, int all);
     static void OnDeleteAnswer(int choice, cFEMenuScreen* owner);
     static void OnDeleteAllAnswer(int choice, cFEMenuScreen* owner);
-    void Unk804AC114();
-    void Unk804AC1C0();
+    void DeleteSelected();
+    void DeleteAll();
     void AskOptions();
-    static void Unk804AC348(int choice, cFEMenuScreen* owner);
-    void Unk804AC564();
+    static void OnOptionsAnswer(int choice, cFEMenuScreen* owner);
+    void ShowFolder();
     void ShowFolderTitles();
-    int Unk804ACAFC(int row);
-    int Unk804ACD0C(int row);
+    int GetFolderTitleId(int row);
+    void PassEmail(int row);
 
 private:
+    // What the buttons of the navigation bar do.
+    enum eCommand { COMMAND_BACK, COMMAND_DELETE = 2, COMMAND_OPTIONS };
+    enum { MAX_EMAILS = 32 };
+
     cFEGridGroup* mCell;
     cFEGridGroup* mTitles;
-    char mPad13C[0x4]; // Not read yet.
-    int mFolder;
-    char mPad144[0x88]; // Not read yet.
+    cFENavBar* mNavBar;
+    int mFolder;           // an eFEEmailFolder
+    int mRows[MAX_EMAILS]; // the rows in the inbox of the messages in the list
+    int mLatestDay;        // the day of the newest message
+    int mPlace;            // the message to select, or -1
 };
 
 #endif

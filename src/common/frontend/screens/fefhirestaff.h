@@ -42,9 +42,19 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk230(int value, int value2) {}
     virtual void Unk238();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+
+    // The commands of the navigation bar.
+    enum eCommand {
+        COMMAND_SIGN,
+        COMMAND_BACK,
+        COMMAND_HIRE,
+        COMMAND_RELEASE,
+        COMMAND_FINISH
+    };
 
     void ReleaseStaff();
+    void UpdateNavBar();
     int GetPosition();
     void SetActiveGrid(cFEGridGroup* grid);
     void UpdateCard();
@@ -67,26 +77,29 @@ public:
     void AskToFinish();
     // Shows the ratings that go with the given position.
     void ShowRatings(int position);
+    static void OnReleaseAnswer(int choice, cFEMenuScreen* owner);
     static void OnHireAnswer(int choice, cFEMenuScreen* owner);
     static void OnAutoFinishAnswer(int choice, cFEMenuScreen* owner);
     static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
-    int Unk804C60A4();
-    void Unk804C60F4(int value);
+    int GetSelectedStaff();
+    void HireStaff(int value);
     void ShowOrganization(int organization);
     void ShowTeam(int team);
     void FillPositions();
-    void Unk804C6D00(cFEGridGroup* grid, int row, int staff, int role);
-    void Unk804C6F08();
+    void ShowPerson(cFEGridGroup* grid, int row, int staff, int kind);
+    void StartNextTurn();
+    // The computer can still take over the user's picks in the staff draft.
+    bool MayFinish() const { return mIsDraft && !mIsOver && !mIsFinishing; }
     // The questions of the screen have to be answered.
     static bool MayNotLeave() { return false; }
 
 private:
-    int mUnk134;
-    int mUnk138;
-    int mUnk13C;
-    char mPad140[0x4]; // Not read yet.
-    int mTeamKey;
-    char mPad148[0x4]; // Not read yet.
+    int mIsFinishing;  // the computer makes the user's picks too
+    bool mIsDraft;     // the organizations hire their staff in turn, before the first season
+    int mIsOver;       // all the rounds of the draft are done
+    unsigned int mTurn; // 0x140 the place of the organization in the draft's list of turns
+    unsigned int mOrganization;
+    int mRound;        // 0x148
     cFEGridGroup* mUnsignedGrid;
     cFEGridGroup* mTeamGrid;
     cFEGridGroup* mActiveGrid;
@@ -104,7 +117,7 @@ private:
     cFEGroup* mTrainerInfo;
     cFEShapeList* mTeamLogo;
     int mTeamStaff;
-    cPickListOf<int, 446> mUnk190; // 0x190 a list of its own
+    cPickListOf<int, 446> mFreeStaff; // 0x190 the rows of mUnsignedGrid
 };
 
 #endif

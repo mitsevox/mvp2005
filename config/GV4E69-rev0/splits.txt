@@ -375,6 +375,10 @@ rendermethods/MVPTextureAnimationAdd.cpp:
 	.bss        start:0x80693E78 end:0x80693E8C
 	.sbss       start:0x806EFBFC end:0x806EFC10 align:4 common
 
+spch/Unk806243E0.cpp:
+	.data       start:0x806243E0 end:0x80624494
+	.bss        start:0x8069B7B8 end:0x8069BF40
+
 gamelib/corelib/Unk80377048.cpp:
 	.text       start:0x80377048 end:0x8037B3AC
 
@@ -384,69 +388,47 @@ gamelib/animlib/Unk8037B3AC.cpp:
 
 rcmp/hwvideodisplaylist.cpp:
 	.text       start:0x8038BC58 end:0x8038C788
-	.rodata     start:0x80605E28 end:0x80605F08
 
 rcmp/bigyuvswizzler.cpp:
 	.text       start:0x8038C788 end:0x8038D02C
-	.rodata     start:0x80605F08 end:0x80605F58
 
 rcmp/bigswizzler.cpp:
 	.text       start:0x8038D02C end:0x8038D4E4
-	.rodata     start:0x80605F58 end:0x80605F88
 
 rcmp/avplayer.cpp:
 	.text       start:0x8038D4E4 end:0x8038E534
-	.rodata     start:0x80605F88 end:0x80605FE0
 
 rcmp/audioplayer.cpp:
 	.text       start:0x8038E534 end:0x8038E748
-	.rodata     start:0x806060C0 end:0x806060D8
+	.rodata     start:0x806060C4 end:0x806060D8
 
 rcmp/Unk8038E748.cpp:
 	.text       start:0x8038E748 end:0x8038E7B8
-	.rodata     start:0x806060E4 end:0x806060E8
 
 rcmp/rcmpbase.cpp:
 	.text       start:0x8038E7B8 end:0x8038EC58
-	.rodata     start:0x806060E8 end:0x80606120
-	.bss        start:0x80699B94 end:0x80699BA4
 
 rcmp/rcmp_vp6_codec.cpp:
 	.text       start:0x8038EC58 end:0x8038F73C
-	.rodata     start:0x80606120 end:0x806062A0
-	.bss        start:0x80699BA4 end:0x80699BB8
-	.sbss       start:0x806EF380 end:0x806EF388
 
 rcmp/rcmp_vp6_codec_chunk_types.cpp:
 	.text       start:0x8038F73C end:0x8038F784
-	.rodata     start:0x806062A0 end:0x806062A4
 
 rcmp/rcmp_mad_codec.cpp:
 	.text       start:0x8038F784 end:0x80390214
-	.rodata     start:0x806062A8 end:0x80606418
 
 rcmp/rcmp_mad_codec_chunk_types.cpp:
 	.text       start:0x80390214 end:0x80390248
-	.rodata     start:0x80606418 end:0x80606428
+	.rodata     start:0x8060641C end:0x80606428
 
 rcmp/maddec.cpp:
 	.text       start:0x80390248 end:0x80390CFC
-	.rodata     start:0x80606428 end:0x80607318
-	.data       start:0x806242E0 end:0x806243E0
-	.bss        start:0x80699BB8 end:0x8069B5B8
-	.sbss       start:0x806EF388 end:0x806EF39C
 
 rcmp/maddeca.cpp:
 	.text       start:0x80390CFC end:0x80390EC0
-	.rodata     start:0x80607318 end:0x80607418
 
 rcmp/madidct.cpp:
 	.text       start:0x80390EC0 end:0x803912F8
-	.bss        start:0x8069B5B8 end:0x8069B7B8
-
-spch/Unk806243E0.cpp:
-	.data       start:0x806243E0 end:0x80624494
-	.bss        start:0x8069B7B8 end:0x8069BF40
 
 spch/Unk803912F8.cpp:
 	.text       start:0x803912F8 end:0x80391C68
@@ -931,12 +913,8 @@ csis/csis.cpp:
 	.data       start:0x80626DC0 end:0x80626DC8
 	.bss        start:0x806AA89C end:0x806AA8BC align:4
 
-eagl/Unk803BA9DC.cpp:
+csis/Unk803BA9DC.cpp:
 	.text       start:0x803BA9DC end:0x803BD944
-	.ctordtor   start:0x805A2CC8 end:0x805A2CCC align:4
-	.rodata     start:0x80609D2C end:0x80609E00
-	.data       start:0x80626DC8 end:0x80626DD4
-	.bss        start:0x806AA8BC end:0x806AA8E0 align:4
 
 eagl/Unk803BD944.cpp:
 	.text       start:0x803BD944 end:0x803D5130

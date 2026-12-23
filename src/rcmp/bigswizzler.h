@@ -26,11 +26,11 @@ struct tBigSwizzler {
     unsigned int tileHeight;
     unsigned int width;
     unsigned int height;
-    unsigned char (*tileData)[2];
+    unsigned char* tileData;
     GXTexObj tileTexture;
     unsigned int offsetWidth;
     unsigned int offsetHeight;
-    unsigned char (*offsetData)[2];
+    unsigned char* offsetData;
     GXTexObj offsetTexture;
 };
 

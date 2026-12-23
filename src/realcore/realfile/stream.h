@@ -79,7 +79,6 @@ struct STREAMHEADERtag {
 };
 
 extern "C" {
-int STREAM_create(int requests, int filters, int taps, void* memory, int size);
 void STREAM_setfilter(int handle, int index, int mask, int tag, int tap);
 void STREAM_setpriority(int handle, int priority, int greedyPriority);
 void STREAM_setgreedylevel(int handle, int level);
