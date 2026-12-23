@@ -1749,6 +1749,8 @@ public:
     void ClearPos948() { mPos948.y = -1000.0f; }
     // How fast the player is moving over the ground now, in inches a second.
     float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
+    // The speed up to which a fielder stands and walks, in inches a second.
+    float GetWalkSpeed() const { return mFloat720; }
     void SetPlayRate(float rate) { mRecord734.SetInUse(kValue09, rate); }
     // Turns the player by an angle a frame, for a number of frames.
     void TurnBy(float angle, int frames) {
