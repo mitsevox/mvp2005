@@ -1161,7 +1161,7 @@ public:
     virtual int Unk80256BA0() = 0;
     virtual int Unk80256BB0() = 0;
     virtual int IsUnk71CPositive() = 0;
-    virtual int Unk80256BFC() = 0;
+    virtual bool Unk80256BFC() = 0;
     virtual int Unk80256C30() = 0;
     virtual const COORD3& GetModelScale() const = 0;
     virtual float GetModelScaleFactor() const = 0;
@@ -1528,13 +1528,13 @@ public:
         return angles;
     }
     // Whether the player is batting or throwing left-handed.
-    virtual int SceneSlot4() { return mLeftHanded; }
-    // Which hand the player throws with: 1 for the left.
-    virtual int Unk80256A90() { return Unk80256AC4(); }
+    virtual bool SceneSlot4() { return mLeftHanded; }
+    // Whether the player throws left-handed.
+    virtual bool Unk80256A90() { return Unk80256AC4(); }
     // Reports the current player state through the scene virtual.
-    virtual int Unk80256AC4() { return SceneSlot4(); }
+    virtual bool Unk80256AC4() { return SceneSlot4(); }
     // Reports the current player state through the scene virtual.
-    virtual int Unk80256AF8() { return SceneSlot4(); }
+    virtual bool Unk80256AF8() { return SceneSlot4(); }
     virtual void ResetPlayer();
     // Gets the indexed value, initially set to the large sentinel in the constructor.
     virtual float GetUnk6D4(int slot) { return mFloat6D4[slot]; }
@@ -1580,7 +1580,7 @@ public:
     // Tests the signed halfword of player state that the chooser reads.
     virtual int IsUnk71CPositive() { return (short)mBits71C > 0; }
     // Gives the animation chooser the state returned by the scene virtual.
-    virtual int Unk80256BFC() { return SceneSlot4(); }
+    virtual bool Unk80256BFC() { return SceneSlot4(); }
     // Gives the animation chooser the hand the player is shown using in the second track.
     virtual int Unk80256C30() { return SceneSlot5(1); }
     // The scale of the player's placed model.
@@ -1819,7 +1819,7 @@ public:
     // pitcher throws with.
     void RefreshHands();
     // Whether the player is left-handed in the current slot, for those batting and throwing hands.
-    int IsLeftHanded(int batHand, int throwHand);
+    bool IsLeftHanded(int batHand, int throwHand);
     void RefreshHandedness();
     // isPitchCamera and isFromMound are what the layer's camera says of the view it gives.
     int IsVisible(int track, const cPresentationView* view, int isPitchCamera, int isFromMound);
@@ -2075,7 +2075,7 @@ public:
     int mBatHand;               // 0x9FC the hand the player bats with: 0 right, 1 left
     int mThrowHand;             // 0xA00 the hand the player throws with
     int mPitcherHand;           // 0xA04 the hand the other team's pitcher throws with
-    int mLeftHanded;            // 0xA08 left-handed in the current slot
+    bool mLeftHanded;           // 0xA08 left-handed in the current slot
     cBattingRatings mBattingRatings; // 0xA0C
     float mModelScaleFactor;    // 0xAB4 factor used for all three model axes
     cWarpObject* mNodeAB8;      // 0xAB8 the pose the player's model shows

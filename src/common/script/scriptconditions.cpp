@@ -144,7 +144,7 @@ void cGeneralScriptConditional::Begin(cScriptCommandContext* context, int track,
     if (mOnHandedness) {
         cPlayer* actor = context->FindActor(mHandActor);
         if (actor)
-            passed = mHand == !actor->SceneSlot4();
+            passed = mHand == (actor->SceneSlot4() == false);
     } else if (mOnOdds) {
         if (context->mScene->RandomFloat(1.0f,
                 "/mvp2004/source/common/script/generalscriptconditional.cpp", 175) < mOddsValue)

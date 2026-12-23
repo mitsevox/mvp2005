@@ -406,6 +406,7 @@ symbol	Unk030__12cFEGridGroup	0x8014628C
 symbol	Unk0A8__7cFERectf	0x80146404
 symbol	Unk210__14cFEPanelScreeni	0x80146ECC
 symbol	Unk2C8__15cFEStaffInfoBari	0x80147078
+symbol	Unk258__14cFEMiniPlaySelP10cFEElementiii	0x80147B2C
 symbol	Slot8__13cBeastGlobals	0x8014827C
 symbol	Unk801498B8__FP8cBackend	0x801498B8
 symbol	Unk801498BC__Fv	0x801498BC
