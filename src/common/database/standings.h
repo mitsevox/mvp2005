@@ -101,6 +101,16 @@ public:
         }
     }
 
+    // The place of a club, or -1.
+    int FindTeam(int team) const
+    {
+        for (unsigned int i = 0; i < mCount; ++i) {
+            if (mValues[i].mTeam == team)
+                return i;
+        }
+        return -1;
+    }
+
 private:
     cPickListBase<int> mSkipped; // 0x14
     int mSkippedStorage[2];      // 0x28
@@ -132,6 +142,11 @@ public:
     virtual void UpdateDivision(cPickList<int>* teams, int division);
     virtual void UpdateWildCardRace(int league);
 
+    // What a club's next game can decide in its division, or what is decided (eDivisionRace).
+    int GetStatus(int division, unsigned int team);
+    // How many games it is behind the first of its division.
+    float GetGamesBehind(int division, unsigned int team);
+
     int mLevel;                                         // 0x000
     cDatabaseTableManager* mManager;                    // 0x004
     cSeasonCalendar* mCalendar;                         // 0x008
@@ -144,12 +159,6 @@ inline cStandingList<T, N>::cStandingList()
     : cPickListBase<T>(mStorage, N), mSkipped(mSkippedStorage, 2)
 {
 }
-
-// How many games a club is behind the first of its division.
-extern "C" float fn_80574A04(cStandings* standings, int division, unsigned int team);
-
-// What a club's next game can decide in its division (eDivisionRace).
-extern "C" int fn_8057493C(cStandings* standings, int division, unsigned int team);
 
 // The majors. A division's number runs on from level to level; theirs are the first six.
 class cMajorLeagueStandings : public cStandings {
@@ -196,6 +205,11 @@ public:
     virtual void Unk68();
     virtual void UpdateWildCard(cPickList<int>* teams, int division);
     virtual void Unk78();
+
+    // The same as GetStatus for the second half of the season.
+    int GetSecondHalfStatus(int division, unsigned int team);
+    // Works out the standings of one half of the season, 0 or 1.
+    void UpdateHalf(cPickList<int>* teams, int division, int half, cDivisionStandings* standings);
 
     cDivisionStandings mSecondHalf[NUM_DIVISIONS];        // 0x0DC0 the first half's are in mDivisions
     cDivisionStandings mDivisionWildCards[NUM_DIVISIONS]; // 0x1990

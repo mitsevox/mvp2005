@@ -37,10 +37,10 @@ public:
     int* GetUnk44(int* count);
     void SetAttendance(float attendance) { mAttendance = attendance; }
     void SetVisitorStrength(float strength) { mVisitorStrength = strength; }
-    void SetUnk90(float value) { mUnk90 = value; }
-    void SetUnk94(float value) { mUnk94 = value; }
-    void SetUnk98(float value) { mUnk98 = value; }
-    void SetUnk9C(float value) { mUnk9C = value; }
+    void SetHomeRunFactor(float value) { mHomeRunFactor = value; }
+    void SetHitFactor(float value) { mHitFactor = value; }
+    void SetTripleFactor(float value) { mTripleFactor = value; }
+    void SetDoubleFactor(float value) { mDoubleFactor = value; }
 
     cPitchLog* mPitchLog;              // 0x00C the pitches that have been thrown
     float mAttendance;                 // 0x010 the part of the park that is full
@@ -65,10 +65,10 @@ public:
     int mLevel;                        // 0x084 0 the major leagues, then the minors
     int mSeasonGame;                   // 0x088 the game's place in the season's schedule
     int mUnk8C;                        // 0x08C unknown use: 0 when built
-    float mUnk90;                      // 0x090 unknown use, with the next three: 0.0 when built
-    float mUnk94;                      // 0x094
-    float mUnk98;                      // 0x098
-    float mUnk9C;                      // 0x09C
+    float mHomeRunFactor;              // 0x090 what the park adds to a simulated game's home runs, 0 in a normal park
+    float mHitFactor;                  // 0x094 the same for all hits
+    float mTripleFactor;               // 0x098
+    float mDoubleFactor;               // 0x09C
     cHighScores mHighScores;           // 0x0A0
     unsigned short mScoreName[9];      // 0x5EC whose name goes on the list of high scores
     bool mShortGame;                   // 0x600 1 when the game has fewer than nine innings, or its score no longer counts
@@ -140,10 +140,10 @@ public:
 
     void SetAttendance(float attendance) { mConditions->SetAttendance(attendance); }
     void SetVisitorStrength(float strength) { mConditions->SetVisitorStrength(strength); }
-    void SetUnk90(float value) { mConditions->SetUnk90(value); }
-    void SetUnk94(float value) { mConditions->SetUnk94(value); }
-    void SetUnk98(float value) { mConditions->SetUnk98(value); }
-    void SetUnk9C(float value) { mConditions->SetUnk9C(value); }
+    void SetHomeRunFactor(float value) { mConditions->SetHomeRunFactor(value); }
+    void SetHitFactor(float value) { mConditions->SetHitFactor(value); }
+    void SetTripleFactor(float value) { mConditions->SetTripleFactor(value); }
+    void SetDoubleFactor(float value) { mConditions->SetDoubleFactor(value); }
 
     // A random number below range. The file and the line say who asks.
     int GetRandomNumber(int range, const char* file, int line);

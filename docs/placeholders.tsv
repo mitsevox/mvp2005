@@ -78,10 +78,6 @@ declared	cAnimationProvider::Unk802CB768	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB778	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB790	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB7A8	src/gamelib/animlib/animationprovider.h
-declared	cBackend::SetUnk90	src/common/database/ingamedata/backend.h
-declared	cBackend::SetUnk94	src/common/database/ingamedata/backend.h
-declared	cBackend::SetUnk98	src/common/database/ingamedata/backend.h
-declared	cBackend::SetUnk9C	src/common/database/ingamedata/backend.h
 declared	cCatchGoal::GetUnk7C	src/common/animation/catchgoal.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
@@ -128,10 +124,6 @@ declared	cFielderCommand::GetUnk4C	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
 declared	cFlagRender::ClientSlot5	src/common/render/scenerender.h
-declared	cGameConditions::SetUnk90	src/common/database/ingamedata/backend.h
-declared	cGameConditions::SetUnk94	src/common/database/ingamedata/backend.h
-declared	cGameConditions::SetUnk98	src/common/database/ingamedata/backend.h
-declared	cGameConditions::SetUnk9C	src/common/database/ingamedata/backend.h
 declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
 declared	cGoalMovement::GetUnk80	src/common/animation/movementgoal.h
 declared	cGoalMovement::SetUnk78	src/common/animation/movementgoal.h
@@ -1002,6 +994,7 @@ symbol	Unk258__10cFELeadersP10cFEElementiii	0x8051DFE0
 symbol	Unk0C8__8cFEGraph	0x80529418
 symbol	Unk230__13cFEFHireStaffii	0x805296B0
 symbol	Unk230__13cFEFViewStaffii	0x805296BC
+symbol	Unk8055440C__10cOffseason	0x8055440C
 symbol	Unk70__15cStadiumUpgrade	0x805A2340
 symbol	Unk78__15cStadiumUpgrade	0x805A2348
 symbol	gUnk805B1CFC	0x805B1CFC

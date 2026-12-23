@@ -419,8 +419,8 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mPlayersTire, sizeof(mPlayersTire));
     transfer.TransferBytes(cursor, &mUseRatingBoost, sizeof(mUseRatingBoost));
     transfer.TransferBytes(cursor, &mUnk1F8, sizeof(mUnk1F8));
-    transfer.TransferBytes(cursor, &mUnk1FC, sizeof(mUnk1FC));
-    transfer.TransferBytes(cursor, &mUnk200, sizeof(mUnk200));
+    transfer.TransferBytes(cursor, &mFanInterest, sizeof(mFanInterest));
+    transfer.TransferBytes(cursor, &mHasUserWon, sizeof(mHasUserWon));
     transfer.TransferBytes(cursor, &mModeName, sizeof(mModeName));
     transfer.TransferBytes(cursor, &mGameMode, sizeof(mGameMode));
     transfer.TransferBytes(cursor, &mTuningDifficulty, sizeof(mTuningDifficulty));

@@ -6,6 +6,7 @@
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/picklist.h"
 #include "common/database/playerlists.h"
+#include "common/database/rosters.h"
 #include "common/database/playerposition.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
@@ -23,9 +24,6 @@
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
-
-// Has the computer set the rosters of an organization.
-extern "C" void fn_8055EAFC(unsigned int organization);
 
 // Sets the roster of a team without an organization.
 extern "C" void fn_8055F5A0(unsigned int team);
@@ -704,7 +702,7 @@ void cFELineupDefense::OnLineupsAnswer(int choice, cFEMenuScreen* owner) {
         if (!lbl_8061930C->GetOrganization(screen->mTeamToFix))
             fn_8055F5A0(screen->mTeamToFix);
         else
-            fn_8055EAFC(screen->mTeamToFix);
+            FixRosters(screen->mTeamToFix);
         screen->UpdateLists();
         screen->ShowSelectedPlayer();
         screen->UpdateNavBar();

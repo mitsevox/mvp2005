@@ -105,6 +105,8 @@ public:
     void Start();
     int Update();
 
+    int GetState() const { return mState; }
+
 private:
     int mState;  // 0x0
 };

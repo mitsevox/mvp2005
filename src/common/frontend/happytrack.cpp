@@ -2,6 +2,7 @@
 
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/happiness.h"
 #include "common/database/season.h"
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
@@ -13,13 +14,6 @@
 // What is left of the functions that write a file: they return at once.
 extern "C" void fn_80172118(const char* name);                              // starts it
 extern "C" void fn_8017211C(const char* name, const char* text, int length); // adds to it
-
-// How happy a player is, from 0 to 100, and the four parts of it.
-extern "C" float fn_805520E4(unsigned int player, float* own, float* team, float* role,
-                             float* contract);
-// What a part counts for a player of this type at most.
-extern "C" float fn_8055260C(unsigned int player, int type, int part, int chemistry);
-extern "C" int fn_80552650(unsigned int player); // the chemistry of the player's club
 
 // Starts a new record, in the buffer of the last one if there is one.
 void BeginDiagnosticSamples() {
@@ -67,17 +61,17 @@ void WriteTeamHappiness() {
         float teamPart = 0.0f;
         float role = 0.0f;
         float contract = 0.0f;
-        float overall = fn_805520E4(player, &own, &teamPart, &role, &contract);
+        float overall = GetPlayerHappiness(player, &own, &teamPart, &role, &contract);
         int type = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
         own *= 4.0f;
         teamPart *= 4.0f;
         role *= 4.0f;
         contract *= 4.0f;
-        int chemistry = fn_80552650(player);
-        float mostOwn = fn_8055260C(player, type, 0, chemistry) * 4.0f;
-        float mostTeam = fn_8055260C(player, type, 1, chemistry) * 4.0f;
-        float mostRole = fn_8055260C(player, type, 2, chemistry) * 4.0f;
-        float mostContract = fn_8055260C(player, type, 3, chemistry) * 4.0f;
+        int games = CountClubGames(player);
+        float mostOwn = GetMostHappiness(player, type, HAPPINESS_OWN, games) * 4.0f;
+        float mostTeam = GetMostHappiness(player, type, HAPPINESS_TEAM, games) * 4.0f;
+        float mostRole = GetMostHappiness(player, type, HAPPINESS_ROLE, games) * 4.0f;
+        float mostContract = GetMostHappiness(player, type, HAPPINESS_CONTRACT, games) * 4.0f;
         float mostOverall = mostOwn + mostTeam + mostRole + mostContract;
         int stars = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player) + 1;
         const char* types[4] = { "S", "S/T", "T/S", "T" };

@@ -7,6 +7,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/leagues.h"
 #include "common/database/ownerfinances.h"
+#include "common/database/rosters.h"
 #include "common/database/season.h"
 #include "common/database/teamrecords.h"
 #include "common/frontend/femanager.h"
@@ -23,8 +24,6 @@ extern int lbl_8061A48C;
 
 // Carries a trade out and puts the rosters of both clubs in order.
 extern "C" void fn_80546258(const DatabaseLinkRow* trade);
-// Has the computer put the rosters of an organization in order.
-extern "C" void fn_8055EAFC(unsigned int organization);
 
 // Finds the popup that asks the questions.
 void cFESeasonOverlay::Init()
@@ -624,7 +623,7 @@ void cFESeasonOverlay::OnRostersAnswer(int choice, cFEMenuScreen* owner)
     cFEScreenName name;
     switch (choice) {
     case 0:
-        fn_8055EAFC(organization);
+        FixRosters(organization);
         if (season->mState == SEASON_STOPPED) {
             cSeason::Get()->Resume(1);
             overlay->ContinueDays(overlay->mStop);

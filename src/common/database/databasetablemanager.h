@@ -611,7 +611,7 @@ public:
 
     // How fresh a player is, and what is left of a rating when he is tired.
     void ResetPlayerConditions(int conditions);
-    void ResetPitcherEnergy();
+    void ResetPitcherEnergy(int);
     int GetFreshness(unsigned int playerID) const;
     int GetFreshnessByRow(unsigned int row) const;
     int GetTiredRating(int rating, unsigned int playerID, int value) const;

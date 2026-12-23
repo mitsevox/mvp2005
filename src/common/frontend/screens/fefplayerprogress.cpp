@@ -336,8 +336,8 @@ void cFEFPlayerProgress::CloseInfo() {
     mProgression->SetHighlighted(true);
 }
 
-// Sorts the players by the selected column, and the other way around when it is asked for again. For
-// the column of the positions the names are sorted first, in the opposite direction.
+// Sorts the players by the selected column, and the other way around when it is asked for again.
+// For the column of the positions the names are sorted first, in the opposite direction.
 void cFEFPlayerProgress::SortPlayers() {
     int column = mProgression->GetColumn();
     if (column != mSortColumn) {

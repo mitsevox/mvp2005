@@ -6,6 +6,7 @@
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/leagues.h"
+#include "common/database/playoffs.h"
 #include "common/database/teamrecords.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -25,27 +26,6 @@
 
 // Empties the groups of files that the caches have on order.
 extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
-
-extern "C" {
-// The first round of the playoffs that a level plays.
-int fn_80555998(int level);
-// Fills in the series of a round at a level, up to the given number, and returns how many there
-// are.
-int fn_805559D4(int round, cPlayoffSeries* series, int capacity, int level);
-// The most games that a series of a league can take in a round, 0 for a round it does not play.
-int fn_80555F18(int round, int league);
-// Whether the organization has won the playoffs of the major league.
-int fn_805562B8(unsigned int organization);
-// The home club of the first game of a series, and its opponent.
-unsigned int fn_805563C4(cPlayoffSeries* series);
-unsigned int fn_80556410(cPlayoffSeries* series);
-// The winner of a series, and with it the loser.
-unsigned int fn_8055645C(cPlayoffSeries* series, unsigned int* loser);
-// Whether a series is over.
-int fn_805564DC(cPlayoffSeries* series);
-// The games that each club of a series has won, the home club of the first game first.
-void fn_8055655C(cPlayoffSeries* series, int* wins1, int* wins2);
-}
 
 // Whether a club belongs to the organization of the user.
 inline bool IsUserTeam(unsigned int organization, unsigned int team) {
@@ -92,8 +72,8 @@ void cFEPlayoffTree::OnEnter() {
         cFESettings::Get()->mData.GetUnk014(&mRound, &place, (int*)&league);
         GetLeagueLevel(league);
     }
-    if (mRound == ROUND_OVER)
-        mRound = ROUND_WORLD_SERIES;
+    if (mRound == PLAYOFF_ROUND_OVER)
+        mRound = PLAYOFF_ROUND_FINAL;
     ShowLevel(mRound, place, league);
 }
 
@@ -117,8 +97,8 @@ void cFEPlayoffTree::ShowLevel(int round, int place, int league) {
         mLeagueSpin->SetVisible(true);
         mLeagueSpin->SetEnabled(true);
     }
-    const int firstRound = fn_80555998(level);
-    const int lastRound = MIN(GetPlayoffRound(level), ROUND_WORLD_SERIES);
+    const int firstRound = GetFirstPlayoffRound(level);
+    const int lastRound = MIN(GetPlayoffRound(level), PLAYOFF_ROUND_FINAL);
     mRoundList->Clear();
     for (int i = firstRound; i <= lastRound; i++)
         mRoundList->Add(3004, i);
@@ -145,10 +125,10 @@ void cFEPlayoffTree::ShowLeague(int round, int place, int league) {
 void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
     int length = 0;
     int level = GetLeagueLevel(league);
-    mSeriesCount = fn_805559D4(round, mSeries, MAX_SERIES, level);
+    mSeriesCount = ListPlayoffSeries(round, mSeries, kMaxPlayoffSeries, level);
     int first = FindFirstSeries(league);
     cFEGridGroup* grid = GetGrid();
-    switch (fn_80555F18(round, league)) {
+    switch (GetPlayoffSeriesLength(round, league)) {
     case 1:
         break;
     case 3:
@@ -162,11 +142,11 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
         break;
     }
     GetPath("SERIESNUM/NUM")->AsTextList()->SetIndex(length);
-    GetRoundGrid(ROUND_DIVISION)->SetVisible(false);
-    GetRoundGrid(ROUND_LEAGUE)->SetVisible(false);
-    GetRoundGrid(ROUND_WORLD_SERIES)->SetVisible(false);
+    GetRoundGrid(PLAYOFF_ROUND_DIVISION)->SetVisible(false);
+    GetRoundGrid(PLAYOFF_ROUND_LEAGUE)->SetVisible(false);
+    GetRoundGrid(PLAYOFF_ROUND_FINAL)->SetVisible(false);
     grid->SetVisible(true);
-    if (round == ROUND_DIVISION) {
+    if (round == PLAYOFF_ROUND_DIVISION) {
         switch (place) {
         case 0:
             grid->SetSelection(0, 0);
@@ -185,9 +165,9 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
         grid->SetSelection(0, place);
     }
     cFEGroup* champions = Get("CHAMPIONS", true)->AsGroup();
-    if (round == ROUND_WORLD_SERIES && fn_805564DC(&mSeries[first])) {
+    if (round == PLAYOFF_ROUND_FINAL && mSeries[first].IsOver()) {
         unsigned int loser = 0;
-        unsigned int winner = fn_8055645C(&mSeries[first], &loser);
+        unsigned int winner = mSeries[first].GetWinner(&loser);
         champions->Get("WINNER", true)->AsShapeList()->SelectTeam(winner, false);
         champions->SetVisible(true);
     } else {
@@ -199,11 +179,11 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
     for (int column = 0; column < grid->GetColumnCount(); column++) {
         for (int row = 0; row < grid->GetRowCount(); row++) {
             cFEGroup* cell = grid->GetCell(row, column);
-            unsigned int team1 = fn_805563C4(&mSeries[index]);
-            unsigned int team2 = fn_80556410(&mSeries[index]);
+            unsigned int team1 = mSeries[index].GetHomeTeam();
+            unsigned int team2 = mSeries[index].GetAwayTeam();
             unsigned short name[12];
-            if (round == ROUND_WORLD_SERIES
-                && lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, team1) == LEAGUE_NATIONAL) {
+            if (round == PLAYOFF_ROUND_FINAL &&
+                lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, team1) == LEAGUE_NATIONAL) {
                 unsigned int team = team1;
                 team1 = team2;
                 team2 = team;
@@ -228,7 +208,7 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
                 cell->Get("CROPPEDLOGOS2", true)->AsShapeList()->SelectTeam(team2, false);
                 int wins1 = 0;
                 int wins2 = 0;
-                fn_8055655C(&mSeries[index], &wins1, &wins2);
+                mSeries[index].CountWins(&wins1, &wins2);
                 if (isSwapped) {
                     int wins = wins1;
                     wins1 = wins2;
@@ -242,7 +222,7 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
                 sprintf(digits, "%d", wins2);
                 USTR_frombytes(text, (const unsigned char*)digits);
                 cell->Get("SCORE2", true)->AsTextButton()->SetText(text);
-                if (fn_805564DC(&mSeries[index]))
+                if (mSeries[index].IsOver())
                     cell->GetType(FEELEMENT_TEXT, true)->SetVisible(true);
                 else
                     cell->GetType(FEELEMENT_TEXT, true)->SetVisible(false);
@@ -259,8 +239,8 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
     if (cFESettings::Get()->mStamp == FE_STAMP_PLAYOFFTREE_STATIC)
         mNavBar->Remove(3);
     cFEGroup* title = Get("SERIESNAME", true)->AsGroup();
-    if (round == ROUND_WORLD_SERIES || round == ROUND_DIVISION
-        || (round == ROUND_LEAGUE && league == LEAGUE_INTERNATIONAL)) {
+    if (round == PLAYOFF_ROUND_FINAL || round == PLAYOFF_ROUND_DIVISION ||
+        (round == PLAYOFF_ROUND_LEAGUE && league == LEAGUE_INTERNATIONAL)) {
         title->Get("SINGLE", true)->SetVisible(true);
         title->Get("SEMI1", true)->SetVisible(false);
         title->Get("SEMI2", true)->SetVisible(false);
@@ -369,7 +349,7 @@ bool cFEPlayoffTree::OnRightReleased(int pad) {
 // the next round.
 void cFEPlayoffTree::OnRoundPlayed(int cancelled, int value) {
     cFEScreenName name;
-    if (fn_805562B8(lbl_8061930C->GetLabelRowWord(0)))
+    if (IsWorldChampion(lbl_8061930C->GetLabelRowWord(0)))
         name = "WINNER";
     else
         name = "ADVANCE";
@@ -379,11 +359,11 @@ void cFEPlayoffTree::OnRoundPlayed(int cancelled, int value) {
 
 // The tree of a round: eight, four or two clubs. 0 for any other round.
 cFEGridGroup* cFEPlayoffTree::GetRoundGrid(int round) {
-    if (round == ROUND_DIVISION)
+    if (round == PLAYOFF_ROUND_DIVISION)
         return Get("CELL8TEAMS", true)->AsGridGroup();
-    if (round == ROUND_LEAGUE)
+    if (round == PLAYOFF_ROUND_LEAGUE)
         return Get("CELL4TEAMS", true)->AsGridGroup();
-    if (round == ROUND_WORLD_SERIES)
+    if (round == PLAYOFF_ROUND_FINAL)
         return Get("CELL2TEAMS", true)->AsGridGroup();
     return 0;
 }
@@ -412,7 +392,7 @@ void cFEPlayoffTree::OnGridMove(cFEGridGroup* grid) {
     if (grid == GetGrid()) {
         int place = grid->GetColumn() * grid->GetRowCount() + grid->GetRow();
         int index = FindFirstSeries(mLeagueList->GetValue()) + place;
-        if (fn_805563C4(&mSeries[index]) != fn_80556410(&mSeries[index]))
+        if (mSeries[index].GetHomeTeam() != mSeries[index].GetAwayTeam())
             mNavBar->Add(2, 13550, COMMAND_SUMMARY);
         else
             mNavBar->Remove(2);
@@ -435,7 +415,7 @@ void cFEPlayoffTree::Unk230(int value, int value2) {
     eLeague league = LEAGUE_AMERICAN;
     eLeague last = LEAGUE_AMERICAN;
     GetLevelLeagues(value, &league, &last);
-    mRound = MIN(GetPlayoffRound(value), ROUND_WORLD_SERIES);
+    mRound = MIN(GetPlayoffRound(value), PLAYOFF_ROUND_FINAL);
     ShowLevel(mRound, 0, league);
 }
 

@@ -2,15 +2,13 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/database/rosters.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/screens/feautocomplete.h"
-
-// Releases the players of an organization who have no contract.
-extern "C" void fn_80560A24(unsigned int organization);
 
 // Has no state of its own.
 cFEFContSignMenu::cFEFContSignMenu(const char* name, bool visible, bool enabled, int x, int y,
@@ -62,7 +60,7 @@ void cFEFContSignMenu::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        fn_80560A24(lbl_8061930C->GetLabelRowWord(0));
+        ReleaseExpiredPlayers(lbl_8061930C->GetLabelRowWord(0));
         cSeason::Get()->Resume(0);
         OnFinished(owner);
         break;
@@ -72,7 +70,7 @@ void cFEFContSignMenu::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
 // Asks, with the AUTOCOMPLETE screen, to let the game sign the players.
 void cFEFContSignMenu::AskToFinish(cFEMenuScreen* screen) {
     ((cFEAutoComplete*)cFEManager::Get()->GetScreen("AUTOCOMPLETE"))
-        ->Start(SEASON_STOP_UNK18, screen, OnFinished);
+        ->Start(SEASON_STOP_CONTRACTS, screen, OnFinished);
 }
 
 // Goes on to the screen that the layout calls DONE.

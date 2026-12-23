@@ -6,6 +6,7 @@
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/picklist.h"
 #include "common/database/playerlists.h"
+#include "common/database/rosters.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -22,9 +23,6 @@
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
-
-// Has the computer set the rosters of an organization.
-extern "C" void fn_8055EAFC(unsigned int organization);
 
 // Sets the roster of a team without an organization.
 extern "C" void fn_8055F5A0(unsigned int team);
@@ -643,8 +641,8 @@ void cFELineupBatting::PickFromList2(int row) {
 }
 
 // Puts a player of the bench in the field for the player at a place in the batting order. Nothing
-// happens at an empty place. In the second list it is the row of mPick1 that loses its mark, not that
-// of mPick2.
+// happens at an empty place. In the second list it is the row of mPick1 that loses its mark, not
+// that of mPick2.
 void cFELineupBatting::SwapPlayers(int row1, int row2) {
     cDatabaseTableManager* tables = lbl_8061930C;
     unsigned int position = tables->GetBatterPosition(mTeam, mLineup, row1);
@@ -697,7 +695,7 @@ void cFELineupBatting::OnLineupsAnswer(int choice, cFEMenuScreen* owner) {
         if (!lbl_8061930C->GetOrganization(screen->mTeamToFix))
             fn_8055F5A0(screen->mTeamToFix);
         else
-            fn_8055EAFC(screen->mTeamToFix);
+            FixRosters(screen->mTeamToFix);
         screen->UpdateLists();
         screen->ShowSelectedPlayer();
         screen->UpdateNavBar();

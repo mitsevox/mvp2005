@@ -113,6 +113,11 @@ public:
     }
     int IsPickSigned(int turn, int round) const;
     int IsUserTurn() const;
+    // Nobody is left to pick, or the last round is over.
+    int IsDone() const
+    {
+        return mPicksLeft == 0 || (mIsFantasy == 0 && mRound > 9) || (mIsFantasy == 1 && mRound > 94);
+    }
     void PutUsersFirst();
 
     // Staff.

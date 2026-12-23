@@ -12,6 +12,8 @@
 #include "common/database/freeagents.h"
 #include "common/database/gamesettings.h"
 #include "common/database/picklist.h"
+#include "common/database/playerprogress.h"
+#include "common/database/playoffs.h"
 #include "common/database/seasoncalendar.h"
 #include "common/database/standings.h"
 #include "common/database/teamgoals.h"
@@ -68,7 +70,7 @@ enum eSeasonStep {
     SEASON_STEP_GAME
 };
 
-// Why the season stopped. The ones named by number are unknown.
+// Why the season stopped.
 enum eSeasonStop {
     SEASON_STOP_NONE,
     SEASON_STOP_TRADE_OFFER,
@@ -88,14 +90,15 @@ enum eSeasonStop {
     SEASON_STOP_DRAFT,
     SEASON_STOP_USER_PICK,
     SEASON_STOP_DRAFT_DONE,
-    SEASON_STOP_UNK18,
+    SEASON_STOP_CONTRACTS,
     SEASON_STOP_FREE_AGENTS,
     SEASON_STOP_STAFF,
     SEASON_STOP_OWNER_NEWS
 };
 
-// What the user's players do in spring training, as the list of results has it.
-enum { MINIGAME_BATTING = 7, MINIGAME_PITCHING = 8, MINIGAME_NONE = 13 };
+// What the user's players do in spring training, as the list of results has it. A result of the first kind
+// counts as one of the batters' game, but no screen writes one.
+enum { MINIGAME_UNK6 = 6, MINIGAME_BATTING = 7, MINIGAME_PITCHING = 8, MINIGAME_NONE = 13 };
 
 // The part of an organization's year that has been played, when a club's fans judge a game.
 enum eSeasonPart {
@@ -172,28 +175,88 @@ enum eRosterMovesResult {
     ROSTER_MOVES_TRADE_OFFER
 };
 
-// The moves the clubs make every day: trades, injuries that heal, and the disabled lists. In
-// progress.
+// The parts of a day's roster moves, in order.
+enum eRosterMovesStage {
+    ROSTER_MOVES_STAGE_TRADES,
+    ROSTER_MOVES_STAGE_RECOVERY,
+    ROSTER_MOVES_STAGE_DISABLED_LISTS,
+    ROSTER_MOVES_STAGE_OVER
+};
+
+// What came of a player's day of recovery.
+enum eRecoveryResult {
+    RECOVERY_NONE,
+    RECOVERY_USER_HEALED,  // one of the user's players is fit again
+    RECOVERY_OTHER_HEALED, // or a player of another club
+    RECOVERY_OVER          // everybody has had his day
+};
+
+// Gives all the players a day of recovery, one player each time.
+class cPlayerRecovery {
+public:
+    cPlayerRecovery();
+    ~cPlayerRecovery();
+
+    void Start();
+    int Update();
+
+    int mResult;          // 0x00 an eRecoveryResult
+    unsigned int mRow;    // 0x04 in the table of players
+    unsigned int mNumRows; // 0x08
+    unsigned int mUser;   // 0x0C the user's organization
+    unsigned int mPlayer; // 0x10 the last player who was healed
+    unsigned int mTeam;   // 0x14 that player's club
+    int mLevel;           // 0x18 its level
+    int mInjury;          // 0x1C the injury that was healed
+};
+
+// The moves the clubs make every day: trades, injuries that heal, and the disabled lists.
 class cRosterMoves {
 public:
     cRosterMoves();
     ~cRosterMoves();
 
-    int mStage;                  // 0x00
+    void Start();
+    int Update();
+    unsigned int GetHealedPlayer() const;
+    int GetHealedInjury() const;
+
+    int mStage;                  // 0x00 an eRosterMovesStage
     int mResult;                 // 0x04 an eRosterMovesResult
     unsigned int mListedPlayer;  // 0x08 the player who may leave a disabled list
     unsigned int mListedTeam;    // 0x0C that player's club
     int mDisabledList;           // 0x10 the list
-    char mPad14[8];
-};
-
-// How good each of the clubs is at four things. In progress.
-class cTeamStrengths {
-public:
-    cTeamStrengths();
+    cTradeOffers* mTradeOffers;  // 0x14
+    cPlayerRecovery* mRecovery;  // 0x18
 
 private:
-    float mStrengths[126][4];
+    int ActivateDisabledPlayers(int forUser, int forOthers);
+};
+
+// What each club's home park does to the games that the simulator plays in it (stadium.csv).
+class cStadiumFactors {
+public:
+    enum { kNumTeams = 126 };
+
+    cStadiumFactors();
+    float GetHomeRuns(unsigned int team) const;
+    float GetHits(unsigned int team) const;
+    float GetTriples(unsigned int team) const;
+    float GetDoubles(unsigned int team) const;
+
+private:
+    // Each is a share that comes on top of the normal number, 0 in a normal park.
+    struct Factors {
+        float mHomeRuns;  // 0x0
+        float mHits;      // 0x4 of every kind
+        float mTriples;   // 0x8
+        float mDoubles;   // 0xC
+    };
+
+    void Load();
+    int GetRow(unsigned int team) const;
+
+    Factors mFactors[kNumTeams];
 };
 
 // A role that a player is promised. Every level has the same roles, four for the hitters and five for
@@ -215,6 +278,8 @@ public:
     // Whether the player takes a contract.
     int IsAcceptable(unsigned int player, unsigned int team, float salary, unsigned int years, int role,
                      float markup) const;
+    // Takes the salaries of the players in Single-A away.
+    void ClearSingleASalaries();
 
     void Clear()
     {
@@ -285,10 +350,10 @@ enum eOffseasonStage {
     OFFSEASON_DRAFT_ORDER,
     OFFSEASON_DRAFT,
     OFFSEASON_DRAFT_DONE,
-    OFFSEASON_UNK5,
+    OFFSEASON_CONTRACTS, // the budgets, and the contracts of the other organizations
     OFFSEASON_FREE_AGENTS,
     OFFSEASON_STAFF,
-    OFFSEASON_UNK8,
+    OFFSEASON_ROSTERS, // the other organizations put their clubs in order
     OFFSEASON_DONE,
     OFFSEASON_START
 };
@@ -307,37 +372,68 @@ private:
     ResignTable mResignOdds;          // 0xA38
 };
 
-// The offseason: the draft, the free agents and the new staff. In progress.
+// Whose organizations a step of the offseason is for.
+enum eOrganizations {
+    ORGANIZATIONS_WITHOUT_USERS,
+    ORGANIZATIONS_OF_USERS
+};
+
+// The offseason: the draft, the free agents and the new staff.
 class cOffseason {
 public:
     cOffseason();
     ~cOffseason();
 
+    void Create();
+    void Start();
+    void ListPlayers(int withUser);
+    void PassOnFreeAgents();
+    void SignFreeAgents();
+    void FillRosters(int withUser);
+    int GetMiniGameReward(unsigned int player, int miniGame, int hand, int score) const;
+    void Delete();
+    cPickList<int>* GetDraftPlayers();
+    cPickList<int>* GetDraftTurns();
+    cPickList<int>* GetStaffDraftTurns();
+    void Update();
+    void StartWithDraft();
+    void StartFantasyDraft(int order, int pickMode);
+    void StartStaffDraft(int order, int pickMode);
+    void AssignDynastyStaff();
+    void DraftStaff();
+    void SignDraftedPlayers(int which);
+    void Unk8055440C();
+    void ResignPlayers(int which);
+
     int IsFantasyDraft() const { return mDraft && mDraft->mIsFantasy == 1; }
 
-    int mUnk00;
-    void* mPlayerGenerator;     // 0x04
-    cPlayerDraft* mDraft;       // 0x08
-    cOffseasonTeam* mTeam;      // 0x0C
-    int mStage;                 // 0x10 an eOffseasonStage
-    int mUnk14;
-    int mUnk18;
-    unsigned int mBidders;      // 0x1C the clubs that still bid for free agents, a bit for each
-    int mUserPasses;            // 0x20
-    cPlayerList<3250> mPlayers; // 0x24
-    char mPad3304[0xF0];
-};
-
-// One series of the playoffs. In progress.
-class cPlayoffSeries {
-public:
-    cPlayoffSeries();
-
-    int GetLeague() const { return mLeague; }
-
 private:
-    int mLeague; // an eLeague
-    char mPad04[0x24]; // Not read yet.
+    // The bits of mBidders. The league has 30 clubs, so EA leaves the last four out.
+    enum { kNumClubs = 30, kMaxOrganizationPlayers = 94, kAllBidders = 0x3FFFFFF };
+
+    void ResignOrganization(unsigned int organization, int today);
+    void ProgressPlayers();
+    void AdvanceContracts();
+    void ClearOfferCounts();
+    void ClearTradeBlocks();
+    void ResetPlayers();
+    void Draft();
+    void ChooseProspects();
+    int CanBeProspect(unsigned int player, int today) const;
+
+public:
+    cPlayerProgress* mProgress;         // 0x00
+    cPlayerGenerator* mPlayerGenerator; // 0x04
+    cPlayerDraft* mDraft;               // 0x08
+    cOffseasonTeam* mTeam;              // 0x0C
+    int mStage;                         // 0x10 an eOffseasonStage
+    unsigned int mOrganization;         // 0x14 whose rosters are put in order next, by row
+    int mHasListedPlayers;              // 0x18
+    unsigned int mBidders;              // 0x1C the clubs that still bid for free agents, a bit for each
+    int mUserPasses;                    // 0x20
+    cPlayerList<3250> mPlayers;         // 0x24 the free agents
+    float mMoney[kNumClubs];            // 0x3304 what each club can still spend on them
+    int mOpenPlaces[kNumClubs];         // 0x337C and how many it can still take
 };
 
 // The objects the season works with, made when a season is played and deleted with it.
@@ -358,7 +454,7 @@ struct cSeasonData {
     cSeasonSchedule* mSchedule;        // 0x1C
     cGameSimulator* mSimulator;        // 0x20
     cRosterMoves* mRosterMoves;        // 0x24
-    cTeamStrengths* mStrengths;        // 0x28
+    cStadiumFactors* mStadiumFactors;  // 0x28
     cFreeAgentOffers* mOffers;         // 0x2C
     cSeasonAwards* mAwards;            // 0x30
     cAudioNames* mAudioNames;          // 0x34
@@ -435,7 +531,7 @@ public:
     void PassOnFreeAgents();
     int GetOffseasonStage() const;
     int IsFantasyDraft() const;
-    int GetAwardValue(unsigned int player, int unk1, int unk2, int unk3);
+    int GetMiniGameReward(unsigned int player, int miniGame, int hand, int score);
 
     static void RankTeams(unsigned int teams, int byPayroll);
 

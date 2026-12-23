@@ -8,14 +8,9 @@
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
+#include "common/database/happiness.h"
 
 #include <string.h>
-
-// How well a team is liked in its town, from 0 to 1.
-extern "C" float fn_80551A80(unsigned int team, int);
-
-// Works the first of the two figures out anew; the second function reads it.
-extern "C" void fn_80552054(unsigned int team);
 
 // Starts with nothing looked up or chosen.
 cFEFSplashCs::cFEFSplashCs(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -40,8 +35,8 @@ void cFEFSplashCs::OnEnter() {
     navBar->Add(0, 6669);
     unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
     int team = lbl_8061930C->ReadPayloadIntByKey(0, organization);
-    fn_80552054(team);
-    fn_80551A80(team, 1);
+    SaveStarPower(team);
+    GetFanHappiness(team, 1);
     lbl_8061930C->GetOwnerFinances()->StartSeason();
 }
 

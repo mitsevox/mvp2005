@@ -3,6 +3,7 @@
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/season.h"
+#include "common/database/standings.h"
 #include "common/database/teamrecords.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/femeter.h"
@@ -98,7 +99,7 @@ void cFESimProgress::SetupNextPlayoffScheduleIfPossible() {
             unsigned int count = manager->CountLabelRows();
             for (unsigned int i = 0; i < count; i++) {
                 int status = GetPlayoffStatus(manager->GetLabelRowWord(i), level);
-                if (status != 2 && status != 4)
+                if (status != RACE_ELIMINATED && status != RACE_CLINCHED)
                     isFinished = false;
             }
             if (isFinished == true)

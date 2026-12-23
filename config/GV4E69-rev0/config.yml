@@ -297,6 +297,13 @@ add_relocations:
   type: ha
   target: lbl_805DE078
 
+# The happiness of the club that GetClubHappiness keeps: the low half sits after a branch, so dtk leaves
+# this high half as a plain number.
+- source: .text:0x80551390
+  type: ha
+  target: gKeptTeamHappiness
+  addend: 0
+
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as
 # the address of logf's first constant (ef_log .sdata2, 0x806F0000). It is not a pointer.

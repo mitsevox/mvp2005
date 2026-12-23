@@ -104,7 +104,8 @@ enum ePitchAttrib {
     PITCHATTRIB_PITCH5_CONTROL,
     PITCHATTRIB_PITCH5_VELOCITY,
     PITCHATTRIB_PITCHER_DELIVERY,
-    PITCHATTRIB_CURRENT_STAMINA_NL
+    PITCHATTRIB_CURRENT_STAMINA_NL,
+    NUM_PITCH_ATTRIBS
 };
 
 // The columns of a batter's row for one pitching hand, named the same way (0x806196BC): how well they

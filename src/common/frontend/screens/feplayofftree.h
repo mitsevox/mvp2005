@@ -3,7 +3,7 @@
 #ifndef FEPLAYOFFTREE_H
 #define FEPLAYOFFTREE_H
 
-#include "common/database/season.h"
+#include "common/database/playoffs.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -54,25 +54,13 @@ private:
         COMMAND_NEXT_ROUND
     };
 
-    // The rounds of the playoffs. Only the major league and Single-A play the first one.
-    enum eRound {
-        ROUND_DIVISION,
-        ROUND_LEAGUE,
-        ROUND_WORLD_SERIES,
-        ROUND_OVER
-    };
-
-    enum {
-        MAX_SERIES = 12
-    };
-
-    int mRound;
+    int mRound; // an ePlayoffRound
     cFETextList* mRoundList;
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
     cFENavBar* mNavBar;
     int mSeriesCount;
-    cPlayoffSeries mSeries[MAX_SERIES];
+    cPlayoffSeries mSeries[kMaxPlayoffSeries];
 };
 
 #endif
