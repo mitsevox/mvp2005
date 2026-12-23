@@ -206,8 +206,9 @@ enum { HEAD_PART_HAIR };
 // The first of the heads that are not a real player's.
 #define GENERIC_FACE 901
 
-// The bone profile of the last player that can be created. Each profile above it comes from the file
-// of profiles and goes with one body type.
+// The last created player's place among the bone profiles of cAssetSkeletonCache. A player's own column
+// has 0 to 24 for a created player, one less than the place. From 26 on it is the place itself: a
+// profile out of the file, which goes with one body type.
 #define LAST_CREATED_BONE_PROFILE NUM_CREATED_PLAYERS
 
 // The debug menu's "Override Player Head": every player wears one chosen head.

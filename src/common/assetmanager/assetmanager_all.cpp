@@ -938,7 +938,8 @@ void ResourcePoller::MoveRampTexture(int event, cTextureAnimRecord* record, floa
             mActiveTrack->mOffsetU -= 1.0f;
         if (mActiveTrack->mOffsetV > 1.0f)
             mActiveTrack->mOffsetV -= 1.0f;
-        // Without effect: one of the calls below always sets the offset again, so the picture never moves this way.
+        // Without effect: one of the calls below sets the offset again, with the same U and a fixed V, so the picture
+        // never moves in V.
         record->SetOffset(mActiveTrack->mOffsetU, mActiveTrack->mOffsetV);
     }
     if (mActiveTrack->mFlags & RAMP_LIT)
