@@ -13,8 +13,6 @@ extern "C" void v3crossprod(const COORD3* left, const COORD3* right, COORD3* res
     result->z = z;
 }
 
-extern "C" void v3unit(const COORD3* source, COORD3* result);
-
 // Produces a unit normal to the plane spanned by the two vectors.
 extern "C" void v3unitcrossprod(const COORD3* left, const COORD3* right, COORD3* result) {
     COORD3 cross;

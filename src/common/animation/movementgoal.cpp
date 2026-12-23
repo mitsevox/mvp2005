@@ -73,7 +73,7 @@ cMovementGoal4* cMovementGoal4::SetDugoutDestination(int side, const COORD3* poi
     if (point) {
         SetDestination(*point);
     } else {
-        COORD3 dugout = fn_801837F4(GetMovementRequestOwner(this)->mScene->mStadium, side);
+        COORD3 dugout = GetMovementRequestOwner(this)->mScene->mStadium->GetDugoutEntrance(side);
         SetDestination(dugout);
     }
     return this;
@@ -2020,12 +2020,6 @@ int cGoalMovement::GetCandidateAnimationIds(int mode, unsigned int* animationIds
 // Keeps the candidate count in step with the animation ids written for the chooser.
 void cGoalMovement::AddCandidateAnimationId(unsigned int* animationIds, unsigned int animationId, int* count) {
     animationIds[(*count)++] = animationId;
-}
-
-// The part of a vector that goes along another.
-static inline COORD3 ProjectOnto(const COORD3& v, const COORD3& line) {
-    COORD3 along = Normalize(line);
-    return Scale(along, DotProduct(v, along));
 }
 
 // Sends a fielder round a teammate who stands in the way: to a point three feet beside the teammate

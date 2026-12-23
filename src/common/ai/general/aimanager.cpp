@@ -13,6 +13,7 @@
 #include "common/ai/general/gameevent.h"
 #include "common/ai/general/stadium.h"
 #include "common/ai/general/zeropoints.h"
+#include "common/ai/physics/ball.h"
 #include "common/ai/physics/bat.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/team/defstrategymgr.h"
@@ -32,15 +33,9 @@
 #include "realcore/realmem.h"
 #include "common/animation/animclientregistry.h"
 #include "common/debug/debugpages.h"
+#include "common/render/debugtext.h"
 #include <stdlib.h>
 
-extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
-extern "C" void fn_80176884(cBullpenAI* bullpen);
-extern "C" void fn_80176C4C(cBullpenAI* bullpen);
-extern "C" void fn_80176F4C(cBullpenAI* bullpen);
-extern "C" void fn_80178CF8(cBenchAI* bench);
-extern "C" void fn_80179D90(cTPScene* scene);
-extern "C" void fn_8017A1FC(cTPScene* scene);
 
 extern const float lbl_805EBA04;          // the margin of a call that anyone could see, for a pitch
 extern const float lbl_805EBA08;          // and for a play at a base
@@ -48,8 +43,128 @@ extern bool gReloadCurrentPlayOnRestart;  // debug menu: a restart goes back to 
 extern int lbl_8061F92C;                  // holds the AI still
 extern bool gDifferentRandomWhenReloading; // debug menu: the play goes another way each time
 
+// What became of the catches that the fielders have tried, and how hard those catches were.
+extern int gBobbledCatches;
+extern int gDroppedCatches;
+extern int gIntentionalTips;
+extern int gIntentionalMisses;
+extern int gUnintentionalMisses;
+extern int gRoutineCatches;
+extern int gEasyCatches;
+extern int gMediumCatches;
+extern int gHardCatches;
+extern int gExtremeCatches;
+
+// Debug menu: the numbers of the catches are shown over the game.
+bool gShowCatchStats = false;
+
 // The situation at the start of the last play.
 cLineupSnapshot gLastPlaySnapshot(0);
+
+// While the game runs ahead of what is shown, writes on the screen where it has got to: the inning,
+// the runs, hits and errors, and when it stops after every play, who is at bat and on the bases.
+static void DrawGameStateText(cTPScene* scene)
+{
+    if (gFastForward) {
+        float x = 0.1f;
+        float y = 0.25f;
+        const float step = 0.05f;
+
+        int inning = scene->mBackend->mGame.GetState()->mState.mInning;
+        char half[16];
+        half[0] = '\0';
+        if (scene->mBackend->mGame.GetState()->mState.mBattingSide)
+            sprintf(half, "top");
+        else
+            sprintf(half, "bottom");
+        DrawDebugText(x, y, "Inning=%d, %s", inning + 1, half);
+        y += step;
+
+        if (gFastForwardGranularity == kFastForwardToEndOfPlay) {
+            cPlayer** players = scene->mPlayers;
+            cPlayer* batter = players[kSlotBatter];
+            cPlayer* first = players[kSlotRunnerFirst];
+            cPlayer* second = players[kSlotRunnerSecond];
+            cPlayer* third = players[kSlotRunnerThird];
+            char batterName[64];
+            char firstName[64];
+            char secondName[64];
+            char thirdName[64];
+            batterName[0] = '\0';
+            firstName[0] = '\0';
+            secondName[0] = '\0';
+            thirdName[0] = '\0';
+            if (batter)
+                sprintf(batterName, batter->mAppearance.mLastName);
+            if (first)
+                sprintf(firstName, first->mAppearance.mLastName);
+            if (second)
+                sprintf(secondName, second->mAppearance.mLastName);
+            if (third)
+                sprintf(thirdName, third->mAppearance.mLastName);
+
+            DrawDebugText(x, y, "Batter=%s", batterName);
+            y += step;
+            DrawDebugText(x, y, "R. on 1st=%s", firstName);
+            y += step;
+            DrawDebugText(x, y, "R. on 2nd=%s", secondName);
+            y += step;
+            DrawDebugText(x, y, "R. on 3rd=%s", thirdName);
+            y += step;
+            cInGameState* state = scene->mBackend->mGame.GetState();
+            DrawDebugText(x, y, "B=%d S=%d O=%d", state->mState.mBalls, state->mState.mStrikes,
+                          state->mState.mOuts);
+            y += step;
+        }
+
+        int homeRuns = scene->mBackend->mGame.GetState()->mTeams[TEAM_HOME].GetRuns();
+        int homeHits = scene->mBackend->mGame.GetState()->mTeams[TEAM_HOME].GetHits();
+        int homeErrors = scene->mBackend->mGame.GetState()->mTeams[TEAM_HOME].GetErrors();
+        DrawDebugText(x, y, "Home R=%d H=%d E=%d", homeRuns, homeHits, homeErrors);
+        y += step;
+        int awayRuns = scene->mBackend->mGame.GetState()->mTeams[TEAM_AWAY].GetRuns();
+        int awayHits = scene->mBackend->mGame.GetState()->mTeams[TEAM_AWAY].GetHits();
+        int awayErrors = scene->mBackend->mGame.GetState()->mTeams[TEAM_AWAY].GetErrors();
+        DrawDebugText(x, y, "Away R=%d H=%d E=%d", awayRuns, awayHits, awayErrors);
+        y += step;
+    }
+}
+
+// Writes the numbers of the catches on the screen, when the debug menu asks for them.
+static void DrawCatchStatsText(cTPScene* scene)
+{
+    static bool isStarted = false;
+    if (!isStarted)
+        isStarted = true;
+
+    if (gShowCatchStats == true) {
+        float x = 0.75f;
+        float y = 0.3f;
+        const float step = 0.05f;
+        DrawDebugText(x, y, "Bobbled = %d\n", gBobbledCatches);
+        y += step;
+        DrawDebugText(x, y, "Dropped = %d\n", gDroppedCatches);
+        y += step;
+        DrawDebugText(x, y, "Intent. Tip = %d\n", gIntentionalTips);
+        y += step;
+        DrawDebugText(x, y, "Intent. Miss = %d\n", gIntentionalMisses);
+        y += step;
+        DrawDebugText(x, y, "Unintent. M. = %d\n", gUnintentionalMisses);
+
+        y = 0.3f;
+        x = 0.58f;
+        DrawDebugText(x, y, "Rout. = %d\n", gRoutineCatches);
+        y += step;
+        DrawDebugText(x, y, "Easy = %d\n", gEasyCatches);
+        y += step;
+        DrawDebugText(x, y, "Med. = %d\n", gMediumCatches);
+        y += step;
+        DrawDebugText(x, y, "Hard = %d\n", gHardCatches);
+        y += step;
+        DrawDebugText(x, y, "Extr. = %d\n", gExtremeCatches);
+        y += step;
+    }
+}
 
 // Builds every part of the AI for a scene.
 cAIManager::cAIManager(cTPScene* scene)
@@ -189,7 +304,7 @@ void cAIManager::Update()
     }
 
     if (mScene->mMode == 0)
-        fn_80176F4C(mBullpenAI);
+        mBullpenAI->Update();
     if (!mScene->IsBetweenPlays()) {
         if (mScene->mMode == 0)
             mRunnerAI->RefreshLeadTuning();
@@ -232,10 +347,10 @@ void cAIManager::DrawDebugText()
     mUnk3A4->DrawSwingRecordText();
     if (mScene->mMode == 0)
         mBullpenAI->UpdateSecondary();
-    fn_80178CF8(mBenchAI);
+    mBenchAI->DrawDebugText();
     mRunnerAI->Unk802570E0();
-    fn_80179D90(mScene);
-    fn_8017A1FC(mScene);
+    DrawGameStateText(mScene);
+    DrawCatchStatsText(mScene);
 }
 
 // Starts every part of the AI again. The game's random draws get a seed from the clock.
@@ -259,7 +374,7 @@ void cAIManager::Restart()
     mPitcherAI->Restart();
     mUnk3A4->Reset();
     if (mScene->mMode == 0)
-        fn_80176C4C(mBullpenAI);
+        mBullpenAI->SetUp();
     mBenchAI->Restart();
     mUmpireAI->ResetForGame();
     if (mScene->mBackend->mSettings->mGameMode == GAMEMODE_SCENARIOMODE)
@@ -318,7 +433,7 @@ void cAIManager::SetUpHalfInning()
     mPitcherAI->ResetPitchList();
     mUnk3A4->SetUpHalfInning();
     if (mScene->mMode == 0)
-        fn_80176884(mBullpenAI);
+        mBullpenAI->SetUpHomeFieldPair();
     mBenchAI->RefreshBench();
     mVisitInning = -1;
     RefreshRunRates();
@@ -741,9 +856,11 @@ void cAIManager::SetUpScenario()
     snapshot.mRunnerIDs[3] = options->GetScenarioPlayer(kScenarioRunnerThird);
     snapshot.mNextBatterID = options->GetScenarioPlayer(kScenarioNextBatter);
     snapshot.mPitchers[0].mRosterID = options->GetScenarioPlayer(kScenarioFirstPitcher);
-    snapshot.mPitchers[0].mStaminaPercent = options->GetScenarioPitcherStamina(0);
+    int side = TEAM_HOME;
+    snapshot.mPitchers[0].mStaminaPercent = options->GetScenarioPitcherStamina(side);
+    ++side;
     snapshot.mPitchers[1].mRosterID = options->GetScenarioPlayer(kScenarioSecondPitcher);
-    snapshot.mPitchers[1].mStaminaPercent = options->GetScenarioPitcherStamina(1);
+    snapshot.mPitchers[1].mStaminaPercent = options->GetScenarioPitcherStamina(side);
     setup->mConditions->mShortGame = 1;
     snapshot.Restore();
 }
@@ -1082,13 +1199,14 @@ void cAIManager::CoolArgument()
 // The umpire decides whether to throw the manager out, and the team takes something from it.
 void cAIManager::FinishArgument(float heat, int* umpireResult, int* playerResult)
 {
+    cTPScene* scene = mScene;
     cManagerArguesCallEvent event;
-    event.Set(heat, mArguingSide);
-    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    event.Set(mArguingSide, heat);
+    RaiseEvent(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
     *umpireResult = mUmpireAI->EndArgument(mArguingSide, heat, &mDisputedCall);
     *playerResult = mBenchAI->ApplyArgumentRatingAdjustment(mArguingSide, heat, &mDisputedCall);
-    mArgumentHeat = 0.0f;
     mArguingSide = 2;
+    mArgumentHeat = 0.0f;
 }
 
 // The coach's visit helps the pitcher, hurts them or does nothing. In the first three innings it
@@ -1452,7 +1570,7 @@ int cAIManager::ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPl
 
         fielder->mInt460 = -1;
         mScene->AssignPlayerSlot(leaving, 13);
-        leaving->SetPosition(fn_801837F4(mScene->mStadium, side));
+        leaving->SetPosition(mScene->mStadium->GetDugoutEntrance(side));
         leaving->SetModelNoPose(1);
         leaving->mNoPose = 1;
         incoming->mInt460 = position;

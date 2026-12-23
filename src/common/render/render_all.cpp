@@ -11,6 +11,7 @@
 #include "realcore/realmem.h"
 #include "realgraph/realfont/font.h"
 #include "common/render/native_render_api.h"
+#include "common/render/scenerender.h"
 
 #include "common/render/debugtext.cpp"
 #include "common/render/actorrenderclient.cpp"
@@ -193,10 +194,9 @@ extern "C" void ReplaceRenderCollectionTexture(RenderModelCollection* collection
 }
 
 // Stores a component flag in the collection slot selected by the caller.
-extern "C" void SetRenderCollectionComponentFlag(cStadiumComponentFlags* destination, int slot,
-                                                  int flag)
+extern "C" void SetRenderCollectionComponentFlag(cCrowdRender* crowd, int slot, int flag)
 {
-    destination->mCollection->mComponentFlags[slot] = flag;
+    crowd->mCollection->mComponentFlags[slot] = flag;
 }
 
 // Takes ownership of an archive after releasing the binding's existing resources.

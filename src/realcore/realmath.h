@@ -70,6 +70,8 @@ typedef union MATRIX3 {
 extern "C" {
 int fixedmult(int a, int b);
 float v3length(const COORD3* vector);
+// The direction of a vector that has a length, with length 1.
+void v3unit(const COORD3* source, COORD3* result);
 void v3sub(int count, const COORD3* left, const COORD3* right, COORD3* result);
 void v3unitcrossprod(const COORD3* left, const COORD3* right, COORD3* result);
 void MATRIX4_vect3mult3(const COORD3* point, const MATRIX4* matrix, COORD3* result);
@@ -160,6 +162,7 @@ extern const MATRIX4 kIdentityMatrix;
 
 // The zero vector (all three 0).
 extern const COORD3 gZeroCoord3;
+extern const COORD3 gUnitY;
 
 // The zero 2-component vector.
 extern const COORD2 gZeroCoord2;
@@ -424,6 +427,12 @@ inline COORD3 Normalize(const COORD3& v) {
     if (length != 0.0f)
         return Divide(v, length);
     return gZeroCoord3;
+}
+
+// The part of a vector that goes along another.
+inline COORD3 ProjectOnto(const COORD3& v, const COORD3& line) {
+    COORD3 along = Normalize(line);
+    return Scale(along, DotProduct(v, along));
 }
 
 inline COORD2 Normalize(const COORD2& v) {

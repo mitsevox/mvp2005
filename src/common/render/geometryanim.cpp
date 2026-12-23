@@ -17,7 +17,6 @@ extern const char* lbl_8061FF8C[];
 
 extern "C" void v3add(int count, const COORD3* left, const COORD3* right, COORD3* result);
 extern "C" void v3scale(int count, const COORD3* source, float scale, COORD3* result);
-extern "C" void v3unit(const COORD3* source, COORD3* result);
 
 // Nothing is started yet.
 cGeometryAnims::cGeometryAnims(cTPScene* scene) : cAnimClient(14, scene), mRecords(0), mNumRecords(0)

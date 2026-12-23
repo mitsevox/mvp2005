@@ -212,7 +212,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mLayers[kMainLayer]->CreatePlayback(this);
 
         mCrowd = new (0) cCrowdRender(this);
-        mCrowd->mUnk24 = 1;
+        mCrowd->mIsShown = 1;
         mFlags = new (0) cFlagRender(this);
         mParticles = new (0) cParticleManager(this);
         mTextureAnims = new (0) cTextureAnims(this);
@@ -245,7 +245,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mLayers[4]->CreateBaseCamera(this);
 
         mCrowd = new (0) cCrowdRender(this);
-        mCrowd->mUnk24 = 1;
+        mCrowd->mIsShown = 1;
         mFlags = new (0) cFlagRender(this);
         mParticles = new (0) cParticleManager(this);
         mTextureAnims = new (0) cTextureAnims(this);

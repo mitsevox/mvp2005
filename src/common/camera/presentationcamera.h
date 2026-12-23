@@ -79,6 +79,9 @@ public:
     // The settings of the camera that the layer is seen from.
     cCameraTunables* GetTunables() const { return mView->mCameraView->GetTunables(); }
 
+    // Whether the ball is seen from behind home plate.
+    int IsSeenFromBehindHome() const { return mBehindHome; }
+
     // The name of the camera that shows the fielders.
     const char* GetFieldingCamera() const { return mFieldingCamera; }
 

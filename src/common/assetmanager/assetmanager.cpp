@@ -99,10 +99,6 @@ extern "C" void ReplaceRenderCollectionTexture(RenderModelCollection* collection
 extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::TAR* texture);
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);
 
-// The names of the groups that the ballpark and the crowds are cut into, and of the field's own groups.
-extern const char* lbl_8061C884[16];
-extern const char* lbl_8061C8C4[9];
-
 // Where the light that throws the players' shadows is.
 extern COORD3 gShadowLightPosition;
 
@@ -1701,24 +1697,24 @@ void ResourceTagStore::SetDefaults()
     mUnknown304 = 0;
     count = 0;
     memset(tags, 0, sizeof(tags));
-    mUnk308 = 0;
-    mUnk3F4 = 0;
-    mUnk310 = 0;
-    mUnk314 = 1;
+    mWallColour = 0;
+    mPressBoxColour = 0;
+    mSeatColour = 0;
+    mUpperSeatColour = 1;
     mGrass = 1;
-    mUnk324 = 0;
+    mCelebrationLevel = 0;
     mBackground = 0;
-    mUnk328 = 0;
-    mUnk30C = 4;
+    mIsOwnerBallpark = 0;
+    mFarWallColour = 4;
     RegisterResourceTag(this, "WallHeight", 3);
     RegisterResourceTag(this, "WarningTrack", 0);
     RegisterResourceTag(this, "BatterBox", 0);
     RegisterResourceTag(this, "TeamLogo", 0);
     SetStadiumName("mvp stadium");
     SpellStadiumName();
-    mUnk3E4 = 0;
+    mHasArtificialTurf = 0;
     mMowPattern = kMowPattern1;
-    mUnk324 = 1;
+    mCelebrationLevel = 1;
     mDirt = 1;
     mFieldLogo = 2;
 }
@@ -1799,7 +1795,7 @@ void ResourceTagStore::SpellStadiumName()
 void cStadiumAssets::StepModelTags()
 {
     ResourceTagStore* store = lbl_8061EA68;
-    if (store->mUnk328) {
+    if (store->mIsOwnerBallpark) {
         if (++lbl_8061EA70 == 60) {
             lbl_8061EA70 = 0;
             if (++lbl_8061EA6C > 5)
@@ -1833,7 +1829,7 @@ void cStadiumAssets::StepModelTags()
 // Of the groups that the choices leave shown, shows the ones whose box the camera can see.
 void ResourceTagStore::CullModel(EAGL::Model* model, ResourceModelVisibility* visibility)
 {
-    if (mUnk328) {
+    if (mIsOwnerBallpark) {
         int count = model->GetGroupCount();
         if (gCycleGeometry)
             lbl_8061E978->mStadium.StepModelTags();
@@ -2029,7 +2025,7 @@ void cJumbotronPicture::Load()
 // when the screen shows the game. A ballpark of owner mode without a celebration never shows them.
 int cJumbotronPicture::Update()
 {
-    if ((lbl_8061EA68 && lbl_8061EA68->mUnk328 &&
+    if ((lbl_8061EA68 && lbl_8061EA68->mIsOwnerBallpark &&
          (lbl_8061E978->mStadium.GetStadium() == STADIUM_VENUDAY ||
           lbl_8061E978->mStadium.GetStadium() == STADIUM_VENUNITE) &&
          GetResourceTagValue(lbl_8061EA68, "Celebration") != 5) ||
@@ -2079,7 +2075,7 @@ void cJumbotronPicture::Release()
 // at.
 void ResourceTagStore::ShowTaggedGroups(EAGL::Model* model, ResourceModelVisibility* visibility, int, int useStep)
 {
-    if (!mUnk328)
+    if (!mIsOwnerBallpark)
         return;
     int groupCount = model->GetGroupCount();
     ResourceModelVisibility::Entry* entries = visibility->mEntries;
@@ -2187,7 +2183,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     *scoreboard = new ((cMemHeap*)0) cStadiumScoreboard(scene);
     *collider = new ((cMemHeap*)0) cCollider(scene);
     ResourceTagStore* store = lbl_8061EA68;
-    if (store->mUnk328) {
+    if (store->mIsOwnerBallpark) {
         scene->mCrowd570 = new ((cMemHeap*)0) cCrowdRender(scene);
         scene->mCrowd574 = new ((cMemHeap*)0) cCrowdRender(scene);
         scene->mCrowd578 = new ((cMemHeap*)0) cCrowdRender(scene);
@@ -2319,38 +2315,42 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     stadium->SetName("stadium");
     if (light.y <= 0.0f) {
         COORD3 position = GetDefaultLightPosition(scene->mBackend->mConditions->mStadium);
-        fn_8018542C(stadium, 0);
+        stadium->SetHasLight(0);
         stadium->SetLightPosition(position);
         gShadowLightPosition = position;
     } else {
-        fn_8018542C(stadium, 1);
+        stadium->SetHasLight(1);
         stadium->SetLightPosition(light);
         gShadowLightPosition = light;
     }
     stadium->SetDefaultIrradianceColour(scene->mBackend->mConditions->mStadium);
 
-    cActorRenderClient* stadiumClient = new ((cMemHeap*)0) cActorRenderClient(4, stadium, scene, 0, 0);
+    cActorRenderClient* stadiumClient = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_STADIUM, stadium, scene, 0, 0);
     RenderModelSnapshot stadiumModel;
     stadiumModel.SetModel(mStadiumModel);
-    stadiumModel.FindGroups(lbl_8061C884, 16, 0);
+    stadiumModel.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     stadiumClient->SetModel(stadiumModel);
     fn_80314B8C(lbl_8061FEDC, mStadiumModel, scene->mScoreboard, scene);
-    cActorRenderClient* fieldClient = new ((cMemHeap*)0) cActorRenderClient(2, stadium, scene, 0, 0);
+    cActorRenderClient* fieldClient = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_FIELD, stadium, scene, 0, 0);
     RenderModelSnapshot fieldModel;
     fieldModel.SetModel(mFieldModel);
-    fieldModel.FindGroups(lbl_8061C8C4, 9, 1);
+    fieldModel.FindGroups(gFieldGroupNames, NUM_FIELD_GROUPS, 1);
     fieldClient->SetModel(fieldModel);
     fn_80314B8C(lbl_8061FEDC, mFieldModel, scene->mScoreboard, scene);
-    cActorRenderClient* shadowClient = new ((cMemHeap*)0) cActorRenderClient(3, stadium, scene, 0, 0);
+    cActorRenderClient* shadowClient = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_MOUND, stadium, scene, 0, 0);
     RenderModelSnapshot shadowModel;
     shadowModel.SetModel(mShadowModel);
-    shadowModel.FindGroups(lbl_8061C8C4, 9, 0);
+    shadowModel.FindGroups(gFieldGroupNames, NUM_FIELD_GROUPS, 0);
     shadowClient->SetModel(shadowModel);
-    new ((cMemHeap*)0) cActorRenderClient(0, stadium, scene, mSkyModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_SKY, stadium, scene, mSkyModel, 0);
     fn_80314B8C(lbl_8061FEDC, mSkyModel, scene->mScoreboard, scene);
-    new ((cMemHeap*)0) cActorRenderClient(1, *actor, scene, mJumbotronModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_JUMBOTRON, *actor, scene, mJumbotronModel, 0);
     if (mNetModel) {
-        new ((cMemHeap*)0) cActorRenderClient(12, stadium, scene, mNetModel, 0);
+        new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_NET, stadium, scene, mNetModel, 0);
         int count = mNetModel->GetGroupCount();
         for (int group = 0; group < count; ++group) {
             if (!strncmp("net", mNetModel->GetGroupName(group), 3)) {
@@ -2360,93 +2360,111 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
         }
     }
     if (mCamAlignedModel) {
-        new ((cMemHeap*)0) cActorRenderClient(14, stadium, scene, mCamAlignedModel, 0);
+        new ((cMemHeap*)0) cActorRenderClient(
+                STADIUM_PART_CAM_ALIGNED, stadium, scene, mCamAlignedModel, 0);
         int count = mCamAlignedModel->GetGroupCount();
         for (int group = 0; group < count; ++group) {
             int entry = mVisibility.mCamAligned.mGroupEntries[group];
-            stadium->AddModelMarker(mCamAlignedModel->GetGroup(group), camAlignedPositions[entry],
+            stadium->AddCamAligned(mCamAlignedModel->GetGroup(group), camAlignedPositions[entry],
                                     camAlignedNames[entry]);
         }
     }
     if (mUserAlignedModel) {
-        new ((cMemHeap*)0) cActorRenderClient(22, stadium, scene, mUserAlignedModel, 0);
+        new ((cMemHeap*)0) cActorRenderClient(
+                STADIUM_PART_USER_ALIGNED, stadium, scene, mUserAlignedModel, 0);
         int count = mUserAlignedModel->GetGroupCount();
         for (int group = 0; group < count; ++group) {
             int entry = mVisibility.mUserAligned.mGroupEntries[group];
-            stadium->AddTransformMarker(mUserAlignedModel->GetGroup(group), userAlignedPositions[entry],
+            stadium->AddUserAligned(mUserAlignedModel->GetGroup(group), userAlignedPositions[entry],
                                         userAlignedNames[entry]);
         }
     }
-    new ((cMemHeap*)0) cActorRenderClient(15, stadium, scene, mRemovableModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_REMOVABLE, stadium, scene, mRemovableModel, 0);
     fn_80314B8C(lbl_8061FEDC, mRemovableModel, scene->mScoreboard, scene);
-    new ((cMemHeap*)0) cActorRenderClient(17, stadium, scene, mAlphaBlendModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_ALPHA_BLEND, stadium, scene, mAlphaBlendModel, 0);
     fn_80314B8C(lbl_8061FEDC, mAlphaBlendModel, scene->mScoreboard, scene);
-    new ((cMemHeap*)0) cActorRenderClient(18, stadium, scene, mColourAddModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_COLOUR_ADD, stadium, scene, mColourAddModel, 0);
     fn_80314B8C(lbl_8061FEDC, mColourAddModel, scene->mScoreboard, scene);
     // This model has a client already when there is one, and so it is drawn twice.
-    new ((cMemHeap*)0) cActorRenderClient(22, stadium, scene, mUserAlignedModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_USER_ALIGNED, stadium, scene, mUserAlignedModel, 0);
     fn_80314B8C(lbl_8061FEDC, mUserAlignedModel, scene->mScoreboard, scene);
-    if (store->mUnk328) {
-        new ((cMemHeap*)0) cActorRenderClient(16, stadium, scene, mTrackModel, 0);
+    if (store->mIsOwnerBallpark) {
+        new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_TRACK, stadium, scene, mTrackModel, 0);
         fn_80314B8C(lbl_8061FEDC, mTrackModel, scene->mScoreboard, scene);
         int background = store->mBackground;
         if (background == 0) {
-            new ((cMemHeap*)0) cActorRenderClient(19, stadium, scene, mBackground0Model, 0);
+            new ((cMemHeap*)0) cActorRenderClient(
+                    STADIUM_PART_BACKGROUND0, stadium, scene, mBackground0Model, 0);
             fn_80314B8C(lbl_8061FEDC, mBackground0Model, scene->mScoreboard, scene);
         }
         if (background == 1) {
-            new ((cMemHeap*)0) cActorRenderClient(20, stadium, scene, mBackground1Model, 0);
+            new ((cMemHeap*)0) cActorRenderClient(
+                    STADIUM_PART_BACKGROUND1, stadium, scene, mBackground1Model, 0);
             fn_80314B8C(lbl_8061FEDC, mBackground1Model, scene->mScoreboard, scene);
         }
         if (background == 2) {
-            new ((cMemHeap*)0) cActorRenderClient(21, stadium, scene, mBackground2Model, 0);
+            new ((cMemHeap*)0) cActorRenderClient(
+                    STADIUM_PART_BACKGROUND2, stadium, scene, mBackground2Model, 0);
             fn_80314B8C(lbl_8061FEDC, mBackground2Model, scene->mScoreboard, scene);
         }
     }
     if (mCameramenModel) {
-        new ((cMemHeap*)0) cActorRenderClient(13, stadium, scene, mCameramenModel, 0);
+        new ((cMemHeap*)0) cActorRenderClient(
+                STADIUM_PART_CAMERAMEN, stadium, scene, mCameramenModel, 0);
         // There have to be as many places as the model has groups: the count of the places isn't looked at.
         int count = mCameramenModel->GetGroupCount();
         int group;
         for (group = 0; group < count; ++group)
-            stadium->AddNamedResource(mCameramenModel->GetGroup(group), mCameramenModel->GetGroupName(group));
+            stadium->AddCameraMan(mCameramenModel->GetGroup(group),
+                                  mCameramenModel->GetGroupName(group));
         for (group = 0; group < count; ++group)
-            stadium->SetResourcePosition(cameramenNames[group], cameramenPositions[group]);
+            stadium->SetCameraManPosition(cameramenNames[group], cameramenPositions[group]);
     }
-    cActorRenderClient* crowdClient = new ((cMemHeap*)0) cActorRenderClient(5, stadium, scene, 0, 0);
+    cActorRenderClient* crowdClient = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel;
     crowdModel.SetModel(mCrowdModel.mModel);
-    crowdModel.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowdClient->SetModel(crowdModel);
-    cActorRenderClient* crowd0Client = new ((cMemHeap*)0) cActorRenderClient(6, stadium, scene, 0, 0);
+    cActorRenderClient* crowd0Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION0, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel0;
     crowdModel0.SetModel(mCrowdSection0Model.mModel);
-    crowdModel0.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel0.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd0Client->SetModel(crowdModel0);
-    cActorRenderClient* crowd1Client = new ((cMemHeap*)0) cActorRenderClient(7, stadium, scene, 0, 0);
+    cActorRenderClient* crowd1Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION1, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel1;
     crowdModel1.SetModel(mCrowdSection1Model.mModel);
-    crowdModel1.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel1.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd1Client->SetModel(crowdModel1);
-    cActorRenderClient* crowd2Client = new ((cMemHeap*)0) cActorRenderClient(8, stadium, scene, 0, 0);
+    cActorRenderClient* crowd2Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION2, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel2;
     crowdModel2.SetModel(mCrowdSection2Model.mModel);
-    crowdModel2.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel2.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd2Client->SetModel(crowdModel2);
-    cActorRenderClient* crowd3Client = new ((cMemHeap*)0) cActorRenderClient(9, stadium, scene, 0, 0);
+    cActorRenderClient* crowd3Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION3, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel3;
     crowdModel3.SetModel(mCrowdSection3Model.mModel);
-    crowdModel3.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel3.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd3Client->SetModel(crowdModel3);
-    cActorRenderClient* crowd4Client = new ((cMemHeap*)0) cActorRenderClient(10, stadium, scene, 0, 0);
+    cActorRenderClient* crowd4Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION4, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel4;
     crowdModel4.SetModel(mCrowdSection4Model.mModel);
-    crowdModel4.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel4.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd4Client->SetModel(crowdModel4);
-    cActorRenderClient* crowd5Client = new ((cMemHeap*)0) cActorRenderClient(11, stadium, scene, 0, 0);
+    cActorRenderClient* crowd5Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION5, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel5;
     crowdModel5.SetModel(mCrowdSection5Model.mModel);
-    crowdModel5.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel5.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd5Client->SetModel(crowdModel5);
 
     float windSpeed = 0.0f;
@@ -2753,63 +2771,63 @@ int cStadiumAssets::IsFileUsed(int file)
 {
     ResourceTagStore* store = lbl_8061EA68;
     if (file == kFileCrowdInstancesModel || file == kFileCrowdInstancesRelocations)
-        return !store->mUnk328;
+        return !store->mIsOwnerBallpark;
     if (file == kFileTrackModel || file == kFileTrackRelocations) {
-        if (store->mUnk328)
+        if (store->mIsOwnerBallpark)
             return 1;
         return 0;
     }
     int background = store->mBackground;
     if (file == kFileBackground0Model || file == kFileBackground0Relocations || file == kFileBackground0Textures) {
-        if (!store->mUnk328)
+        if (!store->mIsOwnerBallpark)
             return 0;
         return background == 0;
     }
     if (file == kFileBackground1Model || file == kFileBackground1Relocations || file == kFileBackground1Textures) {
-        if (!store->mUnk328)
+        if (!store->mIsOwnerBallpark)
             return 0;
         return background == 1;
     }
     if (file == kFileBackground2Model || file == kFileBackground2Relocations || file == kFileBackground2Textures) {
-        if (!store->mUnk328)
+        if (!store->mIsOwnerBallpark)
             return 0;
         return background == 2;
     }
     int dirt = store->mDirt;
     if (file == kFileDirtTextures2) {
-        if (!store->mUnk328)
+        if (!store->mIsOwnerBallpark)
             return 0;
-        if (store->mUnk3E4)
+        if (store->mHasArtificialTurf)
             return 0;
         return dirt == 2;
     }
     if (file == kFileDirtTextures0) {
-        if (!store->mUnk328)
+        if (!store->mIsOwnerBallpark)
             return 0;
-        if (store->mUnk3E4)
+        if (store->mHasArtificialTurf)
             return 0;
         return dirt == 0;
     }
     if (file == kFileDirtTextures1) {
-        if (!store->mUnk328)
+        if (!store->mIsOwnerBallpark)
             return 0;
-        if (store->mUnk3E4)
+        if (store->mHasArtificialTurf)
             return 0;
         return dirt == 1;
     }
     int logo = store->mFieldLogo;
     if (file == kFileLogoTextures0) {
-        if (!store->mUnk328)
+        if (!store->mIsOwnerBallpark)
             return 0;
         return logo == 0;
     }
     if (file == kFileLogoTextures1) {
-        if (!store->mUnk328)
+        if (!store->mIsOwnerBallpark)
             return 0;
         return logo == 1;
     }
     if (file == kFileLogoTextures2) {
-        if (!store->mUnk328)
+        if (!store->mIsOwnerBallpark)
             return 0;
         return logo == 2;
     }
@@ -2895,7 +2913,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     EAGLAnim::Skeleton* skeleton = 0;
     char path[260] = "";
     mFileSizes.mTextures = 0;
-    mTextureMemory = 0;
+    mFileSizes.mTextureMemory = 0;
     int crowd = 0;
     Release();
     ClearUnk8061EA00();
@@ -2903,13 +2921,13 @@ int cStadiumAssets::Load(int stadium, float attendance)
     mTagsPending = 1;
     ResourceTagStore* store = lbl_8061EA68;
     if (stadium == STADIUM_VENUDAY || stadium == STADIUM_VENUNITE) {
-        store->mUnk328 = 1;
-        store->mUnknown3E8 = 1;
-        if (store->mUnk3E4)
+        store->mIsOwnerBallpark = 1;
+        store->mHasNewChoices = 1;
+        if (store->mHasArtificialTurf)
             store->mGrass = 2;
     } else {
-        store->mUnk328 = 0;
-        store->mUnknown3E8 = 0;
+        store->mIsOwnerBallpark = 0;
+        store->mHasNewChoices = 0;
     }
     const char* names[kFileCount] = {
         "cram.gsh", "field%d.gsh", "crowd%d.gsh", "sky%d.gsh", "mstadium.ord", "mstadium.orl",
@@ -2969,12 +2987,12 @@ int cStadiumAssets::Load(int stadium, float attendance)
         if (lbl_8061E978->mMowPattern == kMowPattern1)
             field = 2;
     }
-    if (store->mUnk328) {
+    if (store->mIsOwnerBallpark) {
         if (store->mMowPattern == kMowPattern0)
             field = 0;
         if (store->mMowPattern == kMowPattern1)
             field = 1;
-        if (store->mUnk3E4)
+        if (store->mHasArtificialTurf)
             field = 2;
         if (field == 0)
             lbl_8061E978->mMowPattern = kMowPattern0;
@@ -3008,7 +3026,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
             if (i == kFileStadiumTextures || i == kFileFieldTextures || i == kFileCrowdTextures ||
                 i == kFileSkyTextures) {
                 mFileSizes.mTextures += sizes[i];
-                mTextureMemory += GetShapeFileMemory((SHAPEFILE*)images[i], sizes[i]);
+                mFileSizes.mTextureMemory += GetShapeFileMemory((SHAPEFILE*)images[i], sizes[i]);
             }
             Unk802ACDB4();
         }
@@ -3074,7 +3092,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     mFieldShapeFile = (SHAPEFILE*)images[kFileFieldTextures];
     mCrowdShapeFile = (SHAPEFILE*)images[kFileCrowdTextures];
     mSkyShapeFile = (SHAPEFILE*)images[kFileSkyTextures];
-    if (store->mUnk328) {
+    if (store->mIsOwnerBallpark) {
         int dirt = store->mDirt;
         if (dirt == 2)
             mDirtShapeFile = (SHAPEFILE*)images[kFileDirtTextures2];
@@ -3083,7 +3101,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
         if (dirt == 1)
             mDirtShapeFile = (SHAPEFILE*)images[kFileDirtTextures1];
         // This is the same file again.
-        if (store->mUnk3E4 && dirt == 0)
+        if (store->mHasArtificialTurf && dirt == 0)
             mDirtShapeFile = (SHAPEFILE*)images[kFileDirtTextures0];
         int logo = store->mFieldLogo;
         if (logo == 0)
@@ -3144,14 +3162,14 @@ int cStadiumAssets::Load(int stadium, float attendance)
     LoadModel(&mCamAlignedLoader, &mCamAlignedModel, sizes, kFileCamAlignedModel, camAlignedRelocations, &skeleton, 0,
               1);
     LoadModel(&mRemovableLoader, &mRemovableModel, sizes, kFileRemovableModel, removableRelocations, &skeleton, 0, 1);
-    if (store->mUnk328)
+    if (store->mIsOwnerBallpark)
         LoadModel(&mTrackLoader, &mTrackModel, sizes, kFileTrackModel, trackRelocations, &skeleton, 0, 1);
     LoadModel(&mAlphaBlendLoader, &mAlphaBlendModel, sizes, kFileAlphaBlendModel, alphaBlendRelocations, &skeleton, 0,
               1);
     LoadModel(&mColourAddLoader, &mColourAddModel, sizes, kFileColourAddModel, colourAddRelocations, &skeleton, 0, 1);
     LoadModel(&mUserAlignedLoader, &mUserAlignedModel, sizes, kFileUserAlignedModel, userAlignedRelocations, &skeleton,
               0, 1);
-    if (store->mUnk328) {
+    if (store->mIsOwnerBallpark) {
         int background = store->mBackground;
         if (background == 0) {
             mBackground0ShapeFile = (SHAPEFILE*)images[kFileBackground0Textures];
@@ -3168,7 +3186,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
             LoadModel(&mBackground2Loader, &mBackground2Model, sizes, kFileBackground2Model, background2Relocations,
                       &skeleton, &mBackground2ShapeFile, 1);
         }
-        if (!store->mUnk3E4)
+        if (!store->mHasArtificialTurf)
             SetModelTextures(mFieldModel, mDirtShapeFile);
         SetModelTextures(mRemovableModel, mLogoShapeFile);
     }
@@ -3216,7 +3234,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     EAGL::TAR* crowdTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("low1"));
     ReplaceRenderCollectionTexture(&mCrowdInstances, crowdTexture);
     EAGL::DynamicLoader::RegisterVar("InstanceTexture", mCrowdInstances.mTexture);
-    if (!store->mUnk328)
+    if (!store->mIsOwnerBallpark)
         LoadModel(&mCrowdInstancesLoader, &mCrowdInstances.mModel, sizes, kFileCrowdInstancesModel,
                   crowdInstancesRelocations, &skeleton, 0, 1);
     ReadCrowdPlacement(crowdPlacement);
@@ -3325,7 +3343,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
         ::operator delete(crowdSection5Relocations);
     if (userAlignedRelocations)
         ::operator delete(userAlignedRelocations);
-    if (store->mUnk328) {
+    if (store->mIsOwnerBallpark) {
         if (trackRelocations)
             ::operator delete(trackRelocations);
         int background = store->mBackground;
@@ -3465,7 +3483,7 @@ void cStadiumAssets::Release()
     if (mColourAddModel)
         mColourAddModel = 0;
     ReleaseResourceLoaderHandle(&mColourAddLoader);
-    if (store->mUnk328) {
+    if (store->mIsOwnerBallpark) {
         int background = store->mBackground;
         if (background == 0) {
             if (mBackground0Model)
@@ -3521,7 +3539,7 @@ void cStadiumAssets::Release()
     if (mShadowModel)
         mShadowModel = 0;
     ReleaseResourceLoaderHandle(&mShadowLoader);
-    if (!store->mUnk328) {
+    if (!store->mIsOwnerBallpark) {
         if (mUnk1E0)
             mUnk1E0 = 0;
         ReleaseResourceLoaderHandle(&mCrowdInstancesLoader);
