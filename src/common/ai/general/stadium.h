@@ -158,12 +158,10 @@ struct cStadiumUserAligned {
     void SetVisible(int isVisible) { mGroup->mIsVisible = isVisible; }
 
     COORD3 mPosition;
-    char mPadC[0x14];           // 0x0C not read
-    EAGL::Transform mTransform; // 0x20 the element's own turn and place
+    EAGL::Transform mTransform __attribute__((aligned(32))); // 0x20 the element's turn and place
     COORD3 mAngles;             // 0x60 what it was made from, in degrees
     EAGL::Model::Group* mGroup; // 0x6C
     char mName[STADIUM_NAME_LENGTH]; // 0x70
-    char mPad90[0x10];          // 0x90 not read
 };
 
 // A place in the ballpark and the way to face there: in radians on the bench, and in degrees as the
@@ -315,7 +313,6 @@ private:
     int mCameraManCount;                           // 0x540
     cStadiumCamAligned mCamAligned[MAX_CAM_ALIGNED]; // 0x544
     int mUserAlignedCount;                         // 0x1144
-    char mPad1148[0x18];                           // 0x1148 not read
     cStadiumUserAligned mUserAligned[MAX_USER_ALIGNED]; // 0x1160
     cStadiumLocation mBenchPlaces[2][NUM_BENCH_PLACES]; // 0x1B60 the manager's first
     COORD3 mDugoutCorners[2][NUM_DUGOUT_CORNERS];  // 0x1C60
@@ -331,7 +328,6 @@ private:
     float mNextWindSpeed;                          // 0x1D64 the wind it is changing to
     float mNextWindDirection;                      // 0x1D68
     bool mHomeAtThirdBase;                         // 0x1D6C the home side has the dugout there
-    char mPad1D70[0x10];                           // 0x1D70 remaining stadium allocation
 };
 
 // In progress: the animation client driving the stadium's scoreboard.

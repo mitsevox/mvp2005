@@ -496,7 +496,7 @@ void cStadium::SetNetScale(float scale)
 }
 
 // Draws the net behind home plate. Some cameras hide it, and in scene mode 7 it is gone once the
-// ball is hit unless the camera is behind home plate or follows the ball.
+// ball is hit unless the camera is behind home plate or still shows the batter.
 void cStadium::DrawNet()
 {
     bool isHidden = false;
@@ -505,8 +505,8 @@ void cStadium::DrawNet()
         isHidden = scene->mDrawnLayer->mCameraView->GetTunables()->IsNetHidden();
     if (scene->mMode == 7) {
         cPresentationCamera* camera = scene->GetLayerCamera(cTPScene::kMainLayer);
-        if (scene->mBall->mAction == BALL_HIT && !camera->IsPostHitCamera()
-            && !camera->mIsBehindHome)
+        if (scene->mBall->mAction == BALL_HIT && !camera->IsBattingView()
+            && !camera->IsSeenFromBehindHome())
             isHidden = true;
     }
     cActorModelPart* net = mModel.FindPart(STADIUM_PART_NET);
@@ -756,8 +756,8 @@ void cStadium::SelectFieldGroups(bool lowDetail)
         if (scene && scene->mDrawnLayer && scene->mDrawnLayer->mCamera) {
             cPresentationCamera* camera = scene->mDrawnLayer->mCamera;
             if (!scene->IsScriptHeld() && !scene->mReplay->IsActive()
-                && !scene->mDrawnLayer->mReplay && camera->IsPostHitCamera()
-                && !camera->mDebugCameraOn && !camera->Slot10()
+                && !scene->mDrawnLayer->mReplay && camera->IsBattingView()
+                && !camera->mDebugCameraOn && !camera->IsPitcherView()
                 && groups->HasGroup(FIELD_GROUP_LINE_CURVE))
                 groups->Disable(FIELD_GROUP_LINE_CURVE);
         }

@@ -413,8 +413,8 @@ int cFEEventHandlerGame::Show(int view) {
         break;
     case FEHANDLER_VIEW_GAME_STATUS:
         if (mScreen) {
-            if (!mScene->GetLayerCamera(1)->IsPostHitCamera() || mScreen->IsMessageShown()
-                || !gDrawGameStatus || mScene->mPitchMeter->IsWaiting()) {
+            if (!mScene->GetLayerCamera(1)->IsBattingView() || mScreen->IsMessageShown() || !gDrawGameStatus
+                || mScene->mPitchMeter->IsWaiting()) {
                 mScreen->SetGameStatusShown(false);
             } else {
                 mScreen->SetGameStatusShown(fn_802FDAB4(mScene->mUnk724));

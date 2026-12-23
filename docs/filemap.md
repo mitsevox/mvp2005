@@ -269,7 +269,7 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `unk/unk_8016FF40.cpp` | 0x8016FF40..0x80175810 | 144 | - |
 | `unk/unk_80175810.cpp` | 0x80175810..0x80176620 | 2 | - |
 | `common/assetmanager/assetmanager_all.cpp` | 0x802ACDB4..0x802CB808 | 389 | assetmanager |
-| `unk/unk_802CB808.cpp` | 0x802CB808..0x802D73E8 | 154 | - |
+| `common/camera/camera_all.cpp` | 0x802CB808..0x802D73E8 | 154 | - |
 | `unk/unk_802D73E8.cpp` | 0x802D73E8..0x802DE370 | 116 | - |
 | `unk/unk_802F3ABC.cpp` | 0x802F3ABC..0x80303AC4 | 141 | - |
 | `common/render/render_all.cpp` | 0x80303AC4..0x80323B3C | 527 | - |

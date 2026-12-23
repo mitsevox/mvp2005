@@ -3,6 +3,7 @@
 #include "common/ai/general/gameevent.h"
 #include "common/ai/general/stadium.h"
 #include "common/ai/scenes/scene.h"
+#include "common/camera/presentationcamera.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/ingamedata/backend.h"
@@ -19,7 +20,6 @@
 
 int CheckControllerAvailable(int slot, int checkMode);
 extern "C" int fn_802D7D64(int pad);
-extern "C" void fn_802D61AC(cPresentationCamera* camera, int view, int isPreview);
 
 // The four pages, as the layout names them.
 static const char* sSettingsPageNames[] = {"GAMEPLAY", "VISUAL", "CONTROLLER", "AUDIO"};
@@ -159,7 +159,7 @@ void cFEIngameSettings::OnSpin(cFESpinGroup* spin, bool next) {
         break;
     case PAGE_VISUAL: {
         int view = GetChoices(mGrid, 0)->GetIndex();
-        fn_802D61AC(GetSceneAt(0)->GetLayerCamera(1), view, 1);
+        GetSceneAt(0)->GetLayerCamera(1)->SetBattingView(view, 1);
         break;
     }
     }
@@ -537,7 +537,7 @@ void cFEIngameSettings::RestoreVolumes() {
 // Puts the camera back where the settings have it.
 void cFEIngameSettings::RestoreCamera() {
     int view = GetSceneAt(0)->mBackend->mSettings->mUnk124;
-    fn_802D61AC(GetSceneAt(0)->GetLayerCamera(1), view, 0);
+    GetSceneAt(0)->GetLayerCamera(1)->SetBattingView(view, 0);
 }
 
 // The lines follow the screen.

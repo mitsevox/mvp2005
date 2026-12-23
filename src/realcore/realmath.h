@@ -421,11 +421,6 @@ inline float GetHeading(const COORD3& direction) {
     return atan2f(direction.x, direction.z);
 }
 
-// An angle in radians without its whole turns, from -pi to pi.
-inline float WrapAngle(float angle) {
-    return angle - (float)floor(angle * 0.15915494f + 0.5f) * 6.2831855f;
-}
-
 // The unit vector along v, or zero when v is zero.
 inline COORD3 Normalize(const COORD3& v) {
     float length = Length(v);
@@ -453,6 +448,11 @@ inline float Abs(float x) {
 // -1 for a negative number, else 1.
 inline float Sign(float value) {
     return value < 0.0f ? -1.0f : 1.0f;
+}
+
+// Takes whole turns off an angle in radians, so that it is between -pi and pi.
+inline float WrapAngle(float angle) {
+    return angle - (float)floor(angle * 0.15915494f + 0.5f) * 6.2831855f;
 }
 
 // The value, held between 0 and 1.

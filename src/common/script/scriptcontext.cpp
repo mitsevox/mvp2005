@@ -126,9 +126,9 @@ void cScriptPlayback::Cleanup()
     cPresentationCamera* camera = mView->mCamera;
     if (mScene->GetLayer(cTPScene::kMainLayer) == mView && camera->IsOverridden())
         gGameLoop->mBlankFrames = 10;
-    fn_802D59C0(camera, 0, 0);
+    camera->SetScriptCamera(0, 0);
     cCameraHandheldSettings handheld;
-    fn_802D5A64(camera, 0, 0, 0, &handheld, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1);
+    camera->SetScriptMovement(0, 0, 0, &handheld, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1);
     camera->Snap();
     if (mScene->GetLayer(cTPScene::kMainLayer) != mView)
         mView->mVisible = 0;

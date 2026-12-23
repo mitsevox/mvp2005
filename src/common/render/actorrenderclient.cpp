@@ -395,7 +395,7 @@ void cActorShadowRenderClient::Draw()
     if (!layer || !layer->mCamera)
         return;
     // No shadow is left out with the batting camera in which left and right change places.
-    if (!layer->mCamera->Slot10() && ((cPlayer*)mActor)->mShownSlot != kSlotPitcher
+    if (!layer->mCamera->IsPitcherView() && ((cPlayer*)mActor)->mShownSlot != kSlotPitcher
         && ((cPlayer*)mActor)->GetShownLevel(-1) == kFarthestModelLevel) {
         cScriptPlayback* playback = scene->GetLayerPlayback(cSceneBase::kMainLayer);
         if (playback && !playback->GetPlaybackActive()) {
