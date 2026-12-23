@@ -436,6 +436,8 @@ void RenderModelGroupSlots::Reset()
     mCount = 0;
 }
 
+// EA's slip: the count goes up before it is tested and stays up. The last slot is never given to a group that
+// is not in the list, and with too many groups EnableAll reads past the end of the table.
 void RenderModelGroupSlots::Bind(EAGL::Model* model, const char* const* names, int count, int usesChains)
 {
     mUsesChains = usesChains;

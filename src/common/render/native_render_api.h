@@ -170,7 +170,8 @@ inline void cDepthOfFieldBlend::Clear()
     mVisualize = false;
 }
 
-// Called with each model of a player when the ballpark's light changes. Does nothing in this build.
+// Called with the models of the players and the ball when they are loaded and when the ballpark's light
+// changes. Does nothing in this build.
 void LightModel(EAGL::Model* model);
 
 // The part of the render manager that other libraries can call: they draw a picture of their own on
@@ -211,8 +212,8 @@ class cRenderManager : public cRenderManagerBase
 {
 public:
     cRenderManager();
-    virtual void BeginPicture() { BeginPicture(3); }
-    virtual void EndPicture() { EndPicture(3); }
+    virtual void BeginPicture();
+    virtual void EndPicture();
     virtual cPresentationView* GetView() { return GetDefaultView(); }
     virtual void DrawText(float x, float y, const char* text, unsigned int colour);
     virtual ~cRenderManager();

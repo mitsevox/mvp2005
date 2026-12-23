@@ -484,7 +484,7 @@ int cRenderManager::GetDepthWrites()
 // Starts a picture. The players' debug lines start at the top of it again.
 void cRenderManager::BeginPicture(int mode)
 {
-    if (mode == 3) {
+    if (mode == cPresentationView::kScreenView) {
         if (gDisplayLodStats)
             gLodStatsY = 0.1f;
         mpTargets->mpContext->BeginFrame();
@@ -495,7 +495,7 @@ void cRenderManager::BeginPicture(int mode)
 // next one.
 void cRenderManager::EndPicture(int mode)
 {
-    if (mode == 3) {
+    if (mode == cPresentationView::kScreenView) {
         mpTargets->mpContext->EndFrame();
         if (gForceVSyncOff != lbl_8061FF10) {
             lbl_8061FF10 = gForceVSyncOff;
@@ -594,6 +594,17 @@ void cRenderManager::DrawText(float x, float y, const char* text, int white, int
     else
         assetManager->GetFont(fontIndex)->states[0] = cFloatColor(1.0f, 1.0f, 1.0f, 1.0f, 1.0f).PackRgba();
     FONT_drawtexta(assetManager->GetFont(fontIndex), x * mRenderWidth, y * mRenderHeight, text);
+}
+
+// For the screen, not for one of the textures.
+inline void cRenderManager::BeginPicture()
+{
+    BeginPicture(cPresentationView::kScreenView);
+}
+
+inline void cRenderManager::EndPicture()
+{
+    EndPicture(cPresentationView::kScreenView);
 }
 
 // Draws it in the font that is always loaded.
@@ -733,7 +744,7 @@ void cRenderManager::DrawTexture(EAGL::TAR* texture, float x, float y, float wid
         textureCorners[3].y = 0.9f;
     }
     cFloatColor white(1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-    BeginPicture(3);
+    BeginPicture(cPresentationView::kScreenView);
     cPresentationView* view = GetDefaultView();
     view->mViewPort->SetOrthographicScreenSpace(0.0f, 200.0f);
     view->mViewPort->BeginView();
@@ -743,7 +754,7 @@ void cRenderManager::DrawTexture(EAGL::TAR* texture, float x, float y, float wid
     DrawStamp(texture, corners, textureCorners, 0, white);
     mClientPool->Update();
     view->mViewPort->EndView();
-    EndPicture(3);
+    EndPicture(cPresentationView::kScreenView);
 }
 
 // Copies the picture on the screen into a texture.
@@ -770,7 +781,7 @@ void cRenderManager::SavePicture()
 void cRenderManager::DrawSavedPicture()
 {
     if (mSavedPictureShape && mSavedPicture) {
-        BeginPicture(3);
+        BeginPicture(cPresentationView::kScreenView);
         cPresentationView* view = GetDefaultView();
         view->mViewPort->SetOrthographicScreenSpace(0.0f, 200.0f);
         view->mViewPort->BeginView();
@@ -781,7 +792,7 @@ void cRenderManager::DrawSavedPicture()
         DrawStamp(mSavedPicture, corners, textureCorners, 0, white);
         mClientPool->Update();
         view->mViewPort->EndView();
-        EndPicture(3);
+        EndPicture(cPresentationView::kScreenView);
     }
 }
 
@@ -801,7 +812,7 @@ void cRenderManager::ReleaseSavedPicture()
 // Shows a message about the disc or the console in the middle of a black screen.
 void cRenderManager::ShowMessage(const unsigned short* message, int drawLines)
 {
-    BeginPicture(3);
+    BeginPicture(cPresentationView::kScreenView);
     cPresentationView* view = GetDefaultView();
     view->mViewPort->SetOrthographicScreenSpace(0.0f, 200.0f);
     view->mViewPort->BeginView();
@@ -815,7 +826,7 @@ void cRenderManager::ShowMessage(const unsigned short* message, int drawLines)
     const float y = 0.5f;
     DrawText(x, y, message, 1, cAssetManager::kReservedFont);
     view->mViewPort->EndView();
-    EndPicture(3);
+    EndPicture(cPresentationView::kScreenView);
 }
 
 // The lines behind a message: two points for each of up to 25 lines, the oldest given up first.
@@ -923,8 +934,8 @@ void cRenderManager::ShowGameLoadingScreen()
     lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
     lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
     lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->BeginPicture(3);
-    lbl_8061FEDC->EndPicture(3);
+    lbl_8061FEDC->BeginPicture(cPresentationView::kScreenView);
+    lbl_8061FEDC->EndPicture(cPresentationView::kScreenView);
     delete texture;
     MEM_free(shapes);
 }
@@ -947,8 +958,8 @@ void cRenderManager::ShowFrontendLoadingScreen()
     lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
     lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
     lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->BeginPicture(3);
-    lbl_8061FEDC->EndPicture(3);
+    lbl_8061FEDC->BeginPicture(cPresentationView::kScreenView);
+    lbl_8061FEDC->EndPicture(cPresentationView::kScreenView);
     delete texture;
     MEM_free(shapes);
 }
@@ -971,8 +982,8 @@ void cRenderManager::ShowBootScreen()
     lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
     lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
     lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->BeginPicture(3);
-    lbl_8061FEDC->EndPicture(3);
+    lbl_8061FEDC->BeginPicture(cPresentationView::kScreenView);
+    lbl_8061FEDC->EndPicture(cPresentationView::kScreenView);
     delete texture;
     MEM_free(shapes);
     lbl_8061FF3C = TIMER_getticks();

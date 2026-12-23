@@ -103,13 +103,15 @@ void cActorRenderClient::UpdatePose()
         cPlayer* player = (cPlayer*)mActor;
         int profile;
         if (player->mSlot == kSlotUmpire) {
-            profile = 0; // the skeleton as it is
+            profile = 0; // the place that no player has
         } else if (player->mScene->mMode == 1) { // the menus, where a player is made
             if (gIsMenuPlayerNew)
-                profile = 1;
+                profile = 1; // the place of the first created player
             else
                 profile = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, gMenuPlayer);
         } else {
+            // The created players have the places 1 to 25, for the numbers 0 to 24. EA's slip: 25, which the
+            // random players of one body type get, stays 25, so they are built like the last created player.
             int build = player->mAppearance.mBoneProfile;
             if (build < LAST_FREE_BONE_PROFILE)
                 profile = build + 1;
@@ -159,8 +161,8 @@ void cActorRenderClient::SetDiffuse(EAGL::Model*, const COORD4& colour)
     GlobalDiffuse = colour;
 }
 
-// White without a pose, without a ballpark's shadow, and in the pictures that go into the first of the render
-// manager's textures.
+// White without a pose and without a ballpark's shadow. A view of kind 1 would have it white too, but every
+// view is made with kScreenView.
 COORD4 cActorRenderClient::GetLight()
 {
     COORD4 white;
@@ -249,14 +251,15 @@ void cActorRenderClient::DrawHead(int)
     }
 }
 
-// Draws the shadow of a player: their model, pressed flat on the ground. The batter's has the bat in it, and
-// between plays it is soft: more copies, a little larger and smaller, are drawn over it, each one weaker.
+// Draws the shadow of a player: their model, pressed flat on the ground. The batter's is soft and has the bat
+// in it whenever no live play is shown: more copies, a little larger and smaller, are drawn over it, each one weaker.
+// In a live play the batter gets the plain shadow of everyone else, without the bat.
 void cActorShadowRenderClient::DrawShadow(EAGL::Model* model, const MATRIX4& place, COORD3& position,
                                           cTPScene* scene, const COORD3& middle)
 {
     if (!model)
         return;
-    int isSoft = 1; // always
+    bool isSoft = true; // always
     cRenderManager* render = lbl_8061FEDC;
     EAGL::Model* batModel = 0;
     render->BeginShadow();
@@ -312,7 +315,7 @@ void cActorShadowRenderClient::DrawShadow(EAGL::Model* model, const MATRIX4& pla
         }
         float outerStep = 1.0f / (outer + 1);
         float innerStep = 1.0f / (inner + 1);
-        // The size and the weight of each copy: two larger, one smaller, and three more that are never drawn.
+        // The size and the weight of each copy: two larger, one smaller, and three that are never drawn.
         COORD3 scales[6] = {
             { 1.05f, 1.01f, 1.05f }, { 1.075f, 1.015f, 1.075f }, { 0.95f, 0.995f, 0.95f },
             { 1.1f, 1.025f, 1.1f },  { 1.125f, 1.03f, 1.125f },  { 0.9f, 0.99f, 0.9f }
@@ -388,7 +391,7 @@ void cActorShadowRenderClient::Draw()
     COORD3 middle = gZeroCoord3;
     middle.y = transform.m.m44[1][1] * 36.0f;
     if (!isOffMound)
-        position.y = 0.0f; // the mound's own shadow is drawn by the player
+        position.y = 0.0f; // cPlayer::DrawMoundShadow draws the player's shadow on the mound itself
     COORD3 camera = mActor->GetScene()->mDrawnLayer->mCameraView->GetPosition();
     const float ratio = 0.004f;
     cPresentationView* layer = scene->GetLayer(cSceneBase::kMainLayer);
@@ -516,7 +519,8 @@ cBatShadowRenderClient::~cBatShadowRenderClient()
 {
 }
 
-// Draws the shadow of a bat that lies on its own. One that is held is in the shadow of the player.
+// Draws the shadow of a bat that lies on its own. One that is held has no shadow but the one that is part of
+// the batter's (see above).
 void cBatShadowRenderClient::Draw()
 {
     cBatActor* bat = (cBatActor*)mActor;

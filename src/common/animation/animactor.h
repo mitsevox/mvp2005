@@ -157,7 +157,7 @@ private:
 
 class cActorModel;
 
-// The parts of what moves. The ballpark's are 0 to 22.
+// The parts of what moves. The ballpark's are 0 to 22, and 32 is one that an animation moves.
 enum eActorPart {
     kPartBat = 23,
     kPartBody,
@@ -198,7 +198,7 @@ public:
 
     // Frees what the model holds; the actor's destructor calls it.
     void Release();
-    // Brings the model up to date with the actor's pose.
+    // Bends the skeleton to the actor's pose and draws every part.
     void Update();
 
     cNodeList mNodes;       // 0x00
