@@ -4,10 +4,13 @@
 #include "common/ai/physics/balltuning.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/fielder/fielderai.h"
+#include "common/ai/general/fieldpoints.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/general/stadium.h"
 #include "common/ai/physics/throwsolver.h"
+#include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/player/player.h"
+#include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
@@ -793,8 +796,8 @@ void cBallActor::Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3
     }
     float lob = tanf(12.0f * 0.017453294f);
     const float maxError = 6.0f;
-    COORD3 velocity = mFlight->FindVelocity(start, mPitchTarget, spin, BALL_PITCHED, 5, 0, speed,
-                                            lob, mTimeScale, 0.0f, maxError);
+    COORD3 velocity = mFlight->FindVelocity(start, mPitchTarget, speed, spin, BALL_PITCHED, 5, lob,
+                                            mTimeScale, 0.0f, maxError, 0);
     cBallPrediction prediction = Launch(start, mPitchTarget, velocity, spin, BALL_PITCHED, 0);
     COORD3 plateVelocity = mFlight->SampleVelocity(prediction.mOutcome.mPlateTime);
     mPlateSpeed = Length(plateVelocity);
@@ -823,7 +826,7 @@ void cBallActor::Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3
                   manager->GetPitchCountIndex());
         RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     }
-    mPlayable = 0;
+    mPlayable = PLAYABLE_UNKNOWN;
     mContactOffset = 0.0f;
     mReleaseTime = mScene->GetLiveTime();
     RecordPitchPath();
@@ -1069,7 +1072,7 @@ bool cBallActor::CheckFoul()
                             FLIGHT_OVER_WALL, FLIGHT_CAUGHT_UP };
             for (int i = 0; i < 6; i++) {
                 float now = mFlightTime;
-                float time = FindNextEventTime(0.0f, kinds[i]);
+                float time = FindNextEventTime(kinds[i], 0.0f);
                 if (time > 0.0f) {
                     float ahead = time - now;
                     COORD3 position = GetPositionAfter(ahead);
@@ -1103,7 +1106,7 @@ bool cBallActor::IsPlayable()
         return true;
     if (mScene->mMode != 0)
         return true;
-    return mPlayable == 1;
+    return mPlayable == PLAYABLE_YES;
 }
 
 // A bunt can always be played, and so can a fair ball that goes over the wall in fair ground or
@@ -1116,24 +1119,24 @@ bool cBallActor::IsPlayable()
 bool cBallActor::CheckPlayable()
 {
     if (mScene->mUnk700->mUnk3A4->mOffer.IsBunt()) {
-        mPlayable = 1;
+        mPlayable = PLAYABLE_YES;
         return true;
     }
     bool isFoul = IsFoul();
     cBallActor* ball = mScene->mBall;
     float overTime = GetOverWallTime();
     COORD3 landing = ball->GetPositionAfter(overTime);
-    float groundTime = ball->FindNextEventTime(0.0f, FLIGHT_GROUND);
+    float groundTime = ball->FindNextEventTime(FLIGHT_GROUND, 0.0f);
     if (!isFoul && overTime != -1.0f) {
         if (landing.x >= 0.0f && landing.z >= 0.0f) {
-            mPlayable = 1;
+            mPlayable = PLAYABLE_YES;
             return true;
         }
-        const float reach = 100.0f * 12.0f;
+        const float reach = 100.0f;
         float left = FlatLengthSquared(Subtract(landing, *mScene->mCollider->GetLeftFoulPole()));
         float right = FlatLengthSquared(Subtract(landing, *mScene->mCollider->GetRightFoulPole()));
-        if (left < reach * reach || right < reach * reach) {
-            mPlayable = 1;
+        if (left < FEET_SQUARED(reach) || right < FEET_SQUARED(reach)) {
+            mPlayable = PLAYABLE_YES;
             return true;
         }
     }
@@ -1143,33 +1146,33 @@ bool cBallActor::CheckPlayable()
         const float reach = 42.0f;
         const float reachSquared = reach * reach;
         if (DistanceSquared(middle, ball->GetPositionAfter(groundTime)) < reachSquared) {
-            mPlayable = 2;
+            mPlayable = PLAYABLE_NO;
             return false;
         }
     }
     if (isFoul && groundTime != -1.0f && groundTime < 0.5f) {
-        mPlayable = 2;
+        mPlayable = PLAYABLE_NO;
         return false;
     }
     if (isFoul) {
-        float wallTime = ball->FindNextEventTime(0.0f, FLIGHT_BALLPARK);
+        float wallTime = ball->FindNextEventTime(FLIGHT_BALLPARK, 0.0f);
         if (wallTime > 0.0f) {
             if (wallTime < groundTime) {
                 COORD3 position = ball->FindNextEvent(wallTime)->mPosition;
                 if (position.y > 120.0f) {
-                    mPlayable = 2;
+                    mPlayable = PLAYABLE_NO;
                     return false;
                 }
             } else if (wallTime < 1.5f) {
-                mPlayable = 2;
+                mPlayable = PLAYABLE_NO;
                 return false;
             }
         }
     }
     if (overTime >= 0.0f) {
-        float time = ball->FindNextEventTime(0.0f, FLIGHT_OVER_WALL);
+        float time = ball->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
         if (time < 1.0f) {
-            mPlayable = 2;
+            mPlayable = PLAYABLE_NO;
             return false;
         }
         COORD3 position = ball->FindNextEvent(time)->mPosition;
@@ -1177,64 +1180,64 @@ bool cBallActor::CheckPlayable()
         float speed = Length(velocity);
         float slope = velocity.y / speed;
         if (position.y < 240.0f) {
-            mPlayable = 1;
+            mPlayable = PLAYABLE_YES;
             return true;
         } else if (position.y < 480.0f) {
             if (fabsf(slope) < 0.7f) {
-                mPlayable = 2;
+                mPlayable = PLAYABLE_NO;
                 return false;
             }
-            mPlayable = 1;
+            mPlayable = PLAYABLE_YES;
             return true;
         } else if (position.y < 960.0f) {
             if (fabsf(slope) <= 0.7f) {
-                mPlayable = 2;
+                mPlayable = PLAYABLE_NO;
                 return false;
             }
-            mPlayable = 1;
+            mPlayable = PLAYABLE_YES;
             return true;
         }
-        mPlayable = 2;
+        mPlayable = PLAYABLE_NO;
         return false;
     }
     if (isFoul) {
         if (ball) {
             float peak = ball->GetPeakHeight();
             if (peak > 72.0f) {
-                float time = ball->FindNextEventTime(0.0f, FLIGHT_GROUND);
+                float time = ball->FindNextEventTime(FLIGHT_GROUND, 0.0f);
                 if (time > 0.0f) {
                     const cBallFlightEntry* event = ball->FindNextEvent(time);
                     if (event) {
                         COORD3 position = event->mPosition;
                         float radius = peak * 0.375f;
-                        if (IsLineupPlayerInRange(1, position, radius)) {
-                            mPlayable = 1;
+                        if (IsLineupPlayerInRange(kSlotCatcher, position, radius)) {
+                            mPlayable = PLAYABLE_YES;
                             return true;
                         }
-                        if (IsLineupPlayerInRange(2, position, radius)) {
-                            mPlayable = 1;
+                        if (IsLineupPlayerInRange(kSlotFirstBaseman, position, radius)) {
+                            mPlayable = PLAYABLE_YES;
                             return true;
                         }
-                        if (IsLineupPlayerInRange(4, position, radius)) {
-                            mPlayable = 1;
+                        if (IsLineupPlayerInRange(kSlotThirdBaseman, position, radius)) {
+                            mPlayable = PLAYABLE_YES;
                             return true;
                         }
-                        if (IsLineupPlayerInRange(8, position, radius)) {
-                            mPlayable = 1;
+                        if (IsLineupPlayerInRange(kSlotRightFielder, position, radius)) {
+                            mPlayable = PLAYABLE_YES;
                             return true;
                         }
-                        if (IsLineupPlayerInRange(6, position, radius)) {
-                            mPlayable = 1;
+                        if (IsLineupPlayerInRange(kSlotLeftFielder, position, radius)) {
+                            mPlayable = PLAYABLE_YES;
                             return true;
                         }
                     }
                 }
             }
         }
-        mPlayable = 2;
+        mPlayable = PLAYABLE_NO;
         return false;
     }
-    mPlayable = 1;
+    mPlayable = PLAYABLE_YES;
     return true;
 }
 
@@ -1261,12 +1264,12 @@ bool cBallActor::CheckHomeRun()
     if (mAction == BALL_HIT) {
         if (IsFoul())
             return false;
-        float overTime = FindNextEventTime(0.0f, FLIGHT_OVER_WALL);
+        float overTime = FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
         float now = mFlightTime;
         if (overTime != -1.0f) {
             float touchTime = -1.0f;
-            float wallTime = FindNextEventTime(0.0f, FLIGHT_BALLPARK);
-            float groundTime = FindNextEventTime(0.0f, FLIGHT_GROUND);
+            float wallTime = FindNextEventTime(FLIGHT_BALLPARK, 0.0f);
+            float groundTime = FindNextEventTime(FLIGHT_GROUND, 0.0f);
             COORD3 landing = GetPositionAfter(overTime);
             if (wallTime < 0.0f)
                 touchTime = groundTime;
@@ -1375,8 +1378,8 @@ void cBallActor::Throw(const COORD3& target, cPlayer* thrower, cPlayer* receiver
         aim.y = 3.0f;
     }
     const float maxError = 12.0f;
-    COORD3 velocity = mFlight->FindVelocity(from, aim, spin, BALL_THROWN, 10, 0, speed,
-                                            GetThrowLob(speed), mTimeScale, 0.0f, maxError);
+    COORD3 velocity = mFlight->FindVelocity(from, aim, speed, spin, BALL_THROWN, 10,
+                                            GetThrowLob(speed), mTimeScale, 0.0f, maxError, 0);
     cBallPrediction prediction = Launch(from, aim, velocity, spin, BALL_THROWN, 0);
     mFlightTime += -1.0f / 60.0f;
     if (thrower->GetUpdateHalf() == 0)
@@ -1530,7 +1533,7 @@ const cBallFlightEntry* cBallActor::FindNextEvent(float time)
 }
 
 // When the ball next has an event of this kind on its path.
-float cBallActor::FindNextEventTime(float time, int kind)
+float cBallActor::FindNextEventTime(int kind, float time)
 {
     return mFlight->FindNextEventTime(time, kind);
 }
@@ -1612,7 +1615,7 @@ float cBallActor::GetFirstSelectedEventTime(int* kind)
     int kinds[] = { FLIGHT_GROUND, FLIGHT_BALLPARK, FLIGHT_OVER_WALL, FLIGHT_CAUGHT_UP,
                     FLIGHT_FOUL_POLE };
     for (int i = 0; i < 5; ++i) {
-        float time = FindNextEventTime(0.0f, kinds[i]);
+        float time = FindNextEventTime(kinds[i], 0.0f);
         if (time > 0.0f && (earliest < 0.0f || time < earliest)) {
             if (kind)
                 *kind = kinds[i];
@@ -3777,14 +3780,14 @@ int cBallFlight::GetPoseState(float time)
     return from.mState;
 }
 
-COORD3 cBallFlight::FindVelocity(const COORD3& from, const COORD3& to, const COORD3& spin,
-                                 int action, int maxTries, cBallPrediction* prediction,
-                                 float speed, float lob, float timeScale, float unk4,
-                                 float maxError)
+COORD3 cBallFlight::FindVelocity(const COORD3& from, const COORD3& to, float speed,
+                                 const COORD3& spin, int action, int maxTries, float lob,
+                                 float timeScale, float unk4, float maxError,
+                                 cBallPrediction* prediction)
 {
-    return mActor->mScene->mThrowSolver->FindVelocity(mActor, from, to, spin, action, maxTries,
-                                                      prediction, speed, lob, timeScale, unk4,
-                                                      maxError);
+    return mActor->mScene->mThrowSolver->FindVelocity(mActor, from, to, speed, spin, action,
+                                                      maxTries, lob, timeScale, unk4, maxError,
+                                                      prediction);
 }
 
 // The strike zone grows and shrinks with the batter by this.

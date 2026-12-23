@@ -27,9 +27,9 @@ cThrowSolver::cThrowSolver() {}
 cThrowSolver::~cThrowSolver() {}
 
 COORD3 cThrowSolver::FindVelocity(cBallActor* ball, const COORD3& from, const COORD3& to,
-                                  const COORD3& spin, int action, int maxTries,
-                                  cBallPrediction* prediction, float speed, float lob,
-                                  float timeScale, float unk4, float maxError)
+                                  float speed, const COORD3& spin, int action, int maxTries,
+                                  float lob, float timeScale, float unk4, float maxError,
+                                  cBallPrediction* prediction)
 {
     cBallFlight* flight = ball->mFlight;
     int usesBallpark = flight->mUsesBallpark;
@@ -106,8 +106,8 @@ void cThrowSolver::BuildTable(cBallActor* ball, cPlayer* player)
             const float kMaxError = 60.0f;
             cBallPrediction prediction;
             cThrowOutcome& thrown = prediction.GetThrow();
-            flight->FindVelocity(from, to, gZeroCoord3, BALL_THROWN, 3, &prediction, speed,
-                                 GetThrowLob(speed), 1.0f, 0.0f, kMaxError);
+            flight->FindVelocity(from, to, speed, gZeroCoord3, BALL_THROWN, 3, GetThrowLob(speed),
+                                 1.0f, 0.0f, kMaxError, &prediction);
             float time = thrown.mArrivalTime;
             if (j == 0) {
                 row->mSamples[0].mDistance =
@@ -248,7 +248,7 @@ float cThrowSolver::GetThrowTime(cBallActor* ball, cPlayer* player, const COORD3
         return time;
     }
     cBallPrediction prediction;
-    ball->mFlight->FindVelocity(from, to, gZeroCoord3, BALL_THROWN, 2, &prediction, speed,
-                                GetThrowLob(speed), 1.0f, 0.0f, 120.0f);
+    ball->mFlight->FindVelocity(from, to, speed, gZeroCoord3, BALL_THROWN, 2, GetThrowLob(speed),
+                                1.0f, 0.0f, 120.0f, &prediction);
     return prediction.GetTime();
 }

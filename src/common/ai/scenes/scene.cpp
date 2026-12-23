@@ -700,9 +700,9 @@ void cTPScene::DrawHitTargets()
             time = ball->GetFlightTime();
             float groundTime = ball->GetFirstGroundTime();
             float wallTime = ball->GetFirstWallTime();
-            float event24 = ball->FindNextEventTime(0.0f, 24);
-            float event13 = ball->FindNextEventTime(0.0f, 13);
-            float event14 = ball->FindNextEventTime(0.0f, 14);
+            float event24 = ball->FindNextEventTime(FLIGHT_TRAMPOLINE, 0.0f);
+            float event13 = ball->FindNextEventTime(FLIGHT_HARD_WALL, 0.0f);
+            float event14 = ball->FindNextEventTime(FLIGHT_WALL, 0.0f);
             bool found = false;
             if (event14 != -1.0f) {
                 found = true;
@@ -2612,10 +2612,21 @@ void cSceneReplay::NextCamera()
     } while (!found);
 }
 
+// What a controller can do to a replay's cameras. All but the last are for the free one.
+enum eReplayControl {
+    REPLAY_CONTROL_MOVE_Y = 0x32,
+    REPLAY_CONTROL_MOVE_X = 0x33,
+    REPLAY_CONTROL_TILT = 0x34,
+    REPLAY_CONTROL_TURN = 0x35,
+    REPLAY_CONTROL_ZOOM_IN = 0x36,
+    REPLAY_CONTROL_ZOOM_OUT = 0x37,
+    REPLAY_CONTROL_NEXT_CAMERA = 0x39
+};
+
 // The camera control cycles through replay views. Only view zero reads manual movement.
 void cSceneReplay::UpdateCameraControls(int controller)
 {
-    bool nextCamera = (int)ReadControllerValue(controller, 0x39) != 0;
+    bool nextCamera = (int)ReadControllerValue(controller, REPLAY_CONTROL_NEXT_CAMERA) != 0;
     if (nextCamera) {
         NextCamera();
         StopAutoPlay();
@@ -2624,11 +2635,12 @@ void cSceneReplay::UpdateCameraControls(int controller)
         UpdateManualCameraPosition(controller);
 }
 
-extern float gReplayZoomSpeed;       // how far the zoom, the turn and the move go in one update,
-extern float gReplayTiltSpeed;       // with the controls all the way over: inches and radians
-extern float gReplayTurnSpeed;
-extern float gReplayMoveSpeed;
-extern float gReplayHighlightRadius; // how near the free camera's point has to be to someone to stay
+// What the controls of the free replay camera do in one update when they are held all the way.
+extern float gReplayZoomSpeed;       // inches
+extern float gReplayTiltSpeed;       // radians
+extern float gReplayTurnSpeed;       // radians
+extern float gReplayMoveSpeed;       // inches
+extern float gReplayHighlightRadius; // the camera's point stays with somebody this near, in inches
 
 // Moves the free camera, which is at the end of a pole that stands at a point of the field. Two
 // controls make the pole longer and shorter, two turn it and two move the point. A point that comes
@@ -2642,8 +2654,8 @@ void cSceneReplay::UpdateManualCameraPosition(int controller)
     float x = 0.0f;
     float y = 0.0f;
 
-    float zoomIn = ReadControllerValue(controller, 0x36);
-    float zoomOut = ReadControllerValue(controller, 0x37);
+    float zoomIn = ReadControllerValue(controller, REPLAY_CONTROL_ZOOM_IN);
+    float zoomOut = ReadControllerValue(controller, REPLAY_CONTROL_ZOOM_OUT);
     if (mScreen) {
         if (AbsoluteValue(zoomIn) > 0.0f)
             mScreen->PressButton(cFEIngameReplay::BUTTON_ZOOMIN, true);
@@ -2661,8 +2673,8 @@ void cSceneReplay::UpdateManualCameraPosition(int controller)
 
     float turn = 0.0f;
     float tilt = 0.0f;
-    y = ReadControllerValue(controller, 0x34);
-    x = ReadControllerValue(controller, 0x35);
+    y = ReadControllerValue(controller, REPLAY_CONTROL_TILT);
+    x = ReadControllerValue(controller, REPLAY_CONTROL_TURN);
     tilt = gReplayTiltSpeed * -y;
     turn = gReplayTurnSpeed * x;
     if (mScreen && AbsoluteValue(y) + AbsoluteValue(x) > 0.0f)
@@ -2685,8 +2697,8 @@ void cSceneReplay::UpdateManualCameraPosition(int controller)
         camera->SetPoleHeading(heading);
     }
 
-    y = ReadControllerValue(controller, 0x32);
-    x = ReadControllerValue(controller, 0x33);
+    y = ReadControllerValue(controller, REPLAY_CONTROL_MOVE_Y);
+    x = ReadControllerValue(controller, REPLAY_CONTROL_MOVE_X);
     if (mScreen && AbsoluteValue(y) + AbsoluteValue(x) > 0.0f)
         mScreen->PressButton(cFEIngameReplay::BUTTON_MOVETARGET, true);
 
@@ -2734,7 +2746,7 @@ void cSceneReplay::UpdateManualCameraPosition(int controller)
                     break;
             }
             if (!mHighlightActor) {
-                for (int i = 0; i < 4; ++i) {
+                for (int i = 0; i < kUmpires; ++i) {
                     cUmpire* umpire = mScene->GetUmpire(i);
                     if (umpire && !umpire->mModelNoPose) {
                         COORD3 place = umpire->GetPose()->GetPosition();

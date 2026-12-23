@@ -309,9 +309,9 @@ public:
     float GetThrowTime(cPlayer* player, const COORD3& from, const COORD3& to, float speed);
     cQuat SampleOrientation(float time);
     // The velocity of a throw or a pitch, as the ball's throw solver works it out.
-    COORD3 FindVelocity(const COORD3& from, const COORD3& to, const COORD3& spin, int action,
-                        int maxTries, cBallPrediction* prediction, float speed, float lob,
-                        float timeScale, float unk4, float maxError);
+    COORD3 FindVelocity(const COORD3& from, const COORD3& to, float speed, const COORD3& spin,
+                        int action, int maxTries, float lob, float timeScale, float unk4,
+                        float maxError, cBallPrediction* prediction);
 
     cBallActor* mActor;                 // 0x00
     cBallConditions mConditions;        // 0x04 what the ballpark does to the ball
@@ -371,6 +371,13 @@ bool BounceBall(COORD3& velocity, const COORD3& position, const COORD3& normal, 
                 const cBallConditions& conditions, int surface, bool isHard);
 // How steeply a throw is aimed above its target for its speed: more for the slow ones.
 float GetThrowLob(float speed);
+
+// Whether a fielder has a chance at the hit ball. CheckPlayable works it out once for each hit.
+enum ePlayable {
+    PLAYABLE_UNKNOWN,
+    PLAYABLE_YES,
+    PLAYABLE_NO
+};
 
 // The ball in play. It is in somebody's hand, or it follows the path that its flight model
 // predicts.
@@ -453,7 +460,7 @@ public:
     float GetTimeUntilBelowTenFeetAgain();
     float GetTimeUntilBelowFiveFeet();
     const cBallFlightEntry* FindNextEvent(float time);
-    float FindNextEventTime(float time, int kind);
+    float FindNextEventTime(int kind, float time);
     const cBallFlightEntry* FindPreviousEvent(float time);
     int GetZoneIndex(int flip, const COORD2* point);
     bool IsInZoneCorner();
@@ -633,7 +640,7 @@ public:
     float mTrailStrength;   // 0x4B0 how strongly the trail shows
     int mTrailLength;       // 0x4B4 how many points of the path the trail covers
     COORD3 mSwingRange;     // 0x4B8 where a swing meets the pitch: from x to z, and best at y
-    int mPlayable;          // 0x4C4 0 not worked out, 1 the hit ball can be played, 2 it cannot
+    int mPlayable;          // 0x4C4 whether the hit ball can be played (ePlayable)
     int mHitTargets[3];     // 0x4C8 the batting mini game's moving targets it has hit
     cPlayer* mBareHandPlayer; // 0x4D4 who has the ball in the bare hand, or 0
     cPlayer* mShownBareHandPlayer; // 0x4D8 the same for the pose that is drawn
