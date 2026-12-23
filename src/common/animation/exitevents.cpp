@@ -177,8 +177,10 @@ void cAudioTrigger::Dispatch(cWarpObject* target, cLibNode* listener, float, flo
 extern const char lbl_805DE904[];
 extern const char lbl_805DC180[];
 
+unsigned int cChangeActionState::sTypeId = HashString(ClassName(), 0);
+
 // Registers this marker's type with the animation tuning system.
-cChangeActionState::cChangeActionState() : cAnimationMarker(lbl_8068D5E0), mActionState(1)
+cChangeActionState::cChangeActionState() : cAnimationMarker(sTypeId), mActionState(1)
 {
 }
 
@@ -212,7 +214,7 @@ cTunables* cCollisionSyncPoint::Create()
 }
 
 // Registers this marker's type with the animation tuning system.
-cBeginWarp::cBeginWarp() : cAnimationMarker(lbl_8068D5C4)
+cBeginWarp::cBeginWarp() : cAnimationMarker(sTypeId)
 {
 }
 

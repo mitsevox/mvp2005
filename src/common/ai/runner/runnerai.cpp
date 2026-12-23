@@ -184,7 +184,7 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
         action->Reset();
         cMoveGoal* goal = (cMoveGoal*)action->mPayload;
         goal->SetBase(1);
-        goal->mUnk38 = 4;
+        goal->mUnk38 = kPaceAllOut;
         goal->SetDirection(kFirstToSecond);
         goal->SetRunningMode(move);
 
@@ -192,7 +192,7 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
         action->mKind = 9;
         action->Reset();
         cActionGoal9* wait = ((cActionGoal9*)action->mPayload)->SetLength(0.2f);
-        wait->mUnk38 = 1;
+        wait->mUnk38 = kPaceJog;
         wait->SetDirection(kFirstToSecond);
 
         action = action->mNext;
@@ -249,7 +249,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         actions = runner->TakePooledActions(3);
         actions->mKind = 9;
         actions->Reset();
-        ((cActionGoal9*)actions->mPayload)->SetLength(0.2f)->mUnk38 = 1;
+        ((cActionGoal9*)actions->mPayload)->SetLength(0.2f)->mUnk38 = kPaceJog;
         SetDugoutExit(runner, actions->mNext);
         runner->AppendActions(actions, 0);
         return;
@@ -264,14 +264,14 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         COORD3 point = Add(GetBasePosition(0), Scale(Scale(kHomeToFirst, 10.0f), 12.0f));
         goal->SetDestination(point);
         goal->SetDirection(kHomeToFirst);
-        goal->mUnk38 = 1;
+        goal->mUnk38 = kPaceJog;
 
         action = actions->mNext;
         action->mKind = 9;
         action->Reset();
         cActionGoal9* wait = ((cActionGoal9*)action->mPayload)->SetLength(0.2f);
         wait->SetDirection(kHomeToFirst);
-        wait->mUnk38 = 1;
+        wait->mUnk38 = kPaceJog;
         action = action->mNext;
     } else if (pastSecond) {
         RunPastSecondForOut(runner, reason);

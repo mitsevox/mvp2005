@@ -1025,7 +1025,7 @@ cPlayerAction* cPitcherAIState::CreateWindupActions()
     action->SetUnk34(1);
 
     action = action->mNext;
-    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), 8);
+    cActionGoalUnk2* goal = action->StartStand()->SetPose(kPoseMound);
     goal->SetDirection(direction);
     return first;
 }
@@ -1182,7 +1182,7 @@ void cPitcherAIState::PrepareDelivery()
             PlacePlayer(pitcher, kMoundPosition, &heading);
         }
         cPlayerAction* action = pitcher->TakePooledActions(1);
-        cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), 8);
+        cActionGoalUnk2* goal = action->StartStand()->SetPose(kPoseMound);
         goal->SetDirection(GetPitchDirection());
         InstallOwnedAction(action);
     }
