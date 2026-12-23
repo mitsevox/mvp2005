@@ -997,6 +997,7 @@ symbol	Unk78__15cStadiumUpgrade	0x805A2348
 symbol	gUnk805B1CFC	0x805B1CFC
 symbol	sPlayerUnk1698	0x805C1698
 symbol	sPlayerUnk1794	0x805C1794
+symbol	gUnk8060F700	0x8060F700
 symbol	gBigSizeUnk3	0x8061B944
 symbol	gUnk8061CBCC	0x8061CBCC
 symbol	gUnk8061CBD4	0x8061CBD4
@@ -1088,6 +1089,7 @@ symbol	gUnk806EF9A8	0x806EF9A8
 symbol	gUnk806EF9AC	0x806EF9AC
 symbol	gUnk806EF9B0	0x806EF9B0
 unit	unk/unk_800034A0.cpp	0x800034A0
+unit	unk/unk_8000C840.cpp	0x8000C840
 unit	unk/unk_8006902C.cpp	0x8006902C
 unit	unk/unk_8016FF40.cpp	0x8016FF40
 unit	unk/unk_80175810.cpp	0x80175810

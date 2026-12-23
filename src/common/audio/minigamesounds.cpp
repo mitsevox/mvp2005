@@ -819,7 +819,7 @@ void BattingSounds::OnTargetCollision(int scene, cGameEvent* payload)
         float leftPole = atan2f(sLeftFoulPole.x, sLeftFoulPole.y);
         float rightPole = atan2f(sRightFoulPole.x, sRightFoulPole.y);
         float heading = atan2f(position.x, position.z);
-        float standsTime = ball->FindNextEventTime(0.0f, 3);
+        float standsTime = ball->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
         if (standsTime > 0.0f) {
             COORD3 stands = ball->GetPositionAfter(standsTime - ball->mFlightTime);
             float ballDistance = FlatLength(position);

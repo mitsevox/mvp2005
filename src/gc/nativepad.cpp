@@ -1,4 +1,5 @@
 // The GameCube's controllers: what is pressed, where the sticks are, and the rumble motor.
+#include "common/main/tp.h"
 #include "gc/nativepad.h"
 #include "unk/platformruntime.h"
 #include "common/ai/general/basedirections.h"
@@ -10,10 +11,10 @@
 
 float GetControllerViewHeading();
 
-extern const char* gPadBackendName;
 extern int gUseRadialDeadZone;
-extern PADStatus gLastPadStatus[PAD_MAX_CONTROLLERS];
-extern PADStatus gPadStatus[PAD_MAX_CONTROLLERS];
+
+// The name of this kind of pad, for GetBackendName.
+const char* gPadBackendName = "gcpad";
 
 // A direction of a stick is an axis of its own and never goes below zero.
 #define NOT_BELOW_ZERO(value) ((value) < 0.0f ? 0.0f : (value))
@@ -69,8 +70,8 @@ cNativePad::cNativePad(int port)
     mLightRumble = 0.0f;
     mMotorFrames = 0;
     mMotor = 0;
-    MEM_fill(gLastPadStatus, 0, sizeof(gLastPadStatus));
-    MEM_fill(gPadStatus, 0, sizeof(gPadStatus));
+    MEM_fill(sLastStatus, 0, sizeof(sLastStatus));
+    MEM_fill(sStatus, 0, sizeof(sStatus));
     PADRecalibrate(kPortMasks[mPort]);
 }
 
@@ -184,11 +185,11 @@ void cNativePad::SampleState(void* destination)
 {
     PadState* state = (PadState*)destination;
     if (mPort == 0) {
-        PADRead(gPadStatus);
-        PADClampCircle(gPadStatus);
+        PADRead(sStatus);
+        PADClampCircle(sStatus);
     }
-    PADStatus* sample = &gPadStatus[mPort];
-    PADStatus* last = &gLastPadStatus[mPort];
+    PADStatus* sample = &sStatus[mPort];
+    PADStatus* last = &sLastStatus[mPort];
     int answered = 1;
     int error = sample->err;
     if (error == PAD_ERR_NONE) {
@@ -433,10 +434,4 @@ int cSampledPad::GetButtonAxis(int button)
     if (button > NUM_PAD_BUTTONS)
         return button;
     return mMappings[NUM_CONTROLS + button].mFirst;
-}
-
-// Returns the backend identifier shared by both native pad variants.
-const char* cSampledPad::GetBackendName()
-{
-    return gPadBackendName;
 }

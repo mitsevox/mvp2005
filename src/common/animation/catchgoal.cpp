@@ -307,7 +307,7 @@ int cCatchGoal::Update(cPlayer* player)
         ShowDebugText(1.0f / 60.0f, 0.3f, 0.3f, "Fail To Catch Assignment");
     if (player->mHeldOffWall) {
         if (FlatDistanceSquared(player->GetPosition(), GetCatchPoint()) > 9216.0f) {
-            float time = ball->FindNextEventTime(0.0f, 3);
+            float time = ball->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
             if (time != -1.0f) {
                 COORD3 ballPosition = ball->GetPosition();
                 if (ballPosition.x < 0.0f || ballPosition.z < 0.0f)
@@ -1399,7 +1399,7 @@ int cCatchGoal::HasBallEventBeforeCatch(cPlayer* player)
         cBallActor* ball = (cBallActor*)GetWatchedObject(player);
         if (ball) {
             float now = ball->mFlightTime;
-            float left = ball->FindNextEventTime(now, 10) - now;
+            float left = ball->FindNextEventTime(FLIGHT_BALLPARK, now) - now;
             isBefore = left < mTimeLeft;
         }
     }

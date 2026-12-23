@@ -452,7 +452,7 @@ LEFTOVER_UNITS = {
 def GameObject(status: bool, unit: str) -> Object:
     if not status and unit in LEFTOVER_UNITS:
         sys.exit(f"{unit} has rows in leftover_data.tsv, which only a Matching unit may have")
-    strict = "--strict " if status else ""
+    strict = f"--strict --unit {unit} " if status else ""
     return Object(
         status,
         unit,
@@ -558,7 +558,9 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
         "lib": lib_name,
         "mw_version": PRODG_VERSION,
         # ProDG's own <stdarg.h> comes first, as for EA's libraries: the libc copy is CodeWarrior's.
-        "cflags": [*cflags_game_os, "-I include/prodg", "-I src", "-I include/libc", "-I include"],
+        # The build's own include directory has the fonts that dtk takes out of the DOL (config.yml "extract").
+        "cflags": [*cflags_game_os, "-I include/prodg", "-I src", "-I include/libc", "-I include",
+                   f"-I build/{config.version}/include"],
         "progress_category": "game",
         "objects": objects,
     }
@@ -938,12 +940,14 @@ config.libs = [
         "game",
         [
             GameObject(NonMatching, "unk/unk_800034A0.cpp"),
-            GameObject(NonMatching, "gc/discdrive.cpp"),
-            GameObject(NonMatching, "gc/cardsession.cpp"),
-            GameObject(NonMatching, "gc/nativepad.cpp"),
-            GameObject(NonMatching, "gc/textscreen.cpp"),
-            GameObject(NonMatching, "gc/platformmemory.cpp"),
-            GameObject(NonMatching, "gc/virtualmemory.cpp"),
+            GameObject(Matching, "gc/discdrive.cpp"),
+            GameObject(Matching, "gc/debugfont.cpp"),
+            GameObject(Matching, "gc/cardsession.cpp"),
+            GameObject(Matching, "gc/nativepad.cpp"),
+            GameObject(Matching, "gc/textscreen.cpp"),
+            GameObject(Matching, "unk/unk_8000C840.cpp"),
+            GameObject(Matching, "gc/platformmemory.cpp"),
+            GameObject(Matching, "gc/virtualmemory.cpp"),
             GameObject(NonMatching, "common/audio/audio_all.cpp"),
             GameObject(NonMatching, "unk/unk_8006902C.cpp"),
             GameObject(NonMatching, "common/database/database_all.cpp"),
