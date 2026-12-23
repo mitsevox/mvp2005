@@ -84,7 +84,7 @@ void cEncodedRecord::WriteChecksum(const void* bytes, int length, unsigned int& 
 // Checks each segment, excluding the checksum table from the metadata segment's final check.
 void cEncodedRecord::VerifyChecksums()
 {
-    const char* payload = static_cast<const char*>(mSegments[0]->mBytes) + sizeof(mMetadata.mSegmentChecksums);
+    const char* payload = (const char*)mSegments[0]->mBytes + sizeof(mMetadata.mSegmentChecksums);
     int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
     unsigned int checksum;
     for (int i = 0; i < 4; ++i) {
@@ -98,7 +98,7 @@ void cEncodedRecord::VerifyChecksums()
 // Updates checksums and byte counts before storage, then clears the old validation status.
 void cEncodedRecord::GenerateChecksums()
 {
-    const char* payload = static_cast<const char*>(mSegments[0]->mBytes) + sizeof(mMetadata.mSegmentChecksums);
+    const char* payload = (const char*)mSegments[0]->mBytes + sizeof(mMetadata.mSegmentChecksums);
     int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
     for (int i = 0; i < 4; ++i) {
         WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, mMetadata.mSegmentChecksums[i]);
@@ -416,7 +416,7 @@ void cTextRecordCollection::CreateListSource(cTextRecordNode*, const unsigned sh
 }
 
 // Stores the byte span checked by the selected checksum region.
-void cRecordCallbackDriver::SetRegion(const void* bytes, int length, unsigned int region)
+void cRecordCallbackDriver::SetRegion(void* bytes, int length, unsigned int region)
 {
     mRegions[region].mBytes = bytes;
     mRegions[region].mLength = length;

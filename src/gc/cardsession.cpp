@@ -248,7 +248,7 @@ void cCardRecordSession::StartGame()
     info.mGameAddsSizes = true;
     mStarting = 1;
     mOptionsFound = 0;
-    TIMER_elapsedticks();
+    TIMER_elapsedticks(); // It gives the ticks since its last call, so this starts the count anew.
     mInterface->TrcStartGame(info);
     mUpdate = &cCardRecordSession::UpdateStartGame;
 }
@@ -479,8 +479,9 @@ void cCardRecordSession::UpdateDelete()
     }
 }
 
-// Asks for the current record's file to be loaded. While the game starts, the check of the card may have
-// to run again first, so the files it has found are forgotten.
+// Asks for the current record's file to be loaded. Nothing clears mStarting, so after the check at the start
+// every load counts as the one that follows it. The files that the check has found are forgotten, because it
+// runs again when the card is taken out.
 void cCardRecordSession::Load()
 {
     FillFileInfo();
@@ -495,7 +496,8 @@ void cCardRecordSession::Load()
 }
 
 // Goes on with the load: the header, then the data, then the check of both. A card that was taken out
-// starts the load again, or the whole check while the game starts.
+// starts the load again, or the whole check of the card when mLoadPending is set. mSavedStarting is always 0,
+// so it never changes mStarting.
 void cCardRecordSession::UpdateLoad()
 {
     if (mUpdate) {
@@ -515,7 +517,7 @@ void cCardRecordSession::UpdateLoad()
                 mTransferStep = TRANSFER_HEADER;
                 mTransferBytes = mRecord->GetSegment(SEGMENT_HEADER)->mBytes;
                 mTransferLength = mRecord->GetSegment(SEGMENT_HEADER)->mLength;
-                mInterface->Read(mOpenFile, (void*)mTransferBytes, mTransferLength);
+                mInterface->Read(mOpenFile, mTransferBytes, mTransferLength);
                 break;
             case Realmc::kReplyRead:
                 if (mTransferStep == TRANSFER_DATA) {
@@ -524,7 +526,7 @@ void cCardRecordSession::UpdateLoad()
                     mTransferStep = TRANSFER_DATA;
                     mTransferBytes = mRecord->GetSegment(SEGMENT_DATA)->mBytes;
                     mTransferLength = mRecord->GetSegment(SEGMENT_DATA)->mLength;
-                    mInterface->Read(mOpenFile, (void*)mTransferBytes, mTransferLength);
+                    mInterface->Read(mOpenFile, mTransferBytes, mTransferLength);
                 }
                 break;
             case Realmc::kReplyVerifyFile:
@@ -590,7 +592,7 @@ void cCardRecordSession::UpdateSave()
                 mTransferStep = TRANSFER_HEADER;
                 mTransferBytes = mRecord->GetSegment(SEGMENT_HEADER)->mBytes;
                 mTransferLength = mRecord->GetSegment(SEGMENT_HEADER)->mLength;
-                mInterface->Write(mOpenFile, (void*)mTransferBytes, mTransferLength);
+                mInterface->Write(mOpenFile, mTransferBytes, mTransferLength);
                 break;
             case Realmc::kReplyWrite:
                 if (mTransferStep == TRANSFER_DATA) {
@@ -599,7 +601,7 @@ void cCardRecordSession::UpdateSave()
                     mTransferStep = TRANSFER_DATA;
                     mTransferBytes = mRecord->GetSegment(SEGMENT_DATA)->mBytes;
                     mTransferLength = mRecord->GetSegment(SEGMENT_DATA)->mLength;
-                    mInterface->Write(mOpenFile, (void*)mTransferBytes, mTransferLength);
+                    mInterface->Write(mOpenFile, mTransferBytes, mTransferLength);
                 }
                 break;
             case Realmc::kReplyTrcSaveFile:
@@ -675,9 +677,9 @@ void cCardRecordSession::SetOverwriteMessage(const Realmc::GCMessage* message)
     SetOptions(message);
 }
 
-// Shows a dialog of the card library, or answers it for the player: the notice before a load that belongs
-// to the start of the game, and a card without use when the question was only about its free space. The text
-// about an unknown dialog goes nowhere.
+// Shows a dialog of the card library, or answers it for the player: the notice before a load when mLoadPending
+// is set, and a card without use when mStarting is set and the question was only about its free space. The
+// text about an unknown dialog goes nowhere.
 void cCardRecordSession::ShowMessage(const Realmc::GCMessage* message)
 {
     if (message && message->mTaskID == Realmc::kReplyMessage) {

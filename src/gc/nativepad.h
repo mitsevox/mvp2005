@@ -5,7 +5,7 @@
 
 // The places of the samples in PadState.
 enum ePadAxis {
-    AXIS_ANY = 0, // whether any of the others is in use
+    AXIS_ANY = 0, // set once any of the others was in use, never cleared
     AXIS_RIGHT = 1,
     AXIS_LEFT = 2,
     AXIS_DOWN = 3,
@@ -29,7 +29,8 @@ enum ePadAxis {
     NUM_AXES = 21
 };
 
-// One sample of a pad. Every axis goes from 0 to 1.
+// One sample of a pad. An axis goes from 0 to 1. A full push of a stick gives a little more when each axis
+// has a dead zone of its own.
 struct PadState {
     int mConnected;
     float mAxes[NUM_AXES];

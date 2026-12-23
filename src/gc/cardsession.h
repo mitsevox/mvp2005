@@ -95,10 +95,10 @@ private:
     int mTransferStep;
     RequiredFile mFiles[MAX_FILES];
     int mTotalBlocks; // 0x240 the room that all the kinds of save take
-    int mStarting; // Set from the check at the start of the game on.
-    int mLoadPending; // Set when a load is to follow that check.
+    int mStarting; // Set by the check at the start of the game and never cleared.
+    int mLoadPending; // Set by the first load after that check and never cleared. The check then ends in a load.
     int mOptionsFound; // Set when the check has found the options.
-    int mSavedStarting; // Goes back into mStarting after a load.
+    int mSavedStarting; // Always 0.
 };
 
 cCardRecordSession* CreateCardRecordSession(int slot);

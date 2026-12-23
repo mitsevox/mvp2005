@@ -12,7 +12,7 @@ public:
     virtual ~cEncodedRecord();
 
     struct Segment {
-        const void* mBytes;
+        void* mBytes;
         int mLength;
     };
 
@@ -135,7 +135,7 @@ protected:
     cEncodedRecord* mRecord;
     cEncodedRecord** mRecords; // Where the list of saves goes, and how many fit.
     int mRecordCount;
-    const void* mTransferBytes; // The part of the record that is being read or written.
+    void* mTransferBytes; // The part of the record that is being read or written.
     int mTransferLength;
     int* mTransferLengthPointer;
     char mKeyName[16]; // The kind of save to list.
@@ -168,7 +168,7 @@ public:
 
     void SetPendingCallback(int request, Callback callback);
     void ClearRegions();
-    void SetRegion(const void* bytes, int length, unsigned int region);
+    void SetRegion(void* bytes, int length, unsigned int region);
     void SetRequestText(int kind, const unsigned short* text);
     void SetInputText(const unsigned short* text);
     bool SubmitInputText(const unsigned short* text);

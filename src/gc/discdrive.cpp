@@ -183,9 +183,7 @@ int UpdatePlatformDriveState(int driveStatus)
     int state = DVDValidErrorState(driveStatus);
     if (gDriveState)
         gDriveState->mState = state;
-    if (state != NormalDriveState)
-        return 1;
-    return 0;
+    return state != NormalDriveState;
 }
 
 // Replaces the current drive-state holder with a new one.

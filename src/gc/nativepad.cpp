@@ -35,7 +35,8 @@ static const unsigned int kPortMasks[PAD_MAX_CONTROLLERS] = {
 static const int kPortChannels[PAD_MAX_CONTROLLERS] = { 0, 1, 2, 3 };
 
 // How far a stick is pushed before it counts, when the dead zone is a circle. The constant reads itself while
-// it is still 0, so it becomes -0.2: nothing is taken away, and a stick at rest is the only one that reads 0.
+// it is still 0, so it becomes -0.2. The scale and the square are worked out from the 0, so they are 1 and 0.
+// There is no dead zone then, and 0.2 is added to the length of every push.
 static const float kRadialDeadZone = kRadialDeadZone - 0.2f;
 static const float kRadialScale = 1.0f / (1.0f - kRadialDeadZone);
 static const float kRadialDeadZoneSquared = kRadialDeadZone * kRadialDeadZone;
@@ -176,7 +177,9 @@ void cNativePad::SetConsoleMappings()
 }
 
 // Reads the pad. Every port is read when the first is asked for. A pad that was just plugged in is reset
-// first, and one that did not answer this time keeps what it said before.
+// first. One that did not answer this time leaves the axes of the state alone. The caller passes ten states in
+// turn, so they are those of ten samples ago. AXIS_ANY is never cleared, so it stays set in a state that had an
+// input once.
 void cNativePad::SampleState(void* destination)
 {
     PadState* state = (PadState*)destination;
