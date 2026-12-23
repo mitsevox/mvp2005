@@ -1,9 +1,12 @@
 // liveplaycatchball.cpp: predicts who catches the ball, and keeps what the live-play AI shares (EA's
 // /mvp2004/source/common/ai/fielder/liveplaycatchball.cpp, first named at 0x802027B0). The edge
 // with liveplayenum.cpp, first named at 0x80207B00, is not in the binary.
+#include "common/ai/fielder/fielderai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
+#include "common/ai/runner/runnerai.h"
+#include "common/animation/chooser.h"
 
 // Finds somebody to cover the base of a fielder who goes for the batted ball, when it is some
 // runner's next base. When Unk801EA458 passes, a runner who has reached it counts too.
@@ -90,7 +93,7 @@ void BaseCoverNeeds::Find()
                 switch (mMode) {
                 case 0:
                     if (reached != -1) {
-                        mBases[reached].mNeeded = 1;
+                        SetNeeded(reached, 1);
                         if (mBases[reached].mRunner == 0)
                             mBases[reached].mRunner = runner;
                     }

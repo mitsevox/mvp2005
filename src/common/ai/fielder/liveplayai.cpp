@@ -940,9 +940,9 @@ void cLivePlayAI::AssignBaseCover(int base, int option)
 
 // Finds a fielder to cover a base and sends them there. A free fielder whose play gives them that
 // base comes first. Otherwise it is the nearest of the four who usually cover the base, and of
-// the nine when none of those can. The pitcher only covers second in a rundown, and counts as 30
-// feet farther from it. Sent home with no runner bound for third or home, the pitcher watches the
-// ball for 3 seconds first.
+// the nine when none of those can. That search only takes the pitcher for second in a rundown, and
+// then adds the square of 30 feet to their squared distance. Sent home with no runner bound for
+// third or home, the pitcher watches the ball for 3 seconds first.
 void cLivePlayAI::FindBaseCover(int base)
 {
     cBallActor* ball = mBall;
@@ -1237,8 +1237,8 @@ bool cLivePlayAI::ClearFielderBaseAssignment(int slot)
 
 // Finds a second fielder for each base of a rundown that has only its cover, and sends them to
 // back it up. It is the nearest of the four who usually cover the base who has no base yet, and of
-// the nine when none of those can. An outfielder counts as 20 feet farther, and so does the
-// pitcher for second.
+// the nine when none of those can. The square of 20 feet is added to the squared distance of an
+// outfielder, and of the pitcher for second.
 void cLivePlayAI::FindRundownBackups(int from, int to)
 {
     cBallActor* ball = mBall;

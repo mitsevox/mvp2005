@@ -2257,8 +2257,8 @@ void cScriptManager::Update()
         StartHomeRun(mScene->mBackend->mGame.GetState()->GetBattingSide() ^ 1);
 }
 
-// Shows the batter's walk to first base in a second, when no runner steals and the last pitch did
-// not get away from the catcher with something at stake.
+// Shows the batter's walk to first base in a second, when no runner steals and the catcher caught
+// the last pitch, or it got by them with nobody on base and fewer than two strikes.
 void cScriptManager::OnWalk(cWalkEvent* event, float now)
 {
     if (event->mHitByPitch) {

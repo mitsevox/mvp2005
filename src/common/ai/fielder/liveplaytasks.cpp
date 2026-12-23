@@ -3817,7 +3817,7 @@ bool cLivePlayAI::IsFielderInView(int slot)
     if (camera)
         view.SetTunables(cCameraBasic::Find(camera), true, 0);
     view.Place(1);
-    PlayerInView players[25];
+    PlayerInView players[MAX_ROSTER_PLAYERS];
     int count = 0;
     FindPlayersInView(players, &count, &view);
     for (int i = 0; i < count; i++) {
@@ -3878,7 +3878,7 @@ void cLivePlayAI::FindPlayersInView(PlayerInView* found, int* count, cCameraView
     const float reach = 96.0f;
     for (int i = 0; i < players; i++) {
         cPlayer* player = mScene->GetRosterPlayer(team, i);
-        if (player->mModelNoPose || player->mInt460 == -1 || player->mInt460 == 9)
+        if (player->mModelNoPose || player->mInt460 == -1 || player->mInt460 == kSlotBatter)
             continue;
         float score = 0.0f;
         COORD3 head = player->mPosition;

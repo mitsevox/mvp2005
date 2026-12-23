@@ -8,7 +8,9 @@
 #include "common/ai/fielder/liveplaytasks.h"
 
 class cCameraView;
+class cFielderAI;
 class cFielderAIPrivate;
+class cRunnerAI;
 struct cFielderCommandSet;
 
 // The heading of the way from one point to another.
