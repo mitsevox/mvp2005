@@ -156,9 +156,9 @@ Geom* GeomLib::LoadShape(GeomFileHeader* file, char* shape, bool canTransform) {
     int* children;
     int i;
     GeomShapeHeader* header = (GeomShapeHeader*)shape;
-    mNameLookup(1, file->mStrings + header->mMaterial, &id, &material);
+    mNameLookup(GEOM_NAME_MATERIAL, file->mStrings + header->mMaterial, &id, &material);
     const char* name = file->mStrings + header->mName;
-    mNameLookup(2, name, &tag, &value);
+    mNameLookup(GEOM_NAME_PART, name, &tag, &value);
     switch (header->mKind) {
     case 'GGRP': {
         GeomGroupShape* def = (GeomGroupShape*)(shape + sizeof(GeomShapeHeader));
@@ -185,7 +185,7 @@ Geom* GeomLib::LoadShape(GeomFileHeader* file, char* shape, bool canTransform) {
 #line 315
         GEOM_ASSERT(mNameLookup != 0);
         for (i = 0; i < def->NumBones(); i++) {
-            mNameLookup(0, file->mStrings + def->Bone(i).mJoint, &id, &value);
+            mNameLookup(GEOM_NAME_BONE, file->mStrings + def->Bone(i).mJoint, &id, &value);
             def->Bone(i).mJoint = id;
             def->Bone(i).mGeom = LoadShape(file, shape + (int)def->Bone(i).mGeom, canTransform);
             def->Bone(i).mGeom->mParent = skeleton;
@@ -203,7 +203,7 @@ Geom* GeomLib::LoadShape(GeomFileHeader* file, char* shape, bool canTransform) {
         data->Planes() = (GeomPlane*)(shape + (int)data->Planes());
         GeomMeshFace* face = data->Faces();
         for (int j = 0; j < data->NumFaces(); j++) {
-            mNameLookup(1, file->mStrings + (int)face->mMaterial, &id, &value);
+            mNameLookup(GEOM_NAME_MATERIAL, file->mStrings + (int)face->mMaterial, &id, &value);
             face->mMaterial = (GeomMaterial*)value;
             face->mMaterial = (GeomMaterial*)material;
             face->mPoints = data->PointIndices() + (int)face->mPoints;
@@ -227,7 +227,7 @@ Geom* GeomLib::LoadShape(GeomFileHeader* file, char* shape, bool canTransform) {
         data->Planes() = (GeomPlane*)(shape + (int)data->Planes());
         GeomMeshFace* face = data->Faces();
         for (int j = 0; j < data->NumFaces(); j++) {
-            mNameLookup(1, file->mStrings + (int)face->mMaterial, &id, &value);
+            mNameLookup(GEOM_NAME_MATERIAL, file->mStrings + (int)face->mMaterial, &id, &value);
             face->mMaterial = (GeomMaterial*)value;
             face->mPoints = data->PointIndices() + (int)face->mPoints;
             face->mEdgePlanes = data->PlaneIndices() + (int)face->mEdgePlanes;

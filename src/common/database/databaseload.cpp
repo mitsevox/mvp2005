@@ -130,7 +130,7 @@ void cDatabaseIndex::LoadFromText()
     char path[MAX_TEXT_PATH];
     strcpy(path, mSourceName);
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 4, &length);
+    char* text = (char*)LoadResource(path, 0x100, 4, &length);
     ReportDebugMessage("Data ptr value is 0x%08X", text);
     char* end = text + length;
     ReportDebugMessage(" End of file is 0x%08X\n", end);
@@ -346,9 +346,6 @@ cDatabaseTableManager::~cDatabaseTableManager()
     DELETE_AND_CLEAR(mTeamRivals);
     DELETE_AND_CLEAR(mNodeTreeOwner);
 }
-
-// How many players the user can create.
-enum { NUM_CREATED_PLAYERS = 25 };
 
 // Fills the database with the rosters on the disc. The players that the user can create get their
 // rows here, hidden until they are made.

@@ -221,7 +221,10 @@ enum MessageText {
     kTextAskDelete = 30,
     kTextDeleting = 31,
     kTextDeleteFailed = 32,
-    kTextCardRemoved = 34
+    kTextCardRemoved = 34,
+    kTextUnk35 = 35, // The library shows no dialog with these three. The game waits for an answer to them.
+    kTextUnk36 = 36,
+    kTextUnk37 = 37
 };
 
 // In progress. Shared state carried by every retail card task.

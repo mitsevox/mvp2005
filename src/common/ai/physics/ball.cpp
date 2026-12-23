@@ -155,8 +155,6 @@ static inline void InterpolateTurn(cQuat& result, const cBallPose& from, const c
 // inches short of it.
 extern float gShortThrowShare;
 extern float gShortThrowLimit;
-extern "C" signed char lbl_806EF9C4;
-extern "C" signed char lbl_806EF9C5;
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitY;
 extern const COORD3 gUnitZ;
@@ -725,7 +723,7 @@ void cBallActor::AttachToPlayer(cPlayer* player)
         EAGL::Transform transform;
         MATRIX3 rotation;
         COORD3 hand;
-        int node = mBareHandPlayer == player ? lbl_806EF9C4 : lbl_806EF9C5;
+        int node = mBareHandPlayer == player ? gLConstraintNode : gRConstraintNode;
         mAttachedPlayer->mNodeAB8->GetNodeTransform(node, &transform, 3);
         transform.ExtractRotTrans(&rotation, &hand);
         RecordPlaybackSample(hand, mScene->GetLiveTime(), mPosition, 1,
@@ -811,7 +809,7 @@ void cBallActor::Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3
     mPlateTime = plateTime;
     mReleaseSpeed = speed;
     mHitBatterCheck = 0;
-    mHitBatterPart = 2;
+    mHitBatterRegion = BODYREGION_TRUNK;
     if (mScene->mMode != 1) {
         cPitchReleasedEvent event;
         cAIManager* manager = mScene->mUnk700;
@@ -932,7 +930,7 @@ void cBallActor::Init()
     mFlagBits.mMoneyBall = 0;
     mFlagBits.mMeasured = 0;
     mFlagBits.mHomeRunCounted = 0;
-    mHitBatterPart = 2;
+    mHitBatterRegion = BODYREGION_TRUNK;
     mFlagBits.mHasMoved = 1;
     mHitDistance = 0;
     mUnk4E0 = 0;
@@ -2055,8 +2053,8 @@ void cBallActor::CheckHitBatter()
             cBatterAI* batterAI = mScene->mUnk700->mUnk3A4;
             if (batter && batterAI->mFinishReason != 2) {
                 if (batterAI->mFinishReason == 1) {
-                    if (HitBody(batter, &part, 0.0f, 0) && batter->mInt92C == 15) {
-                        batter->mInt92C = part;
+                    if (HitBody(batter, &part, 0.0f, 0) && batter->mHitBodyPart == BODYPART_NONE) {
+                        batter->mHitBodyPart = part;
                         mScene->mUnk700->mUmpireAI->CallHitByPitch(batter);
                         RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_HIT_BY_PITCH, 0, 0, 0);
                     }
@@ -2068,40 +2066,40 @@ void cBallActor::CheckHitBatter()
     }
 }
 
-// Which part of the body a surface of a player's model belongs to.
-int cBallActor::GetSurfaceGroup(int kind)
+// Sorts a part of the body into its region.
+int cBallActor::GetBodyRegion(int part)
 {
-    int group = 2;
-    switch (kind) {
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-        group = 0;
+    int region = BODYREGION_TRUNK;
+    switch (part) {
+    case BODYPART_RIGHT_FOOT:
+    case BODYPART_LEFT_FOOT:
+    case BODYPART_RIGHT_SHIN:
+    case BODYPART_LEFT_SHIN:
+        region = BODYREGION_LOWER_LEGS;
         break;
-    case 9:
-    case 10:
-        group = 1;
+    case BODYPART_RIGHT_UPPER_LEG:
+    case BODYPART_LEFT_UPPER_LEG:
+        region = BODYREGION_UPPER_LEGS;
         break;
-    case 3:
-    case 4:
-    case 12:
-        group = 2;
+    case BODYPART_TORSO:
+    case BODYPART_BELLY:
+    case BODYPART_SKELETON:
+        region = BODYREGION_TRUNK;
         break;
-    case 1:
-    case 2:
-    case 13:
-    case 14:
-        group = 3;
+    case BODYPART_RIGHT_UPPER_ARM:
+    case BODYPART_LEFT_UPPER_ARM:
+    case BODYPART_RIGHT_FOREARM:
+    case BODYPART_LEFT_FOREARM:
+        region = BODYREGION_ARMS;
         break;
-    case 0:
-    case 11:
-        group = 4;
+    case BODYPART_HEAD:
+    case BODYPART_HELMET:
+        region = BODYREGION_HEAD;
         break;
     default:
         break;
     }
-    return group;
+    return region;
 }
 
 void cBallActor::CheckDodge(cPlayer* batter)
@@ -2109,14 +2107,15 @@ void cBallActor::CheckDodge(cPlayer* batter)
     if (mAction == BALL_PITCHED) {
         if (mHitBatterCheck == 1) {
             if (GetPlateTime() - mFlightTime < 1.0f / 3.0f) {
-                if (mHitBatterPart == 5) {
+                if (mHitBatterRegion == BODYREGION_ALL) {
                     mScene->mUnk700->mUnk3A4->mFinishReason = 1;
                     RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_DODGE_PITCH, 0, 0, 0);
                 } else {
                     mScene->mUnk700->mUnk3A4->mFinishReason = 2;
-                    int dodges[] = { 0, 1, 2, 3, 4 };
-                    mHitBatterPart = Clamp(mHitBatterPart, 0, 4);
-                    batter->mInt930 = dodges[mHitBatterPart];
+                    int dodges[] = { BODYREGION_LOWER_LEGS, BODYREGION_UPPER_LEGS, BODYREGION_TRUNK,
+                                     BODYREGION_ARMS, BODYREGION_HEAD };
+                    mHitBatterRegion = Clamp(mHitBatterRegion, (int)BODYREGION_LOWER_LEGS, (int)BODYREGION_HEAD);
+                    batter->mDodgeRegion = dodges[mHitBatterRegion];
                     RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_DODGE_PITCH, 0, 0, 0);
                 }
             }
@@ -2131,7 +2130,7 @@ void cBallActor::CheckDodge(cPlayer* batter)
 // shoulders count as a body hit that there is no getting away from.
 void cBallActor::PredictHitBatter(cPlayer* batter)
 {
-    mHitBatterPart = 2;
+    mHitBatterRegion = BODYREGION_TRUNK;
     if (mZonePoint.x > -1.5f && mZonePoint.x <= 1.5f) {
         mHitBatterCheck = 2;
         return;
@@ -2169,12 +2168,12 @@ void cBallActor::PredictHitBatter(cPlayer* batter)
     }
     if (count > 1 && hitHeight < shoulders) {
         mHitBatterCheck = 1;
-        mHitBatterPart = 5;
+        mHitBatterRegion = BODYREGION_ALL;
         return;
     }
     if (count > 0) {
         mHitBatterCheck = 1;
-        mHitBatterPart = GetSurfaceGroup(part);
+        mHitBatterRegion = GetBodyRegion(part);
         return;
     }
     for (i = -1; i <= 1; i++) {
@@ -2188,7 +2187,7 @@ void cBallActor::PredictHitBatter(cPlayer* batter)
             hit = batter->FindHit(before, end, &hits, 1, 0);
             if (hit) {
                 mHitBatterCheck = 1;
-                mHitBatterPart = GetSurfaceGroup(hit->mShapeB->mUserTag);
+                mHitBatterRegion = GetBodyRegion(hit->mShapeB->mUserTag);
                 return;
             }
         }
@@ -2197,7 +2196,7 @@ void cBallActor::PredictHitBatter(cPlayer* batter)
 
 // The ball bounces off, pushed clear when it would hardly move, and a batter who takes it off the
 // bat fouls it off their foot or knee.
-bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreGroup0)
+bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreLowerLegs)
 {
     if (!person)
         return false;
@@ -2213,7 +2212,7 @@ bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreG
     if (DistanceSquared(middle, position) > reachSquared)
         return false;
     GeomIntersectionRecord* hit =
-        (GeomIntersectionRecord*)person->FindHit(previous, position, &hits, 0, ignoreGroup0);
+        (GeomIntersectionRecord*)person->FindHit(previous, position, &hits, 0, ignoreLowerLegs);
     int isLeaving = mScene->mUnk700->IsBatterLeavingBox(this, person);
     if (hit && !isLeaving) {
         unsigned int frames = mScene->mFrameCount - mLastBodyHitFrame;
@@ -2261,10 +2260,12 @@ bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreG
                 if (!isChecked && isPlainSwing && person->Get(33) != 14 && !person->mFlag04_2 &&
                     action == BALL_HIT && flightTime < 0.5f) {
                     cBatterAI* batterAI = mScene->mUnk700->mUnk3A4;
+                    // The batter fouls it off their shin, or when it is lower off their foot; EA gives that one the
+                    // number of the upper leg.
                     if (position.y < 6.0f)
-                        person->mInt92C = 9;
+                        person->mHitBodyPart = BODYPART_RIGHT_UPPER_LEG;
                     else
-                        person->mInt92C = 7;
+                        person->mHitBodyPart = BODYPART_RIGHT_SHIN;
                     batterAI->FinishSwing(6);
                 }
             } else if (person->mSlot == kSlotPitcher) {
@@ -2300,9 +2301,9 @@ void cBallActor::Draw(cPlayer* player)
     EAGL::Transform place;
     int node;
     if (mShownBareHandPlayer == player)
-        node = lbl_806EF9C4;
+        node = gLConstraintNode;
     else
-        node = lbl_806EF9C5;
+        node = gRConstraintNode;
     mDrawingPlayer->mNodeAB8->GetNodeTransform(node, &place, 1);
     if (mSmoothing && mShownTransform.m.m44[3][0] != 0.0f) {
         place.m.m44[3][0] = place.m.m44[3][0] * gHeldBallSmoothing +

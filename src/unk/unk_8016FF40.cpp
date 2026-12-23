@@ -11,7 +11,7 @@
 // Initializes the local metadata segment and clears its working and stored text.
 cEncodedRecord::cEncodedRecord()
 {
-    mUnk00 = 0;
+    mFound = 0;
     mUnk118 = 0;
     mUnk11C = 0;
     for (int i = 0; i != 4; ++i)
@@ -43,7 +43,7 @@ cEncodedRecord::Segment* cEncodedRecord::GetSegment(int index) const
 bool cEncodedRecord::MatchesKey(unsigned int key) const
 {
     bool matches;
-    if (mUnk00 == 0) {
+    if (mFound == 0) {
         matches = false;
     } else if (key != 0) {
         matches = key == mMetadata.mKey;
@@ -67,7 +67,7 @@ bool cEncodedRecord::NeedsValidation() const
             return true;
         }
     }
-    if (mUnk00 != 0 && mUnk04 != 0) {
+    if (mFound != 0 && mUnk04 != 0) {
         if (mMetadata.mKey == 0) {
             return true;
         }
@@ -84,7 +84,7 @@ void cEncodedRecord::WriteChecksum(const void* bytes, int length, unsigned int& 
 // Checks each segment, excluding the checksum table from the metadata segment's final check.
 void cEncodedRecord::VerifyChecksums()
 {
-    const char* payload = static_cast<const char*>(mSegments[0]->mBytes) + sizeof(mMetadata.mSegmentChecksums);
+    const char* payload = (const char*)mSegments[0]->mBytes + sizeof(mMetadata.mSegmentChecksums);
     int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
     unsigned int checksum;
     for (int i = 0; i < 4; ++i) {
@@ -98,7 +98,7 @@ void cEncodedRecord::VerifyChecksums()
 // Updates checksums and byte counts before storage, then clears the old validation status.
 void cEncodedRecord::GenerateChecksums()
 {
-    const char* payload = static_cast<const char*>(mSegments[0]->mBytes) + sizeof(mMetadata.mSegmentChecksums);
+    const char* payload = (const char*)mSegments[0]->mBytes + sizeof(mMetadata.mSegmentChecksums);
     int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
     for (int i = 0; i < 4; ++i) {
         WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, mMetadata.mSegmentChecksums[i]);
@@ -151,7 +151,7 @@ void cEncodedRecord::SetKeyAndText(const unsigned short* text, unsigned int key)
 }
 
 // Store a callback in the first vacant entry and report when the queue is full.
-int cDeferredCallbackOwner::QueueCallback(Callback callback)
+int cCardRecordSessionBase::QueueCallback(Callback callback)
 {
     for (int i = 0; i < kCapacity; ++i)
     {
@@ -162,12 +162,12 @@ int cDeferredCallbackOwner::QueueCallback(Callback callback)
         }
     }
 
-    mStatus = kQueueFull;
+    mStatus = STATUS_QUEUE_FULL;
     return 0;
 }
 
 // Take the first callback and close the gap before clearing the last entry.
-cDeferredCallbackOwner::Callback cDeferredCallbackOwner::PopCallback()
+cCardRecordSessionBase::Callback cCardRecordSessionBase::PopCallback()
 {
     const Callback value = mEntries[0];
     for (int i = 0; i < kCapacity - 1; ++i)
@@ -178,14 +178,14 @@ cDeferredCallbackOwner::Callback cDeferredCallbackOwner::PopCallback()
 }
 
 // Drop queued callbacks without changing their owner's status.
-void cDeferredCallbackOwner::ClearCallbacks()
+void cCardRecordSessionBase::ClearCallbacks()
 {
     for (int i = 0; i < kCapacity; ++i)
         mEntries[i] = 0;
 }
 
 // Refresh checksum status and report whether the record needs validation.
-bool cDeferredCallbackOwner::RecheckRecord()
+bool cCardRecordSessionBase::RecheckRecord()
 {
     mRecord->VerifyChecksums();
     return mRecord->NeedsValidation();
@@ -211,13 +211,13 @@ void cRecordCallbackDriver::ClearRegions()
     }
 }
 
-extern int lbl_8061C668;
+extern int gPlatformPollingGate;
 extern void* lbl_8061C674;
 
 // Read the existing gate used by the platform reset and drive polling loops.
 extern "C" int GetPlatformPollingGate()
 {
-    return lbl_8061C668;
+    return gPlatformPollingGate;
 }
 
 // Resolve a record system string from its current locale by key.
@@ -416,7 +416,7 @@ void cTextRecordCollection::CreateListSource(cTextRecordNode*, const unsigned sh
 }
 
 // Stores the byte span checked by the selected checksum region.
-void cRecordCallbackDriver::SetRegion(const void* bytes, int length, unsigned int region)
+void cRecordCallbackDriver::SetRegion(void* bytes, int length, unsigned int region)
 {
     mRegions[region].mBytes = bytes;
     mRegions[region].mLength = length;

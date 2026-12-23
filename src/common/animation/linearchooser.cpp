@@ -706,13 +706,35 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     }
     case kHitByBall:
         value = 0.25f;
-        switch (player->mInt92C) {
-        case 15: value = 0.0f; break;
-        case 0: case 11: value = 0.2f; break;
-        case 1: case 2: case 3: case 4: case 12: value = 0.4f; break;
-        case 13: case 14: value = 0.6f; break;
-        case 5: case 6: case 7: case 8: value = 0.8f; break;
-        case 9: case 10: value = 1.0f; break;
+        switch (player->mHitBodyPart) {
+        case BODYPART_NONE:
+            value = 0.0f;
+            break;
+        case BODYPART_HEAD:
+        case BODYPART_HELMET:
+            value = 0.2f;
+            break;
+        case BODYPART_RIGHT_UPPER_ARM:
+        case BODYPART_LEFT_UPPER_ARM:
+        case BODYPART_TORSO:
+        case BODYPART_BELLY:
+        case BODYPART_SKELETON:
+            value = 0.4f;
+            break;
+        case BODYPART_RIGHT_FOREARM:
+        case BODYPART_LEFT_FOREARM:
+            value = 0.6f;
+            break;
+        case BODYPART_RIGHT_FOOT:
+        case BODYPART_LEFT_FOOT:
+        case BODYPART_RIGHT_SHIN:
+        case BODYPART_LEFT_SHIN:
+            value = 0.8f;
+            break;
+        case BODYPART_RIGHT_UPPER_LEG:
+        case BODYPART_LEFT_UPPER_LEG:
+            value = 1.0f;
+            break;
         }
         mState = 1;
         noBlend = 1;
@@ -747,13 +769,25 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         noBlend = 1;
         break;
     case kDodgePitchType:
-        switch (player->mInt930) {
-        case 0: value = 0.0f; break;
-        case 1: value = 0.25f; break;
-        case 2: value = 0.5f; break;
-        case 3: value = 0.75f; break;
-        case 4: value = 1.0f; break;
-        default: value = 0.0f; break;
+        switch (player->mDodgeRegion) {
+        case BODYREGION_LOWER_LEGS:
+            value = 0.0f;
+            break;
+        case BODYREGION_UPPER_LEGS:
+            value = 0.25f;
+            break;
+        case BODYREGION_TRUNK:
+            value = 0.5f;
+            break;
+        case BODYREGION_ARMS:
+            value = 0.75f;
+            break;
+        case BODYREGION_HEAD:
+            value = 1.0f;
+            break;
+        default:
+            value = 0.0f;
+            break;
         }
         mState = 1;
         noBlend = 1;
