@@ -3,6 +3,8 @@
 #ifndef FESCREENANIM_H
 #define FESCREENANIM_H
 
+#include <string.h>
+
 // One step of an animation: the screen goes from one of its arrangements to another within a time.
 class cFEAnimKey {
 public:
@@ -13,8 +15,8 @@ public:
         mTo = to;
         mStartTime = startTime;
         mEndTime = endTime;
-        mNext = 0;
         mDone = 0;
+        mNext = 0;
     }
 
     bool IsActive(float time) const;
@@ -31,6 +33,17 @@ public:
 
 class cFEScreenAnim {
 public:
+    cFEScreenAnim(const char* name, bool loops)
+    {
+        mPlaying = 0;
+        mLoops = loops;
+        mStartTime = -1.0f;
+        mLength = -1.0f;
+        mFirstKey = 0;
+        mNext = 0;
+        mKey = 0;
+        strcpy(mName, name);
+    }
     virtual ~cFEScreenAnim();
 
     void Start();

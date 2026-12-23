@@ -15,6 +15,7 @@
 #include "common/database/rosters.h"
 #include "common/database/teamrecords.h"
 #include "common/deleteandclear.h"
+#include "common/frontend/febeastmomentumlogic.h"
 #include "common/frontend/fesettings.h"
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/synctask.h"
@@ -38,25 +39,12 @@ extern float lbl_80619960;
 // A strength of 100 is a club that wins every game.
 extern const float lbl_805FF3E4;
 
-// How the fans see the opponent.
-enum {
-    OPPONENT_RIVAL,
-    OPPONENT_SAME_DIVISION,
-    OPPONENT_DIVISION_RIVAL,
-    OPPONENT_OTHER
-};
-
 // The days out of a player who does not come back.
 enum {
     INJURY_FOR_GOOD = 255
 };
 
 extern "C" {
-// How much the fans care about a game.
-void* fn_800D6FA0();
-int fn_800D7160(void* tuning, int game, int level, int isPlayoffs, int isSpringTraining, unsigned int team,
-                int numGames, cStandings* standings, int opponentKind);
-
 // The fields of the coaches', the scouts' and the trainers' tables that hold a rating.
 int fn_8052DD18();
 int fn_8052DD20(int index);
@@ -1415,8 +1403,8 @@ int cSeason::GetFanInterest(int game, unsigned int team)
         else if (isSameDivision)
             opponentKind = OPPONENT_SAME_DIVISION;
         int numGames = mCalendar->CountGames(team);
-        return fn_800D7160(fn_800D6FA0(), game, level, isPlayoffs, isSpringTraining, team, numGames, standings,
-                           opponentKind);
+        return cFEBEASTMomentumLogic::Get()->GetGameImpact(game, level, isPlayoffs, isSpringTraining, team,
+                                                           numGames, standings, opponentKind);
     }
     return lbl_80619958;
 }

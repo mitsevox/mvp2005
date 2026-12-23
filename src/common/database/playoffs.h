@@ -15,13 +15,6 @@ enum ePlayoffRound {
     PLAYOFF_ROUND_UNKNOWN = 5 // of a level that is none
 };
 
-// How far a club came in the playoffs.
-enum ePlayoffStatus {
-    PLAYOFF_STATUS_NONE,
-    PLAYOFF_STATUS_OUT = 2,
-    PLAYOFF_STATUS_WON = 4 // its last series
-};
-
 // One series between two clubs.
 class cPlayoffSeries {
 public:

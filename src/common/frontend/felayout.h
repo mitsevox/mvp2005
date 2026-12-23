@@ -68,12 +68,14 @@ public:
     // The screens come up, and go away.
     void OnEnter();
     void OnExit();
+    void SetWidth(int width) { mWidth = width; }
+    void SetHeight(int height) { mHeight = height; }
     // The first element with this name on any of the screens.
     cFEElement* FindElement(const char* name);
 
 protected:
-    int mUnk000;
-    int mUnk004;
+    int mWidth;
+    int mHeight;
     char mName[44];
     cFEScreen* mScreens[100]; // 0x034
     int mNumScreens;          // 0x1C4

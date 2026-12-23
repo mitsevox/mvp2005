@@ -1,6 +1,7 @@
 #include "common/frontend/screens/feplayoffs.h"
 
 #include "common/database/databasetablemanager.h"
+#include "common/database/standings.h"
 
 // The texts for the three rounds of the playoffs of each league, the last round first.
 extern const int lbl_80621970[10];
@@ -49,11 +50,11 @@ unsigned int cOrganizationWalk::GetNext() {
 // The text for how a club did in the playoffs.
 int GetPlayoffStatusText(int status) {
     switch (status) {
-    case 0:
+    case RACE_OPEN:
         return 17975;
-    case 2:
+    case RACE_ELIMINATED:
         return 17973;
-    case 4:
+    case RACE_CLINCHED:
         return 17974;
     default:
         return 17975;

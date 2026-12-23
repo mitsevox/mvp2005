@@ -74,7 +74,7 @@ private:
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
     int mActiveList;
-    char mPad158[0x94]; // Not read yet.
+    char mPad158[0x310EC]; // Not read yet.
 };
 
 #endif

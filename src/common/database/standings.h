@@ -25,15 +25,24 @@ struct cWildCardStanding {
     int mUnk18;          // 0x18
 };
 
+// What the next game can decide for a club. Each has its own number in the tuning of the momentum.
+enum eDivisionRace {
+    RACE_OPEN,
+    RACE_FACING_ELIMINATION,
+    RACE_ELIMINATED,
+    RACE_CLINCHING_GAME,
+    RACE_CLINCHED
+};
+
 // One club's place in its division. In progress, like the one above.
 struct cDivisionStanding : public cWildCardStanding {
     int operator==(const cDivisionStanding& other) const
     {
-        return other.mUnk1C == mUnk1C && mStatus == other.mStatus && cWildCardStanding::operator==(other);
+        return other.mUnk1C == mUnk1C && mRace == other.mRace && cWildCardStanding::operator==(other);
     }
 
     int mUnk1C;  // 0x1C
-    int mStatus; // 0x20 an ePlayoffStatus
+    int mRace;   // 0x20 eDivisionRace
 };
 
 // Clubs in order, best first, with up to two that are left out of the count.
@@ -133,7 +142,7 @@ public:
     virtual void UpdateDivision(cPickList<int>* teams, int division);
     virtual void UpdateWildCardRace(int league);
 
-    // How a club has ended its division, an ePlayoffStatus.
+    // What a club's next game can decide in its division, or what is decided (eDivisionRace).
     int GetStatus(int division, unsigned int team);
     // How many games it is behind the first of its division.
     float GetGamesBehind(int division, unsigned int team);

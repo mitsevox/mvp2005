@@ -89,6 +89,9 @@ public:
     // Whether the pointer is on the element. The GameCube has no pointer.
     bool IsPointedAt();
 
+    // How far the element is indented in its layout file: what belongs to it comes after it and is
+    // indented more.
+    unsigned int GetDepth() const { return mDepth; }
     bool IsVisible() const { return mVisible; }
     bool IsEnabled() const { return mEnabled; }
     eFEElementType GetElementType() const { return mType; }

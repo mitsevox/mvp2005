@@ -40,6 +40,7 @@ private:
     cFEGroup* mPlayer;
     char mPad144[0x8]; // Not read yet.
     cRequestRow mRows[10];
+    char mPad19C[0xB8]; // Not read yet.
 };
 
 #endif

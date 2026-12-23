@@ -1,14 +1,13 @@
 // fegroup.cpp: an element that holds others. See feelement.h.
 #include "common/frontend/feelement.h"
 
+#include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
 
 #include <string.h>
 
 // While it is on, a wide screen draws things in their true width around the given column.
 extern "C" void fn_80317120(bool on, int x);
-
-void MeasureToken(const char* str, char sep, int* len);
 
 // A new group is empty.
 cFEGroup::cFEGroup(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,

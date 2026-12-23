@@ -43,6 +43,9 @@ public:
     void SetPitcherMeterShown(int shown);
     // Fills that meter, from 0 to 1.
     void ShowPitcherEffectiveness(float effectiveness);
+
+private:
+    char mPad138[0xA8]; // Not read yet.
 };
 
 #endif
