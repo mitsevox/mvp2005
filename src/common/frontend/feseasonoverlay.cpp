@@ -10,6 +10,7 @@
 #include "common/database/rosters.h"
 #include "common/database/season.h"
 #include "common/database/teamrecords.h"
+#include "common/database/trademaker.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
@@ -21,9 +22,6 @@
 
 // Set when the menus are left to run by themselves: questions are answered without the user.
 extern int lbl_8061A48C;
-
-// Carries a trade out and puts the rosters of both clubs in order.
-extern "C" void fn_80546258(const DatabaseLinkRow* trade);
 
 // Finds the popup that asks the questions.
 void cFESeasonOverlay::Init()
@@ -654,7 +652,7 @@ void cFESeasonOverlay::ReviewTrade()
 // Makes the trade and tells who has gone where.
 void cFESeasonOverlay::AcceptTrade()
 {
-    fn_80546258(&cSeason::Get()->mTradeOffer);
+    MakeTrade(&cSeason::Get()->mTradeOffer);
     ShowTrade();
 }
 

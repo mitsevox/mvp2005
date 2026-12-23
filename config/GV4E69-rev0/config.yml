@@ -303,6 +303,35 @@ add_relocations:
   type: ha
   target: gKeptTeamHappiness
   addend: 0
+# Seven loads of the text resources in CheckTrade: the low half is in a tail that the cases share.
+- source: .text:0x80545570
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x805455A0
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x805455FC
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x80545658
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x80545710
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x8054576C
+  type: ha
+  target: lbl_8061977C
+  addend: 0
+- source: .text:0x805457C8
+  type: ha
+  target: lbl_8061977C
+  addend: 0
 
 block_relocations:
 # The start-up code clears .sbss from its start, 0x806EF380: the linker's address for the section, not
