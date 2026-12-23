@@ -883,7 +883,6 @@ public:
     // Reports the marker kind shared by the animation exits.
     virtual int GetMarkerKind() { return 11; }
 
-private:
     enum { TYPE_ID = 0xFF0D1452 };
 };
 
@@ -901,7 +900,6 @@ public:
     // Reports the marker kind shared by the animation exits.
     virtual int GetMarkerKind() { return 11; }
 
-private:
     enum { TYPE_ID = 0x989091AD };
 };
 

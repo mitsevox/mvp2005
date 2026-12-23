@@ -13,10 +13,13 @@
 #include "common/animation/chooser.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/render/debugtext.h"
+#include "common/script/scriptcommandcontext.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gc/exception/gameloop.h"
 #include <stdio.h>
 #include <string.h>
+
+extern const char* lbl_80620150; // the name of the viewport that fills the screen
 
 int gUnk8061EDC0 = 0; // the debug menu clears it when it changes the camera; nothing reads it
 int gUnk8061EDC4 = 0; // nothing reads it
@@ -188,7 +191,7 @@ void cPresentationCamera::OnBaseballEvent(int event, cGameEvent*, int) {
     case BALLEVENT_PITCH_INDIRT:
     case BALLEVENT_PITCH_INDIRT_WILD:
         if (mState == kCameraBatting && mScene->mBall->IsPlayable() &&
-            mScene->mUnk700->mUmpireAI->GetPlayEndCode() != 5) {
+            mScene->mUnk700->mUmpireAI->GetPlayEndCode() != PLAY_END_FOUL) {
             ChangeState(kCameraLooseBall);
             ClearPitcherFlag();
         }
@@ -314,8 +317,9 @@ void cPresentationCamera::OnPitcherShowdownEvent(int event, cGameEvent*, int) {
 }
 
 // While a manager's menu is open the camera shows whom it is about. Else the batter is seen from
-// the view that the player chose, and the fielders from the player's other choice. A ball that
-// goes behind home plate, or far from the lines, is seen from behind the plate.
+// the view that the player chose, and the fielders from the player's other choice. A hit that
+// leaves backwards is seen from behind the plate, and so is a ball that is more than 13 feet from
+// the plate and more than 4 feet behind the line that goes through the plate square to the field.
 const char* cPresentationCamera::GetBaseballCameraName(int state) {
     cTPScene* scene = mScene;
     if (scene->IsScriptHeld()) {
@@ -669,7 +673,7 @@ void cPresentationCamera::Update(int track) {
         }
     }
     if (key) {
-        cCameraBasic* camera = cCameraBasic::Find(key);
+        cCameraTunables* camera = cCameraBasic::Find(key);
         if (camera != mMainView->GetTunables())
             changed = 1;
         if (camera != mMainView->GetTunables() || snap)
@@ -677,11 +681,11 @@ void cPresentationCamera::Update(int track) {
     }
 
     if (mMovementOverridden && mCameraOverridden) {
-        cCameraBasic* startCamera = cCameraBasic::Find(mScriptCamera);
+        cCameraTunables* startCamera = cCameraBasic::Find(mScriptCamera);
         cCameraView start(*mMainView);
         start.SetTunables(startCamera, true, 0);
         start.Place(track);
-        cCameraBasic* endCamera = cCameraBasic::Find(mScriptEndCamera);
+        cCameraTunables* endCamera = cCameraBasic::Find(mScriptEndCamera);
         cCameraView end(*mMainView);
         end.SetTunables(endCamera, true, 0);
         end.Place(track);
@@ -793,7 +797,7 @@ void cPresentationCamera::SetScriptMovement(int on, unsigned int startCamera,
 
 void cPresentationCamera::ShowRunner(cPlayer* runner) {
     mRunnerShown = 1;
-    cCameraBasic* camera = mRunnerCamera;
+    cCameraTunables* camera = mRunnerCamera;
     if (mRunnerView->GetTunables() != camera || mRunnerView->GetTrackedActor() != runner) {
         mRunnerView->SetTunables(camera, true, 0);
         mRunnerView->SetTrackedActor(runner);

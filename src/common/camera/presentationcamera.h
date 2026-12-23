@@ -79,6 +79,9 @@ public:
     // The settings of the camera that the layer is seen from.
     cCameraTunables* GetTunables() const { return mView->mCameraView->GetTunables(); }
 
+    // The name of the camera that shows the fielders.
+    const char* GetFieldingCamera() const { return mFieldingCamera; }
+
     // Moves straight to the next camera instead of blending to it.
     void Snap() { mSnap = true; }
 
@@ -168,7 +171,7 @@ protected:
     int mPreviewing;            // 0x154 the menu shows a view that is not chosen yet
     int mPreviewView;           // 0x158 that view
     int mFieldingViewHeld;      // 0x15C the fielding camera stays the one it is
-    cCameraBasic* mRunnerCamera; // 0x160
+    cCameraTunables* mRunnerCamera; // 0x160
     cCameraPole* mReplayCamera; // 0x164 the replay's free camera
 };
 

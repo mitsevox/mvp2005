@@ -1,6 +1,7 @@
 // camerasettings.cpp: the settings that cameras are placed by: what a camera stands by and looks
 // at, how it follows, and the debug camera that is flown by hand. The path and the names are ours.
 #include "common/camera/camerasettings.h"
+#include "common/camera/cameraprivate.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/handheldcamera.h"
 #include "common/ai/general/stadium.h"
@@ -46,14 +47,14 @@ extern const float lbl_805E50BC; // left
 extern const float lbl_805E50C4; // down
 bool IsPadAngleWithinEighthTurn(float from, float to);
 
-// Finds a basic camera record by its text name.
-cCameraBasic* cCameraBasic::Find(const char* name) {
-    return (cCameraBasic*)cTunablesList::Get()->Find(kCameraBasicTypeId, name);
+// Finds a camera's settings by their text name.
+cCameraTunables* cCameraBasic::Find(const char* name) {
+    return (cCameraTunables*)cTunablesList::Get()->Find(kCameraBasicTypeId, name);
 }
 
-// Finds a basic camera record by its already hashed name.
-cCameraBasic* cCameraBasic::Find(unsigned int nameHash) {
-    return (cCameraBasic*)cTunablesList::Get()->Find(kCameraBasicTypeId, nameHash, 0);
+// Finds a camera's settings by their already hashed name.
+cCameraTunables* cCameraBasic::Find(unsigned int nameHash) {
+    return (cCameraTunables*)cTunablesList::Get()->Find(kCameraBasicTypeId, nameHash, 0);
 }
 
 // Finds where the camera goes and how it is turned, and holds both back towards where the view was,
@@ -875,8 +876,7 @@ void cCameraPole::FindPosition(int track, COORD3* position, cCameraView* view, b
         float height;
         if (view->GetScene()->mCollider->CastRay(&from, &to, &share, &hit, &normal, &surface,
                                                  &height, 0.0f) != -1) {
-            COORD3 away = Scale(Normalize(normal), margin);
-            AddTo(hit, away);
+            AddTo(hit, Scale(Normalize(normal), margin));
             hit.y = position->y;
             *position = hit;
         }

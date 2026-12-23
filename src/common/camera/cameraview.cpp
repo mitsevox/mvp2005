@@ -29,18 +29,16 @@
 #include "common/clamp.h"
 #include "common/script/scriptcommandcontext.h"
 #include "gamelib/corelib/geometry.h"
+#include "common/camera/cameraprivate.h"
 #include <math.h>
 
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitY;
-extern const COORD3 gUnitZ;
 extern const COORD3 gNoCoords;
 extern int gUpdatingAnimClients;
 extern bool gJamesOptimizationTest;
 
 extern "C" void v3unit(const COORD3* source, COORD3* result);
-float InterpolateCubicHermite(float left, float right, float leftTangent, float rightTangent,
-                              float t);
 extern "C" cPlayer* fn_80179058(cBenchAI* bench);
 
 // The player that a screen shows on their own. In progress: what the camera reads.
@@ -50,9 +48,6 @@ struct cPlayerPreview {
 };
 extern "C" cPlayerPreview* fn_80301FD8();
 
-// The range and the step of a setting that is an angle in radians.
-static const char* sAngleRange = "-3.1415,3.1415,.001";
-
 // Which side of zero a number is on: 1, -1, or 0 at zero itself.
 static inline float GetSign(float value) {
     if (value > 0.0f)
@@ -60,17 +55,6 @@ static inline float GetSign(float value) {
     if (value < 0.0f)
         return -1.0f;
     return 0.0f;
-}
-
-// The angles of a view that looks from one point at another.
-static COORD3 GetLookAngles(COORD3 from, COORD3 to) {
-    COORD3 angles = gZeroCoord3;
-    COORD3 direction = Subtract(to, from);
-    COORD3 flat = direction;
-    flat.y = 0.0f;
-    angles.y = atan2f(direction.x, direction.z);
-    angles.x = atan2f(direction.y, Length(flat));
-    return angles;
 }
 
 // A view starts ten inches behind home plate, 45 degrees wide. In a scene it starts 200 inches up
@@ -693,9 +677,8 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
         cPresentationView* layer = mScene->GetLayer(track);
         if (layer) {
             int team = layer->mPlayback->mTeam;
-            cStadium* stadium = mScene->mStadium;
-            if (stadium)
-                *place = fn_80183918(stadium, team, 0);
+            if (mScene->mStadium)
+                *place = fn_80183918(mScene->mStadium, team, 0);
         }
         break;
     }

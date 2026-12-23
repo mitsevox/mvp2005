@@ -220,8 +220,10 @@ public:
                             float time);
     virtual int GetTargetObject() { return mTarget.GetTargetObject(); }
 
-    static cCameraBasic* Find(const char* name);
-    static cCameraBasic* Find(unsigned int nameHash);
+    // Finds a camera's settings by name. The list looks at the name only, so what is found can be a
+    // camera of any kind: the free camera of the replay is on a pole.
+    static cCameraTunables* Find(const char* name);
+    static cCameraTunables* Find(unsigned int nameHash);
 
 private:
     cCameraTargetSettings mTarget;     // 0x20
