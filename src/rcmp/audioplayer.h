@@ -10,6 +10,9 @@ class AUDIO_PLAYER {
 public:
     AUDIO_PLAYER(int stream, int request);
     ~AUDIO_PLAYER();
+    void* operator new(size_t size) {
+        return rcmp_sys.mAlloc("", size, 0, 0, rcmp_sys.mAllocContext);
+    }
     // Return player storage to the movie host.
     void operator delete(void* ptr) { rcmp_sys.mFree(ptr); }
 

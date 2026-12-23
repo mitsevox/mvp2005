@@ -10,7 +10,7 @@
 cFEItemList::cFEItemList(bool wraps)
 {
     mWraps = wraps;
-    mUnkBit1 = false;
+    mHasTeams = false;
     mExtraTeams = true;
     mUnkBit3 = false;
     mIndex = 0;

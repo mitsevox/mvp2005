@@ -101,7 +101,7 @@ class Dol:
                         refer(base + 4 * i, known[a])
                 elif op == 31 and word >> 1 & 0x3FF == 444 and d == word >> 11 & 31:  # mr
                     known[a] = known.get(d)
-                elif op == 18 and word & 1:  # bl: the callee may change these
+                elif op in (18, 19) and word & 1:  # bl, blrl and bctrl: the callee may change these
                     for r in (0, *range(3, 13)):
                         known[r] = None
         return found
