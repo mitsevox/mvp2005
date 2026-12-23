@@ -70,6 +70,8 @@ typedef union MATRIX3 {
 extern "C" {
 int fixedmult(int a, int b);
 float v3length(const COORD3* vector);
+// The direction of a vector that has a length, with length 1.
+void v3unit(const COORD3* source, COORD3* result);
 void v3sub(int count, const COORD3* left, const COORD3* right, COORD3* result);
 void v3unitcrossprod(const COORD3* left, const COORD3* right, COORD3* result);
 void MATRIX4_vect3mult3(const COORD3* point, const MATRIX4* matrix, COORD3* result);
@@ -416,6 +418,11 @@ inline float FlatLength(const COORD3& v) {
 // The heading of a direction along the ground, in radians.
 inline float GetHeading(const COORD3& direction) {
     return atan2f(direction.x, direction.z);
+}
+
+// An angle in radians without its whole turns, from -pi to pi.
+inline float WrapAngle(float angle) {
+    return angle - (float)floor(angle * 0.15915494f + 0.5f) * 6.2831855f;
 }
 
 // The unit vector along v, or zero when v is zero.

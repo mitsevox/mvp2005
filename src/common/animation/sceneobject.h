@@ -24,6 +24,8 @@ public:
 
 // The turn by angle around an axis.
 cQuat QuatFromAxisAngle(const COORD3& axis, float angle);
+// The shortest turn from one direction to another (bat.cpp).
+cQuat QuatBetween(const COORD3& from, const COORD3& to);
 
 // The identity rotation (0, 0, 0, 1), filled in at startup.
 extern cQuat gIdentityQuat;

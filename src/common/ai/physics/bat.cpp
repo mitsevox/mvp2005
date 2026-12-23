@@ -18,7 +18,6 @@ extern bool gDrawPlayers;
 extern int gHideLooseBat;
 
 float AngleBetweenVectors(const COORD3& first, const COORD3& second);
-extern "C" void v3unit(const COORD3* source, COORD3* result);
 // Whether a line goes through the ground: where, which way the ground faces there and how much of
 // the line comes before it, 0 to 1.
 extern "C" int fn_801852A4(cStadium* stadium, COORD3 from, COORD3 to, COORD3* point,
@@ -28,7 +27,6 @@ extern "C" int fn_801852A4(cStadium* stadium, COORD3 from, COORD3 to, COORD3* po
 static const COORD3 sGravityPerFrame = {0.0f, -6.4304466f, 0.0f};
 
 COORD3 GetSpinBetween(const COORD3& from, const COORD3& to, float rate);
-cQuat QuatBetween(const COORD3& from, const COORD3& to);
 
 // The length of a vector with all its four numbers.
 static inline float Length(const COORD4& v)

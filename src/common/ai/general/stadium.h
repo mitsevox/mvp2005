@@ -69,9 +69,19 @@ struct cStadiumModelMarker {
 
 // In progress: a named model element with space for its runtime transform.
 struct cStadiumTransformMarker {
+    cStadiumTransformMarker()
+    {
+        mTransform.m = kIdentityMatrix;
+        mAngles.x = 0.0f;
+        mAngles.y = 0.0f;
+        mAngles.z = 0.0f;
+    }
+
     COORD3 mPosition;
-    char mPadC[0x60]; // 0x0C other placement and transformation data
-    void* mResource;  // 0x6C
+    char mPadC[0x14];           // 0x0C not read
+    EAGL::Transform mTransform; // 0x20 the element's own turn and place
+    COORD3 mAngles;             // 0x60 what it was made from, in degrees
+    void* mResource;            // 0x6C
     char mName[32];   // 0x70
     char mPad90[0x10]; // 0x90 other element state
 };
@@ -82,11 +92,27 @@ struct cStadiumLocation {
     float mRotation;
 };
 
+// The corners of a dugout. The back is the side away from the field. The names are EA's.
+enum eDugoutCorner {
+    DUGOUT_CORNER_BACK_LEFT,
+    DUGOUT_CORNER_BACK_RIGHT,
+    DUGOUT_CORNER_FRONT_LEFT,
+    DUGOUT_CORNER_FRONT_RIGHT,
+    NUM_DUGOUT_CORNERS
+};
+
+// The two mounds of a bullpen and the plates they throw to. The names are EA's.
+enum eBullpenSpot {
+    BULLPEN_MOUND_LEFT,
+    BULLPEN_MOUND_RIGHT,
+    BULLPEN_PLATE_LEFT,
+    BULLPEN_PLATE_RIGHT,
+    NUM_BULLPEN_SPOTS
+};
+
 class cStadium;
 // The height of the ground or the object under a point, and which way its surface faces.
 extern "C" float fn_8018514C(cStadium* stadium, COORD3 point, COORD3* normal);
-// The way into a side's dugout.
-extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
 // Draw the parts of the ballpark that one can see through, after everything else: the flat pictures
 // that always face the camera, the parts that are placed at the bases, and the net.
 extern "C" void fn_80182BE0(cStadium* stadium, const EAGL::Transform* facing);
@@ -106,7 +132,12 @@ public:
     cStadium(cTPScene* scene);
     virtual ~cStadium() {}
     void ResetStadium();
-    // Where the players of a side's bullpen stand: 0 and 1 the two mounds, 2 and 3 their plates.
+    // Whether a side's dugout is the one on the third base side.
+    bool IsDugoutAtThirdBase(int side);
+    // The way into a side's dugout, and its corners.
+    COORD3 GetDugoutEntrance(int side);
+    COORD3 GetDugoutCorner(int side, int corner);
+    // Where the players of a side's bullpen stand, an eBullpenSpot.
     COORD3 GetBullpenSpot(int side, int spot);
     // The places on a side's bench, and the way that the players there face.
     COORD3 GetBenchSpot(int side, int place);
@@ -191,15 +222,20 @@ private:
     int mTransformMarkerCount;                    // 0x1144
     char mPad1148[0x18];                           // 0x1148 other registration state
     cStadiumTransformMarker mTransformMarkers[16]; // 0x1160
-    char mPad1B60[0x1E4];                          // 0x1B60 other placement and configuration
+    cStadiumLocation mBenchPlaces[2][8];           // 0x1B60 each side's manager, then its players
+    COORD3 mDugoutCorners[2][NUM_DUGOUT_CORNERS];  // 0x1C60
+    COORD3 mBullpenSpots[2][NUM_BULLPEN_SPOTS];    // 0x1CC0
+    cStadiumLocation mOnDeckCircles[2];            // 0x1D20
+    cTPScene* mScene;                              // 0x1D40
     COORD3 mWind;                                  // 0x1D44
-    char mPad1D50[0x4];                            // 0x1D50 unknown
+    int mWindTimer;                                // 0x1D50 frames until the wind is drawn again
     float mWindSpeed;                              // 0x1D54
     float mWindDirection;                          // 0x1D58
     float mBaseWindSpeed;                          // 0x1D5C the wind that it varies about
     float mBaseWindDirection;                      // 0x1D60
-    char mPad1D64[0x8];                            // 0x1D64 unknown
-    int mDugoutSideOrder;                          // 0x1D6C selects the first side-relative position
+    float mNextWindSpeed;                          // 0x1D64 the wind it is changing to
+    float mNextWindDirection;                      // 0x1D68
+    bool mHomeAtThirdBase;                         // 0x1D6C the home side has the dugout there
     char mPad1D70[0x10];                           // 0x1D70 remaining stadium allocation
 };
 
