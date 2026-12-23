@@ -131,7 +131,7 @@ void cScriptPlayback::Cleanup()
     if (mScene->GetLayer(cTPScene::kMainLayer) != mView)
         mView->mVisible = 0;
     mScene->GetLayer(cTPScene::kMainLayer)->SetViewport(lbl_80620150);
-    if (mScene->GetLayer(0) == mView)
+    if (mScene->GetLayer(cSceneBase::kJumboLayer) == mView)
         lbl_8061FEDC->Unk80316BC0(1);
     if (mScene->GetLayer(cTPScene::kMainLayer) == mView) {
         lbl_8061FEDC->GetDepthOfField().SetFrom(0);

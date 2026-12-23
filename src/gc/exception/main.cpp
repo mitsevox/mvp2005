@@ -38,6 +38,7 @@
 #include "common/render/beastscalability.h"
 #include "common/debug/debugpages.h"
 #include "common/render/debugtext.h"
+#include "common/render/gputimer.h"
 #include "common/audio/gamesounds.h"
 #include "common/render/movieplayer.h"
 #include "common/render/native_render_api.h"
@@ -105,8 +106,6 @@ void fn_8014B514();
 void RegisterScriptCommands();
 void StartResetPolling();
 void REAL_addexit(void (*callback)());
-void fn_80322450();
-void fn_803224C8();
 void Unk8032D36C();
 void EnsureRenderClientPool(int alternate);
 }
@@ -178,7 +177,7 @@ void CreateGameSystems()
     cFEOptionRows::Get();
     lbl_8062013C = new ((cMemHeap*)0) cPresentationTransition;
     lbl_80620140 = new ((cMemHeap*)0) cPictureCopier;
-    fn_80322450();
+    cGPUTimer::Create();
 }
 
 // Lets go of everything CreateGameSystems made, and of the render manager.
@@ -195,7 +194,7 @@ void DestroyGameSystems()
     FrontendAudio::Destroy();
     cFEStateMachine::Destroy();
     cFEOptionRows::Destroy();
-    fn_803224C8();
+    cGPUTimer::ShutDown();
     ReleaseResourceTagStore();
     DELETE_AND_CLEAR(lbl_8062013C);
     DELETE_AND_CLEAR(lbl_80620140);

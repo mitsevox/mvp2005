@@ -12,7 +12,6 @@ class	StatelessF3	src/eagl/eaglanim.h
 class	Unk802FF6B4	src/common/render/scenerender.h
 class	Unk80308C74	src/common/render/native_render_api.h
 class	Unk8030B000	src/common/render/scenerender.h
-class	Unk8031F0C4	src/common/ai/scenes/scene.h
 class	Unk80329908	src/common/debug/unk_80329908.h
 class	Unk80329AAC	src/common/debug/unk_80329908.h
 class	Unk8033CAB4	src/common/curves.cpp
@@ -568,8 +567,6 @@ symbol	SceneSlot4__7cPlayer	0x80256A88
 symbol	Unk80256A90__7cPlayer	0x80256A90
 symbol	Unk80256AC4__7cPlayer	0x80256AC4
 symbol	Unk80256AF8__7cPlayer	0x80256AF8
-symbol	GetUnk6D4__7cPlayeri	0x80256B2C
-symbol	SetUnk6D4__7cPlayerif	0x80256B3C
 symbol	Unk80256B90__7cPlayeri	0x80256B90
 symbol	Unk80256B98__7cPlayeri	0x80256B98
 symbol	Unk80256BA0__7cPlayer	0x80256BA0

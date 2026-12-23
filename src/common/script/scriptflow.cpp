@@ -529,7 +529,8 @@ int cWait::Update(cScriptCommandContext* context, int, float, float, float time)
 
     if (mWaitForSuitableBreak) {
         cPresentationView* scriptView = context->mPresentationView;
-        if (scriptView != context->mScene->GetLayer(0) && time - mTimeOffset > 0.0f) {
+        if (scriptView != context->mScene->GetLayer(cSceneBase::kJumboLayer)
+            && time - mTimeOffset > 0.0f) {
             bool upcoming = HasUpcomingEvent(events, count, now);
             bool recent = HasRecentEvent(events, count, now);
             if (upcoming || recent)

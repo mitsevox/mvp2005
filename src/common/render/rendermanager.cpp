@@ -237,7 +237,7 @@ cRenderManager::cRenderManager()
     mUnk1FC = 0;
     if (!lbl_8061FEDC)
         lbl_8061FEDC = this;
-    mUnk5C = 0;
+    mPiPFrameDraw = 0;
     mBackBufferCopy = 0;
     mLoadingBar = 0;
     mLoadingBarTexture = 0;
@@ -343,9 +343,9 @@ void cRenderManager::CreateTextureTarget()
 cRenderManager::~cRenderManager()
 {
     RestoreScreenClear();
-    if (mUnk5C) {
-        delete mUnk5C;
-        mUnk5C = 0;
+    if (mPiPFrameDraw) {
+        delete mPiPFrameDraw;
+        mPiPFrameDraw = 0;
     }
     EAGLAnim::Initializer::CleanupInternal();
     FONT_restore();
@@ -419,16 +419,16 @@ void cRenderManager::Init()
     AllocateResourceTagStore();
     cCameraView* camera = new ((cMemHeap*)0) cCameraView(0);
     GetDefaultView()->mCameraView = camera;
-    mUnk5C = new EAGL::DrawGouraud;
-    mUnk5C->Init();
-    EAGL::GeoPrimState* state = mUnk5C->GetState();
+    mPiPFrameDraw = new EAGL::DrawGouraud;
+    mPiPFrameDraw->Init();
+    EAGL::GeoPrimState* state = mPiPFrameDraw->GetState();
     state->SetAlphaTestEnable(true);
     state->SetAlphaTestMethod(EAGL::ATM_ALWAYS);
     state->SetDepthTestMethod(EAGL::DTM_ALWAYS);
     state->SetAlphaBlendMode(EAGL::ABM_BLEND);
     state->SetTransparencyMethod(EAGL::TM_ALPHA);
     state->EXTENSION_OBJ.SetZWritesEnable(true);
-    mUnk5C->SetState(*state);
+    mPiPFrameDraw->SetState(*state);
     lbl_8061FED4 = new EAGL::DrawTextured;
     lbl_8061FED4->Init();
     lbl_8061FED8 = mpTargets->mpContext->NewViewPort();
