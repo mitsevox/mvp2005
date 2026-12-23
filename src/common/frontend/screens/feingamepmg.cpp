@@ -313,8 +313,8 @@ inline cFEScreenAnim* cFEIngamePMG::FindPitchesAnim(bool newBatter) {
 }
 
 // Puts them on the side that the camera leaves free, each with its name and how good it is against
-// this batter. A new batter has an animation of their own, and so has the same one again. Nothing is shown while the meter of the
-// throw keeps the play waiting.
+// this batter. A new batter has an animation of their own, and so has the same one again. Nothing is
+// shown while the meter of the throw keeps the play waiting.
 void cFEIngamePMG::SetPitchTypesShown(cTPScene* scene, bool shown) {
     if (!shown || scene->mPitchMeter->IsWaiting()) {
         mParts.mPitches->AsGroup()->SetVisible(false);

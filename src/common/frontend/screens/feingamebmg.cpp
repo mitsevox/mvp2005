@@ -139,14 +139,12 @@ void cFEIngameBMG::Update() {
     if (scene->GetRules()->mUnk58 && !scene->GetRules()->mSplitScreen) {
         cFETextButton* text = mHitDistance;
         int distance = scene->mBall->mHitDistance;
-        float alpha;
         if (scene->mBall->mFlagBits.mMeasured && scene->GetRules()->mUnk68 < abs(distance) &&
             scene->GetLiveTime() >
                 scene->mBall->GetContactOffset() + scene->mBall->GetOverWallTime() &&
             (scene->GetRules()->mUnk60 || distance > 0)) {
             if (scene->GetRules()->mUnk5C)
                 distance = -distance;
-            char spare[16];
             char number[8];
             text->SetPressed(distance < 0);
             sprintf(number, "%d", distance);
@@ -154,7 +152,7 @@ void cFEIngameBMG::Update() {
             text->SetVisible(true);
             text->SetAlpha(1.0f);
         } else if (text->IsVisible()) {
-            alpha = text->GetAlpha();
+            float alpha = text->GetAlpha();
             if (alpha > 0.8f) {
                 alpha -= 0.001f;
                 text->SetAlpha(alpha);
@@ -370,10 +368,7 @@ void cFEIngameBMG::ShowHitGoal(int goal) {
         break;
     case HIT_GOAL_PULL_LINE:
         direction = leftHanded ? GOAL_RIGHT : GOAL_LEFT;
-        if (leftHanded)
-            line = GOAL_LINE_RIGHT;
-        else
-            line = GOAL_LINE_LEFT;
+        line = leftHanded ? GOAL_LINE_RIGHT : GOAL_LINE_LEFT;
         break;
     case HIT_GOAL_MIDDLE:
         direction = GOAL_CENTER;
@@ -399,10 +394,7 @@ void cFEIngameBMG::ShowHitGoal(int goal) {
         break;
     case HIT_GOAL_OPPOSITE_LINE:
         direction = leftHanded ? GOAL_LEFT : GOAL_RIGHT;
-        if (leftHanded)
-            line = GOAL_LINE_LEFT;
-        else
-            line = GOAL_LINE_RIGHT;
+        line = leftHanded ? GOAL_LINE_LEFT : GOAL_LINE_RIGHT;
         break;
     }
     if (direction == GOAL_NONE) {
