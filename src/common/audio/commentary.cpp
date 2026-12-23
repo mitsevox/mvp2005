@@ -6,7 +6,6 @@
 #include "common/audio/audio.h"
 #include "common/audio/speechparms.h"
 
-extern "C" void* fn_802B9300(const char* path, int memoryClass, int alignment, int* length);
 extern "C" int LoadArchiveBuffer(const char* path, void** bytes, unsigned int* length);
 extern "C" int ReleaseArchiveBuffer(void* bytes);
 int ReportDiagnostic(const char* format, ...);
@@ -380,7 +379,7 @@ int Commentary::LoadEvents(int stream)
     if (!ResourceFileExists(gStreamInfo[stream].mEvents, 0)) {
         mStreams[stream].mUsable = false;
     } else {
-        mStreams[stream].mEvents = (char*)fn_802B9300(gStreamInfo[stream].mEvents, 0x400, 14, &length);
+        mStreams[stream].mEvents = (char*)LoadResource(gStreamInfo[stream].mEvents, 0x400, 14, &length);
         if (length <= 0 || !mStreams[stream].mEvents) {
             mStreams[stream].mUsable = false;
             mStreams[stream].mEvents = 0;
@@ -442,7 +441,7 @@ int Commentary::LoadBanks(int stream)
             }
         }
         if (result == AUDIO_STATE_LOADED) {
-            mStreams[stream].mBankHeaders = (char*)fn_802B9300(gStreamInfo[stream].mBankHeaders, 0x400, 14, &length);
+            mStreams[stream].mBankHeaders = (char*)LoadResource(gStreamInfo[stream].mBankHeaders, 0x400, 14, &length);
             if (length <= 0 || !mStreams[stream].mBankHeaders) {
                 mStreams[stream].mUsable = false;
                 result = AUDIO_STATE_FAILED;

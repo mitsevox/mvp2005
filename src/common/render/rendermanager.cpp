@@ -19,6 +19,7 @@
 #include "realcore/realsystem/inittmr.h"
 #include "realgraph/realshape/shape.h"
 #include "common/render/debugtext.h"
+#include "unk/platformruntime.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -27,7 +28,6 @@
 extern "C" {
 void FONT_drawtext16(FONT* font, float x, float y, const unsigned short* text);
 void FONT_drawtextfa(FONT* font, float x, float y, const char* format, ...);
-FONT* fn_800057E4();
 int SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay);
 void DCStoreRange(void* address, unsigned long size);
 void ReleaseResourceArchiveBuffer(void* buffer, int archive);
@@ -577,7 +577,7 @@ void cRenderManager::DrawText(float x, float y, const unsigned short* text, int 
     if (lbl_8061E978)
         font = lbl_8061E978->GetFont(fontIndex);
     if (!font)
-        font = fn_800057E4();
+        font = GetDebugFont();
     if (!white)
         font->states[0] = cFloatColor(0.71f, 0.675f, 0.585f, 1.0f, 1.0f).PackRgba();
     else
@@ -904,7 +904,7 @@ void cRenderManager::ShowGameLoadingScreen()
     char archiveName[256];
     char pictureName[256];
     mLoadingScreens.GetGameScreen(archiveName, 256, pictureName, 256);
-    void* archive = fn_802B9300(archiveName, 0x500, 14, 0);
+    void* archive = LoadResource(archiveName, 0x500, 14, 0);
     const void* packed = BIG_entrydata(archive, pictureName);
     int size = unpacksizez(packed);
     SHAPEFILE* shapes = (SHAPEFILE*)MEM_alloc("game->fe loading scr", size, 0x500);
@@ -929,7 +929,7 @@ void cRenderManager::ShowFrontendLoadingScreen()
     char archiveName[256];
     char pictureName[256];
     mLoadingScreens.GetFrontendScreen(archiveName, 256, pictureName, 256);
-    void* archive = fn_802B9300(archiveName, 0x500, 14, 0);
+    void* archive = LoadResource(archiveName, 0x500, 14, 0);
     const void* packed = BIG_entrydata(archive, pictureName);
     int size = unpacksizez(packed);
     SHAPEFILE* shapes = (SHAPEFILE*)MEM_alloc("game->fe loading scr", size, 0x500);
@@ -953,7 +953,7 @@ void cRenderManager::ShowBootScreen()
     char archiveName[256];
     char pictureName[256];
     mLoadingScreens.GetBootScreen(archiveName, 256, pictureName, 256);
-    void* archive = fn_802B9300(archiveName, 0x500, 14, 0);
+    void* archive = LoadResource(archiveName, 0x500, 14, 0);
     const void* packed = BIG_entrydata(archive, pictureName);
     int size = unpacksizez(packed);
     SHAPEFILE* shapes = (SHAPEFILE*)MEM_alloc("firstscr tex", size, 0x500);
@@ -978,7 +978,7 @@ void cRenderManager::DrawLoadingProgress(int bar, float progress)
     if (!mLoadingBarShapes) {
         char name[64] = "";
         sprintf(name, "misc/textures/grad.%s", "gsh");
-        mLoadingBarShapes = fn_802B9300(name, 0x400, 14, 0);
+        mLoadingBarShapes = LoadResource(name, 0x400, 14, 0);
         mLoadingBarTexture = new EAGL::TAR(INLINESHAPE_pointer(mLoadingBarShapes, 0));
     }
     if (mLoadingBar == bar) {

@@ -13,9 +13,6 @@
 // In progress: cMatrixChooser::sName ("cMatrixChooser", 0x8061E640) belongs here; the object's
 // .data is not split yet, so its definition waits for that split.
 
-extern signed char lbl_806EF9C7;    // the hips node
-extern signed char lbl_806EF9CB;    // the right foot node
-
 static inline int GetSwing(cPlayer* batter, float* x, float* y) {
     *x = batter->mFloatB40;
     *y = batter->mFloatB44;
@@ -233,7 +230,7 @@ int cMatrixChooser::FindCatchPoints(cChooseContext* context, cCatchPoint* points
                 event = events->FindEventType(cTouchBase::TYPE_ID);
                 if (event >= 0) {
                     touchFrame = events->GetEventTime(event);
-                    animation->GetNodePosition(context, lbl_806EF9CB, touchFrame, &foot, 0, 1);
+                    animation->GetNodePosition(context, gRFootNode, touchFrame, &foot, 0, 1);
                     position.x -= foot.x;
                     position.z -= foot.z;
                 }
@@ -299,7 +296,7 @@ int cMatrixChooser::FindRunSpeeds(cChooseContext* context, float* speeds) {
         cAnimAsset* asset;
         mList.GetEntry(i, &asset, &x, &y);
         cAnimation* animation = asset->GetAnimation();
-        animation->GetNodePosition(context, lbl_806EF9C7, cAnimation::kEnd, &hips, 0, 1);
+        animation->GetNodePosition(context, gHipsNode, cAnimation::kEnd, &hips, 0, 1);
         distance = FlatLength(hips);
         frames = animation->GetFrameCount();
         seconds = (frames - 1.0f) / animation->GetAnimInfo()->GetDataRate();
