@@ -2,6 +2,7 @@
 
 #include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scene.h"
+#include "common/camera/presentationcamera.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
@@ -16,7 +17,6 @@
 
 int CheckControllerAvailable(int slot, int checkMode);
 extern "C" int fn_802D7D64(int pad);
-extern "C" void fn_802D61AC(cPresentationCamera* camera, int view, int isPreview);
 
 // The four pages, as the layout names them.
 static const char* sPageNames[] = {"GAMEPLAY", "VISUAL", "CONTROLLER", "AUDIO"};
@@ -264,9 +264,9 @@ void cFEIGMiniSettings::OnSpin(cFESpinGroup* spin, bool next) {
         case kSceneTypeDuel:
         case kSceneTypePitchingMinigame: {
             int view = GetChoices(mGrid, 0)->GetIndex();
-            fn_802D61AC(GetSceneAt(0)->GetLayerCamera(1), view, 1);
+            GetSceneAt(0)->GetLayerCamera(1)->SetBattingView(view, 1);
             if (mOtherSettings)
-                fn_802D61AC(GetSceneAt(1)->GetLayerCamera(1), view, 1);
+                GetSceneAt(1)->GetLayerCamera(1)->SetBattingView(view, 1);
             break;
         }
         }
@@ -551,11 +551,11 @@ void cFEIGMiniSettings::RestoreVolumes() {
 void cFEIGMiniSettings::RestoreCamera() {
     cTPScene* scene = GetSceneAt(0);
     int view = scene->mBackend->mSettings->mUnk124;
-    fn_802D61AC(scene->GetLayerCamera(1), view, 0);
+    scene->GetLayerCamera(1)->SetBattingView(view, 0);
     if (mOtherSettings) {
         cTPScene* other = GetSceneAt(1);
         int otherView = other->mBackend->mSettings->mUnk124;
-        fn_802D61AC(other->GetLayerCamera(1), otherView, 0);
+        other->GetLayerCamera(1)->SetBattingView(otherView, 0);
     }
 }
 

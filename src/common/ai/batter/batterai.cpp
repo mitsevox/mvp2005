@@ -874,7 +874,7 @@ void cBatterAI::ReadSwingDirection(float* x, float* y) {
     *y = 0.0f;
     if (!HasNoBatterPad()) {
         ReadSwingStick(x, y);
-        if (mScene->GetLayerCamera(cSceneBase::kMainLayer)->Slot10())
+        if (mScene->GetLayerCamera(cSceneBase::kMainLayer)->IsPitcherView())
             *x = -*x;
         *x = CLAMP(*x, -1.0f, 1.0f);
         *y = CLAMP(*y, -1.0f, 1.0f);

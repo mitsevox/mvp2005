@@ -3,6 +3,7 @@
 
 #include "common/ai/general/aibase.h"
 
+class cAIManager;
 class cPlayer;
 class cTPScene;
 struct TimelineEvent;

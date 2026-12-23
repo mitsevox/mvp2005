@@ -87,6 +87,8 @@ class cStadium;
 extern "C" float fn_8018514C(cStadium* stadium, COORD3 point, COORD3* normal);
 // The way into a side's dugout.
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
+// A corner of a side's dugout. A camera in a dugout is placed at 0 and faces from there to 2.
+extern "C" COORD3 fn_80183918(cStadium* stadium, int side, int corner);
 // Draw the parts of the ballpark that one can see through, after everything else: the flat pictures
 // that always face the camera, the parts that are placed at the bases, and the net.
 extern "C" void fn_80182BE0(cStadium* stadium, const EAGL::Transform* facing);

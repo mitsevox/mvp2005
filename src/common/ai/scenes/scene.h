@@ -361,6 +361,12 @@ class cScriptManager;
 enum ePlayerSlot {
     kSlotPitcher = 0,
     kSlotCatcher = 1,
+    kSlotFirstBaseman = 2,
+    kSlotSecondBaseman = 3,
+    kSlotThirdBaseman = 4,
+    kSlotShortStop = 5,
+    kSlotLeftFielder = 6,
+    kSlotCenterFielder = 7,
     kSlotRightFielder = 8,
     kSlotBatter = 9,
     kSlotRunnerFirst = 10,

@@ -8,6 +8,7 @@
 #include "common/ai/batter/batterai.h"
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/physics/ball.h"
+#include "common/ai/physics/balltuning.h"
 #include "common/ai/runner/runattrib.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"

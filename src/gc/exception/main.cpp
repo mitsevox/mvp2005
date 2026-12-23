@@ -7,6 +7,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databaselocale.h"
@@ -108,7 +109,6 @@ void fn_800057F0();
 void fn_8014B514();
 void RegisterScriptCommands();
 void StartResetPolling();
-void fn_802D3804();
 void fn_802D75D4(cCameraView* view);
 void fn_802D7AC4(int port, int player);
 void REAL_addexit(void (*callback)());
@@ -323,7 +323,7 @@ void InitializeSystem(int argc, char** argv)
     lbl_8061FEDC->DrawLoadingProgress(2, 0.02f);
     GameSounds::Create();
     fn_8014B514();
-    fn_802D3804();
+    RegisterCameras();
     RegisterAnimationEvents();
     RegisterAnimationRecords();
     RegisterFrontEndStates();

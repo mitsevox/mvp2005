@@ -1,6 +1,7 @@
 // pitcherai.cpp: the pitcher's AI (EA's /mvp2004/source/common/ai/pitcher/pitcherai.cpp).
 // In progress: the functions are in EA's order, with the ones not yet written left out.
 #include "common/ai/general/gameplayheaders.h"
+#include "common/ai/physics/balltuning.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/pitcher/pitcheraicpu.h"
 #include "common/ai/pitcher/pitcheraiprivate.h"
