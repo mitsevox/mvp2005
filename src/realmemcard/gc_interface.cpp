@@ -1,6 +1,6 @@
 // The two SN maps anchor the memory-card factory here. The retail destructor
 // table identifies the final wrapper in this unit.
-#include "gc_interface.h"
+#include "gc_messages.h"
 
 #include <stdio.h>
 #include <string.h>

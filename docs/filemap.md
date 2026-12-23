@@ -256,7 +256,8 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | --- | --- | --- | --- |
 | `unk/unk_800034A0.cpp` | 0x800034A0..0x800042B0 | 2 | - |
 | `gc/discdrive.cpp` | 0x800042B0..0x800057D8 | 18 | - |
-| `gc/cardsession.cpp` | 0x800057D8..0x80008540 | 37 | - |
+| `gc/debugfont.cpp` | 0x800057D8..0x80005840 | 3 | - |
+| `gc/cardsession.cpp` | 0x80005840..0x80008540 | 34 | - |
 | `gc/nativepad.cpp` | 0x80008540..0x8000C2C4 | 26 | - |
 | `gc/textscreen.cpp` | 0x8000C2C4..0x8000D650 | 17 | - |
 | `gc/platformmemory.cpp` | 0x8000D650..0x8000E618 | 7 | - |
@@ -280,8 +281,8 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
 `unk/` names are placeholders: no source path names the object's folder, and it is not settled yet what
-the whole object is. Ten objects without a source path have folders of our choice (T4), for what their
-code does: six in `gc` (the console's own part: disc drive, memory card, controllers, crash text, memory),
+the whole object is. Eleven objects without a source path have folders of our choice (T4), for what their
+code does: seven in `gc` (the console's own part: disc drive, built-in font, memory card, controllers, crash text, memory),
 `audio` (sounds and commentary), `render` (drawing the scenes, rain, particles, movies),
 `debug` (the debug menu, with helpers such as dates and curves in the same object) and
 `frontend/screens` (the menu screens). The general helpers of `debug_all` sit in `common/` and
@@ -307,7 +308,8 @@ as its `.text`, so each object's data sits between its neighbours'. Two kinds of
   from `geomray.h` on. There are 33 copies, one per object, in `.text` order, and the first starts the
   game `.rodata` section. In 30 of the 33 objects every read lies at or above the block; the other
   three (`cardsession`, `textscreen`, `geomlib_all`) read 1 or 2 items just below it, and their cut
-  includes those items.
+  includes those items. `cardsession`'s item belonged to an object of its own, `gc/debugfont.cpp`
+  (2026-12-23): it has neither a static initializer nor the headers, the blind spot named above.
 
 An edge is exact when the previous object's last read item (a string, or a load of known width) ends at
 the cut with only alignment padding between. Otherwise it is provisional: unread data lies between, and
@@ -322,7 +324,8 @@ Left in dtk's auto units:
   sit before the libraries' data. dtk derives one link order from all sections, so it rejects these
   cuts as a cycle. The scorecard still lists them.
 - **`.data`.** Vtables and pooled data interleave there, and four game objects read no `.data` of
-  their own, so read order alone can't cut it. It needs its own method.
+  their own, so read order alone can't cut it. It needs its own method. The seven `gc` files have
+  theirs since they link (2026-12-23): it stands in the order of their `.text`.
 - **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
   `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects uninitialised
   non-static globals there from every object, so it belongs to no object.

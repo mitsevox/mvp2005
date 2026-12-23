@@ -3,7 +3,6 @@
 #include "unk/platformruntime.h"
 #include "unk/videoframebuffer.h"
 
-#include "common/ai/general/basedirections.h"
 #include "dolphin/gx/GXFrameBuffer.h"
 #include "dolphin/os/OSCache.h"
 #include "eagl/base.h"
@@ -14,11 +13,13 @@
 // The longest line of text, with its end.
 enum { MAX_TEXT_LENGTH = 1024 };
 
-// A picture that text is drawn into. It borrows the picture and its mode. The class name is ours.
-class cTextScreen {
+// A picture that text is drawn into. It borrows the picture and its mode. The class name is EA's,
+// from the name that its object is allocated under.
+class DBGVIOCtrl {
 public:
-    cTextScreen(void* image, GXRenderModeObj* mode);
-    void* operator new(size_t size) { return EAGLInternal::EAGLMalloc(size, 0); }
+    DBGVIOCtrl(void* image, GXRenderModeObj* mode);
+    // EAGL's memory takes no name, so the one given here goes nowhere.
+    void* operator new(size_t size, const char* name) { return EAGLInternal::EAGLMalloc(size, 0); }
     void SetLogMirroring(int enabled);
     void SetTextPosition(short column, short row);
     void DrawText(const char* text);
@@ -36,8 +37,23 @@ private:
     int mMirrorLog;
 };
 
-extern cTextScreen* gTextScreen;
-extern const FrameBufferColor gCrashTextColor;
+// The one text screen, once it is installed.
+DBGVIOCtrl* gTextScreen = 0;
+
+// The screen's colors.
+const FrameBufferColor gTextScreenWhite = { 180, 100, 100 };
+const FrameBufferColor gTextScreenYellow = { 162, 44, 142 };
+const FrameBufferColor gTextScreenCyan = { 131, 156, 44 };
+const FrameBufferColor gTextScreenGreen = { 112, 72, 58 };
+const FrameBufferColor gTextScreenMagenta = { 84, 184, 198 };
+const FrameBufferColor gTextScreenRed = { 65, 100, 212 };
+const FrameBufferColor gTextScreenBlue = { 0, 180, 114 };
+const FrameBufferColor gTextScreenBlack = { 16, 128, 128 };
+
+// The letters from the space on: 8 rows for each, with 4 bits for a dot.
+unsigned char gTextScreenFont[] __attribute__((aligned(8))) = {
+#include "gc/textscreenfont.inc"
+};
 
 extern "C" int vsnprintf(char* text, size_t size, const char* format, va_list arguments);
 
@@ -46,7 +62,7 @@ extern "C" int vsnprintf(char* text, size_t size, const char* format, va_list ar
 extern "C" void DrawTextInPicture(int column, int row, int width, void* image, const char* text, unsigned short color);
 
 // Sets a screen up on a picture, with white letters from its top left corner.
-cTextScreen::cTextScreen(void* image, GXRenderModeObj* mode)
+DBGVIOCtrl::DBGVIOCtrl(void* image, GXRenderModeObj* mode)
 {
     mImage = image;
     mMode = &GXNtsc480Int;
@@ -56,26 +72,26 @@ cTextScreen::cTextScreen(void* image, GXRenderModeObj* mode)
     if (mode)
         mMode = mode;
     mImageSize = ((mMode->fbWidth + 15) & 0xFFF0) * mMode->xfbHeight * 2;
-    mTextColor.mY = gCrashTextColor.mY;
-    mTextColor.mCb = gCrashTextColor.mCb;
-    mTextColor.mCr = gCrashTextColor.mCr;
+    mTextColor.mY = gTextScreenWhite.mY;
+    mTextColor.mCb = gTextScreenWhite.mCb;
+    mTextColor.mCr = gTextScreenWhite.mCr;
 }
 
 // Diagnostic text can also go to the platform message log.
-void cTextScreen::SetLogMirroring(int enabled)
+void DBGVIOCtrl::SetLogMirroring(int enabled)
 {
     mMirrorLog = enabled;
 }
 
 // The diagnostic writer uses signed text column and row coordinates.
-void cTextScreen::SetTextPosition(short column, short row)
+void DBGVIOCtrl::SetTextPosition(short column, short row)
 {
     mColumn = column;
     mRow = row;
 }
 
 // Draws a line of text at the position, and prints it to the log too when that is on.
-void cTextScreen::DrawText(const char* text)
+void DBGVIOCtrl::DrawText(const char* text)
 {
     if (text) {
         DrawTextInPicture(mColumn, mRow, mMode->fbWidth, mImage, text, (mTextColor.mY << 8) + mTextColor.mCb);
@@ -91,7 +107,7 @@ void cTextScreen::DrawText(const char* text)
 }
 
 // Keep the first luma byte of each pixel pair while replacing the other three components.
-void cTextScreen::Fill(const FrameBufferColor* color)
+void DBGVIOCtrl::Fill(const FrameBufferColor* color)
 {
     for (unsigned int* pixelPair = static_cast<unsigned int*>(mImage);
          pixelPair < reinterpret_cast<unsigned int*>(static_cast<char*>(mImage) + mImageSize);
@@ -101,7 +117,7 @@ void cTextScreen::Fill(const FrameBufferColor* color)
 }
 
 // Set the color used for subsequent diagnostic text.
-void cTextScreen::SetTextColor(const FrameBufferColor* color)
+void DBGVIOCtrl::SetTextColor(const FrameBufferColor* color)
 {
     mTextColor.mY = color->mY;
     mTextColor.mCb = color->mCb;
@@ -109,7 +125,7 @@ void cTextScreen::SetTextColor(const FrameBufferColor* color)
 }
 
 // Schedules the framebuffer address and flushes the VI configuration.
-void cTextScreen::Present() const
+void DBGVIOCtrl::Present() const
 {
     VISetNextFrameBuffer(mImage);
     VIFlush();
@@ -119,7 +135,7 @@ void cTextScreen::Present() const
 extern "C" void InstallActiveVideoFrameBuffer(void* image, GXRenderModeObj* mode)
 {
     if (!gTextScreen)
-        gTextScreen = new cTextScreen(image, mode);
+        gTextScreen = new ("DBGVIOCtrl (SI)") DBGVIOCtrl(image, mode);
 }
 
 // Ignore log configuration until a diagnostic framebuffer is available.
@@ -192,8 +208,8 @@ asm(
     "stwu 1,-16(1)\n"
     "stw 14,8(1)\n"
     "stw 15,12(1)\n"
-    "lis 9,kTextScreenFont@ha\n"  // the font
-    "addi 9,9,kTextScreenFont@l\n"
+    "lis 9,gTextScreenFont@ha\n"  // the font
+    "addi 9,9,gTextScreenFont@l\n"
     "subi 7,7,1\n"
     "slwi 3,3,5\n"
     "slwi 4,4,5\n"
@@ -279,3 +295,7 @@ asm(
     "blr\n"
     ".size DrawTextInPicture,.-DrawTextInPicture\n"
 );
+
+// The object goes on with a file that reads the game's headers. The linker dropped all the code of that file.
+#include "common/main/tp.h"
+#include "common/ai/general/basedirections.h"

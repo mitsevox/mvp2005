@@ -228,8 +228,20 @@ Two build rules came with it (`GameObject` in `configure.py`):
   of every inline a file's headers define, used or not, at the start of its `.rodata` in definition
   order, and the arguments of a call to an empty inline stay as well. A run of unread strings there
   means a missing inline in a header: look for it in the DWARF and the maps, and list the bytes as
-  leftovers only when no source names it.
-- **Common symbols (2026-12-22).** A static member or global defined without a value is a common
+  leftovers only when no source names it. A zero word in the run can be an empty string: the one
+  between geomlib.h's path and `EAGL::GCBuffer::mbegin` in all 31 objects is what `cAnimClientBase`'s
+  constructor passes to `SetName` (`tp.h` reads `animactor.h`). A string of ours that the original
+  lacks means an inline that belongs in another header.
+- **Constants of pooled functions (2026-12-23).** The kept copy of a pooled function reads the
+  `.rodata` of the first object that wrote it: cPadInput's constructor reads 1.0 at 0x805A3AD8, in
+  `gc/nativepad.cpp`. The asm's copy names that constant as `symbols.txt` does, so for a Matching unit
+  `linkonce_data.py --unit` gives ours the same name.
+- **Start-up wrapper names (2026-12-23).** `_GLOBAL_.I.<name>` takes the first public definition of
+  the file, data included. When a file's data moves from asm to C, the name in `symbols.txt` changes.
+- **Section fill (2026-12-23).** NgcAs fills a section up to its own alignment. A `.data` with a
+  table aligned to 32 ends at a multiple of 32, so what follows at once is another object's
+  (`gc/debugfont.cpp` and `gc/cardsession.cpp`).
+- **Common symbols (2026-12-22).** A static member defined without a value is a common
   symbol. ngcld puts all commons after the other `.sbss` or `.bss` data, in link order. The first
   ones identified are at 0x806EFA0C in `.sbss` and 0x806E4678 in `.bss`. Their split
   needs the `common` attribute, and every unit with commons before a linked one needs its range
