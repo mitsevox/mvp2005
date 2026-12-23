@@ -101,7 +101,7 @@ void HotColdZoneTable::Clear()
 void HotColdZoneTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -319,7 +319,7 @@ void PositionStarTable::LoadFromText(const char* path)
     };
     unsigned int index;
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* cursor = text;
     char* end = text + length;
     while (*cursor != '\n' && cursor < end)
@@ -394,7 +394,7 @@ static const char* kPositionGroupNames[8] = {
 void RatingDistributionTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -515,7 +515,7 @@ void BuntRatingTable::Clear()
 void BuntRatingTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -564,7 +564,7 @@ void PlateDisciplineTable::Clear()
 void PlateDisciplineTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -605,7 +605,7 @@ void RatingSeriesTable::Clear()
 void RatingSeriesTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -646,7 +646,7 @@ void PickoffRatingTable::Clear()
 void PickoffRatingTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -705,7 +705,7 @@ void HitterTendencyTable::Clear()
 void HitterTendencyTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -797,7 +797,7 @@ void EthnicityTable::LoadFromText(const char* path)
     const char* ethnicities[4] = { "african", "latin", "caucasian", "asian" };
     int length = 0;
     int row = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -878,7 +878,7 @@ void HairStyleTable::Clear()
 void HairStyleTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -978,7 +978,7 @@ void HeightTable::Clear()
 void HeightTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -1063,7 +1063,7 @@ void WeightTable::Clear()
 void WeightTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -1132,7 +1132,7 @@ void BodyTypeTable::Clear()
 void BodyTypeTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -1189,7 +1189,7 @@ void SecondaryPositionTable::LoadFromText(const char* path)
     };
     unsigned int index = 0;
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -1252,7 +1252,7 @@ void FastballVelocityTable::Clear()
 void FastballVelocityTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -1310,7 +1310,7 @@ void KnuckleballVelocityTable::Clear()
 void KnuckleballVelocityTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -1433,7 +1433,7 @@ void ContractTable::LoadFromText(const char* path)
     float base = lbl_8061930C->GetSalaryBase();
     float step = lbl_8061930C->GetSalaryStep();
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 7, &length);
+    char* text = (char*)LoadResource(path, 0x100, 7, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -1518,7 +1518,7 @@ void ResignTable::Clear()
 void ResignTable::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0, 0xE, &length);
+    char* text = (char*)LoadResource(path, 0, 0xE, &length);
     char* end = text + length;
     if (text && length > 0) {
         char* cursor = text;
@@ -1595,7 +1595,7 @@ void cNameList::CopyName(char* first, unsigned int firstSize, unsigned int first
 void cNameList::LoadFromText(const char* path)
 {
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0, 6, &length);
+    char* text = (char*)LoadResource(path, 0, 6, &length);
     char* end = text + length;
     mCount = 0;
     if (text && length > 0) {
@@ -7987,7 +7987,7 @@ void cDraftPool::LoadOdds()
     unsigned int stars = 0;
     int length = 0;
     unsigned int row = 0;
-    char* text = (char*)fn_802B9300("retire.csv", 0x100, 6, &length);
+    char* text = (char*)LoadResource("retire.csv", 0x100, 6, &length);
     char* end = text + length;
     char* cursor = text;
     while (*cursor != '\n' && cursor < end)

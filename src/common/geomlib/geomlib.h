@@ -22,8 +22,15 @@ struct GeomFileHeader {
     char* mShapes;   // 0x0C the first shape (an offset from the header until Load)
 };
 
-// The game's answer to a name a shape file uses. kind says what the name is (the loader asks
-// with 1 and 2); the game fills in what it knows into *a and *b.
+// What a name in a shape file is the name of.
+enum GeomNameKind {
+    GEOM_NAME_BONE,     // a bone of a skeleton: its number goes into *a
+    GEOM_NAME_MATERIAL, // a material: its address goes into *b
+    GEOM_NAME_PART,     // a shape: the game's own number for it goes into *a
+};
+
+// The game's answer to a name a shape file uses. kind says what the name is; the game fills in what
+// it knows into *a and *b.
 typedef bool (*GeomNameLookup)(int kind, const char* name, int* a, int* b);
 
 // The library itself: one is made by the game, which then calls Init and loads its shape files

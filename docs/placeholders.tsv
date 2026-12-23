@@ -82,7 +82,6 @@ declared	cActorModelPart::Slot3	src/common/animation/animactor.h
 declared	cActorModelPart::Slot4	src/common/animation/animactor.h
 declared	cActorModelPart::Slot5	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot5	src/common/animation/animactor.h
-declared	cAnimationProvider::Slot2	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB768	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB778	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB790	src/gamelib/animlib/animationprovider.h
@@ -714,7 +713,6 @@ symbol	LoadUnk802B9098__FPCc	0x802B9098
 symbol	ReleaseUnk802B90EC__Fv	0x802B90EC
 symbol	LoadUnk802B912C__FPCc	0x802B912C
 symbol	ReleaseUnk802B9180__Fv	0x802B9180
-symbol	Slot2__13cAssetManager	0x802CB69C
 symbol	Unk802CB768__13cAssetManager	0x802CB768
 symbol	Unk802CB778__13cAssetManager	0x802CB778
 symbol	Unk802CB790__13cAssetManager	0x802CB790
