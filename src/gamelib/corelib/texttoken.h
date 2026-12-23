@@ -1,6 +1,8 @@
 #ifndef GAMELIB_CORELIB_TEXTTOKEN_H
 #define GAMELIB_CORELIB_TEXTTOKEN_H
 
+// Counts the characters before the separator or the end of the text.
+void MeasureToken(const char* str, char sep, int* len);
 void CopyToken(const char* str, int len, char* token, int capacity, char sep, int* tokenLen);
 // Copies the visible characters at the start of the text and tells how many there were.
 void CopyGraphicToken(const char* str, int len, char* token, int capacity, int* tokenLen);

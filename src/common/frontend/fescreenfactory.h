@@ -6,6 +6,8 @@
 #ifndef FESCREENFACTORY_H
 #define FESCREENFACTORY_H
 
+#include "common/frontend/feelement.h"
+
 class cFELayout;
 class cMemHeap;
 
@@ -36,6 +38,19 @@ private:
     cFELayout* BuildLayout(const char* name);
     // Reads one file of the layout and adds its screens.
     void ReadFile(const char* name);
+    void ParseFile(char* text);
+    // Reads one line of the file, and the element on it if it has one. False at the end.
+    bool ReadLine(char* line, cFEElement** element);
+    void SkipFields(char** text, int count);
+    // 0 when the element is not in this version of the game.
+    cFEElement* ReadElement(eFEElementType type, char* text, unsigned int depth);
+    cFEScreen* ReadScreen(char* text);
+    // Makes the screen with this name. The last argument is how many the layout had before it.
+    cFEScreen* CreateScreen(const char* screen, const char* name, bool visible, bool enabled, int x,
+                            int y, int width, int height, int layer);
+    bool ReadPlace(char** text, char* name, bool* visible, bool* enabled, int* x, int* y,
+                   int* width, int* height);
+    bool IsNewScreen(const char* name);
     void CreateHeap(int kilobytes);
     void ReleaseHeap();
 
@@ -44,17 +59,18 @@ private:
     int mHeapSize;             // 0x08
     char* mLayouts;            // 0x0C the archive
     cFELayout* mLayout;        // 0x10 the one being built
-    int mUnk14;                // 0x14
+    cFEScreen* mScreen;        // 0x14 the last one that was read
     void* mHeapMemory;         // 0x18
-    char mUnk1C[24];           // 0x1C
-    int mUnk34;                // 0x34
+    char mFileScreen[24];      // 0x1C the screen that is read from another file, and a number
+    int mFileNumber;           // 0x34
     int mUnk38;                // 0x38
     int mUnk3C;                // 0x3C
-    char mUnk40[8];            // 0x40
-    int mUnk48;                // 0x48
+    char mListTexture[8];      // 0x40 a picture or a text for the list above it
+    int mListTextId;           // 0x48
     int mFileVersion;          // 0x4C
-    char mPad50[8];
-    int mUnk58;                // 0x58
+    bool mSkipping;            // 0x50 the last element was left out, and so is what belongs to it
+    unsigned int mSkippedDepth; // 0x54
+    int mScreenCount;          // 0x58
     int mGameState;            // 0x5C what the archive was loaded for
     int mReloadLayouts;        // 0x60 read the archive again for every layout
 };

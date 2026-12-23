@@ -6,7 +6,7 @@
 #include <string.h>
 
 // Room for 100 screens, none of them there yet.
-cFELayout::cFELayout(const char* name) : mUnk000(0), mUnk004(0), mNumScreens(0)
+cFELayout::cFELayout(const char* name) : mWidth(0), mHeight(0), mNumScreens(0)
 {
     strncpy(mName, name, 41);
     for (int screen = 0; screen < 100; ++screen)

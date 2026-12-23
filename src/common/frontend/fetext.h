@@ -242,7 +242,7 @@ private:
     float mLastNumber;
     float mStep;
     float mNumber;    // 0x328 the one that shows
-    char mFormat[16]; // 0x32C for printf, or "$" for an amount of money
+    char mFormat[24]; // 0x32C for printf, or "$" for an amount of money
 };
 
 #endif

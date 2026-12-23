@@ -313,6 +313,16 @@ enum {
     TEAM_STRENGTH_TIER = 0x37
 };
 
+// What cDatabaseTableManager::ReadLookupPairFloatByKey works out from a team's record of a season: its
+// wins, its losses, its games and the part of them it has won, from 0 to 1. 3 and 4 are the games
+// without and with the mark of the schedule, 6 and 7 the part won of each.
+enum {
+    TEAM_RECORD_WINS = 0,
+    TEAM_RECORD_LOSSES = 1,
+    TEAM_RECORD_GAMES = 2,
+    TEAM_RECORD_WIN_PERCENTAGE = 5
+};
+
 // The columns of an organization's row (0x8062294C): its teams, its staff, whether it is one of the
 // league's franchises, its money and the goals of its owner. The four penalties are what it still pays
 // the players it has let go, this year and in the next three.

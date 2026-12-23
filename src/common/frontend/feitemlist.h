@@ -34,10 +34,10 @@ public:
     virtual int GetCount() { return mCount; }
     virtual void SetCount(int count) { mCount = count; }
     virtual void Clear();
-    virtual void Unk080(bool value) { mUnkBit1 = value; }
+    virtual void SetHasTeams(bool hasTeams) { mHasTeams = hasTeams; }
     virtual void AddTeam(int team) = 0;
     virtual void AddTeamByKey(unsigned int key) = 0;
-    virtual bool Unk098() { return mUnkBit1; }
+    virtual bool HasTeams() { return mHasTeams; }
     // Shows a team, and with it the teams of its league.
     virtual void SelectTeam(unsigned int key, bool byTable);
     // Shows a team that is in the list already.
@@ -67,7 +67,7 @@ private:
     int mIndex;
     int mCount;
     unsigned int mWraps : 1;
-    unsigned int mUnkBit1 : 1;
+    unsigned int mHasTeams : 1;   // the layout wants the list filled with teams
     unsigned int mExtraTeams : 1; // the teams outside the league tables can be in the list
     unsigned int mUnkBit3 : 1;
     unsigned int mUnkBits : 28;
