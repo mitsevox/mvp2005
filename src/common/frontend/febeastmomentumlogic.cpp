@@ -4,6 +4,7 @@
 
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/ingamedata/ingamestate.h"
 #include "common/database/leagues.h"
 #include "common/database/standings.h"
 
@@ -141,7 +142,7 @@ int cFEBEASTMomentumLogic::GetGameImpact(int game, int level, int isPlayoffs, in
         if (isPlayoffs) {
             impact = PlayoffImpact;
         } else {
-            int opponentSide = 1;
+            int opponentSide = TEAM_AWAY;
             float games = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, 1);
             float played = games / numGames;
             int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
@@ -154,10 +155,10 @@ int cFEBEASTMomentumLogic::GetGameImpact(int game, int level, int isPlayoffs, in
                 impact -= PlayoffClinched;
             else if (race == RACE_CLINCHING_GAME)
                 return ClinchingGame;
-            if (lbl_8061930C->GetGameTeam(game, 0, level) == team)
+            if (lbl_8061930C->GetGameTeam(game, TEAM_HOME, level) == team)
                 impact += HomeGameImpact;
             else
-                opponentSide = 0;
+                opponentSide = TEAM_HOME;
             if (opponentKind == OPPONENT_RIVAL || opponentKind == OPPONENT_DIVISION_RIVAL)
                 impact += RivalGameImpact;
             if (opponentKind == OPPONENT_SAME_DIVISION || opponentKind == OPPONENT_DIVISION_RIVAL)

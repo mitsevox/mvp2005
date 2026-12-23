@@ -1499,8 +1499,9 @@ cFEScreen* cFEScreenFactory::ReadScreen(char* text)
     }
     const char* screenName = name;
     if (!isArrangement) {
+        ++mScreenCount;
         screen = CreateScreen(screenName, screenName, visible, enabled, x, y, width, height,
-                              ++mScreenCount - 1);
+                              mScreenCount - 1);
     } else {
         screen = new ((cMemHeap*)mHeap)
             cFEMenuScreen(screenName, false, false, x, y, width, height, 0);
@@ -1511,8 +1512,10 @@ cFEScreen* cFEScreenFactory::ReadScreen(char* text)
 }
 
 // Makes the screen that the layout file names, one class to a name. Several screens share the names
-// SMARTOPTIONS, CONFLINEUP2 and CSITEMPRICE; there the stamp says which one is meant. A name that is
-// not here is a screen that needs no code of its own.
+// SMARTOPTIONS, CONFLINEUP2 and CSITEMPRICE; there the stamp says which one is meant. FSPLASHCS,
+// PLAYERGRP and TEAMSMATCHUP are tested twice in the game, and the second test of each is never
+// reached; for the last two it would make another class. A name that is not here is a screen that
+// needs no code of its own.
 cFEScreen* cFEScreenFactory::CreateScreen(const char* screen, const char* name, bool visible,
                                           bool enabled, int x, int y, int width, int height,
                                           int layer)
@@ -2165,11 +2168,13 @@ cFEScreen* cFEScreenFactory::CreateScreen(const char* screen, const char* name, 
     if (strcmp(screen, "NETWORKSTATUS") == 0)
         return new ((cMemHeap*)mHeap)
             cFENetworkStatus(name, visible, enabled, x, y, width, height, layer);
-    if (strcmp(screen, "TSGENERIC") != 0 && strcmp(screen, "TSCELEBRATE") != 0)
+    if (strcmp(screen, "TSGENERIC") == 0)
         return new ((cMemHeap*)mHeap)
-            cFEMenuScreen(name, visible, enabled, x, y, width, height, layer);
-    return new ((cMemHeap*)mHeap)
-        cFETSCelebrate(name, visible, enabled, x, y, width, height, layer);
+            cFETSCelebrate(name, visible, enabled, x, y, width, height, layer);
+    if (strcmp(screen, "TSCELEBRATE") == 0)
+        return new ((cMemHeap*)mHeap)
+            cFETSCelebrate(name, visible, enabled, x, y, width, height, layer);
+    return new ((cMemHeap*)mHeap) cFEMenuScreen(name, visible, enabled, x, y, width, height, layer);
 }
 
 // The fields that every element starts with: its name, whether it shows and can be used, its place

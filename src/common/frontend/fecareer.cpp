@@ -36,12 +36,12 @@ int GetJobOffer(int* team)
     ranking.SortByWins(0);
     int tier = ranking.GetTier(ownTeam);
     if (isFired) {
-        if (tier > 4) {
+        if (tier >= cTeamRanking::kNumTiers - 1) {
             *team = ranking.GetLastTeam(tier);
             if (*team != ownTeam)
                 return 1;
         } else {
-            *team = ranking.GetLastTeam(5);
+            *team = ranking.GetLastTeam(cTeamRanking::kNumTiers - 1);
             if (*team != ownTeam)
                 return 1;
         }

@@ -31,7 +31,7 @@ struct TeamGoalInfo {
     unsigned int mLowerIsBetter : 1; // what a value is held against
     unsigned int mPartOfY : 1;
     unsigned int mPartOfX : 1;
-    unsigned int : 1;
+    unsigned int mUnkBit16 : 1; // set for the winning percentage only; nothing that is known reads it
     unsigned int mAtAllStars : 1; // when the goal is looked at
     unsigned int mAfterPlayoffs : 1;
     unsigned int mAfterRegularSeasonGame : 1;

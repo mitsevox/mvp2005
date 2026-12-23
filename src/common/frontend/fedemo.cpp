@@ -724,7 +724,7 @@ void cFEDemo::PutRunnerOn(int base, int slot)
         SetRunnerTargetBaseAndNotify(movement, base, 0);
         movement->SetTagUpBase(-1);
         movement->mInt44 = 0;
-        cPlayer* pitcher = scene->mPlayers[0];
+        cPlayer* pitcher = scene->mPlayers[kSlotPitcher];
         if (pitcher) {
             movement->SetRunningFlag(1);
             scene->mBackend->mGame.GetState()->SetBaseRunner((FieldBase)base, runner->mByte70C,
