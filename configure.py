@@ -411,10 +411,12 @@ cflags_realgraph = ["-O2", "-fno-strength-reduce"]
 # (docs/compiler.md "vp6").
 cflags_vp6 = ["-O2", "-mps-float"]
 # EA's movie and audio player libraries (librcmpz.a, librcmpavz.a, librcmpvdz.a, librcmpdecoderz.a,
-# one source tree) were built apart from the game: -O2 with small data on, without -ffloat-store or
-# -fno-strength-reduce, measured on rcmpdecoder and rcmpav; rcmp rules out -O3 itself, and the
-# rest of rcmp's flags and all of rcmpvd's are assumed to be the same (docs/compiler.md "rcmp").
-cflags_rcmp = ["-O2"]
+# one source tree) were built apart from the game: -O2 -mps-float with small data on, without
+# -ffloat-store or -fno-strength-reduce, measured on rcmpdecoder, rcmpav and rcmpvd. Only rcmpvd
+# saves floating-point registers and shows -mps-float; rcmp rules out -O3 itself, and the rest of
+# its flags are assumed to be the same. -fno-weak because the table of CODEC is there twice, once in
+# each codec's .rodata, and inline functions stand inside their file's .text (docs/compiler.md "rcmp").
+cflags_rcmp = ["-O2", "-mps-float", "-fno-weak"]
 # EA's memory card library (librealmemcardz.a, its own package beside realcore) was built apart from
 # the game: small data on, measured on memcard_memvectors.cpp; -O2 and the rest are assumed from
 # the other EA libraries. -fno-weak because each file keeps its own copies of inline functions and
@@ -478,6 +480,13 @@ def EaglLib(objects: List[Object]) -> Dict[str, Any]:
         "progress_category": "ealib",
         "objects": objects,
     }
+
+
+# A file of the movie library: the leftover data step needs strip_unused's order first, as for the game.
+def RcmpObject(status: bool, unit: str) -> Object:
+    obj = GameObject(status, unit)
+    obj.options["cflags"] = [*cflags_rcmp, "-I include/prodg", "-I include/libc", "-I include", "-I src"]
+    return obj
 
 
 def RcmpLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
@@ -619,34 +628,34 @@ config.libs = [
     RcmpLib(
         "rcmpvd",
         [
-            Object(NonMatching, "rcmp/hwvideodisplaylist.cpp"),
-            Object(NonMatching, "rcmp/bigyuvswizzler.cpp"),
-            Object(NonMatching, "rcmp/bigswizzler.cpp"),
+            RcmpObject(Matching, "rcmp/hwvideodisplaylist.cpp"),
+            RcmpObject(Matching, "rcmp/bigyuvswizzler.cpp"),
+            RcmpObject(Matching, "rcmp/bigswizzler.cpp"),
         ],
     ),
     RcmpLib(
         "rcmpav",
         [
-            Object(NonMatching, "rcmp/avplayer.cpp"),
+            RcmpObject(Matching, "rcmp/avplayer.cpp"),
             Object(Matching, "rcmp/audioplayer.cpp"),
         ],
     ),
     RcmpLib(
         "rcmp",
         [
-            Object(NonMatching, "rcmp/rcmpbase.cpp"),
+            RcmpObject(NonMatching, "rcmp/rcmpbase.cpp"),
         ],
     ),
     RcmpLib(
         "rcmpdecoder",
         [
-            Object(NonMatching, "rcmp/rcmp_vp6_codec.cpp"),
+            RcmpObject(NonMatching, "rcmp/rcmp_vp6_codec.cpp"),
             Object(Matching, "rcmp/rcmp_vp6_codec_chunk_types.cpp"),
-            Object(NonMatching, "rcmp/rcmp_mad_codec.cpp"),
+            RcmpObject(Matching, "rcmp/rcmp_mad_codec.cpp"),
             Object(Matching, "rcmp/rcmp_mad_codec_chunk_types.cpp"),
-            Object(NonMatching, "rcmp/maddec.cpp"),
-            Object(NonMatching, "rcmp/maddeca.cpp"),
-            Object(NonMatching, "rcmp/madidct.cpp"),
+            RcmpObject(Matching, "rcmp/maddec.cpp"),
+            RcmpObject(Matching, "rcmp/maddeca.cpp"),
+            RcmpObject(Matching, "rcmp/madidct.cpp"),
             Object(Matching, "rcmp/Unk8038E748.cpp"),
         ],
     ),
@@ -752,6 +761,7 @@ config.libs = [
             Object(Matching, "eagl/Unk803EA338.s"),
             GameObject(Matching, "eagl/SingleDrawTexture.cpp"),
             Object(Matching, "eagl/SkinGenerateMatrices.s"),
+            EaglAnimObject(Matching, "eagl/Unk803BA9DC.cpp"),
             EaglAnimObject(NonMatching, "eagl/Unk803BD944.cpp"),
             GameObject(Matching, "rendermethods/MVPTextureAnimationAdd.cpp"),
             GameObject(Matching, "rendermethods/MVPFieldTextureAnimationAdd.cpp"),
@@ -938,7 +948,7 @@ config.libs = [
             GameObject(NonMatching, "unk/unk_8016FF40.cpp"),
             GameObject(NonMatching, "unk/unk_80175810.cpp"),
             GameObject(NonMatching, "common/assetmanager/assetmanager_all.cpp"),
-            GameObject(NonMatching, "unk/unk_802CB808.cpp"),
+            GameObject(NonMatching, "common/camera/camera_all.cpp"),
             GameObject(NonMatching, "unk/unk_802D73E8.cpp"),
             GameObject(NonMatching, "unk/unk_802F3ABC.cpp"),
             GameObject(NonMatching, "common/render/render_all.cpp"),
@@ -1003,7 +1013,6 @@ config.libs = [
     SndLib(
         [
             StaticInitObject(Matching, "csis/csis.cpp"),
-            Object(NonMatching, "csis/Unk803BA9DC.cpp"),
         ],
         "csis",
         includes=["-I include/prodg"],

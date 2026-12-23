@@ -1,7 +1,5 @@
-// ball.h: the baseball: its tuning records, its flight model and the ball in play. The folder is
-// ball.cpp's (EA's path string); this header's own path is not in the binary. The names of the
-// tuning records and of their members are EA's: the type ids and the names each record registers.
-// The other names are ours (evidence.tsv).
+// ball.h: the baseball: its flight model and the ball in play. The folder is ball.cpp's (EA's path
+// string); this header's own path is not in the binary. The names are ours (evidence.tsv).
 #ifndef BALL_H
 #define BALL_H
 
@@ -9,53 +7,6 @@
 #include "gamelib/tunables.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/animactor.h"
-
-// Ball flight and throw tuning, filed under "blt": the flight solver's limits, the throw speeds
-// fielders use, and an optional fixed orientation for the ball.
-class cBallTunables : public cTunables {
-public:
-    float MaxRPM;                   // 0x4
-    float MaxDistance;              // 0x8
-    float MinError;                 // 0xC
-    int MaxIterations;              // 0x10
-    float mHighRangeThrowSpeed;     // 0x14
-    float mLowRangeThrowSpeed;      // 0x18
-    float MinThrowSpeed;            // 0x1C
-    bool Override;                  // 0x20 use the orientation below
-    COORD3 mAxis;                   // 0x24 X, Y and Z in the menu: what it is turned around
-    float R;                        // 0x30
-
-    cBallTunables();
-    float GetMinThrowSpeed() { return MinThrowSpeed; }
-    virtual ~cBallTunables() {}
-    virtual void Register();
-    virtual const char* GetName() { return ClassName(); }
-    virtual unsigned int GetTypeId() { return 0xDA319B21; }
-    virtual cTunables* Create();
-
-    static const char* ClassName() { return "cBallTunables"; }
-    // The record registered under the name with this hash (HashString).
-    static cBallTunables* Find(unsigned int nameHash);
-};
-
-// Spin tuning for the ball, filed under "bll": the range of spin a pitch can put on it.
-class cBall : public cTunables {
-public:
-    float Fatigue;      // 0x4 default 1.0
-    float MaxSpinRPM;   // 0x8 default 600
-    float MinSpinRPM;   // 0xC default 400
-
-    cBall();
-    virtual ~cBall() {}
-    virtual void Register();
-    virtual const char* GetName() { return ClassName(); }
-    virtual unsigned int GetTypeId() { return 0x0F245603; }
-    virtual cTunables* Create();
-
-    static const char* ClassName() { return "cBall"; }
-    // The record registered under name.
-    static cBall* Find(const char* name);
-};
 
 class cBallFlight;
 class cPlayer;
@@ -338,6 +289,8 @@ public:
         return mCurrent.FindPreviousEventTime(kind, time);
     }
     int HasEvent(int kind) { return FindNextEventTime(0.0f, kind) >= 0.0f; }
+    // Where the ball is taken to end up.
+    COORD3 GetPredictedPosition() const { return mPrediction.mPosition; }
     void SetHeightOverWall(float height) { mHeightOverWall = height; }
     // Marks one of the three walls (held to 0..2) as the hard one.
     void SelectHardWall(int index);
@@ -450,6 +403,8 @@ public:
     bool ShowsTrail();
     // Position after a time offset, or the held ball's current position.
     COORD3 GetPositionAfter(float);
+    // Where the bat met it.
+    COORD3 GetContactPoint() const { return mContactPoint; }
     // Velocity after a time offset, or zero while the ball is held.
     COORD3 GetVelocityAfter(float);
     // Remaining time in the flight model, held at zero.
@@ -653,8 +608,8 @@ public:
     float mWideZoneHalfHeight; // 0x444
     cBallFlight* mFlight;   // 0x448 the actor's flight model
     cTPScene* mScene;       // 0x44C the containing scene
-    char mPad450[0x10];     // 0x450 layout unknown
-    EAGL::Transform mShownTransform; // 0x460 where the ball was last drawn
+    // 0x460 where the ball was last drawn
+    EAGL::Transform mShownTransform __attribute__((aligned(32)));
     unsigned int mLastBodyHitFrame; // 0x4A0 scene frame at which it last hit somebody
     union {
         unsigned int mFlags; // 0x4A4 packed state flags
@@ -693,7 +648,6 @@ public:
     int mUnkC00;            // 0xC00 cleared by Init
     COORD3 mPathOffset;     // 0xC04 moves the shown path
     float mPathOffsetUntil; // 0xC10 scene time until which it does
-    char mPadC14[0xC];      // 0xC14 unknown through the end of the retail allocation
 };
 
 #endif

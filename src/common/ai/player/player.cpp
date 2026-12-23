@@ -13,6 +13,7 @@
 #include "gamelib/animlib/animgraph.h"
 #include "common/ai/general/emotionmixer.h"
 #include "common/ai/physics/ball.h"
+#include "common/ai/physics/balltuning.h"
 #include "gamelib/animlib/animinfo.h"
 #include "common/camera/camerasettings.h"
 #include "common/debug/debugpages.h"
@@ -1691,7 +1692,7 @@ void cPlayer::Update()
         if (slot == 1 || this == (cPlayer*)scene->GetUmpire(0)) {
             if (view->mCameraView && view->mCameraView->GetTunables()
                 && view->mCameraView->GetTunables()->IsCatcherHidden()
-                && !scene->GetLayerCamera(1)->Slot10())
+                && !scene->GetLayerCamera(1)->IsPitcherView())
                 isHidden = 1;
         }
         COORD3 centre = shown->mPosition;

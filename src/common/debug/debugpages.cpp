@@ -276,7 +276,7 @@ extern int kScriptTypes[174];
 extern const char* kSkillNames[4];
 extern const char* kTuningNames[89];
 
-extern int lbl_8061EDC0;
+extern int gUnk8061EDC0;
 extern bool lbl_8061FE90; // whether flat pictures are left out
 extern bool lbl_8061FE94; // whether lines are left out
 
@@ -330,7 +330,7 @@ void UpdateMemoryNumbers()
 // Goes to the camera that is flown by hand, or back from it.
 void ToggleDebugCamera()
 {
-    lbl_8061EDC0 = 0;
+    gUnk8061EDC0 = 0;
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     int on = scene->GetLayerCamera(1)->mDebugCameraOn == 1 ? 0 : 1;
     scene->GetLayerCamera(1)->mAssignmentsCameraOn = 0;
@@ -432,7 +432,7 @@ void LoadDebugCameraRight()
 // Goes to the camera of the menu's line AssignmentsCamera, or back from it.
 void ToggleAssignmentsCamera()
 {
-    lbl_8061EDC0 = 0;
+    gUnk8061EDC0 = 0;
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     int on = scene->GetLayerCamera(1)->mAssignmentsCameraOn;
     on = on == 1 ? 0 : 1;
@@ -453,7 +453,7 @@ void ToggleCameraName()
 // Goes back to the game's own camera.
 void UseGameCamera()
 {
-    lbl_8061EDC0 = 0;
+    gUnk8061EDC0 = 0;
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     scene->GetLayerCamera(1)->mAssignmentsCameraOn = 0;
     scene->GetLayerCamera(1)->mDebugCameraOn = 0;

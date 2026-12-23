@@ -245,7 +245,7 @@ void cFEIngamePMG::SetPitcherMeterShown(cTPScene* scene, bool shown) {
         bool leftHanded = false;
         if (scene->GetCurrentBatter()->Unk80256AF8())
             leftHanded = true;
-        if (scene->GetLayerCamera(cSceneBase::kMainLayer)->Slot10()) {
+        if (scene->GetLayerCamera(cSceneBase::kMainLayer)->IsPitcherView()) {
             leftHanded = scene->mPlayers[kSlotBatter]->Unk80256AF8();
             mMeterLeft->SetVisible(!leftHanded);
             mMeterRight->SetVisible(leftHanded);
@@ -329,7 +329,7 @@ void cFEIngamePMG::SetPitchTypesShown(cTPScene* scene, bool shown) {
             anim->Finish();
     } else {
         cFEGroup* place;
-        if (scene->GetLayerCamera(cSceneBase::kMainLayer)->Slot10())
+        if (scene->GetLayerCamera(cSceneBase::kMainLayer)->IsPitcherView())
             place = mParts.mPitchesAtRight->AsGroup();
         else
             place = mParts.mPitchesAtLeft->AsGroup();
