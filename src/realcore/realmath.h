@@ -335,18 +335,18 @@ inline COORD3 Divide(const COORD3& v, float d) {
     return r;
 }
 
-// Divides the vector itself.
-inline void DivideBy(COORD3& v, float d) {
-    float s = 1.0f / d;
+inline void ScaleBy(COORD3& v, float s) {
     v.x *= s;
     v.y *= s;
     v.z *= s;
 }
 
-inline void ScaleBy(COORD3& v, float s) {
-    v.x *= s;
-    v.y *= s;
-    v.z *= s;
+// v as many times shorter, in place.
+inline void DivideBy(COORD3& v, float d) {
+    float inverse = 1.0f / d;
+    v.x *= inverse;
+    v.y *= inverse;
+    v.z *= inverse;
 }
 
 // v turned the other way.
@@ -378,6 +378,11 @@ inline float LengthSquared(COORD3 v) {
 // The squared distance between two points.
 inline float DistanceSquared(const COORD3& a, const COORD3& b) {
     return LengthSquared(Subtract(a, b));
+}
+
+// Whether two points are the same.
+inline bool Same(const COORD3& a, const COORD3& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z;
 }
 
 // The square of the distance along the ground between two points.

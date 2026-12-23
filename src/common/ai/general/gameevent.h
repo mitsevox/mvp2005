@@ -681,7 +681,8 @@ public:
 // The pitcher throws to a base with a runner on it.
 class cPickoffThrowEvent : public cGameEvent {
 public:
-    cPickoffThrowEvent();
+    cPickoffThrowEvent() : cGameEvent(PLAYEREVENT_PICK_OFF_THROW) {}
+    virtual ~cPickoffThrowEvent() {}
 
     void SetBase(int base);
 

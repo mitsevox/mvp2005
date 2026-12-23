@@ -462,8 +462,8 @@ public:
 
 class cPlayer;
 
-// The settings for how the fielders play the ball, all shared. In progress: only six of its values
-// have a known use; the others are named by address.
+// The settings for how the fielders play the ball, all shared. In progress: only fifteen of its
+// values have a known use; the others are named by address.
 class cPlayerFieldingTuning {
 public:
     cPlayerFieldingTuning() {}
@@ -473,6 +473,15 @@ public:
     float GetStickAimCosine() { return sStickAimCosine; }
     float GetPlayTimeLimit() { return sPlayTimeLimit; }
     float GetRelayFeet() { return sRelayFeet; }
+    float GetWindDownLeast() { return sWindDownLeast; }
+    float GetWindDownMost() { return sWindDownMost; }
+    float GetReturnWaitScale() { return sReturnWaitScale; }
+    float GetGivenInfieldFeet() { return sGivenInfieldFeet; }
+    float GetGivenShallowFeet() { return sGivenShallowFeet; }
+    float GetGivenShallowTime() { return sGivenShallowTime; }
+    float GetInfieldFeet() { return sInfieldFeet; }
+    float GetShallowFeet() { return sShallowFeet; }
+    float GetShallowTime() { return sShallowTime; }
     // These two are in inches, as positions are.
     float GetThrowTargetHeight() { return sThrowTargetFeet * 12.0f; }
     float GetRelayMinimumDistance() { return sRelayMinimumFeet * 12.0f; }
@@ -501,17 +510,17 @@ public:
     static float sStickAimCosine;
     static float sUnkD5B4;
     static float sPlayTimeLimit;
-    static float sUnkD5BC;
-    static float sUnkD5C0;
-    static float sUnkD5C4;
+    static float sWindDownLeast;    // the seconds picked when a play winds down, from this
+    static float sWindDownMost;     // to this
+    static float sReturnWaitScale;  // stretches the wait before a fielder walks back
     static float sUnkD5C8;
     static float sUnkD5CC;
-    static float sUnkD5D0;
-    static float sUnkD5D4;
-    static float sUnkD5D8;
-    static float sUnkD5DC;
-    static float sUnkD5E0;
-    static float sUnkD5E4;
+    static float sGivenInfieldFeet;  // how deep a ball counts as hit, for a point that is given
+    static float sGivenShallowFeet;
+    static float sGivenShallowTime;
+    static float sInfieldFeet;       // the same for the spot worked out for the ball
+    static float sShallowFeet;
+    static float sShallowTime;
     static float sUnkD5E8;
     static float sRelayMinimumFeet;
     static float sUnkD5F0;

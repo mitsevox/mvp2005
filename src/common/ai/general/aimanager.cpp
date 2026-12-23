@@ -573,10 +573,10 @@ void cAIManager::OnPitchReleased(const COORD3& position)
     mUnk3A4->OnPitchReleased(position);
 }
 
-// Sends the bounce to the role AIs unless the fielder's state code is eleven.
+// Sends the bounce of a pitch to the role AIs unless the catcher catches it all the same.
 void cAIManager::OnPitchBounce()
 {
-    if (mFielderAI->GetUnk78C() != 11) {
+    if (mFielderAI->GetPitchCatch() != PITCH_CATCH_HELD) {
         mUmpireAI->OnPitchBounce();
         mRunnerAI->OnPitchBounce();
         mUnk3A4->OnPitchBounce();
