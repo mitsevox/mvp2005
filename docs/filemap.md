@@ -259,7 +259,8 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `gc/debugfont.cpp` | 0x800057D8..0x80005840 | 3 | - |
 | `gc/cardsession.cpp` | 0x80005840..0x80008540 | 34 | - |
 | `gc/nativepad.cpp` | 0x80008540..0x8000C2C4 | 26 | - |
-| `gc/textscreen.cpp` | 0x8000C2C4..0x8000D650 | 17 | - |
+| `gc/textscreen.cpp` | 0x8000C2C4..0x8000C840 | 15 | - |
+| `unk/unk_8000C840.cpp` | 0x8000C840..0x8000D650 | 2 | - |
 | `gc/platformmemory.cpp` | 0x8000D650..0x8000E618 | 7 | - |
 | `gc/virtualmemory.cpp` | 0x8000E618..0x8000F598 | 8 | - |
 | `common/audio/audio_all.cpp` | 0x8000F598..0x8006902C | 2,110 | - |
@@ -308,8 +309,9 @@ as its `.text`, so each object's data sits between its neighbours'. Two kinds of
   from `geomray.h` on. There are 33 copies, one per object, in `.text` order, and the first starts the
   game `.rodata` section. In 30 of the 33 objects every read lies at or above the block; the other
   three (`cardsession`, `textscreen`, `geomlib_all`) read 1 or 2 items just below it, and their cut
-  includes those items. `cardsession`'s item belonged to an object of its own, `gc/debugfont.cpp`
-  (2026-12-23): it has neither a static initializer nor the headers, the blind spot named above.
+  includes those items. The items below `cardsession` and in `textscreen` belong to objects of their own,
+  `gc/debugfont.cpp` and `gc/textscreen.cpp` (2026-12-23): these have neither a static initializer nor
+  the headers, the blind spot named above. The headers after `textscreen`'s are `unk/unk_8000C840.cpp`'s.
 
 An edge is exact when the previous object's last read item (a string, or a load of known width) ends at
 the cut with only alignment padding between. Otherwise it is provisional: unread data lies between, and
@@ -327,8 +329,9 @@ Left in dtk's auto units:
   their own, so read order alone can't cut it. It needs its own method. The seven `gc` files have
   theirs since they link (2026-12-23): it stands in the order of their `.text`.
 - **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
-  `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects uninitialised
-  non-static globals there from every object, so it belongs to no object.
+  `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects static
+  members of classes that are defined without a value there from every object, so it belongs to no
+  object. A plain global without a value goes to its own object's `.bss`.
 - `.sdata`, `.sbss` and `.sdata2`: the game code is built with `-G0` and has no small-data (`sda21`) reads.
 
 ## What this means for matching

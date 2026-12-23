@@ -74,7 +74,8 @@ inline void GCMessage::LC_SetMessage(int message, int options, int slot, const u
 }
 
 inline void GCMessage::LC_SetMessage(int message, int options, int slot, const unsigned short* text1,
-                                     int number1, int number2, const unsigned short* text2, int number3, int number4, int taskID) {
+                                     int number1, int number2, const unsigned short* text2,
+                                     int number3, int number4, int taskID) {
     Clear();
     mTaskID = kReplyMessage;
     mData.mLocalizationID = message;

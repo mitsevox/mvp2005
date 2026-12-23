@@ -14,6 +14,10 @@ second one right after it, both in one DOL section, which splits.txt calls .ctor
             This tool checks that the object asks for that word and no other, keeps its own .dtors out of
             the link, and lets the list see the function, which GCC makes static.
 
+A start-up function is named after the first public name in its file. For a file without one GCC takes
+the file's path and six characters that it draws anew in every run. This tool drops those six, so that
+symbols.txt can name the function.
+
 The build fails when the object has an entry splits.txt or the original's exit list has no place for.
 
 usage: init_lists.py --unit <unit> <object>   (configure.py runs it for units that link)
@@ -72,9 +76,21 @@ def exit_function(elf):
     sys.exit("init_lists: .dtors does not point at a function")
 
 
+def drop_random_letters(elf):
+    """Name the start-up and exit functions of a file without a public name after its path alone."""
+    symtab = elf.index(".symtab")
+    strings = elf.contents[elf.sections[symtab][6]]
+    for i, name in enumerate(elf.symbols()[1]):
+        found = re.fullmatch(r"(_GLOBAL_\.[ID]\..+\.cpp)\w{6}", name)
+        if found:
+            struct.pack_into(">I", elf.contents[symtab], i * 16, len(strings))
+            strings += found.group(1).encode() + b"\0"
+
+
 def place(elf, unit, ranges, addresses, exits):
     """Fit the object's entries to the original's lists. ranges: the unit's in splits.txt;
     addresses: symbol_addresses(); exits: the addresses in the original's exit list."""
+    drop_random_letters(elf)
     if ".ctors" in elf.names:
         if LISTS not in ranges:
             sys.exit(f"init_lists: {unit} has a start-up function and no {LISTS} range in splits.txt")

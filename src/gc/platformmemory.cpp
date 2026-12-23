@@ -31,7 +31,8 @@ static inline int FreePlatformMemory(void* allocation)
     return MEM_free(allocation);
 }
 
-// C-library allocations use the same arena with their own allocation tag.
+// C-library allocations use the same arena with their own allocation tag. It is public in spite of
+// static, because stdlib.h has declared it so.
 static inline void* malloc(size_t length)
 {
     return MEM_alloc("GC malloc() allocation", length, 0x100);

@@ -55,6 +55,13 @@ class InitLists(unittest.TestCase):
         self.assertIn(".ctordtor", obj.names)
         self.assertNotIn(".ctors", obj.names)
 
+    def test_name_made_from_the_path_loses_its_random_letters(self):
+        elf(self.path, [(".text", 1, code(BLR, BLR))],
+            [("", 0, 0, 0, 3, 1), ("_GLOBAL_.I.src_unk_a.cppDmiaaa", 0, 4, 0, 2, 1), (STARTUP, 4, 4, 0, 2, 1)], {})
+        obj = Elf(self.path.read_bytes())
+        self.place(obj)
+        self.assertEqual([name for name in obj.symbols()[1] if name], ["_GLOBAL_.I.src_unk_a.cpp", STARTUP])
+
     def test_exit_entry_is_left_to_the_original_list(self):
         obj = self.object()
         self.place(obj)

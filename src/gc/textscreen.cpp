@@ -18,7 +18,7 @@ enum { MAX_TEXT_LENGTH = 1024 };
 class DBGVIOCtrl {
 public:
     DBGVIOCtrl(void* image, GXRenderModeObj* mode);
-    // EAGL's memory takes no name, so the one given here goes nowhere.
+    // The name is not passed on, although EAGLMalloc has room for one.
     void* operator new(size_t size, const char* name) { return EAGLInternal::EAGLMalloc(size, 0); }
     void SetLogMirroring(int enabled);
     void SetTextPosition(short column, short row);
@@ -295,7 +295,3 @@ asm(
     "blr\n"
     ".size DrawTextInPicture,.-DrawTextInPicture\n"
 );
-
-// The object goes on with a file that reads the game's headers. The linker dropped all the code of that file.
-#include "common/main/tp.h"
-#include "common/ai/general/basedirections.h"

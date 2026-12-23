@@ -41,10 +41,14 @@ gc/nativepad.cpp:
 	.bss        start:0x80686A4C end:0x80686AF8
 
 gc/textscreen.cpp:
-	.text       start:0x8000C2C4 end:0x8000D650
-	.ctordtor   start:0x805A2BD4 end:0x805A2BD8 align:4
-	.rodata     start:0x805A3B38 end:0x805A3DD8
+	.text       start:0x8000C2C4 end:0x8000C840
+	.rodata     start:0x805A3B38 end:0x805A3B58
 	.data       start:0x80615850 end:0x806164B8
+
+unk/unk_8000C840.cpp:
+	.text       start:0x8000C840 end:0x8000D650
+	.ctordtor   start:0x805A2BD4 end:0x805A2BD8 align:4
+	.rodata     start:0x805A3B58 end:0x805A3DD8
 	.bss        start:0x80686AF8 end:0x80686B94
 
 gc/platformmemory.cpp:

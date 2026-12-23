@@ -945,6 +945,7 @@ config.libs = [
             GameObject(Matching, "gc/cardsession.cpp"),
             GameObject(Matching, "gc/nativepad.cpp"),
             GameObject(Matching, "gc/textscreen.cpp"),
+            GameObject(Matching, "unk/unk_8000C840.cpp"),
             GameObject(Matching, "gc/platformmemory.cpp"),
             GameObject(Matching, "gc/virtualmemory.cpp"),
             GameObject(NonMatching, "common/audio/audio_all.cpp"),
