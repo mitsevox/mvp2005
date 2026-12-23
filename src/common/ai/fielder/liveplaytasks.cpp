@@ -60,12 +60,6 @@ static inline float GetPickupTime(cPlayer* player)
     return -1.0f;
 }
 
-// Whether two points differ in any coordinate.
-static inline bool Differs(const COORD3& a, const COORD3& b)
-{
-    return a.x != b.x || a.y != b.y || a.z != b.z;
-}
-
 // Markers that show where a task sends a fielder. This build draws nothing.
 static inline void DrawDebugSphere(const COORD3&, const cFloatColor&, float)
 {
@@ -1525,7 +1519,7 @@ void cLivePlayAI::QueueTask15()
     task->mUnkC = 1;
     task->mUnk8 = 1;
     task->mUnk80 = -1.0f;
-    if (Differs(facing, gNoCoords)) {
+    if (facing != gNoCoords) {
         task->mUnk94 = 1;
         task->mUnk50 = facing;
     }
@@ -1574,7 +1568,7 @@ void cLivePlayAI::QueueTask25(int base, cPlayer* runner, const COORD3* point)
     else
         advancing = false;
     COORD3 target = gNoCoords;
-    if (Differs(*point, gNoCoords))
+    if (*point != gNoCoords)
         target = *point;
     else
         GetOffsetBaseCoords(base, advancing);
@@ -1742,7 +1736,7 @@ void cLivePlayAI::QueueTask39(const COORD3* point)
         task->mUnk18 = 24;
     else
         task->mUnk18 = 0;
-    if (Differs(*point, gNoCoords)) {
+    if (*point != gNoCoords) {
         task->mUnk94 = 1;
         const float reach = 60.0f;
         COORD3 ahead = Add(fielder->GetPosition(),

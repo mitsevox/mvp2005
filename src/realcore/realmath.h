@@ -183,6 +183,11 @@ inline COORD3 MakeCoords(float x, float y, float z) {
     return c;
 }
 
+// Whether two points differ.
+inline bool operator!=(const COORD3& a, const COORD3& b) {
+    return a.x != b.x || a.y != b.y || a.z != b.z;
+}
+
 inline COORD2 MakeCoords(float x, float y) {
     COORD2 c;
     c.x = x;

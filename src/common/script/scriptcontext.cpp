@@ -1012,7 +1012,7 @@ void cScriptCommandContext::ReleaseActor(cPlayer* actor)
     if (actor) {
         actor->SetActions(0, 0);
         actor->mNodes618[0]->ReleaseAnimations();
-        actor->mNodes618[0]->StartState(0.0f, 0, 0);
+        actor->mNodes618[0]->StartState(0, 0.0f, 0);
         actor->mFlag71C_1000 = 0;
         if (mScene->mUnk700)
             actor->mScene->mUnk700->RefreshPlayer(actor);

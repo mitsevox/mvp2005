@@ -142,7 +142,18 @@ public:
 
             // Marks a record or the end of its table.
             iterator(const Variable* variable) : mVariable(variable) {}
-            ~iterator() {}
+
+            const Variable* operator->() const { return mVariable; }
+            iterator& operator++() {
+                ++mVariable;
+                return *this;
+            }
+            iterator& operator--() {
+                --mVariable;
+                return *this;
+            }
+            bool operator==(const iterator& other) const { return mVariable == other.mVariable; }
+            bool operator!=(const iterator& other) const { return !(*this == other); }
         };
 
         iterator find_first(const char* prefix) const;
