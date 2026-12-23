@@ -58,7 +58,7 @@ cFECreditsFile::cFECreditsFile(const char* path)
     for (int record = 0; record < 740; ++record)
         mRecords[record] = 0;
     mCount = 0;
-    char* data = (char*)fn_802B9300(path, 256, 14, 0);
+    char* data = (char*)LoadResource(path, 256, 14, 0);
     Load(data);
     ReleaseResourceArchiveBuffer(data, 14);
 }

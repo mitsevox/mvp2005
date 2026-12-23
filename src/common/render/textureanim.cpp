@@ -17,9 +17,6 @@
 extern const char* lbl_8061FF88;
 // The words for eStadiumAnimEvent, in its order.
 extern const char* lbl_8061FF8C[];
-// Moves the textures of the boards that show the batting minigame's ramps.
-extern "C" void fn_802BA96C(ResourcePoller* poller, int event, cTextureAnimRecord* record, float time,
-                            cTextureAnims* anims);
 extern ResourcePoller* lbl_8061EAE4;
 
 // From inches a second, the unit of the wind, to miles an hour.
@@ -170,15 +167,15 @@ void cTextureAnims::Update()
             break;
         case saRAMPLEFT:
             if (gAnimateTextures && lbl_8061EAE4)
-                fn_802BA96C(lbl_8061EAE4, saRAMPLEFT, record, time, this);
+                lbl_8061EAE4->MoveRampTexture(saRAMPLEFT, record, time, this);
             break;
         case saRAMPCENTER:
             if (gAnimateTextures && lbl_8061EAE4)
-                fn_802BA96C(lbl_8061EAE4, saRAMPCENTER, record, time, this);
+                lbl_8061EAE4->MoveRampTexture(saRAMPCENTER, record, time, this);
             break;
         case saRAMPRIGHT:
             if (gAnimateTextures && lbl_8061EAE4)
-                fn_802BA96C(lbl_8061EAE4, saRAMPRIGHT, record, time, this);
+                lbl_8061EAE4->MoveRampTexture(saRAMPRIGHT, record, time, this);
             break;
         case saSKY4WAY:
             if (gAnimateTextures) {

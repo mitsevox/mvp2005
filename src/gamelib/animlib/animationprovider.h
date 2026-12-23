@@ -8,7 +8,7 @@ namespace EAGLAnim { class FnAnim; }
 class cAnimationProvider {
 public:
     virtual float QueryAnimationDuration(unsigned int hash) = 0;
-    virtual void Slot2() = 0;
+    virtual const char* QueryAnimationName(unsigned int hash) = 0;
     virtual void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
                                           EAGLAnim::FnAnim* auxiliary) = 0;
     virtual bool AcquireAnimationResource(unsigned int hash, float* duration,

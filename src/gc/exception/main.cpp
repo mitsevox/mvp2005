@@ -115,7 +115,6 @@ void REAL_addexit(void (*callback)());
 void fn_80322450();
 void fn_803224C8();
 void Unk8032D36C();
-void fn_802BB894(cCollisionResource* collision);
 void EnsureRenderClientPool(int alternate);
 }
 
@@ -409,7 +408,7 @@ void StartUp(int argc, char** argv)
     lbl_8061E978->LoadPreloadAssets();
     lbl_8061FEDC->DrawLoadingProgress(2, 16.0f / 20.5f);
     lbl_8061FEDC->DrawLoadingProgress(2, 18.2f / 20.5f);
-    fn_802BB894(GetCollisionResource());
+    GetCollisionResource()->Load();
     lbl_8061FEDC->GetDefaultView()->SetViewport(lbl_80620150);
     lbl_8061FF64->Initialize();
     Unk80329908::Get()->Unk80329AA8();

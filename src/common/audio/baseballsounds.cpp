@@ -2094,7 +2094,7 @@ void BaseballSounds::SayWalk()
         if (mCrowd) {
             mCrowd->PlayHitByPitch(mState.mBattingSide, 1, GetCrowdSituation());
         }
-        mDetails.mUnk00 = mScenes[0]->GetCurrentBatter()->mInt92C;
+        mDetails.mUnk00 = mScenes[0]->GetCurrentBatter()->mHitBodyPart;
         Say(SITUATION_HIT_BY_PITCH, mScenes[0]->GetLastFrameTime());
     }
     if (mHitByPitch == 1) {
