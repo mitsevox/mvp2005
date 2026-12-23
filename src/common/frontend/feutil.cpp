@@ -2462,7 +2462,7 @@ void ShowMoney(cFEGroup* group, unsigned int organization)
     }
 }
 
-// Writes out a trade: the players each side gives, a line for each. In a franchise with mUnk1DC set
+// Writes out a trade: the players each side gives, a line for each. In a franchise with mFairTrades set
 // only those on one of the user's own teams are named.
 void FormatTrade(unsigned short* text, const DatabaseLinkRow* trade)
 {
@@ -2478,7 +2478,7 @@ void FormatTrade(unsigned short* text, const DatabaseLinkRow* trade)
         for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, side); i++) {
             unsigned int player = GetDatabaseLinkSectionWord(trade, side, i);
             unsigned int club = database->GetPlayerTeam(player);
-            if (isFranchise && database->GetSavedGameOptions()->mUnk1DC == 1) {
+            if (isFranchise && database->GetSavedGameOptions()->mFairTrades == 1) {
                 unsigned int organization = database->GetLabelRowWord(0);
                 if (club != database->ReadPayloadIntByKey(ORG_TEAM_MLB, organization)
                     && club != database->ReadPayloadIntByKey(ORG_TEAM_AAA, organization)

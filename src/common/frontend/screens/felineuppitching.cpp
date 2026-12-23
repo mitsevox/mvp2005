@@ -28,9 +28,6 @@
 
 #include <stdio.h>
 
-// Sets the roster of a team without an organization.
-extern "C" void fn_8055F5A0(unsigned int team);
-
 // Fills the open places in the lineups and the pitching staff of a team.
 extern "C" void fn_80562E34(unsigned int team);
 
@@ -891,7 +888,7 @@ void cFELineupPitching::OnPitchersAnswer(int choice, cFEMenuScreen* owner) {
         return;
     if (choice == 1) {
         if (!lbl_8061930C->GetOrganization(screen->mTeamToFix)) {
-            fn_8055F5A0(screen->mTeamToFix);
+            RebuildTeam(screen->mTeamToFix);
         } else {
             fn_80562E34(screen->mTeamToFix);
             unsigned int team = 0;
