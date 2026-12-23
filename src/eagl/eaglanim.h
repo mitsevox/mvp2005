@@ -1111,6 +1111,11 @@ public:
                 1) &
                ~1;
     }
+    // Where the bins start: behind the ranges.
+    void GetBins(unsigned char*& bins) {
+        DeltaSingleQRange* ranges = mRanges;
+        bins = (unsigned char*)&ranges[mNumBones];
+    }
 };
 
 // A whole position, 16 bits for each part.

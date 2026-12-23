@@ -5298,7 +5298,8 @@ bool FnDeltaQ::EvalSQTMasked(float time, const BoneMask* mask, float* pose) {
         }
     }
     if (map->mNumConstBones != 0) {
-        // The mask is asked about the bones that move, not about those in mConstBones.
+        // EA's mistake: the mask is asked about the bones that move, not about those in
+        // mConstBones. With more still bones than moving ones it also reads past mBones.
         const unsigned char* bones = map->mBones;
         for (int i = 0; i < map->mNumConstBones; i++) {
             if (mask->IsBoneSet(bones[i])) {
@@ -5682,12 +5683,11 @@ static inline void QuatMultiplyXYZ(const COORD4& a, const COORD4& b, const COORD
 inline void FnDeltaSingleQ::InitBuffersAsRequired() {
     if (mRotations == 0) {
         DeltaSingleQ* map = (DeltaSingleQ*)mMap;
-        DeltaSingleQRange* ranges = map->mRanges;
-        (DeltaSingleQRange*&)mBins = &ranges[map->mNumBones];
+        map->GetBins(mBins);
         mBinSize = map->GetBinSize();
         mSampleBuffer = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
         mRotations = mSampleBuffer;
-        mRanges = ranges;
+        mRanges = map->mRanges;
         mBefore = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
         mAfter = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
         for (int i = 0; i < map->mNumBones; i++) {
@@ -5902,8 +5902,8 @@ bool FnDeltaSingleQ::EvalSQT(float time, float* pose, const BoneMask* mask) {
     return true;
 }
 
-// The same for the bones of a mask only. Unlike FnDeltaQ::EvalSQTMasked it keeps the key it
-// reached, so the next call can take rotations of other bones that belong to an earlier key.
+// The same for the bones of a mask only. EA's mistake: unlike FnDeltaQ::EvalSQTMasked it keeps the
+// key it reached, so the next call can take rotations of other bones that belong to an earlier key.
 bool FnDeltaSingleQ::EvalSQTMasked(float time, const BoneMask* mask, float* pose) {
     InitBuffersAsRequired();
     DeltaSingleQ* map = (DeltaSingleQ*)mMap;
