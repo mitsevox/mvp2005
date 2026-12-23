@@ -3987,12 +3987,6 @@ void cPlayer::DeflectBall(const COORD3& normal, float base, float scale, const C
     ball->Deflect(1, bounce, spin, from, 0.0f);
 }
 
-// Whether two points differ.
-static inline bool DiffersFrom(const COORD3& a, const COORD3& b)
-{
-    return a.x != b.x || a.y != b.y || a.z != b.z;
-}
-
 // Lets go of the ball at the end of a throw: a pitch, a fielder's throw or a throw to warm up. A
 // throw goes to the player it is for, who is simply given the ball when they stand within six feet,
 // or to a point. With neither it goes somewhere in front of the thrower, up to 100 inches away.
@@ -4027,7 +4021,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         }
     } else {
         COORD3 point = mPos91C;
-        if (DiffersFrom(point, gNoCoords)) {
+        if (point != gNoCoords) {
             target = point;
         } else {
 #line 9516 "/mvp2004/source/common/ai/player/player.cpp"
@@ -4521,17 +4515,17 @@ float cPlayer::GetRunRate(int mode)
 {
     float rate = 0.0f;
     switch (mode) {
-    case 3:
-    case 4:
+    case kPaceSprint:
+    case kPaceAllOut:
         rate = mFloat72C;
         break;
-    case 2:
+    case kPaceRun:
         rate = mFloat728;
         break;
-    case 1:
+    case kPaceJog:
         rate = mFloat724;
         break;
-    case 0:
+    case kPaceWalk:
         rate = mFloat720;
         break;
     }

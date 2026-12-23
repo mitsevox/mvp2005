@@ -886,8 +886,8 @@ bool cMoveGoal::HasSameGoal(const cMoveGoal* other, cPlayer* player)
             return mMode == other->GetMode();
         return false;
     }
-    int otherSetup = other->mUnk38 == kPaceAllOut ? 3 : other->mUnk38;
-    int setup = mUnk38 == kPaceAllOut ? 3 : mUnk38;
+    int otherSetup = other->mUnk38 == kPaceAllOut ? kPaceSprint : other->mUnk38;
+    int setup = mUnk38 == kPaceAllOut ? kPaceSprint : mUnk38;
     if (otherSetup != setup)
         return false;
     float range = player->GetMovementRange(mUnk40, 1);

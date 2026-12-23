@@ -416,14 +416,14 @@ cPlayerAction* CreateFoulBallAction(cTPScene* scene, cPlayer* runner, cRunnerCom
         COORD3 direction;
         scene->mUnk700->mUnk3A4->GetBoxPlaceAndFacing(&destination, &direction);
         goal->SetDestination(destination);
-        goal->mUnk38 = 1;
+        goal->mUnk38 = kPaceJog;
         action = action->mNext;
         cActionGoalUnk2* stand = action->StartStand();
         stand->SetDirection(direction);
         stand->SetPose(kPoseRunner);
     } else {
         goal->SetBase(runner->mTargetBase);
-        goal->mUnk38 = 1;
+        goal->mUnk38 = kPaceJog;
         action = action->mNext;
         ConfigureRunnerAction10Direction(action->StartStand(), runner, command->mBase);
     }
@@ -563,7 +563,7 @@ cPlayerAction* CreateLeadOffEndPitchAction(cTPScene*, cPlayer* runner, cRunnerCo
 {
     cPlayerAction* action = runner->TakePooledActions(2);
     cActionGoal12* goal = action->StartGoal12()->WalkBack(command->GetTarget(), -1.0f);
-    goal->mUnk38 = 1;
+    goal->mUnk38 = kPaceJog;
     cActionGoalUnk2* stand = action->mNext->StartStand();
     ConfigureRunnerBaseDirection(stand, runner);
     COORD3 direction = stand->GetDirection();

@@ -1429,6 +1429,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
             // At the highest pace there may be no hurry after all: the same catch at a sprint.
             if (standingPace == kPaceAllOut
                 && (IsTooFast(player, speed, length, target, 0) || !reaches)) {
+                // It is this already.
                 mCatchMode = kCatchModeStand;
                 pace = kPaceSprint;
                 mUnk3C = pace;
@@ -1446,6 +1447,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
             }
         }
         if (mCatchMode == kCatchModeRun) {
+            // Each of the next three tries stores kCatchModeRun again, though it is this already.
             speed = mMovement->CalculateMovementSpeed(player, target, runningPace, &length);
             if (runningPace == kPaceAllOut) {
                 SetStart(&start, player, target, running, 0, 0, 0);
@@ -1677,7 +1679,8 @@ int cCatchGoal::IsTooSlow(cPlayer* player, float speed, float distance, cChooseT
     }
 }
 
-// Whether the player would get to a catch this far away too early at their slowest run.
+// Whether the player would get to a catch this far away too early at their slowest run. Nobody asks
+// for one who is already running: running is 0 in all three calls.
 int cCatchGoal::IsTooFast(cPlayer* player, float speed, float distance, cChooseTarget* target,
                           int running)
 {

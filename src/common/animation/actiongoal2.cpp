@@ -94,9 +94,10 @@ void cActionGoalUnk2::Reset()
 // Sets which pose to stand in.
 cActionGoalUnk2* cActionGoalUnk2::SetPose(int pose)
 {
-    // Asks for a player who is not a fielder (0 to 8) again, and does nothing with them.
-    if (GetMovementRequestOwner(this)->mSlot > 8)
-        GetMovementRequestOwner(this);
+    // Asks for a player who is not a fielder again, and does nothing with them.
+    cPlayer* player = GetMovementRequestOwner(this);
+    if (player->mSlot > kSlotRightFielder)
+        player = GetMovementRequestOwner(this);
     mPose = pose;
     return this;
 }
@@ -199,7 +200,7 @@ void cActionGoalUnk2::StandInPose(cPlayer* player)
     else
         player->mRecord734.SetValue(kValue19, 0.0f);
     float speed = player->GetSpeed();
-    speed = CLAMP(speed, 29.527559f, 500.0f);
+    speed = CLAMP(speed, 0.75f * 39.37008f, 500.0f);
     player->mRecord734.SetValue(kValue23, speed);
     player->mRecord734.SetValue(kValue09, -1.0f);
     if (!node->HasAbsoluteTranslation()) {
