@@ -8,8 +8,7 @@
 #include "common/frontend/fetext.h"
 #include "realcore/realstd/ustr.h"
 #include "common/audio/audio.h"
-
-unsigned int ReadPadBackendWord();
+#include "common/input/controllers.h"
 
 // Nothing is asked yet.
 cFEPopup::cFEPopup(const char* name, bool visible, bool enabled, int x, int y, int width,

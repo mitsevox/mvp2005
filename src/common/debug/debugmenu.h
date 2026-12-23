@@ -561,4 +561,13 @@ inline void SetDebugMenuControls(int first, int second)
     lbl_80620428 = second;
 }
 
+// Adds a page to a menu, with a line that opens it, and goes on with that page.
+#define ADD_PAGE(menu, label, type)                       \
+    {                                                     \
+        type* page = new (0) type(menu);                  \
+        menu->AddItem(new (0) cMenuPageItem(label, page)); \
+        menu->AddMenu(page);                              \
+        menu = page;                                      \
+    }
+
 #endif

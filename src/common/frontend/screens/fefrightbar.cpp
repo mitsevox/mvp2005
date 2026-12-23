@@ -78,11 +78,7 @@ void cFEFRightBar::OnEnter() {
             mPage = PAGE_TODAYS_GAME;
         if (mPage == PAGE_TEAM_INFO && !UsesBudget())
             mPage = PAGE_TODAYS_GAME;
-        Get("INFOMODE", true)
-            ->AsSpinGroup()
-            ->GetType(FEELEMENT_TEXT_LIST, true)
-            ->AsTextList()
-            ->SetIndex(mPage);
+        GetPageList()->SetIndex(mPage);
         ShowPage();
         ShowTeam();
         MarkEntered();
@@ -101,17 +97,12 @@ void cFEFRightBar::OnExited() {
 // Remembers which page of the panel is on show.
 void cFEFRightBar::Unk238() {
     if (mVisible)
-        mUnk138 = Get("INFOMODE", true)
-                      ->AsSpinGroup()
-                      ->GetType(FEELEMENT_TEXT_LIST, true)
-                      ->AsTextList()
-                      ->GetIndex();
+        mUnk138 = GetPageList()->GetIndex();
 }
 
 // Turns to the page before, around from the first to the last.
 bool cFEFRightBar::OnPrevious(int pad) {
-    cFETextList* list =
-        Get("INFOMODE", true)->AsSpinGroup()->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
+    cFETextList* list = GetPageList();
     int page = mPage;
     if (!Get("INFOMODE", true)->mEnabled)
         return false;
@@ -136,8 +127,7 @@ bool cFEFRightBar::OnPreviousReleased(int pad) {
 
 // Turns to the page after, around from the last to the first.
 bool cFEFRightBar::OnNext(int pad) {
-    cFETextList* list =
-        Get("INFOMODE", true)->AsSpinGroup()->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
+    cFETextList* list = GetPageList();
     int page = mPage;
     if (!Get("INFOMODE", true)->mEnabled)
         return false;
@@ -565,8 +555,7 @@ bool cFEFRightBar::IsOwner() {
 
 // Turns to the page before or after with the arrows.
 void cFEFRightBar::OnSpin(cFESpinGroup* spin, bool next) {
-    cFETextList* list =
-        Get("INFOMODE", true)->AsSpinGroup()->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
+    cFETextList* list = GetPageList();
     int page = mPage;
     if (!Get("INFOMODE", true)->mEnabled)
         return;

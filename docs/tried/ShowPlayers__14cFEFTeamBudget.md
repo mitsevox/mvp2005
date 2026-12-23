@@ -5,7 +5,7 @@ GV4E69-rev0, `src/common/frontend/screens/fefteambudget.cpp`. ProDG 3.9.3,
 
 - Fills the list with the players of a level or of the whole organization. 453 instructions against
   454, 90.4% alike. In the loop over the rows the target keeps the offset of the entry in
-  `mPlayers` in a register of its own (r20, 4 more in each pass) beside the row; ours shifts the row.
+  `mPlayers` in a register of its own (r20, 4 more in each pass); ours shifts the row.
 - Other ways to read the player, alike with the target: `*(mPlayers + row)` and a pointer to the
   entry 97.2%; the array in a `const int*` local 95.6%; `const int& player` 93.6%.
 - Closest: an inline that takes the array and the row and returns a reference, or an array class
@@ -17,5 +17,5 @@ GV4E69-rev0, `src/common/frontend/screens/fefteambudget.cpp`. ProDG 3.9.3,
   cPlayerList<120>); `line` declared before `money` 89.4%; FormatMoney in place of FormatMillions
   89.3%.
 - What the function needs, alike without it: the block around the three lists, so that `players` is
-  destroyed before the rows are filled (80.3%); `case 4` apart from the equal default (87.9%, and 87.2% with
-  no case for it); the `(int)` of GetCount (89.5%).
+  destroyed before the rows are filled (80.3%); `case 4` apart from the equal default (87.9%, and
+  87.2% with no case for it); the `(int)` of GetCount (89.5%).

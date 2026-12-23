@@ -178,7 +178,7 @@ void cFEIngameBMG::Update() {
             CanShowPitchTypes()) {
             mPitchTypesShown = true;
             gFirstGameLoop->mPaused = true;
-            fn_802D7ADC();
+            DisableControllerRumble();
             mParts.mPitchTypes->AsGroup()->SetVisible(true);
         }
     } else if (mPitchTypesShown) {

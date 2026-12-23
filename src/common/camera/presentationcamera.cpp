@@ -12,6 +12,7 @@
 #include "common/animation/animclientregistry.h"
 #include "common/animation/chooser.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/frontend/screens/fefrightbar.h"
 #include "common/render/debugtext.h"
 #include "common/script/scriptcommandcontext.h"
 #include "gamelib/corelib/libnodelinks.h"
