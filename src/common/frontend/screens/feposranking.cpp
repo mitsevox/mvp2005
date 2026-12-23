@@ -17,24 +17,24 @@
 #include <stdio.h>
 #include <string.h>
 
-// Starts on the right list with nobody held and the pitchers shown.
+// Starts on the right list with nobody held and the catchers shown.
 cFEPosRanking::cFEPosRanking(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {}
 
-// Fills the list of positions, 1 for the pitcher to 9 for the right fielder.
+// Fills the list of positions, from the catcher to the designated hitter.
 void cFEPosRanking::Init() {
     cFEMenuScreen::Init();
     Get("POSITIONNAME", true)->AsTextList()->Clear();
-    Get("POSITIONNAME", true)->AsTextList()->Add(3701, 1);
-    Get("POSITIONNAME", true)->AsTextList()->Add(3702, 2);
-    Get("POSITIONNAME", true)->AsTextList()->Add(3703, 3);
-    Get("POSITIONNAME", true)->AsTextList()->Add(3704, 4);
-    Get("POSITIONNAME", true)->AsTextList()->Add(3705, 5);
-    Get("POSITIONNAME", true)->AsTextList()->Add(3706, 6);
-    Get("POSITIONNAME", true)->AsTextList()->Add(3707, 7);
-    Get("POSITIONNAME", true)->AsTextList()->Add(3708, 8);
-    Get("POSITIONNAME", true)->AsTextList()->Add(3709, 9);
+    Get("POSITIONNAME", true)->AsTextList()->Add(3701, POSITION_CATCHER);
+    Get("POSITIONNAME", true)->AsTextList()->Add(3702, POSITION_FIRST_BASE);
+    Get("POSITIONNAME", true)->AsTextList()->Add(3703, POSITION_SECOND_BASE);
+    Get("POSITIONNAME", true)->AsTextList()->Add(3704, POSITION_THIRD_BASE);
+    Get("POSITIONNAME", true)->AsTextList()->Add(3705, POSITION_SHORTSTOP);
+    Get("POSITIONNAME", true)->AsTextList()->Add(3706, POSITION_LEFT_FIELD);
+    Get("POSITIONNAME", true)->AsTextList()->Add(3707, POSITION_CENTER_FIELD);
+    Get("POSITIONNAME", true)->AsTextList()->Add(3708, POSITION_RIGHT_FIELD);
+    Get("POSITIONNAME", true)->AsTextList()->Add(3709, POSITION_DESIGNATED_HITTER);
 }
 
 // Finds the parts of the screen, loads the rankings of the user's organization and numbers the ten
@@ -236,7 +236,7 @@ bool cFEPosRanking::OnButton3(int pad) {
 bool cFEPosRanking::OnLeft(int pad) {
     FrontendAudio::Get()->Play(155);
     mState.mActiveList = GetOtherList(mState.mActiveList);
-    Refresh(-1);
+    Refresh(LIST_NONE);
     return true;
 }
 
@@ -249,7 +249,7 @@ bool cFEPosRanking::OnLeftReleased(int pad) {
 bool cFEPosRanking::OnRight(int pad) {
     FrontendAudio::Get()->Play(156);
     mState.mActiveList = GetOtherList(mState.mActiveList);
-    Refresh(-1);
+    Refresh(LIST_NONE);
     return true;
 }
 
@@ -459,11 +459,11 @@ bool cFEPosRanking::HasPlayer2() {
     return mPlayerInfoBar->GetPlayer2() != 0;
 }
 
-// Moves the list in use on by itself where it can.
-bool cFEPosRanking::StepActiveGrid() {
-    if (!mState.mActiveList)
+// Whether the bar shows a player on the side of the list in use.
+bool cFEPosRanking::IsActivePlayerShown() {
+    if (mState.mActiveList == LIST_RANKING)
         return HasPlayer1();
-    if (mState.mActiveList == 1)
+    if (mState.mActiveList == LIST_ROSTER)
         return HasPlayer2();
     return false;
 }
@@ -472,19 +472,19 @@ bool cFEPosRanking::StepActiveGrid() {
 void cFEPosRanking::UpdateNavBar() {
     mNavBar->AddBack(COMMAND_BACK);
     if (GetSelected(mState.mActiveList).GetPlayer())
-        mNavBar->Add(3, StepActiveGrid() ? 14242 : 6703);
+        mNavBar->Add(3, IsActivePlayerShown() ? 14242 : 6703);
     else
         mNavBar->Remove(3);
     switch (mState.mActiveList) {
     case LIST_RANKING: {
-        bool isLast = true;
+        bool isRestEmpty = true;
         for (int i = mGrids[LIST_RANKING]->GetRow(); i < NUM_RANKS; i++) {
             if (mLists.mRankings[GetPositionIndex()][i].GetPlayer()) {
-                isLast = false;
+                isRestEmpty = false;
                 break;
             }
         }
-        if (isLast)
+        if (isRestEmpty)
             mNavBar->Remove(2);
         else if (!GetSelected(mState.mActiveList).GetPlayer())
             mNavBar->Add(2, 6726, COMMAND_CLOSE_GAP);

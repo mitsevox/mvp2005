@@ -1,18 +1,83 @@
 #ifndef CAMERASETTINGS_H
 #define CAMERASETTINGS_H
 
+#include "common/camera/handheldcamera.h"
 #include "common/spline.h"
 #include "gamelib/tunables.h"
 #include "realcore/realmath.h"
 
-// The keys of the basic and the debug camera's records in the tuning list. The debug camera's is
-// worked out from its name when the first one is made.
+// The key of the basic camera's records in the tuning list.
 static const unsigned int kCameraBasicTypeId = 0xB38E54D3;
-extern unsigned int lbl_8061EDB8;
+
+// What a camera can look at or stand by, as the tuning list names them.
+enum eCameraObject {
+    kCameraNothing = 0,
+    kCameraMarker = 1,
+    kCameraBall = 2,
+    kCameraBallShadow = 3,
+    kCameraBallShadowOld = 4,
+    kCameraInterceptFielder = 5,
+    kCameraUserFielder = 6,
+    kCameraThrowTarget = 7,
+    kCameraPitcher = 8,
+    kCameraPitcherMound = 9,
+    kCameraCatcher = 10,
+    kCameraFirstBaseman = 11,
+    kCameraSecondBaseman = 12,
+    kCameraThirdBaseman = 13,
+    kCameraShortStop = 14,
+    kCameraLeftFielder = 15,
+    kCameraCenterFielder = 16,
+    kCameraRightFielder = 17,
+    kCameraBatter = 18,
+    kCameraHomePlate = 19,
+    kCameraViewportTarget = 20,
+    kCameraHitVector = 21,
+    kCameraDebugPlayer = 22,
+    kCameraActor1 = 23,
+    kCameraActor13 = 35,
+    kCameraCreatePlayer = 36,
+    kCameraNatureBall = 37,
+    kCameraNatureBallShadow = 38,
+    kCameraLastHitBall = 39,
+    kCameraCenterLine = 40,
+    kCameraManualHilite = 41,
+    kCameraManualHiliteShadow = 42,
+    kCameraSpectacularCatcher = 43,
+    kCameraFielderOfBall = 44,
+    kCameraBaseStealer = 45,
+    kCameraAwayPitcher = 46,
+    kCameraDugoutCorner = 47,
+    kCameraAwayBullpenPitcher = 48,
+    kCameraHomeBullpenPitcher = 49,
+    kCameraRundownTarget = 50,
+    kCameraFocusBase = 51,
+    kCameraManagerAway = 52,
+    kCameraManagerHome = 53,
+    kCameraOnDeckBatter = 54,
+    kCameraPreviewPlayer = 55,
+    kCameraFieldingGameWall = 56,
+    kCameraRunnerOnFirst = 57,
+    kCameraRunnerOnSecond = 58,
+    kCameraRunnerOnThird = 59,
+    kCameraFirstEventPlayer = 60,
+    kCameraSecondEventPlayer = 61,
+    kCameraThirdEventPlayer = 62,
+    kCameraFirstEventBase = 63,
+    kCameraSecondEventBase = 64,
+    kCameraThirdEventBase = 65
+};
+
+// The part of a player that a camera looks at, as the tuning list names them.
+enum eCameraBodyPart {
+    kBodyFeet = 0,
+    kBodyWaist = 1,
+    kBodyHead = 2
+};
 
 class cCameraView;
 
-// Common camera tuning record. In progress: the base table is at 0x806646F0.
+// What the settings of every kind of camera have (table 0x806646F0).
 class cCameraTunables : public cTunables {
 public:
     explicit cCameraTunables(const char* name)
@@ -73,15 +138,14 @@ public:
     void DampPosition(const COORD3& last, COORD3* position, float time);
 
 private:
-    int mLocationObject;
-    unsigned int mLocMarkerName;
-    bool mRelativeRotation;
-    COORD3 mOffset;
-    float mDampingXYZ;
+    int mLocationObject;         // 0x00 a place in the list of objects
+    unsigned int mLocMarkerName; // 0x04
+    bool mRelativeRotation;      // 0x08
+    COORD3 mOffset;              // 0x0C
+    float mDampingXYZ;           // 0x18
 };
 
-// What a camera looks at, how it frames it and how fast it follows. In progress: only the object is
-// known.
+// What a camera looks at, how it frames it and how fast it follows.
 class cCameraTargetSettings {
 public:
     cCameraTargetSettings();
@@ -92,14 +156,50 @@ public:
     void DampAngles(const COORD3& last, COORD3* angles, float* scale, float lastScale, float time);
 
     int GetTargetObject() const { return mTargetObject; }
+    float GetSourceLocDampen() const { return mSourceLocDampen; }
 
 private:
-    char mPad0[0x34];
-    int mTargetObject; // 0x34 a place in the list of objects
-    char mPad38[0x7C];
+    // EA's names, from Register.
+    COORD3 mOffsetAngles;       // 0x00 Pitch, Heading and Roll
+    bool mDistanceRelAngles;    // 0x0C
+    float mFOV;                 // 0x10 degrees
+    bool mLimitFOV;             // 0x14
+    float mMinimumFOV;          // 0x18
+    float mMaximumFOV;          // 0x1C
+    bool mDistanceRelativeFOV;  // 0x20
+    float mPitchDamp;           // 0x24
+    float mHeadDamp;            // 0x28
+    float mRollDamp;            // 0x2C
+    float mFOVDamp;             // 0x30
+    int mTargetObject;          // 0x34 a place in the list of objects
+    int mBodyPart1;             // 0x38
+    unsigned int mTgtMarkerName; // 0x3C
+    float mTargetParm1;         // 0x40
+    float mTargetParm2;         // 0x44
+    float mTargetParm3;         // 0x48
+    int mTargetObject2;         // 0x4C a second object, for a target between two
+    int mBodyPart2;             // 0x50
+    float mWeight;              // 0x54 how much of the second object
+    bool mRel2UseLimits;        // 0x58
+    float mRel2MaxY;            // 0x5C
+    float mRel2MaxAffectY;      // 0x60
+    float mLateralDrift;        // 0x64
+    float mSourceLocDampen;     // 0x68
+    bool mFOVOverrideActive;    // 0x6C
+    int mOverrideTarget;        // 0x70
+    float mOverrideMinDist;     // 0x74
+    float mOverrideMaxDist;     // 0x78
+    float mOverrideMinFOV;      // 0x7C
+    float mOverrideMaxFOV;      // 0x80
+    bool mMinDistRelOverrideFOV; // 0x84
+    bool mMaxDistRelOverrideFOV; // 0x88
+    bool mRevFOVDampOn;         // 0x8C other dampings hold while the picture widens
+    float mRevFOVDamp;          // 0x90
+    float mRevPitchDamp;        // 0x94
+    cCameraHandheldSettings mHandheld; // 0x98
 };
 
-// Basic camera's named tuning record. In progress: table 0x80664658 and factory size 0xF0.
+// A camera that stands by an object and looks at another (table 0x80664658).
 class cCameraBasic : public cCameraTunables {
 public:
     cCameraBasic();
@@ -109,6 +209,8 @@ public:
     virtual const char* GetName() { return GetClassName(); }
     // The key of the basic camera's records in the tuning list.
     virtual unsigned int GetTypeId() { return kCameraBasicTypeId; }
+    // The name used when registering the basic camera's settings.
+    static const char* GetClassName() { return "cCameraBasic"; }
     virtual cTunables* Create();
     virtual void Slot8();
     virtual void FindPosition(int track, COORD3* position, cCameraView* view, bool snap);
@@ -118,17 +220,17 @@ public:
                             float time);
     virtual int GetTargetObject() { return mTarget.GetTargetObject(); }
 
-    // The name used when registering the basic camera's settings.
-    static const char* GetClassName() { return "cCameraBasic"; }
-    static cCameraBasic* Find(const char* name);
-    static cCameraBasic* Find(unsigned int nameHash);
+    // Finds a camera's settings by name. The list looks at the name only, so what is found can be a
+    // camera of any kind: the free camera of the replay is on a pole.
+    static cCameraTunables* Find(const char* name);
+    static cCameraTunables* Find(unsigned int nameHash);
 
 private:
     cCameraTargetSettings mTarget;     // 0x20
     cCameraLocationSettings mLocation; // 0xD4
 };
 
-// Debug camera's named tuning record. In progress: table 0x806645C0 and factory size 0x44.
+// The camera that a programmer flies with a controller (table 0x806645C0).
 class cDebugCameraManual : public cCameraTunables {
 public:
     cDebugCameraManual();
@@ -137,7 +239,14 @@ public:
     // The debug camera's name in the tuning interface.
     virtual const char* GetName() { return GetClassName(); }
     // The key of the debug camera's records in the tuning list.
-    virtual unsigned int GetTypeId() { return lbl_8061EDB8; }
+    virtual unsigned int GetTypeId() { return sTypeId; }
+    // Works out the class's key in the tuning list, once.
+    static void HashClassName() {
+        if (sTypeId == 0)
+            sTypeId = HashString(GetClassName(), 0);
+    }
+    // The name used when registering the debug camera's settings.
+    static const char* GetClassName() { return "cDebugCameraManual"; }
     virtual cTunables* Create();
     virtual void CopyOwnedDataTo(cTunables* destination);
     virtual void DrawDebug(cCameraView* view);
@@ -149,24 +258,21 @@ public:
     virtual int GetTargetObject() { return 0; }
     virtual void PlaceView(int track, cCameraView* view, float time, bool snap, bool isNew);
 
-    // Works out the class's key in the tuning list, once.
-    static void HashClassName() {
-        if (lbl_8061EDB8 == 0)
-            lbl_8061EDB8 = HashString(GetClassName(), 0);
-    }
-    // The name used when registering the debug camera's settings.
-    static const char* GetClassName() { return "cDebugCameraManual"; }
-
 private:
-    // What the members are for is unknown, but for the places the constructor gives them.
-    COORD3 mUnk20; // 0x20
-    COORD3 mUnk2C; // 0x2C
-    float mUnk38;  // 0x38
-    int mUnk3C;    // 0x3C
-    int mUnk40;    // 0x40
+    COORD3 Move(COORD3 position, cCameraView* view);
+    COORD3 Turn(COORD3 angles, cCameraView* view);
+    float Zoom(cCameraView* view);
+
+    static unsigned int sTypeId;
+
+    COORD3 mPosition;      // 0x20
+    COORD3 mAngles;        // 0x2C
+    float mCircleDistance; // 0x38 from the camera to the point that it circles
+    int mCircleSwitch;     // 0x3C an eSwitchState: the camera circles a point in front of it
+    int mBatterSwitch;     // 0x40 an eSwitchState: the controller moves the batter on deck
 };
 
-// Pole camera's named tuning record. In progress: table 0x80664528 and factory size 0x134.
+// A camera at the end of a pole that stands at an object and can turn with it (table 0x80664528).
 class cCameraPole : public cCameraTunables {
 public:
     cCameraPole();
@@ -176,6 +282,8 @@ public:
     virtual const char* GetName() { return GetClassName(); }
     // The key of the pole camera's records in the tuning list.
     virtual unsigned int GetTypeId() { return 0xB7E56E61; }
+    // The name used when registering the pole camera's settings.
+    static const char* GetClassName() { return "cCameraPole"; }
     virtual cTunables* Create();
     virtual void Slot8();
     virtual void DrawDebug(cCameraView* view);
@@ -187,8 +295,12 @@ public:
     // The object the pole stands at.
     virtual int GetTargetObject() { return mRelativeObject; }
 
-    // The name used when registering the pole camera's settings.
-    static const char* GetClassName() { return "cCameraPole"; }
+    float GetPoleLength() const { return mPoleLength; }
+    float GetPoleHeading() const { return mPoleHeading; }
+    float GetPolePitch() const { return mPolePitch; }
+    void SetPoleLength(float length) { mPoleLength = length; }
+    void SetPoleHeading(float heading) { mPoleHeading = heading; }
+    void SetPolePitch(float pitch) { mPolePitch = pitch; }
 
 private:
     // EA's names, from Register.
@@ -215,7 +327,7 @@ private:
     bool mFunkyGameCamLogic; // 0x130
 };
 
-// Runner camera's named tuning record. In progress: table 0x80664490 and factory size 0x40.
+// A camera that keeps its place by a runner (table 0x80664490).
 class cRunnerCam : public cCameraTunables {
 public:
     cRunnerCam();
@@ -225,6 +337,8 @@ public:
     virtual const char* GetName() { return GetClassName(); }
     // The key of the runner camera's records in the tuning list.
     virtual unsigned int GetTypeId() { return 0x2B376453; }
+    // The name used when registering the runner camera's settings.
+    static const char* GetClassName() { return "cRunnerCam"; }
     virtual cTunables* Create();
     virtual void Slot8();
     virtual void DrawDebug(cCameraView* view);
@@ -236,14 +350,14 @@ public:
     // The runner is not in the list of objects.
     virtual int GetTargetObject() { return 0; }
 
-    // The name used when registering the runner camera's settings.
-    static const char* GetClassName() { return "cRunnerCam"; }
-
 private:
     COORD3 mOffsetPos;
     float mPosDamp;
     COORD3 mRotation;
     float mFOV;
 };
+
+// Registers the kinds of camera with the tuning list.
+void RegisterCameras();
 
 #endif

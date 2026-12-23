@@ -1,16 +1,19 @@
 #include "common/frontend/screens/fefdraftplayer.h"
 
 #include "common/audio/audio.h"
+#include "common/clamp.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/draft.h"
 #include "common/database/freeagents.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/database/leagues.h"
 #include "common/database/playerlists.h"
 #include "common/database/playerposition.h"
 #include "common/database/season.h"
+#include "common/database/seasoncalendar.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -158,7 +161,7 @@ void cFEFDraftPlayer::OnEnter() {
                                                : cFESettings::Get()->mData.GetUnk600Payload();
     } else {
         mPlayers = cSeason::Get()->GetDraftPlayers();
-        mTeam = lbl_8061930C->ReadPayloadIntByKey(GetLevelTeamField(0),
+        mTeam = lbl_8061930C->ReadPayloadIntByKey(GetLevelTeamField(kTeamLevelMajor),
                                                   lbl_8061930C->GetLabelRowWord(0));
         bool isUser = lbl_8061930C->GetOrganization(mTeam) == lbl_8061930C->GetLabelRowWord(0);
         SetEnabled(isUser);
@@ -502,13 +505,12 @@ void cFEFDraftPlayer::OnSignAnswer(int choice, cFEMenuScreen* owner) {
         cContract contract;
         contract.mSalary =
             tables->GetSalary(tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
-        contract.mYears = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player) > 1
-                              ? tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player)
-                              : 1;
+        contract.mYears =
+            MAX(tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player), 1);
         contract.mRole = tables->IsPitcher(player) ? 14 : 11;
         int result = SIGNING_DONE;
         if (screen->mMode == MODE_NO_FRANCHISE) {
-            if (tables->CountTeamPlayers(team) < 25) {
+            if (tables->CountTeamPlayers(team) < MAX_ROSTER_PLAYERS) {
                 tables->AddTeamPlayer(team, player);
                 if (!tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player))
                     tables->WriteAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player, 1);
@@ -587,8 +589,8 @@ void cFEFDraftPlayer::SetEnabled(bool enabled) {
     mActiveGrid->SetHighlighted(enabled);
 }
 
-// The position whose players are listed, -1 for all of them. The list on the screen has shortstop
-// after left field, and the last entry before all of them is the relievers.
+// The position whose players are listed, POSITION_NONE for all of them. The list on the screen has
+// center field before left field, unlike the numbers of the positions, and the pitchers come last.
 int cFEFDraftPlayer::GetPosition() {
     switch (mPositionList->GetIndex()) {
     case 0:
@@ -735,9 +737,7 @@ void cFEFDraftPlayer::ShowSelectedPlayer() {
     playerInfo->Hide();
     bool isFranchise = cFESettings::Get()->IsFranchise();
     bool isDraft = !IsSigning();
-    bool isFantasy = false;
-    if (isDraft)
-        isFantasy = cSeason::Get()->GetDraft()->mIsFantasy == 1;
+    bool isFantasy = isDraft && cSeason::Get()->GetDraft()->mIsFantasy == 1;
     if (!mEnabled)
         return;
     int row = mActiveGrid->GetRow();
@@ -853,19 +853,19 @@ void cFEFDraftPlayer::ShowRequirements() {
         return;
     }
     Get("REQUIREMENTS", true)->SetVisible(true);
-    int numNeeded = 25;
+    int numNeeded = MAX_ROSTER_PLAYERS;
     sprintf(number, "%d", numPlayers);
     mPlayerCount->SetText(number);
     switch (tables->GetTeamLevel(team)) {
-    case 0:
+    case kTeamLevelMajor:
         break;
-    case 1:
+    case kTeamLevelAAA:
         numNeeded = 20;
         break;
-    case 2:
+    case kTeamLevelAA:
         numNeeded = 20;
         break;
-    case 3:
+    case kTeamLevelA:
         numNeeded = 20;
         break;
     }
@@ -917,9 +917,9 @@ void cFEFDraftPlayer::DraftPlayer(int player) {
 // Whether the player information bar is open for the list that is in use.
 int cFEFDraftPlayer::IsActivePlayerShown() {
     if (mActiveGrid == mUnsignedGrid)
-        return mPlayerInfoBar->GetPlayer1() ? true : false;
+        return mPlayerInfoBar->GetPlayer1() != 0;
     if (mActiveGrid == mTeamGrid)
-        return mPlayerInfoBar->GetPlayer2() ? true : false;
+        return mPlayerInfoBar->GetPlayer2() != 0;
     return false;
 }
 
@@ -929,7 +929,8 @@ bool cFEFDraftPlayer::IsPlayerInfoShown() {
 }
 
 // Lights the given list and makes it the one in use. The position can be changed while no player is
-// shown, and outside a franchise the team while its own list is in use.
+// shown. Outside a franchise that is so for the list of unsigned players only, and with the team's
+// own list in use the team can be changed instead.
 void cFEFDraftPlayer::SetActiveGrid(cFEElement* element) {
     mActiveGrid->SetHighlighted(false);
     mActiveGrid = (cFEGridGroup*)element;

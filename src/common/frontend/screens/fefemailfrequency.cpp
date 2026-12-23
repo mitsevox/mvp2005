@@ -32,8 +32,8 @@ void cFEFEmailFrequency::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     navBar->Attach(this);
-    navBar->AddBack(0);
-    navBar->Add(0, 6666, 2);
+    navBar->AddBack(COMMAND_LEAVE);
+    navBar->Add(0, 6666, COMMAND_ADVANCE);
     UpdateList();
 }
 
@@ -51,11 +51,9 @@ void cFEFEmailFrequency::UpdateList() {
     bool isOwner = cFESettings::Get()->IsOwner();
     DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
     for (int i = 0; i < kEmailKindCount; i++) {
-        bool isListed = false;
-        if (canTurnOff[i] == 1 &&
-            (modes[i] == MODE_BOTH || (isOwner && modes[i] == MODE_OWNER) ||
-             (isDynasty && modes[i] == MODE_DYNASTY)))
-            isListed = true;
+        bool isListed =
+            canTurnOff[i] == 1 && (modes[i] == MODE_BOTH || (isOwner && modes[i] == MODE_OWNER) ||
+                                   (isDynasty && modes[i] == MODE_DYNASTY));
         if (isListed) {
             unsigned int isBlocked = inbox->IsBlocked(i);
             mKinds[row] = i;
@@ -88,28 +86,28 @@ void cFEFEmailFrequency::OnSpin(cFESpinGroup* spin, bool next) {
 // The answer to the question whether to leave without going on.
 void cFEFEmailFrequency::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 1)
-        owner->OnNavBar(1, 0);
+        owner->OnNavBar(COMMAND_BACK, 0);
 }
 
 // Leaving asks first when something was changed. Going on keeps the settings.
 void cFEFEmailFrequency::OnNavBar(int command, int pad) {
     switch (command) {
-    case 0:
+    case COMMAND_LEAVE:
         if (mIsChanged) {
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
             popup->Set(this, OnLeaveAnswer, 0, 13156, 2, -1, 1, 9951, 9950, 0, 0, 0, 0);
             popup->Open();
         } else {
-            OnNavBar(1, 0);
+            OnNavBar(COMMAND_BACK, 0);
         }
         break;
-    case 1: {
+    case COMMAND_BACK: {
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, this);
         break;
     }
-    case 2: {
+    case COMMAND_ADVANCE: {
         MarkEntered();
         cFEScreenName name;
         name = "ADVANCE";

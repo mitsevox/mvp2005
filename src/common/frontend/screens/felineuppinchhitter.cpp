@@ -266,10 +266,8 @@ void cFELineupPinchHitter::UpdateNavBar() {
             mNavBar->Add(0, 3602);
         else
             mNavBar->Add(0, 16);
-        bool isPicked = false;
-        if ((mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
-            (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow()))
-            isPicked = true;
+        bool isPicked = (mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
+                        (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow());
         if (isPicked)
             mNavBar->Add(0, 15255);
     }
@@ -352,9 +350,10 @@ void cFELineupPinchHitter::SetActiveGrid(cFEGridGroup* grid) {
     UpdateNavBar();
 }
 
-// Drops the picks and fills both lists: the batting order, where only the player to replace
-// can be selected, and the bench without its pitchers. Somebody on the bench who cannot play any
-// more is shown but cannot be selected.
+// Drops the picks and fills both lists: the batting order, where only the player to replace can be
+// selected, or everybody in a defensive substitution that does not have to replace anybody, and the
+// bench without its pitchers. Somebody on the bench who cannot play any more is shown but cannot be
+// selected.
 void cFELineupPinchHitter::UpdateLists() {
     TeamSide side = GetSide();
     cBackend* game = lbl_806192E0->mGames[0];
@@ -418,8 +417,8 @@ void cFELineupPinchHitter::UpdateLists() {
     int designatedHitter =
         hasDesignatedHitter ? team->GetPlayerAtPosition(POSITION_DESIGNATED_HITTER) : 0;
     mIsBenchEmpty = true;
-    int isInLineup[25];
-    for (int i = 0; i < 25; ++i)
+    int isInLineup[MAX_ROSTER_PLAYERS];
+    for (int i = 0; i < MAX_ROSTER_PLAYERS; ++i)
         isInLineup[i] = 0;
     for (PlayerPosition position = POSITION_PITCHER; position < NUM_LINEUP_POSITIONS; ++position) {
         if (team->mLineup.mPositions[position] != NO_ROSTER_INDEX)

@@ -157,13 +157,6 @@ declared	cPlayerAction::SetUnk38	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
 declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
-declared	cPresentationCamera::Slot10	src/common/camera/presentationcamera.h
-declared	cPresentationCamera::Slot3	src/common/camera/presentationcamera.h
-declared	cPresentationCamera::Slot4	src/common/camera/presentationcamera.h
-declared	cPresentationCamera::Slot5	src/common/camera/presentationcamera.h
-declared	cPresentationCamera::Slot6	src/common/camera/presentationcamera.h
-declared	cPresentationCamera::Slot7	src/common/camera/presentationcamera.h
-declared	cPresentationCamera::Slot9	src/common/camera/presentationcamera.h
 declared	cRecordCallbackDriver::GetUnk118	src/unk/unk_8016FF40.h
 declared	cRecordCallbackDriver::SetUnk48	src/unk/unk_8016FF40.h
 declared	cRecordCallbackDriver::SetUnk4C	src/unk/unk_8016FF40.h
@@ -400,6 +393,7 @@ symbol	Unk030__12cFEGridGroup	0x8014628C
 symbol	Unk0A8__7cFERectf	0x80146404
 symbol	Unk210__14cFEPanelScreeni	0x80146ECC
 symbol	Unk2C8__15cFEStaffInfoBari	0x80147078
+symbol	Unk258__14cFEMiniPlaySelP10cFEElementiii	0x80147B2C
 symbol	Slot8__13cBeastGlobals	0x8014827C
 symbol	Unk801498B8__FP8cBackend	0x801498B8
 symbol	Unk801498BC__Fv	0x801498BC
@@ -1088,6 +1082,10 @@ symbol	_20cPlayerTuningUnkCCF0.sUnkD7A8	0x8061D7A8
 symbol	_20cPlayerTuningUnkCCF0.sUnkD7B8	0x8061D7B8
 symbol	_20cPlayerTuningUnkCCF0.sUnkD7C8	0x8061D7C8
 symbol	gUnk8061DC4C	0x8061DC4C
+symbol	gUnk8061EDC0	0x8061EDC0
+symbol	gUnk8061EDC4	0x8061EDC4
+symbol	gUnk8061EDF0	0x8061EDF0
+symbol	gUnk8061EDF4	0x8061EDF4
 symbol	gUnk806279CC	0x806279CC
 symbol	gUnk8068B7BC	0x8068B7BC
 symbol	gUnk8068B7C4	0x8068B7C4
@@ -1104,7 +1102,6 @@ unit	unk/unk_800034A0.cpp	0x800034A0
 unit	unk/unk_8006902C.cpp	0x8006902C
 unit	unk/unk_8016FF40.cpp	0x8016FF40
 unit	unk/unk_80175810.cpp	0x80175810
-unit	unk/unk_802CB808.cpp	0x802CB808
 unit	unk/unk_802D73E8.cpp	0x802D73E8
 unit	unk/unk_802F3ABC.cpp	0x802F3ABC
 unit	unk/unk_80323B3C.cpp	0x80323B3C

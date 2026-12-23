@@ -32,7 +32,7 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
 
-    // Shows the player that the selected request is about.
+    // Offers what can be done with the selected request.
     void ShowSelectedRequest();
     void ShowSelectedPlayer();
     void SetRow(int row, int kind, int slot);

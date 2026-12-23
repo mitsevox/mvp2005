@@ -33,6 +33,13 @@ public:
     static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
 
 private:
+    // What the buttons of the navigation bar do.
+    enum eCommand {
+        COMMAND_LEAVE, // asks first when something was changed
+        COMMAND_BACK,
+        COMMAND_ADVANCE
+    };
+
     // The places in the list of a row.
     enum { CHOICE_ON, CHOICE_OFF };
 

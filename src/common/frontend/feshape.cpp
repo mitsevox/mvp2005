@@ -12,12 +12,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Takes whole turns off an angle.
-static inline float WrapAngle(float angle)
-{
-    return angle - (float)floor(angle * 0.15915494f + 0.5f) * 6.2831855f;
-}
-
 // An animation is given as its first and last texture, such as "ab01" and "ab12".
 cFEShape::cFEShape(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                    int height, const char* texture, const char* lastTexture, bool animated,

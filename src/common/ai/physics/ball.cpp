@@ -1,6 +1,7 @@
 // ball.cpp: the baseball: its flight, its bounces and spin, and how it is drawn (EA's
 // C:/mvp2004/source/common/ai/physics/ball.cpp).
 #include "common/ai/physics/ball.h"
+#include "common/ai/physics/balltuning.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/general/gameevent.h"

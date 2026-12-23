@@ -106,8 +106,8 @@ void cFEFEmailRequest::ShowDay(int day, int row) {
 void cFEFEmailRequest::ShowSelectedRequest() {
     if (!mPlayer->mVisible) {
         int needsPlayer = 0;
-        int canAsk = 0;
-        int hasReply = 0;
+        bool canAsk = false;
+        bool hasReply = false;
         int row = mCell->GetRow();
         int slot = mRows[row].mSlot;
         int kind = mRows[row].mKind;
@@ -116,10 +116,10 @@ void cFEFEmailRequest::ShowSelectedRequest() {
             const DatabaseEmailSlot* request = inbox->GetSlot(kind, slot);
             if (!request->IsAsked()) {
                 if (request->mReplied) {
-                    hasReply = 1;
+                    hasReply = true;
                 } else {
                     needsPlayer = request->mUnk28;
-                    canAsk = 1;
+                    canAsk = true;
                 }
             }
         }
@@ -203,25 +203,25 @@ void cFEFEmailRequest::ShowPlayerList(bool isShown) {
         int slot = mRows[row].mSlot;
         const DatabaseEmailSlot* request = inbox->GetSlot(kind, slot);
         unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-        int level;
+        int field;
         switch (request->mSender) {
         case 7451:
-            level = kTeamLevelAAA;
+            field = ORG_TEAM_AAA;
             break;
         case 7452:
-            level = kTeamLevelAA;
+            field = ORG_TEAM_AA;
             break;
         case 7453:
-            level = kTeamLevelA;
+            field = ORG_TEAM_A;
             break;
         case 7450:
-            level = kTeamLevelMajor;
+            field = ORG_TEAM_MLB;
             break;
         default:
-            level = kTeamLevelMajor;
+            field = ORG_TEAM_MLB;
             break;
         }
-        unsigned int team = lbl_8061930C->ReadPayloadIntByKey(level, organization);
+        unsigned int team = lbl_8061930C->ReadPayloadIntByKey(field, organization);
         mPlayers.cPickListBase<int>::Clear();
         ListTeamPlayers(&mPlayers, team);
         SortByName(&mPlayers, false);

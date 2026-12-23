@@ -23,7 +23,8 @@ cFETradeBlock::cFETradeBlock(const char* name, bool visible, bool enabled, int x
       mPlayerInfoBar(0), mPlayerCard(0), mTeam(0), mBlock(0), mTeamKey(0), mActiveGrid(0) {}
 
 // Finds the parts of the screen and shows the user's team. When an email brought the user here, it
-// asks at once whether to offer the player that the email is about.
+// asks at once whether to offer the player that the email is about, unless the player is on the
+// block already or the block is full.
 void cFETradeBlock::OnEnter() {
     cFEMenuScreen::OnEnter();
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");

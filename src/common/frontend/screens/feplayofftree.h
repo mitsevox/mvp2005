@@ -54,7 +54,7 @@ private:
         COMMAND_NEXT_ROUND
     };
 
-    // The rounds of the playoffs. Only the major league and AAA play the first one.
+    // The rounds of the playoffs. Only the major league and Single-A play the first one.
     enum eRound {
         ROUND_DIVISION,
         ROUND_LEAGUE,

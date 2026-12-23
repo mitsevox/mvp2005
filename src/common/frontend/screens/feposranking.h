@@ -3,6 +3,7 @@
 #ifndef FEPOSRANKING_H
 #define FEPOSRANKING_H
 
+#include "common/database/playerposition.h"
 #include "common/database/seasoncalendar.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/fescreen.h"
@@ -82,7 +83,7 @@ public:
     void DisableRankedPlayers();
     bool HasPlayer1();
     bool HasPlayer2();
-    bool StepActiveGrid();
+    bool IsActivePlayerShown();
 
 private:
     // The two lists, and what Refresh and ClearInfoBar take beside them.
@@ -122,13 +123,13 @@ private:
     struct cState {
         cState()
             : mActiveList(LIST_ROSTER), mRosterView(ROSTER_VIEW_POSITION), mHeldPlayer(-1),
-              mHeldRank(-1), mPosition(1) {}
+              mHeldRank(-1), mPosition(POSITION_CATCHER) {}
 
         int mActiveList;
         int mRosterView;
         int mHeldPlayer; // the row of the right list that is held, -1 for none
         int mHeldRank;   // the same of the left list
-        int mPosition;   // 1 for the pitcher to 9 for the right fielder
+        int mPosition;   // POSITION_CATCHER to POSITION_DESIGNATED_HITTER
     };
 
     // The players of the two lists.
@@ -141,7 +142,7 @@ private:
         int mPlayerCount;
     };
 
-    // The position shown, counted from 0.
+    // The place of the position shown among the rankings.
     int GetPositionIndex() { return mState.mPosition - 1; }
     // Whether the selected and the held place of the ranking are two empty ones.
     bool AreBothEmpty() {

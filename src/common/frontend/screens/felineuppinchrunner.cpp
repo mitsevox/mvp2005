@@ -264,10 +264,8 @@ void cFELineupPinchRunner::UpdateNavBar() {
             mNavBar->Add(0, 3602);
         else
             mNavBar->Add(0, 16);
-        bool isPicked = false;
-        if ((mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
-            (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow()))
-            isPicked = true;
+        bool isPicked = (mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
+                        (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow());
         if (isPicked)
             mNavBar->Add(0, 15255);
     }
@@ -418,8 +416,8 @@ void cFELineupPinchRunner::UpdateLists() {
     int designatedHitter =
         hasDesignatedHitter ? team->GetPlayerAtPosition(POSITION_DESIGNATED_HITTER) : 0;
     mIsBenchEmpty = true;
-    int isInLineup[25];
-    for (int i = 0; i < 25; ++i)
+    int isInLineup[MAX_ROSTER_PLAYERS];
+    for (int i = 0; i < MAX_ROSTER_PLAYERS; ++i)
         isInLineup[i] = 0;
     for (PlayerPosition position = POSITION_PITCHER; position < NUM_LINEUP_POSITIONS; ++position) {
         if (team->mLineup.mPositions[position] != NO_ROSTER_INDEX)

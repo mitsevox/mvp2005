@@ -68,14 +68,12 @@ void cFEFEmailItem::OnEnter() {
         cFEShapeList* icons = icon->AsShapeList();
         icons->SetIndex(GetEmailIcon(kind->GetPicture(mEmail)));
     }
-    bool hasPlayer = true;
     cFEElement* element = Find("WITHPIC", true);
     cFEElement* otherElement = Find("WITHOUTPIC", true);
     cFEGroup* withPicture = element->AsGroup();
     cFEGroup* withoutPicture = otherElement->AsGroup();
     mPlayer = kind->GetPlayer(mEmail);
-    if (mPlayer == 0)
-        hasPlayer = false;
+    bool hasPlayer = mPlayer != 0;
     if (hasPlayer) {
         cOnDemandManager* pictures = cOnDemandManager::Get();
         cFEShape* face = withPicture->Get("FACE", true)->AsShape();
@@ -85,23 +83,21 @@ void cFEFEmailItem::OnEnter() {
     withPicture->SetVisible(hasPlayer);
     withoutPicture->SetVisible(!hasPlayer);
     cFEGroup* message = hasPlayer ? withPicture : withoutPicture;
-    bool isStaff = false;
     cFEGroup* staff = Find("STAFFING", true)->AsGroup();
     cFEGroup* noStaff = Find("NOSTAFFING", true)->AsGroup();
     eFEEmailPicture picture = (eFEEmailPicture)kind->GetPicture(mEmail);
-    if (cFESettings::Get()->IsOwner() &&
-        (picture == FEEMAILPICTURE_STAFF_3 || picture == FEEMAILPICTURE_MINORS_STAFF_3 ||
-         picture == FEEMAILPICTURE_STAFF_2 || picture == FEEMAILPICTURE_MINORS_STAFF_2 ||
-         picture == FEEMAILPICTURE_STAFF_1 || picture == FEEMAILPICTURE_MINORS_STAFF_1 ||
-         picture == FEEMAILPICTURE_MANAGER || picture == FEEMAILPICTURE_MINORS_MANAGER ||
-         picture == FEEMAILPICTURE_STAFF_4))
-        isStaff = true;
+    bool isStaff = cFESettings::Get()->IsOwner() &&
+                   (picture == FEEMAILPICTURE_STAFF_3 || picture == FEEMAILPICTURE_MINORS_STAFF_3 ||
+                    picture == FEEMAILPICTURE_STAFF_2 || picture == FEEMAILPICTURE_MINORS_STAFF_2 ||
+                    picture == FEEMAILPICTURE_STAFF_1 || picture == FEEMAILPICTURE_MINORS_STAFF_1 ||
+                    picture == FEEMAILPICTURE_MANAGER || picture == FEEMAILPICTURE_MINORS_MANAGER ||
+                    picture == FEEMAILPICTURE_STAFF_4);
     staff->SetVisible(isStaff);
     noStaff->SetVisible(!isStaff);
     cFEGroup* sender = isStaff ? staff : noStaff;
     if (isStaff) {
         DatabaseEmailReader staffReader(mEmail);
-        unsigned int person = staffReader.mEmail.mThirdWord;
+        unsigned int person = staffReader.mEmail.GetThirdWord();
         if (person) {
             int table = GetEmailPictureTable(picture);
             cOnDemandManager::Get()->LoadPersonFaceByKey(sender->Get("FACE", true)->AsShape(),

@@ -68,7 +68,8 @@ void cFEFHireStaff::OnEnter() {
         mOrganization = cSeason::Get()->GetDraft()->mStaffTurns[mTurn];
     } else {
         cDatabaseTableManager* tables = lbl_8061930C;
-        mOrganization = tables->ReadPayloadIntByKey(0, tables->GetLabelRowWord(0));
+        // The club of the major league has the key of its organization.
+        mOrganization = tables->ReadPayloadIntByKey(ORG_TEAM_MLB, tables->GetLabelRowWord(0));
     }
     ShowOrganization(mOrganization);
     FillPositions();
@@ -217,8 +218,8 @@ void cFEFHireStaff::OnGridMove(cFEGridGroup* grid) {
 }
 
 // Makes the pick for an organization that the computer runs, and for the user's once the computer
-// finishes the draft: the manager of the first club comes first, then any open job, and one of the
-// four best people for it is hired.
+// finishes the draft: the manager of the major league team comes first, then any open job,
+// and one of the four best people for it is hired.
 void cFEFHireStaff::Unk238() {
     cDatabaseTableManager* tables = lbl_8061930C;
     if (mIsDraft && (mOrganization != tables->GetLabelRowWord(0) || mIsFinishing) && !mIsOver) {
@@ -617,7 +618,7 @@ void cFEFHireStaff::AskToFinish() {
 
 // Shows the staff of the given organization's first team.
 void cFEFHireStaff::ShowOrganization(int organization) {
-    ShowTeam(lbl_8061930C->ReadPayloadIntByKey(0, organization));
+    ShowTeam(lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
 }
 
 // Shows the logo, the name and the staff of the given team.

@@ -3,6 +3,7 @@
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/databasecolumns.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/database/picklist.h"
 #include "common/database/playerlists.h"
 #include "common/database/season.h"
@@ -106,7 +107,7 @@ void cFELineupBatting::OnEnter() {
     UpdateNavBar();
     if (cFESettings::Get()->mData.mUnk590) {
         unsigned int player = cFESettings::Get()->mData.mUnk594;
-        for (int i = 0; i < 25 && player; ++i) {
+        for (int i = 0; i < MAX_ROSTER_PLAYERS && player; ++i) {
             if (mPlayers1[i] == player) {
                 mCell1->SetRow(i);
                 mCell1->SetHighlighted(true);
@@ -115,7 +116,7 @@ void cFELineupBatting::OnEnter() {
                 player = 0;
             }
         }
-        for (int i = 0; i < 25 && player; ++i) {
+        for (int i = 0; i < MAX_ROSTER_PLAYERS && player; ++i) {
             if (mPlayers2[i] == player) {
                 mCell2->SetRow(i);
                 mCell2->SetHighlighted(true);
@@ -352,21 +353,17 @@ void cFELineupBatting::UpdateNavBar() {
     if (IsPlayerInfoShown()) {
         mNavBar->Remove(0);
     } else {
-        bool canSwap = false;
-        if ((mPick1 != -1 || mPick2 != -1) &&
-            (mActiveGrid == mCell1 ||
-             (mActiveGrid == mCell2 && mPick1 != -1 && mActiveGrid->GetRowCount() > 0)))
-            canSwap = true;
+        bool canSwap = (mPick1 != -1 || mPick2 != -1) &&
+                       (mActiveGrid == mCell1 ||
+                        (mActiveGrid == mCell2 && mPick1 != -1 && mActiveGrid->GetRowCount() > 0));
         if (canSwap)
             mNavBar->Add(0, 3602);
         else if (mActiveGrid == mCell1 || mCell2->GetRowCount() > 0)
             mNavBar->Add(0, 16);
         else
             mNavBar->Remove(0);
-        bool isPicked = false;
-        if ((mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
-            (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow()))
-            isPicked = true;
+        bool isPicked = (mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
+                        (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow());
         if (isPicked)
             mNavBar->Add(0, 15255);
     }
@@ -388,10 +385,10 @@ void cFELineupBatting::ShowSelectedPlayer() {
     unsigned int player = 0;
     if (mActiveGrid == mCell1) {
         player = mPlayers1[mActiveGrid->GetRow()];
-        mBatPitchInfo->Show(player, 1, 1, !mIsFranchise, 1);
+        mBatPitchInfo->Show(player, 1, STATS_THIS_YEAR, !mIsFranchise, 1);
     } else if (mActiveGrid == mCell2) {
         player = mPlayers2[mActiveGrid->GetRow()];
-        mBatPitchInfo->Show(player, 1, 1, !mIsFranchise, 1);
+        mBatPitchInfo->Show(player, 1, STATS_THIS_YEAR, !mIsFranchise, 1);
     }
     if (player && !IsAllStarTeam(mTeam))
         mBatPitchInfo->Get("TEAMLOGO", true)->AsShapeList()->SelectValue(mTeam);
@@ -455,10 +452,8 @@ void cFELineupBatting::ShowTeam(unsigned int team) {
     mTeamLogo->SelectTeam(team, true);
     mTeamName->SelectTeam(team, true);
     cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
-    bool isFranchise = true;
-    if (!lbl_8061930C->ReadPayloadValueByKey(ORG_IS_FRANCHISE,
-                                             lbl_8061930C->GetOrganization(team)))
-        isFranchise = false;
+    bool isFranchise = lbl_8061930C->ReadPayloadValueByKey(
+                           ORG_IS_FRANCHISE, lbl_8061930C->GetOrganization(team)) != 0;
     topBar->LockLeague(!isFranchise);
     mLeagueSpin->SetEnabled(isFranchise);
     mLeagueSpin->SetArrowsVisible(isFranchise);
@@ -648,7 +643,8 @@ void cFELineupBatting::PickFromList2(int row) {
 }
 
 // Puts a player of the bench in the field for the player at a place in the batting order. Nothing
-// happens at an empty place.
+// happens at an empty place. In the second list it is the row of mPick1 that loses its mark, not that
+// of mPick2.
 void cFELineupBatting::SwapPlayers(int row1, int row2) {
     cDatabaseTableManager* tables = lbl_8061930C;
     unsigned int position = tables->GetBatterPosition(mTeam, mLineup, row1);

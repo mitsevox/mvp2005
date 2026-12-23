@@ -4,6 +4,7 @@
 #include "common/database/databasecolumns.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/database/leagues.h"
 #include "common/database/playerlists.h"
 #include "common/database/season.h"
@@ -397,11 +398,13 @@ void cPlayerSnapshot::Read(const cDatabaseTableManager* database, unsigned int p
         }
         SetRating(STAMINA, database->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, player));
     } else {
-        SetRating(0, database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, 0));
-        SetRating(1, database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, 0));
+        SetRating(0, database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, SPLIT_LEFT));
+        SetRating(1,
+                  database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, SPLIT_LEFT));
         SetRating(2, database->ReadAuxiliaryIntByKey(PLAYERATTRIB_SPEED, player));
-        SetRating(3, database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, 1));
-        SetRating(4, database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, 1));
+        SetRating(3, database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, SPLIT_RIGHT));
+        SetRating(4,
+                  database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, SPLIT_RIGHT));
         SetRating(5, database->ReadAuxiliaryIntByKey(PLAYERATTRIB_SPEED, player));
     }
 }

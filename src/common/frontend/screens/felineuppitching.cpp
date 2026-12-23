@@ -9,6 +9,7 @@
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/picklist.h"
 #include "common/database/playerlists.h"
+#include "common/database/playerposition.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -26,7 +27,6 @@
 
 #include <stdio.h>
 
-// Has the computer set the rosters of an organization.
 // Has the computer set the rosters of an organization.
 extern "C" void fn_8055EAFC(unsigned int organization);
 
@@ -121,7 +121,7 @@ void cFELineupPitching::OnEnter() {
     UpdateNavBar();
     if (cFESettings::Get()->mData.mUnk590) {
         unsigned int player = cFESettings::Get()->mData.mUnk594;
-        for (int i = 0; i < 25 && player; ++i) {
+        for (int i = 0; i < MAX_ROSTER_PLAYERS && player; ++i) {
             if (mPlayers1[i] == player) {
                 mCell1->SetRow(i);
                 mCell1->SetHighlighted(true);
@@ -130,7 +130,7 @@ void cFELineupPitching::OnEnter() {
                 player = 0;
             }
         }
-        for (int i = 0; i < 25 && player; ++i) {
+        for (int i = 0; i < MAX_ROSTER_PLAYERS && player; ++i) {
             if (mPlayers2[i] == player) {
                 mCell2->SetRow(i);
                 mCell2->SetHighlighted(true);
@@ -143,14 +143,14 @@ void cFELineupPitching::OnEnter() {
     ShowSelectedPlayer();
 }
 
-// The first starter takes the pitcher's place in all four lineups, and the game that is being
-// played gets the new pitching staff.
+// With five starters the first of them takes the pitcher's place in all four lineups. The game that
+// is being played gets the new pitching staff when the screen was opened to change it.
 void cFELineupPitching::OnExit() {
     cDatabaseTableManager* tables = lbl_8061930C;
     if (tables->CountStarters(mTeam) == 5) {
         unsigned int starter = tables->GetStarter(mTeam, 0);
         for (int i = 0; i < 4; ++i)
-            tables->SetFielder(mTeam, i, 0, starter);
+            tables->SetFielder(mTeam, i, POSITION_PITCHER, starter);
     }
     if (mUpdateBackend == true) {
         for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
@@ -418,10 +418,8 @@ void cFELineupPitching::UpdateNavBar() {
             else
                 mNavBar->Remove(0);
         }
-        bool isPicked = false;
-        if ((mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
-            (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow()))
-            isPicked = true;
+        bool isPicked = (mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
+                        (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow());
         if (isPicked)
             mNavBar->Add(0, 15255);
     }
@@ -439,10 +437,10 @@ void cFELineupPitching::ShowSelectedPlayer() {
     unsigned int player = 0;
     if (mActiveGrid == mCell1) {
         player = mPlayers1[mActiveGrid->GetRow()];
-        mBatPitchInfo->Show(player, 1, 1, !mIsFranchise, 0);
+        mBatPitchInfo->Show(player, 1, STATS_THIS_YEAR, !mIsFranchise, 0);
     } else if (mActiveGrid == mCell2) {
         player = mPlayers2[mActiveGrid->GetRow()];
-        mBatPitchInfo->Show(player, 1, 1, !mIsFranchise, 0);
+        mBatPitchInfo->Show(player, 1, STATS_THIS_YEAR, !mIsFranchise, 0);
     }
     if (player && !IsAllStarTeam(mTeam))
         mBatPitchInfo->Get("TEAMLOGO", true)->AsShapeList()->SelectValue(mTeam);
@@ -507,10 +505,8 @@ void cFELineupPitching::ShowTeam(unsigned int team) {
     mTeamLogo->SelectTeam(team, true);
     mTeamName->SelectTeam(team, true);
     cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
-    bool isFranchise = true;
-    if (!lbl_8061930C->ReadPayloadValueByKey(ORG_IS_FRANCHISE,
-                                             lbl_8061930C->GetOrganization(team)))
-        isFranchise = false;
+    bool isFranchise = lbl_8061930C->ReadPayloadValueByKey(
+                           ORG_IS_FRANCHISE, lbl_8061930C->GetOrganization(team)) != 0;
     topBar->LockLeague(!isFranchise);
     mLeagueSpin->SetEnabled(isFranchise);
     mLeagueSpin->SetArrowsVisible(isFranchise);
@@ -847,7 +843,8 @@ void cFELineupPitching::AssignPitchers(unsigned int team) {
             tables->IsCloser(team, player))
             continue;
         bool isAssigned = false;
-        bool isStarter = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player) == 0;
+        bool isStarter = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player) ==
+                         POSITION_PITCHER;
         for (int pass = 0; pass < 2; ++pass) {
             if ((pass == 0 && isStarter) || (pass == 1 && !isStarter)) {
                 if (tables->CountStarters(team) < 5) {
@@ -899,10 +896,8 @@ void cFELineupPitching::OnPitchersAnswer(int choice, cFEMenuScreen* owner) {
             fn_8055F5A0(screen->mTeamToFix);
         } else {
             fn_80562E34(screen->mTeamToFix);
-            unsigned int team;
-            int problem;
-            team = 0;
-            problem = 0;
+            unsigned int team = 0;
+            int problem = 0;
             if (!cSeason::Get()->CheckUserRosters(&team, &problem))
                 fn_8055EAFC(screen->mTeamToFix);
         }

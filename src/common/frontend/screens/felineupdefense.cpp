@@ -3,8 +3,10 @@
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/databasecolumns.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/database/picklist.h"
 #include "common/database/playerlists.h"
+#include "common/database/playerposition.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -29,7 +31,10 @@ extern "C" void fn_8055EAFC(unsigned int organization);
 extern "C" void fn_8055F5A0(unsigned int team);
 
 // The position in the field that each row of the list of fielders shows.
-static int sPositions[] = { 2, 3, 4, 5, 6, 7, 8, 1, 9, 0 };
+static int sPositions[] = {POSITION_FIRST_BASE,  POSITION_SECOND_BASE, POSITION_THIRD_BASE,
+                           POSITION_SHORTSTOP,   POSITION_LEFT_FIELD,  POSITION_CENTER_FIELD,
+                           POSITION_RIGHT_FIELD, POSITION_CATCHER,     POSITION_DESIGNATED_HITTER,
+                           POSITION_PITCHER};
 
 // Starts with nothing looked up or chosen.
 cFELineupDefense::cFELineupDefense(const char* name, bool visible, bool enabled, int x, int y,
@@ -107,7 +112,7 @@ void cFELineupDefense::OnEnter() {
     UpdateNavBar();
     if (cFESettings::Get()->mData.mUnk590) {
         unsigned int player = cFESettings::Get()->mData.mUnk594;
-        for (int i = 0; i < 25 && player; ++i) {
+        for (int i = 0; i < MAX_ROSTER_PLAYERS && player; ++i) {
             if (mFielders[i] == player) {
                 mCell1->SetRow(i);
                 mCell1->SetHighlighted(true);
@@ -116,7 +121,7 @@ void cFELineupDefense::OnEnter() {
                 player = 0;
             }
         }
-        for (int i = 0; i < 25 && player; ++i) {
+        for (int i = 0; i < MAX_ROSTER_PLAYERS && player; ++i) {
             if (mBenchPlayers[i] == player) {
                 mCell2->SetRow(i);
                 mCell2->SetHighlighted(true);
@@ -355,18 +360,14 @@ void cFELineupDefense::UpdateNavBar() {
         if (mPick1 != -1) {
             canSwap = true;
         } else if (mPick2 != -1) {
-            canSwap = true;
-            if (mActiveGrid == mCell2)
-                canSwap = false;
+            canSwap = mActiveGrid != mCell2;
         }
         if (canSwap)
             mNavBar->Add(0, 3602);
         else
             mNavBar->Add(0, 16);
-        bool isPicked = false;
-        if ((mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
-            (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow()))
-            isPicked = true;
+        bool isPicked = (mActiveGrid == mCell1 && mPick1 == mActiveGrid->GetRow()) ||
+                        (mActiveGrid == mCell2 && mPick2 == mActiveGrid->GetRow());
         if (isPicked)
             mNavBar->Add(0, 15255);
     }
@@ -388,10 +389,10 @@ void cFELineupDefense::ShowSelectedPlayer() {
     unsigned int player = 0;
     if (mActiveGrid == mCell1) {
         player = mFielders[mActiveGrid->GetRow()];
-        mBatPitchInfo->Show(player, 1, 1, !mIsFranchise, 0);
+        mBatPitchInfo->Show(player, 1, STATS_THIS_YEAR, !mIsFranchise, 0);
     } else if (mActiveGrid == mCell2) {
         player = mBenchPlayers[mActiveGrid->GetRow()];
-        mBatPitchInfo->Show(player, 1, 1, !mIsFranchise, 0);
+        mBatPitchInfo->Show(player, 1, STATS_THIS_YEAR, !mIsFranchise, 0);
     }
     if (player && !IsAllStarTeam(mTeam))
         mBatPitchInfo->Get("TEAMLOGO", true)->AsShapeList()->SelectValue(mTeam);
@@ -455,10 +456,8 @@ void cFELineupDefense::ShowTeam(unsigned int team) {
     mTeamLogo->SelectTeam(team, true);
     mTeamName->SelectTeam(team, true);
     cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
-    bool isFranchise = true;
-    if (!lbl_8061930C->ReadPayloadValueByKey(ORG_IS_FRANCHISE,
-                                             lbl_8061930C->GetOrganization(team)))
-        isFranchise = false;
+    bool isFranchise = lbl_8061930C->ReadPayloadValueByKey(
+                           ORG_IS_FRANCHISE, lbl_8061930C->GetOrganization(team)) != 0;
     topBar->LockLeague(!isFranchise);
     mLeagueSpin->SetEnabled(isFranchise);
     mLeagueSpin->SetArrowsVisible(isFranchise);
@@ -492,8 +491,9 @@ void cFELineupDefense::SetActiveGrid(cFEGridGroup* grid) {
     UpdateNavBar();
 }
 
-// Drops the picks and fills both lists: the batting order with each player's position in the field,
-// and the healthy hitters who are not in it. The selected row stays selected if it is still there.
+// Drops the picks and fills both lists: the fielders of the lineup by position, with the designated
+// hitter in the two lineups that have one, and the healthy hitters who are not in the lineup. The
+// selected row stays selected if it is still there.
 void cFELineupDefense::UpdateLists() {
     cDatabaseTableManager* tables = lbl_8061930C;
     unsigned int team = mTeam;
@@ -508,11 +508,11 @@ void cFELineupDefense::UpdateLists() {
         mCell2->SetCellSelected(mPick2, 1, false);
         mPick2 = -1;
     }
-    bool hasHitter = false;
+    bool hasDesignatedHitter = false;
     int selected = mActiveGrid->GetRow();
     cFEGridGroup* grid = mCell1;
-    if (lineup == 0 || lineup == 2) {
-        hasHitter = true;
+    if (lineup == LINEUP_DH_VS_RIGHT || lineup == LINEUP_DH_VS_LEFT) {
+        hasDesignatedHitter = true;
         grid->SetRowCount(10, false);
     } else {
         grid->SetRowCount(9, false);
@@ -523,7 +523,7 @@ void cFELineupDefense::UpdateLists() {
     unsigned int i;
     for (i = 0; i < 10; ++i) {
         int position = sPositions[i];
-        if (position != 9 || hasHitter) {
+        if (position != POSITION_DESIGNATED_HITTER || hasDesignatedHitter) {
             char string[100];
             unsigned int player = tables->GetFielder(team, lineup, position);
             mFielders[row] = player;
@@ -548,9 +548,7 @@ void cFELineupDefense::UpdateLists() {
             } else {
                 grid->SetCellVisible(row, 3, false);
             }
-            bool isEnabled = true;
-            if (!position)
-                isEnabled = false;
+            bool isEnabled = position != POSITION_PITCHER;
             for (int column = 0; column < grid->GetColumnCount(); ++column)
                 grid->SetCellEnabled(row, column, isEnabled);
             ++row;
@@ -632,12 +630,13 @@ void cFELineupDefense::PickFromList2(int row) {
     }
 }
 
-// Puts a player of the bench in the field for one of the fielders.
+// Puts a player of the bench in the field for one of the fielders. In the second list it is the row
+// of mPick1 that loses its mark, not that of mPick2.
 void cFELineupDefense::SwapWithBench(int fielder, int player) {
     cDatabaseTableManager* tables = lbl_8061930C;
     int position = sPositions[fielder];
     unsigned int benchPlayer = mBenchPlayers[player];
-    if (position) {
+    if (position != POSITION_PITCHER) {
         mCell1->SetCellSelected(mPick1, 1, false);
         mCell2->SetCellSelected(mPick1, 1, false);
         tables->SetFielder(mTeam, mLineup, position, benchPlayer);

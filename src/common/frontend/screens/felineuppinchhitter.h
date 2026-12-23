@@ -43,7 +43,7 @@ public:
     void PickFromList1(int row);
     void PickFromList2(int row);
 
-    // Shows the player of the selected row in the player information bar.
+    // Shows how the player of the selected row bats and pitches on the card (BATPITCHINFO).
     void ShowSelectedPlayer();
     // Lights the given list and makes it the one in use.
     void SetActiveGrid(cFEGridGroup* grid);

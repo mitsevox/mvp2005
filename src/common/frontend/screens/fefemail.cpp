@@ -223,7 +223,7 @@ void cFEFEmail::DeleteAll() {
     int today = season->GetCurrentDay();
     for (int i = 0; i < count; i++) {
         int row = mRows[i];
-        if (database->GetCompactRow(row)->mTiming.mDay < today)
+        if (database->GetCompactRow(row)->GetDay() < today)
             inbox->SetReadExpiry(row);
     }
     ShowFolder();
@@ -313,8 +313,8 @@ void cFEFEmail::ShowFolder() {
             DatabaseCompactRow* email = database->GetCompactRow(row);
             if (email->mTiming.mExpiry == 0 && IsEmailInFolder(mFolder, email))
                 mRows[found++] = row;
-            if (email->mTiming.mDay > mLatestDay)
-                mLatestDay = email->mTiming.mDay;
+            if (email->GetDay() > mLatestDay)
+                mLatestDay = email->GetDay();
         }
         for (i = 0; i < count; i++) {
             char icon[100];
@@ -327,7 +327,7 @@ void cFEFEmail::ShowFolder() {
             kind->GetSubjectText(*email, subject, sizeof(subject));
             mCell->SetCellText(i, 1, subject, FEELEMENT_TEXT);
             mCell->SetCellVisible(i, 2, false);
-            PackedCalendarDate date = GetDayDate(email->mTiming.mDay);
+            PackedCalendarDate date = GetDayDate(email->GetDay());
             FormatDate(&date, dateText, FEDATE_SHORT);
             mCell->SetCellText(i, 3, dateText, FEELEMENT_TEXT);
         }
@@ -401,15 +401,15 @@ bool cFEFEmail::OnAccept(int pad) {
 }
 
 // The pointer opens a message or changes to another folder.
-bool cFEFEmail::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFEmail::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell && CountEmails(mFolder)) {
         cFEScreenName name;
         name = "EMAILITEM";
-        PassEmail(column);
+        PassEmail(row);
         cFEManager::Get()->GoToScreen(name.mText, this);
     } else if (element == mTitles) {
         mTitles->GetCell(0, mFolder)->SetHighlighted(false);
-        mFolder = value;
+        mFolder = column;
         ShowFolder();
     } else {
         return false;

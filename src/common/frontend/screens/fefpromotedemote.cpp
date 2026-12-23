@@ -7,6 +7,7 @@
 #include "common/database/leagues.h"
 #include "common/database/playerlists.h"
 #include "common/database/season.h"
+#include "common/database/seasoncalendar.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
@@ -53,7 +54,8 @@ void cFEFPromoteDemote::Init() {
 }
 
 // Finds the parts of the screen, chooses the organization, and picks the player the screen was
-// opened for: by the depth chart, or by an email about somebody who could move up from AAA.
+// opened for: by the depth chart, or by an email that advises to move somebody up or down between
+// two levels of the organization.
 void cFEFPromoteDemote::OnEnter() {
     cFEMenuScreen::OnEnter();
     bool isFromEmail = cFESettings::Get()->mStamp == FE_STAMP_EMAIL;
@@ -113,7 +115,7 @@ void cFEFPromoteDemote::OnEnter() {
         } else {
             player = cFESettings::Get()->mData.mUnk594;
         }
-        for (int i = 0; i < 25 && player; ++i) {
+        for (int i = 0; i < MAX_ROSTER_PLAYERS && player; ++i) {
             if (mLeftPlayers[i] == player) {
                 mLeftGrid->SetRow(i);
                 mLeftGrid->SetHighlighted(true);
@@ -122,7 +124,7 @@ void cFEFPromoteDemote::OnEnter() {
                 player = 0;
             }
         }
-        for (int i = 0; i < 25 && player; ++i) {
+        for (int i = 0; i < MAX_ROSTER_PLAYERS && player; ++i) {
             if (mRightPlayers[i] == player) {
                 mRightGrid->SetRow(i);
                 mRightGrid->SetHighlighted(true);
@@ -384,10 +386,8 @@ void cFEFPromoteDemote::UpdateNavBar() {
             mNavBar->Add(0, 16827);
         else
             mNavBar->Add(0, 16);
-        bool isPicked = false;
-        if ((mActiveGrid == mLeftGrid && mLeftPick == mActiveGrid->GetRow()) ||
-            (mActiveGrid == mRightGrid && mRightPick == mActiveGrid->GetRow()))
-            isPicked = true;
+        bool isPicked = (mActiveGrid == mLeftGrid && mLeftPick == mActiveGrid->GetRow()) ||
+                        (mActiveGrid == mRightGrid && mRightPick == mActiveGrid->GetRow());
         if (isPicked)
             mNavBar->Add(0, 15255);
     }
@@ -501,7 +501,6 @@ void cFEFPromoteDemote::UpdateLists() {
     }
     int selected = mActiveGrid->GetRow();
     cPlayerList<120> players;
-    float rating;
     ListRosterPlayers(&players, leftTeam);
     RemoveInjuredPlayers(&players, 0);
     SortByPosition(&players, 0);
@@ -517,7 +516,7 @@ void cFEFPromoteDemote::UpdateLists() {
         mLeftGrid->SetCellText(i, 0, GetPositionName(position), FEELEMENT_TEXT_BUTTON);
         FormatPlayerName(name, player, FENAME_INITIAL);
         mLeftGrid->SetCellText(i, 1, name, FEELEMENT_TEXT_BUTTON);
-        rating = GetOverallRating(GetPlayerOverall(player, 0));
+        float rating = GetOverallRating(GetPlayerOverall(player, 0));
         sprintf(text, "%f", rating);
         mLeftGrid->SetCellText(i, 2, text, FEELEMENT_TEXT);
     }
@@ -536,7 +535,7 @@ void cFEFPromoteDemote::UpdateLists() {
         mRightGrid->SetCellText(i, 0, GetPositionName(position), FEELEMENT_TEXT_BUTTON);
         FormatPlayerName(name, player, FENAME_INITIAL);
         mRightGrid->SetCellText(i, 1, name, FEELEMENT_TEXT_BUTTON);
-        rating = GetOverallRating(GetPlayerOverall(player, 0));
+        float rating = GetOverallRating(GetPlayerOverall(player, 0));
         sprintf(text, "%f", rating);
         mRightGrid->SetCellText(i, 2, text, FEELEMENT_TEXT);
     }
@@ -553,7 +552,6 @@ void cFEFPromoteDemote::UpdateLists() {
 void cFEFPromoteDemote::ShowSelectedPlayer() {
     char text[32];
     unsigned short name[32];
-    float average;
     cDatabaseTableManager* tables = lbl_8061930C;
     for (int side = 0; side < 2; ++side) {
         unsigned int player;
@@ -628,7 +626,8 @@ void cFEFPromoteDemote::ShowSelectedPlayer() {
         if (!tables->IsPitcher(player)) {
             batting->SetVisible(true);
             pitching->SetVisible(false);
-            average = tables->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS);
+            float average =
+                tables->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS);
             FormatAverage(text, average);
             batting->Get("AVGVAL", false)->AsText()->SetText(text);
             sprintf(text, "%d",
@@ -645,7 +644,7 @@ void cFEFPromoteDemote::ShowSelectedPlayer() {
             int losses = tables->GetPitchingStat(PITCHING_LOSSES, player, set);
             USTR_sprintf(name, lbl_8061977C->GetText(9013), wins, losses);
             pitching->Get("WLVAL", false)->AsText()->SetText(name);
-            average = tables->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set);
+            float average = tables->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set);
             FormatEarnedRunAverage(text, average);
             pitching->Get("ERAVAL", true)->AsText()->SetText(text);
             sprintf(text, "%d",
@@ -859,10 +858,10 @@ void cFEFPromoteDemote::AskMoveRight() {
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     int level = lbl_8061930C->GetTeamLevel(mRightTeam);
-    int levelText = level == 0   ? 16311
-                    : level == 1 ? 15330
-                    : level == 2 ? 15331
-                                 : 23066;
+    int levelText = level == kTeamLevelMajor ? 16311
+                    : level == kTeamLevelAAA ? 15330
+                    : level == kTeamLevelAA  ? 15331
+                                             : 23066;
     FormatPlayerName(name, mLeftPlayers[mLeftPick], 0);
     USTR_sprintf(text, lbl_8061977C->GetText(20250), name, lbl_8061977C->GetText(levelText));
     popup->Set(this, OnMoveRightAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
@@ -876,10 +875,10 @@ void cFEFPromoteDemote::AskMoveLeft() {
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     int level = lbl_8061930C->GetTeamLevel(mLeftTeam);
-    int levelText = level == 0   ? 16311
-                    : level == 1 ? 15330
-                    : level == 2 ? 15331
-                                 : 23066;
+    int levelText = level == kTeamLevelMajor ? 16311
+                    : level == kTeamLevelAAA ? 15330
+                    : level == kTeamLevelAA  ? 15331
+                                             : 23066;
     FormatPlayerName(name, mRightPlayers[mRightPick], 0);
     USTR_sprintf(text, lbl_8061977C->GetText(20251), name, lbl_8061977C->GetText(levelText));
     popup->Set(this, OnMoveLeftAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
@@ -931,10 +930,10 @@ void cFEFPromoteDemote::TellSwapRight() {
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     int level = lbl_8061930C->GetTeamLevel(mRightTeam);
-    int levelText = level == 0   ? 16311
-                    : level == 1 ? 15330
-                    : level == 2 ? 15331
-                                 : 23066;
+    int levelText = level == kTeamLevelMajor ? 16311
+                    : level == kTeamLevelAAA ? 15330
+                    : level == kTeamLevelAA  ? 15331
+                                             : 23066;
     FormatPlayerName(name, mLeftPlayers[mLeftPick], 0);
     USTR_sprintf(text, lbl_8061977C->GetText(20252), lbl_8061977C->GetText(levelText), name);
     popup->Set(this, OnLeftNoticeClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0, 0,
@@ -948,10 +947,10 @@ void cFEFPromoteDemote::TellSwapLeft() {
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     int level = lbl_8061930C->GetTeamLevel(mLeftTeam);
-    int levelText = level == 0   ? 16311
-                    : level == 1 ? 15330
-                    : level == 2 ? 15331
-                                 : 23066;
+    int levelText = level == kTeamLevelMajor ? 16311
+                    : level == kTeamLevelAAA ? 15330
+                    : level == kTeamLevelAA  ? 15331
+                                             : 23066;
     FormatPlayerName(name, mRightPlayers[mRightPick], 0);
     USTR_sprintf(text, lbl_8061977C->GetText(20252), lbl_8061977C->GetText(levelText), name);
     popup->Set(this, OnRightNoticeClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0,
