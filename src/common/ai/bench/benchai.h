@@ -3,6 +3,7 @@
 
 #include "common/ai/general/aibase.h"
 
+class cAIManager;
 class cPlayer;
 class cTPScene;
 struct TimelineEvent;
@@ -20,27 +21,29 @@ public:
     void AddPlayerID(int playerID);
     int GetBenchLimit();
     void RefreshPlayers();
+    int CanSitOnBench(int playerID);
+    int TakeArgument(TimelineEvent* call, float heat);
     void RefreshBench();
     void ResetForPlay();
     void RefreshForPitch();
     cPlayer* GetPlayer(unsigned int slot);
     void PlacePlayer(cPlayer* player);
     int FindPlayer(cPlayer* player);
+    bool HasPlayer(cPlayer* player) { return FindPlayer(player) != -1; }
 
-    // Latches the scene's request until placement consumes it.
-    void RequestPlacementUpdate() { mUnk8C = 1; }
-    // Carries a team event through to the role's animation setup.
-    int GetPlacementFlag() { return mUnk90; }
+    // Someone else takes the manager's place from the next time that the manager is put on the bench.
+    void ReplaceManager() { mReplaceManager = 1; }
+    int IsManagerReplaced() { return mManagerReplaced; }
 
     cPlayer* mPlayers[8];  // 0x00 bench actor slots; slot zero is assigned separately
     int mPlayerIDs[25];    // 0x20 roster identifiers considered for the bench
     int mSide;             // 0x84 scene team index
     cTPScene* mScene;      // 0x88 scene supplying the roster and actors
-    int mUnk8C;            // 0x8C set by a scene request, purpose unresolved
-    int mUnk90;            // 0x90 set from team state, purpose unresolved
+    int mReplaceManager;   // 0x8C set by a script, until the next player is placed
+    int mManagerReplaced;  // 0x90 the manager is gone: whoever sits in their place is nobody known
 };
 
-// In progress: the second per-side record, with a current actor and the team/scene context.
+// The batter on deck of one side.
 // Its name is ours and its 0xC-byte extent comes from the bench AI's constructor.
 class cBenchPlayer {
 public:
@@ -48,8 +51,11 @@ public:
     void Init(int side, cTPScene* scene);
     void Reset();
     void OnReset();
+    void Assign(cPlayer* player);
+    void Release();
+    cPlayer* GetPlayer() { return mPlayer; }
 
-    cPlayer* mPlayer;  // 0x00 the actor updated by the role-change handlers
+    cPlayer* mPlayer;  // 0x00 waits on deck with the second bat, or 0
     int mSide;         // 0x04 scene team index
     cTPScene* mScene;  // 0x08 scene used to locate the actor's setup
 };
@@ -68,18 +74,21 @@ public:
     void ResetForPlay();
     void RefreshForPitch();
     void UpdateFrame();
+    void DrawDebugText();
+    int IsVisible();
     bool HasBenchPlayer(cPlayer* player);
     cPlayer* GetPlayer(unsigned int side, unsigned int slot);
     bool HasPlayerID(cPlayer* player);
     void PlacePlayer(cPlayer* player);
     void AssignOnDeckBatter(cPlayer* player);
     void ReleaseOnDeckBatter();
+    cPlayer* GetOnDeckBatter();
     int ApplyArgumentRatingAdjustment(unsigned int side, float argumentValue,
                                       TimelineEvent* call);
-    void RequestPlacementUpdate(int side);
-    int GetPlacementFlag(int side);
+    void ReplaceManager(int side);
+    int IsManagerReplaced(int side);
 
-    char mPad4[4];                 // 0x04 AI manager link is unmodeled here
+    cAIManager* mManager;          // 0x04 the AI manager that owns this
     cTPScene* mScene;              // 0x08 scene supplying the batting side
     cBenchTeam mTeams[2];           // 0x0C one bench group per side
     cBenchPlayer mBenchPlayers[2];  // 0x134 one other role record per side

@@ -1021,7 +1021,6 @@ void cPlayer::UpdateRepeatedCatch(cPlayer* player)
 }
 
 extern "C" {
-COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
 }
 
@@ -1034,10 +1033,10 @@ void cPlayer::RefreshGroundHeight()
     if (mScene->mMode == 1)
         return;
     if (mSlot == 15) {
-        height = fn_80183A44(mScene->mStadium, mInt708, 0).y;
+        height = mScene->mStadium->GetBullpenSpot(mInt708, 0).y;
     } else if (mSlot == 16) {
         if (position.x > 0.0f || position.z > 0.0f)
-            height = fn_80183A44(mScene->mStadium, mInt708, 2).y;
+            height = mScene->mStadium->GetBullpenSpot(mInt708, 2).y;
     } else if (mSlot == 13 || mSlot == 17) {
         int standing = 1;
         for (cPlayerAction* action = mActions; action; action = action->mNext) {
@@ -1064,15 +1063,13 @@ void cPlayer::RefreshGroundHeight()
     mFloat624 = height;
 }
 
-extern "C" cPlayer* fn_80179058(cBenchAI* bench);
-
 // Whether the player is at bat or waiting on deck, so wears a helmet.
 int cPlayer::IsBattingOrOnDeck(int slot)
 {
     if (slot == 9)
         return 1;
     if (mScene && mScene->mUnk700 && mScene->mUnk700->mBenchAI &&
-        fn_80179058(mScene->mUnk700->mBenchAI) == this)
+        mScene->mUnk700->mBenchAI->GetOnDeckBatter() == this)
         return 1;
     return 0;
 }
@@ -1125,7 +1122,7 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
     key->mForceOverride = 0;
     key->mNoJacket = 0;
     if (slot == 17)
-        key->mNoJacket = mScene->mUnk700->mBenchAI->GetPlacementFlag(mInt708);
+        key->mNoJacket = mScene->mUnk700->mBenchAI->IsManagerReplaced(mInt708);
     if (mScene && mScene->GetMode() == 3 && key->mBankCode == 9)
         key->mForceOverride = 1;
     if (lbl_8061E978->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
@@ -1296,8 +1293,6 @@ bool gHideCenterFielder;
 bool gHideRightFielder;
 bool gHideUmpires;
 
-extern "C" int fn_80178DB4(cBenchAI* bench);
-
 // Whether the player that a track shows is drawn in a layer. A practice's opening pan shows the
 // ballpark without its pitcher and batter, a replay hides the bullpens, and the umpire behind the
 // plate is left out of the pitch camera's picture.
@@ -1355,7 +1350,7 @@ int cPlayer::IsVisible(int track, const cPresentationView* view, int isPitchCame
             break;
         case 13:
         case 17:
-            if (!fn_80178DB4(scene->mUnk700->mBenchAI))
+            if (!scene->mUnk700->mBenchAI->IsVisible())
                 isVisible = 0;
             if (view->mKind == 1)
                 isVisible = 0;
@@ -4067,7 +4062,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
     ball->Throw(target, this, receiver, isAimed, speedMPH);
     if (mThrowKind == kThrowWarmUp) {
         if (mSlot == 16 || mSlot == 1) {
-            float end = receiver->mFloat904 - mScene->mUnk700->mBullpenAI->mThrowFrame * (1.0f / 60.0f);
+            float end = receiver->mFloat904 - mScene->mUnk700->mBullpenAI->GetTime();
             ball->BendPath(0.0f, end, -1.0f, target, 1);
         }
         cThrowEvent event;

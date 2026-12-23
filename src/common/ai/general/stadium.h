@@ -106,6 +106,14 @@ public:
     cStadium(cTPScene* scene);
     virtual ~cStadium() {}
     void ResetStadium();
+    // Where the players of a side's bullpen stand: 0 and 1 the two mounds, 2 and 3 their plates.
+    COORD3 GetBullpenSpot(int side, int spot);
+    // The places on a side's bench, and the way that the players there face.
+    COORD3 GetBenchSpot(int side, int place);
+    float GetBenchHeading(int side, int place);
+    // Where a side's next batter waits, and the way they face.
+    COORD3 GetOnDeckSpot(int side);
+    float GetOnDeckHeading(int side);
 
     // A ballpark is animated, but the replays do not record it: it has no pose and no tracks.
     virtual void ClientSlot5();

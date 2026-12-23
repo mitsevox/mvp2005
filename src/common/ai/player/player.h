@@ -792,6 +792,8 @@ public:
     void SetUnk9C(int value);
     void NotifyFieldingEvent();
 
+    void SetThrowSpeed(float speed) { mThrowSpeed = speed; }
+
     float mThrowAccuracy;   // 0x5C the player's fielding ratings, 0 to 1
     float mThrowStrength;   // 0x60
     float mThrowSpeed;      // 0x64 of the throw being made, inches a second
@@ -1083,6 +1085,7 @@ public:
         Reset();
     }
     cActionGoal0* StartSwing() { Start(0); return (cActionGoal0*)mPayload; }
+    cActionGoal1* StartWindup() { Start(1); return (cActionGoal1*)mPayload; }
     cActionGoalUnk2* StartStand() { Start(2); return (cActionGoalUnk2*)mPayload; }
     cActionGoal3* StartGoal3() { Start(3); return (cActionGoal3*)mPayload; }
     cMovementGoal4* StartMovement4() { Start(4); return (cMovementGoal4*)mPayload; }
@@ -1944,6 +1947,7 @@ public:
     void Unk8024D178(cPlayer* player);
     // Copies point to +0x8F8 (0x8024D1A4).
     void Unk8024D1A4(const COORD3& point);
+    void SetFloat904(float time) { mFloat904 = time; }
     // Normalizes a heading in radians before storing it on the primary animation node.
     void Unk80244858(float angle);
     void Unk8023ECD4(int index, COORD3* point);

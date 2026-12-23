@@ -35,10 +35,6 @@
 #include <stdlib.h>
 
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
-extern "C" void fn_80176884(cBullpenAI* bullpen);
-extern "C" void fn_80176C4C(cBullpenAI* bullpen);
-extern "C" void fn_80176F4C(cBullpenAI* bullpen);
-extern "C" void fn_80178CF8(cBenchAI* bench);
 extern "C" void fn_80179D90(cTPScene* scene);
 extern "C" void fn_8017A1FC(cTPScene* scene);
 
@@ -189,7 +185,7 @@ void cAIManager::Update()
     }
 
     if (mScene->mMode == 0)
-        fn_80176F4C(mBullpenAI);
+        mBullpenAI->Update();
     if (!mScene->IsBetweenPlays()) {
         if (mScene->mMode == 0)
             mRunnerAI->RefreshLeadTuning();
@@ -232,7 +228,7 @@ void cAIManager::DrawDebugText()
     mUnk3A4->DrawSwingRecordText();
     if (mScene->mMode == 0)
         mBullpenAI->UpdateSecondary();
-    fn_80178CF8(mBenchAI);
+    mBenchAI->DrawDebugText();
     mRunnerAI->Unk802570E0();
     fn_80179D90(mScene);
     fn_8017A1FC(mScene);
@@ -259,7 +255,7 @@ void cAIManager::Restart()
     mPitcherAI->Restart();
     mUnk3A4->Reset();
     if (mScene->mMode == 0)
-        fn_80176C4C(mBullpenAI);
+        mBullpenAI->SetUp();
     mBenchAI->Restart();
     mUmpireAI->ResetForGame();
     if (mScene->mBackend->mSettings->mGameMode == GAMEMODE_SCENARIOMODE)
@@ -318,7 +314,7 @@ void cAIManager::SetUpHalfInning()
     mPitcherAI->ResetPitchList();
     mUnk3A4->SetUpHalfInning();
     if (mScene->mMode == 0)
-        fn_80176884(mBullpenAI);
+        mBullpenAI->SetUpHomeFieldPair();
     mBenchAI->RefreshBench();
     mVisitInning = -1;
     RefreshRunRates();

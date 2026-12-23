@@ -2138,7 +2138,7 @@ void cScriptManager::OnScriptStart(cScriptStartEvent* event)
     case 35:
     case 36:
     case 37:
-        mScene->mUnk700->mBenchAI->RequestPlacementUpdate(event->mTeam);
+        mScene->mUnk700->mBenchAI->ReplaceManager(event->mTeam);
         break;
     }
     if (onDeckScene != -1) {
