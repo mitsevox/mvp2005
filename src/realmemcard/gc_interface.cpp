@@ -5,10 +5,10 @@
 #include <stdio.h>
 #include <string.h>
 
-char* kAnyFile = "*"; // The name that stands for every file on the card.
+char* kAnyFile = "*";
 bool gReadFailed = false;
 bool gWriteFailed = false;
-int gUserFlagOff = 0;
+bool gUserFlagOff = false;
 Realmc::GCDriver* Realmc::GCInterface::mpDriver = 0;
 Realmc::UserMessage gUserMessage = Realmc::kUserMessageNone;
 Realmc::ThreadInterface* gWorkerThread = 0;

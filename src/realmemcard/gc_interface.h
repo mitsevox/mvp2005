@@ -1083,9 +1083,10 @@ extern Realmc::TaskTrcCheckSpace gTaskTrcCheckSpace;
 extern Realmc::MessageWait gMessageWait;
 extern Realmc::FindReply gFindReply;
 extern Realmc::GCMessage gReply;
+extern char* kAnyFile; // The name that stands for every file on the card.
 extern bool gReadFailed; // Set by a transfer, for the save or load request that waits for it.
 extern bool gWriteFailed;
-extern int gUserFlagOff; // 1 when the game sends kUserMessageSetFlag with 0. Nothing reads it.
+extern bool gUserFlagOff; // Set when the game sends kUserMessageSetFlag with 0. Nothing reads it.
 extern Realmc::UserMessage gUserMessage;
 extern Realmc::MutexInterface* gWorkerMutex;
 extern bool gStopWorker;
