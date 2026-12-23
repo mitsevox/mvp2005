@@ -1,6 +1,7 @@
 // debugtext.cpp: the text a programmer can put on the screen while the game runs (debugtext.h).
 // Built inside render_all.cpp; the file name is ours.
 #include "common/render/debugtext.h"
+#include "common/assetmanager/assetmanager.h"
 #include "common/render/native_render_api.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -70,7 +71,8 @@ void cDebugText::Update()
             renderManager->DrawSwingNumbersBox();
         renderManager->DisableDepthWrites();
         for (int i = 0; i < mCount; ++i)
-            renderManager->DrawText(mLines[i].mX, mLines[i].mY, mLines[i].mText, mLines[i].mWhite, 22);
+            renderManager->DrawText(mLines[i].mX, mLines[i].mY, mLines[i].mText, mLines[i].mWhite,
+                                    cAssetManager::kReservedFont);
         renderManager->EnableDepthWrites();
     }
 }
@@ -86,7 +88,7 @@ void DrawDebugText(float x, float y, const char* format, ...)
         va_end(args);
         cRenderManager* renderManager = lbl_8061FEDC;
         renderManager->DisableDepthWrites();
-        renderManager->DrawText(x, y, text, 1, 22);
+        renderManager->DrawText(x, y, text, 1, cAssetManager::kReservedFont);
         renderManager->EnableDepthWrites();
     }
 }

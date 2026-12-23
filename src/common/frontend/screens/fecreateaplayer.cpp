@@ -8,11 +8,9 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/screens/fetkeyboard.h"
+#include "common/render/actorrenderclient.h"
 
 #include <string.h>
-
-// Tells the drawing of the player in the menus whom to show.
-extern "C" void fn_803043D4(int, unsigned int player);
 
 // Whether the menus say if the drawn player wears a hat.
 extern bool gOverrideHatDecision;
@@ -232,9 +230,9 @@ void cFECreateaplayer::SetPlayer(int mode, int player) {
     mMode = mode;
     mPlayer = player;
     if (mode == 1)
-        fn_803043D4(1, player);
+        SetMenuPlayer(1, player);
     else
-        fn_803043D4(0, player);
+        SetMenuPlayer(0, player);
 }
 
 // The pointer lights up the zone it is on.

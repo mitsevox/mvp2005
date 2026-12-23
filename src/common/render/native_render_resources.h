@@ -100,15 +100,19 @@ struct RenderModelBinding {
     EAGL::ModelInstance* mInstance;
 };
 
-// In progress: the visibility word follows an unrecovered halfword.
-struct RenderModelGroupFlag {
-    unsigned short mUnk00;
-    unsigned short mEnabled;
-};
-
-// Tracks visibility for named model groups, with optional chains for shared names.
+// The groups of a model that the game shows and hides by number. The number of a group is that of its
+// name in the list that the caller gave, and the groups that are not in the list come after those.
 struct RenderModelGroupSlots {
+    enum {
+        kNoSlot = -1,
+        kSlotCount = 80,
+        kEndOfChain = 81,
+    };
+
     RenderModelGroupSlots();
+    // Finds the model's groups whose names start with one of these. With chains the groups that share
+    // a name are shown and hidden together.
+    void Bind(EAGL::Model* model, const char* const* names, int count, int usesChains);
     void EnableAll();
     void Reset();
     void Enable(int index);
@@ -118,7 +122,7 @@ struct RenderModelGroupSlots {
 
     int mCount;
     int mUsesChains;
-    RenderModelGroupFlag* mSlots[80];
+    EAGL::Model::Group* mSlots[kSlotCount];
 };
 
 #endif

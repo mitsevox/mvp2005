@@ -589,7 +589,7 @@ public:
     // Stops every actor's animation before the animation memory is emptied.
     void ReleaseAnimations();
     // What the light collider's geometry is, or 0 without one.
-    void* GetLightGeometry();
+    cShadowMap* GetLightGeometry();
     // Draws the reflections for what one of the layers sees.
     void UpdateSphereMap(int layer);
     // Lights the actors by the ballpark's surroundings and its own colour.

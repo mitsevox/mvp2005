@@ -1748,6 +1748,8 @@ public:
     void ClearPos948() { mPos948.y = -1000.0f; }
     // How fast the player is moving over the ground now, in inches a second.
     float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
+    // The speed up to which a fielder stands and walks, in inches a second.
+    float GetWalkSpeed() const { return mFloat720; }
     void SetPlayRate(float rate) { mRecord734.SetInUse(kValue09, rate); }
     // Turns the player by an angle a frame, for a number of frames.
     void TurnBy(float angle, int frames) {
@@ -2102,10 +2104,10 @@ public:
     unsigned int mWatchingBall : 1;     //       the head follows the ball in play
     // The cheats of the players CheckSpecialNames looks for. The debug menu can give the first and
     // the third to everybody.
-    unsigned int mBreakBatCheat : 1;    // breaks the bat when they hit; the bat is half as long
+    unsigned int mBreakBatCheat : 1;    // breaks the bat when they hit; the bat is half as thick
     unsigned int mFlagB3C_5 : 1;        // unknown: only written by matched code
     unsigned int mPowerHitterCheat : 1;
-    unsigned int mBigBatCheat : 1;      // the bat is twice as long
+    unsigned int mBigBatCheat : 1;      // the bat is twice as thick
     unsigned int mBitsB3C_0 : 24;   //       unknown: not read by matched code
     float mFloatB40;            // 0xB40 unknown use: 0 after Init
     float mFloatB44;            // 0xB44 unknown use: 0 after Init
