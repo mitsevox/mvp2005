@@ -16,7 +16,10 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "common/database/playerposition.h"
+#include "common/render/debugtext.h"
+#include "gc/exception/basepositions.h"
 
 extern int gRunnerOutHeld;
 extern int gStolenBaseHeld;
@@ -285,7 +288,7 @@ void cUmpireDecision::CheckInfieldFly() {
             } else if (remaining < shortest || !IsNearMound(landing)) {
                 mMayBeInfieldFly = 0;
             } else {
-                float peak = ball->FindNextEventTime(0.0f, FLIGHT_PEAK);
+                float peak = ball->FindNextEventTime(FLIGHT_PEAK, 0.0f);
                 if (ball->mFlightTime >= peak) {
                     mMayBeInfieldFly = 0;
                     if (mUmpire->PutOut(mScene->GetCurrentBatter(), 0, OUT_INFIELD_FLY, 1) == 1) {
@@ -387,9 +390,9 @@ void cUmpireDecision::UpdateEndPlayTimer() {
             return;
         if (manager->mFielderAI->HasSceneFieldingSlot() && !ball->mAttachedPlayer &&
             !IsBallInFairTerritory(ball) && ball->IsPlayable()) {
-            float overWall = ball->FindNextEventTime(0.0f, FLIGHT_OVER_WALL);
+            float overWall = ball->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
             if (overWall != -1.0f) {
-                float caughtUp = ball->FindNextEventTime(0.0f, FLIGHT_CAUGHT_UP);
+                float caughtUp = ball->FindNextEventTime(FLIGHT_CAUGHT_UP, 0.0f);
                 if (caughtUp != -1.0f && ball->mFlightTime > overWall &&
                     ball->mFlightTime > caughtUp)
                     mBallCallTimer = 0.0f;

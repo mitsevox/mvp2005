@@ -6,6 +6,8 @@ stores x, y, z and ours stores x, z, y, with other registers. Everything else ag
 | Source form | Trial instructions | Trial similarity |
 | --- | ---: | ---: |
 | Position copied to a local after the actions are taken, then the direction (in the source) | 122 / 122 | 95.1% |
+| Position copied from an inline that returns a reference | 122 / 122 | 95.1% |
+| Position copied from an inline that returns a copy | 121 / 122 | 92.2% |
 | No local for the direction | 114 / 122 | 82.2% |
 | Direction worked out after the goal is started | 123 / 122 | 76.7% |
 | Position copied before the actions are taken | 122 / 122 | 72.1% |

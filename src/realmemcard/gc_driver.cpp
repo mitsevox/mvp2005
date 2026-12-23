@@ -1,6 +1,6 @@
 // The aligned FIFA and UEFA maps identify the GameCube card driver.
 #include "gc_driver.h"
-#include "gc_interface.h"
+#include "gc_messages.h"
 
 #include "libc/string.h"
 

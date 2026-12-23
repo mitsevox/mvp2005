@@ -35,9 +35,9 @@ public:
     // is corrected by how far the last one missed, until one misses by less than maxError. lob is
     // the steepest that a throw may rise. The best of them comes back. prediction, if there is
     // one, is how the last of them goes, which can be another one.
-    COORD3 FindVelocity(cBallActor* ball, const COORD3& from, const COORD3& to,
-                        const COORD3& spin, int action, int maxTries, cBallPrediction* prediction,
-                        float speed, float lob, float timeScale, float unk4, float maxError);
+    COORD3 FindVelocity(cBallActor* ball, const COORD3& from, const COORD3& to, float speed,
+                        const COORD3& spin, int action, int maxTries, float lob, float timeScale,
+                        float unk4, float maxError, cBallPrediction* prediction);
     // Fills in the table. It is the same for every player: player is not used.
     void BuildTable(cBallActor* ball, cPlayer* player);
     // How long a throw of a distance takes at the speed of a row, or 15 when it falls short.

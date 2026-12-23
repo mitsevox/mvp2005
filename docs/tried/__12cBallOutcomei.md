@@ -10,3 +10,7 @@ time at the plate and the hit's height. Ours tests the two as one range.
 - The hit's body falling into the pitch's: 41, 93.7%. It stores the same -1 twice, which the
   target does not do.
 - The throw between the two or after them: 43, 86.4% and 39, 80.5%.
+- The hit storing the action again and falling into the pitch: 39, 96.1%.
+- A hit case that only declares a reference to its height and falls into the pitch's gives all 38
+  instructions. It is not in the source, because a declaration that nothing uses is there only to
+  part the two labels.

@@ -6,6 +6,7 @@
 #include "common/ai/general/gameevent.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/chooser.h"
 #include "gc/exception/basepositions.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
