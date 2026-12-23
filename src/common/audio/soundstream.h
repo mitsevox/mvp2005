@@ -1,6 +1,6 @@
 // soundstream.h: one channel of streamed sound. The file's name and the class's are ours.
-#ifndef UNK_SOUNDSTREAM_H
-#define UNK_SOUNDSTREAM_H
+#ifndef SOUNDSTREAM_H
+#define SOUNDSTREAM_H
 
 #include "snd/sndo.h"
 #include "common/audio/audio.h"

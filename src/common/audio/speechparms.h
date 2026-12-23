@@ -1,8 +1,8 @@
 // speechparms.h: the functions that turn what the game knows into the parameters of the spoken lines.
 // Each returns a mask, or one bit, that the line's recordings are chosen by, unless its comment in
 // speechparms.cpp says otherwise. The file's name is ours.
-#ifndef UNK_SPEECHPARMS_H
-#define UNK_SPEECHPARMS_H
+#ifndef SPEECHPARMS_H
+#define SPEECHPARMS_H
 
 #include "realcore/realmath.h"
 #include "common/audio/commentary.h"

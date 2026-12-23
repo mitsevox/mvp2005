@@ -279,18 +279,19 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/frontend/screens/screens_all.cpp` | 0x8043FDB8..0x8052A208 | 3,409 | - |
 | `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
-`unk/` names are placeholders: no source path names the object's folder, and what the whole object is
-is not settled yet. Four objects without a source path have folders of our choice (T4), for what their code does: `audio`
-(sounds and commentary), `render` (drawing the scenes, rain, particles, movies), `debug` (the debug menu,
-with helpers such as dates and curves in the same object) and `frontend/screens` (the menu screens). Their
-shared helpers sit in `common/` and `common/animation/`. The others take the folder their `.cpp` paths
-share. `tourneylogic_all` has two paths that share only `common/`; it takes the folder of
-`audionames.cpp`, because its code is the offseason, contracts and trades. A folder can span objects:
-`common/database/` has files in `database_all` and in `tourneylogic_all`, so a folder name says where
-an object's files live, not that the folder is one object. Each object gets its real name when its code
-is read. Every edge is
-exact (a static-init end) except the first mode-code start. The linkonce pool after
-0x803414A4 and the EA library leftovers are not game objects and are not in this table.
+`unk/` names are placeholders: no source path names the object's folder, and it is not settled yet what
+the whole object is. Four objects without a source path have folders of our choice (T4), for what their
+code does: `audio` (sounds and commentary), `render` (drawing the scenes, rain, particles, movies),
+`debug` (the debug menu, with helpers such as dates and curves in the same object) and
+`frontend/screens` (the menu screens). The general helpers of `debug_all` sit in `common/` and
+`common/animation/`. The others take the folder their `.cpp` paths share. `tourneylogic_all` has two
+paths that share only `common/`; we put it in `common/tourneylogic/`, the parent of `audionames.cpp`'s
+folder (a guess), because its code is the offseason, contracts, trades and owner mode. A folder can
+span objects: `common/database/` has files in `database_all` and in `tourneylogic_all`, so a folder
+name says where an object's files live, not that the folder is one object. Each object gets its real
+name when its code is read. Every edge is exact (a static-init end) except the first mode-code start.
+The linkonce pool after 0x803414A4 and the EA library leftovers are not game objects and are not in
+this table.
 
 ## The game objects' data (2026-12-02)
 

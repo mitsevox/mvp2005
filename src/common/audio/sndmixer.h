@@ -1,5 +1,5 @@
-#ifndef UNK_SNDMIXER_H
-#define UNK_SNDMIXER_H
+#ifndef SNDMIXER_H
+#define SNDMIXER_H
 
 #include "gamelib/gamelib.h"
 #include "gamelib/tunables.h"

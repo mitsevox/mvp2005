@@ -1,6 +1,6 @@
 // sortbykeys.h: sorts records by one number or by two. Names are ours (evidence.tsv).
-#ifndef UNK_SORTBYKEYS_H
-#define UNK_SORTBYKEYS_H
+#ifndef SORTBYKEYS_H
+#define SORTBYKEYS_H
 
 // The place that a thing had before the sort, with the numbers it is sorted by.
 struct SortRecord {

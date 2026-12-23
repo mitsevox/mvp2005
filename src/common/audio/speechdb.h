@@ -1,5 +1,5 @@
-#ifndef UNK_SPEECHDB_H
-#define UNK_SPEECHDB_H
+#ifndef SPEECHDB_H
+#define SPEECHDB_H
 
 #include <string.h>
 

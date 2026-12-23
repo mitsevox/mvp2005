@@ -1,5 +1,5 @@
-#ifndef UNK_SPEECHREQUEST_H
-#define UNK_SPEECHREQUEST_H
+#ifndef SPEECHREQUEST_H
+#define SPEECHREQUEST_H
 
 #include "common/audio/speechevents.h"
 

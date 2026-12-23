@@ -1,5 +1,5 @@
-#ifndef UNK_STATE_REGISTRY_H
-#define UNK_STATE_REGISTRY_H
+#ifndef STATE_REGISTRY_H
+#define STATE_REGISTRY_H
 
 #include "common/ai/player/player.h"
 

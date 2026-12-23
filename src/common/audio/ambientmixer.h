@@ -1,7 +1,7 @@
 // ambientmixer.h: the voices around a game: the hecklers, the vendors, the chants of the crowd, the
 // stadium announcer and the calls of the fielders. The class name is EA's (its hash is the type id).
-#ifndef UNK_AMBIENTMIXER_H
-#define UNK_AMBIENTMIXER_H
+#ifndef AMBIENTMIXER_H
+#define AMBIENTMIXER_H
 
 #include "gamelib/tunables.h"
 #include "common/audio/soundbank.h"

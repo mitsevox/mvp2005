@@ -1,5 +1,5 @@
-#ifndef UNK_SPEECHEVENTS_H
-#define UNK_SPEECHEVENTS_H
+#ifndef SPEECHEVENTS_H
+#define SPEECHEVENTS_H
 
 // The numbers the game gives its spoken lines, in the order of EA's name table. The names after
 // SPEECH_EVENT_ are EA's, misspellings included; the last three close the list.

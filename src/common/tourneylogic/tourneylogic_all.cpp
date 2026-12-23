@@ -1,6 +1,7 @@
 // tourneylogic_all.cpp: the offseason, contracts, trades and owner mode as EA built them, one object. The
-// file name is ours. The folder is the one of EA's audionames.cpp, whose code is in here; EA's
-// common/database/components/datalookup.cpp is too (docs/filemap.md "The remaining game objects").
+// file name is ours, and so is the choice of folder: it is the parent of common/tourneylogic/offseason,
+// where EA kept audionames.cpp. That file's code is in here, and so is that of EA's
+// common/database/components/datalookup.cpp (docs/filemap.md "The remaining game objects").
 #include "common/animation/randomgenerator.h"
 #include "common/database/databaseemail.h"
 #include "common/database/databaseemailkinds.h"

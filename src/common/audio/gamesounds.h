@@ -1,5 +1,5 @@
-#ifndef UNK_GAMESOUNDS_H
-#define UNK_GAMESOUNDS_H
+#ifndef GAMESOUNDS_H
+#define GAMESOUNDS_H
 
 class GameSoundsClient;
 class SceneSounds;

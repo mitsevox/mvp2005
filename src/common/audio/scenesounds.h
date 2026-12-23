@@ -1,7 +1,7 @@
 // scenesounds.h: the listeners that turn what happens in a scene into sounds, one class for each kind
 // of game, and the object that hands them the scenes' events. The names of the classes are ours.
-#ifndef UNK_SCENESOUNDS_H
-#define UNK_SCENESOUNDS_H
+#ifndef SCENESOUNDS_H
+#define SCENESOUNDS_H
 
 #include "common/ai/general/basedirections.h"
 #include "common/ai/general/gameevent.h"

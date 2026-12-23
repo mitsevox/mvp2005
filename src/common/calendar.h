@@ -1,5 +1,5 @@
-#ifndef UNK_CALENDAR_H
-#define UNK_CALENDAR_H
+#ifndef CALENDAR_H
+#define CALENDAR_H
 
 // The native conversions store and read the hour and minute as separate bytes.
 struct HoursAndMinutes {

@@ -1,5 +1,5 @@
-#ifndef UNK_SOUNDEVENTFUNCTIONS_H
-#define UNK_SOUNDEVENTFUNCTIONS_H
+#ifndef SOUNDEVENTFUNCTIONS_H
+#define SOUNDEVENTFUNCTIONS_H
 
 #include "common/audio/tpeventclasses.h"
 

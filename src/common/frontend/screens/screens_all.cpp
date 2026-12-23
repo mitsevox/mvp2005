@@ -1,6 +1,6 @@
-// screens_all.cpp: the menu screens as EA built them, one object that includes each screen's source file
-// in turn. The file name is ours: EA's is not in the binary
-// (docs/filemap.md "The remaining game objects").
+// screens_all.cpp: an object that is almost all menu screens. It includes each screen's source file in
+// turn; the functions not placed in a file of their own yet stand here. The file name is ours: EA's is
+// not in the binary (docs/filemap.md "The remaining game objects").
 #include "common/frontend/screens/screens_all.h"
 
 #include "common/frontend/happytrack.cpp"

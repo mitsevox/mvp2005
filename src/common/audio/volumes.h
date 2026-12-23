@@ -1,5 +1,5 @@
-#ifndef UNK_VOLUMES_H
-#define UNK_VOLUMES_H
+#ifndef VOLUMES_H
+#define VOLUMES_H
 
 // The tuned volumes of the sounds, by number. The names are EA's, from the list that cSndMixer gives the
 // tuning menu; the VOLUME_ prefix is ours.

@@ -1,5 +1,5 @@
-#ifndef UNK_COMMENTARY_H
-#define UNK_COMMENTARY_H
+#ifndef COMMENTARY_H
+#define COMMENTARY_H
 
 #include "common/audio/soundbank.h"
 

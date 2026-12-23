@@ -1,7 +1,7 @@
 // crowd.h: the crowd in the stands: how it reacts to the plays, what the hecklers shout and what
 // everyone sings. The names of the classes are ours.
-#ifndef UNK_CROWD_H
-#define UNK_CROWD_H
+#ifndef CROWD_H
+#define CROWD_H
 
 #include "common/audio/soundbank.h"
 

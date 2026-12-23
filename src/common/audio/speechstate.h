@@ -1,5 +1,5 @@
-#ifndef UNK_SPEECHSTATE_H
-#define UNK_SPEECHSTATE_H
+#ifndef SPEECHSTATE_H
+#define SPEECHSTATE_H
 
 #include "common/ai/physics/ball.h"
 #include "common/ai/batter/batterai.h"

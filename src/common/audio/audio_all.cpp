@@ -1,6 +1,6 @@
-// audio_all.cpp: the game's sounds and commentary as EA built them, one object that includes each of its
-// source files in turn. The names of the folder and of the file are ours: EA's are not in the binary
-// (docs/filemap.md "The remaining game objects").
+// audio_all.cpp: the game's sounds and commentary as EA built them, one object that includes its source
+// files in turn; the functions not placed in a file of their own yet stand here. The names of the folder
+// and of the file are ours: EA's are not in the binary (docs/filemap.md "The remaining game objects").
 #include "common/audio/entryring.h"
 
 #include "common/ai/general/basedirections.h"

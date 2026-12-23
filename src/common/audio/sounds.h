@@ -1,5 +1,5 @@
-#ifndef UNK_SOUNDS_H
-#define UNK_SOUNDS_H
+#ifndef SOUNDS_H
+#define SOUNDS_H
 
 // The sounds the game can play, by number. Up to SOUND_doubleplay_roadbatting each one starts a
 // sound event of AUDIO/AEMS/TPEVENTS.CSI, and carries EA's name for that event. The rest play a

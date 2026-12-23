@@ -1,5 +1,5 @@
-#ifndef UNK_AUDIO_H
-#define UNK_AUDIO_H
+#ifndef AUDIO_H
+#define AUDIO_H
 
 #include "Allocator/iallocator.h"
 #include "common/animation/animactor.h"

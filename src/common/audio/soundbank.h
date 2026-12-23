@@ -1,5 +1,5 @@
-#ifndef UNK_SOUNDBANK_H
-#define UNK_SOUNDBANK_H
+#ifndef SOUNDBANK_H
+#define SOUNDBANK_H
 
 #include "snd/sndo.h"
 #include "common/audio/sounds.h"

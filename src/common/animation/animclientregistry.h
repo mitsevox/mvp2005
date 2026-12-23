@@ -1,7 +1,7 @@
 // animclientregistry.h: the lists of everything that is animated or drawn in a scene
 // (animclients.cpp). Names are ours (evidence.tsv).
-#ifndef UNK_ANIMCLIENTREGISTRY_H
-#define UNK_ANIMCLIENTREGISTRY_H
+#ifndef ANIMCLIENTREGISTRY_H
+#define ANIMCLIENTREGISTRY_H
 
 class cAnimClient;
 class cSceneBase;

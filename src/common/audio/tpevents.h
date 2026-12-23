@@ -1,5 +1,5 @@
-#ifndef UNK_TPEVENTS_H
-#define UNK_TPEVENTS_H
+#ifndef TPEVENTS_H
+#define TPEVENTS_H
 
 #include "csis/csis.h"
 
