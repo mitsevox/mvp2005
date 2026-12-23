@@ -12,12 +12,11 @@
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/synctask.h"
 #include "common/audio/audio.h"
+#include "common/input/controllers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-extern "C" int fn_802D7EE4(int slot);
 
 // The sounds of the selection moving back and on.
 enum {
@@ -853,14 +852,14 @@ void cFEGridGroup::SetColumnCount(int count, bool showRest)
 // slot is looked up and the answer is always no.
 static inline bool IsPointerPressed(int slot)
 {
-    fn_802D7EE4(slot);
+    GetControllerBackendWord(slot);
     return false;
 }
 
 // The same for the button let go.
 static inline bool IsPointerReleased(int slot)
 {
-    fn_802D7EE4(slot);
+    GetControllerBackendWord(slot);
     return false;
 }
 
@@ -898,7 +897,7 @@ bool cFEGridGroup::CheckPointer(cFEScreen* screen)
     }
     mPointed = false;
     bool highlighted = mHighlighted;
-    fn_802D7EE4(GetId());
+    GetControllerBackendWord(GetId());
     mDragsVScroll = false;
     mDragsHScroll = false;
     if (mVScroll) {
@@ -907,21 +906,21 @@ bool cFEGridGroup::CheckPointer(cFEScreen* screen)
         cFEElement* thumb = mVScroll->GetThumb();
         cFEElement* track = mVScroll->GetTrack();
         if (previous) {
-            fn_802D7EE4(GetId());
-            fn_802D7EE4(GetId());
+            GetControllerBackendWord(GetId());
+            GetControllerBackendWord(GetId());
         }
         if (next) {
-            fn_802D7EE4(GetId());
-            fn_802D7EE4(GetId());
+            GetControllerBackendWord(GetId());
+            GetControllerBackendWord(GetId());
         }
         if (thumb)
-            fn_802D7EE4(GetId());
+            GetControllerBackendWord(GetId());
         if (!mDragsVScroll) {
             if (track)
-                fn_802D7EE4(GetId());
+                GetControllerBackendWord(GetId());
         } else {
             mDragsVScroll = true;
-            fn_802D7EE4(GetId());
+            GetControllerBackendWord(GetId());
             float place = (float)-track->mY / (float)track->mHeight;
             int index = (int)(mVScroll->GetCount() * place);
             if (index < 0)
@@ -942,21 +941,21 @@ bool cFEGridGroup::CheckPointer(cFEScreen* screen)
         cFEElement* thumb = mVScroll->GetThumb(); // the other bar's, a slip of EA's
         cFEElement* track = mHScroll->GetTrack();
         if (previous) {
-            fn_802D7EE4(GetId());
-            fn_802D7EE4(GetId());
+            GetControllerBackendWord(GetId());
+            GetControllerBackendWord(GetId());
         }
         if (next) {
-            fn_802D7EE4(GetId());
-            fn_802D7EE4(GetId());
+            GetControllerBackendWord(GetId());
+            GetControllerBackendWord(GetId());
         }
         if (thumb)
-            fn_802D7EE4(GetId());
+            GetControllerBackendWord(GetId());
         if (!mDragsHScroll) {
             if (track)
-                fn_802D7EE4(GetId());
+                GetControllerBackendWord(GetId());
         } else {
             mDragsHScroll = true;
-            fn_802D7EE4(GetId());
+            GetControllerBackendWord(GetId());
             float place = (float)-track->mY / (float)track->mHeight;
             int index = (int)(mHScroll->GetCount() * place);
             if (index < 0)
@@ -978,12 +977,12 @@ bool cFEGridGroup::CheckPointer(cFEScreen* screen)
             cFEElement* previous = group->GetPreviousArrow();
             cFEElement* next = group->GetNextArrow();
             if (previous) {
-                fn_802D7EE4(GetId());
-                fn_802D7EE4(GetId());
+                GetControllerBackendWord(GetId());
+                GetControllerBackendWord(GetId());
             }
             if (next) {
-                fn_802D7EE4(GetId());
-                fn_802D7EE4(GetId());
+                GetControllerBackendWord(GetId());
+                GetControllerBackendWord(GetId());
             }
         }
     }

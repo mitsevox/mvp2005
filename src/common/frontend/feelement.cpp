@@ -2,10 +2,10 @@
 #include "common/frontend/feelement.h"
 
 #include "common/frontend/femanager.h"
+#include "common/input/controllers.h"
 
 #include <string.h>
 
-extern "C" int fn_802D7EE4(int slot);
 // The screen that is up.
 extern cFEElement* lbl_8061ABE4;
 
@@ -279,7 +279,7 @@ bool cFEElement::IsPointedAt()
 bool cFEElement::CheckPointer(cFEScreen* screen)
 {
     if (mVisible)
-        fn_802D7EE4(GetId());
+        GetControllerBackendWord(GetId());
     return false;
 }
 

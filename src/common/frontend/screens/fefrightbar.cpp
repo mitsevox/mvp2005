@@ -26,11 +26,7 @@ void cFEFRightBar::OnExited() {
 // Remembers which page of the panel is on show.
 void cFEFRightBar::Unk238() {
     if (mVisible)
-        mUnk138 = Get("INFOMODE", true)
-                      ->AsSpinGroup()
-                      ->GetType(FEELEMENT_TEXT_LIST, true)
-                      ->AsTextList()
-                      ->GetIndex();
+        mUnk138 = GetPageList()->GetIndex();
 }
 
 // Stops turning the pages back.

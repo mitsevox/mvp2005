@@ -21,6 +21,7 @@
 #include "common/animation/sceneobject.h"
 #include "eagl/transform.h"
 #include "common/render/debugtext.h"
+#include "common/input/controllers.h"
 
 // The debug menu's switches for the batting page, each with the value it puts in place of the one
 // worked out.
@@ -47,7 +48,6 @@ extern int lbl_806242A0;
 extern const COORD4 lbl_80605618;
 
 extern "C" {
-void fn_802D7B88(int controller, int kind, int frames, float strength);
 void InstallOwnedAction(cPlayerAction* action);
 void ReturnOwnedActionChain(cPlayerAction* action);
 }
@@ -550,7 +550,7 @@ void cBatterAI::ShakeController(int controller) {
         const float high = 1.0f;
         int frames = (int)(share * 10.0f) + 4;
         float strength = low + share * (high - low);
-        fn_802D7B88(controller, 1, frames, strength);
+        StartControllerRumble(controller, RUMBLE_GAME, frames, strength);
     }
 }
 
@@ -3096,8 +3096,8 @@ void cBatterAI::ReadSwingStick(float* x, float* y) {
         *y = 0.0f;
     } else {
         int pad = mScene->GetControllerSlot(3);
-        float angle = ReadControllerAngle(pad, 0xB3);
-        float reach = ReadControllerValue(pad, 0xB3);
+        float angle = ReadControllerAngle(pad, CONTROL_SWING_AIM);
+        float reach = ReadControllerValue(pad, CONTROL_SWING_AIM);
         if (reach > 1.0f)
             reach = 1.0f;
         reach *= abs(sinf(2.0f * angle)) * (Sqrt(2.0f) - 1.0f) + 1.0f;

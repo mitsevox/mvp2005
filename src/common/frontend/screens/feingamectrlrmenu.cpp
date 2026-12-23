@@ -8,10 +8,9 @@
 #include "common/frontend/festamps.h"
 #include "gc/exception/gameloop.h"
 #include "common/audio/audio.h"
+#include "common/input/controllers.h"
 
 #include <stdio.h>
-
-int CheckControllerAvailable(int slot, int checkMode);
 
 // Everything is read when the layout is there.
 cFEIngameCtrlrMenu::cFEIngameCtrlrMenu(const char* name, bool visible, bool enabled, int x, int y,

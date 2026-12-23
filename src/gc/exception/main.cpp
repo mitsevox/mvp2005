@@ -43,7 +43,8 @@
 #include "common/render/movieplayer.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
-#include "unk/padinputmanager.h"
+#include "common/input/controllers.h"
+#include "common/input/padinputmanager.h"
 #include "unk/platformruntime.h"
 #include "common/render/screeneffects.h"
 #include "common/debug/unk_80329908.h"
@@ -53,11 +54,6 @@
 #include <string.h>
 
 void InitLibNodeLinks();
-void ClearControllerSamples();
-void UseRadialControllerDeadZone();
-void UsePerAxisControllerDeadZone();
-void EnableControllerRumble();
-unsigned int ReadPadBackendWord();
 void InitializeDatabaseLocaleResources();
 void ShutdownDatabaseLocaleResources();
 void ReleaseResourceTagStore();
@@ -109,8 +105,6 @@ void RegisterFrontEndStates();
 void fn_8014B514();
 void RegisterScriptCommands();
 void StartResetPolling();
-void fn_802D75D4(cCameraView* view);
-void fn_802D7AC4(int port, int player);
 void REAL_addexit(void (*callback)());
 void Unk8032D36C();
 void EnsureRenderClientPool(int alternate);
@@ -118,7 +112,6 @@ void EnsureRenderClientPool(int alternate);
 
 void RegisterAnimationEvents();
 void RegisterAnimationRecords();
-int QueryControllerManagerStatus(int* status);
 void ReadHeadLooks();
 
 static const int kMainHeapSize = 0x181BE0;
@@ -146,7 +139,7 @@ extern int lbl_806221E0;
 extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
 extern cLevelOfDetail* lbl_8068F1F8;
-extern cControllerSystem* lbl_8061B984;
+extern cPad* lbl_8061B984;
 extern int lbl_8061B9B8;
 extern bool gReloadCurrentPlayOnRestart;
 extern int lbl_8061FE20;
@@ -291,17 +284,17 @@ void InitializeSystem(int argc, char** argv)
     ini->GetInt("no_wait_for_vsync", 0);
 
     ReportDebugMessage("Init cPad object");
-    lbl_8061B984 = new ((cMemHeap*)0) cControllerSystem;
+    lbl_8061B984 = new ((cMemHeap*)0) cPad;
     int status = 0;
     QueryControllerManagerStatus(&status);
-    fn_802D75D4(0);
+    UpdateControllers(0);
     for (int i = 0; i < lbl_8061B9AC; ++i) {
-        fn_802D75D4(0);
+        UpdateControllers(0);
         TIMER_setdeadline(1);
         TIMER_waitdeadline();
     }
-    fn_802D7AC4(0, 0);
-    fn_802D7AC4(1, 1);
+    AssignController(0, 0);
+    AssignController(1, 1);
     CheckBootProgressiveMode();
     lbl_8061FEDC->ShowBootScreen();
 
@@ -427,8 +420,8 @@ void StartUp(int argc, char** argv)
 // last game left off after that.
 void RunFrontend()
 {
-    fn_802D7AC4(0, 0);
-    fn_802D7AC4(1, 1);
+    AssignController(0, 0);
+    AssignController(1, 1);
     ReportDebugMessage("  Initialize new game\n");
     InitializeNewGame();
     ReportDebugMessage("  Referencing INI file for the first time.\n");

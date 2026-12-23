@@ -17,9 +17,7 @@
 #include "common/frontend/screens/feigminisettings.h"
 #include "common/audio/audio.h"
 #include "common/audio/volumes.h"
-
-int CheckControllerAvailable(int slot, int checkMode);
-extern "C" int fn_802D7D64(int pad);
+#include "common/input/controllers.h"
 
 // The four pages, as the layout names them.
 static const char* sSettingsPageNames[] = {"GAMEPLAY", "VISUAL", "CONTROLLER", "AUDIO"};
@@ -471,26 +469,26 @@ void cFEIngameSettings::ShowVisual() {
 void cFEIngameSettings::ShowRumble() {
     cBackend* backend = GetSceneAt(0)->mBackend;
     cFETextList* list = GetChoices(mGrid, 0);
-    if (!CheckControllerAvailable(0, 0) || !fn_802D7D64(0))
+    if (!CheckControllerAvailable(0, 0) || !ControllerHasRumble(0))
         list->SetIndex(0);
     else {
         int rumble = backend->mSettings->GetRumble(0);
         list->SetIndex(rumble);
     }
     list = GetChoices(mGrid, 1);
-    if (!CheckControllerAvailable(1, 0) || !fn_802D7D64(1))
+    if (!CheckControllerAvailable(1, 0) || !ControllerHasRumble(1))
         list->SetIndex(0);
     else {
         int rumble = backend->mSettings->GetRumble(1);
         list->SetIndex(rumble);
     }
     int rumble;
-    if (!CheckControllerAvailable(2, 0) || !fn_802D7D64(2))
+    if (!CheckControllerAvailable(2, 0) || !ControllerHasRumble(2))
         rumble = 0;
     else
         rumble = backend->mSettings->GetRumble(2);
     SetChoice(mGrid, 2, rumble);
-    if (!CheckControllerAvailable(3, 0) || !fn_802D7D64(3))
+    if (!CheckControllerAvailable(3, 0) || !ControllerHasRumble(3))
         rumble = 0;
     else
         rumble = backend->mSettings->GetRumble(3);

@@ -6,6 +6,7 @@
 #include "common/ai/scenes/sceneprivate.h"
 #include "gc/exception/gameloop.h"
 #include "common/render/screeneffects.h"
+#include "common/input/controllers.h"
 
 // The controls read while a script plays.
 enum {
@@ -13,8 +14,6 @@ enum {
     CONTROL_ARGUE = 0x5B,
     CONTROL_SWING = 0xB8
 };
-
-void AdvanceControllerSamplesWithoutInput();
 
 // Lets the controllers skip the scripts of one scene.
 cScriptInput::cScriptInput(cTPScene* scene) : cAnimClient(0)

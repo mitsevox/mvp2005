@@ -9,9 +9,9 @@
 #include "common/frontend/ingame/feeventhandlerpmg.h"
 #include "gc/exception/floatcolor.h"
 #include "common/audio/soundbank.h"
+#include "common/input/controllers.h"
 
 extern "C" {
-void fn_802D7B88(int controller, float strength, int kind, int frames);
 bool fn_802F922C(cPitchMeter* meter);
 }
 
@@ -231,7 +231,7 @@ void cPitchingGrid::Rumble() {
         float strength = weakest + (strongest - weakest) * amount;
         int controller = mScene->GetControllerSlot(4);
         if (controller != -1)
-            fn_802D7B88(controller, strength, 1, frames);
+            StartControllerRumble(controller, RUMBLE_GAME, frames, strength);
     }
 }
 

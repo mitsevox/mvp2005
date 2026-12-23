@@ -22,14 +22,12 @@
 #include "common/render/debugtext.h"
 #include "common/audio/gamesounds.h"
 #include "common/render/native_render_api.h"
+#include "common/input/controllers.h"
 #include <stdio.h>
 #include <string.h>
 
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // The debug menu or the demo started the script.
-
-extern "C" void fn_802D7ADC();
-void EnableControllerRumble();
 
 // Starts with nothing to play on the view.
 cScriptPlayback::cScriptPlayback(cTPScene* scene, cPresentationView* view)
@@ -528,7 +526,7 @@ void cScriptPlayback::StartScript(unsigned int scriptHash, int unk8, int team,
     if (mDisabled)
         return;
     if (mScene->GetLayer(cTPScene::kMainLayer) == mView)
-        fn_802D7ADC();
+        DisableControllerRumble();
     mTeam = team;
     if (!keepArguments)
         mArguments = arguments;

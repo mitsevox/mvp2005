@@ -33,8 +33,7 @@
 #include "common/render/particles.h"
 #include "unk/platformruntime.h"
 #include "common/render/rain.h"
-
-int CheckControllerAvailable(int slot, int checkMode);
+#include "common/input/controllers.h"
 
 // The numbers of the players' heads go from 1 up to this.
 enum { kHighestHead = 900 };
@@ -695,7 +694,7 @@ void ToggleStadiumViewer()
         EnableControllerRumble();
     } else {
         gFirstGameLoop->mPaused = 1;
-        fn_802D7ADC();
+        DisableControllerRumble();
     }
     gDrawDebugText = !gStadiumViewer;
     lbl_8061FE94 = gStadiumViewer;
@@ -1348,7 +1347,7 @@ void cDebugMenuDisplay::HandleButton(int button)
             } else {
                 Show();
                 loop->mPaused = 1;
-                fn_802D7ADC();
+                DisableControllerRumble();
             }
         }
         break;

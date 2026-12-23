@@ -12,6 +12,18 @@ common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E540C	0x805E543C	path strin
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5470	0x805E5480	floats 0, 0, 900, 0, after constraintgroup.cpp's path
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5820	0x805E5830	floats 1e-5, 0, -1e-5, 1, before ClosestPointOnSegment's constant
 common/geomlib/geomlib_all.cpp	.rodata	filler	0x805E5888	0x805E5888	our object pads 4 bytes before RayToObb's double 1e-5; with the leftovers in place it needs none
+common/camera/camera_all.cpp	.rodata	leftover	0x805E2474	0x805E24A4	path string of geomsphere.h, from an inline the cameras never use
+common/camera/camera_all.cpp	.rodata	leftover	0x805E24A4	0x805E24D8	path string of geomspheremesh.h, from an inline the cameras never use
+common/camera/camera_all.cpp	.rodata	leftover	0x805E24D8	0x805E2508	path string of geomskeleton.h, from an inline the cameras never use
+common/camera/camera_all.cpp	.rodata	leftover	0x805E25A8	0x805E25C8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/camera/camera_all.cpp	.rodata	leftover	0x805E25C8	0x805E2648	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+common/camera/camera_all.cpp	.rodata	leftover	0x805E2694	0x805E26D8	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/camera/camera_all.cpp	.rodata	shared	0x805E26D8	0x805E26DC	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
+common/camera/camera_all.cpp	.rodata	leftover	0x805E31F8	0x805E3208	floats 0, 48, 250000, 0 of a function the linker dropped
+common/camera/camera_all.cpp	.rodata	leftover	0x805E3240	0x805E3248	strings %f# and %f of a function the linker dropped
+common/camera/camera_all.cpp	.rodata	leftover	0x805E3D18	0x805E3D30	string %f#%f#%f and floats 0, 57.2958, 0.0174533 of a function the linker dropped
+common/camera/camera_all.cpp	.rodata	leftover	0x805E4004	0x805E4018	string set_force_debug_cam of a function the linker dropped
+common/camera/camera_all.cpp	.rodata	leftover	0x805E4304	0x805E4308	the padding before the int-to-float double at 0x805E4308, which our object needs only once the leftovers are in place
 eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D30	0x80609D3C	floats 1, 0, 1, of functions the linker dropped, between GetStillPose's constant and GetBoneStillPose's
 eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D40	0x80609D50	floats 0, 1, 0, 1, of functions the linker dropped, before the constants of FnPoseBlender::Blend
 eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D58	0x80609D78	four pairs of the floats 0 and 1, of functions the linker dropped, before the constants of FnPoseBlender::EvalSQT
@@ -46,6 +58,15 @@ eagl/viewport.cpp	.rodata	filler	0x8060C8A0	0x8060C8A0	our object pads 4 bytes a
 rcmp/hwvideodisplaylist.cpp	.rodata	leftover	0x80605E60	0x80605E88	the YUV to RGB factors 1.402, -0.344, -0.714 and 1.772, 0, 255 and two integer conversion constants of a function the linker dropped after iDraw
 rcmp/bigswizzler.cpp	.rodata	leftover	0x80605F74	0x80605F88	a zero, an unsigned conversion constant, 1/16 and the padding at the end, of a function the linker dropped after NEW_tBigSwizzlerTexture
 rcmp/avplayer.cpp	.rodata	leftover	0x80605FC8	0x80605FD0	the double 2147483648 a second time, of a function the linker dropped
+common/input/input_all.cpp	.rodata	leftover	0x805E43A4	0x805E43D4	path string of geomsphere.h, from an inline the controllers never use
+common/input/input_all.cpp	.rodata	leftover	0x805E43D4	0x805E4408	path string of geomspheremesh.h, from an inline the controllers never use
+common/input/input_all.cpp	.rodata	leftover	0x805E4408	0x805E4438	path string of geomskeleton.h, from an inline the controllers never use
+common/input/input_all.cpp	.rodata	leftover	0x805E44D8	0x805E44F8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/input/input_all.cpp	.rodata	leftover	0x805E44F8	0x805E4578	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+common/input/input_all.cpp	.rodata	leftover	0x805E45D0	0x805E4614	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/input/input_all.cpp	.rodata	leftover	0x805E4614	0x805E4618	the text 0, the condition of the same assert
+common/input/input_all.cpp	.rodata	leftover	0x805E50DC	0x805E50E0	float 0 of a function the linker dropped
+common/input/input_all.cpp	.rodata	leftover	0x805E510C	0x805E511C	floats 0.159155 (1 / 2pi), 0.5, 2pi and 0.392699 (pi / 8) of a function the linker dropped: IsPadAngleWithinEighthTurn with half its angle
 eagl/dlopen.cpp	.rodata	leftover	0x8060D170	0x8060D190	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in eagl/model.cpp
 eagl/dlopen.cpp	.rodata	leftover	0x8060D69C	0x8060D6A4	string "Model", of a function the linker dropped between Resolve and Initialize
 eagl/dlopen.cpp	.rodata	leftover	0x8060D8F4	0x8060D914	string "DynamicLoader::AddPatchAddress", of a function the linker dropped after dlsym
@@ -58,14 +79,12 @@ gc/discdrive.cpp	.rodata	leftover	0x805A319C	0x805A31D0	path string of geomspher
 gc/discdrive.cpp	.rodata	leftover	0x805A31D0	0x805A3200	path string of geomskeleton.h, from an inline the game never uses
 gc/discdrive.cpp	.rodata	leftover	0x805A32A0	0x805A32C0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 gc/discdrive.cpp	.rodata	leftover	0x805A32C0	0x805A3340	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
-gc/discdrive.cpp	.rodata	leftover	0x805A3340	0x805A3364	path string of tp.h, from an inline the game never uses
 gc/discdrive.cpp	.rodata	leftover	0x805A3398	0x805A33E0	path string of FnPoseBlender.h and "0", the text of its assert, from an inline the game never uses
 gc/cardsession.cpp	.rodata	leftover	0x805A3494	0x805A34C4	path string of geomsphere.h, from an inline the game never uses
 gc/cardsession.cpp	.rodata	leftover	0x805A34C4	0x805A34F8	path string of geomspheremesh.h, from an inline the game never uses
 gc/cardsession.cpp	.rodata	leftover	0x805A34F8	0x805A3528	path string of geomskeleton.h, from an inline the game never uses
 gc/cardsession.cpp	.rodata	leftover	0x805A35C8	0x805A35E8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 gc/cardsession.cpp	.rodata	leftover	0x805A35E8	0x805A3668	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
-gc/cardsession.cpp	.rodata	leftover	0x805A3668	0x805A368C	path string of tp.h, from an inline the game never uses
 gc/cardsession.cpp	.rodata	leftover	0x805A36A4	0x805A36B4	string "fe_movie_off", of a function the linker dropped between MakeFileName and StartGame
 gc/cardsession.cpp	.rodata	leftover	0x805A374C	0x805A3778	string "%s \nThis may take longer than a minute.", of a function the linker dropped between SetNoSpaceMessage and ShowMessage
 gc/cardsession.cpp	.rodata	leftover	0x805A3778	0x805A37A4	string "%s \nThis may take longer than 30 seconds.", of a function the linker dropped between SetNoSpaceMessage and ShowMessage
@@ -74,23 +93,20 @@ gc/nativepad.cpp	.rodata	leftover	0x805A388C	0x805A38C0	path string of geomspher
 gc/nativepad.cpp	.rodata	leftover	0x805A38C0	0x805A38F0	path string of geomskeleton.h, from an inline the game never uses
 gc/nativepad.cpp	.rodata	leftover	0x805A3990	0x805A39B0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 gc/nativepad.cpp	.rodata	leftover	0x805A39B0	0x805A3A30	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
-gc/nativepad.cpp	.rodata	leftover	0x805A3A30	0x805A3A54	path string of tp.h, from an inline the game never uses
+gc/nativepad.cpp	.rodata	filler	0x805A3A70	0x805A3A70	our object pads 4 bytes before the unsigned-to-float double; with the leftovers in place it needs none
 unk/unk_8000C840.cpp	.rodata	leftover	0x805A3B9C	0x805A3BCC	path string of geomsphere.h, from an inline the game never uses
 unk/unk_8000C840.cpp	.rodata	leftover	0x805A3BCC	0x805A3C00	path string of geomspheremesh.h, from an inline the game never uses
 unk/unk_8000C840.cpp	.rodata	leftover	0x805A3C00	0x805A3C30	path string of geomskeleton.h, from an inline the game never uses
 unk/unk_8000C840.cpp	.rodata	leftover	0x805A3CD0	0x805A3CF0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 unk/unk_8000C840.cpp	.rodata	leftover	0x805A3CF0	0x805A3D70	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
-unk/unk_8000C840.cpp	.rodata	leftover	0x805A3D70	0x805A3D94	path string of tp.h, from an inline the game never uses
 gc/platformmemory.cpp	.rodata	leftover	0x805A3E1C	0x805A3E4C	path string of geomsphere.h, from an inline the game never uses
 gc/platformmemory.cpp	.rodata	leftover	0x805A3E4C	0x805A3E80	path string of geomspheremesh.h, from an inline the game never uses
 gc/platformmemory.cpp	.rodata	leftover	0x805A3E80	0x805A3EB0	path string of geomskeleton.h, from an inline the game never uses
 gc/platformmemory.cpp	.rodata	leftover	0x805A3F50	0x805A3F70	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 gc/platformmemory.cpp	.rodata	leftover	0x805A3F70	0x805A3FF0	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
-gc/platformmemory.cpp	.rodata	leftover	0x805A3FF0	0x805A4014	path string of tp.h, from an inline the game never uses
 gc/platformmemory.cpp	.data	leftover	0x806164BC	0x806164C0	a zero word after gProgressiveMode, a variable nothing reads or the padding at the end
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4114	0x805A4144	path string of geomsphere.h, from an inline the game never uses
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4144	0x805A4178	path string of geomspheremesh.h, from an inline the game never uses
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4178	0x805A41A8	path string of geomskeleton.h, from an inline the game never uses
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4248	0x805A4268	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4268	0x805A42E8	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
-gc/virtualmemory.cpp	.rodata	leftover	0x805A42E8	0x805A430C	path string of tp.h, from an inline the game never uses

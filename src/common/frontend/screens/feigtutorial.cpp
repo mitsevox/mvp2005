@@ -56,7 +56,7 @@ void cFEIGTutorial::OnExit() {
 void cFEIGTutorial::Update() {
     if (!gFirstGameLoop->mPaused) {
         gFirstGameLoop->mPaused = true;
-        fn_802D7ADC();
+        DisableControllerRumble();
     }
 }
 

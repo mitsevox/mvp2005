@@ -3,8 +3,7 @@
 
 #include "common/frontend/fehelplayout.h"
 #include "common/frontend/femanager.h"
-
-extern "C" int fn_802D7EE4(int slot);
+#include "common/input/controllers.h"
 
 // The looks are given to the button once they are made.
 cFEButton::cFEButton(const char* name, int depth, bool visible, bool enabled, int x, int y,
@@ -196,8 +195,8 @@ bool cFEButton::CheckPointer(cFEScreen* screen)
             help->SetTextId(mHelpTextId);
     }
     if (mFollowsPointer) {
-        fn_802D7EE4(GetId());
-        fn_802D7EE4(GetId());
+        GetControllerBackendWord(GetId());
+        GetControllerBackendWord(GetId());
         if (IsPointedAt() && !mHighlighted)
             SetHighlighted(true);
         else if (!IsPointedAt() && mHighlighted)

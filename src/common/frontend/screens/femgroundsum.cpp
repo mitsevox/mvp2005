@@ -28,7 +28,7 @@ void cFEMGRoundSum::OnEnter() {
     cFEMenuScreen::OnEnter();
     ReadPadBackendWord();
     gFirstGameLoop->mPaused = true;
-    fn_802D7ADC();
+    DisableControllerRumble();
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
     navBar->Add(0, 6666, 0);

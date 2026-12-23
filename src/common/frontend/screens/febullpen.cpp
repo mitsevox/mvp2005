@@ -130,7 +130,7 @@ void cFEBullpen::OnNavBar(int command, int pad) {
     case 3:
         if (cFESettings::Get()->mData.mController == pad) {
             gFirstGameLoop->mPaused = true;
-            fn_802D7ADC();
+            DisableControllerRumble();
             cFEScreenName name;
             name = "BACK";
             cFEManager::Get()->GoToScreen(name.mText, this);

@@ -52,8 +52,9 @@ class Leftover(unittest.TestCase):
             {1: [(4 * i + 2, 4, 1, addend) for i, addend in enumerate(addends)]})
         return Elf(path.read_bytes())
 
-    def fill(self, obj, rows=ROWS, extent=EXTENT):
-        leftover_data.fill(obj, ".rodata", rows, extent, dol(self.dir / "main.dol", code(BLR), ORIGINAL))
+    def fill(self, obj, rows=ROWS, extent=EXTENT, text=(BLR,), original=ORIGINAL):
+        ranges = {".text": [(0x80010000, 0x80010000 + 4 * len(text))], ".rodata": [extent]}
+        leftover_data.fill(obj, ".rodata", rows, ranges, dol(self.dir / "main.dol", code(*text), original))
 
     def fails(self, call, *args, **kwargs):
         with self.assertRaises(SystemExit) as raised:
@@ -101,6 +102,41 @@ class Leftover(unittest.TestCase):
     def test_a_reference_to_the_filler_fails(self):
         self.assertIn("points at the filler", self.fails(self.fill, self.object(addends=(4,))))
 
+    # A shared text: the original has "0" first, ours has it behind the float, where our code first uses it.
+    SHARED = [("shared", BASE, BASE + 4)]
+    TEXT_FIRST = b"0\0\0\0" + b"\x3f\x80\0\0" + b"end\0"
+    TEXT_LATER = b"\x3f\x80\0\0" + b"0\0\0\0" + b"end\0"
+    READS_BOTH = (LIS_R9, ADDI_R4 | 4, ADDI_R4, ADDI_R4 | 8)  # the float, "0" and "end"
+
+    def fill_shared(self, rodata=TEXT_LATER, addends=(0, 0, 4, 8), text=READS_BOTH, original=TEXT_FIRST):
+        obj = self.object(rodata=rodata, addends=addends)
+        self.fill(obj, rows=self.SHARED, extent=(BASE, BASE + 12), text=text, original=original)
+        relocations = obj.contents[obj.index(".rela.text")]
+        return bytes(obj.contents[obj.index(".rodata")]), [
+            struct.unpack_from(">i", relocations, 12 * i + 8)[0] for i in range(len(addends))]
+
+    def test_a_shared_text_moves_to_the_first_place(self):
+        self.assertEqual(self.fill_shared(), (self.TEXT_FIRST, [4, 4, 0, 8]))
+
+    def test_a_shared_text_must_be_ours(self):
+        self.assertIn("another text", self.fails(self.fill_shared, rodata=self.TEXT_LATER.replace(b"0", b"1")))
+
+    def test_a_shared_text_must_be_read_by_the_same_code(self):
+        # the original reads it at one more place, or our object does, or nothing of ours does
+        self.assertIn("where main.dol does", self.fails(self.fill_shared, addends=(0, 0, 4, 0), text=(
+            LIS_R9, ADDI_R4 | 4, ADDI_R4, ADDI_R4)))
+        self.assertIn("where main.dol does", self.fails(self.fill_shared, addends=(0, 0, 4, 4)))
+        self.assertIn("where main.dol does", self.fails(self.fill_shared, text=(BLR,) * 4))
+
+    def test_only_a_text_can_be_shared(self):
+        self.assertIn("not one text", self.fails(self.fill_shared, original=b"\x3f\x80\0\0" + self.TEXT_FIRST[4:]))
+        self.assertTrue(leftover_data.is_text(b"\0\0\0\0"))  # the empty text
+        self.assertFalse(leftover_data.is_text(b"a\0b\0"))
+
+    def test_a_shared_text_may_be_read(self):
+        read = dol(self.dir / "main.dol", code(LIS_R9, LWZ_R4), self.TEXT_FIRST)
+        self.assertEqual(leftover_data.check_unread(read, {".rodata": self.SHARED}), (0, 0))
+
     def test_reads_are_found(self):
         self.assertEqual(self.reads(LIS_R9, ADDI_R4 | 4), [(0x80010004, BASE + 4)])
         self.assertEqual(self.reads(LIS_R9, LWZ_R4 | 4), [(0x80010004, BASE + 4)])
@@ -124,6 +160,7 @@ class Leftover(unittest.TestCase):
         for bad, message in [
             (["a.cpp", ".rodata", "leftover", "0x80300004", "0x80300004", "why"], "start < end"),
             (["a.cpp", ".rodata", "filler", "0x80300004", "0x80300008", "why"], "start < end"),
+            (["a.cpp", ".rodata", "shared", "0x80300004", "0x80300004", "why"], "start < end"),
             (["a.cpp", ".rodata", "leftover", "0x80300004", "0x80300014", "why"], "splits.txt"),
             (["b.cpp", ".rodata", "leftover", "0x80300004", "0x80300008", "why"], "splits.txt"),
             (["a.cpp", ".rodata", "leftover", "0x80300004", "0x80300008", ""], "six filled columns"),

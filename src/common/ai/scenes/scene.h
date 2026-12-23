@@ -16,6 +16,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/stateregistry.h"
+#include "common/input/controllers.h"
 
 class cBackend;
 class cRandomGenerator;
@@ -121,11 +122,6 @@ class cSceneEventNode : public cLibNodeUser {
 public:
     virtual void OnEvent(int event, cGameEvent* payload, int value);
 };
-
-// Whether the assigned controller's enabled control is nonzero.
-int IsControllerControlActive(int slot, int control);
-float ReadControllerAngle(int controller, int control);
-extern "C" float ReadControllerValue(int controller, int control);
 
 // The sizes of a scene's recording for replays: the long one, and the short one of the modes that
 // show none.
