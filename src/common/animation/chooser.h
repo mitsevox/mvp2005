@@ -270,6 +270,20 @@ static inline float AngleBetween(float a, float b) {
     return d;
 }
 
+// The turn from one heading to another, in radians, from -pi to pi.
+static inline float GetTurnBetween(float from, float to)
+{
+    float turn = AngleBetween(to, from);
+    turn = turn > 3.1415927f ? 3.1415927f : turn < -3.1415927f ? -3.1415927f : turn;
+    return turn;
+}
+
+// How far apart two headings are, in radians.
+static inline float GetAngleApart(float from, float to)
+{
+    return Abs(GetTurnBetween(from, to));
+}
+
 // Animations listed by key (an event id, the hash of a hand's name), read from text. Library
 // code in the animlib split (0x80384F28..0x803853F8). The tokenizer and cleanup remain in the
 // original object.
