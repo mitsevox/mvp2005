@@ -2200,7 +2200,7 @@ cPlayerAction* PickUpBallAction42(cTPScene* scene, cPlayer* fielder, cFielderCom
     pickup->SetHeading(Subtract(command->GetDestination(), position));
     pickup->SetRunSpeedScale(command->mRunSpeed);
     if (!ball->mAttachedPlayer)
-        pickup->SetFlag23(command->mUnk84);
+        pickup->SetStickPickup(command->mStickPickup);
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -2271,7 +2271,7 @@ cPlayerAction* PickUpBallAction45(cTPScene*, cPlayer* fielder, cFielderCommand* 
     first->StartPickup()
         ->SetHeading(direction)
         ->SetRunSpeedScale(runSpeed)
-        ->SetUnk60(command->mPickupMode);
+        ->SetRunner(command->mTargetPlayer);
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);

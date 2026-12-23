@@ -200,8 +200,6 @@ declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
 declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
 declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h
-declared	cUserPickupBallGoal::GetUnk48	src/common/animation/userpickupballgoal.h
-declared	cUserPickupBallGoal::GetUnk60	src/common/animation/userpickupballgoal.h
 symbol	Slot11__11cSampledPad	0x8000C214
 symbol	Speech_UnkC000__Fii	0x8001AA24
 symbol	Speech_Unk6075__Fii	0x8001AA84
@@ -672,8 +670,6 @@ symbol	SetUnk74__13cGoalMovementf	0x8028F588
 symbol	SetUnk80__13cGoalMovementf	0x8028F5CC
 symbol	SetUnk84__13cGoalMovementf	0x8028F5F4
 symbol	HasUnkNodeKind__13cGoalMovement	0x8028F848
-symbol	SetUnk60__19cUserPickupBallGoali	0x8029B6F0
-symbol	IsUnkCCZero__19cUserPickupBallGoal	0x8029D7C4
 symbol	Slot8__9cHandAnim	0x802A8D24
 symbol	SceneSlot4__10cAnimActor	0x802AB810
 symbol	SceneSlot5__10cAnimActori	0x802AB818
