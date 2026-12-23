@@ -465,18 +465,18 @@ public:
     int mBase; // 0x8 the base being stolen
 };
 
-// The defense has a chance to put two runners out. In progress: the use of the last member is not
-// known.
+// The defense has a chance to put two runners out.
 class cDoublePlayPossibleEvent : public cGameEvent {
 public:
     cDoublePlayPossibleEvent() : cGameEvent(PLAYEREVENT_DOUBLE_PLAY_POSSIBLE) {}
+    virtual ~cDoublePlayPossibleEvent() {}
 
-    void SetRunners(cPlayer* first, cPlayer* second);
-    void SetUnk10(float value);
+    void SetBases(int first, int second);
+    void SetMargin(float margin);
 
-    cPlayer* mFirstRunner;  // 0x08
-    cPlayer* mSecondRunner; // 0x0C
-    float mUnk10;           // 0x10 a number kept with the pair of runners
+    int mFirstBase;         // 0x08 where the first runner is put out
+    int mSecondBase;        // 0x0C
+    float mMargin;          // 0x10 seconds the ball is there before the second runner
 };
 
 // A fielder has begun to chase a runner.

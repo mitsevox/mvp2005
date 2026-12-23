@@ -457,12 +457,12 @@ public:
     int mSlot;              // 0x458 the player's slot (9 to 12 are the batter-runner and the
                             //       runners, per the runner code), -1 for none
     int mShownSlot;         // 0x45C the field slot of the pose shown last, -1 before the first
-    int mInt460;            // 0x460 unknown use: Init sets -1
+    int mInt460;            // 0x460 the position they play in the field, -1 for none
 };
 
 class cPlayer;
 
-// The settings for how the fielders play the ball, all shared. In progress: only four of its values
+// The settings for how the fielders play the ball, all shared. In progress: only six of its values
 // have a known use; the others are named by address.
 class cPlayerFieldingTuning {
 public:
@@ -473,9 +473,12 @@ public:
     float GetStickAimCosine() { return sStickAimCosine; }
     float GetPlayTimeLimit() { return sPlayTimeLimit; }
     float GetRelayFeet() { return sRelayFeet; }
+    // These two are in inches, as positions are.
+    float GetThrowTargetHeight() { return sThrowTargetFeet * 12.0f; }
+    float GetRelayMinimumDistance() { return sRelayMinimumFeet * 12.0f; }
 
     static float sUnkD55C;
-    static float sUnkD560;
+    static float sThrowTargetFeet;
     static float sUnkD564;
     static float sUnkD568;
     static float sUnkD56C;
@@ -510,7 +513,7 @@ public:
     static float sUnkD5E0;
     static float sUnkD5E4;
     static float sUnkD5E8;
-    static float sUnkD5EC;
+    static float sRelayMinimumFeet;
     static float sUnkD5F0;
     static float sRelayFeet;
 };
@@ -1003,7 +1006,7 @@ public:
     unsigned int mFlag04_0 : 1;     // 0x04 unknown use: 0 after Reset
     unsigned int mFlag04_1 : 1;     //      unknown use: 0 after Reset
     unsigned int mFlag04_2 : 1;     //      unknown use: 0 after Reset
-    unsigned int mFlag04_3 : 1;     //      unknown use: 0 after Reset
+    unsigned int mFlag04_3 : 1;     //      set on a runner caught in a rundown; other uses unknown
     unsigned int mBits04_4 : 28;    //      unknown: not read by matched code
     float mSafeTime;        // 0x08 when the runner became safe on a base, 0 while they are not
     float mLateSafeTime;    // 0x0C when a late safe call is due, 0 for none

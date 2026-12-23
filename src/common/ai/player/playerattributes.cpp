@@ -23,20 +23,6 @@ extern float gOverriddenPower;
 extern float gOverriddenContact;
 extern float gOverriddenBuntingAbility;
 
-// The turn from one heading to another, in radians, from -pi to pi.
-static inline float GetTurnBetween(float from, float to)
-{
-    float turn = AngleBetween(to, from);
-    turn = turn > 3.1415927f ? 3.1415927f : turn < -3.1415927f ? -3.1415927f : turn;
-    return turn;
-}
-
-// How far apart two headings are, in radians.
-static inline float GetAngleApart(float from, float to)
-{
-    return Abs(GetTurnBetween(from, to));
-}
-
 // Rolls the band a fielder of a rating band reacts like this time.
 int cPlayer::RollReactionBand(int band)
 {
@@ -432,7 +418,7 @@ int Unk8024F5CC(int rating)
 
 // The settings of the classes in player.h, in the order of the records player.cpp makes of them.
 float cPlayerFieldingTuning::sUnkD55C = 1.0f;
-float cPlayerFieldingTuning::sUnkD560 = 5.0f;
+float cPlayerFieldingTuning::sThrowTargetFeet = 5.0f;
 float cPlayerFieldingTuning::sUnkD564 = 6.0f;
 float cPlayerFieldingTuning::sUnkD568 = 10.0f;
 float cPlayerFieldingTuning::sUnkD56C = 12.0f;
@@ -467,7 +453,7 @@ float cPlayerFieldingTuning::sUnkD5DC = 90.0f;
 float cPlayerFieldingTuning::sUnkD5E0 = 230.0f;
 float cPlayerFieldingTuning::sUnkD5E4 = 4.3f;
 float cPlayerFieldingTuning::sUnkD5E8 = 30.0f;
-float cPlayerFieldingTuning::sUnkD5EC = 150.0f;
+float cPlayerFieldingTuning::sRelayMinimumFeet = 150.0f;
 float cPlayerFieldingTuning::sUnkD5F0 = 100.0f;
 float cPlayerFieldingTuning::sRelayFeet = 130.0f;
 
