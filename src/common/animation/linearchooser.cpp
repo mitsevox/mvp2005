@@ -225,11 +225,6 @@ static inline float HeadingTo(const COORD3& from, const COORD3& to) {
     return atan2f(to.x - from.x, to.z - from.z);
 }
 
-// True when two points differ in any coordinate.
-static inline bool Differs(const COORD3& a, const COORD3& b) {
-    return a.x != b.x || a.y != b.y || a.z != b.z;
-}
-
 // Works out the number mType names for the context's player (a turn, a throw's angle or
 // distance, a speed, a style from the player's record, the stick, where the ball is), held to
 // 0..1, and has the list pick or blend the animation for it. A type with no number of its own
@@ -549,17 +544,27 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         FielderSlotRules rules;
         COORD3 from = spot;
         COORD3 land = ball->GetPositionAfter(ball->GetRemainingTime());
-        if (Differs(from, land)) {
+        if (from != land) {
             COORD3 closest = rules.Unk8020D028(player, from, land);
             const float range = 1296.0f;
             if (FlatLengthSquared(Subtract(position, closest)) < range)
                 side = 2;
         }
         value = 0.5f;
-        if (side == 0)
-            value = player->SceneSlot4() ? 0.901f : 0.102f;
-        else if (side == 1)
-            value = player->SceneSlot4() ? 0.102f : 0.901f;
+        if (side == 0) {
+            if (player->SceneSlot4())
+                value = 0.901f;
+            else
+                value = 0.102f;
+        } else if (side == 1) {
+            if (player->SceneSlot4())
+                value = 0.102f;
+            else
+                value = 0.901f;
+        } else {
+            // It is this already.
+            value = 0.5f;
+        }
         mState = 1;
         noBlend = 1;
         break;
@@ -921,7 +926,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kBattedBallSpeed: {
         value = 0.0f;
         cBallActor* ball = player->mScene->mBall;
-        if (ball && ball->mAction == 1) {
+        if (ball && ball->mAction == BALL_HIT) {
             float speed = Length(ball->GetVelocityAfter(0.0f));
             float fraction = Fraction(0.0f, speed, 2640.0f);
             value = fraction;

@@ -68,7 +68,6 @@ declared	cActionGoal17::GetUnk4C	src/common/animation/movementgoal.h
 declared	cActionGoal17::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal1::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
-declared	cActionGoalUnk2::IsUnk4CSet	src/common/animation/actiongoal2.h
 declared	cActionGoalUnk5::GetUnk54	src/common/animation/actiongoal5.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
 declared	cActorModelPart::Slot3	src/common/animation/animactor.h
@@ -77,7 +76,6 @@ declared	cAnimationProvider::Unk802CB768	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB778	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB790	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB7A8	src/gamelib/animlib/animationprovider.h
-declared	cCatchGoal::GetUnk7C	src/common/animation/catchgoal.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256B90	src/common/ai/player/player.h
@@ -126,6 +124,7 @@ declared	cFlagRender::ClientSlot5	src/common/render/scenerender.h
 declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
 declared	cGoalMovement::GetUnk80	src/common/animation/movementgoal.h
 declared	cGoalMovement::SetUnk78	src/common/animation/movementgoal.h
+declared	cGoalMovement::SetUnk8C	src/common/animation/movementgoal.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cHotColdZones::SetUnk24	src/common/ai/batter/batterai.h
 declared	cMoveGoal::GetUnk78	src/common/animation/movegoal.h
@@ -608,18 +607,13 @@ symbol	ChooserSlot13__14cLinearChooserP7cChoiceP14cChooseContext	0x80273330
 symbol	ChooserSlot14__14cLinearChooserP7cChoiceP14cChooseContext	0x8027338C
 symbol	Unk802771A0__Fi	0x802771A0
 symbol	GetUnk38Fraction__16cMovementRequest	0x8027A928
-symbol	Unk8027DE3C__10cCatchGoalRC6COORD3T1	0x8027DE3C
-symbol	Unk8027DE88__10cCatchGoalRC6COORD3T1	0x8027DE88
 symbol	Unk8027DF1C__10cCatchGoali	0x8027DF1C
-symbol	SetUnk7CTo2__10cCatchGoal	0x8027DF7C
 symbol	Unk8027DF88__10cCatchGoali	0x8027DF88
 symbol	Unk8027DFA8__10cCatchGoali	0x8027DFA8
 symbol	Unk8027DFBC__10cCatchGoaliRC6COORD3	0x8027DFBC
 symbol	Unk8027E008__10cCatchGoali	0x8027E008
 symbol	Unk8027E01C__10cCatchGoaliRC6COORD3	0x8027E01C
 symbol	SetUnkA0__10cCatchGoali	0x8027E068
-symbol	SetUnk50__15cActionGoalUnk2i	0x80287E04
-symbol	Unk80287E0C__15cActionGoalUnk2iRC6COORD3	0x80287E0C
 symbol	SetUnk70__9cMoveGoalf	0x8028B48C
 symbol	SetUnk70WithFlag19__9cMoveGoalf	0x8028B4D0
 symbol	SetUnk78__9cMoveGoalP7cPlayer	0x8028B514

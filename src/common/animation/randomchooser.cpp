@@ -131,8 +131,7 @@ cTunables* cRandom::Create() {
 // equally likely, else the pick is by weight.
 int cRandom::Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) {
     cPlayer* player = context->GetPlayer();
-    cAssetWeightList* weights = &mWeights;
-    int count = weights->mNumAssets;
+    int count = mWeights.GetCount();
     cAnimAsset* asset;
     float weight;
     choice->mAssetCount = 1;
@@ -141,7 +140,7 @@ int cRandom::Choose(cChoice* choice, cChooseContext* context, int a, int b, int 
         bool same = true;
         weight = 0.0f;
         for (int i = 0; i < count; i++) {
-            weights->Get(player, i, &asset, &weight);
+            mWeights.Get(player, i, &asset, &weight);
             mTotalWeight += weight;
             if (i) {
                 if (first != weight)
@@ -154,16 +153,16 @@ int cRandom::Choose(cChoice* choice, cChooseContext* context, int a, int b, int 
     }
     if (count) {
         if (count == 1) {
-            weights->Get(player, 0, &asset, &weight);
+            mWeights.Get(player, 0, &asset, &weight);
         } else if (mTotalWeight < 0.0f) {
 #line 283
-            weights->Get(player, player->mScene->mRandom->Random(count, __FILE__, __LINE__),
-                         &asset, &weight);
+            int index = player->mScene->mRandom->Random(count, __FILE__, __LINE__);
+            mWeights.Get(player, index, &asset, &weight);
         } else {
             float value =
 #line 288
                 player->mScene->mRandom->Random(10000, __FILE__, __LINE__) * mTotalWeight * 0.0001f;
-            weights->Find(player, &asset, &weight, value);
+            mWeights.Find(player, &asset, &weight, value);
         }
     } else {
         choice->mAssetCount = 0;
