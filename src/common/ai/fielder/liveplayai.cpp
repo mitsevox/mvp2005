@@ -897,11 +897,12 @@ int cLivePlayAI::ChaseLooseBall(int slot)
     return next;
 }
 
-// With no holder, a ball in state 3 can use the pending throw target.
-cPlayer* cLivePlayAI::GetBallHolderOrThrowTarget(cBallActor* ball)
+// The player who holds the ball. With no holder it is the thrower of a thrown ball, until the time
+// of the throw is known, or else 0.
+cPlayer* cLivePlayAI::GetBallHolderOrThrower(cBallActor* ball)
 {
     cPlayer* player = ball->mAttachedPlayer;
-    if (player == 0 && ball->mAction == 3 && ball->mThrowTimeKnown == 0)
+    if (player == 0 && ball->mAction == BALL_THROWN && ball->mThrowTimeKnown == 0)
         player = ball->mThrower;
     return player;
 }
@@ -1413,15 +1414,15 @@ float cLivePlayAI::EstimateBallControlTime(COORD3* position)
 }
 
 // Finds who has the ball or will have it first, where that is, and how many seconds away it is.
-// Somebody who holds the ball or is about to be thrown it has it now. Else it is the fielder chosen
-// to catch it, or the one in slot when that is not -1. A thrown ball goes to its receiver, and a
-// loose one to the user's fielder, or to the fielder nearest to it, in about a second. position may
-// be 0.
+// Somebody who holds the ball has it now, and so does its thrower until the time of the throw is
+// known. Else it is the fielder chosen to catch it, or the one in slot when that is not -1. A thrown
+// ball goes to its receiver. A loose one goes to the first of the primary fielders, else of the
+// secondary ones, else to the fielder nearest to it, in about a second. position may be 0.
 float cLivePlayAI::FindBallHolder(cPlayer** holder, COORD3* position, int slot)
 {
     float time = 0.0f;
     cBallActor* ball = mBall;
-    cPlayer* player = GetBallHolderOrThrowTarget(ball);
+    cPlayer* player = GetBallHolderOrThrower(ball);
     if (player) {
         *holder = player;
         if (position)
@@ -1430,7 +1431,7 @@ float cLivePlayAI::FindBallHolder(cPlayer** holder, COORD3* position, int slot)
         int fielder = mSituation.mSelectedFielderSlot;
         COORD3 point = mSituation.mUnk7C;
         float catchTime = mSituation.mUnk78;
-        float wait = catchTime - mScene->mFrameCount * (1.0f / 60.0f);
+        float wait = catchTime - mScene->GetFrameTime();
         if (slot != -1) {
             fielder = slot;
             GetFielderPrediction(fielder, &point, &catchTime);
@@ -1472,7 +1473,7 @@ float cLivePlayAI::FindBallHolder(cPlayer** holder, COORD3* position, int slot)
 // the thrower instead. A loose ball belongs to the fielder on it.
 cPlayer* cLivePlayAI::GetBallPlayerFor(cBallActor* ball, cPlayer* player)
 {
-    cPlayer* target = GetBallHolderOrThrowTarget(ball);
+    cPlayer* target = GetBallHolderOrThrower(ball);
     if (target) {
         if (target == player)
             target = GetDefender(INFIELD_PITCHER);

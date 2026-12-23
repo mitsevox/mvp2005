@@ -343,9 +343,8 @@ void cLivePlayData::Unk80205684()
 {
 }
 
-// What matters most to the club in the field. From the last scheduled inning on it is the next run
-// when they are level or one ahead. From the inning before that it is the outs when they are three
-// or more ahead.
+// What matters most to the club in the field, from the inning before the last scheduled one on. It
+// is the next run when they are level or one ahead, and the outs when they are three or more ahead.
 int FieldingPredictor::GetPlayPriority()
 {
     cBackend* backend = mScene->mBackend;

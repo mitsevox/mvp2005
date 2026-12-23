@@ -242,7 +242,7 @@ public:
     bool ClearBothBaseAssignments(int slot);
     void GetFielderPrediction(int slot, COORD3* position, float* time);
     bool FirstTaskUsesSelectedCatchPoint(int slot);
-    cPlayer* GetBallHolderOrThrowTarget(cBallActor* ball);
+    cPlayer* GetBallHolderOrThrower(cBallActor* ball);
     float FindBallHolder(cPlayer** holder, COORD3* position, int slot);
     bool StartRundown(cPlayer** runner);
     bool ShouldChaseRunner(cPlayer* holder, cPlayer* runner, int base);

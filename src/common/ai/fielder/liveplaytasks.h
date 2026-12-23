@@ -100,7 +100,7 @@ private:
     Candidate mEntries[3];       // 0x0C
     int mNoOut;                  // 0xB4 1 when there is no runner left to put out
     int mNotClose;               // 0xB8 1 when the out is not close, or there is none
-    int mUnkBC;                  // 0xBC 1 for a forced out in time with one runner left
+    int mUnkBC;                  // 0xBC 1 for an out in time, not a force, with one runner left
     int mUnkC0;                  // 0xC0 cleared on full reset
     LivePlayUpdateMark mUnkC4;    // 0xC4 cleared with the selection
 };
@@ -147,7 +147,7 @@ struct BaseThrowTimes {
     int mDirect;                 // 0x08 1 if the straight throw is as soon
     float mTime;                 // 0x0C the sooner of the next two
     float mDirectTime;           // 0x10
-    float mRelayTime;            // 0x14 99 when nobody is placed for a relay
+    float mRelayTime;            // 0x14 99 when FindRelayMan finds no relay man
     float mFirstRelease;         // 0x18 until the ball leaves the hand, for the relay man
     float mFirstFlight;          // 0x1C until it reaches the relay man
     float mSecondRelease;        // 0x20 until the relay man lets it go

@@ -212,8 +212,10 @@ void FieldingPredictor::ChooseLastOut(int priority)
 }
 
 // Chooses an out when there is no force to make. The leading runner the ball beats in a close play
-// goes first, unless a runner ahead of them would get home free on it. Else it is the runner the
-// ball beats by the most, or comes nearest to beating.
+// goes first. That out is passed over when a runner ahead of them would beat the next throw to
+// their own base, or be less than 0.2 seconds behind it. Else it looks at the runners from the
+// leading one on and keeps the one with the largest margin. It stops at one it keeps when the margin
+// is over 0.1 seconds or the out is by a run.
 void FieldingPredictor::ChooseLikeliestOut()
 {
     LivePlayEstimates* estimates = &mSituation.mEstimates;
@@ -737,7 +739,7 @@ void FieldingPredictor::EstimateOutChances(int)
             int ignore = IsOutfieldSlot(holderSlot) && runner->mForceBase == BASE_FIRST &&
                          runner->mBase == BASE_FIRST && !returning;
             const float lateLimit = 0.3f;
-            float margin = 0.3f;
+            float margin = lateLimit;
             const float returnMargin = -0.2f;
             if (returning == 1 && mSituation.mEstimates.mRunnerCount > 1)
                 margin = returnMargin;
