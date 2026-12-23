@@ -280,15 +280,15 @@ public:
                             const COORD3& velocity, const COORD3& spin, int action);
     // Event lookups use the current prediction's state.
     const cBallFlightEntry* FindNextEvent(float time) { return mCurrent.FindNextEvent(time); }
-    float FindNextEventTime(float time, int kind) { return mCurrent.FindNextEventTime(kind, time); }
+    float FindNextEventTime(int kind, float time) { return mCurrent.FindNextEventTime(kind, time); }
     const cBallFlightEntry* FindPreviousEvent(float time)
     {
         return mCurrent.FindPreviousEvent(time);
     }
-    float FindPreviousEventTime(float time, int kind) {
+    float FindPreviousEventTime(int kind, float time) {
         return mCurrent.FindPreviousEventTime(kind, time);
     }
-    int HasEvent(int kind) { return FindNextEventTime(0.0f, kind) >= 0.0f; }
+    int HasEvent(int kind) { return FindNextEventTime(kind, 0.0f) >= 0.0f; }
     // Where the ball is taken to end up.
     COORD3 GetPredictedPosition() const { return mPrediction.mPosition; }
     void SetHeightOverWall(float height) { mHeightOverWall = height; }

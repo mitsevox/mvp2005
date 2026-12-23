@@ -22,6 +22,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/presentationcamera.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fescreen.h"
 #include "common/frontend/fesettings.h"
@@ -2729,7 +2730,7 @@ void cSceneReplay::UpdateManualCameraPosition(int controller)
         if (!mHighlightActor) {
             position.y = 0.0f;
             for (int side = 0; side < 2; ++side) {
-                for (int i = 0; i < 25; ++i) {
+                for (int i = 0; i < MAX_ROSTER_PLAYERS; ++i) {
                     cPlayer* player = mScene->GetRosterPlayer(side, i);
                     if (player && !player->mNoPose) {
                         COORD3 place = player->GetPose()->GetPosition();

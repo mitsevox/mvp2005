@@ -1416,8 +1416,8 @@ void cBallActor::BendToCatch(const COORD3& point, int movesTrail, float start, f
             mPathOffset = Subtract(target, position);
             mPathOffsetUntil = mScene->GetLiveTime() + ahead;
         }
-        float endTime = mFlight->FindNextEventTime(mFlightTime, FLIGHT_GROUND);
-        float wallTime = mFlight->FindNextEventTime(mFlightTime, FLIGHT_BALLPARK);
+        float endTime = mFlight->FindNextEventTime(FLIGHT_GROUND, mFlightTime);
+        float wallTime = mFlight->FindNextEventTime(FLIGHT_BALLPARK, mFlightTime);
         if (endTime < 0.0f || (wallTime < endTime && wallTime >= 0.0f))
             endTime = wallTime;
         if (endTime > mFlight->mEndTime)
@@ -1457,31 +1457,31 @@ void cBallActor::GetLaunchParameters(float& azimuth, float& elevation, float& sp
 // When the ball goes over a wall, along its path. -1 when it does not, as for the next three.
 float cBallActor::GetOverWallTime()
 {
-    return mFlight->FindNextEventTime(0.0f, FLIGHT_OVER_WALL);
+    return mFlight->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
 }
 
 // When it first comes down past ten feet.
 float cBallActor::GetFallBelowTenFeetTime()
 {
-    return mFlight->FindNextEventTime(0.0f, FLIGHT_BELOW_TEN_FEET);
+    return mFlight->FindNextEventTime(FLIGHT_BELOW_TEN_FEET, 0.0f);
 }
 
 // When it first hits the ground.
 float cBallActor::GetFirstGroundTime()
 {
-    return mFlight->FindNextEventTime(0.0f, FLIGHT_GROUND);
+    return mFlight->FindNextEventTime(FLIGHT_GROUND, 0.0f);
 }
 
 // When it first hits something in the ballpark other than the ground.
 float cBallActor::GetFirstWallTime()
 {
-    return mFlight->FindNextEventTime(0.0f, FLIGHT_BALLPARK);
+    return mFlight->FindNextEventTime(FLIGHT_BALLPARK, 0.0f);
 }
 
 // The same time as GetOverWallTime gives.
 float cBallActor::GetWallClearedTime()
 {
-    return mFlight->FindNextEventTime(0.0f, FLIGHT_OVER_WALL);
+    return mFlight->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
 }
 
 // How high a hit goes.
@@ -1493,7 +1493,7 @@ float cBallActor::GetPeakHeight()
 // How long until the ball comes down past ten feet, or not above 0 when that is over.
 float cBallActor::GetTimeUntilBelowTenFeet()
 {
-    float eventTime = mFlight->FindNextEventTime(0.0f, FLIGHT_BELOW_TEN_FEET);
+    float eventTime = mFlight->FindNextEventTime(FLIGHT_BELOW_TEN_FEET, 0.0f);
     if (eventTime > 0.0f)
         eventTime -= mFlightTime;
     return eventTime;
@@ -1502,7 +1502,7 @@ float cBallActor::GetTimeUntilBelowTenFeet()
 // The same for six feet, before the ball is over a wall.
 float cBallActor::GetTimeUntilBelowSixFeet()
 {
-    float eventTime = mFlight->FindNextEventTime(0.0f, FLIGHT_FIRST_BELOW_SIX_FEET);
+    float eventTime = mFlight->FindNextEventTime(FLIGHT_FIRST_BELOW_SIX_FEET, 0.0f);
     if (eventTime > 0.0f)
         eventTime -= mFlightTime;
     return eventTime;
@@ -1511,7 +1511,7 @@ float cBallActor::GetTimeUntilBelowSixFeet()
 // The same for ten feet, whether or not the ball is over a wall.
 float cBallActor::GetTimeUntilBelowTenFeetAgain()
 {
-    float eventTime = mFlight->FindNextEventTime(0.0f, FLIGHT_BELOW_TEN_FEET_AGAIN);
+    float eventTime = mFlight->FindNextEventTime(FLIGHT_BELOW_TEN_FEET_AGAIN, 0.0f);
     if (eventTime > 0.0f)
         eventTime -= mFlightTime;
     return eventTime;
@@ -1520,7 +1520,7 @@ float cBallActor::GetTimeUntilBelowTenFeetAgain()
 // The same for five feet, whether or not the ball is over a wall.
 float cBallActor::GetTimeUntilBelowFiveFeet()
 {
-    float eventTime = mFlight->FindNextEventTime(0.0f, FLIGHT_BELOW_FIVE_FEET);
+    float eventTime = mFlight->FindNextEventTime(FLIGHT_BELOW_FIVE_FEET, 0.0f);
     if (eventTime > 0.0f)
         eventTime -= mFlightTime;
     return eventTime;
@@ -1535,7 +1535,7 @@ const cBallFlightEntry* cBallActor::FindNextEvent(float time)
 // When the ball next has an event of this kind on its path.
 float cBallActor::FindNextEventTime(int kind, float time)
 {
-    return mFlight->FindNextEventTime(time, kind);
+    return mFlight->FindNextEventTime(kind, time);
 }
 
 // Finds the last event before a time on the predicted path.
@@ -1644,7 +1644,7 @@ void cBallActor::RaiseCollisionEvents()
 {
     if (mScene->mMode == 7) {
         for (int kind = FLIGHT_BALLPARK; kind <= FLIGHT_TRAMPOLINE; kind++) {
-            float time = mFlight->FindNextEventTime(mFlightTime, kind);
+            float time = mFlight->FindNextEventTime(kind, mFlightTime);
             if (time > -1.0f) {
                 float ahead = time - mFlightTime;
                 if (ahead > 0.0f && ahead <= 1.0f / 60.0f) {
@@ -1703,7 +1703,7 @@ void cBallActor::RaiseCollisionEvents()
                     }
                     bool isNew = true;
                     if (kind >= FLIGHT_TARGET_50 && kind <= FLIGHT_TARGET_400) {
-                        float last = mFlight->FindPreviousEventTime(time, kind);
+                        float last = mFlight->FindPreviousEventTime(kind, time);
                         if (last > 0.0f)
                             isNew = time - last >= 0.5f;
                     }
@@ -1713,7 +1713,7 @@ void cBallActor::RaiseCollisionEvents()
             }
         }
     } else {
-        float time = mFlight->FindNextEventTime(mFlightTime, FLIGHT_FOUL_POLE);
+        float time = mFlight->FindNextEventTime(FLIGHT_FOUL_POLE, mFlightTime);
         if (time > -1.0f) {
             float ahead = time - mFlightTime;
             if (ahead > 0.0f && ahead <= 1.0f / 60.0f) {

@@ -235,7 +235,7 @@ float cThrowSolver::GetThrowTime(cBallActor* ball, cPlayer* player, const COORD3
         int fast = slow - 1;
         fast = CLAMP(fast, 0, kSpeeds - 1);
         slow = CLAMP(slow, 0, kSpeeds - 1);
-        if ((unsigned int)slow > kSpeeds && (unsigned int)fast > kSpeeds) {
+        if ((slow < 0 || slow > kSpeeds) && (fast < 0 || fast > kSpeeds)) {
             slow = 1;
             fast = 0;
         }

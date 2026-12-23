@@ -268,7 +268,7 @@ int cDefSubstitutionMgr::WarmUpForMatchup(cPlayer* pitcher, int reason, cPlayer*
 int cDefSubstitutionMgr::WarmUpReliever(cPlayer* pitcher, int reason) {
     cAIManager* manager = mScene->mUnk700;
     int started = 0;
-    int visitsMound = 0;
+    bool visitsMound = false;
     cPlayer* first;
     cPlayer* second;
     mManager->GetBullpenPitchers(pitcher->mInt708, &first, &second);
