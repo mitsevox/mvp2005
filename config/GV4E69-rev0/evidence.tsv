@@ -49317,7 +49317,6 @@ external	0x80309A74	-	fn_80309A74(cFlagRender*, RenderModelBinding*)	inferred	-	
 external	0x80308FF4	-	fn_80308FF4(cFlagRender*, float)	inferred	-	-	T3 (E6). CreateStadium passes the FlagRender and the wind's number in f1 (0x802B4F5C).
 external	0x80314B8C	-	fn_80314B8C(cRenderManager*, EAGL::Model*, cStadiumScoreboard*, cTPScene*)	inferred	-	-	T3 (E6). CreateStadium passes the four for each model that can hold a scoreboard.
 external	0x8030962C	-	fn_8030962C(RenderModelBinding*, const char**, unsigned int*)	inferred	-	-	T3 (E6). Load passes the flags and the addresses of the cursor and the length of flags.csv.
-external	0x80305C30	-	fn_80305C30(RenderModelSnapshot*, const char* const*, int, int)	inferred	-	-	T3 (E6). CreateStadium passes a list of 16 or 9 names and its length (0x802B3DB0). It was declared with a shape file and a memory class.
 external	0x8018542C	-	fn_8018542C(cStadium*, int)	inferred	-	-	T3 (E6). CreateStadium passes the ballpark and whether stadium.ifo gave a light. It stores the number at +0x360.
 external	0x80308B5C	-	fn_80308B5C(RenderModelCollection*)	inferred	-	-	T3 (E6). The constructor and Release pass the collection at +0x74 (0x802B7EEC).
 external	0x80308E5C	-	fn_80308E5C(RenderModelBinding*)	inferred	-	-	T3 (E6). Release passes the flags at +0x1F4.
