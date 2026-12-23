@@ -86,10 +86,7 @@ struct cFielderCommand {
     int mUnk08;              // 0x08 passed to the actions' mUnk34
     int mUnk0C;              // 0x0C passed to the actions' mUnk38
     int mBase;               // 0x10 the base the fielder goes to, or -1
-    union {
-        cPlayer* mTargetPlayer; // 0x14 the other player in the command
-        int mPickupMode;        // 0x14 passed to a pickup goal by code 45
-    };
+    cPlayer* mTargetPlayer;  // 0x14 the other player in the command
     int mUnk18;              // 0x18 passed to the actions' mUnk40
     int mAnimation;          // 0x1C the throw's animation selector
     int mMoveMode;           // 0x20 a cMoveGoal mode, or 0
@@ -105,7 +102,7 @@ struct cFielderCommand {
     float mRunSpeed;         // 0x78 speed scale of a controlled fielder
     int mHasDirection;       // 0x7C mDirection is set
     int mUnk80;              // 0x80 role unknown
-    int mUnk84;              // 0x84 passed to a pickup goal's flag 23
+    bool mStickPickup;       // 0x84 a pickup is to be the leap or the dive the right stick asks for
     int mUnk88;              // 0x88 role unknown
     int mUnk8C;              // 0x8C passed to a catch goal's flag 16
     int mUnk90;              // 0x90 passed to a catch goal's flag 15
@@ -142,7 +139,7 @@ inline void cFielderCommand::Reset()
     mUnk9C = 17;
     mUnkA0 = -1;
     mUnk80 = 0;
-    mUnk84 = 0;
+    mStickPickup = false;
     mUnk88 = 0;
     mUnk24 = 0;
     mUnk8C = 0;
