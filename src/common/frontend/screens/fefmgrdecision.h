@@ -32,26 +32,28 @@ public:
     virtual void Unk290();
 
     void Unk8046D9E8();
-    void OnDayChanged(int day);
-    void Unk8046F048();
-    void Unk8046F07C();
+    void OnDayChanged();
+    void SimulateToGame();
+    void SimulateDay();
     void SetNextScreen(const char* name);
     void FindPopups();
 
     // Writes the day that is played next and the day before.
     void UpdateDates();
+    void UpdateMenu();
+    void TellWhoIsInPlayoffs();
     void AskToQuit();
-    void Unk8046DC84();
-    void AskBeforeDay();
+    void RunCommand();
+    void AskToLiftBudget();
     void AskRosters();
-    static void Unk8046E354(int choice, cFEMenuScreen* owner);
-    static void Unk8046E39C(int choice, cFEMenuScreen* owner);
-    static void Unk8046EC60(int choice, cFEMenuScreen* owner);
-    static void Unk8046ED34(int choice, cFEMenuScreen* owner);
+    static void OnBudgetAnswer(int choice, cFEMenuScreen* owner);
+    static void OnRostersAnswer(int choice, cFEMenuScreen* owner);
+    static void OnQuitAnswer(int choice, cFEMenuScreen* owner);
+    static void OnEndStageAnswer(int choice, cFEMenuScreen* owner);
     void AskSimulatePlayoffs();
-    void AskEndSeason();
-    void AskEndPlayoffs();
-    static void Unk8046EFB8(int choice, cFEMenuScreen* owner);
+    void AskToStartOffseason();
+    void AskToEndSpringTraining();
+    static void OnSimulatePlayoffsAnswer(int choice, cFEMenuScreen* owner);
     void SimulatePlayoffs();
     void StartOffseason();
     void StartPlayoffs();
@@ -59,16 +61,31 @@ public:
     static void OnSimulationDone(int cancelled, int value);
     // The question of AskToQuit has to be answered.
     static bool MayNotLeave() { return false; }
+    // There is nothing to do after the message of TellWhoIsInPlayoffs.
+    static void OnPlayoffsMessageClosed(int choice, cFEMenuScreen* owner) {}
     void AskFixRoster(int team, int problem);
-    static void Unk8046E2A8(int choice, cFEMenuScreen* owner);
+    static void OnFixRosterAnswer(int choice, cFEMenuScreen* owner);
 
 private:
-    int mUnk134;
+    // What the first command of the menu does.
+    enum eNextStep {
+        STEP_PLAY_GAME,
+        STEP_SIMULATE_DAY,
+        STEP_START_OFFSEASON,
+        STEP_START_PLAYOFFS,
+        STEP_SIMULATE_PLAYOFFS,         // the user's clubs are not in the playoffs
+        STEP_SIMULATE_REST_OF_PLAYOFFS, // they are out of them
+        STEP_END_SPRING_TRAINING,
+        STEP_END_CAREER
+    };
+
+    int mTeamToFix; // 0x134
     cFEGridGroup* mFranchiseGrid;
     cFEGroup* mFranchiseGroup;
     cFEPopup* mPopup;
     cFESimProgress* mSimulation;
-    char mPad148[0x8]; // Not read yet.
+    int mHasGame;  // 0x148 whether one of the user's four clubs plays today
+    int mNextStep; // 0x14C
     char mNextScreen[16];
     char mPad160[0xc]; // Not read yet.
 };

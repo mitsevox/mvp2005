@@ -8,11 +8,12 @@
 class cFEGridGroup;
 class cFENavBar;
 class cFEPlayerInfoBar;
+class cFESpinGroup;
+class cFETbPlayerInfo;
 class cFEText;
 class cFETextList;
 
-// The budget of a franchise team: what each player costs, the payroll and the money in the bank. In
-// progress.
+// The budget of a franchise team: what each player costs, the payroll and the money in the bank.
 class cFEFTeamBudget : public cFEMenuScreen {
 public:
     cFEFTeamBudget(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -39,9 +40,18 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    // Which players the screen lists.
+    enum LIST {
+        LIST_EXPIRED, // those who have to be signed again
+        LIST_ROOKIES, // the drafted ones who have not been signed yet
+        LIST_ALL
+    };
+
     void UpdateNavBar();
     void ClearPlayers();
-    void Unk8049DE70();
+    void ShowPlayers();
+    void ShowMoney();
+    void ShowPlayer();
 
 private:
     char mPad134[0x4]; // Not read yet.
@@ -51,14 +61,14 @@ private:
     cFEText* mBank;
     cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
-    char mPad150[0x4]; // Not read yet.
+    cFETbPlayerInfo* mTbPlayerInfo;
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
-    char mPad15C[0x8]; // Not read yet.
-    int mUnk164[29];
-    char mPad1D8[0x15C]; // Not read yet.
-    int mUnk334;
-    char mPad338[0x4]; // Not read yet.
+    int mSortColumn;
+    bool mSortDescending;
+    int mPlayers[116]; // The players of the list, 0 behind the last one.
+    int mList;         // LIST
+    int mHasExpired;   // Whether one of the listed players has no contract left.
 };
 
 #endif

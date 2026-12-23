@@ -13,7 +13,7 @@ class cFEText;
 class cFETextList;
 
 // The offer to one player: salary, length and level of the contract, against what the player asks
-// for. In progress.
+// for.
 class cFEFPlayerContract : public cFEMenuScreen {
 public:
     cFEFPlayerContract(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -34,30 +34,40 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
-    static int Unk80476178(int value, bool byFive);
-    static int Unk80476220(int value, bool byFive);
+    // A contract promises a role: each level has five of them for a pitcher and four for a hitter,
+    // and the majors' come first. The lists on the screen run the other way, for the role in its
+    // level and for the level.
+    static int GetRole(unsigned int player, int status, int level);
+    static int GetStatusTextId(int role, int isPitcher);
+    static int GetRoleLevel(int role, int isPitcher);
+    static int GetRoleStatus(int role, int isPitcher);
+    static int GetLevelTextId(int role, int isPitcher);
 
     void GoBack();
     // Makes the player the offer.
     void MakeOffer();
     // Asks whether to release the player.
     void AskToRelease();
-    static int Unk80476134(int value, bool byFive);
     // What the selected row of the terms is: salary, term, level, status, or one of the buttons.
     int GetSelectedButton();
     // Whether the selection is on the button that signs the player or the one that releases the player.
     bool IsOnButton(cFEElement* element);
     void ReleasePlayer();
-    void Unk80476258();
-    void Unk80476584();
-    void Unk804766FC();
+    // Shows what the player asks for, and starts the offer from that.
+    void ShowDemands();
+    void ShowMoney();
+    void FillStatusList();
     static void OnReleaseAnswer(int choice, cFEMenuScreen* owner);
-    static void Unk80476C24(int choice, cFEMenuScreen* owner);
+    static void OnSigned(int choice, cFEMenuScreen* owner);
+    static void OnDone(int choice, cFEMenuScreen* owner);
+    static void OnReleased(int choice, cFEMenuScreen* owner);
 
 private:
-    char mPad134[0x4]; // Not read yet.
-    int mUnk138;
-    char mPad13C[0xc]; // Not read yet.
+    unsigned int mTeam; // 0x134 the user's club in the majors
+    int mPlayer;
+    bool mIsFreeAgent;    // 0x13C
+    bool mIsRookie;       // 0x140 picked by the user in the draft
+    bool mIsContractOver; // 0x144
     cFEText* mBudget;
     cFEText* mPayroll;
     cFEText* mBank;

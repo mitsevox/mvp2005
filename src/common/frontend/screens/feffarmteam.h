@@ -4,6 +4,7 @@
 #define FEFFARMTEAM_H
 
 #include "common/frontend/feplayerinfobar.h"
+#include "common/database/picklist.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -39,22 +40,29 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
-    int Unk804637F4();
+    // Which list has the player who was picked first.
+    enum PICKED { PICKED_NONE, PICKED_ACTIVE, PICKED_INACTIVE };
+
+    // Would swap an active player for an inactive one. Never does, and gives no reason.
+    int SwapPlayers(unsigned int active, unsigned int inactive, const unsigned short** reason);
 
     // Moves the selected player to the other list, or says why it cannot be done.
     void MoveSelectedPlayer();
     // Fills the active and the inactive list of the team.
     void UpdateLists();
     // Whether the player information bar is up.
-    int IsPlayerInfoShown();
+    bool IsPlayerInfoShown();
+    bool IsSelectedInfoShown();
     // Lights the given list and makes it the one in use.
     void SetActiveGrid(cFEGridGroup* grid);
     // Offers the buttons that fit the selected player.
     void UpdateNavBar();
     static void OnMessageClosed(int choice, cFEMenuScreen* owner);
+    // The messages of the screen have to be closed with their button.
+    static bool MayNotLeave() { return false; }
 
 private:
     cFEGridGroup* mInactiveGrid;
@@ -65,10 +73,11 @@ private:
     cFENavBar* mNavBar;
     cFEPlayerInfoBar* mPlayerInfoBar;
     int mTeam;
-    int mUnk154;
-    char mPad158[0x170]; // Not read yet.
-    int mUnk2C8;
-    char mPad2CC[0x4]; // Not read yet.
+    bool mCanChangeTeam;              // Outside a franchise every team can be looked at.
+    cPlayerList<40> mActivePlayers;   // 0x158 the rows of mActiveGrid
+    cPlayerList<40> mInactivePlayers; // 0x210 the rows of mInactiveGrid
+    int mPicked;                      // PICKED
+    int mPickedRow;                   // Its row there.
 };
 
 #endif

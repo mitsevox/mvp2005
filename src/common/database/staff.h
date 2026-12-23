@@ -48,7 +48,7 @@ inline eStaffPosition& operator++(eStaffPosition& position)
 // What a member of the staff is offered for a job.
 struct cStaffOffer {
     float mSalary;
-    int mYears;
+    unsigned int mYears;
 };
 
 // The jobs for a kind of staff: how many there are, and which one comes at a place among them

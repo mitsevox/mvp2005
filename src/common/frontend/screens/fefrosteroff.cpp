@@ -10,7 +10,7 @@
 #include "common/frontend/screens/feftopbar.h"
 
 // The screen that the accept button goes on to.
-extern const char* lbl_80621648;
+extern const char* sNextScreen;
 
 // Has no state of its own.
 cFEFRosterOff::cFEFRosterOff(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -30,10 +30,24 @@ void cFEFRosterOff::OnEnter() {
     mCell = Get("CELL", true)->AsGridGroup();
     mCell->SetHighlightsRow(true);
     if (cFESettings::Get()->mStamp == FE_STAMP_CONTSIGNMENU)
-        lbl_80621648 = "CONTRACTS";
+        sNextScreen = "CONTRACTS";
     if (cFESettings::Get()->mStamp == FE_STAMP_FREE_AGENTS)
-        lbl_80621648 = "FREEAGENT";
+        sNextScreen = "FREEAGENT";
     ShowRosterRequirements(lbl_8061930C->GetLabelRowWord(0), Get("REQUIREMENTS", true)->AsGroup());
+}
+
+// Opens a screen. The command after the menu's own goes back to the contracts or the free agents.
+void cFEFRosterOff::OnNavBar(int command, int pad) {
+    cFEScreenName name;
+    if (command == 4)
+        name = sNextScreen;
+    else
+        name = Get("CELL", true)
+                   ->AsGridGroup()
+                   ->GetSelectedCell()
+                   ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                   ->mName;
+    cFEManager::Get()->GoToScreen(name.mText, this);
 }
 
 // Moves up in the menu.

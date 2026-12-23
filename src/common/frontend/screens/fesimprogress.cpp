@@ -136,7 +136,7 @@ void cFESimProgress::PlayOffseason() {
     cSeason::Get()->PlayToDay(mTargetDay);
     mState = SIMSTATE_OFFSEASON;
     Start(0, 1, 7, -1);
-    cFESettings::Get()->mData.mUnk634 = 0;
+    cFESettings::Get()->mData.mOffseasonStep = 0;
 }
 
 // Plays the rest of the regular season.

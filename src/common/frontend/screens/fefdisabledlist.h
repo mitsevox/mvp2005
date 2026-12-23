@@ -31,9 +31,18 @@ public:
     virtual void Unk230(int value, int value2);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
-    bool Unk8045D5A8();
+    // Where a player can go.
+    enum MOVE { MOVE_TO_TEAM, MOVE_TO_15_DAYS, MOVE_TO_60_DAYS, MOVE_NOWHERE };
 
-    void Unk8045C79C();
+    static bool MayLeave();
+    static void OnMoveAnswer(int choice, cFEMenuScreen* owner);
+
+    void ShowList();
+    int FillList();
+    int FillRows(int row, const int* players, int count);
+    unsigned int GetPlayer(int row);
+    void MoveToTeam(unsigned int player);
+    void MoveToList(unsigned int player, int list);
     // Fills the card with the selected player and what is known about the injury.
     void ShowSelectedPlayer();
     // Offers the buttons that fit the selected row.
@@ -42,10 +51,12 @@ public:
 
 private:
     int mTeam;
-    int mUnk138;
-    int mUnk13C;
-    int mUnk140;
-    char mPad144[0x74]; // Not read yet.
+    int mInjuredCount; // How many players are in each part.
+    int m15DayCount;
+    int m60DayCount;
+    int mInjured[25]; // The players of each part of the list.
+    int m15DayList[2];
+    int m60DayList[2];
     cFEGridGroup* mCell;
     cFEGroup* mPortrait;
     cFEGroup* mPlayerInfo;
@@ -61,7 +72,8 @@ private:
     cFEText* mListTimeLeft;
     cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
-    char mPad1F4[0x14]; // Not read yet.
+    int mMoves[4];     // What each line of the question does, MOVE.
+    char mPad204[0x4]; // Not read yet.
 };
 
 #endif

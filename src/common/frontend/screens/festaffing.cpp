@@ -25,7 +25,7 @@ void cFEStaffing::OnEnter() {
     navBar->AddBack(0);
     navBar->AddAccept(1);
     mCell = Get("CELL", true)->AsGridGroup();
-    cFESettings::Get()->mData.mUnk030 = 0;
+    cFESettings::Get()->mData.mContractPosition = 0;
 }
 
 // Moves up in the menu.

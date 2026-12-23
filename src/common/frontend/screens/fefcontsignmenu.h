@@ -6,9 +6,10 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 
 // The franchise menu that leads to the contracts of the players: sign them one by one, or let the
-// game do it. In progress.
+// game do it.
 class cFEFContSignMenu : public cFEMenuScreen {
 public:
     cFEFContSignMenu(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -27,12 +28,12 @@ public:
 
     static void OnFinished(cFEMenuScreen* screen);
     void AskContinue();
-    static void Unk8044F284(int choice, cFEMenuScreen* owner);
+    static void OnContinueAnswer(int choice, cFEMenuScreen* owner);
     void AskRelease();
     static void OnReleaseAnswer(int choice, cFEMenuScreen* owner);
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
     cFEGridGroup* mCell;
 };
 

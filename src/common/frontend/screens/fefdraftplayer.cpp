@@ -1037,7 +1037,7 @@ void cFEFDraftPlayer::AskSign() {
 // Goes to the screen that the layout calls ADVANCE, with the contract of the selected player.
 void cFEFDraftPlayer::GoToContract() {
     int player = GetUnsignedPlayer(mUnsignedGrid->GetRow());
-    cFESettings::Get()->mData.mUnk028 = player;
+    cFESettings::Get()->mData.mContractPlayer = player;
     cFEScreenName name;
     name = "ADVANCE";
     cFEScreenData& data = cFESettings::Get()->mData;

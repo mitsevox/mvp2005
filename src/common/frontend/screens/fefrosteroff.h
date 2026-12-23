@@ -8,7 +8,7 @@
 class cFEGridGroup;
 class cFENavBar;
 
-// The franchise menu for the roster between two seasons: contracts and free agents. In progress.
+// The franchise menu for the roster between two seasons: contracts and free agents.
 class cFEFRosterOff : public cFEMenuScreen {
 public:
     cFEFRosterOff(const char* name, bool visible, bool enabled, int x, int y, int width, int height,

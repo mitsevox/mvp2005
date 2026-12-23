@@ -12962,8 +12962,8 @@ extern const cSalaryRange kStaffSalaries[10][11];
 
 // Works out what a manager, a coach, a scout or a trainer asks for in a job: a salary from the range for
 // the rating, which changes from day to day, but no less than the current one, and two to six years.
-void cStaffDemands::Ask(unsigned int organization, unsigned int staff, int position, float* salary, int* years,
-                        int isUser)
+void cStaffDemands::Ask(unsigned int organization, unsigned int staff, int position, float* salary,
+                        unsigned int* years, int isUser)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
     int kind = GetStaffKind(position);

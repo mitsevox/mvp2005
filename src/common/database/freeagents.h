@@ -54,6 +54,10 @@ public:
     void StartRound(int round);
     void Update();
     int AddOffer(unsigned int team, unsigned int player, const cContract& contract, int round, int isUser);
+    // The round that is played.
+    int GetStage() const { return mRound.GetStage(); }
+    int IsPlaying() const { return mRound.IsPlaying(); }
+    int HasAnswers() const { return mRound.HasAnswers(); }
     void WithdrawOffer(unsigned int player, unsigned int organization);
 
     // By player.
@@ -63,6 +67,7 @@ public:
     unsigned int GetPlayerTeam(unsigned int player) const;
 
     // By place in the list.
+    unsigned int GetCount() const { return mCount; }
     unsigned int GetTeam(int index) const;
     unsigned int GetPlayer(int index) const;
     const int& GetStatus(int index) const;
@@ -85,6 +90,12 @@ private:
             mHasAnswers = 0;
             mRound = round;
         }
+        // Where the round is, from STAGE_ANSWER to STAGE_DONE.
+        int GetStage() const { return mStage; }
+        // Whether the round still goes on.
+        int IsPlaying() const { return mStage == STAGE_DONE ? 0 : 1; }
+        // Whether a player has answered an offer in it.
+        int HasAnswers() const { return mHasAnswers; }
         int GetRound() const { return mRound; }
         void SetHasAnswers(int hasAnswers) { mHasAnswers = hasAnswers; }
 

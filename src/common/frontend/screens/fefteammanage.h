@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The franchise menu that leads to the jobs of running the team. In progress.
+// The franchise menu that leads to the jobs of running the team.
 class cFEFTeamManage : public cFEMenuScreen {
 public:
     cFEFTeamManage(const char* name, bool visible, bool enabled, int x, int y, int width,

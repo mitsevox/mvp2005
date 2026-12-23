@@ -6,10 +6,11 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEText;
 class cFreeAgentOffers;
 
-// The franchise menu for the time in which free agents are signed. In progress.
+// The franchise menu for the time in which free agents are signed.
 class cFEFFreeAgentSign : public cFEMenuScreen {
 public:
     cFEFFreeAgentSign(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -29,20 +30,22 @@ public:
     static void AskToFinish(cFEMenuScreen* screen);
     static void OnFreeAgentsDone(int cancelled, int value);
 
+    // Shows which round it is, and which rows can be picked.
+    void UpdateMenu();
     // Looks for what the team still needs before the season can go on.
     void CheckRequirements();
     // Goes on to the screen that the layout calls DONE.
     static void OnFinished(cFEMenuScreen* screen);
     void AskContinue();
-    static void Unk8046488C(int choice, cFEMenuScreen* owner);
+    static void OnContinueAnswer(int choice, cFEMenuScreen* owner);
     void AskEndSigning();
-    static void Unk80464A0C(int choice, cFEMenuScreen* owner);
+    static void OnEndSigningAnswer(int choice, cFEMenuScreen* owner);
     static void OnSimulationDone(int cancelled, int value);
     void PlayNextRound();
-    static void WaitForNextStage();
+    void WaitForNextStage();
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
     cFEGridGroup* mCell;
     cFEText* mStatus;
     int mRound;

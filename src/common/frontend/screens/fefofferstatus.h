@@ -8,8 +8,9 @@
 
 class cFEGridGroup;
 class cFENavBar;
+class cFETbPlayerInfo;
 
-// The contract offers that the user has made to players, and what became of them. In progress.
+// The contract offers that the user has made to players, and what became of them.
 class cFEFOfferStatus : public cFEMenuScreen {
 public:
     cFEFOfferStatus(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -25,8 +26,23 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    // Lists the offers.
+    void ShowOffers();
+    // Shows the selected player at the top of the screen.
+    void ShowPlayer();
+    void UpdateNavBar();
+
 private:
-    cFEScreen* mTbPlayerInfo;
+    // The commands of the navigation bar.
+    enum {
+        COMMAND_BACK,
+        COMMAND_SHOW_PLAYER,
+        COMMAND_HIDE_PLAYER,
+        COMMAND_WITHDRAW,
+        COMMAND_OFFER
+    };
+
+    cFETbPlayerInfo* mTbPlayerInfo;
     cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
     cFEGridGroup* mCell;

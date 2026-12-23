@@ -16,6 +16,13 @@
 
 #include <string.h>
 
+extern "C" {
+// The week of spring training that a day falls in, from 0 to 3, or -1 before it.
+int fn_8056681C(cSeasonSchedule* schedule, int day);
+// Divides an organization's players among its clubs for a week of spring training.
+void fn_80560B44(unsigned int organization, int week, int unk);
+}
+
 // Starts with nothing looked up or chosen.
 cFEFOptions::cFEFOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
                          int height, int layer)
@@ -148,6 +155,20 @@ void cFEFOptions::OnAutoRostersAnswer(int choice, cFEMenuScreen* owner) {
 // Asks whether to let the computer choose the line-ups.
 void cFEFOptions::AskAutoSelect() {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    popup->Set(this, Unk80474BB8, 0, 23101, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    popup->Set(this, OnAutoSelectAnswer, 0, 23101, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
     popup->Open();
+}
+
+// The answer to AskAutoSelect: with yes the computer divides the players of the user's
+// organization among its clubs for the week of spring training, as it does for the others.
+void cFEFOptions::OnAutoSelectAnswer(int choice, cFEMenuScreen* owner) {
+    cSeason* season = cSeason::Get();
+    if (choice == 1) {
+        cDatabaseTableManager* tables = lbl_8061930C;
+        tables->SetPayloadHighFlag(tables->GetLabelRowWord(0), true);
+        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+        int day = lbl_8061930C->GetCurrentDay();
+        int week = fn_8056681C(season->mData.mSchedule, day);
+        fn_80560B44(organization, week, 1);
+    }
 }
