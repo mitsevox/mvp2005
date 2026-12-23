@@ -1,6 +1,6 @@
 // Runs the card requests that talk to the player, and builds their dialogs. EA's name for this
 // file is unknown.
-#include "gc_interface.h"
+#include "gc_messages.h"
 #include "locale.h"
 
 #include <string.h>

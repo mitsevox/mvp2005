@@ -12,7 +12,8 @@ dead-strips them at symbol granularity, keeping the remaining symbols in their o
     locals in the DOL;
   * a library built with -fno-weak has a copy of each inline function and virtual table in every
     object that uses it. The first copy of a function stays and the calls in the later objects go
-    to it. The later copies of a table stay, but the code reads the first one.
+    to it. The later copies of a table stay, but the code reads the first one. GCC makes each copy
+    static, so the object with the first one has to let the others see it.
 So the DOL holds a subset of each library object. This tool reproduces that: it keeps the symbols
 that config/<ver>/symbols.txt names inside the unit's ranges in config/<ver>/splits.txt, and
 deletes every other function and global, fixing up section contents, relocations, symbols and
@@ -63,16 +64,18 @@ def unit_ranges(unit):
 
 
 def target_symbols(unit):
-    """({section: set(names)}, {section: set(names)}, set(names)): the symbols symbols.txt names inside
-    the unit's split ranges, all those it names in the sections the unit has no range for, and the
-    functions and virtual tables it names in other units.
+    """({section: set(names)}, {section: set(names)}, set(names), set(names)): the symbols symbols.txt
+    names inside the unit's split ranges, all those it names in the sections the unit has no range for,
+    the functions and virtual tables it names in other units, and the names other objects may use: those
+    it gives once and does not mark scope:local.
     Placeholder names (fn_/lbl_/...) are not kept: a symbol the DOL keeps must carry its real name."""
     ranges = unit_ranges(unit)
     if ranges is None:
-        return None, None, None
+        return None, None, None, None
     names = {sec: set() for sec in ranges}
     unsplit = {}
     elsewhere = set()
+    seen, shared = set(), set()
     with open(os.path.join(ROOT, "config", VER, "symbols.txt")) as f:
         for line in f:
             m = re.match(r"^(\S+) = (\.\w+):0x([0-9A-Fa-f]+);", line)
@@ -81,13 +84,20 @@ def target_symbols(unit):
             name, sec, addr = m.group(1), m.group(2), int(m.group(3), 16)
             if re.match(r"^(fn|lbl|jumptable|gap)_", name):
                 continue
+            if name in seen or "scope:local" in line:
+                shared.discard(name)
+            else:
+                shared.add(name)
+            seen.add(name)
             if sec not in ranges:
                 unsplit.setdefault(sec, set()).add(name)
+                if name.startswith("_vt."):
+                    elsewhere.add(name)
             elif any(start <= addr < end for start, end in ranges[sec]):
                 names[sec].add(name)
             elif sec == ".text" or name.startswith("_vt."):
                 elsewhere.add(name)
-    return names, unsplit, elsewhere
+    return names, unsplit, elsewhere, shared
 
 
 class Elf:
@@ -121,6 +131,32 @@ class Elf:
         self.sections[i][0] = len(self.contents[self.shstrndx])
         self.contents[self.shstrndx] += new.encode() + b"\0"
         self.names[i] = new
+
+    def symbols(self):
+        """The entries of the symbol table, and their names."""
+        table = self.index(".symtab")
+        data = self.contents[table]
+        syms = [list(struct.unpack(">IIIBBH", data[o : o + 16])) for o in range(0, len(data), 16)]
+        strings = self.contents[self.sections[table][6]]
+        return syms, [strings[s[0] : strings.index(b"\0", s[0])].decode() for s in syms]
+
+    def make_global(self, indexes):
+        """Give these local symbols global binding. A symbol table holds its local symbols first, so they
+        move behind those and the relocations take the new numbers."""
+        syms, _ = self.symbols()
+        for i in indexes:
+            syms[i][3] = STB_GLOBAL << 4 | syms[i][3] & 0xF
+        order = sorted(range(len(syms)), key=lambda i: syms[i][3] >> 4 != STB_LOCAL)
+        number = {old: new for new, old in enumerate(order)}
+        table = self.index(".symtab")
+        self.contents[table] = bytearray().join(struct.pack(">IIIBBH", *syms[i]) for i in order)
+        self.sections[table][7] = sum(s[3] >> 4 == STB_LOCAL for s in syms)
+        for i, header in enumerate(self.sections):
+            if header[1] == SHT_RELA:
+                self.contents[i] = bytearray().join(
+                    struct.pack(">IIi", place, number[info >> 8] << 8 | info & 0xFF, addend)
+                    for place, info, addend in struct.iter_unpack(">IIi", bytes(self.contents[i]))
+                )
 
     def write(self, path):
         out = bytearray(self.data[:0x34])
@@ -157,17 +193,23 @@ def main():
     ap.add_argument("object")
     args = ap.parse_args()
 
-    keep, unsplit, elsewhere = target_symbols(args.unit)
+    keep, unsplit, elsewhere, shared = target_symbols(args.unit)
     if keep is None:
         sys.exit(f"strip_unused: unit {args.unit} not in splits.txt")
 
-    elf = Elf(open(args.object, "rb").read())
-    # The DOL keeps the constructor and destructor lists in one section, .ctordtor in splits.txt, and
-    # ngcld does not mix input sections of two names in file order: a unit whose entry is split out
-    # hands it over under that name.
-    renamed = args.gcc and ".ctordtor" in keep and ".ctors" in elf.names
-    if renamed:
-        elf.rename_section(".ctors", ".ctordtor")
+    with open(args.object, "rb") as f:
+        elf = Elf(f.read())
+    first_copies = args.gcc and [
+        i
+        for i, (s, name) in enumerate(zip(*elf.symbols()))
+        if s[3] >> 4 == STB_LOCAL
+        and (s[3] & 0xF == STT_FUNC or name.startswith("_vt."))
+        and 0 < s[5] < elf.shnum
+        and name in shared
+        and name in keep.get(elf.names[s[5]], ())
+    ]
+    if first_copies:
+        elf.make_global(first_copies)
     symtab = elf.index(".symtab")
     strtab = elf.sections[symtab][6]
     syms = [
@@ -233,7 +275,7 @@ def main():
         name = sym_name(s)
         if name in keep.get(secname, ()):
             continue
-        if args.gcc and bind == STB_LOCAL and name in elsewhere:
+        if args.gcc and bind == STB_LOCAL and name in elsewhere and name not in unsplit.get(secname, ()):
             merged[shndx, s[1]] = i
             if stype != STT_FUNC:
                 continue
@@ -255,8 +297,8 @@ def main():
             continue
         dead.setdefault(shndx, []).append((s[1], s[1] + s[2]))
         removed_idx.add(i)
-    if not removed_idx:
-        if renamed:
+    if not removed_idx and not merged:
+        if first_copies:
             elf.write(args.object)
         return
     for r in removed.values():

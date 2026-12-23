@@ -681,87 +681,18 @@ public:
     // and the buttons it offers. The format gives each value as a string or a number. The task only
     // decides whether the button for the console's card screen may show, so some callers name another
     // request than their own.
-    void LC_SetMessage(int message, int options, int taskID) {
-        Clear();
-        mTaskID = kReplyMessage;
-        mData.mLocalizationID = message;
-        mFormatArgCount = 0;
-        LC_SetOptions(options, taskID, 0);
-    }
-
-    void LC_SetMessage(int message, int options, int taskID, int slot) {
-        Clear();
-        mTaskID = kReplyMessage;
-        mData.mLocalizationID = message;
-        mFormatArgCount = 1;
-        mFormatArgs[0] = (unsigned int)GetSlotLetter(slot);
-        LC_SetOptions(options, taskID, "s");
-    }
-
-    void LC_SetMessage(int message, int options, int slot, const unsigned short* text1, int taskID) {
-        Clear();
-        mTaskID = kReplyMessage;
-        mData.mLocalizationID = message;
-        mFormatArgCount = 2;
-        mFormatArgs[0] = (unsigned int)GetSlotLetter(slot);
-        mFormatArgs[1] = (unsigned int)text1;
-        LC_SetOptions(options, taskID, "ss");
-    }
-
+    void LC_SetMessage(int message, int options, int taskID);
+    void LC_SetMessage(int message, int options, int taskID, int slot);
+    void LC_SetMessage(int message, int options, int slot, const unsigned short* text1, int taskID);
     void LC_SetMessage(int message, int options, int taskID, const unsigned short* text1,
-                       const unsigned short* text2, int slot) {
-        Clear();
-        mTaskID = kReplyMessage;
-        mData.mLocalizationID = message;
-        mFormatArgCount = 3;
-        mFormatArgs[0] = (unsigned int)text1;
-        mFormatArgs[1] = (unsigned int)text2;
-        mFormatArgs[2] = (unsigned int)GetSlotLetter(slot);
-        LC_SetOptions(options, taskID, "sss");
-    }
-
+                       const unsigned short* text2, int slot);
     void LC_SetMessage(int message, int options, int taskID, const unsigned short* text1,
-                       const unsigned short* text2, const unsigned short* text3, int slot) {
-        Clear();
-        mTaskID = kReplyMessage;
-        mData.mLocalizationID = message;
-        mFormatArgCount = 4;
-        mFormatArgs[0] = (unsigned int)text1;
-        mFormatArgs[1] = (unsigned int)text2;
-        mFormatArgs[2] = (unsigned int)text3;
-        mFormatArgs[3] = (unsigned int)GetSlotLetter(slot);
-        LC_SetOptions(options, taskID, "ssss");
-    }
-
+                       const unsigned short* text2, const unsigned short* text3, int slot);
     void LC_SetMessage(int message, int options, int slot, const unsigned short* text1,
-                       int number1, int number2, int taskID) {
-        Clear();
-        mTaskID = kReplyMessage;
-        mData.mLocalizationID = message;
-        mFormatArgCount = 4;
-        mFormatArgs[0] = (unsigned int)GetSlotLetter(slot);
-        mFormatArgs[1] = (unsigned int)text1;
-        mFormatArgs[2] = number1;
-        mFormatArgs[3] = number2;
-        LC_SetOptions(options, taskID, "ssdd");
-    }
-
+                       int number1, int number2, int taskID);
     void LC_SetMessage(int message, int options, int slot, const unsigned short* text1,
                        int number1, int number2, const unsigned short* text2, int number3, int number4,
-                       int taskID) {
-        Clear();
-        mTaskID = kReplyMessage;
-        mData.mLocalizationID = message;
-        mFormatArgCount = 7;
-        mFormatArgs[0] = (unsigned int)GetSlotLetter(slot);
-        mFormatArgs[1] = (unsigned int)text1;
-        mFormatArgs[2] = number1;
-        mFormatArgs[3] = number2;
-        mFormatArgs[4] = (unsigned int)text2;
-        mFormatArgs[5] = number3;
-        mFormatArgs[6] = number4;
-        LC_SetOptions(options, taskID, "ssddsdd");
-    }
+                       int taskID);
 };
 
 // The reply to a file search, with room to keep the found file's name.
@@ -1023,6 +954,7 @@ public:
     static TaskManager mTaskManager;
     static BlockCalculatorImp mBlockCalculator;
     static GCDriver* mpDriver;
+    static char mUnk806EE950[0x60]; // Cleared by the constructor. Nothing else touches it.
 
 private:
     static int RunTasks(void*);
@@ -1082,12 +1014,13 @@ extern Realmc::TaskTrcCheckSpace gTaskTrcCheckSpace;
 extern Realmc::MessageWait gMessageWait;
 extern Realmc::FindReply gFindReply;
 extern Realmc::GCMessage gReply;
+extern char* kAnyFile; // The name that stands for every file on the card.
 extern bool gReadFailed; // Set by a transfer, for the save or load request that waits for it.
 extern bool gWriteFailed;
-extern int lbl_806EEA28;
+extern bool gUserFlagOff; // Set when the game sends kUserMessageSetFlag with 0. Nothing reads it.
 extern Realmc::UserMessage gUserMessage;
 extern Realmc::MutexInterface* gWorkerMutex;
 extern bool gStopWorker;
-extern Realmc::GCMessage* lbl_806EEA40;
+extern Realmc::GCMessage* gReadyReply; // The reply that the game has not fetched yet.
 
 #endif

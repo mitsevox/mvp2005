@@ -16,32 +16,53 @@ unk/unk_800034A0.cpp:
 
 gc/discdrive.cpp:
 	.text       start:0x800042B0 end:0x800057D8
+	.ctordtor   start:0x805A2BC8 end:0x805A2BCC align:4
 	.rodata     start:0x805A3128 end:0x805A344C
+	.data       start:0x8060F128 end:0x8060F720
 	.bss        start:0x806868FC end:0x806869B0
 
+gc/debugfont.cpp:
+	.text       start:0x800057D8 end:0x80005840
+	.rodata     start:0x805A344C end:0x805A3450
+	.data       start:0x8060F720 end:0x80615840
+
 gc/cardsession.cpp:
-	.text       start:0x800057D8 end:0x80008540
-	.rodata     start:0x805A344C end:0x805A3818
+	.text       start:0x80005840 end:0x80008540
+	.ctordtor   start:0x805A2BCC end:0x805A2BD0 align:4
+	.rodata     start:0x805A3450 end:0x805A3814
+	.data       start:0x80615840 end:0x80615848
 	.bss        start:0x806869B0 end:0x80686A4C
 
 gc/nativepad.cpp:
 	.text       start:0x80008540 end:0x8000C2C4
+	.ctordtor   start:0x805A2BD0 end:0x805A2BD4 align:4
 	.rodata     start:0x805A3818 end:0x805A3B38
+	.data       start:0x80615848 end:0x80615850
 	.bss        start:0x80686A4C end:0x80686AF8
 
 gc/textscreen.cpp:
-	.text       start:0x8000C2C4 end:0x8000D650
-	.rodata     start:0x805A3B38 end:0x805A3DD8
+	.text       start:0x8000C2C4 end:0x8000C840
+	.rodata     start:0x805A3B38 end:0x805A3B58
+	.data       start:0x80615850 end:0x806164B8
+
+unk/unk_8000C840.cpp:
+	.text       start:0x8000C840 end:0x8000D650
+	.ctordtor   start:0x805A2BD4 end:0x805A2BD8 align:4
+	.rodata     start:0x805A3B58 end:0x805A3DD8
 	.bss        start:0x80686AF8 end:0x80686B94
 
 gc/platformmemory.cpp:
 	.text       start:0x8000D650 end:0x8000E618
+	.ctordtor   start:0x805A2BD8 end:0x805A2BDC align:4
 	.rodata     start:0x805A3DD8 end:0x805A40D0
+	.data       start:0x806164B8 end:0x806164C0
 	.bss        start:0x80686B94 end:0x80686C30
 
 gc/virtualmemory.cpp:
 	.text       start:0x8000E618 end:0x8000F598
+	.ctordtor   start:0x805A2BDC end:0x805A2BE0 align:4
 	.rodata     start:0x805A40D0 end:0x805A4360
+	.data       start:0x806164C0 end:0x806164DC
 	.bss        start:0x80686C30 end:0x80686CCC
 
 common/audio/audio_all.cpp:
@@ -412,11 +433,13 @@ rcmp/Unk8038E748.cpp:
 
 rcmp/rcmpbase.cpp:
 	.text       start:0x8038E7B8 end:0x8038EC58
+	.ctordtor   start:0x805A2CB4 end:0x805A2CB8 align:4
 	.rodata     start:0x806060E8 end:0x80606120
 	.bss        start:0x80699B94 end:0x80699BA4
 
 rcmp/rcmp_vp6_codec.cpp:
 	.text       start:0x8038EC58 end:0x8038F73C
+	.ctordtor   start:0x805A2CB8 end:0x805A2CBC align:4
 	.rodata     start:0x80606120 end:0x806062A0
 	.bss        start:0x80699BA4 end:0x80699BB8
 	.sbss       start:0x806EF380 end:0x806EF388
@@ -1244,6 +1267,12 @@ realcore/realmem/Unk803EE5A0.cpp:
 
 realmemcard/gc_interface.cpp:
 	.text       start:0x803EE8F8 end:0x803F00FC
+	.ctordtor   start:0x805A2D14 end:0x805A2D18 align:4
+	.rodata     start:0x8060E0A8 end:0x8060E388
+	.bss        start:0x806AACF4 end:0x806AB558 align:4
+	.bss        start:0x806EE950 end:0x806EE9B0 align:4 common
+	.sdata      start:0x806EEA1C end:0x806EEA44 align:4
+	.sbss       start:0x806EF45C end:0x806EF464 align:4
 
 realmemcard/gc_public.cpp:
 	.text       start:0x803F00FC end:0x803F13A0

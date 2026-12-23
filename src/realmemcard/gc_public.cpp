@@ -1,5 +1,5 @@
 // The UEFA and FIFA maps place the public card requests in this unit.
-#include "gc_interface.h"
+#include "gc_messages.h"
 #include "locale.h"
 
 #include <string.h>
