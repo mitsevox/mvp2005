@@ -56,7 +56,7 @@ extern "C" void ShutdownNativePadBackend()
 {
 }
 
-// Starts with the motor at rest and calibrates the pad.
+// Starts with the motor off and calibrates the pad. mMotorRest is not set.
 cNativePad::cNativePad(int port)
 {
     mPort = port;

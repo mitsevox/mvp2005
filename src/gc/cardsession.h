@@ -4,7 +4,7 @@
 #include "realmemcard/gc_interface.h"
 #include "unk/unk_8016FF40.h"
 
-// In progress. The GameCube's memory card. The card library runs each request and asks for the
+// The GameCube's memory card. The card library runs each request and asks for the
 // player's answers; an update function reads its messages every frame until the request has ended.
 class cCardRecordSession : public cCardRecordSessionBase {
 public:

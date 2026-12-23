@@ -280,8 +280,9 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
 `unk/` names are placeholders: no source path names the object's folder, and it is not settled yet what
-the whole object is. Four objects without a source path have folders of our choice (T4), for what their
-code does: `audio` (sounds and commentary), `render` (drawing the scenes, rain, particles, movies),
+the whole object is. Ten objects without a source path have folders of our choice (T4), for what their
+code does: six in `gc` (the console's own part: disc drive, memory card, controllers, crash text, memory),
+`audio` (sounds and commentary), `render` (drawing the scenes, rain, particles, movies),
 `debug` (the debug menu, with helpers such as dates and curves in the same object) and
 `frontend/screens` (the menu screens). The general helpers of `debug_all` sit in `common/` and
 `common/animation/`. The others take the folder their `.cpp` paths share. `tourneylogic_all` has two
