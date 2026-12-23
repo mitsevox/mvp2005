@@ -104,7 +104,6 @@ void InitializePlatformMemory();
 void CheckBootProgressiveMode();
 void RefreshHeapFreeSpaceSamples();
 void RegisterFrontEndStates();
-void fn_800057F0();
 void fn_8014B514();
 void RegisterScriptCommands();
 void StartResetPolling();
@@ -276,7 +275,7 @@ void InitializeSystem(int argc, char** argv)
     new ((cMemHeap*)0) cRenderManager;
     lbl_8061FEDC->Init();
     lbl_8062422C = lbl_8061FEDC;
-    fn_800057F0();
+    CreateDebugFont();
 
     const char* iniPath = "mvp.ini";
     for (int i = 0; i < argc; ++i) {

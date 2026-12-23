@@ -1,6 +1,10 @@
 #ifndef UNK_8016FF40_H
 #define UNK_8016FF40_H
 
+namespace Realmc {
+class BaseInterface;
+}
+
 // In progress. Keeps the fixed-size metadata and descriptors for encoded records.
 class cEncodedRecord {
 public:
@@ -8,7 +12,7 @@ public:
     virtual ~cEncodedRecord();
 
     struct Segment {
-        const void* mBytes;
+        void* mBytes;
         int mLength;
     };
 
@@ -23,6 +27,12 @@ public:
     void SetTextCopies(const unsigned short* text);
     void SetShortText(const unsigned short* text);
     void SetKeyAndText(const unsigned short* text, unsigned int key);
+    const char* GetTag() const { return mMetadata.mTag; }
+    const unsigned short* GetShortText() const { return mMetadata.mShortText; }
+    const unsigned short* GetKeyText() const { return mMetadata.mKeyText; }
+    unsigned int GetTime() const { return mTime; }
+    void SetTime(unsigned int time) { mTime = time; }
+    void SetFound(int found) { mFound = found; }
 
 private:
     struct Metadata {
@@ -37,7 +47,7 @@ private:
         char mPadAF[1]; // Unmodeled byte at the end of the stored metadata.
     };
 
-    unsigned int mUnk00; // Gating word for record-key queries.
+    unsigned int mFound; // Set when the record's file is on the card.
     unsigned int mUnk04; // Additional gate for the zero-key query.
     int mSegmentStatus[4];
     unsigned short mWorkingText[27];
@@ -47,32 +57,101 @@ private:
     Segment* mSegments[4];
     unsigned int mUnk118; // Constructor-cleared bookkeeping, role unresolved.
     unsigned int mUnk11C; // Constructor-cleared bookkeeping, role unresolved.
-    char mPad120[4]; // Native bookkeeping outside these helpers.
+    unsigned int mTime; // When the file was written, from the card.
 };
 
-// In progress. Owns the deferred callbacks.
-class cDeferredCallbackOwner
+// In progress. Loads and saves the game's records on a memory card. The console's own session does the
+// work; this part queues what the game asked for and holds the text and the buttons shown to the player.
+class cCardRecordSessionBase
 {
 public:
-    typedef void (cDeferredCallbackOwner::*Callback)();
+    typedef void (cCardRecordSessionBase::*Callback)();
+
+    // How a request goes on. The game reads it every frame.
+    enum Status {
+        STATUS_IDLE = 0,
+        STATUS_PENDING = 2,
+        STATUS_QUEUE_FULL = 4,
+        STATUS_LIST_FULL = 8 // The card has more saves than the caller has room for.
+    };
+
+    cCardRecordSessionBase(int slot); // 0x80170518
 
     int QueueCallback(Callback callback);
     Callback PopCallback();
     void ClearCallbacks();
     bool RecheckRecord();
 
-protected:
-    int GetCallbackStatus() const { return mStatus; }
-    void SetCallbackStatus(int status) { mStatus = status; }
+    // How many blocks of the card the record's file takes.
+    virtual unsigned int CalculateBlocks(const cEncodedRecord& record) = 0;
+    // Turns a size that the game asked for into blocks.
+    virtual int GetRequestedBlocks(int blocks) { return blocks; }
+    // Whether the console has this card slot.
+    virtual bool SupportsCardSlot(int slot) = 0;
+    // The meaning of this number is unknown. It goes into the name of the slot.
+    virtual int Slot20() { return 0; }
+    // Gives the record the name of its file.
+    virtual void SetFileName(cEncodedRecord& record) {}
+    // Whether there is a card in the slot.
+    virtual int CardExists(int slot) { return mCardPresent; }
+    // Leaves the game for the console's own card screen.
+    virtual void OpenCardScreen() {}
+    // Adds one kind of save to the room that the game needs.
+    virtual void AddFileSize(const unsigned short* name, int bytes, bool first) {}
+    // Unknown. It does nothing here.
+    virtual int Slot48();
+    // Goes on with the request that is under way.
+    virtual void PollCallback() = 0;
+    // Takes the file name of the record that is to be loaded, saved or deleted.
+    virtual void SetCurrentFileName() = 0;
+    virtual void Load() = 0;
+    virtual void Save() = 0;
+    virtual void Delete() = 0;
+    // Looks at the card before the game starts.
+    virtual void StartGame() = 0;
+    // Asks how much room the card has.
+    virtual void GetCardInfo() = 0;
+    // Finds the saves on the card.
+    virtual void ListFiles() = 0;
+    virtual ~cCardRecordSessionBase(); // 0x8017061C
 
-private:
-    enum { kCapacity = 5, kQueueFull = 4 };
+protected:
+    enum { NUM_OPTIONS = 4 };
+
+    // Takes the text and the buttons away.
+    void ClearMessage() {
+        mMessageText = 0;
+        for (int i = 0; i < NUM_OPTIONS; ++i)
+            mOptionTexts[i] = 0;
+    }
+
+    enum { kCapacity = 5 };
 
     Callback mEntries[kCapacity];
-    unsigned char mUnknown28[8]; // The words between the queue and status are unresolved.
+    int mRequest;
+    int mSlot;
     int mStatus;
-    unsigned char mUnknown34[4]; // The word before the record pointer is unresolved.
+    int mFreeBlocks; // -1 until the card has been asked.
     cEncodedRecord* mRecord;
+    cEncodedRecord** mRecords; // Where the list of saves goes, and how many fit.
+    int mRecordCount;
+    void* mTransferBytes; // The part of the record that is being read or written.
+    int mTransferLength;
+    int* mTransferLengthPointer;
+    char mKeyName[16]; // The kind of save to list.
+    unsigned int mKey;
+    Realmc::BaseInterface* mInterface;
+    unsigned short mGameTitle[28];
+    const unsigned short* mMessageText; // 0xA0 the dialog for the player, null for none
+    const unsigned short* mOptionTexts[NUM_OPTIONS]; // null where there is no button
+    int mUnkB4;
+    int mUnkB8;
+    int mAnswerNeeded; // Set while the player has to choose a button.
+    int mCardPresent;
+    int mSuccess; // How the last request ended.
+    int mUnkC8;
+    int mUnkCC;
+    int mUnkD0;
 };
 
 class cTextRecordCollection;
@@ -89,7 +168,7 @@ public:
 
     void SetPendingCallback(int request, Callback callback);
     void ClearRegions();
-    void SetRegion(const void* bytes, int length, unsigned int region);
+    void SetRegion(void* bytes, int length, unsigned int region);
     void SetRequestText(int kind, const unsigned short* text);
     void SetInputText(const unsigned short* text);
     bool SubmitInputText(const unsigned short* text);
