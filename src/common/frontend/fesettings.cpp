@@ -31,7 +31,7 @@ static int sTeamIDs[FE_NUM_TEAMS] = { 0 };
 static cFESettings* sSettings = 0;
 
 // Starts with no stamp, the default team and every choice at its default.
-cFESettings::cFESettings() : mUnk680(0.75f), mUnk684(0)
+cFESettings::cFESettings() : mForcedManagerShare(0.75f), mIsManagerShareForced(0)
 {
     Reset();
 }

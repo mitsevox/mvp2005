@@ -7,11 +7,11 @@ extern float lbl_806E02FC[6];
 extern float lbl_806E0314[5];
 extern float lbl_806E0328[kNumConcessions];
 extern float lbl_806E035C[kNumSouvenirs];
-extern float lbl_806E0394[3];
 extern float lbl_806E03A0[4];
 extern float lbl_806E03B0[6];
 extern float lbl_806EF9B8[2];
 }
+extern float gHappinessModifiers[3];
 
 // Everything is 0 until the record is read.
 cFinanceTweaker::cFinanceTweaker() : cTunables(0x6DB1A80F) {
@@ -151,7 +151,7 @@ void cFinanceTweaker::Apply() {
     }
     for (int i = 0; i < NUM_HAPPINESS_MODIFIERS; i++) {
         float value = HappinessModifiers[i];
-        lbl_806E0394[i] = value;
+        gHappinessModifiers[i] = value;
     }
     for (int i = 0; i < NUM_SCORE_MODIFIERS; i++) {
         float value = StadiumScoreModifiers[i];

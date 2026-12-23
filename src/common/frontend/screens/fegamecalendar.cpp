@@ -7,6 +7,7 @@
 #include "common/database/ownerfinances.h"
 #include "common/database/owneritems.h"
 #include "common/database/ownerledger.h"
+#include "common/database/playoffs.h"
 #include "common/database/season.h"
 #include "common/database/seasoncalendar.h"
 #include "common/database/standings.h"
@@ -31,11 +32,6 @@
 
 #include <stdio.h>
 #include <string.h>
-
-extern "C" {
-// Whether the organization won the World Series.
-int fn_805562B8(unsigned int organization);
-}
 
 // The buttons of the bar below the calendar.
 enum eGameCalendarCommand {
@@ -320,7 +316,7 @@ void cFEGameCalendar::ShowGamesBehind(unsigned int team) {
     if (cSeason::Get()->IsRegularSeason()) {
         int level = lbl_8061930C->GetTeamLevel(team);
         int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
-        sprintf(text, "%.1f", fn_80574A04(cSeason::Get()->GetStandings(level), division, team));
+        sprintf(text, "%.1f", cSeason::Get()->GetStandings(level)->GetGamesBehind(division, team));
         GetPath("RIGHTSIDE/GB")->AsText()->SetText(text);
     } else {
         GetPath("RIGHTSIDE/GB")->SetVisible(false);
@@ -462,7 +458,7 @@ void cFEGameCalendar::OnSeasonPartOver() {
     calendar->SetUnk130(1);
     cFEScreenName name;
     if (cSeason::Get()->IsPlayoffs()) {
-        if (fn_805562B8(lbl_8061930C->GetLabelRowWord(0)))
+        if (IsWorldChampion(lbl_8061930C->GetLabelRowWord(0)))
             name = "WINNER";
         else
             name = "PLAYOFFEND";
