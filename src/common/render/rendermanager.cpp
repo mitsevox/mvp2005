@@ -19,6 +19,7 @@
 #include "realcore/realsystem/inittmr.h"
 #include "realgraph/realshape/shape.h"
 #include "common/render/debugtext.h"
+#include "unk/platformruntime.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -27,7 +28,6 @@
 extern "C" {
 void FONT_drawtext16(FONT* font, float x, float y, const unsigned short* text);
 void FONT_drawtextfa(FONT* font, float x, float y, const char* format, ...);
-FONT* fn_800057E4();
 int SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay);
 void DCStoreRange(void* address, unsigned long size);
 void ReleaseResourceArchiveBuffer(void* buffer, int archive);
@@ -577,7 +577,7 @@ void cRenderManager::DrawText(float x, float y, const unsigned short* text, int 
     if (lbl_8061E978)
         font = lbl_8061E978->GetFont(fontIndex);
     if (!font)
-        font = fn_800057E4();
+        font = GetDebugFont();
     if (!white)
         font->states[0] = cFloatColor(0.71f, 0.675f, 0.585f, 1.0f, 1.0f).PackRgba();
     else

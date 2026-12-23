@@ -127,10 +127,6 @@ extern const char* lbl_8061E97C[30];
 // The size of an unpacked logo file.
 extern const int lbl_805E0F88;
 
-// The font that is built into the game: its file and the font made from it.
-extern "C" void* fn_800057D8();
-extern "C" FONT* fn_800057E4();
-
 void CopyPictureColors(void* destination, void* source);
 extern "C" ResourceLoadGroup* FindResourceLoadGroup(ResourceArchiveCache* cache, EAGL::TAR* texture);
 extern "C" ResourceLoadGroup* AcquireResourceLoadGroup(ResourceArchiveCache* cache);
@@ -1385,13 +1381,13 @@ void cAssetManager::LoadFont(int font)
         strcat(path, language);
         strcat(path, ".gfn");
         if (font == kReservedFont)
-            mFontBuffers[font] = fn_800057D8();
+            mFontBuffers[font] = GetDebugFontData();
         else
             mFontBuffers[font] = LoadPackedResourceFile(path, 0x400);
     }
     if (!mFonts[font]) {
         if (font == kReservedFont)
-            mFonts[font] = fn_800057E4();
+            mFonts[font] = GetDebugFont();
         else
             mFonts[font] = FONT_create((FONT*)mFontBuffers[font]);
         FONT_setdepth(mFonts[font], 0.0f);
