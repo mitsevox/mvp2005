@@ -109,6 +109,7 @@ public:
     cFEGridGroup* AsGridGroup();       // 0x800C8060
     cFESKUShapeList* AsSKUShapeList(); // 0x800C8064
     cFEFrame* AsFrame();               // 0x800C8068
+    cFEElement* AsElement();           // 0x800C806C
 
     // Prints what the element is; the retail game only makes the text.
     void Print();

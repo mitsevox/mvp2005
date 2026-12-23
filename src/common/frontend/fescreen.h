@@ -108,8 +108,8 @@ public:
     virtual void Unk240() {}
     virtual bool Unk248(cFEElement* element) { return false; }
     // The pointer picked an element of the screen; row and column are the cell of a grid.
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value) { return false; }
-    virtual bool Unk258(cFEElement* element, int row, int column, int value) { return false; }
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column) { return false; }
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column) { return false; }
     // Counts to the depth of every element. What it printed is gone.
     virtual void PrintElements();
     // Whether the screen has no arrangements to look for.

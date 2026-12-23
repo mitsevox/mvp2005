@@ -905,6 +905,8 @@ public:
 
     int GetStadium() const { return mStadium; }
     cJumbotronPicture* GetJumbotronPicture() { return &mJumbotronPicture; }
+    // The grain and flicker of an old film.
+    cFilmGrain* GetFilmGrain() { return &mFilmGrain; }
     int IsJumbotronPictureShown() const { return mJumbotronPicture.mIsShown; }
     SHAPE* GetJumbotronShape() const { return mJumbotronPicture.mShape; }
     cBallparkGeometry* GetBallparkGeometry() const { return mBallparkGeometry; }
@@ -1219,6 +1221,7 @@ public:
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     cPackedAssetCache* GetPackedAssetCache() { return &mPackedAssetCache; }
     cJumbotronPicture* GetJumbotronPicture() { return mStadium.GetJumbotronPicture(); }
+    cFilmGrain* GetFilmGrain() { return mStadium.GetFilmGrain(); }
     // The ballpark that is loaded.
     int GetLoadedStadium() const { return mStadium.GetStadium(); }
     void ShowStadiumGroups() { mStadium.ShowTaggedGroups(); }
@@ -1239,7 +1242,9 @@ public:
     void ReleaseBatterAnimations(cInGameTeam* team, int playerID);
     void ReleasePitcherAnimations(cInGameTeam* team, int playerID);
     void PrepareHead(const AssetTextureKey* key);
+    // How the grass of the next ballpark is mowed, one of the kMowPattern values.
     int GetMowPattern() const { return mMowPattern; }
+    void SetMowPattern(int pattern) { mMowPattern = pattern; }
     // The batting minigame's targets: one picture as they appear, and one they fade into.
     EAGL::TAR* GetTargetTexture() const { return mStadium.GetTargetTexture(); }
     EAGL::TAR* GetBallShadowTexture() const { return mPreloadAssets.mBallShadowTexture; }

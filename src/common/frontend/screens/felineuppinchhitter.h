@@ -6,6 +6,7 @@
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
+class cFEBatPitchInfo;
 class cFEGridGroup;
 class cFENavBar;
 
@@ -57,7 +58,7 @@ private:
     cFEGridGroup* mCell2;
     cFENavBar* mNavBar;
     cFEPlayerInfoBar* mPlayerInfoBar;
-    cFEScreen* mBatPitchInfo;
+    cFEBatPitchInfo* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;

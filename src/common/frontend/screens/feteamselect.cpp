@@ -15,13 +15,11 @@
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fecontrollerselect.h"
 #include "common/frontend/screens/fesmartoptions.h"
+#include "common/frontend/screens/festadium.h"
 #include "common/frontend/screens/feunpluggedctrl.h"
 
 // Starts a season for the manager mode with a game of two clubs.
 void SetUpGame(unsigned int home, unsigned int away, int homeController, int awayController);
-// Two values of the weather of a park.
-extern "C" int fn_8014013C(int park);
-extern "C" int fn_8014014C(int park);
 
 // Gives each side the panels its kind of game needs.
 cFETeamSelect::cFETeamSelect(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -250,8 +248,8 @@ void cFETeamSelect::PlaceGame(cBackend* game)
     game->mConditions->mClimate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
     game->mConditions->SetStadium(stadium);
     game->SetTimeOfDay(timeOfDay);
-    game->mConditions->mUnk30 = fn_8014013C(park);
-    game->mConditions->mUnk34 = fn_8014014C(park);
+    game->mConditions->mWindSpeed = GetBallparkWindSpeed(park);
+    game->mConditions->mWindDirection = GetBallparkWindDirection(park);
     game->mConditions->mUnk1C = springLeague;
 }
 

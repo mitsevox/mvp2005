@@ -142,8 +142,8 @@ void cGameSettings::Reset(int first)
     mUnk140 = 2;
     mUnk12C = 1;
     mUnk144 = 0;
-    mUnk110[0] = -1;
-    mUnk110[1] = -1;
+    mSongBannerPosition[0] = -1;
+    mSongBannerPosition[1] = -1;
     mUnk68 = 0;
     mControllerSlots[0] = -1;
     mControllerSlots[1] = -1;
@@ -382,7 +382,7 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mControllerSlots, sizeof(mControllerSlots));
     transfer.TransferBytes(cursor, &mSceneType, sizeof(mSceneType));
     transfer.TransferBytes(cursor, &mUniforms, sizeof(mUniforms));
-    transfer.TransferBytes(cursor, &mUnk110, sizeof(mUnk110));
+    transfer.TransferBytes(cursor, &mSongBannerPosition, sizeof(mSongBannerPosition));
     transfer.TransferBytes(cursor, &mUnk114, sizeof(mUnk114));
     transfer.TransferBytes(cursor, &mUnk118, sizeof(mUnk118));
     transfer.TransferBytes(cursor, &mUnk11C, sizeof(mUnk11C));

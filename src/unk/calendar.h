@@ -23,7 +23,7 @@ struct PackedCalendarDate {
 };
 
 // The three parts of the day that a game can start in.
-enum { TIME_DAY, TIME_EVENING, TIME_NIGHT };
+enum { TIME_DAY, TIME_EVENING, TIME_NIGHT, NUM_TIMES };
 
 // A time of day, in minutes from midnight and in hours and minutes.
 extern "C" int HoursAndMinutesToMinutes(HoursAndMinutes time);

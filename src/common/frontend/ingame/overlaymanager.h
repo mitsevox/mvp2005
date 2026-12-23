@@ -87,6 +87,8 @@ public:
     // Whether the practice mode has reached its end.
     virtual int IsFinished() { return mFinished; }
 
+    // Whether the player of this scene won a two-player mini-game.
+    bool IsWinner(cTPScene* scene) { return GetResult() == FindScene(scene); }
     // What Finish was told.
     int GetResult() { return mResult; }
 

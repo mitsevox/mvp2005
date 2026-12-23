@@ -13,6 +13,7 @@ class cFEScreenAnim;
 class cFEShape;
 class cFEShapeList;
 class cFEText;
+class cFETextList;
 class cGameSettings;
 
 // The player goes from the pause menu back to the game. A scene's node raises it.
@@ -48,6 +49,10 @@ extern "C" void fn_802D7ADC();
 
 // The box with the inning, the count, the outs and the score.
 void ShowGameSituation(cFEGroup* group);
+// The same for a box whose parts the caller has found. The logos may be missing.
+void ShowGameStatus(cFEGroup* inning, cFEShapeList* half, cFEGroup* count, cFEGroup* outsGroup,
+                    cFEGroup* score, cFETextList* away, cFETextList* home, cFEShapeList* awayLogo,
+                    cFEShapeList* homeLogo);
 // All the hits a club has, player by player.
 inline int GetTeamHits(cInGameTeam* team) {
     int hits = 0;
@@ -75,6 +80,11 @@ void ShowRunners(cFEGroup* group);
 void ShowWind(cFEGroup* group);
 // The next three batters, and the pitcher and the batter of now.
 void ShowMatchup(cFEGroup* group);
+// The name of a pitch, in the color of that pitch.
+void ShowPitchName(int pitch, cFEText* text);
+// The faces, the teams and the scores of the two players of a showdown.
+void ShowShowdownPlayers(cFEGroup* group, int sceneType, int gameOver);
+void ShowShowdownPlayer(cTPScene* scene, cFEGroup* group, int gameOver);
 
 // The two ways to write an average: with three digits as in ".300", and with two as in "3.50".
 void FormatAverage(char* text, float average);

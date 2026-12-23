@@ -172,6 +172,8 @@ public:
     void ResetState();
     void CheckFullyUpgraded();
     void SetStoredKey(int key);
+    // The key of the ballpark in the database.
+    int GetStoredKey() const { return mStoredKey; }
     cStadiumOptions* GetOptions(int index);
     cStadiumUpgrade* GetUpgrade(int index);
     // The part of the upgrades that has been built, from 0 to 1.

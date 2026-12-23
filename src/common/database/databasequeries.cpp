@@ -55,15 +55,9 @@ extern const int gUnlockablePlayerLastNames[NUM_UNLOCKABLE_PLAYERS];
 // The days in a number of years, with the leap years evened out.
 inline int YearsToDays(unsigned int years) { return int(years * 365.25f); }
 
-// The ballparks after the 30 of the major league clubs: 16 that are nobody's home, nine for the minor
-// league clubs and the one that an owner builds.
-enum {
-    FIRST_MINOR_LEAGUE_BALLPARK = 46,
-    MINIGAME_BALLPARK = 52,
-    NUM_BALLPARKS = PARK_OWNER + 1,
-    MINOR_LEAGUE_TEAM = 41,
-    NUM_ALL_STAR_BALLPARKS = 32
-};
+// The ballpark that the minigames' stadiums count as, and the team that stands for all of the minor
+// league clubs.
+enum { MINIGAME_BALLPARK = 52, MINOR_LEAGUE_TEAM = 41, NUM_ALL_STAR_BALLPARKS = 32 };
 extern const int gAllStarBallparks[NUM_ALL_STAR_BALLPARKS];
 extern const int gTeamBallparks[NUM_TEAMS];
 extern const int gTeamSecondBallparks[NUM_TEAMS];
@@ -683,7 +677,7 @@ int GetStadiumBallpark(int stadium)
 }
 
 // Whether a ballpark is one of the 16 that are nobody's home.
-int IsNeutralBallpark(int ballpark)
+bool IsNeutralBallpark(int ballpark)
 {
     return ballpark >= FIRST_NEUTRAL_BALLPARK && ballpark < FIRST_MINOR_LEAGUE_BALLPARK;
 }
