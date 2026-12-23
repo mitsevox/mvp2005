@@ -16,7 +16,6 @@
 #include <string.h>
 
 extern int gPlatformPollingGate;
-extern char* kAnyFile;
 
 // The second line on the console's card screen.
 static const char* kCommentFormat = "%s-%s";

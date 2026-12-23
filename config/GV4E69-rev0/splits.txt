@@ -426,11 +426,13 @@ rcmp/Unk8038E748.cpp:
 
 rcmp/rcmpbase.cpp:
 	.text       start:0x8038E7B8 end:0x8038EC58
+	.ctordtor   start:0x805A2CB4 end:0x805A2CB8 align:4
 	.rodata     start:0x806060E8 end:0x80606120
 	.bss        start:0x80699B94 end:0x80699BA4
 
 rcmp/rcmp_vp6_codec.cpp:
 	.text       start:0x8038EC58 end:0x8038F73C
+	.ctordtor   start:0x805A2CB8 end:0x805A2CBC align:4
 	.rodata     start:0x80606120 end:0x806062A0
 	.bss        start:0x80699BA4 end:0x80699BB8
 	.sbss       start:0x806EF380 end:0x806EF388
@@ -1258,6 +1260,12 @@ realcore/realmem/Unk803EE5A0.cpp:
 
 realmemcard/gc_interface.cpp:
 	.text       start:0x803EE8F8 end:0x803F00FC
+	.ctordtor   start:0x805A2D14 end:0x805A2D18 align:4
+	.rodata     start:0x8060E0A8 end:0x8060E388
+	.bss        start:0x806AACF4 end:0x806AB558 align:4
+	.bss        start:0x806EE950 end:0x806EE9B0 align:4 common
+	.sdata      start:0x806EEA1C end:0x806EEA44 align:4
+	.sbss       start:0x806EF45C end:0x806EF464 align:4
 
 realmemcard/gc_public.cpp:
 	.text       start:0x803F00FC end:0x803F13A0

@@ -343,18 +343,25 @@ def SndObject(status: bool, unit: str) -> Object:
     return Object(status, unit)
 
 
-BINUTILS = config.binutils_path or config.build_dir / "binutils"
+INIT_LISTS_IMPLICIT = [
+    Path("tools/init_lists.py"),
+    Path("tools/linkonce_data.py"),
+    Path("tools/strip_unused.py"),
+    Path("orig") / config.version / "sys" / "main.dol",
+    Path("config") / config.version / "splits.txt",
+    Path("config") / config.version / "symbols.txt",
+]
 
 
-# A file with a global object lists its start-up function in .ctors, which GCC keeps apart. SN's link
-# gathered every file's list in one section with the exit functions' after it; dtk names that
-# .ctordtor, so ours takes the same name and links where its splits.txt range puts it.
+# A file with a global object has a start-up function, listed in .ctors, and an exit function when the
+# object has a destructor, listed in .dtors. tools/init_lists.py fits both to the original's lists.
+# GameObject runs the same step for its Matching units.
 def StaticInitObject(status: bool, unit: str) -> Object:
     return Object(
         status,
         unit,
-        post_build=[f"{BINUTILS / 'powerpc-eabi-objcopy'} --rename-section .ctors=.ctordtor {{out}}"],
-        post_build_implicit=[BINUTILS],
+        post_build=[f"$python tools/init_lists.py --unit {unit} {{out}}"],
+        post_build_implicit=INIT_LISTS_IMPLICIT,
     )
 
 
@@ -451,15 +458,12 @@ def GameObject(status: bool, unit: str) -> Object:
         unit,
         post_build=[
             f"$python tools/linkonce_data.py {strict}{{out}}",
+            *([f"$python tools/init_lists.py --unit {unit} {{out}}"] if status else []),
             f"$python tools/strip_unused.py --gcc --unit {unit} {{out}}",
             *([f"$python tools/leftover_data.py --unit {unit} {{out}}"] if status else []),
         ],
         post_build_implicit=[
-            Path("tools/strip_unused.py"),
-            Path("tools/linkonce_data.py"),
-            Path("orig") / config.version / "sys" / "main.dol",
-            Path("config") / config.version / "splits.txt",
-            Path("config") / config.version / "symbols.txt",
+            *INIT_LISTS_IMPLICIT,
             *([Path("tools/leftover_data.py"), Path("config") / config.version / "leftover_data.tsv"] if status else []),
         ],
     )
@@ -645,13 +649,13 @@ config.libs = [
     RcmpLib(
         "rcmp",
         [
-            RcmpObject(NonMatching, "rcmp/rcmpbase.cpp"),
+            RcmpObject(Matching, "rcmp/rcmpbase.cpp"),
         ],
     ),
     RcmpLib(
         "rcmpdecoder",
         [
-            RcmpObject(NonMatching, "rcmp/rcmp_vp6_codec.cpp"),
+            RcmpObject(Matching, "rcmp/rcmp_vp6_codec.cpp"),
             Object(Matching, "rcmp/rcmp_vp6_codec_chunk_types.cpp"),
             RcmpObject(Matching, "rcmp/rcmp_mad_codec.cpp"),
             Object(Matching, "rcmp/rcmp_mad_codec_chunk_types.cpp"),
@@ -716,7 +720,7 @@ config.libs = [
     ),
     RealmemcardLib(
         [
-            Object(NonMatching, "realmemcard/gc_interface.cpp"),
+            GameObject(Matching, "realmemcard/gc_interface.cpp"),
             Object(Matching, "realmemcard/gc_public.cpp"),
             SnObject(Matching, "realmemcard/interfaceimp.cpp"),
             Object(Matching, "realmemcard/locale.cpp"),
