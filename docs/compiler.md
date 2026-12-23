@@ -149,13 +149,13 @@ two orders can be told apart and whose functions are all written, the original h
 | viewport_cmn.cpp | 10/10 | 10/10 | differs | same |
 
 The rest of the files, measured again on 2026-12-22 with objdiff (the order compares the functions
-both objects have):
+both objects have); dlopen, fonteagl and profiler_cmn again on 2026-12-23:
 
 | File | Exact at `-O2 -G0` | Exact at `-O3 -G0` | Order at `-O2` | Order at `-O3` |
 | --- | ---: | ---: | --- | --- |
-| dlopen.cpp | 16/21 | 20/21 | differs | same |
-| fonteagl.cpp | 7/9 | 7/9 | differs | same |
-| profiler_cmn.cpp | 11/13 | 13/13 | differs | differs |
+| dlopen.cpp | 19/21 | 21/21 | differs | same |
+| fonteagl.cpp | 8/9 | 8/9 | differs | same |
+| profiler_cmn.cpp | 11/13 | 13/13 | differs | same |
 | rendercontext.cpp | 54/61 | 61/61 | differs | same |
 | singledraw.cpp | 16/31 | 31/31 | differs | same |
 | state.cpp | 32/32 | 32/32 | differs | same |
@@ -178,9 +178,11 @@ OpenProfileSection's. Marking such a function `inline` drops its copy instead.
 
 profiler_cmn.cpp was read as `-O2` before, because the Profiler constructor calls
 OpenProfileSection and CloseProfileSection. At `-O3` GCC can only inline a function it has already
-compiled, and the constructor comes before those two. The same rule gives the static initializer
-its calls to AddRegionToList and RemoveRegionFromList: the region's constructor and destructor are
-defined before the two list functions, and the initializer is exact with that order.
+compiled, and the constructor comes after those two. The calls stay because they are made in an
+inline member of the class (`Interrupt`), which is compiled with the header, before both. The same
+rule gives the static initializer its calls to AddRegionToList and RemoveRegionFromList: the
+region's constructor and destructor are defined before the two list functions, and the initializer
+is exact with that order.
 
 The other flags:
 
@@ -197,7 +199,7 @@ library's `_impure_ptr` through it at 0x803E73D8, while the same function reads 
 with `lis`. The declaration carries the small-data attribute (`include/libc/stdio.h`).
 
 **EAGL's data (2026-12-21):** the statics that a constructor fills in sit in `.data` in device, tar,
-tevstage, texturerc and viewport, among the initialized ones. GCC 2.95 puts such a static in `.bss`
+tevstage, texturerc, viewport and profiler_cmn, among the initialized ones. GCC 2.95 puts such a static in `.bss`
 unless its declaration names a section, so those class declarations carry
 `__attribute__((section(".data")))` (`EAGL_DATA`, `src/eagl/base.h`). viewport's
 `DEFAULT_BASE_VERBOSITY`, a `const int`, is in `.data` too, which the attribute also gives. The

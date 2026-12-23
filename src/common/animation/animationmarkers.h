@@ -6,15 +6,6 @@
 // The events an animation can carry: each marks a moment of the animation, such as the ball leaving
 // the hand, and is sent to the player as the animation reaches it.
 
-// Tuning type ids worked out as the game starts.
-extern unsigned int lbl_8068D5C0;
-extern unsigned int lbl_8068D5C4;
-extern unsigned int lbl_8068D5D0;
-extern unsigned int lbl_8068D5D4;
-extern unsigned int lbl_8068D5D8;
-extern unsigned int lbl_8068D5DC;
-extern unsigned int lbl_8068D5E0;
-
 // Records the selected dirt locations for an animation event.
 class cDirtEvent : public cAnimationMarker {
 public:
@@ -507,7 +498,7 @@ public:
     // Identifies the marker by name in the tuning registry.
     virtual const char* GetName() { return ClassName(); }
     // Supplies the marker's tuning ID.
-    virtual unsigned int GetTypeId() { return lbl_8068D5C0; }
+    virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     // Selects the notification specific to this marker.
     virtual int GetMarkerKind() { return MARKER_KIND; }
@@ -515,6 +506,8 @@ public:
 private:
     enum { MARKER_KIND = 17 };
     static const char* ClassName() { return "cEndSlide"; }
+    // Worked out as the game starts.
+    static unsigned int sTypeId;
 };
 
 // Marks the start of a warp in the animation.
@@ -526,7 +519,7 @@ public:
     // Identifies the marker by name in the tuning registry.
     virtual const char* GetName() { return ClassName(); }
     // Supplies the marker's tuning ID.
-    virtual unsigned int GetTypeId() { return lbl_8068D5C4; }
+    virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     // Selects the notification specific to this marker.
     virtual int GetMarkerKind() { return MARKER_KIND; }
@@ -534,6 +527,8 @@ public:
 private:
     enum { MARKER_KIND = 30 };
     static const char* ClassName() { return "cBeginWarp"; }
+    // Worked out as the game starts.
+    static unsigned int sTypeId;
 };
 
 // Marks an animation point where a warp can end.
@@ -626,7 +621,7 @@ public:
     // Supplies the name used in the tuning registry.
     virtual const char* GetName() { return ClassName(); }
     // Supplies the type ID computed by the animation unit initializer.
-    virtual unsigned int GetTypeId() { return lbl_8068D5D0; }
+    virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
     // Selects the notification for this marker.
@@ -635,6 +630,8 @@ public:
 private:
     enum { MARKER_KIND = 22 };
     static const char* ClassName() { return "cHandAnimIdle"; }
+    // Worked out as the game starts.
+    static unsigned int sTypeId;
 };
 
 // Selects the closed position for the hand animation.
@@ -646,7 +643,7 @@ public:
     // Supplies the name used in the tuning registry.
     virtual const char* GetName() { return ClassName(); }
     // Supplies the type ID computed by the animation unit initializer.
-    virtual unsigned int GetTypeId() { return lbl_8068D5D4; }
+    virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
     // Selects the notification for this marker.
@@ -655,6 +652,8 @@ public:
 private:
     enum { MARKER_KIND = 23 };
     static const char* ClassName() { return "cHandAnimClosed"; }
+    // Worked out as the game starts.
+    static unsigned int sTypeId;
 };
 
 // Selects the ball-holding position for the hand animation.
@@ -666,7 +665,7 @@ public:
     // Supplies the name used in the tuning registry.
     virtual const char* GetName() { return ClassName(); }
     // Supplies the type ID computed by the animation unit initializer.
-    virtual unsigned int GetTypeId() { return lbl_8068D5D8; }
+    virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
     // Selects the notification for this marker.
@@ -675,6 +674,8 @@ public:
 private:
     enum { MARKER_KIND = 24 };
     static const char* ClassName() { return "cHandAnimHoldBall"; }
+    // Worked out as the game starts.
+    static unsigned int sTypeId;
 };
 
 // Exposes the flag and timing for head tracking.
@@ -686,7 +687,7 @@ public:
     // Supplies the name used in the tuning registry.
     virtual const char* GetName() { return ClassName(); }
     // Supplies the type ID computed by the animation unit initializer.
-    virtual unsigned int GetTypeId() { return lbl_8068D5DC; }
+    virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     virtual void Register();
     virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
@@ -701,6 +702,8 @@ public:
 private:
     enum { MARKER_KIND = 32 };
     static const char* ClassName() { return "cHeadTracking"; }
+    // Worked out as the game starts.
+    static unsigned int sTypeId;
     bool mHeadTracking;
     float mDurationSeconds;
     float mSecondsToTurn;
@@ -965,7 +968,7 @@ public:
     // Identifies the marker by name in the tuning registry.
     virtual const char* GetName() { return ClassName(); }
     // Supplies the marker's tuning ID.
-    virtual unsigned int GetTypeId() { return lbl_8068D5E0; }
+    virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     virtual void Register();
     virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
@@ -975,6 +978,8 @@ public:
 private:
     enum { MARKER_KIND = 40 };
     static const char* ClassName() { return "cChangeActionState"; }
+    // Worked out as the game starts.
+    static unsigned int sTypeId;
     int mActionState;
 };
 

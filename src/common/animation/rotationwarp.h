@@ -1,5 +1,4 @@
 // The rotation and placement warp classes take their names from the retail tuning records.
-// In progress: cFudgePosRotWarp::Fit is declared only.
 #ifndef ROTATIONWARP_H
 #define ROTATIONWARP_H
 
@@ -70,10 +69,10 @@ public:
     virtual void SetTarget(cChooseContext* context, cChooseTarget* target);
 
 private:
-    // Works out the offset, the turn and the speed that bring the player from a position to the
-    // target as the animations reach the target event.
-    void Fit(const COORD3& target, cChoice* choice, cPlayer* player, float heading, int playing,
-             unsigned int kind, const COORD3& position);
+    // Works out the offset that brings the player from a position to the target as the animation
+    // reaches the target event.
+    void Fit(const COORD3& target, cChoice* choice, cPlayer* player, int playing,
+             unsigned int kind, const COORD3& position, float heading);
 
     static const char* sName;
     unsigned int mStart;   // 0x04 start time event

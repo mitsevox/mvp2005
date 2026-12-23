@@ -458,7 +458,7 @@ int cUserPickupBallGoal::UpdateStand(cPlayer* player, float speed)
         player->mRecord734.SetInUse(kValue36, IsTeammateNear(player, mFieldingPoint));
     }
     if (IsAnimationCode9Or11(player, 0) || IsAnimationCode24(player, 0)) {
-        bool hasBall = mUnk38 != 0 && mUnk38 != 1 && ball->mAttachedPlayer == player;
+        bool hasBall = mUnk38 != kPaceWalk && mUnk38 != kPaceJog && ball->mAttachedPlayer == player;
         player->mRecord734.SetInUse(kValue15, hasBall);
         const float turn = AngleBetween(heading, way);
         player->mRecord734.SetValue(kValue19, turn);
@@ -1110,7 +1110,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
         default: {
             const float runSpeed = player->mFloat724;
             player->SetRunSpeed(runSpeed);
-            node->StartState(10.0f, 0x2D9F492A, 0);
+            node->StartState(0x2D9F492A, 10.0f, 0);
             return PICKUP_STRAFE;
         }
         }
@@ -1155,7 +1155,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
         mHasRun = true;
 
     if (IsAnimationCode13(player, 0)) {
-        node->StartState(5.0f, 0xEA68D008, 0);
+        node->StartState(0xEA68D008, 5.0f, 0);
         return PICKUP_STOP_STRAFE;
     }
     if (IsAnimationCode12(player, 0)) {
@@ -1166,7 +1166,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
             float time = 0.0f;
             node->PlayAhead(&state, node->mUnk83C, lbl_806242B8, &time, 0);
             if (time > 5.0f / 60.0f) {
-                node->StartState(5.0f, 0xEA68D008, 0);
+                node->StartState(0xEA68D008, 5.0f, 0);
                 return PICKUP_STOP_STRAFE;
             }
         }
@@ -1252,7 +1252,7 @@ int cUserPickupBallGoal::UpdateRun(cPlayer* player, float speed)
         default: {
             const float runSpeed = player->mFloat724;
             player->SetRunSpeed(runSpeed);
-            node->StartState(10.0f, 0x2D9F492A, 0);
+            node->StartState(0x2D9F492A, 10.0f, 0);
             return PICKUP_RUN;
         }
         }
@@ -1299,7 +1299,7 @@ int cUserPickupBallGoal::UpdateRun(cPlayer* player, float speed)
         mHasRun = true;
 
     if (IsAnimationCode13(player, 0)) {
-        node->StartState(5.0f, 0xEA68D008, 0);
+        node->StartState(0xEA68D008, 5.0f, 0);
         return PICKUP_STOP_RUN;
     }
     if (IsAnimationCode12(player, 0)) {
@@ -1310,7 +1310,7 @@ int cUserPickupBallGoal::UpdateRun(cPlayer* player, float speed)
             float time = 0.0f;
             node->PlayAhead(&state, node->mUnk83C, lbl_806242B8, &time, 0);
             if (time > 5.0f / 60.0f) {
-                node->StartState(5.0f, 0xEA68D008, 0);
+                node->StartState(0xEA68D008, 5.0f, 0);
                 return PICKUP_STOP_RUN;
             }
         }
@@ -1575,7 +1575,7 @@ bool cUserPickupBallGoal::WaitForFlyBall(cPlayer* player, float heading, unsigne
         const float time = player->mScene->GetFrameTime();
         if (mFallTime - time < 0.8f) {
             if (player->mNodes618[0]->mKindId != animation)
-                player->mNodes618[0]->StartState(3.0f, animation, 0);
+                player->mNodes618[0]->StartState(animation, 3.0f, 0);
             player->Unk80244858(heading);
             return true;
         }

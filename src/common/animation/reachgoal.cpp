@@ -339,7 +339,7 @@ void cMoveGoal::PrepareMovementSelection(cPlayer* player, cChooseTarget* target)
     if (mUnk0C <= 2) {
         if (player->mSlot == 1) {
             int free = 1;
-            if (mUnk34 == 1)
+            if (mUnk34 == kPaceJog)
                 free = 0;
             player->mRecord734.SetInUse(kValue48, free);
         }
@@ -884,8 +884,8 @@ bool cMoveGoal::HasSameGoal(const cMoveGoal* other, cPlayer* player)
             return mMode == other->GetMode();
         return false;
     }
-    int otherSetup = other->mUnk38 == 4 ? 3 : other->mUnk38;
-    int setup = mUnk38 == 4 ? 3 : mUnk38;
+    int otherSetup = other->mUnk38 == kPaceAllOut ? kPaceSprint : other->mUnk38;
+    int setup = mUnk38 == kPaceAllOut ? kPaceSprint : mUnk38;
     if (otherSetup != setup)
         return false;
     float range = player->GetMovementRange(mUnk40, 1);

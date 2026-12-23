@@ -98,7 +98,7 @@ void cScriptIdleGoal::Begin(cScriptCommandContext* context, int track, float, fl
         goal->SetUnk34(mUrgency);
         goal->SetUnk38(mIntensity);
         goal->SetUnk40(mAccuracy);
-        fn_80287DB8(goal, mStyle);
+        goal->SetPose(mStyle);
         SubmitScriptAction(player, action);
     }
 }

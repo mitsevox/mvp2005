@@ -920,7 +920,7 @@ void BaseballSounds::OnCaught()
                     cPlayerAction* action = event->mPlayer->mActions;
                     if (action) {
                         cCatchGoal* goal = action->GetCatch();
-                        if (goal && goal->GetAnimation() == 5) {
+                        if (goal && goal->GetAnimation() == kCatchPitchBlock) {
                             Say(SITUATION_PITCH_BLOCKED, mScenes[0]->GetLastFrameTime());
                         }
                     }

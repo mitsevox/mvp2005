@@ -1872,7 +1872,7 @@ void cTPScene::BuildCatchAndTagCaches()
             node->SetState(0xA87C30D2, false, 0);
             node->SetState(0x4F7CB175, false, 0);
             node->SetState(0x9EF2CB16, false, 0);
-            node->StartState(0.0f, 0, 0);
+            node->StartState(0, 0.0f, 0);
         }
     }
     ReportDebugMessage("Done Building Catch Net and Tag Net Caches\n");

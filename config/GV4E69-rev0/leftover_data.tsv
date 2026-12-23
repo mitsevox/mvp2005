@@ -67,6 +67,13 @@ common/input/input_all.cpp	.rodata	leftover	0x805E45D0	0x805E4614	path string of
 common/input/input_all.cpp	.rodata	leftover	0x805E4614	0x805E4618	the text 0, the condition of the same assert
 common/input/input_all.cpp	.rodata	leftover	0x805E50DC	0x805E50E0	float 0 of a function the linker dropped
 common/input/input_all.cpp	.rodata	leftover	0x805E510C	0x805E511C	floats 0.159155 (1 / 2pi), 0.5, 2pi and 0.392699 (pi / 8) of a function the linker dropped: IsPadAngleWithinEighthTurn with half its angle
+eagl/dlopen.cpp	.rodata	leftover	0x8060D170	0x8060D190	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in eagl/model.cpp
+eagl/dlopen.cpp	.rodata	leftover	0x8060D69C	0x8060D6A4	string "Model", of a function the linker dropped between Resolve and Initialize
+eagl/dlopen.cpp	.rodata	leftover	0x8060D8F4	0x8060D914	string "DynamicLoader::AddPatchAddress", of a function the linker dropped after dlsym
+eagl/spheremapmanager.cpp	.rodata	leftover	0x8060A53C	0x8060A55C	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in eagl/model.cpp
+eagl/spheremapmanager.cpp	.rodata	leftover	0x8060A57C	0x8060A640	a line of equals signs and the text of EAGL's 'has been deprecated' warning for SetSphereMapFilename, which names SetSphereModelFile as its replacement; the linker dropped the function
+eagl/spheremapmanager.cpp	.rodata	filler	0x8060A640	0x8060A640	our object pads 4 bytes before BuildHemisphere's int-to-float double; with the leftovers in place it needs none
+eagl/spheremapmanager.cpp	.rodata	leftover	0x8060AC68	0x8060AC70	string "shape_", after the last constant our code uses, of a function the linker dropped
 gc/discdrive.cpp	.rodata	leftover	0x805A316C	0x805A319C	path string of geomsphere.h, from an inline the game never uses
 gc/discdrive.cpp	.rodata	leftover	0x805A319C	0x805A31D0	path string of geomspheremesh.h, from an inline the game never uses
 gc/discdrive.cpp	.rodata	leftover	0x805A31D0	0x805A3200	path string of geomskeleton.h, from an inline the game never uses

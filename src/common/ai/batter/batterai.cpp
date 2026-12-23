@@ -585,7 +585,7 @@ void cBatterAI::SetUpBatter(cPlayer* batter) {
     action = batter->TakePooledActions(1);
     cActionGoalUnk2* stand = action->StartStand();
     stand->SetDirection(facing);
-    fn_80287DB8(stand, 9);
+    stand->SetPose(kPoseBat);
     InstallOwnedAction(action);
     movement.SaveCurrentBase(0);
     batter->SetModelNoPose(0);
@@ -949,7 +949,7 @@ void cBatterAI::FinishSwing(int reason) {
     action = first->mNext;
     cActionGoalUnk2* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
-    fn_80287DB8(stand, 9);
+    stand->SetPose(kPoseBat);
     InstallOwnedAction(first);
 }
 
@@ -3027,7 +3027,7 @@ int cBatterAI::CheckForStep() {
             action = action->mNext;
             cActionGoalUnk2* stand = action->StartStand();
             stand->SetDirection(GetBatterFacing());
-            fn_80287DB8(stand, 9);
+            stand->SetPose(kPoseBat);
             InstallOwnedAction(first);
         }
     }
@@ -3132,7 +3132,7 @@ void cBatterAI::AbortBunt() {
     cPlayerAction* action = batter->TakePooledActions(1);
     cActionGoalUnk2* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
-    fn_80287DB8(stand, 9);
+    stand->SetPose(kPoseBat);
     InstallOwnedAction(action);
 }
 
@@ -3152,7 +3152,7 @@ void cBatterAI::CheckSwing() {
     first->StartSwing()->SetUnk48(2);
     cActionGoalUnk2* stand = first->mNext->StartStand();
     stand->SetDirection(GetBatterFacing());
-    fn_80287DB8(stand, 9);
+    stand->SetPose(kPoseBat);
     InstallOwnedAction(first);
     RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_CHECKSWING, 0, 0, 0);
 }
@@ -3180,7 +3180,7 @@ void cBatterAI::StartSwing() {
     action = action->mNext;
     cActionGoalUnk2* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
-    fn_80287DB8(stand, 9);
+    stand->SetPose(kPoseBat);
     float time = 0.0f;
     swing->PredictEvent(9, &time, 0, 0, 0);
     InstallOwnedAction(first);
