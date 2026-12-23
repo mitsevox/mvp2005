@@ -9,18 +9,21 @@
 #include "realcore/realmath.h"
 #include <math.h>
 
-// The game-side services GeomLib calls through gGeomLibHost. In progress (the word at 0x00).
+// The game-side services GeomLib calls through gGeomLibHost. A game that needs no others can use this class as it is.
 class GeomLibHost {
 public:
-    char mPad00[4];  // unknown: 0x00..0x03, member count and types not read yet
+    int mUnk00;  // 0x00 starts at 0; no code reads it
     // 0x04 vtable
-    virtual ~GeomLibHost();
+    GeomLibHost() : mUnk00(0) {}
+    virtual ~GeomLibHost() {}
     // Reports a failed check: cond false means the check at file:line failed.
-    virtual void Assert(bool cond, const char* file, int line);
-    virtual void Print(const char* text);
+    virtual void Assert(bool, const char*, int) {}
+    virtual void Print(const char*) {}
     // Allocates size bytes; tag names the allocation (GeomLib passes "X").
-    virtual void* Alloc(unsigned int size, const char* tag);
-    virtual void Free(void* block);
+    virtual void* Alloc(unsigned int size, const char*) { return new char[size]; }
+    virtual void Free(void* block) { delete[] (char*)block; }
+    // The size of an allocation. GeomLib never asks.
+    virtual int GetSize(void*) { return 0; }
 };
 
 extern GeomLibHost* gGeomLibHost;

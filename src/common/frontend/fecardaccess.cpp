@@ -55,9 +55,9 @@ void cFECardAccess::Prepare() {
     cOnDemandManager::Get()->ReleaseFinished();
     mData = lbl_8061930C->AllocateTransferScratch(&mDataSize, mSections);
     if (!mIcon)
-        mIcon = (char*)fn_802B9300("saveico.tpl", 0x100, 10, &mIconSize);
+        mIcon = (char*)LoadResource("saveico.tpl", 0x100, 10, &mIconSize);
     if (!mBanner)
-        mBanner = (char*)fn_802B9300("saveban.tpl", 0x100, 10, &mBannerSize);
+        mBanner = (char*)LoadResource("saveban.tpl", 0x100, 10, &mBannerSize);
     mDriver->SetRegion(mData, mDataSize, 1);
     mDriver->SetRegion(mIcon, mIconSize, 2);
     mDriver->SetRegion(mBanner, mBannerSize, 3);

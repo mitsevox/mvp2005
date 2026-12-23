@@ -292,29 +292,29 @@ void cPlayer::RollComebackerInjury(float speed, int spot)
     if (speed >= minSpeed && CanRollInjury()) {
         int injury = NUM_INJURIES;
         switch (spot) {
-        case 0:
-        case 11:
+        case BODYPART_HEAD:
+        case BODYPART_HELMET:
             injury = INJURY_PITCHER_COMEBACKER_11;
             break;
-        case 1:
-        case 2:
-        case 13:
-        case 14:
+        case BODYPART_RIGHT_UPPER_ARM:
+        case BODYPART_LEFT_UPPER_ARM:
+        case BODYPART_RIGHT_FOREARM:
+        case BODYPART_LEFT_FOREARM:
             injury = INJURY_PITCHER_COMEBACKER_7;
             break;
-        case 3:
-        case 4:
-        case 12:
+        case BODYPART_TORSO:
+        case BODYPART_BELLY:
+        case BODYPART_SKELETON:
             injury = INJURY_PITCHER_COMEBACKER;
             break;
-        case 5:
-        case 6:
+        case BODYPART_RIGHT_FOOT:
+        case BODYPART_LEFT_FOOT:
             injury = INJURY_PITCHER_COMEBACKER_10;
             break;
-        case 7:
-        case 8:
-        case 9:
-        case 10:
+        case BODYPART_RIGHT_SHIN:
+        case BODYPART_LEFT_SHIN:
+        case BODYPART_RIGHT_UPPER_LEG:
+        case BODYPART_LEFT_UPPER_LEG:
             injury = INJURY_PITCHER_COMEBACKER_9;
             break;
         }
@@ -416,51 +416,51 @@ void cPlayer::RollHitByPitchInjury()
         if (gForceInjuries || gForceInjury[INJURY_BATTER_HITBYPITCH])
             roll = 0.0f;
         if (roll < odds) {
-            switch (mInt92C) {
-            case 3:
-            case 4:
-            case 12:
+            switch (mHitBodyPart) {
+            case BODYPART_TORSO:
+            case BODYPART_BELLY:
+            case BODYPART_SKELETON:
                 ApplyInjury(INJURY_BATTER_HITBYPITCH);
                 break;
-            case 1:
+            case BODYPART_RIGHT_UPPER_ARM:
                 if (SceneSlot4())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_19);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_20);
                 break;
-            case 2:
+            case BODYPART_LEFT_UPPER_ARM:
                 if (SceneSlot4())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_20);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_19);
                 break;
-            case 13:
+            case BODYPART_RIGHT_FOREARM:
                 if (SceneSlot4())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_21);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_22);
                 break;
-            case 14:
+            case BODYPART_LEFT_FOREARM:
                 if (SceneSlot4())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_22);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_21);
                 break;
-            case 0:
-            case 11:
+            case BODYPART_HEAD:
+            case BODYPART_HELMET:
                 ApplyInjury(INJURY_BATTER_HITBYPITCH_23);
                 break;
-            case 6:
-            case 8:
-            case 10:
+            case BODYPART_LEFT_FOOT:
+            case BODYPART_LEFT_SHIN:
+            case BODYPART_LEFT_UPPER_LEG:
                 if (SceneSlot4())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_25);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_24);
                 break;
-            case 5:
-            case 7:
-            case 9:
+            case BODYPART_RIGHT_FOOT:
+            case BODYPART_RIGHT_SHIN:
+            case BODYPART_RIGHT_UPPER_LEG:
                 break;
             }
         } else if (gForceInjury[INJURY_BATTER_HITBYPITCH])

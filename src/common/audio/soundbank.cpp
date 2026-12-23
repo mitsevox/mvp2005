@@ -384,7 +384,7 @@ bool SoundBank::Load(const char* path, int type, const char* streamPath, int str
             }
         }
         if (ok == true) {
-            file = fn_802B9300(path, 0x400, 14, &length);
+            file = LoadResource(path, 0x400, 14, &length);
             if (length <= 0 || !file) {
                 ok = false;
             }
@@ -953,8 +953,8 @@ void SoundBankManager::RegisterInterfaces()
     int aems1Length = 0;
     if (!mInterfacesRegistered && ResourceFileExists("AUDIO/AEMS/TPEVENTS.CSI", 0)
         && ResourceFileExists("AUDIO/AEMS/TPEVENTS.A1C", 0)) {
-        mpInterfaces = fn_802B9300("AUDIO/AEMS/TPEVENTS.CSI", 0x400, 14, &interfacesLength);
-        mpAems1Interfaces = fn_802B9300("AUDIO/AEMS/TPEVENTS.A1C", 0x400, 14, &aems1Length);
+        mpInterfaces = LoadResource("AUDIO/AEMS/TPEVENTS.CSI", 0x400, 14, &interfacesLength);
+        mpAems1Interfaces = LoadResource("AUDIO/AEMS/TPEVENTS.A1C", 0x400, 14, &aems1Length);
         if (mpInterfaces && interfacesLength > 0 && mpAems1Interfaces && aems1Length > 0) {
             if (Csis::System::Subscribe(mpInterfaces) >= 0
                 && Snd::Aems::AddAems1CompatibilitySystem(mpAems1Interfaces) >= 0) {

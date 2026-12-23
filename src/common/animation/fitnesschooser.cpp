@@ -21,14 +21,6 @@ extern "C" {
 extern float lbl_8061E684;      // 0.4f: heights count less than ground distance
 extern float lbl_8061E688;      // 10.0f: inches added to a tag's reach
 extern float lbl_8061E68C;      // 25.0f: degrees a tag is turned to either side
-extern signed char lbl_806EF9C4;    // the left constraint node
-extern signed char lbl_806EF9C7;    // the hips node
-extern signed char lbl_806EF9C5;    // the right constraint node
-extern signed char lbl_806EF9C6;    // the left hand node
-extern signed char lbl_806EF9C9;    // the right hand node
-extern signed char lbl_806EF9CA;    // the left foot node
-extern signed char lbl_806EF9CB;    // the right foot node
-extern signed char lbl_806EF9DC;    // the upper spine node
 extern float lbl_8061E678;      // 12.0f: inches the ball may be over or under the glove
 extern float lbl_8061E67C;      // 24.0f: inches the glove may be from the ball's path
 extern float lbl_8061E694;      // 450.0f: how much steeper than flat a ball that drops is, squared
@@ -150,7 +142,7 @@ void cFitnessAnimList::GetCatch(int index, cChooseContext* context, cAnimAsset**
             unsigned char spread = (unsigned char)(catchBall->GetCatchSpread() * 0.5f);
             signed char direction = (signed char)(catchBall->GetDirection() * 0.5f);
             int overShoulder = catchBall->IsOverShoulder();
-            animation->GetNodePosition(context, lbl_806EF9C4, frame, &position, 0, 0);
+            animation->GetNodePosition(context, gLConstraintNode, frame, &position, 0, 0);
             float fraction = frame / animation->GetFrameCount();
             float seconds = frame / info->GetDataRate();
             float enterTime = 0.0f;
@@ -236,7 +228,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
             cTagRunner* tag = (cTagRunner*)events->GetEvent(tagIndex);
             frame = events->GetEventTime(tagIndex);
             duration = events->GetEventDuration(tagIndex);
-            animation->GetNodePosition(context, lbl_806EF9C7, 0.0f, &hips, &hipsAngle, 0);
+            animation->GetNodePosition(context, gHipsNode, 0.0f, &hips, &hipsAngle, 0);
             hips.y = 0.0f;
             for (int j = 0; j < GetMomentCount(); j++, i++) {
                 mEntries[i].mAsset = asset;
@@ -244,7 +236,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
                 mEntries[i].mTag.mDirection = tag->GetTagDirection() >> 1;
                 mEntries[i].mTag.mSpread = tag->GetTagSpread() >> 1;
                 float momentFrame = frame + duration * ((float)j / (GetMomentCount() - 1));
-                animation->GetNodePosition(context, lbl_806EF9C5, momentFrame, &position, 0, 0);
+                animation->GetNodePosition(context, gRConstraintNode, momentFrame, &position, 0, 0);
                 position.y *= lbl_8061E684;
                 SubtractFrom(position, hips);
                 MATRIX4_multyrot(&identity, -hipsAngle * 0.15915494f, &rotation);
@@ -905,12 +897,12 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
     EAGL::Transform placement;
     cFitnessTag tag;
     int nodes[cPackedPose::NODE_COUNT];
-    nodes[0] = lbl_806EF9C7;
-    nodes[1] = lbl_806EF9DC;
-    nodes[2] = lbl_806EF9CA;
-    nodes[3] = lbl_806EF9CB;
-    nodes[4] = lbl_806EF9C6;
-    nodes[5] = lbl_806EF9C9;
+    nodes[0] = gHipsNode;
+    nodes[1] = gUpperSpineNode;
+    nodes[2] = gLFootNode;
+    nodes[3] = gRFootNode;
+    nodes[4] = gLHandNode;
+    nodes[5] = gRHandNode;
     for (int i = 0; i < cPackedPose::NODE_COUNT; i++) {
         now[i] = gZeroCoord3;
         later[i] = gZeroCoord3;
