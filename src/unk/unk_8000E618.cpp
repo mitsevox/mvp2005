@@ -1,4 +1,5 @@
 #include "unk/platformruntime.h"
+#include "common/ai/general/basedirections.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 

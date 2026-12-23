@@ -1,6 +1,7 @@
 #include "unk/unk_800057D8.h"
 
 #include "gamelib/gamelib.h"
+#include "common/ai/general/basedirections.h"
 #include <dolphin/os/OSReset.h>
 
 // Allocates a session for the requested card slot through the backing allocator.

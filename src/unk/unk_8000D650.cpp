@@ -1,4 +1,5 @@
 #include "unk/platformruntime.h"
+#include "common/ai/general/basedirections.h"
 #include "realcore/realmem.h"
 #include <dolphin/os/OSReset.h>
 #include <dolphin/pad.h>
