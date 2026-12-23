@@ -244,9 +244,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The score is on the side of the screen where the batter does not stand in front of it.
-extern int gBattingHudLeftHanded;
-
 const void* BIG_entrydata(const void* header, const char* filename);
 extern "C" void TraceProgress(const char* text);
 extern "C" void MEMCLASS_purge(int memoryClass);

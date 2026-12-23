@@ -12,7 +12,11 @@ class cBackend;
 // hands them on to the bar work on that side. In progress.
 class cFEPlayerInfoBar : public cFEMenuScreen {
 public:
-    enum { NO_SIDE = 5 };
+    enum {
+        NO_SIDE = 5,
+        PAD_ANY = -1,
+        PAD_OWNER = -99 // the controller that the front end's settings name
+    };
 
     cFEPlayerInfoBar(const char* name, bool visible, bool enabled, int x, int y, int width,
                      int height, int layer);

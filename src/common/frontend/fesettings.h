@@ -216,7 +216,7 @@ public:
     int mUnk610;
     int mUnk614;
     int mUnk618;
-    int mMoundVisit;              // 0x61C how the last visit to the mound went, an eMoundVisit
+    int mMoundVisit;              // 0x61C what the overlay of a mound visit tells, an eMoundVisit
     int mUnk620;
     int mUnk624;
     int mUnk628;

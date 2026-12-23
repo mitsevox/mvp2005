@@ -7,6 +7,7 @@
 #include "common/ai/team/defstrategymgr.h"
 #include "common/database/gamesettings.h"
 #include "common/frontend/febutton.h"
+#include "common/frontend/fechoices.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/femeter.h"
 #include "common/frontend/ferect.h"
@@ -19,8 +20,9 @@
 #include <math.h>
 #include <stdio.h>
 
-// Goes to a screen, which belongs to the controller of the side. The game stands still from here
-// on. Without a name it goes back to the game.
+// Goes to a screen, which belongs to the controller of the side, and stops the game. "BACK", which
+// the choices pass to return to the game, stops it like any other name. Without a name it goes back
+// and lets the game run, but every caller here gives one.
 void GoToMenu(const char* name, int side) {
     if (!name) {
         name = "BACK";
@@ -181,7 +183,7 @@ void cQuickLineupPage::OnEnter() {
     SetGrid(grid);
     cTPScene* scene = GetSceneAt(0);
     int side = GetSide();
-    cInGameTeam* team = &scene->GetRoster()->mTeams[side];
+    cInGameTeam* team = scene->GetRoster()->GetTeam(side);
     bool isAtBat = scene->GetRoster()->GetBattingSide() == side;
     scene->mBenchMenuSide = side;
     unsigned char current = team->mLineup.mOrder.GetPosition();
@@ -230,7 +232,7 @@ void cQuickLineupPage::OnEnter() {
 // The bar shows the batter of the selected row.
 void cQuickLineupPage::GetShownPlayer(int* side, int* player) {
     *side = GetSide();
-    cInGameTeam* team = &GetSceneAt(0)->GetRoster()->mTeams[*side];
+    cInGameTeam* team = GetSceneAt(0)->GetRoster()->GetTeam(*side);
     if (!mGrid)
         *player = 0;
     else
@@ -250,7 +252,7 @@ static void SetRowColor(cFETextButton* text, cFloatColor color) {
 void cQuickLineupPage::ShowColors() {
     cTPScene* scene = GetSceneAt(0);
     int side = GetSide();
-    cInGameTeam* team = &scene->GetRoster()->mTeams[side];
+    cInGameTeam* team = scene->GetRoster()->GetTeam(side);
     bool isAtBat = scene->GetRoster()->GetBattingSide() == side;
     cFEGridGroup* grid = mGroup->Get("MENU", true)->AsGridGroup();
     unsigned char current = team->mLineup.mOrder.GetPosition();
@@ -495,7 +497,7 @@ void cQuickOutfieldPage::Apply() {
 void cQuickOutfieldPage::Init(cFEQuickMenu* menu, cFEGroup* group) {
     cQuickAlignmentPage::Init(menu, group);
     int alignment = mStrategy->GetOutfieldAlignment(mMenu->GetSide());
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < FE_NUM_ELEMENTS(sOutfieldAlignments); ++i) {
         if (alignment == sOutfieldAlignments[i][mIsBatterRightHanded]) {
             mGrid->SetRow(i);
             Apply();
@@ -517,10 +519,10 @@ void cQuickOutfieldDepthPage::Apply() {
 // With the outfield drawn in, only the automatic and the normal depth can be picked.
 void cQuickOutfieldDepthPage::OnEnter() {
     bool isIn = mMenu->GetDiamond()->GetOutfieldAlignment() == kOutfieldIn;
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < FE_NUM_ELEMENTS(sOutfieldDepths); ++i) {
         bool enabled = true;
-        if (isIn && sOutfieldDepths[i] != kDepthNormal)
-            enabled = sOutfieldDepths[i] == kDepthAutomatic;
+        if (isIn && sOutfieldDepths[i] != kDepthNormal && sOutfieldDepths[i] != kDepthAutomatic)
+            enabled = false;
         mGrid->SetRowEnabled(i, enabled);
     }
 }
@@ -529,7 +531,7 @@ void cQuickOutfieldDepthPage::OnEnter() {
 void cQuickOutfieldDepthPage::Init(cFEQuickMenu* menu, cFEGroup* group) {
     cQuickAlignmentPage::Init(menu, group);
     int depth = mStrategy->GetOutfieldDepth(mMenu->GetSide());
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < FE_NUM_ELEMENTS(sOutfieldDepths); ++i) {
         if (depth == sOutfieldDepths[i]) {
             mGrid->SetRow(i);
             Apply();
@@ -560,7 +562,7 @@ void cQuickInfieldPage::Apply() {
 void cQuickInfieldPage::Init(cFEQuickMenu* menu, cFEGroup* group) {
     cQuickAlignmentPage::Init(menu, group);
     int alignment = mStrategy->GetInfieldAlignment(mMenu->GetSide());
-    for (int i = 0; i < 10; ++i) {
+    for (int i = 0; i < FE_NUM_ELEMENTS(sInfieldAlignments); ++i) {
         if (alignment == sInfieldAlignments[i][mIsBatterRightHanded]) {
             mGrid->SetRow(i);
             Apply();
@@ -585,7 +587,7 @@ void cQuickInfieldOverridePage::Apply() {
 void cQuickInfieldOverridePage::Init(cFEQuickMenu* menu, cFEGroup* group) {
     cQuickAlignmentPage::Init(menu, group);
     int override = mStrategy->GetInfieldOverride(mMenu->GetSide());
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < FE_NUM_ELEMENTS(sInfieldOverrides); ++i) {
         if (override == sInfieldOverrides[i][mIsBatterRightHanded]) {
             mGrid->SetRow(i);
             Apply();

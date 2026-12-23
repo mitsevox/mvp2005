@@ -129,8 +129,8 @@ public:
     void Close();
     void ReleaseFinished();
     void SetFileLimit(int count); // ten at the most
-    // The same without looking at how many there can be.
-    void KeepFileLimit(int count) { mFileLimit = count; }
+    // The same without the test for how many there can be.
+    void StoreFileLimit(int count) { mFileLimit = count; }
     // Runs once a frame.
     void Update();
     // A screen that goes away stops the loading of its pictures.

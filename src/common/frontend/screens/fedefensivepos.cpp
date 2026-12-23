@@ -23,7 +23,7 @@ void cFEDefensivePos::OnEnter() {
 void cFEDefensivePos::OnExit() {
     cFEMenuScreen::OnExit();
     cOnDemandManager::Get()->CancelLoads();
-    cOnDemandManager::Get()->KeepFileLimit(2);
+    cOnDemandManager::Get()->StoreFileLimit(2);
 }
 
 // Writes the name and the position of each fielder and loads all nine faces at once.

@@ -6,6 +6,7 @@
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/screens/feingameoverlay.h"
 #include "gc/exception/gameloop.h"
 
 #include "realcore/realmem.h"
@@ -25,9 +26,6 @@ static cQuickChangeDefenseCommand sChangeDefense;
 static cQuickDefensiveSubCommand sDefensiveSub;
 static cQuickDoubleSwitchCommand sDoubleSwitch;
 static cQuickArgueCommand sArgue;
-
-// Which side of the picture the parts beside the batter are laid out for.
-extern int gBattingHudLeftHanded;
 
 // Whether the menu is up. The play waits for it.
 bool gIsQuickMenuUp = false;
@@ -155,9 +153,10 @@ void cFEQuickMenu::ShowPage() {
     ShowSelectedPlayer();
 }
 
-// The button that opened the menu picks the selected choice while the game goes on.
+// While the game goes on, a button of its own picks the selected choice. It is not the one that
+// opens the menu.
 void cFEQuickMenu::Update() {
-    if (!gFirstGameLoop->mPaused) {
+    if (!gFirstGameLoop->IsPaused()) {
         int pad = GetPad();
         if (IsControllerControlActive(pad, 0x78))
             OnNavBar(COMMAND_ACCEPT, pad);
@@ -172,10 +171,10 @@ void cFEQuickMenu::ShowSelectedPlayer() {
     mPages[mPage]->GetShownPlayer(&side, &player);
     if (!player) {
         mInfoBar->SetVisible(false);
-        mInfoBar->SetController(-1);
+        mInfoBar->SetController(cFEPlayerInfoBar::PAD_ANY);
     } else {
         mInfoBar->SetVisible(true);
-        mInfoBar->SetController(-99);
+        mInfoBar->SetController(cFEPlayerInfoBar::PAD_OWNER);
         cBackend* backend = GetSceneAt(0)->mBackend;
         if (gBattingHudLeftHanded)
             mInfoBar->ShowGamePlayers(backend, cFEPlayerInfoBar::NO_SIDE, 0, side, player, 0, 1, 0,

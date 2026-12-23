@@ -15,6 +15,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/ingame/feeventhandlerbmg2.h"
+#include "common/frontend/screens/feingameoverlay.h"
 #include "gc/exception/gameloop.h"
 #include "common/audio/soundbank.h"
 #include "common/audio/sounds.h"
@@ -25,9 +26,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-// Which side of the picture the parts beside the batter are laid out for.
-extern int gBattingHudLeftHanded;
 
 // Nothing is shown yet.
 cFEIngameBMG::cFEIngameBMG(const char* name, bool visible, bool enabled, int x, int y, int width,
