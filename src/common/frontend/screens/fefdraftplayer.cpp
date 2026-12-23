@@ -216,7 +216,7 @@ void cFEFDraftPlayer::Update() {
         return;
     cSeason* season = cSeason::Get();
     cPlayerDraft* draft = season->GetDraft();
-    if (draft->IsOver()) {
+    if (draft->IsDone()) {
         if (!cFESettings::Get()->IsOwner())
             cFESettings::Get()->mData.mUnk580 = 0;
         mIsDraftOver = 1;
