@@ -336,7 +336,7 @@ void cBullpenPair::AdvancePitch() {
         }
         break;
     case WARMUP_PITCH: {
-        int isLate = (mTimer < 0.0f) != 0;
+        bool isLate = (mTimer < 0.0f) != 0;
         if (mCatcher->mHeldBall || isLate) {
             mBall->AttachToPlayer(mCatcher);
             SetState(WARMUP_CAUGHT);
@@ -350,7 +350,7 @@ void cBullpenPair::AdvancePitch() {
         }
         break;
     case WARMUP_RETURN: {
-        int isLate = (mTimer < 0.0f) != 0;
+        bool isLate = (mTimer < 0.0f) != 0;
         if (mPitcher->mHeldBall || isLate) {
             mBall->AttachToPlayer(mPitcher);
             SetState(WARMUP_GET_READY);
@@ -443,9 +443,9 @@ void cBullpenPair::SetCatcher(cPlayer* catcher) {
     }
 }
 
-// Starts a stage of the warm-up and the time it may take. The two throws are given the time of day
-// eight seconds from now, where AdvancePitch counts down from it: the player's catch ends them, not
-// the timer.
+// Starts a stage of the warm-up and the time it may take. The two throws are given the time that
+// the scene's clock will show in eight seconds, where AdvancePitch counts down from it: the
+// player's catch ends them, not the timer.
 void cBullpenPair::SetState(int state) {
     mState = state;
     switch (state) {

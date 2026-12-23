@@ -8,10 +8,13 @@
 #include "common/debug/debugpages.h"
 #include "common/frontend/screens/festadium.h"
 #include "eagl/tevstage.h"
+#include "gamelib/corelib/geometry.h"
 #include "gamelib/gamelib.h"
 #include "common/ai/general/basedirections.h"
 #include "common/ai/general/locationobject.h"
+#include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/scenes/sceneprivate.h"
 #include "common/render/native_render_api.h"
 #include "common/render/stadiumanims.h"
 #include "common/assetmanager/assetmanager.h"
@@ -68,14 +71,14 @@ cActorRenderClient* gMoundPart = 0;
 // The share of the way that the wind turns in a frame to its next direction.
 float gWindTurnShare = 0.01f;
 
-// The debug menu switches these.
+// Switches for what is drawn. All but gDrawNetPart and gUseCheapField are in the debug menu.
 bool gDrawSky = true;
 bool gDrawField = true;
 bool gDrawNet = true; // hides the net's group of the model
-bool gDrawNetPart = true; // skips the whole part
+bool gDrawNetPart = true; // skips the whole part; nothing changes it
 bool gDrawCameraMen = true;
-bool gUseSuperCheapField = false; // leaves out most of the field's groups
-bool gUseCheapField = false; // leaves out the first three of them
+bool gUseSuperCheapField = false; // leaves out what gUseCheapField does, the grass and the track
+bool gUseCheapField = false; // leaves out the noise, the smudges and the curved lines
 
 // The hashed names of the places that a ballpark's file can mark.
 enum {
@@ -190,8 +193,9 @@ EAGL::Transform MakeFacingTransform(const COORD3& position, const COORD3& direct
     return transform;
 }
 
-// Finds a side's places in the dugout: the manager near a back corner, and seven players in two
-// staggered rows on both sides of the middle. The ballpark's file can move each of them.
+// Finds a side's places in the dugout, all along its back wall: the manager near a corner, and
+// seven players by turns to the right and to the left of the middle, with uneven gaps between them.
+// The ballpark's file can move each of them.
 void cStadium::LoadDugoutActors(int side)
 {
     const float spacing = 57.0f;
@@ -494,7 +498,7 @@ void cStadium::SetNetScale(float scale)
 // ball is hit unless the camera is behind home plate or follows the ball.
 void cStadium::DrawNet()
 {
-    int isHidden = 0;
+    bool isHidden = false;
     cTPScene* scene = GetScene();
     if (scene->mDrawnLayer->mCameraView && scene->mDrawnLayer->mCameraView->GetTunables())
         isHidden = scene->mDrawnLayer->mCameraView->GetTunables()->IsNetHidden();
@@ -502,7 +506,7 @@ void cStadium::DrawNet()
         cPresentationCamera* camera = scene->GetLayerCamera(cTPScene::kMainLayer);
         if (scene->mBall->mAction == BALL_HIT && !camera->IsPostHitCamera()
             && !camera->mIsBehindHome)
-            isHidden = 1;
+            isHidden = true;
     }
     cActorModelPart* net = mModel.FindPart(STADIUM_PART_NET);
     if (net && gDrawNet && !isHidden) {
@@ -1061,12 +1065,10 @@ float cStadium::GetHeight(COORD3 point, COORD3* normal)
         if (side < -7411.0f) {
             int segment = 0;
             side = DistanceToGroundSegment(point, gHillStart, gHillEnd, 0, &segment);
-            if (segment) {
-                if (side < 280.0f) {
-                    side = side / gHillSlope;
-                    *normal = gHillNormal;
-                    return side;
-                }
+            if (segment && side < 280.0f) {
+                side = side / gHillSlope;
+                *normal = gHillNormal;
+                return side;
             }
         }
     }
@@ -1074,7 +1076,7 @@ float cStadium::GetHeight(COORD3 point, COORD3* normal)
     return 0.0f;
 }
 
-// Only level ground is looked for, as it is everywhere but on the mound.
+// Only level ground is looked for: the mound and the hill are left out.
 bool cStadium::FindGround(COORD3 from, COORD3 to, COORD3* point, COORD3* normal, float* share)
 {
     if (from.y > 0.0f && to.y < 0.0f) {
@@ -1436,8 +1438,8 @@ void cStadiumScoreboard::RefreshInningDisplay()
 }
 
 // Runs the lights of the ballparks that celebrate a home run, and puts them out when it is over.
-// Each ballpark has its own: four lights that take turns, one that blinks, or a row of 4 or 20 that
-// a pair of lights runs along.
+// Each ballpark has its own: four lights that take turns, one that blinks, or a row of 4 or 20
+// along which three neighbours at a time are lit.
 void cStadiumScoreboard::ClientSlot5()
 {
     ResourceTagStore* store = lbl_8061EA68;
@@ -1493,7 +1495,7 @@ void cStadiumScoreboard::ClientSlot5()
             if (store->mIsOwnerBallpark) {
                 if (GetResourceTagValue(store, "Celebration") == 5) {
                     float step = 0.25f;
-                    for (int i = 0; i <= 3; ++i) {
+                    for (int i = 0; i < 4; ++i) {
                         int light = (int)(time / step) % 4;
                         if (StadiumFrameDistance(light - i) <= 1)
                             anims->SetFrame(saLITUP00 + i, 1, 0);
@@ -1503,7 +1505,7 @@ void cStadiumScoreboard::ClientSlot5()
                 }
             } else {
                 float step = 0.05f;
-                for (int i = 0; i <= 19; ++i) {
+                for (int i = 0; i < 20; ++i) {
                     int light = (int)(time / step) % 20;
                     if (StadiumFrameDistance(light - i) <= 1)
                         anims->SetFrame(saLITUP00 + i, 1, 0);
@@ -1544,11 +1546,11 @@ void cStadiumScoreboard::ClientSlot5()
         case STADIUM_VENUNITE:
             if (store->mIsOwnerBallpark) {
                 if (GetResourceTagValue(store, "Celebration") == 5) {
-                    for (int i = 0; i <= 3; ++i)
+                    for (int i = 0; i < 4; ++i)
                         anims->SetFrame(saLITUP00 + i, 0, 0);
                 }
             } else {
-                for (int i = 0; i <= 19; ++i)
+                for (int i = 0; i < 20; ++i)
                     anims->SetFrame(saLITUP00 + i, 0, 0);
             }
             break;

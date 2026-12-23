@@ -1027,11 +1027,11 @@ void cPlayer::RefreshGroundHeight()
     float height = 0.0f;
     if (mScene->mMode == 1)
         return;
-    if (mSlot == 15) {
-        height = mScene->mStadium->GetBullpenSpot(mInt708, 0).y;
-    } else if (mSlot == 16) {
+    if (mSlot == kSlotBullpenPitcher) {
+        height = mScene->mStadium->GetBullpenSpot(mInt708, BULLPEN_MOUND_LEFT).y;
+    } else if (mSlot == kSlotBullpenCatcher) {
         if (position.x > 0.0f || position.z > 0.0f)
-            height = mScene->mStadium->GetBullpenSpot(mInt708, 2).y;
+            height = mScene->mStadium->GetBullpenSpot(mInt708, BULLPEN_PLATE_LEFT).y;
     } else if (mSlot == 13 || mSlot == 17) {
         int standing = 1;
         for (cPlayerAction* action = mActions; action; action = action->mNext) {

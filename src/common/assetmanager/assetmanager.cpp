@@ -99,8 +99,6 @@ extern "C" void ReplaceRenderCollectionTexture(RenderModelCollection* collection
 extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::TAR* texture);
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);
 
-// The names of the groups that the ballpark and the crowds are cut into, and of the field's own groups.
-
 // Where the light that throws the players' shadows is.
 extern COORD3 gShadowLightPosition;
 

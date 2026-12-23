@@ -26,7 +26,7 @@ extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
 // By pitch code: scales how fast the pitch spins.
 extern float gPitchSpinScales[16];
-// The unit vectors along x, y and z.
+// The unit vectors along x and z.
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
 void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector);

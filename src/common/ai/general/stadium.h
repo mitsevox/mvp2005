@@ -166,7 +166,8 @@ struct cStadiumUserAligned {
     char mPad90[0x10];          // 0x90 not read
 };
 
-// The stadium's named position and rotation, with the rotation in degrees.
+// A place in the ballpark and the way to face there: in radians on the bench, and in degrees as the
+// ballpark's file has it on deck.
 struct cStadiumLocation {
     COORD3 mPosition;
     float mRotation;
@@ -209,8 +210,8 @@ public:
         COORD3 normal;
         return GetHeight(point, &normal);
     }
-    // Whether a line from one point to another goes through the ground, a place just beyond that,
-    // which way the ground faces there, and how much of the line is above it.
+    // Whether a line from one point to another goes through the ground: where, which way the ground
+    // faces there, and how much of the line is above it.
     bool FindGround(COORD3 from, COORD3 to, COORD3* point, COORD3* normal, float* share);
     // Whether a point near the ground is in a side's dugout, and the height of the floor there.
     bool GetDugoutHeight(COORD3 point, int side, float* height);
@@ -307,7 +308,7 @@ private:
     int mHasLight;                                 // 0x360 the park's file says where the light is
     COORD3 mLightPosition;                         // 0x364 of the light that throws the shadows
     EAGL::Colour mIrradianceColour;                 // 0x370 stadium's lighting contribution
-    EAGL::Model::Group* mNetGroup;                 // 0x374 the group of the net's model that moves
+    EAGL::Model::Group* mNetGroup;                 // 0x374 the net itself, which can be hidden
     float mNetScale;                               // 0x378 scale from the stadium net model
     cStadiumCameraMan mCameraMen[MAX_CAMERA_MEN];  // 0x37C
     int mCamAlignedCount;                          // 0x53C

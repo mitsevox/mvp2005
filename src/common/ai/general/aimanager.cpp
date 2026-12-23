@@ -13,6 +13,7 @@
 #include "common/ai/general/gameevent.h"
 #include "common/ai/general/stadium.h"
 #include "common/ai/general/zeropoints.h"
+#include "common/ai/physics/ball.h"
 #include "common/ai/physics/bat.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/team/defstrategymgr.h"
@@ -855,10 +856,11 @@ void cAIManager::SetUpScenario()
     snapshot.mRunnerIDs[3] = options->GetScenarioPlayer(kScenarioRunnerThird);
     snapshot.mNextBatterID = options->GetScenarioPlayer(kScenarioNextBatter);
     snapshot.mPitchers[0].mRosterID = options->GetScenarioPlayer(kScenarioFirstPitcher);
-    int pitcher = 0;
-    snapshot.mPitchers[0].mStaminaPercent = options->GetScenarioPitcherStamina(pitcher++);
+    int side = TEAM_HOME;
+    snapshot.mPitchers[0].mStaminaPercent = options->GetScenarioPitcherStamina(side);
+    ++side;
     snapshot.mPitchers[1].mRosterID = options->GetScenarioPlayer(kScenarioSecondPitcher);
-    snapshot.mPitchers[1].mStaminaPercent = options->GetScenarioPitcherStamina(pitcher);
+    snapshot.mPitchers[1].mStaminaPercent = options->GetScenarioPitcherStamina(side);
     setup->mConditions->mShortGame = 1;
     snapshot.Restore();
 }
