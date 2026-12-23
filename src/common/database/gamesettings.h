@@ -92,6 +92,9 @@ enum eFieldingMode {
     FIELDING_MODE_AUTOMATIC
 };
 
+// What the card of a batter has before his first time at bat.
+enum eBatterCard { BATTER_CARD_SEASON, BATTER_CARD_RATINGS, BATTER_CARD_EITHER };
+
 // When a designated hitter bats for the pitcher: in the home games of a league, in all or in none.
 enum { DH_AMERICAN_LEAGUE, DH_NATIONAL_LEAGUE, DH_ALWAYS, DH_NEVER, NUM_DH_RULES };
 
@@ -179,7 +182,7 @@ public:
     int mUnk38;                     // 0x038
     int mUnk3C;                     // 0x03C
     int mUnk40;                     // 0x040
-    int mUnk44;                     // 0x044
+    int mBatterCard;                // 0x044 what the card of a batter has, an eBatterCard
     int mUnk48;                     // 0x048
     int mUnk4C;                     // 0x04C
     int mUnk50;                     // 0x050 kept aside for the pitching minigame

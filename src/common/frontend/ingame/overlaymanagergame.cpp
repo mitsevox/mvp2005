@@ -84,11 +84,11 @@ void cOverlayManagerGame::ShowOverlay(int overlay) {
             name = screens[overlay];
             cFEManager::Get()->GoToScreen(name, 0);
             cFEScreenData* settings = &cFESettings::Get()->mData;
-            settings->mUnk61C = 0;
+            settings->mMoundVisit = MOUND_VISIT_NO_EFFECT;
             if (overlay == OVERLAY_MOUND_VISIT_POSITIVE)
-                settings->mUnk61C = 1;
+                settings->mMoundVisit = MOUND_VISIT_POSITIVE;
             if (overlay == OVERLAY_MOUND_VISIT_NEGATIVE)
-                settings->mUnk61C = 2;
+                settings->mMoundVisit = MOUND_VISIT_NEGATIVE;
         } else {
             int pitchers = -1;
             switch (overlay) {

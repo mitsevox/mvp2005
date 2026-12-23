@@ -99,7 +99,7 @@ declared	cFEFFarmTeam::Unk258	src/common/frontend/screens/feffarmteam.h
 declared	cFEFRetirement::Unk240	src/common/frontend/screens/fefretirement.h
 declared	cFEFRightBar::SetUnk144	src/common/frontend/screens/fefrightbar.h
 declared	cFEFTeamGoals::Unk248	src/common/frontend/screens/fefteamgoals.h
-declared	cFEIngamePlayerGroup::Unk2A0	src/common/frontend/screens/feingameplayergroup.h
+declared	cFEIngameOverlay::Unk2A0	src/common/frontend/screens/feingameoverlay.h
 declared	cFEItemList::SetUnk20	src/common/frontend/feitemlist.h
 declared	cFELayout::Unk210	src/common/frontend/felayout.h
 declared	cFELeaders::Unk240	src/common/frontend/screens/feleaders.h

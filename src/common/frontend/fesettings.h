@@ -28,6 +28,9 @@ enum eLeagueNewsTopic {
     LEAGUE_NEWS_MVP
 };
 
+// How the pitcher took a visit of his manager.
+enum eMoundVisit { MOUND_VISIT_NO_EFFECT, MOUND_VISIT_POSITIVE, MOUND_VISIT_NEGATIVE };
+
 // The choices made in the menus, read by the next screen. In progress: members are named as the
 // screens that use them are matched.
 class cFEScreenData {
@@ -213,7 +216,7 @@ public:
     int mUnk610;
     int mUnk614;
     int mUnk618;
-    int mUnk61C;
+    int mMoundVisit;              // 0x61C how the last visit to the mound went, an eMoundVisit
     int mUnk620;
     int mUnk624;
     int mUnk628;

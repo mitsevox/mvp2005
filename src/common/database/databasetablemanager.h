@@ -1093,7 +1093,7 @@ extern const char* gSecondEATeamName;
 
 // The two all-star clubs, the four clubs that the game adds (legends, heroes and EA's own two), and
 // any of the six.
-int IsAllStarTeam(unsigned int teamID);
+bool IsAllStarTeam(unsigned int teamID);
 int IsBonusTeam(unsigned int teamID);
 int IsSpecialTeam(unsigned int teamID);
 

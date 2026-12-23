@@ -6,10 +6,14 @@
 
 #include "common/frontend/fescreen.h"
 
+class cBackend;
+
 // Shows one or two players side by side. One of the sides is selected; the buttons of a screen that
 // hands them on to the bar work on that side. In progress.
 class cFEPlayerInfoBar : public cFEMenuScreen {
 public:
+    enum { NO_SIDE = 5 };
+
     cFEPlayerInfoBar(const char* name, bool visible, bool enabled, int x, int y, int width,
                      int height, int layer);
 
@@ -28,6 +32,11 @@ public:
     void ShowPlayers(unsigned int player1, unsigned int player2, int unk1, int unk2,
                      void (*unk3)(), int unused, int showArrows, int showPages, int showHappiness,
                      int unk4);
+    // Opens the bar with players of a running game, each with the club he plays for. Without a
+    // player the side is NO_SIDE.
+    void ShowGamePlayers(cBackend* game, int side1, int player1, int side2, int player2, int unk1,
+                         int unk2, void (*unk3)(), int unused, int showArrows, int showPages,
+                         int unused2, int unk4, int hideFade);
     // Change one side and leave the rest as it is.
     void SetPlayer1(unsigned int player) {
         ShowPlayers(player, mPlayer2, mUnk134, mUnk16C, mUnk170, 0, mShowArrows, mShowPages,

@@ -11,7 +11,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
-#include "common/frontend/screens/feingameplayergroup.h"
+#include "common/frontend/screens/feingameoverlay.h"
 #include "gc/exception/gameloop.h"
 #include <stdio.h>
 #include <string.h>
@@ -48,7 +48,7 @@ void* cFEEventHandlerGame::GetInterface(int id) {
 
 // Finds the screen.
 void cFEEventHandlerGame::OnScreenOpened() {
-    mScreen = (cFEIngamePlayerGroup*)cFEManager::Get()->GetScreen("INGAMEOVERLAY");
+    mScreen = (cFEIngameOverlay*)cFEManager::Get()->GetScreen("INGAMEOVERLAY");
 }
 
 // Lets go of it.

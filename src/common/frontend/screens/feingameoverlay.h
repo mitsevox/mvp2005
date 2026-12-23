@@ -1,7 +1,7 @@
-// feingameplayergroup.h: INGAMEOVERLAY, the screen over a game of baseball. In progress: the
+// feingameoverlay.h: INGAMEOVERLAY, the screen over a game of baseball. In progress: the
 // members that the game's event handler reads. The names are ours (evidence.tsv).
-#ifndef FEINGAMEPLAYERGROUP_H
-#define FEINGAMEPLAYERGROUP_H
+#ifndef FEINGAMEOVERLAY_H
+#define FEINGAMEOVERLAY_H
 
 #include "common/frontend/fescreen.h"
 
@@ -26,10 +26,10 @@ enum eFEGameMessage {
     FE_MESSAGE_OUT = 14
 };
 
-class cFEIngamePlayerGroup : public cFEMenuScreen {
+class cFEIngameOverlay : public cFEMenuScreen {
 public:
-    cFEIngamePlayerGroup(const char* name, bool visible, bool enabled, int x, int y, int width,
-                         int height, int layer);
+    cFEIngameOverlay(const char* name, bool visible, bool enabled, int x, int y, int width,
+                     int height, int layer);
 
     // The pitches the pitcher can throw, while they are picked from.
     virtual void Unk2A0();
@@ -85,6 +85,7 @@ public:
     char mPad24C[0x10];         // 0x24C layout unknown
     int mLargeMessageShown;     // 0x25C
     int mSmallMessageShown;     // 0x260
+    char mPad264[0xC];          // 0x264 layout unknown
 };
 
 #endif
