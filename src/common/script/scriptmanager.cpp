@@ -43,7 +43,6 @@ int fn_80324BA8(const TimelineEvent* event, int);
 int fn_80324B58(const TimelineEvent* event, int);
 int fn_80324B0C(const TimelineEvent* event, int);
 void fn_80327214(cTimelineSamples* samples);
-int fn_8018240C(cStadium* stadium, int side);
 }
 
 // How many variants each script comes in.
@@ -1793,7 +1792,7 @@ bool cScriptManager::StartPitcherChange()
         int side = pitcher->mInt708;
         int leftHanded = pitcher->Unk80256A90();
         ScriptId script;
-        if (fn_8018240C(mScene->mStadium, side))
+        if (mScene->mStadium->IsDugoutAtThirdBase(side))
             script = leftHanded ? SCRIPT_PITCHERSUB_MGR_THIRD_LEFT : SCRIPT_PITCHERSUB_MGR_THIRD_RIGHT;
         else
             script = leftHanded ? SCRIPT_PITCHERSUB_MGR_FIRST_LEFT : SCRIPT_PITCHERSUB_MGR_FIRST_RIGHT;
@@ -1835,7 +1834,7 @@ bool cScriptManager::StartArgument()
         return false;
     cScriptRequestList list;
     list.Clear();
-    if (fn_8018240C(mScene->mStadium, mArgumentSide))
+    if (mScene->mStadium->IsDugoutAtThirdBase(mArgumentSide))
         StartQueuedScript(SCRIPT_MGR_ARGUMENT_WALKUP_THIRD, &list, 1, 31, mArgumentSide);
     else
         StartQueuedScript(SCRIPT_MGR_ARGUMENT_WALKUP_FIRST, &list, 1, 31, mArgumentSide);
@@ -2138,7 +2137,7 @@ void cScriptManager::OnScriptStart(cScriptStartEvent* event)
     case 35:
     case 36:
     case 37:
-        mScene->mUnk700->mBenchAI->RequestPlacementUpdate(event->mTeam);
+        mScene->mUnk700->mBenchAI->ReplaceManager(event->mTeam);
         break;
     }
     if (onDeckScene != -1) {
@@ -2608,8 +2607,8 @@ void cScriptManager::StartHomeRun(int celebrate)
     list.Add("homerun_live_cut_01", 0, 1, 50, 0, kNoArguments, 0);
     list.Add("homerun_stop_saving_replay", 0, 1, 0, 0, kNoArguments, 0);
     if (celebrate) {
-        if (lbl_8061EA68->mUnk328) {
-            int level = lbl_8061EA68->mUnk324;
+        if (lbl_8061EA68->mIsOwnerBallpark) {
+            int level = lbl_8061EA68->mCelebrationLevel;
             ShowDebugText(2.0f, 0.25f, 0.4f, "HomeRun Celebration level %d\n", level + 1);
             switch (level) {
             case 1:
@@ -2702,7 +2701,7 @@ void cScriptManager::StartGameEnding()
     cBackend* game = mScene->mBackend;
     bool winner = game->mGame.GetState()->mTeams[0].GetRuns() <= game->mGame.GetState()->mTeams[1].GetRuns();
     bool wonInTop = !winner && game->mGame.GetState()->mState.mBattingSide == TEAM_AWAY;
-    QueueGameEnding(intensity, winner, wonInTop, fn_8018240C(mScene->mStadium, winner));
+    QueueGameEnding(intensity, winner, wonInTop, mScene->mStadium->IsDugoutAtThirdBase(winner));
     cScriptStartEvent event;
     event.SetView(0);
     event.SetTeam(2);

@@ -694,10 +694,10 @@ void cParticleManager::Update()
         ((cTPScene*)mOwner)->mDrawnLayer->mCameraView->CopyFacingTransform(&facing);
         cTPScene* scene = (cTPScene*)mOwner;
         lbl_8061FEDC->DisableDepthWrites();
-        fn_80182BE0(scene->mStadium, &facing);
+        scene->mStadium->DrawCamAligned(facing);
         lbl_8061FEDC->EnableDepthWrites();
-        fn_80186FD4(scene->mStadium, &facing);
-        fn_80182E54(scene->mStadium);
+        scene->mStadium->DrawUserAligned(facing);
+        scene->mStadium->DrawNet();
         return;
     }
     COORD3 ahead, up, side;
@@ -887,10 +887,10 @@ void cParticleManager::Update()
     ((cTPScene*)mOwner)->mDrawnLayer->mCameraView->CopyFacingTransform(&facing);
     cTPScene* scene = (cTPScene*)mOwner;
     lbl_8061FEDC->DisableDepthWrites();
-    fn_80182BE0(scene->mStadium, &facing);
+    scene->mStadium->DrawCamAligned(facing);
     lbl_8061FEDC->EnableDepthWrites();
-    fn_80186FD4(scene->mStadium, &facing);
-    fn_80182E54(scene->mStadium);
+    scene->mStadium->DrawUserAligned(facing);
+    scene->mStadium->DrawNet();
 }
 
 // Saves whether each effect is going on.

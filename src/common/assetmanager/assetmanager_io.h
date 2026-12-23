@@ -155,7 +155,7 @@ enum {
     kMowPattern0,
     kMowPattern1,
     kMowPattern2,
-    kMowPattern3,   // Artificial turf, and owner mode's ballpark with the ground that mUnk3E4 stands for.
+    kMowPattern3,   // Artificial turf, and owner mode's ballpark when it has some.
     kMowPatternNone // None is picked: the loading of the ballpark takes one at random.
 };
 
@@ -189,22 +189,22 @@ struct ResourceTagStore {
     int count;
     int mUnknown304;
     // How the ballpark of owner mode looks, from the choices in cOwnerStadium.
-    int mUnk308;
-    int mUnk30C;
-    int mUnk310;
-    int mUnk314;
-    int mGrass; // 0 or 1; mUnk3E4 is set for the choice that is neither
+    int mWallColour;
+    int mFarWallColour; // 4 for the colour of the other walls
+    int mSeatColour;
+    int mUpperSeatColour;
+    int mGrass; // 0 or 1 for the two kinds of grass
     int mMowPattern; // kMowPattern0 or kMowPattern1
     int mBackground;
-    int mUnk324; // How big a home run is celebrated, 1 to 5, when mUnk328 is set.
-    int mUnk328;
+    int mCelebrationLevel; // How big a home run is celebrated there, 1 to 5.
+    int mIsOwnerBallpark;  // The rest is only used when it is.
     int mNameLetters[kStadiumNameLength * 2]; // 0x32C the column and row of each letter in the alphabet
     char mStadiumName[24]; // 0x3CC
-    int mUnk3E4;
-    int mUnknown3E8;
+    int mHasArtificialTurf;
+    int mHasNewChoices; // The ballpark does not show the choices yet.
     int mDirt;
     int mFieldLogo;
-    int mUnk3F4;
+    int mPressBoxColour;
 };
 
 // Sets the value of a tag, and gives it back: 5 for one that is not registered.

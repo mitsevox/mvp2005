@@ -20,6 +20,19 @@ add_relocations:
   type: ha
   target: lbl_805B3D00
   addend: 0
+# A place in LoadPositionMarkers: its address is used after a jump.
+- source: .text:0x80181E20
+  type: ha
+  target: lbl_805CD5F0
+  addend: 0
+- source: .text:0x80181EF8
+  type: l
+  target: lbl_805CD5F0
+  addend: 0
+- source: .text:0x80181F00
+  type: l
+  target: lbl_805CD5F0
+  addend: 0
 # The front end's manager in the Leave functions of the end of game screen and the pause menu: the
 # low halves sit after a branch, so dtk leaves these high halves as plain numbers.
 - source: .text:0x800F1640

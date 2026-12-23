@@ -282,9 +282,10 @@ public:
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
     int GetReleaseTime(float* time);
+    void SetUnk48(int value) { mUnk48 = value; }
 
 private:
-    int mUnk48;            // 0x48: cleared at reset
+    int mUnk48;            // 0x48: 1 or 2 for the two deliveries, 3 to wait; cleared at reset
 };
 
 // The payload initialized by animation action kind 3. In progress.

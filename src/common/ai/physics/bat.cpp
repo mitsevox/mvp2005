@@ -12,22 +12,15 @@
 #include "common/render/native_render_model.h"
 
 extern const COORD3 gUnitX;
-extern const COORD3 gUnitY;
 extern bool gDrawPlayers;
 extern int gHideLooseBat;
 
 float AngleBetweenVectors(const COORD3& first, const COORD3& second);
-extern "C" void v3unit(const COORD3* source, COORD3* result);
-// Whether a line goes through the ground: where, which way the ground faces there and how much of
-// the line comes before it, 0 to 1.
-extern "C" int fn_801852A4(cStadium* stadium, COORD3 from, COORD3 to, COORD3* point,
-                           COORD3* normal, float* share);
 
 // What gravity adds to the speed in a frame, in inches a second.
 static const COORD3 sGravityPerFrame = {0.0f, -6.4304466f, 0.0f};
 
 COORD3 GetSpinBetween(const COORD3& from, const COORD3& to, float rate);
-cQuat QuatBetween(const COORD3& from, const COORD3& to);
 
 // The length of a vector with all its four numbers.
 static inline float Length(const COORD4& v)
@@ -143,7 +136,7 @@ int cBatMotion::FindContacts(const COORD3* from, const COORD3* to, int* count, B
         COORD3 point = gZeroCoord3;
         COORD3 normal = gZeroCoord3;
         float share = 0.0f;
-        if (fn_801852A4(stadium, start, end, &point, &normal, &share)) {
+        if (stadium->FindGround(start, end, &point, &normal, &share)) {
             contacts->mTime = share;
             contacts->mPosition = point;
             contacts++;

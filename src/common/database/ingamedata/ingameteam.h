@@ -700,6 +700,7 @@ public:
     void AddBullpenPlayer(int playerID);
     void AddBullpenPitcher(unsigned char rosterIndex);
     int GetBullpenPlayer(int index);
+    int GetBullpenCount() { return mBullpen.mPitchers.GetCount(); }
     float GetPitcherEnergy();
 
     // Statistics. A field is one of the enumerators above, a row is a roster index, a set is a
