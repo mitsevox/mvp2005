@@ -28,8 +28,8 @@ extern int lbl_806EEADC; // how often the timer ticks in a second
 // What the controls of the controller do for the debug camera and for a pole that is turned by
 // hand.
 enum eCameraControl {
-    kControlMove = 0x41, // a stick: ahead, back and to the sides
-    kControlTurn = 0x42, // a stick
+    kControlMove = 0x41, // the right stick: ahead, back and to the sides
+    kControlTurn = 0x42, // the left stick
     kControlRise = 0x43, // up and down; for a pole, how wide the picture is
     kControlCircleDistance = 0x45,
     kControlNarrower = 0x46,
@@ -514,7 +514,7 @@ void cDebugCameraManual::CopyOwnedDataTo(cTunables* destination) {
     }
 }
 
-// Moves the camera with the left stick, and up or down. The more a control is pushed, the slower
+// Moves the camera with the right stick, and up or down. The more a control is pushed, the slower
 // everything goes.
 COORD3 cDebugCameraManual::Move(COORD3 position, cCameraView* view) {
     COORD3 axisZ;
@@ -545,7 +545,7 @@ COORD3 cDebugCameraManual::Move(COORD3 position, cCameraView* view) {
     return position;
 }
 
-// Turns the camera with the right stick.
+// Turns the camera with the left stick.
 COORD3 cDebugCameraManual::Turn(COORD3 angles, cCameraView*) {
     int controller = lbl_80620418;
     float push;

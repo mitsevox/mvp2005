@@ -478,7 +478,7 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
         return found;
     }
     case kCameraLastHitBall: {
-        cBallActor* ball = mScene->mBallSlots[mScene->mUnk6DC].mBall;
+        cBallActor* ball = mScene->mBallSlots[mScene->mLastHitBallSlot].mBall;
         ball->ApplyTrack(track);
         *place = ball->GetTrackPosition(track);
         break;

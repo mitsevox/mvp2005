@@ -15,7 +15,7 @@ enum eCameraState {
     kCameraNone = 0,
     kCameraFielding = 1,
     kCameraBatting = 2,
-    kCameraLooseBall = 3,    // a pitch got away: seen as fielding is
+    kCameraLooseBall = 3,    // a pitch got away, or a bunt: seen as fielding is
     kCameraPlayStarting = 4  // a play starts without a pitch: seen as batting is
 };
 

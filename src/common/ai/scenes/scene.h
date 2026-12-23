@@ -452,7 +452,7 @@ public:
     int mBallPoolCursor;         // 0x6D0 start index when scanning the ball pool backwards
     int mSelectedBallSlot;      // 0x6D4 selected pool index, or -1 when no ball is selected
     int mBallSlotCount;         // 0x6D8 number of entries in the ball pool
-    int mUnk6DC;                // 0x6DC unknown use: cleared by Reset
+    int mLastHitBallSlot;       // 0x6DC the ball hit last in a practice or a minigame
     cSceneBallSlot* mBallSlots; // 0x6E0 the ball pool
     cBatActor* mBat;            // 0x6E4 the bat in the batter's hands
     cBatActor* mSecondBat;      // 0x6E8 the other half of a broken bat

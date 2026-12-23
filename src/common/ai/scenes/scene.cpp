@@ -304,7 +304,7 @@ void cTPScene::Reset()
     mPinchHitMenuOpen = 0;
     mBall = 0;
     mBallPoolCursor = -1;
-    mUnk6DC = 0;
+    mLastHitBallSlot = 0;
     mSelectedBallSlot = -1;
 }
 

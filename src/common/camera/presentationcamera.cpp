@@ -233,7 +233,8 @@ void cPresentationCamera::OnBaseballEvent(int event, cGameEvent*, int) {
     }
 }
 
-// The practices show the ball that comes next as soon as this one is hit.
+// In the practices the ball that was hit is noted, so that a camera can still follow it once the
+// next one is in play.
 void cPresentationCamera::OnPracticeEvent(int event, cGameEvent*, int) {
     cTPScene* scene = mScene;
     switch ((eGameEvent)event) {
@@ -252,7 +253,7 @@ void cPresentationCamera::OnPracticeEvent(int event, cGameEvent*, int) {
         ChangeState(kCameraFielding);
         break;
     case BALLEVENT_HIT:
-        scene->mUnk6DC = scene->mBallPoolCursor;
+        scene->mLastHitBallSlot = scene->mBallPoolCursor;
         mDelayedState = kCameraFielding;
         mDelay = sPracticeHitDelay;
         break;
@@ -282,7 +283,7 @@ void cPresentationCamera::OnDuelEvent(int event, cGameEvent*, int) {
         ChangeState(kCameraFielding);
         break;
     case BALLEVENT_HIT:
-        scene->mUnk6DC = scene->mBallPoolCursor;
+        scene->mLastHitBallSlot = scene->mBallPoolCursor;
         mDelayedState = kCameraFielding;
         mDelay = sDuelHitDelay;
         break;
@@ -309,7 +310,7 @@ void cPresentationCamera::OnPitcherShowdownEvent(int event, cGameEvent*, int) {
         ChangeState(kCameraFielding);
         break;
     case BALLEVENT_HIT:
-        scene->mUnk6DC = scene->mBallPoolCursor;
+        scene->mLastHitBallSlot = scene->mBallPoolCursor;
         mDelayedState = kCameraFielding;
         mDelay = sPitcherShowdownHitDelay;
         break;
@@ -619,9 +620,10 @@ int cPresentationCamera::UpdateReplayCamera() {
     return changed;
 }
 
-// The debug camera comes before all others, then the menu's assignments camera, the replay, a
-// runner's camera, a script's, a camera that was asked for by name, and the one that the state of
-// the game has.
+// The debug camera's view comes before all others. Then come the replay's view and the runner's,
+// unless the menu's assignments camera is on, and last the main view. The main view has a script's
+// camera, the assignments camera, one that was asked for by name, or the one that the state of the
+// game has, in this order. While a replay runs it keeps the camera that it had.
 void cPresentationCamera::Update(int track) {
     if (mHeld)
         return;
