@@ -2,6 +2,7 @@
 #define GC_NATIVEPAD_H
 
 #include "unk/padrecord.h"
+#include <dolphin/pad.h>
 
 // The places of the samples in PadState.
 enum ePadAxis {
@@ -37,6 +38,9 @@ struct PadState {
     float mViewHeading;
 };
 
+// What GetBackendName answers.
+extern const char* gPadBackendName;
+
 // A pad that holds the state it was sampled in. The class name is ours.
 class cSampledPad : public cPadInput {
 public:
@@ -46,7 +50,7 @@ public:
     virtual int GetAxisCount();
     virtual float GetAxis(int axis);
     virtual void SetAxis(int axis, float value);
-    virtual const char* GetBackendName();
+    virtual const char* GetBackendName() { return gPadBackendName; }
     virtual int Slot11() { return 0; }
     virtual float GetViewHeading() { return mState.mViewHeading; }
     virtual void SetViewHeading(float heading) { mState.mViewHeading = heading; }
@@ -72,6 +76,11 @@ public:
 
 private:
     void UpdateRumble();
+
+    // For each port: the last good status, or an empty one once the controller stops answering, and the
+    // newest status.
+    static PADStatus sLastStatus[PAD_MAX_CONTROLLERS];
+    static PADStatus sStatus[PAD_MAX_CONTROLLERS];
 
     int mPort;
     int mRumbleChanged;

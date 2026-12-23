@@ -1,6 +1,6 @@
 // The memory card interface that the game talks to: the worker thread that serves its requests, the
 // requests themselves and the replies.
-#include "gc_interface.h"
+#include "gc_messages.h"
 
 #include <stdio.h>
 #include <string.h>
