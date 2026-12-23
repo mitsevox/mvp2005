@@ -13,7 +13,10 @@ class cFEShapeList;
 class cFEStartingPitcher : public cFETwoTeamScreen {
 public:
     cFEStartingPitcher(const char* name, bool visible, bool enabled, int x, int y, int width,
-                       int height, int layer);
+                       int height, int layer)
+        : cFETwoTeamScreen(name, visible, enabled, x, y, width, height, layer),
+          mAwayPitcher(name, visible, enabled, x, y, width, height, layer),
+          mHomePitcher(name, visible, enabled, x, y, width, height, layer) {}
     virtual ~cFEStartingPitcher() {}
 
     virtual void Init();
