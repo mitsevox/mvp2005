@@ -37,7 +37,6 @@ class	cActionGoal16	src/common/animation/movementgoal.h
 class	cActionGoal17	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cActionGoalUnk5	src/common/animation/actiongoal5.h
-class	cActorRenderClientUnk80305B88	src/common/render/actorrenderclient.h
 class	cFEUnkSmartOptions	src/common/frontend/screens/feunksmartoptions.h
 class	cFielderAIUnkC4	src/common/ai/fielder/liveplayai.h
 class	cPitcherAIUnk38	src/common/ai/pitcher/pitcherai.h
@@ -77,10 +76,7 @@ declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoalUnk2::IsUnk4CSet	src/common/animation/actiongoal2.h
 declared	cActionGoalUnk5::GetUnk54	src/common/animation/actiongoal5.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
-declared	cActorModelPart::Slot2	src/common/animation/animactor.h
 declared	cActorModelPart::Slot3	src/common/animation/animactor.h
-declared	cActorModelPart::Slot4	src/common/animation/animactor.h
-declared	cActorModelPart::Slot5	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot5	src/common/animation/animactor.h
 declared	cAnimationProvider::Unk802CB768	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB778	src/gamelib/animlib/animationprovider.h
@@ -191,10 +187,6 @@ declared	cRecordCallbackDriver::GetUnk118	src/unk/unk_8016FF40.h
 declared	cRecordCallbackDriver::SetUnk48	src/unk/unk_8016FF40.h
 declared	cRecordCallbackDriver::SetUnk4C	src/unk/unk_8016FF40.h
 declared	cRenderClientPool::ClientSlot5	src/common/render/native_render_model.h
-declared	cRenderManagerBase::Slot1	src/common/render/native_render_api.h
-declared	cRenderManagerBase::Slot2	src/common/render/native_render_api.h
-declared	cRenderManagerBase::Slot3	src/common/render/native_render_api.h
-declared	cRenderManagerBase::Slot4	src/common/render/native_render_api.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
@@ -750,6 +742,7 @@ symbol	Slot47__9cPadInput	0x802DE2FC
 symbol	Slot48__9cPadInput	0x802DE304
 symbol	Slot4__16cPadInputManager	0x802DE340
 symbol	ClientSlot5__10cDebugText	0x80303F28
+symbol	Slot3__18cActorRenderClient	0x803043D0
 symbol	Slot8__16cParticleEmitter	0x8030C584
 symbol	Slot8__9cFxSystem	0x8030CCC4
 symbol	ClientSlot5__16cParticleManager	0x8030D2E4
@@ -758,9 +751,6 @@ symbol	Slot8__16cBeastIrradBlock	0x80311C6C
 symbol	Slot8__19cBeastStadiumRender	0x80311F10
 symbol	Unk80312DA8__14cRenderManager	0x80312DA8
 symbol	Unk80312DAC__14cRenderManageri	0x80312DAC
-symbol	Unk80313BCC__14cRenderManager	0x80313BCC
-symbol	Unk80316B88__14cRenderManageri	0x80316B88
-symbol	Unk80316B8C__14cRenderManageri	0x80316B8C
 symbol	Unk80316BC0__14cRenderManageri	0x80316BC0
 symbol	ClientSlot5__13cTextureAnims	0x8031AC74
 symbol	ClientSlot5__14cGeometryAnims	0x8031B97C
@@ -769,10 +759,6 @@ symbol	ClientSlot5__14cPictureCopier	0x8031CE10
 symbol	Slot8__9cViewport	0x8031DBAC
 symbol	Slot3__14cLevelOfDetail	0x80323970
 symbol	ClientSlot5__19cSharedRenderClient	0x803239BC
-symbol	Slot1__14cRenderManager	0x803239C4
-symbol	Slot2__14cRenderManager	0x803239E8
-symbol	Slot3__14cRenderManager	0x80323A0C
-symbol	Slot4__14cRenderManager	0x80323A2C
 symbol	ClientSlot5__5cRain	0x80323AE0
 symbol	Unk80329AA8__11Unk80329908	0x80329AA8
 symbol	Unk80329AE0__11Unk80329AAC	0x80329AE0

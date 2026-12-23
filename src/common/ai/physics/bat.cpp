@@ -295,8 +295,8 @@ cBatActor::cBatActor(cTPScene* scene)
     : cAnimActor(5, scene), mScene(scene)
 {
     Init();
-    new (0) cBatRenderClient(23, this, scene);
-    cBatShadowRenderClient* shadow = new (0) cBatShadowRenderClient(27, this, scene);
+    new (0) cBatRenderClient(kPartBat, this, scene);
+    cBatShadowRenderClient* shadow = new (0) cBatShadowRenderClient(kPartBatShadow, this, scene);
     shadow->SetModel(lbl_8061E978->CopyBatShadowModel());
 }
 
@@ -670,9 +670,9 @@ void cBatActor::ShowPart(RenderModelGroupSlots* groups)
 // Gives what draws the bat the model to show in this layer, whole or broken.
 void cBatActor::SetUpModels()
 {
-    cActorRenderClient* bat = (cActorRenderClient*)mModel.FindPart(23);
+    cActorRenderClient* bat = (cActorRenderClient*)mModel.FindPart(kPartBat);
     bat->SetModel(lbl_8061E978->CopyBatModel(mDrawnBatColour));
-    cActorRenderClient* shadow = (cActorRenderClient*)mModel.FindPart(27);
+    cActorRenderClient* shadow = (cActorRenderClient*)mModel.FindPart(kPartBatShadow);
     if (mDrawnBatKind == BAT_WHOLE)
         bat->SetModel(lbl_8061E978->CopyBatModel(mDrawnBatColour));
     else
@@ -690,7 +690,7 @@ void cBatActor::SetUpModels()
 // Lights the bat as the players are.
 void cBatActor::Light()
 {
-    cActorRenderClient* bat = (cActorRenderClient*)mModel.FindPart(23);
+    cActorRenderClient* bat = (cActorRenderClient*)mModel.FindPart(kPartBat);
     cBeastLight::Get()->LightPlayer(bat, 0, LIGHT_AREA_FIELD, 1, mScene->mDrawnLayer,
                                     mScene->mDrawnTrack, 0, 0.0f);
 }
