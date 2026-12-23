@@ -89,6 +89,7 @@ public:
 
     // The one list, created on first use.
     static cTunablesList* Get();
+    static bool Exists();
     // Reads one named set of tuning records into the corresponding override table.
     int LoadPrimary(const char* name);
     int LoadSecondary(const char* name);
@@ -133,5 +134,13 @@ private:
     char mPad10[8];           // 0x10..0x17 between the table pointers and archive, layout unresolved
     HANDLE_def* mArchive;     // 0x18
 };
+
+extern cTunablesList* lbl_80624260;
+
+// Whether the list was created already.
+inline bool cTunablesList::Exists()
+{
+    return lbl_80624260 != 0;
+}
 
 #endif

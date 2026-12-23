@@ -137,7 +137,7 @@ void cExceptionHandler::ReportRegisters(OSContext* context, unsigned int dsisr, 
 // address of the one that faulted.
 void cExceptionHandler::ReportCode(unsigned int* address)
 {
-    fn_8000C674(1, 2, "Disassembly:");
+    PrintActiveVideoFrameBuffer(1, 2, "Disassembly:");
     OSReport("\nDisassembly:\n");
     WriteDiagnosticLog("\nDisassembly:\n");
     unsigned int* code = address - 4;
@@ -145,18 +145,18 @@ void cExceptionHandler::ReportCode(unsigned int* address)
         char text[16] = "";
         if (code == address) {
             OSReport("      -->");
-            fn_8000C674(3, row - 10, "      -->");
+            PrintActiveVideoFrameBuffer(3, row - 10, "      -->");
             WriteDiagnosticLog("-->");
         } else {
             OSReport("%08x:", code);
             sprintf(text, "%08x:", code);
-            fn_8000C674(3, row - 10, text);
+            PrintActiveVideoFrameBuffer(3, row - 10, text);
             WriteDiagnosticLog(text);
         }
         if (IsAligned(code, 4)) {
             OSReport("%08x:\n", *code);
             sprintf(text, "%08x:", *code);
-            fn_8000C674(12, row - 10, text);
+            PrintActiveVideoFrameBuffer(12, row - 10, text);
             WriteDiagnosticLog(text);
         }
         WriteDiagnosticLog("\n");
@@ -211,26 +211,26 @@ void cExceptionHandler::HandleException(OSError error, OSContext* context, unsig
     SetActiveVideoFrameBufferTextColor(&gCrashTextColor);
     if (mAssertMessage[0] == 0) {
         char text[80] = "";
-        fn_8000C674(1, 1, "Exception:");
+        PrintActiveVideoFrameBuffer(1, 1, "Exception:");
         OSReport("\n");
         OSReport("Exception: ");
         if (error < 17) {
-            fn_8000C674(12, 1, gExceptionNames[error]);
+            PrintActiveVideoFrameBuffer(12, 1, gExceptionNames[error]);
             OSReport("%s\n", gExceptionNames[error]);
             sprintf(text, "%s\n", gExceptionNames[error]);
             WriteDiagnosticLog(text);
         } else {
-            fn_8000C674(12, 1, gUnknownExceptionName);
+            PrintActiveVideoFrameBuffer(12, 1, gUnknownExceptionName);
             OSReport("%s\n", gUnknownExceptionName);
             sprintf(text, "%s\n", gUnknownExceptionName);
             WriteDiagnosticLog(text);
         }
         OSReport("\n");
     } else {
-        fn_8000C674(1, 1, "RelAssert:");
+        PrintActiveVideoFrameBuffer(1, 1, "RelAssert:");
         OSReport("\n");
         OSReport("RelAssert: ");
-        fn_8000C674(12, 1, mAssertMessage);
+        PrintActiveVideoFrameBuffer(12, 1, mAssertMessage);
         OSReport("%s\n", mAssertMessage);
         char text[80] = "";
         sprintf(text, "%s\n", mAssertMessage);
@@ -402,7 +402,7 @@ void cExceptionHandler::ReportCallStackNames()
     } while (!atEnd);
 
     OSReport("\nCall Stack:\n");
-    fn_8000C674(1, 10, "Call Stack:");
+    PrintActiveVideoFrameBuffer(1, 10, "Call Stack:");
     WriteDiagnosticLog("\nCallStack:\n");
     for (int i = 0; i < 8; ++i) {
         if (mRecords[i].mHasText) {
@@ -411,7 +411,7 @@ void cExceptionHandler::ReportCallStackNames()
             OSReport("%s\n", text);
             WriteDiagnosticLog(text);
             text[38] = 0;
-            fn_8000C674(2, i + 11, text);
+            PrintActiveVideoFrameBuffer(2, i + 11, text);
         }
     }
 }
@@ -436,23 +436,23 @@ void cExceptionHandler::ReportSystem()
 
     sprintf(text, "Build: %s, %s", "Jan 14 2005", "20:39:09");
     OSReport("\n%s\n", text);
-    fn_8000C674(1, 20, text);
+    PrintActiveVideoFrameBuffer(1, 20, text);
     WriteDiagnosticLog(text);
     sprintf(text, "Mem:     %d   %d", defaultFree, defaultLargest);
     OSReport("%s\n", text);
-    fn_8000C674(1, 21, text);
+    PrintActiveVideoFrameBuffer(1, 21, text);
     WriteDiagnosticLog(text);
     sprintf(text, "Bst:     %d   %d", mainFree, mainLargest);
     OSReport("%s\n", text);
-    fn_8000C674(1, 22, text);
+    PrintActiveVideoFrameBuffer(1, 22, text);
     WriteDiagnosticLog(text);
     sprintf(text, "FE:      %d   %d", frontendFree, frontendLargest);
     OSReport("%s\n", text);
-    fn_8000C674(1, 23, text);
+    PrintActiveVideoFrameBuffer(1, 23, text);
     WriteDiagnosticLog(text);
     sprintf(text, "Up Time: %d:%02d:%02d", hours, minutes, seconds);
     OSReport("%s\n", text);
-    fn_8000C674(1, 24, text);
+    PrintActiveVideoFrameBuffer(1, 24, text);
     WriteDiagnosticLog(text);
     OSReport("\n");
 }
