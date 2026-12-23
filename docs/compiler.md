@@ -155,7 +155,7 @@ both objects have):
 | singledraw.cpp | 16/31 | 31/31 | differs | same |
 | state.cpp | 32/32 | 32/32 | differs | same |
 | transform.cpp | 25/31 | 31/31 | differs | same |
-| Unk803BD944.cpp (EAGLAnim) | 215/234 | 180/234 | differs | differs |
+| Unk803BD944.cpp (EAGLAnim), counts of 2026-12-23 | 225/234 | 190/234 | differs | differs |
 
 Unk803D7868, base, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
 printmessage, spheremapmanager (from the utility library `libeaglutilSNz.a`), symbolinit and
