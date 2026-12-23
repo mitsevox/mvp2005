@@ -769,13 +769,25 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         noBlend = 1;
         break;
     case kDodgePitchType:
-        switch (player->mInt930) {
-        case 0: value = 0.0f; break;
-        case 1: value = 0.25f; break;
-        case 2: value = 0.5f; break;
-        case 3: value = 0.75f; break;
-        case 4: value = 1.0f; break;
-        default: value = 0.0f; break;
+        switch (player->mDodgeRegion) {
+        case BODYREGION_LOWER_LEGS:
+            value = 0.0f;
+            break;
+        case BODYREGION_UPPER_LEGS:
+            value = 0.25f;
+            break;
+        case BODYREGION_TRUNK:
+            value = 0.5f;
+            break;
+        case BODYREGION_ARMS:
+            value = 0.75f;
+            break;
+        case BODYREGION_HEAD:
+            value = 1.0f;
+            break;
+        default:
+            value = 0.0f;
+            break;
         }
         mState = 1;
         noBlend = 1;

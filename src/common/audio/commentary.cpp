@@ -6,7 +6,6 @@
 #include "common/audio/audio.h"
 #include "common/audio/speechparms.h"
 
-void* LoadResource(const char* path, int memoryClass, int alignment, int* length);
 extern "C" int LoadArchiveBuffer(const char* path, void** bytes, unsigned int* length);
 extern "C" int ReleaseArchiveBuffer(void* bytes);
 int ReportDiagnostic(const char* format, ...);

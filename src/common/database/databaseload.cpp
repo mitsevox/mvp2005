@@ -347,9 +347,6 @@ cDatabaseTableManager::~cDatabaseTableManager()
     DELETE_AND_CLEAR(mNodeTreeOwner);
 }
 
-// How many players the user can create.
-enum { NUM_CREATED_PLAYERS = 25 };
-
 // Fills the database with the rosters on the disc. The players that the user can create get their
 // rows here, hidden until they are made.
 void cDatabaseTableManager::LoadRosters()

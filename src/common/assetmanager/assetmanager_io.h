@@ -79,8 +79,8 @@ struct ResourcePoller {
 
     struct Track {
         int mFlags;
-        float mFirstOffset;
-        float mSecondOffset;
+        float mOffsetU;
+        float mOffsetV;
     };
 
     float previousTime;

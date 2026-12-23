@@ -589,7 +589,7 @@ public:
     void CheckIvyDouble();
     // Has the batter get out of the way of a pitch that is about to hit them.
     void CheckDodge(cPlayer* batter);
-    // Works out whether the pitch will hit the batter, and where (mHitBatterCheck, mHitBatterPart).
+    // Works out whether the pitch will hit the batter, and where (mHitBatterCheck, mHitBatterRegion).
     void PredictHitBatter(cPlayer* batter);
     // Bounces the ball off the player or umpire if it hit them this frame, and tells where. It
     // leaves no faster than maxSpeed, unless that is 0. It can be told to pass the feet and shins.
@@ -672,7 +672,7 @@ public:
         } mFlagBits;
     };
     int mHitBatterCheck;    // 0x4A8 will the pitch hit the batter: 0 not known yet, 1 yes, 2 no
-    int mHitBatterPart;     // 0x4AC the part of the body, as GetBodyRegion gives it
+    int mHitBatterRegion;   // 0x4AC eBodyRegion: where
     float mTrailStrength;   // 0x4B0 how strongly the trail shows
     int mTrailLength;       // 0x4B4 how many points of the path the trail covers
     COORD3 mSwingRange;     // 0x4B8 where a swing meets the pitch: from x to z, and best at y

@@ -719,7 +719,7 @@ void cPlayer::Init()
     mPos91C = gNoCoords;
     mTagRunner = 0;
     mHitBodyPart = BODYPART_NONE;
-    mInt930 = 0;
+    mDodgeRegion = BODYREGION_LOWER_LEGS;
     mInt938 = 0;
     mPos93C = gZeroCoord3;
     ClearPos93C();
@@ -5263,12 +5263,12 @@ float cPlayer::BlendCounter8E0(float value)
     return value;
 }
 
-// The body type that goes with a bone profile: each profile above LAST_FREE_BONE_PROFILE was made
+// The body type that goes with a bone profile: each profile above LAST_CREATED_BONE_PROFILE was made
 // for one of the three.
 int cPlayer::GetBodyType(unsigned int boneProfile)
 {
     int bodyType = 1;
-    if (boneProfile > LAST_FREE_BONE_PROFILE) {
+    if (boneProfile > LAST_CREATED_BONE_PROFILE) {
         if (boneProfile <= 27)
             bodyType = 0;
         else
@@ -5342,7 +5342,7 @@ void cPlayer::LoadManagerAppearance()
     mAppearance.mSocks = SOCKS_NORMAL;
     mAppearance.mBatGlove = 0;
     mAppearance.mBoneProfile = team->GetManagerInt(MANAGER_BONEPROFILE);
-    if (mAppearance.mBoneProfile > LAST_FREE_BONE_PROFILE)
+    if (mAppearance.mBoneProfile > LAST_CREATED_BONE_PROFILE)
         mAppearance.mBodyType = GetBodyType(mAppearance.mBoneProfile);
     else
         mAppearance.mBodyType = 1;
@@ -5417,7 +5417,7 @@ void cPlayer::LoadAppearance()
     mAppearance.mBits38_0 = 0;
     mAppearance.mSocks = (eSocks)Get(PLAYERATTRIB_SOCKS);
     mAppearance.mBoneProfile = Get(PLAYERATTRIB_BONEPROFILE);
-    if (mAppearance.mBoneProfile > LAST_FREE_BONE_PROFILE)
+    if (mAppearance.mBoneProfile > LAST_CREATED_BONE_PROFILE)
         mAppearance.mBodyType = GetBodyType(mAppearance.mBoneProfile);
     else
         mAppearance.mBodyType = Get(PLAYERATTRIB_BODYTYPE);

@@ -125,7 +125,7 @@ void cUmpireDecision::ConsiderWarning(cPlayer* pitcher, cPlayer* batter) {
             cBackend* backend = mScene->mBackend;
             int hitBatters = backend->mConditions->mPitchLog->GetBattersHitByPitcher(
                 pitcher->mInt708, pitcher->mInt704);
-            int hitHigh = IsHighBodyPart(batter->mHitBodyPart);
+            bool hitHigh = IsHighBodyPart(batter->mHitBodyPart);
             int inning = backend->mGame.mState->GetInning();
             int lead = backend->mGame.mState->mTeams[0].GetRuns() -
                        backend->mGame.mState->mTeams[1].GetRuns();
@@ -169,7 +169,7 @@ void cUmpireDecision::ConsiderEjection(cPlayer* pitcher, cPlayer* batter) {
         if (LooksLikeRevenge()) {
             eject = true;
         } else {
-            int hitHigh = IsHighBodyPart(batter->mHitBodyPart);
+            bool hitHigh = IsHighBodyPart(batter->mHitBodyPart);
             float chance = 0.75f;
             if (hitHigh)
                 chance += 0.2f;

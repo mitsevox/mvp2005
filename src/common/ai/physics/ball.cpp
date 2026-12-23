@@ -809,7 +809,7 @@ void cBallActor::Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3
     mPlateTime = plateTime;
     mReleaseSpeed = speed;
     mHitBatterCheck = 0;
-    mHitBatterPart = 2;
+    mHitBatterRegion = BODYREGION_TRUNK;
     if (mScene->mMode != 1) {
         cPitchReleasedEvent event;
         cAIManager* manager = mScene->mUnk700;
@@ -930,7 +930,7 @@ void cBallActor::Init()
     mFlagBits.mMoneyBall = 0;
     mFlagBits.mMeasured = 0;
     mFlagBits.mHomeRunCounted = 0;
-    mHitBatterPart = 2;
+    mHitBatterRegion = BODYREGION_TRUNK;
     mFlagBits.mHasMoved = 1;
     mHitDistance = 0;
     mUnk4E0 = 0;
@@ -2066,36 +2066,35 @@ void cBallActor::CheckHitBatter()
     }
 }
 
-// Sorts the parts of the body (eBodyPart) into five regions: 0 the lower legs and feet, 1 the upper legs, 2 the
-// trunk, 3 the arms, 4 the head.
+// Sorts a part of the body into its region.
 int cBallActor::GetBodyRegion(int part)
 {
-    int region = 2;
+    int region = BODYREGION_TRUNK;
     switch (part) {
     case BODYPART_RIGHT_FOOT:
     case BODYPART_LEFT_FOOT:
     case BODYPART_RIGHT_SHIN:
     case BODYPART_LEFT_SHIN:
-        region = 0;
+        region = BODYREGION_LOWER_LEGS;
         break;
     case BODYPART_RIGHT_UPPER_LEG:
     case BODYPART_LEFT_UPPER_LEG:
-        region = 1;
+        region = BODYREGION_UPPER_LEGS;
         break;
     case BODYPART_TORSO:
     case BODYPART_BELLY:
     case BODYPART_SKELETON:
-        region = 2;
+        region = BODYREGION_TRUNK;
         break;
     case BODYPART_RIGHT_UPPER_ARM:
     case BODYPART_LEFT_UPPER_ARM:
     case BODYPART_RIGHT_FOREARM:
     case BODYPART_LEFT_FOREARM:
-        region = 3;
+        region = BODYREGION_ARMS;
         break;
     case BODYPART_HEAD:
     case BODYPART_HELMET:
-        region = 4;
+        region = BODYREGION_HEAD;
         break;
     default:
         break;
@@ -2108,14 +2107,15 @@ void cBallActor::CheckDodge(cPlayer* batter)
     if (mAction == BALL_PITCHED) {
         if (mHitBatterCheck == 1) {
             if (GetPlateTime() - mFlightTime < 1.0f / 3.0f) {
-                if (mHitBatterPart == 5) {
+                if (mHitBatterRegion == BODYREGION_ALL) {
                     mScene->mUnk700->mUnk3A4->mFinishReason = 1;
                     RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_DODGE_PITCH, 0, 0, 0);
                 } else {
                     mScene->mUnk700->mUnk3A4->mFinishReason = 2;
-                    int dodges[] = { 0, 1, 2, 3, 4 };
-                    mHitBatterPart = Clamp(mHitBatterPart, 0, 4);
-                    batter->mInt930 = dodges[mHitBatterPart];
+                    int dodges[] = { BODYREGION_LOWER_LEGS, BODYREGION_UPPER_LEGS, BODYREGION_TRUNK,
+                                     BODYREGION_ARMS, BODYREGION_HEAD };
+                    mHitBatterRegion = Clamp(mHitBatterRegion, (int)BODYREGION_LOWER_LEGS, (int)BODYREGION_HEAD);
+                    batter->mDodgeRegion = dodges[mHitBatterRegion];
                     RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_DODGE_PITCH, 0, 0, 0);
                 }
             }
@@ -2130,7 +2130,7 @@ void cBallActor::CheckDodge(cPlayer* batter)
 // shoulders count as a body hit that there is no getting away from.
 void cBallActor::PredictHitBatter(cPlayer* batter)
 {
-    mHitBatterPart = 2;
+    mHitBatterRegion = BODYREGION_TRUNK;
     if (mZonePoint.x > -1.5f && mZonePoint.x <= 1.5f) {
         mHitBatterCheck = 2;
         return;
@@ -2168,12 +2168,12 @@ void cBallActor::PredictHitBatter(cPlayer* batter)
     }
     if (count > 1 && hitHeight < shoulders) {
         mHitBatterCheck = 1;
-        mHitBatterPart = 5;
+        mHitBatterRegion = BODYREGION_ALL;
         return;
     }
     if (count > 0) {
         mHitBatterCheck = 1;
-        mHitBatterPart = GetBodyRegion(part);
+        mHitBatterRegion = GetBodyRegion(part);
         return;
     }
     for (i = -1; i <= 1; i++) {
@@ -2187,7 +2187,7 @@ void cBallActor::PredictHitBatter(cPlayer* batter)
             hit = batter->FindHit(before, end, &hits, 1, 0);
             if (hit) {
                 mHitBatterCheck = 1;
-                mHitBatterPart = GetBodyRegion(hit->mShapeB->mUserTag);
+                mHitBatterRegion = GetBodyRegion(hit->mShapeB->mUserTag);
                 return;
             }
         }

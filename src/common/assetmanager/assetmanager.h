@@ -4,6 +4,7 @@
 #include "common/ai/general/stadium.h"
 #include "common/animation/animactor.h"
 #include "common/assetmanager/texturesetsource.h"
+#include "common/database/databasecolumns.h"
 #include "gamelib/animlib/animationprovider.h"
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmath.h"
@@ -106,7 +107,7 @@ extern "C" void fn_80308B5C(RenderModelCollection* collection);
 extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" int GetResourceFileSize(const char* path);
 extern "C" void* LoadResourceArchiveHeader(const char* path, int flags);
-void* LoadResource(const char* path, int allocationFlags, int archive, int* length);
+void* LoadResource(const char* path, int memoryClass, int archive, int* length);
 extern "C" void ReleaseResourceArchiveBuffer(void* buffer, int archive);
 
 // In progress. The indexed pool queries identify two 0x1C-byte regions.
@@ -729,8 +730,7 @@ public:
 
     // The first profile scales nothing. Those of the created players follow, then those of the file.
     enum {
-        kCreatedPlayers = 25,
-        kFirstFileProfile = 1 + kCreatedPlayers,
+        kFirstFileProfile = 1 + NUM_CREATED_PLAYERS,
         kProfileCount = 38
     };
 

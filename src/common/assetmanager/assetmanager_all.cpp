@@ -257,7 +257,7 @@ int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
 extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group);
 // How the contents of an archive are read (our names).
 enum eResourceReadMode {
-    RESOURCE_READ_NOTHING,  // the archive has no number
+    RESOURCE_READ_NOTHING,  // no archive, or one that is not known
     RESOURCE_READ_IN_PLACE, // used where it is in the archive in memory
     RESOURCE_READ_COPY,     // unpacked or copied out of the archive in memory
     RESOURCE_READ_FILE      // read from its own file
@@ -329,9 +329,8 @@ void* LoadResource(const char* path, int memoryClass, int archive, int* length)
         if (result) {
             if (length)
                 *length = MEM_getblocksize(result);
-        } else {
-            if (length)
-                *length = 0;
+        } else if (length) {
+            *length = 0;
         }
         break;
     }
@@ -886,12 +885,12 @@ ResourcePoller::ResourcePoller(cTPScene* owner)
     mTracks[0].mFlags = 0;
     mTracks[1].mFlags = 0;
     mTracks[2].mFlags = 0;
-    mTracks[0].mFirstOffset = 0.0f;
-    mTracks[0].mSecondOffset = 0.0f;
-    mTracks[1].mFirstOffset = 0.0f;
-    mTracks[1].mSecondOffset = 0.0f;
-    mTracks[2].mFirstOffset = 0.0f;
-    mTracks[2].mSecondOffset = 0.0f;
+    mTracks[0].mOffsetU = 0.0f;
+    mTracks[0].mOffsetV = 0.0f;
+    mTracks[1].mOffsetU = 0.0f;
+    mTracks[1].mOffsetV = 0.0f;
+    mTracks[2].mOffsetU = 0.0f;
+    mTracks[2].mOffsetV = 0.0f;
     previousTime = -1.0f;
     elapsedTime = 0.0f;
     scene = owner;
@@ -933,18 +932,19 @@ void ResourcePoller::MoveRampTexture(int event, cTextureAnimRecord* record, floa
     if (event == saRAMPCENTER)
         mActiveTrack = &mTracks[2];
     if (mActiveTrack->mFlags & RAMP_MOVES) {
-        mActiveTrack->mFirstOffset += elapsedTime * record->mSpeedU;
-        mActiveTrack->mSecondOffset += elapsedTime * record->mSpeedV;
-        if (mActiveTrack->mFirstOffset > 1.0f)
-            mActiveTrack->mFirstOffset -= 1.0f;
-        if (mActiveTrack->mSecondOffset > 1.0f)
-            mActiveTrack->mSecondOffset -= 1.0f;
-        record->SetOffset(mActiveTrack->mFirstOffset, mActiveTrack->mSecondOffset);
+        mActiveTrack->mOffsetU += elapsedTime * record->mSpeedU;
+        mActiveTrack->mOffsetV += elapsedTime * record->mSpeedV;
+        if (mActiveTrack->mOffsetU > 1.0f)
+            mActiveTrack->mOffsetU -= 1.0f;
+        if (mActiveTrack->mOffsetV > 1.0f)
+            mActiveTrack->mOffsetV -= 1.0f;
+        // Without effect: one of the calls below always sets the offset again, so the picture never moves this way.
+        record->SetOffset(mActiveTrack->mOffsetU, mActiveTrack->mOffsetV);
     }
     if (mActiveTrack->mFlags & RAMP_LIT)
-        record->SetOffset(mActiveTrack->mFirstOffset, 0.5f);
+        record->SetOffset(mActiveTrack->mOffsetU, 0.5f);
     else
-        record->SetOffset(mActiveTrack->mFirstOffset, 0.0f);
+        record->SetOffset(mActiveTrack->mOffsetU, 0.0f);
 }
 
 // Puts together the two halves of each picture: the destination has the transparency, and the source
@@ -1070,7 +1070,8 @@ RenderModelSnapshot cBatModels::CopyBrokenBat(int index) const
 }
 
 // The names of the two groups of a broken bat, and of the bat's shadow: the handle and the barrel.
-extern const char* gBatPartNames[2];
+enum { kBatParts = 2 };
+extern const char* gBatPartNames[kBatParts];
 
 // Loads the same bat in each of its colours. The file has a model for each, and the archive a texture.
 void cBatModels::LoadModels(const char* path, ResourceLoaderHandle* loader, RenderModelSnapshot* models,
@@ -1100,14 +1101,14 @@ void cBatModels::LoadBats()
 {
     LoadModels("models/bat.o", &mBatLoader, mBats, 0, 0);
     const char* const* parts = gBatPartNames;
-    LoadModels("models/brknbat.o", &mBrokenBatLoader, mBrokenBats, parts, 2);
+    LoadModels("models/brknbat.o", &mBrokenBatLoader, mBrokenBats, parts, kBatParts);
 }
 
 // Loads the model that the bats' shadow is drawn with.
 void cBatModels::LoadBatShadow()
 {
     const char* const* parts = gBatPartNames;
-    mBatShadow.Load(&mBatShadowLoader, "models/batshadw.o", parts, 2);
+    mBatShadow.Load(&mBatShadowLoader, "models/batshadw.o", parts, kBatParts);
 }
 
 // Called after the players' light has changed, with every bat. The routine that gets them is empty.
@@ -2337,7 +2338,8 @@ public:
 static cGeomHost gGeomHost;
 
 // What the shapes of the players' bodies are made of. The first is used for a name that isn't here.
-static GeomMaterial gBodyMaterials[3] = {
+enum { kBodyMaterials = 3 };
+static GeomMaterial gBodyMaterials[kBodyMaterials] = {
     GeomMaterial("Helmet", 0.1f, 0.1f, 0.001f, 0.2f, 0.48f),
     GeomMaterial("MediumPadding", 0.5f, 0.2f, 0.001f, 0.7f, 0.75f),
     GeomMaterial("Skeleton", 0.1f, 0.1f, 0.001f, 0.7f, 0.2f),
@@ -2399,6 +2401,7 @@ static bool FindShapeName(int kind, const char* name, int* number, int* material
             *number = gLShinNode;
         else if (strcasecmp(name, "LLeg") == 0)
             *number = gLLegNode;
+        // The twist bones have numbers of their own, but their shapes go on the forearms.
         else if (strcasecmp(name, "RForearmTwist") == 0)
             *number = gRForearmNode;
         else if (strcasecmp(name, "LForearmTwist") == 0)
@@ -2407,13 +2410,14 @@ static bool FindShapeName(int kind, const char* name, int* number, int* material
             *number = gRArmNode;
         else if (strcasecmp(name, "LArm") == 0)
             *number = gLArmNode;
+        // EA's mistake: a name that isn't above leaves *number as it was, and GeomLib has not set it.
         found = *number >= 0;
         if (found)
             gShapedNodes[gNumShapedNodes++] = *number;
         break;
     case GEOM_NAME_MATERIAL: {
         GeomMaterial* candidate = gBodyMaterials;
-        for (i = 0; i < 3; candidate++, i++) {
+        for (i = 0; i < kBodyMaterials; candidate++, i++) {
             if (strcasecmp(candidate->mName, name) == 0) {
                 *material = (int)candidate;
                 found = true;
@@ -2451,7 +2455,7 @@ void cCollisionResource::Load()
 
 // The head and the arms up to the elbow, the chest and the helmet are high; the belly and all below it, and the forearms,
 // are not.
-int IsHighBodyPart(int part)
+bool IsHighBodyPart(int part)
 {
     switch (part) {
     case BODYPART_HEAD:
@@ -2459,9 +2463,9 @@ int IsHighBodyPart(int part)
     case BODYPART_LEFT_UPPER_ARM:
     case BODYPART_TORSO:
     case BODYPART_HELMET:
-        return 1;
+        return true;
     default:
-        return 0;
+        return false;
     }
 }
 
@@ -3631,7 +3635,7 @@ void cAssetTextureCache::SetLegTextures(EAGL::Model* model, cAssetTextureSet* se
             legs = set->GetTexture(cAssetTextureSet::kPictureLegsB);
         } else if (key->mSocks == SOCKS_NORMAL) {
             int build = key->mBoneProfile;
-            if (build <= LAST_FREE_BONE_PROFILE) {
+            if (build <= LAST_CREATED_BONE_PROFILE) {
                 if (key->mBodyType == 0)
                     build = 26;
                 else if (key->mBodyType == 1)
@@ -5370,6 +5374,7 @@ void cAssetSkeletonCache::LoadBoneProfiles()
                 mProfiles[row].mIsScaled[bone] = 0;
         }
     }
+    // EA's mistake: the file came from archive 2. With only archive 1 in memory, the buffer is never freed.
     ReleaseResourceArchiveBuffer(data, 1);
 }
 
@@ -5377,7 +5382,7 @@ void cAssetSkeletonCache::LoadBoneProfiles()
 void cAssetSkeletonCache::LoadCreatedPlayerProfiles()
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    for (int player = 0; player < kCreatedPlayers; ++player) {
+    for (int player = 0; player < NUM_CREATED_PLAYERS; ++player) {
         int bank = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, GetCreatedPlayerKey(player));
         for (int bone = 0; bone < NUM_SCALED_BONES; ++bone) {
             mProfiles[bank + 1].mIsScaled[bone] = 0;

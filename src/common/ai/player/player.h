@@ -206,8 +206,9 @@ enum { HEAD_PART_HAIR };
 // The first of the heads that are not a real player's.
 #define GENERIC_FACE 901
 
-// Bone profiles above this one set the body type too.
-#define LAST_FREE_BONE_PROFILE 25
+// The bone profile of the last player that can be created. Each profile above it comes from the file
+// of profiles and goes with one body type.
+#define LAST_CREATED_BONE_PROFILE NUM_CREATED_PLAYERS
 
 // The debug menu's "Override Player Head": every player wears one chosen head.
 extern bool gOverrideHead;
@@ -2044,7 +2045,7 @@ public:
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
     cPlayer* mTagRunner;        // 0x928 the runner the player is trying to tag, or 0
     int mHitBodyPart;           // 0x92C eBodyPart: where the ball hit the batter
-    int mInt930;                // 0x930 unknown use: 0 after Init
+    int mDodgeRegion;           // 0x930 eBodyRegion: what the batter pulls away from a pitch
     // The base-running goal of the first action; 0 when there is none.
     cMovementGoal4* GetMovement4() { return mActions ? mActions->GetMovement4() : 0; }
 

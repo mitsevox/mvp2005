@@ -22,7 +22,17 @@ enum eBodyPart {
     BODYPART_NONE
 };
 
+// The parts sorted by where they are (cBallActor::GetBodyRegion).
+enum eBodyRegion {
+    BODYREGION_LOWER_LEGS, // the feet and shins
+    BODYREGION_UPPER_LEGS,
+    BODYREGION_TRUNK,
+    BODYREGION_ARMS,
+    BODYREGION_HEAD,
+    BODYREGION_ALL // the pitch comes straight at the batter
+};
+
 // Tests whether a hit on this part of a batter is a high one.
-int IsHighBodyPart(int part);
+bool IsHighBodyPart(int part);
 
 #endif
