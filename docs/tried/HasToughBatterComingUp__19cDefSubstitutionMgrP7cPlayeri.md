@@ -7,3 +7,4 @@ way round.
 | Form | GV4E69-rev0 result |
 | --- | --- |
 | A loop over the coming batters | 97.53% objdiff, 98.8% in the trial compare. |
+| `!isBatting` written in six other ways in either call, or in a local | At most 98.8% in the trial compare. |

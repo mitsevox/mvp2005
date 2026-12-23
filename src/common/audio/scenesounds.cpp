@@ -409,9 +409,9 @@ int SceneSounds::GetLandingArea(int obviousFoul, COORD3 landing, int direction, 
     float heading = GetHeading(landing) * 57.295773f;
     float fromMound = FlatLength(Subtract(kMoundPositionInFeet, landing));
     cBallActor* ball = scene->mBall;
-    float standsTime = ball->FindNextEventTime(0.0f, 3);
-    float fenceTime = ball->FindNextEventTime(0.0f, 10);
-    float groundTime = ball->FindNextEventTime(0.0f, 11);
+    float standsTime = ball->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
+    float fenceTime = ball->FindNextEventTime(FLIGHT_BALLPARK, 0.0f);
+    float groundTime = ball->FindNextEventTime(FLIGHT_GROUND, 0.0f);
     COORD3 barrier = { -1.0f, -1.0f, -1.0f };
     if (depth == 3) {
         if (standsTime > 0.0f && standsTime < groundTime) {

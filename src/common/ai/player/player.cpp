@@ -3752,7 +3752,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
     int result = kCatchCaught;
     if (!isWarmingUp && isCaught && mScene->mUnk700->mUmpireAI->HasDeadBallRuling()) {
         cBallActor* played = mScene->mBall;
-        float overWallTime = played->FindNextEventTime(0.0f, 3);
+        float overWallTime = played->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
         if (overWallTime != -1.0f && played->mFlightTime > overWallTime)
             isCaught = false;
     }

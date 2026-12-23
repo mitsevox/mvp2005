@@ -17,6 +17,7 @@ before it tests the ID; ours moves them after the test. Everything after the cal
 | Side from a conditional expression | 73 / 73 | 89.0% |
 | Side as a `bool` | 73 / 73 | 89.0% |
 | Lookup in an inline helper with two returns | 74 / 73 | 81.6% |
+| The same, called after the batter is set to 0 | 73 / 73 | 91.8% |
 | Batter from a conditional expression | 74 / 73 | 81.6% |
 | Batter set to 0 in an else | 74 / 73 | 81.6% |
 | One test for no batter or the same batter | 72 / 73 | 81.4% |
