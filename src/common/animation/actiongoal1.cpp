@@ -65,3 +65,8 @@ int cActionGoal8::Update(cPlayer*)
 {
     return 0;
 }
+
+// Takes the animation preview that starts the goal and does nothing with it.
+void cActionGoal8::SetPreview(const void*)
+{
+}

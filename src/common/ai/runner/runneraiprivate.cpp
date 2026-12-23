@@ -170,7 +170,7 @@ extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer*
         break;
     }
     goal->SetDirection(direction);
-    fn_80287DB8(goal, 10);
+    goal->SetPose(kPoseRunner);
 }
 
 // Chooses the movement direction for the runner's current destination base.
@@ -191,7 +191,7 @@ extern "C" void ConfigureRunnerBaseDirection(cActionGoalUnk2* goal, cPlayer* run
         direction = kThirdToHome;
         break;
     }
-    fn_80287DB8(goal, 11)->mUnk38 = 3;
+    goal->SetPose(kPoseRunnerBack)->mUnk38 = kPaceSprint;
     goal->SetDirection(direction);
 }
 
@@ -215,7 +215,7 @@ cPlayerAction* CreateTeleportAction(cTPScene* scene, cPlayer* runner, cRunnerCom
         PlacePlayer(runner, position, &heading);
         cActionGoalUnk2* stand = action->StartStand();
         stand->SetDirection(direction);
-        fn_80287DB8(stand, 9);
+        stand->SetPose(kPoseBat);
     } else {
         cActionGoalUnk2* stand = action->StartStand();
         ConfigureRunnerAction10Direction(stand, runner, command->mBase);
@@ -234,7 +234,7 @@ cPlayerAction* CreateTeleportAction(cTPScene* scene, cPlayer* runner, cRunnerCom
 extern "C" cPlayerAction* CreateRunnerActionWithKey10(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(1);
-    fn_80287DB8(action->StartStand(), 10);
+    action->StartStand()->SetPose(kPoseRunner);
     command->mUnk34 = 0;
     return action;
 }
@@ -272,7 +272,7 @@ cPlayerAction* CreateFlyBallBatterRoundAction(cTPScene*, cPlayer* runner, cRunne
     }
     COORD3 direction = GetBallWatchDirection(runner, 1);
     cActionGoalUnk2* stand = action->StartStand();
-    fn_80287DB8(stand, 10);
+    stand->SetPose(kPoseRunner);
     stand->SetDirection(direction);
     command->mUnk34 = 2;
     return first;
@@ -420,7 +420,7 @@ cPlayerAction* CreateFoulBallAction(cTPScene* scene, cPlayer* runner, cRunnerCom
         action = action->mNext;
         cActionGoalUnk2* stand = action->StartStand();
         stand->SetDirection(direction);
-        fn_80287DB8(stand, 10);
+        stand->SetPose(kPoseRunner);
     } else {
         goal->SetBase(runner->mTargetBase);
         goal->mUnk38 = 1;
@@ -482,7 +482,7 @@ cPlayerAction* CreateRetreatAction(cTPScene* scene, cPlayer* runner, cRunnerComm
         action = action->mNext;
         cActionGoalUnk2* stand = action->StartStand();
         stand->SetDirection(direction);
-        fn_80287DB8(stand, 9);
+        stand->SetPose(kPoseBat);
     } else {
         goal->SetBase(i);
         goal->mUnk38 = command->mUnk08;
@@ -699,7 +699,7 @@ cPlayerAction* CreateFlyBallAction(cTPScene*, cPlayer* runner, cRunnerCommand* c
         action = first;
     }
     cActionGoalUnk2* stand = action->StartStand();
-    fn_80287DB8(stand, 10);
+    stand->SetPose(kPoseRunner);
     stand->SetDirection(direction);
     command->mUnk34 = 2;
     return first;

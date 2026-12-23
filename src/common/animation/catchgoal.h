@@ -18,6 +18,47 @@ struct cBasePlaySetup {
     int mUnk2C;           // 0x2C: value supplied by the fielding command
 };
 
+// How the fielder gets to a catch.
+enum eCatchMode {
+    kCatchModeUnset,
+    kCatchModeRun,          // catches the ball on the run
+    kCatchModeStand,        // is there in time and catches it standing
+    kCatchModeRunIn,        // runs until just before the catch
+    kCatchModeWait          // runs there and waits for the ball
+};
+
+// The kinds of catch. Those with a number for a name are not worked out.
+enum eCatchKind {
+    kCatchUnset,
+    kCatchAtBase,           // a throw, with a foot on the base
+    kCatchPitch,            // 2 to 7: the catcher's catches of a pitch
+    kCatchPitch3,
+    kCatchPitch4,
+    kCatchPitchBlock,
+    kCatchPitch6,
+    kCatchPitch7,
+    kCatchReturnedBall,     // the pitcher's, of the ball thrown back to the mound
+    kCatchStanding,
+    kCatchStandingFast,     // the same at kPaceAllOut
+    kCatchRunning,
+    kCatch12,               // for EnableFlag18
+    kCatch13,
+    kCatchRunningFast,      // the same as kCatchRunning at kPaceAllOut
+    kCatchWallLowBall,      // 15 to 23: at the wall. This one is of a ball below 2 feet.
+    kCatchWallBehind,       // the wall is near behind the catch
+    kCatchWallLeft,         // 17 to 22: up the wall, for a ball from the left or the right
+    kCatchWallRight,
+    kCatchWallHighLeft,     // above 9 feet 3 inches
+    kCatchWallHighRight,
+    kCatchWallFastLeft,     // with a fast run to it
+    kCatchWallFastRight,
+    kCatchWallLow,          // below 5 feet 6 inches
+    kCatchGiveUpRunning,    // lets the ball go
+    kCatchGiveUpStanding,
+    kCatch26,
+    kCatch26Missed
+};
+
 // Where the glove catches a throw, from the player, and how many seconds after the animation starts.
 struct cCatchSpot {
     COORD3 mPoint;        // 0x00
@@ -41,12 +82,12 @@ public:
     cCatchGoal* SetFlag16(int enabled);
     cCatchGoal* SetFlag15(int enabled);
     cCatchGoal* EnableFlag12();
-    cCatchGoal* Unk8027DE3C(const COORD3& first, const COORD3& second);
-    cCatchGoal* Unk8027DE88(const COORD3& first, const COORD3& second);
+    cCatchGoal* SetWallLeap(const COORD3& normal, const COORD3& point);
+    cCatchGoal* SetWall(const COORD3& normal, const COORD3& point);
     cCatchGoal* SelectAnimation8();
     cCatchGoal* EnableFlag18();
     cCatchGoal* Unk8027DF1C(int mode);
-    void SetUnk7CTo2();
+    void SetStanding();
     cCatchGoal* Unk8027DF88(int index);
     cCatchGoal* Unk8027DFA8(int index);
     void Unk8027DFBC(int index, const COORD3& point);
@@ -57,21 +98,22 @@ public:
     // Whether the catch is one of those made standing: 9 to 11, and 14.
     int IsStandingCatch() const {
         switch (mAnimation) {
-        case 9:
-        case 10:
-        case 11:
-        case 14:
+        case kCatchStanding:
+        case kCatchStandingFast:
+        case kCatchRunning:
+        case kCatchRunningFast:
             return 1;
         }
         return 0;
     }
     int GetAnimation() const { return mAnimation; }
-    int GetUnk7C() const { return mUnk7C; }
+    int GetCatchMode() const { return mCatchMode; }
     int GetUnk9C() const { return mUnk9C; }
+    COORD3 GetWallNormal() const { return mWallNormal; }
     int HasFlag13() const { return mFlag13; }
     int HasFlag17() const { return mFlag17; }
-    int HasFlag19() const { return mFlag19; }
-    int HasFlag20() const { return mFlag20; }
+    int IsAtWall() const { return mAtWall; }
+    int LeapsAtWall() const { return mLeapsAtWall; }
     bool HasFlag12();
     int GetFlag12() const { return mFlag12; }
     COORD3 GetCatchTargetPoint();
@@ -109,6 +151,9 @@ private:
     float GetTimeToEvent(cPlayer* player, unsigned int state);
     void Plan(cPlayer* player, cChooseTarget* target, cChooseTarget* start);
     void ChooseCatch(cPlayer* player, cChooseTarget* target);
+    void PlanCatch(cPlayer* player, cChooseTarget* target);
+    bool PlanRun(cPlayer* player, cChooseTarget* target);
+    int PickAnimation(int mode, cPlayer* player, cChooseTarget* target);
     void SetChooserValues(cPlayer* player, cChooseTarget* target);
     // Whether the catch chosen is the one the play at the base throws to.
     int UsesThrowSpot() const {
@@ -117,10 +162,10 @@ private:
         case 1:
             break;
         case 2:
-            uses = mAnimation == 1;
+            uses = mAnimation == kCatchAtBase;
             break;
         case 3:
-            uses = mAnimation == 1;
+            uses = mAnimation == kCatchAtBase;
             break;
         case 4:
         case 5:
@@ -128,10 +173,10 @@ private:
             uses = 1;
             break;
         case 7:
-            uses = mAnimation == 11;
+            uses = mAnimation == kCatchRunning;
             break;
         case 8:
-            uses = mAnimation == 12;
+            uses = mAnimation == kCatch12;
             break;
         }
         return uses;
@@ -143,7 +188,7 @@ private:
             from = target->mKindId;
         unsigned int state = GetState(mAnimation, player, target, 0, 0, 0);
         unsigned int key = GetEventKey(mEvent);
-        if (mAnimation == 1)
+        if (mAnimation == kCatchAtBase)
             mTimeCache->SetAnimation(from, state, key, 0xFA52B1B5);
         else
             mTimeCache->SetAnimation(from, state, key, 0);
@@ -156,7 +201,7 @@ private:
     void ChooseHighCatch(cPlayer* player);
     int HasBallEventBeforeCatch(cPlayer* player);
     int IsTooSlow(cPlayer* player, float speed, float distance, cChooseTarget* target,
-                  const COORD3& from, const COORD3& to, float heading, int moving, int running);
+                  COORD3 from, COORD3 to, float heading, int moving, int running);
     int IsTooFast(cPlayer* player, float speed, float distance, cChooseTarget* target,
                   int running);
     void SetStart(cChooseTarget* start, cPlayer* player, cChooseTarget* target,
@@ -179,8 +224,8 @@ private:
     static void MirrorPoint(cPlayer* player, COORD3* point);
 
     cBasePlaySetup mBasePlay; // 0x48: the play at a base, copied in by SetBasePlay
-    int mAnimation;      // 0x78: requested animation selector
-    int mUnk7C;          // 0x7C: request mode written by fielding
+    int mAnimation;      // 0x78: the kind of catch, an eCatchKind
+    int mCatchMode;      // 0x7C: an eCatchMode
     float mTimeLeft;     // 0x80: seconds from now to the catch
     float mTime;         // 0x84: the scene time of the catch, in seconds
     float mUnk88;        // 0x88: cleared by Reset
@@ -191,8 +236,8 @@ private:
     int mUnk9C;          // 0x9C: secondary request mode
     int mUnkA0;          // 0xA0: table index selected by fielding
     COORD3 mTargetPoint; // 0xA4: explicit point to aim toward
-    COORD3 mUnkB0;       // 0xB0: first of two supplied vectors
-    COORD3 mUnkBC;       // 0xBC: second of two supplied vectors
+    COORD3 mWallNormal;  // 0xB0: the way out of the wall beside the catch
+    COORD3 mWallPoint;   // 0xBC: a point on the wall
     float mTimeToCatch;  // 0xC8: seconds the catch plays before it has the ball; -1 at Reset
     float mUnkCC;        // 0xCC: 1000 at Reset
     float mBallSpeed;    // 0xD0: over the ground, in inches a second; -1 at Reset
@@ -204,15 +249,15 @@ private:
     unsigned int mHasBasePlay : 1;
     unsigned int mHasTime : 1;
     unsigned int mFlag28 : 1;
-    unsigned int mFlag27 : 1;
-    unsigned int mFlag26 : 1;
+    unsigned int mIsNear : 1;        // CheckNear's answer
+    unsigned int mJogs : 1;          // the plan starts from a jog, not a run
     unsigned int mUseAnimation : 1;
     unsigned int mFlag24 : 1;
     unsigned int mFlag23 : 1;
     unsigned int mFlag22 : 1;
     unsigned int mFlag21 : 1;
-    unsigned int mFlag20 : 1;
-    unsigned int mFlag19 : 1;
+    unsigned int mLeapsAtWall : 1;   // SetWallLeap gave the wall
+    unsigned int mAtWall : 1;        // SetWall gave the wall
     unsigned int mFlag18 : 1;
     unsigned int mFlag17 : 1;
     unsigned int mFlag16 : 1;

@@ -3,6 +3,9 @@
 #include "common/animation/rotationwarp.h"
 #include "common/animation/chooser.h"
 
+const char* cGeneralRotationWarp::sName = "cGeneralRotationWarp";
+unsigned int cGeneralRotationWarp::sTypeId = HashString(sName, 0);
+
 // Starts the heading adjustment at zero.
 cGeneralRotationWarp::cGeneralRotationWarp() : cAnimationWarp(sTypeId) {
     mDirection = 0.0f;
@@ -26,6 +29,9 @@ void cGeneralRotationWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* conte
 cTunables* cGeneralRotationWarp::Create() {
     return new (gMainHeap) cGeneralRotationWarp;
 }
+
+const char* cSetPosRotWarp::sName = "cSetPosRotWarp";
+unsigned int cSetPosRotWarp::sTypeId = HashString(sName, 0);
 
 // Leaves the player's position and heading alone until either adjustment is enabled.
 cSetPosRotWarp::cSetPosRotWarp() : cAnimationWarp(sTypeId) {
@@ -87,7 +93,7 @@ void cFudgePosRotWarp::Begin(cChoice* choice, cChooseContext* context) {
     COORD3 position = player->mPosition;
     cAnimationNode* node = player->mNodes618[0];
     unsigned int kind = node->mKindId;
-    Fit(target, choice, player, node->GetHeading(), 1, kind, position);
+    Fit(target, choice, player, 1, kind, position, node->GetHeading());
 }
 
 // The same for a plan: fits its animations to the point it is to reach.
@@ -95,7 +101,127 @@ void cFudgePosRotWarp::SetTarget(cChooseContext* context, cChooseTarget* target)
     COORD3 position = target->GetPosition();
     float heading = target->GetHeading();
     cPlayer* player = context->GetPlayer();
-    Fit(target->mPositionA4, &target->mChoice, player, heading, 0, target->mKindId, position);
+    Fit(target->mPositionA4, &target->mChoice, player, 0, target->mKindId, position, heading);
+}
+
+// Works out how far to move the player over, along the way of the animation, for it to bring the
+// limb of the target event to the target. A catch also bends the ball's path to the glove when the
+// ball is near it by then. Only an animation that has no fit yet, and nothing before it, is fitted.
+void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* player, int playing,
+                           unsigned int kind, const COORD3& position, float heading) {
+    // A height of -1000 is no point.
+    if (target.y == -1000.0f)
+        return;
+    cAnimationNode* node = player->mNodes618[0];
+    bool isFirst = true;
+    float from = 0.0f;
+    if (playing) {
+        isFirst = node->GetPreviousAnimationKind() == 0;
+        from = node->GetAnimationTime(0);
+    } else if (kind == node->mKindId) {
+        from = node->GetAnimationTime(0);
+    } else {
+        from = 0.0f;
+    }
+    if (!choice->mFit.mHasOffset && isFirst) {
+        cAnimation* animation = choice->mAssets[0]->GetAsset()->GetAnimation();
+        cAnimInfo* info = animation->GetAnimInfo();
+        cAnimationEventList* events = &info->GetEvents();
+        float frames = animation->GetFrameCount();
+        float frame = from * (frames - 1.0f);
+        choice->mFit.mOffsetStart = from;
+        if (mStart && mStart != lbl_806242B0) {
+            int index = events->FindEventType(mStart);
+            if (index >= 0) {
+                float part = events->GetEventTime(index) / frames;
+                if (part > choice->mFit.mOffsetStart)
+                    choice->mFit.mOffsetStart = part;
+            }
+        }
+        choice->mFit.mOffsetEnd = 1.0f;
+        if (mEnd && mEnd != lbl_806242B4) {
+            int index = events->FindEventType(mEnd);
+            if (index >= 0) {
+                float part = events->GetEventTime(index) / frames;
+                if (part < choice->mFit.mOffsetEnd)
+                    choice->mFit.mOffsetEnd = part;
+            }
+        }
+        float time = cAnimation::kEnd;
+        int limb = gHipsNode;
+        if (mTarget && mTarget != lbl_806242B4) {
+            int index = events->FindEventType(mTarget);
+            if (index >= 0) {
+                time = events->GetEventTime(index);
+                limb = events->GetEvent(index)->GetTransformEvent()->GetTransformLimb();
+            }
+        }
+        float enter = frame;
+        if (mEnter != lbl_806242B0) {
+            int index = events->FindEventType(mEnter);
+            if (index >= 0) {
+                float at = events->GetEventTime(index);
+                if (at > enter)
+                    enter = at;
+            }
+        }
+        COORD3 reach;
+        COORD3 hips;
+        float angle;
+        animation->GetNodePosition(player, limb, time, &reach, 0, 0);
+        if (playing && mTarget == cCatchBall::TYPE_ID) {
+            cBallActor* ball = player->mScene->mBall;
+            float left = time - frame;
+            left /= info->GetDataRate();
+            float rate = player->mRecord734.Get(kValue09);
+            if (rate > 0.0f)
+                left /= rate;
+            COORD3 point = target;
+            if (ball->GetPoseStateAtOffset(left) == BALL_IN_AIR) {
+                COORD3 meeting = ball->GetPositionAfter(left);
+                float far = 120.0f * 120.0f;
+                float high = 60.0f;
+                bool isNear = true;
+                float above = meeting.y - point.y;
+                if (above > high) {
+                    isNear = false;
+                } else {
+                    float distance = LengthSquared(Subtract(meeting, point));
+                    if (distance > far)
+                        isNear = false;
+                }
+                if (isNear) {
+                    point.y = reach.y * player->mModelScaleFactor;
+                    ball->BendToCatch(point, 0, 0.0f, left, -1.0f);
+                }
+            }
+        }
+        animation->GetNodePosition(player, gHipsNode, enter, &hips, &angle, 0);
+        reach.x -= hips.x;
+        reach.y = 0.0f;
+        reach.z -= hips.z;
+        if (player->SceneSlot4()) {
+            cSceneObject turn;
+            turn.SetHeadingAngle(-angle);
+            COORD3 turned;
+            turn.TransformLocalPoint(&reach, &turned);
+            reach.x = -turned.x;
+            reach.y = turned.y;
+            reach.z = turned.z;
+        }
+        EAGL::Transform placement;
+        COORD3 scale = player->mScale;
+        placement.BuildSRT(scale.x, scale.y, scale.z, 0.0f, heading * 57.295773f, 0.0f, position.x,
+                           position.y, position.z);
+        placement.Inverse();
+        COORD3 local;
+        placement.TransformPoint(target, local);
+        choice->mFit.mOffset = Subtract(local, reach);
+        choice->mFit.mOffset.y = 0.0f;
+        if (playing && player->SceneSlot4())
+            choice->mFit.mOffset.x = -choice->mFit.mOffset.x;
+        choice->mFit.mHasOffset = 1;
+    }
 }
 
 // Builds a fresh event-driven warp on the game's main heap.

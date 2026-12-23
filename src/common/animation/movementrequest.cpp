@@ -31,11 +31,11 @@ static inline bool IsSamePoint(const COORD3& a, const COORD3& b) {
 void cMovementRequest::Reset(cPlayerAction* action)
 {
     mAction = action;
-    mUnk34 = 2;
+    mUnk34 = kPaceRun;
     mHasDestination = 0;
     mHasDirection = 0;
     mUnk30 = 0;
-    mUnk38 = 2;
+    mUnk38 = kPaceRun;
     mUnk3C = -1;
     mUnk40 = 5;
     mUnk0C = 0;
@@ -236,7 +236,7 @@ void cMovementRequest::WatchBall(cTPScene* scene, cPlayer* player, int options)
             player->LookAt(point, 0.2f, 0);
         } else {
             float duration = 0.2f;
-            if (ball->mAction == 1 && slot != 1 && slot != 14)
+            if (ball->mAction == BALL_HIT && slot != kSlotCatcher && slot != kSlotUmpire)
                 duration = 0.001f;
             player->LookAtBall(duration, options);
         }
@@ -666,7 +666,7 @@ int cPlayerAction::Update()
         return 0;
     if (!player->mNodes618[0]->mKindId) {
         ReportDebugMessage("Executing a goal on a player without a current state!\n");
-        player->mNodes618[0]->StartState(0.0f, 0xEA68D008, 0);
+        player->mNodes618[0]->StartState(0xEA68D008, 0.0f, 0);
     }
     if (IsFinished(player, 0))
         return 2;

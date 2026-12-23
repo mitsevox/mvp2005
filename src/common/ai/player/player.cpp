@@ -787,7 +787,7 @@ void cPlayer::Init()
     mFloatB78 = 1.0f;
     for (i = 0; i < 3; i++) {
         if (mNodes618[i])
-            mNodes618[i]->StartState(0.0f, 0, 0);
+            mNodes618[i]->StartState(0, 0.0f, 0);
     }
     SetDefaultAppearance();
     cTPScene* scene = mScene;
@@ -4744,12 +4744,12 @@ void cPlayer::PlayQueuedAnimation()
     if (ready) {
         speed = CLAMP(speed, 1.0f, 1.5f);
         SetPlaySpeed(speed);
-        node->StartState(4.0f, mQueuedAnimation, 1);
+        node->StartState(mQueuedAnimation, 4.0f, 1);
         mAnimationQueued = 0;
         mQueuedTime = -1.0f;
         mQueuedAnimation = 0;
     } else if (IsAnimationCode30(this, 0)) {
-        node->StartState(4.0f, 0xEA68D008, 1);
+        node->StartState(0xEA68D008, 4.0f, 1);
     }
 }
 
@@ -5003,7 +5003,7 @@ void cPlayer::SetModelNoPose(int noPose)
             for (int i = 0; i < 3; i++) {
                 cAnimationNode* node = mNodes618[i];
                 node->ReleaseAnimations();
-                node->StartState(0.0f, 0, 0);
+                node->StartState(0, 0.0f, 0);
             }
         }
         mModelNoPose = noPose;

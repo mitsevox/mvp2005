@@ -4,6 +4,9 @@
 #include "common/animation/randomloadedchooser.h"
 #include "common/assetmanager/assetmanager.h"
 
+const char* cRandomLoaded::sName = "cRandomLoaded";
+unsigned int cRandomLoaded::sTypeId = HashString(sName, 0);
+
 // Set up an empty list for this tuning record.
 cRandomLoaded::cRandomLoaded() : cChooser(sTypeId) {
 }

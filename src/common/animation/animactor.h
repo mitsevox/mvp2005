@@ -17,12 +17,15 @@ class cTPScene;
 
 // The first word of every pose saved in a stream. Bits from the top: noPose (no position or
 // rotation follows), mode, frame, 10 unused bits, hasQuat (the rotation was saved as a quaternion).
-struct cPoseHeader {
-    unsigned int noPose : 1;
-    int mode : 3;
-    int frame : 8;
-    unsigned int : 10;
-    unsigned int hasQuat : 1;
+union cPoseHeader {
+    struct {
+        unsigned int noPose : 1;
+        int mode : 3;
+        int frame : 8;
+        unsigned int : 10;
+        unsigned int hasQuat : 1;
+    };
+    unsigned int mWord;
 };
 
 // An object with a name, kept for debugging, that can also be known by the name's hash.

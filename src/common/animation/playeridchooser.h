@@ -34,6 +34,9 @@ public:
         return Get(mDefaults[index], asset, playerID);
     }
 
+    int GetCount() const { return mNumIDs; }
+    int GetDefaultCount() const { return mNumDefaults; }
+
     int mNumIDs;             // 0x04
     int mNumDefaults;        // 0x08
     int mResolved;           // 0x0C

@@ -2,9 +2,8 @@
 // (0x80271748) to Choose (0x80271854).
 #include "common/animation/eventchooser.h"
 
-// In progress: cEventChooser::sName ("cEventChooser", 0x8061E650) and sTypeId (HashString(sName, 0),
-// 0x8068D57C, set by the object's static initializer) belong here; the object's .data and .bss are
-// not split yet, so their definitions wait for that split.
+const char* cEventChooser::sName = "cEventChooser";
+unsigned int cEventChooser::sTypeId = HashString(sName, 0);
 
 cEventChooser::cEventChooser() : cChooser(sTypeId) {
     mResolved = 0;

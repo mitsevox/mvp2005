@@ -556,10 +556,19 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
                 side = 2;
         }
         value = 0.5f;
-        if (side == 0)
-            value = player->SceneSlot4() ? 0.901f : 0.102f;
-        else if (side == 1)
-            value = player->SceneSlot4() ? 0.102f : 0.901f;
+        if (side == 0) {
+            if (player->SceneSlot4())
+                value = 0.901f;
+            else
+                value = 0.102f;
+        } else if (side == 1) {
+            if (player->SceneSlot4())
+                value = 0.102f;
+            else
+                value = 0.901f;
+        } else {
+            value = 0.5f;
+        }
         mState = 1;
         noBlend = 1;
         break;
@@ -921,7 +930,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kBattedBallSpeed: {
         value = 0.0f;
         cBallActor* ball = player->mScene->mBall;
-        if (ball && ball->mAction == 1) {
+        if (ball && ball->mAction == BALL_HIT) {
             float speed = Length(ball->GetVelocityAfter(0.0f));
             float fraction = Fraction(0.0f, speed, 2640.0f);
             value = fraction;

@@ -465,7 +465,7 @@ void cBenchPlayer::Release() {
         mPlayer->SetModelNoPose(1);
         mPlayer->SetActions(0, 0);
         mPlayer->mNodes618[0]->ReleaseAnimations();
-        mPlayer->mNodes618[0]->StartState(0.0f, 0, 0);
+        mPlayer->mNodes618[0]->StartState(0, 0.0f, 0);
         cBatActor* bat = mScene->mSecondBat;
         bat->AttachToPlayer(0);
         bat->SetModelNoPose(1);

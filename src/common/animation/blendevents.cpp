@@ -2,6 +2,9 @@
 // Their original source paths inside the animation unity object are unknown.
 #include "common/animation/animationmarkers.h"
 
+unsigned int cEndSlide::sTypeId = HashString(ClassName(), 0);
+unsigned int cBeginWarp::sTypeId = HashString(ClassName(), 0);
+
 // Registers the first blend point under its class hash.
 cBlend1::cBlend1() : cAnimationMarker(TYPE_ID)
 {
@@ -118,8 +121,6 @@ void cFacialAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float
 
 extern const char lbl_805DE83C[];
 extern const char lbl_805DBC10[];
-extern unsigned int lbl_8068D5C8;
-extern unsigned int lbl_8068D5CC;
 
 // Registers the hat marker with the normal notification selected initially.
 cHatAnim::cHatAnim() : cAnimationMarker(TYPE_ID), mLaunchHat(false)
@@ -147,6 +148,10 @@ void cHatAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float du
         RaiseEvent(target, LAUNCH_MARKER_KIND, this, (int)duration * 2, listener);
 }
 
+// The settings that stand for no hand animation.
+static const unsigned int kZeroName = HashString("0", 0);
+static const unsigned int kNoneName = HashString("none", 0);
+
 // Starts with no selected hand animation.
 cHandAnim::cHandAnim() : cAnimationMarker(TYPE_ID), mAnimState(0)
 {
@@ -169,7 +174,7 @@ void cHandAnim::Slot8()
 {
     if (mAnimState == 0) {
         mAnimState = DEFAULT_ANIMATION;
-    } else if (mAnimState == lbl_8068D5C8 || mAnimState == lbl_8068D5CC) {
+    } else if (mAnimState == kZeroName || mAnimState == kNoneName) {
         mAnimState = 0;
     }
 }
@@ -180,8 +185,10 @@ void cHandAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
     RaiseEvent(target, MARKER_KIND, this, mAnimState, listener);
 }
 
+unsigned int cHandAnimIdle::sTypeId = HashString(ClassName(), 0);
+
 // Registers the marker with its runtime tuning type.
-cHandAnimIdle::cHandAnimIdle() : cAnimationMarker(lbl_8068D5D0)
+cHandAnimIdle::cHandAnimIdle() : cAnimationMarker(sTypeId)
 {
 }
 
@@ -197,8 +204,10 @@ void cHandAnimIdle::Dispatch(cWarpObject* target, cLibNode* listener, float, flo
     RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
 
+unsigned int cHandAnimClosed::sTypeId = HashString(ClassName(), 0);
+
 // Registers the marker with its runtime tuning type.
-cHandAnimClosed::cHandAnimClosed() : cAnimationMarker(lbl_8068D5D4)
+cHandAnimClosed::cHandAnimClosed() : cAnimationMarker(sTypeId)
 {
 }
 
@@ -214,8 +223,10 @@ void cHandAnimClosed::Dispatch(cWarpObject* target, cLibNode* listener, float, f
     RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
 
+unsigned int cHandAnimHoldBall::sTypeId = HashString(ClassName(), 0);
+
 // Registers the marker with its runtime tuning type.
-cHandAnimHoldBall::cHandAnimHoldBall() : cAnimationMarker(lbl_8068D5D8)
+cHandAnimHoldBall::cHandAnimHoldBall() : cAnimationMarker(sTypeId)
 {
 }
 
@@ -231,8 +242,10 @@ void cHandAnimHoldBall::Dispatch(cWarpObject* target, cLibNode* listener, float,
     RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
 
+unsigned int cHeadTracking::sTypeId = HashString(ClassName(), 0);
+
 // Registers the marker with its runtime tuning type.
-cHeadTracking::cHeadTracking() : cAnimationMarker(lbl_8068D5DC),
+cHeadTracking::cHeadTracking() : cAnimationMarker(sTypeId),
       mHeadTracking(true), mDurationSeconds(1.0f), mSecondsToTurn(1.0f)
 {
 }
@@ -265,7 +278,7 @@ void cHeadTracking::Register()
 }
 
 // Registers this marker's type with the animation tuning system.
-cEndSlide::cEndSlide() : cAnimationMarker(lbl_8068D5C0)
+cEndSlide::cEndSlide() : cAnimationMarker(sTypeId)
 {
 }
 
