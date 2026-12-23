@@ -40,6 +40,12 @@ public:
     void PostMultiplyBoneSkinTransform(int bone, const EAGL::Transform& transform);
 
     int GetBoneCount() const { return mBoneCount; }
+    void GetBoneSkinTransform(int bone, EAGL::Transform* output) const {
+        *output = mBones[bone].skinTransform;
+    }
+    void SetBoneSkinTransform(int bone, const EAGL::Transform& transform) {
+        mBones[bone].skinTransform = transform;
+    }
 
 private:
     struct Bone {
