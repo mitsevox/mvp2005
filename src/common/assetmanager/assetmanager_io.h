@@ -6,6 +6,8 @@
 
 class cAssetManager;
 class cTPScene;
+class cTextureAnimRecord;
+class cTextureAnims;
 class ResourceLoaderRecord;
 struct ResourceModelVisibility;
 
@@ -67,6 +69,13 @@ struct ResourceArchiveCache {
 // In progress. A scene supplies successive times for resource updates.
 struct ResourcePoller {
     ResourcePoller(cTPScene* scene);
+    void MoveRampTexture(int event, cTextureAnimRecord* record, float time, cTextureAnims* anims);
+
+    // What a track's flags say.
+    enum {
+        RAMP_MOVES = 1,
+        RAMP_LIT = 2
+    };
 
     struct Track {
         int mFlags;

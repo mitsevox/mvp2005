@@ -130,7 +130,7 @@ void cDatabaseIndex::LoadFromText()
     char path[MAX_TEXT_PATH];
     strcpy(path, mSourceName);
     int length = 0;
-    char* text = (char*)fn_802B9300(path, 0x100, 4, &length);
+    char* text = (char*)LoadResource(path, 0x100, 4, &length);
     ReportDebugMessage("Data ptr value is 0x%08X", text);
     char* end = text + length;
     ReportDebugMessage(" End of file is 0x%08X\n", end);

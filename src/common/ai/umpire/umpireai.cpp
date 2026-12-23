@@ -49,8 +49,6 @@ cStolenBaseEvent gHeldStolenBase;
 // The name the tuning record of the blown calls is filed under.
 static const unsigned int gBlownCallTunablesName = HashString("blowncall", 0);
 
-extern "C" int fn_802BB920(int part);
-
 // Tests whether the ball lies on the foul side of either line from home plate.
 bool IsOutsideFoulLines(const COORD3& position);
 bool IsOutsideUmpireFieldBounds(const COORD3& position);
@@ -127,7 +125,7 @@ void cUmpireDecision::ConsiderWarning(cPlayer* pitcher, cPlayer* batter) {
             cBackend* backend = mScene->mBackend;
             int hitBatters = backend->mConditions->mPitchLog->GetBattersHitByPitcher(
                 pitcher->mInt708, pitcher->mInt704);
-            int hitHigh = fn_802BB920(batter->mInt92C);
+            int hitHigh = IsHighBodyPart(batter->mHitBodyPart);
             int inning = backend->mGame.mState->GetInning();
             int lead = backend->mGame.mState->mTeams[0].GetRuns() -
                        backend->mGame.mState->mTeams[1].GetRuns();
@@ -171,7 +169,7 @@ void cUmpireDecision::ConsiderEjection(cPlayer* pitcher, cPlayer* batter) {
         if (LooksLikeRevenge()) {
             eject = true;
         } else {
-            int hitHigh = fn_802BB920(batter->mInt92C);
+            int hitHigh = IsHighBodyPart(batter->mHitBodyPart);
             float chance = 0.75f;
             if (hitHigh)
                 chance += 0.2f;

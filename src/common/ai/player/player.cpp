@@ -718,7 +718,7 @@ void cPlayer::Init()
     mPlayer918 = 0;
     mPos91C = gNoCoords;
     mTagRunner = 0;
-    mInt92C = 15;
+    mHitBodyPart = BODYPART_NONE;
     mInt930 = 0;
     mInt938 = 0;
     mPos93C = gZeroCoord3;
@@ -995,7 +995,6 @@ void cPlayer::ClientSlot5()
     UpdateRepeatedCatch(this);
 }
 
-extern signed char lbl_806EF9C6;
 extern bool gDisplayNames;
 
 // Goes on with a catch that lasts for some frames: tries it again with the left hand where it is
@@ -1009,7 +1008,7 @@ void cPlayer::UpdateRepeatedCatch(cPlayer* player)
             player->mRepeatedCatch.mFramesLeft -= 1.0f;
             mInt938 = 1;
             COORD3 hand;
-            player->mNodeAB8->GetNode(lbl_806EF9C6, &hand, 0, 0);
+            player->mNodeAB8->GetNode(gLHandNode, &hand, 0, 0);
             if (hand.y < 0.0f)
                 hand.y = 0.0f;
             TryCatch(&hand, player->mRepeatedCatch.mKind, player->mRepeatedCatch.mDifficulty,
@@ -1468,13 +1467,6 @@ COORD3 cPlayer::GetHeadingVector()
     return forward;
 }
 
-// Where these nodes are in the players' skeleton. The asset manager looks them up by name.
-extern signed char lbl_806EF9C5; // RConstraint
-extern signed char lbl_806EF9C9; // RHand
-extern signed char lbl_806EF9CA; // LFoot
-extern signed char lbl_806EF9CB; // RFoot
-extern signed char lbl_806EF9CC; // LowerSpine
-extern signed char lbl_806EF9CD; // Neck
 extern EAGL::Transform EAGLAnimationBuffer[90];
 
 extern "C" {
@@ -1513,12 +1505,12 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
         MATRIX4_mult(&scale, &place.m, &place.m);
         float* pose = mNodeAB8->GetPose();
         mNodeAB8->GetSkeleton()->PoseSQTToGlobal(pose, EAGLAnimationBuffer, 0);
-        const signed char* nodes[8] = { &lbl_806EF9C6, &lbl_806EF9C9, &lbl_806EF9CA,
-                                        &lbl_806EF9CB, &lbl_806EF9CC, &lbl_806EF9C5,
-                                        &lbl_806EF9C4, &lbl_806EF9CD };
+        const signed char* nodes[8] = { &gLHandNode, &gRHandNode, &gLFootNode,
+                                        &gRFootNode, &gLowerSpineNode, &gRConstraintNode,
+                                        &gLConstraintNode, &gNeckNode };
         // The ball goes by the other constraint once it is in the player's hand.
         if (rightConstraint && mHeldBall && this == mHeldBall->mBareHandPlayer)
-            nodes[5] = &lbl_806EF9C4;
+            nodes[5] = &gLConstraintNode;
         for (int i = 0; i < 8; i++) {
             int node = *nodes[i];
             if (points[i] && !mInt97C[i]) {
@@ -1553,8 +1545,8 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
 }
 
 // The joints that have a shape, for telling what hits the player.
-extern int lbl_8061EAF4;
-extern int lbl_806E03EC[];
+extern int gNumShapedNodes;
+extern int gShapedNodes[];
 
 // Where a joint is.
 struct cJointMatrix {
@@ -1592,8 +1584,8 @@ void cPlayer::PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place
     float* pose = mNodeAB8->GetPose();
     mNodeAB8->GetSkeleton()->PoseSQTToGlobal(pose, EAGLAnimationBuffer, 0);
     cJointMatrix matrices[90];
-    const int* joints = lbl_806E03EC;
-    for (int i = 0; i < lbl_8061EAF4; i++) {
+    const int* joints = gShapedNodes;
+    for (int i = 0; i < gNumShapedNodes; i++) {
         int joint = joints[i];
         MATRIX4 product;
         MATRIX4_mult(&EAGLAnimationBuffer[joint].m, &world, &product);
@@ -1619,9 +1611,9 @@ static inline COORD4 ToPoint4(const COORD3& v)
 }
 
 // The first of the shapes of the player's body that a ball going from one point to the other hits,
-// or 0. The two flags leave out shapes by the ball's surface groups (cBallActor::GetSurfaceGroup).
+// or 0. The two flags leave out the arms, and the feet and shins.
 GeomIntersection* cPlayer::FindHit(const COORD3& from, const COORD3& to, GeomIntersectionList* hits,
-                                   int ignoreGroup3, int ignoreGroup0)
+                                   int ignoreArms, int ignoreLowerLegs)
 {
     GeomRay ray;
     mInt938 = 1;
@@ -1646,11 +1638,13 @@ GeomIntersection* cPlayer::FindHit(const COORD3& from, const COORD3& to, GeomInt
     GeomIntersection* hit = hits->mHead;
     int isFound = 0;
     while (hit && !isFound) {
-        int kind = hit->mShapeB->mUserTag;
+        int part = hit->mShapeB->mUserTag;
         isFound = 1;
-        if (ignoreGroup3 && (kind == 13 || kind == 14 || kind == 1 || kind == 2))
+        if (ignoreArms && (part == BODYPART_RIGHT_FOREARM || part == BODYPART_LEFT_FOREARM ||
+                           part == BODYPART_RIGHT_UPPER_ARM || part == BODYPART_LEFT_UPPER_ARM))
             isFound = 0;
-        if (ignoreGroup0 && (kind == 5 || kind == 6 || kind == 7 || kind == 8))
+        if (ignoreLowerLegs && (part == BODYPART_RIGHT_FOOT || part == BODYPART_LEFT_FOOT ||
+                                part == BODYPART_RIGHT_SHIN || part == BODYPART_LEFT_SHIN))
             isFound = 0;
         if (!isFound)
             hit = hit->mNext;
@@ -3296,7 +3290,7 @@ cPlayerAction* cPlayer::GetFirstAction()
 COORD3 cPlayer::GetHipsAtTime(const float time)
 {
     COORD3 position = gNoCoords;
-    int node = lbl_806EF9C7;
+    int node = gHipsNode;
     GetNodesAtTime(time, 1, &node, &position);
     return position;
 }
@@ -3318,7 +3312,7 @@ int cPlayer::GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rot
     cAnimationNode* node = mNodes618[0];
     if (node->mKindId != 0x53CFCF84 && node->mKindId != 0x294A8535)
         return 0;
-    return node->GetNodeAtTime(lbl_806EF9C4, 0, position, rotation, time, rate);
+    return node->GetNodeAtTime(gLConstraintNode, 0, position, rotation, time, rate);
 }
 
 // Copies the player's position when its current animation is of batter kind.

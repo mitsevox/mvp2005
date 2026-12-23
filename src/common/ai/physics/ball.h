@@ -534,7 +534,7 @@ public:
     // Whether the pitch is aimed at the edge of the strike zone.
     int IsOnZoneEdge();
     void UpdateMiniGame();
-    int GetSurfaceGroup(int kind);
+    int GetBodyRegion(int part);
     int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
 
     // Sends the ball off on a new path.
@@ -592,8 +592,8 @@ public:
     // Works out whether the pitch will hit the batter, and where (mHitBatterCheck, mHitBatterPart).
     void PredictHitBatter(cPlayer* batter);
     // Bounces the ball off the player or umpire if it hit them this frame, and tells where. It
-    // leaves no faster than maxSpeed, unless that is 0.
-    bool HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreGroup0);
+    // leaves no faster than maxSpeed, unless that is 0. It can be told to pass the feet and shins.
+    bool HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreLowerLegs);
     // Keeps the path of the pitch just thrown.
     void RecordPitchPath();
     // The three things that can be asked about a throw (cThrowSolver).
@@ -672,7 +672,7 @@ public:
         } mFlagBits;
     };
     int mHitBatterCheck;    // 0x4A8 will the pitch hit the batter: 0 not known yet, 1 yes, 2 no
-    int mHitBatterPart;     // 0x4AC the part of the body, as GetSurfaceGroup gives it
+    int mHitBatterPart;     // 0x4AC the part of the body, as GetBodyRegion gives it
     float mTrailStrength;   // 0x4B0 how strongly the trail shows
     int mTrailLength;       // 0x4B4 how many points of the path the trail covers
     COORD3 mSwingRange;     // 0x4B8 where a swing meets the pitch: from x to z, and best at y

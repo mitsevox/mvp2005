@@ -7,6 +7,7 @@
 
 #include <string.h>
 #include "common/database/databasecolumns.h"
+#include "common/ai/player/bodypart.h"
 #include "common/animation/animactor.h"
 #include "common/animation/animationnode.h"
 #include "common/animation/animtimecache.h"
@@ -1470,10 +1471,6 @@ struct cBallReaction {
     int mAlternate;   // 0xC use the alternate delays
 };
 
-// Which nodes of the skeleton the player's points and sounds hang on, by the names of the nodes.
-extern signed char lbl_806EF9C4; // LConstraint
-extern signed char lbl_806EF9C7; // Hips
-extern signed char lbl_806EF9C8; // Trajectory
 extern signed char lbl_8061EC9C[];
 
 class cThrowMeterTunables;
@@ -1560,11 +1557,11 @@ public:
     // context.
     virtual cPlayer* GetPlayer() { return this; }
     // Returns the index assigned to the Hips animation node.
-    virtual int GetHipsNodeIndex() { return lbl_806EF9C7; }
+    virtual int GetHipsNodeIndex() { return gHipsNode; }
     // Returns the index assigned to the Trajectory animation node.
-    virtual int GetTrajectoryNodeIndex() { return lbl_806EF9C8; }
+    virtual int GetTrajectoryNodeIndex() { return gTrajectoryNode; }
     // Returns the index assigned to the LConstraint animation node.
-    virtual int GetLeftConstraintNodeIndex() { return lbl_806EF9C4; }
+    virtual int GetLeftConstraintNodeIndex() { return gLConstraintNode; }
     // The chooser gets back the value it gave.
     virtual int Unk80256B90(int value) { return value; }
     // The chooser gets back the value it gave.
@@ -1822,7 +1819,7 @@ public:
                       COORD3* neck);
     void PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place);
     GeomIntersection* FindHit(const COORD3& from, const COORD3& to, GeomIntersectionList* hits,
-                              int ignoreGroup3, int ignoreGroup0);
+                              int ignoreArms, int ignoreLowerLegs);
     // The half of the players this one is updated with: each half is updated every other frame.
     int GetUpdateHalf();
     void RefreshGroundHeight();
@@ -2046,7 +2043,7 @@ public:
     cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; Unk8024D178 sets it
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
     cPlayer* mTagRunner;        // 0x928 the runner the player is trying to tag, or 0
-    int mInt92C;                // 0x92C unknown use: 15 after Init
+    int mHitBodyPart;           // 0x92C eBodyPart: where the ball hit the batter
     int mInt930;                // 0x930 unknown use: 0 after Init
     // The base-running goal of the first action; 0 when there is none.
     cMovementGoal4* GetMovement4() { return mActions ? mActions->GetMovement4() : 0; }

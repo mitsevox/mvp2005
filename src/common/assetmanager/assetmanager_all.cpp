@@ -2,16 +2,11 @@
 // assetmanager.cpp is the one .cpp file that the binary names; the rest is not split into its files yet.
 #include "common/assetmanager/assetmanager.cpp"
 #include "common/ai/physics/collider.h"
+#include "common/ai/player/bodypart.h"
 #include "common/database/seasoncalendar.h"
 #include "common/frontend/feitemlist.h"
 #include "common/frontend/feutil.h"
-
-// Where the middle of each bag is. First and third base lie inside the 90 feet, second base on them.
-static const COORD3 sBasePlaces[cBallparkGeometry::kBases] = {
-    {7.5f, 0.0f, 90.0f * 12.0f - 7.5f},
-    {90.0f * 12.0f, 0.0f, 90.0f * 12.0f},
-    {90.0f * 12.0f - 7.5f, 0.0f, 7.5f},
-};
+#include "common/geomlib/geomlib.h"
 
 // The place of a foul pole that the ballpark does not have.
 const float kNoFoulPole = 999999.0f;
@@ -84,11 +79,20 @@ void ReleasePurgeArchiveBuffer()
     }
 }
 
+// The screen where a player is created calls these two when it opens and closes. They do nothing.
+void LoadCreatePlayerBuffer()
+{
+}
+
+void ReleaseCreatePlayerBuffer()
+{
+}
+
 // Cache the database archive once its path can be resolved.
 void LoadDatabaseBuffer()
 {
     if (ResourceFileExists(lbl_805E0EEC, 0) == 1)
-        lbl_8061EABC = fn_802B9300(lbl_805E0EEC, 0x500, 14, 0);
+        lbl_8061EABC = LoadResource(lbl_805E0EEC, 0x500, 14, 0);
     else
         lbl_8061EABC = 0;
 }
@@ -106,7 +110,7 @@ void ReleaseDatabaseBuffer()
 void LoadScheduleBuffer()
 {
     if (ResourceFileExists(lbl_805E0F04, 0) == 1)
-        lbl_8061EAC0 = fn_802B9300(lbl_805E0F04, 0x500, 14, 0);
+        lbl_8061EAC0 = LoadResource(lbl_805E0F04, 0x500, 14, 0);
     else
         lbl_8061EAC0 = 0;
 }
@@ -124,7 +128,7 @@ void ReleaseScheduleBuffer()
 void LoadProgressBuffer()
 {
     if (ResourceFileExists(lbl_805E0F1C, 0) == 1)
-        lbl_8061EAC4 = fn_802B9300(lbl_805E0F1C, 0x500, 14, 0);
+        lbl_8061EAC4 = LoadResource(lbl_805E0F1C, 0x500, 14, 0);
     else
         lbl_8061EAC4 = 0;
 }
@@ -142,7 +146,7 @@ void ReleaseProgressBuffer()
 void LoadRookieBuffer()
 {
     if (ResourceFileExists(lbl_805E0F34, 0) == 1)
-        lbl_8061EAC8 = fn_802B9300(lbl_805E0F34, 0x400, 14, 0);
+        lbl_8061EAC8 = LoadResource(lbl_805E0F34, 0x400, 14, 0);
     else
         lbl_8061EAC8 = 0;
 }
@@ -160,7 +164,7 @@ void ReleaseRookieBuffer()
 void LoadUnk802B8F6C(const char* path)
 {
     if (ResourceFileExists(path, 0))
-        lbl_8061EACC = fn_802B9300(path, 0x500, 14, 0);
+        lbl_8061EACC = LoadResource(path, 0x500, 14, 0);
     else
         lbl_8061EACC = 0;
 }
@@ -178,7 +182,7 @@ void ReleaseUnk802B8FC0()
 void LoadFrontendMiscBuffer()
 {
     if (ResourceFileExists(lbl_805E0F48, 0))
-        lbl_8061EAD4 = (char*)fn_802B9300(lbl_805E0F48, 0x500, 14, 0);
+        lbl_8061EAD4 = (char*)LoadResource(lbl_805E0F48, 0x500, 14, 0);
     else
         lbl_8061EAD4 = 0;
 }
@@ -196,7 +200,7 @@ void ReleaseFrontendMiscBuffer()
 void LoadUnk802B9098(const char* path)
 {
     if (ResourceFileExists(path, 0))
-        lbl_8061EAD8 = fn_802B9300(path, 0x500, 14, 0);
+        lbl_8061EAD8 = LoadResource(path, 0x500, 14, 0);
     else
         lbl_8061EAD8 = 0;
 }
@@ -214,7 +218,7 @@ void ReleaseUnk802B90EC()
 void LoadUnk802B912C(const char* path)
 {
     if (ResourceFileExists(path, 0))
-        lbl_8061EADC = fn_802B9300(path, 0x500, 14, 0);
+        lbl_8061EADC = LoadResource(path, 0x500, 14, 0);
     else
         lbl_8061EADC = 0;
 }
@@ -232,7 +236,7 @@ void ReleaseUnk802B9180()
 void LoadTemporaryArchiveBuffer()
 {
     if (ResourceFileExists(lbl_805E0138, 0))
-        lbl_8061EAE0 = fn_802B9300(lbl_805E0138, 0x100, 14, 0);
+        lbl_8061EAE0 = LoadResource(lbl_805E0138, 0x100, 14, 0);
     else
         lbl_8061EAE0 = 0;
 }
@@ -251,6 +255,14 @@ int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
 }
 
 extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group);
+// How the contents of an archive are read (our names).
+enum eResourceReadMode {
+    RESOURCE_READ_NOTHING,  // the archive has no number
+    RESOURCE_READ_IN_PLACE, // used where it is in the archive in memory
+    RESOURCE_READ_COPY,     // unpacked or copied out of the archive in memory
+    RESOURCE_READ_FILE      // read from its own file
+};
+
 extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);
 extern "C" void SetResourceReadError(ResourceReadStatus* status, int error);
 extern "C" void PollMediaAfterResourceError(const char* path);
@@ -258,20 +270,89 @@ extern "C" void PollMediaAfterResourceError(const char* path);
 extern ResourceReadStatus lbl_8068B4F8;
 extern ResourcePoller* lbl_8061EAE4;
 extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length);
+extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, int flags);
 extern const int lbl_805E101C[2];
 extern cResourceMemoryPools* lbl_8061EAEC;
 extern const char lbl_805E10B8[];
+
+// Load a resource and tell its size. A resource in a mounted archive can be used where it is, or is unpacked or
+// copied into memory of its own; anything else is read from its own file.
+void* LoadResource(const char* path, int memoryClass, int archive, int* length)
+{
+    void* result = 0;
+    int offset = 0;
+    int size = 0;
+    int fileSize = 0;
+    void* image = 0;
+    int mode = RESOURCE_READ_NOTHING;
+    ReportDebugMessage("Loading %s\n", path);
+    ResolveResourceArchive(archive, &image, &mode);
+    switch (mode) {
+    case RESOURCE_READ_NOTHING:
+        break;
+    case RESOURCE_READ_IN_PLACE:
+        if (image) {
+            BIG_find(image, path, 0, &offset, length);
+            result = (char*)image + offset;
+        } else {
+            result = LoadResourceFileWithExtraFlag(path, &fileSize, memoryClass);
+            if (length)
+                *length = fileSize;
+        }
+        break;
+    case RESOURCE_READ_COPY:
+        if (image) {
+            BIG_find(image, path, 0, &offset, &size);
+            result = (char*)image + offset;
+            void* buffer;
+            int unpackedSize = unpacksizez(result);
+            if (unpackedSize) {
+                if (length)
+                    *length = unpackedSize;
+                buffer = MEM_alloc(path, unpackedSize, memoryClass);
+                unpack(result, buffer);
+            } else {
+                if (length)
+                    *length = size;
+                buffer = MEM_alloc(path, size, memoryClass);
+                MEM_copy(buffer, result, size);
+            }
+            result = buffer;
+        } else {
+            result = LoadResourceFileWithExtraFlag(path, &fileSize, memoryClass);
+            if (length)
+                *length = fileSize;
+        }
+        break;
+    case RESOURCE_READ_FILE:
+        result = LoadResourceFileWithExtraFlag(path, &fileSize, memoryClass);
+        if (result) {
+            if (length)
+                *length = MEM_getblocksize(result);
+        } else {
+            if (length)
+                *length = 0;
+        }
+        break;
+    }
+    if (!result)
+        ReportDebugMessage("Load failed; return value is 0\n");
+    RefreshHeapFreeSpaceSamples();
+    return result;
+}
 
 // Reads an archive entry into caller storage, falling back to a file read without an image.
 int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
 {
     void* image = 0;
-    int mode = 0;
+    int mode = RESOURCE_READ_NOTHING;
     int offset;
     int size = 0;
     ResolveResourceArchive(archive, &image, &mode);
     switch (mode) {
-    case 1:
+    case RESOURCE_READ_NOTHING:
+        break;
+    case RESOURCE_READ_IN_PLACE:
         if (image) {
             BIG_find(image, path, 0, &offset, &size);
             if (size > limit)
@@ -281,7 +362,7 @@ int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
             size = ReadResourceFileIntoBuffer(path, out, limit);
         }
         break;
-    case 2:
+    case RESOURCE_READ_COPY:
         if (image) {
             BIG_find(image, path, 0, &offset, &size);
             if (unpacksize((char*)image + offset))
@@ -291,7 +372,7 @@ int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
             break;
         }
         // Without an image, read directly into caller storage.
-    case 3:
+    case RESOURCE_READ_FILE:
         size = ReadResourceFileIntoBuffer(path, out, limit);
         break;
     }
@@ -302,19 +383,19 @@ int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
 extern "C" void ReleaseResourceArchiveBuffer(void* buffer, int archive)
 {
     void* image = 0;
-    int mode = 0;
+    int mode = RESOURCE_READ_NOTHING;
     ResolveResourceArchive(archive, &image, &mode);
     switch (mode) {
-    case 0:
+    case RESOURCE_READ_NOTHING:
         break;
-    case 1:
+    case RESOURCE_READ_IN_PLACE:
         if (image)
             break;
         // A file read without an image releases its own buffer.
-    case 2:
+    case RESOURCE_READ_COPY:
         MEM_free(buffer);
         break;
-    case 3:
+    case RESOURCE_READ_FILE:
         MEM_free(buffer);
         break;
     }
@@ -542,58 +623,58 @@ extern "C" void ResolveResourceArchive(int archive, void** image, int* mode)
         return;
     case 1:
         *image = lbl_8061EAB4;
-        *mode = 1;
+        *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 2:
         *image = lbl_8061EAB8;
-        *mode = 1;
+        *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 3:
-        *mode = 2;
+        *mode = RESOURCE_READ_COPY;
         return;
     case 4:
         *image = lbl_8061EABC;
-        *mode = 2;
+        *mode = RESOURCE_READ_COPY;
         return;
     case 5:
         *image = lbl_8061EAC0;
-        *mode = 2;
+        *mode = RESOURCE_READ_COPY;
         return;
     case 6:
         *image = lbl_8061EAC8;
-        *mode = 2;
+        *mode = RESOURCE_READ_COPY;
         return;
     case 7:
         *image = lbl_8061EAC4;
-        *mode = 2;
+        *mode = RESOURCE_READ_COPY;
         return;
     case 8:
         *image = lbl_8061EACC;
-        *mode = 2;
+        *mode = RESOURCE_READ_COPY;
         return;
     case 9:
         *image = lbl_8061EAD0;
-        *mode = 2;
+        *mode = RESOURCE_READ_COPY;
         return;
     case 10:
         *image = lbl_8061EAD4;
-        *mode = 1;
+        *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 11:
         *image = lbl_8061EAD8;
-        *mode = 1;
+        *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 12:
         *image = lbl_8061EADC;
-        *mode = 1;
+        *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 13:
         *image = lbl_8061EAE0;
-        *mode = 1;
+        *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 14:
         *image = 0;
-        *mode = 3;
+        *mode = RESOURCE_READ_FILE;
         return;
     }
 }
@@ -841,6 +922,31 @@ void UpdateResourcePollerTime(ResourcePoller* poller)
     poller->previousTime = time;
 }
 
+// Moves the texture of one of the boards of the batting minigame. The picture on the board of a ramp in
+// use runs on with the time since the last update, and is from the lower half of the texture.
+void ResourcePoller::MoveRampTexture(int event, cTextureAnimRecord* record, float time, cTextureAnims*)
+{
+    if (event == saRAMPLEFT)
+        mActiveTrack = &mTracks[0];
+    if (event == saRAMPRIGHT)
+        mActiveTrack = &mTracks[1];
+    if (event == saRAMPCENTER)
+        mActiveTrack = &mTracks[2];
+    if (mActiveTrack->mFlags & RAMP_MOVES) {
+        mActiveTrack->mFirstOffset += elapsedTime * record->mSpeedU;
+        mActiveTrack->mSecondOffset += elapsedTime * record->mSpeedV;
+        if (mActiveTrack->mFirstOffset > 1.0f)
+            mActiveTrack->mFirstOffset -= 1.0f;
+        if (mActiveTrack->mSecondOffset > 1.0f)
+            mActiveTrack->mSecondOffset -= 1.0f;
+        record->SetOffset(mActiveTrack->mFirstOffset, mActiveTrack->mSecondOffset);
+    }
+    if (mActiveTrack->mFlags & RAMP_LIT)
+        record->SetOffset(mActiveTrack->mFirstOffset, 0.5f);
+    else
+        record->SetOffset(mActiveTrack->mFirstOffset, 0.0f);
+}
+
 // Puts together the two halves of each picture: the destination has the transparency, and the source
 // the colours, as numbers into a palette.
 void CopyPictureColors(void* destination, void* source)
@@ -902,7 +1008,7 @@ extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const ch
     ResourceArchiveRecord* record = FindFreeArchiveRecord(cache);
     if (record) {
         int dataSize = 0;
-        char* data = (char*)fn_802B9300(name, 0x500, 14, &dataSize);
+        char* data = (char*)LoadResource(name, 0x500, 14, &dataSize);
         dataSize = (dataSize + 31) & ~31;
         char* directory = new (reinterpret_cast<cMemHeap*>(0x500)) char[unpacksize(data)];
         unpack(data, directory);
@@ -914,7 +1020,7 @@ extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const ch
         path[0] = 'a';
         path[sizeof(path) - 1] = '\0';
         int bufferSize = 0;
-        char* buffer = (char*)fn_802B9300(path, 0x100, 13, &bufferSize);
+        char* buffer = (char*)LoadResource(path, 0x100, 13, &bufferSize);
         bufferSize = (bufferSize + 31) & ~31;
         CopyArchiveRecordStorage(cache, record, data, dataSize, buffer, bufferSize);
         ReleaseResourceArchiveBuffer(buffer, 13);
@@ -923,16 +1029,94 @@ extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const ch
     }
 }
 
-// Copies one model's bindings out of the first archive list.
-RenderModelSnapshot ResourceModelBanks::CopyFirst(int index) const
+// Nothing is loaded yet.
+cBatModels::cBatModels()
+    : mArchive(0)
 {
-    return mFirst[index];
 }
 
-// Copies one model's bindings out of the second archive list.
-RenderModelSnapshot ResourceModelBanks::CopySecond(int index) const
+// Lets go of the textures and the bats. The loader of the shadow is left to its own destructor. The destructors of the
+// other two run as well, and find nothing.
+cBatModels::~cBatModels()
 {
-    return mSecond[index];
+    if (mArchive) {
+        ReleaseResourceArchiveBuffer(mArchive, 1);
+        mArchive = 0;
+    }
+    ReleaseResourceLoaderHandle(&mBatLoader);
+    ReleaseResourceLoaderHandle(&mBrokenBatLoader);
+}
+
+// Loads the textures of the bats, then the models that use them.
+void cBatModels::Load()
+{
+    char path[64];
+    sprintf(path, "models/textures/bat.%s", "gsh");
+    mArchive = LoadResource(path, 0x400, 1, 0);
+    LoadBats();
+    LoadBatShadow();
+}
+
+// The bat in one of its colours.
+RenderModelSnapshot cBatModels::CopyBat(int index) const
+{
+    return mBats[index];
+}
+
+// The broken bat in one of its colours.
+RenderModelSnapshot cBatModels::CopyBrokenBat(int index) const
+{
+    return mBrokenBats[index];
+}
+
+// The names of the two groups of a broken bat, and of the bat's shadow: the handle and the barrel.
+extern const char* gBatPartNames[2];
+
+// Loads the same bat in each of its colours. The file has a model for each, and the archive a texture.
+void cBatModels::LoadModels(const char* path, ResourceLoaderHandle* loader, RenderModelSnapshot* models,
+                                    const char* const* names, int count)
+{
+    int size;
+    loader->mImage = LoadResource(path, 0x400, 1, &size);
+    loader->mArchive = 1;
+    loader->mLoader = new EAGL::DynamicLoader(loader->mImage, size, FindRenderVariable);
+    int index = 0;
+    for (unsigned char i = 0; i < kBatColours; i++) {
+        EAGL::DynamicLoader::Symbol symbol;
+        loader->mLoader->GetNextSymbol(EAGL::DynamicLoader::ModelType, index, symbol);
+        EAGL::Model* model = (EAGL::Model*)symbol.data;
+        char name[16];
+        sprintf(name, "%dbat", i + 1);
+        model->SetTexture("batl", SHAPE_find(mArchive, name));
+        fn_80314D60(model);
+        models[i].SetModel(model);
+        if (names)
+            fn_80305C30(&models[i], names, count, 0);
+    }
+}
+
+// Loads the bats, and the broken bats with their two parts.
+void cBatModels::LoadBats()
+{
+    LoadModels("models/bat.o", &mBatLoader, mBats, 0, 0);
+    const char* const* parts = gBatPartNames;
+    LoadModels("models/brknbat.o", &mBrokenBatLoader, mBrokenBats, parts, 2);
+}
+
+// Loads the model that the bats' shadow is drawn with.
+void cBatModels::LoadBatShadow()
+{
+    const char* const* parts = gBatPartNames;
+    mBatShadow.Load(&mBatShadowLoader, "models/batshadw.o", parts, 2);
+}
+
+// Called after the players' light has changed, with every bat. The routine that gets them is empty.
+void cBatModels::LightModels()
+{
+    for (unsigned char i = 0; i < kBatColours; i++)
+        fn_80314D60(mBats[i].GetModel());
+    for (unsigned char i = 0; i < kBatColours; i++)
+        fn_80314D60(mBrokenBats[i].GetModel());
 }
 
 // Return the usable capacity established when the pool was created.
@@ -1011,8 +1195,16 @@ void cResourceMemoryPools::RemoveRegion(Region& region)
     region.mUsableCapacity = 0;
 }
 
-extern "C" void fn_802BB4B8(cResourceMemoryPools* pools, void* region);
-extern "C" void fn_802BB4BC(cResourceMemoryPools* pools);
+// Called with a region that is cleared and about to be registered. Does nothing.
+void cResourceMemoryPools::OnRegionCleared(Region&)
+{
+}
+
+// Called around every change of the regions. Does nothing.
+void cResourceMemoryPools::OnRegionsChange()
+{
+}
+
 extern const char lbl_805E105C[];
 extern const char lbl_805E108C[];
 extern const char lbl_805E1B78[];
@@ -1025,15 +1217,15 @@ void cResourceMemoryPools::OpenRegion(Region& region)
     report->RelAssert(checksum == region.mChecksum, lbl_805E105C);
     region.mActive = 1;
     memset(region.mBase, 0, region.mBackingSize);
-    fn_802BB4B8(this, &region);
+    OnRegionCleared(region);
     RegisterRegion(region);
-    fn_802BB4BC(this);
+    OnRegionsChange();
 }
 
 // Drops the pool, reloads its original backing bytes, and checks their checksum.
 void cResourceMemoryPools::RestoreRegion(Region& region)
 {
-    fn_802BB4BC(this);
+    OnRegionsChange();
     region.mActive = 0;
     RemoveRegion(region);
     memset(region.mBase, 0, region.mBackingSize);
@@ -1051,7 +1243,7 @@ void cResourceMemoryPools::RestoreRegion(Region& region)
 // Restores both regions, opens both regions, or opens just the first.
 void cResourceMemoryPools::SetPoolMode(int mode)
 {
-    fn_802BB4BC(this);
+    OnRegionsChange();
     switch (mode) {
         case 0:
             RestoreRegion(mRegions[0]);
@@ -1283,9 +1475,9 @@ static cBallparkTriangle Move(const cBallparkTriangle& triangle, const COORD3& o
     triangle.mSides[0] = Subtract(b, a); \
     triangle.mSides[1] = Subtract(c, a); \
     triangle.mNormal = Normalize(CrossProduct(triangle.mSides[1], triangle.mSides[0])); \
-    mBaseTriangles[0][index] = Move(triangle, sBasePlaces[0]); \
-    mBaseTriangles[1][index] = Move(triangle, sBasePlaces[1]); \
-    mBaseTriangles[2][index] = Move(triangle, sBasePlaces[2]);
+    mBaseTriangles[0][index] = Move(triangle, kBasePositions[0]); \
+    mBaseTriangles[1][index] = Move(triangle, kBasePositions[1]); \
+    mBaseTriangles[2][index] = Move(triangle, kBasePositions[2]);
 
 // Makes the bags: a flat top and four sloping sides, two triangles each.
 void cBallparkGeometry::BuildBases()
@@ -1682,7 +1874,7 @@ int cBallparkGeometry::CastRayAtBase(int base, const COORD3* from, const COORD3*
 {
     // The line's two ends must not both be more than this far from the bag, 15 inches beyond its edge.
     const float reach = 7.5f + 15.0f;
-    const COORD3& place = sBasePlaces[base];
+    const COORD3& place = kBasePositions[base];
     float toOffset = place.x - to->x;
     float fromOffset = place.x - from->x;
     if (Abs(toOffset) > reach && Abs(fromOffset) > reach)
@@ -2132,6 +2324,25 @@ cShadowMap::~cShadowMap()
 
 extern cCollisionResource* lbl_8061EAF0;
 
+// What GeomLib does through the game: it takes its memory from the game's heap. A failed check and a message go nowhere.
+class cGeomHost : public GeomLibHost {
+public:
+    virtual void Assert(bool, const char*, int) {}
+    virtual void Print(const char*) {}
+    virtual void* Alloc(unsigned int size, const char*) { return MEM_allocsize(size); }
+    virtual void Free(void* block) { MEM_free(block); }
+    virtual int GetSize(void* block) { return MEM_getblocksize(block); }
+};
+
+static cGeomHost gGeomHost;
+
+// What the shapes of the players' bodies are made of. The first is used for a name that isn't here.
+static GeomMaterial gBodyMaterials[3] = {
+    GeomMaterial("Helmet", 0.1f, 0.1f, 0.001f, 0.2f, 0.48f),
+    GeomMaterial("MediumPadding", 0.5f, 0.2f, 0.001f, 0.7f, 0.75f),
+    GeomMaterial("Skeleton", 0.1f, 0.1f, 0.001f, 0.7f, 0.2f),
+};
+
 // Register the collision resource before the geometry is loaded.
 cCollisionResource::cCollisionResource()
     : mGeometry(0), mGeometryFile(0)
@@ -2154,6 +2365,104 @@ cCollisionResource::~cCollisionResource()
 cCollisionResource* GetCollisionResource()
 {
     return lbl_8061EAF0;
+}
+
+// The names of the parts of a body in a shape file, in the order of eBodyPart.
+extern const char* sBodyPartNames[BODYPART_NONE + 1];
+// The bones that have a shape, in the order they were asked for.
+extern int gNumShapedNodes;
+extern int gShapedNodes[];
+
+// Answers GeomLib's questions about the names in the shape file of the players' bodies: the number of a bone, the
+// material of a shape, or the part of the body that a shape stands for.
+static bool FindShapeName(int kind, const char* name, int* number, int* material)
+{
+    bool found = false;
+    int i;
+    switch (kind) {
+    case GEOM_NAME_BONE:
+        if (strcasecmp(name, "Head") == 0)
+            *number = gHeadNode;
+        else if (strcasecmp(name, "UpperSpine") == 0)
+            *number = gUpperSpineNode;
+        else if (strcasecmp(name, "LowerSpine") == 0)
+            *number = gLowerSpineNode;
+        else if (strcasecmp(name, "RFoot") == 0)
+            *number = gRFootNode;
+        else if (strcasecmp(name, "RShin") == 0)
+            *number = gRShinNode;
+        else if (strcasecmp(name, "RLeg") == 0)
+            *number = gRLegNode;
+        else if (strcasecmp(name, "LFoot") == 0)
+            *number = gLFootNode;
+        else if (strcasecmp(name, "LShin") == 0)
+            *number = gLShinNode;
+        else if (strcasecmp(name, "LLeg") == 0)
+            *number = gLLegNode;
+        else if (strcasecmp(name, "RForearmTwist") == 0)
+            *number = gRForearmNode;
+        else if (strcasecmp(name, "LForearmTwist") == 0)
+            *number = gLForearmNode;
+        else if (strcasecmp(name, "RArm") == 0)
+            *number = gRArmNode;
+        else if (strcasecmp(name, "LArm") == 0)
+            *number = gLArmNode;
+        found = *number >= 0;
+        if (found)
+            gShapedNodes[gNumShapedNodes++] = *number;
+        break;
+    case GEOM_NAME_MATERIAL: {
+        GeomMaterial* candidate = gBodyMaterials;
+        for (i = 0; i < 3; candidate++, i++) {
+            if (strcasecmp(candidate->mName, name) == 0) {
+                *material = (int)candidate;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            *material = (int)gBodyMaterials;
+            found = true;
+        }
+        break;
+    }
+    case GEOM_NAME_PART:
+        *number = -1;
+        for (i = 0; i <= BODYPART_NONE; i++) {
+            if (strcasecmp(sBodyPartNames[i], name) == 0) {
+                *number = i;
+                found = true;
+                break;
+            }
+        }
+        break;
+    }
+    return found;
+}
+
+// Starts GeomLib and loads the shapes that the ball can hit a player on.
+void cCollisionResource::Load()
+{
+    new ((cMemHeap*)0) GeomLib;
+    gGeomLib->Init(&gGeomHost, 100);
+    mGeometryFile = (GeomFileHeader*)LoadResource("models/collbody.gld", 0, 1, 0);
+    mGeometry = gGeomLib->Load(mGeometryFile, true, FindShapeName);
+}
+
+// The head and the arms up to the elbow, the chest and the helmet are high; the belly and all below it, and the forearms,
+// are not.
+int IsHighBodyPart(int part)
+{
+    switch (part) {
+    case BODYPART_HEAD:
+    case BODYPART_RIGHT_UPPER_ARM:
+    case BODYPART_LEFT_UPPER_ARM:
+    case BODYPART_TORSO:
+    case BODYPART_HELMET:
+        return 1;
+    default:
+        return 0;
+    }
 }
 
 extern const char* sPictureNames[cAssetTextureSet::kPictureCount];
@@ -3173,13 +3482,13 @@ void cAssetTextureCache::LoadPlayerTextures()
 {
     char path[32];
     sprintf(path, "models/textures/flesh.%s", "gsh");
-    mSkinTextures = fn_802B9300(path, 0x400, 1, 0);
+    mSkinTextures = LoadResource(path, 0x400, 1, 0);
     sprintf(path, "models/textures/cglv.%s", "gsh");
-    mCatcherGloveTextures = fn_802B9300(path, 0x400, 1, 0);
+    mCatcherGloveTextures = LoadResource(path, 0x400, 1, 0);
     sprintf(path, "models/textures/fglv.%s", "gsh");
-    mFielderGloveTextures = fn_802B9300(path, 0x400, 1, 0);
+    mFielderGloveTextures = LoadResource(path, 0x400, 1, 0);
     sprintf(path, "models/textures/basebody.%s", "gsh");
-    mTextureArchive = fn_802B9300(path, 0x400, 1, 0);
+    mTextureArchive = LoadResource(path, 0x400, 1, 0);
     LoadHeadTextures();
 }
 
@@ -3829,7 +4138,7 @@ void cAssetTextureCache::GetProfileColor(const TextureSetSource* source, AssetTe
 // Keeps the archive buffer live for the shape that points into it.
 void LoadArchiveShape(const char* path, const char* name, void** archive, SHAPE** shape)
 {
-    *archive = fn_802B9300(path, 0x400, 1, 0);
+    *archive = LoadResource(path, 0x400, 1, 0);
     *shape = SHAPE_find(*archive, name);
 }
 
@@ -4044,7 +4353,7 @@ void cAssetTextureCache::LoadHeadTextures()
 {
     char path[64] = "";
     sprintf(path, "models/textures/basehead.%s", "gsh");
-    mHeadTextures = fn_802B9300(path, 0x400, 1, 0);
+    mHeadTextures = LoadResource(path, 0x400, 1, 0);
     mMouthTexture = SHAPE_find(mHeadTextures, "mout");
     mTeethTexture = SHAPE_find(mHeadTextures, "teet");
     LoadArchiveShape("models/textures/mannyramirezhair.gsh", "hair", &mRamirezHairTextures, &mRamirezHair);
@@ -4298,10 +4607,10 @@ void cPackedAssetCache::LoadBodies(int count, int level, ResourceLoaderHandle* h
     char path[64];
     int size = 0;
     sprintf(path, "%s.ord", name);
-    handle->mImage = fn_802B9300(path, 0x400, 1, &size);
+    handle->mImage = LoadResource(path, 0x400, 1, &size);
     handle->mArchive = 1;
     sprintf(path, "%s.orl", name);
-    void* relocations = fn_802B9300(path, 0x500, 2, 0);
+    void* relocations = LoadResource(path, 0x500, 2, 0);
     handle->mLoader = new EAGL::DynamicLoader(handle->mImage, size, relocations, false, FindRenderVariable);
     int index = 0;
     EAGL::DynamicLoader::Symbol symbol;
@@ -4316,7 +4625,7 @@ void cPackedAssetCache::LoadBodies(int count, int level, ResourceLoaderHandle* h
     if (level == 0) {
         cAssetSkeletonCache* skeletons = lbl_8061E978->GetSkeletonCache();
         skeletons->FindSkeleton(*handle->mLoader);
-        fn_802C96C8(skeletons, *handle->mLoader);
+        skeletons->FindBones(*handle->mLoader);
     }
     handle->mLoader->Release();
     ReleaseResourceArchiveBuffer(relocations, 2);
@@ -4353,7 +4662,7 @@ void cPackedAssetCache::LoadModels()
     LoadBodies();
     LoadShadows();
     LoadHeads();
-    fn_802C9EF4(lbl_8061E978->GetSkeletonCache());
+    lbl_8061E978->GetSkeletonCache()->LoadBoneProfiles();
 }
 
 // Called after the players' light has changed, with every body and head. The routine that gets them is empty.
@@ -4486,7 +4795,7 @@ void cPackedAssetBuffer::AllocateSecondBlock()
 void cPackedAssetBuffer::LoadFirstBlock(const char* fileName)
 {
     int size = 0;
-    char* data = (char*)fn_802B9300(fileName, 0, 14, &size);
+    char* data = (char*)LoadResource(fileName, 0, 14, &size);
     memcpy(mFirstPackedBlock, data, size);
     ::operator delete(data);
 }
@@ -4495,7 +4804,7 @@ void cPackedAssetBuffer::LoadFirstBlock(const char* fileName)
 void cPackedAssetBuffer::LoadSecondBlock(const char* fileName)
 {
     int size = 0;
-    char* data = (char*)fn_802B9300(fileName, 0, 14, &size);
+    char* data = (char*)LoadResource(fileName, 0, 14, &size);
     memcpy(mSecondPackedBlock, data, size);
     ::operator delete(data);
 }
@@ -4535,17 +4844,17 @@ void cPackedAssetCache::LoadHeads(int count, int level, ResourceLoaderHandle* ha
     char path[64] = "";
     int size = 0;
     sprintf(path, "%s.ord", name);
-    handle->mImage = fn_802B9300(path, 0x400, 1, &size);
+    handle->mImage = LoadResource(path, 0x400, 1, &size);
     handle->mArchive = 1;
     sprintf(path, "%s.orl", name);
-    void* relocations = fn_802B9300(path, 0x500, 2, 0);
+    void* relocations = LoadResource(path, 0x500, 2, 0);
     DELETE_AND_CLEAR(handle->mLoader);
     handle->mLoader = new EAGL::DynamicLoader(handle->mImage, size, relocations, false, FindRenderVariable);
     sprintf(path, "%s.ord", name2004);
-    handle2004->mImage = fn_802B9300(path, 0x400, 1, &size);
+    handle2004->mImage = LoadResource(path, 0x400, 1, &size);
     handle2004->mArchive = 1;
     sprintf(path, "%s.orl", name2004);
-    void* relocations2004 = fn_802B9300(path, 0x500, 2, 0);
+    void* relocations2004 = LoadResource(path, 0x500, 2, 0);
     DELETE_AND_CLEAR(handle2004->mLoader);
     handle2004->mLoader = new EAGL::DynamicLoader(handle2004->mImage, size, relocations2004, false, FindRenderVariable);
     RefreshHeapFreeSpaceSamples();
@@ -4822,14 +5131,14 @@ void cPlayerChoice628::SelectModelVariant(int alternate)
         mSelected = &mHead;
 }
 
-// Starts every cache entry with neutral factors and an empty set of words.
+// Every bone starts with its own size in every profile.
 cAssetSkeletonCache::cAssetSkeletonCache() : mSkeleton(0)
 {
-    for (int entry = 0; entry < 38; ++entry) {
-        for (int index = 0; index < 82; ++index)
-            mEntries[entry].mFactors[index] = 1.0f;
-        for (int index = 0; index < 41; ++index)
-            mEntries[entry].mWords[index] = 0;
+    for (int profile = 0; profile < kProfileCount; ++profile) {
+        for (int index = 0; index < NUM_SCALED_BONES * 2; ++index)
+            mProfiles[profile].mScales[index] = 1.0f;
+        for (int bone = 0; bone < NUM_SCALED_BONES; ++bone)
+            mProfiles[profile].mIsScaled[bone] = 0;
     }
 }
 
@@ -4837,6 +5146,246 @@ cAssetSkeletonCache::cAssetSkeletonCache() : mSkeleton(0)
 cAssetSkeletonCache::~cAssetSkeletonCache()
 {
     mSkeleton = 0;
+}
+
+// Whether the numbers of the bones are known, and the bones that a profile can scale, in the order of its scales.
+extern int gNodesFound;
+extern int gScaledNodes[NUM_SCALED_BONES];
+
+// Finds the number of each bone by its name. Every player has the same skeleton, so once is enough.
+void cAssetSkeletonCache::FindBones(const EAGL::DynamicLoader& loader)
+{
+    if (!gNodesFound) {
+        gHipsNode = FindDummyBoneIndex("Hips", loader);
+        gBatNode = FindDummyBoneIndex("Bat", loader);
+        gLConstraintNode = FindDummyBoneIndex("LConstraint", loader);
+        gRConstraintNode = FindDummyBoneIndex("RConstraint", loader);
+        gLEyeNode = FindDummyBoneIndex("LEye", loader);
+        gREyeNode = FindDummyBoneIndex("REye", loader);
+        gHatNode = FindDummyBoneIndex("Hat", loader);
+        gHeadNode = FindDummyBoneIndex("Head", loader);
+        gNeckNode = FindDummyBoneIndex("Neck", loader);
+        gTrajectoryNode = FindDummyBoneIndex("Trajectory", loader);
+        gLFootNode = FindDummyBoneIndex("LFoot", loader);
+        gRFootNode = FindDummyBoneIndex("RFoot", loader);
+        gLHandNode = FindDummyBoneIndex("LHand", loader);
+        gRHandNode = FindDummyBoneIndex("RHand", loader);
+        gRShinNode = FindDummyBoneIndex("RShin", loader);
+        gRLegNode = FindDummyBoneIndex("RLeg", loader);
+        gLShinNode = FindDummyBoneIndex("LShin", loader);
+        gLLegNode = FindDummyBoneIndex("LLeg", loader);
+        gUpperSpineNode = FindDummyBoneIndex("UpperSpine", loader);
+        gLowerSpineNode = FindDummyBoneIndex("LowerSpine", loader);
+        gRForearmNode = FindDummyBoneIndex("RForearm", loader);
+        gLForearmNode = FindDummyBoneIndex("LForearm", loader);
+        gRArmNode = FindDummyBoneIndex("RArm", loader);
+        gLArmNode = FindDummyBoneIndex("LArm", loader);
+        gMiddleSpineNode = FindDummyBoneIndex("MiddleSpine", loader);
+        gRCollerBoneNode = FindDummyBoneIndex("RCollerBone", loader);
+        gRArmTwistNode = FindDummyBoneIndex("RArmTwist", loader);
+        gRForearmTwistNode = FindDummyBoneIndex("RForearmTwist", loader);
+        gLCollerBoneNode = FindDummyBoneIndex("LCollerBone", loader);
+        gLArmTwistNode = FindDummyBoneIndex("LArmTwist", loader);
+        gLForearmTwistNode = FindDummyBoneIndex("LForearmTwist", loader);
+        gJawNode = FindDummyBoneIndex("Jaw", loader);
+        gRThumbNode = FindDummyBoneIndex("RThumb", loader);
+        gLThumbNode = FindDummyBoneIndex("LThumb", loader);
+        gRThumbBNode = FindDummyBoneIndex("RThumbB", loader);
+        gLThumbBNode = FindDummyBoneIndex("LThumbB", loader);
+        gRIndexNode = FindDummyBoneIndex("RIndex", loader);
+        gLIndexNode = FindDummyBoneIndex("LIndex", loader);
+        gRIndexBNode = FindDummyBoneIndex("RIndexB", loader);
+        gLIndexBNode = FindDummyBoneIndex("LIndexB", loader);
+        gRMiddleNode = FindDummyBoneIndex("RMiddle", loader);
+        gLMiddleNode = FindDummyBoneIndex("LMiddle", loader);
+        gRMiddleBNode = FindDummyBoneIndex("RMiddleB", loader);
+        gLMiddleBNode = FindDummyBoneIndex("LMiddleB", loader);
+        gRRingNode = FindDummyBoneIndex("RRing", loader);
+        gLRingNode = FindDummyBoneIndex("LRing", loader);
+        gRRingBNode = FindDummyBoneIndex("RRingB", loader);
+        gLRingBNode = FindDummyBoneIndex("LRingB", loader);
+
+        gScaledNodes[SCALED_HIPS] = gHipsNode;
+        gScaledNodes[SCALED_LOWER_SPINE] = gLowerSpineNode;
+        gScaledNodes[SCALED_MIDDLE_SPINE] = gMiddleSpineNode;
+        gScaledNodes[SCALED_UPPER_SPINE] = gUpperSpineNode;
+        gScaledNodes[SCALED_R_COLLER_BONE] = gRCollerBoneNode;
+        gScaledNodes[SCALED_R_ARM] = gRArmNode;
+        gScaledNodes[SCALED_R_ARM_TWIST] = gRArmTwistNode;
+        gScaledNodes[SCALED_R_FOREARM] = gRForearmNode;
+        gScaledNodes[SCALED_R_FOREARM_TWIST] = gRForearmTwistNode;
+        gScaledNodes[SCALED_L_COLLER_BONE] = gLCollerBoneNode;
+        gScaledNodes[SCALED_L_ARM] = gLArmNode;
+        gScaledNodes[SCALED_L_ARM_TWIST] = gLArmTwistNode;
+        gScaledNodes[SCALED_L_FOREARM] = gLForearmNode;
+        gScaledNodes[SCALED_L_FOREARM_TWIST] = gLForearmTwistNode;
+        gScaledNodes[SCALED_R_LEG] = gRLegNode;
+        gScaledNodes[SCALED_R_SHIN] = gRShinNode;
+        gScaledNodes[SCALED_L_LEG] = gLLegNode;
+        gScaledNodes[SCALED_L_SHIN] = gLShinNode;
+        gScaledNodes[SCALED_NECK] = gNeckNode;
+        gScaledNodes[SCALED_HEAD] = gHeadNode;
+        gScaledNodes[SCALED_JAW] = gJawNode;
+        gScaledNodes[SCALED_L_FOOT] = gLFootNode;
+        gScaledNodes[SCALED_R_FOOT] = gRFootNode;
+        gScaledNodes[SCALED_R_THUMB] = gRThumbNode;
+        gScaledNodes[SCALED_L_THUMB] = gLThumbNode;
+        gScaledNodes[SCALED_R_THUMB_B] = gRThumbBNode;
+        gScaledNodes[SCALED_L_THUMB_B] = gLThumbBNode;
+        gScaledNodes[SCALED_R_INDEX] = gRIndexNode;
+        gScaledNodes[SCALED_L_INDEX] = gLIndexNode;
+        gScaledNodes[SCALED_R_INDEX_B] = gRIndexBNode;
+        gScaledNodes[SCALED_L_INDEX_B] = gLIndexBNode;
+        gScaledNodes[SCALED_R_MIDDLE] = gRMiddleNode;
+        gScaledNodes[SCALED_L_MIDDLE] = gLMiddleNode;
+        gScaledNodes[SCALED_R_MIDDLE_B] = gRMiddleBNode;
+        gScaledNodes[SCALED_L_MIDDLE_B] = gLMiddleBNode;
+        gScaledNodes[SCALED_R_RING] = gRRingNode;
+        gScaledNodes[SCALED_L_RING] = gLRingNode;
+        gScaledNodes[SCALED_R_RING_B] = gRRingBNode;
+        gScaledNodes[SCALED_L_RING_B] = gLRingBNode;
+        gScaledNodes[SCALED_R_HAND] = gRHandNode;
+        gScaledNodes[SCALED_L_HAND] = gLHandNode;
+        gNodesFound = 1;
+    }
+}
+
+// Binds the Skeleton exported by the resource used to populate the cache.
+void cAssetSkeletonCache::FindSkeleton(const EAGL::DynamicLoader& loader)
+{
+    int index = 0;
+    void* skeleton;
+    loader.GetNextAddr(EAGL::DynamicLoader::SkeletonType, index, skeleton);
+    mSkeleton = static_cast<EAGLAnim::Skeleton*>(skeleton);
+}
+
+// Reads how thick the bones of each kind of body are. The file has a line for each profile after the created players'. The
+// two arms and the two legs share their columns, and so do all the fingers.
+void cAssetSkeletonCache::LoadBoneProfiles()
+{
+    enum { kColumns = 27 };
+
+    int row = 0; // The loop over the lines starts it again.
+    int column;
+    char* data = (char*)LoadResource("models/profiles/bones.csv", 0x100, 2, 0);
+    const char* cursor = data;
+    unsigned int remaining = strlen(data);
+    const char* heading = 0;
+    for (column = 0; column < kColumns - 1; ++column)
+        ReadDelimitedToken(&cursor, &heading, &remaining, ',');
+    ReadDelimitedToken(&cursor, &heading, &remaining, '\n');
+    for (row = kFirstFileProfile; row < kProfileCount; ++row) {
+        float values[NUM_SCALED_BONES * 2]; // Room for every scale, though the file gives only 27.
+        for (column = 0; column < kColumns - 1; ++column)
+            ReadDelimitedFloat(&cursor, &remaining, &values[column], ',');
+        ReadDelimitedFloat(&cursor, &remaining, &values[kColumns - 1], '\n');
+
+        mProfiles[row].mScales[SCALED_HIPS * 2] = values[0];
+        mProfiles[row].mScales[SCALED_HIPS * 2 + 1] = values[1];
+        mProfiles[row].mScales[SCALED_LOWER_SPINE * 2] = values[2];
+        mProfiles[row].mScales[SCALED_LOWER_SPINE * 2 + 1] = values[3];
+        mProfiles[row].mScales[SCALED_MIDDLE_SPINE * 2] = values[4];
+        mProfiles[row].mScales[SCALED_MIDDLE_SPINE * 2 + 1] = values[5];
+        mProfiles[row].mScales[SCALED_UPPER_SPINE * 2] = values[6];
+        mProfiles[row].mScales[SCALED_UPPER_SPINE * 2 + 1] = values[7];
+        mProfiles[row].mScales[SCALED_R_COLLER_BONE * 2] = values[10];
+        mProfiles[row].mScales[SCALED_R_COLLER_BONE * 2 + 1] = values[11];
+        mProfiles[row].mScales[SCALED_R_ARM * 2] = values[12];
+        mProfiles[row].mScales[SCALED_R_ARM * 2 + 1] = values[13];
+        mProfiles[row].mScales[SCALED_R_ARM_TWIST * 2] = values[12];
+        mProfiles[row].mScales[SCALED_R_ARM_TWIST * 2 + 1] = values[13];
+        mProfiles[row].mScales[SCALED_R_FOREARM * 2] = values[14];
+        mProfiles[row].mScales[SCALED_R_FOREARM * 2 + 1] = values[15];
+        mProfiles[row].mScales[SCALED_R_FOREARM_TWIST * 2] = values[16];
+        mProfiles[row].mScales[SCALED_R_FOREARM_TWIST * 2 + 1] = values[17];
+        mProfiles[row].mScales[SCALED_L_COLLER_BONE * 2] = values[10];
+        mProfiles[row].mScales[SCALED_L_COLLER_BONE * 2 + 1] = values[11];
+        mProfiles[row].mScales[SCALED_L_ARM * 2] = values[12];
+        mProfiles[row].mScales[SCALED_L_ARM * 2 + 1] = values[13];
+        mProfiles[row].mScales[SCALED_L_ARM_TWIST * 2] = values[12];
+        mProfiles[row].mScales[SCALED_L_ARM_TWIST * 2 + 1] = values[13];
+        mProfiles[row].mScales[SCALED_L_FOREARM * 2] = values[14];
+        mProfiles[row].mScales[SCALED_L_FOREARM * 2 + 1] = values[15];
+        mProfiles[row].mScales[SCALED_L_FOREARM_TWIST * 2] = values[16];
+        mProfiles[row].mScales[SCALED_L_FOREARM_TWIST * 2 + 1] = values[17];
+        mProfiles[row].mScales[SCALED_R_LEG * 2] = values[18];
+        mProfiles[row].mScales[SCALED_R_LEG * 2 + 1] = values[19];
+        mProfiles[row].mScales[SCALED_R_SHIN * 2] = values[20];
+        mProfiles[row].mScales[SCALED_R_SHIN * 2 + 1] = values[21];
+        mProfiles[row].mScales[SCALED_L_LEG * 2] = values[18];
+        mProfiles[row].mScales[SCALED_L_LEG * 2 + 1] = values[19];
+        mProfiles[row].mScales[SCALED_L_SHIN * 2] = values[20];
+        mProfiles[row].mScales[SCALED_L_SHIN * 2 + 1] = values[21];
+        mProfiles[row].mScales[SCALED_NECK * 2] = values[8];
+        mProfiles[row].mScales[SCALED_NECK * 2 + 1] = values[9];
+        mProfiles[row].mScales[SCALED_HEAD * 2] = 1.0f;
+        mProfiles[row].mScales[SCALED_HEAD * 2 + 1] = 1.0f;
+        mProfiles[row].mScales[SCALED_JAW * 2] = 1.0f;
+        mProfiles[row].mScales[SCALED_JAW * 2 + 1] = 1.0f;
+        mProfiles[row].mScales[SCALED_L_FOOT * 2] = 1.0f;
+        mProfiles[row].mScales[SCALED_L_FOOT * 2 + 1] = values[22];
+        mProfiles[row].mScales[SCALED_R_FOOT * 2] = 1.0f;
+        mProfiles[row].mScales[SCALED_R_FOOT * 2 + 1] = values[22];
+        mProfiles[row].mScales[SCALED_R_THUMB * 2] = values[25];
+        mProfiles[row].mScales[SCALED_R_THUMB * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_L_THUMB * 2] = values[25];
+        mProfiles[row].mScales[SCALED_L_THUMB * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_R_THUMB_B * 2] = values[25];
+        mProfiles[row].mScales[SCALED_R_THUMB_B * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_L_THUMB_B * 2] = values[25];
+        mProfiles[row].mScales[SCALED_L_THUMB_B * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_R_INDEX * 2] = values[25];
+        mProfiles[row].mScales[SCALED_R_INDEX * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_L_INDEX * 2] = values[25];
+        mProfiles[row].mScales[SCALED_L_INDEX * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_R_INDEX_B * 2] = values[25];
+        mProfiles[row].mScales[SCALED_R_INDEX_B * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_L_INDEX_B * 2] = values[25];
+        mProfiles[row].mScales[SCALED_L_INDEX_B * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_R_MIDDLE * 2] = values[25];
+        mProfiles[row].mScales[SCALED_R_MIDDLE * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_L_MIDDLE * 2] = values[25];
+        mProfiles[row].mScales[SCALED_L_MIDDLE * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_R_MIDDLE_B * 2] = values[25];
+        mProfiles[row].mScales[SCALED_R_MIDDLE_B * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_L_MIDDLE_B * 2] = values[25];
+        mProfiles[row].mScales[SCALED_L_MIDDLE_B * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_R_RING * 2] = values[25];
+        mProfiles[row].mScales[SCALED_R_RING * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_L_RING * 2] = values[25];
+        mProfiles[row].mScales[SCALED_L_RING * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_R_RING_B * 2] = values[25];
+        mProfiles[row].mScales[SCALED_R_RING_B * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_L_RING_B * 2] = values[25];
+        mProfiles[row].mScales[SCALED_L_RING_B * 2 + 1] = values[26];
+        mProfiles[row].mScales[SCALED_R_HAND * 2] = values[23];
+        mProfiles[row].mScales[SCALED_R_HAND * 2 + 1] = values[24];
+        mProfiles[row].mScales[SCALED_L_HAND * 2] = values[23];
+        mProfiles[row].mScales[SCALED_L_HAND * 2 + 1] = values[24];
+
+        for (int bone = 0; bone < NUM_SCALED_BONES; ++bone) {
+            if (mProfiles[row].mScales[bone * 2] != 1.0f || mProfiles[row].mScales[bone * 2 + 1] != 1.0f)
+                mProfiles[row].mIsScaled[bone] = 1;
+            else
+                mProfiles[row].mIsScaled[bone] = 0;
+        }
+    }
+    ReleaseResourceArchiveBuffer(data, 1);
+}
+
+// Copies the bone profiles of the created players out of the database. Each scale there goes for both directions.
+void cAssetSkeletonCache::LoadCreatedPlayerProfiles()
+{
+    cDatabaseTableManager* database = lbl_8061930C;
+    for (int player = 0; player < kCreatedPlayers; ++player) {
+        int bank = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, GetCreatedPlayerKey(player));
+        for (int bone = 0; bone < NUM_SCALED_BONES; ++bone) {
+            mProfiles[bank + 1].mIsScaled[bone] = 0;
+            float scale = database->GetBankValue(bank, bone);
+            lbl_8061E978->SetBoneScaleY(bank + 1, bone, scale);
+            lbl_8061E978->SetBoneScaleZ(bank + 1, bone, scale);
+        }
+    }
 }
 
 // Reads the index saved for the named exporter dummy bone.
@@ -4853,29 +5402,24 @@ int cAssetSkeletonCache::FindDummyBoneIndex(const char* name, const EAGL::Dynami
     return result;
 }
 
-// Supplies the cache record selected by the caller.
-cAssetSkeletonCache::Entry* cAssetSkeletonCache::GetEntry(int index)
+// Supplies a bone profile for the drawing of a player.
+cAssetSkeletonCache::BoneProfile* cAssetSkeletonCache::GetBoneProfile(int index)
 {
-    return &mEntries[index];
+    return &mProfiles[index];
 }
 
-// Binds the Skeleton exported by the resource used to populate the cache.
-void cAssetSkeletonCache::FindSkeleton(const EAGL::DynamicLoader& loader)
-{
-    int index = 0;
-    void* skeleton;
-    loader.GetNextAddr(EAGL::DynamicLoader::SkeletonType, index, skeleton);
-    mSkeleton = static_cast<EAGLAnim::Skeleton*>(skeleton);
-}
-
-extern signed char lbl_806EF9C8, lbl_806EF9CD, lbl_806EF9DD;
-extern signed char lbl_806EF9E7, lbl_806EF9E8, lbl_806EF9E9, lbl_806EF9F5, lbl_806EF9F6;
 extern signed char lbl_8061EC9C[];
 
 // Supplies the animation length through the asset manager interface.
 float cAssetManager::QueryAnimationDuration(unsigned int hash)
 {
     return GetAnimationDuration(hash);
+}
+
+// Would tell an animation's name. The game does not keep the names.
+const char* cAssetManager::QueryAnimationName(unsigned int)
+{
+    return "";
 }
 
 // Releases both playback instances and the reference to their animation bank.
@@ -4895,43 +5439,43 @@ bool cAssetManager::AcquireAnimationResource(unsigned int hash, float* duration,
 // Returns the cached index of the Hat node.
 int cAssetManager::GetHatNodeIndex()
 {
-    return lbl_806EF9E9;
+    return gHatNode;
 }
 
 // Returns the cached index of the Head node.
 int cAssetManager::GetHeadNodeIndex()
 {
-    return lbl_806EF9DD;
+    return gHeadNode;
 }
 
 // Returns the cached index of the Neck node.
 int cAssetManager::GetNeckNodeIndex()
 {
-    return lbl_806EF9CD;
+    return gNeckNode;
 }
 
 // Returns the cached index of the left eye node.
 int cAssetManager::GetLeftEyeNodeIndex()
 {
-    return lbl_806EF9E7;
+    return gLEyeNode;
 }
 
 // Returns the cached index of the right eye node.
 int cAssetManager::GetRightEyeNodeIndex()
 {
-    return lbl_806EF9E8;
+    return gREyeNode;
 }
 
 // Returns the cached index of the Hips node.
 int cAssetManager::GetHipsNodeIndex()
 {
-    return lbl_806EF9C7;
+    return gHipsNode;
 }
 
 // Returns the cached index of the Trajectory node.
 int cAssetManager::GetTrajectoryNodeIndex()
 {
-    return lbl_806EF9C8;
+    return gTrajectoryNode;
 }
 
 // Reads the signed index at the start of the chooser record.
@@ -4943,7 +5487,7 @@ int cAssetManager::GetChooserRecordIndex()
 // A second interface slot queries the same Hat node index.
 int cAssetManager::Unk802CB768()
 {
-    return lbl_806EF9E9;
+    return gHatNode;
 }
 
 // Supplies the fixed value for this interface slot.
@@ -4955,7 +5499,7 @@ int cAssetManager::Unk802CB778()
 // Returns the cached index of the right thumb node.
 int cAssetManager::GetRightThumbNodeIndex()
 {
-    return lbl_806EF9F5;
+    return gRThumbNode;
 }
 
 // Supplies the fixed value for this interface slot.
@@ -4967,7 +5511,7 @@ int cAssetManager::Unk802CB790()
 // Returns the cached index of the left thumb node.
 int cAssetManager::GetLeftThumbNodeIndex()
 {
-    return lbl_806EF9F6;
+    return gLThumbNode;
 }
 
 // Supplies the fixed value for this interface slot.
