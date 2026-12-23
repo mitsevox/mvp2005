@@ -1,5 +1,6 @@
 #include "common/frontend/screens/fenotifiedsimprog.h"
 
+#include "common/database/databasecolumns.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/season.h"
@@ -375,10 +376,10 @@ void cFENotifiedSimProg::ShowChemistry(int row, int day, int level, int* lastDay
         float chemistryAAA = season->GetTeamStrength(tripleA);
         float chemistryAA = season->GetTeamStrength(doubleA);
         float chemistryA = season->GetTeamStrength(singleA);
-        float winning = lbl_8061930C->ReadLookupPairFloatByKey(5, team, 1);
-        float winningAAA = lbl_8061930C->ReadLookupPairFloatByKey(5, tripleA, 1);
-        float winningAA = lbl_8061930C->ReadLookupPairFloatByKey(5, doubleA, 1);
-        float winningA = lbl_8061930C->ReadLookupPairFloatByKey(5, singleA, 1);
+        float winning = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 1);
+        float winningAAA = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, tripleA, 1);
+        float winningAA = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, doubleA, 1);
+        float winningA = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, singleA, 1);
         AddDiagnosticSample(chemistry, chemistryAAA, chemistryAA, chemistryA, winning, winningAAA,
                             winningAA, winningA, lbl_8061977C->GetText(GetManagerRatingText()));
     }
@@ -401,8 +402,8 @@ void cFENotifiedSimProg::ShowProgress() {
     unsigned int team = walk.GetTeam();
     for (DatabaseTeamLevel level = kTeamLevelMajor; team; ++level, row++) {
         cFEGroup* cell = mCell->GetCell(row, 0);
-        int won = (int)manager->ReadLookupPairFloatByKey(0, team, 1);
-        int lost = (int)manager->ReadLookupPairFloatByKey(1, team, 1);
+        int won = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
+        int lost = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
         USTR_sprintf(text, lbl_8061977C->GetText(9013), won, lost);
         cell->Get("WLRECORD", true)->AsText()->SetText(text);
         int left = calendar->CountGamesLeft(team);

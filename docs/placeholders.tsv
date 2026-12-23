@@ -356,6 +356,7 @@ symbol	Unk3C0__12cFEGridGroup	0x800CEBB8
 symbol	Unk0A8__8cFEGroupf	0x800CF378
 symbol	Unk0D0__7cFERecti	0x800D0C84
 symbol	Unk0B8__7cFETexti	0x800D4578
+symbol	Slot8__21cFEBEASTMomentumLogic	0x800D6F9C
 symbol	Unk320__16cFESeasonOverlayi	0x800E9F84
 symbol	Unk328__16cFESeasonOverlayi	0x800EA090
 symbol	Unk238__16cFEOneTeamScreen	0x800EB8B8
@@ -406,8 +407,6 @@ symbol	Unk1F0__9cFELayouti	0x801455C8
 symbol	Unk1F8__9cFELayouti	0x80145618
 symbol	Unk200__9cFELayouti	0x80145668
 symbol	Unk208__9cFELayouti	0x801456B8
-symbol	Unk080__11cFEItemListb	0x80145720
-symbol	Unk098__11cFEItemList	0x80145730
 symbol	Unk030__16cFECreditsRecord	0x80145C20
 symbol	Unk030__12cFEGridGroup	0x8014628C
 symbol	Unk0A8__7cFERectf	0x80146404
