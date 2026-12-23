@@ -4992,7 +4992,7 @@ void cDraftRoster::FillFromPicks()
 
 // Adds a player as long as there is room. A full list drops its last player and puts the new one in front of the
 // first that he beats, from the second place on. Mode 3 is for the first place alone, and no caller asks for it.
-// EA's mistake: the list is not in order when it fills up, so the last player is not always the worst.
+// FindMove passes the players from the best down, so nobody beats a full list.
 void cTradeCandidates::Insert(int row, float rating, int mode)
 {
     unsigned int i = 0;
@@ -5056,7 +5056,7 @@ int cTradeMaker::Judge(const DatabaseLinkRow* trade)
     if (otherCount == 0)
         verdict = TRADE_ONE_SIDED;
     if (verdict == TRADE_ACCEPTED) {
-        for (i = 0; i <= 1; ++i) {
+        for (i = 0; i < 2; ++i) {
             int side = i != 0;
             unsigned int sideTeam = GetDatabaseLinkSectionKey(trade, side);
             for (j = 0; j < CountDatabaseLinkSectionWords(trade, side); ++j) {
@@ -5065,7 +5065,7 @@ int cTradeMaker::Judge(const DatabaseLinkRow* trade)
                     verdict = TRADE_INJURED;
                     break;
                 }
-                for (unsigned int list = 0; list <= 1; ++list) {
+                for (unsigned int list = 0; list < NUM_DISABLED_LISTS; ++list) {
                     if (manager->IsDisabledPlayer(sideTeam, list, player)) {
                         verdict = TRADE_DISABLED;
                         break;
@@ -5133,7 +5133,7 @@ int cTradeMaker::Judge(const DatabaseLinkRow* trade)
         if (numWanted != numOffered) {
             const float second = 0.8f;
             const float third = 0.55f;
-            for (j = 0; j <= 1; ++j) {
+            for (j = 0; j < 2; ++j) {
                 int side = j == 0;
                 int against = side == 1 ? 0 : 1;
                 float* sideTotal = side == 1 ? &otherTotal : &total;
@@ -5213,7 +5213,7 @@ int cTradeMaker::Judge(const DatabaseLinkRow* trade)
         unsigned int newTeam = GetDatabaseLinkSectionKey(trade, 1);
         unsigned int players = CountDatabaseLinkSectionWords(trade, 0);
         for (i = 0; i < players; ++i) {
-            if (!WouldMakeRoster(newTeam, GetDatabaseLinkSectionWord(trade, 0, i), 2, &place)) {
+            if (!WouldMakeRoster(newTeam, GetDatabaseLinkSectionWord(trade, 0, i), kTeamLevelAA, &place)) {
                 verdict = TRADE_NO_PLACE;
                 break;
             }
@@ -5251,7 +5251,7 @@ static inline unsigned int PickIndex(unsigned int count)
 // One of the first seven positions, at random: not the two for players of several positions.
 static inline eTradePosition PickPosition()
 {
-    return (eTradePosition)(rand() % kTradeInfield);
+    return (eTradePosition)(rand() % kNumSinglePositions);
 }
 
 // Looks at one position, at random, for a free agent who is better than what the team needs most, and either
@@ -5319,7 +5319,10 @@ static void Shuffle(cPickListBase<int>* list)
 }
 
 // Looks for players of another team of the same level that the team can get for as many of its own, one to three.
-// EA's mistake: it draws the positions of the players it offers and then only counts them.
+// It takes players from the other's trade block, or else those worth about as much as its own at the position. EA's
+// mistakes: after the first team it compares them with the average of the players it wanted from the team before,
+// which is 0 divided by 0 when there were none. And it draws the positions of the players it offers and then only
+// counts them.
 int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -5349,7 +5352,7 @@ int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
         int isNew;
         do {
             isNew = 1;
-            int next = PickPosition();
+            eTradePosition next = PickPosition();
             for (j = 0; j < wantedPositions.GetCount(); ++j) {
                 if (next == wantedPositions[j]) {
                     isNew = 0;
@@ -5357,7 +5360,7 @@ int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
                 }
             }
             if (isNew)
-                wantedPositions.Append((eTradePosition)next);
+                wantedPositions.Append(next);
             ++tries;
             if (tries > 10)
                 return 0;
@@ -5373,7 +5376,7 @@ int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
                 tries = 0;
                 do {
                     isNew = 1;
-                    int next = rand() % kTradeInfield;
+                    eTradePosition next = (eTradePosition)(rand() % kNumSinglePositions);
                     if (tries > 10)
                         return 0;
                     for (i = 0; i < wantedPositions.GetCount(); ++i) {
@@ -5389,7 +5392,7 @@ int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
                         }
                     }
                     if (isNew)
-                        offeredPositions.Append((eTradePosition)next);
+                        offeredPositions.Append(next);
                     else
                         ++tries;
                 } while (!isNew);
@@ -5483,13 +5486,15 @@ int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
     return isFound;
 }
 
-// Signs a free agent for what he asks at the least. A team that can not pay him lets its weakest player of
-// his kind go first, when it has more than 25. EA's mistake: half of the salary it saves is that of the
-// player behind the last one in the list, not of the one who goes.
+// Signs a free agent for what he asks at the least. He goes to the first club of the organization with fewer than
+// 25 players, from the majors down, whichever of them looked for him. A team that can not pay him lets its weakest
+// player of his kind go first, when it has more than 25. Only one player goes, although there is a list for more.
+// EA's mistake: half of the salary it saves is that of the player behind the last one in the list, not of the one
+// who goes.
 int cTradeMaker::SignFreeAgent(int row, DatabaseLinkCompanionRow* signing)
 {
-    unsigned int storage[25];
-    cPickListBase<unsigned int> released(storage, 25);
+    unsigned int storage[MAX_ROSTER_PLAYERS];
+    cPickListBase<unsigned int> released(storage, MAX_ROSTER_PLAYERS);
     cDatabaseTableManager* manager = lbl_8061930C;
     cSeasonData& data = cSeason::Get()->mData;
     cPlayerDemands* demands = data.mPlayerDemands;
@@ -5518,7 +5523,7 @@ int cTradeMaker::SignFreeAgent(int row, DatabaseLinkCompanionRow* signing)
     if (salary >= money + saved) {
         unsigned int count = team->mPlayerCount;
         do {
-            if (count - released.GetCount() <= 25) {
+            if (count - released.GetCount() <= MAX_ROSTER_PLAYERS) {
                 canSign = 0;
                 break;
             }
@@ -5566,7 +5571,7 @@ int cTradeMaker::SignFreeAgent(int row, DatabaseLinkCompanionRow* signing)
             for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
                 SYNCTASK_run(0);
                 unsigned int club = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
-                if (manager->CountTeamPlayers(club) < 25) {
+                if (manager->CountTeamPlayers(club) < MAX_ROSTER_PLAYERS) {
                     manager->SignPlayerWithTeam(signing->mFirstWord, club, &contract, &contract, &contract);
                     FixRosters(manager->GetOrganization(teamID));
                     canSign = 1;
@@ -5579,16 +5584,16 @@ int cTradeMaker::SignFreeAgent(int row, DatabaseLinkCompanionRow* signing)
 }
 
 // Offers other teams the weakest player of each position where the team has enough good ones, and those it can
-// not pay for another year. A team that has nobody to offer puts its weakest player on the block in 60 of 100
-// cases.
+// not pay for another year. The designated hitter does not count as a position. A team that has nobody to offer puts
+// its weakest player on the block in 60 of 100 cases.
 void cTradeMaker::FillTradeBlock()
 {
     cDatabaseTableManager* manager = lbl_8061930C;
     unsigned int team = mTeam;
     manager->ClearTradeBlock(team);
     unsigned int i;
-    for (i = 0; i <= 9; ++i) {
-        if (i == 9)
+    for (i = 0; i < NUM_LINEUP_POSITIONS; ++i) {
+        if (i == POSITION_DESIGNATED_HITTER)
             continue;
         unsigned int player = 0;
         if (FindSpare(i, &player) && !manager->IsOnTradeBlock(team, player)) {
@@ -5632,8 +5637,8 @@ void cTradeMaker::FillTradeBlock()
     }
 }
 
-// Finds the weakest player at a position, or the weakest pitcher for 0. Whether the team can do without him: it
-// has three good players there or seven good pitchers, or, in the majors, two when even the weakest is good.
+// Finds the weakest player at a position, or the weakest pitcher. Whether the team can do without him: it has three
+// good players there or seven good pitchers, or, in the majors, two when even the weakest is a very good one.
 int cTradeMaker::FindSpare(int position, unsigned int* player)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -5663,7 +5668,7 @@ int cTradeMaker::FindSpare(int position, unsigned int* player)
     unsigned int count = manager->CountTeamPlayers(team);
     for (unsigned int i = 0; i < count; ++i) {
         unsigned int next = manager->GetTeamPlayer(team, i);
-        if (position == 0) {
+        if (position == POSITION_PITCHER) {
             if (!manager->IsPitcher(next))
                 continue;
         } else {
@@ -5681,7 +5686,7 @@ int cTradeMaker::FindSpare(int position, unsigned int* player)
             lowest = overall;
         }
     }
-    int needed = position == 0 ? 7 : 3;
+    int needed = position == POSITION_PITCHER ? 7 : 3;
     if (numGood >= needed || (level == kTeamLevelMajor && numGood > 1 && lowest >= 0.85f))
         return 1;
     return 0;
@@ -5712,8 +5717,9 @@ int cTradeTeam::IsFairMatch(int index, int tier, float value, float above, float
 // What is wrong with the trade that was checked last.
 static unsigned short sTradeProblem[1000];
 
-// Checks a trade against the rules of the league, and gives the text that says what is wrong with it. EA's mistake:
-// for the pitchers of the first side it asks for the organization of an organization.
+// Checks a trade against the rules of the league, and gives the text that says what is wrong with it. EA's mistakes:
+// the text for too many pitchers says 15, where the rule is 60, and for those of the first side it asks for the
+// organization of an organization.
 int CheckTrade(const DatabaseLinkRow* trade, int usesBudget, const unsigned short** message)
 {
     char name[100];
@@ -5749,14 +5755,14 @@ int CheckTrade(const DatabaseLinkRow* trade, int usesBudget, const unsigned shor
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
-        USTR_sprintf(number, format, 100);
+        USTR_sprintf(number, format, kMaxOrganizationPlayers);
         USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3F), team, number);
         break;
     case TRADE_SECOND_HAS_TOO_MANY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
-        USTR_sprintf(number, format, 100);
+        USTR_sprintf(number, format, kMaxOrganizationPlayers);
         USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3F), team, number);
         break;
     case TRADE_FIRST_HAS_TOO_FEW:
@@ -5850,7 +5856,7 @@ static int LeavesEnoughPlayers(const DatabaseLinkRow* trade)
             --otherHitters;
         }
     }
-    if (pitchers <= 5 || otherPitchers <= 5 || hitters <= 8 || otherPitchers <= 8)
+    if (pitchers < 6 || otherPitchers < 6 || hitters < 9 || otherPitchers < 9)
         return 0;
     return 1;
 }
@@ -5864,15 +5870,12 @@ int IsTradeAccepted(const DatabaseLinkRow* trade)
 {
     if (!LeavesEnoughPlayers(trade))
         return 0;
-    int isJudged = 0;
-    if (cFESettings::Get()->IsFranchise())
-        isJudged = lbl_8061930C->GetSavedGameOptions()->mFairTrades == 1;
+    int isJudged = cFESettings::Get()->IsFranchise() && lbl_8061930C->GetSavedGameOptions()->mFairTrades == 1;
     if (isJudged) {
         cSeason::Get()->GetTradeTeams()->Load(GetDatabaseLinkSectionKey(trade, 1));
         return sTradeMaker.Judge(trade) == cTradeMaker::TRADE_ACCEPTED;
-    } else {
-        return 1;
     }
+    return 1;
 }
 
 // Lets the computer's teams look for moves, from the one after the last on, and makes the trades among them.
@@ -5961,7 +5964,8 @@ int FindTradeOffer(DatabaseLinkRow* offer, int unused)
 }
 
 // Carries out a trade. In a franchise, the computer's organizations put their rosters in order, and a user's
-// new players take the open places. The email tells about a trade of two players between two of the computer's.
+// new players take open places and those of worse players. The email tells about a trade of two players between two
+// of the computer's.
 void MakeTrade(const DatabaseLinkRow* trade)
 {
     lbl_8061930C->CarryOutTrade(trade);
@@ -5994,7 +5998,7 @@ void MakeTrade(const DatabaseLinkRow* trade)
             lbl_8061930C->GetEmailInbox()->SendTrade(secondPlayer, secondTeam, firstPlayer, firstTeam);
         }
     } else {
-        for (int side = 0; side <= 1; ++side) {
+        for (int side = 0; side < 2; ++side) {
             for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, side); ++i) {
                 unsigned int player = GetDatabaseLinkSectionWord(trade, side, i);
                 AddToLineups(lbl_8061930C->GetPlayerTeam(player), player);
@@ -6006,7 +6010,7 @@ void MakeTrade(const DatabaseLinkRow* trade)
 // Whether a player of a trade is already in one that waits for its day.
 int cTradeMaker::IsWaiting(const DatabaseLinkRow* trade)
 {
-    for (int side = 0; side <= 1; ++side) {
+    for (int side = 0; side < 2; ++side) {
         unsigned int count = CountDatabaseLinkSectionWords(trade, side);
         for (unsigned int i = 0; i < count; ++i) {
             if (IsPlayerWaiting(GetDatabaseLinkSectionWord(trade, side, i)))
@@ -6022,7 +6026,7 @@ int cTradeMaker::IsPlayerWaiting(unsigned int player)
     cDatabaseTableManager* manager = lbl_8061930C;
     unsigned int count = manager->CountLinkRows();
     for (unsigned int row = 0; row < count; ++row) {
-        for (int side = 0; side <= 1; ++side) {
+        for (int side = 0; side < 2; ++side) {
             unsigned int players = manager->CountLinkRowSectionValues(row, side);
             for (unsigned int i = 0; i < players; ++i) {
                 if (manager->GetLinkRowSectionValue(row, side, i) == player)
@@ -11896,7 +11900,7 @@ int WouldMakeRoster(unsigned int team, unsigned int player, int level, int* plac
     *place = picks.Find(player);
     if (*place == -1)
         return 0;
-    return *place < (level + 1) * 25;
+    return *place < (level + 1) * MAX_ROSTER_PLAYERS;
 }
 
 // The team keeps its players, and nobody else comes in.
@@ -12036,7 +12040,6 @@ static unsigned int FindByNextPosition(const cPickList<int>* players, int positi
             if (first == wanted || first == alsoWanted || second == wanted || second == alsoWanted)
                 return player;
         }
-        return 0;
     } else if (position >= POSITION_LEFT_FIELD && position <= POSITION_RIGHT_FIELD) {
         int wanted;
         switch (position) {
@@ -12076,7 +12079,6 @@ static unsigned int FindByAnyMeans(const cPickList<int>* players, int position)
                 || second == POSITION_LEFT_FIELD || second == POSITION_CENTER_FIELD || second == POSITION_RIGHT_FIELD)
                 return player;
         }
-        return 0;
     } else if (position == POSITION_SECOND_BASE || position == POSITION_SHORTSTOP || position == POSITION_THIRD_BASE
                || position == POSITION_CATCHER) {
         for (unsigned int i = 0; i < players->GetCount(); ++i) {
@@ -12084,7 +12086,6 @@ static unsigned int FindByAnyMeans(const cPickList<int>* players, int position)
             if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, player) == HAND_RIGHT)
                 return player;
         }
-        return 0;
     } else if (position == POSITION_LEFT_FIELD || position == POSITION_RIGHT_FIELD) {
         return (*players)[0];
     } else if (position == POSITION_CENTER_FIELD) {
@@ -12596,7 +12597,7 @@ static void MakeRoom(unsigned int team, int isPitcher)
     int hitters = 0;
     manager->CountHealthyPlayers(team, &hurtPitchers, &pitchers, &hurtHitters, &hitters);
     int count = manager->CountTeamPlayers(team);
-    if (count >= 25) {
+    if (count >= MAX_ROSTER_PLAYERS) {
         cPlayerList<40> players;
         if (isPitcher) {
             ListPitchers(&players, team);
@@ -15569,7 +15570,7 @@ void DatabaseEmailDisabledListAdvice::CheckTeam(unsigned int team)
                 return;
             int days = manager->ReadAuxiliaryIntByKey(0x1F, player) - 1;
             if (days > 15 && !WasPlayerEmailed(player, kEmailDisabledListAdvice)) {
-                for (int list = 0; list <= 1; ++list) {
+                for (int list = 0; list < NUM_DISABLED_LISTS; ++list) {
                     if (manager->IsDisabledPlayer(team, list, player))
                         return;
                 }
@@ -23876,9 +23877,9 @@ eTradeProblem CheckTradeRules(const DatabaseLinkRow* trade, int ignoresBudget)
             int other = side == 0;
             int more = sides[other].mTraded - sides[side].mTraded;
             int morePitchers = sides[other].mTradedPitchers - sides[side].mTradedPitchers;
-            if (sides[side].mPlayers + more > 100)
+            if (sides[side].mPlayers + more > kMaxOrganizationPlayers)
                 problem = TRADE_FIRST_HAS_TOO_MANY + side;
-            else if (sides[side].mPitchers + morePitchers > 60)
+            else if (sides[side].mPitchers + morePitchers > kMaxOrganizationPitchers)
                 problem = TRADE_FIRST_HAS_TOO_MANY_PITCHERS + side;
         }
     }

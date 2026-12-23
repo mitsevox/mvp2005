@@ -67,19 +67,22 @@ private:
     unsigned int mTeam;              // 0x44
 };
 
+// The most that the rules leave an organization after a trade.
+enum { kMaxOrganizationPlayers = 100, kMaxOrganizationPitchers = 60 };
+
 // What the rules of the league have against a trade, with an entry for each of the two sides.
 enum eTradeProblem {
     TRADE_ALLOWED,
-    TRADE_EMPTY,
+    TRADE_EMPTY, // has a text and is never found: with two empty sides it is the second that gives nobody
     TRADE_FIRST_GIVES_NOBODY,
     TRADE_SECOND_GIVES_NOBODY,
-    TRADE_FIRST_HAS_TOO_MANY, // more than 100 players in the organization
+    TRADE_FIRST_HAS_TOO_MANY, // more than kMaxOrganizationPlayers
     TRADE_SECOND_HAS_TOO_MANY,
     TRADE_FIRST_HAS_TOO_FEW, // the next four have a text and are never found
     TRADE_SECOND_HAS_TOO_FEW,
     TRADE_FIRST_HAS_TOO_FEW_AT_POSITION,
     TRADE_SECOND_HAS_TOO_FEW_AT_POSITION,
-    TRADE_FIRST_HAS_TOO_MANY_PITCHERS, // more than 60
+    TRADE_FIRST_HAS_TOO_MANY_PITCHERS, // more than kMaxOrganizationPitchers
     TRADE_SECOND_HAS_TOO_MANY_PITCHERS,
     TRADE_FIRST_CANNOT_PAY,
     TRADE_SECOND_CANNOT_PAY

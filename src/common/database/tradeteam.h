@@ -13,7 +13,8 @@ enum eTradePosition {
     kTradeOutfield,
     kTradeInfield,
     kTradeUtility,
-    kNumTradePositions
+    kNumTradePositions,
+    kNumSinglePositions = kTradeInfield // without the two for players of several positions
 };
 
 int GetTradePosition(int position);
