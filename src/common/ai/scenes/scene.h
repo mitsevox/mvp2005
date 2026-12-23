@@ -374,7 +374,8 @@ enum ePlayerSlot {
     kSlotRunnerThird = 12,
     kSlotDugout = 13,
     kSlotUmpire = 14,
-    kSlotManager = 16,
+    kSlotBullpenPitcher = 15,
+    kSlotBullpenCatcher = 16,
     kSlotBench = 17,
     kSlotOnDeck = 18,
     kSlotLast = 21

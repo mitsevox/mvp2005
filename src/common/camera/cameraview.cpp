@@ -33,13 +33,10 @@
 #include <math.h>
 
 extern const COORD3 gUnitX;
-extern const COORD3 gUnitY;
 extern const COORD3 gNoCoords;
 extern int gUpdatingAnimClients;
 extern bool gJamesOptimizationTest;
 
-extern "C" void v3unit(const COORD3* source, COORD3* result);
-extern "C" cPlayer* fn_80179058(cBenchAI* bench);
 
 // The player that a screen shows on their own. In progress: what the camera reads.
 struct cPlayerPreview {
@@ -678,7 +675,7 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
         if (layer) {
             int team = layer->mPlayback->mTeam;
             if (mScene->mStadium)
-                *place = fn_80183918(mScene->mStadium, team, 0);
+                *place = mScene->mStadium->GetDugoutCorner(team, DUGOUT_CORNER_BACK_LEFT);
         }
         break;
     }
@@ -695,7 +692,7 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
         player = mScene->GetTeamManager(0, 0);
         break;
     case kCameraOnDeckBatter:
-        player = fn_80179058(mScene->mUnk700->mBenchAI);
+        player = mScene->mUnk700->mBenchAI->GetOnDeckBatter();
         break;
     case kCameraPreviewPlayer:
         player = fn_80301FD8()->mPlayer;
@@ -770,8 +767,8 @@ void cCameraView::FindObjectDirection(int track, int object, COORD3* direction) 
         if (mScene->mStadium) {
             COORD3 other;
             COORD3 corner;
-            corner = fn_80183918(mScene->mStadium, team, 0);
-            other = fn_80183918(mScene->mStadium, team, 2);
+            corner = mScene->mStadium->GetDugoutCorner(team, DUGOUT_CORNER_BACK_LEFT);
+            other = mScene->mStadium->GetDugoutCorner(team, DUGOUT_CORNER_FRONT_LEFT);
             *direction = Subtract(other, corner);
             v3unit(direction, direction);
         }
@@ -848,8 +845,8 @@ float cCameraView::FindObjectAngles(int track, int object, COORD3* angles, float
         if (mScene->mStadium) {
             COORD3 other;
             COORD3 corner;
-            corner = fn_80183918(mScene->mStadium, team, 0);
-            other = fn_80183918(mScene->mStadium, team, 2);
+            corner = mScene->mStadium->GetDugoutCorner(team, DUGOUT_CORNER_BACK_LEFT);
+            other = mScene->mStadium->GetDugoutCorner(team, DUGOUT_CORNER_FRONT_LEFT);
             *angles = Subtract(other, corner);
             v3unit(angles, angles);
         }

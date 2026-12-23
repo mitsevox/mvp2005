@@ -12,8 +12,6 @@
 #include <dolphin/os.h>
 #include <stdlib.h>
 
-extern "C" void v3unit(const COORD3* source, COORD3* result);
-
 // The render method's first input. Only the first number is not 0.
 extern int lbl_8061FDD0[4][4];
 

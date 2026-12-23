@@ -22,10 +22,10 @@ class cPresentationView;
 class cRenderClientPool;
 struct SHAPE;
 struct SHAPEFILE;
-class cStadiumComponentFlags;
+class cCrowdRender;
 
-extern "C" void SetRenderCollectionComponentFlag(cStadiumComponentFlags* destination, int slot,
-                                                  int flag);
+// Tells the crowd whether the camera can see one of the squares it is cut into.
+extern "C" void SetRenderCollectionComponentFlag(cCrowdRender* crowd, int slot, int flag);
 
 // A texture the game draws into, such as the crowd's shadow. The game draws it in the corner of the
 // screen before the picture itself, so what the screen held there is kept and put back.

@@ -15,7 +15,6 @@
 #include "common/render/debugtext.h"
 
 extern "C" {
-extern const COORD3 gUnitY;
 // Picks the kind of catch and where it is made.
 void fn_80281A7C(cCatchGoal* goal, cPlayer* player, cChooseTarget* target);
 cPlayer* GetMovementRequestOwner(const cMovementRequest* request);

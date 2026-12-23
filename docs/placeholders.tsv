@@ -67,6 +67,7 @@ declared	cActionGoal16::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal17::GetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal17::GetUnk4C	src/common/animation/movementgoal.h
 declared	cActionGoal17::SetUnk48	src/common/animation/movementgoal.h
+declared	cActionGoal1::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoalUnk2::IsUnk4CSet	src/common/animation/actiongoal2.h
 declared	cActionGoalUnk5::GetUnk54	src/common/animation/actiongoal5.h
@@ -432,9 +433,6 @@ symbol	Slot8__13cSpawnProcess	0x8016FAB8
 symbol	Slot48__22cCardRecordSessionBase	0x80170B3C
 symbol	Unk801722D0__21cRecordCallbackDriver	0x801722D0
 symbol	Slot20__22cCardRecordSessionBase	0x801757C8
-symbol	Unk80177C74__12cBullpenPairi	0x80177C74
-symbol	Unk80178720__12cBullpenPair	0x80178720
-symbol	Unk80178944__12cBullpenPair	0x80178944
 symbol	Slot8__13cEmotionMixer	0x8017F424
 symbol	ClientSlot5__8cStadium	0x8018255C
 symbol	ClientSlot5__18cStadiumScoreboard	0x801868D4

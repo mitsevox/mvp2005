@@ -624,7 +624,7 @@ void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
 // dugout is on.
 int cMoveGoal::ChooseReachModeFromFieldPosition(cPlayer* player)
 {
-    COORD3 dugout = fn_801837F4(player->mScene->mStadium, player->mInt708);
+    COORD3 dugout = player->mScene->mStadium->GetDugoutEntrance(player->mInt708);
     COORD3 toDugout = Subtract(dugout, kBasePositions[BASE_HOME]);
     COORD3 line = Subtract(kBasePositions[BASE_HOME], kBasePositions[BASE_THIRD]);
     COORD3 side = CrossProduct(line, toDugout);

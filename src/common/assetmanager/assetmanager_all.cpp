@@ -3273,7 +3273,7 @@ cAssetTextureCache::~cAssetTextureCache()
 }
 
 // Makes the pictures that are drawn for each player and room for a face. The first records are for the
-// umpires and the two managers, who share the same pictures apart from the colors.
+// umpires and the two teams' bullpen catchers, who share the same pictures apart from the colors.
 void cAssetTextureCache::AllocateCacheRecords(int count)
 {
     if (mRecords)
@@ -3624,7 +3624,7 @@ void cAssetTextureCache::SetLegTextures(EAGL::Model* model, cAssetTextureSet* se
         legs = set->GetTexture(cAssetTextureSet::kPictureLegsA);
         break;
     case kSlotCatcher:
-    case kSlotManager:
+    case kSlotBullpenCatcher:
         legs = set->GetTexture(cAssetTextureSet::kPictureLegsC);
         break;
     default:
@@ -3676,7 +3676,8 @@ void cAssetTextureCache::SetNameTextures(EAGL::Model* model, AssetTextureCacheRe
     }
     if (!name)
         name = mFallbackShape;
-    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotManager || key->mBankCode == kSlotBench)
+    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotBullpenCatcher
+        || key->mBankCode == kSlotBench)
         name = number = smallNumber = mFallbackShape;
     SHAPE* shownName = name;
     if (!set->LacksClassFlag08())
@@ -3803,13 +3804,14 @@ void cAssetTextureCache::SetFarPlayerTextures(EAGL::Model* model, AssetTextureCa
     }
     model->SetTexture("pplr", colors);
     model->SetTexture("llod", uniform);
-    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotManager || key->mBankCode == kSlotBench)
+    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotBullpenCatcher
+        || key->mBankCode == kSlotBench)
         number = mFallbackShape;
     model->SetTexture("nb33", number);
 }
 
 // Finds the record with a player's pictures, or takes the one that was used longest ago, and brings
-// it up to date. The umpires share a record, and so does each team's manager.
+// it up to date. The umpires share a record, and so do each team's bullpen catchers.
 AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
                                                                const AssetTextureKey* key)
 {
@@ -3818,9 +3820,9 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
     bool hasFace = false;
     if (key->mBankCode == kSlotUmpire) {
         found = &mRecords[0];
-    } else if (key->mBankCode == kSlotManager && key->mTextureSetSlot == 0) {
+    } else if (key->mBankCode == kSlotBullpenCatcher && key->mTextureSetSlot == 0) {
         found = &mRecords[1];
-    } else if (key->mBankCode == kSlotManager && key->mTextureSetSlot == 1) {
+    } else if (key->mBankCode == kSlotBullpenCatcher && key->mTextureSetSlot == 1) {
         found = &mRecords[2];
     } else {
         AssetTextureCacheRecord* unused = 0;
@@ -3871,9 +3873,9 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
             DrawColors(found, key);
             found->mId = id;
             // The shared pictures now belong to this key. The catcher, who has a record like the other
-            // players, marks them too, so they are drawn again for the next umpire or manager.
+            // players, marks them too, so they are drawn again for the next one who shares them.
             if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotCatcher
-                || key->mBankCode == kSlotManager) {
+                || key->mBankCode == kSlotBullpenCatcher) {
                 mRecords[0].mId = id;
                 mRecords[1].mId = id;
                 mRecords[2].mId = id;
@@ -3890,14 +3892,14 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
     return found;
 }
 
-// Loads the face for a record. The umpires and managers share theirs, so it is loaded once, unless the key
-// has a name.
+// Loads the face for a record. The umpires and the bullpen catchers share theirs, so it is loaded
+// once, unless the key has a name.
 void cAssetTextureCache::LoadFace(AssetTextureCacheRecord* record, const AssetTextureKey* key)
 {
     FaceTextureId id(key); // not used
     bool isShared = false;
     bool needsFace;
-    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotManager) {
+    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotBullpenCatcher) {
         if (!record->mLoaded) {
             needsFace = true;
             isShared = true;
@@ -5011,7 +5013,7 @@ void ModelTextureId::Set(const AssetTextureKey* key)
         mFields.mBatGlove = 1;
     mFields.mGloveKind = key->mGloveKind & 7;
     mFields.mFieldGloveColour = key->mFieldGloveColour & 7;
-    mFields.mIsCatcher = key->mBankCode == kSlotCatcher || key->mBankCode == kSlotManager;
+    mFields.mIsCatcher = key->mBankCode == kSlotCatcher || key->mBankCode == kSlotBullpenCatcher;
     mFields.mSkinTone = key->mSkinTone & 0xF;
     mFields.mJerseyNumber = key->mJerseyNumber & 0x7F;
     mFields.mTextureSetSlot = key->mTextureSetSlot;
