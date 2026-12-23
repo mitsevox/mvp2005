@@ -128,7 +128,7 @@ void cFEIngameReplay::OnExit() {
         SetSharing(0);
     cFEMenuScreen::OnExit();
     gFirstGameLoop->mPaused = true;
-    fn_802D7ADC();
+    DisableControllerRumble();
     mReplay->SetActive(0);
     UsePerAxisControllerDeadZone();
     mButtons[BUTTON_PAUSE] = 0;

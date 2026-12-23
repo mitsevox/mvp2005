@@ -4,15 +4,14 @@
 #define FECONTROLLERMENU_H
 
 #include "common/frontend/fescreen.h"
+#include "common/input/controllers.h"
 
 class cFENavBar;
 class cFEPopup;
 
-// 1 while the controllers are shared out, when their sticks move them and not the players.
-extern int lbl_8061EE14;
 // Says whether the controllers are being shared out.
-inline void SetSharing(int sharing) {
-    lbl_8061EE14 = sharing;
+inline void SetSharing(bool sharing) {
+    gSharingControllers = sharing;
 }
 
 // Shows who plays whom, and lets every controller take a side. A side can be closed to them.

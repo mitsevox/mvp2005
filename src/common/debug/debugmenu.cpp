@@ -15,6 +15,7 @@
 #include "gc/exception/gameloop.h"
 #include "common/render/debugtext.h"
 #include "common/render/native_render_api.h"
+#include "common/input/controllers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,7 +31,6 @@ const float kMenuBottom = 0.75f;
 const float kMenuMargin = 0.05f;
 
 // The controller mask while the menu is down.
-extern int lbl_8061EDFC;
 extern int lbl_8062042C;
 
 // Shows a text that the caller keeps.
@@ -1185,9 +1185,9 @@ void cMenuPages::Show()
 {
     lbl_80620414 = 1;
     Enter();
-    if (lbl_8061EDFC)
-        lbl_8062042C = lbl_8061EDFC;
-    QueueControllerControlMask(4);
+    if (gControlSet)
+        lbl_8062042C = gControlSet;
+    QueueControlSet(CONTROLS_DEBUG_MENU);
 }
 
 // Takes the menu down and gives the controllers back.
@@ -1195,7 +1195,7 @@ void cMenuPages::Hide()
 {
     lbl_80620414 = 0;
     Leave();
-    QueueControllerControlMask(lbl_8062042C);
+    QueueControlSet(lbl_8062042C);
 }
 
 // Finds the widest line. A page is at least half as wide as the screen.

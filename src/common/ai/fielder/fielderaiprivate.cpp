@@ -15,6 +15,7 @@
 #include "common/animation/sceneobject.h"
 #include "common/animation/userpickupballgoal.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/input/controllers.h"
 #include "gc/exception/positioniterator.h"
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
@@ -23,9 +24,6 @@ extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPl
 // Finds the point the ball will come from for a fielder waiting at a base.
 extern "C" int fn_801E1758(cTPScene* scene, cPlayer* fielder, cFielderCommand* command,
                            COORD3* point);
-// The heading in radians of the camera a controller's user looks through.
-extern "C" float fn_802D7F40(int controller);
-extern "C" void fn_802D7B88(int controller, float strength, int kind, int frames);
 
 // The debug setting that has every leading runner draw a pickoff. The setting's name is unknown.
 extern bool gAlwaysPickoff;
@@ -1211,7 +1209,7 @@ void cFielderAIPrivate::RumbleForCatch(int controller, float speed)
     if (controller != -1) {
         float strength = speed * 0.01f;
         strength = strength > 1.0f ? 1.0f : strength < 0.5f ? 0.5f : strength;
-        fn_802D7B88(controller, strength, 1, 8);
+        StartControllerRumble(controller, RUMBLE_GAME, 8, strength);
     }
 }
 
@@ -3034,9 +3032,9 @@ int cFielderAIPrivate::ReadStickDirection(COORD3* direction, float deadZone)
 {
     int pushed = 0;
     int controller = mScene->GetControllerSlot(4);
-    float heading = fn_802D7F40(controller);
-    float angle = ReadControllerAngle(controller, 188);
-    float push = ReadControllerValue(controller, 188);
+    float heading = GetSampledViewHeading(controller);
+    float angle = ReadControllerAngle(controller, CONTROL_FIELDER_MOVE);
+    float push = ReadControllerValue(controller, CONTROL_FIELDER_MOVE);
     if (push > deadZone) {
         pushed = 1;
         heading = -heading;
@@ -3057,11 +3055,11 @@ int cFielderAIPrivate::ReadStickPoint(int slot, COORD3* point, float* push)
     int pushed = 0;
     int controller = mScene->GetControllerSlot(4);
     *push = 3.0f;
-    float value = ReadControllerValue(controller, 188);
+    float value = ReadControllerValue(controller, CONTROL_FIELDER_MOVE);
     if (value > 1.0f)
         value = 1.0f;
-    float heading = fn_802D7F40(controller);
-    float angle = ReadControllerAngle(controller, 188);
+    float heading = GetSampledViewHeading(controller);
+    float angle = ReadControllerAngle(controller, CONTROL_FIELDER_MOVE);
     cPlayer* fielder = mScene->GetLineupPlayer(4, slot);
     const float deadZone = 0.04f;
     if (value > deadZone) {
@@ -3090,7 +3088,7 @@ int cFielderAIPrivate::Unk801E85D0(int, COORD3, COORD3*, float*, int*)
 bool cFielderAIPrivate::IsFieldingControl189Active(int, COORD3*, float*)
 {
     int controller = mScene->GetControllerSlot(4);
-    float input = ReadControllerValue(controller, 189);
+    float input = ReadControllerValue(controller, CONTROL_FIELDER_RIGHT_STICK);
     SetControlInput(input);
     return input > 0.2f;
 }

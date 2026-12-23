@@ -136,9 +136,11 @@ common/camera/camera_all.cpp:
 	.data       start:0x8061ECA8 end:0x8061EDF8
 	.bss        start:0x8068DAF4 end:0x8068DE70
 
-unk/unk_802D73E8.cpp:
+common/input/input_all.cpp:
 	.text       start:0x802D73E8 end:0x802DE370
+	.ctordtor   start:0x805A2C24 end:0x805A2C28 align:4
 	.rodata     start:0x805E4360 end:0x805E51C8
+	.data       start:0x8061EDF8 end:0x8061F680
 	.bss        start:0x8068DE70 end:0x8068DF38
 
 common/geomlib/geomlib_all.cpp:

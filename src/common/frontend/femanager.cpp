@@ -28,6 +28,7 @@
 #include "common/debug/debugmenu.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
+#include "common/input/controllers.h"
 
 #include <string.h>
 
@@ -41,12 +42,6 @@ extern cRenderClientPool* lbl_8061FF44;
 
 extern "C" void fn_804CE2AC(int, int level);
 
-int IsControllerControlActive(int pad, int control);
-void ClearControllerSamples();
-void EnableControllerRumble();
-unsigned int ReadPadBackendWord();
-
-extern int lbl_8061EE14;
 extern int lbl_80620414;
 extern int gReplayActive;
 
@@ -666,8 +661,8 @@ bool cFEManager::IsButton(int pad, int button)
 void cFEManager::PrepareGame()
 {
     cFEMoviePlayer::Get()->KeepMenuMovie();
-    if (lbl_8061EE14)
-        lbl_8061EE14 = 0;
+    if (gSharingControllers)
+        gSharingControllers = false;
     lbl_8061E978->GetSkeletonCache()->LoadCreatedPlayerProfiles();
     cBackend* game = lbl_806192E0->mGames[0];
     cGameSettings* settings = game->mSettings;

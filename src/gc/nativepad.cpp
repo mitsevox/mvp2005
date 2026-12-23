@@ -5,13 +5,11 @@
 #include "common/clamp.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
+#include "common/input/controllers.h"
 #include <dolphin/pad.h>
 #include <string.h>
 
-float GetControllerViewHeading();
-
 extern const char* gPadBackendName;
-extern int gUseRadialDeadZone;
 extern PADStatus gLastPadStatus[PAD_MAX_CONTROLLERS];
 extern PADStatus gPadStatus[PAD_MAX_CONTROLLERS];
 
@@ -87,10 +85,10 @@ void cNativePad::SetConsoleMappings()
     mMappings[NUM_CONTROLS + PAD_L] = cPadMapping(AXIS_L, PAD_VALUE);
     mMappings[NUM_CONTROLS + PAD_R] = cPadMapping(AXIS_R, PAD_VALUE);
     // The pad has no buttons for these.
-    mMappings[NUM_CONTROLS + 9] = cPadMapping(PAD_NONE, PAD_READ_NONE);
-    mMappings[NUM_CONTROLS + 10] = cPadMapping(PAD_NONE, PAD_READ_NONE);
-    mMappings[NUM_CONTROLS + 11] = cPadMapping(PAD_NONE, PAD_READ_NONE);
-    mMappings[NUM_CONTROLS + 12] = cPadMapping(PAD_NONE, PAD_READ_NONE);
+    mMappings[NUM_CONTROLS + PAD_L2] = cPadMapping(PAD_NONE, PAD_READ_NONE);
+    mMappings[NUM_CONTROLS + PAD_R2] = cPadMapping(PAD_NONE, PAD_READ_NONE);
+    mMappings[NUM_CONTROLS + PAD_L3] = cPadMapping(PAD_NONE, PAD_READ_NONE);
+    mMappings[NUM_CONTROLS + PAD_R3] = cPadMapping(PAD_NONE, PAD_READ_NONE);
     mMappings[NUM_CONTROLS + PAD_UP] = cPadMapping(AXIS_UP, PAD_VALUE);
     mMappings[NUM_CONTROLS + PAD_DOWN] = cPadMapping(AXIS_DOWN, PAD_VALUE);
     mMappings[NUM_CONTROLS + PAD_LEFT] = cPadMapping(AXIS_LEFT, PAD_VALUE);

@@ -8,6 +8,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/frontend/feelement.h"
+#include "common/input/controllers.h"
 
 class cFEScreenAnim;
 class cFEShape;
@@ -36,16 +37,6 @@ public:
     cGamePausedEvent() : cGameEvent(FE_EVENT_GAME_PAUSED) {}
     virtual ~cGamePausedEvent() {}
 };
-
-// The controllers (unk_802D73E8.cpp): the shaking, which buttons count, and how far a stick moves
-// before it does.
-void EnableControllerRumble();
-void QueueControllerControlMask(int mask);
-void UseRadialControllerDeadZone();
-void UsePerAxisControllerDeadZone();
-unsigned int ReadPadBackendWord();
-// Stops the shaking.
-extern "C" void fn_802D7ADC();
 
 // The box with the inning, the count, the outs and the score.
 void ShowGameSituation(cFEGroup* group);

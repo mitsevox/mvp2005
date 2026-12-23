@@ -17,10 +17,9 @@
 #include "common/animation/animclientregistry.h"
 #include "common/audio/audio.h"
 #include "common/render/native_render_api.h"
-#include "unk/padinputmanager.h"
+#include "common/input/controllers.h"
+#include "common/input/padinputmanager.h"
 #include "unk/platformruntime.h"
-
-extern cPadInputManager* lbl_8061EDF8;
 
 extern MUTEX gControllerMutex;
 extern int gControllerMutexCreated;
@@ -49,22 +48,16 @@ extern "C" {
 int MUTEX_create(MUTEX* mutex);
 unsigned int CPU_detect();
 
-// Lets the controllers know which way the camera faces.
-void fn_802D75D4(cCameraView* camera);
 void TraceProgress(const char* message);
 void EnsureRenderClientPool(int alternate);
 void ReleaseRenderClientPool();
 }
-void EnableControllerRumble();
-void BeginControllerSample();
-int QueryControllerManagerStatus(int* status);
 
 extern int lbl_8061B928;
 extern int gIsPitcherShowdown;
 extern int lbl_8061B930;
 extern int lbl_8061B934;
 extern int gRunSpeedsMeasured[2];
-extern int lbl_8061EE14;
 
 // The loop starts with no scenes. The first one made is also the one the rest of the game asks for.
 cGameLoop::cGameLoop()
@@ -208,7 +201,7 @@ void cGameLoop::UpdateInput()
         if (view)
             camera = view->mCameraView;
     }
-    fn_802D75D4(camera);
+    UpdateControllers(camera);
     MUTEX_unlock(&gControllerMutex);
     ++gInputUpdatesFinished;
     UpdateAnimOwner(0);
@@ -224,7 +217,7 @@ void cGameLoop::TickScene(cTPScene* scene, int owner, int* timeAdvanced, int* ti
     if (!scene->IsBehind() && !*timeAdvanced) {
         *ticked = 1;
         scene->AdvanceFrame();
-        lbl_8061EDF8->Slot4();
+        gPadInputManager->Slot4();
         gRunningGameUpdate = 1;
         float before = time;
         UpdateAnimOwner(owner);
@@ -454,8 +447,8 @@ void cGameLoop::UnloadGameAssets(cBackend* setup)
     ReleaseRenderClientPool();
     EnsureRenderClientPool(1);
     lbl_8061FEDC->ShowFrontendLoadingScreen();
-    if (lbl_8061EE14)
-        lbl_8061EE14 = 0;
+    if (gSharingControllers)
+        gSharingControllers = false;
     Unk801498BC();
 }
 

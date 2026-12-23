@@ -1,7 +1,6 @@
 // fetextbutton.cpp: a line of text with a color for each state. See fetext.h.
 #include "common/frontend/fetext.h"
-
-extern "C" int fn_802D7EE4(int slot);
+#include "common/input/controllers.h"
 
 // It starts in its normal color.
 cFETextButton::cFETextButton(const char* name, int depth, bool visible, bool enabled, int x, int y,
@@ -84,7 +83,7 @@ void cFETextButton::Update()
 bool cFETextButton::CheckPointer(cFEScreen* screen)
 {
     if (IsPointedAt())
-        fn_802D7EE4(GetId());
-    fn_802D7EE4(GetId());
+        GetControllerBackendWord(GetId());
+    GetControllerBackendWord(GetId());
     return cFEText::CheckPointer(screen);
 }

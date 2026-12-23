@@ -1,7 +1,7 @@
 #ifndef GC_NATIVEPAD_H
 #define GC_NATIVEPAD_H
 
-#include "unk/padrecord.h"
+#include "common/input/padinput.h"
 
 // The places of the samples in PadState.
 enum ePadAxis {
@@ -85,6 +85,8 @@ private:
     int mMotorRest;       // frames before it may start again
 };
 
+// Make the pads of the first ports, and let go of them.
+extern "C" int InitializeNativePadBackend(cPadInput** pads, int count);
 extern "C" void ShutdownNativePadBackend();
 
 #endif

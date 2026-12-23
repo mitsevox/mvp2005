@@ -949,7 +949,7 @@ config.libs = [
             GameObject(NonMatching, "unk/unk_80175810.cpp"),
             GameObject(NonMatching, "common/assetmanager/assetmanager_all.cpp"),
             GameObject(Matching, "common/camera/camera_all.cpp"),
-            GameObject(NonMatching, "unk/unk_802D73E8.cpp"),
+            GameObject(Matching, "common/input/input_all.cpp"),
             GameObject(NonMatching, "unk/unk_802F3ABC.cpp"),
             GameObject(NonMatching, "common/render/render_all.cpp"),
             GameObject(NonMatching, "unk/unk_80323B3C.cpp"),

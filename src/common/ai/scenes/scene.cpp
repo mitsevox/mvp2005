@@ -44,11 +44,12 @@
 #include "common/render/debugtext.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
-#include "unk/padrecord.h"
+#include "common/input/padinput.h"
 #include "common/render/particles.h"
 #include "common/render/scenerender.h"
 #include "common/render/stadiumanims.h"
 #include "common/render/screeneffects.h"
+#include "common/input/controllers.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1100,9 +1101,6 @@ void cTPScene::LoadActorTextures()
         lbl_8061FEDC->FinishLoadingBar(1);
     }
 }
-
-int GetControllerDeviceCount();
-cPadInput* GetControllerDevice(int slot);
 
 extern int lbl_8061CA40; // the controllers are being recorded
 extern int lbl_8061CA44; // games until they are recorded again

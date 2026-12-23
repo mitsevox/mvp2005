@@ -14,10 +14,9 @@
 #include "common/frontend/feutil.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "common/audio/audio.h"
+#include "common/input/controllers.h"
 
 #include <string.h>
-
-extern "C" int fn_802D7EE4(int slot);
 
 // The names of the songs, as text ids.
 static const int sSongNames[] = {14181, 14184, 14187, 14190, 14193, 14196, 14199,
@@ -241,7 +240,7 @@ bool cFESportstrax::Unk1F0(int pad) {
 // Never takes the pointer.
 bool cFESportstrax::CheckPointer(cFEScreen* screen) {
     if (IsShowing()) {
-        fn_802D7EE4(GetId());
+        GetControllerBackendWord(GetId());
         return false;
     }
     return false;

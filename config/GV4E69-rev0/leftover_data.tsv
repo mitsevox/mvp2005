@@ -59,3 +59,13 @@ eagl/viewport.cpp	.rodata	filler	0x8060C8A0	0x8060C8A0	our object pads 4 bytes a
 rcmp/hwvideodisplaylist.cpp	.rodata	leftover	0x80605E60	0x80605E88	the YUV to RGB factors 1.402, -0.344, -0.714 and 1.772, 0, 255 and two integer conversion constants of a function the linker dropped after iDraw
 rcmp/bigswizzler.cpp	.rodata	leftover	0x80605F74	0x80605F88	a zero, an unsigned conversion constant, 1/16 and the padding at the end, of a function the linker dropped after NEW_tBigSwizzlerTexture
 rcmp/avplayer.cpp	.rodata	leftover	0x80605FC8	0x80605FD0	the double 2147483648 a second time, of a function the linker dropped
+common/input/input_all.cpp	.rodata	leftover	0x805E43A4	0x805E43D4	path string of geomsphere.h, from an inline the controllers never use
+common/input/input_all.cpp	.rodata	leftover	0x805E43D4	0x805E4408	path string of geomspheremesh.h, from an inline the controllers never use
+common/input/input_all.cpp	.rodata	leftover	0x805E4408	0x805E4438	path string of geomskeleton.h, from an inline the controllers never use
+common/input/input_all.cpp	.rodata	shared	0x805E4498	0x805E449C	the empty text, which an unused inline of a header between geomlib.h and gcbuffer.h had first; no source names it
+common/input/input_all.cpp	.rodata	leftover	0x805E44D8	0x805E44F8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/input/input_all.cpp	.rodata	leftover	0x805E44F8	0x805E4578	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts
+common/input/input_all.cpp	.rodata	leftover	0x805E45D0	0x805E4614	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/input/input_all.cpp	.rodata	leftover	0x805E4614	0x805E4618	the text 0, the condition of the same assert
+common/input/input_all.cpp	.rodata	leftover	0x805E50DC	0x805E50E0	float 0 of a function the linker dropped
+common/input/input_all.cpp	.rodata	leftover	0x805E510C	0x805E511C	floats 0.159155 (1 / 2pi), 0.5, 2pi and 0.392699 (pi / 8) of a function the linker dropped: IsPadAngleWithinEighthTurn with half its angle

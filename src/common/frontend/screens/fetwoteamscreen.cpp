@@ -11,8 +11,7 @@
 #include "common/frontend/screens/fecontrollerselect.h"
 #include "common/frontend/screens/feuserprofpopup.h"
 #include "common/audio/audio.h"
-
-int CheckControllerAvailable(int slot, int checkMode);
+#include "common/input/controllers.h"
 
 // The names of the screens that come after a screen and before it.
 extern const char* lbl_80621AEC;

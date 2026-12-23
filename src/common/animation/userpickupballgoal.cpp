@@ -13,13 +13,11 @@
 #include "common/animation/chooser.h"
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
+#include "common/input/controllers.h"
 #include <math.h>
 #include <string.h>
 
 extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
-extern "C" {
-void fn_802D7B88(int controller, int kind, int frames, float strength);
-}
 void Unk802771A0(int asking);
 extern const COORD3 gNoCoords;
 
@@ -1077,7 +1075,7 @@ void cUserPickupBallGoal::RumbleForPlay(cPlayer*, cAnimationNode*)
         Unk802771A0(1);
         if (lbl_806EF9D4) {
             gWallPlay = 2;
-            fn_802D7B88(GetMovementRequestScene(this)->GetControllerSlot(4), 1, 8,
+            StartControllerRumble(GetMovementRequestScene(this)->GetControllerSlot(4), RUMBLE_GAME, 8,
                         gWallPlayRumble);
         }
         Unk802771A0(0);

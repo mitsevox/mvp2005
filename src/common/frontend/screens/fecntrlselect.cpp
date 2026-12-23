@@ -6,8 +6,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/audio/audio.h"
-
-int CheckControllerAvailable(int slot, int checkMode);
+#include "common/input/controllers.h"
 
 // The places are read from the layout when the screen is set up.
 cFECntrlSelect::cFECntrlSelect(const char* name, bool visible, bool enabled, int x, int y,

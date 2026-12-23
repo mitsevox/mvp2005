@@ -143,7 +143,7 @@ otherwise complete may link with them copied from the original. Each piece is a 
 - The build fails if an instruction in `main.dol` forms or uses an address inside a row, or a word of
   its data points into one. The search follows addresses through registers, base registers included.
 
-- A `shared` row is for a text that our C does make, but later in the section. GCC writes each text
+- A `shared` row (owner, 2026-12-23) is for a text that our C does make, but later in the section. GCC writes each text
   once, where the file first has it, and here a dropped inline of a header had it before our code. The
   tool moves our own copy to that place. It fails unless the same instructions read the text in
   `main.dol` and in our object.

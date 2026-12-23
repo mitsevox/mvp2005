@@ -6,8 +6,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
 #include "common/audio/audio.h"
-
-extern "C" int fn_802D7EE4(int slot);
+#include "common/input/controllers.h"
 
 // The screen is the one that hears of each step.
 cFESpinGroup::cFESpinGroup(const char* name, int depth, bool visible, bool enabled, int x, int y,
@@ -134,8 +133,8 @@ void cFESpinGroup::SetIndex(int index)
 // One look for each arrow. The GameCube has no pointer to press them with.
 bool cFESpinGroup::CheckPointer(cFEScreen* screen)
 {
-    fn_802D7EE4(GetId());
-    fn_802D7EE4(GetId());
+    GetControllerBackendWord(GetId());
+    GetControllerBackendWord(GetId());
     return false;
 }
 
