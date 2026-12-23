@@ -272,7 +272,7 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `unk/unk_80175810.cpp` | 0x80175810..0x80176620 | 2 | - |
 | `common/assetmanager/assetmanager_all.cpp` | 0x802ACDB4..0x802CB808 | 389 | assetmanager |
 | `common/camera/camera_all.cpp` | 0x802CB808..0x802D73E8 | 154 | - |
-| `unk/unk_802D73E8.cpp` | 0x802D73E8..0x802DE370 | 116 | - |
+| `common/input/input_all.cpp` | 0x802D73E8..0x802DE370 | 116 | - |
 | `unk/unk_802F3ABC.cpp` | 0x802F3ABC..0x80303AC4 | 141 | - |
 | `common/render/render_all.cpp` | 0x80303AC4..0x80323B3C | 527 | - |
 | `unk/unk_80323B3C.cpp` | 0x80323B3C..0x803249D4 | 2 | - |
@@ -282,9 +282,10 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
 `unk/` names are placeholders: no source path names the object's folder, and it is not settled yet what
-the whole object is. Eleven objects without a source path have folders of our choice (T4), for what their
+the whole object is. Thirteen objects without a source path have folders of our choice (T4), for what their
 code does: seven in `gc` (the console's own part: disc drive, built-in font, memory card, controllers, crash text, memory),
-`audio` (sounds and commentary), `render` (drawing the scenes, rain, particles, movies),
+`audio` (sounds and commentary), `camera` (the cameras of the game and of the scenes), `input` (the
+controllers: their buttons, their shaking and the recordings of them), `render` (drawing the scenes, rain, particles, movies),
 `debug` (the debug menu, with helpers such as dates and curves in the same object) and
 `frontend/screens` (the menu screens). The general helpers of `debug_all` sit in `common/` and
 `common/animation/`. The others take the folder their `.cpp` paths share. `tourneylogic_all` has two
