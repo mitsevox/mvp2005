@@ -484,6 +484,8 @@ public:
     void SetMeasured(int measured) { mFlagBits.mMeasured = measured; }
     // The time along the current prediction, in seconds.
     float GetFlightTime() { return mFlightTime; }
+    // How far into its frame the bat met the ball, in seconds.
+    float GetContactOffset() { return mContactOffset; }
 
     float GetOverWallTime();
     float GetFallBelowTenFeetTime();

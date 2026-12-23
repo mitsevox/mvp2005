@@ -26,7 +26,7 @@
 #include <string.h>
 
 // The score is on the side of the screen where the batter does not stand in front of it.
-extern int lbl_8061B3B8;
+extern int gBattingHudLeftHanded;
 
 extern "C" void MEMCLASS_purge(int memoryClass);
 extern "C" int MEM_totalunused(int memoryClass);
@@ -242,8 +242,8 @@ cFELayout* cFEScreenFactory::BuildLayout(const char* name)
     mUnk58 = 0;
     mLayout = new ((cMemHeap*)mHeap) cFEHelpLayout(name);
     if (strcmp(name, "fes_ingameoverlay.fel") == 0) {
-        lbl_8061B3B8 = IsBatterLeftHanded();
-        if (lbl_8061B3B8)
+        gBattingHudLeftHanded = IsBatterLeftHanded();
+        if (gBattingHudLeftHanded)
             ReadFile("fes_hudleft.fel");
         else
             ReadFile("fes_hudright.fel");

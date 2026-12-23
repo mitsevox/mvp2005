@@ -26,6 +26,8 @@ public:
     virtual int Slot10();
 
     void RequestNamedCamera(int useName, const char* name);
+    // Where the meter of the throw stands in the ballpark, beside the pitcher.
+    COORD3 GetPitcherMeterPoint();
 
     // A script has replaced the gameplay camera, with its own camera or its own movement.
     bool IsOverridden() const { return mMovementOverridden || mCameraOverridden; }
