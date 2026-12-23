@@ -85,6 +85,13 @@ public:
         mUnk4CC = c;
         mUnk4D0 = text;
     }
+    // Tells SAVELEAGUE what to do.
+    void SetSave(int action, int sections, const unsigned short* fileName)
+    {
+        mSaveAction = action;
+        mSaveSections = sections;
+        mSaveFileName = fileName;
+    }
     int GetUnk074();
     void SetUnk07C(int a, int b);
     void GetUnk07C(int* a, int* b);
@@ -108,7 +115,7 @@ public:
     void ClearSeasonEndsShown()
     {
         mWasSeasonEndShown = 0;
-        mUnk514 = 0;
+        mWasPlayoffsStartShown = 0;
         mWasPlayoffsEndShown = 0;
         mWasSpringTrainingEndShown = 0;
     }
@@ -127,10 +134,10 @@ public:
     int mUnk01C;
     int mUnk020;
     int mUnk024;
-    int mUnk028;
-    int mUnk02C;
-    int mUnk030;
-    int mUnk034;
+    unsigned int mContractPlayer; // who FPLAYERCONTRACT makes an offer
+    unsigned int mContractStaff;  // and whom FSTAFFCONTRACT, for which job
+    int mContractPosition;
+    int mIsContractFromStaff; // 0x034 the contract was opened from the list of the staff
     int mUnk038;
     DatabaseCompactRow mEmail; // 0x03C, the email that EMAILITEM shows
     int mEmailRow;             // its row in the inbox
@@ -156,9 +163,9 @@ public:
     int mUnk4C8;
     int mUnk4CC;
     const unsigned short* mUnk4D0;
-    int mUnk4D4;
-    int mUnk4D8;
-    const unsigned short* mUnk4DC;
+    int mSaveAction;              // 0x4D4 what SAVELEAGUE does, one of cFECardAccess's
+    int mSaveSections;            // 0x4D8 with which parts of the database
+    const unsigned short* mSaveFileName;
     DatabaseStoredRow* mUnk4E0;
     int mUnk4E4;
     int mUnk4E8;
@@ -168,11 +175,11 @@ public:
     int mUnk4F8;
     int mUnk4FC;
     int mUnk500;
-    int mUnk504;
-    int mUnk508;
-    int mUnk50C;
+    unsigned int mBudgetTeam;     // 0x504 the last team of the list of players with their contracts
+    int mBudgetSortColumn;        // 0x508 the column that list is sorted by
+    bool mBudgetSortDescending;   // 0x50C
     int mWasSeasonEndShown;
-    int mUnk514;
+    int mWasPlayoffsStartShown;
     int mWasPlayoffsEndShown;
     int mWasSpringTrainingEndShown;
     int mUnk520;
@@ -221,8 +228,8 @@ public:
     int mUnk624;
     int mUnk628;
     int mUnk62C;
-    int mUnk630;
-    int mUnk634;
+    int mFreeAgentRound; // 0x630 of offers
+    int mOffseasonStep; // 0x634 how many rows of the off-season's menu are done
     int mUnk638;
     int mUnk63C;
     int mDay;                     // 0x640 day of the season to show
@@ -234,8 +241,8 @@ public:
     int mUnk658;
     int mUnk65C;
     int mUnk660;
-    int mUnk664;
-    int mUnk668;
+    int mExpiredLevel;            // 0x664 the level of the club in the list of ended contracts
+    int mPayrollLevel;            // 0x668 the same in the list of all contracts
 };
 
 // The front end's one block of shared settings, and what it knows about the game that is on.

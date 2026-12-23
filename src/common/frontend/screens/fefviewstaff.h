@@ -35,31 +35,33 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk230(int value, int value2) {}
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
     eStaffPosition GetSelectedPosition();
-    void OnPicked(cFEElement* element);
+    void OnPicked();
 
     // Lists the staff of the team.
     void UpdateList();
     // Fills the card with the selected person.
     void ShowSelectedPerson();
+    void ShowMoney();
+    void ShowRatings(int position);
     void UpdateNavBar();
     // Goes back to the screen the user came from.
     void GoBack();
     // Goes to the screen that the layout calls RESIGN, with the selected person.
     void GoToContract();
     void GoToOrganization();
-    bool Unk804C7F30();
+    bool HasExpiredContract();
     void AskContinue();
-    static void Unk804C8544(int choice, cFEMenuScreen* owner);
+    static void OnContinueAnswer(int choice, cFEMenuScreen* owner);
     static void OnSimulationDone(int cancelled, int value);
     void WaitForNextStage();
 
 private:
-    int mUnk134;
+    int mTeam;
     cFEGridGroup* mCell;
     cFEPopup* mPopup;
     cFENavBar* mNavBar;

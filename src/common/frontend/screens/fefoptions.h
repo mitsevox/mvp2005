@@ -8,7 +8,7 @@
 class cFEGridGroup;
 
 // The franchise menu for transactions and for rosters. The stamp decides which of its two lists it
-// shows. In progress.
+// shows.
 class cFEFOptions : public cFEMenuScreen {
 public:
     cFEFOptions(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -22,13 +22,13 @@ public:
     virtual bool OnUpReleased(int pad);
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
     void AskAutoRosters();
     static void OnAutoRostersAnswer(int choice, cFEMenuScreen* owner);
     void AskAutoSelect();
-    static void Unk80474BB8(int choice, cFEMenuScreen* owner);
+    static void OnAutoSelectAnswer(int choice, cFEMenuScreen* owner);
 
 private:
     cFEGridGroup* mCell;

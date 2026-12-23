@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The franchise's menu of options. In progress.
+// The franchise's menu of options.
 class cFEFGenOptions : public cFEMenuScreen {
 public:
     cFEFGenOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -20,7 +20,7 @@ public:
     virtual bool OnUpReleased(int pad);
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
 private:
     cFEGridGroup* mCell;

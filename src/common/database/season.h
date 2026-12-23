@@ -307,7 +307,8 @@ public:
     cStaffDemands();
 
     // Works out what a member of the staff asks for in a job.
-    void Ask(unsigned int organization, unsigned int staff, int position, float* salary, int* years, int isUser);
+    void Ask(unsigned int organization, unsigned int staff, int position, float* salary, unsigned int* years,
+             int isUser);
     // Whether he takes a contract.
     int IsAcceptable(unsigned int organization, unsigned int staff, int position, float salary, unsigned int years,
                      float markup) const;

@@ -538,9 +538,9 @@ void cFEFHireStaff::GoToContract() {
         cFEManager::Get()->GoToScreen(name.mText, this);
     } else {
         cFEScreenData& data = cFESettings::Get()->mData;
-        data.mUnk02C = GetSelectedStaff();
+        data.mContractStaff = GetSelectedStaff();
         cFEScreenData& data2 = cFESettings::Get()->mData;
-        data2.mUnk030 = GetPosition();
+        data2.mContractPosition = GetPosition();
         name = "SIGN";
         cFEManager::Get()->GoToScreen(name.mText, this);
     }
@@ -555,8 +555,8 @@ void cFEFHireStaff::OnSpin(cFESpinGroup* spin, bool next) {
     }
 }
 
-// Goes back. With an open job, or while the computer finishes the draft, that is refused, and
-// leaving the staff draft has to be confirmed.
+// Goes back. Outside the staff draft that is refused while a job is open. In the draft it is
+// refused while the computer finishes it, and has to be confirmed otherwise.
 void cFEFHireStaff::GoBack() {
     bool isJobOpen = false;
     if (!mIsDraft) {
@@ -576,9 +576,9 @@ void cFEFHireStaff::GoBack() {
         mPopup->Set(this, OnLeaveAnswer, 0, 19868, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
         mPopup->Open();
     } else {
-        cFESettings::Get()->mData.mUnk030 = 0;
+        cFESettings::Get()->mData.mContractPosition = 0;
         cFEScreenName name;
-        if (cFESettings::Get()->mData.mUnk034)
+        if (cFESettings::Get()->mData.mIsContractFromStaff)
             name = "STAFF_HIRED";
         else
             name = "BACK";
@@ -683,7 +683,7 @@ void cFEFHireStaff::FillPositions() {
     mPositionList->Add(23208, 0);
     mPositionList->Add(23209, 0);
     if (!mIsDraft)
-        mPositionList->SetIndex(cFESettings::Get()->mData.mUnk030);
+        mPositionList->SetIndex(cFESettings::Get()->mData.mContractPosition);
     else
         mPositionList->SetIndex(0);
 }

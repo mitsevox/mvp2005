@@ -20,7 +20,7 @@ void cFEScreenData::SetToDefaults()
     ResetUnk010();
     ResetUnk014();
     ResetUnk020();
-    mUnk028 = 0;
+    mContractPlayer = 0;
     mUnk038 = 0;
     mEmail.Clear();
     mEmailRow = -1;
@@ -46,9 +46,9 @@ void cFEScreenData::SetToDefaults()
     mUnk4C8 = 0;
     mUnk4CC = 0;
     mUnk4D0 = 0;
-    mUnk4D4 = 6;
-    mUnk4D8 = 0;
-    mUnk4DC = 0;
+    mSaveAction = 6;
+    mSaveSections = 0;
+    mSaveFileName = 0;
     mUnk4E0 = 0;
     mUnk4E4 = 0;
     mUnk4E8 = 0;
@@ -58,11 +58,11 @@ void cFEScreenData::SetToDefaults()
     mUnk4F8 = -1;
     mUnk4FC = 0;
     mUnk500 = 0;
-    mUnk504 = 0;
-    mUnk508 = 3;
-    mUnk50C = 0;
+    mBudgetTeam = 0;
+    mBudgetSortColumn = 3;
+    mBudgetSortDescending = 0;
     mWasSeasonEndShown = 0;
-    mUnk514 = 0;
+    mWasPlayoffsStartShown = 0;
     mWasPlayoffsEndShown = 0;
     mWasSpringTrainingEndShown = 0;
     mUnk520 = 162;
@@ -105,8 +105,8 @@ void cFEScreenData::SetToDefaults()
     mUnk624 = 0;
     mUnk628 = 0;
     mUnk62C = 0;
-    mUnk630 = 1;
-    mUnk634 = 0;
+    mFreeAgentRound = 1;
+    mOffseasonStep = 0;
     mUnk638 = 0;
     mUnk63C = 0;
     mDay = 0;
@@ -117,11 +117,11 @@ void cFEScreenData::SetToDefaults()
     mUnk654 = -1;
     mUnk658 = 24;
     mUnk65C = 0;
-    mUnk02C = 0;
-    mUnk030 = 0;
-    mUnk034 = 0;
-    mUnk664 = 4;
-    mUnk668 = 4;
+    mContractStaff = 0;
+    mContractPosition = 0;
+    mIsContractFromStaff = 0;
+    mExpiredLevel = 4;
+    mPayrollLevel = 4;
 }
 
 // A date before every season stands for none.

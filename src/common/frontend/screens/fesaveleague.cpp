@@ -20,9 +20,9 @@ cFESaveLeague::cFESaveLeague(const char* name, bool visible, bool enabled, int x
                              int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mPopup(0) {
     cFEScreenData* data = &cFESettings::Get()->mData;
-    mAction = data->mUnk4D4;
-    mSections = data->mUnk4D8;
-    mFileName = data->mUnk4DC;
+    mAction = data->mSaveAction;
+    mSections = data->mSaveSections;
+    mFileName = data->mSaveFileName;
 }
 
 // Puts what is done and the name of the file on the line that saves, and shows the menu for a

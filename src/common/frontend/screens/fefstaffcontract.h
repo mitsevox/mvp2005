@@ -8,6 +8,7 @@
 class cFEGridGroup;
 class cFENavBar;
 class cFEPopup;
+class cFEStaffInfoBar;
 class cFEText;
 class cFETextList;
 
@@ -30,32 +31,40 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
-    void Unk804CA0A8();
+    // Does nothing: the staff is not promised a role. A player's contract fills its list of roles here.
+    void FillStatusList();
+    // Shows what the person asks for, and starts the offer from that.
+    void ShowDemands();
+    void ShowMoney();
+
+    // The rows of the terms. A contract for staff has no status and no level.
+    enum BUTTON { BUTTON_SALARY, BUTTON_TERM, BUTTON_SIGN = 4, BUTTON_RELEASE };
 
     void GoBack();
     // Makes the person the offer.
     void MakeOffer();
     // Asks whether to release the person.
     void AskToRelease();
-    // What the selected row of the terms is: salary, term, or one of the buttons.
+    // What the selected row of the terms is: a BUTTON.
     int GetSelectedButton();
     // Whether the selection is on the button that signs the person or the one that releases the person.
     bool IsOnButton(cFEElement* element);
-    static void Unk804CA12C(int choice, cFEMenuScreen* owner);
+    static void OnSigned(int choice, cFEMenuScreen* owner);
+    static void OnReleaseAnswer(int choice, cFEMenuScreen* owner);
 
 private:
-    char mPad134[0x4]; // Not read yet.
-    int mUnk138;
-    int mUnk13C;
+    unsigned int mTeam; // 0x134 the user's club in the majors
+    unsigned int mStaff;
+    int mPosition; // 0x13C the job
     cFEText* mPayroll;
     cFEText* mBank;
     cFETextList* mSalaryList;
     cFETextList* mTermList;
     cFEGridGroup* mCell;
     cFEPopup* mPopup;
-    char mPad158[0x4]; // Not read yet.
+    cFEStaffInfoBar* mStaffInfoBar;
     cFEText* mAsking1;
     cFEText* mAsking2;
     cFENavBar* mNavBar;

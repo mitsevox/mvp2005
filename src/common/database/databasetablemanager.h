@@ -593,6 +593,7 @@ public:
     // worth.
     float GetSalaryBase() const { return mSalaryBase; }
     float GetSalaryStep() const { return mSalaryStep; }
+    float GetStaffSalaryBase() const { return mStaffSalaryBase; }
     float GetStaffSalaryStep() const { return mStaffSalaryStep; }
     float GetMoneyStep() const { return mMoneyStep; }
     float GetMoney(int steps) const;

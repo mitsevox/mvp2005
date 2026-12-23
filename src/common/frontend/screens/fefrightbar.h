@@ -33,7 +33,7 @@ public:
     cFEGroup* GetOtherArt();
     cFEGroup* GetOtherTop();
 
-    void ShowPanel();
+    void ShowPage();
     // Finds the pictures of the panel for an owner and for a manager; the one that fits the franchise
     // comes first.
     void FindArt();
@@ -48,21 +48,32 @@ public:
             ->GetType(FEELEMENT_TEXT_LIST, true)
             ->AsTextList();
     }
-    void Unk8048C6AC();
-    void Unk8048C9F4();
-    void Unk8048D390();
-    void Unk8048D790();
-    void Unk8048DBA8();
-    void Unk8048DF84();
+    void ShowTeam();
+    void ShowTodaysGame();
+    void ShowUpcomingGames();
+    void ShowTeamInfo();
+    void ShowStandings();
+    void ShowOwnerMoney();
     void ShowOwnerRating();
-    bool Unk8048E480();
+    bool UsesBudget();
     cFEGroup* GetTop();
 
 private:
-    int mUnk134;
-    int mUnk138;
-    float mUnk13C;
-    int mPanel;
+    // The pages of the panel.
+    enum ePage {
+        PAGE_TODAYS_GAME,
+        PAGE_UPCOMING_GAMES,
+        PAGE_TEAM_INFO,   // only with a budget, and not for an owner
+        PAGE_STANDINGS,   // only before the playoffs
+        PAGE_OWNER_MONEY, // the last two only for an owner
+        PAGE_OWNER_RATING,
+        PAGE_LAST = PAGE_OWNER_RATING
+    };
+
+    int mPage;         // 0x134
+    int mUnk138;       // the page that was on show when the screen closed
+    float mMeterWidth; // 0x13C
+    int mLevel;        // 0x140 the level of the club on show
     int mUnk144;
     cFEGroup* mArt;
     cFEGroup* mOtherArt;

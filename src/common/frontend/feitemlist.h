@@ -44,6 +44,8 @@ public:
     void SelectTeamByKey(unsigned int key) { SelectValue(key); }
     int FindTeamKey(unsigned int key) { return FindValue(key); }
     unsigned int GetTeamKey() { return GetValue(); }
+    // Puts another team in the place of the entry that shows.
+    void SetTeamKey(unsigned int key) { SetValue(key); }
     virtual int GetTeam() { return GetValue(); }
     // Fills the list with the teams of the league, in the order of the teams or of a table.
     virtual void AddTeams(bool byTable) = 0;

@@ -109,6 +109,7 @@ public:
     int CountGamesLeft(unsigned int team) const;
 
     int GetFirstDay() const;
+    bool IsFirstDay(int day) const { return day == GetFirstDay(); }
     int GetLastDay() const;
     int GetSeasonLength(int side) const;
 
