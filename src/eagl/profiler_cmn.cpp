@@ -12,9 +12,31 @@ extern "C" unsigned int TIMER_getticks();
 // The timer's ticks per second, set by TIMER_init.
 extern int lbl_806EEADC;
 
+// The slot of every region's history that the current frame writes.
+unsigned int ProfilerRegion::gBufferHead = 0;
+// Draws the boxes and bars; made the first time the graphs are drawn.
+DrawGouraud* ProfilerRegion::gDrawGouraud = 0;
+// One region has its name shown, and the timer moves that on to the next region about once a second.
+bool ProfilerRegion::gAutoCycleHighlight = true;
+unsigned int ProfilerRegion::gTimerTicks = 0;
+unsigned int ProfilerRegion::gHighlightPos = 0;
+// The width of the screen, and where the row of graphs starts.
+float ProfilerRegion::gScreenWidth = 0.0f;
+float ProfilerRegion::gXPosition = 40.0f;
+float ProfilerRegion::gYPosition = 380.0f;
+ProfilerRegion* ProfilerRegion::gFirstRegion = 0;
+ViewPort* ProfilerRegion::gViewport = 0;
+// Whether the graphs are drawn, and whether each shows one average bar in place of 32 frames.
+bool Profiler::gDrawProfile = false;
+bool Profiler::gAverageMode = false;
+unsigned int Profiler::gStartFrameCycleCount = 0;
+// The section that is running now.
+Profiler* Profiler::gCurrentProfile = &Profiler::gRoot;
+
 namespace EAGL {
 
-extern bool gFirstProfileFrame;
+// The first frame has no start time yet, so its times are left out.
+bool gFirstProfileFrame = true;
 
 } // namespace EAGL
 
@@ -51,6 +73,7 @@ inline ProfilerRegion::~ProfilerRegion() {
 // Draws every region that has had time charged to it lately, as a row of boxed graphs: the boxes
 // first, then the bars, then the figures.
 void ProfilerRegion::DrawRegions() {
+    const float smallestTotal = 0.5f;
     float total = 0.0f;
     if (!gViewport) {
         RenderContext* renderContext = Device::Get()->GetCurrentRenderContext();
@@ -78,7 +101,7 @@ void ProfilerRegion::DrawRegions() {
         index = 0;
         for (ProfilerRegion* region = gFirstRegion; region; region = region->mNextRegion) {
             if (region->mZeroFrames < 32 &&
-                (region->mFlash == 0 || region->mHistory.mTotalValue > 0.5f)) {
+                (region->mFlash == 0 || region->mHistory.mTotalValue > smallestTotal)) {
                 region->DrawRegion(x, y, index, pass, total);
                 x += 34.0f;
                 index++;
@@ -304,17 +327,6 @@ void ProfilerRegion::RemoveRegionFromList() {
         previous->mNextRegion = mNextRegion;
 }
 
-// Suspends the active section while its new child is measured.
-Profiler::Profiler(ProfilerRegion& region) : mProfileRegion(region), mNextProfile(0), mOpen(false) {
-    Profiler* active = gCurrentProfile;
-    if (&active->mProfileRegion != &gProfiler) {
-        mPreviousProfile = active;
-        active->mNextProfile = this;
-        mPreviousProfile->CloseProfileSection();
-        OpenProfileSection();
-    }
-}
-
 // Starts counting cycles for this section when it is paused.
 void Profiler::OpenProfileSection() {
     if (mOpen)
@@ -333,6 +345,12 @@ void Profiler::CloseProfileSection() {
     mOpen = false;
 }
 
+// Suspends the active section while its new child is measured.
+Profiler::Profiler(ProfilerRegion& region) : mProfileRegion(region), mNextProfile(0), mOpen(false) {
+    if (&gCurrentProfile->mProfileRegion != &gProfiler)
+        Interrupt();
+}
+
 // Returns timing to the parent or detaches a section already paused by its child.
 Profiler::~Profiler() {
     if (mOpen) {
@@ -348,7 +366,6 @@ namespace EAGL {
 // Profiler overhead and time spent outside named sections.
 ProfilerRegion Profiler::gProfiler("PROFILER", 0x00AAAAFF);
 ProfilerRegion Profiler::gUnprofiled("UNPROFILED", 0xFFFF50FF);
-// gCurrentProfile starts at gRoot in the retained data segment.
 Profiler Profiler::gRoot(gUnprofiled);
 
 } // namespace EAGL

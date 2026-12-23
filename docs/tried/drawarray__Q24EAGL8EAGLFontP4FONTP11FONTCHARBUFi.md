@@ -1,6 +1,6 @@
 # EAGL::EAGLFont::drawarray (0x803E3280)
 
-GV4E69-rev0, ProDG 3.9.3, `-O2 -G0`. Uses the recorded FONT, FONTCHAR and
+GV4E69-rev0, ProDG 3.9.3, `-O3 -G0`. Uses the recorded FONT, FONTCHAR and
 FONTCHARBUF layouts and sends the four corners of each glyph directly to
 GX.
 
@@ -18,3 +18,7 @@ GX.
   or 50.2%, with 140 instructions. Expanding the initial position calculation
   into an assignment and an addition scored 78.4% to 84.2% and kept 139
   instructions. The original shared-state form remains in use.
+- 2026-12-23: about 3,900 random combinations of the statement order, the
+  scales in locals or read in place, the corners worked out per axis, a
+  helper for a corner by value or by reference and the loop's form gave
+  nothing above 93.5%. `for (; count > 0; ...)` gives 65.5%.

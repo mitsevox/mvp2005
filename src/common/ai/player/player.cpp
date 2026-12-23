@@ -1954,6 +1954,7 @@ void cPlayer::PrepareModel(int track)
         }
 
         for (i = 0; i < count; ++i) {
+            // Always 1, and still tested twice.
             int isDrawn = 1;
             cPresentationView* view = scene->GetLayer(tracks[i]);
             int current = tracks[i];
@@ -1997,6 +1998,7 @@ void cPlayer::PrepareModel(int track)
                     if (slot == 1 || slot == 16)
                         ShowCatcherGear(choice, hideLegs, slot, &key);
 
+                    // The camera's view is copied here, but nothing uses the copy.
                     EAGL::Transform transform;
                     view->mCameraView->CopyViewTransform(&transform);
                     RefreshArea(slot, shown, choice);
@@ -2005,13 +2007,12 @@ void cPlayer::PrepareModel(int track)
                         EAGLUtil::SphereMapManager* maps = scene->mSphereMaps;
                         scene->SetIrradiance(light->mIrradiance[LIGHT_AREA_FIELD]);
 
+                        // Where GetValue fails it has cleared values already; both places clear it again.
                         float* values = 0;
-                        const EAGL::Model::Variable* end;
                         const EAGL::Model* model = choice->mSelected->mModel;
                         EAGL::Model::VariableTable::iterator variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
-                        end = model->GetVariableTable().end().mVariable;
-                        if (variable.mVariable != end) {
+                        if (variable != model->GetVariableTable().end()) {
                             if (!GetValue(variable.mVariable, values))
                                 values = 0;
                         }
@@ -2023,8 +2024,7 @@ void cPlayer::PrepareModel(int track)
                         model = choice->mBody.mModel;
                         variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
-                        end = model->GetVariableTable().end().mVariable;
-                        if (variable.mVariable != end) {
+                        if (variable != model->GetVariableTable().end()) {
                             if (!GetValue(variable.mVariable, values))
                                 values = 0;
                         }
@@ -2363,16 +2363,15 @@ void cPlayer::DrawMoundShadow()
                 model->GetVariableTable().find_first("GeoPrimState::State");
             EAGL::Model::VariableTable::iterator end =
                 model->GetVariableTable().find_end("GeoPrimState::State");
-            const EAGL::Model::Variable* it;
-            for (it = first.mVariable; it != end.mVariable; ++it) {
+            for (EAGL::Model::VariableTable::iterator it = first; it != end; ++it) {
                 EAGL::GeoPrimState* state;
-                if (GetPrimState(it, state))
+                if (GetPrimState(it.mVariable, state))
                     state->SetDepthTestMethod(EAGL::DTM_ALWAYS);
             }
             shadow->Draw(world, 0);
-            for (it = first.mVariable; it != end.mVariable; ++it) {
+            for (EAGL::Model::VariableTable::iterator it = first; it != end; ++it) {
                 EAGL::GeoPrimState* state;
-                if (GetPrimState(it, state))
+                if (GetPrimState(it.mVariable, state))
                     state->SetDepthTestMethod(EAGL::DTM_LESS);
             }
             lbl_8061FEDC->SetFog(1);
