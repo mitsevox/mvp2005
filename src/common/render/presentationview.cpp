@@ -31,7 +31,7 @@ cPresentationView::cPresentationView(cTPScene* scene, const char* viewport, int 
 {
     mKind = kind;
     mViewPort = viewPort;
-    mUnk38 = 0;
+    mIsPiP = 0;
     mCamera = 0;
     mPlayback = 0;
     mReplay = 0;
@@ -103,13 +103,13 @@ void cPresentationView::AdvanceTime()
     SetTime(time);
 }
 
-// A view without reflections clears only its depths. They can only be cleared while depth writes
+// A small picture over the main one clears only its depths. They are only cleared while depth writes
 // are on.
 void cPresentationView::Clear()
 {
     cRenderManager* renderManager = cRenderManager::Get();
     int flags = mClearFlags;
-    if (mUnk38)
+    if (mIsPiP)
         flags = EAGL::CLEAR_Z;
     bool writesOff = false;
     if (flags & EAGL::CLEAR_Z) {

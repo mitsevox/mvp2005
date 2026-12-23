@@ -17,6 +17,7 @@
 #include "common/render/actorrenderclient.cpp"
 #include "common/render/loadingscreens.cpp"
 #include "common/render/rendermanager.cpp"
+#include "common/render/gputimer.cpp"
 #include "common/render/renderstates.cpp"
 #include "common/render/particles.cpp"
 #include "common/render/rain.cpp"
@@ -31,6 +32,8 @@
 #include "common/render/movieplayer.cpp"
 #include "common/render/viewport.cpp"
 #include "common/render/presentationview.cpp"
+#include "common/render/scenerenderer.cpp"
+#include "common/render/nativegputimer.cpp"
 
 // Allocates and marks the requested range before returning it to the render device.
 extern "C" void* AllocateRenderMemory(unsigned int size, const char* name)

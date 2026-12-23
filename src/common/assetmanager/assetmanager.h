@@ -986,6 +986,7 @@ public:
     int IsJumbotronPictureShown() const { return mJumbotronPicture.mIsShown; }
     SHAPE* GetJumbotronShape() const { return mJumbotronPicture.mShape; }
     cBallparkGeometry* GetBallparkGeometry() const { return mBallparkGeometry; }
+    cShadowMap* GetShadowMap() const { return mShadowMap; }
     EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
     EAGL::Model* GetCamAlignedModel() const { return mCamAlignedModel; }
@@ -1305,6 +1306,7 @@ public:
     int GetLoadedStadium() const { return mStadium.GetStadium(); }
     void ShowStadiumGroups() { mStadium.ShowTaggedGroups(); }
     cBallparkGeometry* GetBallparkGeometry() const { return mStadium.GetBallparkGeometry(); }
+    cShadowMap* GetStadiumShadowMap() const { return mStadium.GetShadowMap(); }
     // The font that is always in memory and not in a file.
     enum { kReservedFont = 22 };
     FONT* GetReservedFont() const { return mFonts[kReservedFont]; }

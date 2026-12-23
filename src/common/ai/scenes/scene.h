@@ -63,15 +63,15 @@ class cShadowMap;
 namespace EAGL { class Irradiance; }
 namespace EAGLUtil { class SphereMapManager; }
 
-// The ground that lies in the ballpark's shadow, as a scene uses it. In progress: named after its
-// constructor (0x8031F0C4).
-class Unk8031F0C4 {
+// The ground that lies in the ballpark's shadow, as a scene uses it. Its code is in
+// scenerenderer.cpp.
+class cStadiumShadow {
 public:
-    Unk8031F0C4(cTPScene* scene);
-    virtual ~Unk8031F0C4();
+    cStadiumShadow(cTPScene* scene);
+    virtual ~cStadiumShadow();
 
-    cShadowMap* mShadowMap; // 0x0
-    cTPScene* mScene;                // 0x4
+    cShadowMap* mShadowMap; // 0x0 the loaded ballpark's
+    cTPScene* mScene;       // 0x4
 };
 
 // What one kind of scene does and does not do. In progress: the members named mUnk are unknown.
@@ -443,7 +443,7 @@ public:
     cStadium* mStadium;         // 0x6B8 the ballpark
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
     cStadiumScoreboard* mScoreboard; // 0x6C0 stadium scoreboard
-    Unk8031F0C4* mLightCollider;   // 0x6C4 the geometry that the ground's light is read from
+    cStadiumShadow* mLightCollider; // 0x6C4 the geometry that the ground's light is read from
     cThrowSolver* mThrowSolver;  // 0x6C8 works out throws, made with the first ball
     cBallActor* mBall;           // 0x6CC the ball in play
     int mBallPoolCursor;         // 0x6D0 start index when scanning the ball pool backwards

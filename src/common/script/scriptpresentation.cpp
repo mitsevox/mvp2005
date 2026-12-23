@@ -599,7 +599,7 @@ unsigned int cSetOverlay::GetTypeId()
 void cSetOverlay::Begin(cScriptCommandContext* context, int, float, float, float)
 {
     cScriptPlayback* playback = context->mPlayback;
-    if (playback != context->mScene->GetLayerPlayback(0))
+    if (playback != context->mScene->GetLayerPlayback(cSceneBase::kJumboLayer))
         cOverlayManager::sManager->ShowOverlay(mOverlay);
 }
 

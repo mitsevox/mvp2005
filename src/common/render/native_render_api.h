@@ -204,6 +204,9 @@ extern "C" void fn_8031873C(cRenderClientPool* pool, const unsigned short* text,
 // The planes around what a camera can see. The test of a box against them is at 0x8030A838. In progress.
 struct cViewVolume
 {
+    // Works the volume out from the view port that is in use.
+    void Update();
+
     char mPad00[0x98];
 };
 
@@ -282,6 +285,10 @@ public:
     // Draws a texture on its own picture, positions as fractions of the screen.
     void DrawTexture(EAGL::TAR* texture, float x, float y, float width, float height, int whole, int clear);
     void DrawSwingNumbersBox();
+    // Draws a white frame around a small picture.
+    void DrawPiPFrame(float width, float nearPlane, float farPlane);
+    // Shows the part of the picture that an Xbox game may count on being seen.
+    void DrawXboxSafeZone();
     EAGL::ViewPort* NewViewPort();
     void DeleteViewPort(EAGL::ViewPort* viewPort);
     // The size of what is drawn to: the screen, or a texture while one is the target.
@@ -299,6 +306,8 @@ public:
     }
     // What the camera of the picture being drawn can see.
     const cViewVolume* GetViewVolume() const { return &mViewVolume; }
+    // Works that out. The argument is not used.
+    void UpdateViewVolume(float) { mViewVolume.Update(); }
     // The width of the picture for the screen, in pixels.
     int GetRenderWidth() const { return mRenderWidth; }
     int GetWideAspectMode() const { return mWideAspectMode; }
@@ -377,7 +386,7 @@ public:
 
 private:
     EAGL::TAR* mBackBufferCopy; // 0x58 meant for a copy of the picture so far; always 0
-    EAGL::DrawGouraud* mUnk5C;  // 0x5C made at start-up, nothing draws with it
+    EAGL::DrawGouraud* mPiPFrameDraw; // 0x5C what draws the frame of a small picture
     int mDepthWrites; // 0x60 whether what is drawn is written to the depth buffer
     int mUnk64;
     cViewVolume mViewVolume; // 0x68 never set at start-up

@@ -53,7 +53,7 @@ extern COORD4 eye_vector;
 extern COORD4 eye_vector1;
 extern COORD4 eye_vector2;
 extern COORD4 eye_vector3;
-extern char SphereMap[0x58];
+extern EAGL::TAR SphereMap;
 
 extern COORD3 LocalLightDirection;
 extern EAGL::Transform TextureProjectionMatrix;
@@ -117,7 +117,7 @@ void* FindRenderVariable(const char* name, bool& found)
     if (strcmp(name, "GlobalDiffuse") == 0)
         value = &GlobalDiffuse;
     if (strcmp(name, "SphereMap") == 0)
-        value = SphereMap;
+        value = &SphereMap;
     static EAGL::GeoPrimState InstanceState;
     if (strcmp(name, "InstanceState") == 0)
         value = &InstanceState;
