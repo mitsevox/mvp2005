@@ -2719,7 +2719,7 @@ inline void cRunnerAIPrivate::RunOnContact(cPlayer* runner, cRunnerCommand* comm
 inline void cRunnerAIPrivate::LeadOnFlyBall(cRunnerCommand* command, int base, float spare) {
     cBallActor* ball = mScene->mBall;
     cRunnerCommand* previous = mCommands.Get(command->mRunner->mSlot);
-    float untilCatch = ball->FindNextEventTime(0.0f, 25) - mScene->mBall->mFlightTime;
+    float untilCatch = ball->FindNextEventTime(FLIGHT_PEAK, 0.0f) - mScene->mBall->mFlightTime;
 #line 3289
     command->SetState(RUNASSIGNMENT_FLYBALL, __FILE__, __LINE__);
     command->mBase = base;

@@ -5,6 +5,7 @@
 
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/team/defsubstitutionmgr.h"
 #include "common/ai/team/offstrategymgr.h"
 #include "common/database/ingamedata/backend.h"
 
