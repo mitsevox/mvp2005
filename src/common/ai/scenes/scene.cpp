@@ -304,7 +304,7 @@ void cTPScene::Reset()
     mPinchHitMenuOpen = 0;
     mBall = 0;
     mBallPoolCursor = -1;
-    mUnk6DC = 0;
+    mLastHitBallSlot = 0;
     mSelectedBallSlot = -1;
 }
 
@@ -636,7 +636,7 @@ void cTPScene::Update()
         DrawHitTargets();
         if (mUnk700)
             mUnk700->DrawDebugText();
-        GetLayerCamera(kMainLayer)->Slot5();
+        GetLayerCamera(kMainLayer)->DrawDebug();
         DrawDebugStates();
         mReplay->Draw();
     }
@@ -1235,7 +1235,7 @@ void cTPScene::ResetForNewScene()
     mSecondBat->Reset();
     if (mBatPhysics)
         mBatPhysics->Reset();
-    GetLayerCamera(kMainLayer)->Slot6();
+    GetLayerCamera(kMainLayer)->Restart();
     lbl_8061FEDC->DrawLoadingProgress(1, 8.4f / 17.0f);
 
     if (mUnk700)
@@ -2234,9 +2234,9 @@ int cTPScene::IsLivePlayShown()
         cPresentationCamera* camera = GetLayerCamera(kMainLayer);
         cPresentationView* layer = GetLayer(kMainLayer);
         cBallActor* ball = mBall;
-        if (!camera->Slot9() && !mReplay->IsActive() && !layer->mReplay)
+        if (!camera->IsBattingView() && !mReplay->IsActive() && !layer->mReplay)
             return 1;
-        if (camera->Slot9() && ball->mAction == 1 && ball->IsPlayable())
+        if (camera->IsBattingView() && ball->mAction == 1 && ball->IsPlayable())
             return 1;
     }
     return 0;
@@ -2317,8 +2317,8 @@ void cSceneReplay::Reset()
     mCamera = 0;
     mPosition = gZeroCoord3;
     mSpeed = 0.0f;
-    mUnk10 = 0;
-    mUnk14 = 0;
+    mHighlightPlayer = 0;
+    mHighlightActor = 0;
     mActive = 0;
     mPlaying = false;
     mButtonDeadline = 0;
@@ -2348,9 +2348,6 @@ float cSceneReplay::GetEndTime()
     return time;
 }
 
-// Has every actor take its pose from the replay camera's start.
-extern "C" void fn_802D5F74(cPresentationCamera* camera);
-
 // Starts the replay at the oldest frame still recorded, or goes back to the newest one.
 void cSceneReplay::SetActive(int active)
 {
@@ -2374,14 +2371,14 @@ void cSceneReplay::SetActive(int active)
     mActive = active;
     gReplayActive = active;
     mPosition = gZeroCoord3;
-    mUnk10 = 0;
-    mUnk14 = 0;
+    mHighlightPlayer = 0;
+    mHighlightActor = 0;
 
     if (active) {
         mScreen = (cFEIngameReplay*)cFEManager::Get()->FindScreen("INGAMEREPLAY");
         if (mScreen)
             mScreen->ShowPaused(true);
-        fn_802D5F74(mScene->GetLayerCamera(cTPScene::kMainLayer));
+        mScene->GetLayerCamera(cTPScene::kMainLayer)->ResetReplayCamera();
         float time = mScene->mSamples.GetFirstFrame(0) * (1.0f / 60.0f);
         mScene->SetTime(time);
         cPresentationView* layer = mScene->GetLayer(cTPScene::kInsetLayer);
@@ -2446,7 +2443,7 @@ int cSceneReplay::CanReplay()
     cBallActor* ball = mScene->mBall;
     if (ball->mAction == 2 && ball->GetFlightTime() < ball->GetPlateTime() + 0.2f)
         return 0;
-    if (mScene->GetCurrentID() == kStateLivePlay && !mScene->GetLayerCamera(cTPScene::kMainLayer)->Slot9())
+    if (mScene->GetCurrentID() == kStateLivePlay && !mScene->GetLayerCamera(cTPScene::kMainLayer)->IsBattingView())
         return 0;
     return 1;
 }
@@ -2655,7 +2652,7 @@ void cSceneReplay::Draw()
 // Marks the point on the ground that the free camera looks at.
 void cSceneReplay::DrawCameraMarker()
 {
-    if (!mUnk14 && !mCamera) {
+    if (!mHighlightActor && !mCamera) {
         COORD3 position = mPosition;
         position.y = fn_80301E44(mScene, position);
         fn_802FFAD4(&position, 0, 0, 1.0f);

@@ -70,10 +70,10 @@ struct cStadiumModelMarker {
 // In progress: a named model element with space for its runtime transform.
 struct cStadiumTransformMarker {
     COORD3 mPosition;
-    char mPadC[0x60]; // 0x0C other placement and transformation data
+    EAGL::Transform mTransform __attribute__((aligned(32))); // 0x20
+    COORD3 mUnk60;    // 0x60 unknown use: the constructor sets it to 0
     void* mResource;  // 0x6C
     char mName[32];   // 0x70
-    char mPad90[0x10]; // 0x90 other element state
 };
 
 // The stadium's named position and rotation, with the rotation in degrees.
@@ -87,6 +87,8 @@ class cStadium;
 extern "C" float fn_8018514C(cStadium* stadium, COORD3 point, COORD3* normal);
 // The way into a side's dugout.
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
+// A corner of a side's dugout. A camera in a dugout is placed at 0 and faces from there to 2.
+extern "C" COORD3 fn_80183918(cStadium* stadium, int side, int corner);
 // Draw the parts of the ballpark that one can see through, after everything else: the flat pictures
 // that always face the camera, the parts that are placed at the bases, and the net.
 extern "C" void fn_80182BE0(cStadium* stadium, const EAGL::Transform* facing);
@@ -181,7 +183,6 @@ private:
     int mNamedResourceCount;                       // 0x540
     cStadiumModelMarker mModelMarkers[64];         // 0x544
     int mTransformMarkerCount;                    // 0x1144
-    char mPad1148[0x18];                           // 0x1148 other registration state
     cStadiumTransformMarker mTransformMarkers[16]; // 0x1160
     char mPad1B60[0x1E4];                          // 0x1B60 other placement and configuration
     COORD3 mWind;                                  // 0x1D44
@@ -192,7 +193,6 @@ private:
     float mBaseWindDirection;                      // 0x1D60
     char mPad1D64[0x8];                            // 0x1D64 unknown
     int mDugoutSideOrder;                          // 0x1D6C selects the first side-relative position
-    char mPad1D70[0x10];                           // 0x1D70 remaining stadium allocation
 };
 
 // In progress: the animation client driving the stadium's scoreboard.
