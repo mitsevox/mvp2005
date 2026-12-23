@@ -454,7 +454,6 @@ symbol	Unk801DBD14__10cFielderAI	0x801DBD14
 symbol	Unk801DBD5C__10cFielderAI	0x801DBD5C
 symbol	Unk801DBD80__10cFielderAI	0x801DBD80
 symbol	GetCachedUnk7B8__10cFielderAI	0x801DC0E8
-symbol	GetUnk78C__10cFielderAI	0x801DC10C
 symbol	Unk801DC13C__10cFielderAI	0x801DC13C
 symbol	Unk801DC160__10cFielderAI	0x801DC160
 symbol	Unk801DD98C__17cFielderAIPrivatei	0x801DD98C
@@ -1034,17 +1033,8 @@ symbol	_21cPlayerFieldingTuning.sUnkD5A4	0x8061D5A4
 symbol	_21cPlayerFieldingTuning.sUnkD5A8	0x8061D5A8
 symbol	_21cPlayerFieldingTuning.sUnkD5AC	0x8061D5AC
 symbol	_21cPlayerFieldingTuning.sUnkD5B4	0x8061D5B4
-symbol	_21cPlayerFieldingTuning.sUnkD5BC	0x8061D5BC
-symbol	_21cPlayerFieldingTuning.sUnkD5C0	0x8061D5C0
-symbol	_21cPlayerFieldingTuning.sUnkD5C4	0x8061D5C4
 symbol	_21cPlayerFieldingTuning.sUnkD5C8	0x8061D5C8
 symbol	_21cPlayerFieldingTuning.sUnkD5CC	0x8061D5CC
-symbol	_21cPlayerFieldingTuning.sUnkD5D0	0x8061D5D0
-symbol	_21cPlayerFieldingTuning.sUnkD5D4	0x8061D5D4
-symbol	_21cPlayerFieldingTuning.sUnkD5D8	0x8061D5D8
-symbol	_21cPlayerFieldingTuning.sUnkD5DC	0x8061D5DC
-symbol	_21cPlayerFieldingTuning.sUnkD5E0	0x8061D5E0
-symbol	_21cPlayerFieldingTuning.sUnkD5E4	0x8061D5E4
 symbol	_21cPlayerFieldingTuning.sUnkD5E8	0x8061D5E8
 symbol	_21cPlayerFieldingTuning.sUnkD5F0	0x8061D5F0
 symbol	_19cThrowMeterTunables.sUnkD600	0x8061D600

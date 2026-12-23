@@ -14,6 +14,17 @@ class cPlayer;
 class cAIManager;
 class cTPScene;
 
+// What becomes of a pitch the batter lets by. The names are ours.
+enum ePitchCatch {
+    PITCH_CATCH_HELD = 11,          // caught
+    PITCH_CATCH_MISSED = 12,        // within reach, but it gets by
+    PITCH_CATCH_HARMLESS = 13,      // it gets by with nobody on base and fewer than two strikes
+    PITCH_CATCH_BLOCKED = 14,       // stopped in the dirt
+    PITCH_CATCH_NOT_BLOCKED = 15,   // it gets by in the dirt
+    PITCH_CATCH_OUT_OF_REACH = 16,  // it gets by too far away
+    PITCH_CATCH_PITCHOUT = 17
+};
+
 // In progress: retail vtable 0x80660BF8. Only the owned private AI pointer is
 // modeled here. Objects are supplied by the manager.
 class cFielderAI : public cAIBase {
@@ -63,7 +74,7 @@ public:
     int GetMode();
     bool IsMode3_5Or6();
     float GetCachedUnk7B8();
-    int GetUnk78C();
+    int GetPitchCatch();
     bool Unk801DC13C();
     bool Unk801DC160();
     float GetSelectedFielderTime();
