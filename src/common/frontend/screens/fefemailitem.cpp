@@ -378,7 +378,7 @@ void cFEFEmailItem::ShowActionButton(const DatabaseCompactRow& email) {
             if (email.GetDay() != today)
                 return;
         } else if (check == kEmailCheckTradesOnly) {
-            if (lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 &&
+            if (lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1 &&
                 cSeason::Get()->IsTradeDeadlineOver())
                 return;
         } else if (check == kEmailCheckRegularSeasonOnly) {

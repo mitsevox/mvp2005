@@ -25,9 +25,6 @@
 
 #include <stdio.h>
 
-// Sets the roster of a team without an organization.
-extern "C" void fn_8055F5A0(unsigned int team);
-
 // The position in the field that each row of the list of fielders shows.
 static int sPositions[] = {POSITION_FIRST_BASE,  POSITION_SECOND_BASE, POSITION_THIRD_BASE,
                            POSITION_SHORTSTOP,   POSITION_LEFT_FIELD,  POSITION_CENTER_FIELD,
@@ -700,7 +697,7 @@ void cFELineupDefense::OnLineupsAnswer(int choice, cFEMenuScreen* owner) {
         return;
     if (choice == 1) {
         if (!lbl_8061930C->GetOrganization(screen->mTeamToFix))
-            fn_8055F5A0(screen->mTeamToFix);
+            RebuildTeam(screen->mTeamToFix);
         else
             FixRosters(screen->mTeamToFix);
         screen->UpdateLists();
