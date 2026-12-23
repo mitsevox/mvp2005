@@ -70,11 +70,11 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_14:
         return settings->mDesignatedHitterRule;
     case OPTION_15:
-        return settings->mUnk1D4;
+        return settings->mTradeDeadline;
     case OPTION_16:
-        return settings->mUnk1D8;
+        return settings->mCpuInitiatedTrades;
     case OPTION_17:
-        return settings->mUnk1DC;
+        return settings->mFairTrades;
     case OPTION_18:
         return settings->mUsesBudget;
     case OPTION_19:
@@ -239,13 +239,13 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mDesignatedHitterRule = value;
         break;
     case OPTION_15:
-        settings->mUnk1D4 = value;
+        settings->mTradeDeadline = value;
         break;
     case OPTION_16:
-        settings->mUnk1D8 = value;
+        settings->mCpuInitiatedTrades = value;
         break;
     case OPTION_17:
-        settings->mUnk1DC = value;
+        settings->mFairTrades = value;
         break;
     case OPTION_18:
         settings->mUsesBudget = value;

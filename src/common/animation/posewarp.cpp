@@ -5,9 +5,9 @@
 #include "common/animation/chooser.h"
 
 // The hashes of the three limb names, worked out at start-up: LeftFoot, RightFoot and RootBone.
-extern const unsigned int gLeftFootName;
-extern const unsigned int gRightFootName;
-extern const unsigned int gRootBoneName;
+static const unsigned int gLeftFootName = HashString("LeftFoot", 0);
+static const unsigned int gRightFootName = HashString("RightFoot", 0);
+static const unsigned int gRootBoneName = HashString("RootBone", 0);
 
 extern "C" const char lbl_805DBD58[];  // Shared "0" default for optional tuning switches.
 

@@ -233,9 +233,9 @@ public:
     int mScenarioRuns[2];           // 0x1B0 each side's score
     int mScenarioPlayers[kScenarioPlayerCount]; // 0x1B8 roster identifiers, by eScenarioPlayer
 
-    int mUnk1D4;                    // 0x1D4 to 0x1F0, each a choice of the options menus
-    int mUnk1D8;                    // 0x1D8
-    int mUnk1DC;                    // 0x1DC
+    int mTradeDeadline;             // 0x1D4 to 0x1F0, each a choice of the options menus
+    int mCpuInitiatedTrades;        // 0x1D8 the clubs of the computer look for trades and free agents
+    int mFairTrades;                // 0x1DC in a franchise, a club only takes a trade that is good for it
     int mUsesBudget;                // 0x1E0 a contract has to fit in what the club has left
     int mBudgetDifficulty;          // 0x1E4 how much money an owner starts with, 0 to 3
     int mHasOwnerNews;              // 0x1E8 the owner gets messages

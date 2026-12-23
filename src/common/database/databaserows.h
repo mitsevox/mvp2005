@@ -281,6 +281,8 @@ struct DatabaseLinkRow {
     DatabaseLinkSection mSections[2];
 };
 
+extern "C" void ClearDatabaseLinkRow(DatabaseLinkRow* row);
+extern "C" void AppendDatabaseLinkSectionWord(DatabaseLinkRow* row, unsigned int section, unsigned int word);
 extern "C" unsigned int CountDatabaseLinkSectionWords(const DatabaseLinkRow* row, unsigned int section);
 extern "C" unsigned int GetDatabaseLinkSectionWord(const DatabaseLinkRow* row, unsigned int section,
                                                    unsigned char index);

@@ -113,8 +113,8 @@ void EAGLFont::createfont(FONT* font) {
     values[DEPTH] = 0.0f;
     values[U_SCALE] = 1.0f / shape->width;
     values[V_SCALE] = 1.0f / shape->height;
-    values[V_OFFSET] = 0.0f;
     values[U_OFFSET] = 0.0f;
+    values[V_OFFSET] = 0.0f;
 
     // Font atlases use the texture and palette formats listed above.
     if (!clut) {
@@ -137,10 +137,9 @@ void EAGLFont::createfont(FONT* font) {
                 break;
             }
         }
-        unsigned char clutType = clut->type;
         unsigned int paletteFormat;
         for (paletteFormat = 0; paletteFormat < sizeof(CLUTConvTable) / sizeof(CLUTConvTable[0]); ++paletteFormat) {
-            if (CLUTConvTable[paletteFormat].shapeType == clutType) {
+            if (CLUTConvTable[paletteFormat].shapeType == clut->type) {
                 break;
             }
         }
@@ -148,10 +147,11 @@ void EAGLFont::createfont(FONT* font) {
             states[TEXTURE] = (int)MEM_alloc("FONT::GCHW_FONT_STATES", sizeof(FontTexture), 0);
         }
         FontTexture* texture = (FontTexture*)states[TEXTURE];
-        GXTlutObj* tlut = &texture->mTlutObj;
-        GXInitTexObjCI(&texture->mTexObj, (void*)INLINESHAPE_data(shape), shape->width, shape->height,
+        GXTexObj* image = &texture->mTexObj;
+        GXTlutObj* palette = &texture->mTlutObj;
+        GXInitTexObjCI(image, (void*)INLINESHAPE_data(shape), shape->width, shape->height,
                        (GXCITexFmt)ITexConvTable[format].format, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
-        GXInitTlutObj(tlut, (void*)INLINESHAPE_data(clut),
+        GXInitTlutObj(palette, (void*)INLINESHAPE_data(clut),
                       (GXTlutFmt)CLUTConvTable[paletteFormat].format, clut->width);
     }
 

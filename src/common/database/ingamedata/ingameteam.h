@@ -68,9 +68,10 @@ enum PlayerText {
     PLAYER_LAST_NAME = 1
 };
 
-// Column of a player's row that game code reads as a float.
+// Columns of a player's row that game code reads as a float.
 enum {
-    PLAYER_BIRTH_YEAR = 3
+    PLAYER_BIRTH_YEAR = 3,
+    PLAYER_SALARY = 5 // in dollars
 };
 
 // The injury code of a player who is not hurt but suspended.

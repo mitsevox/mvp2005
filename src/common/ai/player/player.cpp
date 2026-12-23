@@ -787,7 +787,7 @@ void cPlayer::Init()
     mFloatB78 = 1.0f;
     for (i = 0; i < 3; i++) {
         if (mNodes618[i])
-            mNodes618[i]->StartState(0.0f, 0, 0);
+            mNodes618[i]->StartState(0, 0.0f, 0);
     }
     SetDefaultAppearance();
     cTPScene* scene = mScene;
@@ -1954,6 +1954,7 @@ void cPlayer::PrepareModel(int track)
         }
 
         for (i = 0; i < count; ++i) {
+            // Always 1, and still tested twice.
             int isDrawn = 1;
             cPresentationView* view = scene->GetLayer(tracks[i]);
             int current = tracks[i];
@@ -1997,6 +1998,7 @@ void cPlayer::PrepareModel(int track)
                     if (slot == 1 || slot == 16)
                         ShowCatcherGear(choice, hideLegs, slot, &key);
 
+                    // The camera's view is copied here, but nothing uses the copy.
                     EAGL::Transform transform;
                     view->mCameraView->CopyViewTransform(&transform);
                     RefreshArea(slot, shown, choice);
@@ -2005,13 +2007,12 @@ void cPlayer::PrepareModel(int track)
                         EAGLUtil::SphereMapManager* maps = scene->mSphereMaps;
                         scene->SetIrradiance(light->mIrradiance[LIGHT_AREA_FIELD]);
 
+                        // Where GetValue fails it has cleared values already; both places clear it again.
                         float* values = 0;
-                        const EAGL::Model::Variable* end;
                         const EAGL::Model* model = choice->mSelected->mModel;
                         EAGL::Model::VariableTable::iterator variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
-                        end = model->GetVariableTable().end().mVariable;
-                        if (variable.mVariable != end) {
+                        if (variable != model->GetVariableTable().end()) {
                             if (!GetValue(variable.mVariable, values))
                                 values = 0;
                         }
@@ -2023,8 +2024,7 @@ void cPlayer::PrepareModel(int track)
                         model = choice->mBody.mModel;
                         variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
-                        end = model->GetVariableTable().end().mVariable;
-                        if (variable.mVariable != end) {
+                        if (variable != model->GetVariableTable().end()) {
                             if (!GetValue(variable.mVariable, values))
                                 values = 0;
                         }
@@ -2363,16 +2363,15 @@ void cPlayer::DrawMoundShadow()
                 model->GetVariableTable().find_first("GeoPrimState::State");
             EAGL::Model::VariableTable::iterator end =
                 model->GetVariableTable().find_end("GeoPrimState::State");
-            const EAGL::Model::Variable* it;
-            for (it = first.mVariable; it != end.mVariable; ++it) {
+            for (EAGL::Model::VariableTable::iterator it = first; it != end; ++it) {
                 EAGL::GeoPrimState* state;
-                if (GetPrimState(it, state))
+                if (GetPrimState(it.mVariable, state))
                     state->SetDepthTestMethod(EAGL::DTM_ALWAYS);
             }
             shadow->Draw(world, 0);
-            for (it = first.mVariable; it != end.mVariable; ++it) {
+            for (EAGL::Model::VariableTable::iterator it = first; it != end; ++it) {
                 EAGL::GeoPrimState* state;
-                if (GetPrimState(it, state))
+                if (GetPrimState(it.mVariable, state))
                     state->SetDepthTestMethod(EAGL::DTM_LESS);
             }
             lbl_8061FEDC->SetFog(1);
@@ -3987,12 +3986,6 @@ void cPlayer::DeflectBall(const COORD3& normal, float base, float scale, const C
     ball->Deflect(1, bounce, spin, from, 0.0f);
 }
 
-// Whether two points differ.
-static inline bool DiffersFrom(const COORD3& a, const COORD3& b)
-{
-    return a.x != b.x || a.y != b.y || a.z != b.z;
-}
-
 // Lets go of the ball at the end of a throw: a pitch, a fielder's throw or a throw to warm up. A
 // throw goes to the player it is for, who is simply given the ball when they stand within six feet,
 // or to a point. With neither it goes somewhere in front of the thrower, up to 100 inches away.
@@ -4027,7 +4020,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         }
     } else {
         COORD3 point = mPos91C;
-        if (DiffersFrom(point, gNoCoords)) {
+        if (point != gNoCoords) {
             target = point;
         } else {
 #line 9516 "/mvp2004/source/common/ai/player/player.cpp"
@@ -4521,17 +4514,17 @@ float cPlayer::GetRunRate(int mode)
 {
     float rate = 0.0f;
     switch (mode) {
-    case 3:
-    case 4:
+    case kPaceSprint:
+    case kPaceAllOut:
         rate = mFloat72C;
         break;
-    case 2:
+    case kPaceRun:
         rate = mFloat728;
         break;
-    case 1:
+    case kPaceJog:
         rate = mFloat724;
         break;
-    case 0:
+    case kPaceWalk:
         rate = mFloat720;
         break;
     }
@@ -4744,12 +4737,12 @@ void cPlayer::PlayQueuedAnimation()
     if (ready) {
         speed = CLAMP(speed, 1.0f, 1.5f);
         SetPlaySpeed(speed);
-        node->StartState(4.0f, mQueuedAnimation, 1);
+        node->StartState(mQueuedAnimation, 4.0f, 1);
         mAnimationQueued = 0;
         mQueuedTime = -1.0f;
         mQueuedAnimation = 0;
     } else if (IsAnimationCode30(this, 0)) {
-        node->StartState(4.0f, 0xEA68D008, 1);
+        node->StartState(0xEA68D008, 4.0f, 1);
     }
 }
 
@@ -5003,7 +4996,7 @@ void cPlayer::SetModelNoPose(int noPose)
             for (int i = 0; i < 3; i++) {
                 cAnimationNode* node = mNodes618[i];
                 node->ReleaseAnimations();
-                node->StartState(0.0f, 0, 0);
+                node->StartState(0, 0.0f, 0);
             }
         }
         mModelNoPose = noPose;

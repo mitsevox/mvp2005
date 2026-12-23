@@ -187,9 +187,9 @@ void cGameSettings::Reset(int first)
         mScenarioPlayers[i] = 0;
 
     mUnk230 = 1;
-    mUnk1D4 = 1;
-    mUnk1D8 = 1;
-    mUnk1DC = 1;
+    mTradeDeadline = 1;
+    mCpuInitiatedTrades = 1;
+    mFairTrades = 1;
     mUsesBudget = 1;
     mBudgetDifficulty = 1;
     mHasOwnerNews = 1;
@@ -409,9 +409,9 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mUnk18C, sizeof(mUnk18C));
     transfer.TransferBytes(cursor, &mUnk190, sizeof(mUnk190));
     transfer.TransferBytes(cursor, &mShowPitchTrail, sizeof(mShowPitchTrail));
-    transfer.TransferBytes(cursor, &mUnk1D4, sizeof(mUnk1D4));
-    transfer.TransferBytes(cursor, &mUnk1D8, sizeof(mUnk1D8));
-    transfer.TransferBytes(cursor, &mUnk1DC, sizeof(mUnk1DC));
+    transfer.TransferBytes(cursor, &mTradeDeadline, sizeof(mTradeDeadline));
+    transfer.TransferBytes(cursor, &mCpuInitiatedTrades, sizeof(mCpuInitiatedTrades));
+    transfer.TransferBytes(cursor, &mFairTrades, sizeof(mFairTrades));
     transfer.TransferBytes(cursor, &mUsesBudget, sizeof(mUsesBudget));
     transfer.TransferBytes(cursor, &mBudgetDifficulty, sizeof(mBudgetDifficulty));
     transfer.TransferBytes(cursor, &mHasOwnerNews, sizeof(mHasOwnerNews));

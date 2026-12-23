@@ -2190,7 +2190,7 @@ void cAnimationNode::Restore(const SavedState* saved)
 }
 
 // When the new state has nothing to play, the old one goes on.
-bool cAnimationNode::StartState(float frames, unsigned int state, int lock)
+bool cAnimationNode::StartState(unsigned int state, float frames, int lock)
 {
     bool started = true;
     if (state) {
@@ -2578,7 +2578,7 @@ bool cAnimationNode::SetState(unsigned int state, bool lock, unsigned int connec
 {
     if (state) {
         if (!mKindId || (mPlaybackIndex == -1 && !mLockedState))
-            return StartState(0.0f, state, 0);
+            return StartState(state, 0.0f, 0);
         unsigned int previous = mUnk83C;
         if (previous != state) {
             if (!mLockedState || mLockedState == state) {

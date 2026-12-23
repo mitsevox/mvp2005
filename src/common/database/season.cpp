@@ -85,13 +85,10 @@ int fn_80569128(cSeasonSchedule* schedule);
 int fn_805421B8(cAudioNames* names, const char* name);
 void fn_804EAEE0(cSeasonPoints* points);
 
-// Players and rosters: signs an organization's players for the spring, puts its clubs in order with
-// the free agents of a list, and one club's lineups after an injury.
+// Players and rosters: signs an organization's players for the spring, and puts one club's lineups in order
+// after an injury.
 void fn_80560B44(unsigned int organization, int day, int unk);
-int fn_8055EBAC(unsigned int team, cPickList<int>* freeAgents);
 void fn_80562E34(unsigned int team);
-void fn_80563140(unsigned int team, unsigned int player);
-void fn_8056350C(unsigned int organization);
 
 }
 
@@ -103,7 +100,7 @@ cSeasonData::cSeasonData()
       mSingleAStandings(0),
       mPlayerDemands(0),
       mStaffDemands(0),
-      mUnk18(0),
+      mTradeTeams(0),
       mSchedule(0),
       mSimulator(0),
       mRosterMoves(0),
@@ -133,8 +130,8 @@ void cSeasonData::Create(cDatabaseTableManager* manager, cSeasonCalendar* calend
         mDoubleAStandings = new ((cMemHeap*)0) cDoubleAStandings(manager, calendar);
     if (!mSingleAStandings)
         mSingleAStandings = new ((cMemHeap*)0) cSingleAStandings(manager, calendar);
-    if (!mUnk18)
-        mUnk18 = new ((cMemHeap*)0) Unk80353BF8;
+    if (!mTradeTeams)
+        mTradeTeams = new ((cMemHeap*)0) cTradeTeams;
     if (!mSchedule)
         mSchedule = new ((cMemHeap*)0) cSeasonSchedule;
     if (!mSimulator)
@@ -172,7 +169,7 @@ void cSeasonData::Delete()
     DELETE_AND_CLEAR(mRosterMoves);
     DELETE_AND_CLEAR(mSimulator);
     DELETE_AND_CLEAR(mSchedule);
-    DELETE_AND_CLEAR(mUnk18);
+    DELETE_AND_CLEAR(mTradeTeams);
     DELETE_AND_CLEAR(mSingleAStandings);
     DELETE_AND_CLEAR(mDoubleAStandings);
     DELETE_AND_CLEAR(mTripleAStandings);
@@ -775,7 +772,7 @@ void cSeason::FillRosters()
     int count = database->CountPayloadRows();
     for (int row = 0; row < count; ++row) {
         if (database->GetPayloadRowKey(row) != user && database->ReadPayloadIntByRow(ORG_IS_FRANCHISE, row))
-            fn_8055EBAC(database->ReadPayloadReferenceByRow(ORG_TEAM_MLB, row), &freeAgents);
+            FixRosters(database->ReadPayloadReferenceByRow(ORG_TEAM_MLB, row), &freeAgents);
     }
     int isOffseason = IsOffseason();
 }
@@ -996,7 +993,7 @@ int cSeason::Resume(int isUser)
         cDatabaseTableManager* database = lbl_8061930C;
         unsigned int team = database->GetPlayerTeam(GetHealedPlayer());
         if (team)
-            fn_80563140(team, GetHealedPlayer());
+            AddToLineups(team, GetHealedPlayer());
         mStop = SEASON_STOP_NONE;
         mPlayer = 0;
         mState = SEASON_RUNNING;
@@ -1050,7 +1047,7 @@ int cSeason::Resume(int isUser)
         break;
     case SEASON_STOP_DISABLED_LIST: {
         cDatabaseTableManager* database = lbl_8061930C;
-        fn_8056350C(database->GetOrganization(GetListedTeam()));
+        ReturnHealedPlayers(database->GetOrganization(GetListedTeam()));
         mStop = SEASON_STOP_NONE;
         mPlayer = 0;
         mState = SEASON_RUNNING;
@@ -1458,7 +1455,7 @@ void cSeason::StartDay()
                 mDaysToGo = 1;
         }
         PackedCalendarDate date = GetDayDate(day);
-        if (database->GetSavedGameOptions()->mUnk1D4 == 1 && date.month == kTradeDeadline.month
+        if (database->GetSavedGameOptions()->mTradeDeadline == 1 && date.month == kTradeDeadline.month
             && date.day == kTradeDeadline.day && !mWasDeadlineShown) {
             mState = SEASON_STOPPED;
             mStop = SEASON_STOP_TRADE_DEADLINE;
@@ -2016,7 +2013,7 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
             }
             if (IsOffseason() && mOffseason->mStage == OFFSEASON_DONE && !isUser)
                 database->WritePayloadValueByKey(ORG_BUDGET, organization, 0xFFFF);
-            int isStillWrong = fn_8055EBAC(club, &freeAgents);
+            int isStillWrong = FixRosters(club, &freeAgents);
             if (IsOffseason() && mOffseason->mStage == OFFSEASON_DONE && !isUser) {
                 float payroll = database->GetPayroll(organization);
                 float budget = payroll * 1.1f;

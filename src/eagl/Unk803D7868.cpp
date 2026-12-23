@@ -3,11 +3,6 @@
 
 namespace EAGL {
 
-// Whether two names are the same.
-inline bool IsSameName(const char* a, const char* b) {
-    return strcmp(a, b) == 0;
-}
-
 // Binds the instance to its model, with an empty override for each of the model's variables. Only
 // the variables that may change get a place to copy an override to.
 bool ModelInstance::Init(Model* model, unsigned int input) {
@@ -19,9 +14,8 @@ bool ModelInstance::Init(Model* model, unsigned int input) {
     mVariables = (InstanceVariable*)EAGLInternal::EAGLMalloc(
         mVariableCount * sizeof(InstanceVariable), "[EAGL] InstanceVariable Array");
     int i = 0;
-    for (const Model::Variable* variable = table.begin().mVariable;; ++variable) {
-        if (variable == table.end().mVariable)
-            break;
+    for (Model::VariableTable::iterator variable = table.begin(); variable != table.end();
+         ++variable) {
         const char* name = variable->mName;
         short size = variable->mSize;
         void* destination = variable->IsModifiable() ? variable->mValue : 0;
@@ -50,21 +44,28 @@ ModelInstance::~ModelInstance() {
     mVariableCount = 0;
 }
 
-// Gives the instances their own values for one variable, or their states or matrices.
-void ModelInstance::SetVariable(const char* name, const void* values, short unknown) {
-    if (IsSameName(name, "InstanceStates") == true) {
+// Gives the instances their own values for one variable, or their states or matrices. Answers
+// whether the instance has something of that name.
+bool ModelInstance::SetVariable(const char* name, const void* values, short unknown) {
+    bool found = strcmp(name, "InstanceStates") == 0;
+    if (found == true) {
         mStates = (const InstanceState*)values;
-    } else if (IsSameName(name, "InstanceMatrices") == true) {
-        mMatrices = (const MATRIX4*)values;
     } else {
-        for (int i = 0; i < mVariableCount; i++) {
-            if (IsSameName(name, mVariables[i].mName) == true) {
-                mVariables[i].mValues = values;
-                mVariables[i].mUnk00 = unknown;
-                break;
+        found = strcmp(name, "InstanceMatrices") == 0;
+        if (found == true) {
+            mMatrices = (const MATRIX4*)values;
+        } else {
+            for (int i = 0; i < mVariableCount; i++) {
+                found = strcmp(name, mVariables[i].mName) == 0;
+                if (found == true) {
+                    mVariables[i].mValues = values;
+                    mVariables[i].mUnk00 = unknown;
+                    break;
+                }
             }
         }
     }
+    return found;
 }
 
 // Starts a fresh draw count before submitting the requested instance range.

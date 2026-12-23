@@ -6,8 +6,6 @@
 #include "common/database/season.h"
 #include "common/database/teamrecords.h"
 
-extern "C" void ClearDatabaseLinkRow(DatabaseLinkRow* row);
-
 // Every choice at its default. mController is the one member that SetToDefaults leaves alone.
 cFEScreenData::cFEScreenData()
 {

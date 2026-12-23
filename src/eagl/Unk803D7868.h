@@ -12,7 +12,7 @@ public:
     ModelInstance();
     ~ModelInstance();
     bool Init(Model* model, unsigned int input);
-    void SetVariable(const char* name, const void* values, short unknown);
+    bool SetVariable(const char* name, const void* values, short unknown);
     bool Draw(int first, int count);
 
     static void operator delete(void* instance, unsigned int size) {

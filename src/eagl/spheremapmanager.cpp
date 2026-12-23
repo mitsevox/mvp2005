@@ -7,6 +7,7 @@
 #include "eagl/irradiance.h"
 #include "eagl/model.h"
 #include "eagl/printmessage.h"
+#include "eagl/singledraw.h"
 #include "eagl/state.h"
 #include "eagl/tar.h"
 #include "eagl/transform.h"
@@ -257,11 +258,11 @@ bool SphereMapManager::SetupSphereMaps() {
         const Model::VariableTable& variables = mLoadedModel->GetVariableTable();
         Model::VariableTable::iterator variable = variables.find_first("IrradLight::IrradBlock");
         variable = variables.find_first("IrradLight::IrradBlock");
-        if (variable.mVariable == variables.end().mVariable) {
+        if (variable == variables.end()) {
             PrintMessage(0, "ERROR : SphereMapManager::SetupSphereMaps() - Could not find irradiance block in sphere model.\n");
             return false;
         }
-        if (!variable.mVariable->GetModifiableValue((void*&)mIrradiance)) {
+        if (!variable->GetModifiableValue((void*&)mIrradiance)) {
             PrintMessage(0, "ERROR : SphereMapManager::SetupSphereMaps() - RenderMethod variable IrradLight::IrradBlock is not modifiable.\n");
             return false;
         }
