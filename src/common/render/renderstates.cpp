@@ -3,6 +3,7 @@
 // Built inside render_all.cpp; the file name is ours.
 #include "common/assetmanager/assetmanager.h"
 #include "eagl/dlopen.h"
+#include "eagl/eventnametable.h"
 #include "eagl/state.h"
 #include "eagl/tar.h"
 #include "eagl/transform.h"
@@ -60,8 +61,7 @@ extern EAGL::Transform TextureProjectionMatrix;
 extern const char* lbl_8061FE8C;
 
 // The speech library's events, which a loaded file can also name.
-extern char lbl_8068E674[0x1C];
-extern "C" int fn_803BCE64(void* table, const char* name, int* value);
+extern EAGLAnim::EventNameTable lbl_8068E674;
 
 // Finds a variable that a file being loaded names.
 void* FindRenderVariable(const char* name, bool& found)
@@ -162,7 +162,7 @@ void* FindRenderVariable(const char* name, bool& found)
     if (strcmp(name, "eye_position") == 0)
         value = &camera_position;
     int event;
-    if (fn_803BCE64(lbl_8068E674, name, &event))
+    if (lbl_8068E674.GetEventIndex(name, &event))
         value = (void*)event;
     if (!value)
         found = false;
