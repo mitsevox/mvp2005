@@ -357,8 +357,8 @@ void cLivePlayAI::CheckPlayStart()
 {
     cBallActor* ball = mBall;
     float remaining = ball->GetRemainingTime();
-    float fourth = ball->FindNextEventTime(ball->mFlightTime, 4);
-    float third = ball->FindNextEventTime(ball->mFlightTime, 3);
+    float fourth = ball->FindNextEventTime(FLIGHT_CAUGHT_UP, ball->mFlightTime);
+    float third = ball->FindNextEventTime(FLIGHT_OVER_WALL, ball->mFlightTime);
     float limit = 12.0f;
     if (!mScene->IsGameCannon() || ball->mAction == 1) {
         if (third != -1.0f && third < limit)
@@ -372,7 +372,7 @@ void cLivePlayAI::CheckPlayStart()
                 if (remaining >= limit) {
                     mUnkC0 = 1;
                 } else {
-                    float first = ball->FindNextEventTime(ball->mFlightTime, 1);
+                    float first = ball->FindNextEventTime(FLIGHT_STOPPED, ball->mFlightTime);
                     if (first > 0.0f)
                         mUnkC0 = 1;
                 }

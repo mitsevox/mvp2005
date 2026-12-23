@@ -1158,6 +1158,8 @@ void cSubstitutionMgr::GetSituation(cPlayer* pitcher, cPlayer** batter, int* out
             *second = GetRunnerOnBase(BASE_SECOND) != 0;
         if (third)
             *third = GetRunnerOnBase(BASE_THIRD) != 0;
+        if (innings)
+            *innings = GetAdjustedInningsRemaining(pitcher->mInt708, 0);
     } else {
         if (batter) {
             int side = GetOpponent(pitcher->mInt708);
@@ -1173,9 +1175,9 @@ void cSubstitutionMgr::GetSituation(cPlayer* pitcher, cPlayer** batter, int* out
             *second = 0;
         if (third)
             *third = 0;
+        if (innings)
+            *innings = GetAdjustedInningsRemaining(pitcher->mInt708, 0);
     }
-    if (innings)
-        *innings = GetAdjustedInningsRemaining(pitcher->mInt708, 0);
 }
 
 // Clears the active candidates but keeps the priority used to build the list.

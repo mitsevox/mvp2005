@@ -2578,7 +2578,7 @@ void cLivePlayAI::UpdateTask23(int slot, FielderTaskRecord* record)
         }
     } else if (mScene->GetControllerSlot(4) == -1 && ball->mAction == 1 && ball->mFlightTime > 0.5f
                && !IsBallAttended()) {
-        float landing = ball->FindNextEventTime(0.0f, 10);
+        float landing = ball->FindNextEventTime(FLIGHT_BALLPARK, 0.0f);
         if (landing != -1.0f && ball->mFlightTime > landing)
             ChaseLooseBall(-1);
     }

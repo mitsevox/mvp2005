@@ -30,12 +30,20 @@ one with a relocation type the tool has no mask for, is listed as unchecked. Wit
 (configure.py passes it for Matching units) a difference or an unchecked function fails the build;
 otherwise it is printed.
 
-usage: linkonce_data.py [--strict] <object>
+A dropped function can read a constant that the compiler put in this object's .rodata: the original's
+copy came from the first object that wrote the function, and still reads that object's constant. The
+asm's copy names it as symbols.txt does, and our constant has no name. So when the address in the
+original's instructions is in this unit's range (--unit, configure.py passes it for Matching units),
+our constant gets the name that symbols.txt has there.
+
+usage: linkonce_data.py [--strict] [--unit <unit>] <object>
 """
 import os
 import re
 import struct
 import sys
+
+from strip_unused import Elf, unit_ranges
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VER = os.environ.get("MVP_VERSION", "GV4E69-rev0")
@@ -47,8 +55,12 @@ SHF_ALLOC = 0x2
 SHT_SYMTAB = 2
 SHT_RELA = 4
 STB_GLOBAL = 1
+STT_NOTYPE = 0
 STT_FUNC = 2
 STT_SECTION = 3
+
+R_PPC_ADDR16_LO = 4
+R_PPC_ADDR16_HA = 6
 
 # The instruction bits each PowerPC relocation type fills (ELF PPC ABI numbering).
 RELOC_MASKS = {
@@ -71,6 +83,45 @@ def symbol_addresses():
             if m:
                 addrs[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16) if m.group(3) else None)
     return addrs
+
+
+def data_symbols():
+    """{address: name} of the symbols outside .text that symbols.txt names."""
+    found = {}
+    with open(os.path.join(ROOT, "config", VER, "symbols.txt")) as f:
+        for line in f:
+            m = re.match(r"^(\S+) = \.(?!text)\w+:0x([0-9A-Fa-f]+);", line)
+            if m:
+                found[int(m.group(2), 16)] = m.group(1)
+    return found
+
+
+def constants_read(relocations, theirs, symbols, alloc):
+    """{(section, offset): address} of this object's data that a dropped function reads, with the address
+    that the original's copy of the function (theirs) reads there. relocations are the function's, as
+    (offset in the function, type, symbol, addend); symbols[n] is (section, value); alloc has the sections
+    that are linked."""
+    high, low = {}, {}
+    for offset, kind, symbol, addend in relocations:
+        section, value = symbols[symbol]
+        if section in alloc and kind in (R_PPC_ADDR16_LO, R_PPC_ADDR16_HA):
+            field, = struct.unpack_from(">H", theirs, offset)
+            (low if kind == R_PPC_ADDR16_LO else high)[section, value + addend] = field
+    return {place: (high[place] << 16) + (field ^ 0x8000) - 0x8000
+            for place, field in low.items() if place in high}
+
+
+def add_symbols(path, names):
+    """Define names in the object: [(name, section, offset)]. They are labels without a type, because
+    strip_unused.py takes out the data that has a placeholder name (lbl_...)."""
+    with open(path, "rb") as f:
+        elf = Elf(f.read())
+    symtab, strtab = elf.index(".symtab"), elf.index(".strtab")
+    for name, section, offset in names:
+        at = len(elf.contents[strtab])
+        elf.contents[strtab] += name.encode() + b"\0"
+        elf.contents[symtab] += struct.pack(">IIIBBH", at, offset, 0, STB_GLOBAL << 4 | STT_NOTYPE, 0, section)
+    elf.write(path)
 
 
 def dol_reader():
@@ -97,6 +148,9 @@ def main():
     args = sys.argv[1:]
     strict = "--strict" in args
     args = [a for a in args if a != "--strict"]
+    unit = None
+    if args[0] == "--unit":
+        unit, args = args[1], args[2:]
     path = args[0]
     elf = bytearray(open(path, "rb").read())
     if elf[:4] != b"\x7fELF" or elf[4] != 1 or elf[5] != 2:
@@ -137,10 +191,13 @@ def main():
         start = strtab_off + struct.unpack_from(">I", elf, sym)[0]
         return elf[start:elf.index(b"\0", start)].decode()
 
+    # The constants that the dropped functions read: {(section, offset): address in the original}.
+    constants = {}
     # Compare each dropped function with the copy the original link kept, before dropping it.
     if text:
         masks = {i: {} for i in text}
         unknown = {i: set() for i in text}
+        relocations = {i: [] for i in text}
         for i in range(shnum):
             if struct.unpack_from(">I", elf, header(i) + 0x04)[0] != SHT_RELA:
                 continue
@@ -149,7 +206,8 @@ def main():
                 continue
             rel = contents(i)
             for o in range(0, len(rel), 12):
-                r_off, r_info = struct.unpack_from(">II", rel, o)
+                r_off, r_info, r_addend = struct.unpack_from(">IIi", rel, o)
+                relocations[target].append((r_off, r_info & 0xFF, r_info >> 8, r_addend))
                 if r_info & 0xFF not in RELOC_MASKS:
                     unknown[target].add(r_info & 0xFF)
                     continue
@@ -157,6 +215,10 @@ def main():
         addrs = symbol_addresses()
         read = dol_reader()
         problems = []
+        places = [(struct.unpack_from(">H", elf, sym + 14)[0], struct.unpack_from(">I", elf, sym + 4)[0])
+                  for sym in range(sym_off, sym_off + sym_size, sym_entsize)]
+        linked = {i for i in range(shnum) if i not in dropped
+                  and struct.unpack_from(">I", elf, header(i) + 0x08)[0] & SHF_ALLOC}
         for sym in range(sym_off, sym_off + sym_size, sym_entsize):
             value, size = struct.unpack_from(">II", elf, sym + 4)
             info = elf[sym + 12]
@@ -187,6 +249,10 @@ def main():
             if diffs:
                 problems.append(f"{fname}: differs from the pooled copy at 0x{addr:08X} "
                                 f"({len(diffs)} of {size // 4} instructions, first at +0x{diffs[0]:X})")
+                continue
+            constants.update(constants_read(
+                [(at - value, *rest) for at, *rest in relocations[shndx] if value <= at < value + size],
+                theirs, places, linked))
         for p in problems:
             print(f"linkonce_data: {path}: {p}", file=sys.stderr)
         if strict and problems:
@@ -203,6 +269,17 @@ def main():
             elf[sym + 12] = (STB_GLOBAL << 4) | (info & 0xF)
             struct.pack_into(">H", elf, sym + 14, 0)  # SHN_UNDEF
     open(path, "wb").write(elf)
+    if unit:
+        ranges = [r for of_section in unit_ranges(unit).values() for r in of_section]
+        constants = {place: address for place, address in constants.items()
+                     if any(start <= address < end for start, end in ranges)}
+    if unit and constants:
+        known = data_symbols()
+        unnamed = [address for address in constants.values() if address not in known]
+        if unnamed:
+            sys.exit("\n".join(f"linkonce_data: {path}: a pooled function reads {address:#x}, which "
+                               f"symbols.txt does not name" for address in unnamed))
+        add_symbols(path, sorted({(known[address], *place) for place, address in constants.items()}))
 
 
 if __name__ == "__main__":

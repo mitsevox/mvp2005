@@ -787,10 +787,10 @@ void cAmbientAudioMixer::PlayFoul(int catchable, int unk5, unsigned int ticks, i
         int chanting = StreamPlayer::Get()->GetState(gStreamInfo[STREAM_CHANTS].mChannel);
         if (catchable) {
             cBallActor* ball = mScene->mBall;
-            float landTime = ball->FindNextEventTime(0.0f, 11);
+            float landTime = ball->FindNextEventTime(FLIGHT_GROUND, 0.0f);
             if (landTime > 0.0f) {
-                float wallTime = ball->FindNextEventTime(0.0f, 10);
-                float standsTime = ball->FindNextEventTime(0.0f, 3);
+                float wallTime = ball->FindNextEventTime(FLIGHT_BALLPARK, 0.0f);
+                float standsTime = ball->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
                 COORD3 landing = ball->GetPositionAfter(landTime - ball->GetFlightTime());
                 float landDistance = Length(landing) * (1.0f / 12.0f);
                 if (standsTime > 0.0f && standsTime > landTime) {

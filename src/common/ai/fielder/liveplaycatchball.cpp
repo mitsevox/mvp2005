@@ -381,7 +381,7 @@ bool cLivePlayData::IsBallHeldOrCatchImminent()
 bool cLivePlayData::HasTimeBeforeBallEvent(float window)
 {
     cBallActor* ball = mBall;
-    float eventTime = ball->FindNextEventTime(ball->mFlightTime, 11);
+    float eventTime = ball->FindNextEventTime(FLIGHT_GROUND, ball->mFlightTime);
     if (eventTime > 0.0f) {
         eventTime -= ball->mFlightTime;
         eventTime += mScene->mFrameCount * (1.0f / 60.0f);

@@ -1,4 +1,5 @@
 // The memory that the game keeps in the audio RAM and reads through pages in main memory.
+#include "common/main/tp.h"
 #include "unk/platformruntime.h"
 #include "common/ai/general/basedirections.h"
 #include "gamelib/gamelib.h"
@@ -6,7 +7,9 @@
 
 extern "C" void RecordVirtualPageFault(unsigned long virtualAddress, unsigned long physicalAddress,
     unsigned long pageNumber, unsigned long missLatency, int swappedOut);
-extern ArchiveMemoryClass* gArchiveMemoryClass;
+
+// The memory class of the audio RAM, once something has asked for it.
+ArchiveMemoryClass* gArchiveMemoryClass = 0;
 
 // The memory-class selector is assigned when the virtual arena is created.
 ArchiveMemoryClass::ArchiveMemoryClass() : mClassId(0)
@@ -46,12 +49,19 @@ extern "C" void FlushVirtualMemoryPages()
 }
 
 extern int lbl_8061E9F4;
-extern unsigned int gPageFaultTime;
-extern int gPageFaultCount;
-extern int gPageFaultFrame;
-extern int gFramePageFaults;
-extern int gFramesOverFaultLimit;
-extern int gPageFaultsBeforeFrame;
+
+// The time spent on loading pages, in all.
+unsigned int gPageFaultTime = 0;
+// How many pages were loaded, in all.
+int gPageFaultCount = 0;
+// The frame of the last closed count.
+int gPageFaultFrame = 0;
+// How many pages that count had. Nothing else reads it.
+int gFramePageFaults = 0;
+// How many counts were over 10.
+int gFramesOverFaultLimit = 0;
+// The value of gPageFaultCount at the last closed count.
+int gPageFaultsBeforeFrame = 0;
 
 // Accumulates paging time and snapshots the fault count when the frame advances.
 extern "C" void RecordVirtualPageFault(unsigned long, unsigned long, unsigned long,
