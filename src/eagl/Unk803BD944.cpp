@@ -1244,7 +1244,7 @@ void FnDeltaQFast::Eval(float, float time, float* values) {
 // Binds the new map and invalidates both cached samples.
 void FnDeltaF3::SetAnimMemoryMap(AnimMemoryMap* map) {
     mMap = map;
-    mNextCachedFrame = mCachedFrame = -1;
+    mNextKey = mKey = -1;
 }
 
 // Samples the three-component delta pose at the interval endpoint.
@@ -1272,7 +1272,7 @@ void FnDeltaQ::SetAnimMemoryMap(AnimMemoryMap* map) {
 // Binds the new map and invalidates both cached samples.
 void FnDeltaF1::SetAnimMemoryMap(AnimMemoryMap* map) {
     mMap = map;
-    mNextCachedFrame = mCachedFrame = -1;
+    mNextKey = mKey = -1;
 }
 
 // Samples the single-component delta track at the interval endpoint.
@@ -1400,7 +1400,7 @@ static inline float WrapTime(float time, float start, float end) {
 
 // Quaternions are (x, y, z, w), w the scalar part.
 
-// The rotation b followed by the rotation a. The result can't be one of the inputs.
+// The rotation a followed by the rotation b. The result can't be one of the inputs.
 static inline void QuatMultiply(const COORD4* a, const COORD4* b, COORD4* result) {
     result->x = a->x * b->w - a->y * b->z + a->z * b->y + a->w * b->x;
     result->y = a->x * b->z + a->y * b->w - a->z * b->x + a->w * b->y;
@@ -2333,8 +2333,10 @@ void FnDeltaF3::InitBuffersAsRequired() {
     if (channel->mNumBoneOffsets == 0) {
         return;
     }
-    mSampleBuffer = mCurrentSamples = lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float[4]));
-    mNextSampleBuffer = mNextSamples = lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float[4]));
+    mSampleBuffer = mCurrentSamples =
+        (COORD4*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(COORD4));
+    mNextSampleBuffer = mNextSamples =
+        (COORD4*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(COORD4));
     mDecodeTable = (DecodeParameters*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(DecodeParameters));
     const DeltaF3::ChannelParameters* input = channel->mChannelParameters;
     for (int i = 0; i < channel->mNumBoneOffsets; ++input, ++i) {
@@ -2353,7 +2355,7 @@ void FnDeltaF3::InitBuffersAsRequired() {
 
 // Starts an unbound delta player with no cached samples.
 FnDeltaF3::FnDeltaF3()
-    : mCachedFrame(-1), mSampleBuffer(0), mCurrentSamples(0), mNextCachedFrame(-1),
+    : mKey(-1), mSampleBuffer(0), mCurrentSamples(0), mNextKey(-1),
       mNextSampleBuffer(0), mNextSamples(0) {
     mKind = AnimTypeId::DeltaThreeComponent;
 }
@@ -2373,8 +2375,10 @@ void FnDeltaF1::InitBuffersAsRequired() {
     if (channel->mNumBoneOffsets == 0) {
         return;
     }
-    mSampleBuffer = mCurrentSamples = lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
-    mNextSampleBuffer = mNextSamples = lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
+    mSampleBuffer = mCurrentSamples =
+        (float*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
+    mNextSampleBuffer = mNextSamples =
+        (float*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
     mDecodeTable = (DecodeParameters*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(DecodeParameters));
     const DeltaF1::ChannelParameters* input = channel->mChannelParameters;
     for (int i = 0; i < channel->mNumBoneOffsets; ++i, ++input) {
@@ -2391,7 +2395,7 @@ void FnDeltaF1::InitBuffersAsRequired() {
 
 // Starts an unbound delta player with no cached samples.
 FnDeltaF1::FnDeltaF1()
-    : mCachedFrame(-1), mSampleBuffer(0), mCurrentSamples(0), mNextCachedFrame(-1),
+    : mKey(-1), mSampleBuffer(0), mCurrentSamples(0), mNextKey(-1),
       mNextSampleBuffer(0), mNextSamples(0) {
     mKind = AnimTypeId::DeltaSingleComponent;
 }
@@ -2407,8 +2411,8 @@ FnDeltaF1::~FnDeltaF1() {
 
 // Starts the delta player with an empty sample cache.
 FnDeltaQ::FnDeltaQ()
-    : mKeyData(0), mDeltaData(0), mDeltaStride(-1), mCachedFrame(-1),
-      mSampleBuffer(0), mSamples(0), mAuxiliaryData(0), mDecodeData(0) {
+    : mRanges(0), mBins(0), mBinSize(-1), mKey(-1), mSampleBuffer(0), mRotations(0),
+      mConstBones(0), mConstRotations(0) {
     mKind = AnimTypeId::DeltaQuaternion;
 }
 
@@ -2421,8 +2425,8 @@ FnDeltaQ::~FnDeltaQ() {
 
 // Starts the delta player with an empty sample cache.
 FnDeltaSingleQ::FnDeltaSingleQ()
-    : mKeyData(0), mDeltaData(0), mDeltaStride(-1), mCachedFrame(-1),
-      mSampleBuffer(0), mSamples(0), mAuxiliaryData(0), mDecodeData(0) {
+    : mRanges(0), mBins(0), mBinSize(-1), mKey(-1), mSampleBuffer(0), mRotations(0), mBefore(0),
+      mAfter(0) {
     mKind = AnimTypeId::DeltaSingleQuaternion;
 }
 
@@ -2430,8 +2434,8 @@ FnDeltaSingleQ::FnDeltaSingleQ()
 FnDeltaSingleQ::~FnDeltaSingleQ() {
     if (mSampleBuffer != 0) {
         lbl_80626DD0->FreeBlockAux(mSampleBuffer);
-        lbl_80626DD0->FreeBlockAux(mAuxiliaryData);
-        lbl_80626DD0->FreeBlockAux(mDecodeData);
+        lbl_80626DD0->FreeBlockAux(mBefore);
+        lbl_80626DD0->FreeBlockAux(mAfter);
     }
 }
 
@@ -4285,6 +4289,9 @@ bool FnDeltaQFast::EvalSQT(float time, float* pose, const BoneMask* mask) {
                         physical[i].Unpack(mRotations[i]);
                     }
                     cachedBinFrame = 0;
+                } else if (key < mKey) {
+                    // Backwards and forwards start from the same frame.
+                    cachedBinFrame = mKey & binMask;
                 } else {
                     cachedBinFrame = mKey & binMask;
                 }
@@ -4433,6 +4440,9 @@ bool FnDeltaQFast::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
                     }
                 }
                 cachedBinFrame = 0;
+            } else if (key < mKey) {
+                // Backwards and forwards start from the same frame.
+                cachedBinFrame = mKey & binMask;
             } else {
                 cachedBinFrame = mKey & binMask;
             }
@@ -4559,6 +4569,1521 @@ void FnDeltaQFast::UpdateNextQsMask(DeltaQFast* map, int key, int bin, int binFr
         }
         mNextKey = key;
     }
+}
+
+// Mixes two values.
+static inline float Lerp(float from, float to, float weight) {
+    return (to - from) * weight + from;
+}
+
+// The room that the masked calls of FnDeltaF3 and FnDeltaF1 have for the bones of their tracks.
+// They don't check that a map stays below it.
+enum { MAX_MASKED_TRACKS = 80 };
+
+// Puts the positions at a time into a pose, in the way of FnDeltaQFast::EvalSQT.
+bool FnDeltaF3::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    if (mCurrentSamples == 0) {
+        InitBuffersAsRequired();
+    }
+    if (mask != 0) {
+        return EvalSQTMask(time, pose, mask);
+    }
+    if (mCachedMask != 0) {
+        mCachedMask = 0;
+        mNextKey = mKey = -1;
+    }
+    const DeltaF3* map = (const DeltaF3*)mMap;
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int key;
+    if (map->mFrameNumbers == 0) {
+        if (frame < 0) {
+            key = 0;
+        } else if (frame >= map->mNumFrames) {
+            key = map->mNumFrames - 1;
+        } else {
+            key = frame;
+        }
+    } else {
+        if (frame < map->mFrameNumbers[0]) {
+            key = 0;
+        } else {
+            int last;
+            if (mKey <= 0) {
+                last = 0;
+            } else {
+                last = mKey - 1;
+            }
+            if (map->mFrameNumbers[last] <= frame) {
+                while (last < map->mNumFrames - 2 && map->mFrameNumbers[last + 1] <= frame) {
+                    last++;
+                }
+            } else {
+                while (last > 0 && map->mFrameNumbers[last] > frame) {
+                    last--;
+                }
+            }
+            key = last + 1;
+        }
+    }
+    int binShift = map->mBinShift;
+    int deltaSize = map->GetDeltaSize();
+    int bin = key >> binShift;
+    int cachedBin = mKey >> binShift;
+    int binMask = map->GetBinMask();
+    int binFrame = key & binMask;
+    const DeltaF3Physical* physical = map->GetBin(bin);
+    COORD4 step;
+    bool restart = key < mKey && !lbl_80627280;
+    int cachedBinFrame;
+    if (key == mNextKey) {
+        COORD4* current = mCurrentSamples;
+        mCurrentSamples = mNextSamples;
+        mNextSamples = current;
+        mNextKey = -1;
+        mKey = key;
+        cachedBinFrame = binFrame;
+    } else if (mKey == -1 || bin != cachedBin || binFrame == 0 || restart) {
+        for (int i = 0; i < map->mNumBoneOffsets; i++) {
+            mDecodeTable[i].Unpack(physical[i], mCurrentSamples[i]);
+        }
+        cachedBinFrame = 0;
+    } else {
+        cachedBinFrame = mKey & binMask;
+    }
+    int nextKey = key + 1;
+    const DeltaF3Delta* delta;
+    int f;
+    if (cachedBinFrame < binFrame) {
+        delta = map->GetDelta(physical, cachedBinFrame);
+        for (f = cachedBinFrame; f < binFrame; f++) {
+            for (int i = 0; i < map->mNumBoneOffsets; i++) {
+                mDecodeTable[i].UnpackStep(delta[i], step);
+                mCurrentSamples[i].x += step.x;
+                mCurrentSamples[i].y += step.y;
+                mCurrentSamples[i].z += step.z;
+            }
+            delta = (const DeltaF3Delta*)((const char*)delta + deltaSize);
+        }
+    } else if (cachedBinFrame > binFrame) {
+        delta = map->GetDelta(physical, cachedBinFrame - 1);
+        for (f = cachedBinFrame - 1; f >= binFrame; f--) {
+            for (int i = 0; i < map->mNumBoneOffsets; i++) {
+                mDecodeTable[i].UnpackStep(delta[i], step);
+                mCurrentSamples[i].x -= step.x;
+                mCurrentSamples[i].y -= step.y;
+                mCurrentSamples[i].z -= step.z;
+            }
+            delta = (const DeltaF3Delta*)((const char*)delta - deltaSize);
+        }
+    }
+    mKey = key;
+    bool interpolate;
+    float weight = 1.0f;
+    if (map->mFrameNumbers == 0) {
+        interpolate = time != wholeFrames;
+        if (interpolate) {
+            weight = time - wholeFrames;
+        }
+    } else if (key == 0) {
+        interpolate = time != 0.0f;
+        if (interpolate) {
+            weight = time / (float)map->mFrameNumbers[0];
+        }
+    } else {
+        float keyTime = (float)map->mFrameNumbers[key - 1];
+        interpolate = time != keyTime;
+        if (interpolate) {
+            weight = (time - keyTime) / ((float)map->mFrameNumbers[key] - keyTime);
+        }
+    }
+    const unsigned short* offsets = map->mBoneOffsets;
+    if (interpolate && key < map->mNumFrames - 1) {
+        int nextBin = nextKey >> binShift;
+        physical = map->GetBin(nextBin);
+        const DeltaF3Physical* next = physical;
+        if (nextKey == mNextKey) {
+            for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                pose[*offsets] = Lerp(mCurrentSamples[i].x, mNextSamples[i].x, weight);
+                pose[*offsets + 1] = Lerp(mCurrentSamples[i].y, mNextSamples[i].y, weight);
+                pose[*offsets + 2] = Lerp(mCurrentSamples[i].z, mNextSamples[i].z, weight);
+            }
+        } else {
+            if (nextBin != bin) {
+                for (int i = 0; i < map->mNumBoneOffsets; offsets++, next++, i++) {
+                    mDecodeTable[i].Unpack(*next, mNextSamples[i]);
+                    pose[*offsets] = Lerp(mCurrentSamples[i].x, mNextSamples[i].x, weight);
+                    pose[*offsets + 1] = Lerp(mCurrentSamples[i].y, mNextSamples[i].y, weight);
+                    pose[*offsets + 2] = Lerp(mCurrentSamples[i].z, mNextSamples[i].z, weight);
+                }
+            } else {
+                delta = map->GetDelta(physical, binFrame);
+                for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                    COORD4 step;
+                    COORD4 unused; // Nothing uses it.
+                    mDecodeTable[i].UnpackStep(delta[i], step);
+                    mNextSamples[i].x = mCurrentSamples[i].x + step.x;
+                    mNextSamples[i].y = mCurrentSamples[i].y + step.y;
+                    mNextSamples[i].z = mCurrentSamples[i].z + step.z;
+                    pose[*offsets] = Lerp(mCurrentSamples[i].x, mNextSamples[i].x, weight);
+                    pose[*offsets + 1] = Lerp(mCurrentSamples[i].y, mNextSamples[i].y, weight);
+                    pose[*offsets + 2] = Lerp(mCurrentSamples[i].z, mNextSamples[i].z, weight);
+                }
+            }
+            mNextKey = nextKey;
+        }
+    } else {
+        for (int i = 0; i < map->mNumBoneOffsets; i++) {
+            *(COORD3*)&pose[offsets[i]] = *(COORD3*)&mCurrentSamples[i];
+        }
+    }
+    if (map->mNumConstBones != 0) {
+        const unsigned short* place = map->GetConstBoneIdx();
+        const float* constValues = map->GetConstPhysical();
+        for (int i = 0; i < map->mNumConstBones; i++) {
+            int offset = *place++;
+            pose[offset++] = *constValues++;
+            pose[offset++] = *constValues++;
+            pose[offset] = *constValues++;
+        }
+    }
+    return true;
+}
+
+// The same as EvalSQT for the bones of a mask.
+bool FnDeltaF3::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
+    if (mask != mCachedMask) {
+        mCachedMask = mask;
+        mNextKey = mKey = -1;
+    }
+    const DeltaF3* map = (const DeltaF3*)mMap;
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int key;
+    if (map->mFrameNumbers == 0) {
+        if (frame < 0) {
+            key = 0;
+        } else if (frame >= map->mNumFrames) {
+            key = map->mNumFrames - 1;
+        } else {
+            key = frame;
+        }
+    } else {
+        if (frame < map->mFrameNumbers[0]) {
+            key = 0;
+        } else {
+            int last;
+            if (mKey <= 0) {
+                last = 0;
+            } else {
+                last = mKey - 1;
+            }
+            if (map->mFrameNumbers[last] <= frame) {
+                while (last < map->mNumFrames - 2 && map->mFrameNumbers[last + 1] <= frame) {
+                    last++;
+                }
+            } else {
+                while (last > 0 && map->mFrameNumbers[last] > frame) {
+                    last--;
+                }
+            }
+            key = last + 1;
+        }
+    }
+    int binShift = map->mBinShift;
+    int deltaSize = map->GetDeltaSize();
+    int bin = key >> binShift;
+    int cachedBin = mKey >> binShift;
+    int binMask = map->GetBinMask();
+    int binFrame = key & binMask;
+    const DeltaF3Physical* physical = map->GetBin(bin);
+    const unsigned short* boneOffsets = map->mBoneOffsets;
+    COORD4 step;
+    unsigned char bones[MAX_MASKED_TRACKS];
+    int i = 0;
+    if (map->mNumBoneOffsets != 0) {
+        do {
+            bones[i] = boneOffsets[i] / FLOATS_PER_BONE;
+            i++;
+        } while (i < map->mNumBoneOffsets);
+    }
+    bool restart = key < mKey && !lbl_80627280;
+    int cachedBinFrame;
+    if (key == mNextKey) {
+        COORD4* current = mCurrentSamples;
+        mCurrentSamples = mNextSamples;
+        mNextSamples = current;
+        mNextKey = -1;
+        mKey = key;
+        cachedBinFrame = binFrame;
+    } else if (mKey == -1 || bin != cachedBin || restart) {
+        for (i = 0; i < map->mNumBoneOffsets; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                mDecodeTable[i].Unpack(physical[i], mCurrentSamples[i]);
+            }
+        }
+        cachedBinFrame = 0;
+    } else {
+        cachedBinFrame = mKey & binMask;
+    }
+    int nextKey = key + 1;
+    if (cachedBinFrame < binFrame) {
+        const DeltaF3Delta* delta = map->GetDelta(physical, cachedBinFrame);
+        for (int f = cachedBinFrame; f < binFrame; f++) {
+            for (int i = 0; i < map->mNumBoneOffsets; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    mDecodeTable[i].UnpackStep(delta[i], step);
+                    mCurrentSamples[i].x += step.x;
+                    mCurrentSamples[i].y += step.y;
+                    mCurrentSamples[i].z += step.z;
+                }
+            }
+            delta = (const DeltaF3Delta*)((const char*)delta + deltaSize);
+        }
+    } else if (cachedBinFrame > binFrame) {
+        const DeltaF3Delta* delta = map->GetDelta(physical, cachedBinFrame - 1);
+        for (int f = cachedBinFrame - 1; f >= binFrame; f--) {
+            for (int i = 0; i < map->mNumBoneOffsets; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    mDecodeTable[i].UnpackStep(delta[i], step);
+                    mCurrentSamples[i].x -= step.x;
+                    mCurrentSamples[i].y -= step.y;
+                    mCurrentSamples[i].z -= step.z;
+                }
+            }
+            delta = (const DeltaF3Delta*)((const char*)delta - deltaSize);
+        }
+    }
+    mKey = key;
+    bool interpolate;
+    float weight = 1.0f;
+    if (map->mFrameNumbers == 0) {
+        interpolate = time != wholeFrames;
+        if (interpolate) {
+            weight = time - wholeFrames;
+        }
+    } else if (key == 0) {
+        interpolate = time != 0.0f;
+        if (interpolate) {
+            weight = time / (float)map->mFrameNumbers[0];
+        }
+    } else {
+        float keyTime = (float)map->mFrameNumbers[key - 1];
+        interpolate = time != keyTime;
+        if (interpolate) {
+            weight = (time - keyTime) / ((float)map->mFrameNumbers[key] - keyTime);
+        }
+    }
+    const unsigned short* offsets = map->mBoneOffsets;
+    if (interpolate && key < map->mNumFrames - 1) {
+        int nextBin = nextKey >> binShift;
+        physical = map->GetBin(nextBin);
+        const DeltaF3Physical* next = physical;
+        if (nextKey == mNextKey) {
+            for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    pose[*offsets] = Lerp(mCurrentSamples[i].x, mNextSamples[i].x, weight);
+                    pose[*offsets + 1] = Lerp(mCurrentSamples[i].y, mNextSamples[i].y, weight);
+                    pose[*offsets + 2] = Lerp(mCurrentSamples[i].z, mNextSamples[i].z, weight);
+                }
+            }
+        } else {
+            if (nextBin != bin) {
+                for (int i = 0; i < map->mNumBoneOffsets; offsets++, next++, i++) {
+                    if (mask->IsBoneSet(bones[i])) {
+                        mDecodeTable[i].Unpack(*next, mNextSamples[i]);
+                        mNextKey = nextKey;
+                        pose[*offsets] = Lerp(mCurrentSamples[i].x, mNextSamples[i].x, weight);
+                        pose[*offsets + 1] = Lerp(mCurrentSamples[i].y, mNextSamples[i].y, weight);
+                        pose[*offsets + 2] = Lerp(mCurrentSamples[i].z, mNextSamples[i].z, weight);
+                    }
+                }
+            } else {
+                const DeltaF3Delta* delta = map->GetDelta(physical, binFrame);
+                for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                    if (mask->IsBoneSet(bones[i])) {
+                        COORD4 step;
+                        mDecodeTable[i].UnpackStep(delta[i], step);
+                        mNextKey = nextKey;
+                        mNextSamples[i].x = mCurrentSamples[i].x + step.x;
+                        mNextSamples[i].y = mCurrentSamples[i].y + step.y;
+                        mNextSamples[i].z = mCurrentSamples[i].z + step.z;
+                        pose[*offsets] = step.x * weight + mCurrentSamples[i].x;
+                        pose[*offsets + 1] = step.y * weight + mCurrentSamples[i].y;
+                        pose[*offsets + 2] = step.z * weight + mCurrentSamples[i].z;
+                    }
+                }
+            }
+        }
+    } else {
+        for (int i = 0; i < map->mNumBoneOffsets; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                *(COORD3*)&pose[offsets[i]] = *(COORD3*)&mCurrentSamples[i];
+            }
+        }
+    }
+    if (map->mNumConstBones != 0) {
+        const unsigned short* place = map->GetConstBoneIdx();
+        const float* constValues = map->GetConstPhysical();
+        for (int i = 0; i < map->mNumConstBones; i++) {
+            unsigned short offset = *place++;
+            if (mask->IsBoneSet(offset / FLOATS_PER_BONE)) {
+                pose[offset++] = *constValues++;
+                pose[offset++] = *constValues++;
+                pose[offset] = *constValues++;
+            } else {
+                constValues += 3;
+            }
+        }
+    }
+    return true;
+}
+
+// Finds the parts of the map and makes room for one set of rotations.
+inline void FnDeltaQ::InitBuffersAsRequired() {
+    if (mBins == 0) {
+        DeltaQ* map = (DeltaQ*)mMap;
+        DeltaQRange* ranges = map->mRanges;
+        mBins = (unsigned char*)&ranges[map->mNumBones];
+        mConstBones = map->GetConstBoneIdx();
+        mConstRotations = map->GetConstPhysical();
+        mBinSize = map->GetBinSize();
+        if (map->mNumBones != 0) {
+            mSampleBuffer = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
+            mRotations = mSampleBuffer;
+            mRanges = ranges;
+        }
+    }
+}
+
+// Mixes two rotations part by part and brings the result back to length 1.
+static inline void LerpNormalize(const COORD4& from, const COORD4& to, float weight,
+                                 COORD4& result) {
+    COORD4 blended;
+    Lerp(from, to, weight, blended);
+    QuatNormalize(blended);
+    result = blended;
+}
+
+// Puts the rotations at a time into a pose, in the way of FnDeltaQFast::EvalSQT. The rotations of
+// the next key are not kept.
+bool FnDeltaQ::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    if (mask != 0) {
+        return EvalSQTMasked(time, mask, pose);
+    }
+    InitBuffersAsRequired();
+    DeltaQ* map = (DeltaQ*)mMap;
+    if (map->mNumBones != 0) {
+        int frame = (int)time;
+        int wholeFrames = frame;
+        int key;
+        if (map->mFrameNumbers == 0) {
+            if (frame < 0) {
+                key = 0;
+            } else if (frame >= map->mNumFrames) {
+                key = map->mNumFrames - 1;
+            } else {
+                key = frame;
+            }
+        } else {
+            if (frame < map->mFrameNumbers[0]) {
+                key = 0;
+            } else {
+                int last;
+                if (mKey <= 0) {
+                    last = 0;
+                } else {
+                    last = mKey - 1;
+                }
+                if (map->mFrameNumbers[last] <= frame) {
+                    while (last < map->mNumFrames - 2 &&
+                           map->mFrameNumbers[last + 1] <= frame) {
+                        last++;
+                    }
+                } else {
+                    while (last > 0 && map->mFrameNumbers[last] > frame) {
+                        last--;
+                    }
+                }
+                key = last + 1;
+            }
+        }
+        int binShift = map->mBinShift;
+        int bin = key >> binShift;
+        int cachedBin = mKey >> binShift;
+        int binMask = map->GetBinMask();
+        int binFrame = key & binMask;
+        DeltaQPhysical* physical = (DeltaQPhysical*)(mBins + bin * mBinSize);
+        const unsigned char* bones = map->mBones;
+        COORD4 step;
+        bool restart = key < mKey && !lbl_80627280;
+        int cachedBinFrame;
+        if (mKey == -1 || bin != cachedBin || binFrame == 0 || restart) {
+            for (int i = 0; i < map->mNumBones; i++) {
+                physical[i].Unpack(mRotations[i]);
+            }
+            cachedBinFrame = 0;
+        } else if (key < mKey) {
+            // Backwards and forwards start from the same frame.
+            cachedBinFrame = mKey & binMask;
+        } else {
+            cachedBinFrame = mKey & binMask;
+        }
+        int nextKey = key + 1;
+        if (cachedBinFrame < binFrame) {
+            DeltaQDelta* delta =
+                (DeltaQDelta*)(physical + map->mNumBones) + cachedBinFrame * map->mNumBones;
+            for (int frame = cachedBinFrame; frame < binFrame; frame++) {
+                for (int i = 0; i < map->mNumBones; i++) {
+                    DeltaQScale scale;
+                    mRanges[i].Unpack(scale);
+                    delta->Unpack(scale, step);
+                    mRotations[i].x += step.x;
+                    mRotations[i].y += step.y;
+                    mRotations[i].z += step.z;
+                    delta++;
+                }
+            }
+            delta = (DeltaQDelta*)(physical + map->mNumBones) + (binFrame - 1) * map->mNumBones;
+            for (int i = 0; i < map->mNumBones; i++) {
+                QuatFindW(mRotations[i], delta->mNegativeW);
+                delta++;
+            }
+        } else if (cachedBinFrame > binFrame) {
+            DeltaQDelta* delta = (DeltaQDelta*)(physical + map->mNumBones) +
+                                 (cachedBinFrame * map->mNumBones - 1);
+            for (int frame = cachedBinFrame - 1; frame >= binFrame; frame--) {
+                for (int i = map->mNumBones - 1; i >= 0; i--) {
+                    DeltaQScale scale;
+                    mRanges[i].Unpack(scale);
+                    delta->Unpack(scale, step);
+                    mRotations[i].x -= step.x;
+                    mRotations[i].y -= step.y;
+                    mRotations[i].z -= step.z;
+                    delta--;
+                }
+            }
+            delta = (DeltaQDelta*)(physical + map->mNumBones) + (binFrame - 1) * map->mNumBones;
+            for (int i = 0; i < map->mNumBones; i++) {
+                QuatFindW(mRotations[i], delta->mNegativeW);
+                delta++;
+            }
+        }
+        mKey = key;
+        bool interpolate;
+        float weight;
+        if (map->mFrameNumbers == 0) {
+            interpolate = time != wholeFrames;
+            if (interpolate) {
+                weight = time - wholeFrames;
+            }
+        } else if (key == 0) {
+            interpolate = time != 0.0f;
+            if (interpolate) {
+                weight = time / (float)map->mFrameNumbers[0];
+            }
+        } else {
+            float keyTime = (float)map->mFrameNumbers[key - 1];
+            interpolate = time != keyTime;
+            if (interpolate) {
+                weight = (time - keyTime) /
+                         ((float)map->mFrameNumbers[key] - keyTime);
+            }
+        }
+        if (interpolate && key < map->mNumFrames - 1) {
+            int nextBin = nextKey >> binShift;
+            DeltaQPhysical* nextPhysical = (DeltaQPhysical*)(mBins + nextBin * mBinSize);
+            if (nextBin != bin) {
+                for (int i = 0; i < map->mNumBones; i++) {
+                    nextPhysical[i].Unpack(step);
+                    LerpNormalize(mRotations[i], step, weight,
+                                  *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                }
+            } else {
+                DeltaQDelta* delta =
+                    (DeltaQDelta*)(nextPhysical + map->mNumBones) + binFrame * map->mNumBones;
+                for (int i = 0; i < map->mNumBones; i++) {
+                    DeltaQScale scale;
+                    mRanges[i].Unpack(scale);
+                    delta->Unpack(scale, step);
+                    step.x += mRotations[i].x;
+                    step.y += mRotations[i].y;
+                    step.z += mRotations[i].z;
+                    QuatFindW(step, delta->mNegativeW);
+                    LerpNormalize(mRotations[i], step, weight,
+                                  *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    delta++;
+                }
+            }
+        } else {
+            for (int i = 0; i < map->mNumBones; i++) {
+                *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4] = mRotations[i];
+            }
+        }
+    }
+    if (map->mNumConstBones != 0) {
+        for (int i = 0; i < map->mNumConstBones; i++) {
+            mConstRotations[i].Unpack(*(COORD4*)&pose[mConstBones[i] * FLOATS_PER_BONE + 4]);
+        }
+    }
+    return true;
+}
+
+// The same for the bones of a mask only.
+bool FnDeltaQ::EvalSQTMasked(float time, const BoneMask* mask, float* pose) {
+    InitBuffersAsRequired();
+    DeltaQ* map = (DeltaQ*)mMap;
+    if (map->mNumBones != 0) {
+        int frame = (int)time;
+        int wholeFrames = frame;
+        int key;
+        if (map->mFrameNumbers == 0) {
+            if (frame < 0) {
+                key = 0;
+            } else if (frame >= map->mNumFrames) {
+                key = map->mNumFrames - 1;
+            } else {
+                key = frame;
+            }
+        } else {
+            if (frame < map->mFrameNumbers[0]) {
+                key = 0;
+            } else {
+                int last;
+                if (mKey <= 0) {
+                    last = 0;
+                } else {
+                    last = mKey - 1;
+                }
+                if (map->mFrameNumbers[last] <= frame) {
+                    while (last < map->mNumFrames - 2 &&
+                           map->mFrameNumbers[last + 1] <= frame) {
+                        last++;
+                    }
+                } else {
+                    while (last > 0 && map->mFrameNumbers[last] > frame) {
+                        last--;
+                    }
+                }
+                key = last + 1;
+            }
+        }
+        int binShift = map->mBinShift;
+        int bin = key >> binShift;
+        int cachedBin = mKey >> binShift;
+        int binMask = map->GetBinMask();
+        int binFrame = key & binMask;
+        DeltaQPhysical* physical = (DeltaQPhysical*)(mBins + bin * mBinSize);
+        const unsigned char* bones = map->mBones;
+        COORD4 step;
+        bool restart = key < mKey && !lbl_80627280;
+        int cachedBinFrame;
+        if (mKey == -1 || bin != cachedBin || binFrame == 0 || restart) {
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    physical[i].Unpack(mRotations[i]);
+                }
+            }
+            cachedBinFrame = 0;
+        } else if (key < mKey) {
+            // Backwards and forwards start from the same frame.
+            cachedBinFrame = mKey & binMask;
+        } else {
+            cachedBinFrame = mKey & binMask;
+        }
+        int nextKey = key + 1;
+        if (cachedBinFrame < binFrame) {
+            DeltaQDelta* delta =
+                (DeltaQDelta*)(physical + map->mNumBones) + cachedBinFrame * map->mNumBones;
+            for (int frame = cachedBinFrame; frame < binFrame; frame++) {
+                for (int i = 0; i < map->mNumBones; i++) {
+                    if (mask->IsBoneSet(bones[i])) {
+                        DeltaQScale scale;
+                        mRanges[i].Unpack(scale);
+                        delta->Unpack(scale, step);
+                        mRotations[i].x += step.x;
+                        mRotations[i].y += step.y;
+                        mRotations[i].z += step.z;
+                    }
+                    delta++;
+                }
+            }
+            delta = (DeltaQDelta*)(physical + map->mNumBones) + (binFrame - 1) * map->mNumBones;
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    QuatFindW(mRotations[i], delta->mNegativeW);
+                }
+                delta++;
+            }
+        } else if (cachedBinFrame > binFrame) {
+            DeltaQDelta* delta = (DeltaQDelta*)(physical + map->mNumBones) +
+                                 (cachedBinFrame * map->mNumBones - 1);
+            for (int frame = cachedBinFrame - 1; frame >= binFrame; frame--) {
+                for (int i = map->mNumBones - 1; i >= 0; i--) {
+                    if (mask->IsBoneSet(bones[i])) {
+                        DeltaQScale scale;
+                        mRanges[i].Unpack(scale);
+                        delta->Unpack(scale, step);
+                        mRotations[i].x -= step.x;
+                        mRotations[i].y -= step.y;
+                        mRotations[i].z -= step.z;
+                    }
+                    delta--;
+                }
+            }
+            delta = (DeltaQDelta*)(physical + map->mNumBones) + (binFrame - 1) * map->mNumBones;
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    QuatFindW(mRotations[i], delta->mNegativeW);
+                }
+                delta++;
+            }
+        }
+        mKey = key;
+        bool interpolate;
+        float weight;
+        if (map->mFrameNumbers == 0) {
+            interpolate = time != wholeFrames;
+            if (interpolate) {
+                weight = time - wholeFrames;
+            }
+        } else if (key == 0) {
+            interpolate = time != 0.0f;
+            if (interpolate) {
+                weight = time / (float)map->mFrameNumbers[0];
+            }
+        } else {
+            float keyTime = (float)map->mFrameNumbers[key - 1];
+            interpolate = time != keyTime;
+            if (interpolate) {
+                weight = (time - keyTime) /
+                         ((float)map->mFrameNumbers[key] - keyTime);
+            }
+        }
+        if (interpolate && key < map->mNumFrames - 1) {
+            int nextBin = nextKey >> binShift;
+            DeltaQPhysical* nextPhysical = (DeltaQPhysical*)(mBins + nextBin * mBinSize);
+            if (nextBin != bin) {
+                for (int i = 0; i < map->mNumBones; i++) {
+                    if (mask->IsBoneSet(bones[i])) {
+                        nextPhysical[i].Unpack(step);
+                        LerpNormalize(mRotations[i], step, weight,
+                                      *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    }
+                }
+            } else {
+                DeltaQDelta* delta =
+                    (DeltaQDelta*)(nextPhysical + map->mNumBones) + binFrame * map->mNumBones;
+                for (int i = 0; i < map->mNumBones; i++) {
+                    if (mask->IsBoneSet(bones[i])) {
+                        DeltaQScale scale;
+                        mRanges[i].Unpack(scale);
+                        delta->Unpack(scale, step);
+                        step.x += mRotations[i].x;
+                        step.y += mRotations[i].y;
+                        step.z += mRotations[i].z;
+                        QuatFindW(step, delta->mNegativeW);
+                        LerpNormalize(mRotations[i], step, weight,
+                                      *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    }
+                    delta++;
+                }
+            }
+        } else {
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4] = mRotations[i];
+                }
+            }
+        }
+    }
+    if (map->mNumConstBones != 0) {
+        // EA's mistake: the mask is asked about the bones that move, not about those in
+        // mConstBones. With more still bones than moving ones it also reads past mBones.
+        const unsigned char* bones = map->mBones;
+        for (int i = 0; i < map->mNumConstBones; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                mConstRotations[i].Unpack(
+                    *(COORD4*)&pose[mConstBones[i] * FLOATS_PER_BONE + 4]);
+            }
+        }
+    }
+    // The other bones still have their rotations of an earlier key.
+    mKey = -1;
+    return true;
+}
+
+// The numbers of the bones that do not move. They follow the last bin, which can be short.
+inline unsigned char* DeltaQ::GetConstBoneIdx() {
+    int numBins = mNumFrames / (unsigned int)GetBinLength();
+    DeltaQRange* ranges = mRanges;
+    unsigned char* data = (unsigned char*)&ranges[mNumBones] + GetBinSize() * numBins;
+    int rest = mNumFrames - numBins * GetBinLength();
+    if (rest > 0) {
+        data += GetFramesSize(rest);
+    }
+    return data;
+}
+
+// Their rotations, from the next even address.
+inline DeltaQPhysical* DeltaQ::GetConstPhysical() {
+    return (DeltaQPhysical*)(((int)GetConstBoneIdx() + mNumConstBones + 1) & ~1);
+}
+
+// The same as FnDeltaF3::EvalSQT for single values.
+bool FnDeltaF1::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    if (mCurrentSamples == 0) {
+        InitBuffersAsRequired();
+    }
+    if (mask != 0) {
+        return EvalSQTMask(time, pose, mask);
+    }
+    if (mCachedMask != 0) {
+        mCachedMask = 0;
+        mNextKey = mKey = -1;
+    }
+    const DeltaF1* map = (const DeltaF1*)mMap;
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int key;
+    if (map->mFrameNumbers == 0) {
+        if (frame < 0) {
+            key = 0;
+        } else if (frame >= map->mNumFrames) {
+            key = map->mNumFrames - 1;
+        } else {
+            key = frame;
+        }
+    } else {
+        if (frame < map->mFrameNumbers[0]) {
+            key = 0;
+        } else {
+            int last;
+            if (mKey <= 0) {
+                last = 0;
+            } else {
+                last = mKey - 1;
+            }
+            if (map->mFrameNumbers[last] <= frame) {
+                while (last < map->mNumFrames - 2 && map->mFrameNumbers[last + 1] <= frame) {
+                    last++;
+                }
+            } else {
+                while (last > 0 && map->mFrameNumbers[last] > frame) {
+                    last--;
+                }
+            }
+            key = last + 1;
+        }
+    }
+    int binShift = map->mBinShift;
+    int numBones = map->mNumBoneOffsets;
+    int bin = key >> binShift;
+    int cachedBin = mKey >> binShift;
+    int binMask = map->GetBinMask();
+    int binFrame = key & binMask;
+    const unsigned short* physical = map->GetBin(bin);
+    bool restart = key < mKey && !lbl_80627280;
+    int cachedBinFrame;
+    if (key == mNextKey) {
+        float* current = mCurrentSamples;
+        mCurrentSamples = mNextSamples;
+        mNextSamples = current;
+        mNextKey = -1;
+        mKey = key;
+        cachedBinFrame = binFrame;
+    } else if (mKey == -1 || bin != cachedBin || binFrame == 0 || restart) {
+        for (int i = 0; i < map->mNumBoneOffsets; i++) {
+            mCurrentSamples[i] = mDecodeTable[i].Unpack(physical[i]);
+        }
+        cachedBinFrame = 0;
+    } else {
+        cachedBinFrame = mKey & binMask;
+    }
+    int nextKey = key + 1;
+    if (cachedBinFrame < binFrame) {
+        const unsigned char* delta = map->GetDelta(physical, cachedBinFrame);
+        for (int f = cachedBinFrame; f < binFrame; f++) {
+            for (int i = 0; i < map->mNumBoneOffsets; i++) {
+                mCurrentSamples[i] += mDecodeTable[i].UnpackStep(delta[i]);
+            }
+            delta += numBones;
+        }
+    } else if (cachedBinFrame > binFrame) {
+        const unsigned char* delta = map->GetDelta(physical, cachedBinFrame - 1);
+        for (int f = cachedBinFrame - 1; f >= binFrame; f--) {
+            for (int i = 0; i < map->mNumBoneOffsets; i++) {
+                mCurrentSamples[i] -= mDecodeTable[i].UnpackStep(delta[i]);
+            }
+            delta -= numBones;
+        }
+    }
+    mKey = key;
+    bool interpolate;
+    float weight = 1.0f;
+    if (map->mFrameNumbers == 0) {
+        interpolate = time != wholeFrames;
+        if (interpolate) {
+            weight = time - wholeFrames;
+        }
+    } else if (key == 0) {
+        interpolate = time != 0.0f;
+        if (interpolate) {
+            weight = time / (float)map->mFrameNumbers[0];
+        }
+    } else {
+        float keyTime = (float)map->mFrameNumbers[key - 1];
+        interpolate = time != keyTime;
+        if (interpolate) {
+            weight = (time - keyTime) / ((float)map->mFrameNumbers[key] - keyTime);
+        }
+    }
+    const unsigned short* offsets = map->mBoneOffsets;
+    if (interpolate && key < map->mNumFrames - 1) {
+        int nextBin = nextKey >> binShift;
+        physical = map->GetBin(nextBin);
+        if (nextKey == mNextKey) {
+            for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                pose[*offsets] = Lerp(mCurrentSamples[i], mNextSamples[i], weight);
+            }
+        } else {
+            if (nextBin != bin) {
+                for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                    mNextSamples[i] = mDecodeTable[i].Unpack(physical[i]);
+                    pose[*offsets] = Lerp(mCurrentSamples[i], mNextSamples[i], weight);
+                }
+            } else {
+                const unsigned char* delta = map->GetDelta(physical, binFrame);
+                for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                    mNextSamples[i] = mCurrentSamples[i] + mDecodeTable[i].UnpackStep(delta[i]);
+                    pose[*offsets] = Lerp(mCurrentSamples[i], mNextSamples[i], weight);
+                }
+            }
+            mNextKey = nextKey;
+        }
+    } else {
+        for (int i = 0; i < map->mNumBoneOffsets; i++) {
+            pose[offsets[i]] = mCurrentSamples[i];
+        }
+    }
+    if (map->mNumConstBones != 0) {
+        const unsigned short* place = map->GetConstBoneIdx();
+        const float* constValues = map->GetConstPhysical();
+        for (int i = 0; i < map->mNumConstBones; i++) {
+            unsigned short offset = *place++;
+            pose[offset] = *constValues++;
+        }
+    }
+    return true;
+}
+
+// The same as EvalSQT for the bones of a mask.
+bool FnDeltaF1::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
+    if (mask != mCachedMask) {
+        mCachedMask = mask;
+        mNextKey = mKey = -1;
+    }
+    const DeltaF1* map = (const DeltaF1*)mMap;
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int key;
+    if (map->mFrameNumbers == 0) {
+        if (frame < 0) {
+            key = 0;
+        } else if (frame >= map->mNumFrames) {
+            key = map->mNumFrames - 1;
+        } else {
+            key = frame;
+        }
+    } else {
+        if (frame < map->mFrameNumbers[0]) {
+            key = 0;
+        } else {
+            int last;
+            if (mKey <= 0) {
+                last = 0;
+            } else {
+                last = mKey - 1;
+            }
+            if (map->mFrameNumbers[last] <= frame) {
+                while (last < map->mNumFrames - 2 && map->mFrameNumbers[last + 1] <= frame) {
+                    last++;
+                }
+            } else {
+                while (last > 0 && map->mFrameNumbers[last] > frame) {
+                    last--;
+                }
+            }
+            key = last + 1;
+        }
+    }
+    int binShift = map->mBinShift;
+    int numBones = map->mNumBoneOffsets;
+    int bin = key >> binShift;
+    int cachedBin = mKey >> binShift;
+    int binMask = map->GetBinMask();
+    int binFrame = key & binMask;
+    const unsigned short* physical = map->GetBin(bin);
+    const unsigned short* boneOffsets = map->mBoneOffsets;
+    unsigned char bones[MAX_MASKED_TRACKS];
+    int i = 0;
+    if (numBones != 0) {
+        do {
+            bones[i] = boneOffsets[i] / FLOATS_PER_BONE;
+            i++;
+        } while (i < map->mNumBoneOffsets);
+    }
+    bool restart = key < mKey && !lbl_80627280;
+    int cachedBinFrame;
+    if (key == mNextKey) {
+        float* current = mCurrentSamples;
+        mCurrentSamples = mNextSamples;
+        mNextSamples = current;
+        mNextKey = -1;
+        mKey = key;
+        cachedBinFrame = binFrame;
+    } else if (mKey == -1 || bin != cachedBin || restart) {
+        for (i = 0; i < map->mNumBoneOffsets; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                mCurrentSamples[i] = mDecodeTable[i].Unpack(physical[i]);
+            }
+        }
+        cachedBinFrame = 0;
+    } else {
+        cachedBinFrame = mKey & binMask;
+    }
+    int nextKey = key + 1;
+    const unsigned char* delta;
+    if (cachedBinFrame < binFrame) {
+        delta = map->GetDelta(physical, cachedBinFrame);
+        for (int f = cachedBinFrame; f < binFrame; f++) {
+            for (int i = 0; i < map->mNumBoneOffsets; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    mCurrentSamples[i] += mDecodeTable[i].UnpackStep(delta[i]);
+                }
+            }
+            delta += numBones;
+        }
+    } else if (cachedBinFrame > binFrame) {
+        delta = map->GetDelta(physical, cachedBinFrame - 1);
+        for (int f = cachedBinFrame - 1; f >= binFrame; f--) {
+            for (int i = 0; i < map->mNumBoneOffsets; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    mCurrentSamples[i] -= mDecodeTable[i].UnpackStep(delta[i]);
+                }
+            }
+            delta -= numBones;
+        }
+    }
+    mKey = key;
+    bool interpolate;
+    float weight = 1.0f;
+    if (map->mFrameNumbers == 0) {
+        interpolate = time != wholeFrames;
+        if (interpolate) {
+            weight = time - wholeFrames;
+        }
+    } else if (key == 0) {
+        interpolate = time != 0.0f;
+        if (interpolate) {
+            weight = time / (float)map->mFrameNumbers[0];
+        }
+    } else {
+        float keyTime = (float)map->mFrameNumbers[key - 1];
+        interpolate = time != keyTime;
+        if (interpolate) {
+            weight = (time - keyTime) / ((float)map->mFrameNumbers[key] - keyTime);
+        }
+    }
+    const unsigned short* offsets = map->mBoneOffsets;
+    if (interpolate && key < map->mNumFrames - 1) {
+        int nextBin = nextKey >> binShift;
+        physical = map->GetBin(nextBin);
+        if (nextKey == mNextKey) {
+            for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    pose[*offsets] = Lerp(mCurrentSamples[i], mNextSamples[i], weight);
+                }
+            }
+        } else {
+            if (nextBin != bin) {
+                for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                    if (mask->IsBoneSet(bones[i])) {
+                        mNextSamples[i] = mDecodeTable[i].Unpack(physical[i]);
+                        pose[*offsets] = Lerp(mCurrentSamples[i], mNextSamples[i], weight);
+                    }
+                }
+            } else {
+                delta = map->GetDelta(physical, binFrame);
+                for (int i = 0; i < map->mNumBoneOffsets; offsets++, i++) {
+                    if (mask->IsBoneSet(bones[i])) {
+                        mNextSamples[i] = mCurrentSamples[i] + mDecodeTable[i].UnpackStep(delta[i]);
+                        pose[*offsets] = Lerp(mCurrentSamples[i], mNextSamples[i], weight);
+                    }
+                }
+            }
+            mNextKey = nextKey;
+        }
+    } else {
+        for (int i = 0; i < map->mNumBoneOffsets; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                pose[offsets[i]] = mCurrentSamples[i];
+            }
+        }
+    }
+    if (map->mNumConstBones != 0) {
+        const unsigned short* place = map->GetConstBoneIdx();
+        const float* constValues = map->GetConstPhysical();
+        for (int i = 0; i < map->mNumConstBones; i++) {
+            unsigned short offset = *place++;
+            if (mask->IsBoneSet(offset / FLOATS_PER_BONE)) {
+                pose[offset] = *constValues++;
+            } else {
+                constValues++;
+            }
+        }
+    }
+    return true;
+}
+
+// The rotation a followed by the rotation b, where a turns about x only.
+static inline void QuatMultiplyByX(const COORD4& a, const COORD4& b, COORD4& result) {
+    result.x = a.x * b.w + a.w * b.x;
+    result.y = a.x * b.z + a.w * b.y;
+    result.z = -a.x * b.y + a.w * b.z;
+    result.w = -a.x * b.x + a.w * b.w;
+}
+
+// The same where a turns about x only and b about y only.
+static inline void QuatMultiplyXY(const COORD4& a, const COORD4& b, COORD4& result) {
+    result.x = a.x * b.w;
+    result.y = a.w * b.y;
+    result.z = -a.x * b.y;
+    result.w = a.w * b.w;
+}
+
+// The same where b turns about z only.
+static inline void QuatMultiplyZ(const COORD4& a, const COORD4& b, COORD4& result) {
+    result.x = a.x * b.w - a.y * b.z;
+    result.y = a.x * b.z + a.y * b.w;
+    result.z = a.z * b.w + a.w * b.z;
+    result.w = -a.z * b.z + a.w * b.w;
+}
+
+// Three rotations: a about x, then b about y, then c about z.
+static inline void QuatMultiplyXYZ(const COORD4& a, const COORD4& b, const COORD4& c,
+                                   COORD4& result) {
+    COORD4 ab;
+    QuatMultiplyXY(a, b, ab);
+    QuatMultiplyZ(ab, c, result);
+}
+
+// Finds the parts of the map, makes room for the rotations and works out the turns that do not
+// change.
+inline void FnDeltaSingleQ::InitBuffersAsRequired() {
+    if (mRotations == 0) {
+        DeltaSingleQ* map = (DeltaSingleQ*)mMap;
+        map->GetBins(mBins);
+        mBinSize = map->GetBinSize();
+        mSampleBuffer = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
+        mRotations = mSampleBuffer;
+        mRanges = map->mRanges;
+        mBefore = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
+        mAfter = (COORD4*)lbl_80626DD0->NewBlockAux(map->mNumBones * sizeof(COORD4));
+        for (int i = 0; i < map->mNumBones; i++) {
+            float angles[3];
+            DeltaSingleQScale scale;
+            mRanges[i].Unpack(scale);
+            const DeltaSingleQScale& bone = scale;
+            if (bone.mAxis == TurnAxis::X) {
+                mBefore[i].x = 0.0f;
+                mBefore[i].y = 0.0f;
+                mBefore[i].z = 0.0f;
+                mBefore[i].w = 1.0f;
+                angles[0] = 0.0f;
+                angles[1] = bone.mAngles[0];
+                angles[2] = bone.mAngles[1];
+                EulerToQuat(angles, &mAfter[i].x);
+            } else if (bone.mAxis == TurnAxis::Y) {
+                angles[0] = bone.mAngles[0];
+                angles[1] = angles[2] = 0.0f;
+                EulerToQuat(angles, &mBefore[i].x);
+                angles[0] = angles[1] = 0.0f;
+                angles[2] = bone.mAngles[1];
+                EulerToQuat(angles, &mAfter[i].x);
+            } else {
+                angles[0] = bone.mAngles[0];
+                angles[1] = bone.mAngles[1];
+                angles[2] = 0.0f;
+                EulerToQuat(angles, &mBefore[i].x);
+                mAfter[i].x = 0.0f;
+                mAfter[i].y = 0.0f;
+                mAfter[i].z = 0.0f;
+                mAfter[i].w = 1.0f;
+            }
+        }
+    }
+}
+
+// Puts the rotations at a time into a pose, in the way of FnDeltaQ::EvalSQT, for bones that turn
+// about one axis. Going backwards always starts at the first frame of the bin.
+bool FnDeltaSingleQ::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    if (mask != 0) {
+        return EvalSQTMasked(time, mask, pose);
+    }
+    InitBuffersAsRequired();
+    DeltaSingleQ* map = (DeltaSingleQ*)mMap;
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int key;
+    if (map->mFrameNumbers == 0) {
+        if (frame < 0) {
+            key = 0;
+        } else if (frame >= map->mNumFrames) {
+            key = map->mNumFrames - 1;
+        } else {
+            key = frame;
+        }
+    } else {
+        if (frame < map->mFrameNumbers[0]) {
+            key = 0;
+        } else {
+            int last;
+            if (mKey <= 0) {
+                last = 0;
+            } else {
+                last = mKey - 1;
+            }
+            if (map->mFrameNumbers[last] <= frame) {
+                while (last < map->mNumFrames - 2 &&
+                       map->mFrameNumbers[last + 1] <= frame) {
+                    last++;
+                }
+            } else {
+                while (last > 0 && map->mFrameNumbers[last] > frame) {
+                    last--;
+                }
+            }
+            key = last + 1;
+        }
+    }
+    int binShift = map->mBinShift;
+    int bin = key >> binShift;
+    int cachedBin = mKey >> binShift;
+    int binMask = map->GetBinMask();
+    int binFrame = key & binMask;
+    DeltaSingleQPhysical* physical = (DeltaSingleQPhysical*)(mBins + bin * mBinSize);
+    const unsigned char* bones = map->mBones;
+    int cachedBinFrame;
+    if (mKey == -1 || bin != cachedBin || key < mKey) {
+        for (int i = 0; i < map->mNumBones; i++) {
+            physical[i].Unpack(mRanges[i].mAxis, mRotations[i]);
+        }
+        cachedBinFrame = 0;
+    } else {
+        cachedBinFrame = mKey & binMask;
+    }
+    int nextKey = key + 1;
+    if (cachedBinFrame < binFrame) {
+        DeltaSingleQDelta* delta =
+            (DeltaSingleQDelta*)(physical + map->mNumBones) + cachedBinFrame * map->mNumBones;
+        for (int f = cachedBinFrame; f < binFrame; f++) {
+            for (int i = 0; i < map->mNumBones; i++) {
+                COORD4 step;
+                DeltaSingleQScale scale;
+                mRanges[i].Unpack(scale);
+                delta->Unpack(scale, step);
+                mRotations[i].x += step.x;
+                mRotations[i].y += step.y;
+                mRotations[i].z += step.z;
+                mRotations[i].w += step.w;
+                delta++;
+            }
+        }
+    }
+    mKey = key;
+    bool interpolate;
+    float weight;
+    if (map->mFrameNumbers == 0) {
+        interpolate = time != wholeFrames;
+        if (interpolate) {
+            weight = time - wholeFrames;
+        }
+    } else if (key == 0) {
+        interpolate = time != 0.0f;
+        if (interpolate) {
+            weight = time / (float)map->mFrameNumbers[0];
+        }
+    } else {
+        float keyTime = (float)map->mFrameNumbers[key - 1];
+        interpolate = time != keyTime;
+        if (interpolate) {
+            weight = (time - keyTime) /
+                     ((float)map->mFrameNumbers[key] - keyTime);
+        }
+    }
+    if (interpolate && key < map->mNumFrames - 1) {
+        int nextBin = nextKey >> binShift;
+        DeltaSingleQPhysical* nextPhysical =
+            (DeltaSingleQPhysical*)(mBins + nextBin * mBinSize);
+        if (nextBin != bin) {
+            for (int i = 0; i < map->mNumBones; i++) {
+                COORD4 step;
+                COORD4 rotation;
+                nextPhysical[i].Unpack(mRanges[i].mAxis, step);
+                LerpNormalize(mRotations[i], step, weight, rotation);
+                switch (mRanges[i].mAxis) {
+                case TurnAxis::X:
+                    QuatMultiplyByX(rotation, mAfter[i],
+                                    *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    break;
+                case TurnAxis::Y:
+                    QuatMultiplyXYZ(mBefore[i], rotation, mAfter[i],
+                                    *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    break;
+                case TurnAxis::Z:
+                default:
+                    QuatMultiplyZ(mBefore[i], rotation,
+                                  *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    break;
+                }
+            }
+        } else {
+            DeltaSingleQDelta* delta =
+                (DeltaSingleQDelta*)(nextPhysical + map->mNumBones) + binFrame * map->mNumBones;
+            for (int i = 0; i < map->mNumBones; i++) {
+                COORD4 step;
+                COORD4 rotation;
+                DeltaSingleQScale scale;
+                mRanges[i].Unpack(scale);
+                delta->Unpack(scale, step);
+                step.x += mRotations[i].x;
+                step.y += mRotations[i].y;
+                step.z += mRotations[i].z;
+                step.w += mRotations[i].w;
+                LerpNormalize(mRotations[i], step, weight, rotation);
+                switch (mRanges[i].mAxis) {
+                case TurnAxis::X:
+                    QuatMultiplyByX(rotation, mAfter[i],
+                                    *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    break;
+                case TurnAxis::Y:
+                    QuatMultiplyXYZ(mBefore[i], rotation, mAfter[i],
+                                    *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    break;
+                case TurnAxis::Z:
+                default:
+                    QuatMultiplyZ(mBefore[i], rotation,
+                                  *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    break;
+                }
+                delta++;
+            }
+        }
+    } else {
+        for (int i = 0; i < map->mNumBones; i++) {
+            switch (mRanges[i].mAxis) {
+            case TurnAxis::X:
+                QuatMultiplyByX(mRotations[i], mAfter[i],
+                                *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                break;
+            case TurnAxis::Y:
+                QuatMultiplyXYZ(mBefore[i], mRotations[i], mAfter[i],
+                                *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                break;
+            case TurnAxis::Z:
+            default:
+                QuatMultiplyZ(mBefore[i], mRotations[i],
+                              *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                break;
+            }
+        }
+    }
+    return true;
+}
+
+// The same for the bones of a mask only. EA's mistake: unlike FnDeltaQ::EvalSQTMasked it keeps the
+// key it reached, so the next call can take rotations of other bones that belong to an earlier key.
+bool FnDeltaSingleQ::EvalSQTMasked(float time, const BoneMask* mask, float* pose) {
+    InitBuffersAsRequired();
+    DeltaSingleQ* map = (DeltaSingleQ*)mMap;
+    int frame = (int)time;
+    int wholeFrames = frame;
+    int key;
+    if (map->mFrameNumbers == 0) {
+        if (frame < 0) {
+            key = 0;
+        } else if (frame >= map->mNumFrames) {
+            key = map->mNumFrames - 1;
+        } else {
+            key = frame;
+        }
+    } else {
+        if (frame < map->mFrameNumbers[0]) {
+            key = 0;
+        } else {
+            int last;
+            if (mKey <= 0) {
+                last = 0;
+            } else {
+                last = mKey - 1;
+            }
+            if (map->mFrameNumbers[last] <= frame) {
+                while (last < map->mNumFrames - 2 &&
+                       map->mFrameNumbers[last + 1] <= frame) {
+                    last++;
+                }
+            } else {
+                while (last > 0 && map->mFrameNumbers[last] > frame) {
+                    last--;
+                }
+            }
+            key = last + 1;
+        }
+    }
+    int binShift = map->mBinShift;
+    int bin = key >> binShift;
+    int cachedBin = mKey >> binShift;
+    int binMask = map->GetBinMask();
+    int binFrame = key & binMask;
+    DeltaSingleQPhysical* physical = (DeltaSingleQPhysical*)(mBins + bin * mBinSize);
+    const unsigned char* bones = map->mBones;
+    int cachedBinFrame;
+    if (mKey == -1 || bin != cachedBin || key < mKey) {
+        for (int i = 0; i < map->mNumBones; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                physical[i].Unpack(mRanges[i].mAxis, mRotations[i]);
+            }
+        }
+        cachedBinFrame = 0;
+    } else {
+        cachedBinFrame = mKey & binMask;
+    }
+    int nextKey = key + 1;
+    if (cachedBinFrame < binFrame) {
+        DeltaSingleQDelta* delta =
+            (DeltaSingleQDelta*)(physical + map->mNumBones) + cachedBinFrame * map->mNumBones;
+        for (int f = cachedBinFrame; f < binFrame; f++) {
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    COORD4 step;
+                    DeltaSingleQScale scale;
+                    mRanges[i].Unpack(scale);
+                    delta->Unpack(scale, step);
+                    mRotations[i].x += step.x;
+                    mRotations[i].y += step.y;
+                    mRotations[i].z += step.z;
+                    mRotations[i].w += step.w;
+                }
+                delta++;
+            }
+        }
+    }
+    mKey = key;
+    bool interpolate;
+    float weight;
+    if (map->mFrameNumbers == 0) {
+        interpolate = time != wholeFrames;
+        if (interpolate) {
+            weight = time - wholeFrames;
+        }
+    } else if (key == 0) {
+        interpolate = time != 0.0f;
+        if (interpolate) {
+            weight = time / (float)map->mFrameNumbers[0];
+        }
+    } else {
+        float keyTime = (float)map->mFrameNumbers[key - 1];
+        interpolate = time != keyTime;
+        if (interpolate) {
+            weight = (time - keyTime) /
+                     ((float)map->mFrameNumbers[key] - keyTime);
+        }
+    }
+    if (interpolate && key < map->mNumFrames - 1) {
+        int nextBin = nextKey >> binShift;
+        DeltaSingleQPhysical* nextPhysical =
+            (DeltaSingleQPhysical*)(mBins + nextBin * mBinSize);
+        if (nextBin != bin) {
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    COORD4 step;
+                    COORD4 rotation;
+                    nextPhysical[i].Unpack(mRanges[i].mAxis, step);
+                    LerpNormalize(mRotations[i], step, weight, rotation);
+                    switch (mRanges[i].mAxis) {
+                    case TurnAxis::X:
+                        QuatMultiplyByX(rotation, mAfter[i],
+                                        *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                        break;
+                    case TurnAxis::Y:
+                        QuatMultiplyXYZ(mBefore[i], rotation, mAfter[i],
+                                        *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                        break;
+                    case TurnAxis::Z:
+                    default:
+                        QuatMultiplyZ(mBefore[i], rotation,
+                                      *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                        break;
+                    }
+                }
+            }
+        } else {
+            DeltaSingleQDelta* delta =
+                (DeltaSingleQDelta*)(nextPhysical + map->mNumBones) + binFrame * map->mNumBones;
+            for (int i = 0; i < map->mNumBones; i++) {
+                if (mask->IsBoneSet(bones[i])) {
+                    COORD4 step;
+                    COORD4 rotation;
+                    DeltaSingleQScale scale;
+                    mRanges[i].Unpack(scale);
+                    delta->Unpack(scale, step);
+                    step.x += mRotations[i].x;
+                    step.y += mRotations[i].y;
+                    step.z += mRotations[i].z;
+                    step.w += mRotations[i].w;
+                    LerpNormalize(mRotations[i], step, weight, rotation);
+                    switch (mRanges[i].mAxis) {
+                    case TurnAxis::X:
+                        QuatMultiplyByX(rotation, mAfter[i],
+                                        *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                        break;
+                    case TurnAxis::Y:
+                        QuatMultiplyXYZ(mBefore[i], rotation, mAfter[i],
+                                        *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                        break;
+                    case TurnAxis::Z:
+                    default:
+                        QuatMultiplyZ(mBefore[i], rotation,
+                                      *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                        break;
+                    }
+                }
+                delta++;
+            }
+        }
+    } else {
+        for (int i = 0; i < map->mNumBones; i++) {
+            if (mask->IsBoneSet(bones[i])) {
+                switch (mRanges[i].mAxis) {
+                case TurnAxis::X:
+                    QuatMultiplyByX(mRotations[i], mAfter[i],
+                                    *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    break;
+                case TurnAxis::Y:
+                    QuatMultiplyXYZ(mBefore[i], mRotations[i], mAfter[i],
+                                    *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    break;
+                case TurnAxis::Z:
+                default:
+                    QuatMultiplyZ(mBefore[i], mRotations[i],
+                                  *(COORD4*)&pose[bones[i] * FLOATS_PER_BONE + 4]);
+                    break;
+                }
+            }
+        }
+    }
+    return true;
 }
 
 // Puts the palette's pose at a time into a pose. Between two keys the weight follows a smooth
