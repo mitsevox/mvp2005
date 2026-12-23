@@ -1,5 +1,5 @@
-#ifndef UNK_NATIVEPAD_H
-#define UNK_NATIVEPAD_H
+#ifndef GC_NATIVEPAD_H
+#define GC_NATIVEPAD_H
 
 #include "unk/padrecord.h"
 

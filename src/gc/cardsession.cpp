@@ -1,4 +1,4 @@
-#include "unk/unk_800057D8.h"
+#include "gc/cardsession.h"
 
 #include "common/ai/general/basedirections.h"
 #include "gamelib/gamelib.h"
@@ -631,7 +631,7 @@ void cCardRecordSession::SetNoSpaceMessage(const Realmc::GCMessage* message)
         char name[32];
         int blocks = mFiles[i].mBlocks;
         USTR_strcpyW(name, mFiles[i].mName);
-        sprintf(text, "%s \\n%s requires 1 file and %i blocks", text, name, blocks);
+        sprintf(text, "%s \\n%s requires 1 file and %i blocks.", text, name, blocks);
     }
     sprintf(text, "%s \\nExisting files may be loaded and overwritten.", text);
 

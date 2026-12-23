@@ -1,7 +1,7 @@
 // Controller routing and pad sample recording share this retail input object.
 // Its original source path remains unknown.
 #include "padinputmanager.h"
-#include "nativepad.h"
+#include "gc/nativepad.h"
 #include "math.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realfile/syncfile.h"
@@ -21,7 +21,7 @@ extern int lbl_8061EE10;
 extern int lbl_8061EE1C;
 extern int lbl_8061EE24[];
 extern int lbl_8061F24C[];
-extern int lbl_8061F678;
+extern int gUseRadialDeadZone;
 extern cPadInput* lbl_8068DF34;
 
 extern "C" int fn_802D78D8(int checkMode);
@@ -85,12 +85,12 @@ int ConfirmDisconnectedController(int checkMode) {
 
 // Selects separate dead-zone thresholds for the stick axes.
 void UsePerAxisControllerDeadZone() {
-    lbl_8061F678 = 0;
+    gUseRadialDeadZone = 0;
 }
 
 // Selects a stick dead zone based on the combined axis magnitude.
 void UseRadialControllerDeadZone() {
-    lbl_8061F678 = 1;
+    gUseRadialDeadZone = 1;
 }
 
 // Polls the manager status hook used by the hardware startup loop.

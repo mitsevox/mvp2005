@@ -36,7 +36,7 @@ private:
     int mMirrorLog;
 };
 
-extern cTextScreen* lbl_80615850;
+extern cTextScreen* gTextScreen;
 extern const FrameBufferColor gCrashTextColor;
 
 extern "C" int vsnprintf(char* text, size_t size, const char* format, va_list arguments);
@@ -82,7 +82,7 @@ void cTextScreen::DrawText(const char* text)
         DCFlushRange(mImage, mImageSize);
         if (mMirrorLog) {
             char line[MAX_TEXT_LENGTH];
-            sprintf(line, "%.*s", MAX_TEXT_LENGTH - 2, text);
+            sprintf(line, "%.*s\n", MAX_TEXT_LENGTH - 2, text);
             line[MAX_TEXT_LENGTH - 2] = '\n';
             line[MAX_TEXT_LENGTH - 1] = 0;
             EAGL::PrintMessage(0, line);
@@ -118,36 +118,36 @@ void cTextScreen::Present() const
 // Install one diagnostic record around the image and mode supplied by the caller.
 extern "C" void InstallActiveVideoFrameBuffer(void* image, GXRenderModeObj* mode)
 {
-    if (!lbl_80615850)
-        lbl_80615850 = new cTextScreen(image, mode);
+    if (!gTextScreen)
+        gTextScreen = new cTextScreen(image, mode);
 }
 
 // Ignore log configuration until a diagnostic framebuffer is available.
 extern "C" void SetActiveVideoFrameBufferLogMirroring(int enabled)
 {
-    if (lbl_80615850)
-        lbl_80615850->SetLogMirroring(enabled);
+    if (gTextScreen)
+        gTextScreen->SetLogMirroring(enabled);
 }
 
 // Ignore the color fill until a diagnostic framebuffer is available.
 extern "C" void FillActiveVideoFrameBufferColor(const FrameBufferColor* color)
 {
-    if (lbl_80615850)
-        lbl_80615850->Fill(color);
+    if (gTextScreen)
+        gTextScreen->Fill(color);
 }
 
 // Ignore text color changes until a diagnostic framebuffer is available.
 extern "C" void SetActiveVideoFrameBufferTextColor(const FrameBufferColor* color)
 {
-    if (lbl_80615850)
-        lbl_80615850->SetTextColor(color);
+    if (gTextScreen)
+        gTextScreen->SetTextColor(color);
 }
 
 // The active buffer is optional until the framebuffer record is installed.
 extern "C" void PresentActiveVideoFrameBuffer()
 {
-    if (lbl_80615850)
-        lbl_80615850->Present();
+    if (gTextScreen)
+        gTextScreen->Present();
 }
 
 // Prints text on the screen, cut to one line. Nothing happens before there is a screen.
@@ -163,9 +163,9 @@ extern "C" void PrintActiveVideoFrameBufferList(short column, short row, const c
     }
     if (length == -1)
         text[MAX_TEXT_LENGTH - 1] = 0;
-    if (lbl_80615850) {
-        lbl_80615850->SetTextPosition(column, row);
-        lbl_80615850->DrawText(text);
+    if (gTextScreen) {
+        gTextScreen->SetTextPosition(column, row);
+        gTextScreen->DrawText(text);
     }
 }
 
@@ -185,14 +185,15 @@ asm(
     ".text\n"
     ".align 2\n"
     ".globl DrawTextInPicture\n"
+    ".type DrawTextInPicture,@function\n"
     "DrawTextInPicture:\n"
     "mflr 0\n"
     "stw 0,4(1)\n"
     "stwu 1,-16(1)\n"
     "stw 14,8(1)\n"
     "stw 15,12(1)\n"
-    "lis 9,lbl_806158B8@ha\n"  // the font
-    "addi 9,9,lbl_806158B8@l\n"
+    "lis 9,kTextScreenFont@ha\n"  // the font
+    "addi 9,9,kTextScreenFont@l\n"
     "subi 7,7,1\n"
     "slwi 3,3,5\n"
     "slwi 4,4,5\n"
@@ -276,4 +277,5 @@ asm(
     "lwz 15,12(1)\n"
     "addi 1,1,16\n"
     "blr\n"
+    ".size DrawTextInPicture,.-DrawTextInPicture\n"
 );

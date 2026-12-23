@@ -255,12 +255,12 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | Object (our name) | .text | Functions | EA files in it |
 | --- | --- | --- | --- |
 | `unk/unk_800034A0.cpp` | 0x800034A0..0x800042B0 | 2 | - |
-| `unk/unk_800042B0.cpp` | 0x800042B0..0x800057D8 | 18 | - |
-| `unk/unk_800057D8.cpp` | 0x800057D8..0x80008540 | 37 | - |
-| `unk/unk_80008540.cpp` | 0x80008540..0x8000C2C4 | 26 | - |
-| `unk/unk_8000C2C4.cpp` | 0x8000C2C4..0x8000D650 | 17 | - |
-| `unk/unk_8000D650.cpp` | 0x8000D650..0x8000E618 | 7 | - |
-| `unk/unk_8000E618.cpp` | 0x8000E618..0x8000F598 | 8 | - |
+| `gc/discdrive.cpp` | 0x800042B0..0x800057D8 | 18 | - |
+| `gc/cardsession.cpp` | 0x800057D8..0x80008540 | 37 | - |
+| `gc/nativepad.cpp` | 0x80008540..0x8000C2C4 | 26 | - |
+| `gc/textscreen.cpp` | 0x8000C2C4..0x8000D650 | 17 | - |
+| `gc/platformmemory.cpp` | 0x8000D650..0x8000E618 | 7 | - |
+| `gc/virtualmemory.cpp` | 0x8000E618..0x8000F598 | 8 | - |
 | `common/audio/audio_all.cpp` | 0x8000F598..0x8006902C | 2,110 | - |
 | `unk/unk_8006902C.cpp` | 0x8006902C..0x80069F0C | 2 | - |
 | `common/database/database_all.cpp` | 0x80069F0C..0x800A8910 | 1,391 | ingamedata/backend, tablemanager |
@@ -305,7 +305,7 @@ as its `.text`, so each object's data sits between its neighbours'. Two kinds of
   game object's `.rodata`: "soa allocator NEW" (in most objects), "X", then the geomlib header paths
   from `geomray.h` on. There are 33 copies, one per object, in `.text` order, and the first starts the
   game `.rodata` section. In 30 of the 33 objects every read lies at or above the block; the other
-  three (`unk_800057D8`, `unk_8000C2C4`, `geomlib_all`) read 1 or 2 items just below it, and their cut
+  three (`cardsession`, `textscreen`, `geomlib_all`) read 1 or 2 items just below it, and their cut
   includes those items.
 
 An edge is exact when the previous object's last read item (a string, or a load of known width) ends at

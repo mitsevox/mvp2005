@@ -1,5 +1,5 @@
 // The GameCube's controllers: what is pressed, where the sticks are, and the rumble motor.
-#include "unk/nativepad.h"
+#include "gc/nativepad.h"
 #include "unk/platformruntime.h"
 #include "common/ai/general/basedirections.h"
 #include "common/clamp.h"
@@ -10,10 +10,10 @@
 
 float GetControllerViewHeading();
 
-extern const char* lbl_80615848;
-extern int lbl_8061F678;
-extern PADStatus lbl_806E0210[PAD_MAX_CONTROLLERS];
-extern PADStatus lbl_806E0240[PAD_MAX_CONTROLLERS];
+extern const char* gPadBackendName;
+extern int gUseRadialDeadZone;
+extern PADStatus gLastPadStatus[PAD_MAX_CONTROLLERS];
+extern PADStatus gPadStatus[PAD_MAX_CONTROLLERS];
 
 // What the motor code counts in.
 #define NOT_BELOW_ZERO(value) ((value) < 0.0f ? 0.0f : (value))
@@ -34,7 +34,7 @@ static const int kPortChannels[PAD_MAX_CONTROLLERS] = { 0, 1, 2, 3 };
 static const float kRadialDeadZone = kRadialDeadZone - 0.2f;
 static const float kRadialScale = 1.0f / (1.0f - kRadialDeadZone);
 static const float kRadialDeadZoneSquared = kRadialDeadZone * kRadialDeadZone;
-static const char* const kBackendName = lbl_80615848;
+static const char* const kBackendName = gPadBackendName;
 
 // Sets the sampling interval and opens the requested controller ports.
 extern "C" int InitializeNativePadBackend(cPadInput** pads, int count)
@@ -62,8 +62,8 @@ cNativePad::cNativePad(int port)
     mLightRumble = 0.0f;
     mMotorFrames = 0;
     mMotor = 0;
-    MEM_fill(lbl_806E0210, 0, sizeof(lbl_806E0210));
-    MEM_fill(lbl_806E0240, 0, sizeof(lbl_806E0240));
+    MEM_fill(gLastPadStatus, 0, sizeof(gLastPadStatus));
+    MEM_fill(gPadStatus, 0, sizeof(gPadStatus));
     PADRecalibrate(kPortMasks[mPort]);
 }
 
@@ -175,11 +175,11 @@ void cNativePad::SampleState(void* destination)
 {
     PadState* state = (PadState*)destination;
     if (mPort == 0) {
-        PADRead(lbl_806E0240);
-        PADClampCircle(lbl_806E0240);
+        PADRead(gPadStatus);
+        PADClampCircle(gPadStatus);
     }
-    PADStatus* sample = &lbl_806E0240[mPort];
-    PADStatus* last = &lbl_806E0210[mPort];
+    PADStatus* sample = &gPadStatus[mPort];
+    PADStatus* last = &gLastPadStatus[mPort];
     int answered = 1;
     int error = sample->err;
     if (error == PAD_ERR_NONE) {
@@ -231,7 +231,7 @@ void cNativePad::SampleState(void* destination)
         state->mAxes[AXIS_CSTICK_DOWN] = last->substickY < 0 ? last->substickY / -43.0f : 0.0f;
 
         int axis;
-        if (!lbl_8061F678) {
+        if (!gUseRadialDeadZone) {
             state->mAxes[AXIS_L] = REMOVE_DEAD_ZONE(state->mAxes[AXIS_L], 0.4f);
             state->mAxes[AXIS_R] = REMOVE_DEAD_ZONE(state->mAxes[AXIS_R], 0.4f);
             for (axis = AXIS_STICK_RIGHT; axis <= AXIS_CSTICK_DOWN;) {
@@ -430,5 +430,5 @@ int cSampledPad::GetButtonAxis(int button)
 // Returns the backend identifier shared by both native pad variants.
 const char* cSampledPad::GetBackendName()
 {
-    return lbl_80615848;
+    return gPadBackendName;
 }

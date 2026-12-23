@@ -1,15 +1,15 @@
 # 33 game objects; .rodata cut at each object's header block, .bss at its first read item
-# .rodata reads below the object's own header block: unk_800057D8.cpp 1, unk_8000C2C4.cpp 2, geomlib_all.cpp 1
+# .rodata reads below the object's own header block: cardsession.cpp 1, textscreen.cpp 2, geomlib_all.cpp 1
 # --splits leaves out the 2 mode-code objects (common/frontend/screens/screens_all.cpp, common/tourneylogic/tourneylogic_all.cpp): their .text follows the SDK, their data precedes the libraries', and dtk needs one link order
 unit	section	start	end	edge	reads	stray	note
 unk/unk_800034A0.cpp	.rodata	805A2DA0	805A3128	exact	7	0	section start; not a dtk symbol start
-unk/unk_800042B0.cpp	.rodata	805A3128	805A344C	provisional	8	0	window 0xd0 after unk_800034A0.cpp (5 strings: EAGL::GCBuffer::mbegin, EAGL::ViewPort::gpModelViewMatrix, PreMorph); its last read 805A3054 is an array or struct of unknown size
-unk/unk_800057D8.cpp	.rodata	805A344C	805A3818	provisional	21	0	window 0x8 after unk_800042B0.cpp; its last read 805A3440 is an array or struct of unknown size
-unk/unk_80008540.cpp	.rodata	805A3818	805A3B38	provisional	33	0	window 0x14 after unk_800057D8.cpp (2 strings: Baseball,  2005); its last read 805A3800 is an array or struct of unknown size
-unk/unk_8000C2C4.cpp	.rodata	805A3B38	805A3DD8	provisional	9	0	window 0xc after unk_80008540.cpp; its last read 805A3B28 is an array or struct of unknown size
-unk/unk_8000D650.cpp	.rodata	805A3DD8	805A40D0	provisional	11	0	window 0x8 after unk_8000C2C4.cpp; its last read 805A3DCC is an array or struct of unknown size
-unk/unk_8000E618.cpp	.rodata	805A40D0	805A4360	provisional	8	0	window 0x8 after unk_8000D650.cpp; its last read 805A40C4 is an array or struct of unknown size
-common/audio/audio_all.cpp	.rodata	805A4360	805B1DE8	provisional	1199	0	window 0x8 after unk_8000E618.cpp; its last read 805A4354 is an array or struct of unknown size
+gc/discdrive.cpp	.rodata	805A3128	805A344C	provisional	8	0	window 0xd0 after unk_800034A0.cpp (5 strings: EAGL::GCBuffer::mbegin, EAGL::ViewPort::gpModelViewMatrix, PreMorph); its last read 805A3054 is an array or struct of unknown size
+gc/cardsession.cpp	.rodata	805A344C	805A3818	provisional	21	0	window 0x8 after discdrive.cpp; its last read 805A3440 is an array or struct of unknown size
+gc/nativepad.cpp	.rodata	805A3818	805A3B38	provisional	33	0	window 0x14 after cardsession.cpp (2 strings: Baseball,  2005); its last read 805A3800 is an array or struct of unknown size
+gc/textscreen.cpp	.rodata	805A3B38	805A3DD8	provisional	9	0	window 0xc after nativepad.cpp; its last read 805A3B28 is an array or struct of unknown size
+gc/platformmemory.cpp	.rodata	805A3DD8	805A40D0	provisional	11	0	window 0x8 after textscreen.cpp; its last read 805A3DCC is an array or struct of unknown size
+gc/virtualmemory.cpp	.rodata	805A40D0	805A4360	provisional	8	0	window 0x8 after platformmemory.cpp; its last read 805A40C4 is an array or struct of unknown size
+common/audio/audio_all.cpp	.rodata	805A4360	805B1DE8	provisional	1199	0	window 0x8 after virtualmemory.cpp; its last read 805A4354 is an array or struct of unknown size
 unk/unk_8006902C.cpp	.rodata	805B1DE8	805B2B78	provisional	7	0	window 0x24 after audio_all.cpp; its last read 805B1DC0 is an array or struct of unknown size
 common/database/database_all.cpp	.rodata	805B2B78	805B6E20	provisional	437	1	window 0xc after unk_8006902C.cpp; its last read 805B2B68 is an array or struct of unknown size
 common/frontend/frontend_all.cpp	.rodata	805B6E20	805C3D68	provisional	2082	0	window 0x4 after database_all.cpp; its last read 805B6E18 is an array or struct of unknown size
@@ -36,13 +36,13 @@ common/debug/debug_all.cpp	.rodata	805EBAC0	805F3568	provisional	741	2	window 0x
 common/frontend/screens/screens_all.cpp	.rodata	805F3568	805FDA00	provisional	2081	0	window 0x8 after debug_all.cpp; its last read 805F355C is an array or struct of unknown size
 common/tourneylogic/tourneylogic_all.cpp	.rodata	805FDA00	80602EC8	exact	1380	0	padding 0x0; not a dtk symbol start; ends at 80602EC8, the first .rodata read by code outside the game objects (0x104 after its last read item of unknown size)
 unk/unk_800034A0.cpp	.bss	80686860	806868FC	exact	13	0	section start
-unk/unk_800042B0.cpp	.bss	806868FC	806869B0	provisional	19	0	window 0x8 after unk_800034A0.cpp; its last read 806868F0 is an array or struct of unknown size
-unk/unk_800057D8.cpp	.bss	806869B0	80686A4C	exact	13	0	padding 0x0
-unk/unk_80008540.cpp	.bss	80686A4C	80686AF8	provisional	17	0	window 0x8 after unk_800057D8.cpp; its last read 80686A40 is an array or struct of unknown size
-unk/unk_8000C2C4.cpp	.bss	80686AF8	80686B94	exact	13	0	padding 0x0
-unk/unk_8000D650.cpp	.bss	80686B94	80686C30	provisional	13	0	window 0x8 after unk_8000C2C4.cpp; its last read 80686B88 is an array or struct of unknown size
-unk/unk_8000E618.cpp	.bss	80686C30	80686CCC	provisional	13	0	window 0x8 after unk_8000D650.cpp; its last read 80686C24 is an array or struct of unknown size
-common/audio/audio_all.cpp	.bss	80686CCC	80687640	provisional	134	0	window 0x8 after unk_8000E618.cpp; its last read 80686CC0 is an array or struct of unknown size
+gc/discdrive.cpp	.bss	806868FC	806869B0	provisional	19	0	window 0x8 after unk_800034A0.cpp; its last read 806868F0 is an array or struct of unknown size
+gc/cardsession.cpp	.bss	806869B0	80686A4C	exact	13	0	padding 0x0
+gc/nativepad.cpp	.bss	80686A4C	80686AF8	provisional	17	0	window 0x8 after cardsession.cpp; its last read 80686A40 is an array or struct of unknown size
+gc/textscreen.cpp	.bss	80686AF8	80686B94	exact	13	0	padding 0x0
+gc/platformmemory.cpp	.bss	80686B94	80686C30	provisional	13	0	window 0x8 after textscreen.cpp; its last read 80686B88 is an array or struct of unknown size
+gc/virtualmemory.cpp	.bss	80686C30	80686CCC	provisional	13	0	window 0x8 after platformmemory.cpp; its last read 80686C24 is an array or struct of unknown size
+common/audio/audio_all.cpp	.bss	80686CCC	80687640	provisional	134	0	window 0x8 after virtualmemory.cpp; its last read 80686CC0 is an array or struct of unknown size
 unk/unk_8006902C.cpp	.bss	80687640	80687704	provisional	20	0	window 0x14 after audio_all.cpp; its last read 80687628 is an array or struct of unknown size
 common/database/database_all.cpp	.bss	80687704	806878CC	provisional	22	0	window 0x8 after unk_8006902C.cpp; its last read 806876F8 is an array or struct of unknown size
 common/frontend/frontend_all.cpp	.bss	806878CC	80687CE4	provisional	50	0	window 0xfc after database_all.cpp; its last read 806877CC is an array or struct of unknown size

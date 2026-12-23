@@ -51,12 +51,12 @@ public:
 };
 
 extern cRenderManager* lbl_8061FEDC;
-extern const unsigned short lbl_8060F128[NumDriveMessages][124];
-extern const unsigned short lbl_8060F600[];
-extern cPlatformDriveState* lbl_8060F6F8;
-extern int lbl_8060F6FC;
-extern int lbl_8060F704;
-extern int lbl_8060F708[6];
+extern const unsigned short kDriveMessages[NumDriveMessages][124];
+extern const unsigned short kLoadingMessage[];
+extern cPlatformDriveState* gDriveState;
+extern int gLastDriveStatus;
+extern int gResetRequest;
+extern int gResetButtonHeld;
 
 int DVDValidErrorState(int driveStatus);
 int UpdatePlatformDriveState(int driveStatus);
@@ -69,47 +69,47 @@ void RestoreGameVolume();
 // is back, starts them again. Returns the state of the drive.
 int HandleDriveStatus(int driveStatus)
 {
-    lbl_8060F6FC = driveStatus;
+    gLastDriveStatus = driveStatus;
     if (UpdatePlatformDriveState(driveStatus)) {
         cFEMoviePlayer::PauseMovie(1);
-        if (!lbl_8060F6F8)
+        if (!gDriveState)
             CreatePlatformDriveState();
         QuietGame();
         UpdatePlatformDriveState(driveStatus);
-        lbl_8060F6F8->mInterruptionActive = 1;
-        lbl_8060F6F8->DrawDiscMessage(driveStatus);
-        return lbl_8060F6F8->mState;
+        gDriveState->mInterruptionActive = 1;
+        gDriveState->DrawDiscMessage(driveStatus);
+        return gDriveState->mState;
     }
-    if (lbl_8060F6F8) {
-        if (lbl_8060F6F8->mInterruptionActive) {
-            lbl_8060F6F8->DrawLoadingMessage();
-            lbl_8060F6F8->ReleasePicture();
-            lbl_8060F6F8->mInterruptionActive = 0;
+    if (gDriveState) {
+        if (gDriveState->mInterruptionActive) {
+            gDriveState->DrawLoadingMessage();
+            gDriveState->ReleasePicture();
+            gDriveState->mInterruptionActive = 0;
             cFEMoviePlayer::PauseMovie(0);
             cFEMoviePlayer::RestartMovie();
             cFEManager::sDrawOnce = 1;
             RestoreGameVolume();
-            int state = lbl_8060F6F8->mState;
-            if (lbl_8060F6F8)
+            int state = gDriveState->mState;
+            if (gDriveState)
                 DestroyPlatformDriveState();
             return state;
         }
     } else {
         return NormalDriveState;
     }
-    return lbl_8060F6F8->mState;
+    return gDriveState->mState;
 }
 
 // Hides video and dispatches a pending reset when platform polling is enabled.
 extern "C" void DispatchPlatformReset()
 {
-    if (lbl_8060F704 != 0 && GetPlatformPollingGate()) {
+    if (gResetRequest != 0 && GetPlatformPollingGate()) {
         GXAbortFrame();
         GXDrawDone();
         VISetBlack(1);
         VIFlush();
         VIWaitForRetrace();
-        switch (lbl_8060F704) {
+        switch (gResetRequest) {
             case RestartRequested:
                 OSResetSystem(OS_RESET_RESTART, 1, FALSE);
                 break;
@@ -135,9 +135,9 @@ extern "C" int PollPlatformResetAndDrive(int, int)
     do {
         DispatchPlatformReset();
         if (OSGetResetSwitchState()) {
-            lbl_8060F708[0] = 1;
-        } else if (lbl_8060F708[0] && !lbl_8060F704 && state != FatalDriveState) {
-            lbl_8060F704 = state != NormalDriveState ? HotResetRequested : RestartRequested;
+            gResetButtonHeld = 1;
+        } else if (gResetButtonHeld && !gResetRequest && state != FatalDriveState) {
+            gResetRequest = state != NormalDriveState ? HotResetRequested : RestartRequested;
         }
         if (!GetPlatformPollingGate())
             break;
@@ -177,8 +177,8 @@ int DVDValidErrorState(int driveStatus)
 int UpdatePlatformDriveState(int driveStatus)
 {
     int state = DVDValidErrorState(driveStatus);
-    if (lbl_8060F6F8)
-        lbl_8060F6F8->mState = state;
+    if (gDriveState)
+        gDriveState->mState = state;
     if (state != NormalDriveState)
         return 1;
     return 0;
@@ -187,26 +187,26 @@ int UpdatePlatformDriveState(int driveStatus)
 // Replaces the current drive-state holder with a new one.
 void CreatePlatformDriveState()
 {
-    if (lbl_8060F6F8)
+    if (gDriveState)
         DestroyPlatformDriveState();
-    lbl_8060F6F8 = new cPlatformDriveState;
+    gDriveState = new cPlatformDriveState;
 }
 
 // Ends the interruption interface and releases the drive-state holder.
 void DestroyPlatformDriveState()
 {
-    lbl_8060F6F8->ReleasePicture();
-    delete lbl_8060F6F8;
-    lbl_8060F6F8 = 0;
+    gDriveState->ReleasePicture();
+    delete gDriveState;
+    gDriveState = 0;
 }
 
 // Starts in the normal drive state with no interruption or pending reset.
 cPlatformDriveState::cPlatformDriveState()
 {
     mInterfaceActive = 0;
-    lbl_8060F6FC = 0;
+    gLastDriveStatus = 0;
     mState = NormalDriveState;
-    lbl_8060F704 = 0;
+    gResetRequest = 0;
     mInterruptionActive = 0;
 }
 
@@ -229,7 +229,7 @@ void cPlatformDriveState::SavePicture()
 // Asks for patience once the disc is back, over the kept picture.
 void cPlatformDriveState::DrawLoadingMessage()
 {
-    lbl_8061FEDC->ShowMessage(lbl_8060F600, 0);
+    lbl_8061FEDC->ShowMessage(kLoadingMessage, 0);
     lbl_8061FEDC->DrawSavedPicture();
 }
 
@@ -244,14 +244,14 @@ void cPlatformDriveState::ReleasePicture()
 void cPlatformDriveState::DrawDiscMessage(int driveStatus)
 {
     SavePicture();
-    lbl_8061FEDC->ShowMessage(lbl_8060F128[DVDValidErrorState(driveStatus)], 1);
+    lbl_8061FEDC->ShowMessage(kDriveMessages[DVDValidErrorState(driveStatus)], 1);
 }
 
 // Restores the active holder's normal state and clears the last reported status.
 void cPlatformDriveState::Reset()
 {
-    lbl_8060F6F8->mState = NormalDriveState;
-    lbl_8060F6FC = 0;
+    gDriveState->mState = NormalDriveState;
+    gLastDriveStatus = 0;
 }
 
 // Turns the sound down a little every time the disc problem is seen, until it is silent.

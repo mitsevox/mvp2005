@@ -1,5 +1,5 @@
-#ifndef UNK_800057D8_H
-#define UNK_800057D8_H
+#ifndef GC_CARDSESSION_H
+#define GC_CARDSESSION_H
 
 #include "realmemcard/gc_interface.h"
 #include "unk/unk_8016FF40.h"
