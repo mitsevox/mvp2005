@@ -2006,12 +2006,10 @@ void cPlayer::PrepareModel(int track)
                         scene->SetIrradiance(light->mIrradiance[LIGHT_AREA_FIELD]);
 
                         float* values = 0;
-                        const EAGL::Model::Variable* end;
                         const EAGL::Model* model = choice->mSelected->mModel;
                         EAGL::Model::VariableTable::iterator variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
-                        end = model->GetVariableTable().end().mVariable;
-                        if (variable.mVariable != end) {
+                        if (variable != model->GetVariableTable().end()) {
                             if (!GetValue(variable.mVariable, values))
                                 values = 0;
                         }
@@ -2023,8 +2021,7 @@ void cPlayer::PrepareModel(int track)
                         model = choice->mBody.mModel;
                         variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
-                        end = model->GetVariableTable().end().mVariable;
-                        if (variable.mVariable != end) {
+                        if (variable != model->GetVariableTable().end()) {
                             if (!GetValue(variable.mVariable, values))
                                 values = 0;
                         }

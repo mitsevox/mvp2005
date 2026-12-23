@@ -1,5 +1,6 @@
 #include "eagl/dlopen.h"
 #include "eagl/printmessage.h"
+#include "eagl/singledraw.h"
 
 #include <string.h>
 
@@ -12,11 +13,32 @@ SymbolPool DynamicLoader::gSymbolPool;
 ConstructorPool DynamicLoader::gConsPool;
 RuntimeAllocConstructorPool DynamicLoader::gRuntimeAllocConsPool;
 
+// Whether a loaded file's version should be checked. Nothing in the game reads it.
+bool DynamicLoader::VersionCheck = true;
+
 namespace EAGL {
 namespace Loader {
-extern OpenObject* gOpenObjects;
+// The files that are loaded now, the newest first.
+OpenObject* gOpenObjects = 0;
 } // namespace Loader
 } // namespace EAGL
+
+// The names of the types of things that loaded files can hold.
+const char DynamicLoader::ModelType[] = "Model";
+const char DynamicLoader::BBoxType[] = "BBOX";
+const char DynamicLoader::TARType[] = "EAGL::TAR";
+const char DynamicLoader::ShapeType[] = "SHAPE";
+const char DynamicLoader::AnimBankType[] = "AnimationBank";
+const char DynamicLoader::BoneType[] = "Bone";
+const char DynamicLoader::SkeletonType[] = "Skeleton";
+const char DynamicLoader::MorphType[] = "Morph";
+const char DynamicLoader::VersionType[] = "EAGL_TOOLLIB_VERSION";
+const char DynamicLoader::AnimClipSetType[] = "AnimClipSet";
+const char DynamicLoader::AnimIdType[] = "AnimId";
+const char DynamicLoader::PosePaletteBankType[] = "PosePaletteBank";
+
+// How many addresses a loader's patch table starts with. Nothing in the game reads it.
+const int DynamicLoader::kDefaultMaxPatchAddresses = 64;
 
 // ELF's section types, by their names in EA's messages and the ELF and MIPS specifications.
 enum SectionType {
@@ -587,10 +609,10 @@ static inline const char* FindType(const char* end) {
 // Finds the address of the symbol with this name and type, then asks the search callback.
 bool DynamicLoader::GetAddr(const char* type, const char* name, void*& result) const {
     result = 0;
-    const OpenObject* object = (const OpenObject*)handle;
-    if (object == 0)
+    if (handle == 0)
         return false;
 
+    const OpenObject* object = (const OpenObject*)handle;
     const OpenObject::SymbolEntry* symbols = object->symbols;
     int i = object->hashBuckets[HashName(name) & 0xFF];
     while (i != -1) {

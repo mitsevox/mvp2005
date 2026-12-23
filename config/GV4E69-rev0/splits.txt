@@ -946,6 +946,7 @@ eagl/Unk803BD944.cpp:
 
 eagl/spheremapmanager.cpp:
 	.text       start:0x803D5130 end:0x803D6144
+	.rodata     start:0x8060A500 end:0x8060AC70
 
 eagl/model.cpp:
 	.text       start:0x803D6144 end:0x803D7830
@@ -958,6 +959,7 @@ eagl/platform_model.cpp:
 
 eagl/Unk803D7868.cpp:
 	.text       start:0x803D7868 end:0x803D7B40
+	.rodata     start:0x8060AE28 end:0x8060AE6C
 
 eagl/device.cpp:
 	.text       start:0x803D7B40 end:0x803D7ED4
@@ -1040,6 +1042,9 @@ eagl/viewport_cmn.cpp:
 
 eagl/profiler_cmn.cpp:
 	.text       start:0x803E2248 end:0x803E3280
+	.ctordtor   start:0x805A2D00 end:0x805A2D04 align:4
+	.rodata     start:0x8060C8A8 end:0x8060C980
+	.data       start:0x8062C318 end:0x8062C5B8 align:4
 
 eagl/fonteagl.cpp:
 	.text       start:0x803E3280 end:0x803E3C08
@@ -1076,9 +1081,15 @@ eagl/cmnstateprop.cpp:
 
 eagl/dlopen.cpp:
 	.text       start:0x803E7E88 end:0x803E9C20
+	.ctordtor   start:0x805A2D08 end:0x805A2D0C align:4
+	.rodata     start:0x8060D134 end:0x8060D924
+	.data       start:0x8062C678 end:0x8062C680
+	.bss        start:0x806AAB6C end:0x806AABD0
 
 eagl/sympool.cpp:
 	.text       start:0x803E9C20 end:0x803EA2C4
+	.rodata     start:0x8060D924 end:0x8060D958
+	.data       start:0x8062C680 end:0x8062C684
 
 eagl/bitfield.cpp:
 	.text       start:0x803EA2C4 end:0x803EA338

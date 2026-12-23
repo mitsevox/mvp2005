@@ -46,3 +46,10 @@ eagl/viewport.cpp	.rodata	filler	0x8060C8A0	0x8060C8A0	our object pads 4 bytes a
 rcmp/hwvideodisplaylist.cpp	.rodata	leftover	0x80605E60	0x80605E88	the YUV to RGB factors 1.402, -0.344, -0.714 and 1.772, 0, 255 and two integer conversion constants of a function the linker dropped after iDraw
 rcmp/bigswizzler.cpp	.rodata	leftover	0x80605F74	0x80605F88	a zero, an unsigned conversion constant, 1/16 and the padding at the end, of a function the linker dropped after NEW_tBigSwizzlerTexture
 rcmp/avplayer.cpp	.rodata	leftover	0x80605FC8	0x80605FD0	the double 2147483648 a second time, of a function the linker dropped
+eagl/dlopen.cpp	.rodata	leftover	0x8060D170	0x8060D190	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in eagl/model.cpp
+eagl/dlopen.cpp	.rodata	leftover	0x8060D69C	0x8060D6A4	string "Model", of a function the linker dropped between Resolve and Initialize
+eagl/dlopen.cpp	.rodata	leftover	0x8060D8F4	0x8060D914	string "DynamicLoader::AddPatchAddress", of a function the linker dropped after dlsym
+eagl/spheremapmanager.cpp	.rodata	leftover	0x8060A53C	0x8060A55C	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in eagl/model.cpp
+eagl/spheremapmanager.cpp	.rodata	leftover	0x8060A57C	0x8060A640	a line of equals signs and the text of EAGL's 'has been deprecated' warning for SetSphereMapFilename, which names SetSphereModelFile as its replacement; the linker dropped the function
+eagl/spheremapmanager.cpp	.rodata	filler	0x8060A640	0x8060A640	our object pads 4 bytes before BuildHemisphere's int-to-float double; with the leftovers in place it needs none
+eagl/spheremapmanager.cpp	.rodata	leftover	0x8060AC68	0x8060AC70	string "shape_", after the last constant our code uses, of a function the linker dropped
