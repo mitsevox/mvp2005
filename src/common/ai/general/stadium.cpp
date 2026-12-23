@@ -63,7 +63,7 @@ const char* gFieldGroupNames[NUM_FIELD_GROUPS] = {
 };
 
 // The part of the ballpark's model that is the mound, for the players' shadows.
-cActorRenderClient* gMoundPart;
+cActorRenderClient* gMoundPart = 0;
 
 // The share of the way that the wind turns in a frame to its next direction.
 float gWindTurnShare = 0.01f;
@@ -1276,26 +1276,27 @@ void cStadiumScoreboard::UpdateDigits()
     cInGameTeam& visitors = state->mTeams[TEAM_AWAY];
 
     int side = state->GetBattingSide();
-    cPlayerRatings& batter =
-        *scene->GetPlayerByID(side, state->mTeams[side].GetCurrentBatterID());
+    cInGameTeam& batting = state->mTeams[side];
+    cPlayerRatings& batter = *scene->GetPlayerByID(
+        side, batting.mPlayers.mEntries[batting.GetCurrentBatterIndex()].mPlayerID);
     int number = batter.Get(PLAYERATTRIB_JERSEYNUM);
-    int numberOnes = number % 10;
-    int numberTens = number / 10 % 10;
-    int balls = state->GetBalls();
-    int strikes = state->GetStrikes();
-    int outs = state->GetOuts();
-    int inning = (state->GetInning() + 1) % 10;
+    const int numberOnes = number % 10;
+    const int numberTens = number / 10 % 10;
+    const int balls = state->GetBalls();
+    const int strikes = state->GetStrikes();
+    const int outs = state->GetOuts();
+    const int inning = (state->GetInning() + 1) % 10;
 
-    int homeErrors = home.GetErrors() % 10;
-    int homeHitsOnes = home.GetHits() % 10;
-    int homeHitsTens = home.GetHits() / 10 % 10;
-    int homeRunsOnes = home.GetRuns() % 10;
-    int homeRunsTens = home.GetRuns() / 10 % 10;
-    int visitorErrors = visitors.GetErrors() % 10;
-    int visitorHitsOnes = visitors.GetHits() % 10;
-    int visitorHitsTens = visitors.GetHits() / 10 % 10;
-    int visitorRunsOnes = visitors.GetRuns() % 10;
-    int visitorRunsTens = visitors.GetRuns() / 10 % 10;
+    const int homeErrors = home.GetErrors() % 10;
+    const int homeHitsOnes = home.GetHits() % 10;
+    const int homeHitsTens = home.GetHits() / 10 % 10;
+    const int homeRunsOnes = home.GetRuns() % 10;
+    const int homeRunsTens = home.GetRuns() / 10 % 10;
+    const int visitorErrors = visitors.GetErrors() % 10;
+    const int visitorHitsOnes = visitors.GetHits() % 10;
+    const int visitorHitsTens = visitors.GetHits() / 10 % 10;
+    const int visitorRunsOnes = visitors.GetRuns() % 10;
+    const int visitorRunsTens = visitors.GetRuns() / 10 % 10;
 
     anims->SetFrame(saABT, numberTens, 0);
     anims->SetFrame(saABO, numberOnes, 0);
@@ -1435,8 +1436,7 @@ void cStadiumScoreboard::ClientSlot5()
         case STADIUM_SHEANITE: {
             const float off = 0.1f;
             const float on = 0.1f;
-            float phase = time - (int)(time / (off + on)) * (off + on);
-            anims->SetFrame(saLITUP00, phase >= off, 0);
+            anims->SetFrame(saLITUP00, time - (int)(time / (off + on)) * (off + on) >= off, 0);
             break;
         }
         case STADIUM_VENUDAY:
@@ -1446,8 +1446,8 @@ void cStadiumScoreboard::ClientSlot5()
                 if (GetResourceTagValue(store, "Celebration") == 5) {
                     float step = 0.25f;
                     for (int i = 0; i <= 3; ++i) {
-                        int frame = (int)(time / step);
-                        if (StadiumFrameDistance(i - frame % 4) <= 1)
+                        int light = (int)(time / step) % 4;
+                        if (StadiumFrameDistance(light - i) <= 1)
                             anims->SetFrame(saLITUP00 + i, 1, 0);
                         else
                             anims->SetFrame(saLITUP00 + i, 0, 0);
@@ -1456,8 +1456,8 @@ void cStadiumScoreboard::ClientSlot5()
             } else {
                 float step = 0.05f;
                 for (int i = 0; i <= 19; ++i) {
-                    int frame = (int)(time / step);
-                    if (StadiumFrameDistance(i - frame % 20) <= 1)
+                    int light = (int)(time / step) % 20;
+                    if (StadiumFrameDistance(light - i) <= 1)
                         anims->SetFrame(saLITUP00 + i, 1, 0);
                     else
                         anims->SetFrame(saLITUP00 + i, 0, 0);
@@ -1468,8 +1468,7 @@ void cStadiumScoreboard::ClientSlot5()
         case STADIUM_PNCPNITE: {
             const float off = 0.1f;
             const float on = 0.1f;
-            float phase = time - (int)(time / (off + on)) * (off + on);
-            anims->SetFrame(saLITUP00, phase >= off, 0);
+            anims->SetFrame(saLITUP00, time - (int)(time / (off + on)) * (off + on) >= off, 0);
             break;
         }
         }

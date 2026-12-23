@@ -11,6 +11,7 @@
 #include "realcore/realmem.h"
 #include "realgraph/realfont/font.h"
 #include "common/render/native_render_api.h"
+#include "common/render/scenerender.h"
 
 #include "common/render/debugtext.cpp"
 #include "common/render/loadingscreens.cpp"
