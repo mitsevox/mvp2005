@@ -18,7 +18,6 @@ class	Unk80329AAC	src/common/debug/unk_80329908.h
 class	Unk8033CAB4	src/common/curves.cpp
 class	Unk8033CB30	src/common/curves.cpp
 class	Unk8033CC0C	src/common/curves.cpp
-class	Unk80353BF8	src/common/database/season.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
 class	Unk80357A80	src/gamelib/gamelibhooks.h
@@ -757,6 +756,8 @@ symbol	Unk18__22GeomIntersectionRecord	0x8035F618
 symbol	Unk70__19cStadiumUpgradeBase	0x80361708
 symbol	Unk78__19cStadiumUpgradeBase	0x80361710
 symbol	Unk88__19cStadiumUpgradeBase	0x8036171C
+symbol	Unk30__t13cPickListBase1Z14eTradePosition	0x803621C8
+symbol	Unk38__t13cPickListBase1Z14eTradePosition	0x80362220
 symbol	Unk30__t13cPickListBase1Zf	0x80362584
 symbol	Unk38__t13cPickListBase1Zf	0x803625DC
 symbol	AssetSlot17__10cAnimAsset	0x80362EF8

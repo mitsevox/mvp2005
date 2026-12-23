@@ -329,20 +329,6 @@ private:
     char mPad00[0x18];
 };
 
-// Six entries of unknown use. In progress: only the size of the whole is known.
-class Unk80353BF8 {
-public:
-    struct Entry {
-        Entry() {}
-
-        char mPad000[0x634];
-    };
-
-private:
-    Entry mEntries[6];
-    int mUnk2538;
-};
-
 // How far the offseason is.
 enum eOffseasonStage {
     OFFSEASON_PREPARE,
@@ -450,7 +436,7 @@ struct cSeasonData {
     cStandings* mSingleAStandings;     // 0x0C
     cPlayerDemands* mPlayerDemands;    // 0x10
     cStaffDemands* mStaffDemands;      // 0x14
-    Unk80353BF8* mUnk18;               // 0x18
+    cTradeTeams* mTradeTeams;          // 0x18
     cSeasonSchedule* mSchedule;        // 0x1C
     cGameSimulator* mSimulator;        // 0x20
     cRosterMoves* mRosterMoves;        // 0x24
@@ -514,6 +500,7 @@ public:
     cSeasonAwards* GetAwards() const { return mData.mAwards; }
     cSeasonPoints* GetPoints() const { return mData.mPoints; }
     cPlayerDemands* GetPlayerDemands() const { return mData.mPlayerDemands; }
+    cTradeTeams* GetTradeTeams() const { return mData.mTradeTeams; }
     cStaffDemands* GetStaffDemands() const { return mData.mStaffDemands; }
 
     // Make and delete what the season works with.

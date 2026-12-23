@@ -2,6 +2,7 @@
 // file name is ours, and so is the choice of folder: it is the parent of common/tourneylogic/offseason,
 // where EA kept audionames.cpp. That file's code is in here, and so is that of EA's
 // common/database/components/datalookup.cpp (docs/filemap.md "The remaining game objects").
+#include "common/ai/general/fieldpoints.h"
 #include "common/animation/randomgenerator.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databaseemail.h"
@@ -13,6 +14,7 @@
 #include "common/database/happiness.h"
 #include "common/database/seasoncalendar.h"
 #include "common/database/teamrecords.h"
+#include "common/database/trademaker.h"
 #include "common/database/tradeteam.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/ingamestate.h"
@@ -40,6 +42,7 @@
 #include "common/database/ownerstadium.h"
 #include "realcore/realmath.h"
 #include "realcore/realmem.h"
+#include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/synctask.h"
 #include "realcore/realstd/ustr.h"
 #include "common/database/databasedescriptorops.h"
@@ -2377,18 +2380,9 @@ static inline float RandomFraction()
 }
 
 extern "C" {
-void fn_80542FCC();
-int fn_80545BB8(DatabaseLinkRow* trade, int unk);
-}
-
-extern "C" {
 int strcasecmp(const char* first, const char* second);
-void fn_8055F5A0(unsigned int team);
-// Whether a player would earn his place in a team.
-int fn_8055F104(unsigned int team, unsigned int player, int unk, int* unk2);
-void fn_8055D124(cDatabaseTableManager* manager, unsigned int team);
 void fn_80560B44(unsigned int organization, int day, int unk);
-int fn_8055EBAC(unsigned int team, cPickList<int>* freeAgents);
+void fn_80562E34(unsigned int team);
 }
 
 static int RecoverStamina(int stamina, int fullStamina, int trainer);
@@ -4416,7 +4410,7 @@ static void PickAllStarTeam(int league)
         manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player, 0);
         manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player, 0);
     }
-    fn_8055F5A0(team);
+    RebuildTeam(team);
 
     SortTeamsByWins(&teams, 0);
     teams.Rewind();
@@ -4994,6 +4988,1053 @@ void cDraftRoster::FillFromPicks()
             }
         }
     }
+}
+
+// Adds a player as long as there is room. A full list drops its last player and puts the new one in front of the
+// first that he beats, from the second place on. Mode 3 is for the first place alone, and no caller asks for it.
+// FindMove passes the players from the best down, so nobody beats a full list.
+void cTradeCandidates::Insert(int row, float rating, int mode)
+{
+    unsigned int i = 0;
+    if (mRows.GetCount() < mRows.GetCapacity()) {
+        if (mode <= 2) {
+            mRows.Append(row);
+            mRatings.Append(rating);
+        } else if (mRows.GetCount() == 0 && mode == 3) {
+            mRows.Append(row);
+            mRatings.Append(rating);
+        }
+    } else {
+        for (; i < mRows.GetCapacity(); ++i) {
+            if (mRatings[i] < rating && ((i > 0 && mode <= 2) || (i == 0 && mode == 3))) {
+                mRatings.Remove(mRatings.GetCount() - 1);
+                mRows.Remove(mRows.GetCount() - 1);
+                mRatings.InsertAt(i, rating);
+                mRows.InsertAt(i, row);
+                break;
+            }
+        }
+    }
+}
+
+// Has no team yet.
+cTradeMaker::cTradeMaker()
+{
+}
+
+// Takes the team that looks for a move, and the day.
+void cTradeMaker::SetTeam(unsigned int team, int day)
+{
+    mDay = day;
+    mTeam = team;
+}
+
+// The place in the list of the teams where the search for a trade stopped.
+int gLastTradeTeam = -1;
+
+// Starts again with the first team.
+void ResetTradeSearch()
+{
+    gLastTradeTeam = -1;
+}
+
+// Decides whether the second team of a trade takes it, and why not. A difference in the number of players is made up
+// with the value of the first player of a team. EA's mistake: the last test of the ages repeats the first.
+int cTradeMaker::Judge(const DatabaseLinkRow* trade)
+{
+    unsigned int i = 0;
+    unsigned int j;
+    int verdict = TRADE_ACCEPTED;
+    unsigned int team = GetDatabaseLinkSectionKey(trade, 0);
+    unsigned int otherTeam = GetDatabaseLinkSectionKey(trade, 1);
+    unsigned int count = CountDatabaseLinkSectionWords(trade, 0);
+    unsigned int otherCount = CountDatabaseLinkSectionWords(trade, 1);
+    int tier = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLL_TIER, otherTeam);
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (count == 0)
+        verdict = TRADE_ONE_SIDED;
+    if (otherCount == 0)
+        verdict = TRADE_ONE_SIDED;
+    if (verdict == TRADE_ACCEPTED) {
+        for (i = 0; i < 2; ++i) {
+            int side = i != 0;
+            unsigned int sideTeam = GetDatabaseLinkSectionKey(trade, side);
+            for (j = 0; j < CountDatabaseLinkSectionWords(trade, side); ++j) {
+                unsigned int player = GetDatabaseLinkSectionWord(trade, side, j);
+                if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player)) {
+                    verdict = TRADE_INJURED;
+                    break;
+                }
+                for (unsigned int list = 0; list < NUM_DISABLED_LISTS; ++list) {
+                    if (manager->IsDisabledPlayer(sideTeam, list, player)) {
+                        verdict = TRADE_DISABLED;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    float salaries = 0.0f;
+    float otherSalaries = 0.0f;
+    if (verdict == TRADE_ACCEPTED
+        && (manager->GetSavedGameOptions()->mUsesBudget == 1 || cFESettings::Get()->IsOwner())) {
+        for (i = 0; i < count; ++i) {
+            salaries += manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, GetDatabaseLinkSectionWord(trade, 0, i))
+                        * manager->GetSalaryStep();
+            salaries += manager->GetSalaryBase();
+        }
+        for (i = 0; i < otherCount; ++i) {
+            otherSalaries += manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, GetDatabaseLinkSectionWord(trade, 1, i))
+                        * manager->GetSalaryStep();
+            otherSalaries += manager->GetSalaryBase();
+        }
+        unsigned int organization = manager->GetOrganization(team);
+        unsigned int otherOrganization = manager->GetOrganization(otherTeam);
+        float money = manager->GetMoneyLeft(organization);
+        float otherMoney = manager->GetMoneyLeft(otherOrganization);
+        if ((!cFESettings::Get()->IsOwner() || manager->GetLabelRowWord(0) != organization)
+            && money + otherSalaries - salaries < 0.0f)
+            verdict = TRADE_TOO_EXPENSIVE;
+        if (otherMoney + salaries - otherSalaries < 0.0f)
+            verdict = TRADE_TOO_EXPENSIVE;
+    }
+    float gain = 0.0f;
+    float otherBest = 0.0f;
+    float best = 0.0f;
+    unsigned int numWanted;
+    unsigned int numOffered;
+    if (verdict == TRADE_ACCEPTED) {
+        float value = 0.0f;
+        float otherTotal = 0.0f;
+        float total = 0.0f;
+        numWanted = CountDatabaseLinkSectionWords(trade, 1);
+        numOffered = CountDatabaseLinkSectionWords(trade, 0);
+        for (i = 0; i < numWanted; ++i) {
+            unsigned int player = GetDatabaseLinkSectionWord(trade, 1, i);
+            unsigned int playerTeam = manager->GetPlayerTeam(player);
+            cTradeTeam* tradeTeam = cSeason::Get()->GetTradeTeams()->FindTeam(playerTeam);
+            value = tradeTeam->GetPlayerValue(tradeTeam->FindPlayer(player), tier);
+            if (value > otherBest)
+                otherBest = value;
+            if (manager->IsOnTradeBlock(playerTeam, player))
+                value -= 0.05f;
+            otherTotal += value;
+        }
+        value = 0.0f;
+        for (i = 0; i < numOffered; ++i) {
+            unsigned int player = GetDatabaseLinkSectionWord(trade, 0, i);
+            unsigned int playerTeam = manager->GetPlayerTeam(player);
+            cTradeTeam* tradeTeam = cSeason::Get()->GetTradeTeams()->FindTeam(playerTeam);
+            value = tradeTeam->GetPlayerValue(tradeTeam->FindPlayer(player), tier);
+            if (value > best)
+                best = value;
+            total += value;
+        }
+        if (numWanted != numOffered) {
+            const float second = 0.8f;
+            const float third = 0.55f;
+            for (j = 0; j < 2; ++j) {
+                int side = j == 0;
+                int against = side == 1 ? 0 : 1;
+                float* sideTotal = side == 1 ? &otherTotal : &total;
+                cTradeTeam* tradeTeam
+                    = cSeason::Get()->GetTradeTeams()->FindTeam(GetDatabaseLinkSectionKey(trade, side));
+                unsigned int players = CountDatabaseLinkSectionWords(trade, side);
+                unsigned int others = CountDatabaseLinkSectionWords(trade, against);
+                if (others == 2 && players == 1) {
+                    *sideTotal += tradeTeam->GetPlayerValue(0, tier) * second;
+                } else if (others == 3) {
+                    if (players == 1)
+                        *sideTotal += tradeTeam->GetPlayerValue(0, tier) * second
+                                      + tradeTeam->GetPlayerValue(0, tier) * third;
+                    else if (players == 2)
+                        *sideTotal += tradeTeam->GetPlayerValue(0, tier) * third;
+                }
+            }
+        }
+        gain = total - otherTotal;
+        verdict = TRADE_TOO_LITTLE;
+        if (gain > -0.03f)
+            verdict = TRADE_ACCEPTED;
+    }
+    if (verdict == TRADE_ACCEPTED) {
+        if ((numWanted > 1 || numOffered > 1) && best + 0.1f < otherBest)
+            verdict = TRADE_NO_STAR;
+    }
+    if (verdict == TRADE_ACCEPTED && manager->GetSavedGameOptions()->mUsesBudget == 1) {
+        float saved = otherSalaries - salaries;
+        if (saved < 0.0f) {
+            float worth = gain * 50000000.0f;
+            float cost = saved * saved;
+            if (gain < 0.0f)
+                worth = 1.0f;
+            if (cost <= 62500.0f)
+                cost = 2.0f;
+            if (worth < cost)
+                verdict = TRADE_NOT_WORTH_SALARY;
+        }
+    }
+    if (verdict == TRADE_ACCEPTED) {
+        int age = 0;
+        float winningPercentage = manager->ReadLookupPairFloatByKey(
+            TEAM_RECORD_WIN_PERCENTAGE,
+            manager->ReadPayloadIntByKey(ORG_TEAM_MLB,
+                                         manager->GetOrganization(GetDatabaseLinkSectionKey(trade, 1))),
+            1);
+        int players = CountDatabaseLinkSectionWords(trade, 0);
+        int otherPlayers = CountDatabaseLinkSectionWords(trade, 1);
+        PackedCalendarDate today = GetDayDate(manager->GetGameDay(0, kTeamLevelMajor));
+        int year = today.year;
+        int k;
+        for (k = 0; k < players; ++k) {
+            age += year
+                   - (unsigned short)manager->ReadAuxiliaryFloatByKey(PLAYER_BIRTH_YEAR,
+                                                                      GetDatabaseLinkSectionWord(trade, 0, k));
+        }
+        age /= players;
+        int otherAge = 0;
+        for (k = 0; k < otherPlayers; ++k) {
+            otherAge += year
+                        - (unsigned short)manager->ReadAuxiliaryFloatByKey(PLAYER_BIRTH_YEAR,
+                                                                           GetDatabaseLinkSectionWord(trade, 1, k));
+        }
+        otherAge /= otherPlayers;
+        if (age > 33 && winningPercentage < 0.48f && otherAge <= 25)
+            verdict = TRADE_WRONG_AGE;
+        if (otherAge > 33) {
+            if (winningPercentage > 0.52f && age <= 25 && gain < 0.2f)
+                verdict = TRADE_WRONG_AGE;
+        } else if (otherAge <= 25 && winningPercentage < 0.48f && age > 33) {
+            verdict = TRADE_WRONG_AGE;
+        }
+    }
+    if (verdict == TRADE_ACCEPTED) {
+        int place;
+        unsigned int newTeam = GetDatabaseLinkSectionKey(trade, 1);
+        unsigned int players = CountDatabaseLinkSectionWords(trade, 0);
+        for (i = 0; i < players; ++i) {
+            if (!WouldMakeRoster(newTeam, GetDatabaseLinkSectionWord(trade, 0, i), kTeamLevelAA, &place)) {
+                verdict = TRADE_NO_PLACE;
+                break;
+            }
+        }
+    }
+    if (verdict == TRADE_ACCEPTED) {
+        unsigned int user = manager->GetLabelRowWord(0);
+        unsigned int organization = manager->GetOrganization(GetDatabaseLinkSectionKey(trade, 0));
+        unsigned int otherOrganization = manager->GetOrganization(GetDatabaseLinkSectionKey(trade, 1));
+        if (organization != user && otherOrganization != user) {
+            int trades = manager->ReadPayloadValueByKey(ORG_CPU_ACCEPTED_TRADES, otherOrganization);
+            if (trades <= 2)
+                manager->WritePayloadValueByKey(ORG_CPU_ACCEPTED_TRADES, otherOrganization, trades + 1);
+        }
+    }
+    return verdict;
+}
+
+// Loads the team and those it may trade with. The second call finds what the first has loaded.
+int cTradeMaker::LoadTeams()
+{
+    cSeason::Get()->GetTradeTeams()->Load(mTeam);
+    cSeason::Get()->GetTradeTeams()->FindTeam(mTeam);
+    return 1;
+}
+
+// A place in a list of a length, at random, or 0 when the list is empty.
+static inline unsigned int PickIndex(unsigned int count)
+{
+    if (count)
+        return rand() % count;
+    return 0;
+}
+
+// One of the first seven positions, at random: not the two for players of several positions.
+static inline eTradePosition PickPosition()
+{
+    return (eTradePosition)(rand() % kNumSinglePositions);
+}
+
+// Looks at one position, at random, for a free agent who is better than what the team needs most, and either
+// signs one or looks for a trade.
+int cTradeMaker::FindMove(cPickList<int>* freeAgents, DatabaseLinkRow* trade, DatabaseLinkCompanionRow* signing,
+                          int* isTrade, int onlyFreeAgents)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cTradeTeam* team = cSeason::Get()->GetTradeTeams()->FindTeam(mTeam);
+    unsigned int i = 0;
+    cTradeCandidates candidates;
+    ClearDatabaseLinkRow(trade);
+    eTradePosition position = PickPosition();
+    unsigned int count = freeAgents->GetCount();
+    for (; i < count; ++i) {
+        unsigned int player = (*freeAgents)[i];
+        unsigned int row = manager->GetPlayerRow(player);
+        if (!manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, row)
+            && GetTradePosition(manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_PRIMARY_POSITION, row)) == position) {
+            float overall = GetPlayerOverall(player, 0);
+            if (overall > team->mNeeds[0].mStrength)
+                candidates.Insert(row, overall, 0);
+        }
+    }
+    unsigned int found = candidates.GetCount();
+    unsigned int teams;
+    if (onlyFreeAgents)
+        teams = 0;
+    else
+        teams = cSeason::Get()->GetTradeTeams()->GetCount() - 1;
+    unsigned int choice = 0;
+    if (found) {
+        if (manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_STARPOWER, candidates.GetRow(0)) <= 2)
+            choice = PickIndex(found + teams);
+    } else {
+        if (teams == 0)
+            return 0;
+        choice = PickIndex(teams);
+    }
+    if (teams + found == 0)
+        return 0;
+    int isDone;
+    if (choice < found) {
+        *isTrade = 0;
+        isDone = SignFreeAgent(candidates.GetRow(choice), signing);
+    } else {
+        *isTrade = 1;
+        isDone = FindTrade(position, trade);
+    }
+    return isDone;
+}
+
+// Puts the values of a list in a random order.
+static void Shuffle(cPickListBase<int>* list)
+{
+    unsigned int count = list->GetCount();
+    if (count > 1) {
+        unsigned int left = count;
+        for (unsigned int i = 0; i < count; ++i) {
+            unsigned int place = PickIndex(left);
+            --left;
+            list->Swap(left, place);
+        }
+    }
+}
+
+// Looks for players of another team of the same level that the team can get for as many of its own, one to three.
+// It takes players from the other's trade block, or else those worth about as much as its own at the position. EA's
+// mistakes: after the first team it compares them with the average of the players it wanted from the team before,
+// which is 0 divided by 0 when there were none. And it draws the positions of the players it offers and then only
+// counts them.
+int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int i;
+    unsigned int j;
+    unsigned int k;
+    int level = manager->GetTeamLevel(mTeam);
+    eTradePosition wantedStorage[kMaxTradedPlayers];
+    cPickListBase<eTradePosition> wantedPositions(wantedStorage, kMaxTradedPlayers);
+    eTradePosition offeredStorage[kMaxTradedPlayers];
+    cPickListBase<eTradePosition> offeredPositions(offeredStorage, kMaxTradedPlayers);
+    int wantedPlayers[kMaxTradedPlayers];
+    cPickListBase<int> wanted(wantedPlayers, kMaxTradedPlayers);
+    int offeredPlayers[kMaxTradedPlayers];
+    cPickListBase<int> offered(offeredPlayers, kMaxTradedPlayers);
+    int isFound = 0;
+    unsigned int numPlayers = 1;
+    cTradeTeam* team = cSeason::Get()->GetTradeTeams()->FindTeam(mTeam);
+    float random = GetRandomFraction();
+    if (random < 0.1f)
+        numPlayers = 3;
+    else if (random < 0.3f)
+        numPlayers = 2;
+    wantedPositions.Append((eTradePosition)position);
+    unsigned int tries = 0;
+    for (k = 1; k < numPlayers; ++k) {
+        int isNew;
+        do {
+            isNew = 1;
+            eTradePosition next = PickPosition();
+            for (j = 0; j < wantedPositions.GetCount(); ++j) {
+                if (next == wantedPositions[j]) {
+                    isNew = 0;
+                    break;
+                }
+            }
+            if (isNew)
+                wantedPositions.Append(next);
+            ++tries;
+            if (tries > 10)
+                return 0;
+        } while (!isNew);
+    }
+    float value = team->mStrengths[position];
+    for (k = 1; k < cSeason::Get()->GetTradeTeams()->GetCount(); ++k) {
+        cTradeTeam* other = cSeason::Get()->GetTradeTeams()->GetTeam(k);
+        if (manager->GetTeamLevel(other->GetID()) == level) {
+            offeredPositions.Clear();
+            for (j = 0; j < numPlayers; ++j) {
+                int isNew;
+                tries = 0;
+                do {
+                    isNew = 1;
+                    eTradePosition next = (eTradePosition)(rand() % kNumSinglePositions);
+                    if (tries > 10)
+                        return 0;
+                    for (i = 0; i < wantedPositions.GetCount(); ++i) {
+                        if (next == wantedPositions[i]) {
+                            isNew = 0;
+                            break;
+                        }
+                    }
+                    for (i = 0; i < offeredPositions.GetCount(); ++i) {
+                        if (next == offeredPositions[i]) {
+                            isNew = 0;
+                            break;
+                        }
+                    }
+                    if (isNew)
+                        offeredPositions.Append(next);
+                    else
+                        ++tries;
+                } while (!isNew);
+            }
+            unsigned int teamID = team->GetID();
+            unsigned int otherID = other->GetID();
+            int tier = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLL_TIER, teamID);
+            float winningPercentage
+                = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, teamID, 1);
+            float otherWinningPercentage
+                = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, otherID, 1);
+            wanted.Clear();
+            for (i = 0; i < wantedPositions.GetCount(); ++i) {
+                int wantedPosition = wantedPositions[i];
+                int isAdded = 0;
+                unsigned int count = manager->CountTradeBlock(otherID);
+                unsigned int first = PickIndex(count);
+                for (j = 0; j < count; ++j) {
+                    unsigned int player = manager->GetTradeBlockPlayer(otherID, (j + first) % count);
+                    if (other->FindPlayer(player) != -1 && wanted.Find(player) == -1 && rand() % 100 < 90) {
+                        wanted.Append(player);
+                        isAdded = 1;
+                        break;
+                    }
+                }
+                if (!isAdded) {
+                    for (j = 0; j < other->mPlayerCount; ++j) {
+                        if (wanted.Find(other->mPlayers[j].mPlayer) == -1
+                            && other->mPlayers[j].mPosition == wantedPosition
+                            && other->IsFairMatch(j, tier, value, 0.07f, 0.06f, otherWinningPercentage)) {
+                            wanted.Append(other->mPlayers[j].mPlayer);
+                            break;
+                        }
+                    }
+                }
+            }
+            value = 0.0f;
+            for (i = 0; i < wanted.GetCount(); ++i)
+                value += other->GetPlayerValue(other->FindPlayer(wanted[i]), tier);
+            value /= wanted.GetCount();
+            offered.Clear();
+            for (i = 0; i < offeredPositions.GetCount(); ++i) {
+                int isAdded = 0;
+                unsigned int id = team->GetID();
+                unsigned int count = manager->CountTradeBlock(id);
+                unsigned int first = PickIndex(count);
+                for (j = 0; j < count; ++j) {
+                    unsigned int player = manager->GetTradeBlockPlayer(id, (j + first) % count);
+                    int index = team->FindPlayer(player);
+                    if (index != -1 && offered.Find(player) == -1 && rand() % 100 < 99
+                        && team->IsFairMatch(index, tier, value, 0.06f, 0.07f, winningPercentage)) {
+                        offered.Append(player);
+                        isAdded = 1;
+                        break;
+                    }
+                }
+                if (!isAdded) {
+                    for (j = 0; j < team->mPlayerCount; ++j) {
+                        if (offered.Find(team->mPlayers[j].mPlayer) == -1
+                            && team->IsFairMatch(j, tier, value, 0.06f, 0.07f, winningPercentage)) {
+                            offered.Append(team->mPlayers[j].mPlayer);
+                            break;
+                        }
+                    }
+                }
+            }
+            if (wanted.GetCount() == numPlayers && offered.GetCount() == numPlayers) {
+                Shuffle(&offered);
+                Shuffle(&wanted);
+                ClearDatabaseLinkRow(trade);
+                WriteDatabaseLinkRowKeysAndTag(trade, mTeam, other->GetID(), mDay);
+                for (j = 0; j < wanted.GetCount(); ++j)
+                    AppendDatabaseLinkSectionWord(trade, 1, wanted[j]);
+                for (j = 0; j < offered.GetCount(); ++j)
+                    AppendDatabaseLinkSectionWord(trade, 0, offered[j]);
+                int offeredStars = 0;
+                for (j = 0; j < offered.GetCount(); ++j)
+                    offeredStars += lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, offered[j]);
+                int wantedStars = 0;
+                for (j = 0; j < wanted.GetCount(); ++j)
+                    wantedStars += lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, wanted[j]);
+                if (Max(offeredStars - wantedStars, wantedStars - offeredStars) <= 1)
+                    isFound = 1;
+                if (isFound && IsWaiting(trade))
+                    isFound = 0;
+            }
+            if (isFound)
+                break;
+        }
+    }
+    return isFound;
+}
+
+// Signs a free agent for what he asks at the least. He goes to the first club of the organization with fewer than
+// 25 players, from the majors down, whichever of them looked for him. A team that can not pay him lets its weakest
+// player of his kind go first, when it has more than 25. Only one player goes, although there is a list for more.
+// EA's mistake: half of the salary it saves is that of the player behind the last one in the list, not of the one
+// who goes.
+int cTradeMaker::SignFreeAgent(int row, DatabaseLinkCompanionRow* signing)
+{
+    unsigned int storage[MAX_ROSTER_PLAYERS];
+    cPickListBase<unsigned int> released(storage, MAX_ROSTER_PLAYERS);
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cSeasonData& data = cSeason::Get()->mData;
+    cPlayerDemands* demands = data.mPlayerDemands;
+    float salary = 0.0f;
+    unsigned int years = 0;
+    int role;
+    unsigned int i = 0;
+    int canSign = 1;
+    cTradeTeam* team = data.mTradeTeams->FindTeam(mTeam);
+    unsigned int player = manager->FindAuxiliaryKeyByFirstValue(row);
+    unsigned int teamID = team->GetID();
+    signing->mTag = cSeason::Get()->GetCurrentDay();
+    signing->mFirstWord = player;
+    signing->mSecondWord = teamID;
+    int isPitcher = manager->IsPitcher(player);
+    if (manager->GetPlayerTeam(player))
+        return 0;
+    demands->Ask(teamID, player, &salary, &years, &role, 0, 0);
+    salary = demands->mLowestSalary;
+    cContract contract;
+    contract.mSalary = salary;
+    contract.mYears = years;
+    contract.mRole = role;
+    float money = manager->GetMoneyLeft(manager->GetOrganization(teamID));
+    float saved = 0.0f;
+    if (salary >= money + saved) {
+        unsigned int count = team->mPlayerCount;
+        do {
+            if (count - released.GetCount() <= MAX_ROSTER_PLAYERS) {
+                canSign = 0;
+                break;
+            }
+            float lowest = 1.0f;
+            int worst = -1;
+            for (; i < count; ++i) {
+                if (manager->IsPitcher(team->mPlayers[i].mPlayer) == isPitcher) {
+                    int isListed = 0;
+                    for (unsigned int j = 0; j < released.GetCount(); ++j) {
+                        if (released[j] == i) {
+                            isListed = 1;
+                            break;
+                        }
+                    }
+                    if (!isListed) {
+                        float overall = team->mPlayers[i].mRating;
+                        if (overall < lowest) {
+                            lowest = overall;
+                            worst = i;
+                        }
+                    }
+                }
+            }
+            if (worst != -1) {
+                released.Append(worst);
+                saved += manager->GetSalary(
+                             manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_SALARY, team->mPlayers[i].mRow))
+                         * 0.5f;
+            } else {
+                canSign = 0;
+            }
+        } while (0);
+        if (salary >= money + saved)
+            canSign = 0;
+    }
+    unsigned int count = released.GetCount();
+    if (canSign == 1) {
+        if (count) {
+            for (i = 0; i < count; ++i)
+                manager->ReleasePlayer(team->mPlayers[released[i]].mPlayer, 0);
+        }
+        canSign = 0;
+        if (!manager->HasFirstLinkListWord(signing->mFirstWord)) {
+            unsigned int organization = manager->GetOrganization(teamID);
+            for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+                SYNCTASK_run(0);
+                unsigned int club = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
+                if (manager->CountTeamPlayers(club) < MAX_ROSTER_PLAYERS) {
+                    manager->SignPlayerWithTeam(signing->mFirstWord, club, &contract, &contract, &contract);
+                    FixRosters(manager->GetOrganization(teamID));
+                    canSign = 1;
+                    break;
+                }
+            }
+        }
+    }
+    return canSign;
+}
+
+// Offers other teams the weakest player of each position where the team has enough good ones, and those it can
+// not pay for another year. The designated hitter does not count as a position. A team that has nobody to offer puts
+// its weakest player on the block in 60 of 100 cases.
+void cTradeMaker::FillTradeBlock()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int team = mTeam;
+    manager->ClearTradeBlock(team);
+    unsigned int i;
+    for (i = 0; i < NUM_LINEUP_POSITIONS; ++i) {
+        if (i == POSITION_DESIGNATED_HITTER)
+            continue;
+        unsigned int player = 0;
+        if (FindSpare(i, &player) && !manager->IsOnTradeBlock(team, player)) {
+            if (!manager->AddToTradeBlock(team, player))
+                return;
+            if (cSeason::Get())
+                lbl_8061930C->GetEmailInbox()->SendTradeBlockPlayer(player, team);
+        }
+    }
+    if (manager->GetSavedGameOptions()->mUsesBudget == 1) {
+        unsigned int count = manager->CountTeamPlayers(team);
+        for (i = 0; i < count; ++i) {
+            unsigned int player = manager->GetTeamPlayer(team, i);
+            if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player) == 1) {
+                float overall = GetPlayerOverall(player, 0);
+                if (overall >= 0.8f) {
+                    unsigned int organization = manager->GetOrganization(team);
+                    float salary
+                        = manager->GetSalary(manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
+                    float money = manager->GetMoneyLeft(organization);
+                    if (money <= salary * 0.2f && !manager->IsOnTradeBlock(team, player)) {
+                        if (!manager->AddToTradeBlock(team, player))
+                            return;
+                        if (cSeason::Get())
+                            lbl_8061930C->GetEmailInbox()->SendTradeBlockPlayer(player, team);
+                    }
+                }
+            }
+        }
+    }
+    if (manager->CountTradeBlock(team) == 0 && rand() % 100 < 60) {
+        cPlayerList<40> players;
+        ListRosterPlayers(&players, team);
+        RemoveInjuredPlayers(&players, 0);
+        SortByOverall(&players, 0);
+        if (players.GetCount()) {
+            unsigned int player = players[0];
+            if (manager->AddToTradeBlock(team, player) && cSeason::Get())
+                lbl_8061930C->GetEmailInbox()->SendTradeBlockPlayer(player, team);
+        }
+    }
+}
+
+// Finds the weakest player at a position, or the weakest pitcher. Whether the team can do without him: it has three
+// good players there or seven good pitchers, or, in the majors, two when even the weakest is a very good one.
+int cTradeMaker::FindSpare(int position, unsigned int* player)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int team = mTeam;
+    float good = 1.0f;
+    int level = manager->GetTeamLevel(team);
+    switch (level) {
+    case kTeamLevelMajor:
+        good = 0.65f;
+        break;
+    case kTeamLevelAAA:
+        good = 0.5f;
+        break;
+    case kTeamLevelAA:
+        good = 0.35f;
+        break;
+    case kTeamLevelA:
+        good = 0.2f;
+        break;
+    default:
+        good = 0.2f;
+        break;
+    }
+    float lowest = 0.0f;
+    int numGood = 0;
+    *player = 0;
+    unsigned int count = manager->CountTeamPlayers(team);
+    for (unsigned int i = 0; i < count; ++i) {
+        unsigned int next = manager->GetTeamPlayer(team, i);
+        if (position == POSITION_PITCHER) {
+            if (!manager->IsPitcher(next))
+                continue;
+        } else {
+            int wanted = GetFieldPosition(position);
+            int first = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, next);
+            int second = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, next);
+            if (first != wanted && second != wanted)
+                continue;
+        }
+        float overall = GetPlayerOverall(next, 0);
+        if (overall >= good)
+            ++numGood;
+        if (*player == 0 || overall < lowest) {
+            *player = next;
+            lowest = overall;
+        }
+    }
+    int needed = position == POSITION_PITCHER ? 7 : 3;
+    if (numGood >= needed || (level == kTeamLevelMajor && numGood > 1 && lowest >= 0.85f))
+        return 1;
+    return 0;
+}
+
+// Whether a player is worth about as much as another. A team that loses most of its games keeps the players
+// under 25, and one that wins most of them keeps those over 34.
+int cTradeTeam::IsFairMatch(int index, int tier, float value, float above, float below,
+                            float winningPercentage) const
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    float worth = GetPlayerValue(index, tier);
+    unsigned int player = mPlayers[index].mPlayer;
+    if (manager->IsOnTeam(player, mTeam)) {
+        PackedCalendarDate today = GetDayDate(manager->GetGameDay(0, kTeamLevelMajor));
+        int year = today.year;
+        int age = year - (unsigned short)manager->ReadAuxiliaryFloatByKey(PLAYER_BIRTH_YEAR, player);
+        if (winningPercentage < 0.5f && age < 25)
+            return 0;
+        if (winningPercentage > 0.5 && age > 34)
+            return 0;
+        if (worth - above < value && worth + below > value)
+            return 1;
+    }
+    return 0;
+}
+
+// What is wrong with the trade that was checked last.
+static unsigned short sTradeProblem[1000];
+
+// Checks a trade against the rules of the league, and gives the text that says what is wrong with it. EA's mistakes:
+// the text for too many pitchers says 15, where the rule is 60, and for those of the first side it asks for the
+// organization of an organization.
+int CheckTrade(const DatabaseLinkRow* trade, int usesBudget, const unsigned short** message)
+{
+    char name[100];
+    unsigned short team[100];
+    unsigned short format[24];
+    unsigned short number[24];
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int isAllowed = 0;
+    unsigned int firstTeam = GetDatabaseLinkSectionKey(trade, 0);
+    unsigned int secondTeam = GetDatabaseLinkSectionKey(trade, 1);
+    unsigned int firstOrganization = manager->GetOrganization(firstTeam);
+    unsigned int secondOrganization = manager->GetOrganization(secondTeam);
+    if (message)
+        *message = sTradeProblem;
+    switch (CheckTradeRules(trade, usesBudget == 0)) {
+    case TRADE_ALLOWED:
+        isAllowed = 1;
+        break;
+    case TRADE_EMPTY:
+        USTR_strcpy(sTradeProblem, lbl_8061977C->GetText(0x37C9));
+        break;
+    case TRADE_FIRST_GIVES_NOBODY:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstTeam, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_substitute(sTradeProblem, lbl_8061977C->GetText(0x37F4), team);
+        break;
+    case TRADE_SECOND_GIVES_NOBODY:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondTeam, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_substitute(sTradeProblem, lbl_8061977C->GetText(0x37F4), team);
+        break;
+    case TRADE_FIRST_HAS_TOO_MANY:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_frombytes(format, (const unsigned char*)"%d");
+        USTR_sprintf(number, format, kMaxOrganizationPlayers);
+        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3F), team, number);
+        break;
+    case TRADE_SECOND_HAS_TOO_MANY:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_frombytes(format, (const unsigned char*)"%d");
+        USTR_sprintf(number, format, kMaxOrganizationPlayers);
+        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3F), team, number);
+        break;
+    case TRADE_FIRST_HAS_TOO_FEW:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_frombytes(format, (const unsigned char*)"%d");
+        USTR_sprintf(number, format, 85);
+        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3E), team, number);
+        break;
+    case TRADE_SECOND_HAS_TOO_FEW:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_frombytes(format, (const unsigned char*)"%d");
+        USTR_sprintf(number, format, 85);
+        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3E), team, number);
+        break;
+    case TRADE_FIRST_HAS_TOO_FEW_AT_POSITION:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_frombytes(format, (const unsigned char*)"%d");
+        USTR_sprintf(number, format, 6);
+        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A40), team, number);
+        break;
+    case TRADE_SECOND_HAS_TOO_FEW_AT_POSITION:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_frombytes(format, (const unsigned char*)"%d");
+        USTR_sprintf(number, format, 6);
+        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A40), team, number);
+        break;
+    case TRADE_FIRST_HAS_TOO_MANY_PITCHERS:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, manager->GetOrganization(firstOrganization), name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_frombytes(format, (const unsigned char*)"%d");
+        USTR_sprintf(number, format, 15);
+        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A41), team, number);
+        break;
+    case TRADE_SECOND_HAS_TOO_MANY_PITCHERS:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_frombytes(format, (const unsigned char*)"%d");
+        USTR_sprintf(number, format, 15);
+        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A41), team, number);
+        break;
+    case TRADE_FIRST_CANNOT_PAY:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_substitute(sTradeProblem, lbl_8061977C->GetText(0x1A4A), team);
+        break;
+    case TRADE_SECOND_CANNOT_PAY:
+        manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
+        USTR_frombytes(team, (const unsigned char*)name);
+        USTR_substitute(sTradeProblem, lbl_8061977C->GetText(0x1A4A), team);
+        break;
+    }
+    return isAllowed;
+}
+
+// Whether both teams still have six healthy pitchers and nine healthy hitters after a trade. EA's mistake: for
+// the second team it tests the pitchers again in place of the hitters.
+static int LeavesEnoughPlayers(const DatabaseLinkRow* trade)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int team = GetDatabaseLinkSectionKey(trade, 0);
+    unsigned int otherTeam = GetDatabaseLinkSectionKey(trade, 1);
+    int count = CountDatabaseLinkSectionWords(trade, 0);
+    int otherCount = CountDatabaseLinkSectionWords(trade, 1);
+    int hurt;
+    int pitchers;
+    int hitters;
+    int otherPitchers;
+    int otherHitters;
+    manager->CountHealthyPlayers(team, &hurt, &pitchers, &hurt, &hitters);
+    manager->CountHealthyPlayers(otherTeam, &hurt, &otherPitchers, &hurt, &otherHitters);
+    int i;
+    for (i = 0; i < count; ++i) {
+        if (manager->IsPitcher(GetDatabaseLinkSectionWord(trade, 0, i))) {
+            ++otherPitchers;
+            --pitchers;
+        } else {
+            ++otherHitters;
+            --hitters;
+        }
+    }
+    for (i = 0; i < otherCount; ++i) {
+        if (manager->IsPitcher(GetDatabaseLinkSectionWord(trade, 1, i))) {
+            ++pitchers;
+            --otherPitchers;
+        } else {
+            ++hitters;
+            --otherHitters;
+        }
+    }
+    if (pitchers < 6 || otherPitchers < 6 || hitters < 9 || otherPitchers < 9)
+        return 0;
+    return 1;
+}
+
+// What makes the moves of the computer's teams.
+static cTradeMaker sTradeMaker;
+
+// Whether the second team takes a trade. Outside a franchise, or with the option off, each trade that leaves both
+// teams with enough players is good.
+int IsTradeAccepted(const DatabaseLinkRow* trade)
+{
+    if (!LeavesEnoughPlayers(trade))
+        return 0;
+    int isJudged = cFESettings::Get()->IsFranchise() && lbl_8061930C->GetSavedGameOptions()->mFairTrades == 1;
+    if (isJudged) {
+        cSeason::Get()->GetTradeTeams()->Load(GetDatabaseLinkSectionKey(trade, 1));
+        return sTradeMaker.Judge(trade) == cTradeMaker::TRADE_ACCEPTED;
+    }
+    return 1;
+}
+
+// Lets the computer's teams look for moves, from the one after the last on, and makes the trades among them.
+// It stops at the first trade with a club of the user's, which is an offer to the user.
+int FindTradeOffer(DatabaseLinkRow* offer, int unused)
+{
+    cSeason* season = cSeason::Get();
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int today = season->GetCurrentDay();
+    PackedCalendarDate date = GetDayDate(today);
+    PackedCalendarDate lastDate(kTradeDeadline.day, kTradeDeadline.month, date.year);
+    int deadline = GetDayNumber(lastDate);
+    cTeamList<130> teams;
+    DatabaseLinkRow trade;
+    DatabaseLinkCompanionRow signing;
+    int ticks = TIMER_getticks();
+    unsigned int user = manager->GetLabelRowWord(0);
+    unsigned int majors = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, user);
+    unsigned int tripleA = manager->ReadPayloadIntByKey(ORG_TEAM_AAA, user);
+    unsigned int doubleA = manager->ReadPayloadIntByKey(ORG_TEAM_AA, user);
+    unsigned int singleA = manager->ReadPayloadIntByKey(ORG_TEAM_A, user);
+    ListTeams(&teams, TEAMS_IN_LEAGUES | TEAMS_ALL_LEVELS);
+    float chance = -1.0f;
+    if (season->IsRegularSeason()) {
+        float part = 1.0f - (float)(deadline - today) / (float)(deadline - manager->GetGameDay(0, kTeamLevelMajor));
+        if (part > 1.0f)
+            part = 2.0f - part;
+        part = CLAMP(part, 0.0f, 1.0f);
+        int moves = 10;
+        if (cFESettings::Get()->IsOwner())
+            moves = 5;
+        float most = (float)moves / teams.GetCount();
+        chance = most * (part * part * part);
+    } else {
+        chance = 1.0f / teams.GetCount();
+    }
+    float blockChance = season->IsSpringTraining() ? 0.0f : chance * 15.0f;
+    unsigned int i = 0;
+    cPlayerList<3250> freeAgents;
+    ListFreeAgents(&freeAgents, 0);
+    SortByOverall(&freeAgents, 1);
+    for (i = gLastTradeTeam + 1; i < teams.GetCount(); ++i) {
+        gLastTradeTeam = i;
+        unsigned int team = teams[i];
+        if (team != majors && team != tripleA && team != doubleA && team != singleA) {
+            float random = 0.0f;
+            random = GetRandomFraction();
+            if (random < blockChance) {
+                sTradeMaker.SetTeam(team, today);
+                sTradeMaker.FillTradeBlock();
+            }
+            int onlyFreeAgents = 0;
+            if (manager->GetTeamLevel(team) == kTeamLevelMajor)
+                onlyFreeAgents = GetRandomFraction() < 0.1f;
+            random = GetRandomFraction();
+            if (onlyFreeAgents || random < chance) {
+                int isTrade;
+                sTradeMaker.SetTeam(team, today);
+                if (sTradeMaker.LoadTeams()
+                    && sTradeMaker.FindMove(&freeAgents, &trade, &signing, &isTrade, onlyFreeAgents) && isTrade) {
+                    if (GetDatabaseLinkSectionKey(&trade, 1) == majors
+                        || GetDatabaseLinkSectionKey(&trade, 1) == tripleA
+                        || GetDatabaseLinkSectionKey(&trade, 1) == doubleA
+                        || GetDatabaseLinkSectionKey(&trade, 1) == singleA) {
+                        const unsigned short* message;
+                        if (CheckTrade(&trade, lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1, &message)) {
+                            *offer = trade;
+                            return 1;
+                        }
+                    } else {
+                        const unsigned short* message;
+                        if (CheckTrade(&trade, lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1, &message)
+                            && IsTradeAccepted(&trade))
+                            MakeTrade(&trade);
+                    }
+                }
+                int now = TIMER_getticks();
+                if (now != ticks) {
+                    SYNCTASK_run(0);
+                    ticks = now;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// Carries out a trade. In a franchise, the computer's organizations put their rosters in order, and a user's
+// new players take open places and those of worse players. The email tells about a trade of two players between two
+// of the computer's.
+void MakeTrade(const DatabaseLinkRow* trade)
+{
+    lbl_8061930C->CarryOutTrade(trade);
+    if (cFESettings::Get()->IsFranchise() == 1) {
+        unsigned int user = lbl_8061930C->GetLabelRowWord(0);
+        unsigned int secondOrganization = lbl_8061930C->GetOrganization(GetDatabaseLinkSectionKey(trade, 1));
+        unsigned int firstOrganization = lbl_8061930C->GetOrganization(GetDatabaseLinkSectionKey(trade, 0));
+        if (secondOrganization != user) {
+            FixRosters(secondOrganization);
+        } else {
+            for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, 0); ++i) {
+                unsigned int player = GetDatabaseLinkSectionWord(trade, 0, i);
+                AddToLineups(lbl_8061930C->GetPlayerTeam(player), player);
+            }
+        }
+        if (firstOrganization != user) {
+            FixRosters(firstOrganization);
+        } else {
+            for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, 1); ++i) {
+                unsigned int player = GetDatabaseLinkSectionWord(trade, 1, i);
+                AddToLineups(lbl_8061930C->GetPlayerTeam(player), player);
+            }
+        }
+        if (CountDatabaseLinkSectionWords(trade, 0) == 1 && CountDatabaseLinkSectionWords(trade, 1) == 1
+            && secondOrganization != user && firstOrganization != user) {
+            unsigned int secondPlayer = GetDatabaseLinkSectionWord(trade, 1, 0);
+            unsigned int secondTeam = GetDatabaseLinkSectionKey(trade, 1);
+            unsigned int firstPlayer = GetDatabaseLinkSectionWord(trade, 0, 0);
+            unsigned int firstTeam = GetDatabaseLinkSectionKey(trade, 0);
+            lbl_8061930C->GetEmailInbox()->SendTrade(secondPlayer, secondTeam, firstPlayer, firstTeam);
+        }
+    } else {
+        for (int side = 0; side < 2; ++side) {
+            for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, side); ++i) {
+                unsigned int player = GetDatabaseLinkSectionWord(trade, side, i);
+                AddToLineups(lbl_8061930C->GetPlayerTeam(player), player);
+            }
+        }
+    }
+}
+
+// Whether a player of a trade is already in one that waits for its day.
+int cTradeMaker::IsWaiting(const DatabaseLinkRow* trade)
+{
+    for (int side = 0; side < 2; ++side) {
+        unsigned int count = CountDatabaseLinkSectionWords(trade, side);
+        for (unsigned int i = 0; i < count; ++i) {
+            if (IsPlayerWaiting(GetDatabaseLinkSectionWord(trade, side, i)))
+                return 1;
+        }
+    }
+    return 0;
+}
+
+// Looks for a player in the trades of the database.
+int cTradeMaker::IsPlayerWaiting(unsigned int player)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int count = manager->CountLinkRows();
+    for (unsigned int row = 0; row < count; ++row) {
+        for (int side = 0; side < 2; ++side) {
+            unsigned int players = manager->CountLinkRowSectionValues(row, side);
+            for (unsigned int i = 0; i < players; ++i) {
+                if (manager->GetLinkRowSectionValue(row, side, i) == player)
+                    return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 // Starts with the user in neither draft.
@@ -8999,7 +10040,7 @@ void cOffseason::SignFreeAgents()
                 if (mMoney[club] > salary) {
                     unsigned int organization = manager->GetPayloadRowKey(club);
                     int place;
-                    if (fn_8055F104(organization, player, 0, &place)) {
+                    if (WouldMakeRoster(organization, player, 0, &place)) {
                         cContract contract;
                         contract.mSalary = salary;
                         contract.mYears = 3;
@@ -9052,7 +10093,7 @@ void cOffseason::FillRosters(int withUser)
         unsigned int organization = manager->GetPayloadRowKey(i);
         unsigned int team = manager->ReadPayloadReferenceByRow(ORG_TEAM_MLB, i);
         if (organization != user || withUser)
-            fn_8055EBAC(team, &mPlayers);
+            FixRosters(team, &mPlayers);
     }
 }
 
@@ -9147,7 +10188,7 @@ void cOffseason::Update()
                 cDatabaseTableManager* manager = lbl_8061930C;
                 unsigned int user = manager->GetLabelRowWord(0);
                 for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
-                    fn_8055D124(manager, manager->ReadPayloadIntByKey(GetLevelTeamField(level), user));
+                    SignTeamPlayers(manager, manager->ReadPayloadIntByKey(GetLevelTeamField(level), user));
             }
             ++mStage;
         }
@@ -10659,12 +11700,466 @@ int cDraftPool::IsLeaving(int row, int extraYears, int isOldOnly)
     return roll < odds;
 }
 
+// The computer fills a team from a list of players, for all the places by position, in the rotation and in the
+// bullpen. These are still in the original's code.
+extern "C" {
+// How many players of each position a number of teams lack, and how many in all.
+int fn_8055D350(cDatabaseTableManager* manager, const cPickList<int>* players, int numTeams, int* missing);
+// Moves the players that are missing from the free agents to the list.
+void fn_8055CDA4(cDatabaseTableManager* manager, cPickList<int>* players, int* missing, cPickList<int>* freeAgents,
+                 int openPlaces);
+// Takes a team's players out of the list, in the order of their places in the team.
+void fn_8055D8CC(cDatabaseTableManager* manager, cPickList<int>* players, unsigned int team, int openPlaces,
+                 int* depths, cPickList<int>* picks);
+// Puts those players in the team.
+void fn_8055D540(cDatabaseTableManager* manager, cPickList<int>* picks, unsigned int team, int isUser);
+// Keeps the rotation as it was, as far as the starters are still there.
+void fn_8055E614(cDatabaseTableManager* manager, unsigned int team, const unsigned int* starters,
+                 unsigned int nextStarter);
+}
+
+// Outside the offseason it always does so. In the offseason it does so for a fantasy draft and in the two stages that
+// sign the free agents and fill the rosters.
+void SignTeamPlayers(cDatabaseTableManager* manager, unsigned int team)
+{
+    if (cSeason::Get()->IsOffseason() && !cSeason::Get()->IsFantasyDraft()) {
+        int stage = cSeason::Get()->GetOffseasonStage();
+        if (stage != OFFSEASON_FREE_AGENTS && stage != OFFSEASON_ROSTERS)
+            return;
+    }
+    cPickListOf<int, 250> players;
+    ListTeamPlayers(&players, team);
+    unsigned int count = players.GetCount();
+    for (unsigned int i = 0; i < count; ++i) {
+        unsigned int player = players[i];
+        if (!manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player)) {
+            cContract contract;
+            int role;
+            cSeason::Get()->GetPlayerDemands()->Ask(team, player, &contract.mSalary, &contract.mYears, &role, 1, 0);
+            contract.mRole = role;
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player, manager->GetSalarySteps(contract.mSalary));
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player, contract.mYears);
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PROMISEDROLE, player, contract.mRole);
+            manager->SetContractAdjustments(player, &contract, &contract, &contract);
+        }
+    }
+}
+
+// Ends the contracts of the players that no team took.
+static void EndContracts(cDatabaseTableManager* manager, const cPickList<int>* players)
+{
+    unsigned int count = players->GetCount();
+    for (unsigned int i = 0; i < count; ++i)
+        manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, (*players)[i], 0);
+}
+
+// Fills a team with the best players for it, first from a list and then from the free agents, and takes them out of
+// the list. The list has to do for numTeams teams, this one and those below it, and openPlaces of the 25 places
+// stay open. The order of the rotation and the trade block are kept, as far as their players are still in the
+// team.
+static void FillTeam(cDatabaseTableManager* manager, unsigned int team, cPickList<int>* players, int numTeams,
+                     int openPlaces, cPickList<int>* freeAgents, int* depths)
+{
+    unsigned int tradeBlock[3];
+    int missing[9];
+    unsigned int starters[NUM_ROTATION_PLACES];
+    unsigned int i;
+    unsigned int numBlocked = manager->CountTradeBlock(team);
+    for (i = 0; i < numBlocked; ++i)
+        tradeBlock[i] = manager->GetTradeBlockPlayer(team, i);
+    memset(missing, 0, sizeof(missing));
+    unsigned int numStarters = manager->CountStarters(team);
+    for (i = 0; i < numStarters; ++i)
+        starters[i] = manager->GetStarter(team, i);
+    for (; i < NUM_ROTATION_PLACES; ++i)
+        starters[i] = 0;
+    unsigned int nextStarter = manager->GetNextStarter(team);
+    manager->ClearRoster(team, 1);
+    fn_8055D350(manager, players, numTeams, missing);
+    fn_8055CDA4(manager, players, missing, freeAgents, openPlaces);
+    SortByOverall(players, 1);
+    cPickListOf<int, 250> picks;
+    fn_8055D8CC(manager, players, team, openPlaces, depths, &picks);
+    fn_8055D540(manager, &picks, team, depths != 0);
+    fn_8055E614(manager, team, starters, nextStarter);
+    manager->ClearTradeBlock(team);
+    for (i = 0; i < numBlocked; ++i) {
+        unsigned int player = tradeBlock[i];
+        if (manager->IsOnTeam(player, team))
+            manager->AddToTradeBlock(team, player);
+    }
+}
+
 // Lists the free agents of the whole league for it.
 void FixRosters(unsigned int team)
 {
     cPlayerList<3250> freeAgents;
     ListFreeAgents(&freeAgents, 0);
-    fn_8055EBAC(team, &freeAgents);
+    FixRosters(team, &freeAgents);
+}
+
+// All the players of those clubs go into one list, and each club in turn takes the best for it. The players who are
+// left are free agents again. When the options have a budget and the organization is over it, its players get the
+// lowest salary, the last club first, until the money is enough. The answer is always 0.
+int FixRosters(unsigned int team, cPickList<int>* freeAgents)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int organization = manager->GetOrganization(team);
+    manager->DropLostPlayers(organization);
+    RemoveInjuredPlayers(freeAgents, 0);
+    SortByOverall(freeAgents, 0);
+    unsigned int teams[kTeamLevelCount] = {
+        manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization),
+        manager->ReadPayloadIntByKey(ORG_TEAM_AAA, organization),
+        manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization),
+        manager->ReadPayloadIntByKey(ORG_TEAM_A, organization)
+    };
+    const int openPlaces[kTeamLevelCount] = { 0, 1, 2, 2 };
+    cPickListOf<int, 250> players;
+    int first;
+    int level;
+    for (first = 0; first < kTeamLevelCount; ++first) {
+        if (team == teams[first])
+            break;
+    }
+    DisableInjuredPlayers(organization, first);
+    for (level = first; level < kTeamLevelCount; ++level) {
+        cPlayerList<120> teamPlayers;
+        ListRosterPlayers(&teamPlayers, teams[level]);
+        players.AppendList(teamPlayers);
+    }
+    unsigned int user = manager->CountLabelRows() ? manager->GetLabelRowWord(0) : 0;
+    for (level = first; level < kTeamLevelCount; ++level)
+        RemoveDisabledPlayers(&players, teams[level], 0);
+    int userDepths[10];
+    memset(userDepths, 0, sizeof(userDepths));
+    int* depths = 0;
+    if (organization == user && first == 0)
+        depths = userDepths;
+    if (depths)
+        manager->DropLostPlayers(organization);
+    for (level = first; level < kTeamLevelCount; ++level) {
+        FillTeam(manager, teams[level], &players, kTeamLevelCount - level, openPlaces[level], freeAgents, depths);
+        SignTeamPlayers(manager, teams[level]);
+    }
+    EndContracts(manager, &players);
+    freeAgents->AppendList(players);
+    if (manager->GetSavedGameOptions()->mUsesBudget == 1) {
+        float moneyLeft = manager->GetMoneyLeft(organization);
+        for (int level = kTeamLevelA; moneyLeft <= 0.0f && level >= 0; --level) {
+            int count = manager->CountTeamPlayers(teams[level]);
+            const float salary = level ? manager->GetSalaryBase() : 300000.0f;
+            while (moneyLeft <= 0.0f && count > 0) {
+                --count;
+                unsigned int player = manager->GetTeamPlayer(teams[level], count);
+                manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player, manager->GetSalarySteps(salary));
+                moneyLeft = manager->GetMoneyLeft(organization);
+            }
+        }
+    }
+    if (cSeason::Get()->mKind == SEASON_OWNER && organization == user)
+        manager->GetOwnerFinances()->UpdatePayroll();
+    return 0;
+}
+
+// The clubs of the organization are filled again on paper, with the player among the others, and place is where the
+// player comes out, or -1. A level has 25 places.
+int WouldMakeRoster(unsigned int team, unsigned int player, int level, int* place)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int organization = manager->GetOrganization(team);
+    unsigned int user = manager->CountLabelRows() ? manager->GetLabelRowWord(0) : 0;
+    cPickListOf<int, 250> players;
+    unsigned int teams[kTeamLevelCount] = {
+        manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization),
+        manager->ReadPayloadIntByKey(ORG_TEAM_AAA, organization),
+        manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization),
+        manager->ReadPayloadIntByKey(ORG_TEAM_A, organization)
+    };
+    int i;
+    for (i = 0; i < kTeamLevelCount; ++i) {
+        cPlayerList<120> teamPlayers;
+        ListRosterPlayers(&teamPlayers, teams[i]);
+        players.AppendList(teamPlayers);
+    }
+    players.Append(player);
+    SortByOverall(&players, 1);
+    int userDepths[10];
+    int* depths = 0;
+    memset(userDepths, 0, sizeof(userDepths));
+    if (organization == user)
+        depths = userDepths;
+    if (depths)
+        manager->DropLostPlayers(organization);
+    cPickListOf<int, 250> picks;
+    for (i = 0; i < kTeamLevelCount; ++i) {
+        cPlayerList<120> teamPicks;
+        fn_8055D8CC(manager, &players, teams[i], 0, depths, &teamPicks);
+        picks.AppendList(teamPicks);
+    }
+    *place = picks.Find(player);
+    if (*place == -1)
+        return 0;
+    return *place < (level + 1) * MAX_ROSTER_PLAYERS;
+}
+
+// The team keeps its players, and nobody else comes in.
+void RebuildTeam(unsigned int team)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPlayerList<120> players;
+    ListTeamPlayers(&players, team);
+    unsigned int count = players.GetCount();
+    for (unsigned int i = 0; i < count; ++i)
+        manager->RemoveTeamPlayer(team, players[i]);
+    cPlayerList<40> freeAgents;
+    freeAgents.Clear();
+    FillTeam(manager, team, &players, 1, 0, &freeAgents, 0);
+}
+
+static unsigned int FindByPosition(const cPickList<int>* players, int position);
+static unsigned int FindBySecondPosition(const cPickList<int>* players, int position);
+static unsigned int FindByGroup(const cPickList<int>* players, int position);
+static unsigned int FindByNextPosition(const cPickList<int>* players, int position);
+static unsigned int FindByAnyMeans(const cPickList<int>* players, int position);
+static unsigned int TakeFirst(const cPickList<int>* players);
+
+// Each round asks for less than the one before.
+unsigned int FindReplacement(const cPickList<int>* players, int position, int round)
+{
+    switch (round) {
+    case 0:
+        return FindByPosition(players, position);
+    case 1:
+        return FindBySecondPosition(players, position);
+    case 2:
+        return FindByGroup(players, position);
+    case 3:
+        return FindByNextPosition(players, position);
+    case 4:
+        return FindByAnyMeans(players, position);
+    case 5:
+        return TakeFirst(players);
+    }
+    return 0;
+}
+
+// The first player whose own position it is.
+static unsigned int FindByPosition(const cPickList<int>* players, int position)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int wanted = GetFieldPosition(position);
+    for (unsigned int i = 0; i < players->GetCount(); ++i) {
+        unsigned int player = (*players)[i];
+        if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player) == wanted)
+            return player;
+    }
+    return 0;
+}
+
+// The first player whose second position it is.
+static unsigned int FindBySecondPosition(const cPickList<int>* players, int position)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int wanted = GetFieldPosition(position);
+    for (unsigned int i = 0; i < players->GetCount(); ++i) {
+        unsigned int player = (*players)[i];
+        if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player) == wanted)
+            return player;
+    }
+    return 0;
+}
+
+// The first player whose second position is close: any infield position or a utility player for the catcher and the
+// infield, one of the other two outfield positions for left and right field, and right field for center field.
+static unsigned int FindByGroup(const cPickList<int>* players, int position)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int wanted;
+    int alsoWanted;
+    if (position >= POSITION_CATCHER && position <= POSITION_SHORTSTOP) {
+        wanted = POSITION_INFIELD;
+        alsoWanted = POSITION_UTILITY;
+    } else if (position == POSITION_LEFT_FIELD) {
+        wanted = POSITION_RIGHT_FIELD;
+        alsoWanted = POSITION_CENTER_FIELD;
+    } else if (position == POSITION_CENTER_FIELD) {
+        wanted = POSITION_RIGHT_FIELD;
+        alsoWanted = POSITION_RIGHT_FIELD;
+    } else if (position == POSITION_RIGHT_FIELD) {
+        wanted = POSITION_LEFT_FIELD;
+        alsoWanted = POSITION_CENTER_FIELD;
+    } else {
+        return 0;
+    }
+    for (unsigned int i = 0; i < players->GetCount(); ++i) {
+        unsigned int player = (*players)[i];
+        int second = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player);
+        if (second == wanted || second == alsoWanted)
+            return player;
+    }
+    return 0;
+}
+
+// The first player with a position next to it. In the outfield only the second position counts: a utility player for
+// the corners, a left fielder for center field.
+static unsigned int FindByNextPosition(const cPickList<int>* players, int position)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (position >= POSITION_CATCHER && position <= POSITION_SHORTSTOP) {
+        int wanted;
+        int alsoWanted;
+        switch (position) {
+        case POSITION_CATCHER:
+            wanted = POSITION_THIRD_BASE;
+            alsoWanted = POSITION_THIRD_BASE;
+            break;
+        case POSITION_FIRST_BASE:
+            wanted = POSITION_THIRD_BASE;
+            alsoWanted = POSITION_THIRD_BASE;
+            break;
+        case POSITION_SECOND_BASE:
+            wanted = POSITION_SHORTSTOP;
+            alsoWanted = POSITION_THIRD_BASE;
+            break;
+        case POSITION_THIRD_BASE:
+            wanted = POSITION_SECOND_BASE;
+            alsoWanted = POSITION_SHORTSTOP;
+            break;
+        case POSITION_SHORTSTOP:
+            wanted = POSITION_SECOND_BASE;
+            alsoWanted = POSITION_THIRD_BASE;
+            break;
+        default:
+            return 0;
+        }
+        for (unsigned int i = 0; i < players->GetCount(); ++i) {
+            unsigned int player = (*players)[i];
+            int first = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+            int second = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player);
+            if (first == wanted || first == alsoWanted || second == wanted || second == alsoWanted)
+                return player;
+        }
+    } else if (position >= POSITION_LEFT_FIELD && position <= POSITION_RIGHT_FIELD) {
+        int wanted;
+        switch (position) {
+        case POSITION_LEFT_FIELD:
+            wanted = POSITION_UTILITY;
+            break;
+        case POSITION_CENTER_FIELD:
+            wanted = POSITION_LEFT_FIELD;
+            break;
+        case POSITION_RIGHT_FIELD:
+            wanted = POSITION_UTILITY;
+            break;
+        default:
+            return 0;
+        }
+        for (unsigned int i = 0; i < players->GetCount(); ++i) {
+            unsigned int player = (*players)[i];
+            if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player) == wanted)
+                return player;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// The first player who will do: an outfielder at first base, one who throws right-handed in the rest of the infield
+// and behind the plate, a utility player in center field, and anybody in the corners of the outfield.
+static unsigned int FindByAnyMeans(const cPickList<int>* players, int position)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (position == POSITION_FIRST_BASE) {
+        for (unsigned int i = 0; i < players->GetCount(); ++i) {
+            unsigned int player = (*players)[i];
+            int first = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+            int second = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player);
+            if (first == POSITION_LEFT_FIELD || first == POSITION_CENTER_FIELD || first == POSITION_RIGHT_FIELD
+                || second == POSITION_LEFT_FIELD || second == POSITION_CENTER_FIELD || second == POSITION_RIGHT_FIELD)
+                return player;
+        }
+    } else if (position == POSITION_SECOND_BASE || position == POSITION_SHORTSTOP || position == POSITION_THIRD_BASE
+               || position == POSITION_CATCHER) {
+        for (unsigned int i = 0; i < players->GetCount(); ++i) {
+            unsigned int player = (*players)[i];
+            if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, player) == HAND_RIGHT)
+                return player;
+        }
+    } else if (position == POSITION_LEFT_FIELD || position == POSITION_RIGHT_FIELD) {
+        return (*players)[0];
+    } else if (position == POSITION_CENTER_FIELD) {
+        for (unsigned int i = 0; i < players->GetCount(); ++i) {
+            unsigned int player = (*players)[i];
+            if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player) == POSITION_UTILITY)
+                return player;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// The first player, whatever he plays.
+static unsigned int TakeFirst(const cPickList<int>* players)
+{
+    return (*players)[0];
+}
+
+// The same number, and the catcher's for anything that is not in the field.
+int GetFieldPosition(int position)
+{
+    switch (position) {
+    case POSITION_CATCHER:
+        return POSITION_CATCHER;
+    case POSITION_FIRST_BASE:
+        return POSITION_FIRST_BASE;
+    case POSITION_SECOND_BASE:
+        return POSITION_SECOND_BASE;
+    case POSITION_THIRD_BASE:
+        return POSITION_THIRD_BASE;
+    case POSITION_SHORTSTOP:
+        return POSITION_SHORTSTOP;
+    case POSITION_LEFT_FIELD:
+        return POSITION_LEFT_FIELD;
+    case POSITION_CENTER_FIELD:
+        return POSITION_CENTER_FIELD;
+    case POSITION_RIGHT_FIELD:
+        return POSITION_RIGHT_FIELD;
+    }
+    return POSITION_CATCHER;
+}
+
+// The first player whose second position is designated hitter.
+unsigned int FindDesignatedHitter(unsigned int, const cPickList<int>* players)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (unsigned int i = 0; i < players->GetCount(); ++i) {
+        unsigned int player = (*players)[i];
+        if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player) == POSITION_DESIGNATED_HITTER)
+            return player;
+    }
+    return 0;
+}
+
+// By power and contact, where the ratings against right-handed pitchers count twice.
+unsigned int FindBestHitter(unsigned int, const cPickList<int>* players)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int best = 0;
+    int bestRating = 0;
+    for (unsigned int i = 0; i < players->GetCount(); ++i) {
+        unsigned int player = (*players)[i];
+        int power = (manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, SPLIT_LEFT) * 2
+                     + manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, SPLIT_RIGHT) * 4) / 6;
+        int contact = (manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, SPLIT_LEFT) * 2
+                       + manager->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, SPLIT_RIGHT) * 4) / 6;
+        int rating = power + contact;
+        if (!best || rating > bestRating) {
+            best = player;
+            bestRating = rating;
+        }
+    }
+    return best;
 }
 
 // Signs the players that an organization picked in a place of the order, for what they ask of its major league
@@ -10935,7 +12430,7 @@ int ChooseFreeAgent(unsigned int organization, cPickList<int>* players, int rank
     demands->Ask(team, choice->mPlayer, &choice->mContract.mSalary, &choice->mContract.mYears, &role, 1, 0);
     choice->mContract.mRole = role;
     int unused;
-    return fn_8055F104(team, choice->mPlayer, 0, &unused);
+    return WouldMakeRoster(team, choice->mPlayer, 0, &unused);
 }
 
 // A salary is stored as a number of steps of 33,000 dollars over 100,000. These work in thousands.
@@ -10959,6 +12454,186 @@ inline float Exp(float x) { return exp(x); }
 inline float Pow(float base, float exponent)
 {
     return Exp(Log(base) * exponent);
+}
+
+// A starting pitcher takes the place of the worst starter who is worse, when the rotation is full, and the bullpen is
+// made again. A hitter first gets an open position in each lineup, and then the first one where nobody better plays.
+// EA's mistake: the other player's second position is read twice, so the test for one who does not play at his own
+// position is never true.
+void AddToLineups(unsigned int team, unsigned int player)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (!manager->IsOnTeam(player, team))
+        return;
+    int isPitcher = manager->IsPitcher(player);
+    int primary = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+    float overall = GetPlayerOverall(player, 0);
+    if (manager->IsStarter(team, player) || manager->IsLongReliever(team, player)
+        || manager->IsMiddleReliever(team, player) || manager->IsSetupMan(team, player)
+        || manager->IsCloser(team, player))
+        return;
+    if (isPitcher) {
+        if (primary == POSITION_PITCHER) {
+            int count = manager->CountStarters(team);
+            if (count < NUM_ROTATION_PLACES) {
+                manager->AddStarter(team, player);
+                return;
+            }
+            int worst = 0;
+            float lowest = GetPlayerOverall(manager->GetStarter(team, 0), 0);
+            for (int i = 1; i < count; ++i) {
+                float other = GetPlayerOverall(manager->GetStarter(team, i), 0);
+                if (other < lowest) {
+                    lowest = other;
+                    worst = i;
+                }
+            }
+            if (overall > lowest)
+                manager->SetStarter(team, player, worst);
+        }
+        fn_80562E34(team);
+    } else {
+        for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
+            if (!manager->IsFielder(team, player, lineup)) {
+                for (int position = POSITION_PITCHER; position <= POSITION_DESIGNATED_HITTER; ++position) {
+                    if (position != POSITION_PITCHER
+                        && (position != POSITION_DESIGNATED_HITTER || lineup == LINEUP_DH_VS_LEFT
+                            || lineup == LINEUP_DH_VS_RIGHT)
+                        && !manager->GetFielder(team, lineup, position)
+                        && CanPlayPosition(position, primary,
+                                           manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player))) {
+                        manager->SetFielder(team, lineup, position, player);
+                        break;
+                    }
+                }
+            }
+        }
+        for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
+            if (!manager->IsFielder(team, player, lineup)) {
+                for (int position = POSITION_PITCHER; position <= POSITION_DESIGNATED_HITTER; ++position) {
+                    if (position != POSITION_PITCHER
+                        && (position != POSITION_DESIGNATED_HITTER || lineup == LINEUP_DH_VS_LEFT
+                            || lineup == LINEUP_DH_VS_RIGHT)
+                        && CanPlayPosition(position, primary,
+                                           manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player))) {
+                        unsigned int other = manager->GetFielder(team, lineup, position);
+                        if (other) {
+                            float otherOverall = GetPlayerOverall(other, 0);
+                            int otherPrimary = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, other);
+                            int otherSecond = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, other);
+                            if (CanPlayPosition(position, otherSecond) && !CanPlayPosition(position, otherPrimary))
+                                otherOverall *= 0.85f;
+                            if (overall >= otherOverall) {
+                                manager->SetFielder(team, lineup, position, player);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+static void ReturnPlayer(unsigned int team, unsigned int list, unsigned int place);
+static void MakeRoom(unsigned int team, int isPitcher);
+
+// Looks through a list again after each player who comes back.
+void ReturnHealedPlayers(unsigned int organization)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
+        for (int list = 0; list < NUM_DISABLED_LISTS; ++list) {
+            int hasReturned;
+            do {
+                hasReturned = 0;
+                unsigned int count = manager->CountDisabledPlayers(team, list);
+                unsigned int place = 0;
+                if (place < count) {
+                    do {
+                        unsigned int player = manager->GetDisabledPlayer(team, list, place);
+                        if (manager->GetDisabledDaysLeft(team, list, player, cSeason::Get()->GetCurrentDay()) <= 0) {
+                            ReturnPlayer(team, list, place);
+                            hasReturned = 1;
+                            break;
+                        }
+                        ++place;
+                    } while (place < count);
+                }
+            } while (hasReturned);
+        }
+    }
+}
+
+// A player who is hurt for 60 days more goes back to the same list, and one who is hurt for 15 to the first one when
+// fewer than two are left on his. Anybody else goes back to the team, and another player makes room for him.
+static void ReturnPlayer(unsigned int team, unsigned int list, unsigned int place)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int player = manager->GetDisabledPlayer(team, list, place);
+    int days = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
+    int today = cSeason::Get()->GetCurrentDay();
+    manager->RemoveDisabledPlayer(team, list, player);
+    if (days >= 60) {
+        manager->AddDisabledPlayer(team, list, player, today);
+    } else if (days >= 15 && manager->CountDisabledPlayers(team, list) < 2) {
+        manager->AddDisabledPlayer(team, DISABLED_LIST_15_DAYS, player, today);
+    } else {
+        MakeRoom(team, manager->IsPitcher(player));
+        manager->AddTeamPlayer(team, player);
+        AddToLineups(team, player);
+    }
+}
+
+// Sends the worst pitcher or hitter of a full team one level down, where there has to be room first too. From the
+// lowest team he is released. A hitter who is on the bench against right-handed pitchers goes before the others.
+static void MakeRoom(unsigned int team, int isPitcher)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int hurtPitchers = 0;
+    int pitchers = 0;
+    int hurtHitters = 0;
+    int hitters = 0;
+    manager->CountHealthyPlayers(team, &hurtPitchers, &pitchers, &hurtHitters, &hitters);
+    int count = manager->CountTeamPlayers(team);
+    if (count >= MAX_ROSTER_PLAYERS) {
+        cPlayerList<40> players;
+        if (isPitcher) {
+            ListPitchers(&players, team);
+        } else {
+            ListReserves(&players, team, LINEUP_DH_VS_RIGHT);
+            RemovePitchers(&players);
+            if (!players.GetCount()) {
+                ListRosterPlayers(&players, team);
+                RemovePitchers(&players);
+            }
+        }
+        SortByOverall(&players, 0);
+        unsigned int worst = players[0];
+        int level = manager->GetTeamLevel(team);
+        if (level == kTeamLevelA) {
+            manager->ReleasePlayer(worst, 0);
+        } else {
+            unsigned int organization = manager->GetOrganization(team);
+            unsigned int teamBelow = 0;
+            switch (level) {
+            case kTeamLevelMajor:
+                teamBelow = manager->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
+                break;
+            case kTeamLevelAAA:
+                teamBelow = manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
+                break;
+            case kTeamLevelAA:
+                teamBelow = manager->ReadPayloadIntByKey(ORG_TEAM_A, organization);
+                break;
+            }
+            MakeRoom(teamBelow, isPitcher);
+            manager->RemoveTeamPlayer(team, worst);
+            manager->AddTeamPlayer(teamBelow, worst);
+            AddToLineups(teamBelow, worst);
+        }
+    }
 }
 
 // What a player of a position is worth by his overall, in thousands of dollars. The manager and the age are
@@ -12816,20 +14491,20 @@ cTradeOffers::~cTradeOffers()
 // Clears the team the search stopped at.
 void cTradeOffers::Start()
 {
-    fn_80542FCC();
+    ResetTradeSearch();
 }
 
 // Looks for an offer when the computer's teams may trade: not when the option is off, after the trade
 // deadline or in the playoffs.
 int cTradeOffers::Update()
 {
-    if (lbl_8061930C->GetSavedGameOptions()->mUnk1D8 != 1)
+    if (lbl_8061930C->GetSavedGameOptions()->mCpuInitiatedTrades != 1)
         return kNoOffer;
     cSeason* season = cSeason::Get();
-    if ((lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && season->IsTradeDeadlineOver())
+    if ((lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1 && season->IsTradeDeadlineOver())
         || season->IsPlayoffs() || season->mState == SEASON_STOPPED)
         return kNoOffer;
-    if (fn_80545BB8(&season->mTradeOffer, 0))
+    if (FindTradeOffer(&season->mTradeOffer, 0))
         mState = kOfferWaiting;
     else
         mState = kNoOffer;
@@ -13895,7 +15570,7 @@ void DatabaseEmailDisabledListAdvice::CheckTeam(unsigned int team)
                 return;
             int days = manager->ReadAuxiliaryIntByKey(0x1F, player) - 1;
             if (days > 15 && !WasPlayerEmailed(player, kEmailDisabledListAdvice)) {
-                for (int list = 0; list <= 1; ++list) {
+                for (int list = 0; list < NUM_DISABLED_LISTS; ++list) {
                     if (manager->IsDisabledPlayer(team, list, player))
                         return;
                 }
@@ -16098,7 +17773,7 @@ int DatabaseEmailTradeBlockNews::CheckAction(const DatabaseCompactRow& email) co
     int result = DatabaseEmailKind::CheckAction(email);
     if (result != 1)
         return result;
-    if (lbl_8061930C->GetSavedGameOptions()->mUnk1D4 == 1 && cSeason::Get()->IsTradeDeadlineOver() != 0)
+    if (lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1 && cSeason::Get()->IsTradeDeadlineOver() != 0)
         return 3;
     return 6;
 }
@@ -22153,6 +23828,79 @@ extern "C" void TransferDatabaseLinkRow(DatabaseLinkRow* row, char*& cursor, Dat
     for (unsigned int section = 0; section < 2; ++section)
         transfer.TransferBytes(cursor, &row->mSections[section], sizeof(row->mSections[section]));
     transfer.TransferBytes(cursor, &row->mTag, sizeof(row->mTag));
+}
+
+// What an organization has and what it gives.
+struct cTradeSide {
+    unsigned int mOrganization; // 0x00
+    unsigned int mPlayers;      // 0x04
+    int mHealthyPitchers;       // 0x08 nothing reads it
+    unsigned int mPitchers;     // 0x0C
+    int mTraded;                // 0x10
+    int mTradedPitchers;        // 0x14
+};
+
+// Says what the rules of the league have against a trade. The number of players counts for the whole organization, as
+// do the pitchers, and each organization has to pay for the players it gets.
+eTradeProblem CheckTradeRules(const DatabaseLinkRow* trade, int ignoresBudget)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int problem = TRADE_ALLOWED;
+    cTradeSide sides[2];
+    unsigned int side = 0;
+    unsigned int i;
+    for (side = 0; side < 2; ++side) {
+        int hurtPitchers;
+        int pitchers;
+        int hurtHitters;
+        int hitters;
+        int tradedPitchers = 0;
+        unsigned int organization = manager->GetOrganization(GetDatabaseLinkSectionKey(trade, side));
+        manager->CountOrganizationPlayers(organization, &hurtPitchers, &pitchers, &hurtHitters, &hitters);
+        for (i = 0; i < CountDatabaseLinkSectionWords(trade, side); ++i) {
+            if (manager->IsPitcher(GetDatabaseLinkSectionWord(trade, side, i)))
+                ++tradedPitchers;
+        }
+        sides[side].mOrganization = organization;
+        sides[side].mPlayers = hurtPitchers + pitchers + hurtHitters + hitters;
+        sides[side].mHealthyPitchers = pitchers;
+        sides[side].mPitchers = hurtPitchers + pitchers;
+        sides[side].mTraded = CountDatabaseLinkSectionWords(trade, side);
+        sides[side].mTradedPitchers = tradedPitchers;
+        if (!sides[side].mTraded)
+            problem = TRADE_FIRST_GIVES_NOBODY + side;
+    }
+    if (!problem && !sides[1].mTraded && !sides[0].mTraded)
+        problem = TRADE_EMPTY;
+    for (side = 0; side < 2; ++side) {
+        if (!problem) {
+            int other = side == 0;
+            int more = sides[other].mTraded - sides[side].mTraded;
+            int morePitchers = sides[other].mTradedPitchers - sides[side].mTradedPitchers;
+            if (sides[side].mPlayers + more > kMaxOrganizationPlayers)
+                problem = TRADE_FIRST_HAS_TOO_MANY + side;
+            else if (sides[side].mPitchers + morePitchers > kMaxOrganizationPitchers)
+                problem = TRADE_FIRST_HAS_TOO_MANY_PITCHERS + side;
+        }
+    }
+    for (side = 0; side < 2; ++side) {
+        int other = side == 0;
+        if (!problem && !ignoresBudget) {
+            float moneyLeft = manager->GetMoneyLeft(sides[side].mOrganization);
+            float newMoneyLeft = moneyLeft;
+            for (i = 0; i < CountDatabaseLinkSectionWords(trade, side); ++i) {
+                float salary = manager->ReadAuxiliaryFloatByKey(PLAYER_SALARY, GetDatabaseLinkSectionWord(trade, side, i));
+                newMoneyLeft += salary;
+            }
+            for (i = 0; i < CountDatabaseLinkSectionWords(trade, other); ++i) {
+                float salary = manager->ReadAuxiliaryFloatByKey(PLAYER_SALARY, GetDatabaseLinkSectionWord(trade, other, i));
+                newMoneyLeft -= salary;
+            }
+            if (newMoneyLeft < 0.0f && newMoneyLeft <= moneyLeft)
+                problem = TRADE_FIRST_CANNOT_PAY + side;
+        }
+    }
+    return (eTradeProblem)problem;
 }
 
 // An absent row has no section words.
