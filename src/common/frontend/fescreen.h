@@ -124,6 +124,7 @@ public:
     // A random number from 0 up to but not including limit; 0 when there is no limit.
     unsigned int GetRandom(unsigned int limit);
     // Whether the screen only says where the elements of another one are.
+    void SetIsArrangement(bool isArrangement) { mIsArrangement = isArrangement; }
     bool IsArrangement() const { return mIsArrangement; }
     // Finds the arrangements of the screen, once.
     void FindArrangements();

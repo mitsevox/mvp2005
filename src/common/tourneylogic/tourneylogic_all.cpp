@@ -3,6 +3,7 @@
 // where EA kept audionames.cpp. That file's code is in here, and so is that of EA's
 // common/database/components/datalookup.cpp (docs/filemap.md "The remaining game objects").
 #include "common/animation/randomgenerator.h"
+#include "common/database/databasecolumns.h"
 #include "common/database/databaseemail.h"
 #include "common/database/databaseemailkinds.h"
 #include "common/database/databaselocale.h"
@@ -3024,7 +3025,7 @@ void SortTeamsByWins(cPickList<int>* teams, int descending)
     cDatabaseTableManager* manager = lbl_8061930C;
     int count = teams->GetCount();
     for (int i = 0; i < count; ++i)
-        wins[i] = manager->ReadLookupPairFloatByKey(5, (*teams)[i], 1);
+        wins[i] = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, (*teams)[i], 1);
     int order = 0;
     if (descending)
         order = 1;
@@ -3705,7 +3706,7 @@ float cSeasonAwards::GetMostGames(int statLevel)
     unsigned int count = teams.GetCount();
     teams.Rewind();
     for (unsigned int i = 0; i < count; ++i) {
-        int games = int(manager->ReadLookupPairFloatByKey(2, teams.GetPicked(), isSeason));
+        int games = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, teams.GetPicked(), isSeason));
         if (games > most)
             most = games;
         teams.Step();
@@ -4112,7 +4113,7 @@ void cSeasonAwards::GiveDivisionTitle()
     if (cSeason::Get()->GetPlayoffRound() == 1) {
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
-        int wins = int(manager->ReadLookupPairFloatByKey(0, team, 1));
+        int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
         if (wins == 3)
             AddTitle(HONOR_DIVISION_SERIES, team);
     }
@@ -4124,7 +4125,7 @@ void cSeasonAwards::GiveLeagueTitle()
     if (cSeason::Get()->GetPlayoffRound() == 2) {
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
-        int wins = int(manager->ReadLookupPairFloatByKey(0, team, 1));
+        int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
         if (wins == 7)
             AddTitle(HONOR_LEAGUE_SERIES, team);
     }
@@ -4137,7 +4138,7 @@ void cSeasonAwards::GiveWorldTitle()
     if (cSeason::Get()->GetPlayoffRound() == 10) {
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
-        int wins = int(manager->ReadLookupPairFloatByKey(0, team, 1));
+        int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
         unsigned int player = PickSeriesMVP(AWARD_WORLD_SERIES);
         if (wins == 11) {
             AddAward(AWARD_WORLD_SERIES, player);
@@ -4508,8 +4509,8 @@ static int RankPlayers(int award, cPickList<int>* teams, int statLevel, int posi
                 losses = 81.0f;
             } else {
                 int isSeason = statLevel != 0;
-                wins = manager->ReadLookupPairFloatByKey(0, team, isSeason);
-                losses = manager->ReadLookupPairFloatByKey(1, team, isSeason);
+                wins = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, isSeason);
+                losses = manager->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, isSeason);
             }
             if (award >= AWARD_GOLD_GLOVE_P && award <= AWARD_GOLD_GLOVE_OF) {
                 float innings;
@@ -4636,8 +4637,8 @@ static int RankDesignatedHitters(cPickList<int>* teams, int statLevel, int count
             if (IsTaken(player, 0, numTaken, taken))
                 continue;
             int isSeason = statLevel != 0;
-            wins = manager->ReadLookupPairFloatByKey(0, team, isSeason);
-            losses = manager->ReadLookupPairFloatByKey(1, team, isSeason);
+            wins = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, isSeason);
+            losses = manager->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, isSeason);
             float needed;
             float appearances = manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, statLevel,
                                             ALL_STAT_SPLITS);
@@ -5543,8 +5544,8 @@ void cPlayerDraft::SetOrder()
             teams[i][league] = leagues[league][i];
         for (i = 0; i < leagues[league].GetCount() - 1; ++i) {
             for (unsigned int j = i + 1; j < leagues[league].GetCount(); ++j) {
-                float value = manager->ReadLookupPairFloatByKey(5, teams[i][league], 0);
-                float other = manager->ReadLookupPairFloatByKey(5, teams[j][league], 0);
+                float value = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, teams[i][league], 0);
+                float other = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, teams[j][league], 0);
                 if (other < value) {
                     unsigned int team = teams[i][league];
                     teams[i][league] = teams[j][league];
@@ -6873,9 +6874,9 @@ int cTeamGoals::IsReached(int slot)
 {
     int goal = GetGoal(slot);
     int progress = GetProgress(slot, goal);
-    cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
+    cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
     if (tunables)
-        return fn_800D7C10(tunables, goal, progress);
+        return tunables->IsReached(goal, progress);
     return 0;
 }
 
@@ -6888,8 +6889,8 @@ int cTeamGoals::IsOnCourse(int slot, int margin)
     if (goal != TEAM_GOAL_MVP && goal != TEAM_GOAL_TOP_MVP)
         value = Measure(slot, goal);
     int progress = GetProgress(slot, goal);
-    cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
-    return tunables ? fn_800D7CBC(tunables, goal, value, progress, margin) : 0;
+    cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
+    return tunables ? tunables->IsOnCourse(goal, value, progress, margin) : 0;
 }
 
 // The team that a goal is for: the club, or one of its farm teams.
@@ -7077,9 +7078,9 @@ float cTeamGoals::Measure(int slot, int goal)
         int year = thisSeason != 0;
         int wins = GetProgress(slot, goal);
         if (isRegular && !isOver)
-            wins += int(mManager->ReadLookupPairFloatByKey(0, team, year));
+            wins += int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, year));
         int games = mManager->ReadPayloadValueByKey(15, team) % 3 * 162;
-        games += int(mManager->ReadLookupPairFloatByKey(2, team, year));
+        games += int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, year));
         return games ? float(wins) / float(games) : 0.0f;
     }
     case TEAM_GOAL_BATTING_AVERAGE:
@@ -7158,27 +7159,27 @@ float cTeamGoals::Measure(int slot, int goal)
         int year = thisSeason != 0;
         int wins = GetProgress(slot, goal);
         if (isRegular && !isOver)
-            wins += int(mManager->ReadLookupPairFloatByKey(0, team, year));
+            wins += int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, year));
         return wins;
     }
     case TEAM_GOAL_WORLD_SERIES:
         if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() == 10
-            && int(mManager->ReadLookupPairFloatByKey(0, team, 1)) > 10)
+            && int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1)) > 10)
             return 1.0f;
         return 0.0f;
     case TEAM_GOAL_CHAMPIONSHIP_SERIES:
         if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() > 1
-            && int(mManager->ReadLookupPairFloatByKey(0, team, 1)) > 6)
+            && int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1)) > 6)
             return 1.0f;
         return 0.0f;
     case TEAM_GOAL_DIVISION_SERIES:
         if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() > 0
-            && int(mManager->ReadLookupPairFloatByKey(0, team, 1)) > 2)
+            && int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1)) > 2)
             return 1.0f;
         return 0.0f;
     case TEAM_GOAL_PLAYOFFS:
         if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() > 0
-            && mManager->ReadLookupPairFloatByKey(2, team, 1) > 0.0f)
+            && mManager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, 1) > 0.0f)
             return 1.0f;
         return 0.0f;
     }
@@ -7188,9 +7189,9 @@ float cTeamGoals::Measure(int slot, int goal)
 // Whether a goal is reached with what the team has done this season.
 int cTeamGoals::IsReachedNow(int slot)
 {
-    cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
+    cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
     int goal = GetGoal(slot);
-    return tunables ? fn_800D7FB4(tunables, goal, Measure(slot, goal)) >= 1.0f : 0;
+    return tunables ? tunables->GetPart(goal, Measure(slot, goal)) >= 1.0f : 0;
 }
 
 // How the players are ranked in a category.
@@ -7350,7 +7351,7 @@ void cTeamGoals::SaveWins()
 {
     if (!cSeason::Get()->IsSpringTraining()) {
         unsigned int team = mManager->ReadPayloadIntByKey(0, mOrganization);
-        int wins = int(mManager->ReadLookupPairFloatByKey(0, team, 1));
+        int wins = int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
         int slot = FindGoal(TEAM_GOAL_WINS);
         if (slot != -1)
             SetProgress(slot, wins + GetProgress(slot, TEAM_GOAL_WINS));
@@ -7417,8 +7418,8 @@ void cTeamGoals::OnGame()
 {
     if (!cSeason::Get()->IsSpringTraining()) {
         for (int i = 0; i < kNumGoals; ++i) {
-            cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
-            if (tunables && fn_800D8304(tunables, GetGoal(i)) && IsReachedNow(i))
+            cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
+            if (tunables && tunables->IsAfterGame(GetGoal(i)) && IsReachedNow(i))
                 AddOne(i);
         }
     }
@@ -7431,9 +7432,9 @@ void cTeamGoals::OnRegularSeasonOver()
     if (!cSeason::Get()->IsSpringTraining()) {
         cSeason::Get()->GetAwards()->GiveSeasonAwards();
         for (int i = 0; i < kNumGoals; ++i) {
-            cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
+            cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
             int goal = GetGoal(i);
-            if (tunables && fn_800D8320(tunables, goal) && IsReachedNow(i))
+            if (tunables && tunables->IsAfterRegularSeason(goal) && IsReachedNow(i))
                 AddOne(i);
         }
         SaveRivalSeries();
@@ -7453,8 +7454,8 @@ void cTeamGoals::OnRegularSeasonGame()
 {
     if (!cSeason::Get()->IsSpringTraining()) {
         for (int i = 0; i < kNumGoals; ++i) {
-            cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
-            if (tunables && fn_800D833C(tunables, GetGoal(i)) && IsReachedNow(i))
+            cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
+            if (tunables && tunables->IsAfterRegularSeasonGame(GetGoal(i)) && IsReachedNow(i))
                 AddOne(i);
         }
     }
@@ -7464,8 +7465,8 @@ void cTeamGoals::OnRegularSeasonGame()
 void cTeamGoals::OnPlayoffsOver()
 {
     for (int i = 0; i < kNumGoals; ++i) {
-        cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
-        if (tunables && fn_800D8358(tunables, GetGoal(i)) && IsReachedNow(i))
+        cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
+        if (tunables && tunables->IsAfterPlayoffs(GetGoal(i)) && IsReachedNow(i))
             AddOne(i);
     }
 }
@@ -7474,9 +7475,9 @@ void cTeamGoals::OnPlayoffsOver()
 void cTeamGoals::OnAllStars()
 {
     for (int i = 0; i < kNumGoals; ++i) {
-        cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
+        cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
         int goal = GetGoal(i);
-        if (tunables && fn_800D8374(tunables, goal))
+        if (tunables && tunables->IsAtAllStars(goal))
             SetProgress(i, int(Measure(i, goal)) + GetProgress(i, goal));
     }
 }
@@ -7563,7 +7564,7 @@ int cTeamGoals::GetGoal(int slot)
     int goals[kNumGoals];
     int set = mManager->ReadPayloadValueByKey(15, mOrganization);
     int key = GetGoalSeed(mOrganization) * 0xFEEDBEEF;
-    cBEASTFETeamGoals* tunables = fn_800D7898(tier);
+    cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(tier);
     while (i < kNumGoals) {
         int seed;
         if (i < kNumLongGoals)
@@ -7581,7 +7582,7 @@ int cTeamGoals::GetGoal(int slot)
         }
         if (other < 0) {
             if (i == slot) {
-                if (IsMinors(i) || !tunables || fn_800D8390(tunables, goal))
+                if (IsMinors(i) || !tunables || tunables->IsUsed(goal))
                     return goal;
             } else {
                 goals[i++] = goal;
@@ -7602,20 +7603,20 @@ int cTeamGoals::GetTier()
 // Writes a goal out for the menus.
 void cTeamGoals::GetText(int slot, unsigned short* text)
 {
-    cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
+    cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
     if (tunables) {
         int goal = GetGoal(slot);
-        fn_800D7930(tunables, goal, text, GetLevel(slot));
+        tunables->GetText(goal, text, GetLevel(slot));
     }
 }
 
 // Writes out how far the club has come with a goal.
 void cTeamGoals::GetProgressText(int slot, unsigned short* text)
 {
-    cBEASTFETeamGoals* tunables = fn_800D7898(GetTier());
+    cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
     if (tunables) {
         int goal = GetGoal(slot);
-        fn_800D8108(tunables, goal, Measure(slot, goal), GetProgress(slot, goal), text);
+        tunables->GetProgressText(goal, Measure(slot, goal), GetProgress(slot, goal), text);
     }
 }
 
@@ -9279,7 +9280,7 @@ int LeadsLeague(int team, int lead)
         int other = teams.GetPicked();
         switch (lead) {
         case kLeadWins:
-            value = (int)manager->ReadLookupPairFloatByKey(0, other, 1);
+            value = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, other, 1);
             break;
         case kLeadRuns:
             value = manager->GetTeamRuns(other);
@@ -9381,7 +9382,7 @@ void cTeamRanking::SortByWins(int thisSeason)
     cDatabaseTableManager* manager = lbl_8061930C;
     int second = thisSeason ? 1 : 0;
     for (unsigned int i = 0; i < mTeams.GetCount(); ++i) {
-        float value = manager->ReadLookupPairFloatByKey(5, mTeams[i], second);
+        float value = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, mTeams[i], second);
         mValues[i] = value;
     }
     Sort();
@@ -10768,8 +10769,8 @@ int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, i
             winsNeeded = level != 0 ? 6 : 11;
         unsigned int winner = 0;
         unsigned int loser = 0;
-        int wins = (int)manager->ReadLookupPairFloatByKey(0, team, 1);
-        int otherWins = (int)manager->ReadLookupPairFloatByKey(0, otherTeam, 1);
+        int wins = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
+        int otherWins = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, otherTeam, 1);
         if (wins >= winsNeeded) {
             winner = team;
             loser = otherTeam;
@@ -12264,7 +12265,7 @@ int DatabaseEmailScoutingReport::SendStandingReport(unsigned int team, int level
     if (i >= standings.GetCount())
         return 0;
     float gamesBehind = standing.mGamesBehind;
-    int wins = (int)lbl_8061930C->ReadLookupPairFloatByKey(0, team, 1);
+    int wins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
     int runs = lbl_8061930C->GetTeamRuns(team);
     DatabasePackedCodesRow email(kEmailScoutingReport, team, (short)(gamesBehind * 10.0f), (short)runs, staff,
                                  (short)wins, 2, 0, 0);
@@ -12750,7 +12751,7 @@ int DatabaseEmailLeaderNews::ProjectBatting(unsigned int player, int total, cInG
     int current = manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, STATS_THIS_YEAR, ALL_STAT_SPLITS);
     current += team->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, (unsigned char)index, ALL_STAT_SPLITS,
                                          STATS_THIS_GAME);
-    int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
+    int played = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, teamRow, 1);
     if (played > 0) {
         float projected = current * ((float)games / played);
         float result = total * projected / current;
@@ -12767,7 +12768,7 @@ int DatabaseEmailLeaderNews::ProjectPitching(unsigned int player, int total, cIn
     cDatabaseTableManager* manager = lbl_8061930C;
     int current = manager->GetPitchingStat(PITCHING_INNINGS, player, STATS_THIS_YEAR);
     current += team->GetPitchingStat(PITCHING_INNINGS, (unsigned char)index, STATS_THIS_GAME);
-    int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
+    int played = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, teamRow, 1);
     if (played > 0) {
         float projected = current * ((float)games / played);
         float result = total * projected / current;
@@ -12782,7 +12783,7 @@ int DatabaseEmailLeaderNews::ProjectWins(unsigned int player, int total, cInGame
     cDatabaseTableManager* manager = lbl_8061930C;
     unsigned int teamRow = team->mRecord.mKey;
     int current = manager->GetPitchingStat(PITCHING_GAMES, player, STATS_THIS_YEAR) + 1;
-    int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
+    int played = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, teamRow, 1);
     if (played > 0) {
         float projected = current * ((float)games / played);
         float result = total * projected / current;

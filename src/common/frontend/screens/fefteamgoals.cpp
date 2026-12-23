@@ -1,11 +1,13 @@
 #include "common/frontend/screens/fefteamgoals.h"
 
+#include "common/database/databasecolumns.h"
 #include "common/database/databaseemailkinds.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/leagues.h"
 #include "common/database/season.h"
+#include "common/frontend/fecareer.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
@@ -16,8 +18,6 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/audio/audio.h"
-
-extern "C" int fn_800D83A0();
 
 // Starts with nothing looked up or chosen.
 cFEFTeamGoals::cFEFTeamGoals(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -148,7 +148,7 @@ void cFEFTeamGoals::OnExited() {
         unsigned int key = cFESettings::GetTeamKey(mTeam);
         int organization = lbl_8061930C->GetOrganization(key);
         cSeason::Get()->SetUserOrganization(organization);
-        if (!lbl_8061930C->ReadPayloadValueByKey(15, organization)) {
+        if (!lbl_8061930C->ReadPayloadValueByKey(ORG_NUMYEARSIN, organization)) {
             int row = lbl_8061930C->ReadLookupIntByKey(55, key);
             lbl_8061930C->GetEmailInbox()->SendWelcome(1);
             if (lbl_8061930C->GetSavedGameOptions()->mUseRatingBoost == 1)
@@ -286,15 +286,15 @@ void cFEFTeamGoals::OnRefuseAnswer(int choice, cFEMenuScreen* owner) {
     screen->SetEnabled(false);
 }
 
-// The popup about the goals was answered: goes on, and moves the counter of the team to the next
-// set of goals, back to the first after the thirtieth.
+// The popup about the goals was answered: goes on, and counts one more season with the club, from 0
+// again after the thirtieth.
 void cFEFTeamGoals::OnGoalsAccepted(int choice, cFEMenuScreen* screen) {
     screen->SetUnk130(1);
     cFEManager::Get()->GoToNextScreen(screen);
-    if (!fn_800D83A0()) {
+    if (!IsManagerFired()) {
         unsigned int team = lbl_8061930C->GetLabelRowWord(0);
-        int goals = lbl_8061930C->ReadPayloadValueByKey(15, team);
-        lbl_8061930C->WritePayloadValueByKey(15, team, goals != 29 ? goals + 1 : 0);
+        int years = lbl_8061930C->ReadPayloadValueByKey(ORG_NUMYEARSIN, team);
+        lbl_8061930C->WritePayloadValueByKey(ORG_NUMYEARSIN, team, years != 29 ? years + 1 : 0);
     }
 }
 

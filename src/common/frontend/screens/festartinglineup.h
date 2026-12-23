@@ -12,7 +12,11 @@ class cFEShapeList;
 class cFEStartingLineup : public cFETwoTeamScreen {
 public:
     cFEStartingLineup(const char* name, bool visible, bool enabled, int x, int y, int width,
-                      int height, int layer);
+                      int height, int layer)
+        : cFETwoTeamScreen(name, visible, enabled, x, y, width, height, layer),
+          mAwayLineup(name, visible, enabled, x, y, width, height, layer),
+          mHomeLineup(name, visible, enabled, x, y, width, height, layer), mAwayDone(0),
+          mHomeDone(0) {}
     virtual ~cFEStartingLineup() {}
 
     virtual void Init();
