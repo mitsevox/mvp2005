@@ -115,6 +115,17 @@ public:
             value = 0;
             return false;
         }
+        // The same with the number of values.
+        bool GetModifiableValue(void*& value, int& count) const {
+            if (IsModifiable()) {
+                value = mValue;
+                count = mCount;
+                return true;
+            }
+            value = 0;
+            count = 0;
+            return false;
+        }
         // Copies as many values as the variable has, so there must be that many.
         template <class T> void SetValues(const T* values) const {
             for (int i = 0; i < mCount; ++i)

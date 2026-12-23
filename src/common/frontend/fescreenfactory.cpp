@@ -302,7 +302,7 @@ void cFEScreenFactory::Init(int gameState)
     switch (gameState) {
     case FE_GAMESTATE_TITLE:
         kilobytes = 325;
-        lbl_8061E978->LoadFont(22);
+        lbl_8061E978->LoadFont(cAssetManager::kReservedFont);
         lbl_8061E978->LoadFont(23);
         break;
     case FE_GAMESTATE_FRONTEND_START:
@@ -349,7 +349,7 @@ void cFEScreenFactory::Init(int gameState)
     if (gameState != FE_GAMESTATE_INGAME && gameState != FE_GAMESTATE_TITLE)
         LoadLogos(0x500);
     lbl_8061FEDC->DrawLoadingProgress(4, 1.0f);
-    lbl_8061FEDC->Unk80316B8C(4);
+    lbl_8061FEDC->FinishLoadingBar(4);
     if (sFirstInit && gameState == FE_GAMESTATE_FRONTEND_START)
         sFirstInit = 0;
     else
@@ -361,7 +361,7 @@ void cFEScreenFactory::InitFirst(int gameState)
 {
     if (gameState == FE_GAMESTATE_FRONTEND_START) {
         Purge();
-        lbl_8061E978->LoadFont(22);
+        lbl_8061E978->LoadFont(cAssetManager::kReservedFont);
         lbl_8061E978->LoadFont(21);
         lbl_8061E978->LoadFont(23);
         LoadShapeArchive("frontend/feonly.big", 0x400);

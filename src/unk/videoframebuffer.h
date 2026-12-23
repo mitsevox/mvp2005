@@ -1,5 +1,5 @@
 // videoframebuffer.h: the diagnostic text screen, which draws letters straight into the picture
-// the TV is showing. The crash handler prints its report on it. The code is in unk_8000C2C4.cpp.
+// the TV is showing. The crash handler prints its report on it. The code is in textscreen.cpp.
 #ifndef UNK_VIDEO_FRAME_BUFFER_H
 #define UNK_VIDEO_FRAME_BUFFER_H
 

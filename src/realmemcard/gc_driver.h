@@ -28,6 +28,8 @@ public:
 
 // In progress. Icon fields read by the retail driver.
 struct IconInfo {
+    IconInfo() : mFrameCount(0), mPayload(0) {}
+
     int mFrameCount;
     signed char* mPayload;
     int mFrameSpeed[CARD_ICON_MAX];
@@ -37,6 +39,8 @@ struct IconInfo {
 
 // In progress. Banner fields read by the retail driver.
 struct BannerInfo {
+    BannerInfo() : mPayload(0) {}
+
     int mFormat;
     signed char* mPayload;
 };

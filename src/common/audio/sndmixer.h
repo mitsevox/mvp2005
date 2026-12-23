@@ -24,6 +24,7 @@ public:
 
     void Apply();
     void SetGroupVolume(int group, float volume);
+    int GetMasterVolume() const { return mMasterVolume; }
     void SetMasterVolume(int percent);
 
 private:

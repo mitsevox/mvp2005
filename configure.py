@@ -918,18 +918,18 @@ config.libs = [
     # their flags are unproven, so the geomlib flags are only a placeholder until one matches.
     # The rest of EA's game code, one object per stretch between two static-init ends, each with one
     # header block (docs/filemap.md "The remaining game objects"). Names are ours. An object
-    # stays in unk/ until a source path or its code says what it is. Flags are the geomlib placeholder,
-    # as for gameplay.
+    # stays in unk/ until a source path or its code says what it is; gc/ has the GameCube's own code.
+    # Flags are the geomlib placeholder, as for gameplay.
     GameLib(
         "game",
         [
             GameObject(NonMatching, "unk/unk_800034A0.cpp"),
-            GameObject(NonMatching, "unk/unk_800042B0.cpp"),
-            GameObject(NonMatching, "unk/unk_800057D8.cpp"),
-            GameObject(NonMatching, "unk/unk_80008540.cpp"),
-            GameObject(NonMatching, "unk/unk_8000C2C4.cpp"),
-            GameObject(NonMatching, "unk/unk_8000D650.cpp"),
-            GameObject(NonMatching, "unk/unk_8000E618.cpp"),
+            GameObject(NonMatching, "gc/discdrive.cpp"),
+            GameObject(NonMatching, "gc/cardsession.cpp"),
+            GameObject(NonMatching, "gc/nativepad.cpp"),
+            GameObject(NonMatching, "gc/textscreen.cpp"),
+            GameObject(NonMatching, "gc/platformmemory.cpp"),
+            GameObject(NonMatching, "gc/virtualmemory.cpp"),
             GameObject(NonMatching, "common/audio/audio_all.cpp"),
             GameObject(NonMatching, "unk/unk_8006902C.cpp"),
             GameObject(NonMatching, "common/database/database_all.cpp"),
