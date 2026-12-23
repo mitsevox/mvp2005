@@ -23,6 +23,10 @@ public:
     void GetStillPose(float* pose, const BoneMask* mask) const;
     // Turns such a pose into one transform for each bone, in the space of the root.
     void PoseSQTToGlobal(float* pose, EAGL::Transform* output, BoneMask* mask);
+    // Turns those transforms into the ones that move the skin, from where the bare skeleton has it.
+    void PoseGlobalToSkin(EAGL::Transform* input, EAGL::Transform* output, BoneMask* mask);
+    // Both steps at once.
+    void PoseSQTToSkin(float* pose, EAGL::Transform* output, BoneMask* mask);
     // Mirrors a pose for the bones from first to last: each bone trades places with its partner on
     // the other side of the body. Without keepRoot the root is also turned half a circle.
     void MirrorPose(int first, int last, float* pose, float* output, bool keepRoot);
@@ -32,6 +36,12 @@ public:
     void PostMultiplyBoneSkinTransform(int bone, const EAGL::Transform& transform);
 
     int GetBoneCount() const { return mBoneCount; }
+    void GetBoneSkinTransform(int bone, EAGL::Transform* output) const {
+        *output = mBones[bone].skinTransform;
+    }
+    void SetBoneSkinTransform(int bone, const EAGL::Transform& transform) {
+        mBones[bone].skinTransform = transform;
+    }
 
 private:
     struct Bone {

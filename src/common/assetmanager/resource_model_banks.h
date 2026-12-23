@@ -4,12 +4,6 @@
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/render/native_render_resources.h"
 
-class RenderModelSnapshot;
-
-// Finds the model's groups whose names start with one of these.
-extern "C" void fn_80305C30(RenderModelSnapshot* model, const char* const* names, int count, int);
-extern "C" void fn_80305C88(RenderModelSnapshot* model, int);
-
 // Retains the model, group bindings and variable ranges copied to a render instance.
 class RenderModelSnapshot {
 public:
@@ -34,14 +28,17 @@ public:
             mEnd1 = mModel->GetVariableTable().find_end("Light");
             mFirst2 = mModel->GetVariableTable().find_first("ComputationIndex");
             mEnd2 = mModel->GetVariableTable().find_end("ComputationIndex");
-            fn_80305C88(this, 0);
+            SetComputationIndex(0);
         }
     }
 
     EAGL::Model* GetModel() const { return mModel; }
 
     // Finds the groups whose names start with one of these.
-    void FindGroups(const char* const* names, int count, int unk) { fn_80305C30(this, names, count, unk); }
+    void FindGroups(const char* const* names, int count, int usesChains) { BindGroups(names, count, usesChains); }
+    void BindGroups(const char* const* names, int count, int usesChains);
+    // Sets the number that the model's variables of the name ComputationIndex hold.
+    void SetComputationIndex(int index);
 
     RenderModelGroupSlots* GetGroupSlots() { return &mGroupSlots; }
 

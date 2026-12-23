@@ -9,6 +9,7 @@
 #include "eagl/viewport.h"
 #include "realcore/realmath.h"
 #include "realgraph/realshape/shape.h"
+#include "common/render/actorrenderclient.h"
 #include "common/render/native_render_api.h"
 #include "common/render/stadiumrender.h"
 #include <string.h>
@@ -36,7 +37,6 @@ extern EAGL::GeoPrimState env_state;
 extern EAGL::GeoPrimState crowd_state;
 
 // What the models' draw code reads: matrices, colours, and where the camera is and looks.
-extern MATRIX4 EAGLAnimationBuffer[90];
 extern COORD4 defaultColours[13];
 extern MATRIX4 MVMatrix;
 extern COORD4 Weights[20];
@@ -325,4 +325,9 @@ void cRenderManager::SetReferenceHeight(float height)
     ReferenceTriangle[0].y = height;
     ReferenceTriangle[1].y = height;
     ReferenceTriangle[2].y = height;
+}
+
+// Nothing is left of what it did with the model.
+void LightModel(EAGL::Model*)
+{
 }

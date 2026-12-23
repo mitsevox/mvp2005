@@ -141,7 +141,6 @@ void LoadUnk802B8F6C(const char* path);
 void ReleaseUnk802B8FC0();
 void LoadStartupArchiveBuffer();
 void LoadPurgeArchiveBuffer();
-extern "C" void fn_80314D60(EAGL::Model* model);
 
 // The name of the record that holds the light from each direction.
 static const unsigned int gIrradBlockName = HashString("irparams", 0);
@@ -275,7 +274,7 @@ void RenderModelSnapshot::Load(ResourceLoaderHandle* handle, const char* path, c
     handle->mLoader->GetNextSymbol(EAGL::DynamicLoader::ModelType, index, symbol);
     SetModel((EAGL::Model*)symbol.data);
     if (names)
-        fn_80305C30(this, names, count, 0);
+        BindGroups(names, count, 0);
     const EAGL::Model::VariableTable& variables = mModel->GetVariableTable();
     const EAGL::Model::Variable* state = variables.find_first("GeoPrimState::State").mVariable;
     if (state == variables.end().mVariable)
@@ -348,7 +347,7 @@ void cAssetManager::SetActorLighting(cBeastLight* light)
             stadiumLight->UpdateLight(i, skyBlock, stadiumBlock, groundBlock, particleBlock);
         mPackedAssetCache.LightModels();
         mBatModels.LightModels();
-        fn_80314D60(mPreloadAssets.mBallModel);
+        LightModel(mPreloadAssets.mBallModel);
         Unk802ACDB4();
     }
 }
@@ -420,7 +419,7 @@ void cAssetManager::LoadBallModel()
     mPreloadAssets.mBallLoader.mLoader->GetNextSymbol(EAGL::DynamicLoader::ModelType, index, symbol);
     mPreloadAssets.mBallModel = (EAGL::Model*)symbol.data;
     mPreloadAssets.mBallModel->SetTextures((const char*)mPreloadAssets.mBallShapeFile);
-    fn_80314D60(mPreloadAssets.mBallModel);
+    LightModel(mPreloadAssets.mBallModel);
 }
 
 // Makes a ball and what draws it.
@@ -428,7 +427,7 @@ cBallActor* cAssetManager::CreateBall(cTPScene* scene, int recordFlight)
 {
     cBallActor* ball = new ((cMemHeap*)0) cBallActor(scene, recordFlight);
     ball->SetName("Ball");
-    cBallRenderClient* client = new ((cMemHeap*)0) cBallRenderClient(0x1C, ball, scene);
+    cBallRenderClient* client = new ((cMemHeap*)0) cBallRenderClient(kPartBall, ball, scene);
     client->SetModel(mPreloadAssets.mBallModel);
     return ball;
 }
@@ -542,9 +541,9 @@ cPlayer* cAssetManager::CreatePlayer(cTPScene* scene, int playerID, cTPScene* ow
     player->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 0, owner, player), 0);
     player->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 1, owner, player), 1);
     player->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 2, owner, player), 2);
-    new ((cMemHeap*)0) cActorRenderClient(0x19, player, owner, 0, pose);
-    new ((cMemHeap*)0) cActorRenderClient(0x18, player, owner, 0, pose);
-    new ((cMemHeap*)0) cActorRenderClientUnk80305B88(0x1A, player, owner, pose);
+    new ((cMemHeap*)0) cActorRenderClient(kPartHead, player, owner, 0, pose);
+    new ((cMemHeap*)0) cActorRenderClient(kPartBody, player, owner, 0, pose);
+    new ((cMemHeap*)0) cActorShadowRenderClient(kPartShadow, player, owner, pose);
     return player;
 }
 
@@ -558,9 +557,9 @@ cUmpire* cAssetManager::CreateUmpire(cTPScene* scene, int umpireIndex, cTPScene*
     umpire->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 0, owner, umpire), 0);
     umpire->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 1, owner, umpire), 1);
     umpire->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 2, owner, umpire), 2);
-    new ((cMemHeap*)0) cActorRenderClient(0x19, umpire, owner, 0, pose);
-    new ((cMemHeap*)0) cActorRenderClient(0x18, umpire, owner, 0, pose);
-    new ((cMemHeap*)0) cActorRenderClientUnk80305B88(0x1A, umpire, owner, pose);
+    new ((cMemHeap*)0) cActorRenderClient(kPartHead, umpire, owner, 0, pose);
+    new ((cMemHeap*)0) cActorRenderClient(kPartBody, umpire, owner, 0, pose);
+    new ((cMemHeap*)0) cActorShadowRenderClient(kPartShadow, umpire, owner, pose);
     return umpire;
 }
 
