@@ -10,6 +10,12 @@
 class cFielderAIPrivate;
 struct cFielderCommandSet;
 
+// The heading of the way from one point to another.
+static inline float HeadingTo(const COORD3& from, const COORD3& to)
+{
+    return atan2f(to.x - from.x, to.z - from.z);
+}
+
 // In progress: defending-side control history. The names are inferred from the input checks.
 struct cFielderAIUnkC4 {
     cFielderAIUnkC4(cTPScene* scene);
@@ -77,16 +83,29 @@ public:
 
     void ResetPositions();
     void EvaluateNoOutsPlay(int mode);
-    int FindQualifyingSavedRunner();
+    int FindUnassistedForce();
     int FindLastEligibleRunnerSlot();
     int ChooseMode4Action();
-    void Unk802099F8(int option);
+    void UpdateEstimates(int option);
     bool ChoosePlay(cFielderCommandSet* commands);
     int ChooseMode2Action();
     int FindStealBase();
     int FindLeadingRunnerBase(int* occupied);
     int ChooseMode3Action();
     void ChooseOut(int, int again);
+    int GetPlayPriority();
+    bool IsWinningRun(int slot);
+    void ChooseOutOrDoublePlay(int priority);
+    void ChooseLastOut(int priority);
+    void ChooseLikeliestOut();
+    bool FindDoublePlay(OutPair* pair, int lenient);
+    void ForecastRunners(int);
+    void EstimateThrowTimes(int);
+    void EstimateCoverTimes(int);
+    void EstimateHolderRunTimes(int);
+    void EstimateOutChances(int);
+    float EstimateBallTime(int base, int* byRun, int* toPath);
+    float EstimateNextThrowTime(int from, int to);
 };
 
 // Where a fielder goes for a job at a base. The name is ours. In progress: the last three members'
@@ -224,6 +243,13 @@ public:
     void GetFielderPrediction(int slot, COORD3* position, float* time);
     bool FirstTaskUsesSelectedCatchPoint(int slot);
     cPlayer* GetBallHolderOrThrowTarget(cBallActor* ball);
+    float FindBallHolder(cPlayer** holder, COORD3* position, int slot);
+    bool StartRundown(cPlayer** runner);
+    bool ShouldChaseRunner(cPlayer* holder, cPlayer* runner, int base);
+    int FindNearestDefender(const COORD3& point, float* distance);
+    void QueueTask25(int base, cPlayer* runner, const COORD3* point);
+    int PickRelayMan(int base, int slot, int* relayBase);
+    bool FindRelayMan(int base, int slot, float shortest, int* relaySlot, int anyDistance);
     float EstimateBallControlTime(COORD3* position);
     float EstimateFielderArrivalTime(cPlayer* player, const COORD3* point, int mode);
     float EstimateFielderTravelTime(cPlayer* fielder);
@@ -308,7 +334,7 @@ protected:
     void Unk801F174C(int state);
     void EndPlayForThirdOut(int slot);
     cPlayer* GetBallPlayerFor(cBallActor* ball, cPlayer* player);
-    float FindNearestBaseLinePoint(int base, int nextBase, const COORD3* point, COORD3* nearest);
+    float FindNearestBaseLinePoint(int base, int nextBase, COORD3 point, COORD3* nearest);
     COORD3 Unk801F492C(const COORD3& point, const COORD3* from, float distance);
     int Unk801F4EF4(int base, int slot);
     void UpdatePlayTimeLimit();

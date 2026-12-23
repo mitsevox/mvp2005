@@ -23,7 +23,6 @@
 extern "C" void fn_801EBEE8(cLivePlayAI* ai, cFielderCommandSet* commands);
 extern "C" void fn_801EDEF4(cLivePlayAI* ai, int base, int option);
 extern "C" void fn_801F0194(cLivePlayAI* fielder, int slot, int option);
-extern "C" float fn_801F2668(cLivePlayAI* fielder, cPlayer** player, COORD3* position, int option);
 extern "C" COORD3 fn_801F4A10(cLivePlayAI* ai, int base, int nextBase, const COORD3* point,
                               const COORD3* from, float distance);
 extern "C" void fn_801F803C(FieldingAssignmentOptions* options, int slot);
@@ -31,7 +30,6 @@ extern "C" void fn_801F83F0(FieldingAssignmentOptions* options, int index);
 extern "C" void fn_801F8530(FieldingAssignmentOptions* options, int index);
 extern "C" void fn_801F86B0(FieldingAssignmentOptions* options, int slot);
 extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
-extern "C" int fn_801F1DB4(cLivePlayAI* ai, const COORD3& point, int option);
 extern "C" void fn_801EF59C(cLivePlayAI* ai, int option);
 extern "C" void fn_802296D0(cLivePlayAI* ai, int option);
 extern "C" bool fn_801F4580(cLivePlayAI* ai, cPlayer* runner, int base);
@@ -60,17 +58,12 @@ extern "C" CoverageJobSpot fn_8020FF00(cLivePlayAI* ai, cBallActor* ball, cPlaye
                                        const COORD3& position, int context, int);
 extern "C" void fn_802126B8(cLivePlayAI* ai, int option);
 extern "C" void fn_80214040(cLivePlayAI* fielder);
+extern "C" void fn_801EF460(cLivePlayAI* ai, int from, int to);
 extern "C" void fn_80219328(cLivePlayAI* fielder);
 extern "C" void fn_802195D4(cLivePlayAI* ai, int base);
 extern "C" void fn_802197A0(cLivePlayAI* ai, int base);
 extern "C" void fn_8021B6EC(cLivePlayAI* ai, int mode, int option);
 extern "C" void fn_8021C4E0(cLivePlayAI* ai);
-
-// The heading of the way from one point to another.
-static inline float HeadingTo(const COORD3& from, const COORD3& to)
-{
-    return atan2f(to.x - from.x, to.z - from.z);
-}
 
 // What the fielders do in each play, and the options that go with it.
 extern void (cLivePlayAI::*gPlayCoverage[70])();
@@ -852,7 +845,7 @@ int cLivePlayAI::ChaseLooseBall(int slot)
     if (IsUserFielding() == 1 && !IsSceneOptionMode2())
         return fn_801EC944(this, slot);
     if (slot == -1)
-        slot = fn_801F1DB4(this, Flatten(ball->mPosition), 0);
+        slot = FindNearestDefender(Flatten(ball->mPosition), 0);
     if (ball->mAttachedPlayer) {
         int holder = ball->mAttachedPlayer->mInt460;
         if (holder != slot) {
@@ -1080,21 +1073,77 @@ bool cLivePlayAI::FirstTaskUsesSelectedCatchPoint(int slot)
     return false;
 }
 
+// Starts a rundown when the fielder with the ball has a runner caught between bases, whom runner
+// gets. The fielder has to be within 20 feet of a base, and unless a user is in the field they may
+// have only one out to go for. Of the runners who are not safe, forced or done, the leading one who
+// left that base for the next or comes back to the one before it is caught, if the out is on them
+// and they have covered from 1.6 to 45 of the 90 feet. A runner on move 17 or in animation 14 or 19
+// is not.
+bool cLivePlayAI::StartRundown(cPlayer** runner)
+{
+    cPlayer* holder = mBall->mAttachedPlayer;
+    if (!holder)
+        return false;
+    int nearBase = holder->GetNearestBase(0);
+    if (!IsUserFielding() && mSituation.mOutCandidates.mCount > 1)
+        return false;
+    const float reach = 240.0f * 240.0f;
+    if (FlatDistanceSquared(holder->mPosition, kBasePositions[nearBase]) > reach)
+        return false;
+    RunnerForecast* forecast;
+    int from = -1;
+    int to;
+    bool found = false;
+    for (ePlayerSlot slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+        forecast = mSituation.mEstimates.GetRunner(slot);
+        to = forecast->mBase;
+        if (forecast->mPlayer && forecast->mForceBase == -1) {
+            cPlayerPart58C* movement = forecast->mPlayer;
+            if (!movement->IsSafe() && !movement->mFlag04_2) {
+                if ((forecast->mAdvancing == 1 && forecast->mLastBase == nearBase) ||
+                    (forecast->mAdvancing == 0 && forecast->mLastBase == nearBase - 1))
+                    found = true;
+                if (found == true) {
+                    int last = forecast->mLastBase;
+                    from = last == to ? to + 1 : last;
+                    break;
+                }
+            }
+        }
+    }
+    if (!found)
+        return false;
+    cPlayer* caught = mSituation.mOutCandidates.GetRunner();
+    if (caught != forecast->mPlayer)
+        return false;
+    float nearest = 1.6f / 90.0f;
+    const float farthest = 0.5f;
+    if (forecast->mProgress < nearest || forecast->mProgress > farthest || caught->mInt5B4 == 17 ||
+        IsAnimationCode14Or19(caught, 0) == 1)
+        return false;
+    mSituation.mInRundown = 1;
+    fn_801EF460(this, from, to);
+    forecast->mPlayer->SetFlag04_3(1);
+    RaiseChaseRunner(holder, forecast->mPlayer);
+    *runner = forecast->mPlayer;
+    return true;
+}
+
 // Whether the fielder with the ball looks the runner on third back before the play on another
 // runner. With at most one out they do when that is the batter, forced to first, or a runner who has
 // to tag up, and there are 0.6 seconds to spare, or 0.9 seconds in one kind of animation. For the
 // batter they look only while the runner is off third. Gives the runner in selected.
 bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
 {
-    BaseTaskRecord2C& record =
-        mSituation.mRunnerSelection.mRunners[kSlotRunnerThird - kSlotBatter];
+    RunnerForecast& record =
+        mSituation.mEstimates.mRunners[kSlotRunnerThird - kSlotBatter];
     if (record.mPlayer) {
         if (record.mPlayer == mSituation.mOutCandidates.GetRunner())
             return false;
         if (mScene->mBackend->mGame.mState->GetOuts() <= 1) {
-            if (mSituation.mOutCandidates.GetUnk20() == 1)
+            if (mSituation.mOutCandidates.IsFirstAndBatter() == 1)
                 return false;
-            if (mSituation.mRunnerSelection.mSavedRunners[kSlotRunnerThird - kSlotBatter].mUnk1C) {
+            if (mSituation.mEstimates.mOutChances[kSlotRunnerThird - kSlotBatter].mNotClose) {
                 cPlayer* runner = mSituation.mOutCandidates.GetRunner();
                 if (runner) {
                     cPlayerPart58C* state = runner;
@@ -1110,7 +1159,7 @@ bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
                         float needed = usual;
                         if (Unk8026DC5C(holder, 0) == 1)
                             needed = slow;
-                        if (mSituation.mOutCandidates.GetUnk8() >= needed) {
+                        if (mSituation.mOutCandidates.GetMargin() >= needed) {
                             *selected = record.mPlayer;
                             return true;
                         }
@@ -1126,6 +1175,34 @@ bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
 void cLivePlayAI::RefreshFielderAssignments(int slot, int option)
 {
     fn_801F0194(this, slot, option);
+}
+
+// Picks the fielder a throw to a base can go through: the one who is out to relay it. A play at
+// first has nobody. Unless they are there for that base, relayBase gets the base they are there for.
+int cLivePlayAI::PickRelayMan(int base, int slot, int* relayBase)
+{
+    if (base == BASE_FIRST)
+        return -1;
+    float nearest = 12000.0f * 12000.0f;
+    int relaySlot = -1;
+    if (GetTrackedFielderSlot() == -1)
+        return -1;
+    TrackedFielderSlots* tracked = &mSituation.mTracked;
+    if (tracked->mAlternateValue == base || tracked->mTrackedValue == base) {
+        if (relayBase)
+            *relayBase = base;
+        return tracked->mTrackedSlot;
+    }
+    float distance =
+        FlatLengthSquared(Subtract(GetDefender(tracked->mTrackedSlot)->GetPosition(),
+                                   GetDefender(slot)->GetPosition()));
+    if (distance < nearest) {
+        relaySlot = tracked->mTrackedSlot;
+        nearest = distance;
+        if (relayBase)
+            *relayBase = tracked->mTrackedValue;
+    }
+    return relaySlot;
 }
 
 // Returns the extra value for the tracked slot, or -1 for any other slot.
@@ -1200,6 +1277,46 @@ void cLivePlayAI::SetAdditionalFielderValue(int value)
     mSituation.mAdditional.mValue = value;
 }
 
+// Whether the fielder with the ball should run at a runner bound for a base instead of throwing
+// there. They do within 12 feet of the runner, or in a rundown the runner is in. Within 27 feet they
+// do if they are less than 8 feet from the runner's path and nearer to the base than the runner. A
+// runner forced to the base is not chased.
+bool cLivePlayAI::ShouldChaseRunner(cPlayer* holder, cPlayer* runner, int base)
+{
+    cPlayerPart58C& movement = *runner;
+    if (!movement.Unk80254B60())
+        return false;
+    if (movement.GetForceBase(0) == base)
+        return false;
+    bool chase = false;
+    const float reach = 324.0f * 324.0f;
+    float distance = FlatLengthSquared(Subtract(holder->GetPosition(), runner->GetPosition()));
+    if (mSituation.mInRundown == 1 && movement.mFlag04_3) {
+        chase = true;
+    } else if (distance < 144.0f * 144.0f) {
+        chase = true;
+    } else if (distance < reach) {
+        int from = movement.mTargetBase;
+        int to = movement.Unk80255028();
+        if (from == to)
+            from = to + 1;
+        if (from == -1)
+            from = BASE_HOME;
+        COORD3 point = holder->GetPosition();
+        COORD3 nearest = gNoCoords;
+        float pathDistance = FindNearestBaseLinePoint(from, to, point, &nearest);
+        if (pathDistance < 96.0f * 96.0f) {
+            float holderDistance =
+                FlatLengthSquared(Subtract(holder->GetPosition(), GetBasePosition(base)));
+            float runnerDistance =
+                FlatLengthSquared(Subtract(runner->GetPosition(), GetBasePosition(base)));
+            if (holderDistance < runnerDistance)
+                chase = true;
+        }
+    }
+    return chase;
+}
+
 // Gives the pitcher their first job of a play in which nobody else has one for them.
 void cLivePlayAI::Unk801F174C(int state)
 {
@@ -1269,11 +1386,86 @@ int cLivePlayAI::FindNearestBase(const COORD3* point, float* distance)
     return nearest;
 }
 
+// The fielder nearest to a point along the ground. distance, if given, gets how far away they are.
+int cLivePlayAI::FindNearestDefender(const COORD3& point, float* distance)
+{
+    int nearest = -1;
+    float nearestSquared = 0.0f;
+    for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
+         it.GetPosition() != cPositionIterator::END; ++it) {
+        int slot = it.GetPosition();
+        float squared = FlatLengthSquared(Subtract(point, GetDefender(slot)->GetPosition()));
+        if (nearest == -1 || squared < nearestSquared) {
+            nearestSquared = squared;
+            nearest = slot;
+        }
+    }
+    if (distance)
+        *distance = Sqrt(nearestSquared);
+    return nearest;
+}
+
 // Estimates when a fielder can control the ball and reports the corresponding field position.
 float cLivePlayAI::EstimateBallControlTime(COORD3* position)
 {
     cPlayer* player;
-    return fn_801F2668(this, &player, position, -1);
+    return FindBallHolder(&player, position, -1);
+}
+
+// Finds who has the ball or will have it first, where that is, and how many seconds away it is.
+// Somebody who holds the ball or is about to be thrown it has it now. Else it is the fielder chosen
+// to catch it, or the one in slot when that is not -1. A thrown ball goes to its receiver, and a
+// loose one to the user's fielder, or to the fielder nearest to it, in about a second. position may
+// be 0.
+float cLivePlayAI::FindBallHolder(cPlayer** holder, COORD3* position, int slot)
+{
+    float time = 0.0f;
+    cBallActor* ball = mBall;
+    cPlayer* player = GetBallHolderOrThrowTarget(ball);
+    if (player) {
+        *holder = player;
+        if (position)
+            *position = player->mPosition;
+    } else if (mSituation.mSelectedFielderSlot != -1) {
+        int fielder = mSituation.mSelectedFielderSlot;
+        COORD3 point = mSituation.mUnk7C;
+        float catchTime = mSituation.mUnk78;
+        float wait = catchTime - mScene->mFrameCount * (1.0f / 60.0f);
+        if (slot != -1) {
+            fielder = slot;
+            GetFielderPrediction(fielder, &point, &catchTime);
+        }
+        *holder = GetDefender(fielder);
+        if (position)
+            *position = point;
+        if (wait > 0.0f) {
+            time += wait;
+        } else {
+            float run = (*holder)->GetFieldingTime(point, &mSituation.mUnk7C, 3, 10, 0, 0);
+            time += run;
+        }
+        time += 0.15f;
+    } else if (ball->mAction == BALL_THROWN && ball->mReceiver) {
+        float left = MAX(ball->mThrowTime - ball->GetFlightTime(), 0.0f);
+        *holder = ball->mReceiver;
+        if (position)
+            *position = ball->mThrowTarget;
+        const float control = 0.1f;
+        time += left + control;
+    } else {
+        const float reach = 1.0f;
+        if (mFielderAI->mPrimaryFielderCount > 0)
+            *holder = GetDefender(mFielderAI->GetPrimaryFielderSlot(0));
+        else if (mFielderAI->mSecondaryFielderCount > 0)
+            *holder = GetDefender(mFielderAI->GetSecondaryFielderSlot(0));
+        else
+            *holder = GetDefender(FindNearestDefender(Flatten(ball->mPosition), 0));
+        if (position)
+            *position = ball->GetPositionAfter(reach);
+        time += reach;
+        time += 0.15f;
+    }
+    return time;
 }
 
 // The player the ball is with or on its way to. Never the player who asks: they get the pitcher or
@@ -1335,6 +1527,47 @@ bool cLivePlayAI::HasBothLivePlayFlags()
     if (mSituation.mUnk24 == 1)
         ready = mSituation.mUnk2C == 1;
     return ready;
+}
+
+// Whether an outfielder's throw to a base, or to home plate for no base, is to go to the relay man,
+// whose slot relaySlot gets. A throw to first never does, nor does one by the relay man or one when
+// nobody is out to relay. With anyDistance every other throw does. Without it the throw does not when
+// it is under the shortest length given, when the relay man is less than 15 feet nearer to the
+// thrower than the base is, or, with a shortest length over 50 feet, when they are less than 70 feet
+// nearer to the base than the thrower is.
+bool cLivePlayAI::FindRelayMan(int base, int slot, float shortest, int* relaySlot, int anyDistance)
+{
+    if (base != BASE_FIRST) {
+        *relaySlot = -1;
+        if (IsOutsideOutfield(slot) == true)
+            return false;
+        if (GetTrackedFielderSlot() == -1)
+            return false;
+        if (GetTrackedFielderValue(slot) != -1)
+            return false;
+        int target = base;
+        if (target == -1)
+            target = BASE_HOME;
+        float distance = Length(Subtract(GetDefender(slot)->GetPosition(), kBasePositions[target]));
+        int relayMan = PickRelayMan(base, slot, 0);
+        if (anyDistance) {
+            *relaySlot = relayMan;
+            return true;
+        }
+        COORD3 from = GetDefender(relayMan)->GetPosition();
+        float throwLength = Length(Subtract(from, kBasePositions[target]));
+        const float nearBase = 840.0f;
+        const float longThrow = 600.0f;
+        if (throwLength + nearBase > distance && shortest > longThrow)
+            return false;
+        throwLength = Length(Subtract(from, GetDefender(slot)->GetPosition()));
+        const float nearThrower = 180.0f;
+        if (throwLength + nearThrower > distance || distance < shortest)
+            return false;
+        *relaySlot = relayMan;
+        return true;
+    }
+    return false;
 }
 
 // Records the value that the tracked-slot query returns.
@@ -1437,13 +1670,13 @@ int cLivePlayAI::ChooseCutoffBase()
 
 // Finds the point nearest to another on the line between two bases. Returns the square of how far
 // away it is.
-float cLivePlayAI::FindNearestBaseLinePoint(int base, int nextBase, const COORD3* point,
+float cLivePlayAI::FindNearestBaseLinePoint(int base, int nextBase, COORD3 point,
                                             COORD3* nearest)
 {
     COORD3 from = GetBasePosition(base);
     COORD3 to = GetBasePosition(nextBase);
-    *nearest = NearestPointOnSegment(from, to, *point, 0.0f, 0.0f, 0);
-    return LengthSquared(Subtract(*nearest, *point));
+    *nearest = NearestPointOnSegment(from, to, point, 0.0f, 0.0f, 0);
+    return LengthSquared(Subtract(*nearest, point));
 }
 
 // Moves a point away from each of the four base lines in turn.
@@ -1467,7 +1700,7 @@ float cLivePlayAI::GetBallDistanceFromHome()
 // the base does not count.
 int cLivePlayAI::Unk801F4EF4(int base, int slot)
 {
-    cBallActor* ball = mScene->mBall;
+    cBallActor* ball = GetScene()->mBall;
     int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
     if (coverSlot != -1 && ball->mThrower == GetDefender(slot) &&
         ball->mReceiver == GetDefender(coverSlot))

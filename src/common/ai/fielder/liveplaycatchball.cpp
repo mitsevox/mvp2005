@@ -5,10 +5,6 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 
-extern "C" int fn_80205688(FieldingPredictor* predictor);
-extern "C" void fn_80205A5C(FieldingPredictor* predictor, int mode);
-extern "C" void fn_80205FA8(FieldingPredictor* predictor, int mode);
-
 // Finds somebody to cover the base of a fielder who goes for the batted ball, when it is some
 // runner's next base. When Unk801EA458 passes, a runner who has reached it counts too.
 void cLivePlayAI::CoverBaseLeftForBall(int slot, float, const COORD3* point)
@@ -347,6 +343,26 @@ void cLivePlayData::Unk80205684()
 {
 }
 
+// What matters most to the club in the field. From the last scheduled inning on it is the next run
+// when they are level or one ahead. From the inning before that it is the outs when they are three
+// or more ahead.
+int FieldingPredictor::GetPlayPriority()
+{
+    cBackend* backend = mScene->mBackend;
+    if (!backend)
+        return PRIORITY_NORMAL;
+    cInGameState* game = backend->mGame.mState;
+    int innings = backend->mSettings->mInningLimit;
+    int inning = game->GetInning() + 1;
+    int fielding = game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
+    int batting = game->GetTeam(game->GetBattingSide())->GetRuns();
+    if (inning >= innings - 1 && (fielding == batting || fielding == batting + 1))
+        return PRIORITY_STOP_RUN;
+    if (inning > innings - 2 && fielding >= batting + 3)
+        return PRIORITY_OUTS;
+    return PRIORITY_NORMAL;
+}
+
 // Chooses the runner whose fly ball or force the fielders play for. It is chosen once an update
 // unless again is set.
 void FieldingPredictor::ChooseOut(int, int again)
@@ -360,28 +376,46 @@ void FieldingPredictor::ChooseOut(int, int again)
             mSituation.mOutCandidates.mCurrent++;
         return;
     }
-    mSituation.mOutCandidates.ClearUnk20();
+    mSituation.mOutCandidates.ClearFirstAndBatter();
     mSituation.mOutCandidates.ResetSelection();
-    mSituation.mUnk68 = fn_80205688(this);
+    mSituation.mPlayPriority = GetPlayPriority();
     switch (GetOutCount()) {
     case 0:
-        EvaluateNoOutsPlay(mSituation.mUnk68);
+        EvaluateNoOutsPlay(mSituation.mPlayPriority);
         break;
     case 1:
-        fn_80205A5C(this, mSituation.mUnk68);
+        ChooseOutOrDoublePlay(mSituation.mPlayPriority);
         break;
     case 2:
-        fn_80205FA8(this, mSituation.mUnk68);
+        ChooseLastOut(mSituation.mPlayPriority);
         break;
     default:
-        mSituation.mOutCandidates.mUnkB4 = 1;
+        mSituation.mOutCandidates.mNoOut = 1;
         break;
     }
     for (int i = 0; i < mSituation.mOutCandidates.mCount; i++) {
-        if (mSituation.mOutCandidates.mEntries[i].mUnk4 == 2) {
-            SavedRunnerRecord* saved = mSituation.mRunnerSelection.GetSavedRunner(
+        if (mSituation.mOutCandidates.mEntries[i].mKind == OUT_BY_RUN) {
+            RunnerOutChance* saved = mSituation.mEstimates.GetOutChance(
                 mSituation.mOutCandidates.mEntries[i].mRunner->mSlot);
             mSituation.mOutCandidates.mEntries[i].mPoint = saved->mPoint;
         }
     }
+}
+
+// Whether the runner in a slot wins the game by scoring: the home club bats in the last scheduled
+// inning or later, and the score is level.
+bool FieldingPredictor::IsWinningRun(int slot)
+{
+    if (slot == -1)
+        return false;
+    cTPScene* scene = mScene;
+    int innings = scene->mBackend->mSettings->mInningLimit;
+    int inning = scene->GetRoster()->GetInning() + 1;
+    bool home = scene->GetPlayer(slot)->mInt708 == TEAM_HOME;
+    cInGameState* game = scene->GetRoster();
+    int fielding = game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
+    int batting = game->GetTeam(game->GetBattingSide())->GetRuns();
+    if (inning >= innings && home == true && fielding == batting)
+        return true;
+    return false;
 }

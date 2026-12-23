@@ -523,7 +523,7 @@ bool cFielderAIPrivate::AreFieldersInPlace()
     case 7:
         if (mSituation.mAssignmentOptionsActive != 1
             && (mScene->mUnk700->mRunnerAI->HasStealStarted() != 1
-                || mSituation.mUnk40 != 0))
+                || mSituation.mInRundown != 0))
             inPlace = false;
         break;
     case 8:
@@ -584,8 +584,8 @@ bool cFielderAIPrivate::IsRunnerPlayAtBase(cPlayer* fielder, int base)
         return true;
     bool hasRunner = false;
     for (ePlayerSlot slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
-        BaseTaskRecord2C* runner = mSituation.mRunnerSelection.GetRunner(slot);
-        if (runner->mUnk4 == base && runner->mPlayer != 0) {
+        RunnerForecast* runner = mSituation.mEstimates.GetRunner(slot);
+        if (runner->mLastBase == base && runner->mPlayer != 0) {
             hasRunner = true;
             break;
         }

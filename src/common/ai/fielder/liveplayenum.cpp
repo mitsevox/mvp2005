@@ -10,12 +10,6 @@
 #include "common/animation/actiongoal5.h"
 #include "common/animation/chooser.h"
 
-extern "C" void fn_80205A5C(FieldingPredictor* predictor, int mode);
-extern "C" void fn_80209AC0(FieldingPredictor* predictor, int option);
-extern "C" void fn_80209EEC(FieldingPredictor* predictor, int option);
-extern "C" void fn_8020A654(FieldingPredictor* predictor, int option);
-extern "C" void fn_8020A90C(FieldingPredictor* predictor, int option);
-extern "C" void fn_8020B00C(FieldingPredictor* predictor, int option);
 extern "C" int fn_8020B944(FieldingPredictor* predictor, cFielderCommandSet* commands);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 extern "C" int ReportDebugMessage(const char* format, ...);
@@ -23,20 +17,368 @@ extern "C" int ReportDebugMessage(const char* format, ...);
 // Uses the shared play evaluation for a half-inning with no outs.
 void FieldingPredictor::EvaluateNoOutsPlay(int mode)
 {
-    fn_80205A5C(this, mode);
+    ChooseOutOrDoublePlay(mode);
 }
 
-// Returns the saved slot in the first qualifying entry, starting at the highest index.
-int FieldingPredictor::FindQualifyingSavedRunner()
+// Chooses the outs to go for with fewer than two out: the run that must not score, then a force the
+// fielder with the ball makes alone, a double play, a force, and last the likeliest out.
+void FieldingPredictor::ChooseOutOrDoublePlay(int priority)
 {
-    for (int slot = 12; slot >= 9; --slot) {
-        SavedRunnerRecord* runner = mSituation.mRunnerSelection.GetSavedRunner(slot);
-        if (runner->mKind == 2 && runner->mUnk14 == 1 && runner->mUnkC == 1 &&
-            runner->mUnk8 < 14400.0f) {
-            return runner->mSlot;
+    bool found = false;
+    OutPair pair;
+    bool doublePlay = FindDoublePlay(&pair, 1);
+    int unassisted = FindUnassistedForce();
+    LivePlayEstimates* estimates = &mSituation.mEstimates;
+    int last = FindLastEligibleRunnerSlot();
+    if (priority == PRIORITY_STOP_RUN) {
+        const float sure = 0.3f;
+        if (!doublePlay || pair.mMargins[1] < sure || GetOutCount() == 0) {
+            RunnerForecast* runner = 0;
+            if (last != -1) {
+                runner = estimates->GetRunner(last);
+                RunnerOutChance* chance = mSituation.mEstimates.GetOutChance(last);
+                if (chance->mBase == BASE_HOME) {
+                    bool tryHome = false;
+                    bool winningRun = false;
+                    const float far = 1560.0f * 1560.0f;
+                    if (IsWinningRun(last) == true && chance->mKind == OUT_BY_THROW)
+                        winningRun = true;
+                    else if (chance->mBallDistance > far) {
+                        if (runner->mAdvancing == 1 || chance->mNotClose == 0)
+                            tryHome = true;
+                    } else if (runner->mBase == BASE_HOME && runner->mOffBase == 1 &&
+                               runner->mAdvancing == 1 && runner->mProgress > 0.15f) {
+                        tryHome = true;
+                    }
+                    if (tryHome == true || winningRun == true) {
+                        const float late = -0.5f;
+                        if (chance->mMargin > late || winningRun == true) {
+                            found = true;
+                            mSituation.mOutCandidates.SetCount(1);
+                            mSituation.mOutCandidates.mEntries[0].mBase = BASE_HOME;
+                            mSituation.mOutCandidates.mEntries[0].mMargin = chance->mMargin;
+                            mSituation.mOutCandidates.mEntries[0].mInTime = chance->mInTime;
+                            mSituation.mOutCandidates.mEntries[0].mForced = chance->mForced;
+                            mSituation.mOutCandidates.mEntries[0].mRunner = chance->mRunner;
+                            mSituation.mOutCandidates.mEntries[0].mKind = chance->mKind;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (!found) {
+        if (unassisted != -1 &&
+            (!doublePlay ||
+             (doublePlay == true &&
+              unassisted != estimates->GetOutChance(pair.mSlots[0])->mBase))) {
+            doublePlay = false;
+            for (int slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+                RunnerOutChance* chance = estimates->GetOutChance(slot);
+                if (chance->mBase == unassisted) {
+                    mSituation.mOutCandidates.SetCount(1);
+                    mSituation.mOutCandidates.mEntries[0].mBase = chance->mBase;
+                    mSituation.mOutCandidates.mEntries[0].mMargin = chance->mMargin;
+                    mSituation.mOutCandidates.mEntries[0].mInTime = 1;
+                    mSituation.mOutCandidates.mEntries[0].mForced = 1;
+                    mSituation.mOutCandidates.mEntries[0].mRunner = chance->mRunner;
+                    mSituation.mOutCandidates.mEntries[0].mKind = chance->mKind;
+                    found = true;
+                    break;
+                }
+            }
+        }
+        if (doublePlay == true) {
+            bool firstAndBatter =
+                pair.mSlots[0] == kSlotRunnerFirst && pair.mSlots[1] == kSlotBatter;
+            mSituation.mOutCandidates.SetCount(2);
+            for (int i = 0; i < 2; ++i) {
+                RunnerOutChance* chance = estimates->GetOutChance(pair.mSlots[i]);
+                mSituation.mOutCandidates.mEntries[i].mBase = chance->mBase;
+                mSituation.mOutCandidates.mEntries[i].mMargin = pair.mMargins[i];
+                mSituation.mOutCandidates.mEntries[i].mInTime = 1;
+                mSituation.mOutCandidates.mEntries[i].mForced = 1;
+                mSituation.mOutCandidates.mEntries[i].mFirstAndBatter = firstAndBatter;
+                mSituation.mOutCandidates.mEntries[i].mRunner = chance->mRunner;
+                mSituation.mOutCandidates.mEntries[i].mKind = chance->mKind;
+                mScene->mUnk700->mRunnerAI->CheckFirstRunnerForOut();
+            }
+            mSituation.mOutCandidates.mEntries[1].mKind = OUT_BY_THROW;
+            found = true;
+        } else if (!found) {
+            RunnerOutChance* chance = 0;
+            bool force = false;
+            for (int slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+                chance = estimates->GetOutChance(slot);
+                if (chance->mClose == 1 && chance->mInTime == 1) {
+                    force = false;
+                    break;
+                }
+                RunnerForecast* runner = estimates->GetRunner(slot);
+                if (chance->mInTime == 1 && chance->mForced == 1) {
+                    force = true;
+                    break;
+                }
+            }
+            if (force == true) {
+                mSituation.mOutCandidates.SetCount(1);
+                mSituation.mOutCandidates.mEntries[0].mBase = chance->mBase;
+                mSituation.mOutCandidates.mEntries[0].mMargin = chance->mMargin;
+                mSituation.mOutCandidates.mEntries[0].mInTime = 1;
+                mSituation.mOutCandidates.mEntries[0].mForced = chance->mForced;
+                mSituation.mOutCandidates.mEntries[0].mRunner = chance->mRunner;
+                mSituation.mOutCandidates.mEntries[0].mKind = chance->mKind;
+                found = true;
+            }
+        }
+        if (!found)
+            ChooseLikeliestOut();
+    }
+}
+
+// Chooses the out that ends the half-inning. A force made with time to spare goes first, the batter
+// at first base before the others, else the one nearest to the ball. Then a force with any time to
+// spare, then the run that wins the game, and last the likeliest out.
+void FieldingPredictor::ChooseLastOut(int priority)
+{
+    LivePlayEstimates* estimates = &mSituation.mEstimates;
+    bool found = false;
+    if (estimates->mOutInTime == 1 && estimates->mForceChance == 1) {
+        float nearest = 10800.0f * 10800.0f;
+        float margin = -99.0f;
+        const float sure = 0.9f;
+        const float close = 840.0f * 840.0f;
+        int best = -1;
+        RunnerOutChance* chance = estimates->GetOutChance(kSlotBatter);
+        if (chance->mRunner && chance->mBase == BASE_FIRST && chance->mMargin > sure &&
+            chance->mBallDistance < close) {
+            nearest = chance->mBallDistance;
+            best = kSlotBatter;
+            margin = chance->mMargin;
+        } else {
+            for (int slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+                chance = estimates->GetOutChance(slot);
+                if (chance->mInTime == 1 && chance->mForced == 1 && chance->mMargin > sure &&
+                    chance->mBallDistance < nearest) {
+                    nearest = chance->mBallDistance;
+                    best = slot;
+                    margin = chance->mMargin;
+                }
+            }
+        }
+        if (best == -1) {
+            margin = -99.0f;
+            for (int slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+                chance = estimates->GetOutChance(slot);
+                if (chance->mInTime == 1 && chance->mForced == 1 && chance->mMargin > 0.0f &&
+                    chance->mBallDistance < nearest) {
+                    nearest = chance->mBallDistance;
+                    best = slot;
+                    margin = chance->mMargin;
+                }
+            }
+        }
+        if (best != -1) {
+            chance = estimates->GetOutChance(best);
+            mSituation.mOutCandidates.SetCount(1);
+            mSituation.mOutCandidates.mEntries[0].mBase = chance->mBase;
+            mSituation.mOutCandidates.mEntries[0].mMargin = chance->mMargin;
+            mSituation.mOutCandidates.mEntries[0].mInTime = 1;
+            mSituation.mOutCandidates.mEntries[0].mForced = 1;
+            mSituation.mOutCandidates.mEntries[0].mRunner = chance->mRunner;
+            mSituation.mOutCandidates.mEntries[0].mKind = chance->mKind;
+            found = true;
+        }
+    }
+    if (!found) {
+        int last = FindLastEligibleRunnerSlot();
+        if (priority == PRIORITY_STOP_RUN && last != -1) {
+            RunnerOutChance* chance = mSituation.mEstimates.GetOutChance(last);
+            if (chance->mBase == BASE_HOME && chance->mKind == OUT_BY_THROW &&
+                IsWinningRun(last) == true) {
+                found = true;
+                mSituation.mOutCandidates.SetCount(1);
+                mSituation.mOutCandidates.mEntries[0].mBase = BASE_HOME;
+                mSituation.mOutCandidates.mEntries[0].mMargin = chance->mMargin;
+                mSituation.mOutCandidates.mEntries[0].mInTime = chance->mInTime;
+                mSituation.mOutCandidates.mEntries[0].mForced = chance->mForced;
+                mSituation.mOutCandidates.mEntries[0].mRunner = chance->mRunner;
+                mSituation.mOutCandidates.mEntries[0].mKind = chance->mKind;
+            }
+        }
+        if (!found)
+            ChooseLikeliestOut();
+    }
+}
+
+// Chooses an out when there is no force to make. The leading runner the ball beats in a close play
+// goes first, unless a runner ahead of them would get home free on it. Else it is the runner the
+// ball beats by the most, or comes nearest to beating.
+void FieldingPredictor::ChooseLikeliestOut()
+{
+    LivePlayEstimates* estimates = &mSituation.mEstimates;
+    if (estimates->mRunnerCount == 0) {
+        mSituation.mOutCandidates.mNoOut = 1;
+        mSituation.mOutCandidates.mNotClose = 1;
+    }
+    if (estimates->mOutInTime == 1) {
+        RunnerOutChance* chance = 0;
+        cPlayer* runner = 0;
+        RunnerForecast* ahead = 0;
+        int aheadBase = -1;
+        for (ePlayerSlot slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+            chance = estimates->GetOutChance(slot);
+            if (chance->mInTime == 1 && chance->mNotClose == 0) {
+                runner = chance->mRunner;
+                break;
+            }
+            if (chance->mNotClose == 1) {
+                ahead = mSituation.mEstimates.GetRunner(chance->mRunner->mSlot);
+                aheadBase = chance->mBase;
+            }
+        }
+        bool skip = false;
+        if (!runner)
+            skip = true;
+        else if (ahead && aheadBase > chance->mBase) {
+            int byRun = 0;
+            int toPath = 0;
+            float outTime = EstimateBallTime(chance->mBase, &byRun, &toPath);
+            float nextTime = outTime + EstimateNextThrowTime(chance->mBase, aheadBase);
+            float aheadTime = 0.0f;
+            if (ahead->mBase == aheadBase)
+                aheadTime = ahead->mTime;
+            else
+                aheadTime = ahead->mNextTime;
+            const float spare = 0.2f;
+            if (aheadTime < nextTime + spare)
+                skip = true;
+        }
+        if (!skip) {
+            mSituation.mOutCandidates.SetCount(1);
+            mSituation.mOutCandidates.mEntries[0].mBase = chance->mBase;
+            mSituation.mOutCandidates.mEntries[0].mMargin = chance->mMargin;
+            mSituation.mOutCandidates.mEntries[0].mInTime = 1;
+            mSituation.mOutCandidates.mEntries[0].mForced = 0;
+            mSituation.mOutCandidates.mEntries[0].mRunner = chance->mRunner;
+            mSituation.mOutCandidates.mEntries[0].mKind = chance->mKind;
+            mSituation.mOutCandidates.mEntries[0].mByRelay = chance->mByRelay;
+            mSituation.mOutCandidates.mEntries[0].mUnk1C = chance->mUnk24;
+            if (estimates->mUnk18 == 1)
+                mSituation.mOutCandidates.mUnkBC = 1;
+            return;
+        }
+    }
+    float best = -1.0f;
+    bool any = false;
+    for (ePlayerSlot slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+        RunnerOutChance* chance = estimates->GetOutChance(slot);
+        if (chance->mRunner && (chance->mMargin > best || !any)) {
+            mSituation.mOutCandidates.SetCount(1);
+            mSituation.mOutCandidates.mEntries[0].mBase = chance->mBase;
+            mSituation.mOutCandidates.mEntries[0].mMargin = chance->mMargin;
+            mSituation.mOutCandidates.mEntries[0].mInTime = 0;
+            mSituation.mOutCandidates.mEntries[0].mForced = 0;
+            mSituation.mOutCandidates.mEntries[0].mRunner = chance->mRunner;
+            mSituation.mOutCandidates.mEntries[0].mKind = chance->mKind;
+            mSituation.mOutCandidates.mEntries[0].mByRelay = chance->mByRelay;
+            mSituation.mOutCandidates.mEntries[0].mUnk1C = chance->mUnk24;
+            mSituation.mOutCandidates.mNotClose = chance->mNotClose;
+            any = true;
+            best = chance->mMargin;
+            if (chance->mMargin > 0.1f || chance->mKind == OUT_BY_RUN)
+                break;
+        }
+    }
+}
+
+// The base of a force the fielder with the ball can make without a throw: the ball is within ten
+// feet of it and gets there before the runner. The leading runner first, or -1 for none.
+int FieldingPredictor::FindUnassistedForce()
+{
+    for (int slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+        RunnerOutChance* chance = mSituation.mEstimates.GetOutChance(slot);
+        if (chance->mKind == OUT_BY_RUN && chance->mForced == 1 && chance->mInTime == 1 &&
+            chance->mBallDistance < 120.0f * 120.0f) {
+            return chance->mBase;
         }
     }
     return -1;
+}
+
+// Finds the two forced runners who can both be put out: of those the ball beats, the pair that leaves
+// the most time for the second. A pair that starts with the runner from first counts for 0.1 seconds
+// more. The second out may come up to 0.1 seconds late, or 0.3 when lenient is set. Tells the scene
+// when there is a pair.
+bool FieldingPredictor::FindDoublePlay(OutPair* pair, int lenient)
+{
+    LivePlayEstimates* estimates = &mSituation.mEstimates;
+    if (estimates->mRunnerCount < 2)
+        return false;
+    int slots[4];
+    int count = 0;
+    int slotCount = 0;
+    OutPair pairs[12];
+    for (int slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+        RunnerOutChance* chance = estimates->GetOutChance(slot);
+        if (chance->mRunner && chance->mForced == 1 && chance->mInTime == 1)
+            slots[slotCount++] = slot;
+    }
+    for (int i = 0; i < slotCount; ++i) {
+        int first = slots[i];
+        RunnerOutChance* chance = estimates->GetOutChance(first);
+        float outTime = chance->mTime;
+        for (int j = 0; j < slotCount; ++j) {
+            if (j == i)
+                continue;
+            int second = slots[j];
+            if (second > first)
+                continue;
+            float runTime = estimates->GetRunner(second)->mTime;
+            float left = runTime - outTime;
+            if (left > 0.0f) {
+                float throwTime = EstimateNextThrowTime(estimates->GetRunner(first)->mBase,
+                                                        estimates->GetRunner(second)->mBase);
+                left -= throwTime;
+                float limit = -0.1f;
+                if (lenient > 0)
+                    limit = -0.3f;
+                if (left > limit) {
+                    pairs[count].mSlots[0] = first;
+                    pairs[count].mMargins[0] = chance->mMargin;
+                    pairs[count].mSlots[1] = second;
+                    pairs[count].mMargins[1] = left;
+                    ++count;
+                }
+            }
+        }
+    }
+    int best = 0;
+    int i;
+    for (i = 0; i < count; ++i) {
+        if (pairs[i].mSlots[0] == kSlotRunnerFirst) {
+            const float bonus = 0.1f;
+            pairs[i].mMargins[1] += bonus;
+        }
+    }
+    float most = -99.0f;
+    for (i = 0; i < count; ++i) {
+        if (pairs[i].mMargins[1] > most) {
+            most = pairs[i].mMargins[1];
+            best = i;
+        }
+    }
+    if (count > 0) {
+        *pair = pairs[best];
+        cDoublePlayPossibleEvent event;
+        int firstBase = estimates->GetRunner(pair->mSlots[0])->mBase;
+        int secondBase = estimates->GetRunner(pair->mSlots[1])->mBase;
+        event.SetBases(firstBase, secondBase);
+        event.SetMargin(pair->mMargins[1]);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        return true;
+    }
+    return false;
 }
 
 // Restarts the predictions for each fielder.
@@ -48,25 +390,85 @@ void FieldingPredictor::ResetPositions()
 }
 
 // Works out the runners' choices again, once in each update of the live play.
-void FieldingPredictor::Unk802099F8(int option)
+void FieldingPredictor::UpdateEstimates(int option)
 {
-    if (mSituation.mRunnerSelection.mUnk2AC.GetUpdate() == mUnk3A6C)
+    if (mSituation.mEstimates.mUnk2AC.GetUpdate() == mUnk3A6C)
         return;
-    mSituation.mRunnerSelection.mUnk2AC.SetUpdate(mUnk3A6C);
-    mSituation.mRunnerSelection.Reset();
-    mSituation.mRunnerSelection.mTime = mScene->GetFrameTime();
-    fn_80209AC0(this, option);
-    fn_80209EEC(this, option);
-    fn_8020A654(this, option);
-    fn_8020A90C(this, option);
-    fn_8020B00C(this, option);
+    mSituation.mEstimates.mUnk2AC.SetUpdate(mUnk3A6C);
+    mSituation.mEstimates.Reset();
+    mSituation.mEstimates.mTime = mScene->GetFrameTime();
+    ForecastRunners(option);
+    EstimateThrowTimes(option);
+    EstimateCoverTimes(option);
+    EstimateHolderRunTimes(option);
+    EstimateOutChances(option);
+}
+
+// Works out which base each runner makes for and when they get there. It leaves out runners who are
+// done, are not in the play or have been given a base. A runner is bound for the base they are
+// forced to, or else the one they run to. A runner who stands on that base is bound for the next.
+void FieldingPredictor::ForecastRunners(int)
+{
+    cRunnerAI* runners = mScene->mUnk700->mRunnerAI;
+    mSituation.mEstimates.mRunnerCount = 0;
+    mSituation.mEstimates.mUnk18 = 0;
+    for (int slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+        RunnerForecast* forecast = mSituation.mEstimates.GetRunner(slot);
+        cPlayer* runner = mScene->GetPlayer(slot);
+        if (!runner)
+            continue;
+        cPlayerPart58C* movement = runner;
+        if (movement->mFlag04_2 || movement->IsDoneRunning() == 1 || !movement->IsLiveRunner() ||
+            movement->mInt40 != -1)
+            continue;
+        forecast->mPlayer = runner;
+        mSituation.mEstimates.mRunnerCount++;
+        forecast->mLastBase = movement->mTargetBase;
+        mSituation.mEstimates.mUnk18++;
+        forecast->mForceBase = movement->GetForceBase(0);
+        forecast->mBase = movement->Unk80255028();
+        if (forecast->mForceBase != -1) {
+            forecast->mBase = forecast->mForceBase;
+        } else if (forecast->mLastBase == forecast->mBase && movement->mInt3C == forecast->mBase) {
+            forecast->mBase++;
+            forecast->mBase = MIN(forecast->mBase, BASE_HOME);
+        }
+        forecast->mTime = runners->EstimateRunnerTime(slot, forecast->mBase);
+        if (forecast->mBase <= forecast->mLastBase)
+            forecast->mAdvancing = 0;
+        else
+            forecast->mAdvancing = 1;
+        forecast->mOffBase = movement->mInt3C == -1;
+        if (forecast->mBase < BASE_HOME)
+            forecast->mNextBase = forecast->mBase + 1;
+        else
+            forecast->mNextBase = BASE_HOME;
+        forecast->mNextTime = runners->EstimateRunnerTime(slot, forecast->mNextBase);
+        if (forecast->mAdvancing == 0 && forecast->mForceBase == forecast->mBase)
+            forecast->mNextTime += 2.0f * runners->EstimateRunnerTime(slot, forecast->mForceBase);
+        float progress = -1.0f;
+        int current = -1;
+        int next = -1;
+        runners->GetBaseProgress(slot, &progress, &current, &next);
+        if (forecast->mAdvancing == 0)
+            progress = 1.0f - progress;
+        forecast->mProgress = progress;
+        if (forecast->mAdvancing == 0 && forecast->mForceBase == -1 && forecast->mProgress > 0.95f) {
+            float heading = HeadingTo(runner->mPosition, kBasePositions[forecast->mBase]);
+            float turn = GetAngleApart(heading, runner->mNodes618[0]->GetHeading());
+            if (turn > 1.5707964f) {
+                const float turnTime = 0.5f;
+                forecast->mTime = turnTime;
+            }
+        }
+    }
 }
 
 // The highest-numbered runner slot with an eligible player, or -1 when there is none.
 int FieldingPredictor::FindLastEligibleRunnerSlot()
 {
-    for (int slot = 12; slot >= 9; --slot) {
-        if (mSituation.mRunnerSelection.GetRunner(slot)->mPlayer)
+    for (int slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+        if (mSituation.mEstimates.GetRunner(slot)->mPlayer)
             return slot;
     }
     return -1;
@@ -83,6 +485,419 @@ int CompareLivePlayBaseRanks(const void* left, const void* right)
     if (difference > 0)
         return 1;
     return 0;
+}
+
+// Works out how long the ball takes to each base when the fielder who has it throws it there. It
+// allows for the throwing animation, and compares the straight throw with one by way of the fielder
+// placed for a relay.
+void FieldingPredictor::EstimateThrowTimes(int)
+{
+    cBallActor* ball = mBall;
+    cPlayer* holder = ball->mAttachedPlayer;
+    float time = 0.0f;
+    if (!holder)
+        time = mFielderAI->FindBallHolder(&holder, 0, -1);
+    int holderSlot = holder->mInt460;
+    LivePlayBaseRank throws[NUM_BASES];
+    int i;
+    for (i = 0; i < NUM_BASES; ++i) {
+        COORD3 target = kBasePositions[i];
+        target.y += holder->GetFieldingTuning()->GetThrowTargetHeight();
+        throws[i].mRank = mFielderAI->ChooseThrowAnimation(holder, target, i, 1, 0);
+        throws[i].mBase = i;
+    }
+    qsort(throws, NUM_BASES, sizeof(LivePlayBaseRank), CompareLivePlayBaseRanks);
+    int first = throws[0].mBase;
+    COORD3 target = kBasePositions[first];
+    target.y += holder->GetFieldingTuning()->GetThrowTargetHeight();
+    COORD3 lastPoint = gNoCoords;
+    float lastSpeed = 0.0f;
+    int animation = throws[0].mRank;
+    float lastRelease = mFielderAI->EstimateThrowRelease(ball, holder, first, target, 1,
+                                                         0, &lastPoint, &lastSpeed);
+    for (i = 0; i < NUM_BASES; ++i) {
+        int base = throws[i].mBase;
+        mSituation.mEstimates.mThrowTimes[base].mRelayTime = 99.0f;
+        mSituation.mEstimates.mThrowTimes[base].mDirectTime = 99.0f;
+        COORD3 to = kBasePositions[base];
+        to.y = holder->GetFieldingTuning()->GetThrowTargetHeight();
+        float release = 99.0f;
+        COORD3 from = gNoCoords;
+        float speed = -1.0f;
+        int next = throws[i].mRank;
+        if (next != animation) {
+            release = mFielderAI->EstimateThrowRelease(ball, holder, base, to, 1, 0, &from, &speed);
+            animation = next;
+            lastRelease = release;
+            lastPoint = from;
+            lastSpeed = speed;
+        } else {
+            release = lastRelease;
+            from = lastPoint;
+            speed = lastSpeed;
+        }
+        mSituation.mEstimates.mThrowTimes[base].mRelayTime = 99.0f;
+        mSituation.mEstimates.mThrowTimes[base].mDirectTime = 99.0f;
+        int relaySlot = -1;
+        if (mFielderAI->FindRelayMan(base, holderSlot,
+                                     holder->GetFieldingTuning()->GetRelayMinimumDistance(),
+                                     &relaySlot, 0) == true) {
+            cPlayer* relayMan = GetDefender(relaySlot);
+            COORD3 spot = relayMan->mPosition;
+            spot.y = holder->GetFieldingTuning()->GetThrowTargetHeight();
+            float throwSpeed = holder->GetHardestThrowSpeed(Length(Subtract(from, spot)), speed);
+            float flight = ball->GetThrowTime(holder, from, spot, throwSpeed);
+            mSituation.mEstimates.mThrowTimes[base].mFirstRelease = release;
+            mSituation.mEstimates.mThrowTimes[base].mFirstFlight = flight;
+            COORD3 relayPoint = gNoCoords;
+            float relaySpeed = 0.0f;
+            float relayRelease =
+                mFielderAI->GetBaseTossTime(relayMan, base, &relayPoint, &relaySpeed);
+            spot = kBasePositions[base];
+            spot.y = holder->GetFieldingTuning()->GetThrowTargetHeight();
+            throwSpeed =
+                relayMan->GetHardestThrowSpeed(Length(Subtract(relayPoint, spot)), relaySpeed);
+            flight = ball->GetThrowTime(relayMan, relayPoint, spot, throwSpeed);
+            mSituation.mEstimates.mThrowTimes[base].mSecondRelease = relayRelease;
+            mSituation.mEstimates.mThrowTimes[base].mSecondFlight = flight;
+            mSituation.mEstimates.mThrowTimes[base].mRelayTime =
+                mSituation.mEstimates.mThrowTimes[base].mFirstRelease +
+                mSituation.mEstimates.mThrowTimes[base].mFirstFlight +
+                mSituation.mEstimates.mThrowTimes[base].mSecondRelease +
+                mSituation.mEstimates.mThrowTimes[base].mSecondFlight;
+        }
+        float throwSpeed = holder->GetHardestThrowSpeed(Length(Subtract(from, to)), speed);
+        float flight = ball->GetThrowTime(holder, from, to, throwSpeed);
+        mSituation.mEstimates.mThrowTimes[base].mDirectRelease = release;
+        mSituation.mEstimates.mThrowTimes[base].mDirectFlight = flight;
+        mSituation.mEstimates.mThrowTimes[base].mDirectTime =
+            mSituation.mEstimates.mThrowTimes[base].mDirectRelease +
+            mSituation.mEstimates.mThrowTimes[base].mDirectFlight;
+        if (mSituation.mEstimates.mThrowTimes[base].mRelayTime <
+            mSituation.mEstimates.mThrowTimes[base].mDirectTime) {
+            mSituation.mEstimates.mThrowTimes[base].mTime =
+                mSituation.mEstimates.mThrowTimes[base].mRelayTime;
+            mSituation.mEstimates.mThrowTimes[base].mByRelay = 1;
+            mSituation.mEstimates.mThrowTimes[base].mUnk4 = 1;
+            mSituation.mEstimates.mThrowTimes[base].mDirect = 0;
+        } else {
+            mSituation.mEstimates.mThrowTimes[base].mTime =
+                mSituation.mEstimates.mThrowTimes[base].mDirectTime;
+            mSituation.mEstimates.mThrowTimes[base].mByRelay = 0;
+            mSituation.mEstimates.mThrowTimes[base].mUnk4 = 0;
+            mSituation.mEstimates.mThrowTimes[base].mDirect = 1;
+        }
+    }
+}
+
+// Works out when the fielder who covers each base is ready to take a throw there. One who gets
+// there after the throw needs only run to the base. A base nobody covers, or the thrower covers,
+// has no time of its own: one that was set to a negative time is set to -0.1.
+void FieldingPredictor::EstimateCoverTimes(int)
+{
+    cPlayer* holder = mBall->mAttachedPlayer;
+    float time = 0.0f;
+    if (!holder)
+        time = mFielderAI->FindBallHolder(&holder, 0, -1);
+    for (FieldBase base = BASE_FIRST; base <= BASE_HOME; ++base) {
+        mSituation.mEstimates.mCoverTimes[base].mInTime = 0;
+        mSituation.mEstimates.mCoverTimes[base].mLate = 0;
+        int slot = mSituation.mBaseAssignments90.GetSlot(base);
+        if (slot != -1 && slot != holder->mInt460) {
+            COORD3 target = kBasePositions[base];
+            target.y += holder->GetFieldingTuning()->GetThrowTargetHeight();
+            mSituation.mEstimates.mCoverTimes[base].mSlot = slot;
+            cPlayer* cover = GetDefender(slot);
+            int option = cover->mInt70 ? cover->mInt70 : 4;
+            COORD3 spot = kBasePositions[base];
+            COORD3 ball = spot;
+            ball.y += cover->GetFieldingTuning()->GetThrowTargetHeight();
+            mSituation.mEstimates.mCoverTimes[base].mTime =
+                cover->GetFieldingTime(spot, &ball, 3, 10, option, 0);
+            if (mSituation.mEstimates.mCoverTimes[base].mTime <
+                mSituation.mEstimates.mThrowTimes[base].mTime) {
+                mSituation.mEstimates.mCoverTimes[base].mInTime = 1;
+            } else {
+                mSituation.mEstimates.mCoverTimes[base].mLate = 1;
+                mSituation.mEstimates.mCoverTimes[base].mTime = cover->GetRunTime(spot, 3, 6);
+            }
+        } else if (mSituation.mEstimates.mCoverTimes[base].mTime < 0.0f) {
+            mSituation.mEstimates.mCoverTimes[base].mTime = -0.1f;
+            mSituation.mEstimates.mCoverTimes[base].mInTime = 0;
+        }
+    }
+}
+
+// Works out how long the fielder who has the ball needs to run to each base, and to the nearest point
+// of the path a runner takes there. Within four and a half feet of the base, or three and a half of
+// the path, they are there. A place past either end of the path counts as the base itself.
+void FieldingPredictor::EstimateHolderRunTimes(int)
+{
+    cPlayer* holder = mBall->mAttachedPlayer;
+    float time = 0.0f;
+    if (!holder)
+        time = mFielderAI->FindBallHolder(&holder, 0, -1);
+    for (FieldBase base = BASE_FIRST; base <= BASE_HOME; ++base) {
+        COORD3 target = kBasePositions[base];
+        COORD3 from = holder->mPosition;
+        COORD3 way = Subtract(target, from);
+        float distance = GroundLengthSquared(way);
+        if (distance < 54.0f * 54.0f)
+            mSituation.mEstimates.mRunTimes[base].mBaseTime = 0.0f;
+        else
+            mSituation.mEstimates.mRunTimes[base].mBaseTime = holder->GetTimeToBase(base, 4, 6);
+        mSituation.mEstimates.mRunTimes[base].mBaseTime += time;
+        int previous = base == BASE_FIRST ? BASE_HOME : base - 1;
+        COORD3 start = kBasePositions[previous];
+        COORD3 end = kBasePositions[base];
+        COORD3 path = Subtract(end, start);
+        float share = DotProduct(Subtract(from, start), Subtract(end, start));
+        share /= FlatDistanceSquared(start, end);
+        if (share < 0.0f || share > 1.0f)
+            share = 1.0f;
+        target = Add(start, Scale(path, share));
+        distance = FlatDistanceSquared(from, target);
+        if (distance < 42.0f * 42.0f)
+            mSituation.mEstimates.mRunTimes[base].mPathTime = 0.0f;
+        else
+            mSituation.mEstimates.mRunTimes[base].mPathTime = holder->GetRunTime(target, 4, 6);
+        mSituation.mEstimates.mRunTimes[base].mPathPoint = target;
+        mSituation.mEstimates.mRunTimes[base].mPathShare = share;
+        mSituation.mEstimates.mRunTimes[base].mPathTime += time;
+    }
+}
+
+// How soon the ball can be at a base, or -1 for no base. It is the sooner of a throw, once somebody
+// is there to take it, and the holder's own run. When a runner who is not forced makes for the base
+// and has not passed the holder's point on the path yet, the holder may cut them off there. byRun
+// gets whether the run is the sooner and toPath whether it is a run to the path.
+float FieldingPredictor::EstimateBallTime(int base, int* byRun, int* toPath)
+{
+    float time = -1.0f;
+    if (base != -1) {
+        float throwTime = mSituation.mEstimates.mThrowTimes[base].mTime;
+        float runTime = mSituation.mEstimates.mRunTimes[base].mBaseTime;
+        int inTime = mSituation.mEstimates.mCoverTimes[base].mInTime;
+        int late = mSituation.mEstimates.mCoverTimes[base].mLate;
+        for (ePlayerSlot slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+            RunnerForecast* runner = mSituation.mEstimates.GetRunner(slot);
+            if (runner->mPlayer && runner->mBase == base && runner->mForceBase == -1) {
+                COORD3 point = mSituation.mEstimates.mRunTimes[base].mPathPoint;
+                if (FlatDistanceSquared(point, kBasePositions[base]) <=
+                    FlatDistanceSquared(runner->mPlayer->mPosition, kBasePositions[base])) {
+                    float runnerTime = runner->mPlayer->GetRunTime(point, 3, 5);
+                    float pathTime = mSituation.mEstimates.mRunTimes[base].mPathTime;
+                    const float lead = 0.15f;
+                    if (runnerTime > pathTime - lead && pathTime < runTime) {
+                        runTime = pathTime;
+                        *toPath = 1;
+                    }
+                }
+                break;
+            }
+        }
+        if (inTime == 0 && late == 0)
+            throwTime = 99.0f;
+        else if (late == 1)
+            throwTime = mSituation.mEstimates.mCoverTimes[base].mTime;
+        if (throwTime < runTime) {
+            time = throwTime;
+            *byRun = 0;
+            *toPath = 0;
+        } else {
+            time = runTime;
+            *byRun = 1;
+        }
+    }
+    return time;
+}
+
+// Works out what out can be made on each runner: at the base they are forced to first, then at the
+// base they make for, then at the one after it.
+void FieldingPredictor::EstimateOutChances(int)
+{
+    cBallActor* ball = mScene->mBall;
+    cPlayer* holder = ball->mAttachedPlayer;
+    if (!holder)
+        mFielderAI->FindBallHolder(&holder, 0, -1);
+    int holderSlot = holder->mInt460;
+    ePlayerSlot slot;
+    for (slot = kSlotRunnerThird; slot >= kSlotBatter; --slot) {
+        RunnerForecast* runner = mSituation.mEstimates.GetRunner(slot);
+        if (!runner->mPlayer)
+            continue;
+        RunnerOutChance* chance = mSituation.mEstimates.GetOutChance(slot);
+        if (runner->mForceBase != -1) {
+            int byRun = 0;
+            int toPath = 0;
+            float ballTime = EstimateBallTime(runner->mForceBase, &byRun, &toPath);
+            float runnerTime = -1.0f;
+            int returning = runner->mAdvancing == 0;
+            runnerTime = runner->mTime;
+            int ignore = IsOutfieldSlot(holderSlot) && runner->mForceBase == BASE_FIRST &&
+                         runner->mBase == BASE_FIRST && !returning;
+            const float lateLimit = 0.3f;
+            float margin = 0.3f;
+            const float returnMargin = -0.2f;
+            if (returning == 1 && mSituation.mEstimates.mRunnerCount > 1)
+                margin = returnMargin;
+            if (!ignore && ballTime < runnerTime + lateLimit) {
+                chance->mBase = runner->mForceBase;
+                chance->mKind = byRun ? OUT_BY_RUN : OUT_BY_THROW;
+                chance->mInTime = ballTime < runnerTime;
+                chance->mBallDistance =
+                    FlatDistanceSquared(ball->mPosition, kBasePositions[runner->mForceBase]);
+                chance->mForced = 1;
+                chance->mPoint = gNoCoords;
+                chance->mRunner = runner->mPlayer;
+                chance->mMargin = runnerTime - ballTime;
+                chance->mTime = chance->mInTime ? ballTime : -1.0f;
+                if (byRun == 1)
+                    chance->mPoint = kBasePositions[runner->mForceBase];
+                if (returning == 1)
+                    chance->mNotClose = ballTime > runnerTime + lateLimit;
+            }
+        }
+        if (chance->mForced == 0) {
+            int byRun = 0;
+            int toPath = 0;
+            float ballTime = EstimateBallTime(runner->mBase, &byRun, &toPath);
+            int base = -1;
+            float runnerTime = runner->mTime;
+            int close = 0;
+            int notClose = 0;
+            int inTime = 0;
+            int byRelay = 0;
+            int unk24 = 0;
+            const float lateLimit = 0.25f;
+            float late = lateLimit;
+            if (runner->mBase == BASE_HOME && mSituation.mAdditional.mSlot != -1)
+                late *= 2.0f;
+            if (ballTime < runnerTime + late) {
+                base = runner->mBase;
+                bool next = false;
+                if (base == runner->mLastBase) {
+                    const float holdTime = 2.0f;
+                    float leaveTime = ballTime + holdTime;
+                    if (leaveTime > runner->mNextTime) {
+                        base = runner->mNextBase;
+                        notClose = 1;
+                        close = 0;
+                        inTime = 0;
+                        next = true;
+                    }
+                }
+                if (!next) {
+                    float margin = runnerTime - ballTime;
+                    float limit = 1.0f;
+                    if (base == BASE_HOME && runner->mOffBase == 1) {
+                        if (byRun == 1)
+                            limit += 3.0f;
+                    } else if (runner->mOffBase == 0) {
+                        limit = 0.5f;
+                    }
+                    if (margin < limit || runner->mAdvancing == 0) {
+                        close = 1;
+                        notClose = 0;
+                        const float throwNeed = 0.35f;
+                        const float runNeed = 0.0f;
+                        float need = throwNeed;
+                        if (byRun == 1)
+                            need = runNeed;
+                        inTime = margin > need;
+                    } else {
+                        close = 0;
+                        notClose = 1;
+                        inTime = 0;
+                    }
+                }
+            } else {
+                int nextBase = runner->mNextBase;
+                if (nextBase != -1) {
+                    base = nextBase;
+                    inTime = 0;
+                    ballTime = EstimateBallTime(base, &byRun, &toPath);
+                    runnerTime = runner->mNextTime;
+                    if (byRun == 1) {
+                        float margin = runnerTime - ballTime;
+                        const float low = -0.25f;
+                        const float high = 1.0f;
+                        if (margin > low && margin < high) {
+                            close = 1;
+                            notClose = 0;
+                        } else {
+                            close = 0;
+                            notClose = 1;
+                        }
+                    } else {
+                        BaseThrowTimes* times = &mSituation.mEstimates.mThrowTimes[base];
+                        float directTime = times->mDirectTime;
+                        float relayTime = times->mRelayTime;
+                        float relayMargin = runnerTime - relayTime;
+                        float directMargin = runnerTime - directTime;
+                        int relaySooner = relayMargin > directMargin;
+                        const float relayLimit = -0.5f;
+                        const float directLimit = -0.2f;
+                        float directLow = directLimit;
+                        float relayLow = relayLimit;
+                        if (mSituation.mAdditional.mSlot != -1 && base == BASE_HOME) {
+                            directLow *= 3.0f;
+                            relayLow *= 0.5f;
+                        }
+                        const float high = 0.75f;
+                        if ((relayMargin > relayLow && relayMargin < high) ||
+                            (directMargin > directLow && directMargin < high) ||
+                            (nextBase == BASE_HOME && relayTime != 99.0f &&
+                             relayMargin < 0.0f && directMargin > 0.0f)) {
+                            close = 1;
+                            if (relaySooner == 1)
+                                byRelay = 1;
+                        } else {
+                            notClose = 1;
+                            int relaySlot = -1;
+                            if (mFielderAI->FindRelayMan(
+                                    nextBase, holderSlot,
+                                    holder->GetFieldingTuning()->GetRelayMinimumDistance(),
+                                    &relaySlot, 0) == true)
+                                byRelay = 1;
+                        }
+                        if (byRelay == 1)
+                            ballTime = relayTime;
+                        else
+                            ballTime = directTime;
+                    }
+                }
+            }
+            chance->mBase = base;
+            chance->mKind = byRun ? OUT_BY_RUN : OUT_BY_THROW;
+            chance->mInTime = inTime;
+            chance->mBallDistance = FlatDistanceSquared(ball->mPosition, kBasePositions[base]);
+            chance->mForced = 0;
+            chance->mClose = close;
+            chance->mNotClose = notClose;
+            chance->mByRelay = byRelay;
+            chance->mUnk24 = unk24;
+            chance->mPoint = gNoCoords;
+            chance->mRunner = runner->mPlayer;
+            chance->mMargin = runnerTime - ballTime;
+            chance->mTime = -1.0f;
+            if (byRun == 1) {
+                if (toPath == 1)
+                    chance->mPoint = mSituation.mEstimates.mRunTimes[base].mPathPoint;
+                else
+                    chance->mPoint = kBasePositions[base];
+            }
+        }
+    }
+    mSituation.mEstimates.mOutInTime = 0;
+    mSituation.mEstimates.mForceChance = 0;
+    for (slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
+        RunnerOutChance* chance = mSituation.mEstimates.GetOutChance(slot);
+        if (chance->mInTime == 1)
+            mSituation.mEstimates.mOutInTime = 1;
+        if (chance->mForced == 1)
+            mSituation.mEstimates.mForceChance = 1;
+    }
 }
 
 // Chooses the play the fielders cover, by the way the live play started. Returns true when that
@@ -206,6 +1021,33 @@ int FieldingPredictor::FindLeadingRunnerBase(int* occupied)
             occupied[BASE_THIRD] = 1;
     }
     return result;
+}
+
+// How long a throw from one base to another takes the fielder who covers the first: getting it away
+// and its flight. With nobody there it is 1.8 seconds for more than 95 feet and 1.4 for less.
+float FieldingPredictor::EstimateNextThrowTime(int from, int to)
+{
+    int slot = mSituation.mBaseAssignments90.GetSlot(from);
+    float time = -1.0f;
+    if (slot == -1) {
+        float distance = FlatLengthSquared(Subtract(kBasePositions[from], kBasePositions[to]));
+        if (distance > 1140.0f * 1140.0f)
+            time = 1.8f;
+        else
+            time = 1.4f;
+    } else {
+        cBallActor* ball = GetBall();
+        cPlayer* thrower = GetDefender(slot);
+        COORD3 target = kBasePositions[to];
+        COORD3 start = kBasePositions[from];
+        target.y += thrower->GetFieldingTuning()->GetThrowTargetHeight();
+        const float speed = 65.0f;
+        float throwSpeed = thrower->GetHardestThrowSpeed(Length(Subtract(start, target)), speed);
+        float flight = ball->GetThrowTime(thrower, start, target, throwSpeed);
+        time = mFielderAI->GetThrowTime(ball, thrower, target, start, 0);
+        time += flight;
+    }
+    return time;
 }
 
 // The three outfield positions occupy slots 6 through 8.
