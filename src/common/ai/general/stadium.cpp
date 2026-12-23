@@ -1217,7 +1217,7 @@ void cStadium::DrawCameraMen(const COORD3& ball, const COORD3& batter, const COO
             const cStadiumCameraMan& man = mCameraMen[i];
             for (int j = 0; j < mCameraManCount; ++j) {
                 if (i == j)
-                    mCameraMen[i].mGroup->mIsVisible = 1;
+                    mCameraMen[j].mGroup->mIsVisible = 1;
                 else
                     mCameraMen[j].mGroup->mIsVisible = 0;
             }
@@ -1589,7 +1589,7 @@ void cStadium::DrawUserAligned(const EAGL::Transform& facing)
                 element = visibility->mGroupEntries[i];
             for (int j = 0; j < mUserAlignedCount; ++j) {
                 if (i == j)
-                    mUserAligned[i].SetVisible(1);
+                    mUserAligned[j].SetVisible(1);
                 else
                     mUserAligned[j].SetVisible(0);
             }
