@@ -19,6 +19,7 @@ class cBallparkGeometry;
 class cInGameTeam;
 class cCollider;
 class cPlayer;
+struct cPlayerChoice628;
 class cStadium;
 class cStadiumScoreboard;
 class cTPScene;
@@ -49,6 +50,9 @@ struct StadiumWalls {
 
 // The triangles of what else the ball can hit, from its file coll.dat.
 struct StadiumColliders {
+    // What a triangle is made of. The rest have the same numbers as in eTriangleSurface.
+    enum eKind { kKindNet = 0, kKindOther = 1 };
+
     struct Triangle {
         COORD3 mCorners[3];
         int mKind;
@@ -63,7 +67,7 @@ struct StadiumShadow {
     struct Triangle {
         struct Corner {
             COORD3 mPosition;
-            int mUnk0C; // the file's fourth number
+            int mColor; // blue, red, green and alpha, a byte each from the top
         };
 
         Corner mCorners[3];
@@ -73,10 +77,25 @@ struct StadiumShadow {
     Triangle mTriangles[1];
 };
 
+// The ballpark's shadow on the ground, which tells how dark a player standing at a place is.
+class cShadowMap {
+public:
+    cShadowMap(StadiumShadow* shadow);
+    ~cShadowMap();
+
+    int GetColor(const COORD3* place, COORD4* color);
+
+private:
+    int IsInTriangle(const COORD3* place, const StadiumShadow::Triangle* triangle);
+
+    StadiumShadow* mShadow;
+};
+
 StadiumWalls* ReadStadiumWalls(const char* text);
 int CountStadiumColliders(const char* text);
 StadiumColliders* ReadStadiumColliders(const char* text);
 StadiumShadow* ReadStadiumShadow(const char* text);
+void MeasureHeadFiles();
 
 // Keep progress.big, the archive with contract.csv and the tables like it, in memory and let go of it.
 void LoadProgressBuffer();
@@ -164,6 +183,33 @@ struct AssetTextureColor {
 extern "C" unsigned int PackRgb5a3Color(unsigned int red, unsigned int green, unsigned int blue,
                                        unsigned int alpha);
 
+// The parts of such a color, each from 0 to 255. An opaque color has five bits for red, green and
+// blue. Another has four, and three for how opaque it is.
+inline unsigned int GetRgb5a3Alpha(int isOpaque, const unsigned short* color)
+{
+    unsigned int alpha;
+    if (isOpaque == 1)
+        alpha = 0xFF;
+    else
+        alpha = (unsigned char)((*color & 0x7000) >> 7);
+    return alpha;
+}
+
+inline unsigned int GetRgb5a3Red(int isOpaque, const unsigned short* color)
+{
+    return isOpaque ? (unsigned char)((*color & 0x7C00) >> 7) : (unsigned char)((*color & 0xF00) >> 4);
+}
+
+inline unsigned int GetRgb5a3Green(int isOpaque, const unsigned short* color)
+{
+    return isOpaque ? (unsigned char)((*color & 0x3E0) >> 2) : (unsigned char)(*color & 0xF0);
+}
+
+inline unsigned int GetRgb5a3Blue(int isOpaque, const unsigned short* color)
+{
+    return isOpaque ? (unsigned char)((*color & 0x1F) << 3) : (unsigned char)((*color & 0xF) << 4);
+}
+
 // Whether one layer of a model takes the texture that a key asks for.
 struct TextureLayerSwitch {
     TextureLayerSwitch() : mOn(1) {}
@@ -184,7 +230,7 @@ struct AssetTextureKey {
     int mSecondVariant;
     int mShinGuard;
     int mElbowGuard;
-    int mUnk48;
+    int mLongSleeves;
     int mSocks;
     int mBatGlove;
     int mGloveKind;
@@ -195,9 +241,9 @@ struct AssetTextureKey {
     int mBankCode;
     int mNoJacket; // The team's bench is not wearing its jackets.
     int mLeftHanded;
-    int mPackedGroup;
-    int mUnk78;
-    int mUnk7C;
+    int mBodyType;
+    int mHideNumber;
+    int mHideName;
     int mForceOverride;
     int mBoneProfile;
     TextureLayerSwitch mLayerOverride[13];
@@ -229,6 +275,30 @@ struct Dxt1Block {
     unsigned int mRow3Selector3 : 2;
 };
 
+// A DXT3 block puts four rows of four-bit transparencies in front of a DXT1 block.
+struct Dxt3Block {
+    unsigned int mRow0Alpha0 : 4;
+    unsigned int mRow0Alpha1 : 4;
+    unsigned int mRow0Alpha2 : 4;
+    unsigned int mRow0Alpha3 : 4;
+    unsigned int mRow1Alpha0 : 4;
+    unsigned int mRow1Alpha1 : 4;
+    unsigned int mRow1Alpha2 : 4;
+    unsigned int mRow1Alpha3 : 4;
+    unsigned int mRow2Alpha0 : 4;
+    unsigned int mRow2Alpha1 : 4;
+    unsigned int mRow2Alpha2 : 4;
+    unsigned int mRow2Alpha3 : 4;
+    unsigned int mRow3Alpha0 : 4;
+    unsigned int mRow3Alpha1 : 4;
+    unsigned int mRow3Alpha2 : 4;
+    unsigned int mRow3Alpha3 : 4;
+    Dxt1Block mColors;
+};
+
+// Exchanges two bit fields.
+#define SWAP_BITS(a, b) (a) ^= (b) ^= (a) ^= (b)
+
 // Four DXT1 blocks form a tile in row order.
 struct Dxt1Tile {
     Dxt1Block mBlocks[4];
@@ -236,7 +306,9 @@ struct Dxt1Tile {
 
 // What a player's face texture depends on, packed so that two can be compared at once.
 struct FaceTextureId {
-    FaceTextureId(const AssetTextureKey* key);
+    FaceTextureId() {}
+    FaceTextureId(const AssetTextureKey* key) { Set(key); }
+    void Set(const AssetTextureKey* key);
 
     // Whether both are the same picture.
     int operator==(const FaceTextureId& other) const
@@ -244,6 +316,7 @@ struct FaceTextureId {
         return mWords[0] == other.mWords[0] && mWords[1] == other.mWords[1]
             && mWords[2] == other.mWords[2];
     }
+    int operator!=(const FaceTextureId& other) const { return !(other == *this); }
     // Whether both are the same player's face, though one of them may be mirrored.
     int IsSamePlayer(const FaceTextureId& other) const
     {
@@ -281,7 +354,9 @@ struct FaceTextureId {
 
 // What the pictures on a player's model depend on, packed so that two can be compared at once.
 struct ModelTextureId {
-    ModelTextureId(const AssetTextureKey* key);
+    ModelTextureId() {}
+    ModelTextureId(const AssetTextureKey* key) { Set(key); }
+    void Set(const AssetTextureKey* key);
 
     // Whether both are the same pictures. The name on the shirt is left out.
     int operator==(const ModelTextureId& other) const
@@ -293,7 +368,7 @@ struct ModelTextureId {
     union {
         struct {
             unsigned int mIsSet : 1;
-            unsigned int mUnk48 : 1;
+            unsigned int mLongSleeves : 1;
             unsigned int mSocks : 2;
             unsigned int mBatGlove : 1;
             unsigned int mGloveKind : 3;
@@ -302,7 +377,7 @@ struct ModelTextureId {
             unsigned int mSkinTone : 4;
             unsigned int mJerseyNumber : 7;
             unsigned int mTextureSetSlot : 1;
-            unsigned int mPackedGroup : 2;
+            unsigned int mBodyType : 2;
             unsigned int mUnused0 : 6;
             unsigned int mLayerOverride : 13;
             unsigned int mShinGuard : 2;
@@ -324,15 +399,57 @@ struct AssetTextureShapeRecord {
     void* mBuffer;
 };
 
+// Set, everyone wears a uniform from before 1941.
+extern bool gForceCooperstownBodyType;
+
 // In progress. The indexed lookup and flag readers establish the typed fields.
 class cAssetTextureSet {
 public:
+    // The pictures of a uniform, in the order of the names that they have in its file.
+    enum {
+        kPictureLongSleeves, // aslv, in place of bare arms
+        kPictureHat,
+        kPictureHelmet, // hlm1, the batter's
+        kPictureJerseyBack, // jerk
+        kPictureJersey, // jers, for a player of the usual build
+        kPictureJerseyThin, // jert
+        kPictureJerseyFat, // jerf
+        kPictureLaces,
+        kPictureLegsB, // legb, for SOCKS_HIGH
+        kPictureLegsA, // lega
+        kPictureLegsC, // legc, of the catcher and the manager
+        kPictureLegsD, // legd, with long trousers
+        kPictureMask1,
+        kPictureMask2,
+        kPictureMask3,
+        kPictureCatcherHelmet, // hhlm
+        kPictureShinGuards, // shn1
+        kPictureShoes,
+        kPictureSleeveLeft,
+        kPictureSleeveRight,
+        kPictureWristbands,
+        kPictureChestProtector, // chst
+        kPictureFarModel, // llod, all of the uniform for the model that is seen from afar
+        kPictureBatGloveTop, // bglt
+        kPictureBatGloveBottom, // bglb
+        kPictureJacketFront, // merf
+        kPictureJacketBack, // merk
+        kPictureJacketSleeves, // mslv
+        kPictureMirroredHat, // the rest are made here for left-handed players
+        kPictureMirroredHelmet,
+        kPictureMirroredJersey,
+        kPictureMirroredJerseyThin,
+        kPictureMirroredJerseyFat,
+        kPictureMirroredJerseyBack,
+        kPictureCount
+    };
+
     cAssetTextureSet();
     ~cAssetTextureSet();
     void Reset();
     SHAPE* GetTexture(int index);
     void Bind(const TextureSetSource* source);
-    void LoadFallback(int useAlternateBank);
+    void LoadFallback(int isCooperstown);
     bool UsesAlternateSourceBuffer();
     int HasClassFlag20();
     int HasClassFlag40();
@@ -343,40 +460,78 @@ public:
 private:
     friend class cAssetTextureCache;
 
+    void SetYear(const TextureSetSource* source);
+    void LoadTextures(const TextureSetSource* source, int isCooperstown);
+    void LoadFonts(const TextureSetSource* source);
+    bool HasSecondFont(const TextureSetSource* source);
     void ReleaseDerivedTextures();
+    void MirrorTextures();
     void UpdateProfile();
     SHAPE* CloneMirroredShape(SHAPE* previous, SHAPE* source);
 
     int mArchiveId;
     SHAPEFILE* mArchive;
-    SHAPE* mTextures[34];
+    SHAPE* mTextures[kPictureCount];
     void* mPrimaryBuffer;
     void* mAlternateBuffer;
-    unsigned int mUnk98; // Initialized word whose role is unknown.
+    unsigned int mUnk98; // LoadFonts stores whether it loaded a second font. Nothing reads it.
     int mVariantKey;
     int mSourceKey;
     TextureSetSource mSource;
     TextureSetProfile mProfile;
-    int mUnkB0; // Archive setting whose role is unknown.
-    int mResourceFlagB4;
-    int mResourceFlagB8;
+    int GetYear() const
+    {
+        if (gForceCooperstownBodyType)
+            return 1900;
+        return mYear;
+    }
+
+    int mYear;          // the uniform is from
+    int mIsMinorLeague;
+    int mIsMajorLeague; // one of the thirty clubs, so not an all-star team
 };
 
 class cPlayer;
 
 // Per-entry texture resources and the lookup state used by the cache.
 struct AssetTextureCacheRecord {
+    // Nobody's record, which no key fits.
+    void Clear()
+    {
+        mId.mWords[1] = 0;
+        mId.mWords[2] = 0;
+        mLastUsed = 0;
+        mOwner = 0;
+        mId.mWords[0] = 0;
+    }
+
     AssetTextureShapeRecord mVariant;
     int mLoaded;
-    SHAPE* mLayers[4];
+    SHAPE* mName;         // the letters over the number on the back
+    SHAPE* mNumbers[2];   // the number on the back, and the one on the chest and the sleeves
+    SHAPE* mColors;       // the skin, sleeves and glove of the model that is shown from afar
     cPlayer* mOwner;
     int mLastUsed;
     FaceTextureId mId;
 };
 
-// In progress. The binding calls and flag readers establish the observed prefix.
+// The pictures that are put on the players' models: the uniforms of the two teams and the umpires, what
+// is drawn for each player, and what all of them share.
 class cAssetTextureCache {
 public:
+    enum {
+        kSharedRecordCount = 3,     // for the umpires and the managers of the two teams
+        kNumberSize = 64,           // the number on the back
+        kSmallNumberSize = 32,      // the other numbers
+        kLetterWidth = 16,
+        kNameHeight = 32,
+        kNamePictureWidth = 256,
+        kNameWidth = 224,           // the part of that picture that is on the uniform
+        kFaceFileSize = 0x4070,
+        kPaletteSize = 256,
+        kLastOldGloveYear = 1941    // everyone has the same old glove up to then
+    };
+
     cAssetTextureCache();
     virtual ~cAssetTextureCache();
     void ReleaseCacheRecords();
@@ -390,32 +545,63 @@ public:
     void GetProfileColor(const TextureSetSource* source, AssetTextureColor* output);
     void BindFirstSet(const TextureSetSource* source);
     void BindSecondSet(const TextureSetSource* source);
-    void BindFallbackSet(int useAlternateBank);
+    void BindFallbackSet(int isCooperstown);
     SHAPE* FindCachedTexture(const unsigned int* layerOverride, const char* textureName);
     void SetModelTextureFromArchive(EAGL::Model* model, void* archive,
                                      const char* textureName, const char* archiveName);
     void SetModelTextureFromSet(EAGL::Model* model, cAssetTextureSet* set,
                                 const char* textureName, int index);
-    int GetUnkB8(int slot, int useOverride);
-    int GetUnkB4(int slot, int useOverride);
+    int GetUniformYear(int textureSet, int slot, int useOverride);
+    void LoadPlayerTextures();
+    AssetTextureCacheRecord* GetPlayerTextures(cPlayer* player, const AssetTextureKey* key);
+    int IsMajorLeagueUniform(int slot, int useOverride);
+    int IsMinorLeagueUniform(int slot, int useOverride);
     SHAPE* GetMouthTexture() const { return mMouthTexture; }
     SHAPE* GetTeethTexture() const { return mTeethTexture; }
 
 private:
     void ClearRecordKey(AssetTextureCacheRecord* record);
     void BindCachedModelLayers(EAGL::Model* model, const AssetTextureKey* key);
+    void SetJerseyTextures(EAGL::Model* model, cAssetTextureSet* set, const AssetTextureKey* key);
+    void SetLegTextures(EAGL::Model* model, cAssetTextureSet* set, const AssetTextureKey* key,
+                        int year);
+    void SetNameTextures(EAGL::Model* model, AssetTextureCacheRecord* record,
+                         cAssetTextureSet* set, const AssetTextureKey* key);
+    void SetPlayerTextures(EAGL::Model* model, AssetTextureCacheRecord* record,
+                           const AssetTextureKey* key);
+    void SetFarPlayerTextures(EAGL::Model* model, AssetTextureCacheRecord* record,
+                              const AssetTextureKey* key);
+    void LoadFace(AssetTextureCacheRecord* record, const AssetTextureKey* key);
+    void LoadOwnFace(AssetTextureShapeRecord* stored, const AssetTextureKey* key);
+    void DrawNumbers(AssetTextureCacheRecord* record, const AssetTextureKey* key);
+    void DrawName(AssetTextureCacheRecord* record, const AssetTextureKey* key);
+    void DrawColors(AssetTextureCacheRecord* record, const AssetTextureKey* key);
+    void LoadHeadTextures();
 
-    cAssetTextureSet mSets[3];
+    cAssetTextureSet mFirstSet;  // one side's
+    cAssetTextureSet mSecondSet; // and the other's
+    cAssetTextureSet mUmpireSet;
     cAssetTextureSet* mOverride;
     SHAPE* mFallbackShape;
-    char mUnknown23C[0xC]; // Unmodeled fields before the texture archive.
-    SHAPEFILE* mTextureArchive;
+    void* mSkinTextures;          // the arms and hands
+    void* mCatcherGloveTextures;
+    void* mFielderGloveTextures;
+    void* mTextureArchive;
     AssetTextureCacheRecord* mRecords;
     int mRecordCount;
-    char mUnknown254[0x18]; // Unmodeled storage before the mouth.
+    void* mHeadTextures;
+    void* mRamirezHairTextures;   // the hair of Manny Ramirez
+    void* mDamonHairTextures;     // and of Johnny Damon
+    void* mGoggleFrameTextures;   // the goggles of Eric Gagne
+    void* mGoggleLensTextures;
+    void* mMajesticTextures;      // the maker's mark
     SHAPE* mMouthTexture;
     SHAPE* mTeethTexture;
-    char mUnknown274[0x14]; // Unmodeled storage before the virtual table pointer.
+    SHAPE* mRamirezHair;
+    SHAPE* mDamonHair;
+    SHAPE* mGoggleFrame;
+    SHAPE* mGoggleLens;
+    SHAPE* mMajesticMark;
 };
 
 // In progress. The record walk and release establish its stride and two pointers.
@@ -431,27 +617,54 @@ public:
     void UnpackFirst(void* destination, int* size);
 
 private:
-    void* mFirstPackedBlock;
-    void* mSecondPackedBlock;
-    int mUnknown08; // Unknown word at +0x08.
-    int mUnknown0C; // Unknown word at +0x0C.
+    friend class cPackedAssetCache;
+
+    char* mFirstPackedBlock;
+    char* mSecondPackedBlock;
+    int mSeries;      // whose head it is, or 0
+    int mLoadedFrame; // the frame it was read in
 };
 
-// In progress. Holds the packed block array and the staging images for the cache.
+// The players are drawn at one of four detail levels. The first is the nearest.
+enum { kModelLevelCount = 4 };
+enum { kBodyPartCount = 46 };
+enum { kHeadPartCount = 1 };
+
+// Holds the models the players are drawn with, and the packed heads that were read last.
 class cPackedAssetCache {
 public:
     cPackedAssetCache();
     void ResetCachedResources();
     void AllocateBuffers(int useSmallCache);
     void ReleaseBuffers();
+    void LoadModels();
+    void LightModels();
+    cPlayerChoice628* GetPlayerModel(cPlayer* player, int level, const AssetTextureKey* key);
+    void LoadHead(int series, const AssetTextureKey* key, cPlayerChoice628* model, int isAhead);
     virtual ~cPackedAssetCache();
 
+    enum { kShadowCount = 2 };
+
 private:
-    char mUnknown000[0xA8]; // Loader groups outside the packed buffer operations.
-    ResourceLoaderHandle mStagingHandles[6];
-    char mUnknown0F0[0x2D0]; // Unmodeled resource records.
+    void LoadBodies(int count, int level, ResourceLoaderHandle* handle, const char* name);
+    void LoadBodies();
+    void LoadShadows();
+    void LoadHeads();
+    void LoadHeads(int count, int level, ResourceLoaderHandle* handle, const char* name,
+                   ResourceLoaderHandle* handle2004, const char* name2004);
+    void UnpackHead(const AssetTextureKey* key, cPackedAssetBuffer* buffer, cPlayerChoice628* model);
+    void FindHeadPoints(cPlayerChoice628* model);
+
+    enum { kHighDetailCount = 6 };
+
+    ResourceLoaderHandle mBodyHandles[kModelLevelCount];
+    ResourceLoaderHandle mShadowHandles[kShadowCount];
+    ResourceLoaderHandle mHeadHandles[kModelLevelCount];
+    ResourceLoaderHandle mHead2004Handles[kModelLevelCount];
+    ResourceLoaderHandle mStagingHandles[kHighDetailCount]; // the heads of the nearest detail level
+    RenderModelSnapshot mShadows[kShadowCount];
     cPackedAssetBuffer* mBuffers;
-    char mUnknown3C4[0x10]; // Unmodeled resource array pointers.
+    cPlayerChoice628* mModels[kModelLevelCount];
     unsigned char mBufferCount;
 };
 
@@ -692,6 +905,8 @@ public:
 
     int GetStadium() const { return mStadium; }
     cJumbotronPicture* GetJumbotronPicture() { return &mJumbotronPicture; }
+    // The grain and flicker of an old film.
+    cFilmGrain* GetFilmGrain() { return &mFilmGrain; }
     int IsJumbotronPictureShown() const { return mJumbotronPicture.mIsShown; }
     SHAPE* GetJumbotronShape() const { return mJumbotronPicture.mShape; }
     cBallparkGeometry* GetBallparkGeometry() const { return mBallparkGeometry; }
@@ -868,7 +1083,7 @@ private:
     cTextureAnimRecord mTextureAnimations[MAX_TEXTURE_ANIMS]; // 0x0B28
     cGeometryAnimRecord mModelAnimations[MAX_GEOMETRY_ANIMS]; // 0x1F28
     cBallparkGeometry* mBallparkGeometry; // 0x3648 the walls and what else the ball bounces off
-    ResourceByteStorage* mShadowMap; // 0x364C
+    cShadowMap* mShadowMap; // 0x364C
     SHAPEFILE* mStadiumShapeFile; // 0x3650 the textures of the ballpark's models
     SHAPEFILE* mFieldShapeFile;
     SHAPEFILE* mCrowdShapeFile;
@@ -951,7 +1166,7 @@ public:
     void BindSecondTextureSet(const TextureSetSource* source);
 
     void BindOverrideTextureSet(const TextureSetSource* source);
-    void BindFallbackTextureSet(int useAlternateBank);
+    void BindFallbackTextureSet(int isCooperstown);
     void AllocateTextureCaches(int useSmallCache);
     void ReleaseTextureCaches();
     void ClearTextureCaches();
@@ -1006,6 +1221,7 @@ public:
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     cPackedAssetCache* GetPackedAssetCache() { return &mPackedAssetCache; }
     cJumbotronPicture* GetJumbotronPicture() { return mStadium.GetJumbotronPicture(); }
+    cFilmGrain* GetFilmGrain() { return mStadium.GetFilmGrain(); }
     // The ballpark that is loaded.
     int GetLoadedStadium() const { return mStadium.GetStadium(); }
     void ShowStadiumGroups() { mStadium.ShowTaggedGroups(); }
@@ -1026,7 +1242,9 @@ public:
     void ReleaseBatterAnimations(cInGameTeam* team, int playerID);
     void ReleasePitcherAnimations(cInGameTeam* team, int playerID);
     void PrepareHead(const AssetTextureKey* key);
+    // How the grass of the next ballpark is mowed, one of the kMowPattern values.
     int GetMowPattern() const { return mMowPattern; }
+    void SetMowPattern(int pattern) { mMowPattern = pattern; }
     // The batting minigame's targets: one picture as they appear, and one they fade into.
     EAGL::TAR* GetTargetTexture() const { return mStadium.GetTargetTexture(); }
     EAGL::TAR* GetBallShadowTexture() const { return mPreloadAssets.mBallShadowTexture; }

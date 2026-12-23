@@ -5,6 +5,8 @@
 
 #include "common/frontend/screens/feplayergridscreen.h"
 
+class cFEBatPitchStats;
+
 // The players that the user has made. The user picks one to edit or to delete.
 class cFEEditDeletePlayer : public cFEPlayerGridScreen {
 public:
@@ -30,8 +32,8 @@ public:
     static void OnEditWaitDone(cFEMenuScreen* owner);
 
 private:
-    char mPad10EC[0x4]; // Not read yet.
-    cFEScreen* mStats;  // 0x10F0 the statistics of the selected player
+    char mPad10EC[0x4];       // Not read yet.
+    cFEBatPitchStats* mStats; // 0x10F0 the statistics of the selected player
 };
 
 #endif

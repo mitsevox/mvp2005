@@ -1101,8 +1101,28 @@ int IsSpecialTeam(unsigned int teamID);
 // would have fewer of either cannot lose a player.
 enum { MIN_HEALTHY_PITCHERS = 7, MIN_HEALTHY_HITTERS = 10 };
 
-// The major league clubs have the ballparks below this one.
-enum { FIRST_NEUTRAL_BALLPARK = 30 };
+// The ballparks: 30 of the major league clubs, 16 that are nobody's home, three each for the AAA, AA
+// and A clubs, and the one that an owner builds. Two of the A ballparks are those of the spring games
+// (PARK_SPRING_1 and PARK_SPRING_2). A few that are different from the others have the names of
+// their stadium models.
+enum {
+    BALLPARK_DET = 5,
+    BALLPARK_BOS = 8,
+    BALLPARK_MIN = 10,
+    BALLPARK_RFK = 20,
+    BALLPARK_TOR = 24,
+    BALLPARK_TB = 25,
+    BALLPARK_NYY = 29,
+    FIRST_NEUTRAL_BALLPARK = 30,
+    BALLPARK_ASTR = FIRST_NEUTRAL_BALLPARK,
+    BALLPARK_HIRA = 37,
+    BALLPARK_OLYM = 39,
+    BALLPARK_VETE = 45,
+    FIRST_MINOR_LEAGUE_BALLPARK = 46,
+    FIRST_AA_BALLPARK = 49,
+    FIRST_A_BALLPARK = 52,
+    NUM_BALLPARKS = 56
+};
 
 // The ballparks. A team, by its number, has one or two of them, and a ballpark has a stadium model
 // for each time of day it can be played in.
@@ -1114,7 +1134,7 @@ int GetTeamBallpark(int team);
 int GetTeamSecondBallpark(int team);
 int HasStadium(int ballpark, int timeOfDay);
 int GetStadiumBallpark(int stadium);
-int IsNeutralBallpark(int ballpark);
+bool IsNeutralBallpark(int ballpark);
 int IsMinorLeagueBallpark(int ballpark);
 int GetStadiumTeam(int stadium, int isNeutral, int isMinors);
 int GetStadium(int ballpark, int timeOfDay);

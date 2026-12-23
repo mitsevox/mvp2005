@@ -182,7 +182,8 @@ struct SongFiles
 extern const SongFiles gSongFiles[NUM_SONGS];
 extern const int gSongIds[NUM_SONGS];
 
-// Plays the songs of the menus and minigames, in an order of its own.
+// Plays the songs of the menus and minigames, in an order of its own, and tells the nodes linked to it
+// when a new one starts.
 class SongPlayer : public cLibNodeUser
 {
 public:

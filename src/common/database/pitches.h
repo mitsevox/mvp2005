@@ -20,7 +20,8 @@ enum ePitch {
     PITCH_KNUCKLECURVE,
     PITCH_PALMBALL,
     PITCH_SLURVE,
-    PITCH_FASTBALL
+    PITCH_FASTBALL,
+    NUM_PITCHES
 };
 
 #endif

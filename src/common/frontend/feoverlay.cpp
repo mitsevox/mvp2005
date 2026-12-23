@@ -4,10 +4,8 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/screens/fefticker.h"
+#include "common/frontend/screens/fesportstrax.h"
 #include "common/audio/audio.h"
-
-// The SPORTSTRAX screen, which names the song that plays; 0 when the layout has none.
-cFEScreen* fn_80142410();
 
 // Has a sound for opening and one for leaving until its owner says otherwise.
 cFEOverlay::cFEOverlay(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -74,7 +72,7 @@ void cFEOverlay::SetClosed(bool closed)
         for (int i = 0; i < count; ++i) {
             screen = layout->GetScreenAt(i);
             if (screen != this && screen->IsEnabled()
-                && (cFEManager::Get()->GetInGame() || screen != fn_80142410())) {
+                && (cFEManager::Get()->GetInGame() || screen != cFESportstrax::GetInstance())) {
                 mDisabledScreens[mDisabledCount] = screen;
                 ++mDisabledCount;
                 screen->SetEnabled(false);

@@ -290,6 +290,8 @@ public:
     }
     // What the camera of the picture being drawn can see.
     const cViewVolume* GetViewVolume() const { return &mViewVolume; }
+    // The width of the picture for the screen, in pixels.
+    int GetRenderWidth() const { return mRenderWidth; }
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
     EAGL::Device* GetDevice() const { return mpTargets->mpDevice; }

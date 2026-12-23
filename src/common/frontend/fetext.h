@@ -163,6 +163,9 @@ public:
         mPressedColor = color;
         mHighlightedColor = color;
     }
+    // The colors of the button when it is not picked and when it is.
+    void SetNormalColor(const cFloatColor& color) { mNormalColor = color; }
+    void SetHighlightedColor(const cFloatColor& color) { mHighlightedColor = color; }
 
 private:
     cFloatColor mNormalColor;      // 0x8C

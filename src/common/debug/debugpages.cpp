@@ -40,7 +40,6 @@ int CheckControllerAvailable(int slot, int checkMode);
 enum { kHighestHead = 900 };
 
 extern "C" int ReportDebugMessage(const char* format, ...);
-extern "C" void fn_802C7720(void);
 extern "C" void UpdateHeapFreeSpaceSamples();
 const TextureSetProfile* GetTextureSetProfile(int index);
 void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
@@ -1873,7 +1872,7 @@ cPlayerRenderPage::cPlayerRenderPage(cMenuPages* parent)
       mTeamUniformNum("Team Uniform Num", &gTeamUniformNum, gTeamUniformNum, 1, 0, 430),
       mSetTeamUniform("Set Team Uniform", SetTeamUniform),
       mCheckModelsBigConstantsSeeDebugOutput("Check models.big constants (see debug output)",
-                                             fn_802C7720),
+                                             MeasureHeadFiles),
       mOverrideAIHatDecision("Override AI Hat Decision", false),
       mWearingHat("Wearing Hat", true),
       mPlayerLODMax("Player LOD Max:", 0, 1, 0, 3),

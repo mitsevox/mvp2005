@@ -133,6 +133,10 @@ enum CareerBattingStat {
     CAREER_STEALS = 6
 };
 
+// The one average that is kept of a batter's career, and the one of a pitcher's.
+enum { CAREER_BATTING_AVERAGE = 0 };
+enum { CAREER_EARNED_RUN_AVERAGE = 0 };
+
 // Pitching statistics of a career.
 enum CareerPitchingStat {
     CAREER_PITCHER_GAMES = 0,

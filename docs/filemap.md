@@ -279,8 +279,8 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/frontend/screens/screens_all.cpp` | 0x8043FDB8..0x8052A208 | 3,409 | - |
 | `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
-`unk/` names are placeholders: no source path names the object's folder, and its code is not read yet.
-Four objects without a source path have folders of ours (T4), named for what their code does: `audio`
+`unk/` names are placeholders: no source path names the object's folder, and what the whole object is
+is not settled yet. Four objects without a source path have folders of our choice (T4), for what their code does: `audio`
 (sounds and commentary), `render` (drawing the scenes, rain, particles, movies), `debug` (the debug menu,
 with helpers such as dates and curves in the same object) and `frontend/screens` (the menu screens). Their
 shared helpers sit in `common/` and `common/animation/`. The others take the folder their `.cpp` paths

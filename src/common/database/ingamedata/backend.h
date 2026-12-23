@@ -53,8 +53,8 @@ public:
     int mPark;                         // 0x028 the stadium without it
     int mClimate;                      // 0x02C which city's temperatures the game has: 4 when built,
                                        //       0 for a new game
-    int mUnk30;                        // 0x030 unknown use: 0x1F when built, 10 for a new game
-    int mUnk34;                        // 0x034 unknown use: 0x10 when built, 0 for a new game
+    int mWindSpeed;                    // 0x030 miles an hour, or -1 for a random one; 31 when built, 10 for a new game
+    int mWindDirection;                // 0x034 one of 16; 16 when built, 0 for a new game
     int mUnk38;                        // 0x038
     int mCapacity;                     // 0x03C seats in the park
     int mUnk40;                        // 0x040 entries in the next member
@@ -154,6 +154,12 @@ public:
     int GetBattingSide() const { return mGame.GetState()->mState.GetBattingSide(); }
     int GetTeamAtBat() const;
     int GetFieldingSide() const { return mGame.GetState()->mState.GetFieldingSide(); }
+    // Puts the game at a count, an inning and a half of it: the scenario screen sets one up.
+    void SetBalls(int balls) { mGame.GetState()->mState.mBalls = balls; }
+    void SetStrikes(int strikes) { mGame.GetState()->mState.mStrikes = strikes; }
+    void SetOuts(int outs) { mGame.GetState()->mState.mOuts = outs; }
+    void SetInning(int inning) { mGame.GetState()->mState.mInning = inning; }
+    void SetBattingSide(int side) { mGame.GetState()->mState.mBattingSide = side; }
     // The team that side means: one of the two teams, or an eTeamRole.
     int GetTeamIndex(int side) const
     {

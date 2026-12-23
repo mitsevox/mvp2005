@@ -1325,6 +1325,15 @@ public:
     int mPlayerID;  // 0x14
 };
 
+// Another song has started in the menus.
+class cNewSongEvent : public cGameEvent {
+public:
+    cNewSongEvent(int song) : cGameEvent(AUDIOEVENT_NEW_FE_SONG_STARTING), mSong(song) {}
+    virtual ~cNewSongEvent() {}
+
+    int mSong; // 0x08 its id, one of gSongIds (audio.h)
+};
+
 // Reads the record an event carries, or returns 0 when the event came without one of its own.
 #define GAME_EVENT(type, payload, code) \
     ((payload) ? ((code) == ((cGameEvent*)(payload))->mCode ? (type*)(payload) : 0) : 0)

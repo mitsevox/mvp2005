@@ -10,13 +10,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
-
-extern "C" {
-// Shows the ratings of a player.
-void fn_80122D40(cFEGroup* panel, unsigned int player, int nameForm, int unk6, int unk7, int unk8);
-// Hides them.
-void fn_80123610(cFEGroup* panel);
-}
+#include "common/frontend/screens/febatpitchinfo.h"
 
 // The entries of the list of leagues: the levels and then the free agents.
 const int kFreeAgents = 4;
@@ -35,7 +29,7 @@ void cFEEditPlayer::Init() {
     mTeams = Get("TEAMSG", true)->AsSpinGroup();
     mTeamNames = mTeams->Get("TEAMTL", true)->AsTextList();
     mTeamLogos = mTeams->Get("TEAMSL", true)->AsShapeList();
-    mBatPitchInfo = cFEManager::Get()->GetScreen("BATPITCHINFO");
+    mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
 }
 
 // Starts with the player that was edited last, else with the user's own club.
@@ -102,9 +96,9 @@ void cFEEditPlayer::OnPlayerSelected() {
     if (mGrid->GetRowCount() > 0) {
         bool isFranchise = cFESettings::Get()->IsFranchise();
         unsigned int player = GetSelectedPlayer();
-        fn_80122D40(mBatPitchInfo, player, 1, 1, !isFranchise, 0);
+        mBatPitchInfo->Show(player, 1, STATS_THIS_YEAR, !isFranchise, 0);
     } else {
-        fn_80123610(mBatPitchInfo);
+        mBatPitchInfo->Hide();
     }
 }
 

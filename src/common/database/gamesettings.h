@@ -139,9 +139,19 @@ public:
     int GetScenarioRuns(int side) const { return mScenarioRuns[side]; }
     int GetScenarioPitcherStamina(int side) const { return mScenarioPitcherStamina[side]; }
     int GetScenarioPlayer(int player) const { return mScenarioPlayers[player]; }
+    // What the scenario screen has set up: the score, the pitchers' stamina and who plays.
+    void SetScenarioRuns(int side, int runs) { mScenarioRuns[side] = runs; }
+    void SetScenarioPitcherStamina(int side, int stamina)
+    {
+        mScenarioPitcherStamina[side] = stamina;
+    }
+    void SetScenarioPlayer(int player, int playerID) { mScenarioPlayers[player] = playerID; }
     // Stores the volume, from 0 to 1, as a byte.
     void SetVolume(int group, float volume);
     float GetVolume(int group) const { return mVolumes.GetVolume(group) / 255.0f; }
+
+    // Keeps where the player has put the banner that names a song: 0 is from the left, 1 from the top.
+    void SetSongBannerPosition(int axis, int position) { mSongBannerPosition[axis] = position; }
 
     // Picks the difficulty whose tuning is being edited.
     void SetTuningDifficulty(int difficulty);
@@ -180,7 +190,8 @@ public:
     int mSceneType;                 // 0x074 an eSceneType
     TextureSetSource mUniforms[2];  // 0x078 what each side wears
     unsigned short mUserNames[NUM_CONTROLLERS][MAX_USER_NAME + 1]; // 0x088
-    short mUnk110[2];               // 0x110
+    short mSongBannerPosition[2];   // 0x110 where the player has put the banner that names a song,
+                                    //       from the left and from the top, or -1
     int mUnk114;                    // 0x114
     int mUnk118;                    // 0x118
     int mUnk11C;                    // 0x11C

@@ -6,16 +6,6 @@
 extern "C" int SNDover(int handle);
 extern "C" int SNDstop(int handle);
 
-// The jukebox shows the name of the song when it hears this.
-class cNewSongEvent : public cGameEvent
-{
-public:
-    cNewSongEvent(int song) : cGameEvent(AUDIOEVENT_NEW_FE_SONG_STARTING), mSong(song) {}
-    virtual ~cNewSongEvent() {}
-
-    int mSong; // From gSongIds.
-};
-
 // The songs start in a new order each time the game is switched on.
 SongPlayer::SongPlayer() : mVolume(127), mEnabled(false), mPosition(0)
 {

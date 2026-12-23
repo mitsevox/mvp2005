@@ -140,24 +140,14 @@ private:
     char mName[12];
 };
 
-// Owns the allocated byte buffer transferred by the resource reader.
-class ResourceByteStorage {
-public:
-    ResourceByteStorage(char* bytes);
-    ~ResourceByteStorage();
-
-private:
-    char* mBytes;
-};
-
 // The patterns that the ballpark's grass is mowed in. The commentators have words for the first three; how each
 // one looks isn't known.
 enum {
     kMowPattern0,
     kMowPattern1,
     kMowPattern2,
-    kMowPattern3,   // Owner mode's ballpark with the ground that mUnk3E4 stands for.
-    kMowPatternNone // No ballpark has been loaded.
+    kMowPattern3,   // Artificial turf, and owner mode's ballpark with the ground that mUnk3E4 stands for.
+    kMowPatternNone // None is picked: the loading of the ballpark takes one at random.
 };
 
 // In progress. Stores the registered model tag values.

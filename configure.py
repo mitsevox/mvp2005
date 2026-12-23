@@ -918,7 +918,8 @@ config.libs = [
     # their flags are unproven, so the geomlib flags are only a placeholder until one matches.
     # The rest of EA's game code, one object per stretch between two static-init ends, each with one
     # header block (docs/filemap.md "The remaining game objects"). Names are ours. An object
-    # stays in unk/ until a source path or its code says what it is. Flags are the geomlib placeholder, as for gameplay.
+    # stays in unk/ until a source path or its code says what it is. Flags are the geomlib placeholder,
+    # as for gameplay.
     GameLib(
         "game",
         [

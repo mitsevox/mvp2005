@@ -84,6 +84,19 @@ public:
     void SetBlue(float blue) { mColor.z = CLAMP(blue, 0.0f, 1.0f); }
     void SetAlpha(float alpha) { mColor.w = CLAMP(alpha, 0.0f, 1.0f); }
     void ScaleAlpha(float scale) { mColor.w *= scale; }
+    // Takes a colour of four bytes: blue, red, green and alpha from the top.
+    void SetBrga(unsigned int packed)
+    {
+        int blue = packed >> 24;
+        int red = (packed >> 16) & 0xFF;
+        int green = (packed >> 8) & 0xFF;
+        int alpha = packed & 0xFF;
+        float scale = 1.0f / 255.0f;
+        SetAlpha(alpha * scale);
+        SetRed(red * scale);
+        SetGreen(green * scale);
+        SetBlue(blue * scale);
+    }
 
     unsigned int PackRgb5a3() const;
     unsigned int PackRgba() const;

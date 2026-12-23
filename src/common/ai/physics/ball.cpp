@@ -3053,11 +3053,11 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
                     } else {
                         event = FLIGHT_WALL;
                     }
-                } else if (surface == SURFACE_UNK_9) {
+                } else if (surface == SURFACE_WOOD) {
                     event = FLIGHT_UNK_15;
                 } else if (surface == SURFACE_FENCE) {
                     event = FLIGHT_FENCE;
-                } else if (surface == SURFACE_UNK_16) {
+                } else if (surface == SURFACE_METAL) {
                     event = FLIGHT_UNK_22;
                 } else if (surface == SURFACE_SECOND_FOUL_POLE) {
                     event = FLIGHT_SECOND_FOUL_POLE;

@@ -57,7 +57,7 @@ class cThrowSolver;
 class Unk802FF6B4;
 class cTextureAnims;
 class cGeometryAnims;
-class ResourceByteStorage;
+class cShadowMap;
 
 namespace EAGL { class Irradiance; }
 namespace EAGLUtil { class SphereMapManager; }
@@ -69,7 +69,7 @@ public:
     Unk8031F0C4(cTPScene* scene);
     virtual ~Unk8031F0C4();
 
-    ResourceByteStorage* mShadowMap; // 0x0
+    cShadowMap* mShadowMap; // 0x0
     cTPScene* mScene;                // 0x4
 };
 
@@ -361,11 +361,15 @@ class cScriptManager;
 enum ePlayerSlot {
     kSlotPitcher = 0,
     kSlotCatcher = 1,
+    kSlotRightFielder = 8,
     kSlotBatter = 9,
     kSlotRunnerFirst = 10,
     kSlotRunnerSecond = 11,
     kSlotRunnerThird = 12,
     kSlotDugout = 13,
+    kSlotUmpire = 14,
+    kSlotManager = 16,
+    kSlotBench = 17,
     kSlotOnDeck = 18,
     kSlotLast = 21
 };

@@ -239,6 +239,12 @@ cFEFrame* cFEElement::AsFrame()
     return (cFEFrame*)this;
 }
 
+// The callers only use what every element has.
+cFEElement* cFEElement::AsElement()
+{
+    return this;
+}
+
 // An element without a controller of its own has the one of the screen that is up. A screen has none
 // but its own.
 int cFEElement::GetId()

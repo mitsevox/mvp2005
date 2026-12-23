@@ -18,6 +18,7 @@
 #include "eagl/dlopen.h"
 #include "eagl/eaglanim.h"
 #include "eagl/model.h"
+#include "eagl/skeleton.h"
 #include "eagl/state.h"
 #include "eagl/tar.h"
 #include "common/camera/cameraview.h"
@@ -72,7 +73,8 @@ ResourcePoller* GetResourcePoller(cTPScene* scene);
 extern "C" void fn_80308E5C(RenderModelBinding* binding);
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern "C" int FindOtherFile(char* buffer, const char* path, int size);
-extern "C" void fn_802C9284(cPackedAssetCache* cache, int series, const AssetTextureKey* key, int, int);
+extern "C" void fn_802C96C8(cAssetSkeletonCache* skeletons, const EAGL::DynamicLoader& loader);
+extern "C" void fn_802C9EF4(cAssetSkeletonCache* skeletons);
 EAGL::Model* FindModel(EAGL::DynamicLoader* loader, const char* shapes, EAGLAnim::Skeleton** skeleton);
 extern cRenderClientPool* lbl_8061FF44;
 
@@ -146,10 +148,7 @@ void ReleaseUnk802B8FC0();
 void LoadStartupArchiveBuffer();
 void LoadPurgeArchiveBuffer();
 extern "C" void fn_802BACDC(ResourceModelBanks* banks);
-extern "C" void fn_802C4294(cAssetTextureCache* cache);
-extern "C" void fn_802C8008(cPackedAssetCache* cache);
 extern "C" void fn_80314D60(EAGL::Model* model);
-extern "C" void fn_802C8058(cPackedAssetCache* cache);
 extern "C" void fn_802BB074(ResourceModelBanks* banks);
 
 // The name of the record that holds the light from each direction.
@@ -264,8 +263,8 @@ void cAssetManager::LoadPreloadAssets()
         sprintf(path, "models/textures/ball.%s", "gsh");
         mPreloadAssets.mBallShapeFile = (SHAPEFILE*)fn_802B9300(path, 0x400, 1, 0);
         LoadBallModel();
-        fn_802C4294(&mTextureCache);
-        fn_802C8008(&mPackedAssetCache);
+        mTextureCache.LoadPlayerTextures();
+        mPackedAssetCache.LoadModels();
         lbl_8061FEDC->DrawLoadingProgress(2, 22.6f / 41.0f);
         SetActorLighting(0);
         LoadAnimationBankList();
@@ -355,7 +354,7 @@ void cAssetManager::SetActorLighting(cBeastLight* light)
         // The field, the bullpens and each of the dugouts have a light of their own.
         for (unsigned int i = 0; i < NUM_LIGHT_AREAS; ++i)
             stadiumLight->UpdateLight(i, skyBlock, stadiumBlock, groundBlock, particleBlock);
-        fn_802C8058(&mPackedAssetCache);
+        mPackedAssetCache.LightModels();
         fn_802BB074(&mModelBanks);
         fn_80314D60(mPreloadAssets.mBallModel);
         Unk802ACDB4();
@@ -514,9 +513,9 @@ void cAssetManager::BindOverrideTextureSet(const TextureSetSource* source)
 }
 
 // Selects the resident cache's fallback texture bank.
-void cAssetManager::BindFallbackTextureSet(int useAlternateBank)
+void cAssetManager::BindFallbackTextureSet(int isCooperstown)
 {
-    mTextureCache.BindFallbackSet(useAlternateBank);
+    mTextureCache.BindFallbackSet(isCooperstown);
 }
 
 // Reserves texture records and the packed working buffers for the selected capacity.
@@ -3110,7 +3109,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     char* flashText = (char*)images[kFileFlashPositions];
 
     StadiumShadow* shadow = ReadStadiumShadow(shadowText);
-    mShadowMap = new ((cMemHeap*)0) ResourceByteStorage((char*)shadow);
+    mShadowMap = new ((cMemHeap*)0) cShadowMap(shadow);
     ::operator delete(shadowText);
 
     StadiumWalls* walls = ReadStadiumWalls(wallText);
@@ -3746,5 +3745,5 @@ void cAssetManager::ReleaseAllTrackedAnimationBanks()
 // Loads the picture of a head ahead of its use.
 void cAssetManager::PrepareHead(const AssetTextureKey* key)
 {
-    fn_802C9284(&mPackedAssetCache, key->mSeries, key, 0, 1);
+    mPackedAssetCache.LoadHead(key->mSeries, key, 0, 1);
 }

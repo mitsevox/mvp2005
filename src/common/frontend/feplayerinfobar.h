@@ -1,7 +1,6 @@
-// feplayerinfobar.h: the two bars with the details of a player, and of a person of the staff, that
-// many menu screens show at the bottom. The factory builds them for "PLAYERINFOBAR" and
-// "STAFFINFOBAR" (0x800BCF98), which gives the classes their names; the rest is ours
-// (evidence.tsv).
+// feplayerinfobar.h: the bar with the details of one or two players that many menu screens show at
+// the bottom. The factory builds it for "PLAYERINFOBAR" (0x800BCF98), which gives the class its
+// name; the rest is ours (evidence.tsv).
 #ifndef FEPLAYERINFOBAR_H
 #define FEPLAYERINFOBAR_H
 
@@ -57,26 +56,6 @@ private:
     int mUnk170;
     char mPad174[0x24]; // Not read yet.
     int mController; // 0x198 of the user it belongs to
-};
-
-// The same for one or two people of the staff. In progress.
-class cFEStaffInfoBar : public cFEMenuScreen {
-public:
-    cFEStaffInfoBar(const char* name, bool visible, bool enabled, int x, int y, int width,
-                    int height, int layer);
-
-    virtual void SelectSide(int side, bool always);
-    virtual int GetSelectedSide();
-    // The people on the two sides, 0 for none.
-    virtual unsigned int GetStaff1();
-    virtual unsigned int GetStaff2();
-    // Empty: people of the staff have no arrows.
-    virtual void ShowArrows(int side, bool visible);
-    virtual void Unk2C8(int value);
-    virtual void Unk2D0(void* value, int side);
-
-private:
-    char mPad134[0x6C]; // Not read yet.
 };
 
 #endif
