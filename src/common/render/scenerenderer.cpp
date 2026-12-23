@@ -46,7 +46,7 @@ enum { kPiPAnimKindCount = 2, kPlayerAnimKindCount = 1 };
 extern int gPiPAnimKinds[kPiPAnimKindCount];
 extern int gPlayerAnimKinds[kPlayerAnimKindCount];
 
-extern bool gDrawPRSUmpires;      // the umpires are drawn in a pitcher showdown
+extern bool gDrawPRSUmpires;      // lets ListShowdownPlayers draw the umpires in its table
 extern bool gBallJustHit;         // the players are listed by the hit's table
 extern bool gLivePlayShown;       // nothing reads it
 extern bool gFarPlayersTakeTurns; // far players are not all moved every frame
@@ -204,7 +204,9 @@ void cSceneRenderer::ListJumboPlayers(int slot, LevelChoice* choices, int* count
     }
 }
 
-// In a pitcher showdown and in a duel only the players in the table are drawn.
+// In a pitcher showdown and in a duel only the players in the table are drawn. No umpire is: the
+// showdown's table has none, and in a duel, whose table has them, SetLayerDetail turns their switch
+// off.
 // EA's slips: the showdown's table has three lines and four are read. The fourth is the first line
 // of the next table, for the catcher, whom the first line has already found. And for a player who
 // is not drawn the distance is read from past the end of the limits.
@@ -738,7 +740,7 @@ void cSceneRenderer::ListPlayers(cTPScene* scene, int slot, LevelChoice* choices
 }
 
 // The most players that each level has room for. Level 1 has none.
-static const int kLevelCapacities[] = { 6, 0, 20, 25, 0 };
+static const int kLevelCapacities[kModelLevelCount] = { 6, 0, 20, 25 };
 
 // Goes through the sorted list. When a level is full its other players go to the next one, where
 // they come before that level's own. Past the least detailed level the list ends, and the rest are

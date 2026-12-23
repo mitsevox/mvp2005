@@ -17,7 +17,7 @@ each loop.
 | The first inner loop as `while (--k >= 0)` | 221 instructions, 69.4% |
 | `break` first in the inner loops, when the player is out of range, in place of the `else` | 221 instructions, 59.4% |
 | 240 and 57600 written in the tests | 217 instructions, 33.9% |
-| The entries through a local pointer | 224 instructions, 60.8% |
+| `const cEntry* entries = &colliders->GetEntry(0);` before the loops, or before the loop over the entries, and `entries[j]` and `entries[k]` in all three | 224 instructions, 60.8% |
 | A pointer to the first entry, made again in each place, with the number as its index | 221 instructions, 63.5% |
 | A `short` as the number of the entry in the inner loops | 226 instructions, 58.7% |
 | The number of entries read in each test, no `entryCount` | 224 instructions, 55.9% |

@@ -328,14 +328,14 @@ void PoseAnimClients()
                         int next = 0;
                         cAnimClient* client = entry->client;
                         if (client) {
-                            client->CopyTrack(0);
+                            client->CopyTrack(cSceneBase::kJumboLayer);
                             next = entry->next;
                         }
                         index = next;
                     }
                 }
             } else {
-                PoseAnimOwner(owner, 0, 0);
+                PoseAnimOwner(owner, cSceneBase::kJumboLayer, 0);
             }
         }
         layer = scene->GetLayer(cSceneBase::kInsetLayer);
@@ -349,14 +349,14 @@ void PoseAnimClients()
                         int next = 0;
                         cAnimClient* client = entry->client;
                         if (client) {
-                            client->CopyTrack(5);
+                            client->CopyTrack(cSceneBase::kInsetLayer);
                             next = entry->next;
                         }
                         index = next;
                     }
                 }
             } else {
-                PoseAnimOwner(owner, 5, 0);
+                PoseAnimOwner(owner, cSceneBase::kInsetLayer, 0);
             }
         }
     }
