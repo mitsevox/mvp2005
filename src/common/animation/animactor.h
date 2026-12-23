@@ -155,20 +155,34 @@ private:
     cNodeListEntry* mBlocks;    // 0x14
 };
 
-// A part registered with a model by id. In progress: only the common id and destructor are known.
+class cActorModel;
+
+// The parts of what moves. The ballpark's are 0 to 22.
+enum eActorPart {
+    kPartBat = 23,
+    kPartBody,
+    kPartHead,
+    kPartShadow,
+    kPartBatShadow,
+    kPartBall
+};
+
+// A part of an actor's model, which draws a piece of the actor. A part is known by its id.
 class cActorModelPart {
 public:
-    virtual ~cActorModelPart();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    // Draws the part's model. The second argument is not used by the player's parts.
-    virtual void Draw(const MATRIX4& transform, int unused);
+    // Joins the model.
+    cActorModelPart(cActorModel* model, int id);
+    virtual ~cActorModelPart() {}
+    // Bends the skeleton to the pose that the actor shows. The first part does it for all of them.
+    virtual void UpdatePose() = 0;
+    virtual void Slot3() = 0;
+    virtual void Draw() = 0;
+    // Draws the part that is the head, which is at this node of the skeleton.
+    virtual void DrawHead(int node) = 0;
     int GetId() const { return mId; }
 
 private:
-    char mPad00[4]; // Unrecovered part state.
+    int mUnk00; // Set to 0 and not read.
     int mId;
 };
 

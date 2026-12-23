@@ -4311,7 +4311,7 @@ void cPackedAssetCache::LoadBodies(int count, int level, ResourceLoaderHandle* h
         EAGL::Model* body = (EAGL::Model*)symbol.data;
         model->mBody.SetModel(body);
         model->mBody.FindGroups(gModelPartNames, kBodyPartCount, 0);
-        fn_80314D60(body);
+        LightModel(body);
     }
     if (level == 0) {
         cAssetSkeletonCache* skeletons = lbl_8061E978->GetSkeletonCache();
@@ -4362,9 +4362,9 @@ void cPackedAssetCache::LightModels()
     for (int level = 0; level < kModelLevelCount; level++) {
         if (mModels[level]) {
             for (int i = 0; i < sModelCounts[level]; i++) {
-                fn_80314D60(mModels[level][i].mBody.mModel);
+                LightModel(mModels[level][i].mBody.mModel);
                 if (mModels[level][i].mSelected->mModel)
-                    fn_80314D60(mModels[level][i].mSelected->mModel);
+                    LightModel(mModels[level][i].mSelected->mModel);
             }
         }
     }
@@ -4558,13 +4558,13 @@ void cPackedAssetCache::LoadHeads(int count, int level, ResourceLoaderHandle* ha
         EAGL::Model* head = (EAGL::Model*)symbol.data;
         model->mHead.SetModel(head);
         model->mHead.FindGroups(&gHairPartName, kHeadPartCount, 0);
-        fn_80314D60(head);
+        LightModel(head);
         EAGL::DynamicLoader::Symbol symbol2004;
         handle2004->mLoader->GetNextSymbol(EAGL::DynamicLoader::ModelType, index2004, symbol2004);
         EAGL::Model* head2004 = (EAGL::Model*)symbol2004.data;
         model->mHead2004.SetModel(head2004);
         model->mHead2004.FindGroups(&gHairPartName, kHeadPartCount, 0);
-        fn_80314D60(head2004);
+        LightModel(head2004);
         FindHeadPoints(&mModels[level][i]);
     }
     handle->mLoader->Release();
@@ -4590,7 +4590,7 @@ void cPackedAssetCache::UnpackHead(const AssetTextureKey*, cPackedAssetBuffer* b
     handle->mLoader->GetNextSymbol(EAGL::DynamicLoader::ModelType, index, symbol);
     EAGL::Model* head = (EAGL::Model*)symbol.data;
     model->mSelected->SetModel(head);
-    fn_80314D60(head);
+    LightModel(head);
     model->mSelected->FindGroups(&gHairPartName, kHeadPartCount, 0);
     FindHeadPoints(model);
     handle->mLoader->Release();
@@ -4822,14 +4822,14 @@ void cPlayerChoice628::SelectModelVariant(int alternate)
         mSelected = &mHead;
 }
 
-// Starts every cache entry with neutral factors and an empty set of words.
+// Starts with builds that change none of the bones.
 cAssetSkeletonCache::cAssetSkeletonCache() : mSkeleton(0)
 {
     for (int entry = 0; entry < 38; ++entry) {
-        for (int index = 0; index < 82; ++index)
-            mEntries[entry].mFactors[index] = 1.0f;
-        for (int index = 0; index < 41; ++index)
-            mEntries[entry].mWords[index] = 0;
+        for (int index = 0; index < kScaledBoneCount * 2; ++index)
+            mEntries[entry].mScales[index] = 1.0f;
+        for (int index = 0; index < kScaledBoneCount; ++index)
+            mEntries[entry].mIsScaled[index] = 0;
     }
 }
 

@@ -420,7 +420,7 @@ void cFEManager::Init(int gameState)
     mLayout->InitScreens();
     mLayout->OnEnter();
     mLayout->Update();
-    lbl_8061FEDC->Unk80316B8C(3);
+    lbl_8061FEDC->FinishLoadingBar(3);
     mUnkC0 = !mInGame;
     SetUnk8061AC54(2);
     cTPScene* scene = gFirstGameLoop->GetScene(0);

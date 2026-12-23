@@ -179,7 +179,7 @@ void CreateGameSystems()
     gGameLoop = new ((cMemHeap*)0) cGameLoop;
     lbl_8061E978 = new ((cMemHeap*)0) cAssetManager;
     lbl_8061E978->MountFontArchive();
-    lbl_8061FEDC->Unk80313BCC();
+    lbl_8061FEDC->LoadReservedFont();
     lbl_8068DA4C = new ((cMemHeap*)0) cCollisionResource;
     cFEMoviePlayer::Create();
     FrontendAudio::Create();
@@ -455,7 +455,7 @@ void RunFrontend()
         cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND_START);
     } else {
         lbl_8061FEDC->mLoadingBar = 4;
-        lbl_8061FEDC->Unk80316B88(4);
+        lbl_8061FEDC->StartLoadingBar(4);
         lbl_8061FEDC->SetLoadingBarArea(0.392f, 0.892f, 0.358f, 0.022f);
         lbl_8061FEDC->DrawLoadingProgress(4, 0.1f);
         cFEManager::Get()->Purge();

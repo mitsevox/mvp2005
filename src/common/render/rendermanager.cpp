@@ -596,6 +596,12 @@ void cRenderManager::DrawText(float x, float y, const char* text, int white, int
     FONT_drawtexta(assetManager->GetFont(fontIndex), x * mRenderWidth, y * mRenderHeight, text);
 }
 
+// Draws it in the font that is always loaded.
+inline void cRenderManager::DrawText(float x, float y, const char* text, unsigned int colour)
+{
+    DrawColouredText(x, y, text, colour, cAssetManager::kReservedFont);
+}
+
 // Draws plain text in any colour, or nothing while the font is not loaded.
 void cRenderManager::DrawColouredText(float x, float y, const char* text, unsigned int colour,
                                       int fontIndex)
@@ -807,7 +813,7 @@ void cRenderManager::ShowMessage(const unsigned short* message, int drawLines)
         DrawMovingLines();
     const float x = 0.5f;
     const float y = 0.5f;
-    DrawText(x, y, message, 1, 22);
+    DrawText(x, y, message, 1, cAssetManager::kReservedFont);
     view->mViewPort->EndView();
     EndPicture(3);
 }
@@ -1002,6 +1008,15 @@ void cRenderManager::SetLoadingBarArea(float left, float top, float width, float
     mLoadingBarTop = top;
     mLoadingBarWidth = width;
     mLoadingBarHeight = height;
+}
+
+// Nothing is done as a loading bar comes and goes.
+void cRenderManager::StartLoadingBar(int)
+{
+}
+
+void cRenderManager::FinishLoadingBar(int)
+{
 }
 
 // The argument is not used.
