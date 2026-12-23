@@ -73,7 +73,7 @@ cMovementGoal4* cMovementGoal4::SetDugoutDestination(int side, const COORD3* poi
     if (point) {
         SetDestination(*point);
     } else {
-        COORD3 dugout = fn_801837F4(GetMovementRequestOwner(this)->mScene->mStadium, side);
+        COORD3 dugout = GetMovementRequestOwner(this)->mScene->mStadium->GetDugoutEntrance(side);
         SetDestination(dugout);
     }
     return this;

@@ -37,7 +37,6 @@ extern bool gDoBattingPredictionTest;
 // Where the bat was aimed on the last hit.
 extern COORD2 gPredictionTestSwingTarget;
 // The world's up direction.
-extern const COORD3 gUnitY;
 // Towards first base's foul line and towards third's.
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;

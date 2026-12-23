@@ -4,11 +4,13 @@
 
 #include "common/animation/animactor.h"
 #include "eagl/base.h"
+#include "eagl/model.h"
 #include "eagl/transform.h"
 
 class cTPScene;
-class cStadiumComponentFlags;
-class cStadiumComponentSource;
+class cActorRenderClient;
+class cCrowdRender;
+struct RenderModelGroupSlots;
 
 // The file name of each ballpark, by day and by night.
 enum { NUM_STADIUM_ASSETS = 87 };
@@ -20,6 +22,7 @@ enum eStadium {
     STADIUM_CROSDAY = 6,
     STADIUM_FORBDAY = 10,
     STADIUM_GRIFDAY = 12,
+    STADIUM_MINUDAY = 16, // There is a hill in centre field.
     STADIUM_SBCPDAY = 19,
     STADIUM_POLODAY = 23,
     STADIUM_SHIBDAY = 27,
@@ -29,6 +32,7 @@ enum eStadium {
     STADIUM_MIN1DAY = 37, // The batting minigame's.
     STADIUM_MIN2DAY = 38, // A minigame's too, by its name.
     STADIUM_FENCDAY = 39,
+    STADIUM_MINUNITE = 54,
     STADIUM_SBCPNITE = 57,
     STADIUM_SAFENITE = 62,
     STADIUM_TIGRNITE = 65,
@@ -51,25 +55,79 @@ enum eStadium {
 
 void CopyStadiumAssetName(char* output, int stadium);
 
-// In progress: a named ballpark resource used to attach a scene position.
-struct cStadiumResource {
-    void* mResource;
+// The parts of the ballpark's model, each with its own client that draws it.
+enum eStadiumPart {
+    STADIUM_PART_SKY,
+    STADIUM_PART_JUMBOTRON,
+    STADIUM_PART_FIELD,
+    STADIUM_PART_MOUND,          // what the players' shadows on the mound are drawn on
+    STADIUM_PART_STADIUM,
+    STADIUM_PART_CROWD,
+    STADIUM_PART_CROWD_SECTION0, // The other seats of owner mode's ballpark.
+    STADIUM_PART_CROWD_SECTION1,
+    STADIUM_PART_CROWD_SECTION2,
+    STADIUM_PART_CROWD_SECTION3,
+    STADIUM_PART_CROWD_SECTION4,
+    STADIUM_PART_CROWD_SECTION5,
+    STADIUM_PART_NET,
+    STADIUM_PART_CAMERAMEN,
+    STADIUM_PART_CAM_ALIGNED,
+    STADIUM_PART_REMOVABLE,
+    STADIUM_PART_TRACK,
+    STADIUM_PART_ALPHA_BLEND,
+    STADIUM_PART_COLOUR_ADD,
+    STADIUM_PART_BACKGROUND0,    // What lies behind owner mode's ballpark.
+    STADIUM_PART_BACKGROUND1,
+    STADIUM_PART_BACKGROUND2,
+    STADIUM_PART_USER_ALIGNED
+};
+
+// The stands and their crowd are cut into 16 squares, four by four, which are drawn only when the
+// camera can see them. The names are those of the model's groups.
+enum { NUM_STADIUM_SECTIONS = 16 };
+extern const char* gStadiumSectionNames[NUM_STADIUM_SECTIONS];
+
+// The groups of the field's model.
+enum eFieldGroup {
+    FIELD_GROUP_LOD, // the whole field with little detail
+    FIELD_GROUP_LINE_CURVE,
+    FIELD_GROUP_NOISE,
+    FIELD_GROUP_GLOW,
+    FIELD_GROUP_SMUDGE,
+    FIELD_GROUP_GRASS_LINE,
+    FIELD_GROUP_TRACK,
+    FIELD_GROUP_WARNING_TRACK,
+    FIELD_GROUP_LOD1,
+    NUM_FIELD_GROUPS
+};
+extern const char* gFieldGroupNames[NUM_FIELD_GROUPS];
+
+// Who a camera man of the ballpark films.
+enum eCameraManTarget {
+    CAMERA_MAN_BATTER,
+    CAMERA_MAN_BALL,
+    CAMERA_MAN_PITCHER
+};
+
+// A camera man beside the field, a group of the model of them.
+struct cStadiumCameraMan {
+    EAGL::Model::Group* mGroup;
     COORD3 mPosition;
     char mName[32];
     int mIndex;
-    int mSlot;
+    int mTarget; // 0x34 an eCameraManTarget
 };
 
-// In progress: a named ballpark model element and its asset position.
-struct cStadiumModelMarker {
-    void* mResource;
+// A flat picture that always faces the camera, such as a tree.
+struct cStadiumCamAligned {
+    EAGL::Model::Group* mGroup;
     COORD3 mPosition;
     char mName[32];
 };
 
-// In progress: a named model element with space for its runtime transform.
-struct cStadiumTransformMarker {
-    cStadiumTransformMarker()
+// A part of the ballpark that the game turns by itself, such as the marks over the bases.
+struct cStadiumUserAligned {
+    cStadiumUserAligned()
     {
         mTransform.m = kIdentityMatrix;
         mAngles.x = 0.0f;
@@ -81,9 +139,9 @@ struct cStadiumTransformMarker {
     char mPadC[0x14];           // 0x0C not read
     EAGL::Transform mTransform; // 0x20 the element's own turn and place
     COORD3 mAngles;             // 0x60 what it was made from, in degrees
-    void* mResource;            // 0x6C
-    char mName[32];   // 0x70
-    char mPad90[0x10]; // 0x90 other element state
+    EAGL::Model::Group* mGroup; // 0x6C
+    char mName[32];             // 0x70
+    char mPad90[0x10];          // 0x90 not read
 };
 
 // The stadium's named position and rotation, with the rotation in degrees.
@@ -110,28 +168,31 @@ enum eBullpenSpot {
     NUM_BULLPEN_SPOTS
 };
 
-class cStadium;
-// The height of the ground or the object under a point, and which way its surface faces.
-extern "C" float fn_8018514C(cStadium* stadium, COORD3 point, COORD3* normal);
-// Draw the parts of the ballpark that one can see through, after everything else: the flat pictures
-// that always face the camera, the parts that are placed at the bases, and the net.
-extern "C" void fn_80182BE0(cStadium* stadium, const EAGL::Transform* facing);
-extern "C" void fn_80186FD4(cStadium* stadium, const EAGL::Transform* facing);
-extern "C" void fn_80182E54(cStadium* stadium);
-// Sets the colour behind the scene.
-extern "C" void fn_8018542C(cStadium* stadium, int);
-
 // An animated ballpark. In progress: resource registrations and lighting state.
 class cStadium : public cAnimActor {
 public:
-    float GetHeight(COORD3 point) {
-        COORD3 normal;
-        return fn_8018514C(this, point, &normal);
-    }
-
     cStadium(cTPScene* scene);
     virtual ~cStadium() {}
     void ResetStadium();
+
+    // Draw the parts that one can see through, after everything else: the flat pictures that face
+    // the camera, the parts that the game turns by itself, and the net.
+    void DrawCamAligned(const EAGL::Transform& facing);
+    void DrawUserAligned(const EAGL::Transform& facing);
+    void DrawNet();
+
+    // The height of the ground or the object under a point, and which way its surface faces.
+    float GetHeight(COORD3 point, COORD3* normal);
+    float GetHeight(COORD3 point) {
+        COORD3 normal;
+        return GetHeight(point, &normal);
+    }
+    // Whether a line from one point to another goes through the ground, a place just beyond that,
+    // which way the ground faces there, and how much of the line is above it.
+    bool FindGround(COORD3 from, COORD3 to, COORD3* point, COORD3* normal, float* share);
+    // Whether a point near the ground is in a side's dugout, and the height of the floor there.
+    bool GetDugoutHeight(COORD3 point, int side, float* height);
+
     // Whether a side's dugout is the one on the third base side.
     bool IsDugoutAtThirdBase(int side);
     // The way into a side's dugout, and its corners.
@@ -161,16 +222,18 @@ public:
     EAGL::Colour GetIrradianceColour();
     void SetDefaultIrradianceColour(int stadium);
     void SetIrradianceColour(EAGL::Colour colour);
-    void AddNamedResource(void* resource, const char* name);
-    void AddModelMarker(void* resource, const COORD3& position, const char* name);
-    void AddTransformMarker(void* resource, const COORD3& position, const char* name);
-    void SetResourcePosition(const char* name, const COORD3& position);
+    // Take over what the loader found: the groups of three of the models, and where they are.
+    void AddCameraMan(EAGL::Model::Group* group, const char* name);
+    void SetCameraManPosition(const char* name, const COORD3& position);
+    void AddCamAligned(EAGL::Model::Group* group, const COORD3& position, const char* name);
+    void AddUserAligned(EAGL::Model::Group* group, const COORD3& position, const char* name);
     void InitWind();
     // Whether the ballpark's file says where the light that casts the shadows is, and where it is.
     int HasLight() const { return mHasLight; }
+    void SetHasLight(int hasLight);
     const COORD3& GetLightPosition() const { return mLightPosition; }
     void SetLightPosition(const COORD3& position) { mLightPosition = position; }
-    void SetNetGroup(void* group) { mNetGroup = group; }
+    void SetNetGroup(EAGL::Model::Group* group) { mNetGroup = group; }
     // Works out how far the wind carries a ball from its speed and direction.
     void UpdateWindVector();
     // How the wind blows along the field.
@@ -207,21 +270,30 @@ private:
     void UpdateWind();
     void SetNetScale(float scale);
     bool IsPositiveXZTriangle(const COORD3& a, const COORD3& b, const COORD3& c);
-    void UpdateComponentFlag(int component, cStadiumComponentFlags* destination,
-                             cStadiumComponentSource* source, bool publish);
+    void SelectFieldGroups(bool lowDetail);
+    bool CullSection(RenderModelGroupSlots* groups, int section);
+    void CullSection(int section, cCrowdRender* crowd, RenderModelGroupSlots* groups,
+                     bool cullCrowd);
+    void CullSections(cCrowdRender* crowd, RenderModelGroupSlots* groups, bool cullCrowd);
+    void CullSeats(cActorRenderClient* seats, cCrowdRender* crowd);
+    void CullSections();
+    void DrawMemoryQuota();
+    bool IsInDugout(const COORD3& point, int side);
+    void DrawCameraMen(const COORD3& ball, const COORD3& batter, const COORD3& pitcher);
+    void SetUserAlignedAngles(const char* name, const COORD3& angles);
 
     int mHasLight;                                 // 0x360 the park's file says where the light is
     COORD3 mLightPosition;                         // 0x364 of the light that throws the shadows
     EAGL::Colour mIrradianceColour;                 // 0x370 stadium's lighting contribution
-    void* mNetGroup;                               // 0x374 the group of the net's model that moves
+    EAGL::Model::Group* mNetGroup;                 // 0x374 the group of the net's model that moves
     float mNetScale;                               // 0x378 scale from the stadium net model
-    cStadiumResource mNamedResources[8];           // 0x37C
-    int mModelMarkerCount;                         // 0x53C
-    int mNamedResourceCount;                       // 0x540
-    cStadiumModelMarker mModelMarkers[64];         // 0x544
-    int mTransformMarkerCount;                    // 0x1144
-    char mPad1148[0x18];                           // 0x1148 other registration state
-    cStadiumTransformMarker mTransformMarkers[16]; // 0x1160
+    cStadiumCameraMan mCameraMen[8];               // 0x37C
+    int mCamAlignedCount;                          // 0x53C
+    int mCameraManCount;                           // 0x540
+    cStadiumCamAligned mCamAligned[64];            // 0x544
+    int mUserAlignedCount;                         // 0x1144
+    char mPad1148[0x18];                           // 0x1148 not read
+    cStadiumUserAligned mUserAligned[16];          // 0x1160
     cStadiumLocation mBenchPlaces[2][8];           // 0x1B60 each side's manager, then its players
     COORD3 mDugoutCorners[2][NUM_DUGOUT_CORNERS];  // 0x1C60
     COORD3 mBullpenSpots[2][NUM_BULLPEN_SPOTS];    // 0x1CC0
@@ -255,6 +327,8 @@ public:
 
 private:
     void ResetDisplay();
+    void UpdateDigits();
+    void ShowOwnerChoices();
     void SetGameVariant(int variant);
 
     int mDisplayState;          // 0x24, 2 at reset

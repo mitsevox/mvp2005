@@ -583,7 +583,7 @@ void cFEManager::Update()
     if (mInGame) {
         cTPScene* scene = gFirstGameLoop->GetScene(0);
         if (scene) {
-            if (scene->GetLayerCamera(1)->Slot9())
+            if (scene->GetLayerCamera(1)->IsPostHitCamera())
                 cameraActive = true;
             if (scene->mBullpenMenuOpen || scene->IsManagerMenuOpen())
                 sceneAsks = true;

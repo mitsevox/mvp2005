@@ -158,7 +158,6 @@ extern float gShortThrowLimit;
 extern "C" signed char lbl_806EF9C4;
 extern "C" signed char lbl_806EF9C5;
 extern const COORD3 gUnitX;
-extern const COORD3 gUnitY;
 extern const COORD3 gUnitZ;
 extern "C" int lbl_8061F92C;
 extern float gBatPlane;
@@ -2971,7 +2970,7 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
         float height = 0.0f;
         cStadium* stadium = scene->mStadium;
         if (stadium)
-            height = fn_8018514C(stadium, end, &ground) + 1.5f;
+            height = stadium->GetHeight(end, &ground) + 1.5f;
         COORD3 hit;
         float hitTime = 0.0f;
         COORD3 normal;

@@ -14,16 +14,24 @@ public:
     virtual ~cCrowdRender();
     virtual void ClientSlot5();
     virtual void Update();
+    // Draws the spectators near the camera, who are models of their own.
+    virtual void Draw3D();
 
     // Sits everyone down again for another game.
     void Reset();
 
     void SetAttendance(float attendance) { mAttendance = attendance; }
 
-    int mUnk24; // 0x24 the scene sets it on the crowd it makes for a game
+    int mIsShown; // 0x24 whether the spectators are drawn
 
 private:
-    char mPad28[0x2AC];
+    char mPad28[0x1E4];
+
+public:
+    RenderModelCollection* mCollection; // 0x20C the spectators, in the squares they sit in
+
+private:
+    char mPad210[0xC4];
     float mAttendance; // 0x2D4 the part of the park that is full
     char mPad2D8[0xC];
 };

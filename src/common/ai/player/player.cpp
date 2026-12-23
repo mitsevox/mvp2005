@@ -1020,10 +1020,6 @@ void cPlayer::UpdateRepeatedCatch(cPlayer* player)
     }
 }
 
-extern "C" {
-int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
-}
-
 // Works out how high the ground is where the player starts.
 void cPlayer::RefreshGroundHeight()
 {
@@ -1051,8 +1047,7 @@ void cPlayer::RefreshGroundHeight()
             cStadium* stadium = mScene->mStadium;
             int found = 0;
             if ((unsigned int)mInt708 <= 1 && stadium) {
-                COORD3 spot = position;
-                found = fn_801850B4(stadium, &spot, mInt708, &floor);
+                found = stadium->GetDugoutHeight(position, mInt708, &floor);
             }
             if (found)
                 height = floor;

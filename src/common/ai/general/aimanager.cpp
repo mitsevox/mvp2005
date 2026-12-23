@@ -35,7 +35,6 @@
 #include "common/render/debugtext.h"
 #include <stdlib.h>
 
-extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
 
 extern const float lbl_805EBA04;          // the margin of a call that anyone could see, for a pitch
 extern const float lbl_805EBA08;          // and for a play at a base
@@ -1567,7 +1566,7 @@ int cAIManager::ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPl
 
         fielder->mInt460 = -1;
         mScene->AssignPlayerSlot(leaving, 13);
-        leaving->SetPosition(fn_801837F4(mScene->mStadium, side));
+        leaving->SetPosition(mScene->mStadium->GetDugoutEntrance(side));
         leaving->SetModelNoPose(1);
         leaving->mNoPose = 1;
         incoming->mInt460 = position;

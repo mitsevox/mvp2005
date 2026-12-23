@@ -161,7 +161,8 @@ public:
     virtual ~cActorModelPart();
     virtual void Slot2();
     virtual void Slot3();
-    virtual void Slot4();
+    // Draws the part's model as it is placed.
+    virtual void Draw();
     virtual void Slot5();
     // Draws the part's model. The second argument is not used by the player's parts.
     virtual void Draw(const MATRIX4& transform, int unused);

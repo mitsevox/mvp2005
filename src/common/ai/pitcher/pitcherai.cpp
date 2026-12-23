@@ -28,7 +28,6 @@ extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
 extern float gPitchSpinScales[16];
 // The unit vectors along x, y and z.
 extern const COORD3 gUnitX;
-extern const COORD3 gUnitY;
 extern const COORD3 gUnitZ;
 void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector);
 

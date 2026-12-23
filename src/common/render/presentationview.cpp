@@ -265,10 +265,10 @@ float cPresentationView::UseLetterbox()
 float cPresentationView::GetNearPlane()
 {
     if (!mViewport->mLowDetail) {
-        if (mScene->mReplay->IsActive() || mScene->GetLayerCamera(1)->Slot9())
+        if (mScene->mReplay->IsActive() || mScene->GetLayerCamera(1)->IsPostHitCamera())
             return 20.0f;
         if (mCameraView && mCameraView->GetProjectionScale() < 28.0f &&
-            !mScene->GetLayerCamera(1)->Slot9()) {
+            !mScene->GetLayerCamera(1)->IsPostHitCamera()) {
             float scale = mCameraView->GetProjectionScale();
             return 360.0f / (scale * 0.5f) + 30.0f;
         }

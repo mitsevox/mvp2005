@@ -72,13 +72,6 @@ struct RenderModelCollection {
     EAGL::TAR* mTexture;
 };
 
-// In progress: only the embedded collection pointer is known for this owner.
-class cStadiumComponentFlags {
-public:
-    unsigned char mPad00[0x20C]; // Other state before the collection pointer.
-    RenderModelCollection* mCollection;
-};
-
 // The ballpark's flags: one model with an instance for each. In progress: the release routine at
 // 0x80308E5C establishes the members.
 struct RenderModelBinding {
@@ -100,12 +93,6 @@ struct RenderModelBinding {
     EAGL::ModelInstance* mInstance;
 };
 
-// In progress: the visibility word follows an unrecovered halfword.
-struct RenderModelGroupFlag {
-    unsigned short mUnk00;
-    unsigned short mEnabled;
-};
-
 // Tracks visibility for named model groups, with optional chains for shared names.
 struct RenderModelGroupSlots {
     RenderModelGroupSlots();
@@ -115,10 +102,16 @@ struct RenderModelGroupSlots {
     void Disable(int index);
     // Whether the model has the group at all.
     int HasGroup(int index) const { return mSlots[index] ? 1 : 0; }
+    // The box around a group.
+    void GetBounds(int index, COORD3& min, COORD3& max) const
+    {
+        if (mSlots[index])
+            mSlots[index]->GetBounds(min, max);
+    }
 
     int mCount;
     int mUsesChains;
-    RenderModelGroupFlag* mSlots[80];
+    EAGL::Model::Group* mSlots[80];
 };
 
 #endif

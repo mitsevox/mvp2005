@@ -192,10 +192,9 @@ extern "C" void ReplaceRenderCollectionTexture(RenderModelCollection* collection
 }
 
 // Stores a component flag in the collection slot selected by the caller.
-extern "C" void SetRenderCollectionComponentFlag(cStadiumComponentFlags* destination, int slot,
-                                                  int flag)
+extern "C" void SetRenderCollectionComponentFlag(cCrowdRender* crowd, int slot, int flag)
 {
-    destination->mCollection->mComponentFlags[slot] = flag;
+    crowd->mCollection->mComponentFlags[slot] = flag;
 }
 
 // Takes ownership of an archive after releasing the binding's existing resources.
@@ -376,7 +375,7 @@ void RenderModelGroupSlots::EnableAll()
 {
     for (int i = 0; i < mCount; ++i) {
         if (mSlots[i])
-            mSlots[i]->mEnabled = 1;
+            mSlots[i]->mIsVisible = 1;
     }
 }
 
@@ -397,11 +396,11 @@ void RenderModelGroupSlots::Enable(int index)
     if (mUsesChains) {
         while (index != 81) {
             if (mSlots[index])
-                mSlots[index]->mEnabled = 1;
+                mSlots[index]->mIsVisible = 1;
             index = lbl_806E0FA4[index];
         }
     } else if (mSlots[index]) {
-        mSlots[index]->mEnabled = 1;
+        mSlots[index]->mIsVisible = 1;
     }
 }
 
@@ -411,11 +410,11 @@ void RenderModelGroupSlots::Disable(int index)
     if (mUsesChains) {
         while (index != 81) {
             if (mSlots[index])
-                mSlots[index]->mEnabled = 0;
+                mSlots[index]->mIsVisible = 0;
             index = lbl_806E0FA4[index];
         }
     } else if (mSlots[index]) {
-        mSlots[index]->mEnabled = 0;
+        mSlots[index]->mIsVisible = 0;
     }
 }
 

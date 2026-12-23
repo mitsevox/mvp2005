@@ -22,7 +22,8 @@ public:
     virtual void Slot7();
     // The name of the gameplay camera that shows a camera state.
     virtual const char* GetStateCameraName(int state);
-    virtual int Slot9();
+    // Whether the camera is the one that watches a ball that was hit, and no script has replaced it.
+    virtual int IsPostHitCamera();
     virtual int Slot10();
 
     void RequestNamedCamera(int useName, const char* name);
@@ -52,7 +53,12 @@ public:
     cCameraView* mDebugView; // Where the debug camera looks from.
 
 private:
-    char mPad78[0x20]; // Camera state preceding the named request.
+    char mPad78[0x1C]; // Camera state preceding the view behind home.
+
+public:
+    int mIsBehindHome; // 0x94 the fielders are seen from the seats behind home plate
+
+private:
     int mUseNamedCamera;
     unsigned int mCameraKey;
 

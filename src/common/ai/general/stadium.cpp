@@ -4,20 +4,78 @@
 #include "common/ai/general/stadium.h"
 #include "common/clamp.h"
 #include "common/animation/chooser.h"
+#include "common/camera/presentationcamera.h"
 #include "common/debug/debugpages.h"
 #include "common/frontend/screens/festadium.h"
+#include "eagl/tevstage.h"
 #include "gamelib/gamelib.h"
+#include "common/ai/general/basedirections.h"
 #include "common/ai/general/locationobject.h"
 #include "common/ai/scenes/scene.h"
 #include "common/render/native_render_api.h"
 #include "common/render/stadiumanims.h"
+#include "common/assetmanager/assetmanager.h"
+#include "common/render/actorrenderclient.h"
+#include "common/render/debugtext.h"
+#include "common/render/scenerender.h"
 #include <string.h>
+
+extern ResourceTagStore* lbl_8061EA68;
+extern bool gDrawSeats;
+extern bool gDrawStadium;
+extern bool gDraw3DCrowd;
+extern int gHide2DCrowd;
+extern bool gEnableStadiumMemoryQuota;
+extern "C" int fn_8030A838(const cViewVolume* view, const COORD3& min, const COORD3& max);
+void UpdateResourcePollerTime(ResourcePoller* poller);
+extern ResourcePoller* lbl_8061EAE4;
+
+// Asset keys in stadium selection order, including the separately indexed night variants.
+const char* gStadiumAssetNames[NUM_STADIUM_ASSETS] = {
+    "arliday", "bankday", "bushday", "comeday", "usceday", "coorday",
+    "crosday", "dodgday", "anahday", "fenwday", "forbday", "gabaday",
+    "grifday", "jacoday", "kaufday", "millday", "minuday", "netwday",
+    "orioday", "sbcpday", "petoday", "citiday", "pncpday", "poloday",
+    "propday", "safeday", "sheaday", "shibday", "skydday", "spotday",
+    "turnday", "wrigday", "yankday", "a001day", "venuday", "a002day",
+    "a003day", "min1day", "min2day", "fencday", "rfksday", "arlinite",
+    "banknite", "bushnite", "comenite", "uscenite", "coornite", "dodgnite",
+    "anahnite", "fenwnite", "gabanite", "jaconite", "kaufnite", "millnite",
+    "minunite", "netwnite", "orionite", "sbcpnite", "petonite", "citinite",
+    "pncpnite", "propnite", "safenite", "sheanite", "skydnite", "tigrnite",
+    "turnnite", "wrignite", "yanknite", "astrdome", "metrdome", "olymdome",
+    "tropdome", "veteday", "qualnite", "clevday", "metpnite", "hiranite",
+    "aaa1nite", "aaa2nite", "aaa3nite", "aa01nite", "aa02nite", "aa03nite",
+    "rfksnite", "venunite", "cineday",
+};
+
+// The squares of the stands by the names of their groups. The numbers are the square's place along
+// the third base line and along the first base line.
+const char* gStadiumSectionNames[NUM_STADIUM_SECTIONS] = {
+    "cull-1_0_-1", "cull-1_0_0", "cull-1_0_1", "cull-1_0_2",
+    "cull0_0_-1", "cull0_0_0", "cull0_0_1", "cull0_0_2",
+    "cull1_0_-1", "cull1_0_0", "cull1_0_1", "cull1_0_2",
+    "cull2_0_-1", "cull2_0_0", "cull2_0_1", "cull2_0_2",
+};
+
+const char* gFieldGroupNames[NUM_FIELD_GROUPS] = {
+    "fieldLOD", "linecurve", "fnoise", "fglow0", "smudge", "gline0", "track", "warn", "fieldLOD1",
+};
+
+// The part of the ballpark's model that is the mound, for the players' shadows.
+cActorRenderClient* gMoundPart;
 
 // The share of the way that the wind turns in a frame to its next direction.
 float gWindTurnShare = 0.01f;
 
-extern "C" int fn_80183EA0(cStadium* stadium, cStadiumComponentSource* source, int component);
-extern "C" void fn_80185E38(cStadiumScoreboard* scoreboard);
+// The debug menu switches these.
+bool gDrawSky = true;
+bool gDrawField = true;
+bool gDrawNet = true; // hides the net's group of the model
+bool gDrawNetPart = true; // skips the whole part
+bool gDrawCameraMen = true;
+bool gUseSuperCheapField = false; // leaves out most of the field's groups
+bool gUseCheapField = false; // leaves out the first three of them
 
 // The hashed names of the places that a ballpark's file can mark.
 enum {
@@ -50,9 +108,9 @@ cStadium::cStadium(cTPScene* scene)
     mHasLight = 1;
     mScene = scene;
     mNetGroup = 0;
-    mNamedResourceCount = 0;
-    mModelMarkerCount = 0;
-    mTransformMarkerCount = 0;
+    mCameraManCount = 0;
+    mCamAlignedCount = 0;
+    mUserAlignedCount = 0;
     mLightPosition = gZeroCoord3;
     InitStadium();
 }
@@ -374,6 +432,40 @@ void cStadium::UpdateWind()
     }
 }
 
+// Draws the flat pictures one by one, each turned to the camera at its own place. Owner mode leaves
+// out the ones that do not belong to the ballpark as it was built.
+void cStadium::DrawCamAligned(const EAGL::Transform& facing)
+{
+    cActorModelPart* part = mModel.FindPart(STADIUM_PART_CAM_ALIGNED);
+    ResourceModelVisibility* visibility = 0;
+    if (lbl_8061EA68->mUnk328) {
+        visibility = &lbl_8061E978->GetStadiumVisibility()->mCamAligned;
+        lbl_8061EA68->ShowTaggedGroups(lbl_8061E978->GetCamAlignedModel(), visibility, 1, 0);
+    }
+    if (part) {
+        for (int i = 0; i < mCamAlignedCount; ++i) {
+            if (visibility && visibility->mIsHidden[visibility->mGroupEntries[i]] == 1)
+                continue;
+            for (int j = 0; j < mCamAlignedCount; ++j) {
+                if (i == j)
+                    mCamAligned[j].mGroup->mIsVisible = 1;
+                else
+                    mCamAligned[j].mGroup->mIsVisible = 0;
+            }
+            EAGL::Transform place;
+            EAGL::Transform turn = facing;
+            turn.m.m44[0][3] = 0.0f;
+            turn.m.m44[1][3] = 0.0f;
+            turn.m.m44[2][3] = 0.0f;
+            place = turn;
+            place.m.m44[3][0] = mCamAligned[i].mPosition.x;
+            place.m.m44[3][1] = mCamAligned[i].mPosition.y;
+            place.m.m44[3][2] = mCamAligned[i].mPosition.z;
+            part->Draw(place.m, 0);
+        }
+    }
+}
+
 // Applies the scale read from the stadium's net placement model.
 void cStadium::SetNetScale(float scale)
 {
@@ -381,10 +473,582 @@ void cStadium::SetNetScale(float scale)
         mNetScale = scale;
 }
 
+// Draws the net behind home plate. Some cameras hide it, and in the batting minigame it is gone
+// once the ball is hit unless the camera is behind home plate or follows the ball.
+void cStadium::DrawNet()
+{
+    int isHidden = 0;
+    cTPScene* scene = GetScene();
+    if (scene->mDrawnLayer->mCameraView && scene->mDrawnLayer->mCameraView->GetTunables())
+        isHidden = scene->mDrawnLayer->mCameraView->GetTunables()->IsNetHidden();
+    if (scene->mMode == 7) {
+        cPresentationCamera* camera = scene->GetLayerCamera(cTPScene::kMainLayer);
+        if (scene->mBall->mAction == BALL_HIT && !camera->IsPostHitCamera() && !camera->mIsBehindHome)
+            isHidden = 1;
+    }
+    cActorModelPart* net = mModel.FindPart(STADIUM_PART_NET);
+    if (net && gDrawNet && !isHidden) {
+        if (mNetGroup)
+            mNetGroup->mIsVisible = 1;
+    } else {
+        if (mNetGroup)
+            mNetGroup->mIsVisible = 0;
+    }
+    if (net && gDrawNetPart) {
+        lbl_8061FEDC->DisableDepthWrites();
+        net->Draw();
+        lbl_8061FEDC->EnableDepthWrites();
+    }
+}
+
+// Draws seats, and has the 3D spectators in them drawn from now on.
+static inline void DrawSeats(cActorModelPart* seats, cCrowdRender* crowd)
+{
+    seats->Draw();
+    crowd->mIsShown = 1;
+}
+
+// Draws the ballpark from the back to the front, all but what one can see through. A small picture
+// in the corner of the screen gets only the field.
+void cStadium::Update()
+{
+    if (lbl_8061EAE4)
+        UpdateResourcePollerTime(lbl_8061EAE4);
+    ResourceTagStore* store = lbl_8061EA68;
+    cTPScene* scene = GetScene();
+    cCameraView* camera = scene->mDrawnLayer->mCameraView;
+    RegisterResourceTag(store, "WarningTrack", GetResourceTagValue(store, "WallHeight"));
+    store->CullRemovableModel();
+    EAGL::TevStage::SetPS2StyleOverBright(true, false);
+
+    // The sky goes along with the camera.
+    bool lowDetail = GetScene()->mDrawnLayer->mViewport->mLowDetail;
+    if (!lowDetail) {
+        cActorModelPart* sky = mModel.FindPart(STADIUM_PART_SKY);
+        if (sky && gDrawSky) {
+            lbl_8061FEDC->SetFog(0);
+            EAGL::Transform place;
+            COORD3 position = camera->GetPosition();
+            place.BuildTranslate(position.x, 0.0f, position.z);
+            lbl_8061FEDC->DisableDepthWrites();
+            sky->Draw(place.m, 0);
+            lbl_8061FEDC->SetFog(1);
+            lbl_8061FEDC->EnableDepthWrites();
+        }
+    }
+    if (store->mUnk328) {
+        int background = store->mBackground;
+        if (background == 0)
+            mModel.FindPart(STADIUM_PART_BACKGROUND0)->Draw();
+        if (background == 1)
+            mModel.FindPart(STADIUM_PART_BACKGROUND1)->Draw();
+        if (background == 2)
+            mModel.FindPart(STADIUM_PART_BACKGROUND2)->Draw();
+    }
+
+    if (camera) {
+        float scale = camera->GetProjectionScale();
+        SetNetScale(scale);
+    }
+    SelectFieldGroups(lowDetail);
+    cActorModelPart* field = mModel.FindPart(STADIUM_PART_FIELD);
+    if (field && gDrawField)
+        field->Draw();
+    gMoundPart = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_MOUND);
+    if (store->mUnk328)
+        mModel.FindPart(STADIUM_PART_TRACK)->Draw();
+
+    if (!lowDetail) {
+        CullSections();
+        cActorModelPart* stadium = mModel.FindPart(STADIUM_PART_STADIUM);
+        if (stadium && gDrawStadium) {
+            stadium->Draw();
+            mModel.FindPart(STADIUM_PART_REMOVABLE)->Draw();
+        }
+
+        bool drawSeats = true;
+        if (scene->mMode != 12) {
+            cCrowdRender* crowd = scene->mCrowd;
+            if (crowd && gDraw3DCrowd)
+                crowd->Draw3D();
+            cActorModelPart* seats = mModel.FindPart(STADIUM_PART_CROWD);
+            if (seats && gDrawSeats && drawSeats && !gHide2DCrowd)
+                DrawSeats(seats, crowd);
+            ResourceTagStore* tags = lbl_8061EA68;
+            int seatLevel = GetResourceTagValue(tags, "Seat");
+            scene->IsLivePlayShown();
+            if (tags->mUnk328) {
+                if (seatLevel > 0) {
+                    seats = mModel.FindPart(STADIUM_PART_CROWD_SECTION1);
+                    if (seats && gDrawSeats && drawSeats && !gHide2DCrowd)
+                        DrawSeats(seats, scene->mCrowd574);
+                }
+                if (seatLevel > 1) {
+                    seats = mModel.FindPart(STADIUM_PART_CROWD_SECTION2);
+                    if (seats && gDrawSeats && drawSeats && !gHide2DCrowd)
+                        DrawSeats(seats, scene->mCrowd578);
+                }
+                if (seatLevel > 2) {
+                    seats = mModel.FindPart(STADIUM_PART_CROWD_SECTION3);
+                    if (seats && gDrawSeats && drawSeats && !gHide2DCrowd)
+                        DrawSeats(seats, scene->mCrowd57C);
+                }
+                if (seatLevel > 3) {
+                    seats = mModel.FindPart(STADIUM_PART_CROWD_SECTION4);
+                    if (seats && gDrawSeats && drawSeats && !gHide2DCrowd)
+                        DrawSeats(seats, scene->mCrowd580);
+                }
+                if (seatLevel > 4) {
+                    seats = mModel.FindPart(STADIUM_PART_CROWD_SECTION5);
+                    if (seats && gDrawSeats && drawSeats && !gHide2DCrowd)
+                        DrawSeats(seats, scene->mCrowd584);
+                }
+            }
+        }
+
+        COORD3 ball, batter, pitcher;
+        ball.x = 0.0f;
+        ball.y = 36.0f;
+        ball.z = 0.0f;
+        batter = pitcher = ball;
+        cTPScene* scene = GetScene();
+        int track = scene->mDrawnTrack;
+        if (gDrawCameraMen) {
+            if (scene->mBall)
+                ball = scene->mBall->GetTrackPosition(track);
+            cPlayer* player = scene->GetCurrentBatter();
+            if (player)
+                batter = player->GetTrackPosition(track);
+            player = scene->GetPlayer(kSlotPitcher);
+            if (player)
+                pitcher = player->GetTrackPosition(track);
+            DrawCameraMen(ball, batter, pitcher);
+        }
+
+        EAGL::Transform facing;
+        GetScene()->mDrawnLayer->mCameraView->CopyFacingTransform(&facing);
+        cActorModelPart* alphaBlend = mModel.FindPart(STADIUM_PART_ALPHA_BLEND);
+        lbl_8061FEDC->DisableDepthWrites();
+        alphaBlend->Draw();
+        lbl_8061FEDC->EnableDepthWrites();
+        cActorModelPart* colourAdd = mModel.FindPart(STADIUM_PART_COLOUR_ADD);
+        lbl_8061FEDC->DisableDepthWrites();
+        colourAdd->Draw();
+        lbl_8061FEDC->EnableDepthWrites();
+        cFilmGrain* grain = lbl_8061E978->GetFilmGrain();
+        if (grain->IsOn() && scene->mBackend->GetSettings()->mUnk150 == 1)
+            grain->Draw();
+    }
+    EAGL::TevStage::SetPS2StyleOverBright(false, false);
+    if (gEnableStadiumMemoryQuota)
+        DrawMemoryQuota();
+}
+
+// Finds the top of the steps that lead into a side's dugout.
+COORD3 cStadium::GetDugoutEntrance(int side)
+{
+    side = GetScene()->ResolveSide(side);
+    COORD3 entrance;
+    if (side == TEAM_AWAY) {
+        entrance.x = -540.0f;
+        entrance.y = 0.0f;
+        entrance.z = 360.0f;
+    } else {
+        entrance.x = 540.0f;
+        entrance.y = 0.0f;
+        entrance.z = -360.0f;
+    }
+    const cLocationObject* marker = cLocationObject::Find(
+        side == TEAM_HOME ? MARKER_HOME_DUGOUT_ENTRANCE : MARKER_AWAY_DUGOUT_ENTRANCE);
+    if (marker)
+        entrance = marker->GetPosition();
+    return entrance;
+}
+
+// Gives one of the corners of a side's dugout.
+COORD3 cStadium::GetDugoutCorner(int side, int corner)
+{
+    side = GetScene()->ResolveSide(side);
+    return mDugoutCorners[side][corner];
+}
+
+// Gives the place where a side's next batter waits.
+COORD3 cStadium::GetOnDeckSpot(int side)
+{
+    side = GetScene()->ResolveSide(side);
+    return mOnDeckCircles[side].mPosition;
+}
+
+float cStadium::GetOnDeckHeading(int side)
+{
+    side = GetScene()->ResolveSide(side);
+    return mOnDeckCircles[side].mRotation;
+}
+
+// Gives a mound or a plate of a side's bullpen.
+COORD3 cStadium::GetBullpenSpot(int side, int spot)
+{
+    side = GetScene()->ResolveSide(side);
+    return mBullpenSpots[side][spot];
+}
+
+// Gives a place on a side's bench. The manager's stands in for one that there isn't.
+COORD3 cStadium::GetBenchSpot(int side, int place)
+{
+    if ((unsigned int)place > 8)
+        place = 0;
+    side = GetScene()->ResolveSide(side);
+    return mBenchPlaces[side][place].mPosition;
+}
+
+float cStadium::GetBenchHeading(int side, int place)
+{
+    if ((unsigned int)place > 8)
+        place = 0;
+    side = GetScene()->ResolveSide(side);
+    return mBenchPlaces[side][place].mRotation;
+}
+
+// Picks the groups of the field that this picture shows: the plain field for a small one, and
+// everything else for the others, less what the debug menu leaves out.
+void cStadium::SelectFieldGroups(bool lowDetail)
+{
+    cActorRenderClient* field = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_FIELD);
+    if (!field)
+        return;
+    RenderModelGroupSlots* groups = field->mShown.GetGroupSlots();
+    if (lowDetail) {
+        for (int i = 0; i < groups->mCount; ++i)
+            groups->Disable(i);
+        if (groups->HasGroup(FIELD_GROUP_LOD))
+            groups->Enable(FIELD_GROUP_LOD);
+    } else {
+        for (int i = 0; i < groups->mCount; ++i)
+            groups->Enable(i);
+        if (groups->HasGroup(FIELD_GROUP_LINE_CURVE))
+            groups->Disable(FIELD_GROUP_LINE_CURVE);
+        cTPScene* scene = GetScene();
+        if (scene && scene->mDrawnLayer && scene->mDrawnLayer->mCamera) {
+            cPresentationCamera* camera = scene->mDrawnLayer->mCamera;
+            if (!scene->IsScriptHeld() && !scene->mReplay->IsActive() && !scene->mDrawnLayer->mReplay
+                && camera->IsPostHitCamera() && !camera->mDebugCameraOn && !camera->Slot10()
+                && groups->HasGroup(FIELD_GROUP_LINE_CURVE))
+                groups->Disable(FIELD_GROUP_LINE_CURVE);
+        }
+        if (gUseCheapField || gUseSuperCheapField) {
+            if (groups->HasGroup(FIELD_GROUP_NOISE))
+                groups->Disable(FIELD_GROUP_NOISE);
+            if (groups->HasGroup(FIELD_GROUP_SMUDGE))
+                groups->Disable(FIELD_GROUP_SMUDGE);
+            if (groups->HasGroup(FIELD_GROUP_LINE_CURVE))
+                groups->Disable(FIELD_GROUP_LINE_CURVE);
+            if (gUseSuperCheapField) {
+                if (groups->HasGroup(FIELD_GROUP_GLOW))
+                    groups->Disable(FIELD_GROUP_GLOW);
+                if (groups->HasGroup(FIELD_GROUP_GRASS_LINE))
+                    groups->Disable(FIELD_GROUP_GRASS_LINE);
+                if (groups->HasGroup(FIELD_GROUP_TRACK))
+                    groups->Disable(FIELD_GROUP_TRACK);
+            }
+        }
+        groups->Disable(FIELD_GROUP_LOD);
+    }
+}
+
+// Hides a square of a model when the camera can't see the box around it. Tells whether it can: a
+// square that the model does not have counts as seen.
+bool cStadium::CullSection(RenderModelGroupSlots* groups, int section)
+{
+    bool isVisible = true;
+    if (groups->HasGroup(section)) {
+        COORD3 min, max;
+        groups->GetBounds(section, min, max);
+        if (!fn_8030A838(lbl_8061FEDC->GetViewVolume(), min, max)) {
+            groups->Disable(section);
+            isVisible = false;
+        }
+    }
+    return isVisible;
+}
+
+// The number that a square of the ballpark has in the crowd's own list. The squares that no seats
+// lie in share the last one.
+int GetCrowdSection(int section)
+{
+    switch (section) {
+    case 3:
+    case 7:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+        return 15;
+    case 4:
+    case 5:
+    case 6:
+        return section - 1;
+    case 8:
+    case 9:
+    case 10:
+        return section - 2;
+    default:
+        return section;
+    }
+}
+
+// Shows a square of a model only when the camera can see it, and tells the crowd whether to draw
+// the spectators there.
+void cStadium::CullSection(int section, cCrowdRender* crowd, RenderModelGroupSlots* groups,
+                           bool cullCrowd)
+{
+    bool isVisible = CullSection(groups, section);
+    if (cullCrowd)
+        SetRenderCollectionComponentFlag(crowd, GetCrowdSection(section), isVisible);
+}
+
+// Hides the squares of a model that the camera can't see, all but the one around home plate.
+void cStadium::CullSections(cCrowdRender* crowd, RenderModelGroupSlots* groups, bool cullCrowd)
+{
+    groups->EnableAll();
+    cCameraView* camera = GetScene()->mDrawnLayer->mCameraView;
+    COORD3 ahead, up, side;
+    COORD3 position = camera->GetPosition();
+    camera->CopyViewAxes(&ahead, &up, &side);
+    CullSection(0, crowd, groups, cullCrowd);
+    CullSection(1, crowd, groups, cullCrowd);
+    CullSection(4, crowd, groups, cullCrowd);
+    CullSection(2, crowd, groups, cullCrowd);
+    CullSection(3, crowd, groups, cullCrowd);
+    CullSection(6, crowd, groups, cullCrowd);
+    CullSection(7, crowd, groups, cullCrowd);
+    CullSection(8, crowd, groups, cullCrowd);
+    CullSection(9, crowd, groups, cullCrowd);
+    CullSection(10, crowd, groups, cullCrowd);
+    CullSection(11, crowd, groups, cullCrowd);
+    CullSection(12, crowd, groups, cullCrowd);
+    CullSection(13, crowd, groups, cullCrowd);
+    CullSection(14, crowd, groups, cullCrowd);
+    CullSection(15, crowd, groups, cullCrowd);
+}
+
+// The same for the seats of a part of owner mode's ballpark, once it has been built.
+void cStadium::CullSeats(cActorRenderClient* seats, cCrowdRender* crowd)
+{
+    if (crowd->mIsShown)
+        CullSections(crowd, seats->mShown.GetGroupSlots(), false);
+}
+
+// Hides what the camera can't see of the stands and of the crowd in them.
+void cStadium::CullSections()
+{
+    cActorRenderClient* stadium = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_STADIUM);
+    cActorRenderClient* seats = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD);
+    if (stadium && seats) {
+        RenderModelGroupSlots* stadiumGroups = stadium->mShown.GetGroupSlots();
+        RenderModelGroupSlots* seatGroups = seats->mShown.GetGroupSlots();
+        cTPScene* scene = GetScene();
+        cCrowdRender* crowd = scene->mCrowd;
+        CullSections(crowd, stadiumGroups, true);
+        CullSections(crowd, seatGroups, false);
+        if (lbl_8061EA68 && lbl_8061EA68->mUnk328) {
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION0), scene->mCrowd570);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION1), scene->mCrowd574);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION2), scene->mCrowd578);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION3), scene->mCrowd57C);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION4), scene->mCrowd580);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION5), scene->mCrowd584);
+        }
+    }
+}
+
+// Warns the artists on the screen when a ballpark's models or textures take up more memory than
+// they may. Owner mode's ballpark may have larger models.
+void cStadium::DrawMemoryQuota()
+{
+    float x = 0.28f;
+    float y = 0.4f;
+    const float line = 0.04f;
+    const StadiumFileSizes& sizes = lbl_8061E978->GetStadiumFileSizes();
+    int geometry = sizes.mModels + sizes.mAnimatedModels;
+    int textures = sizes.mTextureMemory;
+    if (lbl_8061EA68->mUnk328)
+        geometry -= 150 * 1024;
+    if (geometry > 1000 * 1024) {
+        if (gGameLoop->GetScene(0) != GetScene())
+            x += 0.5f;
+        char text[256];
+        int excess = geometry - 1000 * 1024;
+        float kilobytes = excess / 1024.0f;
+        PrintDebugText(x, y, "Stadium geometry memory quota exceeded.");
+        y += line;
+        if (kilobytes >= 0.1f)
+            sprintf(text, "Geometry quota exceeded by: %.1fK", kilobytes);
+        else
+            sprintf(text, "Geometry quota exceeded by: %d bytes", excess);
+        PrintDebugText(x, y, text);
+        y += line;
+    }
+    if (textures > 2500 * 1024) {
+        if (gGameLoop->GetScene(0) != GetScene())
+            x += 0.5f;
+        char text[256];
+        int excess = textures - 2500 * 1024;
+        float kilobytes = excess / 1024.0f;
+        PrintDebugText(x, y, "PS2 stadium texture memory quota exceeded.");
+        y += line;
+        if (kilobytes >= 0.1f)
+            sprintf(text, "PS2 Texture quota exceeded by: %.1fK", kilobytes);
+        else
+            sprintf(text, "PS2 Texture quota exceeded by: %d bytes", excess);
+        PrintDebugText(x, y, text);
+        y += line;
+    }
+}
+
+// Writes the selected stadium asset key for callers building its resource paths.
+void CopyStadiumAssetName(char* output, int stadium)
+{
+    strcpy(output, gStadiumAssetNames[stadium]);
+}
+
+// How many times the way from one point to another it takes to reach the edge of a circle on the
+// ground, starting inside it.
+static inline float FindCircleEdge(COORD3 from, COORD3 to, COORD3 center, float radius)
+{
+    float x = to.x - from.x;
+    float z = to.z - from.z;
+    float a = x * x + z * z;
+    float b = 2.0f * (x * (from.x - center.x) + z * (from.z - center.z));
+    float c = center.x * center.x + center.z * center.z + from.x * from.x + from.z * from.z
+            - 2.0f * (center.x * from.x + center.z * from.z) - radius * radius;
+    return (Sqrt(b * b - 4.0f * a * c) - b) / (2.0f * a);
+}
+
+float gMoundFrontLength = 12.0f; // how far the top of the mound reaches to the front of the rubber
+
+// Finds the height of the pitcher's mound under a point: 10 inches at the top around the rubber, and
+// from there an even slope down to the edge of a circle 18 feet wide. Returns false outside the circle.
+static bool GetMoundHeight(COORD3* point, COORD3* normal, float* height)
+{
+    static COORD3 rubber = kMoundPosition;
+    static COORD3 center = Subtract(rubber, MakeCoords(25.256001f, 0.0f, 25.256001f));
+    const float radius = 108.0f;
+    point->y = 0.0f;
+    *height = 0.0f;
+    COORD3 offset = Subtract(*point, center);
+    if (Abs(offset.x) < radius && Abs(offset.z) < radius && Length(offset) < radius) {
+        COORD3 direction = Subtract(*point, rubber);
+        float distance = Length(direction);
+        bool isInFront = false;
+        if (Abs(direction.z) < -direction.x || Abs(direction.x) < -direction.z)
+            isInFront = true;
+        if (distance < 30.0f && !isInFront) {
+            *normal = gUnitY;
+            *height = 10.0f;
+            return true;
+        }
+        float reach = FindCircleEdge(rubber, *point, center, radius);
+        float edge = distance * reach;
+        float top = isInFront ? gMoundFrontLength : 30.0f;
+        float share = CLAMP((distance - top) / (edge - top), 0.0f, 1.0f);
+        direction.x *= reach;
+        direction.z *= reach;
+        direction.y = -10.0f;
+        float slopeHeight = (1.0f - share) * 10.0f;
+        COORD3 slope = Normalize(direction);
+        *normal = Normalize(Subtract(gUnitY, Scale(slope, DotProduct(gUnitY, slope))));
+        *height = slopeHeight;
+        return true;
+    }
+    *normal = gUnitY;
+    *height = 0.0f;
+    return false;
+}
+
 // Tests which side of the boundary edge the point lies on in the field plane.
 bool cStadium::IsPositiveXZTriangle(const COORD3& a, const COORD3& b, const COORD3& c)
 {
     return (b.x * c.z - b.z * c.x - a.x * c.z + a.z * c.x + a.x * b.z - a.z * b.x) > 0.0f;
+}
+
+// Tells whether a point is in a side's dugout, or as far again behind it.
+bool cStadium::IsInDugout(const COORD3& point, int side)
+{
+    COORD3 frontLeft = mDugoutCorners[side][DUGOUT_CORNER_FRONT_LEFT];
+    COORD3 frontRight = mDugoutCorners[side][DUGOUT_CORNER_FRONT_RIGHT];
+    COORD3 backLeft = mDugoutCorners[side][DUGOUT_CORNER_BACK_LEFT];
+    COORD3 backRight = mDugoutCorners[side][DUGOUT_CORNER_BACK_RIGHT];
+    backLeft = Add(backLeft, Subtract(backLeft, frontLeft));
+    backRight = Add(backRight, Subtract(backRight, frontRight));
+    if (IsPositiveXZTriangle(point, frontLeft, frontRight)
+        && IsPositiveXZTriangle(point, frontRight, backRight)
+        && IsPositiveXZTriangle(point, backRight, backLeft)
+        && IsPositiveXZTriangle(point, backLeft, frontLeft))
+        return true;
+    return false;
+}
+
+// The floor of a dugout is lower than the field. A point less than 20 feet behind the foul lines
+// is in neither of the two.
+bool cStadium::GetDugoutHeight(COORD3 point, int side, float* height)
+{
+    *height = 0.0f;
+    const float limit = -240.0f;
+    if (point.x >= limit && point.z >= limit)
+        return false;
+    if (IsInDugout(point, side)) {
+        *height = mDugoutCorners[side][DUGOUT_CORNER_FRONT_LEFT].y;
+        return true;
+    }
+    return false;
+}
+
+// The hill in centre field: a line along its foot, which way it faces and how steep it is.
+static COORD3 gHillStart = { 2900.0f, 0.0f, 4122.0f };
+static COORD3 gHillEnd = { 3790.0f, 0.0f, 3300.0f };
+static COORD3 gHillNormal = { -0.23570226f, 0.94280905f, -0.23570226f };
+static float gHillSlope = 4.0f; // inches along the ground for an inch up
+
+// Finds the height under a point: that of the pitcher's mound, of the hill in centre field that one
+// ballpark has, or 0.
+float cStadium::GetHeight(COORD3 point, COORD3* normal)
+{
+    float height = 0.0f;
+    if (GetMoundHeight(&point, normal, &height))
+        return height;
+    int stadium = mScene->mBackend->mConditions->mStadium;
+    if (stadium == STADIUM_MINUDAY || stadium == STADIUM_MINUNITE) {
+        float side = point.z * -1.0833334f - point.x;
+        if (side < -7411.0f) {
+            int segment = 0;
+            side = DistanceToGroundSegment(point, gHillStart, gHillEnd, 0, &segment);
+            if (segment) {
+                if (side < 280.0f) {
+                    side = side / gHillSlope;
+                    *normal = gHillNormal;
+                    return side;
+                }
+            }
+        }
+    }
+    *normal = gUnitY;
+    return 0.0f;
+}
+
+// Only level ground is looked for, as it is everywhere but on the mound.
+bool cStadium::FindGround(COORD3 from, COORD3 to, COORD3* point, COORD3* normal, float* share)
+{
+    if (from.y > 0.0f && to.y < 0.0f) {
+        float fall = Abs(from.y - to.y);
+        float above = Abs(from.y);
+        *share = above / fall;
+        COORD3 path = Subtract(to, from);
+        *point = Add(from, Scale(path, *share));
+        *normal = gUnitY;
+        return true;
+    }
+    return false;
 }
 
 cSceneObject* cStadium::GetPose()
@@ -395,12 +1059,6 @@ cSceneObject* cStadium::GetPose()
 const cSceneObject* cStadium::GetPose() const
 {
     return this;
-}
-
-// The packed tint the scene passes to the irradiance blend.
-EAGL::Colour cStadium::GetIrradianceColour()
-{
-    return mIrradianceColour;
 }
 
 // Converts a packed RGBA resource colour to the stadium's ARGB irradiance tint.
@@ -430,97 +1088,70 @@ void cStadium::SetDefaultIrradianceColour(int stadium)
     }
 }
 
+// The packed tint the scene passes to the irradiance blend.
+EAGL::Colour cStadium::GetIrradianceColour()
+{
+    return mIrradianceColour;
+}
+
 // Applies the environment's packed colour to the stadium lighting.
 void cStadium::SetIrradianceColour(EAGL::Colour colour)
 {
     mIrradianceColour = ConvertStadiumColour(colour);
 }
 
-// Records an optional named attachment supplied by the stadium loader.
-void cStadium::AddNamedResource(void* resource, const char* name)
+// Takes over a group of the camera men's model. Where it is comes later, by its name.
+void cStadium::AddCameraMan(EAGL::Model::Group* group, const char* name)
 {
-    if (mNamedResourceCount < 8) {
-        mNamedResources[mNamedResourceCount].mResource = resource;
-        strncpy(mNamedResources[mNamedResourceCount].mName, name, 32);
-        mNamedResources[mNamedResourceCount].mName[31] = '\0';
-        ++mNamedResourceCount;
+    if (mCameraManCount < 8) {
+        mCameraMen[mCameraManCount].mGroup = group;
+        strncpy(mCameraMen[mCameraManCount].mName, name, 32);
+        mCameraMen[mCameraManCount].mName[31] = '\0';
+        ++mCameraManCount;
     }
 }
 
-// Copies the loader's name and placement for a stadium model element.
-void cStadium::AddModelMarker(void* resource, const COORD3& position, const char* name)
+// Takes over a flat picture that faces the camera, and where it is.
+void cStadium::AddCamAligned(EAGL::Model::Group* group, const COORD3& position, const char* name)
 {
-    if (mModelMarkerCount < 64) {
-        strncpy(mModelMarkers[mModelMarkerCount].mName, name, 32);
-        mModelMarkers[mModelMarkerCount].mName[31] = '\0';
-        mModelMarkers[mModelMarkerCount].mResource = resource;
-        mModelMarkers[mModelMarkerCount].mPosition = position;
-        ++mModelMarkerCount;
+    if (mCamAlignedCount < 64) {
+        strncpy(mCamAligned[mCamAlignedCount].mName, name, 32);
+        mCamAligned[mCamAlignedCount].mName[31] = '\0';
+        mCamAligned[mCamAlignedCount].mGroup = group;
+        mCamAligned[mCamAlignedCount].mPosition = position;
+        ++mCamAlignedCount;
     }
 }
 
-// Copies a stadium model element into the group with runtime transforms.
-void cStadium::AddTransformMarker(void* resource, const COORD3& position, const char* name)
+// Takes over a part that the game turns by itself, and where it is.
+void cStadium::AddUserAligned(EAGL::Model::Group* group, const COORD3& position, const char* name)
 {
-    if (mTransformMarkerCount < 16) {
-        strncpy(mTransformMarkers[mTransformMarkerCount].mName, name, 32);
-        mTransformMarkers[mTransformMarkerCount].mName[31] = '\0';
-        mTransformMarkers[mTransformMarkerCount].mResource = resource;
-        mTransformMarkers[mTransformMarkerCount].mPosition = position;
-        ++mTransformMarkerCount;
+    if (mUserAlignedCount < 16) {
+        strncpy(mUserAligned[mUserAlignedCount].mName, name, 32);
+        mUserAligned[mUserAlignedCount].mName[31] = '\0';
+        mUserAligned[mUserAlignedCount].mGroup = group;
+        mUserAligned[mUserAlignedCount].mPosition = position;
+        ++mUserAlignedCount;
     }
 }
 
-// Pairs the first matching resource prefix with its placement and attachment slot.
-void cStadium::SetResourcePosition(const char* name, const COORD3& position)
+// Places the first camera man whose name starts with this one. The first three film the batter,
+// the ball and the pitcher, and any others the ball.
+void cStadium::SetCameraManPosition(const char* name, const COORD3& position)
 {
     int length = strlen(name);
-    for (int i = 0; i < mNamedResourceCount; ++i) {
-        if (strncmp(name, mNamedResources[i].mName, length) == 0) {
-            mNamedResources[i].mIndex = i;
-            mNamedResources[i].mPosition = position;
-            if (i <= 2) {
-                mNamedResources[i].mSlot = i;
+    for (int i = 0; i < mCameraManCount; ++i) {
+        if (strncmp(name, mCameraMen[i].mName, length) == 0) {
+            mCameraMen[i].mIndex = i;
+            mCameraMen[i].mPosition = position;
+            if (i <= CAMERA_MAN_PITCHER) {
+                mCameraMen[i].mTarget = i;
             } else {
-                mNamedResources[i].mSlot = 1;
+                mCameraMen[i].mTarget = CAMERA_MAN_BALL;
             }
             break;
         }
     }
-}
-
-// Selects the flag slot for a stadium model component.
-int RemapStadiumComponentIndex(int index)
-{
-    switch (index) {
-    case 3:
-    case 7:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-        return 15;
-    case 4:
-    case 5:
-    case 6:
-        return index - 1;
-    case 8:
-    case 9:
-    case 10:
-        return index - 2;
-    default:
-        return index;
-    }
-}
-
-// Updates the source component and optionally publishes its flag to the model.
-void cStadium::UpdateComponentFlag(int component, cStadiumComponentFlags* destination,
-                                   cStadiumComponentSource* source, bool publish)
-{
-    int flag = fn_80183EA0(this, source, component);
-    if (publish)
-        SetRenderCollectionComponentFlag(destination, RemapStadiumComponentIndex(component), flag);
 }
 
 // Measures the scoreboard's frame distance from a celebration effect.
@@ -589,32 +1220,7 @@ void cStadiumScoreboard::SelectGameVariant(int setting)
 // Updates the scoreboard display and selects its variant for the current inning.
 void cStadiumScoreboard::RefreshInningDisplay()
 {
-    fn_80185E38(this);
+    UpdateDigits();
     cTPScene* scene = (cTPScene*)mOwner;
     SelectGameVariant(scene->mBackend->mGame.mState->mState.mInning);
-}
-
-// Asset keys in stadium selection order, including the separately indexed night variants.
-const char* gStadiumAssetNames[NUM_STADIUM_ASSETS] = {
-    "arliday", "bankday", "bushday", "comeday", "usceday", "coorday",
-    "crosday", "dodgday", "anahday", "fenwday", "forbday", "gabaday",
-    "grifday", "jacoday", "kaufday", "millday", "minuday", "netwday",
-    "orioday", "sbcpday", "petoday", "citiday", "pncpday", "poloday",
-    "propday", "safeday", "sheaday", "shibday", "skydday", "spotday",
-    "turnday", "wrigday", "yankday", "a001day", "venuday", "a002day",
-    "a003day", "min1day", "min2day", "fencday", "rfksday", "arlinite",
-    "banknite", "bushnite", "comenite", "uscenite", "coornite", "dodgnite",
-    "anahnite", "fenwnite", "gabanite", "jaconite", "kaufnite", "millnite",
-    "minunite", "netwnite", "orionite", "sbcpnite", "petonite", "citinite",
-    "pncpnite", "propnite", "safenite", "sheanite", "skydnite", "tigrnite",
-    "turnnite", "wrignite", "yanknite", "astrdome", "metrdome", "olymdome",
-    "tropdome", "veteday", "qualnite", "clevday", "metpnite", "hiranite",
-    "aaa1nite", "aaa2nite", "aaa3nite", "aa01nite", "aa02nite", "aa03nite",
-    "rfksnite", "venunite", "cineday",
-};
-
-// Writes the selected stadium asset key for callers building its resource paths.
-void CopyStadiumAssetName(char* output, int stadium)
-{
-    strcpy(output, gStadiumAssetNames[stadium]);
 }

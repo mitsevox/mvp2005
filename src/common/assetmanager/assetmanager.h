@@ -869,6 +869,7 @@ struct StadiumFileSizes {
     int mModels;
     int mAnimatedModels;
     int mTextures;
+    int mTextureMemory; // what the textures take up once they are made
 };
 
 // In progress: what is loaded for the ballpark of a game.
@@ -912,6 +913,10 @@ public:
     cBallparkGeometry* GetBallparkGeometry() const { return mBallparkGeometry; }
     EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
+    EAGL::Model* GetCamAlignedModel() const { return mCamAlignedModel; }
+    StadiumModelVisibility* GetVisibility() { return &mVisibility; }
+    // What the ballpark takes up in memory.
+    const StadiumFileSizes& GetFileSizes() const { return mFileSizes; }
     // Whether the ballpark's textures are loaded.
     bool HasShapes() const { return mStadiumShapeFile != 0; }
 
@@ -1101,7 +1106,6 @@ private:
     int mAnimatedModelCount; // 0x3688
     StadiumAnimatedModel mAnimatedModels[5];
     StadiumFileSizes mFileSizes; // 0x36DC
-    int mTextureMemory; // 0x36E8 what the textures take up
     EAGL::TAR* mTargetTexture; // 0x36EC
     SHAPEFILE* mBattingMiniModeCircleOfDeath1ShapeFile; // 0x36F0 (EA's name)
     EAGL::TAR* mGrownTargetTexture; // 0x36F4
@@ -1250,6 +1254,9 @@ public:
     EAGL::TAR* GetBallShadowTexture() const { return mPreloadAssets.mBallShadowTexture; }
     EAGL::TAR* GetBallSpriteTexture() const { return mPreloadAssets.mBallSpriteTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mStadium.GetGrownTargetTexture(); }
+    EAGL::Model* GetCamAlignedModel() const { return mStadium.GetCamAlignedModel(); }
+    StadiumModelVisibility* GetStadiumVisibility() { return mStadium.GetVisibility(); }
+    const StadiumFileSizes& GetStadiumFileSizes() const { return mStadium.GetFileSizes(); }
     bool HasStadiumShapes() const { return mStadium.HasShapes(); }
     void LoadFont(int font);
     int FindFont(const char* name) const;

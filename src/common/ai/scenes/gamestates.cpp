@@ -286,7 +286,7 @@ void cEndOfPlayState::Enter()
     mScene->mUnk700->FinishPlay();
     if (!gFastForward)
         mScene->mScriptManager->StartPostPlayScripts();
-    if (!mScene->GetLayerCamera(cSceneBase::kMainLayer)->Slot9() &&
+    if (!mScene->GetLayerCamera(cSceneBase::kMainLayer)->IsPostHitCamera() &&
         !mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive())
         gFirstGameLoop->mBlankFrames = 4;
 }

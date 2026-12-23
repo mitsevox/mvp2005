@@ -49,6 +49,7 @@ public:
     bool IsCatcherMoved() const { return mCatcherPosOride; }
     bool IsCatcherHidden() const { return mHideCatcher; }
     bool AreCatcherLegsHidden() const { return mHideCatcherLegs; }
+    bool IsNetHidden() const { return mHideNet; }
 
 private:
     // EA's names, from Register.

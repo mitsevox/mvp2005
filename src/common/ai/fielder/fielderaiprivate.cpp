@@ -18,8 +18,6 @@
 #include "gc/exception/positioniterator.h"
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
-// Where a team's players leave the field. 0x801837F4 picks between two located objects by side.
-extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
 extern "C" void fn_801DF7A0(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* catcher);
 extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* fielder);
 // Finds the point the ball will come from for a fielder waiting at a base.
@@ -467,7 +465,7 @@ void cFielderAIPrivate::Unk801DDF04()
         mBall->AttachToPlayer(0);
     if (mScene->mBackend->IsGameOver() == 0) {
         int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
-        COORD3 dugout = fn_801837F4(mScene->mStadium, side);
+        COORD3 dugout = mScene->mStadium->GetDugoutEntrance(side);
         for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
              it.GetPosition() != cPositionIterator::END; ++it) {
             cPlayer* player = mScene->GetLineupPlayer(side, it.GetPosition());
@@ -866,7 +864,7 @@ void cFielderAIPrivate::MoveToSpot(cFielderCommand* command, cPlayer* fielder, i
 void cFielderAIPrivate::RunToDugout(cFielderCommand* command, cPlayer* fielder)
 {
     int pace = 1;
-    COORD3 dugout = fn_801837F4(mScene->mStadium, fielder->mInt708);
+    COORD3 dugout = mScene->mStadium->GetDugoutEntrance(fielder->mInt708);
     if (mScene->mBackend->IsGameOver() == 1)
         pace = 0;
     else if (GroundLengthSquared(Flatten(fielder->GetPosition())) > 1680.0f * 1680.0f)

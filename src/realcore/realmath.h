@@ -162,6 +162,7 @@ extern const MATRIX4 kIdentityMatrix;
 
 // The zero vector (all three 0).
 extern const COORD3 gZeroCoord3;
+extern const COORD3 gUnitY;
 
 // The zero 2-component vector.
 extern const COORD2 gZeroCoord2;

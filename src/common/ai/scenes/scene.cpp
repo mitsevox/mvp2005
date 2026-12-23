@@ -212,7 +212,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mLayers[kMainLayer]->CreatePlayback(this);
 
         mCrowd = new (0) cCrowdRender(this);
-        mCrowd->mUnk24 = 1;
+        mCrowd->mIsShown = 1;
         mFlags = new (0) cFlagRender(this);
         mParticles = new (0) cParticleManager(this);
         mTextureAnims = new (0) cTextureAnims(this);
@@ -245,7 +245,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mLayers[4]->CreateBaseCamera(this);
 
         mCrowd = new (0) cCrowdRender(this);
-        mCrowd->mUnk24 = 1;
+        mCrowd->mIsShown = 1;
         mFlags = new (0) cFlagRender(this);
         mParticles = new (0) cParticleManager(this);
         mTextureAnims = new (0) cTextureAnims(this);
@@ -2234,9 +2234,9 @@ int cTPScene::IsLivePlayShown()
         cPresentationCamera* camera = GetLayerCamera(kMainLayer);
         cPresentationView* layer = GetLayer(kMainLayer);
         cBallActor* ball = mBall;
-        if (!camera->Slot9() && !mReplay->IsActive() && !layer->mReplay)
+        if (!camera->IsPostHitCamera() && !mReplay->IsActive() && !layer->mReplay)
             return 1;
-        if (camera->Slot9() && ball->mAction == 1 && ball->IsPlayable())
+        if (camera->IsPostHitCamera() && ball->mAction == 1 && ball->IsPlayable())
             return 1;
     }
     return 0;
@@ -2446,7 +2446,7 @@ int cSceneReplay::CanReplay()
     cBallActor* ball = mScene->mBall;
     if (ball->mAction == 2 && ball->GetFlightTime() < ball->GetPlateTime() + 0.2f)
         return 0;
-    if (mScene->GetCurrentID() == kStateLivePlay && !mScene->GetLayerCamera(cTPScene::kMainLayer)->Slot9())
+    if (mScene->GetCurrentID() == kStateLivePlay && !mScene->GetLayerCamera(cTPScene::kMainLayer)->IsPostHitCamera())
         return 0;
     return 1;
 }

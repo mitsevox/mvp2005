@@ -99,8 +99,6 @@ extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::T
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);
 
 // The names of the groups that the ballpark and the crowds are cut into, and of the field's own groups.
-extern const char* lbl_8061C884[16];
-extern const char* lbl_8061C8C4[9];
 
 // Where the light that throws the players' shadows is.
 extern COORD3 gShadowLightPosition;
@@ -2328,38 +2326,41 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     stadium->SetName("stadium");
     if (light.y <= 0.0f) {
         COORD3 position = GetDefaultLightPosition(scene->mBackend->mConditions->mStadium);
-        fn_8018542C(stadium, 0);
+        stadium->SetHasLight(0);
         stadium->SetLightPosition(position);
         gShadowLightPosition = position;
     } else {
-        fn_8018542C(stadium, 1);
+        stadium->SetHasLight(1);
         stadium->SetLightPosition(light);
         gShadowLightPosition = light;
     }
     stadium->SetDefaultIrradianceColour(scene->mBackend->mConditions->mStadium);
 
-    cActorRenderClient* stadiumClient = new ((cMemHeap*)0) cActorRenderClient(4, stadium, scene, 0, 0);
+    cActorRenderClient* stadiumClient = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_STADIUM, stadium, scene, 0, 0);
     RenderModelSnapshot stadiumModel;
     stadiumModel.SetModel(mStadiumModel);
-    stadiumModel.FindGroups(lbl_8061C884, 16, 0);
+    stadiumModel.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     stadiumClient->SetModel(stadiumModel);
     fn_80314B8C(lbl_8061FEDC, mStadiumModel, scene->mScoreboard, scene);
-    cActorRenderClient* fieldClient = new ((cMemHeap*)0) cActorRenderClient(2, stadium, scene, 0, 0);
+    cActorRenderClient* fieldClient = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_FIELD, stadium, scene, 0, 0);
     RenderModelSnapshot fieldModel;
     fieldModel.SetModel(mFieldModel);
-    fieldModel.FindGroups(lbl_8061C8C4, 9, 1);
+    fieldModel.FindGroups(gFieldGroupNames, NUM_FIELD_GROUPS, 1);
     fieldClient->SetModel(fieldModel);
     fn_80314B8C(lbl_8061FEDC, mFieldModel, scene->mScoreboard, scene);
-    cActorRenderClient* shadowClient = new ((cMemHeap*)0) cActorRenderClient(3, stadium, scene, 0, 0);
+    cActorRenderClient* shadowClient = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_MOUND, stadium, scene, 0, 0);
     RenderModelSnapshot shadowModel;
     shadowModel.SetModel(mShadowModel);
-    shadowModel.FindGroups(lbl_8061C8C4, 9, 0);
+    shadowModel.FindGroups(gFieldGroupNames, NUM_FIELD_GROUPS, 0);
     shadowClient->SetModel(shadowModel);
-    new ((cMemHeap*)0) cActorRenderClient(0, stadium, scene, mSkyModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_SKY, stadium, scene, mSkyModel, 0);
     fn_80314B8C(lbl_8061FEDC, mSkyModel, scene->mScoreboard, scene);
-    new ((cMemHeap*)0) cActorRenderClient(1, *actor, scene, mJumbotronModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_JUMBOTRON, *actor, scene, mJumbotronModel, 0);
     if (mNetModel) {
-        new ((cMemHeap*)0) cActorRenderClient(12, stadium, scene, mNetModel, 0);
+        new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_NET, stadium, scene, mNetModel, 0);
         int count = mNetModel->GetGroupCount();
         for (int group = 0; group < count; ++group) {
             if (!strncmp("net", mNetModel->GetGroupName(group), 3)) {
@@ -2369,93 +2370,104 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
         }
     }
     if (mCamAlignedModel) {
-        new ((cMemHeap*)0) cActorRenderClient(14, stadium, scene, mCamAlignedModel, 0);
+        new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_CAM_ALIGNED, stadium, scene, mCamAlignedModel, 0);
         int count = mCamAlignedModel->GetGroupCount();
         for (int group = 0; group < count; ++group) {
             int entry = mVisibility.mCamAligned.mGroupEntries[group];
-            stadium->AddModelMarker(mCamAlignedModel->GetGroup(group), camAlignedPositions[entry],
+            stadium->AddCamAligned(mCamAlignedModel->GetGroup(group), camAlignedPositions[entry],
                                     camAlignedNames[entry]);
         }
     }
     if (mUserAlignedModel) {
-        new ((cMemHeap*)0) cActorRenderClient(22, stadium, scene, mUserAlignedModel, 0);
+        new ((cMemHeap*)0) cActorRenderClient(
+                STADIUM_PART_USER_ALIGNED, stadium, scene, mUserAlignedModel, 0);
         int count = mUserAlignedModel->GetGroupCount();
         for (int group = 0; group < count; ++group) {
             int entry = mVisibility.mUserAligned.mGroupEntries[group];
-            stadium->AddTransformMarker(mUserAlignedModel->GetGroup(group), userAlignedPositions[entry],
+            stadium->AddUserAligned(mUserAlignedModel->GetGroup(group), userAlignedPositions[entry],
                                         userAlignedNames[entry]);
         }
     }
-    new ((cMemHeap*)0) cActorRenderClient(15, stadium, scene, mRemovableModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_REMOVABLE, stadium, scene, mRemovableModel, 0);
     fn_80314B8C(lbl_8061FEDC, mRemovableModel, scene->mScoreboard, scene);
-    new ((cMemHeap*)0) cActorRenderClient(17, stadium, scene, mAlphaBlendModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_ALPHA_BLEND, stadium, scene, mAlphaBlendModel, 0);
     fn_80314B8C(lbl_8061FEDC, mAlphaBlendModel, scene->mScoreboard, scene);
-    new ((cMemHeap*)0) cActorRenderClient(18, stadium, scene, mColourAddModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_COLOUR_ADD, stadium, scene, mColourAddModel, 0);
     fn_80314B8C(lbl_8061FEDC, mColourAddModel, scene->mScoreboard, scene);
     // This model has a client already when there is one, and so it is drawn twice.
-    new ((cMemHeap*)0) cActorRenderClient(22, stadium, scene, mUserAlignedModel, 0);
+    new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_USER_ALIGNED, stadium, scene, mUserAlignedModel, 0);
     fn_80314B8C(lbl_8061FEDC, mUserAlignedModel, scene->mScoreboard, scene);
     if (store->mUnk328) {
-        new ((cMemHeap*)0) cActorRenderClient(16, stadium, scene, mTrackModel, 0);
+        new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_TRACK, stadium, scene, mTrackModel, 0);
         fn_80314B8C(lbl_8061FEDC, mTrackModel, scene->mScoreboard, scene);
         int background = store->mBackground;
         if (background == 0) {
-            new ((cMemHeap*)0) cActorRenderClient(19, stadium, scene, mBackground0Model, 0);
+            new ((cMemHeap*)0) cActorRenderClient(
+                    STADIUM_PART_BACKGROUND0, stadium, scene, mBackground0Model, 0);
             fn_80314B8C(lbl_8061FEDC, mBackground0Model, scene->mScoreboard, scene);
         }
         if (background == 1) {
-            new ((cMemHeap*)0) cActorRenderClient(20, stadium, scene, mBackground1Model, 0);
+            new ((cMemHeap*)0) cActorRenderClient(
+                    STADIUM_PART_BACKGROUND1, stadium, scene, mBackground1Model, 0);
             fn_80314B8C(lbl_8061FEDC, mBackground1Model, scene->mScoreboard, scene);
         }
         if (background == 2) {
-            new ((cMemHeap*)0) cActorRenderClient(21, stadium, scene, mBackground2Model, 0);
+            new ((cMemHeap*)0) cActorRenderClient(
+                    STADIUM_PART_BACKGROUND2, stadium, scene, mBackground2Model, 0);
             fn_80314B8C(lbl_8061FEDC, mBackground2Model, scene->mScoreboard, scene);
         }
     }
     if (mCameramenModel) {
-        new ((cMemHeap*)0) cActorRenderClient(13, stadium, scene, mCameramenModel, 0);
+        new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_CAMERAMEN, stadium, scene, mCameramenModel, 0);
         // There have to be as many places as the model has groups: the count of the places isn't looked at.
         int count = mCameramenModel->GetGroupCount();
         int group;
         for (group = 0; group < count; ++group)
-            stadium->AddNamedResource(mCameramenModel->GetGroup(group), mCameramenModel->GetGroupName(group));
+            stadium->AddCameraMan(mCameramenModel->GetGroup(group), mCameramenModel->GetGroupName(group));
         for (group = 0; group < count; ++group)
-            stadium->SetResourcePosition(cameramenNames[group], cameramenPositions[group]);
+            stadium->SetCameraManPosition(cameramenNames[group], cameramenPositions[group]);
     }
-    cActorRenderClient* crowdClient = new ((cMemHeap*)0) cActorRenderClient(5, stadium, scene, 0, 0);
+    cActorRenderClient* crowdClient = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel;
     crowdModel.SetModel(mCrowdModel.mModel);
-    crowdModel.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowdClient->SetModel(crowdModel);
-    cActorRenderClient* crowd0Client = new ((cMemHeap*)0) cActorRenderClient(6, stadium, scene, 0, 0);
+    cActorRenderClient* crowd0Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION0, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel0;
     crowdModel0.SetModel(mCrowdSection0Model.mModel);
-    crowdModel0.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel0.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd0Client->SetModel(crowdModel0);
-    cActorRenderClient* crowd1Client = new ((cMemHeap*)0) cActorRenderClient(7, stadium, scene, 0, 0);
+    cActorRenderClient* crowd1Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION1, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel1;
     crowdModel1.SetModel(mCrowdSection1Model.mModel);
-    crowdModel1.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel1.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd1Client->SetModel(crowdModel1);
-    cActorRenderClient* crowd2Client = new ((cMemHeap*)0) cActorRenderClient(8, stadium, scene, 0, 0);
+    cActorRenderClient* crowd2Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION2, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel2;
     crowdModel2.SetModel(mCrowdSection2Model.mModel);
-    crowdModel2.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel2.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd2Client->SetModel(crowdModel2);
-    cActorRenderClient* crowd3Client = new ((cMemHeap*)0) cActorRenderClient(9, stadium, scene, 0, 0);
+    cActorRenderClient* crowd3Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION3, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel3;
     crowdModel3.SetModel(mCrowdSection3Model.mModel);
-    crowdModel3.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel3.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd3Client->SetModel(crowdModel3);
-    cActorRenderClient* crowd4Client = new ((cMemHeap*)0) cActorRenderClient(10, stadium, scene, 0, 0);
+    cActorRenderClient* crowd4Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION4, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel4;
     crowdModel4.SetModel(mCrowdSection4Model.mModel);
-    crowdModel4.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel4.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd4Client->SetModel(crowdModel4);
-    cActorRenderClient* crowd5Client = new ((cMemHeap*)0) cActorRenderClient(11, stadium, scene, 0, 0);
+    cActorRenderClient* crowd5Client = new ((cMemHeap*)0) cActorRenderClient(
+            STADIUM_PART_CROWD_SECTION5, stadium, scene, 0, 0);
     RenderModelSnapshot crowdModel5;
     crowdModel5.SetModel(mCrowdSection5Model.mModel);
-    crowdModel5.FindGroups(lbl_8061C884, 16, 0);
+    crowdModel5.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     crowd5Client->SetModel(crowdModel5);
 
     float windSpeed = 0.0f;
@@ -2904,7 +2916,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     EAGLAnim::Skeleton* skeleton = 0;
     char path[260] = "";
     mFileSizes.mTextures = 0;
-    mTextureMemory = 0;
+    mFileSizes.mTextureMemory = 0;
     int crowd = 0;
     Release();
     ClearUnk8061EA00();
@@ -3017,7 +3029,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
             if (i == kFileStadiumTextures || i == kFileFieldTextures || i == kFileCrowdTextures ||
                 i == kFileSkyTextures) {
                 mFileSizes.mTextures += sizes[i];
-                mTextureMemory += GetShapeFileMemory((SHAPEFILE*)images[i], sizes[i]);
+                mFileSizes.mTextureMemory += GetShapeFileMemory((SHAPEFILE*)images[i], sizes[i]);
             }
             Unk802ACDB4();
         }
