@@ -337,8 +337,8 @@ void cBeastLight::LightPlayer(cActorRenderClient* body, cActorRenderClient* head
     for (int i = 0; i < 2; ++i) {
         if (clients[i]) {
             const RenderModelSnapshot::VariableIterator& end = clients[i]->mShown.Irradiance_end();
-            for (const EAGL::Model::Variable* variable = clients[i]->mShown.Irradiance_begin().mVariable;
-                 variable != end.mVariable; ++variable) {
+            for (RenderModelSnapshot::VariableIterator variable = clients[i]->mShown.Irradiance_begin();
+                 variable != end; ++variable) {
                 // Both ways give the same.
                 if (isScaled)
                     variable->SetValues(&light);
