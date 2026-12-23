@@ -3869,7 +3869,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         if (mActions) {
             cUserPickupBallGoal* pickup = mActions->GetPickup();
-            if (pickup && pickup->GetUnk48() == 12) {
+            if (pickup && pickup->GetMode() == PICKUP_LEAP) {
                 cActionStickCatchEvent stick;
                 RaiseEvent(&mScene->mSceneEventNode, stick.mCode, &stick, 0, 0);
             }
@@ -5636,7 +5636,7 @@ int cPlayer::IsMovingWithPlayer()
         if (GetAction13Data())
             return 1;
         cUserPickupBallGoal* pickup = (cUserPickupBallGoal*)GetAction14Data();
-        if (pickup && pickup->GetUnk60())
+        if (pickup && pickup->GetRunner())
             return 1;
         cMoveGoal* move = (cMoveGoal*)GetAction10Data();
         if (move && move->GetUnk78())

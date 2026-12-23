@@ -67,7 +67,12 @@ public:
 
 private:
     char mCameraName[32];
-    char mPadC4[0x84]; // Unmodeled camera state.
+    char mPadC4[0x64]; // Unmodeled camera state.
+
+public:
+    char mShotName[0x20]; // The camera script being shown, by name.
+
+private:
     int mSnap;
     char mPad14C[0x1C]; // Unmodeled camera state.
 };

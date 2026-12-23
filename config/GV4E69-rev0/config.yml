@@ -292,6 +292,10 @@ add_relocations:
 - source: .text:0x80141568
   type: ha
   target: lbl_8061E978
+# The 0 that the help with a ground ball takes for the height of the meeting point (GetHelp).
+- source: .text:0x802A2464
+  type: ha
+  target: lbl_805DE078
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

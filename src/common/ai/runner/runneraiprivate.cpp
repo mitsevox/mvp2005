@@ -4111,7 +4111,7 @@ float cRunnerFieldContext::GetReleaseTime(int base) {
                 } else {
                     cUserPickupBallGoal* pickup = action->GetPickup();
                     if (pickup)
-                        animation = pickup->GetUnk48() == 12 ? 14 : 10;
+                        animation = pickup->GetMode() == PICKUP_LEAP ? 14 : 10;
                 }
             }
             if (animation == 0 && point.y > 96.0f)
