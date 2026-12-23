@@ -144,6 +144,8 @@ struct cStadiumUserAligned {
         mAngles.z = 0.0f;
     }
 
+    void SetVisible(int isVisible) { mGroup->mIsVisible = isVisible; }
+
     COORD3 mPosition;
     char mPadC[0x14];           // 0x0C not read
     EAGL::Transform mTransform; // 0x20 the element's own turn and place

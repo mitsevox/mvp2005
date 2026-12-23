@@ -1076,10 +1076,9 @@ const cSceneObject* cStadium::GetPose() const
 void cStadium::SetHasLight(int hasLight)
 {
     mHasLight = hasLight;
-    if (hasLight)
-        mScene->SetBackgroundColour(cFloatColor(0.0f, 0.0f, 0.0f, 1.0f, 1.0f).PackRgba());
-    else
-        mScene->SetBackgroundColour(cFloatColor(0.0f, 0.0f, 0.0f, 1.0f, 1.0f).PackRgba());
+    unsigned int colour = hasLight ? cFloatColor(0.0f, 0.0f, 0.0f, 1.0f, 1.0f).PackRgba()
+                                   : cFloatColor(0.0f, 0.0f, 0.0f, 1.0f, 1.0f).PackRgba();
+    GetScene()->SetBackgroundColour(colour);
 }
 
 // Converts a packed RGBA resource colour to the stadium's ARGB irradiance tint.
@@ -1148,10 +1147,10 @@ void cStadium::AddCamAligned(EAGL::Model::Group* group, const COORD3& position, 
 void cStadium::AddUserAligned(EAGL::Model::Group* group, const COORD3& position, const char* name)
 {
     if (mUserAlignedCount < 16) {
-        strncpy(mUserAligned[mUserAlignedCount].mName, name, 32);
-        mUserAligned[mUserAlignedCount].mName[31] = '\0';
-        mUserAligned[mUserAlignedCount].mGroup = group;
-        mUserAligned[mUserAlignedCount].mPosition = position;
+        strncpy((mUserAligned + mUserAlignedCount)->mName, name, 32);
+        (mUserAligned + mUserAlignedCount)->mName[31] = '\0';
+        (mUserAligned + mUserAlignedCount)->mGroup = group;
+        (mUserAligned + mUserAlignedCount)->mPosition = position;
         ++mUserAlignedCount;
     }
 }
@@ -1187,6 +1186,7 @@ void cStadium::DrawCameraMen(const COORD3& ball, const COORD3& batter, const COO
     pitcherSpot.y = 0.0f;
     if (part) {
         for (int i = 0; i < mCameraManCount; ++i) {
+            const cStadiumCameraMan& man = mCameraMen[i];
             for (int j = 0; j < mCameraManCount; ++j) {
                 if (i == j)
                     mCameraMen[i].mGroup->mIsVisible = 1;
@@ -1195,21 +1195,21 @@ void cStadium::DrawCameraMen(const COORD3& ball, const COORD3& batter, const COO
             }
             EAGL::Transform place;
             COORD3 direction;
-            switch (mCameraMen[i].mTarget) {
+            switch (man.mTarget) {
             case CAMERA_MAN_BATTER:
-                direction = Normalize(Subtract(batterSpot, mCameraMen[i].mPosition));
+                direction = Normalize(Subtract(batterSpot, man.mPosition));
                 break;
             case CAMERA_MAN_BALL:
-                direction = Normalize(Subtract(ballSpot, mCameraMen[i].mPosition));
+                direction = Normalize(Subtract(ballSpot, man.mPosition));
                 break;
             case CAMERA_MAN_PITCHER:
-                direction = Normalize(Subtract(pitcherSpot, mCameraMen[i].mPosition));
+                direction = Normalize(Subtract(pitcherSpot, man.mPosition));
                 break;
             }
-            EAGL::Transform turn = MakeFacingTransform(mCameraMen[i].mPosition, direction);
-            place.BuildTranslate(-mCameraMen[i].mPosition.x, 0.0f, -mCameraMen[i].mPosition.z);
+            EAGL::Transform turn = MakeFacingTransform(man.mPosition, direction);
+            place.BuildTranslate(-man.mPosition.x, 0.0f, -man.mPosition.z);
             place.AppendMatrix(&turn.m);
-            place.AppendTranslate(mCameraMen[i].mPosition.x, 0.0f, mCameraMen[i].mPosition.z);
+            place.AppendTranslate(man.mPosition.x, 0.0f, man.mPosition.z);
             part->Draw(place.m, 0);
         }
     }
@@ -1368,8 +1368,13 @@ void cStadiumScoreboard::ShowOwnerChoices()
     anims->SetFrame(saSEAT_COLOUR, store->mSeatColour, 0);
     anims->SetFrame(saSEAT_COLOUR1, store->mUpperSeatColour, 0);
     anims->SetFrame(saGRASS_COLOUR, store->mGrass, 0);
-    for (int i = 0; i < ResourceTagStore::kStadiumNameLength; ++i)
-        anims->SetFrame(saNAME00 + i, store->mNameLetters[i * 2], store->mNameLetters[i * 2 + 1]);
+    int event = saNAME00;
+    int left = ResourceTagStore::kStadiumNameLength;
+    int* letter = store->mNameLetters;
+    for (; left; --left) {
+        anims->SetFrame(event++, letter[0], letter[1]);
+        letter += 2;
+    }
     store->SpellStadiumName();
 }
 
@@ -1513,13 +1518,16 @@ void cStadiumScoreboard::ClientSlot5()
 void cStadium::SetUserAlignedAngles(const char* name, const COORD3& angles)
 {
     ResourceModelVisibility* visibility = &lbl_8061E978->GetStadiumVisibility()->mUserAligned;
-    if (visibility && visibility->mEntries) {
-        for (int i = 0; i < visibility->mEntryCount; ++i) {
-            if (strcmp(name, visibility->mEntries[i].mName) == 0) {
-                mUserAligned[i].mAngles = angles;
-                mUserAligned[i].mTransform.BuildSRT(
-                    1.0f, 1.0f, 1.0f, angles.x, angles.y, angles.z, mUserAligned[i].mPosition.x,
-                    mUserAligned[i].mPosition.y, mUserAligned[i].mPosition.z);
+    if (visibility) {
+        ResourceModelVisibility::Entry* entries = visibility->mEntries;
+        if (entries) {
+            for (int i = 0; i < visibility->mEntryCount; ++i) {
+                if (strcmp(name, entries[i].mName) == 0) {
+                    cStadiumUserAligned& mark = mUserAligned[i];
+                    mark.mAngles = angles;
+                    mark.mTransform.BuildSRT(1.0f, 1.0f, 1.0f, angles.x, angles.y, angles.z,
+                                             mark.mPosition.x, mark.mPosition.y, mark.mPosition.z);
+                }
             }
         }
     }
@@ -1554,9 +1562,9 @@ void cStadium::DrawUserAligned(const EAGL::Transform& facing)
                 element = visibility->mGroupEntries[i];
             for (int j = 0; j < mUserAlignedCount; ++j) {
                 if (i == j)
-                    mUserAligned[i].mGroup->mIsVisible = 1;
+                    mUserAligned[i].SetVisible(1);
                 else
-                    mUserAligned[j].mGroup->mIsVisible = 0;
+                    mUserAligned[j].SetVisible(0);
             }
             part->Draw(mUserAligned[element].mTransform.m, 0);
         }
