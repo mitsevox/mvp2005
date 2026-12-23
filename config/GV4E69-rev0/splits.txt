@@ -14,32 +14,32 @@ unk/unk_800034A0.cpp:
 	.rodata     start:0x805A2DA0 end:0x805A3128
 	.bss        start:0x80686860 end:0x806868FC
 
-unk/unk_800042B0.cpp:
+gc/discdrive.cpp:
 	.text       start:0x800042B0 end:0x800057D8
 	.rodata     start:0x805A3128 end:0x805A344C
 	.bss        start:0x806868FC end:0x806869B0
 
-unk/unk_800057D8.cpp:
+gc/cardsession.cpp:
 	.text       start:0x800057D8 end:0x80008540
 	.rodata     start:0x805A344C end:0x805A3818
 	.bss        start:0x806869B0 end:0x80686A4C
 
-unk/unk_80008540.cpp:
+gc/nativepad.cpp:
 	.text       start:0x80008540 end:0x8000C2C4
 	.rodata     start:0x805A3818 end:0x805A3B38
 	.bss        start:0x80686A4C end:0x80686AF8
 
-unk/unk_8000C2C4.cpp:
+gc/textscreen.cpp:
 	.text       start:0x8000C2C4 end:0x8000D650
 	.rodata     start:0x805A3B38 end:0x805A3DD8
 	.bss        start:0x80686AF8 end:0x80686B94
 
-unk/unk_8000D650.cpp:
+gc/platformmemory.cpp:
 	.text       start:0x8000D650 end:0x8000E618
 	.rodata     start:0x805A3DD8 end:0x805A40D0
 	.bss        start:0x80686B94 end:0x80686C30
 
-unk/unk_8000E618.cpp:
+gc/virtualmemory.cpp:
 	.text       start:0x8000E618 end:0x8000F598
 	.rodata     start:0x805A40D0 end:0x805A4360
 	.bss        start:0x80686C30 end:0x80686CCC

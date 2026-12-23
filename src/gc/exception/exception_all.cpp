@@ -387,7 +387,7 @@ void cGCFileReader::SkipTo(const char* marker) {
     char line[0x2000] = "";
     do {
         if (ReadLine(line, sizeof(line)) != true || strlen(line) > sizeof(line) - 1) {
-            fn_8000C674(0, 26, "*buf overrun in cGCFileReader::SkipTo()*");
+            PrintActiveVideoFrameBuffer(0, 26, "*buf overrun in cGCFileReader::SkipTo()*");
         }
     } while (strcmp(line, marker) != 0);
 }
@@ -411,7 +411,7 @@ bool cMapFile::GetLine(char* address, char* hexSize, char* name) {
     bool atEnd = !ReadLine(mLine, sizeof(mLine));
     int length = strlen(mLine);
     if (length >= (int)sizeof(mLine)) {
-        fn_8000C674(0, 26, "** buf overrun in cMapFile::GetLine() **");
+        PrintActiveVideoFrameBuffer(0, 26, "** buf overrun in cMapFile::GetLine() **");
     }
     if (length > 0) {
         strncpy(address, mLine, 9);

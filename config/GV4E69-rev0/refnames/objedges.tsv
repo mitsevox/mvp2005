@@ -2,12 +2,12 @@
 # 33 game-code stretches between static-init ends; 9 .rodata addresses read from two or more stretches left out; 33 geomray.h copies in .rodata
 start	end	fns	split	data-order	stray	blocks	sda21	cpp
 800034A0	800042B0	2	unk/unk_800034A0.cpp	first	0	1	0	
-800042B0	800057D8	18	unk/unk_800042B0.cpp	ok	0	1	0	
-800057D8	80008540	37	unk/unk_800057D8.cpp	ok	0	1	0	
-80008540	8000C2C4	26	unk/unk_80008540.cpp	ok	0	1	0	
-8000C2C4	8000D650	17	unk/unk_8000C2C4.cpp	ok	0	1	0	
-8000D650	8000E618	7	unk/unk_8000D650.cpp	ok	0	1	0	
-8000E618	8000F598	8	unk/unk_8000E618.cpp	ok	0	1	0	
+800042B0	800057D8	18	gc/discdrive.cpp	ok	0	1	0	
+800057D8	80008540	37	gc/cardsession.cpp	ok	0	1	0	
+80008540	8000C2C4	26	gc/nativepad.cpp	ok	0	1	0	
+8000C2C4	8000D650	17	gc/textscreen.cpp	ok	0	1	0	
+8000D650	8000E618	7	gc/platformmemory.cpp	ok	0	1	0	
+8000E618	8000F598	8	gc/virtualmemory.cpp	ok	0	1	0	
 8000F598	8006902C	2110	common/audio/audio_all.cpp	ok	0	1	0	
 8006902C	80069F0C	2	unk/unk_8006902C.cpp	ok	0	1	0	
 80069F0C	800A8910	1391	common/database/database_all.cpp	ok	1 (800A39C4->805FF3E4)	1	0	common/database/ingamedata/backend.cpp common/database/tablemanager.cpp
