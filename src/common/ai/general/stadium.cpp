@@ -752,7 +752,8 @@ void cStadium::SelectFieldGroups(bool lowDetail)
             cPresentationCamera* camera = scene->mDrawnLayer->mCamera;
             if (!scene->IsScriptHeld() && !scene->mReplay->IsActive()
                 && !scene->mDrawnLayer->mReplay && camera->IsPostHitCamera()
-                && !camera->mDebugCameraOn && !camera->Slot10() && groups->HasGroup(FIELD_GROUP_LINE_CURVE))
+                && !camera->mDebugCameraOn && !camera->Slot10()
+                && groups->HasGroup(FIELD_GROUP_LINE_CURVE))
                 groups->Disable(FIELD_GROUP_LINE_CURVE);
         }
         if (gUseCheapField || gUseSuperCheapField) {
