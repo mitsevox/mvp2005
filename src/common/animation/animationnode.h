@@ -227,7 +227,7 @@ public:
     void Restore(const SavedState* saved);
     // Goes to a state at once, blending over this many frames; 0 stops playing. While locked, only
     // the same state may be asked for again.
-    bool StartState(float frames, unsigned int state, int lock);
+    bool StartState(unsigned int state, float frames, int lock);
     void FindSlotConnection();
     // Plays the current state again when its animation ends.
     void RepeatState();

@@ -9,8 +9,8 @@
 #include "gamelib/animlib/animinfo.h"
 
 // These defaults are the ids of the ordinary Start and End animation events.
-extern unsigned int gStartWarpEventId;
-extern unsigned int gEndWarpEventId;
+static const unsigned int gStartWarpEventId = HashString("Start", 0);
+static const unsigned int gEndWarpEventId = HashString("End", 0);
 // How far a step in another direction goes, in inches at a speed of 1, and how much that counts
 // against the distance the animation covers.
 extern float lbl_8061E88C;

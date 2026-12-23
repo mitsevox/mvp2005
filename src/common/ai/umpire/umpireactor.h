@@ -3,6 +3,7 @@
 
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/actiongoal2.h"
 
 class cUmpire;
 struct AssetTextureKey;
@@ -14,12 +15,6 @@ enum eUmpireIndex {
     kUmpireSecond = 2,
     kUmpireThird = 3,
     kUmpires = 4
-};
-
-// How an umpire stands.
-enum eUmpirePose {
-    kUmpirePoseCrouch = 14, // bent over the plate for the pitch
-    kUmpirePoseStand = 15
 };
 
 // The on-field umpire's signal and runner tracking helper. In progress. The actor allocates

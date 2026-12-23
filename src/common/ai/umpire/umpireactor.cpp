@@ -302,7 +302,7 @@ void cUmpire::MoveTo(COORD3 facing, COORD3 destination, int pace) {
             first->SetUnk40(5);
         }
         action = action->mNext;
-        fn_80287DB8(action->StartStand(), kUmpirePoseStand);
+        action->StartStand()->SetPose(kUmpirePoseStand);
         InstallOwnedAction(first);
     }
 }
@@ -316,7 +316,7 @@ void cUmpire::FaceRunnerNearSecond() {
                        AngleBetween(heading, mNodes618[0]->GetHeading());
         Unk80244858(target);
         cPlayerAction* action = TakePooledActions(1);
-        cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), kUmpirePoseStand);
+        cActionGoalUnk2* goal = action->StartStand()->SetPose(kUmpirePoseStand);
         goal->StoreHeading(target);
         action->SetUnk38(2);
         action->SetUnk34(2);
@@ -615,7 +615,7 @@ void cUmpireMotion::Place(COORD3 position, int) {
     float heading = GetHeadingTo(position, gZeroCoord3);
     PlacePlayer(mUmpire, position, &heading);
     cPlayerAction* action = mUmpire->TakePooledActions(1);
-    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), kUmpirePoseStand);
+    cActionGoalUnk2* goal = action->StartStand()->SetPose(kUmpirePoseStand);
     goal->SetDirection(Subtract(gZeroCoord3, position));
     action->SetUnk38(2);
     action->SetUnk34(2);
@@ -626,7 +626,7 @@ void cUmpireMotion::Place(COORD3 position, int) {
 // The umpire bends down for the pitch, with their face to home plate.
 void cUmpireMotion::StartPitchSignal() {
     cPlayerAction* action = mUmpire->TakePooledActions(1);
-    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), kUmpirePoseCrouch);
+    cActionGoalUnk2* goal = action->StartStand()->SetPose(kUmpirePoseCrouch);
     goal->SetDirection(Subtract(gZeroCoord3, mUmpire->mPosition));
     action->SetUnk38(2);
     action->SetUnk34(2);
@@ -637,7 +637,7 @@ void cUmpireMotion::StartPitchSignal() {
 // The umpire stands up again once the ball is hit.
 void cUmpireMotion::StartLiveBallSignal() {
     cPlayerAction* action = mUmpire->TakePooledActions(1);
-    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), kUmpirePoseStand);
+    cActionGoalUnk2* goal = action->StartStand()->SetPose(kUmpirePoseStand);
     goal->SetDirection(Subtract(gZeroCoord3, mUmpire->mPosition));
     action->SetUnk38(2);
     action->SetUnk34(2);
@@ -659,7 +659,7 @@ cPlayerAction* CreateUmpireSignal(cPlayer* umpire, int signal, COORD3 facing) {
     goal->SetSignal(signal);
     goal->SetDirection(direction);
     cPlayerAction* action = first->mNext;
-    fn_80287DB8(action->StartStand(), kUmpirePoseStand);
+    action->StartStand()->SetPose(kUmpirePoseStand);
     action->SetUnk38(2);
     action->SetUnk34(2);
     action->SetUnk40(10);

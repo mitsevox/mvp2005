@@ -2,7 +2,7 @@
 // type names (a turn's sharpness, a throw's distance, a speed, a style): its list gives each
 // animation a range of that number. EA's file for it is not known; the header's path is ours.
 // cLinearChooser is EA's name (its name string, whose hash is its type id); every other name is
-// ours. In progress: Choose (0x802735F4) is written but not exact yet.
+// ours.
 #ifndef LINEARCHOOSER_H
 #define LINEARCHOOSER_H
 
