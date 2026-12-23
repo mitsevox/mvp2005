@@ -912,54 +912,65 @@ void CopyStadiumAssetName(char* output, int stadium)
     strcpy(output, gStadiumAssetNames[stadium]);
 }
 
-// How many times the way from one point to another it takes to reach the edge of a circle on the
-// ground, starting inside it.
-static inline float FindCircleEdge(COORD3 from, COORD3 to, COORD3 center, float radius)
-{
-    float x = to.x - from.x;
-    float z = to.z - from.z;
-    float a = x * x + z * z;
-    float b = 2.0f * (x * (from.x - center.x) + z * (from.z - center.z));
-    float c = center.x * center.x + center.z * center.z + from.x * from.x + from.z * from.z
-            - 2.0f * (center.x * from.x + center.z * from.z) - radius * radius;
-    return (Sqrt(b * b - 4.0f * a * c) - b) / (2.0f * a);
-}
-
 float gMoundFrontLength = 12.0f; // how far the top of the mound reaches to the front of the rubber
 
 // Finds the height of the pitcher's mound under a point: 10 inches at the top around the rubber, and
-// from there an even slope down to the edge of a circle 18 feet wide. Returns false outside the circle.
+// from there an even slope down to the edge of a circle 18 feet wide. Returns false outside the
+// circle.
 static bool GetMoundHeight(COORD3* point, COORD3* normal, float* height)
 {
+    static const float moundRadius = 108.0f;
+    static const float topRadius = 30.0f;
+    static const float topHeight = 10.0f;
     static COORD3 rubber = kMoundPosition;
     static COORD3 center = Subtract(rubber, MakeCoords(25.256001f, 0.0f, 25.256001f));
-    const float radius = 108.0f;
     point->y = 0.0f;
     *height = 0.0f;
     COORD3 offset = Subtract(*point, center);
-    if (Abs(offset.x) < radius && Abs(offset.z) < radius && Length(offset) < radius) {
-        COORD3 direction = Subtract(*point, rubber);
-        float distance = Length(direction);
-        bool isInFront = false;
-        if (Abs(direction.z) < -direction.x || Abs(direction.x) < -direction.z)
-            isInFront = true;
-        if (distance < 30.0f && !isInFront) {
-            *normal = gUnitY;
-            *height = 10.0f;
+    if (Abs(offset.x) < moundRadius && Abs(offset.z) < moundRadius) {
+        float length = Length(offset);
+        if (length < moundRadius) {
+            COORD3 direction = Subtract(*point, rubber);
+            float distance = Length(direction);
+            bool isInFront = false;
+            if (Abs(direction.z) < -direction.x || Abs(direction.x) < -direction.z)
+                isInFront = true;
+            if (distance < topRadius && !isInFront) {
+                *normal = gUnitY;
+                *height = topHeight;
+                return true;
+            }
+
+            // The way from the rubber through the point goes on to the edge of the circle: reach is
+            // how many times as far as the point that is.
+            COORD3 from = rubber;
+            COORD3 to = *point;
+            COORD3 middle = center;
+            float radius = moundRadius;
+            float x = to.x - from.x;
+            float z = to.z - from.z;
+            float a = x * x + z * z;
+            float b = 2.0f * ((to.x - from.x) * (from.x - middle.x)
+                              + (to.z - from.z) * (from.z - middle.z));
+            float c = (middle.x * middle.x + middle.z * middle.z)
+                    + (from.x * from.x + from.z * from.z)
+                    - 2.0f * (middle.x * from.x + middle.z * from.z) - radius * radius;
+            float reach = (Sqrt(b * b - 4.0f * a * c) - b) / (2.0f * a);
+
+            float edge = distance * reach;
+            float share;
+            if (isInFront)
+                share = (distance - gMoundFrontLength) / (edge - gMoundFrontLength);
+            else
+                share = (distance - topRadius) / (edge - topRadius);
+            share = CLAMP(share, 0.0f, 1.0f);
+            float slopeHeight = (1.0f - share) * topHeight;
+            ScaleBy(direction, reach);
+            direction.y = -10.0f;
+            *normal = Normalize(Subtract(gUnitY, ProjectOnto(gUnitY, direction)));
+            *height = slopeHeight;
             return true;
         }
-        float reach = FindCircleEdge(rubber, *point, center, radius);
-        float edge = distance * reach;
-        float top = isInFront ? gMoundFrontLength : 30.0f;
-        float share = CLAMP((distance - top) / (edge - top), 0.0f, 1.0f);
-        direction.x *= reach;
-        direction.z *= reach;
-        direction.y = -10.0f;
-        float slopeHeight = (1.0f - share) * 10.0f;
-        COORD3 slope = Normalize(direction);
-        *normal = Normalize(Subtract(gUnitY, Scale(slope, DotProduct(gUnitY, slope))));
-        *height = slopeHeight;
-        return true;
     }
     *normal = gUnitY;
     *height = 0.0f;
@@ -1061,6 +1072,16 @@ const cSceneObject* cStadium::GetPose() const
     return this;
 }
 
+// Tells the ballpark whether its model has a light. The picture is cleared to black either way.
+void cStadium::SetHasLight(int hasLight)
+{
+    mHasLight = hasLight;
+    if (hasLight)
+        mScene->SetBackgroundColour(cFloatColor(0.0f, 0.0f, 0.0f, 1.0f, 1.0f).PackRgba());
+    else
+        mScene->SetBackgroundColour(cFloatColor(0.0f, 0.0f, 0.0f, 1.0f, 1.0f).PackRgba());
+}
+
 // Converts a packed RGBA resource colour to the stadium's ARGB irradiance tint.
 EAGL::Colour ConvertStadiumColour(EAGL::Colour colour)
 {
@@ -1154,12 +1175,44 @@ void cStadium::SetCameraManPosition(const char* name, const COORD3& position)
     }
 }
 
-// Measures the scoreboard's frame distance from a celebration effect.
-int StadiumFrameDistance(int difference)
+// Draws the camera men one by one, each turned to the player or the ball that they film.
+void cStadium::DrawCameraMen(const COORD3& ball, const COORD3& batter, const COORD3& pitcher)
 {
-    if (difference > 0)
-        return difference;
-    return -difference;
+    cActorModelPart* part = mModel.FindPart(STADIUM_PART_CAMERAMEN);
+    COORD3 ballSpot = ball;
+    ballSpot.y = 0.0f;
+    COORD3 batterSpot = batter;
+    batterSpot.y = 0.0f;
+    COORD3 pitcherSpot = pitcher;
+    pitcherSpot.y = 0.0f;
+    if (part) {
+        for (int i = 0; i < mCameraManCount; ++i) {
+            for (int j = 0; j < mCameraManCount; ++j) {
+                if (i == j)
+                    mCameraMen[i].mGroup->mIsVisible = 1;
+                else
+                    mCameraMen[j].mGroup->mIsVisible = 0;
+            }
+            EAGL::Transform place;
+            COORD3 direction;
+            switch (mCameraMen[i].mTarget) {
+            case CAMERA_MAN_BATTER:
+                direction = Normalize(Subtract(batterSpot, mCameraMen[i].mPosition));
+                break;
+            case CAMERA_MAN_BALL:
+                direction = Normalize(Subtract(ballSpot, mCameraMen[i].mPosition));
+                break;
+            case CAMERA_MAN_PITCHER:
+                direction = Normalize(Subtract(pitcherSpot, mCameraMen[i].mPosition));
+                break;
+            }
+            EAGL::Transform turn = MakeFacingTransform(mCameraMen[i].mPosition, direction);
+            place.BuildTranslate(-mCameraMen[i].mPosition.x, 0.0f, -mCameraMen[i].mPosition.z);
+            place.AppendMatrix(&turn.m);
+            place.AppendTranslate(mCameraMen[i].mPosition.x, 0.0f, mCameraMen[i].mPosition.z);
+            part->Draw(place.m, 0);
+        }
+    }
 }
 
 // Joins the scoreboard to the scene, with nothing on it yet.
@@ -1202,6 +1255,90 @@ void cStadiumScoreboard::StopCelebration()
     GetScene()->mGeometryAnims->Stop(saHOME_HR_CELEBRATION);
 }
 
+// Measures the scoreboard's frame distance from a celebration effect.
+int StadiumFrameDistance(int difference)
+{
+    if (difference > 0)
+        return difference;
+    return -difference;
+}
+
+// Puts the game on the scoreboard, a digit at a time: the number of the player at bat, the count,
+// the inning, both clubs' errors, hits and runs, and the runs of the first nine innings. The boards
+// have one digit for an inning and for the errors.
+void cStadiumScoreboard::UpdateDigits()
+{
+    cTPScene* scene = GetScene();
+    cBackend* backend = scene->mBackend;
+    cTextureAnims* anims = scene->mTextureAnims;
+    cInGameState* state = backend->mGame.mState;
+    cInGameTeam& home = state->mTeams[TEAM_HOME];
+    cInGameTeam& visitors = state->mTeams[TEAM_AWAY];
+
+    int side = state->GetBattingSide();
+    cPlayerRatings& batter =
+        *scene->GetPlayerByID(side, state->mTeams[side].GetCurrentBatterID());
+    int number = batter.Get(PLAYERATTRIB_JERSEYNUM);
+    int numberOnes = number % 10;
+    int numberTens = number / 10 % 10;
+    int balls = state->GetBalls();
+    int strikes = state->GetStrikes();
+    int outs = state->GetOuts();
+    int inning = (state->GetInning() + 1) % 10;
+
+    int homeErrors = home.GetErrors() % 10;
+    int homeHitsOnes = home.GetHits() % 10;
+    int homeHitsTens = home.GetHits() / 10 % 10;
+    int homeRunsOnes = home.GetRuns() % 10;
+    int homeRunsTens = home.GetRuns() / 10 % 10;
+    int visitorErrors = visitors.GetErrors() % 10;
+    int visitorHitsOnes = visitors.GetHits() % 10;
+    int visitorHitsTens = visitors.GetHits() / 10 % 10;
+    int visitorRunsOnes = visitors.GetRuns() % 10;
+    int visitorRunsTens = visitors.GetRuns() / 10 % 10;
+
+    anims->SetFrame(saABT, numberTens, 0);
+    anims->SetFrame(saABO, numberOnes, 0);
+    anims->SetFrame(saBALL, balls, 0);
+    anims->SetFrame(saSTRK, strikes, 0);
+    anims->SetFrame(saOUT, outs, 0);
+    anims->SetFrame(saINN, inning, 0);
+    anims->SetFrame(saSCOREBOARD_HOME_ERRORS, homeErrors, 0);
+    anims->SetFrame(saSCOREBOARD_HOME_HITS_ONES, homeHitsOnes, 0);
+    anims->SetFrame(saSCOREBOARD_HOME_HITS_TENS, homeHitsTens, 0);
+    anims->SetFrame(saSCOREBOARD_HOME_SCORE_ONES, homeRunsOnes, 0);
+    anims->SetFrame(saSCOREBOARD_HOME_SCORE_TENS, homeRunsTens, 0);
+    anims->SetFrame(saSCOREBOARD_VISIT_ERRORS, visitorErrors, 0);
+    anims->SetFrame(saSCOREBOARD_VISIT_HITS_ONES, visitorHitsOnes, 0);
+    anims->SetFrame(saSCOREBOARD_VISIT_HITS_TENS, visitorHitsTens, 0);
+    anims->SetFrame(saSCOREBOARD_VISIT_SCORE_ONES, visitorRunsOnes, 0);
+    anims->SetFrame(saSCOREBOARD_VISIT_SCORE_TENS, visitorRunsTens, 0);
+    anims->SetFrame(saHI1, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(0) % 10, 0);
+    anims->SetFrame(saVI1, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(0) % 10, 0);
+    anims->SetFrame(saHI2, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(1) % 10, 0);
+    anims->SetFrame(saVI2, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(1) % 10, 0);
+    anims->SetFrame(saHI3, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(2) % 10, 0);
+    anims->SetFrame(saVI3, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(2) % 10, 0);
+    anims->SetFrame(saHI4, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(3) % 10, 0);
+    anims->SetFrame(saVI4, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(3) % 10, 0);
+    anims->SetFrame(saHI5, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(4) % 10, 0);
+    anims->SetFrame(saVI5, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(4) % 10, 0);
+    anims->SetFrame(saHI6, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(5) % 10, 0);
+    anims->SetFrame(saVI6, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(5) % 10, 0);
+    anims->SetFrame(saHI7, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(6) % 10, 0);
+    anims->SetFrame(saVI7, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(6) % 10, 0);
+    anims->SetFrame(saHI8, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(7) % 10, 0);
+    anims->SetFrame(saVI8, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(7) % 10, 0);
+    anims->SetFrame(saHI9, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(8) % 10, 0);
+    anims->SetFrame(saVI9, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(8) % 10, 0);
+}
+
+// Shows how the infield dirt looks: each step has more wear.
+void cStadiumScoreboard::SetGameVariant(int variant)
+{
+    GetScene()->mTextureAnims->SetFrame(saDIRT_WEAR, variant, 0);
+}
+
 // Chooses one of four scoreboard variants from the scene's setting.
 void cStadiumScoreboard::SelectGameVariant(int setting)
 {
@@ -1217,10 +1354,211 @@ void cStadiumScoreboard::SelectGameVariant(int setting)
     SetGameVariant(variant);
 }
 
+// Shows what the owner chose for the ballpark: the colours, and the name on the sign.
+void cStadiumScoreboard::ShowOwnerChoices()
+{
+    ResourceTagStore* store = lbl_8061EA68;
+    cTextureAnims* anims = GetScene()->mTextureAnims;
+    anims->SetFrame(saWALL_COLOUR, store->mWallColour, 0);
+    if (store->mFarWallColour == 4)
+        anims->SetFrame(saWALL_COLOUR2, store->mWallColour, 0);
+    else
+        anims->SetFrame(saWALL_COLOUR2, store->mFarWallColour - 1, 0);
+    anims->SetFrame(saPRESS_BOX, store->mPressBoxColour, 0);
+    anims->SetFrame(saSEAT_COLOUR, store->mSeatColour, 0);
+    anims->SetFrame(saSEAT_COLOUR1, store->mUpperSeatColour, 0);
+    anims->SetFrame(saGRASS_COLOUR, store->mGrass, 0);
+    for (int i = 0; i < ResourceTagStore::kStadiumNameLength; ++i)
+        anims->SetFrame(saNAME00 + i, store->mNameLetters[i * 2], store->mNameLetters[i * 2 + 1]);
+    store->SpellStadiumName();
+}
+
 // Updates the scoreboard display and selects its variant for the current inning.
 void cStadiumScoreboard::RefreshInningDisplay()
 {
     UpdateDigits();
     cTPScene* scene = (cTPScene*)mOwner;
     SelectGameVariant(scene->mBackend->mGame.mState->mState.mInning);
+}
+
+// Runs the lights of the ballparks that celebrate a home run, and puts them out when it is over.
+// Each ballpark has its own: four lights that take turns, one that blinks, or a row of 4 or 20 that
+// a pair of lights runs along.
+void cStadiumScoreboard::ClientSlot5()
+{
+    ResourceTagStore* store = lbl_8061EA68;
+    int stadium = GetScene()->mBackend->mConditions->mStadium;
+    if (store->mHasNewChoices) {
+        ShowOwnerChoices();
+        store->mHasNewChoices = 0;
+    }
+    float now = GetScene()->GetFrameTime();
+    if (mDisplayState == 0) {
+        float time = now - mDisplayTime;
+        cTextureAnims* anims = GetScene()->mTextureAnims;
+        switch (stadium) {
+        case STADIUM_MILLDAY:
+        case STADIUM_MILLNITE: {
+            const float start = 1.0f;
+            const float rate = 2.0f;
+            float step = (time - start) * rate;
+            int light = -1;
+            if (step > 0.0f && step < 4.0f)
+                light = (int)step;
+            switch (light) {
+            case 0:
+                anims->SetFrame(saLITUP00, 1, 0);
+                break;
+            case 1:
+                anims->SetFrame(saLITUP00, 0, 0);
+                anims->SetFrame(saLITUP01, 1, 0);
+                break;
+            case 2:
+                anims->SetFrame(saLITUP01, 0, 0);
+                anims->SetFrame(saLITUP02, 1, 0);
+                break;
+            case 3:
+                anims->SetFrame(saLITUP02, 0, 0);
+                anims->SetFrame(saLITUP03, 1, 0);
+                break;
+            }
+            break;
+        }
+        case STADIUM_COMEDAY:
+        case STADIUM_SHEADAY:
+        case STADIUM_COMENITE:
+        case STADIUM_SHEANITE: {
+            const float off = 0.1f;
+            const float on = 0.1f;
+            float phase = time - (int)(time / (off + on)) * (off + on);
+            anims->SetFrame(saLITUP00, phase >= off, 0);
+            break;
+        }
+        case STADIUM_VENUDAY:
+        case STADIUM_DODGNITE:
+        case STADIUM_VENUNITE:
+            if (store->mUnk328) {
+                if (GetResourceTagValue(store, "Celebration") == 5) {
+                    float step = 0.25f;
+                    for (int i = 0; i <= 3; ++i) {
+                        int frame = (int)(time / step);
+                        if (StadiumFrameDistance(i - frame % 4) <= 1)
+                            anims->SetFrame(saLITUP00 + i, 1, 0);
+                        else
+                            anims->SetFrame(saLITUP00 + i, 0, 0);
+                    }
+                }
+            } else {
+                float step = 0.05f;
+                for (int i = 0; i <= 19; ++i) {
+                    int frame = (int)(time / step);
+                    if (StadiumFrameDistance(i - frame % 20) <= 1)
+                        anims->SetFrame(saLITUP00 + i, 1, 0);
+                    else
+                        anims->SetFrame(saLITUP00 + i, 0, 0);
+                }
+            }
+            break;
+        case STADIUM_PNCPDAY:
+        case STADIUM_PNCPNITE: {
+            const float off = 0.1f;
+            const float on = 0.1f;
+            float phase = time - (int)(time / (off + on)) * (off + on);
+            anims->SetFrame(saLITUP00, phase >= off, 0);
+            break;
+        }
+        }
+    }
+    if (mDisplayState == 1) {
+        cTextureAnims* anims = GetScene()->mTextureAnims;
+        switch (stadium) {
+        case STADIUM_MILLDAY:
+        case STADIUM_MILLNITE:
+            anims->SetFrame(saLITUP00, 0, 0);
+            anims->SetFrame(saLITUP01, 0, 0);
+            anims->SetFrame(saLITUP02, 0, 0);
+            anims->SetFrame(saLITUP03, 0, 0);
+            break;
+        case STADIUM_SHEADAY:
+        case STADIUM_SHEANITE:
+            anims->SetFrame(saLITUP00, 0, 0);
+            break;
+        case STADIUM_COMEDAY:
+        case STADIUM_COMENITE:
+            anims->SetFrame(saLITUP00, 0, 0);
+            anims->SetFrame(saLITUP01, 0, 0);
+        case STADIUM_VENUDAY:
+        case STADIUM_DODGNITE:
+        case STADIUM_VENUNITE:
+            if (store->mUnk328) {
+                if (GetResourceTagValue(store, "Celebration") == 5) {
+                    for (int i = 0; i <= 3; ++i)
+                        anims->SetFrame(saLITUP00 + i, 0, 0);
+                }
+            } else {
+                for (int i = 0; i <= 19; ++i)
+                    anims->SetFrame(saLITUP00 + i, 0, 0);
+            }
+            break;
+        case STADIUM_PNCPDAY:
+        case STADIUM_PNCPNITE:
+            anims->SetFrame(saLITUP00, 0, 0);
+            break;
+        }
+        mDisplayState = 2;
+    }
+}
+
+// Turns one of the marks that the game turns by itself. The angles are in degrees.
+void cStadium::SetUserAlignedAngles(const char* name, const COORD3& angles)
+{
+    ResourceModelVisibility* visibility = &lbl_8061E978->GetStadiumVisibility()->mUserAligned;
+    if (visibility && visibility->mEntries) {
+        for (int i = 0; i < visibility->mEntryCount; ++i) {
+            if (strcmp(name, visibility->mEntries[i].mName) == 0) {
+                mUserAligned[i].mAngles = angles;
+                mUserAligned[i].mTransform.BuildSRT(
+                    1.0f, 1.0f, 1.0f, angles.x, angles.y, angles.z, mUserAligned[i].mPosition.x,
+                    mUserAligned[i].mPosition.y, mUserAligned[i].mPosition.z);
+            }
+        }
+    }
+}
+
+// Draws the marks at the bases. The one at first base spins, the one at second base rolls over and
+// the other two lie still.
+void cStadium::DrawUserAligned(const EAGL::Transform& facing)
+{
+    static COORD3 first;
+    static COORD3 second;
+    static COORD3 still;
+    cActorModelPart* part = mModel.FindPart(STADIUM_PART_USER_ALIGNED);
+    ResourceModelVisibility* visibility = &lbl_8061E978->GetStadiumVisibility()->mUserAligned;
+    first.x = 0.0f;
+    first.y += 10.01f;
+    first.z = 0.0f;
+    second.x += 10.0f;
+    second.y = 0.0f;
+    second.z = 0.0f;
+    still.x = 0.0f;
+    still.y = 0.01f;
+    still.z = 0.0f;
+    SetUserAlignedAngles("FirstBase", first);
+    SetUserAlignedAngles("SecondBase", second);
+    SetUserAlignedAngles("ThirdBase", still);
+    SetUserAlignedAngles("HomeBase", still);
+    if (part) {
+        for (int i = 0; i < mUserAlignedCount; ++i) {
+            int element = 0;
+            if (visibility)
+                element = visibility->mGroupEntries[i];
+            for (int j = 0; j < mUserAlignedCount; ++j) {
+                if (i == j)
+                    mUserAligned[i].mGroup->mIsVisible = 1;
+                else
+                    mUserAligned[j].mGroup->mIsVisible = 0;
+            }
+            part->Draw(mUserAligned[element].mTransform.m, 0);
+        }
+    }
 }

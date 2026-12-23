@@ -434,6 +434,12 @@ inline COORD3 Normalize(const COORD3& v) {
     return gZeroCoord3;
 }
 
+// The part of a vector that goes along another.
+inline COORD3 ProjectOnto(const COORD3& v, const COORD3& line) {
+    COORD3 along = Normalize(line);
+    return Scale(along, DotProduct(v, along));
+}
+
 inline COORD2 Normalize(const COORD2& v) {
     float length = Length(v);
     return length != 0.0f ? Divide(v, length) : gZeroCoord2;

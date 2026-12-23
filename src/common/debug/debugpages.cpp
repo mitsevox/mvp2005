@@ -2747,11 +2747,11 @@ cCreateVenuePage::cCreateVenuePage(cMenuPages* parent)
 void cCreateVenuePage::Enter()
 {
     ResourceTagStore* tags = lbl_8061EA68;
-    mSetSeatColour.SetValue(tags->mUnk310);
-    mSetUpperSeatColour.SetValue(tags->mUnk314);
-    mSetWallColour.SetValue(tags->mUnk308);
-    mSetPressBoxColour.SetValue(tags->mUnk3F4);
-    mSetFarWallColour.SetValue(tags->mUnk30C);
+    mSetSeatColour.SetValue(tags->mSeatColour);
+    mSetUpperSeatColour.SetValue(tags->mUpperSeatColour);
+    mSetWallColour.SetValue(tags->mWallColour);
+    mSetPressBoxColour.SetValue(tags->mPressBoxColour);
+    mSetFarWallColour.SetValue(tags->mFarWallColour);
     mSetGrassColour.SetValue(tags->mGrass);
     mSetCelebrationLevel.SetValue(tags->mUnk324);
     cMenuPages::Enter();
@@ -2779,13 +2779,13 @@ void cCreateVenuePage::HandleButton(int button)
     int celebration = mSetCelebrationLevel.GetValue() - 1;
     gShowClipBox = mShowClipBox.GetValue();
     gCycleGeometry = mCycleGeometry.GetValue();
-    tags->mUnk314 = upperSeats;
-    tags->mUnk310 = seats;
-    tags->mUnk308 = wall;
-    tags->mUnk30C = farWall;
-    tags->mUnk3F4 = pressBox;
+    tags->mUpperSeatColour = upperSeats;
+    tags->mSeatColour = seats;
+    tags->mWallColour = wall;
+    tags->mFarWallColour = farWall;
+    tags->mPressBoxColour = pressBox;
     tags->mGrass = grass;
     tags->mUnk324 = celebration;
     lbl_8061E978->ShowStadiumGroups();
-    tags->mUnknown3E8 = 1;
+    tags->mHasNewChoices = 1;
 }

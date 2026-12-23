@@ -2022,12 +2022,6 @@ void cGoalMovement::AddCandidateAnimationId(unsigned int* animationIds, unsigned
     animationIds[(*count)++] = animationId;
 }
 
-// The part of a vector that goes along another.
-static inline COORD3 ProjectOnto(const COORD3& v, const COORD3& line) {
-    COORD3 along = Normalize(line);
-    return Scale(along, DotProduct(v, along));
-}
-
 // Sends a fielder round a teammate who stands in the way: to a point three feet beside the teammate
 // first, on the side the ball is on, or home plate for a fielder who has the ball.
 void cGoalMovement::AvoidTeammate(cPlayer* player, cTPScene* scene) {

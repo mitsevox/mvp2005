@@ -1519,13 +1519,13 @@ void ApplyOwnerStadium()
     tags->mMowPattern = stadium->GetOptions(9)->GetSelection();
     tags->mDirt = dirt[stadium->GetOptions(10)->GetSelection()];
     RegisterResourceTag(tags, "WallHeight", wallHeights[stadium->GetOptions(2)->GetSelection()]);
-    tags->mUnk308 = stadium->GetOptions(3)->GetSelection();
-    tags->mUnk30C = unk4[stadium->GetOptions(4)->GetSelection()];
-    tags->mUnk310 = unk5[stadium->GetOptions(5)->GetSelection()];
-    tags->mUnk314 = unk6[stadium->GetOptions(6)->GetSelection()];
+    tags->mWallColour = stadium->GetOptions(3)->GetSelection();
+    tags->mFarWallColour = unk4[stadium->GetOptions(4)->GetSelection()];
+    tags->mSeatColour = unk5[stadium->GetOptions(5)->GetSelection()];
+    tags->mUpperSeatColour = unk6[stadium->GetOptions(6)->GetSelection()];
     RegisterResourceTag(tags, "BatterBox", stadium->GetOptions(11)->GetSelection());
     tags->mFieldLogo = fieldLogos[stadium->GetOptions(12)->GetSelection()];
-    tags->mUnk3F4 = stadium->GetOptions(7)->GetSelection();
+    tags->mPressBoxColour = stadium->GetOptions(7)->GetSelection();
     int grassKind = grass[stadium->GetOptions(8)->GetSelection()];
     if (grassKind == 0 || grassKind == 1) {
         tags->mGrass = grassKind;

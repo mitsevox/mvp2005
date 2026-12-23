@@ -1708,15 +1708,15 @@ void ResourceTagStore::SetDefaults()
     mUnknown304 = 0;
     count = 0;
     memset(tags, 0, sizeof(tags));
-    mUnk308 = 0;
-    mUnk3F4 = 0;
-    mUnk310 = 0;
-    mUnk314 = 1;
+    mWallColour = 0;
+    mPressBoxColour = 0;
+    mSeatColour = 0;
+    mUpperSeatColour = 1;
     mGrass = 1;
     mUnk324 = 0;
     mBackground = 0;
     mUnk328 = 0;
-    mUnk30C = 4;
+    mFarWallColour = 4;
     RegisterResourceTag(this, "WallHeight", 3);
     RegisterResourceTag(this, "WarningTrack", 0);
     RegisterResourceTag(this, "BatterBox", 0);
@@ -2925,12 +2925,12 @@ int cStadiumAssets::Load(int stadium, float attendance)
     ResourceTagStore* store = lbl_8061EA68;
     if (stadium == STADIUM_VENUDAY || stadium == STADIUM_VENUNITE) {
         store->mUnk328 = 1;
-        store->mUnknown3E8 = 1;
+        store->mHasNewChoices = 1;
         if (store->mUnk3E4)
             store->mGrass = 2;
     } else {
         store->mUnk328 = 0;
-        store->mUnknown3E8 = 0;
+        store->mHasNewChoices = 0;
     }
     const char* names[kFileCount] = {
         "cram.gsh", "field%d.gsh", "crowd%d.gsh", "sky%d.gsh", "mstadium.ord", "mstadium.orl",

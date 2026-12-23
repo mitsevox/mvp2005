@@ -19,12 +19,16 @@ extern const char* gStadiumAssetNames[NUM_STADIUM_ASSETS];
 // Some of the stadiums, by their places and names in the list of stadium files. A place that has a
 // day and a night version is two stadiums.
 enum eStadium {
+    STADIUM_COMEDAY = 3,
     STADIUM_CROSDAY = 6,
     STADIUM_FORBDAY = 10,
     STADIUM_GRIFDAY = 12,
+    STADIUM_MILLDAY = 15,
     STADIUM_MINUDAY = 16, // There is a hill in centre field.
     STADIUM_SBCPDAY = 19,
+    STADIUM_PNCPDAY = 22,
     STADIUM_POLODAY = 23,
+    STADIUM_SHEADAY = 26,
     STADIUM_SHIBDAY = 27,
     STADIUM_SPOTDAY = 29,
     STADIUM_VENUDAY = 34, // Owner mode's ballpark, by day and by night.
@@ -32,9 +36,14 @@ enum eStadium {
     STADIUM_MIN1DAY = 37, // The batting minigame's.
     STADIUM_MIN2DAY = 38, // A minigame's too, by its name.
     STADIUM_FENCDAY = 39,
+    STADIUM_COMENITE = 44,
+    STADIUM_DODGNITE = 47,
+    STADIUM_MILLNITE = 53,
     STADIUM_MINUNITE = 54,
     STADIUM_SBCPNITE = 57,
+    STADIUM_PNCPNITE = 60,
     STADIUM_SAFENITE = 62,
+    STADIUM_SHEANITE = 63,
     STADIUM_TIGRNITE = 65,
     STADIUM_ASTRDOME = 69,
     STADIUM_OLYMDOME = 71,

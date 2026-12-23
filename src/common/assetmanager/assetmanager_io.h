@@ -180,10 +180,10 @@ struct ResourceTagStore {
     int count;
     int mUnknown304;
     // How the ballpark of owner mode looks, from the choices in cOwnerStadium.
-    int mUnk308;
-    int mUnk30C;
-    int mUnk310;
-    int mUnk314;
+    int mWallColour;
+    int mFarWallColour; // 1 to 3, or 4 for the colour of the other walls
+    int mSeatColour;
+    int mUpperSeatColour;
     int mGrass; // 0 or 1; mUnk3E4 is set for the choice that is neither
     int mMowPattern; // kMowPattern0 or kMowPattern1
     int mBackground;
@@ -192,10 +192,10 @@ struct ResourceTagStore {
     int mNameLetters[kStadiumNameLength * 2]; // 0x32C the column and row of each letter in the alphabet
     char mStadiumName[24]; // 0x3CC
     int mUnk3E4;
-    int mUnknown3E8;
+    int mHasNewChoices; // The ballpark does not show the choices yet.
     int mDirt;
     int mFieldLogo;
-    int mUnk3F4;
+    int mPressBoxColour;
 };
 
 // Sets the value of a tag, and gives it back: 5 for one that is not registered.
