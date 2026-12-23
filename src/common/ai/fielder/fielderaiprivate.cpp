@@ -523,7 +523,7 @@ bool cFielderAIPrivate::AreFieldersInPlace()
     case 7:
         if (mSituation.mAssignmentOptionsActive != 1
             && (mScene->mUnk700->mRunnerAI->HasStealStarted() != 1
-                || mSituation.mUnk40 != 0))
+                || mSituation.mInRundown != 0))
             inPlace = false;
         break;
     case 8:
@@ -584,8 +584,8 @@ bool cFielderAIPrivate::IsRunnerPlayAtBase(cPlayer* fielder, int base)
         return true;
     bool hasRunner = false;
     for (ePlayerSlot slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
-        BaseTaskRecord2C* runner = mSituation.mRunnerSelection.GetRunner(slot);
-        if (runner->mUnk4 == base && runner->mPlayer != 0) {
+        RunnerForecast* runner = mSituation.mEstimates.GetRunner(slot);
+        if (runner->mLastBase == base && runner->mPlayer != 0) {
             hasRunner = true;
             break;
         }
@@ -2200,7 +2200,7 @@ cPlayerAction* PickUpBallAction42(cTPScene* scene, cPlayer* fielder, cFielderCom
     pickup->SetHeading(Subtract(command->GetDestination(), position));
     pickup->SetRunSpeedScale(command->mRunSpeed);
     if (!ball->mAttachedPlayer)
-        pickup->SetFlag23(command->mUnk84);
+        pickup->SetStickPickup(command->mStickPickup);
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -2271,7 +2271,7 @@ cPlayerAction* PickUpBallAction45(cTPScene*, cPlayer* fielder, cFielderCommand* 
     first->StartPickup()
         ->SetHeading(direction)
         ->SetRunSpeedScale(runSpeed)
-        ->SetUnk60(command->mPickupMode);
+        ->SetRunner(command->mTargetPlayer);
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);

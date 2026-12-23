@@ -845,6 +845,24 @@ private:
     const BoneMask* mCachedMask;
 };
 
+// Finds the fourth part of a rotation of length 1 from the other three. Three parts that are too
+// long already are cut to length 1.
+static inline void QuatFindW(COORD4& q, int negative) {
+    float sum = q.x * q.x + q.y * q.y + q.z * q.z;
+    if (sum > 1.0f) {
+        float length = sqrtf(sum);
+        q.x /= length;
+        q.y /= length;
+        q.z /= length;
+        q.w = 0.0f;
+    } else {
+        q.w = sqrtf(1.0f - sum);
+        if (negative > 0) {
+            q.w = -q.w;
+        }
+    }
+}
+
 // The smallest step of one bone's rotation in each of the four parts, and how far the steps spread.
 struct DeltaQFastScale {
     COORD4 mMin;
@@ -930,33 +948,193 @@ public:
     DeltaQFastPhysical* GetConstPhysical();
 };
 
-// Sparse frame index data for playback timing. In progress.
+// The range of a bone's steps, written out for the player.
+struct DeltaQScale {
+    COORD3 mMin;
+    COORD3 mSpan;
+};
+
+// The same as the map stores it: whole numbers for -1 to 1 and for 0 to 2.
+struct DeltaQRange {
+    unsigned short mMin[3];
+    unsigned short mSpan[3];
+
+    void Unpack(DeltaQScale& scale) const {
+        scale.mMin.x = mMin[0] * (2.0f / 65535.0f) - 1.0f;
+        scale.mMin.y = mMin[1] * (2.0f / 65535.0f) - 1.0f;
+        scale.mMin.z = mMin[2] * (2.0f / 65535.0f) - 1.0f;
+        scale.mSpan.x = mSpan[0] * (2.0f / 65535.0f);
+        scale.mSpan.y = mSpan[1] * (2.0f / 65535.0f);
+        scale.mSpan.z = mSpan[2] * (2.0f / 65535.0f);
+    }
+};
+
+// A whole rotation without its fourth part: that one follows from the other three and its sign.
+struct DeltaQPhysical {
+    unsigned short mX : 15;
+    unsigned short mNegativeW : 1;
+    unsigned short mY;
+    unsigned short mZ;
+
+    void Unpack(COORD4& rotation) const {
+        rotation.x = mX * (2.0f / 32767.0f) - 1.0f;
+        rotation.y = mY * (2.0f / 65535.0f) - 1.0f;
+        rotation.z = mZ * (2.0f / 65535.0f) - 1.0f;
+        QuatFindW(rotation, mNegativeW);
+    }
+};
+
+// The step from one frame's rotation to the next, with the sign of the fourth part after it.
+struct DeltaQDelta {
+    unsigned char mX : 7;
+    unsigned char mNegativeW : 1;
+    unsigned char mY;
+    unsigned char mZ;
+
+    void Unpack(const DeltaQScale& scale, COORD4& step) const {
+        step.x = scale.mSpan.x * (1.0f / 127.0f) * mX + scale.mMin.x;
+        step.y = scale.mSpan.y * (1.0f / 255.0f) * mY + scale.mMin.y;
+        step.z = scale.mSpan.z * (1.0f / 255.0f) * mZ + scale.mMin.z;
+    }
+};
+
+// Rotations in bins, laid out like those of DeltaQFast.
 class DeltaQ : public AnimMemoryMap {
 public:
     unsigned short mNumFrames;
     unsigned char mNumBones;
-    char mPad07[1]; // Unresolved metadata before the frame indices.
+    unsigned char mNumConstBones;
     const unsigned short* mFrameNumbers;
     const unsigned char* mBones;
+    unsigned char mBinShift;
+    unsigned char mUnk11;
+    DeltaQRange mRanges[1];
+
+    int GetBinLength() const { return 1 << mBinShift; }
+    unsigned int GetBinMask() const { return 0x7FFFFFFFu >> (31 - mBinShift); }
+    // The bytes that a number of frames take in a bin.
+    int GetFramesSize(int numFrames) const {
+        return mNumBones * (sizeof(DeltaQPhysical) + (numFrames - 1) * sizeof(DeltaQDelta));
+    }
+    int GetBinSize() const { return (GetFramesSize(GetBinLength()) + 1) & ~1; }
+    unsigned char* GetConstBoneIdx();
+    DeltaQPhysical* GetConstPhysical();
 };
 
-// Sparse frame index data for playback timing. In progress.
+// Which axis a bone of DeltaSingleQ turns about while the animation plays.
+namespace TurnAxis {
+enum Enum {
+    X = 0,
+    Y = 1,
+    Z = 2
+};
+}
+
+// One bone of DeltaSingleQ: the two angles that do not change, and the range of its steps.
+struct DeltaSingleQScale {
+    float mAngles[2];
+    float mMin[2]; // For the part of the turning axis and for the fourth part.
+    float mSpan[2];
+    unsigned char mAxis;
+};
+
+// The same as the map stores it: whole numbers for -pi to pi, for -1 to 1 and for 0 to 2.
+struct DeltaSingleQRange {
+    unsigned short mAngles[2];
+    unsigned short mMin[2];
+    unsigned short mSpan[2];
+    unsigned short mAxis;
+
+    void Unpack(DeltaSingleQScale& scale) const {
+        scale.mMin[0] = mMin[0] * (2.0f / 65535.0f) - 1.0f;
+        scale.mMin[1] = mMin[1] * (2.0f / 65535.0f) - 1.0f;
+        scale.mSpan[0] = mSpan[0] * (2.0f / 65535.0f);
+        scale.mSpan[1] = mSpan[1] * (2.0f / 65535.0f);
+        scale.mAxis = mAxis;
+        scale.mAngles[0] = mAngles[0] * (2.0f * 3.1415927f / 65535.0f) + -3.1415927f;
+        scale.mAngles[1] = mAngles[1] * (2.0f * 3.1415927f / 65535.0f) + -3.1415927f;
+    }
+};
+
+// A rotation about one axis: the part of that axis and the fourth part.
+struct DeltaSingleQPhysical {
+    unsigned char mPart;
+    unsigned char mW;
+
+    void Unpack(int axis, COORD4& rotation) const {
+        rotation.x = rotation.y = rotation.z = 0.0f;
+        if (axis == TurnAxis::X) {
+            rotation.x = mPart * (2.0f / 255.0f) - 1.0f;
+        } else if (axis == TurnAxis::Y) {
+            rotation.y = mPart * (2.0f / 255.0f) - 1.0f;
+        } else {
+            rotation.z = mPart * (2.0f / 255.0f) - 1.0f;
+        }
+        rotation.w = mW * (2.0f / 255.0f) - 1.0f;
+    }
+};
+
+// The step from one frame's rotation to the next, 4 bits for each part.
+struct DeltaSingleQDelta {
+    unsigned char mPart : 4;
+    unsigned char mW : 4;
+
+    void Unpack(const DeltaSingleQScale& scale, COORD4& step) const {
+        step.x = step.y = step.z = 0.0f;
+        if (scale.mAxis == TurnAxis::X) {
+            step.x = scale.mSpan[0] * (1.0f / 15.0f) * mPart + scale.mMin[0];
+        } else if (scale.mAxis == TurnAxis::Y) {
+            step.y = scale.mSpan[0] * (1.0f / 15.0f) * mPart + scale.mMin[0];
+        } else {
+            step.z = scale.mSpan[0] * (1.0f / 15.0f) * mPart + scale.mMin[0];
+        }
+        step.w = scale.mSpan[1] * (1.0f / 15.0f) * mW + scale.mMin[1];
+    }
+};
+
+// Rotations of bones that turn about one axis only, in bins like those of DeltaQFast. The angles
+// about the other two axes are the same for the whole animation.
 class DeltaSingleQ : public AnimMemoryMap {
 public:
     unsigned short mNumFrames;
     unsigned char mNumBones;
-    char mPad07[1]; // Unresolved metadata before the frame indices.
+    unsigned char mBinShift;
     const unsigned short* mFrameNumbers;
     const unsigned char* mBones;
+    DeltaSingleQRange mRanges[1];
+
+    int GetBinLength() const { return 1 << mBinShift; }
+    unsigned int GetBinMask() const { return 0x7FFFFFFFu >> (31 - mBinShift); }
+    int GetBinSize() const {
+        return (mNumBones * (sizeof(DeltaSingleQPhysical) +
+                             (GetBinLength() - 1) * sizeof(DeltaSingleQDelta)) +
+                1) &
+               ~1;
+    }
+    // Where the bins start: behind the ranges.
+    void GetBins(unsigned char*& bins) {
+        DeltaSingleQRange* ranges = mRanges;
+        bins = (unsigned char*)&ranges[mNumBones];
+    }
 };
 
-// Sparse frame index data for playback timing. In progress.
+// A whole position, 16 bits for each part.
+struct DeltaF3Physical {
+    unsigned short mX;
+    unsigned short mY;
+    unsigned short mZ;
+};
+
+// The step from one frame's position to the next, 8 bits for each part.
+struct DeltaF3Delta {
+    unsigned char mX;
+    unsigned char mY;
+    unsigned char mZ;
+};
+
+// Positions in bins, laid out like the single values of DeltaF1.
 class DeltaF3 : public AnimMemoryMap {
 public:
-    const unsigned short* mBoneOffsets;
-    const unsigned short* mFrameNumbers;
-    unsigned short mNumFrames;
-    unsigned short mNumBoneOffsets;
     struct ChannelParameters {
         float mBase[3];
         float mRange[3];
@@ -964,17 +1142,61 @@ public:
         unsigned short mDelta[3];
     };
 
-    char mPad10[4]; // Unmodeled map metadata before the packed channel records.
-    ChannelParameters mChannelParameters[1];
-};
+    int GetBinLength() const { return 1 << mBinShift; }
+    unsigned int GetBinMask() const { return 0x7FFFFFFFu >> (31 - mBinShift); }
+    int GetBinFrame(int frame) const { return frame & GetBinMask(); }
+    int GetDeltaSize() const { return mNumBoneOffsets * sizeof(DeltaF3Delta); }
+    int GetBinSize() const {
+        int size = mNumBoneOffsets * sizeof(DeltaF3Physical);
+        size += (GetBinLength() - 1) * GetDeltaSize();
+        return (size + 1) & ~1;
+    }
+    const DeltaF3Physical* GetBin(int bin) const {
+        const ChannelParameters* ranges = mChannelParameters;
+        return (const DeltaF3Physical*)((const char*)&ranges[mNumBoneOffsets] + bin * GetBinSize());
+    }
+    // The steps from a frame of a bin to the next one.
+    const DeltaF3Delta* GetDelta(const DeltaF3Physical* physical, int frame) const {
+        return (const DeltaF3Delta*)((const char*)(physical + mNumBoneOffsets) +
+                                     frame * GetDeltaSize());
+    }
+    const unsigned short* GetConstBoneIdx() const {
+        const ChannelParameters* ranges = mChannelParameters;
+        int frames = mNumFrames >> mBinShift;
+        const unsigned short* data =
+            (const unsigned short*)((const char*)&ranges[mNumBoneOffsets] + GetBinSize() * frames);
+        frames = GetBinFrame(mNumFrames);
+        if (frames > 0) {
+            int size = (frames - 1) * GetDeltaSize();
+            data = (const unsigned short*)((mNumBoneOffsets * sizeof(DeltaF3Physical) + (int)data +
+                                            size + 1) & ~1);
+        }
+        if (mNumBoneOffsets == 0) {
+            data = (const unsigned short*)(((int)data + 1) & ~1);
+        }
+        return data;
+    }
+    const float* GetConstPhysical() const {
+        int data = (int)GetConstBoneIdx();
+        int size = mNumConstBones * sizeof(unsigned short);
+        size += data;
+        return (const float*)((size + 3) & ~3);
+    }
 
-// Sparse frame index data for playback timing. In progress.
-class DeltaF1 : public AnimMemoryMap {
-public:
     const unsigned short* mBoneOffsets;
     const unsigned short* mFrameNumbers;
     unsigned short mNumFrames;
     unsigned short mNumBoneOffsets;
+    unsigned char mBinShift;
+    unsigned char mNumConstBones;
+    ChannelParameters mChannelParameters[1];
+};
+
+// Single values in bins of 1 << mBinShift frames. A bin starts with a whole value of 16 bits for
+// each bone; for every later frame it has one step of 8 bits for each bone. The bins follow the
+// ranges. After them come the places of the values that do not change, and those values as floats.
+class DeltaF1 : public AnimMemoryMap {
+public:
     struct ChannelParameters {
         float mBase;
         float mRange;
@@ -982,7 +1204,50 @@ public:
         unsigned short mDelta;
     };
 
-    char mPad10[4]; // Unmodeled map metadata before the packed channel records.
+    int GetBinLength() const { return 1 << mBinShift; }
+    unsigned int GetBinMask() const { return 0x7FFFFFFFu >> (31 - mBinShift); }
+    int GetBinFrame(int frame) const { return frame & GetBinMask(); }
+    int GetBinSize() const {
+        int size = mNumBoneOffsets * sizeof(unsigned short);
+        size += (GetBinLength() - 1) * mNumBoneOffsets;
+        return (size + 1) & ~1;
+    }
+    const unsigned short* GetBin(int bin) const {
+        const ChannelParameters* ranges = mChannelParameters;
+        return (const unsigned short*)((const char*)&ranges[mNumBoneOffsets] + bin * GetBinSize());
+    }
+    // The steps from a frame of a bin to the next one.
+    const unsigned char* GetDelta(const unsigned short* physical, int frame) const {
+        return (const unsigned char*)(physical + mNumBoneOffsets) + frame * mNumBoneOffsets;
+    }
+    const unsigned short* GetConstBoneIdx() const {
+        const ChannelParameters* ranges = mChannelParameters;
+        int frames = mNumFrames >> mBinShift;
+        const unsigned short* data =
+            (const unsigned short*)((const char*)&ranges[mNumBoneOffsets] + GetBinSize() * frames);
+        frames = GetBinFrame(mNumFrames);
+        if (frames > 0) {
+            data = (const unsigned short*)((mNumBoneOffsets * sizeof(unsigned short) + (int)data +
+                                            (frames - 1) * mNumBoneOffsets + 1) & ~1);
+        }
+        if (mNumBoneOffsets == 0) {
+            data = (const unsigned short*)(((int)data + 1) & ~1);
+        }
+        return data;
+    }
+    const float* GetConstPhysical() const {
+        int data = (int)GetConstBoneIdx();
+        int size = mNumConstBones * sizeof(unsigned short);
+        size += data;
+        return (const float*)((size + 3) & ~3);
+    }
+
+    const unsigned short* mBoneOffsets;
+    const unsigned short* mFrameNumbers;
+    unsigned short mNumFrames;
+    unsigned short mNumBoneOffsets;
+    unsigned char mBinShift;
+    unsigned char mNumConstBones;
     ChannelParameters mChannelParameters[1];
 };
 
@@ -1074,7 +1339,7 @@ private:
     const BoneMask* mCachedMask;
 };
 
-// In progress. Shared prefix of the three-component delta player.
+// Plays a track of positions stored as steps, with the caches of FnDeltaQFast.
 class FnDeltaF3 : public FnAnimWithMap {
 public:
     FnDeltaF3();
@@ -1097,20 +1362,33 @@ private:
         float mAbsoluteStep[3];
         float mBias[3];
         float mDeltaStep[3];
+
+        void Unpack(const DeltaF3Physical& physical, COORD4& position) const {
+            position.x = physical.mX * mAbsoluteStep[0] + mBase[0];
+            position.y = physical.mY * mAbsoluteStep[1] + mBase[1];
+            position.z = physical.mZ * mAbsoluteStep[2] + mBase[2];
+        }
+        void UnpackStep(const DeltaF3Delta& delta, COORD4& step) const {
+            step.x = delta.mX * mDeltaStep[0] + mBias[0];
+            step.y = delta.mY * mDeltaStep[1] + mBias[1];
+            step.z = delta.mZ * mDeltaStep[2] + mBias[2];
+        }
     };
 
+    bool EvalSQTMask(float time, float* pose, const BoneMask* mask);
     void InitBuffersAsRequired();
-    int mCachedFrame;
-    void* mSampleBuffer;
-    void* mCurrentSamples;
-    int mNextCachedFrame;
-    void* mNextSampleBuffer;
-    void* mNextSamples;
-    char mPad28[4]; // Playback state outside construction and destruction.
+
+    int mKey; // The key that mCurrentSamples holds, -1 for none.
+    COORD4* mSampleBuffer;
+    COORD4* mCurrentSamples;
+    int mNextKey; // The same for mNextSamples.
+    COORD4* mNextSampleBuffer;
+    COORD4* mNextSamples;
+    const BoneMask* mCachedMask;
     DecodeParameters* mDecodeTable;
 };
 
-// In progress. Shared prefix of the quaternion delta player.
+// Plays a track of rotations stored as steps. It keeps the rotations of the last key only.
 class FnDeltaQ : public FnAnimWithMap {
 public:
     FnDeltaQ();
@@ -1127,17 +1405,19 @@ public:
 private:
     virtual bool EvalSQTMasked(float time, const BoneMask* mask, float* pose);
 
-    const void* mKeyData;
-    const void* mDeltaData;
-    int mDeltaStride;
-    int mCachedFrame;
-    void* mSampleBuffer;
-    void* mSamples;
-    void* mAuxiliaryData;
-    void* mDecodeData;
+    void InitBuffersAsRequired();
+
+    DeltaQRange* mRanges;
+    unsigned char* mBins;
+    int mBinSize;
+    int mKey; // The key that mRotations holds, -1 for none.
+    COORD4* mSampleBuffer;
+    COORD4* mRotations;
+    unsigned char* mConstBones;
+    DeltaQPhysical* mConstRotations;
 };
 
-// In progress. Shared prefix of the single-component delta player.
+// Plays a track of single values stored as steps, with the caches of FnDeltaQFast.
 class FnDeltaF1 : public FnAnimWithMap {
 public:
     FnDeltaF1();
@@ -1160,20 +1440,26 @@ private:
         float mAbsoluteStep;
         float mBias;
         float mDeltaStep;
+
+        float Unpack(unsigned short physical) const { return physical * mAbsoluteStep + mBase; }
+        float UnpackStep(unsigned char delta) const { return delta * mDeltaStep + mBias; }
     };
 
+    bool EvalSQTMask(float time, float* pose, const BoneMask* mask);
     void InitBuffersAsRequired();
-    int mCachedFrame;
-    void* mSampleBuffer;
-    void* mCurrentSamples;
-    int mNextCachedFrame;
-    void* mNextSampleBuffer;
-    void* mNextSamples;
-    char mPad28[4]; // Playback state outside construction and destruction.
+
+    int mKey; // The key that mCurrentSamples holds, -1 for none.
+    float* mSampleBuffer;
+    float* mCurrentSamples;
+    int mNextKey; // The same for mNextSamples.
+    float* mNextSampleBuffer;
+    float* mNextSamples;
+    const BoneMask* mCachedMask;
     DecodeParameters* mDecodeTable;
 };
 
-// In progress. Shared prefix of the single-quaternion delta player.
+// Plays a track of rotations about one axis, stored as steps. It keeps the rotations of the last
+// key only.
 class FnDeltaSingleQ : public FnAnimWithMap {
 public:
     FnDeltaSingleQ();
@@ -1190,14 +1476,16 @@ public:
 private:
     virtual bool EvalSQTMasked(float time, const BoneMask* mask, float* pose);
 
-    const void* mKeyData;
-    const void* mDeltaData;
-    int mDeltaStride;
-    int mCachedFrame;
-    void* mSampleBuffer;
-    void* mSamples;
-    void* mAuxiliaryData;
-    void* mDecodeData;
+    void InitBuffersAsRequired();
+
+    DeltaSingleQRange* mRanges;
+    unsigned char* mBins;
+    int mBinSize;
+    int mKey; // The key that mRotations holds, -1 for none.
+    COORD4* mSampleBuffer;
+    COORD4* mRotations;
+    COORD4* mBefore; // For each bone: the turns that come before the one that plays,
+    COORD4* mAfter;  // and those that come after it.
 };
 
 // Shared map and decode cache for the two keyed delta players.

@@ -21,6 +21,19 @@ private:
     int mUpdate;                 // 0x00 -1 before the first one
 };
 
+// What matters most to the fielders, by the inning and the score.
+enum ePlayPriority {
+    PRIORITY_NORMAL = 1,
+    PRIORITY_OUTS = 2,           // a run does not hurt: the club in the field is well ahead
+    PRIORITY_STOP_RUN = 3        // the next run may tie or win the game
+};
+
+// How the fielders get a runner out.
+enum eOutKind {
+    OUT_BY_THROW = 1,
+    OUT_BY_RUN = 2               // the fielder with the ball runs to the base or the runner
+};
+
 // Up to three outs the fielders may go for, each a runner and a base, and the index of the one the
 // live-play AI is considering. The name is ours.
 // In progress: the roles of the surrounding state words are unresolved.
@@ -35,42 +48,47 @@ public:
         Candidate()
         {
             Reset();
-            ClearUnk20();
+            ClearFirstAndBatter();
         }
         void Reset();
-        void ClearUnk20() { mUnk20 = 0; }
+        void ClearFirstAndBatter() { mFirstAndBatter = 0; }
 
         int mBase;               // 0x00 where to get the runner, -1 if there is no candidate
-        int mUnk4;               // 0x04 the kind of out
-        float mUnk8;             // 0x08 compared with a number of seconds, 99.0 on reset
-        int mUnkC;               // 0x0C candidate result cleared on reset
-        int mUnk10;              // 0x10 result value tested against 1
+        int mKind;               // 0x04 an eOutKind
+        float mMargin;           // 0x08 seconds the ball is there before the runner, 99.0 on reset
+        int mInTime;             // 0x0C 1 if the ball gets there before the runner
+        int mForced;             // 0x10 1 if the runner is forced to the base
         int mUnk14;              // 0x14 candidate result cleared on reset
-        int mUnk18;              // 0x18 result value tested against 1
+        int mByRelay;            // 0x18 1 if the throw goes by way of another fielder
         int mUnk1C;              // 0x1C result value tested against 1
-        int mUnk20;              // 0x20 result value cleared when the outs are worked out anew
+        int mFirstAndBatter;     // 0x20 1 for a double play on the runner from first and the batter
         cPlayer* mRunner;        // 0x24 0 if there is no candidate
         int mUnk28;              // 0x28 candidate field cleared to -1 on reset
-        COORD3 mPoint;           // 0x2C the saved runner's point for kind 2, else gNoCoords
+        COORD3 mPoint;           // 0x2C where to run with the ball for OUT_BY_RUN, else gNoCoords
     };
 
     void Reset();
     void ResetSelection();
 
-    void ClearUnk20();
+    void ClearFirstAndBatter();
     cPlayer* GetRunner();
     COORD3 GetPoint();
     int GetBase();
     int GetNextBase();
-    int GetUnk4();
-    int GetUnk10();
-    float GetUnk8();
-    int GetUnk18();
+    int GetKind();
+    int IsForced();
+    float GetMargin();
+    int IsByRelay();
     int GetUnk1C();
-    int GetUnk20();
-    void ClearUnkB4() { mUnkB4 = 0; }
-    int GetUnkB8() { return mUnkB8; }
+    int IsFirstAndBatter();
+    void ClearNoOut() { mNoOut = 0; }
+    int IsNotClose() { return mNotClose; }
     void SetUnk0(float value) { mUnk0 = value; }
+    void SetCount(int count)
+    {
+        if (mUnkC0 == 1)
+            mCount = count;
+    }
 
 private:
     friend class FieldingPredictor;
@@ -80,99 +98,108 @@ private:
     int mCount;                  // 0x04 number of current candidates
     int mCurrent;                // 0x08 index of the chosen candidate
     Candidate mEntries[3];       // 0x0C
-    int mUnkB4;                  // 0xB4 cleared on selection reset
-    int mUnkB8;                  // 0xB8 cleared on selection reset
-    int mUnkBC;                  // 0xBC cleared on selection reset
+    int mNoOut;                  // 0xB4 1 when there is no runner left to put out
+    int mNotClose;               // 0xB8 1 when the out is not close, or there is none
+    int mUnkBC;                  // 0xBC 1 for an out in time, not a force, with one runner left
     int mUnkC0;                  // 0xC0 cleared on full reset
     LivePlayUpdateMark mUnkC4;    // 0xC4 cleared with the selection
 };
 
-// One entry in the four-record live-play task array. The name records its stride.
-// In progress: the precise role of the task fields is unresolved.
-struct BaseTaskRecord2C {
-    void Reset();
-    BaseTaskRecord2C() { Reset(); }
-    virtual ~BaseTaskRecord2C() {}
+// Two runners a double play may put out, in the order of the outs. The name is ours.
+struct OutPair {
+    OutPair()
+    {
+        mSlots[0] = mSlots[1] = -1;
+        mMargins[0] = mMargins[1] = -1.0f;
+    }
 
-    int mUnk0;                  // 0x00 -1 on reset
-    int mUnk4;                  // 0x04 -1 on reset
-    int mUnk8;                  // 0x08 -1 on reset
-    int mUnkC;                  // 0x0C -1 on reset
-    int mUnk10;                 // 0x10 cleared on reset
-    int mUnk14;                 // 0x14 cleared on reset
-    float mUnk18;               // 0x18 99.0 on reset
-    float mUnk1C;               // 0x1C 99.0 on reset
-    float mUnk20;               // 0x20 -1.0 on reset
-    cPlayer* mPlayer;           // 0x24 0 until a player is assigned
+    int mSlots[2];               // 0x00 the runners' field slots
+    float mMargins[2];           // 0x08 seconds the ball is there before each runner
 };
 
-// One entry in a four-record live-play table. The name records its stride.
-// In progress: these fields are known from the reset, but their uses are unresolved.
-struct BaseTaskRecord34 {
+// Where one runner is bound, and when they get there. The name is ours.
+struct RunnerForecast {
     void Reset();
-    BaseTaskRecord34() { Reset(); }
-    virtual ~BaseTaskRecord34() {}
+    RunnerForecast() { Reset(); }
+    virtual ~RunnerForecast() {}
 
-    int mUnk0;                   // 0x00 cleared on reset
-    int mUnk4;                   // 0x04 cleared on reset
-    int mUnk8;                   // 0x08 cleared on reset
-    float mUnkC;                 // 0x0C -99.0 on reset
-    float mUnk10;                // 0x10 -99.0 on reset
-    float mUnk14;                // 0x14 -99.0 on reset
-    float mUnk18;                // 0x18 -99.0 on reset
-    float mUnk1C;                // 0x1C -99.0 on reset
-    float mUnk20;                // 0x20 -99.0 on reset
-    float mUnk24;                // 0x24 -99.0 on reset
-    float mUnk28;                // 0x28 -99.0 on reset
-    float mUnk2C;                // 0x2C -99.0 on reset
+    int mBase;                  // 0x00 the base they are making for, -1 for none
+    int mLastBase;              // 0x04 the last base they reached
+    int mNextBase;              // 0x08 the base after mBase, or home
+    int mForceBase;             // 0x0C the base they are forced to, or -1
+    int mAdvancing;             // 0x10 1 if mBase is past mLastBase
+    int mOffBase;               // 0x14 1 while they are on no base
+    float mTime;                // 0x18 seconds to mBase, 99 on reset
+    float mNextTime;            // 0x1C seconds to mNextBase, 99 on reset
+    float mProgress;            // 0x20 how far they are to mBase, 0 to 1, -1 on reset
+    cPlayer* mPlayer;           // 0x24 0 if nobody runs from this slot
 };
 
-// One saved runner entry. Its four-entry table precedes the BaseTaskRecord2C table.
-// In progress: the meaning of the selected values and the remaining fields is unresolved.
-struct SavedRunnerRecord {
-    SavedRunnerRecord() { Reset(); }
-    virtual ~SavedRunnerRecord() {}
+// How long the ball takes to a base when the fielder who has it throws, straight there or by way of
+// another fielder. All times are in seconds. The name is ours.
+struct BaseThrowTimes {
     void Reset();
+    BaseThrowTimes() { Reset(); }
+    virtual ~BaseThrowTimes() {}
 
-    int mSlot;                   // 0x00 returned when this entry qualifies
-    int mKind;                   // 0x04 compared with 2 by the saved-runner lookup
-    float mUnk8;                 // 0x08 value compared against the cutoff
-    int mUnkC;                   // 0x0C must equal 1 for the saved-runner lookup
-    int mUnk10;                  // 0x10 cleared on reset
-    int mUnk14;                  // 0x14 must equal 1 for the saved-runner lookup
-    int mUnk18;                  // 0x18 cleared on reset
-    int mUnk1C;                  // 0x1C cleared on reset
-    int mUnk20;                  // 0x20 cleared on reset
-    cPlayer* mUnk24;             // 0x24 cleared on reset
-    float mUnk28;                // 0x28 -99.0 on reset
-    float mUnk2C;                // 0x2C -99.0 on reset
-    COORD3 mPoint;               // 0x30 gNoCoords until set
+    int mByRelay;                // 0x00 1 if the relay is sooner
+    int mUnk4;                   // 0x04 always the same as mByRelay
+    int mDirect;                 // 0x08 1 if the straight throw is as soon
+    float mTime;                 // 0x0C the sooner of the next two
+    float mDirectTime;           // 0x10
+    float mRelayTime;            // 0x14 99 when FindRelayMan finds no relay man
+    float mFirstRelease;         // 0x18 until the ball leaves the hand, for the relay man
+    float mFirstFlight;          // 0x1C until it reaches the relay man
+    float mSecondRelease;        // 0x20 until the relay man lets it go
+    float mSecondFlight;         // 0x24 from the relay man to the base
+    float mDirectRelease;        // 0x28 until the ball leaves the hand, for the base
+    float mDirectFlight;         // 0x2C until it reaches the base
 };
 
-// A live-play task record with a field position. The name records its stride.
-// In progress: the values accompanying the position are unresolved.
-struct BaseTaskRecord1C {
+// The out the fielders may make on one runner. The name is ours.
+// In progress: nothing sets mUnk24 to anything but 0.
+struct RunnerOutChance {
+    RunnerOutChance() { Reset(); }
+    virtual ~RunnerOutChance() {}
     void Reset();
-    BaseTaskRecord1C() { Reset(); }
-    virtual ~BaseTaskRecord1C() {}
 
-    float mUnk0;                // 0x00 -99.0 on reset
-    float mUnk4;                // 0x04 -99.0 on reset
-    COORD3 mPoint;              // 0x08 gNoCoords until set
-    float mUnk14;               // 0x14 -1.0 on reset
+    int mBase;                   // 0x00 where to get the runner, -1 for nowhere
+    int mKind;                   // 0x04 an eOutKind, 0 on reset
+    float mBallDistance;         // 0x08 from the ball to the base, squared
+    int mInTime;                 // 0x0C 1 if the ball gets there before the runner
+    cPlayer* mRunner;            // 0x10
+    int mForced;                 // 0x14 1 if the runner is forced to the base
+    int mClose;                  // 0x18 1 if ball and runner get there at about the same time
+    int mNotClose;               // 0x1C 1 if one of them is there well before the other
+    int mByRelay;                // 0x20 1 if the throw goes by way of another fielder
+    int mUnk24;                  // 0x24 role unknown
+    float mTime;                 // 0x28 seconds until a force is made, or -1
+    float mMargin;               // 0x2C seconds the ball is there before the runner
+    COORD3 mPoint;               // 0x30 where to run with the ball, gNoCoords for a throw
 };
 
-// The smaller live-play task record. The name records its stride.
-// In progress: the precise role of the task fields is unresolved.
-struct BaseTaskRecord14 {
+// How long the fielder who has the ball needs to run to a base or to its base path. The name is ours.
+struct BaseRunTimes {
     void Reset();
-    BaseTaskRecord14() { Reset(); }
-    virtual ~BaseTaskRecord14() {}
+    BaseRunTimes() { Reset(); }
+    virtual ~BaseRunTimes() {}
 
-    float mUnk0;                // 0x00 -99.0 on reset
-    int mUnk4;                  // 0x04 -1 on reset
-    int mUnk8;                  // 0x08 cleared on reset
-    int mUnkC;                  // 0x0C cleared on reset
+    float mBaseTime;            // 0x00 seconds to the base, -99 on reset
+    float mPathTime;            // 0x04 seconds to mPathPoint, -99 on reset
+    COORD3 mPathPoint;          // 0x08 the nearest point on the path from the base before
+    float mPathShare;           // 0x14 how far along the path that is, 0 to 1, -1 on reset
+};
+
+// When the fielder who covers a base gets there. The name is ours.
+struct BaseCoverTimes {
+    void Reset();
+    BaseCoverTimes() { Reset(); }
+    virtual ~BaseCoverTimes() {}
+
+    float mTime;                // 0x00 in seconds, -99 on reset
+    int mSlot;                  // 0x04 who covers the base, -1 on reset
+    int mInTime;                // 0x08 1 if they get there before a throw does
+    int mLate;                  // 0x0C 1 if they get there after it
 };
 
 // The fielder who covers each base. The name is ours.

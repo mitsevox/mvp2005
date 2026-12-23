@@ -279,6 +279,10 @@ add_relocations:
 - source: .text:0x80141568
   type: ha
   target: lbl_8061E978
+# The 0 that the help with a ground ball takes for the height of the meeting point (GetHelp).
+- source: .text:0x802A2464
+  type: ha
+  target: lbl_805DE078
 
 # The happiness of the club that GetClubHappiness keeps: the low half sits after a branch, so dtk leaves
 # this high half as a plain number.
