@@ -7,7 +7,10 @@
 #include "common/ai/fielder/liveplaydata.h"
 #include "common/ai/fielder/liveplaytasks.h"
 
+class cCameraView;
+class cFielderAI;
 class cFielderAIPrivate;
+class cRunnerAI;
 struct cFielderCommandSet;
 
 // The heading of the way from one point to another.
@@ -75,6 +78,17 @@ public:
     float mScheduledTime;  // 0x04 time updated when the option list is built
 };
 
+// Where and when a fielder can meet the ball. The name is ours.
+struct BallMeetingPoint {
+    COORD3 mPoint;               // 0x00 in inches on the field
+    float mTime;                 // 0x0C seconds from now
+    float mMargin;               // 0x10 seconds the fielder has to spare, negative if late
+    int mFound;                  // 0x14 1 once there is such a point
+    int mNearlyInTime;           // 0x18 1 for a fielder less than a second late
+    int mNearlyInAir;            // 0x1C 1 if a second quicker would catch it in the air
+    int mInAir;                  // 0x20 1 if the ball has not come down by then
+};
+
 // Works out where and when each fielder meets the live ball. The name is ours.
 class FieldingPredictor : public virtual cLivePlayData {
 public:
@@ -86,9 +100,12 @@ public:
     int FindUnassistedForce();
     int FindLastEligibleRunnerSlot();
     int ChooseMode4Action();
+    void FindMeetingPoint(cBallActor* ball, cPlayer* fielder, const float* delay,
+                          BallMeetingPoint* meeting);
     void UpdateEstimates(int option);
     bool ChoosePlay(cFielderCommandSet* commands);
     int ChooseMode2Action();
+    int GetHitDepth(int given, const COORD3* point);
     int FindStealBase();
     int FindLeadingRunnerBase(int* occupied);
     int ChooseMode3Action();
@@ -143,6 +160,47 @@ struct FieldingTimes {
     float mUnk18;                // 0x18 2 on reset
     int mUnk1C;                  // 0x1C cleared on reset
     int mUnk20;                  // 0x20 set on reset
+};
+
+// Which bases need somebody to cover them, going by where the runners are bound. The name is ours.
+class BaseCoverNeeds {
+public:
+    BaseCoverNeeds(int mode, cFielderAI* fielderAI, cRunnerAI* runnerAI)
+        : mMode(mode), mFielderAI(fielderAI), mRunnerAI(runnerAI)
+    {
+        Reset();
+    }
+    void Reset()
+    {
+        for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base)
+            mBases[base].Reset();
+    }
+    void Find();
+    void SetNeeded(int base, int needed) { mBases[base].mNeeded = needed; }
+
+    struct Base {
+        void Reset()
+        {
+            mNeeded = 0;
+            mMayBeNeeded = 0;
+            mRunner = 0;
+        }
+
+        int mNeeded;       // 0x0 1 if somebody has to cover the base
+        int mMayBeNeeded;  // 0x4 1 if somebody may have to, for a runner who can go on to it
+        cPlayer* mRunner;  // 0x8 the runner it is for
+    };
+
+    int mMode;              // 0x00 how the runners count, 0 or 1
+    cFielderAI* mFielderAI; // 0x04
+    cRunnerAI* mRunnerAI;   // 0x08
+    Base mBases[NUM_BASES]; // 0x0C
+};
+
+// A player the camera shows. The name is ours.
+struct PlayerInView {
+    float mScore;      // 0x0 higher the farther the player is from the middle of the view
+    cPlayer* mPlayer;  // 0x4
 };
 
 // The slot of the fielder the user would switch to, or -1.
@@ -330,7 +388,9 @@ protected:
     void AssignFirstTasks(cFielderCommandSet* commands);
     void CoverPlay(int play);
     void SetAssistTime(float time) { mAssistTime = time; }
+    void SetWindDownTime(float time) { mWindDownTime = time; }
     void UpdateAssistTime();
+    void PlayBall(int slot, int option);
     void Unk801F174C(int state);
     void EndPlayForThirdOut(int slot);
     cPlayer* GetBallPlayerFor(cBallActor* ball, cPlayer* player);
@@ -348,6 +408,22 @@ protected:
     void StartLivePlay4();
     void PredictBallInPlay();
     void AssignBaseCovers(int option);
+    void AssignBaseCover(int base, int option);
+    void FindBaseCover(int base);
+    void ImproveBaseCover(int base, int slot);
+    void FindRundownBackups(int from, int to);
+    void AssignRundownCovers(int from, int to);
+    void WindDownPlay(int slot);
+    bool ShouldAwaitBall(int slot, int base, cBallActor* ball, cPlayer** player);
+    bool TakeBackLeftBase(int base, int slot);
+    void QueueTask6(int taskMode, int taskOption, int unk);
+    void QueueTask14(int taskMode, int taskOption);
+    void QueueTask31(float time, int slot);
+    void QueueTask34(float time, const COORD3* point, cPlayer* runner);
+    void QueuePickoffThrow(int base);
+    bool IsFielderInView(int slot);
+    void FindPlayersInView(PlayerInView* found, int* count, cCameraView* view);
+    void BringOutfieldersIn();
     bool IsOneFielderBusyAtMost();
     void Unk801F1CA0();
     void Unk801F7EA4();
@@ -502,7 +578,7 @@ protected:
     cFielderAIUnkC4 mBaseControls; // 0x0C4 defending-side control history
     float mAssistTime;            // 0x0E8 seconds the user has before the game moves their fielder
     float mUnkEC;                 // 0x0EC cleared on reset
-    float mUnkF0;                 // 0x0F0 cleared on reset
+    float mWindDownTime;          // 0x0F0 random seconds set as the play winds down, else -1
     float mPlayTimeLeft;          // 0x0F4 seconds before the play is called over
     FieldingTimes mTimes;         // 0x0F8
 };

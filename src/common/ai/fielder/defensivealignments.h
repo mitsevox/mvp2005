@@ -4,6 +4,7 @@
 #ifndef DEFENSIVEALIGNMENTS_H
 #define DEFENSIVEALIGNMENTS_H
 
+#include "common/ai/team/defstrategymgr.h"
 #include "gamelib/tunables.h"
 #include "realcore/realmath.h"
 
@@ -197,6 +198,12 @@ public:
     // As above, for the given alignment indexes and outfield depth setting.
     FielderSpot GetSpot(int position, int infield, int override, int outfield, int depthSetting,
                         int mode);
+    // As above, for the standard alignments.
+    FielderSpot GetStandardSpot(int position, int mode)
+    {
+        return GetSpot(position, kInfieldStandard, kOverrideNone, kOutfieldStandard, kDepthNormal,
+                       mode);
+    }
     COORD3 GetBaseCoverSpot(int base, cBallActor* ball, cPlayer* fielder, const COORD3* position);
     int PickCoverSide(int base, const COORD3& from, int side, int onSide);
     COORD3 GetBaseCoords(int base);

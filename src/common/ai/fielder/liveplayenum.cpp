@@ -10,6 +10,8 @@
 #include "common/animation/actiongoal5.h"
 #include "common/animation/chooser.h"
 
+extern "C" void fn_8020D5D4(FielderSlotRules* rules, cBallActor* ball, cPlayer* fielder,
+                            const float* delay, BallMeetingPoint* meeting);
 extern "C" int fn_8020B944(FieldingPredictor* predictor, cFielderCommandSet* commands);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 extern "C" int ReportDebugMessage(const char* format, ...);
@@ -389,6 +391,29 @@ void FieldingPredictor::ResetPositions()
     for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
          it.GetPosition() != cPositionIterator::END; ++it)
         mPredictions.mPositions[it.GetPosition()].Reset();
+}
+
+// Works out where a fielder can meet the ball, delay seconds from now at the earliest, and whether
+// that is in the air. When it is not, it also works out whether being a second quicker would do.
+// Last it says whether they are late by less than a second.
+void FieldingPredictor::FindMeetingPoint(cBallActor* ball, cPlayer* fielder, const float* delay,
+                                         BallMeetingPoint* meeting)
+{
+    meeting->mInAir = 0;
+    fn_8020D5D4(this, ball, fielder, delay, meeting);
+    if (meeting->mFound) {
+        meeting->mInAir = HasTimeBeforeBallEvent(meeting->mTime);
+        if (!meeting->mInAir) {
+            meeting->mNearlyInAir = 0;
+            float quicker = meeting->mTime - 1.0f;
+            quicker = MAX(quicker, 0.0f);
+            if (HasTimeBeforeBallEvent(quicker))
+                meeting->mNearlyInAir = 1;
+        }
+    }
+    meeting->mNearlyInTime = 0;
+    if (meeting->mMargin < 0.0f && meeting->mMargin > -1.0f)
+        meeting->mNearlyInTime = 1;
 }
 
 // Works out the runners' choices again, once in each update of the live play.
@@ -973,6 +998,61 @@ int FieldingPredictor::ChooseMode3Action()
 
     const int choices[4] = {1, 60, 61, 62};
     return choices[base];
+}
+
+// How deep a batted ball is hit: 2 in the infield, 1 to the shallow outfield and 0 past it. With
+// given set it goes by the point, and the limits are 60 and 210 feet from home. Otherwise it goes
+// by the spot worked out for the ball, and they are 90 and 230 feet. A ball past the second limit
+// also counts as 1 when the fielder who gets it has it within 4.3 seconds, or when the point is
+// given and nobody is found to get it. A ball without given set that is still 0, goes over the
+// wall and comes with a point of all zeros is 3.
+int FieldingPredictor::GetHitDepth(int given, const COORD3* point)
+{
+    cPlayerFieldingTuning* tuning = GetDefender(INFIELD_PITCHER)->GetFieldingTuning();
+    int depth;
+    if (given == 1) {
+        float distance = GroundLengthSquared(*point);
+        if (distance < FEET_SQUARED(tuning->GetGivenInfieldFeet()))
+            depth = 2;
+        else if (distance < FEET_SQUARED(tuning->GetGivenShallowFeet()))
+            depth = 1;
+        else
+            depth = 0;
+        if (!depth) {
+            int slot = mPredictions.mUnk4B4[0].mSlot;
+            float time = -1.0f;
+            if (slot != -1) {
+                time = mPredictions.mPositions[slot].mUnk18;
+            } else {
+                for (int i = 0; i < 9; i++) {
+                    slot = mPredictions.mUnk448[i].mSlot;
+                    if (mPredictions.mPositions[slot].mUnk4C == 1) {
+                        time = mPredictions.mPositions[slot].mUnk44;
+                        break;
+                    }
+                }
+            }
+            if (time < tuning->GetGivenShallowTime())
+                depth = 1;
+        }
+    } else {
+        float distance = GroundLengthSquared(mPredictions.mUnk568);
+        if (distance < FEET_SQUARED(tuning->GetInfieldFeet()))
+            depth = 2;
+        else if (distance < FEET_SQUARED(tuning->GetShallowFeet()))
+            depth = 1;
+        else
+            depth = 0;
+        if (!depth) {
+            float time = mPredictions.mPositions[mPredictions.mUnk448[0].mSlot].mUnk44;
+            time -= mScene->GetFrameTime();
+            if (time < tuning->GetShallowTime())
+                depth = 1;
+            if (!depth && mScene->mBall->GetOverWallTime() != -1.0f && Same(*point, gZeroCoord3))
+                depth = 3;
+        }
+    }
+    return depth;
 }
 
 // The base a runner is stealing, looking from home back. With a runner already on that base, or on
