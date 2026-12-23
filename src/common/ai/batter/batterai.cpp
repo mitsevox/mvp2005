@@ -20,7 +20,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/animation/sceneobject.h"
 #include "eagl/transform.h"
-#include "unk/debugtext.h"
+#include "common/render/debugtext.h"
 
 // The debug menu's switches for the batting page, each with the value it puts in place of the one
 // worked out.

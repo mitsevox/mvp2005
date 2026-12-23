@@ -12,7 +12,7 @@
 #include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "common/frontend/screens/feingamepmg.h"
 #include "gc/exception/gameloop.h"
-#include "unk/soundbank.h"
+#include "common/audio/soundbank.h"
 
 #include "realcore/realstd/ustr.h"
 

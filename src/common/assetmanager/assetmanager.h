@@ -9,7 +9,7 @@
 #include "realcore/realmath.h"
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/assetmanager/resource_model_banks.h"
-#include "unk/stadiumanims.h"
+#include "common/render/stadiumanims.h"
 
 namespace EAGL { class Model; class TAR; }
 class cFloatColor;

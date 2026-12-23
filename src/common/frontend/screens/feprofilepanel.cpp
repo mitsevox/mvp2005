@@ -4,7 +4,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/fetext.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Starts without the parts of the layout.
 cFEProfilePanel::cFEProfilePanel(const char* name, bool visible, bool enabled, int x, int y,

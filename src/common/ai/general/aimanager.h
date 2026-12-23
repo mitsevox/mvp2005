@@ -33,7 +33,7 @@ class cAIManager;
 class cBackend;
 
 // The link between a scene and the game's audio, which turns its events and its intensity into sounds.
-// The name is ours; its code is with the audio (src/unk/minigamesounds.cpp).
+// The name is ours; its code is with the audio (src/common/audio/minigamesounds.cpp).
 class GameSoundsClient {
 public:
     GameSoundsClient(cTPScene* scene);

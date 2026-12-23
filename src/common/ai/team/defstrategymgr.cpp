@@ -9,7 +9,7 @@
 #include "gc/exception/basepositions.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
-#include "unk/debugtext.h"
+#include "common/render/debugtext.h"
 
 // The debug menu can force the defense's choices. Automatic leaves a choice alone.
 extern bool gForceDefensiveStrategy;

@@ -6,7 +6,7 @@
 
 #include "common/animation/animactor.h"
 #include "common/frontend/ingame/overlaymanager.h"
-#include "unk/stateregistry.h"
+#include "common/stateregistry.h"
 
 class cTPScene;
 

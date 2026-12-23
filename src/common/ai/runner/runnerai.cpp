@@ -17,7 +17,7 @@
 #include "common/animation/movementgoal.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/basepositions.h"
-#include "unk/debugtext.h"
+#include "common/render/debugtext.h"
 
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);

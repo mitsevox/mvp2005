@@ -5,7 +5,7 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fespingroup.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Offers the buttons of the screen and finds the list of options.
 void cFEVideoOptions::OnEnter() {

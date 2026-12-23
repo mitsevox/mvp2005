@@ -4,8 +4,8 @@
 #include "common/ai/general/stadium.h"
 #include "common/ai/general/locationobject.h"
 #include "common/ai/scenes/scene.h"
-#include "unk/native_render_api.h"
-#include "unk/stadiumanims.h"
+#include "common/render/native_render_api.h"
+#include "common/render/stadiumanims.h"
 #include <string.h>
 
 extern "C" int fn_80183EA0(cStadium* stadium, cStadiumComponentSource* source, int component);

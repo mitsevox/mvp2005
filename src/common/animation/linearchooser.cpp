@@ -8,7 +8,7 @@
 #include "common/ai/batter/batterai.h"
 #include "common/ai/scenes/presentationview.h"
 #include "common/camera/cameraview.h"
-#include "unk/debugtext.h"
+#include "common/render/debugtext.h"
 #include <stdlib.h>
 
 // In progress: cLinearChooser::sName ("cLinearChooser", 0x8061E670) belongs here; the object's

@@ -17,11 +17,11 @@
 #include "common/frontend/feingame.h"
 #include "common/inifile.h"
 #include "gc/exception/gameloop.h"
-#include "unk/animclientregistry.h"
-#include "unk/audio.h"
-#include "unk/debugtext.h"
-#include "unk/gamesounds.h"
-#include "unk/native_render_api.h"
+#include "common/animation/animclientregistry.h"
+#include "common/audio/audio.h"
+#include "common/render/debugtext.h"
+#include "common/audio/gamesounds.h"
+#include "common/render/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
 

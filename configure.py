@@ -917,8 +917,9 @@ config.libs = [
     # each between two static-init ends (docs/filemap.md "The gameplay objects"). No source yet;
     # their flags are unproven, so the geomlib flags are only a placeholder until one matches.
     # The rest of EA's game code, one object per stretch between two static-init ends, each with one
-    # header block (docs/filemap.md "The remaining game objects"). No source; names are ours, unk/
-    # where no source path names the folder. Flags are the geomlib placeholder, as for gameplay.
+    # header block (docs/filemap.md "The remaining game objects"). Names are ours. An object
+    # stays in unk/ until a source path or its code says what it is. Flags are the geomlib placeholder,
+    # as for gameplay.
     GameLib(
         "game",
         [
@@ -929,7 +930,7 @@ config.libs = [
             GameObject(NonMatching, "unk/unk_8000C2C4.cpp"),
             GameObject(NonMatching, "unk/unk_8000D650.cpp"),
             GameObject(NonMatching, "unk/unk_8000E618.cpp"),
-            GameObject(NonMatching, "unk/unk_8000F598.cpp"),
+            GameObject(NonMatching, "common/audio/audio_all.cpp"),
             GameObject(NonMatching, "unk/unk_8006902C.cpp"),
             GameObject(NonMatching, "common/database/database_all.cpp"),
             GameObject(NonMatching, "common/frontend/frontend_all.cpp"),
@@ -940,12 +941,12 @@ config.libs = [
             GameObject(NonMatching, "unk/unk_802CB808.cpp"),
             GameObject(NonMatching, "unk/unk_802D73E8.cpp"),
             GameObject(NonMatching, "unk/unk_802F3ABC.cpp"),
-            GameObject(NonMatching, "unk/unk_80303AC4.cpp"),
+            GameObject(NonMatching, "common/render/render_all.cpp"),
             GameObject(NonMatching, "unk/unk_80323B3C.cpp"),
             GameObject(NonMatching, "unk/unk_803249D4.cpp"),
-            GameObject(NonMatching, "unk/unk_80328234.cpp"),
-            GameObject(NonMatching, "unk/unk_8043FDB8.cpp"),
-            GameObject(NonMatching, "unk/unk_8052A208.cpp"),
+            GameObject(NonMatching, "common/debug/debug_all.cpp"),
+            GameObject(NonMatching, "common/frontend/screens/screens_all.cpp"),
+            GameObject(NonMatching, "common/tourneylogic/tourneylogic_all.cpp"),
         ],
     ),
     GameLib(

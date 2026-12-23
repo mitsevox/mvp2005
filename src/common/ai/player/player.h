@@ -18,7 +18,7 @@
 #include "gamelib/animlib/warpslots.h"
 #include "gamelib/corelib/libnode.h"
 #include "gamelib/tunables.h"
-#include "unk/native_render_resources.h"
+#include "common/render/native_render_resources.h"
 
 // The runner slot associated with a base (0 is first, 3 is home).
 int BaseToRunnerSlot(int base);

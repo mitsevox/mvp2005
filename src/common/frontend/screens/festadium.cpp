@@ -19,9 +19,9 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/feunlockables.h"
-#include "unk/audio.h"
-#include "unk/calendar.h"
-#include "unk/native_render_api.h"
+#include "common/audio/audio.h"
+#include "common/calendar.h"
+#include "common/render/native_render_api.h"
 
 #include <stdio.h>
 #include <string.h>

@@ -9,8 +9,8 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/fefticker.h"
-#include "unk/audio.h"
-#include "unk/calendar.h"
+#include "common/audio/audio.h"
+#include "common/calendar.h"
 
 #include <stdio.h>
 

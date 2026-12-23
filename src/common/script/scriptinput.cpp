@@ -5,7 +5,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "gc/exception/gameloop.h"
-#include "unk/screeneffects.h"
+#include "common/render/screeneffects.h"
 
 // The controls read while a script plays.
 enum {

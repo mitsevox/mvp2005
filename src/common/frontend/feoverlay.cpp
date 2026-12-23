@@ -5,7 +5,7 @@
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/screens/fefticker.h"
 #include "common/frontend/screens/fesportstrax.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Has a sound for opening and one for leaving until its owner says otherwise.
 cFEOverlay::cFEOverlay(const char* name, bool visible, bool enabled, int x, int y, int width,

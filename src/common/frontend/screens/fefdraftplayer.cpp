@@ -15,7 +15,7 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
 #include "realcore/realstd/ustr.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Remembers the position that was looked at.
 void cFEFDraftPlayer::OnExited() {

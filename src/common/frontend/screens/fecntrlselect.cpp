@@ -5,7 +5,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 int CheckControllerAvailable(int slot, int checkMode);
 

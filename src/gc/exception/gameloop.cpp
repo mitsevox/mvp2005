@@ -14,9 +14,9 @@
 #include "gc/exception/gameloop.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/mutex.h"
-#include "unk/animclientregistry.h"
-#include "unk/audio.h"
-#include "unk/native_render_api.h"
+#include "common/animation/animclientregistry.h"
+#include "common/audio/audio.h"
+#include "common/render/native_render_api.h"
 #include "unk/padinputmanager.h"
 #include "unk/platformruntime.h"
 

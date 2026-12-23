@@ -101,7 +101,7 @@ private:
 typedef cStandingList<cDivisionStanding, 8> cDivisionStandings;
 typedef cStandingList<cWildCardStanding, 4> cWildCardStandings;
 
-// The standings of one level of play. In progress: the functions are in unk_8052A208.
+// The standings of one level of play. In progress: the functions are in tourneylogic_all.
 class cStandings {
 public:
     enum {

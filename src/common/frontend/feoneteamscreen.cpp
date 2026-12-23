@@ -10,7 +10,7 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/screens/fecontrollerselect.h"
 #include "common/frontend/screens/feuserprofpopup.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 int CheckControllerAvailable(int slot, int checkMode);
 

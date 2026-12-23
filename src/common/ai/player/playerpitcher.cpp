@@ -10,7 +10,7 @@
 #include "common/animation/chooser.h"
 #include "common/frontend/fesettings.h"
 #include "gamelib/gamelib.h"
-#include "unk/debugtext.h"
+#include "common/render/debugtext.h"
 
 // The hook after entering pitching state 2 is empty in retail.
 void cPlayerPitcher::Unk802526D4()

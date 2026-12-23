@@ -9,7 +9,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/screens/feautocomplete.h"
 #include "common/frontend/screens/fesimprogress.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFEFFreeAgentSign::cFEFFreeAgentSign(const char* name, bool visible, bool enabled, int x, int y,

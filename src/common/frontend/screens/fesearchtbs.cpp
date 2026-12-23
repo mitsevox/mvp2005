@@ -4,7 +4,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Runs the command that was picked on the navigation bar.
 void cFESearchTbs::OnNavBar(int command, int pad) {

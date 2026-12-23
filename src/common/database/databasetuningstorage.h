@@ -7,7 +7,7 @@
 class DatabaseQuantizedValues;
 class DatabaseQuantizedValueBank;
 
-// What their constructors do (unk/unk_8052A208.cpp).
+// What their constructors do (common/tourneylogic/tourneylogic_all.cpp).
 extern "C" {
 void fn_8052A220(DatabaseQuantizedValues* values);
 void fn_8052ADDC(DatabaseQuantizedValueBank* bank);

@@ -5,7 +5,7 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/screens/febatpitchinfo.h"
-#include "unk/audio.h"
+#include "common/audio/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFELineupPinchHitter::cFELineupPinchHitter(const char* name, bool visible, bool enabled, int x,

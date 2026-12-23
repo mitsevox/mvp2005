@@ -22,13 +22,13 @@
 #include "common/geomlib/constraintgroup.h"
 #include "eagl/tevstage.h"
 #include "gc/exception/floatcolor.h"
-#include "unk/actorrenderclient.h"
-#include "unk/animclientregistry.h"
-#include "unk/debugtext.h"
-#include "unk/native_render_api.h"
-#include "unk/native_render_model.h"
-#include "unk/particles.h"
-#include "unk/scenerender.h"
+#include "common/render/actorrenderclient.h"
+#include "common/animation/animclientregistry.h"
+#include "common/render/debugtext.h"
+#include "common/render/native_render_api.h"
+#include "common/render/native_render_model.h"
+#include "common/render/particles.h"
+#include "common/render/scenerender.h"
 #include <math.h>
 
 // The tuning of throws and of the way the ball is turned in the hand.

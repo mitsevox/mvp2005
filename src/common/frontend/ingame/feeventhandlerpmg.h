@@ -6,7 +6,7 @@
 
 #include "common/frontend/ingame/feeventhandler.h"
 #include "common/frontend/ingame/fepitchdisplay.h"
-#include "unk/stateregistry.h"
+#include "common/stateregistry.h"
 
 class cFEIngamePMG;
 struct cPitchingGridScore;

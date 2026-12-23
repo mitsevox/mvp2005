@@ -261,7 +261,7 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `unk/unk_8000C2C4.cpp` | 0x8000C2C4..0x8000D650 | 17 | - |
 | `unk/unk_8000D650.cpp` | 0x8000D650..0x8000E618 | 7 | - |
 | `unk/unk_8000E618.cpp` | 0x8000E618..0x8000F598 | 8 | - |
-| `unk/unk_8000F598.cpp` | 0x8000F598..0x8006902C | 2,110 | - |
+| `common/audio/audio_all.cpp` | 0x8000F598..0x8006902C | 2,110 | - |
 | `unk/unk_8006902C.cpp` | 0x8006902C..0x80069F0C | 2 | - |
 | `common/database/database_all.cpp` | 0x80069F0C..0x800A8910 | 1,391 | ingamedata/backend, tablemanager |
 | `common/frontend/frontend_all.cpp` | 0x800A8910..0x80147EBC | 2,791 | ingame/overlaymanagerpmg, ingame/feeventhandlerbmg2, screens/ingame/feingameplayergroup |
@@ -272,19 +272,26 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `unk/unk_802CB808.cpp` | 0x802CB808..0x802D73E8 | 154 | - |
 | `unk/unk_802D73E8.cpp` | 0x802D73E8..0x802DE370 | 116 | - |
 | `unk/unk_802F3ABC.cpp` | 0x802F3ABC..0x80303AC4 | 141 | - |
-| `unk/unk_80303AC4.cpp` | 0x80303AC4..0x80323B3C | 527 | - |
+| `common/render/render_all.cpp` | 0x80303AC4..0x80323B3C | 527 | - |
 | `unk/unk_80323B3C.cpp` | 0x80323B3C..0x803249D4 | 2 | - |
 | `unk/unk_803249D4.cpp` | 0x803249D4..0x80328234 | 68 | - |
-| `unk/unk_80328234.cpp` | 0x80328234..0x803414A4 | 426 | - |
-| `unk/unk_8043FDB8.cpp` | 0x8043FDB8..0x8052A208 | 3,409 | - |
-| `unk/unk_8052A208.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
+| `common/debug/debug_all.cpp` | 0x80328234..0x803414A4 | 426 | - |
+| `common/frontend/screens/screens_all.cpp` | 0x8043FDB8..0x8052A208 | 3,409 | - |
+| `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
-`unk/` names are placeholders: no source path names the object's folder. The others take the folder
-their `.cpp` paths share. A folder can span objects: `common/database/` has files in `database_all`
-and in `unk_8052A208`, so a folder name says where an object's files live, not that the folder is
-one object. Each object gets its real name when its code is read. Every edge is
-exact (a static-init end) except the first mode-code start. The linkonce pool after
-0x803414A4 and the EA library leftovers are not game objects and are not in this table.
+`unk/` names are placeholders: no source path names the object's folder, and it is not settled yet what
+the whole object is. Four objects without a source path have folders of our choice (T4), for what their
+code does: `audio` (sounds and commentary), `render` (drawing the scenes, rain, particles, movies),
+`debug` (the debug menu, with helpers such as dates and curves in the same object) and
+`frontend/screens` (the menu screens). The general helpers of `debug_all` sit in `common/` and
+`common/animation/`. The others take the folder their `.cpp` paths share. `tourneylogic_all` has two
+paths that share only `common/`; we put it in `common/tourneylogic/`, the parent of `audionames.cpp`'s
+folder (a guess), because its code is the offseason, contracts, trades and owner mode. A folder can
+span objects: `common/database/` has files in `database_all` and in `tourneylogic_all`, so a folder
+name says where an object's files live, not that the folder is one object. Each object gets its real
+name when its code is read. Every edge is exact (a static-init end) except the first mode-code start.
+The linkonce pool after 0x803414A4 and the EA library leftovers are not game objects and are not in
+this table.
 
 ## The game objects' data (2026-12-02)
 

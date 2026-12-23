@@ -44,7 +44,7 @@ extern "C" int PollPlatformResetAndDrive(int, int);
 // Prints formatted text on the diagnostic screen at a character position.
 extern "C" void fn_8000C674(short column, short row, const char* format, ...);
 
-// Free memory in each of the game's heaps, in KiB (unk_80328234.cpp).
+// Free memory in each of the game's heaps, in KiB (debug_all.cpp).
 extern "C" {
 unsigned int GetDefaultHeapFreeKiB();
 unsigned int GetDefaultHeapLargestFreeBlockKiB();

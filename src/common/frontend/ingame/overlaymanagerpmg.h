@@ -11,7 +11,7 @@
 #include "common/frontend/ingame/overlaymanager.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
-#include "unk/stateregistry.h"
+#include "common/stateregistry.h"
 
 class cPitchingGrid;
 

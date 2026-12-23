@@ -7,8 +7,8 @@
 #include "common/database/ownerfinances.h"
 #include "common/database/season.h"
 #include "gc/exception/gameloop.h"
-#include "unk/native_render_api.h"
-#include "unk/native_render_model.h"
+#include "common/render/native_render_api.h"
+#include "common/render/native_render_model.h"
 
 // Builds the scorekeeper with a fresh game and default settings.
 cBackend::cBackend(cGameConditions* conditions) : mConditions(conditions), mSettings(0)

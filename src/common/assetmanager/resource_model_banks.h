@@ -2,7 +2,7 @@
 #define RESOURCE_MODEL_BANKS_H
 
 #include "common/assetmanager/assetmanager_io.h"
-#include "unk/native_render_resources.h"
+#include "common/render/native_render_resources.h"
 
 class RenderModelSnapshot;
 

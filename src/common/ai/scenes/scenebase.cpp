@@ -5,7 +5,7 @@
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
 #include "gc/exception/gameloop.h"
-#include "unk/animclientregistry.h"
+#include "common/animation/animclientregistry.h"
 
 #include <string.h>
 
