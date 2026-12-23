@@ -639,7 +639,7 @@ void cPlayer::Init()
     mFlag71C_1000 = 0;
     SetActions(0, 0);
     mFloat624 = 0.0f;
-    mShownLevel = 3;
+    mShownLevel = kFarthestModelLevel;
     mDrawnLevel = 4;
     for (i = 0; i < 4; i++)
         mArea[i] = LIGHT_AREA_FIELD;
@@ -1404,7 +1404,7 @@ int cPlayer::IsVisible(int track, const cPresentationView* view, int isPitchCame
 cActorRenderClient* cPlayer::GetBodyPart()
 {
     if (!mBodyPart)
-        mBodyPart = (cActorRenderClient*)mModel.FindPart(24);
+        mBodyPart = (cActorRenderClient*)mModel.FindPart(kPartBody);
     return mBodyPart;
 }
 
@@ -1412,7 +1412,7 @@ cActorRenderClient* cPlayer::GetBodyPart()
 cActorRenderClient* cPlayer::GetHeadPart()
 {
     if (!mHeadPart)
-        mHeadPart = (cActorRenderClient*)mModel.FindPart(25);
+        mHeadPart = (cActorRenderClient*)mModel.FindPart(kPartHead);
     return mHeadPart;
 }
 
@@ -1420,7 +1420,7 @@ cActorRenderClient* cPlayer::GetHeadPart()
 cActorRenderClient* cPlayer::GetShadowPart()
 {
     if (!mShadowPart)
-        mShadowPart = (cActorRenderClient*)mModel.FindPart(26);
+        mShadowPart = (cActorRenderClient*)mModel.FindPart(kPartShadow);
     return mShadowPart;
 }
 
@@ -1468,7 +1468,6 @@ COORD3 cPlayer::GetHeadingVector()
     return forward;
 }
 
-extern EAGL::Transform EAGLAnimationBuffer[90];
 
 extern "C" {
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
@@ -1584,7 +1583,7 @@ void cPlayer::PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place
     }
     float* pose = mNodeAB8->GetPose();
     mNodeAB8->GetSkeleton()->PoseSQTToGlobal(pose, EAGLAnimationBuffer, 0);
-    cJointMatrix matrices[90];
+    cJointMatrix matrices[kPoseBoneCount];
     const int* joints = gShapedNodes;
     for (int i = 0; i < gNumShapedNodes; i++) {
         int joint = joints[i];
@@ -1864,7 +1863,7 @@ int cPlayer::IsAnimatedThisFrame(int level)
         if (level && !isCalling && lbl_8061E9F4 % 2 == 1)
             isAnimated = 0;
     } else if (mSlot == 13 || mSlot == 17) {
-        if (level == 3 && lbl_8061E9F4 % 3 != 2)
+        if (level == kFarthestModelLevel && lbl_8061E9F4 % 3 != 2)
             isAnimated = 0;
     } else if (lbl_806201C8) {
         COORD3 position = mPosition;
@@ -2273,7 +2272,6 @@ int gHideMoundShadow = 0;      // nothing sets it
 float gMoundShadowHeight = 1.0f; // how far above the mound its shadow is drawn
 extern cActorRenderClient* gMoundPart; // the part of the ballpark's model that is the mound
 extern COORD3 gShadowLightPosition;
-extern COORD4 gShadowColour;
 extern COORD3 LocalLightDirection;
 extern EAGL::Transform TextureProjectionMatrix;
 extern "C" {
@@ -2293,11 +2291,6 @@ static inline bool GetPrimState(const EAGL::Model::Variable* variable, EAGL::Geo
         return true;
     }
     return false;
-}
-
-static inline void SetShadowColour(const COORD4& colour)
-{
-    gShadowColour = colour;
 }
 
 // What the light that casts the shadow sees: from 4 feet away to far beyond the player.

@@ -309,7 +309,7 @@ void cTPScene::Reset()
 }
 
 // The stadium lights read the colour of the ground through this geometry.
-void* cTPScene::GetLightGeometry()
+cShadowMap* cTPScene::GetLightGeometry()
 {
     if (mLightCollider)
         return mLightCollider->mShadowMap;
@@ -1096,7 +1096,7 @@ void cTPScene::LoadActorTextures()
                 SYNCTASK_run(0);
             }
         }
-        lbl_8061FEDC->Unk80316B8C(1);
+        lbl_8061FEDC->FinishLoadingBar(1);
     }
 }
 

@@ -170,15 +170,19 @@ inline void cDepthOfFieldBlend::Clear()
     mVisualize = false;
 }
 
-// The part of the render manager that other libraries call. In progress: what the slots do is
-// unknown.
+// Called with the models of the players, the bats and the ball when they are loaded and when the ballpark's
+// light changes. Does nothing in this build.
+void LightModel(EAGL::Model* model);
+
+// The part of the render manager that other libraries can call: they draw a picture of their own on
+// the screen, and text in the font that is always loaded.
 class cRenderManagerBase
 {
 public:
-    virtual void Slot1() = 0;
-    virtual void Slot2() = 0;
-    virtual void Slot3() = 0;
-    virtual void Slot4() = 0;
+    virtual void BeginPicture() = 0;
+    virtual void EndPicture() = 0;
+    virtual cPresentationView* GetView() = 0;
+    virtual void DrawText(float x, float y, const char* text, unsigned int colour) = 0;
 };
 
 // The render client pool keeps the menus' pictures until the frame is drawn. One is a rectangle that
@@ -208,10 +212,10 @@ class cRenderManager : public cRenderManagerBase
 {
 public:
     cRenderManager();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
+    virtual void BeginPicture();
+    virtual void EndPicture();
+    virtual cPresentationView* GetView() { return GetDefaultView(); }
+    virtual void DrawText(float x, float y, const char* text, unsigned int colour);
     virtual ~cRenderManager();
 
     static cRenderManager* Get();
@@ -232,6 +236,9 @@ public:
     // Every picture is drawn between these two. Every caller passes 3.
     void BeginPicture(int mode);
     void EndPicture(int mode);
+    // Called around the drawing of a shadow. Both do nothing in this build.
+    void BeginShadow();
+    void EndShadow();
     // How high the ground is that shadows fall on.
     void SetReferenceHeight(float height);
     // Takes over the colour of the players' shadows.
@@ -246,13 +253,15 @@ public:
     void ShowMessage(const unsigned short* message, int drawLines);
     // Places the loading bar on the screen, in fractions of its width and height.
     void SetLoadingBarArea(float left, float top, float width, float height);
-    void Unk80316B88(int bar);
-    void Unk80316B8C(int bar);
+    // Called when a loading bar appears and after it is full. Both do nothing in this build.
+    void StartLoadingBar(int bar);
+    void FinishLoadingBar(int bar);
     void Unk80316BC0(int);
     void RestoreScreenClear();
     // Makes the texture that the shadows under the players are drawn into.
     void CreateTextureTarget();
-    void Unk80313BCC();
+    // Loads the font that is always there.
+    void LoadReservedFont();
     void ReleaseTextureTarget();
     // Change the picture between progressive scan and interlaced. The screen stays black until
     // ShowScreen.
@@ -336,6 +345,8 @@ private:
     // and the television takes it.
     void SetUpScreen(int width, int height, int colourDepth, int zDepth, bool waitForRefresh);
     void RegisterRenderStates();
+    // Called as the size of the picture is set, before and after the frame buffers are made. Both do
+    // nothing in this build.
     void Unk80312DA8();
     void Unk80312DAC(int);
     void InitShapeDraw();
