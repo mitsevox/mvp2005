@@ -25,12 +25,10 @@
 #include "gc/exception/positioniterator.h"
 #include "realcore/realmem.h"
 #include "common/render/debugtext.h"
+#include "common/input/controllers.h"
 
 #include <string.h>
 
-float ReadControllerAngle(int slot, int control);
-bool IsPadAngleWithinEighthTurn(float from, float to);
-bool IsPadAngleWithinTolerance(float from, float to, float tolerance);
 cPlayerAction* CreateTeleportAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
 cPlayerAction* CreateFlyBallBatterRoundAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
 cPlayerAction* CreateAdvanceAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
@@ -47,10 +45,6 @@ cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
 extern int gForceRunnerLeadoffLength;
 extern int gStolenBaseHeld;
 extern cStolenBaseEvent gHeldStolenBase;
-extern const float lbl_805E50AC;
-extern const float lbl_805E50B4;
-extern const float lbl_805E50BC;
-extern const float lbl_805E50C4;
 }
 
 // How far the runners step off with the pitch, in inches: a runner on second goes further.
@@ -1256,15 +1250,15 @@ bool cRunnerAIPrivate::ReadLeadControls(int* advanceSelected, int* retreatSelect
     *advanceAll = 0;
     *retreatAll = 0;
     int controller = mScene->GetControllerSlot(3);
-    float push = ReadControllerValue(controller, 0xCA);
+    float push = ReadControllerValue(controller, CONTROL_RUNNER_LEAD);
     if (push < 0.5f)
         return false;
 
-    float angle = ReadControllerAngle(controller, 0xCA);
-    *advanceSelected = IsPadAngleWithinEighthTurn(angle, lbl_805E50BC);
-    *retreatSelected = IsPadAngleWithinEighthTurn(angle, lbl_805E50AC);
-    *advanceAll = IsPadAngleWithinEighthTurn(angle, lbl_805E50B4);
-    *retreatAll = IsPadAngleWithinEighthTurn(angle, lbl_805E50C4);
+    float angle = ReadControllerAngle(controller, CONTROL_RUNNER_LEAD);
+    *advanceSelected = IsPadAngleWithinEighthTurn(angle, kPadAngleLeft);
+    *retreatSelected = IsPadAngleWithinEighthTurn(angle, kPadAngleRight);
+    *advanceAll = IsPadAngleWithinEighthTurn(angle, kPadAngleUp);
+    *retreatAll = IsPadAngleWithinEighthTurn(angle, kPadAngleDown);
     return true;
 }
 
@@ -3414,7 +3408,7 @@ void cRunnerAIPrivate::UpdateSelectedRunner() {
         mSelectedRunner = 0;
     if (mScene->GetControllerSlot(3) != -1) {
         if (mSelectedRunner) {
-            float push = ReadControllerValue(mScene->GetControllerSlot(3), 0xC9);
+            float push = ReadControllerValue(mScene->GetControllerSlot(3), CONTROL_RUNNER_SLIDE);
             if (push <= 0.4f) {
                 cPlayer* batter = mScene->GetCurrentBatter();
                 if (mSelectedRunner->mSlot != 10 || !mSelectedRunner->mFlag04_2 || !batter ||

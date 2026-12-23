@@ -15,6 +15,7 @@
 #include "common/animation/sceneobject.h"
 #include "common/animation/userpickupballgoal.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/input/controllers.h"
 #include "gc/exception/positioniterator.h"
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
@@ -23,9 +24,6 @@ extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPl
 // Finds the point the ball will come from for a fielder waiting at a base.
 extern "C" int fn_801E1758(cTPScene* scene, cPlayer* fielder, cFielderCommand* command,
                            COORD3* point);
-// The heading in radians of the camera a controller's user looks through.
-extern "C" float fn_802D7F40(int controller);
-extern "C" void fn_802D7B88(int controller, float strength, int kind, int frames);
 
 // The debug setting that has every leading runner draw a pickoff. The setting's name is unknown.
 extern bool gAlwaysPickoff;
@@ -324,7 +322,7 @@ void cFielderAIPrivate::Reset()
     PickoffPlan::Clear();
     FielderReadyStances::Clear();
     mMode = 0;
-    mUnk78C = 11;
+    mPitchCatch = PITCH_CATCH_HELD;
     mMode4Countdown = -1.0f;
     mPitchPending = 0;
     mSecondaryFielderCount = 0;
@@ -764,7 +762,7 @@ void cFielderAIPrivate::ChooseWindupCommands(cFielderCommandSet* commands)
         mPitchPending = released;
         mPitchCatchPoint = gZeroCoord3;
         mPitchCatchTime = -99.0f;
-        mUnk78C = 0;
+        mPitchCatch = 0;
     }
     for (cPositionIterator it(mScene, POSITIONS_BEHIND_PITCHER);
          it.GetPosition() != cPositionIterator::END; ++it) {
@@ -1188,6 +1186,63 @@ void cFielderAIPrivate::ChargeCorner(cFielderCommandSet* commands, int slot)
     command->mUnk24 = 0;
 }
 
+// What becomes of a pitch the batter lets by, for the squared distance between it and the point
+// the catcher reaches for. A ball within 3 feet that is not in the dirt is always caught, and one
+// 3.5 feet away or more never is. In between, and in the dirt, they roll for it. With no runner on
+// and not two strikes it does not matter where the ball goes: one in the dirt counts as any other,
+// and a miss is harmless. A pitchout is always just that.
+int cFielderAIPrivate::ChooseCatch(float distance, cPlayer* catcher, int runnerOn, int inDirt)
+{
+    bool twoStrikes = mScene->mBackend->mGame.mState->GetStrikes() == 2;
+    if (!runnerOn && !twoStrikes)
+        inDirt = 0;
+    int kind;
+    if (mScene->mUnk700->mPitcherAI->IsPitchout() == 1) {
+        kind = PITCH_CATCH_PITCHOUT;
+    } else if (distance < FEET_SQUARED(3.0f) && !inDirt) {
+        kind = PITCH_CATCH_HELD;
+    } else if (distance < FEET_SQUARED(3.5f)) {
+        if (!RollCatch(distance, catcher, inDirt)) {
+            if (!runnerOn && !twoStrikes)
+                kind = PITCH_CATCH_HARMLESS;
+            else
+                kind = inDirt == 1 ? PITCH_CATCH_NOT_BLOCKED : PITCH_CATCH_MISSED;
+        } else {
+            kind = inDirt == 1 ? PITCH_CATCH_BLOCKED : PITCH_CATCH_HELD;
+        }
+    } else {
+        if (!runnerOn && !twoStrikes)
+            kind = PITCH_CATCH_HARMLESS;
+        else
+            kind = PITCH_CATCH_OUT_OF_REACH;
+    }
+    return kind;
+}
+
+// Rolls whether the catcher stops a pitch that is hard to catch. The better they field the better
+// the odds: 20 to 60 percent for a ball in the dirt within 3 feet, 10 to 40 percent for one
+// further off, and 30 to 60 percent for one that is not in the dirt.
+bool cFielderAIPrivate::RollCatch(float distance, cPlayer* catcher, int inDirt)
+{
+    const float nearMost = 60.0f;
+    const float nearLeast = 20.0f;
+    const float farMost = 40.0f;
+    const float farLeast = 10.0f;
+    const float airMost = 60.0f;
+    const float airLeast = 30.0f;
+    float chance = 0.0f;
+    if (inDirt) {
+        if (distance < FEET_SQUARED(3.0f))
+            chance = nearLeast + (nearMost - nearLeast) * catcher->mFielding;
+        else
+            chance = farLeast + (farMost - farLeast) * catcher->mFielding;
+    } else {
+        chance = airLeast + (airMost - airLeast) * catcher->mFielding;
+    }
+#line 2702 "/mvp2004/source/common/ai/fielder/fielderaiprivate.cpp"
+    return catcher->mScene->RandomFloat(100.0f, __FILE__, __LINE__) < chance;
+}
+
 // Holds every fielder off the walls and fences.
 void cFielderAIPrivate::KeepFieldersOffWalls()
 {
@@ -1211,7 +1266,7 @@ void cFielderAIPrivate::RumbleForCatch(int controller, float speed)
     if (controller != -1) {
         float strength = speed * 0.01f;
         strength = strength > 1.0f ? 1.0f : strength < 0.5f ? 0.5f : strength;
-        fn_802D7B88(controller, strength, 1, 8);
+        StartControllerRumble(controller, RUMBLE_GAME, 8, strength);
     }
 }
 
@@ -3034,9 +3089,9 @@ int cFielderAIPrivate::ReadStickDirection(COORD3* direction, float deadZone)
 {
     int pushed = 0;
     int controller = mScene->GetControllerSlot(4);
-    float heading = fn_802D7F40(controller);
-    float angle = ReadControllerAngle(controller, 188);
-    float push = ReadControllerValue(controller, 188);
+    float heading = GetSampledViewHeading(controller);
+    float angle = ReadControllerAngle(controller, CONTROL_FIELDER_MOVE);
+    float push = ReadControllerValue(controller, CONTROL_FIELDER_MOVE);
     if (push > deadZone) {
         pushed = 1;
         heading = -heading;
@@ -3057,11 +3112,11 @@ int cFielderAIPrivate::ReadStickPoint(int slot, COORD3* point, float* push)
     int pushed = 0;
     int controller = mScene->GetControllerSlot(4);
     *push = 3.0f;
-    float value = ReadControllerValue(controller, 188);
+    float value = ReadControllerValue(controller, CONTROL_FIELDER_MOVE);
     if (value > 1.0f)
         value = 1.0f;
-    float heading = fn_802D7F40(controller);
-    float angle = ReadControllerAngle(controller, 188);
+    float heading = GetSampledViewHeading(controller);
+    float angle = ReadControllerAngle(controller, CONTROL_FIELDER_MOVE);
     cPlayer* fielder = mScene->GetLineupPlayer(4, slot);
     const float deadZone = 0.04f;
     if (value > deadZone) {
@@ -3090,7 +3145,7 @@ int cFielderAIPrivate::Unk801E85D0(int, COORD3, COORD3*, float*, int*)
 bool cFielderAIPrivate::IsFieldingControl189Active(int, COORD3*, float*)
 {
     int controller = mScene->GetControllerSlot(4);
-    float input = ReadControllerValue(controller, 189);
+    float input = ReadControllerValue(controller, CONTROL_FIELDER_RIGHT_STICK);
     SetControlInput(input);
     return input > 0.2f;
 }

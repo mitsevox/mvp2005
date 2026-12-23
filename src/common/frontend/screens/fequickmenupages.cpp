@@ -14,6 +14,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/screens/fequickmenu.h"
+#include "common/input/controllers.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/gameloop.h"
 
@@ -31,7 +32,7 @@ void GoToMenu(const char* name, int side) {
         cFESettings::Get()->mData.mController = controller;
         ReadPadBackendWord();
         gFirstGameLoop->mPaused = 1;
-        fn_802D7ADC();
+        DisableControllerRumble();
     }
     cFEScreenName screen;
     screen = name;

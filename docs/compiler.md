@@ -239,6 +239,11 @@ Two build rules came with it (`GameObject` in `configure.py`):
   between geomlib.h's path and `EAGL::GCBuffer::mbegin` in all 32 objects is what `cAnimClientBase`'s
   constructor passes to `SetName` (`tp.h` reads `animactor.h`). A string of ours that the original
   lacks means an inline that belongs in another header.
+- **Texts such an inline shares with the code (2026-12-23).** ProDG writes a text once in an object,
+  where it first has it. "0" stands behind the path of EAGL's `FnPoseBlender.h`, the condition of an
+  assert, in every game object that reads that header. Code further on that uses "0" reads that
+  copy. The inline is lost, so our object has the text later; a `shared` row of `leftover_data.tsv`
+  moves it (the cameras).
 - **Constants of pooled functions (2026-12-23).** The kept copy of a pooled function reads the
   `.rodata` of the first object that wrote it: cPadInput's constructor reads 1.0 at 0x805A3AD8, in
   `gc/nativepad.cpp`. The asm's copy names that constant as `symbols.txt` does, so for a Matching unit

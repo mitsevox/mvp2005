@@ -161,6 +161,7 @@ enum eGameEvent {
     TEAMEVENT_MANAGER_APPROACHES_UMP = 0x99,
     TEAMEVENT_MANAGER_KICKS_IT_UP_A_NOTCH = 0x9A,
     TEAMEVENT_MANAGER_ARGUES_CALL_WITH_UMP = 0x9B,
+    CONTROLLEREVENT_INSERTEDREMOVED = 0x9C,
     FE_EVENT_RETURN_FROM_PAUSE_MENU = 0x9E,
     FE_EVENT_RETURNING_TO_INGAME = 0x9F,
     FE_EVENT_WINDOWFOCUSLOST = 0xA0,
@@ -681,7 +682,8 @@ public:
 // The pitcher throws to a base with a runner on it.
 class cPickoffThrowEvent : public cGameEvent {
 public:
-    cPickoffThrowEvent();
+    cPickoffThrowEvent() : cGameEvent(PLAYEREVENT_PICK_OFF_THROW) {}
+    virtual ~cPickoffThrowEvent() {}
 
     void SetBase(int base);
 
@@ -1337,6 +1339,13 @@ public:
     virtual ~cNewSongEvent() {}
 
     int mSong; // 0x08 its id, one of gSongIds (audio.h)
+};
+
+// A controller was plugged in or out, or one that the game needs is missing.
+class cControllerInsertedRemovedEvent : public cGameEvent {
+public:
+    cControllerInsertedRemovedEvent() : cGameEvent(CONTROLLEREVENT_INSERTEDREMOVED) {}
+    virtual ~cControllerInsertedRemovedEvent() {}
 };
 
 // Reads the record an event carries, or returns 0 when the event came without one of its own.

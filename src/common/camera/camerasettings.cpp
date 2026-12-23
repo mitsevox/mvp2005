@@ -15,6 +15,7 @@
 #include "gamelib/gamelib.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/gameloop.h"
+#include "common/input/controllers.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,8 +29,8 @@ extern int lbl_806EEADC; // how often the timer ticks in a second
 // What the controls of the controller do for the debug camera and for a pole that is turned by
 // hand.
 enum eCameraControl {
-    kControlMove = 0x41, // the right stick: ahead, back and to the sides
-    kControlTurn = 0x42, // the left stick
+    kControlMove = CONTROL_DEBUG_CAMERA_MOVE, // the right stick: ahead, back and to the sides
+    kControlTurn = CONTROL_DEBUG_CAMERA_TURN, // the left stick
     kControlRise = 0x43, // up and down; for a pole, how wide the picture is
     kControlCircleDistance = 0x45,
     kControlNarrower = 0x46,
@@ -39,13 +40,6 @@ enum eCameraControl {
     kControlBatter = 0x4A,
     kControlTurnBatter = 0x4B
 };
-
-// The four ways a stick is pushed.
-extern const float lbl_805E50AC; // right
-extern const float lbl_805E50B4; // up
-extern const float lbl_805E50BC; // left
-extern const float lbl_805E50C4; // down
-bool IsPadAngleWithinEighthTurn(float from, float to);
 
 // Finds a camera's settings by their text name.
 cCameraTunables* cCameraBasic::Find(const char* name) {
@@ -528,14 +522,14 @@ COORD3 cDebugCameraManual::Move(COORD3 position, cCameraView* view) {
     float sideways = 0.0f;
     float up = 0.0f;
     float angle = ReadControllerAngle(controller, kControlMove);
-    if (IsPadAngleWithinEighthTurn(angle, lbl_805E50B4))
+    if (IsPadAngleWithinEighthTurn(angle, kPadAngleUp))
         forward = 1.0f;
-    if (IsPadAngleWithinEighthTurn(angle, lbl_805E50C4))
+    if (IsPadAngleWithinEighthTurn(angle, kPadAngleDown))
         forward = -1.0f;
     forward *= Abs(ReadControllerValue(controller, kControlMove)) * speed;
-    if (IsPadAngleWithinEighthTurn(angle, lbl_805E50AC))
+    if (IsPadAngleWithinEighthTurn(angle, kPadAngleRight))
         sideways = 1.0f;
-    if (IsPadAngleWithinEighthTurn(angle, lbl_805E50BC))
+    if (IsPadAngleWithinEighthTurn(angle, kPadAngleLeft))
         sideways = -1.0f;
     sideways *= Abs(ReadControllerValue(controller, kControlMove)) * speed;
     up = ReadControllerValue(controller, kControlRise) * -speed;
@@ -554,13 +548,13 @@ COORD3 cDebugCameraManual::Turn(COORD3 angles, cCameraView*) {
     speed *= 1.0f - ReadControllerValue(controller, kControlSlower);
     push = ReadControllerValue(controller, kControlTurn);
     angle = ReadControllerAngle(controller, kControlTurn);
-    if (IsPadAngleWithinEighthTurn(angle, lbl_805E50AC))
+    if (IsPadAngleWithinEighthTurn(angle, kPadAngleRight))
         angles.y -= push * speed;
-    if (IsPadAngleWithinEighthTurn(angle, lbl_805E50BC))
+    if (IsPadAngleWithinEighthTurn(angle, kPadAngleLeft))
         angles.y += push * speed;
-    if (IsPadAngleWithinEighthTurn(angle, lbl_805E50B4))
+    if (IsPadAngleWithinEighthTurn(angle, kPadAngleUp))
         angles.x -= push * speed;
-    if (IsPadAngleWithinEighthTurn(angle, lbl_805E50C4))
+    if (IsPadAngleWithinEighthTurn(angle, kPadAngleDown))
         angles.x += push * speed;
     angles.x = CLAMP(angles.x, -1.5707964f, 1.5707964f);
     angles.z = CLAMP(angles.z, -3.1415927f, 3.1415927f);
@@ -756,18 +750,18 @@ void cCameraPole::FindPosition(int track, COORD3* position, cCameraView* view, b
         float speed = 12.0f * (3.141593f / 180.0f);
         speed *= 1.0f - ReadControllerValue(controller, kControlSlower);
         float pitch = 0.0f;
-        if (IsPadAngleWithinEighthTurn(angle, lbl_805E50B4))
+        if (IsPadAngleWithinEighthTurn(angle, kPadAngleUp))
             pitch = 1.0f;
-        if (IsPadAngleWithinEighthTurn(angle, lbl_805E50C4))
+        if (IsPadAngleWithinEighthTurn(angle, kPadAngleDown))
             pitch = -1.0f;
         pitch *= Abs(ReadControllerValue(controller, kControlTurn)) * speed * speed;
         const float margin = 0.4f;
         mPolePitch += pitch;
         mPolePitch = CLAMP(mPolePitch, -(1.5707964f - margin), 1.5707964f - margin);
         float heading = 0.0f;
-        if (IsPadAngleWithinEighthTurn(angle, lbl_805E50AC))
+        if (IsPadAngleWithinEighthTurn(angle, kPadAngleRight))
             heading = 1.0f;
-        if (IsPadAngleWithinEighthTurn(angle, lbl_805E50BC))
+        if (IsPadAngleWithinEighthTurn(angle, kPadAngleLeft))
             heading = -1.0f;
         heading *= Abs(ReadControllerValue(controller, kControlTurn)) * speed * speed;
         mPoleHeading += heading;

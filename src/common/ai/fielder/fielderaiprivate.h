@@ -219,6 +219,8 @@ public:
     int GetSpotState(cPlayer* fielder, const COORD3& spot);
     bool IsNearSpot(cPlayer* fielder, const COORD3& spot);
     COORD3 GetFacing(cPlayer* fielder, const COORD3& point, int target);
+    int ChooseCatch(float distance, cPlayer* catcher, int runnerOn, int inDirt);
+    bool RollCatch(float distance, cPlayer* catcher, int inDirt);
     void RumbleForCatch(int controller, float speed);
     void KeepFieldersOffWalls();
     void RestoreRecentFielderFlag();
@@ -294,7 +296,7 @@ private:
     float mMode4Countdown;        // 0x778 time remaining in mode 4
     COORD3 mPitchCatchPoint;      // 0x77C where the pitch reaches the catcher, in inches
     int mPitchPending;            // 0x788 set at the release until the catcher has reacted
-    int mUnk78C;                  // 0x78C fielder state code consulted by the AI manager
+    int mPitchCatch;              // 0x78C what becomes of the pitch, an ePitchCatch, or 0
     float mPitchCatchTime;        // 0x790 scene time in seconds of the catch, or -99
     int mSecondaryFielderCount;    // 0x794
     int mPrimaryFielderCount;      // 0x798

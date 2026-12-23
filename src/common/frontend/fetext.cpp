@@ -7,11 +7,11 @@
 #include "realcore/realstd/ustr.h"
 #include "realgraph/realfont/font.h"
 #include "common/render/native_render_api.h"
+#include "common/input/controllers.h"
 
 #include <ctype.h>
 #include <string.h>
 
-extern "C" int fn_802D7EE4(int slot);
 // An empty text.
 extern unsigned short lbl_8061AC58[];
 
@@ -245,7 +245,7 @@ int cFEText::AlignLeft(const unsigned short* text)
 bool cFEText::CheckPointer(cFEScreen* screen)
 {
     if (mEditable && mEnabled)
-        fn_802D7EE4(GetId());
+        GetControllerBackendWord(GetId());
     return false;
 }
 

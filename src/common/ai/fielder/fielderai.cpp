@@ -254,10 +254,10 @@ float cFielderAI::GetCachedUnk7B8()
     return mPrivate->GetCachedFieldingDistance();
 }
 
-// Supplies the fielder state code tested by the scene and AI manager.
-int cFielderAI::GetUnk78C()
+// What becomes of the pitch, as worked out for the catcher.
+int cFielderAI::GetPitchCatch()
 {
-    return mPrivate->mUnk78C;
+    return mPrivate->mPitchCatch;
 }
 
 // Supplies both fielding estimates used to decide whether a runner can advance to a base.

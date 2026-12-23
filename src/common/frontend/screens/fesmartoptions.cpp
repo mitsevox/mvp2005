@@ -11,11 +11,7 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/feunksmartoptions.h"
 #include "common/frontend/screens/feunpluggedctrl.h"
-
-int CheckControllerAvailable(int slot, int checkMode);
-
-// Whether a controller can shake.
-extern "C" int fn_802D7D64(int pad);
+#include "common/input/controllers.h"
 
 // Makes the rows. They live as long as the screens of the layout.
 cFESmartOptions::cFESmartOptions(const char* name, bool visible, bool enabled, int x, int y,
@@ -316,7 +312,7 @@ void cFESmartOptions::OnWaitFrame(cFEMenuScreen* screen) {
 void cFESmartOptions::UpdateRumbleRows() {
     for (int option = OPTION_RUMBLE_1; option <= OPTION_RUMBLE_4; ++option) {
         int pad = option - OPTION_RUMBLE_1;
-        if (!CheckControllerAvailable(pad, 0) || !fn_802D7D64(pad))
+        if (!CheckControllerAvailable(pad, 0) || !ControllerHasRumble(pad))
             FindRow((eFEOption)option)->GetGroup()->SetEnabled(false);
         else
             FindRow((eFEOption)option)->GetGroup()->SetEnabled(true);

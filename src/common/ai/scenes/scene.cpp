@@ -1,5 +1,6 @@
 // The scene supplies gameplay AI with controller, roster and player state.
 // EA's scene.cpp path appears at 0x801A0B04. The file's extent within ai_all is still open.
+#include "common/main/tp.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/bench/benchai.h"
@@ -45,11 +46,12 @@
 #include "common/render/debugtext.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
-#include "unk/padrecord.h"
+#include "common/input/padinput.h"
 #include "common/render/particles.h"
 #include "common/render/scenerender.h"
 #include "common/render/stadiumanims.h"
 #include "common/render/screeneffects.h"
+#include "common/input/controllers.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,8 +69,8 @@ inline void SampleSceneNormalPair(cRandomGenerator* random, float& x, float& y)
 {
     float u, v, radius;
     do {
-        u = random->Random(10000, "C:/mvp2004/source/common/main/tp.h", 463) * 0.0001f * 2.0f - 1.0f;
-        v = random->Random(10000, "C:/mvp2004/source/common/main/tp.h", 463) * 0.0001f * 2.0f - 1.0f;
+        u = RandomFraction(random) * 2.0f - 1.0f;
+        v = RandomFraction(random) * 2.0f - 1.0f;
         radius = u * u + v * v;
     } while (radius >= 1.0f);
     radius = Sqrt(-2.0f * logf(radius) / radius);
@@ -1101,9 +1103,6 @@ void cTPScene::LoadActorTextures()
         lbl_8061FEDC->FinishLoadingBar(1);
     }
 }
-
-int GetControllerDeviceCount();
-cPadInput* GetControllerDevice(int slot);
 
 extern int lbl_8061CA40; // the controllers are being recorded
 extern int lbl_8061CA44; // games until they are recorded again

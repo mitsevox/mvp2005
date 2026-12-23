@@ -67,7 +67,7 @@ void cFEIngameEndOfGame::Init() {
 void cFEIngameEndOfGame::OnEnter() {
     ReadPadBackendWord();
     gFirstGameLoop->mPaused = true;
-    fn_802D7ADC();
+    DisableControllerRumble();
     mMenu = Get("MENUOPTIONS", true)->AsGridGroup();
     ClearId();
     Get("GAMEPAUSED", true)->AsGroup()->SetVisible(false);

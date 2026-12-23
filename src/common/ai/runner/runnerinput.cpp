@@ -36,16 +36,16 @@ inline int cRunnerAIPrivate::GetSlideForStick(float angle, float push) {
     const float narrow = 0.26179942f;
     const float wide = 1.5707965f;
     int slide = 11;
-    if (!IsPadAngleWithinTolerance(angle, lbl_805E50C4, narrow)) {
-        if (IsPadAngleWithinTolerance(angle, lbl_805E50B4, narrow)) {
+    if (!IsPadAngleWithinTolerance(angle, kPadAngleDown, narrow)) {
+        if (IsPadAngleWithinTolerance(angle, kPadAngleUp, narrow)) {
             slide = 16;
-        } else if (IsPadAngleWithinTolerance(angle, lbl_805E50BC, wide)) {
+        } else if (IsPadAngleWithinTolerance(angle, kPadAngleLeft, wide)) {
             slide = 12;
-            if (IsPadAngleWithinTolerance(angle, lbl_805E50B4, wide))
+            if (IsPadAngleWithinTolerance(angle, kPadAngleUp, wide))
                 slide = 14;
-        } else if (IsPadAngleWithinTolerance(angle, lbl_805E50AC, wide)) {
+        } else if (IsPadAngleWithinTolerance(angle, kPadAngleRight, wide)) {
             slide = 13;
-            if (IsPadAngleWithinTolerance(angle, lbl_805E50B4, wide))
+            if (IsPadAngleWithinTolerance(angle, kPadAngleUp, wide))
                 slide = 15;
         }
     }
@@ -74,8 +74,8 @@ void cRunnerAIPrivate::SteerSlide(int phase, cRunnerCommands* commands) {
         int controller = mScene->GetControllerSlot(3);
         int base = mSelectedRunner->mInt30;
         if (base >= 0 && !leading) {
-            float angle = ReadControllerAngle(controller, 0xC9);
-            float push = ReadControllerValue(controller, 0xC9);
+            float angle = ReadControllerAngle(controller, CONTROL_RUNNER_SLIDE);
+            float push = ReadControllerValue(controller, CONTROL_RUNNER_SLIDE);
             if (push > 0.5f) {
                 cRunnerCommand* command = commands->Get(mSelectedRunner->mSlot);
                 cRunnerCommand* current = mCommands.Get(mSelectedRunner->mSlot);
