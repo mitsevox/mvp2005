@@ -351,14 +351,14 @@ public:
     // Shows the home run celebration, and stops showing it.
     void StartCelebration();
     void StopCelebration();
-    void SelectGameVariant(int setting);
+    void WearDirt(int inning);
     void RefreshInningDisplay();
 
 private:
     void ResetDisplay();
     void UpdateDigits();
     void ShowOwnerChoices();
-    void SetGameVariant(int variant);
+    void SetDirtWear(int wear);
 
     int mDisplayState;          // 0x24 an eDisplayState
     float mDisplayTime;         // 0x28 when the celebration began, in seconds

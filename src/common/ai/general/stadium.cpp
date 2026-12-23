@@ -1326,12 +1326,12 @@ void cStadiumScoreboard::UpdateDigits()
     const int visitorRunsOnes = visitors.GetRuns() % 10;
     const int visitorRunsTens = visitors.GetRuns() / 10 % 10;
 
-    anims->SetFrame(saABT, numberTens, 0);
-    anims->SetFrame(saABO, numberOnes, 0);
-    anims->SetFrame(saBALL, balls, 0);
-    anims->SetFrame(saSTRK, strikes, 0);
-    anims->SetFrame(saOUT, outs, 0);
-    anims->SetFrame(saINN, inning, 0);
+    anims->SetFrame(saSCOREBOARD_ABT, numberTens, 0);
+    anims->SetFrame(saSCOREBOARD_ABO, numberOnes, 0);
+    anims->SetFrame(saSCOREBOARD_BALL, balls, 0);
+    anims->SetFrame(saSCOREBOARD_STRK, strikes, 0);
+    anims->SetFrame(saSCOREBOARD_OUT, outs, 0);
+    anims->SetFrame(saSCOREBOARD_INN, inning, 0);
     anims->SetFrame(saSCOREBOARD_HOME_ERRORS, homeErrors, 0);
     anims->SetFrame(saSCOREBOARD_HOME_HITS_ONES, homeHitsOnes, 0);
     anims->SetFrame(saSCOREBOARD_HOME_HITS_TENS, homeHitsTens, 0);
@@ -1342,45 +1342,64 @@ void cStadiumScoreboard::UpdateDigits()
     anims->SetFrame(saSCOREBOARD_VISIT_HITS_TENS, visitorHitsTens, 0);
     anims->SetFrame(saSCOREBOARD_VISIT_SCORE_ONES, visitorRunsOnes, 0);
     anims->SetFrame(saSCOREBOARD_VISIT_SCORE_TENS, visitorRunsTens, 0);
-    anims->SetFrame(saHI1, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(0) % 10, 0);
-    anims->SetFrame(saVI1, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(0) % 10, 0);
-    anims->SetFrame(saHI2, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(1) % 10, 0);
-    anims->SetFrame(saVI2, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(1) % 10, 0);
-    anims->SetFrame(saHI3, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(2) % 10, 0);
-    anims->SetFrame(saVI3, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(2) % 10, 0);
-    anims->SetFrame(saHI4, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(3) % 10, 0);
-    anims->SetFrame(saVI4, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(3) % 10, 0);
-    anims->SetFrame(saHI5, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(4) % 10, 0);
-    anims->SetFrame(saVI5, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(4) % 10, 0);
-    anims->SetFrame(saHI6, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(5) % 10, 0);
-    anims->SetFrame(saVI6, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(5) % 10, 0);
-    anims->SetFrame(saHI7, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(6) % 10, 0);
-    anims->SetFrame(saVI7, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(6) % 10, 0);
-    anims->SetFrame(saHI8, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(7) % 10, 0);
-    anims->SetFrame(saVI8, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(7) % 10, 0);
-    anims->SetFrame(saHI9, backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(8) % 10, 0);
-    anims->SetFrame(saVI9, backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(8) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_HI1,
+                    backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(0) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_VI1,
+                    backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(0) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_HI2,
+                    backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(1) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_VI2,
+                    backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(1) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_HI3,
+                    backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(2) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_VI3,
+                    backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(2) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_HI4,
+                    backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(3) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_VI4,
+                    backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(3) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_HI5,
+                    backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(4) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_VI5,
+                    backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(4) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_HI6,
+                    backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(5) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_VI6,
+                    backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(5) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_HI7,
+                    backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(6) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_VI7,
+                    backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(6) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_HI8,
+                    backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(7) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_VI8,
+                    backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(7) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_HI9,
+                    backend->mGame.mState->mTeams[TEAM_HOME].GetInningRuns(8) % 10, 0);
+    anims->SetFrame(saSCOREBOARD_VI9,
+                    backend->mGame.mState->mTeams[TEAM_AWAY].GetInningRuns(8) % 10, 0);
 }
 
 // Shows how the infield dirt looks: each step has more wear.
-void cStadiumScoreboard::SetGameVariant(int variant)
+void cStadiumScoreboard::SetDirtWear(int wear)
 {
-    GetScene()->mTextureAnims->SetFrame(saDIRT_WEAR, variant, 0);
+    GetScene()->mTextureAnims->SetFrame(saDIRT_WEAR, wear, 0);
 }
 
-// Chooses one of four scoreboard variants from the scene's setting.
-void cStadiumScoreboard::SelectGameVariant(int setting)
+// The dirt wears as the game goes on: a step more from the third, the fifth and the seventh inning.
+// The innings are counted from 0.
+void cStadiumScoreboard::WearDirt(int inning)
 {
-    int variant = 0;
-    if (setting > 1) {
-        if (setting <= 3)
-            variant = 1;
-        else if (setting <= 5)
-            variant = 2;
+    int wear = 0;
+    if (inning > 1) {
+        if (inning <= 3)
+            wear = 1;
+        else if (inning <= 5)
+            wear = 2;
         else
-            variant = 3;
+            wear = 3;
     }
-    SetGameVariant(variant);
+    SetDirtWear(wear);
 }
 
 // Shows what the owner chose for the ballpark: the colours, and the name on the sign.
@@ -1407,12 +1426,12 @@ void cStadiumScoreboard::ShowOwnerChoices()
     store->SpellStadiumName();
 }
 
-// Updates the scoreboard display and selects its variant for the current inning.
+// Puts the game on the scoreboard, and gives the infield dirt the wear of the inning.
 void cStadiumScoreboard::RefreshInningDisplay()
 {
     UpdateDigits();
     cTPScene* scene = (cTPScene*)mOwner;
-    SelectGameVariant(scene->mBackend->mGame.mState->mState.mInning);
+    WearDirt(scene->mBackend->mGame.mState->mState.mInning);
 }
 
 // Runs the lights of the ballparks that celebrate a home run, and puts them out when it is over.
