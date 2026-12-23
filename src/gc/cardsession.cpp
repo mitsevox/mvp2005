@@ -19,7 +19,6 @@ extern int gDebugFontReady;
 extern FONT gDebugFontData;
 extern FONT* gDebugFont;
 extern int gPlatformPollingGate;
-extern char* kAnyFile;
 
 static const char* kCommentFormat = "%s-%s";
 static const char* kFileExtension = ".dat";
