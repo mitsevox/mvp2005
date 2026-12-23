@@ -38,6 +38,13 @@ extern "C" int GetArchiveMemoryClassId(const ArchiveMemoryClass* holder);
 
 extern "C" int GetPlatformPollingGate();
 
+struct FONT;
+
+// The font that is built into the game, for text before any file is loaded: its letters and the font.
+FONT* GetDebugFontData();
+FONT* GetDebugFont();
+void CreateDebugFont();
+
 // The existing polling ABI takes two unused argument words.
 extern "C" int PollPlatformResetAndDrive(int, int);
 

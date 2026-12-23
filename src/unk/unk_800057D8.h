@@ -1,44 +1,107 @@
 #ifndef UNK_800057D8_H
 #define UNK_800057D8_H
 
+#include "realmemcard/gc_interface.h"
 #include "unk/unk_8016FF40.h"
 
-// In progress. The card-session backend supplies its own storage estimate.
-class cCardRecordSessionBase : public cDeferredCallbackOwner {
-public:
-    virtual unsigned int CalculateBlocks(const cEncodedRecord& record) = 0;
-    virtual int GetRequestedBlocks(int blocks);
-    virtual bool SupportsCardSlot(int slot) = 0;
-
-private:
-    unsigned char mPad3C[0x98]; // Unresolved session state before the native dispatch word.
-};
-
-// In progress. Holds the queued operations and active callback for a card session.
+// In progress. The GameCube's memory card. The card library runs each request and asks for the
+// player's answers; an update function reads its messages every frame until the request has ended.
 class cCardRecordSession : public cCardRecordSessionBase {
 public:
     explicit cCardRecordSession(int slot);
-    virtual unsigned int CalculateBlocks(const cEncodedRecord& record);
-    virtual int GetRequestedBlocks(int blocks);
-    virtual bool SupportsCardSlot(int slot);
+    virtual ~cCardRecordSession();
 
-    // Direct entry. The intervening virtual slots remain unresolved.
-    void PollCallback();
+    virtual unsigned int CalculateBlocks(const cEncodedRecord& record);
+    // An explicit block count already uses the GameCube card's units.
+    virtual int GetRequestedBlocks(int blocks) { return blocks; }
+    virtual bool SupportsCardSlot(int slot);
+    virtual void SetFileName(cEncodedRecord& record);
+    virtual int CardExists(int slot);
+    virtual void OpenCardScreen();
+    virtual void AddFileSize(const unsigned short* name, int bytes, bool first);
+    virtual void PollCallback();
+    virtual void SetCurrentFileName();
+    virtual void Load();
+    virtual void Save();
+    virtual void Delete();
+    virtual void StartGame();
+    virtual void GetCardInfo();
+    virtual void ListFiles();
 
 private:
-    typedef void (cCardRecordSession::*Callback)();
+    typedef void (cCardRecordSession::*UpdateCallback)();
 
-    enum {
-        kCallbackIdle = 0,
-        kCallbackPending = 2,
-        kCallbackComplete = 8
+    enum { MAX_FILES = 5 };
+
+    // A kind of save that the game makes.
+    struct RequiredFile {
+        const unsigned short* mName;
+        int mFound; // Set when the search at the start has found it.
+        int mBlocks;
     };
 
-    unsigned char mPadD8[0x6C]; // Unresolved card state before the current callback.
-    Callback mPollingCallback;
-    unsigned char mPad14C[0x108]; // Unresolved card state after the current callback.
+    // The parts of a record in its file, by number.
+    enum Segment { SEGMENT_HEADER, SEGMENT_DATA, SEGMENT_ICON, SEGMENT_BANNER };
+
+    // Which part of the file is being moved.
+    enum TransferStep { TRANSFER_NONE, TRANSFER_HEADER, TRANSFER_DATA };
+
+    // In front of each picture. The card wants the picture alone.
+    enum { PICTURE_HEADER_SIZE = 0x40 };
+
+    virtual void MakeFileName(cEncodedRecord& record);
+    void FillFileInfo();
+    void UpdateStartGame();
+    void UpdateCardInfo();
+    void UpdateListFiles();
+    void SortRecords();
+    void UpdateDelete();
+    void UpdateLoad();
+    void UpdateSave();
+    void SetMessage(const Realmc::GCMessage* message);
+    void SetNoSpaceMessage(const Realmc::GCMessage* message);
+    void SetOverwriteMessage(const Realmc::GCMessage* message);
+    void ShowMessage(const Realmc::GCMessage* message);
+
+    // Copies the texts of the buttons under the dialog.
+    void SetOptions(const Realmc::GCMessage* message) {
+        Option* options = mOptions;
+        options[0].mText = message->mData.mOptionCount > 0 ? message->mData.mOptionText[0] : 0;
+        options[1].mText = message->mData.mOptionCount > 1 ? message->mData.mOptionText[1] : 0;
+        options[2].mText = message->mData.mOptionCount > 2 ? message->mData.mOptionText[2] : 0;
+        options[3].mText = message->mData.mOptionCount > 3 ? message->mData.mOptionText[3] : 0;
+    }
+
+    // Frees the text that was written for the last dialog.
+    void FreeMessageText() {
+        if (mOwnedText) {
+            delete mOwnedText;
+            mOwnedText = 0;
+        }
+    }
+
+    char mFileName[56];
+    Realmc::FileInfo mFile;
+    Realmc::CardID mCard;
+    UpdateCallback mUpdate; // 0x144 what goes on with the request, null when none is under way
+    Realmc::OpenFileDescriptor* mOpenFile;
+    int mFoundCount; // The saves in the list so far.
+    int mFileCount;
+    Realmc::IconInfo mIcon;
+    Realmc::BannerInfo mBanner;
+    char mTitle[27]; // 0x190 the two lines that the console's card screen shows
+    char mComment[81];
+    unsigned short* mOwnedText; // 0x1FC
+    int mTransferStep;
+    RequiredFile mFiles[MAX_FILES];
+    int mTotalBlocks; // 0x240 the room that all the kinds of save take
+    int mStarting; // Set from the check at the start of the game on.
+    int mLoadPending; // Set when a load is to follow that check.
+    int mOptionsFound; // Set when the check has found the options.
+    int mSavedStarting; // Goes back into mStarting after a load.
 };
 
-extern "C" cCardRecordSession* CreateCardRecordSession(int slot);
+cCardRecordSession* CreateCardRecordSession(int slot);
+void DeleteCardRecordSession(cCardRecordSession* session);
 
 #endif
