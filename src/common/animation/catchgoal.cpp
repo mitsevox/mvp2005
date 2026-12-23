@@ -1447,7 +1447,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
             }
         }
         if (mCatchMode == kCatchModeRun) {
-            // Each of the next three tries stores kCatchModeRun again, though it is this already.
+            // Three of the next four tries store kCatchModeRun again, though it is this already.
             speed = mMovement->CalculateMovementSpeed(player, target, runningPace, &length);
             if (runningPace == kPaceAllOut) {
                 SetStart(&start, player, target, running, 0, 0, 0);
