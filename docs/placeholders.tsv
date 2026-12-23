@@ -1,8 +1,4 @@
 kind	name	where
-class	BaseTaskRecord14	src/common/ai/fielder/liveplaytasks.h
-class	BaseTaskRecord1C	src/common/ai/fielder/liveplaytasks.h
-class	BaseTaskRecord2C	src/common/ai/fielder/liveplaytasks.h
-class	BaseTaskRecord34	src/common/ai/fielder/liveplaytasks.h
 class	DeltaF1	src/eagl/eaglanim.h
 class	DeltaF3	src/eagl/eaglanim.h
 class	FnAnimUnkBase	src/eagl/eaglanim.h
@@ -37,7 +33,6 @@ class	cActionGoal16	src/common/animation/movementgoal.h
 class	cActionGoal17	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cActionGoalUnk5	src/common/animation/actiongoal5.h
-class	cActorRenderClientUnk80305B88	src/common/render/actorrenderclient.h
 class	cFEUnkSmartOptions	src/common/frontend/screens/feunksmartoptions.h
 class	cFielderAIUnkC4	src/common/ai/fielder/liveplayai.h
 class	cPitcherAIUnk38	src/common/ai/pitcher/pitcherai.h
@@ -54,7 +49,6 @@ class	cPlayerValue734	src/common/ai/player/player.h
 class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
 class	cSceneUnk724	src/common/render/scenerender.h
 class	cUnkPrices	src/common/database/owneritems.h
-declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
 declared	ClearUnk8061EA00List	src/common/assetmanager/assetmanager.h
 declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
@@ -78,9 +72,7 @@ declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoalUnk2::IsUnk4CSet	src/common/animation/actiongoal2.h
 declared	cActionGoalUnk5::GetUnk54	src/common/animation/actiongoal5.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
-declared	cActorModelPart::Slot2	src/common/animation/animactor.h
 declared	cActorModelPart::Slot3	src/common/animation/animactor.h
-declared	cActorModelPart::Slot5	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot5	src/common/animation/animactor.h
 declared	cAnimationProvider::Unk802CB768	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB778	src/gamelib/animlib/animationprovider.h
@@ -168,8 +160,6 @@ declared	cMovementRequest::RaiseUnk0C	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk40	src/common/animation/movementgoal.h
-declared	cOutCandidates::ClearUnkB4	src/common/ai/fielder/liveplaytasks.h
-declared	cOutCandidates::GetUnkB8	src/common/ai/fielder/liveplaytasks.h
 declared	cOutCandidates::SetUnk0	src/common/ai/fielder/liveplaytasks.h
 declared	cPadInput::Slot11	src/unk/padrecord.h
 declared	cPickListBase::Unk30	src/common/database/picklist.h
@@ -190,10 +180,6 @@ declared	cRecordCallbackDriver::GetUnk118	src/unk/unk_8016FF40.h
 declared	cRecordCallbackDriver::SetUnk48	src/unk/unk_8016FF40.h
 declared	cRecordCallbackDriver::SetUnk4C	src/unk/unk_8016FF40.h
 declared	cRenderClientPool::ClientSlot5	src/common/render/native_render_model.h
-declared	cRenderManagerBase::Slot1	src/common/render/native_render_api.h
-declared	cRenderManagerBase::Slot2	src/common/render/native_render_api.h
-declared	cRenderManagerBase::Slot3	src/common/render/native_render_api.h
-declared	cRenderManagerBase::Slot4	src/common/render/native_render_api.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
@@ -523,15 +509,8 @@ symbol	Unk801F7EA4__11cLivePlayAI	0x801F7EA4
 symbol	Unk801F7F60__25FieldingAssignmentOptionsii	0x801F7F60
 symbol	Unk801FB084__25FieldingAssignmentOptions	0x801FB084
 symbol	Unk80205684__13cLivePlayData	0x80205684
-symbol	Unk802099F8__17FieldingPredictori	0x802099F8
 symbol	Unk8020D028__16FielderSlotRulesP7cPlayerG6COORD3T2	0x8020D028
-symbol	ClearUnk20__14cOutCandidates	0x80211D14
-symbol	GetUnk4__14cOutCandidates	0x80211DB8
-symbol	GetUnk10__14cOutCandidates	0x80211DCC
-symbol	GetUnk8__14cOutCandidates	0x80211DE0
-symbol	GetUnk18__14cOutCandidates	0x80211DF4
 symbol	GetUnk1C__14cOutCandidates	0x80211E08
-symbol	GetUnk20__14cOutCandidates	0x80211E1C
 symbol	Unk802138AC__11cLivePlayAIfii	0x802138AC
 symbol	Unk802142C8__11cLivePlayAIi	0x802142C8
 symbol	Unk80215F40__11cLivePlayAIP7cPlayeriiiPi	0x80215F40
@@ -681,7 +660,6 @@ symbol	SetUnk80__13cGoalMovementf	0x8028F5CC
 symbol	SetUnk84__13cGoalMovementf	0x8028F5F4
 symbol	HasUnkNodeKind__13cGoalMovement	0x8028F848
 symbol	Slot8__9cHandAnim	0x802A8D24
-symbol	SetUnk10__24cDoublePlayPossibleEventf	0x802A9B84
 symbol	SceneSlot4__10cAnimActor	0x802AB810
 symbol	SceneSlot5__10cAnimActori	0x802AB818
 symbol	ChooserSlot13__7cRandomP7cChoiceP14cChooseContext	0x802AC850
@@ -746,6 +724,7 @@ symbol	Slot47__9cPadInput	0x802DE2FC
 symbol	Slot48__9cPadInput	0x802DE304
 symbol	Slot4__16cPadInputManager	0x802DE340
 symbol	ClientSlot5__10cDebugText	0x80303F28
+symbol	Slot3__18cActorRenderClient	0x803043D0
 symbol	Slot8__16cParticleEmitter	0x8030C584
 symbol	Slot8__9cFxSystem	0x8030CCC4
 symbol	ClientSlot5__16cParticleManager	0x8030D2E4
@@ -754,9 +733,6 @@ symbol	Slot8__16cBeastIrradBlock	0x80311C6C
 symbol	Slot8__19cBeastStadiumRender	0x80311F10
 symbol	Unk80312DA8__14cRenderManager	0x80312DA8
 symbol	Unk80312DAC__14cRenderManageri	0x80312DAC
-symbol	Unk80313BCC__14cRenderManager	0x80313BCC
-symbol	Unk80316B88__14cRenderManageri	0x80316B88
-symbol	Unk80316B8C__14cRenderManageri	0x80316B8C
 symbol	Unk80316BC0__14cRenderManageri	0x80316BC0
 symbol	ClientSlot5__13cTextureAnims	0x8031AC74
 symbol	ClientSlot5__14cGeometryAnims	0x8031B97C
@@ -765,10 +741,6 @@ symbol	ClientSlot5__14cPictureCopier	0x8031CE10
 symbol	Slot8__9cViewport	0x8031DBAC
 symbol	Slot3__14cLevelOfDetail	0x80323970
 symbol	ClientSlot5__19cSharedRenderClient	0x803239BC
-symbol	Slot1__14cRenderManager	0x803239C4
-symbol	Slot2__14cRenderManager	0x803239E8
-symbol	Slot3__14cRenderManager	0x80323A0C
-symbol	Slot4__14cRenderManager	0x80323A2C
 symbol	ClientSlot5__5cRain	0x80323AE0
 symbol	Unk80329AA8__11Unk80329908	0x80329AA8
 symbol	Unk80329AE0__11Unk80329AAC	0x80329AE0
@@ -795,7 +767,6 @@ symbol	Unk290__13cFEMenuScreen	0x803568A8
 symbol	Unk298__13cFEMenuScreen	0x803568AC
 symbol	ClientSlot5__11cDebugLines	0x80357AE4
 symbol	SetUnk50__13LivePlayUnk58i	0x8035BED0
-symbol	ClearUnk20__Q214cOutCandidates9Candidate	0x8035D85C
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318
 symbol	SetUnk10__16cRunnerBaseCacheii	0x8035E688
 symbol	GetUnk10__16cRunnerBaseCachei	0x8035E69C
@@ -1114,7 +1085,6 @@ symbol	gUnk8061D4B0	0x8061D4B0
 symbol	gUnk8061D4DC	0x8061D4DC
 symbol	gUnk8061D51C	0x8061D51C
 symbol	_21cPlayerFieldingTuning.sUnkD55C	0x8061D55C
-symbol	_21cPlayerFieldingTuning.sUnkD560	0x8061D560
 symbol	_21cPlayerFieldingTuning.sUnkD564	0x8061D564
 symbol	_21cPlayerFieldingTuning.sUnkD568	0x8061D568
 symbol	_21cPlayerFieldingTuning.sUnkD56C	0x8061D56C
@@ -1146,7 +1116,6 @@ symbol	_21cPlayerFieldingTuning.sUnkD5DC	0x8061D5DC
 symbol	_21cPlayerFieldingTuning.sUnkD5E0	0x8061D5E0
 symbol	_21cPlayerFieldingTuning.sUnkD5E4	0x8061D5E4
 symbol	_21cPlayerFieldingTuning.sUnkD5E8	0x8061D5E8
-symbol	_21cPlayerFieldingTuning.sUnkD5EC	0x8061D5EC
 symbol	_21cPlayerFieldingTuning.sUnkD5F0	0x8061D5F0
 symbol	_19cThrowMeterTunables.sUnkD600	0x8061D600
 symbol	_19cThrowMeterTunables.sUnkD604	0x8061D604

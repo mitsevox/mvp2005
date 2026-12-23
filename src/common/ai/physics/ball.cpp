@@ -169,8 +169,6 @@ extern float gHeldBallSmoothing;
 extern cSharedRenderClient* lbl_8061FF74;
 
 extern "C" {
-// The matrix that flattens the world to the ground, as light shines from a point.
-void fn_80305AAC(const COORD3* light, MATRIX4* projection, float ground);
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
 }
 
@@ -423,7 +421,7 @@ float cBallActor::DrawPath(int isTrail)
     cPresentationView* view = mScene->mDrawnLayer;
     cBeastLight* light = cBeastLight::Get();
     int count = kPathPoints;
-    cActorRenderClient* part = (cActorRenderClient*)mModel.FindPart(28);
+    cActorRenderClient* part = (cActorRenderClient*)mModel.FindPart(kPartBall);
     EAGL::Model* model = part->mShown.mModel;
     if (isTrail)
         count = GetTrailLength();
@@ -599,7 +597,7 @@ void cBallActor::DrawTrail()
     int track = mScene->mDrawnTrack;
     if (track != 1)
         return;
-    cActorRenderClient* part = (cActorRenderClient*)mModel.FindPart(28);
+    cActorRenderClient* part = (cActorRenderClient*)mModel.FindPart(kPartBall);
     cBeastLight* light = cBeastLight::Get();
     mTrailStrength -= 0.1f;
     if (mTrailStrength <= 0.1f) {
@@ -2359,7 +2357,7 @@ void cBallActor::FindShadowPoint(const COORD3& light, const COORD3& point, COORD
 {
     const float above = 0.5f;
     MATRIX4 projection;
-    fn_80305AAC(&light, &projection, -1.0f);
+    BuildShadowMatrix(light, projection, -1.0f);
     COORD4 projected;
     MATRIX4_vect3mult(&point, &projection, &projected);
     float scale = 1.0f;

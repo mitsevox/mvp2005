@@ -321,14 +321,14 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     lbl_8061B928 = isShowdown || isUnk2;
     if (isShowdown) {
         renderManager->mLoadingBar = 3;
-        renderManager->Unk80316B88(3);
+        renderManager->StartLoadingBar(3);
     } else if (isUnk2) {
         renderManager->mLoadingBar = 1;
-        renderManager->Unk80316B88(1);
+        renderManager->StartLoadingBar(1);
         renderManager->mLoadingBar = 5;
     } else {
         renderManager->mLoadingBar = 1;
-        renderManager->Unk80316B88(1);
+        renderManager->StartLoadingBar(1);
     }
     renderManager->SetLoadingBarArea(left, top, width, height);
 

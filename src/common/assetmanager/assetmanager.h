@@ -631,7 +631,7 @@ private:
 };
 
 // The players are drawn at one of four detail levels. The first is the nearest.
-enum { kModelLevelCount = 4 };
+enum { kModelLevelCount = 4, kFarthestModelLevel = 3 };
 enum { kBodyPartCount = 46 };
 enum { kHeadPartCount = 1 };
 
@@ -718,6 +718,9 @@ enum eScaledBone {
     SCALED_L_HAND,
     NUM_SCALED_BONES
 };
+
+// The number of each of these bones in the skeleton. FindBones sets them.
+extern int gScaledNodes[NUM_SCALED_BONES];
 
 // In progress. Retains the loaded Skeleton object and per-entry cache values.
 class cAssetSkeletonCache {
@@ -1302,6 +1305,8 @@ public:
     int GetLoadedStadium() const { return mStadium.GetStadium(); }
     void ShowStadiumGroups() { mStadium.ShowTaggedGroups(); }
     cBallparkGeometry* GetBallparkGeometry() const { return mStadium.GetBallparkGeometry(); }
+    // The font that is always in memory and not in a file.
+    enum { kReservedFont = 22 };
     FONT* GetReservedFont() const { return mFonts[kReservedFont]; }
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }
@@ -1343,9 +1348,6 @@ private:
         kAnimationsInOneFile = 1,
         kAnimationsInOwnFiles = 2
     };
-
-    // The font that is always in memory and not in a file.
-    enum { kReservedFont = 22 };
 
     enum { kShapeCount = 1475, kResourceCount = 150, kTextureCount = 1450, kFontCount = 30 };
 

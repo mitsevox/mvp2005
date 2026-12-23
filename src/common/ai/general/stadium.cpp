@@ -453,7 +453,7 @@ void cStadium::UpdateWind()
 // out the ones that do not belong to the ballpark as it was built.
 void cStadium::DrawCamAligned(const EAGL::Transform& facing)
 {
-    cActorModelPart* part = mModel.FindPart(STADIUM_PART_CAM_ALIGNED);
+    cActorRenderClient* part = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_CAM_ALIGNED);
     ResourceModelVisibility* visibility = 0;
     if (lbl_8061EA68->mIsOwnerBallpark) {
         visibility = &lbl_8061E978->GetStadiumVisibility()->mCamAligned;
@@ -542,7 +542,7 @@ void cStadium::Update()
     // The sky goes along with the camera.
     bool lowDetail = GetScene()->mDrawnLayer->mViewport->mLowDetail;
     if (!lowDetail) {
-        cActorModelPart* sky = mModel.FindPart(STADIUM_PART_SKY);
+        cActorRenderClient* sky = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_SKY);
         if (sky && gDrawSky) {
             lbl_8061FEDC->SetFog(0);
             EAGL::Transform place;
@@ -1206,7 +1206,7 @@ void cStadium::SetCameraManPosition(const char* name, const COORD3& position)
 // Draws the camera men one by one, each turned to the player or the ball that they film.
 void cStadium::DrawCameraMen(const COORD3& ball, const COORD3& batter, const COORD3& pitcher)
 {
-    cActorModelPart* part = mModel.FindPart(STADIUM_PART_CAMERAMEN);
+    cActorRenderClient* part = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_CAMERAMEN);
     COORD3 ballSpot = ball;
     ballSpot.y = 0.0f;
     COORD3 batterSpot = batter;
@@ -1587,7 +1587,7 @@ void cStadium::DrawUserAligned(const EAGL::Transform& facing)
     static COORD3 first;
     static COORD3 second;
     static COORD3 still;
-    cActorModelPart* part = mModel.FindPart(STADIUM_PART_USER_ALIGNED);
+    cActorRenderClient* part = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_USER_ALIGNED);
     ResourceModelVisibility* visibility = &lbl_8061E978->GetStadiumVisibility()->mUserAligned;
     first.x = 0.0f;
     first.y += 10.01f;

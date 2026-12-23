@@ -106,7 +106,7 @@ public:
     }
 
     // Builds the transform when its position, rotation or scale has changed.
-    const EAGL::Transform* GetCachedTransform() {
+    EAGL::Transform* GetCachedTransform() {
         if (!mMatrixValid)
             BuildTransform();
         mMatrixValid = 1;

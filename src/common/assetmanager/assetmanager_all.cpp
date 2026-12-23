@@ -1090,10 +1090,10 @@ void cBatModels::LoadModels(const char* path, ResourceLoaderHandle* loader, Rend
         char name[16];
         sprintf(name, "%dbat", i + 1);
         model->SetTexture("batl", SHAPE_find(mArchive, name));
-        fn_80314D60(model);
+        LightModel(model);
         models[i].SetModel(model);
         if (names)
-            fn_80305C30(&models[i], names, count, 0);
+            models[i].BindGroups(names, count, 0);
     }
 }
 
@@ -1116,9 +1116,9 @@ void cBatModels::LoadBatShadow()
 void cBatModels::LightModels()
 {
     for (unsigned char i = 0; i < kBatColours; i++)
-        fn_80314D60(mBats[i].GetModel());
+        LightModel(mBats[i].GetModel());
     for (unsigned char i = 0; i < kBatColours; i++)
-        fn_80314D60(mBrokenBats[i].GetModel());
+        LightModel(mBrokenBats[i].GetModel());
 }
 
 // Return the usable capacity established when the pool was created.
@@ -4627,7 +4627,7 @@ void cPackedAssetCache::LoadBodies(int count, int level, ResourceLoaderHandle* h
         EAGL::Model* body = (EAGL::Model*)symbol.data;
         model->mBody.SetModel(body);
         model->mBody.FindGroups(gModelPartNames, kBodyPartCount, 0);
-        fn_80314D60(body);
+        LightModel(body);
     }
     if (level == 0) {
         cAssetSkeletonCache* skeletons = lbl_8061E978->GetSkeletonCache();
@@ -4678,9 +4678,9 @@ void cPackedAssetCache::LightModels()
     for (int level = 0; level < kModelLevelCount; level++) {
         if (mModels[level]) {
             for (int i = 0; i < sModelCounts[level]; i++) {
-                fn_80314D60(mModels[level][i].mBody.mModel);
+                LightModel(mModels[level][i].mBody.mModel);
                 if (mModels[level][i].mSelected->mModel)
-                    fn_80314D60(mModels[level][i].mSelected->mModel);
+                    LightModel(mModels[level][i].mSelected->mModel);
             }
         }
     }
@@ -4874,13 +4874,13 @@ void cPackedAssetCache::LoadHeads(int count, int level, ResourceLoaderHandle* ha
         EAGL::Model* head = (EAGL::Model*)symbol.data;
         model->mHead.SetModel(head);
         model->mHead.FindGroups(&gHairPartName, kHeadPartCount, 0);
-        fn_80314D60(head);
+        LightModel(head);
         EAGL::DynamicLoader::Symbol symbol2004;
         handle2004->mLoader->GetNextSymbol(EAGL::DynamicLoader::ModelType, index2004, symbol2004);
         EAGL::Model* head2004 = (EAGL::Model*)symbol2004.data;
         model->mHead2004.SetModel(head2004);
         model->mHead2004.FindGroups(&gHairPartName, kHeadPartCount, 0);
-        fn_80314D60(head2004);
+        LightModel(head2004);
         FindHeadPoints(&mModels[level][i]);
     }
     handle->mLoader->Release();
@@ -4906,7 +4906,7 @@ void cPackedAssetCache::UnpackHead(const AssetTextureKey*, cPackedAssetBuffer* b
     handle->mLoader->GetNextSymbol(EAGL::DynamicLoader::ModelType, index, symbol);
     EAGL::Model* head = (EAGL::Model*)symbol.data;
     model->mSelected->SetModel(head);
-    fn_80314D60(head);
+    LightModel(head);
     model->mSelected->FindGroups(&gHairPartName, kHeadPartCount, 0);
     FindHeadPoints(model);
     handle->mLoader->Release();
@@ -5155,9 +5155,8 @@ cAssetSkeletonCache::~cAssetSkeletonCache()
     mSkeleton = 0;
 }
 
-// Whether the numbers of the bones are known, and the bones that a profile can scale, in the order of its scales.
+// Whether the numbers of the bones are known.
 extern int gNodesFound;
-extern int gScaledNodes[NUM_SCALED_BONES];
 
 // Finds the number of each bone by its name. Every player has the same skeleton, so once is enough.
 void cAssetSkeletonCache::FindBones(const EAGL::DynamicLoader& loader)

@@ -15,17 +15,17 @@ void cPickoffThrowEvent::SetBase(int base)
     mBase = base;
 }
 
-// The two runners the fielders could get out.
-void cDoublePlayPossibleEvent::SetRunners(cPlayer* first, cPlayer* second)
+// The bases where the fielders could put two runners out.
+void cDoublePlayPossibleEvent::SetBases(int first, int second)
 {
-    mFirstRunner = first;
-    mSecondRunner = second;
+    mFirstBase = first;
+    mSecondBase = second;
 }
 
-// Unknown use: a number that goes with the two runners.
-void cDoublePlayPossibleEvent::SetUnk10(float value)
+// How long before the second runner the ball would be there, in seconds.
+void cDoublePlayPossibleEvent::SetMargin(float margin)
 {
-    mUnk10 = value;
+    mMargin = margin;
 }
 
 // The runner who is chased.
