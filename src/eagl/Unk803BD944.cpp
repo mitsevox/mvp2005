@@ -1400,7 +1400,7 @@ static inline float WrapTime(float time, float start, float end) {
 
 // Quaternions are (x, y, z, w), w the scalar part.
 
-// The rotation b followed by the rotation a. The result can't be one of the inputs.
+// The rotation a followed by the rotation b. The result can't be one of the inputs.
 static inline void QuatMultiply(const COORD4* a, const COORD4* b, COORD4* result) {
     result->x = a->x * b->w - a->y * b->z + a->z * b->y + a->w * b->x;
     result->y = a->x * b->z + a->y * b->w - a->z * b->x + a->w * b->y;
@@ -5645,7 +5645,7 @@ bool FnDeltaF1::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     return true;
 }
 
-// The rotation b followed by the rotation a, where a turns about x only.
+// The rotation a followed by the rotation b, where a turns about x only.
 static inline void QuatMultiplyByX(const COORD4& a, const COORD4& b, COORD4& result) {
     result.x = a.x * b.w + a.w * b.x;
     result.y = a.x * b.z + a.w * b.y;
@@ -5669,7 +5669,7 @@ static inline void QuatMultiplyZ(const COORD4& a, const COORD4& b, COORD4& resul
     result.w = -a.z * b.z + a.w * b.w;
 }
 
-// Three rotations: c about z, then b about y, then a about x.
+// Three rotations: a about x, then b about y, then c about z.
 static inline void QuatMultiplyXYZ(const COORD4& a, const COORD4& b, const COORD4& c,
                                    COORD4& result) {
     COORD4 ab;

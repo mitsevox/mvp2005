@@ -16,4 +16,5 @@ GV4E69-rev0, 0x803D2DFC, 0x5C8 bytes. It plays a track of rotations whose frames
 | interpolate && key < the last frame | 371 instructions, 82.1% | |
 | The test inside if (interpolate) | 364 instructions, 83.4% | |
 | mNumFrames as a short | 372 instructions, 82.5% | |
-| mNumFrames as a bit field of 16 bits | 372 instructions, 86.8% | |
+| mNumFrames as a bit field of 16 bits, unsigned short | 372 instructions, 87.9% | The same code. |
+| mNumFrames as a bit field of 16 bits, unsigned int | 372 instructions, 86.8% | |

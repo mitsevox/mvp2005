@@ -1150,7 +1150,7 @@ public:
         const ChannelParameters* ranges = mChannelParameters;
         return (const DeltaF3Physical*)((const char*)&ranges[mNumBoneOffsets] + bin * GetBinSize());
     }
-    // The steps to a frame of a bin from the frame before it.
+    // The steps from a frame of a bin to the next one.
     const DeltaF3Delta* GetDelta(const DeltaF3Physical* physical, int frame) const {
         return (const DeltaF3Delta*)((const char*)(physical + mNumBoneOffsets) +
                                      frame * GetDeltaSize());
@@ -1211,7 +1211,7 @@ public:
         const ChannelParameters* ranges = mChannelParameters;
         return (const unsigned short*)((const char*)&ranges[mNumBoneOffsets] + bin * GetBinSize());
     }
-    // The steps to a frame of a bin from the frame before it.
+    // The steps from a frame of a bin to the next one.
     const unsigned char* GetDelta(const unsigned short* physical, int frame) const {
         return (const unsigned char*)(physical + mNumBoneOffsets) + frame * mNumBoneOffsets;
     }
