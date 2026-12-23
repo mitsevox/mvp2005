@@ -48,39 +48,38 @@ struct FielderAssignmentState {
     int mOtherFlag;               // 0x0C cleared on reset
 };
 
-// What the live play knows about the runners, with one record for each of the field slots 9 through
-// 12 in every table. The name is ours. In progress: the roles of the leading words and the first
-// three tables are unknown.
-struct FielderRunnerSelection {
-    FielderRunnerSelection() { Reset(); }
-    virtual ~FielderRunnerSelection() {}
+// How soon the ball can be at each base, when each runner gets there, and what outs that makes. It
+// is worked out once an update. The name is ours. In progress: some words have no known role.
+struct LivePlayEstimates {
+    LivePlayEstimates() { Reset(); }
+    virtual ~LivePlayEstimates() {}
     void Reset();
 
-    SavedRunnerRecord* GetSavedRunner(int slot) {
+    RunnerOutChance* GetOutChance(int slot) {
         if (slot < 9 || slot > 12)
             return 0;
-        return &mSavedRunners[slot - 9];
+        return &mOutChances[slot - 9];
     }
 
-    BaseTaskRecord2C* GetRunner(int slot) {
+    RunnerForecast* GetRunner(int slot) {
         if (slot < 9 || slot > 12)
             return 0;
         return &mRunners[slot - 9];
     }
 
-    float mTime;                 // 0x000 scene time when the choices were last made
-    int mUnk4;                   // 0x004 cleared on reset
-    int mUnk8;                   // 0x008 cleared on reset
+    float mTime;                 // 0x000 scene time when they were last worked out
+    int mForceChance;            // 0x004 1 if a force can be tried for
+    int mOutInTime;              // 0x008 1 if the ball beats any runner to their base
     int mUnkC;                   // 0x00C -1 on reset
     int mUnk10;                  // 0x010 -1 on reset
-    int mUnk14;                  // 0x014 cleared on reset
-    int mUnk18;                  // 0x018 cleared on reset
-    BaseTaskRecord34 mUnk1C[4];  // 0x01C
-    BaseTaskRecord1C mUnkEC[4];  // 0x0EC
-    BaseTaskRecord14 mUnk15C[4]; // 0x15C
-    SavedRunnerRecord mSavedRunners[4]; // 0x1AC saved entries for field slots 9 through 12
-    LivePlayUpdateMark mUnk2AC;  // 0x2AC the update the choices were last made in
-    BaseTaskRecord2C mRunners[4]; // 0x2B4 records for field slots 9 through 12
+    int mRunnerCount;            // 0x014 the runners who may still be put out
+    int mUnk18;                  // 0x018 counted with mRunnerCount
+    BaseThrowTimes mThrowTimes[NUM_BASES]; // 0x01C
+    BaseRunTimes mRunTimes[NUM_BASES]; // 0x0EC
+    BaseCoverTimes mCoverTimes[NUM_BASES]; // 0x15C
+    RunnerOutChance mOutChances[4]; // 0x1AC for field slots 9 through 12
+    LivePlayUpdateMark mUnk2AC;  // 0x2AC the update they were last worked out in
+    RunnerForecast mRunners[4];  // 0x2B4 for field slots 9 through 12
 };
 
 // One entry on a fielder's live-play task list. In progress: most of its members have unknown roles.
@@ -430,7 +429,7 @@ struct LivePlaySituation {
     int mUnk34;                   // 0x034 cleared on reset
     int mUnk38;                   // 0x038 cleared on reset
     int mUnk3C;                   // 0x03C cleared on reset
-    int mUnk40;                   // 0x040 a steal does not move the fielders while it is set
+    int mInRundown;               // 0x040 1 while the fielders chase a runner caught between bases
     int mUnk44;                   // 0x044 cleared on reset
     int mUnk48;                   // 0x048 cleared on reset
     int mUnk4C;                   // 0x04C cleared on reset
@@ -440,7 +439,7 @@ struct LivePlaySituation {
     cPlayer* mHurtFielder;        // 0x05C the fielder the batted ball hurt, or 0
     int mHurtKind;                // 0x060 1 or 2: which kind of injury
     int mUnk64;                   // 0x064 cleared on reset
-    int mUnk68;                   // 0x068 1 on reset
+    int mPlayPriority;            // 0x068 an ePlayPriority
     int mUnk6C;                   // 0x06C cleared on reset
     int mUnk70;                   // 0x070 cleared on reset
     int mSelectedFielderSlot;     // 0x074 -1 when none is selected
@@ -454,7 +453,7 @@ struct LivePlaySituation {
     TrackedFielderSlots mTracked;  // 0x188 who is on the ball
     AdditionalFielderSlot mAdditional; // 0x19C
     AssignmentOptionList mOptions; // 0x1A8 the options for the current play
-    FielderRunnerSelection mRunnerSelection; // 0x284 the runners
+    LivePlayEstimates mEstimates; // 0x284 the outs that can be made
     TaskSlotPair mUnk5EC;          // 0x5EC
     LivePlayUnk58 mUnk5FC;         // 0x5FC
     LivePlayUnk20 mUnk654;         // 0x654
@@ -466,6 +465,7 @@ public:
     cDefensiveLineup() : mScene(0) { ResetDefensiveRoster(); }
     cDefensiveLineup(cTPScene* scene) : mScene(scene) { ResetDefensiveRoster(); }
 
+    cTPScene* GetScene() const { return mScene; }
     cBallActor* GetBall() const { return mBall; }
     cPlayer* GetDefender(int slot) const { return mDefenders[slot]; }
     void SetDefender(int slot, cPlayer* player) { *(mDefenders + slot) = player; }
