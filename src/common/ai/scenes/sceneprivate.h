@@ -66,6 +66,7 @@ private:
     void PressPlayButton();
     void DrawCameraMarker();
     void SetSpeed(float speed) { mSpeed = speed; }
+    void SetPosition(const COORD3& position) { mPosition = position; }
 
     cTPScene* mScene;      // 0x00 owns this replay state
     COORD3 mPosition;      // 0x04 replay position

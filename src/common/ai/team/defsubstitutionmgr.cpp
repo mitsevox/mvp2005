@@ -263,10 +263,12 @@ int cDefSubstitutionMgr::WarmUpForMatchup(cPlayer* pitcher, int reason, cPlayer*
 }
 
 // Gets somebody ready to take over, in place of the weaker of the two who are throwing when that is
-// an improvement.
+// an improvement. A visit to a tired pitcher, to give the new one time to get loose, is written
+// here too, but nothing asks for it.
 int cDefSubstitutionMgr::WarmUpReliever(cPlayer* pitcher, int reason) {
     cAIManager* manager = mScene->mUnk700;
     int started = 0;
+    bool visitsMound = false;
     cPlayer* first;
     cPlayer* second;
     mManager->GetBullpenPitchers(pitcher->mInt708, &first, &second);
@@ -322,6 +324,14 @@ int cDefSubstitutionMgr::WarmUpReliever(cPlayer* pitcher, int reason) {
         manager->StartWarmingUp(reliever);
         started = 1;
     }
+    if (started && !mScene->GetPlayer(kSlotPitcher)->mFlag44_1 && mPitchEventCount > 1) {
+#line 672 "C:/mvp2004/source/common/ai/team/defsubstitutionmgr.cpp"
+        if (visitsMound && reason == kReplaceTired &&
+            (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.4f ||
+             (GetScheduledInningsRemaining() > 5 && GetOuts() <= 1)) &&
+            pitcher->mInt708 == mScene->GetRoster()->mState.GetFieldingSide())
+            manager->VisitMound(0);
+    }
     return started;
 }
 
@@ -329,15 +339,17 @@ int cDefSubstitutionMgr::WarmUpReliever(cPlayer* pitcher, int reason) {
 // batter somebody has been kept for, and last a tired arm. Nobody comes out while the other
 // pitcher is up.
 void cDefSubstitutionMgr::ConsiderPitchingChange(cPlayer* pitcher) {
-    int canChange = 0;
-    int hasChanged = 0;
     int urgency = -1;
+    int hasChanged = 0;
+    int canChange = 0;
     if (ShouldKeepPitcher(pitcher, 0)) {
         urgency = GetReplacementUrgency(pitcher);
         PrepareBullpen(pitcher->mInt708, kReplaceAny, urgency);
     } else {
         cPlayer* batter = GetOpposingBatter(pitcher->mInt708);
-        if ((batter && !CanPlayPosition(batter, 0)) || !CanPlayPosition(pitcher, 0))
+        if (batter && !CanPlayPosition(batter, 0))
+            canChange = 1;
+        else if (!CanPlayPosition(pitcher, 0))
             canChange = 1;
         if (canChange == 1) {
             if (!hasChanged && CheckFirstPitcherReplacement(pitcher) == 1)
@@ -630,8 +642,9 @@ int cDefSubstitutionMgr::ShouldWarmUpCloser(cPlayer* pitcher) {
     if (shouldWarmUp) {
         shouldWarmUp = 0;
         int scheduledInnings = GetScheduledInningsRemaining();
-        if ((pitcher->mInt708 == 0 && GetFieldingSide() && scheduledInnings == 1) ||
-            IsAtOrBelowLimit(scheduledInnings, 0))
+        if (pitcher->mInt708 == 0 && GetFieldingSide() && scheduledInnings == 1)
+            shouldWarmUp = 1;
+        else if (IsAtOrBelowLimit(scheduledInnings, 0))
             shouldWarmUp = 1;
         if (shouldWarmUp) {
             int side = pitcher->mInt708;
@@ -640,9 +653,11 @@ int cDefSubstitutionMgr::ShouldWarmUpCloser(cPlayer* pitcher) {
             shouldWarmUp = 0;
             int inningRuns = GetInningRuns(opponent);
             int innings = GetAdjustedInningsRemaining(pitcher->mInt708, 0);
-            if (IsWithinLimits(1, 3, lead) ||
-                (IsNonNegative(lead) && IsBelowLimit(innings, 1) && side == 0) ||
-                (IsWithinLimits(4, 6, lead) && inningRuns + CountRunnersOnBase(side) > 1))
+            if (IsWithinLimits(1, 3, lead))
+                shouldWarmUp = 1;
+            else if (IsNonNegative(lead) && IsBelowLimit(innings, 1) && side == 0)
+                shouldWarmUp = 1;
+            else if (IsWithinLimits(4, 6, lead) && inningRuns + CountRunnersOnBase(side) > 1)
                 shouldWarmUp = 1;
             if (shouldWarmUp && IsCloserHeldBack(pitcher))
                 shouldWarmUp = 0;
@@ -676,9 +691,11 @@ int cDefSubstitutionMgr::ShouldWarmUpSetupMan(cPlayer* pitcher, int excludeClose
         int opponent = GetOpponent(side);
         int lead = GetLead(side);
         int inningRuns = GetInningRuns(opponent);
-        if ((lead >= 1 && lead <= 3) ||
-            (lead > 5 && inningRuns + CountRunnersOnBase(side) > 1) ||
-            (lead == 0 && GetAdjustedInningsRemaining(pitcher->mInt708, 0) <= 1))
+        if (lead >= 1 && lead <= 3)
+            shouldWarmUp = 1;
+        else if (lead > 5 && inningRuns + CountRunnersOnBase(side) > 1)
+            shouldWarmUp = 1;
+        else if (lead == 0 && GetAdjustedInningsRemaining(pitcher->mInt708, 0) <= 1)
             shouldWarmUp = 1;
     }
     return shouldWarmUp;

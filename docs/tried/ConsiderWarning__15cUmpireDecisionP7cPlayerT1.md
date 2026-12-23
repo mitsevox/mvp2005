@@ -6,6 +6,9 @@ the close game flag without a branch for the lower limit.
 
 | Source form | Trial instructions | Trial similarity |
 | --- | ---: | ---: |
+| Nested tests, lead from an inline that takes the game's data | 145 / 145 | 93.8% |
+| Nested tests, second team's runs read through a reference to the game's data | 145 / 145 | 93.1% |
+| Nested tests, inning in a local for the chance and read again for the test | 144 / 145 | 87.2% |
 | One condition for a close and late game (in the source) | 145 / 145 | 88.3% |
 | State of the second team read through the scene, nested tests | 146 / 145 | 88.0% |
 | Second local for the inning in the chance, nested tests | 144 / 145 | 87.2% |
