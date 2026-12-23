@@ -157,6 +157,11 @@ struct FielderTaskList {
             mTasks[i].~FielderTask();
         mCount = 0;
     }
+    // Whether the first task is to cover a base or to back one up.
+    bool IsForBase()
+    {
+        return mCount != 0 && (mTasks[0].mCode == 16 || mTasks[0].mCode == 17);
+    }
     // Takes the first task off the list.
     void RemoveFirst()
     {

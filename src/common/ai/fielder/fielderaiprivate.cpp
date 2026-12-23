@@ -324,7 +324,7 @@ void cFielderAIPrivate::Reset()
     PickoffPlan::Clear();
     FielderReadyStances::Clear();
     mMode = 0;
-    mUnk78C = 11;
+    mPitchCatch = PITCH_CATCH_HELD;
     mMode4Countdown = -1.0f;
     mPitchPending = 0;
     mSecondaryFielderCount = 0;
@@ -764,7 +764,7 @@ void cFielderAIPrivate::ChooseWindupCommands(cFielderCommandSet* commands)
         mPitchPending = released;
         mPitchCatchPoint = gZeroCoord3;
         mPitchCatchTime = -99.0f;
-        mUnk78C = 0;
+        mPitchCatch = 0;
     }
     for (cPositionIterator it(mScene, POSITIONS_BEHIND_PITCHER);
          it.GetPosition() != cPositionIterator::END; ++it) {
@@ -1186,6 +1186,63 @@ void cFielderAIPrivate::ChargeCorner(cFielderCommandSet* commands, int slot)
     command->SetDirection(GetFacing(fielder, spot, 0));
     command->mBase = BASE_HOME;
     command->mUnk24 = 0;
+}
+
+// What becomes of a pitch the batter lets by, for the squared distance between it and the point
+// the catcher reaches for. A ball within 3 feet that is not in the dirt is always caught, and one
+// 3.5 feet away or more never is. In between, and in the dirt, they roll for it. With no runner on
+// and not two strikes it does not matter where the ball goes: one in the dirt counts as any other,
+// and a miss is harmless. A pitchout is always just that.
+int cFielderAIPrivate::ChooseCatch(float distance, cPlayer* catcher, int runnerOn, int inDirt)
+{
+    bool twoStrikes = mScene->mBackend->mGame.mState->GetStrikes() == 2;
+    if (!runnerOn && !twoStrikes)
+        inDirt = 0;
+    int kind;
+    if (mScene->mUnk700->mPitcherAI->IsPitchout() == 1) {
+        kind = PITCH_CATCH_PITCHOUT;
+    } else if (distance < FEET_SQUARED(3.0f) && !inDirt) {
+        kind = PITCH_CATCH_HELD;
+    } else if (distance < FEET_SQUARED(3.5f)) {
+        if (!RollCatch(distance, catcher, inDirt)) {
+            if (!runnerOn && !twoStrikes)
+                kind = PITCH_CATCH_HARMLESS;
+            else
+                kind = inDirt == 1 ? PITCH_CATCH_NOT_BLOCKED : PITCH_CATCH_MISSED;
+        } else {
+            kind = inDirt == 1 ? PITCH_CATCH_BLOCKED : PITCH_CATCH_HELD;
+        }
+    } else {
+        if (!runnerOn && !twoStrikes)
+            kind = PITCH_CATCH_HARMLESS;
+        else
+            kind = PITCH_CATCH_OUT_OF_REACH;
+    }
+    return kind;
+}
+
+// Rolls whether the catcher stops a pitch that is hard to catch. The better they field the better
+// the odds: 20 to 60 percent for a ball in the dirt within 3 feet, 10 to 40 percent for one
+// further off, and 30 to 60 percent for one that is not in the dirt.
+bool cFielderAIPrivate::RollCatch(float distance, cPlayer* catcher, int inDirt)
+{
+    const float nearMost = 60.0f;
+    const float nearLeast = 20.0f;
+    const float farMost = 40.0f;
+    const float farLeast = 10.0f;
+    const float airMost = 60.0f;
+    const float airLeast = 30.0f;
+    float chance = 0.0f;
+    if (inDirt) {
+        if (distance < FEET_SQUARED(3.0f))
+            chance = nearLeast + (nearMost - nearLeast) * catcher->mFielding;
+        else
+            chance = farLeast + (farMost - farLeast) * catcher->mFielding;
+    } else {
+        chance = airLeast + (airMost - airLeast) * catcher->mFielding;
+    }
+#line 2702 "/mvp2004/source/common/ai/fielder/fielderaiprivate.cpp"
+    return catcher->mScene->RandomFloat(100.0f, __FILE__, __LINE__) < chance;
 }
 
 // Holds every fielder off the walls and fences.
