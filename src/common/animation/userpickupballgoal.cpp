@@ -31,7 +31,8 @@ extern bool gBobbleHitBallActive;
 extern bool gDropHitBallActive;
 extern bool gDisableNewUserControlLocomotion;
 extern bool gGoalDebugOptionOne;
-// 1 when the ball is to be fielded by the wall, and 2 once the controller has rumbled for it.
+// 1 when the ball is to be fielded by the wall, else 0. RumbleForPlay, which looks only at 0, is to
+// make it 2, but never gets that far.
 extern int gWallPlay;
 
 // How close the fielder must be for the game's help, in feet, and closer than that to start it.
@@ -60,7 +61,7 @@ extern int gNeverDropPickup;
 extern float gSureDiveRating;
 extern float gNoDiveRating;
 extern float gBobbleSpeed;          // miles an hour: a slower ball is not bobbled
-extern float gWallPlayRumble;       // how hard the controller shakes for a play at the wall
+extern float gWallPlayRumble;       // how hard the controller is to shake then
 // How much a strafe's animation may be slowed down and sped up.
 extern float gMinStrafeRate;
 extern float gMaxStrafeRate;
@@ -88,7 +89,7 @@ static const unsigned int kStrafes[9] = {
 void cUserPickupBallGoal::Reset()
 {
     mEvent = 2;
-    mPickupSet = 2;
+    mPickupKind = 2;
     mMode = PICKUP_NONE;
     mRunner = 0;
     mHasRunSpeedScale = false;
@@ -579,7 +580,7 @@ int cUserPickupBallGoal::UpdateTurn(cPlayer* player, float speed)
 // The way to face: where the user steers, else at the ball or the runner, else at the mound.
 float cUserPickupBallGoal::GetWayHeading(cPlayer* player)
 {
-    float heading = player->mNodes618[0]->GetHeading();
+    float heading = player->mNodes618[0]->GetHeading();     // replaced in every case below
     if (mHasHeading) {
         heading = mHeading;
     } else if (mHasFacingHeading) {
@@ -631,7 +632,7 @@ int cUserPickupBallGoal::IsWallAhead(cPlayer* player, float height)
     to.y = from.y;
     COORD3 end = gZeroCoord3;
     // Neither the scene nor the matrix is used.
-    GetMovementRequestScene(this);
+    cTPScene* scene = GetMovementRequestScene(this);
     MATRIX3 rotation;
     return player->SlideAlongWalls(from, to, &end, 0, 0);
 }
@@ -942,7 +943,8 @@ cPickupOptions cUserPickupBallGoal::GetStickOptions(cPlayer* player, int octant,
 }
 
 // Starts the first pickup that fits and that the animation playing can go on to. There is none for
-// a ball that is about to go over the wall. Returns whether one starts.
+// a ball that is about to go over the wall. Returns whether one starts. The kind it notes is 1 on the
+// run and 2 standing, though two of the running ones get 2.
 bool cUserPickupBallGoal::PlayPickup(cPlayer* player, cAnimationNode* node, bool running,
                                      bool standing, cPickupOptions options)
 {
@@ -971,9 +973,9 @@ bool cUserPickupBallGoal::PlayPickup(cPlayer* player, cAnimationNode* node, bool
                 mAnimation = node->mUnk83C;
                 mHasEventTimes = false;
                 if (mAnimation == 0x7BF65171 || mAnimation == 0x0E246B08)
-                    mPickupSet = 2;
+                    mPickupKind = 2;
                 else
-                    mPickupSet = 1;
+                    mPickupKind = 1;
                 return true;
             }
         }
@@ -987,7 +989,7 @@ bool cUserPickupBallGoal::PlayPickup(cPlayer* player, cAnimationNode* node, bool
                 (options.mStandFast && node->SetState(0x36E74862, false, 0)) ||
                 (options.mStandLeap && node->SetState(0xE9868307, false, 0))) {
                 mAnimation = node->mUnk83C;
-                mPickupSet = 2;
+                mPickupKind = 2;
                 mHasEventTimes = false;
                 return true;
             }
@@ -996,9 +998,9 @@ bool cUserPickupBallGoal::PlayPickup(cPlayer* player, cAnimationNode* node, bool
     return false;
 }
 
-// Starts what the right stick asks for once its wait is over. A pickup that is as good as certain
-// is tried first and returns 1; then a climb at a wall, a leap or a dive, for 2. Returns 0 for
-// none.
+// Starts what the right stick asks for. The wait that comes first is always over, as UpdateTimers
+// begins it below 0. A pickup that is as good as certain is tried first and returns 1; then a climb
+// at a wall, a leap or a dive, for 2. Returns 0 for none.
 int cUserPickupBallGoal::PlayStickPickup(cPlayer* player, cAnimationNode* node, int octant,
                                          bool running, bool standing, cPickupOptions options)
 {
@@ -1050,7 +1052,8 @@ int cUserPickupBallGoal::PlayStickPickup(cPlayer* player, cAnimationNode* node, 
 }
 
 // Runs down the stick's times once a frame: the wait before the leap or the dive that it asks for,
-// and the third of a second in which it is not looked at again.
+// which begins a frame below 0 and so never holds anything up, and the third of a second in which
+// the stick is not looked at again.
 void cUserPickupBallGoal::UpdateTimers()
 {
     mStickWait -= gFrameStep * (1.0f / 60.0f);
@@ -1066,7 +1069,8 @@ void cUserPickupBallGoal::UpdateTimers()
     }
 }
 
-// Shakes the controller once when the choosers would answer a play at the wall with an animation.
+// Is to shake the controller once when a chooser would answer a play at the wall with an animation.
+// It never does: it asks no chooser between clearing the answer and testing it (EA's mistake).
 void cUserPickupBallGoal::RumbleForPlay(cPlayer*, cAnimationNode*)
 {
     if (gWallPlay == 0) {
@@ -1171,7 +1175,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
     }
     if (IsAnimationCode12(player, 0)) {
         if (kind == 0xCA0C5FC1 || kind == 0x44D39191)
-            player->SetPlayRate(GetPickupDelay(player));
+            player->SetPlayRate(GetTurnPlayRate(player));
         else
             player->SetPlayRate(-1.0f);
     }
@@ -1315,7 +1319,7 @@ int cUserPickupBallGoal::UpdateRun(cPlayer* player, float speed)
     }
     if (IsAnimationCode12(player, 0)) {
         if (kind == 0xCA0C5FC1 || kind == 0x44D39191)
-            player->SetPlayRate(GetPickupDelay(player));
+            player->SetPlayRate(GetTurnPlayRate(player));
         else
             player->SetPlayRate(-1.0f);
     }
@@ -1388,7 +1392,7 @@ int cUserPickupBallGoal::UpdateFacing(cPlayer* player, float speed)
         way.y = 0.0f;
         float distance = Length(way);
         const float moveSpeed = distance / time;
-        distance = CLAMP(distance, 12.0f, 120.0f);
+        distance = CLAMP(distance, 12.0f, 120.0f);  // not used again
         player->SetRunSpeed(speed);
         player->SetPlayRate(-1.0f);
         float effort = speed / player->mFloat72C;
@@ -1897,7 +1901,7 @@ void cUserPickupBallGoal::LookAtBall(cPlayer* player, cBallActor* ball)
     if (player && ball) {
         COORD3 position = player->GetGroundPosition();
         COORD3 ballPosition = ball->mPosition;
-        const float distance = LengthSquared(Subtract(position, ballPosition));
+        const float distance = DistanceSquared(position, ballPosition);
         if (distance > 60.0f * 60.0f && distance < 960.0f * 960.0f) {
             player->SetWatchingBall(1);
             player->LookAtBall(0.2f, 1);
@@ -1947,9 +1951,9 @@ bool cUserPickupBallGoal::CopyOverrides(const cUserPickupBallGoal* other)
 }
 
 // The speed of the turn that a run starts with, as a play rate.
-float cUserPickupBallGoal::GetPickupDelay(const cPlayer* player)
+float cUserPickupBallGoal::GetTurnPlayRate(const cPlayer* player)
 {
-    float delay = 1.5f;
-    float specialDelay = 0.8f;
-    return !player->mFlag71C_2000 ? delay : specialDelay;
+    float rate = 1.5f;
+    float slowRate = 0.8f;
+    return !player->mFlag71C_2000 ? rate : slowRate;
 }

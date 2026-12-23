@@ -46,7 +46,7 @@ struct cPickupOptions {
     bool mRunLeap;          // 0x04 the ball is overhead
     bool mRunDive;          // 0x08 the ball is in the air and too hot to reach on foot
     bool mRunSlide;         // 0x0C the ball is in the air
-    bool mRunAway;          // 0x10 the ball flies the way the fielder faces, above their waist
+    bool mRunAway;          // 0x10 the ball flies the way the fielder faces, over six feet up
     bool mRunAwayInAir;     // 0x14
     bool mRunFar;           // 0x18 the fielder is over 150 feet from home plate
     bool mStand;            // 0x1C
@@ -87,7 +87,7 @@ public:
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
     bool CopyOverrides(const cUserPickupBallGoal* other);
-    float GetPickupDelay(const cPlayer* player);
+    float GetTurnPlayRate(const cPlayer* player);
     int GetMode() const { return mMode; }
     float GetPickupTime() const { return mPickupTime; }
 
@@ -128,7 +128,7 @@ private:
     void LookAtRunner(cPlayer* player, cPlayer* runner);
 
     int mMode;                  // 0x48 an ePickupMode
-    int mPickupSet;             // 0x4C which set of options the pickup came from: 1 or 2
+    int mPickupKind;            // 0x4C 1 or 2, see PlayPickup; nothing found reads it
     unsigned int mAnimation;    // 0x50 the pickup, leap or tag being played
     float mPickupTime;          // 0x54 the play time the ball is picked up at
     float mRunOnTime;           // 0x58 when the animation lets the fielder run on
@@ -138,7 +138,7 @@ private:
     float mRunSpeedScale;       // 0x68 how far the stick is pushed
     float mHeading;             // 0x6C where the user steers to, in radians
     float mFacingHeading;       // 0x70 where to face, worked out from the ball or the runner
-    float mStickTime;           // 0x74 how long the stick's leap or dive still waits, in seconds
+    float mStickTime;           // 0x74 the wait before the stick's leap or dive, never over 0
     float mFallTime;            // 0x78 when a fly ball comes down past ten feet, -1 for never
     float mWallTime;            // 0x7C when it is over the wall or hits it
     float mLowWallTime;         // 0x80 when a low ball hits a wall or stops
