@@ -4,11 +4,9 @@
 #include "common/animation/movegoal.h"
 #include "common/animation/chooser.h"
 #include "common/ai/physics/ball.h"
+#include "common/input/controllers.h"
 
 extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
-extern "C" {
-void fn_802D7B88(int controller, int kind, int frames, float strength);
-}
 bool IsNearBase(const COORD3& position);
 extern "C" unsigned int lbl_806242B4;
 extern signed char lbl_8061EC9C[];
@@ -188,7 +186,7 @@ void cMoveGoal::ShakeController(cPlayer* player, cTPScene* scene, float elapsed)
                 scene->GetControllerSlot(scene->mBackend->mGame.mState->GetBattingSide());
             if (controller != -1 && player == scene->mUnk700->mRunnerAI->GetSelectedRunner()) {
                 int frames = (int)((mTimeCache->GetTime(0) - elapsed) * 60.0f);
-                fn_802D7B88(controller, 1, frames / 4, 1.0f);
+                StartControllerRumble(controller, RUMBLE_GAME, frames / 4, 1.0f);
             }
             break;
         }

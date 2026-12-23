@@ -42,7 +42,7 @@ void cFEPauseMenu::OnEnter() {
     if (playback && playback->GetPlaybackActive())
         playback->StopAll();
     gFirstGameLoop->mPaused = true;
-    fn_802D7ADC();
+    DisableControllerRumble();
     mMenu = Get("MENUOPTIONS", true)->AsGridGroup();
     mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     bool canReplay = scene->GetLayer(1)->mReplay == 0;

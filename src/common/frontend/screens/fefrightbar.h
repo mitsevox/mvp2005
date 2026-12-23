@@ -4,6 +4,8 @@
 #define FEFRIGHTBAR_H
 
 #include "common/frontend/fescreen.h"
+#include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
 
 // The panel at the right of the franchise's main menu: the next games, the standings, the ratings
 // of the manager or the owner, and what else the user turns to. In progress.
@@ -39,6 +41,13 @@ public:
     // first.
     void FindTop();
     void ReadMeterWidth();
+    // The list whose choice says which page of the panel is on show.
+    cFETextList* GetPageList() {
+        return Get("INFOMODE", true)
+            ->AsSpinGroup()
+            ->GetType(FEELEMENT_TEXT_LIST, true)
+            ->AsTextList();
+    }
     void Unk8048C6AC();
     void Unk8048C9F4();
     void Unk8048D390();

@@ -333,7 +333,7 @@ void cFEEventHandlerBMG2::Update() {
             && mPitchCount >= NUM_ROUND_PITCHES && !cOverlayManager::sManager->IsFinished()
             && !gFirstGameLoop->mPaused)) {
         gFirstGameLoop->mPaused = true;
-        fn_802D7ADC();
+        DisableControllerRumble();
     }
     if ((scene->GetCurrentId() == kStatePracticeEndOfPlay
          || scene->GetCurrentId() == kStatePracticeStartOfPlay)
@@ -637,7 +637,7 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
                 mShowPitcher = true;
                 mScreen->SetPitcherMeterShown(true);
                 gFirstGameLoop->mPaused = true;
-                fn_802D7ADC();
+                DisableControllerRumble();
             }
         }
         break;

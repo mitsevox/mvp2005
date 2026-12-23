@@ -25,7 +25,7 @@ start	end	fns	split	data-order	stray	blocks	sda21	cpp
 8026C65C	802ACDB4	1143	common/animation/animation_all.cpp	ok	0	1	0	common/animation/choosers/playeridchooser.cpp common/animation/choosers/randomchooser.cpp common/animation/choosers/randomloadedchooser.cpp common/animation/goals/catchgoal.cpp common/animation/goals/reachgoal.cpp common/animation/goals/userpickupballgoal.cpp
 802ACDB4	802CB808	389	common/assetmanager/assetmanager_all.cpp	ok	0	1	0	common/assetmanager/assetmanager.cpp
 802CB808	802D73E8	154	common/camera/camera_all.cpp	ok	0	1	0	
-802D73E8	802DE370	116	unk/unk_802D73E8.cpp	ok	0	1	0	
+802D73E8	802DE370	116	common/input/input_all.cpp	ok	0	1	0	
 802DE370	802F3ABC	122	common/geomlib/geomlib_all.cpp	ok	0	1	0	common/geomlib/collisionmesh.cpp common/geomlib/collisionspheregroup.cpp common/geomlib/conetocone.cpp common/geomlib/constraint.cpp common/geomlib/constraintgroup.cpp common/geomlib/findintersection.cpp common/geomlib/geomcone.cpp common/geomlib/geomgroup.cpp common/geomlib/geomlib.cpp common/geomlib/geommesh.cpp common/geomlib/geomobb.cpp common/geomlib/geomray.cpp common/geomlib/geomskeleton.cpp common/geomlib/geomsphere.cpp common/geomlib/geomspheregroup.cpp common/geomlib/geomspheremesh.cpp common/geomlib/obbtoobb.cpp common/geomlib/raytocone.cpp common/geomlib/raytomesh.cpp common/geomlib/raytoobb.cpp common/geomlib/spheretocone.cpp
 802F3ABC	80303AC4	141	unk/unk_802F3ABC.cpp	ok	8 (802F6294->8060559C, 802F6294->80605594, 802F6294->8060559C)	1	0	
 80303AC4	80323B3C	527	common/render/render_all.cpp	ok	0	1	0	

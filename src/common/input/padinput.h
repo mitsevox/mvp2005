@@ -1,54 +1,12 @@
-#ifndef UNK_PADRECORD_H
-#define UNK_PADRECORD_H
+// padinput.h: cPadInput, one controller, and the mappings from the game's controls to its buttons.
+// Names are ours (evidence.tsv).
+#ifndef PADINPUT_H
+#define PADINPUT_H
 
-class cPadInput;
+#include "common/input/controllers.h"
+#include "common/input/padrecord.h"
 
-// Carries a sample timestamp through the pad recorder's decimal integer file format.
-union PadRecordTime {
-    int word;
-    float value;
-};
-
-// One captured change in a pad channel.
-struct PadRecordChange {
-    int mFrame;
-    short mChannel;
-    short mValue;
-    float mTime;
-};
-
-// A channel's most recent recorded value and frame.
-struct PadRecordChannel {
-    short mValue;
-    unsigned char mPad02[2]; // No recovered reader uses these bytes.
-    int mFrame;
-};
-
-// In progress. Captures and plays back changes in the sampled pad state.
-class cPadRecord {
-public:
-    enum Mode { Idle, Recording, Playback };
-
-    cPadRecord();
-    ~cPadRecord();
-    void BindInput(cPadInput* input);
-    int BeginRecording(int capacity);
-    int WriteFile(const char* path);
-    int ReadFile(const char* path);
-    void Update(int frame);
-
-    Mode mMode;
-    cPadInput* mInput;
-    int mUnk08;
-    PadRecordChannel* mChannels;
-    PadRecordChange* mChanges;
-    int mCapacity;
-    int mChangeCount;
-    int mPlaybackIndex;
-    float mSampleTime;
-};
-
-// In progress. A sampled control's edge and repeat state.
+// What a button did in the last sample, and its repeats while it is held.
 struct PadSampleState {
     int mPressed;
     int mReleased;
@@ -75,6 +33,11 @@ enum ePadButton {
     PAD_Y = 6,
     PAD_L = 7,
     PAD_R = 8,
+    // Only pads with more buttons than this one have these. Mapped alone, they do nothing here.
+    PAD_L2 = 9,
+    PAD_R2 = 10,
+    PAD_L3 = 11,
+    PAD_R3 = 12,
     PAD_UP = 13,
     PAD_DOWN = 14,
     PAD_LEFT = 15,
@@ -89,10 +52,22 @@ enum ePadButton {
     PAD_CSTICK_DOWN = 24,
     NUM_PAD_BUTTONS = 24,
 
-    // Worked out from the four sides of a stick or of the cross.
-    PAD_STICK_PUSH = 181,  // how far the stick is pushed
+    PAD_LAST_BUTTON = 180,
+
+    // Worked out from the four sides of a stick or of the cross: how far it is pushed, which way, and
+    // its two lines, down and right above zero.
+    PAD_STICK_PUSH = 181,
+    PAD_STICK_ANGLE = 182,
+    PAD_STICK_Y = 183,
+    PAD_STICK_X = 184,
     PAD_CSTICK_PUSH = 185,
-    PAD_CROSS_PUSH = 189
+    PAD_CSTICK_ANGLE = 186,
+    PAD_CSTICK_Y = 187,
+    PAD_CSTICK_X = 188,
+    PAD_CROSS_PUSH = 189,
+    PAD_CROSS_ANGLE = 190,
+    PAD_CROSS_Y = 191,
+    PAD_CROSS_X = 192
 };
 
 // What about a button a control reads.
@@ -147,19 +122,18 @@ struct cPadMapping {
     float mScale;
 };
 
-unsigned int ReadPadBackendWord();
-
-// In progress. Common pad sampling and capture state, before any hardware-private members.
+// One controller, whatever its make.
 class cPadInput {
 public:
     // The entries of the mapping table: the game's controls, then the pad's buttons.
-    enum { NUM_CONTROLS = 236, NUM_MAPPINGS = 267 };
+    enum { NUM_CONTROLS = 236, NUM_MAPPINGS = 267, NUM_SAMPLED_BUTTONS = 32 };
 
     virtual ~cPadInput() {}
     virtual void ClearSampleState();
-    virtual void BeginHardwareSample();
-    virtual void FinishHardwareSample();
-    virtual int CheckConnection();
+    virtual void BeginHardwareSample() {}
+    virtual void FinishHardwareSample() {}
+    // Asks the hardware again; IsConnected tells what the last sample found.
+    virtual int CheckConnection() { return IsConnected(); }
     virtual int IsConnected() = 0;
     virtual int GetAxisCount() = 0;
     virtual float GetAxis(int axis) = 0;
@@ -208,6 +182,10 @@ public:
     virtual int Slot47() { return 0; }
     virtual int Slot48() { return 0; }
 
+    void Initialize();
+    float ReadControl(short control);
+    float ReadControlAngle(short control);
+
     void StartRecording(int capacity);
     void StartPlayback();
     bool IsPlayingBack() const;
@@ -217,11 +195,27 @@ public:
     void AdvanceWithoutInput();
     void ResetSamples();
 
+private:
+    bool IsSampled(int button) const { return button >= 0 && button < NUM_SAMPLED_BUTTONS; }
+    bool IsPressed(int button) const { return IsSampled(button) && mSampleState[button].mPressed; }
+    bool IsReleased(int button) const { return IsSampled(button) && mSampleState[button].mReleased; }
+    bool IsHeld(int button) const { return IsSampled(button) && mSampleState[button].mHeld; }
+    bool IsRepeated(int button) const { return IsSampled(button) && mSampleState[button].mRepeat; }
+    bool IsFastRepeated(int button) const
+    {
+        return IsSampled(button) && mSampleState[button].mAcceleratedRepeat;
+    }
+    float GetButtonDifference(int button, int opposite);
+    float ReadButton(int button, int read);
+    float Combine(int first, int second, int combine, int firstRead, int secondRead, float scale);
+
+public:
+
     cPadMapping mMappings[NUM_MAPPINGS];
     int mUnk10B0;
     int mConnectionCheckDisabled;
-    int mUnk10B8;
-    PadSampleState mSampleState[32];
+    int mControlGroup; // what the last control read belongs to; nothing reads it
+    PadSampleState mSampleState[NUM_SAMPLED_BUTTONS];
     int mEdgeHoldFrames;
     int mFirstRepeatDelay;
     int mRepeatInterval;
@@ -231,10 +225,5 @@ public:
     int mUnk1554;
     cPadRecord mRecord;
 };
-
-extern "C" {
-float fn_802DC1D8(cPadInput* input, short control);
-float fn_802DC3E8(cPadInput* input, short control);
-}
 
 #endif

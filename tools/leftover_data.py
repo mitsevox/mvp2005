@@ -14,11 +14,16 @@ The rows, in address order for each section:
             symbols.txt, each with the alignment after it.
   filler    (start = end) the 4 zero bytes our object has before the 8-byte constant at start, only
             because the leftovers before it are missing. They are dropped.
+  shared    a text start..end that our code does read, but that our object has later on. GCC writes
+            each text once, where the file first has it. The first place was an inline function of a
+            header that the game never uses, so it is lost with the leftovers around it. Our own text
+            moves there from the place of its first use, and no byte is copied.
 
 The build fails when a listed leftover is read. The tool looks through all of main.dol's code for
 instructions that make or use an address in it, and through the data for pointers to it. Code that
 indexes a table makes only the address of its start, so a row may not start or end inside an object:
-the start of every object a row covers is a listed byte, and is searched for with the rest.
+the start of every object a row covers is a listed byte, and is searched for with the rest. It fails
+too when the instructions of main.dol that read a shared text are not the same ones as our object's.
 
 It also fails when a row lies outside the unit's range in splits.txt, when a filler is not 4 zero
 bytes, when something in the object points at one, or when the section does not end up at the size in
@@ -40,6 +45,8 @@ CONFIG = os.path.join(ROOT, "config", VER)
 LIST = os.path.join(CONFIG, "leftover_data.tsv")
 DOL = os.path.join(ROOT, "orig", VER, "sys", "main.dol")
 COLUMNS = ["unit", "section", "kind", "start", "end", "reason"]
+HIGH_HALVES = (5, 6)  # R_PPC_ADDR16_HI and _HA: the lis before the instruction that reads
+COPIED, DROPPED, MOVED = "leftover", "filler", "shared"
 FILLER = 4  # the compiler pads to 8 bytes, and every constant is at least 4
 
 
@@ -152,8 +159,8 @@ def load():
             except ValueError:
                 problems.append(where + "start and end are not addresses")
                 continue
-            if kind not in ("leftover", "filler") or (end > start) != (kind == "leftover") or end < start:
-                problems.append(where + "a leftover needs start < end, a filler start = end")
+            if kind not in (COPIED, DROPPED, MOVED) or (end == start) != (kind == DROPPED) or end < start:
+                problems.append(where + "a leftover or shared text needs start < end, a filler start = end")
             extents = (unit_ranges(unit) or {}).get(section, [])
             if len(extents) != 1 or not extents[0][0] <= start <= end <= extents[0][1]:
                 problems.append(where + f"not inside {unit}'s one {section} range in splits.txt")
@@ -173,17 +180,62 @@ def load():
 
 
 def check_unread(dol, sections):
-    ranges = [(s, e) for rows in sections.values() for kind, s, e in rows if kind == "leftover"]
+    ranges = [(s, e) for rows in sections.values() for kind, s, e in rows if kind == COPIED]
     found = dol.reads(ranges) if ranges else []
     if found:
         sys.exit("\n".join(f"leftover_data: {address:#x} is read at {where:#x}" for where, address in found))
     return len(ranges), sum(end - start for start, end in ranges)
 
 
-def fill(elf, section, rows, extent, dol):
+def is_text(data):
+    """Whether these bytes are one text: its ending zero, then zeros up to the next word."""
+    text = data.rstrip(b"\0")
+    printable = all(32 <= c < 127 or c in b"\t\n\r" for c in text)
+    return printable and len(data) == (len(text) // 4 + 1) * 4
+
+
+def find_shared(elf, index, start, end, dol, ranges):
+    """Where our object has the shared text start..end: the offset that every instruction points to
+    whose twin in main.dol reads the text."""
+    wanted = dol.read(start, end)
+    if not is_text(wanted):
+        sys.exit(f"leftover_data: {start:#x}..{end:#x} is not one text, which a shared row needs")
+    symtab = elf.contents[elf.index(".symtab")]
+    ours = {}  # offset in this section: the addresses in main.dol of what points to it
+    for header, body in zip(elf.sections, elf.contents):
+        if header[1] != SHT_RELA:
+            continue
+        extents = ranges.get(elf.names[header[7]])
+        if not extents:  # a function the compiler wrote itself: the game links another copy
+            continue
+        for at in range(0, len(body), 12):
+            offset, info, addend = struct.unpack_from(">IIi", body, at)
+            value, _, _, _, shndx = struct.unpack_from(">IIBBH", symtab, (info >> 8) * 16 + 4)
+            if shndx != index:
+                continue
+            if info & 0xFF not in HIGH_HALVES:
+                ours.setdefault(value + addend, set()).add(extents[0][0] + (offset & ~3))
+    reads = {where for where, _ in dol.reads([(start, end)])}
+    places = [offset for offset, users in ours.items() if users & reads]
+    if len(places) != 1 or ours[places[0]] != reads:
+        sys.exit(f"leftover_data: our object does not read the shared text {start:#x} where main.dol does")
+    if elf.contents[index][places[0] : places[0] + end - start] != wanted:
+        sys.exit(f"leftover_data: our object has another text than {start:#x}")
+    return places[0]
+
+
+def fill(elf, section, rows, ranges, dol):
     """Put the rows into one section of the object and move what points into it."""
     index = elf.index(section)
-    old, new = elf.contents[index], bytearray()
+    extent = ranges[section][0]
+    shared = []  # (offset in our object, size, offset in the game's section)
+    for kind, start, end in rows:
+        if kind == MOVED:
+            place = find_shared(elf, index, start, end, dol, ranges)
+            shared.append((place, end - start, start - extent[0]))
+    old, new = bytearray(elf.contents[index]), bytearray()
+    for place, size, _ in sorted(shared, reverse=True):
+        del old[place : place + size]
     moves = []  # (old offset, how far everything from it on has moved)
     dropped = []
     position = 0
@@ -193,7 +245,7 @@ def fill(elf, section, rows, extent, dol):
             sys.exit(f"leftover_data: {section} of our object has no place for {start:#x}")
         new += old[position : position + size]
         position += size
-        if kind == "leftover":
+        if kind != DROPPED:  # a shared text is the same bytes as ours (find_shared)
             new += dol.read(start, end)
         else:
             if start % 8 or any(old[position : position + FILLER]) or len(old) < position + FILLER:
@@ -207,6 +259,10 @@ def fill(elf, section, rows, extent, dol):
     elf.contents[index] = new
 
     def moved(offset):
+        for place, size, target in shared:
+            if place <= offset < place + size:
+                return target + offset - place
+        offset -= sum(size for place, size, _ in shared if place < offset)
         if any(at <= offset < at + FILLER for at in dropped):
             sys.exit(f"leftover_data: something points at the filler at {section}+{offset:#x}")
         return offset + next((by for at, by in reversed(moves) if at <= offset), 0)
@@ -253,7 +309,7 @@ def main():
     with open(args.object, "rb") as f:
         elf = Elf(f.read())
     for section, rows in sections.items():
-        fill(elf, section, rows, unit_ranges(args.unit)[section][0], dol)
+        fill(elf, section, rows, unit_ranges(args.unit), dol)
     elf.write(args.object)
 
 

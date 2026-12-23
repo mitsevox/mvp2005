@@ -3,8 +3,7 @@
 // track methods and precedes the random chooser (anchor 0x8027011C). The helpers are called
 // by the animation unit and by gameplay code that selects or tests a player's animation.
 #include "common/animation/chooser.h"
-
-float ReadControllerAngle(int slot, int control);
+#include "common/input/controllers.h"
 
 // Whether point is on the side of a base that faces the base before it: at first, the home side of
 // the line from first to third; at second, first's side of the line from home to second; and so on
@@ -92,10 +91,10 @@ bool IsClearOfBase(int base, const COORD3* point, int previousSide, COORD3* corn
 // Which of eight directions the right stick points in, 45 degrees each: 0 to 7, with 0 around a stick
 // angle of -90 degrees. With relative set the direction is measured from the left stick's instead.
 int GetRightStickOctant(int slot, int relative) {
-    float angle = ReadControllerAngle(slot, 0xBD);
+    float angle = ReadControllerAngle(slot, CONTROL_FIELDER_RIGHT_STICK);
     float direction = angle;
     if (relative) {
-        float other = ReadControllerAngle(slot, 0xBC);
+        float other = ReadControllerAngle(slot, CONTROL_FIELDER_MOVE);
         direction = AngleBetween(angle, other);
     } else {
         direction = angle + 1.5707964f;
@@ -118,10 +117,10 @@ int GetRightStickOctant(int slot, int relative) {
 
 // The same for the left stick; with relative set, measured from the right stick's direction.
 int GetLeftStickOctant(int slot, int relative) {
-    float angle = ReadControllerAngle(slot, 0xBC);
+    float angle = ReadControllerAngle(slot, CONTROL_FIELDER_MOVE);
     float direction = angle;
     if (relative) {
-        float other = ReadControllerAngle(slot, 0xBD);
+        float other = ReadControllerAngle(slot, CONTROL_FIELDER_RIGHT_STICK);
         direction = AngleBetween(angle, other);
     } else {
         direction = angle + 1.5707964f;

@@ -11,8 +11,7 @@
 #include "common/frontend/screens/fecontrollerselect.h"
 #include "common/frontend/screens/feuserprofpopup.h"
 #include "common/audio/audio.h"
-
-int CheckControllerAvailable(int slot, int checkMode);
+#include "common/input/controllers.h"
 
 // The screens built on this one add the panels.
 cFEOneTeamScreen::cFEOneTeamScreen(const char* name, bool visible, bool enabled, int x, int y,

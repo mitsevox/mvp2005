@@ -336,7 +336,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
             if (mScreen) {
                 if (!gFirstGameLoop->mPaused) {
                     gFirstGameLoop->mPaused = 1;
-                    fn_802D7ADC();
+                    DisableControllerRumble();
                     cFEScreenName name;
                     cBackend* backend = GetSceneAt(0)->mBackend;
                     cFESettings::Get()->mData.mController = controller;

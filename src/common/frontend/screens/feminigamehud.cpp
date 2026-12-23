@@ -29,7 +29,7 @@ void cFEMiniGameHud::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFESettings::Get()->mData.mController = -1;
     EnableControllerRumble();
-    QueueControllerControlMask(1);
+    QueueControlSet(CONTROLS_GAME);
     UseRadialControllerDeadZone();
     gFirstGameLoop->mPaused = false;
     EnableControllerRumble();
@@ -42,10 +42,10 @@ void cFEMiniGameHud::OnExit() {
     cFEMenuScreen::OnExit();
     ReadPadBackendWord();
     gFirstGameLoop->mPaused = true;
-    fn_802D7ADC();
-    QueueControllerControlMask(2);
+    DisableControllerRumble();
+    QueueControlSet(CONTROLS_MENU);
     UsePerAxisControllerDeadZone();
-    fn_802D7ADC();
+    DisableControllerRumble();
 }
 
 // The elements stand still. Goes on once the message has been there long enough.
@@ -126,7 +126,7 @@ void cFEMiniGameHud::OnRoundPassed() {
     SoundBankManager::Get()->Play(18, 0, 0, 0, 0);
     mMessageEnd = cFEManager::sFrameCount + MESSAGE_FRAMES;
     gGameLoop->mPaused = true;
-    fn_802D7ADC();
+    DisableControllerRumble();
     ((cFEUnpluggedCtrl*)cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"))->SetWatching(false);
 }
 
@@ -139,7 +139,7 @@ void cFEMiniGameHud::OnGameOver() {
         SoundBankManager::Get()->Play(48, 0, 0, 0, 0);
     mMessageEnd = cFEManager::sFrameCount + MESSAGE_FRAMES;
     gGameLoop->mPaused = true;
-    fn_802D7ADC();
+    DisableControllerRumble();
     ((cFEUnpluggedCtrl*)cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"))->SetWatching(false);
 }
 

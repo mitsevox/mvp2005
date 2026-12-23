@@ -7,8 +7,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/screens/fecontrollermenu.h"
-
-int CheckControllerAvailable(int slot, int checkMode);
+#include "common/input/controllers.h"
 
 // Does not watch during a demonstration, which nobody plays.
 cFEUnpluggedCtrl::cFEUnpluggedCtrl(const char* name, bool visible, bool enabled, int x, int y,
@@ -107,7 +106,7 @@ void cFEUnpluggedCtrl::PauseGame() {
     } else {
         mWasPaused = 0;
         gFirstGameLoop->mPaused = 1;
-        fn_802D7ADC();
+        DisableControllerRumble();
     }
 }
 

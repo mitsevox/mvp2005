@@ -139,7 +139,7 @@ declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk40	src/common/animation/movementgoal.h
 declared	cOutCandidates::SetUnk0	src/common/ai/fielder/liveplaytasks.h
-declared	cPadInput::Slot11	src/unk/padrecord.h
+declared	cPadInput::Slot11	src/common/input/padinput.h
 declared	cPickListBase::Unk30	src/common/database/picklist.h
 declared	cPickListBase::Unk38	src/common/database/picklist.h
 declared	cPitchMeter::ClientSlot5	src/common/ai/scenes/scene.h
@@ -661,8 +661,6 @@ symbol	Unk802CB7A8__13cAssetManager	0x802CB7A8
 symbol	Slot8__12cCameraBasic	0x802D119C
 symbol	Slot8__11cCameraPole	0x802D2344
 symbol	Slot8__10cRunnerCam	0x802D3320
-symbol	Slot8__16cPadInputManagerii	0x802D8624
-symbol	Slot9__16cPadInputManagerii	0x802D890C
 symbol	Slot12__9cPadInput	0x802DE168
 symbol	Slot13__9cPadInput	0x802DE170
 symbol	Slot14__9cPadInput	0x802DE174
@@ -994,6 +992,7 @@ symbol	Unk78__15cStadiumUpgrade	0x805A2348
 symbol	gUnk805B1CFC	0x805B1CFC
 symbol	sPlayerUnk1698	0x805C1698
 symbol	sPlayerUnk1794	0x805C1794
+symbol	kUnk805E50CC	0x805E50CC
 symbol	gUnk8060F700	0x8060F700
 symbol	gBigSizeUnk3	0x8061B944
 symbol	gUnk8061CBCC	0x8061CBCC
@@ -1063,6 +1062,9 @@ symbol	gUnk8061EDC0	0x8061EDC0
 symbol	gUnk8061EDC4	0x8061EDC4
 symbol	gUnk8061EDF0	0x8061EDF0
 symbol	gUnk8061EDF4	0x8061EDF4
+symbol	gUnk8061EE08	0x8061EE08
+symbol	gUnk8061EE20	0x8061EE20
+symbol	gUnk8061F67C	0x8061F67C
 symbol	gUnk806279CC	0x806279CC
 symbol	gUnk8068B7BC	0x8068B7BC
 symbol	gUnk8068B7C4	0x8068B7C4
@@ -1081,7 +1083,6 @@ unit	unk/unk_8000C840.cpp	0x8000C840
 unit	unk/unk_8006902C.cpp	0x8006902C
 unit	unk/unk_8016FF40.cpp	0x8016FF40
 unit	unk/unk_80175810.cpp	0x80175810
-unit	unk/unk_802D73E8.cpp	0x802D73E8
 unit	unk/unk_802F3ABC.cpp	0x802F3ABC
 unit	unk/unk_80323B3C.cpp	0x80323B3C
 unit	unk/unk_803249D4.cpp	0x803249D4
