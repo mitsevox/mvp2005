@@ -1,7 +1,10 @@
 // The disc drive and the reset button: the message for a disc problem, and restarting the console. The game
 // asks for both while it waits for a file.
+#include "common/main/tp.h"
 #include "unk/platformruntime.h"
 #include "common/ai/general/fieldpoints.h"
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/render/stadiumrender.h"
 #include "common/audio/sndmixer.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/femovieplayer.h"
@@ -55,12 +58,74 @@ public:
 };
 
 extern cRenderManager* lbl_8061FEDC;
-extern const unsigned short kDriveMessages[NumDriveMessages][124];
-extern const unsigned short kLoadingMessage[];
-extern cPlatformDriveState* gDriveState;
-extern int gLastDriveStatus;
-extern int gResetRequest;
-extern int gResetButtonHeld;
+
+// A message has room for this many characters with its end, which is what the longest one takes.
+enum { DRIVE_MESSAGE_LENGTH = 124 };
+
+// The character in the names of the game and of the console.
+enum { TRADE_MARK = 0x2122 };
+
+// What the player is told about the disc, by PlatformDriveState.
+unsigned short gDriveMessages[NumDriveMessages][DRIVE_MESSAGE_LENGTH] = {
+    {
+        'T', 'h', 'e', ' ', 'D', 'i', 's', 'c', ' ', 'C', 'o', 'v', 'e', 'r', ' ', 'i', 's', ' ', 'o', 'p',
+        'e', 'n', '.', ' ', ' ', 'I', 'f', ' ', 'y', 'o', 'u', '\n',
+        'w', 'a', 'n', 't', ' ', 't', 'o', ' ', 'c', 'o', 'n', 't', 'i', 'n', 'u', 'e', ' ', 't', 'h', 'e',
+        ' ', 'g', 'a', 'm', 'e', ',', '\n',
+        'p', 'l', 'e', 'a', 's', 'e', ' ', 'c', 'l', 'o', 's', 'e', ' ', 't', 'h', 'e', ' ', 'D', 'i', 's',
+        'c', ' ', 'C', 'o', 'v', 'e', 'r', '.', 0
+    },
+    {
+        'P', 'l', 'e', 'a', 's', 'e', ' ', 'i', 'n', 's', 'e', 'r', 't', ' ', 't', 'h', 'e', '\n',
+        'M', 'V', 'P', ' ', 'B', 'a', 's', 'e', 'b', 'a', 'l', 'l', TRADE_MARK, ' ', '2', '0', '0', '5', '\n',
+        'G', 'a', 'm', 'e', ' ', 'D', 'i', 's', 'c', '.', 0
+    },
+    {
+        'P', 'l', 'e', 'a', 's', 'e', ' ', 'i', 'n', 's', 'e', 'r', 't', ' ', 't', 'h', 'e', '\n',
+        'M', 'V', 'P', ' ', 'B', 'a', 's', 'e', 'b', 'a', 'l', 'l', TRADE_MARK, ' ', '2', '0', '0', '5', '\n',
+        'G', 'a', 'm', 'e', ' ', 'D', 'i', 's', 'c', '.', 0
+    },
+    {
+        'T', 'h', 'e', ' ', 'G', 'a', 'm', 'e', ' ', 'D', 'i', 's', 'c', ' ', 'c', 'o', 'u', 'l', 'd', ' ',
+        'n', 'o', 't', '\n',
+        'b', 'e', ' ', 'r', 'e', 'a', 'd', '.', ' ', 'P', 'l', 'e', 'a', 's', 'e', ' ', 'r', 'e', 'a', 'd',
+        '\n',
+        't', 'h', 'e', ' ', 'N', 'i', 'n', 't', 'e', 'n', 'd', 'o', ' ', 'G', 'a', 'm', 'e', 'C', 'u', 'b',
+        'e', TRADE_MARK, '\n',
+        'I', 'n', 's', 't', 'r', 'u', 'c', 't', 'i', 'o', 'n', ' ', 'B', 'o', 'o', 'k', 'l', 'e', 't', '\n',
+        'f', 'o', 'r', ' ', 'm', 'o', 'r', 'e', ' ', 'i', 'n', 'f', 'o', 'r', 'm', 'a', 't', 'i', 'o', 'n',
+        '.', 0
+    },
+    {
+        'A', 'n', ' ', 'e', 'r', 'r', 'o', 'r', ' ', 'h', 'a', 's', ' ', 'o', 'c', 'c', 'u', 'r', 'r', 'e',
+        'd', '.', '\n',
+        'T', 'u', 'r', 'n', ' ', 't', 'h', 'e', ' ', 'p', 'o', 'w', 'e', 'r', ' ', 'o', 'f', 'f', ' ', 'a',
+        'n', 'd', ' ', 'r', 'e', 'f', 'e', 'r', '\n',
+        't', 'o', ' ', 't', 'h', 'e', ' ', 'N', 'i', 'n', 't', 'e', 'n', 'd', 'o', ' ', 'G', 'a', 'm', 'e',
+        'C', 'u', 'b', 'e', TRADE_MARK, '\n',
+        'I', 'n', 's', 't', 'r', 'u', 'c', 't', 'i', 'o', 'n', ' ', 'B', 'o', 'o', 'k', 'l', 'e', 't', ' ',
+        'f', 'o', 'r', ' ', 'f', 'u', 'r', 't', 'h', 'e', 'r', '\n',
+        'i', 'n', 's', 't', 'r', 'u', 'c', 't', 'i', 'o', 'n', 's', '.', 0
+    }
+};
+
+// What the screen says while the game goes on loading.
+unsigned short gLoadingMessage[DRIVE_MESSAGE_LENGTH] = {
+    'P', 'l', 'e', 'a', 's', 'e', ' ', 'w', 'a', 'i', 't', ' ', 'w', 'h', 'i', 'l', 'e', '\n',
+    'M', 'V', 'P', ' ', 'B', 'a', 's', 'e', 'b', 'a', 'l', 'l', TRADE_MARK, ' ', '2', '0', '0', '5', ' ', 'l',
+    'o', 'a', 'd', 's', '.', 0
+};
+
+// What the game knows about a problem with the disc, or 0 when there is none.
+cPlatformDriveState* gDriveState = 0;
+// The last answer of the disc drive. Nothing reads it.
+int gLastDriveStatus = 0;
+// Nothing reads or writes it.
+int gUnk8060F700 = 1;
+// How to restart the console (a ResetRequest), or 0 for no restart.
+int gResetRequest = 0;
+// Set once the reset button is pressed, so that the game sees it let go. Nothing clears it.
+int gResetButtonHeld = 0;
 
 int DVDValidErrorState(int driveStatus);
 int UpdatePlatformDriveState(int driveStatus);
@@ -231,7 +296,7 @@ void cPlatformDriveState::SavePicture()
 // Asks for patience once the disc is back, over the kept picture.
 void cPlatformDriveState::DrawLoadingMessage()
 {
-    lbl_8061FEDC->ShowMessage(kLoadingMessage, 0);
+    lbl_8061FEDC->ShowMessage(gLoadingMessage, 0);
     lbl_8061FEDC->DrawSavedPicture();
 }
 
@@ -246,7 +311,7 @@ void cPlatformDriveState::ReleasePicture()
 void cPlatformDriveState::DrawDiscMessage(int driveStatus)
 {
     SavePicture();
-    lbl_8061FEDC->ShowMessage(kDriveMessages[DVDValidErrorState(driveStatus)], 1);
+    lbl_8061FEDC->ShowMessage(gDriveMessages[DVDValidErrorState(driveStatus)], 1);
 }
 
 // Restores the active holder's normal state and clears the last reported status.

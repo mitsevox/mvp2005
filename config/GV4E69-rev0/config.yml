@@ -316,3 +316,13 @@ block_relocations:
 # (DrawLabel). It is a colour, not a pointer.
 - source: .text:0x8032D988
 - source: .text:0x8032D990
+
+# The two fonts that are built into the game are EA's data, so they are not in this repository: the build
+# takes their bytes from the original main.dol, and the C includes them.
+extract:
+- symbol: gDebugFontData
+  header: gc/debugfont.inc
+  header_type: raw
+- symbol: gTextScreenFont
+  header: gc/textscreenfont.inc
+  header_type: raw
