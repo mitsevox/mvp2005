@@ -2421,6 +2421,10 @@ extern int kLegendLastNames[63];
 extern const int kRosterNeeds[cDraftRoster::kNumPlaces];
 // The field of the organization that keeps each of its goals, and what picks each of them.
 extern const int kGoalFields[cTeamGoals::kNumGoals];
+// The ratings of the manager go from 0 to the highest one, and the table that gives them has a column for each step
+// of the share of games won.
+enum { MAX_MANAGER_RATING = 10, NUM_MANAGER_RATING_STEPS = 15 };
+
 // What each rating of the manager stands for: the share that it begins at, the text on the screens, and
 // a sum, which grows with the rating and which nothing found yet reads.
 struct cManagerRating {
@@ -2428,7 +2432,7 @@ struct cManagerRating {
     int mText;
     int mMoney;
 };
-extern const cManagerRating kManagerRatings[11];
+extern const cManagerRating kManagerRatings[MAX_MANAGER_RATING + 1];
 // What counts for the happiness of the fans: winning, the ballpark and the stars.
 extern float gHappinessModifiers[3];
 extern int (*kGoalPickers[cTeamGoals::kNumGoals])(int tier, unsigned int seed, int isLong);
@@ -4726,7 +4730,7 @@ static int IsTaken(unsigned int player, int skipInjured, int numTaken, const cAw
     return 0;
 }
 
-// Sets the budgets of all the franchises to what they pay now.
+// Sets the budgets of all the franchises to a tenth more than they pay now.
 void SetBudgets()
 {
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -8006,8 +8010,9 @@ inline int GetMark(float value, float great, float good, float poor, float bad)
 // weights of his numbers add up to 1.2. Each number is held against what he should have by
 // now. A pitcher should do as well as last year: his earned run average and his strikeouts count, and by
 // his real role his saves or his wins. The two roles for relief are those of the majors, so every pitcher
-// of the minors is judged by his wins. Without any last year he should have 10 saves or wins,
-// 100 strikeouts or an average of 4.2. A hitter should do what his ratings say: home runs by power,
+// of the minors is judged by his wins. Last year's saves, wins and strikeouts count by the part of the season
+// played, and when that comes to less than 1, as it also does early in the season, he should have 10 saves or
+// wins or 100 strikeouts. Without an average last year it is 4.2. A hitter should do what his ratings say: home runs by power,
 // average by contact and steals by speed. His runs batted in are held against last year's, but they
 // count for nothing. EA's mistake: the limits of the earned run average are on the wrong side. Any average
 // below what it should be plus the spread gets all 24, and any other gets 0. Also, saves, wins and the
@@ -8393,7 +8398,6 @@ void SetWinningStep(int step, float winning)
     gWinningSteps[step] = winning;
 }
 
-
 // Moves the happiness of the fans and the stars it began with between the season and a saved game.
 void TransferFanHappiness(char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -8465,7 +8469,7 @@ static float GetRaceHappiness(unsigned int team, float happiness)
     if (happiness > 0.8f)
         race = 0.0f;
     else if (happiness >= 0.5f)
-        race = (0.8f - happiness) * race * (1.0f / 0.3f);
+        race = (0.8f - happiness) * race / 0.3f;
     race = Max(Min(race, 1.0f), 0.0f);
     return race;
 }
@@ -8741,20 +8745,20 @@ int IsUnhappy(unsigned int player, int personality, int* part)
 // The rating for a share of 0 to 1, by steps of 0.05 from 0.49 to 0.94.
 static int GetShareRating(float share)
 {
-    const float steps[10] = { 0.94f, 0.89f, 0.84f, 0.79f, 0.74f, 0.69f, 0.64f, 0.59f, 0.54f, 0.49f };
-    for (int i = 0; i < 10; ++i) {
+    const float steps[MAX_MANAGER_RATING] = { 0.94f, 0.89f, 0.84f, 0.79f, 0.74f, 0.69f, 0.64f, 0.59f, 0.54f, 0.49f };
+    for (int i = 0; i < MAX_MANAGER_RATING; ++i) {
         if (share > steps[i])
-            return 10 - i;
+            return MAX_MANAGER_RATING - i;
     }
     return 0;
 }
 
 // The shares of games won that the columns of the table of ratings begin at, and the one of them that
 // each sixth of the league by strength is held to in the first year.
-static const float kManagerRatingSteps[15] = { 0.648f, 0.623f, 0.598f, 0.574f, 0.549f, 0.524f, 0.5f, 0.475f,
+static const float kManagerRatingSteps[NUM_MANAGER_RATING_STEPS] = { 0.648f, 0.623f, 0.598f, 0.574f, 0.549f, 0.524f, 0.5f, 0.475f,
                                        0.45f, 0.425f, 0.401f, 0.376f, 0.351f, 0.327f, 0.0f };
 static const signed char kFirstYearSteps[cTeamRanking::kNumTiers] = { 2, 4, 5, 6, 7, 9 };
-static const int kRatings[cTeamRanking::kNumTiers][15] = {
+static const int kRatings[cTeamRanking::kNumTiers][NUM_MANAGER_RATING_STEPS] = {
     { 6, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 7, 6, 5, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0 },
     { 7, 6, 6, 5, 4, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0 },
@@ -8795,11 +8799,11 @@ int GetManagerRating()
         before = manager->ReadLookupPairFloatByKey(5, team, 0);
     float winning = Min(before * (1.0f - weight) + now * weight, 1.0f);
     int step;
-    for (step = 0; step < 15; ++step) {
+    for (step = 0; step < NUM_MANAGER_RATING_STEPS; ++step) {
         if (winning >= kManagerRatingSteps[step])
             break;
     }
-    int rating = step != 15 ? kRatings[tier][step] : 0;
+    int rating = step != NUM_MANAGER_RATING_STEPS ? kRatings[tier][step] : 0;
     cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
     const float points[cTeamGoals::kNumGoals] = { 1.0f, 0.5f, 0.5f, 0.4f, 0.4f, 0.5f, 0.4f, 0.4f };
     float sum = 0.0f;
@@ -8816,7 +8820,7 @@ int GetManagerRating()
         if (goals.IsReached(slot))
             sum += points[slot];
     }
-    rating = Min(rating + (int)sum, 10);
+    rating = Min(rating + (int)sum, MAX_MANAGER_RATING);
     if (!isRegularSeason) {
         int wins = (int)manager->ReadLookupPairFloatByKey(0, team, 1);
         if (wins > 10)
@@ -8974,13 +8978,13 @@ void cOffseason::PassOnFreeAgents()
     mUserPasses = 1;
 }
 
-// Lets up to 50 clubs, drawn at random, each sign the best free agent they can pay who would find a place. EA's
-// mistake: the cases for the pitchers have no breaks, so every one of them is promised a reliever's role.
+// Takes up to 50 turns. In each a club is drawn at random, the same one again perhaps, and signs the best free
+// agent it can pay who would find a place. EA's mistake: the cases for the pitchers have no breaks, so every one of them is promised a reliever's role.
 void cOffseason::SignFreeAgents()
 {
     cDatabaseTableManager* manager = lbl_8061930C;
     for (int turn = 0; turn < 50; ++turn) {
-        int club = (int)(GetRandomFraction() * 30.0f);
+        int club = (int)(GetRandomFraction() * kNumClubs);
         if (mBidders & (1 << club)) {
             int count = Min((int)mPlayers.GetCount(), 200);
             int i;
@@ -9368,7 +9372,9 @@ static void GetStaffEffects(cDatabaseTableManager* manager, cStaffEffects* effec
 }
 
 // Changes every player's abilities for the next year. The user's players also have the help of their staff,
-// and a user's player who hardly played gets worse. What they won in the minigames of spring training
+// and those who hardly played are more likely to get worse: a hitter by 20 percent without a plate appearance,
+// and by less for each one up to 30. EA's mistake: the pitchers' number is the wrong way round. It is minus
+// the innings, so 19 innings cost 19 percent and none cost nothing. What the players won in the minigames of spring training
 // is added at the end.
 void cOffseason::ProgressPlayers()
 {
@@ -9804,7 +9810,7 @@ int GetPlayoffStatus(unsigned int team, int level)
         }
         int game = lbl_8061930C->GetNextGame(level);
         return cSeason::Get()->mCalendar->FindGame(game, kSearchForward, kGameNotPlayed, level, club, kOpponentAny,
-                                                   2, 0, kNoDivision) == kNoGame
+                                                   NUM_TEAM_SIDES, 0, kNoDivision) == kNoGame
                    ? PLAYOFF_STATUS_OUT
                    : PLAYOFF_STATUS_NONE;
     }
@@ -9816,12 +9822,12 @@ int GetPlayoffStatus(unsigned int team, int level)
         case kTeamLevelAA:
             status = standings->GetStatus(division, club);
             if (status == PLAYOFF_STATUS_OUT)
-                status = ((cDoubleAStandings*)standings)->GetSecondHalfStatus(division, club);
+                status = ((cSplitSeasonStandings*)standings)->GetSecondHalfStatus(division, club);
             break;
         case kTeamLevelA:
             status = standings->GetStatus(division, club);
             if (status == PLAYOFF_STATUS_OUT)
-                status = ((cSingleAStandings*)standings)->GetSecondHalfStatus(division, club);
+                status = ((cSplitSeasonStandings*)standings)->GetSecondHalfStatus(division, club);
             break;
         }
         return status;
@@ -9950,8 +9956,8 @@ void cProgressTable::LoadAdjust(const char* path)
         for (int age = 0; age < kNumAges; ++age) {
             int fileAge;
             int fileStars;
-            ReadDelimitedIntInRange(&cursor, &remaining, &fileAge, 18, 45, ',');
-            ReadDelimitedIntInRange(&cursor, &remaining, &fileStars, 1, 5, ',');
+            ReadDelimitedIntInRange(&cursor, &remaining, &fileAge, kFirstAge, kFirstAge + kNumAges - 1, ',');
+            ReadDelimitedIntInRange(&cursor, &remaining, &fileStars, 1, kNumStars, ',');
             for (int i = 0; i < NUM_PROGRESS; ++i) {
                 float value;
                 ReadDelimitedFloat(&cursor, &remaining, &value, i == NUM_PROGRESS - 1 ? '\n' : ',');
@@ -9981,7 +9987,7 @@ void cProgressTable::LoadChanges(const char* increases, const char* decreases)
         ReadDelimitedToken(&cursor, &token, &remaining, '\n');
         for (int age = 0; age < kNumAges; ++age) {
             int fileAge;
-            ReadDelimitedIntInRange(&cursor, &remaining, &fileAge, 18, 45, ',');
+            ReadDelimitedIntInRange(&cursor, &remaining, &fileAge, kFirstAge, kFirstAge + kNumAges - 1, ',');
             for (int group = 0; group < kNumRatingGroups; ++group) {
                 for (int size = 0; size < kNumSizes; ++size) {
                     ReadDelimitedFloat(&cursor, &remaining, &value,
@@ -10015,7 +10021,8 @@ const float* cProgressTable::GetSizes(float rating, int age, int progress) const
     return 0;
 }
 
-// Draws the direction of the change first and then its size. A rating that stays still moves by up to a point.
+// Draws the direction of the change first and then its size. A rating that stays still goes up
+// by a point one time in three.
 // EA's mistake: the help is turned around when the place in the order is 1, not when the rating goes down, and
 // the place cannot be 1 here. So help makes a drop bigger too.
 float cProgressTable::Change(float rating, int age, int stars, int shift, int sizeShift) const
@@ -10085,14 +10092,15 @@ struct cPitchSpeeds {
 };
 extern const cPitchSpeeds kPitchSpeeds[PITCH_FASTBALL];
 
-// Changes how fast a pitcher throws one of his pitches. The slower pitches lose twice the change. A pitch stays
-// within its limits, and the others stay at least two miles per hour slower than the fastball.
+// Only the six slow kinds of pitch change, by twice the change the other way, so a pitcher whose fastball
+// gets faster throws them slower. Every pitch is then held to the limits of its kind, and all but the fastball to
+// two miles per hour less than the fastball.
 static void ChangePitchSpeed(cDatabaseTableManager* manager, int typeField, int speedField, unsigned int player,
                              int change)
 {
     int speed = manager->ReadExtendedIntByKey(speedField, player);
     int pitch;
-    if (typeField != PITCHATTRIB_CURRENT_STAMINA_NL + 1)
+    if (typeField != NUM_PITCH_ATTRIBS)
         pitch = manager->ReadExtendedIntByKey(typeField, player);
     else
         pitch = PITCHTYPE_NONE;
@@ -10805,8 +10813,10 @@ void ActivatePlayer(unsigned int team, unsigned int list, unsigned int place)
         DisablePlayer(manager->GetPlayerTeam(player), player);
 }
 
-// Five pitchers count, three outfielders and one player at any other position. EA's mistake: the best ratings are
-// never cleared, so each begins as whatever its memory held, and for a club without enough players some stay so.
+// Five places count for pitchers, three for an outfield position and one for any other. EA's mistakes: a player
+// who is better than one place goes into that place and then into every later one he beats too, so the best player
+// can fill them all, where the average of the best few was meant. And the places are never cleared, so each begins
+// as whatever its memory held.
 float GetPositionStrength(unsigned int team, int position)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -12144,7 +12154,8 @@ void cSplitSeasonStandings::UpdateFirstHalf(cPickList<int>* teams, int division)
         cStandings::UpdateDivision(teams, division);
 }
 
-// Most divisions leave the club that has won the first half out of the second.
+// Most divisions leave the first club of the first half out of the second, but only while mUnk1C of its entry,
+// which is not known, is 0.
 void cSplitSeasonStandings::UpdateSecondHalf(cPickList<int>* teams, int division)
 {
     if (HasDivisionHalves(division) == 1) {

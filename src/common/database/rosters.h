@@ -14,7 +14,8 @@ void ActivatePlayers(unsigned int organization, int level);
 // Brings back one player, and makes room for him.
 void ActivatePlayer(unsigned int team, unsigned int list, unsigned int place);
 
-// How good a club is at a position, as the average of its best players there, and where it is weakest.
+// How good a club is at a position, and where it is weakest. EA's mistake: the first should be the average of the
+// best players there, but the best one can count more than once.
 float GetPositionStrength(unsigned int team, int position);
 int GetWeakestPosition(unsigned int team);
 
