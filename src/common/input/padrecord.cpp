@@ -9,6 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// How urgent the reads and writes of a recording's file are.
+enum { FILE_PRIORITY = 100 };
+
 // A recorder has no pad or capture storage until it is bound and started.
 cPadRecord::cPadRecord()
     : mMode(Idle), mInput(0), mUnk08(0), mChannels(0), mChanges(0), mCapacity(0), mChangeCount(0), mPlaybackIndex(0) {
@@ -66,19 +69,18 @@ int cPadRecord::BeginPlayback() {
 int cPadRecord::WriteFile(const char* path) {
     HANDLE_def* handle;
     char line[256];
-    const int priority = 100;
-    FILESYS_opensync(path, 6, priority, &handle);
+    FILESYS_opensync(path, 6, FILE_PRIORITY, &handle);
     if (handle) {
         sprintf(line, "%d\n", mChangeCount);
-        int offset = FILESYS_writesync(handle, 0, line, strlen(line), priority);
+        int offset = FILESYS_writesync(handle, 0, line, strlen(line), FILE_PRIORITY);
         for (int i = 0; i < mChangeCount; ++i) {
             const PadRecordChange& change = mChanges[i];
             PadRecordFloat heading;
             heading.value = change.mViewHeading;
             sprintf(line, "%d %d %d %d\n", change.mFrame, change.mChannel, change.mValue, heading.word);
-            offset += FILESYS_writesync(handle, offset, line, strlen(line), priority);
+            offset += FILESYS_writesync(handle, offset, line, strlen(line), FILE_PRIORITY);
         }
-        FILESYS_closesync(handle, priority);
+        FILESYS_closesync(handle, FILE_PRIORITY);
     }
     return 1;
 }
@@ -87,7 +89,7 @@ int cPadRecord::WriteFile(const char* path) {
 int ReadPadRecordingInteger(HANDLE_def* handle, int* offset, int* value)
 {
     char token[20];
-    FILESYS_readsync(handle, *offset, token, sizeof(token), 100);
+    FILESYS_readsync(handle, *offset, token, sizeof(token), FILE_PRIORITY);
     int size;
     for (size = 0; token[size] != '\n' && token[size] != ' '; size++) {
     }
@@ -100,8 +102,7 @@ int ReadPadRecordingInteger(HANDLE_def* handle, int* offset, int* value)
 // Reads back what WriteFile wrote. It does not make room: the recording has to be started first.
 int cPadRecord::ReadFile(const char* path) {
     HANDLE_def* handle;
-    const int priority = 100;
-    FILESYS_opensync(path, 1, priority, &handle);
+    FILESYS_opensync(path, 1, FILE_PRIORITY, &handle);
     if (handle) {
         int offset = 0;
         int changeCount;
@@ -121,7 +122,7 @@ int cPadRecord::ReadFile(const char* path) {
             mChanges[i].mValue = sample;
             mChanges[i].mViewHeading = heading.value;
         }
-        FILESYS_closesync(handle, priority);
+        FILESYS_closesync(handle, FILE_PRIORITY);
     }
     return 1;
 }

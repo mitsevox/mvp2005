@@ -7,7 +7,7 @@
 #include "realcore/realmem.h"
 
 // How many samples of a controller are kept until the game reads them.
-int gPadSampleCapacity = 10;
+unsigned int gPadSampleCapacity = 10;
 
 // The controller that is being sampled.
 cPadInput* gSampledPad;
@@ -89,7 +89,7 @@ void cPadInputManager::SaveDeviceSamples() {
             mDevices[slot]->SampleState(sample);
         }
     }
-    mWriteIndex = (mWriteIndex + 1) % (unsigned int)gPadSampleCapacity;
+    mWriteIndex = (mWriteIndex + 1) % gPadSampleCapacity;
 }
 
 // Takes a sample of two controllers, which may be the same, or of all when either slot is -1.
@@ -103,7 +103,7 @@ void cPadInputManager::SaveSamples(int firstSlot, int secondSlot) {
             char* sample = mSamples[secondSlot] + mWriteIndex * mDevices[secondSlot]->GetStateSize();
             mDevices[secondSlot]->SampleState(sample);
         }
-        mWriteIndex = (mWriteIndex + 1) % (unsigned int)gPadSampleCapacity;
+        mWriteIndex = (mWriteIndex + 1) % gPadSampleCapacity;
     }
 }
 
@@ -118,7 +118,7 @@ int cPadInputManager::RestoreDeviceSamples() {
             mDevices[slot]->UpdateSamples();
         }
     }
-    mReadIndex = (mReadIndex + 1) % (unsigned int)gPadSampleCapacity;
+    mReadIndex = (mReadIndex + 1) % gPadSampleCapacity;
     return 1;
 }
 
@@ -135,7 +135,7 @@ int cPadInputManager::ReadDeviceSamples(int advance) {
         }
     }
     if (advance)
-        mReadIndex = (mReadIndex + 1) % (unsigned int)gPadSampleCapacity;
+        mReadIndex = (mReadIndex + 1) % gPadSampleCapacity;
     return 1;
 }
 
@@ -156,7 +156,7 @@ int cPadInputManager::ReadSamples(int firstSlot, int secondSlot) {
             mDevices[secondSlot]->SetState(sample);
         mDevices[secondSlot]->UpdateSamples();
     }
-    mReadIndex = (mReadIndex + 1) % (unsigned int)gPadSampleCapacity;
+    mReadIndex = (mReadIndex + 1) % gPadSampleCapacity;
     return 1;
 }
 

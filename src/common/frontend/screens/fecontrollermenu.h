@@ -9,7 +9,7 @@
 class cFENavBar;
 class cFEPopup;
 
-// Says whether the controllers are being shared out.
+// Says whether a screen deals with the controllers itself; the update then looks for no missing one.
 inline void SetSharing(bool sharing) {
     gSharingControllers = sharing;
 }

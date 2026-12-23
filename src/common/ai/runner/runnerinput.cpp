@@ -74,8 +74,8 @@ void cRunnerAIPrivate::SteerSlide(int phase, cRunnerCommands* commands) {
         int controller = mScene->GetControllerSlot(3);
         int base = mSelectedRunner->mInt30;
         if (base >= 0 && !leading) {
-            float angle = ReadControllerAngle(controller, CONTROL_RUNNER_ADVANCE);
-            float push = ReadControllerValue(controller, CONTROL_RUNNER_ADVANCE);
+            float angle = ReadControllerAngle(controller, CONTROL_RUNNER_SLIDE);
+            float push = ReadControllerValue(controller, CONTROL_RUNNER_SLIDE);
             if (push > 0.5f) {
                 cRunnerCommand* command = commands->Get(mSelectedRunner->mSlot);
                 cRunnerCommand* current = mCommands.Get(mSelectedRunner->mSlot);

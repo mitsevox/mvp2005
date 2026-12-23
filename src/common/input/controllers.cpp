@@ -52,7 +52,9 @@ int gUnk8061EE08 = 1; // nothing reads it
 static int gRumbleEnabled = 1;
 static int gControllersReady = 0;
 
-// Whether the menu that gives the controllers to the teams is open.
+// Set while a screen deals with the controllers itself, so that no update looks for a missing one: the
+// menu that gives them to the teams, the screen for a missing one, and a replay's question whether to
+// end its preview.
 bool gSharingControllers = false;
 // How many controllers were plugged in at the last update, -1 before the first.
 static int gConnectedControllers = -1;
@@ -322,44 +324,44 @@ static inline bool IsControllerSlot(int slot) {
 }
 
 // Finds a controller that a team of the game needs and that is not plugged in; -1 when there is
-// none. In the two showdowns each player has a scene of their own, side by side.
+// none. In the two showdowns each player has a scene of their own, side by side: there away is the
+// controller of the first scene's player and home that of the second's.
 int FindDisconnectedController(int checkHardware) {
     bool searched = false;
-    int home;
-    int away;
     if (gGameLoop) {
         cTPScene** scenes = gFirstGameLoop->mScenes;
         if (scenes[0]) {
-            away = -1;
+            int home = -1;
+            int away;
             cGameSettings* settings = scenes[0]->mBackend->mSettings;
             if (settings->mSceneType == kSceneTypeHomeRunShowdown
                 || settings->mSceneType == kSceneTypePitcherShowdown) {
-                home = settings->GetController(1);
-                if (home == -1)
-                    home = settings->GetController(0);
+                away = settings->GetController(TEAM_AWAY);
+                if (away == -1)
+                    away = settings->GetController(TEAM_HOME);
                 if (scenes[1]) {
                     cGameSettings* other = scenes[1]->mBackend->mSettings;
-                    away = other->GetController(1);
-                    if (away == -1)
-                        away = other->GetController(0);
+                    home = other->GetController(TEAM_AWAY);
+                    if (home == -1)
+                        home = other->GetController(TEAM_HOME);
                 }
             } else {
-                away = settings->GetController(0);
-                home = settings->GetController(1);
+                home = settings->GetController(TEAM_HOME);
+                away = settings->GetController(TEAM_AWAY);
             }
-            if (IsControllerSlot(away) && away != -1
-                && !CheckControllerAvailable(away, checkHardware))
-                return away;
             if (IsControllerSlot(home) && home != -1
                 && !CheckControllerAvailable(home, checkHardware))
                 return home;
+            if (IsControllerSlot(away) && away != -1
+                && !CheckControllerAvailable(away, checkHardware))
+                return away;
             searched = true;
         }
     }
     if (!searched) {
         cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
-        home = settings->GetController(0);
-        away = settings->GetController(1);
+        int home = settings->GetController(TEAM_HOME);
+        int away = settings->GetController(TEAM_AWAY);
         if (IsControllerSlot(home) && home != -1
             && !CheckControllerAvailable(home, checkHardware))
             return home;
@@ -552,7 +554,7 @@ cPadInput* GetControllerDevice(int slot) {
     return gPadInputManager->GetDevice(slot);
 }
 
-// Selects the mapping for a control before reading its analog value.
+// The value of a control on the controller of a slot; 0 without a controller.
 float ReadMappedControllerValue(int slot, int control) {
     float value = 0.0f;
     if (slot != -1) {
@@ -563,7 +565,7 @@ float ReadMappedControllerValue(int slot, int control) {
     return value;
 }
 
-// Selects the mapping for a control before reading its angle in radians.
+// The angle of a control's stick on the controller of a slot; kPadAngleNone without a controller.
 float ReadMappedControllerAngle(int slot, int control) {
     float angle = kPadAngleNone;
     if (slot != -1) {

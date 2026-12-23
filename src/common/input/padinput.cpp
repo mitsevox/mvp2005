@@ -8,6 +8,8 @@
 #include "realcore/realmem.h"
 #include <math.h>
 
+extern unsigned int gPadBackendWord;
+
 // How far a stick has to go before it counts: 1 measures the push, 0 each of its two lines.
 int gUseRadialDeadZone = 1;
 int gUnk8061F67C = 0; // nothing reads it
@@ -100,7 +102,7 @@ void cPadInput::Initialize() {
     MAP_BUTTONS(PAD_CSTICK_RIGHT, PAD_VALUE, PAD_CSTICK_LEFT, PAD_VALUE, PAD_DIFFERENCE);
     MAP_BUTTON(PAD_UP, PAD_VALUE);
     MAP_BUTTON(PAD_DOWN, PAD_VALUE);
-    // 56: the replay camera on and off; 57: the next camera
+    // 56: the replay goes on or stands still; 57: the next camera
     MAP_BUTTON(PAD_A, PAD_PRESSED);
     MAP_BUTTON(PAD_Y, PAD_PRESSED);
     // 58 to 64: the sticks and the cross as a whole, and three buttons held
@@ -293,7 +295,8 @@ void cPadInput::Initialize() {
     MAP_BUTTON(PAD_R3, PAD_HELD);
     MAP_BUTTON(PAD_Z, PAD_HELD);
     MAP_BUTTON(PAD_START, PAD_HELD);
-    // 236 to 265: the buttons themselves, 236 plus their number. A console puts its own axes here
+    // 236: off. 237 to 260: the buttons themselves, 236 plus their number. A console puts its own
+    // axes here
     MAP_BUTTONS(PAD_DISABLED, PAD_READ_NONE, PAD_DISABLED, PAD_READ_NONE, PAD_FIRST_ONLY);
     MAP_BUTTON(PAD_START, PAD_VALUE);
     MAP_BUTTON(PAD_Z, PAD_VALUE);
@@ -319,6 +322,7 @@ void cPadInput::Initialize() {
     MAP_BUTTON(PAD_CSTICK_LEFT, PAD_VALUE);
     MAP_BUTTON(PAD_CSTICK_UP, PAD_VALUE);
     MAP_BUTTON(PAD_CSTICK_DOWN, PAD_VALUE);
+    // 261 to 265: three buttons let go, between two that are off
     MAP_BUTTONS(PAD_DISABLED, PAD_READ_NONE, PAD_DISABLED, PAD_READ_NONE, PAD_FIRST_ONLY);
     MAP_BUTTONS(PAD_L, PAD_RELEASED, PAD_DISABLED, PAD_READ_NONE, PAD_FIRST_ONLY);
     MAP_BUTTONS(PAD_UP, PAD_RELEASED, PAD_DISABLED, PAD_READ_NONE, PAD_FIRST_ONLY);
@@ -479,7 +483,7 @@ float cPadInput::ReadControlAngle(short control) {
     if (mMappings[control].mFirst != PAD_DISABLED) {
         switch (control) {
         case CONTROL_RIGHT_STICK:
-        case CONTROL_RUNNER_ADVANCE:
+        case CONTROL_RUNNER_SLIDE:
         case CONTROL_RUNNER_LEAD:
             angle = ReadButton(PAD_CSTICK_ANGLE, PAD_VALUE);
             break;
@@ -625,15 +629,13 @@ void cPadInput::AdvanceWithoutInput() {
     }
 }
 
-// Invalidate the selected mapping and discard all prior samples.
+// Forgets the last control read and all samples.
 void cPadInput::ResetSamples() {
     mControlGroup = -1;
     MEM_fill(mSampleState, 0, sizeof(mSampleState));
     mSampleFrame = 0;
     mUnk1554 = 0;
 }
-
-extern unsigned int gPadBackendWord;
 
 // Returns the raw word read by the pad backend query.
 unsigned int ReadPadBackendWord() {

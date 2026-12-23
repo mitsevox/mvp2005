@@ -42,8 +42,8 @@ enum eControl {
     CONTROL_SWING_AIM = 179,
     CONTROL_FIELDER_MOVE = 188,
     CONTROL_FIELDER_RIGHT_STICK = 189,
-    CONTROL_RUNNER_ADVANCE = 201, // on to the next base or back
-    CONTROL_RUNNER_LEAD = 202     // a step off the base or back, for one runner or for all
+    CONTROL_RUNNER_SLIDE = 201, // the way a runner slides
+    CONTROL_RUNNER_LEAD = 202   // a step off the base or back, for one runner or for all
 };
 
 // How a controller shakes.

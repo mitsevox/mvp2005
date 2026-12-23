@@ -16,7 +16,7 @@ common/camera/camera_all.cpp	.rodata	leftover	0x805E2474	0x805E24A4	path string 
 common/camera/camera_all.cpp	.rodata	leftover	0x805E24A4	0x805E24D8	path string of geomspheremesh.h, from an inline the cameras never use
 common/camera/camera_all.cpp	.rodata	leftover	0x805E24D8	0x805E2508	path string of geomskeleton.h, from an inline the cameras never use
 common/camera/camera_all.cpp	.rodata	leftover	0x805E25A8	0x805E25C8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
-common/camera/camera_all.cpp	.rodata	leftover	0x805E25C8	0x805E2648	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 33 other places
+common/camera/camera_all.cpp	.rodata	leftover	0x805E25C8	0x805E2648	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
 common/camera/camera_all.cpp	.rodata	leftover	0x805E2694	0x805E26D8	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/camera/camera_all.cpp	.rodata	shared	0x805E26D8	0x805E26DC	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
 common/camera/camera_all.cpp	.rodata	leftover	0x805E31F8	0x805E3208	floats 0, 48, 250000, 0 of a function the linker dropped
@@ -62,7 +62,7 @@ common/input/input_all.cpp	.rodata	leftover	0x805E43A4	0x805E43D4	path string of
 common/input/input_all.cpp	.rodata	leftover	0x805E43D4	0x805E4408	path string of geomspheremesh.h, from an inline the controllers never use
 common/input/input_all.cpp	.rodata	leftover	0x805E4408	0x805E4438	path string of geomskeleton.h, from an inline the controllers never use
 common/input/input_all.cpp	.rodata	leftover	0x805E44D8	0x805E44F8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
-common/input/input_all.cpp	.rodata	leftover	0x805E44F8	0x805E4578	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts
+common/input/input_all.cpp	.rodata	leftover	0x805E44F8	0x805E4578	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
 common/input/input_all.cpp	.rodata	leftover	0x805E45D0	0x805E4614	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/input/input_all.cpp	.rodata	leftover	0x805E4614	0x805E4618	the text 0, the condition of the same assert
 common/input/input_all.cpp	.rodata	leftover	0x805E50DC	0x805E50E0	float 0 of a function the linker dropped

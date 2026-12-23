@@ -3408,7 +3408,7 @@ void cRunnerAIPrivate::UpdateSelectedRunner() {
         mSelectedRunner = 0;
     if (mScene->GetControllerSlot(3) != -1) {
         if (mSelectedRunner) {
-            float push = ReadControllerValue(mScene->GetControllerSlot(3), CONTROL_RUNNER_ADVANCE);
+            float push = ReadControllerValue(mScene->GetControllerSlot(3), CONTROL_RUNNER_SLIDE);
             if (push <= 0.4f) {
                 cPlayer* batter = mScene->GetCurrentBatter();
                 if (mSelectedRunner->mSlot != 10 || !mSelectedRunner->mFlag04_2 || !batter ||
