@@ -209,7 +209,7 @@ extern "C" int LoadArchiveBuffer(const char* path, void** bytes, unsigned int* l
 {
     if (!ResourceFileExists(path, 0))
         return 0;
-    *bytes = fn_802B9300(path, 0x500, 14, (int*)length);
+    *bytes = LoadResource(path, 0x500, 14, (int*)length);
     return 1;
 }
 

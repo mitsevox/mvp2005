@@ -365,8 +365,6 @@ void cFirstTouchBase::Register()
 {
 }
 
-extern signed char lbl_806EF9C4, lbl_806EF9C5, lbl_806EF9C6, lbl_806EF9C7;
-extern signed char lbl_806EF9C9, lbl_806EF9CA, lbl_806EF9CB;
 extern const char lbl_805DE570[], lbl_805DE580[], lbl_805DE5A4[], lbl_805DE5B4[], lbl_805DE5BC[];
 extern const char lbl_805DE5C0[], lbl_805DE5D4[], lbl_805DC6DC[], lbl_805DE620[], lbl_805DE62C[];
 extern const char lbl_805DE158[], lbl_805DE634[], lbl_805DBD58[], lbl_805DE640[], lbl_805DE64C[];
@@ -395,7 +393,7 @@ void cReleaseBall::Register()
 // Selects the limb for the playback transform.
 int cReleaseBall::GetTransformLimb()
 {
-    return lbl_806EF9C5;
+    return gRConstraintNode;
 }
 
 // Registers this marker under its class ID and constructs the inherited transform.
@@ -436,7 +434,7 @@ void cCatchBall::Dispatch(cWarpObject* source, cLibNode* listener, float time, f
 // Selects the limb for the playback transform.
 int cCatchBall::GetTransformLimb()
 {
-    return lbl_806EF9C4;
+    return gLConstraintNode;
 }
 
 // Registers this marker under its class ID and constructs the inherited transform.
@@ -463,19 +461,19 @@ int cTouchBase::GetTransformLimb()
     switch (mLimb) {
     default:
     case 0:
-        limb = lbl_806EF9CB;
+        limb = gRFootNode;
         break;
     case 1:
-        limb = lbl_806EF9CA;
+        limb = gLFootNode;
         break;
     case 2:
-        limb = lbl_806EF9C9;
+        limb = gRHandNode;
         break;
     case 3:
-        limb = lbl_806EF9C6;
+        limb = gLHandNode;
         break;
     case 4:
-        limb = lbl_806EF9C7;
+        limb = gHipsNode;
         break;
     }
     return limb;
@@ -502,7 +500,7 @@ void cTagRunner::Register()
 // Selects the limb for the playback transform.
 int cTagRunner::GetTransformLimb()
 {
-    return lbl_806EF9C9;
+    return gRHandNode;
 }
 
 // Registers this marker under its class ID and constructs the inherited transform.
@@ -525,5 +523,5 @@ void cAccessorize::Register()
 // Selects the limb for the playback transform.
 int cAccessorize::GetTransformLimb()
 {
-    return lbl_806EF9C4;
+    return gLConstraintNode;
 }

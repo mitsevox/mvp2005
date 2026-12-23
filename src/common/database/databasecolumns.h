@@ -3,6 +3,9 @@
 #ifndef COMMON_DATABASE_DATABASECOLUMNS_H
 #define COMMON_DATABASE_DATABASECOLUMNS_H
 
+// How many players the user can create.
+enum { NUM_CREATED_PLAYERS = 25 };
+
 // The columns of a player's row in the game's database, in EA's order: the database's own column
 // list names them playerattrib_<name>.
 enum ePlayerAttrib {

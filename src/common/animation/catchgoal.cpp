@@ -1785,7 +1785,7 @@ int cCatchGoal::GetCatchAtBase(float* time, COORD3* glove, int quick, COORD3* st
             float left;
             COORD3 points[2];
             int nodes[2];
-            nodes[0] = lbl_806EF9C7;
+            nodes[0] = gHipsNode;
             nodes[1] = lbl_8061EC9C[0];
             left = 0.0f;
             node->PlayAhead(&state, kind, key, &left, 2, nodes, points, 0, 0, 0x10);

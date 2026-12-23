@@ -227,7 +227,7 @@ void cFEScreenFactory::LoadLayouts(int gameState)
         return;
     }
     int size = 0;
-    char* file = (char*)fn_802B9300(path, 0, 14, &size);
+    char* file = (char*)LoadResource(path, 0, 14, &size);
     mLayouts = (char*)MEM_alloc("layout big file", size, GetArchiveMemoryClassId(GetArchiveMemoryClass()));
     MEM_copy(mLayouts, file, size);
     delete file;

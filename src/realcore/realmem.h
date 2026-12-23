@@ -9,6 +9,7 @@ void MEM_copy(void* destination, const void* source, int size);
 
 // Allocates a named block from the selected memory class.
 extern "C" void* MEM_alloc(const char* name, int size, int memoryClass);
+extern "C" void* MEM_allocsize(int size);
 extern "C" void* MEM_allocz(const char* name, int size, int memoryClass);
 
 // Releases an allocation and returns its status.
