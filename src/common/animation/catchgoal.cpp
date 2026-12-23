@@ -1401,18 +1401,14 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
         SetStart(&start, player, target, standing, 0, 0, 0);
         // Set and then not used: what follows is for a catch with a point.
         reaches = true;
-        mAnimation = PickAnimation(mCatchMode, player, &start);
-        Plan(player, target, &start);
-        PlanRun(player, target);
+        PlanFrom(player, target, &start);
     } else {
         if ((IsAnimationCode3_4_7Or16(player, target) || IsAnimationCode5(player, target)
              || IsAnimationCode8(player, target) || IsAnimationCode20(player, target))
             && distanceSquared < near) {
             mCatchMode = kCatchModeStand;
             SetStart(&start, player, target, standing, 0, 0, 0);
-            mAnimation = PickAnimation(mCatchMode, player, &start);
-            Plan(player, target, &start);
-            reaches = PlanRun(player, target);
+            reaches = PlanFrom(player, target, &start);
             float runSquared =
                 FlatLengthSquared(Subtract(mMovement->GetDestination(), position));
             // More than seven feet to go is a run, whatever the plan said.
@@ -1424,9 +1420,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
         if (!reaches) {
             mCatchMode = kCatchModeRun;
             SetStart(&start, player, target, running, 0, 0, 0);
-            mAnimation = PickAnimation(mCatchMode, player, &start);
-            Plan(player, target, &start);
-            reaches = PlanRun(player, target);
+            reaches = PlanFrom(player, target, &start);
         }
     }
     if (mHasTime && hasPoint) {
@@ -1439,9 +1433,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                 pace = kPaceSprint;
                 mUnk3C = pace;
                 SetStart(&start, player, target, standing, 0, 0, 0);
-                mAnimation = PickAnimation(mCatchMode, player, &start);
-                Plan(player, target, &start);
-                reaches = PlanRun(player, target);
+                reaches = PlanFrom(player, target, &start);
                 speed = mMovement->CalculateMovementSpeed(player, target, pace, 0);
             }
             // They would not be there in time to stand: catch it on the run.
@@ -1450,18 +1442,14 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                              mJogs)) {
                 mCatchMode = kCatchModeRun;
                 SetStart(&start, player, target, running, 0, 0, 0);
-                mAnimation = PickAnimation(mCatchMode, player, &start);
-                Plan(player, target, &start);
-                reaches = PlanRun(player, target);
+                reaches = PlanFrom(player, target, &start);
             }
         }
         if (mCatchMode == kCatchModeRun) {
             speed = mMovement->CalculateMovementSpeed(player, target, runningPace, &length);
             if (runningPace == kPaceAllOut) {
                 SetStart(&start, player, target, running, 0, 0, 0);
-                mAnimation = PickAnimation(mCatchMode, player, &start);
-                Plan(player, target, &start);
-                reaches = PlanRun(player, target);
+                reaches = PlanFrom(player, target, &start);
                 speed = mMovement->CalculateMovementSpeed(player, target, pace, &length);
                 if (!reaches || IsTooFast(player, speed, length, target, 0)) {
                     mCatchMode = kCatchModeRun;
@@ -1469,9 +1457,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                     mUnk3C = pace;
                     mUnk94 = 10;
                     SetStart(&start, player, target, running, 0, 0, 0);
-                    mAnimation = PickAnimation(mCatchMode, player, &start);
-                    Plan(player, target, &start);
-                    reaches = PlanRun(player, target);
+                    reaches = PlanFrom(player, target, &start);
                     speed = mMovement->CalculateMovementSpeed(player, target, pace, &length);
                 }
             }
@@ -1480,9 +1466,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                 mUnk94 = 0;
                 mCatchMode = kCatchModeRun;
                 SetStart(&start, player, target, running, 0, 0, 0);
-                mAnimation = PickAnimation(mCatchMode, player, &start);
-                Plan(player, target, &start);
-                reaches = PlanRun(player, target);
+                reaches = PlanFrom(player, target, &start);
                 speed = mMovement->CalculateMovementSpeed(player, target, pace, &length);
             }
             // A ball faster than 25 miles an hour that they are late for.
@@ -1495,9 +1479,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                 mUnk3C = pace;
                 mUnk94 = 10;
                 SetStart(&start, player, target, running, 0, 0, 0);
-                mAnimation = PickAnimation(mCatchMode, player, &start);
-                Plan(player, target, &start);
-                reaches = PlanRun(player, target);
+                reaches = PlanFrom(player, target, &start);
                 speed = mMovement->CalculateMovementSpeed(player, target, pace, &length);
             }
             // They would be there early: run in, at a run, at a jog or from standing, as the time
@@ -1509,24 +1491,18 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                 mUnk3C = pace;
                 mCatchMode = kCatchModeRunIn;
                 SetStart(&start, player, target, running, &point, &way, &startSpeed);
-                mAnimation = PickAnimation(mCatchMode, player, &start);
-                Plan(player, target, &start);
-                reaches = PlanRun(player, target);
+                reaches = PlanFrom(player, target, &start);
                 speed = mMovement->CalculateMovementSpeed(player, target, pace, &length);
                 if (speed < brisk) {
                     startSpeed = player->mFloat724;
                     SetStart(&start, player, target, running, &point, &way, &startSpeed);
-                    mAnimation = PickAnimation(mCatchMode, player, &start);
-                    Plan(player, target, &start);
-                    reaches = PlanRun(player, target);
+                    reaches = PlanFrom(player, target, &start);
                     speed = mMovement->CalculateMovementSpeed(player, target, pace, &length);
                 } else if (IsTooSlow(player, speed, length, target, position, point, facing,
                                      hasDirection, mJogs)) {
                     startSpeed = 0.0f;
                     SetStart(&start, player, target, running, &point, &way, &startSpeed);
-                    mAnimation = PickAnimation(mCatchMode, player, &start);
-                    Plan(player, target, &start);
-                    reaches = PlanRun(player, target);
+                    reaches = PlanFrom(player, target, &start);
                     speed = mMovement->CalculateMovementSpeed(player, target, pace, &length);
                 }
                 mMovement->SetUnk78(player->mFloat728);
@@ -1542,9 +1518,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                     mUnk3C = pace;
                     bool isSet = false;
                     SetStart(&start, player, target, running, 0, 0, 0);
-                    mAnimation = PickAnimation(mCatchMode, player, &start);
-                    Plan(player, target, &start);
-                    reaches = PlanRun(player, target);
+                    reaches = PlanFrom(player, target, &start);
                     mMovement->SetUnk78(-1.0f);
                     speed = mMovement->CalculateMovementSpeed(player, target, kPaceSprint, &length);
                     if (reaches
@@ -1568,9 +1542,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                         mUnk3C = pace;
                         mCatchMode = kCatchModeWait;
                         SetStart(&start, player, target, standing, &point, 0, 0);
-                        mAnimation = PickAnimation(mCatchMode, player, &start);
-                        Plan(player, target, &start);
-                        PlanRun(player, target);
+                        PlanFrom(player, target, &start);
                         mMovement->mHasDirection = 0;
                         mMovement->SetSetOffTime(-1.0f);
                         mMovement->SetUnk78(player->mFloat724);

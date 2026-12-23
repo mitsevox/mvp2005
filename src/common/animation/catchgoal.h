@@ -154,6 +154,12 @@ private:
     void PlanCatch(cPlayer* player, cChooseTarget* target);
     bool PlanRun(cPlayer* player, cChooseTarget* target);
     int PickAnimation(int mode, cPlayer* player, cChooseTarget* target);
+    // Picks the kind of catch for a start and plans it. Returns whether there is room for it.
+    bool PlanFrom(cPlayer* player, cChooseTarget* target, cChooseTarget* start) {
+        mAnimation = PickAnimation(mCatchMode, player, start);
+        Plan(player, target, start);
+        return PlanRun(player, target);
+    }
     void SetChooserValues(cPlayer* player, cChooseTarget* target);
     // Whether the catch chosen is the one the play at the base throws to.
     int UsesThrowSpot() const {
