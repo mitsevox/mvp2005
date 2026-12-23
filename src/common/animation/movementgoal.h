@@ -14,6 +14,16 @@ class cBallActor;
 class cTPScene;
 class cAnimationTimeCache;
 
+// How hard a player goes, from GetRunRate's four speeds up. The last runs at the sprint too, but
+// is planned for as the most the player can do.
+enum ePace {
+    kPaceWalk,
+    kPaceJog,
+    kPaceRun,
+    kPaceSprint,
+    kPaceAllOut
+};
+
 // The common movement request fields set by the action initializer. In progress.
 class cMovementRequest {
 public:
@@ -98,9 +108,9 @@ public:
     int mHasDestination;   // 0x28: whether the movement point was supplied
     int mHasDirection;     // 0x2C: whether the direction was supplied
     int mUnk30;            // 0x30: cleared by Reset, not read here
-    int mUnk34;             // 0x34: shared setup value, default 2
-    int mUnk38;             // 0x38: shared setup value compared between actions
-    int mUnk3C;             // 0x3C: shared setup value, default -1
+    int mUnk34;             // 0x34: an ePace, set with mUnk38; default kPaceRun
+    int mUnk38;             // 0x38: the ePace asked for; default kPaceRun
+    int mUnk3C;             // 0x3C: the ePace the goal chose instead, or -1
     int mUnk40;             // 0x40: value used to look up the player's movement allowance
     cPlayerAction* mAction; // 0x44: action that owns this goal
 };
@@ -141,6 +151,12 @@ public:
     cGoalMovement* SetDirection(COORD3 direction);
     cGoalMovement* SetUnk74(float value);
     void SetUnk78(float value) { mUnk78 = value; }
+    // The scene time to set off at: 0 for at once, -1 for when the movement works it out.
+    void SetSetOffTime(float time) { mSetOffTime = time; }
+    void SetUnk8C(COORD3 direction) {
+        mUnk8C = direction;
+        mUnkFlag11 = 1;
+    }
     // The value given, or -1 without one.
     float GetUnk74() const { return mUseUnk74 ? mUnk74 : -1.0f; }
     cGoalMovement* SetUnk80(float value);
@@ -165,6 +181,8 @@ public:
     int ClearAlternateMovementForSelection();
     float LimitSpeed(cPlayer* player, float speed, cChooseTarget* target);
     unsigned int GetAnimationForMode(int mode, unsigned int kind);
+    float CalculateMovementSpeed(cPlayer* player, cChooseTarget* target, int setup,
+                                 float* measurement);
 
     cMovementRequest* mGoal; // 0x48: the goal that asked for the movement
     int mMode;           // 0x4C: an eMovementMode, or 0 until one is chosen
@@ -243,7 +261,6 @@ private:
     int TurnAtEnd(cPlayer* player);
     void SetFallbackMovementAnimation(cPlayer* player);
     float GetMovementSpeed(cPlayer* player, cChooseTarget* target);
-    float CalculateMovementSpeed(cPlayer* player, cChooseTarget* target, int setup, float* measurement);
 };
 
 // These hand the goal's own setup on to its movement.
@@ -375,6 +392,7 @@ class cActionGoal8 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
+    void SetPreview(const void* preview);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
 };

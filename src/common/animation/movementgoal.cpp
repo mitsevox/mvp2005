@@ -35,6 +35,10 @@ extern float gAvoidRangeSquared;
 extern float gAvoidWidth;
 extern float gAvoidOffset;
 
+// Colours that nothing uses.
+static const cFloatColor kPlanColor1(100, 0, 200, 255);
+static const cFloatColor kPlanColor2(200, 0, 100, 255);
+
 // Marks a point on the field for debugging; empty in this build.
 static inline void DrawMarker(COORD3 point, const cFloatColor& color, float size) {}
 
@@ -490,7 +494,7 @@ int cGoalMovement::GetStartKind(int mode, cPlayer* player, cChooseTarget* target
                 result = kStartStop;
             else if (shortStep)
                 result = kStartShortTurn;
-            else if (GetMovementSetup() <= 1 || mUnk34 <= 1)
+            else if (GetMovementSetup() <= kPaceJog || mUnk34 <= kPaceJog)
                 result = kStartStop;
             else
                 result = kStartTurn;
@@ -585,7 +589,7 @@ int cGoalMovement::StopWrongStart(cPlayer* player) {
         float wayHeading = HeadingTo(player->GetGroundPosition(), GetMovementDestination());
         float turn = AngleBetween(wayHeading, heading);
         if (Abs(turn) > 3.1415927f / 8.0f) {
-            node->StartState(0.0f, animation, 0);
+            node->StartState(animation, 0.0f, 0);
             mUnk0C = 0;
             return 1;
         }
@@ -595,7 +599,7 @@ int cGoalMovement::StopWrongStart(cPlayer* player) {
 
 // Stops a player whose stop would end more than five feet from the destination.
 int cGoalMovement::StopNearEnd(cPlayer* player) {
-    if (mUnk34 > 2 || GetMovementSetup() == 4) {
+    if (mUnk34 > kPaceRun || GetMovementSetup() == kPaceAllOut) {
         if (mGoal->mAction->GetMoveGoal()) {
             float earliest = 0.4f;
             cAnimationNode* node = player->mNodes618[0];
@@ -608,7 +612,7 @@ int cGoalMovement::StopNearEnd(cPlayer* player) {
                 COORD3 position = target.GetPoint();
                 float distance = FlatDistanceSquared(position, GetMovementDestination());
                 if (distance > 60.0f * 60.0f) {
-                    node->StartState(0.0f, 0xEA68D008, 0);
+                    node->StartState(0xEA68D008, 0.0f, 0);
                     mUnk0C = 0;
                     return 1;
                 }
@@ -630,7 +634,7 @@ int cGoalMovement::SelectMovementForPlayer(cPlayer* player) {
             mUnkFlag17 = 1;
         if (IsRunner(player) && mGoal->mAction->GetMoveGoal())
             mUnk40 = 11;
-        if (IsAnimationCode5(player, 0) && mUnk38 == 0)
+        if (IsAnimationCode5(player, 0) && mUnk38 == kPaceWalk)
             mStartKind = kStartStop;
     }
     if (mUnk0C <= 1) {
@@ -812,7 +816,7 @@ int cGoalMovement::UpdateTurn(cPlayer* player) {
         }
         player->mRecord734.SetValue(kValueStepDirection, wayHeading);
         player->mRecord734.SetValue(kValueStepFacing, facing);
-        if (GetMovementSetup() <= 2 || mUnk34 == 1)
+        if (GetMovementSetup() <= kPaceRun || mUnk34 == kPaceJog)
             player->mRecord734.SetValue(kValue09, -1.0f);
         else
             player->mRecord734.SetValue(kValue09, 2.0f);
@@ -1456,11 +1460,11 @@ void cGoalMovement::TurnToFace(cPlayer* player) {
     }
     if (!mUnkFlag14) {
         player->mRecord734.SetValue(kValue16, turn);
-        if (GetMovementSetup() <= 2 || mUnk34 == 1)
+        if (GetMovementSetup() <= kPaceRun || mUnk34 == kPaceJog)
             player->mRecord734.SetValue(kValue17, 0.0f);
         else
             player->mRecord734.SetValue(kValue17, 1.0f);
-        if (GetMovementSetup() != 0 && GetMovementSetup() != 1
+        if (GetMovementSetup() != kPaceWalk && GetMovementSetup() != kPaceJog
             && player->mScene->mBall->mAttachedPlayer == player)
             player->mRecord734.SetInUse(kValue15, 1);
         else
@@ -1491,9 +1495,9 @@ void cGoalMovement::TurnToFace(cPlayer* player) {
                     rate = CLAMP(rate, 1.0f, gMaxFaceRate);
                 }
                 player->mRecord734.SetValue(kValue09, rate);
-            } else if (GetMovementSetup() == 4) {
+            } else if (GetMovementSetup() == kPaceAllOut) {
                 player->mRecord734.SetValue(kValue09, 2.5f);
-            } else if (GetMovementSetup() == 3) {
+            } else if (GetMovementSetup() == kPaceSprint) {
                 player->mRecord734.SetValue(kValue09, 1.5f);
             } else {
                 player->mRecord734.SetValue(kValue09, -1.0f);
@@ -1520,7 +1524,7 @@ int cGoalMovement::PlayStart(cPlayer* player) {
         float speed = player->mFloat728;
         player->mRecord734.SetValue(kValue01, speed);
         if (kind != animation)
-            node->StartState(20.0f, animation, 0);
+            node->StartState(animation, 20.0f, 0);
         if (previous == 0) {
             mMode = 0;
             mStartKind = kStartNone;
@@ -1532,7 +1536,7 @@ int cGoalMovement::PlayStart(cPlayer* player) {
     }
     case kStartStopAtBase:
         if (kind != 0xEA68D008)
-            node->StartState(4.0f, 0xEA68D008, 0);
+            node->StartState(0xEA68D008, 4.0f, 0);
         if (previous == 0) {
             mMode = 0;
             mStartKind = kStartNone;
@@ -1552,7 +1556,7 @@ int cGoalMovement::PlayStart(cPlayer* player) {
             float turn = AngleBetween(heading, wayHeading) * 0.5f;
             player->mRecord734.SetValue(kValue19, turn);
             float stopSpeed = speed;
-            if (GetMovementSetup() > 2)
+            if (GetMovementSetup() > kPaceRun)
                 stopSpeed = 0.0f;
             player->mRecord734.SetValue(kValue23, stopSpeed);
         }
@@ -1637,7 +1641,8 @@ int cGoalMovement::TurnAtEnd(cPlayer* player) {
         if (goal) {
             // Kept in a second value as well, which nothing reads.
             float allowed;
-            limit = allowed = goal->GetUnk7C() == 1 || goal->GetUnk7C() == 3
+            limit = allowed = goal->GetCatchMode() == kCatchModeRun
+                                || goal->GetCatchMode() == kCatchModeRunIn
                                 ? 1.0f * (3.141593f / 180.0f)
                                 : 30.0f * (3.141593f / 180.0f);
         }
@@ -1652,12 +1657,12 @@ int cGoalMovement::TurnAtEnd(cPlayer* player) {
                     if (part < latest
                         && (kind == 0x3453C76B || kind == 0x44D39191 || kind == 0xA713FF5B
                             || kind == 0xCA0C5FC1))
-                        node->StartState(0.0f, next, 0);
+                        node->StartState(next, 0.0f, 0);
                     RaiseUnk0C(5);
                     return 1;
                 }
                 if (size > 3.1415927f / 2.0f) {
-                    player->mNodes618[0]->StartState(0.0f, 0xEA68D008, 0);
+                    player->mNodes618[0]->StartState(0xEA68D008, 0.0f, 0);
                     mUnk0C = 0;
                 } else {
                     wanted = AngleBetween(wanted, heading) * 0.333f + heading;
@@ -1691,7 +1696,7 @@ float cGoalMovement::GetMovementSpeed(cPlayer* player, cChooseTarget* target) {
 float cGoalMovement::LimitSpeed(cPlayer* player, float speed, cChooseTarget* target) {
     if (speed < 0.0f)
         speed = GetMovementSpeed(player, target);
-    float slowest = player->GetRunRate(0);
+    float slowest = player->GetRunRate(kPaceWalk);
     float fastest = player->mFloat72C;
     if (mUnk7C > 0.0f)
         fastest = mUnk7C;
@@ -1824,7 +1829,8 @@ int cGoalMovement::GetGait(cPlayer* player, float speed) {
 // or -1 for their own speed when there is no time to be there. The last argument, the speed the player
 // wants before it is limited or -1, is not read.
 float cGoalMovement::SetRunValues(cPlayer* player, float heading, float startHeading,
-                                  float finalHeading, float wayHeading, float speed, float) {
+                                  float finalHeading, const float wayHeading, float speed,
+                                  float) {
     player->mRecord734.SetInUse(kValue43, IsBehind(heading, wayHeading, finalHeading));
     player->mRecord734.SetValue(kValue02, startHeading);
     player->mRecord734.SetValue(kValueDiveDirection, startHeading);
@@ -2735,7 +2741,7 @@ void PlacePlayer(cPlayer* player, const COORD3& position, const float* heading) 
     nodes[2]->SetState(0, false, 0);
     nodes[1]->SetState(0, false, 0);
     cAnimationNode* node = player->mNodes618[0];
-    node->StartState(0.0f, GetStandAnimation(player), 0);
+    node->StartState(GetStandAnimation(player), 0.0f, 0);
     player->mRecord734.SetValue(kValue01, 0.0f);
     if (player->mSlot == kSlotPitcher && player->mScene->mMode == 7) {
         COORD3 ground = position;

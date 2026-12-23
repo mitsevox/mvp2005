@@ -285,7 +285,7 @@ void cBullpenPair::PrepareCatcher() {
     PlacePlayer(mCatcher, mCatcherSpot, &heading);
     cPlayerAction* action = mCatcher->TakePooledActions(1);
     cActionGoalUnk2* stand = action->StartStand();
-    fn_80287DB8(stand, 12);
+    stand->SetPose(kPoseCatcherStand);
     stand->StoreDestination(mCatcherSpot);
     stand->SetDirection(Scale(mPitchDirection, -1.0f));
     InstallOwnedAction(action);
@@ -365,7 +365,7 @@ void cBullpenPair::ClearPlayerActions(cPlayer* player) {
     if (player) {
         player->SetActions(0, 0);
         player->mNodes618[0]->ReleaseAnimations();
-        player->mNodes618[0]->StartState(0.0f, 0, 0);
+        player->mNodes618[0]->StartState(0, 0.0f, 0);
         player->mWatchedBall = 0;
         player->Unk8024D178(0);
         player->mThrowKind = kThrowNone;
@@ -479,7 +479,7 @@ void cBullpenPair::PrepareWalkToMound(cPlayerAction* walk) {
     move->SetUnk34(1);
 
     cActionGoalUnk2* stand = walk->mNext->StartStand();
-    fn_80287DB8(stand, 8);
+    stand->SetPose(kPoseMound);
     stand->SetDirection(mPitchDirection);
     stand->SetUnk38(1);
     stand->SetUnk34(1);
@@ -516,7 +516,7 @@ void cBullpenPair::QueuePitch() {
 
     cPlayerAction* crouch = mCatcher->TakePooledActions(1);
     cActionGoalUnk2* stand = crouch->StartStand();
-    fn_80287DB8(stand, 13);
+    stand->SetPose(kPoseCatcherCrouch);
     stand->StoreDestination(mCatcherSpot);
     stand->SetDirection(Scale(mPitchDirection, -1.0f));
     InstallOwnedAction(crouch);
@@ -583,7 +583,7 @@ void cBullpenPair::QueueReturnThrow() {
     goal->SelectAnimation(16);
 
     cActionGoalUnk2* stand = action->mNext->StartStand();
-    fn_80287DB8(stand, 12);
+    stand->SetPose(kPoseCatcherStand);
     stand->SetDirection(Scale(mPitchDirection, -1.0f));
     stand->SetUnk38(1);
     stand->SetUnk34(1);
@@ -604,7 +604,7 @@ void cBullpenPair::PrepareCatch() {
     goal->SetFacing(facing, gZeroCoord3);
     goal->SetDestination(meeting);
     goal->SetTime(mScene->GetFrameTime() + time);
-    goal->SelectAnimation(2);
+    goal->SelectAnimation(kCatchPitch);
     goal->SetUnk38(3);
     goal->SetUnk34(3);
     goal->SetUnk40(9);
@@ -627,7 +627,7 @@ void cBullpenPair::PrepareReturnCatch() {
     goal->SelectAnimation8();
 
     cActionGoalUnk2* stand = first->mNext->StartStand();
-    fn_80287DB8(stand, 8);
+    stand->SetPose(kPoseMound);
     stand->SetDirection(mPitchDirection);
     stand->SetUnk38(1);
     stand->SetUnk34(1);

@@ -44,16 +44,19 @@ void cAnimActor::Update() {
 // model has no pose. Moves *stream past it.
 int cAnimActor::SavePose(unsigned int** stream) {
     unsigned int* out = *stream;
+    unsigned int** to = &out;
+    bool hasQuat = false;
     cPoseHeader header;
     header.noPose = mModelNoPose;
     header.mode = mModelMode;
     header.frame = mFrame;
-    header.hasQuat = mUseQuat != 0;
-    *(cPoseHeader*)out = header;
-    out++;
+    if (mUseQuat)
+        hasQuat = true;
+    header.hasQuat = hasQuat;
+    SaveWord(to, header.mWord);
     if (!mModelNoPose) {
-        SavePosition(&out);
-        SaveRotation(&out);
+        SavePosition(to);
+        SaveRotation(to);
     }
     *stream = out;
     return 1;
@@ -76,12 +79,14 @@ void cAnimActor::CopyTrack(int track) {
 // Points track at the poses saved at from and to, weight of the way from one to the other, and
 // blends their positions now; the rotation waits for ApplyTrack.
 void cAnimActor::SetTrack(int track, const unsigned int* from, const unsigned int* to,
-                          float weight) {
+                          const float weight) {
     cAnimTrack& t = mTracks[track];
-    const unsigned int* fromPos = from + 1;
-    const unsigned int* toPos = to + 1;
-    cPoseHeader fromHeader = *(const cPoseHeader*)from;
-    cPoseHeader toHeader = *(const cPoseHeader*)to;
+    const unsigned int* fromPos = from;
+    const unsigned int* toPos = to;
+    cPoseHeader fromHeader;
+    fromHeader.mWord = *fromPos++;
+    cPoseHeader toHeader;
+    toHeader.mWord = *toPos++;
     bool noPose = fromHeader.noPose || toHeader.noPose;
     t.mNoPose = noPose;
     t.mMode = fromHeader.mode;
@@ -105,9 +110,11 @@ void cAnimActor::ApplyTrack(int track, const unsigned int** from, const unsigned
     mPose.SetPosition(t.mPosition);
     float weight = t.mWeight;
     if (!t.mNoPose) {
-        cPoseHeader fromHeader = *(const cPoseHeader*)*from;
+        cPoseHeader fromHeader;
+        fromHeader.mWord = **from;
         *from += 4;
-        cPoseHeader toHeader = *(const cPoseHeader*)*to;
+        cPoseHeader toHeader;
+        toHeader.mWord = **to;
         *to += 4;
         mPose.BlendRotation(from, to, weight, fromHeader.hasQuat, toHeader.hasQuat);
     }
