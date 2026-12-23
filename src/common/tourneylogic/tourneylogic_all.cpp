@@ -8008,16 +8008,16 @@ inline int GetMark(float value, float great, float good, float poor, float bad)
 }
 
 // How a player feels about his own numbers, 0 to 24, or up to 28.8 for one who saves games, because the
-// weights of his numbers add up to 1.2. Each number is held against what he should have by
-// now. A pitcher should do as well as last year: his earned run average and his strikeouts count, and by
-// his real role his saves or his wins. The two roles for relief are those of the majors, so every pitcher
-// of the minors is judged by his wins. Last year's saves, wins and strikeouts count by the part of the season
-// played, and when that comes to less than 1, as it also does early in the season, he should have 10 saves or
-// wins or 100 strikeouts. Without an average last year it is 4.2. A hitter should do what his ratings say: home runs by power,
-// average by contact and steals by speed. His runs batted in are held against last year's, but they
+// weights of his numbers add up to 1.2. Each number is held against what he should have by now. A pitcher
+// should do as well as last year: his earned run average and his strikeouts count, and by his real role his
+// saves or his wins. The two roles for relief are those of the majors, so every pitcher of the minors is
+// judged by his wins. Last year's saves, wins and strikeouts count by the part of the season played, and when
+// that comes to less than 1, as it also does early in the season, he should have 10 saves or wins or 100
+// strikeouts. Without an average last year it is 4.2. A hitter should do what his ratings say: home runs by
+// power, average by contact and steals by speed. His runs batted in are held against last year's, but they
 // count for nothing. EA's mistake: the limits of the earned run average are on the wrong side. Any average
-// below what it should be plus the spread gets all 24, and any other gets 0. Also, saves, wins and the
-// batting average never get the 9, because the limit for it is the one for 0.
+// below what it should be plus the spread gets all 24, and any other gets 0. Also, saves, wins and the batting
+// average never get the 9, because the limit for it is the one for 0.
 static float GetOwnHappiness(unsigned int player, unsigned int team, int games, int set)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -8980,7 +8980,8 @@ void cOffseason::PassOnFreeAgents()
 }
 
 // Takes up to 50 turns. In each a club is drawn at random, the same one again perhaps, and signs the best free
-// agent it can pay who would find a place. EA's mistake: the cases for the pitchers have no breaks, so every one of them is promised a reliever's role.
+// agent it can pay who would find a place. EA's mistake: the cases for the pitchers have no breaks, so every
+// one of them is promised a reliever's role.
 void cOffseason::SignFreeAgents()
 {
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -9375,8 +9376,8 @@ static void GetStaffEffects(cDatabaseTableManager* manager, cStaffEffects* effec
 // Changes every player's abilities for the next year. The user's players also have the help of their staff,
 // and those who hardly played are more likely to get worse: a hitter by 20 percent without a plate appearance,
 // and by less for each one up to 30. EA's mistake: the pitchers' number is the wrong way round. It is minus
-// the innings, so 19 innings cost 19 percent and none cost nothing. What the players won in the minigames of spring training
-// is added at the end.
+// the innings, so 19 innings cost 19 percent and none cost nothing. What the players won in the minigames of
+// spring training is added at the end.
 void cOffseason::ProgressPlayers()
 {
     cDatabaseTableManager* manager = lbl_8061930C;
