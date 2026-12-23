@@ -2348,8 +2348,6 @@ float cSceneReplay::GetEndTime()
     return time;
 }
 
-// Has every actor take its pose from the replay camera's start.
-
 // Starts the replay at the oldest frame still recorded, or goes back to the newest one.
 void cSceneReplay::SetActive(int active)
 {

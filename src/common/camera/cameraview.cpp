@@ -6,6 +6,7 @@
 #include "common/camera/camerasettings.h"
 #include "common/script/scriptflow.h"
 #include "common/assetmanager/resource_model_banks.h"
+#include "common/assetmanager/skeletonnodes.h"
 #include "common/animation/animationmarkers.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/render/stadiumrender.h"
@@ -36,8 +37,6 @@ extern const COORD3 gUnitZ;
 extern const COORD3 gNoCoords;
 extern int gUpdatingAnimClients;
 extern bool gJamesOptimizationTest;
-extern signed char lbl_806EF9C7; // the hips node
-extern signed char lbl_806EF9DD; // the head node
 
 extern "C" void v3unit(const COORD3* source, COORD3* result);
 float InterpolateCubicHermite(float left, float right, float leftTangent, float rightTangent,
@@ -755,7 +754,7 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
             break;
         case kBodyWaist: {
             COORD3 hips;
-            if (player->mNodeAB8->GetNode(lbl_806EF9C7, &hips, 0, 0, flags))
+            if (player->mNodeAB8->GetNode(gHipsNode, &hips, 0, 0, flags))
                 place->y = hips.y;
             else
                 place->y = player->mFloat350;
@@ -763,7 +762,7 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
         }
         case kBodyHead: {
             COORD3 head;
-            if (player->mNodeAB8->GetNode(lbl_806EF9DD, &head, 0, 0, flags))
+            if (player->mNodeAB8->GetNode(gHeadNode, &head, 0, 0, flags))
                 *place = head;
             else
                 place->y = player->mFloat350 + 24.0f;
