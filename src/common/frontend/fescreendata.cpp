@@ -100,7 +100,7 @@ void cFEScreenData::SetToDefaults()
     mUnk610 = -1;
     mUnk614 = 0;
     mUnk618 = 5;
-    mUnk61C = 0;
+    mMoundVisit = MOUND_VISIT_NO_EFFECT;
     mUnk620 = 0;
     mUnk624 = 0;
     mUnk628 = 0;

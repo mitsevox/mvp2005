@@ -337,7 +337,7 @@ const char* cPresentationCamera::GetBaseballCameraName(int state) {
         }
     } else if (scene->mBenchMenuOpen) {
         if (scene->GetLayerCamera(cTPScene::kInsetLayer) == this) {
-            if (scene->mUnk790 == 0)
+            if (scene->mBenchMenuSide == 0)
                 return "home_manager_static";
             return "away_manager_static";
         }

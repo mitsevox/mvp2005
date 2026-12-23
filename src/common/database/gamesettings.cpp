@@ -128,7 +128,7 @@ void cGameSettings::Reset(int first)
     mUnk38 = 1;
     mUnk3C = 1;
     mUnk40 = 0;
-    mUnk44 = 2;
+    mBatterCard = BATTER_CARD_EITHER;
     mUnk48 = 0;
     mUnk4C = 0;
     mUnk50 = 2;
@@ -372,7 +372,7 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mUnk38, sizeof(mUnk38));
     transfer.TransferBytes(cursor, &mUnk3C, sizeof(mUnk3C));
     transfer.TransferBytes(cursor, &mUnk40, sizeof(mUnk40));
-    transfer.TransferBytes(cursor, &mUnk44, sizeof(mUnk44));
+    transfer.TransferBytes(cursor, &mBatterCard, sizeof(mBatterCard));
     transfer.TransferBytes(cursor, &mUnk48, sizeof(mUnk48));
     transfer.TransferBytes(cursor, &mUnk4C, sizeof(mUnk4C));
     transfer.TransferBytes(cursor, &mUnk50, sizeof(mUnk50));

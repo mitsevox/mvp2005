@@ -308,7 +308,7 @@ void cTPScene::Reset()
     mBullpenMenuOpen = 0;
     mManagerMenuSide = 0;
     mBenchMenuOpen = 0;
-    mUnk790 = 0;
+    mBenchMenuSide = 0;
     mPinchHitMenuOpen = 0;
     mBall = 0;
     mBallPoolCursor = -1;
@@ -475,7 +475,7 @@ int cTPScene::GetSideForController(int slot)
 }
 
 extern "C" {
-extern bool lbl_8061B3BC;                       // A debug setting holds the play.
+extern bool gIsQuickMenuUp;                     // The quick menu is up: the play waits.
 extern float lbl_8061CA28;
 }
 // The ball that is thrown to try something out does not spin.
@@ -889,7 +889,7 @@ int cTPScene::IsPlayHeld()
 {
     bool held = IsScriptHeld();
     held |= mPitchMeter->IsWaiting();
-    return held | lbl_8061B3BC;
+    return held | gIsQuickMenuUp;
 }
 
 // Shows the small second picture beside the menus, on the side the batter doesn't stand.

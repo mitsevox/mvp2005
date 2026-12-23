@@ -483,9 +483,9 @@ public:
     // The managers' menus over the game: whether each one is open.
     int mManagerMenuOpen;        // 0x780
     int mBullpenMenuOpen;        // 0x784
-    int mManagerMenuSide;        // 0x788 the side that opened the manager menu
+    int mManagerMenuSide;        // 0x788 the side whose bullpen the manager menu shows
     int mBenchMenuOpen;          // 0x78C
-    int mUnk790;                 // 0x790 unknown use: cleared by Reset
+    int mBenchMenuSide;          // 0x790 the side whose dugout it shows
     int mPinchHitMenuOpen;       // 0x794
 
     // The kind of game or practice the scene plays.

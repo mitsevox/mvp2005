@@ -103,13 +103,19 @@ public:
     void SetOutfieldAlignment(int side, int alignment);
     // Selects the outfield depth for one team.
     void SetOutfieldDepth(int side, int depth);
+    // What one team has chosen, the automatic setting included.
+    int GetInfieldAlignment(int side) const { return mInfieldAlignments[side]; }
+    int GetInfieldOverride(int side) const { return mInfieldOverrides[side]; }
+    int GetOutfieldAlignment(int side) const { return mOutfieldAlignments[side]; }
+    int GetOutfieldDepth(int side) const { return mOutfieldDepths[side]; }
 
-private:
+    // The alignment that a choice stands for now.
     int ResolveInfieldAlignment(int alignment);
     int ResolveInfieldOverride(int alignment);
     int ResolveOutfieldAlignment(int alignment);
     int ResolveOutfieldDepth(int alignment, int depth);
 
+private:
     // Gives all four infielders the same starting job before individual assignments.
     void SetAllInfieldJobs(int job);
     // Reads the job used when assigning coverage of the indicated base.

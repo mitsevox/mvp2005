@@ -566,6 +566,8 @@ public:
     // The batter up now. The player's id comes from the roster entry the index picks.
     int GetCurrentBatterID() { return mPlayers.mEntries[GetCurrentBatterIndex()].mPlayerID; }
     unsigned char GetCurrentBatterIndex() { return mLineup.mOrder.GetPicked(); }
+    // The roster index of the player at a place of the batting order.
+    unsigned char GetOrder(unsigned char spot) { return mLineup.mOrder[spot]; }
 
     // The hands the players use, which decide the split a statistic goes to.
     int GetBattingHand(unsigned int row)
