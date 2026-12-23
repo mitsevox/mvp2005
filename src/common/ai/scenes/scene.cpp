@@ -15,6 +15,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/team/substitutionmgr.h"
 #include "common/ai/umpire/umpireactor.h"
+#include "common/ai/umpire/umpireai.h"
 #include "common/animation/catchgoal.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
@@ -2621,6 +2622,198 @@ void cSceneReplay::UpdateCameraControls(int controller)
     }
     if (mCamera == 0)
         UpdateManualCameraPosition(controller);
+}
+
+extern float gReplayZoomSpeed;       // how far the zoom, the turn and the move go in one update,
+extern float gReplayTiltSpeed;       // with the controls all the way over: inches and radians
+extern float gReplayTurnSpeed;
+extern float gReplayMoveSpeed;
+extern float gReplayHighlightRadius; // how near the free camera's point has to be to someone to stay
+
+// Moves the free camera, which is at the end of a pole that stands at a point of the field. Two
+// controls make the pole longer and shorter, two turn it and two move the point. A point that comes
+// near a player, an umpire or the ball stays with them until it is pushed away hard enough. The
+// point keeps its distance from the ballpark's walls. In the preview of a ballpark (mode 12) it is
+// higher and further from the walls, and the camera can go lower than it.
+void cSceneReplay::UpdateManualCameraPosition(int controller)
+{
+    float moved = 0.0f;
+    const float height = 60.0f;
+    float x = 0.0f;
+    float y = 0.0f;
+
+    float zoomIn = ReadControllerValue(controller, 0x36);
+    float zoomOut = ReadControllerValue(controller, 0x37);
+    if (mScreen) {
+        if (AbsoluteValue(zoomIn) > 0.0f)
+            mScreen->PressButton(cFEIngameReplay::BUTTON_ZOOMIN, true);
+        if (AbsoluteValue(zoomOut) > 0.0f)
+            mScreen->PressButton(cFEIngameReplay::BUTTON_ZOOMOUT, true);
+    }
+    float zoom = zoomIn * -gReplayZoomSpeed + zoomOut * gReplayZoomSpeed;
+    cCameraPole* camera = (cCameraPole*)cCameraBasic::Find("ReplayCameraTemp");
+    if (camera) {
+        float length = camera->GetPoleLength();
+        length += zoom;
+        length = CLAMP(length, 180.0f, 1200.0f);
+        camera->SetPoleLength(length);
+    }
+
+    float turn = 0.0f;
+    float tilt = 0.0f;
+    y = ReadControllerValue(controller, 0x34);
+    x = ReadControllerValue(controller, 0x35);
+    tilt = gReplayTiltSpeed * -y;
+    turn = gReplayTurnSpeed * x;
+    if (mScreen && AbsoluteValue(y) + AbsoluteValue(x) > 0.0f)
+        mScreen->PressButton(cFEIngameReplay::BUTTON_ROTATECAMERA, true);
+
+    float pitch = camera->GetPolePitch();
+    float heading = camera->GetPoleHeading();
+    if (tilt != 0.0f) {
+        pitch += tilt;
+        float highest = 1.5607964f;
+        float lowest = 0.01f;
+        if (mScene->mMode == 12)
+            lowest = -0.15f;
+        pitch = CLAMP(pitch, lowest, highest);
+        camera->SetPolePitch(pitch);
+    }
+    if (turn != 0.0f) {
+        heading += turn;
+        heading = AngleBetween(heading, 0.0f);
+        camera->SetPoleHeading(heading);
+    }
+
+    y = ReadControllerValue(controller, 0x32);
+    x = ReadControllerValue(controller, 0x33);
+    if (mScreen && AbsoluteValue(y) + AbsoluteValue(x) > 0.0f)
+        mScreen->PressButton(cFEIngameReplay::BUTTON_MOVETARGET, true);
+
+    // back is the way from the point to the camera.
+    COORD3 position = mPosition;
+    float cosine = cosf(heading);
+    float sine = sinf(heading);
+    COORD3 back;
+    back.x = sine;
+    back.y = 0.0f;
+    back.z = cosine;
+    back = Normalize(back);
+    COORD3 right = CrossProduct(Negate(back), gUnitY);
+    float threshold = 0.0f;
+    if (mHighlightActor)
+        threshold = 0.75f;
+    if (AbsoluteValue(y) > threshold) {
+        AddTo(position, Scale(Scale(back, gReplayMoveSpeed), y));
+        moved = 1.0f;
+    }
+    if (AbsoluteValue(x) > threshold) {
+        AddTo(position, Scale(Scale(right, gReplayMoveSpeed), x));
+        moved = 1.0f;
+    }
+    position.y = 0.0f;
+
+    if (moved != 0.0f) {
+        if (!mHighlightActor) {
+            position.y = 0.0f;
+            for (int side = 0; side < 2; ++side) {
+                for (int i = 0; i < 25; ++i) {
+                    cPlayer* player = mScene->GetRosterPlayer(side, i);
+                    if (player && !player->mNoPose) {
+                        COORD3 place = player->GetPose()->GetPosition();
+                        place.y = 0.0f;
+                        float distance = Length(Subtract(place, position));
+                        if (distance < gReplayHighlightRadius) {
+                            mHighlightPlayer = player;
+                            mHighlightActor = player;
+                            break;
+                        }
+                    }
+                }
+                if (mHighlightActor)
+                    break;
+            }
+            if (!mHighlightActor) {
+                for (int i = 0; i < 4; ++i) {
+                    cUmpire* umpire = mScene->GetUmpire(i);
+                    if (umpire && !umpire->mModelNoPose) {
+                        COORD3 place = umpire->GetPose()->GetPosition();
+                        place.y = 0.0f;
+                        float distance = Length(Subtract(place, position));
+                        if (distance < gReplayHighlightRadius) {
+                            mHighlightPlayer = umpire;
+                            mHighlightActor = umpire;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!mHighlightActor) {
+                cBallActor* ball = mScene->mBall;
+                if (ball && !ball->mModelNoPose) {
+                    COORD3 place = ball->GetPose()->GetPosition();
+                    place.y = 0.0f;
+                    float distance = Length(Subtract(place, position));
+                    if (distance < gReplayHighlightRadius) {
+                        mHighlightPlayer = 0;
+                        mHighlightActor = ball;
+                    }
+                }
+            }
+        } else {
+            position.y = 0.0f;
+            COORD3 offset = Subtract(position, mHighlightActor->GetPose()->GetPosition());
+            // Out of reach, or the point would stop there again.
+            float distance = Length(offset);
+            if (distance < gReplayHighlightRadius) {
+                offset = Scale(Scale(Normalize(offset), gReplayHighlightRadius), 1.01f);
+                AddTo(position, offset);
+            }
+            mHighlightPlayer = 0;
+            mHighlightActor = 0;
+        }
+    }
+
+    if (mHighlightActor) {
+        cBallActor* ball = mScene->mBall;
+        position = mHighlightActor->GetPose()->GetPosition();
+        if (mHighlightActor == ball && ball->mDrawingPlayer)
+            position = ball->mDrawingPlayer->GetPose()->GetPosition();
+    }
+
+    if (mScene->mMode == 12) {
+        position.y = 240.0f;
+    } else {
+        cStadium* stadium = mScene->mStadium;
+        position.y = stadium->GetHeight(position) + height;
+    }
+
+    // The line to the walls starts between the foul lines, as far out as the point is.
+    COORD3 from = gZeroCoord3;
+    float along = MAX(position.x, position.z);
+    along = CLAMP(along, 0.0f, 3000.0f);
+    from.x = along;
+    from.y = 12.0f;
+    from.z = along;
+    COORD3 to = position;
+    to.y = 12.0f;
+    cCollider* collider = mScene->mCollider;
+    COORD3 hit;
+    COORD3 normal;
+    float share;
+    float heightOver;
+    int isOver;
+    float margin = 180.0f;
+    if (mScene->mMode == 12)
+        margin = 900.0f;
+    COORD3 direction = Normalize(Subtract(to, from));
+    AddTo(to, Scale(direction, margin));
+    if (collider->CastRay(&from, &to, &share, &hit, &normal, &isOver, &heightOver, 0.0f) != -1) {
+        SubtractFrom(hit, Scale(Normalize(direction), margin));
+        hit.y = position.y;
+        position = hit;
+    }
+    SetPosition(position);
 }
 
 extern "C" {
