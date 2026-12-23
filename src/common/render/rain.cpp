@@ -12,7 +12,6 @@
 #include <dolphin/os.h>
 #include <stdlib.h>
 
-
 // The render method's first input. Only the first number is not 0.
 extern int lbl_8061FDD0[4][4];
 

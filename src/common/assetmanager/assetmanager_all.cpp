@@ -3273,7 +3273,7 @@ cAssetTextureCache::~cAssetTextureCache()
 }
 
 // Makes the pictures that are drawn for each player and room for a face. The first records are for the
-// umpires and the two managers, who share the same pictures apart from the colors.
+// umpires and the two teams' bullpen catchers, who share the same pictures apart from the colors.
 void cAssetTextureCache::AllocateCacheRecords(int count)
 {
     if (mRecords)
@@ -3676,7 +3676,8 @@ void cAssetTextureCache::SetNameTextures(EAGL::Model* model, AssetTextureCacheRe
     }
     if (!name)
         name = mFallbackShape;
-    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotBullpenCatcher || key->mBankCode == kSlotBench)
+    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotBullpenCatcher
+        || key->mBankCode == kSlotBench)
         name = number = smallNumber = mFallbackShape;
     SHAPE* shownName = name;
     if (!set->LacksClassFlag08())
@@ -3803,13 +3804,14 @@ void cAssetTextureCache::SetFarPlayerTextures(EAGL::Model* model, AssetTextureCa
     }
     model->SetTexture("pplr", colors);
     model->SetTexture("llod", uniform);
-    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotBullpenCatcher || key->mBankCode == kSlotBench)
+    if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotBullpenCatcher
+        || key->mBankCode == kSlotBench)
         number = mFallbackShape;
     model->SetTexture("nb33", number);
 }
 
 // Finds the record with a player's pictures, or takes the one that was used longest ago, and brings
-// it up to date. The umpires share a record, and so does each team's manager.
+// it up to date. The umpires share a record, and so do each team's bullpen catchers.
 AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
                                                                const AssetTextureKey* key)
 {
@@ -3871,7 +3873,7 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
             DrawColors(found, key);
             found->mId = id;
             // The shared pictures now belong to this key. The catcher, who has a record like the other
-            // players, marks them too, so they are drawn again for the next umpire or manager.
+            // players, marks them too, so they are drawn again for the next one who shares them.
             if (key->mBankCode == kSlotUmpire || key->mBankCode == kSlotCatcher
                 || key->mBankCode == kSlotBullpenCatcher) {
                 mRecords[0].mId = id;
@@ -3890,8 +3892,8 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
     return found;
 }
 
-// Loads the face for a record. The umpires and managers share theirs, so it is loaded once, unless the key
-// has a name.
+// Loads the face for a record. The umpires and the bullpen catchers share theirs, so it is loaded
+// once, unless the key has a name.
 void cAssetTextureCache::LoadFace(AssetTextureCacheRecord* record, const AssetTextureKey* key)
 {
     FaceTextureId id(key); // not used

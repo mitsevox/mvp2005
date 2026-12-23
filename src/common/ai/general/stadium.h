@@ -91,6 +91,17 @@ enum eStadiumPart {
     STADIUM_PART_USER_ALIGNED
 };
 
+// How many of each the ballpark has room for, and the length of their names.
+enum {
+    MAX_CAMERA_MEN = 8,
+    MAX_CAM_ALIGNED = 64,
+    MAX_USER_ALIGNED = 16,
+    STADIUM_NAME_LENGTH = 32
+};
+
+// The manager and seven players sit on a bench.
+enum { NUM_BENCH_PLACES = 8 };
+
 // The stands and their crowd are cut into 16 squares, four by four, which are drawn only when the
 // camera can see them. The names are those of the model's groups.
 enum { NUM_STADIUM_SECTIONS = 16 };
@@ -122,7 +133,7 @@ enum eCameraManTarget {
 struct cStadiumCameraMan {
     EAGL::Model::Group* mGroup;
     COORD3 mPosition;
-    char mName[32];
+    char mName[STADIUM_NAME_LENGTH];
     int mIndex;
     int mTarget; // 0x34 an eCameraManTarget
 };
@@ -131,7 +142,7 @@ struct cStadiumCameraMan {
 struct cStadiumCamAligned {
     EAGL::Model::Group* mGroup;
     COORD3 mPosition;
-    char mName[32];
+    char mName[STADIUM_NAME_LENGTH];
 };
 
 // A part of the ballpark that the game turns by itself, such as the marks over the bases.
@@ -151,7 +162,7 @@ struct cStadiumUserAligned {
     EAGL::Transform mTransform; // 0x20 the element's own turn and place
     COORD3 mAngles;             // 0x60 what it was made from, in degrees
     EAGL::Model::Group* mGroup; // 0x6C
-    char mName[32];             // 0x70
+    char mName[STADIUM_NAME_LENGTH]; // 0x70
     char mPad90[0x10];          // 0x90 not read
 };
 
@@ -298,14 +309,14 @@ private:
     EAGL::Colour mIrradianceColour;                 // 0x370 stadium's lighting contribution
     EAGL::Model::Group* mNetGroup;                 // 0x374 the group of the net's model that moves
     float mNetScale;                               // 0x378 scale from the stadium net model
-    cStadiumCameraMan mCameraMen[8];               // 0x37C
+    cStadiumCameraMan mCameraMen[MAX_CAMERA_MEN];  // 0x37C
     int mCamAlignedCount;                          // 0x53C
     int mCameraManCount;                           // 0x540
-    cStadiumCamAligned mCamAligned[64];            // 0x544
+    cStadiumCamAligned mCamAligned[MAX_CAM_ALIGNED]; // 0x544
     int mUserAlignedCount;                         // 0x1144
     char mPad1148[0x18];                           // 0x1148 not read
-    cStadiumUserAligned mUserAligned[16];          // 0x1160
-    cStadiumLocation mBenchPlaces[2][8];           // 0x1B60 each side's manager, then its players
+    cStadiumUserAligned mUserAligned[MAX_USER_ALIGNED]; // 0x1160
+    cStadiumLocation mBenchPlaces[2][NUM_BENCH_PLACES]; // 0x1B60 the manager's first
     COORD3 mDugoutCorners[2][NUM_DUGOUT_CORNERS];  // 0x1C60
     COORD3 mBullpenSpots[2][NUM_BULLPEN_SPOTS];    // 0x1CC0
     cStadiumLocation mOnDeckCircles[2];            // 0x1D20
@@ -325,6 +336,13 @@ private:
 // In progress: the animation client driving the stadium's scoreboard.
 class cStadiumScoreboard : public cAnimClient {
 public:
+    // What the lights that celebrate a home run do.
+    enum eDisplayState {
+        DISPLAY_CELEBRATE,
+        DISPLAY_STOP, // for one frame, which puts the lights out
+        DISPLAY_IDLE
+    };
+
     cStadiumScoreboard(cTPScene* scene);
     virtual ~cStadiumScoreboard();
     virtual void ClientSlot5();
@@ -342,10 +360,8 @@ private:
     void ShowOwnerChoices();
     void SetGameVariant(int variant);
 
-    int mDisplayState;          // 0x24, 2 at reset
-    float mDisplayTime;         // 0x28, seconds
+    int mDisplayState;          // 0x24 an eDisplayState
+    float mDisplayTime;         // 0x28 when the celebration began, in seconds
 };
-
-void CopyStadiumAssetName(char* output, int stadium);
 
 #endif

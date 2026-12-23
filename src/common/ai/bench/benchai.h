@@ -2,6 +2,7 @@
 #define BENCHAI_H
 
 #include "common/ai/general/aibase.h"
+#include "common/ai/general/stadium.h"
 
 class cAIManager;
 class cPlayer;
@@ -12,6 +13,8 @@ struct TimelineEvent;
 // is inferred from the use of this 0x94-byte record with one scene team per side.
 class cBenchTeam {
 public:
+    enum { NUM_PLAYER_IDS = 25 };
+
     cBenchTeam();
     void Init(int side, cTPScene* scene);
     void Clear();
@@ -31,12 +34,12 @@ public:
     int FindPlayer(cPlayer* player);
     bool HasPlayer(cPlayer* player) { return FindPlayer(player) != -1; }
 
-    // Someone else takes the manager's place from the next time that the manager is put on the bench.
+    // Someone else takes the manager's place the next time that the manager is put on the bench.
     void ReplaceManager() { mReplaceManager = 1; }
     int IsManagerReplaced() { return mManagerReplaced; }
 
-    cPlayer* mPlayers[8];  // 0x00 bench actor slots; slot zero is assigned separately
-    int mPlayerIDs[25];    // 0x20 roster identifiers considered for the bench
+    cPlayer* mPlayers[NUM_BENCH_PLACES];  // 0x00 who sits in each place, the manager first
+    int mPlayerIDs[NUM_PLAYER_IDS]; // 0x20 who may sit there, by roster identifier
     int mSide;             // 0x84 scene team index
     cTPScene* mScene;      // 0x88 scene supplying the roster and actors
     int mReplaceManager;   // 0x8C set by a script, until the next player is placed

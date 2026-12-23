@@ -117,7 +117,7 @@ bool cBenchAI::HasBenchPlayer(cPlayer* player) {
 
 // Rejects an out-of-range side or slot before consulting the bench record.
 cPlayer* cBenchAI::GetPlayer(unsigned int side, unsigned int slot) {
-    if (side > 1 || slot > 8)
+    if (side > 1 || slot > NUM_BENCH_PLACES)
         return 0;
     return mTeams[side].GetPlayer(slot);
 }
@@ -206,9 +206,9 @@ void cBenchTeam::Init(int side, cTPScene* scene) {
 
 // Clears bench actors, candidate roster identifiers and the two event flags.
 void cBenchTeam::Clear() {
-    for (int i = 0; i < 25; ++i)
+    for (int i = 0; i < NUM_PLAYER_IDS; ++i)
         mPlayerIDs[i] = 0;
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < NUM_BENCH_PLACES; ++i)
         mPlayers[i] = 0;
     mReplaceManager = 0;
     mManagerReplaced = 0;
@@ -235,7 +235,7 @@ bool cBenchTeam::HasPlayerID(cPlayer* player) {
 void cBenchTeam::BuildPlayerIDs() {
     cInGameTeam& team = mScene->mBackend->mGame.GetState()->mTeams[mSide];
     unsigned int i;
-    for (i = 0; i < 25; ++i)
+    for (i = 0; i < NUM_PLAYER_IDS; ++i)
         mPlayerIDs[i] = 0;
 
     if (team.mLineup.mOrder.GetCount()) {
@@ -246,7 +246,7 @@ void cBenchTeam::BuildPlayerIDs() {
                 AddPlayerID(playerID);
         }
     }
-    for (i = 0; i < 25; ++i) {
+    for (i = 0; i < NUM_PLAYER_IDS; ++i) {
         int playerID = team.GetPlayerID(i);
         if (playerID) {
             int position = team.GetPrimaryPosition(i);
@@ -254,7 +254,7 @@ void cBenchTeam::BuildPlayerIDs() {
                 AddPlayerID(playerID);
         }
     }
-    for (i = 0; i < 25; ++i) {
+    for (i = 0; i < NUM_PLAYER_IDS; ++i) {
         int playerID = team.GetPlayerID(i);
         if (playerID)
             AddPlayerID(playerID);
@@ -265,7 +265,7 @@ void cBenchTeam::BuildPlayerIDs() {
 void cBenchTeam::AddPlayerID(int playerID) {
     if (!playerID)
         return;
-    for (int i = 0; i < 25; ++i) {
+    for (int i = 0; i < NUM_PLAYER_IDS; ++i) {
         if (playerID == mPlayerIDs[i])
             break;
         if (mPlayerIDs[i] == 0) {
@@ -293,7 +293,7 @@ void cBenchTeam::RefreshForPitch() {
 void cBenchTeam::RefreshPlayers() {
     int i;
     BuildPlayerIDs();
-    for (i = 0; i < 25; ++i) {
+    for (i = 0; i < NUM_PLAYER_IDS; ++i) {
         int playerID = mScene->mBackend->GetTeam(mSide)->GetPlayerID(i);
         if (playerID && CanSitOnBench(playerID)) {
             cPlayer* player = mScene->GetPlayerByID(mSide, playerID);
@@ -308,7 +308,7 @@ void cBenchTeam::RefreshPlayers() {
     mScene->AssignPlayerSlot(manager, kSlotBench);
     mPlayers[0] = manager;
     int count = 1;
-    for (i = 0; i < 25 && count < GetBenchLimit(); ++i) {
+    for (i = 0; i < NUM_PLAYER_IDS && count < GetBenchLimit(); ++i) {
         int playerID = mPlayerIDs[i];
         if (playerID) {
             cPlayer* player = mScene->GetPlayerByID(mSide, playerID);
@@ -364,7 +364,8 @@ int cBenchTeam::CanSitOnBench(int playerID) {
             return 0;
         batting.GetBatter(batting.GetUpcomingBatter(1));
         for (int base = 0; base < 3; ++base) {
-            int runner = mScene->mBackend->mGame.GetState()->GetBaseRunner((FieldBase)base)->mRosterIndex;
+            int runner =
+                mScene->mBackend->mGame.GetState()->GetBaseRunner((FieldBase)base)->mRosterIndex;
             if (runner != NO_ROSTER_INDEX && batting.GetPlayerID(runner) == playerID)
                 return 0;
         }
@@ -387,7 +388,7 @@ int cBenchTeam::CanSitOnBench(int playerID) {
 
 // Finds a bench actor's zero-based slot, or -1 if the actor is absent.
 int cBenchTeam::FindPlayer(cPlayer* player) {
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < NUM_BENCH_PLACES; ++i) {
         if (mPlayers[i] == player)
             return i;
     }
@@ -396,7 +397,7 @@ int cBenchTeam::FindPlayer(cPlayer* player) {
 
 // The player in a place on the bench.
 cPlayer* cBenchTeam::GetPlayer(unsigned int slot) {
-    if (slot > 8)
+    if (slot > NUM_BENCH_PLACES)
         return 0;
     return mPlayers[slot];
 }

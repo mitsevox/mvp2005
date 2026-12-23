@@ -2446,7 +2446,8 @@ int cSceneReplay::CanReplay()
     cBallActor* ball = mScene->mBall;
     if (ball->mAction == 2 && ball->GetFlightTime() < ball->GetPlateTime() + 0.2f)
         return 0;
-    if (mScene->GetCurrentID() == kStateLivePlay && !mScene->GetLayerCamera(cTPScene::kMainLayer)->IsPostHitCamera())
+    if (mScene->GetCurrentID() == kStateLivePlay
+        && !mScene->GetLayerCamera(cTPScene::kMainLayer)->IsPostHitCamera())
         return 0;
     return 1;
 }

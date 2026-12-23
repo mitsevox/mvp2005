@@ -195,7 +195,7 @@ EAGL::Transform MakeFacingTransform(const COORD3& position, const COORD3& direct
 void cStadium::LoadDugoutActors(int side)
 {
     const float spacing = 57.0f;
-    float shifts[8] = { 0.0f, 0.0f, 6.0f, -12.0f, -9.0f, 12.0f, 12.0f, -9.0f };
+    float shifts[NUM_BENCH_PLACES] = { 0.0f, 0.0f, 6.0f, -12.0f, -9.0f, 12.0f, 12.0f, -9.0f };
     COORD3 middle = Scale(Add(mDugoutCorners[side][DUGOUT_CORNER_BACK_LEFT],
                               mDugoutCorners[side][DUGOUT_CORNER_BACK_RIGHT]), 0.5f);
     COORD3 left = Subtract(mDugoutCorners[side][DUGOUT_CORNER_BACK_LEFT], middle);
@@ -207,7 +207,7 @@ void cStadium::LoadDugoutActors(int side)
     AddTo(middle, Scale(right, 24.0f));
 
     int i;
-    for (i = 1; i < 8; ++i) {
+    for (i = 1; i < NUM_BENCH_PLACES; ++i) {
         COORD3 direction;
         if (i % 2 == 0)
             direction = left;
@@ -215,17 +215,18 @@ void cStadium::LoadDugoutActors(int side)
             direction = right;
         int place = (i - 1) / 2 + 1;
         mBenchPlaces[side][i].mPosition =
-            Subtract(Add(middle, Scale(direction, place * spacing)), Scale(direction, 0.5f * spacing));
+            Subtract(Add(middle, Scale(direction, place * spacing)),
+                     Scale(direction, 0.5f * spacing));
         AddTo(mBenchPlaces[side][i].mPosition, Scale(direction, shifts[i]));
     }
 
     COORD3 front = Subtract(mDugoutCorners[side][DUGOUT_CORNER_FRONT_LEFT],
                             mDugoutCorners[side][DUGOUT_CORNER_BACK_LEFT]);
     float heading = GetHeading(front);
-    for (i = 0; i < 8; ++i)
+    for (i = 0; i < NUM_BENCH_PLACES; ++i)
         mBenchPlaces[side][i].mRotation = heading;
 
-    for (i = 0; i < 8; ++i) {
+    for (i = 0; i < NUM_BENCH_PLACES; ++i) {
         char name[64];
         if (side == TEAM_HOME)
             sprintf(name, "HomeDugoutActor%02d", i);
@@ -272,14 +273,22 @@ void cStadium::LoadPositionMarkers()
     mOnDeckCircles[TEAM_HOME] = homeOnDeck;
     mOnDeckCircles[TEAM_AWAY] = awayOnDeck;
 
-    ReadMarkerPosition(MARKER_HOME_DUGOUT_CORNER_BACK_LEFT, mDugoutCorners[TEAM_HOME][DUGOUT_CORNER_BACK_LEFT]);
-    ReadMarkerPosition(MARKER_HOME_DUGOUT_CORNER_BACK_RIGHT, mDugoutCorners[TEAM_HOME][DUGOUT_CORNER_BACK_RIGHT]);
-    ReadMarkerPosition(MARKER_HOME_DUGOUT_CORNER_FRONT_LEFT, mDugoutCorners[TEAM_HOME][DUGOUT_CORNER_FRONT_LEFT]);
-    ReadMarkerPosition(MARKER_HOME_DUGOUT_CORNER_FRONT_RIGHT, mDugoutCorners[TEAM_HOME][DUGOUT_CORNER_FRONT_RIGHT]);
-    ReadMarkerPosition(MARKER_AWAY_DUGOUT_CORNER_BACK_LEFT, mDugoutCorners[TEAM_AWAY][DUGOUT_CORNER_BACK_LEFT]);
-    ReadMarkerPosition(MARKER_AWAY_DUGOUT_CORNER_BACK_RIGHT, mDugoutCorners[TEAM_AWAY][DUGOUT_CORNER_BACK_RIGHT]);
-    ReadMarkerPosition(MARKER_AWAY_DUGOUT_CORNER_FRONT_LEFT, mDugoutCorners[TEAM_AWAY][DUGOUT_CORNER_FRONT_LEFT]);
-    ReadMarkerPosition(MARKER_AWAY_DUGOUT_CORNER_FRONT_RIGHT, mDugoutCorners[TEAM_AWAY][DUGOUT_CORNER_FRONT_RIGHT]);
+    ReadMarkerPosition(MARKER_HOME_DUGOUT_CORNER_BACK_LEFT,
+                       mDugoutCorners[TEAM_HOME][DUGOUT_CORNER_BACK_LEFT]);
+    ReadMarkerPosition(MARKER_HOME_DUGOUT_CORNER_BACK_RIGHT,
+                       mDugoutCorners[TEAM_HOME][DUGOUT_CORNER_BACK_RIGHT]);
+    ReadMarkerPosition(MARKER_HOME_DUGOUT_CORNER_FRONT_LEFT,
+                       mDugoutCorners[TEAM_HOME][DUGOUT_CORNER_FRONT_LEFT]);
+    ReadMarkerPosition(MARKER_HOME_DUGOUT_CORNER_FRONT_RIGHT,
+                       mDugoutCorners[TEAM_HOME][DUGOUT_CORNER_FRONT_RIGHT]);
+    ReadMarkerPosition(MARKER_AWAY_DUGOUT_CORNER_BACK_LEFT,
+                       mDugoutCorners[TEAM_AWAY][DUGOUT_CORNER_BACK_LEFT]);
+    ReadMarkerPosition(MARKER_AWAY_DUGOUT_CORNER_BACK_RIGHT,
+                       mDugoutCorners[TEAM_AWAY][DUGOUT_CORNER_BACK_RIGHT]);
+    ReadMarkerPosition(MARKER_AWAY_DUGOUT_CORNER_FRONT_LEFT,
+                       mDugoutCorners[TEAM_AWAY][DUGOUT_CORNER_FRONT_LEFT]);
+    ReadMarkerPosition(MARKER_AWAY_DUGOUT_CORNER_FRONT_RIGHT,
+                       mDugoutCorners[TEAM_AWAY][DUGOUT_CORNER_FRONT_RIGHT]);
     ReadMarkerLocation(MARKER_HOME_ON_DECK_CIRCLE, mOnDeckCircles[TEAM_HOME]);
     ReadMarkerLocation(MARKER_AWAY_ON_DECK_CIRCLE, mOnDeckCircles[TEAM_AWAY]);
 
@@ -310,14 +319,22 @@ void cStadium::LoadAdditionalMarkers()
     mBullpenSpots[TEAM_AWAY][BULLPEN_PLATE_LEFT] = awayPlateLeft;
     mBullpenSpots[TEAM_AWAY][BULLPEN_PLATE_RIGHT] = awayPlateRight;
 
-    ReadMarkerPosition(MARKER_HOME_BULLPEN_MOUND_LEFT, mBullpenSpots[TEAM_HOME][BULLPEN_MOUND_LEFT]);
-    ReadMarkerPosition(MARKER_HOME_BULLPEN_MOUND_RIGHT, mBullpenSpots[TEAM_HOME][BULLPEN_MOUND_RIGHT]);
-    ReadMarkerPosition(MARKER_HOME_BULLPEN_PLATE_LEFT, mBullpenSpots[TEAM_HOME][BULLPEN_PLATE_LEFT]);
-    ReadMarkerPosition(MARKER_HOME_BULLPEN_PLATE_RIGHT, mBullpenSpots[TEAM_HOME][BULLPEN_PLATE_RIGHT]);
-    ReadMarkerPosition(MARKER_AWAY_BULLPEN_MOUND_LEFT, mBullpenSpots[TEAM_AWAY][BULLPEN_MOUND_LEFT]);
-    ReadMarkerPosition(MARKER_AWAY_BULLPEN_MOUND_RIGHT, mBullpenSpots[TEAM_AWAY][BULLPEN_MOUND_RIGHT]);
-    ReadMarkerPosition(MARKER_AWAY_BULLPEN_PLATE_LEFT, mBullpenSpots[TEAM_AWAY][BULLPEN_PLATE_LEFT]);
-    ReadMarkerPosition(MARKER_AWAY_BULLPEN_PLATE_RIGHT, mBullpenSpots[TEAM_AWAY][BULLPEN_PLATE_RIGHT]);
+    ReadMarkerPosition(MARKER_HOME_BULLPEN_MOUND_LEFT,
+                       mBullpenSpots[TEAM_HOME][BULLPEN_MOUND_LEFT]);
+    ReadMarkerPosition(MARKER_HOME_BULLPEN_MOUND_RIGHT,
+                       mBullpenSpots[TEAM_HOME][BULLPEN_MOUND_RIGHT]);
+    ReadMarkerPosition(MARKER_HOME_BULLPEN_PLATE_LEFT,
+                       mBullpenSpots[TEAM_HOME][BULLPEN_PLATE_LEFT]);
+    ReadMarkerPosition(MARKER_HOME_BULLPEN_PLATE_RIGHT,
+                       mBullpenSpots[TEAM_HOME][BULLPEN_PLATE_RIGHT]);
+    ReadMarkerPosition(MARKER_AWAY_BULLPEN_MOUND_LEFT,
+                       mBullpenSpots[TEAM_AWAY][BULLPEN_MOUND_LEFT]);
+    ReadMarkerPosition(MARKER_AWAY_BULLPEN_MOUND_RIGHT,
+                       mBullpenSpots[TEAM_AWAY][BULLPEN_MOUND_RIGHT]);
+    ReadMarkerPosition(MARKER_AWAY_BULLPEN_PLATE_LEFT,
+                       mBullpenSpots[TEAM_AWAY][BULLPEN_PLATE_LEFT]);
+    ReadMarkerPosition(MARKER_AWAY_BULLPEN_PLATE_RIGHT,
+                       mBullpenSpots[TEAM_AWAY][BULLPEN_PLATE_RIGHT]);
 }
 
 // Tells which side of the field a team walks out from.
@@ -438,7 +455,7 @@ void cStadium::DrawCamAligned(const EAGL::Transform& facing)
 {
     cActorModelPart* part = mModel.FindPart(STADIUM_PART_CAM_ALIGNED);
     ResourceModelVisibility* visibility = 0;
-    if (lbl_8061EA68->mUnk328) {
+    if (lbl_8061EA68->mIsOwnerBallpark) {
         visibility = &lbl_8061E978->GetStadiumVisibility()->mCamAligned;
         lbl_8061EA68->ShowTaggedGroups(lbl_8061E978->GetCamAlignedModel(), visibility, 1, 0);
     }
@@ -473,8 +490,8 @@ void cStadium::SetNetScale(float scale)
         mNetScale = scale;
 }
 
-// Draws the net behind home plate. Some cameras hide it, and in the batting minigame it is gone
-// once the ball is hit unless the camera is behind home plate or follows the ball.
+// Draws the net behind home plate. Some cameras hide it, and in scene mode 7 it is gone once the
+// ball is hit unless the camera is behind home plate or follows the ball.
 void cStadium::DrawNet()
 {
     int isHidden = 0;
@@ -483,7 +500,8 @@ void cStadium::DrawNet()
         isHidden = scene->mDrawnLayer->mCameraView->GetTunables()->IsNetHidden();
     if (scene->mMode == 7) {
         cPresentationCamera* camera = scene->GetLayerCamera(cTPScene::kMainLayer);
-        if (scene->mBall->mAction == BALL_HIT && !camera->IsPostHitCamera() && !camera->mIsBehindHome)
+        if (scene->mBall->mAction == BALL_HIT && !camera->IsPostHitCamera()
+            && !camera->mIsBehindHome)
             isHidden = 1;
     }
     cActorModelPart* net = mModel.FindPart(STADIUM_PART_NET);
@@ -536,7 +554,7 @@ void cStadium::Update()
             lbl_8061FEDC->EnableDepthWrites();
         }
     }
-    if (store->mUnk328) {
+    if (store->mIsOwnerBallpark) {
         int background = store->mBackground;
         if (background == 0)
             mModel.FindPart(STADIUM_PART_BACKGROUND0)->Draw();
@@ -555,7 +573,7 @@ void cStadium::Update()
     if (field && gDrawField)
         field->Draw();
     gMoundPart = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_MOUND);
-    if (store->mUnk328)
+    if (store->mIsOwnerBallpark)
         mModel.FindPart(STADIUM_PART_TRACK)->Draw();
 
     if (!lowDetail) {
@@ -577,7 +595,7 @@ void cStadium::Update()
             ResourceTagStore* tags = lbl_8061EA68;
             int seatLevel = GetResourceTagValue(tags, "Seat");
             scene->IsLivePlayShown();
-            if (tags->mUnk328) {
+            if (tags->mIsOwnerBallpark) {
                 if (seatLevel > 0) {
                     seats = mModel.FindPart(STADIUM_PART_CROWD_SECTION1);
                     if (seats && gDrawSeats && drawSeats && !gHide2DCrowd)
@@ -611,15 +629,15 @@ void cStadium::Update()
         ball.y = 36.0f;
         ball.z = 0.0f;
         batter = pitcher = ball;
-        cTPScene* scene = GetScene();
-        int track = scene->mDrawnTrack;
+        cTPScene* game = GetScene();
+        int track = game->mDrawnTrack;
         if (gDrawCameraMen) {
-            if (scene->mBall)
-                ball = scene->mBall->GetTrackPosition(track);
-            cPlayer* player = scene->GetCurrentBatter();
+            if (game->mBall)
+                ball = game->mBall->GetTrackPosition(track);
+            cPlayer* player = game->GetCurrentBatter();
             if (player)
                 batter = player->GetTrackPosition(track);
-            player = scene->GetPlayer(kSlotPitcher);
+            player = game->GetPlayer(kSlotPitcher);
             if (player)
                 pitcher = player->GetTrackPosition(track);
             DrawCameraMen(ball, batter, pitcher);
@@ -636,7 +654,7 @@ void cStadium::Update()
         colourAdd->Draw();
         lbl_8061FEDC->EnableDepthWrites();
         cFilmGrain* grain = lbl_8061E978->GetFilmGrain();
-        if (grain->IsOn() && scene->mBackend->GetSettings()->mUnk150 == 1)
+        if (grain->IsOn() && game->mBackend->GetSettings()->mUnk150 == 1)
             grain->Draw();
     }
     EAGL::TevStage::SetPS2StyleOverBright(false, false);
@@ -679,6 +697,7 @@ COORD3 cStadium::GetOnDeckSpot(int side)
     return mOnDeckCircles[side].mPosition;
 }
 
+// Gives the way that the next batter faces there.
 float cStadium::GetOnDeckHeading(int side)
 {
     side = GetScene()->ResolveSide(side);
@@ -695,15 +714,16 @@ COORD3 cStadium::GetBullpenSpot(int side, int spot)
 // Gives a place on a side's bench. The manager's stands in for one that there isn't.
 COORD3 cStadium::GetBenchSpot(int side, int place)
 {
-    if ((unsigned int)place > 8)
+    if ((unsigned int)place > NUM_BENCH_PLACES)
         place = 0;
     side = GetScene()->ResolveSide(side);
     return mBenchPlaces[side][place].mPosition;
 }
 
+// Gives the way that the player at a place on the bench faces.
 float cStadium::GetBenchHeading(int side, int place)
 {
-    if ((unsigned int)place > 8)
+    if ((unsigned int)place > NUM_BENCH_PLACES)
         place = 0;
     side = GetScene()->ResolveSide(side);
     return mBenchPlaces[side][place].mRotation;
@@ -730,9 +750,9 @@ void cStadium::SelectFieldGroups(bool lowDetail)
         cTPScene* scene = GetScene();
         if (scene && scene->mDrawnLayer && scene->mDrawnLayer->mCamera) {
             cPresentationCamera* camera = scene->mDrawnLayer->mCamera;
-            if (!scene->IsScriptHeld() && !scene->mReplay->IsActive() && !scene->mDrawnLayer->mReplay
-                && camera->IsPostHitCamera() && !camera->mDebugCameraOn && !camera->Slot10()
-                && groups->HasGroup(FIELD_GROUP_LINE_CURVE))
+            if (!scene->IsScriptHeld() && !scene->mReplay->IsActive()
+                && !scene->mDrawnLayer->mReplay && camera->IsPostHitCamera()
+                && !camera->mDebugCameraOn && !camera->Slot10() && groups->HasGroup(FIELD_GROUP_LINE_CURVE))
                 groups->Disable(FIELD_GROUP_LINE_CURVE);
         }
         if (gUseCheapField || gUseSuperCheapField) {
@@ -851,13 +871,19 @@ void cStadium::CullSections()
         cCrowdRender* crowd = scene->mCrowd;
         CullSections(crowd, stadiumGroups, true);
         CullSections(crowd, seatGroups, false);
-        if (lbl_8061EA68 && lbl_8061EA68->mUnk328) {
-            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION0), scene->mCrowd570);
-            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION1), scene->mCrowd574);
-            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION2), scene->mCrowd578);
-            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION3), scene->mCrowd57C);
-            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION4), scene->mCrowd580);
-            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION5), scene->mCrowd584);
+        if (lbl_8061EA68 && lbl_8061EA68->mIsOwnerBallpark) {
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION0),
+                      scene->mCrowd570);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION1),
+                      scene->mCrowd574);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION2),
+                      scene->mCrowd578);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION3),
+                      scene->mCrowd57C);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION4),
+                      scene->mCrowd580);
+            CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION5),
+                      scene->mCrowd584);
         }
     }
 }
@@ -872,7 +898,7 @@ void cStadium::DrawMemoryQuota()
     const StadiumFileSizes& sizes = lbl_8061E978->GetStadiumFileSizes();
     int geometry = sizes.mModels + sizes.mAnimatedModels;
     int textures = sizes.mTextureMemory;
-    if (lbl_8061EA68->mUnk328)
+    if (lbl_8061EA68->mIsOwnerBallpark)
         geometry -= 150 * 1024;
     if (geometry > 1000 * 1024) {
         if (gGameLoop->GetScene(0) != GetScene())
@@ -914,9 +940,9 @@ void CopyStadiumAssetName(char* output, int stadium)
 
 float gMoundFrontLength = 12.0f; // how far the top of the mound reaches to the front of the rubber
 
-// Finds the height of the pitcher's mound under a point: 10 inches at the top around the rubber, and
-// from there an even slope down to the edge of a circle 18 feet wide. Returns false outside the
-// circle.
+// Finds the height of the pitcher's mound under a point: 10 inches at the top around the rubber,
+// and from there an even slope down to the edge of a circle 18 feet wide. Returns false outside
+// the circle.
 static bool GetMoundHeight(COORD3* point, COORD3* normal, float* height)
 {
     static const float moundRadius = 108.0f;
@@ -1062,11 +1088,13 @@ bool cStadium::FindGround(COORD3 from, COORD3 to, COORD3* point, COORD3* normal,
     return false;
 }
 
+// The ballpark is its own pose: where it is placed.
 cSceneObject* cStadium::GetPose()
 {
     return this;
 }
 
+// The same for a ballpark that may not change.
 const cSceneObject* cStadium::GetPose() const
 {
     return this;
@@ -1123,10 +1151,10 @@ void cStadium::SetIrradianceColour(EAGL::Colour colour)
 // Takes over a group of the camera men's model. Where it is comes later, by its name.
 void cStadium::AddCameraMan(EAGL::Model::Group* group, const char* name)
 {
-    if (mCameraManCount < 8) {
+    if (mCameraManCount < MAX_CAMERA_MEN) {
         mCameraMen[mCameraManCount].mGroup = group;
-        strncpy(mCameraMen[mCameraManCount].mName, name, 32);
-        mCameraMen[mCameraManCount].mName[31] = '\0';
+        strncpy(mCameraMen[mCameraManCount].mName, name, STADIUM_NAME_LENGTH);
+        mCameraMen[mCameraManCount].mName[STADIUM_NAME_LENGTH - 1] = '\0';
         ++mCameraManCount;
     }
 }
@@ -1134,9 +1162,9 @@ void cStadium::AddCameraMan(EAGL::Model::Group* group, const char* name)
 // Takes over a flat picture that faces the camera, and where it is.
 void cStadium::AddCamAligned(EAGL::Model::Group* group, const COORD3& position, const char* name)
 {
-    if (mCamAlignedCount < 64) {
-        strncpy(mCamAligned[mCamAlignedCount].mName, name, 32);
-        mCamAligned[mCamAlignedCount].mName[31] = '\0';
+    if (mCamAlignedCount < MAX_CAM_ALIGNED) {
+        strncpy(mCamAligned[mCamAlignedCount].mName, name, STADIUM_NAME_LENGTH);
+        mCamAligned[mCamAlignedCount].mName[STADIUM_NAME_LENGTH - 1] = '\0';
         mCamAligned[mCamAlignedCount].mGroup = group;
         mCamAligned[mCamAlignedCount].mPosition = position;
         ++mCamAlignedCount;
@@ -1146,9 +1174,9 @@ void cStadium::AddCamAligned(EAGL::Model::Group* group, const COORD3& position, 
 // Takes over a part that the game turns by itself, and where it is.
 void cStadium::AddUserAligned(EAGL::Model::Group* group, const COORD3& position, const char* name)
 {
-    if (mUserAlignedCount < 16) {
-        strncpy((mUserAligned + mUserAlignedCount)->mName, name, 32);
-        (mUserAligned + mUserAlignedCount)->mName[31] = '\0';
+    if (mUserAlignedCount < MAX_USER_ALIGNED) {
+        strncpy((mUserAligned + mUserAlignedCount)->mName, name, STADIUM_NAME_LENGTH);
+        (mUserAligned + mUserAlignedCount)->mName[STADIUM_NAME_LENGTH - 1] = '\0';
         (mUserAligned + mUserAlignedCount)->mGroup = group;
         (mUserAligned + mUserAlignedCount)->mPosition = position;
         ++mUserAlignedCount;
@@ -1229,7 +1257,7 @@ cStadiumScoreboard::~cStadiumScoreboard()
 // Starts the scoreboard at its reset display with an empty timer.
 void cStadiumScoreboard::ResetDisplay()
 {
-    mDisplayState = 2;
+    mDisplayState = DISPLAY_IDLE;
     mDisplayTime = 0.0f;
 }
 
@@ -1243,19 +1271,19 @@ void cStadiumScoreboard::Reset()
 void cStadiumScoreboard::StartCelebration()
 {
     mDisplayTime = GetScene()->GetFrameTime();
-    mDisplayState = 0;
+    mDisplayState = DISPLAY_CELEBRATE;
     GetScene()->mGeometryAnims->Start(saHOME_HR_CELEBRATION);
 }
 
 // The celebration is over, or was never needed: everything stops moving.
 void cStadiumScoreboard::StopCelebration()
 {
-    mDisplayState = 1;
+    mDisplayState = DISPLAY_STOP;
     mDisplayTime = 0.0f;
     GetScene()->mGeometryAnims->Stop(saHOME_HR_CELEBRATION);
 }
 
-// Measures the scoreboard's frame distance from a celebration effect.
+// The number of lights between two of them, whichever comes first.
 int StadiumFrameDistance(int difference)
 {
     if (difference > 0)
@@ -1399,7 +1427,7 @@ void cStadiumScoreboard::ClientSlot5()
         store->mHasNewChoices = 0;
     }
     float now = GetScene()->GetFrameTime();
-    if (mDisplayState == 0) {
+    if (mDisplayState == DISPLAY_CELEBRATE) {
         float time = now - mDisplayTime;
         cTextureAnims* anims = GetScene()->mTextureAnims;
         switch (stadium) {
@@ -1442,7 +1470,7 @@ void cStadiumScoreboard::ClientSlot5()
         case STADIUM_VENUDAY:
         case STADIUM_DODGNITE:
         case STADIUM_VENUNITE:
-            if (store->mUnk328) {
+            if (store->mIsOwnerBallpark) {
                 if (GetResourceTagValue(store, "Celebration") == 5) {
                     float step = 0.25f;
                     for (int i = 0; i <= 3; ++i) {
@@ -1473,7 +1501,7 @@ void cStadiumScoreboard::ClientSlot5()
         }
         }
     }
-    if (mDisplayState == 1) {
+    if (mDisplayState == DISPLAY_STOP) {
         cTextureAnims* anims = GetScene()->mTextureAnims;
         switch (stadium) {
         case STADIUM_MILLDAY:
@@ -1494,7 +1522,7 @@ void cStadiumScoreboard::ClientSlot5()
         case STADIUM_VENUDAY:
         case STADIUM_DODGNITE:
         case STADIUM_VENUNITE:
-            if (store->mUnk328) {
+            if (store->mIsOwnerBallpark) {
                 if (GetResourceTagValue(store, "Celebration") == 5) {
                     for (int i = 0; i <= 3; ++i)
                         anims->SetFrame(saLITUP00 + i, 0, 0);
@@ -1509,7 +1537,7 @@ void cStadiumScoreboard::ClientSlot5()
             anims->SetFrame(saLITUP00, 0, 0);
             break;
         }
-        mDisplayState = 2;
+        mDisplayState = DISPLAY_IDLE;
     }
 }
 

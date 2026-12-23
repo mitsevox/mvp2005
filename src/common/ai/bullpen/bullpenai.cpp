@@ -27,7 +27,7 @@ cBullpenAI::~cBullpenAI() {}
 cBullpenAI::cBullpenAI(cAIManager* manager, cTPScene* scene) {
     mManager = manager;
     mScene = scene;
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < NUM_PAIRS; ++i)
         mPairs[i].SetScene(scene);
     ResetPairs();
 }
@@ -42,13 +42,13 @@ void cBullpenAI::Reset() {
 
 // Clears the pair that uses the players on the field.
 void cBullpenAI::ClearFieldPair() {
-    mPairs[4].ClearPlayers();
+    mPairs[FIELD_PAIR].ClearPlayers();
 }
 
 // Clears the field's pairing for live play when the scene allows it.
 void cBullpenAI::ClearFieldPairForPlay() {
     if (!mScene->IsScenarioMode())
-        mPairs[4].ClearPlayers();
+        mPairs[FIELD_PAIR].ClearPlayers();
 }
 
 // Keeps both clubs' pitching counters current, including the pitchers away from the field.
@@ -88,7 +88,7 @@ void cBullpenAI::SetUpHomeFieldPair() {
                 pitcher->SetPosition(gZeroCoord3);
             else
                 pitcher->SetPosition(start->GetPosition());
-            mPairs[4].AssignPlayers(pitcher, mScene->mPlayers[kSlotCatcher], 0);
+            mPairs[FIELD_PAIR].AssignPlayers(pitcher, mScene->mPlayers[kSlotCatcher], 0);
         }
     }
 }
@@ -142,7 +142,7 @@ void cBullpenAI::RefreshPitchersForSide(int side) {
 
 // Installs the warm-up actor and restarts an unchanged assignment if its pose needs setup.
 void cBullpenAI::AssignPitcher(cPlayer* pitcher, int pairIndex) {
-    mScene->AssignPlayerSlot(pitcher, 15);
+    mScene->AssignPlayerSlot(pitcher, kSlotBullpenPitcher);
     cPlayer* current = mPairs[pairIndex].GetPitcher();
     if (current != pitcher) {
         mPairs[pairIndex].StartPitcher(pitcher, 1);
@@ -163,14 +163,14 @@ void cBullpenAI::SetUpFieldPair() {
         if (state->mState.mInning == 0 && state->mState.mBattingSide == TEAM_HOME) {
             cPlayer** players = mScene->mPlayers;
             if (players[kSlotPitcher])
-                mPairs[4].AssignPlayers(players[kSlotPitcher], players[kSlotCatcher], 1);
+                mPairs[FIELD_PAIR].AssignPlayers(players[kSlotPitcher], players[kSlotCatcher], 1);
         }
     }
 }
 
 // Restores assignments and motion state for every pitcher/catcher pair.
 void cBullpenAI::ResetPairs() {
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < NUM_PAIRS; ++i)
         mPairs[i].Reset();
 }
 
@@ -178,28 +178,28 @@ void cBullpenAI::ResetPairs() {
 // field, whose catcher comes with the pitcher.
 void cBullpenAI::SetUp() {
     ResetPairs();
-    mPairs[0].mMound = mScene->mStadium->GetBullpenSpot(0, 0);
-    mPairs[0].mPlate = mScene->mStadium->GetBullpenSpot(0, 2);
-    mPairs[1].mMound = mScene->mStadium->GetBullpenSpot(0, 1);
-    mPairs[1].mPlate = mScene->mStadium->GetBullpenSpot(0, 3);
-    mPairs[2].mMound = mScene->mStadium->GetBullpenSpot(1, 0);
-    mPairs[2].mPlate = mScene->mStadium->GetBullpenSpot(1, 2);
-    mPairs[3].mMound = mScene->mStadium->GetBullpenSpot(1, 1);
-    mPairs[3].mPlate = mScene->mStadium->GetBullpenSpot(1, 3);
-    mPairs[4].mMound = kMoundPosition;
-    mPairs[4].mPlate = gZeroCoord3;
-    mPairs[0].SetCatcherIfPresent(mScene->GetBullpenCatcher(0, 0));
-    mPairs[1].SetCatcherIfPresent(mScene->GetBullpenCatcher(0, 1));
-    mPairs[2].SetCatcherIfPresent(mScene->GetBullpenCatcher(1, 0));
-    mPairs[3].SetCatcherIfPresent(mScene->GetBullpenCatcher(1, 1));
-    for (int i = 0; i < 5; ++i)
+    mPairs[0].mMound = mScene->mStadium->GetBullpenSpot(TEAM_HOME, BULLPEN_MOUND_LEFT);
+    mPairs[0].mPlate = mScene->mStadium->GetBullpenSpot(TEAM_HOME, BULLPEN_PLATE_LEFT);
+    mPairs[1].mMound = mScene->mStadium->GetBullpenSpot(TEAM_HOME, BULLPEN_MOUND_RIGHT);
+    mPairs[1].mPlate = mScene->mStadium->GetBullpenSpot(TEAM_HOME, BULLPEN_PLATE_RIGHT);
+    mPairs[2].mMound = mScene->mStadium->GetBullpenSpot(TEAM_AWAY, BULLPEN_MOUND_LEFT);
+    mPairs[2].mPlate = mScene->mStadium->GetBullpenSpot(TEAM_AWAY, BULLPEN_PLATE_LEFT);
+    mPairs[3].mMound = mScene->mStadium->GetBullpenSpot(TEAM_AWAY, BULLPEN_MOUND_RIGHT);
+    mPairs[3].mPlate = mScene->mStadium->GetBullpenSpot(TEAM_AWAY, BULLPEN_PLATE_RIGHT);
+    mPairs[FIELD_PAIR].mMound = kMoundPosition;
+    mPairs[FIELD_PAIR].mPlate = gZeroCoord3;
+    mPairs[0].SetCatcherIfPresent(mScene->GetBullpenCatcher(TEAM_HOME, 0));
+    mPairs[1].SetCatcherIfPresent(mScene->GetBullpenCatcher(TEAM_HOME, 1));
+    mPairs[2].SetCatcherIfPresent(mScene->GetBullpenCatcher(TEAM_AWAY, 0));
+    mPairs[3].SetCatcherIfPresent(mScene->GetBullpenCatcher(TEAM_AWAY, 1));
+    for (int i = 0; i < NUM_PAIRS; ++i)
         mPairs[i].SetUpSpots();
     mFrames = 0;
 }
 
 // Lets the pair using this ball respond to its current pitching state.
 void cBullpenAI::OnBallEvent(cBallActor* ball) {
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < NUM_PAIRS; ++i)
         mPairs[i].OnBallEvent(ball);
 }
 
@@ -209,7 +209,7 @@ void cBullpenAI::Update() {
         Reset();
     if (mScene->Unk801A2400()) {
         mFrames += gFrameStep;
-        for (int i = 0; i < 5; ++i)
+        for (int i = 0; i < NUM_PAIRS; ++i)
             mPairs[i].AdvancePitch();
     }
 }
@@ -255,8 +255,8 @@ bool cBullpenAI::IsSecondPitcher(cPlayer* player) {
     return false;
 }
 
-// Works out the way from the mound to the plate and the catcher's place, five and a half feet behind
-// it, and takes a ball for the pair.
+// Works out the way from the mound to the plate and the catcher's place, five and a half feet
+// behind it, and takes a ball for the pair.
 void cBullpenPair::SetUpSpots() {
     COORD3 toPlate = Subtract(mPlate, mMound);
     toPlate.y = 0.0f;
@@ -291,8 +291,8 @@ void cBullpenPair::PrepareCatcher() {
     InstallOwnedAction(action);
 }
 
-// Turns the pitcher to the plate with the ball in hand and sends them to the mound; placePitcher puts
-// them there at once.
+// Turns the pitcher to the plate with the ball in hand and sends them to the mound; placePitcher
+// puts them there at once.
 void cBullpenPair::PreparePitcher(int placePitcher) {
     SetState(WARMUP_GET_READY);
     if (placePitcher)
@@ -522,8 +522,8 @@ void cBullpenPair::QueuePitch() {
     InstallOwnedAction(crouch);
 }
 
-// Finds where and when the pitcher will catch the return throw, by planning the end of the pitch and
-// the catch after it. The time is by the bullpen's clock.
+// Finds where and when the pitcher will catch the return throw, by planning the end of the pitch
+// and the catch after it. The time is by the bullpen's clock.
 void cBullpenPair::PlanReturnCatch(COORD3* point, float* time) {
     cPlayerAction* followThrough = mPitcher->TakePooledActions(2);
     followThrough->StartAnimation(0x225A007B);
@@ -611,8 +611,8 @@ void cBullpenPair::PrepareCatch() {
     InstallOwnedAction(action);
 }
 
-// Once the return throw is on its way: the pitcher catches it where the catcher aimed it, and stands
-// ready for the next pitch.
+// Once the return throw is on its way: the pitcher catches it where the catcher aimed it, and
+// stands ready for the next pitch.
 void cBullpenPair::PrepareReturnCatch() {
     cPlayerAction* first = mPitcher->TakePooledActions(2);
     COORD3 target = mPitcher->mPos8F8;

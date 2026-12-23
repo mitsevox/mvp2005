@@ -2753,7 +2753,7 @@ void cCreateVenuePage::Enter()
     mSetPressBoxColour.SetValue(tags->mPressBoxColour);
     mSetFarWallColour.SetValue(tags->mFarWallColour);
     mSetGrassColour.SetValue(tags->mGrass);
-    mSetCelebrationLevel.SetValue(tags->mUnk324);
+    mSetCelebrationLevel.SetValue(tags->mCelebrationLevel);
     cMenuPages::Enter();
 }
 
@@ -2785,7 +2785,7 @@ void cCreateVenuePage::HandleButton(int button)
     tags->mFarWallColour = farWall;
     tags->mPressBoxColour = pressBox;
     tags->mGrass = grass;
-    tags->mUnk324 = celebration;
+    tags->mCelebrationLevel = celebration;
     lbl_8061E978->ShowStadiumGroups();
     tags->mHasNewChoices = 1;
 }

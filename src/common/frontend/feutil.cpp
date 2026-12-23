@@ -1529,9 +1529,9 @@ void ApplyOwnerStadium()
     int grassKind = grass[stadium->GetOptions(8)->GetSelection()];
     if (grassKind == 0 || grassKind == 1) {
         tags->mGrass = grassKind;
-        tags->mUnk3E4 = 0;
+        tags->mHasArtificialTurf = 0;
     } else {
-        tags->mUnk3E4 = 1;
+        tags->mHasArtificialTurf = 1;
     }
 
     int nameOption = stadium->GetOptions(0)->GetSelection();
@@ -1549,7 +1549,7 @@ void ApplyOwnerStadium()
         cStadiumUpgrade* upgrade = stadium->GetUpgrade(i);
         if (upgrade->Unk70()) {
             if (i == 2)
-                tags->mUnk324 = upgrade->GetLevel();
+                tags->mCelebrationLevel = upgrade->GetLevel();
             else
                 RegisterResourceTag(tags, upgradeTags[i], upgrade->GetLevel());
         }

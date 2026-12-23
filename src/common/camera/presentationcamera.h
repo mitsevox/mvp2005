@@ -22,7 +22,7 @@ public:
     virtual void Slot7();
     // The name of the gameplay camera that shows a camera state.
     virtual const char* GetStateCameraName(int state);
-    // Whether the camera is the one that watches a ball that was hit, and no script has replaced it.
+    // Whether this is the camera that watches a ball that was hit, and no script has replaced it.
     virtual int IsPostHitCamera();
     virtual int Slot10();
 

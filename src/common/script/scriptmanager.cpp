@@ -2607,8 +2607,8 @@ void cScriptManager::StartHomeRun(int celebrate)
     list.Add("homerun_live_cut_01", 0, 1, 50, 0, kNoArguments, 0);
     list.Add("homerun_stop_saving_replay", 0, 1, 0, 0, kNoArguments, 0);
     if (celebrate) {
-        if (lbl_8061EA68->mUnk328) {
-            int level = lbl_8061EA68->mUnk324;
+        if (lbl_8061EA68->mIsOwnerBallpark) {
+            int level = lbl_8061EA68->mCelebrationLevel;
             ShowDebugText(2.0f, 0.25f, 0.4f, "HomeRun Celebration level %d\n", level + 1);
             switch (level) {
             case 1:

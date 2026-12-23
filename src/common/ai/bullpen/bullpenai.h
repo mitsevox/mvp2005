@@ -25,7 +25,8 @@ public:
     };
 
     // Starts without any actors or pending pitch.
-    cBullpenPair() : mState(WARMUP_IDLE), mTimer(-1.0f), mScene(0), mPitcher(0), mCatcher(0), mBall(0) {}
+    cBullpenPair()
+        : mState(WARMUP_IDLE), mTimer(-1.0f), mScene(0), mPitcher(0), mCatcher(0), mBall(0) {}
     void Reset();
     void ClearPlayers();
     void ClearCatcher();
@@ -75,6 +76,9 @@ public:
 // The class name comes from the retail bullpenai.cpp path and the 0x8065FCF0 vtable family.
 class cBullpenAI : public cAIBase {
 public:
+    // The home side's pairs are the first two and the visitors' the next two.
+    enum { FIELD_PAIR = 4, NUM_PAIRS };
+
     cBullpenAI(cAIManager* manager, cTPScene* scene);
     void EnterGame();
     virtual ~cBullpenAI();
@@ -101,7 +105,7 @@ public:
 
     cAIManager* mManager;      // 0x04 provides the assigned warm-up pitchers
     cTPScene* mScene;          // 0x08 owns the players and pitching pairs
-    cBullpenPair mPairs[5];     // 0x0C two pairs per side followed by the field's pair
+    cBullpenPair mPairs[NUM_PAIRS]; // 0x0C two pairs per side followed by the field's pair
     unsigned int mFrames;      // 0x174 how many frames the bullpens have run
 
     // The same in seconds: the clock that the warm-up throws are timed by.

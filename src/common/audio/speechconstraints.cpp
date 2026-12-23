@@ -1011,7 +1011,7 @@ float cSpeechDB::RealGrass(int trigger, int category, PlayState* play)
     float score = 100.0f;
     int park = play->mPitcher->mScene->mBackend->mConditions->mPark;
     if (park == PARK_OWNER) {
-        if (lbl_8061EA68->mUnk3E4) {
+        if (lbl_8061EA68->mHasArtificialTurf) {
             score = 0.0f;
         }
     } else if (park == 25 || park == 10 || park == 39 || park == 24 || park == 30 || park == 45) {
