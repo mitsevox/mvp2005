@@ -24,8 +24,8 @@
 #include <stdio.h>
 
 // The tuning values PitcherMeterX and PitcherMeterY.
-extern volatile float gPitcherMeterX;
-extern volatile float gPitcherMeterY;
+extern float gPitcherMeterX;
+extern float gPitcherMeterY;
 
 // Nothing is shown yet.
 cFEIngamePMG::cFEIngamePMG(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -242,13 +242,15 @@ void cFEIngamePMG::SetPitcherMeterShown(cTPScene* scene, bool shown) {
         mMeterRight->SetVisible(false);
     } else {
         COORD2 position = MakeCoords(gPitcherMeterX, gPitcherMeterY);
-        scene->GetCurrentBatter()->Unk80256AF8();
+        bool leftHanded = false;
+        if (scene->GetCurrentBatter()->Unk80256AF8())
+            leftHanded = true;
         if (scene->GetLayerCamera(cSceneBase::kMainLayer)->Slot10()) {
-            bool leftHanded = scene->mPlayers[kSlotBatter]->Unk80256AF8();
+            leftHanded = scene->mPlayers[kSlotBatter]->Unk80256AF8();
             mMeterLeft->SetVisible(!leftHanded);
             mMeterRight->SetVisible(leftHanded);
         } else {
-            bool leftHanded = scene->mPlayers[kSlotPitcher]->Unk80256A90();
+            leftHanded = scene->mPlayers[kSlotPitcher]->Unk80256A90();
             mMeterLeft->SetVisible(leftHanded);
             mMeterRight->SetVisible(!leftHanded);
         }
