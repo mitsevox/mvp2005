@@ -1,5 +1,6 @@
 // The tuned numbers of the audio: the volume of every sound, and the limits the commentary judges a
 // play by. The file's name is ours.
+#include "common/audio/audioaimixer.h"
 #include "common/audio/sndmixer.h"
 
 #include "common/audio/audio.h"

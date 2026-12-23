@@ -18,8 +18,6 @@
 
 extern int gDebugEnabled;
 extern cExceptionHandler* gExceptionHandler;
-extern const FrameBufferColor gCrashScreenColor;
-extern const FrameBufferColor gCrashTextColor;
 extern const char* gExceptionNames[17];
 extern char gUnknownExceptionName[];
 extern HANDLE_def* lbl_8068B6FC;
@@ -207,8 +205,8 @@ void cExceptionHandler::HandleException(OSError error, OSContext* context, unsig
     VISetBlack(0);
     VIFlush();
     SetActiveVideoFrameBufferLogMirroring(0);
-    FillActiveVideoFrameBufferColor(&gCrashScreenColor);
-    SetActiveVideoFrameBufferTextColor(&gCrashTextColor);
+    FillActiveVideoFrameBufferColor(&gTextScreenBlue);
+    SetActiveVideoFrameBufferTextColor(&gTextScreenWhite);
     if (mAssertMessage[0] == 0) {
         char text[80] = "";
         PrintActiveVideoFrameBuffer(1, 1, "Exception:");

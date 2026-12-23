@@ -8,9 +8,9 @@
 #include "common/ai/scenes/scene.h"
 #include "common/audio/ambientmixer.h"
 #include "common/audio/audio.h"
+#include "common/audio/audioaimixer.h"
 #include "common/audio/crowd.h"
 #include "common/audio/gamesounds.h"
-#include "common/audio/sndmixer.h"
 #include "common/audio/speechstate.h"
 
 class cAnimActor;
