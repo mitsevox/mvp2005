@@ -516,11 +516,15 @@ public:
 // The manager has had their say.
 class cManagerArguesCallEvent : public cGameEvent {
 public:
-    cManagerArguesCallEvent() : cGameEvent(TEAMEVENT_MANAGER_ARGUES_CALL_WITH_UMP), mSide(2) {}
+    cManagerArguesCallEvent() : cGameEvent(TEAMEVENT_MANAGER_ARGUES_CALL_WITH_UMP)
+    {
+        mSide = 2;
+        mHeat = 0.0f;
+    }
 
-    void Set(float heat, int side) {
-        mHeat = heat;
+    void Set(int side, float heat) {
         mSide = side;
+        mHeat = heat;
     }
 
     float mHeat; // 0x08 how far it went, 0 to 1

@@ -25,6 +25,14 @@ add_relocations:
   type: ha
   target: lbl_805CD5F0
   addend: 0
+- source: .text:0x80181EF8
+  type: l
+  target: lbl_805CD5F0
+  addend: 0
+- source: .text:0x80181F00
+  type: l
+  target: lbl_805CD5F0
+  addend: 0
 # The front end's manager in the Leave functions of the end of game screen and the pause menu: the
 # low halves sit after a branch, so dtk leaves these high halves as plain numbers.
 - source: .text:0x800F1640

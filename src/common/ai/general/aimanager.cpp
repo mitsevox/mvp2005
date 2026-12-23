@@ -855,9 +855,10 @@ void cAIManager::SetUpScenario()
     snapshot.mRunnerIDs[3] = options->GetScenarioPlayer(kScenarioRunnerThird);
     snapshot.mNextBatterID = options->GetScenarioPlayer(kScenarioNextBatter);
     snapshot.mPitchers[0].mRosterID = options->GetScenarioPlayer(kScenarioFirstPitcher);
-    snapshot.mPitchers[0].mStaminaPercent = options->GetScenarioPitcherStamina(0);
+    int pitcher = 0;
+    snapshot.mPitchers[0].mStaminaPercent = options->GetScenarioPitcherStamina(pitcher++);
     snapshot.mPitchers[1].mRosterID = options->GetScenarioPlayer(kScenarioSecondPitcher);
-    snapshot.mPitchers[1].mStaminaPercent = options->GetScenarioPitcherStamina(1);
+    snapshot.mPitchers[1].mStaminaPercent = options->GetScenarioPitcherStamina(pitcher);
     setup->mConditions->mShortGame = 1;
     snapshot.Restore();
 }
@@ -1196,13 +1197,14 @@ void cAIManager::CoolArgument()
 // The umpire decides whether to throw the manager out, and the team takes something from it.
 void cAIManager::FinishArgument(float heat, int* umpireResult, int* playerResult)
 {
+    cTPScene* scene = mScene;
     cManagerArguesCallEvent event;
-    event.Set(heat, mArguingSide);
-    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    event.Set(mArguingSide, heat);
+    RaiseEvent(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
     *umpireResult = mUmpireAI->EndArgument(mArguingSide, heat, &mDisputedCall);
     *playerResult = mBenchAI->ApplyArgumentRatingAdjustment(mArguingSide, heat, &mDisputedCall);
-    mArgumentHeat = 0.0f;
     mArguingSide = 2;
+    mArgumentHeat = 0.0f;
 }
 
 // The coach's visit helps the pitcher, hurts them or does nothing. In the first three innings it
