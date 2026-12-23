@@ -330,7 +330,7 @@ void cFEIngameSettings::StoreVisual() {
     backend->mSettings->mUnk138 = GetChoices(mGrid, 10)->GetIndex();
     backend->mSettings->mReplaySetting = GetChoices(mGrid, 11)->GetIndex();
     backend->mSettings->mUnk140 = GetChoices(mGrid, 12)->GetIndex();
-    backend->mSettings->mUnk44 = GetChoices(mGrid, 13)->GetIndex();
+    backend->mSettings->mBatterCard = GetChoices(mGrid, 13)->GetIndex();
     backend->mSettings->mUnk144 = GetChoices(mGrid, 14)->GetIndex();
     int film = GetChoices(mGrid, 15)->GetIndex();
     backend->mSettings->mUnk150 = film;
@@ -447,7 +447,7 @@ void cFEIngameSettings::ShowVisual() {
     SetChoice(mGrid, 10, backend->mSettings->mUnk138);
     SetChoice(mGrid, 11, backend->mSettings->mReplaySetting);
     SetChoice(mGrid, 12, backend->mSettings->mUnk140);
-    SetChoice(mGrid, 13, backend->mSettings->mUnk44);
+    SetChoice(mGrid, 13, backend->mSettings->mBatterCard);
     SetChoice(mGrid, 14, backend->mSettings->mUnk144);
     int stadium = backend->mConditions->mStadium;
     SetChoice(mGrid, 15, backend->mSettings->mUnk150);

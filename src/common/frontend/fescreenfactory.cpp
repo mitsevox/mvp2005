@@ -32,6 +32,7 @@
 #include "common/frontend/screens/febackimage.h"
 #include "common/frontend/screens/febatpitchinfo.h"
 #include "common/frontend/screens/febatpitchstats.h"
+#include "common/frontend/screens/febattinglineup.h"
 #include "common/frontend/screens/feboxscores.h"
 #include "common/frontend/screens/febullpen.h"
 #include "common/frontend/screens/febuyteamassets.h"
@@ -54,11 +55,13 @@
 #include "common/frontend/screens/fecsvendors.h"
 #include "common/frontend/screens/fedailyfinance.h"
 #include "common/frontend/screens/fedaysgames.h"
+#include "common/frontend/screens/fedefensivepos.h"
 #include "common/frontend/screens/fedemomovie.h"
 #include "common/frontend/screens/fedepthchart.h"
 #include "common/frontend/screens/fedraftconf.h"
 #include "common/frontend/screens/fedraftorder.h"
 #include "common/frontend/screens/fedueloptions.h"
+#include "common/frontend/screens/fedueup.h"
 #include "common/frontend/screens/feeasportsextras.h"
 #include "common/frontend/screens/feeditdeleteplayer.h"
 #include "common/frontend/screens/feeditplayer.h"
@@ -116,6 +119,7 @@
 #include "common/frontend/screens/fegamemodes.h"
 #include "common/frontend/screens/fegameplayoptions.h"
 #include "common/frontend/screens/fegamerevenue.h"
+#include "common/frontend/screens/fegamestatus.h"
 #include "common/frontend/screens/fehrdoptions.h"
 #include "common/frontend/screens/fehrdplayselect.h"
 #include "common/frontend/screens/fehudpanel.h"
@@ -125,6 +129,7 @@
 #include "common/frontend/screens/feigrosterbopt.h"
 #include "common/frontend/screens/feigrosteropt.h"
 #include "common/frontend/screens/feigrosterpopt.h"
+#include "common/frontend/screens/feigstandings.h"
 #include "common/frontend/screens/feigtutorial.h"
 #include "common/frontend/screens/feincstate.h"
 #include "common/frontend/screens/feindcareerstats.h"
@@ -134,12 +139,14 @@
 #include "common/frontend/screens/feingamectrlrmenu.h"
 #include "common/frontend/screens/feingameendofgame.h"
 #include "common/frontend/screens/feingamehrd.h"
+#include "common/frontend/screens/feingameoverlay.h"
 #include "common/frontend/screens/feingamepmg.h"
 #include "common/frontend/screens/feingamereplay.h"
 #include "common/frontend/screens/feingamesettings.h"
 #include "common/frontend/screens/feingametuning.h"
 #include "common/frontend/screens/feingametuningsel.h"
 #include "common/frontend/screens/fejukebox.h"
+#include "common/frontend/screens/fejumbobio.h"
 #include "common/frontend/screens/feleaders.h"
 #include "common/frontend/screens/felinescorepopup.h"
 #include "common/frontend/screens/felineupbatting.h"
@@ -167,6 +174,9 @@
 #include "common/frontend/screens/feoptions.h"
 #include "common/frontend/screens/feowneroptions.h"
 #include "common/frontend/screens/fepausemenu.h"
+#include "common/frontend/screens/fepitchereffect.h"
+#include "common/frontend/screens/fepitcherinbull.h"
+#include "common/frontend/screens/fepitcherinfo.h"
 #include "common/frontend/screens/feplayerstats.h"
 #include "common/frontend/screens/feplayofftree.h"
 #include "common/frontend/screens/fepointssummary.h"
@@ -175,6 +185,7 @@
 #include "common/frontend/screens/fepromocalendar.h"
 #include "common/frontend/screens/fepsdoptions.h"
 #include "common/frontend/screens/fepsteamselect.h"
+#include "common/frontend/screens/fequickmenu.h"
 #include "common/frontend/screens/fereplayenter.h"
 #include "common/frontend/screens/fereplayexit.h"
 #include "common/frontend/screens/fermstatsmenu.h"
@@ -198,6 +209,7 @@
 #include "common/frontend/screens/fetbplayerinfo.h"
 #include "common/frontend/screens/feteamdialog.h"
 #include "common/frontend/screens/feteamselect.h"
+#include "common/frontend/screens/feteamsmatchup.h"
 #include "common/frontend/screens/fetestscreen.h"
 #include "common/frontend/screens/fetkeyboard.h"
 #include "common/frontend/screens/fetradeblock.h"
@@ -216,6 +228,7 @@
 #include "common/frontend/screens/feuserprofselect.h"
 #include "common/frontend/screens/feuserprofstats.h"
 #include "common/frontend/screens/fevideooptions.h"
+#include "common/frontend/screens/ingame/feingameplayergroup.h"
 #include "common/frontend/screens/unwrittenscreens.h"
 #include "gc/exception/bigfilesizes.h"
 #include "gc/exception/gameloop.h"
@@ -230,9 +243,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// The score is on the side of the screen where the batter does not stand in front of it.
-extern int gBattingHudLeftHanded;
 
 const void* BIG_entrydata(const void* header, const char* filename);
 extern "C" void TraceProgress(const char* text);

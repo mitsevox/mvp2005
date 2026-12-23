@@ -26,8 +26,9 @@ public:
 
 class cPresentationView : public cPresentationViewBase {
 public:
-    // A view with a number other than 3 draws into one of the render manager's textures.
-    enum { kScreenView = 3 };
+    // A view with a number other than kScreenView draws into one of the render manager's textures.
+    // The game makes none.
+    enum { kTextureView = 1, kScreenView = 3 };
 
     // viewport names the part of the screen the layer draws to. Without a scene the layer is flat,
     // as the menus are.
@@ -71,6 +72,9 @@ public:
     // Where a point of the ballpark is on the layer, as a fraction of its width and height.
     COORD3 ProjectToScreen(const COORD3& point);
     void GetCameraPosition(COORD3* position);
+    // How near and how far the layer shows things, in inches.
+    float GetNearPlane();
+    float GetFarPlane();
     // Adds an object to the ones that the layer draws while it draws only those.
     void AddClient(cAnimClient* client);
 
@@ -107,9 +111,6 @@ private:
     void GetViewportEdges(float* left, float* top, float* right, float* bottom);
     float UseLetterbox();
     void GetLetterbox(float* aspect, float* left, float* top, float* width, float* height);
-    // How near and how far the layer shows things, in inches.
-    float GetNearPlane();
-    float GetFarPlane();
 
 public:
     int mVisible;                  // 0x04 whether the layer is drawn
@@ -125,7 +126,7 @@ public:
     cViewport* mNextViewport;      // 0x2C the record the layer is moving to
     float mViewportBlend;          // 0x30 how far it has moved, from 0 to 1
     int mClearFlags;               // 0x34 which buffers Clear clears
-    int mUnk38;                    // 0x38 unknown use: set, no reflections are drawn for the layer
+    int mIsPiP;                    // 0x38 the layer is a small picture over the main one
     cPresentationCamera* mCamera;  // 0x3C camera for this layer
     cScriptPlayback* mPlayback;    // 0x40 runs the camera and actor scripts of this layer
     int mReplay;                   // 0x44 the clock runs over recorded frames
@@ -135,7 +136,7 @@ public:
     int mKind;                     // 0x54 the constructor's third argument
     int mClientsOnly;              // 0x58 only the objects of the list below are drawn
     int mClientCount;              // 0x5C
-    char mPad60[4];                // 0x60 layout unknown
+    int mFixedClientCount;         // 0x60 how many of them are not players near the runner
     cAnimClient* mClients[20];     // 0x64
 };
 

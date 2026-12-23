@@ -520,7 +520,7 @@ int cDatabaseTableManager::IsTeamActive(unsigned int teamID) const
 }
 
 // Whether a team is one of the two all-star clubs.
-int IsAllStarTeam(unsigned int teamID)
+bool IsAllStarTeam(unsigned int teamID)
 {
     unsigned int american = HashTableKey(gAmericanLeagueName);
     unsigned int national = HashTableKey(gNationalLeagueName);

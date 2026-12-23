@@ -42,9 +42,9 @@ public:
     // The name of the gameplay camera that shows a camera state.
     virtual const char* GetStateCameraName(int state);
     // Whether the player sees the batter from the camera that the game gives them.
-    virtual int IsBattingView();
+    virtual bool IsBattingView();
     // Whether that camera is the one behind the pitcher.
-    virtual int IsPitcherView();
+    virtual bool IsPitcherView();
 
     void RequestNamedCamera(int useName, const char* name);
     // Gives the main view the replay events that the layer's script works from.
@@ -188,8 +188,8 @@ public:
     virtual void Update(int track);
     virtual void DrawDebug();
     virtual void Restart();
-    virtual int IsBattingView() { return 0; }
-    virtual int IsPitcherView() { return 0; }
+    virtual bool IsBattingView() { return false; }
+    virtual bool IsPitcherView() { return false; }
 };
 
 #endif

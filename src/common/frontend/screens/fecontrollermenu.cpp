@@ -27,7 +27,7 @@ void cFEControllerMenu::OnEnter() {
     mNavBar->Attach(this);
     mNavBar->SetOwnId(cFESettings::Get()->mData.mController);
     SetOwnId(cFESettings::Get()->mData.mController);
-    cScriptPlayback* playback = GetSceneAt(0)->GetLayerPlayback(5);
+    cScriptPlayback* playback = GetSceneAt(0)->GetLayerPlayback(cSceneBase::kInsetLayer);
     if (playback && playback->GetPlaybackActive())
         playback->StopAll();
     SetSharing(1);

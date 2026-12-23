@@ -2,6 +2,10 @@
 // choice from the transition's record and applies it to the game when the front end changes state.
 #include "common/frontend/fetransitionactions.h"
 
+#include "common/ai/general/basedirections.h"
+#include "common/testhash.h"
+#include "common/ai/general/fieldpoints.h"
+#include "common/ai/general/zeropoints.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"

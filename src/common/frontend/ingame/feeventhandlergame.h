@@ -7,7 +7,7 @@
 #include "common/frontend/ingame/fepitchdisplay.h"
 
 class cFEElement;
-class cFEIngamePlayerGroup;
+class cFEIngameOverlay;
 
 class cFEEventHandlerGame : public cFEEventHandler, public cFEPitchDisplay {
 public:
@@ -51,7 +51,7 @@ private:
     void HideMessage();
     void PlaceElement(cFEElement* element, const COORD2* point);
 
-    cFEIngamePlayerGroup* mScreen; // 0x10 the screen over the game while it is up
+    cFEIngameOverlay* mScreen; // 0x10 the screen over the game while it is up
     int mPitchInfoEnd;             // 0x14 the frame at which the pitch's name and speed go
     int mPitchInfoFade;            // 0x18 how many frames they take to come
     int mPitchInfoStart;           // 0x1C

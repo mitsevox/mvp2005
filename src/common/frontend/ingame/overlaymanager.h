@@ -82,6 +82,8 @@ public:
     virtual void Reset();
     // Shows an eOverlay.
     virtual void ShowOverlay(int overlay) { mOverlay = overlay; }
+    // The last eOverlay that was shown.
+    int GetOverlay() const { return mOverlay; }
     // Records how the game or practice ended and marks it finished.
     virtual void Finish(int result);
     // Whether the practice mode has reached its end.

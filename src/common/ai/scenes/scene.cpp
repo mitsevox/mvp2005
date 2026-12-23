@@ -50,6 +50,7 @@
 #include "common/render/particles.h"
 #include "common/render/scenerender.h"
 #include "common/render/stadiumanims.h"
+#include "common/render/scenerenderer.h"
 #include "common/render/screeneffects.h"
 #include "common/input/controllers.h"
 #include <math.h>
@@ -235,18 +236,21 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->CreatePlayback(this);
-        mLayers[2] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
-        mLayers[2]->mVisible = 0;
-        mLayers[2]->mUnk38 = 1;
-        mLayers[2]->CreateBaseCamera(this);
-        mLayers[3] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
-        mLayers[3]->mVisible = 0;
-        mLayers[3]->mUnk38 = 1;
-        mLayers[3]->CreateBaseCamera(this);
-        mLayers[4] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
-        mLayers[4]->mVisible = 0;
-        mLayers[4]->mUnk38 = 1;
-        mLayers[4]->CreateBaseCamera(this);
+        mLayers[kFirstPiPLayer] =
+            new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+        mLayers[kFirstPiPLayer]->mVisible = 0;
+        mLayers[kFirstPiPLayer]->mIsPiP = 1;
+        mLayers[kFirstPiPLayer]->CreateBaseCamera(this);
+        mLayers[kFirstPiPLayer + 1] =
+            new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+        mLayers[kFirstPiPLayer + 1]->mVisible = 0;
+        mLayers[kFirstPiPLayer + 1]->mIsPiP = 1;
+        mLayers[kFirstPiPLayer + 1]->CreateBaseCamera(this);
+        mLayers[kLastPiPLayer] =
+            new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+        mLayers[kLastPiPLayer]->mVisible = 0;
+        mLayers[kLastPiPLayer]->mIsPiP = 1;
+        mLayers[kLastPiPLayer]->CreateBaseCamera(this);
 
         mCrowd = new (0) cCrowdRender(this);
         mCrowd->mIsShown = 1;
@@ -304,7 +308,7 @@ void cTPScene::Reset()
     mBullpenMenuOpen = 0;
     mManagerMenuSide = 0;
     mBenchMenuOpen = 0;
-    mUnk790 = 0;
+    mBenchMenuSide = 0;
     mPinchHitMenuOpen = 0;
     mBall = 0;
     mBallPoolCursor = -1;
@@ -471,8 +475,7 @@ int cTPScene::GetSideForController(int slot)
 }
 
 extern "C" {
-extern int lbl_80620164;                       // Reflections are drawn.
-extern bool lbl_8061B3BC;                       // A debug setting holds the play.
+extern bool gIsQuickMenuUp;                     // The quick menu is up: the play waits.
 extern float lbl_8061CA28;
 }
 // The ball that is thrown to try something out does not spin.
@@ -481,9 +484,9 @@ static const COORD3 kDebugBallSpin = gZeroCoord3;
 // The sphere map holds a small picture of the surroundings from where the camera looks.
 void cTPScene::UpdateSphereMap(int layer)
 {
-    if (lbl_80620164) {
+    if (gDrawReflections) {
         cPresentationView* view = GetLayer(layer);
-        if (view && view->mVisible && !view->mUnk38) {
+        if (view && view->mVisible && !view->mIsPiP) {
             EAGL::Transform transform;
             view->mCameraView->CopyViewTransform(&transform);
             mSphereMaps->SetViewMatrix(transform.m);
@@ -869,7 +872,7 @@ void cTPScene::SetManagerMenuOpen(int open)
             cPresentationView* layer = GetLayer(kInsetLayer);
             if (layer && layer->mPlayback)
                 layer->mPlayback->StopAll();
-            layer = GetLayer(0);
+            layer = GetLayer(kJumboLayer);
             if (layer && layer->mPlayback)
                 layer->mPlayback->StopAll();
             layer = GetLayer(kMainLayer);
@@ -886,7 +889,7 @@ int cTPScene::IsPlayHeld()
 {
     bool held = IsScriptHeld();
     held |= mPitchMeter->IsWaiting();
-    return held | lbl_8061B3BC;
+    return held | gIsQuickMenuUp;
 }
 
 // Shows the small second picture beside the menus, on the side the batter doesn't stand.
@@ -900,7 +903,7 @@ void cTPScene::ShowInset()
         else
             inset->SetViewport("bullpenpipright");
         inset->mVisible = 1;
-        cPresentationView* layer = GetLayer(0);
+        cPresentationView* layer = GetLayer(kJumboLayer);
         if (layer)
             layer->mVisible = 0;
         lbl_8061FEDC->Unk80316BC0(1);
@@ -913,8 +916,8 @@ void cTPScene::HideInset()
     cPresentationView* inset = GetLayer(kInsetLayer);
     if (inset) {
         inset->mVisible = 0;
-        if (GetLayerPlayback(0) && GetLayerPlayback(0)->mPlaybackActive) {
-            cPresentationView* layer = GetLayer(0);
+        if (GetLayerPlayback(kJumboLayer) && GetLayerPlayback(kJumboLayer)->mPlaybackActive) {
+            cPresentationView* layer = GetLayer(kJumboLayer);
             if (layer)
                 layer->mVisible = 1;
             lbl_8061FEDC->Unk80316BC0(0);
@@ -926,7 +929,7 @@ void cTPScene::SetBullpenMenuOpen(int open)
 {
     if (open != mBullpenMenuOpen) {
         if (open && !mBullpenMenuOpen) {
-            cPresentationView* layer = GetLayer(0);
+            cPresentationView* layer = GetLayer(kJumboLayer);
             if (layer && layer->mPlayback)
                 layer->mPlayback->StopAll();
             ShowInset();
@@ -952,7 +955,7 @@ void cTPScene::SetPinchHitMenuOpen(int open)
 {
     if (open != mPinchHitMenuOpen) {
         if (open && !mPinchHitMenuOpen) {
-            cPresentationView* layer = GetLayer(0);
+            cPresentationView* layer = GetLayer(kJumboLayer);
             if (layer && layer->mPlayback)
                 layer->mPlayback->StopAll();
             ShowInset();
@@ -2385,7 +2388,7 @@ void cSceneReplay::SetActive(int active)
         cPresentationView* layer = mScene->GetLayer(cTPScene::kInsetLayer);
         if (layer && layer->mPlayback)
             layer->mPlayback->StopAll();
-        layer = mScene->GetLayer(0);
+        layer = mScene->GetLayer(cSceneBase::kJumboLayer);
         if (layer && layer->mPlayback)
             layer->mPlayback->StopAll();
     } else {
