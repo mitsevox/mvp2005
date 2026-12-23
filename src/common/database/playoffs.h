@@ -28,6 +28,8 @@ public:
         mLeague = league;
         mRound = round;
     }
+    // The league that plays the series.
+    eLeague GetLeague() const { return mLeague; }
     // The clubs, as the series' first game has them.
     unsigned int GetHomeTeam() const;
     unsigned int GetAwayTeam() const;

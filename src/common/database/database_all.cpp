@@ -6038,7 +6038,7 @@ void cDatabaseTableManager::ResetRotations()
 }
 
 // How many of the five places in the rotation are taken.
-unsigned int cDatabaseTableManager::CountStarters(unsigned int teamID) const
+int cDatabaseTableManager::CountStarters(unsigned int teamID) const
 {
     return DatabaseIndexedRowCountSequenceWords(mKeyLookupTable.mIndexedRows->GetRow(teamID));
 }

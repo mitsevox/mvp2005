@@ -378,11 +378,6 @@ int cFEStaffInfoBar::GetTeamSide(cFEGroup* side) {
     return 0;
 }
 
-// Writes a year's salary.
-static inline void FormatSalary(unsigned short* money, float salary) {
-    FormatMoney(money, salary, 0, 3);
-}
-
 // Fills one side: the name, the job, the contract, and the colours of the club that the person works
 // for, or those of no club. The game forgets the name while a game is on: STAFFNAME then gets a text
 // that was never filled in. The club that the person is with in the game is looked up and not used.
@@ -427,7 +422,7 @@ void cFEStaffInfoBar::ShowPerson(cFEGroup* side, unsigned int staff, int positio
     side->Get("POSITION", true)->AsText()->SetTextId(GetStaffPositionText(position));
     int years = GetStaffContractYears(GetStaffKind(position), staff);
     float salary = GetStaffSalary(GetStaffKind(position), staff);
-    FormatSalary(text, salary);
+    FormatMillions(text, salary);
     sprintf(line, "%%s / Year");
     USTR_frombytes(format, (const unsigned char*)line);
     // The salary is read from the text that is written.

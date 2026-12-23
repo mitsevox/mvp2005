@@ -19,6 +19,15 @@ struct cFESeries {
     int mLength;     // the most games it can take
 };
 
+// The pages of the league news that a message can open.
+enum eLeagueNewsTopic {
+    LEAGUE_NEWS_TRADES,
+    LEAGUE_NEWS_INJURIES,
+    LEAGUE_NEWS_SUSPENSIONS = 5,
+    LEAGUE_NEWS_CY_YOUNG = 7,
+    LEAGUE_NEWS_MVP
+};
+
 // The choices made in the menus, read by the next screen. In progress: members are named as the
 // screens that use them are matched.
 class cFEScreenData {
@@ -46,6 +55,24 @@ public:
     // Two values that are remembered together: a zero first value is kept only for the same second
     // one.
     void SetUnk064(int value, int key);
+
+    // Remembers an email of the inbox: its row there, and the folder and place it was picked from.
+    void SetEmail(DatabaseCompactRow email, int row, int folder, int place)
+    {
+        mEmail = email;
+        mEmailRow = row;
+        mEmailFolder = folder;
+        mEmailPlace = place;
+    }
+    void GetEmail(DatabaseCompactRow* email, int* row, int* folder, int* place)
+    {
+        *email = mEmail;
+        *row = mEmailRow;
+        *folder = mEmailFolder;
+        *place = mEmailPlace;
+    }
+    int DeletesEmail() const { return mDeletesEmail; }
+    void SetDeletesEmail(int deletes) { mDeletesEmail = deletes; }
 
     void SetUnk074(int value);
     void SetUnk4C4(int a, int b, int c, const unsigned short* text)
@@ -102,11 +129,11 @@ public:
     int mUnk030;
     int mUnk034;
     int mUnk038;
-    DatabaseCompactRow mCompactRow; // 0x03C
-    int mUnk054;
-    int mUnk058;
-    int mUnk05C;
-    int mUnk060;
+    DatabaseCompactRow mEmail; // 0x03C, the email that EMAILITEM shows
+    int mEmailRow;             // its row in the inbox
+    int mEmailFolder;          // the folder it was opened from, an eFEEmailFolder
+    int mEmailPlace;           // and its place in that folder
+    int mDeletesEmail;         // the user asked to delete it: the inbox does that
     int mUnk064;
     int mUnk068;
     int mUnk06C;

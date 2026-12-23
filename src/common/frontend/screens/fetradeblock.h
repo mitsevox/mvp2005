@@ -3,12 +3,15 @@
 #ifndef FETRADEBLOCK_H
 #define FETRADEBLOCK_H
 
+#include "common/database/picklist.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEPlayerInfoBar;
+class cFETbPlayerInfo;
 
-// The players that a franchise team offers for trade. In progress.
+// The players that a franchise team offers for trade.
 class cFETradeBlock : public cFEMenuScreen {
 public:
     cFETradeBlock(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -27,7 +30,7 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk230(int value, int value2);
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     void SetTeam(int team);
     int GetTeam();
@@ -40,27 +43,43 @@ public:
     void UpdateTeam();
     // Fills the list of the players who are offered.
     void UpdateBlock();
-    void Unk804A8750();
+    // Marks the players of the team who are on offer.
+    void MarkOfferedPlayers();
+    void ShowSelectedPlayer();
     // Offers the buttons that fit the list in use.
     void UpdateNavBar();
-    void Unk804A8B9C();
-    void Unk804A8C1C();
-    void Unk804A8CE8();
+    void AddSelectedPlayer();
+    void RemoveSelectedPlayer();
+    void ShowInfo();
+    static bool IsOffered(unsigned int team, unsigned int player);
     void ShowSide();
-    void Unk804A90C8();
+    void AskAdd();
     static void OnAddAnswer(int choice, cFEMenuScreen* owner);
-    void Unk804A9228();
+    void AskRemove();
     static void OnRemoveAnswer(int choice, cFEMenuScreen* owner);
     void ClosePlayerInfo();
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    // What the buttons of the bar do.
+    enum eCommand {
+        COMMAND_BACK,
+        COMMAND_ADD,
+        COMMAND_REMOVE,
+        COMMAND_SHOW_INFO,
+        COMMAND_HIDE_INFO
+    };
+
+    enum {
+        MAX_OFFERED = 3
+    };
+
+    cFENavBar* mNavBar;
     cFEPlayerInfoBar* mPlayerInfoBar;
-    char mPad13C[0x4]; // Not read yet.
+    cFETbPlayerInfo* mPlayerCard;
     cFEGridGroup* mTeam;
     cFEGridGroup* mBlock;
     int mTeamKey;
-    char mPad14C[0xb8]; // Not read yet.
+    cPlayerList<40> mPlayers; // 0x14C those of the team
     cFEGridGroup* mActiveGrid;
 };
 

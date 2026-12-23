@@ -6,13 +6,14 @@
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
+class cDatabaseTableManager;
+class cFEBatPitchInfo;
 class cFEGridGroup;
 class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
-// CONFLINEUP2 with the PITCHING stamp: the pitching rotation and the bullpen of a team. In
-// progress.
+// CONFLINEUP2 with the PITCHING stamp: the pitching rotation and the bullpen of a team.
 class cFELineupPitching : public cFEMenuScreen {
 public:
     cFELineupPitching(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -39,14 +40,14 @@ public:
     virtual bool OnNext2(int pad);
     virtual bool OnNext2Released(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk230(int value, int value2);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual void Unk230(int league, int team);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
     void SetLineup(int lineup);
 
     void OnLeagueChanged();
-    // Shows the player of the selected row in the player information bar.
+    // Shows how the player of the selected row bats and pitches on the card (BATPITCHINFO).
     void ShowSelectedPlayer();
     // Lights the given list and makes it the one in use.
     void SetActiveGrid(cFEGridGroup* grid);
@@ -56,12 +57,23 @@ public:
     void PickFromList1(int row);
     // Picks a player of the second list, or swaps the player with the one who is picked already.
     void PickFromList2(int row);
-    void Unk804834AC(int team);
+    void ShowTeam(unsigned int team);
+    // Makes a pitcher of the bullpen a starter, and gives the starter the role that leaves open.
+    void SwapPitchers(int row1, int row2);
+    void UpdateNavBar();
+    static void ShowPitcher(cDatabaseTableManager* tables, cFEGridGroup* grid, unsigned int player,
+                            unsigned int* players, int row, int role);
+    void EnableEmptyRows1(bool enabled);
+    void EnableEmptyRows2(bool enabled);
+    static void AssignPitchers(unsigned int team);
+    // Whether a team has all its starters and a closer. If not, the user is asked what to do.
+    bool CheckPitchers(unsigned int team);
+    static void OnPitchersAnswer(int choice, cFEMenuScreen* owner);
     bool IsActivePlayerShown();
-    int IsPlayerInfoShown();
+    bool IsPlayerInfoShown();
 
 private:
-    int mUnk134;
+    unsigned int mTeam;
     int mLineup;
     cFEGridGroup* mCell1;
     cFEGridGroup* mCell2;
@@ -74,15 +86,16 @@ private:
     cFETextList* mLeagueList;
     cFENavBar* mNavBar;
     cFEPlayerInfoBar* mPlayerInfoBar;
-    cFEScreen* mBatPitchInfo;
+    cFEBatPitchInfo* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;
-    char mPad178[0xc8]; // Not read yet.
-    int mUnk240;
+    unsigned int mPlayers1[25]; // 0x178 the pitchers of each list, row by row
+    unsigned int mPlayers2[25]; // 0x1DC
+    unsigned int mTeamToFix; // 0x240 it has too few pitchers
     bool mCanChangeTeam;
-    int mUnk248;
-    int mUnk24C;
+    bool mIsFranchise;
+    bool mUpdateBackend; // 0x24C the game being played needs the new pitching staff
 };
 
 #endif

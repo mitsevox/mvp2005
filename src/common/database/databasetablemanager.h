@@ -895,7 +895,7 @@ public:
     int FindBatter(unsigned int teamID, unsigned int playerID, unsigned int lineup, int* spot) const;
     int IsBatter(unsigned int teamID, unsigned int playerID, unsigned int lineup) const;
     void ResetRotations();
-    unsigned int CountStarters(unsigned int teamID) const;
+    int CountStarters(unsigned int teamID) const;
     unsigned int GetStarter(unsigned int teamID, unsigned int place) const;
     unsigned char GetStarterIndex(unsigned int teamID, unsigned int place) const;
     unsigned int GetNextStarter(unsigned int teamID) const;

@@ -186,6 +186,7 @@ public:
     void ClearBaseRunner(FieldBase base);
     cInGameBaseRunner* GetBaseRunner(FieldBase base);
     const cInGameBaseRunner* GetBaseRunner(FieldBase base) const;
+    int GetRunnerIndex(FieldBase base) const { return GetBaseRunner(base)->mRosterIndex; }
     void MoveBaseRunner(FieldBase from, FieldBase to);
     void ResetCount();
     void ResetSituation();

@@ -25,8 +25,9 @@ public:
     virtual void Unk2D8(void* value, int side);
 
     // Opens the bar with a player on each side, 0 for none.
-    void ShowPlayers(unsigned int player1, unsigned int player2, int unk1, int unk2, int unk3,
-                     int unused, int showArrows, int showPages, int showHappiness, int unk4);
+    void ShowPlayers(unsigned int player1, unsigned int player2, int unk1, int unk2,
+                     void (*unk3)(), int unused, int showArrows, int showPages, int showHappiness,
+                     int unk4);
     // Change one side and leave the rest as it is.
     void SetPlayer1(unsigned int player) {
         ShowPlayers(player, mPlayer2, mUnk134, mUnk16C, mUnk170, 0, mShowArrows, mShowPages,
@@ -53,7 +54,7 @@ private:
     unsigned int mPlayer1;
     unsigned int mPlayer2;
     int mUnk16C;
-    int mUnk170;
+    void (*mUnk170)();
     char mPad174[0x24]; // Not read yet.
     int mController; // 0x198 of the user it belongs to
 };

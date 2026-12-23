@@ -111,6 +111,11 @@ int GetPitchByRank(int rank, unsigned int player);
 char* DropLeadingZero(char* text);
 unsigned short* FormatMoney(unsigned short* text, float amount, int showCents, int digits);
 unsigned short* FormatMoney(unsigned short* text, int amount, int showCents, int digits);
+// Writes an amount with three of its digits and the letter for the thousands or millions.
+inline void FormatMillions(unsigned short* text, float amount)
+{
+    FormatMoney(text, amount, 0, 3);
+}
 void FormatSalary(unsigned short* text, unsigned int player);
 void AppendText(unsigned short* text, const char* suffix);
 void AppendText(unsigned short* text, const unsigned short* suffix);
