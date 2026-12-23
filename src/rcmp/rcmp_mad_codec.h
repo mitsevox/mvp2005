@@ -45,7 +45,7 @@ private:
     MAD_FRAME* CreateB();
 
     float mFrameRate;
-    int mFrameTime; // How long a picture stays, in milliseconds and 65536ths of one.
+    int mFrameTime; // How long a picture stays, in milliseconds with 16 bits of fraction.
     bool mNeedsHeader; // Until the first chunk has been read.
     int mWidth;
     int mHeight;

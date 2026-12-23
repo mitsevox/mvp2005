@@ -26,8 +26,8 @@ tBigYUVSwizzler* NEW_tBigYUVSwizzlerTexture(GXTexObj* yTexture, GXTexObj* vTextu
         swizzler->yPalette[i][0] = 255;
         swizzler->yPalette[i][1] = i;
         swizzler->vPalette[i][0] = (int)(chroma * 0.701f + 128.0f);
-        swizzler->vPalette[i][1] = (int)(chroma * -0.35705f + 85.333336f);
-        swizzler->uPalette[i][0] = (int)(chroma * -0.17205f + 42.666668f);
+        swizzler->vPalette[i][1] = (int)(chroma * -0.35705f + 256.0f / 3.0f);
+        swizzler->uPalette[i][0] = (int)(chroma * -0.17205f + 128.0f / 3.0f);
         swizzler->uPalette[i][1] = (int)(chroma * 0.886f + 128.0f);
     }
 

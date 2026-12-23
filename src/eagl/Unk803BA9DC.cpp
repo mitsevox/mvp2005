@@ -41,8 +41,7 @@ void Skeleton::MirrorPose(float* pose, float* output, bool keepRoot, const BoneM
                     if (partner > i) {
                         StillPose* other = (StillPose*)&output[i * FLOATS_PER_BONE];
                         out = (StillPose*)&output[partner * FLOATS_PER_BONE];
-                        float old;
-                        old = out->rotation.x;
+                        float old = out->rotation.x;
                         out->rotation.x = -other->rotation.x;
                         other->rotation.x = -old;
                         old = out->rotation.y;
@@ -96,8 +95,7 @@ void Skeleton::MirrorPose(float* pose, float* output, bool keepRoot, const BoneM
                 if (partner > i) {
                     StillPose* other = (StillPose*)&output[i * FLOATS_PER_BONE];
                     out = (StillPose*)&output[partner * FLOATS_PER_BONE];
-                    float old;
-                    old = out->rotation.x;
+                    float old = out->rotation.x;
                     out->rotation.x = -other->rotation.x;
                     other->rotation.x = -old;
                     old = out->rotation.y;
@@ -164,8 +162,7 @@ void Skeleton::MirrorPose(int first, int last, float* pose, float* output, bool 
             if (partner > i) {
                 StillPose* other = (StillPose*)&output[i * FLOATS_PER_BONE];
                 out = (StillPose*)&output[partner * FLOATS_PER_BONE];
-                float old;
-                old = out->rotation.x;
+                float old = out->rotation.x;
                 out->rotation.x = -other->rotation.x;
                 other->rotation.x = -old;
                 old = out->rotation.y;
@@ -771,6 +768,7 @@ void Initializer::InitInternal(unsigned int poolSize, bool) {
         gMemoryPoolManager = gDefaultPoolManager;
     }
     gMemoryPoolManager->InitAux(poolSize);
+    // One byte that nothing reads. CleanupInternal gives it back.
     lbl_80627284 = static_cast<char*>(EAGLInternal::EAGLMalloc(1, 0));
     EAGL::DynamicLoader::gConsPool.AddType(EAGL::DynamicLoader::AnimBankType, AnimBank::Constructor,
                                          AnimBank::Destructor);
@@ -790,6 +788,7 @@ void ResetPool() {
 void Initializer::CleanupInternal() {
     EAGL::DynamicLoader::gConsPool.RemoveType(EAGL::DynamicLoader::AnimBankType);
     ScratchBuffer::FreeScratchBuffers();
+    // The byte from InitInternal.
     if (lbl_80627284 != 0) {
         EAGLInternal::EAGLFree(lbl_80627284, 1);
     }

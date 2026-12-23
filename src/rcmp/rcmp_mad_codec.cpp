@@ -128,6 +128,7 @@ MAD_FRAME* MAD_CODEC_INTERNAL::DecodeChunk(RCMP::CHUNK* chunk)
 
     if (mNeedsHeader) {
         mFrameTime = GetLong(data + CHUNK_FRAME_TIME);
+        // The factor for 16 bits of fraction is 1/65536, so EA's is slightly off.
         mFrameRate = 1000.0f / ((float)mFrameTime * (1.0f / 65535.0f));
         mWidth = GetShort(data + CHUNK_WIDTH);
         mHeight = GetShort(data + CHUNK_HEIGHT);

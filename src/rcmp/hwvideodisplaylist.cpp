@@ -117,7 +117,7 @@ void GCHW_VD::iDraw()
     state.SetCullEnable(false);
     state.EXTENSION_OBJ.Use();
     GXSetCurrentMtx(GX_IDENTITY);
-    EAGL::GeoPrimStateExtension::SetCurrentVertex(0x5200, 1);
+    EAGL::GeoPrimStateExtension::SetCurrentVertex(EAGL::Coordinates | EAGL::Colour0 | EAGL::UV0, EAGL::Direct);
     EAGL::GeoPrimStateExtension::SetAttributeFormat(GX_VTXFMT7, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     EAGL::GeoPrimStateExtension::SetAttributeFormat(GX_VTXFMT7, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     EAGL::GeoPrimStateExtension::SetAttributeFormat(GX_VTXFMT7, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);

@@ -15,6 +15,8 @@ int idctinput[64];
 static int work[64];
 
 // Transform one column, with a constant result when the AC coefficients are all zero.
+// Here and in IdctRow a variable takes a later result once its first value is used up: odd1 becomes the
+// product that two others share and then even0 - even2, and even2 becomes even4 - even6.
 extern "C" void IdctColumn(const int* input, int* output)
 {
     if (!(input[1] | input[2] | input[3] | input[4] | input[5] | input[6] | input[7])) {
@@ -41,9 +43,8 @@ extern "C" void IdctColumn(const int* input, int* output)
     middle = fixedmult(middle, COS_1_4);
     odd7 = fixedmult(odd7, COS_1_8_PLUS_3_8) - odd1;
 
-    int even0 = input[0];
-    int even4 = even0 - input[4];
-    even0 += input[4];
+    int even0 = input[0] + input[4];
+    int even4 = input[0] - input[4];
     int even6 = fixedmult(input[2] - input[6], COS_1_4);
     odd5 += odd7;
     odd7 += middle;
@@ -80,9 +81,8 @@ extern "C" void IdctRow(const int* input, int* output)
     middle = fixedmult(middle, COS_1_4);
     odd7 = fixedmult(odd7, COS_1_8_PLUS_3_8) - odd1;
 
-    int even0 = input[0];
-    int even4 = even0 - input[4];
-    even0 += input[4];
+    int even0 = input[0] + input[4];
+    int even4 = input[0] - input[4];
     int even6 = fixedmult(input[2] - input[6], COS_1_4);
     odd5 += odd7;
     odd7 += middle;

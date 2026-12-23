@@ -2,6 +2,7 @@
 #include "audioplayer.h"
 #include "streamdata.h"
 
+#include "common/clamp.h"
 #include "realcore/realfile/hlafile.h"
 #include "realcore/realfile/stream.h"
 #include "realcore/realfile/stream_chunk.h"
@@ -10,10 +11,13 @@
 #include "realcore/realsystem/synctask.h"
 #include "snd/sndo.h"
 
+#include <string.h>
+
 namespace RCMP {
 
-// The movie's files are read with the first pair of priorities, and a little ahead of other files once
-// the movie plays. The urgent one counts while the buffer runs low.
+// The lower number is read first. A stream starts with 150, and with 50 for the time when its buffer runs
+// low, so the movie's files stand a little behind those of other streams. They move up by one when the
+// movie starts.
 enum {
     LOAD_PRIORITY = 0x98,
     LOAD_URGENT_PRIORITY = 0x34,
@@ -52,7 +56,8 @@ AV_PLAYER::AV_PLAYER(const char* movie, int bufferSize, LOAD_ENUM loadMode, SOUN
 }
 
 // Opens the streams for a movie and its sound, which is in the same file or in one of its own, and begins
-// to read them. Without the sound system the movie is silent.
+// to read them. Without the sound system the movie is silent. The whole player is cleared first, so most of
+// the zeros behind that change nothing.
 void AV_PLAYER::Init(const char* movie, int movieDataSize, int movieBufferSize, int movieFileOffset,
                      const char* audio, int audioDataSize, int audioBufferSize, int audioFileOffset,
                      LOAD_ENUM loadMode, SOUND_ENUM soundMode)
@@ -185,6 +190,7 @@ AV_PLAYER::~AV_PLAYER()
 
 // Hands files that were loaded into memory to their streams, makes the players for the sound and the
 // pictures, decodes the first picture and starts the clock.
+// EA bug: without the host's memory functions there is no decoder, and it is asked for a picture all the same.
 FRAME* AV_PLAYER::Start(unsigned int extraFrames, int ahead)
 {
     STREAM_setpriority(mAudioStreamHandle, PLAY_PRIORITY, PLAY_URGENT_PRIORITY);
@@ -263,14 +269,7 @@ int AV_PLAYER::SetSpeed(unsigned int speed)
         speed = AV_MS_TIMER::MAX_SPEED;
     if (mAudioPlayer)
         mAudioPlayer->SetSpeed(speed);
-    AV_MS_TIMER* timer = mTimer;
-    unsigned long long now = OSGetTime();
-    if (timer->mSpeed == AV_MS_TIMER::NORMAL_SPEED)
-        timer->mElapsedTicks += now - timer->mLastTick;
-    else
-        timer->mElapsedTicks += (timer->mSpeed * (now - timer->mLastTick)) >> AV_MS_TIMER::SPEED_SHIFT;
-    timer->mLastTick = now;
-    timer->mSpeed = speed;
+    mTimer->SetSpeed(speed);
     return 0;
 }
 
@@ -304,10 +303,7 @@ int AV_PLAYER::SyncedAudioTime()
             int error = audioTime - elapsed;
             mLastAudioTime = audioTime;
             mSyncError = mSyncError - mSyncError / 8 + error;
-            int magnitude = -mSyncError;
-            if (magnitude < mSyncError)
-                magnitude = mSyncError;
-            if (magnitude > 8 * MAX_SYNC_ERROR) {
+            if (MAX(mSyncError, -mSyncError) > 8 * MAX_SYNC_ERROR) {
                 mAudioTimeOffset -= mSyncError / 8;
                 mSyncError = 0;
                 elapsed = clock - mAudioTimeOffset;
@@ -364,7 +360,7 @@ void AV_PLAYER::GetRCMPChunk(DECODER* decoder, CHUNK** chunk)
             }
             // The tag as text. Nothing reads it.
             char name[5];
-            *(unsigned int*)name = tag;
+            memcpy(name, &tag, sizeof(tag));
             name[4] = 0;
             STREAM_release(stream, header);
         }

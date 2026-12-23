@@ -363,8 +363,8 @@ allocator.cpp, is exact with the same flags. EA SND, linked right after it, uses
 `librcmpdecoderz.a`, one tree, the maps' `src/lib/gc/rcmp/lib/`):** `-O2 -mps-float -fno-weak` with small data on,
 without `-ffloat-store` or `-fno-strength-reduce` (`cflags_rcmp`). Every function of the library is
 exact with this one set (2026-12-23). `-mps-float` shows only in the two files that save
-floating-point registers: without it hwvideodisplaylist.cpp's `iDraw` is 92.1% and
-bigyuvswizzler.cpp's `tBigYUVSwizzler_DrawSetup` 96.0%. `-fno-weak` shows in where things stand:
+floating-point registers: without it hwvideodisplaylist.cpp's `iDraw` is 95.2% and
+bigyuvswizzler.cpp's `tBigYUVSwizzler_DrawSetup` 96.2%. `-fno-weak` shows in where things stand:
 CODEC's virtual table is in two files (0x806061F0, 0x806063D8), and the inlines of a class are in
 the file's own `.text`, between its static initializer and the wrapper (0x8038F52C to 0x8038F6B0).
 The rest was measured first on five functions (the `compiler` row for `rcmp` has the details):

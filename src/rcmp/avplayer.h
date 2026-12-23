@@ -31,6 +31,16 @@ public:
         Update();
         return OS_TICKS_TO_MSEC(mElapsedTicks);
     }
+    // Changes the speed from now on. The time until now counts at the old one.
+    void SetSpeed(unsigned int speed) {
+        unsigned long long now = OSGetTime();
+        if (mSpeed == NORMAL_SPEED)
+            mElapsedTicks += now - mLastTick;
+        else
+            mElapsedTicks += (mSpeed * (now - mLastTick)) >> SPEED_SHIFT;
+        mLastTick = now;
+        mSpeed = speed;
+    }
 
     unsigned long long mLastTick;
     unsigned long long mElapsedTicks;

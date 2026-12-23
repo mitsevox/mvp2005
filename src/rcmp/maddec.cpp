@@ -14,7 +14,7 @@ int madvlctbl3[256];
 volatile int deltatable[64];
 int madquant[64];
 
-static int initflag;    // Whether the tables have been filled.
+static bool initflag;   // Whether the tables have been filled.
 static int motionframe; // Whether the picture builds on the last one.
 
 // The square being decoded, one word for each sample.
@@ -352,7 +352,7 @@ static void madinit()
         deltatable[32 + i] = ((i + 1) << 22) | 6;
         deltatable[48 + i] = ((i - 16) << 22) | 6;
     }
-    initflag = 1;
+    initflag = true;
 }
 
 // Consume bits from the top of the register, keeping the next 16 bits available.
