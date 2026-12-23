@@ -3,6 +3,8 @@
 // 0x80080B98 to 0x800820C0; neither end is marked by a file name in the binary.
 #include "common/database/ingamedata/ingamestate.h"
 
+#include "common/database/databasecolumns.h"
+
 // Empties the base.
 void cInGameBaseRunner::Clear()
 {
@@ -326,18 +328,18 @@ void cInGameState::ChooseFavorite()
     int awayLevel = database->GetTeamLevel(awayTeam);
     float odds = 1.0f;
     if (homeLevel == awayLevel) {
-        int homeWins = int(database->ReadLookupPairFloatByKey(0, homeTeam, 1));
-        int homeLosses = int(database->ReadLookupPairFloatByKey(1, homeTeam, 1));
+        int homeWins = int(database->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, homeTeam, 1));
+        int homeLosses = int(database->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, homeTeam, 1));
         int homeGames = homeWins + homeLosses;
-        int awayWins = int(database->ReadLookupPairFloatByKey(0, awayTeam, 1));
-        int awayLosses = int(database->ReadLookupPairFloatByKey(1, awayTeam, 1));
+        int awayWins = int(database->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, awayTeam, 1));
+        int awayLosses = int(database->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, awayTeam, 1));
         int awayGames = awayWins + awayLosses;
         if (homeGames < 10 || awayGames < 10) {
-            homeWins = int(database->ReadLookupPairFloatByKey(0, homeTeam, 0));
-            homeLosses = int(database->ReadLookupPairFloatByKey(1, homeTeam, 0));
+            homeWins = int(database->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, homeTeam, 0));
+            homeLosses = int(database->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, homeTeam, 0));
             homeGames = homeWins + homeLosses;
-            awayWins = int(database->ReadLookupPairFloatByKey(0, awayTeam, 0));
-            awayLosses = int(database->ReadLookupPairFloatByKey(1, awayTeam, 0));
+            awayWins = int(database->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, awayTeam, 0));
+            awayLosses = int(database->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, awayTeam, 0));
             awayGames = awayWins + awayLosses;
         }
         float homePercentage = WinningPercentage(homeWins, homeGames);

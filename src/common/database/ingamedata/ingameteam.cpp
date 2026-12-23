@@ -3,6 +3,7 @@
 // functions run from 0x800962B4 to 0x8009DA60; neither end is marked by a file name in the binary.
 #include "common/database/ingamedata/ingameteam.h"
 
+#include "common/database/databasecolumns.h"
 #include "common/database/season.h"
 #include "common/database/teamrecords.h"
 #include "common/frontend/fesettings.h"
@@ -1240,7 +1241,7 @@ void cInGameTeam::LoadStandings()
         if (record.mInFirstPlace == 1) {
             cDivisionStanding second = standings[1];
         }
-        record.mUnknown18 = int(database->ReadLookupPairFloatByKey(2, teamID, 1));
+        record.mUnknown18 = int(database->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, teamID, 1));
     }
     if (level == 0)
         LoadLeagueRanks();

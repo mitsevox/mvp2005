@@ -25,15 +25,24 @@ struct cWildCardStanding {
     int mUnk18;          // 0x18
 };
 
+// What the next game can decide for a club. Each has its own number in the tuning of the momentum.
+enum eDivisionRace {
+    RACE_OPEN,
+    RACE_FACING_ELIMINATION,
+    RACE_ELIMINATED,
+    RACE_CLINCHING_GAME,
+    RACE_CLINCHED
+};
+
 // One club's place in its division. In progress, like the one above.
 struct cDivisionStanding : public cWildCardStanding {
     int operator==(const cDivisionStanding& other) const
     {
-        return other.mUnk1C == mUnk1C && mUnk20 == other.mUnk20 && cWildCardStanding::operator==(other);
+        return other.mUnk1C == mUnk1C && mRace == other.mRace && cWildCardStanding::operator==(other);
     }
 
     int mUnk1C;  // 0x1C
-    int mUnk20;  // 0x20
+    int mRace;   // 0x20 eDivisionRace
 };
 
 // Clubs in order, best first, with up to two that are left out of the count.
@@ -138,6 +147,9 @@ inline cStandingList<T, N>::cStandingList()
 
 // How many games a club is behind the first of its division.
 extern "C" float fn_80574A04(cStandings* standings, int division, unsigned int team);
+
+// What a club's next game can decide in its division (eDivisionRace).
+extern "C" int fn_8057493C(cStandings* standings, int division, unsigned int team);
 
 // The majors. A division's number runs on from level to level; theirs are the first six.
 class cMajorLeagueStandings : public cStandings {

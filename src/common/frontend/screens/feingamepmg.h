@@ -34,6 +34,9 @@ public:
     void ShowTimeLeft(float seconds);
     // The next goal against the clock, and how far along the meter it is, from 0 to 1.
     void ShowGoal(float place, int points);
+
+private:
+    char mPad138[0xAC]; // Not read yet.
 };
 
 #endif

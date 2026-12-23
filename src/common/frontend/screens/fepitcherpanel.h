@@ -13,7 +13,8 @@ class cFEPitcherPanel : public cFEPanel {
 public:
     cFEPitcherPanel(const char* name, bool visible, bool enabled, int x, int y, int width,
                     int height, int layer)
-        : cFEPanel(name, visible, enabled, x, y, width, height, layer) {}
+        : cFEPanel(name, visible, enabled, x, y, width, height, layer), mFace(0), mList(0),
+          mInfo(0), mGameTeam(0), mPitcherCount(0) {}
     virtual ~cFEPitcherPanel() {}
 
     virtual void Init();

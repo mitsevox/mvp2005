@@ -16,7 +16,10 @@ class cFELineupPanel : public cFEPanel {
 public:
     cFELineupPanel(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer)
-        : cFEPanel(name, visible, enabled, x, y, width, height, layer) {}
+        : cFEPanel(name, visible, enabled, x, y, width, height, layer), mFace(0), mList(0),
+          mInfo(0), mVsLefties(0), mVsRighties(0), mDone(0), mWarning(0), mGameTeam(0),
+          mOtherPitcher(0), mOtherPitcherHand(0), mLineupType(0), mPicked(-1), mPlayerCount(0),
+          mNavBar(0) {}
     virtual ~cFELineupPanel() {}
 
     virtual void Init();
