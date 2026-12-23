@@ -12,6 +12,11 @@ common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E540C	0x805E543C	path strin
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5470	0x805E5480	floats 0, 0, 900, 0, after constraintgroup.cpp's path
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5820	0x805E5830	floats 1e-5, 0, -1e-5, 1, before ClosestPointOnSegment's constant
 common/geomlib/geomlib_all.cpp	.rodata	filler	0x805E5888	0x805E5888	our object pads 4 bytes before RayToObb's double 1e-5; with the leftovers in place it needs none
+eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D30	0x80609D3C	floats 1, 0, 1, of functions the linker dropped, between GetStillPose's constant and GetBoneStillPose's
+eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D40	0x80609D50	floats 0, 1, 0, 1, of functions the linker dropped, before the constants of FnPoseBlender::Blend
+eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D58	0x80609D78	four pairs of the floats 0 and 1, of functions the linker dropped, before the constants of FnPoseBlender::EvalSQT
+eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D88	0x80609DAC	floats 0, 1, 57.2958, 0, 1, 0, 1, 0, 1, of functions the linker dropped, after the constants of FnPoseBlender::Eval
+eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609DE8	0x80609E00	string "ScratchBuffer::mBuffer", from a function of ScratchBuffer that the linker dropped
 eagl/irradiance.cpp	.rodata	leftover	0x8060CA74	0x8060CA88	floats 0.5, 0, 20, 1, 20, of functions the linker dropped between UpdateCoeffs and AddScaled
 eagl/irradiance.cpp	.rodata	filler	0x8060CA88	0x8060CA88	our object pads 4 bytes before AddScaled's int-to-float double; with the leftovers in place it needs none
 eagl/irradiance.cpp	.rodata	leftover	0x8060CA94	0x8060CAB8	padding, two pairs of the int-to-float double and 255, and a zero word, of functions the linker dropped between AddScaled and Clear
@@ -38,3 +43,6 @@ eagl/transform.cpp	.rodata	leftover	0x8060C788	0x8060C7A4	floats 1, 0, 0, 0, 1, 
 eagl/transform.cpp	.rodata	leftover	0x8060C7B4	0x8060C7B8	a zero word after BuildQT's constants, a constant or the padding at the end
 eagl/viewport.cpp	.rodata	leftover	0x8060C88C	0x8060C8A0	four floats 1 and the padding after them, behind the last constant our code uses
 eagl/viewport.cpp	.rodata	filler	0x8060C8A0	0x8060C8A0	our object pads 4 bytes at its end; the leftovers' padding is the one the game has
+rcmp/hwvideodisplaylist.cpp	.rodata	leftover	0x80605E60	0x80605E88	the YUV to RGB factors 1.402, -0.344, -0.714 and 1.772, 0, 255 and two integer conversion constants of a function the linker dropped after iDraw
+rcmp/bigswizzler.cpp	.rodata	leftover	0x80605F74	0x80605F88	a zero, an unsigned conversion constant, 1/16 and the padding at the end, of a function the linker dropped after NEW_tBigSwizzlerTexture
+rcmp/avplayer.cpp	.rodata	leftover	0x80605FC8	0x80605FD0	the double 2147483648 a second time, of a function the linker dropped

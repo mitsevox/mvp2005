@@ -3,6 +3,14 @@
 #include "madidct.h"
 #include "realcore/realmath.h"
 
+// Cosines of parts of half a circle, with 16 bits of fraction.
+enum {
+    COS_1_4 = 0xB505,
+    COS_3_8 = 0x61F8,
+    COS_1_8_LESS_3_8 = 0x8A8C,
+    COS_1_8_PLUS_3_8 = 0x14E7B
+};
+
 int idctinput[64];
 static int work[64];
 
@@ -21,77 +29,79 @@ extern "C" void IdctColumn(const int* input, int* output)
         return;
     }
 
-    int oddDifference1 = input[5] - input[3];
-    int oddSum1 = input[5] + input[3];
-    int oddDifference0 = input[1] - input[7];
-    int oddSum0 = input[1] + input[7];
+    int odd3 = input[5] - input[3];
+    int odd5 = input[5] + input[3];
+    int odd1 = input[1] + input[7];
+    int odd7 = input[1] - input[7];
 
-    int difference = oddSum0 - oddSum1;
-    int common = fixedmult(oddDifference0 + oddDifference1, 0x61f8);
-    int sum = oddSum1 + oddSum0;
-    oddDifference1 = fixedmult(oddDifference1, 0x8a8c) + common;
-    difference = fixedmult(difference, 0xb505);
-    oddDifference0 = fixedmult(oddDifference0, 0x14e7b) - common;
+    int middle = odd1 - odd5;
+    odd5 += odd1;
+    odd1 = fixedmult(odd3 + odd7, COS_3_8);
+    odd3 = fixedmult(odd3, COS_1_8_LESS_3_8) + odd1;
+    middle = fixedmult(middle, COS_1_4);
+    odd7 = fixedmult(odd7, COS_1_8_PLUS_3_8) - odd1;
 
-    int evenDifference = input[0] - input[4];
-    int evenSum = input[0] + input[4];
-    int rotation = fixedmult(input[2] - input[6], 0xb505);
-    sum += oddDifference0;
-    oddDifference0 += difference;
-    difference += oddDifference1;
+    int even0 = input[0];
+    int even4 = even0 - input[4];
+    even0 += input[4];
+    int even6 = fixedmult(input[2] - input[6], COS_1_4);
+    odd5 += odd7;
+    odd7 += middle;
+    middle += odd3;
 
-    int evenPair = input[2] + input[6] + rotation;
-    int even0 = evenSum + evenPair;
-    int even3 = evenSum - evenPair;
-    int even1 = evenDifference + rotation;
-    int even2 = evenDifference - rotation;
+    int even2 = input[2] + input[6] + even6;
+    odd1 = even0 - even2;
+    even0 += even2;
+    even2 = even4 - even6;
+    even4 += even6;
 
-    output[8 * 7] = even0 - sum;
-    output[0] = even0 + sum;
-    output[8 * 1] = even1 + oddDifference0;
-    output[8 * 2] = even2 + difference;
-    output[8 * 3] = even3 + oddDifference1;
-    output[8 * 4] = even3 - oddDifference1;
-    output[8 * 5] = even2 - difference;
-    output[8 * 6] = even1 - oddDifference0;
+    output[0] = even0 + odd5;
+    output[8] = even4 + odd7;
+    output[8 * 2] = even2 + middle;
+    output[8 * 3] = odd1 + odd3;
+    output[8 * 4] = odd1 - odd3;
+    output[8 * 5] = even2 - middle;
+    output[8 * 6] = even4 - odd7;
+    output[8 * 7] = even0 - odd5;
 }
 
 // Transform one row of the intermediate block into fixed-point samples.
 extern "C" void IdctRow(const int* input, int* output)
 {
-    int oddDifference1 = input[5] - input[3];
-    int oddSum1 = input[5] + input[3];
-    int oddDifference0 = input[1] - input[7];
-    int oddSum0 = input[1] + input[7];
+    int odd3 = input[5] - input[3];
+    int odd5 = input[5] + input[3];
+    int odd1 = input[1] + input[7];
+    int odd7 = input[1] - input[7];
 
-    int difference = oddSum0 - oddSum1;
-    int common = fixedmult(oddDifference0 + oddDifference1, 0x61f8);
-    int sum = oddSum1 + oddSum0;
-    oddDifference1 = fixedmult(oddDifference1, 0x8a8c) + common;
-    difference = fixedmult(difference, 0xb505);
-    oddDifference0 = fixedmult(oddDifference0, 0x14e7b) - common;
+    int middle = odd1 - odd5;
+    odd5 += odd1;
+    odd1 = fixedmult(odd3 + odd7, COS_3_8);
+    odd3 = fixedmult(odd3, COS_1_8_LESS_3_8) + odd1;
+    middle = fixedmult(middle, COS_1_4);
+    odd7 = fixedmult(odd7, COS_1_8_PLUS_3_8) - odd1;
 
-    int evenDifference = input[0] - input[4];
-    int evenSum = input[0] + input[4];
-    int rotation = fixedmult(input[2] - input[6], 0xb505);
-    sum += oddDifference0;
-    oddDifference0 += difference;
-    difference += oddDifference1;
+    int even0 = input[0];
+    int even4 = even0 - input[4];
+    even0 += input[4];
+    int even6 = fixedmult(input[2] - input[6], COS_1_4);
+    odd5 += odd7;
+    odd7 += middle;
+    middle += odd3;
 
-    int evenPair = input[2] + input[6] + rotation;
-    int even0 = evenSum + evenPair;
-    int even3 = evenSum - evenPair;
-    int even1 = evenDifference + rotation;
-    int even2 = evenDifference - rotation;
+    int even2 = input[2] + input[6] + even6;
+    odd1 = even0 - even2;
+    even0 += even2;
+    even2 = even4 - even6;
+    even4 += even6;
 
-    output[7] = even0 - sum;
-    output[0] = even0 + sum;
-    output[1] = even1 + oddDifference0;
-    output[2] = even2 + difference;
-    output[3] = even3 + oddDifference1;
-    output[4] = even3 - oddDifference1;
-    output[5] = even2 - difference;
-    output[6] = even1 - oddDifference0;
+    output[0] = even0 + odd5;
+    output[1] = even4 + odd7;
+    output[2] = even2 + middle;
+    output[3] = odd1 + odd3;
+    output[4] = odd1 - odd3;
+    output[5] = even2 - middle;
+    output[6] = even4 - odd7;
+    output[7] = even0 - odd5;
 }
 
 // Transform an 8 by 8 block whose coefficients are stored by column.

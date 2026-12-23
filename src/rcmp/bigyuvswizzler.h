@@ -20,5 +20,7 @@ struct tBigYUVSwizzler {
 void DELETE_tBigYUVSwizzler(tBigYUVSwizzler* swizzler);
 tBigYUVSwizzler* NEW_tBigYUVSwizzlerTexture(GXTexObj* yTexture, GXTexObj* vTexture,
                                           GXTexObj* uTexture);
+void tBigYUVSwizzler_DrawSetup(tBigYUVSwizzler* swizzler, GXTexObj* yTexture, GXTexObj* vTexture,
+                               GXTexObj* uTexture);
 
 #endif

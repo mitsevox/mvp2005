@@ -1417,6 +1417,8 @@ public:
                       float* output, const BoneMask* mask);
 
 private:
+    void AlignBone(float* pose, int index);
+
     Skeleton* mSkeleton;
     float* mFromPose;
     float* mToPose;
@@ -1432,6 +1434,7 @@ private:
     float mBlendEnd;
     bool mFillFromPose; // Start from the skeleton's still pose, for tracks with only some bones.
     bool mFillToPose;
+    char mPad94[0xC]; // Not used by the functions known so far.
 };
 
 // Plays another player's pose with the left and right sides swapped.
@@ -1558,8 +1561,9 @@ private:
 // Empties the memory that the playing animations are made in.
 void ResetPool();
 
-} // namespace EAGLAnim
+// Makes the players and gives them their memory.
+extern MemoryPoolManager* gMemoryPoolManager;
 
-extern "C" EAGLAnim::MemoryPoolManager* lbl_80626DD0;
+} // namespace EAGLAnim
 
 #endif

@@ -8,16 +8,24 @@ int madbitcount;
 int madvlctbl1[512];
 int madvlctbl2[256];
 int madvlctbl3[256];
+
+// The codes for a move or a change of brightness: 0 for none, or 1 with a sign and 4 bits. An entry has the
+// value in its top 10 bits and the length of the code in the low byte.
+volatile int deltatable[64];
 int madquant[64];
-static int initflag;
-static int motionframe;
+
+static int initflag;    // Whether the tables have been filled.
+static int motionframe; // Whether the picture builds on the last one.
+
+// The square being decoded, one word for each sample.
+static int lumablock[16 * 16];
+static int ublock[8 * 8];
+static int vblock[8 * 8];
 
 // Map signed reconstructed samples to the encoded byte range.
 static unsigned char clipbiastbl[512];
 
-// The DC lookup packs a signed delta in the high bits and its code length in the low byte.
-static int deltatable[64];
-
+// The codes, which begin with at most 7 zeros.
 static const MAD_CODE encodetbl1[95] = {
     {  2, 0xfe00, 0, 0x8000 },
     {  3, 0x0001, 0, 0xc000 },
@@ -116,6 +124,7 @@ static const MAD_CODE encodetbl1[95] = {
     { 13, 0x57ff, 0, 0x0168 },
 };
 
+// The rare codes, which are 8 zeros and what is here.
 static const MAD_CODE encodetbl2[128] = {
     {  6, 0x000c, 0, 0xd000 },
     {  6, 0x03f4, 0, 0xd400 },
@@ -247,6 +256,7 @@ static const MAD_CODE encodetbl2[128] = {
     {  9, 0x7fff, 0, 0x1b80 },
 };
 
+// How coarse each coefficient is stored.
 static const int quanttbl[64] = {
     8, 16, 19, 22, 26, 27, 29, 34,
     16, 16, 22, 24, 27, 29, 34, 37,
@@ -258,6 +268,7 @@ static const int quanttbl[64] = {
     27, 29, 35, 38, 46, 56, 69, 83,
 };
 
+// The part of the inverse transform that can be done on the coefficients beforehand.
 static int idctprescale[64] = {
     0x2000, 0x1712, 0x187e, 0x1b37, 0x2000, 0x28ba, 0x3b21, 0x73fc,
     0x1712, 0x10a2, 0x11a8, 0x139f, 0x1712, 0x1d5d, 0x2aa1, 0x539f,
@@ -269,65 +280,92 @@ static int idctprescale[64] = {
     0x73fc, 0x539f, 0x58c5, 0x62a3, 0x73fc, 0x939f, 0xd650, 0x1a463,
 };
 
-// Build the coefficient lookups once and prepare the signed sample clipping table.
+// Fill the tables, once. The first one brings a sample back into a byte: samples count from the middle, and
+// what is too dark or too bright becomes black or white. Its loop stops one entry early, so a sample of 255
+// comes out black.
 static void madinit()
 {
-    for (int sample = -256; sample < 255; ++sample) {
-        int clipped = sample;
-        if (sample < -128)
-            clipped = -128;
-        else if (sample > 127)
-            clipped = 127;
-        clipbiastbl[sample & 511] = clipped - 128;
+    int i, n, length, value, code, count, index;
+
+    for (i = -256; i < 255; ++i) {
+        value = i;
+        if (i < -128)
+            value = -128;
+        else if (i > 127)
+            value = 127;
+        clipbiastbl[i & 511] = value - 128;
     }
 
-    madvlctbl1[0] = 0x0f;
-    for (int i = 1; i < 8; ++i)
-        madvlctbl1[i] = 0x1f;
-    for (int i = 15; i >= 8; --i)
-        madvlctbl1[i] = 0x2f;
-    for (int i = 383; i >= 256; --i)
-        madvlctbl1[i] = 0x3f;
+    madvlctbl1[0] = MAD_CODE_TABLE2;
+    for (i = 1; i < 8; ++i)
+        madvlctbl1[i] = MAD_CODE_TABLE3;
+    for (i = 15; i >= 8; --i)
+        madvlctbl1[i] = MAD_CODE_ESCAPE;
+    for (i = 383; i >= 256; --i)
+        madvlctbl1[i] = MAD_CODE_END;
 
-    for (int i = 1; i < 95; ++i) {
-        int length = encodetbl1[i].mLength;
-        unsigned int runLevel = encodetbl1[i].mRunLevel;
-        int code = encodetbl1[i].mCode;
-        int value = (runLevel << 22) | ((runLevel & 0xfc00) << 6);
+    // A code that is shorter than the index of its table has an entry for everything that can follow it.
+    // The first line is the end of a block, which the marks above cover.
+    for (i = 1; i < 95; ++i) {
+        length = encodetbl1[i].mLength;
+        value = encodetbl1[i].mRunLevel;
+        code = encodetbl1[i].mCode;
         if (code & 0xfc00) {
-            int count = 1 << (9 - length);
-            for (int n = 0; n < count; ++n)
-                madvlctbl1[(code >> 7) + n] = value | length;
+            count = 1 << (9 - length);
+            value = (value << 22) | ((value & 0xfc00) << 6) | length;
+            index = code >> 7;
+            for (n = 0; n < count; ++n)
+                madvlctbl1[index + n] = value;
         } else {
-            int count = 1 << (14 - length);
-            for (int n = 0; n < count; ++n)
-                madvlctbl3[(code >> 2) + n] = value | (length - 6);
+            count = 1 << (14 - length);
+            value = (value << 22) | ((value & 0xfc00) << 6) | (length - 6);
+            index = code >> 2;
+            for (n = 0; n < count; ++n)
+                madvlctbl3[index + n] = value;
         }
     }
 
-    for (int i = 0; i < 128; ++i) {
-        int length = encodetbl2[i].mLength;
-        unsigned int runLevel = encodetbl2[i].mRunLevel;
-        int code = encodetbl2[i].mCode;
-        int value = (runLevel << 22) | ((runLevel & 0xfc00) << 6);
+    // All of these begin with 8 zeros that the table does not count. The entries give the length without
+    // the bits that led to the second or the third table.
+    for (i = 0; i < 128; ++i) {
+        length = encodetbl2[i].mLength + 8;
+        value = encodetbl2[i].mRunLevel;
+        code = encodetbl2[i].mCode;
         if (!(code & 0x8000)) {
-            int count = 1 << (9 - length);
-            for (int n = 0; n < count; ++n)
-                madvlctbl2[(code >> 7) + n] = value | (length - 1);
+            count = 1 << (17 - length);
+            value = (value << 22) | ((value & 0xfc00) << 6) | (length - 9);
+            index = code >> 7;
+            for (n = 0; n < count; ++n)
+                madvlctbl2[index + n] = value;
         } else {
-            int count = 1 << (6 - length);
-            for (int n = 0; n < count; ++n)
-                madvlctbl3[(code >> 10) + n] = value | (length + 2);
+            count = 1 << (14 - length);
+            value = (value << 22) | ((value & 0xfc00) << 6) | (length - 6);
+            index = code >> 10;
+            for (n = 0; n < count; ++n)
+                madvlctbl3[index + n] = value;
         }
     }
 
-    for (int i = 0; i < 32; ++i)
+    for (i = 0; i < 32; ++i)
         deltatable[i] = 1;
-    for (int i = 0; i < 16; ++i) {
-        deltatable[32 + i] = ((unsigned int)(i + 1) << 22) | 6;
-        deltatable[48 + i] = ((unsigned int)(i - 16) << 22) | 6;
+    for (i = 0; i < 16; ++i) {
+        deltatable[32 + i] = ((i + 1) << 22) | 6;
+        deltatable[48 + i] = ((i - 16) << 22) | 6;
     }
     initflag = 1;
+}
+
+// Consume bits from the top of the register, keeping the next 16 bits available.
+static void discardbits(int bits)
+{
+    madshiftreg <<= bits;
+    madbitcount -= bits;
+    if (madbitcount < 16) {
+        unsigned int nextWord = (maddataptr[1] << 8) | maddataptr[0];
+        madshiftreg |= nextWord << (16 - madbitcount);
+        madbitcount += 16;
+        maddataptr += 2;
+    }
 }
 
 // Decode a signed DC delta and consume the codeword that produced it.
@@ -430,20 +468,110 @@ void setchroma(const int* samples, unsigned char* destination, int stride)
     }
 }
 
-// Initialize the bit reader and scale the transform coefficients for a new picture.
+// Get ready to read a new picture, and work out what its coefficients are multiplied by. The first one of a
+// block has the same step in every picture.
 void MAD_initdecode(const unsigned short* data, int frame, int quant)
 {
     if (!initflag)
         madinit();
 
     const unsigned char* bytes = (const unsigned char*)data;
-    madshiftreg = (((unsigned int)bytes[1] << 8) | bytes[0]) << 16 |
-                  ((unsigned int)bytes[3] << 8) | bytes[2];
+    madshiftreg = (((bytes[1] << 8) | bytes[0]) << 16) | ((bytes[3] << 8) | bytes[2]);
     madbitcount = 32;
-    motionframe = frame;
     maddataptr = bytes + 4;
+    motionframe = frame;
 
     madquant[0] = fixedmult(quanttbl[0] << 16, idctprescale[0]);
     for (int i = 1; i < 64; ++i)
         madquant[i] = fixedmult(quant * quanttbl[i] * 8192, idctprescale[i]);
+}
+
+// Decode one 16 by 16 square of a picture: four blocks of brightness and one for each colour plane. A
+// block is either coded in full or copied from the last picture, shifted and with a change of brightness.
+void MAD_decodemacroblock(const unsigned char* oldY, const unsigned char* oldU, const unsigned char* oldV,
+                          unsigned char* newY, unsigned char* newU, unsigned char* newV, int stride)
+{
+    int chromaStride = stride >> 1;
+    int predicted; // A bit for each block that is copied, in the order of the blocks below.
+    if (!motionframe) {
+        predicted = 0;
+    } else if (!(madshiftreg & 0xc0000000)) {
+        predicted = 0;
+        discardbits(2);
+    } else {
+        if ((int)madshiftreg < 0) {
+            predicted = 0x3ff;
+            discardbits(1);
+        } else {
+            predicted = madshiftreg >> 24;
+            discardbits(8);
+        }
+        int x = getdelta();
+        int y = getdelta();
+        oldY += y * stride + x;
+        x >>= 1;
+        y >>= 1;
+        int offset = y * chromaStride + x;
+        oldU += offset;
+        oldV += offset;
+    }
+
+    if ((predicted & 1) == 0) {
+        if (madvlcdecode() == 1)
+            dcblock(lumablock, 16);
+        else
+            idctcompute(lumablock, 16);
+    } else {
+        int change = getdelta();
+        getluma(oldY, stride, lumablock, change * 2 - 128);
+    }
+    if ((predicted & 2) == 0) {
+        if (madvlcdecode() == 1)
+            dcblock(lumablock + 8, 16);
+        else
+            idctcompute(lumablock + 8, 16);
+    } else {
+        int change = getdelta();
+        getluma(oldY + 8, stride, lumablock + 8, change * 2 - 128);
+    }
+    if ((predicted & 4) == 0) {
+        if (madvlcdecode() == 1)
+            dcblock(lumablock + 128, 16);
+        else
+            idctcompute(lumablock + 128, 16);
+    } else {
+        int change = getdelta();
+        getluma(oldY + stride * 8, stride, lumablock + 128, change * 2 - 128);
+    }
+    if ((predicted & 8) == 0) {
+        if (madvlcdecode() == 1)
+            dcblock(lumablock + 136, 16);
+        else
+            idctcompute(lumablock + 136, 16);
+    } else {
+        int change = getdelta();
+        getluma(oldY + stride * 8 + 8, stride, lumablock + 136, change * 2 - 128);
+    }
+    if ((predicted & 16) == 0) {
+        if (madvlcdecode() == 1)
+            dcblock(ublock, 8);
+        else
+            idctcompute(ublock, 8);
+    } else {
+        int change = getdelta();
+        getchroma(oldU, chromaStride, ublock, change * 2 - 128);
+    }
+    if ((predicted & 32) == 0) {
+        if (madvlcdecode() == 1)
+            dcblock(vblock, 8);
+        else
+            idctcompute(vblock, 8);
+    } else {
+        int change = getdelta();
+        getchroma(oldV, chromaStride, vblock, change * 2 - 128);
+    }
+
+    setluma(lumablock, newY, stride);
+    setchroma(ublock, newU, chromaStride);
+    setchroma(vblock, newV, chromaStride);
 }
