@@ -32,7 +32,6 @@
 #include <string.h>
 
 extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
-extern "C" void fn_802CA3E4(void* skeletons);
 
 // Prints to the debug output; a retail game has none.
 extern "C" void TraceProgress(const char* text);
@@ -669,7 +668,7 @@ void cFEManager::PrepareGame()
     cFEMoviePlayer::Get()->KeepMenuMovie();
     if (lbl_8061EE14)
         lbl_8061EE14 = 0;
-    fn_802CA3E4(lbl_8061E978->GetSkeletonCache());
+    lbl_8061E978->GetSkeletonCache()->LoadCreatedPlayerProfiles();
     cBackend* game = lbl_806192E0->mGames[0];
     cGameSettings* settings = game->mSettings;
     bool quickGame = cFESettings::Get()->IsPlayNow() || cFESettings::Get()->IsExhibition();

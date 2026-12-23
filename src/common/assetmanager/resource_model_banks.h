@@ -38,6 +38,8 @@ public:
         }
     }
 
+    EAGL::Model* GetModel() const { return mModel; }
+
     // Finds the groups whose names start with one of these.
     void FindGroups(const char* const* names, int count, int unk) { fn_80305C30(this, names, count, unk); }
 
@@ -61,21 +63,30 @@ private:
     VariableIterator mEnd2;
 };
 
-// Stores the two indexed model lists and their loaders beside the shared archive.
-class ResourceModelBanks {
+// The models of the bats and the broken bats in each of their colours, and that of the shadow.
+class cBatModels {
 public:
-    ResourceModelBanks();
-    ~ResourceModelBanks();
-    RenderModelSnapshot CopyFirst(int index) const;
-    RenderModelSnapshot CopySecond(int index) const;
+    enum { kBatColours = 8 };
+
+    cBatModels();
+    ~cBatModels();
+    void Load();
+    void LightModels();
+    RenderModelSnapshot CopyBat(int index) const;
+    RenderModelSnapshot CopyBrokenBat(int index) const;
     RenderModelSnapshot CopyBatShadow() const { return mBatShadow; }
 
 private:
+    void LoadModels(const char* path, ResourceLoaderHandle* loader, RenderModelSnapshot* models,
+                    const char* const* names, int count);
+    void LoadBats();
+    void LoadBatShadow();
+
     void* mArchive;
-    ResourceLoaderHandle mFirstLoader;
-    RenderModelSnapshot mFirst[8];
-    ResourceLoaderHandle mSecondLoader;
-    RenderModelSnapshot mSecond[8];
+    ResourceLoaderHandle mBatLoader;
+    RenderModelSnapshot mBats[kBatColours];
+    ResourceLoaderHandle mBrokenBatLoader;
+    RenderModelSnapshot mBrokenBats[kBatColours];
     ResourceLoaderHandle mBatShadowLoader;
     RenderModelSnapshot mBatShadow;
 };

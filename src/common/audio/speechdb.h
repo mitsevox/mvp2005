@@ -462,7 +462,7 @@ void cSpeechTable<E, T>::Load(const char* path, const char** names)
 {
     if (!IsLoaded()) {
         int size;
-        char* file = (char*)fn_802B9300(path, 0x500, 12, &size);
+        char* file = (char*)LoadResource(path, 0x500, 12, &size);
         if (size == 0) {
             ReleaseResourceArchiveBuffer(file, 12);
             return;
@@ -593,7 +593,7 @@ void cSpeechPivot<E1, T1, E2, T2>::Load(const char* path)
 {
     if (!IsLoaded() && mpRows->IsLoaded() && mpColumns->IsLoaded()) {
         int size;
-        char* file = (char*)fn_802B9300(path, 0x500, 12, &size);
+        char* file = (char*)LoadResource(path, 0x500, 12, &size);
         mNumValues = 0;
         const char* text = file;
         unsigned int left = size;
