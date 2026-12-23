@@ -309,14 +309,11 @@ void WaitForControllerSample() {
 
 // Checks again after allowing the hardware state to settle, returning -1 when no slot qualifies.
 int ConfirmDisconnectedController(int checkHardware) {
-    int slot;
-    if (FindDisconnectedController(checkHardware) == -1) {
-        slot = -1;
-    } else {
+    if (FindDisconnectedController(checkHardware) != -1) {
         WaitForControllerSample();
-        slot = FindDisconnectedController(checkHardware);
+        return FindDisconnectedController(checkHardware);
     }
-    return slot;
+    return -1;
 }
 
 // Whether a number is that of a controller.
@@ -466,7 +463,7 @@ int ControllerHasRumble(int slot) {
 int IsControllerControlActive(int slot, int control) {
     if (slot != -1) {
         int mask = gControlSets[control];
-        if ((gControlSet & mask) || mask == -1) {
+        if ((gControlSet & mask) || mask == CONTROLS_ALWAYS) {
             float input = ReadMappedControllerValue(slot, control);
             return input != 0.0f;
         }
@@ -478,7 +475,7 @@ int IsControllerControlActive(int slot, int control) {
 float ReadControllerValue(int slot, int control) {
     if (slot != -1) {
         int mask = gControlSets[control];
-        if ((gControlSet & mask) || mask == -1) {
+        if ((gControlSet & mask) || mask == CONTROLS_ALWAYS) {
             return ReadMappedControllerValue(slot, control);
         }
     }
@@ -489,7 +486,7 @@ float ReadControllerValue(int slot, int control) {
 float ReadControllerAngle(int slot, int control) {
     if (slot != -1) {
         int mask = gControlSets[control];
-        if ((gControlSet & mask) || mask == -1) {
+        if ((gControlSet & mask) || mask == CONTROLS_ALWAYS) {
             return ReadMappedControllerAngle(slot, control);
         }
     }
@@ -559,8 +556,7 @@ cPadInput* GetControllerDevice(int slot) {
 float ReadMappedControllerValue(int slot, int control) {
     float value = 0.0f;
     if (slot != -1) {
-        slot = MapControllerSlot(slot);
-        cPadInput* pad = gPadInputManager->GetPad(slot);
+        cPadInput* pad = gPadInputManager->GetPad(MapControllerSlot(slot));
         pad->mControlGroup = gControlGroups[control];
         value = pad->ReadControl(control);
     }
@@ -571,8 +567,7 @@ float ReadMappedControllerValue(int slot, int control) {
 float ReadMappedControllerAngle(int slot, int control) {
     float angle = kPadAngleNone;
     if (slot != -1) {
-        slot = MapControllerSlot(slot);
-        cPadInput* pad = gPadInputManager->GetPad(slot);
+        cPadInput* pad = gPadInputManager->GetPad(MapControllerSlot(slot));
         pad->mControlGroup = gControlGroups[control];
         angle = pad->ReadControlAngle(control);
     }

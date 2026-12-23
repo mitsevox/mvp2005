@@ -23,7 +23,8 @@ void cPadInputManager::InitializeDevices() {
             mSamples[slot] = new ((cMemHeap*)0) char[mDevices[slot]->GetStateSize() * gPadSampleCapacity];
         }
     }
-    mWriteIndex = mReadIndex = 0;
+    mReadIndex = 0;
+    mWriteIndex = 0;
 }
 
 // Releases every hardware slot before platform teardown.

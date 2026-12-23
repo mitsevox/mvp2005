@@ -17,11 +17,11 @@ cPadRecord::cPadRecord()
 // Release both owned recording buffers.
 cPadRecord::~cPadRecord() {
     if (mChannels) {
-        ::operator delete(mChannels);
+        delete mChannels;
         mChannels = 0;
     }
     if (mChanges) {
-        ::operator delete(mChanges);
+        delete mChanges;
         mChanges = 0;
     }
 }
@@ -34,27 +34,23 @@ void cPadRecord::BindInput(cPadInput* input) {
 // Allocate per-axis history once and resize the change log when its capacity changes.
 int cPadRecord::BeginRecording(int capacity) {
     if (!mChannels) {
-        PadRecordChannel* channels = new (0) PadRecordChannel[mInput->GetAxisCount()];
-        mChannels = channels;
-        MEM_fill(channels, 0, mInput->GetAxisCount() * sizeof(PadRecordChannel));
+        mChannels = new (0) PadRecordChannel[mInput->GetAxisCount()];
+        MEM_fill(mChannels, 0, mInput->GetAxisCount() * sizeof(PadRecordChannel));
     }
     mChangeCount = 0;
     if (capacity != mCapacity) {
         if (mChanges) {
-            ::operator delete(mChanges);
+            delete mChanges;
             mChanges = 0;
         }
         mCapacity = capacity;
         mChanges = new (0) PadRecordChange[capacity];
     }
-    int started;
-    if (!mChanges) {
-        started = 0;
-    } else {
+    if (mChanges) {
         mMode = Recording;
-        started = 1;
+        return 1;
     }
-    return started;
+    return 0;
 }
 
 // Goes back to the first change and keeps the way the camera looks now until a change brings another.
