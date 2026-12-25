@@ -90,8 +90,8 @@ common/render/render_all.cpp	.rodata	leftover	0x805E889C	0x805E88B0	floats 1, 0,
 common/render/render_all.cpp	.rodata	leftover	0x805E88C4	0x805E88C8	the padding before the int-to-float double at 0x805E88C8, which our object needs only once the leftovers are in place
 common/render/render_all.cpp	.rodata	leftover	0x805E8C58	0x805E8C6C	floats 0, 0.5, 1, 0.5, 0 of a function the linker dropped, between LoadTexture and Register of cParticleEmitter
 common/render/render_all.cpp	.rodata	filler	0x805E8F30	0x805E8F30	our object pads 4 bytes before the unsigned-to-float double of cFxSystem::Start; with the leftovers in place it needs none
-common/render/render_all.cpp	.rodata	leftover	0x805E8FC0	0x805E8FCC	string rain_soak, a setting of mvp.ini asked for in cRain::Initialize, before rain_pattern; what for is not known, and no code reads it
-common/render/render_all.cpp	.rodata	leftover	0x805E8FDC	0x805E8FE8	string rain_quick, a setting of mvp.ini asked for in cRain::Initialize, behind rain_pattern; handed on to SetPattern the code differs in one instruction, and no code reads it
+common/render/render_all.cpp	.rodata	leftover	0x805E8FC0	0x805E8FCC	string rain_soak, a setting of mvp.ini, before rain_pattern; where and what for it was asked is not known, and no code reads it
+common/render/render_all.cpp	.rodata	leftover	0x805E9024	0x805E9028	the padding before the unsigned-to-float double at 0x805E9028, which our object needs only once the leftovers before are in place
 common/render/render_all.cpp	.rodata	leftover	0x805E9424	0x805E9428	the padding before the int-to-float double at 0x805E9428, which our object needs only once the leftovers are in place
 common/render/render_all.cpp	.rodata	leftover	0x805E99C8	0x805E99D0	an int-to-float double of a function the linker dropped, between the second DrawText and DrawColouredText
 common/render/render_all.cpp	.rodata	leftover	0x805E9A68	0x805E9A80	floats 0, 1, 0, 1, 0.1, 0.9 of a function the linker dropped, between DrawSwingNumbersBox and DrawTexture

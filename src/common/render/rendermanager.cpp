@@ -1112,7 +1112,7 @@ void cRenderManager::SetUpMovingTextures(EAGL::Model* model, cStadiumScoreboard*
         int length = strlen(texture);
         for (j = 0; j < length; ++j) {
             if (texture[j] == ':' && j < length - 1 && texture[j + 1] == ':') {
-                texture = &texture[j] + 2;
+                texture = texture + j + 2;
                 break;
             }
         }
@@ -1124,7 +1124,8 @@ void cRenderManager::SetUpMovingTextures(EAGL::Model* model, cStadiumScoreboard*
             }
         }
         length = strlen(name);
-        if (length > 8 && strcasecmp(&name[length - 8], "UVOffset") == 0) {
+        int suffixLength = strlen("UVOffset");
+        if (length > suffixLength && strcasecmp(&name[length - suffixLength], "UVOffset") == 0) {
             void* offset = 0;
             i.mVariable->GetModifiableValue(offset);
             anims->SetOffset(texture, (COORD2*)offset);
@@ -1251,7 +1252,7 @@ void cRenderManager::DrawPiPDiamond(float, float nearPlane, float farPlane)
 }
 
 // Shows the part of the picture that an Xbox game may count on being seen: a frame that leaves out 7.5 or, on a
-// screen of 720 columns, 5 percent on each side.
+// screen of 720 lines, 5 percent on each side.
 void cRenderManager::DrawXboxSafeZone()
 {
     EAGL::DrawGouraud frame;
@@ -1719,7 +1720,7 @@ void BuildLookAt(MATRIX4* view, const COORD3* from, const COORD3* at, const COOR
     newUp.x /= length;
     newUp.y /= length;
     newUp.z /= length;
-    up = newUp;
+    up = newUp; // nothing reads the copy
     rotation.m.m44[0][0] = side.x;
     rotation.m.m44[1][0] = side.y;
     rotation.m.m44[2][0] = side.z;
