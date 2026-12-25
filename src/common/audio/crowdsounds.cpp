@@ -12,6 +12,46 @@
 void LoadUnk802B9098(const char* path);
 void ReleaseUnk802B90EC();
 
+// The files of the crowd database.
+const char* gCrowdNewBatterPath = "NEWBATER.CSV";
+const char* gCrowdLookingStrikePath = "LKSTRIKE.CSV";
+const char* gCrowdSwingingStrikePath = "SWNGSTRK.CSV";
+const char* gCrowdLookingStrikeoutPath = "LKSTRIKO.CSV";
+const char* gCrowdSwingingStrikeoutPath = "SWNGSTKO.CSV";
+const char* gCrowdBallPath = "BALL.CSV";
+const char* gCrowdWalkPath = "WALK.CSV";
+const char* gCrowdFoulContactPath = "FOULCONT.CSV";
+const char* gCrowdHitContactPath = "HITCONT.CSV";
+const char* gCrowdForceOutPath = "FORCEOUT.CSV";
+const char* gCrowdCatchOutPath = "CATCHOUT.CSV";
+const char* gCrowdLandFairPath = "LANDFAIR.CSV";
+const char* gCrowdLandFoulPath = "LANDFOUL.CSV";
+const char* gCrowdRunScoredPath = "RUNSCORD.CSV";
+const char* gCrowdHitResultPath = "HITRESLT.CSV";
+const char* gCrowdHomeRunPath = "HOMERUN.CSV";
+const char* gCrowdStealPath = "STEAL.CSV";
+const char* gCrowdHitByPitchPath = "HTBYPICH.CSV";
+const char* gCrowdHecklesPath = "HECKEVNT.CSV";
+const char* gCrowdGeneralHecklesPath = "HECKGEN.CSV";
+const char* gCrowdChantsPath = "CHANTS.CSV";
+const char* gCrowdDatabasePath = "AUDIO/CROWDDB/AUDIOCSV.BIG";
+
+// The debug menu's switches.
+bool gEnableCrowd = true;
+bool gRollChants = true;
+bool gRollHeckles = true;
+
+int gCrowdAnimation = CROWD_ANIM_IDLE;
+cTPScene* gCrowdScenes[2] = {0, 0};
+int gCrowdAnimationFrames = 0;
+int gLastCrowdStrength = CROWD_LOW;
+int gLastCrowdKind = CROWD_NO_EVENT;
+int gLastCrowdScene = -1;
+int gForcedCrowdAnimation = 0;
+
+CrowdSounds* gCrowdSounds = 0;
+bool gCrowdSoundsReady = false;
+
 // The tables start empty: no reaction to any play, and no shouts.
 CrowdSounds::CrowdSounds()
 {

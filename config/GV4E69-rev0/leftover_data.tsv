@@ -1,4 +1,34 @@
 unit	section	kind	start	end	reason
+common/audio/audio_all.cpp	.rodata	leftover	0x805A43A4	0x805A43D4	path string of geomsphere.h, from an inline the game never uses
+common/audio/audio_all.cpp	.rodata	leftover	0x805A43D4	0x805A4408	path string of geomspheremesh.h, from an inline the game never uses
+common/audio/audio_all.cpp	.rodata	leftover	0x805A4408	0x805A4438	path string of geomskeleton.h, from an inline the game never uses
+common/audio/audio_all.cpp	.rodata	leftover	0x805A44D8	0x805A44F8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC)
+common/audio/audio_all.cpp	.rodata	leftover	0x805A44F8	0x805A4578	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+common/audio/audio_all.cpp	.rodata	leftover	0x805A459C	0x805A45E0	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/audio/audio_all.cpp	.rodata	leftover	0x805A45E0	0x805A45E4	the text 0, the condition of the same assert
+common/audio/audio_all.cpp	.rodata	leftover	0x805A50D8	0x805A5108	5.0, the strings fe_music_off and fe_sound_off and an unsigned-to-float double, of removed functions; fe_sound_off is nowhere else in main.dol, and fe_music_off stands once more, at 0x805C4F7C
+common/audio/audio_all.cpp	.rodata	leftover	0x805A5138	0x805A5140	20.0 and 40.0, of a removed function between AudioSystem::Update and PlayState::SavePitchLocation
+common/audio/audio_all.cpp	.rodata	leftover	0x805A526C	0x805A5270	padding before the int-to-float double at 0x805A5270, which our object needs only once the leftovers are in place
+common/audio/audio_all.cpp	.rodata	leftover	0x805A527C	0x805A5280	0.0568182 (1/17.6), of a removed function between GetTemperatureMask and GetContactMask
+common/audio/audio_all.cpp	.rodata	filler	0x805A5280	0x805A5280	alignment of the int-to-float double, needed only without 0x805A527C
+common/audio/audio_all.cpp	.rodata	leftover	0x805A5290	0x805A52A0	an int-to-float double, 0.5 and 1.0, of a removed function between GetContactMask and GetBatterStrengthsMask
+common/audio/audio_all.cpp	.rodata	leftover	0x805A52AC	0x805A533C	a table of nine pairs of ints, twice, of removed functions between GetBatterStrengthsMask and GetPitcherStrengthsMask
+common/audio/audio_all.cpp	.rodata	leftover	0x805A5374	0x805A537C	5.0 and 0.85, of a removed function between GetPitcherSizeMask and GetPitcherControlMask
+common/audio/audio_all.cpp	.rodata	leftover	0x805A6044	0x805A6058	the string disable_scripting, of a removed function; it stands once more in main.dol, at 0x805CACC4
+common/audio/audio_all.cpp	.rodata	filler	0x805A6060	0x805A6060	alignment of the double, needed only without the leftovers before it
+common/audio/audio_all.cpp	.rodata	leftover	0x805A6428	0x805A6438	the unsigned-to-float double and 1/60 that turn frames into seconds, of a removed function between OnDroppedBall and OnHomePlateCollision
+common/audio/audio_all.cpp	.rodata	leftover	0x805A7414	0x805A7450	the strings disable_chant_table_percent and disable_heckle_table_percent, of a removed function; they are nowhere else in main.dol
+common/audio/audio_all.cpp	.rodata	leftover	0x805A7460	0x805A746C	an int-to-float double and 0.001, of a removed function between CrowdSounds::RaiseIntensity and SetIntensity
+common/audio/audio_all.cpp	.rodata	leftover	0x805A7604	0x805A760C	1/12 and 12.0, of a removed function between PlayFoul and PlayPoorRunner
+common/audio/audio_all.cpp	.rodata	leftover	0x805A8E04	0x805A8E08	10.0, of a removed function between RoundToInt and RoundAverage
+common/audio/audio_all.cpp	.rodata	leftover	0x805A8E0C	0x805A8E3C	two int-to-float doubles, 0.1, 0.0005, 0.2, 0.3, 0.35 and 0.7, and padding, of removed functions between RoundAverage and PitchLocationToMask
+common/audio/audio_all.cpp	.rodata	leftover	0x805A8E4C	0x805A8E60	0.0, 0.08, -0.08 and 0.45, of removed functions between BaseAreaToMask and GameProgressToMask
+common/audio/audio_all.cpp	.rodata	leftover	0x805A8EAC	0x805A8EB4	0.8 and 0.6, of a removed function between EntryPositionToMask and PitcherRunAverageToMask
+common/audio/audio_all.cpp	.rodata	leftover	0x805A8F00	0x805A8F18	five limits between 0.5 and 0.75, of removed functions between FatigueToMask and Unk800467C0, and the padding after them
+common/audio/audio_all.cpp	.rodata	leftover	0x805A8FE0	0x805A9008	the doubles 0.0, 0.6, 0.7, 0.85 and 1.01, of a removed function between Unk80046ACC and Unk80046B98, which turns a share into a mask as they do
+common/audio/audio_all.cpp	.rodata	leftover	0x805A9098	0x805A90E8	two more such sets of five doubles, of removed functions between Unk80046DCC and OpponentAverageToMask
+common/audio/audio_all.cpp	.rodata	leftover	0x805A9120	0x805A91C0	the doubles 0.0 to 15.0, then 0.0, 6.0, 11.0 and 21.0, of removed functions between OpponentAverageToMask and TemperatureToMask
+common/audio/audio_all.cpp	.rodata	leftover	0x805A92F8	0x805A9308	an unsigned-to-float and an int-to-float double, of a removed function between OnMoundVisit and GetProgress
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E51CC	0x805E5200	path string of collisionmesh.cpp, a file with no code in the game
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5200	0x805E5238	path string of collisionspheregroup.cpp, a file with no code in the game
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5238	0x805E523C	float 0, after those two paths and before the headers' paths
