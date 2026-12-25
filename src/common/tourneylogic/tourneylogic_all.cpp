@@ -16905,12 +16905,13 @@ void cSimulatorChances::CalculateResults(int isUserPlay)
     mHomeRuns = (homeRunShare + homeRunShare * mBackend->mConditions->mHomeRunFactor) * mHits;
     mHomeRuns = mHomeRuns > 0.0f ? mHomeRuns : 0.0f;
 
-    // Triples are for the fast, the more so when they have no power.
+    // Triples are for the fast, the more so when they have little power.
     float tripleRating = speed * speed / (power >= 0.35 ? power : 0.35f);
     float tripleShare = tripleRating * 0.02345f + 0.00121f;
     float triples = tripleShare * mHits;
     mTriples = triples + triples * mBackend->mConditions->mTripleFactor;
 
+    // The further the batter's power is above the defense, the fewer of the hits are doubles.
     float edge = power - (outfield * 0.2f + infield * 0.5f + pitching * 0.4f);
     float doubleRating = edge < 0.0f ? edge * -edge : edge * edge;
     float doubleDeviation = doubleRating * 6.0f - 3.0f;
@@ -16938,7 +16939,8 @@ void cSimulatorChances::CalculateResults(int isUserPlay)
     if (mHitByPitch < 0.0f)
         mHitByPitch = 0.0f;
 
-    // The manager of a club that no user manages decides on the rest.
+    // The computer decides on intentional walks and bunts, in a user's play only for the club the user does
+    // not manage.
     if (!isUserPlay) {
         mIntentionalWalk = ChooseIntentionalWalk();
         ChooseSacrificeBunt();
@@ -16957,9 +16959,10 @@ void cSimulatorChances::CalculateResults(int isUserPlay)
     mFlyOuts = outs - mGroundOuts;
 }
 
-// Late in a game that is not lost, with first base open and runners who would score, the club in the field
-// thinks of putting a good batter on. That takes the place of every other result, and comes about half of
-// the time; the other half is a walk all the same. Returns the chance.
+// From the sixth inning on, with first base open, a runner behind it and fewer than two outs, the club in
+// the field walks a batter who is better than the next one, but not when it is tied or a run behind. That
+// takes the place of every other result: half of the time it is an intentional walk and otherwise a plain
+// one. Returns the chance.
 float cSimulatorChances::ChooseIntentionalWalk()
 {
     float chance = 0.0f;
@@ -17006,7 +17009,8 @@ float cSimulatorChances::ChooseIntentionalWalk()
     return chance;
 }
 
-// Only a pitcher lays one down. The hits and the walks go to the bunt, and half of the outs.
+// Only a pitcher lays one down. The hits and the walks go to the bunt, and half of the outs, though the
+// ground outs and the fly outs are only worked out after this.
 void cSimulatorChances::ChooseSacrificeBunt()
 {
     int side = mMatchup->mBattingSide;
@@ -17030,7 +17034,8 @@ void cSimulatorChances::ChooseSacrificeBunt()
     }
 }
 
-// The user has the pitcher work around the batter: three in ten hits become strikeouts, walks and fly outs.
+// The user has the pitcher work around the batter: three in ten hits and the intentional walks become
+// strikeouts, walks and fly outs.
 void cSimulatorChances::PitchAround()
 {
     float intentionalWalk = mIntentionalWalk;
@@ -17178,6 +17183,7 @@ void cSimulatorRunners::AdvanceOnHit(int batterBase, int ball)
         AdvanceFromFirst(batterBase, ball);
 }
 
+// The runners stay where they are.
 void cSimulatorRunners::AdvanceOnStrikeOut()
 {
     mIsFieldersChoice = 0;
@@ -17196,17 +17202,18 @@ void cSimulatorRunners::TryToSteal()
 }
 
 // A ground ball that a fielder gets to. With runners who have to move, a random number picks the base he
-// throws to; the shorter the throw, the likelier it is the front runner's. Then an error lets everyone on,
-// or the out is made and there may be a double play.
+// throws to. Then an error lets everyone on, or the out is made and there may be a double play.
 void cSimulatorRunners::PlayGroundOut()
 {
     mIsFieldersChoice = 0;
-    mFielder = PickFielder();
-    int battingSide = mMatchup->mBattingSide;
-    int fieldingSide = mMatchup->mFieldingSide;
+    int fielder = PickFielder();
+    mFielder = fielder;
+    int battingSide;
+    int fieldingSide;
+    mMatchup->GetSides(battingSide, fieldingSide);
     int batter = mState->GetTeam(battingSide)->GetCurrentBatterIndex();
     int pitcher = mState->GetTeam(fieldingSide)->mLineup.mPositions[POSITION_PITCHER];
-    switch (mFielder) {
+    switch (fielder) {
     case POSITION_CENTER_FIELD:
         mFielder = POSITION_SECOND_BASE;
         break;
@@ -17222,16 +17229,17 @@ void cSimulatorRunners::PlayGroundOut()
     if (!mAreRunnersGoing && mFirst->mRosterIndex != NO_ROSTER_INDEX) {
         if (mSecond->mRosterIndex != NO_ROSTER_INDEX) {
             if (mThird->mRosterIndex != NO_ROSTER_INDEX) {
-                // By fielder: the chance of a throw to first, to second and to third.
+                // By fielder: the chance that the throw goes to first, no farther than second and no
+                // farther than third. The rest go home.
                 float chances[6][3] = {
                     {0.4f, 0.4f, 0.4f}, {0.2f, 0.2f, 0.2f}, {0.4f, 0.7f, 0.7f},
                     {0.2f, 0.8f, 0.8f}, {0.4f, 0.5f, 0.7f}, {0.2f, 0.5f, 0.7f}
                 };
                 float roll = GetRandomFraction();
-                int fielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
+                int infielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
                 outBase = BASE_HOME;
                 for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
-                    if (roll < chances[fielder][base]) {
+                    if (roll < chances[infielder][base]) {
                         outBase = base;
                         break;
                     }
@@ -17241,10 +17249,10 @@ void cSimulatorRunners::PlayGroundOut()
                     {0.4f, 0.8f}, {0.6f, 0.6f}, {0.4f, 1.0f}, {0.3f, 1.0f}, {0.4f, 0.6f}, {0.4f, 0.7f}
                 };
                 float roll = GetRandomFraction();
-                int fielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
+                int infielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
                 outBase = BASE_THIRD;
                 for (FieldBase base = BASE_FIRST; base <= BASE_SECOND; ++base) {
-                    if (roll < chances[fielder][base]) {
+                    if (roll < chances[infielder][base]) {
                         outBase = base;
                         break;
                     }
@@ -17253,8 +17261,8 @@ void cSimulatorRunners::PlayGroundOut()
         } else {
             float chances[6] = {0.5f, 0.8f, 0.6f, 0.4f, 0.7f, 0.4f};
             float roll = GetRandomFraction();
-            int fielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
-            if (roll < chances[fielder])
+            int infielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
+            if (roll < chances[infielder])
                 outBase = BASE_FIRST;
             else
                 outBase = BASE_SECOND;
@@ -17361,8 +17369,9 @@ void cSimulatorRunners::AdvanceFromThird(int ball)
     mThird->Clear();
 }
 
-// He scores on an extra base hit, or on a deep single if he was going with the pitch. On other singles he
-// needs speed, and one who has to stop at third may be thrown out there.
+// He scores on an extra base hit, or on a deep single if he was going with the pitch. On other singles a low
+// ball holds him at third. On a high one he scores if he is fast; if not he takes third and may be thrown out
+// at home, and that is likelier the more speed he has.
 void cSimulatorRunners::AdvanceFromSecond(int batterBase, int ball)
 {
     if (mSecond->mRosterIndex != NO_ROSTER_INDEX) {
@@ -17394,7 +17403,8 @@ void cSimulatorRunners::AdvanceFromSecond(int batterBase, int ball)
 }
 
 // He scores on a triple, or on a double if he was going with the pitch or is fast enough. On a single he
-// takes second, and third as well if he was going, or if he is fast and the ball is deep to right.
+// takes second, and third as well on a deep ball if he was going, or if he is fast and nobody is on third.
+// A fast runner should do so only on balls to right and center, but the && for the & lets every ball pass.
 void cSimulatorRunners::AdvanceFromFirst(int batterBase, int ball)
 {
     if (mFirst->mRosterIndex != NO_ROSTER_INDEX) {
@@ -17436,8 +17446,9 @@ int cSimulatorRunners::ThrowOutRunner(unsigned char runner, int fielder, int ass
     int outBase = fromBase + 1;
     int error = CheckError(fielder);
     if (!error) {
-        int battingSide = mMatchup->mBattingSide;
-        int fieldingSide = mMatchup->mFieldingSide;
+        int battingSide;
+        int fieldingSide;
+        mMatchup->GetSides(battingSide, fieldingSide);
         cInGameTeam* fielding = &mState->mTeams[fieldingSide];
         mEvents->InjureByChance(runner, battingSide, kInjuryRiskLow);
         mEvents->InjureByChance(fielding->mLineup.mPositions[fielder], fieldingSide, kInjuryRiskLow);
@@ -17464,7 +17475,8 @@ void cSimulatorRunners::ConsiderSteal(FieldBase base)
         int outs = mState->GetOuts();
         int runs = batting->GetRuns();
         int runsAllowed = fielding->GetRuns();
-        if (outs <= 1 && runs - runsAllowed <= 4 && mState->GetBaseRunner(FieldBase(base + 1))->mRosterIndex == NO_ROSTER_INDEX
+        if (outs <= 1 && runs - runsAllowed <= 4
+            && mState->GetBaseRunner(FieldBase(base + 1))->mRosterIndex == NO_ROSTER_INDEX
             && runner->mRosterIndex != NO_ROSTER_INDEX) {
             runner->mHasConsideredSteal = 1;
             float aggressiveness = batting->GetPlayerNormalized(PLAYERATTRIB_STEALING_AGGRESSIVE, runner->mRosterIndex);
@@ -17615,8 +17627,8 @@ void cSimulatorRunners::StealOnStrikeOut()
     }
 }
 
-// Whether a fielder misplays the ball. With two outs that would have been the last one, so no runner who is
-// on base counts as earned any more.
+// Whether a fielder misplays the ball, which comes half as often as the error chance says. With two outs that
+// would have been the last one, so no runner who is on base counts as earned any more.
 int cSimulatorRunners::CheckError(int fielder)
 {
     if (!mHasErrors)
@@ -17644,7 +17656,7 @@ int cSimulatorRunners::CheckError(int fielder)
     return isError;
 }
 
-// Everyone moves up a base, and none of the runs will be earned.
+// Everyone moves up a base. A runner on third scores, and the runs of the others will not be earned.
 void cSimulatorRunners::AdvanceOnError()
 {
     if (mThird->mRosterIndex != NO_ROSTER_INDEX) {
@@ -17686,7 +17698,7 @@ int cSimulatorRunners::PickFielder()
 
 // One out is made at outBase and fielder has the ball. He goes for the runners who still have to move, from
 // first to third, and for the batter when their base is where the out was made. Each further out is less
-// likely. Then those who are safe move up.
+// likely. Then those who are safe move up, unless there was an error.
 void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
 {
     int isFirstForced = 0;
@@ -17845,7 +17857,8 @@ void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
     }
 }
 
-// The play that tells about a hit, by its length and the field it went to.
+// The play that tells about a hit, by its length and the field it went to. A single that stays in the
+// infield has one of its own, and a ground rule double gets that one too.
 int GetHitPlay(int result, int ball)
 {
     if (result == HIT_GROUND_RULE_DOUBLE)

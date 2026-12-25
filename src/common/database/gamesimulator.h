@@ -22,7 +22,7 @@ enum {
 // How dangerous a play is for a player.
 enum eInjuryRisk {
     kInjuryRiskLow,
-    kInjuryRiskHigh,  // a runner who tries for home from second, or the batter hit by a pitch
+    kInjuryRiskHigh, // a runner who tries for one base more, or the batter hit by a pitch
     kInjuryRiskHighest
 };
 
@@ -88,6 +88,12 @@ public:
     cSimulatorMatchup() { Reset(); }
 
     void Reset();
+
+    void GetSides(int& battingSide, int& fieldingSide)
+    {
+        battingSide = mBattingSide;
+        fieldingSide = mFieldingSide;
+    }
 
     // The ratings of the pitcher who is in, less what his tiredness takes from them.
     float GetControl() { return mPitcherEnergy * mPitchers[mFieldingSide].mControl; }
