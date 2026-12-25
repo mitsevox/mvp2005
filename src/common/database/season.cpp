@@ -14,6 +14,7 @@
 #include "common/database/ownerstadium.h"
 #include "common/database/playoffs.h"
 #include "common/database/rosters.h"
+#include "common/database/teamgoals.h"
 #include "common/database/teamrecords.h"
 #include "common/deleteandclear.h"
 #include "common/frontend/febeastmomentumlogic.h"

@@ -8,6 +8,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
+#include "common/frontend/felayout.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"

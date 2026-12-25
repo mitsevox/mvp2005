@@ -17,7 +17,6 @@
 #include "common/database/seasoncalendar.h"
 #include "common/database/seasonschedule.h"
 #include "common/database/standings.h"
-#include "common/database/teamgoals.h"
 #include "common/database/tradeteam.h"
 #include "gamelib/corelib/hashtable.h"
 

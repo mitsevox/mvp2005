@@ -50,7 +50,7 @@ extern float gPitcherMeterX;
 extern float gPitcherMeterY;
 
 // What the messages say, in the order of eFEGameMessage.
-static const int sMessageTexts[NUM_FE_MESSAGES] = {1203,  14808, 14149, 14152, 14809,
+const int cFEIngameOverlay::sMessageTexts[NUM_FE_MESSAGES] = {1203,  14808, 14149, 14152, 14809,
                                                    14810, 14811, 14812, 14813, 14814,
                                                    14815, 14830, 14940, 14981, 1277};
 

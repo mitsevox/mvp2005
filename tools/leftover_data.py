@@ -367,14 +367,20 @@ class Places:
                         struct.pack_into(">I", code, at, struct.unpack_from(">I", code, at)[0] & keep)
         return ours == theirs
 
-    def read_alike(self, ours, theirs, dol):
+    def read_alike(self, ours, theirs, dol, filled):
         """Whether our object reads a text where the original does: in the same functions, and with the
-        same instructions in each that is exact. ours: {(section, offset)}; theirs: {addresses}."""
+        same instructions in each that is exact. ours: {(section, offset)}; theirs: {addresses}. A pointer in
+        the section that is being filled can stand in a table without a name, the start values of a local
+        array. Here it only has to be there: check_ours holds its place and where it leads afterwards."""
         found = {}  # our function: the offsets in it of the instructions that read the text
+        unnamed = 0
         for index, offset in ours:
             number = self.around(index, offset)
             if number is None:
-                return False
+                if index != filled:
+                    return False
+                unnamed += 1
+                continue
             found.setdefault(number, set()).add(offset - self.syms[number][1])
         for number, offsets in found.items():
             address, size = self.game(self.names[number], self.syms[number][5])[0]
@@ -382,7 +388,8 @@ class Places:
             theirs = theirs - here
             if not here or here != {address + at for at in offsets} and self.exact(number, dol):
                 return False
-        return not theirs
+        extents = self.ranges.get(self.elf.names[filled], ())
+        return len(theirs) == unnamed and all(any(s <= where < e for s, e in extents) for where in theirs)
 
 
 def check_ours(elf, section, rows, dol, places):
@@ -435,10 +442,12 @@ def find_shared(elf, index, start, end, dol, ranges, places=None):
 
     def alike(users):
         if places:
-            return places.read_alike(users, reads, dol)
+            return places.read_alike(users, reads, dol, index)
         return {ranges[elf.names[section]][0][0] + offset for section, offset in users} == reads
 
     found = [offset for offset, users in ours.items() if alike(users)]
+    if len(found) > 1:  # the other texts of a table without a name
+        found = [offset for offset in found if elf.contents[index][offset : offset + end - start] == wanted]
     if len(found) != 1:
         sys.exit(f"leftover_data: our object does not read the shared text {start:#x} where main.dol does")
     if elf.contents[index][found[0] : found[0] + end - start] != wanted:

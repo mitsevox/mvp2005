@@ -27,7 +27,7 @@
 #include <string.h>
 
 // What the ballparks are like, by their numbers: how many seats they have.
-static const int sCapacities[] = {
+const int cFEStadium::sCapacities[] = {
     49115, 45050, 49033, 50345, 43500, 40120, 50449, 56000, 34898, 42059, 48678, 43389,
     40793, 41900, 40950, 43662, 48190, 42500, 38365, 36331, 45016, 47772, 41584, 57405,
     50516, 43772, 50091, 47098, 39558, 57478, 47690, 39000, 74483, 30274, 35000, 35000,
@@ -78,7 +78,7 @@ static const char* sFoulGrounds[] = {
     "Average",    "Average",    "Average",    "Average", "Average", "Average",    "Average"};
 
 // How many fans came to a game on average, or 0 where that is not known.
-static const int sAttendances[] = {
+const int cFEStadium::sAttendances[] = {
     31818, 41675, 31105, 37634, 40589, 23962, 29595, 43065, 35028, 28237, 23490, 22400,
     21031, 25461, 38121, 27179, 34300, 37531, 21107, 22091, 0,     36305, 40232, 28979,
     23457, 16139, 29399, 24437, 39138, 47788, 0,     0,     0,     0,     0,     0,
@@ -86,32 +86,32 @@ static const int sAttendances[] = {
     0,     0,     0,     0,     0,     0,     0,     0};
 
 // The usual wind, in miles an hour.
-static const unsigned char sWindSpeeds[] = {13, 6,  8,  10, 12, 11, 7,  5, 13, 10, 0,  10, 9, 9,
+const unsigned char cFEStadium::sWindSpeeds[] = {13, 6,  8,  10, 12, 11, 7,  5, 13, 10, 0,  10, 9, 9,
                                             12, 13, 8,  10, 7,  11, 8,  7, 14, 8,  11, 0,  9, 13,
                                             13, 10, 0,  10, 15, 10, 13, 7, 8,  18, 9,  0,  9, 10,
                                             12, 10, 16, 12, 6,  10, 5,  8, 8,  8,  10, 6,  5, 8};
 
 // How likely there is one, in percent.
-static const unsigned char sWindChances[] = {
+const unsigned char cFEStadium::sWindChances[] = {
     60, 80, 40, 80, 80, 80, 80, 80, 80, 80, 0,  80, 60, 60, 20, 80, 80, 80, 80,
     50, 50, 80, 80, 80, 40, 0,  80, 80, 80, 80, 0,  50, 0,  50, 50, 50, 50, 80,
     50, 0,  50, 0,  50, 50, 50, 0,  50, 50, 50, 50, 50, 50, 50, 50, 50, 50};
 
 // Where it blows, one of 16 directions.
-static const int sWindDirections[] = {10, 14, 12, 2,  14, 14, 6,  12, 10, 12, 0,  10, 4,  2,
+const int cFEStadium::sWindDirections[] = {10, 14, 12, 2,  14, 14, 6,  12, 10, 12, 0,  10, 4,  2,
                                       6,  10, 6,  12, 10, 6,  6,  12, 14, 0,  6,  0,  10, 12,
                                       2,  0,  14, 12, 10, 12, 10, 10, 6,  0,  2,  0,  0,  12,
                                       14, 2,  14, 14, 15, 13, 1,  14, 14, 14, 13, 12, 2,  14};
 
 // Which way the field lies, in degrees.
-static const short sHeadings[] = {
+const short cFEStadium::sHeadings[] = {
     180, 70,  45,  180, 45,  210, 45,  45, 90,  180, 90,  60, 45,  180, 60,  90,  60,  45, 150,
     135, 135, 100, 135, 135, 45,  135, 60, 180, 60,  135, 45, 135, 0,   90,  135, 90,  0,  90,
     0,   45,  135, 0,   90,  90,  0,   0,  45,  90,  135, 90, 45,  135, 135, 135, 135, 135};
 
 // How far the fences are from home plate, in feet, from left field to right field. Nothing
 // reads them.
-static const int sFences[][5] = {
+const int cFEStadium::sFences[][5] = {
     {332, 388, 400, 381, 325}, {333, 370, 404, 370, 333}, {328, 376, 402, 376, 335},
     {330, 372, 402, 375, 330}, {330, 371, 408, 371, 330}, {346, 402, 422, 379, 330},
     {347, 390, 415, 375, 350}, {330, 385, 395, 385, 330}, {315, 379, 420, 380, 302},
@@ -131,9 +131,6 @@ static const int sFences[][5] = {
     {340, 365, 440, 375, 325}, {325, 385, 400, 385, 325}, {325, 385, 400, 385, 325},
     {300, 385, 400, 385, 300}, {340, 365, 440, 375, 325}, {340, 365, 440, 375, 325},
     {340, 365, 440, 375, 325}, {340, 365, 440, 375, 325}};
-
-// Whether a ballpark that is a reward shows before it is bought.
-static const int sRewardKnown[] = {1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1};
 
 // The controllers of the two sides work the screen; it has none yet.
 cFEStadium::cFEStadium(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -766,22 +763,22 @@ void cFEStadium::ShowTeam(int park) {
 
 // The usual wind in the ballpark, in miles an hour.
 int GetBallparkWindSpeed(int park) {
-    return sWindSpeeds[park];
+    return cFEStadium::sWindSpeeds[park];
 }
 
 // The direction the wind usually has there.
 int GetBallparkWindDirection(int park) {
-    return sWindDirections[park];
+    return cFEStadium::sWindDirections[park];
 }
 
 // How likely there is a wind, in percent.
 int GetBallparkWindChance(int park) {
-    return sWindChances[park];
+    return cFEStadium::sWindChances[park];
 }
 
 // Which way the field lies.
 int GetBallparkHeading(int park) {
-    return sHeadings[park];
+    return cFEStadium::sHeadings[park];
 }
 
 // How many seats the ballpark has. The owner's has as many as were built.
@@ -790,7 +787,7 @@ int GetBallparkCapacity(int park) {
         cSeatingUpgrade* seats = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
         return seats->GetCapacity(seats->GetLevel());
     }
-    return sCapacities[park];
+    return cFEStadium::sCapacities[park];
 }
 
 // What grows in the ballpark.
@@ -810,7 +807,7 @@ const char* GetBallparkFoulGround(int park) {
 
 // How many fans come to a game on average.
 int GetBallparkAttendance(int park) {
-    return sAttendances[park];
+    return cFEStadium::sAttendances[park];
 }
 
 // Whether the ballpark is a reward that the profile in use has not bought. Without a profile all

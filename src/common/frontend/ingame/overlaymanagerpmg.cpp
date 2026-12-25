@@ -59,6 +59,11 @@ cPitchingGridRefill::cPitchingGridRefill(cTPScene* scene, cPitchingGrid* grid, i
     mDuration = duration;
 }
 
+// How much of a step is over never goes below 0 or above 1.
+static inline float ClampProgress(float progress) {
+    return CLAMP(progress, 0.0f, 1.0f);
+}
+
 // Waits after a pitch that took nothing away.
 cPitchingGridMiss::cPitchingGridMiss(cTPScene* scene, cPitchingGrid* grid, int id, float duration)
     : cSceneState(id, scene) {
@@ -68,14 +73,14 @@ cPitchingGridMiss::cPitchingGridMiss(cTPScene* scene, cPitchingGrid* grid, int i
 
 // Nothing ends the wait but a pitch.
 void cPitchingGridWait::Update() {
-    mTime += 1.0f / 60.0f;
+    Advance();
     mGrid->SetProgress(mDuration, mTime);
 }
 
 // The grid is ready: every cell can be seen through.
 void cPitchingGridWait::Enter() {
     mGrid->SetCellAlpha(cPitchingGrid::CELL_NORMAL, 0.6f);
-    mTime = 0.0f;
+    Restart();
 }
 
 // Does nothing.
@@ -83,7 +88,7 @@ void cPitchingGridWait::Leave() {}
 
 // The cells are at full strength while they shake.
 void cPitchingGridShake::Update() {
-    mTime += 1.0f / 60.0f;
+    Advance();
     mGrid->SetProgress(mDuration, mTime);
     float alpha = 1.0f;
     mGrid->SetCellAlpha(cPitchingGrid::CELL_HIT, alpha);
@@ -95,7 +100,7 @@ void cPitchingGridShake::Update() {
 // The player feels the hit too.
 void cPitchingGridShake::Enter() {
     mGrid->Rumble();
-    mTime = 0.0f;
+    Restart();
 }
 
 // Puts the cells back in place.
@@ -105,9 +110,9 @@ void cPitchingGridShake::Leave() {
 
 // The cells go from full strength to nothing.
 void cPitchingGridFade::Update() {
-    mTime += 1.0f / 60.0f;
+    Advance();
     mGrid->SetProgress(mDuration, mTime);
-    float alpha = 1.0f - GetProgress();
+    float alpha = 1.0f - ClampProgress(mTime / GetDuration());
     mGrid->SetCellAlpha(cPitchingGrid::CELL_HIT, alpha);
     if (mTime > mDuration)
         mGrid->Select(cPitchingGrid::STATE_DROP);
@@ -115,7 +120,7 @@ void cPitchingGridFade::Update() {
 
 // Starts the clock.
 void cPitchingGridFade::Enter() {
-    mTime = 0.0f;
+    Restart();
 }
 
 // Does nothing.
@@ -123,8 +128,8 @@ void cPitchingGridFade::Leave() {}
 
 // The cells above slide down.
 void cPitchingGridDrop::Update() {
-    float distance = 1.0f - GetProgress();
-    mTime += 1.0f / 60.0f;
+    float distance = 1.0f - ClampProgress(mTime / GetDuration());
+    Advance();
     mGrid->SetProgress(mDuration, mTime);
     mGrid->MoveCells(distance);
     if (mTime > mDuration)
@@ -134,7 +139,7 @@ void cPitchingGridDrop::Update() {
 // Finds out which cells drop, and how far.
 void cPitchingGridDrop::Enter() {
     mGrid->DropCells();
-    mTime = 0.0f;
+    Restart();
     SoundBankManager::Get()->Play(SOUND_blocks2_move, 0, 0, 0, 0);
 }
 
@@ -144,14 +149,14 @@ void cPitchingGridDrop::Leave() {}
 // Makes the new cells.
 void cPitchingGridRefill::Enter() {
     mGrid->AddCells();
-    mTime = 0.0f;
+    Restart();
 }
 
 // The new cells slide in from the top and fade in as they do.
 void cPitchingGridRefill::Update() {
-    mTime += 1.0f / 60.0f;
+    Advance();
     mGrid->SetProgress(mDuration, mTime);
-    float progress = GetProgress();
+    float progress = ClampProgress(mTime / GetDuration());
     float alpha = Interpolate(0.0f, progress, 0.6f);
     mGrid->SetCellAlpha(cPitchingGrid::CELL_NEW, alpha);
     mGrid->MoveCells(1.0f - progress);
@@ -166,12 +171,12 @@ void cPitchingGridRefill::Leave() {
 
 // Starts the clock.
 void cPitchingGridMiss::Enter() {
-    mTime = 0.0f;
+    Restart();
 }
 
 // The grid pauses until the time is up.
 void cPitchingGridMiss::Update() {
-    mTime += 1.0f / 60.0f;
+    Advance();
     mGrid->SetProgress(mDuration, mTime);
     if (mTime > mDuration)
         mGrid->Select(cPitchingGrid::STATE_WAIT);
@@ -232,17 +237,11 @@ void cPitchingGrid::Rumble() {
     }
 }
 
-// The corner of a cell that is nearest to the first one.
-inline void cPitchingGrid::GetTopLeft(int column, int row, COORD2& corner) const {
-    corner = mArea.mTopLeft;
-    corner.x -= mCellSize.x * column;
-    corner.y -= mCellSize.y * row;
-}
-
 // Puts a cell in the middle of its place in the grid.
 void cPitchingGrid::PlaceCell(int column, int row) {
-    COORD2 topLeft;
-    GetTopLeft(column, row, topLeft);
+    COORD2 topLeft = mArea.mTopLeft;
+    topLeft.x -= mCellSize.x * column;
+    topLeft.y -= mCellSize.y * row;
     COORD2 bottomRight = topLeft;
     bottomRight.x -= mCellSize.x;
     bottomRight.y -= mCellSize.y;
@@ -338,8 +337,9 @@ bool cPitchingGrid::FindCell(COORD2 point, int* column, int* row) {
     *row = -1;
     for (int i = 0; i < GetSize(); ++i) {
         for (int j = 0; j < GetSize(); ++j) {
-            COORD2 topLeft;
-            GetTopLeft(i, j, topLeft);
+            COORD2 topLeft = mArea.mTopLeft;
+            topLeft.x -= mCellSize.x * i;
+            topLeft.y -= mCellSize.y * j;
             COORD2 bottomRight = topLeft;
             bottomRight.x -= mCellSize.x;
             bottomRight.y -= mCellSize.y;

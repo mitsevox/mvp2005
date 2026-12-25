@@ -194,8 +194,10 @@ static bool CanBatNext(cGameSettings* settings, int side, cInGameTeam* team) {
 }
 
 // The players at bat and on the bases, in the order of GetScenarioBases.
-static const int sBasePlayers[] = {kScenarioBatter, kScenarioRunnerFirst, kScenarioRunnerSecond,
-                                   kScenarioRunnerThird};
+namespace {
+const int sBasePlayers[] = {kScenarioBatter, kScenarioRunnerFirst, kScenarioRunnerSecond,
+                            kScenarioRunnerThird};
+}
 
 // Whether a game can come to the situation.
 static bool IsPossible(cGameSettings* settings, int side, cInGameTeam* team, cInGameTeam* other) {
@@ -433,7 +435,6 @@ void cFEScenarioOptions::OnNavBar(int command, int pad) {
 
 // A starter is the more tired the later it is; a reliever has just come in.
 void cFEScenarioOptions::PickStamina(cGameSettings* settings) {
-    static const int sStamina[] = {90, 80, 70, 60, 50, 40, 30, 20, 10, 0};
     cDatabaseTableManager* tables = lbl_8061930C;
     cBackend* backend = lbl_806192E0->mGames[0];
     int inning = Min(settings->GetScenarioInning(), 10);

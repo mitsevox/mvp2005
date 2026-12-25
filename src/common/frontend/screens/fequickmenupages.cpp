@@ -13,6 +13,7 @@
 #include "common/frontend/ferect.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/screens/fequickcommands.h"
 #include "common/frontend/screens/fequickmenu.h"
 #include "common/input/controllers.h"
 #include "gc/exception/floatcolor.h"
@@ -371,12 +372,12 @@ void cQuickOtherDugoutPage::OnEnter() {
     ShowManager(side, mGroup->Get("MANAGER", true)->AsGroup());
 }
 
-// The fielders with a button, and the buttons in the same order.
-static const int sFielderPositions[] = {
-    POSITION_FIRST_BASE,  POSITION_SECOND_BASE,  POSITION_THIRD_BASE, POSITION_SHORTSTOP,
-    POSITION_RIGHT_FIELD, POSITION_CENTER_FIELD, POSITION_LEFT_FIELD};
+// The buttons of the fielders, and the fielders in the same order.
 static const char* sFielderButtons[] = {
     "BASE1", "BASE2", "BASE3", "SHORTSTOP", "RIGHTOUTFIELD", "CENTREOUTFIELD", "LEFTOUTFIELD"};
+const int cQuickDiamond::sFielderPositions[] = {
+    POSITION_FIRST_BASE,  POSITION_SECOND_BASE,  POSITION_THIRD_BASE, POSITION_SHORTSTOP,
+    POSITION_RIGHT_FIELD, POSITION_CENTER_FIELD, POSITION_LEFT_FIELD};
 
 // Home plate is at the bottom in the middle. First and third base are 36 units apart on the
 // screen, and the picture is 400 feet high.
@@ -479,7 +480,7 @@ void cQuickAlignmentPage::Init(cFEQuickMenu* menu, cFEGroup* group) {
 }
 
 // The rows of the outfield page, for a left-handed batter and for a right-handed one.
-static const int sOutfieldAlignments[][2] = {{kOutfieldAutomatic, kOutfieldAutomatic},
+const int cQuickOutfieldPage::sOutfieldAlignments[][2] = {{kOutfieldAutomatic, kOutfieldAutomatic},
                                              {kOutfieldStandard + 1, kOutfieldStandard},
                                              {kOutfieldSlapHitter + 1, kOutfieldSlapHitter},
                                              {kOutfieldPullHitter + 1, kOutfieldPullHitter},
@@ -508,7 +509,7 @@ void cQuickOutfieldPage::Init(cFEQuickMenu* menu, cFEGroup* group) {
 }
 
 // The rows of the outfield depth page.
-static const int sOutfieldDepths[] = {kDepthAutomatic, kDepthNormal, kDepthPlayDeep,
+const int cQuickOutfieldDepthPage::sOutfieldDepths[] = {kDepthAutomatic, kDepthNormal, kDepthPlayDeep,
                                       kDepthPlayShallow};
 
 // Moves the outfielders forward or back on the picture.
@@ -542,7 +543,7 @@ void cQuickOutfieldDepthPage::Init(cFEQuickMenu* menu, cFEGroup* group) {
 }
 
 // The rows of the infield page, for a left-handed batter and for a right-handed one.
-static const int sInfieldAlignments[][2] = {{kInfieldAutomatic, kInfieldAutomatic},
+const int cQuickInfieldPage::sInfieldAlignments[][2] = {{kInfieldAutomatic, kInfieldAutomatic},
                                             {kInfieldStandard + 1, kInfieldStandard},
                                             {kInfieldSlapHitter + 1, kInfieldSlapHitter},
                                             {kInfieldPullHitter + 1, kInfieldPullHitter},
@@ -573,7 +574,7 @@ void cQuickInfieldPage::Init(cFEQuickMenu* menu, cFEGroup* group) {
 }
 
 // The rows of the page for the corners, for a left-handed batter and for a right-handed one.
-static const int sInfieldOverrides[][2] = {{kOverrideAutomatic, kOverrideAutomatic},
+const int cQuickInfieldOverridePage::sInfieldOverrides[][2] = {{kOverrideAutomatic, kOverrideAutomatic},
                                            {kOverrideNone, kOverrideNone},
                                            {kOverrideBaseHitBunt, kOverrideBaseHitBunt},
                                            {kOverrideGuardLines + 1, kOverrideGuardLines}};

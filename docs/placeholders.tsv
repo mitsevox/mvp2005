@@ -924,8 +924,8 @@ symbol	Unk8055440C__10cOffseason	0x8055440C
 symbol	Unk70__15cStadiumUpgrade	0x805A2340
 symbol	Unk78__15cStadiumUpgrade	0x805A2348
 symbol	gUnk805B1CFC	0x805B1CFC
-symbol	sPlayerUnk1698	0x805C1698
-symbol	sPlayerUnk1794	0x805C1794
+symbol	_14cFEUnlockables.sPlayerUnk1698	0x805C1698
+symbol	_14cFEUnlockables.sPlayerUnk1794	0x805C1794
 symbol	kUnk805E50CC	0x805E50CC
 symbol	gUnk8060F700	0x8060F700
 symbol	sUnk8061ABD4	0x8061ABD4
