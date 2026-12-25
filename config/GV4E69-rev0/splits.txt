@@ -2464,6 +2464,9 @@ dolphin/os/OSTime.c:
 	.text       start:0x80438628 end:0x80438704
 	.data       start:0x80637998 end:0x806379F8
 
+dolphin/os/OSUtf.c:
+	.data       start:0x806379F8 end:0x80648C38
+
 dolphin/os/__ppc_eabi_init.c:
 	.text       start:0x80438704 end:0x80438778
 
@@ -2521,6 +2524,102 @@ dolphin/odemustubs/DebuggerDriver.c:
 libsn/dummy.c:
 	.text       start:0x8043EDC4 end:0x8043EFA4
 	.data       start:0x80649290 end:0x80649294
+
+libsn/tors.c:
+	.data       start:0x80649298 end:0x806492A8
+
+linkonce/vtables/gc/cardsession.s:
+	.data       start:0x806492A8 end:0x80649350
+
+linkonce/vtables/gc/nativepad.s:
+	.data       start:0x80649350 end:0x80649670
+
+linkonce/vtables/common/audio/audio_all.s:
+	.data       start:0x80649670 end:0x80649EC0
+
+linkonce/vtables/common/database/database_all.s:
+	.data       start:0x80649EC0 end:0x8064B738
+
+linkonce/vtables/common/frontend/frontend_all.s:
+	.data       start:0x8064B738 end:0x8065D448
+
+linkonce/vtables/gc/exception/exception_all.s:
+	.data       start:0x8065D448 end:0x8065D888
+
+linkonce/vtables/common/script/script_all.s:
+	.data       start:0x8065D888 end:0x8065ECE0
+
+linkonce/vtables/common/memorycard/memorycard_all.s:
+	.data       start:0x8065ECE0 end:0x8065EF70
+
+linkonce/vtables/common/ai/ai_all.s:
+	.data       start:0x8065EF70 end:0x80660650
+
+linkonce/vtables/common/ai/batter/batter_all.s:
+	.data       start:0x80660650 end:0x80660760
+
+linkonce/vtables/common/ai/fielder/fielder_all.s:
+	.data       start:0x80660760 end:0x80660D68
+
+linkonce/vtables/common/ai/pitcher/pitcher_all.s:
+	.data       start:0x80660D68 end:0x80660E60
+
+linkonce/vtables/common/ai/player/player_all.s:
+	.data       start:0x80660E60 end:0x806617B8
+
+linkonce/vtables/common/ai/runner/runner_all.s:
+	.data       start:0x806617B8 end:0x80661880
+
+linkonce/vtables/common/animation/animation_all.s:
+	.data       start:0x80661880 end:0x80664080
+
+linkonce/vtables/common/assetmanager/assetmanager_all.s:
+	.data       start:0x80664080 end:0x806643D0
+
+linkonce/vtables/common/camera/camera_all.s:
+	.data       start:0x806643D0 end:0x806647B8
+
+linkonce/vtables/common/input/input_all.s:
+	.data       start:0x806647B8 end:0x80664A78
+
+linkonce/vtables/common/geomlib/geomlib_all.s:
+	.data       start:0x80664A78 end:0x80664D18
+
+linkonce/vtables/common/interface/interface_all.s:
+	.data       start:0x80664D18 end:0x806650F8
+
+linkonce/vtables/common/render/render_all.s:
+	.data       start:0x806650F8 end:0x80665E30
+
+linkonce/vtables/common/replay/timelinesamples.s:
+	.data       start:0x80665E30 end:0x80665E60
+
+linkonce/vtables/common/debug/debug_all.s:
+	.data       start:0x80665E60 end:0x80667028
+
+linkonce/vtables/common/frontend/screens/screens_all.s:
+	.data       start:0x80667028 end:0x80682830
+
+linkonce/vtables/common/tourneylogic/tourneylogic_all.s:
+	.data       start:0x80682830 end:0x80684850
+
+linkonce/vtables/gamelib/corelib/Unk80377048.s:
+	.data       start:0x80684850 end:0x806849A0
+
+linkonce/vtables/gamelib/animlib/Unk8037B3AC.s:
+	.data       start:0x806849A0 end:0x806851C8
+
+linkonce/vtables/eagl/Unk803BA9DC.s:
+	.data       start:0x806851C8 end:0x80685280
+
+linkonce/vtables/eagl/Unk803BD944.s:
+	.data       start:0x80685280 end:0x80686740
+
+linkonce/vtables/eagl/rendercontext.s:
+	.data       start:0x80686740 end:0x80686800
+
+linkonce/vtables/eagl/texturerc.s:
+	.data       start:0x80686800 end:0x80686860
 
 libc/tolower.c:
 	.text       start:0x8043EFA4 end:0x8043EFC0
