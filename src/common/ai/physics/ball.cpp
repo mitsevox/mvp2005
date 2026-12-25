@@ -67,42 +67,43 @@ struct cBallparkConditions {
 static const cBallSurface kDefaultBallSurface = { 0.55f, 0.65f, 0.009f, 1.0f, 0.3f };
 static const cBallWall kDefaultBallWall = { 0.925f };
 static const cBallAir kDefaultBallAir = { 0.00014f, 0.00014f, 0.38f };
-// The faster ground of two domes, a wall that takes less speed from the ball and the thin air of a high ballpark.
+// The faster ground of two domes, a wall that takes less speed from the ball and the thin air of a
+// high ballpark.
 static const cBallSurface kTurfBallSurface = { 0.5f, 0.5f, 0.007f, 0.05f, 0.4f };
 static const cBallWall kLivelyBallWall = { 0.85f };
 static const cBallAir kThinBallAir = { 0.00012f, 0.00012f, 0.35f };
 static const cBallparkConditions kBallparkConditions[58] = {
-    { 8, 48, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 0, 41, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 1, 42, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 2, 43, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 18, 56, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 11, 50, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_ANAHDAY, STADIUM_ANAHNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_ARLIDAY, STADIUM_ARLINITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_BANKDAY, STADIUM_BANKNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_BUSHDAY, STADIUM_BUSHNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_ORIODAY, STADIUM_ORIONITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_GABADAY, STADIUM_GABANITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_COMEDAY, STADIUM_COMENITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 4, 45, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 40, 84, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_USCEDAY, STADIUM_USCENITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_RFKSDAY, STADIUM_RFKSNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_FENCDAY, STADIUM_FENCDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_CINEDAY, STADIUM_CINEDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 5, 46, &kDefaultBallSurface, &kDefaultBallWall, &kThinBallAir },
-    { 7, STADIUM_DODGNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 9, 49, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 13, 51, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 14, 52, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_COORDAY, STADIUM_COORNITE, &kDefaultBallSurface, &kDefaultBallWall, &kThinBallAir },
+    { STADIUM_DODGDAY, STADIUM_DODGNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_FENWDAY, STADIUM_FENWNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_JACODAY, STADIUM_JACONITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_KAUFDAY, STADIUM_KAUFNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_MILLDAY, STADIUM_MILLNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 17, 55, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_NETWDAY, STADIUM_NETWNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_SBCPDAY, STADIUM_SBCPNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_PNCPDAY, STADIUM_PNCPNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 24, 61, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 20, 58, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 25, STADIUM_SAFENITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_PROPDAY, STADIUM_PROPNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_PETODAY, STADIUM_PETONITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_SAFEDAY, STADIUM_SAFENITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_SHEADAY, STADIUM_SHEANITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 28, 64, &kTurfBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 30, 66, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_SKYDDAY, STADIUM_SKYDNITE, &kTurfBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_TURNDAY, STADIUM_TURNNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_MINUDAY, STADIUM_MINUNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 21, 59, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 31, 67, &kDefaultBallSurface, &kLivelyBallWall, &kDefaultBallAir },
-    { 32, 68, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 70, 70, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_CITIDAY, STADIUM_CITINITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_WRIGDAY, STADIUM_WRIGNITE, &kDefaultBallSurface, &kLivelyBallWall, &kDefaultBallAir },
+    { STADIUM_YANKDAY, STADIUM_YANKNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_METRDOME, STADIUM_METRDOME, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_OLYMDOME, STADIUM_OLYMDOME, &kTurfBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_TROPDOME, STADIUM_TROPDOME, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_HIRANITE, STADIUM_HIRANITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
@@ -110,14 +111,14 @@ static const cBallparkConditions kBallparkConditions[58] = {
     { STADIUM_CROSDAY, STADIUM_CROSDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_FORBDAY, STADIUM_FORBDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_GRIFDAY, STADIUM_GRIFDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 21, 59, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_CITIDAY, STADIUM_CITINITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_POLODAY, STADIUM_POLODAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_SHIBDAY, STADIUM_SHIBDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_SPOTDAY, STADIUM_SPOTDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_TIGRNITE, STADIUM_TIGRNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 33, 33, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_A001DAY, STADIUM_A001DAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_A002DAY, STADIUM_A002DAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 36, 36, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_A003DAY, STADIUM_A003DAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_AAA1NITE, STADIUM_AAA1NITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_AAA2NITE, STADIUM_AAA2NITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_AAA3NITE, STADIUM_AAA3NITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
@@ -1924,7 +1925,8 @@ void cBallActor::CheckIvyDouble()
 {
     if (mScene->mMode == 0) {
         int stadium = mScene->mBackend->mConditions->mStadium;
-        if ((stadium == 67 || stadium == 31) && mAction == BALL_HIT && mPoseState == BALL_ROLLING) {
+        if ((stadium == STADIUM_WRIGNITE || stadium == STADIUM_WRIGDAY) && mAction == BALL_HIT &&
+            mPoseState == BALL_ROLLING) {
             cUmpireAI* umpireAI = mScene->mUnk700->mUmpireAI;
             if (umpireAI->HasBallRuling() && !umpireAI->HasDeadBallRuling()) {
                 COORD3 position = mPosition;

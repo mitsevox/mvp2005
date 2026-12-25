@@ -9,11 +9,11 @@
 
 #include <string.h>
 
-// The controller that moves the replay's clock with its stick, or -1.
+// The controller that moves the replay's clock with its triggers, or -1.
 extern int lbl_80620418;
-// The range its stick positions are held to.
-static float gReplayStickStart = 0.15f;
-static float gReplayStickEnd = 1.0f;
+// How far a trigger is pressed before it counts, and where it counts in full.
+static float gScrubTriggerStart = 0.15f;
+static float gScrubTriggerEnd = 1.0f;
 int gUnk8061CA24 = 0; // nothing reads this
 // Whether the main layer's clock is under the replay's control.
 extern int gReplayActive;
@@ -62,7 +62,7 @@ cPresentationView* cSceneBase::GetLayer(int layer)
     return mLayers[layer];
 }
 
-// Up on the stick moves forward and down moves back, faster the further it is pushed. The time
+// The right trigger moves forward and the left one back, faster the further it is pressed. The time
 // never goes below the oldest frame still recorded.
 float cSceneBase::ScrubReplayTime(cPresentationView* layer)
 {
@@ -73,10 +73,11 @@ float cSceneBase::ScrubReplayTime(cPresentationView* layer)
         float step = 0.0f;
         float back = ReadControllerValue(controller, 0x2E);
         float forward = ReadControllerValue(controller, 0x2F);
-        back = InterpolateSceneValue(gReplayStickStart, CLAMP(back, gReplayStickStart, gReplayStickEnd),
-                                     gReplayStickEnd);
-        forward = InterpolateSceneValue(gReplayStickStart, CLAMP(forward, gReplayStickStart, gReplayStickEnd),
-                                        gReplayStickEnd);
+        back = InterpolateSceneValue(gScrubTriggerStart, CLAMP(back, gScrubTriggerStart, gScrubTriggerEnd),
+                                     gScrubTriggerEnd);
+        forward = InterpolateSceneValue(gScrubTriggerStart,
+                                        CLAMP(forward, gScrubTriggerStart, gScrubTriggerEnd),
+                                        gScrubTriggerEnd);
         back *= back;
         forward *= forward;
         step = speed * (forward - back);

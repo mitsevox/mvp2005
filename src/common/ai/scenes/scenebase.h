@@ -81,7 +81,7 @@ public:
     int mUnk55C;                 // 0x55C cleared by Reset
 
 private:
-    // The replay time that the right stick of the watching controller moves to.
+    // The replay time that the triggers of the watching controller move to.
     float ScrubReplayTime(cPresentationView* layer);
 };
 

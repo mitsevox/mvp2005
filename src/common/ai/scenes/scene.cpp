@@ -1704,9 +1704,6 @@ void cTPScene::CreateBatPhysics()
 {
 }
 
-// Only the loop below calls it, and that loop never runs.
-void ReadDebugPlayerID(const char* name, int* playerID);
-
 inline void ReadDebugPitcher(const char* name, int* playerID, int* stamina)
 {
     *playerID = 0;
@@ -1744,7 +1741,7 @@ void cTPScene::LoadDebugPitcher(int side)
         int count = ReadDebugNumber(name);
         for (int i = 0; i < count; ++i) {
             sprintf(name, "debug_pitcher_%s_%d", side == TEAM_HOME ? "home" : "away", i);
-            ReadDebugPlayerID(name, &playerID);
+            ReadDebugPitcher(name, &playerID, &stamina);
         }
     }
 }

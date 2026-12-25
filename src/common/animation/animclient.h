@@ -1,6 +1,5 @@
 // animclient.h: the named objects that the presentation layers draw and the replays record. The file
-// name and every name here are ours. Every game object reads these classes before cSceneObject, by
-// the order of their inline functions' constants (evidence.tsv).
+// name and every name here are ours.
 #ifndef ANIMCLIENT_H
 #define ANIMCLIENT_H
 

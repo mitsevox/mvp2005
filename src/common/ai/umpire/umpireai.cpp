@@ -21,7 +21,7 @@
 #include "common/render/debugtext.h"
 #include "gc/exception/basepositions.h"
 
-// The parts of the strike zone and what is around them. Nothing reads the names.
+// The nine parts of the strike zone. Nothing reads the names.
 const char* gStrikeZoneNames[9] = {
     "STRIKEZONE_LOW_MIDDLE",    "STRIKEZONE_LOW_INSIDE",    "STRIKEZONE_LOW_OUTSIDE",
     "STRIKEZONE_MIDDLE_MIDDLE", "STRIKEZONE_MIDDLE_INSIDE", "STRIKEZONE_MIDDLE_OUTSIDE",

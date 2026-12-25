@@ -12,7 +12,7 @@
 #include "common/script/scriptflow.h"
 #include "common/ai/general/emotionmixer.h"
 
-// Nothing reads this. It is defined here because it stands before the debug pages' own data.
+// Nothing reads this.
 static int sUnk8061E4C8 = 1;
 
 #include "common/debug/debugpages.h"
