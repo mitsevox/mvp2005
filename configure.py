@@ -179,6 +179,9 @@ config.asflags = [
 # response files. The link script is config/<VERSION>/ldscript.tpl (a GNU-style script).
 config.sn_linker = "ProDG/3.9.3"
 config.ldflags = []
+# The mode code (menu screens and franchise): its .text follows the SDK's, its data precedes the
+# libraries'. The link script names the same two objects (docs/compiler.md "Linker").
+config.late_text = (0x8043FDB8, "text")
 
 # Use for any additional files that should cause a re-configure when modified
 config.reconfig_deps = [Path("config/targets.json"), Path("tools/targets.py")]
