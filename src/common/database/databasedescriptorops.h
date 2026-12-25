@@ -4,6 +4,170 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databasetablemanager.h"
 #include "gamelib/corelib/hashtable.h"
+#include "realcore/realmem.h"
+
+// In progress. This index owns rows of 60 bytes.
+class DatabaseLookupMainRowIndex : public cDatabaseIndex {
+public:
+    DatabaseLookupMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseLookupMainRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    // The average of the club's players, from 0 to 1, in each part of the game and in all of them.
+    float ReadHittingAverage(unsigned int row);
+    float ReadFieldingAverage(unsigned int row);
+    float ReadFieldingAverageAgain(unsigned int row);
+    float ReadBaserunningAverage(unsigned int row);
+    float ReadOverallAverage(unsigned int row);
+
+private:
+    // In progress. The meanings of the packed fields are unresolved.
+    struct Row {
+        unsigned int mField0 : 4;
+        unsigned int mField1 : 5;
+        unsigned int mField2 : 7;
+        unsigned int mField3 : 2;
+        unsigned int mField4 : 1;
+        unsigned int mField5 : 4;
+        unsigned int mField6 : 2;
+        unsigned int mField7 : 4;
+        unsigned int mField8 : 2;
+        unsigned int mUnknownBits00 : 1; // Bits outside the modeled integer fields.
+        unsigned int mField9 : 2;
+        unsigned int mField10 : 2;
+        unsigned int mField11 : 2;
+        unsigned int mField12 : 2;
+        unsigned int mField13 : 2;
+        unsigned int mField14 : 2;
+        unsigned int mField15 : 2;
+        unsigned int mField16 : 2;
+        unsigned int mField17 : 2;
+        unsigned int mField18 : 2;
+        unsigned int mField19 : 2;
+        unsigned int mField20 : 2;
+        unsigned int mField21 : 2;
+        unsigned int mField22 : 2;
+        unsigned int mField23 : 2;
+        unsigned int mField24 : 2;
+        unsigned int mField25 : 2;
+        unsigned int mField26 : 2;
+        unsigned int mField27 : 2;
+        unsigned int mField28 : 2;
+        unsigned int mField29 : 2;
+        unsigned int mField30 : 2;
+        unsigned int mField31 : 2;
+        unsigned int mField32 : 2;
+        unsigned int mField33 : 2;
+        unsigned int mField34 : 2;
+        unsigned int mField35 : 2;
+        unsigned int mField36 : 2;
+        unsigned int mField37 : 2;
+        unsigned int mField38 : 2;
+        unsigned int mField39 : 2;
+        unsigned int mField40 : 2;
+        unsigned int mField41 : 2;
+        unsigned int mField42 : 2;
+        unsigned int mField43 : 2;
+        unsigned int mField44 : 2;
+        unsigned int mField45 : 2;
+        unsigned int mField46 : 2;
+        unsigned int mField47 : 2;
+        unsigned int mField48 : 2;
+        unsigned int mField49 : 2;
+        unsigned int mField50 : 2;
+        unsigned int mField51 : 2;
+        unsigned int mField52 : 2;
+        unsigned int mField53 : 2;
+        unsigned int mField54 : 3;
+        unsigned int mField55 : 3;
+        char mID[4];
+        char mName[20];
+        char mAbbreviation[4];
+        char mCity[14];
+        char mUnknown3A[2]; // Final record bytes are unmodeled.
+    };
+    Row* mRows;
+};
+
+// In progress. The lookup index owns four consecutive byte columns per row.
+class DatabaseLookupByteRowIndex : public cDatabaseIndex {
+public:
+    DatabaseLookupByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseLookupByteRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float SumIntegerColumns02(unsigned int row);
+    float SumIntegerColumns13(unsigned int row);
+    float SumFloatColumns34(unsigned int row);
+    float SumIntegerColumns01(unsigned int row);
+    float SumIntegerColumns23(unsigned int row);
+    float ReadFloatColumn0Share(unsigned int row);
+    float ReadIntegerColumn0Share(unsigned int row);
+    float ReadIntegerColumn2Share(unsigned int row);
+
+private:
+    struct Row {
+        unsigned char mBytes[4];
+    };
+    Row* mRows;
+};
+
+// In progress. This index owns rows of 4 bytes.
+class DatabaseLookupTailRowIndex : public cDatabaseIndex {
+public:
+    DatabaseLookupTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseLookupTailRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float ReadIntegerColumn0Share(unsigned int row);
+
+private:
+    // The two numeric columns occupy one halfword each.
+    struct Row {
+        unsigned short mField0;
+        unsigned short mField1;
+    };
+    Row* mRows;
+};
 
 // In progress. The backing array holds 48-byte records with two text fields.
 class DatabaseWideRowIndex : public cDatabaseIndex {
@@ -19,9 +183,12 @@ public:
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
 
-private:
     float ReadField3WithOffset(unsigned int row);
     float ReadField4WithOffset(unsigned int row);
     float ReadDateMonth(unsigned int row);
@@ -29,7 +196,6 @@ private:
     float ReadDateDay(unsigned int row);
     float ReadSalary(unsigned int row);
 
-public:
     struct Row {
         unsigned int mUnknownBits00 : 8; // Unmodeled bits.
         unsigned int mBirthday : 16;
@@ -102,13 +268,563 @@ public:
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
 
     DatabaseCompactIndexRow* GetRow(unsigned int row);
     const DatabaseCompactIndexRow* GetRow(unsigned int row) const;
 
 private:
     DatabaseCompactIndexRow* mRows;
+};
+
+// In progress. The backing array holds 60-byte records.
+class DatabaseExtendedMainRowIndex : public cDatabaseIndex {
+public:
+    DatabaseExtendedMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseExtendedMainRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float ReadField2WithOffset(unsigned int row);
+    float ReadField3WithOffset(unsigned int row);
+    float ReadBirthMonth(unsigned int row);
+    float ReadBirthYear(unsigned int row);
+    float ReadBirthDay(unsigned int row);
+    float ReadSalary(unsigned int row);
+
+private:
+    struct Row {
+        unsigned short mField0;
+        unsigned short mField1;
+        unsigned int mField2 : 6;
+        unsigned int mField3 : 8;
+        unsigned int mField4 : 7;
+        unsigned int mField5 : 4;
+        unsigned int mField6 : 5;
+        unsigned int mField7 : 2;
+        unsigned int mField8 : 2;
+        unsigned int mField9 : 1;
+        unsigned int mField10 : 3;
+        unsigned int mField11 : 1;
+        unsigned int mField12 : 4;
+        unsigned int mField13 : 7;
+        unsigned int mField14 : 4;
+        unsigned int mField15 : 4;
+        unsigned int mField16 : 4;
+        unsigned int mUnknownBits08 : 2; // Bits outside the indexed fields.
+        unsigned int mField17 : 4;
+        unsigned int mField18 : 4;
+        unsigned int mField19 : 4;
+        unsigned int mField20 : 4;
+        unsigned int mField21 : 4;
+        unsigned int mField22 : 3;
+        unsigned int mField23 : 1;
+        unsigned char mField24;
+        unsigned int mField25 : 3;
+        unsigned int mField26 : 2;
+        unsigned int mField27 : 2;
+        unsigned int mField28 : 8;
+        unsigned int mField29 : 7;
+        unsigned int mField30 : 7;
+        unsigned int mUnknownBits10 : 3; // Bits outside the indexed fields.
+        unsigned char mField31;
+        unsigned int mField32 : 1;
+        unsigned int mField33 : 7;
+        unsigned int mField34 : 1;
+        unsigned int mField35 : 4;
+        unsigned int mField36 : 4;
+        unsigned int mField37 : 3;
+        unsigned int mField38 : 3;
+        unsigned int mUnknownBits14 : 1; // Bits outside the indexed fields.
+        unsigned int mField39 : 3;
+        unsigned int mField40 : 3;
+        unsigned int mField41 : 2;
+        unsigned int mField42 : 2;
+        unsigned int mField43 : 3;
+        unsigned int mField44 : 10;
+        unsigned int mField45 : 1;
+        unsigned int mField46 : 2;
+        unsigned int mField47 : 2;
+        unsigned int mField48 : 1;
+        unsigned int mUnknownBits18 : 3; // Bits outside the indexed fields.
+        unsigned int mField49 : 7;
+        unsigned int mField50 : 5;
+        unsigned int mField51 : 1;
+        unsigned int mField52 : 2;
+        unsigned int mField53 : 2;
+        unsigned int mField54 : 3;
+        unsigned int mUnknownBits1E : 4; // Bits between the numeric fields and the first string.
+        char mFirstText[12];
+        char mSecondText[15];
+        char mUnknown3A[2]; // Storage after the text fields.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 16-byte records.
+class DatabaseExtendedSideRowIndex : public cDatabaseIndex {
+public:
+    DatabaseExtendedSideRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseExtendedSideRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* source, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+private:
+    struct Row {
+        unsigned int mField0 : 7;
+        unsigned int mField1 : 7;
+        unsigned int mField2 : 2;
+        unsigned int mField3 : 2;
+        unsigned int mField4 : 2;
+        unsigned int mField5 : 2;
+        unsigned int mField6 : 2;
+        unsigned int mField7 : 2;
+        unsigned int mField8 : 2;
+        unsigned int mField9 : 2;
+        unsigned int mField10 : 2;
+        unsigned int mField11 : 4;
+        unsigned int mField12 : 4;
+        unsigned int mField13 : 4;
+        unsigned int mField14 : 4;
+        unsigned int mField15 : 4;
+        unsigned int mField16 : 4;
+        unsigned int mField17 : 4;
+        unsigned int mField18 : 4;
+        unsigned int mField19 : 4;
+        unsigned int mField20 : 7;
+        unsigned int mField21 : 7;
+        unsigned int mField22 : 7;
+        unsigned int mField23 : 7;
+        unsigned int mField24 : 7;
+        unsigned int mField25 : 7;
+        unsigned int mField26 : 7;
+        unsigned int mUnknownBits0C : 11; // Bits with no modeled field.
+    };
+    Row* mRows;
+};
+
+// In progress. This index owns rows of 4 bytes.
+class DatabaseExtendedByteRowIndex : public cDatabaseIndex {
+public:
+    DatabaseExtendedByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseExtendedByteRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    // The table has no texts.
+    virtual char* ReadText(int, unsigned int, char* output)
+    {
+        return strcpy(output, gEmptyText);
+    }
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int, unsigned int, const char*, int) {}
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float ReadIntegerColumn1Share(unsigned int row);
+
+private:
+    struct Row {
+        unsigned char mField0;
+        unsigned char mField1;
+        unsigned int mField2 : 7;
+        unsigned int mField3 : 8;
+        unsigned int mUnknownBit00 : 1; // Unmodeled low bit.
+    };
+    Row* mRows;
+};
+
+// In progress. This index owns rows of 12 bytes.
+class DatabaseExtendedRow12Index : public cDatabaseIndex {
+public:
+    DatabaseExtendedRow12Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseExtendedRow12Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    // The table has no texts.
+    virtual char* ReadText(int, unsigned int, char* output)
+    {
+        return strcpy(output, gEmptyText);
+    }
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int, unsigned int, const char*, int) {}
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float SumIntegerColumns2340(unsigned int row);
+    float ReadRemainingIntegerColumn11(unsigned int row);
+    float ReadSummedColumnRate(unsigned int row);
+    float ReadCombinedColumnRate(unsigned int row);
+    float ReadWeightedIntegerColumnSum(unsigned int row);
+    float ReadWeightedColumnRate(unsigned int row);
+    float SumRoundedColumnRates(unsigned int row);
+    float SumIntegerColumns6And10(unsigned int row);
+
+private:
+    // In progress. Three packed words hold the unsigned columns.
+    struct Row {
+        unsigned int mField0 : 7;
+        unsigned int mField1 : 8;
+        unsigned int mField2 : 8;
+        unsigned int mField3 : 7;
+        unsigned int mUnknownBits00 : 2; // Low bits outside the observed integer fields.
+        unsigned int mField4 : 7;
+        unsigned int mField5 : 8;
+        unsigned int mField6 : 8;
+        unsigned int mField7 : 7;
+        unsigned int mUnknownBits04 : 2; // Low bits outside the observed integer fields.
+        unsigned int mField8 : 7;
+        unsigned int mField9 : 7;
+        unsigned int mField10 : 7;
+        unsigned int mField11 : 10;
+        unsigned int mUnknownBit08 : 1; // Low bit outside the observed integer fields.
+    };
+    Row* mRows;
+};
+
+// In progress. This index owns rows of 4 bytes.
+class DatabaseExtendedPackedRowIndex : public cDatabaseIndex {
+public:
+    DatabaseExtendedPackedRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseExtendedPackedRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    // The table has no texts.
+    virtual char* ReadText(int, unsigned int, char* output)
+    {
+        return strcpy(output, gEmptyText);
+    }
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int, unsigned int, const char*, int) {}
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float SumIntegerColumns021(unsigned int row);
+    float ReadIntegerColumn02Share(unsigned int row);
+
+private:
+    // The three columns share one packed word.
+    struct Row {
+        unsigned int mField0 : 11;
+        unsigned int mField1 : 6;
+        unsigned int mField2 : 10;
+        unsigned int mUnknownBits00 : 5; // Unmodeled low bits.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 12-byte records.
+class DatabaseAuxiliaryPairRowIndex : public cDatabaseIndex {
+public:
+    DatabaseAuxiliaryPairRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseAuxiliaryPairRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    // The table has no texts.
+    virtual char* ReadText(int, unsigned int, char* output)
+    {
+        return strcpy(output, gEmptyText);
+    }
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int, unsigned int, const char*, int) {}
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float AccumulateWeightedIntegerColumns12(unsigned int row);
+    float ReadScaledColumn6Rate(unsigned int row);
+    float ReadIntegerColumn3Share(unsigned int row);
+    float ReadFloatColumn3(unsigned int row);
+    float SumIntegerColumns78(unsigned int row);
+    float ReadFloatColumn5(unsigned int row);
+    float ReadFloatColumn6(unsigned int row);
+    float ReadFloatColumn7(unsigned int row);
+
+private:
+    struct Row {
+        unsigned char mField0;
+        unsigned int mField1 : 9;
+        unsigned int mField2 : 2;
+        unsigned int mField3 : 6;
+        unsigned int mField4 : 6;
+        unsigned int mUnknownBits00 : 1; // Bits with no modeled field.
+        unsigned char mField5;
+        unsigned char mField6;
+        unsigned int mField7 : 7;
+        unsigned int mField8 : 7;
+        unsigned int mUnknownBits04 : 2; // Bits with no modeled field.
+        unsigned int mField9 : 6;
+        unsigned int mField10 : 6;
+        unsigned int mField11 : 6;
+        unsigned int mField12 : 6;
+        unsigned int mField13 : 6;
+        unsigned int mUnknownBits08 : 2; // Bits with no modeled field.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 12-byte records.
+class DatabaseAuxiliaryGroupRowIndex : public cDatabaseIndex {
+public:
+    DatabaseAuxiliaryGroupRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseAuxiliaryGroupRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    // The table has no texts.
+    virtual char* ReadText(int, unsigned int, char* output)
+    {
+        return strcpy(output, gEmptyText);
+    }
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int, unsigned int, const char*, int) {}
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float SumIntegerColumns4567(unsigned int row);
+    float SumWeightedIntegerColumns4567(unsigned int row);
+    float ReadColumnSumRate(unsigned int row);
+    float ReadCombinedColumnRate(unsigned int row);
+    float ReadWeightedColumnRate(unsigned int row);
+    float SumCombinedAndWeightedColumnRates(unsigned int row);
+    float ReadNonnegativeColumnDifference(unsigned int row);
+
+private:
+    struct Row {
+        unsigned char mField0;
+        unsigned int mField1 : 6;
+        unsigned int mField2 : 9;
+        unsigned int mField3 : 7;
+        unsigned int mUnknownBits00 : 2; // Bits with no modeled field.
+        unsigned char mField4;
+        unsigned int mField5 : 6;
+        unsigned int mField6 : 6;
+        unsigned int mField7 : 7;
+        unsigned int mField8 : 5;
+        unsigned int mField9 : 5;
+        unsigned int mField10 : 10;
+        unsigned int mUnknownBits08 : 17; // Bits with no modeled field.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 20-byte records.
+class DatabaseAuxiliaryMainRowIndex : public cDatabaseIndex {
+public:
+    DatabaseAuxiliaryMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseAuxiliaryMainRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    // The table has no texts.
+    virtual char* ReadText(int, unsigned int, char* output)
+    {
+        return strcpy(output, gEmptyText);
+    }
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int, unsigned int, const char*, int) {}
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    // How good each of the pitcher's pitches is, from 0 to 1. A pitch that the pitcher lacks gives 0.
+    float ReadFastballScore(unsigned int row);
+    float ReadPitch2Score(unsigned int row);
+    float ReadPitch3Score(unsigned int row);
+    float ReadPitch4Score(unsigned int row);
+    float ReadPitch5Score(unsigned int row);
+
+private:
+    struct Row {
+        unsigned int mField0 : 7;
+        unsigned int mField1 : 4;
+        unsigned int mField2 : 1;
+        unsigned int mField3 : 1;
+        unsigned int mField4 : 7;
+        unsigned int mField5 : 7;
+        unsigned int mField6 : 4;
+        unsigned int mUnknownBits00 : 1; // Bits with no modeled field.
+        unsigned int mField7 : 4;
+        unsigned int mField8 : 3;
+        unsigned int mField9 : 7;
+        unsigned int mField10 : 7;
+        unsigned int mField11 : 4;
+        unsigned int mField12 : 4;
+        unsigned int mField13 : 3;
+        unsigned int mField14 : 7;
+        unsigned int mField15 : 7;
+        unsigned int mField16 : 4;
+        unsigned int mField17 : 4;
+        unsigned int mField18 : 3;
+        unsigned int mField19 : 7;
+        unsigned int mField20 : 7;
+        unsigned int mField21 : 4;
+        unsigned int mField22 : 4;
+        unsigned int mField23 : 3;
+        unsigned int mField24 : 7;
+        unsigned int mField25 : 7;
+        unsigned int mField26 : 7;
+        unsigned int mField27 : 7;
+        unsigned int mUnknownBits10 : 18; // Bits with no modeled field.
+    };
+    Row* mRows;
+};
+
+// The type of a pitcher's first pitch. The others have the type of their column.
+enum { PITCHTYPE_FASTBALL = 0 };
+
+// Scores a pitch from its ratings, from 0 to 1.
+float ScorePitch(int type, float movement, float description, float control, float velocity);
+
+// In progress. This index owns rows of 16 bytes.
+class DatabaseAuxiliaryTailRow16Index : public cDatabaseIndex {
+public:
+    DatabaseAuxiliaryTailRow16Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseAuxiliaryTailRow16Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    // The table has no texts.
+    virtual char* ReadText(int, unsigned int, char* output)
+    {
+        return strcpy(output, gEmptyText);
+    }
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int, unsigned int, const char*, int) {}
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float ReadIntegerColumn2PerColumn1(unsigned int row);
+
+private:
+    // In progress. Four packed words hold the unsigned columns.
+    struct Row {
+        unsigned int mField0 : 12;
+        unsigned int mField1 : 14;
+        unsigned int mUnknownBits00 : 6; // Low bits outside the observed integer fields.
+        unsigned int mField2 : 13;
+        unsigned int mField3 : 10;
+        unsigned int mUnknownBits04 : 9; // Low bits outside the observed integer fields.
+        unsigned int mField4 : 12;
+        unsigned int mField5 : 12;
+        unsigned int mUnknownBits08 : 8; // Low bits outside the observed integer fields.
+        unsigned int mField6 : 11;
+        unsigned int mUnknownBits0C : 21; // Low bits outside the observed integer fields.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 12-byte records.
+class DatabaseAuxiliaryTailRowIndex : public cDatabaseIndex {
+public:
+    DatabaseAuxiliaryTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseAuxiliaryTailRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    // The table has no texts.
+    virtual char* ReadText(int, unsigned int, char* output)
+    {
+        return strcpy(output, gEmptyText);
+    }
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int, unsigned int, const char*, int) {}
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+
+    float ReadScaledColumn1Rate(unsigned int row);
+
+private:
+    struct Row {
+        unsigned int mField0 : 11;
+        unsigned int mField1 : 12;
+        unsigned int mField2 : 9;
+        unsigned int mField3 : 10;
+        unsigned int mField4 : 10;
+        unsigned int mField5 : 12;
+        unsigned int mField6 : 13;
+        unsigned int mField7 : 13;
+        unsigned int mField8 : 2;
+        unsigned int mUnknownBits08 : 4; // Bits with no modeled field.
+    };
+    Row* mRows;
 };
 
 // In progress. Owns the packed 84-byte records selected by the payload index.
@@ -212,658 +928,6 @@ private:
         unsigned int mField11 : 11;
         unsigned int mField12 : 11;
         unsigned int mUnknownBits0C : 21; // Unmodeled trailing bits in this word.
-    };
-    Row* mRows;
-};
-
-// In progress. The backing array holds 20-byte records.
-class DatabaseAuxiliaryMainRowIndex : public cDatabaseIndex {
-public:
-    DatabaseAuxiliaryMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseAuxiliaryMainRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    // How good each of the pitcher's pitches is, from 0 to 1. A pitch that the pitcher lacks gives 0.
-    float ReadFastballScore(unsigned int row);
-    float ReadPitch2Score(unsigned int row);
-    float ReadPitch3Score(unsigned int row);
-    float ReadPitch4Score(unsigned int row);
-    float ReadPitch5Score(unsigned int row);
-
-    struct Row {
-        unsigned int mField0 : 7;
-        unsigned int mField1 : 4;
-        unsigned int mField2 : 1;
-        unsigned int mField3 : 1;
-        unsigned int mField4 : 7;
-        unsigned int mField5 : 7;
-        unsigned int mField6 : 4;
-        unsigned int mUnknownBits00 : 1; // Bits with no modeled field.
-        unsigned int mField7 : 4;
-        unsigned int mField8 : 3;
-        unsigned int mField9 : 7;
-        unsigned int mField10 : 7;
-        unsigned int mField11 : 4;
-        unsigned int mField12 : 4;
-        unsigned int mField13 : 3;
-        unsigned int mField14 : 7;
-        unsigned int mField15 : 7;
-        unsigned int mField16 : 4;
-        unsigned int mField17 : 4;
-        unsigned int mField18 : 3;
-        unsigned int mField19 : 7;
-        unsigned int mField20 : 7;
-        unsigned int mField21 : 4;
-        unsigned int mField22 : 4;
-        unsigned int mField23 : 3;
-        unsigned int mField24 : 7;
-        unsigned int mField25 : 7;
-        unsigned int mField26 : 7;
-        unsigned int mField27 : 7;
-        unsigned int mUnknownBits10 : 18; // Bits with no modeled field.
-    };
-    Row* mRows;
-};
-
-// The type of a pitcher's first pitch. The others have the type of their column.
-enum { PITCHTYPE_FASTBALL = 0 };
-
-// Scores a pitch from its ratings, from 0 to 1.
-float ScorePitch(int type, float movement, float description, float control, float velocity);
-
-// In progress. The backing array holds 12-byte records.
-class DatabaseAuxiliaryTailRowIndex : public cDatabaseIndex {
-public:
-    DatabaseAuxiliaryTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseAuxiliaryTailRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float ReadScaledColumn1Rate(unsigned int row);
-
-    struct Row {
-        unsigned int mField0 : 11;
-        unsigned int mField1 : 12;
-        unsigned int mField2 : 9;
-        unsigned int mField3 : 10;
-        unsigned int mField4 : 10;
-        unsigned int mField5 : 12;
-        unsigned int mField6 : 13;
-        unsigned int mField7 : 13;
-        unsigned int mField8 : 2;
-        unsigned int mUnknownBits08 : 4; // Bits with no modeled field.
-    };
-    Row* mRows;
-};
-
-// In progress. The backing array holds 12-byte records.
-class DatabaseAuxiliaryPairRowIndex : public cDatabaseIndex {
-public:
-    DatabaseAuxiliaryPairRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseAuxiliaryPairRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float AccumulateWeightedIntegerColumns12(unsigned int row);
-    float ReadScaledColumn6Rate(unsigned int row);
-    float ReadIntegerColumn3Share(unsigned int row);
-    float ReadFloatColumn3(unsigned int row);
-    float SumIntegerColumns78(unsigned int row);
-    float ReadFloatColumn5(unsigned int row);
-    float ReadFloatColumn6(unsigned int row);
-    float ReadFloatColumn7(unsigned int row);
-
-    struct Row {
-        unsigned char mField0;
-        unsigned int mField1 : 9;
-        unsigned int mField2 : 2;
-        unsigned int mField3 : 6;
-        unsigned int mField4 : 6;
-        unsigned int mUnknownBits00 : 1; // Bits with no modeled field.
-        unsigned char mField5;
-        unsigned char mField6;
-        unsigned int mField7 : 7;
-        unsigned int mField8 : 7;
-        unsigned int mUnknownBits04 : 2; // Bits with no modeled field.
-        unsigned int mField9 : 6;
-        unsigned int mField10 : 6;
-        unsigned int mField11 : 6;
-        unsigned int mField12 : 6;
-        unsigned int mField13 : 6;
-        unsigned int mUnknownBits08 : 2; // Bits with no modeled field.
-    };
-    Row* mRows;
-};
-
-// In progress. The backing array holds 12-byte records.
-class DatabaseAuxiliaryGroupRowIndex : public cDatabaseIndex {
-public:
-    DatabaseAuxiliaryGroupRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseAuxiliaryGroupRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float SumIntegerColumns4567(unsigned int row);
-    float SumWeightedIntegerColumns4567(unsigned int row);
-    float ReadColumnSumRate(unsigned int row);
-    float ReadCombinedColumnRate(unsigned int row);
-    float ReadWeightedColumnRate(unsigned int row);
-    float SumCombinedAndWeightedColumnRates(unsigned int row);
-    float ReadNonnegativeColumnDifference(unsigned int row);
-
-    struct Row {
-        unsigned char mField0;
-        unsigned int mField1 : 6;
-        unsigned int mField2 : 9;
-        unsigned int mField3 : 7;
-        unsigned int mUnknownBits00 : 2; // Bits with no modeled field.
-        unsigned char mField4;
-        unsigned int mField5 : 6;
-        unsigned int mField6 : 6;
-        unsigned int mField7 : 7;
-        unsigned int mField8 : 5;
-        unsigned int mField9 : 5;
-        unsigned int mField10 : 10;
-        unsigned int mUnknownBits08 : 17; // Bits with no modeled field.
-    };
-    Row* mRows;
-};
-
-// In progress. The backing array holds 60-byte records.
-class DatabaseExtendedMainRowIndex : public cDatabaseIndex {
-public:
-    DatabaseExtendedMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseExtendedMainRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float ReadField2WithOffset(unsigned int row);
-    float ReadField3WithOffset(unsigned int row);
-    float ReadBirthMonth(unsigned int row);
-    float ReadBirthYear(unsigned int row);
-    float ReadBirthDay(unsigned int row);
-    float ReadSalary(unsigned int row);
-
-    struct Row {
-        unsigned short mField0;
-        unsigned short mField1;
-        unsigned int mField2 : 6;
-        unsigned int mField3 : 8;
-        unsigned int mField4 : 7;
-        unsigned int mField5 : 4;
-        unsigned int mField6 : 5;
-        unsigned int mField7 : 2;
-        unsigned int mField8 : 2;
-        unsigned int mField9 : 1;
-        unsigned int mField10 : 3;
-        unsigned int mField11 : 1;
-        unsigned int mField12 : 4;
-        unsigned int mField13 : 7;
-        unsigned int mField14 : 4;
-        unsigned int mField15 : 4;
-        unsigned int mField16 : 4;
-        unsigned int mUnknownBits08 : 2; // Bits outside the indexed fields.
-        unsigned int mField17 : 4;
-        unsigned int mField18 : 4;
-        unsigned int mField19 : 4;
-        unsigned int mField20 : 4;
-        unsigned int mField21 : 4;
-        unsigned int mField22 : 3;
-        unsigned int mField23 : 1;
-        unsigned char mField24;
-        unsigned int mField25 : 3;
-        unsigned int mField26 : 2;
-        unsigned int mField27 : 2;
-        unsigned int mField28 : 8;
-        unsigned int mField29 : 7;
-        unsigned int mField30 : 7;
-        unsigned int mUnknownBits10 : 3; // Bits outside the indexed fields.
-        unsigned char mField31;
-        unsigned int mField32 : 1;
-        unsigned int mField33 : 7;
-        unsigned int mField34 : 1;
-        unsigned int mField35 : 4;
-        unsigned int mField36 : 4;
-        unsigned int mField37 : 3;
-        unsigned int mField38 : 3;
-        unsigned int mUnknownBits14 : 1; // Bits outside the indexed fields.
-        unsigned int mField39 : 3;
-        unsigned int mField40 : 3;
-        unsigned int mField41 : 2;
-        unsigned int mField42 : 2;
-        unsigned int mField43 : 3;
-        unsigned int mField44 : 10;
-        unsigned int mField45 : 1;
-        unsigned int mField46 : 2;
-        unsigned int mField47 : 2;
-        unsigned int mField48 : 1;
-        unsigned int mUnknownBits18 : 3; // Bits outside the indexed fields.
-        unsigned int mField49 : 7;
-        unsigned int mField50 : 5;
-        unsigned int mField51 : 1;
-        unsigned int mField52 : 2;
-        unsigned int mField53 : 2;
-        unsigned int mField54 : 3;
-        unsigned int mUnknownBits1E : 4; // Bits between the numeric fields and the first string.
-        char mFirstText[12];
-        char mSecondText[15];
-        char mUnknown3A[2]; // Storage after the text fields.
-    };
-    Row* mRows;
-};
-
-// In progress. The backing array holds 16-byte records.
-class DatabaseExtendedSideRowIndex : public cDatabaseIndex {
-public:
-    DatabaseExtendedSideRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseExtendedSideRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* source, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    struct Row {
-        unsigned int mField0 : 7;
-        unsigned int mField1 : 7;
-        unsigned int mField2 : 2;
-        unsigned int mField3 : 2;
-        unsigned int mField4 : 2;
-        unsigned int mField5 : 2;
-        unsigned int mField6 : 2;
-        unsigned int mField7 : 2;
-        unsigned int mField8 : 2;
-        unsigned int mField9 : 2;
-        unsigned int mField10 : 2;
-        unsigned int mField11 : 4;
-        unsigned int mField12 : 4;
-        unsigned int mField13 : 4;
-        unsigned int mField14 : 4;
-        unsigned int mField15 : 4;
-        unsigned int mField16 : 4;
-        unsigned int mField17 : 4;
-        unsigned int mField18 : 4;
-        unsigned int mField19 : 4;
-        unsigned int mField20 : 7;
-        unsigned int mField21 : 7;
-        unsigned int mField22 : 7;
-        unsigned int mField23 : 7;
-        unsigned int mField24 : 7;
-        unsigned int mField25 : 7;
-        unsigned int mField26 : 7;
-        unsigned int mUnknownBits0C : 11; // Bits with no modeled field.
-    };
-    Row* mRows;
-};
-
-// In progress. The backing array holds 28-byte records.
-class DatabaseRow28Index : public cDatabaseIndex {
-public:
-    DatabaseRow28Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseRow28Index();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* source, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    struct Row {
-        unsigned short mWord;
-        unsigned int mFlag : 1;
-        unsigned int mUnknownFlagBits : 7;
-        char mFirstText[11];
-        char mSecondText[14];
-    };
-    Row* mRows;
-};
-
-// In progress. The lookup index owns four consecutive byte columns per row.
-class DatabaseLookupByteRowIndex : public cDatabaseIndex {
-public:
-    DatabaseLookupByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseLookupByteRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float SumIntegerColumns02(unsigned int row);
-    float SumIntegerColumns13(unsigned int row);
-    float SumFloatColumns34(unsigned int row);
-    float SumIntegerColumns01(unsigned int row);
-    float SumIntegerColumns23(unsigned int row);
-    float ReadFloatColumn0Share(unsigned int row);
-    float ReadIntegerColumn0Share(unsigned int row);
-    float ReadIntegerColumn2Share(unsigned int row);
-
-    struct Row {
-        unsigned char mBytes[4];
-    };
-    Row* mRows;
-};
-
-// In progress. This index owns rows of 60 bytes.
-class DatabaseLookupMainRowIndex : public cDatabaseIndex {
-public:
-    DatabaseLookupMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseLookupMainRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    // The average of the club's players, from 0 to 1, in each part of the game and in all of them.
-    float ReadHittingAverage(unsigned int row);
-    float ReadFieldingAverage(unsigned int row);
-    float ReadFieldingAverageAgain(unsigned int row);
-    float ReadBaserunningAverage(unsigned int row);
-    float ReadOverallAverage(unsigned int row);
-
-    // In progress. The meanings of the packed fields are unresolved.
-    struct Row {
-        unsigned int mField0 : 4;
-        unsigned int mField1 : 5;
-        unsigned int mField2 : 7;
-        unsigned int mField3 : 2;
-        unsigned int mField4 : 1;
-        unsigned int mField5 : 4;
-        unsigned int mField6 : 2;
-        unsigned int mField7 : 4;
-        unsigned int mField8 : 2;
-        unsigned int mUnknownBits00 : 1; // Bits outside the modeled integer fields.
-        unsigned int mField9 : 2;
-        unsigned int mField10 : 2;
-        unsigned int mField11 : 2;
-        unsigned int mField12 : 2;
-        unsigned int mField13 : 2;
-        unsigned int mField14 : 2;
-        unsigned int mField15 : 2;
-        unsigned int mField16 : 2;
-        unsigned int mField17 : 2;
-        unsigned int mField18 : 2;
-        unsigned int mField19 : 2;
-        unsigned int mField20 : 2;
-        unsigned int mField21 : 2;
-        unsigned int mField22 : 2;
-        unsigned int mField23 : 2;
-        unsigned int mField24 : 2;
-        unsigned int mField25 : 2;
-        unsigned int mField26 : 2;
-        unsigned int mField27 : 2;
-        unsigned int mField28 : 2;
-        unsigned int mField29 : 2;
-        unsigned int mField30 : 2;
-        unsigned int mField31 : 2;
-        unsigned int mField32 : 2;
-        unsigned int mField33 : 2;
-        unsigned int mField34 : 2;
-        unsigned int mField35 : 2;
-        unsigned int mField36 : 2;
-        unsigned int mField37 : 2;
-        unsigned int mField38 : 2;
-        unsigned int mField39 : 2;
-        unsigned int mField40 : 2;
-        unsigned int mField41 : 2;
-        unsigned int mField42 : 2;
-        unsigned int mField43 : 2;
-        unsigned int mField44 : 2;
-        unsigned int mField45 : 2;
-        unsigned int mField46 : 2;
-        unsigned int mField47 : 2;
-        unsigned int mField48 : 2;
-        unsigned int mField49 : 2;
-        unsigned int mField50 : 2;
-        unsigned int mField51 : 2;
-        unsigned int mField52 : 2;
-        unsigned int mField53 : 2;
-        unsigned int mField54 : 3;
-        unsigned int mField55 : 3;
-        char mID[4];
-        char mName[20];
-        char mAbbreviation[4];
-        char mCity[14];
-        char mUnknown3A[2]; // Final record bytes are unmodeled.
-    };
-    Row* mRows;
-};
-
-// In progress. This index owns rows of 4 bytes.
-class DatabaseLookupTailRowIndex : public cDatabaseIndex {
-public:
-    DatabaseLookupTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseLookupTailRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float ReadIntegerColumn0Share(unsigned int row);
-
-    // The two numeric columns occupy one halfword each.
-    struct Row {
-        unsigned short mField0;
-        unsigned short mField1;
-    };
-    Row* mRows;
-};
-
-// In progress. This index owns rows of 4 bytes.
-class DatabaseExtendedByteRowIndex : public cDatabaseIndex {
-public:
-    DatabaseExtendedByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseExtendedByteRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float ReadIntegerColumn1Share(unsigned int row);
-
-    struct Row {
-        unsigned char mField0;
-        unsigned char mField1;
-        unsigned int mField2 : 7;
-        unsigned int mField3 : 8;
-        unsigned int mUnknownBit00 : 1; // Unmodeled low bit.
-    };
-    Row* mRows;
-};
-
-// In progress. This index owns rows of 12 bytes.
-class DatabaseExtendedRow12Index : public cDatabaseIndex {
-public:
-    DatabaseExtendedRow12Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseExtendedRow12Index();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float SumIntegerColumns2340(unsigned int row);
-    float ReadRemainingIntegerColumn11(unsigned int row);
-    float ReadSummedColumnRate(unsigned int row);
-    float ReadCombinedColumnRate(unsigned int row);
-    float ReadWeightedIntegerColumnSum(unsigned int row);
-    float ReadWeightedColumnRate(unsigned int row);
-    float SumRoundedColumnRates(unsigned int row);
-    float SumIntegerColumns6And10(unsigned int row);
-
-    // In progress. Three packed words hold the unsigned columns.
-    struct Row {
-        unsigned int mField0 : 7;
-        unsigned int mField1 : 8;
-        unsigned int mField2 : 8;
-        unsigned int mField3 : 7;
-        unsigned int mUnknownBits00 : 2; // Low bits outside the observed integer fields.
-        unsigned int mField4 : 7;
-        unsigned int mField5 : 8;
-        unsigned int mField6 : 8;
-        unsigned int mField7 : 7;
-        unsigned int mUnknownBits04 : 2; // Low bits outside the observed integer fields.
-        unsigned int mField8 : 7;
-        unsigned int mField9 : 7;
-        unsigned int mField10 : 7;
-        unsigned int mField11 : 10;
-        unsigned int mUnknownBit08 : 1; // Low bit outside the observed integer fields.
-    };
-    Row* mRows;
-};
-
-// In progress. This index owns rows of 4 bytes.
-class DatabaseExtendedPackedRowIndex : public cDatabaseIndex {
-public:
-    DatabaseExtendedPackedRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseExtendedPackedRowIndex();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float SumIntegerColumns021(unsigned int row);
-    float ReadIntegerColumn02Share(unsigned int row);
-
-    // The three columns share one packed word.
-    struct Row {
-        unsigned int mField0 : 11;
-        unsigned int mField1 : 6;
-        unsigned int mField2 : 10;
-        unsigned int mUnknownBits00 : 5; // Unmodeled low bits.
-    };
-    Row* mRows;
-};
-
-// In progress. This index owns rows of 16 bytes.
-class DatabaseAuxiliaryTailRow16Index : public cDatabaseIndex {
-public:
-    DatabaseAuxiliaryTailRow16Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseAuxiliaryTailRow16Index();
-    virtual void ClearRow(unsigned int row);
-    virtual int GetFieldMaximum(int field);
-    virtual int GetFieldMinimum(int field);
-    virtual int ReadInt(int field, unsigned int row);
-    virtual char* ReadText(int field, unsigned int row, char* output);
-    virtual float ReadFloat(int field, unsigned int row);
-    virtual void WriteInt(int field, unsigned int row, int value);
-    virtual void WriteText(int field, unsigned int row, const char* text, int length);
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-private:
-    float ReadIntegerColumn2PerColumn1(unsigned int row);
-
-    // In progress. Four packed words hold the unsigned columns.
-    struct Row {
-        unsigned int mField0 : 12;
-        unsigned int mField1 : 14;
-        unsigned int mUnknownBits00 : 6; // Low bits outside the observed integer fields.
-        unsigned int mField2 : 13;
-        unsigned int mField3 : 10;
-        unsigned int mUnknownBits04 : 9; // Low bits outside the observed integer fields.
-        unsigned int mField4 : 12;
-        unsigned int mField5 : 12;
-        unsigned int mUnknownBits08 : 8; // Low bits outside the observed integer fields.
-        unsigned int mField6 : 11;
-        unsigned int mUnknownBits0C : 21; // Low bits outside the observed integer fields.
     };
     Row* mRows;
 };
@@ -1208,7 +1272,6 @@ struct DatabaseRecordBuffer {
     int mUnknown18;             // 0x18 unknown use: the third column of the club's record
     unsigned char mBytes[128];  // 0x1C runs scored in each inning
 };
-
 
 // Clears all allocated rows before resetting the hash table's active range.
 inline void ClearDatabaseDescriptorRows(cHashTable*& state, cDatabaseIndex*& index)
