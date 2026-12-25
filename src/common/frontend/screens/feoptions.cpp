@@ -1,9 +1,13 @@
 #include "common/frontend/screens/feoptions.h"
 
+#include "common/database/databaselocale.h"
+#include "common/frontend/fecardaccess.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
+
+#include <string.h>
 
 // Starts with nothing looked up or chosen.
 cFEOptions::cFEOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -69,7 +73,25 @@ bool cFEOptions::OnDownReleased(int pad) {
 }
 
 // The pointer picks what is lit: goes on to the next screen.
-bool cFEOptions::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEOptions::OnPointer(cFEElement* element, int cell, int row, int column) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// The way out has the name of the selected button. The buttons for the memory card also say what
+// SAVESYS is to do with the options.
+void cFEOptions::GetNextScreen(char* name) {
+    const char* option = mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;
+    const unsigned short* fileName = lbl_8061977C->GetText(1550);
+    const unsigned short* deletedName = lbl_8061977C->GetText(1550);
+    if (!strcmp(option, "SAVEOPTIONS"))
+        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_SAVE,
+                                            cFECardAccess::SECTIONS_SETTINGS, 0, fileName);
+    else if (!strcmp(option, "LOADOPTIONS"))
+        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_LOAD,
+                                            cFECardAccess::SECTIONS_SETTINGS, 0, fileName);
+    else if (!strcmp(option, "DELETEFILES"))
+        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_DELETE,
+                                            cFECardAccess::SECTIONS_SETTINGS, 0, deletedName);
+    strncpy(name, option, 16);
 }

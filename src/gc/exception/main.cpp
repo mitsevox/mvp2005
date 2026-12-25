@@ -37,6 +37,7 @@
 #include "common/audio/audio.h"
 #include "common/render/beastscalability.h"
 #include "common/debug/debugpages.h"
+#include "common/script/scriptmanager.h"
 #include "common/render/debugtext.h"
 #include "common/render/gputimer.h"
 #include "common/audio/gamesounds.h"
@@ -123,7 +124,6 @@ extern bool gDrawFPSCounter;
 extern const char* lbl_8061B9A8;
 extern int lbl_8061B988;
 extern int lbl_8061B9AC;
-extern bool gDisableJumbotronContent;
 extern int gDisableCheckSwings;
 extern bool gDisplaySwingLines;
 extern bool gDisplayCheckSwingLines;
@@ -135,7 +135,7 @@ extern int lbl_8061B9A4;
 extern int gRandomSeed;
 extern int lbl_8061B990;
 extern int lbl_8061FF3C;
-extern int lbl_806221E0;
+extern int gReturnsToStart;
 extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
 extern cLevelOfDetail* lbl_8068F1F8;
@@ -451,7 +451,7 @@ void RunFrontend()
         cFEManager::Get()->Purge();
         cTunablesList::Get()->ClearOverrides();
         cTunablesList::Get()->LoadFallback();
-        if (lbl_806221E0 == 1)
+        if (gReturnsToStart == 1)
             cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND_START);
         else
             cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND);

@@ -10,8 +10,10 @@ class cLocationObject : public cTunables {
 public:
     cLocationObject();
     virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
+    // Names the position record for the tuning system.
+    virtual const char* GetName() { return sName; }
+    // Identifies the record type used for stadium marker lookups.
+    virtual unsigned int GetTypeId() { return 0x149EF3D8; }
     virtual cTunables* Create();
 
     // Looks up a registered position by its tuning name hash.
@@ -22,6 +24,9 @@ public:
 
     COORD3 mPosition; // 0x04, registered as X, Y and Z
     float mRotation;  // 0x10, degrees
+
+private:
+    static const char* sName;
 };
 
 #endif

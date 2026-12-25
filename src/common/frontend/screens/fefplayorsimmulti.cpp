@@ -465,7 +465,7 @@ void cFEFPlayOrSimMulti::SimulateGame(int level) {
         season->SetUpUserGame(first, 1, 1);
     if (season->mStop != SEASON_STOP_RAINOUT) {
         season->ShowSimulatedGame();
-        while (!season->SimulatePlay())
+        while (!season->SimulateHalfInning())
             ;
         season->FinishGame();
     } else {

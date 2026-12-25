@@ -676,7 +676,7 @@ void FindPlayerTeam(cInGameTeam** teams, int* side, unsigned int player)
         cTPScene* scene = GetSceneAt(0);
         *teams = scene->mBackend->mGame.GetState()->mTeams;
         *side = scene->FindPlayer(player)->mInt708;
-    } else if (cFESettings::Get()->mData.mUnk648 == 1) {
+    } else if (cFESettings::Get()->mData.mShowsGameStats == 1) {
         *teams = lbl_806192E0->mGames[0]->mGame.GetState()->mTeams;
         *side = (*teams)[TEAM_AWAY].FindRosterIndex(player, 0) == NO_ROSTER_INDEX
                     ? TEAM_HOME
