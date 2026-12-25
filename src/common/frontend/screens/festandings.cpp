@@ -196,9 +196,9 @@ bool cFEStandings::OnNextReleased(int pad) {
     return true;
 }
 
-// Lists the divisions of a level that can be turned through, with the one of the user's team
+// Lists the divisions of a level that a franchise can turn through, with the one of the user's team
 // chosen. Spring training has groups in their place, two in its first league and three in the
-// second.
+// second. In any other mode the list stays empty.
 void cFEStandings::ListDivisions() {
     mTeamList->Clear();
     if (cSeason::Get()->IsSpringTraining() == 1) {

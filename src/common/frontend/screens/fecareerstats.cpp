@@ -501,7 +501,8 @@ bool cFECareerStats::HasPlayer2() {
     return mPlayerInfoBar->GetPlayer2() != 0;
 }
 
-// Asks one thing of the first list and another of the second, for the list that is in use.
+// Whether the bar shows a player on the side of the list that is in use: the left one for the
+// groups, the right one for the players.
 bool cFECareerStats::IsPlayerInfoShown() {
     if (mActiveList == ACTIVE_GROUPS)
         return HasPlayer1();

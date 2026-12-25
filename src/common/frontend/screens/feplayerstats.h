@@ -13,7 +13,7 @@ class cFEShapeList;
 class cFETextList;
 
 // The statistics of the players of a team, sorted by any column. A page shows them against
-// left-handers, against right-handers or against all, for one of two years. In progress.
+// left-handers, against right-handers or against all, for one of two years.
 class cFEPlayerStats : public cFEMenuScreen {
 public:
     // The commands of the buttons.

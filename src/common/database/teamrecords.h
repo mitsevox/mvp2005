@@ -57,7 +57,7 @@ int GetPlayoffStatus(unsigned int team, int level);
 // The team an organization has at a level, and whether a team is one of its four.
 int GetAffiliate(int organization, unsigned int level);
 int IsAffiliate(unsigned int organization, unsigned int team);
-// Whether a club belongs to the organization of the user.
+// Whether a club belongs to an organization. The screens that ask pass the user's.
 inline bool IsUserTeam(unsigned int organization, unsigned int team)
 {
     if (IsAffiliate(organization, team))

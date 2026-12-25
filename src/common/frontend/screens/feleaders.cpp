@@ -124,6 +124,7 @@ void cFELeaders::OnEnter() {
         if (GetPlayoffRound(mLevel) >= PLAYOFF_ROUND_DIVISION)
             Get("TITLE", true)->AsText()->SetTextId(14430);
     }
+    // EA's slip: only a franchise looks the grid up; in any other mode this uses a null pointer.
     mGrid->SetVisible(true);
     mGrid->SetRowCount(MAX_LEADERS + 1, false);
     mGrid->SetSelection(1, mFirstStatColumn);
@@ -695,9 +696,8 @@ void cFELeaders::ShowPitching() {
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sPitchingInMinors[LEADERS_INNINGS]) {
-            average =
-                    database->GetPitchingStat(PITCHING_INNINGS, player, mStatSet) +
-                        database->GetPitchingStat(PITCHING_OUTS, player, mStatSet) * 0.1f;
+            average = database->GetPitchingStat(PITCHING_INNINGS, player, mStatSet) +
+                      database->GetPitchingStat(PITCHING_OUTS, player, mStatSet) * 0.1f;
             sprintf(text, "%.1f", average);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
@@ -850,7 +850,7 @@ bool cFELeaders::HasGames(int listed) {
                 if (listed == LISTED_MAJORS || listed == LEAGUE_INTERNATIONAL)
                     return true;
                 int league = GetLeague(listed);
-                for (int side = 0; side < 2; side++) {
+                for (int side = 0; side < NUM_TEAM_SIDES; side++) {
                     if (database->ReadLookupIntByKey(
                             TEAM_LEAGUE, database->GetGameTeam(i, side == 0, mLevel)) == league)
                         return true;

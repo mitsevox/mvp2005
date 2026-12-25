@@ -139,7 +139,9 @@ void cFEHrdPlaySelect::Update()
     ShowProfile(TEAM_AWAY, 0);
 }
 
-// Hands both clubs with their players to the minigame, and goes on to it.
+// Hands both clubs with their players, pitchers and chosen jerseys to the minigame, and goes on to
+// it. It is played in the home club's park at a time of day drawn at random. A side without a
+// controller plays at the other side's difficulty.
 void cFEHrdPlaySelect::OnConfirm()
 {
     cBackend* awayGame = lbl_806192E0->mGames[0];
@@ -298,8 +300,9 @@ void cFEHrdPlaySelect::StoreControllers()
 }
 
 // Picks who throws to a batter: the first pitcher of the club's list who throws with the other hand
-// than the batter bats with, or else any of its five starters. The list goes by strikeouts in the
-// pitcher showdown and by the home runs that the players hit in the other minigames.
+// than the batter bats with, or else any of its five starters. The list goes by the home
+// runs that the players hit. The one by strikeouts for the pitcher showdown is never asked for:
+// there the chosen players pitch themselves.
 unsigned int cFEHrdPlaySelect::FindPitcher(unsigned int team, cDatabaseTableManager* database,
                                            unsigned int batter, cPickList<int>* players)
 {

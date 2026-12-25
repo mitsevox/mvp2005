@@ -78,7 +78,7 @@ void cFESeriesSummary::OnEnter() {
     unsigned int homeTeam = series[place].GetHomeTeam();
     cFEGroup* away = Get("AWAY", true)->AsGroup();
     cFEGroup* home = Get("HOME", true)->AsGroup();
-    int isTournament = cFESettings::Get()->IsTournament();
+    bool isTournament = cFESettings::Get()->IsTournament();
     unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
     unsigned short awayName[20];
     unsigned short homeName[20];
@@ -128,8 +128,8 @@ void cFESeriesSummary::OnEnter() {
     for (int i = 0; i < count; i++) {
         cFEGroup* cell = mTeamsGrid->GetCell(i, 0);
         game = series[place].GetGame(i);
-        unsigned int away = database->GetGameTeam(game, TEAM_AWAY, level);
-        unsigned int home = database->GetGameTeam(game, TEAM_HOME, level);
+        unsigned int awayKey = database->GetGameTeam(game, TEAM_AWAY, level);
+        unsigned int homeKey = database->GetGameTeam(game, TEAM_HOME, level);
         char number[4];
         unsigned short wideNumber[4];
         unsigned short title[12];
@@ -141,8 +141,8 @@ void cFESeriesSummary::OnEnter() {
         if (!isTournament) {
             char runs[16];
             teams = cell->Get("FRANCHISE", true)->AsGroup();
-            teams->Get("LOGOS1", true)->AsShapeList()->SelectTeam(away, false);
-            teams->Get("LOGOS2", true)->AsShapeList()->SelectTeam(home, false);
+            teams->Get("LOGOS1", true)->AsShapeList()->SelectTeam(awayKey, false);
+            teams->Get("LOGOS2", true)->AsShapeList()->SelectTeam(homeKey, false);
             sprintf(runs, "%d", database->GetGameRuns(game, TEAM_AWAY, level));
             teams->Get("TEXT1", true)->AsText()->SetText(runs);
             sprintf(runs, "%d", database->GetGameRuns(game, TEAM_HOME, level));
