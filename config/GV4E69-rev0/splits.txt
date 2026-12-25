@@ -11,8 +11,12 @@ Sections:
 
 unk/unk_800034A0.cpp:
 	.text       start:0x800034A0 end:0x800042B0
-	.rodata     start:0x805A2DA0 end:0x805A3128
+	.ctordtor   start:0x805A2BC4 end:0x805A2BC8 align:4
+	.rodata     start:0x805A2DA0 end:0x805A3060
 	.bss        start:0x80686860 end:0x806868FC
+
+unk/unk_805A3060.cpp:
+	.rodata     start:0x805A3060 end:0x805A3128
 
 gc/discdrive.cpp:
 	.text       start:0x800042B0 end:0x800057D8
@@ -72,6 +76,7 @@ common/audio/audio_all.cpp:
 
 unk/unk_8006902C.cpp:
 	.text       start:0x8006902C end:0x80069F0C
+	.ctordtor   start:0x805A2BE4 end:0x805A2BE8 align:4
 	.rodata     start:0x805B1DE8 end:0x805B2B78
 	.bss        start:0x80687640 end:0x80687704
 
@@ -93,12 +98,12 @@ gc/exception/exception_all.cpp:
 common/script/script_all.cpp:
 	.text       start:0x80150E1C end:0x8016FF40
 	.rodata     start:0x805C5FC0 end:0x805CAE00
-	.bss        start:0x8068B708 end:0x8068BBE4
+	.bss        start:0x8068B708 end:0x8068B87C
 
-unk/unk_8016FF40.cpp:
+common/memorycard/memorycard_all.cpp:
 	.text       start:0x8016FF40 end:0x80175810
 	.rodata     start:0x805CAE00 end:0x805CB458
-	.bss        start:0x8068BBE4 end:0x8068BC98
+	.bss        start:0x8068B87C end:0x8068BC98
 
 unk/unk_80175810.cpp:
 	.text       start:0x80175810 end:0x80176620
@@ -187,8 +192,9 @@ unk/unk_80323B3C.cpp:
 	.rodata     start:0x805EA980 end:0x805EACB8
 	.bss        start:0x806914A0 end:0x80691550
 
-unk/unk_803249D4.cpp:
+common/replay/timelinesamples.cpp:
 	.text       start:0x803249D4 end:0x80328234
+	.ctordtor   start:0x805A2C38 end:0x805A2C3C align:4
 	.rodata     start:0x805EACB8 end:0x805EBAC0
 	.bss        start:0x80691550 end:0x80691614
 

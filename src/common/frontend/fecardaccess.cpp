@@ -8,7 +8,7 @@
 #include "common/database/season.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
-#include "unk/unk_8016FF40.h"
+#include "common/memorycard/recordcallbackdriver.h"
 
 void LoadFrontendMiscBuffer();
 void ReleaseFrontendMiscBuffer();

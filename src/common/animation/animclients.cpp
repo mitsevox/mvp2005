@@ -8,7 +8,7 @@
 #include "common/animation/animclientregistry.h"
 #include "common/render/debugtext.h"
 #include "common/render/scenerenderer.h"
-#include "unk/unk_803249D4.h"
+#include "common/replay/timelinesamples.h"
 
 // The kinds in the order that they are moved in each tick.
 enum { kAnimUpdateKindCount = 17 };
@@ -24,19 +24,6 @@ extern int gAnimModelsChanged;
 
 // What draws the scenes.
 cSceneRenderer gSceneRenderer;
-
-// A recorded pose of one object. The poses come two to an object: the one before a moment and the
-// one after it.
-struct TimelinePose {
-    int mTag;
-    TimelineChunk* mChunk;
-    float mTime;
-};
-
-// Moves a frame to the nearest one recorded, and tells which end it was past.
-extern "C" void fn_80326C7C(cTimelineSamples* samples, int* frame, int* isBefore, int* isAfter);
-// Lists the poses recorded around a moment, a fraction of the way through a frame.
-extern "C" TimelinePose* fn_8032696C(cTimelineSamples* samples, int frame, int* count, float fraction);
 
 // The short number that a recorded pose is found by.
 unsigned short GetPoseTag(int nameHash);
@@ -387,7 +374,7 @@ void PoseAnimOwner(int owner, int track, int useNewest)
             frame = (int)base;
             int isBefore;
             int isAfter;
-            fn_80326C7C(&scene->mSamples, &frame, &isBefore, &isAfter);
+            scene->mSamples.ClampFrame(&frame, &isBefore, &isAfter);
             if (isBefore) {
                 offset = fraction = kLowest;
             } else if (isAfter) {
@@ -401,7 +388,7 @@ void PoseAnimOwner(int owner, int track, int useNewest)
         }
         fraction = CLAMP(fraction, 0.0f, kHighest);
         int count;
-        TimelinePose* poses = fn_8032696C(&scene->mSamples, frame, &count, fraction);
+        TimelinePosePair* poses = scene->mSamples.GetPoses(frame, &count, fraction);
         int* heads = gAnimClientHeads[slot];
         for (int i = 0; i < gDrawnAnimKindCount; ++i) {
             int index = heads[gDrawnAnimKinds[i]];
@@ -418,12 +405,12 @@ void PoseAnimOwner(int owner, int track, int useNewest)
                     if (hash) {
                         unsigned short tag = hash ^ (hash >> 16);
                         for (int j = 0; j < count; ++j) {
-                            if (poses[j * 2].mTag == tag) {
-                                from = poses[j * 2].mChunk;
-                                fromTime = poses[j * 2].mTime;
-                                if (poses[j * 2 + 1].mTag == tag) {
-                                    to = poses[j * 2 + 1].mChunk;
-                                    toTime = poses[j * 2 + 1].mTime;
+                            if (poses[j][POSE_BEFORE].mTag == tag) {
+                                from = poses[j][POSE_BEFORE].mChunk;
+                                fromTime = poses[j][POSE_BEFORE].mTime;
+                                if (poses[j][POSE_AFTER].mTag == tag) {
+                                    to = poses[j][POSE_AFTER].mChunk;
+                                    toTime = poses[j][POSE_AFTER].mTime;
                                 }
                                 break;
                             }

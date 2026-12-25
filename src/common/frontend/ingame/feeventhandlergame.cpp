@@ -10,6 +10,7 @@
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/screens/feingameoverlay.h"
 #include "common/interface/pitchmeter.h"
@@ -418,8 +419,8 @@ int cFEEventHandlerGame::Show(int view) {
         break;
     case FEHANDLER_VIEW_NO_FIELDERS:
         if (mScreen) {
-            cFEGroup* nextFielder = mScreen->GetNextFielder();
-            cFEGroup* relay = mScreen->GetRelay();
+            cFEShape* nextFielder = mScreen->GetNextFielder();
+            cFEShape* relay = mScreen->GetRelay();
             if (relay)
                 relay->SetVisible(false);
             if (nextFielder)
@@ -458,22 +459,22 @@ int cFEEventHandlerGame::ShowPart(int part, bool shown, void* data) {
     int result = FEHANDLER_DONE;
     switch (part) {
     case FEHANDLER_PART_NEXT_FIELDER: {
-        cFEGroup* group = mScreen->mNextFielder;
-        if (group) {
+        cFEShape* shape = mScreen->mNextFielder;
+        if (shape) {
             if (shown && data) {
-                PlaceElement(group, (const COORD2*)data);
-                group->SetAlpha(sNextFielderAlpha);
+                PlaceElement(shape, (const COORD2*)data);
+                shape->SetAlpha(sNextFielderAlpha);
             }
-            group->SetVisible(shown);
+            shape->SetVisible(shown);
         }
         break;
     }
     case FEHANDLER_PART_RELAY: {
-        cFEGroup* group = mScreen->mRelay;
-        if (group) {
+        cFEShape* shape = mScreen->mRelay;
+        if (shape) {
             if (shown && data)
-                PlaceElement(group, (const COORD2*)data);
-            group->SetVisible(shown);
+                PlaceElement(shape, (const COORD2*)data);
+            shape->SetVisible(shown);
         }
         break;
     }
@@ -493,7 +494,7 @@ int cFEEventHandlerGame::ShowPart(int part, bool shown, void* data) {
         break;
     }
     case FEHANDLER_PART_SMALL_VIEW:
-        mScreen->mSmallView->AsGroup()->SetVisible(shown);
+        mScreen->mParts.mSmallView->AsGroup()->SetVisible(shown);
         break;
     case FEHANDLER_PART_CHARGE_MOUND:
         mScreen->SetChargeMoundShown(shown);
