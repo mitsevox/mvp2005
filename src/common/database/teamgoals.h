@@ -3,7 +3,6 @@
 #define TEAMGOALS_H
 
 #include "common/database/databasetablemanager.h"
-#include "common/frontend/beastfeteamgoals.h"
 
 // What FindLeader finds the leader in.
 enum eLeaderCategory {
@@ -66,12 +65,7 @@ public:
     int GetTier();
     void GetText(int slot, unsigned short* text);
     void GetProgressText(int slot, unsigned short* text);
-
-    int GetTarget(int goal)
-    {
-        cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
-        return tunables ? tunables->GetTarget(goal) : 0;
-    }
+    int GetTarget(int goal);
 
     unsigned int mOrganization;      // 0x0
     cDatabaseTableManager* mManager; // 0x4

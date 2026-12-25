@@ -43,8 +43,8 @@ extern bool gDrawFrameRateGraph;
 extern bool gShowHappinessDebug;
 extern bool gInjureOften;
 extern int gComputerBudgetChange;
-extern bool lbl_8061994C;  // the strength of every club is forced to the next number
-extern float lbl_80619950;
+extern bool gUsesForcedStrength;  // the strength of every club is forced to the next number
+extern float gForcedStrength;
 extern bool lbl_8061B98C;  // nothing reads it
 extern bool lbl_8061EAA0;  // the look of the field is forced to the next number
 extern int lbl_8061EAA4;
@@ -207,8 +207,8 @@ void cFEDebugMenu::Enter() {
     mBudgets.SetValue(lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1);
     mFairTrades.SetValue(lbl_8061930C->GetSavedGameOptions()->mFairTrades == 1);
     mTradeDeadline.SetValue(lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1);
-    mForceMomentum.SetValue(lbl_8061994C);
-    mMomentum.SetValue(lbl_80619950);
+    mForceMomentum.SetValue(gUsesForcedStrength);
+    mMomentum.SetValue(gForcedStrength);
     mShowDebugText.SetValue(gDrawDebugText);
     mForceField.SetValue(lbl_8061EAA0);
     mField.SetValue(lbl_8061EAA4);
@@ -321,8 +321,8 @@ void cFEDebugMenu::Leave() {
     lbl_8061930C->GetSavedGameOptions()->mFairTrades = mFairTrades.GetValue() ? 1 : 0;
     lbl_8061930C->GetSavedGameOptions()->mTradeDeadline = mTradeDeadline.GetValue() ? 1 : 0;
     lbl_8061930C->GetOwnerFinances()->GetLedger()->SetBalance(mBankBalance.GetValue());
-    lbl_8061994C = mForceMomentum.GetValue();
-    lbl_80619950 = mMomentum.GetValue();
+    gUsesForcedStrength = mForceMomentum.GetValue();
+    gForcedStrength = mMomentum.GetValue();
     gDrawDebugText = mShowDebugText.GetValue();
     lbl_8061EAA0 = mForceField.GetValue();
     lbl_8061EAA4 = mField.GetValue();

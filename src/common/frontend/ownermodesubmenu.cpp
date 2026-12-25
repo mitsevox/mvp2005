@@ -14,10 +14,10 @@ extern bool lbl_80622DD4;                    // the attendance
 extern float lbl_80622DD8[kNumSeatSections];
 // How well the visitors draw, from the star power of their lineup and of their next starter, half
 // each (cSeason::GetStarterRating).
-extern bool lbl_8061995C;
-extern float lbl_80619960;
-extern bool lbl_80619954;                    // how much the fans care about the next game
-extern int lbl_80619958;
+extern bool gUsesForcedStarterRating;
+extern float gForcedStarterRating;
+extern bool gUsesForcedFanInterest;          // how much the fans care about the next game
+extern int gForcedFanInterest;
 extern bool gUsesForcedPayroll;
 extern float gForcedPayroll;
 extern bool lbl_80622DEC;                    // how much the fans care about a club
@@ -36,10 +36,10 @@ void cOwnerModeSubMenu::Enter() {
     mField.SetValue(lbl_80622DD8[SEATS_FIELD]);
     mOutfield.SetValue(lbl_80622DD8[SEATS_OUTFIELD]);
     mLuxuryBoxes.SetValue(lbl_80622DD8[SEATS_LUXURY_BOXES]);
-    mForceVisitorDraw.SetValue(lbl_8061995C);
-    mVisitorDraw.SetValue(lbl_80619960);
-    mForceGameImpact.SetValue(lbl_80619954);
-    mGameImpact.SetValue(lbl_80619958);
+    mForceVisitorDraw.SetValue(gUsesForcedStarterRating);
+    mVisitorDraw.SetValue(gForcedStarterRating);
+    mForceGameImpact.SetValue(gUsesForcedFanInterest);
+    mGameImpact.SetValue(gForcedFanInterest);
     mForcePayroll.SetValue(gUsesForcedPayroll);
     mPayroll.SetValue(gForcedPayroll);
     mForceOwnerRating.SetValue(lbl_80622DEC);
@@ -55,10 +55,10 @@ void cOwnerModeSubMenu::Enter() {
         if (game != -1) {
             unsigned int opponent =
                 cSeason::Get()->mCalendar->GetOpponent(kTeamLevelMajor, game, team);
-            bool isDrawForced = lbl_8061995C;
-            lbl_8061995C = false;
+            bool isDrawForced = gUsesForcedStarterRating;
+            gUsesForcedStarterRating = false;
             mActualVisitorDraw.SetValue(cSeason::Get()->GetStarterRating(opponent));
-            lbl_8061995C = isDrawForced;
+            gUsesForcedStarterRating = isDrawForced;
         } else {
             mActualVisitorDraw.SetValue(0.0f);
         }
@@ -75,10 +75,10 @@ void cOwnerModeSubMenu::Leave() {
     lbl_80622DD8[SEATS_FIELD] = mField.GetValue();
     lbl_80622DD8[SEATS_OUTFIELD] = mOutfield.GetValue();
     lbl_80622DD8[SEATS_LUXURY_BOXES] = mLuxuryBoxes.GetValue();
-    lbl_8061995C = mForceVisitorDraw.GetValue();
-    lbl_80619960 = mVisitorDraw.GetValue();
-    lbl_80619954 = mForceGameImpact.GetValue();
-    lbl_80619958 = mGameImpact.GetValue();
+    gUsesForcedStarterRating = mForceVisitorDraw.GetValue();
+    gForcedStarterRating = mVisitorDraw.GetValue();
+    gUsesForcedFanInterest = mForceGameImpact.GetValue();
+    gForcedFanInterest = mGameImpact.GetValue();
     gUsesForcedPayroll = mForcePayroll.GetValue();
     gForcedPayroll = mPayroll.GetValue();
     lbl_80622DEC = mForceOwnerRating.GetValue();
@@ -130,14 +130,14 @@ cOwnerModeSubMenu::cOwnerModeSubMenu(cMenuPages* parent)
     AddItem(&mOutfield);
     mLuxuryBoxes.SetValue(lbl_80622DD8[SEATS_LUXURY_BOXES]);
     AddItem(&mLuxuryBoxes);
-    mForceVisitorDraw.SetValue(lbl_8061995C);
+    mForceVisitorDraw.SetValue(gUsesForcedStarterRating);
     AddItem(&mForceVisitorDraw);
-    mVisitorDraw.SetValue(lbl_80619960);
+    mVisitorDraw.SetValue(gForcedStarterRating);
     AddItem(&mVisitorDraw);
     AddItem(&mActualVisitorDraw);
-    mForceGameImpact.SetValue(lbl_80619954);
+    mForceGameImpact.SetValue(gUsesForcedFanInterest);
     AddItem(&mForceGameImpact);
-    mGameImpact.SetValue(lbl_80619958);
+    mGameImpact.SetValue(gForcedFanInterest);
     AddItem(&mGameImpact);
     mForcePayroll.SetValue(gUsesForcedPayroll);
     AddItem(&mForcePayroll);
