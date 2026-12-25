@@ -29,8 +29,8 @@ static cQuickDefensiveSubCommand sDefensiveSub;
 static cQuickDoubleSwitchCommand sDoubleSwitch;
 static cQuickArgueCommand sArgue;
 
-// Whether the menu is up. The play waits for it.
-bool gIsQuickMenuUp = false;
+// Set to -1 in every frame in which the play can be stopped, and never read.
+int gUnk8061B3DC = -1;
 
 // The pages are found when the layout is read.
 cFEQuickMenu::cFEQuickMenu(const char* name, bool visible, bool enabled, int x, int y, int width,

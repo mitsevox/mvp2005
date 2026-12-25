@@ -23,6 +23,10 @@ enum {
     NO_TEAM_SIDE = 5
 };
 
+// The side whose ratings a lineup or a pitcher menu showed last: 0 for the home team, 1 for the
+// visitors.
+extern int gLineupSide;
+
 // What GetPersonAttribute can read about a person.
 enum eFEPersonAttribute {
     FEPERSON_PHOTO,

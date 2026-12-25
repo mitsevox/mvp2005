@@ -68,6 +68,11 @@ private:
     char mPad2E0[0x3E48]; // The menu's own pages and what is on them.
 };
 
+// The frames drawn, the one manager, and whether the next frame is drawn in any case.
+int cFEManager::sFrameCount = 0;
+cFEManager* cFEManager::sManager = 0;
+int cFEManager::sDrawOnce = 0;
+
 // The menus have not come up yet.
 static int sFirstMenus = 1;
 static int sButtonsInDemo = 0;
@@ -119,8 +124,9 @@ static const char* sPreviewControl = "PREVIEW";
 
 // The menus go on by themselves every four seconds, for testing.
 static int sLastAutoAdvance = 0;
-extern int gFEAutoAdvance;
-static int sUnk8061A490 = 0;
+int gFEAutoAdvance = 0;
+// A switch of the programmers' menu that nothing else reads.
+int gFastOverlayTest = 0;
 static int sFramesToDraw = 0;
 static int sAlwaysDraw = 0;
 
@@ -416,7 +422,7 @@ void cFEManager::Init(int gameState)
     mLayout->Update();
     lbl_8061FEDC->FinishLoadingBar(3);
     mUnkC0 = !mInGame;
-    SetUnk8061AC54(2);
+    SetTeamPictureSearch(2);
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     if (scene
         && (scene->GetMode() == 5 || scene->GetMode() == 6
@@ -536,7 +542,7 @@ void cFEManager::OpenLayout(const char* name)
 void cFEManager::ChangeState()
 {
     mUnkC0 = !mInGame;
-    SetUnk8061AC54(2);
+    SetTeamPictureSearch(2);
     if (mPreviousState->IsGameState())
         LeaveGameState(mPreviousState->GetGameState());
     if (mState->IsGameState())

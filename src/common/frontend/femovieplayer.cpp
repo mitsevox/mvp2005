@@ -23,8 +23,6 @@ static const char* sMovieFiles[] = {
 };
 enum { FE_NUM_MOVIES = sizeof(sMovieFiles) / sizeof(sMovieFiles[0]) };
 
-static char sMoviePath[200];
-
 // Made once, when the game starts.
 void cFEMoviePlayer::Create()
 {
@@ -184,6 +182,7 @@ void cFEMoviePlayer::Update()
 // "frontend/movies/", the name in the list, ".vp6".
 const char* cFEMoviePlayer::GetPath(int movie)
 {
-    sprintf(sMoviePath, "%s%s%s", "frontend/movies/", sMovieFiles[movie], ".vp6");
-    return sMoviePath;
+    static char path[200];
+    sprintf(path, "%s%s%s", "frontend/movies/", sMovieFiles[movie], ".vp6");
+    return path;
 }

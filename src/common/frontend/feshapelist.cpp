@@ -12,7 +12,7 @@
 #include <string.h>
 
 // How a list of teams looks for its pictures: 0 at once, 1 whenever it draws, 2 as it did before.
-extern int lbl_8061AC54;
+int gTeamPictureSearch = 2;
 
 // A list starts without pictures.
 cFEShapeList::cFEShapeList(const char* name, int depth, bool visible, bool enabled, int x, int y,
@@ -150,7 +150,7 @@ void cFEShapeList::AddTeamByKey(unsigned int key)
 // The all-star teams are in the list on the same terms as in a text list.
 void cFEShapeList::AddTeams(bool byTable)
 {
-    switch (lbl_8061AC54) {
+    switch (gTeamPictureSearch) {
     case 0:
         SetFind(true);
         break;

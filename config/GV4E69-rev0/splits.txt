@@ -83,6 +83,7 @@ common/database/database_all.cpp:
 common/frontend/frontend_all.cpp:
 	.text       start:0x800A8910 end:0x80147EBC
 	.rodata     start:0x805B6E20 end:0x805C3D68
+	.data       start:0x80619968 end:0x8061B874
 	.bss        start:0x806878CC end:0x80687CE4
 
 gc/exception/exception_all.cpp:

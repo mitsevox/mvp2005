@@ -400,11 +400,14 @@ bool cFEIngameOverlay::ShowAttribute(int attribute, cFEShapeList* icon, float ra
     return false;
 }
 
+// Defined in fequickmenu.cpp.
+extern int gUnk8061B3DC;
+
 // The side that the batter stands on when the screen was last laid out.
 int gBattingHudLeftHanded = 0;
 
-// Set in every frame in which the play can be stopped, and never read.
-static int sUnk8061B3DC = -1;
+// Whether the quick menu is up. The play waits for it.
+bool gIsQuickMenuUp = false;
 
 // Opens the quick menu for a player who asks for it while the play can be stopped, takes a message
 // away when its time is over, writes how far a long hit went over the field and lets it fade,
@@ -420,7 +423,7 @@ void cFEIngameOverlay::Update() {
         scene->mBackend->GetSettings()->GetController(scene->mBackend->GetBattingSide());
     if (scene->mUnk700->CanCallTime() && scene->mUnk700->mPitcherAI->GetUnk8() == 1) {
         if (!gFirstGameLoop->mPaused) {
-            sUnk8061B3DC = -1;
+            gUnk8061B3DC = -1;
             int pad = cFEPopup::PAD_NONE;
             if (IsControllerControlActive(fieldingPad, CONTROL_QUICK_MENU))
                 pad = fieldingPad;

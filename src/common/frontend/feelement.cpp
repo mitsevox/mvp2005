@@ -6,8 +6,9 @@
 
 #include <string.h>
 
-// The screen that is up.
-extern cFEElement* lbl_8061ABE4;
+// The screen whose elements are being asked about the pointer (fescreen.cpp), and 0 the rest of the
+// time.
+cFEElement* gAskedScreen = 0;
 
 // A new element belongs to no controller and is in none of the states but the two it is given.
 cFEElement::cFEElement(const char* name, eFEElementType type, int depth, bool visible, bool enabled,
@@ -251,9 +252,9 @@ int cFEElement::GetId()
 {
     if (mId != -1)
         return mId;
-    if (mType != FEELEMENT_SCREEN && lbl_8061ABE4 && lbl_8061ABE4->mType == FEELEMENT_SCREEN &&
-        lbl_8061ABE4->mId != -1)
-        return lbl_8061ABE4->mId;
+    if (mType != FEELEMENT_SCREEN && gAskedScreen && gAskedScreen->mType == FEELEMENT_SCREEN &&
+        gAskedScreen->mId != -1)
+        return gAskedScreen->mId;
     return 0;
 }
 

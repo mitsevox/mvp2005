@@ -16,8 +16,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The element that the pointer is being tested against.
-extern cFEElement* lbl_8061ABE4;
+// The screen whose elements are being asked about the pointer.
+extern cFEElement* gAskedScreen;
 
 // Starts without elements and animations, as the screen that is seen.
 cFEScreen::cFEScreen(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -255,14 +255,14 @@ bool cFEScreen::CheckPointer(cFEScreen* screen) {
     cFEElement* element = mNext;
     bool skip = false;
     unsigned int depth = 0;
-    lbl_8061ABE4 = this;
+    gAskedScreen = this;
     if (element && !(element->IsVisible() && element->IsEnabled())) {
         depth = element->mDepth;
         skip = true;
     }
     while (element) {
         if (!skip && element->CheckPointer(screen)) {
-            lbl_8061ABE4 = 0;
+            gAskedScreen = 0;
             return true;
         }
         element = element->mNext;
@@ -277,7 +277,7 @@ bool cFEScreen::CheckPointer(cFEScreen* screen) {
             }
         }
     }
-    lbl_8061ABE4 = 0;
+    gAskedScreen = 0;
     return false;
 }
 
@@ -288,14 +288,14 @@ bool cFEScreen::Unk0B8(int value) {
     cFEElement* element = mNext;
     bool skip = false;
     unsigned int depth = 0;
-    lbl_8061ABE4 = this;
+    gAskedScreen = this;
     if (element && !element->IsVisible()) {
         depth = element->mDepth;
         skip = true;
     }
     while (element) {
         if (!skip && element->Unk0B8(value)) {
-            lbl_8061ABE4 = 0;
+            gAskedScreen = 0;
             return true;
         }
         element = element->mNext;
@@ -310,7 +310,7 @@ bool cFEScreen::Unk0B8(int value) {
             }
         }
     }
-    lbl_8061ABE4 = 0;
+    gAskedScreen = 0;
     return false;
 }
 

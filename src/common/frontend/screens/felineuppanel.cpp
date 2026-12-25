@@ -7,6 +7,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feplayerdata.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
@@ -14,9 +15,6 @@
 #include "common/audio/audio.h"
 
 #include <stdio.h>
-
-// Whether the ratings on the screen are those of the visitors.
-extern int lbl_8061B2B8;
 
 // Finds the half of the screen that belongs to the side, and the pitcher the club will bat against.
 void cFELineupPanel::Init()
@@ -159,7 +157,7 @@ void cFELineupPanel::ShowPlayer()
     int hands = 1;
     if (mOtherPitcherHand == 1)
         hands = 0;
-    lbl_8061B2B8 = mIsHome == 0;
+    gLineupSide = mIsHome == 0;
     ShowBatterRatings(mInfo, player, hands, 1);
 }
 
@@ -205,7 +203,7 @@ void cFELineupPanel::FillList(int isNew)
         sprintf(number, "%d", i + 1);
         mList->SetCellText(i, 0, number, FEELEMENT_TEXT_BUTTON);
     }
-    lbl_8061B2B8 = mIsHome == 0;
+    gLineupSide = mIsHome == 0;
     ShowPlayerRows(mPlayers, mPositions, mGameTeam->mLineup.mOrder.GetCount(), 0, mList, 0, 1, 0, 0,
                    1);
     mList->SetCellVisible(9, 0, false);
