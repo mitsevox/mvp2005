@@ -1,19 +1,22 @@
 #include "snd/cmn/sndcmn.h"
 
-extern unsigned char lbl_80625454;
+// The last key that was given to a patch.
+unsigned char gLastPatchKey = 0;
+// The envelope of a sound that brings none: full volume for the longest time there is.
+int gDefaultEnvelope[2] = {0x7FFFFFFF, 127};
 
 // Returns a nonzero patch key that is free on all active voices.
 int SNDBANKI_findfreekey() {
-    if (++lbl_80625454 == 0) {
-        ++lbl_80625454;
+    if (++gLastPatchKey == 0) {
+        ++gLastPatchKey;
     }
     for (int i = 0; i < sndgs.voicestotal; ++i) {
         CHANPUB *voice = &sndgs.chan[i];
-        if (voice->status && voice->patchkey == lbl_80625454) {
+        if (voice->status && voice->patchkey == gLastPatchKey) {
             return SNDBANKI_findfreekey();
         }
     }
-    return lbl_80625454;
+    return gLastPatchKey;
 }
 
 // Applies the bounded time scale to every voice started by this handle.

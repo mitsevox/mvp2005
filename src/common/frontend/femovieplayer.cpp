@@ -9,8 +9,10 @@
 
 extern "C" int ReportDebugMessage(const char* format, ...);
 
+// The one player of movies.
 static cFEMoviePlayer* sMoviePlayer = 0;
 
+// The names of the movies' files, by the number of the movie.
 static const char* sMovieFiles[] = {
     "mainmenu", "generic", "season", "playnow", "franchis", "tournamt", "hrderby", "season",
     "creditm", "easports", "thx", "mvpintro", "demo", "x_sell", "trun_b", "tfield_b", "tbat_b",
@@ -22,8 +24,6 @@ static const char* sMovieFiles[] = {
     "TSGENERIC", "TSCELEBRATE"
 };
 enum { FE_NUM_MOVIES = sizeof(sMovieFiles) / sizeof(sMovieFiles[0]) };
-
-static char sMoviePath[200];
 
 // Made once, when the game starts.
 void cFEMoviePlayer::Create()
@@ -184,6 +184,7 @@ void cFEMoviePlayer::Update()
 // "frontend/movies/", the name in the list, ".vp6".
 const char* cFEMoviePlayer::GetPath(int movie)
 {
-    sprintf(sMoviePath, "%s%s%s", "frontend/movies/", sMovieFiles[movie], ".vp6");
-    return sMoviePath;
+    static char path[200];
+    sprintf(path, "%s%s%s", "frontend/movies/", sMovieFiles[movie], ".vp6");
+    return path;
 }

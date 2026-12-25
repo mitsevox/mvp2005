@@ -39,7 +39,7 @@ cFEPlayoffTree::cFEPlayoffTree(const char* name, bool visible, bool enabled, int
                                int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mRound(0), mRoundList(0),
       mLeagueSpin(0), mLeagueList(0), mNavBar(0), mSeriesCount(0) {
-    SetUnk8061AC54(1);
+    SetTeamPictureSearch(1);
 }
 
 // Finds the parts of the screen and shows the round that is played now in the league of the user's

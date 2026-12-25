@@ -467,6 +467,8 @@ block_relocations:
 # (DrawLabel). It is a colour, not a pointer.
 - source: .text:0x8032D988
 - source: .text:0x8032D990
+# Four bytes of the "fail" picture, 0x80250000, happen to be an address.
+- source: .data:0x8062A514
 # Pairs of 16-bit character codes in Nintendo's text conversion tables (dolphin/os/OSUtf.c), 0x8012 and
 # 0x8018 for one, that read as addresses. The table's real pointers stand in its four lists of pages.
 - source: .data:0x806479D4
@@ -474,12 +476,18 @@ block_relocations:
 - source: .data:0x806479E8
   end: .data:0x806479F4
 
-# The two fonts that are built into the game are EA's data, so they are not in this repository: the build
-# takes their bytes from the original main.dol, and the C includes them.
+# The three fonts and the "fail" picture that are built into the game are EA's data, so they are not in this
+# repository: the build takes their bytes from the original main.dol, and the C includes them.
 extract:
 - symbol: gDebugFontData
   header: gc/debugfont.inc
   header_type: raw
 - symbol: gTextScreenFont
   header: gc/textscreenfont.inc
+  header_type: raw
+- symbol: gDefaultTextureShapeFile
+  header: eagl/failtexture.inc
+  header_type: raw
+- symbol: FONTstandfile
+  header: realgraph/realfont/fontstdf.inc
   header_type: raw
