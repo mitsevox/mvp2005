@@ -10,8 +10,8 @@
 // What the page changes: whether a number is forced, and the number.
 extern bool gIsFanHappinessForced;
 extern float gForcedFanHappiness;
-extern bool lbl_80622DD4;                    // the attendance
-extern float lbl_80622DD8[kNumSeatSections];
+extern bool gUsesForcedAttendance;           // the attendance
+extern float gForcedAttendance[kNumSeatSections];
 // How well the visitors draw, from the star power of their lineup and of their next starter, half
 // each (cSeason::GetStarterRating).
 extern bool gUsesForcedStarterRating;
@@ -20,8 +20,8 @@ extern bool gUsesForcedFanInterest;          // how much the fans care about the
 extern int gForcedFanInterest;
 extern bool gUsesForcedPayroll;
 extern float gForcedPayroll;
-extern bool lbl_80622DEC;                    // how much the fans care about a club
-extern int lbl_80622DF0;
+extern bool gUsesForcedOwnerRating;          // how much the fans care about a club
+extern int gForcedOwnerRating;
 
 // Shows the numbers as they are. In owner mode the page also shows how happy the fans of the user's
 // club are, and how many people today's opponent draws, 0 on a day without a game. Both are worked
@@ -30,20 +30,20 @@ void cOwnerModeSubMenu::Enter() {
     cMenuPages::Enter();
     mForceFanHappiness.SetValue(gIsFanHappinessForced);
     mFanHappiness.SetValue(gForcedFanHappiness);
-    mForceAttendance.SetValue(lbl_80622DD4);
-    mLowerDeck.SetValue(lbl_80622DD8[SEATS_LOWER_DECK]);
-    mUpperDeck.SetValue(lbl_80622DD8[SEATS_UPPER_DECK]);
-    mField.SetValue(lbl_80622DD8[SEATS_FIELD]);
-    mOutfield.SetValue(lbl_80622DD8[SEATS_OUTFIELD]);
-    mLuxuryBoxes.SetValue(lbl_80622DD8[SEATS_LUXURY_BOXES]);
+    mForceAttendance.SetValue(gUsesForcedAttendance);
+    mLowerDeck.SetValue(gForcedAttendance[SEATS_LOWER_DECK]);
+    mUpperDeck.SetValue(gForcedAttendance[SEATS_UPPER_DECK]);
+    mField.SetValue(gForcedAttendance[SEATS_FIELD]);
+    mOutfield.SetValue(gForcedAttendance[SEATS_OUTFIELD]);
+    mLuxuryBoxes.SetValue(gForcedAttendance[SEATS_LUXURY_BOXES]);
     mForceVisitorDraw.SetValue(gUsesForcedStarterRating);
     mVisitorDraw.SetValue(gForcedStarterRating);
     mForceGameImpact.SetValue(gUsesForcedFanInterest);
     mGameImpact.SetValue(gForcedFanInterest);
     mForcePayroll.SetValue(gUsesForcedPayroll);
     mPayroll.SetValue(gForcedPayroll);
-    mForceOwnerRating.SetValue(lbl_80622DEC);
-    mOwnerRating.SetValue(lbl_80622DF0);
+    mForceOwnerRating.SetValue(gUsesForcedOwnerRating);
+    mOwnerRating.SetValue(gForcedOwnerRating);
     if (lbl_8061930C->CountLabelRows() && cFESettings::Get()->IsOwner()) {
         unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
         unsigned int team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
@@ -69,20 +69,20 @@ void cOwnerModeSubMenu::Enter() {
 void cOwnerModeSubMenu::Leave() {
     gIsFanHappinessForced = mForceFanHappiness.GetValue();
     gForcedFanHappiness = mFanHappiness.GetValue();
-    lbl_80622DD4 = mForceAttendance.GetValue();
-    lbl_80622DD8[SEATS_LOWER_DECK] = mLowerDeck.GetValue();
-    lbl_80622DD8[SEATS_UPPER_DECK] = mUpperDeck.GetValue();
-    lbl_80622DD8[SEATS_FIELD] = mField.GetValue();
-    lbl_80622DD8[SEATS_OUTFIELD] = mOutfield.GetValue();
-    lbl_80622DD8[SEATS_LUXURY_BOXES] = mLuxuryBoxes.GetValue();
+    gUsesForcedAttendance = mForceAttendance.GetValue();
+    gForcedAttendance[SEATS_LOWER_DECK] = mLowerDeck.GetValue();
+    gForcedAttendance[SEATS_UPPER_DECK] = mUpperDeck.GetValue();
+    gForcedAttendance[SEATS_FIELD] = mField.GetValue();
+    gForcedAttendance[SEATS_OUTFIELD] = mOutfield.GetValue();
+    gForcedAttendance[SEATS_LUXURY_BOXES] = mLuxuryBoxes.GetValue();
     gUsesForcedStarterRating = mForceVisitorDraw.GetValue();
     gForcedStarterRating = mVisitorDraw.GetValue();
     gUsesForcedFanInterest = mForceGameImpact.GetValue();
     gForcedFanInterest = mGameImpact.GetValue();
     gUsesForcedPayroll = mForcePayroll.GetValue();
     gForcedPayroll = mPayroll.GetValue();
-    lbl_80622DEC = mForceOwnerRating.GetValue();
-    lbl_80622DF0 = mOwnerRating.GetValue();
+    gUsesForcedOwnerRating = mForceOwnerRating.GetValue();
+    gForcedOwnerRating = mOwnerRating.GetValue();
 }
 
 // Changes a line; the numbers of the game follow when the page is left.
@@ -118,17 +118,17 @@ cOwnerModeSubMenu::cOwnerModeSubMenu(cMenuPages* parent)
     mFanHappiness.SetValue(gForcedFanHappiness);
     AddItem(&mFanHappiness);
     AddItem(&mActualFanHappiness);
-    mForceAttendance.SetValue(lbl_80622DD4);
+    mForceAttendance.SetValue(gUsesForcedAttendance);
     AddItem(&mForceAttendance);
-    mLowerDeck.SetValue(lbl_80622DD8[SEATS_LOWER_DECK]);
+    mLowerDeck.SetValue(gForcedAttendance[SEATS_LOWER_DECK]);
     AddItem(&mLowerDeck);
-    mUpperDeck.SetValue(lbl_80622DD8[SEATS_UPPER_DECK]);
+    mUpperDeck.SetValue(gForcedAttendance[SEATS_UPPER_DECK]);
     AddItem(&mUpperDeck);
-    mField.SetValue(lbl_80622DD8[SEATS_FIELD]);
+    mField.SetValue(gForcedAttendance[SEATS_FIELD]);
     AddItem(&mField);
-    mOutfield.SetValue(lbl_80622DD8[SEATS_OUTFIELD]);
+    mOutfield.SetValue(gForcedAttendance[SEATS_OUTFIELD]);
     AddItem(&mOutfield);
-    mLuxuryBoxes.SetValue(lbl_80622DD8[SEATS_LUXURY_BOXES]);
+    mLuxuryBoxes.SetValue(gForcedAttendance[SEATS_LUXURY_BOXES]);
     AddItem(&mLuxuryBoxes);
     mForceVisitorDraw.SetValue(gUsesForcedStarterRating);
     AddItem(&mForceVisitorDraw);
@@ -143,8 +143,8 @@ cOwnerModeSubMenu::cOwnerModeSubMenu(cMenuPages* parent)
     AddItem(&mForcePayroll);
     mPayroll.SetValue(gForcedPayroll);
     AddItem(&mPayroll);
-    mForceOwnerRating.SetValue(lbl_80622DEC);
+    mForceOwnerRating.SetValue(gUsesForcedOwnerRating);
     AddItem(&mForceOwnerRating);
-    mOwnerRating.SetValue(lbl_80622DF0);
+    mOwnerRating.SetValue(gForcedOwnerRating);
     AddItem(&mOwnerRating);
 }

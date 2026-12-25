@@ -5,8 +5,8 @@
 
 #include <stdio.h>
 
-extern bool lbl_80622DC4; // the messages about champions come without a title won
-extern bool lbl_80622DC8; // a letter from a fan comes with every game
+extern bool gTestChampionMail; // the messages about champions come without a title won
+extern bool gIncreaseSpam; // a letter from a fan comes with every game
 
 // How many kinds of messages the page counts.
 enum { kNumCategories = 16 };
@@ -36,14 +36,14 @@ void cEmailSubMenu::Update() {
 // Shows the two switches as they are.
 void cEmailSubMenu::Enter() {
     cMenuPages::Enter();
-    mIncreaseSpam.SetValue(lbl_80622DC8);
-    mTestChampionMail.SetValue(lbl_80622DC4);
+    mIncreaseSpam.SetValue(gIncreaseSpam);
+    mTestChampionMail.SetValue(gTestChampionMail);
 }
 
 // Sets them to what the lines say.
 void cEmailSubMenu::Leave() {
-    lbl_80622DC8 = mIncreaseSpam.GetValue();
-    lbl_80622DC4 = mTestChampionMail.GetValue();
+    gIncreaseSpam = mIncreaseSpam.GetValue();
+    gTestChampionMail = mTestChampionMail.GetValue();
 }
 
 // Fills the page.
