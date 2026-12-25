@@ -116,7 +116,8 @@ unk/unk_800034A0.cpp	.rodata	leftover	0x805A2E48	0x805A2E78	path string of geoms
 unk/unk_800034A0.cpp	.rodata	leftover	0x805A2F18	0x805A2F38	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 unk/unk_800034A0.cpp	.rodata	leftover	0x805A2F38	0x805A2FB8	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
 unk/unk_800034A0.cpp	.rodata	leftover	0x805A2FDC	0x805A301C	strings MVP ARAM POOL MANAGER, ARAM Pool A and nameless ARAM allocation, of functions the linker dropped
-unk/unk_800034A0.cpp	.rodata	leftover	0x805A3060	0x805A3128	strings and constants of a file with no code in the game, between this one and gc/discdrive.cpp: the names of two EAGL variables, PreMorph, Morph and ClearMorph, and 27 words of constants
+unk/unk_805A3060.cpp	.rodata	leftover	0x805A309C	0x805A30BC	strings PreMorph, Morph and ClearMorph
+unk/unk_805A3060.cpp	.rodata	leftover	0x805A30BC	0x805A3128	27 words of constants of dropped functions
 unk/unk_8006902C.cpp	.rodata	leftover	0x805B1E2C	0x805B1E5C	path string of geomsphere.h, from an inline the game never uses
 unk/unk_8006902C.cpp	.rodata	leftover	0x805B1E5C	0x805B1E90	path string of geomspheremesh.h, from an inline the game never uses
 unk/unk_8006902C.cpp	.rodata	leftover	0x805B1E90	0x805B1EC0	path string of geomskeleton.h, from an inline the game never uses

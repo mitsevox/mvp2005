@@ -12,8 +12,11 @@ Sections:
 unk/unk_800034A0.cpp:
 	.text       start:0x800034A0 end:0x800042B0
 	.ctordtor   start:0x805A2BC4 end:0x805A2BC8 align:4
-	.rodata     start:0x805A2DA0 end:0x805A3128
+	.rodata     start:0x805A2DA0 end:0x805A3060
 	.bss        start:0x80686860 end:0x806868FC
+
+unk/unk_805A3060.cpp:
+	.rodata     start:0x805A3060 end:0x805A3128
 
 gc/discdrive.cpp:
 	.text       start:0x800042B0 end:0x800057D8

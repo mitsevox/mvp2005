@@ -940,6 +940,7 @@ config.libs = [
         "game",
         [
             GameObject(Matching, "unk/unk_800034A0.cpp"),
+            GameObject(Matching, "unk/unk_805A3060.cpp"),
             GameObject(Matching, "gc/discdrive.cpp"),
             GameObject(Matching, "gc/debugfont.cpp"),
             GameObject(Matching, "gc/cardsession.cpp"),
