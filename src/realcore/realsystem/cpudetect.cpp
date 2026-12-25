@@ -3,7 +3,8 @@
 #include <dolphin/os.h>
 #include <string.h>
 
-extern "C" CPUInfo lbl_806B96C0;
+// The processor's clock and name.
+CPUInfo lbl_806B96C0;
 
 // Records the processor's clock and name, and returns the clock.
 extern "C" unsigned int CPU_detect() {
