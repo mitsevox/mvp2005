@@ -27,8 +27,8 @@ struct FielderPositionRecord {
     float mArrivalTime;           // 0x2C scene time when it is there, or -1
     float mUnk30;                 // 0x30 how near that is, or -1
     int mUnk34;                   // 0x34 their place in the order of nearness, from 0, or -1
-    COORD3 mUnk38;                // 0x38 starts at the field origin
-    float mUnk44;                 // 0x44 -1 when unset
+    COORD3 mUnk38;                // 0x38 where they get the ball when they do not catch it
+    float mUnk44;                 // 0x44 scene time when they do, or -1
     int mUnk48;                   // 0x48 -1 when unset
     int mUnk4C;                   // 0x4C cleared when starting a prediction
     float mUnk50;                 // 0x50 seconds of extra delay, 0.05 to 0.15
@@ -322,7 +322,7 @@ struct LivePlayPredictions {
     COORD3 mBallEventPoint;        // 0x580 where it hits something in the ballpark
     COORD3 mUnk58C;                // 0x58C
     COORD3 mOverWallPoint;         // 0x598 where the ball goes over the wall
-    COORD3 mWallPlayPoint;         // 0x5A4 where a fielder goes to take it at the wall
+    COORD3 mWaitPoint;             // 0x5A4 where a fielder waits for a high ball
     float mFlightTime;             // 0x5B0 the ball's own time then, or -1
     float mSpeed;                  // 0x5B4 of mVelocity, in inches a second
     float mHighCatchTime;          // 0x5B8 when the ball is at mHighCatchPoint, or -1
@@ -333,7 +333,7 @@ struct LivePlayPredictions {
     float mGroundTime;             // 0x5CC scene time when the ball comes down, or -1
     float mBallEventTime;          // 0x5D0 scene time for a predicted ball event, or -1
     float mOverWallTime;           // 0x5D4 scene time when it goes over the wall, or -1
-    float mWallPlayTime;           // 0x5D8 when the ball gets there, or -1
+    float mWaitTime;               // 0x5D8 when the ball gets there, or -1
     float mPeakHeight;             // 0x5DC of a batted ball in inches, else -12
     LivePlayAction mAction;        // 0x5E0
     int mStealTargets[4];          // 0x5EC set for each base a runner is stealing

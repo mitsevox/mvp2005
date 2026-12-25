@@ -392,9 +392,10 @@ bool FieldingPredictor::FindDoublePlay(OutPair* pair, int lenient)
 // Works out what the ball will do from now on: how it moves, where it stops, comes down, hits
 // something in the ballpark or goes over the wall, and where and when it can be caught. Last it
 // picks the spot where a fielder waits for a ball that peaks above 10 feet and does not come down
-// too flat: at the wall when it lands within 6 feet of one, else where it goes over the wall or
-// hits something before it lands, or 5 feet short of where it lands. The throwing practice picks
-// one for every ball.
+// too flat; the throwing practice does not ask for either. A ball that goes over the wall before
+// it lands gets the point of the wall nearest to its landing when that is within 6 feet, else the
+// place where it is 2 frames before it goes over. Any other ball gets the place where it hits
+// something in the ballpark before it lands, or a spot 5 feet short of where it lands.
 void FieldingPredictor::PredictBall()
 {
     cBallActor* ball = mBall;
@@ -529,7 +530,7 @@ void FieldingPredictor::PredictBall()
                         if (distance < near) {
                             wall.y = 0.0f;
                             atWall = true;
-                            mPredictions.mWallPlayPoint = wall;
+                            mPredictions.mWaitPoint = wall;
                         }
                     }
                 }
@@ -550,19 +551,19 @@ void FieldingPredictor::PredictBall()
             }
         }
         if (found == true) {
-            mPredictions.mWallPlayTime = time;
+            mPredictions.mWaitTime = time;
             float landTime = time - mScene->GetFrameTime();
             if (!atWall) {
                 COORD3 spot = Subtract(ball->GetPositionAfter(landTime), offset);
                 spot.y = 0.0f;
-                mPredictions.mWallPlayPoint = spot;
+                mPredictions.mWaitPoint = spot;
                 gWallPlay = 0;
             } else {
                 gWallPlay = 1;
             }
         } else {
-            mPredictions.mWallPlayTime = mScene->GetFrameTime() - 1.0f / 60.0f;
-            mPredictions.mWallPlayPoint = gZeroCoord3;
+            mPredictions.mWaitTime = mScene->GetFrameTime() - 1.0f / 60.0f;
+            mPredictions.mWaitPoint = gZeroCoord3;
         }
     }
 }
@@ -752,8 +753,9 @@ void FieldingPredictor::ResetPositions()
 
 // Finds where the ball passes nearest to each fielder, between its first catch height and the
 // place where it hits something in the ballpark, goes over the wall or stops, and puts the
-// fielders in order of how near that is. A nearest point at either end of that stretch does not
-// count. With no more than 0.1 seconds of it left, everybody gets the point where the ball is.
+// fielders in order of how near that is. A fielder whose nearest point is at either end of that
+// stretch gets no point and a distance of -1, which puts them before the others. With no more than
+// 0.1 seconds of it left, everybody gets the point where the ball is.
 void FieldingPredictor::RankByNearestPoint()
 {
     cBallActor* ball = mBall;
@@ -1691,8 +1693,8 @@ float gSlowBallStep = 0.1f;                    // seconds between the points tri
 // nearest to the fielder: when that leaves time to spare the search halves what is left of the
 // stretch, and when it does not it moves by a third of the time that is missing. A fielder who is
 // late by less than 15% of the wait beyond half a second still makes it. When no place is found
-// the meeting is where the ball stops, or where the last stretch ends when they end for good at
-// the ballpark.
+// the meeting is where the ball's path ends, or where the last stretch ends when there are at
+// least two and they end for good at the ballpark.
 void FielderSlotRules::FindEarliestMeeting(cBallActor* ball, cPlayer* fielder,
                                            const CatchWindows* windows, BallMeetingPoint* meeting)
 {
@@ -2146,7 +2148,7 @@ ThrowSide cLivePlayAI::PlanThrowSide(cPlayer* thrower, cPlayer* player, cBallAct
 }
 
 float gRunnerInWayDistanceSquared = 18.0f * 18.0f;      // inches from the throw's line, squared
-float gRunnerAtBaseDistanceSquared = 48.0f * 48.0f;     // farther out, one at the base comes first
+float gRunnerForBaseDistanceSquared = 48.0f * 48.0f;    // farther out, one for the base goes first
 float gRunnerNearThrowDistanceSquared = 180.0f * 180.0f; // farther out, a runner may not count
 float gRunnerInWayTurn = 3.0f;                          // degrees, for a runner on the line
 float gRunnerSideTurn = 30.0f;                          // degrees, for one to a side of it
@@ -2180,7 +2182,7 @@ RunnerInWay cLivePlayAI::FindRunnerInWay(int base, const COORD3& from, const COO
             bool better = false;
             if (!best.mRunner
                 || (runnerBase == base
-                    && ((best.mBase != runnerBase && best.mDistance > gRunnerAtBaseDistanceSquared)
+                    && ((best.mBase != runnerBase && best.mDistance > gRunnerForBaseDistanceSquared)
                         || distance < best.mDistance))
                 || (best.mBase != base && distance < best.mDistance))
                 better = true;
@@ -2241,12 +2243,12 @@ ThrowSide cLivePlayAI::ChooseThrowSide(cPlayer* thrower, cPlayer* player, int ba
 // the same side of the throw, the fielder at least as far round from its line as the runner less
 // 5 degrees, and less than a quarter of a second apart. Never for a runner whose test gives them
 // the base, nor in a live play that started the third way.
-int cLivePlayAI::IsBesideRunner(cPlayer* player, int base, const COORD3& from,
-                                const COORD3& basePoint, const RunnerInWay& runner)
+bool cLivePlayAI::IsBesideRunner(cPlayer* player, int base, const COORD3& from,
+                                 const COORD3& basePoint, const RunnerInWay& runner)
 {
     if (mSituation.mUnk4 == 3)
-        return 0;
-    int beside = 0;
+        return false;
+    bool beside = false;
     if (runner.mTestBase != base) {
         COORD3 playerWay = Subtract(Flatten(player->GetPosition()), basePoint);
         COORD3 runnerWay = Subtract(Flatten(runner.mRunner->GetPosition()), basePoint);
@@ -2268,7 +2270,7 @@ int cLivePlayAI::IsBesideRunner(cPlayer* player, int base, const COORD3& from,
                 float playerTime = player->GetRunTime(basePoint, 3, 6);
                 float runnerTime = runner.mRunner->GetRunTime(GetBasePosition(base), 3, 6);
                 if (Abs(playerTime - runnerTime) < near)
-                    beside = 1;
+                    beside = true;
             }
         }
     }
@@ -2288,7 +2290,7 @@ CoverageJobSpot cLivePlayAI::GetThrowSpot(cBallActor* ball, cPlayer* thrower, cP
     COORD3 from = fn_801F2A44(this, ball, player, base, &time);
     COORD3 way = Subtract(from, basePoint);
     COORD3 spot = basePoint;
-    bool steal = kind == 5 || kind == 6 || kind == 10;
+    int steal = kind == 5 || kind == 6 || kind == 10;
     result.mSide = PlanThrowSide(thrower, player, ball, from, base, position, steal, dodge);
     COORD3 up = gUnitY;
     COORD3 toward = Normalize(GetGroundPoint(way));

@@ -730,7 +730,7 @@ void LivePlayPredictions::Reset()
     mStopTime = -1.0f;
     mPeakHeight = -1.0f;
     mOverWallTime = -1.0f;
-    mWallPlayTime = -1.0f;
+    mWaitTime = -1.0f;
     mFlightTime = -1.0f;
     mHighCatchPoint = gZeroCoord3;
     mLowCatchPoint = gZeroCoord3;
@@ -741,7 +741,7 @@ void LivePlayPredictions::Reset()
     mBallEventPoint = gZeroCoord3;
     mUnk58C = gZeroCoord3;
     mOverWallPoint = gZeroCoord3;
-    mWallPlayPoint = gZeroCoord3;
+    mWaitPoint = gZeroCoord3;
     mAction.Reset();
 }
 

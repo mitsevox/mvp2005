@@ -2334,13 +2334,14 @@ COORD3 cLivePlayAI::GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int jo
                         0).mPoint;
 }
 
-// Supplies the timed fielding point and the seconds left to reach it, until its time has come.
+// Supplies the point where a fielder waits for a high ball and the seconds until the ball is
+// there, until that time has come.
 bool cLivePlayAI::GetTimedFieldingPoint(COORD3* point, float* secondsRemaining)
 {
-    if (mPredictions.mWallPlayTime > mScene->GetFrameTime()) {
-        *point = mPredictions.mWallPlayPoint;
+    if (mPredictions.mWaitTime > mScene->GetFrameTime()) {
+        *point = mPredictions.mWaitPoint;
         if (secondsRemaining)
-            *secondsRemaining = mPredictions.mWallPlayTime - mScene->GetFrameTime();
+            *secondsRemaining = mPredictions.mWaitTime - mScene->GetFrameTime();
         return true;
     }
     return false;

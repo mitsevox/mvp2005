@@ -49,7 +49,6 @@ static inline float GetPickupTime(cPlayer* player)
     return -1.0f;
 }
 
-
 // Sorts candidate slots by the primary score alone.
 int CompareLivePlayScores(const void* left, const void* right)
 {
@@ -4503,8 +4502,7 @@ void cLivePlayAI::FindInfielderJob(int slot, FielderTaskRecord* record)
     if (base != -1) {
         int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
         bool sooner = false;
-        if (mSituation.mBaseAssignments90.GetSlot(base) != slot
-            && coverSlot != -1) {
+        if (mSituation.mBaseAssignments90.GetSlot(base) != slot && coverSlot != -1) {
             cPlayer* fielder = mScene->GetLineupPlayer(4, slot);
             cPlayer* cover = mScene->GetLineupPlayer(4, coverSlot);
             COORD3 spot = kBasePositions[base];
@@ -4538,7 +4536,7 @@ void cLivePlayAI::FindInfielderJob(int slot, FielderTaskRecord* record)
         base = ranking.mRanks[i].mBase;
         int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
         if ((coverSlot == slot || coverSlot == -1)
-            && !(slot == INFIELD_FIRSTBASE && GetAdditionalFielderSlot() == INFIELD_FIRSTBASE)) {
+            && (slot != INFIELD_FIRSTBASE || GetAdditionalFielderSlot() != INFIELD_FIRSTBASE)) {
             SelectTaskFielder(slot);
             ClearTrackedFielderSlot(slot);
             ClearAdditionalFielderSlot(slot);
@@ -4633,9 +4631,9 @@ void cLivePlayAI::PlanBaseCover(int slot, FielderTask* task)
     const float far = 180.0f * 180.0f;
     if (ShouldAwaitBall(slot, base, ball, &thrower) == 1) {
         if (distance > far || IsBallHeldOrCatchImminent() == 1)
-            task->mUnkC = 4;
+            task->mUnkC = kPaceAllOut;
         else
-            task->mUnkC = 2;
+            task->mUnkC = kPaceRun;
         cPlayer* runner = 0;
         HasRunnerForBaseTest(2, base, &runner);
         int dodge = ball->mReceiver == fielder;
@@ -4649,14 +4647,14 @@ void cLivePlayAI::PlanBaseCover(int slot, FielderTask* task)
     } else {
         if (distance > far) {
             if (HasRunnerForBaseTest(2, base, 0) == 1)
-                task->mUnkC = 4;
+                task->mUnkC = kPaceAllOut;
             else
-                task->mUnkC = 2;
+                task->mUnkC = kPaceRun;
         } else {
             if (HasRunnerForBaseTest(2, base, 0) == 1)
-                task->mUnkC = 2;
+                task->mUnkC = kPaceRun;
             else
-                task->mUnkC = 1;
+                task->mUnkC = kPaceJog;
         }
         if (slot == INFIELD_CATCHER && mSituation.mUnk18 == 1 && distance < far) {
             task->mUnk38 = fielder->GetPosition();

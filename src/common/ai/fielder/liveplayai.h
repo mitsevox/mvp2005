@@ -488,8 +488,8 @@ public:
     ThrowSide ChooseThrowSide(cPlayer* thrower, cPlayer* player, int base, const COORD3& from,
                               const COORD3& basePoint, const COORD3& position,
                               const RunnerInWay& runner, int close, int dodge);
-    int IsBesideRunner(cPlayer* player, int base, const COORD3& from, const COORD3& basePoint,
-                       const RunnerInWay& runner);
+    bool IsBesideRunner(cPlayer* player, int base, const COORD3& from, const COORD3& basePoint,
+                        const RunnerInWay& runner);
     CoverageJobSpot GetThrowSpot(cBallActor* ball, cPlayer* thrower, cPlayer* player, int base,
                                  int play, const COORD3& position, int kind, int dodge);
     bool GetTimedFieldingPoint(COORD3* point, float* secondsRemaining);
