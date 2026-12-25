@@ -9,8 +9,8 @@ struct DeferredOutputMode {
     int pending;
 };
 
-extern void *lbl_8062543C;
-extern Snd::OutputMode lbl_80625440;
+extern void *gSoundHeap;
+extern Snd::OutputMode gOutputMode;
 extern DeferredOutputMode lbl_8069CB9C;
 
 int SNDSYS_restore();

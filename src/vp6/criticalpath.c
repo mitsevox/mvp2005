@@ -4,11 +4,33 @@
 
 // The frame each coding mode predicts from: 0 for none, 1 for the last frame, 2 for the golden frame.
 extern const int lbl_806093B8[10];
-// Whether a coding mode moves its prediction by a vector.
-extern const int lbl_80624494[10];
-// One row of weights for each fractional eighth of a pixel.
-extern const int lbl_80624F9C[8][4];
-extern const int lbl_8062501C[8][2];
+// The weights of the inverse transform: the last rounding bias, then cos(n * pi / 16) for n from 1 to 7.
+float IdctCosinesGC[8] = {8.0f, 0.98078525f, 0.9238795f, 0.8314696f, 0.70710677f, 0.55557024f, 0.38268343f, 0.19509032f};
+
+// Four weights for each fractional eighth of a pixel.
+int BicubicFiltersGC[8][4] = {
+    {0, 128, 0, 0},
+    {-4, 118, 16, -2},
+    {-7, 106, 34, -5},
+    {-8, 90, 53, -7},
+    {-8, 72, 72, -8},
+    {-7, 53, 90, -8},
+    {-5, 34, 106, -7},
+    {-2, 16, 118, -4},
+};
+
+// Two weights for each fractional eighth of a pixel.
+int BilinearFiltersGC[8][2] = {
+    {128, 0},
+    {112, 16},
+    {96, 32},
+    {80, 48},
+    {64, 64},
+    {48, 80},
+    {32, 96},
+    {16, 112},
+};
+
 // Pixels are coded around the middle of their range, 128.
 extern float lbl_806EE9D0;
 // Half of what a pair of blend weights adds up to, 64, to round to the nearest pixel.
@@ -811,7 +833,7 @@ void VP6_ReconstructBlock(PB_INSTANCE *pbi, unsigned int block)
     if (mode == 0) {
         lbl_806EF418(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
                      pbi->lastFrame + pbi->reconstructionOffset, pbi->residual, pbi->blockPitch);
-    } else if (lbl_80624494[mode] != 0) {
+    } else if (ModeUsesMC[mode] != 0) {
         VP6_PredictFilteredBlock(pbi, pbi->prediction, block);
         lbl_806EF428(pbi->prediction, pbi->residual,
                      pbi->currentFrame + pbi->reconstructionOffset, pbi->blockPitch);
@@ -955,8 +977,8 @@ void ReconBlock_GC(const short *prediction, const short *residual, unsigned char
     "addi        1, 1, 0x98\n"
 
 #define LOAD_COSINES \
-    "lis         11, lbl_80624F7C@ha\n" \
-    "addi        11, 11, lbl_80624F7C@l\n" \
+    "lis         11, IdctCosinesGC@ha\n" \
+    "addi        11, 11, IdctCosinesGC@l\n" \
     "mflr        6\n" \
     "psq_l       0, 0x00(11), 1, 0\n" \
     "psq_l       1, 0x04(11), 1, 0\n" \
@@ -1386,21 +1408,21 @@ void FilterBlock_GC(const unsigned char *first, const unsigned char *second, sho
     }
     if (!bicubic) {
         if (offset == 1) {
-            FilterBlock1dBil_GC(first, dest, pitch, 1, lbl_8062501C[x]);
+            FilterBlock1dBil_GC(first, dest, pitch, 1, BilinearFiltersGC[x]);
         } else if (offset == pitch) {
-            FilterBlock1dBil_GC(first, dest, pitch, pitch, lbl_8062501C[y]);
+            FilterBlock1dBil_GC(first, dest, pitch, pitch, BilinearFiltersGC[y]);
         } else if (offset == pitch - 1) {
-            FilterBlock2dBil_GC(first - 1, dest, pitch, lbl_8062501C[x], lbl_8062501C[y]);
+            FilterBlock2dBil_GC(first - 1, dest, pitch, BilinearFiltersGC[x], BilinearFiltersGC[y]);
         } else {
-            FilterBlock2dBil_GC(first, dest, pitch, lbl_8062501C[x], lbl_8062501C[y]);
+            FilterBlock2dBil_GC(first, dest, pitch, BilinearFiltersGC[x], BilinearFiltersGC[y]);
         }
     } else if (offset == 1) {
-        FilterBlock1d(first, dest, pitch, 1, 8, 8, lbl_80624F9C[x]);
+        FilterBlock1d(first, dest, pitch, 1, 8, 8, BicubicFiltersGC[x]);
     } else if (offset == pitch) {
-        FilterBlock1d(first, dest, pitch, pitch, 8, 8, lbl_80624F9C[y]);
+        FilterBlock1d(first, dest, pitch, pitch, 8, 8, BicubicFiltersGC[y]);
     } else if (offset == pitch - 1) {
-        FilterBlock2d(first - 1, dest, pitch, lbl_80624F9C[x], lbl_80624F9C[y]);
+        FilterBlock2d(first - 1, dest, pitch, BicubicFiltersGC[x], BicubicFiltersGC[y]);
     } else {
-        FilterBlock2d(first, dest, pitch, lbl_80624F9C[x], lbl_80624F9C[y]);
+        FilterBlock2d(first, dest, pitch, BicubicFiltersGC[x], BicubicFiltersGC[y]);
     }
 }

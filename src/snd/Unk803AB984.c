@@ -1,6 +1,18 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/ssys.h"
 
+// The heap that the game gave to the sound system.
+void *gSoundHeap = 0;
+
+// The output mode the sound system starts in.
+Snd::OutputMode gOutputMode = (Snd::OutputMode)8;
+
+// The volume that scales every voice.
+float Snd::gMasterVol = 1.0f;
+
+// How many effects a voice can be sent to.
+int gFxBusCount = 1;
+
 // Constrains the stream's playback time multiplier to one-half through twice normal speed.
 int SNDSTRM_timemult(int sndstreamhandle, int timemult) {
     if (timemult > 0x2000) {
@@ -25,7 +37,7 @@ Snd::Result Snd::System::SetOutputMode(OutputMode mode) {
         return RESULT_ERR_INVOPT;
     }
     if (!sndgs.installed) {
-        lbl_80625440 = mode;
+        gOutputMode = mode;
     } else {
         lbl_8069CB9C.mode = mode;
         lbl_8069CB9C.pending = 1;

@@ -5,7 +5,7 @@
 
 // Stream slots and the output channel count are shared with the rest of SND.
 extern SNDSTREAMSTATE lbl_8069CADC;
-extern int lbl_80625448;
+extern int gFxBusCount;
 
 // Registered teardown hook for the live stream slots.
 extern int (*lbl_8069CA44)();

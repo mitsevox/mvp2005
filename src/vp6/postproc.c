@@ -7,13 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern const int lbl_8062457C[64];
-extern const int lbl_8062467C[64];
-extern const int lbl_8062477C[64];
-extern const int lbl_80624C7C[64];
-extern const int lbl_80624D7C[64];
-extern const int lbl_80624E7C[64];
-
 // Build the signed clipping lookup and select the revision-specific filter limits.
 void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int *legacyScale,
                         unsigned int version)
@@ -38,14 +31,14 @@ void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int 
         lbl_8069C6A8[i] = legacyScale[i];
 
     if (version > 5) {
-        LoopFilterLimitValuesV2 = lbl_80624E7C;
-        lbl_806EF454 = lbl_8062477C;
+        LoopFilterLimitValuesV2 = LoopFilterLimitsVersion6;
+        lbl_806EF454 = DeblockLimitsVersion6;
     } else if (version > 4) {
-        LoopFilterLimitValuesV2 = lbl_80624D7C;
-        lbl_806EF454 = lbl_8062467C;
+        LoopFilterLimitValuesV2 = LoopFilterLimitsVersion5;
+        lbl_806EF454 = DeblockLimitsVersion5;
     } else {
-        LoopFilterLimitValuesV2 = lbl_80624C7C;
-        lbl_806EF454 = lbl_8062457C;
+        LoopFilterLimitValuesV2 = LoopFilterLimitsVersion4;
+        lbl_806EF454 = DeblockLimitsVersion4;
     }
     PostProcMachineSpecificConfig(version);
 }

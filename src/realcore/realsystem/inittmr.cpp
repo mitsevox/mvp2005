@@ -54,8 +54,8 @@ void ttDoTimerMsg() {
     ++lbl_806EEAE0;
     ++lbl_806EEAE4;
     for (int i = 0; i < 8; ++i) {
-        if (lbl_8062EE40[i]) {
-            lbl_8062EE40[i]();
+        if (gTimerCallbacks[i]) {
+            gTimerCallbacks[i]();
         }
     }
 }

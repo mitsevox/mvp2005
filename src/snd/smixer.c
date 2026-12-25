@@ -65,7 +65,7 @@ extern "C" void MIX_play(int index) {
     voice->gainChanged = 0;
     voice->lastSample = 0.0f;
     int i;
-    for (i = 0; i < lbl_80625448; ++i) {
+    for (i = 0; i < gFxBusCount; ++i) {
         voice->previousWetGain[i] = voice->wetGain[i];
     }
     for (i = 0; i < lbl_806AA2D4.channels; ++i) {

@@ -35,6 +35,6 @@ struct MIXFXNODE {
 
 extern float *lbl_806AA2C4;
 extern MIXFXNODE **lbl_806AA2C0;
-extern int lbl_806262B0;
+extern int gEffectsReady;
 
 #endif

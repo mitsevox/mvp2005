@@ -1,9 +1,37 @@
 #include "dering.h"
 #include "vputil.h"
 
-extern const int lbl_8062487C[64];
-extern const int lbl_8062497C[64];
-extern const int lbl_80624A7C[128];
+// How strongly each quantizer level is cleaned of ringing, for streams of versions 2 to 4.
+int DeringLimitsVersion2[64] = {
+    9, 9, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6,
+    6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5,
+    5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4,
+    4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2,
+};
+
+// The same for version 5 and later.
+int DeringLimitsVersion5[64] = {
+    9, 9, 9, 9, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7,
+    6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+    6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5,
+    4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 0, 0, 0, 0, 0,
+};
+
+// The weight a pixel's neighbors start from at each quantizer level. Below zero it sharpens the picture.
+int SharpenWeights[64] = {
+    -12, -11, -10, -10, -9, -9, -9, -9, -6, -6, -6, -6, -6, -6, -6, -6,
+    -4, -4, -4, -4, -4, -4, -4, -4, -2, -2, -2, -2, -2, -2, -2, -2,
+    -2, -2, -2, -2, -2, -2, -2, -2, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+// A set of limits that no code reads.
+int DeringLimitsUnread[64] = {
+    30, 25, 20, 20, 15, 15, 14, 14, 13, 13, 12, 12, 11, 11, 10, 10,
+    9, 9, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5,
+    4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
 
 #define SATURATE_PIXEL(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
 
@@ -37,7 +65,7 @@ void DeringBlockStrong_C(const POSTPROC_INSTANCE *postProc, const unsigned char 
     short vertical[72];
     short horizontal[72];
     int quantizer = scale[qIndex];
-    int sharpen = lbl_80624A7C[qIndex];
+    int sharpen = SharpenWeights[qIndex];
     int high = 3 * quantizer;
     const unsigned char *above = source - pitch;
     const unsigned char *below = source + pitch;
@@ -114,7 +142,7 @@ void DeringBlockWeak_C(const POSTPROC_INSTANCE *postProc, const unsigned char *s
     short vertical[72];
     short horizontal[72];
     int quantizer = scale[qIndex];
-    int sharpen = lbl_80624A7C[qIndex];
+    int sharpen = SharpenWeights[qIndex];
     int high = 3 * quantizer;
     const unsigned char *above = source - pitch;
     const unsigned char *below = source + pitch;
@@ -194,9 +222,9 @@ void DeringFrame(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsig
     }
 
     if (postProc->version > 4)
-        scale = lbl_8062497C;
+        scale = DeringLimitsVersion5;
     else if (postProc->version > 1)
-        scale = lbl_8062487C;
+        scale = DeringLimitsVersion2;
     else
         scale = lbl_8069C6A8;
 
@@ -317,9 +345,9 @@ void DeringFrameInterlaced(POSTPROC_INSTANCE *postProc, const unsigned char *sou
     }
 
     if (postProc->version > 4)
-        scale = lbl_8062497C;
+        scale = DeringLimitsVersion5;
     else if (postProc->version > 1)
-        scale = lbl_8062487C;
+        scale = DeringLimitsVersion2;
     else
         scale = lbl_8069C6A8;
 

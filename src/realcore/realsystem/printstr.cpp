@@ -4,21 +4,40 @@
 
 #include <stdio.h>
 
-extern PRINTCHANNEL lbl_8062EC20[64];
+// The channels a message can be printed on. The game can add more behind these.
+PRINTCHANNEL gPrintChannels[64] = {
+    {"all", 1, 1},
+    {"real", 0, 1},
+    {"alert", 1, 1},
+    {"general", 0, 1},
+    {"memory", 0, 1},
+    {"connection", 0, 1},
+    {"graphics", 0, 1},
+    {"file", 0, 1},
+    {"input", 0, 1},
+    {"system", 0, 1},
+    {"3d", 0, 1},
+    {"font", 0, 1},
+    {"codec", 0, 1},
+    {"math", 0, 1},
+    {"eagl", 0, 1},
+    {"capture", 0, 1},
+};
+
 extern int lbl_806EEAC8;
 
 // Channel 0 selects every channel, and channel 1 selects the configured set.
 void PRINT_setchannels(int channel, int enabled) {
     if (channel == 0) {
         for (int i = 0; i < 64; ++i)
-            lbl_8062EC20[i].enabled = enabled != 0;
+            gPrintChannels[i].enabled = enabled != 0;
     } else if (channel == 1) {
         for (int i = 0; i < 64; ++i) {
-            if (lbl_8062EC20[i].configured)
-                lbl_8062EC20[i].enabled = enabled != 0;
+            if (gPrintChannels[i].configured)
+                gPrintChannels[i].enabled = enabled != 0;
         }
     } else {
-        lbl_8062EC20[channel].enabled = enabled != 0;
+        gPrintChannels[channel].enabled = enabled != 0;
     }
 }
 
@@ -27,16 +46,16 @@ void PRINT_init() {
     if (!lbl_806EEAC8) {
         lbl_806EEAC8 = 1;
         for (int i = 0; i < 8; ++i)
-            lbl_8062EE60[i].enabled = 0;
+            gPrintDevices[i].enabled = 0;
         for (int i = 0; i < 64; ++i)
-            lbl_8062EC20[i].enabled = 0;
+            gPrintChannels[i].enabled = 0;
         for (int i = 4; i < 8; ++i) {
-            lbl_8062EE60[i].name = 0;
-            lbl_8062EE60[i].print = 0;
+            gPrintDevices[i].name = 0;
+            gPrintDevices[i].print = 0;
         }
         for (int i = 14; i < 64; ++i) {
-            lbl_8062EC20[i].name = 0;
-            lbl_8062EC20[i].configured = 0;
+            gPrintChannels[i].name = 0;
+            gPrintChannels[i].configured = 0;
         }
         PRINT_setchannelstate(2, 1);
         PRINT_setdevicestate(1, 1);
@@ -47,12 +66,12 @@ void PRINT_init() {
 void PRINT_vprintf(int channel, const char* format, va_list args) {
     if (!lbl_806EEAC8)
         PRINT_init();
-    if (lbl_8062EC20[channel].enabled) {
+    if (gPrintChannels[channel].enabled) {
         char message[8192];
         vsprintf(message, format, args);
         for (int i = 0; i < 8; ++i) {
-            if (lbl_8062EE60[i].enabled && lbl_8062EE60[i].print)
-                lbl_8062EE60[i].print(channel, message);
+            if (gPrintDevices[i].enabled && gPrintDevices[i].print)
+                gPrintDevices[i].print(channel, message);
         }
     }
 }
@@ -67,7 +86,7 @@ void PRINT_printf(int channel, const char* format, ...) {
 
 // Enables or disables a device with an installed print callback.
 void PRINT_setdevicestate(int device, int enabled) {
-    if (lbl_8062EE60[device].print) {
+    if (gPrintDevices[device].print) {
         if (!lbl_806EEAC8)
             PRINT_init();
         PRINT_setdeviceflag(device, enabled);

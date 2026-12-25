@@ -476,7 +476,9 @@ def EaglLib(objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": "eagl",
         "mw_version": PRODG_VERSION,
-        "cflags": [*cflags_eagl, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
+        # The build's own include directory has the picture that dtk takes out of the DOL (config.yml "extract").
+        "cflags": [*cflags_eagl, "-I include/prodg", "-I include/libc", "-I include", "-I src",
+                   f"-I build/{config.version}/include"],
         "progress_category": "ealib",
         "objects": objects,
     }
@@ -533,7 +535,9 @@ def RealgraphLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": PRODG_VERSION,
-        "cflags": [*cflags_realgraph, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
+        # The build's own include directory has the font that dtk takes out of the DOL (config.yml "extract").
+        "cflags": [*cflags_realgraph, "-I include/prodg", "-I include/libc", "-I include", "-I src",
+                   f"-I build/{config.version}/include"],
         "progress_category": "ealib",
         "objects": objects,
     }
@@ -802,6 +806,7 @@ config.libs = [
             Object(Matching, "realgraph/realfont/fontdriver.cpp"),
             Object(Matching, "realgraph/realfont/fontinit.cpp"),
             Object(Matching, "realgraph/realfont/fontkern.cpp"),
+            Object(Matching, "realgraph/realfont/fontstdf.cpp"),
             Object(Matching, "realgraph/realfont/Unk803EB558.cpp"),
             Object(Matching, "realgraph/realfont/Unk803EB6F4.cpp"),
         ],
@@ -1328,6 +1333,8 @@ config.libs = [
             Object(Matching, "snd/Unk803B5A00.c"),
             Object(NonMatching, "snd/sfilter.c"),
             Object(NonMatching, "snd/eaxadecf.c"),
+            Object(Matching, "snd/Unk806262B4.c"),
+            Object(Matching, "snd/Unk806263F4.c"),
         ]
     ),
     SnLib(
@@ -1335,6 +1342,7 @@ config.libs = [
         cflags_libsn,
         [
             # SN's debug stub, hand-written assembly in SN's library (docs/sdk.md): asm only.
+            Object(NonMatching, "libsn/crt0.s"),
             Object(NonMatching, "libsn/ppcdown.c"),
             Object(NonMatching, "libsn/fileserver.c"),
             Object(NonMatching, "libsn/proview.c"),
@@ -1369,6 +1377,7 @@ config.libs = [
             SnObject(Matching, "libc/atoi.c"),
             SnObject(Matching, "libc/bsearch.c"),
             SnObject(Matching, "libc/exit.c"),
+            SnObject(Matching, "libc/impure.c"),
             SnObject(Matching, "libc/mbtowc_r.c"),
             SnObject(Matching, "libc/qsort.c"),
             SnObject(Matching, "libc/rand.c"),
