@@ -1,5 +1,5 @@
-// realmcsystem.h: the services that the game gives to EA's memory card library (realmemcard): memory,
-// a lock and a thread. The names are ours.
+// realmcsystem.h: the services that the game gives to EA's memory card library (realmemcard):
+// memory, a lock and a thread. The names are ours.
 #ifndef REALMCSYSTEM_H
 #define REALMCSYSTEM_H
 

@@ -228,7 +228,9 @@ public:
     TimelineEvent FindClosestEvent(int kind, float time, int exactTime) const;
     int CountNextEvents(int kind, float time, int exactTime) const;
     // Reports whether the recording holds an event of this kind.
-    bool HasEvent(int kind, float time = -1.0f) const { return CountNextEvents(kind, time, 1) != 0; }
+    bool HasEvent(int kind, float time = -1.0f) const {
+        return CountNextEvents(kind, time, 1) != 0;
+    }
     void LowerEventMargin(int kind, float start, int slot, int base, float margin);
     // Starts the recording of the next play.
     void ActivatePrimaryBuffer();

@@ -1,5 +1,5 @@
-// cardtexts.cpp: the questions, lists and messages that the menus show while the game uses the memory
-// card. The file name is ours (docs/filemap.md).
+// cardtexts.cpp: the questions, lists and messages that the menus show while the game uses the
+// memory card. The file name is ours (docs/filemap.md).
 #include "common/memorycard/cardtexts.h"
 
 #include "common/database/databaselocale.h"
@@ -126,8 +126,8 @@ void cTextRecordWorkspace::SetName(const unsigned short* text) {
         mWords[WORD_NAME][0] = 0;
 }
 
-// Writes how much room there is and how much is needed. Where a limit is asked for, 50,000 blocks and
-// more have a text of their own.
+// Writes how much room there is and how much is needed. Where a limit is asked for, 50,000 blocks
+// and more have a text of their own.
 void cTextRecordWorkspace::SetBlocks(int freeBlocks, int neededBlocks, bool limit) {
     if (freeBlocks >= MANY_BLOCKS && limit)
         USTR_sprintf(mWords[WORD_FREE_BLOCKS], GetWordText(PIECE_MANY_FREE_BLOCKS), MANY_BLOCKS);
@@ -444,8 +444,8 @@ void cTextRecordNode::AppendToList() {
     last->mNext = this;
 }
 
-// Takes a line out of the list. When it is not the first one, the search never moves on and does not
-// end.
+// Takes a line out of the list. When it is not the first one, the search never moves on and does
+// not end.
 void cTextRecordNode::RemoveFromList() {
     if (this == sFirstRecord) {
         sFirstRecord = sFirstRecord->mNext;
@@ -545,17 +545,16 @@ cTextRecordSource* cTextRecordCollection::CreateEmptySource(int mode) {
 // Shows a message of the console's that needs no answer.
 cTextRecordSource* cTextRecordCollection::CreateMessage(const unsigned short* text) {
     cTextRecordNode* record = 0;
-    unsigned short empty[4];
-    empty[0] = 0;
+    unsigned short empty = 0;
     ClearSource();
-    record = CreateRecord(empty, CARD_OPTION_FINISH);
+    record = CreateRecord(&empty, CARD_OPTION_FINISH);
     if (record)
         CreateListSource(record, text, cTextRecordSource::MODE_QUESTION);
     return mSource;
 }
 
-// Shows a message of the console's with its buttons. Each button that is not null has the number that
-// the card library knows it by. Without any the message waits for a button of the pad.
+// Shows a message of the console's with its buttons. Each button that is not null has the number
+// that the card library knows it by. Without any the message waits for a button of the pad.
 cTextRecordSource* cTextRecordCollection::CreateMessage(const unsigned short* text,
                                                         const unsigned short* option1,
                                                         const unsigned short* option2,
@@ -576,9 +575,8 @@ cTextRecordSource* cTextRecordCollection::CreateMessage(const unsigned short* te
             record = CreateRecord(option4, Realmc::kUserMessageOption4);
     }
     if (!record) {
-        unsigned short empty[4];
-        empty[0] = 0;
-        record = CreateRecord(empty, CARD_OPTION_FINISH);
+        unsigned short empty = 0;
+        record = CreateRecord(&empty, CARD_OPTION_FINISH);
         needsAnswer = 1;
     }
     if (record)
@@ -624,8 +622,8 @@ cTextRecordSource* cTextRecordCollection::CreateQuestion(int question, bool reve
     return mSource;
 }
 
-// Shows the files on the card to pick from. A damaged one has no name. Behind them is a line for a new
-// file when there is room for one, or only when the card has none if that is asked for.
+// Shows the files on the card to pick from. A damaged one has no name. Behind them is a line for a
+// new file when there is room for one, or only when the card has none if that is asked for.
 cTextRecordSource* cTextRecordCollection::CreateFileList(cEncodedRecord** records, int count,
                                                          unsigned int key,
                                                          const unsigned short* kind, int step,
@@ -696,7 +694,8 @@ cTextRecordNode* cTextRecordCollection::CreateRecord(const unsigned short* text,
 }
 
 // Builds a source that refers to the current shared record list.
-void cTextRecordCollection::CreateListSource(cTextRecordNode*, const unsigned short* text, int mode) {
+void cTextRecordCollection::CreateListSource(cTextRecordNode*, const unsigned short* text,
+                                             int mode) {
     mSource = new ((cMemHeap*)0x100) cTextRecordSource;
     mSource->mMode = mode;
     mSource->SetRecords(sFirstRecord);

@@ -37,7 +37,8 @@ enum CardStep {
     CARD_STEP_NONE = 25
 };
 
-// The questions for the player. The names are ours, from where the driver asks them.
+// The questions for the player. The names are ours, from where the driver asks them. The driver
+// only shows 8, 9, 10, 13, 15 and 20 (cRecordCallbackDriver::Ask).
 enum CardQuestion {
     CARD_QUESTION_NO_ROOM = 1,
     CARD_QUESTION_CARD_SCREEN = 2, // its answers are to go on or to leave for the card screen
@@ -95,8 +96,8 @@ private:
     enum { MANY_BLOCKS = 50000 };
     enum { TEXT_NONE = 1599 }; // the number for what has no text
 
-    // The words that the texts have places for. A place's digit is the number here; the last one's is
-    // the colon, which follows 9.
+    // The words that the texts have places for. A place's digit is the number here; the last one's
+    // is the colon, which follows 9.
     enum {
         WORD_ACTION,       // what is done, for the inside of a text
         WORD_CARD,         // the game's word for a memory card

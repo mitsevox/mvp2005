@@ -106,8 +106,8 @@ cTextRecordSource* cRecordCallbackDriver::RebuildTextSource() {
     return mTextCollection->GetSource();
 }
 
-// Takes the player's answer: which file, one of the driver's own answers, or a button of the console's
-// message. Going to the card screen restarts the console, so the audio is closed first.
+// Takes the player's answer: which file, one of the driver's own answers, or a button of the
+// console's message. Going to the card screen restarts the console, so the audio is closed first.
 bool cRecordCallbackDriver::Answer(int tag) {
     if (mInputState == INPUT_PICK) {
         mAnswer = tag;
@@ -189,8 +189,9 @@ void cRecordCallbackDriver::Reset() {
     mPicked = NEW_FILE;
 }
 
-// Runs the step once the session has nothing to do and the player nothing to answer. An error of the
-// session becomes a question, and what it was doing is ended. A message of the console's is shown.
+// Runs the step once the session has nothing to do and the player nothing to answer. An error of
+// the session becomes a question, and what it was doing is ended. A message of the console's is
+// shown.
 void cRecordCallbackDriver::Update() {
     int status = GetSession()->Update();
     if (mReadyCallback && status == cCardRecordSessionBase::STATUS_IDLE &&
@@ -229,8 +230,8 @@ void cRecordCallbackDriver::StartRequest(cEncodedRecord* record, int request) {
     GetSession()->Start(record, mRequest);
 }
 
-// Gives the texts their words: the card slot, what is done, and the kind, the name and the size of the
-// file.
+// Gives the texts their words: the card slot, what is done, and the kind, the name and the size of
+// the file.
 void cRecordCallbackDriver::UpdateWords() {
     cTextRecordWorkspace* words = mTextCollection->GetWorkspace();
     words->SetKind(mRequestText);
@@ -255,14 +256,16 @@ void cRecordCallbackDriver::UpdateWords() {
 
     if (mPicked < MAX_CARD_FILES && mStoredRecords[mPicked]) {
         mStoredRecords[mPicked]->SetBlocks(GetSession()->CalculateBlocks(*mStoredRecords[mPicked]));
-        words->SetBlocks(GetSession()->GetFreeBlocks(), mStoredRecords[mPicked]->GetBlocks(), false);
+        words->SetBlocks(GetSession()->GetFreeBlocks(), mStoredRecords[mPicked]->GetBlocks(),
+                         false);
         words->SetKind(mStoredRecords[mPicked]->GetKeyText());
         words->SetName(mStoredRecords[mPicked]->GetShortText());
     } else {
         cEncodedRecord record;
-        for (int i = 1; i < cEncodedRecord::NUM_SEGMENTS; ++i)
+        for (int i = cEncodedRecord::SEGMENT_DATA; i < cEncodedRecord::NUM_SEGMENTS; ++i)
             record.SetSegment(i, &mRegions[i]);
-        words->SetBlocks(GetSession()->GetFreeBlocks(), GetSession()->CalculateBlocks(record), false);
+        words->SetBlocks(GetSession()->GetFreeBlocks(), GetSession()->CalculateBlocks(record),
+                         false);
         words->SetKind(mRequestText);
     }
     if (mNeededBlocks > 0)
@@ -270,8 +273,10 @@ void cRecordCallbackDriver::UpdateWords() {
                          GetSession()->GetRequestedBlocks(mNeededBlocks), false);
 }
 
-// Asks the player a question. Nobody is asked before a load that loses nothing: a season, or a profile
-// when there is room for it or when it is in the game already.
+// Asks the player a question. Only six of them are ever shown: too many files of a kind, a full
+// list, no files, a load, and that the task is done. The last and no files are left out after an
+// error. A load is not asked about for a season, or for a profile that the game has room for and
+// does not have yet.
 void cRecordCallbackDriver::Ask(int question, int request) {
     int succeeded = GetSession()->Succeeded();
     if (request != KEEP_REQUEST)
@@ -305,7 +310,10 @@ void cRecordCallbackDriver::Ask(int question, int request) {
 
     if ((!succeeded &&
          (question == CARD_QUESTION_NO_FILES || question == CARD_QUESTION_FINISHED)) ||
-        !(question == CARD_QUESTION_TOO_MANY_SAVES || question == CARD_QUESTION_TOO_MANY_PROFILES || question == CARD_QUESTION_LIST_FULL || question == CARD_QUESTION_LOAD || question == CARD_QUESTION_NO_FILES || question == CARD_QUESTION_FINISHED)) {
+        !(question == CARD_QUESTION_TOO_MANY_SAVES ||
+          question == CARD_QUESTION_TOO_MANY_PROFILES || question == CARD_QUESTION_LIST_FULL ||
+          question == CARD_QUESTION_LOAD || question == CARD_QUESTION_NO_FILES ||
+          question == CARD_QUESTION_FINISHED)) {
         mQuestion = CARD_QUESTION_NONE;
     } else {
         bool reversed;
@@ -334,8 +342,8 @@ void cRecordCallbackDriver::NextSession() {
     StartRequest(0, cCardRecordSessionBase::REQUEST_GET_CARD_INFO);
 }
 
-// Looks for a card, from a slot on. Before the game starts it is the first slot with a card; later it
-// is the one that the player picked.
+// Looks for a card, from a slot on. Before the game starts it is the first slot with a card; later
+// it is the one that the player picked.
 int cRecordCallbackDriver::FindCard(int slot) {
     int found = NUM_SESSIONS;
     for (found = slot; found < NUM_SESSIONS; ++found) {
@@ -350,7 +358,7 @@ int cRecordCallbackDriver::FindCard(int slot) {
     } else if (mAnswer != -1) {
         found = mAnswer;
     }
-    if (found < (unsigned int)NUM_SESSIONS) {
+    if (found >= 0 && found < NUM_SESSIONS) {
         mSessionIndex = found;
         UpdateWords();
         int exists = GetSession()->CardExists(1);
@@ -393,15 +401,15 @@ bool cRecordCallbackDriver::TakePick() {
         else
             mInputState = INPUT_PICK;
     }
-    if ((unsigned int)pick <= NEW_FILE) {
+    if (pick >= 0 && pick <= NEW_FILE) {
         mPicked = pick;
         return true;
     }
     return false;
 }
 
-// Gives the picked file's name, or proposes one that no file has: four letters of a word and a number.
-// Whether it is the picked file's.
+// Gives the picked file's name, or proposes one that no file has: four letters of a word and a
+// number. Whether it is the picked file's.
 bool cRecordCallbackDriver::GetFileName(unsigned short* name, int length) {
     if (mPicked < MAX_CARD_FILES &&
         USTR_strcmp(mStoredRecords[mPicked]->GetShortText(), lbl_8061977C->GetText(1616)) != 0) {
@@ -409,13 +417,13 @@ bool cRecordCallbackDriver::GetFileName(unsigned short* name, int length) {
         return true;
     }
 
-    unsigned short format[27];
-    unsigned short word[27];
+    unsigned short format[MAX_INPUT];
+    unsigned short word[MAX_INPUT];
     const unsigned short* text =
         mTextCollection->GetWorkspace()->FormatRecordLabel(cTextRecordWorkspace::LABEL_NEW_NAME);
-    if (USTR_strlen(text) > 4) {
+    if (USTR_strlen(text) > NEW_NAME_LETTERS) {
         USTR_strcpy(word, text);
-        word[4] = 0;
+        word[NEW_NAME_LETTERS] = 0;
     }
     USTR_frombytes(format, (const unsigned char*)"%s%.2d");
     unsigned int number = 1;
@@ -477,7 +485,7 @@ bool cRecordCallbackDriver::AskAboutStatus(int status) {
 
 // The session of the card slot in use, the first one's when there is none.
 cCardRecordSession* cRecordCallbackDriver::GetSession() const {
-    if (mSessionIndex >= (unsigned int)NUM_SESSIONS)
+    if (mSessionIndex < 0 || mSessionIndex >= NUM_SESSIONS)
         return mSessions[0];
     return mSessions[mSessionIndex];
 }
@@ -501,19 +509,21 @@ void cRecordCallbackDriver::GetCardInfo() {
 // Goes on when there is a card.
 void cRecordCallbackDriver::CheckCard() {
     mInputState = INPUT_PICK;
-    int found = FindCard(0);
-    if (!found && mIsStart)
+    if (FindCard(0))
+        SetPendingCallback(CARD_STEP_LIST_FILES, &cRecordCallbackDriver::ListFiles);
+    else if (mIsStart)
         SetPendingCallback(CARD_STEP_STOP, &cRecordCallbackDriver::CreateEmptySourceMode6);
-    else if (found || GetSession()->Succeeded())
+    else if (GetSession()->Succeeded())
         SetPendingCallback(CARD_STEP_LIST_FILES, &cRecordCallbackDriver::ListFiles);
     else
         SetPendingCallback(CARD_STEP_STOP, &cRecordCallbackDriver::CreateEmptySourceMode6);
 }
 
-// Only tells the player when the card has too little room for the file.
+// Would tell the player when the card has too little room for the file, but Ask does not show that
+// question.
 void cRecordCallbackDriver::CheckRoom() {
     cEncodedRecord record;
-    for (int i = 1; i < cEncodedRecord::NUM_SEGMENTS; ++i)
+    for (int i = cEncodedRecord::SEGMENT_DATA; i < cEncodedRecord::NUM_SEGMENTS; ++i)
         record.SetSegment(i, &mRegions[i]);
     int needed = mNeededBlocks > 0 ? mSessions[0]->GetRequestedBlocks(mNeededBlocks)
                                    : mSessions[0]->CalculateBlocks(record);
@@ -554,7 +564,7 @@ void cRecordCallbackDriver::ShowFiles() {
     if (mRequestMode == cCardRecordSessionBase::REQUEST_SAVE && count >= MAX_CARD_FILES)
         mIsListFull = 1;
     if (mIsOptions) {
-        unsigned short name[27];
+        unsigned short name[MAX_INPUT];
         GetOptionsName(name);
         if (FindFile(name, 0)) {
             hasRoom = false;
@@ -587,7 +597,7 @@ void cRecordCallbackDriver::ShowFiles() {
     SetPendingCallback(CARD_STEP_PICK_FILE, &cRecordCallbackDriver::UsePick);
 }
 
-// Waits for the pick, then asks before anything is lost.
+// Waits for the pick, then goes on to the save, the load or the delete.
 void cRecordCallbackDriver::UsePick() {
     if (TakePick()) {
         switch (mRequestMode) {
@@ -622,7 +632,7 @@ void cRecordCallbackDriver::UsePick() {
     }
 }
 
-// Asks whether to write over the picked file.
+// Goes on with the picked file. The question whether to write over it is not one that Ask shows.
 void cRecordCallbackDriver::AskBeforeSave() {
     Ask(CARD_QUESTION_SAVE, cCardRecordSessionBase::REQUEST_SAVE);
     SetPendingCallback(CARD_STEP_NAME_FILE, &cRecordCallbackDriver::NameFile);
@@ -634,7 +644,7 @@ void cRecordCallbackDriver::AskBeforeLoad() {
     SetPendingCallback(CARD_STEP_TRANSFER, &cRecordCallbackDriver::Transfer);
 }
 
-// Goes on after the question about a delete.
+// Goes on with a delete.
 void cRecordCallbackDriver::QueueTransfer() {
     SetPendingCallback(CARD_STEP_TRANSFER, &cRecordCallbackDriver::Transfer);
 }
@@ -642,7 +652,7 @@ void cRecordCallbackDriver::QueueTransfer() {
 // Goes on with a new file. The record that is made here is not used.
 void cRecordCallbackDriver::NewFile() {
     cEncodedRecord record;
-    for (int i = 1; i < cEncodedRecord::NUM_SEGMENTS; ++i)
+    for (int i = cEncodedRecord::SEGMENT_DATA; i < cEncodedRecord::NUM_SEGMENTS; ++i)
         record.SetSegment(i, &mRegions[i]);
     SetPendingCallback(CARD_STEP_NAME_FILE, &cRecordCallbackDriver::NameFile);
 }
@@ -657,8 +667,8 @@ void cRecordCallbackDriver::GetOptionsName(unsigned short* name) {
     }
 }
 
-// Takes the name for the file and finds its record, a free one when the name is new. Without a name the
-// player is asked for one. The step runs again until there is one.
+// Takes the name for the file and finds its record, a free one when the name is new. Without a name
+// the player is asked for one. The step runs again until there is one.
 void cRecordCallbackDriver::NameFile() {
     if (mIsOptions)
         GetOptionsName(mInputText);
@@ -738,7 +748,8 @@ void cRecordCallbackDriver::Transfer() {
     mTextCollection->CreateStepMessage(mStep);
 }
 
-// Asks whether to delete the file that the last question was about.
+// Goes on to delete the file that the last question was about. Ask does not show the question that
+// belongs here.
 void cRecordCallbackDriver::AskBeforeDelete() {
     Ask(CARD_QUESTION_DELETE, KEEP_REQUEST);
     SetPendingCallback(CARD_STEP_DELETE, &cRecordCallbackDriver::DeleteFile);
@@ -805,7 +816,7 @@ void cRecordCallbackDriver::CreateStoredRecords() {
     for (unsigned int i = 0; i < MAX_CARD_FILES; ++i) {
         mStoredRecords[i] = new ((cMemHeap*)0x100) cEncodedRecord;
         mStoredRecords[i]->SetTag(mRequestTag);
-        for (int j = 1; j < cEncodedRecord::NUM_SEGMENTS; ++j)
+        for (int j = cEncodedRecord::SEGMENT_DATA; j < cEncodedRecord::NUM_SEGMENTS; ++j)
             mStoredRecords[i]->SetSegment(j, &mRegions[j]);
     }
 }
@@ -843,28 +854,28 @@ void cRecordCallbackDriver::AddFileSize(const unsigned short* name, int bytes, b
     GetSession()->AddFileSize(name, bytes, first);
 }
 
-// Adds up what the game saves, a file of each kind and one of each kind of season, and has the session
-// look at the card. That is done once.
+// Adds up what the game saves, a file of each kind and one of each kind of season, and has the
+// session look at the card. That is done once.
 void cRecordCallbackDriver::StartGame() {
     cDatabaseTableManager* database = lbl_8061930C;
     DatabaseLocaleResources* texts = lbl_8061977C;
     cEncodedRecord record;
-    for (int i = 1; i < cEncodedRecord::NUM_SEGMENTS; ++i)
+    for (int i = cEncodedRecord::SEGMENT_DATA; i < cEncodedRecord::NUM_SEGMENTS; ++i)
         record.SetSegment(i, &mRegions[i]);
     GetSession()->SetRecord(&record);
 
     int size = database->GetTransferSize(SECTION_LARGER_SEASON) + sizeof(cEncodedRecord::Metadata);
-    {
-        int dynasty = database->GetTransferSize(DYNASTY_SECTIONS);
-        int owner = database->GetTransferSize(OWNER_SECTIONS);
-        AddFileSize(texts->GetText(dynasty > owner ? 1552 : 1566), size, true);
-    }
+    int larger = (int)database->GetTransferSize(DYNASTY_SECTIONS) >
+                         (int)database->GetTransferSize(OWNER_SECTIONS)
+                     ? 1552
+                     : 1566;
+    AddFileSize(texts->GetText(larger), size, true);
     size = database->GetTransferSize(SECTION_SMALLER_SEASON) + sizeof(cEncodedRecord::Metadata);
-    {
-        int dynasty = database->GetTransferSize(DYNASTY_SECTIONS);
-        int owner = database->GetTransferSize(OWNER_SECTIONS);
-        AddFileSize(texts->GetText(dynasty < owner ? 1552 : 1566), size, false);
-    }
+    int smaller = (int)database->GetTransferSize(DYNASTY_SECTIONS) <
+                          (int)database->GetTransferSize(OWNER_SECTIONS)
+                      ? 1552
+                      : 1566;
+    AddFileSize(texts->GetText(smaller), size, false);
     size = database->GetTransferSize(SECTION_ROSTERS) + sizeof(cEncodedRecord::Metadata);
     AddFileSize(texts->GetText(1551), size, false);
     size = database->GetTransferSize(cFECardAccess::SECTIONS_SETTINGS) +

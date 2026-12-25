@@ -1,4 +1,5 @@
-// encodedrecord.cpp: one save of the game on a memory card. The file name is ours (docs/filemap.md).
+// encodedrecord.cpp: one save of the game on a memory card. The file name is ours
+// (docs/filemap.md).
 #include "common/main/tp.h"
 #include "common/memorycard/encodedrecord.h"
 
@@ -14,7 +15,7 @@ cEncodedRecord::cEncodedRecord() {
     mFound = 0;
     mUnk118 = 0;
     mUnk11C = 0;
-    for (int i = 0; i != 4; ++i)
+    for (int i = 0; i != NUM_SEGMENTS; ++i)
         mSegmentStatus[i] = 0;
 
     MEM_clear(&mMetadata, sizeof(mMetadata));
@@ -62,10 +63,10 @@ void cEncodedRecord::SetTextCopies(const unsigned short* text) {
     MEM_clear(mMetadata.mStoredText, sizeof(mMetadata.mStoredText));
     MEM_clear(mWorkingText, sizeof(mWorkingText));
     if (text) {
-        USTR_strncpy(mMetadata.mStoredText, text, 27);
-        USTR_strncpy(mWorkingText, text, 27);
-        mMetadata.mStoredText[26] = 0;
-        mWorkingText[26] = 0;
+        USTR_strncpy(mMetadata.mStoredText, text, MAX_TAG);
+        USTR_strncpy(mWorkingText, text, MAX_TAG);
+        mMetadata.mStoredText[MAX_TAG - 1] = 0;
+        mWorkingText[MAX_TAG - 1] = 0;
     }
 }
 
@@ -73,8 +74,8 @@ void cEncodedRecord::SetTextCopies(const unsigned short* text) {
 void cEncodedRecord::SetShortText(const unsigned short* text) {
     MEM_clear(mMetadata.mShortText, sizeof(mMetadata.mShortText));
     if (text) {
-        USTR_strncpy(mMetadata.mShortText, text, 11);
-        mMetadata.mShortText[10] = 0;
+        USTR_strncpy(mMetadata.mShortText, text, MAX_NAME);
+        mMetadata.mShortText[MAX_NAME - 1] = 0;
     }
 }
 
@@ -82,9 +83,9 @@ void cEncodedRecord::SetShortText(const unsigned short* text) {
 void cEncodedRecord::SetKeyAndText(const unsigned short* text, unsigned int key) {
     MEM_clear(mMetadata.mKeyText, sizeof(mMetadata.mKeyText));
     if (text) {
-        USTR_strncpy(mMetadata.mKeyText, text, 16);
+        USTR_strncpy(mMetadata.mKeyText, text, MAX_KIND);
         mMetadata.mKey = key;
-        mMetadata.mKeyText[15] = 0;
+        mMetadata.mKeyText[MAX_KIND - 1] = 0;
     }
 }
 
@@ -95,7 +96,7 @@ bool cEncodedRecord::HasSameTag(const cEncodedRecord& other) const {
 
 // Reports an invalid segment or a gated record with a missing key.
 bool cEncodedRecord::NeedsValidation() const {
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < NUM_SEGMENTS; ++i) {
         if (mSegmentStatus[i] == -1) {
             return true;
         }
@@ -113,20 +114,21 @@ void cEncodedRecord::VerifyChecksums() {
     const char* payload = (const char*)mSegments[0]->mBytes + sizeof(mMetadata.mSegmentChecksums);
     int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
     unsigned int checksum;
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < NUM_SEGMENTS; ++i) {
         WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, checksum);
         bool matches = memcmp(&checksum, &mMetadata.mSegmentChecksums[i], sizeof(checksum)) == 0;
         mSegmentStatus[i] = matches ? 1 : -1;
     }
     WriteChecksum(payload, payloadLength, checksum);
-    mSegmentStatus[0] = memcmp(&checksum, &mMetadata.mSegmentChecksums[0], sizeof(checksum)) == 0 ? 1 : -1;
+    bool matches = memcmp(&checksum, &mMetadata.mSegmentChecksums[0], sizeof(checksum)) == 0;
+    mSegmentStatus[0] = matches ? 1 : -1;
 }
 
 // Updates checksums and byte counts before storage, then clears the old validation status.
 void cEncodedRecord::GenerateChecksums() {
     const char* payload = (const char*)mSegments[0]->mBytes + sizeof(mMetadata.mSegmentChecksums);
     int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < NUM_SEGMENTS; ++i) {
         WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, mMetadata.mSegmentChecksums[i]);
         mMetadata.mSegmentLengths[i] = mSegments[i]->mLength;
         mSegmentStatus[i] = 0;

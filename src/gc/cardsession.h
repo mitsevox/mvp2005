@@ -16,7 +16,7 @@ public:
     virtual int GetRequestedBlocks(int blocks) { return blocks; }
     virtual bool SupportsCardSlot(int slot);
     virtual void SetFileName(cEncodedRecord& record);
-    virtual int CardExists(int slot);
+    virtual int CardExists(int unused);
     virtual void OpenCardScreen();
     virtual void AddFileSize(const unsigned short* name, int bytes, bool first);
     virtual void PollCallback();

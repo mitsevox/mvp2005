@@ -1,10 +1,10 @@
-// encodedrecord.h: one save of the game on a memory card. The folder's and the files' names are ours
-// (docs/filemap.md).
+// encodedrecord.h: one save of the game on a memory card. The folder's and the files' names are
+// ours (docs/filemap.md).
 #ifndef ENCODEDRECORD_H
 #define ENCODEDRECORD_H
 
-// A save: what is written to its file in up to four parts, a header first, and what the menus show of
-// it. A checksum of each part is in the header.
+// A save: what is written to its file in up to four parts, a header first, and what the menus show
+// of it. A checksum of each part is in the header.
 class cEncodedRecord {
 public:
     cEncodedRecord();
@@ -19,7 +19,7 @@ public:
     // The parts of a record in its file, by number.
     enum { SEGMENT_HEADER, SEGMENT_DATA, SEGMENT_ICON, SEGMENT_BANNER, NUM_SEGMENTS };
 
-    enum { MAX_KIND = 16, MAX_NAME = 11 };
+    enum { MAX_KIND = 16, MAX_NAME = 11, MAX_TAG = 27 };
 
     Segment* GetSegment(int index) const;
     // A key of 0 asks for the word at 0x04 in its place.
@@ -53,8 +53,8 @@ public:
         unsigned int mKey; // Which parts of the database are in the file (DatabaseSection).
         unsigned short mShortText[MAX_NAME]; // The name that the player gave the save.
         unsigned short mKeyText[MAX_KIND];   // The kind of save.
-        unsigned short mStoredText[27];
-        char mTag[27]; // The name of the file.
+        unsigned short mStoredText[MAX_TAG];
+        char mTag[MAX_TAG]; // The name of the file.
     };
 
     const Metadata& GetMetadata() const { return mMetadata; }
@@ -63,7 +63,7 @@ private:
     unsigned int mFound; // Set when the record's file is on the card.
     unsigned int mUnk04; // Nothing sets it.
     int mSegmentStatus[NUM_SEGMENTS]; // 1 for a part with the right checksum, -1 for a wrong one.
-    unsigned short mWorkingText[27];
+    unsigned short mWorkingText[MAX_TAG];
     Metadata mMetadata;
     Segment mLocalSegment; // The header's own.
     Segment* mSegments[NUM_SEGMENTS];

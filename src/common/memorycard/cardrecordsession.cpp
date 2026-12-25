@@ -157,8 +157,9 @@ void cCardRecordSessionBase::Answer(int option) {
             mInterface->SendMessage(Realmc::kUserMessageUnk5, 0);
             mUnkB4 = 0;
         } else if (mUnkB8) {
-            mInterface->SendMessage(option == 3 ? Realmc::kUserMessageUnk4
-                                                : Realmc::kUserMessageUnk3, 0);
+            mInterface->SendMessage(option == CARD_OPTION_CANCEL ? Realmc::kUserMessageUnk4
+                                                                 : Realmc::kUserMessageUnk3,
+                                    0);
             mUnkB8 = 0;
         } else {
             mInterface->SendMessage((Realmc::UserMessage)option, 0);

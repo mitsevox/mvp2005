@@ -91,8 +91,8 @@ bool IsPlayAtBase(const TimelineEvent* event, const cTimelineSampleBuffer* buffe
     return event->mKind == PLAYEREVENT_RUNNER_REACHED_BASE || event->mKind == UMPIREEVENT_RUNNEROUT;
 }
 
-// A close call, or a runner who is safe while a fielder catches or misses a throw at that base within
-// half a second of it.
+// A close call, or a runner who is safe while a fielder catches or misses a throw at that base
+// within half a second of it.
 bool IsExcitingPlayAtBase(const TimelineEvent* event, const cTimelineSampleBuffer* buffer)
 {
     if (!IsPlayAtBase(event))

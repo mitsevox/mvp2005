@@ -12,8 +12,8 @@ class BaseInterface;
 }
 
 // Takes a save, a load or a delete through its steps: looks for the card, lists its files, lets the
-// player pick one or name a new one, asks before anything is lost, and hands the file to the session.
-// The screen shows what RebuildTextSource gives and brings the player's answers.
+// player pick one or name a new one, asks before anything is lost, and hands the file to the
+// session. The screen shows what RebuildTextSource gives and brings the player's answers.
 class cRecordCallbackDriver {
 public:
     typedef void (cRecordCallbackDriver::*Callback)();
@@ -44,7 +44,7 @@ private:
     enum { NUM_SESSIONS = 1 };
     enum { NEW_FILE = MAX_CARD_FILES }; // in mPicked: a file that is not on the card yet
     enum { MAX_INPUT = 27 };
-    enum { MAX_NEW_NAMES = 98 };
+    enum { NEW_NAME_LETTERS = 4, MAX_NEW_NAMES = 98 }; // for the names that are proposed
     // In place of a request: the question is about the one that is under way.
     enum { KEEP_REQUEST = 8 };
     // The one letter of the text when the player closes the keyboard.

@@ -1,20 +1,20 @@
-// cardrecordsession.h: the requests that the game makes of a memory card, the part that is the same on
-// every console. The console's own part is in gc/cardsession.h.
+// cardrecordsession.h: the requests that the game makes of a memory card, the part that is the same
+// on every console. The console's own part is in gc/cardsession.h.
 #ifndef CARDRECORDSESSION_H
 #define CARDRECORDSESSION_H
 
 #include "common/memorycard/encodedrecord.h"
 
-// The console may be reset, and its disc drive opened, only while this is set. The console's session
-// clears it for as long as it writes to the card.
+// The console may be reset, and its disc drive opened, only while this is set. The console's
+// session clears it for as long as it writes to the card.
 extern int gPlatformPollingGate;
 
 namespace Realmc {
 class BaseInterface;
 }
 
-// Loads and saves the game's records on a memory card. The console's own session does the work; this
-// part queues what the game asked for and holds the text and the buttons shown to the player.
+// Loads and saves the game's records on a memory card. The console's own session does the work;
+// this part queues what the game asked for and holds the text and the buttons shown to the player.
 class cCardRecordSessionBase {
 public:
     typedef void (cCardRecordSessionBase::*Callback)();
@@ -68,8 +68,8 @@ public:
     virtual const unsigned short* GetSlotName() { return 0; }
     // Gives the record the name of its file.
     virtual void SetFileName(cEncodedRecord& record) {}
-    // Whether there is a card in the slot.
-    virtual int CardExists(int slot) { return mCardPresent; }
+    // Whether there is a card in the slot. The driver always gives 1, and nothing uses it.
+    virtual int CardExists(int unused) { return mCardPresent; }
     // Leaves the game for the console's own card screen.
     virtual void OpenCardScreen() {}
     // Adds one kind of save to the room that the game needs.

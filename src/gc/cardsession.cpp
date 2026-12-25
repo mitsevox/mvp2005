@@ -165,7 +165,7 @@ void cCardRecordSession::SetCurrentFileName()
 }
 
 // Asks whether there is a card and waits for the answer. A card that was just changed counts too.
-int cCardRecordSession::CardExists(int slot)
+int cCardRecordSession::CardExists(int unused)
 {
     bool answered = false;
     mInterface->CardExists(mCard);
