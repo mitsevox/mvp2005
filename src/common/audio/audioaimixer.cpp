@@ -1,5 +1,6 @@
 // The tuned numbers that the commentary judges a play by. The file's name is ours.
 #include "common/audio/audioaimixer.h"
+#include "common/audio/commentary.h"
 
 // The debug menu's switch. Nothing else reads it.
 bool gEnableFieldZoneLines = false;

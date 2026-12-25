@@ -116,7 +116,7 @@ unit has a `unit` row in `evidence.tsv` with its grades and the reason for each.
 
 realcore (EA's base libraries) so far: 27 files split in `splits.txt`, 4 from realfile, 13 from
 realsystem, 3 from realmath, 3 from realmem, 3 from realcodec and 1 from realstd, with 31 exact
-and 23 provisional edges. Only `.text` is split; each file's data is still in dtk's auto units.
+and 23 provisional edges. This pass split only `.text`; for the data see "The libraries' data" below.
 realmem is placed from FIFA 2005 alone, because UEFA links the debug build of that library.
 
 realgraph (EA's shape-image and font libraries): 21 files, 16 from realshape and 5 from realfont,
@@ -177,6 +177,19 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
   `tealeaf.c`, the objects emoose/re4 links before FSasync.c (owner's OK to fetch it, 2026-12-02).
   Their sizes equal re4's, and re4's function sizes land on the functions MVP already names. SN
   wrote them in assembly, so they stay asm.
+
+## The libraries' data (2026-12-25)
+
+`.rodata` and `.bss` of the video decoder, EA SND, gamelib, realcore's and realmemcard's files have
+their owners. An item belongs to the file whose code reads it, and the items stand in the link order of
+the files. Where two files read one, or none does, the sizes settle it: nfsmw's `splits.txt` (dbalatoni13/nfsmw
+at 9ca26bc1) lists each file of a later build of the same libraries with its data, and most of SND's
+`.bss` has the same size here file by file. That is also how two files without any code were found,
+`snd/sdata.c` and `snd/smixvec.c`.
+
+Not placed, as no code reads them: `.rodata` 0x80608B28..0x80608F70 between two files of the video
+decoder, 0x80609A58..0x80609B60 and 0x80609C00..0x80609CA0 in SND, and the constants of the EAGL, realgraph
+and speech files after 0x80609E00 that no linked file claims yet.
 
 ## The gameplay objects (2026-12-01)
 
@@ -325,6 +338,12 @@ Of the 31 objects split, `.rodata` has 1 exact start (the section start) and `.b
 provisional windows are 0x30 bytes or less; the scorecard lists each one with its first strings. Two cuts other lanes made before (geomlib
 `.rodata`, pitcher `.bss`) come out of the tool unchanged.
 
+The two mode-code objects have their ranges since 2026-12-25. Their `.text` follows the SDK, but their
+`.rodata` and `.bss` sit before the libraries' data. dtk derives one link order from all sections and
+rejected these cuts as a cycle until `tools/dol_split.py` ([compiler.md](compiler.md) "Linker"). Two
+more edges are exact since then: the start of `screens_all` in both sections, where the last item of
+`debug_all` ends.
+
 **`.data` (2026-12-25).** The class tables do not stand between the objects' data: the linker pools them
 behind everything (docs/compiler.md). So `.data` is in the order of the `.text` too, each object from
 a multiple of 8 on. `tools/research/gamedata.py` checks the cuts:
@@ -344,21 +363,9 @@ ends `timelinesamples`'s data or starts the debug object's.
 
 Left in dtk's auto units:
 
-- **The two mode-code objects' data.** Their `.text` follows the SDK, but their `.rodata` and `.bss`
-  sit before the libraries' data, and so does their `.data` (`screens_all` 0x806215B8 to 0x80622810,
-  `tourneylogic_all` from there to 0x80622E38). dtk derives one link order from all sections, so it
-  rejects these cuts as a cycle. The scorecards still list them.
-The two mode-code objects have their ranges since 2026-12-25. Their `.text` follows the SDK, but their
-`.rodata` and `.bss` sit before the libraries' data. dtk derives one link order from all sections and
-rejected these cuts as a cycle until `tools/dol_split.py` ([compiler.md](compiler.md) "Linker"). Two
-more edges are exact since then: the start of `screens_all` in both sections, where the last item of
-`debug_all` ends.
-
-Left in dtk's auto units:
-
-- **`.data`.** Vtables and pooled data interleave there, and four game objects read no `.data` of
-  their own, so read order alone can't cut it. It needs its own method. The seven `gc` files have
-  theirs since they link (2026-12-23): it stands in the order of their `.text`.
+- **The two mode-code objects' `.data`**: `screens_all` 0x806215B8 to 0x80622810 and `tourneylogic_all`
+  from there to 0x80622E38. `gamedata.py` proves these cuts like the others; `splits.txt` does not have
+  the two ranges yet.
 - **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
   `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects static
   members of classes that are defined without a value there from every object, so it belongs to no

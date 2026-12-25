@@ -11,14 +11,6 @@ void MIX_play(int voice);
 void MIX_setpitch(int voice, int pitch);
 }
 
-extern void (*lbl_806AA4C8)(MIXCREATEOPTS *);
-extern void (*lbl_806AA4CC)();
-extern void (*lbl_806AA4D0)(void **, int);
-extern void (*lbl_806AA4D4)(int, int, int, int, int, void *, int, int, int, int, int, int, int, int);
-extern void (*lbl_806AA4D8)(int);
-extern void (*lbl_806AA4DC)(int);
-extern void (*lbl_806AA4E0)(int, int);
-
 // Connects the sound driver to the main CPU mixer.
 extern "C" void SNDSYS_linkmaincpumixer() {
     lbl_806AA4C8 = MIX_create;

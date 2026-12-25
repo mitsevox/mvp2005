@@ -105,8 +105,8 @@ static const int gHitKindMasks[17] = {
 static const float gFieldLimits[] = {
     135.0f,
     220.0f, 270.0f, 350.0f, 370.0f, 380.0f,
-    DEG_TO_RAD(3.0f), DEG_TO_RAD(15.0f), DEG_TO_RAD(30.0f), DEG_TO_RAD(40.0f), DEG_TO_RAD(50.0f), DEG_TO_RAD(60.0f),
-    DEG_TO_RAD(75.0f), DEG_TO_RAD(87.0f), DEG_TO_RAD(90.0f),
+    DEGREES(3.0f), DEGREES(15.0f), DEGREES(30.0f), DEGREES(40.0f), DEGREES(50.0f), DEGREES(60.0f),
+    DEGREES(75.0f), DEGREES(87.0f), DEGREES(90.0f),
 };
 
 // The float is taken to the nearest whole number, and a half goes down.

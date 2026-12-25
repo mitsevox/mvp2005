@@ -4,7 +4,7 @@
 
 #include "libc/string.h"
 
-extern CARDStat lbl_806ADDE0;
+CARDStat gFindStat;
 
 namespace Realmc {
 
@@ -692,16 +692,16 @@ CardResult GCDriver::FindNext() {
     while (mFindInfo->mFileNumber < CARD_MAX_FILE) {
         int sdkResult;
         do {
-            sdkResult = CARDGetStatus(mFindInfo->mCard.mChannel, mFindInfo->mFileNumber, &lbl_806ADDE0);
+            sdkResult = CARDGetStatus(mFindInfo->mCard.mChannel, mFindInfo->mFileNumber, &gFindStat);
             gWorkerThread->Yield(1);
         } while (sdkResult == CARD_RESULT_BUSY);
         ++mFindInfo->mFileNumber;
         if (ConvertCardResult(sdkResult) == CardReady) {
-            mFindInfo->mFileName = lbl_806ADDE0.fileName;
-            mFindInfo->mLength = lbl_806ADDE0.length;
-            memcpy(mFindInfo->mGameName, lbl_806ADDE0.gameName, sizeof(mFindInfo->mGameName));
-            memcpy(mFindInfo->mCompany, lbl_806ADDE0.company, sizeof(mFindInfo->mCompany));
-            mFindInfo->mTime = lbl_806ADDE0.time;
+            mFindInfo->mFileName = gFindStat.fileName;
+            mFindInfo->mLength = gFindStat.length;
+            memcpy(mFindInfo->mGameName, gFindStat.gameName, sizeof(mFindInfo->mGameName));
+            memcpy(mFindInfo->mCompany, gFindStat.company, sizeof(mFindInfo->mCompany));
+            mFindInfo->mTime = gFindStat.time;
             return CardReady;
         }
     }
