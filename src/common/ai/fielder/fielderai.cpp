@@ -8,9 +8,6 @@
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/chooser.h"
 
-extern "C" void fn_801F1ED8(cLivePlayAI* fielder, int base, float* first, float* second, int slot);
-extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player, int base,
-                              float* time);
 extern "C" void fn_80222084(cLivePlayAI* fielder, COORD3* position, float* time, int option);
 
 // Makes the fielders' AI for a scene.
@@ -276,7 +273,7 @@ int cFielderAI::GetPitchCatch()
 // Supplies both fielding estimates used to decide whether a runner can advance to a base.
 void cFielderAI::EstimateFieldingTimesAtBase(int base, float* first, float* second, int slot)
 {
-    fn_801F1ED8(mPrivate, base, first, second, slot);
+    mPrivate->EstimateFieldingTimesAtBase(base, first, second, slot);
 }
 
 // Whether it is known when the selected fielder has the ball.
@@ -447,7 +444,7 @@ COORD3 cFielderAI::GetLivePlayCoveragePoint(cBallActor* ball, cPlayer* player, i
 {
     bool inPlay = mPrivate->mSituation.mUnk0 != 0;
     if (inPlay == 1)
-        return fn_801F2A44(mPrivate, ball, player, base, 0);
+        return mPrivate->PredictThrowOrigin(ball, player, base, 0);
     return ball->mPosition;
 }
 
@@ -563,16 +560,16 @@ void cFielderAI::RecordRecentFielder(cPlayer* player)
         mPrivate->mRecentFielders.Record(player->mInt460);
 }
 
-// Refreshes the private live-play entries for the player stepping through this state.
-void cFielderAI::RefreshPlayerFieldingRecords(cPlayer* player)
+// Settles where a throw goes and when it gets there, as the fielder lets it go.
+void cFielderAI::ReleaseThrow(cPlayer* player)
 {
-    mPrivate->Unk801F683C(player);
+    mPrivate->ReleaseThrow(player);
 }
 
-// Clears the four private live-play records after the player update.
-void cFielderAI::ClearPlayerFieldingRecords()
+// Forgets when the ball can be at each base, so that it is worked out again.
+void cFielderAI::ForgetBaseTimes()
 {
-    mPrivate->Unk801F67E0();
+    mPrivate->ForgetBaseTimes();
 }
 
 // Returns the scene used by the live-play AI.

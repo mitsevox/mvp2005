@@ -220,7 +220,9 @@ public:
     void RunToDugout(cFielderCommand* command, cPlayer* fielder);
     int WaitForPitch(cFielderCommand* command, cPlayer* fielder);
     void WaitForRelease(cFielderCommand* command, cPlayer* fielder);
+    void ReceivePitch(cFielderCommand* command, cPlayer* catcher);
     void HoldReadyStance(cFielderCommand* command, cPlayer* fielder);
+    void LeaveDeadBall(cFielderCommand* command, cPlayer* fielder);
     int FaceHome(cFielderCommand* command, cPlayer* fielder);
     int ReturnToSpot(cFielderCommand* command, cPlayer* fielder);
     int GetSpotState(cPlayer* fielder, const COORD3& spot);

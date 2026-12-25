@@ -19,6 +19,22 @@ static inline float HeadingTo(const COORD3& from, const COORD3& to)
     return atan2f(to.x - from.x, to.z - from.z);
 }
 
+// How far a throw goes wrong, in the words of the debug menu.
+enum eThrowError {
+    THROW_ERROR_NONE,
+    THROW_ERROR_MINOR,
+    THROW_ERROR_MAJOR,
+    THROW_ERROR_EXTREME
+};
+
+// One step less wrong, down to none.
+inline eThrowError& operator--(eThrowError& error)
+{
+    error = (eThrowError)(error - 1);
+    error = MAX(error, THROW_ERROR_NONE);
+    return error;
+}
+
 // In progress: defending-side control history. The names are inferred from the input checks.
 struct cFielderAIUnkC4 {
     cFielderAIUnkC4(cTPScene* scene);
@@ -88,6 +104,7 @@ public:
     void Unk801F7F60(int, int);
     void RankOptions();
     AssignmentOption* SettleFirstOption();
+    AssignmentOption* SettleNearTies();
     AssignmentOption* ChooseOption();
     void AssignOption(AssignmentOption* option);
     void AssignOthers(AssignmentOption* option);
@@ -101,8 +118,24 @@ public:
     float mScheduledTime;  // 0x04 time updated when the option list is built
 };
 
+// The stretches of the ball's flight a fielder can reach up to. The name is ours.
+struct BallReach {
+    BallReach() : mDelay(0.0f), mCount(0), mPace(3), mPastBallpark(0) {}
+
+    float mDelay;                // 0x00 seconds before the fielder can set off
+    float mStarts[10];           // 0x04 seconds from now
+    float mEnds[10];             // 0x2C
+    int mCount;                  // 0x54
+    int mPace;                   // 0x58 passed to GetFieldingTime
+    int mPastBallpark;           // 0x5C
+};
+
 // Where and when a fielder can meet the ball. The name is ours.
 struct BallMeetingPoint {
+    BallMeetingPoint()
+        : mPoint(gNoCoords), mTime(-1.0f), mMargin(-1.0f), mFound(0), mNearlyInTime(0),
+          mNearlyInAir(0), mInAir(0) {}
+
     COORD3 mPoint;               // 0x00 in inches on the field
     float mTime;                 // 0x0C seconds from now
     float mMargin;               // 0x10 seconds the fielder has to spare, negative if late
@@ -348,6 +381,7 @@ public:
     void QueueTask25(int base, cPlayer* runner, const COORD3* point);
     int PickRelayMan(int base, int slot, int* relayBase);
     bool FindRelayMan(int base, int slot, float shortest, int* relaySlot, int anyDistance);
+    void EstimateFieldingTimesAtBase(int base, float* first, float* second, int slot);
     float EstimateBallControlTime(COORD3* position);
     float EstimateFielderArrivalTime(cPlayer* player, const COORD3* point, int mode);
     float EstimateFielderTravelTime(cPlayer* fielder);
@@ -357,7 +391,7 @@ public:
                               int animation, COORD3* point, float* throwSpeed);
     float ApproximateThrowRelease(cBallActor* ball, cPlayer* player, int base,
                                   const COORD3& target, int hurry, int kind, COORD3* point,
-                                  float* throwSpeed);
+                                  float* throwSpeed, const COORD3* unused);
     float TabulateThrowRelease(cBallActor* ball, cPlayer* player, const COORD3& target,
                                int animation, COORD3* point, float* throwSpeed,
                                const COORD3* offset);
@@ -401,8 +435,9 @@ public:
     void ReplaceHurtFielder(cPlayer* fielder, int kind);
     void Unk801EA03C(cPlayer* runner, cPlayer* fielder, int reason);
     bool Unk801EA458();
+    bool FindWayPastWall(const COORD3* from, const COORD3* to, COORD3* normal, COORD3* way);
     int CheckSlideIntoThrower(cPlayer* fielder);
-    void RaiseThrowEvents(cPlayer* thrower, cPlayer* receiver, int difficulty, int miss);
+    void RaiseThrowEvents(cPlayer* thrower, cPlayer* receiver, int severity, int bias);
     void EnterLivePlayState6(int, FielderTaskRecord*);
     void FieldBall();
     void CatchFly();
@@ -433,8 +468,9 @@ public:
     bool HasBothLivePlayFlags();
     void SetTrackedFielderValue(int value);
     void SetAlternateFielderValue(int value);
-    void Unk801F683C(cPlayer* player);
-    void Unk801F67E0();
+    void ReleaseThrow(cPlayer* fielder);
+    void ForgetBaseTimes();
+    COORD3 PredictThrowOrigin(cBallActor* ball, cPlayer* player, int base, float* time);
     COORD3 GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job, int team, int context);
     bool GetTimedFieldingPoint(COORD3* point, float* secondsRemaining);
     bool IsBallControlImminent();
@@ -498,6 +534,8 @@ protected:
     void Unk801F1CA0();
     void Unk801F7EA4();
     void NotifyRunnerWatches(int reason);
+    void RollThrowError(cPlayer* fielder, COORD3 target, float meter, int animation, int play,
+                        int sides, int* bias, int* severity, int* pullsOff);
     bool IsHardHitBall(cPlayer* unused, COORD3 velocity);
     float GetBallDistanceFromHome();
     bool IsAnyFielderInCode20To27();
@@ -564,7 +602,9 @@ protected:
     void UpdateTask39(int slot, FielderTaskRecord* record);
     bool SwitchToPitcher(cBallActor*, cPlayer* fielder);
     int ChaseLooseBall(int slot);
+    int ChaseLooseBallAsUser(int slot);
     bool IsFreeToCover(int slot, int base);
+    void AssignBackups(bool exceptNearest);
     void SelectFielderCatchPoint(int slot);
     bool ShouldLookRunnerBack(cPlayer** selected);
     int FindNearestBase(const COORD3* point, float* distance);

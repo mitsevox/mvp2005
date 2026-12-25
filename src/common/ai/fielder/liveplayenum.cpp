@@ -1282,7 +1282,7 @@ float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const 
 // The quicker estimate of when a fielder's throw to a point leaves their hand.
 float cLivePlayAI::ApproximateThrowRelease(cBallActor* ball, cPlayer* player, int base,
                                            const COORD3& target, int hurry, int kind,
-                                           COORD3* point, float* throwSpeed)
+                                           COORD3* point, float* throwSpeed, const COORD3*)
 {
     int animation = ChooseThrowAnimation(player, target, base, hurry, kind);
     return TabulateThrowRelease(ball, player, target, animation, point, throwSpeed, 0);

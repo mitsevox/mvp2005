@@ -29,7 +29,6 @@ float AngleBetweenVectors(const COORD3& first, const COORD3& second);
 extern "C" void fn_80206B08(FieldingPredictor* predictor);
 extern "C" void fn_80208C84(FieldingPredictor* predictor, int sliding, int option);
 extern "C" bool fn_801F5394(cLivePlayAI* ai, cPlayer* fielder, COORD3* move, float* push);
-extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
 extern "C" void fn_801F7B60(cLivePlayAI* ai, cPlayer* fielder, int base, FielderTask* task);
 extern "C" CoverageJobSpot fn_8020FF00(cLivePlayAI* ai, cBallActor* ball, cPlayer* target,
                                        cPlayer* player, int job, int team,
@@ -492,7 +491,7 @@ void LivePlaySituation::Reset()
     mUnk654.Clear();
     mUnk44 = 0;
     mOutCandidates.Reset();
-    mUnk5FC.Clear();
+    mBaseTimes.Clear();
     mAdditional.mSlot = -1;
     mTracked.mTrackedSlot = -1;
     mTracked.mAlternateSlot = -1;
@@ -2853,7 +2852,7 @@ void cLivePlayAI::UpdateTask6(int slot, FielderTaskRecord* record)
                 QueueTask41();
                 if (ball->mReceiver == ball->mThrower) {
                     if (IsUserFielding() == 1)
-                        fn_801EC944(this, ball->mThrower->mInt460);
+                        ChaseLooseBallAsUser(ball->mThrower->mInt460);
                     else
                         ChaseLooseBall(ball->mThrower->mInt460);
                 }

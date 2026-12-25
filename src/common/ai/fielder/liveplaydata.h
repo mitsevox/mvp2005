@@ -371,39 +371,41 @@ struct AdditionalFielderSlot {
     int mValue;                   // 0x04 word recorded with the slot
 };
 
-// One of the four entries of a list the live play clears between plays. The name is ours, and the
-// role is unknown.
-struct LivePlayUnk14 {
-    LivePlayUnk14() { Clear(); }
-    virtual ~LivePlayUnk14() {}
+// In how many seconds the ball can be at a base, kept from the last time it was worked out. The
+// name is ours.
+struct BaseTimeEstimate {
+    BaseTimeEstimate() { Clear(); }
+    virtual ~BaseTimeEstimate() {}
     void Clear()
     {
-        mUnk0 = 0;
-        mUnk4 = -1.0f;
-        mUnk8 = -1.0f;
-        mUnkC = 0;
+        mKnown = 0;
+        mSecond = -1.0f;
+        mFirst = -1.0f;
+        mUpdate = 0;
     }
 
-    int mUnk0;                    // 0x00 cleared on reset
-    float mUnk4;                  // 0x04 -1 on reset
-    float mUnk8;                  // 0x08 -99.0 on reset
-    int mUnkC;                    // 0x0C cleared on reset
+    int mKnown;                   // 0x00 set once it has been worked out
+    float mSecond;                // 0x04 always the same as mFirst
+    float mFirst;                 // 0x08
+    unsigned int mUpdate;         // 0x0C the update of the live play it was worked out in
 };
 
-// The list itself. The name is ours, and the role is unknown.
-struct LivePlayUnk58 {
-    LivePlayUnk58() { Clear(); }
-    virtual ~LivePlayUnk58() {}
+// The estimates for the four bases. The name is ours.
+struct BaseTimeEstimates {
+    BaseTimeEstimates() { Clear(); }
+    virtual ~BaseTimeEstimates() {}
     void Clear()
     {
         for (int i = 0; i < 4; i++)
             mEntries[i].Clear();
-        SetUnk50(0);
+        SetLastUpdate(0);
     }
-    void SetUnk50(int value) { mUnk50 = value; }
+    void SetLastUpdate(int update) { mLastUpdate = update; }
+    int GetLastUpdate() { return mLastUpdate; }
+    BaseTimeEstimate* Get(int base) { return &mEntries[base]; }
 
-    LivePlayUnk14 mEntries[4];    // 0x00
-    int mUnk50;                   // 0x50 cleared on reset
+    BaseTimeEstimate mEntries[4]; // 0x00 by base
+    int mLastUpdate;              // 0x50 the last update that worked one out
 };
 
 // A pair of entries and a word. The name is ours, and the role is unknown.
@@ -486,7 +488,7 @@ struct LivePlaySituation {
     AssignmentOptionList mOptions; // 0x1A8 the options for the current play
     LivePlayEstimates mEstimates; // 0x284 the outs that can be made
     TaskSlotPair mUnk5EC;          // 0x5EC
-    LivePlayUnk58 mUnk5FC;         // 0x5FC
+    BaseTimeEstimates mBaseTimes;  // 0x5FC when the ball can be at each base
     LivePlayUnk20 mUnk654;         // 0x654
 };
 
