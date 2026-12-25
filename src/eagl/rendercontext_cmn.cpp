@@ -12,6 +12,8 @@ const int RenderContextBase::DEFAULT_BASE_VERBOSITY = 4;
 const int RenderContext::DEFAULT_BASE_VERBOSITY = 3;
 VerbosityControl RenderContextBase::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
 VerbosityControl RenderContext::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
+// Counts the frames drawn, so that a caller can tell when the hardware is done with one.
+unsigned int RenderContext::gCurrentFrameNumber = 0;
 
 // Makes a new view on this render target and puts it at the head of the target's list of views.
 ViewPort* RenderContextBase::NewViewPort() {

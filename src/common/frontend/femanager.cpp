@@ -60,8 +60,14 @@ inline eFESide& operator++(eFESide& side)
     return side;
 }
 
+// The frames drawn, the one manager, and whether the next frame is drawn in any case.
+int cFEManager::sFrameCount = 0;
+cFEManager* cFEManager::sManager = 0;
+int cFEManager::sDrawOnce = 0;
+
 // The menus have not come up yet.
 static int sFirstMenus = 1;
+// Whether the buttons work in a demonstration, from the line allow_demo_pause.
 static int sButtonsInDemo = 0;
 
 // What each of the buttons does.
@@ -70,6 +76,7 @@ struct cFEButtonAction {
     void (cFELayout::*mAction)(int pad);
 };
 
+// CheckButtons goes through these for each controller.
 static cFEButtonAction sButtonActions[] = {
     { 1, &cFELayout::OnAccept },
     { 2, &cFELayout::OnBack },
@@ -99,7 +106,8 @@ static cFEButtonAction sButtonActions[] = {
 };
 enum { FE_NUM_BUTTON_ACTIONS = sizeof(sButtonActions) / sizeof(sButtonActions[0]), FE_NUM_PADS = 4 };
 
-// The controls that lead into a mini game's first screen, and into a game's.
+// The controls that lead into a mini game's first screen, and into a game's. Nothing reads the
+// fielding one.
 static const char* sHomeRunDerbyControl = "HRD";
 static const char* sInGameControl = "INGAME";
 static const char* sPitcherShowdownControl = "PRS";
@@ -109,10 +117,12 @@ static const char* sPitchingControl = "PMG";
 static const char* sFieldingControl = "FMG";
 static const char* sPreviewControl = "PREVIEW";
 
-// The menus go on by themselves every four seconds, for testing.
+// The frame in which the menus last went on by themselves, and whether they do.
 static int sLastAutoAdvance = 0;
-extern int gFEAutoAdvance;
-static int sUnk8061A490 = 0;
+int gFEAutoAdvance = 0;
+// A switch of the programmers' menu that nothing else reads.
+bool gFastOverlayTest = false;
+// How many more frames are drawn, and whether every frame is; nothing sets the second.
 static int sFramesToDraw = 0;
 static int sAlwaysDraw = 0;
 
@@ -408,7 +418,7 @@ void cFEManager::Init(int gameState)
     mLayout->Update();
     lbl_8061FEDC->FinishLoadingBar(3);
     mUnkC0 = !mInGame;
-    SetUnk8061AC54(2);
+    SetTeamPictureSearch(2);
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     if (scene
         && (scene->GetMode() == 5 || scene->GetMode() == 6
@@ -528,7 +538,7 @@ void cFEManager::OpenLayout(const char* name)
 void cFEManager::ChangeState()
 {
     mUnkC0 = !mInGame;
-    SetUnk8061AC54(2);
+    SetTeamPictureSearch(2);
     if (mPreviousState->IsGameState())
         LeaveGameState(mPreviousState->GetGameState());
     if (mState->IsGameState())

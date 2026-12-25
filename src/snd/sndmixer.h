@@ -50,6 +50,6 @@ struct MIXFXBUFFERS {
 
 extern MIXFXNODE **lbl_806AA2C0;
 extern MIXFXBUFFERS lbl_806AA2C4;
-extern int lbl_806262B0;
+extern int gEffectsReady;
 
 #endif
