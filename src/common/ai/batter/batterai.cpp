@@ -17,6 +17,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/ai/umpire/umpireai.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
 #include "common/animation/sceneobject.h"
 #include "eagl/transform.h"

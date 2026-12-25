@@ -28,12 +28,10 @@ extern int gUnk806EF9A8;
 extern int gUnk806EF9AC;
 extern int gUnk806EF9B0;
 
-extern float gFirstBasemanAngle;
-extern float gSecondBasemanAngle;
-extern float gThirdBasemanAngle;
-extern float gShortstopAngle;
-
-extern const float gInfieldDepth;
+float gFirstBasemanAngle = 0.0f;
+float gSecondBasemanAngle = 0.0f;
+float gThirdBasemanAngle = 0.0f;
+float gShortstopAngle = 0.0f;
 
 // The bases, the mound and the plate, in feet.
 static const COORD3 kFirstBasePoint = Scale(kBasePositions[0], 1.0f / 12.0f);
@@ -61,10 +59,60 @@ inline bool IsOnBase(const cPlayer* runner)
     return runner != 0 && !runner->mFlag04_2;
 }
 
-extern const int gCountBits[4][3];
-extern const int gRunnerMasks[2][2][2];
-extern const int gHitKindMasks[17];
-extern const int gUnk805B1CFC[2][2][2];
+// The bit of each count, by the balls and the strikes.
+static const int gCountBits[4][3] = {
+    {0x1, 0x2, 0x4},
+    {0x8, 0x10, 0x20},
+    {0x40, 0x80, 0x100},
+    {0x200, 0x400, 0x800},
+};
+
+// The runners on base, by whether first, second and third have one.
+static const int gRunnerMasks[2][2][2] = {
+    {{0x80, 0x4404}, {0x4402, 0xE820}},
+    {{0x4401, 0x6810}, {0x6808, 0x7040}},
+};
+
+// Used by Unk800471DC. What its three questions are is unknown.
+static const int gUnk805B1CFC[2][2][2] = {
+    {{0x1, 0x82}, {0x42, 0x204}},
+    {{0x12, 0x104}, {0x24, 0x408}},
+};
+
+// One bit for each kind of hit. The kinds with 0 have none.
+static const int gHitKindMasks[17] = {
+    0x1,    // HIT_GROUNDER
+    0x20,   // HIT_CHOPPER
+    0x40,   // HIT_BOUNCER
+    0x80,   // HIT_DRIBBLER
+    0x800,  // HIT_ONE_HOPPER
+    0x2000, // HIT_TWO_HOPPER
+    0x1000, // HIT_ROLLER
+    0x2,    // HIT_LINE_DRIVE
+    0x0,    // HIT_WEAK_LINE_DRIVE
+    0x100,  // HIT_SLICE
+    0x200,  // HIT_HOOK
+    0x4,    // HIT_FLY_BALL
+    0x10,   // HIT_BLOOP
+    0x400,  // HIT_HIGH_FLY_BALL
+    0x8,    // HIT_POP_FLY
+    0x0,    // HIT_BUNT
+    0x0,    // HIT_STRAIGHT_BACK
+};
+
+// How far balls go, in feet, and the angles that part the field. Only the depth of the infield is read.
+struct FieldLimits
+{
+    float mInfieldDepth;
+    float mDepths[5];
+    float mAngles[9];
+};
+static const FieldLimits gFieldLimits = {
+    135.0f,
+    {220.0f, 270.0f, 350.0f, 370.0f, 380.0f},
+    {DEG_TO_RAD(3.0f), DEG_TO_RAD(15.0f), DEG_TO_RAD(30.0f), DEG_TO_RAD(40.0f), DEG_TO_RAD(50.0f), DEG_TO_RAD(60.0f),
+     DEG_TO_RAD(75.0f), DEG_TO_RAD(87.0f), DEG_TO_RAD(90.0f)},
+};
 
 // The float is taken to the nearest whole number, and a half goes down.
 int RoundToInt(float value)
@@ -988,7 +1036,7 @@ int BaseAreaToMask(const COORD3& point)
 {
     int mask = 0;
     float distance = Length(point);
-    if (distance <= gInfieldDepth && point.z > -kBaseRadius && point.x > -kBaseRadius) {
+    if (distance <= gFieldLimits.mInfieldDepth && point.z > -kBaseRadius && point.x > -kBaseRadius) {
         if (Length(Subtract(point, kFirstBasePoint)) <= kBaseRadius) {
             mask = 1;
         } else if (Length(Subtract(point, kThirdBasePoint)) <= kBaseRadius) {

@@ -4,9 +4,21 @@
 #include "Allocator/iallocator.h"
 #include "common/animation/animactor.h"
 #include "gamelib/corelib/libnode.h"
-#include "common/audio/commentary.h"
-#include "common/audio/crowd.h"
 #include "common/audio/soundbank.h"
+
+// The sets of recordings that are streamed from the disc. EA's names, from gStreamInfo.
+enum
+{
+    STREAM_PBP_SPEECH,
+    STREAM_PA_SPEECH,
+    STREAM_CHANTS,
+    STREAM_BROADCAST_MUSIC,
+    STREAM_RALLY,
+    STREAM_HOMERUN_SFX,
+    STREAM_PLAYER_CHATTER,
+    STREAM_STADIUM_SPEC_SFX,
+    NUM_STREAMS
+};
 
 class cPlayer;
 class cSndMixer;
@@ -67,11 +79,6 @@ struct StreamInfo
     int mChannel;
 };
 
-extern const StreamInfo gStreamInfo[NUM_STREAMS];
-
-// The debug menu's switches, one for each set of recordings.
-extern bool gStreamEnabled[NUM_STREAMS];
-
 // What is played through a channel.
 enum
 {
@@ -89,8 +96,6 @@ struct StreamChannelInfo
     int mSize;
     int mType;
 };
-
-extern const StreamChannelInfo gStreamChannelInfo[NUM_AUDIO_MODES][NUM_STREAM_CHANNELS];
 
 // Plays the sounds that are streamed from the disc.
 class StreamPlayer
@@ -178,9 +183,6 @@ struct SongFiles
     char mSong[33];
     char mLoop[33];
 };
-
-extern const SongFiles gSongFiles[NUM_SONGS];
-extern const int gSongIds[NUM_SONGS];
 
 // Plays the songs of the menus and minigames, in an order of its own, and tells the nodes linked to it
 // when a new one starts.
@@ -373,6 +375,5 @@ extern SongPlayer* gSongPlayer;
 
 extern int gAudioMode;
 extern int gAudioStartDelay;
-extern const int gCrowdReactionKinds[4];
 
 #endif

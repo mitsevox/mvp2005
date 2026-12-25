@@ -4,6 +4,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
 #include "common/animation/animclientregistry.h"
 #include "common/render/native_render_api.h"

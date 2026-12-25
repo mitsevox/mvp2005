@@ -2,8 +2,8 @@
 // In progress: the functions are in EA's order, with the ones not yet written left out.
 #include "common/ai/general/gameplayheaders.h"
 #include "common/ai/physics/balltuning.h"
-#include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/pitcher/pitcheraicpu.h"
+#include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/pitcher/pitcheraiprivate.h"
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/general/gameevent.h"
@@ -91,13 +91,8 @@ cPitcherAI::~cPitcherAI()
 // Clears the active delivery before the pitcher enters a new scene or restarts.
 void cPitcherAI::Reset()
 {
-    DeliveryInput& delivery = mDelivery;
     mDeliveryCount = 0;
-    delivery.Reset();
-    delivery.mPitchCount = 0;
-    // Only the first slot is cleared here. The count hides the rest until the list is rebuilt.
-    for (int i = 0; i < 5; ++i)
-        delivery.mPitches[0] = 0;
+    mDelivery.Clear();
     mState->Reset();
     mUnk6C = -1.0f;
     mUnk78 = 0;
@@ -129,39 +124,6 @@ float cPitcherAI::GetAveragePitchSpeed(int side)
     if (GetScene()->mMode == 3 && speed < 50.0f)
         speed = 50.0f;
     return speed * factor * 0.05681818f;
-}
-
-// Clears the input before the next pitch is picked.
-inline void cPitcherAI::DeliveryInput::Reset()
-{
-    mDeliveryReady = 0;
-    mUnk34 = 0;
-    mPitchout = 0;
-    mUnk20 = 0;
-    mPitchSelected = 0;
-    mUnk0 = 0;
-    mThrowAtBatter = 0;
-    mPitch = 0;
-    mUnk8 = 0;
-    mUnkC = 0;
-    mEffectiveness = 0.0f;
-    mAccuracy = 0.0f;
-    mUnk1C = 0.0f;
-    mUnk28 = -1;
-}
-
-inline void cPitcherAIUnk38::PitchEntry::Reset()
-{
-    mWeightIndex = 1;
-    mSide = 2;
-    mPitch = 0;
-    mUnk1C = -1;
-    mBaseScore = 0.0f;
-    mControl = 0.0f;
-    mAngle = 0.0f;
-    mSpeed = 0.0f;
-    mMovement = 0.0f;
-    mLateScore = 1.0f;
 }
 
 // Resets the incoming pitcher's state and notifies the roster after the change.

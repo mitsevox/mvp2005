@@ -28,6 +28,7 @@
 #include "common/testhash.h"
 #include "common/inifile.h"
 #include "common/audio/audio.h"
+#include "common/audio/soundstream.h"
 #include "common/audio/crowd.h"
 #include "common/render/native_render_api.h"
 #include "common/render/particles.h"
