@@ -132,10 +132,10 @@ other code would call, around something that could be called directly).
 
 **Data of dropped functions** (owner, 2026-12-22). EA's linker dropped the functions the game never
 uses but kept their strings and constants, in every game object. Their source is gone, and a
-function invented to make them is dead code kept for its bytes, so it is banned. A unit whose C is
-otherwise complete may link with them copied from the original. Each piece is a row in
-`config/<target id>/leftover_data.tsv` that says what it is, reviewed like an evidence row, and only a
-`Matching` unit may have rows. `tools/leftover_data.py` inserts the listed bytes when the unit is built:
+function invented to make them is dead code kept for its bytes, so it is banned. A data section that is
+otherwise complete may have them copied from the original. Each piece is a row in
+`config/<target id>/leftover_data.tsv` that says what it is, reviewed like an evidence row.
+`tools/leftover_data.py` inserts the listed bytes when the unit is built:
 
 - It never replaces a byte our C compiled. The one thing it removes is a `filler` row's 4 zero bytes,
   alignment our object has only because the leftovers before it are missing.
@@ -148,9 +148,15 @@ otherwise complete may link with them copied from the original. Each piece is a 
   it before our code. The tool moves our own copy to that place. It fails unless the same
   instructions read the text in `main.dol` and in our object.
 
-A string or constant that our C should have made is never listed: find the source form. The linked bytes
-the progress report counts as data include the copied ones, so the PR that links a unit says how many
-there are.
+A unit that is not `Matching` may have rows too (owner, 2026-12-25), but only for a section in which
+every other byte comes from our own C and is the original's. The game still links the original there, so
+the tool compares those bytes itself, and where each pointer leads, and fails the build on a difference.
+(A shared text read in a function that is not exact yet must be read in that function, not by the same
+instructions.) So the rows are the last step of a section, not a way to start one.
+
+A string or constant that our C should have made is never listed: find the source form. The bytes the
+progress report counts as data include the copied ones, so a PR that adds rows says how many bytes it
+copies for each unit (`python3 tools/leftover_data.py check` prints them).
 
 **Partial units.** A unit can land with some functions not yet exact (its object stays
 `NonMatching` in `configure.py`, so the game still links the asm). Every rule here applies to the

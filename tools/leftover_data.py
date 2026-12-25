@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Put the data EA's linker left behind into a finished unit's object, so the unit can link.
+"""Put the data EA's linker left behind into a unit's object, so its data section is whole.
 
 SN's ngcld dropped the functions the game never uses but kept their strings and constants. No code
 is left to say what those functions did, so our C cannot make this data and does not pretend to
 (docs/fidelity.md rule 4); without it, though, everything after it in the section would move.
 config/<ver>/leftover_data.tsv lists each piece, one row each, and this tool copies its bytes from
 the original main.dol into the object (owner, 2026-12-22). They are put in between our bytes and never
-over them: every other byte of the section is what our C compiled to, and main.dol: OK holds only if it
-is right.
+over them: every other byte of the section is what our C compiled to.
+
+A Matching unit links from its object, so main.dol: OK holds only if those other bytes are right. A unit
+that is not Matching may have rows too (owner, 2026-12-25), so that its finished section counts, but only
+once every other byte of the section is right. The game still links the original there, so this tool makes
+the comparison itself (--unfinished): each byte that is not a leftover must be the original's, and each
+pointer must lead to the same address.
 
 The rows, in address order for each section:
   leftover  the bytes start..end that no code reads, copied from main.dol. They are whole objects of
@@ -27,10 +32,10 @@ too when the instructions of main.dol that read a shared text are not the same o
 
 It also fails when a row lies outside the unit's range in splits.txt, when a filler is not 4 zero
 bytes, when something in the object points at one, or when the section does not end up at the size in
-splits.txt. configure.py refuses rows for a unit that is not Matching.
+splits.txt.
 
-usage: leftover_data.py --unit <unit> <object>   (configure.py runs it for Matching game units)
-       leftover_data.py check                    (the list's form and the reads, without an object)
+usage: leftover_data.py [--unfinished] --unit <unit> <object>   (configure.py runs it for game units)
+       leftover_data.py check     (the list's form and the reads, without an object; the bytes per unit)
 """
 import argparse
 import csv
@@ -39,12 +44,14 @@ import re
 import struct
 import sys
 
-from strip_unused import ROOT, SHT_RELA, STT_SECTION, VER, Elf, unit_ranges
+from linkonce_data import RELOC_MASKS
+from strip_unused import ROOT, SHT_RELA, STT_FUNC, STT_SECTION, VER, Elf, unit_ranges
 
 CONFIG = os.path.join(ROOT, "config", VER)
 LIST = os.path.join(CONFIG, "leftover_data.tsv")
 DOL = os.path.join(ROOT, "orig", VER, "sys", "main.dol")
 COLUMNS = ["unit", "section", "kind", "start", "end", "reason"]
+ADDR32 = 1  # R_PPC_ADDR32: a pointer in data
 HIGH_HALVES = (5, 6)  # R_PPC_ADDR16_HI and _HA: the lis before the instruction that reads
 COPIED, DROPPED, MOVED = "leftover", "filler", "shared"
 FILLER = 4  # the compiler pads to 8 bytes, and every constant is at least 4
@@ -194,19 +201,124 @@ def is_text(data):
     return printable and len(data) == (len(text) // 4 + 1) * 4
 
 
-def find_shared(elf, index, start, end, dol, ranges):
+def symbol_places():
+    """{name: [(address, size)]} of symbols.txt. A static's name can stand there more than once."""
+    pattern = re.compile(r"^(\S+) = \.\w+:0x([0-9A-Fa-f]+);(?:.*size:0x([0-9A-Fa-f]+))?")
+    found = {}
+    with open(os.path.join(CONFIG, "symbols.txt")) as f:
+        for match in filter(None, map(pattern.match, f)):
+            found.setdefault(match[1], []).append((int(match[2], 16), int(match[3] or "0", 16)))
+    return found
+
+
+class Places:
+    """Where the parts of an unfinished unit's object stand in the game. One of its functions can still be
+    too long or too short, so a place is found from the symbol around it and not from the section's start."""
+
+    def __init__(self, elf, ranges, known):
+        self.elf, self.ranges, self.known = elf, ranges, known
+        self.syms, self.names = elf.symbols()
+
+    def game(self, name, index):
+        """[(address, size)] of a name in the unit's range of this section, or anywhere without a range."""
+        extents = self.ranges.get(self.elf.names[index]) or [(0, 1 << 32)]
+        return [(a, size) for a, size in self.known.get(name, ()) if any(s <= a < e for s, e in extents)]
+
+    def around(self, index, offset):
+        """The number of the symbol, also in symbols.txt, that this offset of a section is in, or None."""
+        for number, (_, value, size, _, _, section) in enumerate(self.syms):
+            if section == index and value <= offset < value + size and self.game(self.names[number], index):
+                return number
+        return None
+
+    def target(self, number, addend):
+        """{addresses} in the game of what a relocation points to."""
+        _, value, _, info, _, index = self.syms[number]
+        if index == 0:
+            return {address + addend for address, _ in self.known.get(self.names[number], ())}
+        if info & 0xF == STT_SECTION or not self.game(self.names[number], index):
+            value += addend
+            addend, number = 0, self.around(index, value)
+            if number is None:  # a text or a constant: they have no names in our object
+                extents = self.ranges.get(self.elf.names[index], ())
+                return {extents[0][0] + value} if len(extents) == 1 else set()
+            addend = value - self.syms[number][1]
+        return {address + addend for address, _ in self.game(self.names[number], index)}
+
+    def exact(self, number, dol):
+        """Whether our function is the original's, but for what its relocations fill in."""
+        _, value, size, _, _, index = self.syms[number]
+        address, wanted = self.game(self.names[number], index)[0]
+        ours, theirs = self.elf.contents[index][value : value + size], bytearray(dol.read(address, address + wanted))
+        if size != wanted:
+            return False
+        for header, body in zip(self.elf.sections, self.elf.contents):
+            if header[1] != SHT_RELA or header[7] != index:
+                continue
+            for offset, info, _ in struct.iter_unpack(">IIi", bytes(body)):
+                if value <= offset < value + size:
+                    at = (offset & ~3) - value
+                    keep = ~RELOC_MASKS.get(info & 0xFF, 0) & 0xFFFFFFFF
+                    for code in (ours, theirs):
+                        struct.pack_into(">I", code, at, struct.unpack_from(">I", code, at)[0] & keep)
+        return ours == theirs
+
+    def read_alike(self, ours, theirs, dol):
+        """Whether our object reads a text where the original does: in the same functions, and with the
+        same instructions in each that is exact. ours: {(section, offset)}; theirs: {addresses}."""
+        found = {}  # our function: the offsets in it of the instructions that read the text
+        for index, offset in ours:
+            number = self.around(index, offset)
+            if number is None:
+                return False
+            found.setdefault(number, set()).add(offset - self.syms[number][1])
+        for number, offsets in found.items():
+            address, size = self.game(self.names[number], self.syms[number][5])[0]
+            here = {where for where in theirs if address <= where < address + size}
+            theirs = theirs - here
+            if not here or here != {address + at for at in offsets} and self.exact(number, dol):
+                return False
+        return not theirs
+
+
+def check_ours(elf, section, rows, dol, places):
+    """Every byte of the section that is not a leftover is our own and the same as the original's."""
+    index, (start, end) = elf.index(section), places.ranges[section][0]
+    ours, theirs = elf.contents[index], dol.read(start, end)
+    done = set()  # the offsets whose bytes need no comparison
+    for kind, s, e in rows:
+        if kind == COPIED:
+            done.update(range(s - start, e - start))
+    wrong = []
+    for header, body in zip(elf.sections, elf.contents):
+        if header[1] != SHT_RELA or header[7] != index:
+            continue
+        for offset, info, addend in struct.iter_unpack(">IIi", bytes(body)):
+            if info & 0xFF != ADDR32 or offset in done:
+                sys.exit(f"leftover_data: {section}+{offset:#x} has a relocation that is not a pointer of ours")
+            done.update(range(offset, offset + 4))
+            pointed, = struct.unpack_from(">I", theirs, offset)
+            if pointed not in places.target(info >> 8, addend):
+                wrong.append(f"{start + offset:#x} points elsewhere than main.dol's {pointed:#x}")
+    differ = [at for at in range(len(theirs)) if at not in done and ours[at] != theirs[at]]
+    if differ:
+        wrong.append(f"{len(differ)} bytes differ from main.dol's, the first at {start + differ[0]:#x}")
+    if wrong:
+        sys.exit("\n".join(
+            f"leftover_data: {section} is not finished, so it may not have rows yet: {w}" for w in wrong))
+
+
+def find_shared(elf, index, start, end, dol, ranges, places=None):
     """Where our object has the shared text start..end: the offset that every instruction points to
-    whose twin in main.dol reads the text."""
+    whose twin in main.dol reads the text. places is given for an unfinished unit."""
     wanted = dol.read(start, end)
     if not is_text(wanted):
         sys.exit(f"leftover_data: {start:#x}..{end:#x} is not one text, which a shared row needs")
     symtab = elf.contents[elf.index(".symtab")]
-    ours = {}  # offset in this section: the addresses in main.dol of what points to it
+    ours = {}  # offset in this section: the (section, offset) of what points to it
     for header, body in zip(elf.sections, elf.contents):
-        if header[1] != SHT_RELA:
-            continue
-        extents = ranges.get(elf.names[header[7]])
-        if not extents:  # a function the compiler wrote itself: the game links another copy
+        # a function the compiler wrote itself has a section of its own: the game links another copy
+        if header[1] != SHT_RELA or elf.names[header[7]] not in ranges:
             continue
         for at in range(0, len(body), 12):
             offset, info, addend = struct.unpack_from(">IIi", body, at)
@@ -214,24 +326,30 @@ def find_shared(elf, index, start, end, dol, ranges):
             if shndx != index:
                 continue
             if info & 0xFF not in HIGH_HALVES:
-                ours.setdefault(value + addend, set()).add(extents[0][0] + (offset & ~3))
+                ours.setdefault(value + addend, set()).add((header[7], offset & ~3))
     reads = {where for where, _ in dol.reads([(start, end)])}
-    places = [offset for offset, users in ours.items() if users & reads]
-    if len(places) != 1 or ours[places[0]] != reads:
+
+    def alike(users):
+        if places:
+            return places.read_alike(users, reads, dol)
+        return {ranges[elf.names[section]][0][0] + offset for section, offset in users} == reads
+
+    found = [offset for offset, users in ours.items() if alike(users)]
+    if len(found) != 1:
         sys.exit(f"leftover_data: our object does not read the shared text {start:#x} where main.dol does")
-    if elf.contents[index][places[0] : places[0] + end - start] != wanted:
+    if elf.contents[index][found[0] : found[0] + end - start] != wanted:
         sys.exit(f"leftover_data: our object has another text than {start:#x}")
-    return places[0]
+    return found[0]
 
 
-def fill(elf, section, rows, ranges, dol):
+def fill(elf, section, rows, ranges, dol, places=None):
     """Put the rows into one section of the object and move what points into it."""
     index = elf.index(section)
     extent = ranges[section][0]
     shared = []  # (offset in our object, size, offset in the game's section)
     for kind, start, end in rows:
         if kind == MOVED:
-            place = find_shared(elf, index, start, end, dol, ranges)
+            place = find_shared(elf, index, start, end, dol, ranges, places)
             shared.append((place, end - start, start - extent[0]))
     old, new = bytearray(elf.contents[index]), bytearray()
     for place, size, _ in sorted(shared, reverse=True):
@@ -295,10 +413,11 @@ def main():
         dol = Dol(DOL)
         for unit, sections in rows.items():
             count, size = check_unread(dol, sections)
-            print(f"leftover_data: {unit}: {count} leftovers, {size} bytes, none read")
+            print(f"leftover_data: {unit}: {count} leftovers, {size} bytes copied from main.dol, none read")
         return
     parser = argparse.ArgumentParser()
     parser.add_argument("--unit", required=True)
+    parser.add_argument("--unfinished", action="store_true", help="the unit is not Matching: compare our bytes too")
     parser.add_argument("object")
     args = parser.parse_args()
     sections = load().get(args.unit)
@@ -308,8 +427,13 @@ def main():
     check_unread(dol, sections)
     with open(args.object, "rb") as f:
         elf = Elf(f.read())
+    ranges = unit_ranges(args.unit)
+    known = symbol_places() if args.unfinished else None
     for section, rows in sections.items():
-        fill(elf, section, rows, unit_ranges(args.unit), dol)
+        fill(elf, section, rows, ranges, dol, known and Places(elf, ranges, known))
+    if args.unfinished:  # after the last fill, which moves what the other sections point to
+        for section, rows in sections.items():
+            check_ours(elf, section, rows, dol, Places(elf, ranges, known))
     elf.write(args.object)
 
 

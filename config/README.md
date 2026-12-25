@@ -67,12 +67,13 @@ limits.
 ## Leftover data
 
 `config/<target id>/leftover_data.tsv` lists the strings and constants that EA's linker kept of functions
-it dropped, for the units that link with them ([fidelity.md](../docs/fidelity.md) rule 4). One tab-separated
+it dropped, for the units that need them ([fidelity.md](../docs/fidelity.md) rule 4). One tab-separated
 row each: `unit`, `section`, `kind`, `start`, `end` and `reason`, in address order. A `leftover` row's bytes are
 copied from the original executable when the unit is built; a `filler` row (`start` = `end`) marks 4 bytes of
 alignment that our object has only while the leftovers are missing. A `shared` row is a text that our code
 reads too, but that the original has earlier, where an inline of a header had it first: our own copy moves
 there, and nothing is copied from the original. `python3 tools/leftover_data.py check`
 checks the list, that each row covers whole objects of `symbols.txt`, and that no instruction forms an
-address in a `leftover` row and no data points into one; the build runs the same checks. Only a `Matching` unit has rows.
+address in a `leftover` row and no data points into one; the build runs the same checks. A unit that is not
+`Matching` has rows only for a section whose other bytes are all ours and right, and the build checks that too.
 Reviewers treat a row like an evidence row.
