@@ -107,6 +107,7 @@ declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnkBit6	src/common/frontend/feshape.h
 declared	cFEStaffInfoBar::HasUnk18C	src/common/frontend/screens/festaffinfobar.h
 declared	cFETradePlayers::Unk258	src/common/frontend/screens/fetradeplayers.h
+declared	cFielderAIUnkC4::GetUnk10	src/common/ai/fielder/liveplayai.h
 declared	cFielderAIUnkC4::GetUnk8	src/common/ai/fielder/liveplayai.h
 declared	cFielderAIUnkC4::SetUnk10	src/common/ai/fielder/liveplayai.h
 declared	cFielderAIUnkC4::SetUnk14	src/common/ai/fielder/liveplayai.h
@@ -116,6 +117,8 @@ declared	cFielderCommand::GetUnk24	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk4C	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
+declared	cFielderCommand::SetUnk4C	src/common/ai/fielder/fielderaiprivate.h
+declared	cFielderCommand::SetUnk58	src/common/ai/fielder/fielderaiprivate.h
 declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
 declared	cGoalMovement::GetUnk80	src/common/animation/movementgoal.h
 declared	cGoalMovement::SetUnk78	src/common/animation/movementgoal.h
@@ -141,6 +144,7 @@ declared	cPlayerAction::SetUnk34	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk38	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
 declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
+declared	cPlayerRunnerWatch::GetUnk94	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
 declared	cRecordCallbackDriver::GetUnk118	src/unk/unk_8016FF40.h
 declared	cRecordCallbackDriver::SetUnk40	src/unk/unk_8016FF40.h
@@ -154,8 +158,6 @@ declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
 declared	cScenePair::PairSlot17	src/common/ai/scenes/scenepair.h
 declared	cScenePair::PairSlot18	src/common/ai/scenes/scenepair.h
 declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
-declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
-declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
 declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
 declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h
@@ -453,11 +455,7 @@ symbol	Unk801DBC6C__10cFielderAI	0x801DBC6C
 symbol	Unk801DBD14__10cFielderAI	0x801DBD14
 symbol	Unk801DBD5C__10cFielderAI	0x801DBD5C
 symbol	Unk801DBD80__10cFielderAI	0x801DBD80
-symbol	GetCachedUnk7B8__10cFielderAI	0x801DC0E8
-symbol	Unk801DC13C__10cFielderAI	0x801DC13C
 symbol	Unk801DC160__10cFielderAI	0x801DC160
-symbol	Unk801DD98C__17cFielderAIPrivatei	0x801DD98C
-symbol	Unk801DDADC__17cFielderAIPrivateP7cPlayerbi	0x801DDADC
 symbol	ClearUnk120__17cFielderAIPrivate	0x801DDD0C
 symbol	Unk801DDDF8__17cFielderAIPrivate	0x801DDDF8
 symbol	Unk801DDE04__17cFielderAIPrivate	0x801DDE04
@@ -472,7 +470,6 @@ symbol	Unk801EA36C__11cLivePlayAIP10cBallActorP7cPlayer	0x801EA36C
 symbol	Unk801EA458__11cLivePlayAI	0x801EA458
 symbol	Unk801F174C__11cLivePlayAIi	0x801F174C
 symbol	Unk801F1CA0__11cLivePlayAI	0x801F1CA0
-symbol	Unk801F492C__11cLivePlayAIRC6COORD3PC6COORD3f	0x801F492C
 symbol	Unk801F4EF4__11cLivePlayAIii	0x801F4EF4
 symbol	Unk801F67E0__11cLivePlayAI	0x801F67E0
 symbol	Unk801F683C__11cLivePlayAIP7cPlayer	0x801F683C
@@ -968,7 +965,6 @@ symbol	gUnk8061D4DC	0x8061D4DC
 symbol	gUnk8061D51C	0x8061D51C
 symbol	_21cPlayerFieldingTuning.sUnkD564	0x8061D564
 symbol	_21cPlayerFieldingTuning.sUnkD568	0x8061D568
-symbol	_21cPlayerFieldingTuning.sUnkD56C	0x8061D56C
 symbol	_21cPlayerFieldingTuning.sUnkD570	0x8061D570
 symbol	_21cPlayerFieldingTuning.sUnkD578	0x8061D578
 symbol	_21cPlayerFieldingTuning.sUnkD57C	0x8061D57C
@@ -983,7 +979,6 @@ symbol	_21cPlayerFieldingTuning.sUnkD59C	0x8061D59C
 symbol	_21cPlayerFieldingTuning.sUnkD5A0	0x8061D5A0
 symbol	_21cPlayerFieldingTuning.sUnkD5A4	0x8061D5A4
 symbol	_21cPlayerFieldingTuning.sUnkD5A8	0x8061D5A8
-symbol	_21cPlayerFieldingTuning.sUnkD5AC	0x8061D5AC
 symbol	_21cPlayerFieldingTuning.sUnkD5B4	0x8061D5B4
 symbol	_21cPlayerFieldingTuning.sUnkD5C8	0x8061D5C8
 symbol	_21cPlayerFieldingTuning.sUnkD5CC	0x8061D5CC

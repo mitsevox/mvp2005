@@ -8,7 +8,7 @@
 class cDatabaseTableManager;
 class cSeasonCalendar;
 
-// One club's place in the race for the wild card. In progress: the members named mUnk are unknown.
+// One club's place in the race for the wild card.
 struct cWildCardStanding {
     int operator==(const cWildCardStanding& other) const
     {
@@ -16,13 +16,20 @@ struct cWildCardStanding {
         return other.mTeam == mTeam && isSameRecord;
     }
 
+    int CountPlayed() const { return mWins + mLosses; }
+    // The share of its games that it won.
+    float GetShare() const
+    {
+        return (float)CountPlayed() > 0.0f ? mWins / (float)CountPlayed() : 0.0f;
+    }
+
     unsigned int mTeam;  // 0x00
-    int mUnk04;          // 0x04
+    int mGames;          // 0x04 that it plays in the season, or in one half of it
     int mWins;           // 0x08
     int mLosses;         // 0x0C
     float mGamesBehind;  // 0x10
-    int mUnk14;          // 0x14
-    int mUnk18;          // 0x18
+    int mRuns;           // 0x14 the last two are not set in a wild card race of a league
+    int mRunsAllowed;    // 0x18
 };
 
 // What the next game can decide for a club. Each has its own number in the tuning of the momentum.
@@ -34,15 +41,42 @@ enum eDivisionRace {
     RACE_CLINCHED
 };
 
-// One club's place in its division. In progress, like the one above.
+// The place in the playoffs that a club has won.
+enum ePlayoffPlace {
+    PLAYOFFS_NOT_IN = -1,
+    PLAYOFFS_DIVISION_WINNER,    // of the season or of a half of it
+    PLAYOFFS_WILD_CARD,          // of its league
+    PLAYOFFS_DIVISION_WILD_CARD, // of its division
+    // It is in, but not known as what. In the Eastern League the second club of a division stays so, and after a tie
+    // the first one too.
+    PLAYOFFS_PLACE_OPEN
+};
+
+// Whether a club can still be caught by another, for GetChase.
+enum eChase {
+    CHASE_OVER,    // it can't
+    CHASE_LAST,    // it can, and one more game that goes its way ends that
+    CHASE_OPEN
+};
+
+// Which of two clubs is done first, for CompareLastGames.
+enum eLastGames {
+    LAST_GAMES_UNDECIDED,
+    LAST_GAMES_FIRST_EARLIER,
+    LAST_GAMES_SECOND_EARLIER,
+    LAST_GAMES_FIRST_WON, // both played the same game, and the first club won it
+    LAST_GAMES_SECOND_WON
+};
+
+// One club's place in its division.
 struct cDivisionStanding : public cWildCardStanding {
     int operator==(const cDivisionStanding& other) const
     {
-        return other.mUnk1C == mUnk1C && mRace == other.mRace && cWildCardStanding::operator==(other);
+        return other.mPlayoffPlace == mPlayoffPlace && mRace == other.mRace && cWildCardStanding::operator==(other);
     }
 
-    int mUnk1C;  // 0x1C
-    int mRace;   // 0x20 eDivisionRace
+    int mPlayoffPlace;  // 0x1C ePlayoffPlace
+    int mRace;          // 0x20 eDivisionRace
 };
 
 // Clubs in order, best first, with up to two that are left out of the count.
@@ -90,7 +124,7 @@ public:
         }
         return mValues[0];
     }
-    virtual void SetCounted(unsigned int place, const T& standing)
+    virtual void SetCounted(unsigned int place, T standing)
     {
         unsigned int count = 0;
         for (unsigned int i = 0; i < mCount; ++i) {
@@ -118,14 +152,17 @@ private:
 };
 
 typedef cStandingList<cDivisionStanding, 8> cDivisionStandings;
-typedef cStandingList<cWildCardStanding, 4> cWildCardStandings;
+// The clubs that a wild card race lists.
+enum { kNumWildCardClubs = 4 };
+typedef cStandingList<cWildCardStanding, kNumWildCardClubs> cWildCardStandings;
 
-// The standings of one level of play. In progress: the functions are in tourneylogic_all.
+// The standings of one level of play. The functions are in tourneylogic_all.
 class cStandings {
 public:
     enum {
         NUM_DIVISIONS = 9,
-        NUM_WILD_CARD_RACES = 3
+        NUM_WILD_CARD_RACES = 3,
+        NUM_LEAGUE_DIVISIONS = 3 // in a league with a wild card race
     };
 
     cStandings(int level, cDatabaseTableManager* manager, cSeasonCalendar* calendar)
@@ -146,6 +183,16 @@ public:
     int GetStatus(int division, unsigned int team);
     // How many games it is behind the first of its division.
     float GetGamesBehind(int division, unsigned int team);
+
+    // The parts of UpdateDivision and UpdateWildCardRace.
+    void FillDivision(cDivisionStandings* standings, cPickList<int>* teams, int division);
+    void SortDivision(cDivisionStandings* standings);
+    void UpdateEasternDivision(int division);
+    int GetChase(const cWildCardStanding& leader, const cWildCardStanding& chaser);
+    int IsBehind(const cWildCardStanding& first, const cWildCardStanding& second);
+    int CompareLastGames(const cWildCardStanding& first, const cWildCardStanding& second);
+    int LosesTiebreak(const cDivisionStanding& first, const cDivisionStanding& second, int division);
+    unsigned int CountGamesLeft(unsigned int team);
 
     int mLevel;                                         // 0x000
     cDatabaseTableManager* mManager;                    // 0x004
@@ -185,8 +232,7 @@ public:
 };
 
 // A level that plays its season in two halves, with standings for each of them. In one league of
-// Single-A the clubs of a division that won neither half race for a wild card. In progress: what two
-// of the functions do is unknown.
+// Single-A the clubs of a division that won neither half race for a wild card.
 class cSplitSeasonStandings : public cStandings {
 public:
     cSplitSeasonStandings(int level, cDatabaseTableManager* manager, cSeasonCalendar* calendar)
@@ -202,14 +248,16 @@ public:
     virtual cDivisionStandings* GetWildCard(int division) = 0;
     virtual void UpdateFirstHalf(cPickList<int>* teams, int division);
     virtual void UpdateSecondHalf(cPickList<int>* teams, int division);
-    virtual void Unk68();
+    virtual void UpdateHalf(cPickList<int>* teams, int division, int half, cDivisionStandings* standings);
     virtual void UpdateWildCard(cPickList<int>* teams, int division);
-    virtual void Unk78();
+    virtual void FillWildCard(cPickList<int>* teams, int division, cDivisionStandings* standings,
+                              cDivisionStandings* secondHalf);
 
     // The same as GetStatus for the second half of the season.
     int GetSecondHalfStatus(int division, unsigned int team);
-    // Works out the standings of one half of the season, 0 or 1.
-    void UpdateHalf(cPickList<int>* teams, int division, int half, cDivisionStandings* standings);
+    // The parts of UpdateHalf.
+    void FillHalf(cDivisionStandings* standings, cPickList<int>* teams, int division, int half);
+    void SettleHalf(int league, int half, cDivisionStanding& first, cDivisionStanding& second);
 
     cDivisionStandings mSecondHalf[NUM_DIVISIONS];        // 0x0DC0 the first half's are in mDivisions
     cDivisionStandings mDivisionWildCards[NUM_DIVISIONS]; // 0x1990
@@ -242,5 +290,8 @@ public:
     virtual cDivisionStandings* GetSecondHalf(int division) { return &mSecondHalf[division - 19]; }
     virtual cDivisionStandings* GetWildCard(int division) { return &mDivisionWildCards[division - 19]; }
 };
+
+// The part of a normal distribution between its middle and a number of standard deviations from it.
+float GetNormalArea(float deviations);
 
 #endif

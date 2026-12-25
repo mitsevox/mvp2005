@@ -344,8 +344,8 @@ void cInGameState::ChooseFavorite()
         }
         float homePercentage = WinningPercentage(homeWins, homeGames);
         float awayPercentage = WinningPercentage(awayWins, awayGames);
-        float homeOdds = fn_8057BC94(homeGames, homeWins, awayPercentage);
-        float awayOdds = fn_8057BC94(awayGames, awayWins, homePercentage);
+        float homeOdds = GetRecordOdds(homeGames, homeWins, awayPercentage);
+        float awayOdds = GetRecordOdds(awayGames, awayWins, homePercentage);
         if (homePercentage > awayPercentage) {
             favorite = TEAM_HOME;
             odds = homeOdds;
