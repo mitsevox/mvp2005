@@ -4,6 +4,8 @@
 
 #include "gamelib/gamelib.h"
 
+cGPUTimer* gGPUTimer = 0;
+
 void cNativeGPUTimer::Start()
 {
 }

@@ -1,5 +1,5 @@
-// moundinfeet.h: the pitcher's spot in feet. The commentary measures hits from it; the start-up file
-// has a copy that no code reads. The name is ours.
+// moundinfeet.h: the pitcher's spot in feet. The commentary measures hits from it; the start-up
+// file has a copy that no code reads. The name is ours.
 #ifndef MOUNDINFEET_H
 #define MOUNDINFEET_H
 

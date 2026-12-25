@@ -76,6 +76,7 @@ extern "C" {
     FONT* FONT_create(FONT* font);
     void FONT_destroy(FONT* font);
     void FONT_drawtexta(FONT* font, float x, float y, const char* text);
+    void FONT_drawtext16(FONT* font, float x, float y, const unsigned short* text);
     void FONT_getrect8(FONT* font, const unsigned char* text, float* x, float* y, float* width,
                        float* height);
     void FONT_drawtextfa(FONT* font, float x, float y, const char* format, ...);
@@ -103,6 +104,23 @@ inline const FONTCHAR* FONT_getchar(const FONT* font, int code) {
 // How deep in the picture the text is drawn.
 inline void FONT_setdepth(FONT* font, float depth) {
     *(float*)&font->states[2] = depth;
+}
+
+// How large the text is drawn, in each direction.
+inline float FONT_getscalex(const FONT* font) {
+    return ((const float*)font->states)[6];
+}
+
+inline float FONT_getscaley(const FONT* font) {
+    return ((const float*)font->states)[7];
+}
+
+inline void FONT_setscalex(FONT* font, float scale) {
+    ((float*)font->states)[6] = scale;
+}
+
+inline void FONT_setscaley(FONT* font, float scale) {
+    ((float*)font->states)[7] = scale;
 }
 
 // How far the next letter is from this one.

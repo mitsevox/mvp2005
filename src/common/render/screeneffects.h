@@ -54,7 +54,7 @@ private:
     char mPad30[0x60]; // 0x30 layout unknown
 };
 
-extern cPresentationTransition* lbl_8062013C;
+extern cPresentationTransition* gPresentationTransition;
 
 // Asks the render manager for a copy of the finished picture, for the cross fade. The render
 // manager never makes one in this build.
@@ -74,6 +74,6 @@ private:
     int mRequested; // 0x24
 };
 
-extern cPictureCopier* lbl_80620140;
+extern cPictureCopier* gPictureCopier;
 
 #endif
