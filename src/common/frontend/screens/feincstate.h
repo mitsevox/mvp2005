@@ -30,7 +30,7 @@ public:
 private:
     enum eCommand { COMMAND_BACK, COMMAND_SHOW_ITEMS, COMMAND_HIDE_ITEMS, COMMAND_CONTINUE };
 
-    // What the lists of goods and of things to buy are for an account of the ledger, 0 for none.
+    // The goods, or the things to buy, that an account of the ledger is for, 0 for none.
     cOwnerPrices* GetPrices(int revenue);
     cOwnerItems* GetItems(int expense);
 
@@ -44,8 +44,8 @@ private:
 
     cFEGridGroup* mGrid;
     cFENavBar* mNavBar;
-    int mHasLoss;
-    int mExpectsLoss;
+    int mHasLoss;     // so far; nothing reads the two
+    int mExpectsLoss; // for the whole year
     int mShowsOneColumn; // of amounts, those so far; what is expected does not show
     cFEPopup* mPopup;
 };

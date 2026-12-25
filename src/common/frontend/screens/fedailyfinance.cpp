@@ -41,7 +41,8 @@ void cFEDailyFinance::OnEnter() {
 
 // Lists what one day brought in and cost, with or without the lines for the single items. A day has
 // up to two home games, where the All-Star Game counts when the user's ballpark hosts it; without
-// one only the payroll revenue comes in. The money spent on promotions is not listed.
+// one only the payroll revenue comes in. The money spent on promotions is not listed. The list then stands on
+// the last row of its first page, or on the row above the old one if that is further down.
 void cFEDailyFinance::ShowPage(int showsItems) {
     unsigned short text[100];
     cDatabaseTableManager* database = lbl_8061930C;
@@ -182,7 +183,7 @@ int cFEDailyFinance::AddGame(cFEGridGroup* grid, int* row, int* game, int number
         FormatMoney(text, amount, 0, 0);
         mGrid->SetCellText(line, 4, text, FEELEMENT_TEXT_BUTTON);
         ++line;
-        total += ROUND_MONEY(amount);
+        total = ROUND_MONEY(amount);
     } else {
         ++line;
         for (int account = kOwnerRevenueTickets; account <= kOwnerRevenueSouvenirs; ++account) {

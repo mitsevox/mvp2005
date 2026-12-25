@@ -1,8 +1,15 @@
 #include "common/frontend/screens/fefnewload.h"
 
+#include "common/database/databaselocale.h"
+#include "common/database/databasetablemanager.h"
+#include "common/frontend/fecardaccess.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
+
+#include <string.h>
 
 // Has no state of its own.
 cFEFNewLoad::cFEFNewLoad(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -13,6 +20,28 @@ cFEFNewLoad::cFEFNewLoad(const char* name, bool visible, bool enabled, int x, in
 void cFEFNewLoad::Init() {
     cFEMenuScreen::Init();
     ClearSeasonEndsShown();
+}
+
+// Shows the menu of the mode that was chosen before, and hides the one of the other mode.
+void cFEFNewLoad::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack();
+    navBar->AddAccept();
+    if (cFESettings::Get()->IsOwner()) {
+        Get("OWNER", true)->SetVisible(true);
+        Get("OWNER", true)->SetEnabled(true);
+        Get("DYNASTY", true)->SetVisible(false);
+        Get("DYNASTY", true)->SetEnabled(false);
+        mCell = Get("OWNER", true)->AsGroup()->Get("CELL", true)->AsGridGroup();
+    } else if (cFESettings::Get()->IsDynasty()) {
+        Get("OWNER", true)->SetVisible(false);
+        Get("OWNER", true)->SetEnabled(false);
+        Get("DYNASTY", true)->SetVisible(true);
+        Get("DYNASTY", true)->SetEnabled(true);
+        mCell = Get("DYNASTY", true)->AsGroup()->Get("CELL", true)->AsGridGroup();
+    }
 }
 
 // Has nothing of its own to do each frame.
@@ -72,10 +101,31 @@ bool cFEFNewLoad::OnRightReleased(int pad) {
 }
 
 // A pick in the menu goes on to the next screen.
-bool cFEFNewLoad::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEFNewLoad::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
         cFEManager::Get()->GoToNextScreen(this);
         return true;
     }
     return false;
+}
+
+// The way out has the name of the selected button, but both modes share the screens for a new one
+// and for loading. Before loading, SAVESYS is told what to load.
+void cFEFNewLoad::GetNextScreen(char* name) {
+    char screen[16];
+    const unsigned short* fileName = lbl_8061977C->GetText(1552);
+    if (cFESettings::Get()->IsOwner())
+        fileName = lbl_8061977C->GetText(1566);
+    strcpy(screen, mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName);
+    if (!strcmp(screen, "NEWOWNER")) {
+        strcpy(screen, "NEWFRANCHISE");
+    } else if (!strcmp(screen, "LOADFRANCHISE")) {
+        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_LOAD, DYNASTY_SECTIONS, 0,
+                                            fileName);
+    } else if (!strcmp(screen, "LOADOWNER")) {
+        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_LOAD, OWNER_SECTIONS, 0,
+                                            fileName);
+        strcpy(screen, "LOADFRANCHISE");
+    }
+    strncpy(name, screen, 16);
 }

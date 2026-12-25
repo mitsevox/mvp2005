@@ -206,12 +206,12 @@ void cFEPlayersPanel::CloseBack()
 // Keeps the row, and the hand of the pitchers that the points of the batting game are against.
 void cFEPlayersPanel::CloseForward()
 {
-    int hand = 1;
+    int hand = HAND_LEFT;
     mRow = mList->GetRow();
     mList->SetVisible(false);
     mInfo->SetVisible(false);
     if (mList->Get("TOPBAR", true)->AsGroup()->Get("HR", true)->AsText()->GetTextId() == 6554)
-        hand = 0;
+        hand = HAND_RIGHT;
     cFESettings::Get()->mData.SetUnk65C(hand);
 }
 
@@ -297,10 +297,10 @@ void cFEPlayersPanel::ShowPoints(cPickList<int>* players)
     for (unsigned int row = 1; row < players->GetCount() + 1; ++row) {
         if (cFESettings::Get()->IsFranchise()) {
             int miniGame = MINIGAME_NONE;
-            int hand = 0;
+            int hand = HAND_RIGHT;
             if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING) {
                 miniGame = MINIGAME_BATTING;
-                hand = mIsAgainstRight == 0;
+                hand = mIsAgainstRight ? HAND_RIGHT : HAND_LEFT;
             } else if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING) {
                 miniGame = MINIGAME_PITCHING;
             }

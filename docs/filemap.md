@@ -157,7 +157,8 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
   (docs/compiler.md "Compiler-made functions"). It has no source of its own: its compiled side is
   gathered from the other objects (`tools/linkonce_pool.py`). It is not one EA object: ngcld kept
   one copy of each weak function, in the link order of the objects that emitted them. It splits by
-  owning object once those objects are split.
+  owning object once those objects are split. The class tables, the other weak sections, are split
+  that way: 31 units `linkonce/vtables/<object>.s`, 0x806492A8..0x80686860 of `.data`.
 - **25 EAGL render methods**, 0x80365C10..0x80377048, 4 functions each, ending in a static
   initializer. Each static constructor registers the method with EAGL::RenderMethod under a name
   string ("Texture_Skin", "MVPField"), which is also the file's name in the disc's `libmatz.a`

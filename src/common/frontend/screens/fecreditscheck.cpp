@@ -91,8 +91,9 @@ void cFECreditsCheck::OnEnter() {
 }
 
 // Lists the goals of the category: the icon, the name, what it is worth, and for a goal that the
-// user has reached a mark, another one if it can be reached again. With fewer than four goals, which
-// no category has, the parts of the last rows leave the screen.
+// user has reached a mark, another one if it can be reached again. With fewer than four goals the
+// parts of the empty rows leave the screen, but the cell that goes with them is the one a row
+// further down. No category has so few.
 void cFECreditsCheck::UpdateList() {
     const int* goals = 0;
     int count = 0;
