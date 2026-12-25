@@ -274,16 +274,16 @@ void FrontendAudio::PlayCrowdReaction(int reaction, int parm, int force)
     mReactionDelay = 90;
     mReactionKind = gCrowdReactionKinds[reaction];
     switch (reaction) {
-    case 0:
+    case REACTION_CHEER:
         SoundBankManager::Get()->Play(SOUND_cheer, parm, 0, 0, 0);
         break;
-    case 1:
+    case REACTION_CHEER_APPLAUSE:
         SoundBankManager::Get()->Play(SOUND_cheerapls, parm, 0, 0, 0);
         break;
-    case 2:
+    case REACTION_OH:
         SoundBankManager::Get()->Play(SOUND_oh, parm, 0, 0, 0);
         break;
-    case 3:
+    case REACTION_BOO:
         SoundBankManager::Get()->Play(SOUND_boo, parm, 0, 0, 0);
         break;
     }

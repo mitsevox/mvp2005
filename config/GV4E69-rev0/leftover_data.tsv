@@ -126,6 +126,14 @@ unk/unk_8006902C.cpp	.rodata	leftover	0x805B1F80	0x805B2000	formats that print t
 unk/unk_8006902C.cpp	.rodata	leftover	0x805B2058	0x805B209C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 unk/unk_8006902C.cpp	.rodata	leftover	0x805B209C	0x805B20A0	the text 0, the condition of the same assert
 unk/unk_8006902C.cpp	.rodata	leftover	0x805B2B74	0x805B2B78	padding: the .rodata of common/database/database_all.cpp, which holds 8-byte constants, starts at a multiple of 8
+common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CAE44	0x805CAE74	path string of geomsphere.h, from an inline the memory card code never uses
+common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CAE74	0x805CAEA8	path string of geomspheremesh.h, from an inline the memory card code never uses
+common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CAEA8	0x805CAED8	path string of geomskeleton.h, from an inline the memory card code never uses
+common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CAF78	0x805CAF98	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CAF98	0x805CB018	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CB0BC	0x805CB100	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CB100	0x805CB104	the text 0, the condition of the same assert
+common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CB104	0x805CB114	string "fe_movie_off", an option of mvp.ini, of a function the linker dropped or a lookup that was compiled out; it stands in three other objects
 unk/unk_80323B3C.cpp	.rodata	leftover	0x805EA9C4	0x805EA9F4	path string of geomsphere.h, from an inline the game never uses
 unk/unk_80323B3C.cpp	.rodata	leftover	0x805EA9F4	0x805EAA28	path string of geomspheremesh.h, from an inline the game never uses
 unk/unk_80323B3C.cpp	.rodata	leftover	0x805EAA28	0x805EAA58	path string of geomskeleton.h, from an inline the game never uses

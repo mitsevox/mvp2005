@@ -19,6 +19,7 @@
 #include "common/frontend/felayout.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/ondemandmanager.h"
+#include "common/frontend/screens/feplayoffs.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festate.h"
 #include "common/frontend/festatemachine.h"
@@ -36,8 +37,6 @@ extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
 
 // Prints to the debug output; a retail game has none.
 extern "C" void TraceProgress(const char* text);
-
-extern "C" void fn_804CE2AC(int, int level);
 
 extern int lbl_80620414;
 extern int gReplayActive;
@@ -669,7 +668,7 @@ void cFEManager::PrepareGame()
         unsigned int row = lbl_8061930C->GetLabelRowWord(0);
         int payload = GetAffiliate(row, level);
         if (cSeason::Get()->IsPlayoffs()) {
-            fn_804CE2AC(game->mConditions->mSeasonGame, level);
+            SetGameSeries(game->mConditions->mSeasonGame, level);
             cFESettings::Get()->SetUnk698(4, payload);
         } else {
             cFESeries none;

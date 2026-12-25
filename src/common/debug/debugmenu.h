@@ -282,7 +282,15 @@ public:
         else
             mValue = value;
     }
+    void SetLowest(int lowest) { mLowest = lowest; }
     void SetHighest(int highest) { mHighest = highest; }
+    void SetStep(int step) { mStep = step; }
+    // Shows a number that somebody else keeps.
+    void SetTarget(int* target)
+    {
+        mTarget = target;
+        mValue = *target;
+    }
 
 protected:
     int* mTarget;  // 0x48
@@ -326,7 +334,7 @@ class cMenuChoice : public cMenuLabel {
 public:
     cMenuChoice(const char* label, int* target, const char* const* names, int count, int choice);
     cMenuChoice(const char* label, const char* const* names, int count, int choice);
-    cMenuChoice(const char* const* names, int count, int choice);
+    cMenuChoice(const char* const* names = 0, int count = 0, int choice = 0);
     virtual ~cMenuChoice() {}
 
     virtual int HandleButton(int button);
@@ -343,6 +351,15 @@ public:
     // Chooses a name by its place in the list.
     void Choose(int index);
     int GetChoice() const { return mChoice; }
+    // Offers other names, if there are any.
+    void SetNames(const char* const* names, int count)
+    {
+        if (names && count > 0) {
+            mNames = names;
+            mCount = count;
+            Choose(mDefault);
+        }
+    }
 
 protected:
     bool HaveSamePrefix(int first, int second) const;
