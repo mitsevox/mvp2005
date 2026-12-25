@@ -314,7 +314,8 @@ static void SetStaffRatings(int rating) {
 }
 
 // Sets the switches and numbers to what the lines say. In a season, the user's club becomes the one
-// that was chosen, unless it is one of the special teams, and the staff gets its ratings.
+// that was chosen, unless it is one of the special teams, and the staff gets its ratings if
+// "Override Staff Enable" is on.
 void cFEDebugMenu::Leave() {
     gDrawFPSCounter = mShowFPS.GetValue();
     lbl_8061930C->GetSavedGameOptions()->mUsesBudget = mBudgets.GetValue() ? 1 : 0;

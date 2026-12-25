@@ -111,8 +111,9 @@ void cFEDraftOrder::OnEnter() {
     UpdateRounds();
 }
 
-// Goes on with the season. The clubs fill their rosters first when no other draft comes, and up to
-// the first day of the season of 2005 a message is shown before the next screen.
+// Goes on with the season. When no other draft comes, the clubs fill their rosters first, and the
+// players of the user's four teams are signed. Up to the first day of the season of 2005 a message
+// is shown before the next screen.
 bool cFEDraftOrder::OnAccept(int pad) {
     cSeason* season = cSeason::Get();
     if ((season->mState == SEASON_STOPPED && season->mStop == SEASON_STOP_DRAFT) ||

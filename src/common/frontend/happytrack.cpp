@@ -146,8 +146,9 @@ void ReleaseDiagnosticSamples() {
     }
 }
 
-// Keeps a number that was changed. Another personality or another step also brings up its own
-// numbers. The lines of the record change places with whether one is kept.
+// Keeps a weight that was changed. A changed share of games won waits until another step is chosen
+// or the page is left. Another personality or another step also brings up its own numbers. The lines
+// of the record change places with whether one is kept.
 void cHappinessSubMenu::HandleButton(int button) {
     cMenuPages::HandleButton(button);
     if (button == MENU_DECREASE || button == MENU_INCREASE) {

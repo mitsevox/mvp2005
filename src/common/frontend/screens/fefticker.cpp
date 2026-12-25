@@ -96,7 +96,7 @@ void cFEFTicker::Unk230(int value, int value2) {
 
 // Collects the news of one topic for the line: the trades, signings and releases of the day, at most
 // five of each, or its games. Without any transactions the games come at once. Any other topic but
-// the test leaves the line empty.
+// the test leaves the line empty. A separator at the end of the line is cut off.
 void cFEFTicker::SetTopic(int topic) {
     int width = cFEManager::Get()->GetScreenWidth();
     mTopic = topic;

@@ -22,7 +22,8 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
 
-    // Lists what the last home game brought in, with every item or only the sum of each kind.
+    // Lists what the last home game brought in. The souvenirs and the concessions come with every
+    // item or only with their sums; the tickets always show every item.
     void ShowPage(int showsItems);
     // Lists what was sold of one kind from a row on, and its sum. Returns the sum.
     float ShowSales(cFEGridGroup* grid, int* row, int account, int titleId, int totalId,

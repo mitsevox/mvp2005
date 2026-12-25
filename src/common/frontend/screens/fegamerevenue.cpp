@@ -87,7 +87,7 @@ bool cFEGameRevenue::OnUpReleased(int pad) {
 }
 
 // Lists the tickets, the souvenirs and the concessions of the last home game, and what they brought
-// in together.
+// in together. The tickets always show every item.
 void cFEGameRevenue::ShowPage(int showsItems) {
     int lastRow = MAX(mGrid->GetCellRowCount(), mGrid->GetRow()) - 1;
     mGrid->SetRowCount(200, false);
