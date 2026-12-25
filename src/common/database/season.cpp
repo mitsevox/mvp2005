@@ -46,25 +46,6 @@ enum {
 };
 
 extern "C" {
-<<<<<<< HEAD
-// The simulator.
-void fn_8057001C(cGameSimulator* simulator, cBackend* game);
-void fn_805700C0(cGameSimulator* simulator, cBackend* game);
-void fn_80570138(cGameSimulator* simulator);
-void fn_80570170(cGameSimulator* simulator);
-void fn_805701AC(cGameSimulator* simulator);
-int fn_805701E4(cGameSimulator* simulator);
-void fn_805702CC(cGameSimulator* simulator, int offensePlay, int defensePlay, int userSide);
-=======
-// The fields of the coaches', the scouts' and the trainers' tables that hold a rating.
-int fn_8052DD18();
-int fn_8052DD20(int index);
-int fn_8053125C();
-int fn_80531264(int index);
-int fn_80599A64();
-int fn_80599A6C(int index);
->>>>>>> origin/main
-
 int fn_805421B8(cAudioNames* names, const char* name);
 
 }
