@@ -902,8 +902,8 @@ void cFEFsimperatbat::PlayAtBat(int isPlayed, int offensePlay, int defensePlay) 
 }
 
 // Adds a text to what has happened, on lines that fit, and shows the last of it. Without a text it
-// only shows it. It breaks lines at spaces, so a word that is wider than the box would hold it up for
-// ever.
+// only shows it. The loop makes one line break and moves it to the left, so a text that does not fit on
+// two lines never fits: the loop then runs on and writes spaces in front of the text.
 void cFEFsimperatbat::AddText(unsigned short* text) {
     float left;
     float width = 0.0f;
