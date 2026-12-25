@@ -4,7 +4,7 @@
 #include "common/script/scriptrequest.h"
 #include "eagl/eaglanim.h"
 #include "common/camera/camerasettings.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/assetmanager/skeletonnodes.h"
 #include "common/animation/animationmarkers.h"
