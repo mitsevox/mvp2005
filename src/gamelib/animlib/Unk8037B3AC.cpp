@@ -73,7 +73,7 @@ extern int lbl_80624288;
 extern int lbl_80624250;
 extern int lbl_80624290;
 extern int lbl_80624294;
-extern cTunables* lbl_806E9684[165];
+cTunables* cTunables::sTypes[kMaxTypes];
 extern cTuningMemberRegistration* lbl_80624254;
 extern int lbl_806EFC10;
 extern unsigned int lbl_806EFC14;
@@ -116,9 +116,8 @@ extern bool gForceBindPoseBody;
 extern bool gForceBindPoseFace;
 extern bool gForceBindPoseHands;
 
-// The still turns of the left eye and of the hat.
-extern COORD4 lbl_806E9918;
-extern COORD4 lbl_806E9928;
+COORD4 cWarpObject::sLeftEyeTurn;
+COORD4 cWarpObject::sHatTurn;
 // How many numbers a pose has, and how many groups of four they make.
 extern int lbl_806EFC1C;
 extern int lbl_806EFC20;
@@ -437,13 +436,13 @@ void FreeTuningMembers()
 void RegisterTuningType(cTunables* record, const char* name)
 {
     if (!lbl_80624250) {
-        for (int i = 0; i < 165; ++i) {
-            lbl_806E9684[i] = 0;
+        for (int i = 0; i < cTunables::kMaxTypes; ++i) {
+            cTunables::sTypes[i] = 0;
             lbl_806EFC10 = 0;
         }
     }
-    if (lbl_80624250 < 165 && LookupTuningType(HashString(name, 0)) == -1) {
-        lbl_806E9684[lbl_80624250] = record;
+    if (lbl_80624250 < cTunables::kMaxTypes && LookupTuningType(HashString(name, 0)) == -1) {
+        cTunables::sTypes[lbl_80624250] = record;
         ++lbl_80624250;
     }
 }
@@ -452,13 +451,13 @@ void RegisterTuningType(cTunables* record, const char* name)
 void RegisterTuningType(cTunables* record, unsigned int typeId)
 {
     if (!lbl_80624250) {
-        for (int i = 0; i < 165; ++i) {
-            lbl_806E9684[i] = 0;
+        for (int i = 0; i < cTunables::kMaxTypes; ++i) {
+            cTunables::sTypes[i] = 0;
             lbl_806EFC10 = 0;
         }
     }
-    if (lbl_80624250 < 165 && LookupTuningType(typeId) == -1) {
-        lbl_806E9684[lbl_80624250] = record;
+    if (lbl_80624250 < cTunables::kMaxTypes && LookupTuningType(typeId) == -1) {
+        cTunables::sTypes[lbl_80624250] = record;
         ++lbl_80624250;
     }
 }
@@ -472,7 +471,7 @@ int PrepareTuningMembers(unsigned int typeId)
             return 0;
         }
         lbl_806EFC14 = typeId;
-        cTunables* record = lbl_806E9684[slot];
+        cTunables* record = cTunables::sTypes[slot];
         lbl_806EFC10 = 0;
         lbl_80624258 = 1;
         record->Register();
@@ -486,15 +485,15 @@ void ListSelectableTuningTypes(char* destination, int* remaining)
 {
     int first = 1;
     for (int index = 0; index < lbl_80624250; ++index) {
-        if (lbl_806E9684[index]->Slot10()) {
+        if (cTunables::sTypes[index]->Slot10()) {
             if (!first) {
                 *destination++ = ',';
                 --*remaining;
             } else {
                 first = 0;
             }
-            int length = strlen(lbl_806E9684[index]->GetName());
-            strncpy(destination, lbl_806E9684[index]->GetName(), length);
+            int length = strlen(cTunables::sTypes[index]->GetName());
+            strncpy(destination, cTunables::sTypes[index]->GetName(), length);
             destination += length;
             *remaining -= length;
         }
@@ -547,8 +546,8 @@ cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash,
         int found = 0;
         int registered = LookupTuningType(typeId);
         if (registered != -1) {
-            if (lbl_806E9684[registered]) {
-                lbl_806E9684[registered]->Slot6();
+            if (cTunables::sTypes[registered]) {
+                cTunables::sTypes[registered]->Slot6();
             }
             cTunables* current = table->Find(typeId, nameHash);
             if (current) {
@@ -557,10 +556,10 @@ cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash,
             }
         }
         while (!found && index != lbl_80624250) {
-            cTunables* record = lbl_806E9684[index];
+            cTunables* record = cTunables::sTypes[index];
             if (record && typeId == record->GetTypeId()) {
                 found = 1;
-                result = lbl_806E9684[index]->Create();
+                result = cTunables::sTypes[index]->Create();
             }
             ++index;
         }
@@ -692,14 +691,14 @@ void FinishTuningRecord(unsigned int typeId, unsigned int nameHash, int loaded, 
 void ClearTuningRegistrationSlots()
 {
     for (int index = 0; index < lbl_80624250; ++index)
-        lbl_806E9684[index] = 0;
+        cTunables::sTypes[index] = 0;
 }
 
 // Finds the registration slot by asking each occupied record for its class ID.
 int FindRegisteredTuningType(unsigned int typeId)
 {
     for (int index = 0; index < lbl_80624250; ++index) {
-        cTunables* record = lbl_806E9684[index];
+        cTunables* record = cTunables::sTypes[index];
         if (record && typeId == record->GetTypeId()) {
             return index;
         }
@@ -1018,7 +1017,7 @@ void ClearTuningRegistrations()
 // Looks up a named record after verifying that the requested class is registered.
 cTunables* cTunablesList::Table::Find(unsigned int typeId, unsigned int nameHash)
 {
-    const unsigned int typeCapacity = 165;
+    const unsigned int typeCapacity = cTunables::kMaxTypes;
     if ((unsigned int)LookupTuningType(typeId) < typeCapacity) {
         int first, second;
         if (mEntries->FindValues(first, second, nameHash))
@@ -4244,9 +4243,9 @@ cWarpObject::cWarpObject(cChooseContext* context, EAGLAnim::Skeleton* skeleton, 
         MEM_copy(&lbl_806242D4[2][rightCount * 12],
                  &lbl_806242D4[0][lbl_80624278->GetLeftThumbNodeIndex() * 12],
                  leftCount * 12 * sizeof(float));
-        GetBoneRotation(lbl_806242D4[0], lbl_80624278->GetLeftEyeNodeIndex(), &lbl_806E9918);
+        GetBoneRotation(lbl_806242D4[0], lbl_80624278->GetLeftEyeNodeIndex(), &sLeftEyeTurn);
         if (lbl_80624278->GetHatNodeIndex() != -1)
-            GetBoneRotation(lbl_806242D4[0], lbl_80624278->GetHatNodeIndex(), &lbl_806E9928);
+            GetBoneRotation(lbl_806242D4[0], lbl_80624278->GetHatNodeIndex(), &sHatTurn);
         lbl_80699B14[kBody].SetAll(true);
         for (i = lbl_80624278->Unk802CB768(); i < lbl_80624278->Unk802CB768() + faceCount; ++i) {
             lbl_80699B14[kFace].SetBone(i, true);
@@ -4442,7 +4441,7 @@ void cWarpObject::PlaceFace(int level)
             context->GetChoicePoint3(&position);
             ScaleBy(position, 4.235f);
             SetBonePosition(mShownPose, hat, position);
-            SetBoneRotation(mShownPose, hat, lbl_806E9928);
+            SetBoneRotation(mShownPose, hat, sHatTurn);
         }
     }
 }
@@ -5099,7 +5098,7 @@ void cWarpObject::LookAt(float weight, const COORD3& target, int hasLast, COORD3
         SplitTurn(1, weight, last, look, &nextEyesPart, &nextNeckPart);
         MultiplyTurns(lastNeckPart, nextNeckPart, &newHead);
         newNeck = newHead;
-        MultiplyTurns(lbl_806E9918, lastEyesPart, &eyesPart);
+        MultiplyTurns(sLeftEyeTurn, lastEyesPart, &eyesPart);
         MultiplyTurns(eyesPart, nextEyesPart, &eyes);
     } else {
         COORD4 neckPart;
@@ -5111,7 +5110,7 @@ void cWarpObject::LookAt(float weight, const COORD3& target, int hasLast, COORD3
         } else {
             newHead = neckPart;
             newNeck = neckPart;
-            MultiplyTurns(lbl_806E9918, eyesPart, &eyes);
+            MultiplyTurns(sLeftEyeTurn, eyesPart, &eyes);
         }
     }
     SetBoneRotation(mShownPose, head, newHead);

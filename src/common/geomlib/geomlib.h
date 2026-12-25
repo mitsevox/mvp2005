@@ -136,10 +136,13 @@ struct GeomIntersectionList;
 // returns the first result, or NULL when a test adds nothing.
 typedef GeomIntersection* (*GeomTest)(Geom* a, Geom* b, GeomIntersectionList* results);
 
-// The test for each pair of shape types, by a's type then b's (RegisterTests fills it).
-extern GeomTest gIntersectionTests[12][12];
-// A second table of the same size, which only InitIntersectionTests fills (with UnusedTest).
-extern GeomTest gUnusedTests[12][12];
+// The tables of intersection tests.
+struct GeomTests {
+    // The test for each pair of shape types, by a's type then b's (RegisterTests fills it).
+    static GeomTest sIntersection[12][12];
+    // A second table of the same size, which only InitIntersectionTests fills (with UnusedTest).
+    static GeomTest sUnused[12][12];
+};
 // Set when InitIntersectionTests has run.
 extern int gIntersectionTestsReady;
 
@@ -150,7 +153,7 @@ inline GeomIntersection* TestIntersection(Geom* a, Geom* b, GeomIntersectionList
             a->Prepare();
         if (!b->mPrepared)
             b->Prepare();
-        return gIntersectionTests[a->mType][b->mType](a, b, results);
+        return GeomTests::sIntersection[a->mType][b->mType](a, b, results);
     }
     return 0;
 }
