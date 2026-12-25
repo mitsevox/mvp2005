@@ -51,6 +51,8 @@ extern bool gPBCursorsVisible;
 static COORD3 sZoneUp = { 0.0f, 1.0f, 0.0f };
 static COORD3 sZoneRight = { -0.70710677f, 0.0f, 0.70710677f };
 static COORD3 sZoneNormal = { 0.70710677f, 0.0f, 0.70710677f };
+// The cursor is drawn a little behind the zone, on the catcher's side.
+static const float kCursorDepth = -0.5f;
 
 // The debug menu's.
 bool gDrawVariableStrikeZone = false;
@@ -281,7 +283,8 @@ void cPitchMeter::Clear()
         mUnkE4 = 8;
     }
     mBatterStepping = 0;
-    mStepDuration = mStepTimeLeft = -1.0f;
+    mStepTimeLeft = -1.0f;
+    mStepDuration = -1.0f;
 }
 
 void cPitchMeter::Prepare()
@@ -364,9 +367,9 @@ void cPitchMeter::UpdatePastPitches()
         } else {
             mPastPitches.Close();
         }
-        if (controller == cPastPitchPages::NO_CONTROLLER)
-            return;
     }
+    if (controller == cPastPitchPages::NO_CONTROLLER)
+        return;
     cPlayer* current = mScene->GetCurrentBatter();
     int count =
         mScene->mBackend->mConditions->mPitchLog->GetAtBatCount(batter->mInt708, current->mInt704);
@@ -460,7 +463,7 @@ void cPitchMeter::ClientSlot5()
                 mStepDuration = mStepTimeLeft;
             }
         } else {
-            mBatterStepping = stepping;
+            mBatterStepping = 0;
             mStepDuration = -1.0f;
         }
     }
@@ -518,7 +521,7 @@ void cPitchMeter::Update()
         } else if (mZoneTime < sPitchLocFadeTime || stepping) {
             mRedrawZone = 1;
         } else {
-            mRedrawZone = stepping;
+            mRedrawZone = 0;
         }
         if (!battingView || shown == 1)
             mZoneTime = sPitchLocFadeTime;
@@ -822,7 +825,7 @@ void cPitchMeter::GetCell(int cell, COORD2* bottomRight, COORD2* topLeft, cFloat
         }
         int lit = 0;
         if (third == 0) {
-            if ((unsigned int)cell <= 2)
+            if (cell >= 0 && cell <= 2)
                 lit = 1;
         } else if (third == 1) {
             if (cell >= 3 && cell <= 5)
@@ -905,11 +908,10 @@ void cPitchMeter::DrawCursor()
     cFloatColor color = sPitchLocColor;
     if (mPitcherView)
         color.SetAlpha(1.0f);
+    cPictureCorners corners;
+    float depth = gBatPlane + kCursorDepth;
     position.x *= mZoneHalfWidth;
     position.y *= mZoneHalfHeight;
-    cPictureCorners corners;
-    const float offset = -0.5f;
-    float depth = gBatPlane + offset;
     if (mScene->mMode == 8) {
         float scale = GetCursorScale();
         corners.Place(position, gUnitX2, gUnitY2, mZoneCenter, sZoneNormal, sZoneRight, sZoneUp,
@@ -919,9 +921,10 @@ void cPitchMeter::DrawCursor()
                       depth, sPitchLocScale.x, sPitchLocScale.y);
     }
     color.ScaleAlpha(alpha);
+    const cFloatColor& tint = color;
     lbl_8061FEDC->GetDepthOfField().DrawQuad(
         gPictures[PICTURE_CURSOR], gPictureAreas[PICTURE_CURSOR], corners.mCorners[0],
-        corners.mCorners[1], corners.mCorners[3], corners.mCorners[2], color);
+        corners.mCorners[1], corners.mCorners[3], corners.mCorners[2], tint);
 }
 
 // Marks where the last pitch came over the plate, and where this one is going once it is thrown
@@ -1019,7 +1022,9 @@ int cPitchMeter::IsEarly()
 
 int cPitchMeter::IsLate()
 {
-    return !IsPerfect() ? mScene->mUnk700->mPitcherAI->GetDelivery()->mAccuracy > 0.0f : 0;
+    if (IsPerfect())
+        return 0;
+    return mScene->mUnk700->mPitcherAI->GetDelivery()->mAccuracy > 0.0f;
 }
 
 int cPitchMeter::IsPerfect()

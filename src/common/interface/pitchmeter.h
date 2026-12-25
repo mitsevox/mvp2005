@@ -35,6 +35,7 @@ public:
     cPastPitchPages();
     virtual ~cPastPitchPages();
 
+    // Shows none of them.
     void Close();
     // The next turn at bat out of count, and the one before. They go around at the ends.
     void ShowNext(int count);
@@ -83,6 +84,7 @@ public:
     virtual void ClientSlot5();
     virtual void Update();
 
+    // Hides everything, for a new game.
     void Reset();
     // Gets the meter ready for the next pitch.
     void Prepare();
@@ -167,7 +169,9 @@ private:
     void DrawPitchingGrid();
     // The strike zone's nine cells, from the top left, by row.
     COORD2 GetCellCenter(const COORD2& bottomRight, const COORD2& topLeft);
+    // The cells stand a little nearer to the pitcher than the zone's corners.
     float GetZoneDepth();
+    // Half of what a cell takes up, with the gap between two cells left out.
     float GetCellHalfWidth();
     float GetCellHalfHeight();
     void GetCell(int cell, COORD2* bottomRight, COORD2* topLeft, cFloatColor* color);
@@ -175,13 +179,17 @@ private:
     void DrawCursor();
     void DrawTarget();
     void ReadPitch(int controller, cPitcherAI::DeliveryInput* input);
+    // How far from the mark the line may stop, for a perfect pitch and for a good one.
     float GetPerfectWidth();
     float GetAccuracyWidth();
     void StopLine(cPitcherAI::DeliveryInput* input);
     void MoveLine(int controller, cPitcherAI::DeliveryInput* input);
     void ReadPickoff(int controller, cPitcherAI::DeliveryInput* input);
+    // A pitch so wide that the catcher can throw a runner out.
     void ReadPitchout(int controller, cPitcherAI::DeliveryInput* input);
     void ReadOtherPlays(int controller, cPitcherAI::DeliveryInput* input);
+    // Tell the overlays whether to be there: the names of the pitches to pick from, the pitches of
+    // this turn at bat, and the inning, the score and the count.
     void ShowPitchTypes();
     void ShowPitchHistory();
     void ShowGameStatus();

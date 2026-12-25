@@ -30,7 +30,9 @@ private:
     struct cFielders {
         enum { NUM_FIELDERS = 9 };
 
+        // Forgets them.
         void Clear();
+        // Looks up who plays each position now.
         void Find(cTPScene* scene);
 
         cPlayer* mPlayers[NUM_FIELDERS]; // 0x00 by position
@@ -38,10 +40,14 @@ private:
     };
 
     void Clear();
+    // Finds the pictures of the marks once their textures are there.
     void LoadPictures();
+    // Has the overlays show nothing of the fielders.
     void HideMarks();
+    // How high above the ground the rings are drawn, which the last selected fielder's ground says.
     void SetRingHeight(float height);
     float GetRingHeight();
+    // Whether a user moves the fielders by hand.
     int HasUser();
     int DrawArrow(cPlayer* player, int kind, COORD3* place, float* angle);
     void ShowNextFielder();
@@ -50,6 +56,7 @@ private:
     void DrawLandingSpot();
     void ShowRelayMan();
     void UpdateCutoffThrow();
+    // Take the button of the throw to the cutoff man off the screen, and put it there.
     void HideCutoffThrow();
     void ShowCutoffThrow();
     void HideThrowMeter();

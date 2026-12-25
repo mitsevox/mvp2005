@@ -248,7 +248,7 @@ bool cRunnerInsets::CanShow()
         return false;
     if (mScene->GetLayerCamera(cSceneBase::kMainLayer)->mDebugCameraOn)
         return false;
-    if (mScene->mUnk700->mUmpireAI->GetPlayEndCode() == 5)
+    if (mScene->mUnk700->mUmpireAI->GetPlayEndCode() == PLAY_END_FOUL)
         return false;
     if (mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive())
         return false;
@@ -263,7 +263,7 @@ bool cRunnerInsets::CanShow()
 // Follows the runners, and hides their pictures when it is not the moment for them.
 void cRunnerInsets::ClientSlot5()
 {
-    int show = CanShow();
+    bool show = CanShow();
     if (!show) {
         for (int i = 0; i < NUM_INSETS; ++i) {
             mShown[i] = 0;
@@ -340,11 +340,9 @@ void cRunnerInsets::DrawInsetFrames()
             COORD2 corner = GetCorner(i);
             int pictures[2] = { INSET_PICTURE_FRAME, INSET_PICTURE_DIMMED_FRAME };
             int dimmed = 0;
-            if (runnerAI->GetSelectedRunner()) {
-                if (mViews[i]->mCameraView->GetTrackedActor() !=
-                    runnerAI->GetSelectedRunner())
-                    dimmed = 1;
-            }
+            if (runnerAI->GetSelectedRunner() &&
+                mViews[i]->mCameraView->GetTrackedActor() != runnerAI->GetSelectedRunner())
+                dimmed = 1;
             int picture = pictures[dimmed];
             render->DrawStamp(gInsetPictures[picture], &gInsetPictureAreas[picture], corner,
                               kInsetSize, gColorWhite.PackRgba(), 0.0f, 0, 1);
@@ -376,13 +374,11 @@ void cRunnerInsets::DrawIcons()
     cRenderManager* render = lbl_8061FEDC;
     for (int i = 0; i < NUM_INSETS; ++i) {
         if (mViews[i] && mViews[i]->mVisible) {
-            bool fast = false;
             cPlayer* runner = (cPlayer*)mViews[i]->mCameraView->GetTrackedActor();
-            if (runner)
-                fast = runner->mFloat4C > 0.75f;
+            bool fast = runner && runner->mFloat4C > 0.75f;
             cFloatColor color = gColorWhite;
             const float moving = 0.6f;
-            float moved = (mPlaces[i] - i) * (1.0f / 0.6f);
+            float moved = (mPlaces[i] - i) / moving;
             moved = ClampToUnit(moved);
             color.SetAlpha(1.0f - moved);
             COORD2 icon = GetSpeedIconPosition(i);
@@ -549,8 +545,7 @@ cFloatColor cRunnerInsets::GetMarkColor(cPlayer* runner)
 
 COORD2 cRunnerInsets::GetCorner(int inset)
 {
-    COORD2 center = mViews[inset]->GetMovedPlace();
-    return Subtract(center, kInsetHalfSize);
+    return Subtract(mViews[inset]->GetMovedPlace(), kInsetHalfSize);
 }
 
 // Hides the three pictures. They are shown when a runner is put in them.

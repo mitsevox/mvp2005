@@ -31,7 +31,9 @@ private:
         STATE_SEEKING   // moves the clock to a moment of the animation
     };
 
+    // Takes the page off the screen.
     void Stop();
+    // One frame in each of the states.
     void UpdateWaiting();
     void UpdateStarting();
     void UpdateSeeking();

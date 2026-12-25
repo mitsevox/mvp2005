@@ -1,7 +1,6 @@
 // scenerender.h: the objects that draw what is in a scene besides its actors: the crowd, the flags
-// and the particles. A scene makes one of each. The class names are
-// ours, read from the name each constructor gives its object. In progress: only what the scene uses
-// is declared.
+// and the particles. A scene makes one of each. The class names are ours, read from the name each
+// constructor gives its object. In progress: only what the scene uses is declared.
 #ifndef SCENERENDER_H
 #define SCENERENDER_H
 

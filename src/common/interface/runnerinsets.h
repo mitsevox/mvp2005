@@ -35,6 +35,7 @@ private:
     void MoveInsets();
     bool CanShow();
     bool PrepareToDraw();
+    // Draws the background that the three pictures and the diamond are on.
     void DrawFrame();
     void DrawInsetFrames();
     void PlaceFrame();
@@ -44,8 +45,10 @@ private:
     COORD2 GetSpeedIconPosition(int inset);
     void DrawRunnerMarks();
     int GetLastBase(cPlayer* runner);
+    // Draws the empty diamond.
     void DrawDiamond();
     cFloatColor GetMarkColor(cPlayer* runner);
+    // The top left corner of a picture, wherever it is on its way.
     COORD2 GetCorner(int inset);
     void SetVisible(int visible);
 

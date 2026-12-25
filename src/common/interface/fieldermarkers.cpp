@@ -335,9 +335,7 @@ void cFielderMarkers::DrawSelectedFielders()
              i.GetPosition() != cPositionIterator::END; ++i) {
             cPlayer* player = mFielders.mPlayers[i.GetPosition()];
             if (player) {
-                int isSelected = 0;
-                if (player->IsPrimaryFielder() || player->IsSecondaryFielder())
-                    isSelected = 1;
+                int isSelected = player->IsPrimaryFielder() || player->IsSecondaryFielder();
                 if (mScene->mReplay->IsActive() || gReplayActive) {
                     isSelected = 0;
                     if (player->Unk80243944() || player->Unk8024394C())
@@ -562,7 +560,7 @@ void cFielderMarkers::UpdateThrowMeter()
             }
             PaintThrowMeter(thrower);
             if (throwing->mUnk4 == 0 &&
-                (!throwing->mControlledFielder || !(throwing->mUnkC > 0.0f))) {
+                (!throwing->mControlledFielder || throwing->mUnkC <= 0.0f)) {
                 mThrower = -1;
                 HideThrowMeter();
             }
@@ -622,7 +620,7 @@ void cFielderMarkers::PaintThrowMeter(cPlayer* thrower)
     for (i = 255; i >= first; --i)
         palette[i].SetAlpha(1.0f);
     for (i = first; i < first + sMeterLineWidth; ++i) {
-        if ((unsigned int)i < 256)
+        if (i >= 0 && i < 256)
             palette[i] = line;
     }
     lbl_8061E978->SetShapePalette("FTM2", 1, 255, palette + 1);
