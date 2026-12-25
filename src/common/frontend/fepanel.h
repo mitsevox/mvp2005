@@ -18,6 +18,9 @@ enum ePanelCommand {
 // jersey. The panel uses the layout of the screen it is on.
 class cFEPanel : public cFEMenuScreen {
 public:
+    // What stands for a controller when no user has the panel.
+    enum { PAD_NOBODY = -1, PAD_COMPUTER = 5 };
+
     cFEPanel(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
              int layer);
     virtual ~cFEPanel();
@@ -55,12 +58,19 @@ public:
     int IsHome() const { return mIsHome; }
     int IsAllowed() const { return mIsAllowed; }
     int GetResult() const { return mResult; }
+    int GetController() const { return mController; }
+    // Whether a user has the panel.
+    bool HasUser() const {
+        if (mController != PAD_COMPUTER && mController != PAD_NOBODY)
+            return true;
+        return false;
+    }
     unsigned int GetTeam() const { return mTeam; }
     void SetTeam(unsigned int team) { mTeam = team; }
 
 protected:
     int mIsAllowed; // 0 while what shows is locked
-    int mController; // who has the panel: 5 is the computer and -1 is nobody
+    int mController; // who has the panel
     int mIsHome;
     cFEScreen* mScreen;
     unsigned int mTeam;

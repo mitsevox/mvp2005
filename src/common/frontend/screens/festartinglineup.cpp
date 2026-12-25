@@ -51,8 +51,8 @@ void cFEStartingLineup::OnEnter()
         mHomeDone->SetVisible(false);
         mHomeDone->SetHighlighted(false);
     }
-    mPlayerInfoBar->SetPage(1, 9311);
-    mPlayerInfoBar->SetPage(0, 9311);
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9311);
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, 9311);
     unsigned int away = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_AWAY].GetTeamID();
     unsigned int home = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_HOME].GetTeamID();
     mAwayBar->SelectTeam(away, false);

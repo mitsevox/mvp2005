@@ -17,7 +17,10 @@ public:
     // Takes the tables and the game. isRecorded says that the season's statistics have the game in
     // them already.
     void Init(cFEGridGroup* names, cFEGridGroup* cells, cBackend* game, int isRecorded);
-    // Writes the box score of the clubs in mSides.
+    // Which clubs to show, first to last (TeamSide).
+    void SetSideCount(int count) { mSideCount = count; }
+    void SetSide(int place, int side) { mSides[place] = side; }
+    // Writes the box score of those clubs.
     void Show();
 
 private:
@@ -41,8 +44,6 @@ private:
     int mIsTournament;    // 0xE0
     int mIsAllStarGame;   // 0xE4 the same as mIsSingleGame for a season's all-star game
     int mRound;           // 0xE8 the round of the playoffs, or -1; the season's menus set 5 for any
-
-public:
     int mSides[2];        // 0xEC the clubs to show, first to last
     int mSideCount;       // 0xF4
 };

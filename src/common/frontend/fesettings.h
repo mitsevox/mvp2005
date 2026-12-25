@@ -246,7 +246,7 @@ public:
                                   //       screen is up
     int mFreeAgentRound; // 0x630 of offers
     int mOffseasonStep; // 0x634 how many rows of the off-season's menu are done
-    int mUnk638;
+    int mIsRetirement;  // 0x638 the screen of the players who retire is up
     int mUnk63C;
     int mDay;                     // 0x640 day of the season to show
     int mUnk644;

@@ -121,10 +121,10 @@ void cFEFRetirement::OnEnter() {
         navBar->Add(3, 6703, COMMAND_PLAYER_INFO);
 }
 
-// Forgets where the screen was opened from.
+// Notes that the screen is gone, for the pages of the bar with the details.
 void cFEFRetirement::OnExit() {
     cFEMenuScreen::OnExit();
-    cFESettings::Get()->mData.mUnk638 = 0;
+    cFESettings::Get()->mData.mIsRetirement = 0;
 }
 
 // Keeps the bar with the player's details, while it is open, on the selected player, and shows
@@ -244,8 +244,9 @@ void cFEFRetirement::OnNavBar(int command, int pad) {
                 mCell->SetEnabled(true);
             }
             FrontendAudio::Get()->Play(163);
-            mPlayerInfoBar->ShowPlayers(0, player, 0, 0, 0, 0, 1, 0, 1, 0);
-            mPlayerInfoBar->ShowArrows(1, mCell->GetRowCount() > 1);
+            mPlayerInfoBar->ShowPlayers(0, player, false, STATS_LAST_YEAR, 0, 0, true, false, true,
+                                        false);
+            mPlayerInfoBar->ShowArrows(cFEPlayerInfoBar::SIDE_RIGHT, mCell->GetRowCount() > 1);
         }
         break;
     }

@@ -173,7 +173,7 @@ void cFEFsimperatbat::OnEnter() {
         Unk80498584();
     ((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"))->Attach(this);
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 0, 1, 1, 0);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, false, true, true, false);
 
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int organization = database->GetLabelRowWord(0);
@@ -469,18 +469,20 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
         cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
         if (mMode == MODE_SUB_PITCHER) {
             if (mPlayerInfoBar->mVisible) {
-                mPlayerInfoBar->SelectSide(2, false);
+                mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_NONE, false);
                 navBar->Add(3, 6703, COMMAND_PLAYER_INFO);
-                mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 0, 1, 1, 0);
+                mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, false, true, true, false);
             } else {
                 if (mUserSide == TEAM_HOME)
-                    mPlayerInfoBar->ShowPlayers(0, GetSelectedPitcher(), 0, 1, 0, 0, 1, 0, 1, 0);
+                    mPlayerInfoBar->ShowPlayers(0, GetSelectedPitcher(), false, STATS_THIS_YEAR, 0, 0,
+                                                true, false, true, false);
                 else
-                    mPlayerInfoBar->ShowPlayers(GetSelectedPitcher(), 0, 0, 1, 0, 0, 1, 0, 1, 0);
+                    mPlayerInfoBar->ShowPlayers(GetSelectedPitcher(), 0, false, STATS_THIS_YEAR, 0, 0,
+                                                true, false, true, false);
                 navBar->Add(3, 14242, COMMAND_PLAYER_INFO);
             }
         } else if (mPlayerInfoBar->IsVisible() == true) {
-            mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 0, 1, 1, 0);
+            mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, false, true, true, false);
             UpdateNavBar();
         } else {
             cInGameTeam* team = mTeams[TEAM_AWAY];
@@ -495,8 +497,9 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
                 homePlayer = team->GetPlayerID(team->GetCurrentBatterIndex());
             else
                 homePlayer = team->GetPlayerAtPosition(POSITION_PITCHER);
-            mPlayerInfoBar->ShowPlayers(awayPlayer, homePlayer, 0, 1, 0, 0, 0, 1, 1, 0);
-            mPlayerInfoBar->SelectSide(0, false);
+            mPlayerInfoBar->ShowPlayers(awayPlayer, homePlayer, false, STATS_THIS_YEAR, 0, 0, false, true,
+                                        true, false);
+            mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_LEFT, false);
             navBar->Add(3, 14242, COMMAND_PLAYER_INFO);
             navBar->Remove(0);
             navBar->Remove(1);

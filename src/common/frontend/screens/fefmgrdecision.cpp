@@ -480,7 +480,8 @@ void cFEFMgrDecision::UpdateMenu() {
         bool isDone = true;
         mFranchiseGrid->SetRowEnabled(row, false);
         mFranchiseGrid->Get("TEAMGOALS", true)->AsTextButton()->SetTextId(271);
-        if (CountMiniGames(MINIGAME_BATTING) < 5 || CountMiniGames(MINIGAME_PITCHING) < 5)
+        if (CountMiniGames(MINIGAME_BATTING) < MAX_MINI_GAMES
+            || CountMiniGames(MINIGAME_PITCHING) < MAX_MINI_GAMES)
             isDone = false;
         mFranchiseGrid->SetRowEnabled(7, !isDone);
     } else if (cFESettings::Get()->IsOwner()) {
