@@ -201,10 +201,12 @@ void cRunnerInsets::MoveInsets()
     if (mScene->GetCurrentID() == kStateSetUpPlay)
         show = !mScene->GetLayer(cSceneBase::kInsetLayer)->mVisible;
     for (i = 0; i < NUM_INSETS; ++i) {
-        if (show)
-            mViews[i]->mCamera->ShowRunner(mShown[i]);
-        else
+        if (show) {
+            cPlayer* runner = mShown[i];
+            mViews[i]->mCamera->ShowRunner(runner);
+        } else {
             mViews[i]->mVisible = 0;
+        }
     }
 
     const COORD2* right = kRightPlaces;

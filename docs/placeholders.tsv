@@ -9,7 +9,6 @@ class	LivePlayUnk14	src/common/ai/fielder/liveplaydata.h
 class	LivePlayUnk20	src/common/ai/fielder/liveplaydata.h
 class	LivePlayUnk58	src/common/ai/fielder/liveplaydata.h
 class	StatelessF3	src/eagl/eaglanim.h
-class	Unk802FF6B4	src/common/render/scenerender.h
 class	Unk80308C74	src/common/render/native_render_api.h
 class	Unk8030B000	src/common/render/scenerender.h
 class	Unk80329908	src/common/debug/unk_80329908.h
@@ -45,7 +44,6 @@ class	cPlayerTuningUnkCCF0	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
 class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
-class	cSceneUnk724	src/common/render/scenerender.h
 class	cUnkPrices	src/common/database/owneritems.h
 declared	ClearUnk8061EA00List	src/common/assetmanager/assetmanager.h
 declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
@@ -55,7 +53,6 @@ declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	SceneSounds::Slot4	src/common/audio/scenesounds.h
 declared	SetUnk8061AC54	src/common/frontend/femanager.h
 declared	SetUnk8062164C	src/common/frontend/screens/fedaysgames.cpp
-declared	Unk802FF6B4::ClientSlot5	src/common/render/scenerender.h
 declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	Unk8065D448::Slot3	src/gc/exception/main.cpp
@@ -112,6 +109,8 @@ declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnkBit6	src/common/frontend/feshape.h
 declared	cFEStaffInfoBar::HasUnk18C	src/common/frontend/screens/festaffinfobar.h
 declared	cFETradePlayers::Unk258	src/common/frontend/screens/fetradeplayers.h
+declared	cFielderAIUnkC4::GetUnk8	src/common/ai/fielder/liveplayai.h
+declared	cFielderAIUnkC4::SetUnkC	src/common/ai/fielder/liveplayai.h
 declared	cFielderCommand::GetUnk24	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk4C	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
@@ -138,7 +137,6 @@ declared	cOutCandidates::SetUnk0	src/common/ai/fielder/liveplaytasks.h
 declared	cPadInput::Slot11	src/common/input/padinput.h
 declared	cPickListBase::Unk30	src/common/database/picklist.h
 declared	cPickListBase::Unk38	src/common/database/picklist.h
-declared	cPitchMeter::ClientSlot5	src/common/ai/scenes/scene.h
 declared	cPlayerAction::SetUnk34	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk38	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
@@ -153,13 +151,13 @@ declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
 declared	cScenePair::PairSlot17	src/common/ai/scenes/scenepair.h
 declared	cScenePair::PairSlot18	src/common/ai/scenes/scenepair.h
-declared	cSceneUnk724::ClientSlot5	src/common/render/scenerender.h
 declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
 declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
 declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
 declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h
+declared	cThrowMeterTunables::GetUnkD610	src/common/ai/player/player.h
 symbol	Slot11__11cSampledPad	0x8000C214
 symbol	Speech_UnkC000__Fii	0x8001AA24
 symbol	Speech_Unk6075__Fii	0x8001AA84
@@ -681,6 +679,14 @@ symbol	Slot46__9cPadInput	0x802DE2C8
 symbol	Slot47__9cPadInput	0x802DE2FC
 symbol	Slot48__9cPadInput	0x802DE304
 symbol	Slot4__16cPadInputManager	0x802DE340
+symbol	ClientSlot5__11cPitchMeter	0x802F4B68
+symbol	Slot8__14cBatterPitcher	0x802FCAF0
+symbol	Slot8__12BPPitchTypes	0x802FCF2C
+symbol	Slot8__21cBEASTBatterInterface	0x802FCFD8
+symbol	Slot8__22cBEASTPitcherInterface	0x802FD084
+symbol	ClientSlot5__13cRunnerInsets	0x802FDC34
+symbol	ClientSlot5__15cFielderMarkers	0x802FF864
+symbol	ClientSlot5__17cAnimationPreview	0x80302024
 symbol	ClientSlot5__10cDebugText	0x80303F28
 symbol	Slot3__18cActorRenderClient	0x803043D0
 symbol	ClientSlot5__12cCrowdRender	0x80306B58
@@ -1024,6 +1030,7 @@ symbol	gUnk8068B7BC	0x8068B7BC
 symbol	gUnk8068B7C4	0x8068B7C4
 symbol	sTuningUnkCCF0	0x8068CCF0
 symbol	gUnk8068CD10	0x8068CD10
+symbol	sUnkColor	0x8068E0E0
 symbol	gUnk80691C3C	0x80691C3C
 symbol	_Q26Realmc11GCInterface.mUnk806EE950	0x806EE950
 symbol	gUnk806EF990	0x806EF990
@@ -1037,7 +1044,6 @@ unit	unk/unk_8000C840.cpp	0x8000C840
 unit	unk/unk_8006902C.cpp	0x8006902C
 unit	unk/unk_8016FF40.cpp	0x8016FF40
 unit	unk/unk_80175810.cpp	0x80175810
-unit	unk/unk_802F3ABC.cpp	0x802F3ABC
 unit	unk/unk_80323B3C.cpp	0x80323B3C
 unit	unk/unk_803249D4.cpp	0x803249D4
 unit	gamelib/corelib/Unk80377048.cpp	0x80377048

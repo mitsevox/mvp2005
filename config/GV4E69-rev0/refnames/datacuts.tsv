@@ -28,8 +28,8 @@ common/assetmanager/assetmanager_all.cpp	.rodata	805DED88	805E2430	provisional	4
 common/camera/camera_all.cpp	.rodata	805E2430	805E4360	provisional	380	0	window 0x1d6 after assetmanager_all.cpp (33 strings: "<!6%(((, 9gN, H!+7.@t); its last read 805E2256 is an array or struct of unknown size
 common/input/input_all.cpp	.rodata	805E4360	805E51C8	provisional	40	0	window 0x8 after camera_all.cpp; its last read 805E4354 is an array or struct of unknown size
 common/geomlib/geomlib_all.cpp	.rodata	805E51C8	805E5940	provisional	124	0	window 0x8 after input_all.cpp; its last read 805E51BC is an array or struct of unknown size
-unk/unk_802F3ABC.cpp	.rodata	805E5940	805E7850	provisional	406	2	window 0x30 after geomlib_all.cpp
-common/render/render_all.cpp	.rodata	805E7850	805EA980	provisional	756	0	window 0x4 after unk_802F3ABC.cpp (1 strings: >/Lo); its last read 805E7848 is an array or struct of unknown size
+common/interface/interface_all.cpp	.rodata	805E5940	805E7850	provisional	406	2	window 0x30 after geomlib_all.cpp
+common/render/render_all.cpp	.rodata	805E7850	805EA980	provisional	756	0	window 0x4 after interface_all.cpp (1 strings: >/Lo); its last read 805E7848 is an array or struct of unknown size
 unk/unk_80323B3C.cpp	.rodata	805EA980	805EACB8	provisional	7	0	window 0x10 after render_all.cpp; its last read 805EA96C is an array or struct of unknown size
 unk/unk_803249D4.cpp	.rodata	805EACB8	805EBAC0	provisional	22	0	window 0xc after unk_80323B3C.cpp; its last read 805EACA8 is an array or struct of unknown size
 common/debug/debug_all.cpp	.rodata	805EBAC0	805F3568	provisional	741	2	window 0x8 after unk_803249D4.cpp; its last read 805EBAB4 is an array or struct of unknown size
@@ -61,8 +61,8 @@ common/assetmanager/assetmanager_all.cpp	.bss	8068D90C	8068DAF4	provisional	24	0
 common/camera/camera_all.cpp	.bss	8068DAF4	8068DE70	provisional	28	0	window 0x110 after assetmanager_all.cpp; its last read 8068D9E0 is an array or struct of unknown size
 common/input/input_all.cpp	.bss	8068DE70	8068DF38	provisional	21	0	window 0x8 after camera_all.cpp; its last read 8068DE64 is an array or struct of unknown size
 common/geomlib/geomlib_all.cpp	.bss	8068DF38	8068DFB4	exact	3	0	padding 0x0
-unk/unk_802F3ABC.cpp	.bss	8068DFB4	8068E1C0	provisional	57	0	window 0x20 after geomlib_all.cpp; its last read 8068DF90 is an array or struct of unknown size
-common/render/render_all.cpp	.bss	8068E1C0	806914A0	provisional	94	0	window 0x44 after unk_802F3ABC.cpp; its last read 8068E178 is an array or struct of unknown size
+common/interface/interface_all.cpp	.bss	8068DFB4	8068E1C0	provisional	57	0	window 0x20 after geomlib_all.cpp; its last read 8068DF90 is an array or struct of unknown size
+common/render/render_all.cpp	.bss	8068E1C0	806914A0	provisional	94	0	window 0x44 after interface_all.cpp; its last read 8068E178 is an array or struct of unknown size
 unk/unk_80323B3C.cpp	.bss	806914A0	80691550	provisional	18	0	window 0x1c after render_all.cpp; its last read 80691480 is an array or struct of unknown size
 unk/unk_803249D4.cpp	.bss	80691550	80691614	provisional	20	0	window 0x0 after unk_80323B3C.cpp; its last read 8069154C is an array or struct of unknown size
 common/debug/debug_all.cpp	.bss	80691614	80691DFC	provisional	46	11	window 0x8 after unk_803249D4.cpp; its last read 80691608 is an array or struct of unknown size
