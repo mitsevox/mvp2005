@@ -6,7 +6,8 @@ using HlaFile::REQUESTQUEUE;
 using HlaFile::REQUESTSTRUCTtag;
 
 extern "C" {
-extern MUTEX lbl_806ADEA0;
+// Guards the request queues.
+MUTEX lbl_806ADEA0;
 extern REQUESTSTRUCTtag* lbl_806EEA98;
 extern int lbl_806EF468;
 extern REQUESTQUEUE lbl_806EF46C;

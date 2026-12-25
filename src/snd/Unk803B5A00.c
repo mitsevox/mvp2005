@@ -1,6 +1,10 @@
 // The mixer installs these Coda callbacks through the existing provisional split.
 #include "snd/cmn/sndunpack.h"
 
+// What the Coda decoder gets its work memory from, and gives it back to.
+void *(*lbl_806AA884)(unsigned int);
+void (*lbl_806AA888)(void *);
+
 namespace Snd {
 
 // Installs the allocator for Coda decoder work memory.

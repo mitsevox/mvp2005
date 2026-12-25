@@ -10,7 +10,8 @@ extern unsigned char lbl_806EEAB1;
 extern int lbl_806EEADC;
 extern volatile unsigned int lbl_806EEAE0;
 extern volatile unsigned int lbl_806EEAE4;
-extern OSAlarm lbl_806B82E0;
+// The alarm that drives the timer.
+OSAlarm lbl_806B82E0;
 
 static void TimerAlarmCallback(OSAlarm*, OSContext*);
 

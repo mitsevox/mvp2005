@@ -1,6 +1,8 @@
 #ifndef SNDDRV_H
 #define SNDDRV_H
 
+#include "realcore/realsystem/osmutex.h"
+
 struct SNDFILTERDEF;
 struct ARQRequest;
 struct _AXVPB;
@@ -101,13 +103,14 @@ struct SNDDRVSTATE {
     unsigned char pad9DF0[0x40]; // State between the queue counters and transfer records.
     SNDDRVTRANSFER transfers[64];
     unsigned char padAE30[0x1000]; // State between the transfer records and mutex.
-    unsigned char mutexStorage[0x18]; // SDK-owned mutex accessed through its existing symbol.
+    OSMutex mutex;
     unsigned char padBE48[0x200]; // State between the mutex and mixer flags.
     unsigned char mixerActive;
     unsigned char pendingVoiceFrees;
     unsigned char padC04A[6]; // State between the activity flags and output pointers.
     void *outputAllocations[6];
     void *alignedOutputs[4];
+    unsigned char padC078[0x48]; // Driver state after the output pointers.
 };
 
 extern "C" {

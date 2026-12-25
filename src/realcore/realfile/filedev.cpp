@@ -17,13 +17,21 @@ int PCwrite(int fd, const void* buffer, unsigned int size);
 void PCinit();
 }
 
-extern OSThread ReadFileThread;
-extern OSMessageQueue ReadFileThreadMsgQ;
-extern void* ReadFileThreadMsgData[32];
 void* ReadFileThreadFunc(void* arg);
 void AyncDVDCallback(long result, DVDFileInfo* fileInfo);
 
-extern DVDReadState lbl_806ADEC0;
+// The DVD transfer in progress. The drive writes to its bounce buffer in whole cache lines.
+DVDReadState lbl_806ADEC0 ATTRIBUTE_ALIGN(32);
+
+// The thread that reads files, and the queue that wakes it for a request or a finished DVD read.
+OSThread ReadFileThread;
+unsigned char ReadFileThreadStack[0x2000];
+OSMessageQueue ReadFileThreadMsgQ;
+void* ReadFileThreadMsgData[32];
+
+// The stack the read thread gets unless the game's file system options give another.
+unsigned int lbl_806EEAA8 = sizeof(ReadFileThreadStack);
+unsigned char* lbl_806EEAAC = ReadFileThreadStack;
 
 #define ROUND_DOWN_32(x) ((x) & ~31)
 #define ROUND_UP_32(x) (((x) + 31) & ~31)
