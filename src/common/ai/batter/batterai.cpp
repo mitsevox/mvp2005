@@ -241,7 +241,8 @@ void cBatterAI::OnNewBatter() {
             batterIndex = (unsigned char)batter->mByte70C;
         if (pitcher)
             pitcherIndex = (unsigned char)pitcher->mByte70C;
-        cNewBatterEvent event(batterIndex, pitcherIndex);
+        cNewBatterEvent event;
+        event.Set(batterIndex, pitcherIndex);
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mFinishReason = 0;
     }
