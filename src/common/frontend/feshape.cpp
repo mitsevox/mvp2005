@@ -22,7 +22,7 @@ cFEShape::cFEShape(const char* name, int depth, bool visible, bool enabled, int 
       mFramesPerTexture(framesPerTexture), mStartFrame(0), mNumberPosition(0), mAnimated(animated),
       mLoops(loops), mFlipX(flipX), mFlipY(flipY), mRotated(false), mUnkBit6(false)
 {
-    mUnk94 = alpha;
+    mFullAlpha = alpha;
     strcpy(mFirstTexture, texture);
     strcpy(mLastTexture, lastTexture);
     strcpy(mTexture, mFirstTexture);

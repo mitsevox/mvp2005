@@ -1,10 +1,12 @@
 #include "common/frontend/screens/feminigames.h"
 
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 
 #include <stdio.h>
 
@@ -15,6 +17,38 @@ cFEMinigames::cFEMinigames(const char* name, bool visible, bool enabled, int x, 
 
 // Nothing of its own to give back.
 cFEMinigames::~cFEMinigames() {}
+
+// Shows the menu that fits. In a franchise each line says how often its game was played this
+// season, and after the fifth time it can't be picked any more.
+void cFEMinigames::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    if (cFESettings::Get()->IsFranchise()) {
+        Get("FRANCHISEMODE", true)->SetVisible(true);
+        Get("MAINMENU", true)->SetVisible(false);
+        Get("MAINMENU", true)->SetEnabled(false);
+        mMenu = Get("FRANCHISEMODE", true)->AsGroup()->Get("CELL", true)->AsGridGroup();
+        mAllPlayed = 1;
+        for (int row = 0; row < mMenu->GetRowCount(); row++) {
+            char text[5];
+            sprintf(text, "%d/%d", CountMiniGames(MINIGAME_BATTING + row), MAX_MINI_GAMES);
+            mMenu->SetCellText(row, 1, text, FEELEMENT_TEXT_BUTTON);
+            if (CountMiniGames(MINIGAME_BATTING + row) >= MAX_MINI_GAMES)
+                mMenu->SetRowEnabled(row, false);
+            else
+                mAllPlayed = 0;
+        }
+    } else {
+        Get("FRANCHISEMODE", true)->SetVisible(false);
+        Get("FRANCHISEMODE", true)->SetEnabled(false);
+        Get("MAINMENU", true)->SetVisible(true);
+        mMenu = Get("MAINMENU", true)->AsGroup()->Get("CELL", true)->AsGridGroup();
+    }
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack(0);
+    if (!mAllPlayed)
+        navBar->AddAccept(1);
+}
 
 // Moves the selection.
 bool cFEMinigames::OnUp(int pad) {

@@ -41,7 +41,7 @@ void cFEFFarmTeam::OnEnter() {
     mTeamSpin->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetExtraTeams(false);
     SetActiveGrid(mSelectedGrid);
     mNavBar->Attach(this);
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 1, 1, 0);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true, false);
     mCanChangeTeam = isFranchise ? false : true;
     mTeamSpin->SetVisible(mCanChangeTeam);
     unsigned int team;
