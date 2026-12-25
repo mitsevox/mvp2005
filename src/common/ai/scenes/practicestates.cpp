@@ -17,7 +17,7 @@
 
 #include <stdlib.h>
 
-// Lets fielding practice go on without waiting for the catcher's animation.
+// Lets the practice of mode 8 end its play without waiting for the pitcher's animation.
 static int gPracticeEndsEarly = 1;
 
 // Starts the practice's scripts and, with two players side by side, splits the screen for them.
@@ -210,8 +210,8 @@ void cPracticeStartOfPlayState::Update()
         if ((ball->mAttachedPlayer && ball->mAttachedPlayer->mSlot == 1) ||
             ball->mFlightTime > 2.0f) {
             if (!gPracticeEndsEarly) {
-                cPlayer* batter = mScene->GetLineupPlayer(4, 0);
-                if (!IsAnimationCode6(batter, 0) && !IsAnimationCode5(batter, 0))
+                cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
+                if (!IsAnimationCode6(pitcher, 0) && !IsAnimationCode5(pitcher, 0))
                     Select(kStatePracticeEndOfPlay);
             } else {
                 Select(kStatePracticeEndOfPlay);

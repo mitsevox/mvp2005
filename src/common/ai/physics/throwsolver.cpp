@@ -13,7 +13,6 @@ static const float gFastThrowLob = tanf(11.0f * 0.017453294f);
 int gThrowRollsToStop = 0;
 // A ball this slow, in inches a second squared, has stopped.
 float gStoppedSpeedSquared = 88.0f;
-// Where the throws of the table start.
 
 // The lob goes from that of a 35 mph throw to that of an 80 mph one.
 float GetThrowLob(float speed)

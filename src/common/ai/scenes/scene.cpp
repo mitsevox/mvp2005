@@ -792,7 +792,7 @@ void cTPScene::DrawHitTargets()
 extern "C" {
 extern bool gDisplayFullPerfInfo;             // The debug text of the AI's states is shown.
 }
-// Where on the screen the text starts, further right when a batter who takes part is on the left.
+// Where on the screen the text starts, further right for a right-handed batter.
 static float gStatesTextRight = 0.85f;
 static float gStatesTextLeft = 0.05f;
 static float gStatesTextTop = 0.56f;

@@ -209,3 +209,6 @@ common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DB558	0x805DB560	floats 0,
 common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DB564	0x805DB56C	floats 1, -1 of a function the linker dropped, between the constants of cRunnerFieldContext::FindFielderBaseInRange and cRunnerFieldContext::GetFielderTravelTime
 common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DB74C	0x805DB750	the padding before the int-to-float double at 0x805DB750, which our object needs only once the leftovers are in place
 common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DB9DC	0x805DB9EC	floats 32400, 2, 144, 0 of a function the linker dropped, between the constants of cRunnerAIPrivate::ReadFlyBall and cRunnerCommands::Clear
+vp6/quantize.c	.rodata	leftover	0x80607668	0x80607A68	four more tables of 64 step sizes, which no code left in the game reads
+vp6/quantize.c	.rodata	leftover	0x80607B68	0x80608068	step size tables, which no code left in the game reads
+vp6/quantize.c	.rodata	leftover	0x80608268	0x80608390	a zigzag order of 64 positions and five doubles for number conversions, of functions the game does not have

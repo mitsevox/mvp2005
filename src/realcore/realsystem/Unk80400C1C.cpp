@@ -4,7 +4,8 @@
 
 #include "realsystem.h"
 
-extern SYNCTASK lbl_806B96D8[16];
+// The tasks that SYNCTASK_run calls when they are due.
+SYNCTASK lbl_806B96D8[16];
 extern int lbl_806EEACC;
 extern unsigned int lbl_806EEAD0;
 extern volatile unsigned int lbl_806EEAE4;

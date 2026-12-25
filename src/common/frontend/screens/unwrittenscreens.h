@@ -5,33 +5,12 @@
 #define UNWRITTENSCREENS_H
 
 #include "common/frontend/fescreen.h"
-#include "common/frontend/screens/fesavebase.h"
-
-// START.
-class cFEStart : public cFESaveBase {
-public:
-    cFEStart(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
-             int layer);
-
-private:
-    char mPad1D8[0x428]; // Not read yet.
-};
 
 // BACKGROUND.
 class cFEBackground : public cFEMenuScreen {
 public:
     cFEBackground(const char* name, bool visible, bool enabled, int x, int y, int width,
                   int height, int layer);
-};
-
-// TITLE.
-class cFETitle : public cFESaveBase {
-public:
-    cFETitle(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
-             int layer);
-
-private:
-    char mPad1D8[0x2C]; // Not read yet.
 };
 
 #endif

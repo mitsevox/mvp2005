@@ -67,9 +67,9 @@ struct cBallparkConditions {
 static const cBallSurface kDefaultBallSurface = { 0.55f, 0.65f, 0.009f, 1.0f, 0.3f };
 static const cBallWall kDefaultBallWall = { 0.925f };
 static const cBallAir kDefaultBallAir = { 0.00014f, 0.00014f, 0.38f };
-// The faster ground of two domes, a softer wall and the thin air of a high ballpark.
+// The faster ground of two domes, a wall that takes less speed from the ball and the thin air of a high ballpark.
 static const cBallSurface kTurfBallSurface = { 0.5f, 0.5f, 0.007f, 0.05f, 0.4f };
-static const cBallWall kSoftBallWall = { 0.85f };
+static const cBallWall kLivelyBallWall = { 0.85f };
 static const cBallAir kThinBallAir = { 0.00012f, 0.00012f, 0.35f };
 static const cBallparkConditions kBallparkConditions[58] = {
     { 8, 48, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
@@ -100,7 +100,7 @@ static const cBallparkConditions kBallparkConditions[58] = {
     { 30, 66, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_MINUDAY, STADIUM_MINUNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { 21, 59, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
-    { 31, 67, &kDefaultBallSurface, &kSoftBallWall, &kDefaultBallAir },
+    { 31, 67, &kDefaultBallSurface, &kLivelyBallWall, &kDefaultBallAir },
     { 32, 68, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { 70, 70, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
     { STADIUM_OLYMDOME, STADIUM_OLYMDOME, &kTurfBallSurface, &kDefaultBallWall, &kDefaultBallAir },

@@ -2,10 +2,43 @@
 #include "quantize.h"
 #include <string.h>
 
-extern const VP6_QUANT_SCALE lbl_80607468;
-extern const unsigned int lbl_80607568[];
-extern const unsigned short lbl_80607A68[];
-extern const unsigned short lbl_80607AE8[];
+// Step sizes from the coarsest to the finest quality: the luma coefficients after the first, the
+// same for chroma, then the first (DC) coefficient of luma and of chroma.
+const VP6_QUANT_SCALE kLumaAcSteps = {{
+    94, 92, 90, 88, 86, 82, 78, 74,
+    70, 66, 62, 58, 54, 53, 52, 51,
+    50, 49, 48, 47, 46, 45, 44, 43,
+    42, 40, 39, 37, 36, 35, 34, 33,
+    32, 31, 30, 29, 28, 27, 26, 25,
+    24, 23, 22, 21, 20, 19, 18, 17,
+    16, 15, 14, 13, 12, 11, 10,  9,
+     8,  7,  6,  5,  4,  3,  2,  1
+}};
+
+const unsigned int kChromaAcSteps[64] = {
+    94, 92, 90, 88, 86, 82, 78, 74,
+    70, 66, 62, 58, 54, 53, 52, 51,
+    50, 49, 48, 47, 46, 45, 44, 43,
+    42, 40, 39, 37, 36, 35, 34, 33,
+    32, 31, 30, 29, 28, 27, 26, 25,
+    24, 23, 22, 21, 20, 19, 18, 17,
+    16, 15, 14, 13, 12, 11, 10,  9,
+     8,  7,  6,  5,  4,  3,  2,  1
+};
+
+const unsigned short kLumaDcSteps[64] = {
+    47, 47, 47, 47, 45, 43, 43, 43, 43, 43, 42, 41, 41, 40, 40, 40,
+    40, 35, 35, 35, 35, 33, 33, 33, 33, 32, 32, 32, 27, 27, 26, 26,
+    25, 25, 24, 24, 23, 23, 19, 19, 19, 19, 18, 18, 17, 16, 16, 16,
+    16, 16, 15, 11, 11, 11, 10, 10,  9,  8,  7,  5,  3,  3,  2,  2
+};
+
+const unsigned short kChromaDcSteps[64] = {
+    47, 47, 47, 47, 45, 43, 43, 43, 43, 43, 42, 41, 41, 40, 40, 40,
+    40, 35, 35, 35, 35, 33, 33, 33, 33, 32, 32, 32, 27, 27, 26, 26,
+    25, 25, 24, 24, 23, 23, 19, 19, 19, 19, 18, 18, 17, 16, 16, 16,
+    16, 16, 15, 11, 11, 11, 10, 10,  9,  8,  7,  5,  3,  3,  2,  2
+};
 
 static const unsigned int zigZagOrder[64] = {
      0,  1,  8, 16,  9,  2,  3, 10, 17, 24, 32, 25, 18, 11,  4,  5,
@@ -24,7 +57,7 @@ static const unsigned int linearScanOrder[64] = {
 // Restore the frame's index-to-scale lookup to the VP6 defaults.
 void VP6_InitQTables(QUANTIZER *quantizer, unsigned char version)
 {
-    quantizer->acScale = lbl_80607468;
+    quantizer->acScale = kLumaAcSteps;
 }
 
 // Map coefficient positions to zigzag slots and select the generic scan order.
@@ -43,14 +76,14 @@ void VP6_init_dequantizer(QUANTIZER *quantizer, int version)
     int coefficient;
     for (coefficient = 1; coefficient < 64; ++coefficient) {
         quantizer->dequant[0][quantizer->quantIndex[coefficient]] =
-            (unsigned short)lbl_80607468.values[quantizer->frameQIndex] << 2;
+            (unsigned short)kLumaAcSteps.values[quantizer->frameQIndex] << 2;
     }
-    quantizer->dequant[0][0] = lbl_80607A68[quantizer->frameQIndex] << 2;
+    quantizer->dequant[0][0] = kLumaDcSteps[quantizer->frameQIndex] << 2;
     for (coefficient = 1; coefficient < 64; ++coefficient) {
         quantizer->dequant[1][quantizer->quantIndex[coefficient]] =
-            (unsigned short)lbl_80607568[quantizer->frameQIndex] << 2;
+            (unsigned short)kChromaAcSteps[quantizer->frameQIndex] << 2;
     }
-    quantizer->dequant[1][0] = lbl_80607AE8[quantizer->frameQIndex] << 2;
+    quantizer->dequant[1][0] = kChromaDcSteps[quantizer->frameQIndex] << 2;
 }
 
 // Rebuild the scan and dequantization tables only when the scale changes.
