@@ -94,12 +94,24 @@ public:
 private:
     enum { KIND_NORMAL, KIND_REWARD, KIND_WAIT };
 
+    enum { MAX_CHOICE_LENGTH = 64 };
+
+    // How large the box can be. Its width goes by whole steps when its shape is not right.
+    enum {
+        BORDER = 12,
+        MIN_WIDTH = 230,
+        MAX_WIDTH = 500,
+        WIDTH_STEP = 100,
+        MIN_HEIGHT = 64,
+        MAX_HEIGHT = 480
+    };
+
     // A box that Save kept.
     struct Saved {
         cFEMenuScreen* mOwner;
         unsigned short* mText;
         int mChoiceCount;
-        unsigned short mChoiceTexts[MAX_CHOICES][65];
+        unsigned short mChoiceTexts[MAX_CHOICES][MAX_CHOICE_LENGTH + 1];
         cFEPopupCallback mCallback;
         cFEPopupBackCallback mMayLeave;
         cFEPopupWaitCallback mOnFrame;
@@ -118,6 +130,7 @@ private:
                   const unsigned short* choice4, int withDate);
     void ShowTexts();
     void Arrange(int hasArt, int textGap, int choiceGap, int top, int bottom, int side, int width);
+    // So far into the area.
     int GetAreaX(int margin) const { return mAreaX + margin; }
     void PlaceBackground(int width, int height);
     bool TakeSaved(Saved* saved, int age);
@@ -146,7 +159,7 @@ private:
     int mShowsSaving;
     int mAlignment;
     unsigned short* mText;
-    unsigned short mChoiceTexts[MAX_CHOICES][65];
+    unsigned short mChoiceTexts[MAX_CHOICES][MAX_CHOICE_LENGTH + 1];
     Saved mSaved[MAX_SAVED];
     int mSavedCount;
     int mAreaX; // where on the screen the box may be

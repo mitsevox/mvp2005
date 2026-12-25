@@ -104,7 +104,7 @@ public:
     // Gets the meter ready for the next pitch.
     void Prepare();
     // Draws one of the interface's pictures facing the pitcher.
-    void DrawPicture(int picture, const cFloatColor& color, const COORD3& position, float size);
+    void DrawPicture(int picture, cFloatColor color, COORD3 position, float size);
     // Remembers where the pitch comes over the plate.
     void RecordCrossing();
     // Draws the strike zone and the batter's hot and cold cells.

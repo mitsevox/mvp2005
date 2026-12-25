@@ -315,8 +315,7 @@ void cPitchMeter::LoadPictures()
     mPicturesLoaded = 1;
 }
 
-void cPitchMeter::DrawPicture(int picture, const cFloatColor& color, const COORD3& position,
-                              float size)
+void cPitchMeter::DrawPicture(int picture, cFloatColor color, COORD3 position, float size)
 {
     cPictureCorners corners;
     const float depth = 0.0f;

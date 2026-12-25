@@ -148,9 +148,8 @@ void cFEIngameOverlay::Init() {
     mChargeMound = Get("CHARGEMOUND", true)->AsGroup();
     mArgumentMeter = Get("ARGUMENTMETER", true)->AsGroup();
     mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    cFEGroup* boxes[NUM_STATUS_BOXES];
-    boxes[STATUS_WITH_RUNNERS] = mParts.mStatusRunners->AsGroup();
-    boxes[STATUS_NO_RUNNERS] = mParts.mStatusNoRunners->AsGroup();
+    cFEGroup* boxes[NUM_STATUS_BOXES] = {mParts.mStatusRunners->AsGroup(),
+                                         mParts.mStatusNoRunners->AsGroup()};
     cBackend* backend = GetSceneAt(0)->mBackend;
     for (int i = 0; i < NUM_STATUS_BOXES; ++i) {
         cFEGroup* inning = boxes[i]->Get("INNING", true)->AsGroup();
@@ -250,7 +249,7 @@ void cFEIngameOverlay::OnEnter() {
         ->AsGroup()
         ->SetVisible(lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1);
     cFESettings::Get()->mData.mController = -1;
-    QueueControlSet(1);
+    QueueControlSet(CONTROLS_GAME);
     UseRadialControllerDeadZone();
     gFirstGameLoop->mPaused = false;
     EnableControllerRumble();
@@ -285,7 +284,7 @@ void cFEIngameOverlay::OnExit() {
     mFielderShadow = 0;
     for (int i = 0; i < NUM_ATTRIBUTES; ++i)
         mFielderIcons[i] = 0;
-    QueueControlSet(2);
+    QueueControlSet(CONTROLS_MENU);
     UsePerAxisControllerDeadZone();
     DisableControllerRumble();
     GetSceneAt(0)->mPitchMeter->mPastPitches.SetController(cPastPitchPages::NO_CONTROLLER);
@@ -294,8 +293,8 @@ void cFEIngameOverlay::OnExit() {
 // Pauses the game. Whoever plays a side gets the pause menu, but not while the pitcher winds up;
 // anybody else gets the menu that gives the controllers to the sides.
 bool cFEIngameOverlay::OnButton4(int pad) {
-    cGameSettings* settings = GetSceneAt(0)->mBackend->mSettings;
-    bool hasPitcher = GetSceneAt(0)->GetPlayer((int)kSlotPitcher) != 0;
+    cGameSettings* settings = GetSceneAt(0)->mBackend->GetSettings();
+    bool hasPitcher = GetSceneAt(0)->mPlayers[kSlotPitcher] != 0;
     if (hasPitcher) {
         if (mArgumentMeter->IsVisible())
             return true;
@@ -326,9 +325,9 @@ void cFEIngameOverlay::ShowFielderAttributes() {
             !scene->GetLayerCamera(cSceneBase::kMainLayer)->IsBattingView() &&
             !scene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive()) {
             cPlayer* fielder = 0;
-            cGameSettings* settings = scene->mBackend->mSettings;
-            bool battingSide = scene->mBackend->mGame.GetState()->GetBattingSide();
-            if (settings->GetController(!battingSide) != -1) {
+            cGameSettings* settings = scene->mBackend->GetSettings();
+            if (settings->GetController(
+                    !scene->mBackend->mGame.GetState()->GetBattingSide()) != -1) {
                 if (settings->mMode == FIELDING_MODE_AUTOMATIC) {
                     fielder = scene->mBall->mAttachedPlayer;
                     if (!fielder)
@@ -367,13 +366,13 @@ void cFEIngameOverlay::ShowFielderAttributes() {
             mFielderGroup->SetVisible(false);
         }
     }
-    if (scene->mBackend->mSettings->mUnk134 != 1) {
+    if (scene->mBackend->GetSettings()->mUnk134 != 1) {
         if (mFielderName)
             mFielderName->SetVisible(false);
         if (mFielderShadow)
             mFielderShadow->SetVisible(false);
     }
-    if (scene->mBackend->mSettings->mUnk138 != 1) {
+    if (scene->mBackend->GetSettings()->mUnk138 != 1) {
         for (int i = 0; i < NUM_ATTRIBUTES; ++i) {
             if (mFielderIcons[i])
                 mFielderIcons[i]->SetVisible(false);
@@ -416,9 +415,9 @@ void cFEIngameOverlay::Update() {
         if (!gFirstGameLoop->mPaused) {
             sUnk8061B3DC = -1;
             int pad = cFEPopup::PAD_NONE;
-            if (IsControllerControlActive(fieldingPad, 0x77))
+            if (IsControllerControlActive(fieldingPad, CONTROL_QUICK_MENU))
                 pad = fieldingPad;
-            else if (IsControllerControlActive(battingPad, 0x77))
+            else if (IsControllerControlActive(battingPad, CONTROL_QUICK_MENU))
                 pad = battingPad;
             if (scene->mReplay->IsActive() || gReplayActive || gAnimationPreviewOn)
                 pad = cFEPopup::PAD_NONE;
@@ -441,7 +440,7 @@ void cFEIngameOverlay::Update() {
         !scene->GetRules()->mSplitScreen) {
         cFETextButton* text = mHitDistance;
         int distance = scene->mBall->mHitDistance;
-        if (scene->mBall->mFlagBits.mMeasured && scene->GetRules()->mUnk68 < abs(distance) &&
+        if (scene->mBall->IsMeasured() && scene->GetRules()->mUnk68 < abs(distance) &&
             scene->GetLiveTime() >
                 scene->mBall->GetContactOffset() + scene->mBall->GetOverWallTime() &&
             (scene->GetRules()->mUnk60 || distance > 0)) {
@@ -482,28 +481,26 @@ void cFEIngameOverlay::Update() {
     }
     bool arguing = false;
     int side = scene->mUnk700->mArguingSide;
-    if (side != 2) {
-        int pad = scene->mBackend->mSettings->GetController(side);
+    if (side != NUM_TEAM_SIDES) {
+        int pad = scene->mBackend->GetSettings()->GetController(side);
         cFEScreen* unplugged = cFEManager::Get()->FindScreen("UNPLUGGEDCTRL");
-        if (!unplugged || !unplugged->IsVisible()) {
-            if (pad != -1) {
-                arguing = true;
-                if (IsControllerControlActive(pad, 0x5D))
-                    scene->mUnk700->RaiseArgument();
-                cFEElement* bar = mArgumentMeter->Get("BAR", true);
-                float heat = scene->mUnk700->mArgumentHeat;
-                cFloatColor calm(9, 162, 0, 255);
-                cFloatColor heated(162, 162, 0, 255);
-                cFloatColor furious(162, 9, 0, 255);
-                float half = 0.5f;
-                cFloatColor color;
-                if (heat <= half)
-                    color.Lerp(heat / half, calm, heated);
-                else
-                    color.Lerp((heat - half) / half, heated, furious);
-                SetMeterBarValue(bar, mArgumentBarWidth, heat);
-                bar->AsRect()->SetFillColor(color);
-            }
+        if ((!unplugged || !unplugged->IsVisible()) && pad != -1) {
+            arguing = true;
+            if (IsControllerControlActive(pad, CONTROL_KEEP_ARGUING))
+                scene->mUnk700->RaiseArgument();
+            cFEElement* bar = mArgumentMeter->Get("BAR", true);
+            float heat = scene->mUnk700->mArgumentHeat;
+            cFloatColor calm(9, 162, 0, 255);
+            cFloatColor heated(162, 162, 0, 255);
+            cFloatColor furious(162, 9, 0, 255);
+            float half = 0.5f;
+            cFloatColor color;
+            if (heat <= half)
+                color.Lerp(heat / half, calm, heated);
+            else
+                color.Lerp((heat - half) / half, heated, furious);
+            SetMeterBarValue(bar, mArgumentBarWidth, heat);
+            bar->AsRect()->SetFillColor(color);
         }
     }
     SetArgumentMeterShown(arguing);
@@ -571,8 +568,7 @@ void cFEIngameOverlay::ShowMessage(int message, int team) {
     }
     case FE_MESSAGE_GROUND_RULE_DOUBLE: {
         cFEGroup* group = Get("GRDDOUBLEEVENT", true)->AsGroup();
-        group->Get("MESSAGE", true)->AsText()->SetTextId(
-            sMessageTexts[FE_MESSAGE_GROUND_RULE_DOUBLE]);
+        group->Get("MESSAGE", true)->AsText()->SetTextId(sMessageTexts[message]);
         group->SetVisible(true);
         break;
     }
@@ -683,7 +679,7 @@ void cFEIngameOverlay::SetArgumentMeterShown(bool shown) {
 void cFEIngameOverlay::ToggleArgumentMeter() {
     int side = GetSceneAt(0)->mUnk700->mArguingSide;
     bool shown = mArgumentMeter->IsVisible() == false;
-    if (!shown || GetSceneAt(0)->mBackend->mSettings->GetController(side) != -1)
+    if (!shown || GetSceneAt(0)->mBackend->GetSettings()->GetController(side) != -1)
         mArgumentMeter->SetVisible(shown);
 }
 
@@ -709,9 +705,10 @@ void cFEIngameOverlay::ShowSubstitution(cPlayerSubstitutionEvent* event) {
     USTR_frombytes(team, (const unsigned char*)teamText);
     FormatPlayerName(inName, in, FENAME_INITIAL);
     FormatPlayerName(outName, out, FENAME_INITIAL);
-    int status =
-        out->mScene->mBackend->GetTeam(out->mInt708)->GetPlayerStatus(out->GetRosterIndex());
-    int id = status == ROSTER_INJURED ? 14991 : 14828;
+    int id = out->mScene->mBackend->GetTeam(out->mInt708)->GetPlayerStatus(
+                 out->GetRosterIndex()) == ROSTER_INJURED
+                 ? 14991
+                 : 14828;
     USTR_substitute2(first, lbl_8061977C->GetText(id), team, inName);
     USTR_substitute2(text, lbl_8061977C->GetText(14829), first, outName);
     mPopup->Set(this, OnChangeSeen, MayLeaveChange, text, 1, -1, FETEXT_CENTER,
@@ -748,7 +745,6 @@ void cFEIngameOverlay::ShowDoubleSwitch(cDoubleSwitchEvent* event) {
     second[0] = 0;
     third[0] = 0;
     text[0] = 0;
-    bool injured = false;
     secondIn->mScene->mBackend->GetTeam(secondIn->mInt708)->GetName(teamText);
     USTR_frombytes(team, (const unsigned char*)teamText);
     FormatPlayerName(secondInName, secondIn, FENAME_INITIAL);
@@ -757,9 +753,8 @@ void cFEIngameOverlay::ShowDoubleSwitch(cDoubleSwitchEvent* event) {
     FormatPlayerName(firstOutName, firstOut, FENAME_INITIAL);
     cInGameTeam* outTeam = secondOut->mScene->mBackend->GetTeam(secondOut->mInt708);
     cInGameTeam* inTeam = secondIn->mScene->mBackend->GetTeam(secondIn->mInt708);
-    if (outTeam->GetPlayerStatus(secondOut->GetRosterIndex()) == ROSTER_INJURED ||
-        inTeam->GetPlayerStatus(secondIn->GetRosterIndex()) == ROSTER_INJURED)
-        injured = true;
+    bool injured = outTeam->GetPlayerStatus(secondOut->GetRosterIndex()) == ROSTER_INJURED ||
+                   inTeam->GetPlayerStatus(secondIn->GetRosterIndex()) == ROSTER_INJURED;
     int id = injured ? 14992 : 15001;
     USTR_substitute2(first, lbl_8061977C->GetText(id), team, secondInName);
     USTR_substitute2(second, lbl_8061977C->GetText(15002), first, firstInName);
@@ -785,9 +780,9 @@ void cFEIngameOverlay::OnChangeSeen(int choice, cFEMenuScreen* owner) {
 }
 
 // Seen from the mound the meter is the left one for a right-handed batter and the right one for a
-// left-handed batter. Otherwise it is the left one for a left-handed pitcher and the right one for a
-// right-handed pitcher. It stands where the camera says, and the words about the throw move along
-// with it, in all arrangements that they animate between.
+// left-handed batter. Otherwise it is the left one for a left-handed pitcher and the right one for
+// a right-handed pitcher. It stands where the camera says, and the words about the throw move
+// along with it, in all arrangements that they animate between.
 void cFEIngameOverlay::SetPitcherMeterShown(cTPScene* scene, int shown) {
     if (!shown) {
         mMeterLeft->SetVisible(false);
@@ -873,7 +868,6 @@ cFloatColor cFEIngameOverlay::GetResultColor(int result) {
     cFloatColor contact(0.0f, 1.0f, 0.0f, 1.0f, 1.0f);
     switch (result) {
     case PITCH_NONE:
-    case PITCH_UNINITIALIZED:
         break;
     case PITCH_STRIKE:
     case PITCH_STRIKESWING:
@@ -893,7 +887,7 @@ cFloatColor cFEIngameOverlay::GetResultColor(int result) {
 // Lists what the pitcher can throw beside the last pitches, but only when pitches leave a trail and
 // somebody plays the batter.
 void cFEIngameOverlay::ShowPitchTypeNames(cTPScene* scene) {
-    if (!scene->mBackend->mSettings->mShowPitchTrail ||
+    if (!scene->mBackend->GetSettings()->mShowPitchTrail ||
         scene->mUnk700->mUnk3A4->HasNoBatterPad()) {
         mParts.mPitchHistory->AsGroup()->GetPath("PITCHTYPE")->AsGroup()->SetVisible(false);
     } else {
@@ -929,7 +923,7 @@ void cFEIngameOverlay::SetPitchHistoryShown(cTPScene* scene, bool shown) {
         return;
     }
     if (!mParts.mPitchHistory->AsGroup()->IsVisible())
-        FrontendAudio::Get()->Play(0x9D);
+        FrontendAudio::Get()->Play(157);
     ShowPitchTypeNames(scene);
     mParts.mPitchHistory->AsGroup()->SetVisible(true);
     cPitchLog* log = scene->mBackend->mConditions->mPitchLog;
@@ -978,8 +972,7 @@ void cFEIngameOverlay::SetPitchHistoryShown(cTPScene* scene, bool shown) {
                     } else {
                         ++row;
                         cell->SetVisible(true);
-                        unsigned int firstNumber = skipped + 1;
-                        sprintf(text, "%d", i + firstNumber - unknown);
+                        sprintf(text, "%d", i + 1 + skipped - unknown);
                         numberText->SetText(text);
                         numberText->SetVisible(true);
                         pitchName->SetVisible(true);
@@ -1005,17 +998,12 @@ void cFEIngameOverlay::SetPitchHistoryShown(cTPScene* scene, bool shown) {
                         float size = 1.9f;
                         if (scene->GetLayerCamera(cSceneBase::kMainLayer)->IsPitcherView())
                             size = 3.8f;
-                        {
-                            cFloatColor markColor = color;
-                            COORD3 markPoint = point;
-                            scene->mPitchMeter->DrawPicture(PICTURE_CROSSING, markColor, markPoint, size);
-                        }
+                        scene->mPitchMeter->DrawPicture(PICTURE_CROSSING, color, point, size);
                         COORD3 screen =
                             scene->GetLayer(cSceneBase::kMainLayer)->ProjectToScreen(point);
                         int x = screen.x * cFEManager::Get()->GetScreenWidth();
                         int y = screen.y * cFEManager::Get()->GetScreenHeight();
-                        unsigned int firstPlace = skipped + 1;
-                        if (i + firstPlace > 9)
+                        if (i + 1 + skipped > 9)
                             markText->SetX(x - 9);
                         else
                             markText->SetX(x - 6);
@@ -1111,8 +1099,8 @@ void cFEIngameOverlay::SetPitchTypesShown(cTPScene* scene, bool shown) {
         bool runners = AreRunnersOn();
         mParts.mLeftShoulder->AsGroup()->SetVisible(runners);
         if (!mParts.mPitches->AsGroup()->IsVisible()) {
-            bool newBatter = scene->GetCurrentBatter()->mInt704 != mLastPitchesBatter;
-            mLastPitchesBatter = scene->GetCurrentBatter()->mInt704;
+            bool newBatter = scene->GetCurrentBatter()->GetRosterID() != mLastPitchesBatter;
+            mLastPitchesBatter = scene->GetCurrentBatter()->GetRosterID();
             cFEScreenAnim* anim = FindPitchesAnim(newBatter);
             cFEScreenAnim* other = FindPitchesAnim(!newBatter);
             if (!anim->mPlaying && !other->mPlaying)
@@ -1147,8 +1135,8 @@ void cFEIngameOverlay::SetPitchTypesShown(cTPScene* scene, bool shown) {
 void cFEIngameOverlay::SetBatterNameShown(bool shown, cTPScene* scene) {
     cFEScreenAnim* anim = mHud->FindAnim("SHOWNAMES");
     if (shown) {
-        bool newBatter = scene->GetCurrentBatter()->mInt704 != mLastNamedBatter;
-        if (scene->mBackend->mSettings->mUnk134 == 1 && newBatter) {
+        bool newBatter = scene->GetCurrentBatter()->GetRosterID() != mLastNamedBatter;
+        if (scene->mBackend->GetSettings()->mUnk134 == 1 && newBatter) {
             if (anim->mPlaying)
                 anim->mPlaying = false;
             cFEGroup* nameGroup =
@@ -1158,7 +1146,7 @@ void cFEIngameOverlay::SetBatterNameShown(bool shown, cTPScene* scene) {
             cFEShapeList* firstIcon = iconGroup->Get("ATTRIBICON1", true)->AsShapeList();
             cFEShapeList* secondIcon = iconGroup->Get("ATTRIBICON2", true)->AsShapeList();
             if (scene && scene->GetCurrentBatter()) {
-                cGameSettings* settings = scene->mBackend->mSettings;
+                cGameSettings* settings = scene->mBackend->GetSettings();
                 nameGroup->GetType(FEELEMENT_TEXT, true)
                     ->AsText()
                     ->SetCut(true, FETEXT_CUT_WITH_DOTS);
@@ -1178,7 +1166,7 @@ void cFEIngameOverlay::SetBatterNameShown(bool shown, cTPScene* scene) {
                 }
             }
             anim->Start();
-            mLastNamedBatter = scene->GetCurrentBatter()->mInt704;
+            mLastNamedBatter = scene->GetCurrentBatter()->GetRosterID();
         }
     } else {
         anim->mPlaying = false;

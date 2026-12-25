@@ -374,22 +374,22 @@ void cFEPopup::SetTexts(const unsigned short* text, int choiceCount, const unsig
         return;
     int length = USTR_strlen(choice1);
     USTR_strncpy(mChoiceTexts[0], choice1, length);
-    mChoiceTexts[0][64] = 0;
+    mChoiceTexts[0][MAX_CHOICE_LENGTH] = 0;
     if (mChoiceCount <= 1)
         return;
     length = USTR_strlen(choice2);
     USTR_strncpy(mChoiceTexts[1], choice2, length);
-    mChoiceTexts[1][64] = 0;
+    mChoiceTexts[1][MAX_CHOICE_LENGTH] = 0;
     if (mChoiceCount <= 2)
         return;
     length = USTR_strlen(choice3);
     USTR_strncpy(mChoiceTexts[2], choice3, length);
-    mChoiceTexts[2][64] = 0;
+    mChoiceTexts[2][MAX_CHOICE_LENGTH] = 0;
     if (mChoiceCount <= 3)
         return;
     length = USTR_strlen(choice4);
     USTR_strncpy(mChoiceTexts[3], choice4, length);
-    mChoiceTexts[3][64] = 0;
+    mChoiceTexts[3][MAX_CHOICE_LENGTH] = 0;
 }
 
 // Fills the text and the lines. A blank keeps the text's place when there is none.
@@ -418,7 +418,7 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
     cFEElement* frame = 0;
     int centerX;
     int centerY;
-    int grown = 0;
+    bool grown = false;
     int height;
     cFEText* text = Get("MAINTEXT", true)->AsText();
     cFEText* options[MAX_CHOICES] = {
@@ -436,9 +436,9 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
         cFEElement* animation = GetPath("POPUPGRP/SAVEANIM/BASEBALL");
         int buttonWidth = Get("PLAYNOWBUT", true)->AsButton()->mWidth;
         frame = Get("FRAME", true);
-        int textMargin = side + 24;
-        int optionMargin = buttonWidth + (side + 12) * 2 + 10;
-        int animationWidth = animation->mWidth * 2 + 12;
+        int textMargin = side + 2 * BORDER;
+        int optionMargin = buttonWidth + (side + BORDER) * 2 + 10;
+        int animationWidth = animation->mWidth * 2 + BORDER;
         int optionsWidth;
         int innerWidth;
         int optionX;
@@ -455,7 +455,7 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
         textWidth += textMargin;
         if (width != -1) {
             mWidth = width;
-            mWidth = CLAMP(mWidth, 230, 500);
+            mWidth = CLAMP(mWidth, MIN_WIDTH, MAX_WIDTH);
             optionsWidth = mWidth - optionMargin;
             innerWidth = mWidth - textMargin;
             optionX = centerX - (optionsWidth - buttonWidth + 10) / 2;
@@ -468,7 +468,7 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
                 height = text->GetWrappedHeight();
             height += top;
             height += bottom;
-            height += 24;
+            height += 2 * BORDER;
             if (mChoiceCount > 0) {
                 lineHeight = grid->Get("BACKING", true)->mHeight;
                 height += mChoiceCount * lineHeight + (mChoiceCount - 1) * choiceGap;
@@ -479,7 +479,7 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
             mWidth = (int)widest;
             if (mKind == KIND_WAIT && animation)
                 mWidth += animationWidth;
-            mWidth = CLAMP(mWidth, 230, 500);
+            mWidth = CLAMP(mWidth, MIN_WIDTH, MAX_WIDTH);
             optionsWidth = mWidth - optionMargin;
             innerWidth = mWidth - textMargin;
             optionX = centerX - (optionsWidth - buttonWidth + 10) / 2;
@@ -492,14 +492,14 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
                 height = text->GetWrappedHeight() + textGap;
             height += top;
             height += bottom;
-            height += 24;
+            height += 2 * BORDER;
             lineHeight = grid->Get("BACKING", true)->mHeight;
             height += mChoiceCount * lineHeight + (mChoiceCount - 1) * choiceGap;
         } else {
             mWidth = (int)textWidth;
             if (mKind == KIND_WAIT && animation)
                 mWidth += animationWidth;
-            mWidth = CLAMP(mWidth, 230, 500);
+            mWidth = CLAMP(mWidth, MIN_WIDTH, MAX_WIDTH);
             for (;;) {
                 optionsWidth = mWidth - optionMargin;
                 innerWidth = mWidth - textMargin;
@@ -516,31 +516,31 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
                 }
                 height += top;
                 height += bottom;
-                height += 24;
+                height += 2 * BORDER;
                 float shape;
                 if (mKind == KIND_WAIT && animation)
                     shape = (float)(mWidth - animationWidth) / (float)height;
                 else
                     shape = (float)mWidth / (float)height;
-                if (shape > 2.2f && mWidth - 100 >= MAX((int)widest, 230) && !grown) {
-                    if (mWidth % 100 == 0)
-                        mWidth -= 100;
+                if (shape > 2.2f && mWidth - WIDTH_STEP >= MAX((int)widest, MIN_WIDTH) && !grown) {
+                    if (mWidth % WIDTH_STEP == 0)
+                        mWidth -= WIDTH_STEP;
                     else
-                        mWidth -= mWidth % 100;
+                        mWidth -= mWidth % WIDTH_STEP;
                     continue;
                 }
-                if (shape < 1.2f && mWidth + 100 <= 500) {
-                    grown = 1;
-                    mWidth = mWidth / 100 * 100 + 100;
+                if (shape < 1.2f && mWidth + WIDTH_STEP <= MAX_WIDTH) {
+                    grown = true;
+                    mWidth = mWidth / WIDTH_STEP * WIDTH_STEP + WIDTH_STEP;
                     continue;
                 }
                 break;
             }
         }
-        if (height < 64)
-            height = 64;
-        else if (height > 480)
-            height = 480;
+        if (height < MIN_HEIGHT)
+            height = MIN_HEIGHT;
+        else if (height > MAX_HEIGHT)
+            height = MAX_HEIGHT;
         frame->SetWidth(mWidth);
         frame->SetX(mAreaX + (centerX - mWidth / 2));
         frame->SetHeight(height);
@@ -548,7 +548,7 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
         frame->SetY(frameY);
         text->SetX(textX);
         if (mChoiceCount)
-            text->SetY(frameY + top + 12);
+            text->SetY(frameY + top + BORDER);
         else
             text->SetY(centerY - text->GetWrappedHeight() / 2);
         int frameEnd = centerY + height / 2;
@@ -556,8 +556,7 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
             cFEGroup* cell = grid->GetCell(i, 0);
             cell->SetHeight(lineHeight);
             cell->SetX(GetAreaX(5) + (optionX - buttonWidth));
-            int below = mChoiceCount - 1;
-            int y = frameEnd - (lineHeight + choiceGap) * (below - i) - 12;
+            int y = frameEnd - (lineHeight + choiceGap) * (mChoiceCount - (i + 1)) - BORDER;
             cell->SetY(y - (lineHeight + bottom));
             int backingWidth = optionsWidth + buttonWidth + 5;
             cell->SetWidth(backingWidth);
@@ -568,8 +567,8 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
             cell->Get("PLAYNOWBUT", true)->SetX(mAreaX + (optionX - buttonWidth));
         }
         if (animation) {
-            animation->SetX(GetAreaX(24) + (centerX - mWidth / 2));
-            animation->SetY(centerY - height / 2 + 24);
+            animation->SetX(GetAreaX(2 * BORDER) + (centerX - mWidth / 2));
+            animation->SetY(centerY - height / 2 + 2 * BORDER);
         }
         PlaceBackground(mWidth, height);
     } else {
@@ -585,31 +584,30 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
         int border = first->mWidth + last->mWidth;
         float measured;
         float shape;
-        float unused;
+        float textWidth; // not used
         float widest = 0.0f;
         float left;
         for (int i = 0; i < mChoiceCount; ++i) {
-            MeasureText(options[i]->GetText(), GetTextFont(options[i]), &left,
-                        &measured);
+            MeasureText(options[i]->GetText(), GetTextFont(options[i]), &left, &measured);
             if (measured > widest) {
                 widest = measured;
                 minWidth = (int)measured + border;
                 mWidth = minWidth;
             }
         }
-        bool fixed = false;
+        bool given = false;
         if (width != -1) {
             mWidth = width;
-            fixed = true;
+            given = true;
         } else {
             MeasureText(text->GetText(), GetTextFont(text), &left, &measured);
             if (measured > mWidth)
                 mWidth = (int)measured + border;
         }
-        if (mWidth < 230)
-            mWidth = 230;
-        if (mWidth > 500)
-            mWidth = 500;
+        if (mWidth < MIN_WIDTH)
+            mWidth = MIN_WIDTH;
+        if (mWidth > MAX_WIDTH)
+            mWidth = MAX_WIDTH;
         int innerWidth;
         int textX;
         int lineHeight;
@@ -627,16 +625,16 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
             lineHeight = grid->GetCell(0, 0)->mHeight;
             height += mChoiceCount * lineHeight + (mChoiceCount - 1) * choiceGap;
             shape = (float)mWidth / (float)height;
-            if (shape > 2.2f && mWidth - 100 >= minWidth && !grown && !fixed) {
-                if (mWidth % 100 == 0)
-                    mWidth -= 100;
+            if (shape > 2.2f && mWidth - WIDTH_STEP >= minWidth && !grown && !given) {
+                if (mWidth % WIDTH_STEP == 0)
+                    mWidth -= WIDTH_STEP;
                 else
-                    mWidth -= mWidth % 100;
+                    mWidth -= mWidth % WIDTH_STEP;
                 continue;
             }
             if (shape < 1.2f) {
-                grown = 1;
-                mWidth = mWidth / 100 * 100 + 100;
+                grown = true;
+                mWidth = mWidth / WIDTH_STEP * WIDTH_STEP + WIDTH_STEP;
                 continue;
             }
             break;
@@ -651,9 +649,8 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
         for (int i = 0; i < MAX_CHOICES; ++i) {
             cFEGroup* cell = grid->GetCell(i, 0);
             cell->SetX(textX);
-            int below = mChoiceCount - 1;
-            int y = frameEnd - (lineHeight + choiceGap) * (below - i);
-            cell->SetY(y - (lineHeight + bottom));
+            cell->SetY(frameEnd - (lineHeight + choiceGap) * (mChoiceCount - (i + 1)) -
+                       (lineHeight + bottom));
             cell->SetWidth(innerWidth);
             cell->GetType(FEELEMENT_TEXT_BUTTON, true)->SetWidth(innerWidth);
             cell->GetType(FEELEMENT_TEXT_BUTTON, true)->SetX(textX);
@@ -674,14 +671,14 @@ void cFEPopup::PlaceBackground(int width, int height) {
     cFEElement* normal = Get("NORMAL", true);
     cFEElement* reward = Get("REWARD", true);
     const float share = 0.3f;
-    int value = width - 24;
+    int value = width - 2 * BORDER;
     normal->SetWidth(value);
     reward->SetWidth(value);
     int halfWidth = normal->mWidth / 2;
     value = mAreaX + (mAreaWidth / 2 - halfWidth);
     normal->SetX(value);
     reward->SetX(value);
-    value = height - 24;
+    value = height - 2 * BORDER;
     normal->SetHeight(value);
     reward->SetHeight(value);
     value = mAreaHeight / 2 - normal->mHeight / 2;
