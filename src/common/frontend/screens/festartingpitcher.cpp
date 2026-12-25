@@ -39,7 +39,7 @@ void cFEStartingPitcher::OnEnter()
     cDatabaseTableManager* manager = lbl_8061930C;
     unsigned int away = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_AWAY].GetTeamID();
     unsigned int home = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_HOME].GetTeamID();
-    if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         int designatedHitterRule = lbl_806192E0->mGames[0]->mSettings->mDesignatedHitterRule;
         int awayLineup = 0;
         int homeLineup = 0;

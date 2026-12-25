@@ -40,7 +40,7 @@ void cFEPSTeamSelect::OnEnter() {
     mProfilePopup = cFEManager::Get()->GetScreen("USERPROFPOPUP");
     mProfilePopup->SetVisible(false);
     mRatings.Load(kTeamLevelMajor);
-    if (cFESettings::Get()->mStampFlags & 0x2)
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_ALLOW_TEAM_CHANGE))
         SelectTeam(cFESettings::GetTeamKey(rand() % 30));
     else
         SelectTeam(cFESettings::Get()->mData.mUnk54C);

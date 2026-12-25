@@ -686,6 +686,8 @@ public:
     unsigned char GetMiddleReliever(unsigned char place) { return mStaff.mMiddleRelievers[place]; }
     unsigned char GetSetupMan(unsigned char place) { return mStaff.mSetupMen[place]; }
     unsigned char GetCloser(unsigned char place) { return mStaff.mClosers[place]; }
+    // Who pitched in this game, in order.
+    int GetPitcherUsed(unsigned char place) const { return mPitchersUsed[place].mPlayerID; }
     int IsStarter(int playerID);
     int IsLongReliever(int playerID);
     int IsMiddleReliever(int playerID);

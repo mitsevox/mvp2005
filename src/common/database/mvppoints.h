@@ -109,15 +109,12 @@ int AwardBattingMinigame();
 int AwardPitchingMinigame1();
 int AwardPitchingMinigame2();
 
+// The name of each goal.
+extern const int kGoalTextIds[NUM_POINTS_GOALS];
+
 int ScalePoints(int points, int difficulty);
 int GetGoalPoints(int goal);
 bool IsRepeatableGoal(int goal);
-
-extern "C" {
-// The first starts a profile's points for this game, the second adds those of one goal.
-void fn_804EADC4(cSeasonPoints* points, int profile, int difficulty);
-void fn_804EADD4(cSeasonPoints* points, int profile, int goal, int value);
-}
 
 // One side of a game that points are given for.
 struct cPointsSide {
@@ -252,7 +249,7 @@ public:
         int points = ScalePoints(GetGoalPoints(mGoal), mGame->mPlayer.mDifficulty);
         mGame->mManager->AccumulateRowCounters(mGame->mProfile, points);
         mGame->mManager->SetRowBit(mGame->mProfile, mGoal);
-        fn_804EADD4(cSeason::Get()->GetPoints(), mGame->mProfile, mGoal, GetGoalPoints(mGoal));
+        cSeason::Get()->GetPoints()->Add(mGame->mProfile, mGoal, GetGoalPoints(mGoal));
         return points;
     }
 
@@ -357,7 +354,7 @@ public:
         for (int i = 0; i < (mGame->mPlayer.mTeam->*mCount)(mRosterIndex); ++i) {
             mGame->mManager->AccumulateRowCounters(mGame->mProfile, points);
             mGame->mManager->SetRowBit(mGame->mProfile, mGoal);
-            fn_804EADD4(cSeason::Get()->GetPoints(), mGame->mProfile, mGoal, GetGoalPoints(mGoal));
+            cSeason::Get()->GetPoints()->Add(mGame->mProfile, mGoal, GetGoalPoints(mGoal));
         }
         return points;
     }

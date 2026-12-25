@@ -55,7 +55,7 @@ void cFEOneTeamScreen::OnEnter()
 {
     cFEPanelScreen::OnEnter();
     if (!cFESettings::Get()->IsFranchise()
-        && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+        && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         cDatabaseTableManager* database = lbl_8061930C;
         for (int i = 0; i < 4; ++i)
             database->SetControllerProfile(i, -1);

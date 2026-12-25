@@ -63,7 +63,7 @@ void cFEPlayoffTree::OnEnter() {
     GetLevelLeagues(level, &league, &last);
     int place = 0;
     mRound = GetPlayoffRound(level);
-    if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         cDatabaseTableManager* tables = lbl_8061930C;
         unsigned int team =
             tables->ReadPayloadIntByKey(GetLevelTeamField(level), tables->GetLabelRowWord(0));

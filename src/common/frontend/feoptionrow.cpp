@@ -651,7 +651,7 @@ void cFEOption4ERow::Load() {
 // Keeps the choice that shows.
 void cFEOption4ERow::Store() {
     cFEScreenData* data = &cFESettings::Get()->mData;
-    data->mUnk580 = GetValue();
+    data->SetUnk580(GetValue());
 }
 
 // Has five entries, whatever the table says.
@@ -681,7 +681,7 @@ void cFEOption4FRow::Load() {
 // Keeps the choice that shows.
 void cFEOption4FRow::Store() {
     cFEScreenData* data = &cFESettings::Get()->mData;
-    data->mUnk588 = GetValue();
+    data->SetUnk588(GetValue());
 }
 
 // Has two entries, off and on.

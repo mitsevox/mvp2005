@@ -80,6 +80,8 @@ public:
     cFECreditsFile(const char* path);
     virtual ~cFECreditsFile();
     void Load(const char* text);
+    int GetCount() const { return mCount; }
+    cFECreditsRecord* GetRecord(int index) const { return mRecords[index]; }
 
 private:
     cFECreditsRecord* ReadRecord(const char*& cursor, cFECreditsRecord* previous);

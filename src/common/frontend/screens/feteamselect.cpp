@@ -64,7 +64,7 @@ void cFETeamSelect::OnEnter()
 {
     cFETwoTeamScreen::OnEnter();
     if (!cFESettings::Get()->IsFranchise()
-        && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+        && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         cDatabaseTableManager* manager = lbl_8061930C;
         for (int i = 0; i < 4; ++i)
             manager->SetControllerProfile(i, -1);
@@ -75,14 +75,14 @@ void cFETeamSelect::OnEnter()
     navBar->Attach(this);
     navBar->AddAccept(PANEL_COMMAND_FORWARD);
     navBar->AddBack(PANEL_COMMAND_BACK);
-    bool isFixed = cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE;
+    bool isFixed = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE);
     mCanChangeTeams = !isFixed;
     if (mCanChangeTeams) {
         navBar->Add(3, 15342, PANEL_COMMAND_PROFILE);
         if (!cFESettings::Get()->IsFranchise())
             navBar->Add(2, 15525, 0);
     }
-    if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         ShowProfile(TEAM_AWAY, 1);
         ShowProfile(TEAM_HOME, 1);
     }

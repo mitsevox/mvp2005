@@ -471,7 +471,7 @@ void cFEFPlayerContract::OnSigned(int choice, cFEMenuScreen* owner) {
         isLast = count == 0;
     }
     const char* next = "SIGNED";
-    if (isLast && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_USE_EMPTY_STATE)
+    if (isLast && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_USE_EMPTY_STATE))
         next = "EMPTY";
     cFEScreenName name;
     name = next;
@@ -504,7 +504,7 @@ void cFEFPlayerContract::OnDone(int choice, cFEMenuScreen* owner) {
         isLast = count == 0;
     }
     const char* next = "BACK";
-    if (isLast && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_USE_EMPTY_STATE)
+    if (isLast && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_USE_EMPTY_STATE))
         next = "EMPTY";
     cFEScreenName name;
     name = next;

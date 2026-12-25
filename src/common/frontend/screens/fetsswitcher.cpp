@@ -21,7 +21,7 @@ void cFETSSwitcher::Init() {
 // Goes on at once.
 void cFETSSwitcher::OnEnter() {
     cFEScreenName name;
-    if (cFESettings::Get()->mStampFlags & 0x1) {
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         if (cFESettings::Get()->IsFranchise())
             name = "DAILYLOOPEND";
         else

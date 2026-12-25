@@ -112,9 +112,9 @@ void cFEScreenData::SetToDefaults()
     mDay = 0;
     mUnk644 = 0;
     mUnk648 = 0;
-    mUnk64C = 6;
-    mUnk650 = -1;
-    mUnk654 = -1;
+    mStadiumUpgrade = 6;
+    mPromotionGame = -1;
+    mPromotionSecondGame = -1;
     mUnk658 = 24;
     mUnk65C = 0;
     mContractStaff = 0;

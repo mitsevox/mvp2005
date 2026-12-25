@@ -58,7 +58,7 @@ void cFEHrdPlaySelect::OnEnter()
 {
     cFETwoTeamScreen::OnEnter();
     if (!cFESettings::Get()->IsFranchise()
-        && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+        && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         cDatabaseTableManager* manager = lbl_8061930C;
         for (int i = 0; i < 4; ++i)
             manager->SetControllerProfile(i, -1);
@@ -85,7 +85,7 @@ void cFEHrdPlaySelect::OnEnter()
         title->SetTextId(706);
     }
     PlaceTitle(title, underscore);
-    if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         ShowProfile(TEAM_AWAY, 1);
         ShowProfile(TEAM_HOME, 1);
     }
@@ -113,7 +113,7 @@ void cFEHrdPlaySelect::Update()
         } else {
             navBar->AddAccept(PANEL_COMMAND_FORWARD);
         }
-        if (!(cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE)
+        if (!cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE)
             && !cFESettings::Get()->IsFranchise()) {
             cFEScreen* popup = cFEManager::Get()->FindScreen("USERPROFPOPUP");
             if (popup->Get("HOMETEAM", true)->IsVisible()

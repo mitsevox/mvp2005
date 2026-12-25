@@ -83,7 +83,6 @@ int fn_80568464(cSeasonSchedule* schedule, int game, int isAway, int level);
 int fn_80569128(cSeasonSchedule* schedule);
 
 int fn_805421B8(cAudioNames* names, const char* name);
-void fn_804EAEE0(cSeasonPoints* points);
 
 }
 
@@ -472,7 +471,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
     SetKind(kind);
     SetInnings();
     Reset();
-    fn_804EAEE0(data.mPoints);
+    data.mPoints->Clear();
     if (flags & START_RELOAD)
         database->LoadRosters();
     if (flags & START_NEW_LEGENDS)

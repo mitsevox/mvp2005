@@ -14828,7 +14828,7 @@ int cSeasonCalendar::CountGames(unsigned int team) const
 }
 
 // The pitcher whose turn it will be to start a game, when nobody misses a turn until then.
-unsigned int cSeasonCalendar::GetStartingPitcher(unsigned int game, unsigned int team) const
+unsigned int cSeasonCalendar::GetStartingPitcher(unsigned int game, unsigned int team, int unused) const
 {
     cDatabaseTableManager* manager = lbl_8061930C;
     int starters = manager->CountStarters(team);
@@ -15854,7 +15854,7 @@ cPointsGame::~cPointsGame()
 int AwardGame(int side)
 {
     cFullGamePoints game(side);
-    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    cSeason::Get()->GetPoints()->SetDifficulty(game.mProfile, game.GetPlayer().mDifficulty);
     bool counts = true;
     counts = counts && game.mGame->mGame.GetState()->GetInning() > 7 && !game.GetPlayer().mIsComputer;
     counts = counts && game.GetOpponent().mIsComputer;
@@ -16004,7 +16004,7 @@ int cFullGamePoints::AwardPitching()
 int AwardHomeRunShowdown(int side)
 {
     cHomeRunShowdownPoints game(side);
-    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    cSeason::Get()->GetPoints()->SetDifficulty(game.mProfile, game.GetPlayer().mDifficulty);
     bool counts = true;
     counts = counts && !game.GetPlayer().mIsComputer && game.GetOpponent().mIsComputer;
     counts = counts && game.mGame->OwnsConditions();
@@ -16085,7 +16085,7 @@ int AwardHomeRunShowdown(int side)
 int AwardPitcherShowdown(int side)
 {
     cPitcherShowdownPoints game(side);
-    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    cSeason::Get()->GetPoints()->SetDifficulty(game.mProfile, game.GetPlayer().mDifficulty);
     bool counts = true;
     counts = counts && !game.GetPlayer().mIsComputer && game.GetOpponent().mIsComputer;
     counts = counts && game.mGame->OwnsConditions();
@@ -16100,7 +16100,7 @@ int AwardPitcherShowdown(int side)
 int AwardGameStatistics(int side)
 {
     cFullGamePoints game(side);
-    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    cSeason::Get()->GetPoints()->SetDifficulty(game.mProfile, game.GetPlayer().mDifficulty);
     return game.AwardStatistics();
 }
 
@@ -16114,7 +16114,7 @@ int AwardBattingMinigame()
     counts = counts && game.mManager->GetStoredRowPayload(game.mProfile);
     if (!counts)
         return 0;
-    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    cSeason::Get()->GetPoints()->SetDifficulty(game.mProfile, game.GetPlayer().mDifficulty);
     int level = game.mManager->GetStoredRowPayload(game.mProfile)->GetBestRound();
     cPointsGoal* const goals[] = {
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_BATTING_MINIGAME, level, 2, 100),
@@ -16148,7 +16148,7 @@ int AwardPitchingMinigame1()
     counts = counts && game.mManager->GetStoredRowPayload(game.mProfile);
     if (!counts)
         return 0;
-    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    cSeason::Get()->GetPoints()->SetDifficulty(game.mProfile, game.GetPlayer().mDifficulty);
     int level = game.mManager->GetStoredRowPayload(game.mProfile)->GetBestRound();
     cPointsGoal* const goals[] = {
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_1, level, 2, 100),
@@ -16182,7 +16182,7 @@ int AwardPitchingMinigame2()
     counts = counts && game.mManager->GetStoredRowPayload(game.mProfile);
     if (!counts)
         return 0;
-    fn_804EADC4(cSeason::Get()->GetPoints(), game.mProfile, game.GetPlayer().mDifficulty);
+    cSeason::Get()->GetPoints()->SetDifficulty(game.mProfile, game.GetPlayer().mDifficulty);
     int level = game.mManager->GetStoredRowPayload(game.mProfile)->GetBestRound();
     cPointsGoal* const goals[] = {
         new ((cMemHeap*)0x100) cRangeGoal<int>(&game, GOAL_PITCHING_MINIGAME_2, level, 2, 100),

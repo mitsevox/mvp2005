@@ -23,7 +23,7 @@ cFEGameplayOptions::cFEGameplayOptions(const char* name, bool visible, bool enab
 // Until the player has kept options of their own, they follow the difficulty.
 void cFEGameplayOptions::OnEnter() {
     cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
-    if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         if (!AreOptionsKept()) {
             cGameSettings* saved = lbl_8061930C->GetSavedGameOptions();
             saved->mDifficulty[1] = settings->mDifficulty[1];
@@ -31,7 +31,7 @@ void cFEGameplayOptions::OnEnter() {
             SetDifficultyOptions(saved);
         }
     } else if (!AreOptionsKept()
-               && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_UPDATE_BACKEND) {
+               && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_UPDATE_BACKEND)) {
         SetDifficultyOptions(settings);
     }
     cFEUnkSmartOptions::OnEnter();
@@ -46,7 +46,7 @@ void cFEGameplayOptions::OnEnter() {
 bool cFEGameplayOptions::OnAccept(int pad) {
     bool used = cFEUnkSmartOptions::OnAccept(pad);
     if (IsPadAllowed(pad)
-        && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT)
+        && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT))
         SetOptionsKept(true);
     return used;
 }

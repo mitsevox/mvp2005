@@ -71,7 +71,7 @@ void cFEFRightBar::OnEnter() {
         mUnk144 = 0;
         SetVisible(false);
     } else if (cFESettings::Get()->IsFranchise() &&
-               !(settings->mStampFlags & FE_STAMP_FLAG_DISABLE_RIGHTBAR)) {
+               !settings->HasStampFlags(FE_STAMP_FLAG_DISABLE_RIGHTBAR)) {
         ReadMeterWidth();
         mPage = cFESettings::Get()->mData.mUnk010;
         if (mPage == PAGE_STANDINGS && !IsRegularSeason())

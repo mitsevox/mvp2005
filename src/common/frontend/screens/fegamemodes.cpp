@@ -6,6 +6,8 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/ondemandmanager.h"
+#include "common/frontend/screens/femainmenu.h"
+#include "common/frontend/screens/screens_all.h"
 
 #include <string.h>
 
@@ -103,7 +105,7 @@ bool cFEGameModes::OnDownReleased(int pad) {
 }
 
 // The pointer opens the screen it is on. The row MANAGER asks first.
-bool cFEGameModes::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEGameModes::OnPointer(cFEElement* element, int cell, int row, int column) {
     if (!strcmp(Get("MENU", true)
                     ->AsGridGroup()
                     ->GetSelectedCell()
@@ -117,6 +119,22 @@ bool cFEGameModes::OnPointer(cFEElement* element, int row, int column, int value
     }
     cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// The test of loading while the menus are up: puts the faces of four players on the screen, and
+// half of the time, by chance, goes on to the next screen.
+void cFEGameModes::ShowFaces() {
+    cFEShape* face1 = Get("FACE1", true)->AsShape();
+    cOnDemandManager::Get()->LoadFaceByKey(face1, PickRandomPlayer());
+    cFEShape* face2 = Get("FACE2", true)->AsShape();
+    cOnDemandManager::Get()->LoadFaceByKey(face2, PickRandomPlayer());
+    cFEShape* face3 = Get("FACE3", true)->AsShape();
+    cOnDemandManager::Get()->LoadFaceByKey(face3, PickRandomPlayer());
+    cFEShape* face4 = Get("FACE4", true)->AsShape();
+    cOnDemandManager::Get()->LoadFaceByKey(face4, PickRandomPlayer());
+    int chance = RangedRandInt(1000);
+    if (chance < 500)
+        cFEManager::Get()->GoToNextScreen(this);
 }
 
 // On the disc of a magazine the faces of the players are kept up to date.

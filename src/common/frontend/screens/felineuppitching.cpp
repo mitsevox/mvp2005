@@ -56,14 +56,14 @@ cFELineupPitching::cFELineupPitching(const char* name, bool visible, bool enable
 // Finds the parts of the screen, shows the user's team, and picks the player it was opened for.
 void cFELineupPitching::OnEnter() {
     cFEMenuScreen::OnEnter();
-    if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_IS_IN_DAILY_LOOP) {
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_IS_IN_DAILY_LOOP)) {
         mCanChangeTeam = false;
         ((cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR"))->LockLeague(true);
     } else {
         mCanChangeTeam = true;
     }
     mIsFranchise = cFESettings::Get()->IsFranchise();
-    mUpdateBackend = (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_UPDATE_BACKEND) != 0;
+    mUpdateBackend = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_UPDATE_BACKEND);
     mCell1 = Get("CELL1", true)->AsGridGroup();
     mCell2 = Get("CELL2", true)->AsGridGroup();
     mTeamSpin = Get("TEAMSG", true)->AsSpinGroup();

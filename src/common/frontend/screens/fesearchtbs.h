@@ -3,14 +3,16 @@
 #ifndef FESEARCHTBS_H
 #define FESEARCHTBS_H
 
+#include "common/database/picklist.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
 class cFENavBar;
 class cFEPlayerInfoBar;
+class cFETbPlayerInfo;
 class cFETextList;
 
-// Searches the players that the other teams of the franchise offer for trade. In progress.
+// Searches the players that the other teams of the franchise offer for trade.
 class cFESearchTbs : public cFEMenuScreen {
 public:
     cFESearchTbs(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -42,19 +44,23 @@ public:
     void ShowPlayerInfo();
     // Puts the player information bar away.
     void HidePlayerInfo();
-    void Unk804AB774();
+    void ListPlayers();
+    void ShowSelectedPlayer();
     void UpdateNavBar();
 
 private:
+    enum { COMMAND_BACK, COMMAND_TRADE, COMMAND_SORT, COMMAND_SHOW_INFO, COMMAND_HIDE_INFO };
+    enum { COLUMN_POSITION, COLUMN_NAME, COLUMN_RATING, COLUMN_TEAM, COLUMN_LEVEL };
+
     cFENavBar* mNavBar;
     cFEPlayerInfoBar* mPlayerInfoBar;
-    char mPad13C[0x4]; // Not read yet.
+    cFETbPlayerInfo* mPlayerInfo;
     cFEGridGroup* mCell;
     cFESpinGroup* mSpin;
     cFETextList* mSpinList;
-    char mPad14C[0x4]; // Not read yet.
-    int mUnk150;
-    char mPad154[0x400]; // Not read yet.
+    cPickListOf<int, 250> mPlayers;
+    int mSortColumn;
+    bool mIsDescending; // how the next sort of that column goes
 };
 
 #endif

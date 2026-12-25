@@ -1,19 +1,52 @@
 #include "common/frontend/screens/femainmenu.h"
 
+#include "common/ai/general/stadium.h"
+#include "common/assetmanager/assetmanager.h"
+#include "common/audio/audio.h"
 #include "common/database/databasetablemanager.h"
-#include "common/frontend/fedemo.h"
+#include "common/database/gamesettings.h"
+#include "common/database/ingamedata/backend.h"
+#include "common/database/playerlists.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
+#include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/festamps.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/screens_all.h"
+#include "common/inifile.h"
+#include "common/input/controllers.h"
 
 #include <string.h>
 
 // Set in the build for the magazine disc.
 extern int gOdmTest;
+
+// The names of the pictures of the stadiums.
+extern const char* lbl_8061A5AC[];
+
+// How many demonstrations have started. The debug text with the time the game has been up shows it.
+extern int gDemoCount;
+
+// Sets the volumes and the songs of the menus to the saved options, and starts the music.
+cFEMainMenu::cFEMainMenu(const char* name, bool visible, bool enabled, int x, int y, int width,
+                         int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mPopup(0) {
+    mIntro = 0;
+    mPointerX = 0;
+    mPointerY = 0;
+    mHasAsked = 0;
+    cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+    FrontendAudio* audio = FrontendAudio::Get();
+    for (int group = 0; group < NUM_VOLUME_GROUPS; group++)
+        audio->SetGroupVolume(group, settings->GetVolume(group), true);
+    audio->SetSongs(settings->mSongs);
+    FrontendAudio::Get()->Play(177);
+}
 
 // Has the database start over with the first name of its table. The build for the magazine disc
 // also shows faces of players.
@@ -24,15 +57,141 @@ void cFEMainMenu::Init() {
         cOnDemandManager::Get()->SetFileLimit(9);
 }
 
+// Starts the animation the screen comes in with. After the movie it is the special one, and the
+// screen gets the controller only once that has ended. The pictures of the title screen and of the
+// licenses are not needed any more.
+void cFEMainMenu::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    if (cFESettings::Get()->mStamp == FE_STAMP_PLAY_MOVIE) {
+        mIntro = FindAnim("ENTERSPECIAL");
+        if (mIntro) {
+            SetEnabled(false);
+            mIntro->Start();
+        }
+    } else {
+        FindAnim("ENTERREGULAR")->Start();
+    }
+    mDemo.ResetIdleTime();
+    mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    Get("GCMENU", true)->SetEnabled(true);
+    Get("GCMENU", true)->SetVisible(true);
+    navBar->AddAccept();
+    AddProfileButton(navBar, 0);
+    char file[128] = "title.";
+    strcat(file, "gsh");
+    lbl_8061E978->ReleaseShapeFile(file, 1);
+    strcpy(file, "license.");
+    strcat(file, "gsh");
+    lbl_8061E978->ReleaseShapeFile(file, 1);
+    if (gOdmTest)
+        Get("ODMTEST", true)->SetVisible(true);
+}
+
 // Stops loading the faces.
 void cFEMainMenu::OnExit() {
     if (gOdmTest)
         cOnDemandManager::Get()->CancelLoads();
 }
 
-// Draws a random number and does nothing with it.
-void cFEMainMenu::Unk804DEA24() {
-    RangedRandInt(87);
+// One of the stadiums, by its place in the list.
+unsigned int cFEMainMenu::PickRandomStadium() {
+    return RangedRandInt(NUM_STADIUM_ASSETS);
+}
+
+// The key of any player of any team, but for the last club of class A: 121 is its number, and the
+// draw stays below that.
+unsigned int PickRandomPlayer() {
+    unsigned int team = cFESettings::GetTeamKey(RangedRandInt(121));
+    cPlayerList<40> players;
+    players.Clear();
+    ListTeamPlayers(&players, team);
+    return players[RangedRandInt(players.GetCount())];
+}
+
+// The test of loading while the menus are up: puts the faces of four players on the screen. One
+// time in ten it loads 400 pictures of stadiums as well, and half of the time, by chance, it goes on
+// to the next screen.
+void cFEMainMenu::TestLoading() {
+    cFEShape* face = Get("FACE1", true)->AsShape();
+    cOnDemandManager::Get()->LoadFaceByKey(face, PickRandomPlayer());
+    cFEShape* face2 = Get("FACE2", true)->AsShape();
+    cOnDemandManager::Get()->LoadFaceByKey(face2, PickRandomPlayer());
+    cFEShape* face3 = Get("FACE3", true)->AsShape();
+    cOnDemandManager::Get()->LoadFaceByKey(face3, PickRandomPlayer());
+    cFEShape* face4 = Get("FACE4", true)->AsShape();
+    cOnDemandManager::Get()->LoadFaceByKey(face4, PickRandomPlayer());
+    int chance = RangedRandInt(100);
+    if (chance < 10) {
+        cOnDemandManager::Get()->ReleaseFinished();
+        for (int i = 0; i < 200; i++) {
+            int stadium = PickRandomStadium();
+            cOnDemandManager::Get()->LoadStadium(0, lbl_8061A5AC[stadium], 1.0f, true);
+            stadium = PickRandomStadium();
+            cOnDemandManager::Get()->LoadStadium(0, lbl_8061A5AC[stadium], 1.0f, true);
+            cOnDemandManager::Get()->ClearStadiums();
+        }
+        cOnDemandManager::Get()->DeleteStadiumBuffers();
+        cOnDemandManager::Get()->ReleaseFinished();
+    }
+    chance = RangedRandInt(1000);
+    if (chance < 500)
+        cFEManager::Get()->GoToNextScreen(this);
+}
+
+// Once the special animation is over a second one starts. A player whose profile is not saved is
+// then asked once whether to make one, and with no question open the screen gets the controller.
+// The demonstration starts when nobody has touched the controls for a while.
+void cFEMainMenu::Update() {
+    cFEMenuScreen::Update();
+    bool enabled = IsEnabled();
+    if (!enabled) {
+        if (mIntro && !mIntro->mPlaying) {
+            if (FindAnim("ENTERSPECIAL2"))
+                FindAnim("ENTERSPECIAL2")->Start();
+            if (!mPopup->IsEnabled()
+                && (!lbl_8061930C->GetStoredRowCount() || lbl_8061930C->IsStoredRowDirty(0))) {
+                if (!mHasAsked) {
+                    if (lbl_80621580)
+                        AskForProfile();
+                    mHasAsked = 1;
+                }
+            }
+            if (!mPopup->IsEnabled()) {
+                SetEnabled(true);
+                mDemo.ResetIdleTime();
+            }
+        }
+        enabled = IsEnabled();
+    }
+    if (enabled) {
+        if (mDemo.Update()) {
+            cFEManager::Get()->GetDemo()->SetIsSetUp(0);
+            cFEManager::Get()->GoToNextScreen(this);
+            gDemoCount++;
+        }
+    }
+    if (gOdmTest)
+        TestLoading();
+}
+
+// A pointer that moved would keep the demonstration from starting: its last place is compared with
+// 0. The GameCube has no pointer.
+void cFEMainMenu::Unk240() {
+    int x = 0;
+    int y = 0;
+    GetControllerBackendWord(GetId());
+    if (mPointerX == x) {
+        GetControllerBackendWord(GetId());
+        if (mPointerY == y)
+            return;
+    }
+    mDemo.ResetIdleTime();
+    GetControllerBackendWord(GetId());
+    mPointerX = x;
+    GetControllerBackendWord(GetId());
+    mPointerY = y;
 }
 
 // Any button keeps the demonstration from starting.
@@ -85,7 +244,7 @@ bool cFEMainMenu::OnPrevious(int pad) {
 void cFEMainMenu::OnQuitAnswer(int choice, cFEMenuScreen* owner) {}
 
 // The pointer opens the screen it is on. The row that quits the game asks first.
-bool cFEMainMenu::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEMainMenu::OnPointer(cFEElement* element, int cell, int row, int column) {
     mDemo.ResetIdleTime();
     cFEGridGroup* grid = Get("CELL", true)->AsGridGroup();
     if (element == grid) {
@@ -98,6 +257,28 @@ bool cFEMainMenu::OnPointer(cFEElement* element, int row, int column, int value)
         }
     }
     return false;
+}
+
+// The next screen is the one the selected row is named after, or none when a demonstration starts.
+// Without a demonstration the game takes the options that were saved.
+void cFEMainMenu::GetNextScreen(char* name) {
+    if (gOdmTest) {
+        strcpy(name, "GAMEMODES");
+        return;
+    }
+    if (mDemo.IsIdle())
+        strcpy(name, "");
+    else
+        strncpy(name,
+                Get("CELL", true)
+                    ->AsGridGroup()
+                    ->GetSelectedCell()
+                    ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                    ->mName,
+                16);
+    cGameSettings* settings = lbl_806192E0->GetGame(0)->GetSettings();
+    if (!settings->mIsDemo)
+        settings->CopyFrom(lbl_8061930C->GetSavedGameOptions());
 }
 
 // The selection in the menu is lit only while the screen has the controller.
