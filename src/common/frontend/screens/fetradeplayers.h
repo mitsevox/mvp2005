@@ -99,10 +99,10 @@ public:
     unsigned int GetSelectedPlayer();
     static void OnPlayerInfoClosed();
     static void OnRefusalClosed(int choice, cFEMenuScreen* owner);
-    static void OnTradeAnswer(int choice, cFETradePlayers* screen);
+    static void OnTradeAnswer(int choice, cFEMenuScreen* owner);
     bool HasSamePicks(const DatabaseLinkRow* trade, int section, cTradeSide* side);
     void MakeOffer();
-    static void OnTradeDone(int choice, cFETradePlayers* screen);
+    static void OnTradeDone(int choice, cFEMenuScreen* owner);
     void MarkPicks(cTradeSide* side);
     static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
     bool HasInfoOfOpponent();

@@ -112,9 +112,12 @@ extern const int sBodyTypeProfiles[];
 
 enum {
     SHORTEST_HEIGHT = 66,    // inches, the first of the list
-    FIRST_BIRTH_YEAR = 1961, // the years a player can be born in when the season is 2005
+    FIRST_SEASON = 2005,
+    FIRST_BIRTH_YEAR = 1961, // the years a player can be born in when the season is the first
     LAST_BIRTH_YEAR = 1987,
     LEFT_HANDED_STANCE = 39, // the place of the one stance that only left-handed batters have
+    LOWEST_SPEED = 36,       // the drawn player runs the slowest at this rating or less
+    HIGHEST_SPEED = 99,      // and the fastest at this one
     LAYER_PLAYER = 1         // the layer of the scene that the player is drawn in
 };
 
@@ -382,14 +385,12 @@ void cFECreateaplayer::OnExit() {
 // Fills the lists, then shows the player that is edited, or a new one that is average in everything
 // and plays first base. The player wears the uniform of the club, or one of any club without one.
 void cFECreateaplayer::OnEnter() {
-    float firstYear;
-    float lastYear;
     MEM_validateclasses();
     sOldOverrideHat = gOverrideHatDecision;
     sOldWearingHat = gWearingHat;
     MarkAnimModelsChanged();
-    firstYear = FIRST_BIRTH_YEAR;
-    lastYear = LAST_BIRTH_YEAR;
+    float firstYear = FIRST_BIRTH_YEAR;
+    float lastYear = LAST_BIRTH_YEAR;
     cFEMenuScreen::OnEnter();
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     mNavBar->Attach(this);
@@ -401,7 +402,7 @@ void cFECreateaplayer::OnEnter() {
     lbl_8061E978->AllocateTextureCaches(1);
     cTunablesList::Get()->LoadSecondary("script_createaplayer.txt");
     mKeyboard = (cFETKeyboard*)cFEManager::Get()->FindScreen("TKEYBOARD");
-    mKeyboard->SetMaxLength(10);
+    mKeyboard->SetMaxLength(MAX_FIRST_NAME);
     mKeyboard->SetDoneCallback(OnFirstNameTyped);
     mKeyboard->SetCancelCallback(OnKeyboardClosed);
     mKeyboard->SetEnabled(false);
@@ -418,10 +419,10 @@ void cFECreateaplayer::OnEnter() {
     mPages[PAGE_GENERAL]->SetEnabled(true);
     if (cFESettings::Get()->IsFranchise()) {
         int year = GetDayDate(cSeason::Get()->GetCurrentDay()).year;
-        if (year < 2005)
-            year = 2005;
-        firstYear += year - 2005;
-        lastYear += year - 2005;
+        if (year < FIRST_SEASON)
+            year = FIRST_SEASON;
+        firstYear += year - FIRST_SEASON;
+        lastYear += year - FIRST_SEASON;
     }
     mBirthYearList->SetRange(firstYear, lastYear, 1.0f, "%.0f");
     mJerseyNumberList->SetRange(0.0f, 99.0f, 1.0f, "%.0f");
@@ -711,8 +712,7 @@ void cFECreateaplayer::OnEnter() {
             database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_CHASEHARDBREAK, player, SPLIT_RIGHT);
         mChaseSliderVsRightList->SelectValue(chaseSliderVsRight);
 
-        int zone;
-        zone = database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_HIT_UL, player, SPLIT_LEFT);
+        int zone = database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_HIT_UL, player, SPLIT_LEFT);
         mZoneSpinsLeft[ZONE_TOP_LEFT]->Get("HOTCOLD", true)->AsTextList()->SetIndex(zone);
         mZoneArtLeft->Get("TOPLEFTC", true)->AsShapeList()->SetIndex(zone);
         zone = database->ReadAuxiliarySecondaryIntByKey(LRATTRIB_HIT_UM, player, SPLIT_LEFT);
@@ -965,6 +965,8 @@ void cFECreateaplayer::OnEnter() {
 
     int uniform;
     if (!team) {
+        // rand() % 30 is never in the range of the first test, so only the second one ever turns
+        // a uniform down.
         do {
             uniform = rand() % 30;
         } while ((uniform >= 30 && uniform <= 0x7FFFFFFF) || !ProfileLacksClassFlag08(uniform, 0));
@@ -1074,8 +1076,8 @@ void cFECreateaplayer::Update() {
     cPlayer* player = mScene->GetSinglePlayer();
     if (player) {
         cPlayerAppearance* appearance = &player->mAppearance;
-        strncpy(appearance->mLastName, mLastName, 13);
-        appearance->mLastName[13] = 0;
+        strncpy(appearance->mLastName, mLastName, MAX_LAST_NAME);
+        appearance->mLastName[MAX_LAST_NAME] = 0;
         appearance->mNameHash = HashString(appearance->mLastName, 0);
         appearance->mJerseyNumber = mJerseyNumber;
         appearance->mHeight = mHeight;
@@ -1122,6 +1124,7 @@ void cFECreateaplayer::Update() {
             isChanging = 1;
         if (player->IsLeftHanded(mBats, mThrows) != player->SceneSlot4()) {
             isChanging = 1;
+            // Any script but the wanted one, for the player to change to it below.
             mShownScript = mWantedScript - 1;
             if (!mShownScript)
                 mShownScript = mWantedScript + 1;
@@ -1378,7 +1381,7 @@ void cFECreateaplayer::ResetTrajectory(cFETextList* trajectories, int pitch, int
     switch (pitch) {
     case PITCHTYPE_NONE:
         *trajectory = TRAJECTORY_NONE;
-        trajectories->SelectValue(0);
+        trajectories->SelectValue(*trajectory);
         break;
     case PITCH_CHANGEUP:
         *trajectory = TRAJECTORY_DOWN;
@@ -1605,6 +1608,7 @@ void cFECreateaplayer::OnSpin(cFESpinGroup* spin, bool next) {
             }
             break;
         case PAGE_BODY:
+            // The command puts it forward again: only the meters are lit anew.
             mBodySide--;
             OnNavBar(COMMAND_NEXT_SIDE, 0);
             break;
@@ -1643,7 +1647,7 @@ void cFECreateaplayer::Unk240() {
     gWearingHat = sOldWearingHat;
     switch (mPage) {
     case PAGE_GENERAL:
-        if (row == 0 || row == 1)
+        if (row == ROW_FIRST_NAME || row == ROW_LAST_NAME)
             mNavBar->AddAt(1, 0, 14600, COMMAND_TYPE_NAME);
         else
             mNavBar->Remove(0);
@@ -1699,25 +1703,25 @@ void cFECreateaplayer::Unk240() {
         mNavBar->Remove(0);
         ReadPage(PAGE_PITCHER, row);
         mWantedScript = FindScript(SCRIPTPAGE_PITCHER, row, &mFieldSlot);
-        if (row == 5) {
+        if (row == ROW_PITCH2) {
             if (mShownPitches[0] != mPitch2List->GetValue()) {
                 SetUpPitch(mPitch2VelocityList, mPitch2List->GetValue(), mPitch2ControlList,
                            mPitch2MovementList, &mPitches[0].mTrajectory, mPitch2TrajectoryList);
                 mShownPitches[0] = mPitch2List->GetValue();
             }
-        } else if (row == 10) {
+        } else if (row == ROW_PITCH3) {
             if (mShownPitches[1] != mPitch3List->GetValue()) {
                 SetUpPitch(mPitch3VelocityList, mPitch3List->GetValue(), mPitch3ControlList,
                            mPitch3MovementList, &mPitches[1].mTrajectory, mPitch3TrajectoryList);
                 mShownPitches[1] = mPitch3List->GetValue();
             }
-        } else if (row == 15) {
+        } else if (row == ROW_PITCH4) {
             if (mShownPitches[2] != mPitch4List->GetValue()) {
                 SetUpPitch(mPitch4VelocityList, mPitch4List->GetValue(), mPitch4ControlList,
                            mPitch4MovementList, &mPitches[2].mTrajectory, mPitch4TrajectoryList);
                 mShownPitches[2] = mPitch4List->GetValue();
             }
-        } else if (row == 20) {
+        } else if (row == ROW_PITCH5) {
             if (mShownPitches[3] != mPitch5List->GetValue()) {
                 SetUpPitch(mPitch5VelocityList, mPitch5List->GetValue(), mPitch5ControlList,
                            mPitch5MovementList, &mPitches[3].mTrajectory, mPitch5TrajectoryList);
@@ -1760,7 +1764,7 @@ void cFECreateaplayer::Unk240() {
     }
 
     cPlayer* player = mScene->GetSinglePlayer();
-    float speed = (mSpeed - 36.0f) / 63.0f;
+    float speed = (mSpeed - (float)LOWEST_SPEED) / (HIGHEST_SPEED - LOWEST_SPEED);
     speed = CLAMP(speed, 0.0f, 1.0f);
     player->SetRunScale(1.0f);
     float slowest = player->mFloat728;
@@ -1795,6 +1799,7 @@ void cFECreateaplayer::ReadPage(int page, int row) {
         USTR_strcpyW(mFirstName, mFirstNameButton->GetText());
         name[0] = mFirstName[0];
         name[1] = '.';
+        // EA's slip: this copies 15 letters out of 14, which does no harm as the name has ended.
         for (int i = 0; i < 15; i++)
             name[i + 2] = mLastName[i];
         mNameText->SetText(name);
@@ -2110,13 +2115,14 @@ void cFECreateaplayer::OpenKeyboard() {
     }
 }
 
-// What the player does while a line of a page is selected, and where on the field.
+// What the player does while a line of a page is selected, and where on the field. EA's slip: the
+// lines of the last page in the list are read on past its end, until a page has another number.
 const char* cFECreateaplayer::FindScript(int page, int row, int* fieldSlot) {
     int best = 0;
     int count = NUM_SCRIPTS;
-    int i;
-    for (i = 0; i < count && sScripts[i].mPage != page; i++) {
-    }
+    int i = 0;
+    while (i < count && sScripts[i].mPage != page)
+        i++;
     if (i != count) {
         best = i;
         while (sScripts[i].mPage == page) {
@@ -2508,7 +2514,7 @@ int cFECreateaplayer::UpdateWeight() {
     return weight;
 }
 
-// The bone that a meter of the body page scales. The meters up to the right forearm scale more than
+// The bone that a meter of the body page scales. The meters up to the right biceps scale more than
 // one, which TransferMeter knows itself; for them the answer means nothing.
 int cFECreateaplayer::GetBone(int meter) {
     int bone = SCALED_L_FOREARM;
@@ -3086,14 +3092,14 @@ void cFECreateaplayer::OnNavBar(int command, int pad) {
     case COMMAND_TYPE_NAME:
         if (mGrid && mPage == PAGE_GENERAL) {
             int line = mGrid->GetRow();
-            if (line == 0 && mFirstNameButton->IsEnabled()) {
+            if (line == ROW_FIRST_NAME && mFirstNameButton->IsEnabled()) {
                 mKeyboard->SetText(0);
-                mKeyboard->SetMaxLength(10);
+                mKeyboard->SetMaxLength(MAX_FIRST_NAME);
                 mKeyboard->SetDoneCallback(OnFirstNameTyped);
                 OpenKeyboard();
-            } else if (line == 1 && mLastNameButton->IsEnabled()) {
+            } else if (line == ROW_LAST_NAME && mLastNameButton->IsEnabled()) {
                 mKeyboard->SetText(0);
-                mKeyboard->SetMaxLength(13);
+                mKeyboard->SetMaxLength(MAX_LAST_NAME);
                 mKeyboard->SetDoneCallback(OnLastNameTyped);
                 OpenKeyboard();
             }
@@ -3273,8 +3279,7 @@ void cFECreateaplayer::LightZone() {
 
 // Puts the lights of all squares of both pictures out.
 void cFECreateaplayer::ClearZones() {
-    cFEButton* square;
-    square = mZoneArtLeft->Get("TOPLEFTSQUARE", true)->AsButton();
+    cFEButton* square = mZoneArtLeft->Get("TOPLEFTSQUARE", true)->AsButton();
     square->SetHighlighted(false);
     square->SetEnabled(false);
     square->SetVisible(false);

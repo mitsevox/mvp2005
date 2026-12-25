@@ -53,8 +53,7 @@ void cFETradePlayers::OnEnter() {
     mShowsMoney = mUsesBudget && cFESettings::Get()->IsDynasty() &&
                   lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1;
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, (void (*)())OnPlayerInfoClosed, 0, 1, 1, 1,
-                                !isFranchise);
+    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, OnPlayerInfoClosed, 0, 1, 1, 1, !isFranchise);
     mUser.mUnk0 = 0;
     mOpp.mUnk0 = 1;
     mUser.mPlayerCount = 0;
@@ -115,7 +114,7 @@ void cFETradePlayers::OnEnter() {
             unsigned int team = lbl_8061930C->GetPlayerTeam(cFESettings::Get()->mData.mUnk070);
             if (team) {
                 mOpp.SelectTeam(team);
-                cFESettings::Get()->mData.mUnk070 = 0;
+                cFESettings::Get()->mData.SetUnk070(0);
             } else {
                 mOpp.SelectTeam(cFESettings::GetDefaultTeamKey());
             }
@@ -410,7 +409,7 @@ void cFETradePlayers::PickPlayer(unsigned int player) {
 // Another league or team was turned to. A team of the other side's club is passed over, and with
 // another team the picks of that side are gone.
 void cFETradePlayers::OnSpin(cFESpinGroup* spin, bool next) {
-    for (int i = 0; i <= 1; ++i) {
+    for (int i = 0; i < 2; ++i) {
         cTradeSide* side = i == 0 ? &mUser : &mOpp;
         cTradeSide* other = i == 0 ? &mOpp : &mUser;
         if (spin == side->mLeagueSpin)
@@ -423,6 +422,7 @@ void cFETradePlayers::OnSpin(cFESpinGroup* spin, bool next) {
                 else
                     side->mTeamSpin->SpinNext();
             }
+            // This asks about the side in use, not about the one of this turn of the loop.
             bool isActive = lbl_8061930C->IsTeamActive(mSide->GetTeam());
             side->mLeagueSpin->SetEnabled(isActive);
             if (spin == side->mLeagueSpin) {
@@ -573,7 +573,7 @@ bool cFETradePlayers::OnButton2(int pad) {
             popup->Open();
         }
     } else {
-        confirm->Set(this, cFETradeConfirm::TRADE_BY_USER, (cFEPopupCallback)OnTradeAnswer,
+        confirm->Set(this, cFETradeConfirm::TRADE_BY_USER, OnTradeAnswer,
                      lbl_8061930C->GetOrganization(mOpp.GetTeam()),
                      lbl_8061930C->GetOrganization(mUser.GetTeam()),
                      Max(mUser.mPickCount, mOpp.mPickCount));
@@ -787,8 +787,8 @@ void cFETradePlayers::MakeOffer() {
         MakeTrade(&trade);
         popup->Save();
         FormatTrade(text, &trade);
-        popup->Set(this, (cFEPopupCallback)OnTradeDone, MayNotLeave, text, 1, -1, 1,
-                   lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+        popup->Set(this, OnTradeDone, MayNotLeave, text, 1, -1, 1, lbl_8061977C->GetText(9950),
+                   0, 0, 0, 0, false);
     } else {
         popup->Save();
         popup->Set(this, OnRefusalClosed, MayNotLeave, 9101, 1, -1, 1, 9950, 0, 0, 0, 0, false);
@@ -802,13 +802,14 @@ void cFETradePlayers::MakeOffer() {
 void cFETradePlayers::OnRefusalClosed(int choice, cFEMenuScreen* owner) {}
 
 // The answer to the question whether to make the trade.
-void cFETradePlayers::OnTradeAnswer(int choice, cFETradePlayers* screen) {
+void cFETradePlayers::OnTradeAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 1)
-        screen->MakeOffer();
+        ((cFETradePlayers*)owner)->MakeOffer();
 }
 
 // The trade is made: both sides start over with their new players.
-void cFETradePlayers::OnTradeDone(int choice, cFETradePlayers* screen) {
+void cFETradePlayers::OnTradeDone(int choice, cFEMenuScreen* owner) {
+    cFETradePlayers* screen = (cFETradePlayers*)owner;
     cTradeSide* sides[2] = {&screen->mUser, &screen->mOpp};
     for (int i = 0; i < 2; ++i)
         sides[i]->mPickCount = 0;
@@ -914,7 +915,7 @@ void cFETradePlayers::WriteTrade(cTradeSide* first, cTradeSide* second, Database
     ClearDatabaseLinkRow(trade);
     WriteDatabaseLinkRowKeysAndTag(trade, first->GetTeam(), second->GetTeam(),
                                    cSeason::Get()->GetCurrentDay());
-    for (int i = 0; i <= 1; ++i) {
+    for (int i = 0; i < 2; ++i) {
         cTradeSide* side = i == 0 ? first : second;
         for (int j = 0; j < side->mPickCount; ++j)
             AppendDatabaseLinkSectionWord(trade, i, side->mPicks[j]);
@@ -924,7 +925,7 @@ void cFETradePlayers::WriteTrade(cTradeSide* first, cTradeSide* second, Database
 // Shows a trade on two sides: the teams and the players whom they give.
 void cFETradePlayers::ReadTrade(const DatabaseLinkRow* trade, cTradeSide* first,
                                 cTradeSide* second) {
-    for (int i = 0; i <= 1; ++i) {
+    for (int i = 0; i < 2; ++i) {
         cTradeSide* side = i == 0 ? first : second;
         side->SelectTeam(GetDatabaseLinkSectionKey(trade, i));
         side->mPickCount = CountDatabaseLinkSectionWords(trade, i);
@@ -943,7 +944,7 @@ void cFETradePlayers::SayRowDisabled() {
 
 // Puts the players of each side of a trade in order, the best first.
 void cFETradePlayers::SortTrade(DatabaseLinkRow* trade) {
-    for (int i = 0; i <= 1; ++i) {
+    for (int i = 0; i < 2; ++i) {
         unsigned int players[MAX_PICKS];
         int count = CountDatabaseLinkSectionWords(trade, i);
         int j = 0;

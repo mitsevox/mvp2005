@@ -46,6 +46,15 @@ public:
         NUM_PAGES
     };
 
+    // Lines of the general page.
+    enum eGeneralRow { ROW_FIRST_NAME, ROW_LAST_NAME };
+
+    // Lines of the pitcher's page: the ones that say which pitch it is. Four more follow each.
+    enum ePitcherRow { ROW_PITCH2 = 5, ROW_PITCH3 = 10, ROW_PITCH4 = 15, ROW_PITCH5 = 20 };
+
+    // How many letters a name can have.
+    enum { MAX_FIRST_NAME = 10, MAX_LAST_NAME = 13 };
+
     // The boxes that ShowMessage can open.
     enum eMessage {
         MESSAGE_NO_ROOM,     // there are 25 created players already
@@ -260,6 +269,7 @@ private:
     int mUnk138;                      // Nothing in the class reads it.
     cPlayerList<40> mUnk13C;          // 0x13C nothing uses it
     Slot mSlots[NUM_CREATED_PLAYERS]; // 0x1F4
+    // Where the point for a height would be on a chart. Stored and never read.
     float mMeterStepX;                // 0x320
     float mMeterStepY;                // 0x324
     float mMeterX;                    // 0x328
@@ -267,8 +277,8 @@ private:
 
     // The player as the pages say it, in the numbers of the database.
     int mSalary;             // 0x330 steps of the lowest salary
-    char mFirstName[11];     // 0x334
-    char mLastName[14];      // 0x33F
+    char mFirstName[MAX_FIRST_NAME + 1]; // 0x334
+    char mLastName[MAX_LAST_NAME + 1];   // 0x33F
     int mBirthDay;           // 0x350
     int mBirthMonth;         // 0x354 from 0
     int mBirthYear;          // 0x358

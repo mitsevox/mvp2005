@@ -161,20 +161,20 @@ void cFEDepthchart::OnEnter() {
     if (!movesAllowed || (hasDeadline && cSeason::Get()->IsTradeDeadlineOver())) {
         cFEGridGroup* batting = mLeftOverlay->Get("BATTING", true)->AsGridGroup();
         cFEGridGroup* pitching = mLeftOverlay->Get("PITCHING", true)->AsGridGroup();
-        batting->SetCellEnabled(0, 0, false);
-        pitching->SetCellEnabled(0, 0, false);
-        batting->SetCellEnabled(1, 0, false);
-        pitching->SetCellEnabled(1, 0, false);
+        batting->SetCellEnabled(OPTION_TRADE_1, 0, false);
+        pitching->SetCellEnabled(OPTION_TRADE_1, 0, false);
+        batting->SetCellEnabled(OPTION_TRADE_2, 0, false);
+        pitching->SetCellEnabled(OPTION_TRADE_2, 0, false);
         batting->SetRow(0);
         pitching->SetRow(0);
     }
     if (!movesAllowed) {
         cFEGridGroup* batting = mLeftOverlay->Get("BATTING", true)->AsGridGroup();
         cFEGridGroup* pitching = mLeftOverlay->Get("PITCHING", true)->AsGridGroup();
-        batting->SetCellEnabled(2, 0, false);
-        pitching->SetCellEnabled(2, 0, false);
-        batting->SetCellEnabled(3, 0, false);
-        pitching->SetCellEnabled(3, 0, false);
+        batting->SetCellEnabled(OPTION_MOVE_1, 0, false);
+        pitching->SetCellEnabled(OPTION_MOVE_1, 0, false);
+        batting->SetCellEnabled(OPTION_MOVE_2, 0, false);
+        pitching->SetCellEnabled(OPTION_MOVE_2, 0, false);
         batting->SetRow(0);
         pitching->SetRow(0);
     }
@@ -536,11 +536,11 @@ void cFEDepthchart::DoStep(int step, bool playSound) {
             cFESettings::Get()->mData.mUnk590 = 1;
             cFEScreenData* data = &cFESettings::Get()->mData;
             data->mUnk594 = mPlayerInfoBar->GetPlayer2();
-            if (strcmp(option, "TRADE") == 0) {
+            if (!strcmp(option, "TRADE")) {
                 cFEScreenData* data = &cFESettings::Get()->mData;
                 data->mUnk60C = mPlayerInfoBar->GetPlayer2();
             }
-            if (strcmp(option, "CONTRACT") == 0) {
+            if (!strcmp(option, "CONTRACT")) {
                 cFEScreenData* data = &cFESettings::Get()->mData;
                 data->mContractPlayer = mPlayerInfoBar->GetPlayer2();
             }
@@ -553,11 +553,11 @@ void cFEDepthchart::DoStep(int step, bool playSound) {
             cFESettings::Get()->mData.mUnk590 = 1;
             cFEScreenData* data = &cFESettings::Get()->mData;
             data->mUnk594 = mPlayerInfoBar->GetPlayer2();
-            if (strcmp(option, "TRADE") == 0) {
+            if (!strcmp(option, "TRADE")) {
                 cFEScreenData* data = &cFESettings::Get()->mData;
                 data->mUnk60C = mPlayerInfoBar->GetPlayer2();
             }
-            if (strcmp(option, "CONTRACT") == 0) {
+            if (!strcmp(option, "CONTRACT")) {
                 cFEScreenData* data = &cFESettings::Get()->mData;
                 data->mContractPlayer = mPlayerInfoBar->GetPlayer2();
             }

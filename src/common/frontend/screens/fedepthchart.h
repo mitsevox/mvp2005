@@ -30,6 +30,15 @@ public:
     // What the user is choosing.
     enum eState { STATE_POSITIONS = -1, STATE_PLAYERS, STATE_OPTIONS };
 
+    // The rows of the options for a player that can be taken away. The names of the buttons are in
+    // the layout.
+    enum eOption {
+        OPTION_TRADE_1, // off after the trade deadline
+        OPTION_TRADE_2,
+        OPTION_MOVE_1, // these two only while roster moves are allowed
+        OPTION_MOVE_2
+    };
+
     enum eStep {
         STEP_UPDATE, // fills the list of players again
         STEP_ON,
