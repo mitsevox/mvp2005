@@ -1035,8 +1035,8 @@ void cFEFTeamGoals::ShowStandings() {
         int losses;
         if (HasLeagueHalves(league)) {
             // These two columns count the games that the schedule marks.
-            wins = tables->ReadLookupPairIntByKey(2, team, 1);
-            losses = tables->ReadLookupPairIntByKey(3, team, 1);
+            wins = tables->ReadLookupPairIntByKey(TEAM_RECORD_ROW_MARKED_WINS, team, 1);
+            losses = tables->ReadLookupPairIntByKey(TEAM_RECORD_ROW_MARKED_LOSSES, team, 1);
         } else {
             wins = (int)tables->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
             losses = (int)tables->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
