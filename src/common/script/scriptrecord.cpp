@@ -1,6 +1,7 @@
 // The script records: the commands each track of a script runs, read from the tuning files.
-#include "scriptflow.h"
+#include "scriptrecord.h"
 #include "scriptcommandcontext.h"
+#include "common/ai/player/player.h"
 #include "gamelib/gamelib.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -104,7 +105,61 @@ int cScriptTrackSequence::RunCommand(cScriptCommandContext* context, int track, 
     return 2;
 }
 
-extern const char* lbl_8061BD80;              // Names of the actors a track can control.
+// Retires a lone skippable action before appending the scripted action.
+void SubmitScriptAction(cPlayer* player, cPlayerAction* action)
+{
+    cPlayerAction* active = player->mActions;
+    if (active && CountLinkedActions(active) == 1 && active->IsFinished(player, 0))
+        player->SetActions(0, 0);
+
+    player->AppendActions(action, 1);
+}
+
+// The choices the script editor shows for the idle goal.
+int gIdleUrgency;
+int gIdleIntensity;
+int gIdleAccuracy;
+
+// Turns the choices the script editor shows into the values the idle goal takes.
+void ResolveIdleGoalSettings(int& urgency, int& intensity, int& accuracy)
+{
+    switch (gIdleUrgency) {
+    case 0:
+        urgency = 1;
+        break;
+    case 2:
+        urgency = 3;
+        break;
+    case 1:
+    default:
+        urgency = 2;
+        break;
+    }
+    switch (gIdleIntensity) {
+    case 0:
+        intensity = 1;
+        break;
+    case 2:
+        intensity = 3;
+        break;
+    case 1:
+    default:
+        intensity = 2;
+        break;
+    }
+    switch (gIdleAccuracy) {
+    case 0:
+        accuracy = 4;
+        break;
+    case 1:
+    default:
+        accuracy = 5;
+        break;
+    case 2:
+        accuracy = 10;
+        break;
+    }
+}
 
 // Starts with no commands on any track.
 cScript::cScript() : cTunables(0x916112DD)
@@ -141,7 +196,7 @@ void cScript::Register()
         sprintf(label, "UseActor%d", i + 1);
         AddBool(label, &mActorTracks[i].mEnabled, "", "0");
         sprintf(label, "Actor%dRole", i + 1);
-        AddEnum(label, &mActorTracks[i].mActorSelector, lbl_8061BD80);
+        AddEnum(label, &mActorTracks[i].mActorSelector, gActorNames);
         sprintf(label, "actor%dlist", i + 1);
         AddParsable("linearscript", label, &mActorTracks[i].mSequence,
                     "cTeleportActor,cPlayAnimation,cScriptRunGoal,cScriptIdleGoal,"

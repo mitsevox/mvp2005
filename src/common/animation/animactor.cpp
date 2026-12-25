@@ -2,7 +2,7 @@
 // is the object's start (0x8026C65C, the first constructor) to ClearTrack (0x8026CE18).
 #include "common/main/tp.h"
 #include "common/script/scriptrequest.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/animation/animactor.h"
 
 const char* gActorStuffName = "Actor Stuff";    // nothing reads this one

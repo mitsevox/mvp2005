@@ -4,7 +4,7 @@
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/render/stadiumrender.h"
 #include "common/script/scriptrequest.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/animation/animationmarkers.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "gamelib/animlib/animgraph.h"

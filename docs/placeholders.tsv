@@ -81,7 +81,7 @@ declared	cChooseContext::Unk80256BFC	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256C30	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256CB4	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256EBC	src/common/ai/player/player.h
-declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
+declared	cChooser::ChooserSlot13	src/gamelib/animlib/animrecord.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
 declared	cFEFRightBar::SetUnk144	src/common/frontend/screens/fefrightbar.h
@@ -929,6 +929,8 @@ symbol	kUnk805E50CC	0x805E50CC
 symbol	gUnk8060F700	0x8060F700
 symbol	sUnk8061B3DC	0x8061B3DC
 symbol	gBigSizeUnk3	0x8061B944
+symbol	gScriptDemoUnk0	0x8061C3A4
+symbol	gScriptDemoUnk4	0x8061C3A8
 symbol	gUnk8061CBCC	0x8061CBCC
 symbol	gUnk8061D134	0x8061D134
 symbol	gUnk8061D18C	0x8061D18C
@@ -998,8 +1000,6 @@ symbol	gUnk8061EE08	0x8061EE08
 symbol	gUnk8061EE20	0x8061EE20
 symbol	gUnk8061F67C	0x8061F67C
 symbol	gUnk806279CC	0x806279CC
-symbol	gUnk8068B7BC	0x8068B7BC
-symbol	gUnk8068B7C4	0x8068B7C4
 symbol	sTuningUnkCCF0	0x8068CCF0
 symbol	gUnk8068CD10	0x8068CD10
 symbol	sUnkColor	0x8068E0E0

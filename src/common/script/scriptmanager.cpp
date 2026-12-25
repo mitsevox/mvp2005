@@ -4,7 +4,6 @@
 #include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptinput.h"
-#include "common/script/scriptpresentation.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/bench/benchai.h"
 #include "common/ai/bullpen/bullpenai.h"
@@ -33,21 +32,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-// How many variants each script comes in.
-extern int lbl_805C9758[SCRIPT_COUNT];
-// How many cameras the demo shows each script from, and which scripts have a version for each side.
-extern int lbl_8061BE34[SCRIPT_COUNT];
-extern int lbl_8061C0EC[SCRIPT_COUNT];
-extern int lbl_8061C3A4;
-extern int lbl_8061C3A8;
-extern int lbl_8061C3AC;
 // Set for a script that the demo or the debug menu starts, and for a chosen camera, which is the word
 // after it, counted from 1.
 extern int lbl_80621518;
 extern bool gOverRideCameraSelection;
 extern int gCameraSelection;
-// Keeps the big screen from showing scripts when set.
-extern bool gDisableJumbotronContent;
 extern const char* lbl_80620150;
 // Whether the script demo runs.
 extern bool gScriptDemoLoopOn;
@@ -55,6 +44,41 @@ extern bool gScriptDemoLoopOn;
 extern bool gOverRideGameIntensity;
 extern int gGameIntensity;
 extern ResourceTagStore* lbl_8061EA68;
+
+// Keeps the big screen from showing scripts when set.
+bool gDisableJumbotronContent = true;
+
+// How many cameras the demo shows each script from. It skips a script without one.
+int gScriptCameraCounts[SCRIPT_COUNT] = {
+    1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 1, 3, 3, 2, 2, // 0
+    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, // 20
+    2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 6, 1, 1, 1, 1, 1, // 40
+    1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, // 60
+    1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 1, 1, 2, 1, // 80
+    1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 100
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 120
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 140
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 160
+};
+
+// Which scripts have a version for each side.
+int gScriptHasSides[SCRIPT_COUNT] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, // 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 20
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 40
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 60
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 80
+    0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 100
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 120
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 140
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 160
+};
+
+// What StopDemo resets with the demo. Nothing reads either.
+int gScriptDemoUnk0 = -1;
+int gScriptDemoUnk4 = 0;
+// What the demo writes under DMA USAGE. No code adds to it.
+int gScriptDemoDmaUsage = 0;
 
 const ScriptDispatchRequest kNoRequest;
 const ScriptDispatchArguments kNoArguments;
@@ -118,7 +142,7 @@ void cScriptManager::ResetForNewScene()
 void cScriptManager::StartQueuedScript(ScriptId id, cScriptRequestList* list, int unk8, int reason,
                                        int team, ScriptDispatchArguments arguments)
 {
-    int count = lbl_805C9758[id];
+    int count = GetScriptVariantCount(id);
     int variant = -1;
     if (mVariantWeights[id]) {
         if (count <= 0)
@@ -1319,9 +1343,9 @@ void cScriptManager::StartPlateCross()
         cScriptRequestList list;
         ScriptId script = SCRIPT_HOMERUN_GENERIC_PLATE_CROSS;
         int side = batter->mInt708;
-        cInGameTeam* team = game->mGame.GetState()->GetTeam(side);
-        int score = team->GetRuns();
-        int otherScore = game->mGame.GetState()->GetTeam(!side)->GetRuns();
+        cInGameTeam* team = game->GetTeam(side);
+        int score = game->GetTeam(side)->GetRuns();
+        int otherScore = game->GetTeam(!side)->GetRuns();
         if (team->mRecord.mKey == 0xB87DA69 && (score == otherScore || score == otherScore + 1))
             script = SCRIPT_HOMERUN_REDSOX_PLATE_CROSS;
         switch (batter->cPlayerRatings::Get(PLAYERATTRIB_AUDIOID)) {
@@ -2142,8 +2166,8 @@ void cScriptManager::StopDemo()
 {
     mDemo.Reset();
     gScriptDemoLoopOn = false;
-    lbl_8061C3A4 = -1;
-    lbl_8061C3A8 = 0;
+    gScriptDemoUnk0 = -1;
+    gScriptDemoUnk4 = 0;
 }
 
 // Would log what the script demo plays. The game leaves it empty.
@@ -2164,7 +2188,7 @@ void cScriptManager::UpdateDemo()
         mDemo.mActive = 1;
         char fileName[50];
         sprintf(fileName, "script_demo_loop_stadium_%02d.csv", mScene->mBackend->mConditions->mStadium);
-        lbl_8061C3A8 = 0;
+        gScriptDemoUnk4 = 0;
         // EA's buffer is too short: the line needs 62 bytes.
         char header[50];
         strcpy(header, "SCRIPT NAME, SCRIPT NUMBER, LAUNCH NUMBER, DUGOUT, DMA USAGE\n");
@@ -2175,7 +2199,7 @@ void cScriptManager::UpdateDemo()
             mDemo.mWaiting = 0;
             mDemo.mNextFrame = mScene->mFrameCount + 60;
             char usage[50];
-            sprintf(usage, "%d\n", lbl_8061C3AC);
+            sprintf(usage, "%d\n", gScriptDemoDmaUsage);
             LogDemo(usage);
             if (mDemo.mScript >= SCRIPT_COUNT)
                 StopDemo();
@@ -2197,7 +2221,7 @@ void cScriptManager::UpdateDemo()
         char line[300];
         sprintf(line, "%s,%d,%d,%s,", list.mRequests[0].mName, mDemo.mVariant, mDemo.mCamera, dugout);
         LogDemo(line);
-        lbl_8061C3AC = 0;
+        gScriptDemoDmaUsage = 0;
         mDemo.mWaiting = 1;
         AdvanceDemo();
     }
@@ -2208,15 +2232,15 @@ void cScriptManager::UpdateDemo()
 void cScriptManager::AdvanceDemo()
 {
     ++mDemo.mCamera;
-    if (mDemo.mCamera < lbl_8061BE34[mDemo.mScript])
+    if (mDemo.mCamera < gScriptCameraCounts[mDemo.mScript])
         return;
     mDemo.mCamera = 0;
     ++mDemo.mVariant;
-    if (mDemo.mVariant < lbl_805C9758[mDemo.mScript])
+    if (mDemo.mVariant < GetScriptVariantCount(mDemo.mScript))
         return;
     mDemo.mVariant = 0;
     bool next = false;
-    if (lbl_8061C0EC[mDemo.mScript] && mDemo.mSide == 0)
+    if (gScriptHasSides[mDemo.mScript] && mDemo.mSide == 0)
         mDemo.mSide = 1;
     else
         next = true;
@@ -2224,7 +2248,7 @@ void cScriptManager::AdvanceDemo()
         mDemo.mSide = 0;
         for (int script = mDemo.mScript + 1; script <= SCRIPT_COUNT; ++script) {
             mDemo.mScript = script;
-            if (lbl_8061BE34[script] > 0)
+            if (gScriptCameraCounts[script] > 0)
                 break;
         }
     }
