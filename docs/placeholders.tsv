@@ -86,7 +86,6 @@ declared	cChooseContext::Unk80256C30	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256CB4	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256EBC	src/common/ai/player/player.h
 declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
-declared	cCrowdRender::ClientSlot5	src/common/render/scenerender.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
 declared	cFECreateaplayer::Unk240	src/common/frontend/screens/fecreateaplayer.h
@@ -684,6 +683,7 @@ symbol	Slot48__9cPadInput	0x802DE304
 symbol	Slot4__16cPadInputManager	0x802DE340
 symbol	ClientSlot5__10cDebugText	0x80303F28
 symbol	Slot3__18cActorRenderClient	0x803043D0
+symbol	ClientSlot5__12cCrowdRender	0x80306B58
 symbol	Slot8__16cParticleEmitter	0x8030C584
 symbol	Slot8__9cFxSystem	0x8030CCC4
 symbol	ClientSlot5__16cParticleManager	0x8030D2E4

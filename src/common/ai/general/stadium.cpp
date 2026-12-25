@@ -830,7 +830,7 @@ void cStadium::CullSection(int section, cCrowdRender* crowd, RenderModelGroupSlo
 {
     bool isVisible = CullSection(groups, section);
     if (cullCrowd)
-        SetRenderCollectionComponentFlag(crowd, GetCrowdSection(section), isVisible);
+        crowd->SetSectionVisible(GetCrowdSection(section), isVisible);
 }
 
 // Hides the squares of a model that the camera can't see, all but the one around home plate.

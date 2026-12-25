@@ -12,9 +12,6 @@
 void LoadUnk802B9098(const char* path);
 void ReleaseUnk802B90EC();
 
-// Changes what the people in the stands do.
-extern "C" void fn_80306AC0(cCrowdRender* crowd, int animation);
-
 // The tables start empty: no reaction to any play, and no shouts.
 CrowdSounds::CrowdSounds()
 {
@@ -215,7 +212,7 @@ void CrowdSounds::Update()
             gCrowdAnimation = gForcedCrowdAnimation - 1;
             for (int i = 0; i <= gLastCrowdScene; ++i) {
                 if (gCrowdScenes[i]) {
-                    fn_80306AC0(gCrowdScenes[i]->mCrowd, gCrowdAnimation);
+                    gCrowdScenes[i]->mCrowd->SetAnimation(gCrowdAnimation);
                 }
             }
             gCrowdAnimationFrames = 10;
@@ -366,7 +363,7 @@ void CrowdSounds::SetAnimation(int animation, int seconds)
 {
     for (int i = 0; i <= gLastCrowdScene; ++i) {
         if (gCrowdScenes[i]) {
-            fn_80306AC0(gCrowdScenes[i]->mCrowd, animation);
+            gCrowdScenes[i]->mCrowd->SetAnimation(animation);
         }
     }
     gCrowdAnimation = animation;
@@ -377,7 +374,7 @@ void CrowdSounds::SetAnimation(int animation, int seconds)
 void CrowdSounds::StopAnimation()
 {
     for (int i = 0; i <= gLastCrowdScene; ++i) {
-        fn_80306AC0(gCrowdScenes[i]->mCrowd, CROWD_ANIM_IDLE);
+        gCrowdScenes[i]->mCrowd->SetAnimation(CROWD_ANIM_IDLE);
     }
     gCrowdAnimation = CROWD_ANIM_IDLE;
     gCrowdAnimationFrames = 0;

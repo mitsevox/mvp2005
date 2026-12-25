@@ -6,35 +6,7 @@
 #define SCENERENDER_H
 
 #include "common/animation/animactor.h"
-
-// The spectators in the stands ("CrowdRender", constructor 0x80306494).
-class cCrowdRender : public cAnimClient {
-public:
-    cCrowdRender(cTPScene* scene);
-    virtual ~cCrowdRender();
-    virtual void ClientSlot5();
-    virtual void Update();
-    // Draws the spectators near the camera, who are models of their own.
-    virtual void Draw3D();
-
-    // Sits everyone down again for another game.
-    void Reset();
-
-    void SetAttendance(float attendance) { mAttendance = attendance; }
-
-    int mIsShown; // 0x24 whether the spectators are drawn
-
-private:
-    char mPad28[0x1E4];
-
-public:
-    RenderModelCollection* mCollection; // 0x20C the spectators, in the squares they sit in
-
-private:
-    char mPad210[0xC4];
-    float mAttendance; // 0x2D4 the part of the park that is full
-    char mPad2D8[0xC];
-};
+#include "common/render/crowdrender.h"
 
 // The ballpark's flags ("FlagRender", constructor 0x80308D30).
 class cFlagRender : public cAnimClient {
