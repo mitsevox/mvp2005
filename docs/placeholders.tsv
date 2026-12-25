@@ -84,8 +84,6 @@ declared	cChooseContext::Unk80256EBC	src/common/ai/player/player.h
 declared	cChooser::ChooserSlot13	src/gamelib/animlib/animrecord.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
-declared	cFECreateaplayer::Unk240	src/common/frontend/screens/fecreateaplayer.h
-declared	cFEDepthchart::Unk248	src/common/frontend/screens/fedepthchart.h
 declared	cFEFRetirement::Unk240	src/common/frontend/screens/fefretirement.h
 declared	cFEFRightBar::SetUnk144	src/common/frontend/screens/fefrightbar.h
 declared	cFEItemList::SetUnk20	src/common/frontend/feitemlist.h
@@ -96,6 +94,7 @@ declared	cFEManager::SetUnkC0	src/common/frontend/femanager.h
 declared	cFEPitchDisplay::Unk10	src/common/frontend/ingame/fepitchdisplay.h
 declared	cFEPlayerStats::Unk240	src/common/frontend/screens/feplayerstats.h
 declared	cFEScreenData::GetUnk644	src/common/frontend/fesettings.h
+declared	cFEScreenData::SetUnk070	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk4C4	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk580	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk588	src/common/frontend/fesettings.h
@@ -105,7 +104,6 @@ declared	cFEScreenData::SetUnk65C	src/common/frontend/fesettings.h
 declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnkBit6	src/common/frontend/feshape.h
 declared	cFEStaffInfoBar::HasUnk18C	src/common/frontend/screens/festaffinfobar.h
-declared	cFETradePlayers::Unk258	src/common/frontend/screens/fetradeplayers.h
 declared	cFielderAIUnkC4::GetUnk10	src/common/ai/fielder/liveplayai.h
 declared	cFielderAIUnkC4::GetUnk8	src/common/ai/fielder/liveplayai.h
 declared	cFielderAIUnkC4::SetUnk10	src/common/ai/fielder/liveplayai.h
@@ -789,9 +787,8 @@ symbol	Unk80450C44__12cFEDaysGames	0x80450C44
 symbol	Unk240__12cFEDaysGames	0x80451D40
 symbol	Unk230__16cFELineupDefenseii	0x80453BA8
 symbol	Unk258__16cFELineupDefenseP10cFEElementiii	0x80453C8C
+symbol	Unk248__13cFEDepthchartP10cFEElement	0x80455E0C
 symbol	Unk230__13cFEDepthchartii	0x80456978
-symbol	Unk80456D6C__13cFEDepthcharti	0x80456D6C
-symbol	Unk80457010__13cFEDepthchartii	0x80457010
 symbol	Unk240__13cFEPosRanking	0x80458AD0
 symbol	Unk258__13cFEPosRankingP10cFEElementiii	0x80459130
 symbol	Unk80459224__13cFEPosRanking	0x80459224
@@ -893,9 +890,8 @@ symbol	Unk248__16cFEPointsSummaryP10cFEElement	0x804E2E00
 symbol	Unk290__8cFEMyMvp	0x804E5914
 symbol	Unk240__13cFEMvpRewards	0x804E62EC
 symbol	Unk240__15cFEUserProfEdit	0x804E8640
+symbol	Unk240__16cFECreateaplayer	0x804F5D10
 symbol	Unk248__16cFECreateaplayerP10cFEElement	0x804F9AAC
-symbol	Unk804FBF58__16cFECreateaplayer	0x804FBF58
-symbol	Unk804FC260__16cFECreateaplayer	0x804FC260
 symbol	Unk238__14cFERmStatsMenu	0x804FF4F4
 symbol	Unk240__14cFERmStatsMenu	0x804FF4F8
 symbol	Unk270__13cFETeamDialog	0x804FF854
@@ -917,12 +913,8 @@ symbol	Unk8050A970__17cFEIndCareerStats	0x8050A970
 symbol	Unk230__14cFEPlayoffTreeii	0x8050C68C
 symbol	Unk230__12cFEStandingsii	0x80510530
 symbol	Unk8051095C__12cFEStandings	0x8051095C
-symbol	Unk805140D8__15cFETradePlayers	0x805140D8
 symbol	Unk240__15cFETradePlayers	0x80514364
-symbol	Unk80514DB0__15cFETradePlayersP10cTradeSide	0x80514DB0
-symbol	Unk80514E3C__15cFETradePlayersP10cTradeSideUi	0x80514E3C
-symbol	Unk8051667C__15cFETradePlayers	0x8051667C
-symbol	Unk805169BC__15cFETradePlayersiP13cFEMenuScreen	0x805169BC
+symbol	Unk258__15cFETradePlayersP10cFEElementiii	0x80515668
 symbol	Unk230__12cFEChampionsii	0x805174CC
 symbol	Unk258__10cFELeadersP10cFEElementiii	0x8051DFE0
 symbol	Unk0C8__8cFEGraph	0x80529418
