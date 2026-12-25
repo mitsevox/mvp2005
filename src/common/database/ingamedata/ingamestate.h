@@ -111,7 +111,7 @@ inline float WinningPercentage(int wins, int games)
     return games > 0 ? float(wins) / float(games) : 0.0f;
 }
 
-// Who is on a base. In progress: one member is unknown.
+// Who is on a base.
 struct cInGameBaseRunner {
     cInGameBaseRunner() { Clear(); }
 
@@ -121,7 +121,7 @@ struct cInGameBaseRunner {
     unsigned char mRosterIndex;   // 0x0 the runner on the batting club, or NO_ROSTER_INDEX
     unsigned char mPitcherIndex;  // 0x1 the pitcher who let him on, who is charged if he scores
     int mEarned;                  // 0x4 1 if his run would be earned
-    int mUnk8;                    // 0x8 unknown use: always 0
+    int mHasConsideredSteal;      // 0x8 the simulator has asked once whether he steals
 };
 
 // The situation of a game.

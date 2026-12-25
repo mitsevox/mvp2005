@@ -29,7 +29,7 @@ inline eLeague& operator++(eLeague& league)
 
 // The divisions, as TEAM_DIVISION has them, three in most of the higher leagues and two in the
 // others. FIRST and LAST are the ones of each league.
-enum {
+enum eDivision {
     DIVISION_AMERICAN_FIRST = 0,
     DIVISION_AMERICAN_SECOND = 1,
     DIVISION_AMERICAN_LAST = 2,
@@ -55,8 +55,16 @@ enum {
     DIVISION_CAROLINA_LAST = 22,
     DIVISION_A_3_FIRST = 23,
     DIVISION_A_3_LAST = 24,
-    DIVISION_SPECIAL = 25
+    DIVISION_SPECIAL = 25,
+    NUM_DIVISIONS
 };
+
+// The next division; stops at NUM_DIVISIONS.
+inline eDivision& operator++(eDivision& division)
+{
+    division = division < NUM_DIVISIONS ? eDivision(division + 1) : division;
+    return division;
+}
 
 // A level of play: its leagues and divisions, its name, and the column of an organization
 // (eOrgAttrib) that holds its team there. The set of statistics is a DatabaseStatSet or, below the
@@ -71,7 +79,7 @@ int HasLevelDivisionWildCards(int level);
 
 // A league: its level, its divisions, its name and the short form of that.
 int GetLeagueLevel(int league);
-void GetLeagueDivisions(int league, int* first, int* last);
+void GetLeagueDivisions(int league, eDivision* first, eDivision* last);
 int GetLeagueText(int league);
 int GetLeagueShortText(int league);
 // The all-star team of a league, and the one it plays against.
