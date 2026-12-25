@@ -64619,6 +64619,98 @@ source-form	0x802DC9F8	0x802DCA64	delete without brackets for the two arrays (co
 source-form	0x802DCCCC	0x802DCD60	the loop and the sum of ReadPadRecordingInteger (common/input/padrecord.cpp)	inferred	-	-	37 instructions. A while loop gives 35 and 80.6%, `+=` 94.6%.
 source-form	0x802DCD60	0x802DCE80	the locals of ReadFile (common/input/padrecord.cpp)	inferred	-	-	72 instructions. Values read straight into the change give 70 and 78.9%, the count read straight into mChangeCount 71 and 58.7%.
 source-form	0x802DCBB8	0x802DCCCC	the reference change in WriteFile (common/input/padrecord.cpp)	inferred	-	-	69 instructions. With mChanges[i] written out each time 97.1%.
+name	0x803065EC	-	_._12cCrowdRender	inferred	-	-	T2 (E7). GCC's name for the destructor of the class; its virtual table 0x80665B18 has it.
+name	0x8030665C	-	__15cCrowdAnimation	inferred	-	-	T2 (E7) for the form of the name, which the compiler makes; the class name's own row grades it.
+name	0x803066A8	-	__15cCrowdAnimationPCcT1iiiiiiiif	inferred	-	-	T2 (E7) for the form of the name, which the compiler makes; the class name's own row grades it. Reset passes one entry of each of the eleven tables from 0x8061F978 on (0x80306840).
+name	0x80306734	-	_._15cCrowdAnimation	inferred	-	-	T2 (E7) for the form of the name, which the compiler makes; the class name's own row grades it.
+name	0x8030675C	-	SetModel__12cCrowdRenderP17CrowdModelBinding	inferred	-	-	T4 (E6). guess: name ours. CreateStadium passes the crowd's model (0x802B3610). It is stored at +0x208 and Reset is called.
+name	0x80306780	-	SetInstances__12cCrowdRenderP21RenderModelCollection	inferred	-	-	T4 (E6). guess: name ours. CreateStadium passes the ballpark's collection (0x802B3604). It is stored at +0x20C.
+name	0x80306A88	-	FindTransition__12cCrowdRender	inferred	-	-	T4 (E6). guess: name ours. ClientSlot5 calls it when two films have different stances (0x80306E6C). It gives the first of eight films whose word at +0x2C is set, or 4.
+name	0x80306AC0	-	SetAnimation__12cCrowdRenderi	inferred	-	-	T4 (E6). guess: name ours. CrowdSounds::SetAnimation passes an animation (0x80039BE0 on). It picks a film and two animations of the models.
+name	0x80306B58	-	ClientSlot5__12cCrowdRender	inferred	-	-	T4 (E6). guess: the placeholder that cAnimClient has for this slot. Entry of the virtual table 0x80665B18.
+name	0x8030741C	-	Update__12cCrowdRender	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has Update in.
+name	0x80307E20	-	ClearTrack__12cCrowdRenderi	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has ClearTrack in.
+name	0x80307E9C	-	SavePose__12cCrowdRenderPPUi	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has SavePose in.
+name	0x80307F20	-	SetTrack__12cCrowdRenderiPCUiT2f	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has SetTrack in.
+name	0x80307F4C	-	CopyTrack__12cCrowdRenderi	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has CopyTrack in.
+name	0x80307F78	-	ApplyTrack__12cCrowdRenderi	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has ApplyTrack in.
+name	0x8030756C	-	Draw3D__12cCrowdRender	inferred	-	-	T3 (E1+E6). The second virtual that the class adds. It returns when gDraw3DCrowd is off (0x80307594), the debug menu's line "Draw 3D Crowd".
+name	0x80308414	-	Add__15RenderModelSlotRC7MATRIX4RC6COORD4if	inferred	-	-	T4 (E6). guess: name ours. AddInstance passes a slot and the rest of its arguments (0x80308AF0). It fills in the next element of the four arrays and counts it.
+name	0x80308678	-	Create__15RenderModelSlotiPQ24EAGL5ModelPQ24EAGL3TARRC6COORD3T4	inferred	-	-	T4 (E6). guess: name ours. CreateSlot passes a slot, the capacity, the collection's model and texture and two corners (0x80308990). It allocates the four arrays and the model instance.
+name	0x80308B5C	-	Release__21RenderModelCollection	inferred	-	-	T4 (E6). guess: name ours. Frees the slots, the sixteen lists and the texture. SetTexture calls it first (0x80308B40), and cStadiumAssets calls it when it is made and when it is released (0x802B7EEC).
+name	0x8030A23C	-	TestBox__C11cViewVolumeRC6COORD3T1Pi	inferred	-	-	T4 (E6). guess: name ours. Declaration only. Draw3D passes the view volume, the two corners of a block and the address of a word (0x80307714), draws the block when the word is set, and keeps the answer as whether the block needs no culling.
+name	0x80665B18	-	_vt.12cCrowdRender	inferred	-	-	T2 (E7). GCC's name for the class's virtual table; the constructor stores it at +0x18 (0x803064C8).
+data	0x80665B18	0x80665BB8	_vt.12cCrowdRender	target	exact	exact	Extent unchanged. The table of cBallRenderClient starts at the end.
+name	0x8061B930	-	gIsHomeRunShowdown	inferred	-	-	T3 (E6). cGameLoop::LoadGameAssets stores whether the scene is of the home run showdown's type (0x80149C10), as it does with gIsPitcherShowdown beside it.
+name	0x8061F978	-	gCrowdFilmTextures	inferred	-	-	T4 (E6). guess: name ours. The textures "x000", "x000", "w000" and "v000", which ApplyTrack looks up in the ballpark's files (0x803083BC).
+data	0x8061F978	0x8061F988	gCrowdFilmTextures	target	exact	exact	The next symbol starts at the end.
+name	0x8061F988	-	gCrowdTextureName	inferred	-	-	T4 (E6). guess: name ours. Points to "v000", the name of the texture that ApplyTrack replaces in the seats' model (0x803083EC).
+data	0x8061F988	0x8061F98C	gCrowdTextureName	target	exact	exact	The next symbol starts at the end.
+name	0x8061F98C	-	gCrowdFilmNames	inferred	-	-	T4 (E6). guess: name ours. "Idle", "Clap", "Mild Cheer", "Extreme Cheer" and "Invalid Entry".
+data	0x8061F98C	0x8061F9A0	gCrowdFilmNames	target	exact	exact	The next symbol starts at the end.
+name	0x8061F9A0	-	gCrowdFilmFrameCounts	inferred	-	-	T4 (E6). guess: name ours. 4, 4, 4, 4, 0.
+data	0x8061F9A0	0x8061F9B4	gCrowdFilmFrameCounts	target	exact	exact	The next symbol starts at the end.
+name	0x8061F9B4	-	gCrowdFilmStances	inferred	-	-	T4 (E6). guess: name ours. All 0.
+data	0x8061F9B4	0x8061F9C8	gCrowdFilmStances	target	exact	exact	The next symbol starts at the end.
+name	0x8061F9C8	-	gCrowdFilmLoopStarts	inferred	-	-	T4 (E6). guess: name ours. All 0.
+data	0x8061F9C8	0x8061F9DC	gCrowdFilmLoopStarts	target	exact	exact	The next symbol starts at the end.
+name	0x8061F9DC	-	gCrowdFilmLoopEnds	inferred	-	-	T4 (E6). guess: name ours. 3, 3, 3, 3, 0.
+data	0x8061F9DC	0x8061F9F0	gCrowdFilmLoopEnds	target	exact	exact	The next symbol starts at the end.
+name	0x8061F9F0	-	gCrowdFilmIsPingPong	inferred	-	-	T4 (E6). guess: name ours. All 1.
+data	0x8061F9F0	0x8061FA04	gCrowdFilmIsPingPong	target	exact	exact	The next symbol starts at the end.
+name	0x8061FA04	-	gCrowdFilmIsTransition	inferred	-	-	T4 (E6). guess: name ours. All 0.
+data	0x8061FA04	0x8061FA18	gCrowdFilmIsTransition	target	exact	exact	The next symbol starts at the end.
+name	0x8061FA18	-	gCrowdFilmRiseFrames	inferred	-	-	T4 (E6). guess: name ours. All 0.
+data	0x8061FA18	0x8061FA2C	gCrowdFilmRiseFrames	target	exact	exact	The next symbol starts at the end.
+name	0x8061FA2C	-	gCrowdFilmSitFrames	inferred	-	-	T4 (E6). guess: name ours. All 0.
+data	0x8061FA2C	0x8061FA40	gCrowdFilmSitFrames	target	exact	exact	The next symbol starts at the end.
+name	0x8061FA40	-	gCrowdFilmSpeeds	inferred	-	-	T4 (E6). guess: name ours. 1.52 four times, then 0.
+data	0x8061FA40	0x8061FA54	gCrowdFilmSpeeds	target	exact	exact	The next symbol starts at the end.
+name	0x8061FA54	-	gCrowdModelFirstFrames	inferred	-	-	T4 (E6). guess: name ours. 0, 2, 21, 21, 38, 59, 80, 100.
+data	0x8061FA54	0x8061FA74	gCrowdModelFirstFrames	target	exact	exact	The next symbol starts at the end.
+name	0x8061FA74	-	gCrowdModelLastFrames	inferred	-	-	T4 (E6). guess: name ours. 0, 19, 37, 37, 58, 79, 100, 100.
+data	0x8061FA74	0x8061FA94	gCrowdModelLastFrames	target	exact	exact	The next symbol starts at the end.
+name	0x8061FA94	-	gCrowdModelLoopStarts	inferred	-	-	T4 (E6). guess: name ours. 0, 2, 21, 21, 48, 73, 90, 100. The old symbol ran on to 0x8061FAD4, over the next table.
+data	0x8061FA94	0x8061FAB4	gCrowdModelLoopStarts	target	exact	exact	0, 2, 21, 21, 48, 73, 90, 100. The old symbol ran on to 0x8061FAD4, over the next table.
+name	0x8061FAB4	-	gCrowdModelLoopEnds	inferred	-	-	T4 (E6). guess: name ours. The same eight numbers as gCrowdModelLastFrames. No known code reads them.
+data	0x8061FAB4	0x8061FAD4	gCrowdModelLoopEnds	target	exact	exact	The next symbol starts at the end.
+name	0x8061FAD4	-	gCrowdModelLoopKinds	inferred	-	-	T4 (E6). guess: name ours. 1, 1, 1, 0, 0, 0, 0, 1. ClientSlot5 has the animations with 1 go backwards (0x803071AC).
+data	0x8061FAD4	0x8061FAF4	gCrowdModelLoopKinds	target	exact	exact	The next symbol starts at the end.
+name	0x8061FAF4	-	gCrowdModelFrameRates	inferred	-	-	T4 (E6). guess: name ours. 1, 15, 12, 12, 30, 16, 22, 1. The old symbol ran on over the pointer at 0x8061FB14.
+data	0x8061FAF4	0x8061FB14	gCrowdModelFrameRates	target	exact	exact	1, 15, 12, 12, 30, 16, 22, 1. The old symbol ran on over the pointer at 0x8061FB14.
+name	0x8061FB18	-	gCrowdPictureOffsets	inferred	-	-	T4 (E6). guess: name ours. Eight offsets, x of 0, 0.25, 0.5 or 0.75 and y of 0 or 0.5.
+data	0x8061FB18	0x8061FB98	gCrowdPictureOffsets	target	exact	exact	The next symbol starts at the end.
+name	0x806913BC	-	gCrowdModelLoops	inferred	-	-	T4 (E6). guess: name ours. Seven times 8 bytes. Reset works out the first float of each from the tables of the frames (0x80306A18); nothing in this file sets or reads the second.
+data	0x806913BC	0x806913F4	gCrowdModelLoops	target	exact	exact	The next symbol starts at the end.
+name	0x806913F4	-	gCrowdModelLengths	inferred	-	-	T4 (E6). guess: name ours. Reset stores the last frame less the first of each (0x80306A68).
+data	0x806913F4	0x80691410	gCrowdModelLengths	target	exact	exact	The next symbol starts at the end.
+data	0x8061FB14	0x8061FB18	lbl_8061FB14	target	exact	exact	A pointer to "CrowdAnimation" (0x805E8804). No known code reads it.
+type	-	-	cCrowdAnimation (src/common/render/crowdrender.h)	inferred	-	-	T4 (E1+E6). guess: named after the text "CrowdAnimation" that the pointer at 0x8061FB14 between its tables has. 0x3C bytes, eight of them at +0x28 of cCrowdRender (0x803064D8).
+field	-	-	cCrowdAnimation, all members	inferred	-	-	T4 (E6). guess: names ours. The constructor 0x803066A8 stores its nine numbers at +0x18 to +0x38 and copies the two texts to +0 (5 bytes) and +5 (16 bytes and a 0). ClientSlot5 uses the numbers: the stance and the transition choose the next film, the loop's two frames and the speed move the position.
+type	-	-	cCrowdPose and cCrowdModelPose (src/common/render/crowdrender.h)	inferred	-	-	T4 (E6). guess: names ours. 0x34 bytes, the size that SavePose writes and ClearTrack copies, and 0x10 bytes, two of them at +0x14 and +0x24.
+field	-	-	cCrowdPose and cCrowdModelPose, all members	inferred	-	-	T4 (E6). guess: names ours. ClientSlot5 moves the float at +0 of each by the time of a frame, counts a position below 0 up with the number at +4 and one above with the number at +8, and turns around when +0xC is 0. In cCrowdPose +4 is the film, +8 the one that is asked for, and +0x10 the time of the scene.
+field	-	-	cCrowdRender: mAnimations, mModel, mWanted, mWantedFirst, mWantedSecond, mShownTexture, mPose, mShown, mTracks, mUnk2D0, mUnk2D8, mUnk2DC and mUpdatedHalf	inferred	-	-	T4 (E6). guess: names ours. +0x28, +0x208, +0x210 to +0x21C, +0x220, +0x254, +0x288, +0x2D0, +0x2D8 and +0x2DC. SetAnimation stores the three wishes, SetTrack fills the six tracks of 0xC bytes, and Draw3D changes +0x2E0 between 0 and 1 (0x80307698) and gives new frames to that half only.
+type	-	-	CROWD_FILM_IDLE to CROWD_FILM_EXTREME_CHEER, NUM_CROWD_FILMS (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E1+E6). guess: named after the texts of gCrowdFilmNames, in the same order.
+type	-	-	CROWD_MODEL_EMPTY to CROWD_MODEL_CHEER2, NUM_CROWD_MODEL_ANIMS, CROWD_MODEL_EMPTY_FRAME, CROWD_MODEL_LAST_FRAME (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E6). guess: names ours. SetAnimation takes 1 and 2 for the idle crowd, 4 and 3 for applause, and 5 and 6 for a high cheer. Frame 0 is given to the seats that the attendance leaves empty (0x80307CAC). Reset goes through seven. Frames above 100 become 100 (0x80307CC8).
+type	-	-	CROWD_LOOP and CROWD_PING_PONG (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E6). guess: names ours. With 1 the position turns around at 1.0, with 0 it goes back to the start of the loop.
+type	-	-	CrowdModelLoop (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E6). guess: names ours. 8 bytes, by the step in Reset. The first float is where the loop starts. The second is named after the table of the loops' ends, which nothing reads.
+type	-	-	RenderModelCollection::kNumSections (src/common/render/native_render_resources.h)	inferred	-	-	T4 (E6). guess: names ours. 16 lists and 16 words, and the bound of the loops in Release and Draw3D.
+field	-	-	RenderInstanceState::mIsVisible and mFrame	inferred	-	-	T4 (E6). guess: names ours. Add stores 1 or 0 in the word at +0 (0x803084B8 on), and Draw3D the frame at +4.
+field	-	-	RenderModelSlot: mIsVisible, mHasFrames, mLow, mHigh, mIsPositive, mIsNegative and mIsInside	inferred	-	-	T4 (E6). guess: names ours. +0x1C, +0x20, +0x28, +0x34, +0x40, +0x44 and +0x4C. Create copies the two corners and works out the two flags from them (0x803087BC on); Draw3D sets the other three. The words at +0x24 and +0x48 are not set by any of these functions.
+name	-	-	GetCurrentViewPort (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E6). guess: name ours. Inline in Draw3D. The view port of the texture that is drawn into, or of the screen, as in EAGL's Model::Draw.
+name	-	-	operator new[] of RenderInstanceVector, operator new of EAGL::ModelInstance	inferred	-	-	T4 (E6). guess: the counterparts of the operator delete that each had. Create gets the memory of both from EAGLMalloc (0x803086F8, 0x80308740).
+source-form	0x80306494	0x803065EC	the order of the pose's members in the constructor of cCrowdRender (common/render/crowdrender.cpp)	inferred	-	-	Each block of stores in the order it is declared in: 91.9%. Percentages are trial.py's.
+source-form	0x803066A8	0x80306734	mTexture[5] = 0 in the constructor of cCrowdAnimation (common/render/crowdrender.cpp)	inferred	-	-	The target stores a 0 at +5, one past the five letters that strncpy fills, and then copies the name there. mTexture[4] = 0: 97.1%. No store: 34 instructions to 35, 55.1%. Percentages are trial.py's.
+source-form	0x80306788	0x80306A88	the locals and the order of the stores in Reset (common/render/crowdrender.cpp)	inferred	-	-	One `i` for the two loops. Each with its own: 57.3%. The pose's members in the order they are declared in: 97.4%. Percentages are trial.py's.
+source-form	0x80306AC0	0x80306B58	the tests before the two stores in SetAnimation (common/render/crowdrender.cpp)	inferred	-	-	They change nothing. Without them: 32 instructions to 38, 62.9%. The two values set in the first case and not before the switch: 89.5%. Percentages are trial.py's.
+source-form	0x80306B58	0x8030741C	the locals and the branches of ClientSlot5 (common/render/crowdrender.cpp)	inferred	-	-	GetLiveTime written out: 98.9%. No `next`: 90.1%, `next` also in the three places that store the film 79.1%. The block for the same stance and the one without a transition as one, behind a `transition` that starts as NUM_CROWD_FILMS: 91.0%. No `stance`: 99.5%. The position worked out in both branches, without the local `frame`: 88.4%. `frame < 0 ||` for `frame >= 0 &&`: 99.8%; the last test alone 95.0%. No `over`: 94.8%. No `change`: 95.2%. mPrevious set before mIsForward where the animation turns back: 99.3%. A `start` for the loop's start: 96.1%. Percentages are trial.py's.
+source-form	0x8030741C	0x8030756C	the locals of Update (common/render/crowdrender.cpp)	inferred	-	-	An int `animation`: 98.8%. No `height`: 47.9%. frameCount used in place of mFrameCount for the frame: 63.4%. Percentages are trial.py's.
+source-form	0x8030756C	0x80307E20	the locals and the branches of Draw3D (common/render/crowdrender.cpp)	inferred	-	-	`half` is one variable for the two loops. One in each: 97.3%. No `place`: 99.6%, `offset` in its place 83.7%. No `offset`: 40.4%, a float for it 40.0%. An `i` in each for statement: 92.2%. No `kind`: 96.9%. The four arrays not const: 74.8%. isInside without its first value: 98.9%, isVisible 88.1%, `position` 91.1%, the first loop's `start` 87.0%. wasCulling set from the call: 99.5%. CROWD_LOOP before CROWD_PING_PONG: 49.5%. No `over`: 93.2%. No `under`: 93.0%. The first two ifs as one, without `draw`: 87.3%. No `block`: 95.4%. Percentages are trial.py's.
+source-form	0x80307E9C	0x80307F20	the pointer to the stream's pointer in SavePose (common/render/crowdrender.cpp)	inferred	-	-	The target writes the pose and moves the pointer through the address of `out`, as cParticleManager::SavePose does. A cCrowdPose* of its own: 78.0%. Percentages are trial.py's.
+source-form	0x80307F78	0x80308414	the two equal branches at the end of ApplyTrack (common/render/crowdrender.cpp)	inferred	-	-	The target works out the depth of the shape and compares its type with 0x70 and 0x7C, and then does the same either way (0x803083C8 to 0x803083E4). Without the test: 287 instructions to 295, 94.2%. mShownTexture set once behind the branches: 97.3%. No `animation`: 94.8%. Percentages are trial.py's.
+source-form	0x80308414	0x80308618	the const of the parameter offset in RenderModelSlot::Add (common/render/crowdrender.cpp)	inferred	-	-	Without it: 99.2%. Percentages are trial.py's.
+source-form	0x80308B5C	0x80308C60	the test of mSlots and the unsigned i in RenderModelCollection::Release (common/render/crowdrender.cpp)	inferred	-	-	DELETE_ARRAY_AND_CLEAR has a test of its own. Without the one around it: 83.5%. A signed `i`: 89.1%. Percentages are trial.py's.
+unit-anchor	0x80306494	0x80308C74	src/common/render/crowdrender.cpp	inferred	-	-	The first and last matched function of the crowd. The file name is ours. Neither end is claimed as the file's.
 name	0x8010A70C	-	__15cFEIngameRosterPCcbT2iiiii	inferred	-	-	T3 (E1+E6). The constructor that the factory (0x800BCF98) calls for "INGAMEROSTER", with memory for 0x248 bytes. The class is named after the screen, so its spelling is ours. It calls the constructor of cFEScreen, with that of cFEMenuScreen inlined, and stores the vtable 0x8064F378. Nobody is picked yet.
 function	0x8010A70C	0x8010A7A0	__15cFEIngameRosterPCcbT2iiiii	target	exact	exact	Existing start; the final return is at 0x8010A79C.
 name	0x8010A7A0	-	GetHandText__15cFEIngameRosteri	inferred	-	-	T4. guess: name ours, from what the code does. 0x8010B24C, 0x8010B2B8 call it. The text for a hand.
@@ -64761,10 +64853,10 @@ source-form	0x8010A808	0x8010AE78	sideText, i and the loops over the rows in cFE
 source-form	0x8010AE78	0x8010AEE4	the empty text in cFEIngameRoster::SetName (common/frontend/screens/feingameroster.cpp)	inferred	-	-	The target stores one 0 before the call. Without it: 96.2% (25 instructions for 27). With = { 0 }, which clears all 100 characters: 37.3% (32).
 source-form	0x8010AEE4	0x8010AF80	the empty text in cFEIngameRoster::SetSteals (common/frontend/screens/feingameroster.cpp)	inferred	-	-	The target clears all 100 bytes before sprintf writes them. Without the initialiser: 72.5% (30 instructions for 39).
 source-form	0x8010AF80	0x8010B060	the empty text and teams in cFEIngameRoster::SetSpeed (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Without the initialiser of the text: 50.5% (47 instructions for 56). The teams are found by an if: by ?: 98.2% (56).
-source-form	0x8010B060	0x8010B0CC	position in cFEIngameRoster::SetPosition (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Read before lbl_8061977C is. Asked in the call: 92.6% (27 instructions of 27).
+source-form	0x8010B060	0x8010B0CC	position in cFEIngameRoster::SetPosition (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Asked in the call: 92.6% (27 instructions of 27).
 source-form	0x8010B0CC	0x8010B1E0	side and playerID in cFEIngameRoster::SetPitcherRole (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Without the local for the side: 89.9% (69 instructions of 69). Without the one for the player: 80.6% (65).
 source-form	0x8010B1E0	0x8010B24C	position in cFEIngameRoster::SetLineupPosition (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Asked in the call: 88.9% (27 instructions of 27).
-source-form	0x8010B24C	0x8010B2B8	hand in cFEIngameRoster::SetThrows (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Asked in the call: 92.6% (27 instructions of 27). 
+source-form	0x8010B24C	0x8010B2B8	hand in cFEIngameRoster::SetThrows (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Asked in the call: 92.6% (27 instructions of 27).
 source-form	0x8010B2B8	0x8010B324	hand in cFEIngameRoster::SetBats (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Asked in the call: 92.6% (27 instructions of 27).
 source-form	0x8010B324	0x8010B3BC	average and the empty text in cFEIngameRoster::SetBattingAverage (common/frontend/screens/feingameroster.cpp)	inferred	-	-	The average passed at once: 67.6% (36 instructions for 38). Without the initialiser of the text: 71.6% (29).
 source-form	0x8010B3BC	0x8010B450	average and the empty text in cFEIngameRoster::SetEarnedRunAverage (common/frontend/screens/feingameroster.cpp)	inferred	-	-	The average passed at once: 80.6% (35 instructions for 37). Without the initialiser of the text: 61.5% (28).
@@ -64794,95 +64886,5 @@ source-form	0x8010F5E8	0x8010F7E0	locale, the empty text and average in cFEIngam
 source-form	0x8010F7E0	0x8010F9CC	locale, the empty text and average in cFEIngameRoster::ShowBatterStats (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Without the local for the texts: 94.7% (122 instructions for 123); after the text 97.6% (123). Without the initialiser of the text: 95.0% (115). The average passed at once: 94.3% (121).
 source-form	0x8010F9CC	0x8010FBB0	the locals in cFEIngameRoster::ShowPlayer (common/frontend/screens/feingameroster.cpp)	inferred	-	-	Without the one for the side: 83.0% (120 instructions for 121). Without the player's id: 89.6% (120). Without the teams: 73.9% (120). Without the grid: 72.0% (129).
 type	-	-	eFit (common/frontend/screens/feingameroster.cpp)	inferred	-	-	T4. guess: names ours for the values of mFit in cPositionFit: KeepFits (0x8010EE30) stores 0 for the player's first position or none, 1 for his second and 2 otherwise.
-name	0x803065EC	-	_._12cCrowdRender	inferred	-	-	T2 (E7). GCC's name for the destructor of the class; its virtual table 0x80665B18 has it.
-name	0x8030665C	-	__15cCrowdAnimation	inferred	-	-	T2 (E7) for the form of the name, which the compiler makes; the class name's own row grades it.
-name	0x803066A8	-	__15cCrowdAnimationPCcT1iiiiiiiif	inferred	-	-	T2 (E7) for the form of the name, which the compiler makes; the class name's own row grades it. Reset passes one entry of each of the eleven tables from 0x8061F978 on (0x80306840).
-name	0x80306734	-	_._15cCrowdAnimation	inferred	-	-	T2 (E7) for the form of the name, which the compiler makes; the class name's own row grades it.
-name	0x8030675C	-	SetModel__12cCrowdRenderP17CrowdModelBinding	inferred	-	-	T4 (E6). guess: name ours. CreateStadium passes the crowd's model (0x802B3610). It is stored at +0x208 and Reset is called.
-name	0x80306780	-	SetInstances__12cCrowdRenderP21RenderModelCollection	inferred	-	-	T4 (E6). guess: name ours. CreateStadium passes the ballpark's collection (0x802B3604). It is stored at +0x20C.
-name	0x80306A88	-	FindTransition__12cCrowdRender	inferred	-	-	T4 (E6). guess: name ours. ClientSlot5 calls it when two films have different stances (0x80306E6C). It gives the first of eight films whose word at +0x2C is set, or 4.
-name	0x80306AC0	-	SetAnimation__12cCrowdRenderi	inferred	-	-	T4 (E6). guess: name ours. CrowdSounds::SetAnimation passes an animation (0x80039BE0 on). It picks a film and two animations of the models.
-name	0x80306B58	-	ClientSlot5__12cCrowdRender	inferred	-	-	T4 (E6). guess: the placeholder that cAnimClient has for this slot. Entry of the virtual table 0x80665B18.
-name	0x8030741C	-	Update__12cCrowdRender	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has Update in.
-name	0x80307E20	-	ClearTrack__12cCrowdRenderi	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has ClearTrack in.
-name	0x80307E9C	-	SavePose__12cCrowdRenderPPUi	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has SavePose in.
-name	0x80307F20	-	SetTrack__12cCrowdRenderiPCUiT2f	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has SetTrack in.
-name	0x80307F4C	-	CopyTrack__12cCrowdRenderi	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has CopyTrack in.
-name	0x80307F78	-	ApplyTrack__12cCrowdRenderi	inferred	-	-	T3 (E3+E6). The virtual table 0x80665B18 has it in the slot that cAnimClient has ApplyTrack in.
-name	0x8030756C	-	Draw3D__12cCrowdRender	inferred	-	-	T3 (E1+E6). The second virtual that the class adds. It returns when gDraw3DCrowd is off (0x80307594), the debug menu's line "Draw 3D Crowd".
-name	0x80308414	-	Add__15RenderModelSlotRC7MATRIX4RC6COORD4if	inferred	-	-	T4 (E6). guess: name ours. AddInstance passes a slot and the rest of its arguments (0x80308AF0). It fills in the next element of the four arrays and counts it.
-name	0x80308678	-	Create__15RenderModelSlotiPQ24EAGL5ModelPQ24EAGL3TARRC6COORD3T4	inferred	-	-	T4 (E6). guess: name ours. CreateSlot passes a slot, the capacity, the collection's model and texture and two corners (0x80308990). It allocates the four arrays and the model instance.
-name	0x80308B5C	-	Release__21RenderModelCollection	inferred	-	-	T4 (E6). guess: name ours. Frees the slots, the sixteen lists and the texture. SetTexture calls it first (0x80308B40), and cStadiumAssets calls it when it is made and when it is released (0x802B7EEC).
-name	0x8030A23C	-	TestBox__C11cViewVolumeRC6COORD3T1Pi	inferred	-	-	T4 (E6). guess: name ours. Declaration only. Draw3D passes the view volume, the two corners of a block and the address of a word (0x80307714), draws the block when the word is set, and keeps the answer as whether the block needs no culling.
-name	0x80665B18	-	_vt.12cCrowdRender	inferred	-	-	T2 (E7). GCC's name for the class's virtual table; the constructor stores it at +0x18 (0x803064C8).
-data	0x80665B18	0x80665BB8	_vt.12cCrowdRender	target	exact	exact	Extent unchanged. The table of cBallRenderClient starts at the end.
-name	0x8061B930	-	gIsHomeRunShowdown	inferred	-	-	T3 (E6). cGameLoop::LoadGameAssets stores whether the scene is of the home run showdown's type (0x80149C10), as it does with gIsPitcherShowdown beside it.
-name	0x8061F978	-	gCrowdFilmTextures	inferred	-	-	T4 (E6). guess: name ours. The textures "x000", "x000", "w000" and "v000", which ApplyTrack looks up in the ballpark's files (0x803083BC).
-data	0x8061F978	0x8061F988	gCrowdFilmTextures	target	exact	exact	The next symbol starts at the end.
-name	0x8061F988	-	gCrowdTextureName	inferred	-	-	T4 (E6). guess: name ours. Points to "v000", the name of the texture that ApplyTrack replaces in the seats' model (0x803083EC).
-data	0x8061F988	0x8061F98C	gCrowdTextureName	target	exact	exact	The next symbol starts at the end.
-name	0x8061F98C	-	gCrowdFilmNames	inferred	-	-	T4 (E6). guess: name ours. "Idle", "Clap", "Mild Cheer", "Extreme Cheer" and "Invalid Entry".
-data	0x8061F98C	0x8061F9A0	gCrowdFilmNames	target	exact	exact	The next symbol starts at the end.
-name	0x8061F9A0	-	gCrowdFilmFrameCounts	inferred	-	-	T4 (E6). guess: name ours. 4, 4, 4, 4, 0.
-data	0x8061F9A0	0x8061F9B4	gCrowdFilmFrameCounts	target	exact	exact	The next symbol starts at the end.
-name	0x8061F9B4	-	gCrowdFilmStances	inferred	-	-	T4 (E6). guess: name ours. All 0.
-data	0x8061F9B4	0x8061F9C8	gCrowdFilmStances	target	exact	exact	The next symbol starts at the end.
-name	0x8061F9C8	-	gCrowdFilmLoopStarts	inferred	-	-	T4 (E6). guess: name ours. All 0.
-data	0x8061F9C8	0x8061F9DC	gCrowdFilmLoopStarts	target	exact	exact	The next symbol starts at the end.
-name	0x8061F9DC	-	gCrowdFilmLoopEnds	inferred	-	-	T4 (E6). guess: name ours. 3, 3, 3, 3, 0.
-data	0x8061F9DC	0x8061F9F0	gCrowdFilmLoopEnds	target	exact	exact	The next symbol starts at the end.
-name	0x8061F9F0	-	gCrowdFilmIsPingPong	inferred	-	-	T4 (E6). guess: name ours. All 1.
-data	0x8061F9F0	0x8061FA04	gCrowdFilmIsPingPong	target	exact	exact	The next symbol starts at the end.
-name	0x8061FA04	-	gCrowdFilmIsTransition	inferred	-	-	T4 (E6). guess: name ours. All 0.
-data	0x8061FA04	0x8061FA18	gCrowdFilmIsTransition	target	exact	exact	The next symbol starts at the end.
-name	0x8061FA18	-	gCrowdFilmRiseFrames	inferred	-	-	T4 (E6). guess: name ours. All 0.
-data	0x8061FA18	0x8061FA2C	gCrowdFilmRiseFrames	target	exact	exact	The next symbol starts at the end.
-name	0x8061FA2C	-	gCrowdFilmSitFrames	inferred	-	-	T4 (E6). guess: name ours. All 0.
-data	0x8061FA2C	0x8061FA40	gCrowdFilmSitFrames	target	exact	exact	The next symbol starts at the end.
-name	0x8061FA40	-	gCrowdFilmSpeeds	inferred	-	-	T4 (E6). guess: name ours. 1.52 four times, then 0.
-data	0x8061FA40	0x8061FA54	gCrowdFilmSpeeds	target	exact	exact	The next symbol starts at the end.
-name	0x8061FA54	-	gCrowdModelFirstFrames	inferred	-	-	T4 (E6). guess: name ours. 0, 2, 21, 21, 38, 59, 80, 100.
-data	0x8061FA54	0x8061FA74	gCrowdModelFirstFrames	target	exact	exact	The next symbol starts at the end.
-name	0x8061FA74	-	gCrowdModelLastFrames	inferred	-	-	T4 (E6). guess: name ours. 0, 19, 37, 37, 58, 79, 100, 100.
-data	0x8061FA74	0x8061FA94	gCrowdModelLastFrames	target	exact	exact	The next symbol starts at the end.
-name	0x8061FA94	-	gCrowdModelLoopStarts	inferred	-	-	T4 (E6). guess: name ours. 0, 2, 21, 21, 48, 73, 90, 100. The old symbol ran on to 0x8061FAD4, over the next table.
-data	0x8061FA94	0x8061FAB4	gCrowdModelLoopStarts	target	exact	exact	0, 2, 21, 21, 48, 73, 90, 100. The old symbol ran on to 0x8061FAD4, over the next table.
-name	0x8061FAB4	-	gCrowdModelLoopEnds	inferred	-	-	T4 (E6). guess: name ours. The same eight numbers as gCrowdModelLastFrames. No known code reads them.
-data	0x8061FAB4	0x8061FAD4	gCrowdModelLoopEnds	target	exact	exact	The next symbol starts at the end.
-name	0x8061FAD4	-	gCrowdModelLoopKinds	inferred	-	-	T4 (E6). guess: name ours. 1, 1, 1, 0, 0, 0, 0, 1. ClientSlot5 has the animations with 1 go backwards (0x803071AC).
-data	0x8061FAD4	0x8061FAF4	gCrowdModelLoopKinds	target	exact	exact	The next symbol starts at the end.
-name	0x8061FAF4	-	gCrowdModelFrameRates	inferred	-	-	T4 (E6). guess: name ours. 1, 15, 12, 12, 30, 16, 22, 1. The old symbol ran on over the pointer at 0x8061FB14.
-data	0x8061FAF4	0x8061FB14	gCrowdModelFrameRates	target	exact	exact	1, 15, 12, 12, 30, 16, 22, 1. The old symbol ran on over the pointer at 0x8061FB14.
-name	0x8061FB18	-	gCrowdPictureOffsets	inferred	-	-	T4 (E6). guess: name ours. Eight offsets, x of 0, 0.25, 0.5 or 0.75 and y of 0 or 0.5.
-data	0x8061FB18	0x8061FB98	gCrowdPictureOffsets	target	exact	exact	The next symbol starts at the end.
-name	0x806913BC	-	gCrowdModelLoops	inferred	-	-	T4 (E6). guess: name ours. Seven times 8 bytes. Reset works out the first float of each from the tables of the frames (0x80306A18); nothing in this file sets or reads the second.
-data	0x806913BC	0x806913F4	gCrowdModelLoops	target	exact	exact	The next symbol starts at the end.
-name	0x806913F4	-	gCrowdModelLengths	inferred	-	-	T4 (E6). guess: name ours. Reset stores the last frame less the first of each (0x80306A68).
-data	0x806913F4	0x80691410	gCrowdModelLengths	target	exact	exact	The next symbol starts at the end.
-data	0x8061FB14	0x8061FB18	lbl_8061FB14	target	exact	exact	A pointer to "CrowdAnimation" (0x805E8804). No known code reads it.
-type	-	-	cCrowdAnimation (src/common/render/crowdrender.h)	inferred	-	-	T4 (E1+E6). guess: named after the text "CrowdAnimation" that the pointer at 0x8061FB14 between its tables has. 0x3C bytes, eight of them at +0x28 of cCrowdRender (0x803064D8).
-field	-	-	cCrowdAnimation, all members	inferred	-	-	T4 (E6). guess: names ours. The constructor 0x803066A8 stores its nine numbers at +0x18 to +0x38 and copies the two texts to +0 (5 bytes) and +5 (16 bytes and a 0). ClientSlot5 uses the numbers: the stance and the transition choose the next film, the loop's two frames and the speed move the position.
-type	-	-	cCrowdPose and cCrowdModelPose (src/common/render/crowdrender.h)	inferred	-	-	T4 (E6). guess: names ours. 0x34 bytes, the size that SavePose writes and ClearTrack copies, and 0x10 bytes, two of them at +0x14 and +0x24.
-field	-	-	cCrowdPose and cCrowdModelPose, all members	inferred	-	-	T4 (E6). guess: names ours. ClientSlot5 moves the float at +0 of each by the time of a frame, counts a position below 0 up with the number at +4 and one above with the number at +8, and turns around when +0xC is 0. In cCrowdPose +4 is the film, +8 the one that is asked for, and +0x10 the time of the scene.
-field	-	-	cCrowdRender: mAnimations, mModel, mWanted, mWantedFirst, mWantedSecond, mShownTexture, mPose, mShown, mTracks, mUnk2D0, mUnk2D8, mUnk2DC and mUpdatedHalf	inferred	-	-	T4 (E6). guess: names ours. +0x28, +0x208, +0x210 to +0x21C, +0x220, +0x254, +0x288, +0x2D0, +0x2D8 and +0x2DC. SetAnimation stores the three wishes, SetTrack fills the six tracks of 0xC bytes, and Draw3D changes +0x2E0 between 0 and 1 (0x80307698) and gives new frames to that half only.
-type	-	-	CROWD_FILM_IDLE to CROWD_FILM_EXTREME_CHEER, NUM_CROWD_FILMS (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E1+E6). guess: named after the texts of gCrowdFilmNames, in the same order.
-type	-	-	CROWD_MODEL_EMPTY to CROWD_MODEL_CHEER2, NUM_CROWD_MODEL_ANIMS, CROWD_MODEL_EMPTY_FRAME, CROWD_MODEL_LAST_FRAME (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E6). guess: names ours. SetAnimation takes 1 and 2 for the idle crowd, 4 and 3 for applause, and 5 and 6 for a high cheer. Frame 0 is given to the seats that the attendance leaves empty (0x80307CAC). Reset goes through seven. Frames above 100 become 100 (0x80307CC8).
-type	-	-	CROWD_LOOP and CROWD_PING_PONG (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E6). guess: names ours. With 1 the position turns around at 1.0, with 0 it goes back to the start of the loop.
-type	-	-	CrowdModelLoop (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E6). guess: names ours. 8 bytes, by the step in Reset. The first float is where the loop starts. The second is named after the table of the loops' ends, which nothing reads.
-type	-	-	RenderModelCollection::kNumSections (src/common/render/native_render_resources.h)	inferred	-	-	T4 (E6). guess: names ours. 16 lists and 16 words, and the bound of the loops in Release and Draw3D.
-field	-	-	RenderInstanceState::mIsVisible and mFrame	inferred	-	-	T4 (E6). guess: names ours. Add stores 1 or 0 in the word at +0 (0x803084B8 on), and Draw3D the frame at +4.
-field	-	-	RenderModelSlot: mIsVisible, mHasFrames, mLow, mHigh, mIsPositive, mIsNegative and mIsInside	inferred	-	-	T4 (E6). guess: names ours. +0x1C, +0x20, +0x28, +0x34, +0x40, +0x44 and +0x4C. Create copies the two corners and works out the two flags from them (0x803087BC on); Draw3D sets the other three. The words at +0x24 and +0x48 are not set by any of these functions.
-name	-	-	GetCurrentViewPort (src/common/render/crowdrender.cpp)	inferred	-	-	T4 (E6). guess: name ours. Inline in Draw3D. The view port of the texture that is drawn into, or of the screen, as in EAGL's Model::Draw.
-name	-	-	operator new[] of RenderInstanceVector, operator new of EAGL::ModelInstance	inferred	-	-	T4 (E6). guess: the counterparts of the operator delete that each had. Create gets the memory of both from EAGLMalloc (0x803086F8, 0x80308740).
-source-form	0x80306494	0x803065EC	the order of the pose's members in the constructor of cCrowdRender (common/render/crowdrender.cpp)	inferred	-	-	Each block of stores in the order it is declared in: 91.9%. Percentages are trial.py's.
-source-form	0x803066A8	0x80306734	mTexture[5] = 0 in the constructor of cCrowdAnimation (common/render/crowdrender.cpp)	inferred	-	-	The target stores a 0 at +5, one past the five letters that strncpy fills, and then copies the name there. mTexture[4] = 0: 97.1%. No store: 34 instructions to 35, 55.1%. Percentages are trial.py's.
-source-form	0x80306788	0x80306A88	the locals and the order of the stores in Reset (common/render/crowdrender.cpp)	inferred	-	-	One `i` for the two loops. Each with its own: 57.3%. The pose's members in the order they are declared in: 97.4%. Percentages are trial.py's.
-source-form	0x80306AC0	0x80306B58	the tests before the two stores in SetAnimation (common/render/crowdrender.cpp)	inferred	-	-	They change nothing. Without them: 32 instructions to 38, 62.9%. The two values set in the first case and not before the switch: 89.5%. Percentages are trial.py's.
-source-form	0x80306B58	0x8030741C	the locals and the branches of ClientSlot5 (common/render/crowdrender.cpp)	inferred	-	-	GetLiveTime written out: 98.9%. No `next`: 90.1%, `next` also in the three places that store the film 79.1%. The block for the same stance and the one without a transition as one, behind a `transition` that starts as NUM_CROWD_FILMS: 91.0%. No `stance`: 99.5%. The position worked out in both branches, without the local `frame`: 88.4%. `frame < 0 ||` for `frame >= 0 &&`: 99.8%; the last test alone 95.0%. No `over`: 94.8%. No `change`: 95.2%. mPrevious set before mIsForward where the animation turns back: 99.3%. A `start` for the loop's start: 96.1%. Percentages are trial.py's.
-source-form	0x8030741C	0x8030756C	the locals of Update (common/render/crowdrender.cpp)	inferred	-	-	An int `animation`: 98.8%. No `height`: 47.9%. frameCount used in place of mFrameCount for the frame: 63.4%. Percentages are trial.py's.
-source-form	0x8030756C	0x80307E20	the locals and the branches of Draw3D (common/render/crowdrender.cpp)	inferred	-	-	`half` is one variable for the two loops. One in each: 97.3%. No `place`: 99.6%, `offset` in its place 83.7%. No `offset`: 40.4%, a float for it 40.0%. An `i` in each for statement: 92.2%. No `kind`: 96.9%. The four arrays not const: 74.8%. isInside without its first value: 98.9%, isVisible 88.1%, `position` 91.1%, the first loop's `start` 87.0%. wasCulling set from the call: 99.5%. CROWD_LOOP before CROWD_PING_PONG: 49.5%. No `over`: 93.2%. No `under`: 93.0%. The first two ifs as one, without `draw`: 87.3%. No `block`: 95.4%. Percentages are trial.py's.
-source-form	0x80307E9C	0x80307F20	the pointer to the stream's pointer in SavePose (common/render/crowdrender.cpp)	inferred	-	-	The target writes the pose and moves the pointer through the address of `out`, as cParticleManager::SavePose does. A cCrowdPose* of its own: 78.0%. Percentages are trial.py's.
-source-form	0x80307F78	0x80308414	the two equal branches at the end of ApplyTrack (common/render/crowdrender.cpp)	inferred	-	-	The target works out the depth of the shape and compares its type with 0x70 and 0x7C, and then does the same either way (0x803083C8 to 0x803083E4). Without the test: 287 instructions to 295, 94.2%. mShownTexture set once behind the branches: 97.3%. No `animation`: 94.8%. Percentages are trial.py's.
-source-form	0x80308414	0x80308618	the const of the parameter offset in RenderModelSlot::Add (common/render/crowdrender.cpp)	inferred	-	-	Without it: 99.2%. Percentages are trial.py's.
-source-form	0x80308B5C	0x80308C60	the test of mSlots and the unsigned i in RenderModelCollection::Release (common/render/crowdrender.cpp)	inferred	-	-	DELETE_ARRAY_AND_CLEAR has a test of its own. Without the one around it: 83.5%. A signed `i`: 89.1%. Percentages are trial.py's.
-unit-anchor	0x80306494	0x80308C74	src/common/render/crowdrender.cpp	inferred	-	-	The first and last matched function of the crowd. The file name is ours. Neither end is claimed as the file's.
+data	0x805BFA70	0x805BFA84	lbl_805BFA70	target	exact	exact	The text "TEAMSELECT/SG1/NEXT" with its final 0, which Unk248 (0x8010E0F4) passes to GetPath.
+data	0x805BFA84	0x805BFA88	lbl_805BFA84	target	exact	provisional	The word after that text, 5.0 as a float. No known code reads it.
