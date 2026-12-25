@@ -12,8 +12,8 @@ extern bool gIsFanHappinessForced;
 extern float gForcedFanHappiness;
 extern bool lbl_80622DD4;                    // the attendance
 extern float lbl_80622DD8[kNumSeatSections];
-// How good the pitcher is that the visitors start next (cSeason::GetStarterRating). The lines of
-// the page call it the visiting club's draw power.
+// How well the visitors draw, from the star power of their lineup and of their next starter, half
+// each (cSeason::GetStarterRating).
 extern bool lbl_8061995C;
 extern float lbl_80619960;
 extern bool lbl_80619954;                    // how much the fans care about the next game

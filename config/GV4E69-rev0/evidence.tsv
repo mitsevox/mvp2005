@@ -45604,7 +45604,7 @@ name	0x800A588C	-	CheckTeam__7cSeasonUi	inferred	-	-	T3 (E6). Returns what 0x800
 function	0x800A588C	0x800A59F0	CheckTeam__7cSeasonUi	target	exact	exact	Existing start, confirmed by the call at 0x800A32E8; the final return is at 0x800A59EC.
 name	0x800A59F0	-	ResetCalendar__7cSeason	inferred	-	-	T3 (E6). Passes the calendar to 0x8056B8C0 with the database (0x800A5A08), after the database was read again. Called at 0x8014C4B8.
 function	0x800A59F0	0x800A5A1C	ResetCalendar__7cSeason	target	exact	exact	Existing start, confirmed by the call at 0x8014C4B8; the final return is at 0x800A5A18.
-name	0x800A5A1C	-	GetStarterRating__7cSeasonUi	inferred	-	-	T3 (E6). Weighs the rating of the pitcher whose turn it is (0x800A5B20) against the rest of the rotation. A setting at 0x8061995C forces it. SetVisitorStrength uses it for the visitors. Called at 0x800A5C00 and 0x80596440.
+name	0x800A5A1C	-	GetStarterRating__7cSeasonUi	inferred	-	-	T3 (E6). Averages the star power of the hitters in the lineup and that of the next starter (0x800A5B20), half each, up to 1. A setting at 0x8061995C forces it. SetVisitorStrength uses it for the visitors. Called at 0x800A5C00 and 0x80596440.
 function	0x800A5A1C	0x800A5BB8	GetStarterRating__7cSeasonUi	target	exact	exact	Existing start, confirmed by the call at 0x800A5C00; the final return is at 0x800A5BB4.
 name	0x800A5BB8	-	SetVisitorStrength__7cSeason	inferred	-	-	T3 (E6). Stores the visitors' GetStarterRating (0x800A5C00) in the conditions, or 0.75 below the majors. Called at 0x800A4C98.
 function	0x800A5BB8	0x800A5C54	SetVisitorStrength__7cSeason	target	exact	exact	Existing start, confirmed by the call at 0x800A4C98; the final return is at 0x800A5C50.

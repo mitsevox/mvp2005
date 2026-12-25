@@ -33,8 +33,8 @@ extern bool lbl_8061994C;
 extern float lbl_80619950;
 extern bool lbl_80619954;
 extern int lbl_80619958;
-// How good the pitcher is that the visitors start next (cSeason::GetStarterRating). The lines of
-// the menu (ownermodesubmenu.cpp) call it the visiting club's draw power.
+// How well the visitors draw, from the star power of their lineup and of their next starter, half
+// each (cSeason::GetStarterRating). The menu's page is in ownermodesubmenu.cpp.
 extern bool lbl_8061995C;
 extern float lbl_80619960;
 
@@ -2057,8 +2057,8 @@ void cSeason::ResetCalendar()
     mCalendar->SetSchedules(lbl_8061930C);
 }
 
-// How good the pitcher is that a club starts next, up to 1, weighed against the rest of its
-// rotation. A setting of the programmers' menu forces it.
+// How well a club draws, up to 1: the star power of the hitters in its lineup and that of its next
+// starter count half each. A setting of the programmers' menu forces it.
 float cSeason::GetStarterRating(unsigned int team)
 {
     if (!lbl_8061995C) {
@@ -2083,8 +2083,7 @@ float cSeason::GetStarterRating(unsigned int team)
     return lbl_80619960;
 }
 
-// Tells the game how good the visitors are, by their starting pitcher. In the minors they are all
-// alike.
+// Tells the game how well the visitors draw. In the minors they are all alike.
 void cSeason::SetVisitorStrength()
 {
     cBackend* game = lbl_806192E0->mGames[0];
