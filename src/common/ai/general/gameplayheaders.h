@@ -1,8 +1,8 @@
 #ifndef GAMEPLAYHEADERS_H
 #define GAMEPLAYHEADERS_H
 
-// What EA's gameplay files read before their own headers: the game, its scripts, the resource models,
-// the animation events and graph, the teams and the stadium.
+// What EA's gameplay files read before their own headers: the game, its scripts, the resource
+// models, the animation events and graph, the teams and the stadium.
 #include "common/main/tp.h"
 #include "common/script/scriptrequest.h"
 #include "common/script/scriptflow.h"
