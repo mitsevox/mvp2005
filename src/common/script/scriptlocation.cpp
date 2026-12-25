@@ -1,7 +1,7 @@
 #include "common/ai/general/locationobject.h"
 #include "common/animation/sceneobject.h"
 
-extern const char* lbl_8061BE10;
+const char* cLocationObject::sName = "cLocationObject";
 
 // Starts a new stadium marker at the origin with no rotation.
 cLocationObject::cLocationObject() : cTunables(0x149EF3D8)
@@ -34,16 +34,4 @@ cTunables* cLocationObject::Create()
 cLocationObject* cLocationObject::Find(unsigned int nameHash)
 {
     return (cLocationObject*)cTunablesList::Get()->Find(0x149EF3D8, nameHash, 0);
-}
-
-// Names the position record for the tuning system.
-const char* cLocationObject::GetName()
-{
-    return lbl_8061BE10;
-}
-
-// Identifies the record type used for stadium marker lookups.
-unsigned int cLocationObject::GetTypeId()
-{
-    return 0x149EF3D8;
 }
