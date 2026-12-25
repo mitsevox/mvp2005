@@ -486,6 +486,7 @@ public:
     float GetShallowTime() { return sShallowTime; }
     // These four are in inches, as positions are.
     float GetThrowTargetHeight() { return sThrowTargetFeet * 12.0f; }
+    float GetReachHeight() { return sReachFeet * 12.0f; }
     float GetSecondCatchHeight() { return sSecondCatchFeet * 12.0f; }
     float GetReturnExtraHeight() { return sReturnExtraFeet * 12.0f; }
     float GetRelayMinimumDistance() { return sRelayMinimumFeet * 12.0f; }
@@ -493,7 +494,7 @@ public:
     static float sReturnExtraFeet;
     static float sThrowTargetFeet;
     static float sUnkD564;
-    static float sUnkD568;
+    static float sReachFeet;
     static float sSecondCatchFeet;
     static float sUnkD570;
     static float sAssistTimeScale;
@@ -1952,7 +1953,7 @@ public:
     bool RollCatchTip(int catchKind);
     bool RollCleanCatch(int catchKind);
     int GetFieldingBand(float fielding);
-    bool Unk8024E468();
+    bool RollFailedCatch();
     bool RollBobble();
     bool RollDrop();
     bool RollPickoff(int);

@@ -11,6 +11,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/mvppoints.h"
 #include "common/database/freeagents.h"
+#include "common/database/gamesimulator.h"
 #include "common/database/happiness.h"
 #include "common/database/seasoncalendar.h"
 #include "common/database/teamrecords.h"
@@ -48,6 +49,7 @@
 #include "common/database/databasedescriptorops.h"
 #include "gamelib/corelib/geometry.h"
 #include "gamelib/corelib/hashtable.h"
+#include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "common/calendar.h"
 #include "common/assetmanager/assetmanager.h"
@@ -75,6 +77,23 @@ inline float Min(float a, float b)
 extern int gIsContractTableLoaded;
 extern ContractTable gContractTable;
 extern cRandomGenerator gDatabaseRandom;
+float GetRandomFraction();
+
+// The debug menu's "Injure Players Frequently": every play that can hurt a player does.
+extern int gInjureOften;
+
+// The schedules in the game's files, which are read from a buffer: one for the majors, Triple-A, Double-A,
+// Single-A and spring training. The last function sorts a schedule by day and time.
+void LoadScheduleBuffer();
+void ReleaseScheduleBuffer();
+extern "C" {
+void fn_8052BAA8(DatabasePairedRowArray* schedule, int number);
+void fn_8052BAFC(DatabasePairedRowArray* schedule, int number);
+void fn_8052BB50(DatabasePairedRowArray* schedule, int number);
+void fn_8052BBA4(DatabasePairedRowArray* schedule, int number);
+void fn_8052BBF8(DatabasePairedRowArray* schedule, int number);
+void fn_8052C1C8(DatabasePairedRowArray* schedule);
+}
 
 void SetSwingRatings(unsigned int player);
 void ScaleDatabaseParts(int* first, int* second, int* third, int total);
@@ -2998,7 +3017,7 @@ void ListDraftOrder(cPickList<int>* teams)
 void ListChampion(cPickList<int>* teams, int level)
 {
     teams->Clear();
-    if (cSeason::Get()->GetPlayoffRound() == 10) {
+    if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_OVER) {
         int game = lbl_8061930C->CountGames(level) - 1;
         while (game >= 0
                && lbl_8061930C->GetGameTeam(game, TEAM_HOME, level)
@@ -4118,7 +4137,7 @@ void cSeasonAwards::GiveSeasonAwards()
 // Writes a division series into the list of honors when the user's club has just won it.
 void cSeasonAwards::GiveDivisionTitle()
 {
-    if (cSeason::Get()->GetPlayoffRound() == 1) {
+    if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_DIVISION_SERIES) {
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
         int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
@@ -4130,7 +4149,7 @@ void cSeasonAwards::GiveDivisionTitle()
 // Writes a league championship into the list of honors when the user's club has just won it.
 void cSeasonAwards::GiveLeagueTitle()
 {
-    if (cSeason::Get()->GetPlayoffRound() == 2) {
+    if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_LEAGUE_SERIES) {
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
         int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
@@ -4143,7 +4162,7 @@ void cSeasonAwards::GiveLeagueTitle()
 // has just won it.
 void cSeasonAwards::GiveWorldTitle()
 {
-    if (cSeason::Get()->GetPlayoffRound() == 10) {
+    if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_OVER) {
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
         int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
@@ -8415,22 +8434,22 @@ float cTeamGoals::Measure(int slot, int goal)
         return wins;
     }
     case TEAM_GOAL_WORLD_SERIES:
-        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() == 10
+        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_OVER
             && int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1)) > 10)
             return 1.0f;
         return 0.0f;
     case TEAM_GOAL_CHAMPIONSHIP_SERIES:
-        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() > 1
+        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() >= PLAYOFF_STAGE_LEAGUE_SERIES
             && int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1)) > 6)
             return 1.0f;
         return 0.0f;
     case TEAM_GOAL_DIVISION_SERIES:
-        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() > 0
+        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() >= PLAYOFF_STAGE_DIVISION_SERIES
             && int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1)) > 2)
             return 1.0f;
         return 0.0f;
     case TEAM_GOAL_PLAYOFFS:
-        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() > 0
+        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() >= PLAYOFF_STAGE_DIVISION_SERIES
             && mManager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, 1) > 0.0f)
             return 1.0f;
         return 0.0f;
@@ -14544,10 +14563,1540 @@ int cStaffDemands::IsAcceptable(unsigned int organization, unsigned int staff, i
     return isAcceptable;
 }
 
+cSeasonSchedule* cSeasonSchedule::sInstance = 0;
+int cSeasonSchedule::sNumInstances = 0;
+
+// Takes the schedules of the database, and sets how many games the series of each round can have.
+cSeasonSchedule::cSeasonSchedule()
+{
+    if (sInstance) {
+        delete this;
+    } else {
+        sInstance = this;
+        ++sNumInstances;
+        mManager = lbl_8061930C;
+        for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
+            mSchedules[level] = mManager->GetPairedRows(level);
+        mTieBreakerGames = 1;
+        mDivisionSeriesGames = 5;
+        mLeagueSeriesGames = 7;
+        mWorldSeriesGames = 7;
+        mTripleAGames = 5;
+        mSingleAGames = 3;
+        mDoubleAGames = 5;
+        mSingleAFinalGames = 5;
+        mTexasFinalGames = 7;
+    }
+}
+
+// There can be only one at a time, and now another one can be made.
+cSeasonSchedule::~cSeasonSchedule()
+{
+    sInstance = 0;
+    --sNumInstances;
+}
+
+// Makes the schedules of 2005, in the franchise modes only.
+void cSeasonSchedule::StartFirstYear()
+{
+    if (cFESettings::Get()->IsFranchise() == true)
+        MakeRegularSeason(2005);
+}
+
+// Goes on after the last game: with the next round in the playoffs, with the first round when the standings
+// are clear, or else with the games that break the ties.
+void cSeasonSchedule::SchedulePlayoffs()
+{
+    if (IsPlayoffs() == 1) {
+        int lastDay = -1;
+        for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+            int day = mSchedules[level]->GetDay(mSchedules[level]->GetCount() - 1);
+            if (lastDay == -1 || day > lastDay)
+                lastDay = day;
+        }
+        for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
+            AddNextRound(level, lastDay + 1);
+    } else {
+        cSeason* season = cSeason::Get();
+        cStandings* majors = season->GetMajorLeagueStandings();
+        cStandings* tripleA = season->GetTripleAStandings();
+        cStandings* doubleA = season->GetDoubleAStandings();
+        cStandings* singleA = season->GetSingleAStandings();
+        if (IsRegularSeason() == true && IsRegularSeasonDecided(majors, tripleA, doubleA, singleA) == 1) {
+            MakeFirstRound(majors, tripleA, (cSplitSeasonStandings*)doubleA, (cSplitSeasonStandings*)singleA);
+        } else if (IsRegularSeason()) {
+            AddMajorTieBreakers();
+            AddTripleATieBreakers();
+            AddDoubleATieBreakers();
+            AddSingleATieBreakers();
+        }
+    }
+}
+
+// Makes the spring training of the year after the schedule of the majors.
+void cSeasonSchedule::ScheduleSpringTraining()
+{
+    DatabasePairedRowBoundary next = mSchedules[kTeamLevelMajor]->GetCodeBoundary();
+    MakeSpringTraining(GetDayDate(next.mDay).year + 1);
+}
+
+// Makes the regular season of the year whose spring training is on the schedule.
+void cSeasonSchedule::ScheduleRegularSeason()
+{
+    MakeRegularSeason(GetDayDate(mSchedules[kTeamLevelMajor]->GetDay(0)).year);
+}
+
+// Only the majors play in spring. There are two schedules, which take turns.
+void cSeasonSchedule::MakeSpringTraining(int year)
+{
+    LoadScheduleBuffer();
+    for (int level = kTeamLevelAAA; level <= kTeamLevelA; ++level)
+        mSchedules[level]->Clear();
+    int number = year - 2005;
+    DatabasePairedRowArray* majors = mSchedules[kTeamLevelMajor];
+    int firstDay = GetFirstSpringDay(year);
+    fn_8052BBF8(majors, number % 2);
+    majors->RebaseSortKeys(firstDay);
+    ReleaseScheduleBuffer();
+}
+
+// Reads the schedules of a year. The majors have six that take turns, Triple-A and Double-A have four and
+// Single-A has two. The minors start four days later.
+void cSeasonSchedule::MakeRegularSeason(int year)
+{
+    LoadScheduleBuffer();
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
+        mSchedules[level]->Clear();
+    int number = year - 2005;
+    int firstDay = GetOpeningDay(year);
+    int firstMinorDay = firstDay + 4;
+    fn_8052BAA8(mSchedules[kTeamLevelMajor], number % 6);
+    SetAllStarTeams(mSchedules[kTeamLevelMajor], (unsigned short)year);
+    mSchedules[kTeamLevelMajor]->RebaseSortKeys(firstDay);
+    int tripleANumber = number % 4;
+    fn_8052BAFC(mSchedules[kTeamLevelAAA], tripleANumber);
+    mSchedules[kTeamLevelAAA]->RebaseSortKeys(firstMinorDay);
+    fn_8052BB50(mSchedules[kTeamLevelAA], number % 4);
+    mSchedules[kTeamLevelAA]->RebaseSortKeys(firstMinorDay);
+    fn_8052BBA4(mSchedules[kTeamLevelA], number % 2);
+    mSchedules[kTeamLevelA]->RebaseSortKeys(firstMinorDay);
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
+        fn_8052C1C8(mSchedules[level]);
+    ReleaseScheduleBuffer();
+}
+
+// The league whose ballpark has the all-star game this year is at home in it.
+void cSeasonSchedule::SetAllStarTeams(DatabasePairedRowArray* schedule, int year)
+{
+    unsigned int host = cFESettings::GetTeamKey(GetBallparkTeam(GetAllStarBallpark(year), 0, 0));
+    int league = mManager->ReadLookupIntByKey(TEAM_LEAGUE, host);
+    unsigned int home = GetAllStarTeam(league);
+    unsigned int away = GetAllStarOpponent(league);
+    cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+    unsigned int count = schedule->GetCount();
+    for (unsigned int game = 0; game < count; ++game) {
+        if (calendar->IsAllStarGame(schedule, game) == 1) {
+            schedule->SetTeam(game, TEAM_HOME, home);
+            schedule->SetTeam(game, TEAM_AWAY, away);
+        }
+    }
+}
+
+// Whether no level needs a game that breaks a tie. It looks at all four, also when one has said no.
+int cSeasonSchedule::IsRegularSeasonDecided(cStandings* majors, cStandings* tripleA, cStandings* doubleA,
+                                            cStandings* singleA)
+{
+    int areMajors = IsMajorSeasonDecided(majors);
+    int isTripleA = IsTripleASeasonDecided(tripleA);
+    int isDoubleA = IsDoubleASeasonDecided((cSplitSeasonStandings*)doubleA);
+    int isSingleA = IsSingleASeasonDecided((cSplitSeasonStandings*)singleA);
+    return areMajors && isTripleA && isDoubleA && isSingleA;
+}
+
+// After the last game: whether each division has its winner, and each league its wild card. The wild card has to
+// be further ahead of the next club than half the games that the two still have to play.
+int cSeasonSchedule::IsMajorSeasonDecided(cStandings* standings)
+{
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelMajor];
+    if (schedule->IsPlayed(schedule->GetLastIndex()) == true) {
+        for (eDivision division = DIVISION_AMERICAN_FIRST; division <= DIVISION_NATIONAL_LAST; ++division) {
+            if (standings->GetDivision(division)->GetCounted(0).mRace != RACE_CLINCHED)
+                return 0;
+        }
+        for (eLeague league = LEAGUE_AMERICAN; league <= LEAGUE_NATIONAL; ++league) {
+            if (HasLeagueWildCard(league) == 1) {
+                cWildCardStandings* race = standings->GetWildCardRace(league);
+                unsigned int first = race->GetCounted(0).mTeam;
+                float firstBehind = race->GetCounted(0).mGamesBehind;
+                float firstLeft = cSeason::Get()->mCalendar->CountGamesLeft(first);
+                unsigned int second = race->GetCounted(1).mTeam;
+                float lead = race->GetCounted(1).mGamesBehind - firstBehind;
+                float secondLeft = cSeason::Get()->mCalendar->CountGamesLeft(second);
+                if (lead <= (secondLeft + firstLeft) * 0.5f)
+                    return 0;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// The same for Triple-A.
+int cSeasonSchedule::IsTripleASeasonDecided(cStandings* standings)
+{
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelAAA];
+    if (schedule->IsPlayed(schedule->GetLastIndex()) == true) {
+        for (eDivision division = DIVISION_INTERNATIONAL_FIRST; division <= DIVISION_PACIFIC_COAST_LAST; ++division) {
+            if (standings->GetDivision(division)->GetCounted(0).mRace != RACE_CLINCHED)
+                return 0;
+        }
+        for (eLeague league = LEAGUE_INTERNATIONAL; league <= LEAGUE_PACIFIC_COAST; ++league) {
+            if (HasLeagueWildCard(league) == 1) {
+                cWildCardStandings* race = standings->GetWildCardRace(league);
+                unsigned int first = race->GetCounted(0).mTeam;
+                float firstBehind = race->GetCounted(0).mGamesBehind;
+                float firstLeft = cSeason::Get()->mCalendar->CountGamesLeft(first);
+                unsigned int second = race->GetCounted(1).mTeam;
+                float lead = race->GetCounted(1).mGamesBehind - firstBehind;
+                float secondLeft = cSeason::Get()->mCalendar->CountGamesLeft(second);
+                if (lead <= (secondLeft + firstLeft) * 0.5f)
+                    return 0;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// The same for Double-A: both halves need a winner, or without halves the first two places.
+int cSeasonSchedule::IsDoubleASeasonDecided(cSplitSeasonStandings* standings)
+{
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelAA];
+    if (schedule->IsPlayed(schedule->GetLastIndex()) == true) {
+        for (eDivision division = DIVISION_EASTERN_FIRST; division <= DIVISION_TEXAS_LAST; ++division) {
+            cDivisionStandings* firstHalf = standings->GetFirstHalf(division);
+            if (firstHalf->GetCounted(0).mRace != RACE_CLINCHED)
+                return 0;
+            if (HasDivisionHalves(division) == 1) {
+                if (standings->GetSecondHalf(division)->GetCounted(0).mRace != RACE_CLINCHED)
+                    return 0;
+            } else if (firstHalf->GetCounted(1).mRace != RACE_CLINCHED) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// The same for Single-A, where some divisions have a wild card too.
+int cSeasonSchedule::IsSingleASeasonDecided(cSplitSeasonStandings* standings)
+{
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelA];
+    if (schedule->IsPlayed(schedule->GetLastIndex()) == true) {
+        for (eDivision division = DIVISION_CALIFORNIA_FIRST; division <= DIVISION_A_3_LAST; ++division) {
+            cDivisionStandings* firstHalf = standings->GetFirstHalf(division);
+            if (firstHalf->GetCounted(0).mPlayoffPlace != PLAYOFFS_DIVISION_WINNER)
+                return 0;
+            if (HasDivisionHalves(division) == 1) {
+                if (standings->GetSecondHalf(division)->GetCounted(0).mPlayoffPlace != PLAYOFFS_DIVISION_WINNER)
+                    return 0;
+                if (HasDivisionWildCard(division) == 1
+                    && standings->GetWildCard(division)->GetCounted(0).mPlayoffPlace != PLAYOFFS_DIVISION_WILD_CARD)
+                    return 0;
+            } else if (firstHalf->GetCounted(1).mPlayoffPlace != PLAYOFFS_PLACE_OPEN) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// Whether all four levels have their champions.
+int cSeasonSchedule::ArePlayoffsDecided()
+{
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        if (!IsLastRoundOver(level))
+            return 0;
+    }
+    return 1;
+}
+
+// Whether every series of the last round has its winner.
+int cSeasonSchedule::IsLastRoundOver(int level)
+{
+    switch (level) {
+    case kTeamLevelMajor:
+        return IsWorldSeriesOver();
+    case kTeamLevelAAA:
+        return IsTripleAFinalOver();
+    case kTeamLevelAA:
+        return IsDoubleAFinalOver();
+    case kTeamLevelA:
+        return IsSingleAFinalOver();
+    }
+    return 1;
+}
+
+// The World Series comes after four division series and two league series.
+int cSeasonSchedule::IsWorldSeriesOver()
+{
+    unsigned int first = mDivisionSeriesGames * 4 + mLeagueSeriesGames * 2;
+    if (mSchedules[kTeamLevelMajor]->GetCount() < first + mWorldSeriesGames)
+        return 0;
+    return GetSeriesWinner(first, mWorldSeriesGames, kTeamLevelMajor) != 0;
+}
+
+// The final of each of the two leagues comes after four series.
+int cSeasonSchedule::IsTripleAFinalOver()
+{
+    int length = mTripleAGames;
+    unsigned int first = length * 4;
+    if (mSchedules[kTeamLevelAAA]->GetCount() < first + length * 2)
+        return 0;
+    unsigned int firstWinner = GetSeriesWinner(first, length, kTeamLevelAAA);
+    unsigned int secondWinner = GetSeriesWinner(first + 1, length, kTeamLevelAAA);
+    return firstWinner && secondWinner;
+}
+
+// The finals of the three leagues come after six series.
+int cSeasonSchedule::IsDoubleAFinalOver()
+{
+    int length = mDoubleAGames;
+    int texasLength = mTexasFinalGames;
+    unsigned int first = (length + length + length) * 2;
+    if (mSchedules[kTeamLevelAA]->GetCount() < first + (length + length + texasLength))
+        return 0;
+    unsigned int firstWinner = GetSeriesWinner(first, length, kTeamLevelAA);
+    unsigned int secondWinner = GetSeriesWinner(first + 1, length, kTeamLevelAA);
+    unsigned int thirdWinner = GetSeriesWinner(first + 2, texasLength, kTeamLevelAA);
+    return firstWinner && secondWinner && thirdWinner;
+}
+
+// Single-A plays three rounds.
+int cSeasonSchedule::IsSingleAFinalOver()
+{
+    int first = GetNumPlayoffSeries(PLAYOFF_ROUND_DIVISION, kTeamLevelA);
+    first *= GetPlayoffSeriesLength(PLAYOFF_ROUND_DIVISION, LEAGUE_CALIFORNIA);
+    first += GetNumPlayoffSeries(PLAYOFF_ROUND_LEAGUE, kTeamLevelA)
+        * GetPlayoffSeriesLength(PLAYOFF_ROUND_LEAGUE, LEAGUE_CALIFORNIA);
+    unsigned int end = first + GetNumPlayoffSeries(PLAYOFF_ROUND_FINAL, kTeamLevelA)
+        * GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CALIFORNIA);
+    if (mSchedules[kTeamLevelA]->GetCount() < end)
+        return 0;
+    unsigned int firstWinner = GetSeriesWinner(
+        first, GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CALIFORNIA), kTeamLevelA);
+    unsigned int secondWinner = GetSeriesWinner(
+        first + 1, GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CAROLINA), kTeamLevelA);
+    unsigned int thirdWinner = GetSeriesWinner(
+        first + 2, GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_A_3), kTeamLevelA);
+    return firstWinner && secondWinner && thirdWinner;
+}
+
+// How likely a game is rained out from February to May, for each climate zone.
+static const float kRainoutChances[4][4] = {
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0167f, 0.0083f, 0.0042f, 0.0021f },
+    { 0.1f, 0.05f, 0.025f, 0.0125f },
+    { 0.1333f, 0.0667f, 0.0333f, 0.0167f },
+};
+
+// Draws whether a game cannot be played, from March to May of a season in which that is allowed. Never in
+// spring training, in a league with two halves, or in a home game of the owner's club that has a promotion.
+int cSeasonSchedule::IsRainedOut(unsigned int league, int game)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (manager->GetSavedGameOptions()->mUnk1EC && IsSpringTraining() != true) {
+        if (HasLeagueHalves(league) == 1)
+            return 0;
+        int level = GetLeagueLevel(league);
+        unsigned int home = mSchedules[level]->GetTeam(game, TEAM_HOME);
+        if (level == kTeamLevelMajor && manager->GetSavedGameOptions()->mGameMode == GAMEMODE_OWNERMODE
+            && manager->ReadPayloadIntByKey(ORG_TEAM_MLB, manager->GetLabelRowWord(0)) == home
+            && manager->GetOwnerFinances()->GetPromotions()->HasPromotion(game) == true)
+            return 0;
+        PackedCalendarDate date = GetDayDate(mSchedules[level]->GetDay(game));
+        if (date.month >= 3 && date.month <= 5) {
+            int climate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
+            float chance = kRainoutChances[climate][date.month - 2];
+            float roll = GetRandomFraction();
+            return roll < chance;
+        }
+    }
+    return 0;
+}
+
+// Looks for the first day after a game on which the two clubs can play it. That is one on which neither of them
+// plays and which is not next to the all-star game, or one on which they meet again, but not twice already. Then
+// they play two games, both at the home of the game that was there, and if that was in the evening it moves to
+// the night. A day of more than 17 games counts as one on which neither plays.
+int cSeasonSchedule::MoveGame(int level, int game)
+{
+    unsigned int count = mSchedules[level]->GetCount();
+    int oldDay = mSchedules[level]->GetDay(game);
+    int newDay = oldDay;
+    int lastDay = oldDay;
+    int isBusy;
+    cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+    int newGame = game;
+    unsigned int i = game;
+    int home = mSchedules[level]->GetTeam(game, TEAM_HOME);
+    int away = mSchedules[level]->GetTeam(game, TEAM_AWAY);
+    int time = mSchedules[level]->GetTime(game);
+    while (i < count) {
+        int day = mSchedules[level]->GetDay(i);
+        if (day > lastDay) {
+            lastDay = day;
+            int numGames = calendar->CountGames(day, level);
+            isBusy = 0;
+            while (mSchedules[level]->GetDay(i) == day && numGames <= 17) {
+                int otherHome = mSchedules[level]->GetTeam(i, TEAM_HOME);
+                int otherAway = mSchedules[level]->GetTeam(i, TEAM_AWAY);
+                if ((otherHome == home && otherAway == away) || (otherHome == away && otherAway == home)) {
+                    newDay = oldDay;
+                    if (isBusy != 1) {
+                        isBusy = 1;
+                        newDay = day;
+                        int timeOfDay = GetTimeOfDay(mSchedules[level]->GetTime(i));
+                        mSchedules[level]->SetTeam(game, TEAM_HOME, otherHome);
+                        mSchedules[level]->SetTeam(game, TEAM_AWAY, otherAway);
+                        switch (timeOfDay) {
+                        case TIME_DAY:
+                            time = GetGameStartTime(TIME_NIGHT);
+                            break;
+                        case TIME_EVENING:
+                            mSchedules[level]->SetDate(i, newDay, GetGameStartTime(TIME_NIGHT));
+                            time = GetGameStartTime(TIME_DAY);
+                            break;
+                        case TIME_NIGHT:
+                            time = GetGameStartTime(TIME_DAY);
+                            break;
+                        default:
+                            time = GetGameStartTime(TIME_DAY);
+                            break;
+                        }
+                    }
+                } else if (otherHome == home || otherAway == home || otherHome == away || otherAway == away) {
+                    isBusy = 1;
+                }
+                ++i;
+                if (i >= count)
+                    break;
+            }
+            if (!isBusy) {
+                cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+                if (!calendar->HasAllStarGame(day - 1, level) && !calendar->HasAllStarGame(day, level)
+                    && !calendar->HasAllStarGame(day + 1, level))
+                    newDay = day;
+            }
+        } else {
+            ++i;
+        }
+        if (oldDay != newDay) {
+            mSchedules[level]->SetDate(game, newDay, time);
+            fn_8052C1C8(mSchedules[level]);
+            for (unsigned int j = game; j < count; ++j) {
+                if (mSchedules[level]->GetDay(j) == newDay && mSchedules[level]->GetTime(j) == time
+                    && (mSchedules[level]->GetTeam(j, TEAM_HOME) == home
+                        || mSchedules[level]->GetTeam(j, TEAM_AWAY) == home)
+                    && (mSchedules[level]->GetTeam(j, TEAM_AWAY) == away
+                        || mSchedules[level]->GetTeam(j, TEAM_HOME) == away)) {
+                    newGame = j;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+    if (newGame == game && mSchedules[level]->GetDay(newGame) == oldDay)
+        return kNoGame;
+    return newGame;
+}
+
+// Whether the schedule is neither for the playoffs nor for spring training.
+bool cSeasonSchedule::IsRegularSeason()
+{
+    int isPlayoffs = IsPlayoffs();
+    int isSpring = IsSpringTraining();
+    return !isPlayoffs && !isSpring;
+}
+
+// The four division series of the majors take turns at the start of the playoffs, so the first two clubs meet
+// again in every fourth game.
+int cSeasonSchedule::IsPlayoffs()
+{
+    unsigned int games[2] = { 4, 8 };
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int home = manager->GetGameTeam(0, TEAM_HOME, kTeamLevelMajor);
+    int away = manager->GetGameTeam(0, TEAM_AWAY, kTeamLevelMajor);
+    for (unsigned int i = 0; i < 2; ++i) {
+        unsigned int game = games[i];
+        if (game >= manager->CountGames(kTeamLevelMajor))
+            return 0;
+        int otherAway = manager->GetGameTeam(game, TEAM_AWAY, kTeamLevelMajor);
+        int otherHome = manager->GetGameTeam(game, TEAM_HOME, kTeamLevelMajor);
+        if (!((otherAway == home && otherHome == away) || (otherAway == away && otherHome == home)))
+            return 0;
+    }
+    return 1;
+}
+
+// Whether the last game of the majors comes before the opening day of its year.
+bool cSeasonSchedule::IsSpringTraining()
+{
+    int lastDay = mSchedules[kTeamLevelMajor]->GetDay(mSchedules[kTeamLevelMajor]->GetCount() - 1);
+    PackedCalendarDate date = GetDayDate(lastDay);
+    return lastDay < GetOpeningDay(date.year);
+}
+
+// For the first level that has something open after its last game, if that was on the given day or up to three
+// days before it.
+int cSeasonSchedule::AddTieBreakers(int day)
+{
+    if (!IsRegularSeason())
+        return 0;
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        int wasAdded = 0;
+        unsigned int last = mSchedules[level]->GetCount() - 1;
+        int lastDay = mSchedules[level]->GetDay(last);
+        if (mSchedules[level]->IsPlayed(last) == true && (day - lastDay >= 0 && day - lastDay <= 3)) {
+            switch (level) {
+            case kTeamLevelMajor:
+                wasAdded = AddMajorTieBreakers();
+                break;
+            case kTeamLevelAAA:
+                wasAdded = AddTripleATieBreakers();
+                break;
+            case kTeamLevelAA:
+                wasAdded = AddDoubleATieBreakers();
+                break;
+            case kTeamLevelA:
+                wasAdded = AddSingleATieBreakers();
+                break;
+            }
+            if (wasAdded == 1)
+                DateTieBreakers(level);
+        }
+        if (wasAdded)
+            return 1;
+    }
+    return 0;
+}
+
+// The weeks count from 0. Days before the first are week -1, and everything from the fourth week on is week 3.
+int cSeasonSchedule::GetSpringTrainingWeek(int day)
+{
+    int firstDay = GetFirstSpringDay(GetDayDate(day).year);
+    if (day < firstDay)
+        return -1;
+    int daysIn = day - firstDay;
+    if (daysIn <= 6)
+        return 0;
+    if (daysIn <= 13)
+        return 1;
+    if (daysIn <= 20)
+        return 2;
+    return 3;
+}
+
+// The first Sunday from March 1 on.
+int cSeasonSchedule::GetFirstSpringDay(unsigned short year)
+{
+    return FindNextGregorianWeekday(GetDayNumber(PackedCalendarDate(kSeasonDate0.day, kSeasonDate0.month, year)), 0);
+}
+
+// The first Sunday from March 29 on.
+int cSeasonSchedule::GetOpeningDay(unsigned short year)
+{
+    return FindNextGregorianWeekday(GetDayNumber(PackedCalendarDate(kSeasonDate1.day, kSeasonDate1.month, year)), 0);
+}
+
+// Fills the four schedules with the first round of the playoffs, from the first Tuesday after the last game of
+// the majors on. The series of a day start five minutes apart, but the majors' have times of their own.
+void cSeasonSchedule::MakeFirstRound(cStandings* majors, cStandings* tripleA, cSplitSeasonStandings* doubleA,
+                                     cSplitSeasonStandings* singleA)
+{
+    int day = FindNextGregorianWeekday(
+        mSchedules[kTeamLevelMajor]->GetDay(mSchedules[kTeamLevelMajor]->GetLastIndex()) + 1, 2);
+    AddDivisionSeries(majors);
+    AddTripleASeries(tripleA);
+    AddSplitSeasonSeries(kTeamLevelAA, doubleA);
+    AddSplitSeasonSeries(kTeamLevelA, singleA);
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        int round = GetFirstPlayoffRound(level);
+        eLeague firstLeague = NUM_LEAGUES;
+        eLeague lastLeague = NUM_LEAGUES;
+        GetLevelLeagues(level, &firstLeague, &lastLeague);
+        int length = GetPlayoffSeriesLength(round, firstLeague);
+        int numSeries = GetNumPlayoffSeries(round, level);
+        for (int series = 0; series < numSeries; ++series) {
+            HoursAndMinutes time(19, series * 5 + 5);
+            if (level == kTeamLevelMajor) {
+                switch (series) {
+                case 0:
+                    time.hours = 13;
+                    time.minutes = 5;
+                    break;
+                case 1:
+                    time.hours = 13;
+                    time.minutes = 10;
+                    break;
+                case 2:
+                    time.hours = 19;
+                    time.minutes = 5;
+                    break;
+                default:
+                    time.hours = 19;
+                    time.minutes = 10;
+                    break;
+                }
+            } else if (level == kTeamLevelA) {
+                time.hours = 13;
+            }
+            SetSeriesDates(day, HoursAndMinutesToMinutes(time), series * length, length, level);
+        }
+        fn_8052C1C8(mSchedules[level]);
+    }
+}
+
+// The winners of the three divisions and the wild card, for each of the two leagues.
+void cSeasonSchedule::AddDivisionSeries(cStandings* standings)
+{
+    mSchedules[kTeamLevelMajor]->Clear();
+    unsigned int first = (*standings->GetDivision(DIVISION_AMERICAN_FIRST))[0].mTeam;
+    unsigned int second = (*standings->GetDivision(DIVISION_AMERICAN_SECOND))[0].mTeam;
+    unsigned int third = (*standings->GetDivision(DIVISION_AMERICAN_LAST))[0].mTeam;
+    unsigned int wildCard = (*standings->GetWildCardRace(LEAGUE_AMERICAN))[0].mTeam;
+    AddLeagueDivisionSeries(first, second, third, wildCard);
+    first = (*standings->GetDivision(DIVISION_NATIONAL_FIRST))[0].mTeam;
+    second = (*standings->GetDivision(DIVISION_NATIONAL_SECOND))[0].mTeam;
+    third = (*standings->GetDivision(DIVISION_NATIONAL_LAST))[0].mTeam;
+    wildCard = (*standings->GetWildCardRace(LEAGUE_NATIONAL))[0].mTeam;
+    AddLeagueDivisionSeries(first, second, third, wildCard);
+}
+
+// The International League has three divisions and a wild card, the Pacific Coast League has four divisions.
+void cSeasonSchedule::AddTripleASeries(cStandings* standings)
+{
+    mSchedules[kTeamLevelAAA]->Clear();
+    unsigned int first = (*standings->GetDivision(DIVISION_INTERNATIONAL_FIRST))[0].mTeam;
+    unsigned int second = (*standings->GetDivision(DIVISION_INTERNATIONAL_LAST))[0].mTeam;
+    unsigned int third = (*standings->GetDivision(DIVISION_INTERNATIONAL_SECOND))[0].mTeam;
+    unsigned int fourth = (*standings->GetWildCardRace(LEAGUE_INTERNATIONAL))[0].mTeam;
+    AddPlayoffSeries(kTeamLevelAAA, kBestOfFiveSplit, first, second, 0);
+    AddPlayoffSeries(kTeamLevelAAA, kBestOfFiveSplit, third, fourth, 0);
+    unsigned int winner1 = (*standings->GetDivision(DIVISION_PACIFIC_COAST_FIRST))[0].mTeam;
+    unsigned int winner2 = (*standings->GetDivision(DIVISION_PACIFIC_COAST_SECOND))[0].mTeam;
+    unsigned int winner3 = (*standings->GetDivision(DIVISION_PACIFIC_COAST_THIRD))[0].mTeam;
+    unsigned int winner4 = (*standings->GetDivision(DIVISION_PACIFIC_COAST_LAST))[0].mTeam;
+    AddPlayoffSeries(kTeamLevelAAA, kBestOfFive, winner1, winner2, 0);
+    AddPlayoffSeries(kTeamLevelAAA, kBestOfFive, winner3, winner4, 0);
+}
+
+// The first round of Double-A or Single-A, league by league.
+void cSeasonSchedule::AddSplitSeasonSeries(int level, cSplitSeasonStandings* standings)
+{
+    mSchedules[level]->Clear();
+    eLeague firstLeague = NUM_LEAGUES;
+    eLeague lastLeague = NUM_LEAGUES;
+    GetLevelLeagues(level, &firstLeague, &lastLeague);
+    for (eLeague league = firstLeague; league <= lastLeague; ++league) {
+        if (HasLevelDivisionWildCards(level) == 1)
+            AddHalfWinnerSeries(league, standings);
+        else
+            AddDivisionFinals(league, standings);
+    }
+}
+
+// The winner of the first half goes through the round without an opponent: it plays against itself. The winner
+// of the second half plays the wild card of its division, or itself where there is none.
+void cSeasonSchedule::AddHalfWinnerSeries(eLeague league, cSplitSeasonStandings* standings)
+{
+    int level = GetLeagueLevel(league);
+    eDivision firstDivision = NUM_DIVISIONS;
+    eDivision lastDivision = NUM_DIVISIONS;
+    GetLeagueDivisions(league, &firstDivision, &lastDivision);
+    for (eDivision division = firstDivision; division <= lastDivision; ++division) {
+        if (HasDivisionWildCard(division) == 1) {
+            unsigned int winner = standings->GetFirstHalf(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfThree, winner, winner, 0);
+            unsigned int second = standings->GetSecondHalf(division)->GetCounted(0).mTeam;
+            unsigned int wildCard = standings->GetWildCard(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfThree, second, wildCard, 0);
+        } else {
+            unsigned int winner = standings->GetFirstHalf(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfThree, winner, winner, 0);
+            unsigned int second = standings->GetSecondHalf(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfThree, second, second, 0);
+        }
+    }
+}
+
+// The winners of the two halves play for a division, or its first two clubs where the season is not split.
+void cSeasonSchedule::AddDivisionFinals(eLeague league, cSplitSeasonStandings* standings)
+{
+    int level = GetLeagueLevel(league);
+    eDivision firstDivision = NUM_DIVISIONS;
+    eDivision lastDivision = NUM_DIVISIONS;
+    GetLeagueDivisions(league, &firstDivision, &lastDivision);
+    for (eDivision division = firstDivision; division <= lastDivision; ++division) {
+        if (HasLeagueHalves(league) == 1) {
+            unsigned int first = standings->GetFirstHalf(division)->GetCounted(0).mTeam;
+            unsigned int second = standings->GetSecondHalf(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfFiveSplit, first, second, 0);
+        } else {
+            unsigned int first = standings->GetDivision(division)->GetCounted(0).mTeam;
+            unsigned int second = standings->GetDivision(division)->GetCounted(1).mTeam;
+            AddPlayoffSeries(level, kBestOfFiveSplit, first, second, 0);
+        }
+    }
+}
+
+// Schedules the round that follows the one a level has just finished.
+void cSeasonSchedule::AddNextRound(int level, int day)
+{
+    switch (level) {
+    case kTeamLevelMajor:
+        AddNextMajorRound(day);
+        break;
+    case kTeamLevelAAA:
+        AddNextTripleARound(day);
+        break;
+    case kTeamLevelAA:
+        AddNextDoubleARound(day);
+        break;
+    case kTeamLevelA:
+        AddNextSingleARound(day);
+        break;
+    }
+}
+
+// Puts the games of a series on one day after the other, with a day off when the home team changes.
+void cSeasonSchedule::SetSeriesDates(int day, int time, int game, int length, int level)
+{
+    unsigned int home = mSchedules[level]->GetTeam(game, TEAM_HOME);
+    int daysOff = 0;
+    for (int i = 0; i < length; ++i) {
+        unsigned int nextHome = mSchedules[level]->GetTeam(game + i, TEAM_HOME);
+        if (nextHome != home) {
+            home = nextHome;
+            ++daysOff;
+        }
+        int nextDay = day + i + daysOff;
+        mSchedules[level]->SetDate(game + i, nextDay, time);
+    }
+}
+
+// One game between the first two clubs of a division that are level. The first one is at home.
+void cSeasonSchedule::BreakDivisionTie(cStandings* standings, eDivision division)
+{
+    cDivisionStanding first = standings->GetDivision(division)->GetCounted(0);
+    cDivisionStanding second = standings->GetDivision(division)->GetCounted(1);
+    if (first.mGamesBehind == second.mGamesBehind)
+        AddPlayoffSeries(GetDivisionLevel(division), kOneGame, first.mTeam, second.mTeam, 1);
+}
+
+// The same for the wild card of a league, once the divisions of both clubs have their winners.
+void cSeasonSchedule::BreakWildCardTie(cStandings* standings, eLeague league)
+{
+    if (HasLeagueWildCard(league) == 1) {
+        cWildCardStanding first = standings->GetWildCardRace(league)->GetCounted(0);
+        cWildCardStanding second = standings->GetWildCardRace(league)->GetCounted(1);
+        if (first.mGamesBehind == second.mGamesBehind) {
+            int firstDivision = mManager->ReadLookupIntByKey(TEAM_DIVISION, first.mTeam);
+            int secondDivision = mManager->ReadLookupIntByKey(TEAM_DIVISION, second.mTeam);
+            cDivisionStanding firstWinner = standings->GetDivision(firstDivision)->GetCounted(0);
+            cDivisionStanding secondWinner = standings->GetDivision(secondDivision)->GetCounted(0);
+            int areDecided = firstWinner.mPlayoffPlace == PLAYOFFS_DIVISION_WINNER && secondWinner.mPlayoffPlace == PLAYOFFS_DIVISION_WINNER;
+            if (areDecided == 1)
+                AddPlayoffSeries(GetLeagueLevel(league), kOneGame, first.mTeam, second.mTeam, 1);
+        }
+    }
+}
+
+// Each of the three leagues has its own rule, though two of them do the same.
+void cSeasonSchedule::BreakDoubleATie(cSplitSeasonStandings* standings, eDivision division)
+{
+    if (division >= DIVISION_EASTERN_FIRST && division <= DIVISION_EASTERN_LAST)
+        BreakEasternTie(standings, division);
+    else if (division >= DIVISION_SOUTHERN_FIRST && division <= DIVISION_SOUTHERN_LAST)
+        BreakSouthernTie(standings, division);
+    else if (division >= DIVISION_TEXAS_FIRST && division <= DIVISION_TEXAS_LAST)
+        BreakTexasTie(standings, division);
+}
+
+// The Eastern League's season is not split, and the second and third clubs of a division play for the last
+// place in the playoffs. A coin toss decides who is at home.
+void cSeasonSchedule::BreakEasternTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    cDivisionStanding first = (*standings->GetDivision(division))[1];
+    cDivisionStanding second = (*standings->GetDivision(division))[2];
+    if (first.mGamesBehind == second.mGamesBehind && first.mPlayoffPlace != PLAYOFFS_DIVISION_WINNER) {
+        if (GetRandomFraction() < 0.5f)
+            AddPlayoffSeries(kTeamLevelAA, kOneGame, first.mTeam, second.mTeam, 1);
+        else
+            AddPlayoffSeries(kTeamLevelAA, kOneGame, second.mTeam, first.mTeam, 1);
+    }
+}
+
+// Only the second half can need a game.
+void cSeasonSchedule::BreakTexasTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    BreakSecondHalfTie(standings, division);
+}
+
+// The same as in the Texas League.
+void cSeasonSchedule::BreakSouthernTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    BreakSecondHalfTie(standings, division);
+}
+
+// A division can need a game for its second half and, in the California League, one for its wild card.
+void cSeasonSchedule::BreakSingleATie(cSplitSeasonStandings* standings, eDivision division)
+{
+    BreakSecondHalfTie(standings, division);
+    BreakDivisionWildCardTie(standings, division);
+}
+
+// One game between the first two clubs of the second half when it has no winner. A coin toss decides who is
+// at home.
+void cSeasonSchedule::BreakSecondHalfTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    if (HasDivisionHalves(division) == 1) {
+        cDivisionStanding first = standings->GetSecondHalf(division)->GetCounted(0);
+        cDivisionStanding second = standings->GetSecondHalf(division)->GetCounted(1);
+        if (first.mPlayoffPlace != PLAYOFFS_DIVISION_WINNER) {
+            unsigned int home = first.mTeam;
+            unsigned int away = second.mTeam;
+            if (GetRandomFraction() < 0.5f) {
+                home = second.mTeam;
+                away = first.mTeam;
+            }
+            AddPlayoffSeries(GetDivisionLevel(division), kOneGame, home, away, 1);
+        }
+    }
+}
+
+// The same for the wild card of a division, once the second half has its winner.
+void cSeasonSchedule::BreakDivisionWildCardTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    if (HasDivisionWildCard(division) == 1) {
+        cDivisionStanding winner = standings->GetSecondHalf(division)->GetCounted(0);
+        if (winner.mPlayoffPlace == PLAYOFFS_DIVISION_WINNER) {
+            cDivisionStanding first = standings->GetWildCard(division)->GetCounted(0);
+            cDivisionStanding second = standings->GetWildCard(division)->GetCounted(1);
+            if (first.mPlayoffPlace == PLAYOFFS_NOT_IN) {
+                unsigned int home = first.mTeam;
+                unsigned int away = second.mTeam;
+                if (GetRandomFraction() < 0.5f) {
+                    home = second.mTeam;
+                    away = first.mTeam;
+                }
+                AddPlayoffSeries(GetDivisionLevel(division), kOneGame, home, away, 1);
+            }
+        }
+    }
+}
+
+// The games that break ties have no day yet. They come after the last game that has one.
+void cSeasonSchedule::DateTieBreakers(DatabaseTeamLevel level)
+{
+    unsigned int count = mSchedules[level]->GetCount();
+    unsigned int last = 0;
+    int lastDay = -1;
+    HoursAndMinutes startTime(19, 5);
+    if (level == kTeamLevelA)
+        startTime.hours = 13;
+    int time = HoursAndMinutesToMinutes(startTime);
+    unsigned int i;
+    for (i = count - 1; i != 0; --i) {
+        int day = mSchedules[level]->GetDay(i);
+        if (day != 0) {
+            last = i;
+            lastDay = day;
+            break;
+        }
+    }
+    for (i = last + 1; i < count; ++i)
+        mSchedules[level]->SetDate(i, lastDay + 1, time);
+}
+
+// In the round that each level is in, which shows in the number of its games.
+void cSeasonSchedule::DropDecidedGames()
+{
+    unsigned int i;
+    if (IsPlayoffs()) {
+        unsigned int numSeries = 0;
+        int first = 0;
+        int length = 0;
+        numSeries = 0;
+        first = 0;
+        length = 0;
+        const int count = mSchedules[kTeamLevelMajor]->GetCount();
+        int divisionEnd = mDivisionSeriesGames * 4;
+        int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+        int worldEnd = leagueEnd + mWorldSeriesGames;
+        if (count == worldEnd) {
+            length = mWorldSeriesGames;
+            first = leagueEnd;
+            numSeries = 1;
+        } else if (count == leagueEnd) {
+            length = mLeagueSeriesGames;
+            first = divisionEnd;
+            numSeries = 2;
+        } else if (count == divisionEnd) {
+            length = mDivisionSeriesGames;
+            first = 0;
+            numSeries = 4;
+        }
+        for (i = 0; i < numSeries; ++i)
+            GetSeriesWinner(first + i, length, kTeamLevelMajor);
+
+        numSeries = 0;
+        first = 0;
+        length = 0;
+        int seriesGames = mTripleAGames;
+        const int tripleACount = mSchedules[kTeamLevelAAA]->GetCount();
+        int tripleAFirstEnd = seriesGames * 4;
+        int tripleAFinalEnd = tripleAFirstEnd + seriesGames * 2;
+        if (tripleACount == tripleAFinalEnd) {
+            length = seriesGames;
+            first = tripleAFirstEnd;
+            numSeries = 2;
+        } else if (tripleACount == tripleAFirstEnd) {
+            length = seriesGames;
+            first = 0;
+            numSeries = 4;
+        }
+        for (i = 0; i < numSeries; ++i)
+            GetSeriesWinner(first + i, length, kTeamLevelAAA);
+
+        numSeries = 0;
+        first = 0;
+        const int doubleACount = mSchedules[kTeamLevelAA]->GetCount();
+        int doubleAFirstEnd = mDoubleAGames * 6;
+        // The Texas League's final can have two games more than the others.
+        int doubleAFinalEnd = doubleAFirstEnd + mDoubleAGames * 3 + 2;
+        if (doubleACount == doubleAFinalEnd) {
+            first = doubleAFirstEnd;
+            numSeries = 3;
+        } else if (doubleACount == doubleAFirstEnd) {
+            first = 0;
+            numSeries = 6;
+        }
+        cDatabaseTableManager* manager = lbl_8061930C;
+        for (i = 0; i < numSeries; ++i) {
+            unsigned int team = mSchedules[kTeamLevelAA]->GetTeam(first + i, TEAM_HOME);
+            if (doubleACount == doubleAFinalEnd && team != 0
+                && manager->ReadLookupIntByKey(TEAM_LEAGUE, team) == LEAGUE_TEXAS)
+                length = mTexasFinalGames;
+            else
+                length = mDoubleAGames;
+            GetSeriesWinner(first + i, length, kTeamLevelAA);
+        }
+
+        numSeries = 0;
+        first = 0;
+        length = 0;
+        int singleAFirstEnd = GetNumPlayoffSeries(PLAYOFF_ROUND_DIVISION, kTeamLevelA)
+            * GetPlayoffSeriesLength(PLAYOFF_ROUND_DIVISION, LEAGUE_CALIFORNIA);
+        int singleASecondEnd = singleAFirstEnd
+            + GetNumPlayoffSeries(PLAYOFF_ROUND_LEAGUE, kTeamLevelA)
+                * GetPlayoffSeriesLength(PLAYOFF_ROUND_LEAGUE, LEAGUE_CALIFORNIA);
+        int singleAFinalEnd = singleASecondEnd
+            + GetNumPlayoffSeries(PLAYOFF_ROUND_FINAL, kTeamLevelA)
+                * GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CALIFORNIA);
+        const int singleACount = mSchedules[kTeamLevelA]->GetCount();
+        if (singleACount == singleAFinalEnd) {
+            length = mSingleAFinalGames;
+            first = singleASecondEnd;
+            numSeries = GetNumPlayoffSeries(PLAYOFF_ROUND_FINAL, kTeamLevelA);
+        } else if (singleACount == singleASecondEnd) {
+            length = mSingleAGames;
+            first = singleAFirstEnd;
+            numSeries = GetNumPlayoffSeries(PLAYOFF_ROUND_LEAGUE, kTeamLevelA);
+        } else if (singleACount == singleAFirstEnd) {
+            length = mSingleAGames;
+            first = 0;
+            numSeries = GetNumPlayoffSeries(PLAYOFF_ROUND_DIVISION, kTeamLevelA);
+        }
+        for (i = 0; i < numSeries; ++i)
+            GetSeriesWinner(first + i, length, kTeamLevelA);
+    }
+}
+
+// Whether a game of the playoffs belongs to the finals of its level, by its place in the schedule.
+int cSeasonSchedule::IsLastRound(int game, int level)
+{
+    if (!IsPlayoffs())
+        return 0;
+    unsigned int first = 0;
+    switch (level) {
+    case kTeamLevelMajor:
+        first = mDivisionSeriesGames * 4 + mLeagueSeriesGames * 2;
+        break;
+    case kTeamLevelAAA:
+        first = mTripleAGames * 4;
+        break;
+    case kTeamLevelAA:
+        first = mDoubleAGames * 6;
+        break;
+    case kTeamLevelA:
+        first = mSingleAGames * 18;
+        break;
+    }
+    return game >= first;
+}
+
+// Whether the club at side wins its series if it wins this game. Never outside the playoffs.
+int cSeasonSchedule::CanWinSeries(int game, int side, int level)
+{
+    if (IsPlayoffs()) {
+        switch (level) {
+        case kTeamLevelMajor:
+            return CanWinMajorSeries(game, side);
+        case kTeamLevelAAA:
+            return CanWinTripleASeries(game, side);
+        case kTeamLevelAA:
+            return CanWinDoubleASeries(game, side);
+        case kTeamLevelA:
+            return CanWinSingleASeries(game, side);
+        }
+    }
+    return 0;
+}
+
+// Counts the games between the two clubs in the round of this game. With this one, the wins have to come to at
+// least half the length of the series, which is always an odd number.
+int cSeasonSchedule::CanWinMajorSeries(unsigned int game, int side)
+{
+    unsigned int first = 0;
+    unsigned int end = 0;
+    unsigned int length;
+    unsigned int divisionEnd = mDivisionSeriesGames * 4;
+    unsigned int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+    unsigned int worldEnd = leagueEnd + mWorldSeriesGames;
+    if (game < divisionEnd) {
+        length = mDivisionSeriesGames;
+        first = 0;
+        end = divisionEnd;
+    } else if (game < leagueEnd) {
+        length = mLeagueSeriesGames;
+        first = divisionEnd;
+        end = leagueEnd;
+    } else if (game < worldEnd) {
+        length = mWorldSeriesGames;
+        first = leagueEnd;
+        end = worldEnd;
+    } else {
+        return 0;
+    }
+
+    unsigned int home = mSchedules[kTeamLevelMajor]->GetTeam(game, TEAM_HOME);
+    unsigned int away = mSchedules[kTeamLevelMajor]->GetTeam(game, TEAM_AWAY);
+    int homeWins = 0;
+    int awayWins = 0;
+    for (unsigned int i = first; i < end; ++i) {
+        unsigned int gameHome = mSchedules[kTeamLevelMajor]->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = mSchedules[kTeamLevelMajor]->GetTeam(i, TEAM_AWAY);
+        if (gameHome == home && gameAway == away) {
+            if (mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_AWAY))
+                ++homeWins;
+            else if (mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_HOME))
+                ++awayWins;
+        } else if (gameHome == away && gameAway == home) {
+            if (mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_AWAY))
+                ++awayWins;
+            else if (mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_HOME))
+                ++homeWins;
+        }
+    }
+    if (homeWins + 1.0f >= length * 0.5f && side == TEAM_HOME)
+        return 1;
+    if (awayWins + 1.0f >= length * 0.5f && side == TEAM_AWAY)
+        return 1;
+    return 0;
+}
+
+// The same for the two rounds of Triple-A.
+int cSeasonSchedule::CanWinTripleASeries(unsigned int game, int side)
+{
+    unsigned int first = 0;
+    unsigned int end;
+    unsigned int firstEnd = mTripleAGames * 4;
+    unsigned int finalEnd = firstEnd + mTripleAGames * 2;
+    unsigned int length = mTripleAGames;
+    if (game < firstEnd) {
+        end = firstEnd;
+    } else if (game < finalEnd) {
+        first = firstEnd;
+        end = finalEnd;
+    } else {
+        return 0;
+    }
+
+    unsigned int home = mSchedules[kTeamLevelAAA]->GetTeam(game, TEAM_HOME);
+    unsigned int away = mSchedules[kTeamLevelAAA]->GetTeam(game, TEAM_AWAY);
+    int homeWins = 0;
+    int awayWins = 0;
+    for (unsigned int i = first; i < end; ++i) {
+        unsigned int gameHome = mSchedules[kTeamLevelAAA]->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = mSchedules[kTeamLevelAAA]->GetTeam(i, TEAM_AWAY);
+        if (gameHome == home && gameAway == away) {
+            if (mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_AWAY))
+                ++homeWins;
+            else if (mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_HOME))
+                ++awayWins;
+        } else if (gameHome == away && gameAway == home) {
+            if (mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_AWAY))
+                ++awayWins;
+            else if (mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_HOME))
+                ++homeWins;
+        }
+    }
+    if (homeWins + 1.0f >= length * 0.5f && side == TEAM_HOME)
+        return 1;
+    if (awayWins + 1.0f >= length * 0.5f && side == TEAM_AWAY)
+        return 1;
+    return 0;
+}
+
+// The same for the two rounds of Double-A.
+int cSeasonSchedule::CanWinDoubleASeries(unsigned int game, int side)
+{
+    unsigned int first = 0;
+    unsigned int end = 0;
+    unsigned int firstEnd = mDoubleAGames * 6;
+    // The Texas League's final can have two games more, but the length below is that of the others.
+    unsigned int finalEnd = firstEnd + mDoubleAGames * 3 + 2;
+    unsigned int length = mDoubleAGames;
+    if (game < firstEnd) {
+        end = firstEnd;
+    } else if (game < finalEnd) {
+        first = firstEnd;
+        end = finalEnd;
+    } else {
+        return 0;
+    }
+
+    unsigned int home = mSchedules[kTeamLevelAA]->GetTeam(game, TEAM_HOME);
+    unsigned int away = mSchedules[kTeamLevelAA]->GetTeam(game, TEAM_AWAY);
+    int homeWins = 0;
+    int awayWins = 0;
+    for (unsigned int i = first; i < end; ++i) {
+        unsigned int gameHome = mSchedules[kTeamLevelAA]->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = mSchedules[kTeamLevelAA]->GetTeam(i, TEAM_AWAY);
+        if (gameHome == home && gameAway == away) {
+            if (mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_AWAY))
+                ++homeWins;
+            else if (mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_HOME))
+                ++awayWins;
+        } else if (gameHome == away && gameAway == home) {
+            if (mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_AWAY))
+                ++awayWins;
+            else if (mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_HOME))
+                ++homeWins;
+        }
+    }
+    if (homeWins + 1.0f >= length * 0.5f && side == TEAM_HOME)
+        return 1;
+    if (awayWins + 1.0f >= length * 0.5f && side == TEAM_AWAY)
+        return 1;
+    return 0;
+}
+
+// The same for the three rounds of Single-A.
+int cSeasonSchedule::CanWinSingleASeries(unsigned int game, int side)
+{
+    unsigned int first = 0;
+    unsigned int end = 0;
+    unsigned int length = 0;
+    unsigned int firstEnd = mSingleAGames * 12;
+    unsigned int secondEnd = mSingleAGames * 18;
+    unsigned int finalEnd = secondEnd + mSingleAFinalGames * 3;
+    if (game < firstEnd) {
+        first = 0;
+        end = firstEnd;
+        length = mSingleAGames;
+    } else if (game < secondEnd) {
+        first = firstEnd;
+        end = secondEnd;
+        length = mSingleAGames;
+    } else if (game < finalEnd) {
+        first = secondEnd;
+        end = finalEnd;
+        length = mSingleAFinalGames;
+    } else {
+        return 0;
+    }
+
+    unsigned int home = mSchedules[kTeamLevelA]->GetTeam(game, TEAM_HOME);
+    unsigned int away = mSchedules[kTeamLevelA]->GetTeam(game, TEAM_AWAY);
+    int homeWins = 0;
+    int awayWins = 0;
+    for (unsigned int i = first; i < end; ++i) {
+        unsigned int gameHome = mSchedules[kTeamLevelA]->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = mSchedules[kTeamLevelA]->GetTeam(i, TEAM_AWAY);
+        if (gameHome == home && gameAway == away) {
+            if (mSchedules[kTeamLevelA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelA]->GetRuns(i, TEAM_AWAY))
+                ++homeWins;
+            else if (mSchedules[kTeamLevelA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelA]->GetRuns(i, TEAM_HOME))
+                ++awayWins;
+        } else if (gameHome == away && gameAway == home) {
+            if (mSchedules[kTeamLevelA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelA]->GetRuns(i, TEAM_AWAY))
+                ++awayWins;
+            else if (mSchedules[kTeamLevelA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelA]->GetRuns(i, TEAM_HOME))
+                ++homeWins;
+        }
+    }
+    if (homeWins + 1.0f >= length * 0.5f && side == TEAM_HOME)
+        return 1;
+    if (awayWins + 1.0f >= length * 0.5f && side == TEAM_AWAY)
+        return 1;
+    return 0;
+}
+
+// Counts the wins of the two clubs of a game from there on, and returns the one that has more than half the games, or
+// 0. It also takes both clubs off the games between them that are left after that, so nobody plays them.
+unsigned int cSeasonSchedule::GetSeriesWinner(unsigned int game, int length, int level)
+{
+    DatabasePairedRowArray* schedule = mSchedules[level];
+    int needed = (length + 1) / 2;
+    unsigned int count = schedule->GetCount();
+    unsigned int winner = 0;
+    int homeWins = 0;
+    int awayWins = 0;
+    unsigned int home = schedule->GetTeam(game, TEAM_HOME);
+    unsigned int away = schedule->GetTeam(game, TEAM_AWAY);
+    for (unsigned int i = game; i < count; ++i) {
+        unsigned int gameHome = schedule->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = schedule->GetTeam(i, TEAM_AWAY);
+        if ((gameHome == home && gameAway == away) || (gameHome == away && gameAway == home)) {
+            if (winner) {
+                schedule->SetTeam(i, TEAM_HOME, 0);
+                schedule->SetTeam(i, TEAM_AWAY, 0);
+            } else if (schedule->IsPlayed(i) == true) {
+                unsigned int homeRuns = schedule->GetRuns(i, TEAM_HOME);
+                unsigned int awayRuns = schedule->GetRuns(i, TEAM_AWAY);
+                if (homeRuns > awayRuns) {
+                    if (gameHome == home)
+                        ++homeWins;
+                    else
+                        ++awayWins;
+                } else if (awayRuns > homeRuns) {
+                    if (gameAway == home)
+                        ++homeWins;
+                    else
+                        ++awayWins;
+                }
+            }
+            if (!winner) {
+                if (homeWins >= needed)
+                    winner = home;
+                else if (awayWins >= needed)
+                    winner = away;
+            }
+        }
+    }
+    return winner;
+}
+
+// Adds the games that break the ties of the majors, unless the standings are clear.
+int cSeasonSchedule::AddMajorTieBreakers()
+{
+    cStandings* standings = cSeason::Get()->GetMajorLeagueStandings();
+    if (IsMajorSeasonDecided(standings) == 1)
+        return 0;
+    for (eDivision division = DIVISION_AMERICAN_FIRST; division <= DIVISION_NATIONAL_LAST; ++division)
+        BreakDivisionTie(standings, division);
+    BreakWildCardTie(standings, LEAGUE_AMERICAN);
+    BreakWildCardTie(standings, LEAGUE_NATIONAL);
+    return 1;
+}
+
+// The same for Triple-A, where only the International League has a wild card.
+int cSeasonSchedule::AddTripleATieBreakers()
+{
+    cStandings* standings = cSeason::Get()->GetTripleAStandings();
+    if (IsTripleASeasonDecided(standings) == 1)
+        return 0;
+    for (eDivision division = DIVISION_INTERNATIONAL_FIRST; division <= DIVISION_PACIFIC_COAST_LAST; ++division)
+        BreakDivisionTie(standings, division);
+    BreakWildCardTie(standings, LEAGUE_INTERNATIONAL);
+    return 1;
+}
+
+// The same for Double-A, which has no wild cards.
+int cSeasonSchedule::AddDoubleATieBreakers()
+{
+    cSplitSeasonStandings* standings = (cSplitSeasonStandings*)cSeason::Get()->GetDoubleAStandings();
+    if (IsDoubleASeasonDecided(standings) == 1)
+        return 0;
+    for (eDivision division = DIVISION_EASTERN_FIRST; division <= DIVISION_TEXAS_LAST; ++division)
+        BreakDoubleATie(standings, division);
+    return 1;
+}
+
+// The same for Single-A.
+int cSeasonSchedule::AddSingleATieBreakers()
+{
+    cSplitSeasonStandings* standings = (cSplitSeasonStandings*)cSeason::Get()->GetSingleAStandings();
+    if (IsSingleASeasonDecided(standings) == 1)
+        return 0;
+    for (eDivision division = DIVISION_CALIFORNIA_FIRST; division <= DIVISION_A_3_LAST; ++division)
+        BreakSingleATie(standings, division);
+    return 1;
+}
+
+// Tells the round from the number of games. The World Series is over once one of its clubs has won more than
+// ten games in the playoffs: three, four and four.
+int cSeasonSchedule::GetPlayoffStage()
+{
+    int stage = PLAYOFF_STAGE_NONE;
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelMajor];
+    unsigned int divisionEnd = mDivisionSeriesGames * 4;
+    unsigned int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+    unsigned int worldEnd = leagueEnd + mWorldSeriesGames;
+    unsigned int count = schedule->GetCount();
+    if (count <= divisionEnd) {
+        stage = PLAYOFF_STAGE_DIVISION_SERIES;
+    } else if (count <= leagueEnd) {
+        stage = PLAYOFF_STAGE_LEAGUE_SERIES;
+    } else if (count <= worldEnd) {
+        stage = PLAYOFF_STAGE_WORLD_SERIES;
+        if (schedule->IsPlayed(leagueEnd) == true) {
+            unsigned int home = schedule->GetTeam(leagueEnd, TEAM_HOME);
+            unsigned int away = schedule->GetTeam(leagueEnd, TEAM_AWAY);
+            int awayWins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, away, 1);
+            int homeWins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, home, 1);
+            if (awayWins > 10 || homeWins > 10)
+                stage = PLAYOFF_STAGE_OVER;
+        }
+    }
+    return stage;
+}
+
+// Schedules the league series or the World Series, from the given day on but not sooner than two days after the
+// last game. The better home games go to the club with the better record in a league series, and in the World
+// Series to the club of the league that won the all-star game.
+void cSeasonSchedule::AddNextMajorRound(int day)
+{
+    if (!IsWorldSeriesOver()) {
+        unsigned int divisionEnd = mDivisionSeriesGames * 4;
+        unsigned int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+        unsigned int worldEnd = leagueEnd + mWorldSeriesGames;
+        unsigned int secondSeries = divisionEnd + mLeagueSeriesGames;
+        unsigned int worldSeries = secondSeries + mLeagueSeriesGames;
+        HoursAndMinutes startTime(19, 5);
+        int time = HoursAndMinutesToMinutes(startTime);
+        unsigned int count = mSchedules[kTeamLevelMajor]->GetCount();
+        int nextDay = mSchedules[kTeamLevelMajor]->GetDay(count - 1) + 2;
+        int firstDay;
+        if (day <= nextDay)
+            firstDay = nextDay;
+        else
+            firstDay = day;
+        if (count < leagueEnd) {
+            unsigned int first = GetSeriesWinner(0, mDivisionSeriesGames, kTeamLevelMajor);
+            unsigned int second = GetSeriesWinner(1, mDivisionSeriesGames, kTeamLevelMajor);
+            unsigned int third = GetSeriesWinner(2, mDivisionSeriesGames, kTeamLevelMajor);
+            unsigned int fourth = GetSeriesWinner(3, mDivisionSeriesGames, kTeamLevelMajor);
+            cSeededTeam teams[4] = {
+                { first, mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, first, 0) },
+                { second, mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, second, 0) },
+                { third, mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, third, 0) },
+                { fourth, mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, fourth, 0) },
+            };
+            if (teams[1].mValue > teams[0].mValue) {
+                cSeededTeam team = teams[0];
+                teams[0] = teams[1];
+                teams[1] = team;
+            }
+            if (teams[3].mValue > teams[2].mValue) {
+                cSeededTeam team = teams[2];
+                teams[2] = teams[3];
+                teams[3] = team;
+            }
+            AddPlayoffSeries(kTeamLevelMajor, kBestOfSeven, teams[0].mTeam, teams[1].mTeam, 0);
+            AddPlayoffSeries(kTeamLevelMajor, kBestOfSeven, teams[2].mTeam, teams[3].mTeam, 0);
+            SetSeriesDates(firstDay, time, divisionEnd, mLeagueSeriesGames, kTeamLevelMajor);
+            SetSeriesDates(firstDay, time + 5, secondSeries, mLeagueSeriesGames, kTeamLevelMajor);
+            fn_8052C1C8(mSchedules[kTeamLevelMajor]);
+        } else if (count < worldEnd) {
+            unsigned int home = GetSeriesWinner(divisionEnd, mLeagueSeriesGames, kTeamLevelMajor);
+            unsigned int away = GetSeriesWinner(divisionEnd + 1, mLeagueSeriesGames, kTeamLevelMajor);
+            int league = mManager->ReadLookupIntByKey(TEAM_LEAGUE, home);
+            unsigned int homeAllStars = GetAllStarTeam(league);
+            unsigned int awayAllStars = GetAllStarOpponent(league);
+            int homeWins = (int)mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, homeAllStars, 0);
+            int awayWins = (int)mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, awayAllStars, 0);
+            if (awayWins > homeWins) {
+                unsigned int team = home;
+                home = away;
+                away = team;
+            }
+            AddPlayoffSeries(kTeamLevelMajor, kBestOfSeven, home, away, 0);
+            SetSeriesDates(firstDay, time, worldSeries, mWorldSeriesGames, kTeamLevelMajor);
+            fn_8052C1C8(mSchedules[kTeamLevelMajor]);
+        }
+    }
+}
+
+// Schedules the finals of the two Triple-A leagues.
+void cSeasonSchedule::AddNextTripleARound(int day)
+{
+    if (!IsTripleAFinalOver()) {
+        int length = mTripleAGames;
+        int firstFinal = length * 4;
+        HoursAndMinutes startTime(19, 5);
+        int time = HoursAndMinutesToMinutes(startTime);
+        int nextDay = mSchedules[kTeamLevelAAA]->GetDay(mSchedules[kTeamLevelAAA]->GetCount() - 1) + 2;
+        int firstDay;
+        if (day <= nextDay)
+            firstDay = nextDay;
+        else
+            firstDay = day;
+        int secondFinal = firstFinal + length;
+        unsigned int first = GetSeriesWinner(0, mTripleAGames, kTeamLevelAAA);
+        unsigned int second = GetSeriesWinner(1, mTripleAGames, kTeamLevelAAA);
+        unsigned int third = GetSeriesWinner(2, mTripleAGames, kTeamLevelAAA);
+        unsigned int fourth = GetSeriesWinner(3, mTripleAGames, kTeamLevelAAA);
+        AddPlayoffSeries(kTeamLevelAAA, kBestOfFiveSplit, first, second, 0);
+        AddPlayoffSeries(kTeamLevelAAA, kBestOfFive, third, fourth, 0);
+        SetSeriesDates(firstDay, time, firstFinal, length, kTeamLevelAAA);
+        SetSeriesDates(firstDay, time + 1, secondFinal, length, kTeamLevelAAA);
+        fn_8052C1C8(mSchedules[kTeamLevelAAA]);
+    }
+}
+
+// Schedules the finals of the three Double-A leagues.
+void cSeasonSchedule::AddNextDoubleARound(int day)
+{
+    if (!IsDoubleAFinalOver()) {
+        int length = mDoubleAGames;
+        int texasLength = mTexasFinalGames;
+        int firstFinal = (length + length + length) * 2;
+        HoursAndMinutes startTime(19, 5);
+        int time = HoursAndMinutesToMinutes(startTime);
+        int nextDay = mSchedules[kTeamLevelAA]->GetDay(mSchedules[kTeamLevelAA]->GetCount() - 1) + 2;
+        int firstDay;
+        if (day <= nextDay)
+            firstDay = nextDay;
+        else
+            firstDay = day;
+        int secondFinal = firstFinal + length;
+        int thirdFinal = secondFinal + length;
+        unsigned int first = GetSeriesWinner(0, mDoubleAGames, kTeamLevelAA);
+        unsigned int second = GetSeriesWinner(1, mDoubleAGames, kTeamLevelAA);
+        unsigned int third = GetSeriesWinner(2, mDoubleAGames, kTeamLevelAA);
+        unsigned int fourth = GetSeriesWinner(3, mDoubleAGames, kTeamLevelAA);
+        unsigned int fifth = GetSeriesWinner(4, mDoubleAGames, kTeamLevelAA);
+        unsigned int sixth = GetSeriesWinner(5, mDoubleAGames, kTeamLevelAA);
+        AddPlayoffSeries(kTeamLevelAA, kBestOfFiveSplit, first, second, 0);
+        AddPlayoffSeries(kTeamLevelAA, kBestOfFiveSplit, third, fourth, 0);
+        AddPlayoffSeries(kTeamLevelAA, kBestOfSeven, fifth, sixth, 0);
+        SetSeriesDates(firstDay, time, firstFinal, length, kTeamLevelAA);
+        SetSeriesDates(firstDay, time + 5, secondFinal, length, kTeamLevelAA);
+        SetSeriesDates(firstDay, time + 10, thirdFinal, texasLength, kTeamLevelAA);
+        fn_8052C1C8(mSchedules[kTeamLevelAA]);
+    }
+}
+
+// Schedules the second or the third round of Single-A.
+void cSeasonSchedule::AddNextSingleARound(int day)
+{
+    if (!IsSingleAFinalOver()) {
+        unsigned int firstEnd = GetNumPlayoffSeries(PLAYOFF_ROUND_DIVISION, kTeamLevelA)
+            * GetPlayoffSeriesLength(PLAYOFF_ROUND_DIVISION, LEAGUE_CALIFORNIA);
+        unsigned int secondEnd = firstEnd
+            + GetNumPlayoffSeries(PLAYOFF_ROUND_LEAGUE, kTeamLevelA)
+                * GetPlayoffSeriesLength(PLAYOFF_ROUND_LEAGUE, LEAGUE_CALIFORNIA);
+        unsigned int finalEnd = secondEnd
+            + GetNumPlayoffSeries(PLAYOFF_ROUND_FINAL, kTeamLevelA)
+                * GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CALIFORNIA);
+        HoursAndMinutes startTime(13, 5);
+        int time = HoursAndMinutesToMinutes(startTime);
+        unsigned int count = mSchedules[kTeamLevelA]->GetCount();
+        int nextDay = mSchedules[kTeamLevelA]->GetDay(count - 1) + 2;
+        int firstDay;
+        if (day <= nextDay)
+            firstDay = nextDay;
+        else
+            firstDay = day;
+        if (count < secondEnd) {
+            unsigned int team1 = GetSeriesWinner(0, mSingleAGames, kTeamLevelA);
+            unsigned int team2 = GetSeriesWinner(1, mSingleAGames, kTeamLevelA);
+            unsigned int team3 = GetSeriesWinner(2, mSingleAGames, kTeamLevelA);
+            unsigned int team4 = GetSeriesWinner(3, mSingleAGames, kTeamLevelA);
+            unsigned int team5 = GetSeriesWinner(4, mSingleAGames, kTeamLevelA);
+            unsigned int team6 = GetSeriesWinner(5, mSingleAGames, kTeamLevelA);
+            unsigned int team7 = GetSeriesWinner(6, mSingleAGames, kTeamLevelA);
+            unsigned int team8 = GetSeriesWinner(7, mSingleAGames, kTeamLevelA);
+            unsigned int team9 = GetSeriesWinner(8, mSingleAGames, kTeamLevelA);
+            unsigned int team10 = GetSeriesWinner(9, mSingleAGames, kTeamLevelA);
+            unsigned int team11 = GetSeriesWinner(10, mSingleAGames, kTeamLevelA);
+            unsigned int team12 = GetSeriesWinner(11, mSingleAGames, kTeamLevelA);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team1, team2, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team3, team4, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team5, team6, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team7, team8, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team9, team10, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team11, team12, 0);
+            int length = mSingleAGames;
+            SetSeriesDates(firstDay, time, firstEnd, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 5, firstEnd + length, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 10, firstEnd + length * 2, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 15, firstEnd + length * 3, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 20, firstEnd + length * 4, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 25, firstEnd + length * 5, length, kTeamLevelA);
+            fn_8052C1C8(mSchedules[kTeamLevelA]);
+        } else if (count < finalEnd) {
+            unsigned int team1 = GetSeriesWinner(firstEnd, mSingleAGames, kTeamLevelA);
+            unsigned int team2 = GetSeriesWinner(firstEnd + 1, mSingleAGames, kTeamLevelA);
+            unsigned int team3 = GetSeriesWinner(firstEnd + 2, mSingleAGames, kTeamLevelA);
+            unsigned int team4 = GetSeriesWinner(firstEnd + 3, mSingleAGames, kTeamLevelA);
+            unsigned int team5 = GetSeriesWinner(firstEnd + 4, mSingleAGames, kTeamLevelA);
+            unsigned int team6 = GetSeriesWinner(firstEnd + 5, mSingleAGames, kTeamLevelA);
+            AddPlayoffSeries(kTeamLevelA, kBestOfFive, team1, team2, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfFive, team3, team4, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfFive, team5, team6, 0);
+            int length = mSingleAFinalGames;
+            SetSeriesDates(firstDay, time, secondEnd, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 5, secondEnd + length, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 10, secondEnd + length * 2, length, kTeamLevelA);
+            fn_8052C1C8(mSchedules[kTeamLevelA]);
+        }
+    }
+}
+
+// The best of the division winners, by this season's record, plays the wild card. When those two come from the
+// same division, it plays the third division winner instead.
+void cSeasonSchedule::AddLeagueDivisionSeries(unsigned int first, unsigned int second, unsigned int third,
+                                              unsigned int wildCard)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cSeededTeam teams[4] = {
+        { first, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, first, 1) },
+        { second, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, second, 1) },
+        { third, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, third, 1) },
+        { wildCard, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, wildCard, 1) },
+    };
+    qsort(teams, 3, sizeof(cSeededTeam), CompareSeededTeams);
+    int division = manager->ReadLookupIntByKey(TEAM_DIVISION, teams[0].mTeam);
+    if (division == manager->ReadLookupIntByKey(TEAM_DIVISION, teams[3].mTeam)) {
+        cSeededTeam team = teams[2];
+        teams[2] = teams[3];
+        teams[3] = team;
+    }
+    AddPlayoffSeries(kTeamLevelMajor, kBestOfFiveSplit, teams[0].mTeam, teams[3].mTeam, 0);
+    AddPlayoffSeries(kTeamLevelMajor, kBestOfFiveSplit, teams[1].mTeam, teams[2].mTeam, 0);
+}
+
 // Adds the games of a series to the schedule of a level. The better team is at home in the first and
 // the last games, except that it opens a series of three, and one of the two kinds of five, on the road.
-void cScheduleBuilder::AddPlayoffSeries(int level, int length, unsigned int higher,
-                                        unsigned int lower, int flag)
+void cSeasonSchedule::AddPlayoffSeries(int level, int length, unsigned int higher, unsigned int lower,
+                                       int isTieBreaker)
 {
     unsigned int home[kMaxGames];
     unsigned int away[kMaxGames];
@@ -14576,16 +16125,16 @@ void cScheduleBuilder::AddPlayoffSeries(int level, int length, unsigned int high
         away[2] = away[3] = away[4] = higher;
         break;
     }
-    bool isFlagged = flag == 1;
+    bool isMarked = isTieBreaker == 1;
     for (unsigned int i = 0; i < games; ++i)
-        mSchedules[level]->Append(home[i], away[i], 0, 0, isFlagged);
-    int unk = flag != 1;
-    mManager->ChooseNextStarter(higher, unk);
-    mManager->ChooseNextStarter(lower, unk);
+        mSchedules[level]->Append(home[i], away[i], 0, 0, isMarked);
+    int isSeries = isTieBreaker != 1;
+    mManager->ChooseNextStarter(higher, isSeries);
+    mManager->ChooseNextStarter(lower, isSeries);
 }
 
 // The most games a series can take.
-int cScheduleBuilder::GetGames(int length) const
+int cSeasonSchedule::GetGames(int length) const
 {
     int games = 1;
     switch (length) {
@@ -15182,6 +16731,1412 @@ int cSeasonCalendar::AddAllStarGame(int month, int* games, int count, int limit,
         total = count + 1;
     }
     return total;
+}
+
+// Nobody listens yet.
+cSimulatorEvents::cSimulatorEvents()
+{
+}
+
+// Lets go of the scorekeeper.
+cSimulatorEvents::~cSimulatorEvents()
+{
+    Disconnect();
+}
+
+// Lets a scorekeeper hear what happens.
+void cSimulatorEvents::Connect(cBackend* backend, int canInjure)
+{
+    if (canInjure == 1)
+        mCanInjure = 1;
+    else
+        mCanInjure = 0;
+    mBackend = backend;
+    ConnectLibNodes(backend, this);
+}
+
+// After this the scorekeeper hears nothing more.
+void cSimulatorEvents::Disconnect()
+{
+    DetachLinks();
+}
+
+// The less durable a player is, the likelier it is. Three in ten injuries are of the major kind, and four
+// in ten keep the player out for longer.
+void cSimulatorEvents::InjureByChance(unsigned char player, int side, int risk)
+{
+    cInGameTeam* team = mBackend->GetTeam(side);
+    if (team->mInjuriesLeft != 0 && mCanInjure
+        && !(side == mBackend->GetBattingSide() && team->IsPitcher(player) == 1)) {
+        float chance = team->GetPlayerNormalized(PLAYERATTRIB_DURABILITY, player);
+        chance = 1.0f - chance;
+        if (chance < 0.01f)
+            chance = 0.01f;
+        switch (risk) {
+        case kInjuryRiskLow:
+            chance *= 0.001f;
+            break;
+        case kInjuryRiskHigh:
+            chance *= 0.0125f;
+            break;
+        case kInjuryRiskHighest:
+            chance *= 0.015f;
+            break;
+        }
+        float roll = GetRandomFraction();
+        if (gInjureOften == 1)
+            roll = 0.0f;
+        if (roll < chance) {
+            int injury;
+            float majorChance = mInjuries.GetMajorChance() * 0.01f;
+            roll = GetRandomFraction();
+            if (roll < majorChance)
+                injury = rand() % kNumInjuriesOfKind + kFirstMajorInjury;
+            else
+                injury = rand() % kNumInjuriesOfKind + 1;
+            float longChance = mInjuries.GetLongAbsenceChance() * 0.01f;
+            roll = GetRandomFraction();
+            int minDays;
+            int maxDays;
+            if (roll < longChance) {
+                minDays = mInjuries.GetLongMinDays(injury);
+                maxDays = mInjuries.GetLongMaxDays(injury);
+            } else {
+                minDays = mInjuries.GetMinDays(injury);
+                maxDays = mInjuries.GetMaxDays(injury);
+            }
+            Injure(player, injury, maxDays, minDays, side);
+        }
+    }
+}
+
+// The game begins, and with it its first half-inning.
+void cSimulatorEvents::StartGame()
+{
+    RaiseEvent(this, BASEBALLEVENT_START_OF_GAME, 0, 0, 0);
+    cStartOfHalfInningEvent event(this);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// Tells the scorekeeper that the next club comes to bat.
+void cSimulatorEvents::StartHalfInning()
+{
+    cStartOfHalfInningEvent event(this);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// Tells the scorekeeper that the half-inning is over.
+void cSimulatorEvents::EndHalfInning()
+{
+    cEndOfHalfInningEvent event(this);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// Tells the scorekeeper that the game is over.
+void cSimulatorEvents::EndGame()
+{
+    RaiseEvent(this, BASEBALLEVENT_END_OF_GAME, 0, 0, 0);
+}
+
+// The next batter faces the pitcher.
+void cSimulatorEvents::StartPlateAppearance()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cNewBatterEvent event;
+    event.Set(mBackend->GetTeam(battingSide)->GetCurrentBatterIndex(),
+              mBackend->GetTeam(fieldingSide)->mLineup.mPositions[POSITION_PITCHER]);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// Hurts a player for some days between the two.
+void cSimulatorEvents::Injure(int player, int injury, int maxDays, int minDays, int side)
+{
+    cInjuryEvent event(minDays, maxDays);
+    event.Set(injury, mBackend->GetTeam(side)->GetPlayerID(player), side);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// Sends a player out of the game.
+void cSimulatorEvents::Eject(int player, int side)
+{
+    cEjectionEvent event;
+    event.Set(side, mBackend->GetTeam(side)->GetPlayerID(player));
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// A runner, or the batter with a home run, scores. The batter gets credit for the run unless it is an
+// unearned one.
+void cSimulatorEvents::ScoreRunner(int runner)
+{
+    cRunnerScoresEvent event;
+    int side = mBackend->GetBattingSide();
+    int batter = mBackend->GetTeam(side)->GetCurrentBatterIndex();
+    int unearned = 0;
+    if (runner != batter) {
+        const cInGameState* state = mBackend->mGame.GetState();
+        for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+            if (state->GetRunnerIndex(base) == runner) {
+                if (state->GetBaseRunner(base)->mEarned == 0)
+                    unearned = 1;
+                break;
+            }
+        }
+    }
+    event.Set(side, runner, batter, unearned, !unearned);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// What the batter came to with the ball in play, a HitResult.
+void cSimulatorEvents::EndPlateAppearance(int result)
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cHitResultEvent event;
+    COORD2 location = gZeroCoord2;
+    int batterIndex = mBackend->GetTeam(battingSide)->GetCurrentBatterIndex();
+    event.Set(result, mBackend->GetTeam(battingSide)->GetPlayerID(batterIndex),
+              mBackend->GetTeam(fieldingSide)->GetPlayerAtPosition(POSITION_PITCHER), location);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// The batter gets a base on balls.
+void cSimulatorEvents::Walk()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cWalkEvent event;
+    int batterIndex = mBackend->GetTeam(battingSide)->GetCurrentBatterIndex();
+    event.Set(mBackend->GetTeam(battingSide)->GetPlayerID(batterIndex),
+              mBackend->GetTeam(fieldingSide)->GetPlayerAtPosition(POSITION_PITCHER), 0, 0,
+              gZeroCoord2, 0);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// fielder is the position of the one who misplayed the ball.
+void cSimulatorEvents::ChargeError(int fielder)
+{
+    cErrorEvent event;
+    event.SetFielder(fielder);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// The pitch hits the batter, which the event tells by the fourth argument.
+void cSimulatorEvents::HitBatter()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cWalkEvent event;
+    int batterIndex = mBackend->GetTeam(battingSide)->GetCurrentBatterIndex();
+    event.Set(mBackend->GetTeam(battingSide)->GetPlayerID(batterIndex),
+              mBackend->GetTeam(fieldingSide)->GetPlayerAtPosition(POSITION_PITCHER), 0, 1,
+              gZeroCoord2, 0);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// The club in the field lets the batter walk, which the event tells by the third argument.
+void cSimulatorEvents::WalkIntentionally()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    int batterIndex = mBackend->GetTeam(battingSide)->GetCurrentBatterIndex();
+    int batter = mBackend->GetTeam(battingSide)->GetPlayerID(batterIndex);
+    int pitcher = mBackend->GetTeam(fieldingSide)->GetPlayerAtPosition(POSITION_PITCHER);
+    cWalkEvent event;
+    event.Set(batter, pitcher, 1, 0, gZeroCoord2, 0);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// kind is a SacrificeKind.
+void cSimulatorEvents::Sacrifice(int kind)
+{
+    cSacrificeHitEvent event;
+    int side = mBackend->GetBattingSide();
+    int batter = mBackend->GetTeam(side)->GetCurrentBatterIndex();
+    event.Set(kind, mBackend->GetTeam(side)->GetPlayerID(batter));
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// The batter is out, and the strikeout counts for the pitcher.
+void cSimulatorEvents::StrikeOut()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cRunnerOutEvent event;
+    event.Set(OUT_STRIKEOUT, mBackend->GetTeam(battingSide)->GetCurrentBatterIndex(), -1,
+              mBackend->GetTeam(fieldingSide)->mLineup.mPositions[POSITION_PITCHER], 0xFF, 0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// One fielder puts a runner or the batter out, with the help of another when the two are not the same.
+void cSimulatorEvents::PutOutRunner(int base, int runner, int fielder, int assistFielder, int kind)
+{
+    cRunnerOutEvent event;
+    cPutOutEvent putOut;
+    cAssistEvent assist;
+    putOut.SetFielder(fielder);
+    assist.SetFielder(assistFielder);
+    if (fielder != assistFielder)
+        RaiseEvent(this, assist.mCode, &assist, 0, 0);
+    RaiseEvent(this, putOut.mCode, &putOut, 0, 0);
+    event.Set(kind, runner, base, 0xFF, 0xFF, 0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// A runner is out on his way to the next base.
+void cSimulatorEvents::CatchStealing(int runner)
+{
+    cRunnerOutEvent event;
+    event.Set(OUT_CAUGHT_STEALING, runner, -1, 0xFF, 0xFF, 0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// base is the one the runner took.
+void cSimulatorEvents::StealBase(int runner, int base)
+{
+    int side = mBackend->GetFieldingSide();
+    cStolenBaseEvent event;
+    event.Set(base, mBackend->GetTeam(side)->mLineup.mPositions[POSITION_CATCHER], runner);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// A runner is out because the pitcher threw to his base.
+void cSimulatorEvents::PickOffRunner(int runner)
+{
+    cRunnerOutEvent event;
+    event.Set(OUT_PICKED_OFF, runner, -1, 0xFF, 0xFF, 0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// Counts a game for a player at a position.
+void cSimulatorEvents::EnterGame(int playerID, int side, int position)
+{
+    cPlayerGamesEvent event(position, playerID, side);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// The batter is out on a ball caught in the air.
+void cSimulatorEvents::CatchFly(int fielder)
+{
+    cRunnerOutEvent event;
+    event.Set(OUT_FLY, mBackend->GetTeam(mBackend->GetBattingSide())->GetCurrentBatterIndex(), -1, 0xFF, 0xFF,
+              0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+    cPutOutEvent putOut;
+    putOut.SetFielder(fielder);
+    RaiseEvent(this, putOut.mCode, &putOut, 0, 0);
+}
+
+// Every result gets a chance of 0.
+void cSimulatorChances::Clear()
+{
+    mHits = 0.0f;
+    mSingles = 0.0f;
+    mDoubles = 0.0f;
+    mTriples = 0.0f;
+    mHomeRuns = 0.0f;
+    mWalks = 0.0f;
+    mHitByPitch = 0.0f;
+    mStrikeOuts = 0.0f;
+    mIntentionalWalk = 0.0f;
+    mSacrificeBunt = 0.0f;
+    mGroundOuts = 0.0f;
+    mFlyOuts = 0.0f;
+}
+
+// Works out the chances from the ratings and the situation, and then shifts them by the count.
+void cSimulatorChances::Calculate(cSimulatorMatchup* matchup, cInGameState* state, cBackend* backend,
+                                  int isUserPlay)
+{
+    mMatchup = matchup;
+    mState = state;
+    mBackend = backend;
+    CalculateResults(isUserPlay);
+    AdjustForCount();
+}
+
+// Whether a bunt could move the runners: a man on first, second or third open, fewer than two outs and a score
+// within two runs.
+int cSimulatorChances::IsBuntSituation(cBackend* backend, int side)
+{
+    cInGameState* state = backend->mGame.GetState();
+    int first = state->GetBaseRunner(BASE_FIRST)->mRosterIndex;
+    int second = state->GetBaseRunner(BASE_SECOND)->mRosterIndex;
+    int third = state->GetBaseRunner(BASE_THIRD)->mRosterIndex;
+    cInGameTeam* team = backend->GetTeam(side);
+    cInGameTeam* other = backend->GetTeam(!side);
+    int lead = team->GetRuns() - other->GetRuns();
+    if (lead < 0)
+        lead = -lead;
+    if (state->GetOuts() <= 1 && first != NO_ROSTER_INDEX
+        && (second == NO_ROSTER_INDEX || third == NO_ROSTER_INDEX) && lead <= 2)
+        return 1;
+    return 0;
+}
+
+// The chance that a fielder misplays a ball, by the position and the ratings of the whole defense.
+float cSimulatorChances::GetErrorChance(int position)
+{
+    float chance = 0.0f;
+    int side = !mBackend->mGame.GetState()->GetBattingSide();
+    int fielder = mState->GetTeam(side)->mLineup.mPositions[position];
+    float defense = mMatchup->mInfieldRating * 0.6f + mMatchup->mOutfieldRating * 0.4f;
+    float factor = 1.0f - defense * 0.3f * 2.0f;
+    switch (position) {
+    case POSITION_PITCHER:
+        chance = factor * 0.0332f + 0.0393f;
+        break;
+    case POSITION_FIRST_BASE:
+        if (mState->GetTeam(mMatchup->mFieldingSide)->GetThrowingHand(fielder) == HAND_RIGHT)
+            chance = factor * 0.0127f + 0.0135f;
+        else
+            chance = factor * 0.0065f + 0.0064f;
+        break;
+    case POSITION_SECOND_BASE:
+        chance = factor * 0.016f + 0.0234f;
+        break;
+    case POSITION_THIRD_BASE:
+        chance = factor * 0.0251f + 0.0403f;
+        break;
+    case POSITION_SHORTSTOP:
+        chance = factor * 0.016f + 0.0268f;
+        break;
+    case POSITION_CATCHER:
+        chance = factor * 0.0074f + 0.0089f;
+        break;
+    case POSITION_RIGHT_FIELD:
+        chance = factor * 0.0074f + 0.01640839f;
+        break;
+    case POSITION_LEFT_FIELD:
+        chance = factor * 0.0074f + 0.01859728f;
+        break;
+    case POSITION_CENTER_FIELD:
+        chance = factor * 0.0074f + 0.01487539f;
+        break;
+    default:
+        chance = 0.0f;
+        break;
+    }
+    return chance;
+}
+
+// The chance of a hit: six tenths by the batter's contact, four tenths by the pitcher, and then the park.
+float cSimulatorChances::GetHitChance()
+{
+    cInGameTeam* batting = mBackend->GetTeam(mMatchup->mBattingSide);
+    float contact = batting->GetHandNormalized(LRATTRIB_CONTACT, batting->GetCurrentBatterIndex(), mMatchup->mSplit);
+    float pitching = mMatchup->GetPitchRating();
+    float batterDeviation = contact * 6.0f - 3.0f;
+    float pitcherDeviation = -(pitching * 6.0f - 3.0f);
+    float batterChance = batterDeviation * 0.026f + 0.2458f;
+    float pitcherChance = pitcherDeviation * 0.0666f + 0.2621f;
+    float chance = batterChance * 0.6f + pitcherChance * 0.4f;
+    float parkBonus = chance * mBackend->mConditions->mHitFactor;
+    float total = chance + parkBonus;
+    return total;
+}
+
+// Each result from the ratings of the batter, the pitcher and the defense, and from the park. What is left
+// after the hits, the walks and the strikeouts are the ground outs and the fly outs.
+void cSimulatorChances::CalculateResults(int isUserPlay)
+{
+    mHits = 0.0f;
+    cInGameTeam* batting = mState->GetTeam(mMatchup->mBattingSide);
+    unsigned char batter = batting->GetCurrentBatterIndex();
+    int split = mMatchup->mSplit;
+    float power = batting->GetHandNormalized(LRATTRIB_POWER, batter, split);
+    float contact = batting->GetHandNormalized(LRATTRIB_CONTACT, batter, split);
+    float discipline = batting->GetPlayerNormalized(PLAYERATTRIB_PLATEDISCIPLINE, batter);
+    float speed = batting->GetPlayerNormalized(PLAYERATTRIB_SPEED, batter);
+    float control = mMatchup->GetControl();
+    float pitching = mMatchup->GetPitchRating();
+    float infield = mMatchup->mInfieldRating;
+    float outfield = mMatchup->mOutfieldRating;
+
+    mHits = GetHitChance();
+    float homeRunRating = power * 0.7f + (1.0f - pitching) * 0.3f;
+    float homeRunShare = homeRunRating * 0.4058f + -0.115f;
+    mHomeRuns = (homeRunShare + homeRunShare * mBackend->mConditions->mHomeRunFactor) * mHits;
+    mHomeRuns = MAX(mHomeRuns, 0.0f);
+
+    // Triples are for the fast, the more so when they have little power.
+    float tripleRating = speed * speed / (power >= 0.35 ? power : 0.35f);
+    float tripleShare = tripleRating * 0.02345f + 0.00121f;
+    float triples = tripleShare * mHits;
+    mTriples = triples + triples * mBackend->mConditions->mTripleFactor;
+
+    // The further the batter's power is above the defense, the fewer of the hits are doubles.
+    float edge = power - (outfield * 0.2f + infield * 0.5f + pitching * 0.4f);
+    float doubleRating = edge < 0.0f ? edge * -edge : edge * edge;
+    float doubleDeviation = doubleRating * 6.0f - 3.0f;
+    float doubleShare = (0.219f - doubleDeviation * 0.0642f) * 0.5f;
+    float doubles = doubleShare * mHits;
+    mDoubles = doubles + doubles * mBackend->mConditions->mDoubleFactor + -0.01f;
+    mSingles = mHits - mHomeRuns - mTriples - mDoubles;
+    if (mSingles < 0.0f)
+        mSingles = 0.005f;
+
+    float disciplineDeviation = discipline * 6.0f - 3.0f;
+    float controlDeviation = -(control * 6.0f - 3.0f);
+    float batterWalks = disciplineDeviation * 0.0395999f + 0.078597f;
+    float pitcherWalks = controlDeviation * 0.0336054f + 0.0818352f;
+    mWalks = batterWalks * 0.7f + pitcherWalks * 0.3f + 0.01f;
+    if (mWalks < 0.0f)
+        mWalks = 0.0f;
+
+    float bestPitch = mMatchup->GetBestPitchRating();
+    float pitcherStrikeOuts = bestPitch * bestPitch * 0.22490549f + 0.0316002f;
+    float batterStrikeOuts = logf(contact) * -0.191365f + 0.1004991f;
+    float wildness = 2.0f - control * 4.0f;
+    mStrikeOuts = pitcherStrikeOuts * 0.6f + batterStrikeOuts * 0.4f;
+    mHitByPitch = wildness * 0.002f + 0.011f;
+    if (mHitByPitch < 0.0f)
+        mHitByPitch = 0.0f;
+
+    // The computer decides on intentional walks and bunts, in a user's play only for the club the user does
+    // not manage.
+    if (!isUserPlay) {
+        mIntentionalWalk = ChooseIntentionalWalk();
+        ChooseSacrificeBunt();
+    } else {
+        if ((mMatchup->mFieldingSide == TEAM_AWAY && !mMatchup->mIsUserManaged[TEAM_AWAY])
+            || (mMatchup->mFieldingSide == TEAM_HOME && !mMatchup->mIsUserManaged[TEAM_HOME]))
+            mIntentionalWalk = ChooseIntentionalWalk();
+        if ((mMatchup->mBattingSide == TEAM_AWAY && !mMatchup->mIsUserManaged[TEAM_AWAY])
+            || (mMatchup->mBattingSide == TEAM_HOME && !mMatchup->mIsUserManaged[TEAM_HOME]))
+            ChooseSacrificeBunt();
+    }
+    float outs = 1.0f - mHits - mStrikeOuts - mWalks - mHitByPitch - mIntentionalWalk - mSacrificeBunt;
+    mGroundOuts = outs * (pitching * 0.75f);
+    if (mGroundOuts < 0.0f)
+        mGroundOuts = 0.0f;
+    mFlyOuts = outs - mGroundOuts;
+}
+
+// From the sixth inning on, with first base open, the club in the field walks a batter who is better than the
+// next one. With nobody out it wants runners on both other bases, with one out on at least one of them. It never
+// walks a pitcher, and nobody when it is tied or a run behind. The walk takes the place of every other result:
+// half of the time it is an intentional one and otherwise a plain one. mHits keeps its value, so CalculateResults
+// takes the hits off all the same and the fly outs come out below 0. Returns the chance.
+float cSimulatorChances::ChooseIntentionalWalk()
+{
+    float chance = 0.0f;
+    cInGameState* state = mBackend->mGame.GetState();
+    cInGameTeam* batting = state->GetTeam(mMatchup->mBattingSide);
+    cInGameTeam* fielding = state->GetTeam(mMatchup->mFieldingSide);
+    int inning = state->GetInning();
+    int outs = state->GetOuts();
+    int lead = fielding->GetRuns() - batting->GetRuns();
+    int first = state->GetBaseRunner(BASE_FIRST)->mRosterIndex;
+    int second = state->GetBaseRunner(BASE_SECOND)->mRosterIndex;
+    int third = state->GetBaseRunner(BASE_THIRD)->mRosterIndex;
+    int split = mMatchup->mSplit;
+    int spot = batting->GetUpcomingBatter(1);
+    unsigned char next = batting->GetRosterIndex(batting->GetBatter(spot));
+    float nextPower = batting->GetHandNormalized(LRATTRIB_POWER, next, split);
+    float nextContact = batting->GetHandNormalized(LRATTRIB_CONTACT, next, split);
+    unsigned char batter = batting->GetCurrentBatterIndex();
+    float power = batting->GetHandNormalized(LRATTRIB_POWER, batter, split);
+    float contact = batting->GetHandNormalized(LRATTRIB_CONTACT, batter, split);
+    int position = batting->GetPrimaryPosition(batter);
+    float rating = power + contact;
+    float nextRating = nextPower + nextContact;
+    if (inning > 4 && first == NO_ROSTER_INDEX
+        && ((outs == 1
+             && ((second != NO_ROSTER_INDEX && third == NO_ROSTER_INDEX)
+                 || (second == NO_ROSTER_INDEX && third != NO_ROSTER_INDEX)))
+            || ((outs == 0 || outs == 1) && second != NO_ROSTER_INDEX && third != NO_ROSTER_INDEX))
+        && rating > nextRating && position != POSITION_PITCHER && position != POSITION_RELIEVER && lead != -1
+        && lead != 0) {
+        mIntentionalWalk = 1.0f;
+        mSacrificeBunt = 0.0f;
+        mSingles = 0.0f;
+        mDoubles = 0.0f;
+        mTriples = 0.0f;
+        mHomeRuns = 0.0f;
+        mHitByPitch = 0.0f;
+        mStrikeOuts = 0.0f;
+        mWalks = 0.0f;
+        mIntentionalWalk *= 0.5f;
+        mWalks = 1.0f - mIntentionalWalk;
+        chance = mIntentionalWalk;
+    }
+    return chance;
+}
+
+// Only a pitcher lays one down. The hits and the walks go to the bunt, and half of the outs, though the
+// ground outs and the fly outs are only worked out after this. mHits keeps its value, so CalculateResults takes
+// the hits off twice.
+void cSimulatorChances::ChooseSacrificeBunt()
+{
+    int side = mMatchup->mBattingSide;
+    cInGameTeam* batting = mBackend->GetTeam(side);
+    if (IsBuntSituation(mBackend, side) == 1) {
+        int position = batting->GetPrimaryPosition(batting->GetCurrentBatterIndex());
+        mSacrificeBunt = 0.0f;
+        if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
+            float onBase = mSingles + mDoubles + mTriples + mHomeRuns + mWalks;
+            float outs = mStrikeOuts * 0.5f + mGroundOuts * 0.5f + mFlyOuts * 0.5f;
+            mStrikeOuts *= 0.5f;
+            mGroundOuts *= 0.5f;
+            mFlyOuts *= 0.5f;
+            mSacrificeBunt = onBase + outs;
+            mSingles = 0.0f;
+            mDoubles = 0.0f;
+            mTriples = 0.0f;
+            mHomeRuns = 0.0f;
+            mWalks = 0.0f;
+        }
+    }
+}
+
+// The user has the pitcher work around the batter: three in ten hits and the intentional walks become
+// strikeouts, walks and fly outs.
+void cSimulatorChances::PitchAround()
+{
+    float intentionalWalk = mIntentionalWalk;
+    float singles = mSingles * 0.3f;
+    float doubles = mDoubles * 0.3f;
+    float triples = mTriples * 0.3f;
+    float homeRuns = mHomeRuns * 0.3f;
+    mSingles -= singles;
+    mDoubles -= doubles;
+    mTriples -= triples;
+    mHomeRuns -= homeRuns;
+    float taken = intentionalWalk + singles + doubles + triples + homeRuns;
+    mHits = mSingles + mDoubles + mTriples + mHomeRuns;
+    mIntentionalWalk = 0.0f;
+    float strikeOuts = taken * 0.4f;
+    float walks = taken * 0.2f;
+    float flyOuts = taken - strikeOuts - walks;
+    mStrikeOuts += strikeOuts;
+    mWalks += walks;
+    mFlyOuts += flyOuts;
+}
+
+// Every ball in the count turns a quarter of the other results into a walk, and every strike a third into
+// a strikeout.
+void cSimulatorChances::AdjustForCount()
+{
+    cInGameState* state = mBackend->mGame.GetState();
+    int balls = state->GetBalls();
+    int strikes = state->GetStrikes();
+    if (balls > 0) {
+        float share = balls * 0.25f;
+        mWalks += share * mSacrificeBunt;
+        mWalks += share * mStrikeOuts;
+        mWalks += share * mGroundOuts;
+        mWalks += share * mFlyOuts;
+        mWalks += share * mHits;
+        mSacrificeBunt -= share * mSacrificeBunt;
+        mStrikeOuts -= share * mStrikeOuts;
+        mGroundOuts -= share * mGroundOuts;
+        mFlyOuts -= share * mFlyOuts;
+        mHits -= share * mHits;
+        mSingles -= share * mSingles;
+        mDoubles -= share * mDoubles;
+        mTriples -= share * mTriples;
+        mHomeRuns -= share * mHomeRuns;
+    }
+    if (strikes > 0) {
+        float share = strikes * (1.0f / 3.0f);
+        mStrikeOuts += share * mSacrificeBunt;
+        mStrikeOuts += share * mWalks;
+        mStrikeOuts += share * mGroundOuts;
+        mStrikeOuts += share * mFlyOuts;
+        mStrikeOuts += share * mHits;
+        mSacrificeBunt -= share * mSacrificeBunt;
+        mWalks -= share * mWalks;
+        mGroundOuts -= share * mGroundOuts;
+        mFlyOuts -= share * mFlyOuts;
+        mHits -= share * mHits;
+        mSingles -= share * mSingles;
+        mDoubles -= share * mDoubles;
+        mTriples -= share * mTriples;
+        mHomeRuns -= share * mHomeRuns;
+    }
+}
+
+// The batter has to swing: half of the walks become ground outs and the other half singles.
+void cSimulatorChances::AdjustForHitAndRun()
+{
+    mGroundOuts += mWalks * 0.5f;
+    mSingles += mWalks * 0.5f;
+    mWalks = 0.0f;
+}
+
+// Called just before a result is picked. It does nothing.
+void cSimulatorChances::FinishAdjusting()
+{
+}
+
+// Gets ready to move the runners of a game. Fielders make errors only if the settings of the game have them.
+void cSimulatorRunners::Setup(cBackend* backend, cSimulatorEvents* events, cSimulatorMatchup* matchup,
+                              cSimulatorChances* chances)
+{
+    mBackend = backend;
+    mState = backend->mGame.GetState();
+    mEvents = events;
+    mMatchup = matchup;
+    mChances = chances;
+    mAreRunnersGoing = 0;
+    mIsFieldersChoice = 0;
+    mFielder = -1;
+    mFirst = mState->GetBaseRunner(BASE_FIRST);
+    mSecond = mState->GetBaseRunner(BASE_SECOND);
+    mThird = mState->GetBaseRunner(BASE_THIRD);
+    if (backend->mSettings->mFieldingErrors == 1)
+        mHasErrors = 1;
+    else
+        mHasErrors = 0;
+}
+
+// The batter takes first base. Only runners he pushes on move, and one who is pushed home scores.
+void cSimulatorRunners::AdvanceOnWalk()
+{
+    int side = mMatchup->mBattingSide;
+    int first = mFirst->mRosterIndex;
+    int second = mSecond->mRosterIndex;
+    int third = mThird->mRosterIndex;
+    int batter = mState->GetTeam(side)->GetCurrentBatterIndex();
+    int pitcher = mState->GetTeam(!side)->mLineup.mPositions[POSITION_PITCHER];
+    bool isFirstForced = first != NO_ROSTER_INDEX;
+    bool isSecondForced = isFirstForced && second != NO_ROSTER_INDEX;
+    bool isThirdForced = isSecondForced && third != NO_ROSTER_INDEX;
+    mIsFieldersChoice = 0;
+    if (isThirdForced == 1) {
+        mEvents->ScoreRunner(third);
+        mThird->Clear();
+    }
+    if (isSecondForced == 1) {
+        mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+        mSecond->Clear();
+    }
+    if (isFirstForced == 1) {
+        mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+        mFirst->Clear();
+    }
+    mFirst->Set(batter, pitcher, 1);
+}
+
+// Notes who fields the ball, then moves the runners from third to first, as long as nobody is thrown out for
+// the third out.
+void cSimulatorRunners::AdvanceOnHit(int batterBase, int ball)
+{
+    mIsFieldersChoice = 0;
+    mFielder = POSITION_RIGHT_FIELD;
+    if ((ball & kBallToRight) == 0) {
+        if (ball & kBallToCenter)
+            mFielder = ball & kBallDeep ? POSITION_CENTER_FIELD : POSITION_SHORTSTOP;
+        else
+            mFielder = ball & kBallDeep ? POSITION_LEFT_FIELD : POSITION_THIRD_BASE;
+    }
+    if (mThird->mRosterIndex != NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+        AdvanceFromThird(ball);
+    if (mSecond->mRosterIndex != NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+        AdvanceFromSecond(batterBase, ball);
+    if (mFirst->mRosterIndex != NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+        AdvanceFromFirst(batterBase, ball);
+}
+
+// The runners stay where they are.
+void cSimulatorRunners::AdvanceOnStrikeOut()
+{
+    mIsFieldersChoice = 0;
+}
+
+// Before the pitch, the runner on second and then the one on first may go when the next base is open.
+void cSimulatorRunners::TryToSteal()
+{
+    if (mState->GetOuts() <= 1) {
+        if (mThird->mRosterIndex == NO_ROSTER_INDEX && mSecond->mRosterIndex != NO_ROSTER_INDEX)
+            ConsiderSteal(BASE_SECOND);
+        if (mState->GetOuts() <= 1 && mSecond->mRosterIndex == NO_ROSTER_INDEX
+            && mFirst->mRosterIndex != NO_ROSTER_INDEX)
+            ConsiderSteal(BASE_FIRST);
+    }
+}
+
+// A ground ball that a fielder gets to. With runners who have to move, a random number picks the base he
+// throws to. Then an error lets everyone on, or the out is made and there may be a double play.
+void cSimulatorRunners::PlayGroundOut()
+{
+    mIsFieldersChoice = 0;
+    int fielder = PickFielder();
+    mFielder = fielder;
+    int battingSide;
+    int fieldingSide;
+    mMatchup->GetSides(battingSide, fieldingSide);
+    int batter = mState->GetTeam(battingSide)->GetCurrentBatterIndex();
+    int pitcher = mState->GetTeam(fieldingSide)->mLineup.mPositions[POSITION_PITCHER];
+    switch (fielder) {
+    case POSITION_CENTER_FIELD:
+        mFielder = POSITION_SECOND_BASE;
+        break;
+    case POSITION_RIGHT_FIELD:
+        mFielder = POSITION_FIRST_BASE;
+        break;
+    case POSITION_LEFT_FIELD:
+        mFielder = POSITION_THIRD_BASE;
+        break;
+    }
+
+    int outBase = BASE_FIRST;
+    if (!mAreRunnersGoing && mFirst->mRosterIndex != NO_ROSTER_INDEX) {
+        if (mSecond->mRosterIndex != NO_ROSTER_INDEX) {
+            if (mThird->mRosterIndex != NO_ROSTER_INDEX) {
+                // By fielder: the chance that the throw goes to first, no farther than second and no
+                // farther than third. The rest go home.
+                float chances[6][3] = {
+                    {0.4f, 0.4f, 0.4f}, {0.2f, 0.2f, 0.2f}, {0.4f, 0.7f, 0.7f},
+                    {0.2f, 0.8f, 0.8f}, {0.4f, 0.5f, 0.7f}, {0.2f, 0.5f, 0.7f}
+                };
+                float roll = GetRandomFraction();
+                int infielder = MIN(mFielder, POSITION_SHORTSTOP);
+                outBase = BASE_HOME;
+                for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+                    if (roll < chances[infielder][base]) {
+                        outBase = base;
+                        break;
+                    }
+                }
+            } else {
+                float chances[6][2] = {
+                    {0.4f, 0.8f}, {0.6f, 0.6f}, {0.4f, 1.0f}, {0.3f, 1.0f}, {0.4f, 0.6f}, {0.4f, 0.7f}
+                };
+                float roll = GetRandomFraction();
+                int infielder = MIN(mFielder, POSITION_SHORTSTOP);
+                outBase = BASE_THIRD;
+                for (FieldBase base = BASE_FIRST; base <= BASE_SECOND; ++base) {
+                    if (roll < chances[infielder][base]) {
+                        outBase = base;
+                        break;
+                    }
+                }
+            }
+        } else {
+            float chances[6] = {0.5f, 0.8f, 0.6f, 0.4f, 0.7f, 0.4f};
+            float roll = GetRandomFraction();
+            int infielder = MIN(mFielder, POSITION_SHORTSTOP);
+            outBase = roll < chances[infielder] ? BASE_FIRST : BASE_SECOND;
+        }
+    }
+
+    // Who takes the throw.
+    int coveringFielder;
+    switch (outBase) {
+    case BASE_FIRST:
+        if (mFielder == POSITION_FIRST_BASE && GetRandomFraction() < 0.6f)
+            coveringFielder = POSITION_PITCHER;
+        else
+            coveringFielder = POSITION_FIRST_BASE;
+        break;
+    case BASE_SECOND:
+        if (mFielder == POSITION_THIRD_BASE || mFielder == POSITION_SHORTSTOP)
+            coveringFielder = POSITION_SECOND_BASE;
+        else
+            coveringFielder = POSITION_SHORTSTOP;
+        break;
+    case BASE_THIRD:
+        coveringFielder = POSITION_THIRD_BASE;
+        break;
+    default:
+        coveringFielder = POSITION_CATCHER;
+        break;
+    }
+
+    int error = CheckError(mFielder);
+    if (!error)
+        error = CheckError(coveringFielder);
+    if (error == 1) {
+        AdvanceOnError();
+        mFirst->Set(batter, pitcher, 0);
+    } else {
+        int runner = batter;
+        if (outBase == BASE_SECOND)
+            runner = mFirst->mRosterIndex;
+        else if (outBase == BASE_THIRD)
+            runner = mSecond->mRosterIndex;
+        else if (outBase == BASE_HOME)
+            runner = mThird->mRosterIndex;
+        mEvents->PutOutRunner(outBase, runner, coveringFielder, mFielder, OUT_AT_BASE);
+        mEvents->InjureByChance(mState->GetTeam(fieldingSide)->mLineup.mPositions[coveringFielder], fieldingSide,
+                                kInjuryRiskLow);
+        if (mState->GetOuts() <= 2)
+            TryDoublePlay(outBase, coveringFielder);
+    }
+}
+
+// Everyone moves up a base, and the runner on third scores.
+void cSimulatorRunners::AdvanceOnBunt()
+{
+    int side = mState->GetBattingSide();
+    int runner = mThird->mRosterIndex;
+    if (runner != NO_ROSTER_INDEX) {
+        mEvents->ScoreRunner(runner);
+        mEvents->InjureByChance(runner, side, kInjuryRiskLow);
+        mState->ClearBaseRunner(BASE_THIRD);
+    }
+    mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+    mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+    mFirst->Clear();
+}
+
+// After a fly out, a runner on third with some speed scores. The one on second takes third unless the ball
+// went to left, and the one on first needs a ball away from right and a lot of speed.
+void cSimulatorRunners::AdvanceOnFly(int ball)
+{
+    int side = mState->GetBattingSide();
+    unsigned char runner = mThird->mRosterIndex;
+    if (runner != NO_ROSTER_INDEX) {
+        float speed = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_SPEED, runner);
+        if (speed > 0.5f) {
+            mEvents->ScoreRunner(runner);
+            mEvents->InjureByChance(runner, side, kInjuryRiskLow);
+            mEvents->Sacrifice(SACRIFICE_FLY);
+            mThird->Clear();
+        }
+    }
+    if ((ball & (kBallToRight | kBallToCenter)) && mSecond->mRosterIndex != NO_ROSTER_INDEX
+        && mThird->mRosterIndex == NO_ROSTER_INDEX) {
+        mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+        mSecond->Clear();
+    }
+    if ((ball & (kBallToCenter | kBallToLeft)) && mFirst->mRosterIndex != NO_ROSTER_INDEX
+        && mSecond->mRosterIndex == NO_ROSTER_INDEX) {
+        float speed = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_SPEED, mFirst->mRosterIndex);
+        if (speed > 0.9f) {
+            mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+            mFirst->Clear();
+        }
+    }
+}
+
+// Any hit brings him home.
+void cSimulatorRunners::AdvanceFromThird(int ball)
+{
+    int runner = mThird->mRosterIndex;
+    mEvents->ScoreRunner(runner);
+    mEvents->InjureByChance(runner, mMatchup->mBattingSide, kInjuryRiskLow);
+    mThird->Clear();
+}
+
+// He scores on an extra base hit, or on a deep single if he was going with the pitch. On other singles a low
+// ball holds him at third. On a high one he scores if he is fast; if not he takes third and may be thrown out
+// at home, and that is likelier the more speed he has. A hit that ends the game takes him to third only.
+void cSimulatorRunners::AdvanceFromSecond(int batterBase, int ball)
+{
+    if (mSecond->mRosterIndex != NO_ROSTER_INDEX) {
+        if (mBackend->IsGameOver() == 1) {
+            mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+            mSecond->Clear();
+        } else if (batterBase > BASE_FIRST || (batterBase == BASE_FIRST && mAreRunnersGoing && (ball & kBallDeep))) {
+            mEvents->ScoreRunner(mSecond->mRosterIndex);
+            mEvents->InjureByChance(mSecond->mRosterIndex, mMatchup->mBattingSide, kInjuryRiskLow);
+            mSecond->Clear();
+        } else {
+            float speed = mState->GetTeam(mMatchup->mBattingSide)
+                              ->GetPlayerNormalized(PLAYERATTRIB_SPEED, mSecond->mRosterIndex);
+            if (ball & kBallLow) {
+                mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+                mSecond->Clear();
+            } else if (speed > 0.6f) {
+                mEvents->ScoreRunner(mSecond->mRosterIndex);
+                mEvents->InjureByChance(mSecond->mRosterIndex, mMatchup->mBattingSide, kInjuryRiskHigh);
+                mSecond->Clear();
+            } else {
+                mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+                mSecond->Clear();
+                if (GetRandomFraction() < speed * 0.1f)
+                    ThrowOutRunner(mThird->mRosterIndex, POSITION_CATCHER, mFielder, BASE_THIRD);
+            }
+        }
+    }
+}
+
+// He scores on a triple, or on a double if he was going with the pitch or is fast enough. On a single he
+// takes second, and third as well on a deep ball if he was going, or if he is fast and nobody is on third.
+// A fast runner should do so only on balls to right and center, but the && for the & lets every ball pass.
+// A hit that ends the game takes him to second only.
+void cSimulatorRunners::AdvanceFromFirst(int batterBase, int ball)
+{
+    if (mFirst->mRosterIndex != NO_ROSTER_INDEX) {
+        if (mBackend->IsGameOver() == 1) {
+            mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+            mFirst->Clear();
+        } else if (batterBase > BASE_SECOND || (batterBase == BASE_SECOND && mAreRunnersGoing)) {
+            mEvents->ScoreRunner(mFirst->mRosterIndex);
+            mEvents->InjureByChance(mFirst->mRosterIndex, mMatchup->mBattingSide, kInjuryRiskLow);
+            mState->ClearBaseRunner(BASE_FIRST);
+        } else {
+            float speed = mState->GetTeam(mMatchup->mBattingSide)
+                              ->GetPlayerNormalized(PLAYERATTRIB_SPEED, mFirst->mRosterIndex);
+            if (batterBase == BASE_FIRST) {
+                mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+                mFirst->Clear();
+                if ((mThird->mRosterIndex == NO_ROSTER_INDEX && speed > 0.7f && (ball & kBallDeep)
+                     && ((ball & kBallToRight) || (ball && kBallToCenter)))
+                    || (mAreRunnersGoing == 1 && (ball & kBallDeep))) {
+                    mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+                    mSecond->Clear();
+                }
+            } else if (batterBase == BASE_SECOND) {
+                mThird->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+                mFirst->Clear();
+                if (speed > 0.8f) {
+                    mEvents->ScoreRunner(mThird->mRosterIndex);
+                    mEvents->InjureByChance(mThird->mRosterIndex, mMatchup->mBattingSide, kInjuryRiskHigh);
+                    mThird->Clear();
+                }
+            }
+        }
+    }
+}
+
+// The out counts at the next base, or at home when the catcher makes it.
+int cSimulatorRunners::ThrowOutRunner(unsigned char runner, int fielder, int assistFielder, int fromBase)
+{
+    int outBase = fromBase + 1;
+    int error = CheckError(fielder);
+    if (!error) {
+        int battingSide;
+        int fieldingSide;
+        mMatchup->GetSides(battingSide, fieldingSide);
+        cInGameTeam* fielding = mState->GetTeam(fieldingSide);
+        mEvents->InjureByChance(runner, battingSide, kInjuryRiskLow);
+        mEvents->InjureByChance(fielding->mLineup.mPositions[fielder], fieldingSide, kInjuryRiskLow);
+        int base = outBase;
+        if (fielder == POSITION_CATCHER)
+            base = BASE_HOME;
+        mEvents->PutOutRunner(base, runner, fielder, assistFielder, OUT_AT_BASE);
+        if (fromBase >= 0)
+            mState->ClearBaseRunner(FieldBase(fromBase));
+    } else {
+        AdvanceOnError();
+    }
+    return !error;
+}
+
+// Whether the runner on a base goes for the next one. Each thinks about it once at a base, with fewer than
+// two outs and no more than four runs ahead, and the aggressive ones do it more often.
+void cSimulatorRunners::ConsiderSteal(FieldBase base)
+{
+    cInGameBaseRunner* runner = mState->GetBaseRunner(base);
+    if (runner->mRosterIndex != NO_ROSTER_INDEX && runner->mHasConsideredSteal != 1) {
+        cInGameTeam* batting = mState->GetTeam(mMatchup->mBattingSide);
+        cInGameTeam* fielding = mState->GetTeam(mMatchup->mFieldingSide);
+        int outs = mState->GetOuts();
+        int runs = batting->GetRuns();
+        int runsAllowed = fielding->GetRuns();
+        if (outs <= 1 && runs - runsAllowed <= 4
+            && mState->GetBaseRunner(FieldBase(base + 1))->mRosterIndex == NO_ROSTER_INDEX
+            && runner->mRosterIndex != NO_ROSTER_INDEX) {
+            runner->mHasConsideredSteal = 1;
+            float aggressiveness = batting->GetPlayerNormalized(PLAYERATTRIB_STEALING_AGGRESSIVE, runner->mRosterIndex);
+            float chance = aggressiveness * (aggressiveness * 0.37280703f);
+            float roll = GetRandomFraction();
+            if (roll < chance)
+                StealBase(base, kStealByChance);
+        }
+    }
+}
+
+// Sends the runner on a base to the next one. His speed and base running count against the catcher's arm,
+// his fielding, and the pitcher's pickoff move; hardly anybody steals home. Whether he is safe.
+int cSimulatorRunners::StealBase(FieldBase base, int outcome)
+{
+    if (base == BASE_FIRST)
+        mBackend->mTriedSecondBase = 1;
+    else if (base == BASE_SECOND)
+        mBackend->mTriedThirdBase = 1;
+
+    cInGameTeam* fielding = mState->GetTeam(mMatchup->mFieldingSide);
+    cInGameTeam* batting = mState->GetTeam(mMatchup->mBattingSide);
+    unsigned char catcher = fielding->mLineup.mPositions[POSITION_CATCHER];
+    unsigned char pitcher = fielding->mLineup.mPositions[POSITION_PITCHER];
+    unsigned char runner = mState->GetBaseRunner(base)->mRosterIndex;
+    float speed = batting->GetPlayerNormalized(PLAYERATTRIB_SPEED, runner);
+    float baseRunning = batting->GetPlayerNormalized(PLAYERATTRIB_BASERUNNING, runner);
+    float pickoff = fielding->GetPitcherNormalized(PITCHATTRIB_PICKOFF, pitcher);
+    float strength = fielding->GetPlayerNormalized(PLAYERATTRIB_THROWSTRENGTH, catcher);
+    float accuracy = fielding->GetPlayerNormalized(PLAYERATTRIB_THROWACCURACY, catcher);
+    float glove = fielding->GetPlayerNormalized(PLAYERATTRIB_FIELDING, catcher);
+    float catching = (strength * 2.0f + accuracy + glove) * 0.25f;
+    float advantage = speed * 0.6f + 0.5f + baseRunning * 0.4f - catching * 0.7f - pickoff * 0.3f;
+    float chance = advantage * 0.8f + 0.18f;
+    if (base == BASE_THIRD)
+        chance = 0.005f;
+    float roll = GetRandomFraction();
+    int isSafe = 1;
+    if (outcome != kStealSafe) {
+        if (outcome == kStealCaught)
+            isSafe = 0;
+        else
+            isSafe = roll < chance;
+    }
+    if (isSafe == 1) {
+        FieldBase nextBase = FieldBase(base + 1);
+        mEvents->StealBase(runner, nextBase);
+        mState->MoveBaseRunner(base, nextBase);
+    } else {
+        if (GetRandomFraction() < 0.2f)
+            mEvents->PickOffRunner(runner);
+        else
+            mEvents->CatchStealing(runner);
+        mState->ClearBaseRunner(base);
+    }
+    return isSafe;
+}
+
+// The runners go with the pitch. With fewer than two outs one of them may turn it into a steal of his own,
+// the likelier the worse he runs the bases; then the hit and run is off. Nothing asks whether the next base is
+// free: a runner who steals an occupied one takes the place of the man there, who is gone from the bases.
+void cSimulatorRunners::StartHitAndRun()
+{
+    int hasStolen = 0;
+    if (mState->GetOuts() <= 1) {
+        for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+            if (mState->GetBaseRunner(base)->mRosterIndex != NO_ROSTER_INDEX) {
+                int side = mMatchup->mBattingSide;
+                int runner = mState->GetBaseRunner(base)->mRosterIndex;
+                float baseRunning = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_BASERUNNING, runner);
+                float chance = (1.0f - baseRunning) * 0.05f;
+                if (GetRandomFraction() < chance) {
+                    mAreRunnersGoing = 1;
+                    hasStolen = 1;
+                    StealBase(base, kStealByChance);
+                    mAreRunnersGoing = 0;
+                    break;
+                }
+            }
+        }
+    }
+    if (!hasStolen)
+        mAreRunnersGoing = 1;
+}
+
+// A steal that the user has ordered, and then the pitch, which is a ball or a strike by the defense's order.
+// When every runner is sent, the front one is always out and those behind him are always safe.
+void cSimulatorRunners::RunPlay(int offense, int defense)
+{
+    if (offense == kOffenseStealSecond) {
+        if (mState->GetBaseRunner(BASE_SECOND)->mRosterIndex == NO_ROSTER_INDEX
+            && mState->GetBaseRunner(BASE_FIRST)->mRosterIndex != NO_ROSTER_INDEX)
+            StealBase(BASE_FIRST, kStealByChance);
+    } else if (offense == kOffenseStealThird) {
+        if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex == NO_ROSTER_INDEX
+            && mState->GetBaseRunner(BASE_SECOND)->mRosterIndex != NO_ROSTER_INDEX)
+            StealBase(BASE_SECOND, kStealByChance);
+    } else if (offense == kOffenseStealHome) {
+        if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX)
+            StealBase(BASE_THIRD, kStealByChance);
+    } else if (offense == kOffenseStealAll) {
+        int outcome = kStealCaught;
+        if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX) {
+            StealBase(BASE_THIRD, outcome);
+            outcome = kStealSafe;
+        }
+        if (mState->GetBaseRunner(BASE_SECOND)->mRosterIndex != NO_ROSTER_INDEX
+            && mState->GetBaseRunner(BASE_THIRD)->mRosterIndex == NO_ROSTER_INDEX && mState->GetOuts() <= 2) {
+            StealBase(BASE_SECOND, outcome);
+            outcome = kStealSafe;
+        }
+        if (mState->GetBaseRunner(BASE_FIRST)->mRosterIndex != NO_ROSTER_INDEX
+            && mState->GetBaseRunner(BASE_SECOND)->mRosterIndex == NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+            StealBase(BASE_FIRST, outcome);
+    }
+    if (mState->GetOuts() <= 2) {
+        switch (defense) {
+        case kDefenseNormal:
+            if (GetRandomFraction() < 0.5f)
+                mState->mState.mBalls = 1;
+            else
+                mState->mState.mStrikes = 1;
+            break;
+        case kDefensePitchAround:
+            if (GetRandomFraction() < 0.6f)
+                mState->mState.mBalls = 1;
+            else
+                mState->mState.mStrikes = 1;
+            break;
+        case kDefenseIntentionalWalk:
+            mState->mState.mBalls = 1;
+            break;
+        case kDefenseHitBatter:
+            mState->mState.mBalls = 1;
+            break;
+        default:
+            mState->mState.mStrikes = 1;
+            break;
+        }
+    }
+}
+
+// The batter of a hit and run has struck out, so each runner has to make the next base, the front one first.
+void cSimulatorRunners::StealOnStrikeOut()
+{
+    for (FieldBase base = BASE_THIRD; base >= BASE_FIRST; --base) {
+        if (mState->GetBaseRunner(base)->mRosterIndex != NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+            StealBase(base, kStealByChance);
+    }
+}
+
+// Whether a fielder misplays the ball, which comes half as often as the error chance says. With two outs that
+// would have been the last one, so no runner who is on base counts as earned any more.
+int cSimulatorRunners::CheckError(int fielder)
+{
+    if (!mHasErrors)
+        return 0;
+    int side = mMatchup->mFieldingSide;
+    float chance = mChances->GetErrorChance(fielder);
+    float roll = GetRandomFraction() * 2.0f;
+    int isError = 0;
+    if (roll < chance) {
+        mEvents->ChargeError(fielder);
+        mEvents->InjureByChance(mState->GetTeam(side)->mLineup.mPositions[fielder], side, kInjuryRiskLow);
+        if (mState->GetOuts() > 1) {
+            int first = mFirst->mRosterIndex;
+            int second = mSecond->mRosterIndex;
+            int third = mThird->mRosterIndex;
+            if (first != NO_ROSTER_INDEX)
+                mFirst->Set(first, mFirst->mPitcherIndex, 0);
+            if (second != NO_ROSTER_INDEX)
+                mSecond->Set(second, mSecond->mPitcherIndex, 0);
+            if (third != NO_ROSTER_INDEX)
+                mThird->Set(third, mThird->mPitcherIndex, 0);
+        }
+        isError = 1;
+    }
+    return isError;
+}
+
+// Everyone moves up a base. A runner on third scores, and the runs of the others will not be earned.
+void cSimulatorRunners::AdvanceOnError()
+{
+    if (mThird->mRosterIndex != NO_ROSTER_INDEX) {
+        mEvents->ScoreRunner(mThird->mRosterIndex);
+        mThird->Clear();
+    }
+    mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, 0);
+    mSecond->Clear();
+    mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, 0);
+    mFirst->Clear();
+}
+
+// Who gets a ground ball, by a table of odds. The last of the outfielders should be the one in left, but it
+// is the one in right again; the rest are the pitcher's.
+int cSimulatorRunners::PickFielder()
+{
+    int fielder = POSITION_FIRST_BASE;
+    float roll = GetRandomFraction();
+    if (roll < 0.06430059f)
+        fielder = POSITION_FIRST_BASE;
+    else if (roll < 0.3328681f)
+        fielder = POSITION_SECOND_BASE;
+    else if (roll < 0.6073123f)
+        fielder = POSITION_SHORTSTOP;
+    else if (roll < 0.7875656f)
+        fielder = POSITION_THIRD_BASE;
+    else if (roll < 0.8253496f)
+        fielder = POSITION_CATCHER;
+    else if (roll < 0.82985914f)
+        fielder = POSITION_RIGHT_FIELD;
+    else if (roll < 0.8355361f)
+        fielder = POSITION_CENTER_FIELD;
+    else if (roll < 0.84004563f)
+        fielder = POSITION_RIGHT_FIELD;
+    else
+        fielder = POSITION_PITCHER;
+    return fielder;
+}
+
+// One out is made at outBase and fielder has the ball. He goes for the runners who still have to move, from
+// first to third, and for the batter when their base is where the out was made. Each further out is less
+// likely. Then those who are safe move up, unless there was an error. An error on one of these throws moves up
+// everyone who still stands on a base, and that can be the runner of the first out: his base is only cleared at
+// the end. From third he even scores.
+void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
+{
+    int isFirstForced = 0;
+    int isSecondForced = 0;
+    int isThirdForced = 0;
+    int isBatterOut = outBase == BASE_FIRST;
+    int isOutAtSecond = outBase == BASE_SECOND;
+    int isOutAtThird = outBase == BASE_THIRD;
+    int isOutAtHome = outBase == BASE_HOME;
+    float chance = 1.0f;
+    switch (mFielder) {
+    case POSITION_SHORTSTOP:
+    case POSITION_SECOND_BASE:
+        chance = 1.0f;
+        break;
+    case POSITION_PITCHER:
+    case POSITION_FIRST_BASE:
+        chance = 0.8f;
+        break;
+    case POSITION_THIRD_BASE:
+        chance = 0.6f;
+        break;
+    case POSITION_CATCHER:
+        chance = 0.3f;
+        break;
+    default:
+        chance = 0.2f;
+        break;
+    }
+
+    int outs = 1;
+    int first = mFirst->mRosterIndex;
+    int second = mSecond->mRosterIndex;
+    int third = mThird->mRosterIndex;
+    if (first != NO_ROSTER_INDEX && mState->GetOuts() <= 2) {
+        isFirstForced = 1;
+        const float share = 0.8f;
+        if (GetRandomFraction() < share * chance && !mAreRunnersGoing) {
+            int nextFielder = POSITION_FIRST_BASE;
+            if (isOutAtSecond == 1) {
+                int batter = mState->GetTeam(mMatchup->mBattingSide)->GetCurrentBatterIndex();
+                if (mFielder == POSITION_FIRST_BASE)
+                    nextFielder = GetRandomFraction() < 0.8f ? POSITION_PITCHER : POSITION_FIRST_BASE;
+                ThrowOutRunner(batter, nextFielder, fielder, -1);
+                isBatterOut = 1;
+            } else {
+                nextFielder = GetRandomFraction() < 0.5f ? POSITION_SECOND_BASE : POSITION_SHORTSTOP;
+                ThrowOutRunner(first, nextFielder, fielder, BASE_FIRST);
+                isOutAtSecond = 1;
+            }
+            fielder = nextFielder;
+            ++outs;
+        }
+    }
+
+    if (second != NO_ROSTER_INDEX && mState->GetOuts() <= 2) {
+        if (isFirstForced == 1) {
+            isSecondForced = 1;
+        } else if (mFielder == POSITION_PITCHER || mFielder == POSITION_FIRST_BASE
+                   || mFielder == POSITION_SECOND_BASE || mFielder == POSITION_CENTER_FIELD
+                   || mFielder == POSITION_RIGHT_FIELD) {
+            isSecondForced = 1;
+        } else if (mFielder == POSITION_SHORTSTOP || mFielder == POSITION_LEFT_FIELD) {
+            if (GetRandomFraction() < 0.5f)
+                isSecondForced = 1;
+        } else if (mFielder == POSITION_THIRD_BASE) {
+            if (GetRandomFraction() < 0.2f)
+                isSecondForced = 1;
+        }
+        if (isFirstForced == 1 && isSecondForced == 1) {
+            float share = outs <= 1 ? 0.6f : 0.1f;
+            if (GetRandomFraction() < share * chance && !mAreRunnersGoing) {
+                int nextFielder = POSITION_THIRD_BASE;
+                if (isOutAtThird == 1) {
+                    if (GetRandomFraction() < 0.5f) {
+                        int batter = mState->GetTeam(mMatchup->mBattingSide)->GetCurrentBatterIndex();
+                        nextFielder = POSITION_FIRST_BASE;
+                        if (mFielder == POSITION_FIRST_BASE)
+                            nextFielder = GetRandomFraction() < 0.8f ? POSITION_PITCHER : POSITION_FIRST_BASE;
+                        ThrowOutRunner(batter, nextFielder, fielder, -1);
+                        isBatterOut = 1;
+                    } else {
+                        nextFielder = POSITION_SECOND_BASE;
+                        ThrowOutRunner(first, nextFielder, fielder, BASE_FIRST);
+                        isOutAtSecond = 1;
+                    }
+                } else {
+                    ThrowOutRunner(second, nextFielder, fielder, BASE_SECOND);
+                    isOutAtThird = 1;
+                }
+                fielder = nextFielder;
+                ++outs;
+            }
+        }
+    }
+
+    if (third != NO_ROSTER_INDEX && mState->GetOuts() <= 2) {
+        if (isSecondForced == 1)
+            isThirdForced = 1;
+        else if ((mFielder >= POSITION_FIRST_BASE && mFielder <= POSITION_SHORTSTOP)
+                 || mFielder == POSITION_CENTER_FIELD || mFielder == POSITION_RIGHT_FIELD
+                 || mFielder == POSITION_LEFT_FIELD)
+            isThirdForced = 1;
+        if (isSecondForced == 1 && isThirdForced == 1) {
+            float share = outs <= 1 ? 0.4f : 0.05f;
+            if (GetRandomFraction() < share * chance && !mAreRunnersGoing) {
+                int nextFielder;
+                if (isOutAtHome == 1) {
+                    int batter = mState->GetTeam(mMatchup->mBattingSide)->GetCurrentBatterIndex();
+                    nextFielder = POSITION_FIRST_BASE;
+                    if (mFielder == POSITION_FIRST_BASE)
+                        nextFielder = GetRandomFraction() < 0.8f ? POSITION_PITCHER : POSITION_FIRST_BASE;
+                    ThrowOutRunner(batter, nextFielder, fielder, -1);
+                    isBatterOut = 1;
+                } else {
+                    nextFielder = POSITION_CATCHER;
+                    ThrowOutRunner(third, nextFielder, fielder, BASE_THIRD);
+                    isOutAtHome = 1;
+                }
+            }
+        }
+    }
+
+    int hasNoError = mBackend->mErrorMade == 0;
+    if (mState->GetOuts() <= 2 && hasNoError == 1) {
+        if (isThirdForced == 1 && mThird->mRosterIndex != NO_ROSTER_INDEX) {
+            if (!isOutAtHome)
+                mEvents->ScoreRunner(mThird->mRosterIndex);
+            mThird->Clear();
+        }
+        if (isSecondForced == 1 && mSecond->mRosterIndex != NO_ROSTER_INDEX) {
+            if (!isOutAtThird)
+                mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+            mSecond->Clear();
+        }
+        if (isFirstForced == 1 && mFirst->mRosterIndex != NO_ROSTER_INDEX) {
+            if (!isOutAtSecond)
+                mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+            mFirst->Clear();
+        }
+        if (!isBatterOut) {
+            mFirst->Set(mState->GetTeam(mMatchup->mBattingSide)->GetCurrentBatterIndex(),
+                        mState->GetTeam(mMatchup->mFieldingSide)->mLineup.mPositions[POSITION_PITCHER], 1);
+            mIsFieldersChoice = 1;
+        }
+    }
+}
+
+// The play that tells about a hit, by its length and the field it went to. A single that stays in the
+// infield has one of its own, and a ground rule double gets that one too.
+int GetHitPlay(int result, int ball)
+{
+    if (result == HIT_GROUND_RULE_DOUBLE)
+        return kPlayInfieldSingle;
+    int plays[5][4] = {
+        {kPlaySingleToRight, kPlaySingleToCenter, kPlaySingleToLeft, kPlayInfieldSingle},
+        {kPlayDoubleToRight, kPlayDoubleToCenter, kPlayDoubleToLeft, kPlayNone},
+        {kPlayTripleToRight, kPlayTripleToCenter, kPlayTripleToLeft, kPlayNone},
+        {kPlayHomeRunToRight, kPlayHomeRunToCenter, kPlayHomeRunToLeft, kPlayNone}
+    };
+    int field = 3;
+    if (ball & kBallDeep) {
+        if (ball & kBallToRight)
+            field = 0;
+        if (ball & kBallToLeft)
+            field = 2;
+        if (ball & kBallToCenter)
+            field = 1;
+    }
+    return plays[result - 1][field];
+}
+
+// Every simulator starts the database's random numbers from a new place.
+cGameSimulator::cGameSimulator()
+    : mBall(0), mResult(HIT_NONE), mBackend(0), mState(0), mActive(0), mRunners(), mUnk114(0), mPlay(kPlayNone)
+{
+    gDatabaseRandom.SetSeed(rand() % 0x7FFFFFFF);
+}
+
+// Its events let go of the scorekeeper.
+cGameSimulator::~cGameSimulator()
+{
 }
 
 // A random number from zero up to one.

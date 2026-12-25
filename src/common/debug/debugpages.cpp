@@ -64,7 +64,7 @@ cDebugCameraPlace gDebugCameraRight;
 COORD2 gTeleportLocation = gZeroCoord2;
 
 // The events that go with a script started from the menu.
-TimelineEvent gScriptEvents[3] = { lbl_805EBA10, lbl_805EBA10, lbl_805EBA10 };
+TimelineEvent gScriptEvents[3] = { kNoEvent, kNoEvent, kNoEvent };
 
 // The game's own switches and numbers that the pages change.
 extern bool gAllTaggingOn;
@@ -2518,7 +2518,7 @@ void MoveRenderTimeToEvent()
 // Empties the event in the menu.
 void ClearScriptEvent()
 {
-    *GetCurrentScriptEvent() = lbl_805EBA10;
+    *GetCurrentScriptEvent() = kNoEvent;
 }
 
 // Lays out the page.
@@ -2592,8 +2592,8 @@ void cScriptMenuPage::HandleButton(int button)
         mVariationNumberToPlay.SetValue(variations);
     gVariationNumberToPlay = mVariationNumberToPlay.GetValue();
     mVariationNumberToPlay.SetHighest(variations);
-    mCurrentEventRole.SetValue(GetCurrentScriptEvent()->mArgument1);
-    mCurrentEventBase.SetValue(GetCurrentScriptEvent()->mArgument2);
+    mCurrentEventRole.SetValue(GetCurrentScriptEvent()->mSlot);
+    mCurrentEventBase.SetValue(GetCurrentScriptEvent()->mBase);
     mCurrentEventTime.SetValue(GetCurrentScriptEvent()->mStart);
     gOverRideGameIntensity = mOverRideGameIntensity.GetValue();
     gGameIntensity = mGameIntensity.GetValue();

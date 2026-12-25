@@ -7,6 +7,7 @@ struct HoursAndMinutes {
     unsigned char minutes;
 
     HoursAndMinutes() : hours(0), minutes(0) {}
+    HoursAndMinutes(unsigned char hours, unsigned char minutes) : hours(hours), minutes(minutes) {}
 };
 
 // The native date conversion packs a month byte, day byte and year halfword.

@@ -2,18 +2,15 @@
 #define SCRIPT_REQUEST_H
 
 #include "scriptnames.h"
-#include "unk/unk_803249D4.h"
+#include "common/replay/timelinesamples.h"
 #include <string.h>
 
 
-// The empty event record.
-extern const TimelineEvent lbl_805EBA10;
-
 // The replay events a script works from. A script that needs none receives empty records.
 struct ScriptDispatchArguments {
-    ScriptDispatchArguments(TimelineEvent first = lbl_805EBA10,
-                            TimelineEvent second = lbl_805EBA10,
-                            TimelineEvent third = lbl_805EBA10)
+    ScriptDispatchArguments(TimelineEvent first = kNoEvent,
+                            TimelineEvent second = kNoEvent,
+                            TimelineEvent third = kNoEvent)
     {
         mEvents[0] = first;
         mEvents[1] = second;
@@ -23,9 +20,9 @@ struct ScriptDispatchArguments {
     // Empties all three records.
     void Clear()
     {
-        mEvents[0] = lbl_805EBA10;
-        mEvents[1] = lbl_805EBA10;
-        mEvents[2] = lbl_805EBA10;
+        mEvents[0] = kNoEvent;
+        mEvents[1] = kNoEvent;
+        mEvents[2] = kNoEvent;
     }
 
     TimelineEvent mEvents[3];       // 0x00

@@ -36,6 +36,7 @@ public:
     void SetBase(int base);
     void SetBasePoint(int base, const COORD3& point);
     bool IsTurning() const { return mTurning == 1; }
+    bool IsHoldingGlove() const { return mPose == kPoseHoldGlove; }
 
 private:
     void StandInPose(cPlayer* player);
