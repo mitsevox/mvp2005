@@ -24,6 +24,8 @@ public:
     // height of the part to show, all in fractions. A quad that there is no room for is left out.
     void AddQuad(EAGL::TAR* texture, COORD4 textureArea, COORD3 a, COORD3 b, COORD3 c, COORD3 d,
                  EAGL::Colour colour);
+    // Forgets every quad of a group.
+    void RemoveGroup(int group);
 
 private:
     enum {
@@ -33,7 +35,6 @@ private:
 
     // Tells the draw array where the vertices are.
     void SetUp();
-    void RemoveGroup(int group);
     // Adds a quad's two triangles to the vertices.
     void AddToBatch(const cRenderQuad* quad);
     void DrawBatch(EAGL::TAR* texture);

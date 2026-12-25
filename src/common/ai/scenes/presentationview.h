@@ -100,6 +100,13 @@ public:
 
     // Places the layer's clock.
     void SetTime(float time) { mTime = time; }
+    // Draws the layer with its middle at another place than its viewport's.
+    void MoveTo(const COORD2& place)
+    {
+        mMovedPlace = place;
+        mMoved = 1;
+    }
+    COORD2 GetMovedPlace() const { return mMovedPlace; }
     // Sets how far the clock moves each frame, in seconds.
     void SetRate(float rate) { mRate = rate; }
 
@@ -120,9 +127,8 @@ public:
     char mPad14[4];                // 0x14 layout unknown
     float mUnk18;                  // 0x18 unknown use: the constructor sets it to 0
     cTPScene* mScene;              // 0x1C the scene the layer shows
-    int mMoved;                    // 0x20 the two places after this replace the viewport's
-    float mMovedX;                 // 0x24
-    float mMovedY;                 // 0x28
+    int mMoved;                    // 0x20 the place after this replaces the viewport's
+    COORD2 mMovedPlace;            // 0x24
     cViewport* mNextViewport;      // 0x2C the record the layer is moving to
     float mViewportBlend;          // 0x30 how far it has moved, from 0 to 1
     int mClearFlags;               // 0x34 which buffers Clear clears

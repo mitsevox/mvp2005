@@ -38,12 +38,6 @@ extern float gImperfectMovPrimary;
 extern float gImperfectMovSecondary;
 extern float gMistakeMovPrimary;
 extern float gMistakeMovSecondary;
-// How far from perfect a pitch still counts as good.
-extern "C" float fn_802F9140(cPitchMeter* meter);
-// Whether the pitch was perfect.
-extern "C" bool fn_802F922C(cPitchMeter* meter);
-// Gets the meter ready for the next pitch.
-extern "C" void fn_802F44D0(cPitchMeter* meter);
 
 // EA's names for the pitches by pitch code, each also the name of its cBall record.
 extern const char* gPitchNames[16];

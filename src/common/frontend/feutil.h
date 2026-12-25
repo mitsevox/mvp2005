@@ -71,9 +71,8 @@ enum eFEEmailFolder {
 };
 
 // Paints a soft band of a colour into a palette of 256 colours.
-void PaintPaletteBand(const cFloatColor& color, const cFloatColor& background,
-                      cFloatColor* palette, float position, float width, float softness,
-                      float keep);
+void PaintPaletteBand(cFloatColor color, cFloatColor background, cFloatColor* palette,
+                      float position, float width, float softness, float keep);
 
 void CenterOnScreen(cFEElement* element);
 void PlaceTitle(cFEText* title, cFEShape* plate);

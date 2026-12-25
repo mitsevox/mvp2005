@@ -6,6 +6,7 @@
 #include "common/animation/movementgoal.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/interface/pitchmeter.h"
 
 // Plays the animation for the goal's number, which the choosers read, and is done once the player
 // is in it.
@@ -290,5 +291,5 @@ void cActionGoal17::Finish()
 {
     Reset();
     GetMovementRequestScene(this)->mUnk700->mUnk3A4->SetUpZones();
-    GetMovementRequestScene(this)->mPitchMeter->mUnkC8 = 1;
+    GetMovementRequestScene(this)->mPitchMeter->mBatterMoved = 1;
 }

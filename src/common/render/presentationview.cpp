@@ -222,8 +222,8 @@ void cPresentationView::GetViewportEdges(float* left, float* top, float* right, 
         height = 1.0f;
     }
     if (mMoved) {
-        x = mMovedX;
-        y = mMovedY;
+        x = mMovedPlace.x;
+        y = mMovedPlace.y;
     }
     *left = x - width * 0.5f;
     *top = y - height * 0.5f;

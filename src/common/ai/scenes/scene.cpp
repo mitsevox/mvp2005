@@ -48,6 +48,9 @@
 #include "common/render/native_render_model.h"
 #include "common/input/padinput.h"
 #include "common/render/particles.h"
+#include "common/interface/fieldermarkers.h"
+#include "common/interface/pitchmeter.h"
+#include "common/interface/runnerinsets.h"
 #include "common/render/scenerender.h"
 #include "common/render/stadiumanims.h"
 #include "common/render/scenerenderer.h"
@@ -169,9 +172,9 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     mStadium = 0;
     mThrowTargets = 0;
     mGameCannon = 0;
-    mUnk728 = 0;
+    mFielderMarkers = 0;
     mPitchMeter = 0;
-    mUnk724 = 0;
+    mRunnerInsets = 0;
     mCrowd = 0;
     mCrowd570 = 0;
     mCrowd574 = 0;
@@ -224,7 +227,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         mGeometryAnims = new (0) cGeometryAnims(this);
         CreateSceneObjects();
         sModeStates[mMode].mAdd(this);
-        mUnk728 = new (0) Unk802FF6B4(this);
+        mFielderMarkers = new (0) cFielderMarkers(this);
     } else {
         mUnk700 = new ((cMemHeap*)0x400) cAIManager(this);
 
@@ -264,9 +267,9 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
             mThrowTargets = new (0) cThrowTargets(this);
             mGameCannon = new (0) cFielderGameCannon(this);
         }
-        mUnk728 = new (0) Unk802FF6B4(this);
+        mFielderMarkers = new (0) cFielderMarkers(this);
         mPitchMeter = new (0) cPitchMeter(this);
-        mUnk724 = new (0) cSceneUnk724(this);
+        mRunnerInsets = new (0) cRunnerInsets(this);
         mScriptInput = new (0) cScriptInput(this);
     }
 
@@ -360,8 +363,8 @@ cTPScene::~cTPScene()
     SAFE_DELETE(mThrowTargets);
     SAFE_DELETE(mGameCannon);
     SAFE_DELETE(mPitchMeter);
-    SAFE_DELETE(mUnk724);
-    SAFE_DELETE(mUnk728);
+    SAFE_DELETE(mRunnerInsets);
+    SAFE_DELETE(mFielderMarkers);
     SAFE_DELETE(mTextureAnims);
     SAFE_DELETE(mGeometryAnims);
     SAFE_DELETE(mParticles);
@@ -624,7 +627,7 @@ void cTPScene::ClientSlot5()
 {
     if (mMode != 1) {
         UpdateDebugControls();
-        if (IsControllerControlActive(0, 0xA9))
+        if (IsControllerControlActive(0, CONTROL_PICKOFF_THIRD))
             ThrowDebugBall();
         cStateRegistry::Update();
         if (mUnk700)
@@ -1275,7 +1278,7 @@ void cTPScene::ResetForNewScene()
     if (mScoreboard)
         mScoreboard->Reset();
     cPresentationTransition::Get()->Stop();
-    mUnk728->Reset();
+    mFielderMarkers->Reset();
     if (mPitchMeter)
         mPitchMeter->Reset();
     if (mParticles)
@@ -2831,11 +2834,6 @@ void cSceneReplay::UpdateManualCameraPosition(int controller)
     SetPosition(position);
 }
 
-extern "C" {
-float fn_80301E44(cTPScene* scene, COORD3 position);
-void fn_802FFAD4(const COORD3* position, int, int, float size);
-}
-
 // The quick replay draws the whole path of the pitch, and the full one a trail behind the ball.
 // The wide view of a close pitch has the path as well, unless the umpire got the call wrong.
 void cSceneReplay::Draw()
@@ -2862,8 +2860,8 @@ void cSceneReplay::DrawCameraMarker()
 {
     if (!mHighlightActor && !mCamera) {
         COORD3 position = mPosition;
-        position.y = fn_80301E44(mScene, position);
-        fn_802FFAD4(&position, 0, 0, 1.0f);
+        position.y = GetRingGroundHeight(mScene, position);
+        DrawFielderRing(&position, 0, 0, 1.0f);
     }
 }
 

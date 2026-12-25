@@ -9,6 +9,7 @@
 #include "common/animation/chooser.h"
 #include "common/database/mvppoints.h"
 #include "common/frontend/feingame.h"
+#include "common/interface/pitchmeter.h"
 #include "common/audio/speechdb.h"
 #include "common/audio/speechevents.h"
 #include "common/audio/speechparms.h"

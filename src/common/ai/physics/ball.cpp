@@ -32,6 +32,8 @@
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
 #include "common/render/particles.h"
+#include "common/interface/animationpreview.h"
+#include "common/interface/pitchmeter.h"
 #include "common/render/scenerender.h"
 #include <math.h>
 
@@ -161,7 +163,6 @@ extern float gShortThrowShare;
 extern float gShortThrowLimit;
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
-extern "C" int lbl_8061F92C;
 extern float gBatPlane;
 extern bool gHideBall;
 // What the renderer multiplies a model's colours by.
@@ -175,9 +176,6 @@ extern cSharedRenderClient* lbl_8061FF74;
 extern "C" {
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
 }
-
-// Marks what happens to the pitch on the pitching meter once it is over.
-extern "C" void fn_802F4F40(cPitchMeter* meter);
 
 // The distance along the ground between two points.
 static inline float FlatDistance(const COORD3& a, const COORD3& b)
@@ -686,7 +684,7 @@ void cBallActor::Catch(cPlayer* player, float time)
         isOnTime = 0;
     Advance(1, remaining);
     if (mAction == BALL_PITCHED)
-        fn_802F4F40(mScene->mPitchMeter);
+        mScene->mPitchMeter->RecordCrossing();
     if (player && isOnTime)
         RecordPose(caughtAt - kInstant);
     AttachToPlayer(player);
@@ -1355,11 +1353,11 @@ void cBallActor::Throw(const COORD3& target, cPlayer* thrower, cPlayer* receiver
     if (milesPerHour == 0.0f)
 #line 2498 "C:/mvp2004/source/common/ai/physics/ball.cpp"
         speed = mScene->RandomFloat(200.0f, __FILE__, __LINE__);
-    else if (lbl_8061F92C)
+    else if (gAnimationPreviewOn)
         speed = milesPerHour * 17.6f;
     else
         speed = thrower->mThrowSpeed;
-    if (mScene->IsBetweenPlays() == 1 || lbl_8061F92C) {
+    if (mScene->IsBetweenPlays() == 1 || gAnimationPreviewOn) {
         if (speed == 0.0f) {
             const float usual = 1320.0f;
             speed = usual;

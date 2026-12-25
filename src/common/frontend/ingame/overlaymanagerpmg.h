@@ -206,6 +206,7 @@ public:
     // Any cell in this state. False when there is none.
     bool FindCellInState(int* column, int* row, int state);
     cFloatColor GetCellColor(int column, int row);
+    cFloatColor GetPitchColor(int pitch) const { return mColors[pitch]; }
     void ChangeColors();
     // Marks the cells of one color that touch each other, and counts them.
     int HitCells(int pitch, int column, int row);

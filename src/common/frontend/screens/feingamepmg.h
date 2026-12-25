@@ -30,7 +30,7 @@ public:
 
     // The pitches to pick from, and the meter of the throw.
     virtual void SetPitchTypesShown(cTPScene* scene, bool shown);
-    virtual void SetPitcherMeterShown(cTPScene* scene, bool shown);
+    virtual void SetPitcherMeterShown(cTPScene* scene, int shown);
     // Whether the pitcher let go of the ball too early, too late or just right.
     virtual void ShowPitchTiming(cTPScene* scene, int early, int late);
 

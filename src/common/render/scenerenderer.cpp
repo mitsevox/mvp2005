@@ -19,6 +19,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
 #include "common/database/gamesettings.h"
+#include "common/interface/animationpreview.h"
 #include "common/render/beastlight.h"
 #include "common/render/debugtext.h"
 #include "common/render/gputimer.h"
@@ -76,7 +77,6 @@ extern int gShowParticles;
 extern int gDrawMoundShadow;
 
 extern bool gOrbitCamera;
-extern int lbl_8061F92C;    // holds the AI still
 extern int gFrameTicks;     // how many ticks of the clock this frame makes up for
 extern int gPlayerLODMax;
 extern int gModelsPrepared; // the models made ready so far
@@ -693,7 +693,7 @@ void cSceneRenderer::ListPlayers(cTPScene* scene, int slot, LevelChoice* choices
                     ListShowdownPlayers(slot, choices, count, view, track);
                 } else if (camera && !scene->mManagerMenuOpen && !scene->mReplay->IsActive()
                            && !view->mReplay && camera->IsBattingView() && !camera->mDebugCameraOn
-                           && !gOrbitCamera && !lbl_8061F92C) {
+                           && !gOrbitCamera && !gAnimationPreviewOn) {
                     ListPitchPlayers(slot, choices, count, view, track);
                 } else {
                     bool isPlay = true;
@@ -701,7 +701,7 @@ void cSceneRenderer::ListPlayers(cTPScene* scene, int slot, LevelChoice* choices
                     if (scene->mManagerMenuOpen || scene->mReplay->IsActive() || view->mReplay
                         || scene->GetLayerCamera(cSceneBase::kMainLayer)->mDebugCameraOn
                         || scene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive()
-                        || gOrbitCamera || lbl_8061F92C) {
+                        || gOrbitCamera || gAnimationPreviewOn) {
                         isPlay = false;
                     } else {
                         if (isJustHit) {

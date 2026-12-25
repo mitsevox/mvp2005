@@ -15,7 +15,7 @@ public:
     // The pitches to pick from.
     virtual void SetPitchTypesShown(bool shown) {}
     // The meter of a throw to the plate.
-    virtual void SetPitcherMeterShown(bool shown) {}
+    virtual void SetPitcherMeterShown(int shown) {}
     // Whether the pitcher let go of the ball too early, too late or just right.
     virtual void ShowPitchTiming(int early, int late) {}
     // Colors the two parts of the picture that belongs to a pitch.

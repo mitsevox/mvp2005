@@ -10,6 +10,7 @@
 #include "common/ai/physics/ball.h"
 #include "common/animation/chooser.h"
 #include "common/database/ingamedata/pitchlog.h"
+#include "common/interface/pitchmeter.h"
 #include <cmath>
 
 const char* cPitcherTunables::sClassName = "cPitcherTunables";
@@ -1134,7 +1135,7 @@ void cPitcherAIUnk440::RollDelivery(int pitch)
             delivery.mAccuracy = 0.0f;
         } else {
             delivery.mAccuracy = gGoodAccuracyXlat.Evaluate(draw);
-            float good = fn_802F9140(mScene->mPitchMeter);
+            float good = mScene->mPitchMeter->GetPerfectAccuracy();
             if (abs(delivery.mAccuracy) < good)
                 delivery.mAccuracy = Sign(delivery.mAccuracy) * (good + 0.01f);
         }

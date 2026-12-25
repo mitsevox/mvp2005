@@ -24,7 +24,9 @@ struct cFielderAIUnkC4 {
     cFielderAIUnkC4(cTPScene* scene);
     void Reset(cTPScene* scene);
     void ClearReleasedBaseControl();
+    float GetUnk8() const { return mUnk8; }
     void SetUnk8(float value) { mUnk8 = value; }
+    void SetUnkC(float value) { mUnkC = value; }
     void SetUnk10(float value) { mUnk10 = value; }
     void SetUnk14(float value) { mUnk14 = value; }
     // Starts the throw meter of a fielder.
@@ -375,6 +377,8 @@ public:
     int GetSelectedFielderSlot();
     bool HasFieldingDisplayTimeExpired();
     float GetElapsedFieldingTime();
+    // What the user does with the fielders' controls.
+    cFielderAIUnkC4* GetBaseControls() { return &mBaseControls; }
     void ClearRecentFielderSlots();
     // The slot of the fielder who had the ball before the last one, or -1.
     int GetPreviousFielderSlot() const { return mRecentFielders.mPreviousSlot; }

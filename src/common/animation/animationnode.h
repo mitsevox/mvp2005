@@ -148,6 +148,8 @@ public:
 
     // Whether any animation is playing, so that there is a pose to show.
     bool IsPlaying() const { return mSavedPlaybacks.mCount != 0; }
+    // What is being played, as the scene's clock has it.
+    cPlaybackList* GetSavedPlaybacks() { return &mSavedPlaybacks; }
     // How the current animation is being played.
     cChoice GetPlayback() { return mSlots[mSlot].mChoice; }
 

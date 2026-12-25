@@ -171,10 +171,11 @@ common/geomlib/geomlib_all.cpp:
 	.data       start:0x8061F680 end:0x8061F694
 	.bss        start:0x8068DF38 end:0x8068DFB4
 
-unk/unk_802F3ABC.cpp:
+common/interface/interface_all.cpp:
 	.text       start:0x802F3ABC end:0x80303AC4
 	.rodata     start:0x805E5940 end:0x805E7850
 	.bss        start:0x8068DFB4 end:0x8068E1C0
+	.bss        start:0x806E0DD8 end:0x806E0FA4 align:4 common
 
 common/render/render_all.cpp:
 	.text       start:0x80303AC4 end:0x80323B3C

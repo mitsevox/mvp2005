@@ -14,6 +14,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/ingame/overlaymanager.h"
 #include "common/frontend/screens/feingamebmg.h"
+#include "common/interface/pitchmeter.h"
 #include "gc/exception/gameloop.h"
 #include "common/render/scenerender.h"
 #include "common/audio/soundbank.h"
@@ -22,8 +23,6 @@
 #include "realcore/realstd/ustr.h"
 
 #include <stdlib.h>
-
-extern "C" void fn_802F6294(cPitchMeter* meter);
 
 extern ResourcePoller* lbl_8061EAE4;
 
@@ -668,7 +667,7 @@ int cFEEventHandlerBMG2::OnEvent(int event, cGameEvent* payload, int value) {
     case BASEBALLEVENT_PRE_SETUP_INNING:
     case BASEBALLEVENT_CLEANUP_PLAY:
         if (event == FE_EVENT_RETURN_FROM_PAUSE_MENU)
-            fn_802F6294(mScene->mPitchMeter);
+            mScene->mPitchMeter->DrawStrikeZone();
         break;
     case PLAYEREVENT_BATTER_READY:
         if (mScene->mBackend->mSettings->mIsDemo == 1) {

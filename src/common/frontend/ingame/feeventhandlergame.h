@@ -30,7 +30,7 @@ public:
 
     virtual void Unk10() {}
     virtual void SetPitchTypesShown(bool shown);
-    virtual void SetPitcherMeterShown(bool shown);
+    virtual void SetPitcherMeterShown(int shown);
     virtual void ShowPitchTiming(int early, int late);
     virtual void SetPitchColors(int unused, int unused2, const cFloatColor* outer,
                                 const cFloatColor* inner);

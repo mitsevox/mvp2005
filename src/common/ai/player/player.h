@@ -787,6 +787,7 @@ public:
 
     // Sets +0x74; Reset goes through it.
     void SetFloat74(float v) { mFloat74 = v; }
+    void SetFloat90(float v) { mFloat90 = v; }
     bool HasUnk94() const { return mInt94 != -1; }
 
     // Unknown; sets +0x80 to 0, +0x84 to -1 and +0x88 to 0. Reset calls it before its last
@@ -822,7 +823,7 @@ public:
     int mInt84;             // 0x84 unknown use: -1 after Reset
     int mInt88;             // 0x88 unknown use: 0 after Reset
     float mFloat8C;         // 0x8C unknown use: 0 after Reset
-    int mInt90;             // 0x90 unknown use
+    float mFloat90;         // 0x90 unknown use: 0 when the cutoff throw is over
     int mInt94;             // 0x94 unknown use: -1 after Reset
     int mInt98;             // 0x98 unknown use
     int mInt9C;             // 0x9C unknown use: -1 after Reset
@@ -2158,6 +2159,7 @@ public:
     virtual void Slot8() {}
 
     float GetHighestMeter() { return sHighestMeter; }
+    float GetUnkD610() { return sUnkD610; }
     // Where the meter stops for the worst throw a fielder can be expected to make, and the best.
     float GetWorstThrowMeter() { return sWorstThrowMeter; }
     float GetBestThrowMeter() { return sBestThrowMeter; }

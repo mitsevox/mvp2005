@@ -93,6 +93,8 @@ public:
     bool IsWinner(cTPScene* scene) { return GetResult() == FindScene(scene); }
     // What Finish was told.
     int GetResult() { return mResult; }
+    // Whether the screen over the game is up.
+    int IsScreenOpen() const { return mScreenOpen; }
 
     // The front end loads the screens of a game.
     void OnScreensLoading();

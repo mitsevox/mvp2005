@@ -18,6 +18,7 @@
 #include "common/camera/cameraview.h"
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
+#include "common/interface/pitchmeter.h"
 #include "gamelib/corelib/geometry.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
@@ -45,7 +46,6 @@ extern "C" void fn_80223A58(cLivePlayAI* ai, int slot, FielderTaskRecord* record
 extern "C" void fn_80224228(cLivePlayAI* ai, int slot, FielderTask* task);
 extern "C" void fn_80224630(cLivePlayAI* ai, int slot, FielderTask* task);
 extern "C" void fn_80228C1C(cLivePlayAI* ai);
-extern "C" float fn_802F9DD0(cPitchMeter* meter);
 extern bool gDisableEndPlayTimer;
 extern "C" void fn_8021A53C(cLivePlayAI* ai, const COORD3* from, const COORD3* to);
 extern "C" int fn_80225970(cLivePlayAI* ai, float* time);
@@ -4723,7 +4723,7 @@ void cLivePlayAI::StartThrowMeter(cPlayer* fielder, int animation, COORD3 target
     float goal = 0.0f;
     if (IsTaskCategory17Through22(animation) == 1) {
         controls.Start(fielder, 1);
-        goal = 1.0f - fn_802F9DD0(mScene->mPitchMeter);
+        goal = 1.0f - mScene->mPitchMeter->GetPowerWidth();
     } else {
         controls.Start(fielder, 1);
         controls.SetUnk8(0.01f);
