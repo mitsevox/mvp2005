@@ -25,9 +25,10 @@ is `-G0`, libraries use small data) and the strings each function references.
 Why game code sits on both sides of the libraries is not known yet. A guess, labelled as one: the
 second block may be the files new in MVP 2005 (owner mode, offseason), added later in the link order.
 
-Not located yet: EA's audio libraries. Their version strings are in `.data` ("SNDAUTHOR: Tpbuild,
-Thursday 12:06PM Dec 23, 2004, V9.02.04" at 0x806262B4; "SPCHAUTHOR: TLBuild, Wednesday 04:26PM
-Oct 13, 2004, V3.18.01" at 0x80624454), but no code references them directly. Step 7 finds them.
+EA's audio libraries carry version texts in `.data`: "SNDAUTHOR:  Tpbuild, Thursday 12:06PM Dec 23,
+2004, V9.02.04" at 0x806262B4 (`src/snd/`) and "SPCHAUTHOR:  TLBuild, Wednesday 04:26PM Oct 13, 2004,
+V3.18.01" at 0x80624454 (`src/spch/`). The sound library's set-up stores the first letter of its text
+again (0x803AC4BC), which keeps the text in the link.
 
 Not present: MetroTRK (no TRK code or strings besides the OS's own "commandeered by TRK" message; SN's
 debug stub takes its place), CodeWarrior's MSL (the C library is newlib-style), MusyX (EA's own
@@ -56,7 +57,8 @@ Nothing has been copied yet.
 
 ## SN runtime (libsn, C library, debug stub)
 
-- The entry code at 0x80003100 is SN's startup and prints "<< libsn version %d >>" with version 62.
+- The entry code at 0x80003100 is SN's startup and prints "<< libsn version %d >>" with version 62. It is
+  the whole `.init` section, with its texts at 0x8062EEE0 in `.data` (`libsn/crt0.s`, a name of ours).
 - The C library is newlib-style (see the table), GCC-built with small data.
 - Public source: [emoose/re4](https://github.com/emoose/re4) (Resident Evil 4 GC, finished and byte
   exact) is built with ProDG 3.9.3 and reconstructs parts of libsn (exception handlers, crt0) and

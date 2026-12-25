@@ -58,33 +58,47 @@ struct CrowdModelLoop {
 
 // The films. Each table has a last entry for a film that doesn't exist, "Invalid Entry", but the one with
 // the textures.
-extern const char* gCrowdFilmTextures[NUM_CROWD_FILMS];
-extern const char* gCrowdFilmNames[NUM_CROWD_FILMS + 1];
-extern int gCrowdFilmFrameCounts[NUM_CROWD_FILMS + 1];
-extern int gCrowdFilmStances[NUM_CROWD_FILMS + 1];
-extern int gCrowdFilmLoopStarts[NUM_CROWD_FILMS + 1];
-extern int gCrowdFilmLoopEnds[NUM_CROWD_FILMS + 1];
-extern int gCrowdFilmIsPingPong[NUM_CROWD_FILMS + 1];
-extern int gCrowdFilmIsTransition[NUM_CROWD_FILMS + 1];
-extern int gCrowdFilmRiseFrames[NUM_CROWD_FILMS + 1];
-extern int gCrowdFilmSitFrames[NUM_CROWD_FILMS + 1];
-extern float gCrowdFilmSpeeds[NUM_CROWD_FILMS + 1];
-extern const char* gCrowdTextureName; // the texture in the seats' model that a film's takes the place of
+const char* gCrowdFilmTextures[NUM_CROWD_FILMS] = {"x000", "x000", "w000", "v000"};
+const char* gCrowdTextureName = "v000"; // the texture in the seats' model that a film's takes the place of
+const char* gCrowdFilmNames[NUM_CROWD_FILMS + 1] = {
+    "Idle", "Clap", "Mild Cheer", "Extreme Cheer", "Invalid Entry"
+};
+int gCrowdFilmFrameCounts[NUM_CROWD_FILMS + 1] = {4, 4, 4, 4, 0};
+int gCrowdFilmStances[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+int gCrowdFilmLoopStarts[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+int gCrowdFilmLoopEnds[NUM_CROWD_FILMS + 1] = {3, 3, 3, 3, 0};
+int gCrowdFilmIsPingPong[NUM_CROWD_FILMS + 1] = {1, 1, 1, 1, 1};
+int gCrowdFilmIsTransition[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+int gCrowdFilmRiseFrames[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+int gCrowdFilmSitFrames[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+float gCrowdFilmSpeeds[NUM_CROWD_FILMS + 1] = {1.5200001f, 1.5200001f, 1.5200001f, 1.5200001f, 0.0f};
 
 // The parts of the models' animation: their frames, the frame where the loop starts, how they go on and
 // how many frames they show a second. The tables have a last entry that belongs to no part.
-extern unsigned int gCrowdModelFirstFrames[NUM_CROWD_MODEL_ANIMS + 1];
-extern unsigned int gCrowdModelLastFrames[NUM_CROWD_MODEL_ANIMS + 1];
-extern unsigned int gCrowdModelLoopStarts[NUM_CROWD_MODEL_ANIMS + 1];
-extern int gCrowdModelLoopKinds[NUM_CROWD_MODEL_ANIMS + 1];
-extern float gCrowdModelFrameRates[NUM_CROWD_MODEL_ANIMS + 1];
+unsigned int gCrowdModelFirstFrames[NUM_CROWD_MODEL_ANIMS + 1] = {0, 2, 21, 21, 38, 59, 80, 100};
+unsigned int gCrowdModelLastFrames[NUM_CROWD_MODEL_ANIMS + 1] = {0, 19, 37, 37, 58, 79, 100, 100};
+unsigned int gCrowdModelLoopStarts[NUM_CROWD_MODEL_ANIMS + 1] = {0, 2, 21, 21, 48, 73, 90, 100};
+unsigned int gCrowdModelLoopEnds[NUM_CROWD_MODEL_ANIMS + 1] = {0, 19, 37, 37, 58, 79, 100, 100};
+int gCrowdModelLoopKinds[NUM_CROWD_MODEL_ANIMS + 1] = {
+    CROWD_PING_PONG, CROWD_PING_PONG, CROWD_PING_PONG, CROWD_LOOP, CROWD_LOOP, CROWD_LOOP, CROWD_LOOP,
+    CROWD_PING_PONG
+};
+float gCrowdModelFrameRates[NUM_CROWD_MODEL_ANIMS + 1] = {1.0f, 15.0f, 12.0f, 12.0f, 30.0f, 16.0f, 22.0f, 1.0f};
+// The name of the animation, which nothing reads.
+const char* gCrowdAnimationName = "CrowdAnimation";
 
+// Has the size of a loop for each part. Nothing reads it.
+CrowdModelLoop gUnusedCrowdModelLoops[NUM_CROWD_MODEL_ANIMS];
 // Worked out of them by Reset.
-extern CrowdModelLoop gCrowdModelLoops[NUM_CROWD_MODEL_ANIMS];
-extern float gCrowdModelLengths[NUM_CROWD_MODEL_ANIMS]; // from the first frame to the last
+CrowdModelLoop gCrowdModelLoops[NUM_CROWD_MODEL_ANIMS];
+float gCrowdModelLengths[NUM_CROWD_MODEL_ANIMS]; // from the first frame to the last
 
 // Where a picture for the clothes is in the models' texture, which has four by two of them.
-extern COORD4 gCrowdPictureOffsets[8];
+COORD4 gCrowdPictureOffsets[8] = {
+    {0.0f, 0.0f, 0.0f, 0.0f}, {0.25f, 0.0f, 0.0f, 0.0f}, {0.5f, 0.0f, 0.0f, 0.0f},
+    {0.75f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f, 0.0f}, {0.25f, 0.5f, 0.0f, 0.0f},
+    {0.5f, 0.5f, 0.0f, 0.0f}, {0.75f, 0.5f, 0.0f, 0.0f}
+};
 
 extern bool gDraw3DCrowd;
 extern bool gDraw3DCrowdInPlays;
@@ -946,4 +960,28 @@ void RenderModelCollection::Release()
 void cCrowdRender::SetSectionVisible(int section, int isVisible)
 {
     mCollection->mIsSectionVisible[section] = isVisible;
+}
+
+// Sets up what nothing reads.
+Unk80308C74::Unk80308C74()
+{
+    for (int i = 0; i < 6; ++i) {
+        mEntries[i].mUnkC.x = 0.0f;
+        COORD3& v = mEntries[i].mUnk0;
+        v.z = 0.0f;
+        v.y = 0.0f;
+        v.x = 0.0f;
+    }
+    mUnkB4 = 4;
+    mUnkB8 = 2;
+    mUnkBC = 3;
+    mUnkC0 = 1;
+    mUnkC4 = 0;
+    mUnkC8 = 5;
+    mUnkCC = 6;
+}
+
+// Holds nothing that needs freeing.
+Unk80308C74::~Unk80308C74()
+{
 }

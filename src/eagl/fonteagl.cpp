@@ -51,6 +51,18 @@ FontFormat ITexConvTable[] = {
     {GX_TF_C8, GSH_P_8},
 };
 
+// The font driver that draws through EAGL.
+FONTDRIVER EAGLdriver = {
+    EAGLFont::draw,
+    EAGLFont::startdraw,
+    EAGLFont::enddraw,
+    EAGLFont::createfont,
+    EAGLFont::destroyfont,
+};
+
+// The optional calls of the driver. It only draws many letters at once; it has no display lists.
+FONTDRIVEREXT EAGLdriverext = {sizeof(FONTDRIVEREXT), EAGLFont::drawarray};
+
 } // namespace EAGL
 
 using namespace EAGL;

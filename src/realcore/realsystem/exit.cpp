@@ -2,15 +2,16 @@
 
 #include <stdlib.h>
 
-extern "C" void (*lbl_8062EB20[64])();
+// The functions to call when the program ends.
+extern "C" void (*gExitCallbacks[64])() = {0};
 
 // Runs the registered exit callbacks in reverse slot order and clears their slots.
 extern "C" void REAL_runexitcallbacks() {
     for (int i = 63; i >= 0; --i) {
-        if (lbl_8062EB20[i]) {
-            lbl_8062EB20[i]();
+        if (gExitCallbacks[i]) {
+            gExitCallbacks[i]();
         }
-        lbl_8062EB20[i] = 0;
+        gExitCallbacks[i] = 0;
     }
 }
 
@@ -23,13 +24,13 @@ extern "C" void REAL_exit() {
 // Registers a callback once, using the first available slot.
 extern "C" void REAL_addexit(void (*callback)()) {
     for (int i = 0; i < 64; ++i) {
-        if (lbl_8062EB20[i] == callback) {
+        if (gExitCallbacks[i] == callback) {
             return;
         }
     }
     for (int i = 0; i < 64; ++i) {
-        if (!lbl_8062EB20[i]) {
-            lbl_8062EB20[i] = callback;
+        if (!gExitCallbacks[i]) {
+            gExitCallbacks[i] = callback;
             break;
         }
     }
@@ -38,8 +39,8 @@ extern "C" void REAL_addexit(void (*callback)()) {
 // Removes the first slot containing this callback.
 extern "C" void REAL_removeexit(void (*callback)()) {
     for (int i = 0; i < 64; ++i) {
-        if (lbl_8062EB20[i] == callback) {
-            lbl_8062EB20[i] = 0;
+        if (gExitCallbacks[i] == callback) {
+            gExitCallbacks[i] = 0;
             break;
         }
     }

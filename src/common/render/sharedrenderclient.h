@@ -56,6 +56,9 @@ private:
     cRenderQuad* mQuads;            // 0xF8
 };
 
-extern cSharedRenderClient* lbl_8061FF74;
+extern cSharedRenderClient* gSharedRenderClient;
+
+extern "C" void EnsureSharedRenderClient();
+extern "C" void ReleaseSharedRenderClient();
 
 #endif

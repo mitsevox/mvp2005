@@ -10,7 +10,7 @@
 // Multiplies a standard-width projection by the relative width of the selected aspect.
 extern "C" float GetRenderAspectScale()
 {
-    if (lbl_8061FEDC->GetWideAspectMode() || lbl_8061FEDC->GetWideAspectOverride())
+    if (gRenderManager->GetWideAspectMode() || gRenderManager->GetWideAspectOverride())
         return 4.0f / 3.0f;
     return 1.0f;
 }
@@ -18,7 +18,7 @@ extern "C" float GetRenderAspectScale()
 // The width of the whole picture for its height.
 extern "C" float GetRenderAspect()
 {
-    if (lbl_8061FEDC->GetWideAspectMode() || lbl_8061FEDC->GetWideAspectOverride())
+    if (gRenderManager->GetWideAspectMode() || gRenderManager->GetWideAspectOverride())
         return 16.0f / 9.0f;
     return 4.0f / 3.0f;
 }

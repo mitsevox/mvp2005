@@ -153,10 +153,10 @@ void cFEShape::Draw()
                 lbl_8061E978->StampArchiveGroup(mImage, cFEManager::sFrameCount);
             bool rotated = mRotated;
             if (rotated)
-                lbl_8061FEDC->DrawStamp(mImage, &area, mLayer, color, x, y, width, height, mAngle,
+                gRenderManager->DrawStamp(mImage, &area, mLayer, color, x, y, width, height, mAngle,
                                         mUnkBit8, mUnkBit9);
             else
-                lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, color, x, y, width, height,
+                gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, color, x, y, width, height,
                                         0.0f, mUnkBit8, mUnkBit9);
         } else {
             COORD2 corners[4];
@@ -211,7 +211,7 @@ void cFEShape::Draw()
             if (mFound && mInArchive)
                 lbl_8061E978->StampArchiveGroup(mImage, cFEManager::sFrameCount);
             cFloatColor color(255, 255, 255, (unsigned int)(mAlpha * 255.0f));
-            lbl_8061FEDC->DrawStamp(mImage, corners, textureCorners, mLayer, color, mUnkBit8,
+            gRenderManager->DrawStamp(mImage, corners, textureCorners, mLayer, color, mUnkBit8,
                                     mUnkBit9);
         }
     }
