@@ -101,6 +101,8 @@ public:
     void ClearOverrides();
     // Recreates the second override table with its configured capacity.
     void ResetSecondary();
+    // Lets go of it.
+    void ClearSecondary();
 
     cTunables* Find(unsigned int typeId, const char* name);
     cTunables* Find(const char* typeName, unsigned int nameHash);
@@ -125,7 +127,6 @@ private:
     void OpenArchive(const char* name);
     void ReplaceTable(Table*& table, int capacity);
     void ClearPrimary();
-    void ClearSecondary();
 
     Table* mDefault;
     Table* mFallback;

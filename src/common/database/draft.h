@@ -184,7 +184,6 @@ class cPlayerGenTables {
 public:
     cPlayerGenTables();
 
-protected:
     cNameList mNames;                           // 0x00000
     RatingDistributionTable mPower;             // 0x0E294
     RatingDistributionTable mContact;           // 0x0EF1C

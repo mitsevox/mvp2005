@@ -486,6 +486,7 @@ public:
     float GetShallowTime() { return sShallowTime; }
     // These four are in inches, as positions are.
     float GetThrowTargetHeight() { return sThrowTargetFeet * 12.0f; }
+    float GetReachHeight() { return sReachFeet * 12.0f; }
     float GetSecondCatchHeight() { return sSecondCatchFeet * 12.0f; }
     float GetReturnExtraHeight() { return sReturnExtraFeet * 12.0f; }
     float GetRelayMinimumDistance() { return sRelayMinimumFeet * 12.0f; }
@@ -493,7 +494,7 @@ public:
     static float sReturnExtraFeet;
     static float sThrowTargetFeet;
     static float sUnkD564;
-    static float sUnkD568;
+    static float sReachFeet;
     static float sSecondCatchFeet;
     static float sUnkD570;
     static float sAssistTimeScale;
@@ -815,6 +816,7 @@ public:
     void NotifyFieldingEvent();
 
     void SetThrowSpeed(float speed) { mThrowSpeed = speed; }
+    float GetThrowStrength() const { return mThrowStrength; }
 
     float mThrowAccuracy;   // 0x5C the player's fielding ratings, 0 to 1
     float mThrowStrength;   // 0x60
@@ -960,6 +962,7 @@ public:
     void ClearRunTimers();
     void SetMoveId(int move);
     void RefreshRunScale();
+    void SetRunScale(float scale) { mFloat4C = scale; }
     void SaveCurrentBase(bool enabled);
     // Changes the running bit and refreshes the batting runner's recorded status.
     void SetRunningFlag(int enabled);
@@ -1044,7 +1047,7 @@ public:
     int mInt40;             // 0x40 the base the umpires have given the runner, or -1
     int mInt44;             // 0x44 1 when the runner has scored, 2 when they are out
     float mFloat48;         // 0x48 unknown use: 0 after Reset
-    float mFloat4C;         // 0x4C unknown use: 1 after Reset
+    float mFloat4C;         // 0x4C the speed rating of this player, 0 to 1; 1 after Reset
     cBlownCallTunables* mTunables50; // 0x50 blown-call settings looked up on Reset
 };
 
@@ -1886,6 +1889,25 @@ public:
                          const AssetTextureKey* key);
     void RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* choice);
 
+    // Sets where a swing in the menus goes, and whether it is a bunt.
+    void SetSwing(float x, float y, int isBunting)
+    {
+        mSwingX = x;
+        mSwingY = y;
+        mIsBunting = isBunting;
+    }
+    // Where the player's swing in the menus goes now.
+    void GetSwing(float* x, float* y)
+    {
+        *x = mSwingX;
+        *y = mSwingY;
+    }
+    // Has the player bat and pitch the way these signature ids say, in a scene of one player.
+    void SetFixedSignatures(int batting, int pitching)
+    {
+        mFixedBattingSignature = batting;
+        mFixedPitchingSignature = pitching;
+    }
     // Sets how fast the player runs, in inches a second.
     void SetRunSpeed(float speed) { mRecord734.SetInUse(kValue01, speed); }
     void SetValue02(float heading) { mRecord734.SetInUse(kValue02, heading); }
@@ -1951,7 +1973,7 @@ public:
     bool RollCatchTip(int catchKind);
     bool RollCleanCatch(int catchKind);
     int GetFieldingBand(float fielding);
-    bool Unk8024E468();
+    bool RollFailedCatch();
     bool RollBobble();
     bool RollDrop();
     bool RollPickoff(int);
@@ -2131,9 +2153,9 @@ public:
     unsigned int mPowerHitterCheat : 1;
     unsigned int mBigBatCheat : 1;      // the bat is twice as thick
     unsigned int mBitsB3C_0 : 24;   //       unknown: not read by matched code
-    float mFloatB40;            // 0xB40 unknown use: 0 after Init
-    float mFloatB44;            // 0xB44 unknown use: 0 after Init
-    int mIntB48;                // 0xB48 unknown use: 0 after Init
+    float mSwingX;              // 0xB40 where a swing in the menus goes, 0 to 1 each way
+    float mSwingY;              // 0xB44
+    int mIsBunting;             // 0xB48 and whether it is a bunt
     int mFixedBattingSignature; // 0xB4C the batting signature id when the scene's kind is 1
     int mFixedPitchingSignature;// 0xB50 the pitching signature id when the scene's kind is 1
     int mUpdateHalf;            // 0xB54 the half of the players this one is updated with, 0 or 1

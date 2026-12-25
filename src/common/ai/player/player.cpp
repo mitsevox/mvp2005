@@ -72,7 +72,7 @@
 #include "common/render/particles.h"
 #include "common/render/rain.h"
 #include "common/render/scenerenderer.h"
-#include "unk/unk_803249D4.h"
+#include "common/replay/timelinesamples.h"
 #include <math.h>
 #include <stdio.h>
 
@@ -774,9 +774,9 @@ void cPlayer::Init()
     mFlagB3C_5 = 0;
     mPowerHitterCheat = 0;
     mBigBatCheat = 0;
-    mFloatB40 = 0.0f;
-    mFloatB44 = 0.0f;
-    mIntB48 = 0;
+    mSwingX = 0.0f;
+    mSwingY = 0.0f;
+    mIsBunting = 0;
     mFixedBattingSignature = 0;
     mFixedPitchingSignature = 0;
     mUpdateHalf = 0;
