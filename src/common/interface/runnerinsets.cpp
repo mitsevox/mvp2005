@@ -26,9 +26,6 @@
 #include "common/script/scriptcommandcontext.h"
 #include "gc/exception/gameloop.h"
 
-extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
-extern cRenderClientPool* lbl_8061FF44;
-extern int gDrawPiPWindows;
 
 // Where the background of the pictures goes, on either side of the screen. The two in the middle
 // are not read.
@@ -296,8 +293,8 @@ bool cRunnerInsets::PrepareToDraw()
 // Draws what goes with the pictures: the background, the frames, the buttons and the diamond.
 void cRunnerInsets::Update()
 {
-    fn_803188FC(lbl_8061FF44, 1);
-    lbl_8061FF44->mUnk2C = 1;
+    gRenderClientPool->RemoveGroup(cRenderClientPool::RUNNER_INSET_GROUP);
+    gRenderClientPool->mGroup = cRenderClientPool::RUNNER_INSET_GROUP;
     if (mScene->GetMode() != 8 && PrepareToDraw()) {
         if (!mPicturesLoaded)
             LoadPictures();
@@ -312,7 +309,7 @@ void cRunnerInsets::Update()
 
 void cRunnerInsets::DrawFrame()
 {
-    cRenderManager* render = lbl_8061FEDC;
+    cRenderManager* render = gRenderManager;
     COORD2 corner = Subtract(mFrameCenter, Scale(kBackgroundSize, 0.5f));
     render->DrawStamp(sPictures[PICTURE_BACKGROUND],
                       &sPictureAreas[PICTURE_BACKGROUND], corner, kBackgroundSize,
@@ -323,7 +320,7 @@ void cRunnerInsets::DrawFrame()
 // frames are dimmed.
 void cRunnerInsets::DrawInsetFrames()
 {
-    cRenderManager* render = lbl_8061FEDC;
+    cRenderManager* render = gRenderManager;
     cRunnerAI* runnerAI = mScene->mUnk700->mRunnerAI;
     for (int i = 0; i < NUM_INSETS; ++i) {
         if (mViews[i] && mViews[i]->mVisible) {
@@ -346,11 +343,11 @@ void cRunnerInsets::PlaceFrame()
     mFrameCenter = gZeroCoord2;
     if (IsOnLeft()) {
         mFrameCenter = sLeftCenter;
-        if (lbl_8061FEDC->GetWideAspectMode() && !lbl_8061FEDC->GetWideAspectOverride())
+        if (gRenderManager->GetWideAspectMode() && !gRenderManager->GetWideAspectOverride())
             mFrameCenter.x -= 0.094f;
     } else {
         mFrameCenter = sRightCenter;
-        if (lbl_8061FEDC->GetWideAspectMode() && !lbl_8061FEDC->GetWideAspectOverride())
+        if (gRenderManager->GetWideAspectMode() && !gRenderManager->GetWideAspectOverride())
             mFrameCenter.x += 0.094f;
     }
     mDiamondCenter = mFrameCenter;
@@ -361,7 +358,7 @@ void cRunnerInsets::PlaceFrame()
 // Draws the button that sends each runner, and a mark on the pictures of fast runners.
 void cRunnerInsets::DrawIcons()
 {
-    cRenderManager* render = lbl_8061FEDC;
+    cRenderManager* render = gRenderManager;
     for (int i = 0; i < NUM_INSETS; ++i) {
         if (mViews[i] && mViews[i]->mVisible) {
             cPlayer* runner = (cPlayer*)mViews[i]->mCameraView->GetTrackedActor();
@@ -492,7 +489,7 @@ void cRunnerInsets::DrawRunnerMarks()
         cFloatColor color = GetMarkColor(runner);
         int pictures[2] = { PICTURE_RUNNER, PICTURE_SELECTED_RUNNER };
         cRunnerAI* runnerAI = mScene->mUnk700->mRunnerAI;
-        cRenderManager* render = lbl_8061FEDC;
+        cRenderManager* render = gRenderManager;
         bool selected = runnerAI->GetSelectedRunner() == runner;
         int picture = pictures[selected];
         render->DrawStamp(sPictures[picture], &sPictureAreas[picture], mark, kMarkSize,
@@ -509,7 +506,7 @@ int cRunnerInsets::GetLastBase(cPlayer* runner)
 
 void cRunnerInsets::DrawDiamond()
 {
-    cRenderManager* render = lbl_8061FEDC;
+    cRenderManager* render = gRenderManager;
     COORD2 corner = Subtract(mDiamondCenter, Scale(kDiamondSize, 0.5f));
     render->DrawStamp(sPictures[PICTURE_DIAMOND],
                       &sPictureAreas[PICTURE_DIAMOND], corner, kDiamondSize,

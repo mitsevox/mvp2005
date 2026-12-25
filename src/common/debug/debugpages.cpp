@@ -31,10 +31,14 @@
 #include "common/inifile.h"
 #include "common/audio/audio.h"
 #include "common/audio/crowd.h"
+#include "common/render/actorrenderclient.h"
+#include "common/render/fog.h"
 #include "common/render/native_render_api.h"
 #include "common/render/particles.h"
 #include "unk/platformruntime.h"
 #include "common/render/rain.h"
+#include "common/render/scenerenderer.h"
+#include "common/render/stadiumanims.h"
 #include "common/input/controllers.h"
 
 // The numbers of the players' heads go from 1 up to this.
@@ -73,13 +77,11 @@ extern bool gAlwaysMissHitBall;
 extern int gAlwaysPlaySide;
 extern bool gAlwaysTipBall;
 extern bool gAlwaysTipHitBall;
-extern bool gAnimateTextures;
 extern int gAutoDumpPitchingStats;
 extern bool gBallToRunnerTagging;
 extern int gBobbledCatches;
 extern bool gBobbleHitBallActive;
 extern bool gBodyToBodyTagging;
-extern int gBoneScalingIndex;
 extern int gCameraSelection;
 extern int gCurrentScriptEvent;
 extern bool gCycleGeometry;
@@ -106,27 +108,19 @@ extern bool gDraw3DCrowdInPlays;
 extern bool gDraw3DCrowdStatistics;
 extern bool gDrawBallPath;
 extern bool gDrawCameraMen;
-extern bool gDrawDMABufferInfo;
 extern bool gDrawFPSCounter;
 extern bool gDrawField;
-extern bool gDrawFlashes;
 extern bool gDrawFocusRoleFuturePos;
 extern bool gDrawFocusRoleLookAtInfo;
-extern bool gDrawFog;
-extern bool gDrawFrameRateGraph;
 extern bool gDrawGameStatus;
 extern bool gDrawNet;
-extern bool gDrawPRSUmpires;
 extern bool gDrawParticles;
-extern bool gDrawPiPWindows;
 extern bool gDrawPitchTypeSelection;
 extern bool gDrawPlayers;
 extern bool gDrawSelectedFielderIndicator;
 extern bool gDrawSky;
-extern bool gDrawSoftBatterShadow;
 extern bool gDrawStadium;
 extern bool gDrawVariableStrikeZone;
-extern bool gDrawXboxSafeZone;
 extern int gDroppedCatches;
 extern bool gDropHitBallActive;
 extern bool gDumpGameLogs;
@@ -142,7 +136,6 @@ extern int gExtremeCatches;
 extern bool gExtremityTagging;
 extern int gFastForwardMaxInning;
 extern bool gFastOverlayTest;
-extern float gFlashIntensity;
 extern bool gForceBindPoseAll;
 extern bool gForceBindPoseBody;
 extern bool gForceBindPoseFace;
@@ -151,7 +144,6 @@ extern bool gForceCooperstownBodyType;
 extern bool gForceLongSleeves;
 extern int gForcePMGScore;
 extern int gForceRunnerLeadoffLength;
-extern bool gForceVSyncOff;
 extern int gForcedOffensiveStrategy;
 extern int gGameIntensity;
 extern bool gGoalDebugOptionOne;
@@ -177,7 +169,6 @@ extern bool gOverRideCameraSelection;
 extern bool gOverRideGameIntensity;
 extern float gOverallPitchSpeedMod;
 extern bool gOverride3DCrowdFrame;
-extern bool gOverrideBoneScaling;
 extern bool gOverrideHatDecision;
 extern bool gOverridePitchAttributes;
 extern bool gOverrideRightFielderUniform;
@@ -191,7 +182,6 @@ extern float gPitchSpeed;
 extern COORD2 gPitchTarget;
 extern float gPitchTuningIncrement;
 extern int gPlayerLODMax;
-extern bool gPoseToGlobalFirst;
 extern int gReduceStreamBufferSize;
 extern bool gReloadCurrentPlayOnRestart;
 extern int gReplayActive;
@@ -202,7 +192,6 @@ extern bool gShowCatchStats;
 extern bool gShowClipBox;
 extern bool gShowDefensiveStrategy;
 extern bool gShowDirtOnUniform;
-extern bool gShowGPUTimer;
 extern bool gStadiumViewer;
 extern bool gTaggingVisualizeOn;
 extern int gTeamUniformChanged;
@@ -263,8 +252,6 @@ extern const char* kSkillNames[4];
 extern const char* kTuningNames[89];
 
 extern int gUnk8061EDC0;
-extern bool lbl_8061FE90; // whether flat pictures are left out
-extern bool lbl_8061FE94; // whether lines are left out
 
 // Starts the instant replay, or ends it.
 void ToggleRealReplay()
@@ -364,10 +351,10 @@ void SaveDebugCameraRight()
 void HideForDebugCamera()
 {
     gDrawDebugText = false;
-    lbl_8061FE94 = true;
+    gHideLines = true;
     gDrawPiPWindows = false;
     gDrawNet = false;
-    lbl_8061FE90 = true;
+    gHideFlatPictures = true;
     gAnimateTextures = false;
     gPBCursorsVisible = false;
     gDrawRain = false;
@@ -664,7 +651,7 @@ void SetActionStickOptions(bool on)
     gUpDownAngleToHit = 25.0f;
     gVelocityMPHToHit = 90.0f;
     gDrawDebugText = !on;
-    lbl_8061FE94 = on;
+    gHideLines = on;
     cGameSettings* settings = gFirstGameLoop->GetScene(0)->mBackend->mSettings;
     if (on == true)
         settings->mUnk128 = 1;
@@ -684,7 +671,7 @@ void ToggleStadiumViewer()
         DisableControllerRumble();
     }
     gDrawDebugText = !gStadiumViewer;
-    lbl_8061FE94 = gStadiumViewer;
+    gHideLines = gStadiumViewer;
     gDrawCameraMen = !gStadiumViewer;
     gDrawPlayers = !gStadiumViewer;
     gDrawPitchTypeSelection = !gStadiumViewer;
@@ -2138,19 +2125,19 @@ void cRenderPage::HandleButton(int button)
     gDrawSelectedFielderIndicator = mDrawSelectedFielderIndicator.GetValue();
     gDrawVariableStrikeZone = mDrawVariableStrikeZone.GetValue();
     gDisableJumbotronContent = mDisableJumbotronContent.GetValue();
-    lbl_8061FE94 = !mDrawDebugLines.GetValue();
-    lbl_8061FE90 = !mDraw2DObjects.GetValue();
+    gHideLines = !mDrawDebugLines.GetValue();
+    gHideFlatPictures = !mDraw2DObjects.GetValue();
     mDepthOfField.SetIsActive(mActivateDOF.GetValue());
     mDepthOfField.SetFocalLength(mDOFFocalLength.GetValue());
     mDepthOfField.SetAperture(mDOFAperture.GetValue());
     mDepthOfField.SetFocusDistance(mDOFFocusDistance.GetValue());
     mDepthOfField.SetBlurStrength(mDOFBlurStrength.GetValue());
     if (mForceDOF.GetValue()) {
-        lbl_8061FEDC->GetDepthOfField().Force(1, &mDepthOfField);
-        lbl_8061FEDC->GetDepthOfField().SetVisualize(mVisualizeDOF.GetValue());
+        gRenderManager->GetDepthOfField().Force(1, &mDepthOfField);
+        gRenderManager->GetDepthOfField().SetVisualize(mVisualizeDOF.GetValue());
     } else {
-        lbl_8061FEDC->GetDepthOfField().Force(0, 0);
-        lbl_8061FEDC->GetDepthOfField().SetVisualize(false);
+        gRenderManager->GetDepthOfField().Force(0, 0);
+        gRenderManager->GetDepthOfField().SetVisualize(false);
     }
     gPoseToGlobalFirst = mPoseToGlobalFirst.GetValue();
     gDrawSoftBatterShadow = mDrawSoftBatterShadow.GetValue();
@@ -2171,7 +2158,7 @@ void cRenderPage::HandleButton(int button)
 void cRenderPage::Enter()
 {
     cMenuPages::Enter();
-    mVisualizeDOF.SetValue(lbl_8061FEDC->GetDepthOfField().GetVisualize());
+    mVisualizeDOF.SetValue(gRenderManager->GetDepthOfField().GetVisualize());
     mDisableJumbotronContent.SetValue(gDisableJumbotronContent);
     mPoseToGlobalFirst.SetValue(gPoseToGlobalFirst);
     mDrawSoftBatterShadow.SetValue(gDrawSoftBatterShadow);
@@ -2469,9 +2456,9 @@ void PlayScript()
         playback = view->mPlayback;
     playback->StopAll();
     if (gUseJumbotron) {
-        view->SetViewport(lbl_80620150);
+        view->SetViewport(gFullScreenViewportName);
         view->mVisible = 1;
-        lbl_8061FEDC->Unk80316BC0(0);
+        gRenderManager->Unk80316BC0(0);
     }
     cScriptRequestList list;
     if (gUseAutoReplayTransitions)

@@ -16,7 +16,7 @@ enum eLevelOfDetailView {
 };
 
 // The name of the record type, "cBeastScalability".
-extern const char* lbl_8061FF68;
+extern const char* gScalabilityTypeName;
 
 class cBeastScalability : public cTunables {
 public:
@@ -26,7 +26,7 @@ public:
 
     cBeastScalability();
     virtual void Register();
-    virtual const char* GetName() { return lbl_8061FF68; }
+    virtual const char* GetName() { return gScalabilityTypeName; }
     virtual unsigned int GetTypeId() { return 0xCED26CE8; }
     virtual cTunables* Create();
 
@@ -65,6 +65,6 @@ private:
     cBeastScalability* mScalability;
 };
 
-extern cLevelOfDetail* lbl_8061FF64;
+extern cLevelOfDetail* gLevelOfDetail;
 
 #endif

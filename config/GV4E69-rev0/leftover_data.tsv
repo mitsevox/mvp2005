@@ -186,6 +186,15 @@ common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CAF98	0x805CB018	six 
 common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CB0BC	0x805CB100	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CB100	0x805CB104	the text 0, the condition of the same assert
 common/memorycard/memorycard_all.cpp	.rodata	leftover	0x805CB104	0x805CB114	string "fe_movie_off", an option of mvp.ini, of a function the linker dropped or a lookup that was compiled out; it stands in three other objects
+unk/unk_80323B3C.cpp	.rodata	leftover	0x805EA9C4	0x805EA9F4	path string of geomsphere.h, from an inline the game never uses
+unk/unk_80323B3C.cpp	.rodata	leftover	0x805EA9F4	0x805EAA28	path string of geomspheremesh.h, from an inline the game never uses
+unk/unk_80323B3C.cpp	.rodata	leftover	0x805EAA28	0x805EAA58	path string of geomskeleton.h, from an inline the game never uses
+unk/unk_80323B3C.cpp	.rodata	leftover	0x805EAAF8	0x805EAB18	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+unk/unk_80323B3C.cpp	.rodata	leftover	0x805EAB18	0x805EAB98	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+unk/unk_80323B3C.cpp	.rodata	leftover	0x805EABF0	0x805EAC34	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+unk/unk_80323B3C.cpp	.rodata	leftover	0x805EAC34	0x805EAC38	the text 0, the condition of the same assert
+unk/unk_80323B3C.cpp	.rodata	leftover	0x805EAC38	0x805EAC70	14 floats (0, 0.5, 0.7079, 0, 1, 0, 1, 1e-5, 0, 1e-5, 1, 0.01, 1e7, 0) of functions the linker dropped; the last 0 can also be a constant of a header inline
+unk/unk_80323B3C.cpp	.rodata	leftover	0x805EACB4	0x805EACB8	the padding before the next object, whose .rodata has a double and so starts at a multiple of 8
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EACFC	0x805EAD2C	path string of geomsphere.h, from an inline the recording never uses
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAD2C	0x805EAD60	path string of geomspheremesh.h, from an inline the recording never uses
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAD60	0x805EAD90	path string of geomskeleton.h, from an inline the recording never uses

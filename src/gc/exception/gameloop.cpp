@@ -303,7 +303,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     int sceneType = setup->mSettings->mSceneType;
     bool isShowdown = sceneType == kSceneTypeHomeRunShowdown;
     bool isUnk2 = sceneType == kSceneTypePitcherShowdown;
-    cRenderManager* renderManager = lbl_8061FEDC;
+    cRenderManager* renderManager = gRenderManager;
     float left = 0.393f;
     float top = 0.892f;
     float width = 0.36f;
@@ -328,7 +328,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     FrontendAudio::Get()->Play(0xB2);
     FrontendAudio::Get()->Play(0xB3);
     EnsureRenderClientPool(0);
-    lbl_8061FEDC->ShowGameLoadingScreen();
+    gRenderManager->ShowGameLoadingScreen();
     Unk801498B8(setup);
     renderManager->mUnk34 = 0;
     renderManager->mDepthOfField.Initialize();
@@ -340,23 +340,23 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     assetManager->MountModelArchives();
     assetManager->MountMiscModelArchive();
     if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypePitcherShowdown || sceneType == kSceneTypeDuel) {
-        lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
-        lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
+        gRenderManager->DrawLoadingProgress(3, 1.0f / 10.5f);
+        gRenderManager->DrawLoadingProgress(5, 1.0f / 11.3f);
         AudioSystem::Get()->EnterMode(AUDIOMODE_SPLITSCREENDERBY);
     } else if (sceneType == kSceneTypeBattingMinigame) {
-        lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
-        lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
+        gRenderManager->DrawLoadingProgress(3, 1.0f / 10.5f);
+        gRenderManager->DrawLoadingProgress(5, 1.0f / 11.3f);
         AudioSystem::Get()->EnterMode(AUDIOMODE_BMG);
     } else if (sceneType == kSceneTypePitchingMinigame) {
-        lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
-        lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
+        gRenderManager->DrawLoadingProgress(3, 1.0f / 10.5f);
+        gRenderManager->DrawLoadingProgress(5, 1.0f / 11.3f);
         AudioSystem::Get()->EnterMode(AUDIOMODE_PMG);
     } else if (sceneType == kSceneTypeFieldingMinigame) {
-        lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
-        lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
+        gRenderManager->DrawLoadingProgress(3, 1.0f / 10.5f);
+        gRenderManager->DrawLoadingProgress(5, 1.0f / 11.3f);
         AudioSystem::Get()->EnterMode(AUDIOMODE_FMG);
     } else if (sceneType == kSceneTypeBaseball || sceneType == kSceneTypePreviewStadium) {
-        lbl_8061FEDC->DrawLoadingProgress(1, 1.0f / 17.0f);
+        gRenderManager->DrawLoadingProgress(1, 1.0f / 17.0f);
         int audioMode = AUDIOMODE_BASEBALL;
         if (setup->mConditions->mPark == 55)
             audioMode = AUDIOMODE_CREATE_BALLPARK;
@@ -371,13 +371,13 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
 
     TextureSetSource first = setup->mSettings->mUniforms[0];
     TextureSetSource second = setup->mSettings->mUniforms[1];
-    lbl_8061FEDC->DrawLoadingProgress(1, 6.0f / 17.0f);
-    lbl_8061FEDC->DrawLoadingProgress(3, 6.0f / 10.5f);
-    lbl_8061FEDC->DrawLoadingProgress(5, 6.0f / 11.3f);
+    gRenderManager->DrawLoadingProgress(1, 6.0f / 17.0f);
+    gRenderManager->DrawLoadingProgress(3, 6.0f / 10.5f);
+    gRenderManager->DrawLoadingProgress(5, 6.0f / 11.3f);
     assetManager->BindFirstTextureSet(&first);
-    lbl_8061FEDC->DrawLoadingProgress(1, 6.9f / 17.0f);
-    lbl_8061FEDC->DrawLoadingProgress(3, 6.9f / 10.5f);
-    lbl_8061FEDC->DrawLoadingProgress(5, 6.9f / 11.3f);
+    gRenderManager->DrawLoadingProgress(1, 6.9f / 17.0f);
+    gRenderManager->DrawLoadingProgress(3, 6.9f / 10.5f);
+    gRenderManager->DrawLoadingProgress(5, 6.9f / 11.3f);
     assetManager->BindSecondTextureSet(&second);
 
     int isCooperstown;
@@ -394,9 +394,9 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
         isCooperstown = 0;
         break;
     }
-    lbl_8061FEDC->DrawLoadingProgress(1, 7.6f / 17.0f);
-    lbl_8061FEDC->DrawLoadingProgress(3, 7.6f / 10.5f);
-    lbl_8061FEDC->DrawLoadingProgress(5, 7.6f / 11.3f);
+    gRenderManager->DrawLoadingProgress(1, 7.6f / 17.0f);
+    gRenderManager->DrawLoadingProgress(3, 7.6f / 10.5f);
+    gRenderManager->DrawLoadingProgress(5, 7.6f / 11.3f);
     assetManager->BindFallbackTextureSet(isCooperstown);
     if (sceneType == kSceneTypePitcherShowdown) {
         TextureSetSource source(cFESettings::FindTeam(cFESettings::Get()->mData.mUnk54C), 0);
@@ -414,7 +414,7 @@ void cGameLoop::UnloadGameAssets(cBackend* setup)
     lbl_8061B934 = TIMER_getticks();
     int sceneType = setup->mSettings->mSceneType;
     cAssetManager* assetManager = lbl_8061E978;
-    lbl_8061FEDC->ReleaseTextureTarget();
+    gRenderManager->ReleaseTextureTarget();
     cTunablesList::Get()->ClearOverrides();
     assetManager->ClearTextureCaches();
     assetManager->ReleaseStadium();
@@ -427,8 +427,8 @@ void cGameLoop::UnloadGameAssets(cBackend* setup)
     if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypePitcherShowdown || sceneType == kSceneTypeDuel) {
         AudioSystem::Get()->LeaveMode(AUDIOMODE_SPLITSCREENDERBY);
     } else if (sceneType == kSceneTypeBattingMinigame) {
-        lbl_8061FEDC->DrawLoadingProgress(3, 1.0f / 10.5f);
-        lbl_8061FEDC->DrawLoadingProgress(5, 1.0f / 11.3f);
+        gRenderManager->DrawLoadingProgress(3, 1.0f / 10.5f);
+        gRenderManager->DrawLoadingProgress(5, 1.0f / 11.3f);
         AudioSystem::Get()->LeaveMode(AUDIOMODE_BMG);
     } else if (sceneType == kSceneTypePitchingMinigame) {
         AudioSystem::Get()->LeaveMode(AUDIOMODE_PMG);
@@ -443,7 +443,7 @@ void cGameLoop::UnloadGameAssets(cBackend* setup)
 
     ReleaseRenderClientPool();
     EnsureRenderClientPool(1);
-    lbl_8061FEDC->ShowFrontendLoadingScreen();
+    gRenderManager->ShowFrontendLoadingScreen();
     if (gSharingControllers)
         gSharingControllers = false;
     Unk801498BC();

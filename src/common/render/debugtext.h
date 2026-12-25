@@ -35,6 +35,8 @@ private:
     int mCount; // 0x1124
 };
 
+class cLevelOfDetail;
+
 // Lines to draw over the game. This build draws none.
 class cDebugLines : public cAnimClient {
 public:
@@ -49,8 +51,11 @@ public:
     virtual void Draw(cSceneBase* scene) {}
 };
 
-extern cDebugText* lbl_8068F1FC;
-extern cDebugLines* lbl_8068F1F4;
+// The one list of lines drawn over the game, what is left out where the machine is slow, and the one list of
+// lines of text.
+extern cDebugLines* gDebugLines;
+extern cLevelOfDetail* gGameLevelOfDetail;
+extern cDebugText* gDebugTextList;
 
 // Whether debug text is shown.
 extern bool gDrawDebugText;

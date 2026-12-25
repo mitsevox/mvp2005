@@ -6,8 +6,10 @@
 #include "common/render/native_render_api.h"
 
 // The fog that was set last, and whether it is on.
-extern cFogSettings lbl_80691480;
-extern int lbl_8061FF6C;
+cFogSettings gFogSettings;
+int gIsFogOn = 1;
+// A line of the debug menu.
+bool gDrawFog = true;
 
 void ApplyFog(const cFogSettings* fog, int enable);
 
@@ -16,19 +18,19 @@ void SetFog(const cFogSettings* fog, int enable)
 {
     ApplyFog(fog, enable);
     if (enable)
-        lbl_80691480 = *fog;
-    lbl_8061FF6C = enable;
+        gFogSettings = *fog;
+    gIsFogOn = enable;
 }
 
 // Gives the fog to the graphics library.
 void ApplyFog(const cFogSettings* fog, int enable)
 {
     float scale = 250000.0f;
-    lbl_8061FEDC->GetRenderContext()->EXTENSION_OBJ.SetFogEnable(enable);
-    lbl_8061FEDC->GetRenderContext()->EXTENSION_OBJ.SetFogTableMode(enable ? EAGL::FTM_EXP2 : EAGL::FTM_NONE);
-    lbl_8061FEDC->GetRenderContext()->EXTENSION_OBJ.SetFogStart(fog->mNear * scale);
-    lbl_8061FEDC->GetRenderContext()->EXTENSION_OBJ.SetFogEnd(fog->mFar * scale);
-    lbl_8061FEDC->GetRenderContext()->EXTENSION_OBJ.SetFogColour(EAGL::Colour(
+    gRenderManager->GetRenderContext()->EXTENSION_OBJ.SetFogEnable(enable);
+    gRenderManager->GetRenderContext()->EXTENSION_OBJ.SetFogTableMode(enable ? EAGL::FTM_EXP2 : EAGL::FTM_NONE);
+    gRenderManager->GetRenderContext()->EXTENSION_OBJ.SetFogStart(fog->mNear * scale);
+    gRenderManager->GetRenderContext()->EXTENSION_OBJ.SetFogEnd(fog->mFar * scale);
+    gRenderManager->GetRenderContext()->EXTENSION_OBJ.SetFogColour(EAGL::Colour(
         (fog->mRed << 24) | ((fog->mGreen << 16) & 0xFF0000) | ((fog->mBlue << 8) & 0xFF00)));
-    lbl_8061FEDC->GetRenderContext()->EXTENSION_OBJ.SetFogRangeAdjustEnable(true);
+    gRenderManager->GetRenderContext()->EXTENSION_OBJ.SetFogRangeAdjustEnable(true);
 }
