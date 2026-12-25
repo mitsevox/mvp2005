@@ -2393,7 +2393,7 @@ linkonce/vtables/gc/exception/exception_all.s:
 linkonce/vtables/common/script/script_all.s:
 	.data       start:0x8065D888 end:0x8065ECE0
 
-linkonce/vtables/unk/unk_8016FF40.s:
+linkonce/vtables/common/memorycard/memorycard_all.s:
 	.data       start:0x8065ECE0 end:0x8065EF70
 
 linkonce/vtables/common/ai/ai_all.s:
@@ -2435,7 +2435,7 @@ linkonce/vtables/common/interface/interface_all.s:
 linkonce/vtables/common/render/render_all.s:
 	.data       start:0x806650F8 end:0x80665E30
 
-linkonce/vtables/unk/unk_803249D4.s:
+linkonce/vtables/common/replay/timelinesamples.s:
 	.data       start:0x80665E30 end:0x80665E60
 
 linkonce/vtables/common/debug/debug_all.s:

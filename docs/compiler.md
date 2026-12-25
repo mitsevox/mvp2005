@@ -226,9 +226,9 @@ Two build rules came with it (`GameObject` in `configure.py`):
   linker put them there object by object in link order and kept the first copy of each, so every
   object has one unbroken run of tables. Each run is a unit of its own, `linkonce/vtables/<object>.s`
   (`VtablesObject` in `configure.py`). `tools/linkonce_vtables.py` takes the run's tables out of the
-  object our source compiles to, so the report compares them, and a run that is all there links from
-  them. A table that our object lacks, or that points at another function than the original's, is
-  left out and does not count.
+  object our source compiles to, so the report compares them, and a run whose tables are all there
+  and right links from them. A table that our object lacks, or that differs from the original's in
+  its size, a number or the function a pointer reaches, is left out and does not count.
 - **Unused inline members.** GCC 2.95 emits every inline member of a class in the file holding its
   vtable; ngcld dropped the unused ones, as in SN's libraries, so `strip_unused.py --gcc` runs too.
   The dropped member's constants stay at the end of the object's `.rodata`, so extra constants there

@@ -1,8 +1,8 @@
 /* The tables of Nintendo's text code conversion, OSUTF32toANSI, OSANSItoUTF32, OSUTF32toSJIS and
  * OSSJIStoUTF32 (dolphin/os/OSUtf.h). MVP calls none of them, so the functions are not in the game,
- * but the tables are. The codes are those of Windows code page 1252 and of the Unicode Consortium's
- * SHIFTJIS.TXT, where 0x5C is the yen sign and 0x7E the overline. A page is the 256 codes that share
- * a high byte; 0 marks a code without a counterpart. */
+ * but the tables are. ANSI is Windows code page 1252. In this Shift JIS 0x5C is the yen sign and 0x7E
+ * the overline, as in JIS X 0201, and the backslash is 0x815F. A page is the 256 codes that share a
+ * high byte; 0 marks a code without a counterpart. */
 #include <dolphin/types.h>
 
 /* Unicode for the ANSI codes 0x80 to 0x9F. The others are the same in both. */

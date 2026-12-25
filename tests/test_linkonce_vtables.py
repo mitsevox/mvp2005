@@ -38,7 +38,7 @@ class Vtables(unittest.TestCase):
         relocs = {i + 1: [(off, kind, functions.index(f) + 1, 0) for off, f in pointers.items()]
                   for i, (_, pointers) in enumerate(tables.values()) if pointers}
         path, listing, out = self.dir / "game.o", self.dir / "game.rsp", self.dir / "out" / "tables.o"
-        elf(path, sections, symbols[1:], {k: [(o, t, n - 1 + 1, a) for o, t, n, a in v] for k, v in relocs.items()})
+        elf(path, sections, symbols[1:], relocs)
         listing.write_text(f"{path}\n")
         printed, status = io.StringIO(), 0
         read = lambda address, size: self.ORIGINAL[address - BASE:address - BASE + size]
@@ -74,10 +74,22 @@ class Vtables(unittest.TestCase):
         obj, _, _ = self.gather({"_vt.5First": ([0, 0x1234], {4: "Draw"})})
         self.assertEqual(obj.section_bytes(next(iter(obj.relocs))), bytes(8))
 
-    def test_a_wrong_number_is_kept_for_objdiff_to_show(self):
-        obj, printed, _ = self.gather({"_vt.5First": self.FIRST, "_vt.6Second": ([4, 0], {4: "Update"})}, "--strict")
-        self.assertEqual(printed, "")
-        self.assertEqual(obj.section_bytes(next(iter(obj.relocs)))[8:], struct.pack(">2I", 4, 0))
+    def test_a_wrong_number_leaves_the_table_out(self):
+        obj, printed, _ = self.gather({"_vt.5First": self.FIRST, "_vt.6Second": ([4, 0], {4: "Update"})}, "--verbose")
+        self.assertEqual(list(self.tables(obj)), ["_vt.5First"])
+        self.assertIn("_vt.6Second: left out, it has the number 0x4 at +0x0 and the original has 0xfff80000", printed)
+
+    def test_a_missing_pointer_leaves_the_table_out(self):
+        obj, printed, status = self.gather({"_vt.5First": ([0, 0], {}), "_vt.6Second": self.SECOND}, "--strict")
+        self.assertEqual(list(self.tables(obj)), ["_vt.6Second"])
+        self.assertIn("_vt.5First: left out, it has the number 0x0 at +0x4 and the original has 0x80010000", printed)
+        self.assertEqual(status, 1)
+
+    def test_a_short_table_is_left_out(self):
+        obj, printed, status = self.gather({"_vt.5First": ([0], {}), "_vt.6Second": self.SECOND}, "--strict")
+        self.assertEqual(list(self.tables(obj)), ["_vt.6Second"])
+        self.assertIn("_vt.5First: left out, it is 4 bytes and the original is 8", printed)
+        self.assertEqual(status, 1)
 
     def test_a_table_outside_the_range_is_not_taken(self):
         obj, _, _ = self.gather({"_vt.5First": self.FIRST, "_vt.5Third": self.FIRST})
@@ -86,7 +98,7 @@ class Vtables(unittest.TestCase):
     def test_a_pointer_to_another_function_leaves_the_table_out(self):
         obj, printed, status = self.gather({"_vt.5First": ([0, 0], {4: "Update"}), "_vt.6Second": self.SECOND}, "--strict")
         self.assertEqual(list(self.tables(obj)), ["_vt.6Second"])
-        self.assertIn("1 of 2 tables are absent", printed)
+        self.assertIn("1 of 2 tables are absent or not right", printed)
         self.assertIn("_vt.5First: left out, it has Update at +0x4 and the original has 0x80010000", printed)
         self.assertEqual(status, 1)
 
@@ -96,7 +108,7 @@ class Vtables(unittest.TestCase):
 
     def test_an_absent_table_fails_only_a_matching_unit(self):
         _, printed, status = self.gather({"_vt.5First": self.FIRST})
-        self.assertEqual((printed, status), ("linkonce_vtables: linkonce/vtables/game.s: 1 of 2 tables are absent\n", 0))
+        self.assertEqual((printed, status), ("linkonce_vtables: linkonce/vtables/game.s: 1 of 2 tables are absent or not right\n", 0))
         _, printed, status = self.gather({"_vt.5First": self.FIRST}, "--strict")
         self.assertIn("_vt.6Second: absent, our object does not make it", printed)
         self.assertEqual(status, 1)
