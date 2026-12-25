@@ -801,7 +801,7 @@ config.libs = [
         [
             Object(Matching, "realgraph/realfont/fontchar.cpp"),
             Object(Matching, "realgraph/realfont/fontcreate.cpp"),
-            Object(Matching, "realgraph/realfont/fontdraw.cpp"),
+            GameObject(Matching, "realgraph/realfont/fontdraw.cpp"),
             Object(Matching, "realgraph/realfont/fontdrawf.cpp"),
             Object(Matching, "realgraph/realfont/fontdriver.cpp"),
             Object(Matching, "realgraph/realfont/fontinit.cpp"),

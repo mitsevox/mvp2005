@@ -786,8 +786,6 @@ void cMenuKeyedChoice::SetValue(int value)
 }
 
 extern const char* const* lbl_80691DC4;
-extern "C" void fn_8035F8CC(const int* order, int* keys, int count);
-extern "C" void fn_8035F95C(const int* order, const char** names, int count);
 
 // Sorts indices by their associated strings without moving the strings during comparison.
 int CompareStringIndices(const void* left, const void* right)
@@ -795,6 +793,18 @@ int CompareStringIndices(const void* left, const void* right)
     const int first = *(const int*)left;
     const int second = *(const int*)right;
     return strcmp(lbl_80691DC4[first], lbl_80691DC4[second]);
+}
+
+// Puts an array in the order that a list of indices gives.
+template <class T>
+void Reorder(const int* order, T* values, int count)
+{
+    T* sorted = new ((cMemHeap*)0x100) T[count];
+    for (int i = 0; i < count; ++i)
+        sorted[i] = values[order[i]];
+    for (int i = 0; i < count; ++i)
+        values[i] = sorted[i];
+    delete[] sorted;
 }
 
 // Applies the string order to both parallel arrays so keys remain paired with their names.
@@ -806,8 +816,8 @@ void SortNamedKeys(int* keys, const char** names, int count)
     }
     lbl_80691DC4 = names;
     qsort(order, count, sizeof(int), CompareStringIndices);
-    fn_8035F8CC(order, keys, count);
-    fn_8035F95C(order, names, count);
+    Reorder(order, keys, count);
+    Reorder(order, names, count);
     if (order) {
         delete[] order;
     }

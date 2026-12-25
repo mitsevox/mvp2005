@@ -7,7 +7,7 @@
 // Each entry belongs to a fixed storage slot even when its contents are replaced.
 struct RingEntry
 {
-    explicit RingEntry(unsigned int index = (unsigned int)-1);
+    explicit RingEntry(unsigned int index = (unsigned int)-1) { Clear(index); }
 
     void Set(float timestamp, int key)
     {

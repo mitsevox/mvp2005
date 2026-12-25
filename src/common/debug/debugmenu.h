@@ -543,9 +543,6 @@ private:
 extern cDebugMenuDisplay* lbl_8061B998;
 extern cDebugMenu* lbl_8061B99C;
 
-// The front end's own debug menu.
-extern cMenuPages* lbl_8061B9A0;
-
 // The two controls that open a debug menu when they are held together.
 extern int lbl_80620424;
 extern int lbl_80620428;

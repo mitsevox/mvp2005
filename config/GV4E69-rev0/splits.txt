@@ -1157,6 +1157,7 @@ realgraph/realfont/fontcreate.cpp:
 
 realgraph/realfont/fontdraw.cpp:
 	.text       start:0x803EB364 end:0x803EB454
+	.rodata     start:0x8060DBB8 end:0x8060DBF8
 
 realgraph/realfont/fontdrawf.cpp:
 	.text       start:0x803EB454 end:0x803EB520
