@@ -44,7 +44,7 @@ struct LocaleLanguage {
 extern "C" {
 void LOCALE_setstate(void* locale, LOCALESTATE state, unsigned short value);
 const unsigned short* LOCALE_getstr(const void* locale, int stringId);
-void LOCALE_create(void* locale, int swapStrings);
+void* LOCALE_create(void* locale, int swapStrings);
 }
 
 #endif

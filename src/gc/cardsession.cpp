@@ -15,8 +15,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern int gPlatformPollingGate;
-
 // The second line on the console's card screen.
 static const char* kCommentFormat = "%s-%s";
 // The end of a file's name on the card.
@@ -119,9 +117,9 @@ unsigned int cCardRecordSession::CalculateBlocks(const cEncodedRecord& record)
 {
     Realmc::BlockCalculator* calculator = mInterface->GetBlockCalculator();
     mFile.mName = kAnyFile;
-    mFile.mSize = record.GetSegment(SEGMENT_HEADER)->mLength + record.GetSegment(SEGMENT_DATA)->mLength;
-    mIcon.mPayload = (signed char*)record.GetSegment(SEGMENT_ICON)->mBytes + PICTURE_HEADER_SIZE;
-    mBanner.mPayload = (signed char*)record.GetSegment(SEGMENT_BANNER)->mBytes + PICTURE_HEADER_SIZE;
+    mFile.mSize = record.GetSegment(cEncodedRecord::SEGMENT_HEADER)->mLength + record.GetSegment(cEncodedRecord::SEGMENT_DATA)->mLength;
+    mIcon.mPayload = (signed char*)record.GetSegment(cEncodedRecord::SEGMENT_ICON)->mBytes + PICTURE_HEADER_SIZE;
+    mBanner.mPayload = (signed char*)record.GetSegment(cEncodedRecord::SEGMENT_BANNER)->mBytes + PICTURE_HEADER_SIZE;
     calculator->Clear();
     calculator->SetFileInfo(mCard, mFile);
     return calculator->GetResult();
@@ -145,11 +143,11 @@ void cCardRecordSession::PollCallback()
 void cCardRecordSession::FillFileInfo()
 {
     strncpy(mFileName, mRecord->GetTag(), 27);
-    mTransferBytes = mRecord->GetSegment(SEGMENT_HEADER)->mBytes;
-    mTransferLength = mRecord->GetSegment(SEGMENT_HEADER)->mLength + mRecord->GetSegment(SEGMENT_DATA)->mLength;
+    mTransferBytes = mRecord->GetSegment(cEncodedRecord::SEGMENT_HEADER)->mBytes;
+    mTransferLength = mRecord->GetSegment(cEncodedRecord::SEGMENT_HEADER)->mLength + mRecord->GetSegment(cEncodedRecord::SEGMENT_DATA)->mLength;
     mTransferStep = TRANSFER_HEADER;
-    mIcon.mPayload = (signed char*)mRecord->GetSegment(SEGMENT_ICON)->mBytes + PICTURE_HEADER_SIZE;
-    mBanner.mPayload = (signed char*)mRecord->GetSegment(SEGMENT_BANNER)->mBytes + PICTURE_HEADER_SIZE;
+    mIcon.mPayload = (signed char*)mRecord->GetSegment(cEncodedRecord::SEGMENT_ICON)->mBytes + PICTURE_HEADER_SIZE;
+    mBanner.mPayload = (signed char*)mRecord->GetSegment(cEncodedRecord::SEGMENT_BANNER)->mBytes + PICTURE_HEADER_SIZE;
     mFile.mTitleLength = strlen(mTitle);
     mFile.mCommentLength = strlen(mComment);
     mFile.mGameTitle = mGameTitle;
@@ -167,7 +165,7 @@ void cCardRecordSession::SetCurrentFileName()
 }
 
 // Asks whether there is a card and waits for the answer. A card that was just changed counts too.
-int cCardRecordSession::CardExists(int slot)
+int cCardRecordSession::CardExists(int unused)
 {
     bool answered = false;
     mInterface->CardExists(mCard);
@@ -200,8 +198,8 @@ void cCardRecordSession::AddFileSize(const unsigned short* name, int bytes, bool
         mTotalBlocks = 0;
     }
     calculator->Clear();
-    mIcon.mPayload = (signed char*)mRecord->GetSegment(SEGMENT_ICON)->mBytes + PICTURE_HEADER_SIZE;
-    mBanner.mPayload = (signed char*)mRecord->GetSegment(SEGMENT_BANNER)->mBytes + PICTURE_HEADER_SIZE;
+    mIcon.mPayload = (signed char*)mRecord->GetSegment(cEncodedRecord::SEGMENT_ICON)->mBytes + PICTURE_HEADER_SIZE;
+    mBanner.mPayload = (signed char*)mRecord->GetSegment(cEncodedRecord::SEGMENT_BANNER)->mBytes + PICTURE_HEADER_SIZE;
     mFile.mName = kAnyFile;
     mFile.mSize = bytes;
     calculator->SetFileInfo(mCard, mFile);
@@ -493,8 +491,8 @@ void cCardRecordSession::UpdateLoad()
                 break;
             case Realmc::kReplyReadFile:
                 mTransferStep = TRANSFER_HEADER;
-                mTransferBytes = mRecord->GetSegment(SEGMENT_HEADER)->mBytes;
-                mTransferLength = mRecord->GetSegment(SEGMENT_HEADER)->mLength;
+                mTransferBytes = mRecord->GetSegment(cEncodedRecord::SEGMENT_HEADER)->mBytes;
+                mTransferLength = mRecord->GetSegment(cEncodedRecord::SEGMENT_HEADER)->mLength;
                 mInterface->Read(mOpenFile, mTransferBytes, mTransferLength);
                 break;
             case Realmc::kReplyRead:
@@ -502,8 +500,8 @@ void cCardRecordSession::UpdateLoad()
                     mInterface->SendMessage(Realmc::kUserMessageReadDone, 0);
                 } else {
                     mTransferStep = TRANSFER_DATA;
-                    mTransferBytes = mRecord->GetSegment(SEGMENT_DATA)->mBytes;
-                    mTransferLength = mRecord->GetSegment(SEGMENT_DATA)->mLength;
+                    mTransferBytes = mRecord->GetSegment(cEncodedRecord::SEGMENT_DATA)->mBytes;
+                    mTransferLength = mRecord->GetSegment(cEncodedRecord::SEGMENT_DATA)->mLength;
                     mInterface->Read(mOpenFile, mTransferBytes, mTransferLength);
                 }
                 break;
@@ -546,7 +544,7 @@ void cCardRecordSession::Save()
     TIMER_elapsedticks();
     mUpdate = &cCardRecordSession::UpdateSave;
     gPlatformPollingGate = 0;
-    int bytes = mRecord->GetSegment(SEGMENT_HEADER)->mLength + mRecord->GetSegment(SEGMENT_DATA)->mLength;
+    int bytes = mRecord->GetSegment(cEncodedRecord::SEGMENT_HEADER)->mLength + mRecord->GetSegment(cEncodedRecord::SEGMENT_DATA)->mLength;
     AddFileSize(mRecord->GetKeyText(), bytes, true);
 }
 
@@ -568,8 +566,8 @@ void cCardRecordSession::UpdateSave()
                 break;
             case Realmc::kReplyWriteFile:
                 mTransferStep = TRANSFER_HEADER;
-                mTransferBytes = mRecord->GetSegment(SEGMENT_HEADER)->mBytes;
-                mTransferLength = mRecord->GetSegment(SEGMENT_HEADER)->mLength;
+                mTransferBytes = mRecord->GetSegment(cEncodedRecord::SEGMENT_HEADER)->mBytes;
+                mTransferLength = mRecord->GetSegment(cEncodedRecord::SEGMENT_HEADER)->mLength;
                 mInterface->Write(mOpenFile, mTransferBytes, mTransferLength);
                 break;
             case Realmc::kReplyWrite:
@@ -577,8 +575,8 @@ void cCardRecordSession::UpdateSave()
                     mInterface->SendMessage(Realmc::kUserMessageWriteDone, 0);
                 } else {
                     mTransferStep = TRANSFER_DATA;
-                    mTransferBytes = mRecord->GetSegment(SEGMENT_DATA)->mBytes;
-                    mTransferLength = mRecord->GetSegment(SEGMENT_DATA)->mLength;
+                    mTransferBytes = mRecord->GetSegment(cEncodedRecord::SEGMENT_DATA)->mBytes;
+                    mTransferLength = mRecord->GetSegment(cEncodedRecord::SEGMENT_DATA)->mLength;
                     mInterface->Write(mOpenFile, mTransferBytes, mTransferLength);
                 }
                 break;

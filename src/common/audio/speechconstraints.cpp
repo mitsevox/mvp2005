@@ -17,7 +17,7 @@
 #include "common/audio/speechevents.h"
 #include "common/audio/speechparms.h"
 #include "common/audio/speechstate.h"
-#include "unk/unk_803249D4.h"
+#include "common/replay/timelinesamples.h"
 
 extern ResourceTagStore* lbl_8061EA68;
 
@@ -899,7 +899,7 @@ float cSpeechDB::TwoOutsMadeInPlay(int trigger, int category, PlayState* play)
 }
 
 // Whether the replay shows an event that passes a test.
-float RateReplayEvents(PlayState* play, bool (*test)(const TimelineEvent* event, int side))
+float RateReplayEvents(PlayState* play, TimelineEventTest test)
 {
     const TimelineEvent* events = play->mPitcher->mScene->GetLayerPlayback(1)->mArguments.mEvents;
     for (int i = 0; i < 3; i++) {
@@ -912,27 +912,27 @@ float RateReplayEvents(PlayState* play, bool (*test)(const TimelineEvent* event,
 }
 
 // What a catch looked like, from the flags of its event.
-bool IsErrorCatch(const TimelineEvent* event, int)
+bool IsErrorCatch(const TimelineEvent* event, const cTimelineSampleBuffer*)
 {
     return event->HasFlag(CATCH_ERROR);
 }
 
-bool IsTippedCatch(const TimelineEvent* event, int)
+bool IsTippedCatch(const TimelineEvent* event, const cTimelineSampleBuffer*)
 {
     return event->HasFlag(CATCH_TIPPED);
 }
 
-bool IsBobbledCatch(const TimelineEvent* event, int)
+bool IsBobbledCatch(const TimelineEvent* event, const cTimelineSampleBuffer*)
 {
     return event->HasFlag(CATCH_BOBBLED);
 }
 
-bool IsBarehandedCatch(const TimelineEvent* event, int)
+bool IsBarehandedCatch(const TimelineEvent* event, const cTimelineSampleBuffer*)
 {
     return event->HasFlag(CATCH_BAREHANDED);
 }
 
-bool IsMissedCatch(const TimelineEvent* event, int)
+bool IsMissedCatch(const TimelineEvent* event, const cTimelineSampleBuffer*)
 {
     return event->mKind == PLAYEREVENT_MISSED_CATCH;
 }
@@ -1217,7 +1217,7 @@ float cSpeechDB::PitcherFieldedHitBall(int trigger, int category, PlayState* pla
     const cTimelineSamples& samples = play->mPitcher->mScene->mSamples;
     if (samples.HasEvent(BALLEVENT_HIT)) {
         TimelineEvent pickup = samples.FindNextEvent(PLAYEREVENT_SUCCESSFUL_CATCH, -1.0f, 1);
-        if (pickup.IsSet() && pickup.mArgument1 == kSlotPitcher) {
+        if (pickup.IsSet() && pickup.mSlot == kSlotPitcher) {
             score = 100.0f;
         }
     }
@@ -1230,7 +1230,7 @@ float cSpeechDB::NonPitcherFieldedHitBall(int trigger, int category, PlayState* 
     const cTimelineSamples& samples = play->mPitcher->mScene->mSamples;
     if (samples.HasEvent(BALLEVENT_HIT)) {
         TimelineEvent pickup = samples.FindNextEvent(PLAYEREVENT_SUCCESSFUL_CATCH, -1.0f, 1);
-        if (pickup.IsSet() && pickup.mArgument1 != kSlotPitcher) {
+        if (pickup.IsSet() && pickup.mSlot != kSlotPitcher) {
             score = 100.0f;
         }
     }

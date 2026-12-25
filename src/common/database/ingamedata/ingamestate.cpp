@@ -8,7 +8,7 @@
 // Empties the base.
 void cInGameBaseRunner::Clear()
 {
-    mUnk8 = 0;
+    mHasConsideredSteal = 0;
     mEarned = 0;
     mRosterIndex = NO_ROSTER_INDEX;
     mPitcherIndex = NO_ROSTER_INDEX;
@@ -17,7 +17,7 @@ void cInGameBaseRunner::Clear()
 // Puts a runner on the base. An index past the end of any roster counts as nobody.
 void cInGameBaseRunner::Set(int rosterIndex, int pitcherIndex, int earned)
 {
-    mUnk8 = 0;
+    mHasConsideredSteal = 0;
     mEarned = earned;
     mRosterIndex = rosterIndex;
     mPitcherIndex = pitcherIndex;
