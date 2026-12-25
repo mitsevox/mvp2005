@@ -82,6 +82,13 @@ struct LivePlayEstimates {
     RunnerForecast mRunners[4];  // 0x2B4 for field slots 9 through 12
 };
 
+// The tasks a fielder can have, by FielderTask::mCode, and the plays the fielders cover, by
+// cLivePlayData::mPlay.
+enum {
+    NUM_FIELDER_TASKS = 50,
+    NUM_PLAYS = 70
+};
+
 // One entry on a fielder's live-play task list. In progress: most of its members have unknown roles.
 struct FielderTask {
     FielderTask() { Reset(); }

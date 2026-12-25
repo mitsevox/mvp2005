@@ -2,8 +2,9 @@
 // to Choose (0x80271B74).
 #include "common/animation/handchooser.h"
 
-// In progress: cHandChooser::sName ("cHandChooser", 0x8061E654), sLeft (0x8061E658) and sRight
-// (0x8061E65C) belong here.
+const char* cHandChooser::sName = "cHandChooser";
+unsigned int cHandChooser::sLeft = 0;
+unsigned int cHandChooser::sRight = 0;
 
 cHandChooser::cHandChooser() : cChooser(sName) {
     if (!sLeft || !sRight) {
