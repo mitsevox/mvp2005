@@ -392,7 +392,7 @@ void cFETextList::AddStadiums(bool byTeam, bool withExtras, bool hideLocked)
 }
 
 // The number shown is the first one to start with.
-void cFETextList::SetRange(const char* format, float first, float last, float step)
+void cFETextList::SetRange(float first, float last, float step, const char* format)
 {
     mIsNumber = true;
     mFirstNumber = first;

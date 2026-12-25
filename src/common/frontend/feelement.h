@@ -94,6 +94,8 @@ public:
     unsigned int GetDepth() const { return mDepth; }
     bool IsVisible() const { return mVisible; }
     bool IsEnabled() const { return mEnabled; }
+    bool IsHighlighted() const { return mHighlighted; }
+    void SetFollowsPointer(bool follows) { mFollowsPointer = follows; }
     eFEElementType GetElementType() const { return mType; }
 
     // The element as what its type says it is.
