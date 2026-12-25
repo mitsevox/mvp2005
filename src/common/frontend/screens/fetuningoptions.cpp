@@ -17,12 +17,6 @@ static eFEOption sTuningOptions[] = {
     OPTION_TUNING_45
 };
 
-// The tuning numbers that no row shows. Nothing reads it.
-int gUnk8062278C[29] = {
-    130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148,
-    149, 150, 151, 152, 153, 154, 155, 156, 157, 158,
-};
-
 // Asks before changes are lost.
 cFETuningOptions::cFETuningOptions(const char* name, bool visible, bool enabled, int x, int y,
                                    int width, int height, int layer)

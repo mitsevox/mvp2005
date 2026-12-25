@@ -64,7 +64,7 @@ public:
     int mTimeOfDay;                    // 0x080
     int mLevel;                        // 0x084 0 the major leagues, then the minors
     int mSeasonGame;                   // 0x088 the game's place in the season's schedule
-    int mUnk8C;                        // 0x08C unknown use: 0 when built
+    int mHasRivalryJoke;               // 0x08C the profile is called murdoch: see cGameSimulator::PlayRivalry
     float mHomeRunFactor;              // 0x090 what the park adds to a simulated game's home runs, 0 in a normal park
     float mHitFactor;                  // 0x094 the same for all hits
     float mTripleFactor;               // 0x098
@@ -148,12 +148,19 @@ public:
     // A random number below range. The file and the line say who asks.
     int GetRandomNumber(int range, const char* file, int line);
 
+    int GetInningLimit() const { return mSettings->mInningLimit; }
     static int GetOtherTeam(int team) { return team ^ 1; }
     // The side at bat and the side in the field.
     cInGameTeam* GetTeam(int side) { return mGame.GetState()->GetTeam(side); }
     int GetBattingSide() const { return mGame.GetState()->mState.GetBattingSide(); }
     int GetTeamAtBat() const;
     int GetFieldingSide() const { return mGame.GetState()->mState.GetFieldingSide(); }
+    // The turn at bat goes on to the next batter, who starts with a new count.
+    void SendNextBatter()
+    {
+        GetTeam(GetTeamAtBat())->mLineup.mOrder.cPickListBase<unsigned char>::Step();
+        mGame.GetState()->ResetCount();
+    }
     // Puts the game at a count, an inning and a half of it: the scenario screen sets one up.
     void SetBalls(int balls) { mGame.GetState()->mState.mBalls = balls; }
     void SetStrikes(int strikes) { mGame.GetState()->mState.mStrikes = strikes; }
@@ -246,10 +253,8 @@ struct cStadiumChances {
     int mStadium;             // 0x0
     signed char mChances[4];  // 0x4
 };
-extern cStadiumChances lbl_80618FD0[90];
-
-// The seats in each park.
-extern const int lbl_805B62F8[];
+enum { NUM_STADIUM_CHANCES = 90 };
+extern cStadiumChances gStadiumChances[NUM_STADIUM_CHANCES];
 
 // The strikes that make an out.
 extern const int* lbl_8061B9C4;

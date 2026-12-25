@@ -10,7 +10,7 @@
 #include "common/frontend/screens/feftopbar.h"
 
 // The screen that the accept button goes on to.
-const char* sNextScreen = 0;
+extern const char* sNextScreen;
 
 // Has no state of its own.
 cFEFRosterOff::cFEFRosterOff(const char* name, bool visible, bool enabled, int x, int y, int width,

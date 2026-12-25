@@ -16,10 +16,6 @@
 
 #include <string.h>
 
-cFENavBar* cFEPromoCalendarCell::sNavBar = 0;
-cFEGroup* cFEPromoCalendarCell::sDetails = 0;
-cOwnerPromotions* cFEPromoCalendarCell::sPromotions = 0;
-
 // Gives the square its elements, and finds what all squares share.
 void cFEPromoCalendarCell::SetElements(cFEGroup* group, cFEButton* highlight) {
     cFECalendarCell::SetElements(group, highlight);

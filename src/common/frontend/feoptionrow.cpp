@@ -13,10 +13,6 @@
 
 #include <stdio.h>
 
-cFEGridGroup* cFEOptionRow::sGrid = 0;
-cGameSettings* cFEOptionRow::sSettings = 0;
-cFEOptionRows* cFEOptionRows::sRows = 0;
-
 // The texts of the tuning numbers. The last ones say the same and have no row.
 static const int sTuningLabels[] = {
     1445, 1391, 1392, 1409, 1415, 1393, 1394, 1375, 1374, 1400, 1418, 1401, 1419, 20315, 20316,

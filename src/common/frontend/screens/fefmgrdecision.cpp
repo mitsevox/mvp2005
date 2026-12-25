@@ -30,7 +30,7 @@
 #include <string.h>
 
 // Whether the letter beside the e-mail command is on: it flies in when it goes off.
-bool sIsEmailIconShown = false;
+extern bool sIsEmailIconShown;
 
 // The parts are found when the screen comes up. The screens after this one begin with today.
 cFEFMgrDecision::cFEFMgrDecision(const char* name, bool visible, bool enabled, int x, int y,

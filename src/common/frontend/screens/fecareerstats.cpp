@@ -7,11 +7,10 @@
 #include "common/audio/audio.h"
 
 // What was selected when the screen was left for the page of one player; -1 when it starts at the top.
-int gCareerSort = -1;
-int gCareerRow = -1;
-int gCareerPlayer = -1;
-int gCareerLeague = -1;
-const char* gUnk806222B4[4] = { "ROOKIE", "PRO", "ALLSTAR", "MVP" }; // Nothing reads it.
+extern int gCareerSort;
+extern int gCareerRow;
+extern int gCareerPlayer;
+extern int gCareerLeague;
 
 // Has nothing of its own to find in the layout.
 void cFECareerStats::Init() {

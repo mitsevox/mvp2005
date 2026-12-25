@@ -15,14 +15,11 @@
 extern "C" void StartTextFile(const char* name);
 extern "C" void AppendTextFile(const char* name, const char* text, int length);
 
-DiagnosticSample* gDiagnosticSamples = 0;
-int gNumDiagnosticSamples = 0;
-
 // Starts a new record, in the buffer of the last one if there is one.
 void BeginDiagnosticSamples() {
-    if (!gDiagnosticSamples)
-        gDiagnosticSamples = new ((cMemHeap*)0x100) DiagnosticSample[DiagnosticSample::MAX_SAMPLES];
-    gNumDiagnosticSamples = 0;
+    if (!lbl_806215DC)
+        lbl_806215DC = new ((cMemHeap*)0x100) DiagnosticSample[DiagnosticSample::MAX_SAMPLES];
+    lbl_806215E0 = 0;
 }
 
 // Writes a line for each day of the record. Single-A is left out.
@@ -31,16 +28,16 @@ void WriteDiagnosticSamples() {
         "Date,MLB Chemistry,MLB Win%,AAA Chemistry,AAA Win%,AA Chemistry,AA Win%,Grade\n";
     StartTextFile("HappyTrack.csv");
     AppendTextFile("HappyTrack.csv", header, strlen(header));
-    for (int i = 0; i < gNumDiagnosticSamples; ++i) {
+    for (int i = 0; i < lbl_806215E0; ++i) {
         char line[64];
         char grade[128];
-        USTR_strcpyW(grade, gDiagnosticSamples[i].mGrade);
-        PackedCalendarDate date = GetDayDate(gDiagnosticSamples[i].mDay);
+        USTR_strcpyW(grade, lbl_806215DC[i].mGrade);
+        PackedCalendarDate date = GetDayDate(lbl_806215DC[i].mDay);
         sprintf(line, "%02d/%02d/%02d,%3.3f,%1.3f,%3.3f,%1.3f,%3.3f,%1.3f,%s\n", date.day,
-                date.month, date.year % 100, gDiagnosticSamples[i].mChemistry[0],
-                gDiagnosticSamples[i].mWinning[0], gDiagnosticSamples[i].mChemistry[1],
-                gDiagnosticSamples[i].mWinning[1], gDiagnosticSamples[i].mChemistry[2],
-                gDiagnosticSamples[i].mWinning[2], grade);
+                date.month, date.year % 100, lbl_806215DC[i].mChemistry[0],
+                lbl_806215DC[i].mWinning[0], lbl_806215DC[i].mChemistry[1],
+                lbl_806215DC[i].mWinning[1], lbl_806215DC[i].mChemistry[2],
+                lbl_806215DC[i].mWinning[2], grade);
         AppendTextFile("HappyTrack.csv", line, strlen(line));
     }
 }
@@ -93,8 +90,8 @@ void AddDiagnosticSample(float major, float tripleA, float doubleA, float single
                          float majorWinning, float tripleAWinning, float doubleAWinning,
                          float singleAWinning, const unsigned short* grade) {
     int day = cSeason::Get()->GetCurrentDay();
-    if (gDiagnosticSamples && gDiagnosticSamples[gNumDiagnosticSamples].mDay != day) {
-        DiagnosticSample* sample = &gDiagnosticSamples[gNumDiagnosticSamples];
+    if (lbl_806215DC && lbl_806215DC[lbl_806215E0].mDay != day) {
+        DiagnosticSample* sample = &lbl_806215DC[lbl_806215E0];
         sample->mChemistry[0] = major;
         sample->mChemistry[1] = tripleA;
         sample->mChemistry[2] = doubleA;
@@ -105,18 +102,18 @@ void AddDiagnosticSample(float major, float tripleA, float doubleA, float single
         sample->mWinning[3] = singleAWinning;
         sample->mGrade = grade;
         sample->mDay = day;
-        ++gNumDiagnosticSamples;
-        if (gNumDiagnosticSamples > DiagnosticSample::MAX_SAMPLES) {
+        ++lbl_806215E0;
+        if (lbl_806215E0 > DiagnosticSample::MAX_SAMPLES) {
             WriteDiagnosticSamples();
-            gNumDiagnosticSamples = 0;
+            lbl_806215E0 = 0;
         }
     }
 }
 
 // Ends the record.
 void ReleaseDiagnosticSamples() {
-    if (gDiagnosticSamples) {
-        delete[] gDiagnosticSamples;
-        gDiagnosticSamples = 0;
+    if (lbl_806215DC) {
+        delete[] lbl_806215DC;
+        lbl_806215DC = 0;
     }
 }

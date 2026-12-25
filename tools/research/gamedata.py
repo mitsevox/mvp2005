@@ -13,7 +13,8 @@ one pool, so they are not between them). Three things in main.dol say where one 
 An object's .data starts at a multiple of 8. Columns: the range; the copies of the page texts in
 the object's .rodata; the addresses of its pairs; the pointers into its own .rodata and into
 other objects'; the items only its code reads, items it shares and items only others read.
-The last row counts the texts and the pairs.
+The last row counts the texts and the pairs. The mode code's two objects have no .rodata range in
+splits.txt (dtk's link order, docs/filemap.md), so their ranges stand here.
 
   python configure.py && ninja && python3 tools/research/gamedata.py
 """
@@ -32,6 +33,8 @@ PAGE_TEXT = b"VelocityMPHVariance\0"
 PAIR = struct.pack(">2f", 0.1, 0.0)
 # floats 0.1 with a 0 behind them that code reads as settings of their own
 READ_SETTINGS = {0x8061D470, 0x8061F78C, 0x8061F7D4, 0x8062077C}
+MODE = {"common/frontend/screens/screens_all.cpp": {".rodata": (0x805F3568, 0x805FDA00), ".data": (0x806215B8, 0x80622810)},
+        "common/tourneylogic/tourneylogic_all.cpp": {".rodata": (0x805FDA00, 0x80605478), ".data": (0x80622810, 0x80622E38)}}
 
 
 def sections():
@@ -42,6 +45,8 @@ def sections():
         m = re.match(r"\s+(\.\w+)\s+start:0x(\w+) end:0x(\w+)", line)
         if m:
             units[cur][m[1]] = (int(m[2], 16), int(m[3], 16))
+    for name, ranges in MODE.items():
+        units[name].update(ranges)
     return units
 
 

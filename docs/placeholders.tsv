@@ -51,6 +51,7 @@ declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	SceneSounds::Slot4	src/common/audio/scenesounds.h
+declared	SetUnk8062164C	src/common/frontend/screens/fedaysgames.cpp
 declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	Unk8065D448::Slot3	src/gc/exception/main.cpp
@@ -131,6 +132,7 @@ declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk40	src/common/animation/movementgoal.h
 declared	cOutCandidates::SetUnk0	src/common/ai/fielder/liveplaytasks.h
+declared	cOwnerFinances::GetUnk20	src/common/database/ownerfinances.h
 declared	cPadInput::Slot11	src/common/input/padinput.h
 declared	cPickListBase::Unk30	src/common/database/picklist.h
 declared	cPickListBase::Unk38	src/common/database/picklist.h
@@ -141,7 +143,6 @@ declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::GetUnk94	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
 declared	cRecordCallbackDriver::SetUnk44	src/common/memorycard/recordcallbackdriver.h
-declared	cRenderClientPool::ClientSlot5	src/common/render/native_render_model.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
@@ -696,6 +697,8 @@ symbol	ClientSlot5__14cGeometryAnims	0x8031B97C
 symbol	ClientSlot5__23cPresentationTransition	0x8031C714
 symbol	ClientSlot5__14cPictureCopier	0x8031CE10
 symbol	Slot8__9cViewport	0x8031DBAC
+symbol	Slot18__12cCrowdRender	0x8032394C
+symbol	ClientSlot5__17cRenderClientPool	0x80323954
 symbol	Slot3__14cLevelOfDetail	0x80323970
 symbol	ClientSlot5__19cSharedRenderClient	0x803239BC
 symbol	ClientSlot5__5cRain	0x80323AE0
@@ -883,7 +886,6 @@ symbol	Unk240__11cFEMainMenu	0x804DEEF4
 symbol	Unk1F0__11cFEMainMenui	0x804DEF74
 symbol	Unk290__11cFEMainMenu	0x804DF5CC
 symbol	Unk248__8cFEStartP10cFEElement	0x804E0F80
-symbol	Unk804E2108__10cFEJukeboxii	0x804E2108
 symbol	Unk248__16cFEPointsSummaryP10cFEElement	0x804E2E00
 symbol	Unk290__8cFEMyMvp	0x804E5914
 symbol	Unk240__13cFEMvpRewards	0x804E62EC
@@ -992,11 +994,6 @@ symbol	gUnk8061EDC4	0x8061EDC4
 symbol	gUnk8061EE08	0x8061EE08
 symbol	gUnk8061EE20	0x8061EE20
 symbol	gUnk8061F67C	0x8061F67C
-symbol	gUnk8062160C	0x8062160C
-symbol	gUnk80621840	0x80621840
-symbol	gUnk806222B4	0x806222B4
-symbol	gUnk8062278C	0x8062278C
-symbol	gUnk80622BF0	0x80622BF0
 symbol	gUnk80624208	0x80624208
 symbol	gUnk80624228	0x80624228
 symbol	gUnk80624230	0x80624230

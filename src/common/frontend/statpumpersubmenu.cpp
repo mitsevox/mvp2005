@@ -9,38 +9,10 @@
 
 #include <string.h>
 
-// The database's names for the statistics of each kind.
-extern const char* lbl_806192E4[7];
-extern const char* lbl_806192B0[12];
-extern const char* lbl_806192A0[4];
-extern const char* lbl_80619318[3];
-extern const char* lbl_80619550[9];
-extern const char* lbl_806195AC[11];
-extern const char* lbl_80619574[14];
-// How many statistics each kind has.
+// The names of the kinds of statistics, and of the statistics of each kind with how many there are.
+extern const char* const lbl_80621AB4[NUM_STATKINDS];
+extern const char* const* const lbl_80621AD0[NUM_STATKINDS];
 extern const int lbl_805FC52C[NUM_STATKINDS];
-
-cPlayerStatPumperSubMenu* cPlayerStatPumperSubMenu::sInstance = 0;
-
-const char* gStatKindNames[NUM_STATKINDS] = {
-    "Career Batter Stat",
-    "Season LR Batter Stat",
-    "Season General Batter Stat",
-    "Season Fielder Stat",
-    "Career Pitcher Stat",
-    "Season LR Pitcher Stat",
-    "Season General Pitcher Stat",
-};
-
-const char** gStatKindColumns[NUM_STATKINDS] = {
-    lbl_806192E4,
-    lbl_806192B0,
-    lbl_806192A0,
-    lbl_80619318,
-    lbl_80619550,
-    lbl_806195AC,
-    lbl_80619574,
-};
 
 // The most that a statistic can be set to.
 enum { kMaxStat = 10000 };
@@ -61,8 +33,8 @@ cPlayerStatPumperSubMenu::cPlayerStatPumperSubMenu(cMenuPages* parent)
     AddItem(&mPlayerItem);
     AddItem(&mUsesRightItem);
     for (int kind = 0; kind < NUM_STATKINDS; ++kind) {
-        mStatItems[kind].ReplaceLabel(gStatKindNames[kind]);
-        mStatItems[kind].SetNames(gStatKindColumns[kind], lbl_805FC52C[kind]);
+        mStatItems[kind].ReplaceLabel(lbl_80621AB4[kind]);
+        mStatItems[kind].SetNames(lbl_80621AD0[kind], lbl_805FC52C[kind]);
         mValueItems[kind].ReplaceLabel("value");
         mValueItems[kind].SetLowest(0);
         mValueItems[kind].SetHighest(kMaxStat);

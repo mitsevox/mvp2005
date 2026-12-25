@@ -15,10 +15,8 @@
 #include <stdio.h>
 
 // The pictures of the food and of the souvenirs.
-int gConcessionPictures[kNumConcessions] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1 };
-int gSouvenirPictures[kNumSouvenirs] = {
-    30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43,
-};
+extern "C" int lbl_806218BC[kNumConcessions];
+extern "C" int lbl_806218F0[kNumSouvenirs];
 
 // The last kind of food is the one that the club's fans know, so its picture depends on the club.
 cFECsItemPrice::cFECsItemPrice(const char* name, bool visible, bool enabled, int x, int y,
@@ -34,7 +32,7 @@ cFECsItemPrice::cFECsItemPrice(const char* name, bool visible, bool enabled, int
                              50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 };
         for (int i = 0; i < 30; i++) {
             if (cFESettings::FindTeam(GetTeam()) == teams[i]) {
-                gConcessionPictures[kNumConcessions - 1] = pictures[i];
+                lbl_806218BC[kNumConcessions - 1] = pictures[i];
                 break;
             }
         }
@@ -96,10 +94,10 @@ void cFECsItemPrice::UpdateSelected()
     cFECsPriceList::UpdateSelected();
     if (GetAccount() == kOwnerRevenueSouvenirs)
         cOnDemandManager::Get()->LoadItemPicture(mInfo->Get("PIC", true)->AsShape(),
-                                                 gSouvenirPictures[mGrid->GetRow()]);
+                                                 lbl_806218F0[mGrid->GetRow()]);
     else
         cOnDemandManager::Get()->LoadItem(mInfo->Get("PIC", true)->AsShape(),
-                                          gConcessionPictures[mGrid->GetRow()]);
+                                          lbl_806218BC[mGrid->GetRow()]);
 }
 
 // Nothing of its own to show.

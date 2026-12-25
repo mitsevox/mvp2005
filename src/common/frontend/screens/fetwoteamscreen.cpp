@@ -14,8 +14,8 @@
 #include "common/input/controllers.h"
 
 // The names of the screens that come after a screen and before it.
-const char* gAdvanceScreen = "ADVANCE";
-const char* gBackScreen = "BACK";
+extern const char* lbl_80621AEC;
+extern const char* lbl_80621AF0;
 
 // Starts without the signs that a side is ready.
 cFETwoTeamScreen::cFETwoTeamScreen(const char* name, bool visible, bool enabled, int x, int y,
@@ -151,7 +151,7 @@ void cFETwoTeamScreen::GoBack()
     mAwayPanels.Cancel();
     OnCancel();
     cFEScreenName name;
-    name = gBackScreen;
+    name = lbl_80621AF0;
     cFEManager::Get()->GoToScreen(name.mText, this);
 }
 
@@ -275,7 +275,7 @@ void cFETwoTeamScreen::OnNavBar(int command, int pad)
                 OnConfirm();
                 StoreControllers();
                 cFEScreenName name;
-                name = gAdvanceScreen;
+                name = lbl_80621AEC;
                 cFEManager::Get()->GoToScreen(name.mText, this);
             } else {
                 FrontendAudio::Get()->Play(157);
@@ -598,7 +598,7 @@ void cFETwoTeamScreen::OnStartAnswer(int choice, cFEMenuScreen* owner)
         screen->StoreControllers();
         lbl_806192E0->mGames[0]->mConditions->mShortGame = 1;
         cFEScreenName name;
-        name = gAdvanceScreen;
+        name = lbl_80621AEC;
         cFEManager::Get()->GoToScreen(name.mText, screen);
         break;
     }
