@@ -961,7 +961,7 @@ config.libs = [
             GameObject(NonMatching, "common/interface/interface_all.cpp"),
             GameObject(NonMatching, "common/render/render_all.cpp"),
             GameObject(NonMatching, "unk/unk_80323B3C.cpp"),
-            GameObject(NonMatching, "unk/unk_803249D4.cpp"),
+            GameObject(Matching, "common/replay/timelinesamples.cpp"),
             GameObject(NonMatching, "common/debug/debug_all.cpp"),
             GameObject(NonMatching, "common/frontend/screens/screens_all.cpp"),
             GameObject(NonMatching, "common/tourneylogic/tourneylogic_all.cpp"),

@@ -187,8 +187,9 @@ unk/unk_80323B3C.cpp:
 	.rodata     start:0x805EA980 end:0x805EACB8
 	.bss        start:0x806914A0 end:0x80691550
 
-unk/unk_803249D4.cpp:
+common/replay/timelinesamples.cpp:
 	.text       start:0x803249D4 end:0x80328234
+	.ctordtor   start:0x805A2C38 end:0x805A2C3C align:4
 	.rodata     start:0x805EACB8 end:0x805EBAC0
 	.bss        start:0x80691550 end:0x80691614
 

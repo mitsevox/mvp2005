@@ -39,8 +39,6 @@
 #include <stdlib.h>
 
 
-extern const float lbl_805EBA04;          // the margin of a call that anyone could see, for a pitch
-extern const float lbl_805EBA08;          // and for a play at a base
 extern bool gReloadCurrentPlayOnRestart;  // debug menu: a restart goes back to the last play
 extern bool gDifferentRandomWhenReloading; // debug menu: the play goes another way each time
 
@@ -255,7 +253,7 @@ void cAIManager::Clear()
     mArguingSide = 2;
     mArgumentHeat = 0.0f;
     mCPUArgumentHeat = 0.0f;
-    mDisputedCall = lbl_805EBA10;
+    mDisputedCall = kNoEvent;
     mEnterGameTime = 0;
     mLineupRestored = 0;
     mUnk410 = 0;
@@ -1082,10 +1080,10 @@ bool cAIManager::CanArgue(int side)
 // if it is in the field.
 TimelineEvent cAIManager::FindDisputedCall(int side)
 {
-    TimelineEvent call = lbl_805EBA10;
+    TimelineEvent call = kNoEvent;
     const cTimelineSamples& samples = mScene->mSamples;
     if (samples.GetCachedPlayer(kSlotBatter)->mInt708 == side) {
-        TimelineEvent out = samples.FindEarliestEndingEvent(UMPIREEVENT_RUNNEROUT, -1.0f, 1);
+        TimelineEvent out = samples.FindClosestEvent(UMPIREEVENT_RUNNEROUT, -1.0f, 1);
         if (out.IsSet()) {
             call = out;
         } else {
@@ -1094,7 +1092,7 @@ TimelineEvent cAIManager::FindDisputedCall(int side)
                 call = strike;
         }
     } else {
-        TimelineEvent safe = samples.FindEarliestEndingEvent(PLAYEREVENT_RUNNER_REACHED_BASE, -1.0f, 1);
+        TimelineEvent safe = samples.FindClosestEvent(PLAYEREVENT_RUNNER_REACHED_BASE, -1.0f, 1);
         if (safe.IsSet()) {
             call = safe;
         } else {
@@ -1103,20 +1101,20 @@ TimelineEvent cAIManager::FindDisputedCall(int side)
                 call = ball;
         }
     }
-    if (call.mArgument2 == -1)
-        call.mArgument2 = 3;
+    if (call.mBase == -1)
+        call.mBase = BASE_HOME;
     return call;
 }
 
 // Half for a call that could have gone either way, less for one that was plain to see.
 float cAIManager::GetCallCloseness(int side, TimelineEvent* call)
 {
-    float margin = call->mEnd;
+    float margin = call->mMargin;
     float widest = 0.0f;
     if (call->mKind == BALLEVENT_BALL || call->mKind == BALLEVENT_STRIKE)
-        widest = lbl_805EBA04;
+        widest = kClosePitchMargin;
     else
-        widest = lbl_805EBA08;
+        widest = kCloseBaseMargin;
     float closeness = (widest - margin) / widest;
     closeness *= 0.5f;
     if (closeness > 1.0f)
@@ -1165,7 +1163,7 @@ bool cAIManager::ShouldCPUArgue(int side)
     float chance = -1.0f;
     if (IsBlownCall(&call, 0))
         chance = mArgumentTunables->mProbabilityOnBlownCalls;
-    else if (call.mEnd <= mArgumentTunables->mMinimumCloseCallTimeDelta)
+    else if (call.mMargin <= mArgumentTunables->mMinimumCloseCallTimeDelta)
         chance = mArgumentTunables->mProbabilityOnCloseCalls;
 #line 2038
     return mScene->RandomFloat(1.0f, __FILE__, __LINE__) <= chance;

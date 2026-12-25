@@ -671,7 +671,7 @@ void cSpeechDB::SayStrikeoutMissedBunt(SpeechRequest* request, PlayState* play)
 // What the runner of a replay event did. As long as the runner is the subject, only what is about them is told.
 void cSpeechDB::SayReplayedRunner(PlayState* play, TimelineEvent event)
 {
-    mpCommentary->SetSubject(event.mArgument1, event.mArgument2);
+    mpCommentary->SetSubject(event.mSlot, event.mBase);
     mpCommentary->SayRecap(SITUATION_SINGLE, play, -1);
     mpCommentary->SayRecap(SITUATION_DOUBLE, play, -1);
     mpCommentary->SayRecap(SITUATION_TRIPLE, play, -1);
@@ -710,7 +710,7 @@ void cSpeechDB::SayGeneralRunScoredInReplayCc(SpeechRequest* request, PlayState*
 {
     const TimelineEvent& event = play->mPitcher->mScene->GetLayerPlayback(1)->mArguments.mEvents[0];
     int entry = mpCommentary->FindNext(mpCommentary->GetPlayStart(), SITUATION_RUN_SCORED);
-    while (entry != -1 && mpCommentary->mEvents[entry].mDetails.mPlayer->mSlot != event.mArgument1) {
+    while (entry != -1 && mpCommentary->mEvents[entry].mDetails.mPlayer->mSlot != event.mSlot) {
         entry = mpCommentary->FindNext(entry, SITUATION_RUN_SCORED);
     }
     mpCommentary->SayRecap(SITUATION_RUN_SCORED, play, entry);

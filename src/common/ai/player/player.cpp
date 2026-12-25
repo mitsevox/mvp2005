@@ -72,7 +72,7 @@
 #include "common/render/particles.h"
 #include "common/render/rain.h"
 #include "common/render/scenerenderer.h"
-#include "unk/unk_803249D4.h"
+#include "common/replay/timelinesamples.h"
 #include <math.h>
 #include <stdio.h>
 

@@ -276,7 +276,7 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/interface/interface_all.cpp` | 0x802F3ABC..0x80303AC4 | 141 | - |
 | `common/render/render_all.cpp` | 0x80303AC4..0x80323B3C | 527 | - |
 | `unk/unk_80323B3C.cpp` | 0x80323B3C..0x803249D4 | 2 | - |
-| `unk/unk_803249D4.cpp` | 0x803249D4..0x80328234 | 68 | - |
+| `common/replay/timelinesamples.cpp` | 0x803249D4..0x80328234 | 68 | - |
 | `common/debug/debug_all.cpp` | 0x80328234..0x803414A4 | 426 | - |
 | `common/frontend/screens/screens_all.cpp` | 0x8043FDB8..0x8052A208 | 3,409 | - |
 | `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |

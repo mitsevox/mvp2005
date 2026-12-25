@@ -1930,7 +1930,7 @@ void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
 void cUmpireAI::MeasureLateRunner(cPlayer* runner, int base) {
     if (base != -1 && mBaseCalls[base].IsSet() && mBaseCalls[base].mCallCode == BASE_CALL_OUT &&
         mBaseCalls[base].mPlayer == runner) {
-        mScene->mSamples.LowerEventEnd(UMPIREEVENT_RUNNEROUT,
+        mScene->mSamples.LowerEventMargin(UMPIREEVENT_RUNNEROUT,
                                        mBaseCalls[base].mTime, runner->mSlot, base,
                                        mScene->GetLiveTime() - mBaseCalls[base].mTime);
         mBaseCalls[base].Clear();
@@ -1941,7 +1941,7 @@ void cUmpireAI::MeasureLateRunner(cPlayer* runner, int base) {
 void cUmpireAI::MeasureLateTag(cPlayer* runner, int base) {
     if (base != -1 && mBaseCalls[base].IsSet() && mBaseCalls[base].mCallCode != BASE_CALL_OUT &&
         mBaseCalls[base].mPlayer == runner) {
-        mScene->mSamples.LowerEventEnd(PLAYEREVENT_RUNNER_REACHED_BASE,
+        mScene->mSamples.LowerEventMargin(PLAYEREVENT_RUNNER_REACHED_BASE,
                                        mBaseCalls[base].mTime, runner->mSlot, base,
                                        mScene->GetLiveTime() - mBaseCalls[base].mTime);
         mBaseCalls[base].Clear();
@@ -1953,7 +1953,7 @@ void cUmpireAI::MeasureLateTag(cPlayer* runner, int base) {
 void cUmpireAI::MeasureLateThrow(int base) {
     if (base != -1 && mBaseCalls[base].IsSet() &&
         mBaseCalls[base].mCallCode == BASE_CALL_SAFE_FORCED) {
-        mScene->mSamples.LowerEventEnd(PLAYEREVENT_RUNNER_REACHED_BASE,
+        mScene->mSamples.LowerEventMargin(PLAYEREVENT_RUNNER_REACHED_BASE,
                                        mBaseCalls[base].mTime, mBaseCalls[base].mPlayer->mSlot,
                                        base, mScene->GetLiveTime() - mBaseCalls[base].mTime);
         mBaseCalls[base].Clear();
