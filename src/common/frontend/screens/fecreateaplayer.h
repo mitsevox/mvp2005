@@ -257,7 +257,7 @@ private:
     void UpdatePitchRows();
 
     cFETKeyboard* mKeyboard;
-    int mUnk138;                      // Not read by the code matched so far.
+    int mUnk138;                      // Nothing in the class reads it.
     cPlayerList<40> mUnk13C;          // 0x13C nothing uses it
     Slot mSlots[NUM_CREATED_PLAYERS]; // 0x1F4
     float mMeterStepX;                // 0x320
@@ -348,7 +348,7 @@ private:
     cFESpinGroup* mBodyTypeSpin;             // 0x608
     cFESpinGroup* mSocksSpin;                // 0x60C
     cFESpinGroup* mThrowsSpin;               // 0x610
-    int mUnk614;                             // Not read by the code matched so far.
+    int mUnk614;                             // Nothing in the class reads it.
     cFEGridGroup* mGrid;                     // 0x618 the page that shows
     int mPage;                               // 0x61C its number
     int mShownPitches[NUM_BREAKING_PITCHES]; // 0x620 the pitches that the lists are set up for
@@ -358,7 +358,7 @@ private:
     const char* mShownScript;  // 0x63C what the player is doing
     const char* mWantedScript; // 0x640 what the selected line asks for
     int mFieldSlot;            // 0x644 where the player stands for it, an ePlayerSlot
-    int mUnk648;               // Not read by the code matched so far.
+    int mUnk648;               // Nothing in the class reads it.
 
     // The lines of the pages.
     cFEText* mNameText;                       // 0x64C
