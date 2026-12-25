@@ -3169,7 +3169,8 @@ void FieldingAssignmentOptions::AddOption(int slot)
 }
 
 // Adds the option of a fielder on a bunt if the place where they get to the ball is near enough to
-// home plate, with a limit for each side of the field.
+// home plate. The limits are the squares of 12 feet on the left side of the field and 8 feet on the
+// right, but the distance is not squared, so in effect they are 1,728 and 768 feet.
 void FieldingAssignmentOptions::AddBuntOption(int slot)
 {
     COORD3 point = mPredictions.mPositions[slot].mUnk38;
