@@ -27,7 +27,7 @@
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
 extern "C" void fn_8020D290(FielderSlotRules* rules, cBallActor* ball, cTPScene* scene,
-                            BallReach* reach);
+                            CatchWindows* windows);
 extern "C" void fn_8020D5D4(FielderSlotRules* rules, cBallActor* ball, cPlayer* fielder,
                             const float* delay, BallMeetingPoint* meeting);
 extern "C" int fn_801F3DB4(cLivePlayAI* ai, cPlayer* fielder, cBallActor* ball);
@@ -1119,13 +1119,13 @@ int cLivePlayAI::ChaseLooseBall(int slot)
 // pitcher, the ball goes slower than 85 miles an hour and an outfielder is ranked first, the best
 // infielder in view goes whose nearest point on the ball's path is less than 0.95 seconds and 40
 // feet away, if there is one. In the end the user's fielder still keeps the ball when the other one
-// would be there no more than 0.3 seconds sooner, unless their ways differ by more than 15 feet and
-// theirs is more than 1.2 times as long, or unless they are the hurt fielder and mUnk64 is set.
-// When another fielder goes, the user gets that one, and the game runs them for the first 0.4
-// seconds, for 0.4 seconds past the pickup when that comes less than 0.6 seconds later, or for 90
-// seconds in automatic fielding. When no catch is planned the others back up. They do so for a
-// user's fielder too who has been in one of the animations of Unk8026DB3C for more than half a
-// second. The bases are covered in any case.
+// would be there no more than 0.3 seconds sooner, unless the way of the user's fielder is more than
+// 1.2 times as long and the two ways differ by more than 15 feet, or unless the user has the hurt
+// fielder and mUnk64 is set. When another fielder goes, the user gets that one, and the game runs
+// them for the first 0.4 seconds, for 0.4 seconds past the pickup when that comes less than 0.6
+// seconds later, or for 90 seconds in automatic fielding. When no catch is planned the others back
+// up, and once the user's fielder has been in the animations of Unk8026DB3C for more than half a
+// second, that includes the nearest two whatever they do. The bases are covered in any case.
 int cLivePlayAI::ChaseLooseBallAsUser(int slot)
 {
     cBallActor* ball = mBall;
@@ -1164,12 +1164,12 @@ int cLivePlayAI::ChaseLooseBallAsUser(int slot)
         }
     }
     if (mSituation.mUnk4C == 1 || mSituation.mUnk18 == 1) {
-        BallReach reach;
-        reach.mPastBallpark = 1;
+        CatchWindows windows;
+        windows.mBeforeBallpark = 1;
         BallMeetingPoint meeting;
         cPlayer* fielder = GetDefender(slot);
-        fn_8020D290(this, ball, mScene, &reach);
-        fn_8020D5D4(this, ball, fielder, &reach.mDelay, &meeting);
+        fn_8020D290(this, ball, mScene, &windows);
+        fn_8020D5D4(this, ball, fielder, &windows.mDelay, &meeting);
         mPredictions.mPositions[slot].mUnk44 = mScene->GetFrameTime() + meeting.mTime;
         mPredictions.mPositions[slot].mUnk38 = ball->GetPositionAfter(meeting.mTime);
         mSituation.mSelectedFielderSlot = slot;
@@ -1245,12 +1245,12 @@ int cLivePlayAI::ChaseLooseBallAsUser(int slot)
                     nearest = slot;
                     if (mPredictions.mUnk0 == 1)
                         choosing = false;
-                    BallReach reach;
-                    reach.mPastBallpark = 1;
+                    CatchWindows windows;
+                    windows.mBeforeBallpark = 1;
                     BallMeetingPoint meeting;
                     cPlayer* player = GetDefender(slot);
-                    fn_8020D290(this, ball, mScene, &reach);
-                    fn_8020D5D4(this, ball, player, &reach.mDelay, &meeting);
+                    fn_8020D290(this, ball, mScene, &windows);
+                    fn_8020D5D4(this, ball, player, &windows.mDelay, &meeting);
                     mPredictions.mPositions[nearest].mUnk44 =
                         mScene->GetFrameTime() + meeting.mTime;
                     mPredictions.mPositions[nearest].mUnk38 =

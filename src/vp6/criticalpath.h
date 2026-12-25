@@ -3,6 +3,10 @@
 
 #include "pb_globals.h"
 
+// The scan band of each coefficient position on a key frame: a normal and an interlaced picture.
+extern const unsigned char lbl_80609338[64];
+extern const unsigned char lbl_80609378[64];
+
 int VP6_DecodeBool(BOOL_CODER *br, unsigned int probability);
 int VP6_DecodeBool128(BOOL_CODER *br);
 int nDecodeBool(BOOL_CODER *br, unsigned int probability);

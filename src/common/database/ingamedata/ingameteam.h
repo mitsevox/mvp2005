@@ -70,7 +70,10 @@ enum PlayerText {
 
 // Columns of a player's row that game code reads as a float.
 enum {
+    PLAYER_HEIGHT = 0, // in inches
+    PLAYER_BIRTH_MONTH = 2, // from 1
     PLAYER_BIRTH_YEAR = 3,
+    PLAYER_BIRTH_DAY = 4, // of the month
     PLAYER_SALARY = 5 // in dollars
 };
 

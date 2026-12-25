@@ -4,6 +4,8 @@
 
 #include <string.h>
 
+SNDSTREAMSTATE lbl_8069CADC;
+
 // Returns the encoded byte rate used to estimate stream buffering.
 int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
     int bytesPerSample256 = 0;

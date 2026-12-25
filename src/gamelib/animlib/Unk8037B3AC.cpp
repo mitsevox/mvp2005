@@ -82,8 +82,6 @@ extern const char* lbl_806EFC18;
 extern int lbl_806242BC;
 extern int lbl_80624258;
 extern int lbl_8062425C;
-extern int lbl_806942AC[512];
-extern unsigned int lbl_80694AAC[512];
 extern cTunablesList* lbl_80624260;
 extern cTuningArchiveAccess* lbl_8062426C;
 extern int lbl_8062428C;
@@ -712,35 +710,37 @@ int FindRegisteredTuningType(unsigned int typeId)
 // Caches registry lookups, using the secondary slots when the first bucket is occupied.
 int LookupTuningType(unsigned int typeId)
 {
+    static int indices[512];
+    static unsigned int hashes[512];
     unsigned int bucket = (typeId + ((int)typeId >> 15)) & 0xff;
     if (lbl_8062425C) {
         lbl_8062425C = 0;
         for (int i = 0; i < 512; ++i) {
-            lbl_806942AC[i] = -1;
+            indices[i] = -1;
         }
     }
-    int index = lbl_806942AC[bucket];
+    int index = indices[bucket];
     if (index == -1) {
         index = FindRegisteredTuningType(typeId);
         if (index == -1) {
             return -1;
         }
-        lbl_806942AC[bucket] = index;
-        lbl_80694AAC[bucket] = typeId;
+        indices[bucket] = index;
+        hashes[bucket] = typeId;
         return index;
     }
-    if (lbl_80694AAC[bucket] == typeId) {
+    if (hashes[bucket] == typeId) {
         return index;
     }
     for (int i = 255; i < 512; ++i) {
-        if (lbl_80694AAC[i] == typeId) {
-            return lbl_806942AC[i];
+        if (hashes[i] == typeId) {
+            return indices[i];
         }
-        if (lbl_806942AC[i] == -1) {
+        if (indices[i] == -1) {
             index = FindRegisteredTuningType(typeId);
             if (index != -1) {
-                lbl_80694AAC[i] = typeId;
-                lbl_806942AC[i] = index;
+                hashes[i] = typeId;
+                indices[i] = index;
             }
             return index;
         }

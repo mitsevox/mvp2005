@@ -118,18 +118,6 @@ public:
     float mScheduledTime;  // 0x04 time updated when the option list is built
 };
 
-// The stretches of the ball's flight a fielder can reach up to. The name is ours.
-struct BallReach {
-    BallReach() : mDelay(0.0f), mCount(0), mPace(3), mPastBallpark(0) {}
-
-    float mDelay;                // 0x00 seconds before the fielder can set off
-    float mStarts[10];           // 0x04 seconds from now
-    float mEnds[10];             // 0x2C
-    int mCount;                  // 0x54
-    int mPace;                   // 0x58 passed to GetFieldingTime
-    int mPastBallpark;           // 0x5C
-};
-
 // Where and when a fielder can meet the ball. The name is ours.
 struct BallMeetingPoint {
     BallMeetingPoint()
