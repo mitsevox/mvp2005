@@ -84,7 +84,6 @@ declared	cChooseContext::Unk80256EBC	src/common/ai/player/player.h
 declared	cChooser::ChooserSlot13	src/gamelib/animlib/animrecord.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
-declared	cFEFRetirement::Unk240	src/common/frontend/screens/fefretirement.h
 declared	cFEFRightBar::SetUnk144	src/common/frontend/screens/fefrightbar.h
 declared	cFEItemList::SetUnk20	src/common/frontend/feitemlist.h
 declared	cFELayout::Unk210	src/common/frontend/felayout.h
@@ -99,7 +98,6 @@ declared	cFEScreenData::SetUnk4C4	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk580	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk588	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk614	src/common/frontend/fesettings.h
-declared	cFEScreenData::SetUnk648	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk65C	src/common/frontend/fesettings.h
 declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnkBit6	src/common/frontend/feshape.h
@@ -143,6 +141,7 @@ declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
 declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::GetUnk94	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
+declared	cRecordCallbackDriver::SetUnk44	src/common/memorycard/recordcallbackdriver.h
 declared	cRenderClientPool::ClientSlot5	src/common/render/native_render_model.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
@@ -826,14 +825,14 @@ symbol	Unk258__20cFELineupPinchRunnerP10cFEElementiii	0x80480784
 symbol	Unk230__17cFELineupPitchingii	0x804832BC
 symbol	Unk258__17cFELineupPitchingP10cFEElementiii	0x804833B4
 symbol	Unk258__17cFEFPromoteDemoteP10cFEElementiii	0x804861A8
+symbol	Unk240__14cFEFRetirement	0x8048AB50
 symbol	Unk258__14cFEFRetirementP10cFEElementiii	0x8048AE64
 symbol	Unk238__12cFEFRightBar	0x8048B7A0
 symbol	Unk230__12cFEFRightBarii	0x8048BBF4
 symbol	Unk238__15cFEFsimperatbat	0x80491ADC
-symbol	Unk804920B8__15cFEFsimperatbati	0x804920B8
-symbol	Unk80492E94__15cFEFsimperatbat	0x80492E94
 symbol	Unk804983A8__15cFEFsimperatbat	0x804983A8
 symbol	Unk80498580__15cFEFsimperatbat	0x80498580
+symbol	Unk80498584__15cFEFsimperatbat	0x80498584
 symbol	Unk8049A7E4__14cFESimProgress	0x8049A7E4
 symbol	Unk238__10cFEFSplash	0x8049AD50
 symbol	Unk240__10cFEFSplash	0x8049AD54
@@ -881,15 +880,16 @@ symbol	Unk248__15cFEVideoOptionsP10cFEElement	0x804DE130
 symbol	Unk804DE138__15cFEVideoOptions	0x804DE138
 symbol	Unk804DE13C__15cFEVideoOptions	0x804DE13C
 symbol	Unk804DE558__15cFEVideoOptions	0x804DE558
-symbol	Unk804DE55C__15cFEVideoOptionsiP13cFEMenuScreen	0x804DE55C
 symbol	Unk240__11cFEMainMenu	0x804DEEF4
 symbol	Unk1F0__11cFEMainMenui	0x804DEF74
 symbol	Unk290__11cFEMainMenu	0x804DF5CC
+symbol	Unk248__8cFEStartP10cFEElement	0x804E0F80
 symbol	Unk804E2108__10cFEJukeboxii	0x804E2108
 symbol	Unk248__16cFEPointsSummaryP10cFEElement	0x804E2E00
 symbol	Unk290__8cFEMyMvp	0x804E5914
 symbol	Unk240__13cFEMvpRewards	0x804E62EC
 symbol	Unk240__15cFEUserProfEdit	0x804E8640
+symbol	Unk248__8cFETitleP10cFEElement	0x804EB204
 symbol	Unk240__16cFECreateaplayer	0x804F5D10
 symbol	Unk248__16cFECreateaplayerP10cFEElement	0x804F9AAC
 symbol	Unk238__14cFERmStatsMenu	0x804FF4F4
@@ -1021,7 +1021,6 @@ unit	vp6/Unk803985F4.c	0x803985F4
 unit	snd/Unk803A8548.c	0x803A8548
 unit	snd/Unk803A8648.c	0x803A8648
 unit	snd/Unk803A9204.c	0x803A9204
-unit	snd/Unk803A97DC.c	0x803A97DC
 unit	snd/Unk803A98B0.c	0x803A98B0
 unit	snd/Unk803AA4B0.c	0x803AA4B0
 unit	snd/Unk803AB17C.c	0x803AB17C

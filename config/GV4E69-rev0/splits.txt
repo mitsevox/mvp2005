@@ -109,6 +109,7 @@ common/script/script_all.cpp:
 
 common/memorycard/memorycard_all.cpp:
 	.text       start:0x8016FF40 end:0x80175810
+	.ctordtor   start:0x805A2BF8 end:0x805A2BFC align:4
 	.rodata     start:0x805CAE00 end:0x805CB458
 	.data       start:0x8061C668 end:0x8061C678
 	.bss        start:0x8068B87C end:0x8068BC98
@@ -434,9 +435,13 @@ rendermethods/MVPTextureAnimationAdd.cpp:
 
 gamelib/corelib/Unk80377048.cpp:
 	.text       start:0x80377048 end:0x8037B3AC
+	.rodata     start:0x80605478 end:0x80605790
+	.bss        start:0x80693E8C end:0x806942AC
 
 gamelib/animlib/Unk8037B3AC.cpp:
 	.text       start:0x8037B3AC end:0x8038BC58
+	.rodata     start:0x80605790 end:0x80605E28
+	.bss        start:0x806942AC end:0x80699B94
 	.sbss       start:0x806EFC10 end:0x806EFC28 align:4 common
 
 rcmp/hwvideodisplaylist.cpp:
@@ -558,17 +563,20 @@ vp6/allocator.cpp:
 
 vp6/pb_globals.c:
 	.text       start:0x80395A94 end:0x80395E18
+	.bss        start:0x8069BF40 end:0x8069C040
 
 vp6/postproc.c:
 	.text       start:0x80395E18 end:0x80396ADC
 	.rodata     start:0x80607418 end:0x80607468
+	.bss        start:0x8069C040 end:0x8069C340
 
 vp6/quantize.c:
 	.text       start:0x80396ADC end:0x80396E5C
-	.rodata     start:0x80608068 end:0x80608268
+	.rodata     start:0x80607468 end:0x80608390
 
 vp6/simpledeblocker.c:
 	.text       start:0x80396E5C end:0x80397270
+	.rodata     start:0x80608390 end:0x80608490
 
 vp6/vfwpbdll_if.c:
 	.text       start:0x80397270 end:0x80397AB0
@@ -576,6 +584,7 @@ vp6/vfwpbdll_if.c:
 
 vp6/vputil.c:
 	.text       start:0x80397AB0 end:0x80398324
+	.bss        start:0x8069C340 end:0x8069C6A8
 
 vp6/doptsystemdependant.c:
 	.text       start:0x80398324 end:0x8039847C
@@ -603,24 +612,29 @@ vp6/deblock.c:
 
 vp6/decodembs.c:
 	.text       start:0x8039B3E4 end:0x8039C980
+	.rodata     start:0x806084B4 end:0x80608678
 
 vp6/decodemode.c:
 	.text       start:0x8039C980 end:0x8039CE88
+	.rodata     start:0x80608678 end:0x80608A88
 
 vp6/decodemv.c:
 	.text       start:0x8039CE88 end:0x8039D058
+	.rodata     start:0x80608A88 end:0x80608AC8
 
 vp6/DeInterlace.c:
 	.text       start:0x8039D058 end:0x8039D120
 
 vp6/dering.c:
 	.text       start:0x8039D120 end:0x8039E914
+	.bss        start:0x8069C6A8 end:0x8069C7A8
 
 vp6/DFrameR.c:
 	.text       start:0x8039E914 end:0x8039EFD4
 
 vp6/FrameIni.c:
 	.text       start:0x8039EFD4 end:0x8039F5CC
+	.rodata     start:0x80608AC8 end:0x80608B28
 
 vp6/Huffman.c:
 	.text       start:0x8039F5CC end:0x8039F94C
@@ -636,9 +650,12 @@ vp6/scale.c:
 
 vp6/TokenEntropy.c:
 	.text       start:0x803A0D54 end:0x803A0E18
+	.rodata     start:0x80608F70 end:0x80609204
 
 vp6/criticalpath.c:
 	.text       start:0x803A0E18 end:0x803A4094
+	.rodata     start:0x80609204 end:0x80609480
+	.bss        start:0x8069C7A8 end:0x8069C838
 
 vp6/recon.c:
 	.text       start:0x803A4094 end:0x803A4214
@@ -650,9 +667,12 @@ snd/cmn/saems.c:
 
 snd/saemsamb.c:
 	.text       start:0x803A6B64 end:0x803A6D80
+	.ctordtor   start:0x805A2CBC end:0x805A2CC0
+	.bss        start:0x8069C838 end:0x8069C870
 
 snd/saemsstr.c:
 	.text       start:0x803A6D80 end:0x803A7B74
+	.rodata     start:0x80609558 end:0x80609598
 
 snd/saemstimupdt.c:
 	.text       start:0x803A7B74 end:0x803A7BEC
@@ -661,6 +681,9 @@ snd/cmn/salloc.c:
 	.text       start:0x803A7BEC end:0x803A81E0
 	.data       start:0x806251E0 end:0x806251E4
 	.bss        start:0x8069C870 end:0x8069C87C
+
+snd/sdata.c:
+	.bss        start:0x8069C87C end:0x8069CAB8
 
 snd/sbadd.c:
 	.text       start:0x803A81E0 end:0x803A8438
@@ -712,27 +735,31 @@ snd/spoutlat.c:
 
 snd/srandom.c:
 	.text       start:0x803A9294 end:0x803A93D0
+	.bss        start:0x8069CAB8 end:0x8069CAD0
 
 snd/sresopat.c:
 	.text       start:0x803A93D0 end:0x803A9450
 
 snd/sserver.c:
-	.text       start:0x803A9450 end:0x803A97DC
-
-snd/Unk803A97DC.c:
-	.text       start:0x803A97DC end:0x803A9830
+	.text       start:0x803A9450 end:0x803A9830
+	.ctordtor   start:0x805A2CC0 end:0x805A2CC4
+	.rodata     start:0x80609598 end:0x806095A0
+	.bss        start:0x8069CAD0 end:0x8069CADC
 
 snd/ssine.c:
 	.text       start:0x803A9830 end:0x803A98B0
 
 snd/Unk803A98B0.c:
 	.text       start:0x803A98B0 end:0x803A9BEC
+	.rodata     start:0x806095A0 end:0x806095B8
 
 snd/sst.c:
 	.text       start:0x803A9BEC end:0x803AA4B0
+	.bss        start:0x8069CADC end:0x8069CB5C
 
 snd/Unk803AA4B0.c:
 	.text       start:0x803AA4B0 end:0x803AB13C
+	.rodata     start:0x806095B8 end:0x806095F0
 
 snd/sstcrtap.c:
 	.text       start:0x803AB13C end:0x803AB17C
@@ -784,12 +811,16 @@ snd/sststat.c:
 
 snd/Unk803AB984.c:
 	.text       start:0x803AB984 end:0x803AC11C
+	.rodata     start:0x80609630 end:0x806096F8
+	.bss        start:0x8069CB5C end:0x8069CBA8
 
 snd/ssys.c:
 	.text       start:0x803AC11C end:0x803AC164
 
 snd/Unk803AC164.c:
 	.text       start:0x803AC164 end:0x803AC7C4
+	.rodata     start:0x806096F8 end:0x80609704
+	.bss        start:0x8069CBA8 end:0x8069CBC4
 
 snd/ssysserv.c:
 	.text       start:0x803AC7C4 end:0x803AC904
@@ -799,33 +830,47 @@ snd/ssysveccsismutex.c:
 
 snd/Unk803AC980.c:
 	.text       start:0x803AC980 end:0x803AD994
+	.rodata     start:0x80609708 end:0x80609718
 
 snd/ssysreal.c:
 	.text       start:0x803AD994 end:0x803ADA2C
 
 snd/Unk803ADA2C.c:
 	.text       start:0x803ADA2C end:0x803AE550
+	.rodata     start:0x80609718 end:0x80609734
+	.bss        start:0x8069CBC4 end:0x8069E1C8
 
 snd/snddrv.c:
 	.text       start:0x803AE550 end:0x803B1320
+	.rodata     start:0x80609738 end:0x806097C4
+	.bss        start:0x8069E1E0 end:0x806AA2C0
 
 snd/Unk803B1320.c:
 	.text       start:0x803B1320 end:0x803B14D0
+	.bss        start:0x806AA2C0 end:0x806AA2D4
 
 snd/slinkmix.c:
 	.text       start:0x803B14D0 end:0x803B1554
 
 snd/smixer.c:
 	.text       start:0x803B1554 end:0x803B21EC
+	.rodata     start:0x806097C4 end:0x80609850
+	.bss        start:0x806AA2D4 end:0x806AA4C0
 
 snd/Unk803B21EC.c:
 	.text       start:0x803B21EC end:0x803B2F48
+	.rodata     start:0x80609850 end:0x80609898
+	.bss        start:0x806AA4C0 end:0x806AA4C8
+
+snd/smixvec.c:
+	.bss        start:0x806AA4C8 end:0x806AA4E4
 
 snd/stretch.c:
 	.text       start:0x803B2F48 end:0x803B31B4
 
 snd/Unk803B31B4.c:
 	.text       start:0x803B31B4 end:0x803B343C
+	.rodata     start:0x80609898 end:0x806098B0
 
 snd/sx87d16.c:
 	.text       start:0x803B343C end:0x803B3494
@@ -833,9 +878,12 @@ snd/sx87d16.c:
 
 snd/satospkr.c:
 	.text       start:0x803B3494 end:0x803B39E4
+	.rodata     start:0x806098B8 end:0x806098F0
+	.bss        start:0x806AA4E4 end:0x806AA500
 
 snd/Unk803B39E4.c:
 	.text       start:0x803B39E4 end:0x803B3B98
+	.rodata     start:0x806098F0 end:0x8060990C
 
 snd/sclcptch.c:
 	.text       start:0x803B3B98 end:0x803B3C24
@@ -848,6 +896,7 @@ snd/cmn/sctrldry.cpp:
 
 snd/Unk803B3E18.c:
 	.text       start:0x803B3E18 end:0x803B3F60
+	.rodata     start:0x80609910 end:0x806099D8
 
 snd/sgetdata.c:
 	.text       start:0x803B3F60 end:0x803B3FE0
@@ -861,6 +910,7 @@ snd/sgettag.c:
 
 snd/Unk803B4160.c:
 	.text       start:0x803B4160 end:0x803B4330
+	.rodata     start:0x806099E8 end:0x80609A08
 
 snd/slinklst.c:
 	.text       start:0x803B4330 end:0x803B445C
@@ -893,6 +943,8 @@ snd/spktctoh.c:
 
 snd/spktplay.c:
 	.text       start:0x803B4C74 end:0x803B5854
+	.rodata     start:0x80609A48 end:0x80609A58
+	.bss        start:0x806AA500 end:0x806AA884
 
 snd/Unk803B5854.c:
 	.text       start:0x803B5854 end:0x803B59A4
@@ -902,21 +954,25 @@ snd/srrange.c:
 
 snd/Unk803B5A00.c:
 	.text       start:0x803B5A00 end:0x803B5A28
+	.bss        start:0x806AA884 end:0x806AA88C
 
 snd/saramman.c:
 	.text       start:0x803B5A28 end:0x803B5DCC
+	.bss        start:0x806AA88C end:0x806AA89C
 
 snd/sfft24.c:
 	.text       start:0x803B5DCC end:0x803B5E44
 
 snd/sfhpffir8.c:
 	.text       start:0x803B5E44 end:0x803B5F9C
+	.rodata     start:0x80609B60 end:0x80609B68
 
 snd/sfilter.c:
 	.text       start:0x803B5F9C end:0x803B6080
 
 snd/sfir.c:
 	.text       start:0x803B6080 end:0x803B6428
+	.rodata     start:0x80609B68 end:0x80609B98
 
 snd/sfir8.c:
 	.text       start:0x803B6428 end:0x803B6514
@@ -924,9 +980,11 @@ snd/sfir8.c:
 
 snd/sflpf.c:
 	.text       start:0x803B6514 end:0x803B66CC
+	.rodata     start:0x80609BA0 end:0x80609BF0
 
 snd/sfrsf.c:
 	.text       start:0x803B66CC end:0x803B6A08
+	.rodata     start:0x80609BF0 end:0x80609BF8
 
 snd/sinit16.c:
 	.text       start:0x803B6A08 end:0x803B6A50
@@ -976,9 +1034,11 @@ snd/sgparse.c:
 
 snd/eaxadecf.c:
 	.text       start:0x803B7FA8 end:0x803B84CC
+	.rodata     start:0x80609CA0 end:0x80609CB0
 
 snd/mtdecf.c:
 	.text       start:0x803B84CC end:0x803B9794
+	.rodata     start:0x80609CB0 end:0x80609D18
 
 snd/scrsfl.c:
 	.text       start:0x803B9794 end:0x803B9858
@@ -1104,6 +1164,8 @@ eagl/profiler_cmn.cpp:
 
 eagl/fonteagl.cpp:
 	.text       start:0x803E3280 end:0x803E3C08
+	.rodata     start:0x8060C998 end:0x8060C9E8
+	.bss        start:0x806AAB20 end:0x806AAB5C
 	.sbss       start:0x806EFC28 end:0x806EFC30 align:4 common
 
 eagl/pcode.cpp:
@@ -1284,6 +1346,7 @@ realcore/realmem/memblock.cpp:
 realcore/realmem/memclass.cpp:
 	.text       start:0x803ED720 end:0x803ED95C
 	.rodata     start:0x8060DF50 end:0x8060DF60
+	.bss        start:0x806AABF4 end:0x806AACF4
 
 realcore/realmem/Unk803ED95C.cpp:
 	.text       start:0x803ED95C end:0x803EDC98
@@ -1320,6 +1383,7 @@ realmemcard/gc_interface.cpp:
 realmemcard/gc_public.cpp:
 	.text       start:0x803F00FC end:0x803F13A0
 	.rodata     start:0x8060E388 end:0x8060E3AC
+	.bss        start:0x806AB558 end:0x806AB5B8
 
 realmemcard/Unk803F13A0.cpp:
 	.text       start:0x803F13A0 end:0x803F24E8
@@ -1351,10 +1415,12 @@ realmemcard/gc_blockcalculator.cpp:
 realmemcard/gc_driver.cpp:
 	.text       start:0x803F713C end:0x803F93F4
 	.rodata     start:0x8060E640 end:0x8060E700
+	.bss        start:0x806ADDE0 end:0x806ADE4C
 
 realcore/realfile/filesys.cpp:
 	.text       start:0x803F93F4 end:0x803FACFC
 	.rodata     start:0x8060E700 end:0x8060E7B8
+	.bss        start:0x806ADE4C end:0x806ADE8C
 
 realcore/realfile/filesysopts.cpp:
 	.text       start:0x803FACFC end:0x803FAE94
@@ -1364,6 +1430,7 @@ realcore/realfile/filesysopts.cpp:
 realcore/realfile/hlafile.cpp:
 	.text       start:0x803FAE94 end:0x803FB954
 	.rodata     start:0x8060E7B8 end:0x8060E7D4
+	.bss        start:0x806ADEA0 end:0x806ADEC0
 
 realcore/realfile/hlsfile.cpp:
 	.text       start:0x803FB954 end:0x803FC064
@@ -1389,10 +1456,13 @@ realcore/realfile/syncfile.cpp:
 realcore/realfile/filedev.cpp:
 	.text       start:0x803FEE70 end:0x803FF850
 	.rodata     start:0x8060E7D4 end:0x8060E818
+	.bss        start:0x806ADEC0 end:0x806B82E0
+	.sdata      start:0x806EEAA8 end:0x806EEAB0
 
 realcore/realsystem/inittmr.cpp:
 	.text       start:0x803FF850 end:0x803FFA60
 	.rodata     start:0x8060E818 end:0x8060E830
+	.bss        start:0x806B82E0 end:0x806B8308
 
 realcore/realsystem/memcopy.cpp:
 	.text       start:0x803FFA60 end:0x803FFC58
@@ -1418,6 +1488,7 @@ realcore/realsystem/Unk80400498.cpp:
 realcore/realsystem/cpudetect.cpp:
 	.text       start:0x804004D0 end:0x80400520
 	.rodata     start:0x8060E854 end:0x8060E864
+	.bss        start:0x806B96C0 end:0x806B96D8
 
 realcore/realsystem/crc.cpp:
 	.text       start:0x80400520 end:0x80400560
@@ -1449,6 +1520,7 @@ realcore/realsystem/printstr.cpp:
 
 realcore/realsystem/Unk80400C1C.cpp:
 	.text       start:0x80400C1C end:0x80400DA4
+	.bss        start:0x806B96D8 end:0x806B97D8
 
 realcore/realsystem/timer.cpp:
 	.text       start:0x80400DA4 end:0x80400DE4
@@ -2338,6 +2410,9 @@ dolphin/os/OSTime.c:
 	.text       start:0x80438628 end:0x80438704
 	.data       start:0x80637998 end:0x806379F8
 
+dolphin/os/OSUtf.c:
+	.data       start:0x806379F8 end:0x80648C38
+
 dolphin/os/__ppc_eabi_init.c:
 	.text       start:0x80438704 end:0x80438778
 
@@ -2395,6 +2470,102 @@ dolphin/odemustubs/DebuggerDriver.c:
 libsn/dummy.c:
 	.text       start:0x8043EDC4 end:0x8043EFA4
 	.data       start:0x80649290 end:0x80649294
+
+libsn/tors.c:
+	.data       start:0x80649298 end:0x806492A8
+
+linkonce/vtables/gc/cardsession.s:
+	.data       start:0x806492A8 end:0x80649350
+
+linkonce/vtables/gc/nativepad.s:
+	.data       start:0x80649350 end:0x80649670
+
+linkonce/vtables/common/audio/audio_all.s:
+	.data       start:0x80649670 end:0x80649EC0
+
+linkonce/vtables/common/database/database_all.s:
+	.data       start:0x80649EC0 end:0x8064B738
+
+linkonce/vtables/common/frontend/frontend_all.s:
+	.data       start:0x8064B738 end:0x8065D448
+
+linkonce/vtables/gc/exception/exception_all.s:
+	.data       start:0x8065D448 end:0x8065D888
+
+linkonce/vtables/common/script/script_all.s:
+	.data       start:0x8065D888 end:0x8065ECE0
+
+linkonce/vtables/common/memorycard/memorycard_all.s:
+	.data       start:0x8065ECE0 end:0x8065EF70
+
+linkonce/vtables/common/ai/ai_all.s:
+	.data       start:0x8065EF70 end:0x80660650
+
+linkonce/vtables/common/ai/batter/batter_all.s:
+	.data       start:0x80660650 end:0x80660760
+
+linkonce/vtables/common/ai/fielder/fielder_all.s:
+	.data       start:0x80660760 end:0x80660D68
+
+linkonce/vtables/common/ai/pitcher/pitcher_all.s:
+	.data       start:0x80660D68 end:0x80660E60
+
+linkonce/vtables/common/ai/player/player_all.s:
+	.data       start:0x80660E60 end:0x806617B8
+
+linkonce/vtables/common/ai/runner/runner_all.s:
+	.data       start:0x806617B8 end:0x80661880
+
+linkonce/vtables/common/animation/animation_all.s:
+	.data       start:0x80661880 end:0x80664080
+
+linkonce/vtables/common/assetmanager/assetmanager_all.s:
+	.data       start:0x80664080 end:0x806643D0
+
+linkonce/vtables/common/camera/camera_all.s:
+	.data       start:0x806643D0 end:0x806647B8
+
+linkonce/vtables/common/input/input_all.s:
+	.data       start:0x806647B8 end:0x80664A78
+
+linkonce/vtables/common/geomlib/geomlib_all.s:
+	.data       start:0x80664A78 end:0x80664D18
+
+linkonce/vtables/common/interface/interface_all.s:
+	.data       start:0x80664D18 end:0x806650F8
+
+linkonce/vtables/common/render/render_all.s:
+	.data       start:0x806650F8 end:0x80665E30
+
+linkonce/vtables/common/replay/timelinesamples.s:
+	.data       start:0x80665E30 end:0x80665E60
+
+linkonce/vtables/common/debug/debug_all.s:
+	.data       start:0x80665E60 end:0x80667028
+
+linkonce/vtables/common/frontend/screens/screens_all.s:
+	.data       start:0x80667028 end:0x80682830
+
+linkonce/vtables/common/tourneylogic/tourneylogic_all.s:
+	.data       start:0x80682830 end:0x80684850
+
+linkonce/vtables/gamelib/corelib/Unk80377048.s:
+	.data       start:0x80684850 end:0x806849A0
+
+linkonce/vtables/gamelib/animlib/Unk8037B3AC.s:
+	.data       start:0x806849A0 end:0x806851C8
+
+linkonce/vtables/eagl/Unk803BA9DC.s:
+	.data       start:0x806851C8 end:0x80685280
+
+linkonce/vtables/eagl/Unk803BD944.s:
+	.data       start:0x80685280 end:0x80686740
+
+linkonce/vtables/eagl/rendercontext.s:
+	.data       start:0x80686740 end:0x80686800
+
+linkonce/vtables/eagl/texturerc.s:
+	.data       start:0x80686800 end:0x80686860
 
 libc/tolower.c:
 	.text       start:0x8043EFA4 end:0x8043EFC0

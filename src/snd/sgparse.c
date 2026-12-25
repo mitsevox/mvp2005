@@ -1,5 +1,6 @@
 // The FIFA 2005 and UEFA maps place the generated patch parser in sgparse.o.
 // The adjacent retail entry at 0x803B7FA8 has unresolved ownership.
+#include "snd/cmn/sndcmn.h"
 #include "snd/cmn/sndtag.h"
 #include "snd/sndo.h"
 
@@ -8,8 +9,6 @@
 namespace Sndgendef {
 struct GENTAGGEDPATCH;
 }
-
-extern unsigned short lbl_8069CA54[6][6];
 
 // Applies defaults and reads tagged overrides for a generated sample.
 void SNDI_patchtohdrgen(void *, Sndgendef::GENTAGGEDPATCH *patch, SNDSAMPLEFORMAT *format,
@@ -68,6 +67,6 @@ void SNDI_patchtohdrgen(void *, Sndgendef::GENTAGGEDPATCH *patch, SNDSAMPLEFORMA
     attributes->rendermode = SND_PLAYLOC_MAINCPU;
     attributes->platformver = 3;
     for (i = 0; i < format->channels; ++i) {
-        attributes->azimuth[i] = lbl_8069CA54[format->channels - 1][i];
+        attributes->azimuth[i] = sndgs.srcchancfg3d[format->channels - 1][i];
     }
 }

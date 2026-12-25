@@ -5,7 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
-// Plays the demo film. In progress.
+// Plays the demo film.
 class cFEDemoMovie : public cFEMenuScreen {
 public:
     cFEDemoMovie(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -17,6 +17,7 @@ public:
     virtual bool OnAccept(int pad);
     virtual bool OnBack(int pad);
 
+    void EndDemo();
     static void MoveDone();
 
 private:

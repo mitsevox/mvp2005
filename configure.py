@@ -417,9 +417,9 @@ cflags_realcore = ["-O2"]
 # (docs/compiler.md "realgraph").
 cflags_realgraph = ["-O2", "-fno-strength-reduce"]
 # On2's VP6 video decoder as EA built it (libvp6decodez.a, mostly C) was built apart from the game:
-# -O2 -mps-float with small data on, without -ffloat-store or -fno-strength-reduce
-# (docs/compiler.md "vp6").
-cflags_vp6 = ["-O2", "-mps-float"]
+# -O2 -mps-float with small data on, without -ffloat-store or -fno-strength-reduce, and -fno-common:
+# its C files' variables stand in .bss, file by file (docs/compiler.md "vp6").
+cflags_vp6 = ["-O2", "-mps-float", "-fno-common"]
 # EA's movie and audio player libraries (librcmpz.a, librcmpavz.a, librcmpvdz.a, librcmpdecoderz.a,
 # one source tree) were built apart from the game: -O2 -mps-float with small data on, without
 # -ffloat-store or -fno-strength-reduce, measured on rcmpdecoder, rcmpav and rcmpvd. Only rcmpvd
@@ -461,6 +461,28 @@ def GameObject(status: bool, unit: str) -> Object:
             *INIT_LISTS_IMPLICIT,
             Path("tools/leftover_data.py"),
             Path("config") / config.version / "leftover_data.tsv",
+        ],
+    )
+
+
+# The vtables that one game object gave the original (tools/linkonce_vtables.py): a unit of their own,
+# gathered from the object we compile for that file. Matching when all of them are there and right.
+def VtablesObject(status: bool, source: str) -> Object:
+    unit = f"linkonce/vtables/{source.rsplit('.', 1)[0]}.s"
+    return Object(
+        status,
+        unit,
+        gathered_by=Path("tools/linkonce_vtables.py"),
+        gathered_from=source,
+        progress_category="ealib" if source.startswith(("gamelib/", "eagl/")) else "game",
+        gather_args=["--unit", unit, *(["--strict"] if status else [])],
+        post_build_implicit=[
+            Path("tools/linkonce_pool.py"),
+            Path("tools/linkonce_data.py"),
+            Path("tools/literal_check.py"),
+            Path("tools/strip_unused.py"),
+            Path("config") / config.version / "splits.txt",
+            Path("config") / config.version / "symbols.txt",
         ],
     )
 
@@ -666,7 +688,7 @@ config.libs = [
             Object(Matching, "vp6/allocator.cpp"),
             Object(Matching, "vp6/pb_globals.c"),
             Object(Matching, "vp6/postproc.c"),
-            Object(Matching, "vp6/quantize.c"),
+            GameObject(Matching, "vp6/quantize.c"),
             Object(Matching, "vp6/simpledeblocker.c"),
             Object(Matching, "vp6/vfwpbdll_if.c"),
             Object(Matching, "vp6/vputil.c"),
@@ -950,7 +972,7 @@ config.libs = [
             GameObject(NonMatching, "common/database/database_all.cpp"),
             GameObject(NonMatching, "common/frontend/frontend_all.cpp"),
             GameObject(NonMatching, "gc/exception/exception_all.cpp"),
-            GameObject(NonMatching, "common/memorycard/memorycard_all.cpp"),
+            GameObject(Matching, "common/memorycard/memorycard_all.cpp"),
             GameObject(NonMatching, "unk/unk_80175810.cpp"),
             GameObject(NonMatching, "common/assetmanager/assetmanager_all.cpp"),
             GameObject(Matching, "common/camera/camera_all.cpp"),
@@ -1003,6 +1025,39 @@ config.libs = [
                     Path("config") / config.version / "symbols.txt",
                 ],
             ),
+            # The vtables, which ngcld put after every object's .data: one run for each game object,
+            # in link order (docs/compiler.md "Vtables").
+            VtablesObject(Matching, "gc/cardsession.cpp"),
+            VtablesObject(Matching, "gc/nativepad.cpp"),
+            VtablesObject(NonMatching, "common/audio/audio_all.cpp"),
+            VtablesObject(NonMatching, "common/database/database_all.cpp"),
+            VtablesObject(NonMatching, "common/frontend/frontend_all.cpp"),
+            VtablesObject(NonMatching, "gc/exception/exception_all.cpp"),
+            VtablesObject(NonMatching, "common/script/script_all.cpp"),
+            VtablesObject(Matching, "common/memorycard/memorycard_all.cpp"),
+            VtablesObject(Matching, "common/ai/ai_all.cpp"),
+            VtablesObject(Matching, "common/ai/batter/batter_all.cpp"),
+            VtablesObject(NonMatching, "common/ai/fielder/fielder_all.cpp"),
+            VtablesObject(NonMatching, "common/ai/pitcher/pitcher_all.cpp"),
+            VtablesObject(Matching, "common/ai/player/player_all.cpp"),
+            VtablesObject(Matching, "common/ai/runner/runner_all.cpp"),
+            VtablesObject(NonMatching, "common/animation/animation_all.cpp"),
+            VtablesObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
+            VtablesObject(NonMatching, "common/camera/camera_all.cpp"),
+            VtablesObject(Matching, "common/input/input_all.cpp"),
+            VtablesObject(Matching, "common/geomlib/geomlib_all.cpp"),
+            VtablesObject(NonMatching, "common/interface/interface_all.cpp"),
+            VtablesObject(NonMatching, "common/render/render_all.cpp"),
+            VtablesObject(Matching, "common/replay/timelinesamples.cpp"),
+            VtablesObject(NonMatching, "common/debug/debug_all.cpp"),
+            VtablesObject(NonMatching, "common/frontend/screens/screens_all.cpp"),
+            VtablesObject(NonMatching, "common/tourneylogic/tourneylogic_all.cpp"),
+            VtablesObject(NonMatching, "gamelib/corelib/Unk80377048.cpp"),
+            VtablesObject(NonMatching, "gamelib/animlib/Unk8037B3AC.cpp"),
+            VtablesObject(Matching, "eagl/Unk803BA9DC.cpp"),
+            VtablesObject(NonMatching, "eagl/Unk803BD944.cpp"),
+            VtablesObject(Matching, "eagl/rendercontext.cpp"),
+            VtablesObject(Matching, "eagl/texturerc.cpp"),
         ],
     ),
     # EA's gamelib (C:/mvp2004/libraries/gamelib/source/), linked after the render methods: two
@@ -1170,6 +1225,7 @@ config.libs = [
             SdkObject(Matching, "dolphin/os/OSSync.c"),
             SdkObject(Matching, "dolphin/os/OSThread.c"),
             SdkObject(Matching, "dolphin/os/OSTime.c"),
+            SdkObject(Matching, "dolphin/os/OSUtf.c"),
             SdkObject(Matching, "dolphin/os/__ppc_eabi_init.c"),
         ],
     ),
@@ -1241,6 +1297,7 @@ config.libs = [
             SndObject(NonMatching, "snd/sevent.c"),
             SndObject(Matching, "snd/sover.c"),
             SndObject(Matching, "snd/spoutlat.c"),
+            Object(Matching, "snd/sdata.c"),
             SndObject(NonMatching, "snd/srandom.c"),
             SndObject(Matching, "snd/sresopat.c"),
             SndObject(Matching, "snd/ssine.c"),
@@ -1295,7 +1352,6 @@ config.libs = [
             Object(Matching, "snd/Unk803A8648.c"),
             Object(NonMatching, "snd/Unk803A9204.c"),
             Object(NonMatching, "snd/sserver.c"),
-            Object(NonMatching, "snd/Unk803A97DC.c"),
             Object(NonMatching, "snd/Unk803A98B0.c"),
             Object(NonMatching, "snd/sst.c"),
             Object(NonMatching, "snd/Unk803AA4B0.c"),
@@ -1315,6 +1371,7 @@ config.libs = [
             Object(NonMatching, "snd/Unk803B21EC.c"),
             Object(NonMatching, "snd/stretch.c"),
             Object(NonMatching, "snd/Unk803B31B4.c"),
+            Object(Matching, "snd/smixvec.c"),
             Object(NonMatching, "snd/satospkr.c"),
             Object(NonMatching, "snd/Unk803B39E4.c"),
             Object(Matching, "snd/sclcptch.c"),
@@ -1342,6 +1399,7 @@ config.libs = [
             Object(Matching, "libsn/FSasync.c"),
             Object(Matching, "libsn/sndvd.c"),
             Object(Matching, "libsn/dummy.c"),
+            Object(NonMatching, "libsn/tors.c"),
         ],
     ),
     SnLib(
