@@ -1,8 +1,8 @@
 #ifndef GAMEPLAYHEADERS_H
 #define GAMEPLAYHEADERS_H
 
-// The headers that EA's gameplay files share, in the order in which the strings of their inline
-// functions stand in the audio, ball, fielder, pitcher, player, render and animation objects.
+// What EA's gameplay files read before their own headers: the game, its scripts, the resource models,
+// the animation events and graph, the teams and the stadium.
 #include "common/main/tp.h"
 #include "common/script/scriptrequest.h"
 #include "common/script/scriptflow.h"
