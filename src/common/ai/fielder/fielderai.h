@@ -74,9 +74,10 @@ public:
     bool HasPickoffPlan();
     int GetMode();
     bool IsMode3_5Or6();
-    float GetCachedUnk7B8();
+    float EstimatePickoffTime(int base);
+    float GetFielderTimeLeft();
     int GetPitchCatch();
-    bool Unk801DC13C();
+    bool KnowsFielderTime();
     bool Unk801DC160();
     float GetSelectedFielderTime();
     int GetTrackedFielderSlot();
@@ -93,6 +94,7 @@ public:
     void OnGameEvent(int code, cGameEvent* event, int value);
     cTPScene* GetScene();
     float EstimateFielderTravelTime(cPlayer* fielder);
+    cPlayer* FindBallFielder(COORD3* point, float* time);
     bool GetLiveBallCatchPoint(COORD3* position);
     // Supplies the cached point while its remaining time is positive.
     void FindFirstCatch(cPlayer** fielder, COORD3* point, float* time);
