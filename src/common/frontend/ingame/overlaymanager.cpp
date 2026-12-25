@@ -1,6 +1,6 @@
 #include "common/frontend/ingame/overlaymanager.h"
 
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/ai/general/emotionmixer.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scenestates.h"
