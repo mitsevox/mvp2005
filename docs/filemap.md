@@ -315,6 +315,8 @@ as its `.text`, so each object's data sits between its neighbours'. Two kinds of
   includes those items. The items below `cardsession` and in `textscreen` belong to objects of their own,
   `gc/debugfont.cpp` and `gc/textscreen.cpp` (2026-12-23): these have neither a static initializer nor
   the headers, the blind spot named above. The headers after `textscreen`'s are `unk/unk_8000C840.cpp`'s.
+  One more file has lost its functions, its start-up code included: only 200 bytes of `.rodata` are left of it,
+  `unk/unk_805A3060.cpp`, between `unk/unk_800034A0.cpp` and `gc/discdrive.cpp`.
 
 An edge is exact when the previous object's last read item (a string, or a load of known width) ends at
 the cut with only alignment padding between. Otherwise it is provisional: unread data lies between, and
