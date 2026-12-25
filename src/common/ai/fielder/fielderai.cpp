@@ -11,7 +11,6 @@
 extern "C" void fn_801F1ED8(cLivePlayAI* fielder, int base, float* first, float* second, int slot);
 extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player, int base,
                               float* time);
-extern "C" void fn_80222084(cLivePlayAI* fielder, COORD3* position, float* time, int option);
 
 // Makes the fielders' AI for a scene.
 cFielderAI::cFielderAI(cAIManager*, cTPScene* scene) : mPrivate(0)
@@ -508,7 +507,7 @@ void cFielderAI::FindFirstCatch(cPlayer** fielder, COORD3* point, float* time)
 // Sends the predicted play position and time to the runner's race calculation.
 void cFielderAI::GetPredictedBallControl(COORD3* position, float* time, int option)
 {
-    fn_80222084(mPrivate, position, time, option);
+    mPrivate->PredictBallControl(position, time, option);
 }
 
 // Estimates the fielding action and subsequent ball travel as one duration.

@@ -46,6 +46,7 @@ enum {
 };
 
 extern "C" {
+<<<<<<< HEAD
 // The simulator.
 void fn_8057001C(cGameSimulator* simulator, cBackend* game);
 void fn_805700C0(cGameSimulator* simulator, cBackend* game);
@@ -54,6 +55,15 @@ void fn_80570170(cGameSimulator* simulator);
 void fn_805701AC(cGameSimulator* simulator);
 int fn_805701E4(cGameSimulator* simulator);
 void fn_805702CC(cGameSimulator* simulator, int offensePlay, int defensePlay, int userSide);
+=======
+// The fields of the coaches', the scouts' and the trainers' tables that hold a rating.
+int fn_8052DD18();
+int fn_8052DD20(int index);
+int fn_8053125C();
+int fn_80531264(int index);
+int fn_80599A64();
+int fn_80599A6C(int index);
+>>>>>>> origin/main
 
 int fn_805421B8(cAudioNames* names, const char* name);
 
@@ -126,7 +136,7 @@ void cSeasonData::Create(cDatabaseTableManager* manager, cSeasonCalendar* calend
 void cSeasonData::Delete()
 {
     if (mSimulator)
-        fn_80570138(mSimulator);
+        mSimulator->Stop();
     DELETE_AND_CLEAR(mAudioNames);
     DELETE_AND_CLEAR(mStaffDemands);
     DELETE_AND_CLEAR(mPlayerDemands);
@@ -207,8 +217,8 @@ void cSeason::ClientSlot5()
     case SEASON_STEP_GAME:
         if (mState != SEASON_STOPPED) {
             cSeasonData& data = mData;
-            fn_80570170(data.mSimulator);
-            fn_805701AC(data.mSimulator);
+            data.mSimulator->StartGame();
+            data.mSimulator->PlayGame();
             FinishGame();
         }
         break;
@@ -1162,13 +1172,13 @@ void cSeason::SetUpUserGame(int level, int isSimulated, int hasFanInterest)
 void cSeason::ShowSimulatedGame()
 {
     if (mData.mSimulator->mActive == 1)
-        fn_80570170(mData.mSimulator);
+        mData.mSimulator->StartGame();
 }
 
 // Simulates the rest of the half inning, until the other club is at bat. Whether the game is over.
 int cSeason::SimulateHalfInning()
 {
-    return fn_805701E4(mData.mSimulator);
+    return mData.mSimulator->PlayHalfInning();
 }
 
 // Simulates one plate appearance with the orders of the user, whose club is on a side. Whether that ended the
@@ -1176,7 +1186,7 @@ int cSeason::SimulateHalfInning()
 int cSeason::SimulateAtBat(int offensePlay, int defensePlay, int userSide)
 {
     cGameSimulator* simulator = mData.mSimulator;
-    fn_805702CC(simulator, offensePlay, defensePlay, userSide);
+    simulator->PlayAtBat(offensePlay, defensePlay, userSide);
     return simulator->mBackend->IsGameOver();
 }
 
@@ -1191,7 +1201,7 @@ cBackend* cSeason::ChooseFavorite()
 // Gets the simulator ready to go on with the user's game from where it stands. It plays nothing yet.
 void cSeason::SetUpSimulator()
 {
-    fn_805700C0(mData.mSimulator, lbl_806192E0->mGames[0]);
+    mData.mSimulator->SetUpToGoOn(lbl_806192E0->mGames[0]);
 }
 
 // Stores a game that is over in the season: its result, the injuries, the goals of the users who
@@ -1204,7 +1214,7 @@ void cSeason::FinishGame()
     cSeasonData& data = mData;
     NoteInjuries(wasHurt);
     database->RecordGame(game);
-    fn_80570138(data.mSimulator);
+    data.mSimulator->Stop();
     for (int side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
         if (!data.mIsSimulated)
             AwardGameStatistics(side);
@@ -1726,10 +1736,10 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     }
     game->GetTeam(TEAM_HOME)->mInjuriesLeft = homeInjuries;
     game->GetTeam(TEAM_AWAY)->mInjuriesLeft = awayInjuries;
-    fn_8057001C(data.mSimulator, game);
+    data.mSimulator->SetUp(game);
 
     int row = lbl_8061930C->GetSelectedStoredRow();
-    game->mConditions->mUnk8C = 0;
+    game->mConditions->mHasRivalryJoke = 0;
     if (row != -1) {
         unsigned short label[32];
         char name[32];
@@ -1743,7 +1753,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
             name[i] = letter;
         }
         if (strcmp(name, "murdoch") == 0)
-            game->mConditions->mUnk8C = 1;
+            game->mConditions->mHasRivalryJoke = 1;
     }
     if (mKind != SEASON_MANAGER && IsUserGame(level) == 1) {
         if (hasFanInterest == 1)

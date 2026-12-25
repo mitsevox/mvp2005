@@ -2,6 +2,9 @@
 #include "snd/sndstream.h"
 #include "snd/sndmixer.h"
 
+// Whether the effects buffers are there.
+int gEffectsReady = 0;
+
 // The effects of each bus and the memory their buffers share.
 MIXFXNODE **lbl_806AA2C0;
 MIXFXBUFFERS lbl_806AA2C4;
@@ -24,9 +27,9 @@ Snd::Result SNDPLATFORM_ModeSetUp(SNDSYSOPTS *options, Snd::OutputMode mode) {
 
 // Releases the mixer effects lists and their shared gain allocation.
 extern "C" void MIX_destroyFxglobals() {
-    if (lbl_806262B0) {
+    if (gEffectsReady) {
         SNDMEMI_free(lbl_806AA2C4.inputs);
-        for (int i = 0; i < lbl_80625448; ++i) {
+        for (int i = 0; i < gFxBusCount; ++i) {
             MIXFXNODE *node = lbl_806AA2C0[i];
             if (node) {
                 MIXFXNODE *entry = node;
@@ -38,6 +41,6 @@ extern "C" void MIX_destroyFxglobals() {
             }
         }
         SNDMEMI_free(lbl_806AA2C0);
-        lbl_806262B0 = 0;
+        gEffectsReady = 0;
     }
 }
