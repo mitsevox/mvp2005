@@ -125,9 +125,10 @@ extern bool gWindActive;
 extern COORD2 gCurrentWind;
 extern COORD2 gBaselineWind;
 
-// The steps of the lines that set a step, and of those that are only shown.
-extern float gIncrementStep;
-extern float gNoStep;
+// The steps of the lines that set a step, and of those that are only shown. Each object that reads
+// this header has its own two.
+static float gIncrementStep = 0.1f;
+static float gNoStep = 0.0f;
 
 static const int kDebugHitVariances[3] = {0, 1, 2};
 static const COORD3 kDefaultContactPoint = {12.0f, 36.0f, 12.0f};
