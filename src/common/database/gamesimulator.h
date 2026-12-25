@@ -191,7 +191,12 @@ enum eStealOutcome {
 
 // The orders that a user gives for a plate appearance: the club at bat's, then the other's.
 enum eOffensePlay {
-    kOffenseStealSecond = 5,
+    kOffenseSwingAway,
+    kOffenseSacrificeBunt,
+    kOffenseBuntForHit,
+    kOffenseHitAndRun,
+    kOffenseRunAndHit,
+    kOffenseStealSecond,
     kOffenseStealThird,
     kOffenseStealHome,
     kOffenseStealAll // every runner goes
@@ -265,7 +270,36 @@ enum eSimulatedPlay {
     kPlayHomeRunToCenter,
     kPlayHomeRunToLeft,
     kPlayInfieldSingle,
-    kPlayNone = 0x2A
+    kPlayWalk,
+    kPlayHitByPitch,
+    kPlayIntentionalWalk,
+    kPlayStrikeOutSwinging,
+    kPlayStrikeOutLooking,
+    kPlayPopOutToFirst,
+    kPlayPopOutToSecond,
+    kPlayPopOutToThird,
+    kPlayPopOutToShort,
+    kPlayPopOutToCatcher,
+    kPlayPopOutToPitcher,
+    kPlayGroundOutToFirst,
+    kPlayGroundOutToSecond,
+    kPlayGroundOutToThird,
+    kPlayGroundOutToShort,
+    kPlayGroundOutToCatcher,
+    kPlayGroundOutToPitcher,
+    kPlayFieldersChoiceToFirst,
+    kPlayFieldersChoiceToSecond,
+    kPlayFieldersChoiceToThird,
+    kPlayFieldersChoiceToShort,
+    kPlayFieldersChoiceToCatcher,
+    kPlayFieldersChoiceToPitcher,
+    kPlayFlyOutToRight,
+    kPlayFlyOutToCenter,
+    kPlayFlyOutToLeft,
+    kPlayFoulOutToFirst,
+    kPlayFoulOutToThird,
+    kPlayFoulOutToCatcher,
+    kPlayNone // the batter is still up: only the runners have moved
 };
 
 // Plays a game without showing it. In progress: most of its own code is not written yet.
@@ -286,5 +320,11 @@ public:
     int mUnk114;                 // 0x114 unknown use: 0 when built
     int mPlay;                   // 0x118 an eSimulatedPlay
 };
+
+// The simulator's substitutions: it finds somebody to play a position for a club, a pinch hitter for
+// the pitcher of the club at bat, or a new pitcher for the club in the field.
+int fn_80571F4C(cGameSimulator* simulator, int side, int position);
+int fn_80572710(cGameSimulator* simulator);
+int fn_80572CB0(cGameSimulator* simulator);
 
 #endif
