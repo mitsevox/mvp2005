@@ -911,8 +911,12 @@ public:
         char mUnknown29[3];
     };
 private:
+    float ReadHeight(unsigned int row);
+    float ReadWeight(unsigned int row);
+    float ReadDateMonth(unsigned int row);
     float ReadDateYear(unsigned int row);
     float ReadDateDay(unsigned int row);
+    float ReadSalary(unsigned int row);
 
     friend class DatabaseTable1PrimaryDescriptor;
     friend class DatabaseTable1SecondaryDescriptor;
@@ -994,8 +998,12 @@ public:
         char mUnknown2A[2];
     };
 private:
+    float ReadHeight(unsigned int row);
+    float ReadWeight(unsigned int row);
+    float ReadDateMonth(unsigned int row);
     float ReadDateYear(unsigned int row);
     float ReadDateDay(unsigned int row);
+    float ReadSalary(unsigned int row);
 
     friend class DatabaseTable2PrimaryDescriptor;
     friend class DatabaseTable2SecondaryDescriptor;
@@ -1075,8 +1083,12 @@ public:
         char mUnknown29[3];
     };
 private:
+    float ReadHeight(unsigned int row);
+    float ReadWeight(unsigned int row);
+    float ReadDateMonth(unsigned int row);
     float ReadDateYear(unsigned int row);
     float ReadDateDay(unsigned int row);
+    float ReadSalary(unsigned int row);
 
     friend class DatabaseTable3PrimaryDescriptor;
     friend class DatabaseTable3SecondaryDescriptor;
@@ -1153,8 +1165,12 @@ public:
         char mUnknown27[1];
     };
 private:
+    float ReadHeight(unsigned int row);
+    float ReadWeight(unsigned int row);
+    float ReadDateMonth(unsigned int row);
     float ReadDateYear(unsigned int row);
     float ReadDateDay(unsigned int row);
+    float ReadSalary(unsigned int row);
 
     friend class DatabaseTable4PrimaryDescriptor;
     friend class DatabaseTable4SecondaryDescriptor;

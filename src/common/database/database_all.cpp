@@ -1237,14 +1237,12 @@ int cDatabaseTableManager::FindExtendedRowOrDefault(unsigned int key) const
     return mExtendedTable.mIndex->FindIndexOrDefault(key);
 }
 
-extern "C" void fn_8059AC80(DatabaseStoredRow* row, unsigned short* text, unsigned int capacity);
-extern "C" void fn_8059BD58(DatabaseStoredRow* row, unsigned int amount);
 
 // The record copier may refresh a fallback label before filling the caller's buffer.
 void cDatabaseTableManager::CopyRowLabel(unsigned int row, unsigned short* text,
                                           unsigned int capacity) const
 {
-    fn_8059AC80(mRows->GetRow(row), text, capacity);
+    mRows->GetRow(row)->CopyLabel(text, capacity);
 }
 
 // Lets the record writer determine the label length from its terminator.
@@ -1268,7 +1266,7 @@ void cDatabaseTableManager::SetRowWord(unsigned int row, int field, unsigned int
 // Returns the numeric column selected by the record reader.
 unsigned int cDatabaseTableManager::GetRowColumn(unsigned int row, int field) const
 {
-    return fn_8059B988(mRows->GetRow(row), field);
+    return mRows->GetRow(row)->GetColumn(field);
 }
 
 // Reads the separate word field through its selector.
@@ -1286,7 +1284,7 @@ void cDatabaseTableManager::UpdateRowColumn(unsigned int row, int field, unsigne
 // Passes the same increment to the record's paired counter update.
 void cDatabaseTableManager::AccumulateRowCounters(unsigned int row, unsigned int amount)
 {
-    fn_8059BD58(mRows->GetRow(row), amount);
+    mRows->GetRow(row)->AddCredits(amount);
 }
 
 // Returns the existing status operation's result for the selected row.
@@ -4636,9 +4634,6 @@ void DatabaseTable1PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
-extern "C" DatabaseTable1Index::Row* fn_8052D9E0(DatabaseTable1Index::Row* destination,
-    const DatabaseTable1StorageRow* source);
-
 // Expands each compact secondary row into the keyed primary storage.
 void DatabaseTable1PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable1SecondaryDescriptor* source)
 {
@@ -4651,7 +4646,7 @@ void DatabaseTable1PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable1Se
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable1StorageRow* data = sourceIndex->GetRow(row);
-        fn_8052D9E0(&((DatabaseTable1Index*)mIndex)->mRows[destination], data);
+        UnpackDatabaseTable1Row(&((DatabaseTable1Index*)mIndex)->mRows[destination], data);
     }
 }
 
@@ -4678,9 +4673,6 @@ void DatabaseTable2PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
-extern "C" DatabaseTable2Index::Row* fn_80530F0C(DatabaseTable2Index::Row* destination,
-    const DatabaseTable2StorageRow* source);
-
 // Expands each compact secondary row into the keyed primary storage.
 void DatabaseTable2PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable2SecondaryDescriptor* source)
 {
@@ -4693,7 +4685,7 @@ void DatabaseTable2PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable2Se
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable2StorageRow* data = sourceIndex->GetRow(row);
-        fn_80530F0C(&((DatabaseTable2Index*)mIndex)->mRows[destination], data);
+        UnpackDatabaseTable2Row(&((DatabaseTable2Index*)mIndex)->mRows[destination], data);
     }
 }
 
@@ -4720,9 +4712,6 @@ void DatabaseTable3PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
-extern "C" DatabaseTable3Index::Row* fn_8053DB30(DatabaseTable3Index::Row* destination,
-    const DatabaseTable3StorageRow* source);
-
 // Expands each compact secondary row into the keyed primary storage.
 void DatabaseTable3PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable3SecondaryDescriptor* source)
 {
@@ -4735,7 +4724,7 @@ void DatabaseTable3PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable3Se
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable3StorageRow* data = sourceIndex->GetRow(row);
-        fn_8053DB30(&((DatabaseTable3Index*)mIndex)->mRows[destination], data);
+        UnpackDatabaseTable3Row(&((DatabaseTable3Index*)mIndex)->mRows[destination], data);
     }
 }
 
@@ -4762,9 +4751,6 @@ void DatabaseTable4PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
-extern "C" DatabaseTable4Index::Row* fn_805997C4(DatabaseTable4Index::Row* destination,
-    const DatabaseTable4StorageRow* source);
-
 // Expands each compact secondary row into the keyed primary storage.
 void DatabaseTable4PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable4SecondaryDescriptor* source)
 {
@@ -4777,7 +4763,7 @@ void DatabaseTable4PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable4Se
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable4StorageRow* data = sourceIndex->GetRow(row);
-        fn_805997C4(&((DatabaseTable4Index*)mIndex)->mRows[destination], data);
+        UnpackDatabaseTable4Row(&((DatabaseTable4Index*)mIndex)->mRows[destination], data);
     }
 }
 
@@ -5459,49 +5445,34 @@ void DatabaseTable4SecondaryDescriptor::ReleaseStorage()
     }
 }
 
-extern "C" int fn_8059BE14(DatabaseStoredRow* record, int field, int omitThreshold);
-extern "C" int fn_8059D5E8(DatabaseStoredRow* record, int field, int omitThreshold);
-extern "C" int fn_8059D910(DatabaseStoredRow* record, int field, int omitThreshold);
-extern "C" int fn_8059E5D0(DatabaseStoredRow* record, int field, int omitThreshold);
-extern "C" int fn_8059E684(DatabaseStoredRow* record, int field, int omitThreshold);
-extern "C" unsigned int fn_8059F680(const DatabaseStoredRow* record, int field);
-extern "C" unsigned int fn_8059FA44(const DatabaseStoredRow* record, int field);
-extern "C" unsigned int fn_8059FADC(const DatabaseStoredRow* record, int field);
-extern "C" unsigned int fn_8059B3D4(const DatabaseStoredRow* record, int section, int index);
-extern "C" unsigned int fn_8059B47C(const DatabaseStoredRow* record, int section, int index);
-extern "C" void fn_8059AE4C(DatabaseStoredRow* row, int incrementFirstPartner, int incrementSecondPair, int incrementThirdPair);
-extern "C" unsigned int fn_8059FC90(const DatabaseStoredRow* row, int field);
-extern "C" void fn_8059AF50(DatabaseStoredRow* row, int section, int first, int second, int third);
-extern "C" unsigned int fn_8059B308(const DatabaseStoredRow* row, int section, int index, int field);
-
-// Sets a flag in the first packed group when its threshold condition permits it.
-int cDatabaseTableManager::TrySetRowPrimaryFlag(unsigned int row, int field, int omitThreshold)
+// Unlocks a uniform for the profile, for its price or for nothing. Returns whether it is a new one.
+int cDatabaseTableManager::TrySetRowPrimaryFlag(unsigned int row, int field, int isFree)
 {
-    return fn_8059BE14(mRows->GetRow(row), field, omitThreshold);
+    return mRows->GetRow(row)->BuyUniform(field, isFree);
 }
 
-// Sets a flag in the second packed group when its threshold condition permits it.
-int cDatabaseTableManager::TrySetRowSecondaryFlag(unsigned int row, int field, int omitThreshold)
+// Unlocks a ballpark for the profile, for its price or for nothing. Returns whether it is a new one.
+int cDatabaseTableManager::TrySetRowSecondaryFlag(unsigned int row, int field, int isFree)
 {
-    return fn_8059D5E8(mRows->GetRow(row), field, omitThreshold);
+    return mRows->GetRow(row)->BuyBallpark(field, isFree);
 }
 
-// Sets a flag in the extended group when its threshold condition permits it.
-int cDatabaseTableManager::TrySetRowExtendedFlag(unsigned int row, int field, int omitThreshold)
+// Unlocks a legend for the profile, for its price or for nothing. Returns whether it is a new one.
+int cDatabaseTableManager::TrySetRowExtendedFlag(unsigned int row, int field, int isFree)
 {
-    return fn_8059D910(mRows->GetRow(row), field, omitThreshold);
+    return mRows->GetRow(row)->BuyPlayer(field, isFree);
 }
 
-// Sets a flag in the tail group when its threshold condition permits it.
-int cDatabaseTableManager::TrySetRowTailFlag(unsigned int row, int field, int omitThreshold)
+// Unlocks a team of legends for the profile, for its price or for nothing. Returns whether it is a new one.
+int cDatabaseTableManager::TrySetRowTailFlag(unsigned int row, int field, int isFree)
 {
-    return fn_8059E5D0(mRows->GetRow(row), field, omitThreshold);
+    return mRows->GetRow(row)->BuyTeam(field, isFree);
 }
 
-// Sets the auxiliary flag when its threshold condition permits it.
-int cDatabaseTableManager::TrySetRowAuxiliaryFlag(unsigned int row, int field, int omitThreshold)
+// Unlocks the last reward in the same way.
+int cDatabaseTableManager::TrySetRowAuxiliaryFlag(unsigned int row, int field, int isFree)
 {
-    return fn_8059E684(mRows->GetRow(row), field, omitThreshold);
+    return mRows->GetRow(row)->BuyLastReward(field, isFree);
 }
 
 // Reads the selected flag from the first packed group.
@@ -5537,19 +5508,19 @@ int cDatabaseTableManager::GetRowTailFlag(unsigned int row, int field) const
 // Returns the threshold associated with a flag in the first group.
 unsigned int cDatabaseTableManager::GetRowPrimaryFlagThreshold(unsigned int row, int field) const
 {
-    return fn_8059F680(mRows->GetRow(row), field);
+    return mRows->GetRow(row)->GetUniformPrice(field);
 }
 
 // Returns the threshold associated with a flag in the second group.
 unsigned int cDatabaseTableManager::GetRowSecondaryFlagThreshold(unsigned int row, int field) const
 {
-    return fn_8059FA44(mRows->GetRow(row), field);
+    return mRows->GetRow(row)->GetBallparkPrice(field);
 }
 
 // Returns the threshold associated with an extended flag.
 unsigned int cDatabaseTableManager::GetRowExtendedFlagThreshold(unsigned int row, int field) const
 {
-    return fn_8059FADC(mRows->GetRow(row), field);
+    return mRows->GetRow(row)->GetPlayerPrice(field);
 }
 
 // Counts active flags in the first packed group.
@@ -5585,31 +5556,31 @@ unsigned int cDatabaseTableManager::GetRowSectionCount(unsigned int row, int sec
 // Reads the unsigned halfword at the start of the selected section entry.
 unsigned int cDatabaseTableManager::GetRowSectionEntryHalfword(unsigned int row, int section, int index) const
 {
-    return fn_8059B3D4(mRows->GetRow(row), section, index);
+    return mRows->GetRow(row)->GetHonorYear(section, index);
 }
 
 // Reads the separate 32-bit word in the selected section entry.
 unsigned int cDatabaseTableManager::GetRowSectionEntryWord(unsigned int row, int section, int index) const
 {
-    return fn_8059B47C(mRows->GetRow(row), section, index);
+    return mRows->GetRow(row)->GetHonorTeam(section, index);
 }
 
-// Increments the base counter and selected counter pairs in an existing row.
-void cDatabaseTableManager::IncrementRowCounterPairs(unsigned int row, int incrementFirstPartner, int incrementSecondPair, int incrementThirdPair)
+// Counts a game that the user of a profile has played.
+void cDatabaseTableManager::IncrementRowCounterPairs(unsigned int row, int won, int againstComputer, int inPlayoffs)
 {
-    fn_8059AE4C(mRows->GetRow(row), incrementFirstPartner, incrementSecondPair, incrementThirdPair);
+    mRows->GetRow(row)->RecordGame(won, againstComputer, inPlayoffs);
 }
 
 // Reads the threshold for a flag in the tail group.
 unsigned int cDatabaseTableManager::GetRowTailFlagThreshold(unsigned int row, int field) const
 {
-    return fn_8059FC90(mRows->GetRow(row), field);
+    return mRows->GetRow(row)->GetTeamPrice(field);
 }
 
 // Appends one entry to a stored row section.
 void cDatabaseTableManager::AppendRowSectionEntry(unsigned int row, int section, int first, int second, int third)
 {
-    fn_8059AF50(mRows->GetRow(row), section, first, second, third);
+    mRows->GetRow(row)->AddHonor(section, first, second, third);
 }
 
 // Returns the entry type selected by this section index.
@@ -5633,7 +5604,7 @@ void cDatabaseTableManager::ReadRowSectionEntryText(unsigned int row, int sectio
 // Reads a packed field from a stored row section entry.
 unsigned int cDatabaseTableManager::GetRowSectionEntryField(unsigned int row, int section, int index, int field) const
 {
-    return fn_8059B308(mRows->GetRow(row), section, index, field);
+    return mRows->GetRow(row)->GetHonorField(section, index, field);
 }
 
 // Sets the selected bit in the record's separate bit array.
@@ -5678,11 +5649,6 @@ unsigned int cDatabaseTableManager::GetStoredRowCount() const
     return mRows->mCount;
 }
 
-extern "C" unsigned int fn_8059A1DC(DatabaseLinkStore* store, const DatabaseLinkRow* row);
-extern "C" unsigned int fn_8059A40C(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
-extern "C" unsigned int fn_8059A4FC(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
-extern "C" int fn_8052DEE8(DatabaseCompactRows* store, const DatabaseCompactRow* row);
-extern "C" void fn_8052DFDC(DatabaseCompactRows* store, unsigned int row);
 
 // Writes the label and its accompanying word, returning the written index or -1.
 int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
@@ -5849,13 +5815,13 @@ unsigned int cDatabaseTableManager::CountLinkRows() const
 // Clears the link store and both of its companion lists.
 void cDatabaseTableManager::ClearLinkRows()
 {
-    fn_8059A580(mLinkRows);
+    mLinkRows->Clear();
 }
 
 // Resets both allocated collections together.
 void cDatabaseTableManager::ClearLinkAndCompactRows()
 {
-    fn_8059A580(mLinkRows);
+    mLinkRows->Clear();
     mCompactRows->Clear();
 }
 
@@ -5888,7 +5854,7 @@ unsigned int cDatabaseTableManager::GetLinkRowTag(unsigned int row) const
 // Appends a link row, copying the supplied record when present.
 unsigned int cDatabaseTableManager::AppendLinkRow(const DatabaseLinkRow* row)
 {
-    return fn_8059A1DC(mLinkRows, row);
+    return mLinkRows->AddLink(row);
 }
 
 // Returns the active count in the first companion link list.
@@ -5918,7 +5884,7 @@ unsigned int cDatabaseTableManager::GetFirstLinkListRowTag(unsigned int row) con
 // Appends two words and a tag to the bounded first list.
 unsigned int cDatabaseTableManager::AppendFirstLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
 {
-    return fn_8059A40C(mLinkRows, firstWord, secondWord, tag);
+    return mLinkRows->AddToFirstList(firstWord, secondWord, tag);
 }
 
 // Returns the active count in the second companion link list.
@@ -5948,19 +5914,19 @@ unsigned int cDatabaseTableManager::GetSecondLinkListRowTag(unsigned int row) co
 // Appends two words and a tag to the bounded second list.
 unsigned int cDatabaseTableManager::AppendSecondLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
 {
-    return fn_8059A4FC(mLinkRows, firstWord, secondWord, tag);
+    return mLinkRows->AddToSecondList(firstWord, secondWord, tag);
 }
 
 // Copies a record into the compact-row store and returns the selected index.
 int cDatabaseTableManager::AppendCompactRow(const DatabaseCompactRow* row)
 {
-    return fn_8052DEE8(mCompactRows, row);
+    return mCompactRows->Add(row);
 }
 
 // Removes a valid compact-row index and closes the gap.
 void cDatabaseTableManager::RemoveCompactRow(unsigned int row)
 {
-    fn_8052DFDC(mCompactRows, row);
+    mCompactRows->Remove(row);
 }
 
 // Returns the active count in the compact-row store.
