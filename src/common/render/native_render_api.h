@@ -1,6 +1,9 @@
 #ifndef NATIVE_RENDER_API_H
 #define NATIVE_RENDER_API_H
 
+#include "common/render/viewvolume.h"
+#include "eagl/device.h"
+#include "eagl/rendercontext.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
 #include "common/render/loadingscreens.h"
@@ -204,18 +207,6 @@ extern "C" void fn_803181E4(cRenderClientPool* pool, EAGL::TAR* image, const COO
 extern "C" void fn_8031873C(cRenderClientPool* pool, const unsigned short* text, int font,
                             unsigned int color, unsigned char layer, float x, float y);
 
-// The planes around what a camera can see. Another test of a box against them is at 0x8030A838. In
-// progress.
-struct cViewVolume
-{
-    // Works the volume out from the view port that is in use.
-    void Update();
-    // Whether all of a box is in the volume, and whether any of it is.
-    bool TestBox(const COORD3& low, const COORD3& high, int* isVisible) const;
-
-    char mPad00[0x98];
-};
-
 // In progress. Stores render dimensions, target resources and aspect controls.
 class cRenderManager : public cRenderManagerBase
 {
@@ -272,6 +263,8 @@ public:
     // Loads the font that is always there.
     void LoadReservedFont();
     void ReleaseTextureTarget();
+    // Puts the picture of the game, or of a celebration, on the ballpark's big screen.
+    void CaptureJumbotronPicture();
     // Change the picture between progressive scan and interlaced. The screen stays black until
     // ShowScreen.
     void SetProgressiveScan();
@@ -431,10 +424,20 @@ private:
 };
 
 extern cRenderManager* lbl_8061FEDC;
+// What a place in the big screen's texture is multiplied by. A shader can ask for it by this name.
+extern COORD4 JumbotronTextureScaleFactors;
 
 inline cRenderManager* cRenderManager::Get()
 {
     return lbl_8061FEDC;
+}
+
+// The view port of the texture that is being drawn, or of the screen.
+inline EAGL::ViewPort* GetCurrentViewPort()
+{
+    EAGL::TextureRenderContext* context = EAGL::Device::Get()->GetCurrentTextureRenderContext();
+    return context ? context->GetCurrentViewPort()
+                   : EAGL::Device::Get()->GetCurrentRenderContext()->GetCurrentViewPort();
 }
 
 #endif

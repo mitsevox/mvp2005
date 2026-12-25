@@ -481,14 +481,6 @@ void cCrowdRender::Update()
     }
 }
 
-// The view port of the texture that is being drawn, or of the screen.
-static inline EAGL::ViewPort* GetCurrentViewPort()
-{
-    EAGL::TextureRenderContext* context = EAGL::Device::Get()->GetCurrentTextureRenderContext();
-    return context ? context->GetCurrentViewPort()
-                   : EAGL::Device::Get()->GetCurrentRenderContext()->GetCurrentViewPort();
-}
-
 // Draws the spectators who are models, in the blocks that the camera sees.
 //
 // Of each four the first two do one thing and the last two another. The halves take turns: a picture gives
