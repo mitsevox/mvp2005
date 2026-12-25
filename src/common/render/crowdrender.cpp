@@ -596,8 +596,8 @@ void cCrowdRender::Draw3D()
                                     for (int k = 0; k < blocks->mSlots[index].mCount; ++k) {
                                         half = (k >> 1) & 1;
                                         if (half == mUpdatedHalf) {
-                                            // A place past the end that the animation has just turned at is
-                                            // still on the way there.
+                                            // A place before the start of the loop is still at the end of
+                                            // the round before.
                                             const float& offset = blocks->mSlots[index].mUVOffsets[k].mValue.z;
                                             float position = 0.0f;
                                             if (positions[half] < 0.0f) {

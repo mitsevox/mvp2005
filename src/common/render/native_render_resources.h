@@ -35,7 +35,7 @@ struct RenderModelSlot {
     int Create(int capacity, EAGL::Model* model, EAGL::TAR* texture, const COORD3& low, const COORD3& high);
     int Release();
     // Adds a spectator, with one of the pictures for the clothes. The spectators with the lowest offsets
-    // have the best seats: they move first, and the others stay away from a game that is not full.
+    // move first, and the others stay away from a game that is not full.
     void Add(const MATRIX4& place, const COORD4& colour, int picture, float offset);
     // Whether a point is on this side of home plate along both axes.
     bool IsPositive(const COORD3& point);
