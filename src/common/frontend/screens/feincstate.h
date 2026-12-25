@@ -7,8 +7,11 @@
 
 class cFEGridGroup;
 class cFENavBar;
+class cFEPopup;
+class cOwnerItems;
+class cOwnerPrices;
 
-// The owner's income statement: this year so far against what was expected. In progress.
+// The owner's income statement: this year so far against what was expected.
 class cFEIncState : public cFEMenuScreen {
 public:
     cFEIncState(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -25,9 +28,26 @@ public:
     static void OnAdvanceClosed(int unused, cFEMenuScreen* owner);
 
 private:
+    enum eCommand { COMMAND_BACK, COMMAND_SHOW_ITEMS, COMMAND_HIDE_ITEMS, COMMAND_CONTINUE };
+
+    // What the lists of goods and of things to buy are for an account of the ledger, 0 for none.
+    cOwnerPrices* GetPrices(int revenue);
+    cOwnerItems* GetItems(int expense);
+
+    // Lists the amounts, with or without the lines for the single items.
+    void ShowStatement(int showsItems);
+    // Add the lines of one account at the row, and its amounts to the two totals.
+    void AddRevenue(cFEGridGroup* grid, int* row, int account, int nameId, int totalNameId,
+                    int showsItems, int* total, int* expectedTotal);
+    void AddExpense(cFEGridGroup* grid, int* row, int account, int nameId, int totalNameId,
+                    int showsItems, int* total, int* expectedTotal);
+
     cFEGridGroup* mGrid;
     cFENavBar* mNavBar;
-    char mPad13C[0x10]; // Not read yet.
+    int mHasLoss;
+    int mExpectsLoss;
+    int mShowsOneColumn; // nothing is expected of the rest of the year
+    cFEPopup* mPopup;
 };
 
 #endif

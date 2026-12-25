@@ -32,9 +32,6 @@
 
 extern "C" char* strlwr(char* text);
 
-// The text for how much the fans of a club care, which rates its owner.
-int GetFanInterestText(unsigned int team);
-
 // Finds the parts of the panel that depend on the kind of franchise.
 void cFEFRightBar::Init() {
     cFEMenuScreen::Init();

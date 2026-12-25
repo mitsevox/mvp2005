@@ -472,7 +472,7 @@ void cFEFPlayOrSimMulti::SimulateGame(int level) {
         mGames[mCurrent].mState = cGameChoice::GONE;
     }
     cFEScreenData* data = &cFESettings::Get()->mData;
-    data->mUnk63C--;
+    data->mGamesToPlay--;
 }
 
 // Shows the results of the games that are over, up to the first one that is not, which is selected.
@@ -622,7 +622,7 @@ void cFEFPlayOrSimMulti::ListGames() {
         mGameCount++;
     }
     cFEScreenData* data = &cFESettings::Get()->mData;
-    data->mUnk63C = CountGamesToPlay();
+    data->mGamesToPlay = CountGamesToPlay();
     if (mGameCount > 1) {
         bool hasSwapped;
         do {

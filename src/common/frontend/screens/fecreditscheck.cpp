@@ -1,10 +1,47 @@
 #include "common/frontend/screens/fecreditscheck.h"
 
+#include "common/assetmanager/texturesetsource.h"
+#include "common/clamp.h"
+#include "common/database/databaseindex.h"
+#include "common/database/databaselocale.h"
+#include "common/database/databasetablemanager.h"
+#include "common/database/mvppoints.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/ondemandmanager.h"
+#include "common/frontend/feshape.h"
+
+#include <stdio.h>
+
+// The ways to list the credits, by the kind of game that earns them.
+enum CreditCategory { CREDITS_GAMES, CREDITS_SHOWDOWN, CREDITS_MINIGAMES, CREDITS_ALL };
+
+// The pictures that go with the goals: the first four are icons, and the last two are the logo of
+// the club or the face of the batter that has to be beaten.
+enum eCreditPicture {
+    PICTURE_PITCHING,
+    PICTURE_BATTING,
+    PICTURE_GAME,
+    PICTURE_RUNNING,
+    PICTURE_LOGO,
+    PICTURE_FACE,
+    PICTURE_NONE
+};
+
+// The names of the goals and their pictures.
+extern const int kCreditTextIds[NUM_POINTS_GOALS];
+extern const unsigned int kCreditPictures[NUM_POINTS_GOALS];
+
+// The goals of each category.
+enum { NUM_GAME_GOALS = 38, NUM_SHOWDOWN_GOALS = 36, NUM_MINIGAME_GOALS = 30 };
+extern const int kAllGoals[NUM_POINTS_GOALS];
+extern const int kGameGoals[NUM_GAME_GOALS];
+extern const int kShowdownGoals[NUM_SHOWDOWN_GOALS];
+extern const int kMinigameGoals[NUM_MINIGAME_GOALS];
 
 // Starts with nothing looked up or chosen.
 cFECreditsCheck::cFECreditsCheck(const char* name, bool visible, bool enabled, int x, int y,
@@ -14,10 +51,350 @@ cFECreditsCheck::cFECreditsCheck(const char* name, bool visible, bool enabled, i
     mScreenTitle = 0;
     mCell = 0;
     mCategorySpin = 0;
-    mUnk144 = 0;
+    mProfile = 0;
     mCategory = 0;
     mFirstRow = 0;
-    mUnk150 = -1;
+    mPictureRow = -1;
+}
+
+// Shows the user's name and credits, fills the choice of the category and lists the credits earned
+// in games.
+void cFECreditsCheck::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cDatabaseTableManager* database = lbl_8061930C;
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack();
+    mUser = Get("USER", true)->AsGroup();
+    mScreenTitle = Get("SCREENTITLE", true)->AsText();
+    mCell = Get("CELL", true)->AsGridGroup();
+    mCategorySpin = Get("SG1", true)->AsSpinGroup();
+
+    unsigned short name[9];
+    char number[400];
+    mProfile = database->GetSelectedStoredRow();
+    database->CopyRowLabel(mProfile, name, 9);
+    mUser->Get("USERNAME", true)->AsText()->SetText(name);
+    sprintf(number, "%d", database->GetRowColumn(mProfile, 8));
+    mUser->Get("CREDITS", true)->AsText()->SetText(number);
+
+    mCategory = CREDITS_GAMES;
+    cFETextList* categories = mCategorySpin->Get("CATEGORY", true)->AsTextList();
+    categories->Clear();
+    categories->Add(16760, CREDITS_GAMES);
+    categories->Add(16761, CREDITS_SHOWDOWN);
+    categories->Add(23625, CREDITS_MINIGAMES);
+    categories->Add(16766, CREDITS_ALL);
+    categories->SetValue(mCategory);
+    UpdateList();
+    UpdatePictures();
+}
+
+// Lists the goals of the category: the icon, the name, what it is worth, and for a goal that the
+// user has reached a mark, another one if it can be reached again. With fewer than four goals, which
+// no category has, the parts of the last rows leave the screen.
+void cFECreditsCheck::UpdateList() {
+    const int* goals = 0;
+    int count = 0;
+    if (mCategory == CREDITS_GAMES) {
+        goals = kGameGoals;
+        count = NUM_GAME_GOALS;
+    } else if (mCategory == CREDITS_SHOWDOWN) {
+        goals = kShowdownGoals;
+        count = NUM_SHOWDOWN_GOALS;
+    } else if (mCategory == CREDITS_MINIGAMES) {
+        goals = kMinigameGoals;
+        count = NUM_MINIGAME_GOALS;
+    } else if (mCategory == CREDITS_ALL) {
+        goals = kAllGoals;
+        count = NUM_POINTS_GOALS;
+    }
+
+    mCell->SetRowCount(count, false);
+    mCell->Init();
+    for (int i = 0; i < count; ++i) {
+        unsigned int picture = GetPicture(goals[i]);
+        if (picture <= PICTURE_RUNNING)
+            mCell->SetCellValue(i, 0, picture, FEELEMENT_SHAPE_LIST);
+        mCell->SetCellText(i, 1, lbl_8061977C->GetText(kCreditTextIds[goals[i]]),
+                           FEELEMENT_TEXT_BUTTON);
+        char points[400];
+        sprintf(points, "%d", GetGoalPoints(goals[i]));
+        mCell->SetCellText(i, 2, points, FEELEMENT_TEXT_BUTTON);
+        if (lbl_8061930C->TestRowBit(mProfile, goals[i]))
+            mCell->SetCellValue(i, 3, IsRepeatableGoal(goals[i]) ? 1 : 0, FEELEMENT_SHAPE_LIST);
+        else
+            mCell->SetCellVisible(i, 3, false);
+    }
+
+    if (count > 4)
+        GetPath("ART/SCROLLBAR")->SetVisible(true);
+    else
+        GetPath("ART/SCROLLBAR")->SetVisible(false);
+    if (count <= 3) {
+        mCell->SetCellVisible(4, 0, false);
+        GetPath("ART/TEXTFIELDS/BLACK3")->SetVisible(false);
+        GetPath("ART/CREDITSBOX/RT4")->SetVisible(false);
+        GetPath("ART/CREDITSBOX/ORANGESTRIPE3")->SetVisible(false);
+        GetPath("ART/CHECKBOXES/RT4")->SetVisible(false);
+    } else {
+        mCell->SetCellVisible(4, 0, true);
+        GetPath("ART/TEXTFIELDS/BLACK3")->SetVisible(true);
+        GetPath("ART/CREDITSBOX/RT4")->SetVisible(true);
+        GetPath("ART/CREDITSBOX/ORANGESTRIPE3")->SetVisible(true);
+        GetPath("ART/CHECKBOXES/RT4")->SetVisible(true);
+    }
+    if (count <= 2) {
+        mCell->SetCellVisible(3, 0, false);
+        GetPath("ART/TEXTFIELDS/BLACK2")->SetVisible(false);
+        GetPath("ART/CREDITSBOX/RT3")->SetVisible(false);
+        GetPath("ART/CREDITSBOX/ORANGESTRIPE2")->SetVisible(false);
+        GetPath("ART/CHECKBOXES/RT3")->SetVisible(false);
+    } else {
+        mCell->SetCellVisible(3, 0, true);
+        GetPath("ART/TEXTFIELDS/BLACK2")->SetVisible(true);
+        GetPath("ART/CREDITSBOX/RT3")->SetVisible(true);
+        GetPath("ART/CREDITSBOX/ORANGESTRIPE2")->SetVisible(true);
+        GetPath("ART/CHECKBOXES/RT3")->SetVisible(true);
+    }
+    mCell->SetHighlightsRow(true);
+    mCell->SetHighlighted(true);
+}
+
+// What a goal has for a picture.
+unsigned int cFECreditsCheck::GetPicture(int goal) {
+    if (goal < 0 || goal >= NUM_POINTS_GOALS)
+        return PICTURE_NONE;
+    return kCreditPictures[goal];
+}
+
+// Shows the pictures of the rows in view: an icon, the logo of the club that has to be beaten, or
+// the face of the batter. The first row with a face ends the update when the list has not moved.
+// When it has moved up, the faces are loaded from the last row in view: but whether there is one to
+// load is asked of the row that is as far from the top. In the list of all goals, where icons and
+// faces meet, a row with an icon can lose it that way and get the face of Jon Dowd.
+void cFECreditsCheck::UpdatePictures() {
+    int visibleCount = mCell->GetVisibleRowCount();
+    int firstRow = mCell->GetFirstVisibleRow();
+    const int* goals = 0;
+    int count = 0;
+    if (mCategory == CREDITS_GAMES) {
+        goals = kGameGoals;
+        count = NUM_GAME_GOALS;
+    } else if (mCategory == CREDITS_SHOWDOWN) {
+        goals = kShowdownGoals;
+        count = NUM_SHOWDOWN_GOALS;
+    } else if (mCategory == CREDITS_MINIGAMES) {
+        goals = kMinigameGoals;
+        count = NUM_MINIGAME_GOALS;
+    } else if (mCategory == CREDITS_ALL) {
+        goals = kAllGoals;
+        count = NUM_POINTS_GOALS;
+    }
+
+    for (int i = 0; i < MIN(count, visibleCount); ++i) {
+        int row = firstRow + i;
+        unsigned int picture = GetPicture(goals[row]);
+        if (picture <= PICTURE_RUNNING) {
+            cFEShape* face = mCell->GetCell(row, 0)->Get("PLAYERS", true)->AsShape();
+            face->SetVisible(false);
+            cOnDemandManager::Get()->RemoveShape(face);
+            mCell->GetCell(row, 0)->Get("LOGO", true)->SetVisible(false);
+            mCell->GetCell(row, 0)->Get("ICONS", true)->SetVisible(true);
+        } else if (picture == PICTURE_LOGO) {
+            cFEShape* face = mCell->GetCell(row, 0)->Get("PLAYERS", true)->AsShape();
+            face->SetVisible(false);
+            cOnDemandManager::Get()->RemoveShape(face);
+            mCell->GetCell(row, 0)->Get("ICONS", true)->SetVisible(false);
+            cFEShapeList* logo = mCell->GetCell(row, 0)->Get("LOGO", true)->AsShapeList();
+            logo->SetVisible(true);
+            switch (goals[row]) {
+            case GOAL_BEAT_NYY:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_NY_YANKEES), false);
+                break;
+            case GOAL_BEAT_BOS:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_BOSTON), false);
+                break;
+            case GOAL_BEAT_FLA:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_FLORIDA), false);
+                break;
+            case GOAL_BEAT_HOU:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_HOUSTON), false);
+                break;
+            case GOAL_BEAT_CHC:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_CHI_CUBS), false);
+                break;
+            case GOAL_BEAT_PHI:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_PHILADELPHIA), false);
+                break;
+            case GOAL_BEAT_ANA:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_ANAHEIM), false);
+                break;
+            case GOAL_BEAT_SF:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_SAN_FRANCISCO), false);
+                break;
+            case GOAL_BEAT_SEA:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_SEATTLE), false);
+                break;
+            case GOAL_BEAT_NYM:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_NY_METS), false);
+                break;
+            case GOAL_BEAT_TOR:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_TORONTO), false);
+                break;
+            case GOAL_BEAT_BAL:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_BALTIMORE), false);
+                break;
+            case GOAL_BEAT_LA:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_LOS_ANGELES), false);
+                break;
+            case GOAL_BEAT_ATL:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_ATLANTA), false);
+                break;
+            case GOAL_BEAT_TEX:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_TEXAS), false);
+                break;
+            case GOAL_BEAT_MIN:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_MINNESOTA), false);
+                break;
+            default:
+                logo->SelectTeam(cFESettings::GetTeamKey(TEAMID_NY_YANKEES), false);
+                break;
+            }
+        } else if (picture == PICTURE_FACE) {
+            if (mPictureRow == firstRow)
+                break;
+            int faceRow;
+            if (mPictureRow < firstRow) {
+                faceRow = row;
+            } else {
+                int rowsLeft = MIN(count, visibleCount) - i;
+                int rowAbove = firstRow - 1;
+                faceRow = rowAbove + rowsLeft;
+            }
+            mCell->GetCell(faceRow, 0)->Get("LOGO", true)->SetVisible(false);
+            mCell->GetCell(faceRow, 0)->Get("ICONS", true)->SetVisible(false);
+            cFEShape* face = mCell->GetCell(faceRow, 0)->Get("PLAYERS", true)->AsShape();
+            unsigned int player;
+            switch (goals[faceRow]) {
+            case GOAL_SHOWDOWN_DOWD:
+                player = HashScopedTableKey("Jon", "Dowd");
+                break;
+            case GOAL_SHOWDOWN_BURNITZ:
+                player = HashScopedTableKey("Jeromy", "Burnitz");
+                break;
+            case GOAL_SHOWDOWN_FINLEY:
+                player = HashScopedTableKey("Steve", "Finley");
+                break;
+            case GOAL_SHOWDOWN_GONZALEZ:
+                player = HashScopedTableKey("Luis", "Gonzalez");
+                break;
+            case GOAL_SHOWDOWN_ABREU:
+                player = HashScopedTableKey("Bobby", "Abreu");
+                break;
+            case GOAL_SHOWDOWN_BELTRAN:
+                player = HashScopedTableKey("Carlos", "Beltran");
+                break;
+            case GOAL_SHOWDOWN_BELTRE:
+                player = HashScopedTableKey("Adrian", "Beltre");
+                break;
+            case GOAL_SHOWDOWN_BLALOCK:
+                player = HashScopedTableKey("Hank", "Blalock");
+                break;
+            case GOAL_SHOWDOWN_CABRERA:
+                player = HashScopedTableKey("Miguel", "Cabrera");
+                break;
+            case GOAL_SHOWDOWN_CASTILLA:
+                player = HashScopedTableKey("Vinny", "Castilla");
+                break;
+            case GOAL_SHOWDOWN_DUNN:
+                player = HashScopedTableKey("Adam", "Dunn");
+                break;
+            case GOAL_SHOWDOWN_GLAUS:
+                player = HashScopedTableKey("Troy", "Glaus");
+                break;
+            case GOAL_SHOWDOWN_LOWELL:
+                player = HashScopedTableKey("Mike", "Lowell");
+                break;
+            case GOAL_SHOWDOWN_ALOU:
+                player = HashScopedTableKey("Moises", "Alou");
+                break;
+            case GOAL_SHOWDOWN_CHAVEZ:
+                player = HashScopedTableKey("Eric", "Chavez");
+                break;
+            case GOAL_SHOWDOWN_PUJOLS:
+                player = HashScopedTableKey("Albert", "Pujols");
+                break;
+            case GOAL_SHOWDOWN_THOME:
+                player = HashScopedTableKey("Jim", "Thome");
+                break;
+            case GOAL_SHOWDOWN_GIAMBI:
+                player = HashScopedTableKey("Jason", "Giambi");
+                break;
+            case GOAL_SHOWDOWN_CHOI:
+                player = HashScopedTableKey("Hee Seop", "Choi");
+                break;
+            case GOAL_SHOWDOWN_ORTIZ:
+                player = HashScopedTableKey("David", "Ortiz");
+                break;
+            case GOAL_SHOWDOWN_BURRELL:
+                player = HashScopedTableKey("Pat", "Burrell");
+                break;
+            case GOAL_SHOWDOWN_DYE:
+                player = HashScopedTableKey("Jermaine", "Dye");
+                break;
+            case GOAL_SHOWDOWN_EDMONDS:
+                player = HashScopedTableKey("Jim", "Edmonds");
+                break;
+            case GOAL_SHOWDOWN_SOSA:
+                player = HashScopedTableKey("Sammy", "Sosa");
+                break;
+            case GOAL_SHOWDOWN_RODRIGUEZ:
+                player = HashScopedTableKey("Alex", "Rodriguez");
+                break;
+            case GOAL_SHOWDOWN_RAMIREZ:
+                player = HashScopedTableKey("Manny", "Ramirez");
+                break;
+            case GOAL_SHOWDOWN_SEXSON:
+                player = HashScopedTableKey("Richie", "Sexson");
+                break;
+            case GOAL_SHOWDOWN_LOPEZ:
+                player = HashScopedTableKey("Javy", "Lopez");
+                break;
+            case GOAL_SHOWDOWN_DELGADO:
+                player = HashScopedTableKey("Carlos", "Delgado");
+                break;
+            case GOAL_SHOWDOWN_THOMAS:
+                player = HashScopedTableKey("Frank", "Thomas");
+                break;
+            case GOAL_SHOWDOWN_BIGGIO:
+                player = HashScopedTableKey("Craig", "Biggio");
+                break;
+            case GOAL_SHOWDOWN_BAGWELL:
+                player = HashScopedTableKey("Jeff", "Bagwell");
+                break;
+            case GOAL_SHOWDOWN_SHEFFIELD:
+                player = HashScopedTableKey("Gary", "Sheffield");
+                break;
+            case GOAL_SHOWDOWN_PALMEIRO:
+                player = HashScopedTableKey("Rafael", "Palmeiro");
+                break;
+            case GOAL_SHOWDOWN_BOONE:
+                player = HashScopedTableKey("Bret", "Boone");
+                break;
+            case GOAL_SHOWDOWN_HELTON:
+                player = HashScopedTableKey("Todd", "Helton");
+                break;
+            default:
+                player = HashScopedTableKey("Jon", "Dowd");
+                break;
+            }
+            cOnDemandManager::Get()->RemoveShape(face);
+            face->SetVisible(false);
+            cOnDemandManager::Get()->LoadFaceByKey(face, player);
+        }
+    }
+    mPictureRow = firstRow;
 }
 
 // Follows the list as it scrolls: other rows in view need other pictures.
@@ -103,7 +480,7 @@ void cFECreditsCheck::OnSpin(cFESpinGroup* spin, bool next) {
         mCategory = spin->Get("CATEGORY", true)->AsTextList()->GetValue();
         cOnDemandManager::Get()->CancelLoads();
         cOnDemandManager::Get()->SetFileLimit(9);
-        mUnk150 = -1;
+        mPictureRow = -1;
         UpdateList();
         UpdatePictures();
     }

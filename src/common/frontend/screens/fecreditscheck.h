@@ -8,7 +8,7 @@
 class cFEGridGroup;
 class cFEText;
 
-// The credits that a user profile has earned, by category. In progress.
+// The credits that a user profile has earned, by category.
 class cFECreditsCheck : public cFEMenuScreen {
 public:
     cFECreditsCheck(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -34,14 +34,17 @@ public:
     void UpdatePictures();
 
 private:
+    // What a goal has for a picture, an eCreditPicture.
+    unsigned int GetPicture(int goal);
+
     cFEGroup* mUser;
     cFEText* mScreenTitle;
     cFEGridGroup* mCell;
     cFESpinGroup* mCategorySpin;
-    int mUnk144;
-    int mCategory;
+    int mProfile;     // the user whose credits show
+    int mCategory;    // a CreditCategory
     int mFirstRow;
-    int mUnk150;
+    int mPictureRow;  // the first row when the pictures were loaded last, or -1
 };
 
 #endif
