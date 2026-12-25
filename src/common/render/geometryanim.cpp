@@ -264,7 +264,7 @@ void cGeometryAnims::SetTrack(int track, const unsigned int* from, const unsigne
 void cGeometryAnims::CopyTrack(int track)
 {
     cPoseTrack* state = &mTracks[track];
-    *state = mTracks[1];
+    *state = mTracks[cSceneBase::kMainLayer];
 }
 
 // Takes the animations to show from the later of the track's samples.

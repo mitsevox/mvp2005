@@ -648,6 +648,29 @@ void cRenderManager::DeleteViewPort(EAGL::ViewPort* viewPort)
     mpTargets->mpContext->DeleteViewPort(viewPort);
 }
 
+// Puts a new picture on the ballpark's big screen: the game, or the ballpark's own picture while a home run
+// is celebrated. The places in the texture are multiplied by 1279 and 447 for the game, and stay as they are
+// for the ballpark's own. No known code reads mUnk200.
+void cRenderManager::CaptureJumbotronPicture()
+{
+    mUnk200 = 1;
+    EAGL::TAR* texture = lbl_8061E978->GetJumbotronTexture();
+    if (!lbl_8061E978->IsJumbotronPictureShown()) {
+        JumbotronTextureScaleFactors.x = 1279.0f;
+        JumbotronTextureScaleFactors.y = 447.0f;
+        JumbotronTextureScaleFactors.z = 1.0f;
+        JumbotronTextureScaleFactors.w = 1.0f;
+        lbl_8061E978->CaptureJumbotronPicture();
+    } else {
+        JumbotronTextureScaleFactors.x = 1.0f;
+        JumbotronTextureScaleFactors.y = 1.0f;
+        JumbotronTextureScaleFactors.z = 1.0f;
+        JumbotronTextureScaleFactors.w = 1.0f;
+        lbl_8061E978->CaptureJumbotronPicture();
+    }
+    texture->SetClampMode(EAGL::CM_CLAMP);
+}
+
 // Asks for a texture of 256 by 256 pixels, and gets none: PrepareBackBufferCopy always returns 0.
 void cRenderManager::TakeBackBufferCopy()
 {

@@ -29,7 +29,6 @@ extern bool gDrawStadium;
 extern bool gDraw3DCrowd;
 extern int gHide2DCrowd;
 extern bool gEnableStadiumMemoryQuota;
-extern "C" int fn_8030A838(const cViewVolume* view, const COORD3& min, const COORD3& max);
 void UpdateResourcePollerTime(ResourcePoller* poller);
 extern ResourcePoller* lbl_8061EAE4;
 
@@ -789,7 +788,7 @@ bool cStadium::CullSection(RenderModelGroupSlots* groups, int section)
     if (groups->HasGroup(section)) {
         COORD3 min, max;
         groups->GetBounds(section, min, max);
-        if (!fn_8030A838(lbl_8061FEDC->GetViewVolume(), min, max)) {
+        if (!lbl_8061FEDC->GetViewVolume()->IsBoxVisible(min, max)) {
             groups->Disable(section);
             isVisible = false;
         }

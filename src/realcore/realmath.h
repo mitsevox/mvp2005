@@ -73,7 +73,10 @@ float v3length(const COORD3* vector);
 // The direction of a vector that has a length, with length 1.
 void v3unit(const COORD3* source, COORD3* result);
 void v3sub(int count, const COORD3* left, const COORD3* right, COORD3* result);
+void v3crossprod(const COORD3* left, const COORD3* right, COORD3* result);
 void v3unitcrossprod(const COORD3* left, const COORD3* right, COORD3* result);
+// The dot product of each of count vectors with one.
+void v3dot(int count, const COORD3* source, const COORD3* vector, float* result);
 void MATRIX4_vect3mult3(const COORD3* point, const MATRIX4* matrix, COORD3* result);
 void MATRIX4_vect4mult(const COORD4* vector, const MATRIX4* matrix, COORD4* result);
 void MATRIX4_mult(const MATRIX4* left, const MATRIX4* right, MATRIX4* result);

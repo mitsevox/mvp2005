@@ -47,7 +47,6 @@ extern COORD4 EnvmapColour;
 extern COORD4 field_detail_control;
 extern COORD4 gShadowColour;
 extern COORD4 GlobalDiffuse;
-extern COORD4 JumbotronTextureScaleFactors;
 extern COORD4 camera_position;
 extern COORD4 eye_vector;
 extern COORD4 eye_vector1;
