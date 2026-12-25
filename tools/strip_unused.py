@@ -63,11 +63,18 @@ def unit_ranges(unit):
     return ranges
 
 
+def asm_name(name, address, attributes):
+    """What another object's asm calls a symbol of symbols.txt. dtk puts the address behind the name of a
+    scope:local symbol that another object uses."""
+    return f"{name}_{address:08X}" if "scope:local" in attributes.split() else name
+
+
 def target_symbols(unit):
     """({section: set(names)}, {section: set(names)}, set(names), set(names)): the symbols symbols.txt
     names inside the unit's split ranges, all those it names in the sections the unit has no range for,
     the functions and virtual tables it names in other units, and the names other objects may use: those
     it gives once and does not mark scope:local.
+    A name counts as asm_name has it too, for what linkonce_data.py names so.
     Placeholder names (fn_/lbl_/...) are not kept: a symbol the DOL keeps must carry its real name."""
     ranges = unit_ranges(unit)
     if ranges is None:
@@ -94,7 +101,7 @@ def target_symbols(unit):
                 if name.startswith("_vt."):
                     elsewhere.add(name)
             elif any(start <= addr < end for start, end in ranges[sec]):
-                names[sec].add(name)
+                names[sec].update((name, asm_name(name, addr, line)))
             elif sec == ".text" or name.startswith("_vt."):
                 elsewhere.add(name)
     return names, unsplit, elsewhere, shared

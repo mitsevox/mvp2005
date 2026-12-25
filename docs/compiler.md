@@ -248,6 +248,11 @@ Two build rules came with it (`GameObject` in `configure.py`):
   `.rodata` of the first object that wrote it: cPadInput's constructor reads 1.0 at 0x805A3AD8, in
   `gc/nativepad.cpp`. The asm's copy names that constant as `symbols.txt` does, so for a Matching unit
   `linkonce_data.py --unit` gives ours the same name.
+- **Statics of pooled functions (2026-12-25).** The same holds for the statics of a pooled function
+  and for the functions that destroy them at exit. `cRealmcMutex::Instance` is pooled at 0x80359C58,
+  but its lock and guard are in the `.bss` of the memory card object, and `__tcf_1` is in its `.text`,
+  because GCC writes those two as locals of the object. dtk puts the address behind the name of a
+  local that another object uses (`__tcf_1_80170488`), and the tool gives ours that name too.
 - **Start-up wrapper names (2026-12-23).** `_GLOBAL_.I.<name>` takes the first public definition of
   the file, data included. When a file's data moves from asm to C, the name in `symbols.txt` changes.
   A file without a public name gets its path and six random characters; `init_lists.py` drops those.
