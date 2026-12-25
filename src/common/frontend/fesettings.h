@@ -97,7 +97,7 @@ public:
     void GetUnk07C(int* a, int* b);
     void SetUnk084(int a, int b);
     void GetUnk084(int* a, int* b);
-    void ResetUnk020();
+    void ResetTicker();
 
     // The trade or transaction being put together.
     void SetLinkRow(const DatabaseLinkRow* row);

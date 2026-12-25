@@ -302,7 +302,6 @@ symbol	SetUnk07C__13cFEScreenDataii	0x800C20C0
 symbol	GetUnk07C__13cFEScreenDataPiT1	0x800C20CC
 symbol	SetUnk084__13cFEScreenDataii	0x800C20E0
 symbol	GetUnk084__13cFEScreenDataPiT1	0x800C20EC
-symbol	ResetUnk020__13cFEScreenData	0x800C2100
 symbol	SetUnk59C__13cFEScreenDataPCii	0x800C218C
 symbol	SetUnk644ToCurrent__13cFEScreenData	0x800C2210
 symbol	GetUnk644__C13cFEScreenData	0x800C2248

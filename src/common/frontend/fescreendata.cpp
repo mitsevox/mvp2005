@@ -19,7 +19,7 @@ void cFEScreenData::SetToDefaults()
     ResetUnk000();
     ResetUnk010();
     ResetUnk014();
-    ResetUnk020();
+    ResetTicker();
     mContractPlayer = 0;
     mUnk038 = 0;
     mEmail.Clear();
@@ -245,8 +245,8 @@ void cFEScreenData::GetUnk084(int* a, int* b)
     *b = mUnk088;
 }
 
-// Clears a pair of values, which has no function to set it here.
-void cFEScreenData::ResetUnk020()
+// The line of FTICKER starts from the beginning again.
+void cFEScreenData::ResetTicker()
 {
     mTickerX = 0;
     mTickerTopic = 0;
