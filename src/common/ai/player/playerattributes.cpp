@@ -123,8 +123,9 @@ int cPlayer::GetFieldingBand(float fielding)
     return 3;
 }
 
-// Rolls a chance that falls from 95 percent for the worst fielder to 50 for the best.
-bool cPlayer::Unk8024E468()
+// Rolls whether the pitcher fails to catch a ball hit hard back at them. The chance falls from 95
+// percent for the worst fielder to 50 for the best.
+bool cPlayer::RollFailedCatch()
 {
     const float low = 0.5f;
     const float high = 0.95f;
@@ -420,7 +421,7 @@ int Unk8024F5CC(int rating)
 float cPlayerFieldingTuning::sReturnExtraFeet = 1.0f;
 float cPlayerFieldingTuning::sThrowTargetFeet = 5.0f;
 float cPlayerFieldingTuning::sUnkD564 = 6.0f;
-float cPlayerFieldingTuning::sUnkD568 = 10.0f;
+float cPlayerFieldingTuning::sReachFeet = 10.0f;
 float cPlayerFieldingTuning::sUnkD56C = 12.0f;
 float cPlayerFieldingTuning::sUnkD570 = 0.2f;
 float cPlayerFieldingTuning::sAssistTimeScale = 1.0f;

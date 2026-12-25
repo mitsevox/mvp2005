@@ -138,9 +138,9 @@ struct FielderTask {
     int mUseSelectedCatchPoint;   // 0xA8 1 selects the shared catch point
     int mUnkAC;                   // 0xAC cleared when resetting the first task's options
     int mUnkB0;                   // 0xB0 cleared when made
-    int mUnkB4;                   // 0xB4 cleared when made
-    int mUnkB8;                   // 0xB8 cleared when made
-    int mUnkBC;                   // 0xBC cleared when made
+    int mBobbles;                 // 0xB4 1 when the fielder is to bobble the ball
+    int mDrops;                   // 0xB8 1 when the fielder is to drop the ball
+    int mFailsToCatch;            // 0xBC 1 when the fielder is to fail to catch the ball
     int mUnkC0;                   // 0xC0 cleared when made
     int mUnkC4;                   // 0xC4 cleared when made
     int mUnkC8;                   // 0xC8 eThrowZone bits of the throw, the center when made
@@ -288,26 +288,26 @@ struct LivePlayPredictions {
     LivePlayRank mUnk4B4[9];       // 0x4B4
     COORD3 mUnk520;                // 0x520
     COORD3 mUnk52C;                // 0x52C
-    char mPad538[0xC];             // 0x538 role unknown
-    COORD3 mUnk544;                // 0x544
+    COORD3 mTenFeetPoint;          // 0x538 where a batted ball comes down through ten feet
+    COORD3 mFiveFeetPoint;         // 0x544 and through five feet
     COORD3 mUnk550;                // 0x550
     COORD3 mUnk55C;                // 0x55C
     COORD3 mUnk568;                // 0x568
     char mPad574[0xC];             // 0x574 role unknown
     COORD3 mUnk580;                // 0x580
     COORD3 mUnk58C;                // 0x58C
-    COORD3 mUnk598;                // 0x598
+    COORD3 mOverWallPoint;         // 0x598 where a batted ball goes over the wall
     COORD3 mUnk5A4;                // 0x5A4
     float mUnk5B0;                 // 0x5B0 -1 on reset
     float mUnk5B4;                 // 0x5B4 0 on reset
     float mUnk5B8;                 // 0x5B8 -1 on reset
     float mUnk5BC;                 // 0x5BC -1 on reset
-    char mPad5C0[4];               // 0x5C0 role unknown
-    float mUnk5C4;                 // 0x5C4 -1 on reset
+    float mTenFeetTime;            // 0x5C0 when the ball is at mTenFeetPoint, or -1
+    float mFiveFeetTime;           // 0x5C4 when the ball is at mFiveFeetPoint, or -1
     float mUnk5C8;                 // 0x5C8 -1 on reset
     float mUnk5CC;                 // 0x5CC unknown use; over 1 has the cutoff keep its base
     float mBallEventTime;          // 0x5D0 scene time for a predicted ball event, or -1
-    float mUnk5D4;                 // 0x5D4 -1 on reset
+    float mOverWallTime;           // 0x5D4 when the ball goes over the wall, or -1
     float mUnk5D8;                 // 0x5D8 -1 on reset
     float mUnk5DC;                 // 0x5DC -1 on reset
     LivePlayAction mAction;        // 0x5E0

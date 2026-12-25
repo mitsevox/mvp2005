@@ -317,4 +317,12 @@ inline void cFielderAI::ForgetRecentFielders()
     mPrivate->mRecentFielders.Reset();
 }
 
+// The goal of a standing player's action, or 0 when the player is doing something else.
+static inline cActionGoalUnk2* GetStandGoal(cPlayerAction* action)
+{
+    if (action != 0)
+        return action->mKind == 2 ? (cActionGoalUnk2*)action->mPayload : 0;
+    return 0;
+}
+
 #endif

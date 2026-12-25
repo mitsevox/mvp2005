@@ -482,7 +482,6 @@ symbol	Unk801F7EA4__11cLivePlayAI	0x801F7EA4
 symbol	Unk801F7F60__25FieldingAssignmentOptionsii	0x801F7F60
 symbol	Unk801FB084__25FieldingAssignmentOptions	0x801FB084
 symbol	Unk80205684__13cLivePlayData	0x80205684
-symbol	Unk8020D028__16FielderSlotRulesP7cPlayerG6COORD3T2	0x8020D028
 symbol	GetUnk1C__14cOutCandidates	0x80211E08
 symbol	Unk802138AC__11cLivePlayAIfii	0x802138AC
 symbol	Unk802142C8__11cLivePlayAIi	0x802142C8
@@ -491,9 +490,6 @@ symbol	Unk80216014__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216014
 symbol	Unk80216134__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216134
 symbol	Unk8021638C__11cLivePlayAIP7cPlayeriii	0x8021638C
 symbol	Unk8021646C__11cLivePlayAIP7cPlayeriii	0x8021646C
-symbol	Unk8021A4A0__11cLivePlayAIi	0x8021A4A0
-symbol	Unk80229E50__11cLivePlayAIiiii	0x80229E50
-symbol	Unk80229EF8__11cLivePlayAIiiii	0x80229EF8
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
 symbol	Unk80232084__15cPitcherAIState	0x80232084
@@ -535,7 +531,6 @@ symbol	Unk8024A674__7cPlayerP7cPlayer	0x8024A674
 symbol	Unk8024C0D0__7cPlayer	0x8024C0D0
 symbol	Unk8024D178__7cPlayerP7cPlayer	0x8024D178
 symbol	Unk8024D1A4__7cPlayerRC6COORD3	0x8024D1A4
-symbol	Unk8024E468__7cPlayer	0x8024E468
 symbol	Unk8024F59C__Fi	0x8024F59C
 symbol	Unk8024F5CC__Fi	0x8024F5CC
 symbol	Unk8024F810__12cRunnerWatchiiii	0x8024F810
@@ -966,7 +961,6 @@ symbol	gUnk8061D4B0	0x8061D4B0
 symbol	gUnk8061D4DC	0x8061D4DC
 symbol	gUnk8061D51C	0x8061D51C
 symbol	_21cPlayerFieldingTuning.sUnkD564	0x8061D564
-symbol	_21cPlayerFieldingTuning.sUnkD568	0x8061D568
 symbol	_21cPlayerFieldingTuning.sUnkD56C	0x8061D56C
 symbol	_21cPlayerFieldingTuning.sUnkD570	0x8061D570
 symbol	_21cPlayerFieldingTuning.sUnkD578	0x8061D578

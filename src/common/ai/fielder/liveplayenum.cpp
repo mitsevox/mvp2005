@@ -1188,6 +1188,30 @@ bool FielderSlotRules::IsInInfield(const COORD3& point)
     return GroundLengthSquared(Subtract(point, kMoundPosition)) < 1140.0f * 1140.0f;
 }
 
+// The point nearest a player on the straight way from one point to another, all on the ground.
+COORD3 FielderSlotRules::FindNearestPointOnPath(cPlayer* player, COORD3 from, COORD3 to)
+{
+    from.y = 0.0f;
+    to.y = 0.0f;
+    COORD3 way = Subtract(to, from);
+    COORD3 position = Flatten(player->GetPosition());
+    COORD3 nearest;
+    float length = GroundLengthSquared(way);
+    if (length < 0.0001f) {
+        nearest = from;
+    } else {
+        float share = DotProduct(Subtract(position, from), way);
+        share /= length;
+        if (share < 0.0f)
+            nearest = from;
+        else if (share > 1.0f)
+            nearest = to;
+        else
+            nearest = Add(from, Scale(way, share));
+    }
+    return nearest;
+}
+
 // Whether something that moves in a direction from one point is headed for another: within 75
 // degrees of it along the ground. distance and cosine, where given, get how far apart the points
 // are and the cosine of the angle.
