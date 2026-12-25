@@ -10,25 +10,32 @@
 #include "common/render/native_render_api.h"
 
 // The names of the two kinds of record.
-extern const char* lbl_8061FE14;
-extern const char* lbl_8061FE18;
+const char* gBeastLightTypeName = "cBeastLight";
+const char* gBeastIrradBlockTypeName = "cBeastIrradBlock";
 // The hash of the name of the ballpark's light.
-extern unsigned int lbl_8061FE1C;
-// The ballpark's light, and whether it is still the right one.
-extern int lbl_8061FE20;
-extern cBeastLight* lbl_8061FE84;
+unsigned int gStadiumLightHash = 0;
+// Whether gStadiumLight is still the right one.
+int gIsStadiumLightValid = 0;
 // The lights on the flags of a ballpark whose record has none of its own.
-extern COORD3 lbl_8061FE24[NUM_FLAG_LIGHTS];
-extern COORD3 lbl_8061FE48;
-extern COORD4 lbl_8061FE54[NUM_FLAG_LIGHTS];
+COORD3 gDefaultFlagLightColours[NUM_FLAG_LIGHTS] = {
+    {0.22f, 0.22f, 0.22f}, {0.27f, 0.27f, 0.27f}, {0.25f, 0.25f, 0.25f}
+};
+COORD3 gDefaultFlagAmbient = {0.1f, 0.1f, 0.1f};
+COORD4 gDefaultFlagLightDirections[NUM_FLAG_LIGHTS] = {
+    {0.707f, 0.0f, -0.707f, 1.0f}, {0.707f, 0.0f, 0.707f, 1.0f}, {0.0f, 0.0f, -1.0f, 1.0f}
+};
+// The ballpark's light.
+cBeastLight* gStadiumLight = 0;
+// Where the light stands that makes a player's shadow. The ballpark's assets set it.
+COORD3 gShadowLightPosition = gZeroCoord3;
 // Straight ahead, for a light that is turned to where it comes from.
 extern const COORD4 lbl_80605618;
 
 // Everything is dark until a file is loaded.
 cBeastLight::cBeastLight() : cTunables(0xABA1DAEF), mPlayerShadow(gZeroCoord4), mOverrideFlagLighting(false)
 {
-    if (lbl_8061FE1C == 0)
-        lbl_8061FE1C = 0x18556765;
+    if (gStadiumLightHash == 0)
+        gStadiumLightHash = 0x18556765;
     MEM_clear(mSkyWeight, sizeof(mSkyWeight));
     MEM_clear(mStadiumWeight, sizeof(mStadiumWeight));
     MEM_clear(mGroundWeight, sizeof(mGroundWeight));
@@ -202,9 +209,9 @@ void cBeastLight::Slot8(unsigned int nameHash)
     ScaleColour(mFlagAmbientColour, mFlagAmbientRGB, scale);
     if (lbl_8061E978)
         lbl_8061E978->SetActorLighting(this);
-    if (lbl_8061FEDC)
-        lbl_8061FEDC->SetShadowColour(this);
-    lbl_8061FE20 = 0;
+    if (gRenderManager)
+        gRenderManager->SetShadowColour(this);
+    gIsStadiumLightValid = 0;
 }
 
 // Adds light of one colour, at half its strength, that is spread as harmonics says. The library packs a
@@ -272,18 +279,19 @@ void cBeastLight::UpdateLight(unsigned int area, float* sky, float* stadium, flo
         flags.SetAmbient(flagColour);
     } else {
         for (i = 0; i < NUM_FLAG_LIGHTS; ++i) {
-            EAGL::FloatColour flagColour(lbl_8061FE24[i].x, lbl_8061FE24[i].y, lbl_8061FE24[i].z, 1.0f);
+            EAGL::FloatColour flagColour(gDefaultFlagLightColours[i].x, gDefaultFlagLightColours[i].y,
+                                         gDefaultFlagLightColours[i].z, 1.0f);
             COORD4 direction;
-            direction.x = lbl_8061FE54[i].x;
-            direction.y = lbl_8061FE54[i].y;
-            direction.z = lbl_8061FE54[i].z;
-            direction.w = lbl_8061FE54[i].w;
+            direction.x = gDefaultFlagLightDirections[i].x;
+            direction.y = gDefaultFlagLightDirections[i].y;
+            direction.z = gDefaultFlagLightDirections[i].z;
+            direction.w = gDefaultFlagLightDirections[i].w;
             flags.SetLight(i, direction, flagColour);
         }
-        EAGL::FloatColour flagColour(lbl_8061FE48.x, lbl_8061FE48.y, lbl_8061FE48.z, 1.0f);
+        EAGL::FloatColour flagColour(gDefaultFlagAmbient.x, gDefaultFlagAmbient.y, gDefaultFlagAmbient.z, 1.0f);
         flags.SetAmbient(flagColour);
     }
-    lbl_8061FE20 = 0;
+    gIsStadiumLightValid = 0;
 }
 
 // Works out the light of the field, with its light on the right, as a view sees it.
@@ -352,11 +360,11 @@ void cBeastLight::LightPlayer(cActorRenderClient* body, cActorRenderClient* head
 // Finds the ballpark's light, unless it is known.
 cBeastLight* cBeastLight::Get()
 {
-    if (!lbl_8061FE20) {
-        lbl_8061FE84 = (cBeastLight*)cTunablesList::Get()->Find(0xABA1DAEF, lbl_8061FE1C, 0);
-        lbl_8061FE20 = 1;
+    if (!gIsStadiumLightValid) {
+        gStadiumLight = (cBeastLight*)cTunablesList::Get()->Find(0xABA1DAEF, gStadiumLightHash, 0);
+        gIsStadiumLightValid = 1;
     }
-    return lbl_8061FE84;
+    return gStadiumLight;
 }
 
 // No light comes from anywhere yet.
@@ -420,7 +428,7 @@ void cBeastIrradBlock::Slot8(unsigned int nameHash)
 // The name of the class.
 inline const char* cBeastLight::GetName()
 {
-    return lbl_8061FE14;
+    return gBeastLightTypeName;
 }
 
 // The hash of the name.
@@ -432,7 +440,7 @@ inline unsigned int cBeastLight::GetTypeId()
 // The name of the class.
 inline const char* cBeastIrradBlock::GetName()
 {
-    return lbl_8061FE18;
+    return gBeastIrradBlockTypeName;
 }
 
 // The hash of the name.

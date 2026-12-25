@@ -120,4 +120,11 @@ private:
     char* mUnk198; // 0x198 an array that nothing makes
 };
 
+// Lines of the debug menu.
+extern bool gPoseToGlobalFirst;
+extern bool gDrawSoftBatterShadow;
+// Whether every player gets the thicker bones of one build, and which.
+extern bool gOverrideBoneScaling;
+extern int gBoneScalingIndex;
+
 #endif

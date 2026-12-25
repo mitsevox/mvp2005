@@ -26,6 +26,7 @@
 #include "gamelib/corelib/libnodelinks.h"
 #include "realcore/realmem.h"
 #include "common/render/debugtext.h"
+#include "common/render/native_render_model.h"
 
 #include <cmath>
 #include <stdio.h>
@@ -37,7 +38,6 @@
 extern int lbl_80621518;
 extern bool gOverRideCameraSelection;
 extern int gCameraSelection;
-extern const char* lbl_80620150;
 // Whether the script demo runs.
 extern bool gScriptDemoLoopOn;
 // Whether how big the game's end is comes from the word after it.
@@ -562,9 +562,9 @@ void cScriptManager::StartJumbotronScripts()
     if (gDisableJumbotronContent)
         return;
     cPresentationView* view = mScene->GetLayer(cSceneBase::kJumboLayer);
-    view->SetViewport(lbl_80620150);
+    view->SetViewport(gFullScreenViewportName);
     view->mVisible = 1;
-    lbl_8061FEDC->Unk80316BC0(0);
+    gRenderManager->Unk80316BC0(0);
     ScriptDispatchRequest choice = PickReplay(4);
     if (choice.mReason != REPLAY_NONE) {
         cScriptRequestList list;

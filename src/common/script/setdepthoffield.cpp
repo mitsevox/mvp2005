@@ -28,7 +28,7 @@ void cSetDepthOfField::Begin(cScriptCommandContext* context, int, float, float, 
     cPresentationView* view = context->mPresentationView;
     if (view == context->mScene->GetLayer(cSceneBase::kMainLayer)) {
         const cDepthOfFieldParameters* from = cDepthOfFieldParameters::Find(mDepthOfFieldParamName);
-        lbl_8061FEDC->GetDepthOfField().SetFrom(from);
+        gRenderManager->GetDepthOfField().SetFrom(from);
     }
 }
 

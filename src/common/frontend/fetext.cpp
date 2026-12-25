@@ -209,7 +209,7 @@ void MeasureText(const unsigned short* text, FONT* font, float* left, float* wid
         }
     }
     float screenWidth = 640.0f;
-    if (lbl_8061FEDC->GetWideAspectMode() && !lbl_8061FEDC->GetWideAspectOverride())
+    if (gRenderManager->GetWideAspectMode() && !gRenderManager->GetWideAspectOverride())
         screenWidth = 960.0f;
     float scale = 640.0f / screenWidth;
     *width *= scale;
@@ -270,7 +270,7 @@ int MeasureLine(const unsigned short* text, float limit, FONT* font, int space, 
         float width;
         FONT_getrect16(font, line, 0, 0, &width, 0);
         float screenWidth = 640.0f;
-        if (lbl_8061FEDC->GetWideAspectMode() && !lbl_8061FEDC->GetWideAspectOverride())
+        if (gRenderManager->GetWideAspectMode() && !gRenderManager->GetWideAspectOverride())
             screenWidth = 960.0f;
         width *= 640.0f / screenWidth;
         if (text[i]) {

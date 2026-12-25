@@ -3,5 +3,5 @@
 
 // Updates the selected device flag without changing the other flag bits.
 void PRINT_setdeviceflag(int device, int enabled) {
-    lbl_8062EE60[device].enabled = enabled;
+    gPrintDevices[device].enabled = enabled;
 }

@@ -9,14 +9,20 @@
 #include <string.h>
 
 extern "C" {
-extern unsigned short lbl_80626DD4[26];
-extern char* lbl_80626E08; // Pool base.
-extern char* lbl_80626E0C; // Next unallocated byte.
-extern unsigned int lbl_80626E10; // Reserved bytes.
-extern unsigned short lbl_80626E14; // Cleared when the pool is initialized.
-extern EAGLAnim::FreeBlock* lbl_80626E18[26]; // Type-specific free lists.
-extern EAGLAnim::FreeBlock* lbl_80626E80[256]; // Size-bucket free lists.
-extern int lbl_80627280; // Whether playing backwards takes steps back, not a bin from its start.
+// The memory pool: how large a block of each type is, the pool's memory and the freed blocks.
+unsigned short gTypeSizes[26] = {
+    20, 24, 20, 28, 44, 20, 160, 32, 128, 92, 36, 36, 36,
+    36, 28, 28, 20, 48, 64, 48, 48, 48, 24, 24, 24, 0,
+};
+char* gPoolStart = 0;
+char* gPoolNext = 0; // The first byte that was never given out.
+unsigned int gPoolSize = 0;
+unsigned short gUnk80626E14 = 0; // Cleared when the pool is made.
+EAGLAnim::FreeBlock* gFreeByType[26] = {0};
+EAGLAnim::FreeBlock* gFreeBySize[256] = {0}; // By steps of 16 bytes.
+
+int gStepsBack = 1; // Whether playing backwards takes steps back, not a bin from its start.
+char* gUnk80627284 = 0; // A byte that the library allocates when it starts and never uses.
 }
 
 namespace EAGLAnim {
@@ -175,78 +181,78 @@ void MemoryPoolManager::InitAnimMemoryMapAux(AnimMemoryMap* map) {
 
 // Bytes already carved out of the pool, including blocks on the free lists.
 unsigned int MemoryPoolManager::GetUsedPoolSizeAux() {
-    return lbl_80626E0C - lbl_80626E08;
+    return gPoolNext - gPoolStart;
 }
 
 // Reports capacity that has not yet been carved out of the pool.
 unsigned int MemoryPoolManager::GetFreePoolSizeAux() {
-    return lbl_80626E10 - gMemoryPoolManager->GetUsedPoolSizeAux();
+    return gPoolSize - gMemoryPoolManager->GetUsedPoolSizeAux();
 }
 
 // Allocates a channel from the free list for its kind or carves a new slot.
 void* MemoryPoolManager::NewBlockByIdxAux(unsigned short index) {
-    FreeBlock* block = lbl_80626E18[index];
+    FreeBlock* block = gFreeByType[index];
     if (block == 0) {
-        ((FreeBlock*)lbl_80626E0C)->next = 0;
-        lbl_80626E18[index] = (FreeBlock*)lbl_80626E0C;
-        lbl_80626E0C += lbl_80626DD4[index];
-        block = lbl_80626E18[index];
+        ((FreeBlock*)gPoolNext)->next = 0;
+        gFreeByType[index] = (FreeBlock*)gPoolNext;
+        gPoolNext += gTypeSizes[index];
+        block = gFreeByType[index];
     }
-    lbl_80626E18[index] = block->next;
+    gFreeByType[index] = block->next;
     return block;
 }
 
 // Reuses a size-bucket block or reserves a new block with its bucket in the preceding word.
 void* MemoryPoolManager::NewBlockAux(unsigned int size) {
     unsigned char index = size >> 4;
-    FreeBlock* block = lbl_80626E80[index];
+    FreeBlock* block = gFreeBySize[index];
     if (block != 0) {
-        lbl_80626E80[index] = block->next;
+        gFreeBySize[index] = block->next;
     } else {
-        *(unsigned int*)lbl_80626E0C = index;
-        block = (FreeBlock*)(lbl_80626E0C + sizeof(unsigned int));
-        lbl_80626E0C += ((index + 1) << 4) + sizeof(unsigned int);
+        *(unsigned int*)gPoolNext = index;
+        block = (FreeBlock*)(gPoolNext + sizeof(unsigned int));
+        gPoolNext += ((index + 1) << 4) + sizeof(unsigned int);
     }
     return block;
 }
 
 // Rewinds the allocation cursor and discards both sets of recycled blocks.
 void MemoryPoolManager::ResetPoolAux() {
-    lbl_80626E0C = lbl_80626E08;
+    gPoolNext = gPoolStart;
     for (int i = 255; i >= 0; i--) {
-        lbl_80626E80[i] = 0;
+        gFreeBySize[i] = 0;
     }
     for (int i = 25; i >= 0; i--) {
-        lbl_80626E18[i] = 0;
+        gFreeByType[i] = 0;
     }
 }
 
 // Reserves the shared animation pool and initializes its allocation state.
 void MemoryPoolManager::InitAux(unsigned int size) {
-    lbl_80626E10 = size;
-    lbl_80626E08 = (char*)EAGLInternal::EAGLMalloc(size, "EAGLAnim Memory Pool");
-    lbl_80626E14 = 0;
+    gPoolSize = size;
+    gPoolStart = (char*)EAGLInternal::EAGLMalloc(size, "EAGLAnim Memory Pool");
+    gUnk80626E14 = 0;
     gMemoryPoolManager->ResetPoolAux();
 }
 
 // Returns the pool's original allocation to EAGL.
 void MemoryPoolManager::CleanupAux() {
-    EAGLInternal::EAGLFree(lbl_80626E08, lbl_80626E10);
+    EAGLInternal::EAGLFree(gPoolStart, gPoolSize);
 }
 
 // Recycles a channel into the free list for its allocation kind.
 void MemoryPoolManager::FreeBlockByIdxAux(unsigned short index, void* block) {
     FreeBlock* freeBlock = (FreeBlock*)block;
-    freeBlock->next = lbl_80626E18[index];
-    lbl_80626E18[index] = freeBlock;
+    freeBlock->next = gFreeByType[index];
+    gFreeByType[index] = freeBlock;
 }
 
 // The size bucket is stored immediately before the data returned to the caller.
 void MemoryPoolManager::FreeBlockAux(void* block) {
     unsigned int index = ((unsigned int*)block)[-1];
     FreeBlock* freeBlock = (FreeBlock*)block;
-    freeBlock->next = lbl_80626E80[index];
-    lbl_80626E80[index] = freeBlock;
+    freeBlock->next = gFreeBySize[index];
+    gFreeBySize[index] = freeBlock;
 }
 
 // The loaded map owns embedded players. Recycle separately allocated players by kind.
@@ -4258,7 +4264,7 @@ bool FnDeltaQFast::EvalSQT(float time, float* pose, const BoneMask* mask) {
                     mNextKey = mKey;
                 }
                 DeltaQFastPhysical* physical = (DeltaQFastPhysical*)(mBins + bin * mBinSize);
-                bool restart = key < mKey && !lbl_80627280;
+                bool restart = key < mKey && !gStepsBack;
                 int cachedBinFrame;
                 if (mKey == -1 || bin != cachedBin || binFrame == 0 || restart) {
                     for (int i = 0; i < map->mNumBones; i++) {
@@ -4407,7 +4413,7 @@ bool FnDeltaQFast::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
                 mNextKey = mKey;
             }
             DeltaQFastPhysical* physical = (DeltaQFastPhysical*)(mBins + bin * mBinSize);
-            bool restart = key < mKey && !lbl_80627280;
+            bool restart = key < mKey && !gStepsBack;
             int cachedBinFrame;
             if (mKey == -1 || bin != cachedBin || restart) {
                 for (int i = 0; i < map->mNumBones; i++) {
@@ -4610,7 +4616,7 @@ bool FnDeltaF3::EvalSQT(float time, float* pose, const BoneMask* mask) {
     int binFrame = key & binMask;
     const DeltaF3Physical* physical = map->GetBin(bin);
     COORD4 step;
-    bool restart = key < mKey && !lbl_80627280;
+    bool restart = key < mKey && !gStepsBack;
     int cachedBinFrame;
     if (key == mNextKey) {
         COORD4* current = mCurrentSamples;
@@ -4783,7 +4789,7 @@ bool FnDeltaF3::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
             i++;
         } while (i < map->mNumBoneOffsets);
     }
-    bool restart = key < mKey && !lbl_80627280;
+    bool restart = key < mKey && !gStepsBack;
     int cachedBinFrame;
     if (key == mNextKey) {
         COORD4* current = mCurrentSamples;
@@ -4992,7 +4998,7 @@ bool FnDeltaQ::EvalSQT(float time, float* pose, const BoneMask* mask) {
         DeltaQPhysical* physical = (DeltaQPhysical*)(mBins + bin * mBinSize);
         const unsigned char* bones = map->mBones;
         COORD4 step;
-        bool restart = key < mKey && !lbl_80627280;
+        bool restart = key < mKey && !gStepsBack;
         int cachedBinFrame;
         if (mKey == -1 || bin != cachedBin || binFrame == 0 || restart) {
             for (int i = 0; i < map->mNumBones; i++) {
@@ -5152,7 +5158,7 @@ bool FnDeltaQ::EvalSQTMasked(float time, const BoneMask* mask, float* pose) {
         DeltaQPhysical* physical = (DeltaQPhysical*)(mBins + bin * mBinSize);
         const unsigned char* bones = map->mBones;
         COORD4 step;
-        bool restart = key < mKey && !lbl_80627280;
+        bool restart = key < mKey && !gStepsBack;
         int cachedBinFrame;
         if (mKey == -1 || bin != cachedBin || binFrame == 0 || restart) {
             for (int i = 0; i < map->mNumBones; i++) {
@@ -5359,7 +5365,7 @@ bool FnDeltaF1::EvalSQT(float time, float* pose, const BoneMask* mask) {
     int binMask = map->GetBinMask();
     int binFrame = key & binMask;
     const unsigned short* physical = map->GetBin(bin);
-    bool restart = key < mKey && !lbl_80627280;
+    bool restart = key < mKey && !gStepsBack;
     int cachedBinFrame;
     if (key == mNextKey) {
         float* current = mCurrentSamples;
@@ -5509,7 +5515,7 @@ bool FnDeltaF1::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
             i++;
         } while (i < map->mNumBoneOffsets);
     }
-    bool restart = key < mKey && !lbl_80627280;
+    bool restart = key < mKey && !gStepsBack;
     int cachedBinFrame;
     if (key == mNextKey) {
         float* current = mCurrentSamples;

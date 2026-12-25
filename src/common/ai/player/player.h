@@ -1488,6 +1488,14 @@ enum eLookState {
 
 // What a fielder has to react to, worked out from the ball as it leaves the bat.
 struct cBallReaction {
+    cBallReaction(int slowBall)
+    {
+        mAlternate = 0;
+        mPassingBall = 0;
+        mSlowBall = slowBall;
+        mFastBall = 0;
+    }
+
     int mSlowBall;    // 0x0 the ball is slow
     int mFastBall;    // 0x4 the ball is fast
     int mPassingBall; // 0x8 the ball's path passes within 20 feet of the fielder

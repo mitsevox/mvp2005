@@ -7,6 +7,8 @@
 #include "eagl/singledraw.h"
 #include "realcore/realmath.h"
 
+class cTPScene;
+
 struct cRenderQuad {
     enum {
         CORNERS = 4
@@ -16,10 +18,10 @@ struct cRenderQuad {
     EAGL::Colour mColour;           // 0x04
     COORD4 mPoints[CORNERS];        // 0x08
     COORD4 mTexturePoints[CORNERS]; // 0x48
-    int mUnk88;                     // 0x88 only the pool uses it
-    int mUnk8C;                     // 0x8C the same
-    int mGroup;                     // 0x90 what is drawn or removed together; the pool's layer
-    int mUnk94;                     // 0x94 only the pool uses it
+    int mLayer;                     // 0x88 the lowest is drawn first; only the pool uses it
+    int mOrder;                     // 0x8C when it was added, among those of one layer; the same
+    int mGroup;                     // 0x90 what is drawn or removed together
+    cTPScene* mScene;               // 0x94 is drawn in its place if it is set; only the pool uses it
 };
 
 #endif

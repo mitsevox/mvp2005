@@ -248,6 +248,9 @@ struct LivePlayRank {
     float mDistance;             // 0x08 distance used to break ties
 };
 
+// Puts the lowest score first, for qsort.
+int CompareLivePlayScores(const void* left, const void* right);
+
 // Slots or bases in order of a score. The name is ours.
 struct LivePlayRanking {
     LivePlayRanking(cLivePlayData* data) : mData(data), mSorted(0) {}

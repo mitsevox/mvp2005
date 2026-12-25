@@ -18,15 +18,22 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The words that Register gives for each choice, with commas between them.
-extern const char* lbl_8061FBEC; // the types of emitter
-extern const char* lbl_8061FC38; // the blends
-extern const char* lbl_8061FBF0; // the textures, of four letters each
-extern const char* lbl_8061FC3C; // whether an effect starts again
-// The names of the effects' records, in the order of eParticleEffect.
-extern const char* lbl_8061FBF4[NUM_FX];
 // The render method's first input. It is not used.
-extern int lbl_8061FBDC[4];
+int gFxParameters[4] = {0, 0, 0, 0};
+// The words that Register gives for each choice, with commas between them: the types of emitter, the
+// textures, the blends, and whether an effect starts again.
+const char* gFxEmitterWords = "Default (Movement)),Simplified,Cloned,";
+const char* gFxTextureWords =
+    "blbs,brst,ddit,ddus,flar,smkl,smks,spkt,sprk,tral,txt1,txt2,txt3,txt4,txt5,txt6,";
+// The names of the effects' records, in the order of eParticleEffect.
+const char* gFxNames[NUM_FX] = {
+    "fx_persistent", "fx_homerun_fireworks_01", "fx_homerun_fireworks_02", "fx_homerun_fireworks_03",
+    "fx_eog_fireworks_01", "fx_eog_ws_fireworks_01", "fx_eog_ws_fireworks_02", "fx_eog_ws_fireworks_03",
+    "fx_eog_ws_fireworks_04", "fx_fireworks_05", "fx_fireworks_06", "fx_dustslide", "fx_dustslide2",
+    "fx_dustslide3", "fx_explode", "fx_hit", "fx_test_system"
+};
+const char* gFxBlendWords = "Additive Z,Additive No Z,Alpha Z,Alpha No Z,";
+const char* gFxRestartWords = "Emit Once,Loop,";
 
 // Numbers from -1 to 1. Each emitter starts at a place of its own in the list.
 enum {
@@ -38,14 +45,26 @@ extern float lbl_806E10E4[NUM_RANDOMS];
 enum {
     NUM_TANGENTS = 90
 };
-extern float gTangents[NUM_TANGENTS];
-// The corners of a particle's picture, from its middle.
-extern COORD2 gParticleCorners[4];
+float gTangents[NUM_TANGENTS] = {
+    -57.29004f, -19.08113f, -11.43006f, -8.144347f, -6.313756f, -5.144556f, -4.331476f, -3.73205f,
+    -3.270853f, -2.904211f, -2.60509f, -2.355853f, -2.144507f, -1.96261f, -1.804048f, -1.664279f,
+    -1.539865f, -1.428148f, -1.327045f, -1.234897f, -1.150369f, -1.072369f, -1.0f, -0.932515f, -0.869287f,
+    -0.809784f, -0.753554f, -0.700208f, -0.649408f, -0.600861f, -0.554309f, -0.509525f, -0.466308f,
+    -0.424475f, -0.383864f, -0.344328f, -0.305731f, -0.267949f, -0.230868f, -0.19438f, -0.158384f,
+    -0.122785f, -0.087489f, -0.052408f, -0.017455f, 0.017455f, 0.052408f, 0.087489f, 0.122785f, 0.158384f,
+    0.19438f, 0.230868f, 0.267949f, 0.305731f, 0.344328f, 0.383864f, 0.424475f, 0.466308f, 0.509525f,
+    0.554309f, 0.600861f, 0.649408f, 0.700208f, 0.753554f, 0.809784f, 0.869287f, 0.932515f, 1.0f,
+    1.072369f, 1.150369f, 1.234897f, 1.327045f, 1.428148f, 1.539865f, 1.664279f, 1.804048f, 1.96261f,
+    2.144507f, 2.355853f, 2.60509f, 2.904211f, 3.270853f, 3.73205f, 4.331476f, 5.144556f, 6.313756f,
+    8.144347f, 11.43006f, 19.08113f, 57.29003f
+};
 // Three switches for the particles. Nothing sets the first one, the second one is set for each view,
 // and the third one is in the debug menu.
-extern int gHideParticles;
+int gHideParticles = 0;
 extern int gShowParticles;
 extern bool gDrawParticles;
+// The corners of a particle's picture, from its middle.
+COORD2 gParticleCorners[4] = {{0.5f, 0.5f}, {-0.5f, 0.5f}, {-0.5f, -0.5f}, {0.5f, -0.5f}};
 
 // Makes room for the vertices and works out the sines and cosines.
 cParticleBuffer::cParticleBuffer(int capacity)
@@ -87,7 +106,7 @@ void cParticleBuffer::SetUp(EAGL::TAR* texture)
     mDrawArray.SetGeoPrim(&mGeoPrim);
     Lock();
     mDrawArray.SetParamName("Parameters");
-    mDrawArray.SetVar("Parameters", lbl_8061FBDC, sizeof(int), 1);
+    mDrawArray.SetVar("Parameters", gFxParameters, sizeof(int), 1);
     mDrawArray.SetVar("Coordinates", mCoordinates, sizeof(COORD3), mCapacity * VERTICES);
     mDrawArray.SetVar("UV", mTextureCoordinates, sizeof(COORD2), mCapacity * VERTICES);
     mDrawArray.SetVar("Colours", mColours, sizeof(EAGL::Colour), mCapacity * VERTICES);
@@ -135,7 +154,7 @@ void cParticleBuffer::SetTexture(EAGL::TAR* texture)
 void cParticleBuffer::Draw(int clear)
 {
     if (mCount > 0) {
-        cRenderManager* renderManager = lbl_8061FEDC;
+        cRenderManager* renderManager = gRenderManager;
         renderManager->DisableDepthWrites();
         mDrawArray.Draw(mCount * VERTICES);
         renderManager->EnableDepthWrites();
@@ -334,14 +353,14 @@ void cParticleEmitter::LoadTexture()
     ReleaseTexture();
     if (assetManager && assetManager->HasStadiumShapes()) {
         int name = mTextureName;
-        int length = strlen(lbl_8061FBF0);
+        int length = strlen(gFxTextureWords);
         int place = 0;
         char shapeName[] = "NONE";
         for (int i = 0; i < length; ++i) {
-            if (lbl_8061FBF0[i] == ',') {
+            if (gFxTextureWords[i] == ',') {
                 ++place;
             } else if (place == name) {
-                strncpy(shapeName, &lbl_8061FBF0[i], 4);
+                strncpy(shapeName, &gFxTextureWords[i], 4);
                 SHAPE* shape = assetManager->FindStadiumShape(shapeName);
                 if (shape)
                     mTexture = new EAGL::TAR(shape);
@@ -363,9 +382,9 @@ void cParticleEmitter::Register()
 {
     SetTag("emt");
     BeginGroup("Common");
-    AddEnum("EmitterType", &mType, lbl_8061FBEC);
-    AddEnum("GeoPrimStateType", &mBlend, lbl_8061FC38);
-    AddEnum("Texture", &mTextureName, lbl_8061FBF0);
+    AddEnum("EmitterType", &mType, gFxEmitterWords);
+    AddEnum("GeoPrimStateType", &mBlend, gFxBlendWords);
+    AddEnum("Texture", &mTextureName, gFxTextureWords);
     AddFloat("ParticleLife", &mLife.mValue, "0,25,0.1", 0);
     AddFloat("ParticleLifeVar", &mLife.mVariance, "0,25,0.1", 0);
     AddFloat("StartSize", &mStartSize, "0,300,5", 0);
@@ -484,7 +503,7 @@ void cFxSystem::Register()
     BeginGroup("Emitters");
     sprintf(name, "0,%i,1", MAX_EMITTERS);
     AddInt("NumEmitters", &mNumEmitters, name, 0);
-    AddEnum("Looping", &mLooping, lbl_8061FC3C);
+    AddEnum("Looping", &mLooping, gFxRestartWords);
     for (int i = 0; i < MAX_EMITTERS; ++i) {
         sprintf(group, "Emitter%i", i + 1);
         BeginGroup(group);
@@ -693,9 +712,9 @@ void cParticleManager::Update()
         EAGL::Transform facing;
         ((cTPScene*)mOwner)->mDrawnLayer->mCameraView->CopyFacingTransform(&facing);
         cTPScene* scene = (cTPScene*)mOwner;
-        lbl_8061FEDC->DisableDepthWrites();
+        gRenderManager->DisableDepthWrites();
         scene->mStadium->DrawCamAligned(facing);
-        lbl_8061FEDC->EnableDepthWrites();
+        gRenderManager->EnableDepthWrites();
         scene->mStadium->DrawUserAligned(facing);
         scene->mStadium->DrawNet();
         return;
@@ -886,9 +905,9 @@ void cParticleManager::Update()
     EAGL::Transform facing;
     ((cTPScene*)mOwner)->mDrawnLayer->mCameraView->CopyFacingTransform(&facing);
     cTPScene* scene = (cTPScene*)mOwner;
-    lbl_8061FEDC->DisableDepthWrites();
+    gRenderManager->DisableDepthWrites();
     scene->mStadium->DrawCamAligned(facing);
-    lbl_8061FEDC->EnableDepthWrites();
+    gRenderManager->EnableDepthWrites();
     scene->mStadium->DrawUserAligned(facing);
     scene->mStadium->DrawNet();
 }
@@ -959,7 +978,7 @@ void cParticleManager::LoadSystems()
 {
     cFxSystem* system;
     for (int i = 0; i < NUM_FX; ++i) {
-        mSystems[i] = cFxSystem::Find(HashString(lbl_8061FBF4[i], 0));
+        mSystems[i] = cFxSystem::Find(HashString(gFxNames[i], 0));
         system = mSystems[i];
         if (system)
             system->LoadEmitters();
@@ -975,7 +994,7 @@ void cParticleManager::LoadSystems()
 void cParticleManager::ReleaseSystems()
 {
     for (int i = 0; i < NUM_FX; ++i) {
-        cFxSystem* system = cFxSystem::Find(HashString(lbl_8061FBF4[i], 0));
+        cFxSystem* system = cFxSystem::Find(HashString(gFxNames[i], 0));
         if (system)
             system->ReleaseEmitters();
     }
