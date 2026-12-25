@@ -187,7 +187,8 @@ struct FieldingTimes {
     float mStickTime;            // 0x10 seconds counted for the stick, as mElapsed
     float mStickStart;           // 0x14 when the stick may pick a fielder
     float mStickLength;          // 0x18 for how many seconds after that
-    int mStickSwitches;          // 0x1C counts the pushes that ended that time
+    int mStickSwitches;          // 0x1C counts what ended that time: a push of the stick, or a ball
+                                 //      about to pass close to the fielder
     int mUseOptions;             // 0x20 1 while the play's options give the fielder to switch to
 };
 

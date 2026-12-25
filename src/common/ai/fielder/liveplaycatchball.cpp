@@ -35,7 +35,7 @@ void cLivePlayAI::FieldBall()
     float wait = 0.0f;
     if (IsUserFielding() == 1) {
         if (IsOutfieldSlot(mTaskFielderSlot) == 1
-            && (mSituation.mUnk0 == 1 || (mSituation.mUnk0 == 2 && ball->mAction != 3)))
+            && (mSituation.mUnk0 == 1 || (mSituation.mUnk0 == 2 && ball->mAction != BALL_THROWN)))
             mAssistTime += 0.5f;
     } else if (record->mUnk54 > 0.0f) {
         if (IsOutfieldSlot(mTaskFielderSlot))
@@ -213,7 +213,7 @@ float cLivePlayAI::GuessBatterTime(cPlayer* fielder)
     float error = mScene->RandomFloat(0.2f, __FILE__, __LINE__) + -0.1f;
     error *= 1.1f - fielder->mFielding;
     error += 1.0f;
-    float time = mScene->mUnk700->mRunnerAI->EstimateRunnerTime(9, BASE_FIRST);
+    float time = mScene->mUnk700->mRunnerAI->EstimateRunnerTime(kSlotBatter, BASE_FIRST);
     time *= error;
     return time + mScene->GetFrameTime();
 }

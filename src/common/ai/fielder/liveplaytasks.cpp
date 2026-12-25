@@ -4561,11 +4561,12 @@ void cLivePlayAI::UpdateWhenBallHolderNotPrimary()
 // one, other than the pitcher, the hurt fielder and the one in slot, for whom the stick points
 // best to the ball or the way they face; both have to be infielders, or neither. It is nobody when
 // the stick steers the current one to the ball, when the ball will pass within 12 feet of them,
-// and, with the fielding mode 1, from an infielder.
+// and, with the fielding mode 1, from an infielder. A ball that will pass that close also counts as
+// a push of the stick, so UpdateUserFielder stops looking at the stick.
 int cLivePlayAI::FindFielderInDirection(int slot)
 {
     cPlayer* fielder = mScene->GetLineupPlayer(4, slot);
-    int infielder = fielder->IsInfieldSlot();
+    bool infielder = fielder->IsInfieldSlot();
     if (mFielderAI->IsSceneOptionMode1() && infielder)
         return -1;
     cBallActor* ball = mBall;
@@ -4585,7 +4586,7 @@ int cLivePlayAI::FindFielderInDirection(int slot)
     int choice = -1;
     if (!IsSteeringToBall(slot)) {
         cCameraView view(mScene);
-        const char* camera = mScene->GetLayerCamera(1)->GetFieldingCamera();
+        const char* camera = mScene->GetLayerCamera(cSceneBase::kMainLayer)->GetFieldingCamera();
         if (camera)
             view.SetTunables(cCameraBasic::Find(camera), true, 0);
         view.Place(1);
@@ -4981,7 +4982,7 @@ float cLivePlayAI::GetCatchAssistTime(cPlayer* fielder)
 bool cLivePlayAI::IsFielderInView(int slot)
 {
     cCameraView view(mScene);
-    const char* camera = mScene->GetLayerCamera(1)->GetFieldingCamera();
+    const char* camera = mScene->GetLayerCamera(cSceneBase::kMainLayer)->GetFieldingCamera();
     if (camera)
         view.SetTunables(cCameraBasic::Find(camera), true, 0);
     view.Place(1);
@@ -5049,7 +5050,7 @@ int cLivePlayAI::FindNextUserFielder(int check)
     cBallActor* ball = mScene->mBall;
     if (!ball)
         return -1;
-    bool hit = ball->mAction == 1 || ball->mLastAction == 1;
+    bool hit = ball->mAction == BALL_HIT || ball->mLastAction == BALL_HIT;
     if (!hit)
         mTimes.mUseOptions = 0;
     if (mTimes.mUseOptions == 1 && mSituation.mOptions.mCount > 1) {
@@ -5091,7 +5092,7 @@ int cLivePlayAI::FindNextUserFielder(int check)
         float ground = ball->FindNextEventTime(FLIGHT_GROUND, ball->mFlightTime);
         if (ground > 0.0f && ball->mFlightTime < ground)
             infielders = true;
-        if (ball->mAction == 3 || ball->mLastAction == 3)
+        if (ball->mAction == BALL_THROWN || ball->mLastAction == BALL_THROWN)
             infielders = true;
     }
     int choice = FindNearestFielder(current, infielders, check);
@@ -5149,7 +5150,9 @@ void cLivePlayAI::FindPlayersInView(PlayerInView* found, int* count, cCameraView
 // Switches the user to another fielder when the current one is not good for the ball. It does
 // nothing with the fielding mode 2, and with mode 1 the game runs the new one at first.
 // At the start of the play the choice comes from the play's options. From 0.2 seconds on, for two
-// seconds, the first push of the stick picks the fielder it points to, but not from the catcher.
+// seconds, the first push of the stick picks the fielder it points to, but not from the catcher; a
+// ball that will pass within 12 feet of the current one ends that time early, unless they are an
+// infielder in mode 1.
 // After 0.8 seconds an outfielder gives way to the fielder nearest the ball. An infielder does
 // when a batted ball in fair ground has passed them by 20 feet at over 20 miles an hour and the
 // user does not steer them to it; if that leaves an outfielder, the user gets them.
@@ -5201,7 +5204,8 @@ void cLivePlayAI::UpdateUserFielder()
         COORD3 position = ball->GetPosition();
         if (position.x > 0.0f && position.z > 0.0f
             && (mSituation.mUnk0 == 1
-                || (mSituation.mUnk0 == 2 && ball->mAction != 3 && ball->mLastAction != 3))) {
+                || (mSituation.mUnk0 == 2 && ball->mAction != BALL_THROWN
+                    && ball->mLastAction != BALL_THROWN))) {
             COORD3 direction = gZeroCoord3;
             int pushed = mFielderAI->ReadFieldingDirection(&direction);
             bool steering = IsSteeringToBall(slot);
@@ -5241,7 +5245,7 @@ void cLivePlayAI::UpdateUserFielder()
                 }
             } else {
                 COORD3 position = mScene->mBall->GetPosition();
-                if (position.y > 78.0)
+                if (position.y > 6.5 * 12.0)
                     return;
                 choice = FindNearestFielder(
                     slot, slot == INFIELD_PITCHER || slot == INFIELD_CATCHER, 1);
@@ -5310,7 +5314,7 @@ float cLivePlayAI::GetElapsedFieldingTime()
 // current one is not.
 void cLivePlayAI::SwitchToNearestFielder()
 {
-    if (mBall->mAction != 1)
+    if (mBall->mAction != BALL_HIT)
         return;
     int current = -1;
     if (mFielderAI->mPrimaryFielderCount)
@@ -5330,10 +5334,10 @@ void cLivePlayAI::SwitchToNearestFielder()
     cBallActor* ball = mScene->mBall;
     if (!ball)
         return;
-    if (ball->mAction != 1 && ball->mAction != 4)
+    if (ball->mAction != BALL_HIT && ball->mAction != BALL_LOOSE)
         return;
     COORD3 position = ball->GetPosition();
-    if (position.y > 78.0 && seen == 1)
+    if (position.y > 6.5 * 12.0 && seen == 1)
         return;
     LivePlayRank ranks[9];
     COORD3 point = gZeroCoord3;
