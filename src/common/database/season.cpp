@@ -84,11 +84,6 @@ int fn_80569128(cSeasonSchedule* schedule);
 
 int fn_805421B8(cAudioNames* names, const char* name);
 
-// Players and rosters: signs an organization's players for the spring, and puts one club's lineups in order
-// after an injury.
-void fn_80560B44(unsigned int organization, int day, int unk);
-void fn_80562E34(unsigned int team);
-
 }
 
 // Nothing is made before the season is played.
@@ -254,12 +249,12 @@ void cSeason::ClientSlot5()
             unsigned int count = database->CountPayloadRows();
             unsigned int user = lbl_8061930C->GetLabelRowWord(0);
             int today = database->GetCurrentDay();
-            int day = fn_8056681C(data.mSchedule, today);
+            int week = fn_8056681C(data.mSchedule, today);
             for (unsigned int row = 0; row < count; ++row) {
                 unsigned int organization = database->GetPayloadRowKey(row);
                 if (organization != user && database->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
                     SYNCTASK_run(0);
-                    fn_80560B44(organization, day, 0);
+                    DividePlayers(organization, week, 0);
                 }
             }
         }
@@ -981,7 +976,7 @@ int cSeason::Resume(int isUser)
     case SEASON_STOP_INJURY: {
         unsigned int team = lbl_8061930C->GetPlayerTeam(mPlayer);
         if (team)
-            fn_80562E34(team);
+            FixLineups(team);
         mState = SEASON_IDLE;
         mStop = SEASON_STOP_NONE;
         mPlayer = 0;
