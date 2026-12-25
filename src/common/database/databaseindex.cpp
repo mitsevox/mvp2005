@@ -256,7 +256,8 @@ void DatabaseAuxiliaryTailRow16Index::Transfer(char*& cursor, DatabaseBufferTran
     transfer.TransferBytes(cursor, mRows, 3250 * sizeof(Row));
 }
 
-// The columns of all tables by their names, made with the first table, and how many tables use them.
+// The columns of all tables by their names, made with the first table, and how many tables have been
+// made. The count only goes up, and nothing else reads it.
 cHashTable* gColumns = 0;
 unsigned int gNumColumnUsers = 0;
 // What a column without text gives.

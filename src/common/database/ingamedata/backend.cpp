@@ -1644,7 +1644,8 @@ void cGameConditions::SetStadium(int stadium)
     }
 }
 
-// Four chances in percent for each stadium: in April, in May and June, in July and August, and later.
+// Four chances in percent for each stadium: in March and April, in May and June, in July and August,
+// and in the rest of the year.
 cStadiumChances gStadiumChances[90] = {
     { 8, { 10, 0, 0, 10 } }, { 17, { 40, 20, 0, 40 } }, { 25, { 40, 20, 0, 40 } }, { 0, { 10, 0, 0, 10 } },
     { 4, { 30, 10, 0, 30 } }, { 13, { 30, 10, 0, 30 } }, { 3, { 30, 10, 0, 30 } },

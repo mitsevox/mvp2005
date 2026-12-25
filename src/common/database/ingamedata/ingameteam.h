@@ -855,8 +855,8 @@ public:
 // A random number from zero up to one.
 float GetRandomFraction();
 
-// The chance in percent that a player sits out, by his freshness in tens and the club's rest days
-// in pairs.
+// The chance in percent that a player sits out, by his freshness in tens. Only the first column is
+// read.
 extern int gRestChances[10][5];
 
 // Limits a ranking to the players it accepts; without one every player counts.

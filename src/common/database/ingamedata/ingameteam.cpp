@@ -1637,8 +1637,8 @@ void cInGameTeam::RestTiredPlayers(int seasonPart)
     }
 }
 
-// The chance in percent that a player sits out, by his freshness in tens and the club's rest days
-// in pairs.
+// The chance in percent that a player sits out, by his freshness in tens. The five columns go down from
+// left to right, but the game reads only the first (GetRestChances).
 int gRestChances[10][5] = {
     { 100, 100, 100, 100, 0 },
     { 100, 100, 100, 60, 0 },
@@ -1652,7 +1652,8 @@ int gRestChances[10][5] = {
     { 0, 0, 0, 0, 0 },
 };
 
-// The chance in percent that the player at each position sits out.
+// The chance in percent that the player at each position sits out. The column is always the first,
+// because seasonPart is 0, 1 or 2 (eSeasonPart).
 void cInGameTeam::GetRestChances(int* chances, int seasonPart)
 {
     int column = Clamp((seasonPart - 1) / 2, 0, 5);

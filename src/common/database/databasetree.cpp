@@ -15,7 +15,7 @@ extern "C" int fn_8035300C(DatabaseNodeTreeOwner* owner, int key, int attachment
 extern "C" int fn_80353110(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int filter,
                            DatabaseTreeAttachmentPayload& output);
 
-// The years of all players, and the one to look at first for a free place.
+// The years of all players, and the place where the search for a free one starts.
 DatabaseTreeAttachment* gTreeAttachments = 0;
 unsigned int gNextTreeAttachment = 0;
 // The end of every branch: its links lead back to itself.

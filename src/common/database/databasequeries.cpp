@@ -72,24 +72,6 @@ void fn_8052BF14(DatabasePairedRowArray* schedule, int game, cBackend* backend);
 // The year of a date.
 inline int GetDateYear(const PackedCalendarDate& date) { return date.year; }
 
-// What a player's overall rating is made from. The ratings are from 0 to 1.
-struct PlayerOverall {
-    int mPosition;              // 0x00
-    int mStarPower;                 // 0x04 0 to 5
-    float mStamina;             // 0x08
-    float mFastballVelocity;                // 0x0C
-    float mFastballControl;     // 0x10
-    int mPitchTypes[4];         // 0x14 the pitches after the fastball; 0 for none
-    float mPitchControl[4];     // 0x24
-    float mPitchMovement[4];    // 0x34
-    float mPower[2];            // 0x44 against each hand
-    float mContact[2];          // 0x4C the same
-    float mArmStrength;         // 0x54
-    float mArmAccuracy;         // 0x58
-    float mSpeed;               // 0x5C
-    float mFielding;            // 0x60
-};
-
 extern "C" void fn_8059AC80(DatabaseStoredRow* row, unsigned short* text, unsigned int capacity);
 
 extern "C" void fn_8059BD58(DatabaseStoredRow* row, unsigned int amount);
