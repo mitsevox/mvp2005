@@ -103,7 +103,6 @@ void MeasureHeadFiles();
 void LoadProgressBuffer();
 void ReleaseProgressBuffer();
 
-extern "C" void fn_80308B5C(RenderModelCollection* collection);
 extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" int GetResourceFileSize(const char* path);
 extern "C" void* LoadResourceArchiveHeader(const char* path, int flags);
@@ -965,7 +964,7 @@ public:
           mBattingMiniModeCircleOfDeath2ShapeFile(0)
     {
         Release();
-        fn_80308B5C(&mCrowdInstances);
+        mCrowdInstances.Release();
     }
     ~cStadiumAssets() { Release(); }
 
