@@ -34,9 +34,6 @@ extern int lbl_8061A48C;
 // Whether the letter beside the e-mail command is on: it flies in when it goes off.
 extern bool sIsEmailIconShown;
 
-// Fills the open places in the lineups and the pitching staff of a team.
-extern "C" void fn_80562E34(unsigned int team);
-
 // Settles whose turn it is when nobody has been chosen yet.
 void cFEFMgrDecision::Init() {
     cFEMenuScreen::Init();
@@ -397,7 +394,7 @@ void cFEFMgrDecision::OnFixRosterAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        fn_80562E34(screen->mTeamToFix);
+        FixLineups(screen->mTeamToFix);
         unsigned int team = 0;
         int problem = 0;
         if (!season->CheckUserRosters(&team, &problem)) {

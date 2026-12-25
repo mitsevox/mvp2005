@@ -28,9 +28,6 @@
 
 #include <stdio.h>
 
-// Fills the open places in the lineups and the pitching staff of a team.
-extern "C" void fn_80562E34(unsigned int team);
-
 // Starts with nothing looked up or chosen.
 cFELineupPitching::cFELineupPitching(const char* name, bool visible, bool enabled, int x, int y,
                                      int width, int height, int layer)
@@ -890,7 +887,7 @@ void cFELineupPitching::OnPitchersAnswer(int choice, cFEMenuScreen* owner) {
         if (!lbl_8061930C->GetOrganization(screen->mTeamToFix)) {
             RebuildTeam(screen->mTeamToFix);
         } else {
-            fn_80562E34(screen->mTeamToFix);
+            FixLineups(screen->mTeamToFix);
             unsigned int team = 0;
             int problem = 0;
             if (!cSeason::Get()->CheckUserRosters(&team, &problem))

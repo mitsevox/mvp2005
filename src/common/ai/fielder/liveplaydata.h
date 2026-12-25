@@ -143,7 +143,7 @@ struct FielderTask {
     int mUnkBC;                   // 0xBC cleared when made
     int mUnkC0;                   // 0xC0 cleared when made
     int mUnkC4;                   // 0xC4 cleared when made
-    int mUnkC8;                   // 0xC8 eThrowZone bits of the throw to catch, the center when made
+    int mUnkC8;                   // 0xC8 eThrowZone bits of the throw, the center when made
     int mUnkCC;                   // 0xCC -1 when made
     int mUnkD0;                   // 0xD0 cleared when made
     int mUnkD4;                   // 0xD4 cleared when made
