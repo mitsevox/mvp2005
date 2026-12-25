@@ -53,7 +53,8 @@ void cFEPosRanking::OnEnter() {
     LoadRankings();
     ListPlayers();
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, Unk80459224, 0, true, true, true, true);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, Unk80459224, 0, true, true, true,
+                                true);
     mPlayerInfoBar->ShowArrows(0, true);
     mPlayerInfoBar->ShowArrows(1, true);
     SetActiveList(LIST_ROSTER);

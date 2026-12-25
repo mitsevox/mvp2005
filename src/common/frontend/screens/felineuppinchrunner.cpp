@@ -53,9 +53,9 @@ void cFELineupPinchRunner::OnEnter() {
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
-    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 0, true, true, true, false);
-    mPlayerInfoBar->SetPage(0, 14949);
-    mPlayerInfoBar->SetPage(1, 14949);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true, false);
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, 14949);
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 14949);
     Get("DEFENSETITLE", true)->SetVisible(false);
     Get("DEFENSESUB", true)->SetVisible(false);
     Get("BATTINGORDERTIT", true)->SetVisible(false);

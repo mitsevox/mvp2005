@@ -43,7 +43,7 @@ void cFETwoTeamScreen::Init()
     if (mPlayerInfoBar) {
         mPlayerInfoBar->SetPanel(mAwayPanels.GetCurrent(), 0);
         mPlayerInfoBar->SetPanel(mHomePanels.GetCurrent(), 1);
-        mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 0, true, true, true, false);
+        mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true, false);
     }
     cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
     mOldAway = settings->GetController(TEAM_AWAY);

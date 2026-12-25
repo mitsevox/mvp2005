@@ -53,7 +53,7 @@ void cFEFPlayerProgress::OnEnter() {
     mNavBar->Add(2, 8218, COMMAND_SORT);
     mNavBar->Add(3, 6703, COMMAND_OPEN_INFO);
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 0, true, false, true, false);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, false, true, false);
     mOrganization = database->GetLabelRowWord(0);
     StartTraining();
 }

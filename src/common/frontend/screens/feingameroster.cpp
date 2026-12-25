@@ -1288,8 +1288,8 @@ int cFEIngameRoster::GetInfoPage(int side, int kind) {
 // Turns the bar with the details to those pages.
 void cFEIngameRoster::SetInfoPages() {
     cFEPlayerInfoBar* infoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    infoBar->SetPage(0, GetInfoPage(0, mKind));
-    infoBar->SetPage(1, GetInfoPage(1, mKind));
+    infoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, GetInfoPage(0, mKind));
+    infoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, GetInfoPage(1, mKind));
 }
 
 // Games won and lost, the earned run average and the strikeouts.

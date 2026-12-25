@@ -49,9 +49,9 @@ void cFELineupPinchHitter::OnEnter() {
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
-    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 0, true, true, true, false);
-    mPlayerInfoBar->SetPage(0, 9281);
-    mPlayerInfoBar->SetPage(1, 9281);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true, false);
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, 9281);
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9281);
     mPlayerToReplace = cFESettings::Get()->mData.mUnk620;
     mMustReplace = mPlayerToReplace != 0;
     mIsDefensiveSub = mPlayerToReplace != 0;

@@ -30,7 +30,7 @@ void cFEFEmailRequest::OnEnter() {
         SetRow(i, kEmailKindCount, -1);
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 1, true, false, true, false);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 1, true, false, true, false);
     mCell = Get("CELL", true)->AsGridGroup();
     mCell->SetHighlightsRow(true);
     mPlayer = Get("PLAYER", false)->AsGroup();

@@ -32,7 +32,7 @@ void cFETradeBlock::OnEnter() {
     mPlayerCard = (cFETbPlayerInfo*)cFEManager::Get()->GetScreen("TBPLAYERINFO");
     mTeam = Get("TEAM", true)->AsGroup()->GetType(FEELEMENT_GRID_GROUP, true)->AsGridGroup();
     mBlock = Get("BLOCK", true)->AsGroup()->GetType(FEELEMENT_GRID_GROUP, true)->AsGridGroup();
-    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 0, true, true, true, false);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true, false);
     mNavBar->Attach(this);
     mNavBar->AddBack(COMMAND_BACK);
     mActiveGrid = mTeam;

@@ -52,7 +52,7 @@ void cFEFEmailItem::OnEnter() {
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     mNavBar->Attach(this);
     mNavBar->AddBack(COMMAND_BACK);
-    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 1, false, false, true, false);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 1, false, false, true, false);
     int folder;
     int place;
     cFESettings::Get()->mData.GetEmail(&mEmail, &mRow, &folder, &place);

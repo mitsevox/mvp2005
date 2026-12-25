@@ -17,7 +17,7 @@ void cFEFSuspendedList::OnEnter() {
     cFEMenuScreen::OnEnter();
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, true, 1, 0, 0, false, false, true, false);
+    mPlayerInfoBar->ShowPlayers(0, 0, true, STATS_THIS_YEAR, 0, 0, false, false, true, false);
     mCell = GetPath("LIST/CELL")->AsGridGroup();
     mPortrait = Get("PORTRAIT", true)->AsGroup();
     mPlayerInfo = Get("PLAYERINFO", true)->AsGroup();

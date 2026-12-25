@@ -3,10 +3,12 @@
 #include "common/ai/scenes/scene.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/frontend/feboxscore.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feplayerdata.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
 
@@ -61,6 +63,39 @@ bool cFEIngameBoxScore::OnBack(int pad) {
 // The screen that opened this one follows.
 void cFEIngameBoxScore::GetNextScreen(char* name) {
     name[0] = 0;
+}
+
+// Fills the screen: who has paused the game unless it is over, the situation, the score by innings
+// and the box score of both clubs. The way back to the game is only there while it goes on.
+void cFEIngameBoxScore::OnEnter() {
+    cBackend* game = GetSceneAt(0)->mBackend;
+    cFEText* paused = Get("GAMEPAUSED", true)->AsGroup()->Get("TX1", true)->AsText();
+    mGameOver = game->mGameOver;
+    if (mGameOver)
+        paused->SetVisible(false);
+    else
+        paused->SetText(GetSceneAt(0)->mBackend->GetSettings()->GetUserName(
+            cFESettings::Get()->mData.mController));
+    ShowGameSituation(Get("BASEBALLCENTER", true)->AsGroup());
+    cFEGridGroup* scoreboard = Get("SCOREBOARD", true)->AsGridGroup();
+    ShowLineScore(game, mGameOver, scoreboard, 1, 0);
+
+    cFEBoxScore boxScore;
+    boxScore.Init(Get("FIRSTCELL", true)->AsGridGroup(), Get("CELL", true)->AsGridGroup(), game, 0);
+    boxScore.SetSideCount(2);
+    boxScore.SetSide(0, TEAM_AWAY);
+    boxScore.SetSide(1, TEAM_HOME);
+    boxScore.Show();
+    Get("CELL", true)->AsGridGroup()->SetRow(5);
+    Get("FIRSTCELL", true)->AsGridGroup()->SetRow(5);
+
+    mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    mNavBar->Attach(this);
+    mNavBar->Add(1, 6667);
+    if (!mGameOver)
+        mNavBar->AddAt(1, 4, 14536);
+    mNavBar->SetOwnId(cFESettings::Get()->mData.mController);
+    SetOwnId(cFESettings::Get()->mData.mController);
 }
 
 // Nothing of its own.
