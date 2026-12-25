@@ -1,6 +1,4 @@
 """Copying the data of dropped functions into a unit's object (tools/leftover_data.py)."""
-import contextlib
-import io
 import struct
 import sys
 import tempfile
@@ -43,6 +41,13 @@ def dol(path, text, data):
 class Leftover(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
+        config = Path(tempfile.mkdtemp())
+        (config / "symbols.txt").write_text(  # with a label inside Other
+            "Read = .text:0x80010000; // type:function size:0x14\n"
+            "Other = .text:0x80010014; // type:function size:0xC\nlbl_80010018 = .text:0x80010018; // type:label\n")
+        patch = mock.patch.object(leftover_data, "CONFIG", str(config))
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def object(self, rodata=OURS, addends=(0, 8)):
         """An object whose code points at the given offsets of .rodata."""
@@ -135,7 +140,7 @@ class Leftover(unittest.TestCase):
 
     def test_a_shared_text_may_be_read(self):
         read = dol(self.dir / "main.dol", code(LIS_R9, LWZ_R4), self.TEXT_FIRST)
-        self.assertEqual(leftover_data.check_unread(read, {".rodata": self.SHARED}), (0, 0))
+        leftover_data.check_unread(read, leftover_data.leftovers({".rodata": self.SHARED}))
 
     def test_reads_are_found(self):
         self.assertEqual(self.reads(LIS_R9, ADDI_R4 | 4), [(0x80010004, BASE + 4)])
@@ -147,6 +152,27 @@ class Leftover(unittest.TestCase):
         # The callee may change r9, so the load behind the call does not read the leftover.
         for call in (BLRL, BCTRL):
             self.assertEqual(self.reads(LIS_R9, call, LWZ_R4 | 4), [])
+
+    def test_a_call_on_another_way_does_not(self):
+        # lis r9; beq +12; bl; b +8; addi r4,r9,4: only the way past the call reads the leftover.
+        self.assertEqual(self.reads(LIS_R9, 0x4182000C, 0x48000101, 0x48000008, ADDI_R4 | 4), [(0x80010010, BASE + 4)])
+        # The same behind a return, and behind the jump of a switch whose table stands in the data.
+        self.assertEqual(self.reads(LIS_R9, 0x41820008, BLR, ADDI_R4 | 4), [(0x8001000C, BASE + 4)])
+        table = ORIGINAL + struct.pack(">I", 0x8001000C)
+        self.assertEqual(self.reads(LIS_R9, 0x4E800420, BLR, ADDI_R4 | 4, data=table), [(0x8001000C, BASE + 4)])
+        self.assertEqual(self.reads(LIS_R9, 0x4E800420, BLR, ADDI_R4 | 4), [])
+
+    def test_an_address_is_followed_from_place_to_place(self):
+        # mtctr r9; li r9,0; mfctr r9, and mr r11,r9; add r9,r11,r0 for the place in a table
+        self.assertEqual(self.reads(LIS_R9, 0x7D2903A6, 0x39200000, 0x7D2902A6, LWZ_R4 | 4), [(0x80010010, BASE + 4)])
+        self.assertEqual(self.reads(LIS_R9, 0x7D2B4B78, 0x7D2B0214, LWZ_R4 | 4), [(0x8001000C, BASE + 4)])
+        # overwritten by a load, it is gone; lfsx f9 writes no r9
+        self.assertEqual(self.reads(LIS_R9, 0x81290000 - 0x90000 + 0x10000, LWZ_R4 | 4), [])
+        self.assertEqual(self.reads(LIS_R9, 0x7D2BFC2E, LWZ_R4 | 4), [(0x80010008, BASE + 4)])
+
+    def test_a_loop_adds_once(self):
+        # addi r9,r9,2; bne back to it: the search ends, and a step does not run on into the leftover
+        self.assertEqual(self.reads(LIS_R9, 0x39290002, 0x4082FFFC, BLR), [])
 
     def test_a_pointer_in_data_is_found(self):
         self.assertEqual(self.reads(BLR, data=ORIGINAL + struct.pack(">I", BASE + 4)), [(BASE + 16, BASE + 4)])
@@ -186,10 +212,89 @@ class Leftover(unittest.TestCase):
 
     def test_a_listed_byte_that_is_read_fails(self):
         read = dol(self.dir / "main.dol", code(LIS_R9, LWZ_R4 | 4), ORIGINAL)
-        self.assertIn("is read at", self.fails(leftover_data.check_unread, read, {".rodata": ROWS}))
-        with contextlib.redirect_stdout(io.StringIO()):
-            unread = dol(self.dir / "main.dol", code(BLR), ORIGINAL)
-            self.assertEqual(leftover_data.check_unread(unread, {".rodata": ROWS}), (1, 4))
+        ranges = leftover_data.leftovers({".rodata": ROWS})
+        self.assertEqual(ranges, [(BASE + 4, BASE + 8)])
+        self.assertIn("is read at", self.fails(leftover_data.check_unread, read, ranges))
+        leftover_data.check_unread(dol(self.dir / "main.dol", code(BLR), ORIGINAL), ranges)
+
+
+class Unfinished(unittest.TestCase):
+    """A unit that is not Matching: the tool itself holds its other bytes against the original."""
+    setUp, fails = Leftover.setUp, Leftover.fails
+    TEXT_FIRST, TEXT_LATER = Leftover.TEXT_FIRST, Leftover.TEXT_LATER
+    READ = 0x80010000
+    KNOWN = {"Read": [(READ, 20, False)], "Other": [(READ + 20, 12, False)],
+             "gTable": [(BASE + 0x100, 8, False), (BASE + 0x200, 8, True)]}  # and another unit's static
+    EXTENT = (BASE, BASE + 12)
+    SHARED = [("shared", BASE, BASE + 4)]
+
+    def places(self, obj):
+        return leftover_data.Places(obj, {".text": [(self.READ, self.READ + 32)], ".rodata": [self.EXTENT]}, self.KNOWN)
+
+    def check(self, rodata, original, rows=(), relocs=()):
+        """check_ours on a section whose words at relocs' offsets point to (symbol, addend)."""
+        path = self.dir / "a.o"
+        elf(path, [(".text", 1, code(*[BLR] * 5)), (".rodata", 1, rodata)],
+            [("", 0, 0, 0, 3, 2), ("Read", 0, 20, 1, 2, 1), ("gTable", 0, 0, 1, 0, 0)],
+            {2: [(at, 1, symbol, addend) for at, symbol, addend in relocs]})
+        obj = Elf(path.read_bytes())
+        leftover_data.check_ours(obj, ".rodata", rows, dol(self.dir / "main.dol", code(BLR), original), self.places(obj))
+
+    def test_every_other_byte_must_be_right(self):
+        rows = [("leftover", BASE + 4, BASE + 8)]
+        self.check(b"ours....ours", b"oursdeadours", rows)
+        self.assertIn("1 bytes differ from main.dol's, the first at 0x8030000a",
+                      self.fails(self.check, b"ourslostouts", b"ourslostours", rows))
+        self.assertIn("4 bytes differ", self.fails(self.check, b"ours....ours", b"oursdeadours"))
+
+    def test_a_pointer_must_lead_to_the_same_place(self):
+        def original(*words):
+            return struct.pack(">3I", *words)
+
+        right = original(BASE + 8, self.READ, BASE + 0x104)  # our own text, our function, another unit's table
+        relocs = [(0, 1, 8), (4, 2, 0), (8, 3, 4)]
+        # the words under the relocations are the assembler's and mean nothing
+        self.check(b"\1" * 12, right, relocs=relocs)
+        for at, wrong in [(0, BASE + 4), (1, self.READ + 4), (2, BASE + 0x100), (2, BASE + 0x204)]:
+            words = list(struct.unpack(">3I", right))
+            words[at] = wrong
+            self.assertIn(f"{BASE + 4 * at:#x} points elsewhere",
+                          self.fails(self.check, b"\1" * 12, original(*words), relocs=relocs))
+        self.assertIn("not a pointer of ours",
+                      self.fails(self.check, b"\1" * 12, right, [("leftover", BASE, BASE + 4)], relocs))
+
+    def test_a_pointer_into_the_code_follows_its_function(self):
+        # Our Read stands 4 bytes too far, behind a function that is too long.
+        path = self.dir / "a.o"
+        elf(path, [(".text", 1, code(*[BLR] * 6)), (".rodata", 1, b"\0" * 12)],
+            [("", 0, 0, 0, 3, 1), ("Read", 4, 20, 1, 2, 1)], {2: [(0, 1, 1, 12)]})
+        obj = Elf(path.read_bytes())
+        target = struct.pack(">I", self.READ + 8) + b"\0" * 8
+        leftover_data.check_ours(obj, ".rodata", [], dol(self.dir / "main.dol", code(BLR), target), self.places(obj))
+
+    def fill_text(self, ours, reads, text, function="Read"):
+        """fill() with a shared text; our function is the words ours, those at reads point to the text."""
+        path = self.dir / "a.o"
+        elf(path, [(".text", 1, code(*ours)), (".rodata", 1, self.TEXT_LATER)],
+            [("", 0, 0, 0, 3, 2), (function, 0, 4 * len(ours), 1, 2, 1)], {1: [(4 * i + 2, 4, 1, 4) for i in reads]})
+        obj = Elf(path.read_bytes())
+        places = self.places(obj)
+        leftover_data.fill(obj, ".rodata", self.SHARED, places.ranges,
+                           dol(self.dir / "main.dol", code(*text), self.TEXT_FIRST), places)
+        return bytes(obj.contents[obj.index(".rodata")])
+
+    def test_a_shared_text_in_a_function_that_is_not_exact(self):
+        text = (LIS_R9, ADDI_R4, BLR, BLR, BLR)
+        self.assertEqual(self.fill_text(text, [1], text), self.TEXT_FIRST)
+        # one instruction too many before the read
+        self.assertEqual(self.fill_text((BLR, *text), [2], text), self.TEXT_FIRST)
+        # exact but for the place of the read, which is then another text's
+        self.assertIn("where main.dol does", self.fails(
+            self.fill_text, (LIS_R9, ADDI_R4, ADDI_R4, BLR, BLR), [1], (LIS_R9, ADDI_R4 | 4, ADDI_R4, BLR, BLR)))
+        # the original reads it in a function that ours does not
+        self.assertIn("where main.dol does", self.fails(self.fill_text, text, [1], (*text, LIS_R9, ADDI_R4)))
+        self.assertIn("where main.dol does", self.fails(self.fill_text, text, [1], (BLR,) * 5 + (LIS_R9, ADDI_R4)))
+        self.assertIn("where main.dol does", self.fails(self.fill_text, text, [1], text, function="Unknown"))
 
 
 if __name__ == "__main__":

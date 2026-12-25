@@ -97,12 +97,12 @@ void cFEFPlayerContract::OnEnter() {
     if (tables->GetSavedGameOptions()->mUsesBudget != 1)
         limit = highest;
     if (lowest <= limit)
-        mSalaryList->SetRange("$", lowest, MIN(limit, highest), step);
+        mSalaryList->SetRange(lowest, MIN(limit, highest), step, "$");
     else
-        mSalaryList->SetRange("$", 0.0f, 0.0f, 0.0f);
+        mSalaryList->SetRange(0.0f, 0.0f, 0.0f, "$");
     if (mSalaryList->GetFirstNumber() == mSalaryList->GetLastNumber())
         mCell->GetCell(0, 0)->Get("SG1", true)->AsSpinGroup()->SetEnabled(false);
-    mTermList->SetRange("%.0f Y", 1.0f, 7.0f, 1.0f);
+    mTermList->SetRange(1.0f, 7.0f, 1.0f, "%.0f Y");
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->FindScreen("PLAYERINFOBAR");
     bool isRookie = mIsRookie;
     mPlayerInfoBar->ShowPlayers(0, mPlayer, false, STATS_THIS_YEAR, 0, isRookie, false, false,
@@ -395,7 +395,7 @@ void cFEFPlayerContract::ShowDemands() {
     mAsking2->SetText(roleLine);
     int level = GetRoleLevel(role, isPitcher);
     const float lowest = level != 3 ? lbl_8061930C->GetSalaryBase() : 300000.0f;
-    mSalaryList->SetRange("$", lowest, mSalaryList->GetLastNumber(), mSalaryList->GetStep());
+    mSalaryList->SetRange(lowest, mSalaryList->GetLastNumber(), mSalaryList->GetStep(), "$");
     mSalaryList->SetNumber(mSalaryList->GetLastNumber() < salary ? mSalaryList->GetLastNumber()
                                                                  : salary);
     mTermList->SetNumber(years);
@@ -572,6 +572,6 @@ bool cFEFPlayerContract::OnPointer(cFEElement* element, int cell, int row, int c
 void cFEFPlayerContract::OnSpin(cFESpinGroup* spin, bool next) {
     float salary = mSalaryList->GetNumber();
     float lowest = mLevelList->GetIndex() != 3 ? lbl_8061930C->GetSalaryBase() : 300000.0f;
-    mSalaryList->SetRange("$", lowest, mSalaryList->GetLastNumber(), mSalaryList->GetStep());
+    mSalaryList->SetRange(lowest, mSalaryList->GetLastNumber(), mSalaryList->GetStep(), "$");
     mSalaryList->SetNumber(salary < lowest ? lowest : salary);
 }

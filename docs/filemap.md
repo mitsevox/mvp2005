@@ -316,6 +316,8 @@ as its `.text`, so each object's data sits between its neighbours'. Two kinds of
   includes those items. The items below `cardsession` and in `textscreen` belong to objects of their own,
   `gc/debugfont.cpp` and `gc/textscreen.cpp` (2026-12-23): these have neither a static initializer nor
   the headers, the blind spot named above. The headers after `textscreen`'s are `unk/unk_8000C840.cpp`'s.
+  One more file has lost its functions, its start-up code included: only 200 bytes of `.rodata` are left of it,
+  `unk/unk_805A3060.cpp`, between `unk/unk_800034A0.cpp` and `gc/discdrive.cpp`.
 
 An edge is exact when the previous object's last read item (a string, or a load of known width) ends at
 the cut with only alignment padding between. Otherwise it is provisional: unread data lies between, and
@@ -324,13 +326,16 @@ Of the 31 objects split, `.rodata` has 1 exact start (the section start) and `.b
 provisional windows are 0x30 bytes or less; the scorecard lists each one with its first strings. Two cuts other lanes made before (geomlib
 `.rodata`, pitcher `.bss`) come out of the tool unchanged.
 
+The two mode-code objects have their ranges since 2026-12-25. Their `.text` follows the SDK, but their
+`.rodata` and `.bss` sit before the libraries' data. dtk derives one link order from all sections and
+rejected these cuts as a cycle until `tools/dol_split.py` ([compiler.md](compiler.md) "Linker"). Two
+more edges are exact since then: the start of `screens_all` in both sections, where the last item of
+`debug_all` ends.
+
 Left in dtk's auto units:
 
-- **The two mode-code objects' data.** Their `.text` follows the SDK, but their `.rodata` and `.bss`
-  sit before the libraries' data. dtk derives one link order from all sections, so it rejects these
-  cuts as a cycle. The scorecard still lists them.
-- **`.data`.** Four game objects read no `.data` of their own, so read order alone can't cut it. It
-  needs its own method. The class tables at its end are cut (2026-12-25). The seven `gc` files have
+- **`.data`.** Vtables and pooled data interleave there, and four game objects read no `.data` of
+  their own, so read order alone can't cut it. It needs its own method. The seven `gc` files have
   theirs since they link (2026-12-23): it stands in the order of their `.text`.
 - **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
   `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects static
