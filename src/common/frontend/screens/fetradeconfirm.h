@@ -29,6 +29,7 @@ public:
 
     cFETradeConfirm(const char* name, bool visible, bool enabled, int x, int y, int width,
                     int height, int layer);
+    virtual ~cFETradeConfirm() {}
 
     virtual void Init();
     virtual void OnEnter();

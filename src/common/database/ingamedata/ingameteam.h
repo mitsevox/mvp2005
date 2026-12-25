@@ -614,6 +614,10 @@ public:
     }
 
     // What a player has done in this game.
+    unsigned int GetGameHits(unsigned int row)
+    {
+        return (unsigned int)GetBattingSplitAverage(BATTING_HITS, row, ALL_STAT_SPLITS, STATS_THIS_GAME);
+    }
     int GetGrandSlams(int rosterIndex) const { return mPlayers.mEntries[rosterIndex].mGrandSlams; }
     int GetStealsOfHome(int rosterIndex) const { return mPlayers.mEntries[rosterIndex].mStealsOfHome; }
     int GetRunnersThrownOutAtHome(int rosterIndex) const
@@ -753,6 +757,7 @@ public:
 
     // The name of the club.
     void GetName(char* text) { mTeamInfo.ReadText(TEAMTEXT_NAME, 0, text); }
+    void GetCity(char* text) { mTeamInfo.ReadText(TEAMTEXT_CITY, 0, text); }
     // The three letters that stand for the club.
     void GetAbbreviation(char* text) { mTeamInfo.ReadText(TEAMTEXT_ABBREVIATION, 0, text); }
 

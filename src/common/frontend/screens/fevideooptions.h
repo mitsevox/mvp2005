@@ -3,13 +3,15 @@
 #ifndef FEVIDEOOPTIONS_H
 #define FEVIDEOOPTIONS_H
 
+#include "common/frontend/fecardaccess.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
 class cFEPopup;
 
-// The options for the picture. In progress.
-class cFEVideoOptions : public cFEMenuScreen {
+// The options for the picture. Most of the code is empty: the list looks like the ones of the sound
+// options and the jukebox, but nothing is set here.
+class cFEVideoOptions : public cFEMenuScreen, public cFECardAccess {
 public:
     cFEVideoOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
                     int height, int layer);
@@ -33,17 +35,19 @@ public:
 
     void Unk804DE138();
     void Unk804DE13C();
-    static void Unk804DE558();
-    static void Unk804DE55C(int choice, cFEMenuScreen* owner);
+    void Unk804DE558();
+    static void OnDiscardAnswer(int choice, cFEMenuScreen* owner);
     // The question of OnBack has to be answered.
     static bool MayNotLeave() { return false; }
 
 private:
-    char mPad134[0x4c]; // Not read yet.
     cFEGridGroup* mCell;
     cFEPopup* mPopup;
-    char mPad188[0x10]; // Not read yet.
-    int mUnk198;
+    int mChoice;     // 0x188 of the first row
+    int mLastChoice; // 0x18C the one before it was turned
+    int mChoiceCount; // 0x190 nothing sets it
+    int mUnk194;
+    int mIsChanged; // 0x198 there is something to lose; nothing sets it
 };
 
 #endif

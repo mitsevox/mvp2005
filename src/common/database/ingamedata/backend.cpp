@@ -557,9 +557,9 @@ void cBackend::SaveFatigue(cInGameTeam* team, int rosterIndex, int row)
 // Whether the club at side may take its pitcher out. He has to face a batter first, unless he is
 // hurt, thrown out or no pitcher, or his club is at bat. A starter may also go before the first
 // pitch of a single game.
-int cBackend::CanChangePitcher(int side)
+bool cBackend::CanChangePitcher(int side)
 {
-    int canChange = 0;
+    bool canChange = false;
     if (!IsGameOver()) {
         cInGameTeam& team = mGame.GetState()->mTeams[side];
         unsigned char pitcher = team.mLineup.mPositions[POSITION_PITCHER];
@@ -572,11 +572,11 @@ int cBackend::CanChangePitcher(int side)
             || team.GetPlayerStatus(pitcher) == ROSTER_INJURED
             || team.GetPlayerStatus(pitcher) == ROSTER_EJECTED
             || (team.mPitchersUsedCount > 1 && state && state->GetBattingSide() == side))
-            canChange = 1;
+            canChange = true;
         else if (mSettings->GetGameMode() == GAMEMODE_PLAYNOW && team.mPitchersUsedCount <= 1
                  && battersFaced <= 0 && mGame.GetState()->GetStrikes() <= 0
                  && mGame.GetState()->GetBalls() <= 0)
-            canChange = 1;
+            canChange = true;
     }
     return canChange;
 }
