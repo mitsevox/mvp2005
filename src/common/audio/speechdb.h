@@ -8,7 +8,7 @@
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 #include "common/audio/speechrequest.h"
-#include "unk/unk_803249D4.h"
+#include "common/replay/timelinesamples.h"
 
 // The database that decides which line the commentators may say when. It is read from the text tables of
 // AUDIO/SPEECHDB/SPEECHDB.BIG: lists of moments, categories, limits, trackers and lines, and tables that
