@@ -231,9 +231,15 @@ Dumps hold game-derived code, so they stay in ignored scratch.
 
 Two build rules came with it (`GameObject` in `configure.py`):
 - **Vtables.** GCC 2.95 emits each vtable in a `.gnu.linkonce.d._vt.<class>` section, and SN's
-  linker placed them all after every object's `.data` (0x806492A8..0x80686800). dtk cannot give a
+  linker placed them all after every object's `.data` (0x806492A8..0x80686860). dtk cannot give a
   game unit that range without a link-order cycle, so `tools/linkonce_data.py` turns the object's
-  vtable into a reference to the copy in dtk's `.data` asm (named `_vt.<class>` in `symbols.txt`).
+  vtable into a reference to the copy at that place (named `_vt.<class>` in `symbols.txt`). The
+  linker put them there object by object in link order and kept the first copy of each, so every
+  object has one unbroken run of tables. Each run is a unit of its own, `linkonce/vtables/<object>.s`
+  (`VtablesObject` in `configure.py`). `tools/linkonce_vtables.py` takes the run's tables out of the
+  object our source compiles to, so the report compares them, and a run whose tables are all there
+  and right links from them. A table that our object lacks, or that differs from the original's in
+  its size, a number or the function a pointer reaches, is left out and does not count.
 - **Unused inline members.** GCC 2.95 emits every inline member of a class in the file holding its
   vtable; ngcld dropped the unused ones, as in SN's libraries, so `strip_unused.py --gcc` runs too.
   The dropped member's constants stay at the end of the object's `.rodata`, so extra constants there
@@ -372,7 +378,9 @@ The rest of the numbers are in realshape's `compiler` row.
 
 **vp6 (2026-12-22, `libvp6decodez.a`, On2's VP6 video decoder as EA built it, mostly C):** from the
 maps' `src/lib/gc/vp6/lib/` (UEFA's map only; FIFA 2005 does not link it). `-O2 -mps-float` with small
-data on, without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`). The whole library is
+data on, without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`). `-fno-common` is there for the
+variables without a value: the original keeps them file by file in `.bss`, not in the common block (the
+library's `compiler` row). The whole library is
 written, so the flags are measured on it: how many of the 157 functions compiled from C are exact.
 
 | Flags | Exact |

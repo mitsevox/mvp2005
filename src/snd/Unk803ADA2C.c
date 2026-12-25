@@ -1,7 +1,8 @@
 #include "snd/cmn/snddrv.h"
 
-extern SNDDRVMIXCHANNEL lbl_8069CBC4[64];
-extern int lbl_8069E1C4;
+// The gains of the hardware's 64 voices, and the speaker mode they are worked out for.
+SNDDRVMIXCHANNEL lbl_8069CBC4[64];
+int lbl_8069E1C4;
 
 // Zeros the current mixer gains and flags the channel for its initial updates.
 void SNDDRV_DSPMixerResetChannel(SNDDRVMIXCHANNEL *channel) {

@@ -3,8 +3,7 @@
 #include "common/animation/handchooser.h"
 
 // In progress: cHandChooser::sName ("cHandChooser", 0x8061E654), sLeft (0x8061E658) and sRight
-// (0x8061E65C) belong here; the object's .data is not split yet, so their definitions wait for
-// that split.
+// (0x8061E65C) belong here.
 
 cHandChooser::cHandChooser() : cChooser(sName) {
     if (!sLeft || !sRight) {

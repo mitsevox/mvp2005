@@ -55,7 +55,7 @@ int SNDSTRM_destroy(int sndstreamhandle) {
     Snd::StreamRemoveFaders(stream);
     if (SNDSTRMI_numcreated() == 1) {
         iSNDserverremoveclient(SNDSTRMI_service);
-        lbl_8069CA44 = 0;
+        sndgs.streamrestore = 0;
     }
     SNDPKTPLAY_destroy(stream->packetinstancehandle);
     STREAMHANDLE streamhandle = stream->streamhandle;

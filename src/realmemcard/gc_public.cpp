@@ -4,7 +4,8 @@
 
 #include <string.h>
 
-extern unsigned short lbl_806AB558[];
+// The name of the memory card that was asked for last.
+unsigned short lbl_806AB558[48];
 
 namespace Realmc {
 
