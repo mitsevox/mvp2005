@@ -1,8 +1,10 @@
 #include "common/frontend/screens/fequickmenu.h"
 
 #include "common/audio/audio.h"
+#include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/feplayerdata.h"
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
@@ -177,11 +179,11 @@ void cFEQuickMenu::ShowSelectedPlayer() {
         mInfoBar->SetController(cFEPlayerInfoBar::PAD_OWNER);
         cBackend* backend = GetSceneAt(0)->mBackend;
         if (gBattingHudLeftHanded)
-            mInfoBar->ShowGamePlayers(backend, cFEPlayerInfoBar::NO_SIDE, 0, side, player, 0, 1, 0,
-                                      0, 1, 0, 0, 0, 1);
+            mInfoBar->ShowGamePlayers(backend, NO_TEAM_SIDE, 0, side, player, false,
+                                      STATS_THIS_YEAR, 0, 0, true, false, false, false, true);
         else
-            mInfoBar->ShowGamePlayers(backend, side, player, cFEPlayerInfoBar::NO_SIDE, 0, 0, 1, 0,
-                                      0, 1, 0, 0, 0, 1);
+            mInfoBar->ShowGamePlayers(backend, side, player, NO_TEAM_SIDE, 0, false,
+                                      STATS_THIS_YEAR, 0, 0, true, false, false, false, true);
     }
 }
 

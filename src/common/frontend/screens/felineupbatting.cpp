@@ -71,9 +71,11 @@ void cFELineupBatting::OnEnter() {
     mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
     bool isFixed = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DISALLOW_LINEUP_CHANGE);
     mCanChangeLineup = !isFixed;
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 1, 1, !mIsFranchise);
-    mPlayerInfoBar->SetPage(0, 9281);
-    mPlayerInfoBar->SetPage(1, 9281);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true,
+                                !mIsFranchise);
+    // The bar has no page with this title, so it stays where it is.
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, 9281);
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9281);
     Get("LINEUPGROUP", true)->SetVisible(true);
     Get("DEFENSETITLE", true)->SetVisible(false);
     Get("DEFENSESUB", true)->SetVisible(false);

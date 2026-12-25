@@ -219,7 +219,8 @@ void cFEFTeamBudget::OnNavBar(int command, int pad) {
         unsigned int team = lbl_8061930C->GetPlayerTeam(player);
         if (team)
             statSet = GetLevelStatSet(lbl_8061930C->GetTeamLevel(team), 1);
-        mPlayerInfoBar->ShowPlayers(player, 0, 0, statSet, 0, isRookie, 1, 0, 1, 0);
+        mPlayerInfoBar->ShowPlayers(player, 0, false, statSet, 0, isRookie, true, false, true,
+                                    false);
         mPlayerInfoBar->ShowArrows(0, mCell->GetRowCount() > 1);
         mNavBar->Add(3, 14242, COMMAND_CLOSE_INFO);
         FrontendAudio::Get()->Play(163);

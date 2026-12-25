@@ -27,7 +27,7 @@ void cFEOneTeamScreen::Init()
     cFEPanelScreen::Init();
     mControllerSelect->ShowSide(TEAM_HOME, false);
     if (mPlayerInfoBar)
-        mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 0, 1, 1, 0);
+        mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, false, true, true, false);
     cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
     int controller = settings->GetController(
         cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING ? TEAM_AWAY : TEAM_HOME);
