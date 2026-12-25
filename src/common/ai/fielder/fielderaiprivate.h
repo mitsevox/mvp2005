@@ -275,8 +275,8 @@ public:
     int ReadPickoffInput(int, int* base, float*, int* safe);
     bool UpdateThrowMeter(float time, int slot, int base, float* push);
     int WatchBaseControl(int slot, int ignoredBase);
-    int ReadBaseRun(int slot, int* base, cPlayer** runner);
-    int FindRunnerToChase(int slot, cPlayer** runner);
+    bool ReadBaseRun(int slot, int* base, cPlayer** runner);
+    bool FindRunnerToChase(int slot, cPlayer** runner);
     void EnterMode5();
     void EnterMode7Unless8();
     void EnterMode8(int);

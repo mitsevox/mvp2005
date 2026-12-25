@@ -22,7 +22,6 @@
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void fn_801DF7A0(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* catcher);
 extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* fielder);
-// Finds the point the ball will come from for a fielder waiting at a base.
 
 // The debug setting that has every leading runner draw a pickoff. The setting's name is unknown.
 extern bool gAlwaysPickoff;
@@ -2107,46 +2106,46 @@ cPlayerAction* RunToBaseAction32(cTPScene*, cPlayer* fielder, cFielderCommand* c
 // feet, or where it is now when it stays low. Any other hit ball is taken where it stops. A throw
 // counts only above 7,744 inches a second: then it is its target, or the ball when the target is
 // within 14,400 inches of the fielder. Returns whether there is such a point.
-static int FindBallWaitPoint(cTPScene* scene, cPlayer* fielder, cFielderCommand* command,
-                             COORD3* point)
+static bool FindBallWaitPoint(cTPScene* scene, cPlayer* fielder, cFielderCommand* command,
+                              COORD3* point)
 {
     if (!scene || !fielder)
-        return 0;
+        return false;
     cBallActor* ball = scene->mBall;
     if (!ball)
-        return 0;
-    int found = 0;
+        return false;
+    bool found = false;
     if (ball->mAction == BALL_PITCHED) {
-        found = 1;
+        found = true;
         *point = gZeroCoord3;
     } else if (command->mCode == 35) {
-        found = 1;
+        found = true;
         *point = ball->mPosition;
     } else if (command->mCode == 36) {
-        found = 1;
+        found = true;
         *point = ball->mPosition;
     } else if (ball->mAction == BALL_HIT) {
         float fallTime = ball->GetFallBelowTenFeetTime();
         float peak = ball->GetPeakHeight();
         if (scene->GetControllerSlot(4) == -1) {
             if (fallTime > 0.0f || peak < 12.0f * 12.0f) {
-                found = 1;
+                found = true;
                 float time = scene->mUnk700->mFielderAI->GetFielderTimeLeft();
                 *point = ball->GetPositionAfter(time);
             } else {
-                found = 1;
+                found = true;
                 *point = ball->GetPositionAfter(ball->GetRemainingTime());
             }
         } else {
             if (fallTime > 0.0f) {
-                found = 1;
+                found = true;
                 float time = fallTime - ball->mFlightTime;
                 *point = ball->GetPositionAfter(time);
             } else if (peak < 12.0f * 12.0f) {
-                found = 1;
+                found = true;
                 *point = ball->mPosition;
             } else {
-                found = 1;
+                found = true;
                 *point = ball->GetPositionAfter(ball->GetRemainingTime());
             }
         }
@@ -2157,7 +2156,7 @@ static int FindBallWaitPoint(cTPScene* scene, cPlayer* fielder, cFielderCommand*
                 *point = target;
             else
                 *point = ball->mPosition;
-            found = 1;
+            found = true;
         }
     }
     return found;
@@ -3429,9 +3428,9 @@ int cFielderAIPrivate::ReadFieldingDirection(COORD3* direction)
 // Whether the user is running the fielder to a base for the out: the fielder is within
 // sRunToBaseFeet of it, the stick is pushed within 45 degrees of the way there, and a runner is on
 // their way to it and still in play. Gives the base and that runner.
-int cFielderAIPrivate::ReadBaseRun(int slot, int* base, cPlayer** runner)
+bool cFielderAIPrivate::ReadBaseRun(int slot, int* base, cPlayer** runner)
 {
-    int running = 0;
+    bool running = false;
     cPlayer* fielder = mScene->GetLineupPlayer(4, slot);
     COORD3 position = fielder->mPosition;
     COORD3 way = gZeroCoord3;
@@ -3453,7 +3452,7 @@ int cFielderAIPrivate::ReadBaseRun(int slot, int* base, cPlayer** runner)
             if (along > fielder->GetFieldingTuning()->GetStickAimCosine()) {
                 cPlayer* found = mScene->mUnk700->mRunnerAI->FindRunnerForMovementBase(near);
                 if (found && found->Unk80254B60() == 1) {
-                    running = 1;
+                    running = true;
                     *base = near;
                     *runner = found;
                 }
@@ -3465,9 +3464,9 @@ int cFielderAIPrivate::ReadBaseRun(int slot, int* base, cPlayer** runner)
 
 // Picks the runner for a fielder with the ball to chase: the one caught between bases if there is
 // one, or else the nearest within 50 feet who can still be put out. Returns whether there is one.
-int cFielderAIPrivate::FindRunnerToChase(int slot, cPlayer** runner)
+bool cFielderAIPrivate::FindRunnerToChase(int slot, cPlayer** runner)
 {
-    int found = 0;
+    bool found = false;
     const float farthest = 600.0f * 600.0f;
     COORD3 position = mScene->GetLineupPlayer(4, slot)->mPosition;
     cPlayer* nearest = 0;
@@ -3490,7 +3489,7 @@ int cFielderAIPrivate::FindRunnerToChase(int slot, cPlayer** runner)
     }
     if (nearest) {
         *runner = nearest;
-        found = 1;
+        found = true;
     }
     return found;
 }

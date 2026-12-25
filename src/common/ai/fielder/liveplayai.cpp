@@ -482,7 +482,7 @@ bool cLivePlayAI::CanReachFieldingPlay(cPlayer* fielder)
 
 // Gives the point where the ball is to be fielded, and says whether it is a good one: the time for
 // it is at most eight frames ago and nobody has the ball. When it is not, a loose ball slower than
-// a foot a second or so gives its own place, which is always good.
+// 17.6 miles an hour gives its own place, which is always good.
 bool cLivePlayAI::GetLiveBallCatchPoint(COORD3* position)
 {
     cBallActor* ball = mBall;
@@ -2370,10 +2370,11 @@ bool cLivePlayAI::IsBallControlImminent()
 }
 
 // Has the runner watch of the fielder on the ball follow the runners for an error, by where the
-// ball is. The catcher does nothing in the first fifth of a second after a hit or a ball that hits
-// the batter. A fielder with a wild throw to them leaves the watch to the one who threw it, or
-// takes it as it is while mUnk1C is on. The runners are only watched as they go when no steal is
-// on and there is an out to be made with more than a fifth of a second to spare.
+// ball is. Nothing happens on a foul ball. The catcher does nothing in the first fifth of a second
+// after a hit or a ball that hits the batter. A fielder with a wild throw to them leaves the watch
+// to the one who threw it, or takes it as it is while mUnk1C is on. The runners are only watched as
+// they go when no steal is on and there is an out to be made with more than a fifth of a second to
+// spare.
 void cLivePlayAI::UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ball)
 {
     if (mSituation.mUnk18 == 1)
@@ -2434,9 +2435,10 @@ void cLivePlayAI::UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor*)
 }
 
 // Has the runner watch of a fielder who picks the ball up or catches it follow a runner to first.
-// An infielder must have a ball no faster than 90 miles an hour and be able to throw the batter
-// out with more than 0.4 seconds to spare. For an outfielder any runner forced to first counts who
-// the ball can beat by more than a fifth of a second.
+// Nothing happens on a foul ball, or while the fielder is in animation 22, 23, 25, 26 or 27. An
+// infielder must have a ball no faster than 90 miles an hour and be able to throw the batter out
+// with more than 0.4 seconds to spare. For an outfielder any runner forced to first counts who the
+// ball can beat by more than a fifth of a second.
 void cLivePlayAI::UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball)
 {
     if (mSituation.mUnk18 == 1)
@@ -2477,9 +2479,10 @@ void cLivePlayAI::UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball)
     }
 }
 
-// Has the runner watch of a fielder who picks the ball up or catches it follow every runner. It
-// does not for a ball faster than 90 miles an hour, one caught up in something, or a hit that is
-// over the wall or has struck a foul pole before it came down.
+// Has the runner watch of a fielder who picks the ball up or catches it follow every runner.
+// Nothing happens on a foul ball, or while the fielder is in one of the twelve animations
+// fn_801F3DB4 tests for. Nor does it for a ball faster than 90 miles an hour, one caught up in
+// something, or a hit that is over the wall or has struck a foul pole before it came down.
 void cLivePlayAI::UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball)
 {
     if (mSituation.mUnk18 == 1)
@@ -2686,10 +2689,10 @@ int cLivePlayAI::ChooseCutoffBase()
     return base;
 }
 
-// Whether the ball can be at a base before a runner, give or take 0.4 seconds: the time until it
-// is fielded plus the time to throw it there, against the rest of the runner's way. It is always
-// so for a hit ball still in the air while mGroundTime is over 1. It never is with nobody on the
-// ball.
+// Whether the ball can be at a base before a runner, or less than 0.4 seconds after them: the time
+// until it is fielded plus the time to throw it there, against the rest of the runner's way. It is
+// always so for a hit ball still in the air while mGroundTime is over 1. It never is with nobody on
+// the ball.
 bool cLivePlayAI::CanPutOutAtBase(cPlayer* runner, int base)
 {
     cBallActor* ball = mScene->mBall;
@@ -2741,7 +2744,7 @@ COORD3 cLivePlayAI::KeepOffBaseLines(const COORD3& point, const COORD3* from, fl
 {
     COORD3 result = point;
     for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base) {
-        int next = base == 3 ? 0 : base + 1;
+        int next = base == BASE_HOME ? BASE_FIRST : base + 1;
         result = KeepOffBaseLine(base, next, &result, from, distance);
     }
     return result;
@@ -2855,9 +2858,9 @@ bool cLivePlayAI::FindWallBetween(const COORD3* from, const COORD3* to, COORD3* 
 
 // Whether the runner from first slides into a fielder who throws from second base: 0 if not, 1 if
 // they do and 2 if that also puts the fielder out of the play. The runner must not be safe yet,
-// and the fielder must be within six feet of the base and in animation 20 or 32 for it. The slide
-// has to be to the side the fielder's pivot foot is on. The fielder's play is no longer flagged
-// after that.
+// and the fielder must be within six feet of the base and in animation 20 or 32 for it. Every
+// slide counts against a fielder on the bag, slides 13 and 15 against one past it, and 12 and 14
+// against one short of it. The fielder's play is no longer flagged after that.
 int cLivePlayAI::CheckSlideIntoThrower(cPlayer* fielder)
 {
     int result = 0;
@@ -3205,8 +3208,8 @@ void FieldingAssignmentOptions::AddCatchOption(int slot)
 // Adds the option of a fielder on a foul ball. They catch it when they reach it in the air, at the
 // first place they can unless that is at the wall, or else at the later one. With neither, they
 // still catch it if they can be under it a tenth of a second before it comes down, with a dive
-// where they can make one. If not, they pick it up with a user in the field and chase it without
-// one.
+// where they can make one. If not, they pick it up with a user in the field, and go after it and
+// miss without one.
 void FieldingAssignmentOptions::AddFoulOption(int slot)
 {
     cPlayer* fielder = GetDefender(slot);
@@ -3346,10 +3349,10 @@ void FieldingAssignmentOptions::RankOptions()
 AssignmentOption* FieldingAssignmentOptions::SettleFirstOption()
 {
     int count = mSituation.mOptions.mCount;
-    AssignmentOption* first = &mSituation.mOptions.mOptions[0];
+    AssignmentOption* first = mSituation.mOptions.Get(0);
     if (IsUserFielding() == 1 && !IsSceneOptionMode2() && count > 1
         && first->mKind == OPTION_CATCH) {
-        AssignmentOption* second = &mSituation.mOptions.mOptions[1];
+        AssignmentOption* second = mSituation.mOptions.Get(1);
         if (second->mKind == OPTION_CATCH) {
             float firstDistance = mPredictions.mPositions[first->mSlot].mUnk30;
             float secondDistance = mPredictions.mPositions[second->mSlot].mUnk30;
@@ -3418,24 +3421,22 @@ AssignmentOption* FieldingAssignmentOptions::ChooseOption()
 {
     int count = mSituation.mOptions.mCount;
     if (count <= 1 || !IsUserFielding())
-        return &mSituation.mOptions.mOptions[0];
+        return mSituation.mOptions.Get(0);
     COORD3 point = gZeroCoord3;
-    AssignmentOption* first = &mSituation.mOptions.mOptions[0];
-    AssignmentOption* second = &mSituation.mOptions.mOptions[1];
+    AssignmentOption* first = mSituation.mOptions.Get(0);
+    AssignmentOption* second = mSituation.mOptions.Get(1);
     bool found = mScene->mUnk700->mFielderAI->GetTimedFieldingPoint(&point, 0);
     if (first->mKind == OPTION_PICK_UP && !found)
-        return &mSituation.mOptions.mOptions[0];
+        return mSituation.mOptions.Get(0);
     if (first->mSlot == kSlotRightFielder) {
         if (second->mSlot != INFIELD_FIRSTBASE) {
             COORD3 line = { -2.0f, 1.0f, 90.0f };
             if (!IsLeftOf(line, point)) {
-                if (IsOutsideFoulLines(point) == 1) {
-                    if (count > 2) {
-                        AssignmentOption* third = &mSituation.mOptions.mOptions[2];
-                        AssignmentOption swap = *second;
-                        *second = *third;
-                        *third = swap;
-                    }
+                if (IsOutsideFoulLines(point) == 1 && count > 2) {
+                    AssignmentOption* third = mSituation.mOptions.Get(2);
+                    AssignmentOption swap = *second;
+                    *second = *third;
+                    *third = swap;
                 }
             }
         }
@@ -3484,14 +3485,14 @@ void FieldingAssignmentOptions::AssignOption(AssignmentOption* option)
     }
 }
 
-// Sends other fielders after the ball along with the one who has the best option. A fielder goes
-// when the ball comes low enough past them and within kSecondCatchDistances, and their first and
-// last places to meet it are less than 30 feet or a second apart. Neighbours of the best fielder
-// stay out of that, and most of them out of the rest. Anybody else goes for a ball that is still
-// faster than 40 miles an hour when they get to it, if they are at most 1.5 seconds later and 40
-// feet farther off than the best fielder and can dive for the last place in no more time than the
-// best one takes; the second baseman and the shortstop get 1.2 seconds more behind the pitcher. An
-// infielder, or without a user a fielder who is in time for the ball's next event, dives if they
+// Sends other fielders after the ball, to miss it, along with the one who has the best option. A
+// fielder goes when the ball comes low enough past them and within kSecondCatchDistances, and their
+// first and last places to meet it are less than 30 feet or a second apart. Neighbours of the best
+// fielder stay out of that, and most of them out of the rest. Anybody else goes for a ball that is
+// still faster than 40 miles an hour when they get to it, if they are at most 1.5 seconds later and
+// 40 feet farther off than the best fielder and can dive for the last place in no more time than
+// the best one takes; the second baseman and the shortstop get 1.2 seconds more behind the pitcher.
+// An infielder, or without a user a fielder who is in time for the ball's next event, dives if they
 // can when they are about as far off as the best one and would be there at nearly the same time.
 void FieldingAssignmentOptions::AssignOthers(AssignmentOption* option)
 {
@@ -3579,8 +3580,8 @@ void FieldingAssignmentOptions::AssignOthers(AssignmentOption* option)
                             cPlayer* chaser = GetDefender(slot);
                             point = mPredictions.mPositions[slot].mUnk38;
                             float time = chaser->GetFieldingTime(point, &point, 4, 10, 0, 0);
-                            float extra = 0.0f;
                             time += mScene->GetFrameTime();
+                            float extra = 0.0f;
                             if (middle == true)
                                 extra += 1.2f;
                             if (time <= bestTime + extra) {
@@ -3596,7 +3597,7 @@ void FieldingAssignmentOptions::AssignOthers(AssignmentOption* option)
         }
         if (take == true) {
             AssignmentOption chase = *other;
-            int dive = 0;
+            bool dive = false;
             cPlayer* fielder = GetDefender(slot);
             FielderPositionRecord& record = mPredictions.mPositions[slot];
             chase.mKind = OPTION_CHASE;

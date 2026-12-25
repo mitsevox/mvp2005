@@ -216,14 +216,14 @@ struct FielderTaskLists {
 enum eOptionKind {
     OPTION_CATCH = 1,       // catch the ball in the air
     OPTION_PICK_UP = 2,     // pick it up
-    OPTION_CHASE = 3,       // run after it, along with the best fielder or on a foul ball
+    OPTION_CHASE = 3,       // go after it and miss, along with the best fielder or on a foul ball
     OPTION_WALL_CATCH = 4,  // take a ball back that is going over the wall
     OPTION_OVER_WALL = 6,   // see it go over the wall
     OPTION_COMEBACKER = 7   // stop a hard one through the middle, for the pitcher
 };
 
-// One of the options the live-play AI weighs when it gives out assignments. In progress: the
-// roles of its members are unknown.
+// One of the options the live-play AI weighs when it gives out assignments: a fielder and what they
+// would do about the ball.
 struct AssignmentOption {
     AssignmentOption() { Clear(); }
     virtual ~AssignmentOption() {}
@@ -235,7 +235,7 @@ struct AssignmentOption {
         mRankTime = 0.0f;
         mDistance = 0.0f;
     }
-    // An option needs nothing done when a full list starts again.
+    // What is done to each option when a full list starts again: nothing in this build.
     void Drop() {}
 
     int mSlot;                     // 0x00 the fielder, -1 when unset
@@ -450,7 +450,7 @@ struct LivePlaySituation {
     int mUnkC;                    // 0x00C -1 on reset
     int mUnk10;                   // 0x010 cleared when the ball holder takes the primary assignment
     int mUnk14;                   // 0x014 flag checked alongside the live-play state
-    int mUnk18;                   // 0x018 set by assignment option bit 0
+    int mUnk18;                   // 0x018 1 on a foul ball, set by assignment option bit 0
     int mUnk1C;                   // 0x01C set by assignment option bit 2
     int mUnk20;                   // 0x020 set by assignment option bit 3
     int mUnk24;                   // 0x024 first flag in the paired state check
