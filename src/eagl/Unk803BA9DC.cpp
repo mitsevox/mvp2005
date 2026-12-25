@@ -9,7 +9,7 @@
 
 #include <string.h>
 
-extern "C" char* lbl_80627284;
+extern "C" char* gUnk80627284;
 
 void Multiply(EAGL::Transform* result, const EAGL::Transform* parent, const EAGL::Transform* local);
 
@@ -769,7 +769,7 @@ void Initializer::InitInternal(unsigned int poolSize, bool) {
     }
     gMemoryPoolManager->InitAux(poolSize);
     // One byte that nothing reads. CleanupInternal gives it back.
-    lbl_80627284 = static_cast<char*>(EAGLInternal::EAGLMalloc(1, 0));
+    gUnk80627284 = static_cast<char*>(EAGLInternal::EAGLMalloc(1, 0));
     EAGL::DynamicLoader::gConsPool.AddType(EAGL::DynamicLoader::AnimBankType, AnimBank::Constructor,
                                          AnimBank::Destructor);
 }
@@ -789,8 +789,8 @@ void Initializer::CleanupInternal() {
     EAGL::DynamicLoader::gConsPool.RemoveType(EAGL::DynamicLoader::AnimBankType);
     ScratchBuffer::FreeScratchBuffers();
     // The byte from InitInternal.
-    if (lbl_80627284 != 0) {
-        EAGLInternal::EAGLFree(lbl_80627284, 1);
+    if (gUnk80627284 != 0) {
+        EAGLInternal::EAGLFree(gUnk80627284, 1);
     }
     gMemoryPoolManager->CleanupAux();
     delete gDefaultPoolManager;

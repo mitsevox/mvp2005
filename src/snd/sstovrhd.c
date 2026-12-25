@@ -4,7 +4,7 @@
 
 // Returns the storage for the tap's channel, requests, output levels, and packet queue.
 int SNDSTRM_overheadtap(int maxrequests, int maxchunks) {
-    int overhead = lbl_80625448 * sizeof(Snd::SNDSTREAMFXVOLUME) + sizeof(SNDSTREAMCHANNEL);
+    int overhead = gFxBusCount * sizeof(Snd::SNDSTREAMFXVOLUME) + sizeof(SNDSTREAMCHANNEL);
     overhead += maxrequests * sizeof(Snd::SNDSTREAMREQUEST);
     int packetOverhead = SNDPKTPLAY_overhead(maxchunks);
     return overhead + packetOverhead;
