@@ -99,11 +99,11 @@ bool cFEUserProfStats::OnPointer(cFEElement* element, int cell, int row, int col
 void cFEUserProfStats::UpdateStats() {
     unsigned short label[9];
     char text[400];
-    int columns[4];
-    int values[14];
+    int columns[MAX_PROFILES];
+    int values[NUM_STATS];
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int count = database->GetStoredRowCount();
-    mStats->SetRowCount(15, false);
+    mStats->SetRowCount(NUM_STATS + 1, false);
     mStats->SetColumnCount(count + 1, false);
     mStats->Init();
     mStats->SetCellValue(0, 0, 3109, FEELEMENT_TEXT);
@@ -140,7 +140,7 @@ void cFEUserProfStats::UpdateStats() {
             values[11] = database->GetRowColumn(profile, 5);
             values[12] = database->GetRowSectionCount(profile, 2);
             values[13] = database->GetRowSectionCount(profile, 0);
-            for (int row = 1; row <= 14; row++) {
+            for (int row = 1; row <= NUM_STATS; row++) {
                 int kind = row - 1;
                 switch (kind) {
                 case 2:

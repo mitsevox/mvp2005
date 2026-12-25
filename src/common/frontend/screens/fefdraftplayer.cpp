@@ -218,7 +218,7 @@ void cFEFDraftPlayer::Update() {
     cPlayerDraft* draft = season->GetDraft();
     if (draft->IsDone()) {
         if (!cFESettings::Get()->IsOwner())
-            cFESettings::Get()->mData.mUnk580 = 0;
+            cFESettings::Get()->mData.SetUnk580(0);
         mIsDraftOver = 1;
         mPositionList->SetIndex(mPositionList->GetCount() - 1);
         cFESettings::Get()->mData.mUnk500 = -1;

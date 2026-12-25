@@ -63,8 +63,10 @@ void cFEFPlayOrSimMulti::OnEnter() {
         cSeason::Get()->Resume(true);
 }
 
-// The season stopped because rain moved a game of the day to another one. The games are listed
-// once more, but the moved one keeps its place, with nothing to do.
+// The season stopped because rain has moved a game to another day, or because the day to play to has
+// come. The games are listed once more. One of this list that was moved keeps its place, with nothing
+// to do. With none moved, the same number of games keep their levels and states; when there are
+// fewer now, they take the last places and the old games stay in the first ones.
 void cFEFPlayOrSimMulti::OnSimulationStopped() {
     cGameChoice old[MAX_GAMES];
     cFEFPlayOrSimMulti* screen =
@@ -216,7 +218,7 @@ void cFEFPlayOrSimMulti::Update() {
         mCurrent = FindGameToPlay();
         SetState(STATE_WAIT);
         break;
-    case STATE_PLAYED:
+    case STATE_STOPPED:
         if (mLastDone == mGameCount - 1) {
             mSimProg->PlayNextGame(0, 1, 3, -1);
             mGameGrid->GetCell(mCurrent, 0)->AsGroup()->Get("CELL", true)->AsGridGroup()->SetEnabled(false);
@@ -280,7 +282,7 @@ void cFEFPlayOrSimMulti::Update() {
     }
 }
 
-// Shows a user whose team has no game that day: hides the teams, the scores and the choice between
+// Shows a game that rain has moved to another day: hides its time, the scores and the choice between
 // playing and simulating, and writes the reason instead.
 void cFEFPlayOrSimMulti::ShowNoGame(int row) {
     mGameGrid->GetCell(row, 0)
@@ -433,10 +435,11 @@ int cFEFPlayOrSimMulti::FindGameToPlay() {
     return -1;
 }
 
-// The simulation is over: the screen goes on with its next step.
-void cFEFPlayOrSimMulti::OnSimulationDone(int finished, int unused) {
-    if (finished)
-        ((cFEFPlayOrSimMulti*)cFEManager::Get()->FindScreen("FPLAYORSIMMULTI"))->SetState(STATE_PLAYED);
+// The simulation is over. When the user has ended it, the screen starts it again and skips no more
+// games; otherwise Update sees by itself that the season has stopped.
+void cFEFPlayOrSimMulti::OnSimulationDone(int cancelled, int value) {
+    if (cancelled)
+        ((cFEFPlayOrSimMulti*)cFEManager::Get()->FindScreen("FPLAYORSIMMULTI"))->SetState(STATE_STOPPED);
 }
 
 // Simulates the next of the user's games to its end, unless rain has moved it.
@@ -539,17 +542,17 @@ void cFEFPlayOrSimMulti::ShowDate() {
 // Lists the games that the user's clubs play on this day, the lowest level first, and the all-star
 // game when it is due. They are then put in the order of their times.
 void cFEFPlayOrSimMulti::ListGames() {
-    int majorGames[64];
-    int aaaGames[64];
-    int aaGames[64];
-    int aGames[64];
+    int majorGames[MAX_LEVEL_GAMES];
+    int aaaGames[MAX_LEVEL_GAMES];
+    int aaGames[MAX_LEVEL_GAMES];
+    int aGames[MAX_LEVEL_GAMES];
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int organization = database->GetLabelRowWord(0);
     int day = cFESettings::Get()->mData.GetDay();
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     int i;
     ClearGames();
-    for (i = 0; i < 63; i++) {
+    for (i = 0; i < MAX_LEVEL_GAMES; i++) {
         majorGames[i] = -1;
         aaaGames[i] = -1;
         aaGames[i] = -1;
@@ -559,10 +562,10 @@ void cFEFPlayOrSimMulti::ListGames() {
     unsigned int aaaTeam = database->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
     unsigned int aaTeam = database->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
     unsigned int aTeam = database->ReadPayloadIntByKey(ORG_TEAM_A, organization);
-    int majorCount = calendar->ListGames(day, majorGames, 63, kTeamLevelMajor);
-    int aaaCount = calendar->ListGames(day, aaaGames, 63, kTeamLevelAAA);
-    int aaCount = calendar->ListGames(day, aaGames, 63, kTeamLevelAA);
-    int aCount = calendar->ListGames(day, aGames, 63, kTeamLevelA);
+    int majorCount = calendar->ListGames(day, majorGames, MAX_LEVEL_GAMES, kTeamLevelMajor);
+    int aaaCount = calendar->ListGames(day, aaaGames, MAX_LEVEL_GAMES, kTeamLevelAAA);
+    int aaCount = calendar->ListGames(day, aaGames, MAX_LEVEL_GAMES, kTeamLevelAA);
+    int aCount = calendar->ListGames(day, aGames, MAX_LEVEL_GAMES, kTeamLevelA);
     mGameCount = 0;
     for (i = 0; i < aCount; i++) {
         if (calendar->IsTeamInGame(kTeamLevelA, aGames[i], aTeam)) {

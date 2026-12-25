@@ -44,7 +44,8 @@ void cFEFResults::Init() {
 }
 
 // Shows the result of the game that is over and offers what can be done next. An owner has more to
-// do after a game of the major league club in his own park, and after an all-star game there.
+// do after a game of the major league club in his own park and after an all-star game there, but not
+// in spring training.
 void cFEFResults::OnEnter() {
     cFEMenuScreen::OnEnter();
     FrontendAudio::Get()->Play(177);
@@ -146,9 +147,11 @@ bool cFEFResults::OnAccept(int pad) {
     return true;
 }
 
-// Plays on while the user still has games to skip, one after another. After that, or when the user
-// stops, it leaves: for the screen of the end of the season once that is over in a dynasty, or for
-// the one that the options are named after.
+// Once the work after the game is done the season plays on: to the end of the day after the user's
+// last game of the day, or else up to the next one. When that run is over too, or was stopped, the
+// screen is left: for the choice of the next game while games of the user are left on the day, for
+// the end of the season once that is over in a dynasty, or else for the screen that the options are
+// named after.
 void cFEFResults::OnSimulationDone(int cancelled, int value) {
     cFEFResults* screen = (cFEFResults*)cFEManager::Get()->FindScreen("FRESULTS");
     cFEScreenData* data = &cFESettings::Get()->mData;

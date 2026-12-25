@@ -122,6 +122,7 @@ public:
 
     // Values one screen leaves for the next.
     void SetUnk580(int value) { mUnk580 = value; }
+    void SetUnk588(int value) { mUnk588 = value; }
     void SetUnk614(int value, int pad)
     {
         mUnk614 = value;

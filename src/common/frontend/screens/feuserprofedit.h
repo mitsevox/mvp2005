@@ -40,7 +40,7 @@ public:
     static void OnTypingCancelled();
     void SaveProfile();
     void ShowInfo();
-    void ShowProfileInUse();
+    void ShowProfile();
     bool WarnIfNameTaken(const unsigned short* name);
     static void OnNameEntered(const unsigned short* text);
     void SetProfileName(const unsigned short* name);
@@ -49,6 +49,8 @@ public:
     static void OnSaveAnswer(int choice, cFEMenuScreen* owner);
 
 private:
+    enum { COMMAND_ACCEPT, COMMAND_BACK };
+
     int mProfile;
     cFEGridGroup* mCell;
     cFETextButton* mConsoleName;

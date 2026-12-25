@@ -156,7 +156,7 @@ void cFECsAssets::ShowRow(int row)
     char indent[] = "     ";
     cOwnerItems* shop = 0;
     switch (mAssets[row].mKind) {
-    case ASSET_TITLE:
+    case ASSET_TITLE: // never used: FillGrid writes the titles itself
         USTR_frombytes(text, (const unsigned char*)indent);
         AppendText(text, lbl_8061977C->GetText(1203));
         mGrid->SetCellText(row, 0, text, FEELEMENT_TEXT_BUTTON);

@@ -79,11 +79,11 @@ void cFEUserProfEdit::OnEnter() {
     cFEMenuScreen::OnEnter();
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     mNavBar->Attach(this);
-    mNavBar->AddBack(1);
+    mNavBar->AddBack(COMMAND_BACK);
     if (cFESettings::Get()->mStamp != FE_STAMP_EDIT)
-        mNavBar->Add(0, 16, 0);
+        mNavBar->Add(0, 16, COMMAND_ACCEPT);
     mKeyboard->SetMaxLength(8);
-    ShowProfileInUse();
+    ShowProfile();
 }
 
 // Nothing to do.
@@ -101,9 +101,9 @@ void cFEUserProfEdit::ShowInfo() {
     group->Get("CREDITS", true)->AsText()->SetText(text);
 }
 
-// Shows the name and the team of the profile. A new one gets the first numbered name that no other
-// profile has, and the team that the menus begin with.
-void cFEUserProfEdit::ShowProfileInUse() {
+// Shows the name and the team of the profile that is changed. A new one gets the first numbered
+// name that no other profile has, and the team that the menus begin with.
+void cFEUserProfEdit::ShowProfile() {
     unsigned short label[9];
     unsigned short text[9];
     cDatabaseTableManager* database = lbl_8061930C;
@@ -280,7 +280,7 @@ void cFEUserProfEdit::SetEnabled(bool enabled) {
 bool cFEUserProfEdit::OnUp(int pad) {
     mCell->OnUp();
     if (mCell->GetRow() + 1 == mCell->GetRowCount() || mCell->GetRow() == 0)
-        mNavBar->Add(0, 16, 0);
+        mNavBar->Add(0, 16, COMMAND_ACCEPT);
     else
         mNavBar->Remove(0);
     return true;
@@ -296,7 +296,7 @@ bool cFEUserProfEdit::OnUpReleased(int pad) {
 bool cFEUserProfEdit::OnDown(int pad) {
     mCell->OnDown();
     if (mCell->GetRow() + 1 == mCell->GetRowCount() || mCell->GetRow() == 0)
-        mNavBar->Add(0, 16, 0);
+        mNavBar->Add(0, 16, COMMAND_ACCEPT);
     else
         mNavBar->Remove(0);
     return true;
@@ -349,7 +349,7 @@ void cFEUserProfEdit::OnSpin(cFESpinGroup* spin, bool next) {
 // command leaves.
 void cFEUserProfEdit::OnNavBar(int command, int pad) {
     switch (command) {
-    case 0:
+    case COMMAND_ACCEPT:
         if (!mCell->GetRow()) {
             SetEnabled(false);
             mKeyboard->AskFor(OnNameEntered, OnTypingCancelled, mConsoleName->GetText(), 8,
@@ -360,7 +360,7 @@ void cFEUserProfEdit::OnNavBar(int command, int pad) {
                 AskNext(1);
         }
         break;
-    case 1: {
+    case COMMAND_BACK: {
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, this);

@@ -205,8 +205,9 @@ void cFESearchTbs::GoToTrade() {
 }
 
 // Sorts the players by the selected column, the other way round the second time. Ratings start with
-// the best player, the other columns with the first in the alphabet. Players who are equal there are
-// in the order of their names.
+// the best player, the other columns with the first in the alphabet. Players who are equal there
+// are in the order of their names, from A to Z when the column goes up and from Z to A when it goes
+// down, because the second sort turns equal rows round.
 void cFESearchTbs::SortByColumn() {
     FrontendAudio::Get()->Play(157);
     int column = mCell->GetColumn();

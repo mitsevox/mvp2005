@@ -105,6 +105,7 @@ declared	cFEPlayerStats::Unk240	src/common/frontend/screens/feplayerstats.h
 declared	cFEScreenData::GetUnk644	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk4C4	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk580	src/common/frontend/fesettings.h
+declared	cFEScreenData::SetUnk588	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk614	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk648	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk65C	src/common/frontend/fesettings.h

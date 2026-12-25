@@ -40,8 +40,8 @@ void cFECsUpgradeMenu::OnEnter() {
     ShowPart(0);
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     navBar->Attach(this);
-    navBar->AddBack(0);
-    navBar->Add(0, 16, 1);
+    navBar->AddBack(COMMAND_BACK);
+    navBar->Add(0, 16, COMMAND_ACCEPT);
 }
 
 // Stops loading pictures.
@@ -71,11 +71,11 @@ void cFECsUpgradeMenu::ShowPart(int part) {
 void cFECsUpgradeMenu::OnNavBar(int command, int pad) {
     cFEScreenName name;
     switch (command) {
-    case 0:
+    case COMMAND_BACK:
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, this);
         break;
-    case 1: {
+    case COMMAND_ACCEPT: {
         cFEScreenData* data = &cFESettings::Get()->mData;
         data->mStadiumUpgrade = mMenu->GetRow();
         name = "ADVANCE";

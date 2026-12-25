@@ -20,8 +20,8 @@ struct cGameChoice {
     enum { GONE = -1, NONE, OPEN, OVER };
 };
 
-// The games of the day when a franchise has several users: each game gets its own choice between
-// playing and simulating.
+// The games that the four clubs of the user's organization have on a day: each one gets its own
+// choice between playing and simulating.
 class cFEFPlayOrSimMulti : public cFEMenuScreen {
 public:
     cFEFPlayOrSimMulti(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -57,7 +57,7 @@ public:
     void UpdateNavBar();
     bool AreAllGamesDone();
     int FindGameToPlay();
-    static void OnSimulationDone(int finished, int unused);
+    static void OnSimulationDone(int cancelled, int value);
     void ListGames();
     void ClearGames();
     void ShowGames();
@@ -74,13 +74,15 @@ private:
         STATE_SIMULATE,
         STATE_SKIP_AND_SIMULATE,
         STATE_GAME_DONE,
-        STATE_PLAYED, // the simulation popup is through
+        STATE_STOPPED, // the user has ended the simulation
         STATE_WAIT,   // until the season stops
         STATE_NEXT,
         STATE_PICKED // the game that the user picked is next
     };
 
     enum { MAX_GAMES = 8 };
+    // Room for all the games of one level on a day.
+    enum { MAX_LEVEL_GAMES = 63 };
 
     int mGameCount;
     int mUnk138;

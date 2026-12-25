@@ -28,6 +28,7 @@ public:
     void ShowProfiles();
 
 private:
+    enum { COMMAND_ACCEPT, COMMAND_BACK };
     // What a profile is chosen for.
     enum { FOR_USE, FOR_EDIT, FOR_SAVE };
 

@@ -313,7 +313,7 @@ void cFEDaysGames::ShowTeam(cFEGroup* group, int side, unsigned int game, int le
         meter->SetVisible(true);
     }
     // The starting pitchers of the major leagues' all-star game are not known before the first
-    // Sunday after May 15.
+    // Sunday on or after May 15.
     bool areStartersKnown;
     int today = cSeason::Get()->GetCurrentDay();
     unsigned short year = GetDayDate(today).year;
@@ -349,7 +349,7 @@ void cFEDaysGames::OnSimulationDone(int cancelled, int value) {
     SetUnk8062164C(0);
 }
 
-// The answer to the question what to do with the games: play the user's own once the others are
+// The answer to the question what to do with the games: play the user's own once the days before are
 // done, or simulate them all.
 void cFEDaysGames::OnPlayAnswer(int choice, cFEMenuScreen* owner) {
     cFEDaysGames* screen = (cFEDaysGames*)cFEManager::Get()->FindScreen("DAYSGAMES");
@@ -384,8 +384,8 @@ void cFEDaysGames::OnGridMove(cFEGridGroup* grid) {
         UpdateNavBar();
 }
 
-// Goes back, plays or simulates the games of the day, looks for the next game of the user's club
-// or shows the score of the selected game.
+// Goes back, plays or simulates the games of the day, selects another game in the list that the
+// user's club plays in, or shows the score of the selected game.
 void cFEDaysGames::OnNavBar(int command, int pad) {
     switch (command) {
     case COMMAND_BACK:

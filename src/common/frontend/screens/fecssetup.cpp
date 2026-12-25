@@ -195,7 +195,7 @@ void cFECsSetup::OnNavBar(int command, int pad) {
     case COMMAND_ACCEPT:
         MarkEntered();
         if (cFESettings::Get()->GetStamp() == FE_STAMP_TEAMGOALSMODE_TEAM_SELECT) {
-            cFESettings::Get()->mData.mUnk588 = 0;
+            cFESettings::Get()->mData.SetUnk588(0);
             cFESettings::Get()->mData.SetUnk580(0);
             name = "ADVANCE";
         } else if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
@@ -223,7 +223,7 @@ void cFECsSetup::SetName(const unsigned short* name) {
     mRename->SetText(name);
 }
 
-// The user answered: the first choice leaves the screen without keeping the changes.
+// The user answered: the second answer leaves the screen without keeping the changes.
 void cFECsSetup::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 1)
         owner->OnNavBar(COMMAND_LEAVE, 0);

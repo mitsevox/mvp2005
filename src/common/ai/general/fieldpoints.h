@@ -10,7 +10,7 @@
 #define FEET_SQUARED(feet) (((feet) * 12.0f) * ((feet) * 12.0f))
 
 // Dates in 2005. Outside franchise mode a trade counts the ages of the players on the second, March 29.
-// The starting pitchers of the all-star game are known from the first Sunday after the third, May 15.
+// The starting pitchers of the all-star game are known from the first Sunday on or after the third, May 15.
 // Trades end on the fourth, July 31, which is also the date of a new game.
 static const PackedCalendarDate kSeasonDate0(1, 3, 2005);
 static const PackedCalendarDate kSeasonDate1(29, 3, 2005);

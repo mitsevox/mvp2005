@@ -28,6 +28,8 @@ public:
     void ShowPart(int part);
 
 private:
+    enum { COMMAND_BACK, COMMAND_ACCEPT };
+
     cFEGridGroup* mMenu;
     cFEGroup* mInfo;
     cOwnerStadium* mCollection;

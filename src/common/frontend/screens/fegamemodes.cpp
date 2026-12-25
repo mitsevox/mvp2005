@@ -122,7 +122,7 @@ bool cFEGameModes::OnPointer(cFEElement* element, int cell, int row, int column)
 }
 
 // The test of loading while the menus are up: puts the faces of four players on the screen, and
-// every other time goes on to the next screen.
+// half of the time, by chance, goes on to the next screen.
 void cFEGameModes::ShowFaces() {
     cFEShape* face1 = Get("FACE1", true)->AsShape();
     cOnDemandManager::Get()->LoadFaceByKey(face1, PickRandomPlayer());

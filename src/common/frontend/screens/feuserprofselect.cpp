@@ -42,8 +42,8 @@ void cFEUserProfSelect::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
-    navBar->AddBack(1);
-    navBar->Add(0, 16, 0);
+    navBar->AddBack(COMMAND_BACK);
+    navBar->Add(0, 16, COMMAND_ACCEPT);
     int profile = lbl_8061930C->GetSelectedStoredRow();
     ShowProfile(profile, Get("INFO", true)->AsGroup());
     ShowProfiles();
@@ -72,8 +72,8 @@ void cFEUserProfSelect::OnEnter() {
     mProfiles->SetHighlighted(true);
 }
 
-// The profile in the selected row, or -1 for a new one: where a profile can be made, that is the
-// first row.
+// The profile in the selected row, or -1 for playing without one: when one is picked to be used, that
+// is the first row.
 int cFEUserProfSelect::GetSelectedProfile() {
     if (mPurpose == FOR_USE)
         return mProfiles->GetRow() - 1;
@@ -155,7 +155,7 @@ bool cFEUserProfSelect::OnPointer(cFEElement* element, int cell, int row, int co
 // back.
 void cFEUserProfSelect::OnNavBar(int command, int pad) {
     switch (command) {
-    case 0: {
+    case COMMAND_ACCEPT: {
         cFEScreenName name;
         if (mPurpose == FOR_EDIT) {
             name = "EDIT";
@@ -171,7 +171,7 @@ void cFEUserProfSelect::OnNavBar(int command, int pad) {
         cFEManager::Get()->GoToScreen(name.mText, this);
         break;
     }
-    case 1: {
+    case COMMAND_BACK: {
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, this);

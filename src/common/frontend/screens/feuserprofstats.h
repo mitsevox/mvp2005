@@ -30,6 +30,8 @@ public:
     void ListColumns(int* columns, int count);
 
 private:
+    enum { NUM_STATS = 14 };
+
     int mUnk134; // Only set to 0.
     cFEGridGroup* mStats;
     cFESpinGroup* mSpin;

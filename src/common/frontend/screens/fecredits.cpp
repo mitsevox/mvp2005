@@ -118,7 +118,7 @@ void cFECredits::ShowCategory(cFECreditsRecord* record) {
 }
 
 // Fills the page with people. When a group goes on from the page before, its heading is repeated,
-// and a heading that would be left alone at the end waits for the next page.
+// and a heading with room for no more than one person below it waits for the next page.
 void cFECredits::ShowPeople(cFECreditsRecord* record) {
     cFEGroup* cell;
     cFEText* text;

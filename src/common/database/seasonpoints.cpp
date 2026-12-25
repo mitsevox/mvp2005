@@ -30,7 +30,7 @@ void cSeasonPoints::Add(int profile, int goal, int points) {
     mProfiles[profile].mTotal += points;
 }
 
-// Forgets the points, once the user has seen them.
+// Forgets the points: when a season starts, and once the user has seen them.
 void cSeasonPoints::Clear() {
     for (int i = 0; i < NUM_PROFILES; i++) {
         mProfiles[i].mIsUsed = 0;

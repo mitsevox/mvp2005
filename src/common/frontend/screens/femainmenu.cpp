@@ -100,7 +100,8 @@ unsigned int cFEMainMenu::PickRandomStadium() {
     return RangedRandInt(NUM_STADIUM_ASSETS);
 }
 
-// The key of any player of any team.
+// The key of any player of any team, but for the last club of class A: 121 is its number, and the
+// draw stays below that.
 unsigned int PickRandomPlayer() {
     unsigned int team = cFESettings::GetTeamKey(RangedRandInt(121));
     cPlayerList<40> players;
@@ -110,8 +111,8 @@ unsigned int PickRandomPlayer() {
 }
 
 // The test of loading while the menus are up: puts the faces of four players on the screen. One
-// time in ten it loads 400 pictures of stadiums as well, and every other time it goes on to the
-// next screen.
+// time in ten it loads 400 pictures of stadiums as well, and half of the time, by chance, it goes on
+// to the next screen.
 void cFEMainMenu::TestLoading() {
     cFEShape* face = Get("FACE1", true)->AsShape();
     cOnDemandManager::Get()->LoadFaceByKey(face, PickRandomPlayer());

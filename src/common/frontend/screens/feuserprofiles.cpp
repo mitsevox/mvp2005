@@ -62,8 +62,8 @@ void cFEUserProfiles::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
-    navBar->AddBack(1);
-    navBar->Add(0, 16, 0);
+    navBar->AddBack(COMMAND_BACK);
+    navBar->Add(0, 16, COMMAND_ACCEPT);
     int profile = lbl_8061930C->GetSelectedStoredRow();
     ShowProfile(profile, Get("INFO", true)->AsGroup());
     mActions->SetSelection(0, 0);
@@ -99,7 +99,7 @@ bool cFEUserProfiles::OnAccept(int pad) {
         else
             CloseReplace(true);
     } else {
-        OnNavBar(0, 0);
+        OnNavBar(COMMAND_ACCEPT, 0);
     }
     return true;
 }
@@ -193,7 +193,7 @@ void cFEUserProfiles::CloseReplace(bool picked) {
     ((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"))->SetEnabled(true);
     if (picked) {
         mSlot = mCell->GetRow();
-        OnNavBar(0, 0);
+        OnNavBar(COMMAND_ACCEPT, 0);
     } else {
         FrontendAudio::Get()->Play(157);
         mSlot = -1;
@@ -207,7 +207,7 @@ void cFEUserProfiles::OnNavBar(int command, int pad) {
     if (isReplacing)
         return;
     switch (command) {
-    case 0: {
+    case COMMAND_ACCEPT: {
         const char* action = mActions->GetSelectedCell()->GetType(FEELEMENT_FRAME, true)->AsFrame()->mName;
         if (!strcmp("CREATE", action) || !strcmp("LOAD", action)) {
             if (lbl_8061930C->GetStoredRowCount() == MAX_PROFILES && mSlot == -1) {
@@ -235,7 +235,7 @@ void cFEUserProfiles::OnNavBar(int command, int pad) {
         cFEManager::Get()->GoToScreen(name.mText, this);
         break;
     }
-    case 1: {
+    case COMMAND_BACK: {
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, this);

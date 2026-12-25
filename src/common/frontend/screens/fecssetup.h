@@ -29,8 +29,7 @@ struct sStadiumPart {
     cFETextList* mList;
 };
 
-// The set-up of the user's own stadium: its name, a picture of it and what it is built from. In
-// progress.
+// The set-up of the user's own stadium: its name, a picture of it and what it is built from.
 class cFECsSetup : public cFEMenuScreen {
 public:
     cFECsSetup(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -59,7 +58,8 @@ public:
     void FillList(cStadiumOptions* options, cFETextList* list);
     void ShowRename(bool show);
 
-    // Lights the arrows of the selected part of the stadium.
+    // Shows the picture and the title of a part of the stadium as it is picked now. The name of the
+    // stadium can be typed only while the first one in the list of names is picked.
     void ShowSelectedPart(int part);
     // Takes the name that the user gave the stadium.
     void SetName(const unsigned short* name);

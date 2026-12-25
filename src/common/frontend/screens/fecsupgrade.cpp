@@ -152,7 +152,8 @@ void cFECsUpgrade::AskAboutLevel(int command) {
     popup->Open();
 }
 
-// Writes what the club gets for going back to the selected level; the first level cannot be sold.
+// Writes what selling brings: the level that is built, or all the levels above the selected one. The
+// first level cannot be sold.
 void cFECsUpgrade::FormatResale(unsigned short* text) {
     int row = mLevels->GetRow();
     int level = mUpgrade->GetLevel();
@@ -170,13 +171,13 @@ void cFECsUpgrade::FormatResale(unsigned short* text) {
     }
 }
 
-// The user answered: the first choice buys or sells the level.
+// The user answered: the second answer buys or sells the level.
 void cFECsUpgrade::OnLevelAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 1)
         ((cFECsUpgrade*)owner)->ToggleLevel();
 }
 
-// Picks the selected level of the stadium, or takes the pick back.
+// Sells what is built when the selected level is marked as built, or else buys that level.
 void cFECsUpgrade::ToggleLevel() {
     if (mLevels->IsCellSelected(mLevels->GetRow(), 0))
         SellLevels();

@@ -34,6 +34,8 @@ public:
     void CloseReplace(bool picked);
 
 private:
+    enum { COMMAND_ACCEPT, COMMAND_BACK };
+
     cFEGridGroup* mActions;
     int mSlot;
     cFEShapeList* mGradient;
