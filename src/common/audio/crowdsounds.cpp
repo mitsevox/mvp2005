@@ -36,7 +36,7 @@ const char* gCrowdGeneralHecklesPath = "HECKGEN.CSV";
 const char* gCrowdChantsPath = "CHANTS.CSV";
 const char* gCrowdDatabasePath = "AUDIO/CROWDDB/AUDIOCSV.BIG";
 
-// The debug menu's switches. Nothing changes the last two.
+// The debug menu's switches.
 bool gEnableCrowd = true;
 bool gRollChants = true;
 bool gRollHeckles = true;

@@ -21,6 +21,7 @@
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/presentationcamera.h"
 #include "common/database/ingamedata/ingameteam.h"

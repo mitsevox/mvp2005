@@ -100,18 +100,13 @@ static const int gHitKindMasks[17] = {
     0x0,    // HIT_STRAIGHT_BACK
 };
 
-// How far balls go, in feet, and the angles that part the field. Only the depth of the infield is read.
-struct FieldLimits
-{
-    float mInfieldDepth;
-    float mDepths[5];
-    float mAngles[9];
-};
-static const FieldLimits gFieldLimits = {
+// The first is the depth of the infield in feet. Nothing reads the others: they rise like distances in
+// feet, then like angles.
+static const float gFieldLimits[] = {
     135.0f,
-    {220.0f, 270.0f, 350.0f, 370.0f, 380.0f},
-    {DEG_TO_RAD(3.0f), DEG_TO_RAD(15.0f), DEG_TO_RAD(30.0f), DEG_TO_RAD(40.0f), DEG_TO_RAD(50.0f), DEG_TO_RAD(60.0f),
-     DEG_TO_RAD(75.0f), DEG_TO_RAD(87.0f), DEG_TO_RAD(90.0f)},
+    220.0f, 270.0f, 350.0f, 370.0f, 380.0f,
+    DEG_TO_RAD(3.0f), DEG_TO_RAD(15.0f), DEG_TO_RAD(30.0f), DEG_TO_RAD(40.0f), DEG_TO_RAD(50.0f), DEG_TO_RAD(60.0f),
+    DEG_TO_RAD(75.0f), DEG_TO_RAD(87.0f), DEG_TO_RAD(90.0f),
 };
 
 // The float is taken to the nearest whole number, and a half goes down.
@@ -1036,7 +1031,7 @@ int BaseAreaToMask(const COORD3& point)
 {
     int mask = 0;
     float distance = Length(point);
-    if (distance <= gFieldLimits.mInfieldDepth && point.z > -kBaseRadius && point.x > -kBaseRadius) {
+    if (distance <= gFieldLimits[0] && point.z > -kBaseRadius && point.x > -kBaseRadius) {
         if (Length(Subtract(point, kFirstBasePoint)) <= kBaseRadius) {
             mask = 1;
         } else if (Length(Subtract(point, kThirdBasePoint)) <= kBaseRadius) {

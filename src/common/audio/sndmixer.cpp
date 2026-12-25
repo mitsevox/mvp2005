@@ -4,6 +4,7 @@
 #include "common/audio/sndmixer.h"
 
 #include "common/audio/audiotables.h"
+#include "common/audio/commentary.h"
 
 // The volumes that the player has set in the options.
 float gGroupVolumes[NUM_VOLUME_GROUPS] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
