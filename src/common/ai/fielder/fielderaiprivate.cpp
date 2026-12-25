@@ -1227,11 +1227,11 @@ bool cFielderAIPrivate::RollCatch(float distance, cPlayer* catcher, int inDirt)
     float chance = 0.0f;
     if (inDirt) {
         if (distance < FEET_SQUARED(3.0f))
-            chance = nearLeast + (nearMost - nearLeast) * catcher->mFielding;
+            chance = nearLeast + (nearMost - nearLeast) * catcher->GetFielding();
         else
-            chance = farLeast + (farMost - farLeast) * catcher->mFielding;
+            chance = farLeast + (farMost - farLeast) * catcher->GetFielding();
     } else {
-        chance = airLeast + (airMost - airLeast) * catcher->mFielding;
+        chance = airLeast + (airMost - airLeast) * catcher->GetFielding();
     }
 #line 2702 "/mvp2004/source/common/ai/fielder/fielderaiprivate.cpp"
     return catcher->mScene->RandomFloat(100.0f, __FILE__, __LINE__) < chance;

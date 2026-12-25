@@ -32,6 +32,8 @@ enum eFEGameMessage {
     FE_MESSAGE_DOUBLE_PLAY = 5,
     FE_MESSAGE_TRIPLE_PLAY = 6,
     FE_MESSAGE_FOUL = 7,
+    FE_MESSAGE_UNUSED_8 = 8, // these two would show in the small box
+    FE_MESSAGE_UNUSED_9 = 9,
     FE_MESSAGE_STRIKEOUT = 10,
     FE_MESSAGE_WALK = 11,
     FE_MESSAGE_HIT_BY_PITCH = 12,
@@ -132,6 +134,9 @@ private:
 
     // The result of a plate appearance that is not over, after those of PlayResult.
     enum { RESULT_AT_BAT = 18 };
+
+    // The list with the names of the results has so many entries.
+    enum { NUM_RESULT_TEXTS = 18 };
 
     void ShowFielderAttributes();
     bool ShowAttribute(int attribute, cFEShapeList* icon, float rating);

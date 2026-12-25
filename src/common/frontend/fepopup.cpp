@@ -343,7 +343,9 @@ void cFEPopup::Restore(int age) {
     delete saved;
 }
 
-// Keeps copies of the text and of the lines. The text can have today's date in front.
+// Keeps copies of the text and of the lines. Text 9107 of the language file joins the text with
+// today's date when the box is to show it. A line is cut after 64 letters, but only once all of it
+// has been copied, so that a longer one runs into what comes after it.
 void cFEPopup::SetTexts(const unsigned short* text, int choiceCount, const unsigned short* choice1,
                         const unsigned short* choice2, const unsigned short* choice3,
                         const unsigned short* choice4, int withDate) {
@@ -413,6 +415,10 @@ inline FONT* GetTextFont(cFEText* text) {
 }
 
 // Makes the box as wide and as high as its text and its lines need, and puts them in their places.
+// A box that is too flat for its text becomes narrower and one that is too tall becomes wider, a
+// step at a time. In the look with pictures that is done only for a text that is wider than the
+// lines, and never for a width that the caller gives. In the other look a given width can still
+// grow, and nothing stops it at the largest one.
 void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bottom, int side,
                        int width) {
     cFEElement* frame = 0;

@@ -189,10 +189,11 @@ void cFEIngameOverlay::Init() {
     grid->Init();
     for (int i = 0; i < grid->GetRowCount(); ++i)
         RefillTextList(grid->GetCell(i, 0)->AsGroup()->Get("PITCHTYPE", true)->AsTextList());
+    // The last entry is left empty, and goes into the list like the others.
     struct {
         int mText;
         int mResult;
-    } results[18] = {{18145, PLAY_ERROR},
+    } results[NUM_RESULT_TEXTS] = {{18145, PLAY_ERROR},
                      {18146, PLAY_FOUL},
                      {18147, PLAY_GROUNDOUT},
                      {18148, PLAY_FIELDERS_CHOICE},
@@ -209,7 +210,7 @@ void cFEIngameOverlay::Init() {
                      {18164, PLAY_SACRIFICE_HIT},
                      {18162, PLAY_NONE},
                      {18163, RESULT_AT_BAT}};
-    for (int i = 0; i < 18; ++i)
+    for (int i = 0; i < NUM_RESULT_TEXTS; ++i)
         mParts.mAtBatResult->AsTextList()->Add(results[i].mText, results[i].mResult);
     UpdateGameStatus();
     mPitchBarWidth = mParts.mBottomBar->AsShape()->AsShape()->mWidth;
@@ -575,8 +576,8 @@ void cFEIngameOverlay::ShowMessage(int message, int team) {
     case FE_MESSAGE_STOLEN_BASE:
     case FE_MESSAGE_DOUBLE_PLAY:
     case FE_MESSAGE_FOUL:
-    case 8:
-    case 9:
+    case FE_MESSAGE_UNUSED_8:
+    case FE_MESSAGE_UNUSED_9:
     case FE_MESSAGE_WALK:
     case FE_MESSAGE_HIT_BY_PITCH:
     case FE_MESSAGE_INFIELD_FLY:
