@@ -35,6 +35,7 @@
 #include "common/interface/animationpreview.h"
 #include "common/interface/pitchmeter.h"
 #include "common/render/scenerender.h"
+#include "gc/exception/gameloop.h"
 #include <math.h>
 
 // The tuning of throws and of the way the ball is turned in the hand.
@@ -168,7 +169,6 @@ extern bool gHideBall;
 // What the renderer multiplies a model's colours by.
 extern COORD4 GlobalDiffuse;
 extern bool gDrawPlayers;
-extern "C" int lbl_8061B928;
 // How much of the way to its new place the ball in a hand is drawn, when it is smoothed.
 extern float gHeldBallSmoothing;
 extern cSharedRenderClient* lbl_8061FF74;
@@ -298,7 +298,7 @@ void cBallActor::Update()
     cPresentationView* view = scene->mDrawnLayer;
     int track = scene->mDrawnTrack;
     COORD3 position = GetPose()->GetPosition();
-    if (lbl_8061B928 && !view->mViewPort->IsSphereInView(position, 1.0f))
+    if (gIsShowdown && !view->mViewPort->IsSphereInView(position, 1.0f))
         return;
     if (track == 1 && scene->mMode != 1) {
         COORD3 up, side;
@@ -315,7 +315,7 @@ void cBallActor::Update()
         float length = Sqrt((top.x - center.x) * (top.x - center.x) * width * width +
                             (top.y - center.y) * (top.y - center.y) * height * height);
         size = size / length;
-        if (lbl_8061B928)
+        if (gIsShowdown)
             size *= 1.5f;
         else
             size *= 4.0f;

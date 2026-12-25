@@ -15,6 +15,10 @@
 
 class cTPScene;
 
+// Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
+// Read across the game code; declared here until its owner is known.
+extern int gFrameStep;
+
 // The first word of every pose saved in a stream. Bits from the top: noPose (no position or
 // rotation follows), mode, frame, 10 unused bits, hasQuat (the rotation was saved as a quaternion).
 union cPoseHeader {
