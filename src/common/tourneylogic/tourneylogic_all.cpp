@@ -18217,7 +18217,10 @@ int cGameSimulator::PlayHalfInning()
 
 // Plays one plate appearance as the user orders. userSide is the club the user manages, or 2 for both; the
 // other one is managed here. An order to steal is only that: the batter stays up. In the first inning nobody is
-// replaced before the plate appearance.
+// replaced before the plate appearance. Unlike the other PlayAtBat this one does not clear the chances, which is a
+// slip: once a pitcher of the club managed here could bunt, his chance of a sacrifice stays for the batters after
+// him, the user's too, until that club has another bunt situation. The chance of an intentional walk stays in the
+// same way while the user's club is in the field.
 void cGameSimulator::PlayAtBat(int offensePlay, int defensePlay, int userSide)
 {
     if (userSide == TEAM_HOME || userSide == NUM_TEAM_SIDES)
@@ -18253,9 +18256,8 @@ void cGameSimulator::PlayAtBat(int offensePlay, int defensePlay, int userSide)
         CheckForThirdOut();
         if (mBackend->IsGameOver() == 1) {
             mEvents.EndGame();
-        } else {
-            if (mBackend->mGame.GetState()->GetInning() != 0)
-                ReplacePlayers(1);
+        } else if (mBackend->mGame.GetState()->GetInning() != 0) {
+            ReplacePlayers(1);
         }
     }
 }
@@ -18299,8 +18301,10 @@ void cGameSimulator::CheckForThirdOut()
     }
 }
 
-// Picks how far and to which field the ball goes. A fly goes deep when the batter's power and contact beat a roll.
-// The same roll then picks the field, so the deep ones go to right field first.
+// Picks how far and to which field a hit goes. A single is low as often as the share of the ground balls says, and
+// one from a bunt always; every other hit goes deep. A fly would go deep by the batter's power and contact, but
+// nobody asks for one. The flags are only added to those of mBall, which PlayResult clears first and
+// PlayBuntForHit and PlayRivalry do not: there the ball before this one still counts for the runners and the text.
 void cGameSimulator::PlaceBall(int result)
 {
     float roll = GetRandomFraction();
@@ -18393,7 +18397,7 @@ int cGameSimulator::PlayRivalry()
         int fieldingSide = mMatchup.GetFieldingSide();
         cInGameTeam* yankeesTeam = 0;
         cInGameTeam* redSoxTeam = 0;
-        int areRedSoxInField = 0;
+        bool areRedSoxInField = false;
         cInGameTeam* home = mBackend->GetTeam(TEAM_HOME);
         cInGameTeam* away = mBackend->GetTeam(TEAM_AWAY);
         if (yankees == mBackend->mGame.GetState()->GetHomeTeamID())
@@ -18403,11 +18407,11 @@ int cGameSimulator::PlayRivalry()
         if (redSox == home->GetTeamID()) {
             redSoxTeam = home;
             if (fieldingSide == TEAM_HOME)
-                areRedSoxInField = 1;
+                areRedSoxInField = true;
         } else if (redSox == away->GetTeamID()) {
             redSoxTeam = away;
             if (fieldingSide == TEAM_AWAY)
-                areRedSoxInField = 1;
+                areRedSoxInField = true;
         }
         if (yankeesTeam && redSoxTeam && yankeesTeam->GetRuns() > redSoxTeam->GetRuns()) {
             if (areRedSoxInField) {
@@ -19021,7 +19025,8 @@ int cGameSimulator::ReplacePlayer(int side, int position)
 }
 
 // Whether the club in the field changes its pitcher, by how tired he is, what he has given up and the score.
-// Someone else who stands on the mound always makes room for a pitcher.
+// For someone else who stands on the mound it always looks for a pitcher, and says that it changed him even when
+// no pitcher was left to come in.
 int cGameSimulator::ConsiderNewPitcher()
 {
     cInGameState* state = mBackend->mGame.GetState();
@@ -19030,9 +19035,8 @@ int cGameSimulator::ConsiderNewPitcher()
     cInGameTeam* batting = state->GetTeam(battingSide);
     cInGameTeam* fielding = state->GetTeam(fieldingSide);
     unsigned char pitcher = fielding->mLineup.mPositions[POSITION_PITCHER];
-    int mustLeave = 0;
-    if (fielding->GetPlayerStatus(pitcher) == ROSTER_INJURED || fielding->GetPlayerStatus(pitcher) == ROSTER_EJECTED)
-        mustLeave = 1;
+    int mustLeave = fielding->GetPlayerStatus(pitcher) == ROSTER_INJURED
+                    || fielding->GetPlayerStatus(pitcher) == ROSTER_EJECTED;
     int inning = mBackend->mGame.GetState()->GetInning();
     int lead = fielding->GetRuns() - batting->GetRuns();
     int hits = (int)fielding->GetPitchingSplitAverage(PITCHING_HITS, pitcher, ALL_STAT_SPLITS, STATS_THIS_GAME);
@@ -19109,8 +19113,9 @@ int cGameSimulator::ShouldPullReliever(float stamina, int runs)
     return 0;
 }
 
-// The eighth inning of a close game that the club leads is for a setup man and the ninth for the closer, unless a
-// starter is doing well. The runs of the inning are not looked at.
+// A pitcher who has to leave always goes. Else the eighth inning of a close game that the club leads is for a setup
+// man and the ninth for the closer, unless a starter is doing well. The innings after the ninth are left out, and
+// the runs of the inning are not looked at.
 int cGameSimulator::ShouldBringInCloser(float stamina, int hits, int runs, int lead, int mustLeave, int inning,
                                         int inningRuns, int isStarter, int isCloser, int isSetupMan)
 {
@@ -19132,8 +19137,10 @@ int cGameSimulator::ShouldBringInCloser(float stamina, int hits, int runs, int l
 }
 
 // When the pitcher's turn to bat comes, a hitter may take it, and the club then needs a new pitcher. That is not
-// done when he can bunt, or when two starters are out of the game. A pitcher who is hurt or thrown out has to go;
-// one who does well stays; the others leave when they are tired or when their club is not ahead late in the game.
+// done when he can bunt, or when more than one starter has pitched in the game or cannot play; a starter who is
+// pitching now counts as one. A pitcher who is hurt or thrown out has to go; one who does well stays; the others
+// leave when they are tired or when their club is not ahead late in the game. But nobody bats for any of them
+// unless a long reliever, a middle reliever or a setup man is fresh.
 // The hitter should bat from the other side than the pitcher throws, but EA looks that up in the wrong club: it
 // asks how the players at the same places of the other club's roster bat.
 int cGameSimulator::ConsiderPinchHitter()
@@ -19154,9 +19161,8 @@ int cGameSimulator::ConsiderPinchHitter()
     int inningsLeft = mBackend->GetInningLimit() - mBackend->mGame.GetState()->GetInning() - 1;
     int runs = batting->GetRuns();
     int otherRuns = fielding->GetRuns();
-    int mustLeave = 0;
-    if (batting->GetPlayerStatus(pitcher) == ROSTER_INJURED || batting->GetPlayerStatus(pitcher) == ROSTER_EJECTED)
-        mustLeave = 1;
+    int mustLeave = batting->GetPlayerStatus(pitcher) == ROSTER_INJURED
+                    || batting->GetPlayerStatus(pitcher) == ROSTER_EJECTED;
     float stamina = mMatchup.GetStaminaShare(side);
     int isHitterNeeded = 0;
     if (mustLeave == 1) {
@@ -19292,8 +19298,9 @@ int cGameSimulator::ChangePitcher()
 }
 
 // Adds the pitchers of one kind who can come in to a list. Of the starters it is only one, and only while no more
-// than one starter is out: the one whose turn it is when he is fresh, else the one two turns before him, or the
-// nearest one before that who can play. The tired ones are kept apart and only added when the list stays empty.
+// than one of them has pitched in the game or cannot play, the one who is pitching now included: the one whose
+// turn it is when he is fresh, else the one two turns before him, or the nearest one before that who can play.
+// The tired ones are kept apart, and are only added when the list stays empty and allowTired is set.
 void cGameSimulator::ListPitchers(int kind, cPickListBase<int>* list, int side, int allowTired)
 {
     int tiredItems[10];
@@ -19379,7 +19386,7 @@ int cGameSimulator::GetPitcherState(float limit, int side, int pitcher)
         float most = team->mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_STAMINA, pitcher);
         float left = team->mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_CURRENT_STAMINA_NL, pitcher);
         float share = most > 0.0f ? left / most : 0.0f;
-        return share < limit;
+        return share < limit ? kPitcherTired : kPitcherFresh;
     }
     return kPitcherUnavailable;
 }
@@ -19468,15 +19475,18 @@ void cSimulatorMatchup::Reset()
 // Which club bats now.
 void cSimulatorMatchup::UpdateSides(cBackend* backend)
 {
-    int side = backend->GetBattingSide();
-    mBattingSide = side;
-    mFieldingSide = cBackend::GetOtherTeam(side);
+    mBattingSide = backend->GetBattingSide();
+    mFieldingSide = cBackend::GetOtherTeam(mBattingSide);
 }
 
 // Reads the ratings of the batter, of the defense and of a pitcher who is new. The energy is only worked out for a
 // new pitcher and after each plate appearance, so when the clubs change sides the pitcher starts with the other
 // one's. EA makes two slips in the shares of the batter's hits: the ground balls get the share of the line drives,
 // and the test before the division asks for the sum of the fields and not for that of the balls.
+// The home club always comes first, which is a slip too. When it is in the field, its defense is rated by where the
+// batter of the update before hits. When it is at bat, the batter's side of the plate and his shares go by the hand
+// of the pitcher of the update before. And a pitcher without any stamina has it divided by 0, since his maximum is
+// only raised to 1 after that.
 void cSimulatorMatchup::Update(cBackend* backend)
 {
     UpdateSides(backend);
@@ -19501,7 +19511,7 @@ void cSimulatorMatchup::Update(cBackend* backend)
         if (side == mFieldingSide) {
             int hand = team->GetThrowingHand(pitcher);
             mThrowingHand = hand;
-            mSplit = hand == HAND_RIGHT;
+            mSplit = hand == HAND_RIGHT ? SPLIT_RIGHT : SPLIT_LEFT;
             mInfieldRating = CalculateInfieldRating(team);
             mOutfieldRating = CalculateOutfieldRating(team);
         } else {
@@ -19558,7 +19568,7 @@ void cSimulatorMatchup::SetStamina(float stamina, int side)
 }
 
 // The infielders by their fielding and, but for first base, a little by the accuracy of their throws. The two on
-// each side of the field and the two in its middle count as often as the batter hits there; the pitcher and the
+// each side of the field and the two in its middle count by the shares of the fields; the pitcher and the
 // catcher are 15 percent.
 float cSimulatorMatchup::CalculateInfieldRating(cInGameTeam* team)
 {
@@ -19582,7 +19592,7 @@ float cSimulatorMatchup::CalculateInfieldRating(cInGameTeam* team)
     return rating;
 }
 
-// Each outfielder by his speed, fielding, range and arm, and then the three by how often the batter hits to them.
+// Each outfielder by his speed, fielding, range and arm, and then the three by the shares of the fields.
 // The weights add up to 1.4, so the rating can go past 1.
 float cSimulatorMatchup::CalculateOutfieldRating(cInGameTeam* team)
 {
@@ -19673,7 +19683,7 @@ int cSimulatorMatchup::ChooseBattingHand(cInGameTeam* team)
 {
     int hand = team->GetBattingHand(team->GetCurrentBatterIndex());
     if (hand == HAND_BOTH)
-        hand = mSplit == SPLIT_RIGHT;
+        hand = mSplit == SPLIT_RIGHT ? HAND_LEFT : HAND_RIGHT;
     return hand;
 }
 

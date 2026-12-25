@@ -1164,7 +1164,7 @@ void cSeason::ShowSimulatedGame()
         mData.mSimulator->StartGame();
 }
 
-// Simulates one play.
+// Simulates the rest of the half inning, until the other club is at bat. Whether the game is over.
 int cSeason::SimulatePlay()
 {
     return mData.mSimulator->PlayHalfInning();
@@ -1187,7 +1187,7 @@ cBackend* cSeason::ChooseFavorite()
     return game;
 }
 
-// Simulates the rest of the user's game.
+// Gets the simulator ready to go on with the user's game from where it stands. It plays nothing yet.
 void cSeason::SimulateRest()
 {
     mData.mSimulator->SetUpToGoOn(lbl_806192E0->mGames[0]);

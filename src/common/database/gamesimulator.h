@@ -121,7 +121,7 @@ public:
     float GetPitchRating() { return mPitcherEnergy * mPitchers[mFieldingSide].mPitchRating; }
     float GetBestPitchRating() { return mPitcherEnergy * mPitchers[mFieldingSide].mBestPitchRating; }
 
-    // The ratings of a club, from 0 to 1.
+    // The ratings of the club in the field: from 0 to 1, but the outfield's can go past that.
     float CalculateInfieldRating(cInGameTeam* team);
     float CalculateOutfieldRating(cInGameTeam* team);
     float CalculateControl(cInGameTeam* team);
