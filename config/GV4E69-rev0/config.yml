@@ -10,6 +10,12 @@ ldscript_template: config/GV4E69-rev0/ldscript.tpl
 mw_comment_version: 11
 
 add_relocations:
+# The constant that turns an int into a float in Arrange of cFEPopup: the low half sits after a
+# branch.
+- source: .text:0x801333B8
+  type: ha
+  target: lbl_805C0C38
+  addend: 0
 # sIsEmailIconShown: dtk took the address's high half for a number
 - source: .text:0x8046E854
   type: ha
