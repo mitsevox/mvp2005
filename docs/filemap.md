@@ -268,7 +268,7 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/database/database_all.cpp` | 0x80069F0C..0x800A8910 | 1,391 | ingamedata/backend, tablemanager |
 | `common/frontend/frontend_all.cpp` | 0x800A8910..0x80147EBC | 2,791 | ingame/overlaymanagerpmg, ingame/feeventhandlerbmg2, screens/ingame/feingameplayergroup |
 | `gc/exception/exception_all.cpp` | 0x80147EBC..0x80150E1C | 160 | ddtrap |
-| `unk/unk_8016FF40.cpp` | 0x8016FF40..0x80175810 | 144 | - |
+| `common/memorycard/memorycard_all.cpp` | 0x8016FF40..0x80175810 | 144 | - |
 | `unk/unk_80175810.cpp` | 0x80175810..0x80176620 | 2 | - |
 | `common/assetmanager/assetmanager_all.cpp` | 0x802ACDB4..0x802CB808 | 389 | assetmanager |
 | `common/camera/camera_all.cpp` | 0x802CB808..0x802D73E8 | 154 | - |
@@ -276,16 +276,18 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/interface/interface_all.cpp` | 0x802F3ABC..0x80303AC4 | 141 | - |
 | `common/render/render_all.cpp` | 0x80303AC4..0x80323B3C | 527 | - |
 | `unk/unk_80323B3C.cpp` | 0x80323B3C..0x803249D4 | 2 | - |
-| `unk/unk_803249D4.cpp` | 0x803249D4..0x80328234 | 68 | - |
+| `common/replay/timelinesamples.cpp` | 0x803249D4..0x80328234 | 68 | - |
 | `common/debug/debug_all.cpp` | 0x80328234..0x803414A4 | 426 | - |
 | `common/frontend/screens/screens_all.cpp` | 0x8043FDB8..0x8052A208 | 3,409 | - |
 | `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
 `unk/` names are placeholders: no source path names the object's folder, and it is not settled yet what
-the whole object is. Thirteen objects without a source path have folders of our choice (T4), for what their
+the whole object is. Sixteen objects without a source path have folders of our choice (T4), for what their
 code does: seven in `gc` (the console's own part: disc drive, built-in font, memory card, controllers, crash text, memory),
 `audio` (sounds and commentary), `camera` (the cameras of the game and of the scenes), `input` (the
-controllers: their buttons, their shaking and the recordings of them), `render` (drawing the scenes, rain, particles, movies),
+controllers: their buttons, their shaking and the recordings of them), `interface` (what is drawn over
+the play), `render` (drawing the scenes, rain, particles, movies),
+`memorycard` (the saves and what the menus show of them), `replay` (the recording of a play),
 `debug` (the debug menu, with helpers such as dates and curves in the same object) and
 `frontend/screens` (the menu screens). The general helpers of `debug_all` sit in `common/` and
 `common/animation/`. The others take the folder their `.cpp` paths share. `tourneylogic_all` has two
@@ -313,6 +315,8 @@ as its `.text`, so each object's data sits between its neighbours'. Two kinds of
   includes those items. The items below `cardsession` and in `textscreen` belong to objects of their own,
   `gc/debugfont.cpp` and `gc/textscreen.cpp` (2026-12-23): these have neither a static initializer nor
   the headers, the blind spot named above. The headers after `textscreen`'s are `unk/unk_8000C840.cpp`'s.
+  One more file has lost its functions, its start-up code included: only 200 bytes of `.rodata` are left of it,
+  `unk/unk_805A3060.cpp`, between `unk/unk_800034A0.cpp` and `gc/discdrive.cpp`.
 
 An edge is exact when the previous object's last read item (a string, or a load of known width) ends at
 the cut with only alignment padding between. Otherwise it is provisional: unread data lies between, and
@@ -321,11 +325,14 @@ Of the 31 objects split, `.rodata` has 1 exact start (the section start) and `.b
 provisional windows are 0x30 bytes or less; the scorecard lists each one with its first strings. Two cuts other lanes made before (geomlib
 `.rodata`, pitcher `.bss`) come out of the tool unchanged.
 
+The two mode-code objects have their ranges since 2026-12-25. Their `.text` follows the SDK, but their
+`.rodata` and `.bss` sit before the libraries' data. dtk derives one link order from all sections and
+rejected these cuts as a cycle until `tools/dol_split.py` ([compiler.md](compiler.md) "Linker"). Two
+more edges are exact since then: the start of `screens_all` in both sections, where the last item of
+`debug_all` ends.
+
 Left in dtk's auto units:
 
-- **The two mode-code objects' data.** Their `.text` follows the SDK, but their `.rodata` and `.bss`
-  sit before the libraries' data. dtk derives one link order from all sections, so it rejects these
-  cuts as a cycle. The scorecard still lists them.
 - **`.data`.** Vtables and pooled data interleave there, and four game objects read no `.data` of
   their own, so read order alone can't cut it. It needs its own method. The seven `gc` files have
   theirs since they link (2026-12-23): it stands in the order of their `.text`.

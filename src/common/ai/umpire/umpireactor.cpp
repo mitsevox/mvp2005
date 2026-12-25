@@ -186,7 +186,7 @@ void cUmpire::TrackFieldUmpireBall() {
                 start = from;
                 end = ball->GetPositionAfter(ahead);
                 if (!IsSamePoint(start, end)) {
-                    COORD3 nearest = rules.Unk8020D028(this, start, end);
+                    COORD3 nearest = rules.FindNearestPointOnPath(this, start, end);
                     COORD3 offset = Subtract(position, nearest);
                     if (GroundLengthSquared(offset) < range) {
                         COORD3 direction = Normalize(offset);
@@ -249,7 +249,7 @@ void cUmpire::TrackLivePlayActors() {
                         end = Add(start, step);
                     }
                     if (!IsSamePoint(start, end)) {
-                        COORD3 nearest = rules.Unk8020D028(this, start, end);
+                        COORD3 nearest = rules.FindNearestPointOnPath(this, start, end);
                         COORD3 offset = Subtract(position, nearest);
                         if (GroundLengthSquared(offset) < FEET_SQUARED(6.0f)) {
                             if (mPositionInWay == -1) {

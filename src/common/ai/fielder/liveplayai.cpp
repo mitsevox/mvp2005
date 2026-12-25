@@ -19,26 +19,20 @@
 #include "common/animation/movegoal.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/userpickupballgoal.h"
+#include "common/replay/timelinesamples.h"
 #include "gamelib/corelib/geometry.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
-#include "unk/unk_803249D4.h"
 
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
 extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
 extern "C" void fn_801EF59C(cLivePlayAI* ai, int option);
 extern "C" int fn_801F3DB4(cLivePlayAI* ai, cPlayer* fielder, cBallActor* ball);
-extern "C" void fn_8021AA44(cLivePlayAI* ai, int base, int slot);
 extern "C" void fn_8022C778(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
 extern float lbl_8061D02C;
 int CompareAssignmentOptions(const void* left, const void* right);
 extern "C" void fn_801F9478(FieldingAssignmentOptions* options);
-extern "C" void fn_80201864(cLivePlayAI* ai);
-extern "C" void fn_80202A24(cLivePlayAI* ai);
-extern "C" void fn_80202FF0(cLivePlayAI* ai);
-extern "C" void fn_80203288(cLivePlayAI* ai);
-extern "C" void fn_80203EA4(cLivePlayAI* ai);
 extern "C" void fn_80206B08(FieldingPredictor* predictor);
 extern "C" void fn_80207B00(FieldingPredictor* predictor);
 extern "C" void fn_80208060(FieldingPredictor* predictor);
@@ -49,7 +43,6 @@ extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player
 extern "C" CoverageJobSpot fn_8020FF00(cLivePlayAI* ai, cBallActor* ball, cPlayer* target,
                                        cPlayer* player, int job, int team,
                                        const COORD3& position, int context, int);
-extern "C" void fn_802126B8(cLivePlayAI* ai, int option);
 
 // Which side of a line from home plate a point is on, by the sign. Points to the left, looking out
 // from there, are below zero.
@@ -966,9 +959,9 @@ void cLivePlayAI::FillCommands(cFielderCommandSet* commands)
             command->mStickPickup = task.mUnkB0;
             command->mUnk88 = task.mUnk20;
             command->mUnk24 = task.mUnk24;
-            command->mUnk8C = task.mUnkB4;
-            command->mUnk90 = task.mUnkB8;
-            command->mUnk94 = task.mUnkBC;
+            command->mUnk8C = task.mBobbles;
+            command->mUnk90 = task.mDrops;
+            command->mUnk94 = task.mFailsToCatch;
             command->mUnk98 = task.mUnkC0;
             if (task.mUnk94 == 1)
                 command->SetDirection(task.mUnk50);
@@ -1099,7 +1092,7 @@ int cLivePlayAI::ChaseLooseBall(int slot)
     ClearTrackedFielderSlot(next);
     SelectTaskFielder(next);
     ClearSelectedTasks(1, 1);
-    fn_80201864(this);
+    FieldBall();
     AssignBaseCovers(0);
     fn_801EF59C(this, 1);
     return next;
@@ -1271,7 +1264,7 @@ void cLivePlayAI::ImproveBaseCover(int base, int slot)
                     if (holder && slot != holder->mInt460) {
                         SelectTaskFielder(slot);
                         ClearSelectedTasks(1, 0);
-                        fn_8021AA44(this, base, it.GetPosition());
+                        QueueStepOffBaseTask(base, it.GetPosition());
                     }
                     SelectTaskFielder(it.GetPosition());
                     QueueBaseCoverTask(base, 1);
@@ -1391,7 +1384,7 @@ bool cLivePlayAI::GiveBaseToBallHolder(int base, int slot)
                         given = true;
                         SelectTaskFielder(slot);
                         ClearSelectedTasks(1, 0);
-                        fn_8021AA44(this, base, holderSlot);
+                        QueueStepOffBaseTask(base, holderSlot);
                     }
                 }
             }
@@ -1803,7 +1796,7 @@ void cLivePlayAI::PlayBall(int slot, int option)
             SelectTaskFielder(slot);
             ClearTrackedFielderSlot(slot);
             ClearSelectedTasks(0, 1);
-            Unk80229EF8(slot, -1, cover, 0);
+            ThrowToFielder(slot, -1, cover, 0);
             QueueTask41();
             return;
         }
@@ -1811,7 +1804,7 @@ void cLivePlayAI::PlayBall(int slot, int option)
         SelectTaskFielder(slot);
         ClearAdditionalFielderSlot(slot);
         ClearSelectedTasks(0, 0);
-        Unk80229EF8(slot, -1, GetAdditionalFielderSlot(), 0);
+        ThrowToFielder(slot, -1, GetAdditionalFielderSlot(), 0);
         QueueTask41();
         return;
     }
@@ -1900,7 +1893,7 @@ void cLivePlayAI::PlayBall(int slot, int option)
     SelectTaskFielder(slot);
     ClearSelectedTasks(0, 0);
     if (!mScene->mBall->IsLooseInHand())
-        Unk80229EF8(slot, target, cover, 0);
+        ThrowToFielder(slot, target, cover, 0);
     QueueTask41();
 }
 
@@ -2066,7 +2059,7 @@ void cLivePlayAI::WindDownPlay(int slot)
             ClearSelectedTasks(1, 1);
             QueueTask6(3, 3, 0);
             SelectTaskFielder(slot);
-            Unk80229EF8(slot, -1, relay, 0);
+            ThrowToFielder(slot, -1, relay, 0);
             QueueTask14(1, 1);
             QueueWatchTask(-1.0f, 1, 2);
             thrown = true;
@@ -3465,22 +3458,22 @@ void FieldingAssignmentOptions::AssignOption(AssignmentOption* option)
     SelectTaskFielder(option->mSlot);
     switch (option->mKind) {
     case OPTION_CATCH:
-        fn_80202A24(mFielderAI);
+        mFielderAI->CatchFly();
         break;
     case OPTION_PICK_UP:
-        fn_80201864(mFielderAI);
+        mFielderAI->FieldBall();
         break;
     case OPTION_WALL_CATCH:
-        fn_80203EA4(mFielderAI);
+        mFielderAI->LeapAtWall();
         break;
     case OPTION_OVER_WALL:
-        fn_802126B8(mFielderAI, 4);
+        mFielderAI->ChaseHomeRun(kPaceAllOut);
         break;
     case OPTION_CHASE:
-        fn_80203288(mFielderAI);
+        mFielderAI->FailToCatchBall();
         break;
     case OPTION_COMEBACKER:
-        fn_80202FF0(mFielderAI);
+        mFielderAI->CatchComebacker();
         break;
     }
 }
@@ -6022,14 +6015,14 @@ void cLivePlayAI::SacrificeBuntThirdCoverage()
     Disable();
 }
 
-// Queues the pitcher's backup and has the catcher cover home after the steal attempt.
+// Has the pitcher get out of the way of a throw to second and the catcher cover home after it.
 void cLivePlayAI::CoverSecondStealFromCatcher()
 {
     Begin();
     EnableOptions(4);
 
     SelectTaskFielder(INFIELD_PITCHER);
-    Unk8021A4A0(1);
+    ClearThrowLine(1);
     QueueWatchTask(-1.0f, 1, 2);
 
     SelectTaskFielder(INFIELD_FIRSTBASE);

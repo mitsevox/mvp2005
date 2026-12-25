@@ -145,7 +145,7 @@ int GetLeagueLevel(int league)
 }
 
 // The first and the last division of a league.
-void GetLeagueDivisions(int league, int* first, int* last)
+void GetLeagueDivisions(int league, eDivision* first, eDivision* last)
 {
     switch (league) {
     case LEAGUE_AMERICAN:

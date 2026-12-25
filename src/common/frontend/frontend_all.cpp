@@ -75,6 +75,7 @@
 #include "common/frontend/screens/femgpausemenu.cpp"
 #include "common/frontend/screens/femgroundsum.cpp"
 #include "common/frontend/screens/femggamesum.cpp"
+#include "common/frontend/screens/feingameoverlay.cpp"
 #include "common/frontend/screens/fequickmenupages.cpp"
 #include "common/frontend/screens/fequickmenu.cpp"
 #include "common/frontend/screens/feteamsmatchup.cpp"

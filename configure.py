@@ -179,6 +179,9 @@ config.asflags = [
 # response files. The link script is config/<VERSION>/ldscript.tpl (a GNU-style script).
 config.sn_linker = "ProDG/3.9.3"
 config.ldflags = []
+# The mode code (menu screens and franchise): its .text follows the SDK's, its data precedes the
+# libraries'. The link script names the same two objects (docs/compiler.md "Linker").
+config.late_text = (0x8043FDB8, "text")
 
 # Use for any additional files that should cause a re-configure when modified
 config.reconfig_deps = [Path("config/targets.json"), Path("tools/targets.py")]
@@ -435,23 +438,15 @@ cflags_realmemcard = ["-O2", "-fno-weak"]
 cflags_spch = ["-O2", "-G0", "-fno-strength-reduce"]
 
 
-# The units whose object gets data of dropped functions from the original (see GameObject).
-LEFTOVER_UNITS = {
-    line.split("\t")[0]
-    for line in (Path("config") / config.version / "leftover_data.tsv").read_text().splitlines()[1:]
-}
-
-
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
 # vtable and the functions the compiler writes itself stay in the DOL's asm and the object links
 # against them (tools/linkonce_data.py, which checks those functions against the original first,
 # and fails the build on a difference when the unit is Matching).
 # ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too. The strings
-# and constants it kept of the functions it dropped have no source: a Matching unit gets the ones
-# config/<ver>/leftover_data.tsv lists from the original (tools/leftover_data.py).
+# and constants it kept of the functions it dropped have no source: a unit gets the ones
+# config/<ver>/leftover_data.tsv lists from the original (tools/leftover_data.py). In a unit that is
+# not Matching, the tool first checks that every other byte of the section is right.
 def GameObject(status: bool, unit: str) -> Object:
-    if not status and unit in LEFTOVER_UNITS:
-        sys.exit(f"{unit} has rows in leftover_data.tsv, which only a Matching unit may have")
     strict = f"--strict --unit {unit} " if status else ""
     return Object(
         status,
@@ -460,11 +455,12 @@ def GameObject(status: bool, unit: str) -> Object:
             f"$python tools/linkonce_data.py {strict}{{out}}",
             *([f"$python tools/init_lists.py --unit {unit} {{out}}"] if status else []),
             f"$python tools/strip_unused.py --gcc --unit {unit} {{out}}",
-            *([f"$python tools/leftover_data.py --unit {unit} {{out}}"] if status else []),
+            f"$python tools/leftover_data.py {'' if status else '--unfinished '}--unit {unit} {{out}}",
         ],
         post_build_implicit=[
             *INIT_LISTS_IMPLICIT,
-            *([Path("tools/leftover_data.py"), Path("config") / config.version / "leftover_data.tsv"] if status else []),
+            Path("tools/leftover_data.py"),
+            Path("config") / config.version / "leftover_data.tsv",
         ],
     )
 
@@ -939,7 +935,8 @@ config.libs = [
     GameLib(
         "game",
         [
-            GameObject(NonMatching, "unk/unk_800034A0.cpp"),
+            GameObject(Matching, "unk/unk_800034A0.cpp"),
+            GameObject(Matching, "unk/unk_805A3060.cpp"),
             GameObject(Matching, "gc/discdrive.cpp"),
             GameObject(Matching, "gc/debugfont.cpp"),
             GameObject(Matching, "gc/cardsession.cpp"),
@@ -949,11 +946,11 @@ config.libs = [
             GameObject(Matching, "gc/platformmemory.cpp"),
             GameObject(Matching, "gc/virtualmemory.cpp"),
             GameObject(NonMatching, "common/audio/audio_all.cpp"),
-            GameObject(NonMatching, "unk/unk_8006902C.cpp"),
+            GameObject(Matching, "unk/unk_8006902C.cpp"),
             GameObject(NonMatching, "common/database/database_all.cpp"),
             GameObject(NonMatching, "common/frontend/frontend_all.cpp"),
             GameObject(NonMatching, "gc/exception/exception_all.cpp"),
-            GameObject(NonMatching, "unk/unk_8016FF40.cpp"),
+            GameObject(NonMatching, "common/memorycard/memorycard_all.cpp"),
             GameObject(NonMatching, "unk/unk_80175810.cpp"),
             GameObject(NonMatching, "common/assetmanager/assetmanager_all.cpp"),
             GameObject(Matching, "common/camera/camera_all.cpp"),
@@ -961,7 +958,7 @@ config.libs = [
             GameObject(NonMatching, "common/interface/interface_all.cpp"),
             GameObject(NonMatching, "common/render/render_all.cpp"),
             GameObject(NonMatching, "unk/unk_80323B3C.cpp"),
-            GameObject(NonMatching, "unk/unk_803249D4.cpp"),
+            GameObject(Matching, "common/replay/timelinesamples.cpp"),
             GameObject(NonMatching, "common/debug/debug_all.cpp"),
             GameObject(NonMatching, "common/frontend/screens/screens_all.cpp"),
             GameObject(NonMatching, "common/tourneylogic/tourneylogic_all.cpp"),

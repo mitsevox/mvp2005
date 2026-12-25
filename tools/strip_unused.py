@@ -279,8 +279,8 @@ def main():
             merged[shndx, s[1]] = i
             if stype != STT_FUNC:
                 continue
-        # The two mode-code objects have no data ranges (refnames/datacuts.tsv says why), so data
-        # that symbols.txt names and a kept function uses stays.
+        # A unit without a range for one of its data sections: data that symbols.txt names and a kept
+        # function uses stays.
         if args.gcc and stype != STT_FUNC and refcount[i] and name in unsplit.get(secname, ()):
             continue
         if stype == STT_FUNC:
