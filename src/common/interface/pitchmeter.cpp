@@ -5,7 +5,7 @@
 #include "eagl/eaglanim.h"
 #include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/assetmanager/skeletonnodes.h"
 #include "common/animation/animationmarkers.h"
@@ -322,7 +322,7 @@ void cPitchMeter::DrawPicture(int picture, cFloatColor color, COORD3 position, f
     const float depth = 0.0f;
     corners.Place(gZeroCoord2, gUnitX2, gUnitY2, position, sZoneNormal, sZoneRight, sZoneUp,
                   depth, size, size);
-    lbl_8061FEDC->GetDepthOfField().DrawQuad(gPictures[picture], gPictureAreas[picture],
+    gRenderManager->GetDepthOfField().DrawQuad(gPictures[picture], gPictureAreas[picture],
                                             corners.mCorners[0], corners.mCorners[1],
                                             corners.mCorners[3], corners.mCorners[2], color);
 }
@@ -476,9 +476,9 @@ void cPitchMeter::Update()
         LoadPictures();
     cBallActor* ball = mScene->mBall;
     if (mHidden) {
-        lbl_8061FF74->RemoveGroup(mZoneGroup);
-        lbl_8061FF74->RemoveGroup(mUnkE0);
-        lbl_8061FF74->RemoveGroup(mUnkE4);
+        gSharedRenderClient->RemoveGroup(mZoneGroup);
+        gSharedRenderClient->RemoveGroup(mUnkE0);
+        gSharedRenderClient->RemoveGroup(mUnkE4);
     } else {
         cPlayer* batter = mScene->GetCurrentBatter();
         int stepping = 0;
@@ -515,7 +515,7 @@ void cPitchMeter::Update()
         if (mScene->mMode != 0)
             mRedrawZone = 1;
         if (!battingView)
-            lbl_8061FF74->RemoveGroup(mZoneGroup);
+            gSharedRenderClient->RemoveGroup(mZoneGroup);
         else if (mRedrawZone)
             DrawStrikeZone();
         if (mScene->mDrawnLayer && !mScene->mDrawnLayer->mReplay
@@ -527,12 +527,12 @@ void cPitchMeter::Update()
         }
     }
 
-    lbl_8061FF74->mGroup = mGroup;
+    gSharedRenderClient->mGroup = mGroup;
     if (mScene->mBackend->mSettings->mUnk12C != 1 || mScene->mReplay->IsActive()
         || mScene->GetLayerPlayback(cTPScene::kMainLayer)->mPlaybackActive
         || ball->mAction != BALL_HIT || mScene->mMode == 7)
         return;
-    cDepthOfField& depthOfField = lbl_8061FEDC->GetDepthOfField();
+    cDepthOfField& depthOfField = gRenderManager->GetDepthOfField();
     float time = -sHitLineHistory;
     float fadeTime = MAX(sHitLineHistory - sHitLineFadeStartTime, 0.1f);
     float step = 0.05f;
@@ -593,7 +593,7 @@ cFloatColor cPitchMeter::GetRatingColor(float rating)
 // The pitching minigame's grid of colors.
 void cPitchMeter::DrawPitchingGrid()
 {
-    cDepthOfField& depthOfField = lbl_8061FEDC->GetDepthOfField();
+    cDepthOfField& depthOfField = gRenderManager->GetDepthOfField();
     cPitchingGrid* grid = cOverlayManager::sManager->AsPMG()->GetGrid(mScene);
     if (!grid->mShown)
         return;
@@ -621,14 +621,14 @@ void cPitchMeter::DrawPitchingGrid()
 // them, and the batter's nine cells, or the pitching minigame's grid.
 void cPitchMeter::DrawStrikeZone()
 {
-    lbl_8061FF74->RemoveGroup(mZoneGroup);
-    lbl_8061FF74->mGroup = mZoneGroup;
+    gSharedRenderClient->RemoveGroup(mZoneGroup);
+    gSharedRenderClient->mGroup = mZoneGroup;
     static unsigned int sCornerColor = cFloatColor(1.0f, 1.0f, 1.0f, 0.375f, 1.0f).PackRgba();
     cPictureCorners corners;
     const float nearer = 0.0f;
     float depth = gBatPlane + nearer;
     float size = 2.0f;
-    cDepthOfField& depthOfField = lbl_8061FEDC->GetDepthOfField();
+    cDepthOfField& depthOfField = gRenderManager->GetDepthOfField();
     cGameSettings* settings = mScene->mBackend->mSettings;
     int cellsShown = settings->mUnk34;
     int count =
@@ -762,7 +762,7 @@ void cPitchMeter::DrawStrikeZone()
             }
         }
     }
-    lbl_8061FF74->mGroup = mGroup;
+    gSharedRenderClient->mGroup = mGroup;
 }
 
 COORD2 cPitchMeter::GetCellCenter(const COORD2& bottomRight, const COORD2& topLeft)
@@ -870,7 +870,7 @@ float cPitchMeter::GetCursorScale()
 // Where the user aims. The cursor can be turned off, or fade once it moves away from the middle.
 void cPitchMeter::DrawCursor()
 {
-    lbl_8061FF74->mGroup = mGroup;
+    gSharedRenderClient->mGroup = mGroup;
     cGameSettings* settings = mScene->mBackend->mSettings;
     int option = settings->mUnk50;
     if (!mCursorAllowed || !gPBCursorsVisible)
@@ -909,7 +909,7 @@ void cPitchMeter::DrawCursor()
     }
     color.ScaleAlpha(alpha);
     const cFloatColor& tint = color;
-    lbl_8061FEDC->GetDepthOfField().DrawQuad(
+    gRenderManager->GetDepthOfField().DrawQuad(
         gPictures[PICTURE_CURSOR], gPictureAreas[PICTURE_CURSOR], corners.mCorners[0],
         corners.mCorners[1], corners.mCorners[3], corners.mCorners[2], tint);
 }
@@ -919,7 +919,7 @@ void cPitchMeter::DrawCursor()
 // while the grid shows a miss, in the color of the pitch.
 void cPitchMeter::DrawTarget()
 {
-    lbl_8061FF74->mGroup = mGroup;
+    gSharedRenderClient->mGroup = mGroup;
     cBallActor* ball = mScene->mBall;
     cPitcherAI::DeliveryInput* input = mScene->mUnk700->mPitcherAI->GetDelivery();
     if (mCrossingKnown) {
@@ -928,7 +928,7 @@ void cPitchMeter::DrawTarget()
         const float depth = 0.0f;
         corners.Place(gZeroCoord2, gUnitX2, gUnitY2, mCrossing, sZoneNormal, sZoneRight, sZoneUp,
                       depth, sPitchLocScale.x, sPitchLocScale.y);
-        lbl_8061FEDC->GetDepthOfField().DrawQuad(
+        gRenderManager->GetDepthOfField().DrawQuad(
             gPictures[PICTURE_CROSSING], gPictureAreas[PICTURE_CROSSING], corners.mCorners[0],
             corners.mCorners[1], corners.mCorners[3], corners.mCorners[2], color);
     }
@@ -990,7 +990,7 @@ void cPitchMeter::DrawTarget()
     COORD2 size = sPitchSize1Scale;
     corners.Place(gZeroCoord2, gUnitX2, gUnitY2, mTarget, sZoneNormal, sZoneRight, sZoneUp, depth,
                   size.x * scale, size.y * scale);
-    lbl_8061FEDC->GetDepthOfField().DrawQuad(gPictures[picture], gPictureAreas[picture],
+    gRenderManager->GetDepthOfField().DrawQuad(gPictures[picture], gPictureAreas[picture],
                                             corners.mCorners[0], corners.mCorners[1],
                                             corners.mCorners[3], corners.mCorners[2], color);
 }

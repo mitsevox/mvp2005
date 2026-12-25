@@ -17,8 +17,14 @@
 using namespace EAGL;
 using namespace EAGLInternal;
 
-// The "fail" picture shown for a missing texture. It is image data, so it stays in the original.
-extern "C" const SHAPEFILE gDefaultTextureShapeFile;
+// How many texture coordinates the current material makes.
+int TARExtension::gNumTexGens = 1;
+const int TARExtension::DEFAULT_BASE_VERBOSITY = 4;
+
+// The "fail" picture shown for a missing texture. The build takes its bytes from the original.
+unsigned char gDefaultTextureShapeFile[] __attribute__((aligned(32))) = {
+#include "eagl/failtexture.inc"
+};
 
 TARExtension::TexGens TARExtension::gTexGens;
 // Establishes the default diagnostic level for the platform texture archive.
@@ -136,8 +142,8 @@ void* EAGLInternal::RuntimeAllocTARConstructor(const char* properties, DynamicLo
                     shape = (const SHAPE*)address;
                 }
                 if (shape == 0) {
-                    shape = (const SHAPE*)((const char*)&gDefaultTextureShapeFile +
-                                           gDefaultTextureShapeFile.tbl[0].offset);
+                    shape = (const SHAPE*)((const char*)gDefaultTextureShapeFile +
+                                           ((const SHAPEFILE*)gDefaultTextureShapeFile)->tbl[0].offset);
                 }
                 textures = (RuntimeTARSlot*)EAGLMalloc(numTextures * sizeof(RuntimeTARSlot), 0);
                 new (&textures[0].mArchive) TAR(shape);
@@ -219,8 +225,8 @@ void EAGLInternal::TARConstructor(void* object, DynamicLoader* loader, const cha
         new (&slot->mArchive) TAR(shape);
     } else {
         PrintMessage(11, "Shape %4.4s not found. Using dummy texture!\n", record.mShapeName);
-        new (&slot->mArchive) TAR((const SHAPE*)((const char*)&gDefaultTextureShapeFile +
-                                                 gDefaultTextureShapeFile.tbl[0].offset));
+        new (&slot->mArchive) TAR((const SHAPE*)((const char*)gDefaultTextureShapeFile +
+                                                 ((const SHAPEFILE*)gDefaultTextureShapeFile)->tbl[0].offset));
     }
     TAR* texture = &slot->mArchive;
     SetClampModes(texture, record);
@@ -249,8 +255,8 @@ int TARExtension::InitFromShape(const SHAPE* shape) {
     if (shape) {
         mpShape = shape;
     } else {
-        mpShape = (const SHAPE*)((const char*)&gDefaultTextureShapeFile +
-                                gDefaultTextureShapeFile.tbl[0].offset);
+        mpShape = (const SHAPE*)((const char*)gDefaultTextureShapeFile +
+                                ((const SHAPEFILE*)gDefaultTextureShapeFile)->tbl[0].offset);
     }
     mMipmapLevels = mpShape->mipmaps + 1;
     if (mMipmapLevels > 1 && ((mpShape->width & (mpShape->width - 1)) ||

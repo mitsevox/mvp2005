@@ -30,8 +30,6 @@
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
 
-extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
-extern cRenderClientPool* lbl_8061FF44;
 extern int gReplayActive;
 
 // The pictures drawn here.
@@ -119,8 +117,8 @@ void cFielderMarkers::HideMarks()
 // them all, and a user whose fielders run on their own gets the throws.
 void cFielderMarkers::Update()
 {
-    fn_803188FC(lbl_8061FF44, 4);
-    lbl_8061FF44->mUnk2C = 4;
+    gRenderClientPool->RemoveGroup(cRenderClientPool::FIELDER_MARKER_GROUP);
+    gRenderClientPool->mGroup = cRenderClientPool::FIELDER_MARKER_GROUP;
     if (mScene->mDrawnTrack == cSceneBase::kMainLayer) {
         if (!mPicturesLoaded)
             LoadPictures();
@@ -193,7 +191,7 @@ float cFielderMarkers::GetRingHeight()
 // Draws a white or a yellow ring on the ground.
 void DrawFielderRing(const COORD3* position, int white, int, float size)
 {
-    cDepthOfField& effects = lbl_8061FEDC->GetDepthOfField();
+    cDepthOfField& effects = gRenderManager->GetDepthOfField();
     unsigned int whiteColor = cFloatColor(1.0f, 1.0f, 1.0f, 0.7f, 1.0f).PackRgba();
     unsigned int yellowColor = cFloatColor(1.0f, 1.0f, 0.0f, 0.9f, 1.0f).PackRgba();
     float half = size * 45.0f;
@@ -248,7 +246,7 @@ int cFielderMarkers::DrawArrow(cPlayer* player, int kind, COORD3* place, float* 
         const float size = 0.05f;
         const float low = 0.05f;
         const float high = 0.9f;
-        cRenderManager* render = lbl_8061FEDC;
+        cRenderManager* render = gRenderManager;
         COORD3 up;
         COORD3 side;
         COORD3 forward;
@@ -396,7 +394,7 @@ void cFielderMarkers::DrawSecondFielders()
                 if (mScene->mReplay->IsActive() || gReplayActive)
                     isSecond = player->Unk8024394C();
                 if (isSecond) {
-                    cRenderManager* render = lbl_8061FEDC;
+                    cRenderManager* render = gRenderManager;
                     if (player->GetShownLevel(cSceneBase::kMainLayer) != 4) {
                         unsigned int color = cFloatColor(1.0f, 0.0f, 0.0f, 0.6f, 1.0f).PackRgba();
                         COORD3 position = player->GetTrackPosition(cSceneBase::kMainLayer);
@@ -459,7 +457,7 @@ void cFielderMarkers::DrawLandingSpot()
                 AddTo(corners[1], spot);
                 AddTo(corners[2], spot);
                 AddTo(corners[3], spot);
-                lbl_8061FEDC->GetDepthOfField().DrawQuad(
+                gRenderManager->GetDepthOfField().DrawQuad(
                     gMarkerPictures[MARKER_PICTURE_LANDING_SPOT],
                     gMarkerPictureAreas[MARKER_PICTURE_LANDING_SPOT], corners[0], corners[1],
                     corners[3], corners[2], color);

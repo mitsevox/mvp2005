@@ -40,9 +40,10 @@ public:
     virtual int EraseRow(unsigned int key) = 0;
     virtual void CreateStorage() = 0;
     virtual void ReleaseStorage() = 0;
-    virtual void LoadFromText();
-    virtual void PrepareSecondaryRows();
-    virtual void ClearSecondaryRows();
+    // These do nothing for a table that has no text file or no second index.
+    virtual void LoadFromText() {}
+    virtual void PrepareSecondaryRows() {}
+    virtual void ClearSecondaryRows() {}
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer) = 0;
     virtual unsigned int FindFreeKey(unsigned int firstKey, cHashTable* excluded);
     virtual bool HasKey(unsigned int key) const
@@ -1050,6 +1051,11 @@ public:
 };
 
 extern cDatabaseTableManager* lbl_8061930C;
+
+extern "C" {
+unsigned int FindDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);
+unsigned int FindAuxiliaryDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);
+}
 
 // The sets of statistics a player can be asked about: last year and this year in the majors, and this
 // year at each level of the minors.

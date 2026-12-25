@@ -2,7 +2,19 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 
-extern unsigned int lbl_80625208;
+// The tick on which the timer clients last ran.
+unsigned int gLastVariableTimerTick = 0;
+
+void SNDSYSI_defaultmutexlock();
+void SNDSYSI_defaultmutexunlock();
+
+namespace Snd {
+
+// How the sound system takes and gives back its lock. The game can put in its own.
+void (*gMutexLockFn)() = SNDSYSI_defaultmutexlock;
+void (*gMutexUnlockFn)() = SNDSYSI_defaultmutexunlock;
+
+} // namespace Snd
 
 // The clients the driver runs at a rate of its own, the tick it last asked for and its length.
 CListDStack Snd::gVariableTimerList;
@@ -12,8 +24,8 @@ float Snd::gVariableTimerPeriod;
 // Runs variable-rate timer clients once per tick, allowing each to unlink itself.
 void SNDSYSI_variabletimerservice() {
     unsigned int tick = lbl_8069CAD4;
-    if (tick != lbl_80625208) {
-        lbl_80625208 = tick;
+    if (tick != gLastVariableTimerTick) {
+        gLastVariableTimerTick = tick;
         CListDNode *next;
         for (CListDNode *node = Snd::gVariableTimerList.GetHead(); node; node = next) {
             Snd::VariableTimerClient *client = (Snd::VariableTimerClient *)node;

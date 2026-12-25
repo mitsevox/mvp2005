@@ -14,9 +14,9 @@
 // The size of the buffer that a movie is read through.
 enum { kMovieBufferSize = 0x132000 };
 
-extern cMoviePlayer* lbl_80620144;
+cMoviePlayer* gMoviePlayer = 0;
 // How far the picture runs ahead of the sound, in milliseconds.
-extern int lbl_80620148;
+int gMovieSoundLead = 33;
 
 // The library takes its memory from the game's memory manager.
 void cMoviePlayer::Create()
@@ -24,13 +24,13 @@ void cMoviePlayer::Create()
     RCMP::rcmp_sys.mAlloc = MEM_allocalign;
     RCMP::rcmp_sys.mFree = (void (*)(void*))MEM_free;
     RCMP::rcmp_sys.mAllocContext = 0x100;
-    lbl_80620144 = new ((cMemHeap*)0) cMoviePlayer;
+    gMoviePlayer = new ((cMemHeap*)0) cMoviePlayer;
 }
 
 // The game has one.
 cMoviePlayer* cMoviePlayer::Get()
 {
-    return lbl_80620144;
+    return gMoviePlayer;
 }
 
 // Starts with no movie, drawn over the whole screen.
@@ -77,7 +77,7 @@ cMoviePlayer::~cMoviePlayer()
 // Can be called when there is no player.
 void cMoviePlayer::Destroy()
 {
-    DELETE_AND_CLEAR(lbl_80620144);
+    DELETE_AND_CLEAR(gMoviePlayer);
 }
 
 // The files stay open until Close.
@@ -131,7 +131,7 @@ int cMoviePlayer::Play(const char* path, bool sound, int loop)
         mPlayers[1] = 0;
     }
     mPlayer = mPlayers[0];
-    mFrame = mPlayer->Start(2, lbl_80620148);
+    mFrame = mPlayer->Start(2, gMovieSoundLead);
     mPlayer->Pause();
     if (!mFrame)
         return 0;
@@ -236,7 +236,7 @@ void cMoviePlayer::RestartIfNeeded()
                                               mSound ? RCMP::AV_PLAYER::SOUND_ON
                                                      : RCMP::AV_PLAYER::SOUND_OFF);
         }
-        mFrame = mPlayer->Start(2, lbl_80620148);
+        mFrame = mPlayer->Start(2, gMovieSoundLead);
         SetUpDisplay();
         mAudioFinished = 0;
         mRestart = 0;

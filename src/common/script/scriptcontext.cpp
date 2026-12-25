@@ -2,8 +2,7 @@
 #include "scriptcommandcontext.h"
 #include "scriptcommand.h"
 #include "scriptevent.h"
-#include "scriptflow.h"
-#include "scriptpresentation.h"
+#include "scriptrecord.h"
 
 #include "common/ai/bench/benchai.h"
 #include "common/ai/player/player.h"
@@ -26,7 +25,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // The debug menu or the demo started the script.
 
 // Starts with nothing to play on the view.
@@ -49,7 +47,7 @@ cScriptPlayback::cScriptPlayback(cTPScene* scene, cPresentationView* view)
 // Turns off any depth of field a script has left on.
 cScriptPlayback::~cScriptPlayback()
 {
-    cDepthOfField& depthOfField = lbl_8061FEDC->GetDepthOfField();
+    cDepthOfField& depthOfField = gRenderManager->GetDepthOfField();
     depthOfField.SetFrom(0);
     depthOfField.SetTo(0);
 }
@@ -130,11 +128,11 @@ void cScriptPlayback::Cleanup()
     camera->Snap();
     if (mScene->GetLayer(cTPScene::kMainLayer) != mView)
         mView->mVisible = 0;
-    mScene->GetLayer(cTPScene::kMainLayer)->SetViewport(lbl_80620150);
+    mScene->GetLayer(cTPScene::kMainLayer)->SetViewport(gFullScreenViewportName);
     if (mScene->GetLayer(cSceneBase::kJumboLayer) == mView)
-        lbl_8061FEDC->Unk80316BC0(1);
+        gRenderManager->Unk80316BC0(1);
     if (mScene->GetLayer(cTPScene::kMainLayer) == mView) {
-        lbl_8061FEDC->GetDepthOfField().SetFrom(0);
+        gRenderManager->GetDepthOfField().SetFrom(0);
         if (GetSceneType() != kSceneTypePreviewStadium)
             mScene->mUnk700->mBenchAI->ReleaseOnDeckBatter();
     }
