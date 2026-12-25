@@ -1259,7 +1259,9 @@ void cFEIngameRoster::PlaySound(int sound) {
         FrontendAudio::Get()->Play(sound);
 }
 
-// The title of the page that the bar with the details opens with, for each side of it.
+// The title of the page that the bar with the details opens with, for each side of it. EA's
+// mistake: in a double switch the sides are crossed, so the batters get the pitchers' page and the
+// pitchers the batters'.
 int cFEIngameRoster::GetInfoPage(int side, int kind) {
     switch (kind) {
     case KIND_PINCH_HITTER:
