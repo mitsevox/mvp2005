@@ -21,6 +21,8 @@
 #include "common/database/tradeteam.h"
 #include "gamelib/corelib/hashtable.h"
 
+class cGameSimulator;
+
 // The honors an organization collects over the years.
 enum eHonor {
     HONOR_WORLD_SERIES,
@@ -149,19 +151,6 @@ struct cSeasonPoints {
 
     int mWasShown; // the user has been told how many there are
     cSeasonProfilePoints mProfiles[NUM_PROFILES]; // 0x4
-};
-
-// Plays a game without showing it. In progress.
-class cGameSimulator {
-public:
-    cGameSimulator();
-    ~cGameSimulator();
-
-    char mPad00[8];
-    cBackend* mBackend; // 0x08 the scorekeeper of the game being played
-    int mPad0C;
-    int mActive;        // 0x10 a game is being played
-    char mPad14[0x108];
 };
 
 // What keeps a club from playing.

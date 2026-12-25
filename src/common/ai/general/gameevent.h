@@ -279,13 +279,12 @@ public:
     cWalkEvent() : cGameEvent(UMPIREEVENT_WALK), mIntentional(0), mBlownCall(0) {}
     virtual ~cWalkEvent() {}
 
-    void Set(int batter, int pitcher, int intentional, int hitByPitch, const COORD2& target,
-             int blownCall) {
-        mTarget = target;
+    void Set(int batter, int pitcher, int intentional, int hitByPitch, COORD2 target, int blownCall) {
         mBatter = batter;
         mPitcher = pitcher;
         mIntentional = intentional;
         mHitByPitch = hitByPitch;
+        mTarget = target;
         mBlownCall = blownCall;
     }
 
@@ -398,7 +397,8 @@ public:
 // The next batter is up.
 class cNewBatterEvent : public cGameEvent {
 public:
-    cNewBatterEvent(int batterIndex, int pitcherIndex) : cGameEvent(PLAYEREVENT_NEW_BATTER) {
+    cNewBatterEvent() : cGameEvent(PLAYEREVENT_NEW_BATTER) {}
+    void Set(int batterIndex, int pitcherIndex) {
         mBatterIndex = batterIndex;
         mPitcherIndex = pitcherIndex;
     }
@@ -607,6 +607,8 @@ class cPlayerGamesEvent : public cGameEvent {
 public:
     cPlayerGamesEvent()
         : cGameEvent(PLAYEREVENT_STATISTIC_GAMES), mPosition(-1), mPlayerID(0), mSide(0) {}
+    cPlayerGamesEvent(int position, int playerID, int side)
+        : cGameEvent(PLAYEREVENT_STATISTIC_GAMES), mPosition(position), mPlayerID(playerID), mSide(side) {}
     virtual ~cPlayerGamesEvent() {}
 
     int mPosition; // 0x08
@@ -794,6 +796,15 @@ public:
     cInjuryEvent(int injury, int minDays, int maxDays, int playerId, int side)
         : cGameEvent(PLAYEREVENT_INJURY), mInjury(injury), mMinDays(minDays), mMaxDays(maxDays),
           mPlayerId(playerId), mSide(side) {}
+    cInjuryEvent(int minDays, int maxDays) : cGameEvent(PLAYEREVENT_INJURY) {
+        mMaxDays = maxDays;
+        mMinDays = minDays;
+    }
+    void Set(int injury, int playerId, int side) {
+        mInjury = injury;
+        mPlayerId = playerId;
+        mSide = side;
+    }
     virtual ~cInjuryEvent() {}
 
     int mInjury;   // 0x08 what the injury is
@@ -1277,8 +1288,8 @@ enum HitResult {
 // The batter has reached base, or has not.
 class cHitResultEvent : public cGameEvent {
 public:
-    cHitResultEvent(int result, int batterID, int pitcherID, COORD2 location)
-        : cGameEvent(PLAYEREVENT_HITRESULT) {
+    cHitResultEvent() : cGameEvent(PLAYEREVENT_HITRESULT) {}
+    void Set(int result, int batterID, int pitcherID, COORD2 location) {
         mBatterID = batterID;
         mPitcherID = pitcherID;
         mResult = result;

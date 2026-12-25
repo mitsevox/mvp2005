@@ -6,6 +6,7 @@
 
 #include "common/database/databaseemail.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/gamesimulator.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/mvppoints.h"

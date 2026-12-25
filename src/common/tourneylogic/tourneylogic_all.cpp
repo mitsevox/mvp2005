@@ -11,6 +11,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/mvppoints.h"
 #include "common/database/freeagents.h"
+#include "common/database/gamesimulator.h"
 #include "common/database/happiness.h"
 #include "common/database/seasoncalendar.h"
 #include "common/database/teamrecords.h"
@@ -47,6 +48,7 @@
 #include "realcore/realstd/ustr.h"
 #include "common/database/databasedescriptorops.h"
 #include "gamelib/corelib/hashtable.h"
+#include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "common/calendar.h"
 #include "common/assetmanager/assetmanager.h"
@@ -74,6 +76,10 @@ inline float Min(float a, float b)
 extern int gIsContractTableLoaded;
 extern ContractTable gContractTable;
 extern cRandomGenerator gDatabaseRandom;
+float GetRandomFraction();
+
+// The debug menu's "Injure Players Frequently": every play that can hurt a player does.
+extern int gInjureOften;
 
 // The schedules in the game's files, which are read from a buffer: one for the majors, Triple-A, Double-A,
 // Single-A and spring training. The last function sorts a schedule by day and time.
@@ -16487,6 +16493,1390 @@ int cSeasonCalendar::AddAllStarGame(int month, int* games, int count, int limit,
         total = count + 1;
     }
     return total;
+}
+
+cSimulatorEvents::cSimulatorEvents()
+{
+}
+
+cSimulatorEvents::~cSimulatorEvents()
+{
+    Disconnect();
+}
+
+// Lets a scorekeeper hear what happens.
+void cSimulatorEvents::Connect(cBackend* backend, int canInjure)
+{
+    if (canInjure == 1)
+        mCanInjure = canInjure;
+    else
+        mCanInjure = 0;
+    mBackend = backend;
+    ConnectLibNodes(backend, this);
+}
+
+void cSimulatorEvents::Disconnect()
+{
+    DetachLinks();
+}
+
+// The less durable a player is, the likelier it is. Three in ten injuries are of the major kind, and four
+// in ten keep the player out for longer.
+void cSimulatorEvents::InjureByChance(unsigned char player, int side, int risk)
+{
+    cInGameTeam* team = mBackend->GetTeam(side);
+    if (team->mInjuriesLeft != 0 && mCanInjure
+        && !(side == mBackend->GetBattingSide() && team->IsPitcher(player) == 1)) {
+        float chance = team->GetPlayerNormalized(PLAYERATTRIB_DURABILITY, player);
+        chance = 1.0f - chance;
+        if (chance < 0.01f)
+            chance = 0.01f;
+        switch (risk) {
+        case kInjuryRiskLow:
+            chance *= 0.001f;
+            break;
+        case kInjuryRiskHigh:
+            chance *= 0.0125f;
+            break;
+        case kInjuryRiskHighest:
+            chance *= 0.015f;
+            break;
+        }
+        float roll = GetRandomFraction();
+        if (gInjureOften == 1)
+            roll = 0.0f;
+        if (roll < chance) {
+            int injury;
+            float majorChance = mInjuries.GetMajorChance() * 0.01f;
+            roll = GetRandomFraction();
+            if (roll < majorChance)
+                injury = rand() % kNumInjuriesOfKind + kFirstMajorInjury;
+            else
+                injury = rand() % kNumInjuriesOfKind + 1;
+            float longChance = mInjuries.GetLongAbsenceChance() * 0.01f;
+            roll = GetRandomFraction();
+            int minDays;
+            int maxDays;
+            if (roll < longChance) {
+                minDays = mInjuries.GetLongMinDays(injury);
+                maxDays = mInjuries.GetLongMaxDays(injury);
+            } else {
+                minDays = mInjuries.GetMinDays(injury);
+                maxDays = mInjuries.GetMaxDays(injury);
+            }
+            Injure(player, injury, maxDays, minDays, side);
+        }
+    }
+}
+
+// The game begins, and with it its first half-inning.
+void cSimulatorEvents::StartGame()
+{
+    RaiseEvent(this, BASEBALLEVENT_START_OF_GAME, 0, 0, 0);
+    cStartOfHalfInningEvent event(this);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+void cSimulatorEvents::StartHalfInning()
+{
+    cStartOfHalfInningEvent event(this);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+void cSimulatorEvents::EndHalfInning()
+{
+    cEndOfHalfInningEvent event(this);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+void cSimulatorEvents::EndGame()
+{
+    RaiseEvent(this, BASEBALLEVENT_END_OF_GAME, 0, 0, 0);
+}
+
+// The next batter faces the pitcher.
+void cSimulatorEvents::StartPlateAppearance()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cNewBatterEvent event;
+    event.Set(mBackend->GetTeam(battingSide)->GetCurrentBatterIndex(),
+              mBackend->GetTeam(fieldingSide)->mLineup.mPositions[POSITION_PITCHER]);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// Hurts a player for some days between the two.
+void cSimulatorEvents::Injure(int player, int injury, int maxDays, int minDays, int side)
+{
+    cInjuryEvent event(minDays, maxDays);
+    event.Set(injury, mBackend->GetTeam(side)->GetPlayerID(player), side);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// Sends a player out of the game.
+void cSimulatorEvents::Eject(int player, int side)
+{
+    cEjectionEvent event;
+    event.Set(side, mBackend->GetTeam(side)->GetPlayerID(player));
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// A runner, or the batter with a home run, scores. The batter gets credit for the run unless it is an
+// unearned one.
+void cSimulatorEvents::ScoreRunner(int runner)
+{
+    cRunnerScoresEvent event;
+    int side = mBackend->GetBattingSide();
+    int batter = mBackend->GetTeam(side)->GetCurrentBatterIndex();
+    int unearned = 0;
+    if (runner != batter) {
+        const cInGameState* state = mBackend->mGame.GetState();
+        for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+            if (state->GetRunnerIndex(base) == runner) {
+                if (state->GetBaseRunner(base)->mEarned == 0)
+                    unearned = 1;
+                break;
+            }
+        }
+    }
+    event.Set(side, runner, batter, unearned, !unearned);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// What the batter came to with the ball in play, a HitResult.
+void cSimulatorEvents::EndPlateAppearance(int result)
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cHitResultEvent event;
+    COORD2 location = gZeroCoord2;
+    int batterIndex = mBackend->GetTeam(battingSide)->GetCurrentBatterIndex();
+    event.Set(result, mBackend->GetTeam(battingSide)->GetPlayerID(batterIndex),
+              mBackend->GetTeam(fieldingSide)->GetPlayerAtPosition(POSITION_PITCHER), location);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+void cSimulatorEvents::Walk()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cWalkEvent event;
+    int batterIndex = mBackend->GetTeam(battingSide)->GetCurrentBatterIndex();
+    event.Set(mBackend->GetTeam(battingSide)->GetPlayerID(batterIndex),
+              mBackend->GetTeam(fieldingSide)->GetPlayerAtPosition(POSITION_PITCHER), 0, 0,
+              gZeroCoord2, 0);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// fielder is the position of the one who misplayed the ball.
+void cSimulatorEvents::ChargeError(int fielder)
+{
+    cErrorEvent event;
+    event.SetFielder(fielder);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+void cSimulatorEvents::HitBatter()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cWalkEvent event;
+    int batterIndex = mBackend->GetTeam(battingSide)->GetCurrentBatterIndex();
+    event.Set(mBackend->GetTeam(battingSide)->GetPlayerID(batterIndex),
+              mBackend->GetTeam(fieldingSide)->GetPlayerAtPosition(POSITION_PITCHER), 0, 1,
+              gZeroCoord2, 0);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+void cSimulatorEvents::WalkIntentionally()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    int batterIndex = mBackend->GetTeam(battingSide)->GetCurrentBatterIndex();
+    int batter = mBackend->GetTeam(battingSide)->GetPlayerID(batterIndex);
+    int pitcher = mBackend->GetTeam(fieldingSide)->GetPlayerAtPosition(POSITION_PITCHER);
+    cWalkEvent event;
+    event.Set(batter, pitcher, 1, 0, gZeroCoord2, 0);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// kind is a SacrificeKind.
+void cSimulatorEvents::Sacrifice(int kind)
+{
+    cSacrificeHitEvent event;
+    int side = mBackend->GetBattingSide();
+    int batter = mBackend->GetTeam(side)->GetCurrentBatterIndex();
+    event.Set(kind, mBackend->GetTeam(side)->GetPlayerID(batter));
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+void cSimulatorEvents::StrikeOut()
+{
+    int battingSide = mBackend->mGame.GetState()->GetBattingSide();
+    int fieldingSide = mBackend->mGame.GetState()->GetFieldingSide();
+    cRunnerOutEvent event;
+    event.Set(OUT_STRIKEOUT, mBackend->GetTeam(battingSide)->GetCurrentBatterIndex(), -1,
+              mBackend->GetTeam(fieldingSide)->mLineup.mPositions[POSITION_PITCHER], 0xFF, 0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// One fielder puts a runner or the batter out, with the help of another when the two are not the same.
+void cSimulatorEvents::PutOutRunner(int base, int runner, int fielder, int assistFielder, int kind)
+{
+    cRunnerOutEvent event;
+    cPutOutEvent putOut;
+    cAssistEvent assist;
+    putOut.SetFielder(fielder);
+    assist.SetFielder(assistFielder);
+    if (fielder != assistFielder)
+        RaiseEvent(this, assist.mCode, &assist, 0, 0);
+    RaiseEvent(this, putOut.mCode, &putOut, 0, 0);
+    event.Set(kind, runner, base, 0xFF, 0xFF, 0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+void cSimulatorEvents::CatchStealing(int runner)
+{
+    cRunnerOutEvent event;
+    event.Set(OUT_CAUGHT_STEALING, runner, -1, 0xFF, 0xFF, 0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// base is the one the runner took.
+void cSimulatorEvents::StealBase(int runner, int base)
+{
+    int side = mBackend->GetFieldingSide();
+    cStolenBaseEvent event;
+    event.Set(base, mBackend->GetTeam(side)->mLineup.mPositions[POSITION_CATCHER], runner);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+void cSimulatorEvents::PickOffRunner(int runner)
+{
+    cRunnerOutEvent event;
+    event.Set(OUT_PICKED_OFF, runner, -1, 0xFF, 0xFF, 0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// Counts a game for a player at a position.
+void cSimulatorEvents::EnterGame(int playerID, int side, int position)
+{
+    cPlayerGamesEvent event(position, playerID, side);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+}
+
+// The batter is out on a ball caught in the air.
+void cSimulatorEvents::CatchFly(int fielder)
+{
+    cRunnerOutEvent event;
+    event.Set(OUT_FLY, mBackend->GetTeam(mBackend->GetBattingSide())->GetCurrentBatterIndex(), -1, 0xFF, 0xFF,
+              0.0f);
+    RaiseEvent(this, event.mCode, &event, 0, 0);
+    cPutOutEvent putOut;
+    putOut.SetFielder(fielder);
+    RaiseEvent(this, putOut.mCode, &putOut, 0, 0);
+}
+
+void cSimulatorChances::Clear()
+{
+    mHits = 0.0f;
+    mSingles = 0.0f;
+    mDoubles = 0.0f;
+    mTriples = 0.0f;
+    mHomeRuns = 0.0f;
+    mWalks = 0.0f;
+    mHitByPitch = 0.0f;
+    mStrikeOuts = 0.0f;
+    mIntentionalWalk = 0.0f;
+    mSacrificeBunt = 0.0f;
+    mGroundOuts = 0.0f;
+    mFlyOuts = 0.0f;
+}
+
+void cSimulatorChances::Calculate(cSimulatorMatchup* matchup, cInGameState* state, cBackend* backend,
+                                  int isUserPlay)
+{
+    mMatchup = matchup;
+    mState = state;
+    mBackend = backend;
+    CalculateResults(isUserPlay);
+    AdjustForCount();
+}
+
+int cSimulatorChances::IsBuntSituation(cBackend* backend, int side)
+{
+    cInGameState* state = backend->mGame.GetState();
+    int first = state->GetBaseRunner(BASE_FIRST)->mRosterIndex;
+    int second = state->GetBaseRunner(BASE_SECOND)->mRosterIndex;
+    int third = state->GetBaseRunner(BASE_THIRD)->mRosterIndex;
+    cInGameTeam* team = backend->GetTeam(side);
+    cInGameTeam* other = backend->GetTeam(!side);
+    int lead = team->GetRuns() - other->GetRuns();
+    if (lead < 0)
+        lead = -lead;
+    if (state->GetOuts() <= 1 && first != NO_ROSTER_INDEX
+        && (second == NO_ROSTER_INDEX || third == NO_ROSTER_INDEX) && lead <= 2)
+        return 1;
+    return 0;
+}
+
+// The chance that a fielder misplays a ball, by the position and the ratings of the whole defense.
+float cSimulatorChances::GetErrorChance(int position)
+{
+    float chance = 0.0f;
+    int side = !mBackend->mGame.GetState()->GetBattingSide();
+    int fielder = mState->GetTeam(side)->mLineup.mPositions[position];
+    float defense = mMatchup->mInfieldRating * 0.6f + mMatchup->mOutfieldRating * 0.4f;
+    float factor = 1.0f - defense * 0.3f * 2.0f;
+    switch (position) {
+    case POSITION_PITCHER:
+        chance = factor * 0.0332f + 0.0393f;
+        break;
+    case POSITION_FIRST_BASE:
+        if (mState->GetTeam(mMatchup->mFieldingSide)->GetThrowingHand(fielder) == HAND_RIGHT)
+            chance = factor * 0.0127f + 0.0135f;
+        else
+            chance = factor * 0.0065f + 0.0064f;
+        break;
+    case POSITION_SECOND_BASE:
+        chance = factor * 0.016f + 0.0234f;
+        break;
+    case POSITION_THIRD_BASE:
+        chance = factor * 0.0251f + 0.0403f;
+        break;
+    case POSITION_SHORTSTOP:
+        chance = factor * 0.016f + 0.0268f;
+        break;
+    case POSITION_CATCHER:
+        chance = factor * 0.0074f + 0.0089f;
+        break;
+    case POSITION_RIGHT_FIELD:
+        chance = factor * 0.0074f + 0.01640839f;
+        break;
+    case POSITION_LEFT_FIELD:
+        chance = factor * 0.0074f + 0.01859728f;
+        break;
+    case POSITION_CENTER_FIELD:
+        chance = factor * 0.0074f + 0.01487539f;
+        break;
+    default:
+        chance = 0.0f;
+        break;
+    }
+    return chance;
+}
+
+// The chance of a hit: six tenths by the batter's contact, four tenths by the pitcher, and then the park.
+float cSimulatorChances::GetHitChance()
+{
+    cInGameTeam* batting = mBackend->GetTeam(mMatchup->mBattingSide);
+    float contact = batting->GetHandNormalized(LRATTRIB_CONTACT, batting->GetCurrentBatterIndex(), mMatchup->mSplit);
+    float pitching = mMatchup->GetPitchRating();
+    float batterDeviation = contact * 6.0f - 3.0f;
+    float pitcherDeviation = -(pitching * 6.0f - 3.0f);
+    float batterChance = batterDeviation * 0.026f + 0.2458f;
+    float pitcherChance = pitcherDeviation * 0.0666f + 0.2621f;
+    float chance = batterChance * 0.6f + pitcherChance * 0.4f;
+    float parkBonus = chance * mBackend->mConditions->mHitFactor;
+    float total = chance + parkBonus;
+    return total;
+}
+
+// Each result from the ratings of the batter, the pitcher and the defense, and from the park. What is left
+// after the hits, the walks and the strikeouts are the ground outs and the fly outs.
+void cSimulatorChances::CalculateResults(int isUserPlay)
+{
+    mHits = 0.0f;
+    cInGameTeam* batting = &mState->mTeams[mMatchup->mBattingSide];
+    unsigned char batter = batting->GetCurrentBatterIndex();
+    int split = mMatchup->mSplit;
+    float power = batting->GetHandNormalized(LRATTRIB_POWER, batter, split);
+    float contact = batting->GetHandNormalized(LRATTRIB_CONTACT, batter, split);
+    float discipline = batting->GetPlayerNormalized(PLAYERATTRIB_PLATEDISCIPLINE, batter);
+    float speed = batting->GetPlayerNormalized(PLAYERATTRIB_SPEED, batter);
+    float control = mMatchup->GetControl();
+    float pitching = mMatchup->GetPitchRating();
+    float infield = mMatchup->mInfieldRating;
+    float outfield = mMatchup->mOutfieldRating;
+
+    mHits = GetHitChance();
+    float homeRunRating = power * 0.7f + (1.0f - pitching) * 0.3f;
+    float homeRunShare = homeRunRating * 0.4058f + -0.115f;
+    mHomeRuns = (homeRunShare + homeRunShare * mBackend->mConditions->mHomeRunFactor) * mHits;
+    mHomeRuns = mHomeRuns > 0.0f ? mHomeRuns : 0.0f;
+
+    // Triples are for the fast, the more so when they have no power.
+    float tripleRating = speed * speed / (power >= 0.35 ? power : 0.35f);
+    float tripleShare = tripleRating * 0.02345f + 0.00121f;
+    float triples = tripleShare * mHits;
+    mTriples = triples + triples * mBackend->mConditions->mTripleFactor;
+
+    float edge = power - (outfield * 0.2f + infield * 0.5f + pitching * 0.4f);
+    float doubleRating = edge < 0.0f ? edge * -edge : edge * edge;
+    float doubleDeviation = doubleRating * 6.0f - 3.0f;
+    float doubleShare = (0.219f - doubleDeviation * 0.0642f) * 0.5f;
+    float doubles = doubleShare * mHits;
+    mDoubles = doubles + doubles * mBackend->mConditions->mDoubleFactor + -0.01f;
+    mSingles = mHits - mHomeRuns - mTriples - mDoubles;
+    if (mSingles < 0.0f)
+        mSingles = 0.005f;
+
+    float disciplineDeviation = discipline * 6.0f - 3.0f;
+    float controlDeviation = -(control * 6.0f - 3.0f);
+    float batterWalks = disciplineDeviation * 0.0395999f + 0.078597f;
+    float pitcherWalks = controlDeviation * 0.0336054f + 0.0818352f;
+    mWalks = batterWalks * 0.7f + pitcherWalks * 0.3f + 0.01f;
+    if (mWalks < 0.0f)
+        mWalks = 0.0f;
+
+    float bestPitch = mMatchup->GetBestPitchRating();
+    float pitcherStrikeOuts = bestPitch * bestPitch * 0.22490549f + 0.0316002f;
+    float batterStrikeOuts = logf(contact) * -0.191365f + 0.1004991f;
+    float wildness = 2.0f - control * 4.0f;
+    mStrikeOuts = pitcherStrikeOuts * 0.6f + batterStrikeOuts * 0.4f;
+    mHitByPitch = wildness * 0.002f + 0.011f;
+    if (mHitByPitch < 0.0f)
+        mHitByPitch = 0.0f;
+
+    // The manager of a club that no user manages decides on the rest.
+    if (!isUserPlay) {
+        mIntentionalWalk = ChooseIntentionalWalk();
+        ChooseSacrificeBunt();
+    } else {
+        if ((mMatchup->mFieldingSide == TEAM_AWAY && !mMatchup->mIsUserManaged[TEAM_AWAY])
+            || (mMatchup->mFieldingSide == TEAM_HOME && !mMatchup->mIsUserManaged[TEAM_HOME]))
+            mIntentionalWalk = ChooseIntentionalWalk();
+        if ((mMatchup->mBattingSide == TEAM_AWAY && !mMatchup->mIsUserManaged[TEAM_AWAY])
+            || (mMatchup->mBattingSide == TEAM_HOME && !mMatchup->mIsUserManaged[TEAM_HOME]))
+            ChooseSacrificeBunt();
+    }
+    float outs = 1.0f - mHits - mStrikeOuts - mWalks - mHitByPitch - mIntentionalWalk - mSacrificeBunt;
+    mGroundOuts = outs * (pitching * 0.75f);
+    if (mGroundOuts < 0.0f)
+        mGroundOuts = 0.0f;
+    mFlyOuts = outs - mGroundOuts;
+}
+
+// Late in a game that is not lost, with first base open and runners who would score, the club in the field
+// thinks of putting a good batter on. That takes the place of every other result, and comes about half of
+// the time; the other half is a walk all the same. Returns the chance.
+float cSimulatorChances::ChooseIntentionalWalk()
+{
+    float chance = 0.0f;
+    cInGameState* state = mBackend->mGame.GetState();
+    cInGameTeam* batting = state->GetTeam(mMatchup->mBattingSide);
+    cInGameTeam* fielding = state->GetTeam(mMatchup->mFieldingSide);
+    int inning = state->GetInning();
+    int outs = state->GetOuts();
+    int lead = fielding->GetRuns() - batting->GetRuns();
+    int first = state->GetBaseRunner(BASE_FIRST)->mRosterIndex;
+    int second = state->GetBaseRunner(BASE_SECOND)->mRosterIndex;
+    int third = state->GetBaseRunner(BASE_THIRD)->mRosterIndex;
+    int split = mMatchup->mSplit;
+    int spot = batting->GetUpcomingBatter(1);
+    unsigned char next = batting->GetRosterIndex(batting->GetBatter(spot));
+    float nextPower = batting->GetHandNormalized(LRATTRIB_POWER, next, split);
+    float nextContact = batting->GetHandNormalized(LRATTRIB_CONTACT, next, split);
+    unsigned char batter = batting->GetCurrentBatterIndex();
+    float power = batting->GetHandNormalized(LRATTRIB_POWER, batter, split);
+    float contact = batting->GetHandNormalized(LRATTRIB_CONTACT, batter, split);
+    int position = batting->GetPrimaryPosition(batter);
+    float rating = power + contact;
+    float nextRating = nextPower + nextContact;
+    if (inning > 4 && first == NO_ROSTER_INDEX
+        && ((outs == 1
+             && ((second != NO_ROSTER_INDEX && third == NO_ROSTER_INDEX)
+                 || (second == NO_ROSTER_INDEX && third != NO_ROSTER_INDEX)))
+            || ((outs == 0 || outs == 1) && second != NO_ROSTER_INDEX && third != NO_ROSTER_INDEX))
+        && rating > nextRating && position != POSITION_PITCHER && position != POSITION_RELIEVER && lead != -1
+        && lead != 0) {
+        mIntentionalWalk = 1.0f;
+        mSacrificeBunt = 0.0f;
+        mSingles = 0.0f;
+        mDoubles = 0.0f;
+        mTriples = 0.0f;
+        mHomeRuns = 0.0f;
+        mHitByPitch = 0.0f;
+        mStrikeOuts = 0.0f;
+        mWalks = 0.0f;
+        mIntentionalWalk *= 0.5f;
+        mWalks = 1.0f - mIntentionalWalk;
+        chance = mIntentionalWalk;
+    }
+    return chance;
+}
+
+// Only a pitcher lays one down. The hits and the walks go to the bunt, and half of the outs.
+void cSimulatorChances::ChooseSacrificeBunt()
+{
+    int side = mMatchup->mBattingSide;
+    cInGameTeam* batting = mBackend->GetTeam(side);
+    if (IsBuntSituation(mBackend, side) == 1) {
+        int position = batting->GetPrimaryPosition(batting->GetCurrentBatterIndex());
+        mSacrificeBunt = 0.0f;
+        if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
+            float onBase = mSingles + mDoubles + mTriples + mHomeRuns + mWalks;
+            float outs = mStrikeOuts * 0.5f + mGroundOuts * 0.5f + mFlyOuts * 0.5f;
+            mStrikeOuts *= 0.5f;
+            mGroundOuts *= 0.5f;
+            mFlyOuts *= 0.5f;
+            mSacrificeBunt = onBase + outs;
+            mSingles = 0.0f;
+            mDoubles = 0.0f;
+            mTriples = 0.0f;
+            mHomeRuns = 0.0f;
+            mWalks = 0.0f;
+        }
+    }
+}
+
+// The user has the pitcher work around the batter: three in ten hits become strikeouts, walks and fly outs.
+void cSimulatorChances::PitchAround()
+{
+    float intentionalWalk = mIntentionalWalk;
+    float singles = mSingles * 0.3f;
+    float doubles = mDoubles * 0.3f;
+    float triples = mTriples * 0.3f;
+    float homeRuns = mHomeRuns * 0.3f;
+    mSingles -= singles;
+    mDoubles -= doubles;
+    mTriples -= triples;
+    mHomeRuns -= homeRuns;
+    float taken = intentionalWalk + singles + doubles + triples + homeRuns;
+    mHits = mSingles + mDoubles + mTriples + mHomeRuns;
+    mIntentionalWalk = 0.0f;
+    float strikeOuts = taken * 0.4f;
+    float walks = taken * 0.2f;
+    float flyOuts = taken - strikeOuts - walks;
+    mStrikeOuts += strikeOuts;
+    mWalks += walks;
+    mFlyOuts += flyOuts;
+}
+
+// Every ball in the count turns a quarter of the other results into a walk, and every strike a third into
+// a strikeout.
+void cSimulatorChances::AdjustForCount()
+{
+    cInGameState* state = mBackend->mGame.GetState();
+    int balls = state->GetBalls();
+    int strikes = state->GetStrikes();
+    float share;
+    if (balls > 0) {
+        share = balls * 0.25f;
+        mWalks += share * mSacrificeBunt;
+        mWalks += share * mStrikeOuts;
+        mWalks += share * mGroundOuts;
+        mWalks += share * mFlyOuts;
+        mWalks += share * mHits;
+        mSacrificeBunt -= share * mSacrificeBunt;
+        mStrikeOuts -= share * mStrikeOuts;
+        mGroundOuts -= share * mGroundOuts;
+        mFlyOuts -= share * mFlyOuts;
+        mHits -= share * mHits;
+        mSingles -= share * mSingles;
+        mDoubles -= share * mDoubles;
+        mTriples -= share * mTriples;
+        mHomeRuns -= share * mHomeRuns;
+    }
+    if (strikes > 0) {
+        share = strikes * 0.33333334f;
+        mStrikeOuts += share * mSacrificeBunt;
+        mStrikeOuts += share * mWalks;
+        mStrikeOuts += share * mGroundOuts;
+        mStrikeOuts += share * mFlyOuts;
+        mStrikeOuts += share * mHits;
+        mSacrificeBunt -= share * mSacrificeBunt;
+        mWalks -= share * mWalks;
+        mGroundOuts -= share * mGroundOuts;
+        mFlyOuts -= share * mFlyOuts;
+        mHits -= share * mHits;
+        mSingles -= share * mSingles;
+        mDoubles -= share * mDoubles;
+        mTriples -= share * mTriples;
+        mHomeRuns -= share * mHomeRuns;
+    }
+}
+
+// The batter has to swing: half of the walks become ground outs and the other half singles.
+void cSimulatorChances::AdjustForHitAndRun()
+{
+    mGroundOuts += mWalks * 0.5f;
+    mSingles += mWalks * 0.5f;
+    mWalks = 0.0f;
+}
+
+// Called just before a result is picked. It does nothing.
+void cSimulatorChances::FinishAdjusting()
+{
+}
+
+void cSimulatorRunners::Setup(cBackend* backend, cSimulatorEvents* events, cSimulatorMatchup* matchup,
+                              cSimulatorChances* chances)
+{
+    mBackend = backend;
+    mState = backend->mGame.GetState();
+    mEvents = events;
+    mMatchup = matchup;
+    mChances = chances;
+    mAreRunnersGoing = 0;
+    mIsFieldersChoice = 0;
+    mFielder = -1;
+    mFirst = mState->GetBaseRunner(BASE_FIRST);
+    mSecond = mState->GetBaseRunner(BASE_SECOND);
+    mThird = mState->GetBaseRunner(BASE_THIRD);
+    if (backend->mSettings->mFieldingErrors == 1)
+        mHasErrors = 1;
+    else
+        mHasErrors = 0;
+}
+
+// The batter takes first base. Only runners he pushes on move, and one who is pushed home scores.
+void cSimulatorRunners::AdvanceOnWalk()
+{
+    int side = mMatchup->mBattingSide;
+    int first = mFirst->mRosterIndex;
+    int second = mSecond->mRosterIndex;
+    int third = mThird->mRosterIndex;
+    int batter = mState->GetTeam(side)->GetCurrentBatterIndex();
+    int pitcher = mState->GetTeam(!side)->mLineup.mPositions[POSITION_PITCHER];
+    bool isFirstForced = first != NO_ROSTER_INDEX;
+    bool isSecondForced = isFirstForced && second != NO_ROSTER_INDEX;
+    bool isThirdForced = isSecondForced && third != NO_ROSTER_INDEX;
+    mIsFieldersChoice = 0;
+    if (isThirdForced == 1) {
+        mEvents->ScoreRunner(third);
+        mThird->Clear();
+    }
+    if (isSecondForced == 1) {
+        mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+        mSecond->Clear();
+    }
+    if (isFirstForced == 1) {
+        mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+        mFirst->Clear();
+    }
+    mFirst->Set(batter, pitcher, 1);
+}
+
+// Notes who fields the ball, then moves the runners from third to first, as long as nobody is thrown out for
+// the third out.
+void cSimulatorRunners::AdvanceOnHit(int batterBase, int ball)
+{
+    mIsFieldersChoice = 0;
+    mFielder = POSITION_RIGHT_FIELD;
+    if ((ball & kBallToRight) == 0) {
+        if (ball & kBallToCenter)
+            mFielder = ball & kBallDeep ? POSITION_CENTER_FIELD : POSITION_SHORTSTOP;
+        else
+            mFielder = ball & kBallDeep ? POSITION_LEFT_FIELD : POSITION_THIRD_BASE;
+    }
+    if (mThird->mRosterIndex != NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+        AdvanceFromThird(ball);
+    if (mSecond->mRosterIndex != NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+        AdvanceFromSecond(batterBase, ball);
+    if (mFirst->mRosterIndex != NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+        AdvanceFromFirst(batterBase, ball);
+}
+
+void cSimulatorRunners::AdvanceOnStrikeOut()
+{
+    mIsFieldersChoice = 0;
+}
+
+// Before the pitch, the runner on second and then the one on first may go when the next base is open.
+void cSimulatorRunners::TryToSteal()
+{
+    if (mState->GetOuts() <= 1) {
+        if (mThird->mRosterIndex == NO_ROSTER_INDEX && mSecond->mRosterIndex != NO_ROSTER_INDEX)
+            ConsiderSteal(BASE_SECOND);
+        if (mState->GetOuts() <= 1 && mSecond->mRosterIndex == NO_ROSTER_INDEX
+            && mFirst->mRosterIndex != NO_ROSTER_INDEX)
+            ConsiderSteal(BASE_FIRST);
+    }
+}
+
+// A ground ball that a fielder gets to. With runners who have to move, a random number picks the base he
+// throws to; the shorter the throw, the likelier it is the front runner's. Then an error lets everyone on,
+// or the out is made and there may be a double play.
+void cSimulatorRunners::PlayGroundOut()
+{
+    mIsFieldersChoice = 0;
+    mFielder = PickFielder();
+    int battingSide = mMatchup->mBattingSide;
+    int fieldingSide = mMatchup->mFieldingSide;
+    int batter = mState->GetTeam(battingSide)->GetCurrentBatterIndex();
+    int pitcher = mState->GetTeam(fieldingSide)->mLineup.mPositions[POSITION_PITCHER];
+    switch (mFielder) {
+    case POSITION_CENTER_FIELD:
+        mFielder = POSITION_SECOND_BASE;
+        break;
+    case POSITION_RIGHT_FIELD:
+        mFielder = POSITION_FIRST_BASE;
+        break;
+    case POSITION_LEFT_FIELD:
+        mFielder = POSITION_THIRD_BASE;
+        break;
+    }
+
+    int outBase = BASE_FIRST;
+    if (!mAreRunnersGoing && mFirst->mRosterIndex != NO_ROSTER_INDEX) {
+        if (mSecond->mRosterIndex != NO_ROSTER_INDEX) {
+            if (mThird->mRosterIndex != NO_ROSTER_INDEX) {
+                // By fielder: the chance of a throw to first, to second and to third.
+                float chances[6][3] = {
+                    {0.4f, 0.4f, 0.4f}, {0.2f, 0.2f, 0.2f}, {0.4f, 0.7f, 0.7f},
+                    {0.2f, 0.8f, 0.8f}, {0.4f, 0.5f, 0.7f}, {0.2f, 0.5f, 0.7f}
+                };
+                float roll = GetRandomFraction();
+                int fielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
+                outBase = BASE_HOME;
+                for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+                    if (roll < chances[fielder][base]) {
+                        outBase = base;
+                        break;
+                    }
+                }
+            } else {
+                float chances[6][2] = {
+                    {0.4f, 0.8f}, {0.6f, 0.6f}, {0.4f, 1.0f}, {0.3f, 1.0f}, {0.4f, 0.6f}, {0.4f, 0.7f}
+                };
+                float roll = GetRandomFraction();
+                int fielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
+                outBase = BASE_THIRD;
+                for (FieldBase base = BASE_FIRST; base <= BASE_SECOND; ++base) {
+                    if (roll < chances[fielder][base]) {
+                        outBase = base;
+                        break;
+                    }
+                }
+            }
+        } else {
+            float chances[6] = {0.5f, 0.8f, 0.6f, 0.4f, 0.7f, 0.4f};
+            float roll = GetRandomFraction();
+            int fielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
+            if (roll < chances[fielder])
+                outBase = BASE_FIRST;
+            else
+                outBase = BASE_SECOND;
+        }
+    }
+
+    // Who takes the throw.
+    int coveringFielder;
+    switch (outBase) {
+    case BASE_FIRST:
+        if (mFielder == POSITION_FIRST_BASE && GetRandomFraction() < 0.6f)
+            coveringFielder = POSITION_PITCHER;
+        else
+            coveringFielder = POSITION_FIRST_BASE;
+        break;
+    case BASE_SECOND:
+        if (mFielder == POSITION_THIRD_BASE || mFielder == POSITION_SHORTSTOP)
+            coveringFielder = POSITION_SECOND_BASE;
+        else
+            coveringFielder = POSITION_SHORTSTOP;
+        break;
+    case BASE_THIRD:
+        coveringFielder = POSITION_THIRD_BASE;
+        break;
+    default:
+        coveringFielder = POSITION_CATCHER;
+        break;
+    }
+
+    int error = CheckError(mFielder);
+    if (!error)
+        error = CheckError(coveringFielder);
+    if (error == 1) {
+        AdvanceOnError();
+        mFirst->Set(batter, pitcher, 0);
+    } else {
+        int runner = batter;
+        if (outBase == BASE_SECOND)
+            runner = mFirst->mRosterIndex;
+        else if (outBase == BASE_THIRD)
+            runner = mSecond->mRosterIndex;
+        else if (outBase == BASE_HOME)
+            runner = mThird->mRosterIndex;
+        mEvents->PutOutRunner(outBase, runner, coveringFielder, mFielder, OUT_AT_BASE);
+        mEvents->InjureByChance(mState->GetTeam(fieldingSide)->mLineup.mPositions[coveringFielder], fieldingSide,
+                                kInjuryRiskLow);
+        if (mState->GetOuts() <= 2)
+            TryDoublePlay(outBase, coveringFielder);
+    }
+}
+
+// Everyone moves up a base, and the runner on third scores.
+void cSimulatorRunners::AdvanceOnBunt()
+{
+    int side = mState->GetBattingSide();
+    int runner = mThird->mRosterIndex;
+    if (runner != NO_ROSTER_INDEX) {
+        mEvents->ScoreRunner(runner);
+        mEvents->InjureByChance(runner, side, kInjuryRiskLow);
+        mState->ClearBaseRunner(BASE_THIRD);
+    }
+    mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+    mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+    mFirst->Clear();
+}
+
+// After a fly out, a runner on third with some speed scores. The one on second takes third unless the ball
+// went to left, and the one on first needs a ball away from right and a lot of speed.
+void cSimulatorRunners::AdvanceOnFly(int ball)
+{
+    int side = mState->GetBattingSide();
+    unsigned char runner = mThird->mRosterIndex;
+    float speed;
+    if (runner != NO_ROSTER_INDEX) {
+        speed = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_SPEED, runner);
+        if (speed > 0.5f) {
+            mEvents->ScoreRunner(runner);
+            mEvents->InjureByChance(runner, side, kInjuryRiskLow);
+            mEvents->Sacrifice(SACRIFICE_FLY);
+            mThird->Clear();
+        }
+    }
+    if ((ball & (kBallToRight | kBallToCenter)) && mSecond->mRosterIndex != NO_ROSTER_INDEX
+        && mThird->mRosterIndex == NO_ROSTER_INDEX) {
+        mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+        mSecond->Clear();
+    }
+    if ((ball & (kBallToCenter | kBallToLeft)) && mFirst->mRosterIndex != NO_ROSTER_INDEX
+        && mSecond->mRosterIndex == NO_ROSTER_INDEX) {
+        speed = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_SPEED, mFirst->mRosterIndex);
+        if (speed > 0.9f) {
+            mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+            mFirst->Clear();
+        }
+    }
+}
+
+// Any hit brings him home.
+void cSimulatorRunners::AdvanceFromThird(int ball)
+{
+    int runner = mThird->mRosterIndex;
+    mEvents->ScoreRunner(runner);
+    mEvents->InjureByChance(runner, mMatchup->mBattingSide, kInjuryRiskLow);
+    mThird->Clear();
+}
+
+// He scores on an extra base hit, or on a deep single if he was going with the pitch. On other singles he
+// needs speed, and one who has to stop at third may be thrown out there.
+void cSimulatorRunners::AdvanceFromSecond(int batterBase, int ball)
+{
+    if (mSecond->mRosterIndex != NO_ROSTER_INDEX) {
+        if (mBackend->IsGameOver() == 1) {
+            mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+            mSecond->Clear();
+        } else if (batterBase > BASE_FIRST || (batterBase == BASE_FIRST && mAreRunnersGoing && (ball & kBallDeep))) {
+            mEvents->ScoreRunner(mSecond->mRosterIndex);
+            mEvents->InjureByChance(mSecond->mRosterIndex, mMatchup->mBattingSide, kInjuryRiskLow);
+            mSecond->Clear();
+        } else {
+            float speed = mState->GetTeam(mMatchup->mBattingSide)
+                              ->GetPlayerNormalized(PLAYERATTRIB_SPEED, mSecond->mRosterIndex);
+            if (ball & kBallLow) {
+                mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+                mSecond->Clear();
+            } else if (speed > 0.6f) {
+                mEvents->ScoreRunner(mSecond->mRosterIndex);
+                mEvents->InjureByChance(mSecond->mRosterIndex, mMatchup->mBattingSide, kInjuryRiskHigh);
+                mSecond->Clear();
+            } else {
+                mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+                mSecond->Clear();
+                if (GetRandomFraction() < speed * 0.1f)
+                    ThrowOutRunner(mThird->mRosterIndex, POSITION_CATCHER, mFielder, BASE_THIRD);
+            }
+        }
+    }
+}
+
+// He scores on a triple, or on a double if he was going with the pitch or is fast enough. On a single he
+// takes second, and third as well if he was going, or if he is fast and the ball is deep to right.
+void cSimulatorRunners::AdvanceFromFirst(int batterBase, int ball)
+{
+    if (mFirst->mRosterIndex != NO_ROSTER_INDEX) {
+        if (mBackend->IsGameOver() == 1) {
+            mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+            mFirst->Clear();
+        } else if (batterBase > BASE_SECOND || (batterBase == BASE_SECOND && mAreRunnersGoing)) {
+            mEvents->ScoreRunner(mFirst->mRosterIndex);
+            mEvents->InjureByChance(mFirst->mRosterIndex, mMatchup->mBattingSide, kInjuryRiskLow);
+            mState->ClearBaseRunner(BASE_FIRST);
+        } else {
+            float speed = mState->GetTeam(mMatchup->mBattingSide)
+                              ->GetPlayerNormalized(PLAYERATTRIB_SPEED, mFirst->mRosterIndex);
+            if (batterBase == BASE_FIRST) {
+                mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+                mFirst->Clear();
+                if ((mThird->mRosterIndex == NO_ROSTER_INDEX && speed > 0.7f && (ball & kBallDeep)
+                     && ((ball & kBallToRight) || (ball && kBallToCenter)))
+                    || (mAreRunnersGoing == 1 && (ball & kBallDeep))) {
+                    mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+                    mSecond->Clear();
+                }
+            } else if (batterBase == BASE_SECOND) {
+                mThird->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+                mFirst->Clear();
+                if (speed > 0.8f) {
+                    mEvents->ScoreRunner(mThird->mRosterIndex);
+                    mEvents->InjureByChance(mThird->mRosterIndex, mMatchup->mBattingSide, kInjuryRiskHigh);
+                    mThird->Clear();
+                }
+            }
+        }
+    }
+}
+
+// The out counts at the next base, or at home when the catcher makes it.
+int cSimulatorRunners::ThrowOutRunner(unsigned char runner, int fielder, int assistFielder, int fromBase)
+{
+    int outBase = fromBase + 1;
+    int error = CheckError(fielder);
+    if (!error) {
+        int battingSide = mMatchup->mBattingSide;
+        int fieldingSide = mMatchup->mFieldingSide;
+        cInGameTeam* fielding = &mState->mTeams[fieldingSide];
+        mEvents->InjureByChance(runner, battingSide, kInjuryRiskLow);
+        mEvents->InjureByChance(fielding->mLineup.mPositions[fielder], fieldingSide, kInjuryRiskLow);
+        int base = outBase;
+        if (fielder == POSITION_CATCHER)
+            base = BASE_HOME;
+        mEvents->PutOutRunner(base, runner, fielder, assistFielder, OUT_AT_BASE);
+        if (fromBase >= 0)
+            mState->ClearBaseRunner(FieldBase(fromBase));
+    } else {
+        AdvanceOnError();
+    }
+    return error == 0;
+}
+
+// Whether the runner on a base goes for the next one. Each thinks about it once at a base, with fewer than
+// two outs and no more than four runs ahead, and the aggressive ones do it more often.
+void cSimulatorRunners::ConsiderSteal(FieldBase base)
+{
+    cInGameBaseRunner* runner = mState->GetBaseRunner(base);
+    if (runner->mRosterIndex != NO_ROSTER_INDEX && runner->mHasConsideredSteal != 1) {
+        cInGameTeam* batting = mState->GetTeam(mMatchup->mBattingSide);
+        cInGameTeam* fielding = mState->GetTeam(mMatchup->mFieldingSide);
+        int outs = mState->GetOuts();
+        int runs = batting->GetRuns();
+        int runsAllowed = fielding->GetRuns();
+        if (outs <= 1 && runs - runsAllowed <= 4 && mState->GetBaseRunner(FieldBase(base + 1))->mRosterIndex == NO_ROSTER_INDEX
+            && runner->mRosterIndex != NO_ROSTER_INDEX) {
+            runner->mHasConsideredSteal = 1;
+            float aggressiveness = batting->GetPlayerNormalized(PLAYERATTRIB_STEALING_AGGRESSIVE, runner->mRosterIndex);
+            float chance = aggressiveness * (aggressiveness * 0.37280703f);
+            float roll = GetRandomFraction();
+            if (roll < chance)
+                StealBase(base, kStealByChance);
+        }
+    }
+}
+
+// Sends the runner on a base to the next one. His speed and base running count against the catcher's arm,
+// his fielding, and the pitcher's pickoff move; hardly anybody steals home. Whether he is safe.
+int cSimulatorRunners::StealBase(FieldBase base, int outcome)
+{
+    if (base == BASE_FIRST)
+        mBackend->mTriedSecondBase = 1;
+    else if (base == BASE_SECOND)
+        mBackend->mTriedThirdBase = 1;
+
+    cInGameTeam* fielding = &mState->mTeams[mMatchup->mFieldingSide];
+    cInGameTeam* batting = &mState->mTeams[mMatchup->mBattingSide];
+    unsigned char catcher = fielding->mLineup.mPositions[POSITION_CATCHER];
+    unsigned char pitcher = fielding->mLineup.mPositions[POSITION_PITCHER];
+    unsigned char runner = mState->GetBaseRunner(base)->mRosterIndex;
+    float speed = batting->GetPlayerNormalized(PLAYERATTRIB_SPEED, runner);
+    float baseRunning = batting->GetPlayerNormalized(PLAYERATTRIB_BASERUNNING, runner);
+    float pickoff = fielding->GetPitcherNormalized(PITCHATTRIB_PICKOFF, pitcher);
+    float strength = fielding->GetPlayerNormalized(PLAYERATTRIB_THROWSTRENGTH, catcher);
+    float accuracy = fielding->GetPlayerNormalized(PLAYERATTRIB_THROWACCURACY, catcher);
+    float glove = fielding->GetPlayerNormalized(PLAYERATTRIB_FIELDING, catcher);
+    float catching = (strength * 2.0f + accuracy + glove) * 0.25f;
+    float advantage = speed * 0.6f + 0.5f + baseRunning * 0.4f - catching * 0.7f - pickoff * 0.3f;
+    float chance = advantage * 0.8f + 0.18f;
+    if (base == BASE_THIRD)
+        chance = 0.005f;
+    float roll = GetRandomFraction();
+    int isSafe = 1;
+    if (outcome != kStealSafe) {
+        if (outcome == kStealCaught)
+            isSafe = 0;
+        else
+            isSafe = roll < chance;
+    }
+    if (isSafe == 1) {
+        FieldBase nextBase = FieldBase(base + 1);
+        mEvents->StealBase(runner, nextBase);
+        mState->MoveBaseRunner(base, nextBase);
+    } else {
+        if (GetRandomFraction() < 0.2f)
+            mEvents->PickOffRunner(runner);
+        else
+            mEvents->CatchStealing(runner);
+        mState->ClearBaseRunner(base);
+    }
+    return isSafe;
+}
+
+// The runners go with the pitch. With fewer than two outs one of them may turn it into a steal of his own,
+// the likelier the worse he runs the bases; then the hit and run is off.
+void cSimulatorRunners::StartHitAndRun()
+{
+    int hasStolen = 0;
+    if (mState->GetOuts() <= 1) {
+        for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+            if (mState->GetBaseRunner(base)->mRosterIndex != NO_ROSTER_INDEX) {
+                int side = mMatchup->mBattingSide;
+                int runner = mState->GetBaseRunner(base)->mRosterIndex;
+                float baseRunning = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_BASERUNNING, runner);
+                float chance = (1.0f - baseRunning) * 0.05f;
+                if (GetRandomFraction() < chance) {
+                    mAreRunnersGoing = 1;
+                    hasStolen = 1;
+                    StealBase(base, kStealByChance);
+                    mAreRunnersGoing = 0;
+                    break;
+                }
+            }
+        }
+    }
+    if (!hasStolen)
+        mAreRunnersGoing = 1;
+}
+
+// A steal that the user has ordered, and then the pitch, which is a ball or a strike by the defense's order.
+// When every runner is sent, the front one is always out and those behind him are always safe.
+void cSimulatorRunners::RunPlay(int offense, int defense)
+{
+    if (offense == kOffenseStealSecond) {
+        if (mState->GetBaseRunner(BASE_SECOND)->mRosterIndex == NO_ROSTER_INDEX
+            && mState->GetBaseRunner(BASE_FIRST)->mRosterIndex != NO_ROSTER_INDEX)
+            StealBase(BASE_FIRST, kStealByChance);
+    } else if (offense == kOffenseStealThird) {
+        if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex == NO_ROSTER_INDEX
+            && mState->GetBaseRunner(BASE_SECOND)->mRosterIndex != NO_ROSTER_INDEX)
+            StealBase(BASE_SECOND, kStealByChance);
+    } else if (offense == kOffenseStealHome) {
+        if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX)
+            StealBase(BASE_THIRD, kStealByChance);
+    } else if (offense == kOffenseStealAll) {
+        int outcome = kStealCaught;
+        if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX) {
+            StealBase(BASE_THIRD, outcome);
+            outcome = kStealSafe;
+        }
+        if (mState->GetBaseRunner(BASE_SECOND)->mRosterIndex != NO_ROSTER_INDEX
+            && mState->GetBaseRunner(BASE_THIRD)->mRosterIndex == NO_ROSTER_INDEX && mState->GetOuts() <= 2) {
+            StealBase(BASE_SECOND, outcome);
+            outcome = kStealSafe;
+        }
+        if (mState->GetBaseRunner(BASE_FIRST)->mRosterIndex != NO_ROSTER_INDEX
+            && mState->GetBaseRunner(BASE_SECOND)->mRosterIndex == NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+            StealBase(BASE_FIRST, outcome);
+    }
+    if (mState->GetOuts() <= 2) {
+        switch (defense) {
+        case kDefenseNormal:
+            if (GetRandomFraction() < 0.5f)
+                mState->mState.mBalls = 1;
+            else
+                mState->mState.mStrikes = 1;
+            break;
+        case kDefensePitchAround:
+            if (GetRandomFraction() < 0.6f)
+                mState->mState.mBalls = 1;
+            else
+                mState->mState.mStrikes = 1;
+            break;
+        case kDefenseIntentionalWalk:
+            mState->mState.mBalls = 1;
+            break;
+        case kDefenseHitBatter:
+            mState->mState.mBalls = 1;
+            break;
+        default:
+            mState->mState.mStrikes = 1;
+            break;
+        }
+    }
+}
+
+// The batter of a hit and run has struck out, so each runner has to make the next base, the front one first.
+void cSimulatorRunners::StealOnStrikeOut()
+{
+    for (FieldBase base = BASE_THIRD; base >= BASE_FIRST; --base) {
+        if (mState->GetBaseRunner(base)->mRosterIndex != NO_ROSTER_INDEX && mState->GetOuts() <= 2)
+            StealBase(base, kStealByChance);
+    }
+}
+
+// Whether a fielder misplays the ball. With two outs that would have been the last one, so no runner who is
+// on base counts as earned any more.
+int cSimulatorRunners::CheckError(int fielder)
+{
+    if (!mHasErrors)
+        return 0;
+    int side = mMatchup->mFieldingSide;
+    float chance = mChances->GetErrorChance(fielder);
+    float roll = GetRandomFraction() * 2.0f;
+    int isError = 0;
+    if (roll < chance) {
+        mEvents->ChargeError(fielder);
+        mEvents->InjureByChance(mState->GetTeam(side)->mLineup.mPositions[fielder], side, kInjuryRiskLow);
+        if (mState->GetOuts() > 1) {
+            int first = mFirst->mRosterIndex;
+            int second = mSecond->mRosterIndex;
+            int third = mThird->mRosterIndex;
+            if (first != NO_ROSTER_INDEX)
+                mFirst->Set(first, mFirst->mPitcherIndex, 0);
+            if (second != NO_ROSTER_INDEX)
+                mSecond->Set(second, mSecond->mPitcherIndex, 0);
+            if (third != NO_ROSTER_INDEX)
+                mThird->Set(third, mThird->mPitcherIndex, 0);
+        }
+        isError = 1;
+    }
+    return isError;
+}
+
+// Everyone moves up a base, and none of the runs will be earned.
+void cSimulatorRunners::AdvanceOnError()
+{
+    if (mThird->mRosterIndex != NO_ROSTER_INDEX) {
+        mEvents->ScoreRunner(mThird->mRosterIndex);
+        mThird->Clear();
+    }
+    mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, 0);
+    mSecond->Clear();
+    mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, 0);
+    mFirst->Clear();
+}
+
+// Who gets a ground ball, by a table of odds. The last of the outfielders should be the one in left, but it
+// is the one in right again; the rest are the pitcher's.
+int cSimulatorRunners::PickFielder()
+{
+    int fielder = POSITION_FIRST_BASE;
+    float roll = GetRandomFraction();
+    if (roll < 0.06430059f)
+        fielder = POSITION_FIRST_BASE;
+    else if (roll < 0.3328681f)
+        fielder = POSITION_SECOND_BASE;
+    else if (roll < 0.6073123f)
+        fielder = POSITION_SHORTSTOP;
+    else if (roll < 0.7875656f)
+        fielder = POSITION_THIRD_BASE;
+    else if (roll < 0.8253496f)
+        fielder = POSITION_CATCHER;
+    else if (roll < 0.82985914f)
+        fielder = POSITION_RIGHT_FIELD;
+    else if (roll < 0.8355361f)
+        fielder = POSITION_CENTER_FIELD;
+    else if (roll < 0.84004563f)
+        fielder = POSITION_RIGHT_FIELD;
+    else
+        fielder = POSITION_PITCHER;
+    return fielder;
+}
+
+// One out is made at outBase and fielder has the ball. He goes for the runners who still have to move, from
+// first to third, and for the batter when their base is where the out was made. Each further out is less
+// likely. Then those who are safe move up.
+void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
+{
+    int isFirstForced = 0;
+    int isSecondForced = 0;
+    int isThirdForced = 0;
+    int isBatterOut = outBase == BASE_FIRST;
+    int isOutAtSecond = outBase == BASE_SECOND;
+    int isOutAtThird = outBase == BASE_THIRD;
+    int isOutAtHome = outBase == BASE_HOME;
+    float chance = 1.0f;
+    switch (mFielder) {
+    case POSITION_SHORTSTOP:
+        chance = 1.0f;
+        break;
+    case POSITION_SECOND_BASE:
+        chance = 1.0f;
+        break;
+    case POSITION_PITCHER:
+    case POSITION_FIRST_BASE:
+        chance = 0.8f;
+        break;
+    case POSITION_THIRD_BASE:
+        chance = 0.6f;
+        break;
+    case POSITION_CATCHER:
+        chance = 0.3f;
+        break;
+    default:
+        chance = 0.2f;
+        break;
+    }
+
+    int outs = 1;
+    int first = mFirst->mRosterIndex;
+    int second = mSecond->mRosterIndex;
+    int third = mThird->mRosterIndex;
+    if (first != NO_ROSTER_INDEX && mState->GetOuts() <= 2) {
+        isFirstForced = 1;
+        const float share = 0.8f;
+        if (GetRandomFraction() < share * chance && !mAreRunnersGoing) {
+            int nextFielder = POSITION_FIRST_BASE;
+            if (isOutAtSecond == 1) {
+                int batter = mState->GetTeam(mMatchup->mBattingSide)->GetCurrentBatterIndex();
+                if (mFielder == POSITION_FIRST_BASE)
+                    nextFielder = GetRandomFraction() < 0.8f ? POSITION_PITCHER : POSITION_FIRST_BASE;
+                ThrowOutRunner(batter, nextFielder, fielder, -1);
+                isBatterOut = 1;
+            } else {
+                nextFielder = GetRandomFraction() < 0.5f ? POSITION_SECOND_BASE : POSITION_SHORTSTOP;
+                ThrowOutRunner(first, nextFielder, fielder, BASE_FIRST);
+                isOutAtSecond = 1;
+            }
+            fielder = nextFielder;
+            outs = 2;
+        }
+    }
+
+    if (second != NO_ROSTER_INDEX && mState->GetOuts() <= 2) {
+        if (isFirstForced == 1) {
+            isSecondForced = 1;
+        } else if (mFielder == POSITION_PITCHER || mFielder == POSITION_FIRST_BASE
+                   || mFielder == POSITION_SECOND_BASE || mFielder == POSITION_CENTER_FIELD
+                   || mFielder == POSITION_RIGHT_FIELD) {
+            isSecondForced = 1;
+        } else if (mFielder == POSITION_SHORTSTOP || mFielder == POSITION_LEFT_FIELD) {
+            if (GetRandomFraction() < 0.5f)
+                isSecondForced = 1;
+        } else if (mFielder == POSITION_THIRD_BASE) {
+            if (GetRandomFraction() < 0.2f)
+                isSecondForced = 1;
+        }
+        if (isFirstForced == 1 && isSecondForced == 1) {
+            float share;
+            if (outs <= 1)
+                share = 0.6f;
+            else
+                share = 0.1f;
+            if (GetRandomFraction() < share * chance && !mAreRunnersGoing) {
+                int nextFielder = POSITION_THIRD_BASE;
+                if (isOutAtThird == 1) {
+                    if (GetRandomFraction() < 0.5f) {
+                        int batter = mState->GetTeam(mMatchup->mBattingSide)->GetCurrentBatterIndex();
+                        nextFielder = POSITION_FIRST_BASE;
+                        if (mFielder == POSITION_FIRST_BASE)
+                            nextFielder = GetRandomFraction() < 0.8f ? POSITION_PITCHER : POSITION_FIRST_BASE;
+                        ThrowOutRunner(batter, nextFielder, fielder, -1);
+                        isBatterOut = 1;
+                    } else {
+                        nextFielder = POSITION_SECOND_BASE;
+                        ThrowOutRunner(first, nextFielder, fielder, BASE_FIRST);
+                        isOutAtSecond = 1;
+                    }
+                } else {
+                    ThrowOutRunner(second, nextFielder, fielder, BASE_SECOND);
+                    isOutAtThird = 1;
+                }
+                fielder = nextFielder;
+                ++outs;
+            }
+        }
+    }
+
+    if (third != NO_ROSTER_INDEX && mState->GetOuts() <= 2) {
+        if (isSecondForced == 1)
+            isThirdForced = 1;
+        else if ((mFielder >= POSITION_FIRST_BASE && mFielder <= POSITION_SHORTSTOP)
+                 || mFielder == POSITION_CENTER_FIELD || mFielder == POSITION_RIGHT_FIELD
+                 || mFielder == POSITION_LEFT_FIELD)
+            isThirdForced = 1;
+        if (isSecondForced == 1 && isThirdForced == 1) {
+            float share;
+            if (outs <= 1)
+                share = 0.4f;
+            else
+                share = 0.05f;
+            if (GetRandomFraction() < share * chance && !mAreRunnersGoing) {
+                int nextFielder;
+                if (isOutAtHome == 1) {
+                    int batter = mState->GetTeam(mMatchup->mBattingSide)->GetCurrentBatterIndex();
+                    nextFielder = POSITION_FIRST_BASE;
+                    if (mFielder == POSITION_FIRST_BASE)
+                        nextFielder = GetRandomFraction() < 0.8f ? POSITION_PITCHER : POSITION_FIRST_BASE;
+                    ThrowOutRunner(batter, nextFielder, fielder, -1);
+                    isBatterOut = 1;
+                } else {
+                    nextFielder = POSITION_CATCHER;
+                    ThrowOutRunner(third, nextFielder, fielder, BASE_THIRD);
+                    isOutAtHome = 1;
+                }
+            }
+        }
+    }
+
+    int hasNoError = mBackend->mErrorMade == 0;
+    if (mState->GetOuts() <= 2 && hasNoError == 1) {
+        if (isThirdForced == 1 && mThird->mRosterIndex != NO_ROSTER_INDEX) {
+            if (!isOutAtHome)
+                mEvents->ScoreRunner(mThird->mRosterIndex);
+            mThird->Clear();
+        }
+        if (isSecondForced == 1 && mSecond->mRosterIndex != NO_ROSTER_INDEX) {
+            if (!isOutAtThird)
+                mThird->Set(mSecond->mRosterIndex, mSecond->mPitcherIndex, mSecond->mEarned);
+            mSecond->Clear();
+        }
+        if (isFirstForced == 1 && mFirst->mRosterIndex != NO_ROSTER_INDEX) {
+            if (!isOutAtSecond)
+                mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
+            mFirst->Clear();
+        }
+        if (!isBatterOut) {
+            mFirst->Set(mState->GetTeam(mMatchup->mBattingSide)->GetCurrentBatterIndex(),
+                        mState->GetTeam(mMatchup->mFieldingSide)->mLineup.mPositions[POSITION_PITCHER], 1);
+            mIsFieldersChoice = 1;
+        }
+    }
+}
+
+// The play that tells about a hit, by its length and the field it went to.
+int GetHitPlay(int result, int ball)
+{
+    if (result == HIT_GROUND_RULE_DOUBLE)
+        return kPlayInfieldSingle;
+    int plays[5][4] = {
+        {kPlaySingleToRight, kPlaySingleToCenter, kPlaySingleToLeft, kPlayInfieldSingle},
+        {kPlayDoubleToRight, kPlayDoubleToCenter, kPlayDoubleToLeft, kPlayNone},
+        {kPlayTripleToRight, kPlayTripleToCenter, kPlayTripleToLeft, kPlayNone},
+        {kPlayHomeRunToRight, kPlayHomeRunToCenter, kPlayHomeRunToLeft, kPlayNone}
+    };
+    int field = 3;
+    if (ball & kBallDeep) {
+        if (ball & kBallToRight)
+            field = 0;
+        if (ball & kBallToLeft)
+            field = 2;
+        if (ball & kBallToCenter)
+            field = 1;
+    }
+    return plays[result - 1][field];
+}
+
+// Every simulator starts the database's random numbers from a new place.
+cGameSimulator::cGameSimulator()
+    : mBall(0), mResult(HIT_NONE), mBackend(0), mState(0), mActive(0), mRunners(), mUnk114(0), mPlay(kPlayNone)
+{
+    gDatabaseRandom.SetSeed(rand() % 0x7FFFFFFF);
+}
+
+cGameSimulator::~cGameSimulator()
+{
 }
 
 // A random number from zero up to one.
