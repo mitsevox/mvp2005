@@ -96,24 +96,31 @@ struct RenderModelCollection {
     EAGL::TAR* mTexture;
 };
 
-// The ballpark's flags: one model with an instance for each. In progress: the release routine at
-// 0x80308E5C establishes the members.
-struct RenderModelBinding {
-    RenderModelBinding()
-        : mTexture(0), mUnk08(0), mCount(0), mMatrices(0), mStates(0), mColours(0), mUVOffsets(0), mUnk20(0),
+// The ballpark's flags, which are copies of one model and are drawn together.
+struct FlagModelBinding {
+    enum { kPlaceValues = 6 };
+
+    FlagModelBinding()
+        : mTexture(0), mPhases(0), mCount(0), mMatrices(0), mStates(0), mColours(0), mUVOffsets(0), mPlaces(0),
           mInstance(0)
     {
     }
 
+    // Takes a texture, which it frees later. The flags that it had are gone.
+    void SetTexture(EAGL::TAR* texture);
+    void Release();
+    // Reads the flags from the text of flags.csv. The model must be there.
+    void Load(const char** cursor, unsigned int* remaining);
+
     EAGL::Model* mModel;
     EAGL::TAR* mTexture;
-    float* mUnk08;
+    float* mPhases; // how far each flag is ahead of the others, from 0 to 1
     int mCount;
     MATRIX4* mMatrices;
     RenderInstanceState* mStates;
     RenderInstanceVector* mColours;
     RenderInstanceVector* mUVOffsets;
-    float* mUnk20;
+    float* mPlaces; // six for each flag: its scale, x y z, and its place, x y z
     EAGL::ModelInstance* mInstance;
 };
 
