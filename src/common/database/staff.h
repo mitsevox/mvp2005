@@ -99,4 +99,8 @@ int GetPitchingCoachRatingColumn(int index);
 int GetTrainerRatingCount();
 int GetTrainerRatingColumn(int index);
 
+// The same for the ratings of a manager.
+int GetManagerRatingCount();
+int GetManagerRatingColumn(int index);
+
 #endif

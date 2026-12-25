@@ -2,32 +2,24 @@
 // games. The path and the names are ours (evidence.tsv).
 #include "common/database/databasetablemanager.h"
 
+#include "common/assetmanager/assetmanager.h"
 #include "common/clamp.h"
-#include "common/database/databasecolumns.h"
 #include "common/database/databaseemailkinds.h"
-#include "common/database/databaseindex.h"
 #include "common/database/databasepairedrows.h"
 #include "common/database/databaserows.h"
+#include "common/database/databasetree.h"
 #include "common/database/databasetuningstorage.h"
 #include "common/database/gamesettings.h"
-#include "common/database/ingamedata/backend.h"
-#include "common/database/ingamedata/pitchlog.h"
 #include "common/database/ownerfinances.h"
 #include "common/database/ownerstadium.h"
 #include "common/database/season.h"
 #include "common/database/seasoncalendar.h"
 #include "common/deleteandclear.h"
-#include "gc/exception/gameloop.h"
-#include "realcore/realsystem/synctask.h"
 #include "common/frontend/fesettings.h"
-#include "common/assetmanager/assetmanager.h"
+#include "common/frontend/screens/fefrightbar.h"
+#include "unk/platformruntime.h"
 
-#include <stdlib.h>
 #include <string.h>
-
-// Reading text (gamelib): how many characters come before the next stop, and a number in hexadecimal.
-int GetTokenLength(const char* text, char stop);
-unsigned int ReadHexNumber(const char* text, int length);
 
 // The archives of the rosters and of the players that the game makes up (assetmanager_all.cpp).
 void LoadDatabaseBuffer();
@@ -49,184 +41,19 @@ enum {
     MAX_GAMES_A = 2112
 };
 
-// The most columns a table can have in its text file, and what a column can hold.
-enum { MAX_TEXT_COLUMNS = 128, MAX_TEXT_PATH = 272, ROWS_PER_TURN_LOADING = 500 };
+// The room that each section takes in a saved file. The first is for both kinds of settings.
 enum {
-    COLUMN_INT = 0,
-    COLUMN_TEXT = 3
+    SIZE_SETTINGS = 0x400,
+    SIZE_ROSTERS = 0xE4C00,
+    SIZE_SEASON = 0x3D800,
+    SIZE_SCHEDULES = 0x1B5800,
+    SIZE_LABELS = 0x400,
+    SIZE_PROFILE_HEADERS = 0x800,
+    SIZE_PROFILES = 0x2000,
+    SIZE_PLAYER_YEARS = 0x64000,
+    SIZE_OWNER_STADIUM = 0x400,
+    SIZE_OWNER_FINANCES = 0x13400
 };
-
-// The type of a column by its name, or -1 for a name that no table has.
-inline int GetColumnType(const char* name, int length)
-{
-    int type, column;
-    return lbl_80619300->FindValues(type, column, name, length) ? type : -1;
-}
-
-// The number of a column in its table by its name, or -1.
-inline int GetColumn(const char* name, int length)
-{
-    int type, column;
-    return lbl_80619300->FindValues(type, column, name, length) ? column : -1;
-}
-
-// Makes the scorekeepers of the two games that can be on, and what both know about the park.
-void cGameSettingsStore::Create()
-{
-    if (!lbl_806192E0)
-        lbl_806192E0 = new ((cMemHeap*)0) cGameSettingsStore;
-}
-
-// Deletes the scorekeepers.
-void cGameSettingsStore::Destroy()
-{
-    DELETE_AND_CLEAR(lbl_806192E0);
-}
-
-// The pitches are logged for the first game.
-cGameSettingsStore::cGameSettingsStore()
-{
-    mConditions = new ((cMemHeap*)0) cGameConditions;
-    for (int i = 0; i < 2; ++i)
-        mGames[i] = new ((cMemHeap*)0) cBackend(mConditions);
-    mConditions->mPitchLog->mBackend = mGames[0];
-}
-
-// Deletes the scorekeepers and then the conditions they share.
-cGameSettingsStore::~cGameSettingsStore()
-{
-    for (int i = 0; i < 2; ++i)
-        DELETE_AND_CLEAR(mGames[i]);
-    DELETE_AND_CLEAR(mConditions);
-}
-
-// The key of a row of the table, or 0 when there is no such row.
-unsigned int cDatabaseIndex::GetRowKey(int row) const
-{
-    unsigned int key = 0;
-    int first = -1;
-    int second = -1;
-    int i = 0;
-    int count = mLookup->GetCount();
-    for (i = 0; i < count; ++i) {
-        mLookup->GetValues(first, second, i);
-        if (first == row) {
-            key = mLookup->GetKeyAt(i);
-            break;
-        }
-    }
-    return key;
-}
-
-// Fills the table from its text file. The first line names the columns, each after a space and before
-// a comma, and ends with a semicolon. A row is its key, in hexadecimal, and a value for each column,
-// written the same way. The row of a key that the table has already is written over.
-void cDatabaseIndex::LoadFromText()
-{
-    if (strlen(mSourceName) == 0 || CalculateChecksum() == mChecksum)
-        return;
-
-    ClearRows();
-    char path[MAX_TEXT_PATH];
-    strcpy(path, mSourceName);
-    int length = 0;
-    char* text = (char*)LoadResource(path, 0x100, 4, &length);
-    ReportDebugMessage("Data ptr value is 0x%08X", text);
-    char* end = text + length;
-    ReportDebugMessage(" End of file is 0x%08X\n", end);
-    if (text && length > 0) {
-        int columns[MAX_TEXT_COLUMNS];
-        int types[MAX_TEXT_COLUMNS];
-        char* position = text;
-        int columnCount = 0;
-        while (*position != ';') {
-            while (*position != ' ')
-                ++position;
-            ++position;
-            int size = GetTokenLength(position, ',');
-            if (size > 0) {
-                types[columnCount] = GetColumnType(position, size);
-                columns[columnCount] = GetColumn(position, size);
-                position += size + 1;
-                ++columnCount;
-            } else {
-                ++position;
-            }
-        }
-        char next = *position;
-        while (position < end && !(next >= '0' && next <= '9') && next != '-')
-            next = *++position;
-
-        // The second number that is kept with a key, which nothing uses here.
-        int unused = 0;
-        int row = -1;
-        while (position < end) {
-            row = -1;
-            unsigned int key = ReadHexNumber(position, 0);
-            if (key != 0) {
-                while (*position != ',')
-                    ++position;
-                ++position;
-                if (!mLookup->FindValues(row, unused, key)) {
-                    row = mLookup->GetCount();
-                    mLookup->SetEntry(row, row, key);
-                }
-                if (row % ROWS_PER_TURN_LOADING == 0)
-                    SYNCTASK_run(0);
-                int column = 0;
-                while (*position != ';') {
-                    while (*position != ' ' && *position != ',')
-                        ++position;
-                    ++position;
-                    if (column < columnCount) {
-                        switch (types[column]) {
-                        case COLUMN_INT: {
-                            int value = atoi(position);
-                            WriteInt(columns[column], row, value);
-                            break;
-                        }
-                        case COLUMN_TEXT: {
-                            int size = GetTokenLength(position, ',');
-                            if (size > 0)
-                                WriteText(columns[column], row, position, size);
-                            else
-                                WriteText(columns[column], row, "", 0);
-                            break;
-                        }
-                        }
-                    }
-                    ++column;
-                    while (*position != ',')
-                        ++position;
-                    ++position;
-                }
-            }
-            next = *position;
-            while (position < end && !(next >= '0' && next <= '9') && next != '-')
-                next = *++position;
-        }
-    }
-    mChecksum = CalculateChecksum();
-    ReleaseResourceArchiveBuffer(text, 4);
-}
-
-// The number that a text about a player is picked by. It is his key, so he always gets the same one.
-unsigned int GetPlayerTextSeed(unsigned int playerID)
-{
-    return playerID;
-}
-
-// The same for what a player, a coach, a scout or a trainer asks for in a contract.
-unsigned int GetDemandSeed(unsigned int person)
-{
-    return person;
-}
-
-// The same for the goals that an owner sets.
-unsigned int GetGoalSeed(unsigned int organization)
-{
-    return organization;
-}
 
 // Makes the database.
 void cDatabaseTableManager::Create()
@@ -347,6 +174,43 @@ cDatabaseTableManager::~cDatabaseTableManager()
     DELETE_AND_CLEAR(mNodeTreeOwner);
 }
 
+// Discards the current tree before restoring its contents from the archive.
+void cDatabaseTableManager::ReloadTreeArchive()
+{
+    mNodeTreeOwner->ResetTree();
+    mNodeTreeOwner->LoadTreeArchive();
+}
+
+// Finds the auxiliary key with the given second payload value, or zero.
+unsigned int cDatabaseTableManager::FindAuxiliaryKeyBySecondValue(int value) const
+{
+    return FindAuxiliaryDatabaseKeyByValue(mAuxiliaryTable.mState, value, 1);
+}
+
+// Finds the auxiliary key with the given first payload value, or zero.
+unsigned int cDatabaseTableManager::FindAuxiliaryKeyByFirstValue(int value) const
+{
+    return FindAuxiliaryDatabaseKeyByValue(mAuxiliaryTable.mState, value, 0);
+}
+
+// Finds the extended key with the given second payload value, or zero.
+unsigned int cDatabaseTableManager::FindExtendedKeyBySecondValue(int value) const
+{
+    return FindDatabaseKeyByValue(mExtendedTable.mState, value, 1);
+}
+
+// Finds the lookup key with the given first payload value, or zero.
+unsigned int cDatabaseTableManager::FindLookupKeyByFirstValue(int value) const
+{
+    return FindDatabaseKeyByValue(mKeyLookupTable.mState, value, 0);
+}
+
+// Finds the lookup key with the given second payload value, or zero.
+unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
+{
+    return FindDatabaseKeyByValue(mKeyLookupTable.mState, value, 1);
+}
+
 // Fills the database with the rosters on the disc. The players that the user can create get their
 // rows here, hidden until they are made.
 void cDatabaseTableManager::LoadRosters()
@@ -379,6 +243,13 @@ void cDatabaseTableManager::LoadRosters()
         UpdateUnlockedPlayers(GetSelectedStoredRow());
 }
 
+// Resets both allocated collections together.
+void cDatabaseTableManager::ClearLinkAndCompactRows()
+{
+    mLinkRows->Clear();
+    mCompactRows->Clear();
+}
+
 // Gives each player without one the number of the recording of his last name.
 void cDatabaseTableManager::AssignAudioIDs()
 {
@@ -409,6 +280,89 @@ void cDatabaseTableManager::CloseStaffTables()
     PopulateSecondaryTableStorage();
     ReleaseRookieBuffer();
     ReleasePrimaryTableStorage();
+}
+
+// Allocates storage for the five primary tables before marking it active.
+void cDatabaseTableManager::CreatePrimaryTableStorage()
+{
+    mTable0.DatabaseTable0PrimaryDescriptor::CreateStorage();
+    mTable1.DatabaseTable1PrimaryDescriptor::CreateStorage();
+    mTable2.DatabaseTable2PrimaryDescriptor::CreateStorage();
+    mTable3.DatabaseTable3PrimaryDescriptor::CreateStorage();
+    mTable4.DatabaseTable4PrimaryDescriptor::CreateStorage();
+    mPrimaryStorageActive = 1;
+}
+
+// Rebuilds the active primary indexes while import scratch storage is available.
+void cDatabaseTableManager::ImportPrimaryTableStorage()
+{
+    if (mPrimaryStorageActive == 1) {
+        OpenNameList();
+        mTable0.ClearRows();
+        mTable0.ImportPrimaryRows(&mManagerTable);
+        mTable0.ImportSecondaryRows(&mTable0Storage);
+        mTable1.ClearRows();
+        mTable1.ImportSecondaryRows(&mTable1Storage);
+        mTable2.ClearRows();
+        mTable2.ImportSecondaryRows(&mTable2Storage);
+        mTable3.ClearRows();
+        mTable3.ImportSecondaryRows(&mTable3Storage);
+        mTable4.ClearRows();
+        mTable4.ImportSecondaryRows(&mTable4Storage);
+        CloseNameList();
+    }
+}
+
+// Copies the active primary rows into their secondary storage.
+void cDatabaseTableManager::PopulateSecondaryTableStorage()
+{
+    if (mPrimaryStorageActive == 1) {
+        mManagerTable.ImportSelectedRows(&mTable0);
+        mTable0Storage.PopulateFromPrimary(&mTable0);
+        mTable1Storage.PopulateFromPrimary(&mTable1);
+        mTable2Storage.PopulateFromPrimary(&mTable2);
+        mTable3Storage.PopulateFromPrimary(&mTable3);
+        mTable4Storage.PopulateFromPrimary(&mTable4);
+    }
+}
+
+// Clears the active marker before releasing the five primary tables.
+void cDatabaseTableManager::ReleasePrimaryTableStorage()
+{
+    mPrimaryStorageActive = 0;
+    mTable0.DatabaseTable0PrimaryDescriptor::ReleaseStorage();
+    mTable1.DatabaseTable1PrimaryDescriptor::ReleaseStorage();
+    mTable2.DatabaseTable2PrimaryDescriptor::ReleaseStorage();
+    mTable3.DatabaseTable3PrimaryDescriptor::ReleaseStorage();
+    mTable4.DatabaseTable4PrimaryDescriptor::ReleaseStorage();
+}
+
+// Clears the rows in the five numbered secondary tables.
+void cDatabaseTableManager::ClearSecondaryTableRows()
+{
+    mTable0Storage.DatabaseTable0SecondaryDescriptor::ClearRows();
+    mTable1Storage.DatabaseTable1SecondaryDescriptor::ClearRows();
+    mTable2Storage.DatabaseTable2SecondaryDescriptor::ClearRows();
+    mTable3Storage.DatabaseTable3SecondaryDescriptor::ClearRows();
+    mTable4Storage.DatabaseTable4SecondaryDescriptor::ClearRows();
+}
+
+// Selects an available section and disables copying when a nonzero copy mask omits it.
+bool cDatabaseTableManager::SelectTransferSection(unsigned int sections, unsigned int section,
+                                                  unsigned int copySections, DatabaseBufferTransfer& transfer)
+{
+    if (sections & section) {
+        transfer.SetSkipCopy(copySections != 0 && (section & copySections) == 0);
+        return true;
+    }
+    return false;
+}
+
+// Transfers the four-byte marker at the end of a database section.
+void cDatabaseTableManager::TransferSectionMarker(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    unsigned int marker = 0xBEEFF00D;
+    transfer.TransferBytes(cursor, &marker, sizeof(marker));
 }
 
 // Writes the chosen sections to a buffer, or reads them back, as the transfer decides. The size of
@@ -502,20 +456,6 @@ unsigned int cDatabaseTableManager::TransferSections(char* buffer, unsigned int 
     return used;
 }
 
-// The room that each section takes in a saved file. The first is for both kinds of settings.
-enum {
-    SIZE_SETTINGS = 0x400,
-    SIZE_ROSTERS = 0xE4C00,
-    SIZE_SEASON = 0x3D800,
-    SIZE_SCHEDULES = 0x1B5800,
-    SIZE_LABELS = 0x400,
-    SIZE_PROFILE_HEADERS = 0x800,
-    SIZE_PROFILES = 0x2000,
-    SIZE_PLAYER_YEARS = 0x64000,
-    SIZE_OWNER_STADIUM = 0x400,
-    SIZE_OWNER_FINANCES = 0x13400
-};
-
 // How much room the chosen sections take in a saved file.
 unsigned int cDatabaseTableManager::GetTransferSize(unsigned int sections) const
 {
@@ -545,4 +485,31 @@ unsigned int cDatabaseTableManager::GetTransferSize(unsigned int sections) const
     if (sections & SECTION_OWNER_FINANCES)
         size += SIZE_OWNER_FINANCES;
     return size;
+}
+
+// Reserves archive memory for the selected transfer sections. Empty transfers need no buffer.
+char* cDatabaseTableManager::AllocateTransferScratch(unsigned int* size, unsigned int sections)
+{
+    char* scratch = 0;
+    if ((*size = GetTransferSize(sections)) != 0) {
+        int heap = GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x100;
+        scratch = new ((cMemHeap*)heap) char[*size];
+    }
+    return scratch;
+}
+
+// Uses the same namespace separator as the database's stored keys.
+extern "C" unsigned int HashScopedTableKey(const char* key, const char* scope)
+{
+    char qualified[128] = "";
+    strcpy(qualified, scope);
+    strcat(qualified, ",");
+    strcat(qualified, key);
+    return HashQualifiedTableKey(qualified, 0);
+}
+
+// Hashes a complete, NUL-terminated table key.
+unsigned int HashTableKey(const char* text)
+{
+    return HashTableKey(text, 0);
 }

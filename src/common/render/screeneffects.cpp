@@ -7,6 +7,9 @@
 #include "gc/exception/gameloop.h"
 #include "common/render/native_render_api.h"
 
+cPresentationTransition* gPresentationTransition = 0;
+cPictureCopier* gPictureCopier = 0;
+
 // Starts with no transition.
 cPresentationTransition::cPresentationTransition() : cAnimClient(8, 0)
 {
@@ -21,7 +24,7 @@ cPresentationTransition::~cPresentationTransition()
 // The game has one.
 cPresentationTransition* cPresentationTransition::Get()
 {
-    return lbl_8062013C;
+    return gPresentationTransition;
 }
 
 // The picture shows as it is again.
@@ -227,7 +230,7 @@ cPictureCopier::~cPictureCopier()
 // The game has one.
 cPictureCopier* cPictureCopier::Get()
 {
-    return lbl_80620140;
+    return gPictureCopier;
 }
 
 // Nothing to do between pictures.

@@ -132,6 +132,7 @@ public:
     cSouvenirPrices* GetSouvenirPrices() { return mSouvenirPrices; }
     float GetStarPower() const { return mStarPower; }
     void SetStarPower(float starPower) { mStarPower = starPower; }
+    cUnkPrices* GetUnk20() { return mUnk20; }
 
 private:
     cOwnerLedger* mLedger;               // 0x00

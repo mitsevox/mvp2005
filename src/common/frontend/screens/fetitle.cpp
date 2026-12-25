@@ -78,9 +78,9 @@ bool cFETitle::Unk248(cFEElement* element) {
 void cFETitle::OnModeAnswer(int choice, cFEMenuScreen* owner) {
     cFETitle* title = (cFETitle*)owner;
     if (choice == 0)
-        lbl_8061FEDC->SetProgressiveScan();
+        gRenderManager->SetProgressiveScan();
     else if (choice == 1)
-        lbl_8061FEDC->SetInterlacedScan();
+        gRenderManager->SetInterlacedScan();
     title->mWasAsked = 1;
     title->mHasChangedMode = 1;
     title->NextStep();
@@ -171,7 +171,7 @@ void cFETitle::Update() {
         break;
     case STEP_CHANGE_MODE:
         if (cFEManager::sFrameCount > mChangeEndFrame) {
-            lbl_8061FEDC->ShowScreen();
+            gRenderManager->ShowScreen();
             NextStep();
         }
         break;
