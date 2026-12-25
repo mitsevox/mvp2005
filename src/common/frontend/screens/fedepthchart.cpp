@@ -114,8 +114,8 @@ void cFEDepthchart::OnEnter() {
     navBar->AddBack();
     navBar->AddAccept();
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 0, 1, 1, 0);
-    mPlayerInfoBar->Unk2D0(1);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, false, true, true, false);
+    mPlayerInfoBar->SetTitlesDark(true);
     mIsFromEmail =
         cFESettings::Get()->GetStamp() == FE_STAMP_EMAIL || cFESettings::Get()->mData.mUnk06C;
     if (mIsFromEmail) {
@@ -135,10 +135,10 @@ void cFEDepthchart::OnEnter() {
                 cFESettings::Get()->mData.SetUnk600(lbl_8061930C->GetTeamLevel(team));
                 SetTeam(team);
                 mPlayerInfoBar->SetPlayer2(player);
-                mPlayerInfoBar->SelectSide(1, false);
+                mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
                 mPlayerInfoBar->SetVisible(true);
                 Get("POSITIONS", true)->SetVisible(false);
-                mPlayerInfoBar->SetPage(1, page);
+                mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, page);
                 mState = STATE_PLAYERS;
                 DoStep(STEP_ON, false);
             }
@@ -146,7 +146,7 @@ void cFEDepthchart::OnEnter() {
     } else {
         if (cFESettings::Get()->mData.mUnk590) {
             mPlayerInfoBar->SetPlayer2(cFESettings::Get()->mData.mUnk594);
-            mPlayerInfoBar->SelectSide(1, false);
+            mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
             mPlayerInfoBar->SetVisible(true);
             Get("POSITIONS", true)->SetVisible(false);
             mState = STATE_PLAYERS;
@@ -235,7 +235,7 @@ bool cFEDepthchart::OnPointer(cFEElement* element, int cell, int row, int column
         ListPlayersAtPosition(&players, mTeam, position, 0);
         SortByOverall(&players, 1);
         mPlayerInfoBar->SetPlayer2(players[row]);
-        mPlayerInfoBar->SelectSide(1, false);
+        mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
         ((cFEGridGroup*)element)->SetSelection(row, 0);
         return true;
     }
@@ -289,7 +289,7 @@ bool cFEDepthchart::OnUp(int pad) {
             ListPlayersAtPosition(&players, mTeam, position, 0);
             SortByOverall(&players, 1);
             mPlayerInfoBar->SetPlayer2(players[grid->GetRow()]);
-            mPlayerInfoBar->SelectSide(1, false);
+            mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
             return true;
         }
         cFEGridGroup* batting = mLeftOverlay->Get("BATTING", true)->AsGridGroup();
@@ -347,7 +347,7 @@ bool cFEDepthchart::OnDown(int pad) {
             ListPlayersAtPosition(&players, mTeam, position, 0);
             SortByOverall(&players, 1);
             mPlayerInfoBar->SetPlayer2(players[grid->GetRow()]);
-            mPlayerInfoBar->SelectSide(1, false);
+            mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
             return true;
         }
         cFEGridGroup* batting = mLeftOverlay->Get("BATTING", true)->AsGridGroup();
@@ -437,7 +437,7 @@ void cFEDepthchart::SetTeam(int team) {
             ListPlayersAtPosition(&players, mTeam, position, 0);
             SortByOverall(&players, 1);
             mPlayerInfoBar->SetPlayer2(players[grid->GetRow()]);
-            mPlayerInfoBar->SelectSide(1, false);
+            mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
         }
     }
 }
@@ -478,7 +478,7 @@ void cFEDepthchart::DoStep(int step, bool playSound) {
         SortByOverall(&players, 1);
         if (players.GetCount()) {
             mPlayerInfoBar->SetPlayer2(players[mGrids[mPosition]->GetRow()]);
-            mPlayerInfoBar->SelectSide(1, false);
+            mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
             mPlayerInfoBar->SetVisible(true);
             ShowPlayers(grid, mPosition, grid->GetCellRowCount(), false);
             grid->SetSelection(0, 0);

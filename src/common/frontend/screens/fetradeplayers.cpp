@@ -53,7 +53,8 @@ void cFETradePlayers::OnEnter() {
     mShowsMoney = mUsesBudget && cFESettings::Get()->IsDynasty() &&
                   lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1;
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, OnPlayerInfoClosed, 0, 1, 1, 1, !isFranchise);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, OnPlayerInfoClosed, 0, true, true,
+                                true, !isFranchise);
     mUser.mUnk0 = 0;
     mOpp.mUnk0 = 1;
     mUser.mPlayerCount = 0;
@@ -184,11 +185,11 @@ void cFETradePlayers::UpdateControls() {
     switch (mSelectedSide) {
     case SIDE_USER:
         mSide = &mUser;
-        mPlayerInfoBar->SelectSide(1, false);
+        mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
         break;
     case SIDE_OPPONENT:
         mSide = &mOpp;
-        mPlayerInfoBar->SelectSide(0, false);
+        mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_LEFT, false);
         break;
     }
     if (!HasInfoOfSide()) {
@@ -603,7 +604,7 @@ bool cFETradePlayers::OnButton3(int pad) {
         if (mSide == &mUser) {
             if (!mPlayerInfoBar->GetPlayer2()) {
                 mPlayerInfoBar->SetPlayer2(GetSelectedPlayer());
-                mPlayerInfoBar->SelectSide(1, false);
+                mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
                 mSide->mTeamSpin->SetEnabled(false);
                 mSide->mLeagueSpin->SetEnabled(false);
             } else {
@@ -616,7 +617,7 @@ bool cFETradePlayers::OnButton3(int pad) {
         } else if (mSide == &mOpp) {
             if (!mPlayerInfoBar->GetPlayer1()) {
                 mPlayerInfoBar->SetPlayer1(GetSelectedPlayer());
-                mPlayerInfoBar->SelectSide(0, false);
+                mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_LEFT, false);
                 mSide->mTeamSpin->SetEnabled(false);
                 mSide->mLeagueSpin->SetEnabled(false);
             } else {
