@@ -62,6 +62,8 @@ class Object:
             "extra_cflags": [],
             "extra_clang_flags": [],
             "gathered_by": None,
+            "gather_args": [],
+            "gathered_from": None,
             "lib": None,
             "mw_version": None,
             "mwcc_depflag": None,
@@ -846,11 +848,12 @@ def generate_build_ninja(
     n.newline()
 
     # An object with no source of its own, put together from the compiled ones (Object option
-    # "gathered_by": the script that does it, given their paths in link order).
+    # "gathered_by": the script that does it, given their paths in link order, or with "gathered_from"
+    # the path of that one unit's object; "gather_args": more arguments for it).
     n.comment("Gather an object from compiled ones")
     n.rule(
         name="gather",
-        command=f"{CHAIN}$python $script --out $out @$out.rsp",
+        command=f"{CHAIN}$python $script $args --out $out @$out.rsp",
         description="GATHER $out",
         rspfile="$out.rsp",
         rspfile_content="$in_newline",
@@ -1254,6 +1257,8 @@ def generate_build_ninja(
                     built_obj_path = asm_build(obj, obj.src_path, obj.src_obj_path)
                 else:
                     sys.exit(f"Unknown source file type {obj.src_path}")
+            elif obj.options["gathered_by"] is not None:
+                built_obj_path = obj.src_obj_path
             else:
                 if config.warn_missing_source or obj.completed:
                     print(f"Missing source file {obj.src_path}")
@@ -1285,12 +1290,16 @@ def generate_build_ninja(
         for unit in build_config["units"]:
             obj = objects.get(unit["name"])
             if obj is not None and obj.options["gathered_by"] is not None:
-                n.comment(f"{obj.name}: gathered from the objects above")
+                source = obj.options["gathered_from"]
+                n.comment(f"{obj.name}: gathered from {source or 'the objects above'}")
                 n.build(
                     outputs=obj.src_obj_path,
                     rule="gather",
-                    inputs=prodg_objects,
-                    variables={"script": obj.options["gathered_by"]},
+                    inputs=objects[source].src_obj_path if source else prodg_objects,
+                    variables={
+                        "script": obj.options["gathered_by"],
+                        "args": make_flags_str(obj.options["gather_args"]),
+                    },
                     implicit=[
                         obj.options["gathered_by"],
                         *(obj.options["post_build_implicit"] or []),
@@ -1856,7 +1865,7 @@ def generate_objdiff_config(
             progress_categories.append(category_opt)
         unit_config["metadata"].update(
             {
-                "complete": obj.completed if src_exists else None,
+                "complete": obj.completed if src_exists or obj.options["gathered_by"] is not None else None,
                 "reverse_fn_order": reverse_fn_order,
                 "progress_categories": progress_categories,
             }
