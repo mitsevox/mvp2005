@@ -816,7 +816,6 @@ public:
 
     void SetThrowSpeed(float speed) { mThrowSpeed = speed; }
     float GetThrowStrength() const { return mThrowStrength; }
-    float GetFielding() const { return mFielding; }
 
     float mThrowAccuracy;   // 0x5C the player's fielding ratings, 0 to 1
     float mThrowStrength;   // 0x60
