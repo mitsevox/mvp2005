@@ -2,6 +2,10 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/satospkr.h"
 
+// The memory of the speakers' gain tables, and each speaker's table: a gain for 256 angles of a source.
+unsigned char *lbl_806AA4E4;
+unsigned char *lbl_806AA4E8[6];
+
 // Calculates equal-power gains for the two speakers bordering the source azimuth.
 void SNDI_equalpower(SNDGAINPAIR *pair, float first, float second, float azimuth) {
     const float radiansPerDegree = 0.017453294f;
@@ -19,7 +23,7 @@ void SNDI_aztospkrvol(int azimuth, float *levels) {
     for (int i = 0; i < sndgs.sso.set.outputchannels; ++i) {
         levels[i] = (unsigned int)lbl_806AA4E8[i][angle] * (1.0f / 255.0f);
     }
-    if (lbl_8069CBC0 == 3) {
+    if (Snd::gFoldDownTarget == Snd::FOLDDOWNTARGET_5POINT1) {
         levels[Snd::CHANNEL_LFE] = 0.0f;
     }
 }

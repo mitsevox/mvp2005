@@ -96,8 +96,7 @@ PB_INSTANCE *VP6_CreatePBInstance(void)
     return pbi;
 }
 
-extern const unsigned short lbl_80607A68[64];
-extern int lbl_8069BF40[64];
+int lbl_8069BF40[64];
 
 void VP6_DMachineSpecificConfig(void);
 unsigned int VP6_GetProcessorFrequency(void);
@@ -109,7 +108,7 @@ void VP6_VPInitLibrary(void)
     lbl_806EF39C = VP6_GetProcessorFrequency();
     VP6_DMachineSpecificConfig();
     for (i = 0; i < 64; ++i)
-        lbl_8069BF40[i] = ((short)lbl_80607A68[i]) / 2 + 2;
+        lbl_8069BF40[i] = ((short)kLumaDcSteps[i]) / 2 + 2;
     InitPostProcessing(lbl_8069BF40, lbl_8069BF40, lbl_8069BF40, 7);
     InitVPUtil();
 }
