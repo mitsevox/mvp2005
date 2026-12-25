@@ -1142,6 +1142,19 @@ def generate_build_ninja(
                     f" && {cmd.replace('{out}', str(obj.src_obj_path))}" for cmd in post_build
                 )
                 build_implcit = [*build_implcit, *(obj.options["post_build_implicit"] or [])]
+            if prodg:
+                # Last, so that objdiff can compare all the data.
+                comparable = config.tools_dir / "comparable_data.py"
+                variables["post_build"] = (
+                    variables.get("post_build", "")
+                    + f" && $python {comparable} --unit {obj.name} {obj.src_obj_path}"
+                )
+                build_implcit = [
+                    *build_implcit,
+                    comparable,
+                    config.tools_dir / "strip_unused.py",
+                    *(Path("config") / config.version / name for name in ("splits.txt", "symbols.txt")),
+                ]
             n.comment(f"{obj.name}: {lib_name} (linked {obj.completed})")
             n.build(
                 outputs=obj.src_obj_path,

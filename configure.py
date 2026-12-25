@@ -417,9 +417,9 @@ cflags_realcore = ["-O2"]
 # (docs/compiler.md "realgraph").
 cflags_realgraph = ["-O2", "-fno-strength-reduce"]
 # On2's VP6 video decoder as EA built it (libvp6decodez.a, mostly C) was built apart from the game:
-# -O2 -mps-float with small data on, without -ffloat-store or -fno-strength-reduce
-# (docs/compiler.md "vp6").
-cflags_vp6 = ["-O2", "-mps-float"]
+# -O2 -mps-float with small data on, without -ffloat-store or -fno-strength-reduce, and -fno-common:
+# its C files' variables stand in .bss, file by file (docs/compiler.md "vp6").
+cflags_vp6 = ["-O2", "-mps-float", "-fno-common"]
 # EA's movie and audio player libraries (librcmpz.a, librcmpavz.a, librcmpvdz.a, librcmpdecoderz.a,
 # one source tree) were built apart from the game: -O2 -mps-float with small data on, without
 # -ffloat-store or -fno-strength-reduce, measured on rcmpdecoder, rcmpav and rcmpvd. Only rcmpvd
@@ -688,7 +688,7 @@ config.libs = [
             Object(Matching, "vp6/allocator.cpp"),
             Object(Matching, "vp6/pb_globals.c"),
             Object(Matching, "vp6/postproc.c"),
-            Object(Matching, "vp6/quantize.c"),
+            GameObject(Matching, "vp6/quantize.c"),
             Object(Matching, "vp6/simpledeblocker.c"),
             Object(Matching, "vp6/vfwpbdll_if.c"),
             Object(Matching, "vp6/vputil.c"),
@@ -1297,6 +1297,7 @@ config.libs = [
             SndObject(NonMatching, "snd/sevent.c"),
             SndObject(Matching, "snd/sover.c"),
             SndObject(Matching, "snd/spoutlat.c"),
+            Object(Matching, "snd/sdata.c"),
             SndObject(NonMatching, "snd/srandom.c"),
             SndObject(Matching, "snd/sresopat.c"),
             SndObject(Matching, "snd/ssine.c"),
@@ -1351,7 +1352,6 @@ config.libs = [
             Object(Matching, "snd/Unk803A8648.c"),
             Object(NonMatching, "snd/Unk803A9204.c"),
             Object(NonMatching, "snd/sserver.c"),
-            Object(NonMatching, "snd/Unk803A97DC.c"),
             Object(NonMatching, "snd/Unk803A98B0.c"),
             Object(NonMatching, "snd/sst.c"),
             Object(NonMatching, "snd/Unk803AA4B0.c"),
@@ -1371,6 +1371,7 @@ config.libs = [
             Object(NonMatching, "snd/Unk803B21EC.c"),
             Object(NonMatching, "snd/stretch.c"),
             Object(NonMatching, "snd/Unk803B31B4.c"),
+            Object(Matching, "snd/smixvec.c"),
             Object(NonMatching, "snd/satospkr.c"),
             Object(NonMatching, "snd/Unk803B39E4.c"),
             Object(Matching, "snd/sclcptch.c"),

@@ -11,8 +11,7 @@
 #include "common/render/debugtext.h"
 #include <stdlib.h>
 
-// In progress: cLinearChooser::sName ("cLinearChooser", 0x8061E670) belongs here; the object's
-// .data is not split yet, so its definition waits for that split.
+// In progress: cLinearChooser::sName ("cLinearChooser", 0x8061E670) belongs here.
 
 cLinearList::cLinearList() {
     mCount = 0;

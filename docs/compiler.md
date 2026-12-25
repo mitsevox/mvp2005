@@ -378,7 +378,9 @@ The rest of the numbers are in realshape's `compiler` row.
 
 **vp6 (2026-12-22, `libvp6decodez.a`, On2's VP6 video decoder as EA built it, mostly C):** from the
 maps' `src/lib/gc/vp6/lib/` (UEFA's map only; FIFA 2005 does not link it). `-O2 -mps-float` with small
-data on, without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`). The whole library is
+data on, without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`). `-fno-common` is there for the
+variables without a value: the original keeps them file by file in `.bss`, not in the common block (the
+library's `compiler` row). The whole library is
 written, so the flags are measured on it: how many of the 157 functions compiled from C are exact.
 
 | Flags | Exact |
