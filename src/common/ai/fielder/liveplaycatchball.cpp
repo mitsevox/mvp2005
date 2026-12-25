@@ -11,7 +11,6 @@
 #include "common/clamp.h"
 #include "gc/exception/floatcolor.h"
 
-
 // Seconds from picking up the ball to letting go of the throw to first.
 float gFirstThrowDelay = 0.75f;
 

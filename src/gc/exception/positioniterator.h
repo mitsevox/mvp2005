@@ -33,8 +33,8 @@ public:
     cPositionIterator(cTPScene* scene, ePositionSet set);
     cPositionIterator& operator++();
     int GetPosition() const { return mPosition; }
-    // Walks a set from its first position on.
-    void Start(ePositionSet set)
+    // Starts over, with a set of positions.
+    void Restart(ePositionSet set)
     {
         mSet = set;
         mPosition = 0;

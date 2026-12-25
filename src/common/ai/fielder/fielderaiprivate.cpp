@@ -1031,8 +1031,8 @@ void cFielderAIPrivate::ReceivePitch(cFielderCommand* command, cPlayer* catcher)
         goal->SetDestination(glove);
         goal->SetFacing(direction, gZeroCoord3);
         goal->SelectAnimation(kCatchPitch);
-        goal->SetUnk38(3);
-        goal->SetUnk34(3);
+        goal->SetUnk38(kPaceSprint);
+        goal->SetUnk34(kPaceSprint);
         goal->SetUnk40(9);
         COORD3 hand;
         float eventTime;
@@ -1081,13 +1081,13 @@ void cFielderAIPrivate::ReceivePitch(cFielderCommand* command, cPlayer* catcher)
         FielderSpot spot = GetSpot(catcher->mInt460, 2);
         if (ball->mAction == BALL_HIT) {
             command->mCode = 3;
-            command->mUnk0C = 3;
+            command->mUnk0C = kPaceSprint;
             command->SetDirection(GetFacing(catcher, spot.Coords, spot.mUnkC));
         } else {
             command->mCode = 14;
             command->SetDestination(spot.Coords);
             command->SetDirection(GetFacing(catcher, spot.Coords, spot.mUnkC));
-            command->mUnk0C = 3;
+            command->mUnk0C = kPaceSprint;
             command->SetCatchPoint(mPitchCatchPoint);
             command->SetTime(mPitchCatchTime);
             command->mUnk24 = mPitchCatch;
@@ -1108,10 +1108,10 @@ void cFielderAIPrivate::HoldReadyStance(cFielderCommand* command, cPlayer* field
 // run the way the stick is pushed, or stand and face the ball. After a foul ball that has not been
 // caught up or stopped, the others keep what they do while the ball is on its way over the wall.
 // When it does not go over the wall, those within 30 feet of the rest of its path do so, except the
-// catcher. After that they go to their spot, at pace 1. After any other play they go to their
-// standard spot, at pace 0. The catcher waits while the ball cannot be played, and gets another
-// word in the command when the batter was hit. With the rules' mUnk80 set the pitcher keeps the
-// last command, and the others get command 4 in place of 9.
+// catcher. After that they jog to their spot. After any other play they walk to their standard
+// spot. The catcher waits while the ball cannot be played, and gets another word in the command
+// when the batter was hit. With the rules' mUnk80 set the pitcher keeps the last command, and the
+// others get command 4 in place of 9.
 void cFielderAIPrivate::LeaveDeadBall(cFielderCommand* command, cPlayer* fielder)
 {
     if (mScene->GetRules()->mUnk80 && fielder && fielder->mSlot == kSlotPitcher)
@@ -1124,7 +1124,7 @@ void cFielderAIPrivate::LeaveDeadBall(cFielderCommand* command, cPlayer* fielder
         int moves = ReadStickPoint(fielder->mInt460, &point, &push);
         bool picksUp = IsFieldingControl189Active(fielder->mInt460, &pickupPoint, &pickupPush);
         command->mCode = 42;
-        command->mUnk0C = 2;
+        command->mUnk0C = kPaceRun;
         command->mUnk08 = 2;
         command->mUnk18 = 5;
         if (moves == 1) {
@@ -1167,10 +1167,10 @@ void cFielderAIPrivate::LeaveDeadBall(cFielderCommand* command, cPlayer* fielder
             }
         }
         spot = GetSpot(fielder->mInt460, 1);
-        pace = 1;
+        pace = kPaceJog;
     } else {
         spot = GetStandardSpot(fielder->mInt460, 0);
-        pace = 0;
+        pace = kPaceWalk;
     }
     if (fielder->mInt460 == INFIELD_CATCHER && !fielder->mScene->mBall->IsPlayable())
         return;

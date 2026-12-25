@@ -1869,7 +1869,7 @@ void cLivePlayAI::AssignBackups(bool exceptNearest)
         places[ranks[i].mSlot] = i;
     int backups = 0;
     int nearest = -1;
-    for (it.Start(POSITIONS_FIELDERS); it.GetPosition() != cPositionIterator::END; ++it) {
+    for (it.Restart(POSITIONS_FIELDERS); it.GetPosition() != cPositionIterator::END; ++it) {
         FielderTaskRecord* record = GetTasks(it.GetPosition());
         FielderTask* task = 0;
         int code = 23;
@@ -1933,7 +1933,7 @@ void cLivePlayAI::AssignBackups(bool exceptNearest)
         COORD3 point = mSituation.mUnk7C;
         float best = 0.0f;
         int slot = -1;
-        for (it.Start(POSITIONS_BEHIND_PITCHER); it.GetPosition() != cPositionIterator::END;
+        for (it.Restart(POSITIONS_BEHIND_PITCHER); it.GetPosition() != cPositionIterator::END;
              ++it) {
             FielderTaskRecord* record = GetTasks(it.GetPosition());
             bool isFree = false;
@@ -2756,7 +2756,7 @@ void cLivePlayAI::EstimateFieldingTimesAtBase(int base, float* first, float* sec
         } else {
             const float atBase = FEET_SQUARED(3.0f);
             if (distance < throwing && distance > atBase)
-                carried = holder->GetRunTime(target, 4, 10);
+                carried = holder->GetRunTime(target, kPaceAllOut, 10);
         }
         float firstTime = 0.0f;
         float secondTime = 0.0f;
@@ -3597,10 +3597,11 @@ void cLivePlayAI::NotifyRunnerWatches(int reason)
 // best mark, by how good a throw can be expected. Past the fielder's three thresholds, each up to
 // half below or above the mark, it is a minor, major or extreme error. The debug menu can force the
 // severity and the side. Throwing animations 10 and 11 allow a minor error at most, and play 7 a
-// major one. The side (bias) is a time on a clock face, rolled from twelve, and stays -1 without an
-// error: 0 to 4 are 1:30 to 5:00, 5 is 6:00, 6 to 10 are 7:00 to 10:30 and 11 is 12:00. An error to
-// a side that sides names is one step smaller. An error on a throw over 150 feet pulls the receiver
-// off their spot (pullsOff), in plays 2 and 3 only when it is more than minor, and in play 7 never.
+// major one. The side (bias) is a time on a clock face, rolled from twelve for any error and else
+// -1: 0 to 4 are 1:30 to 5:00, 5 is 6:00, 6 to 10 are 7:00 to 10:30 and 11 is 12:00. Then an error
+// to a side that sides names gets one step smaller, so a minor one ends as none and still has its
+// side. An error on a throw over 150 feet pulls the receiver off their spot (pullsOff), in plays 2
+// and 3 only when it is more than minor, and in play 7 never.
 void cLivePlayAI::RollThrowError(cPlayer* fielder, COORD3 target, float meter, int animation,
                                  int play, int sides, int* bias, int* severity, int* pullsOff)
 {
@@ -4358,10 +4359,11 @@ void FieldingAssignmentOptions::Disable()
 // ranked second, or else third, when the ball comes down farther from home than the infielder
 // stands and more than 50 feet from them, or 80 feet after 7 seconds, or 110 after 8. On a pickup
 // the second baseman goes before the first baseman when the ball does 70 miles an hour or more and
-// their ways differ by less than 100 inches. On a catch the first baseman goes before the second
-// baseman when their times differ by less than a second and the first baseman's way is more than
-// 100 inches shorter. The catcher goes before a first or third baseman for a catch more than 3
-// seconds off and less than 40 feet from the catcher, and before the pitcher for a pickup when
+// their ways differ by less than 100 inches. On a catch the first baseman is meant to go before the
+// second baseman when their times differ by less than a second and the first baseman's way is more
+// than 100 inches shorter. That never happens, because the rule for an infielder's catch is tried
+// first and takes them all. The catcher goes before a first or third baseman for a catch more than
+// 3 seconds off and less than 40 feet from the catcher, and before the pitcher for a pickup when
 // their ways differ by less than 8 feet. The third baseman goes before the pitcher for a pickup
 // when their times differ by less than 0.8 seconds. For a pickup of a ball slower than 70 miles an
 // hour, two from the same side of the infield less than half a second apart trade places when the
