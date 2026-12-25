@@ -108,7 +108,7 @@ void cFEScreenData::SetToDefaults()
     mFreeAgentRound = 1;
     mOffseasonStep = 0;
     mIsRetirement = 0;
-    mUnk63C = 0;
+    mGamesToPlay = 0;
     mDay = 0;
     mUnk644 = 0;
     mShowsGameStats = 0;

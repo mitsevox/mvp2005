@@ -9,7 +9,7 @@ class cFEShape;
 class cFEText;
 class cFETextList;
 
-// The trophies of a user profile, one at a time. In progress.
+// The trophies of a user profile, one at a time.
 class cFETrophyRoom : public cFEMenuScreen {
 public:
     cFETrophyRoom(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -35,8 +35,8 @@ private:
     cFEShape* mTrophyShape;
     cFEGroup* mHistory;
     cFEGroup* mTotal;
-    char mPad150[0x4]; // Not read yet.
-    int mShownTrophy;
+    int mProfile;     // the selected profile, or -1
+    int mShownTrophy; // eHonorEntry
 };
 
 #endif
