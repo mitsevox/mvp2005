@@ -15,10 +15,13 @@
 #include "common/database/playerprogress.h"
 #include "common/database/playoffs.h"
 #include "common/database/seasoncalendar.h"
+#include "common/database/seasonschedule.h"
 #include "common/database/standings.h"
 #include "common/database/teamgoals.h"
 #include "common/database/tradeteam.h"
 #include "gamelib/corelib/hashtable.h"
+
+class cGameSimulator;
 
 // The honors an organization collects over the years.
 enum eHonor {
@@ -149,103 +152,6 @@ struct cSeasonPoints {
     int mWasShown; // the user has been told how many there are
     cSeasonProfilePoints mProfiles[NUM_PROFILES]; // 0x4
 };
-
-// The season's schedule of games for the four levels. In progress.
-class cSeasonSchedule {
-public:
-    cSeasonSchedule();
-    ~cSeasonSchedule();
-
-private:
-    char mPad00[0x38];
-};
-
-// What the club at bat and the club in the field are told to do in one at bat.
-enum eOffensePlay {
-    kOffenseSwingAway,
-    kOffenseSacrificeBunt,
-    kOffenseBuntForHit,
-    kOffenseHitAndRun,
-    kOffenseRunAndHit,
-    kOffenseStealSecond,
-    kOffenseStealThird,
-    kOffenseStealHome,
-    kOffenseDoubleSteal
-};
-
-enum eDefensePlay {
-    kDefenseNormal,
-    kDefensePitchAround,
-    kDefenseIntentionalWalk,
-    kDefenseHitBatter
-};
-
-// What a simulated at bat came to.
-enum eSimulatedPlay {
-    kPlaySingleToRight,
-    kPlaySingleToCenter,
-    kPlaySingleToLeft,
-    kPlayDoubleToRight,
-    kPlayDoubleToCenter,
-    kPlayDoubleToLeft,
-    kPlayTripleToRight,
-    kPlayTripleToCenter,
-    kPlayTripleToLeft,
-    kPlayHomeRunToRight,
-    kPlayHomeRunToCenter,
-    kPlayHomeRunToLeft,
-    kPlayInfieldSingle,
-    kPlayWalk,
-    kPlayHitByPitch,
-    kPlayIntentionalWalk,
-    kPlayStrikeOutSwinging,
-    kPlayStrikeOutLooking,
-    kPlayPopOutToFirst,
-    kPlayPopOutToSecond,
-    kPlayPopOutToThird,
-    kPlayPopOutToShort,
-    kPlayPopOutToCatcher,
-    kPlayPopOutToPitcher,
-    kPlayGroundOutToFirst,
-    kPlayGroundOutToSecond,
-    kPlayGroundOutToThird,
-    kPlayGroundOutToShort,
-    kPlayGroundOutToCatcher,
-    kPlayGroundOutToPitcher,
-    kPlayFieldersChoiceToFirst,
-    kPlayFieldersChoiceToSecond,
-    kPlayFieldersChoiceToThird,
-    kPlayFieldersChoiceToShort,
-    kPlayFieldersChoiceToCatcher,
-    kPlayFieldersChoiceToPitcher,
-    kPlayFlyOutToRight,
-    kPlayFlyOutToCenter,
-    kPlayFlyOutToLeft,
-    kPlayFoulOutToFirst,
-    kPlayFoulOutToThird,
-    kPlayFoulOutToCatcher,
-    kPlayNone // the batter is still up: only the runners have moved
-};
-
-// Plays a game without showing it. In progress.
-class cGameSimulator {
-public:
-    cGameSimulator();
-    ~cGameSimulator();
-
-    char mPad00[8];
-    cBackend* mBackend; // 0x08 the scorekeeper of the game being played
-    int mPad0C;
-    int mActive;        // 0x10 a game is being played
-    char mPad14[0x104];
-    int mPlay;          // 0x118 an eSimulatedPlay
-};
-
-// The simulator's substitutions: it finds somebody to play a position for a club, a pinch hitter for
-// the pitcher of the club at bat, or a new pitcher for the club in the field.
-int fn_80571F4C(cGameSimulator* simulator, int side, int position);
-int fn_80572710(cGameSimulator* simulator);
-int fn_80572CB0(cGameSimulator* simulator);
 
 // What keeps a club from playing.
 enum eRosterProblem {

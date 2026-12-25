@@ -231,7 +231,7 @@ public:
     cRandomGenerator mRandom;      // 0x28
     int mErrorMade;                // 0x44 the batter reached on an error
     int mErrorPosition;            // 0x48 the position of the fielder who made it, or -1
-    int mTriedThirdBase;           // 0x4C a runner has tried to steal third in this at bat
+    int mTriedThirdBase;           // 0x4C a simulated runner has gone for third since the batter came up
     int mTriedSecondBase;          // 0x50 the same for second
     int mGameOver;                 // 0x54
     int mGameStarted;              // 0x58

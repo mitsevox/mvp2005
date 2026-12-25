@@ -9,6 +9,7 @@ struct DatabasePairedRowValue {
     void Clear();
     void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
+    void SetTeam(unsigned int team) { mTag = team; }
     unsigned int GetTeam() const { return mTag; }
     int GetRuns() const { return mScore.mRuns; }
     int GetHits() const { return mScore.mHits; }
@@ -131,6 +132,15 @@ public:
     int GetDay(unsigned int game) const { return mRows[game].GetDay(); }
     bool IsPlayed(unsigned int game) const { return mRows[game].IsPlayed(); }
     unsigned int GetTeam(unsigned int game, int side) const { return mRows[game].GetSide(side).GetTeam(); }
+    void SetTeam(unsigned int game, int side, unsigned int team) { mRows[game].mValues[side].SetTeam(team); }
+    // Puts a game on another day and time.
+    void SetDate(unsigned int game, int day, int time)
+    {
+        if (game < mCount) {
+            mRows[game].SetSortKey(day);
+            mRows[game].SetHeaderValue(time);
+        }
+    }
     int GetTime(unsigned int game) const { return mRows[game].GetTime(); }
     int GetMark(unsigned int game) const { return mRows[game].GetMark(); }
     int GetInnings(unsigned int game) const { return mRows[game].GetInnings(); }

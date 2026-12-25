@@ -5,6 +5,7 @@
 #include "common/clamp.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/gamesimulator.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/leagues.h"
 #include "common/database/season.h"
@@ -453,7 +454,7 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
                 cFESettings::Get()->mData.mStealBatter =
                     mTeams[mBattingSide]->GetPlayerID(mTeams[mBattingSide]->GetCurrentBatterIndex());
                 SetMode(MODE_ORDERS);
-                PlayAtBat(1, kOffenseDoubleSteal, kDefenseNormal);
+                PlayAtBat(1, kOffenseStealAll, kDefenseNormal);
             } else if (!strcmp(order, "CANCEL")) {
                 FrontendAudio::Get()->Play(160);
                 SetMode(MODE_ORDERS);
