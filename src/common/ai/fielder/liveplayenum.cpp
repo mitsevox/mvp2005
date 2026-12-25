@@ -993,13 +993,15 @@ int FieldingPredictor::ChooseMode3Action()
     if (base == -1)
         base = 1;
 
-    if (mPredictions.mAction.mStealing != 1) {
-        const int choices[4] = {63, 64, 65, 1};
-        return choices[base];
+    int play;
+    if (mPredictions.mAction.mStealing == 1) {
+        const int plays[NUM_BASES] = { 1, 60, 61, 62 };
+        play = plays[base];
+    } else {
+        const int plays[NUM_BASES] = { 63, 64, 65, 1 };
+        play = plays[base];
     }
-
-    const int choices[4] = {1, 60, 61, 62};
-    return choices[base];
+    return play;
 }
 
 // How deep a batted ball is hit: 2 in the infield, 1 to the shallow outfield and 0 past it. With
@@ -1212,6 +1214,15 @@ COORD3 FielderSlotRules::FindNearestPointOnPath(cPlayer* player, COORD3 from, CO
     return nearest;
 }
 
+// fn_8020D5D4 looks for the place where a fielder meets a slow ball: one that a second from now
+// goes slower than 15 feet a second. It tries the ball's place at 14 times, a tenth of a second
+// apart, for one that the ball is still within two and a half feet of when the fielder gets there.
+float gSlowBallSpeedSquared = FEET_SQUARED(15.0f);
+float gSlowBallTime = 1.0f;
+int gSlowBallTries = 15;
+float gSlowBallReach = 2.5f; // feet
+float gSlowBallStep = 0.1f;
+
 // Whether something that moves in a direction from one point is headed for another: within 75
 // degrees of it along the ground. distance and cosine, where given, get how far apart the points
 // are and the cosine of the angle.
@@ -1377,7 +1388,7 @@ float cLivePlayAI::EstimateBallTransferTime(cBallActor* ball, cPlayer* player,
 // Allows a second for a toss to a base, let go a foot in front of the fielder.
 float cLivePlayAI::GetBaseTossTime(cPlayer* player, int base, COORD3* point, float* throwSpeed)
 {
-    float time;
+    float time = 0.0f;
     const float release = 0.55f;
     const float flight = 0.45f;
     time = release + flight;
@@ -1510,6 +1521,16 @@ float cLivePlayAI::RateThrow(cPlayer* fielder, COORD3 target, int animation)
     rating = CLAMP(rating, 0.0f, 1.0f);
     return rating;
 }
+
+// What fn_8020F31C and fn_8020F6A4 go by when they look for a runner in the way of a throw:
+// distances from the runner, squared, and how far the runner is to the side of the throw, in
+// degrees. Nothing reads the last one.
+float gRunnerInWayDistanceSquared = FEET_SQUARED(1.5f);
+float gRunnerAtBaseDistanceSquared = FEET_SQUARED(4.0f);
+float gRunnerNearThrowDistanceSquared = FEET_SQUARED(15.0f);
+float gRunnerInWayTurn = 3.0f; // degrees
+float gRunnerSideTurn = 30.0f; // degrees
+float gUnk8061D134 = 100.0f;
 
 // Works out a fielder's catch of a throw before it is made: how many seconds it takes, and where
 // the glove meets the ball. With no point to catch at, the fielder catches standing where they

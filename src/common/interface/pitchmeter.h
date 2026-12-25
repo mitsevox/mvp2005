@@ -10,6 +10,7 @@
 #include "gamelib/tunables.h"
 #include "realcore/realmath.h"
 
+namespace EAGL { class TAR; }
 class cFloatColor;
 class cTPScene;
 
@@ -69,6 +70,21 @@ public:
 // The pitching interface that the scene keeps at +0x720.
 class cPitchMeter : public cAnimClient {
 public:
+    // The pictures, by their names in the game's art.
+    enum ePicture {
+        PICTURE_WHITE,
+        PICTURE_ZONE_CORNER,
+        PICTURE_CURSOR,
+        PICTURE_CROSSING,
+        PICTURE_GRID_TARGET,
+        PICTURE_TARGET,
+        PICTURE_TARGET_HOT,
+        PICTURE_TARGET_EVEN,
+        PICTURE_TARGET_COLD,
+        PICTURE_ARROW,
+        NUM_PICTURES
+    };
+
     // What the pitcher's player is doing.
     enum eMode {
         MODE_NONE,
@@ -175,6 +191,10 @@ public:
     float mStepTimeLeft;         // 0xE8 of the batter's step to another place in the box, or -1
     float mStepDuration;         // 0xEC
     int mBatterStepping;         // 0xF0
+
+    static EAGL::TAR* sPictures[NUM_PICTURES];
+    // The part of its texture that each picture takes up.
+    static COORD4 sPictureAreas[NUM_PICTURES];
 
 private:
     void Clear();

@@ -14,17 +14,16 @@
 #include <cmath>
 #include <stdlib.h>
 
-extern "C" {
-}
+const char* cFitnessChooser::sName = "cFitnessChooser";
 
-// In progress: the object's data is not split yet, so these wait for that split.
-extern float lbl_8061E684;      // 0.4f: heights count less than ground distance
-extern float lbl_8061E688;      // 10.0f: inches added to a tag's reach
-extern float lbl_8061E68C;      // 25.0f: degrees a tag is turned to either side
-extern float lbl_8061E678;      // 12.0f: inches the ball may be over or under the glove
-extern float lbl_8061E67C;      // 24.0f: inches the glove may be from the ball's path
-extern float lbl_8061E694;      // 450.0f: how much steeper than flat a ball that drops is, squared
-extern float lbl_8061E680;      // 4.0f: inches the glove may be from the runner's body
+float gCatchHeightReach = 12.0f;    // inches the ball may be over or under the glove
+float gCatchPathReach = 24.0f;      // inches the glove may be from the ball's path
+float gTagBodyReach = 4.0f;         // inches the glove may be from the runner's body
+float gTagHeightScale = 0.4f;       // heights count less than ground distance
+float gTagExtraReach = 10.0f;       // inches added to a tag's reach
+float gTagTurn = 25.0f;             // degrees a tag is turned to either side
+bool gDrawCatchTagNets = false;     // the debug menu's "Draw Catch/Tag Nets"; nothing here reads it
+float gDropSteepness = 450.0f;      // how much steeper than flat a ball that drops is, squared
 
 // An empty list, not worked out yet.
 cFitnessAnimList::cFitnessAnimList() {
@@ -201,7 +200,9 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
                               cFitnessTag* entry) {
     if (!mPrepared) {
         EAGL::Transform turns[3];
-        float turn = lbl_8061E68C;
+        mReachSquared = 0.0f;
+        mNearestSquared = 100000000.0f;
+        float turn = gTagTurn;
         float angle = -turn;
         float step = 2.0f * turn / 2.0f;
         float frame;
@@ -210,9 +211,6 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
         COORD3 position;
         COORD3 hips;
         float hipsAngle;
-
-        mReachSquared = 0.0f;
-        mNearestSquared = 100000000.0f;
         for (int i = 0; i < 3; i++) {
             turns[i].BuildRotate(angle, 0.0f, 1.0f, 0.0f);
             angle += step;
@@ -237,7 +235,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
                 mEntries[i].mTag.mSpread = tag->GetTagSpread() >> 1;
                 float momentFrame = frame + duration * ((float)j / (GetMomentCount() - 1));
                 animation->GetNodePosition(context, gRConstraintNode, momentFrame, &position, 0, 0);
-                position.y *= lbl_8061E684;
+                position.y *= gTagHeightScale;
                 SubtractFrom(position, hips);
                 MATRIX4_multyrot(&identity, -hipsAngle * 0.15915494f, &rotation);
                 MATRIX4_vect3mult3(&position, &rotation, &position);
@@ -254,7 +252,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
                     turns[k].TransformPoint(position, mEntries[i].mTag.mPositions[k]);
             }
         }
-        mReachSquared = Sqrt(mReachSquared) + lbl_8061E688;
+        mReachSquared = Sqrt(mReachSquared) + gTagExtraReach;
         mReachSquared = mReachSquared * mReachSquared;
         qsort(mEntries, mCount * GetMomentCount(), sizeof(cFitnessEntry), CompareTags);
         mPrepared = 1;
@@ -294,7 +292,7 @@ struct cPackedPose {
 
     void Pack(int count, COORD3* positions) {
         for (int i = 0; i < count; i++) {
-            positions[i].y *= lbl_8061E684;
+            positions[i].y *= gTagHeightScale;
             mNodes[i].Pack(positions[i]);
         }
     }
@@ -325,7 +323,7 @@ struct cNodePrediction {
 };
 
 const int kPredictionCount = 1;
-extern cNodePrediction lbl_8068D5E4[kPredictionCount];
+static cNodePrediction gNodePredictions[kPredictionCount];
 
 // Set while a caller only asks which animation would be chosen, and the name hash it gets.
 extern int lbl_806EF9D0;
@@ -337,7 +335,7 @@ cFitnessChooser::cFitnessChooser() : cChooser(sName) {
     mCatchAtWall = false;
     mFitnessTestMultiplier = 1.0f;
     for (int i = 0; i < kPredictionCount; i++)
-        lbl_8068D5E4[i].mContext = 0;
+        gNodePredictions[i].mContext = 0;
 }
 
 // Names the settings for the tuning files.
@@ -446,7 +444,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
     bestScore = 0.0f;
     cBallActor* ball = player->mScene->mBall;
     int total = mAnimations.GetAnimationCount() * mAnimations.GetTurnCount();
-    reach = lbl_8061E67C * lbl_8061E67C;
+    reach = gCatchPathReach * gCatchPathReach;
     inAirOnly = mCatchInAirOnly;
     mFitnessTestMultiplier = CLAMP(mFitnessTestMultiplier, 1.0f, 5.0f);
     if (lbl_806EF9D0)
@@ -538,7 +536,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
         int falling = travel.y < 0.0f;
         float lengthSquared = DotProduct(travel, travel);
         int steep = travel.y * travel.y >
-                    (travel.x * travel.x + travel.z * travel.z) * lbl_8061E694;
+                    (travel.x * travel.x + travel.z * travel.z) * gDropSteepness;
         travel.y = 0.0f;
         flatLengthSquared = DotProduct(travel, travel);
         if (first) {
@@ -569,8 +567,8 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
                 continue;
 
             placement.TransformPoint(entry.mPosition, glove);
-            float top = glove.y + lbl_8061E678;
-            float bottom = glove.y - lbl_8061E678;
+            float top = glove.y + gCatchHeightReach;
+            float bottom = glove.y - gCatchHeightReach;
             if ((ballStart.y > bottom && ballEnd.y < top) ||
                 (ballEnd.y > bottom && ballStart.y < top)) {
                 distance = DistanceToGroundSegment(glove, ballStart, ballEnd, 1, 0);
@@ -652,12 +650,12 @@ int cFitnessChooser::FindPrediction(cChooseContext* context, int* index) {
     *index = 0;
     cPlayer* player = context->GetPlayer();
     for (int i = 0; i < kPredictionCount; i++) {
-        if (lbl_8068D5E4[i].mContext == player) {
+        if (gNodePredictions[i].mContext == player) {
             cPlayerActionLink* action = player->mActions;
             if (action) {
                 action = FindActionChainLast(action);
-                for (int j = lbl_8068D5E4[i].mActionCount - 1; j >= 0 && action; j--) {
-                    if (lbl_8068D5E4[i].mActions[j] != action)
+                for (int j = gNodePredictions[i].mActionCount - 1; j >= 0 && action; j--) {
+                    if (gNodePredictions[i].mActions[j] != action)
                         return 0;
                     if (action)
                         action = action->mPrev;
@@ -686,42 +684,42 @@ void cFitnessChooser::PredictNodes(cChooseContext* context, float time, int coun
     float now = player->mScene->mFrameCount * (1.0f / 60.0f);
     const float step = 1.0f / 30.0f;
     float wanted = now + time;
-    if (lbl_8068D5E4[index].mLastTime < now || wanted < lbl_8068D5E4[index].mFirstTime ||
+    if (gNodePredictions[index].mLastTime < now || wanted < gNodePredictions[index].mFirstTime ||
         !FindPrediction(player, &index)) {
-        lbl_8068D5E4[index].mFirstTime = wanted;
-        lbl_8068D5E4[index].mLastTime = 0.0f;
-        lbl_8068D5E4[index].mCount = 0;
-        lbl_8068D5E4[index].mFirst = 0;
-        lbl_8068D5E4[index].mContext = player;
+        gNodePredictions[index].mFirstTime = wanted;
+        gNodePredictions[index].mLastTime = 0.0f;
+        gNodePredictions[index].mCount = 0;
+        gNodePredictions[index].mFirst = 0;
+        gNodePredictions[index].mContext = player;
         cPlayerAction* action = player->mActions;
         int actions = 0;
         if (action)
             actions = CountLinkedActions(action);
         for (int i = 0; i < actions; i++) {
-            lbl_8068D5E4[index].mActions[i] = action;
+            gNodePredictions[index].mActions[i] = action;
             if (action)
                 action = action->mNext;
         }
-        lbl_8068D5E4[index].mActionCount = actions;
+        gNodePredictions[index].mActionCount = actions;
     }
 
-    float first = lbl_8068D5E4[index].mFirstTime;
-    float last = lbl_8068D5E4[index].mLastTime;
-    int sample = lbl_8068D5E4[index].mFirst;
+    float first = gNodePredictions[index].mFirstTime;
+    float last = gNodePredictions[index].mLastTime;
+    int sample = gNodePredictions[index].mFirst;
     bool after = false;
     bool before = false;
     int next = 0;
-    float fraction = (wanted - lbl_8068D5E4[index].mFirstTime) * 30.0f;
+    float fraction = (wanted - gNodePredictions[index].mFirstTime) * 30.0f;
     int samples = (int)ceilf(fraction);
     fraction = samples - fraction;
     sample = WrapSample(sample + samples);
 
     if (wanted > last) {
         after = true;
-        next = lbl_8068D5E4[index].mCount + lbl_8068D5E4[index].mFirst;
+        next = gNodePredictions[index].mCount + gNodePredictions[index].mFirst;
     } else if (wanted < first) {
         before = true;
-        next = lbl_8068D5E4[index].mFirst + samples;
+        next = gNodePredictions[index].mFirst + samples;
     }
 
     cPackedPose* pose;
@@ -730,43 +728,43 @@ void cFitnessChooser::PredictNodes(cChooseContext* context, float time, int coun
         float from = wanted;
         float to = wanted;
         if (before) {
-            to = lbl_8068D5E4[index].mFirstTime - step;
-            from = lbl_8068D5E4[index].mFirstTime + samples * step;
-        } else if (lbl_8068D5E4[index].mLastTime == 0.0f) {
+            to = gNodePredictions[index].mFirstTime - step;
+            from = gNodePredictions[index].mFirstTime + samples * step;
+        } else if (gNodePredictions[index].mLastTime == 0.0f) {
             from = wanted;
         } else {
-            from = lbl_8068D5E4[index].mLastTime + step;
+            from = gNodePredictions[index].mLastTime + step;
         }
 
         float at = from;
         while (at < to + step) {
             player->GetNodesAtTime(at - now, count, nodes, positions);
-            pose = &lbl_8068D5E4[index].mSamples[next];
+            pose = &gNodePredictions[index].mSamples[next];
             pose->Pack(count, positions);
             if (++next == cNodePrediction::SAMPLE_COUNT)
                 next = 0;
             at += step;
-            if (lbl_8068D5E4[index].mCount == cNodePrediction::SAMPLE_COUNT) {
-                lbl_8068D5E4[index].mFirstTime += step;
-                lbl_8068D5E4[index].mFirst++;
+            if (gNodePredictions[index].mCount == cNodePrediction::SAMPLE_COUNT) {
+                gNodePredictions[index].mFirstTime += step;
+                gNodePredictions[index].mFirst++;
             } else {
-                lbl_8068D5E4[index].mCount++;
+                gNodePredictions[index].mCount++;
             }
         }
         if (!before)
-            lbl_8068D5E4[index].mLastTime = at - step;
+            gNodePredictions[index].mLastTime = at - step;
     }
 
     if (fraction < 0.05f) {
-        pose = &lbl_8068D5E4[index].mSamples[sample];
+        pose = &gNodePredictions[index].mSamples[sample];
         pose->Unpack(count, positions);
     } else if (fraction > 0.95f) {
-        pose = &lbl_8068D5E4[index].mSamples[WrapSample(sample - 1)];
+        pose = &gNodePredictions[index].mSamples[WrapSample(sample - 1)];
         pose->Unpack(count, positions);
     } else {
         float rest = 1.0f - fraction;
-        pose = &lbl_8068D5E4[index].mSamples[WrapSample(sample - 1)];
-        cPackedPose* following = &lbl_8068D5E4[index].mSamples[sample];
+        pose = &gNodePredictions[index].mSamples[WrapSample(sample - 1)];
+        cPackedPose* following = &gNodePredictions[index].mSamples[sample];
         for (int i = 0; i < count; i++) {
             COORD3 position;
             pose->mNodes[i].Unpack(&positions[i]);
@@ -930,8 +928,8 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
     }
 
     float halfFrame = gFrameStep * (1.0f / 120.0f);
-    float poseReach = lbl_8061E680 * lbl_8061E680;
-    float pointReach = lbl_8061E688 * lbl_8061E688;
+    float poseReach = gTagBodyReach * gTagBodyReach;
+    float pointReach = gTagExtraReach * gTagExtraReach;
     float direction;
     for (int i = 0; i < count * mAnimations.GetMomentCount(); i++) {
         mAnimations.GetTag(i, player, &asset, &tag);

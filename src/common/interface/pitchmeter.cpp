@@ -1,18 +1,18 @@
 // pitchmeter.cpp: the strike zone, the pitching cursor and the meter that times a throw. The path
 // and the names are ours.
 #include "common/main/tp.h"
-#include "common/script/scriptrequest.h"
-#include "eagl/eaglanim.h"
-#include "common/camera/camerasettings.h"
-#include "common/camera/presentationcamera.h"
-#include "common/script/scriptflow.h"
 #include "common/assetmanager/resource_model_banks.h"
-#include "common/assetmanager/skeletonnodes.h"
+#include "common/render/stadiumrender.h"
+#include "common/script/scriptrequest.h"
+#include "common/script/scriptflow.h"
 #include "common/animation/animationmarkers.h"
 #include "common/database/ingamedata/ingameteam.h"
-#include "common/render/stadiumrender.h"
 #include "gamelib/animlib/animgraph.h"
+#include "common/ai/general/emotionmixer.h"
 #include "common/debug/debugpages.h"
+#include "common/frontend/felayout.h"
+#include "common/camera/camerasettings.h"
+#include "common/frontend/screens/fefrightbar.h"
 #include "common/interface/pitchmeter.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/general/fieldpoints.h"
@@ -26,6 +26,7 @@
 #include "common/ai/umpire/umpireai.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/audio/audio.h"
+#include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
 #include "common/database/gametuning.h"
 #include "common/database/ingamedata/pitchlog.h"
@@ -156,11 +157,12 @@ static struct cPitchTypeName {
     COORD2 mPosition;
 } sPitchTypeNames[6];
 
-// Their names in the game's art.
-static const char* sPictureNames[NUM_PICTURES] = { "PIBG", "SZNL", "Bal2", "PNCH", "pnon",
-                                                   "ptxx", "pred", "pwht", "pblu", "arrw" };
-EAGL::TAR* gPictures[NUM_PICTURES];
-COORD4 gPictureAreas[NUM_PICTURES];
+// The pictures' names in the game's art.
+static const char* sPictureNames[cPitchMeter::NUM_PICTURES] = {
+    "PIBG", "SZNL", "Bal2", "PNCH", "pnon", "ptxx", "pred", "pwht", "pblu", "arrw"
+};
+EAGL::TAR* cPitchMeter::sPictures[NUM_PICTURES];
+COORD4 cPitchMeter::sPictureAreas[NUM_PICTURES];
 
 bool gDrawGameStatus = true;
 bool gDrawPitchTypeSelection = true;
@@ -305,13 +307,13 @@ void cPitchMeter::LoadPictures()
 {
     cAssetManager* assets = lbl_8061E978;
     for (int i = 0; i < NUM_PICTURES; ++i) {
-        gPictures[i] = assets->FindShape(sPictureNames[i], 0);
-        gPictureAreas[i] = assets->GetShapeCoordinates(sPictureNames[i]);
+        sPictures[i] = assets->FindShape(sPictureNames[i], 0);
+        sPictureAreas[i] = assets->GetShapeCoordinates(sPictureNames[i]);
     }
-    float edge = gPictureAreas[PICTURE_WHITE].w;
+    float edge = sPictureAreas[PICTURE_WHITE].w;
     edge *= 0.1f;
-    gPictureAreas[PICTURE_WHITE].w -= 2.0f * edge;
-    gPictureAreas[PICTURE_WHITE].y += edge;
+    sPictureAreas[PICTURE_WHITE].w -= 2.0f * edge;
+    sPictureAreas[PICTURE_WHITE].y += edge;
     mPicturesLoaded = 1;
 }
 
@@ -322,7 +324,7 @@ void cPitchMeter::DrawPicture(int picture, cFloatColor color, COORD3 position, f
     const float depth = 0.0f;
     corners.Place(gZeroCoord2, gUnitX2, gUnitY2, position, sZoneNormal, sZoneRight, sZoneUp,
                   depth, size, size);
-    lbl_8061FEDC->GetDepthOfField().DrawQuad(gPictures[picture], gPictureAreas[picture],
+    lbl_8061FEDC->GetDepthOfField().DrawQuad(sPictures[picture], sPictureAreas[picture],
                                             corners.mCorners[0], corners.mCorners[1],
                                             corners.mCorners[3], corners.mCorners[2], color);
 }
@@ -572,7 +574,7 @@ void cPitchMeter::Update()
             color.ScaleAlpha(part);
             unsigned int packed = color.PackRgba();
             if (!mScene->GetLayerCamera(cTPScene::kMainLayer)->IsBattingView())
-                depthOfField.DrawQuad(gPictures[PICTURE_WHITE], gPictureAreas[PICTURE_WHITE],
+                depthOfField.DrawQuad(sPictures[PICTURE_WHITE], sPictureAreas[PICTURE_WHITE],
                                       corners[0], corners[1], corners[3], corners[2], packed);
         }
         lastEdge[0] = corners[1];
@@ -610,7 +612,7 @@ void cPitchMeter::DrawPitchingGrid()
             cFloatColor color = grid->GetCellColor(column, row);
             corners.Place(position, gUnitX2, gUnitY2, mZoneCenter, sZoneNormal, sZoneRight, sZoneUp,
                           GetZoneDepth(), halfWidth, halfHeight);
-            depthOfField.DrawQuad(gPictures[PICTURE_WHITE], gPictureAreas[PICTURE_WHITE],
+            depthOfField.DrawQuad(sPictures[PICTURE_WHITE], sPictureAreas[PICTURE_WHITE],
                                   corners.mCorners[0], corners.mCorners[1], corners.mCorners[3],
                                   corners.mCorners[2], color);
         }
@@ -653,30 +655,30 @@ void cPitchMeter::DrawStrikeZone()
                 MakeCoords(-mZoneHalfWidth * reach + size, -mZoneHalfHeight * reach + size),
                 gUnitX2, Negate(gUnitY2), mZoneCenter, sZoneNormal, sZoneRight, sZoneUp, depth,
                 size, size);
-            depthOfField.DrawQuad(gPictures[PICTURE_ZONE_CORNER],
-                                  gPictureAreas[PICTURE_ZONE_CORNER], corners.mCorners[0],
+            depthOfField.DrawQuad(sPictures[PICTURE_ZONE_CORNER],
+                                  sPictureAreas[PICTURE_ZONE_CORNER], corners.mCorners[0],
                                   corners.mCorners[1], corners.mCorners[3], corners.mCorners[2],
                                   sCornerColor);
             corners.Place(
                 MakeCoords(mZoneHalfWidth * reach - size, -mZoneHalfHeight * reach + size),
                 Negate(gUnitX2), Negate(gUnitY2), mZoneCenter, sZoneNormal, sZoneRight, sZoneUp,
                 depth, size, size);
-            depthOfField.DrawQuad(gPictures[PICTURE_ZONE_CORNER],
-                                  gPictureAreas[PICTURE_ZONE_CORNER], corners.mCorners[0],
+            depthOfField.DrawQuad(sPictures[PICTURE_ZONE_CORNER],
+                                  sPictureAreas[PICTURE_ZONE_CORNER], corners.mCorners[0],
                                   corners.mCorners[1], corners.mCorners[3], corners.mCorners[2],
                                   sCornerColor);
             corners.Place(MakeCoords(mZoneHalfWidth * reach - size, mZoneHalfHeight * reach - size),
                           Negate(gUnitX2), gUnitY2, mZoneCenter, sZoneNormal, sZoneRight, sZoneUp,
                           depth, size, size);
-            depthOfField.DrawQuad(gPictures[PICTURE_ZONE_CORNER],
-                                  gPictureAreas[PICTURE_ZONE_CORNER], corners.mCorners[0],
+            depthOfField.DrawQuad(sPictures[PICTURE_ZONE_CORNER],
+                                  sPictureAreas[PICTURE_ZONE_CORNER], corners.mCorners[0],
                                   corners.mCorners[1], corners.mCorners[3], corners.mCorners[2],
                                   sCornerColor);
             corners.Place(
                 MakeCoords(-mZoneHalfWidth * reach + size, mZoneHalfHeight * reach - size), gUnitX2,
                 gUnitY2, mZoneCenter, sZoneNormal, sZoneRight, sZoneUp, depth, size, size);
-            depthOfField.DrawQuad(gPictures[PICTURE_ZONE_CORNER],
-                                  gPictureAreas[PICTURE_ZONE_CORNER], corners.mCorners[0],
+            depthOfField.DrawQuad(sPictures[PICTURE_ZONE_CORNER],
+                                  sPictureAreas[PICTURE_ZONE_CORNER], corners.mCorners[0],
                                   corners.mCorners[1], corners.mCorners[3], corners.mCorners[2],
                                   sCornerColor);
         }
@@ -686,23 +688,23 @@ void cPitchMeter::DrawStrikeZone()
         corners.Place(MakeCoords(mUmpireLeft + size, mUmpireBottom + size), gUnitX2,
                       Negate(gUnitY2), mZoneCenter, sZoneNormal, sZoneRight, sZoneUp, depth, size,
                       size);
-        depthOfField.DrawQuad(gPictures[PICTURE_ZONE_CORNER], gPictureAreas[PICTURE_ZONE_CORNER],
+        depthOfField.DrawQuad(sPictures[PICTURE_ZONE_CORNER], sPictureAreas[PICTURE_ZONE_CORNER],
                               corners.mCorners[0], corners.mCorners[1], corners.mCorners[3],
                               corners.mCorners[2], sUmpireColor);
         corners.Place(MakeCoords(mUmpireRight - size, mUmpireBottom + size), Negate(gUnitX2),
                       Negate(gUnitY2), mZoneCenter, sZoneNormal, sZoneRight, sZoneUp, depth, size,
                       size);
-        depthOfField.DrawQuad(gPictures[PICTURE_ZONE_CORNER], gPictureAreas[PICTURE_ZONE_CORNER],
+        depthOfField.DrawQuad(sPictures[PICTURE_ZONE_CORNER], sPictureAreas[PICTURE_ZONE_CORNER],
                               corners.mCorners[0], corners.mCorners[1], corners.mCorners[3],
                               corners.mCorners[2], sUmpireColor);
         corners.Place(MakeCoords(mUmpireRight - size, mUmpireTop - size), Negate(gUnitX2), gUnitY2,
                       mZoneCenter, sZoneNormal, sZoneRight, sZoneUp, depth, size, size);
-        depthOfField.DrawQuad(gPictures[PICTURE_ZONE_CORNER], gPictureAreas[PICTURE_ZONE_CORNER],
+        depthOfField.DrawQuad(sPictures[PICTURE_ZONE_CORNER], sPictureAreas[PICTURE_ZONE_CORNER],
                               corners.mCorners[0], corners.mCorners[1], corners.mCorners[3],
                               corners.mCorners[2], sUmpireColor);
         corners.Place(MakeCoords(mUmpireLeft + size, mUmpireTop - size), gUnitX2, gUnitY2,
                       mZoneCenter, sZoneNormal, sZoneRight, sZoneUp, depth, size, size);
-        depthOfField.DrawQuad(gPictures[PICTURE_ZONE_CORNER], gPictureAreas[PICTURE_ZONE_CORNER],
+        depthOfField.DrawQuad(sPictures[PICTURE_ZONE_CORNER], sPictureAreas[PICTURE_ZONE_CORNER],
                               corners.mCorners[0], corners.mCorners[1], corners.mCorners[3],
                               corners.mCorners[2], sUmpireColor);
     }
@@ -753,8 +755,8 @@ void cPitchMeter::DrawStrikeZone()
                         COORD2 center = GetCellCenter(bottomRight, topLeft);
                         corners.Place(center, gUnitX2, gUnitY2, mZoneCenter, sZoneNormal,
                                       sZoneRight, sZoneUp, cellDepth, halfWidth, halfHeight);
-                        depthOfField.DrawQuad(gPictures[PICTURE_WHITE],
-                                              gPictureAreas[PICTURE_WHITE], corners.mCorners[0],
+                        depthOfField.DrawQuad(sPictures[PICTURE_WHITE],
+                                              sPictureAreas[PICTURE_WHITE], corners.mCorners[0],
                                               corners.mCorners[1], corners.mCorners[3],
                                               corners.mCorners[2], color);
                     }
@@ -910,7 +912,7 @@ void cPitchMeter::DrawCursor()
     color.ScaleAlpha(alpha);
     const cFloatColor& tint = color;
     lbl_8061FEDC->GetDepthOfField().DrawQuad(
-        gPictures[PICTURE_CURSOR], gPictureAreas[PICTURE_CURSOR], corners.mCorners[0],
+        sPictures[PICTURE_CURSOR], sPictureAreas[PICTURE_CURSOR], corners.mCorners[0],
         corners.mCorners[1], corners.mCorners[3], corners.mCorners[2], tint);
 }
 
@@ -929,7 +931,7 @@ void cPitchMeter::DrawTarget()
         corners.Place(gZeroCoord2, gUnitX2, gUnitY2, mCrossing, sZoneNormal, sZoneRight, sZoneUp,
                       depth, sPitchLocScale.x, sPitchLocScale.y);
         lbl_8061FEDC->GetDepthOfField().DrawQuad(
-            gPictures[PICTURE_CROSSING], gPictureAreas[PICTURE_CROSSING], corners.mCorners[0],
+            sPictures[PICTURE_CROSSING], sPictureAreas[PICTURE_CROSSING], corners.mCorners[0],
             corners.mCorners[1], corners.mCorners[3], corners.mCorners[2], color);
     }
     if (!mTargetAllowed)
@@ -990,7 +992,7 @@ void cPitchMeter::DrawTarget()
     COORD2 size = sPitchSize1Scale;
     corners.Place(gZeroCoord2, gUnitX2, gUnitY2, mTarget, sZoneNormal, sZoneRight, sZoneUp, depth,
                   size.x * scale, size.y * scale);
-    lbl_8061FEDC->GetDepthOfField().DrawQuad(gPictures[picture], gPictureAreas[picture],
+    lbl_8061FEDC->GetDepthOfField().DrawQuad(sPictures[picture], sPictureAreas[picture],
                                             corners.mCorners[0], corners.mCorners[1],
                                             corners.mCorners[3], corners.mCorners[2], color);
 }

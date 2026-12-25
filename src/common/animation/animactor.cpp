@@ -1,6 +1,11 @@
 // animactor.cpp: cAnimActor (animactor.h). The file name is ours; its place in the animation object
 // is the object's start (0x8026C65C, the first constructor) to ClearTrack (0x8026CE18).
+#include "common/main/tp.h"
+#include "common/script/scriptrequest.h"
+#include "common/script/scriptflow.h"
 #include "common/animation/animactor.h"
+
+const char* gActorStuffName = "Actor Stuff";    // nothing reads this one
 
 // Builds an actor for its owner with nothing to play.
 cAnimActor::cAnimActor(void* owner) : cAnimClient(owner) {

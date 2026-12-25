@@ -1,5 +1,6 @@
 // fieldergamecannon.cpp: the throwing practice's cannon and targets (EA's
 // /mvp2004/source/common/ai/fielder/fieldergamecannon.cpp).
+#include "common/ai/general/gameplayheaders.h"
 #include "common/ai/fielder/fieldergamecannon.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"

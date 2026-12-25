@@ -30,21 +30,6 @@ extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern cRenderClientPool* lbl_8061FF44;
 extern int gDrawPiPWindows;
 
-// The pictures drawn here.
-enum eInsetPicture {
-    INSET_PICTURE_BACKGROUND,
-    INSET_PICTURE_DIMMED_FRAME,
-    INSET_PICTURE_FRAME,
-    INSET_PICTURE_BUTTON_X,
-    INSET_PICTURE_BUTTON_B,
-    INSET_PICTURE_BUTTON_Y,
-    INSET_PICTURE_SPEED,
-    INSET_PICTURE_DIAMOND,
-    INSET_PICTURE_SELECTED_RUNNER,
-    INSET_PICTURE_RUNNER,
-    NUM_INSET_PICTURES
-};
-
 // Where the background of the pictures goes, on either side of the screen. The two in the middle
 // are not read.
 static COORD2 sLeftCenter = { 0.25219998f, 0.151f };
@@ -52,7 +37,7 @@ static COORD2 sRightCenter = { 0.7477f, 0.151f };
 static COORD2 sUnused8061F8AC = { 0.15819998f, 0.151f };
 static COORD2 sUnused8061F8B4 = { 0.84169996f, 0.151f };
 
-static const char* sInsetPictureNames[NUM_INSET_PICTURES] = {
+static const char* sInsetPictureNames[cRunnerInsets::NUM_PICTURES] = {
     "pipb", "pipd", "pipf", "pgcx", "pgcb", "pgcy", "ICOR", "basm", "pmk2", "pmkr"
 };
 static const char* sInsetViewport = "baserunner";
@@ -61,8 +46,8 @@ static int sWasBattingView = 0; // the main camera was behind the batter
 static bool sOnLeft = false;
 static float sMarkScale = 1.0f; // how far a runner's mark is moved to stand on its point
 
-EAGL::TAR* gInsetPictures[NUM_INSET_PICTURES];
-COORD4 gInsetPictureAreas[NUM_INSET_PICTURES];
+EAGL::TAR* cRunnerInsets::sPictures[NUM_PICTURES];
+COORD4 cRunnerInsets::sPictureAreas[NUM_PICTURES];
 
 // Sizes and places on the screen, in fractions of it.
 static const COORD2 kInsetSize = MakeCoords(0.1632f, 0.11305001f);
@@ -102,9 +87,9 @@ cRunnerInsets::~cRunnerInsets()
 void cRunnerInsets::LoadPictures()
 {
     cAssetManager* assets = lbl_8061E978;
-    for (int i = 0; i < NUM_INSET_PICTURES; ++i) {
-        gInsetPictures[i] = assets->FindShape(sInsetPictureNames[i], 0);
-        gInsetPictureAreas[i] = assets->GetShapeCoordinates(sInsetPictureNames[i]);
+    for (int i = 0; i < NUM_PICTURES; ++i) {
+        sPictures[i] = assets->FindShape(sInsetPictureNames[i], 0);
+        sPictureAreas[i] = assets->GetShapeCoordinates(sInsetPictureNames[i]);
     }
     mPicturesLoaded = 1;
 }
@@ -329,8 +314,8 @@ void cRunnerInsets::DrawFrame()
 {
     cRenderManager* render = lbl_8061FEDC;
     COORD2 corner = Subtract(mFrameCenter, Scale(kBackgroundSize, 0.5f));
-    render->DrawStamp(gInsetPictures[INSET_PICTURE_BACKGROUND],
-                      &gInsetPictureAreas[INSET_PICTURE_BACKGROUND], corner, kBackgroundSize,
+    render->DrawStamp(sPictures[PICTURE_BACKGROUND],
+                      &sPictureAreas[PICTURE_BACKGROUND], corner, kBackgroundSize,
                       gColorWhite.PackRgba(), 0.0f, 0, 0);
 }
 
@@ -343,13 +328,13 @@ void cRunnerInsets::DrawInsetFrames()
     for (int i = 0; i < NUM_INSETS; ++i) {
         if (mViews[i] && mViews[i]->mVisible) {
             COORD2 corner = GetCorner(i);
-            int pictures[2] = { INSET_PICTURE_FRAME, INSET_PICTURE_DIMMED_FRAME };
+            int pictures[2] = { PICTURE_FRAME, PICTURE_DIMMED_FRAME };
             int dimmed = 0;
             if (runnerAI->GetSelectedRunner() &&
                 mViews[i]->mCameraView->GetTrackedActor() != runnerAI->GetSelectedRunner())
                 dimmed = 1;
             int picture = pictures[dimmed];
-            render->DrawStamp(gInsetPictures[picture], &gInsetPictureAreas[picture], corner,
+            render->DrawStamp(sPictures[picture], &sPictureAreas[picture], corner,
                               kInsetSize, gColorWhite.PackRgba(), 0.0f, 0, 1);
         }
     }
@@ -388,12 +373,12 @@ void cRunnerInsets::DrawIcons()
             color.SetAlpha(1.0f - moved);
             COORD2 icon = GetSpeedIconPosition(i);
             if (fast && mScene->mBackend->mSettings->mUnk138 == 1)
-                render->DrawStamp(gInsetPictures[INSET_PICTURE_SPEED],
-                                  &gInsetPictureAreas[INSET_PICTURE_SPEED], icon, kSpeedIconSize,
+                render->DrawStamp(sPictures[PICTURE_SPEED],
+                                  &sPictureAreas[PICTURE_SPEED], icon, kSpeedIconSize,
                                   gColorWhite.PackRgba(), 0.0f, 0, 1);
             int picture = GetButtonPicture(i);
             COORD2 button = GetButtonPosition(i);
-            render->DrawStamp(gInsetPictures[picture], &gInsetPictureAreas[picture], button,
+            render->DrawStamp(sPictures[picture], &sPictureAreas[picture], button,
                               kButtonSize, color.PackRgba(), 0.0f, 0, 1);
         }
     }
@@ -429,8 +414,8 @@ COORD2 cRunnerInsets::GetButtonPosition(int inset)
 // The button of the controller that stands for each base.
 int cRunnerInsets::GetButtonPicture(int inset)
 {
-    int pictures[NUM_INSETS] = { INSET_PICTURE_BUTTON_X, INSET_PICTURE_BUTTON_Y,
-                                 INSET_PICTURE_BUTTON_B };
+    int pictures[NUM_INSETS] = { PICTURE_BUTTON_X, PICTURE_BUTTON_Y,
+                                 PICTURE_BUTTON_B };
     return pictures[inset];
 }
 
@@ -505,12 +490,12 @@ void cRunnerInsets::DrawRunnerMarks()
         COORD2 mark = Interpolate(bases[from], part, bases[to]);
         SubtractFrom(mark, Scale(Scale(kMarkSize, 0.5f), sMarkScale));
         cFloatColor color = GetMarkColor(runner);
-        int pictures[2] = { INSET_PICTURE_RUNNER, INSET_PICTURE_SELECTED_RUNNER };
+        int pictures[2] = { PICTURE_RUNNER, PICTURE_SELECTED_RUNNER };
         cRunnerAI* runnerAI = mScene->mUnk700->mRunnerAI;
         cRenderManager* render = lbl_8061FEDC;
         bool selected = runnerAI->GetSelectedRunner() == runner;
         int picture = pictures[selected];
-        render->DrawStamp(gInsetPictures[picture], &gInsetPictureAreas[picture], mark, kMarkSize,
+        render->DrawStamp(sPictures[picture], &sPictureAreas[picture], mark, kMarkSize,
                           color.PackRgba(), 0.0f, 0, 1);
         runner = runnerAI->GetRunnerBehind(runner, 0);
     }
@@ -526,8 +511,8 @@ void cRunnerInsets::DrawDiamond()
 {
     cRenderManager* render = lbl_8061FEDC;
     COORD2 corner = Subtract(mDiamondCenter, Scale(kDiamondSize, 0.5f));
-    render->DrawStamp(gInsetPictures[INSET_PICTURE_DIAMOND],
-                      &gInsetPictureAreas[INSET_PICTURE_DIAMOND], corner, kDiamondSize,
+    render->DrawStamp(sPictures[PICTURE_DIAMOND],
+                      &sPictureAreas[PICTURE_DIAMOND], corner, kDiamondSize,
                       gColorWhite.PackRgba(), 0.0f, 0, 1);
 }
 

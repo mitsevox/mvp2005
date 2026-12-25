@@ -148,6 +148,7 @@ common/ai/runner/runner_all.cpp:
 common/animation/animation_all.cpp:
 	.text       start:0x8026C65C end:0x802ACDB4
 	.rodata     start:0x805DBAD8 end:0x805DED88
+	.data       start:0x8061E638 end:0x8061E964
 	.bss        start:0x8068CE60 end:0x8068D90C
 
 common/assetmanager/assetmanager_all.cpp:

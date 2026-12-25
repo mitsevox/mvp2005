@@ -15,9 +15,14 @@ int ReportDebugMessage(const char* format, ...);
 }
 
 extern unsigned int lbl_806242B0;
-extern float gGoalOptionOne;
-extern float gGoalOptionTwo;
-extern float gGoalOptionThree;
+// The goal debug page's "Option One" to "Option Five": the first three are the speeds, in miles an
+// hour, up to which a player counts as crawling, slow and middling. Nothing reads the last two.
+float gGoalOptionOne = 1.0f;
+float gGoalOptionTwo = 6.0f;
+float gGoalOptionThree = 12.0f;
+float gGoalOptionFour = -1.0f;
+float gGoalOptionFive = -1.0f;
+int gUnk8061E6B4 = 0;               // nothing reads this one
 extern signed char lbl_8061EC9C[];  // the nodes a move is measured by
 
 // The larger of a and b.

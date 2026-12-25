@@ -2,6 +2,11 @@
 // The file name and its inner unit placement are provisional. The code follows the actor's
 // track methods and precedes the random chooser (anchor 0x8027011C). The helpers are called
 // by the animation unit and by gameplay code that selects or tests a player's animation.
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/animation/animationmarkers.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "common/render/stadiumrender.h"
+#include "gamelib/animlib/animgraph.h"
 #include "common/animation/chooser.h"
 #include "common/input/controllers.h"
 
@@ -150,6 +155,8 @@ float GetTargetHeading(cPlayer* player, cChooseTarget* target) {
         heading = player->mNodes618[0]->GetHeading();
     return heading;
 }
+
+const char* gActionStateNames = ACTION_STATE_NAMES;     // nothing reads this one
 
 // A supplied target takes precedence over the player's current animation code.
 int GetAnimationCode(cPlayer* player, cChooseTarget* target) {

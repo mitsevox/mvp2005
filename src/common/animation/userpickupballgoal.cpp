@@ -27,54 +27,71 @@ extern unsigned int lbl_806242B8;
 extern unsigned int lbl_806EF9D4;   // the animation picked while Unk802771A0 is on
 extern bool gBobbleHitBallActive;
 extern bool gDropHitBallActive;
-extern bool gDisableNewUserControlLocomotion;
 extern bool gGoalDebugOptionOne;
 // 1 when the ball is to be fielded by the wall, else 0. RumbleForPlay, which looks only at 0, is to
 // make it 2, but never gets that far.
 extern int gWallPlay;
 
+// 1 to go back to the way a user's fielder ran and turned before; on the debug menu.
+bool gDisableNewUserControlLocomotion = false;
+
 // How close the fielder must be for the game's help, in feet, and closer than that to start it.
-extern float gFlyBallHelpFeet;
-extern float gFlyBallHelpFeetOn;
-extern float gWallHelpFeet;
-extern float gWallHelpFeetOn;
+float gFlyBallHelpFeet = 5.5f;
+float gFlyBallHelpFeetOn = 7.5f;
+float gWallHelpFeet = 10.0f;
+float gWallHelpFeetOn = 16.0f;
+float gUnk8061E7B8 = 4.0f;          // nothing reads this one
 // The help with a ground ball: how far ahead it looks, in seconds, how close the ball must pass, in
 // feet, how much further once it is on, and how high the ball may be.
-extern float gGroundRunHelpTime;
-extern float gGroundHelpTime;
-extern float gGroundHelpFeet;
-extern float gGroundRunHelpFeet;
-extern float gGroundHelpExtraFeet;
-extern float gGroundHelpHeight;
+float gGroundRunHelpTime = 2.0f;
+float gGroundHelpTime = 1.8f;
+float gGroundHelpFeet = 7.0f;
+float gGroundRunHelpFeet = 20.0f;
+float gGroundHelpExtraFeet = 1.0f;
+float gGroundHelpHeight = 10.0f;
 // The speeds of the moves that face home plate, and of the others, in inches a second.
-extern float gFaceHomeSpeed;
-extern float gFaceSpeed;
-extern int gStopFrames;             // how long the stick rests before the fielder stops
-extern int gAlwaysBobblePickup;
-extern int gAlwaysDropPickup;
-extern int gNeverBobblePickup;
-extern int gNeverDropPickup;
+float gFaceHomeSpeed = 110.0f;
+float gFaceSpeed = 120.0f;
+int gStopFrames = 2;                // how long the stick rests before the fielder stops
+// Nothing reads these seven. The first three are 18, 10 and a tenth of a mile an hour, in inches a
+// second.
+float gUnk8061E7E0 = 18.0f * 17.6f;
+float gUnk8061E7E4 = 10.0f * 17.6f;
+float gUnk8061E7E8 = 0.1f * 17.6f;
+float gUnk8061E7EC = 15.0f;
+float gUnk8061E7F0 = 720.0f;
+float gUnk8061E7F4 = 0.0f;
+float gUnk8061E7F8 = 720.0f;
+// 1 to have every ball that is picked up bobbled or dropped, or none.
+int gAlwaysBobblePickup = 0;
+int gAlwaysDropPickup = 0;
+int gNeverBobblePickup = 0;
+int gNeverDropPickup = 0;
 // The rating from which a fielder always dives at a ball that is too hot, and the one up to which
 // they never do.
-extern float gSureDiveRating;
-extern float gNoDiveRating;
-extern float gBobbleSpeed;          // miles an hour: a slower ball is not bobbled
-extern float gWallPlayRumble;       // how hard the controller is to shake then
+float gSureDiveRating = 0.9f;
+float gNoDiveRating = 0.4f;
+// The names of the directions of kStrafes. Nothing reads them.
+const char* gStrafeNames[] = {
+    "180L", "135L", "90L", "45L", "FWD", "45R", "90R", "135R", "180R"
+};
+float gBobbleSpeed = 55.0f;         // miles an hour: a slower ball is not bobbled
+float gWallPlayRumble = 1.0f;       // how hard the controller is to shake then
 // How much a strafe's animation may be slowed down and sped up.
-extern float gMinStrafeRate;
-extern float gMaxStrafeRate;
-extern float gFullLeanTurn;         // radians: the turn that a runner leans into all the way
-extern float gFullSlowTurn;         // radians: the turn that slows a runner down the most
+float gMinStrafeRate = 0.5f;
+float gMaxStrafeRate = 2.0f;
+float gFullLeanTurn = 3.1415927f / 2.0f;    // the turn that a runner leans into all the way
+float gFullSlowTurn = 3.1415927f / 4.0f;    // the turn that slows a runner down the most
 // The ball a standing fielder waits for: it passes this near, and not this near once they have
 // run on, between these times.
-extern float gWaitReach;
-extern float gWaitMiss;
-extern float gWaitFrom;
-extern float gWaitTo;
-extern float gGroundHelpLater;      // how far past the first time the ball's path is measured
+float gWaitReach = 60.0f;
+float gWaitMiss = 48.0f;
+float gWaitFrom = 0.0f;
+float gWaitTo = 0.75f;
+float gGroundHelpLater = 0.15f;     // how far past the first time the ball's path is measured
 // The parts of the full speed at which a fielder runs out from under the ball.
-extern float gLeaveBallSpeed;
-extern float gLeaveBallFullSpeed;
+float gLeaveBallSpeed = 0.9f;
+float gLeaveBallFullSpeed = 0.99f;
 
 // The strafes, by the direction of the ball from the way the fielder runs: from half a turn to the
 // left, in steps of 45 degrees, to half a turn to the right.

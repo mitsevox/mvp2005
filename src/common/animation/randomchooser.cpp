@@ -7,6 +7,8 @@
 #include <assert.h>
 #include <stdlib.h>
 
+const char* cRandom::sName = "cRandom";
+
 cAssetWeightList::cAssetWeightList() {
     mResolved = 0;
     mNumAssets = 0;
@@ -109,9 +111,6 @@ void cAssetWeightList::Parse(const char* text, int size) {
         }
     }
 }
-
-// In progress: cRandom::sName ("cRandom", 0x8061E644) belongs here, but the object's .data is not
-// split yet, so its definition waits for that split.
 
 cRandom::cRandom() : cChooser(0x8EE57249), mTotalWeight(0.0f) {
 }
