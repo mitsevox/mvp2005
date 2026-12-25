@@ -29,9 +29,6 @@ extern int lbl_806217B4;
 extern int lbl_806217B8;
 extern int lbl_806217BC;
 
-// The texts for how well the manager does and how much the fans of a club care.
-int GetFanInterestText(unsigned int team);
-
 // Whether samples of how the clubs do are kept, for the programmers.
 static inline bool HasDiagnosticSamples() {
     return gHappinessSamples != 0;

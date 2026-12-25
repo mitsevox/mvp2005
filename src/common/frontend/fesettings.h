@@ -111,6 +111,7 @@ public:
     int GetDay() const;
     void SetUnk644ToCurrent();
     int GetUnk644() const;
+    int GetGamesToPlay() const { return mGamesToPlay; }
 
     void ClearSeasonEndsShown()
     {
@@ -248,7 +249,7 @@ public:
     int mFreeAgentRound; // 0x630 of offers
     int mOffseasonStep; // 0x634 how many rows of the off-season's menu are done
     int mIsRetirement;  // 0x638 the screen of the players who retire is up
-    int mUnk63C;
+    int mGamesToPlay;   // 0x63C how many games of the day are still to be played or simulated
     int mDay;                     // 0x640 day of the season to show
     int mUnk644;
     int mShowsGameStats;          // 0x648 players are shown with their game that is set up or simulated

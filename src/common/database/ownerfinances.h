@@ -130,6 +130,7 @@ public:
     cTicketPrices* GetTicketPrices() { return mTicketPrices; }
     cConcessionPrices* GetConcessionPrices() { return mConcessionPrices; }
     cSouvenirPrices* GetSouvenirPrices() { return mSouvenirPrices; }
+    cUnkPrices* GetUnk20() { return mUnk20; }
 
 private:
     cOwnerLedger* mLedger;               // 0x00
