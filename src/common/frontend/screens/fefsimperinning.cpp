@@ -20,7 +20,7 @@
 
 #include <string.h>
 
-const float cFEFsimperinning::sPlayTimes[NUM_SPEEDS] = { 1.0f, 0.5f, 0.25f };
+const float cFEFsimperinning::sHalfInningTimes[NUM_SPEEDS] = { 1.0f, 0.5f, 0.25f };
 
 // The groups are found once the layout is read.
 cFEFsimperinning::cFEFsimperinning(const char* name, bool visible, bool enabled, int x, int y,
@@ -136,13 +136,13 @@ void cFEFsimperinning::Update() {
     if (!mIsGameOver && mMode == MODE_WATCH) {
         int isOver = 0;
         mTime += 1.0f / 60.0f;
-        while (mTime >= sPlayTimes[mSpeed]) {
+        while (mTime >= sHalfInningTimes[mSpeed]) {
             isOver = cSeason::Get()->SimulateHalfInning();
             ShowLineScore(lbl_806192E0->mGames[0], isOver,
                           GetPath("BOXSCORE/BOXSCOREGRID")->AsGridGroup(), 0, 0);
             mAwayPitcher = ShowCurrentPitcher(mLeftPlayer, TEAM_AWAY, mAwayPitcher, 0);
             mHomePitcher = ShowCurrentPitcher(mRightPlayer, TEAM_HOME, mHomePitcher, 0);
-            mTime -= sPlayTimes[mSpeed];
+            mTime -= sHalfInningTimes[mSpeed];
             if (isOver)
                 break;
         }
