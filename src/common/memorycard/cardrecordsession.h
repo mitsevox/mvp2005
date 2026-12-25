@@ -74,7 +74,7 @@ public:
     virtual void OpenCardScreen() {}
     // Adds one kind of save to the room that the game needs.
     virtual void AddFileSize(const unsigned short* name, int bytes, bool first) {}
-    // Unknown. It does nothing here.
+    // No call of it is known. It gives 0.
     virtual int Slot48();
     // Goes on with the request that is under way.
     virtual void PollCallback() = 0;

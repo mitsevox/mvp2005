@@ -242,11 +242,19 @@ private:
     void CopyLastSamples(int from, int to);
     void CachePlayers();
 
+    // How many frames, events and bytes the recording of a play keeps, and the short one. The bytes
+    // of the first are the caller's.
+    enum { PLAY_FRAMES = 1200, PLAY_EVENTS = 50, SHORT_FRAMES = 40, SHORT_BYTES = 20000 };
+    // The cached players are those in the slots of the pitcher to the runner on third.
+    enum { MAX_OBJECTS = 50, NUM_CACHED_PLAYERS = 13 };
+    // With fewer bytes left than this the ring starts over.
+    enum { MIN_FREE_BYTES = 5000 };
+
     cTimelineSampleBuffer* mBuffers[2];
-    TimelinePosePair mPoses[50];    // 0x008 what GetPoses found
+    TimelinePosePair mPoses[MAX_OBJECTS]; // 0x008 what GetPoses found
     int mActiveBufferIndex;         // 0x4B8
     cTPScene* mScene;
-    cPlayer* mPlayerBySlot[13];
+    cPlayer* mPlayerBySlot[NUM_CACHED_PLAYERS];
 };
 
 #endif

@@ -93,7 +93,8 @@ void cRecordCallbackDriver::Restart() {
 void cRecordCallbackDriver::QueueTextRequest(int mode, int sections, const unsigned short* text,
                                              const char* tag) {
     mRequestMode = mode;
-    mSessionIndex = mInputState = INPUT_NONE;
+    mInputState = INPUT_NONE;
+    mSessionIndex = 0;
     strcpy(mRequestTag, tag);
     SetRequestText(sections, text);
     SetPendingCallback(CARD_STEP_START, &cRecordCallbackDriver::Start);
@@ -216,9 +217,9 @@ void cRecordCallbackDriver::Update() {
             const unsigned short* option3 = GetSession()->GetOptionText(2);
             const unsigned short* option4 = GetSession()->GetOptionText(3);
             mTextCollection->CreateMessage(message, option1, option2, option3, option4);
-        }
-        else
+        } else {
             mTextCollection->CreateMessage(message);
+        }
         GetSession()->ClearMessage();
     }
 }

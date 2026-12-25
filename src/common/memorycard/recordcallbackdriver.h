@@ -23,10 +23,10 @@ public:
 
     // Says where a part of the file is in memory, or goes to when it is loaded.
     void SetRegion(void* bytes, int length, unsigned int region);
-    void SetRequestText(int kind, const unsigned short* text);
+    void SetRequestText(int sections, const unsigned short* text);
     // Begins the work anew.
     void Restart();
-    void QueueTextRequest(int mode, int kind, const unsigned short* text, const char* tag);
+    void QueueTextRequest(int mode, int sections, const unsigned short* text, const char* tag);
     // Goes on with the work and gives what is to be shown.
     cTextRecordSource* RebuildTextSource();
     // Takes the player's answer: the tag of the line or of the button. Whether it was expected.

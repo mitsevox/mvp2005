@@ -602,6 +602,7 @@ cTextRecordSource* cTextRecordCollection::CreateStepMessage(int step) {
         return mSource;
     }
 }
+
 // Asks a question, with its answers in the usual order or the other way round.
 cTextRecordSource* cTextRecordCollection::CreateQuestion(int question, bool reversed) {
     cTextRecordNode* record = 0;

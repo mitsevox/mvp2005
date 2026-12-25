@@ -539,8 +539,9 @@ cTimelineSamples::~cTimelineSamples()
 void cTimelineSamples::AllocateBuffers(int byteCapacity)
 {
     if (!mBuffers[0]) {
-        mBuffers[0] = new ((cMemHeap*)0) cTimelineSampleBuffer(1200, 50, byteCapacity);
-        mBuffers[1] = new ((cMemHeap*)0) cTimelineSampleBuffer(40, 0, 20000);
+        mBuffers[0] =
+            new ((cMemHeap*)0) cTimelineSampleBuffer(PLAY_FRAMES, PLAY_EVENTS, byteCapacity);
+        mBuffers[1] = new ((cMemHeap*)0) cTimelineSampleBuffer(SHORT_FRAMES, 0, SHORT_BYTES);
         Reset();
     }
 }
@@ -567,7 +568,7 @@ void cTimelineSamples::Reset()
     mActiveBufferIndex = 1;
     ActivateSecondaryBuffer();
     gReplayActive = 0;
-    for (unsigned int i = 0; i < 13; ++i) {
+    for (unsigned int i = 0; i < NUM_CACHED_PLAYERS; ++i) {
         mPlayerBySlot[i] = 0;
     }
 }
@@ -588,7 +589,7 @@ void cTimelineSamples::CaptureSample(const TimelineChunk* sample, int frame, flo
     cTimelineSampleBuffer* buffer = mBuffers[mActiveBufferIndex];
     unsigned char* begin = buffer->mDataCursor;
     unsigned int used = (begin - buffer->mData) + 1;
-    if ((unsigned int)buffer->mDataCapacity - used < 5000) {
+    if ((unsigned int)buffer->mDataCapacity - used < MIN_FREE_BYTES) {
         begin = buffer->mData;
     }
     unsigned char* end = begin + size;
@@ -931,7 +932,7 @@ void cTimelineSamples::ActivateSecondaryBuffer()
 // Looks up a player in the slot snapshot for the sampled scene.
 cPlayer* cTimelineSamples::GetCachedPlayer(unsigned int slot) const
 {
-    if (slot <= 12) {
+    if (slot < NUM_CACHED_PLAYERS) {
         return mPlayerBySlot[slot];
     }
     return 0;
