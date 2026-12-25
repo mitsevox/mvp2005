@@ -221,6 +221,9 @@ private:
     int mUnk11C;
 };
 
+// Has the driver look for the memory card.
+void fn_80174760(cRecordCallbackDriver* driver);
+
 // In progress. A node in the shared list of text records.
 class cTextRecordNode
 {

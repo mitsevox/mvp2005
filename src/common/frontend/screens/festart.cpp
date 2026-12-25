@@ -26,9 +26,7 @@ extern int gReturnsToStart;
 // How many demonstrations have been started.
 extern int gDemoCount;
 
-// Has the driver look for the memory card.
-void fn_80174760(cRecordCallbackDriver* driver);
-
+// Begins with the legal text. No question of the card's driver is up.
 cFEStart::cFEStart(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer)
     : cFESaveBase(name, visible, enabled, x, y, width, height, layer, false) {

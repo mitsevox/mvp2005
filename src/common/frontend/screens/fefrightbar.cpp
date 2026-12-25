@@ -35,6 +35,7 @@ extern "C" char* strlwr(char* text);
 // The text for how much the fans of a club care, which rates its owner.
 int GetFanInterestText(unsigned int team);
 
+// The panel begins with today's game of the major league club.
 cFEFRightBar::cFEFRightBar(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {

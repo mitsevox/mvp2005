@@ -173,7 +173,7 @@ private:
                      bool hasUniform, int updates);
     void UpdatePlayers();
     void UpdateElements();
-    int IsStill();
+    bool IsStill();
     void ShowRunner(int player, int base);
     void ResetPiece(int piece);
     void UpdateAfterMove(int updates);

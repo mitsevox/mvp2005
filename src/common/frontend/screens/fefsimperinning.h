@@ -5,8 +5,8 @@
 
 #include "common/frontend/fescreen.h"
 
-// Simulates a game of the franchise play by play while the user watches the line score and the two
-// pitchers. The user picks how fast it goes, and can step in to play on or to give orders.
+// Simulates a game of the franchise half an inning at a time while the user watches the line score
+// and the two pitchers. The user picks how fast it goes, and can step in to play on or to give orders.
 class cFEFsimperinning : public cFEMenuScreen {
 public:
     // What the buttons work on.
@@ -34,13 +34,13 @@ private:
     enum eCommand { COMMAND_ACCEPT, COMMAND_BACK, COMMAND_SWAP_STATISTICS };
     enum { SPEED_SLOW, SPEED_NORMAL, SPEED_FAST, NUM_SPEEDS };
 
-    static const float sPlayTimes[NUM_SPEEDS]; // seconds from one play to the next
+    static const float sPlayTimes[NUM_SPEEDS]; // seconds from one half inning to the next
 
     int mMode;
     int mIsGameOver; // stays 0: Update keeps the answer of the simulator to itself
     unsigned int mTeam; // the user's, or the all-star team of its league
     int mGame; // its place in the schedule, or kNoGame
-    float mTime; // since the last play
+    float mTime; // since the last half inning
     int mSpeed;
     int mUserSide;
     cFEGroup* mOptions;

@@ -170,7 +170,7 @@ enum eOffensePlay {
     kOffenseStealSecond,
     kOffenseStealThird,
     kOffenseStealHome,
-    kOffenseStealAll
+    kOffenseDoubleSteal
 };
 
 enum eDefensePlay {
@@ -240,6 +240,12 @@ public:
     char mPad14[0x104];
     int mPlay;          // 0x118 an eSimulatedPlay
 };
+
+// The simulator's substitutions: it finds somebody to play a position for a club, a pinch hitter for
+// the pitcher of the club at bat, or a new pitcher for the club in the field.
+int fn_80571F4C(cGameSimulator* simulator, int side, int position);
+int fn_80572710(cGameSimulator* simulator);
+int fn_80572CB0(cGameSimulator* simulator);
 
 // What keeps a club from playing.
 enum eRosterProblem {
@@ -679,10 +685,10 @@ public:
     int IsUserGame(int level);
     void SetUpUserGame(int level, int isSimulated, int hasFanInterest);
     void ShowSimulatedGame();
-    int SimulatePlay();
+    int SimulateHalfInning();
     int SimulateAtBat(int offensePlay, int defensePlay, int userSide);
     cBackend* ChooseFavorite();
-    void SimulateRest();
+    void SetUpSimulator();
     void FinishGame();
     void RecordUserGame();
 

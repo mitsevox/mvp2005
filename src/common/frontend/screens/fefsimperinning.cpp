@@ -22,6 +22,7 @@
 
 const float cFEFsimperinning::sPlayTimes[NUM_SPEEDS] = { 1.0f, 0.5f, 0.25f };
 
+// The groups are found once the layout is read.
 cFEFsimperinning::cFEFsimperinning(const char* name, bool visible, bool enabled, int x, int y,
                                    int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
@@ -48,8 +49,9 @@ void cFEFsimperinning::Init() {
     mRatingBoost = lbl_806192E0->mGames[0]->mGame.mState->mRatingBoost[TEAM_HOME];
 }
 
-// Shows the two clubs of the user's game with their pitchers. A game that begins is simulated from
-// here on; one that the user has stepped in to is over or goes on from where it stands.
+// Shows the two clubs of the user's game with their pitchers. A game that begins runs at once; one
+// that the user has stepped in to waits with the options. The simulator is set up again for a game
+// that the user has played a part of. When the game is over the results come up instead.
 void cFEFsimperinning::OnEnter() {
     cFEMenuScreen::OnEnter();
     FrontendAudio::Get()->Play(177);
@@ -106,14 +108,14 @@ void cFEFsimperinning::OnEnter() {
         mHomePitcher = ShowCurrentPitcher(mRightPlayer, TEAM_HOME, 0, 1);
         SetMode(MODE_INTERVENE);
     } else if (cFESettings::Get()->GetStamp() == FE_STAMP_SIM_RESUME_AFTER_INTERVENE) {
-        cSeason::Get()->SimulateRest();
+        cSeason::Get()->SetUpSimulator();
         ShowLineScore(lbl_806192E0->mGames[0], mIsGameOver,
                       GetPath("BOXSCORE/BOXSCOREGRID")->AsGridGroup(), 0, 0);
         mAwayPitcher = ShowCurrentPitcher(mLeftPlayer, TEAM_AWAY, 0, 1);
         mHomePitcher = ShowCurrentPitcher(mRightPlayer, TEAM_HOME, 0, 1);
         SetMode(MODE_INTERVENE);
     } else {
-        cSeason::Get()->SimulateRest();
+        cSeason::Get()->SetUpSimulator();
         ShowLineScore(lbl_806192E0->mGames[0], mIsGameOver,
                       GetPath("BOXSCORE/BOXSCOREGRID")->AsGridGroup(), 0, 1);
         mAwayPitcher = ShowCurrentPitcher(mLeftPlayer, TEAM_AWAY, 0, 1);
@@ -127,7 +129,7 @@ void cFEFsimperinning::OnExit() {
     cOnDemandManager::Get()->CancelLoads();
 }
 
-// Simulates the plays that are due at the speed that is picked and shows the score and the
+// Simulates the half innings that are due at the speed that is picked and shows the score and the
 // pitchers. The results come up when the game is over.
 void cFEFsimperinning::Update() {
     cFEMenuScreen::Update();
@@ -135,7 +137,7 @@ void cFEFsimperinning::Update() {
         int isOver = 0;
         mTime += 1.0f / 60.0f;
         while (mTime >= sPlayTimes[mSpeed]) {
-            isOver = cSeason::Get()->SimulatePlay();
+            isOver = cSeason::Get()->SimulateHalfInning();
             ShowLineScore(lbl_806192E0->mGames[0], isOver,
                           GetPath("BOXSCORE/BOXSCOREGRID")->AsGridGroup(), 0, 0);
             mAwayPitcher = ShowCurrentPitcher(mLeftPlayer, TEAM_AWAY, mAwayPitcher, 0);

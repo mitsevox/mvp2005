@@ -7,6 +7,7 @@
 #include "common/frontend/fespingroup.h"
 #include "common/audio/audio.h"
 
+// The list and the popup are found when the screen comes up.
 cFEVideoOptions::cFEVideoOptions(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), cFECardAccess(false) {
@@ -58,7 +59,7 @@ bool cFEVideoOptions::OnBack(int pad) {
     return true;
 }
 
-// Puts the options back.
+// Meant to put the options back, but what it calls is empty.
 bool cFEVideoOptions::OnButton2(int pad) {
     FrontendAudio::Get()->Play(157);
     Unk804DE138();
@@ -100,7 +101,8 @@ bool cFEVideoOptions::OnDownReleased(int pad) {
     return true;
 }
 
-// Turns the choice in the selected row back. The first row has one of its own.
+// Turns the choice in the selected row back. The first row has one of its own, but nothing sets how
+// many choices it has: the step divides by 0.
 bool cFEVideoOptions::OnLeft(int pad) {
     if (mCell->GetRow() == 0) {
         mLastChoice = mChoice;
@@ -119,7 +121,7 @@ bool cFEVideoOptions::OnLeftReleased(int pad) {
     return true;
 }
 
-// Turns the choice in the selected row on. The first row has one of its own.
+// Turns the choice in the selected row on. The first row divides by 0, as in OnLeft.
 bool cFEVideoOptions::OnRight(int pad) {
     if (mCell->GetRow() == 0) {
         mLastChoice = mChoice;
@@ -131,7 +133,8 @@ bool cFEVideoOptions::OnRight(int pad) {
     return true;
 }
 
-// Right was let go: the choice in the selected row stops turning on. The first row has none.
+// Right was let go: the choice in the selected row stops turning on. The first row has none. It looks
+// for "SG1" where the other three look for "SG".
 bool cFEVideoOptions::OnRightReleased(int pad) {
     if (mCell->GetRow())
         mCell->GetSelectedCell()->AsGroup()->Get("SG1", true)->AsSpinGroup()->OnNextReleased();

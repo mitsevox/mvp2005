@@ -178,7 +178,8 @@ void cPlayerStatPumperSubMenu::HandleButton(int button) {
 }
 
 // Lists the players of the user's organization and shows the first. Outside a franchise the front end's
-// debug menu is opened in its place.
+// debug menu is opened in its place. When no player is found there is no list, but ShowName and
+// ReadStats read from it all the same, at address 0.
 void cPlayerStatPumperSubMenu::Enter() {
     cMenuPages::Enter();
     if (!cFESettings::Get()->IsFranchise()) {

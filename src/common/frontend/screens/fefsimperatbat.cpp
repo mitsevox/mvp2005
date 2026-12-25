@@ -27,12 +27,8 @@
 #include <stdio.h>
 #include <string.h>
 
-// Substitutions of the simulator: it finds somebody to play a position for a club, a pinch hitter for
-// the pitcher of the club at bat, or a new pitcher for the club in the field.
-int fn_80571F4C(cGameSimulator* simulator, int side, int position);
-int fn_80572710(cGameSimulator* simulator);
-int fn_80572CB0(cGameSimulator* simulator);
-
+// The parts of the layout are found in Init, and the game in OnEnter. The user has not been told of
+// any player who is out.
 cFEFsimperatbat::cFEFsimperatbat(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
@@ -304,7 +300,8 @@ void cFEFsimperatbat::Update() {
 }
 
 // Accept gives the order that is picked, brings in the pitcher or sends the runner. Back leaves the
-// menu that is open, or the game.
+// menu that is open, or the game. The other two open the card of the two players, or of the pitcher
+// that the table is on, and change what is shown of the players.
 void cFEFsimperatbat::OnNavBar(int command, int pad) {
     cFEGridGroup* grid = 0;
     switch (command) {
@@ -456,7 +453,7 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
                 cFESettings::Get()->mData.mStealBatter =
                     mTeams[mBattingSide]->GetPlayerID(mTeams[mBattingSide]->GetCurrentBatterIndex());
                 SetMode(MODE_ORDERS);
-                PlayAtBat(1, kOffenseStealAll, kDefenseNormal);
+                PlayAtBat(1, kOffenseDoubleSteal, kDefenseNormal);
             } else if (!strcmp(order, "CANCEL")) {
                 FrontendAudio::Get()->Play(160);
                 SetMode(MODE_ORDERS);
@@ -902,7 +899,8 @@ void cFEFsimperatbat::PlayAtBat(int isPlayed, int offensePlay, int defensePlay) 
 }
 
 // Adds a text to what has happened, on lines that fit, and shows the last of it. Without a text it
-// only shows it.
+// only shows it. It breaks lines at spaces, so a word that is wider than the box would hold it up for
+// ever.
 void cFEFsimperatbat::AddText(unsigned short* text) {
     float left;
     float width = 0.0f;
@@ -910,7 +908,7 @@ void cFEFsimperatbat::AddText(unsigned short* text) {
     int length = USTR_strlen(mText);
     if (text) {
         int textLength;
-        while (textLength = USTR_strlen(text), length + textLength > MAX_TEXT
+        while (length + (textLength = USTR_strlen(text)) > MAX_TEXT
                && (pos = USTR_findchar(mText, '\n')) != 0xFFFF) {
             USTR_strcpy(mText, mText + pos + 1);
             length = USTR_strlen(mText);
@@ -2106,11 +2104,7 @@ void cFEFsimperatbat::MoveElement(int fromX, int fromY, int toX, int toY, cFEEle
             if (mPieces[i].mHasUniform) {
                 cFEGroup* home = mPieces[i].mElement->AsGroup()->Get("HOME", true)->AsGroup();
                 cFEGroup* away = mPieces[i].mElement->AsGroup()->Get("AWAY", true)->AsGroup();
-                int side;
-                if (mSidesChanged)
-                    side = mBattingSide == TEAM_HOME;
-                else
-                    side = mBattingSide;
+                int side = mSidesChanged ? mBattingSide == TEAM_HOME : mBattingSide;
                 if (side == TEAM_HOME) {
                     home->SetVisible(true);
                     away->SetVisible(false);
@@ -2222,7 +2216,7 @@ void cFEFsimperatbat::UpdateElements() {
 }
 
 // Whether no piece is on its way.
-int cFEFsimperatbat::IsStill() {
+bool cFEFsimperatbat::IsStill() {
     for (int i = 0; i < NUM_PIECES; i++) {
         if (mPieces[i].mIsActive)
             return false;
@@ -2369,7 +2363,8 @@ void cFEFsimperatbat::TellInjury(int rosterIndex) {
     popup->Open();
 }
 
-// The same for a player who was sent off.
+// Tells the user that one of their players was sent off, with the same choice. Only the controller that
+// the settings name may answer.
 void cFEFsimperatbat::TellEjection(int rosterIndex) {
     unsigned short text[500];
     unsigned short name[100];

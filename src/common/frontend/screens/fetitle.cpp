@@ -16,6 +16,7 @@
 // down when the console started (gc/platformmemory.cpp).
 extern int gProgressiveMode;
 
+// Has shown and asked nothing yet.
 cFETitle::cFETitle(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer)
     : cFESaveBase(name, visible, enabled, x, y, width, height, layer, true) {
@@ -96,9 +97,7 @@ void cFETitle::NextStep() {
     case STEP_NONE:
         break;
     case STEP_ASK_MODE: {
-        int wasOn = 0;
-        if ((long)OSGetResetCode() < 0 && OSGetProgressiveMode())
-            wasOn = 1;
+        int wasOn = (OSGetResetCode() & 0x80000000) && OSGetProgressiveMode();
         int isWanted = gProgressiveMode;
         int hasCable = VIGetDTVStatus() != 0;
         if (hasCable && isWanted && !wasOn) {

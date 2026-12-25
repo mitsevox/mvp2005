@@ -17,6 +17,7 @@
 
 #include <stdio.h>
 
+// The list begins sorted by the overall rating.
 cFEFRetirement::cFEFRetirement(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mCell(0),
@@ -59,7 +60,7 @@ void cFEFRetirement::OnEnter() {
     navBar->Attach(this);
     navBar->AddBack(COMMAND_BACK);
     navBar->AddAccept(COMMAND_ADVANCE);
-    navBar->Add(COMMAND_PLAYER_INFO, 8218, 1);
+    navBar->Add(2, 8218, COMMAND_SORT);
     cDatabaseTableManager* database = lbl_8061930C;
     cPickList<int>* players = cSeason::Get()->GetDraftPlayers();
     int firstDay = database->GetGameDay(0, kTeamLevelMajor);
@@ -117,7 +118,7 @@ void cFEFRetirement::OnEnter() {
     }
     mCell->SetHighlighted(true);
     if (mCell->GetRowCount() > 0)
-        navBar->Add(COMMAND_ADVANCE, 6703, 2);
+        navBar->Add(3, 6703, COMMAND_PLAYER_INFO);
 }
 
 // Forgets where the screen was opened from.
@@ -234,12 +235,12 @@ void cFEFRetirement::OnNavBar(int command, int pad) {
             unsigned int player;
             if (!mPlayerInfoBar->GetPlayer2()) {
                 player = mPlayers[row];
-                navBar->Add(COMMAND_ADVANCE, 14242, 2);
-                navBar->Remove(COMMAND_PLAYER_INFO);
+                navBar->Add(3, 14242, COMMAND_PLAYER_INFO);
+                navBar->Remove(2);
             } else {
                 player = 0;
-                navBar->Add(COMMAND_ADVANCE, 6703, 2);
-                navBar->Add(COMMAND_PLAYER_INFO, 8218, 1);
+                navBar->Add(3, 6703, COMMAND_PLAYER_INFO);
+                navBar->Add(2, 8218, COMMAND_SORT);
                 mCell->SetEnabled(true);
             }
             FrontendAudio::Get()->Play(163);
