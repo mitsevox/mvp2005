@@ -206,7 +206,7 @@ public:
     // Fills the list with the stadiums, by their own names or by their teams.
     virtual void AddStadiums(bool byTeam, bool withExtras, bool hideLocked);
     // Makes the entries the numbers from first to last, written with a printf format.
-    virtual void SetRange(const char* format, float first, float last, float step);
+    virtual void SetRange(float first, float last, float step, const char* format);
     virtual float GetNumber() { return mNumber; }
     virtual void SetNumber(float number);
     virtual float GetFirstNumber() { return mFirstNumber; }

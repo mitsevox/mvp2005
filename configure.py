@@ -438,23 +438,15 @@ cflags_realmemcard = ["-O2", "-fno-weak"]
 cflags_spch = ["-O2", "-G0", "-fno-strength-reduce"]
 
 
-# The units whose object gets data of dropped functions from the original (see GameObject).
-LEFTOVER_UNITS = {
-    line.split("\t")[0]
-    for line in (Path("config") / config.version / "leftover_data.tsv").read_text().splitlines()[1:]
-}
-
-
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
 # vtable and the functions the compiler writes itself stay in the DOL's asm and the object links
 # against them (tools/linkonce_data.py, which checks those functions against the original first,
 # and fails the build on a difference when the unit is Matching).
 # ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too. The strings
-# and constants it kept of the functions it dropped have no source: a Matching unit gets the ones
-# config/<ver>/leftover_data.tsv lists from the original (tools/leftover_data.py).
+# and constants it kept of the functions it dropped have no source: a unit gets the ones
+# config/<ver>/leftover_data.tsv lists from the original (tools/leftover_data.py). In a unit that is
+# not Matching, the tool first checks that every other byte of the section is right.
 def GameObject(status: bool, unit: str) -> Object:
-    if not status and unit in LEFTOVER_UNITS:
-        sys.exit(f"{unit} has rows in leftover_data.tsv, which only a Matching unit may have")
     strict = f"--strict --unit {unit} " if status else ""
     return Object(
         status,
@@ -463,11 +455,12 @@ def GameObject(status: bool, unit: str) -> Object:
             f"$python tools/linkonce_data.py {strict}{{out}}",
             *([f"$python tools/init_lists.py --unit {unit} {{out}}"] if status else []),
             f"$python tools/strip_unused.py --gcc --unit {unit} {{out}}",
-            *([f"$python tools/leftover_data.py --unit {unit} {{out}}"] if status else []),
+            f"$python tools/leftover_data.py {'' if status else '--unfinished '}--unit {unit} {{out}}",
         ],
         post_build_implicit=[
             *INIT_LISTS_IMPLICIT,
-            *([Path("tools/leftover_data.py"), Path("config") / config.version / "leftover_data.tsv"] if status else []),
+            Path("tools/leftover_data.py"),
+            Path("config") / config.version / "leftover_data.tsv",
         ],
     )
 

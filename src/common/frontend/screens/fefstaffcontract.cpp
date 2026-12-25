@@ -54,8 +54,8 @@ void cFEFStaffContract::OnEnter() {
     float lowest = base;
     float limit = highest;
     limit = tables->GetStaffSalary(tables->GetStaffSalarySteps(limit));
-    mSalaryList->SetRange("$", lowest, limit, step);
-    mTermList->SetRange("%.0f Y", 1.0f, 7.0f, 1.0f);
+    mSalaryList->SetRange(lowest, limit, step, "$");
+    mTermList->SetRange(1.0f, 7.0f, 1.0f, "%.0f Y");
     mStaffInfoBar = (cFEStaffInfoBar*)cFEManager::Get()->FindScreen("STAFFINFOBAR");
     mStaffInfoBar->ShowStaff(0, mPosition, mStaff, mPosition, 0, 1, 0, 0, 0, 0, 0);
     mStaffInfoBar->SelectSide(1);

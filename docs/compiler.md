@@ -239,8 +239,8 @@ Two build rules came with it (`GameObject` in `configure.py`):
   The dropped member's constants stay at the end of the object's `.rodata`, so extra constants there
   mean a helper is not a member of such a class (geomlib's `ScaleMeshArrays`, 2026-12-22).
 - **Data of dropped functions (2026-12-22).** ngcld drops an unused function but not its strings and
-  constants. `tools/leftover_data.py` copies those listed in `leftover_data.tsv` into a Matching
-  unit's object ([fidelity.md](fidelity.md) rule 4). It also drops the padding our object needs
+  constants. `tools/leftover_data.py` copies those listed in `leftover_data.tsv` into the unit's
+  object ([fidelity.md](fidelity.md) rule 4). It also drops the padding our object needs
   before a double only because the pieces before it are missing.
 - **Strings of header inlines (2026-12-22).** Our own object has them too: ProDG writes the strings
   of every inline a file's headers define, used or not, at the start of its `.rodata` in definition
