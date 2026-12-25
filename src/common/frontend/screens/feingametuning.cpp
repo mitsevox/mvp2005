@@ -242,7 +242,7 @@ void cFEIngameTuning::FillSliders() {
         int value = GetSceneAt(0)->mBackend->mSettings->GetTuning(sliders[i].mTuning, side, 0);
         cFETextList* list =
             mSliders->GetCell(i, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
-        list->SetRange("%.0f", -50.0f, 50.0f, 1.0f);
+        list->SetRange(-50.0f, 50.0f, 1.0f, "%.0f");
         list->SetNumber(value - 50);
     }
     for (i = 0; i < count; ++i)

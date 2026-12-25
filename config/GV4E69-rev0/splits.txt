@@ -217,6 +217,16 @@ common/debug/debug_all.cpp:
 	.data       start:0x806202A0 end:0x806215B8
 	.bss        start:0x80691614 end:0x80691DFC
 
+common/frontend/screens/screens_all.cpp:
+	.text       start:0x8043FDB8 end:0x8052A208
+	.rodata     start:0x805F3568 end:0x805FDA00
+	.bss        start:0x80691DFC end:0x80692668
+
+common/tourneylogic/tourneylogic_all.cpp:
+	.text       start:0x8052A208 end:0x805A2BC0
+	.rodata     start:0x805FDA00 end:0x80602ED0
+	.bss        start:0x80692668 end:0x80693C98
+
 linkonce/pool.s:
 	.text       start:0x803414A4 end:0x80365C10
 
@@ -2394,9 +2404,3 @@ libgcc/eabi.s:
 dolphin/vmbase/VMBase.c:
 	.text       start:0x8043F058 end:0x8043FDB8
 	.sbss       start:0x806EF970 end:0x806EF98C
-
-common/frontend/screens/screens_all.cpp:
-	.text       start:0x8043FDB8 end:0x8052A208
-
-common/tourneylogic/tourneylogic_all.cpp:
-	.text       start:0x8052A208 end:0x805A2BB0
