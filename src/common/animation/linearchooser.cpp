@@ -545,7 +545,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         COORD3 from = spot;
         COORD3 land = ball->GetPositionAfter(ball->GetRemainingTime());
         if (from != land) {
-            COORD3 closest = rules.Unk8020D028(player, from, land);
+            COORD3 closest = rules.FindNearestPointOnPath(player, from, land);
             const float range = 1296.0f;
             if (FlatLengthSquared(Subtract(position, closest)) < range)
                 side = 2;

@@ -1853,7 +1853,8 @@ void cAtBatOutcome::SendAtBatResult()
             RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
         } else if (!mSacrificeFly && !mSacrificeBunt) {
             COORD2 target = mScene->mUnk700->mPitcherAI->GetTarget();
-            cHitResultEvent event(HIT_NONE, batterID, pitcherID, target);
+            cHitResultEvent event;
+            event.Set(HIT_NONE, batterID, pitcherID, target);
             if (mScene->mUnk700->GetBatterRunning() == 1) {
                 if (batter->mSafeTime != 0.0f)
                     RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
