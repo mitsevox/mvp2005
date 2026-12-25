@@ -2,6 +2,7 @@
 #ifndef VIEWVOLUME_H
 #define VIEWVOLUME_H
 
+#include "eagl/viewport.h"
 #include "realcore/realmath.h"
 
 // A side of the volume. A point is in front of it, on the inside, when its dot product with the normal
@@ -23,22 +24,10 @@ public:
     bool IsBoxVisible(const COORD3& low, const COORD3& high) const;
 
 private:
-    // The angles between the middle of the picture and its sides. The left and the bottom are below zero.
-    // No known code reads the cosines.
-    float mTanLeft;   // 0x00
-    float mCosLeft;   // 0x04
-    float mTanRight;  // 0x08
-    float mCosRight;  // 0x0C
-    float mTanTop;    // 0x10
-    float mCosTop;    // 0x14
-    float mTanBottom; // 0x18
-    float mCosBottom; // 0x1C
-    // How far each side is from the middle of the view port. 1 is where it is when nothing is off the
-    // screen.
-    float mLeft;      // 0x20
-    float mRight;     // 0x24
-    float mTop;       // 0x28
-    float mBottom;    // 0x2C
+    // The same as a view port keeps for itself, but worked out again here. The tangents of the left and the
+    // bottom are below zero. A scale is 1 when nothing on that side is off the screen. No known code reads
+    // the sines.
+    EAGLInternal::VPCullData mCullData; // 0x00
     cViewPlane mTopPlane;    // 0x30
     cViewPlane mBottomPlane; // 0x40
     cViewPlane mLeftPlane;   // 0x50

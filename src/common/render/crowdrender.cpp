@@ -90,7 +90,6 @@ extern bool gDraw3DCrowd;
 extern bool gDraw3DCrowdInPlays;
 extern bool gOverride3DCrowdFrame;
 extern int g3DOverrideFrame;
-extern int gFrameStep;
 
 // The spectators start seated, in a full ballpark.
 cCrowdRender::cCrowdRender(cTPScene* scene) : cAnimClient(16, scene), mIsShown(0)

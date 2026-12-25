@@ -32,8 +32,6 @@ extern float gFlagFrameRates[NUM_FLAG_ANIMS + 1];
 // Worked out of them by Reset.
 extern float gFlagLengths[NUM_FLAG_ANIMS]; // from the first frame to the last
 
-extern int gFrameStep;
-
 // The flags have no model until the ballpark is loaded, which also tells how strong the wind is.
 cFlagRender::cFlagRender(cTPScene* scene) : cAnimClient(16, scene)
 {
@@ -199,8 +197,9 @@ void cFlagRender::Update()
     }
 }
 
-// Reads the flags. The file starts with their number, up to 32. Then each has a line: which half of the
-// texture it shows, its scale, its place and how far it is ahead of the others.
+// Reads the flags. The file starts with their number. It should be 32 at most, but nothing looks at the
+// answer that says so. Then each has a line: which half of the texture it shows, its scale, its place and
+// how far it is ahead of the others.
 void FlagModelBinding::Load(const char** cursor, unsigned int* remaining)
 {
     int count = 2;
@@ -266,8 +265,9 @@ void cFlagRender::SetModel(FlagModelBinding* model)
 // Writes where the waving is into a replay.
 int cFlagRender::SavePose(unsigned int** stream)
 {
-    cFlagPose** pose = (cFlagPose**)stream;
-    *(*pose)++ = mShown;
+    cFlagPose* out = (cFlagPose*)*stream;
+    *out++ = mShown;
+    *stream = (unsigned int*)out;
     return 1;
 }
 
@@ -296,7 +296,7 @@ void cFlagRender::CopyTrack(int track)
     *state = mTracks[cSceneBase::kMainLayer];
 }
 
-// Draws the small flags as they are in a layer's sample. The big ones stay as they were: their place is in
+// Shows the small flags as they are in a layer's sample. The big ones stay as they were: their place is in
 // the sample too, but it is not taken out. The second sample and the weight are not used.
 void cFlagRender::ApplyTrack(int track)
 {
