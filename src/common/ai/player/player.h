@@ -482,11 +482,12 @@ public:
     float GetInfieldFeet() { return sInfieldFeet; }
     float GetShallowFeet() { return sShallowFeet; }
     float GetShallowTime() { return sShallowTime; }
-    // These two are in inches, as positions are.
+    // These three are in inches, as positions are.
     float GetThrowTargetHeight() { return sThrowTargetFeet * 12.0f; }
+    float GetReturnExtraHeight() { return sReturnExtraFeet * 12.0f; }
     float GetRelayMinimumDistance() { return sRelayMinimumFeet * 12.0f; }
 
-    static float sUnkD55C;
+    static float sReturnExtraFeet;
     static float sThrowTargetFeet;
     static float sUnkD564;
     static float sUnkD568;
@@ -2158,11 +2159,14 @@ public:
 
     float GetHighestMeter() { return sHighestMeter; }
     float GetUnkD610() { return sUnkD610; }
+    // Where the meter stops for the worst throw a fielder can be expected to make, and the best.
+    float GetWorstThrowMeter() { return sWorstThrowMeter; }
+    float GetBestThrowMeter() { return sBestThrowMeter; }
 
 private:
     static const char* sClassName; // the name the game looks the settings up by
-    static float sUnkD600;
-    static float sUnkD604;
+    static float sWorstThrowMeter;
+    static float sBestThrowMeter;
     static float sUnkD608;
     static float sUnkD60C;
     static float sUnkD610;

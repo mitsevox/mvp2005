@@ -16,6 +16,7 @@ class cTPScene;
 
 // What becomes of a pitch the batter lets by. The names are ours.
 enum ePitchCatch {
+    PITCH_CATCH_NONE = 10,          // no pitch has come yet
     PITCH_CATCH_HELD = 11,          // caught
     PITCH_CATCH_MISSED = 12,        // within reach, but it gets by
     PITCH_CATCH_HARMLESS = 13,      // it gets by with nobody on base and fewer than two strikes

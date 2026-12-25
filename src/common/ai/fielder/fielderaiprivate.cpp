@@ -48,12 +48,6 @@ static inline int ReadBaseControl(int controller)
 // The name is ours.
 extern const float gRubberDistance;
 
-// Whether a point is to the left of a line from home plate, looking out from there.
-static inline bool IsLeftOf(COORD3 line, COORD3 point)
-{
-    return line.x * point.z - line.z * point.x < 0.0f;
-}
-
 // The goal of a standing player's action, or 0 when the player is doing something else.
 static inline cActionGoalUnk2* GetStandGoal(cPlayerAction* action)
 {
