@@ -1,6 +1,6 @@
 // Both SN maps identify the stream service and slot helpers in sst.o.
 #include "sndstream.h"
-#include "realcore/realfile/stream_chunk.h"
+#include "realcore/realfile/stream.h"
 
 #include <string.h>
 
@@ -84,8 +84,91 @@ void SNDSTRMI_framescallback(int, int frames, void *client) {
     } while (frames != 0);
 }
 
-int SNDSTRMI_parseheader(int handle, STREAMCHUNKHDR *chunk);
-void SNDSTRMI_parsedata(SNDSTREAMCHANNEL *stream, STREAMCHUNKHDR *chunk);
+// Reads the format of the next sound. Playback starts at once, or when the sound before it, of another format, is over.
+int SNDSTRMI_parseheader(int handle, STREAMCHUNKHDR *chunk) {
+    SNDSTREAMCHANNEL *stream = lbl_8069CADC.pssc[handle];
+    SNDSAMPLEDESC description;
+    int entry = 0;
+
+    if (!stream->parsingrequest) {
+        stream->parsingrequest = (Snd::SNDSTREAMREQUEST *)stream->allocatedrequests.phead;
+    } else {
+        stream->parsingrequest = (Snd::SNDSTREAMREQUEST *)stream->parsingrequest->node.pnext;
+    }
+    Snd::SNDSTREAMREQUEST *request = (Snd::SNDSTREAMREQUEST *)stream->parsingrequest;
+    SNDI_patchtohdr(0, (TAGGEDPATCH *)(chunk + 1), &stream->newsf, &stream->newsa, &description, (unsigned char *)&request->isgeneric);
+    request->totalframes = description.totalframes;
+    request->continuation = 0;
+    while (stream->newsa.puserdata[entry]) {
+        SNDUSERDATACBINFO info;
+        info.type = 3;
+        info.pdata = stream->newsa.puserdata[entry];
+        info.size = stream->newsa.userdatasize[entry];
+        info.sndstrmrequest = request->sndrequesthandle;
+        stream->newsa.puserdata[entry] = 0;
+        stream->newsa.userdatasize[entry] = 0;
+        ++entry;
+        for (int client = 0; client < sndgs.numuserdataclients; ++client) {
+            sndgs.userdataclient[client](&info);
+        }
+    }
+    STREAM_release(stream->streamhandle, chunk);
+    request->avgdatarate = SNDSTRMI_calcdatarate(&stream->newsf);
+    if (memcmp(&stream->cursf, &stream->newsf, sizeof(stream->cursf)) != 0
+        || memcmp(&stream->cursa, &stream->newsa, sizeof(stream->cursa)) != 0 || stream->newsa.ptsdata[0]) {
+        if (stream->cursf.samplerate) {
+            stream->state = 2;
+            return 0;
+        }
+        stream->cursf = stream->newsf;
+        stream->cursa = stream->newsa;
+        stream->newsa.ptsdata[0] = 0;
+    }
+    if (stream->state != 1) {
+        SNDSTRMI_startstream(stream);
+        stream->state = 1;
+    }
+    return 0;
+}
+
+// Submits the samples of a data chunk for playback. The packet returns the chunk when it was heard.
+void SNDSTRMI_parsedata(SNDSTREAMCHANNEL *stream, STREAMCHUNKHDR *chunk) {
+    Snd::SNDSTREAMREQUEST *request = (Snd::SNDSTREAMREQUEST *)stream->parsingrequest;
+    SNDSTREAMDATACHUNK *data = (SNDSTREAMDATACHUNK *)chunk;
+    SNDPACKET packet;
+    int value;
+    int *words;
+
+    // The numbers of a file made for every platform are big-endian, as this one's own are, so both kinds read alike.
+    if (request->isgeneric) {
+        value = data->frames;
+        packet.numframes = value;
+    } else {
+        packet.numframes = data->frames;
+    }
+    words = data->sampleOffsets;
+    char *samples = (char *)(words + stream->cursf.channels);
+    for (int i = 0; i < stream->cursf.channels; ++i) {
+        if (request->isgeneric) {
+            value = words[i];
+            packet.psamples[i] = samples + value;
+        } else {
+            packet.psamples[i] = samples + words[i];
+        }
+    }
+    if (!packet.numframes) {
+        STREAM_release(stream->streamhandle, chunk);
+        return;
+    }
+    // SNDSTRMI_releasecallback finds the chunk in front of the samples, and the stream in the chunk.
+    words = (int *)packet.psamples[0];
+    words[-1] = (int)chunk;
+    *(int *)chunk->tag = request->sndrequesthandle;
+    request->outstandingframes += packet.numframes;
+    packet.continuation = request->continuation;
+    SNDPKTPLAY_submit(stream->packetinstancehandle, &packet);
+    request->continuation = 1;
+}
 
 // Routes packet chunks to their decoder and releases tags the channel cannot use.
 int SNDSTRMI_parsechunk(int handle, STREAMCHUNKHDR *chunk) {
@@ -102,6 +185,32 @@ int SNDSTRMI_parsechunk(int handle, STREAMCHUNKHDR *chunk) {
         STREAM_release(stream->streamhandle, chunk);
     }
     return 1;
+}
+
+// Reports whether a request still waits: for good, or until enough of it is read to play for its hold time.
+bool SNDSTRMI_isheld(SNDSTREAMCHANNEL *stream) {
+    Snd::SNDSTREAMREQUEST *request = (Snd::SNDSTREAMREQUEST *)stream->parsingrequest;
+    if (request && request->avgdatarate) {
+        if (request->holdtime < 0) {
+            return true;
+        }
+        if (request->holdtime != 0) {
+            unsigned int bytes = STREAM_gettable(stream->streamhandle);
+            if (bytes > 4000000) {
+                bytes = 4000000;
+            }
+            if (bytes * 1000 / request->avgdatarate >= (unsigned int)request->holdtime || STREAM_state(stream->streamhandle) == 2) {
+                request->holdtime = 0;
+                return false;
+            }
+            if (stream->freerequests.items <= 0 && STREAM_state(stream->streamhandle) == 0) {
+                request->holdtime = 0;
+            } else {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 // Counts allocated stream slots within the sound system's configured capacity.

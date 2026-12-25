@@ -1,5 +1,6 @@
 #include "snd/sndstream.h"
-#include "realcore/realfile/stream_chunk.h"
+#include "realcore/realfile/stream.h"
+#include "snd/satospkr.h"
 
 #include <string.h>
 
@@ -34,6 +35,91 @@ int SNDSTRMI_queue(int sndstreamhandle, int holdtime, char *filename, int reques
     slot->sndrequesthandle = stream->lastsndrequesthandle | sndstreamhandle;
     slot->holdtime = holdtime;
     int handle = slot->sndrequesthandle;
+    SNDSYS_leavecritical();
+    return handle;
+}
+
+// Lays a sound stream out in the caller's memory: its state, effects levels, requests, packets, and, unless it takes
+// its sound from another file stream, a file stream of its own in what is left.
+int SNDSTRMI_create(SNDPLAYOPTS *pspo, int maxrequests, int maxchunks, void *pmem, int memsize, STREAMHANDLE streamhandle, int fromtap) {
+    int i;
+
+    SNDSYS_entercritical();
+    for (i = 0; i < sndgs.sso.set.maxstreams; ++i) {
+        if (!lbl_8069CADC.pssc[i]) {
+            goto success;
+        }
+    }
+    SNDSYS_leavecritical();
+    return SNDERR_ALLOCATE;
+
+success:
+    int handle = i;
+    SNDSTREAMCHANNEL *stream = (SNDSTREAMCHANNEL *)pmem;
+    pmem = (char *)pmem + sizeof(*stream) + lbl_80625448 * sizeof(Snd::SNDSTREAMFXVOLUME);
+    memsize -= sizeof(*stream) + lbl_80625448 * sizeof(Snd::SNDSTREAMFXVOLUME);
+    memset(stream, 0, sizeof(*stream));
+    Snd::SNDSTREAMFXVOLUME *fxVolumes = (Snd::SNDSTREAMFXVOLUME *)(stream + 1);
+
+    Snd::SNDSTREAMREQUEST *requests = (Snd::SNDSTREAMREQUEST *)pmem;
+    pmem = (char *)pmem + maxrequests * sizeof(Snd::SNDSTREAMREQUEST);
+    memsize -= maxrequests * sizeof(Snd::SNDSTREAMREQUEST);
+
+    void *packets = pmem;
+    int packetsSize = SNDPKTPLAY_overhead(maxchunks);
+    pmem = (char *)pmem + packetsSize;
+    memsize -= packetsSize;
+
+    SNDLINKI_init(&stream->allocatedrequests);
+    SNDLINKI_init(&stream->freerequests);
+    for (i = 0; i < maxrequests; ++i) {
+        SNDLINKI_push(&stream->freerequests, &requests[i].node);
+    }
+    stream->packetinstancehandle =
+        SNDPKTPLAY_create(SNDSTRMI_releasecallback, SNDSTRMI_framescallback, stream, packets, SNDPKTPLAY_overhead(maxchunks));
+    if (stream->packetinstancehandle < 0) {
+        SNDSYS_leavecritical();
+        return stream->packetinstancehandle;
+    }
+    if (fromtap) {
+        stream->streamhandle = streamhandle;
+        stream->fromtap = 1;
+    } else {
+        int created = STREAM_create(maxrequests + 2, 1, 1, pmem, memsize);
+        if (!created) {
+            SNDPKTPLAY_destroy(stream->packetinstancehandle);
+            SNDSYS_leavecritical();
+            return SNDERR_ALLOCATE;
+        }
+        stream->streamhandle = created;
+        stream->fromtap = 0;
+    }
+    stream->lastsndrequesthandle = 0;
+    stream->shandle = -1;
+    stream->po = *pspo;
+    stream->pFxVolume = fxVolumes;
+    for (i = 0; i < lbl_80625448; ++i) {
+        stream->pFxVolume[i].fxLevel = stream->po.fxlevel0 * (1.0f / 127.0f);
+    }
+    float vol = pspo->vol * (1.0f / 127.0f);
+    for (i = 0; i < Snd::CHANNEL_MAX; ++i) {
+        Snd::StreamSourceChannelState *source = &stream->sourceChannelState[i];
+        source->sourceChannel = i;
+        source->vol = vol;
+        source->isDirect = 0;
+        source->azimuth = Snd::AZIMUTH_DEFAULT;
+    }
+    stream->useOldAzimuthBehaviour = 1;
+    if (SNDSTRMI_numcreated() == 0) {
+        iSNDserveraddclient(SNDSTRMI_service);
+        sndgs.streamrestore = SNDSTRMI_destroyall;
+    }
+    lbl_8069CADC.pssc[handle] = stream;
+    if (!fromtap) {
+        SNDSTRM_setgreedylevel(handle, STREAM_buffersize(stream->streamhandle) / 3);
+    }
+    stream->newsa.ptsdata[0] = 0;
+    SNDSTRM_purge(handle);
     SNDSYS_leavecritical();
     return handle;
 }
@@ -135,4 +221,109 @@ int SNDSTRM_autovol(int sndStrmHandle, int time, int targetVol) {
         }
     }
     return SND_OK;
+}
+
+// Turns a source channel of a stream to an angle in degrees, or turns the whole sound by that angle.
+int SNDSTRM_setazimuth(int sndStrmHandle, Snd::Channel sourceChannel, float azimuth) {
+    int i;
+
+    SNDSTREAMCHANNEL *stream = SNDSTRMI_getstreamptr(sndStrmHandle);
+    if (!stream) {
+        return SNDERR_INV_PARAM;
+    }
+    unsigned short angle = Snd::Util::Az360To65536(azimuth);
+    stream->useOldAzimuthBehaviour = 0;
+    if (sourceChannel == Snd::CHANNEL_ALL) {
+        float sourceAzimuth;
+        if (azimuth == Snd::AZIMUTH_DEFAULT) {
+            sourceAzimuth = Snd::AZIMUTH_DEFAULT;
+        } else {
+            sourceAzimuth = azimuth;
+        }
+        for (int channel = 0; channel < Snd::CHANNEL_MAX; ++channel) {
+            Snd::StreamSourceChannelState *source = &stream->sourceChannelState[channel];
+            source->isDirect = 0;
+            source->azimuth = sourceAzimuth;
+        }
+    } else {
+        Snd::StreamSourceChannelState *source = &stream->sourceChannelState[sourceChannel];
+        if (azimuth == Snd::AZIMUTH_DEFAULT) {
+            source->azimuth = Snd::AZIMUTH_DEFAULT;
+            source->isDirect = 0;
+        } else {
+            source->azimuth = azimuth;
+            source->isDirect = 1;
+        }
+    }
+    int master = SNDVOICEI_get(stream->shandle);
+    if (master < 0) {
+        return SND_OK;
+    }
+    CHANPUB *masterVoice = &sndgs.chan[master];
+    if (sourceChannel == Snd::CHANNEL_ALL) {
+        if (azimuth == Snd::AZIMUTH_DEFAULT) {
+            const unsigned char *azimuths = lbl_80609910[Snd::gFoldDownTarget][masterVoice->numchan - 1];
+            for (i = 0; i < masterVoice->numchan; ++i) {
+                int voice = masterVoice->voices[i];
+                sndgs.chan[voice].azimuth = azimuths[i] << 8;
+                Snd::Hal::SetPan(voice);
+            }
+        } else {
+            const unsigned char *offsets = lbl_806099A0[stream->cursf.channels - 1];
+            for (i = 0; i < masterVoice->numchan; ++i) {
+                int voice = masterVoice->voices[i];
+                sndgs.chan[voice].azimuth = angle + (offsets[i] << 8);
+                Snd::Hal::SetPan(voice);
+            }
+        }
+    } else {
+        int index = Snd::gChannelToVoiceIndexLut[masterVoice->numchan - 1][sourceChannel];
+        int voice = masterVoice->voices[index];
+        CHANPUB *channel = &sndgs.chan[voice];
+        if (index != Snd::NO_VOICE) {
+            if (azimuth == Snd::AZIMUTH_DEFAULT) {
+                const unsigned char *azimuths = lbl_80609910[Snd::gFoldDownTarget][masterVoice->numchan - 1];
+                channel->azimuth = azimuths[index] << 8;
+            } else {
+                channel->azimuth = angle;
+            }
+            Snd::Hal::SetPan(voice);
+        }
+    }
+    return SND_OK;
+}
+
+// Moves a fading source channel one step nearer to its target volume, and stops when it is there.
+void Snd::StreamFader(void *pClientData) {
+    StreamSourceChannelState *source = (StreamSourceChannelState *)pClientData;
+
+    source->vol += source->fader.incrementPerUpdate;
+    if (source->fader.incrementPerUpdate < 0.0f) {
+        if (source->vol <= source->fader.targetVol) {
+            source->vol = source->fader.targetVol;
+            source->fader.incrementPerUpdate = 0.0f;
+        }
+    } else if (source->vol >= source->fader.targetVol) {
+        source->vol = source->fader.targetVol;
+        source->fader.incrementPerUpdate = 0.0f;
+    }
+    SNDSTREAMCHANNEL *stream = (SNDSTREAMCHANNEL *)((char *)source - (offsetof(SNDSTREAMCHANNEL, sourceChannelState) + source->sourceChannel * sizeof(StreamSourceChannelState)));
+    int master = SNDVOICEI_get(stream->shandle);
+    if (master >= 0) {
+        CHANPUB *masterVoice = &sndgs.chan[master];
+        int index = gChannelToVoiceIndexLut[masterVoice->numchan - 1][source->sourceChannel];
+        if (index != NO_VOICE) {
+            int voice = masterVoice->voices[index];
+            CHANPUB *channel = &sndgs.chan[voice];
+            channel->programmedVol = source->vol;
+            Util::FastVol(channel);
+            Hal::SetVol(voice);
+            for (int fx = 0; fx < lbl_80625448; ++fx) {
+                SNDPLATFORM_setfxlevel(master, fx);
+            }
+        }
+    }
+    if (source->fader.incrementPerUpdate == 0.0f) {
+        Util::RemoveVariableTimerClient(&source->fader.variableTimerClient);
+    }
 }

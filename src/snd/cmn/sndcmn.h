@@ -344,6 +344,19 @@ typedef struct SNDLINKLIST {
 
 void SNDAEMSI_timerupdate(void *pClientData);
 
+// Decl: 1041
+inline int SNDI_ftoiround(float val) {
+    int result;
+
+    if (val >= 0.0f) {
+        result = static_cast<int>(val + 0.5f);
+    } else {
+        result = static_cast<int>(val - 0.5f);
+    }
+
+    return result;
+}
+
 namespace Snd {
 
 // total size: 0x10
@@ -359,14 +372,23 @@ extern CListDStack gVariableTimerList;
 extern float gMasterVol;
 extern const signed char gChannelToVoiceIndexLut[6][6];
 
+// Stands in gChannelToVoiceIndexLut for an output channel that the sound has no voice for.
+enum {
+    NO_VOICE = -128
+};
+
 // total size: 0x1
 // Decl: 1268
 struct Util {
     static void ReallocBuf(void **buffer, int *curSize, int newMinSize, int sizeofDataType);
 
-    static unsigned short Az360To65536(float azimuth) {}
+    static unsigned short Az360To65536(float azimuth) {
+        return SNDI_ftoiround(azimuth * (65536.0f / 360.0f));
+    }
 
-    static float Az65536To360(unsigned short azimuth) {}
+    static float Az65536To360(unsigned short azimuth) {
+        return (unsigned int)azimuth * (360.0f / 65536.0f);
+    }
 
     static void FastVol(struct CHANPUB *pVoice) {
         pVoice->finalvol = pVoice->programmedVol * gMasterVol;
@@ -501,19 +523,6 @@ extern FoldDownTarget gFoldDownTarget;
 
 }; // namespace Snd
 
-// Decl: 1041
-inline int SNDI_ftoiround(float val) {
-    int result;
-
-    if (val >= 0.0f) {
-        result = static_cast<int>(val + 0.5f);
-    } else {
-        result = static_cast<int>(val - 0.5f);
-    }
-
-    return result;
-}
-
 inline int SNDI_ftoitruncpositive(float val) {
     return SNDI_ftoiround(val - 0.5f);
 }
@@ -593,6 +602,12 @@ int SNDPKTPLAYI_voicetopackethandle(int voice);
 // spat2hdr.c
 void SNDI_patchtohdr(void *pbank, TAGGEDPATCH *ptp, SNDSAMPLEFORMAT *pssf, SNDSAMPLEATTR *pssa, SNDSAMPLEDESC *pssd, unsigned char *isgeneric);
 
+namespace Sndgendef {
+struct GENTAGGEDPATCH; // A patch that a generator made.
+}
+
+void SNDI_patchtohdrgen(void *, Sndgendef::GENTAGGEDPATCH *patch, SNDSAMPLEFORMAT *format, SNDSAMPLEATTR *attributes, SNDSAMPLEDESC *description);
+
 // smemman.c
 void SNDMEMI_free(void *paddr);
 void *SNDMEMI_allocz(int size);
@@ -614,6 +629,7 @@ unsigned int iSNDrandom();
 
 // snddrv.c
 int SNDPLATFORM_setpitch(int voice);
+int SNDPLATFORM_playtimbre(SNDIPATCHHEADER *header, void *data, int voice, int timemult, int lowpass, int highpass);
 int SNDPLATFORM_timemult(int voice, int timemult);
 int SNDPLATFORM_setfxlevel(int voice, int bus);
 void SNDPLATFORM_lowpass(int voice, int cutofffreq);
@@ -621,6 +637,14 @@ void SNDPLATFORM_highpass(int voice, int cutofffreq);
 int SNDPLATFORM_filteradd(int voice, SNDFILTERDEF *filter);
 int SNDPLATFORM_getcurframe(int voice);
 unsigned int SNDPLATFORM_memalloc(int playloc, int size);
+
+// What SNDbankadd says has to stay in memory: only the header, when the samples went to the sound memory, or the
+// whole bank.
+enum {
+    SNDBANK_KEEPHEADER = 7,
+    SNDBANK_KEEPALL = 8
+};
+
 unsigned int SNDPLATFORM_memfree(int playloc, unsigned int addr);
 int SNDPLATFORM_memlimits(int startaddr, int endaddr);
 int SNDPLATFORM_memlargestunused(int *paddr);
@@ -658,7 +682,15 @@ int SNDBANKI_playpatch(void *psampledata, TAGGEDPATCH *ptp, int bhandle, int pat
 void iSNDcalcpitch(int chan);
 int iSNDdetunetolinear(int detune);
 
+// Unk803B4160.c
+void iSNDcalcvol(int chan);
+
 // srender.c
+int SNDBANKI_findfreekey();
+int SNDBANKI_playtimbre(int bhandle, int patnum, void *psampledata, SNDPLAYOPTS *pspo, SNDIPATCHHEADER *pph, int key, int velocity, int detune);
+int SNDI_pantoazimuth(int pan);
+int randrange(int range);
+
 int SNDI_validrendermode(int *prenderindex, SNDIPATCHHEADER *pph);
 
 #ifdef __cplusplus
@@ -729,6 +761,9 @@ int SNDmemlargestunused(int *paddr);
 
 // filesys_c
 int FILESYS_opstatus(int ophandle);
+
+// sover.c
+extern "C" int SNDover(int handle);
 
 // sstop.c
 int SNDstop(int shandle);

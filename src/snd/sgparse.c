@@ -2,13 +2,8 @@
 // The adjacent retail entry at 0x803B7FA8 has unresolved ownership.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/sndtag.h"
-#include "snd/sndo.h"
 
 #include <string.h>
-
-namespace Sndgendef {
-struct GENTAGGEDPATCH;
-}
 
 // Applies defaults and reads tagged overrides for a generated sample.
 void SNDI_patchtohdrgen(void *, Sndgendef::GENTAGGEDPATCH *patch, SNDSAMPLEFORMAT *format,

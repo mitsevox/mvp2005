@@ -3,6 +3,16 @@
 #include "snd/sndmixer.h"
 #include "snd/sndstream.h"
 
+#include <string.h>
+
+// How many frames the mixer works on: the start of a block, in which a voice's gains move to new values, a whole
+// block, and the most that one call mixes.
+enum {
+    MIX_RAMP_FRAMES = 16,
+    MIX_BLOCK_FRAMES = 160,
+    MIX_MAX_FRAMES = 320
+};
+
 MIXUNPACKREGISTRY lbl_806AA2D4;
 
 // Fades the previous sample out across the first sixteen samples of the next mix block.
@@ -51,6 +61,45 @@ void MIXI_interpolatemix(float from, float to, float *input, float *output) {
 extern "C" void SNDMIX_setmasterlowpass(float) {
 }
 
+// Mixes a voice's first sixteen frames while its gains move to their new values. Returns the frames mixed,
+// or zero when the voice had no sound left.
+int SNDMIXI_volramp(SNDMIXVOICE *voice) {
+    int i;
+    if (voice->filter->filter(voice->filter, MIX_RAMP_FRAMES, lbl_806AA2D4.work[0], lbl_806AA2D4.work[1], 0) <= 0) {
+        for (i = 0; i < lbl_80625448; ++i) {
+            voice->previousWetGain[i] = voice->wetGain[i];
+        }
+        for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
+            voice->previousDryGain[i] = voice->dryGain[i];
+        }
+        return 0;
+    }
+    voice->lastSample = lbl_806AA2D4.work[1][MIX_RAMP_FRAMES - 1];
+    for (i = 0; i < lbl_80625448; ++i) {
+        if (lbl_806AA2D4.fx[i]) {
+            if (voice->previousWetGain[i] != voice->wetGain[i]) {
+                MIXI_interpolatemix(voice->previousWetGain[i], voice->wetGain[i], lbl_806AA2D4.work[1],
+                                    lbl_806AA2C4.inputs[i]);
+                voice->previousWetGain[i] = voice->wetGain[i];
+            } else if (voice->wetGain[i] != 0.0f) {
+                lbl_806AA2D4.mixSamples(MIX_RAMP_FRAMES, lbl_806AA2D4.work[1], lbl_806AA2C4.inputs[i],
+                                        voice->wetGain[i]);
+            }
+        }
+    }
+    for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
+        if (voice->previousDryGain[i] != voice->dryGain[i]) {
+            MIXI_interpolatemix(voice->previousDryGain[i], voice->dryGain[i], lbl_806AA2D4.work[1],
+                                lbl_806AA2D4.mix[i]);
+            voice->previousDryGain[i] = voice->dryGain[i];
+        } else if (voice->dryGain[i] != 0.0f) {
+            lbl_806AA2D4.mixSamples(MIX_RAMP_FRAMES, lbl_806AA2D4.work[1], lbl_806AA2D4.mix[i],
+                                    voice->dryGain[i]);
+        }
+    }
+    return MIX_RAMP_FRAMES;
+}
+
 // Supplies zeroed work memory to the mixer callbacks.
 void *SNDI_New(unsigned int bytes) {
     return SNDMEMI_allocz(bytes);
@@ -59,6 +108,168 @@ void *SNDI_New(unsigned int bytes) {
 // Releases work memory allocated through the mixer callback.
 void SNDI_Delete(void *memory) {
     SNDMEMI_free(memory);
+}
+
+// The memory for the voices, each with an old and a new gain for every effects bus.
+static inline int MIXI_voicebytes(int voices, int buses) {
+    return voices * sizeof(SNDMIXVOICE) + buses * sizeof(float) * voices + buses * sizeof(float) * voices;
+}
+
+// Sets up the software mixer: its work buffers, one mix buffer for each speaker, the voices and the
+// converters that turn each speaker's mix into the hardware's samples.
+extern "C" void MIX_create(MIXCREATEOPTS *options) {
+    int i;
+    Snd::CODASetNew(SNDI_New);
+    Snd::CODASetDelete(SNDI_Delete);
+    Snd::Coda::System::SetMemCpy(Snd::Util::MemCpy);
+    lbl_806AA2D4.options = *options;
+    SNDSYS_entercritical();
+    MIX_createFxglobals();
+    for (i = 0; i < lbl_80625448; ++i) {
+        lbl_806AA2D4.fx[i] = 0;
+    }
+    // Each buffer starts on the first address from here that is a multiple of 64.
+    for (i = 0; i < 2; ++i) {
+        lbl_806AA2D4.workAllocations[i] = SNDMEMI_allocz(0xABC);
+        lbl_806AA2D4.work[i] = (float *)lbl_806AA2D4.workAllocations[i] + 2;
+        while ((unsigned int)lbl_806AA2D4.work[i] & 63) {
+            ++lbl_806AA2D4.work[i];
+        }
+    }
+    for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
+        lbl_806AA2D4.mixAllocations[i] = SNDMEMI_allocz(MIX_BLOCK_FRAMES * sizeof(float) + 64);
+        lbl_806AA2D4.mix[i] = (float *)lbl_806AA2D4.mixAllocations[i];
+        while ((unsigned int)lbl_806AA2D4.mix[i] & 63) {
+            ++lbl_806AA2D4.mix[i];
+        }
+    }
+    if (lbl_806AA2D4.options.voices) {
+        // The voices' gains for the effects buses follow the voices themselves.
+        lbl_806AA2D4.voices =
+            (SNDMIXVOICE *)SNDMEMI_allocz(MIXI_voicebytes(lbl_806AA2D4.options.voices, lbl_80625448));
+        memset(lbl_806AA2D4.voices, 0, MIXI_voicebytes(lbl_806AA2D4.options.voices, lbl_80625448));
+        float *gains = (float *)(lbl_806AA2D4.voices + lbl_806AA2D4.options.voices);
+        for (i = 0; i < lbl_806AA2D4.options.voices; ++i) {
+            lbl_806AA2D4.voices[i].previousWetGain = gains;
+            gains += lbl_80625448;
+            lbl_806AA2D4.voices[i].wetGain = gains;
+            gains += lbl_80625448;
+        }
+    }
+    SNDSYS_leavecritical();
+    MIXI_initunpack16();
+    MIXI_initunpackxa();
+    MIXI_initunpackmt();
+    MIXI_initroutines();
+    for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
+        lbl_806AA2D4.outputFilter[i] = 0;
+        SFILTER_ft24_32init(&lbl_806AA2D4.converter[i]);
+        lbl_806AA2D4.converter[i].link.priority = 0;
+        lbl_806AA2D4.converter[i].link.channel = 0;
+        SFILTER_add(&lbl_806AA2D4.outputFilter[i], &lbl_806AA2D4.converter[i].link);
+        memset(lbl_806AA2D4.mix[i], 0, MIX_BLOCK_FRAMES * sizeof(float));
+    }
+}
+
+// Releases everything the software mixer allocated.
+extern "C" void MIX_destroy() {
+    int i;
+    SNDSYS_entercritical();
+    MIX_destroyFxglobals();
+    if (lbl_806AA2D4.voices) {
+        SNDMEMI_free(lbl_806AA2D4.voices);
+        lbl_806AA2D4.voices = 0;
+    }
+    for (i = 0; i < 2; ++i) {
+        if (lbl_806AA2D4.workAllocations[i]) {
+            SNDMEMI_free(lbl_806AA2D4.workAllocations[i]);
+            lbl_806AA2D4.workAllocations[i] = 0;
+        }
+    }
+    for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
+        if (lbl_806AA2D4.mixAllocations[i]) {
+            SNDMEMI_free(lbl_806AA2D4.mixAllocations[i]);
+            lbl_806AA2D4.mixAllocations[i] = 0;
+        }
+    }
+    SNDMIX_setmasterlowpass(2.0f);
+    SNDSYS_leavecritical();
+}
+
+// Picks the routines that the mixer uses to add up samples and to read 16 bit ones.
+void MIXI_initroutines() {
+    lbl_806AA2D4.mixSamples = mixc;
+    lbl_806AA2D4.decode16 = decode16x87;
+    lbl_806AA2D4.maxFrames = MIX_MAX_FRAMES;
+}
+
+// Prepares a voice for a new sample: picks the unpacker for its format and for the way it plays (once,
+// in a loop or from a stream's packets), and adds a time stretch when the sample has the data for it.
+extern "C" void MIX_playinit(int index, int samplerep, int source, void *samples, void *loopSamples,
+                             void *stretchData, int channels, int frames, int loopStart, int loopEnd, int, int,
+                             int version, int channel) {
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
+    UNPACKINITPARAMS params;
+    int format = -1;
+    int play = MIX_UNPACK_ONCE;
+    voice->filter = 0;
+    voice->unpack = 0;
+    voice->resample = 0;
+    voice->lowpass = 0;
+    voice->highpass = 0;
+    voice->stretch = 0;
+    params.unpack = 1;
+    params.getFrame = 0;
+    if (samplerep == SND_SR_SIGN16BIG_BLK) {
+        format = MIX_FORMAT_PCM16;
+    } else if (samplerep == SND_SR_EAXA_BLK) {
+        format = MIX_FORMAT_EAXA;
+    } else if (samplerep == SND_SR_MT10_BLK) {
+        format = MIX_FORMAT_MT10;
+    } else if (samplerep == SND_SR_MT5_BLK) {
+        format = MIX_FORMAT_MT5;
+    } else if (samplerep == SND_SR_LAYER3) {
+        format = MIX_FORMAT_LAYER3;
+    } else if (samplerep == SND_SR_EALAYER3) {
+        format = MIX_FORMAT_EALAYER3;
+    }
+    if (source == 1) {
+        if (loopEnd > 0) {
+            play = MIX_UNPACK_LOOP;
+        }
+    } else if (source == 0) {
+        play = MIX_UNPACK_PACKETS;
+    }
+    if (lbl_806AA2D4.unpackInit[format][play]) {
+        voice->unpack = (SNDFILTERLINK *)SNDMEMI_allocz(lbl_806AA2D4.unpackStateSize[format][play]);
+        params.samples = samples;
+        params.loopSamples = loopSamples;
+        params.channels = channels;
+        params.format = version;
+        params.frames = frames;
+        params.loopStart = loopStart;
+        params.loopEnd = loopEnd;
+        params.cpuTypes = sndgs.cputypes;
+        params.voice = index;
+        voice->unpack->restore = 0;
+        voice->unpack->priority = 240;
+        voice->unpack->channel = channel;
+        lbl_806AA2D4.unpackInit[format][play](voice->unpack, &params);
+        voice->getFrame = params.getFrame;
+        SFILTER_add(&voice->filter, voice->unpack);
+    }
+    if (stretchData) {
+        if (source != 0) {
+            index = -1;
+        }
+        voice->stretch = (TIMESTRETCHSTATE *)SNDMEMI_allocz(sizeof(TIMESTRETCHSTATE));
+        voice->stretch->link.restore = 0;
+        voice->stretch->link.priority = 200;
+        voice->stretch->link.channel = channel;
+        SFILTER_timestretchinit(voice->stretch, (unsigned char *)stretchData, index);
+        SFILTER_add(&voice->filter, &voice->stretch->link);
+    }
+    voice->state = MIX_VOICE_READY;
 }
 
 // Starts the voice with its current gains so the first block needs no transition.
@@ -70,14 +281,14 @@ extern "C" void MIX_play(int index) {
     for (i = 0; i < lbl_80625448; ++i) {
         voice->previousWetGain[i] = voice->wetGain[i];
     }
-    for (i = 0; i < lbl_806AA2D4.channels; ++i) {
+    for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
         voice->previousDryGain[i] = voice->dryGain[i];
     }
-    voice->state = 2;
+    voice->state = MIX_VOICE_PLAYING;
 }
 
 // Stops the software voice before notifying the driver that the voice can be reused.
 void MIXI_stop(int voice) {
     MIX_stop(voice);
-    lbl_806AA2D4.freeVoice(voice);
+    lbl_806AA2D4.options.freeVoice(voice);
 }

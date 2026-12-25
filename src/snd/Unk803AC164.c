@@ -1,15 +1,42 @@
 #include <string.h>
 
+#include "snd/cmn/snddrv.h"
 #include "snd/satospkr.h"
 #include "snd/sndstream.h"
 #include "snd/ssys.h"
 
 extern int lbl_8062544C;
 extern int lbl_80625450;
+extern char lbl_806262B4[0x40];
+
+void SNDI_randomseed(unsigned int seed);
+void SNDMEMI_init(void *pheap, int size);
+int SNDMEMI_restore();
 
 float lbl_8069CBA8[5];
 unsigned char lbl_8069CBBC;
 Snd::FoldDownTarget Snd::gFoldDownTarget;
+
+// Chooses the memory for the sound heap, or for the driver's pool in ARAM.
+Snd::Result Snd::Memory::SetHeap(Device device, void *address, int size) {
+    switch (device) {
+    case DEVICE_MAIN:
+        lbl_8062543C = address;
+        lbl_8069CBA4 = size;
+        break;
+    case DEVICE_HARDWARE: {
+        SNDSYSOPTS options;
+        SNDI_getopts(&options);
+        options.set.arampooladdr = (unsigned int)address;
+        options.set.arampoolsize = size;
+        SNDI_setopts(&options);
+        break;
+    }
+    default:
+        return RESULT_ERR_INVOPT;
+    }
+    return RESULT_OK;
+}
 
 // Copies the current options, initializing defaults and output capabilities the first time.
 int SNDSYS_getopts(SNDSYSOPTS *opts) {
@@ -52,4 +79,81 @@ int SNDSYSI_chanpubinit() {
         volume += lbl_80625448;
     }
     return 0;
+}
+
+// Brings the sound system up in the given heap. Does nothing when it is up already.
+int SNDSYSI_init(void *heap, int heapSize, int) {
+    int result;
+
+    lbl_806262B4[0] = 'S';
+    if (sndgs.installed) {
+        return SND_OK;
+    }
+    memset(heap, 0, heapSize);
+    SNDMEMI_init(heap, heapSize);
+    if (!sndgs.voicestotal) {
+        result = SNDSYS_getopts(&sndgs.sso);
+        if (result < 0) {
+            return result;
+        }
+        SNDSYS_setopts(&sndgs.sso);
+    }
+    SNDI_randomseed(sndgs.sso.set.randomseed);
+    SNDI_mutexalloc();
+    sndgs.installed = 1;
+    SNDSYS_entercritical();
+    SNDSYSI_chanpubinit();
+    sndgs.banklist = (BANKLIST *)SNDMEMI_allocz(sndgs.sso.set.maxbanks * sizeof(BANKLIST));
+    SNDSYS_leavecritical();
+    sndgs.audiotick = 0;
+    sndgs.numuserdataclients = 0;
+    sndgs.numserverclients100hz = 0;
+    sndgs.numserverclients = 0;
+    Snd::gMasterVol = 1.0f;
+    result = SNDPLATFORM_init(STARTMODE_FULL);
+    if (result < 0) {
+        SNDPLATFORM_restore(STARTMODE_FULL);
+        SNDI_mutexfree();
+        sndgs.installed = 0;
+        return result;
+    }
+    lbl_8069CBBC = sndgs.sso.set.outputchannels + sndgs.sso.set.outputlfe;
+    SNDI_spkrconfig();
+    SNDI_precalcaztospkrvol();
+    return SND_OK;
+}
+
+// Takes the sound system down: its clients first, then the driver, its memory and its mutex.
+int SNDSYS_restore() {
+    if (!Snd::System::IsInited()) {
+        return SNDERR_NOT_INITED;
+    }
+    if (sndgs.aemsrestore) {
+        sndgs.aemsrestore();
+    }
+    if (sndgs.aemsstreamrestore) {
+        sndgs.aemsstreamrestore();
+    }
+    if (sndgs.eventrestore) {
+        sndgs.eventrestore();
+    }
+    if (sndgs.streamrestore) {
+        sndgs.streamrestore();
+    }
+    if (sndgs.midirestore) {
+        sndgs.midirestore();
+    }
+    SNDI_freespkrtable();
+    if (sndgs.bankremove) {
+        sndgs.bankremove(-1);
+    }
+    SNDPLATFORM_restore(STARTMODE_FULL);
+    SNDSYS_entercritical();
+    SNDMEMI_free(sndgs.chan);
+    SNDMEMI_free(sndgs.banklist);
+    SNDSYS_leavecritical();
+    int result = SNDMEMI_restore();
+    sndgs.installed = 0;
+    SNDI_mutexfree();
+    return result;
 }
