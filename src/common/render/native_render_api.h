@@ -20,6 +20,7 @@ class ViewPort;
 
 class cPresentationView;
 class cRenderClientPool;
+class cTPScene;
 struct SHAPE;
 struct SHAPEFILE;
 
@@ -192,13 +193,13 @@ public:
 // can be turned, with a part of a texture and one colour or one for each corner; or four corners in
 // screen fractions with the texture's corners that belong there.
 extern "C" void fn_80318140(cRenderClientPool* pool, EAGL::TAR* image, const COORD4* area,
-                            unsigned char layer, const cFloatColor& color, int list, int unk,
+                            unsigned char layer, const cFloatColor& color, int list, cTPScene* scene,
                             bool flag8, float x, float y, float width, float height, float angle,
                             bool flag9, int unk2);
 extern "C" void fn_803181E4(cRenderClientPool* pool, EAGL::TAR* image, const COORD4* area,
-                            unsigned char layer, unsigned int color, int list, int unk, bool flag8,
-                            float x, float y, float width, float height, float angle, bool flag9,
-                            int unk2);
+                            unsigned char layer, unsigned int color, int list, cTPScene* scene,
+                            bool flag8, float x, float y, float width, float height, float angle,
+                            bool flag9, int unk2);
 
 // A line of 16-bit text in one of the asset manager's fonts.
 extern "C" void fn_8031873C(cRenderClientPool* pool, const unsigned short* text, int font,
@@ -342,6 +343,13 @@ public:
     {
         fn_803181E4(mClientPool, image, area, layer, color, 0, 0, flag8, x, y, width, height, angle,
                     flag9, 0);
+    }
+    // Have the scene drawn in place of a picture, in its turn among them.
+    void DrawScene(cTPScene* scene, const COORD4* area, unsigned char layer, const cFloatColor& color,
+                   float x, float y, float width, float height, float angle)
+    {
+        fn_80318140(mClientPool, 0, area, layer, color, 0, scene, false, x, y, width, height, angle,
+                    false, 0);
     }
     void DrawStamp(EAGL::TAR* image, const COORD2* corners, const COORD2* textureCorners,
                    unsigned char layer, cFloatColor color, bool flag8 = false, bool flag9 = false)

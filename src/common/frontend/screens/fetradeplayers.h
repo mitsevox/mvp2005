@@ -4,40 +4,54 @@
 #define FETRADEPLAYERS_H
 
 #include "common/frontend/fescreen.h"
+#include "common/frontend/feshape.h"
+#include "common/frontend/fetext.h"
 
 class cFEGridGroup;
 class cFENavBar;
 class cFEPlayerInfoBar;
-class cFEShapeList;
-class cFEText;
-class cFETextList;
+struct DatabaseLinkRow;
 
-// One side of a trade: a team with its roster, what it offers and its money. In progress.
+// One side of a trade: a team with its players, whom it offers and its money.
 struct cTradeSide {
-    int mUnk0;
-    unsigned int mPlayers[29]; // 0x4 the roster, row by row
-    unsigned int mPicks[3];    // 0x78 the players who are offered
-    int mPlayerCount;          // 0x84
-    int mPickCount;
-    cFEGroup* mRosterGroup;
-    cFEGroup* mOfferGroup;
-    cFEGridGroup* mRosterGrid; // 0x94
-    cFEGridGroup* mOfferGrid;
-    cFEText* mUnk9C;
-    cFESpinGroup* mTeamSpin; // 0xA0
-    cFEShapeList* mTeamLogo;
-    cFETextList* mTeamName;
-    cFESpinGroup* mLeagueSpin; // 0xAC
-    cFETextList* mLeagueList;
-    cFEText* mBank;
+    enum { MAX_PLAYERS = 29, MAX_PICKS = 3 };
+
+    // Shows another team on this side.
+    void SelectTeam(unsigned int team) {
+        mTeamLogo->SelectTeam(team, false);
+        mTeamName->SelectTeam(team, false);
+    }
+
+    unsigned int GetTeam() { return mTeamName->GetTeam(); }
+
+    int mUnk0; // 0 for the user's side and 1 for the other; nothing reads it
+    unsigned int mPlayers[MAX_PLAYERS]; // 0x04 the players of the team, row by row
+    unsigned int mPicks[MAX_PICKS];     // 0x78 the players who are offered
+    int mPlayerCount;                   // 0x84
+    int mPickCount;                     // 0x88
+    cFEGroup* mRosterGroup;             // 0x8C
+    cFEGroup* mOfferGroup;              // 0x90
+    cFEGridGroup* mRosterGrid;          // 0x94
+    cFEGridGroup* mOfferGrid;           // 0x98
+    cFEText* mTotalSalary;              // 0x9C what the offered players earn together
+    cFESpinGroup* mTeamSpin;            // 0xA0
+    cFEShapeList* mTeamLogo;            // 0xA4
+    cFETextList* mTeamName;             // 0xA8
+    cFESpinGroup* mLeagueSpin;          // 0xAC
+    cFETextList* mLeagueList;           // 0xB0
+    cFEText* mBank;                     // 0xB4 what the club has left to spend
 };
 
 // A trade between the user's team and another one: the two rosters, the two offers and the money.
-// In progress.
 class cFETradePlayers : public cFEMenuScreen {
 public:
+    // The lists the user can be in, from left to right.
+    enum eSide { SIDE_OPPONENT, SIDE_USER };
+    enum { MAX_PICKS = cTradeSide::MAX_PICKS };
+
     cFETradePlayers(const char* name, bool visible, bool enabled, int x, int y, int width,
                     int height, int layer);
+    // The parts of the screen belong to the layout: nothing to free.
     virtual ~cFETradePlayers() {}
 
     virtual void Init();
@@ -65,43 +79,59 @@ public:
     virtual bool OnNext2Released(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
-    void Unk805140D8();
-    void SetMode(int mode);
+    void ClearPicks(cTradeSide* side);
+    void UpdateControls();
+    void SelectSide(int side);
     void ShowBothTeams();
-    void Unk80514DB0(cTradeSide* side);
-    static void OnPlayerInfoClosed(int unused1, int unused2);
-    void Unk8051667C();
+    void ListPlayers(cTradeSide* side);
+    void ShowPlayers(cTradeSide* side);
+    void ShowPicks(cTradeSide* side);
+    void AddLeagues(cTradeSide* side);
+    void ApplyLeague(cTradeSide* side);
+    void ShowSide(cTradeSide* side);
+    bool IsPicked(cTradeSide* side, unsigned int player);
+    void TogglePick(cTradeSide* side, unsigned int player);
+    void PickPlayer(unsigned int player);
+    unsigned int GetSelectedPlayer();
+    static void OnPlayerInfoClosed();
     static void OnRefusalClosed(int choice, cFEMenuScreen* owner);
     static void OnTradeAnswer(int choice, cFETradePlayers* screen);
-    static void Unk805169BC(int choice, cFEMenuScreen* owner);
+    bool HasSamePicks(const DatabaseLinkRow* trade, int section, cTradeSide* side);
+    void MakeOffer();
+    static void OnTradeDone(int choice, cFETradePlayers* screen);
+    void MarkPicks(cTradeSide* side);
+    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
     bool HasInfoOfOpponent();
     bool HasInfoOfUser();
     bool HasPlayerInfo();
     bool HasInfoOfSide();
-    unsigned int GetSelectedPlayer();
-    void Unk80514E3C(cTradeSide* side, unsigned int player);
+    int FindRow(cTradeSide* side, int pick);
+    static void WriteTrade(cTradeSide* first, cTradeSide* second, DatabaseLinkRow* trade);
+    static void ReadTrade(const DatabaseLinkRow* trade, cTradeSide* first, cTradeSide* second);
+    void SortTrade(DatabaseLinkRow* trade);
     void UpdateNavBar();
     void SayRowDisabled();
+    // The message has only one answer: nothing is left to do.
     static void OnMessageClosed(int choice, cFEMenuScreen* owner) {}
     // The questions of the screen have to be answered.
     static bool MayNotLeave() { return false; }
 
 private:
-    cTradeSide mUser;
-    cTradeSide mOpp;
-    int mUnk2A4;
-    cTradeSide* mSide; // The side in use.
-    int mUnk2AC;
-    char mPad2B0[0x4]; // Not read yet.
-    int mUnk2B4;
-    cFENavBar* mNavBar; // 0x2B8
+    cTradeSide mUser;                 // 0x134
+    cTradeSide mOpp;                  // 0x1EC
+    bool mIsCpuOffer;                 // 0x2A4 another club made the offer
+    cTradeSide* mSide;                // 0x2A8 the side in use
+    int mSelectedSide;                // 0x2AC the same as an eSide
+    bool mUsesBudget;                 // 0x2B0 a franchise whose clubs have a budget
+    bool mShowsMoney;                 // 0x2B4 and a dynasty: each side shows what it has left
+    cFENavBar* mNavBar;               // 0x2B8
     cFEPlayerInfoBar* mPlayerInfoBar; // 0x2BC
-    int mUnk2C0;
-    char mPad2C4[0x4]; // Not read yet.
+    int mLeaves;                      // 0x2C0 the user agreed to leave
+    bool mCanTurnUser;                // 0x2C4 the user's side may show any team
 };
 
 #endif
