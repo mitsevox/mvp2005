@@ -33,6 +33,7 @@ public:
     void AskAboutLevel(int command);
     void FormatResale(unsigned short* text);
     static void OnLevelAnswer(int choice, cFEMenuScreen* owner);
+    // Does nothing: the popup has only one answer.
     static void IgnoreAnswer(int choice, cFEMenuScreen* owner) {}
     void ToggleLevel();
     void SellLevels();

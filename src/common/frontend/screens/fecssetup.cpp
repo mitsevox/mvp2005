@@ -185,7 +185,7 @@ void cFECsSetup::OnNavBar(int command, int pad) {
             popup->Set(this, OnLeaveAnswer, 0, 13156, 2, -1, 1, 9951, 9950, 0, 0, 0, false);
             popup->Open();
         } else {
-            if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS)
+            if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS))
                 name = "BACK";
             else
                 name = "OM_BACK";
@@ -198,7 +198,7 @@ void cFECsSetup::OnNavBar(int command, int pad) {
             cFESettings::Get()->mData.mUnk588 = 0;
             cFESettings::Get()->mData.SetUnk580(0);
             name = "ADVANCE";
-        } else if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+        } else if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
             name = "BACK";
         } else {
             name = "OM_BACK";

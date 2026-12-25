@@ -11,7 +11,7 @@ class cFENavBar;
 class cFENotifiedSimProg;
 class cFEPopup;
 
-// All games of one day of the franchise, to play or simulate. In progress.
+// All games of one day of the franchise, to play or simulate.
 class cFEDaysGames : public cFEMenuScreen {
 public:
     cFEDaysGames(const char* name, bool visible, bool enabled, int x, int y, int width, int height,

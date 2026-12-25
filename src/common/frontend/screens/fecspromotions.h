@@ -44,6 +44,7 @@ public:
     float GetPrice(int promotion);
     void AskToBook();
     static void OnBookAnswer(int choice, cFEMenuScreen* owner);
+    // Does nothing: the popup has only one answer.
     static void IgnoreAnswer(int choice, cFEMenuScreen* owner) {}
     void Book();
 

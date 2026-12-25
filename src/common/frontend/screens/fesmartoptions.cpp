@@ -136,7 +136,7 @@ void cFESmartOptions::OnEnter() {
     GetGrid()->Init();
     cFEOptionRow::sGrid = GetGrid();
     RefreshRows();
-    if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_DO_NOT_RETRIEVE_FROM_DB) {
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DO_NOT_RETRIEVE_FROM_DB)) {
         cFEOptionRow::sSettings = lbl_806192E0->mGames[0]->mSettings;
         LoadRows();
     } else {
@@ -154,7 +154,7 @@ void cFESmartOptions::OnEnter() {
 bool cFESmartOptions::OnAccept(int pad) {
     if (IsPadAllowed(pad) == true) {
         StoreRows();
-        if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT)
+        if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT))
             StoreSavedRows();
         cFEManager::Get()->GoToNextScreen(this);
     }

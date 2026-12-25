@@ -270,19 +270,6 @@ void cFEDaysGames::ShowGame(cFEGroup* row, unsigned int game, int level) {
     }
 }
 
-// Whether the starting pitchers of a game are known. Those of the major leagues' all-star game are
-// not before the first Sunday after May 15.
-static inline bool AreStartersKnown(unsigned int game, int level) {
-    int today = cSeason::Get()->GetCurrentDay();
-    unsigned short year = GetDayDate(today).year;
-    cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-    if (level == kTeamLevelMajor && calendar->IsAllStarGame(game, kTeamLevelMajor) == 1) {
-        int day = GetDayNumber(PackedCalendarDate(kSeasonDate2.day, kSeasonDate2.month, year));
-        return today >= FindNextGregorianWeekday(day, 0);
-    }
-    return true;
-}
-
 // Shows one team of a game: its logo and name, and the runs it scored. Before the game its record,
 // its strength and its starting pitcher with what he has won and lost show in place of the runs.
 void cFEDaysGames::ShowTeam(cFEGroup* group, int side, unsigned int game, int level) {
@@ -325,7 +312,19 @@ void cFEDaysGames::ShowTeam(cFEGroup* group, int side, unsigned int game, int le
         SetMeterValue(meter, strength);
         meter->SetVisible(true);
     }
-    if (AreStartersKnown(game, level)) {
+    // The starting pitchers of the major leagues' all-star game are not known before the first
+    // Sunday after May 15.
+    bool areStartersKnown;
+    int today = cSeason::Get()->GetCurrentDay();
+    unsigned short year = GetDayDate(today).year;
+    cSeasonCalendar* dates = cSeason::Get()->mCalendar;
+    if (level == kTeamLevelMajor && dates->IsAllStarGame(game, kTeamLevelMajor) == 1) {
+        int day = GetDayNumber(PackedCalendarDate(kSeasonDate2.day, kSeasonDate2.month, year));
+        areStartersKnown = today >= FindNextGregorianWeekday(day, 0);
+    } else {
+        areStartersKnown = true;
+    }
+    if (areStartersKnown) {
         unsigned int pitcher = calendar->GetStartingPitcher(game, team, 0);
         if (!pitcher)
             USTR_strcpy(name, lbl_8061977C->GetText(6731));

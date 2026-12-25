@@ -31,7 +31,7 @@ void cFEUserProfSelect::Init() {
     mInfo = Get("INFO", true)->AsGroup();
     if (cFESettings::Get()->mStamp == FE_STAMP_EDIT) {
         mPurpose = FOR_EDIT;
-    } else if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT) {
+    } else if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT)) {
         mPurpose = FOR_SAVE;
     }
 }

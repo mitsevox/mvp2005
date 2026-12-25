@@ -278,6 +278,9 @@ public:
     // The place in the team list of a team's key; 0 when it is not there.
     static int FindTeam(unsigned int key);
 
+    // Whether the next screen has all of these cFEStampFlags.
+    bool HasStampFlags(int flags) const { return (mStampFlags & flags) == flags; }
+
     // What kind of game the front end is showing: the game being played once one is on, otherwise
     // the one the menus set up.
     bool IsPlayNow();

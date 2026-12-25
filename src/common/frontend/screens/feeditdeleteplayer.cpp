@@ -42,7 +42,7 @@ void cFEEditDeletePlayer::OnEnter() {
     PlaceTitle(title, Get("UNDERSCORE", true)->AsShape());
     ShowCreatedPlayers();
     if (mCount > 0) {
-        if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+        if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
             mGrid->SetSelection(0, 1);
         } else {
             SelectPlayer(cFESettings::Get()->mData.mUnk4F4);

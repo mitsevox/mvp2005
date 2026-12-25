@@ -97,7 +97,7 @@ void cFECntrlSelect::Init() {
         sprintf(name, "ARROWS%d", i + 1);
         Get(name, true)->SetVisible(false);
     }
-    if (cFESettings::Get()->mStampFlags & 0x1)
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS))
         SetUp(0);
     else
         SetUp(lbl_806192E0->mGames[0]);
@@ -144,7 +144,7 @@ void cFECntrlSelect::SetUp(cBackend* game) {
     } else {
         const int* controllers;
         int pad;
-        if (cFESettings::Get()->mStampFlags & 0x4) {
+        if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE)) {
             controllers = game->mSettings->mControllerSlots;
             pad = controllers[TEAM_HOME];
         } else {

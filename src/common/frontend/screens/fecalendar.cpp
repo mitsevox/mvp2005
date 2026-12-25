@@ -179,7 +179,7 @@ void cFECalendar::SetUpMonths() {
 void cFECalendar::Unk270() {
     mTeam = cFESettings::Get()->mData.GetUnk600Payload();
     SetUpMonths();
-    bool setToDefaults = cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS;
+    bool setToDefaults = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS);
     if (setToDefaults == true) {
         ShowTeam();
     } else {

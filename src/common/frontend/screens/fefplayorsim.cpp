@@ -118,10 +118,12 @@ void cFEFPlayOrSim::ShowTeams() {
     ShowHomeTeam();
 }
 
+// The visitors.
 void cFEFPlayOrSim::ShowAwayTeam() {
     ShowTeam(lbl_806192E0->GetGame(0)->mGame.GetState()->GetTeam(TEAM_AWAY), "AWAY");
 }
 
+// The home team.
 void cFEFPlayOrSim::ShowHomeTeam() {
     ShowTeam(lbl_806192E0->GetGame(0)->mGame.GetState()->GetTeam(TEAM_HOME), "HOME");
 }

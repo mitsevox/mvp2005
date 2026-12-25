@@ -169,7 +169,7 @@ void cFEPointsSummary::OnNavBar(int command, int pad) {
     switch (command) {
     case COMMAND_ACCEPT:
         cSeason::Get()->GetPoints()->Clear();
-        if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT)
+        if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT))
             name = "ADV_PSM";
         else if (cFESettings::Get()->IsFranchise())
             name = "ADVANCE";
@@ -187,7 +187,7 @@ void cFEPointsSummary::OnNavBar(int command, int pad) {
         break;
     case COMMAND_SPEND:
         cSeason::Get()->GetPoints()->Clear();
-        if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT)
+        if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT))
             name = "MYMVP_PSM";
         else
             name = "MYMVP";

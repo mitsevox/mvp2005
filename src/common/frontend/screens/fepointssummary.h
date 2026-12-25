@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The points that the user has earned with a game. In progress.
+// The points that the user has earned with a game.
 class cFEPointsSummary : public cFEMenuScreen {
 public:
     cFEPointsSummary(const char* name, bool visible, bool enabled, int x, int y, int width,

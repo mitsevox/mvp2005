@@ -82,12 +82,12 @@ void cFECredits::OnEnter() {
     mNextFrame = cFEManager::sFrameCount + 180;
 }
 
-// Sets where in the entry the credits stand.
+// Sets which text of the record comes next.
 void cFECredits::SetTextIndex(int value) {
     mTextIndex = value;
 }
 
-// Goes on to the next page of the credits; the last one is followed by the first.
+// Goes on to the next record of the file; the last one is followed by the first.
 void cFECredits::NextRecord() {
     if (mRecord + 1 >= mFile->GetCount()) {
         mRecord = 0;
