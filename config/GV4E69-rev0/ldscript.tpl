@@ -12,7 +12,8 @@ SECTIONS
   __ArenaLo = 0x80701040;
   __ArenaHi = 0x81780000;
   .init     0x80003100 : { *(.init) }
-  .text     0x800034A0 : { *(.text) }
+  /* EA's linker put the mode code (the menu screens and the franchise code) after all other code. */
+  .text     0x800034A0 : { *(EXCLUDE_FILE(*screens_all.o *tourneylogic_all.o) .text) *(.text) *(.modetext) }
   .ctordtor 0x805A2BC0 : { *(.ctordtor) }
   .rodata   0x805A2DA0 : { *(.rodata) }
   .data     0x8060F120 : { *(.data) }

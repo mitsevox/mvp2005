@@ -32,6 +32,13 @@ says what was measured.
   section, so the list stays asm and names the unit's exit function. `tools/init_lists.py` checks that the
   list holds the function the object asks for and lets the list see it. The game never runs the list: ngcld
   dropped libgcc's function for it.
+- **The mode code's place (2026-12-25).** The menu screens and the franchise code
+  (`screens_all`, `tourneylogic_all`) stand last in `.text`, after the SDK, while their `.rodata`, `.data`
+  and `.bss` stand between the game's and the libraries'. So they came after `debug_all` on EA's command
+  line, and EA's link script placed their code apart. Ours does the same with two file names in
+  `ldscript.tpl`. dtk wants one order for all sections, so `tools/dol_split.py` hands it the original with
+  that code listed as a section of its own (`config.late_text` in `configure.py`), and `splits.txt` and
+  `symbols.txt` keep the one `.text`. dtk's own messages and leftover units call the section `.modetext`.
 - All small data, `.sdata2` included, is reached through r13. r2 is loaded (0x807069C0) but never
   used as a base. Nintendo's GX library, compiled by CodeWarrior, reaches `__GXData` in `.sdata2`
   through r13 as well, so the linker rewrote its r2 relocations: SN's linker does that, CodeWarrior's
