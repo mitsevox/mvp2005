@@ -1,66 +1,7 @@
-#include "scriptconditions.h"
+#include "common/script/generalscriptconditional.h"
+
 #include "common/ai/physics/ball.h"
 #include "common/animation/chooser.h"
-#include "common/script/scriptstatics.h"
-#include <stdio.h>
-
-extern bool gOverRideCameraSelection;
-extern int gCameraSelection;
-extern const char* lbl_8061BD80;
-extern const char* lbl_8061BE1C;
-
-// Starts with the odds check disabled and a zero chance.
-cActorScriptConditional::cActorScriptConditional()
-    : cScriptCommand(0x323DA6EA)
-{
-    mOnOdds = false;
-    mOddsValue = 0.0f;
-}
-
-// Releases the nested sequence when the actor command is discarded.
-cActorScriptConditional::~cActorScriptConditional()
-{
-}
-
-// Exposes the odds check and the actor commands it can start.
-void cActorScriptConditional::Register()
-{
-    AddBool("OnOdds", &mOnOdds, 0, 0);
-    AddFloat("OddsValue", &mOddsValue, "0,1,0.01", 0);
-    AddParsable("linearscript", "funclist", &mSequence,
-        "cTeleportActor,cPlayAnimation,cScriptRunGoal,cScriptIdleGoal,cScriptWaitGoal,cDebugPrint,"
-        "cActorScriptConditional,cLoop,cWaitForAnimation,cScriptReachGoal,cPlayerAttributes,"
-        "cScriptUmpireSignal,cPause");
-    AddString("ScriptInfo", 0, 0, "OddsValue");
-}
-
-// Supplies the actor condition's tuning name.
-const char* cActorScriptConditional::GetName()
-{
-    return "cActorScriptConditional";
-}
-
-// Identifies actor conditions in the tuning registry.
-unsigned int cActorScriptConditional::GetTypeId()
-{
-    return 0x323DA6EA;
-}
-
-// Allocates an actor condition on the game heap.
-cTunables* cActorScriptConditional::Create()
-{
-    return new (gMainHeap) cActorScriptConditional;
-}
-
-// Starts the nested sequence on this track when the actor's odds check passes.
-void cActorScriptConditional::Begin(cScriptCommandContext* context, int track, float, float, float)
-{
-    if (mOnOdds) {
-        if (context->mScene->RandomFloat(1.0f,
-                "/mvp2004/source/common/script/actorscriptconditional.cpp", 54) < mOddsValue)
-            context->StartTrackSequence(track, &mSequence);
-    }
-}
 
 // Starts with the general condition's checks disabled.
 cGeneralScriptConditional::cGeneralScriptConditional()
@@ -87,11 +28,6 @@ cGeneralScriptConditional::cGeneralScriptConditional()
     mIsHuman = false;
 }
 
-// Releases the nested sequence when the general condition is discarded.
-cGeneralScriptConditional::~cGeneralScriptConditional()
-{
-}
-
 // Exposes the checks, one group each, and the commands to run when the chosen check passes.
 void cGeneralScriptConditional::Register()
 {
@@ -102,22 +38,22 @@ void cGeneralScriptConditional::Register()
     BeginGroup("Handedness");
     AddBool("OnHandedness", &mOnHandedness, "", "0");
     AddEnum("Hand", &mHand, "LEFT,RIGHT");
-    AddEnum("HandActor", &mHandActor, lbl_8061BD80);
+    AddEnum("HandActor", &mHandActor, gActorNames);
     EndGroup("Handedness");
     BeginGroup("OnPosition");
     AddBool("OnPos", &mOnPos, "", "0");
     AddBool("OnHitDest", &mOnHitDest, "", "0");
-    AddEnum("PosActor", &mPosActor, lbl_8061BD80);
-    AddEnum("Pos", &mPos, lbl_8061BE1C, 0);
+    AddEnum("PosActor", &mPosActor, gActorNames);
+    AddEnum("Pos", &mPos, gHitSideNames, 0);
     EndGroup("OnPosition");
     BeginGroup("PlayerStarLevel");
     AddBool("OnStarLevel", &mOnStarLevel, "", "0");
-    AddEnum("StarLevelActor", &mStarLevelActor, lbl_8061BD80);
+    AddEnum("StarLevelActor", &mStarLevelActor, gActorNames);
     AddBool("IsStar", &mIsStar, 0, 0);
     EndGroup("PlayerStarLevel");
     BeginGroup("PlayerStarHead");
     AddBool("OnStarHead", &mOnStarHead, "", "0");
-    AddEnum("StarHeadlActor", &mStarHeadActor, lbl_8061BD80);
+    AddEnum("StarHeadlActor", &mStarHeadActor, gActorNames);
     AddBool("IsStarHead", &mIsStarHead, 0, 0);
     EndGroup("PlayerStarHead");
     BeginGroup("Dugout");
@@ -204,102 +140,8 @@ void cGeneralScriptConditional::Begin(cScriptCommandContext* context, int track,
         context->StartTrackSequence(track, &mSequence);
 }
 
-// Supplies the general condition's tuning name.
-const char* cGeneralScriptConditional::GetName()
-{
-    return "cGeneralScriptConditional";
-}
-
-// Identifies general conditions in the tuning registry.
-unsigned int cGeneralScriptConditional::GetTypeId()
-{
-    return 0x377EB5AF;
-}
-
 // Allocates a general condition on the game heap.
 cTunables* cGeneralScriptConditional::Create()
 {
     return new (gMainHeap) cGeneralScriptConditional;
-}
-
-// Starts with every subroutine choice disabled.
-cGosubRandom::cGosubRandom() : cScriptCommand(gGosubRandomType)
-{
-}
-
-// The script choices have no cleanup beyond the common command state.
-cGosubRandom::~cGosubRandom()
-{
-}
-
-// Gives each possible subroutine its own enable flag and script name.
-void cGosubRandom::Register()
-{
-    char label[64];
-    for (int i = 0; i < 8; ++i) {
-        int number = i + 1;
-        sprintf(label, "Script%d", number);
-        BeginGroup(label);
-        sprintf(label, "UseScript%d", number);
-        AddBool(label, &mOptions[i].mEnabled, 0, "0");
-        sprintf(label, "ScriptName%d", number);
-        AddHash(label, &mOptions[i].mScript, "cScript");
-        sprintf(label, "Script%d", number);
-        EndGroup(label);
-    }
-}
-
-// Supplies the random subroutine command's tuning name.
-const char* cGosubRandom::GetName()
-{
-    return "cGosubRandom";
-}
-
-// Uses the type hash prepared by the script registry.
-unsigned int cGosubRandom::GetTypeId()
-{
-    return gGosubRandomType;
-}
-
-// Allocates a random subroutine command on the game heap.
-cTunables* cGosubRandom::Create()
-{
-    return new (gMainHeap) cGosubRandom;
-}
-
-// Queues one enabled subroutine, applying the configured choice override when present.
-void cGosubRandom::Begin(cScriptCommandContext* context, int, float, float, float)
-{
-    int count = 0;
-    for (int i = 0; i < 8; ++i) {
-        if (mOptions[i].mEnabled)
-            ++count;
-    }
-
-    if (count > 0) {
-        int choice = context->mScene->mRandom->Random(count,
-            "/mvp2004/source/common/script/gosubrandom.cpp", 92);
-        if (gOverRideCameraSelection) {
-            choice = gCameraSelection - 1;
-            choice = CLAMP(choice, 0, count - 1);
-        }
-
-        int enabled = 0;
-        for (int i = 0; i < 8; ++i) {
-            if (mOptions[i].mEnabled) {
-                if (enabled == choice) {
-                    context->mPendingGosub = mOptions[i].mScript;
-                    break;
-                }
-                ++enabled;
-            }
-        }
-    }
-}
-
-// Saves the next track step before entering the selected subroutine.
-int cGosubRandom::Update(cScriptCommandContext* context, int track, float, float, float)
-{
-    context->AdvanceTrackStep(track);
-    return 0;
 }

@@ -44,13 +44,13 @@ class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
 class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
 class	cUnkPrices	src/common/database/owneritems.h
+class	cUnkRange	src/common/frontend/feplayerdata.cpp
 declared	ClearUnk8061EA00List	src/common/assetmanager/assetmanager.h
 declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	SceneSounds::Slot4	src/common/audio/scenesounds.h
-declared	SetUnk8061AC54	src/common/frontend/femanager.h
 declared	SetUnk8062164C	src/common/frontend/screens/fedaysgames.cpp
 declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
@@ -81,7 +81,7 @@ declared	cChooseContext::Unk80256BFC	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256C30	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256CB4	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256EBC	src/common/ai/player/player.h
-declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
+declared	cChooser::ChooserSlot13	src/gamelib/animlib/animrecord.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
 declared	cFEFRightBar::SetUnk144	src/common/frontend/screens/fefrightbar.h
@@ -928,8 +928,13 @@ symbol	sPlayerUnk1698	0x805C1698
 symbol	sPlayerUnk1794	0x805C1794
 symbol	kUnk805E50CC	0x805E50CC
 symbol	gUnk8060F700	0x8060F700
-symbol	sUnk8061B3DC	0x8061B3DC
+symbol	sUnk8061ABD4	0x8061ABD4
+symbol	sUnk8061AE04	0x8061AE04
+symbol	sUnk8061AF94	0x8061AF94
+symbol	gUnk8061B3DC	0x8061B3DC
 symbol	gBigSizeUnk3	0x8061B944
+symbol	gScriptDemoUnk0	0x8061C3A4
+symbol	gScriptDemoUnk4	0x8061C3A8
 symbol	gUnk8061CBCC	0x8061CBCC
 symbol	gUnk8061D18C	0x8061D18C
 symbol	gUnk8061D190	0x8061D190
@@ -989,8 +994,6 @@ symbol	gUnk8061EE08	0x8061EE08
 symbol	gUnk8061EE20	0x8061EE20
 symbol	gUnk8061F67C	0x8061F67C
 symbol	gUnk806279CC	0x806279CC
-symbol	gUnk8068B7BC	0x8068B7BC
-symbol	gUnk8068B7C4	0x8068B7C4
 symbol	sTuningUnkCCF0	0x8068CCF0
 symbol	gUnk8068CD10	0x8068CD10
 symbol	sUnkColor	0x8068E0E0
