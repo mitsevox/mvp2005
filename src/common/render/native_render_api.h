@@ -22,10 +22,6 @@ class cPresentationView;
 class cRenderClientPool;
 struct SHAPE;
 struct SHAPEFILE;
-class cCrowdRender;
-
-// Tells the crowd whether the camera can see one of the squares it is cut into.
-extern "C" void SetRenderCollectionComponentFlag(cCrowdRender* crowd, int slot, int flag);
 
 // A texture the game draws into, such as the crowd's shadow. The game draws it in the corner of the
 // screen before the picture itself, so what the screen held there is kept and put back.
@@ -208,11 +204,14 @@ extern "C" void fn_803181E4(cRenderClientPool* pool, EAGL::TAR* image, const COO
 extern "C" void fn_8031873C(cRenderClientPool* pool, const unsigned short* text, int font,
                             unsigned int color, unsigned char layer, float x, float y);
 
-// The planes around what a camera can see. The test of a box against them is at 0x8030A838. In progress.
+// The planes around what a camera can see. Another test of a box against them is at 0x8030A838. In
+// progress.
 struct cViewVolume
 {
     // Works the volume out from the view port that is in use.
     void Update();
+    // Whether all of a box is in the volume, and whether any of it is.
+    bool TestBox(const COORD3& low, const COORD3& high, int* isVisible) const;
 
     char mPad00[0x98];
 };

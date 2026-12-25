@@ -1663,7 +1663,6 @@ void cPlayer::DrawTextOverPlayer(float x, float y, int count, char** lines, int 
 }
 
 extern int lbl_8061E9F4; // the frames drawn so far
-extern int gIsPitcherShowdown;
 extern int gReplayActive;     // a replay is shown
 
 // Draws the player for the layer being drawn, if the model for its track is ready and the camera

@@ -15,6 +15,7 @@ public:
     bool SetVariable(const char* name, const void* values, short unknown);
     bool Draw(int first, int count);
 
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* instance, unsigned int size) {
         EAGLInternal::EAGLFree(instance, size);
     }
