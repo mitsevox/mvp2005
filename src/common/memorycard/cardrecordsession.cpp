@@ -130,11 +130,10 @@ int cCardRecordSessionBase::QueueCallback(Callback callback) {
 
 // Take the first callback and close the gap before clearing the last entry.
 cCardRecordSessionBase::Callback cCardRecordSessionBase::PopCallback() {
-    const Callback value = mEntries[0];
+    Callback value = mEntries[0];
     for (int i = 0; i < kCapacity - 1; ++i)
         mEntries[i] = mEntries[i + 1];
-    const Callback empty = 0;
-    mEntries[kCapacity - 1] = empty;
+    mEntries[kCapacity - 1] = 0;
     return value;
 }
 

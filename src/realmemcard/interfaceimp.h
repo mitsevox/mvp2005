@@ -12,7 +12,9 @@ enum UserMessage {
     kUserMessageNone = 0,
     kUserMessageWriteDone = 1,
     kUserMessageReadDone = 2,
-    kUserMessageUnk3 = 3, // The game could answer with these three, but never does.
+    // The game has code for these three, but none is sent. What would send them is only cleared, and
+    // the empty choice of a dialog without a button, 4 too, belongs to dialogs that want no answer.
+    kUserMessageUnk3 = 3,
     kUserMessageUnk4,
     kUserMessageUnk5,
     kUserMessageFileGood = 6,

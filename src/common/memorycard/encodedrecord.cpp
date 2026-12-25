@@ -15,7 +15,7 @@ cEncodedRecord::cEncodedRecord() {
     mFound = 0;
     mUnk118 = 0;
     mUnk11C = 0;
-    for (int i = 0; i != NUM_SEGMENTS; ++i)
+    for (int i = 0; i < NUM_SEGMENTS; ++i)
         mSegmentStatus[i] = 0;
 
     MEM_clear(&mMetadata, sizeof(mMetadata));
@@ -26,7 +26,7 @@ cEncodedRecord::cEncodedRecord() {
 
     mLocalSegment.mBytes = &mMetadata;
     mLocalSegment.mLength = sizeof(mMetadata);
-    mSegments[0] = &mLocalSegment;
+    mSegments[SEGMENT_HEADER] = &mLocalSegment;
 }
 
 // The metadata and its initial segment descriptor belong to the record itself.
@@ -111,8 +111,9 @@ bool cEncodedRecord::NeedsValidation() const {
 
 // Checks each segment, excluding the checksum table from the metadata segment's final check.
 void cEncodedRecord::VerifyChecksums() {
-    const char* payload = (const char*)mSegments[0]->mBytes + sizeof(mMetadata.mSegmentChecksums);
-    int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
+    const char* payload =
+        (const char*)mSegments[SEGMENT_HEADER]->mBytes + sizeof(mMetadata.mSegmentChecksums);
+    int payloadLength = mSegments[SEGMENT_HEADER]->mLength - sizeof(mMetadata.mSegmentChecksums);
     unsigned int checksum;
     for (int i = 0; i < NUM_SEGMENTS; ++i) {
         WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, checksum);
@@ -120,20 +121,22 @@ void cEncodedRecord::VerifyChecksums() {
         mSegmentStatus[i] = matches ? 1 : -1;
     }
     WriteChecksum(payload, payloadLength, checksum);
-    bool matches = memcmp(&checksum, &mMetadata.mSegmentChecksums[0], sizeof(checksum)) == 0;
-    mSegmentStatus[0] = matches ? 1 : -1;
+    bool matches = memcmp(&checksum, &mMetadata.mSegmentChecksums[SEGMENT_HEADER],
+                          sizeof(checksum)) == 0;
+    mSegmentStatus[SEGMENT_HEADER] = matches ? 1 : -1;
 }
 
 // Updates checksums and byte counts before storage, then clears the old validation status.
 void cEncodedRecord::GenerateChecksums() {
-    const char* payload = (const char*)mSegments[0]->mBytes + sizeof(mMetadata.mSegmentChecksums);
-    int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
+    const char* payload =
+        (const char*)mSegments[SEGMENT_HEADER]->mBytes + sizeof(mMetadata.mSegmentChecksums);
+    int payloadLength = mSegments[SEGMENT_HEADER]->mLength - sizeof(mMetadata.mSegmentChecksums);
     for (int i = 0; i < NUM_SEGMENTS; ++i) {
         WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, mMetadata.mSegmentChecksums[i]);
         mMetadata.mSegmentLengths[i] = mSegments[i]->mLength;
         mSegmentStatus[i] = 0;
     }
-    WriteChecksum(payload, payloadLength, mMetadata.mSegmentChecksums[0]);
+    WriteChecksum(payload, payloadLength, mMetadata.mSegmentChecksums[SEGMENT_HEADER]);
 }
 
 // Stores the range CRC, or zero when the byte range is absent.

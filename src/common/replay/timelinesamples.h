@@ -7,7 +7,7 @@
 // The kind of a record that holds no event: one past the last game event code.
 enum { TIMELINE_EVENT_NONE = 199 };
 
-// The flags of an event, by what it is: a catch, a throw, a call of a pitch or a slide.
+// The flags of an event, by what it is: a catch, a throw, a call of a pitch, a swing or a slide.
 enum
 {
     CATCH_REFLEX = 1,
@@ -26,6 +26,7 @@ enum
     PITCH_NEAR_LOWER_EDGE = 0x2000,
     PITCH_NEAR_INSIDE_CORNER = 0x4000,
     PITCH_NEAR_OUTSIDE_CORNER = 0x8000,
+    SWING_PULLED = 0x10000,
     SLIDE_AFTER_THROW = 0x20000
 };
 

@@ -760,7 +760,7 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
     TimelineEvent steal = samples.FindNextEvent(PLAYEREVENT_STEAL_PLAY_COMPLETE, -1.0f, 1);
     if (steal.IsSet()) {
         int priority = 4;
-        if (steal.mBase == 3)
+        if (steal.mBase == BASE_HOME)
             priority = 6;
         TimelineEvent start = FindRunStart(steal);
         if (start.IsSet())
@@ -848,7 +848,7 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
     }
     if (hit.IsSet() && secondCatch.IsSet() && firstOut.IsSet()) {
         float time = firstOut.mStart - secondCatch.mStart;
-        if (secondCatch.mSlot == kSlotPitcher && firstOut.mBase == 0 && time >= 0.0f &&
+        if (secondCatch.mSlot == kSlotPitcher && firstOut.mBase == BASE_FIRST && time >= 0.0f &&
             time < 2.0f)
             candidates.Add(REPLAY_PITCHER_GETS_OUT, 3);
     }
@@ -921,7 +921,7 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
             candidates.Add(REPLAY_HIT_AND_PLAY, playPriority, ScriptDispatchArguments(play));
         }
         if (outs == 2) {
-            if (firstOut.mBase == 1 && lastOut.mBase == 0) {
+            if (firstOut.mBase == BASE_SECOND && lastOut.mBase == BASE_FIRST) {
                 TimelineEvent first = samples.FindPreviousEvent(PLAYEREVENT_SUCCESSFUL_CATCH, firstOut.mStart, 0);
                 TimelineEvent second = samples.FindPreviousEvent(PLAYEREVENT_SUCCESSFUL_CATCH, lastOut.mStart, 0);
                 candidates.Add(REPLAY_DOUBLE_PLAY, 5, ScriptDispatchArguments(first, second));
@@ -2366,7 +2366,7 @@ void cScriptManager::OnSubstitution(cPlayerSubstitutionEvent* event)
 void cScriptManager::OnSwingMisexecuted(cBatterMisexecuteSwingEvent* event, float now)
 {
     mScene->mSamples.Append(PLAYEREVENT_BATTER_MISEXECUTE_SWING, now, -1, -1, kNoMargin,
-                            event->mPulled == 1 ? 0x10000 : 0);
+                            event->mPulled == 1 ? SWING_PULLED : 0);
 }
 
 // Records a slide that breaks up a double play.

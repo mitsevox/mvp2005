@@ -147,11 +147,8 @@ int cRecordCallbackDriver::QueueEmptySourceIfDue() {
 
 // Gives the name of the file, so that the player is not asked for one. Null takes it away.
 void cRecordCallbackDriver::SetInputText(const unsigned short* text) {
-    int hasText = 0;
-    if (text && USTR_strlen(text) > 0)
-        hasText = 1;
-    mHasInputText = hasText;
-    if (hasText)
+    mHasInputText = text && USTR_strlen(text) > 0;
+    if (mHasInputText)
         USTR_strcpy(mInputText, text);
 }
 
@@ -835,7 +832,7 @@ void cRecordCallbackDriver::DeleteSessions() {
 
 // Frees the records of the files.
 void cRecordCallbackDriver::ClearStoredRecords() {
-    for (unsigned int slot = 0; slot < sizeof(mStoredRecords) / sizeof(mStoredRecords[0]); ++slot) {
+    for (unsigned int slot = 0; slot < MAX_CARD_FILES; ++slot) {
         if (mStoredRecords[slot]) {
             delete mStoredRecords[slot];
             mStoredRecords[slot] = 0;

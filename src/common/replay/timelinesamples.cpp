@@ -158,7 +158,7 @@ int TimelineChunk::GetChainSize(const TimelineChunk* first)
             last = chunk;
         } while (true);
     }
-    return reinterpret_cast<unsigned int>(last) - reinterpret_cast<unsigned int>(first) +
+    return reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first) +
         sizeof(TimelineChunk);
 }
 
@@ -174,8 +174,7 @@ void TimelineChunk::SetSizeAndTerminate(int size)
     mNextOffset = size + sizeof(TimelineChunk);
     TimelineChunk* next = reinterpret_cast<TimelineChunk*>(
         reinterpret_cast<unsigned char*>(this) + mNextOffset);
-    next->mNextOffset = 0;
-    next->mTag = 0;
+    next->Terminate();
 }
 
 // Allocate the index, events and byte storage at the requested capacities.
@@ -507,13 +506,10 @@ void cTimelineSampleBuffer::LowerEventMargin(int kind, float start, int slot, in
     key.Set(kind, start, slot, base, 0.0f, 0);
     for (int i = 0; i < mEventCount; ++i)
     {
-        if (!mEvents[i].SameKey(key))
-            continue;
-        if (mEvents[i].mMargin <= margin)
-            continue;
-
-        mEvents[i].mMargin = margin;
-        break;
+        if (mEvents[i].SameKey(key) && mEvents[i].mMargin > margin) {
+            mEvents[i].mMargin = margin;
+            break;
+        }
     }
 }
 
@@ -577,8 +573,7 @@ void cTimelineSamples::Reset()
 TimelineChunk* cTimelineSamples::BeginSample()
 {
     TimelineChunk* chunk = gFirstGameLoop->GetSampleScratch();
-    chunk->mNextOffset = 0;
-    chunk->mTag = 0;
+    chunk->Terminate();
     return chunk;
 }
 
@@ -589,7 +584,7 @@ void cTimelineSamples::CaptureSample(const TimelineChunk* sample, int frame, flo
     cTimelineSampleBuffer* buffer = mBuffers[mActiveBufferIndex];
     unsigned char* begin = buffer->mDataCursor;
     unsigned int used = (begin - buffer->mData) + 1;
-    if ((unsigned int)buffer->mDataCapacity - used < MIN_FREE_BYTES) {
+    if (buffer->mDataCapacity - used < MIN_FREE_BYTES) {
         begin = buffer->mData;
     }
     unsigned char* end = begin + size;

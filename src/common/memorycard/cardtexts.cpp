@@ -390,7 +390,7 @@ cTextRecordNode::cTextRecordNode() {
 cTextRecordNode::~cTextRecordNode() {
     RemoveFromList();
     if (mText) {
-        ::operator delete(mText);
+        delete mText;
         mText = 0;
     }
 }
@@ -399,7 +399,7 @@ cTextRecordNode::~cTextRecordNode() {
 void cTextRecordNode::SetText(const unsigned short* text) {
     int length = USTR_strlen(text);
     if (mText) {
-        ::operator delete(mText);
+        delete mText;
         mText = 0;
     }
     mText = new ((cMemHeap*)0x100) unsigned short[length + 1];
@@ -476,7 +476,7 @@ cTextRecordSource::~cTextRecordSource() {
 // Release the source's owned text and clear its pointer.
 void cTextRecordSource::ReleaseText() {
     if (mText) {
-        ::operator delete(mText);
+        delete mText;
         mText = 0;
     }
 }
@@ -490,7 +490,7 @@ void cTextRecordSource::SetText(const unsigned short* text) {
 
     int length = USTR_strlen(text);
     if (mText) {
-        ::operator delete(mText);
+        delete mText;
         mText = 0;
     }
     mText = new ((cMemHeap*)0x100) unsigned short[length + 1];
