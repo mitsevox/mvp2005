@@ -6,24 +6,6 @@
 #include "tokenentropy.h"
 #include <string.h>
 
-// Odds that each probability is resent, for DC tokens, scan bands, zero runs and AC tokens.
-extern const unsigned char lbl_80608F70[2][11];
-extern const unsigned char lbl_80608F88[64];
-extern const unsigned char lbl_80608FC8[2][14];
-extern const unsigned char lbl_80609000[3][2][6][11];
-// Starting values on a key frame: zero runs, then the scan bands of a normal and an interlaced picture.
-extern const unsigned char lbl_80608FE4[2][14];
-extern const unsigned char lbl_80609338[64];
-extern const unsigned char lbl_80609378[64];
-// Starting values on a key frame: coding modes, then the four sets of motion vector probabilities.
-extern const unsigned char lbl_80608A38[4][2][10];
-extern const unsigned char lbl_806EFC50[2];
-extern const unsigned char lbl_80608AAA[2][7];
-extern const unsigned char lbl_806EFC54[2];
-extern const unsigned char lbl_80608AB8[2][8];
-// Scan band of each coefficient position.
-extern const int lbl_80608574[65];
-
 // A token's smallest value, and the probabilities of the extra bits added to it.
 typedef struct {
     unsigned short base;
@@ -31,7 +13,29 @@ typedef struct {
     unsigned char probability[12];
 } TOKEN_VALUE;
 
-extern const TOKEN_VALUE lbl_806084B4[12];
+const TOKEN_VALUE lbl_806084B4[12] = {
+    { 0, -1, {  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0}},
+    { 1,  0, {  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0}},
+    { 2,  0, {  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0}},
+    { 3,  0, {  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0}},
+    { 4,  0, {  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0}},
+    { 5,  0, {159,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0}},
+    { 7,  1, {145, 165,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0}},
+    {11,  2, {140, 148, 173,   0,   0,   0,   0,   0,   0,   0,   0,   0}},
+    {19,  3, {135, 140, 155, 176,   0,   0,   0,   0,   0,   0,   0,   0}},
+    {35,  4, {130, 134, 141, 157, 180,   0,   0,   0,   0,   0,   0,   0}},
+    {67, 10, {129, 130, 133, 140, 153, 177, 196, 230, 243, 254, 254,   0}},
+    { 0, -1, {  0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0}}
+};
+
+// Scan band of each coefficient position.
+const int lbl_80608574[65] = {
+    -1,  0,  1,  1,  1,  2,  2,  2,  2,  2,  2,  3,  3,  3,  3,  3,
+     3,  3,  3,  3,  3,  3,  4,  4,  4,  4,  4,  4,  4,  4,  4,  4,
+     4,  4,  4,  4,  4,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,
+     5,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,
+     7
+};
 
 #define PROBABILITY(a, b) (((a) * (b)) >> 8)
 

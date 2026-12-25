@@ -32,6 +32,17 @@ says what was measured.
   section, so the list stays asm and names the unit's exit function. `tools/init_lists.py` checks that the
   list holds the function the object asks for and lets the list see it. The game never runs the list: ngcld
   dropped libgcc's function for it.
+- **The mode code's place (2026-12-25).** The menu screens and the franchise code
+  (`screens_all`, `tourneylogic_all`) stand last in `.text`, after the SDK, while their `.rodata`, `.data`
+  and `.bss` stand between the game's and the libraries'. One order of the objects with a plain `*(.text)`
+  cannot give that. EA's link script very likely named this code apart, because the game uses its memory for
+  other things while it does not run: the constructor of `cResourceMemoryPools` (0x802BB0E4) knows the
+  start and the end of both pieces of code and the files to load them from again,
+  `frontend_codeoverlay.bin` and `database_codeoverlay.bin`. Our script names the two objects
+  (`EXCLUDE_FILE` in `ldscript.tpl`). dtk wants one order for all sections, so `tools/dol_split.py` hands
+  it the original with that code listed as a section of its own (`config.late_text` in `configure.py`), and
+  `splits.txt` and `symbols.txt` keep the one `.text`. In dtk's own messages that section is `text`, without
+  the dot.
 - All small data, `.sdata2` included, is reached through r13. r2 is loaded (0x807069C0) but never
   used as a base. Nintendo's GX library, compiled by CodeWarrior, reaches `__GXData` in `.sdata2`
   through r13 as well, so the linker rewrote its r2 relocations: SN's linker does that, CodeWarrior's
@@ -220,16 +231,22 @@ Dumps hold game-derived code, so they stay in ignored scratch.
 
 Two build rules came with it (`GameObject` in `configure.py`):
 - **Vtables.** GCC 2.95 emits each vtable in a `.gnu.linkonce.d._vt.<class>` section, and SN's
-  linker placed them all after every object's `.data` (0x806492A8..0x80686800). dtk cannot give a
+  linker placed them all after every object's `.data` (0x806492A8..0x80686860). dtk cannot give a
   game unit that range without a link-order cycle, so `tools/linkonce_data.py` turns the object's
-  vtable into a reference to the copy in dtk's `.data` asm (named `_vt.<class>` in `symbols.txt`).
+  vtable into a reference to the copy at that place (named `_vt.<class>` in `symbols.txt`). The
+  linker put them there object by object in link order and kept the first copy of each, so every
+  object has one unbroken run of tables. Each run is a unit of its own, `linkonce/vtables/<object>.s`
+  (`VtablesObject` in `configure.py`). `tools/linkonce_vtables.py` takes the run's tables out of the
+  object our source compiles to, so the report compares them, and a run whose tables are all there
+  and right links from them. A table that our object lacks, or that differs from the original's in
+  its size, a number or the function a pointer reaches, is left out and does not count.
 - **Unused inline members.** GCC 2.95 emits every inline member of a class in the file holding its
   vtable; ngcld dropped the unused ones, as in SN's libraries, so `strip_unused.py --gcc` runs too.
   The dropped member's constants stay at the end of the object's `.rodata`, so extra constants there
   mean a helper is not a member of such a class (geomlib's `ScaleMeshArrays`, 2026-12-22).
 - **Data of dropped functions (2026-12-22).** ngcld drops an unused function but not its strings and
-  constants. `tools/leftover_data.py` copies those listed in `leftover_data.tsv` into a Matching
-  unit's object ([fidelity.md](fidelity.md) rule 4). It also drops the padding our object needs
+  constants. `tools/leftover_data.py` copies those listed in `leftover_data.tsv` into the unit's
+  object ([fidelity.md](fidelity.md) rule 4). It also drops the padding our object needs
   before a double only because the pieces before it are missing.
 - **Strings of header inlines (2026-12-22).** Our own object has them too: ProDG writes the strings
   of every inline a file's headers define, used or not, at the start of its `.rodata` in definition
@@ -361,7 +378,9 @@ The rest of the numbers are in realshape's `compiler` row.
 
 **vp6 (2026-12-22, `libvp6decodez.a`, On2's VP6 video decoder as EA built it, mostly C):** from the
 maps' `src/lib/gc/vp6/lib/` (UEFA's map only; FIFA 2005 does not link it). `-O2 -mps-float` with small
-data on, without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`). The whole library is
+data on, without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`). `-fno-common` is there for the
+variables without a value: the original keeps them file by file in `.bss`, not in the common block (the
+library's `compiler` row). The whole library is
 written, so the flags are measured on it: how many of the 157 functions compiled from C are exact.
 
 | Flags | Exact |

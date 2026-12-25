@@ -455,7 +455,7 @@ public:
 
     // A team's organization, whether that is in use, the level of play, and the team of a player.
     unsigned int GetOrganization(unsigned int teamID) const;
-    int IsTeamActive(unsigned int teamID) const;
+    bool IsTeamActive(unsigned int teamID) const;
     int GetTeamLevel(unsigned int teamID) const;
     unsigned int GetPlayerTeam(unsigned int playerID) const;
 
@@ -1154,6 +1154,27 @@ unsigned int GetCreatedPlayerKey(int number);
 // Whether a player with one or two rated positions can play a position.
 int CanPlayPosition(int position, int firstPosition, int secondPosition);
 int CanPlayPosition(int position, int ratedPosition);
+
+// What a player's overall rating is made from. The ratings are from 0 to 1.
+struct PlayerOverall {
+    int mPosition;              // 0x00
+    int mStarPower;             // 0x04 0 to 5
+    float mStamina;             // 0x08
+    float mFastballVelocity;    // 0x0C
+    float mFastballControl;     // 0x10
+    int mPitchTypes[4];         // 0x14 the pitches after the fastball; 0 for none
+    float mPitchControl[4];     // 0x24
+    float mPitchMovement[4];    // 0x34
+    float mPower[2];            // 0x44 against each hand
+    float mContact[2];          // 0x4C the same
+    float mArmStrength;         // 0x54
+    float mArmAccuracy;         // 0x58
+    float mSpeed;               // 0x5C
+    float mFielding;            // 0x60
+};
+
+// Weighs the ratings that count at a position.
+float CalculateOverall(const PlayerOverall* player);
 // A player's overall rating, from 0 to 1: as he is in a game, or in the database without one.
 float GetPlayerOverall(unsigned int playerID, cBackend* backend);
 

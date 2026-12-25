@@ -49,7 +49,7 @@ void cFEEditPlayer::OnEnter() {
     int league = data.mUnk4F8;
     unsigned int team = data.mUnk4FC;
     if (league != -1) {
-        unsigned int player = cFESettings::Get()->mData.mUnk4F4;
+        unsigned int player = cFESettings::Get()->mData.mEditedPlayer;
         ShowTeam(league, team);
         SelectPlayer(player);
     } else {
@@ -200,7 +200,7 @@ void cFEEditPlayer::OnNavBar(int command, int pad) {
         data.mUnk4F8 = league;
         data.mUnk4FC = team;
         cFEScreenData& playerData = cFESettings::Get()->mData;
-        playerData.mUnk4F4 = GetSelectedPlayer();
+        playerData.mEditedPlayer = GetSelectedPlayer();
         cFEPlayerGridScreen::OnNavBar(PLAYER_GRID_EDIT, 0);
         break;
     }

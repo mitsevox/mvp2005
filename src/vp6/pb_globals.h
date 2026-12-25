@@ -5,6 +5,7 @@
 #include "huffman.h"
 #include "postproc.h"
 #include "quantize.h"
+#include "vputil.h"
 
 // In progress. The 16-byte neighboring block state feeds coefficient prediction.
 typedef struct {
@@ -21,9 +22,6 @@ typedef struct {
     short x;
     short y;
 } MOTION_VECTOR;
-
-// Convert inverse-quantized coefficients into an eight-by-eight residual block.
-typedef void (*VP6_IDCT)(const short *coefficients, const short *quant, short *residual);
 
 extern VP6_IDCT lbl_8069C4A0[65];
 extern VP6_IDCT lbl_8069C5A4[65];
