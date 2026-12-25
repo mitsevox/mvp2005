@@ -67,7 +67,6 @@ extern "C" void DCStoreRange(void* address, unsigned int size);
 
 extern "C" void ReleaseResourcePoller();
 ResourcePoller* GetResourcePoller(cTPScene* scene);
-extern "C" void fn_80308E5C(RenderModelBinding* binding);
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern "C" int FindOtherFile(char* buffer, const char* path, int size);
 EAGL::Model* FindModel(EAGL::DynamicLoader* loader, const char* shapes, EAGLAnim::Skeleton** skeleton);
@@ -87,16 +86,11 @@ extern int lbl_8061EAA4;
 extern int lbl_8061EAA8;
 extern int lbl_8061EAAC;
 
-// Reads where the flags hang.
-extern "C" void fn_8030962C(RenderModelBinding* binding, const char** cursor, unsigned int* remaining);
-extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::TAR* texture);
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);
 
 // Where the light that throws the players' shadows is.
 extern COORD3 gShadowLightPosition;
 
-extern "C" void fn_80309A74(cFlagRender* flags, RenderModelBinding* model);
-extern "C" void fn_80308FF4(cFlagRender* flags, float windSpeed);
 extern "C" void fn_80314B8C(cRenderManager* manager, EAGL::Model* model, cStadiumScoreboard* scoreboard,
                             cTPScene* scene);
 
@@ -141,8 +135,6 @@ extern int lbl_8061EA70;
 // The corners of a flash from its middle, and the names of the big screen's pictures.
 extern const COORD2 lbl_8061EA78[4];
 extern const char lbl_8061EA98[1][5];
-
-extern "C" int fn_8030A838(const cViewVolume* view, const COORD3& min, const COORD3& max);
 
 // The headings of a bank's list, and the folder of the animation files.
 static const char kBankFilesTag[] = "[Files]";
@@ -1826,7 +1818,7 @@ void ResourceTagStore::CullModel(EAGL::Model* model, ResourceModelVisibility* vi
                 group->mIsVisible = 1;
                 COORD3 min, max;
                 group->GetBounds(min, max);
-                if (fn_8030A838(lbl_8061FEDC->GetViewVolume(), min, max))
+                if (lbl_8061FEDC->GetViewVolume()->IsBoxVisible(min, max))
                     group->mIsVisible = 1;
                 else
                     group->mIsVisible = 0;
@@ -2214,7 +2206,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
         crowd5->SetModel(&mCrowdSection5Model);
     }
     cFlagRender* flags = scene->mFlags;
-    fn_80309A74(flags, &mFlags);
+    flags->SetModel(&mFlags);
     cBackend* backend = scene->mBackend;
     if (backend) {
         crowd->SetAttendance(backend->mConditions->mAttendance);
@@ -2297,7 +2289,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
         mTagsPending = 0;
     }
 
-    *actor = new ((cMemHeap*)0) Unk8030B000(scene);
+    *actor = new ((cMemHeap*)0) cJumbotronActor(scene);
     cStadium* stadium = new ((cMemHeap*)0) cStadium(scene);
     stadium->SetName("stadium");
     if (light.y <= 0.0f) {
@@ -2457,7 +2449,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     float windSpeed = 0.0f;
     float windDirection = 0.0f;
     stadium->GetBaseWind(windSpeed, windDirection);
-    fn_80308FF4(flags, windSpeed);
+    flags->SetWindSpeed(windSpeed);
     if (scene->mParticles)
         scene->mParticles->LoadSystems();
     if (scene->mMode == 0
@@ -3179,7 +3171,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     }
 
     EAGL::TAR* flagTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("flg1"));
-    ReplaceRenderBindingTexture(&mFlags, flagTexture);
+    mFlags.SetTexture(flagTexture);
     EAGL::DynamicLoader::RegisterVar("FlagTexture", mFlags.mTexture);
     LoadModel(&mFlagsLoader, &mFlags.mModel, sizes, kFileFlagsModel, flagsRelocations, &skeleton, 0, 1);
     LoadModel(&mCrowdLoader, &mCrowdModel.mModel, sizes, kFileCrowdModel, crowdRelocations, &skeleton,
@@ -3277,7 +3269,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
                          &mModelAnimationCount);
     unsigned int flagRemaining = strlen(flagPlacement);
     const char* flagCursor = flagPlacement;
-    fn_8030962C(&mFlags, &flagCursor, &flagRemaining);
+    mFlags.Load(&flagCursor, &flagRemaining);
     mJumbotronPicture.Load();
 
     if (stadiumRelocations)
@@ -3498,7 +3490,7 @@ void cStadiumAssets::Release()
     mJumbotronPicture.Release();
     ReleaseResourceLoaderHandle(&mJumbotronLoader);
     mCrowdInstances.Release();
-    fn_80308E5C(&mFlags);
+    mFlags.Release();
     mCrowdModel.Clear();
     ReleaseResourceLoaderHandle(&mCrowdLoader);
     mCrowdSection0Model.Clear();
