@@ -206,8 +206,9 @@ def main():
             r.insert(3, cuts[u[2]][-1][2])
 
     # The mode code's .text sits after the SDK while its .rodata and .bss sit before the libraries'
-    # data. dtk derives one link order from every section, so it cannot place these two objects'
-    # data: --splits leaves them out and their data stays in dtk's auto units.
+    # data. dtk derives one link order from every section, so it could not place these two objects'
+    # data when the first cuts were made: --splits leaves them out. Since 2026-12-25 tools/dol_split.py
+    # shows dtk their .text as a section of its own, and splits.txt has their ranges by hand.
     mode = {u[2] for u in units if u[0] >= GAME[1][0]}
     print(f"# {len(units)} game objects; .rodata cut at each object's header block, .bss at its first read item")
     print(f"# .rodata reads below the object's own header block: {', '.join(below) or 'none'}")

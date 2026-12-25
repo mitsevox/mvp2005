@@ -672,12 +672,12 @@ void cDatabaseTableManager::WriteExtendedGroupSubindexIntByRow(int field, unsign
 }
 
 // Whether the organization of a team plays in this season.
-int cDatabaseTableManager::IsTeamActive(unsigned int teamID) const
+bool cDatabaseTableManager::IsTeamActive(unsigned int teamID) const
 {
     unsigned int organization = GetOrganization(teamID);
     if (organization != 0 && ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization) != 0)
-        return 1;
-    return 0;
+        return true;
+    return false;
 }
 
 // Whether a team is one of the two all-star clubs.
