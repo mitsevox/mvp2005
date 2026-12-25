@@ -54,8 +54,6 @@ void ReleaseRenderClientPool();
 }
 
 extern int lbl_8061B928;
-extern int gIsPitcherShowdown;
-extern int lbl_8061B930;
 extern int lbl_8061B934;
 extern int gRunSpeedsMeasured[2];
 
@@ -369,7 +367,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     int stadium = setup->mConditions->mStadium;
     lbl_8061E978->CreateJumbotronTexture();
     gIsPitcherShowdown = sceneType == kSceneTypePitcherShowdown;
-    lbl_8061B930 = sceneType == kSceneTypeHomeRunShowdown;
+    gIsHomeRunShowdown = sceneType == kSceneTypeHomeRunShowdown;
     assetManager->LoadStadium(stadium, setup->mConditions->mAttendance);
 
     TextureSetSource first = setup->mSettings->mUniforms[0];
