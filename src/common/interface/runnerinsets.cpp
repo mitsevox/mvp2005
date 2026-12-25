@@ -10,6 +10,7 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/chooser.h"
@@ -17,6 +18,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/ingamestate.h"
 #include "common/frontend/ingame/feeventhandler.h"
 #include "common/frontend/ingame/overlaymanager.h"
 #include "common/render/native_render_api.h"
@@ -107,8 +109,9 @@ void cRunnerInsets::LoadPictures()
     mPicturesLoaded = 1;
 }
 
-// Sorts the runners by the base they had last. A batter who has left home belongs to first base.
-// When two runners have the same base, the one behind gets the base before it.
+// Sorts the runners by the base they go for. A runner with no such base counts for first base once the
+// distance to it is less than 70 feet. When two runners have the same base, the one behind gets the base
+// before it.
 void cRunnerInsets::FindRunners()
 {
     cRunnerAI* runnerAI = mScene->mUnk700->mRunnerAI;
@@ -117,12 +120,12 @@ void cRunnerInsets::FindRunners()
 
     for (cPlayer* runner = runnerAI->GetLeadingRunnerBySlot(); runner;
          runner = runnerAI->GetRunnerBehind(runner, 0)) {
-        unsigned int base = 3;
+        unsigned int base = BASE_HOME;
         if (runner->GetTargetBase() >= 0)
             base = runner->GetTargetBase();
-        else if (Length(Subtract(runner->GetPosition(), kBasePositions[3])) < 840.0f)
-            base = 0;
-        if (base <= 2) {
+        else if (Length(Subtract(runner->GetPosition(), kBasePositions[BASE_FIRST])) < 840.0f)
+            base = BASE_FIRST;
+        if (base <= BASE_THIRD) {
             if (!mWanted[base]) {
                 mWanted[base] = runner;
             } else {

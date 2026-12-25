@@ -5,6 +5,7 @@
 
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
