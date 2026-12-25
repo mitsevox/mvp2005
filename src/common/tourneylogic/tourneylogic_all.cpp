@@ -14589,6 +14589,7 @@ cSeasonSchedule::cSeasonSchedule()
     }
 }
 
+// There can be only one at a time, and now another one can be made.
 cSeasonSchedule::~cSeasonSchedule()
 {
     sInstance = 0;
@@ -14701,6 +14702,7 @@ void cSeasonSchedule::SetAllStarTeams(DatabasePairedRowArray* schedule, int year
     }
 }
 
+// Whether no level needs a game that breaks a tie. It looks at all four, also when one has said no.
 int cSeasonSchedule::IsRegularSeasonDecided(cStandings* majors, cStandings* tripleA, cStandings* doubleA,
                                             cStandings* singleA)
 {
@@ -14811,6 +14813,7 @@ int cSeasonSchedule::IsSingleASeasonDecided(cSplitSeasonStandings* standings)
     return 0;
 }
 
+// Whether all four levels have their champions.
 int cSeasonSchedule::ArePlayoffsDecided()
 {
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
@@ -14925,9 +14928,9 @@ int cSeasonSchedule::IsRainedOut(unsigned int league, int game)
 }
 
 // Looks for the first day after a game on which the two clubs can play it. That is one on which neither of them
-// plays and which is not next to the all-star game, or one on which they meet again. Then they play two games,
-// and an evening game that is there moves to the night. A day of more than 17 games counts as one on which
-// neither plays.
+// plays and which is not next to the all-star game, or one on which they meet again, but not twice already. Then
+// they play two games, both at the home of the game that was there, and if that was in the evening it moves to
+// the night. A day of more than 17 games counts as one on which neither plays.
 int cSeasonSchedule::MoveGame(int level, int game)
 {
     unsigned int count = mSchedules[level]->GetCount();
@@ -15047,7 +15050,8 @@ bool cSeasonSchedule::IsSpringTraining()
     return lastDay < GetOpeningDay(date.year);
 }
 
-// For the first level whose last game was played in the three days up to the given one and left something open.
+// For the first level that has something open after its last game, if that was on the given day or up to three
+// days before it.
 int cSeasonSchedule::AddTieBreakers(int day)
 {
     if (!IsRegularSeason())
@@ -15080,6 +15084,7 @@ int cSeasonSchedule::AddTieBreakers(int day)
     return 0;
 }
 
+// The weeks count from 0. Days before the first are week -1, and everything from the fourth week on is week 3.
 int cSeasonSchedule::GetSpringTrainingWeek(int day)
 {
     int firstDay = GetFirstSpringDay(GetDayDate(day).year);
@@ -15095,11 +15100,13 @@ int cSeasonSchedule::GetSpringTrainingWeek(int day)
     return 3;
 }
 
+// The first Sunday from March 1 on.
 int cSeasonSchedule::GetFirstSpringDay(unsigned short year)
 {
     return FindNextGregorianWeekday(GetDayNumber(PackedCalendarDate(kSeasonDate0.day, kSeasonDate0.month, year)), 0);
 }
 
+// The first Sunday from March 29 on.
 int cSeasonSchedule::GetOpeningDay(unsigned short year)
 {
     return FindNextGregorianWeekday(GetDayNumber(PackedCalendarDate(kSeasonDate1.day, kSeasonDate1.month, year)), 0);
@@ -15246,6 +15253,7 @@ void cSeasonSchedule::AddDivisionFinals(eLeague league, cSplitSeasonStandings* s
     }
 }
 
+// Schedules the round that follows the one a level has just finished.
 void cSeasonSchedule::AddNextRound(int level, int day)
 {
     switch (level) {
@@ -15307,6 +15315,7 @@ void cSeasonSchedule::BreakWildCardTie(cStandings* standings, eLeague league)
     }
 }
 
+// Each of the three leagues has its own rule, though two of them do the same.
 void cSeasonSchedule::BreakDoubleATie(cSplitSeasonStandings* standings, eDivision division)
 {
     if (division >= DIVISION_EASTERN_FIRST && division <= DIVISION_EASTERN_LAST)
@@ -15331,16 +15340,19 @@ void cSeasonSchedule::BreakEasternTie(cSplitSeasonStandings* standings, eDivisio
     }
 }
 
+// Only the second half can need a game.
 void cSeasonSchedule::BreakTexasTie(cSplitSeasonStandings* standings, eDivision division)
 {
     BreakSecondHalfTie(standings, division);
 }
 
+// The same as in the Texas League.
 void cSeasonSchedule::BreakSouthernTie(cSplitSeasonStandings* standings, eDivision division)
 {
     BreakSecondHalfTie(standings, division);
 }
 
+// A division can need a game for its second half and, in the California League, one for its wild card.
 void cSeasonSchedule::BreakSingleATie(cSplitSeasonStandings* standings, eDivision division)
 {
     BreakSecondHalfTie(standings, division);
@@ -15514,6 +15526,7 @@ void cSeasonSchedule::DropDecidedGames()
     }
 }
 
+// Whether a game of the playoffs belongs to the finals of its level, by its place in the schedule.
 int cSeasonSchedule::IsLastRound(int game, int level)
 {
     if (!IsPlayoffs())
@@ -15536,6 +15549,7 @@ int cSeasonSchedule::IsLastRound(int game, int level)
     return game >= first;
 }
 
+// Whether the club at side wins its series if it wins this game. Never outside the playoffs.
 int cSeasonSchedule::CanWinSeries(int game, int side, int level)
 {
     if (IsPlayoffs()) {
@@ -15553,11 +15567,13 @@ int cSeasonSchedule::CanWinSeries(int game, int side, int level)
     return 0;
 }
 
+// Counts the games between the two clubs in the round of this game. With this one, the wins have to come to at
+// least half the length of the series, which is always an odd number.
 int cSeasonSchedule::CanWinMajorSeries(unsigned int game, int side)
 {
     unsigned int first = 0;
     unsigned int end = 0;
-    unsigned int length = 0;
+    unsigned int length;
     unsigned int divisionEnd = mDivisionSeriesGames * 4;
     unsigned int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
     unsigned int worldEnd = leagueEnd + mWorldSeriesGames;
@@ -15603,10 +15619,11 @@ int cSeasonSchedule::CanWinMajorSeries(unsigned int game, int side)
     return 0;
 }
 
+// The same for the two rounds of Triple-A.
 int cSeasonSchedule::CanWinTripleASeries(unsigned int game, int side)
 {
     unsigned int first = 0;
-    unsigned int end = 0;
+    unsigned int end;
     unsigned int firstEnd = mTripleAGames * 4;
     unsigned int finalEnd = firstEnd + mTripleAGames * 2;
     unsigned int length = mTripleAGames;
@@ -15645,6 +15662,7 @@ int cSeasonSchedule::CanWinTripleASeries(unsigned int game, int side)
     return 0;
 }
 
+// The same for the two rounds of Double-A.
 int cSeasonSchedule::CanWinDoubleASeries(unsigned int game, int side)
 {
     unsigned int first = 0;
@@ -15688,6 +15706,7 @@ int cSeasonSchedule::CanWinDoubleASeries(unsigned int game, int side)
     return 0;
 }
 
+// The same for the three rounds of Single-A.
 int cSeasonSchedule::CanWinSingleASeries(unsigned int game, int side)
 {
     unsigned int first = 0;
@@ -15738,6 +15757,8 @@ int cSeasonSchedule::CanWinSingleASeries(unsigned int game, int side)
     return 0;
 }
 
+// Counts the wins of the two clubs of a game from there on, and returns the one that has more than half the games, or
+// 0. It also takes both clubs off the games between them that are left after that, so nobody plays them.
 unsigned int cSeasonSchedule::GetSeriesWinner(unsigned int game, int length, int level)
 {
     DatabasePairedRowArray* schedule = mSchedules[level];
@@ -15794,6 +15815,7 @@ int cSeasonSchedule::AddMajorTieBreakers()
     return 1;
 }
 
+// The same for Triple-A, where only the International League has a wild card.
 int cSeasonSchedule::AddTripleATieBreakers()
 {
     cStandings* standings = cSeason::Get()->GetTripleAStandings();
@@ -15805,6 +15827,7 @@ int cSeasonSchedule::AddTripleATieBreakers()
     return 1;
 }
 
+// The same for Double-A, which has no wild cards.
 int cSeasonSchedule::AddDoubleATieBreakers()
 {
     cSplitSeasonStandings* standings = (cSplitSeasonStandings*)cSeason::Get()->GetDoubleAStandings();
@@ -15815,6 +15838,7 @@ int cSeasonSchedule::AddDoubleATieBreakers()
     return 1;
 }
 
+// The same for Single-A.
 int cSeasonSchedule::AddSingleATieBreakers()
 {
     cSplitSeasonStandings* standings = (cSplitSeasonStandings*)cSeason::Get()->GetSingleAStandings();
@@ -16709,10 +16733,12 @@ int cSeasonCalendar::AddAllStarGame(int month, int* games, int count, int limit,
     return total;
 }
 
+// Nobody listens yet.
 cSimulatorEvents::cSimulatorEvents()
 {
 }
 
+// Lets go of the scorekeeper.
 cSimulatorEvents::~cSimulatorEvents()
 {
     Disconnect();
@@ -16729,6 +16755,7 @@ void cSimulatorEvents::Connect(cBackend* backend, int canInjure)
     ConnectLibNodes(backend, this);
 }
 
+// After this the scorekeeper hears nothing more.
 void cSimulatorEvents::Disconnect()
 {
     DetachLinks();
@@ -16791,18 +16818,21 @@ void cSimulatorEvents::StartGame()
     RaiseEvent(this, event.mCode, &event, 0, 0);
 }
 
+// Tells the scorekeeper that the next club comes to bat.
 void cSimulatorEvents::StartHalfInning()
 {
     cStartOfHalfInningEvent event(this);
     RaiseEvent(this, event.mCode, &event, 0, 0);
 }
 
+// Tells the scorekeeper that the half-inning is over.
 void cSimulatorEvents::EndHalfInning()
 {
     cEndOfHalfInningEvent event(this);
     RaiseEvent(this, event.mCode, &event, 0, 0);
 }
 
+// Tells the scorekeeper that the game is over.
 void cSimulatorEvents::EndGame()
 {
     RaiseEvent(this, BASEBALLEVENT_END_OF_GAME, 0, 0, 0);
@@ -16870,6 +16900,7 @@ void cSimulatorEvents::EndPlateAppearance(int result)
     RaiseEvent(this, event.mCode, &event, 0, 0);
 }
 
+// The batter gets a base on balls.
 void cSimulatorEvents::Walk()
 {
     int battingSide = mBackend->mGame.GetState()->GetBattingSide();
@@ -16890,6 +16921,7 @@ void cSimulatorEvents::ChargeError(int fielder)
     RaiseEvent(this, event.mCode, &event, 0, 0);
 }
 
+// The pitch hits the batter, which the event tells by the fourth argument.
 void cSimulatorEvents::HitBatter()
 {
     int battingSide = mBackend->mGame.GetState()->GetBattingSide();
@@ -16902,6 +16934,7 @@ void cSimulatorEvents::HitBatter()
     RaiseEvent(this, event.mCode, &event, 0, 0);
 }
 
+// The club in the field lets the batter walk, which the event tells by the third argument.
 void cSimulatorEvents::WalkIntentionally()
 {
     int battingSide = mBackend->mGame.GetState()->GetBattingSide();
@@ -16924,6 +16957,7 @@ void cSimulatorEvents::Sacrifice(int kind)
     RaiseEvent(this, event.mCode, &event, 0, 0);
 }
 
+// The batter is out, and the strikeout counts for the pitcher.
 void cSimulatorEvents::StrikeOut()
 {
     int battingSide = mBackend->mGame.GetState()->GetBattingSide();
@@ -16949,6 +16983,7 @@ void cSimulatorEvents::PutOutRunner(int base, int runner, int fielder, int assis
     RaiseEvent(this, event.mCode, &event, 0, 0);
 }
 
+// A runner is out on his way to the next base.
 void cSimulatorEvents::CatchStealing(int runner)
 {
     cRunnerOutEvent event;
@@ -16965,6 +17000,7 @@ void cSimulatorEvents::StealBase(int runner, int base)
     RaiseEvent(this, event.mCode, &event, 0, 0);
 }
 
+// A runner is out because the pitcher threw to his base.
 void cSimulatorEvents::PickOffRunner(int runner)
 {
     cRunnerOutEvent event;
@@ -16991,6 +17027,7 @@ void cSimulatorEvents::CatchFly(int fielder)
     RaiseEvent(this, putOut.mCode, &putOut, 0, 0);
 }
 
+// Every result gets a chance of 0.
 void cSimulatorChances::Clear()
 {
     mHits = 0.0f;
@@ -17007,6 +17044,7 @@ void cSimulatorChances::Clear()
     mFlyOuts = 0.0f;
 }
 
+// Works out the chances from the ratings and the situation, and then shifts them by the count.
 void cSimulatorChances::Calculate(cSimulatorMatchup* matchup, cInGameState* state, cBackend* backend,
                                   int isUserPlay)
 {
@@ -17017,6 +17055,8 @@ void cSimulatorChances::Calculate(cSimulatorMatchup* matchup, cInGameState* stat
     AdjustForCount();
 }
 
+// Whether a bunt could move the runners: a man on first, second or third open, fewer than two outs and a score
+// within two runs.
 int cSimulatorChances::IsBuntSituation(cBackend* backend, int side)
 {
     cInGameState* state = backend->mGame.GetState();
@@ -17117,7 +17157,7 @@ void cSimulatorChances::CalculateResults(int isUserPlay)
     float homeRunRating = power * 0.7f + (1.0f - pitching) * 0.3f;
     float homeRunShare = homeRunRating * 0.4058f + -0.115f;
     mHomeRuns = (homeRunShare + homeRunShare * mBackend->mConditions->mHomeRunFactor) * mHits;
-    mHomeRuns = mHomeRuns > 0.0f ? mHomeRuns : 0.0f;
+    mHomeRuns = MAX(mHomeRuns, 0.0f);
 
     // Triples are for the fast, the more so when they have little power.
     float tripleRating = speed * speed / (power >= 0.35 ? power : 0.35f);
@@ -17173,10 +17213,11 @@ void cSimulatorChances::CalculateResults(int isUserPlay)
     mFlyOuts = outs - mGroundOuts;
 }
 
-// From the sixth inning on, with first base open, a runner behind it and fewer than two outs, the club in
-// the field walks a batter who is better than the next one, but not when it is tied or a run behind. That
-// takes the place of every other result: half of the time it is an intentional walk and otherwise a plain
-// one. Returns the chance.
+// From the sixth inning on, with first base open, the club in the field walks a batter who is better than the
+// next one. With nobody out it wants runners on both other bases, with one out on at least one of them. It never
+// walks a pitcher, and nobody when it is tied or a run behind. The walk takes the place of every other result:
+// half of the time it is an intentional one and otherwise a plain one. mHits keeps its value, so CalculateResults
+// takes the hits off all the same and the fly outs come out below 0. Returns the chance.
 float cSimulatorChances::ChooseIntentionalWalk()
 {
     float chance = 0.0f;
@@ -17224,7 +17265,8 @@ float cSimulatorChances::ChooseIntentionalWalk()
 }
 
 // Only a pitcher lays one down. The hits and the walks go to the bunt, and half of the outs, though the
-// ground outs and the fly outs are only worked out after this.
+// ground outs and the fly outs are only worked out after this. mHits keeps its value, so CalculateResults takes
+// the hits off twice.
 void cSimulatorChances::ChooseSacrificeBunt()
 {
     int side = mMatchup->mBattingSide;
@@ -17279,9 +17321,8 @@ void cSimulatorChances::AdjustForCount()
     cInGameState* state = mBackend->mGame.GetState();
     int balls = state->GetBalls();
     int strikes = state->GetStrikes();
-    float share;
     if (balls > 0) {
-        share = balls * 0.25f;
+        float share = balls * 0.25f;
         mWalks += share * mSacrificeBunt;
         mWalks += share * mStrikeOuts;
         mWalks += share * mGroundOuts;
@@ -17298,7 +17339,7 @@ void cSimulatorChances::AdjustForCount()
         mHomeRuns -= share * mHomeRuns;
     }
     if (strikes > 0) {
-        share = strikes * 0.33333334f;
+        float share = strikes * (1.0f / 3.0f);
         mStrikeOuts += share * mSacrificeBunt;
         mStrikeOuts += share * mWalks;
         mStrikeOuts += share * mGroundOuts;
@@ -17329,6 +17370,7 @@ void cSimulatorChances::FinishAdjusting()
 {
 }
 
+// Gets ready to move the runners of a game. Fielders make errors only if the settings of the game have them.
 void cSimulatorRunners::Setup(cBackend* backend, cSimulatorEvents* events, cSimulatorMatchup* matchup,
                               cSimulatorChances* chances)
 {
@@ -17450,7 +17492,7 @@ void cSimulatorRunners::PlayGroundOut()
                     {0.2f, 0.8f, 0.8f}, {0.4f, 0.5f, 0.7f}, {0.2f, 0.5f, 0.7f}
                 };
                 float roll = GetRandomFraction();
-                int infielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
+                int infielder = MIN(mFielder, POSITION_SHORTSTOP);
                 outBase = BASE_HOME;
                 for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
                     if (roll < chances[infielder][base]) {
@@ -17463,7 +17505,7 @@ void cSimulatorRunners::PlayGroundOut()
                     {0.4f, 0.8f}, {0.6f, 0.6f}, {0.4f, 1.0f}, {0.3f, 1.0f}, {0.4f, 0.6f}, {0.4f, 0.7f}
                 };
                 float roll = GetRandomFraction();
-                int infielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
+                int infielder = MIN(mFielder, POSITION_SHORTSTOP);
                 outBase = BASE_THIRD;
                 for (FieldBase base = BASE_FIRST; base <= BASE_SECOND; ++base) {
                     if (roll < chances[infielder][base]) {
@@ -17475,7 +17517,7 @@ void cSimulatorRunners::PlayGroundOut()
         } else {
             float chances[6] = {0.5f, 0.8f, 0.6f, 0.4f, 0.7f, 0.4f};
             float roll = GetRandomFraction();
-            int infielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
+            int infielder = MIN(mFielder, POSITION_SHORTSTOP);
             outBase = roll < chances[infielder] ? BASE_FIRST : BASE_SECOND;
         }
     }
@@ -17581,7 +17623,7 @@ void cSimulatorRunners::AdvanceFromThird(int ball)
 
 // He scores on an extra base hit, or on a deep single if he was going with the pitch. On other singles a low
 // ball holds him at third. On a high one he scores if he is fast; if not he takes third and may be thrown out
-// at home, and that is likelier the more speed he has.
+// at home, and that is likelier the more speed he has. A hit that ends the game takes him to third only.
 void cSimulatorRunners::AdvanceFromSecond(int batterBase, int ball)
 {
     if (mSecond->mRosterIndex != NO_ROSTER_INDEX) {
@@ -17615,6 +17657,7 @@ void cSimulatorRunners::AdvanceFromSecond(int batterBase, int ball)
 // He scores on a triple, or on a double if he was going with the pitch or is fast enough. On a single he
 // takes second, and third as well on a deep ball if he was going, or if he is fast and nobody is on third.
 // A fast runner should do so only on balls to right and center, but the && for the & lets every ball pass.
+// A hit that ends the game takes him to second only.
 void cSimulatorRunners::AdvanceFromFirst(int batterBase, int ball)
 {
     if (mFirst->mRosterIndex != NO_ROSTER_INDEX) {
@@ -17746,7 +17789,8 @@ int cSimulatorRunners::StealBase(FieldBase base, int outcome)
 }
 
 // The runners go with the pitch. With fewer than two outs one of them may turn it into a steal of his own,
-// the likelier the worse he runs the bases; then the hit and run is off.
+// the likelier the worse he runs the bases; then the hit and run is off. Nothing asks whether the next base is
+// free: a runner who steals an occupied one takes the place of the man there, who is gone from the bases.
 void cSimulatorRunners::StartHitAndRun()
 {
     int hasStolen = 0;
@@ -17786,7 +17830,7 @@ void cSimulatorRunners::RunPlay(int offense, int defense)
     } else if (offense == kOffenseStealHome) {
         if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX)
             StealBase(BASE_THIRD, kStealByChance);
-    } else if (offense == kOffenseDoubleSteal) {
+    } else if (offense == kOffenseStealAll) {
         int outcome = kStealCaught;
         if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX) {
             StealBase(BASE_THIRD, outcome);
@@ -17908,7 +17952,9 @@ int cSimulatorRunners::PickFielder()
 
 // One out is made at outBase and fielder has the ball. He goes for the runners who still have to move, from
 // first to third, and for the batter when their base is where the out was made. Each further out is less
-// likely. Then those who are safe move up, unless there was an error.
+// likely. Then those who are safe move up, unless there was an error. An error on one of these throws moves up
+// everyone who still stands on a base, and that can be the runner of the first out: his base is only cleared at
+// the end. From third he even scores.
 void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
 {
     int isFirstForced = 0;
@@ -18088,6 +18134,7 @@ cGameSimulator::cGameSimulator()
     gDatabaseRandom.SetSeed(rand() % 0x7FFFFFFF);
 }
 
+// Its events let go of the scorekeeper.
 cGameSimulator::~cGameSimulator()
 {
 }

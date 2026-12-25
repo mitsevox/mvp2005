@@ -194,7 +194,7 @@ enum eOffensePlay {
     kOffenseStealSecond = 5,
     kOffenseStealThird,
     kOffenseStealHome,
-    kOffenseDoubleSteal
+    kOffenseStealAll // every runner goes
 };
 
 enum eDefensePlay {
@@ -207,8 +207,6 @@ enum eDefensePlay {
 // Moves the runners of a simulated game: along on hits, walks and outs, on steals, and off the bases.
 class cSimulatorRunners {
 public:
-
-
     void Setup(cBackend* backend, cSimulatorEvents* events, cSimulatorMatchup* matchup, cSimulatorChances* chances);
 
     // The runners' part of each result of a plate appearance. The batter comes to batterBase.
