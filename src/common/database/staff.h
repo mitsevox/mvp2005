@@ -92,4 +92,8 @@ enum { kNumScoutRatings = 5 };
 int GetNumScoutRatings();
 int GetScoutRatingField(int index);
 
+// The same for the ratings of a manager.
+int GetManagerRatingCount();
+int GetManagerRatingColumn(int index);
+
 #endif

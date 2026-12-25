@@ -9,6 +9,7 @@
 #include "gc/exception/gameloop.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
+#include "common/ai/general/fieldpoints.h"
 
 // Builds the scorekeeper with a fresh game and default settings.
 cBackend::cBackend(cGameConditions* conditions) : mConditions(conditions), mSettings(0)
@@ -526,15 +527,14 @@ void cBackend::AgeInjuries()
     }
 }
 
-// The innings at each position that tire a player by one point, for the least and the most durable.
-static const float kInningsLimits[NUM_LINEUP_POSITIONS][2] = {
-    {1.5f, 3.0f}, {1.5f, 3.5f}, {3.5f, 6.0f}, {2.5f, 5.0f}, {3.0f, 5.5f},
-    {2.5f, 5.0f}, {3.5f, 6.0f}, {3.5f, 6.0f}, {3.5f, 6.0f}, {6.0f, 9.0f}};
-
 // A player tires for each position he played today, by his share of the innings he can stand
 // there, which grows with his durability. Fatigue is kept in sixteenths of a point.
 void cBackend::SaveFatigue(cInGameTeam* team, int rosterIndex, int row)
 {
+    // The innings at each position that tire a player by one point, for the least and the most durable.
+    static const float inningsLimits[NUM_LINEUP_POSITIONS][2] = {
+        {1.5f, 3.0f}, {1.5f, 3.5f}, {3.5f, 6.0f}, {2.5f, 5.0f}, {3.0f, 5.5f},
+        {2.5f, 5.0f}, {3.5f, 6.0f}, {3.5f, 6.0f}, {3.5f, 6.0f}, {6.0f, 9.0f}};
     float durability = ReadNormalizedDatabaseField(&team->mPlayers.mPlayerRatings,
                                                    PLAYERATTRIB_DURABILITY, rosterIndex);
     float scale = CLAMP((durability - 0.4f) / (0.99f - 0.4f), 0.0f, 1.0f);
@@ -542,8 +542,8 @@ void cBackend::SaveFatigue(cInGameTeam* team, int rosterIndex, int row)
     for (PlayerPosition position = POSITION_PITCHER; position < NUM_LINEUP_POSITIONS; ++position) {
         int innings = team->mPlayers.mEntries[rosterIndex].mPositionsPlayed[position];
         if (innings > 0) {
-            float range = kInningsLimits[position][1] - kInningsLimits[position][0];
-            float limit = kInningsLimits[position][0] + range * scale;
+            float range = inningsLimits[position][1] - inningsLimits[position][0];
+            float limit = inningsLimits[position][0] + range * scale;
             float share = innings / limit;
             fatigue += share;
         }
@@ -1601,6 +1601,14 @@ void cGameConditions::ClearLog()
     mBackend = 0;
 }
 
+// The seats in each park.
+static const int gParkCapacities[56] = {
+    49115, 45050, 49033, 50345, 43500, 40120, 50449, 56000, 34898, 42059, 48678, 43389, 40793, 41900,
+    40950, 43662, 48190, 42500, 38365, 36331, 45016, 47772, 41584, 57405, 50516, 43772, 50091, 47098,
+    39558, 57478, 47690, 39000, 74483, 30274, 35000, 35000, 32000, 55600, 45919, 46500, 55000, 67544,
+    33000, 34000, 52416, 62382, 18572, 21780, 17000, 12000, 9453, 9134, 10570, 15685, 14350, 17000,
+};
+
 // Moves the game to a stadium. The owner's own park has the seats and the additions bought for it.
 void cGameConditions::SetStadium(int stadium)
 {
@@ -1632,29 +1640,62 @@ void cGameConditions::SetStadium(int stadium)
             }
         }
     } else {
-        mCapacity = lbl_805B62F8[mPark];
+        mCapacity = gParkCapacities[mPark];
     }
 }
+
+// Four chances in percent for each stadium: in April, in May and June, in July and August, and later.
+cStadiumChances gStadiumChances[90] = {
+    { 8, { 10, 0, 0, 10 } }, { 17, { 40, 20, 0, 40 } }, { 25, { 40, 20, 0, 40 } }, { 0, { 10, 0, 0, 10 } },
+    { 4, { 30, 10, 0, 30 } }, { 13, { 30, 10, 0, 30 } }, { 3, { 30, 10, 0, 30 } },
+    { 14, { 20, 0, 0, 20 } }, { 18, { 30, 10, 0, 30 } }, { 9, { 30, 10, 0, 30 } },
+    { 32, { 30, 10, 0, 30 } }, { 28, { 40, 20, 0, 40 } }, { 1, { 10, 0, 0, 10 } },
+    { 5, { 40, 20, 0, 40 } }, { 7, { 10, 0, 0, 10 } }, { 20, { 20, 10, 0, 20 } },
+    { 19, { 40, 20, 0, 40 } }, { 31, { 30, 10, 0, 30 } }, { 11, { 30, 10, 0, 30 } },
+    { 16, { 10, 0, 0, 10 } }, { 15, { 30, 10, 0, 30 } }, { 22, { 30, 10, 0, 30 } },
+    { 2, { 20, 0, 0, 20 } }, { 30, { 10, 0, 0, 10 } }, { 24, { 10, 0, 0, 10 } }, { 26, { 30, 10, 0, 30 } },
+    { 21, { 30, 10, 0, 30 } }, { 33, { 30, 10, 0, 30 } }, { 35, { 30, 10, 0, 30 } },
+    { 36, { 30, 10, 0, 30 } }, { 37, { 30, 10, 0, 30 } }, { 38, { 30, 10, 0, 30 } },
+    { 73, { 30, 10, 0, 30 } }, { 34, { 30, 10, 0, 30 } }, { 75, { 30, 10, 0, 30 } },
+    { 48, { 20, 10, 0, 20 } }, { 55, { 80, 40, 20, 80 } }, { 62, { 80, 40, 20, 80 } },
+    { 41, { 20, 10, 0, 20 } }, { 45, { 60, 30, 10, 60 } }, { 51, { 60, 30, 10, 60 } },
+    { 44, { 60, 30, 10, 60 } }, { 52, { 40, 20, 0, 40 } }, { 56, { 60, 30, 10, 60 } },
+    { 49, { 60, 30, 10, 60 } }, { 77, { 0, 0, 0, 0 } }, { 68, { 60, 30, 10, 60 } },
+    { 64, { 80, 40, 20, 80 } }, { 42, { 20, 10, 0, 20 } }, { 46, { 80, 40, 20, 80 } },
+    { 47, { 20, 10, 0, 20 } }, { 58, { 20, 10, 0, 20 } }, { 57, { 80, 40, 20, 80 } },
+    { 67, { 60, 30, 10, 60 } }, { 50, { 60, 30, 10, 60 } }, { 54, { 20, 10, 0, 20 } },
+    { 53, { 60, 30, 10, 60 } }, { 60, { 60, 30, 10, 60 } }, { 43, { 40, 20, 0, 40 } },
+    { 66, { 20, 10, 0, 20 } }, { 61, { 20, 10, 0, 20 } }, { 63, { 60, 30, 10, 60 } },
+    { 59, { 60, 30, 10, 60 } }, { 70, { 0, 0, 0, 0 } }, { 72, { 0, 0, 0, 0 } }, { 71, { 0, 0, 0, 0 } },
+    { 69, { 0, 0, 0, 0 } }, { 12, { 30, 10, 0, 30 } }, { 23, { 30, 10, 0, 30 } },
+    { 27, { 30, 10, 0, 30 } }, { 29, { 20, 0, 0, 20 } }, { 6, { 30, 10, 0, 30 } },
+    { 10, { 30, 10, 0, 30 } }, { 65, { 60, 30, 10, 60 } }, { 78, { 40, 20, 0, 40 } },
+    { 79, { 40, 20, 0, 40 } }, { 80, { 40, 20, 0, 40 } }, { 81, { 40, 20, 0, 40 } },
+    { 82, { 40, 20, 0, 40 } }, { 83, { 40, 20, 0, 40 } }, { 76, { 40, 20, 0, 40 } },
+    { 74, { 40, 20, 0, 40 } }, { 73, { 40, 40, 0, 40 } }, { 75, { 40, 40, 0, 40 } },
+    { 77, { 40, 40, 0, 40 } }, { 39, { 30, 10, 0, 30 } }, { 40, { 30, 10, 0, 30 } },
+    { 84, { 30, 10, 0, 30 } }, { 86, { 30, 10, 0, 30 } }, { 85, { 30, 10, 0, 30 } },
+};
 
 // Draws something about the game by the stadium and the month. roll is from 0 to 99.
 void cGameConditions::Unk8006F918(int roll)
 {
     int chance = -1;
     for (unsigned int i = 0; i < 90; ++i) {
-        if (lbl_80618FD0[i].mStadium == mStadium) {
+        if (gStadiumChances[i].mStadium == mStadium) {
             if (mDate.month >= 3 && mDate.month <= 4) {
-                chance = lbl_80618FD0[i].mChances[0];
+                chance = gStadiumChances[i].mChances[0];
                 break;
             }
             if (mDate.month >= 5 && mDate.month <= 6) {
-                chance = lbl_80618FD0[i].mChances[1];
+                chance = gStadiumChances[i].mChances[1];
                 break;
             }
             if (mDate.month >= 7 && mDate.month <= 8) {
-                chance = lbl_80618FD0[i].mChances[2];
+                chance = gStadiumChances[i].mChances[2];
                 break;
             }
-            chance = lbl_80618FD0[i].mChances[3];
+            chance = gStadiumChances[i].mChances[3];
             break;
         }
     }

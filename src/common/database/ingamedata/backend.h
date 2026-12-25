@@ -246,10 +246,7 @@ struct cStadiumChances {
     int mStadium;             // 0x0
     signed char mChances[4];  // 0x4
 };
-extern cStadiumChances lbl_80618FD0[90];
-
-// The seats in each park.
-extern const int lbl_805B62F8[];
+extern cStadiumChances gStadiumChances[90];
 
 // The strikes that make an out.
 extern const int* lbl_8061B9C4;

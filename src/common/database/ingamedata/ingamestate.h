@@ -4,6 +4,7 @@
 #ifndef COMMON_DATABASE_INGAMEDATA_INGAMESTATE_H
 #define COMMON_DATABASE_INGAMEDATA_INGAMESTATE_H
 
+#include "common/database/ingamedata/gamerecordrows.h"
 #include "common/database/ingamedata/ingameteam.h"
 
 // The two clubs of a game. The away team bats in the top of an inning.

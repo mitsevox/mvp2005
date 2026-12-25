@@ -854,7 +854,7 @@ float GetRandomFraction();
 
 // The chance in percent that a player sits out, by his freshness in tens and the club's rest days
 // in pairs.
-extern int lbl_80619780[10][5];
+extern int gRestChances[10][5];
 
 // Limits a ranking to the players it accepts; without one every player counts.
 typedef int (*PlayerFilter)(int playerID, int level);

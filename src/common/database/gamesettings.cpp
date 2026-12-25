@@ -11,16 +11,25 @@
 #include <stdio.h>
 
 // EA's letters for a club's uniforms, one for each variant.
-extern const char lbl_805B6B98[];
-// The names of the game modes (EA's) and what the scenes play in each.
-extern const char* lbl_806193B8[NUM_GAMEMODES];
-extern int lbl_80619418[NUM_GAMEMODES];
+static const char gVariantLetters[16] = { 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',
+                                          'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p' };
+
+// The names of the game modes and what the scenes play in each.
+const char* gGameModeNames[NUM_GAMEMODES] = {
+    "Play Now", "Exhibition", "MLB Season", "Batting Practice", "Batting MiniGame2", "Pitching MiniGame",
+    "Fielding MiniGm1", "Funny Hats", "Pitch Showdown", "BatPit Duel", "Manager Mode", "Scenario Mode",
+    "Dynasty Mode", "Owner Mode", "Network Game", "Preview Stadium", "Tourney1", "Tourney2", "Tourney3",
+    "Tourney4", "Tourney5", "Tourney6", "Tourney7", "Tourney8",
+};
+int gGameModeScenes[NUM_GAMEMODES] = {
+    0, 0, 0, 4, 5, 6, 7, 1, 2, 3, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0,
+};
 
 // Finds the variant of a uniform by its letter.
 void TextureSetSource::SetVariantLetter(char letter)
 {
     for (int i = 0; i < 16; ++i) {
-        if (lbl_805B6B98[i] == letter) {
+        if (gVariantLetters[i] == letter) {
             mVariantKey = i;
             return;
         }
@@ -36,25 +45,25 @@ void TextureSetSource::GetTeamName(char* name) const
 // Writes the name of the uniform's texture file.
 void TextureSetSource::GetFileName(char* name) const
 {
-    sprintf(name, "%03d%c.%s", GetTeamPicture(mSourceKey), lbl_805B6B98[mVariantKey], "gsh");
+    sprintf(name, "%03d%c.%s", GetTeamPicture(mSourceKey), gVariantLetters[mVariantKey], "gsh");
 }
 
 // Writes the club's number and the letter of the uniform.
 void TextureSetSource::GetName(char* name) const
 {
-    sprintf(name, "%03d%c", GetTeamPicture(mSourceKey), lbl_805B6B98[mVariantKey]);
+    sprintf(name, "%03d%c", GetTeamPicture(mSourceKey), gVariantLetters[mVariantKey]);
 }
 
 // Writes the name of the uniform's texture file for the players on the field.
 void TextureSetSource::GetUniformFileName(char* name) const
 {
-    sprintf(name, "u%03d%c.%s", GetTeamPicture(mSourceKey), lbl_805B6B98[mVariantKey], "gsh");
+    sprintf(name, "u%03d%c.%s", GetTeamPicture(mSourceKey), gVariantLetters[mVariantKey], "gsh");
 }
 
 // Writes the name of the file with the uniform's lettering.
 void TextureSetSource::GetFontFileName(char* name) const
 {
-    sprintf(name, "f%03d%c.%s", GetTeamPicture(mSourceKey), lbl_805B6B98[mVariantKey], "gsh");
+    sprintf(name, "f%03d%c.%s", GetTeamPicture(mSourceKey), gVariantLetters[mVariantKey], "gsh");
 }
 
 // Starts with the default settings.
@@ -313,7 +322,7 @@ void cGameSettings::SetVolume(int group, float volume)
 int cGameSettings::GetSceneType(int mode) const
 {
     if (mode >= 0 && mode < NUM_GAMEMODES)
-        return lbl_80619418[mode];
+        return gGameModeScenes[mode];
     return kSceneTypeBaseball;
 }
 
@@ -323,7 +332,7 @@ void cGameSettings::SetGameMode(int mode)
     mGameMode = mode;
     mSceneType = GetSceneType(mode);
     unsigned short name[MAX_MODE_NAME + 1];
-    USTR_frombytes(name, (const unsigned char*)lbl_806193B8[mode]);
+    USTR_frombytes(name, (const unsigned char*)gGameModeNames[mode]);
     SetModeName(name);
 }
 

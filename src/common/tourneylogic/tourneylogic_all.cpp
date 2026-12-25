@@ -24,6 +24,7 @@
 #include "common/database/playoffs.h"
 #include "common/database/rosters.h"
 #include "common/database/season.h"
+#include "common/frontend/beastfeteamgoals.h"
 #include "common/frontend/feingame.h"
 #include "common/deleteandclear.h"
 #include "common/delimitedtext.h"
@@ -8169,6 +8170,13 @@ unsigned int cTeamGoals::GetTeam(int slot)
 {
     int field = GetLevelTeamField(GetLevel(slot));
     return mManager->ReadPayloadIntByKey(field, mOrganization);
+}
+
+// The number that a goal asks for from a club of this tier.
+inline int cTeamGoals::GetTarget(int goal)
+{
+    cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
+    return tunables ? tunables->GetTarget(goal) : 0;
 }
 
 // What the team has done for a goal this season. For the goals that ask for a number it is that
@@ -26862,7 +26870,7 @@ void DatabasePayloadRowIndex::WriteValue(int field, unsigned int row, int value)
 // Supplies the database's empty text default in the caller's buffer.
 char* DatabasePayloadRowIndex::ReadText(int, unsigned int, char* output)
 {
-    strcpy(output, lbl_80619308);
+    strcpy(output, gEmptyText);
     return output;
 }
 
@@ -27452,7 +27460,7 @@ int DatabaseSecondaryPayloadRowIndex::ReadValue(int field, unsigned int row)
 // Supplies an empty result in the caller's text buffer.
 char* DatabaseSecondaryPayloadRowIndex::ReadText(int, unsigned int, char* output)
 {
-    strcpy(output, lbl_80619308);
+    strcpy(output, gEmptyText);
     return output;
 }
 

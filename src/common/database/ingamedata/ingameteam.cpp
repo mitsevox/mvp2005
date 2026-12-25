@@ -1637,6 +1637,21 @@ void cInGameTeam::RestTiredPlayers(int seasonPart)
     }
 }
 
+// The chance in percent that a player sits out, by his freshness in tens and the club's rest days
+// in pairs.
+int gRestChances[10][5] = {
+    { 100, 100, 100, 100, 0 },
+    { 100, 100, 100, 60, 0 },
+    { 80, 65, 50, 20, 0 },
+    { 60, 50, 40, 0, 0 },
+    { 50, 35, 25, 0, 0 },
+    { 40, 20, 10, 0, 0 },
+    { 20, 10, 0, 0, 0 },
+    { 10, 5, 0, 0, 0 },
+    { 5, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0 },
+};
+
 // The chance in percent that the player at each position sits out.
 void cInGameTeam::GetRestChances(int* chances, int seasonPart)
 {
@@ -1647,7 +1662,7 @@ void cInGameTeam::GetRestChances(int* chances, int seasonPart)
         } else {
             unsigned char rosterIndex = mLineup.mPositions[position];
             if (rosterIndex != NO_ROSTER_INDEX)
-                chances[position] = lbl_80619780[Clamp(
+                chances[position] = gRestChances[Clamp(
                     mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_ENERGYLEVEL, rosterIndex) / 10, 0,
                     9)][column];
             else
