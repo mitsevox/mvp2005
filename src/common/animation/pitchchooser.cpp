@@ -4,8 +4,7 @@
 #include "common/ai/pitcher/pitcherai.h"
 
 // In progress: cPitchChooser::sName ("cPitchChooser", 0x8061E660), sStretch (0x8061E664) and sStand
-// (0x8061E668) belong here; the object's .data is not split yet, so their definitions wait for
-// that split.
+// (0x8061E668) belong here.
 
 cPitchChooser::cPitchChooser() : cChooser(sName) {
     if (!sStretch || !sStand) {

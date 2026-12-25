@@ -39,9 +39,6 @@ static float sPracticeHitDelay = 1.0f / 30.0f;
 static float sDuelHitDelay = 1.0f / 30.0f;
 static float sPitcherShowdownHitDelay = 1.0f / 30.0f;
 
-float gUnk8061EDF0 = 0.1f; // nothing reads it
-int gUnk8061EDF4 = 0;      // nothing reads it
-
 inline bool cPresentationCamera::IsBehindHome() const {
     bool behindHome = false;
     if (!strcasecmp(mFieldingCamera, sBehindHomeThird) ||

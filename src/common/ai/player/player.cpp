@@ -16,6 +16,7 @@
 #include "common/ai/physics/balltuning.h"
 #include "gamelib/animlib/animinfo.h"
 #include "common/camera/camerasettings.h"
+#include "common/ai/player/attributeboosts.h"
 #include "common/debug/debugpages.h"
 #include "common/render/particles.h"
 #include "common/ai/player/player.h"
@@ -85,15 +86,7 @@ static const int sLevelRatings[] = {
     0, 10, 20, 30, 40, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 99, 101
 };
 
-// What each rating gains in the majors and in the minor leagues, by slot.
-static int sMajorLeagueBoosts[NUM_ATTRS] = { 0 };
-static int sMinorLeagueBoosts[NUM_ATTRS] = {
-    0, 20, 20, 10, 0, 20, 30, 0, 0, 0, 15, 15, 0, 20, 25
-};
-
 // The debug menu's switches for the players, and the counts and settings of the drawing.
-float gUnk8061D2A0 = 0.1f; // nothing reads this one or the next
-float gUnk8061D2A4 = 0.0f;
 bool gDisplayBoneEvents = false;
 int gModelsPrepared = 0; // the models made ready so far
 int gUnk8061D2B0 = 0;

@@ -110,8 +110,7 @@ void cAssetWeightList::Parse(const char* text, int size) {
     }
 }
 
-// In progress: cRandom::sName ("cRandom", 0x8061E644) belongs here, but the object's .data is not
-// split yet, so its definition waits for that split.
+// In progress: cRandom::sName ("cRandom", 0x8061E644) belongs here.
 
 cRandom::cRandom() : cChooser(0x8EE57249), mTotalWeight(0.0f) {
 }
