@@ -38,10 +38,6 @@ extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
 // Prints to the debug output; a retail game has none.
 extern "C" void TraceProgress(const char* text);
 
-extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
-extern cRenderClientPool* lbl_8061FF44;
-
-
 extern int lbl_80620414;
 extern int gReplayActive;
 
@@ -366,9 +362,9 @@ void cFEManager::Init(int gameState)
             }
         }
         if (gameState == FE_GAMESTATE_FRONTEND_START || gameState == FE_GAMESTATE_FRONTEND) {
-            lbl_8061FEDC->DrawLoadingProgress(4, 0.15f);
+            gRenderManager->DrawLoadingProgress(4, 0.15f);
             cSeason::Get()->CreateData();
-            lbl_8061FEDC->DrawLoadingProgress(4, 0.25f);
+            gRenderManager->DrawLoadingProgress(4, 0.25f);
         }
     }
     ClearControllerSamples();
@@ -380,9 +376,9 @@ void cFEManager::Init(int gameState)
     case FE_GAMESTATE_FRONTEND_START:
     case FE_GAMESTATE_FRONTEND:
         FrontendAudio::Get()->EnterFrontend();
-        lbl_8061FEDC->DrawLoadingProgress(4, 0.4f);
+        gRenderManager->DrawLoadingProgress(4, 0.4f);
         cOnDemandManager::Get()->SetMode(cOnDemandManager::MODE_MENUS);
-        lbl_8061FEDC->DrawLoadingProgress(4, 0.55f);
+        gRenderManager->DrawLoadingProgress(4, 0.55f);
         lbl_8061B9A0 = new ((cMemHeap*)0) cFEDebugMenu(0);
         lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B9A0, 0);
         SetDebugMenuControls(29, 30);
@@ -402,7 +398,7 @@ void cFEManager::Init(int gameState)
     }
     }
     cFEState* state = GetFirstState(gameState);
-    lbl_8061FEDC->DrawLoadingProgress(4, 0.6f);
+    gRenderManager->DrawLoadingProgress(4, 0.6f);
     if (!sFirstMenus || gameState != FE_GAMESTATE_FRONTEND_START) {
         TraceProgress("cFEManager::Init() before mScreenFactory.Init");
         mScreenFactory.Init(gameState);
@@ -415,7 +411,7 @@ void cFEManager::Init(int gameState)
     mLayout->InitScreens();
     mLayout->OnEnter();
     mLayout->Update();
-    lbl_8061FEDC->FinishLoadingBar(3);
+    gRenderManager->FinishLoadingBar(3);
     mUnkC0 = !mInGame;
     SetTeamPictureSearch(2);
     cTPScene* scene = gFirstGameLoop->GetScene(0);
@@ -586,8 +582,8 @@ void cFEManager::Update()
     }
     if (sAlwaysDraw || !cameraActive || sDrawOnce || mKeepDrawing || sFramesToDraw > 0
         || gFirstGameLoop->mPaused || sceneAsks) {
-        fn_803188FC(lbl_8061FF44, 0);
-        lbl_8061FF44->mUnk2C = 0;
+        gRenderClientPool->RemoveGroup(cRenderClientPool::MENU_GROUP);
+        gRenderClientPool->mGroup = cRenderClientPool::MENU_GROUP;
         if (mLayout) {
             cFEMoviePlayer::Get()->Draw();
             mLayout->Draw();

@@ -12,16 +12,15 @@
 #include "common/deleteandclear.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/render/native_render_api.h"
+#include "common/render/widescreen.h"
 
 extern "C" {
 float GetRenderAspectScale();
 float GetRenderAspect();
-void FitToWideScreenX(float* left, float* top, int, int);
-void FitToWideScreenWidth(float* width, float* height, int, int);
 }
 
 // The viewport of a view that names none.
-extern cViewport lbl_8068F1D4;
+cViewport gDefaultViewport;
 // Where the picture is seen from, for the render methods.
 extern COORD4 camera_position;
 
@@ -139,11 +138,11 @@ void cPresentationView::SetViewport(const char* name)
     if (name) {
         mViewport = cViewport::Find(name);
     } else {
-        lbl_8068F1D4.mX = 0.5f;
-        lbl_8068F1D4.mY = 0.5f;
-        lbl_8068F1D4.mWidth = 1.0f;
-        lbl_8068F1D4.mHeight = 1.0f;
-        mViewport = &lbl_8068F1D4;
+        gDefaultViewport.mX = 0.5f;
+        gDefaultViewport.mY = 0.5f;
+        gDefaultViewport.mWidth = 1.0f;
+        gDefaultViewport.mHeight = 1.0f;
+        mViewport = &gDefaultViewport;
     }
 }
 
@@ -391,13 +390,6 @@ void cPresentationView::UseCamera()
     }
 }
 
-// Before there is a viewport there is nothing to clear.
-void cPresentationView::SetBackgroundColour(unsigned int colour)
-{
-    if (mViewPort)
-        mViewPort->SetBackgroundColour(colour);
-}
-
 // Works for any point that is not level with the camera. The depth goes from -1 at the near plane
 // to 0 at the far one.
 COORD3 cPresentationView::ProjectToScreen(const COORD3& point)
@@ -423,6 +415,13 @@ COORD3 cPresentationView::ProjectToScreen(const COORD3& point)
     screen.w = 1.0f;
     COORD3 result = {screen.x, screen.y, screen.z};
     return result;
+}
+
+// Before there is a viewport there is nothing to clear.
+void cPresentationView::SetBackgroundColour(unsigned int colour)
+{
+    if (mViewPort)
+        mViewPort->SetBackgroundColour(colour);
 }
 
 // The list has room for 20, and nothing here checks it.
