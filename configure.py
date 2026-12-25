@@ -972,7 +972,7 @@ config.libs = [
             GameObject(NonMatching, "common/database/database_all.cpp"),
             GameObject(NonMatching, "common/frontend/frontend_all.cpp"),
             GameObject(NonMatching, "gc/exception/exception_all.cpp"),
-            GameObject(NonMatching, "common/memorycard/memorycard_all.cpp"),
+            GameObject(Matching, "common/memorycard/memorycard_all.cpp"),
             GameObject(NonMatching, "unk/unk_80175810.cpp"),
             GameObject(NonMatching, "common/assetmanager/assetmanager_all.cpp"),
             GameObject(Matching, "common/camera/camera_all.cpp"),
