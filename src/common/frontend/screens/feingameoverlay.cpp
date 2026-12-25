@@ -193,23 +193,25 @@ void cFEIngameOverlay::Init() {
     struct {
         int mText;
         int mResult;
-    } results[NUM_RESULT_TEXTS] = {{18145, PLAY_ERROR},
-                     {18146, PLAY_FOUL},
-                     {18147, PLAY_GROUNDOUT},
-                     {18148, PLAY_FIELDERS_CHOICE},
-                     {18160, PLAY_FLYBALL},
-                     {18150, PLAY_SINGLE},
-                     {18151, PLAY_DOUBLE},
-                     {18152, PLAY_TRIPLE},
-                     {18158, PLAY_DOUBLE_PLAY},
-                     {18159, PLAY_HOME_RUN},
-                     {18153, PLAY_WALK},
-                     {18154, PLAY_INTENTIONAL_WALK},
-                     {18155, PLAY_HIT_BY_PITCH},
-                     {18156, PLAY_STRIKEOUT},
-                     {18164, PLAY_SACRIFICE_HIT},
-                     {18162, PLAY_NONE},
-                     {18163, RESULT_AT_BAT}};
+    } results[NUM_RESULT_TEXTS] = {
+        {18145, PLAY_ERROR},
+        {18146, PLAY_FOUL},
+        {18147, PLAY_GROUNDOUT},
+        {18148, PLAY_FIELDERS_CHOICE},
+        {18160, PLAY_FLYBALL},
+        {18150, PLAY_SINGLE},
+        {18151, PLAY_DOUBLE},
+        {18152, PLAY_TRIPLE},
+        {18158, PLAY_DOUBLE_PLAY},
+        {18159, PLAY_HOME_RUN},
+        {18153, PLAY_WALK},
+        {18154, PLAY_INTENTIONAL_WALK},
+        {18155, PLAY_HIT_BY_PITCH},
+        {18156, PLAY_STRIKEOUT},
+        {18164, PLAY_SACRIFICE_HIT},
+        {18162, PLAY_NONE},
+        {18163, RESULT_AT_BAT},
+    };
     for (int i = 0; i < NUM_RESULT_TEXTS; ++i)
         mParts.mAtBatResult->AsTextList()->Add(results[i].mText, results[i].mResult);
     UpdateGameStatus();
@@ -218,7 +220,8 @@ void cFEIngameOverlay::Init() {
     cOverlayManager::sManager->OnScreenOpened();
 }
 
-// The menu for the controllers comes first. The end of the game has a screen of its own.
+// The menu for the controllers comes first. The end of the game has a screen of its own. When the
+// window has lost the focus the game goes to the main menu, except in a demonstration.
 void cFEIngameOverlay::GetNextScreen(char* name) {
     if (mSelectsControllers) {
         mSelectsControllers = 0;
@@ -233,12 +236,11 @@ void cFEIngameOverlay::GetNextScreen(char* name) {
         case BASEBALLEVENT_END_OF_GAME:
             strncpy(name, "EVENT_ENDOFGAME", 16);
             break;
-        case FE_EVENT_WINDOWFOCUSLOST: {
-            cTPScene* scene = GetSceneAt(0);
+        case FE_EVENT_WINDOWFOCUSLOST:
+            GetSceneAt(0);
             if (!cFEManager::Get()->IsDemo())
                 strncpy(name, "EVENT_GOTOMAIN", 16);
             break;
-        }
         }
     }
 }
@@ -256,7 +258,8 @@ void cFEIngameOverlay::OnEnter() {
     EnableControllerRumble();
 }
 
-// The parts are gone with the layout.
+// The parts are gone with the layout. The marks for the next fielder and for the relay, the second
+// screen and the popup are not cleared.
 void cFEIngameOverlay::OnExit() {
     cFEScreen::OnExit();
     mEvent = cOverlayManager::NO_EVENT;
@@ -292,7 +295,8 @@ void cFEIngameOverlay::OnExit() {
 }
 
 // Pauses the game. Whoever plays a side gets the pause menu, but not while the pitcher winds up;
-// anybody else gets the menu that gives the controllers to the sides.
+// anybody else gets the menu that gives the controllers to the sides. Nothing happens without a
+// pitcher, during an argument, or while the batter's last pitches show.
 bool cFEIngameOverlay::OnButton4(int pad) {
     cGameSettings* settings = GetSceneAt(0)->mBackend->GetSettings();
     bool hasPitcher = GetSceneAt(0)->mPlayers[kSlotPitcher] != 0;
@@ -316,7 +320,9 @@ bool cFEIngameOverlay::OnButton4(int pad) {
 }
 
 // Writes the name of whoever has the ball, or will get it, over that player, with icons for what
-// the player is very good at. Not from behind the plate, and not in a replay or a scripted scene.
+// the player is very good at. Only while somebody plays the club in the field, not from behind the
+// plate, and not in a replay or a scripted scene. The name and the icons each have a setting that
+// turns them off.
 void cFEIngameOverlay::ShowFielderAttributes() {
     cTPScene* scene = GetSceneAt(0);
     if (mFielderGroup && mFielderName && mFielderShadow && mFielderIcons[0] && mFielderIcons[1] &&
@@ -401,9 +407,9 @@ int gBattingHudLeftHanded = 0;
 static int sUnk8061B3DC = -1;
 
 // Opens the quick menu for a player who asks for it while the play can be stopped, takes a message
-// away when its time is over, writes how far a home run went over the field and lets it fade, starts
-// the screen again when the next batter stands on the other side of the plate, and fills the meter
-// of an argument.
+// away when its time is over, writes how far a long hit went over the field and lets it fade,
+// starts the screen again when the next batter stands on the other side of the plate, and fills the
+// meter of an argument.
 void cFEIngameOverlay::Update() {
     cTPScene* scene = GetSceneAt(0);
     FindArrangements();
@@ -470,7 +476,7 @@ void cFEIngameOverlay::Update() {
             }
         }
     }
-    cTPScene* current = GetSceneAt(0);
+    GetSceneAt(0);
     if (gBattingHudLeftHanded != IsBatterLeftHanded()) {
         int asking = mPopup->mVisible;
         if (!asking) {
@@ -542,8 +548,9 @@ void cFEIngameOverlay::UpdateGameStatus() {
 }
 
 // The box goes to the side of the picture that the views of the runners leave free. A large message
-// takes the small one away, and keeps others from showing. The ground rule double sets neither of
-// the two marks, so nothing here takes it away after its time.
+// takes the small one away and keeps others from showing, but each of those still gives it another
+// two seconds. The ground rule double sets neither of the two marks, so nothing here takes it away
+// after its time.
 void cFEIngameOverlay::ShowMessage(int message, int team) {
     mMessageEnd = cFEManager::sFrameCount + 120;
     switch (message) {
@@ -676,7 +683,8 @@ void cFEIngameOverlay::SetArgumentMeterShown(bool shown) {
     mArgumentMeter->SetVisible(shown);
 }
 
-// It comes up only when a player has the side that argues.
+// It comes up only when a player has the side that argues. With nobody arguing that side is 2,
+// which is past the end of the controllers it looks at.
 void cFEIngameOverlay::ToggleArgumentMeter() {
     int side = GetSceneAt(0)->mUnk700->mArguingSide;
     bool shown = mArgumentMeter->IsVisible() == false;
@@ -684,7 +692,8 @@ void cFEIngameOverlay::ToggleArgumentMeter() {
         mArgumentMeter->SetVisible(shown);
 }
 
-// Says who comes in for whom, with another text when the first is hurt. The game waits.
+// Says who comes in for whom, with another text when the player who goes out is hurt. The game
+// waits.
 void cFEIngameOverlay::ShowSubstitution(cPlayerSubstitutionEvent* event) {
     gFirstGameLoop->mPaused = true;
     DisableControllerRumble();
@@ -719,7 +728,9 @@ void cFEIngameOverlay::ShowSubstitution(cPlayerSubstitutionEvent* event) {
     mPopup->Open();
 }
 
-// The same for a double switch, which names four players.
+// The same for a double switch, which names four players. EA asks about the wrong ones: the text
+// for an injury comes when the second player who goes out or the second who comes in is hurt, never
+// for the first who goes out.
 void cFEIngameOverlay::ShowDoubleSwitch(cDoubleSwitchEvent* event) {
     gFirstGameLoop->mPaused = true;
     DisableControllerRumble();
@@ -917,7 +928,8 @@ inline void SetElementColor(cFEElement* element, cFloatColor color) {
 }
 
 // The pages of the pitch meter say which of the batter's times at bat to show: its last eight
-// pitches in the table and over the plate, each in the color of what became of it, and how it ended.
+// pitches in the table and over the plate, each in the color of what became of it, and how it
+// ended.
 void cFEIngameOverlay::SetPitchHistoryShown(cTPScene* scene, bool shown) {
     if (!shown || !scene->mPitchMeter->IsWaiting()) {
         mParts.mPitchHistory->AsGroup()->SetVisible(false);
@@ -1068,8 +1080,8 @@ inline cFEScreenAnim* cFEIngameOverlay::FindPitchesAnim(bool newBatter) {
 }
 
 // Puts them on the side that the camera leaves free, each with its name and how good it is against
-// this batter. A new batter has an animation of their own, and so has the same one again. Nothing is
-// shown while the batter's last pitches are.
+// this batter. A new batter has an animation of their own, and so has the same one again. Nothing
+// is shown while the batter's last pitches are.
 void cFEIngameOverlay::SetPitchTypesShown(cTPScene* scene, bool shown) {
     if (!shown || scene->mPitchMeter->IsWaiting()) {
         mParts.mPitches->AsGroup()->SetVisible(false);
@@ -1131,8 +1143,9 @@ void cFEIngameOverlay::SetPitchTypesShown(cTPScene* scene, bool shown) {
     }
 }
 
-// The name comes in with icons for the power and the speed of a batter who has much of them. The
-// first icon is for the power; without it the speed takes its place.
+// The name comes in once for each batter, and only with the setting that shows names. Icons for the
+// power and the speed of a batter who has much of them come with it, if the setting for them is on.
+// The first icon is for the power; without it the speed takes its place.
 void cFEIngameOverlay::SetBatterNameShown(bool shown, cTPScene* scene) {
     cFEScreenAnim* anim = mHud->FindAnim("SHOWNAMES");
     if (shown) {

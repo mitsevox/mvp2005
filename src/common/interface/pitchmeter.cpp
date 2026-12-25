@@ -315,6 +315,7 @@ void cPitchMeter::LoadPictures()
     mPicturesLoaded = 1;
 }
 
+// The picture is a square that lies in the plane of the strike zone.
 void cPitchMeter::DrawPicture(int picture, cFloatColor color, COORD3 position, float size)
 {
     cPictureCorners corners;

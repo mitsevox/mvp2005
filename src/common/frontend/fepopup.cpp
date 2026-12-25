@@ -1,11 +1,18 @@
 #include "common/frontend/fepopup.h"
 
+#include "common/assetmanager/assetmanager.h"
+#include "common/calendar.h"
+#include "common/clamp.h"
 #include "common/database/databaselocale.h"
+#include "common/database/season.h"
+#include "common/frontend/febutton.h"
 #include "common/frontend/feframe.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "realcore/realstd/ustr.h"
 #include "common/audio/audio.h"
 #include "common/input/controllers.h"
@@ -345,7 +352,8 @@ void cFEPopup::Restore(int age) {
 
 // Keeps copies of the text and of the lines. Text 9107 of the language file joins the text with
 // today's date when the box is to show it. A line is cut after 64 letters, but only once all of it
-// has been copied, so that a longer one runs into what comes after it.
+// has been copied, so that a longer one runs into what comes after it. How many lines there are it
+// takes from mChoiceCount, not from choiceCount.
 void cFEPopup::SetTexts(const unsigned short* text, int choiceCount, const unsigned short* choice1,
                         const unsigned short* choice2, const unsigned short* choice3,
                         const unsigned short* choice4, int withDate) {
@@ -533,14 +541,12 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
                         mWidth -= WIDTH_STEP;
                     else
                         mWidth -= mWidth % WIDTH_STEP;
-                    continue;
-                }
-                if (shape < 1.2f && mWidth + WIDTH_STEP <= MAX_WIDTH) {
+                } else if (shape < 1.2f && mWidth + WIDTH_STEP <= MAX_WIDTH) {
                     grown = true;
                     mWidth = mWidth / WIDTH_STEP * WIDTH_STEP + WIDTH_STEP;
-                    continue;
+                } else {
+                    break;
                 }
-                break;
             }
         }
         if (height < MIN_HEIGHT)
@@ -561,7 +567,7 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
         for (int i = 0; i < mChoiceCount; ++i) {
             cFEGroup* cell = grid->GetCell(i, 0);
             cell->SetHeight(lineHeight);
-            cell->SetX(GetAreaX(5) + (optionX - buttonWidth));
+            cell->SetX(mAreaX + (optionX - buttonWidth + 5));
             int y = frameEnd - (lineHeight + choiceGap) * (mChoiceCount - (i + 1)) - BORDER;
             cell->SetY(y - (lineHeight + bottom));
             int backingWidth = optionsWidth + buttonWidth + 5;
@@ -569,11 +575,11 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
             cell->GetType(FEELEMENT_TEXT_BUTTON, true)->SetWidth(optionsWidth);
             cell->GetType(FEELEMENT_TEXT_BUTTON, true)->SetX(mAreaX + optionX);
             cell->Get("BACKING", true)->AsButton()->SetAllWidths(backingWidth);
-            cell->Get("BACKING", true)->SetX(GetAreaX(5) + (optionX - buttonWidth));
+            cell->Get("BACKING", true)->SetX(mAreaX + (optionX - buttonWidth + 5));
             cell->Get("PLAYNOWBUT", true)->SetX(mAreaX + (optionX - buttonWidth));
         }
         if (animation) {
-            animation->SetX(GetAreaX(2 * BORDER) + (centerX - mWidth / 2));
+            animation->SetX(mAreaX + (centerX - mWidth / 2 + 2 * BORDER));
             animation->SetY(centerY - height / 2 + 2 * BORDER);
         }
         PlaceBackground(mWidth, height);
@@ -636,14 +642,12 @@ void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bott
                     mWidth -= WIDTH_STEP;
                 else
                     mWidth -= mWidth % WIDTH_STEP;
-                continue;
-            }
-            if (shape < 1.2f) {
+            } else if (shape < 1.2f) {
                 grown = true;
                 mWidth = mWidth / WIDTH_STEP * WIDTH_STEP + WIDTH_STEP;
-                continue;
+            } else {
+                break;
             }
-            break;
         }
         frame->SetWidth(mWidth);
         frame->SetX(centerX - mWidth / 2);
