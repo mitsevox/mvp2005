@@ -1,0 +1,28 @@
+# FixLineups (0x80562E34)
+
+Fills every open place in the lineups, the rotation and the bullpen of a team. All 195 instructions are there. The
+loop that adds a starter copies the rotation into `starters`, calls `AddStarter`, and passes `starters` to
+`RestoreRotation`. Our compiler finds that both uses have the same address and keeps it in a saved register from the
+copy on. The target works it out twice, `addi r9,r1,8` in the copy loop and `addi r5,r1,8` for the call, and so it
+saves r27 to r31, where ours saves r26 to r31. The percentages are from trial.py, except the first row's objdiff
+figure.
+
+| C++ form | GV4E69-rev0 |
+| --- | --- |
+| The committed form | 97.4% objdiff; 95.4%, 195 instructions. |
+| The outer loop as `while (CountStarters < 5)`, or with `if (...) break;` first | 91.8%, 195 instructions. The test of the loop moves to its end, and the target has it at the start. |
+| The outer loop as a goto | 95.4%, 195 instructions. |
+| The outer loop as a do loop with a flag | 84.3%, 199 instructions. |
+| The copy as a while loop or as a do loop | 95.4%, 195 instructions. |
+| The copy as a goto | 88.9%, 194 instructions. |
+| The copy with its test in the loop and an else that breaks | 89.8%, 197 instructions. |
+| The copy in an inline function | 88.9%, 194 instructions. |
+| The whole body in an inline function | 95.4%, 195 instructions. |
+| The whole body in an inline function that returns whether there was a place to fill | 86.8%, 199 instructions. |
+| `starters` declared at the top of the function, or `i` before its loop | 95.4%, 195 instructions. |
+| `starters` in a struct, or `&starters[0]` for the call | 95.4%, 195 instructions. |
+| A local for the next starter | 95.4%, 195 instructions. |
+| The loop over the positions from the catcher on, without the test for the pitcher | 85.1%, 193 instructions. |
+
+A label between the copy and the call to `AddStarter` would keep the compiler from joining the two addresses. None of
+the forms above leaves one there.

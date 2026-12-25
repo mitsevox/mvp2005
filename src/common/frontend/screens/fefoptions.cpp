@@ -19,8 +19,6 @@
 extern "C" {
 // The week of spring training that a day falls in, from 0 to 3, or -1 before it.
 int fn_8056681C(cSeasonSchedule* schedule, int day);
-// Divides an organization's players among its clubs for a week of spring training.
-void fn_80560B44(unsigned int organization, int week, int unk);
 }
 
 // Starts with nothing looked up or chosen.
@@ -169,6 +167,6 @@ void cFEFOptions::OnAutoSelectAnswer(int choice, cFEMenuScreen* owner) {
         unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
         int day = lbl_8061930C->GetCurrentDay();
         int week = fn_8056681C(season->mData.mSchedule, day);
-        fn_80560B44(organization, week, 1);
+        DividePlayers(organization, week, 1);
     }
 }
