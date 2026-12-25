@@ -21,6 +21,9 @@ class cTPScene;
 // not stand in front of the score.
 extern int gBattingHudLeftHanded;
 
+// Whether the quick menu is up. The play waits for it.
+extern bool gIsQuickMenuUp;
+
 // The messages about a play. Home runs, the triple play and the strikeout show in the large box,
 // with the name and logo of a team. The ground rule double has a box of its own, and the others
 // share the small one.
