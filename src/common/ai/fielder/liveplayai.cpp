@@ -3486,14 +3486,16 @@ void FieldingAssignmentOptions::AssignOption(AssignmentOption* option)
 }
 
 // Sends other fielders after the ball, to miss it, along with the one who has the best option. A
-// fielder goes when the ball comes low enough past them and within kSecondCatchDistances, and their
-// first and last places to meet it are less than 30 feet or a second apart. Neighbours of the best
-// fielder stay out of that, and most of them out of the rest. Anybody else goes for a ball that is
-// still faster than 40 miles an hour when they get to it, if they are at most 1.5 seconds later and
-// 40 feet farther off than the best fielder and can dive for the last place in no more time than
-// the best one takes; the second baseman and the shortstop get 1.2 seconds more behind the pitcher.
-// An infielder, or without a user a fielder who is in time for the ball's next event, dives if they
-// can when they are about as far off as the best one and would be there at nearly the same time.
+// fielder goes when the ball is low enough where it passes nearest to them, and within
+// kSecondCatchDistances there, and it gets there less than a second after they could first meet it
+// or less than 30 feet from that place. Neighbours of the best fielder stay out of that, and most
+// of them out of the rest. Anybody else goes for a ball that is still faster than 40 miles an hour
+// when they get to it, if they are less than 1.5 seconds later and 40 feet farther off than the
+// best fielder and can get to the place where they first meet it, with a dive, no later than the
+// best one has the ball; the second baseman and the shortstop get 1.2 seconds more behind the
+// pitcher. An infielder, or without a user a fielder who is in time for the ball's next event,
+// dives if they can when they are about as far off as the best one and would be there at nearly the
+// same time.
 void FieldingAssignmentOptions::AssignOthers(AssignmentOption* option)
 {
     if (mPredictions.mUnk0 != 0)

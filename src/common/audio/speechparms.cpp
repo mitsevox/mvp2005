@@ -55,8 +55,6 @@ static const float kSecondBaseDistance = Length(kSecondBasePoint);
 static const float kSecondBaseRadius = kSecondBaseDistance * tanf(DEGREES(3.0f));
 static const float kSecondBaseFarSide = kSecondBaseDistance + kBaseRadius;
 
-// The fielder who gets to the ball first, and where and when.
-
 // Whether there is a runner here who the play has not cleared.
 inline bool IsOnBase(const cPlayer* runner)
 {
