@@ -25,6 +25,7 @@
 #include "eagl/tar.h"
 #include "common/camera/cameraview.h"
 #include "gc/exception/exceptionreport.h"
+#include "gc/exception/gameloop.h"
 #include "gamelib/animlib/warpslots.h"
 #include "gamelib/corelib/geometry.h"
 #include "gamelib/corelib/texttoken.h"
@@ -64,13 +65,6 @@ extern "C" int MEM_free(void* allocation);
 extern "C" int MEMCLASS_purge(int memoryClass);
 extern "C" void DCStoreRange(void* address, unsigned int size);
 
-extern "C" int AllocateRenderModelSlots(RenderModelCollection* collection, int count);
-extern "C" int PrepareRenderModelSlot(RenderModelCollection* collection, int slotIndex, int count,
-                                      const COORD3& first, const COORD3& second);
-extern "C" void AppendRenderModelInstance(RenderModelCollection* collection, const MATRIX4& matrix,
-                                          const COORD4& colour, int uvIndex, int slotIndex, float offset);
-extern "C" int AllocateRenderIndexList(RenderModelCollection* collection, int listIndex, int capacity);
-extern "C" void AppendRenderIndex(RenderModelCollection* collection, int entry, int listIndex);
 extern "C" void ReleaseResourcePoller();
 ResourcePoller* GetResourcePoller(cTPScene* scene);
 extern "C" void fn_80308E5C(RenderModelBinding* binding);
@@ -95,23 +89,16 @@ extern int lbl_8061EAAC;
 
 // Reads where the flags hang.
 extern "C" void fn_8030962C(RenderModelBinding* binding, const char** cursor, unsigned int* remaining);
-extern "C" void ReplaceRenderCollectionTexture(RenderModelCollection* collection, EAGL::TAR* texture);
 extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::TAR* texture);
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);
 
 // Where the light that throws the players' shadows is.
 extern COORD3 gShadowLightPosition;
 
-extern "C" void fn_80306780(cCrowdRender* crowd, RenderModelCollection* instances);
-extern "C" void fn_8030675C(cCrowdRender* crowd, CrowdModelBinding* model);
 extern "C" void fn_80309A74(cFlagRender* flags, RenderModelBinding* model);
 extern "C" void fn_80308FF4(cFlagRender* flags, float windSpeed);
 extern "C" void fn_80314B8C(cRenderManager* manager, EAGL::Model* model, cStadiumScoreboard* scoreboard,
                             cTPScene* scene);
-
-// The game is one of the home run showdowns, or one of the pitcher showdowns.
-extern int lbl_8061B930;
-extern int gIsPitcherShowdown;
 
 // Whether the animation files come from the one big archive instead of their folder.
 extern int lbl_8061E9F8;
@@ -437,7 +424,7 @@ void SetTextureDetail(EAGL::DynamicLoader* loader, int, float bias)
     while (loader->GetNextSymbol(EAGL::DynamicLoader::TARType, index, symbol)) {
         const char* name = strchr(strchr(symbol.name, '=') + 1, '=') + 1;
         ((EAGL::TAR*)symbol.data)->SetMIPMAPLODBias(bias);
-        if (!lbl_8061B930 && !gIsPitcherShowdown) {
+        if (!gIsHomeRunShowdown && !gIsPitcherShowdown) {
             if (strncmp(name, "gra", 3) == 0 || strncmp(name, "uni", 3) == 0) {
             }
         }
@@ -2194,37 +2181,37 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     scene->mLightCollider = new ((cMemHeap*)0) cStadiumShadow(scene);
 
     cCrowdRender* crowd = scene->mCrowd;
-    fn_80306780(crowd, &mCrowdInstances);
-    fn_8030675C(crowd, &mCrowdModel);
+    crowd->SetInstances(&mCrowdInstances);
+    crowd->SetModel(&mCrowdModel);
     cCrowdRender* crowd0 = scene->mCrowd570;
     if (crowd0) {
-        fn_80306780(crowd0, &mCrowdSection0Instances);
-        fn_8030675C(crowd0, &mCrowdSection0Model);
+        crowd0->SetInstances(&mCrowdSection0Instances);
+        crowd0->SetModel(&mCrowdSection0Model);
     }
     cCrowdRender* crowd1 = scene->mCrowd574;
     if (crowd1) {
-        fn_80306780(crowd1, &mCrowdSection1Instances);
-        fn_8030675C(crowd1, &mCrowdSection1Model);
+        crowd1->SetInstances(&mCrowdSection1Instances);
+        crowd1->SetModel(&mCrowdSection1Model);
     }
     cCrowdRender* crowd2 = scene->mCrowd578;
     if (crowd2) {
-        fn_80306780(crowd2, &mCrowdSection2Instances);
-        fn_8030675C(crowd2, &mCrowdSection2Model);
+        crowd2->SetInstances(&mCrowdSection2Instances);
+        crowd2->SetModel(&mCrowdSection2Model);
     }
     cCrowdRender* crowd3 = scene->mCrowd57C;
     if (crowd3) {
-        fn_80306780(crowd3, &mCrowdSection3Instances);
-        fn_8030675C(crowd3, &mCrowdSection3Model);
+        crowd3->SetInstances(&mCrowdSection3Instances);
+        crowd3->SetModel(&mCrowdSection3Model);
     }
     cCrowdRender* crowd4 = scene->mCrowd580;
     if (crowd4) {
-        fn_80306780(crowd4, &mCrowdSection4Instances);
-        fn_8030675C(crowd4, &mCrowdSection4Model);
+        crowd4->SetInstances(&mCrowdSection4Instances);
+        crowd4->SetModel(&mCrowdSection4Model);
     }
     cCrowdRender* crowd5 = scene->mCrowd584;
     if (crowd5) {
-        fn_80306780(crowd5, &mCrowdSection5Instances);
-        fn_8030675C(crowd5, &mCrowdSection5Model);
+        crowd5->SetInstances(&mCrowdSection5Instances);
+        crowd5->SetModel(&mCrowdSection5Model);
     }
     cFlagRender* flags = scene->mFlags;
     fn_80309A74(flags, &mFlags);
@@ -2689,7 +2676,7 @@ void cStadiumAssets::ReadCrowdPlacement(const char* text)
     const char* cursor = text;
     int slotCount = 0;
     ReadDelimitedIntInRange(&cursor, &remaining, &slotCount, 0, 100000, '\n');
-    AllocateRenderModelSlots(&mCrowdInstances, slotCount);
+    mCrowdInstances.AllocateSlots(slotCount);
     for (i = 0; i < slotCount; ++i) {
         int count = 0;
         ReadDelimitedIntInRange(&cursor, &remaining, &count, 0, 100000, ',');
@@ -2701,7 +2688,7 @@ void cStadiumAssets::ReadCrowdPlacement(const char* text)
         ReadDelimitedFloat(&cursor, &remaining, &high.y, ',');
         ReadDelimitedFloat(&cursor, &remaining, &high.z, '\n');
         high.y += 40.0f;
-        PrepareRenderModelSlot(&mCrowdInstances, i, count, low, high);
+        mCrowdInstances.CreateSlot(i, count, low, high);
         for (int j = 0; j < count; ++j) {
             MATRIX4 place;
             ReadDelimitedFloat(&cursor, &remaining, &place.m44[0][0], ',');
@@ -2733,7 +2720,7 @@ void cStadiumAssets::ReadCrowdPlacement(const char* text)
             ReadDelimitedIntInRange(&cursor, &remaining, &picture, 1, 16, ',');
             float offset = 0.0f;
             ReadDelimitedFloat(&cursor, &remaining, &offset, '\n');
-            AppendRenderModelInstance(&mCrowdInstances, place, colour, picture, i, offset);
+            mCrowdInstances.AddInstance(place, colour, picture, i, offset);
         }
     }
     int listCount = 0;
@@ -2741,15 +2728,15 @@ void cStadiumAssets::ReadCrowdPlacement(const char* text)
     for (i = 0; i < listCount; ++i) {
         int count = 0;
         ReadDelimitedIntInRange(&cursor, &remaining, &count, 0, 100000, '\n');
-        AllocateRenderIndexList(&mCrowdInstances, i, count);
+        mCrowdInstances.AllocateList(i, count);
         int slot = 0;
         for (int j = 0; j < count - 1; ++j) {
             ReadDelimitedIntInRange(&cursor, &remaining, &slot, 0, 100000, ',');
-            AppendRenderIndex(&mCrowdInstances, slot, i);
+            mCrowdInstances.AddToList(slot, i);
         }
         if (count > 0) {
             ReadDelimitedIntInRange(&cursor, &remaining, &slot, 0, 100000, '\n');
-            AppendRenderIndex(&mCrowdInstances, slot, i);
+            mCrowdInstances.AddToList(slot, i);
         }
     }
 }
@@ -3232,7 +3219,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     mCrowdSection5Loader.mLoader->Release();
 
     EAGL::TAR* crowdTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("low1"));
-    ReplaceRenderCollectionTexture(&mCrowdInstances, crowdTexture);
+    mCrowdInstances.SetTexture(crowdTexture);
     EAGL::DynamicLoader::RegisterVar("InstanceTexture", mCrowdInstances.mTexture);
     if (!store->mIsOwnerBallpark)
         LoadModel(&mCrowdInstancesLoader, &mCrowdInstances.mModel, sizes, kFileCrowdInstancesModel,
@@ -3510,7 +3497,7 @@ void cStadiumAssets::Release()
         mFilmGrain.Release();
     mJumbotronPicture.Release();
     ReleaseResourceLoaderHandle(&mJumbotronLoader);
-    fn_80308B5C(&mCrowdInstances);
+    mCrowdInstances.Release();
     fn_80308E5C(&mFlags);
     mCrowdModel.Clear();
     ReleaseResourceLoaderHandle(&mCrowdLoader);

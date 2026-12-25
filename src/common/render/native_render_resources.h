@@ -7,32 +7,39 @@ namespace EAGL {
 class ModelInstance;
 }
 
-struct RenderModelSlot;
-extern "C" int ReleaseRenderModelSlot(RenderModelSlot* slot);
-
 // A four-component instance attribute in an array allocated by EAGL.
 struct RenderInstanceVector {
     COORD4 mValue;
 
+    static void* operator new[](unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete[](void* memory, unsigned int size)
     {
         EAGLInternal::EAGLFree(memory, size);
     }
 };
 
-// In progress: the state array pairs a state word with per-instance metadata.
+// Whether one of the copies is drawn, and which of its model's frames it has.
 struct RenderInstanceState {
-    unsigned int mStateWord;
-    unsigned short mUnk4;
-    unsigned char mPad6[2]; // The trailing halfword's use is unresolved.
+    int mIsVisible;
+    short mFrame;
 };
 
-// In progress: one slot owns its instance and the arrays bound to its model inputs.
+// A block of spectators, who are copies of one model and are drawn together.
 struct RenderModelSlot {
     RenderModelSlot()
         : mMatrices(0), mStates(0), mColours(0), mUVOffsets(0), mCount(0), mCapacity(0), mInstance(0) {}
 
-    ~RenderModelSlot() { ReleaseRenderModelSlot(this); }
+    ~RenderModelSlot() { Release(); }
+
+    // Makes room for this many spectators between two corners. The texture is not used.
+    int Create(int capacity, EAGL::Model* model, EAGL::TAR* texture, const COORD3& low, const COORD3& high);
+    int Release();
+    // Adds a spectator, with one of the pictures for the clothes. The spectators with the lowest offsets
+    // move first, and the others stay away from a game that is not full.
+    void Add(const MATRIX4& place, const COORD4& colour, int picture, float offset);
+    // Whether a point is on this side of home plate along both axes.
+    bool IsPositive(const COORD3& point);
+    bool IsNegative(const COORD3& point);
 
     MATRIX4* mMatrices;
     RenderInstanceState* mStates;
@@ -41,9 +48,15 @@ struct RenderModelSlot {
     int mCount;
     int mCapacity;
     EAGL::ModelInstance* mInstance;
-    unsigned int mUnk1C; // Cleared after slot allocation; use unresolved.
-    unsigned int mUnk20; // Cleared after slot allocation; use unresolved.
-    unsigned char mPad24[0x2C]; // Other slot state left intact by these operations.
+    int mIsVisible;  // 0x1C the camera sees the block, so it is drawn
+    int mHasFrames;  // 0x20 the spectators have their frames for this picture
+    char mPad24[4];  // 0x24 never set
+    COORD3 mLow;     // 0x28
+    COORD3 mHigh;    // 0x34
+    int mIsPositive; // 0x40 one of the two corners is
+    int mIsNegative; // 0x44 both corners are
+    char mPad48[4];  // 0x48 never set
+    bool mIsInside;  // 0x4C nothing of the block is outside the picture
 };
 
 // Storage for the indices belonging to one list, in insertion order.
@@ -53,19 +66,30 @@ struct RenderIndexList {
     int mCapacity;
 };
 
-// In progress: owns model slots, their index lists and a model texture archive.
+// The spectators of a ballpark who are models, in their blocks, and for each square of the ballpark a list
+// of the blocks in it.
 struct RenderModelCollection {
+    enum { kNumSections = 16 };
+
     RenderModelCollection() : mSlots(0), mSlotCount(0), mModel(0), mTexture(0)
     {
-        for (int i = 0; i < 16; ++i) {
+        for (int i = 0; i < kNumSections; ++i) {
             mIndexLists[i].mIndices = 0;
             mIndexLists[i].mCount = 0;
             mIndexLists[i].mCapacity = 0;
         }
     }
 
-    RenderIndexList mIndexLists[16];
-    int mComponentFlags[16];
+    int AllocateSlots(int count);
+    int CreateSlot(int slot, int capacity, const COORD3& low, const COORD3& high);
+    int AllocateList(int list, int capacity);
+    void AddInstance(const MATRIX4& place, const COORD4& colour, int picture, int slot, float offset);
+    void AddToList(int slot, int list);
+    void SetTexture(EAGL::TAR* texture);
+    void Release();
+
+    RenderIndexList mIndexLists[kNumSections];
+    int mIsSectionVisible[kNumSections];
     RenderModelSlot* mSlots;
     int mSlotCount;
     EAGL::Model* mModel;
