@@ -16,7 +16,7 @@ MIXSLICELOG lbl_806AA4C0;
 extern "C" void MIX_stop(int index) {
     SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
     int i;
-    for (i = 0; i < lbl_80625448; ++i) {
+    for (i = 0; i < gFxBusCount; ++i) {
         lbl_806AA2D4.wetHistory[i] += voice->previousWetGain[i] * voice->lastSample;
     }
     for (i = 0; i < lbl_806AA2D4.channels; ++i) {
