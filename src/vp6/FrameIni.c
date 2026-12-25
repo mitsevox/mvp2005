@@ -125,7 +125,21 @@ int VP6_AllocateFrameInfo(PB_INSTANCE *pbi, unsigned int frameBytes)
     return 0;
 }
 
-extern const int lbl_80608AC8[][2];
+// Row and column steps to the twelve nearest macroblocks, nearest first.
+const int lbl_80608AC8[12][2] = {
+    {-1,  0},
+    {0, -1},
+    {-1, -1},
+    {-1,  1},
+    {-2,  0},
+    {0, -2},
+    {-1, -2},
+    {-2, -1},
+    {-2,  1},
+    {-1,  2},
+    {-2, -2},
+    {-2,  2}
+};
 
 // Rebuild the block geometry and prediction surfaces after changing the video dimensions.
 int VP6_InitFrameDetails(PB_INSTANCE *pbi)

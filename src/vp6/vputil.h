@@ -1,6 +1,9 @@
 #ifndef VP6_VPUTIL_H
 #define VP6_VPUTIL_H
 
+// Convert inverse-quantized coefficients into an eight-by-eight residual block.
+typedef void (*VP6_IDCT)(const short *coefficients, const short *quant, short *residual);
+
 void fillidctconstants(void);
 void UtilMachineSpecificConfig(void);
 void ClearSysState_C(void);

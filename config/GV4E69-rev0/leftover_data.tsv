@@ -134,3 +134,6 @@ common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAE50	0x805EAED0	six for
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF28	0x805EAF6C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF6C	0x805EAF70	the text 0, the condition of the same assert
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EBA5C	0x805EBA60	the padding before the int-to-float double at 0x805EBA60, which our object needs only once the leftovers are in place
+vp6/quantize.c	.rodata	leftover	0x80607668	0x80607A68	four more tables of 64 step sizes, which no code left in the game reads
+vp6/quantize.c	.rodata	leftover	0x80607B68	0x80608068	step size tables, which no code left in the game reads
+vp6/quantize.c	.rodata	leftover	0x80608268	0x80608390	a zigzag order of 64 positions and five doubles for number conversions, of functions the game does not have
