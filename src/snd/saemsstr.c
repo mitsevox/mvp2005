@@ -1,7 +1,7 @@
 // Both SN maps identify the AEMS stream players and input adapters in saemsstr.o.
 #include "snd/cmn/saemsi.h"
 
-// What a stream input that nobody set stands for: normal speed, full volume, the whole range of the filters.
+// The kinds of input that a stream has. A player's bank says which kind each of its inputs is.
 enum {
     STREAMINPUT_PITCHMULT = 0,
     STREAMINPUT_TIMEMULT = 1,

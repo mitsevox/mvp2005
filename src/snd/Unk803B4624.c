@@ -19,6 +19,7 @@ void SNDI_patchtohdr(void *psampledata, TAGGEDPATCH *patch, SNDSAMPLEFORMAT *for
     memset(format, 0, sizeof(*format));
     memset(attributes, 0, sizeof(*attributes));
     memset(description, 0, sizeof(*description));
+    // The test for "PT", the mark of a normal patch, is not needed: such a patch cannot start with "GSTR".
     if (!(id[0] == 'P' && id[1] == 'T') && id[0] == 'G' && id[1] == 'S' && id[2] == 'T' && id[3] == 'R') {
         SNDI_patchtohdrgen(0, (Sndgendef::GENTAGGEDPATCH *)patch, format, attributes, description);
         if (pgenerated) {

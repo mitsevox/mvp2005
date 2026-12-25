@@ -526,7 +526,7 @@ int SNDPLATFORM_restore(StartMode) {
     return 0;
 }
 
-// The driver's part of the 100 Hz service. It starts the streams whose first packets have arrived,
+// The driver's part of the 100 Hz service. It starts the streams that have waited long enough,
 // refills their half buffers, releases the voices that have stopped and sends the new levels to the
 // hardware.
 void iSNDserve() {
@@ -588,6 +588,7 @@ void iSNDserve() {
     for (slot = 0; slot < sndgs.sso.set.voicesdsp; ++slot) {
         dsp = &lbl_8069E200.voices[slot];
         channel = &sndgs.chan[slot];
+        // The second test of active is EA's: it is only ever 0 or 1.
         if (dsp->axvoice && dsp->active && !dsp->axvoice->pb.state && (int)dsp->startAddress >= 0 &&
             dsp->active == 1) {
             for (i = 0; i < sndgs.chan[slot].numchan; ++i) {
@@ -801,7 +802,7 @@ int SNDPLATFORM_packetplaycreate(int slot, void *memory) {
 }
 
 // Starts a stream's voice. The software mixer takes the packets from the queue by itself. On the
-// hardware the round buffers start silent, and the voices start two updates later.
+// hardware the round buffers start silent, and the voices start at the third update.
 int SNDPLATFORM_packetplay(int slot, int voice, int timemult, int lowpass, int highpass, SNDSAMPLEFORMAT *format,
                            SNDSAMPLEATTR *attributes) {
     int i;

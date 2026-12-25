@@ -42,8 +42,8 @@ enum {
     SND_PLAYLOC_DSP = 0x200 // Joins the play locations of sndo.h.
 };
 
-// What the next mixer update has to do for a channel. A change of the pan ramps over one frame: the
-// first update sends the steps, and the one after it settles on the new levels.
+// What the next mixer update has to do for a channel. A change of the pan ramps from one update to
+// the next: the first update sends the steps, and the one after it settles on the new levels.
 enum {
     SNDDRV_MIX_MUTED = 0x4,
     SNDDRV_MIX_NEW_VOLUME = 0x10000000,
@@ -86,7 +86,7 @@ struct SNDDRVPKTCHAN {
     void *alignedBuffers[6];
     signed char voice;
     unsigned char half;
-    signed char startDelay; // Audio updates until the voices start.
+    signed char startDelay; // Counts down at each update. The voices start when it falls below 0.
     unsigned char numchan;
     unsigned int aramBuffers[6];
     int middle; // Where the second half starts, in the hardware's sample units.

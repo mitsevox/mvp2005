@@ -5,12 +5,12 @@
 
 #include <string.h>
 
-// How many frames the mixer works on: the start of a block, in which a voice's gains move to new values, a whole
-// block, and the most that one call mixes.
+// How many frames the mixer works on: the start of a block, in which a voice's gains move to new values, and a whole
+// block.
 enum {
     MIX_RAMP_FRAMES = 16,
     MIX_BLOCK_FRAMES = 160,
-    MIX_MAX_FRAMES = 320
+    MIX_MAX_FRAMES = 320 // Only stored in the mixer's state; nothing reads it.
 };
 
 MIXUNPACKREGISTRY lbl_806AA2D4;
