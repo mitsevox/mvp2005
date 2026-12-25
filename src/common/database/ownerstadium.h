@@ -27,6 +27,7 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     void SetTitle(int title) { mTitle = title; }
+    int GetTitle() const { return mTitle; }
 
 protected:
     int GetStoredOption(const int* options, int index);
@@ -100,6 +101,7 @@ public:
     void AddLevel(int name, int description, float price, float yearlyCost, int limit);
     int IsLevelValid(int level);
     Description* GetDescription(int level);
+    int GetLevelCount() const { return mLevelCount; }
     float GetLevelResaleValue(int level);
 
 protected:

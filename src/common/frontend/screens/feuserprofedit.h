@@ -13,7 +13,7 @@ class cFETKeyboard;
 class cFETextButton;
 class cFETextList;
 
-// Changes a user profile: its name, its league and its team. In progress.
+// Changes a user profile: its name, its league and its team.
 class cFEUserProfEdit : public cFEMenuScreen {
 public:
     cFEUserProfEdit(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -34,18 +34,18 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
-    void Unk804E8B40();
+    static void OnNameTakenAnswer(int choice, cFEMenuScreen* owner);
     static void OnTypingCancelled();
     void SaveProfile();
     void ShowInfo();
-    void Unk804E8780();
-    bool Unk804E8A30(const unsigned short*);
+    void ShowProfileInUse();
+    bool WarnIfNameTaken(const unsigned short* name);
     static void OnNameEntered(const unsigned short* text);
     void SetProfileName(const unsigned short* name);
     static void OnActivateAnswer(int choice, cFEMenuScreen* owner);
-    void Unk804E8E54(int value);
+    void AskNext(int asksToSave);
     static void OnSaveAnswer(int choice, cFEMenuScreen* owner);
 
 private:
@@ -57,12 +57,12 @@ private:
     cFETextList* mLeagueList;
     cFETKeyboard* mKeyboard;
     cFEPopup* mPopup;
-    int mUnk154;
+    int mIsEdit;
     cFETextList* mTeamList;
     cFEShapeList* mTeamShapes;
-    int mUnk160;
+    int mPad;
     cFENavBar* mNavBar;
-    int mUnk168;
+    int mSaves;
     int mUnk16C;
 };
 

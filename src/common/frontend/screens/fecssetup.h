@@ -3,6 +3,7 @@
 #ifndef FECSSETUP_H
 #define FECSSETUP_H
 
+#include "common/database/ownerstadium.h"
 #include "common/frontend/fescreen.h"
 
 class cFENavBar;
@@ -13,6 +14,7 @@ class cFEShape;
 class cFEText;
 class cFETextButton;
 class cFETextList;
+class cFETKeyboard;
 
 // One part of the stadium: the options for it, and the spin group and list that show them.
 struct sStadiumPart {
@@ -51,7 +53,11 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
 
-    static void OnNameEntered(const unsigned short* name, int screen);
+    static void OnNameEntered(const unsigned short* name);
+    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
+
+    void FillList(cStadiumOptions* options, cFETextList* list);
+    void ShowRename(bool show);
 
     // Lights the arrows of the selected part of the stadium.
     void ShowSelectedPart(int part);
@@ -59,15 +65,17 @@ public:
     void SetName(const unsigned short* name);
 
 private:
+    enum { COMMAND_LEAVE, COMMAND_BACK, COMMAND_ACCEPT, COMMAND_RENAME };
+
     cFEShape* mPicture;
     cFEText* mTitle;
     cFETextButton* mRename;
     cFEGridGroup* mSetup;
     cOwnerStadium* mCollection;
     cFENavBar* mNavBar;
-    cFEScreen* mKeyboard;
-    int mUnk150;
-    sStadiumPart mParts[13];
+    cFETKeyboard* mKeyboard;
+    int mChanged; // since the screen came up
+    sStadiumPart mParts[kNumStadiumParts];
 };
 
 #endif

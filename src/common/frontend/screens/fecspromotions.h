@@ -3,14 +3,15 @@
 #ifndef FECSPROMOTIONS_H
 #define FECSPROMOTIONS_H
 
+#include "common/database/owneritems.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEShape;
 class cFEText;
-class cOwnerItems;
 
-// The promotions for the home games: one is picked for each date. In progress.
+// The promotions for the home games: one is picked for each date.
 class cFECsPromotions : public cFEMenuScreen {
 public:
     cFECsPromotions(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -38,22 +39,30 @@ public:
 
     // Shows the picture and the text of the selected promotion.
     void ShowSelectedPromotion();
-    void Unk804C0EC0();
+    void ShowDate();
+    void FillGrid();
+    float GetPrice(int promotion);
+    void AskToBook();
     static void OnBookAnswer(int choice, cFEMenuScreen* owner);
-    void Unk804C1100();
+    static void IgnoreAnswer(int choice, cFEMenuScreen* owner) {}
+    void Book();
 
 private:
-    int mUnk134;
-    int mUnk138;
-    char mPad13C[0x4]; // Not read yet.
+    enum { COMMAND_BACK, COMMAND_BOOK };
+    enum { MAX_LOTS = 20 };
+
+    int mCanSwitchGames;
+    int mGame; // which of mGames
+    cFENavBar* mNavBar;
     cFEText* mDate;
     cFESpinGroup* mToggle;
     cFEGroup* mInfo;
     cFEGridGroup* mGrid;
     cFEShape* mPicture;
     cFEText* mTitle;
-    cOwnerItems* mPromotions;
-    char mPad15C[0x48]; // Not read yet.
+    cOwnerPromotions* mPromotions;
+    int mLots[kNumPromotions]; // how many of each the user wants
+    int mGames[2];             // the home games of the day, -1 when one cannot be picked
 };
 
 #endif

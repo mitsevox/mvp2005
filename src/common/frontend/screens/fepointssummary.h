@@ -25,17 +25,21 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual bool Unk248(cFEElement* element);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
-    // Lists what the points of the selected row were given for.
-    void ShowDetails(int row);
+    // The user has read how many points there are.
+    static void OnTotalAnswer(int choice, cFEMenuScreen* owner) {}
+
+    void ShowDetails(int isNewProfile);
 
 private:
+    enum { COMMAND_ACCEPT, COMMAND_CANCEL, COMMAND_SPEND };
+
     int mUnk134;
     cFEGridGroup* mPoints;
     cFEGridGroup* mInfo;
     cFEGridGroup* mTotals;
-    char mPad144[0x4]; // Not read yet.
+    int mProfile; // whose points are shown
 };
 
 #endif

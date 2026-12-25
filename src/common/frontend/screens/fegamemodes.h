@@ -6,7 +6,6 @@
 #include "common/frontend/fescreen.h"
 
 // The kinds of game to choose from: each row of the menu is named after the screen that it opens.
-// In progress.
 class cFEGameModes : public cFEMenuScreen {
 public:
     cFEGameModes(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -22,7 +21,7 @@ public:
     virtual bool OnUpReleased(int pad);
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
     void ShowFaces();

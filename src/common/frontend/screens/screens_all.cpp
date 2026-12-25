@@ -131,6 +131,7 @@
 #include "common/frontend/screens/feuserprofedit.cpp"
 #include "common/frontend/screens/feuserprofselect.cpp"
 #include "common/frontend/screens/feuserprofstats.cpp"
+#include "common/database/seasonpoints.cpp"
 #include "common/frontend/screens/fecredits.cpp"
 #include "common/frontend/screens/fetestscreen.cpp"
 #include "common/frontend/screens/fecreateaplayer.cpp"

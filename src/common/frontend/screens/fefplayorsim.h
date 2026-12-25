@@ -5,7 +5,10 @@
 
 #include "common/frontend/fescreen.h"
 
-// The choice between playing the user's next game and simulating it. In progress.
+class cFEGroup;
+class cInGameTeam;
+
+// The choice between playing the user's next game and simulating it.
 class cFEFPlayOrSim : public cFEMenuScreen {
 public:
     cFEFPlayOrSim(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -25,13 +28,19 @@ public:
     virtual bool Unk248(cFEElement* element);
 
     void ReadMeterWidth();
+    void ShowTeams();
+    void ShowAwayTeam();
+    void ShowHomeTeam();
+    // Shows a team on its side of the screen, "AWAY" or "HOME".
+    void ShowTeam(cInGameTeam* team, const char* side);
+    void ShowRatings(cInGameTeam* team, cFEGroup* group);
 
 private:
     int mMeterWidth;
-    int mUnk138;
-    int mUnk13C;
-    int mUnk140;
-    int mUnk144;
+    int mGame;          // its place in the season's schedule
+    unsigned int mTeam; // the user's club, or the all-star team of its league
+    int mLevel;
+    int mController;    // that chose, or -1
     char mPad148[0x8]; // Not read yet.
 };
 

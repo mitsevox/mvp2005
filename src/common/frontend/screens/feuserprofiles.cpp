@@ -1,12 +1,21 @@
 #include "common/frontend/screens/feuserprofiles.h"
 
+#include "common/audio/audio.h"
+#include "common/database/databaselocale.h"
+#include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
+#include "common/frontend/fecardaccess.h"
+#include "common/frontend/feframe.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
-#include "common/audio/audio.h"
+#include "realcore/realstd/ustr.h"
+
+#include <string.h>
 
 // Starts with nothing looked up or chosen.
 cFEUserProfiles::cFEUserProfiles(const char* name, bool visible, bool enabled, int x, int y,
@@ -20,6 +29,32 @@ cFEUserProfiles::cFEUserProfiles(const char* name, bool visible, bool enabled, i
 
 // Has nothing of its own to give back.
 cFEUserProfiles::~cFEUserProfiles() {}
+
+// Finds the lists and puts the choice of the profile to replace over the rest of the screen. After
+// profiles were loaded from the memory card, the one that was saved in use is in use again.
+void cFEUserProfiles::Init() {
+    unsigned short text[400];
+    cFEMenuScreen::Init();
+    mActions = Get("ACTIONS", true)->AsGridGroup();
+    mReplace = Get("REPLACE", true)->AsGroup();
+    mCell = mReplace->Get("CELL", true)->AsGridGroup();
+    mCell->SetEnabled(false);
+    mReplace->SetVisible(false);
+    int layer = mReplace->mLayer + 3;
+    mReplace->SetLayer(layer);
+    mCell->SetLayer(layer);
+    mReplace->Get("MSG", true)->SetLayer(layer);
+    mReplace->Get("FRAME", true)->SetLayer(layer);
+    USTR_sprintf(text, lbl_8061977C->GetText(16333), MAX_PROFILES);
+    mReplace->Get("MSG", true)->AsText()->SetText(text);
+    cFEScreenData* data = &cFESettings::Get()->mData;
+    if (data->mUnk614) {
+        int pad = data->mUnk618;
+        data->mUnk614 = 0;
+        if (data->mUnk4F0)
+            UseProfile(lbl_8061930C->GetSelectedStoredRow(), pad);
+    }
+}
 
 // Offers the buttons of the screen and shows the profile that is in use: its details, its team's
 // colours and whether it still has to be saved.
@@ -130,8 +165,24 @@ bool cFEUserProfiles::OnRightReleased(int pad) {
 }
 
 // Leaves the button alone.
-bool cFEUserProfiles::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEUserProfiles::OnPointer(cFEElement* element, int cell, int row, int column) {
     return false;
+}
+
+// All places for profiles are taken: opens the list of the profiles to replace.
+void cFEUserProfiles::OpenReplace() {
+    unsigned short label[9];
+    mReplace->SetEnabled(true);
+    mReplace->SetVisible(true);
+    mActions->SetEnabled(false);
+    FrontendAudio::Get()->Play(157);
+    cFEManager::Get()->FindScreen("NAVBAR")->SetEnabled(false);
+    cDatabaseTableManager* database = lbl_8061930C;
+    for (unsigned int i = 0; i < database->GetStoredRowCount(); i++) {
+        database->CopyRowLabel(i, label, 0);
+        mCell->SetCellText(i, 0, label, FEELEMENT_TEXT_BUTTON);
+    }
+    mCell->SetSelection(0, 0);
 }
 
 // Puts away the list of profiles to replace and goes on with the one that was picked, if any.
@@ -146,5 +197,49 @@ void cFEUserProfiles::CloseReplace(bool picked) {
     } else {
         FrontendAudio::Get()->Play(157);
         mSlot = -1;
+    }
+}
+
+// Runs the selected command, whose name is that of the next screen too, or goes back. A new
+// profile needs a free place, so one to replace is picked first when there is none.
+void cFEUserProfiles::OnNavBar(int command, int pad) {
+    unsigned int isReplacing = mReplace->mVisible;
+    if (isReplacing)
+        return;
+    switch (command) {
+    case 0: {
+        const char* action = mActions->GetSelectedCell()->GetType(FEELEMENT_FRAME, true)->AsFrame()->mName;
+        if (!strcmp("CREATE", action) || !strcmp("LOAD", action)) {
+            if (lbl_8061930C->GetStoredRowCount() == MAX_PROFILES && mSlot == -1) {
+                OpenReplace();
+                break;
+            }
+            int slot = mSlot;
+            if (slot != -1)
+                lbl_8061930C->SetStoredReplacementRow(slot);
+        }
+        if (strcmp("SAVE", action)) {
+            if (!strcmp("LOAD", action)) {
+                cFESettings::Get()->mData.SetUnk614(1, pad);
+                cFEScreenData* data = &cFESettings::Get()->mData;
+                data->SetUnk4C4(cFECardAccess::ACTION_LOAD, SECTION_PROFILE_HEADERS, 0,
+                                lbl_8061977C->GetText(1549));
+            } else if (!strcmp("DELETE", action)) {
+                cFEScreenData* data = &cFESettings::Get()->mData;
+                data->SetUnk4C4(cFECardAccess::ACTION_DELETE, SECTION_PROFILE_HEADERS, 0,
+                                lbl_8061977C->GetText(1549));
+            }
+        }
+        cFEScreenName name;
+        name = action;
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    case 1: {
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
     }
 }

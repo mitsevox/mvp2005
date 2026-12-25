@@ -8,7 +8,7 @@
 class cOwnerStadium;
 class cFEGridGroup;
 
-// The parts of the user's own stadium that can be built up. In progress.
+// The parts of the user's own stadium that can be built up.
 class cFECsUpgradeMenu : public cFEMenuScreen {
 public:
     cFECsUpgradeMenu(const char* name, bool visible, bool enabled, int x, int y, int width,

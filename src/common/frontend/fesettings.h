@@ -121,7 +121,20 @@ public:
     }
 
     // Values one screen leaves for the next.
+    void SetUnk580(int value) { mUnk580 = value; }
+    void SetUnk614(int value, int pad)
+    {
+        mUnk614 = value;
+        mUnk618 = pad;
+    }
     void SetUnk648(int value) { mUnk648 = value; }
+    // The home games of the day that the user plans a promotion for; the second one is -1 when there
+    // is none.
+    void GetPromotionGames(int* game, int* secondGame)
+    {
+        *game = mPromotionGame;
+        *secondGame = mPromotionSecondGame;
+    }
     void SetUnk65C(int value) { mUnk65C = value; }
 
     int mUnk000;
@@ -235,9 +248,9 @@ public:
     int mDay;                     // 0x640 day of the season to show
     int mUnk644;
     int mUnk648;
-    int mUnk64C;
-    int mUnk650;
-    int mUnk654;
+    int mStadiumUpgrade;          // 0x64C the part of the ballpark to build up
+    int mPromotionGame;           // 0x650 the home game that CSPROMOTIONS plans for,
+    int mPromotionSecondGame;     // 0x654 and the second one of that day or -1
     int mUnk658;
     int mUnk65C;
     int mUnk660;

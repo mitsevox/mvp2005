@@ -107,28 +107,47 @@ enum eSeasonPart {
     SEASON_PART_LATE
 };
 
-// The points one team's owner has been awarded in the season. In progress.
-struct cSeasonTeamPoints {
+// The MVP Points that one user's profile has earned with a game, and the goals that gave them.
+struct cSeasonProfilePoints {
+    // One goal.
     struct Entry {
-        int mUnk0;
-        char mUnk4;
-        int mUnk8;
+        int mGoal;   // ePointsGoal, or -1
+        char mCount; // how often it was reached
+        int mPoints;
+
+        Entry() : mGoal(-1), mCount(0), mPoints(0) {}
     };
 
-    int mUnk000;
-    int mUnk004;
-    int mUnk008;
-    int mUnk00C;
-    Entry mEntries[104]; // 0x10
-    int mUnk4F0;
+    cSeasonProfilePoints() : mIsUsed(0), mDifficulty(0), mGoalCount(0), mUnk00C(0), mTotal(0) {}
+
+    int mIsUsed;
+    int mDifficulty;
+    unsigned int mGoalCount;
+    int mUnk00C; // Only set to 0.
+    Entry mGoals[104]; // 0x10
+    int mTotal;        // at the lowest difficulty
 };
 
-// The points of the season's owners.
+// The MVP Points of a game, by profile. They are kept until the user has seen them.
 struct cSeasonPoints {
+    enum { NUM_PROFILES = 4 };
+
     cSeasonPoints();
 
-    int mUnk0;
-    cSeasonTeamPoints mTeams[4]; // 0x4
+    // A game on this difficulty gives a profile points.
+    void SetDifficulty(int profile, int difficulty);
+    // Adds the points of one goal.
+    void Add(int profile, int goal, int points);
+    void Clear();
+    // Drops the profiles that have no points.
+    void DropEmpty();
+    int CountUsed();
+    // The first profile that has some, or -1.
+    int FindUsed();
+    int GetProfileCount() const { return NUM_PROFILES; }
+
+    int mWasShown; // the user has been told how many there are
+    cSeasonProfilePoints mProfiles[NUM_PROFILES]; // 0x4
 };
 
 // The season's schedule of games for the four levels. In progress.
@@ -430,6 +449,7 @@ struct cSeasonData {
 
     void Create(cDatabaseTableManager* manager, cSeasonCalendar* calendar);
     void Delete();
+    cSeasonPoints* GetPoints() const { return mPoints; }
 
     cStandings* mMajorLeagueStandings; // 0x00
     cStandings* mTripleAStandings;     // 0x04
@@ -499,7 +519,7 @@ public:
     }
 
     cSeasonAwards* GetAwards() const { return mData.mAwards; }
-    cSeasonPoints* GetPoints() const { return mData.mPoints; }
+    cSeasonPoints* GetPoints() const { return mData.GetPoints(); }
     cPlayerDemands* GetPlayerDemands() const { return mData.mPlayerDemands; }
     cTradeTeams* GetTradeTeams() const { return mData.mTradeTeams; }
     cStaffDemands* GetStaffDemands() const { return mData.mStaffDemands; }
@@ -588,6 +608,7 @@ public:
     int CheckRosters();
 
     // The game that is played next.
+    int IsUserGame(int level);
     void SetUpUserGame(int level, int isSimulated, int hasFanInterest);
     void ShowSimulatedGame();
     int SimulatePlay();
@@ -622,7 +643,6 @@ private:
     void UpdatePhase();
     void StartNextPhase();
     int AreAllSchedulesOver();
-    int IsUserGame(int level);
     int SetUpGame(int level, int isSimulated, int hasFanInterest);
     void PlayNextGame();
     void SetInnings();

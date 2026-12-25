@@ -1,10 +1,20 @@
 #include "common/frontend/screens/fecsupgrademenu.h"
 
+#include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/ownerfinances.h"
+#include "common/database/ownerledger.h"
+#include "common/database/ownerstadium.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
+#include "common/frontend/fesettings.h"
+#include "common/frontend/feshape.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
+#include "realcore/realstd/ustr.h"
 
 // Starts with nothing looked up or chosen.
 cFECsUpgradeMenu::cFECsUpgradeMenu(const char* name, bool visible, bool enabled, int x, int y,
@@ -38,6 +48,41 @@ void cFECsUpgradeMenu::OnEnter() {
 void cFECsUpgradeMenu::OnExit() {
     cFEMenuScreen::OnExit();
     cOnDemandManager::Get()->CancelLoads();
+}
+
+// Shows the given part of the stadium as it is now, and what its next level costs.
+void cFECsUpgradeMenu::ShowPart(int part) {
+    cStadiumUpgrade* upgrade = mCollection->GetUpgrade(part);
+    float balance = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance();
+    int current = upgrade->GetLevel();
+    ShowStadiumUpgrade(1, mInfo, upgrade, part, current, balance);
+    cFEText* next = mInfo->Get("NEXT", true)->AsText();
+    int level = upgrade->GetNextLevel();
+    if (level >= 0) {
+        unsigned short text[52];
+        FormatMoney(text, upgrade->GetItem(level)->mPrice, 0, 3);
+        next->SetText(text);
+    } else {
+        next->SetTextId(6731);
+    }
+}
+
+// Goes back, or on to the levels of the selected part.
+void cFECsUpgradeMenu::OnNavBar(int command, int pad) {
+    cFEScreenName name;
+    switch (command) {
+    case 0:
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    case 1: {
+        cFEScreenData* data = &cFESettings::Get()->mData;
+        data->mStadiumUpgrade = mMenu->GetRow();
+        name = "ADVANCE";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    }
 }
 
 // Moves down in the menu and shows the part there.

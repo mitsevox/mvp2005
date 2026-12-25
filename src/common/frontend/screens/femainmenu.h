@@ -3,11 +3,13 @@
 #ifndef FEMAINMENU_H
 #define FEMAINMENU_H
 
+#include "common/frontend/fedemo.h"
 #include "common/frontend/fescreen.h"
 
 class cFEPopup;
+class cFEScreenAnim;
 
-// The main menu of the game. In progress.
+// The main menu of the game.
 class cFEMainMenu : public cFEMenuScreen {
 public:
     cFEMainMenu(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -27,11 +29,14 @@ public:
     virtual bool Unk1F0(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
     virtual void Unk290();
 
-    void Unk804DEA24();
+    // The test of loading while the menus are up.
+    void TestLoading();
+    // One of the stadiums, by its place in the list.
+    static unsigned int PickRandomStadium();
     static void OnQuitAnswer(int choice, cFEMenuScreen* owner);
     void AskForProfile();
     static void OnProfileAnswer(int choice, cFEMenuScreen* owner);
@@ -41,7 +46,15 @@ public:
 private:
     cFEPopup* mPopup;
     cFEDemo mDemo;
-    char mPad14C[0x10]; // Not read yet.
+    // The special animation the screen came in with, if it did.
+    cFEScreenAnim* mIntro;
+    // Where the pointer was. The GameCube has none.
+    int mPointerX;
+    int mPointerY;
+    int mHasAsked; // whether to make a profile
 };
+
+// The key of any player of any team.
+unsigned int PickRandomPlayer();
 
 #endif

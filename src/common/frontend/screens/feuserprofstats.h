@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The statistics of a user profile. In progress.
+// The statistics of a user profile.
 class cFEUserProfStats : public cFEMenuScreen {
 public:
     cFEUserProfStats(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -23,13 +23,14 @@ public:
     virtual bool OnLeftReleased(int pad);
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     // Fills the table with the statistics of the profile.
     void UpdateStats();
+    void ListColumns(int* columns, int count);
 
 private:
-    int mUnk134;
+    int mUnk134; // Only set to 0.
     cFEGridGroup* mStats;
     cFESpinGroup* mSpin;
 };

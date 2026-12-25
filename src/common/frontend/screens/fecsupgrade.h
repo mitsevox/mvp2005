@@ -29,12 +29,19 @@ public:
 
     // Shows the picture and the cost of the given level.
     void ShowLevel(int level);
-    void Unk804B2E18(int command);
+    // Asks before the command of the navigation bar is done.
+    void AskAboutLevel(int command);
+    void FormatResale(unsigned short* text);
+    static void OnLevelAnswer(int choice, cFEMenuScreen* owner);
+    static void IgnoreAnswer(int choice, cFEMenuScreen* owner) {}
     void ToggleLevel();
-    void Unk804B330C();
-    void Unk804B3424();
+    void SellLevels();
+    void BuyLevel();
+    void UpdateLevels();
 
 private:
+    enum { COMMAND_BACK, COMMAND_SELL_ABOVE, COMMAND_BUY, COMMAND_SELL };
+
     cFEGridGroup* mLevels;
     cFEGroup* mInfo;
     cOwnerStadium* mCollection;

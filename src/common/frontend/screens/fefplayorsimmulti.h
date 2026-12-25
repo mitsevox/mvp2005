@@ -12,13 +12,16 @@ class cFEPopup;
 
 // One game of the day.
 struct cGameChoice {
-    int mUnk0;
-    int mUnk4;
-    int mState; // 1 once it can be played, 2 when it is over, -1 when nothing is left to do
+    int mGame;
+    int mLevel;
+    int mState;
+
+    // What can be done with it: nothing any more, play or simulate it, or see the result.
+    enum { GONE = -1, NONE, OPEN, OVER };
 };
 
 // The games of the day when a franchise has several users: each game gets its own choice between
-// playing and simulating. In progress.
+// playing and simulating.
 class cFEFPlayOrSimMulti : public cFEMenuScreen {
 public:
     cFEFPlayOrSimMulti(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -37,42 +40,65 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void Unk238();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     void ShowNoGame(int row);
-    void SetUnk1AC(int value);
+    void SetState(int state);
 
-    void Unk8047B15C();
+    static void OnSimulationStopped();
+    void SimulateGame(int level);
+    void ShowResults();
+    void ShowResult(int row);
+    void ShowDate();
+    int CountGamesToPlay();
+    void ShowStates();
     static void OnSkipAnswer(int choice, cFEMenuScreen* owner);
-    static void OnPopupClosed(cFEFPlayOrSimMulti* screen, int unused);
+    static void OnPopupClosed(cFEMenuScreen* owner);
     void UpdateNavBar();
     bool AreAllGamesDone();
     int FindGameToPlay();
     static void OnSimulationDone(int finished, int unused);
-    void Unk8047A46C();
+    void ListGames();
     void ClearGames();
     void ShowGames();
-    void Unk8047ABBC(cFEGroup* cell, int value, int value2);
-    void ShowTeam(cFEGroup* group, int team, int game, int side);
+    void ShowGame(cFEGroup* cell, int game, int level);
+    void ShowTeam(cFEGroup* group, int side, int game, int level);
 
 private:
+    enum { COMMAND_BACK, COMMAND_GO_ON, COMMAND_PICK, COMMAND_SHOW_SCORE };
+    // What Update does for the choice the user has made.
+    enum {
+        STATE_IDLE,
+        STATE_PLAY,
+        STATE_SKIP_AND_PLAY, // first simulates the games before the picked one
+        STATE_SIMULATE,
+        STATE_SKIP_AND_SIMULATE,
+        STATE_GAME_DONE,
+        STATE_PLAYED, // the simulation popup is through
+        STATE_WAIT,   // until the season stops
+        STATE_NEXT,
+        STATE_PICKED // the game that the user picked is next
+    };
+
+    enum { MAX_GAMES = 8 };
+
     int mGameCount;
     int mUnk138;
-    int mUnk13C;
-    char mPad140[0x4]; // Not read yet.
-    int mUnk144;
-    int mUnk148;
-    cGameChoice mGames[8];
-    int mUnk1AC;
+    int mGamesToSkip; // before the picked one, or -1
+    int mPlaysPicked;
+    int mCurrent; // the game that is played or simulated
+    int mPicked; // the one that the user picked
+    cGameChoice mGames[MAX_GAMES];
+    int mState;
     int mUnk1B0;
-    int mUnk1B4;
-    int mUnk1B8;
-    int mUnk1BC;
+    int mLastDone;
+    int mPointed; // the game that the pointer was on
+    int mPad; // the controller that picked
     cFEGridGroup* mGameGrid;
     cFENotifiedSimProg* mSimProg;
     cFENavBar* mNavBar;
     cFEPopup* mPopup;
-    int mUnk1D0;
+    int mOldLevel; // the level that was picked before
 };
 
 #endif

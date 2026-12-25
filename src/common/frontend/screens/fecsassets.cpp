@@ -13,6 +13,8 @@
 #include "common/frontend/feutil.h"
 #include "realcore/realstd/ustr.h"
 
+#include <stdio.h>
+
 // Takes the ledger of the user's club.
 cFECsAssets::cFECsAssets(const char* name, bool visible, bool enabled, int x, int y, int width,
                          int height, int layer)
@@ -50,6 +52,152 @@ void cFECsAssets::OnEnter()
 void cFECsAssets::OnExit()
 {
     cFEMenuScreen::OnExit();
+}
+
+// Lists what the owner has, kind by kind with a title above each. Without anything the grid is off
+// and a text says so.
+void cFECsAssets::FillGrid()
+{
+    int count = 0;
+    cOwnerItems* shops[3] = { lbl_8061930C->GetOwnerFinances()->GetStands(),
+                              lbl_8061930C->GetOwnerFinances()->GetStores(),
+                              lbl_8061930C->GetOwnerFinances()->GetStaff() };
+    cStadiumUpgrade* upgrades[kNumStadiumUpgrades] = {
+        lbl_8061930C->GetOwnerStadium()->GetUpgrade(0),
+        lbl_8061930C->GetOwnerStadium()->GetUpgrade(1),
+        lbl_8061930C->GetOwnerStadium()->GetUpgrade(2),
+        lbl_8061930C->GetOwnerStadium()->GetUpgrade(3),
+        lbl_8061930C->GetOwnerStadium()->GetUpgrade(4),
+        lbl_8061930C->GetOwnerStadium()->GetUpgrade(5)
+    };
+    int hasKind[4];
+    int before;
+    int i;
+    int item;
+    for (i = 0; i < 3; i++) {
+        before = count;
+        for (item = 0; item < shops[i]->GetItemCount(); item++) {
+            if (shops[i]->GetCount(item) > 0)
+                count++;
+        }
+        if (before == count) {
+            hasKind[i] = false;
+        } else {
+            hasKind[i] = true;
+            count++;
+        }
+    }
+    before = count;
+    for (i = 0; i < kNumStadiumUpgrades; i++) {
+        if (upgrades[i]->GetLevel() > 0)
+            count++;
+    }
+    if (before == count) {
+        hasKind[ASSET_UPGRADE] = false;
+    } else {
+        hasKind[ASSET_UPGRADE] = true;
+        count++;
+    }
+
+    if (count > 0) {
+        mGrid->SetRowCount(count, false);
+        mGrid->Init();
+        mGrid->SetEnabled(true);
+        Get("NOASSETS", true)->SetVisible(false);
+    } else {
+        mGrid->SetRowCount(1, false);
+        mGrid->Init();
+        mGrid->SetEnabled(false);
+        Get("NOASSETS", true)->SetVisible(true);
+    }
+
+    int row = 0;
+    for (i = 0; i < 3; i++) {
+        if (hasKind[i]) {
+            int title = row;
+            mAssets[row].mKind = ASSET_TITLE;
+            mAssets[row].mItem = 0;
+            mGrid->SetCellValue(row, 0, shops[i]->GetName(), FEELEMENT_TEXT_BUTTON);
+            row++;
+            mGrid->SetRowSelected(title, true);
+            for (item = 0; item < shops[i]->GetItemCount(); item++) {
+                if (shops[i]->GetCount(item) > 0) {
+                    mAssets[row].mKind = i;
+                    mAssets[row].mItem = item;
+                    ShowRow(row++);
+                }
+            }
+        }
+    }
+    if (hasKind[ASSET_UPGRADE]) {
+        mAssets[row].mKind = ASSET_TITLE;
+        mAssets[row].mItem = 0;
+        int title = row;
+        mGrid->SetCellValue(row, 0, 5326, FEELEMENT_TEXT_BUTTON);
+        row++;
+        mGrid->SetRowSelected(title, true);
+        for (i = 0; i < kNumStadiumUpgrades; i++) {
+            if (upgrades[i]->GetLevel() > 0) {
+                mAssets[row].mKind = ASSET_UPGRADE;
+                mAssets[row].mItem = i;
+                ShowRow(row++);
+            }
+        }
+    }
+    mGrid->SetHighlighted(true);
+}
+
+// Writes one row: the name, how many of how many the owner has, and what the sale of them all would
+// bring. A part of the building shows its level instead of the amount.
+void cFECsAssets::ShowRow(int row)
+{
+    char amount[256];
+    unsigned short text[256];
+    char indent[] = "     ";
+    cOwnerItems* shop = 0;
+    switch (mAssets[row].mKind) {
+    case ASSET_TITLE:
+        USTR_frombytes(text, (const unsigned char*)indent);
+        AppendText(text, lbl_8061977C->GetText(1203));
+        mGrid->SetCellText(row, 0, text, FEELEMENT_TEXT_BUTTON);
+        break;
+    case ASSET_STAND:
+        shop = lbl_8061930C->GetOwnerFinances()->GetStands();
+        // fall through
+    case ASSET_STORE:
+        if (!shop)
+            shop = lbl_8061930C->GetOwnerFinances()->GetStores();
+        // fall through
+    case ASSET_STAFF: {
+        if (!shop)
+            shop = lbl_8061930C->GetOwnerFinances()->GetStaff();
+        USTR_frombytes(text, (const unsigned char*)indent);
+        AppendText(text, lbl_8061977C->GetText(shop->GetItem(mAssets[row].mItem)->mName));
+        mGrid->SetCellText(row, 0, text, FEELEMENT_TEXT_BUTTON);
+        if (shop->GetCountLeft(mAssets[row].mItem) + shop->GetCount(mAssets[row].mItem) > 1) {
+            sprintf(amount, "%d/%d", shop->GetCount(mAssets[row].mItem),
+                    shop->GetCountLeft(mAssets[row].mItem) + shop->GetCount(mAssets[row].mItem));
+        } else {
+            USTR_strcpyW(amount, lbl_8061977C->GetText(6731));
+        }
+        mGrid->SetCellText(row, 1, amount, FEELEMENT_TEXT_BUTTON);
+        FormatMoney(text,
+                    shop->GetResaleValue(mAssets[row].mItem, shop->GetCount(mAssets[row].mItem)),
+                    0, 3);
+        mGrid->SetCellText(row, 2, text, FEELEMENT_TEXT_BUTTON);
+        break;
+    }
+    case ASSET_UPGRADE: {
+        cStadiumUpgrade* upgrade = lbl_8061930C->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem);
+        USTR_sprintf(text, lbl_8061977C->GetText(22596), indent,
+                     lbl_8061977C->GetText(upgrade->GetName()), upgrade->GetLevel() + 1);
+        mGrid->SetCellText(row, 0, text, FEELEMENT_TEXT_BUTTON);
+        mGrid->SetCellValue(row, 1, 6731, FEELEMENT_TEXT_BUTTON);
+        FormatUpgradeValue(upgrade, text);
+        mGrid->SetCellText(row, 2, text, FEELEMENT_TEXT_BUTTON);
+        break;
+    }
+    }
 }
 
 // The titles between the kinds cannot be sold, and the grid is off when the owner has nothing.

@@ -11,7 +11,7 @@ class cOwnerLedger;
 class cStadiumUpgrade;
 
 // All that the owner has bought for the ballpark, to sell it again: the stands, the stores, the
-// staff and the parts of the building. In progress.
+// staff and the parts of the building.
 class cFECsAssets : public cFEMenuScreen {
 public:
     cFECsAssets(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
