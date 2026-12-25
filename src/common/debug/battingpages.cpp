@@ -16,56 +16,34 @@ COORD3 gHitSpin = gZeroCoord3;
 // The wind, and the one that the pages count its changes from.
 COORD2 gCurrentWind = gZeroCoord2;
 COORD2 gBaselineWind = gZeroCoord2;
+// Whether the batter hits what the hit page sets, and how that changes from one hit to the next.
+bool gDebugHitActive;
+int gDebugHitVariance;
+// How well the batter hits in each part of the zone, and where the prediction test swings.
+int gBatterZoneRatings[9];
+COORD2 gPredictionTestSwingTarget;
 
 // The game's own switches and numbers that the pages change.
 extern bool gAbbrvSwingCalcs;
-extern int gBatBallContactTry;
-extern int gBatPredictionTestNumber;
-extern int gBatterZoneRatings[9];
-extern float gCPUTimingMax;
-extern float gCPUTimingMin;
-extern float gContactQuality;
-extern bool gDisplayBatBallContactLines;
-extern bool gDisplayCheckSwingLines;
-extern bool gDisplaySwingLines;
-extern bool gDoBattingPredictionTest;
-extern bool gForceDefensiveStrategy;
-extern unsigned int gForcedInfieldAlignment;
-extern unsigned int gForcedInfieldJobs[4];
-extern unsigned int gForcedInfieldOverride;
-extern unsigned int gForcedOutfieldAlignment;
-extern unsigned int gForcedOutfieldDepth;
-extern bool gIgnorePowerAttribute;
-extern float gLRIntent;
-extern float gOverriddenBuntingAbility;
-extern float gOverriddenContact;
-extern float gOverriddenPower;
-extern bool gOverrideBatterAttributes;
-extern bool gOverrideCPUBatterLRIntent;
-extern bool gOverrideCPUBatterTiming;
-extern bool gOverrideCPUBatterUDIntent;
-extern bool gOverrideContactQuality;
-extern bool gOverrideSwingClass;
-extern bool gOverrideSwingTimingWindow;
-extern bool gOverrideSwingWarp;
-extern bool gOverrideTimingWindowSweetSpot;
-extern float gPitchSpeed;
-extern COORD2 gPitchTarget;
-extern float gPitchTuningIncrement;
-extern COORD2 gPredictionTestSwingTarget;
 extern int gRandomSeed;
-extern bool gSpecificBatBallContactTry;
-extern int gSweepStep;
-extern int gSwingClass;
-extern float gSwingTimingWindow;
-extern float gSwingWarp;
-extern float gTimingWindowSweetSpot;
-extern float gUDIntent;
 extern const char* gZoneRatingNames[3];
 
 // The furthest that the prediction test's target can be moved.
 static const COORD2 kHighestTarget = {3.0f, 3.0f};
 static const COORD2 kLowestTarget = {-3.0f, -3.0f};
+
+// What the batter attributes page sets: a batter's ratings for all, and the CPU's timing and aim.
+bool gOverrideBatterAttributes = false;
+float gOverriddenPower = 0.0f;
+float gOverriddenContact = 0.0f;
+float gOverriddenBuntingAbility = 0.0f;
+bool gOverrideCPUBatterTiming = false;
+float gCPUTimingMin = -1.0f;
+float gCPUTimingMax = 1.0f;
+bool gOverrideCPUBatterLRIntent = false;
+float gLRIntent = 0.0f;
+bool gOverrideCPUBatterUDIntent = false;
+float gUDIntent = 0.0f;
 
 // Lays out the page.
 cBatterAttributesPage::cBatterAttributesPage(cMenuPages* parent)
@@ -163,6 +141,21 @@ void cBatterAttributesPage::Enter()
     }
 }
 
+// What the swing calcs page sets: what is shown of a swing, its class, and which test of the contact
+// is run.
+bool gDisplaySwingCalcs = false;
+bool gDisplaySwingLines = false;
+bool gDisplayCheckSwingLines = false;
+bool gDisplayBatBallContactLines = false;
+bool gOverrideSwingClass = false;
+int gSwingClass = 0;
+bool gDoBattingPredictionTest = false;
+bool gSpecificBatBallContactTry = false;
+int gBatBallContactTry = 0;
+bool gOverrideContactQuality = false;
+float gContactQuality = 0.0f;
+int gBatPredictionTestNumber = 0;
+
 // Goes to the moment of the last swing that a batting prediction test was made for.
 void ShowPredictionTestTime()
 {
@@ -173,6 +166,17 @@ void ShowPredictionTestTime()
                    - 1.0f / 60.0f);
     HideDebugMenu();
 }
+
+// What a swing is worked out with instead of the batter's own numbers.
+bool gOverrideSwingTimingWindow = false;
+float gSwingTimingWindow = 0.08f;
+bool gOverrideTimingWindowSweetSpot = false;
+float gTimingWindowSweetSpot = 0.2f;
+bool gIgnorePowerAttribute = false;
+bool gEverybodyBreakBatCheatPlayer = false;
+bool gEverybodyPowerHitterCheatPlayer = false;
+bool gOverrideSwingWarp = false;
+float gSwingWarp = 1.0f;
 
 // Lays out the page.
 cSwingCalcsPage::cSwingCalcsPage(cMenuPages* parent)
@@ -335,6 +339,14 @@ void cBattingPage::Enter()
     cMenuPages::Enter();
 }
 
+// Where the defense stands while the page has it.
+bool gForceDefensiveStrategy = false;
+unsigned int gForcedInfieldAlignment = kInfieldAutomatic;
+unsigned int gForcedInfieldOverride = kOverrideAutomatic;
+unsigned int gForcedInfieldJobs[4] = {kDutyNone, kDutyNone, kDutyNone, kDutyNone};
+unsigned int gForcedOutfieldAlignment = kOutfieldAutomatic;
+unsigned int gForcedOutfieldDepth = kDepthAutomatic;
+
 // Lays out the page.
 cDefensiveStrategiesPage::cDefensiveStrategiesPage(cMenuPages* parent)
     : cMenuPages(parent),
@@ -403,6 +415,37 @@ void cDefensiveStrategiesPage::Enter()
 void cDefensiveStrategiesPage::Leave()
 {
 }
+
+// The last hit of the game: its angles in degrees and its speed in miles an hour.
+float gLastLeftRightAngle = 65.0f;
+float gLastUpDownAngle = 0.0f;
+float gLastVelocityMPH = 70.0f;
+// The hit that the batter is made to make, and the step of the page's lines.
+float gDebugHitIncrement = 5.0f;
+float gLeftRightAngleToHit = 65.0f;
+float gUpDownAngleToHit = 0.0f;
+float gVelocityMPHToHit = 70.0f;
+bool gUseContactPt = false;
+COORD3 gContactPt = {0.0f, 36.0f, 0.0f};
+
+// Whether the wind of the page blows.
+bool gWindActive = false;
+// How the hit changes from one to the next: how far, and in how many steps.
+float gLeftRightAngleVariance = 10.0f;
+float gUpDownAngleVariance = 0.0f;
+float gVelocityMPHVariance = 0.0f;
+float gVarianceIncrement = 1.0f;
+float gUnk806203EC = 0.1f;
+int gLeftRightSweepSteps = 1;
+int gUpDownSweepSteps = 1;
+int gVelocitySweepSteps = 1;
+// The step that a sweep has reached.
+int gSweepStep = 0;
+// How the hit changes.
+const int kDebugHitVariances[3] = {0, 1, 2};
+const char* gDebugHitVarianceNames[3] = {"none", "random", "sweep"};
+// Whether each hit breaks the bat.
+bool gBatAlwaysBreaks = false;
 
 // Writes down everything that a hit and a pitch depend on, as settings for the file that starts a
 // debug game.

@@ -1,11 +1,23 @@
 // debug_all.cpp: the debug menu, and helpers that EA built into the same object: dates, curves, sorting
 // and the lists of what is animated or drawn. The names of the folder and of the file are ours: EA's are
 // not in the binary (docs/filemap.md "The remaining game objects").
+#include "common/main/tp.h"
+#include "common/script/scriptrequest.h"
+#include "common/script/scriptrecord.h"
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/render/stadiumrender.h"
+#include "common/animation/animationmarkers.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "gamelib/animlib/animgraph.h"
 #include "common/ai/general/fieldpoints.h"
+#include "common/debug/debughitpage.h"
+#include "common/debug/debugpages.h"
+#include "common/camera/camerasettings.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/deleteandclear.h"
 #include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
+#include "gamelib/gamelibhooks.h"
 #include "realcore/realmem.h"
 #include "common/sortbykeys.h"
 #include "common/debug/unk_80329908.h"
@@ -22,7 +34,12 @@ COORD3 gDefaultHitSpin = gZeroCoord3;
 #include "common/animation/animclients.cpp"
 
 // How far apart SortByKeys compares records in each pass.
-extern const unsigned int kSortGaps[62];
+static const unsigned int kSortGaps[62] = {
+    1, 1, 2, 3, 4, 5, 6, 7, 8, 11, 13, 17, 23, 29, 37, 47, 61, 79, 103, 131, 167, 216, 277, 353, 449, 577,
+    739, 947, 1213, 1553, 1987, 2543, 3259, 4166, 5333, 6829, 8741, 11177, 14310, 18313, 23431, 29989,
+    38371, 49103, 62827, 80407, 102881, 131648, 168463, 215573, 275840, 352973, 451669, 577957, 739560,
+    946346, 1210949, 1549547, 1982809, 2537202, 3246624, 0x7FFFFFFF,
+};
 
 // Puts records in rising order of their key, by comparing ones far apart first and then closer and
 // closer. The distances start at 1, 1, 2 and 3 and grow to about 1.28 times the one before; the last
@@ -77,6 +94,8 @@ Unk80329908::~Unk80329908()
     DELETE_AND_CLEAR(mObject);
 }
 
+Unk80329908* Unk80329908::sInstance = 0;
+
 // The only one there is, made the first time that it is asked for.
 Unk80329908* Unk80329908::Get()
 {
@@ -128,7 +147,7 @@ int Unk80329AAC::Unk80329AE4()
 }
 
 // Shared storage for one delimiter-separated token, valid until the next read.
-extern char gDelimitedToken[128];
+char gDelimitedToken[128];
 
 // Returns the trimmed token in shared storage when the input has room to advance past it.
 extern "C" void ReadDelimitedToken(const char** cursor, const char** text, unsigned int* remaining, char separator)
@@ -224,24 +243,11 @@ extern "C" int ReleaseArchiveBuffer(void* bytes)
 #include "common/debug/battingpages.cpp"
 #include "common/debug/debugmenu.cpp"
 #include "common/debug/debugpages.cpp"
+#include "common/debug/stadiumpages.cpp"
 #include "common/curves.cpp"
 #include "common/stateregistry.cpp"
 
 extern bool gDrawFPSCounter;
-
-// Byte counts maintained by the platform heap sampler.
-extern unsigned int lbl_80621588;
-extern unsigned int lbl_8062158C;
-extern unsigned int lbl_80621590;
-extern unsigned int lbl_80621594;
-extern unsigned int lbl_80621598;
-extern unsigned int lbl_8062159C;
-extern unsigned int lbl_806215A0;
-extern unsigned int lbl_806215A4;
-extern unsigned int lbl_806215A8;
-extern unsigned int lbl_806215AC;
-extern unsigned int lbl_806215B0;
-extern unsigned int lbl_806215B4;
 
 // Samples both free-space measures and records a new low for either one.
 extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, unsigned int* largestBlock,
@@ -257,18 +263,35 @@ extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, un
     }
 }
 
+const char* gUnk80621584 = "None";
+// What is free in the default heap, the main heap and the front end's: all of it, the largest block,
+// and the least that each has been. The lows start at 500 MB.
+unsigned int gDefaultHeapFree = 0;
+unsigned int gDefaultHeapLargestFree = 0;
+unsigned int gDefaultHeapMinimumFree = 500 * 1024 * 1024;
+unsigned int gDefaultHeapMinimumLargestFree = 500 * 1024 * 1024;
+unsigned int gMainHeapFree = 0;
+unsigned int gMainHeapLargestFree = 0;
+unsigned int gMainHeapMinimumFree = 500 * 1024 * 1024;
+unsigned int gMainHeapMinimumLargestFree = 500 * 1024 * 1024;
+unsigned int gFrontendHeapFree = 0;
+unsigned int gFrontendHeapLargestFree = 0;
+unsigned int gFrontendHeapMinimumFree = 500 * 1024 * 1024;
+unsigned int gFrontendHeapMinimumLargestFree = 500 * 1024 * 1024;
+
 // Samples the default, main and front-end heaps, avoiding a repeated main-heap sample.
 extern "C" void UpdateHeapFreeSpaceSamples()
 {
     if (gDrawFPSCounter) {
-        SampleHeapFreeSpace(0, &lbl_80621588, &lbl_8062158C, &lbl_80621590, &lbl_80621594);
+        SampleHeapFreeSpace(0, &gDefaultHeapFree, &gDefaultHeapLargestFree, &gDefaultHeapMinimumFree,
+                            &gDefaultHeapMinimumLargestFree);
         if (gMainHeap != gMenuHeap) {
-            SampleHeapFreeSpace(reinterpret_cast<int>(gMainHeap), &lbl_80621598, &lbl_8062159C,
-                                &lbl_806215A0, &lbl_806215A4);
+            SampleHeapFreeSpace(reinterpret_cast<int>(gMainHeap), &gMainHeapFree, &gMainHeapLargestFree,
+                                &gMainHeapMinimumFree, &gMainHeapMinimumLargestFree);
         }
         if (gMenuHeap) {
-            SampleHeapFreeSpace(reinterpret_cast<int>(gMenuHeap), &lbl_806215A8, &lbl_806215AC,
-                                &lbl_806215B0, &lbl_806215B4);
+            SampleHeapFreeSpace(reinterpret_cast<int>(gMenuHeap), &gFrontendHeapFree, &gFrontendHeapLargestFree,
+                                &gFrontendHeapMinimumFree, &gFrontendHeapMinimumLargestFree);
         }
     }
 }
@@ -282,83 +305,104 @@ extern "C" void RefreshHeapFreeSpaceSamples()
 // The default heap's last sampled total free space, in KiB.
 extern "C" unsigned int GetDefaultHeapFreeKiB()
 {
-    return lbl_80621588 / 1024;
+    return gDefaultHeapFree / 1024;
 }
 
 // The default heap's last sampled largest free block, in KiB.
 extern "C" unsigned int GetDefaultHeapLargestFreeBlockKiB()
 {
-    return lbl_8062158C / 1024;
+    return gDefaultHeapLargestFree / 1024;
 }
 
 // The default heap's lowest tracked total free space, in KiB.
 extern "C" unsigned int GetDefaultHeapMinimumFreeKiB()
 {
-    return lbl_80621590 / 1024;
+    return gDefaultHeapMinimumFree / 1024;
 }
 
 // The default heap's lowest tracked largest free block, in KiB.
 extern "C" unsigned int GetDefaultHeapMinimumLargestFreeBlockKiB()
 {
-    return lbl_80621594 / 1024;
+    return gDefaultHeapMinimumLargestFree / 1024;
 }
 
 // The main heap's lowest tracked total free space, in KiB.
 extern "C" unsigned int GetMainHeapMinimumFreeKiB()
 {
-    return lbl_806215A0 / 1024;
+    return gMainHeapMinimumFree / 1024;
 }
 
 // The main heap's lowest tracked largest free block, in KiB.
 extern "C" unsigned int GetMainHeapMinimumLargestFreeBlockKiB()
 {
-    return lbl_806215A4 / 1024;
+    return gMainHeapMinimumLargestFree / 1024;
 }
 
 // The main heap's last sampled total free space, in KiB.
 extern "C" unsigned int GetMainHeapFreeKiB()
 {
-    return lbl_80621598 / 1024;
+    return gMainHeapFree / 1024;
 }
 
 // The main heap's last sampled largest free block, in KiB.
 extern "C" unsigned int GetMainHeapLargestFreeBlockKiB()
 {
-    return lbl_8062159C / 1024;
+    return gMainHeapLargestFree / 1024;
 }
 
 // The front-end heap's lowest tracked total free space, in KiB.
 extern "C" unsigned int GetFrontendHeapMinimumFreeKiB()
 {
-    return lbl_806215B0 / 1024;
+    return gFrontendHeapMinimumFree / 1024;
 }
 
 // The front-end heap's lowest tracked largest free block, in KiB.
 extern "C" unsigned int GetFrontendHeapMinimumLargestFreeBlockKiB()
 {
-    return lbl_806215B4 / 1024;
+    return gFrontendHeapMinimumLargestFree / 1024;
 }
 
 // The front-end heap's last sampled total free space, in KiB.
 extern "C" unsigned int GetFrontendHeapFreeKiB()
 {
-    return lbl_806215A8 / 1024;
+    return gFrontendHeapFree / 1024;
 }
 
 // The front-end heap's last sampled largest free block, in KiB.
 extern "C" unsigned int GetFrontendHeapLargestFreeBlockKiB()
 {
-    return lbl_806215AC / 1024;
+    return gFrontendHeapLargestFree / 1024;
 }
 
-// The text of the last message for the programmers, and the function that shows it.
-extern char gDebugMessage[1024];
+// The function that shows a message for the programmers.
 extern int (*lbl_80624220)(const char*);
 
 // Would tell the programmers how far the game has got. Nothing is left of it.
 extern "C" void TraceProgress(const char* text)
 {
 }
+
+// Sizes of blocks, and two sets of numbers that use them (gamelibhooks.h).
+const Unk805F30EC gUnk805F30EC[14] = {
+    {4, 900, 900, 2000},
+    {8, 200, 200, 8000},
+    {12, 5000, 5000, 1000},
+    {16, 11500, 11500, 4000},
+    {20, 3500, 3500, 4000},
+    {24, 3000, 3000, 4000},
+    {32, 5000, 5000, 2000},
+    {64, 5500, 5500, 400},
+    {128, 2700, 2700, 424},
+    {256, 120, 120, 22},
+    {512, 90, 90, 32},
+    {1024, 30, 30, 10},
+    {1536, 15, 15, 3},
+    {2048, 15, 15, 5},
+};
+const Unk805F31CC gUnk805F31CC = {"Apt", 0x401000, 0x800000, 1024, 0, 1, 0xE0000, gUnk805F30EC};
+const Unk805F31CC gUnk805F31EC = {"Apt", 0x1C0000, 0x400000, 1024, -1, 1, 0xE0000, gUnk805F30EC};
+const Unk805F320C gUnk805F320C = {0, 0, 0, 0};
+const Unk805F320C gUnk805F321C = {0, 0, 0, 0};
 
 // The age in years on a day of someone born on another.
 extern "C" int GetAgeOnDay(int birthDay, int day)
@@ -383,17 +427,18 @@ extern "C" int GetAgeBeforeSeason(int birthDay)
 // line is empty.
 extern "C" int ReportDebugMessage(const char* format, ...)
 {
+    static char message[1024];
     if (gDebugEnabled) {
         if (format) {
             va_list args;
             va_start(args, format);
-            vsprintf(gDebugMessage, format, args);
+            vsprintf(message, format, args);
             va_end(args);
         } else {
-            gDebugMessage[0] = '\0';
+            message[0] = '\0';
         }
         if (lbl_80624220)
-            lbl_80624220(gDebugMessage);
+            lbl_80624220(message);
     }
     return 0;
 }

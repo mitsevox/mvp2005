@@ -520,8 +520,11 @@ public:
     void AddPages();
 };
 
+// Puts names in the order of the alphabet, and the values that belong to them in the same order.
+void SortNamedKeys(int* keys, const char** names, int count);
+
 // The page that is open, and whether the menu is up.
-extern cMenuPages* lbl_80620410;
+extern cMenuPages* gOpenMenuPage;
 extern int lbl_80620414;
 
 // Whether the menu can be brought up.
@@ -546,10 +549,10 @@ public:
     virtual void Update()
     {
         if (lbl_80620414)
-            lbl_80620410->Update();
+            gOpenMenuPage->Update();
     }
     // Opens that page again.
-    virtual void Enter() { lbl_80620410->Enter(); }
+    virtual void Enter() { gOpenMenuPage->Enter(); }
     virtual void HandleButton(int button);
 
 private:
@@ -564,8 +567,8 @@ extern cDebugMenu* lbl_8061B99C;
 extern cMenuPages* lbl_8061B9A0;
 
 // The two controls that open a debug menu when they are held together.
-extern int lbl_80620424;
-extern int lbl_80620428;
+extern int gDebugMenuFirstControl;
+extern int gDebugMenuSecondControl;
 
 // The controller that has the menu, -1 for any.
 extern int lbl_80620418;
@@ -574,8 +577,8 @@ inline void SetDebugMenuController(int controller) { lbl_80620418 = controller; 
 
 inline void SetDebugMenuControls(int first, int second)
 {
-    lbl_80620424 = first;
-    lbl_80620428 = second;
+    gDebugMenuFirstControl = first;
+    gDebugMenuSecondControl = second;
 }
 
 // Adds a page to a menu, with a line that opens it, and goes on with that page.
