@@ -7,14 +7,19 @@
 #include "inittmr.h"
 
 extern unsigned int lbl_806EEAD4;
-extern void (*lbl_8062EE20[8])();
+
+// The functions that the variable timer calls.
+void (*gVTimerCallbacks[8])() = {0};
+
+// The functions that the regular timer calls.
+void (*gTimerCallbacks[8])() = {0};
 
 // Advances the variable timer and services its registered callbacks in slot order.
 void ttDoVTimerMsg() {
     ++lbl_806EEAD4;
     for (int i = 0; i < 8; ++i) {
-        if (lbl_8062EE20[i]) {
-            lbl_8062EE20[i]();
+        if (gVTimerCallbacks[i]) {
+            gVTimerCallbacks[i]();
         }
     }
 }
@@ -23,3 +28,10 @@ void ttDoVTimerMsg() {
 void PRINT_osreport(int, const char* message) {
     OSReport("%s", message);
 }
+
+// Where printed messages can go.
+PRINTDEVICE gPrintDevices[8] = {
+    {"", 0, 0},
+    {"print console", PRINT_osreport, 0},
+    {"debugger", PRINT_osreport, 0},
+};
