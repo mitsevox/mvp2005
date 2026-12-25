@@ -46,6 +46,7 @@
 #include "realcore/realsystem/synctask.h"
 #include "realcore/realstd/ustr.h"
 #include "common/database/databasedescriptorops.h"
+#include "gamelib/corelib/geometry.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
 #include "common/calendar.h"
@@ -10393,11 +10394,11 @@ static void GetStaffEffects(cDatabaseTableManager* manager, cStaffEffects* effec
     member = manager->ReadPayloadReferenceByKey(
         isMinors ? ORG_MINORS_PITCHINGCOACH_NL : ORG_MLB_PITCHINGCOACH_NL, organization);
     if (member) {
-        effects->mUnk10 = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_BUNTING_2, member));
+        effects->mStamina = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_BUNTING_2, member));
         effects->mControl = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_CONTROL, member));
-        effects->mUnk18 = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_CONTACT, member));
-        effects->mUnk1C = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_BUNTING, member));
-        effects->mUnk20 = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_BUNTING_3, member));
+        effects->mMovement = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_CONTACT, member));
+        effects->mVelocity = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_BUNTING, member));
+        effects->mPickoff = GetStaffEffect(manager->ReadTable2IntByKey(PITCHINGCOACH_BUNTING_3, member));
     }
     member = manager->ReadPayloadReferenceByKey(ORG_TRAINER_NL, organization);
     if (member) {
@@ -10449,7 +10450,7 @@ void cOffseason::ProgressPlayers()
                 if (plateAppearances < 30)
                     shift = -20 - (int)(plateAppearances * (-20.0f / 30.0f));
             }
-            fn_80556FB4(mProgress, player, &effects, shift);
+            mProgress->ProgressPlayer(player, &effects, shift);
             players.Step();
         }
         userPlayers.AppendList(players);
@@ -10459,7 +10460,7 @@ void cOffseason::ProgressPlayers()
         if (!manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, i)) {
             unsigned int player = manager->GetAuxiliaryGroupRowKey(i, 1);
             if (userPlayers.Find(player) == -1)
-                fn_80556FB4(mProgress, player, 0, 0);
+                mProgress->ProgressPlayer(player, 0, 0);
         }
         manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_TOOINJURED, i, 0);
     }
@@ -11161,6 +11162,212 @@ static void ChangePitchSpeed(cDatabaseTableManager* manager, int typeField, int 
     if (pitch != PITCHTYPE_NONE)
         speed = CLAMP(speed, kPitchSpeeds[pitch].mSlowest, fastball - 2);
     manager->WriteExtendedIntByKey(speedField, player, speed);
+}
+
+// What a rating of 0 to 100 becomes in a year, in the numbers that its column holds. A column that goes over 100
+// only counts up to it.
+static inline float ProgressRating(const cProgressTable* table, cDatabaseTableManager* manager, int field, float rating,
+                                   int age, int stars, int shift, int sizeShift)
+{
+    float changed = table->Change(rating, age, stars, shift, sizeShift);
+    float highest = MIN((float)manager->GetAuxiliaryFieldMaximum(field), 100.0f);
+    float lowest = manager->GetAuxiliaryFieldMinimum(field);
+    float share = changed * 0.01f;
+    changed = lowest + (highest - lowest) * share;
+    changed = CLAMP(changed, lowest, highest);
+    return changed;
+}
+
+// The same for a rating against the pitchers of one hand.
+static inline float ProgressSideRating(const cProgressTable* table, cDatabaseTableManager* manager, int field,
+                                       float rating, int age, int stars, int shift, int sizeShift)
+{
+    float changed = table->Change(rating, age, stars, shift, sizeShift);
+    float highest = MIN((float)manager->GetAuxiliarySecondaryFieldMaximum(field), 100.0f);
+    float lowest = manager->GetAuxiliarySecondaryFieldMinimum(field);
+    float share = changed * 0.01f;
+    changed = lowest + (highest - lowest) * share;
+    changed = CLAMP(changed, lowest, highest);
+    return changed;
+}
+
+// The same for a rating of a pitcher.
+static inline float ProgressPitchingRating(const cProgressTable* table, cDatabaseTableManager* manager, int field,
+                                           float rating, int age, int stars, int shift, int sizeShift)
+{
+    float changed = table->Change(rating, age, stars, shift, sizeShift);
+    float highest = MIN((float)manager->GetExtendedFieldMaximum(field), 100.0f);
+    float lowest = manager->GetExtendedFieldMinimum(field);
+    float share = changed * 0.01f;
+    changed = lowest + (highest - lowest) * share;
+    changed = CLAMP(changed, lowest, highest);
+    return changed;
+}
+
+// Lets every rating of a player go up, go down or stay for a year, by the odds for his age and his stars. The staff
+// makes it more likely that a rating goes up, or that it goes down when the staff is poor, and a pitcher's contact
+// and power go by -40 whatever his staff is. The shift goes to the draw of a change's size, and speed and velocity
+// only ever change by the smallest size. A pitcher left with a stamina below 50 becomes a reliever, and one above 70
+// a starter. EA's mistake: the power of a hitter goes by the coach's rating for contact, and nothing reads the one
+// for power.
+void cPlayerProgress::ProgressPlayer(unsigned int player, const cStaffEffects* effects, int shift)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int isPitcher = manager->IsPitcher(player);
+    int year = GetDayDate(cSeason::Get()->mDay).year;
+    int age = year - (int)manager->ReadAuxiliaryFloatByKey(PLAYER_BIRTH_YEAR, player);
+    int stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player);
+    const cProgressTable* table = isPitcher ? mPitchers : mHitters;
+    int bonus = effects ? effects->mBaserunning : 0;
+    float rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_STEALING_AGGRESSIVE, player) * 100.0f;
+    float changed = ProgressRating(table, manager, PLAYERATTRIB_STEALING_AGGRESSIVE, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_STEALING_AGGRESSIVE, player, (int)changed);
+    rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_BASERUNNING, player) * 100.0f;
+    changed = ProgressRating(table, manager, PLAYERATTRIB_BASERUNNING, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BASERUNNING, player, (int)changed);
+    bonus = effects ? effects->mFielding : 0;
+    rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_THROWACCURACY, player) * 100.0f;
+    changed = ProgressRating(table, manager, PLAYERATTRIB_THROWACCURACY, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_THROWACCURACY, player, (int)changed);
+    rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_FIELDING, player) * 100.0f;
+    changed = ProgressRating(table, manager, PLAYERATTRIB_FIELDING, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_FIELDING, player, (int)changed);
+    bonus = effects ? effects->mDiscipline : 0;
+    rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_PLATEDISCIPLINE, player) * 100.0f;
+    changed = ProgressRating(table, manager, PLAYERATTRIB_PLATEDISCIPLINE, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PLATEDISCIPLINE, player, (int)changed);
+    bonus = effects ? effects->mArmStrength : 0;
+    rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_THROWSTRENGTH, player) * 100.0f;
+    changed = ProgressRating(table, manager, PLAYERATTRIB_THROWSTRENGTH, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_THROWSTRENGTH, player, (int)changed);
+    bonus = effects ? effects->mLegStrength : 0;
+    rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_SPEED, player) * 100.0f;
+    changed = ProgressRating(table, manager, PLAYERATTRIB_SPEED, rating, age, stars, bonus, -100);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SPEED, player, (int)changed);
+    rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_RANGE, player) * 100.0f;
+    changed = ProgressRating(table, manager, PLAYERATTRIB_RANGE, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_RANGE, player, (int)changed);
+    bonus = effects ? effects->mDurability : 0;
+    rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_DURABILITY, player) * 100.0f;
+    changed = ProgressRating(table, manager, PLAYERATTRIB_DURABILITY, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_DURABILITY, player, (int)changed);
+    bonus = effects ? effects->mBunting : 0;
+    rating = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_BUNTING, player) * 100.0f;
+    changed = ProgressRating(table, manager, PLAYERATTRIB_BUNTING, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BUNTING, player, (int)changed);
+    if (isPitcher)
+        bonus = -40;
+    else
+        bonus = effects ? effects->mContact : 0;
+    rating = manager->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_CONTACT, player, SPLIT_RIGHT) * 100.0f;
+    changed = ProgressSideRating(table, manager, LRATTRIB_CONTACT, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, SPLIT_RIGHT, (int)changed);
+    rating = manager->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_CONTACT, player, SPLIT_LEFT) * 100.0f;
+    changed = ProgressSideRating(table, manager, LRATTRIB_CONTACT, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, player, SPLIT_LEFT, (int)changed);
+    if (isPitcher)
+        bonus = -40;
+    else
+        bonus = effects ? effects->mContact : 0;
+    rating = manager->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_POWER, player, SPLIT_RIGHT) * 100.0f;
+    changed = ProgressSideRating(table, manager, LRATTRIB_POWER, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, SPLIT_RIGHT, (int)changed);
+    rating = manager->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_POWER, player, SPLIT_LEFT) * 100.0f;
+    changed = ProgressSideRating(table, manager, LRATTRIB_POWER, rating, age, stars, bonus, shift);
+    manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_POWER, player, SPLIT_LEFT, (int)changed);
+    if (isPitcher) {
+        int pitchingBonus = 0;
+        if (effects)
+            pitchingBonus = effects->mStamina;
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_STAMINA, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_STAMINA, rating, age, stars, pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_STAMINA, player, (int)changed);
+        int stamina = manager->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, player);
+        if (stamina < 50) {
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player, POSITION_RELIEVER);
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player, POSITION_PITCHER);
+        } else if (stamina > 70) {
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player, POSITION_PITCHER);
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player, POSITION_RELIEVER);
+        }
+        pitchingBonus = effects ? effects->mPickoff : 0;
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PICKOFF, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PICKOFF, rating, age, stars, pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PICKOFF, player, (int)changed);
+        pitchingBonus = effects ? effects->mMovement : 0;
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_FASTBALL_MOVEMENT, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_FASTBALL_MOVEMENT, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_FASTBALL_MOVEMENT, player, (int)changed);
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH2_MOVEMENT, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH2_MOVEMENT, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH2_MOVEMENT, player, (int)changed);
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH3_MOVEMENT, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH3_MOVEMENT, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH3_MOVEMENT, player, (int)changed);
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH4_MOVEMENT, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH4_MOVEMENT, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH4_MOVEMENT, player, (int)changed);
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH5_MOVEMENT, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH5_MOVEMENT, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH5_MOVEMENT, player, (int)changed);
+        pitchingBonus = effects ? effects->mControl : 0;
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_FASTBALL_CONTROL, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_FASTBALL_CONTROL, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_FASTBALL_CONTROL, player, (int)changed);
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH2_CONTROL, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH2_CONTROL, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH2_CONTROL, player, (int)changed);
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH3_CONTROL, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH3_CONTROL, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH3_CONTROL, player, (int)changed);
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH4_CONTROL, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH4_CONTROL, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH4_CONTROL, player, (int)changed);
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH5_CONTROL, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH5_CONTROL, rating, age, stars,
+            pitchingBonus, shift);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH5_CONTROL, player, (int)changed);
+        pitchingBonus = effects ? effects->mVelocity : 0;
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_FASTBALL_VELOCITY, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_FASTBALL_VELOCITY, rating, age, stars,
+            pitchingBonus, -100);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_FASTBALL_VELOCITY, player, (int)changed);
+        ChangePitchSpeed(manager, NUM_PITCH_ATTRIBS, PITCHATTRIB_FASTBALL_VELOCITY, player, (int)(changed - rating));
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH2_VELOCITY, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH2_VELOCITY, rating, age, stars,
+            pitchingBonus, -100);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH2_VELOCITY, player, (int)changed);
+        ChangePitchSpeed(manager, PITCHATTRIB_PITCH2_TYPE, PITCHATTRIB_PITCH2_VELOCITY, player,
+            (int)(changed - rating));
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH3_VELOCITY, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH3_VELOCITY, rating, age, stars,
+            pitchingBonus, -100);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH3_VELOCITY, player, (int)changed);
+        ChangePitchSpeed(manager, PITCHATTRIB_PITCH3_TYPE, PITCHATTRIB_PITCH3_VELOCITY, player,
+            (int)(changed - rating));
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH4_VELOCITY, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH4_VELOCITY, rating, age, stars,
+            pitchingBonus, -100);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH4_VELOCITY, player, (int)changed);
+        ChangePitchSpeed(manager, PITCHATTRIB_PITCH4_TYPE, PITCHATTRIB_PITCH4_VELOCITY, player,
+            (int)(changed - rating));
+        rating = manager->GetExtendedNormalizedFieldByKey(PITCHATTRIB_PITCH5_VELOCITY, player) * 100.0f;
+        changed = ProgressPitchingRating(table, manager, PITCHATTRIB_PITCH5_VELOCITY, rating, age, stars,
+            pitchingBonus, -100);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH5_VELOCITY, player, (int)changed);
+        ChangePitchSpeed(manager, PITCHATTRIB_PITCH5_TYPE, PITCHATTRIB_PITCH5_VELOCITY, player,
+            (int)(changed - rating));
+    }
+    SetSwingRatings(player);
 }
 
 // The whole number nearest to a value that is not negative.
@@ -15119,6 +15326,498 @@ float cStandings::GetGamesBehind(int division, unsigned int team)
     return 0.0f;
 }
 
+// Works out a division: its order, whether the first club has won it, and which of the others are out. Clubs that are
+// level after more games than the season has are told apart by their last games. The clubs' chances are measured
+// against the first club as it was before that. When the next game can end the race and the second club is level, it is
+// marked as able to clinch too, but the loop at the end marks it as facing elimination.
+void cStandings::UpdateDivision(cPickList<int>* teams, int division)
+{
+    cDivisionStandings* standings = GetDivision(division);
+    FillDivision(standings, teams, division);
+    SortDivision(standings);
+    if (division == DIVISION_EASTERN_FIRST || division == DIVISION_EASTERN_LAST) {
+        UpdateEasternDivision(division);
+        return;
+    }
+    cDivisionStanding first = standings->GetCounted(0);
+    cDivisionStanding second = standings->GetCounted(1);
+    int chase = GetChase(first, second);
+    if (chase == CHASE_OVER) {
+        cDivisionStanding standing = standings->GetCounted(0);
+        standing.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
+        standing.mRace = RACE_CLINCHED;
+        standings->SetCounted(0, standing);
+    } else {
+        float lead = second.mGamesBehind - first.mGamesBehind;
+        if (lead <= 0.0f && first.CountPlayed() > first.mGames && second.CountPlayed() > second.mGames) {
+            int result = CompareLastGames(first, second);
+            if (result == LAST_GAMES_FIRST_EARLIER || result == LAST_GAMES_SECOND_WON) {
+                cDivisionStanding standing = standings->GetCounted(0);
+                standing.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
+                standing.mRace = RACE_CLINCHED;
+                standings->SetCounted(0, standing);
+            } else if (result == LAST_GAMES_SECOND_EARLIER || result == LAST_GAMES_FIRST_WON) {
+                cDivisionStanding winner = standings->GetCounted(1);
+                winner.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
+                winner.mRace = RACE_CLINCHED;
+                cDivisionStanding loser = standings->GetCounted(0);
+                standings->SetCounted(0, winner);
+                standings->SetCounted(1, loser);
+            }
+        } else if (chase == CHASE_LAST) {
+            cDivisionStanding standing = standings->GetCounted(0);
+            standing.mRace = RACE_CLINCHING_GAME;
+            standings->SetCounted(0, standing);
+            if (second.mGamesBehind <= 0.0f) {
+                standing = standings->GetCounted(1);
+                standing.mRace = RACE_CLINCHING_GAME;
+                standings->SetCounted(1, standing);
+            }
+        }
+    }
+    unsigned int count = standings->GetCount();
+    for (unsigned int i = 1; i < count; ++i) {
+        cDivisionStanding standing = standings->GetCounted(i);
+        int chase = GetChase(first, standing);
+        if (chase == CHASE_OVER)
+            standing.mRace = RACE_ELIMINATED;
+        else if (chase == CHASE_LAST)
+            standing.mRace = RACE_FACING_ELIMINATION;
+        standings->SetCounted(i, standing);
+    }
+}
+
+// Works out the wild card race of a league: all clubs but the first of each division, best first, of which the race
+// lists four. A club that can't be caught has won the wild card, unless it can still win its division. Then it is
+// only known that it and the first club of that division are both in. While any club after the first one can still
+// catch up, no club of the league counts as out.
+void cStandings::UpdateWildCardRace(int league)
+{
+    cWildCardStanding standing;
+    cWildCardStanding values[24];
+    unsigned int i = 0, j;
+    cPickListBase<cWildCardStanding> clubs(values, 24);
+    float best = 163.0f;
+    for (i = 0; i < NUM_LEAGUE_DIVISIONS; ++i) {
+        int division = league * NUM_LEAGUE_DIVISIONS + i;
+        unsigned int count = GetDivision(division)->GetCount();
+        for (j = 1; j < count; ++j) {
+            standing.mTeam = (*GetDivision(division))[j].mTeam;
+            standing.mGames = GetLeagueGames(league);
+            standing.mWins = (int)mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, standing.mTeam, 1);
+            standing.mLosses = (int)mManager->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, standing.mTeam, 1);
+            standing.mGamesBehind = ((float)standing.mLosses - (float)standing.mWins) * 0.5f;
+            clubs.Append(standing);
+            if (standing.mGamesBehind < best)
+                best = standing.mGamesBehind;
+        }
+    }
+    unsigned int count = clubs.GetCount();
+    for (i = 0; i < count; ++i) {
+        standing = clubs[i];
+        standing.mGamesBehind -= best;
+        clubs.Set(i, standing);
+    }
+    for (i = 0; i < count - 1; ++i) {
+        for (j = i + 1; j < count; ++j) {
+            cWildCardStanding first = clubs[i];
+            cWildCardStanding second = clubs[j];
+            if (first.mGamesBehind > second.mGamesBehind) {
+                standing = first;
+                clubs.Set(i, second);
+                clubs.Set(j, standing);
+            } else if (first.mGamesBehind == second.mGamesBehind && IsBehind(first, second) == 1) {
+                standing = first;
+                clubs.Set(i, second);
+                clubs.Set(j, standing);
+            }
+        }
+    }
+    for (i = 0; i < kNumWildCardClubs; ++i) {
+        standing = clubs[i];
+        GetWildCardRace(league)->Append(standing);
+    }
+    cWildCardStanding first = GetWildCardRace(league)->GetCounted(0);
+    cWildCardStanding second = GetWildCardRace(league)->GetCounted(1);
+    int division = mManager->ReadLookupIntByKey(TEAM_DIVISION, first.mTeam);
+    const int place = GetDivision(division)->FindTeam(first.mTeam);
+    float left = CountGamesLeft(first.mTeam);
+    bool canWinDivision = ((*GetDivision(division))[place].mGamesBehind == (*GetDivision(division))[0].mGamesBehind
+            || (*GetDivision(division))[place].mGamesBehind <= left)
+        && left > 0.0f;
+    int chase = GetChase(first, second);
+    if (chase == CHASE_OVER) {
+        if (canWinDivision == true) {
+            cDivisionStanding standing = GetDivision(division)->GetCounted(0);
+            standing.mPlayoffPlace = PLAYOFFS_PLACE_OPEN;
+            standing.mRace = RACE_CLINCHED;
+            GetDivision(division)->SetCounted(0, standing);
+            standing = (*GetDivision(division))[place];
+            standing.mPlayoffPlace = PLAYOFFS_PLACE_OPEN;
+            standing.mRace = RACE_CLINCHED;
+            GetDivision(division)->SetCounted(place, standing);
+        } else {
+            cDivisionStanding standing = GetDivision(division)->GetCounted(place);
+            standing.mPlayoffPlace = PLAYOFFS_WILD_CARD;
+            standing.mRace = RACE_CLINCHED;
+            GetDivision(division)->SetCounted(place, standing);
+        }
+    } else if (chase == CHASE_LAST) {
+        cDivisionStanding standing = GetDivision(division)->GetCounted(place);
+        standing.mRace = RACE_CLINCHING_GAME;
+        GetDivision(division)->SetCounted(place, standing);
+        if (second.mGamesBehind <= 0.0f) {
+            int secondDivision = mManager->ReadLookupIntByKey(TEAM_DIVISION, second.mTeam);
+            int secondPlace = GetDivision(secondDivision)->FindTeam(second.mTeam);
+            standing = GetDivision(secondDivision)->GetCounted(secondPlace);
+            standing.mRace = RACE_CLINCHING_GAME;
+            GetDivision(secondDivision)->SetCounted(secondPlace, standing);
+        }
+    }
+    unsigned int raceCount = GetWildCardRace(league)->GetCount();
+    for (i = 1; i < raceCount; ++i) {
+        cWildCardStanding standing = (*GetWildCardRace(league))[i];
+        float left = CountGamesLeft(standing.mTeam);
+        float spare = left - standing.mGamesBehind;
+        if (spare <= left && spare >= 0.0f) {
+            for (j = 0; j < NUM_LEAGUE_DIVISIONS; ++j) {
+                int division = league * NUM_LEAGUE_DIVISIONS + j;
+                unsigned int clubCount = GetDivision(division)->GetCount();
+                for (unsigned int k = 0; k < clubCount; ++k) {
+                    if ((*GetDivision(division))[k].mRace == RACE_ELIMINATED) {
+                        cDivisionStanding eliminated = (*GetDivision(division))[k];
+                        eliminated.mRace = RACE_OPEN;
+                        GetDivision(division)->Set(k, eliminated);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Lists the clubs of a division with their records so far, in the order of the list of teams. The best one is no games
+// behind. 163 is more than any club can be behind.
+void cStandings::FillDivision(cDivisionStandings* standings, cPickList<int>* teams, int division)
+{
+    float least = 163.0f;
+    standings->Clear();
+    unsigned int count = teams->GetCount();
+    for (unsigned int i = 0; i < count; ++i) {
+        unsigned int team = (*teams)[i];
+        float wins = mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
+        float losses = mManager->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
+        cDivisionStanding standing;
+        standing.mTeam = team;
+        standing.mGames = GetDivisionGames(division);
+        standing.mWins = (int)wins;
+        standing.mLosses = (int)losses;
+        standing.mGamesBehind = (losses - wins) * 0.5f;
+        standing.mRuns = mManager->GetTeamRuns(team);
+        standing.mRunsAllowed = mManager->GetTeamRunsAllowed(team);
+        standing.mPlayoffPlace = PLAYOFFS_NOT_IN;
+        standing.mRace = RACE_OPEN;
+        standings->Append(standing);
+        if (standing.mGamesBehind < least)
+            least = standing.mGamesBehind;
+    }
+    for (unsigned int i = 0; i < count; ++i) {
+        cDivisionStanding standing = (*standings)[i];
+        standing.mGamesBehind -= least;
+        standings->Set(i, standing);
+    }
+}
+
+// Puts the clubs of a division in order, best first: by the games they are behind, then by IsBehind.
+void cStandings::SortDivision(cDivisionStandings* standings)
+{
+    const unsigned int count = standings->GetCount();
+    cDivisionStanding swapped;
+    for (unsigned int i = 0; i < count - 1; ++i) {
+        for (unsigned int j = i + 1; j < count; ++j) {
+            cDivisionStanding first = (*standings)[i];
+            cDivisionStanding second = (*standings)[j];
+            if (first.mGamesBehind > second.mGamesBehind) {
+                swapped = second;
+                standings->Set(j, first);
+                standings->Set(i, swapped);
+            } else if (first.mGamesBehind == second.mGamesBehind && IsBehind(first, second) == 1) {
+                swapped = second;
+                standings->Set(j, first);
+                standings->Set(i, swapped);
+            }
+        }
+    }
+}
+
+// Whether a club can still be caught by one behind it (eChase). Half the games that the two have left is the most that
+// the other one can make up.
+int cStandings::GetChase(const cWildCardStanding& leader, const cWildCardStanding& chaser)
+{
+    float leaderLeft = leader.mGames - leader.CountPlayed();
+    float chaserLeft = chaser.mGames - chaser.CountPlayed();
+    float most = (leaderLeft + chaserLeft) * 0.5f;
+    float lead = chaser.mGamesBehind - leader.mGamesBehind;
+    if (lead > most)
+        return CHASE_OVER;
+    if (lead > most - 1.0f)
+        return CHASE_LAST;
+    return CHASE_OPEN;
+}
+
+// Whether the first of two clubs belongs behind the second one: when it has fewer wins, or with as many wins a smaller
+// share of its games won. Then come their last games when both played more than the season has, and a club of the user's
+// organization goes ahead of the others. After that the games they played decide, in this order: the wins against each
+// other, the runs scored less those allowed, the runs scored, and the runs in the games against each other. The last
+// word has the alphabet.
+int cStandings::IsBehind(const cWildCardStanding& first, const cWildCardStanding& second)
+{
+    if (first.mWins < second.mWins)
+        return 1;
+    if (second.mWins < first.mWins)
+        return 0;
+    float firstShare = first.GetShare();
+    float secondShare = second.GetShare();
+    if (firstShare < secondShare)
+        return 1;
+    if (secondShare < firstShare)
+        return 0;
+    if (first.CountPlayed() > first.mGames && second.CountPlayed() > second.mGames) {
+        int result = CompareLastGames(first, second);
+        if (result == LAST_GAMES_FIRST_EARLIER)
+            return 0;
+        if (result == LAST_GAMES_SECOND_EARLIER)
+            return 1;
+        if (result == LAST_GAMES_FIRST_WON)
+            return 1;
+        if (result == LAST_GAMES_SECOND_WON)
+            return 0;
+    }
+    unsigned int firstOrganization = mManager->GetOrganization(first.mTeam);
+    unsigned int secondOrganization = mManager->GetOrganization(second.mTeam);
+    int isFirstUser = mManager->HasLabelRowWord(firstOrganization);
+    int isSecondUser = mManager->HasLabelRowWord(secondOrganization);
+    if (isFirstUser == 1 && isSecondUser == 0)
+        return 0;
+    if (isSecondUser == 1 && isFirstUser == 0)
+        return 1;
+    cHeadToHeadRecord records[2];
+    records[0].mTeam = first.mTeam;
+    records[1].mTeam = second.mTeam;
+    mCalendar->AddHeadToHead(mLevel, &records[0], &records[1]);
+    if (records[1].mWinsAgainst > records[0].mWinsAgainst)
+        return 1;
+    if (records[1].mWinsAgainst < records[0].mWinsAgainst)
+        return 0;
+    if (records[1].mRuns - records[1].mRunsAllowed > records[0].mRuns - records[0].mRunsAllowed)
+        return 1;
+    if (records[0].mRuns - records[0].mRunsAllowed > records[1].mRuns - records[1].mRunsAllowed)
+        return 0;
+    if (records[1].mRuns > records[0].mRuns)
+        return 1;
+    if (records[1].mRuns < records[0].mRuns)
+        return 0;
+    if (records[1].mRunsAgainst > records[0].mRunsAgainst)
+        return 1;
+    if (records[1].mRunsAgainst < records[0].mRunsAgainst)
+        return 0;
+    char firstName[256];
+    char secondName[256];
+    mManager->ReadLookupTextByKey(TEAMTEXT_NAME, records[0].mTeam, firstName);
+    mManager->ReadLookupTextByKey(TEAMTEXT_NAME, records[1].mTeam, secondName);
+    return strcmp(secondName, firstName) < 0;
+}
+
+// Compares the last games that two clubs of a level have played (eLastGames). Both callers put the club ahead whose last
+// game was the earlier one, and the one that lost when the two played it against each other.
+int cStandings::CompareLastGames(const cWildCardStanding& first, const cWildCardStanding& second)
+{
+    int level = mManager->GetTeamLevel(first.mTeam);
+    unsigned int next = mManager->GetLastGame(level) + 1;
+    unsigned int firstGame = mCalendar->FindGame(next, kSearchBackward, kGamePlayed, level, first.mTeam, kOpponentAny,
+                                                 NUM_TEAM_SIDES, 0, kNoDivision);
+    unsigned int secondGame = mCalendar->FindGame(next, kSearchBackward, kGamePlayed, level, second.mTeam,
+                                                  kOpponentAny, NUM_TEAM_SIDES, 0, kNoDivision);
+    if (firstGame == kNoGame || secondGame == kNoGame)
+        return LAST_GAMES_UNDECIDED;
+    if (firstGame < secondGame)
+        return LAST_GAMES_FIRST_EARLIER;
+    if (secondGame < firstGame)
+        return LAST_GAMES_SECOND_EARLIER;
+    if (mCalendar->DidWin(firstGame, first.mTeam) == 1)
+        return LAST_GAMES_FIRST_WON;
+    if (mCalendar->DidWin(secondGame, second.mTeam) == 1)
+        return LAST_GAMES_SECOND_WON;
+    return LAST_GAMES_UNDECIDED;
+}
+
+// How many games a team has left, from the next game of the level on.
+unsigned int cStandings::CountGamesLeft(unsigned int team)
+{
+    int games = 0;
+    int played = 0;
+    unsigned int count = mManager->CountGames(mLevel);
+    for (unsigned int i = mManager->GetNextGame(mLevel); i < count; ++i) {
+        int home = mManager->GetGameTeam(i, TEAM_HOME, mLevel);
+        int away = mManager->GetGameTeam(i, TEAM_AWAY, mLevel);
+        if (team == home || team == away) {
+            ++games;
+            if (mManager->IsGamePlayed(i, mLevel) == 1)
+                ++played;
+        }
+    }
+    return games - played;
+}
+
+// Whether the first of two clubs of a division that are level belongs behind the second: when it won fewer of the games
+// between them, else when it scored fewer runs in the last of those, else when it won fewer games inside the division.
+// A game between them without a winner counts for the second. Nothing reads the losses inside the division.
+inline int cStandings::LosesTiebreak(const cDivisionStanding& first, const cDivisionStanding& second, int division)
+{
+    int level = GetDivisionLevel(division);
+    unsigned int count = mManager->CountGames(level);
+    int runs[2] = { 0, 0 };
+    const int teams[2] = { first.mTeam, second.mTeam };
+    int wins[2] = { 0, 0 };
+    int losses[2] = { 0, 0 };
+    int seriesWins[2] = { 0, 0 };
+    for (unsigned int i = 0; i < count; ++i) {
+        int home = mManager->GetGameTeam(i, TEAM_HOME, level);
+        int away = mManager->GetGameTeam(i, TEAM_AWAY, level);
+        int homeRuns = mManager->GetGameRuns(i, TEAM_HOME, level);
+        int awayRuns = mManager->GetGameRuns(i, TEAM_AWAY, level);
+        int homeDivision = mManager->ReadLookupIntByKey(TEAM_DIVISION, home);
+        int awayDivision = mManager->ReadLookupIntByKey(TEAM_DIVISION, away);
+        bool isBetween = false;
+        int gameRuns = 0;
+        int gameRunsAllowed = 0;
+        if (home == teams[0] && away == teams[1]) {
+            runs[0] = homeRuns;
+            gameRuns = homeRuns;
+            gameRunsAllowed = awayRuns;
+            runs[1] = awayRuns;
+            isBetween = true;
+        } else if (away == teams[0] && home == teams[1]) {
+            runs[0] = awayRuns;
+            gameRuns = awayRuns;
+            gameRunsAllowed = homeRuns;
+            runs[1] = homeRuns;
+            isBetween = true;
+        }
+        if (isBetween == true) {
+            if (gameRuns > gameRunsAllowed)
+                ++seriesWins[0];
+            else
+                ++seriesWins[1];
+        }
+        for (unsigned int j = 0; j < 2; ++j) {
+            if (homeDivision == division && awayDivision == division) {
+                if (teams[j] == home) {
+                    if (homeRuns > awayRuns)
+                        ++wins[j];
+                    else
+                        ++losses[j];
+                } else if (teams[j] == away) {
+                    if (awayRuns > homeRuns)
+                        ++wins[j];
+                    else
+                        ++losses[j];
+                }
+            }
+        }
+    }
+    int result = 0;
+    if (seriesWins[0] != seriesWins[1]) {
+        if (seriesWins[0] < seriesWins[1])
+            result = 1;
+    } else if (runs[0] != runs[1]) {
+        if (runs[0] < runs[1])
+            result = 1;
+    } else if (wins[0] != wins[1]) {
+        if (wins[0] < wins[1])
+            result = 1;
+    }
+    return result;
+}
+
+// Works out a division of the Eastern League, from which the first two clubs go to the playoffs. When the two are level
+// at the end of the season, LosesTiebreak decides which one is first. The third club is the one that both have to stay
+// ahead of. It and those after it are out once they can't catch the first club, though two go through.
+void cStandings::UpdateEasternDivision(int division)
+{
+    cDivisionStandings* standings = GetDivision(division);
+    cDivisionStanding first = standings->GetCounted(0);
+    cDivisionStanding second = standings->GetCounted(1);
+    cDivisionStanding third = standings->GetCounted(2);
+    int firstChase = GetChase(first, second);
+    int thirdChase = GetChase(first, third);
+    int secondChase = GetChase(second, third);
+    if ((firstChase == CHASE_LAST || firstChase == CHASE_OPEN) && second.CountPlayed() >= second.mGames
+        && first.CountPlayed() >= first.mGames) {
+        if (LosesTiebreak(first, second, division) == 1) {
+            cDivisionStanding winner = standings->GetCounted(0);
+            cDivisionStanding loser = standings->GetCounted(1);
+            cDivisionStanding swapped = winner;
+            winner = loser;
+            loser = swapped;
+            standings->SetCounted(0, winner);
+            standings->SetCounted(1, loser);
+        }
+    }
+    cDivisionStanding standing;
+    if (thirdChase == CHASE_OVER) {
+        standing = standings->GetCounted(0);
+        if (firstChase == CHASE_OVER)
+            standing.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
+        else
+            standing.mPlayoffPlace = PLAYOFFS_PLACE_OPEN;
+        standing.mRace = RACE_CLINCHED;
+        standings->SetCounted(0, standing);
+    } else if (thirdChase == CHASE_LAST) {
+        standing = standings->GetCounted(0);
+        standing.mRace = RACE_CLINCHING_GAME;
+        standings->SetCounted(0, standing);
+    }
+    if (secondChase == CHASE_OVER) {
+        standing = standings->GetCounted(1);
+        standing.mPlayoffPlace = PLAYOFFS_PLACE_OPEN;
+        standing.mRace = RACE_CLINCHED;
+        standings->SetCounted(1, standing);
+    } else {
+        standing = standings->GetCounted(1);
+        standing.mPlayoffPlace = PLAYOFFS_NOT_IN;
+        standing.mRace = RACE_OPEN;
+        standings->SetCounted(1, standing);
+        standing = standings->GetCounted(2);
+        standing.mPlayoffPlace = PLAYOFFS_NOT_IN;
+        standing.mRace = RACE_OPEN;
+        standings->SetCounted(2, standing);
+        if (secondChase == CHASE_LAST) {
+            standing = standings->GetCounted(1);
+            standing.mRace = RACE_CLINCHING_GAME;
+            standings->SetCounted(1, standing);
+            if (third.mGamesBehind <= 0.0f) {
+                standing = standings->GetCounted(2);
+                standing.mRace = RACE_CLINCHING_GAME;
+                standings->SetCounted(2, standing);
+            }
+        }
+    }
+    unsigned int count = standings->GetCount();
+    for (unsigned int i = 2; i < count; ++i) {
+        if (standings->IsCounted(i) == 1) {
+            standing = (*standings)[i];
+            int chase = GetChase(first, standing);
+            if (chase == CHASE_OVER) {
+                standing.mRace = RACE_ELIMINATED;
+                standings->Set(i, standing);
+            } else if (chase == CHASE_LAST) {
+                standing.mRace = RACE_FACING_ELIMINATION;
+                standings->Set(i, standing);
+            }
+        }
+    }
+}
+
 // Empties the standings of both halves and the wild cards.
 void cSplitSeasonStandings::Clear()
 {
@@ -15155,22 +15854,445 @@ void cSplitSeasonStandings::UpdateDivision(cPickList<int>* teams, int division)
 void cSplitSeasonStandings::UpdateFirstHalf(cPickList<int>* teams, int division)
 {
     if (HasDivisionHalves(division) == 1)
-        UpdateHalf(teams, division, 0, GetFirstHalf(division));
+        cSplitSeasonStandings::UpdateHalf(teams, division, 0, GetFirstHalf(division));
     else
         cStandings::UpdateDivision(teams, division);
 }
 
-// Most divisions leave the first club of the first half out of the second, but only while mUnk1C of its entry,
-// which is not known, is 0.
+// Most divisions leave the club that won the first half out of the second.
 void cSplitSeasonStandings::UpdateSecondHalf(cPickList<int>* teams, int division)
 {
     if (HasDivisionHalves(division) == 1) {
         cDivisionStandings* first = GetFirstHalf(division);
         cDivisionStandings* second = GetSecondHalf(division);
-        if (!CanDivisionWinBothHalves(division) && !first->GetCounted(0).mUnk1C)
+        if (!CanDivisionWinBothHalves(division) && first->GetCounted(0).mPlayoffPlace == PLAYOFFS_DIVISION_WINNER)
             second->Skip(first->GetCounted(0).mTeam);
-        UpdateHalf(teams, division, 1, second);
+        cSplitSeasonStandings::UpdateHalf(teams, division, 1, second);
     }
+}
+
+// Works out one half of the season of a division, much like UpdateDivision. Two clubs that are level when both have
+// played all games of the half go to SettleHalf.
+void cSplitSeasonStandings::UpdateHalf(cPickList<int>* teams, int division, int half, cDivisionStandings* standings)
+{
+    cDivisionStanding standing;
+    FillHalf(standings, teams, division, half);
+    SortDivision(standings);
+    cDivisionStanding first = standings->GetCounted(0);
+    cDivisionStanding second = standings->GetCounted(1);
+    if (GetChase(first, second) == CHASE_OVER) {
+        standing = standings->GetCounted(0);
+        standing.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
+        standing.mRace = RACE_CLINCHED;
+        standings->SetCounted(0, standing);
+    }
+    unsigned int count = standings->GetCount();
+    for (unsigned int i = 1; i < count; ++i) {
+        if (standings->IsCounted(i) == 1) {
+            standing = (*standings)[i];
+            if (standing.mTeam != first.mTeam) {
+                int chase = GetChase(first, standing);
+                if (chase == CHASE_OVER) {
+                    standing.mRace = RACE_ELIMINATED;
+                    standings->Set(i, standing);
+                } else if (chase == CHASE_LAST) {
+                    standing.mRace = RACE_FACING_ELIMINATION;
+                    standings->Set(i, standing);
+                }
+            } else if (standing.mGamesBehind == second.mGamesBehind) {
+                if (GetChase(second, standing) == CHASE_LAST) {
+                    standing.mRace = RACE_FACING_ELIMINATION;
+                    standings->Set(i, standing);
+                }
+            }
+        }
+    }
+    cDivisionStanding leader = standings->GetCounted(0);
+    cDivisionStanding chaser = standings->GetCounted(1);
+    if (leader.mGamesBehind == chaser.mGamesBehind && leader.mGames - leader.CountPlayed() <= 0
+        && chaser.mGames - chaser.CountPlayed() <= 0) {
+        SettleHalf(GetDivisionLeague(division), half, leader, chaser);
+        standings->SetCounted(0, leader);
+        standings->SetCounted(1, chaser);
+    }
+}
+
+// Works out the wild card of a division that has one. The clubs that won a half are left out of the race.
+void cSplitSeasonStandings::UpdateWildCard(cPickList<int>* teams, int division)
+{
+    if (HasDivisionWildCard(division) == 1) {
+        cDivisionStandings* first = GetFirstHalf(division);
+        cDivisionStandings* second = GetSecondHalf(division);
+        cDivisionStandings* wildCard = GetWildCard(division);
+        if (first->GetCounted(0).mPlayoffPlace == PLAYOFFS_DIVISION_WINNER)
+            wildCard->Skip(first->GetCounted(0).mTeam);
+        if (second->GetCounted(0).mPlayoffPlace == PLAYOFFS_DIVISION_WINNER)
+            wildCard->Skip(second->GetCounted(0).mTeam);
+        cSplitSeasonStandings::FillWildCard(teams, division, wildCard, second);
+    }
+}
+
+// Works out the race for the wild card of a division, by the records of the whole season. Once both halves have been won,
+// the first club that is left has the wild card when no other can catch it. When one half has been won, two clubs can be
+// sure of the last two places before it is known which of them wins the second half: when they are the first two both in
+// the race and in the second half and no third can catch them. Once both have played all their games, the first of the
+// second half has won it and the other one has the wild card. Failing that, the first club of the race can be sure of a
+// place alone.
+void cSplitSeasonStandings::FillWildCard(cPickList<int>* teams, int division, cDivisionStandings* standings,
+                                         cDivisionStandings* secondHalf)
+{
+    FillDivision(standings, teams, division);
+    SortDivision(standings);
+    if (standings->CountSkipped() == 2) {
+        cDivisionStanding first = standings->GetCounted(0);
+        cDivisionStanding second = standings->GetCounted(1);
+        if (GetChase(first, second) == CHASE_OVER) {
+            cDivisionStanding standing = standings->GetCounted(0);
+            standing.mPlayoffPlace = PLAYOFFS_DIVISION_WILD_CARD;
+            standing.mRace = RACE_CLINCHED;
+            standings->SetCounted(0, standing);
+            const int place = secondHalf->FindTeam(standing.mTeam);
+            standing = (*secondHalf)[place];
+            standing.mPlayoffPlace = PLAYOFFS_DIVISION_WILD_CARD;
+            standing.mRace = RACE_CLINCHED;
+            secondHalf->Set(place, standing);
+        }
+    } else if (standings->CountSkipped() == 1) {
+        cDivisionStanding second = standings->GetCounted(1);
+        cDivisionStanding third = standings->GetCounted(2);
+        bool isSettled = false;
+        if (GetChase(second, third) == CHASE_OVER) {
+            cDivisionStanding halfSecond = secondHalf->GetCounted(1);
+            cDivisionStanding halfThird = secondHalf->GetCounted(2);
+            if (GetChase(halfSecond, halfThird) == CHASE_OVER) {
+                cDivisionStanding first = standings->GetCounted(0);
+                cDivisionStanding halfFirst = secondHalf->GetCounted(0);
+                if ((first.mTeam == halfFirst.mTeam && second.mTeam == halfSecond.mTeam)
+                    || (first.mTeam == halfSecond.mTeam && second.mTeam == halfFirst.mTeam)) {
+                    isSettled = true;
+                    if (halfFirst.CountPlayed() >= halfFirst.mGames && halfSecond.CountPlayed() >= halfSecond.mGames) {
+                        cDivisionStanding standing = secondHalf->GetCounted(0);
+                        standing.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
+                        standing.mRace = RACE_CLINCHED;
+                        secondHalf->SetCounted(0, standing);
+                        standings->Skip(standing.mTeam);
+                        standing = standings->GetCounted(0);
+                        standing.mPlayoffPlace = PLAYOFFS_DIVISION_WILD_CARD;
+                        standing.mRace = RACE_CLINCHED;
+                        standings->SetCounted(0, standing);
+                    } else {
+                        cDivisionStanding standing = standings->GetCounted(0);
+                        standing.mPlayoffPlace = PLAYOFFS_PLACE_OPEN;
+                        standing.mRace = RACE_CLINCHED;
+                        standings->SetCounted(0, standing);
+                        int place = secondHalf->FindTeam(standing.mTeam);
+                        standing = (*secondHalf)[place];
+                        standing.mPlayoffPlace = PLAYOFFS_PLACE_OPEN;
+                        standing.mRace = RACE_CLINCHED;
+                        secondHalf->Set(place, standing);
+                        standing = standings->GetCounted(1);
+                        standing.mPlayoffPlace = PLAYOFFS_PLACE_OPEN;
+                        standing.mRace = RACE_CLINCHED;
+                        standings->SetCounted(1, standing);
+                        place = secondHalf->FindTeam(standing.mTeam);
+                        standing = (*secondHalf)[place];
+                        standing.mPlayoffPlace = PLAYOFFS_PLACE_OPEN;
+                        standing.mRace = RACE_CLINCHED;
+                        secondHalf->Set(place, standing);
+                    }
+                }
+            }
+        }
+        if (!isSettled) {
+            cDivisionStanding first = standings->GetCounted(0);
+            if (GetChase(first, second) == CHASE_OVER) {
+                const int place = secondHalf->FindTeam(first.mTeam);
+                cDivisionStanding standing = (*secondHalf)[place];
+                cDivisionStanding halfFirst = secondHalf->GetCounted(0);
+                int playoffPlace =
+                    GetChase(halfFirst, standing) == CHASE_OVER ? PLAYOFFS_DIVISION_WILD_CARD : PLAYOFFS_PLACE_OPEN;
+                standing.mPlayoffPlace = playoffPlace;
+                standing.mRace = RACE_CLINCHED;
+                secondHalf->Set(place, standing);
+                cDivisionStanding wildCard = standings->GetCounted(0);
+                wildCard.mPlayoffPlace = playoffPlace;
+                wildCard.mRace = RACE_CLINCHED;
+                standings->SetCounted(0, wildCard);
+            }
+        }
+    }
+}
+
+// Lists the clubs of a division with their records in one half of the season. The wins and losses are those that the
+// season has counted, and the runs are added up from the games on the schedule.
+void cSplitSeasonStandings::FillHalf(cDivisionStandings* standings, cPickList<int>* teams, int division, int half)
+{
+    float least = 163.0f;
+    int firstGame = -1;
+    int lastGame = -1;
+    GetDivisionHalf(division, half, &firstGame, &lastGame);
+    standings->Clear();
+    int games = GetDivisionGames(division) / 2;
+    unsigned int count = teams->GetCount();
+    for (unsigned int i = 0; i < count; ++i) {
+        int team = (*teams)[i];
+        int played = 0;
+        int runs = 0;
+        int runsAllowed = 0;
+        for (unsigned int game = 0; game < mManager->CountGames(mLevel); ++game) {
+            if (mManager->IsGamePlayed(game, mLevel) == 1) {
+                int home = mManager->GetGameTeam(game, TEAM_HOME, mLevel);
+                int away = mManager->GetGameTeam(game, TEAM_AWAY, mLevel);
+                int homeRuns = mManager->GetGameRuns(game, TEAM_HOME, mLevel);
+                int awayRuns = mManager->GetGameRuns(game, TEAM_AWAY, mLevel);
+                if (home == team) {
+                    ++played;
+                    if (played >= firstGame && played <= lastGame) {
+                        runs += homeRuns;
+                        runsAllowed += awayRuns;
+                    }
+                } else if (away == team) {
+                    ++played;
+                    if (played >= firstGame && played <= lastGame) {
+                        runs += awayRuns;
+                        runsAllowed += homeRuns;
+                    }
+                }
+            } else {
+                break;
+            }
+        }
+        cDivisionStanding standing;
+        standing.mTeam = team;
+        standing.mGames = games;
+        standing.mWins = mManager->ReadLookupPairIntByKey(
+            half == 0 ? TEAM_RECORD_ROW_WINS : TEAM_RECORD_ROW_MARKED_WINS, team, 1);
+        standing.mLosses = mManager->ReadLookupPairIntByKey(
+            half == 0 ? TEAM_RECORD_ROW_LOSSES : TEAM_RECORD_ROW_MARKED_LOSSES, team, 1);
+        standing.mRuns = runs;
+        standing.mRunsAllowed = runsAllowed;
+        standing.mPlayoffPlace = PLAYOFFS_NOT_IN;
+        standing.mRace = RACE_OPEN;
+        standing.mGamesBehind = ((float)standing.mLosses - (float)standing.mWins) * 0.5f;
+        standings->Append(standing);
+        if (standing.mGamesBehind < least)
+            least = standing.mGamesBehind;
+    }
+    for (unsigned int i = 0; i < count; ++i) {
+        cDivisionStanding standing = (*standings)[i];
+        standing.mGamesBehind -= least;
+        standings->Set(i, standing);
+    }
+}
+
+// Decides which of two clubs that end a half level has won it: the one that wins the first game between them after the
+// half. That club becomes the first one. Until then both face elimination. When the second half has no game between them
+// on the schedule, the first half goes to the first club.
+void cSplitSeasonStandings::SettleHalf(int league, int half, cDivisionStanding& first, cDivisionStanding& second)
+{
+    first.mPlayoffPlace = PLAYOFFS_NOT_IN;
+    first.mRace = RACE_FACING_ELIMINATION;
+    second.mPlayoffPlace = PLAYOFFS_NOT_IN;
+    second.mRace = RACE_FACING_ELIMINATION;
+    int level = GetLeagueLevel(league);
+    int firstGame = -1;
+    int lastGame = -1;
+    GetLeagueHalf(league, half, &firstGame, &lastGame);
+    int firstTeam = first.mTeam;
+    int secondTeam = second.mTeam;
+    int firstPlayed = 0;
+    int secondPlayed = 0;
+    bool isMarked = false;
+    unsigned int count = mManager->CountGames(level);
+    for (unsigned int game = 0;
+         game < count && first.mPlayoffPlace == PLAYOFFS_NOT_IN && second.mPlayoffPlace == PLAYOFFS_NOT_IN; ++game) {
+        int home = mManager->GetGameTeam(game, TEAM_HOME, level);
+        int away = mManager->GetGameTeam(game, TEAM_AWAY, level);
+        if (mManager->IsGamePlayed(game, level) == 1) {
+            if (firstTeam == home || firstTeam == away)
+                ++firstPlayed;
+            if (secondTeam == home || secondTeam == away)
+                ++secondPlayed;
+            if (firstPlayed > lastGame && secondPlayed > lastGame
+                && ((firstTeam == home && secondTeam == away) || (firstTeam == away && secondTeam == home))) {
+                int homeRuns = mManager->GetGameRuns(game, TEAM_HOME, level);
+                int awayRuns = mManager->GetGameRuns(game, TEAM_AWAY, level);
+                if ((homeRuns > awayRuns && home == firstTeam) || (awayRuns > homeRuns && away == firstTeam)) {
+                    first.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
+                    first.mRace = RACE_CLINCHED;
+                } else {
+                    second.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
+                    second.mRace = RACE_CLINCHED;
+                    cDivisionStanding swapped = first;
+                    first = second;
+                    second = swapped;
+                }
+            }
+        }
+        if (mManager->GetGameMark(game, level) == 1
+            && ((firstTeam == home && secondTeam == away) || (firstTeam == away && secondTeam == home)))
+            isMarked = true;
+    }
+    if (half == 0 && !isMarked) {
+        first.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
+        first.mRace = RACE_CLINCHED;
+    }
+}
+
+// Works out the standings of the majors: the divisions, then the wild card race of each league.
+void cMajorLeagueStandings::Update()
+{
+    cTeamList<40> teams;
+    Clear();
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_AMERICAN_FIRST);
+    UpdateDivision(&teams, DIVISION_AMERICAN_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_AMERICAN_SECOND);
+    UpdateDivision(&teams, DIVISION_AMERICAN_SECOND);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_AMERICAN_LAST);
+    UpdateDivision(&teams, DIVISION_AMERICAN_LAST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_NATIONAL_FIRST);
+    UpdateDivision(&teams, DIVISION_NATIONAL_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_NATIONAL_SECOND);
+    UpdateDivision(&teams, DIVISION_NATIONAL_SECOND);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_NATIONAL_LAST);
+    UpdateDivision(&teams, DIVISION_NATIONAL_LAST);
+    UpdateWildCardRace(LEAGUE_AMERICAN);
+    UpdateWildCardRace(LEAGUE_NATIONAL);
+}
+
+// The same for Triple-A, where only the International League has a wild card race.
+void cTripleAStandings::Update()
+{
+    cTeamList<40> teams;
+    Clear();
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_INTERNATIONAL_FIRST);
+    UpdateDivision(&teams, DIVISION_INTERNATIONAL_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_INTERNATIONAL_SECOND);
+    UpdateDivision(&teams, DIVISION_INTERNATIONAL_SECOND);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_INTERNATIONAL_LAST);
+    UpdateDivision(&teams, DIVISION_INTERNATIONAL_LAST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_PACIFIC_COAST_FIRST);
+    UpdateDivision(&teams, DIVISION_PACIFIC_COAST_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_PACIFIC_COAST_SECOND);
+    UpdateDivision(&teams, DIVISION_PACIFIC_COAST_SECOND);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_PACIFIC_COAST_THIRD);
+    UpdateDivision(&teams, DIVISION_PACIFIC_COAST_THIRD);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_PACIFIC_COAST_LAST);
+    UpdateDivision(&teams, DIVISION_PACIFIC_COAST_LAST);
+    UpdateWildCardRace(LEAGUE_INTERNATIONAL);
+}
+
+// The same for Double-A.
+void cDoubleAStandings::Update()
+{
+    cTeamList<40> teams;
+    Clear();
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_EASTERN_FIRST);
+    UpdateDivision(&teams, DIVISION_EASTERN_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_EASTERN_LAST);
+    UpdateDivision(&teams, DIVISION_EASTERN_LAST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_SOUTHERN_FIRST);
+    UpdateDivision(&teams, DIVISION_SOUTHERN_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_SOUTHERN_LAST);
+    UpdateDivision(&teams, DIVISION_SOUTHERN_LAST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_TEXAS_FIRST);
+    UpdateDivision(&teams, DIVISION_TEXAS_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_TEXAS_LAST);
+    UpdateDivision(&teams, DIVISION_TEXAS_LAST);
+}
+
+// The same for Single-A.
+void cSingleAStandings::Update()
+{
+    cTeamList<40> teams;
+    Clear();
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_CALIFORNIA_FIRST);
+    UpdateDivision(&teams, DIVISION_CALIFORNIA_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_CALIFORNIA_LAST);
+    UpdateDivision(&teams, DIVISION_CALIFORNIA_LAST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_CAROLINA_FIRST);
+    UpdateDivision(&teams, DIVISION_CAROLINA_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_CAROLINA_LAST);
+    UpdateDivision(&teams, DIVISION_CAROLINA_LAST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_A_3_FIRST);
+    UpdateDivision(&teams, DIVISION_A_3_FIRST);
+    teams.cPickListBase<int>::Clear();
+    ListTeams(&teams, TEAMS_IN_LEAGUES | 1 << DIVISION_A_3_LAST);
+    UpdateDivision(&teams, DIVISION_A_3_LAST);
+}
+
+// How a club's record compares with what is expected when it wins each game with these odds. With fewer than ten games
+// it is the chance of exactly this many wins, and with more games the part of a normal distribution between its middle
+// and the record, which is at most 0.5. The first loop does nothing but print, and the test against 10 always holds, as
+// a percentage is at most 1.
+float GetRecordOdds(int games, int wins, float percentage)
+{
+    float odds = 0.0f;
+    float lossPercentage = 1.0f - percentage;
+    if (games < 10 && percentage < 10.0f) {
+        for (unsigned int i = 0; i < 20; ++i)
+            Factorial(i);
+        float losses = games - wins;
+        float orders = Factorial(games);
+        float winOdds = Pow(percentage, wins);
+        float lossOdds = Pow(lossPercentage, losses);
+        float winOrders = Factorial(wins);
+        float lossOrders = Factorial((int)losses);
+        float product = orders * winOdds * lossOdds;
+        float divisor = winOrders * lossOrders;
+        odds = product / divisor;
+    } else {
+        float deviations;
+        if (wins > games * percentage)
+            deviations = Abs((wins + 0.5f - games * percentage) / Sqrt(games * percentage * lossPercentage));
+        else
+            deviations = Abs((wins - 0.5f - games * percentage) / Sqrt(games * percentage * lossPercentage));
+        odds = GetNormalArea(deviations);
+    }
+    return odds;
+}
+
+// The part of a normal distribution between its middle and a number of standard deviations from it, by adding up the
+// terms of a series until one is no more than 0.0001.
+float GetNormalArea(float deviations)
+{
+    const float scale = 0.3989423f;
+    const float base = 2.7182817f;
+    float factor = 1.0f;
+    float divisor = 1.0f;
+    float term = 0.0f;
+    float area = 0.0f;
+    do {
+        term = scale * (1.0f / Pow(base, deviations * deviations * 0.5f)) * (Pow(deviations, factor) / divisor);
+        area += term;
+        factor += 2.0f;
+        divisor *= factor;
+    } while (term > 0.0001f);
+    return area;
 }
 
 // Counts the wins and losses in the games that fit, up to a number of games, and the share won. A team
