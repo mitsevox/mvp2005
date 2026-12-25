@@ -398,9 +398,9 @@ void cFEIngameRoster::FillLineup() {
 // The table on the right: the pitchers without the one in the game and, for the bullpen, without
 // those who are warming up; or the others who are not in the field. Who cannot play or already
 // waits to come in cannot be picked, and nobody can when two men switch positions. The designated
-// hitter, by the home club's rule, is left out. EA's mistake: for the bullpen, when a pitcher who is
-// warming up already waits to come in, his row is disabled and then given to the next pitcher, who
-// cannot be picked either.
+// hitter, by the home club's rule, is left out. EA's mistake: for the bullpen, when a pitcher who
+// is warming up already waits to come in, his row is disabled and then given to the next pitcher,
+// who cannot be picked either.
 void cFEIngameRoster::FillBench() {
     int row = 0;
     cTPScene* scene = GetSceneAt(0);
