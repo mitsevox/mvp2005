@@ -2,6 +2,7 @@
 // files on the disc. The path is ours (evidence.tsv).
 #include "common/database/databaseindex.h"
 
+#include "common/assetmanager/assetmanager.h"
 #include "common/clamp.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databasedescriptorops.h"
