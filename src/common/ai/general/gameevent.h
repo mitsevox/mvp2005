@@ -7,13 +7,11 @@
 #define GAMEEVENT_H
 
 #include "common/animation/animationevent.h"
-#include "unk/unk_803249D4.h"
+#include "common/replay/timelinesamples.h"
 
 class cPlayer;
 class cUmpire;
 class cBallActor;
-
-extern const TimelineEvent lbl_805EBA10; // an event that never happened
 
 enum eGameEvent {
     ANIMEVENT_SWING_BREAKS_STRIKEPLANE = 0x01,
@@ -186,6 +184,7 @@ enum eGameEvent {
     PLAYEREVENT_STEAL_PLAY_COMPLETE = 0xB3,
     PLAYEREVENT_CLOSEST_MISSED_CATCH = 0xB4,
     PLAYEREVENT_HIT_BALL_FIELDED = 0xB5,
+    PLAYEREVENT_PLAY_AT_BASE = 0xB6,
     PLAYEREVENT_EXCITING_PLAY_AT_BASE = 0xB7,
     PLAYEREVENT_CLOSEST_PLAY_AT_BASE = 0xB8,
     PLAYEREVENT_THROW_ERROR_CATCH = 0xB9,
@@ -199,7 +198,9 @@ enum eGameEvent {
     PLAYEREVENT_RUNNER_ARRIVES_AT_2ND = 0xC1,
     PLAYEREVENT_RUNNER_ARRIVES_AT_3RD = 0xC2,
     PLAYEREVENT_RUNNER_ARRIVES_AT_HOME = 0xC3,
-    DEBUGEVENT_SELECTED_EVENT = 0xC5
+    PLAYEREVENT_PITCHER_CATCHES = 0xC4,
+    DEBUGEVENT_SELECTED_EVENT = 0xC5,
+    VIRTUALEVENT_MAX = 0xC6
 };
 
 // What an event hands its listeners when the code alone is not enough. Each code that carries data
@@ -280,13 +281,12 @@ public:
     cWalkEvent() : cGameEvent(UMPIREEVENT_WALK), mIntentional(0), mBlownCall(0) {}
     virtual ~cWalkEvent() {}
 
-    void Set(int batter, int pitcher, int intentional, int hitByPitch, const COORD2& target,
-             int blownCall) {
-        mTarget = target;
+    void Set(int batter, int pitcher, int intentional, int hitByPitch, COORD2 target, int blownCall) {
         mBatter = batter;
         mPitcher = pitcher;
         mIntentional = intentional;
         mHitByPitch = hitByPitch;
+        mTarget = target;
         mBlownCall = blownCall;
     }
 
@@ -399,7 +399,8 @@ public:
 // The next batter is up.
 class cNewBatterEvent : public cGameEvent {
 public:
-    cNewBatterEvent(int batterIndex, int pitcherIndex) : cGameEvent(PLAYEREVENT_NEW_BATTER) {
+    cNewBatterEvent() : cGameEvent(PLAYEREVENT_NEW_BATTER) {}
+    void Set(int batterIndex, int pitcherIndex) {
         mBatterIndex = batterIndex;
         mPitcherIndex = pitcherIndex;
     }
@@ -502,7 +503,7 @@ public:
 class cManagerApproachesUmpEvent : public cGameEvent {
 public:
     cManagerApproachesUmpEvent()
-        : cGameEvent(TEAMEVENT_MANAGER_APPROACHES_UMP), mSide(2), mCall(lbl_805EBA10), mByCPU(0) {}
+        : cGameEvent(TEAMEVENT_MANAGER_APPROACHES_UMP), mSide(2), mCall(kNoEvent), mByCPU(0) {}
 
     void Set(int side, TimelineEvent call, int byCPU) {
         mSide = side;
@@ -608,6 +609,8 @@ class cPlayerGamesEvent : public cGameEvent {
 public:
     cPlayerGamesEvent()
         : cGameEvent(PLAYEREVENT_STATISTIC_GAMES), mPosition(-1), mPlayerID(0), mSide(0) {}
+    cPlayerGamesEvent(int position, int playerID, int side)
+        : cGameEvent(PLAYEREVENT_STATISTIC_GAMES), mPosition(position), mPlayerID(playerID), mSide(side) {}
     virtual ~cPlayerGamesEvent() {}
 
     int mPosition; // 0x08
@@ -795,6 +798,15 @@ public:
     cInjuryEvent(int injury, int minDays, int maxDays, int playerId, int side)
         : cGameEvent(PLAYEREVENT_INJURY), mInjury(injury), mMinDays(minDays), mMaxDays(maxDays),
           mPlayerId(playerId), mSide(side) {}
+    cInjuryEvent(int minDays, int maxDays) : cGameEvent(PLAYEREVENT_INJURY) {
+        mMaxDays = maxDays;
+        mMinDays = minDays;
+    }
+    void Set(int injury, int playerId, int side) {
+        mInjury = injury;
+        mPlayerId = playerId;
+        mSide = side;
+    }
     virtual ~cInjuryEvent() {}
 
     int mInjury;   // 0x08 what the injury is
@@ -1291,8 +1303,8 @@ enum HitResult {
 // The batter has reached base, or has not.
 class cHitResultEvent : public cGameEvent {
 public:
-    cHitResultEvent(int result, int batterID, int pitcherID, COORD2 location)
-        : cGameEvent(PLAYEREVENT_HITRESULT) {
+    cHitResultEvent() : cGameEvent(PLAYEREVENT_HITRESULT) {}
+    void Set(int result, int batterID, int pitcherID, COORD2 location) {
         mBatterID = batterID;
         mPitcherID = pitcherID;
         mResult = result;

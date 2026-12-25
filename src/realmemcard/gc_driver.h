@@ -232,14 +232,13 @@ private:
 class ThreadInterface {
 public:
     virtual ThreadInterface* Create() = 0;
-    virtual int AddRef() = 0;
-    virtual int Release() = 0;
+    virtual int AddRef() { return 0; }
+    virtual int Release() { return 0; }
     virtual void SetStackSize(int size) = 0;
     virtual void Begin(int (*entry)(void*)) = 0;
     virtual void WaitForEnd(int timeout) = 0;
     virtual void Yield(int milliseconds) = 0;
     virtual void SetPriority(int priority) = 0;
-    virtual ~ThreadInterface();
 };
 
 }
