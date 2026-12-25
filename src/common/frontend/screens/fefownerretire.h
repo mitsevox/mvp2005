@@ -7,8 +7,7 @@
 
 class cFEGridGroup;
 
-// The end of an owner's career: years, wins and losses, money and the worth of the stadium. In
-// progress.
+// The end of an owner's career: years, wins and losses, money and the worth of the stadium.
 class cFEFOwnerRetire : public cFEMenuScreen {
 public:
     cFEFOwnerRetire(const char* name, bool visible, bool enabled, int x, int y, int width,

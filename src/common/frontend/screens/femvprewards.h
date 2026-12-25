@@ -7,7 +7,17 @@
 
 class cFEGridGroup;
 
-// What the user has unlocked: teams, players, jerseys and stadiums, side by side. In progress.
+// The columns of the screen.
+enum eRewardColumn {
+    REWARD_COLUMN_CREDITS,
+    REWARD_COLUMN_TEAMS,
+    REWARD_COLUMN_PLAYERS,
+    REWARD_COLUMN_JERSEYS,
+    REWARD_COLUMN_STADIUMS,
+    NUM_REWARD_COLUMNS
+};
+
+// What the user has unlocked: teams, players, jerseys and stadiums, side by side.
 class cFEMvpRewards : public cFEMenuScreen {
 public:
     cFEMvpRewards(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -30,7 +40,7 @@ public:
 private:
     cFEGroup* mUser;
     cFEGridGroup* mCell;
-    int mUnk13C;
+    int mColumn; // the column whose count shows
 };
 
 #endif
