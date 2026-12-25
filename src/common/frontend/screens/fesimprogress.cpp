@@ -11,6 +11,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/femeter.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/screens/feplayoffs.h"
 #include "realcore/realstd/ustr.h"
 #include "common/audio/audio.h"
@@ -154,14 +155,14 @@ void cFESimProgress::PlayRegularSeason() {
     FrontendAudio::Get()->Play(157);
 }
 
-// Puts the rosters of the other clubs of the majors in order with the free agents.
+// Puts the rosters of the other clubs in order, with the free agents, while the popup is up.
 void cFESimProgress::FixOtherRosters() {
-    cTeamList<130> teams;
-    cPlayerList<3250> freeAgents;
-    mTarget = SIM_TARGET_UNK9;
+    mTarget = SIM_TARGET_ROSTERS;
     mState = SIMSTATE_WAITING_FOR_LOADING_TO_END;
     Start(0, 1, 8, -1);
-    cFESettings::Get()->mData.ClearSeasonEndsShown();
+    ClearSeasonEndsShown();
+    cTeamList<130> teams;
+    cPlayerList<3250> freeAgents;
     ListTeams(&teams, TEAMS_MAJORS | TEAMS_IN_LEAGUES);
     ListFreeAgents(&freeAgents, 0);
     for (unsigned int i = 0; i < teams.GetCount(); ++i) {

@@ -95,8 +95,6 @@ declared	cFEPlayerStats::Unk240	src/common/frontend/screens/feplayerstats.h
 declared	cFEScreenData::GetUnk644	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk070	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk4C4	src/common/frontend/fesettings.h
-declared	cFEScreenData::SetUnk580	src/common/frontend/fesettings.h
-declared	cFEScreenData::SetUnk588	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk614	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk65C	src/common/frontend/fesettings.h
 declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
@@ -777,7 +775,6 @@ symbol	Unk248__11cFECalendarP10cFEElement	0x804468F8
 symbol	Unk238__11cFECalendar	0x80446974
 symbol	Unk238__13cFEDraftOrder	0x804481C0
 symbol	Unk240__13cFEDraftOrder	0x80448214
-symbol	Unk80448334__13cFEDraftOrder	0x80448334
 symbol	Unk230__16cFELineupBattingii	0x8044B278
 symbol	Unk258__16cFELineupBattingP10cFEElementiii	0x8044B35C
 symbol	Unk230__15cFEGameCalendarii	0x8044E83C
@@ -833,7 +830,6 @@ symbol	Unk238__15cFEFsimperatbat	0x80491ADC
 symbol	Unk804983A8__15cFEFsimperatbat	0x804983A8
 symbol	Unk80498580__15cFEFsimperatbat	0x80498580
 symbol	Unk80498584__15cFEFsimperatbat	0x80498584
-symbol	Unk8049A7E4__14cFESimProgress	0x8049A7E4
 symbol	Unk238__10cFEFSplash	0x8049AD50
 symbol	Unk240__10cFEFSplash	0x8049AD54
 symbol	Unk248__10cFEFSplashP10cFEElement	0x8049AE10
@@ -846,7 +842,6 @@ symbol	Unk248__13cFEFTeamGoalsP10cFEElement	0x804A1510
 symbol	Unk230__13cFEFTeamGoalsii	0x804A2634
 symbol	Unk238__15cFEFTermination	0x804A321C
 symbol	Unk240__15cFEFTermination	0x804A3220
-symbol	Unk804A334C__15cFEFTerminationii	0x804A334C
 symbol	Unk248__15cFEFTerminationP10cFEElement	0x804A3354
 symbol	Unk230__10cFEFTickerii	0x804A4000
 symbol	Unk230__14cFEFTodaysGameii	0x804A4AA8

@@ -35,8 +35,8 @@ cFEDraftOrder::cFEDraftOrder(const char* name, bool visible, bool enabled, int x
     mPlayerInfoBar = 0;
     mTopBar = 0;
     mPopup = 0;
-    mIsReview = 0;
-    mHasRounds = 0;
+    mIsReview = false;
+    mHasRounds = false;
     mShownRounds = 0;
 }
 
@@ -143,7 +143,7 @@ bool cFEDraftOrder::OnAccept(int pad) {
             SignTeamPlayers(manager, manager->ReadPayloadIntByKey(GetLevelTeamField(level), user));
     }
     if (tellsAboutSpring && cSeason::Get()->GetDay() <= cSeason::Get()->mCalendar->GetFirstDay() &&
-        GetDayDate(cSeason::Get()->mDay).year == 2005) {
+        GetDayDate(cSeason::Get()->GetDay()).year == 2005) {
         mPopup->Set(this, OnAdvanceAnswer, 0, 24019, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
         mPopup->Open();
     } else {
@@ -313,7 +313,7 @@ void cFEDraftOrder::UpdateRounds() {
         mPicks->GetPath("X2Y0/TEAMNAME")->AsTextList()->SetLeague(kTeamLevelMajor, false);
     }
     for (unsigned int i = 0; i < count; ++i) {
-        char text[104];
+        char text[100];
         unsigned int player = mIsStaffDraft ? 0 : draft->GetPick(i, round);
         int team = mIsStaffDraft ? database->ReadPayloadIntByKey(
                                        ORG_TEAM_MLB, (*season->GetStaffDraftTurns())[i])

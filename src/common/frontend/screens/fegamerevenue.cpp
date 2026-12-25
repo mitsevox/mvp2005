@@ -104,7 +104,7 @@ void cFEGameRevenue::ShowPage(int showsItems) {
     mGrid->SetCellText(row, 4, text, FEELEMENT_TEXT_BUTTON);
     ++row;
     mGrid->SetCellValue(row - 1, 5, 22535, FEELEMENT_TEXT_BUTTON);
-    mGrid->SetRow(row > lastRow ? lastRow : row);
+    mGrid->SetRow(MIN(row, lastRow));
     mGrid->SetRowCount(row, false);
     mGrid->SetHighlighted(true);
 }

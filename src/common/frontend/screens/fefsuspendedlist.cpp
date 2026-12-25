@@ -2,9 +2,12 @@
 
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "common/database/leagues.h"
 #include "common/database/namelist.h"
 #include "common/database/playerlists.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
@@ -109,7 +112,7 @@ void cFEFSuspendedList::OnGridMove(cFEGridGroup* grid) {
 void cFEFSuspendedList::UpdateList() {
     mPlayers[0] = 0;
     cPlayerList<40> players;
-    char number[104];
+    char number[100];
     unsigned short name[100];
     cDatabaseTableManager* tables = lbl_8061930C;
     ListSuspendedPlayers(&players, mTeam);

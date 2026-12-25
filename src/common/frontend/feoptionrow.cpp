@@ -705,7 +705,7 @@ void cFEOption50Row::Load() {
     if (mSecond)
         SelectValue(cFESettings::Get()->mData.mStaffDraftOrder);
     else
-        SelectValue(cFESettings::Get()->mData.mUnk584);
+        SelectValue(cFESettings::Get()->mData.mFantasyDraftOrder);
 }
 
 // Keeps the choice that shows.
@@ -715,7 +715,7 @@ void cFEOption50Row::Store() {
         data->mStaffDraftOrder = GetValue();
     } else {
         cFEScreenData* data = &cFESettings::Get()->mData;
-        data->mUnk584 = GetValue();
+        data->mFantasyDraftOrder = GetValue();
     }
 }
 

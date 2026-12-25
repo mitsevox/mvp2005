@@ -225,7 +225,7 @@ public:
     int mUnk578;
     int mUnk57C;
     int mFantasyDraftMode;
-    int mUnk584;
+    int mFantasyDraftOrder;
     int mStaffDraftMode;
     int mStaffDraftOrder;
     int mUnk590;

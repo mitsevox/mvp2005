@@ -19,7 +19,7 @@ void cFEBoxScores::Init() {
     cFEMenuScreen::Init();
 }
 
-// Shows the score by innings and the box score of the game that was played, with the home club's
+// Shows the score by innings and the box score of the game that was played, with the visitors'
 // part first, and the logos of both clubs.
 void cFEBoxScores::OnEnter() {
     cFEMenuScreen::OnEnter();

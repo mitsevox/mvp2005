@@ -213,7 +213,7 @@ void cFENotifiedSimProg::Resume() {
     case SIM_TARGET_REGULAR_SEASON:
     case SIM_TARGET_PLAYOFF_ROUND:
     case SIM_TARGET_OFFSEASON:
-    case SIM_TARGET_UNK9:
+    case SIM_TARGET_ROSTERS:
     case SIM_TARGET_SPRING_TRAINING:
         break;
     }

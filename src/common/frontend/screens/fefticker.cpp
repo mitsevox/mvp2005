@@ -5,6 +5,8 @@
 #include "common/database/databasecolumns.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/ingamedata/ingamestate.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/database/season.h"
 #include "common/database/seasoncalendar.h"
 #include "common/frontend/femanager.h"
@@ -130,8 +132,7 @@ void cFEFTicker::SetTopic(int topic) {
                                                   database->GetOrganization(first), team1);
                 database->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION,
                                                   database->GetOrganization(second), team2);
-                int i;
-                for (i = 0; i < 3; ++i) {
+                for (int i = 0; i < 3; ++i) {
                     if (i < (int)database->CountLinkRowSectionValues(row, 0)) {
                         unsigned int player = database->GetLinkRowSectionValue(row, 0, i);
                         FormatPlayerName(name, player, 0);
@@ -144,7 +145,7 @@ void cFEFTicker::SetTopic(int topic) {
                         USTR_frombytes(names[i], (const unsigned char*)"");
                     }
                 }
-                for (i = 0; i < 3; ++i) {
+                for (int i = 0; i < 3; ++i) {
                     if (i < (int)database->CountLinkRowSectionValues(row, 1)) {
                         unsigned int player = database->GetLinkRowSectionValue(row, 1, i);
                         FormatPlayerName(name, player, 0);
@@ -171,8 +172,8 @@ void cFEFTicker::SetTopic(int topic) {
                 unsigned int player = database->GetFirstLinkListRowFirstWord(row);
                 int years = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player);
                 if (years != 0) {
-                    unsigned int team = database->GetFirstLinkListRowSecondWord(row);
                     ++numNews;
+                    unsigned int team = database->GetFirstLinkListRowSecondWord(row);
                     float salary = database->ReadAuxiliaryFloatByKey(PLAYER_SALARY, player);
                     int playerPosition =
                         database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);

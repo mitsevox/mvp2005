@@ -2334,7 +2334,7 @@ static inline int GetSeasonStartFlags()
     if (cFESettings::Get()->mData.mUnk528 == 0)
         flags |= cSeason::START_NEW_LEGENDS;
     if (cFESettings::Get()->mData.mFantasyDraftMode != 0) {
-        switch (cFESettings::Get()->mData.mUnk584) {
+        switch (cFESettings::Get()->mData.mFantasyDraftOrder) {
         case DRAFT_ORDER_LISTED:
             flags |= cSeason::START_DRAFT_LISTED;
             break;

@@ -12,7 +12,7 @@ enum eDumpSpan { DUMPSPAN_NONE, DUMPSPAN_DAY, DUMPSPAN_MONTH, DUMPSPAN_YEAR, NUM
 
 extern const char* sDumpSpanNames[NUM_DUMPSPANS];
 
-extern int gDumpSpan; // the eDumpSpan that was chosen; nothing reads it
+extern int gDumpSpan;    // the eDumpSpan that was chosen; nothing reads it
 extern int gNumSimYears; // how many seasons to play
 
 // Opens the page at its first line.
@@ -60,10 +60,8 @@ void cOwnerSimSubMenu::Leave() {}
 // Takes over the number of seasons when it was changed.
 void cOwnerSimSubMenu::HandleButton(int button) {
     cMenuPages::HandleButton(button);
-    if (button == MENU_DECREASE || button == MENU_INCREASE) {
-        if (mItems[mCurrent] == &mYears)
-            gNumSimYears = mYears.GetValue();
-    }
+    if ((button == MENU_DECREASE || button == MENU_INCREASE) && mItems[mCurrent] == &mYears)
+        gNumSimYears = mYears.GetValue();
 }
 
 // Fills the page.

@@ -87,7 +87,7 @@ void cFEScreenData::SetToDefaults()
     mUnk578 = 0;
     mUnk57C = 5;
     mFantasyDraftMode = 0;
-    mUnk584 = 0;
+    mFantasyDraftOrder = 0;
     mStaffDraftMode = 0;
     mStaffDraftOrder = 0;
     mUnk590 = 0;

@@ -332,10 +332,8 @@ void cFEDebugMenu::Leave() {
     gDrawXboxSafeZone = mShowSafeZone.GetValue();
     if (lbl_8061930C->CountLabelRows()) {
         unsigned int team = mUserTeam.GetValue();
-        if (!IsSpecialTeam(team)) {
-            cDatabaseTableManager* database = lbl_8061930C;
-            database->SetLabelRowWord(0, database->GetOrganization(team));
-        }
+        if (!IsSpecialTeam(team))
+            lbl_8061930C->SetLabelRowWord(0, lbl_8061930C->GetOrganization(team));
         if (mForceStaff.GetValue())
             SetStaffRatings(mStaffRating.GetValue());
     }
