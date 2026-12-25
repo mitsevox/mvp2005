@@ -2244,8 +2244,6 @@ extern "C" {
 void GXInvalidateTexAll();
 void C_MTXLightPerspective(float m[3][4], float fovY, float aspect, float scaleS, float scaleT,
                            float transS, float transT);
-// Builds the view of a camera that stands at from and looks at a point.
-void fn_8031682C(MATRIX4* view, const COORD3* from, const COORD3* at, const COORD3* up);
 }
 
 // The drawing state that a model's variable holds, if it is one that can be changed.
@@ -2307,7 +2305,7 @@ void cPlayer::DrawMoundShadow()
         float scale = distance / length;
         light = Add(position, Scale(direction, scale));
         MATRIX4 view;
-        fn_8031682C(&view, &light, &at, &up);
+        BuildLookAt(&view, &light, &at, &up);
         static float nearPlane = GetShadowNearPlane();
         static float farPlane = GetShadowFarPlane();
 

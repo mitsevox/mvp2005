@@ -86,9 +86,6 @@ extern int lbl_8061EAAC;
 
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);
 
-extern "C" void fn_80314B8C(cRenderManager* manager, EAGL::Model* model, cStadiumScoreboard* scoreboard,
-                            cTPScene* scene);
-
 // Whether the animation files come from the one big archive instead of their folder.
 extern int lbl_8061E9F8;
 
@@ -2305,14 +2302,14 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     stadiumModel.SetModel(mStadiumModel);
     stadiumModel.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     stadiumClient->SetModel(stadiumModel);
-    fn_80314B8C(gRenderManager, mStadiumModel, scene->mScoreboard, scene);
+    gRenderManager->SetUpMovingTextures(mStadiumModel, scene->mScoreboard, scene);
     cActorRenderClient* fieldClient = new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_FIELD, stadium, scene, 0, 0);
     RenderModelSnapshot fieldModel;
     fieldModel.SetModel(mFieldModel);
     fieldModel.FindGroups(gFieldGroupNames, NUM_FIELD_GROUPS, 1);
     fieldClient->SetModel(fieldModel);
-    fn_80314B8C(gRenderManager, mFieldModel, scene->mScoreboard, scene);
+    gRenderManager->SetUpMovingTextures(mFieldModel, scene->mScoreboard, scene);
     cActorRenderClient* shadowClient = new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_MOUND, stadium, scene, 0, 0);
     RenderModelSnapshot shadowModel;
@@ -2320,7 +2317,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     shadowModel.FindGroups(gFieldGroupNames, NUM_FIELD_GROUPS, 0);
     shadowClient->SetModel(shadowModel);
     new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_SKY, stadium, scene, mSkyModel, 0);
-    fn_80314B8C(gRenderManager, mSkyModel, scene->mScoreboard, scene);
+    gRenderManager->SetUpMovingTextures(mSkyModel, scene->mScoreboard, scene);
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_JUMBOTRON, *actor, scene, mJumbotronModel, 0);
     if (mNetModel) {
@@ -2355,35 +2352,35 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     }
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_REMOVABLE, stadium, scene, mRemovableModel, 0);
-    fn_80314B8C(gRenderManager, mRemovableModel, scene->mScoreboard, scene);
+    gRenderManager->SetUpMovingTextures(mRemovableModel, scene->mScoreboard, scene);
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_ALPHA_BLEND, stadium, scene, mAlphaBlendModel, 0);
-    fn_80314B8C(gRenderManager, mAlphaBlendModel, scene->mScoreboard, scene);
+    gRenderManager->SetUpMovingTextures(mAlphaBlendModel, scene->mScoreboard, scene);
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_COLOUR_ADD, stadium, scene, mColourAddModel, 0);
-    fn_80314B8C(gRenderManager, mColourAddModel, scene->mScoreboard, scene);
+    gRenderManager->SetUpMovingTextures(mColourAddModel, scene->mScoreboard, scene);
     // This model has a client already when there is one, and so it is drawn twice.
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_USER_ALIGNED, stadium, scene, mUserAlignedModel, 0);
-    fn_80314B8C(gRenderManager, mUserAlignedModel, scene->mScoreboard, scene);
+    gRenderManager->SetUpMovingTextures(mUserAlignedModel, scene->mScoreboard, scene);
     if (store->mIsOwnerBallpark) {
         new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_TRACK, stadium, scene, mTrackModel, 0);
-        fn_80314B8C(gRenderManager, mTrackModel, scene->mScoreboard, scene);
+        gRenderManager->SetUpMovingTextures(mTrackModel, scene->mScoreboard, scene);
         int background = store->mBackground;
         if (background == 0) {
             new ((cMemHeap*)0) cActorRenderClient(
                     STADIUM_PART_BACKGROUND0, stadium, scene, mBackground0Model, 0);
-            fn_80314B8C(gRenderManager, mBackground0Model, scene->mScoreboard, scene);
+            gRenderManager->SetUpMovingTextures(mBackground0Model, scene->mScoreboard, scene);
         }
         if (background == 1) {
             new ((cMemHeap*)0) cActorRenderClient(
                     STADIUM_PART_BACKGROUND1, stadium, scene, mBackground1Model, 0);
-            fn_80314B8C(gRenderManager, mBackground1Model, scene->mScoreboard, scene);
+            gRenderManager->SetUpMovingTextures(mBackground1Model, scene->mScoreboard, scene);
         }
         if (background == 2) {
             new ((cMemHeap*)0) cActorRenderClient(
                     STADIUM_PART_BACKGROUND2, stadium, scene, mBackground2Model, 0);
-            fn_80314B8C(gRenderManager, mBackground2Model, scene->mScoreboard, scene);
+            gRenderManager->SetUpMovingTextures(mBackground2Model, scene->mScoreboard, scene);
         }
     }
     if (mCameramenModel) {

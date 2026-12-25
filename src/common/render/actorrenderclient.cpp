@@ -9,6 +9,7 @@
 #include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/scene.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
@@ -17,6 +18,7 @@
 #include "common/render/native_render_api.h"
 #include "common/script/scriptcommandcontext.h"
 #include "eagl/skeleton.h"
+#include "gamelib/animlib/animinfo.h"
 #include "gamelib/animlib/warpslots.h"
 
 // The skeleton of the actor that is being drawn.
@@ -24,7 +26,7 @@ EAGL::Transform EAGLAnimationBuffer[kPoseBoneCount] __attribute__((aligned(32)))
 
 extern COORD4 GlobalDiffuse; // what a model's colours are multiplied by
 
-int gMirroringOff = 0; // left-handed players look right-handed; nothing sets it
+int gMirroringOff = 0; // left-handed players look right-handed; the setting MirrorTest
 // Whom the menus show (see SetMenuPlayer).
 int gIsMenuPlayerNew = 0;
 unsigned int gMenuPlayer = 0;
