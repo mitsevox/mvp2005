@@ -1441,16 +1441,6 @@ void cPlayer::Unk8023F298()
 {
 }
 
-// The horizontal unit vector that points along a heading.
-static inline COORD3 HeadingToDirection(float heading)
-{
-    COORD3 direction;
-    direction.x = sinf(heading);
-    direction.y = 0.0f;
-    direction.z = cosf(heading);
-    return direction;
-}
-
 // Returns the horizontal unit vector for the primary animation node's heading.
 COORD3 cPlayer::GetHeadingVector()
 {
@@ -5719,13 +5709,13 @@ static inline float GetTurn(const float& from, const float& to)
     return fabs(turn);
 }
 
-// Whether the player can dive for a ball at target, heading the way they are going and with the
-// square of the distance still to go. A user's fielder dives when their button says so, and an
-// infielder only for a ball over 124 feet away. A fielder nobody controls never dives when heavily
-// built or closer than 44 feet, and an infielder not for a ball in front of them. A poor fielder
-// won't dive for one behind them.
+// Whether the player can dive for a ball at target. heading is the way back along the ball's path
+// and speedSquared the square of its speed. A user's fielder dives when their button says so, and
+// an infielder only for a ball of 85 miles an hour or more. A fielder nobody controls never dives
+// when heavily built or for a ball slower than 30 miles an hour, and an infielder not for a ball
+// in front of them. A poor fielder won't dive for one behind them.
 bool cPlayer::CanDive(int byUser, const COORD3* target, const float* heading,
-                      const float* distanceSquared)
+                      const float* speedSquared)
 {
     if (mSlot == 0)
         return false;
@@ -5734,18 +5724,18 @@ bool cPlayer::CanDive(int byUser, const COORD3* target, const float* heading,
         if (scene->mUnk700->mUnk8.mUnkC) {
             if (!mFlag71C_2000)
                 return false;
-            if (distanceSquared && IsInfieldSlot()) {
-                const float farthest = 2238016.0f;
-                if (*distanceSquared < farthest)
+            if (speedSquared && IsInfieldSlot()) {
+                const float hard = 1496.0f * 1496.0f;
+                if (*speedSquared < hard)
                     return false;
             }
         }
     } else {
         if (Get(PLAYERATTRIB_BODYTYPE) == 2)
             return false;
-        if (distanceSquared) {
-            const float closest = 278784.0f;
-            if (*distanceSquared < closest)
+        if (speedSquared) {
+            const float slow = 528.0f * 528.0f;
+            if (*speedSquared < slow)
                 return false;
         }
         if (heading && target) {

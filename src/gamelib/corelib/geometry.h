@@ -1,4 +1,5 @@
-// geometry.h: points against segments, lines and planes. The names, this file's too, are ours.
+// geometry.h: points against segments, lines and planes, and a factorial. The names, this file's too, are
+// ours.
 #ifndef CORELIB_GEOMETRY_H
 #define CORELIB_GEOMETRY_H
 
@@ -9,6 +10,9 @@ extern const COORD4 gZeroCoord4;
 // The x and y axes as 4-component constants.
 extern const COORD4 kUnitX4;
 extern const COORD4 kUnitY4;
+
+// The product of the whole numbers up to n. It also prints a 1 to the standard output.
+int Factorial(int n);
 
 // The point on the segment from start to end that is nearest to point. time, if given, gets the
 // value that goes with that place, between startTime and endTime.

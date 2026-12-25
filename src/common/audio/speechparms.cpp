@@ -55,9 +55,6 @@ static const float kSecondBaseDistance = Length(kSecondBasePoint);
 static const float kSecondBaseRadius = kSecondBaseDistance * tanf(DEGREES(3.0f));
 static const float kSecondBaseFarSide = kSecondBaseDistance + kBaseRadius;
 
-// The fielder who gets to the ball first, and where and when.
-extern "C" cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
-
 // Whether there is a runner here who the play has not cleared.
 inline bool IsOnBase(const cPlayer* runner)
 {
@@ -1681,7 +1678,7 @@ int InfieldGapToMask(int depth, int catchDepth, int area, int hitType, int hitKi
         }
         COORD3 point;
         float time;
-        cPlayer* fielder = fn_801DC1CC(scene->mUnk700->mFielderAI, &point, &time);
+        cPlayer* fielder = scene->mUnk700->mFielderAI->FindBallFielder(&point, &time);
         float ballTime = ball->GetFirstGroundTime();
         if (side && fielder) {
             float runTime = fielder->GetRunTime(point, 3, 9);

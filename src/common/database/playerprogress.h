@@ -40,11 +40,11 @@ struct cStaffEffects {
     int mContact;       // 0x04
     int mBunting;       // 0x08
     int mDiscipline;    // 0x0C
-    int mUnk10;         // 0x10 the next five the pitching coach's
+    int mStamina;       // 0x10 the next five the pitching coach's
     int mControl;       // 0x14
-    int mUnk18;         // 0x18
-    int mUnk1C;         // 0x1C
-    int mUnk20;         // 0x20
+    int mMovement;      // 0x18
+    int mVelocity;      // 0x1C
+    int mPickoff;       // 0x20
     int mDurability;    // 0x24 then three of the trainer's
     int mArmStrength;   // 0x28
     int mLegStrength;   // 0x2C
@@ -58,11 +58,11 @@ public:
     cPlayerProgress();
     ~cPlayerProgress();
 
+    // Changes the ratings of one player for a year.
+    void ProgressPlayer(unsigned int player, const cStaffEffects* effects, int shift);
+
     cProgressTable* mHitters;  // 0x0
     cProgressTable* mPitchers; // 0x4
 };
-
-// Changes the ratings of one player, for the class.
-extern "C" void fn_80556FB4(cPlayerProgress* progress, unsigned int player, const cStaffEffects* effects, int shift);
 
 #endif

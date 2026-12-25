@@ -6,9 +6,8 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/umpire/umpireai.h"
+#include "common/animation/chooser.h"
 
-extern "C" void fn_801EA20C(cLivePlayAI* fielder, int event, cBallActor* ball, cPlayer* player);
-extern "C" bool fn_801EA4D0(cLivePlayAI* ai, cPlayer* fielder);
 extern "C" void fn_801F1ED8(cLivePlayAI* fielder, int base, float* first, float* second, int slot);
 extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player, int base,
                               float* time);
@@ -136,7 +135,7 @@ void cFielderAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
 void cFielderAI::OnBallDeflected(int event, cBallActor* ball, cPlayer* player)
 {
     if (GetScene()->mUnk700->mUmpireAI->GetPlayEndCode() != 4)
-        fn_801EA20C(mPrivate, event, ball, player);
+        mPrivate->OnBallDeflected(event, ball, player);
 }
 
 // Prepares defensive assignments in mode 8.
@@ -166,7 +165,7 @@ void cFielderAI::Unk801DBD80()
 // Refreshes the private assignment for the fielder supplied by the manager.
 void cFielderAI::RefreshFielder(cPlayer* player)
 {
-    mPrivate->Unk801DDADC(player, true, 0);
+    mPrivate->PlaceFielder(player, true, 0);
 }
 
 // Moves the fielders on by one frame.
@@ -248,10 +247,24 @@ bool cFielderAI::HasPickoffPlan()
     return false;
 }
 
-// Supplies the stored float used by the runner's distance test.
-float cFielderAI::GetCachedUnk7B8()
+// How long the pitcher's pickoff throw takes to reach a base, from the start of the throw.
+float cFielderAI::EstimatePickoffTime(int base)
 {
-    return mPrivate->GetCachedFieldingDistance();
+    cPlayer* pitcher = GetScene()->GetPlayer(kSlotPitcher);
+    const COORD3& from = pitcher->mPosition;
+    COORD3 target = GetBasePosition(base);
+    target.y += pitcher->GetFieldingTuning()->GetThrowTargetHeight();
+    float release = mPrivate->PredictPickoffTime(base);
+    const float throwSpeed = 70.0f;
+    float speed = pitcher->GetHardestThrowSpeed(Length(Subtract(from, target)), throwSpeed);
+    float flight = GetScene()->mBall->GetThrowTime(pitcher, from, target, speed);
+    return release + flight;
+}
+
+// How many seconds are left until the selected fielder has the ball.
+float cFielderAI::GetFielderTimeLeft()
+{
+    return mPrivate->GetFielderTimeLeft();
 }
 
 // What becomes of the pitch, as worked out for the catcher.
@@ -266,10 +279,10 @@ void cFielderAI::EstimateFieldingTimesAtBase(int base, float* first, float* seco
     fn_801F1ED8(mPrivate, base, first, second, slot);
 }
 
-// Uses the private test that gates the runner's fielding-distance estimate.
-bool cFielderAI::Unk801DC13C()
+// Whether it is known when the selected fielder has the ball.
+bool cFielderAI::KnowsFielderTime()
 {
-    return mPrivate->PassesFieldingDistanceCheck();
+    return mPrivate->KnowsFielderTime();
 }
 
 // Supplies the private fielding test used during base-running decisions.
@@ -281,13 +294,72 @@ bool cFielderAI::Unk801DC160()
 // Checks the selected fielder's timing against the live play.
 bool cFielderAI::CanReachFieldingPlay(cPlayer* fielder)
 {
-    return fn_801EA4D0(mPrivate, fielder);
+    return mPrivate->CanReachFieldingPlay(fielder);
 }
 
 // Estimates how long the defender needs to reach the predicted spot.
 float cFielderAI::EstimateFielderTravelTime(cPlayer* fielder)
 {
     return mPrivate->EstimateFielderTravelTime(fielder);
+}
+
+// Finds the fielder who gets to the ball: the one who holds it, or else the sooner of the selected
+// fielder and the first one who can catch it. An infielder other than the catcher is passed over
+// once the ball is 60 inches farther from home plate than they are. When the catch comes no sooner
+// than the selected fielder's time, the one nearer to their own spot is taken. There is none
+// before the fielders react to the hit, or when the catch is already over. Gives the spot and the
+// seconds left if the caller wants them.
+cPlayer* cFielderAI::FindBallFielder(COORD3* point, float* time)
+{
+    cPlayer* catcher = 0;
+    cPlayer* found = 0;
+    if (point)
+        *point = gZeroCoord3;
+    if (time)
+        *time = -1.0f;
+    if (AllowsRunnerFieldingCheck()) {
+        found = GetScene()->mBall->mAttachedPlayer;
+        if (!found) {
+            float catchTime;
+            COORD3 catchPoint;
+            float selectedTime = 10000.0f;
+            COORD3 ballPoint;
+            cPlayer* selected = GetSelectedFielder();
+            if (selected) {
+                if (selected->IsInfieldSlot() && selected->mSlot != INFIELD_CATCHER
+                    && GetLiveBallCatchPoint(&ballPoint)) {
+                    float fielderDistance = FlatLength(selected->mPosition);
+                    float ballDistance = FlatLength(GetScene()->mBall->mPosition);
+                    if (ballDistance > fielderDistance + 60.0f)
+                        selected = 0;
+                }
+                if (selected)
+                    selectedTime = GetFielderTimeLeft();
+            }
+            FindFirstCatch(&catcher, &catchPoint, &catchTime);
+            float left = catchTime - GetScene()->GetFrameTime();
+            if (left >= 0.0f) {
+                float difference = Abs(left < selectedTime);
+                if (difference < 0.2f && catcher && selected) {
+                    GetLiveBallCatchPoint(&ballPoint);
+                    float catcherDistance = FlatLength(Subtract(catcher->mPosition, catchPoint));
+                    float selectedDistance = FlatLength(Subtract(selected->mPosition, ballPoint));
+                    found = catcherDistance < selectedDistance ? catcher : selected;
+                } else {
+                    found = left < selectedTime ? catcher : selected;
+                }
+            }
+            if (time)
+                *time = MIN(selectedTime, left);
+            if (point) {
+                if (left < selectedTime)
+                    *point = catchPoint;
+                else
+                    GetLiveBallCatchPoint(point);
+            }
+        }
+    }
+    return found;
 }
 
 // Returns the selected defensive player, or zero until the selection is available.

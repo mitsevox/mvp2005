@@ -40,7 +40,6 @@ cPlayerAction* CreateLeadOffRetreatAction(cTPScene* scene, cPlayer* runner,
 cPlayerAction* CreateFlyBallAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
 
 extern "C" {
-cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
 extern int gForceRunnerLeadoffLength;
 extern int gStolenBaseHeld;
@@ -592,7 +591,7 @@ cPlayerAction* CreateLeadOffRetreatAction(cTPScene* scene, cPlayer* runner, cRun
         if (kind >= 1 && kind <= 3) {
             const float margin = 0.2f;
             float runTime = scene->mUnk700->mRunnerAI->EstimateRunnerTime(runner->mSlot, command->mBase);
-            float throwTime = fn_801DBFA8(scene->mUnk700->mFielderAI, command->mBase);
+            float throwTime = scene->mUnk700->mFielderAI->EstimatePickoffTime(command->mBase);
             if (throwTime < runTime + margin) {
                 const float slack = 0.4f;
                 float speed = throwTime / runTime + slack;
@@ -2360,7 +2359,7 @@ bool cRunnerAIPrivate::GetGroundBallCaution(cPlayer* runner, int base, float* al
     if (ball->mAction == 1 || ball->mAction == 4) {
         COORD3 point;
         float time;
-        cPlayer* fielder = fn_801DC1CC(mFieldingAI, &point, &time);
+        cPlayer* fielder = mFieldingAI->FindBallFielder(&point, &time);
         if (fielder && fielder->IsInfieldSlot()) {
             float azimuth;
             float elevation;
@@ -2535,7 +2534,7 @@ void cRunnerAIPrivate::ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* com
     cBallActor* ball = mScene->mBall;
     bool freeze = false;
     bool passed = false;
-    cPlayer* fielder = fn_801DC1CC(mManager->mFielderAI, &point, &time);
+    cPlayer* fielder = mManager->mFielderAI->FindBallFielder(&point, &time);
     GetBallFieldingPoint(&point);
     bool close = FlatLength(Subtract(point, runner->GetPosition())) < 120.0f;
     if (IsAnimationCode16To19(runner, 0) && runner->GetInt30() == runner->Unk8035E318()) {
@@ -4221,7 +4220,7 @@ float cRunnerFieldContext::ComputeFieldingEstimate(int base) {
     if (mFielder) {
         mFielder->EstimateFieldingTimesAtBase(base, &first, &second, -1);
         float extra = GetReleaseTime(base);
-        if (!mFielder->Unk801DC13C())
+        if (!mFielder->KnowsFielderTime())
             extra += 3.0f;
         first += extra;
         second += extra;
@@ -4246,9 +4245,9 @@ float cRunnerFieldContext::ComputeFieldingEstimate(int base) {
             if (time >= 0.0f) {
                 float reach = GetScaledRunnerSpeed(fielder, time);
                 float distance = Sqrt(GroundDistanceSquared(point, fielder->mPosition));
-                float ready = mFielder->GetCachedUnk7B8();
+                float ready = mFielder->GetFielderTimeLeft();
                 if (reach > distance && ready > time)
-                    estimate -= mFielder->GetCachedUnk7B8() - time;
+                    estimate -= mFielder->GetFielderTimeLeft() - time;
             }
         }
     }
@@ -4419,7 +4418,7 @@ float cRunnerFieldContext::GetScaledRunnerSpeed(cPlayer* runner, float scale) {
 
 // Gets the fielder already chosen to play the ball, with optional intercept point and time.
 cPlayer* cRunnerFieldContext::GetSelectedFielder(COORD3* point, float* time) {
-    return fn_801DC1CC(mFielder, point, time);
+    return mFielder->FindBallFielder(point, time);
 }
 
 // Reports the base closest to the chosen fielder when within the allowed range.
@@ -4453,7 +4452,7 @@ float cRunnerFieldContext::GetFielderTravelTime(COORD3* point) {
 // Whether a fly ball is going to be caught: the fielder on it gets to where it comes down in time.
 int cRunnerFieldContext::WillFlyBallBeCaught() {
     int caught = 0;
-    cPlayer* fielder = fn_801DC1CC(mFielder, 0, 0);
+    cPlayer* fielder = mFielder->FindBallFielder(0, 0);
     if (mFielder->Unk801DC160()) {
         if (fielder)
             caught = mFielder->HasTimelyFielderPrediction(fielder->mInt460);

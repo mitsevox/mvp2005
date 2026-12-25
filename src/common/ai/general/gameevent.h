@@ -117,6 +117,7 @@ enum eGameEvent {
     PLAYEREVENT_SKIP_SCRIPT = 0x6D,
     PLAYEREVENT_CHASE_RUNNER = 0x6E,
     PLAYEREVENT_WILD_THROW = 0x6F,
+    PLAYEREVENT_FIELDINGGAME_THROW = 0x70,
     PLAYEREVENT_RELAY_THROW = 0x71,
     PLAYEREVENT_CANCEL_THROW = 0x72,
     PLAYEREVENT_DROPPED_BALL = 0x73,
@@ -998,10 +999,23 @@ public:
 // A throw goes past the fielder that it was for. In progress.
 class cWildThrowEvent : public cGameEvent {
 public:
-    cWildThrowEvent();
+    cWildThrowEvent(int miss, int difficulty)
+        : cGameEvent(PLAYEREVENT_WILD_THROW), mUnk8(miss), mUnkC(difficulty) {}
+    virtual ~cWildThrowEvent() {}
 
     int mUnk8; // 0x08
     int mUnkC; // 0x0C
+};
+
+// A fielder throws in the fielding mini game.
+class cFieldingGameThrowEvent : public cGameEvent {
+public:
+    cFieldingGameThrowEvent() : cGameEvent(PLAYEREVENT_FIELDINGGAME_THROW), mTiming(0) {}
+    virtual ~cFieldingGameThrowEvent() {}
+
+    void SetTiming(int timing) { mTiming = timing; }
+
+    int mTiming; // 0x08 1 when it was let go too early, 2 when well, 3 when hard to catch
 };
 
 // A fielder drops the ball.
