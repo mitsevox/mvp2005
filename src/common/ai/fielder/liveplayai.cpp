@@ -26,10 +26,6 @@
 
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
-extern "C" void fn_8020D290(FielderSlotRules* rules, cBallActor* ball, cTPScene* scene,
-                            CatchWindows* windows);
-extern "C" void fn_8020D5D4(FielderSlotRules* rules, cBallActor* ball, cPlayer* fielder,
-                            const float* delay, BallMeetingPoint* meeting);
 extern "C" int fn_801F3DB4(cLivePlayAI* ai, cPlayer* fielder, cBallActor* ball);
 extern "C" void fn_8022C778(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
 extern float lbl_8061D02C;
@@ -39,14 +35,7 @@ extern bool gForceThrowErrorBias;
 extern int gThrowErrorBias;
 int CompareAssignmentOptions(const void* left, const void* right);
 int CompareLivePlayScoresAndDistances(const void* left, const void* right);
-extern "C" void fn_80206B08(FieldingPredictor* predictor);
-extern "C" void fn_80207B00(FieldingPredictor* predictor);
-extern "C" void fn_80208060(FieldingPredictor* predictor);
-extern "C" void fn_8020883C(FieldingPredictor* predictor);
 extern "C" void fn_80208C84(FieldingPredictor* predictor, int sliding, int option);
-extern "C" CoverageJobSpot fn_8020FF00(cLivePlayAI* ai, cBallActor* ball, cPlayer* target,
-                                       cPlayer* player, int job, int team,
-                                       const COORD3& position, int context, int);
 
 // Which side of a line from home plate a point is on, by the sign. Points to the left, looking out
 // from there, are below zero.
@@ -383,8 +372,8 @@ bool cLivePlayAI::Unk801EA458()
 float cLivePlayAI::EstimateFielderTravelTime(cPlayer* fielder)
 {
     COORD3 from = Flatten(fielder->GetPosition());
-    float heading = HeadingTo(from, mPredictions.mUnk52C);
-    float distance = Sqrt(FlatDistanceSquared(from, mPredictions.mUnk52C));
+    float heading = HeadingTo(from, mPredictions.mLowCatchPoint);
+    float distance = Sqrt(FlatDistanceSquared(from, mPredictions.mLowCatchPoint));
     distance = distance >= 0.0f ? distance : 0.0f;
     float speed = fielder->GetFastRunSpeed();
     return fielder->GetRunTime(distance, 0, 3, 10, 1, &heading, &speed, 0);
@@ -439,27 +428,30 @@ bool cLivePlayAI::CanReachFieldingPlay(cPlayer* fielder)
     bool reaches = Unk801EA458();
     if (!reaches) {
         float wallTime = mPredictions.mOverWallTime;
-        bool overWall = wallTime > 0.0f && mPredictions.mUnk5B8 > wallTime;
+        bool overWall = wallTime > 0.0f && mPredictions.mHighCatchTime > wallTime;
         cBallActor* ball = mBall;
         FielderPositionRecord& record = mPredictions.mPositions[fielder->mInt460];
         COORD3 way =
-            Scale(ball->GetVelocityAfter(mPredictions.mUnk5B8 - mScene->GetFrameTime()), -1.0f);
+            Scale(ball->GetVelocityAfter(mPredictions.mHighCatchTime - mScene->GetFrameTime()),
+                  -1.0f);
         float heading = GetHeading(way);
         float time = mScene->GetFrameTime() + record.mUnk54
-                     + fielder->GetFieldingTime(mPredictions.mUnk52C, &mPredictions.mUnk52C, 3, 10,
-                                                0, &heading)
+                     + fielder->GetFieldingTime(mPredictions.mLowCatchPoint,
+                                                &mPredictions.mLowCatchPoint, 3, 10, 0, &heading)
                      - late;
-        if (time <= mPredictions.mUnk5BC && !overWall) {
+        if (time <= mPredictions.mLowCatchTime && !overWall) {
             reaches = true;
         } else {
             COORD3 way = Scale(
-                ball->GetVelocityAfter(mPredictions.mUnk5B8 - mScene->GetFrameTime()), -1.0f);
+                ball->GetVelocityAfter(mPredictions.mHighCatchTime - mScene->GetFrameTime()),
+                -1.0f);
             float heading = GetHeading(way);
             float time = mScene->GetFrameTime() + record.mUnk54
-                         + fielder->GetFieldingTime(mPredictions.mUnk520, &mPredictions.mUnk520, 3,
-                                                    10, 0, &heading)
+                         + fielder->GetFieldingTime(mPredictions.mHighCatchPoint,
+                                                    &mPredictions.mHighCatchPoint, 3, 10, 0,
+                                                    &heading)
                          - late;
-            if (time <= mPredictions.mUnk5B8 && !overWall)
+            if (time <= mPredictions.mHighCatchTime && !overWall)
                 reaches = true;
         }
         if (!reaches) {
@@ -877,10 +869,10 @@ void cLivePlayAI::PredictBattedBall()
     ClearTasks();
     mPredictions.Reset();
     mSituation.mUnk0 = 1;
-    fn_80206B08(this);
-    fn_80207B00(this);
-    fn_80208060(this);
-    fn_8020883C(this);
+    PredictBall();
+    RollReactionDelays();
+    PredictCatches();
+    RankByNearestPoint();
 }
 
 // Looks again at who can field the ball.
@@ -1075,8 +1067,8 @@ int cLivePlayAI::ChaseLooseBall(int slot)
     mSituation.mUnk3C = 1;
     mSituation.mUnk2C = 0;
     mSituation.mUnk50 = 0;
-    fn_80206B08(this);
-    fn_80207B00(this);
+    PredictBall();
+    RollReactionDelays();
     fn_80208C84(this, near, 0);
     mPredictions.mPositions[slot].mUnk54 = 0.0f;
     int next = -1;
@@ -1168,8 +1160,8 @@ int cLivePlayAI::ChaseLooseBallAsUser(int slot)
         windows.mBeforeBallpark = 1;
         BallMeetingPoint meeting;
         cPlayer* fielder = GetDefender(slot);
-        fn_8020D290(this, ball, mScene, &windows);
-        fn_8020D5D4(this, ball, fielder, &windows.mDelay, &meeting);
+        FindCatchWindows(ball, mScene, &windows);
+        FindEarliestMeeting(ball, fielder, &windows, &meeting);
         mPredictions.mPositions[slot].mUnk44 = mScene->GetFrameTime() + meeting.mTime;
         mPredictions.mPositions[slot].mUnk38 = ball->GetPositionAfter(meeting.mTime);
         mSituation.mSelectedFielderSlot = slot;
@@ -1249,8 +1241,8 @@ int cLivePlayAI::ChaseLooseBallAsUser(int slot)
                     windows.mBeforeBallpark = 1;
                     BallMeetingPoint meeting;
                     cPlayer* player = GetDefender(slot);
-                    fn_8020D290(this, ball, mScene, &windows);
-                    fn_8020D5D4(this, ball, player, &windows.mDelay, &meeting);
+                    FindCatchWindows(ball, mScene, &windows);
+                    FindEarliestMeeting(ball, player, &windows, &meeting);
                     mPredictions.mPositions[nearest].mUnk44 =
                         mScene->GetFrameTime() + meeting.mTime;
                     mPredictions.mPositions[nearest].mUnk38 =
@@ -1264,7 +1256,7 @@ int cLivePlayAI::ChaseLooseBallAsUser(int slot)
         if (early == true)
             near = GetBallDistanceFromHome() < 1680.0f * 1680.0f;
         ResetPositions();
-        fn_80206B08(this);
+        PredictBall();
         if (IsSceneOptionMode2() == 1) {
             const float handicap = 0.25f;
             mPredictions.mPositions[slot].mUnk54 = handicap;
@@ -1967,10 +1959,10 @@ void cLivePlayAI::SelectFielderCatchPoint(int slot)
         mSituation.mUnk78 = 0.0f;
         mSituation.mUnk7C = ball->mAttachedPlayer->mPosition;
     } else {
-        fn_80206B08(this);
-        fn_80208060(this);
-        fn_80207B00(this);
-        fn_8020883C(this);
+        PredictBall();
+        PredictCatches();
+        RollReactionDelays();
+        RankByNearestPoint();
         fn_80208C84(this, 0, 0);
         if (mPredictions.mPositions[slot].mUnk0 == 1) {
             mSituation.mUnk78 = mPredictions.mPositions[slot].mUnk18;
@@ -2931,17 +2923,18 @@ COORD3 cLivePlayAI::GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int jo
                                        int context)
 {
     cPlayer* target = GetBallPlayerFor(ball, player);
-    return fn_8020FF00(this, ball, target, player, job, team, Flatten(player->GetPosition()),
-                       context, 0).mPoint;
+    return GetThrowSpot(ball, target, player, job, team, Flatten(player->GetPosition()), context,
+                        0).mPoint;
 }
 
-// Supplies the timed fielding point and the seconds left to reach it, until its time has come.
+// Supplies the point where a fielder waits for a high ball and the seconds until the ball is
+// there, until that time has come.
 bool cLivePlayAI::GetTimedFieldingPoint(COORD3* point, float* secondsRemaining)
 {
-    if (mPredictions.mUnk5D8 > mScene->GetFrameTime()) {
-        *point = mPredictions.mUnk5A4;
+    if (mPredictions.mWaitTime > mScene->GetFrameTime()) {
+        *point = mPredictions.mWaitPoint;
         if (secondsRemaining)
-            *secondsRemaining = mPredictions.mUnk5D8 - mScene->GetFrameTime();
+            *secondsRemaining = mPredictions.mWaitTime - mScene->GetFrameTime();
         return true;
     }
     return false;

@@ -5,7 +5,10 @@
 
 #include "realcore/realmath.h"
 
+class cBallActor;
 class cPlayer;
+class cTPScene;
+struct BallMeetingPoint;
 
 // When the ball in play is low enough to catch: up to ten stretches of time, each while it is less
 // than 10 feet up. The name is ours.
@@ -36,6 +39,9 @@ public:
     bool KeepNearMound(COORD3* point);
     bool IsHeadedFor(COORD3 from, COORD3 direction, COORD3 to, float* distance, float* cosine);
     COORD3 FindNearestPointOnPath(cPlayer* player, COORD3 from, COORD3 to);
+    void FindCatchWindows(cBallActor* ball, cTPScene* scene, CatchWindows* windows);
+    void FindEarliestMeeting(cBallActor* ball, cPlayer* fielder, const CatchWindows* windows,
+                             BallMeetingPoint* meeting);
 };
 
 #endif

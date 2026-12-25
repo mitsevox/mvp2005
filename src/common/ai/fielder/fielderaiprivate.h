@@ -324,6 +324,17 @@ static inline bool IsLeftOf(COORD3 line, COORD3 point)
     return line.x * point.z - line.z * point.x < 0.0f;
 }
 
+// An angle in degrees, brought into -180 to 180.
+static inline float WrapDegrees(float angle)
+{
+    float wrapped = angle;
+    if (wrapped <= -180.0f)
+        wrapped += 360.0f;
+    else if (wrapped > 180.0f)
+        wrapped -= 360.0f;
+    return wrapped;
+}
+
 inline void cFielderAI::ForgetRecentFielders()
 {
     mPrivate->mRecentFielders.Reset();
