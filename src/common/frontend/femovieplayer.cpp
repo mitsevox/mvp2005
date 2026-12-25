@@ -9,8 +9,10 @@
 
 extern "C" int ReportDebugMessage(const char* format, ...);
 
+// The one player of movies.
 static cFEMoviePlayer* sMoviePlayer = 0;
 
+// The names of the movies' files, by the number of the movie.
 static const char* sMovieFiles[] = {
     "mainmenu", "generic", "season", "playnow", "franchis", "tournamt", "hrderby", "season",
     "creditm", "easports", "thx", "mvpintro", "demo", "x_sell", "trun_b", "tfield_b", "tbat_b",

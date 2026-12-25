@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// How a list of teams looks for its pictures: 0 at once, 1 whenever it draws, 2 as it did before.
+// See femanager.h.
 int gTeamPictureSearch = 2;
 
 // A list starts without pictures.

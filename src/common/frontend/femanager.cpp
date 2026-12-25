@@ -75,6 +75,7 @@ int cFEManager::sDrawOnce = 0;
 
 // The menus have not come up yet.
 static int sFirstMenus = 1;
+// Whether the buttons work in a demonstration, from the line allow_demo_pause.
 static int sButtonsInDemo = 0;
 
 // What each of the buttons does.
@@ -83,6 +84,7 @@ struct cFEButtonAction {
     void (cFELayout::*mAction)(int pad);
 };
 
+// CheckButtons goes through these for each controller.
 static cFEButtonAction sButtonActions[] = {
     { 1, &cFELayout::OnAccept },
     { 2, &cFELayout::OnBack },
@@ -112,7 +114,8 @@ static cFEButtonAction sButtonActions[] = {
 };
 enum { FE_NUM_BUTTON_ACTIONS = sizeof(sButtonActions) / sizeof(sButtonActions[0]), FE_NUM_PADS = 4 };
 
-// The controls that lead into a mini game's first screen, and into a game's.
+// The controls that lead into a mini game's first screen, and into a game's. Nothing reads the
+// fielding one.
 static const char* sHomeRunDerbyControl = "HRD";
 static const char* sInGameControl = "INGAME";
 static const char* sPitcherShowdownControl = "PRS";
@@ -122,11 +125,12 @@ static const char* sPitchingControl = "PMG";
 static const char* sFieldingControl = "FMG";
 static const char* sPreviewControl = "PREVIEW";
 
-// The menus go on by themselves every four seconds, for testing.
+// The frame in which the menus last went on by themselves, and whether they do.
 static int sLastAutoAdvance = 0;
 int gFEAutoAdvance = 0;
 // A switch of the programmers' menu that nothing else reads.
 int gFastOverlayTest = 0;
+// How many more frames are drawn, and whether every frame is; nothing sets the second.
 static int sFramesToDraw = 0;
 static int sAlwaysDraw = 0;
 
