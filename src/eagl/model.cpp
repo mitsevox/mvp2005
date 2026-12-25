@@ -81,6 +81,9 @@ void Model::SetTexture(const TARList& textures, SHAPE* shape) {
         (*texture)->SwapShape(shape);
 }
 
+// The variation that the next primitives are drawn in.
+int EAGLInternal::CurrentVariation = 0;
+
 // Default logging level for loaded models.
 VerbosityControl Model::sVerbosityControl(4);
 

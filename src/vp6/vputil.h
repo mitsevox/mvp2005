@@ -20,6 +20,8 @@ void FilterBlock1d(const unsigned char *source, short *dest, int pitch, int step
 void FilterBlock2d(const unsigned char *source, short *dest, int pitch,
                    const int *horizontal, const int *vertical);
 
+extern int ModeUsesMC[10];
+
 extern void (*lbl_806EF424)(void);
 extern void (*lbl_806EF414)(short *, unsigned char *, const short *, int);
 extern void (*lbl_806EF418)(short *, unsigned char *, const unsigned char *, const short *, int);

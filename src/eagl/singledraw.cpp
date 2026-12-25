@@ -14,6 +14,10 @@
 #include <dolphin/os/OSCache.h>
 #include <string.h>
 
+// The display list being filled, and its size.
+unsigned char* gpDisplayList = 0;
+int gDisplayListSize = 0;
+
 namespace EAGL {
 
 using EAGLInternal::EAGLFree;

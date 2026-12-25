@@ -5,7 +5,7 @@ void InitAlarm();
 void ttDoTimerMsg();
 void ttDoVTimerMsg();
 
-extern void (*lbl_8062EE40[8])();
+extern void (*gTimerCallbacks[8])();
 
 extern "C" {
 int TIMER_init(int frequency);
