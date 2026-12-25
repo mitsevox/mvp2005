@@ -83,6 +83,101 @@ void cFEIngameCtrlrMenu::OnEnter() {
     }
 }
 
+// Shows the controllers that are plugged in, each on its side or in the middle with arrows to the
+// sides that are free. One that was pulled out is hidden and goes back to the middle, and its side
+// has nobody.
+void cFEIngameCtrlrMenu::Update() {
+    cFEControllerMenu::Update();
+    int canAccept = 0;
+    Get("LEFTARROW", true)->SetVisible(false);
+    Get("RIGHTARROW", true)->SetVisible(false);
+    int home = GetController(TEAM_HOME);
+    int away = GetController(TEAM_AWAY);
+    for (int i = 0; i < 4; i++) {
+        char name[24];
+        char numberName[24];
+        char arrowsName[24];
+        sprintf(name, "CONTROLLER%d", i + 1);
+        sprintf(numberName, "P%d", i + 1);
+        cFEElement* controller = Get(name, true);
+        cFEElement* number = Get(numberName, true);
+        sprintf(arrowsName, "ARROWS%d", i + 1);
+        cFEElement* arrows = Get(arrowsName, true);
+        arrows->SetVisible(false);
+        if (CheckControllerAvailable(i, 0)) {
+            controller->SetVisible(true);
+            number->SetVisible(true);
+            if (away == i) {
+                canAccept = 1;
+                Get("LEFTARROW", true)->SetVisible(true);
+                if (mPlaces[i].mX != mLeftX || mPlaces[i].mY != mLeftY) {
+                    Get(name, true)
+                        ->MoveTo(mLeftX, mLeftY, cFEManager::sFrameCount, cFEManager::sFrameCount);
+                    Get(numberName, true)
+                        ->MoveTo(mLeftNumberX, mLeftNumberY, cFEManager::sFrameCount,
+                                 cFEManager::sFrameCount);
+                }
+            } else if (home == i) {
+                canAccept = 1;
+                Get("RIGHTARROW", true)->SetVisible(true);
+                if (mPlaces[i].mX != mRightX || mPlaces[i].mY != mRightY) {
+                    Get(name, true)
+                        ->MoveTo(mRightX, mRightY, cFEManager::sFrameCount,
+                                 cFEManager::sFrameCount);
+                    Get(numberName, true)
+                        ->MoveTo(mRightNumberX, mRightNumberY, cFEManager::sFrameCount,
+                                 cFEManager::sFrameCount);
+                }
+            } else {
+                arrows->SetVisible(true);
+                if (home == -1 && IsSideOpen(TEAM_HOME))
+                    arrows->AsGroup()->Get("RIGHT", true)->SetVisible(true);
+                else
+                    arrows->AsGroup()->Get("RIGHT", true)->SetVisible(false);
+                if (away == -1 && IsSideOpen(TEAM_AWAY))
+                    arrows->AsGroup()->Get("LEFT", true)->SetVisible(true);
+                else
+                    arrows->AsGroup()->Get("LEFT", true)->SetVisible(false);
+            }
+        } else {
+            if (controller->IsVisible() || number->IsVisible()) {
+                controller->SetVisible(false);
+                number->SetVisible(false);
+            }
+            const char* controllers[4] = {"CONTROLLER1", "CONTROLLER2", "CONTROLLER3",
+                                          "CONTROLLER4"};
+            const char* numbers[4] = {"P1", "P2", "P3", "P4"};
+            if (mOldAway != -1 && !CheckControllerAvailable(mOldAway, 0)) {
+                Get(controllers[mOldAway], true)
+                    ->MoveTo(mPlaces[mOldAway].mX, mPlaces[mOldAway].mY, cFEManager::sFrameCount,
+                             cFEManager::sFrameCount);
+                Get(numbers[mOldAway], true)
+                    ->MoveTo(mPlaces[mOldAway].mNumberX, mPlaces[mOldAway].mNumberY,
+                             cFEManager::sFrameCount, cFEManager::sFrameCount);
+            }
+            if (mOldHome != -1 && !CheckControllerAvailable(mOldHome, 0)) {
+                Get(controllers[mOldHome], true)
+                    ->MoveTo(mPlaces[mOldHome].mX, mPlaces[mOldHome].mY, cFEManager::sFrameCount,
+                             cFEManager::sFrameCount);
+                Get(numbers[mOldHome], true)
+                    ->MoveTo(mPlaces[mOldHome].mNumberX, mPlaces[mOldHome].mNumberY,
+                             cFEManager::sFrameCount, cFEManager::sFrameCount);
+            }
+            if (i != mOldHome && i != mOldAway) {
+                controller->SetX(mPlaces[i].mX);
+                controller->SetY(mPlaces[i].mY);
+                number->SetX(mPlaces[i].mNumberX);
+                number->SetY(mPlaces[i].mNumberY);
+            }
+            if (i == away)
+                SetController(TEAM_AWAY, -1);
+            else if (i == home)
+                SetController(TEAM_HOME, -1);
+        }
+    }
+    ShowButtons(canAccept);
+}
+
 // The three buttons of the bar: back with the old sides, on with the game, or back to the pause menu
 // with the new sides. Only a controller with a side can do the last. When the screen came up because
 // a controller was pulled out, the first goes back to the game.

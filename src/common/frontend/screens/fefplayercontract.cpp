@@ -105,7 +105,8 @@ void cFEFPlayerContract::OnEnter() {
     mTermList->SetRange("%.0f Y", 1.0f, 7.0f, 1.0f);
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->FindScreen("PLAYERINFOBAR");
     bool isRookie = mIsRookie;
-    mPlayerInfoBar->ShowPlayers(0, mPlayer, 0, 1, 0, isRookie, 0, 0, 1, 0);
+    mPlayerInfoBar->ShowPlayers(0, mPlayer, false, STATS_THIS_YEAR, 0, isRookie, false, false,
+                                true, false);
     mPlayerInfoBar->SelectSide(1, false);
     FillStatusList();
     ShowDemands();
@@ -400,7 +401,8 @@ void cFEFPlayerContract::ShowDemands() {
     mTermList->SetNumber(years);
     mLevelList->SetIndex(level);
     mStatusList->SetIndex(GetRoleStatus(role, isPitcher));
-    mPlayerInfoBar->SetPage(1, 9039);
+    // The bar has no page with this title, so it stays where it is.
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9039);
 }
 
 // Shows the club's budget, its payroll and what is left.

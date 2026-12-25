@@ -52,7 +52,7 @@ void cFEFEmailItem::OnEnter() {
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     mNavBar->Attach(this);
     mNavBar->AddBack(COMMAND_BACK);
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 1, 0, 0, 1, 0);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 1, false, false, true, false);
     int folder;
     int place;
     cFESettings::Get()->mData.GetEmail(&mEmail, &mRow, &folder, &place);
@@ -143,7 +143,7 @@ void cFEFEmailItem::OnNavBar(int command, int pad) {
         break;
     }
     case COMMAND_INFO:
-        if (mPlayerInfoBar->GetSelectedSide() != 2) {
+        if (mPlayerInfoBar->GetSelectedSide() != cFEPlayerInfoBar::SIDE_NONE) {
             mNavBar->Add(3, 6703, COMMAND_INFO);
             mPlayerInfoBar->SetPlayer2(0);
             mPlayerInfoBar->SelectSide(2, false);
