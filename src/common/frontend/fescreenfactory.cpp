@@ -142,6 +142,7 @@
 #include "common/frontend/screens/feingameoverlay.h"
 #include "common/frontend/screens/feingamepmg.h"
 #include "common/frontend/screens/feingamereplay.h"
+#include "common/frontend/screens/feingameroster.h"
 #include "common/frontend/screens/feingamesettings.h"
 #include "common/frontend/screens/feingametuning.h"
 #include "common/frontend/screens/feingametuningsel.h"

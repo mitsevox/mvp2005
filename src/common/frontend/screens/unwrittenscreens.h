@@ -7,16 +7,6 @@
 #include "common/frontend/fescreen.h"
 #include "common/frontend/screens/fesavebase.h"
 
-// INGAMEROSTER.
-class cFEIngameRoster : public cFEMenuScreen {
-public:
-    cFEIngameRoster(const char* name, bool visible, bool enabled, int x, int y, int width,
-                    int height, int layer);
-
-private:
-    char mPad134[0x114]; // Not read yet.
-};
-
 // START.
 class cFEStart : public cFESaveBase {
 public:
