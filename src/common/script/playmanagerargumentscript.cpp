@@ -31,7 +31,7 @@ void cPlayManagerArgumentScript::Begin(cScriptCommandContext* context, int, floa
         cAIManager* manager = scene->mUnk700;
         int side = manager->mArguingSide;
         float heat = manager->mArgumentHeat;
-        int base = manager->mDisputedCall.mArgument2;
+        int base = manager->mDisputedCall.mBase;
         int ejected = 0;
         int dugoutReaction = 0;
         manager->FinishArgument(heat, &ejected, &dugoutReaction);

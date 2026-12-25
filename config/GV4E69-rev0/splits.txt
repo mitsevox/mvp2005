@@ -103,7 +103,7 @@ common/script/script_all.cpp:
 	.data       start:0x8061BD78 end:0x8061C668
 	.bss        start:0x8068B708 end:0x8068B87C
 
-unk/unk_8016FF40.cpp:
+common/memorycard/memorycard_all.cpp:
 	.text       start:0x8016FF40 end:0x80175810
 	.rodata     start:0x805CAE00 end:0x805CB458
 	.data       start:0x8061C668 end:0x8061C678
@@ -201,8 +201,9 @@ unk/unk_80323B3C.cpp:
 	.rodata     start:0x805EA980 end:0x805EACB8
 	.bss        start:0x806914A0 end:0x80691550
 
-unk/unk_803249D4.cpp:
+common/replay/timelinesamples.cpp:
 	.text       start:0x803249D4 end:0x80328234
+	.ctordtor   start:0x805A2C38 end:0x805A2C3C align:4
 	.rodata     start:0x805EACB8 end:0x805EBAC0
 	.data       start:0x80620290 end:0x806202A0
 	.bss        start:0x80691550 end:0x80691614

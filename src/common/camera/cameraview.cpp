@@ -550,8 +550,8 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
             return 0;
         }
         player = GetTrackPlayer(track, kSlotPitcher);
-        if (event->IsSet() && event->mArgument1 != -1)
-            player = GetTrackPlayer(track, event->mArgument1);
+        if (event->IsSet() && event->mSlot != -1)
+            player = GetTrackPlayer(track, event->mSlot);
         break;
     }
     case kCameraFirstEventBase:
@@ -572,8 +572,8 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
             return 0;
         }
         *place = kBasePositions[BASE_HOME];
-        if (event->mArgument2 != -1)
-            *place = kBasePositions[event->mArgument2];
+        if (event->mBase != -1)
+            *place = kBasePositions[event->mBase];
         break;
     }
     case kCameraViewportTarget:
@@ -644,21 +644,21 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
         TimelineEvent event =
             mScene->mSamples.FindNextEvent(PLAYEREVENT_SPECTACULAR_CATCH, -1.0f, 1);
         if (event.IsSet())
-            player = GetTrackPlayer(track, event.mArgument1);
+            player = GetTrackPlayer(track, event.mSlot);
         break;
     }
     case kCameraFielderOfBall: {
         TimelineEvent event =
             mScene->mSamples.FindNextEvent(PLAYEREVENT_HIT_BALL_FIELDED, -1.0f, 1);
         if (event.IsSet())
-            player = GetTrackPlayer(track, event.mArgument1);
+            player = GetTrackPlayer(track, event.mSlot);
         break;
     }
     case kCameraBaseStealer: {
         TimelineEvent event =
             mScene->mSamples.FindNextEvent(PLAYEREVENT_STEAL_PLAY_COMPLETE, -1.0f, 1);
-        if (event.mArgument1 != -1)
-            player = GetTrackPlayer(track, event.mArgument1);
+        if (event.mSlot != -1)
+            player = GetTrackPlayer(track, event.mSlot);
         break;
     }
     case kCameraAwayPitcher:

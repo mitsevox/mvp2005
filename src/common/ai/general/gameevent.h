@@ -7,13 +7,11 @@
 #define GAMEEVENT_H
 
 #include "common/animation/animationevent.h"
-#include "unk/unk_803249D4.h"
+#include "common/replay/timelinesamples.h"
 
 class cPlayer;
 class cUmpire;
 class cBallActor;
-
-extern const TimelineEvent lbl_805EBA10; // an event that never happened
 
 enum eGameEvent {
     ANIMEVENT_SWING_BREAKS_STRIKEPLANE = 0x01,
@@ -186,6 +184,7 @@ enum eGameEvent {
     PLAYEREVENT_STEAL_PLAY_COMPLETE = 0xB3,
     PLAYEREVENT_CLOSEST_MISSED_CATCH = 0xB4,
     PLAYEREVENT_HIT_BALL_FIELDED = 0xB5,
+    PLAYEREVENT_PLAY_AT_BASE = 0xB6,
     PLAYEREVENT_EXCITING_PLAY_AT_BASE = 0xB7,
     PLAYEREVENT_CLOSEST_PLAY_AT_BASE = 0xB8,
     PLAYEREVENT_THROW_ERROR_CATCH = 0xB9,
@@ -200,7 +199,8 @@ enum eGameEvent {
     PLAYEREVENT_RUNNER_ARRIVES_AT_3RD = 0xC2,
     PLAYEREVENT_RUNNER_ARRIVES_AT_HOME = 0xC3,
     PLAYEREVENT_PITCHER_CATCHES = 0xC4,
-    DEBUGEVENT_SELECTED_EVENT = 0xC5
+    DEBUGEVENT_SELECTED_EVENT = 0xC5,
+    VIRTUALEVENT_MAX = 0xC6
 };
 
 // What an event hands its listeners when the code alone is not enough. Each code that carries data
@@ -503,7 +503,7 @@ public:
 class cManagerApproachesUmpEvent : public cGameEvent {
 public:
     cManagerApproachesUmpEvent()
-        : cGameEvent(TEAMEVENT_MANAGER_APPROACHES_UMP), mSide(2), mCall(lbl_805EBA10), mByCPU(0) {}
+        : cGameEvent(TEAMEVENT_MANAGER_APPROACHES_UMP), mSide(2), mCall(kNoEvent), mByCPU(0) {}
 
     void Set(int side, TimelineEvent call, int byCPU) {
         mSide = side;

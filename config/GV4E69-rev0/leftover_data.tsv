@@ -118,3 +118,11 @@ gc/virtualmemory.cpp	.rodata	leftover	0x805A4144	0x805A4178	path string of geoms
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4178	0x805A41A8	path string of geomskeleton.h, from an inline the game never uses
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4248	0x805A4268	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4268	0x805A42E8	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+common/replay/timelinesamples.cpp	.rodata	leftover	0x805EACFC	0x805EAD2C	path string of geomsphere.h, from an inline the recording never uses
+common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAD2C	0x805EAD60	path string of geomspheremesh.h, from an inline the recording never uses
+common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAD60	0x805EAD90	path string of geomskeleton.h, from an inline the recording never uses
+common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAE30	0x805EAE50	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAE50	0x805EAED0	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF28	0x805EAF6C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF6C	0x805EAF70	the text 0, the condition of the same assert
+common/replay/timelinesamples.cpp	.rodata	leftover	0x805EBA5C	0x805EBA60	the padding before the int-to-float double at 0x805EBA60, which our object needs only once the leftovers are in place

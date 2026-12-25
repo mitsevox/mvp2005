@@ -57,7 +57,7 @@ extern "C" const unsigned short* LOCALE_getstr(const void* locale, int stringId)
 }
 
 // Converts the code units of every string to native byte order when the loader requests it.
-extern "C" void LOCALE_create(void* locale, int swapStrings) {
+extern "C" void* LOCALE_create(void* locale, int swapStrings) {
     if (swapStrings) {
         unsigned char* bytes = (unsigned char*)locale;
         LocaleHeader* header = (LocaleHeader*)locale;
@@ -75,4 +75,5 @@ extern "C" void LOCALE_create(void* locale, int swapStrings) {
             }
         }
     }
+    return locale;
 }

@@ -475,7 +475,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeDuel: {
         ReportDebugMessage("Batter/Pitcher duel!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 4, lbl_805EBA3C, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 4, kSmallReplayBufferSize, 0);
         gGameLoop->Add(scene);
         scene->mUnk558 = 1;
         break;
@@ -483,7 +483,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeBattingPractice: {
         ReportDebugMessage("Batting practice!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 5, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 5, kReplayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         new ((cMemHeap*)0) cOverlayManagerBMG(&scene, 1);
@@ -493,7 +493,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         lbl_8061B990 = setup->mSettings->mUnk50;
         ReportDebugMessage("TPGAMETYPE_PITCHINGMINIGAME!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 8, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 8, kReplayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         new ((cMemHeap*)0) cOverlayManagerPMG(&scene, 1);
@@ -502,7 +502,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeBattingMinigame: {
         ReportDebugMessage("Batting MiniGame2!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 7, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 7, kReplayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         new ((cMemHeap*)0) cOverlayManagerBMG(&scene, 1);
@@ -511,7 +511,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeFieldingMinigame: {
         ReportDebugMessage("TPGAMETYPE_FIELDINGMINIGAME1!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 9, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 9, kReplayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         break;
@@ -519,7 +519,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypePitchingPractice: {
         ReportDebugMessage("Pitching practice!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 10, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 10, kReplayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         break;
@@ -527,7 +527,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeScoutingReport: {
         ReportDebugMessage("Scouting Report!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 11, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 11, kReplayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         break;
@@ -556,16 +556,16 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         setup->SetRandomSeed(seed);
         secondSetup->SetRandomSeed(~seed);
         cTPScene* scenes[2];
-        scenes[0] = new ((cMemHeap*)0) cTPScene(setup, 2, lbl_805EBA3C, 0);
+        scenes[0] = new ((cMemHeap*)0) cTPScene(setup, 2, kSmallReplayBufferSize, 0);
         gGameLoop->Add(scenes[0]);
-        scenes[1] = new ((cMemHeap*)0) cTPScene(secondSetup, 2, lbl_805EBA3C, 1);
+        scenes[1] = new ((cMemHeap*)0) cTPScene(secondSetup, 2, kSmallReplayBufferSize, 1);
         gGameLoop->Add(scenes[1]);
         new ((cMemHeap*)0) cOverlayManagerHRD(scenes, 2);
         break;
     }
     case kSceneTypeBaseball: {
         ReportDebugMessage("Baseball mode!\n");
-        int replayBufferSize = lbl_805EBA38;
+        int replayBufferSize = kReplayBufferSize;
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 0, replayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
@@ -574,7 +574,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     }
     case kSceneTypePreviewStadium: {
         ReportDebugMessage("Preview Stadium mode!\n");
-        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 12, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 12, kReplayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         new ((cMemHeap*)0) cOverlayManagerGame(&scene, 1);

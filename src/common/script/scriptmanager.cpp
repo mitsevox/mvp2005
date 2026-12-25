@@ -32,18 +32,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern "C" {
-int fn_80326C20(cTimelineSamples* samples);
-int fn_80324D74(const TimelineEvent* event, int);
-// Whether the event is a runner who reaches a base or is put out there, by base: home, third,
-// second and first.
-int fn_80324BF8(const TimelineEvent* event, int);
-int fn_80324BA8(const TimelineEvent* event, int);
-int fn_80324B58(const TimelineEvent* event, int);
-int fn_80324B0C(const TimelineEvent* event, int);
-void fn_80327214(cTimelineSamples* samples);
-}
-
 // Set for a script that the demo or the debug menu starts, and for a chosen camera, which is the word
 // after it, counted from 1.
 extern int lbl_80621518;
@@ -56,8 +44,6 @@ extern bool gScriptDemoLoopOn;
 extern bool gOverRideGameIntensity;
 extern int gGameIntensity;
 extern ResourceTagStore* lbl_8061EA68;
-// The number an event is recorded with when nothing was measured for it.
-extern const float lbl_805EBA00;
 
 // Keeps the big screen from showing scripts when set.
 bool gDisableJumbotronContent = true;
@@ -379,7 +365,7 @@ void cScriptManager::StartPrePitchScripts()
 void cScriptManager::StartPracticeReplay()
 {
     bool missed = false;
-    if (!fn_80326C20(&mScene->mSamples))
+    if (!mScene->mSamples.HasReplay())
         return;
     TimelineEvent* events;
     int count;
@@ -427,7 +413,7 @@ void cScriptManager::StartFoulReplay()
     cOverlayManager* overlays = cOverlayManager::sManager;
     if (overlays->AsGame() && !overlays->AsGame()->IsScreenOpen())
         return;
-    if (!fn_80326C20(&mScene->mSamples))
+    if (!mScene->mSamples.HasReplay())
         return;
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
@@ -456,7 +442,7 @@ bool cScriptManager::StartPitchReplay()
         return false;
     if (mScene->GetControllerSlot(3) == -1)
         return false;
-    if (!fn_80326C20(&mScene->mSamples))
+    if (!mScene->mSamples.HasReplay())
         return false;
     TimelineEvent* events;
     int count;
@@ -629,7 +615,7 @@ bool cScriptManager::StartHitByPitchScripts()
     if (!samples.HasEvent(PLAYEREVENT_HIT_BY_PITCH))
         return false;
     for (int i = 0; i < count; ++i) {
-        if (events[i].mKind == PLAYEREVENT_EJECTION && events[i].mArgument1 == kSlotPitcher)
+        if (events[i].mKind == PLAYEREVENT_EJECTION && events[i].mSlot == kSlotPitcher)
             ejected = true;
         if (events[i].mKind == PLAYEREVENT_BATTER_CHARGES_MOUND)
             charged = true;
@@ -740,9 +726,9 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
     TimelineEvent hit = samples.FindNextEvent(BALLEVENT_HIT, -1.0f, 1);
     TimelineEvent caught = samples.FindNextEvent(PLAYEREVENT_SUCCESSFUL_CATCH, -1.0f, 1);
     TimelineEvent missed = samples.FindNextEvent(PLAYEREVENT_MISSED_CATCH, -1.0f, 1);
-    TimelineEvent thrown = lbl_805EBA10;
-    TimelineEvent secondCatch = lbl_805EBA10;
-    TimelineEvent thirdCatch = lbl_805EBA10;
+    TimelineEvent thrown = kNoEvent;
+    TimelineEvent secondCatch = kNoEvent;
+    TimelineEvent thirdCatch = kNoEvent;
     if (caught.IsSet()) {
         thrown = samples.FindNextEvent(PLAYEREVENT_THROW, caught.mStart, 1);
         secondCatch = samples.FindNextEvent(PLAYEREVENT_SUCCESSFUL_CATCH, caught.mStart, 1);
@@ -752,8 +738,8 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
     TimelineEvent firstOut = samples.FindNextEvent(UMPIREEVENT_RUNNEROUT, -1.0f, 1);
     TimelineEvent lastOut = samples.FindPreviousEvent(UMPIREEVENT_RUNNEROUT, 2000000.0f, 1);
     TimelineEvent lastHome = samples.FindPreviousEvent(PLAYEREVENT_RUNNER_ARRIVES_AT_HOME, 2000000.0f, 1);
-    TimelineEvent cutoff = lbl_805EBA10;
-    if (thrown.HasFlag(0x400))
+    TimelineEvent cutoff = kNoEvent;
+    if (thrown.HasFlag(THROW_TRACKED))
         cutoff = samples.FindNextEvent(PLAYEREVENT_CATCH_ATTEMPT, caught.mStart, 1);
     TimelineEvent closestPlay = samples.FindNextEvent(PLAYEREVENT_CLOSEST_PLAY_AT_BASE, -1.0f, 1);
     bool longFly = false;
@@ -798,7 +784,7 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
     TimelineEvent steal = samples.FindNextEvent(PLAYEREVENT_STEAL_PLAY_COMPLETE, -1.0f, 1);
     if (steal.IsSet()) {
         int priority = 4;
-        if (steal.mArgument2 == 3)
+        if (steal.mBase == BASE_HOME)
             priority = 6;
         TimelineEvent start = FindRunStart(steal);
         if (start.IsSet())
@@ -807,19 +793,19 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
     float closeCall = 0.15f;
     if (strikeout.IsSet() && swings == 0) {
         TimelineEvent strike = samples.FindNextEvent(BALLEVENT_STRIKE, -1.0f, 1);
-        if (abs(strike.mEnd) < closeCall) {
-            if (strike.HasFlag(0x1000) || strike.HasFlag(0x2000))
+        if (abs(strike.mMargin) < closeCall) {
+            if (strike.HasFlag(PITCH_NEAR_UPPER_EDGE) || strike.HasFlag(PITCH_NEAR_LOWER_EDGE))
                 candidates.Add(REPLAY_STRIKE_HIGH_OR_LOW, 4, ScriptDispatchArguments(strike));
-            if (strike.HasFlag(0x4000) || strike.HasFlag(0x8000))
+            if (strike.HasFlag(PITCH_NEAR_INSIDE_CORNER) || strike.HasFlag(PITCH_NEAR_OUTSIDE_CORNER))
                 candidates.Add(REPLAY_STRIKE_CORNER, 4, ScriptDispatchArguments(strike));
         }
     }
     if (walk.IsSet() && swings == 0) {
         TimelineEvent ball = samples.FindNextEvent(BALLEVENT_BALL, -1.0f, 1);
-        if (abs(ball.mEnd) < closeCall) {
-            if (ball.HasFlag(0x1000) || ball.HasFlag(0x2000))
+        if (abs(ball.mMargin) < closeCall) {
+            if (ball.HasFlag(PITCH_NEAR_UPPER_EDGE) || ball.HasFlag(PITCH_NEAR_LOWER_EDGE))
                 candidates.Add(REPLAY_BALL_HIGH_OR_LOW, 4, ScriptDispatchArguments(ball));
-            if (ball.HasFlag(0x4000) || ball.HasFlag(0x8000))
+            if (ball.HasFlag(PITCH_NEAR_INSIDE_CORNER) || ball.HasFlag(PITCH_NEAR_OUTSIDE_CORNER))
                 candidates.Add(REPLAY_BALL_CORNER, 4, ScriptDispatchArguments(ball));
         }
     }
@@ -840,11 +826,11 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
         if (samples.HasEvent(PLAYEREVENT_BATTER_MISEXECUTE_SWING))
             candidates.Add(REPLAY_BAD_SWING, 4);
     }
-    if (spectacular.IsSet() && spectacular.HasFlag(0x100))
+    if (spectacular.IsSet() && spectacular.HasFlag(CATCH_FOR_OUT))
         candidates.Add(REPLAY_SPECTACULAR_CATCH, 4, ScriptDispatchArguments(spectacular));
     TimelineEvent slide = samples.FindNextEvent(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY, -1.0f, 1);
     if (slide.IsSet()) {
-        if (!slide.HasFlag(0x20000)) {
+        if (!slide.HasFlag(SLIDE_AFTER_THROW)) {
             candidates.Add(REPLAY_SLIDE, 6, ScriptDispatchArguments(slide));
         } else {
             TimelineEvent before = samples.FindPreviousEvent(PLAYEREVENT_SUCCESSFUL_CATCH, slide.mStart, 0);
@@ -855,7 +841,7 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
     } else {
         TimelineEvent throwCaught = samples.FindNextEvent(PLAYEREVENT_THROW_ERROR_CATCH, -1.0f, 1);
         if (throwCaught.IsSet() &&
-            (throwCaught.HasFlag(0x20) || throwCaught.HasFlag(0x40) || throwCaught.HasFlag(0x10)) &&
+            (throwCaught.HasFlag(CATCH_RUNNING) || throwCaught.HasFlag(CATCH_JUMPING) || throwCaught.HasFlag(CATCH_DIVING_OR_SLIDING)) &&
             IsReplayCatch(throwCaught)) {
             if (throwCaught.mStart == secondCatch.mStart)
                 candidates.Add(REPLAY_CATCH_AND_THROW, 4, ScriptDispatchArguments(caught, throwCaught));
@@ -873,20 +859,20 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
                 candidates.Add(REPLAY_CUTOFF_PLAY, 4, ScriptDispatchArguments(cutoff, relay, arrival));
         }
     }
-    if (caught.HasFlag(1) && hardHit && caught.HasFlag(0x100)) {
+    if (caught.HasFlag(CATCH_REFLEX) && hardHit && caught.HasFlag(CATCH_FOR_OUT)) {
         candidates.Add(REPLAY_HARD_HIT_CAUGHT, 4, ScriptDispatchArguments(caught));
-    } else if (missed.HasFlag(1)) {
+    } else if (missed.HasFlag(CATCH_REFLEX)) {
         TimelineEvent struck = samples.FindNextEvent(PLAYEREVENT_HIT_BY_BALL, -1.0f, 1);
         if (caught.IsSet() && secondCatch.IsSet() && firstOut.IsSet())
             candidates.Add(REPLAY_CATCH_AND_THROW, 4, ScriptDispatchArguments(caught, secondCatch));
-        else if (struck.mArgument1 == kSlotPitcher && struck.mStart < caught.mStart)
+        else if (struck.mSlot == kSlotPitcher && struck.mStart < caught.mStart)
             candidates.Add(REPLAY_HITS_PITCHER, 4, ScriptDispatchArguments(missed));
         else if (hardHit)
             candidates.Add(REPLAY_HARD_HIT_MISSED, 4, ScriptDispatchArguments(missed));
     }
     if (hit.IsSet() && secondCatch.IsSet() && firstOut.IsSet()) {
         float time = firstOut.mStart - secondCatch.mStart;
-        if (secondCatch.mArgument1 == kSlotPitcher && firstOut.mArgument2 == 0 && time >= 0.0f &&
+        if (secondCatch.mSlot == kSlotPitcher && firstOut.mBase == BASE_FIRST && time >= 0.0f &&
             time < 2.0f)
             candidates.Add(REPLAY_PITCHER_GETS_OUT, 3);
     }
@@ -911,7 +897,7 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
             else
                 last = lastBase;
         }
-        if (!caught.HasFlag(0x100) && IsReplayCatch(caught)) {
+        if (!caught.HasFlag(CATCH_FOR_OUT) && IsReplayCatch(caught)) {
             float time = caught.mStart - hit.mStart;
             const float quick = 2.5f;
             if (time < quick) {
@@ -931,7 +917,7 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
         }
         TimelineEvent closestMiss =
             samples.FindPreviousEvent(PLAYEREVENT_CLOSEST_MISSED_CATCH, caught.mStart, 1);
-        if (closestMiss.IsSet() && fn_80324D74(&closestMiss, 0) && !closestMiss.HasFlag(1))
+        if (closestMiss.IsSet() && IsNearMiss(&closestMiss) && !closestMiss.HasFlag(CATCH_REFLEX))
             candidates.Add(REPLAY_CATCH, 4, ScriptDispatchArguments(closestMiss));
         if (outs == 3)
             priority = 6;
@@ -945,21 +931,21 @@ ScriptDispatchRequest cScriptManager::PickReplay(int setting)
         if (samples.HasEvent(BATEVENT_BROKEN_BAT))
             candidates.Add(REPLAY_HIT, 6);
         if (mScene->mUnk700->mUnk3A4->mOffer.IsBunt()) {
-            TimelineEvent play = lbl_805EBA10;
+            TimelineEvent play = kNoEvent;
             if (runs > 0) {
                 TimelineEvent score = samples.FindPreviousEvent(PLAYEREVENT_RUNNER_SCORES, 2000000.0f, 1);
                 play = samples.FindPreviousEvent(PLAYEREVENT_RUNNER_ARRIVES_AT_HOME, score.mStart, 0);
             }
             if (!play.IsSet()) {
                 const float close = 0.5f;
-                if (closestPlay.mEnd < close)
+                if (closestPlay.mMargin < close)
                     play = closestPlay;
             }
             int playPriority = play.IsSet() ? 4 : 3;
             candidates.Add(REPLAY_HIT_AND_PLAY, playPriority, ScriptDispatchArguments(play));
         }
         if (outs == 2) {
-            if (firstOut.mArgument2 == 1 && lastOut.mArgument2 == 0) {
+            if (firstOut.mBase == BASE_SECOND && lastOut.mBase == BASE_FIRST) {
                 TimelineEvent first = samples.FindPreviousEvent(PLAYEREVENT_SUCCESSFUL_CATCH, firstOut.mStart, 0);
                 TimelineEvent second = samples.FindPreviousEvent(PLAYEREVENT_SUCCESSFUL_CATCH, lastOut.mStart, 0);
                 candidates.Add(REPLAY_DOUBLE_PLAY, 5, ScriptDispatchArguments(first, second));
@@ -1016,7 +1002,7 @@ TimelineEvent cScriptManager::FindArrivalNear(const TimelineEvent& event)
     cTimelineSamples& samples = mScene->mSamples;
     const float window = 0.6f;
     int kind;
-    switch (event.mArgument2) {
+    switch (event.mBase) {
     case 0:
         kind = PLAYEREVENT_RUNNER_ARRIVES_AT_1ST;
         break;
@@ -1030,12 +1016,12 @@ TimelineEvent cScriptManager::FindArrivalNear(const TimelineEvent& event)
         kind = PLAYEREVENT_RUNNER_ARRIVES_AT_HOME;
         break;
     default:
-        return lbl_805EBA10;
+        return kNoEvent;
     }
     TimelineEvent arrival = samples.FindNextEvent(kind, event.mStart - window, 1);
     if (arrival.IsSet() && arrival.mStart - event.mStart < window)
         return arrival;
-    return lbl_805EBA10;
+    return kNoEvent;
 }
 
 // Whether a catch is worth a replay: a hard one, one that puts a runner out, or one the runners
@@ -1044,12 +1030,12 @@ bool cScriptManager::IsReplayCatch(const TimelineEvent& event)
 {
     if (!event.IsSet())
         return false;
-    if (event.HasFlag(4) || event.HasFlag(0x200) || event.HasFlag(8) || event.HasFlag(0x10) ||
-        event.HasFlag(0x80))
+    if (event.HasFlag(CATCH_BOBBLED) || event.HasFlag(CATCH_TIPPED) || event.HasFlag(CATCH_BAREHANDED) || event.HasFlag(CATCH_DIVING_OR_SLIDING) ||
+        event.HasFlag(CATCH_CLIMBING))
         return true;
     if (FindArrivalNear(event).IsSet() || IsFollowedByOut(event))
         return true;
-    if (!fn_80324D74(&event, 0) && !event.HasFlag(0x200))
+    if (!IsNearMiss(&event) && !event.HasFlag(CATCH_TIPPED))
         return false;
     cTimelineSamples& samples = mScene->mSamples;
     TimelineEvent caught = samples.FindNextEvent(PLAYEREVENT_SUCCESSFUL_CATCH, -1.0f, 1);
@@ -1066,7 +1052,7 @@ TimelineEvent cScriptManager::FindRunStart(const TimelineEvent& event)
 {
     cTimelineSamples& samples = mScene->mSamples;
     int start = TIMELINE_EVENT_NONE;
-    switch ((ePlayerSlot)event.mArgument1) {
+    switch ((ePlayerSlot)event.mSlot) {
     case kSlotBatter:
         start = PLAYEREVENT_BATTER_STARTS_RUNNING;
         break;
@@ -1081,7 +1067,7 @@ TimelineEvent cScriptManager::FindRunStart(const TimelineEvent& event)
         break;
     }
     int arrival = TIMELINE_EVENT_NONE;
-    switch (event.mArgument2) {
+    switch (event.mBase) {
     case 0:
         break;
     case 1:
@@ -1094,24 +1080,24 @@ TimelineEvent cScriptManager::FindRunStart(const TimelineEvent& event)
         arrival = PLAYEREVENT_RUNNER_ARRIVES_AT_3RD;
         break;
     }
-    TimelineEvent found = lbl_805EBA10;
+    TimelineEvent found = kNoEvent;
     if (arrival != TIMELINE_EVENT_NONE) {
         found = samples.FindPreviousEvent(arrival, 2000000.0f, 1);
-        while (found.IsSet() && found.mArgument1 != event.mArgument1)
+        while (found.IsSet() && found.mSlot != event.mSlot)
             found = samples.FindPreviousEvent(arrival, found.mStart, 1);
     }
     if (found.IsSet())
         return found;
     if (start != TIMELINE_EVENT_NONE)
         return samples.FindNextEvent(start, -1.0f, 1);
-    return lbl_805EBA10;
+    return kNoEvent;
 }
 
 // The replay of a runner who reaches a base or is put out there.
 ReplayReason cScriptManager::GetBaseReplay(const TimelineEvent& event)
 {
     bool out = event.mKind == UMPIREEVENT_RUNNEROUT;
-    switch (event.mArgument2) {
+    switch (event.mBase) {
     case 3:
         return out ? REPLAY_OUT_AT_HOME : REPLAY_SAFE_AT_HOME;
     case 0:
@@ -1131,7 +1117,7 @@ ReplayReason cScriptManager::GetBaseReplay(const TimelineEvent& event)
 ReplayReason cScriptManager::GetStealReplay(const TimelineEvent& event)
 {
     bool safe = event.mKind == PLAYEREVENT_STOLENBASE;
-    switch (event.mArgument2) {
+    switch (event.mBase) {
     case 3:
         return safe ? REPLAY_STEALS_HOME : REPLAY_CAUGHT_STEALING_HOME;
     case 1:
@@ -1339,7 +1325,7 @@ void cScriptManager::StartPlateCross()
 {
     cTimelineSamples& samples = mScene->mSamples;
     mWalkOffShown = 0;
-    if (!fn_80326C20(&samples))
+    if (!samples.HasReplay())
         return;
     TimelineEvent* events;
     int count;
@@ -1461,7 +1447,7 @@ void cScriptManager::StartPlayReaction()
 {
     cBackend* game = mScene->mBackend;
     cTimelineSamples& samples = mScene->mSamples;
-    if (game->IsGameOver() == 1 || game->IsHalfInningOver() == 1 || !fn_80326C20(&samples))
+    if (game->IsGameOver() == 1 || game->IsHalfInningOver() == 1 || !samples.HasReplay())
         return;
     TimelineEvent* events;
     int count;
@@ -1877,7 +1863,7 @@ void cScriptManager::StartRecordingPlay()
     cPresentationView* view = mScene->GetLayer(cSceneBase::kJumboLayer);
     if (view)
         view->mPlayback->StopAll();
-    fn_80327214(&samples);
+    samples.ActivatePrimaryBuffer();
 }
 
 // These scene modes don't start a script for this event.
@@ -2096,7 +2082,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
         cManagerApproachesUmpEvent* approach = GAME_EVENT(cManagerApproachesUmpEvent, event, id);
         mArgument = 1;
         mArgumentSide = approach->mSide;
-        mArgumentBase = approach->GetCall().mArgument2;
+        mArgumentBase = approach->GetCall().mBase;
         if (approach->mByCPU)
             StartArgument();
         break;
@@ -2325,23 +2311,23 @@ void cScriptManager::OnPitchCalled(int id, float now)
     COORD2 target = mScene->mUnk700->mPitcherAI->GetTarget();
     if (IsBatterLeftHanded())
         target.x = -target.x;
-    float distance = lbl_805EBA00;
+    float distance = kNoMargin;
     int side;
     bool aboveDiagonal = target.x + target.y > 0.0f;
     if (target.x - target.y > 0.0f) {
         if (aboveDiagonal) {
-            side = 0x8000;
+            side = PITCH_NEAR_OUTSIDE_CORNER;
             distance = target.x - 1.0f;
         } else {
-            side = 0x2000;
+            side = PITCH_NEAR_LOWER_EDGE;
             distance = -target.y - 1.0f;
         }
     } else {
         if (aboveDiagonal) {
-            side = 0x1000;
+            side = PITCH_NEAR_UPPER_EDGE;
             distance = target.y - 1.0f;
         } else {
-            side = 0x4000;
+            side = PITCH_NEAR_INSIDE_CORNER;
             distance = -target.x - 1.0f;
         }
     }
@@ -2403,8 +2389,8 @@ void cScriptManager::OnSubstitution(cPlayerSubstitutionEvent* event)
 // Records a swing the player got wrong.
 void cScriptManager::OnSwingMisexecuted(cBatterMisexecuteSwingEvent* event, float now)
 {
-    mScene->mSamples.Append(PLAYEREVENT_BATTER_MISEXECUTE_SWING, now, -1, -1, lbl_805EBA00,
-                            event->mPulled == 1 ? 0x10000 : 0);
+    mScene->mSamples.Append(PLAYEREVENT_BATTER_MISEXECUTE_SWING, now, -1, -1, kNoMargin,
+                            event->mPulled == 1 ? SWING_PULLED : 0);
 }
 
 // Records a slide that breaks up a double play.
@@ -2413,9 +2399,9 @@ void cScriptManager::OnSlide(cSlideEvent* event, float now)
     cTimelineSamples& samples = mScene->mSamples;
     int flags = 0;
     if (event->mUnkC)
-        flags = 0x20000;
+        flags = SLIDE_AFTER_THROW;
     samples.Append(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY, now, event->mThrower->mSlot, -1,
-                   lbl_805EBA00, flags);
+                   kNoMargin, flags);
 }
 
 // Records the throw to the base a runner steals.
@@ -2444,7 +2430,7 @@ void cScriptManager::OnStolenBase(cStolenBaseEvent* event, float now)
 void cScriptManager::OnRunnerReachedBase(cRunnerReachedBaseEvent* event, float now)
 {
     cTimelineSamples& samples = mScene->mSamples;
-    float delay = lbl_805EBA00;
+    float delay = kNoMargin;
     if (event->mCallDelay >= 0.0f)
         delay = -event->mCallDelay;
     samples.Append(PLAYEREVENT_RUNNER_REACHED_BASE, now, event->mRunner->mSlot, event->mBase, delay, 0);
@@ -2464,7 +2450,7 @@ void cScriptManager::OnCaught(cCaughtEvent* event, float now)
         return;
     if (event->mCaught) {
         if (event->mIsJuggle)
-            flags = 4;
+            flags = CATCH_BOBBLED;
         kind = PLAYEREVENT_SUCCESSFUL_CATCH;
     } else {
         const float window = 0.1f;
@@ -2474,19 +2460,19 @@ void cScriptManager::OnCaught(cCaughtEvent* event, float now)
         kind = PLAYEREVENT_MISSED_CATCH;
     }
     if (event->mKind == 10)
-        flags |= 1;
+        flags |= CATCH_REFLEX;
     if (event->mKind == 6 || event->mKind == 8)
-        flags |= 0x10;
+        flags |= CATCH_DIVING_OR_SLIDING;
     if (event->mKind == 7)
-        flags |= 0x80;
+        flags |= CATCH_CLIMBING;
     if (event->mKind == 5)
-        flags |= 0x40;
+        flags |= CATCH_JUMPING;
     if (event->mKind == 2 || event->mKind == 4)
-        flags |= 0x20;
+        flags |= CATCH_RUNNING;
     if (event->mUnk24)
-        flags |= 2;
+        flags |= CATCH_ERROR;
     if (event->mIsOut)
-        flags |= 0x100;
+        flags |= CATCH_FOR_OUT;
     samples.Append(kind, now, slot, nearestBase, distance, flags);
 }
 
@@ -2495,12 +2481,12 @@ void cScriptManager::OnDroppedBall(cDroppedBallEvent* event, float now)
 {
     cTimelineSamples& samples = mScene->mSamples;
     int kind = PLAYEREVENT_SUCCESSFUL_CATCH;
-    float effort = lbl_805EBA00;
+    float effort = kNoMargin;
     if (!event->mCaught) {
         kind = PLAYEREVENT_MISSED_CATCH;
         effort = 0.0f;
     }
-    samples.Append(kind, now, event->mPlayer->mSlot, -1, effort, 0x200);
+    samples.Append(kind, now, event->mPlayer->mSlot, -1, effort, CATCH_TIPPED);
 }
 
 // Records a fielder's throw.
@@ -2512,10 +2498,10 @@ void cScriptManager::OnThrow(cThrowEvent* event, float now)
     cTimelineSamples& samples = mScene->mSamples;
     int flags = 0;
     if (event->mIsLow)
-        flags = 0x800;
+        flags = THROW_LOW;
     if (event->mIsTracked)
-        flags |= 0x400;
-    samples.Append(PLAYEREVENT_THROW, now, slot, -1, lbl_805EBA00, flags);
+        flags |= THROW_TRACKED;
+    samples.Append(PLAYEREVENT_THROW, now, slot, -1, kNoMargin, flags);
 }
 
 // Records a runner who was put out, by how much, and whether they were stealing.
@@ -2528,7 +2514,7 @@ void cScriptManager::OnRunnerOut(cRunnerOutEvent* event, float now)
     int base = event->mBase;
     if (event->mKind == OUT_CAUGHT_STEALING && base > RunnerSlotToBase(slot))
         samples.Append(PLAYEREVENT_CAUGHTSTEALING, now, slot, base, 0.0f, 0);
-    float margin = lbl_805EBA00;
+    float margin = kNoMargin;
     if (event->mMargin >= 0.0f)
         margin = -event->mMargin;
     samples.Append(UMPIREEVENT_RUNNEROUT, now, slot, event->mBase, margin, 0);
@@ -2811,7 +2797,7 @@ void cScriptManager::QueueGameEnding(int intensity, int winner, int wonInTop, in
 // Queues the replay of a catch by the position of the fielder who made it.
 void cScriptManager::QueueCatchReplay(cScriptRequestList* list, const ScriptDispatchRequest& request)
 {
-    switch (request.mArguments.mEvents[0].mArgument1) {
+    switch (request.mArguments.mEvents[0].mSlot) {
     case POSITION_FIRST_BASE:
         QueueReplayScript(SCRIPT_AR_1B_CATCHES_BALL, list, request);
         break;
@@ -2845,7 +2831,7 @@ void cScriptManager::QueueCatchReplay(cScriptRequestList* list, const ScriptDisp
 // Queues the replay of a fielder who gets to a ball, by position.
 void cScriptManager::QueueFieldingReplay(cScriptRequestList* list, const ScriptDispatchRequest& request)
 {
-    switch (request.mArguments.mEvents[0].mArgument1) {
+    switch (request.mArguments.mEvents[0].mSlot) {
     case POSITION_FIRST_BASE:
         QueueReplayScript(SCRIPT_AR_1B_CATCHES_BALL, list, request);
         break;
@@ -2922,13 +2908,13 @@ void cScriptManager::QueueHitAndPlayReplay(cScriptRequestList* list, const Scrip
     if (!play.IsSet())
         return;
     ScriptId script = SCRIPT_COUNT;
-    if (fn_80324BF8(&play, 0))
+    if (IsPlayAtHome(&play))
         script = SCRIPT_AR_ADVANCE_3RD_TO_HOME;
-    else if (fn_80324BA8(&play, 0))
+    else if (IsPlayAtThird(&play))
         script = SCRIPT_AR_ADVANCE_2ND_TO_3RD;
-    else if (fn_80324B58(&play, 0))
+    else if (IsPlayAtSecond(&play))
         script = SCRIPT_AR_ADVANCE_2ND_TO_3RD;
-    else if (fn_80324B0C(&play, 0))
+    else if (IsPlayAtFirst(&play))
         script = SCRIPT_AR_ARRIVE_AT_1ST;
     if (script == SCRIPT_COUNT)
         return;
