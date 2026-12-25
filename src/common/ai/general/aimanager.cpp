@@ -260,7 +260,7 @@ void cAIManager::Clear()
     mUnk410 = 0;
     mBatterRunning = 0;
     mUnk418 = 1;
-    mCatchCode = 10;
+    mCatchCode = PITCH_CATCH_NONE;
     mControllers[0] = 4;
     mControllers[1] = 4;
     mUnk428 = 0;
@@ -518,7 +518,7 @@ void cAIManager::StartPlay()
     mFielderAI->PreparePitch();
     mRunnerAI->StartOfPlay();
     mBenchAI->RefreshForPitch();
-    mCatchCode = 10;
+    mCatchCode = PITCH_CATCH_NONE;
     mBatterRunning = 0;
     mUnk418 = 0;
     mInjuryState.ResetForPitch();

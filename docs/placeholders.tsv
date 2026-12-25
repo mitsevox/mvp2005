@@ -112,6 +112,9 @@ declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnkBit6	src/common/frontend/feshape.h
 declared	cFEStaffInfoBar::HasUnk18C	src/common/frontend/screens/festaffinfobar.h
 declared	cFETradePlayers::Unk258	src/common/frontend/screens/fetradeplayers.h
+declared	cFielderAIUnkC4::SetUnk10	src/common/ai/fielder/liveplayai.h
+declared	cFielderAIUnkC4::SetUnk14	src/common/ai/fielder/liveplayai.h
+declared	cFielderAIUnkC4::SetUnk8	src/common/ai/fielder/liveplayai.h
 declared	cFielderCommand::GetUnk24	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk4C	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
@@ -489,7 +492,6 @@ symbol	Unk80216014__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216014
 symbol	Unk80216134__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216134
 symbol	Unk8021638C__11cLivePlayAIP7cPlayeriii	0x8021638C
 symbol	Unk8021646C__11cLivePlayAIP7cPlayeriii	0x8021646C
-symbol	Unk802186FC__11cLivePlayAIG6COORD3iii	0x802186FC
 symbol	Unk8021A4A0__11cLivePlayAIi	0x8021A4A0
 symbol	Unk80229E50__11cLivePlayAIiiii	0x80229E50
 symbol	Unk80229EF8__11cLivePlayAIiiii	0x80229EF8
@@ -730,6 +732,7 @@ symbol	Unk290__13cFEMenuScreen	0x803568A8
 symbol	Unk298__13cFEMenuScreen	0x803568AC
 symbol	ClientSlot5__11cDebugLines	0x80357AE4
 symbol	SetUnk50__13LivePlayUnk58i	0x8035BED0
+symbol	SetUnk18__15cFielderAIUnkC4P7cPlayerf	0x8035D1D8
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318
 symbol	SetUnk10__16cRunnerBaseCacheii	0x8035E688
 symbol	GetUnk10__16cRunnerBaseCachei	0x8035E69C
@@ -970,7 +973,6 @@ symbol	gUnk8061D4AC	0x8061D4AC
 symbol	gUnk8061D4B0	0x8061D4B0
 symbol	gUnk8061D4DC	0x8061D4DC
 symbol	gUnk8061D51C	0x8061D51C
-symbol	_21cPlayerFieldingTuning.sUnkD55C	0x8061D55C
 symbol	_21cPlayerFieldingTuning.sUnkD564	0x8061D564
 symbol	_21cPlayerFieldingTuning.sUnkD568	0x8061D568
 symbol	_21cPlayerFieldingTuning.sUnkD56C	0x8061D56C
@@ -994,8 +996,6 @@ symbol	_21cPlayerFieldingTuning.sUnkD5C8	0x8061D5C8
 symbol	_21cPlayerFieldingTuning.sUnkD5CC	0x8061D5CC
 symbol	_21cPlayerFieldingTuning.sUnkD5E8	0x8061D5E8
 symbol	_21cPlayerFieldingTuning.sUnkD5F0	0x8061D5F0
-symbol	_19cThrowMeterTunables.sUnkD600	0x8061D600
-symbol	_19cThrowMeterTunables.sUnkD604	0x8061D604
 symbol	_19cThrowMeterTunables.sUnkD608	0x8061D608
 symbol	_19cThrowMeterTunables.sUnkD60C	0x8061D60C
 symbol	_19cThrowMeterTunables.sUnkD610	0x8061D610
