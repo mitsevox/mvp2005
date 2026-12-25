@@ -95,7 +95,7 @@ common/script/script_all.cpp:
 	.rodata     start:0x805C5FC0 end:0x805CAE00
 	.bss        start:0x8068B708 end:0x8068BBE4
 
-unk/unk_8016FF40.cpp:
+common/memorycard/memorycard_all.cpp:
 	.text       start:0x8016FF40 end:0x80175810
 	.rodata     start:0x805CAE00 end:0x805CB458
 	.bss        start:0x8068BBE4 end:0x8068BC98

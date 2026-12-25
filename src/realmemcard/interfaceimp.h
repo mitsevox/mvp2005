@@ -12,6 +12,9 @@ enum UserMessage {
     kUserMessageNone = 0,
     kUserMessageWriteDone = 1,
     kUserMessageReadDone = 2,
+    kUserMessageUnk3 = 3, // The game could answer with these three, but never does.
+    kUserMessageUnk4,
+    kUserMessageUnk5,
     kUserMessageFileGood = 6,
     kUserMessageFileDamaged = 7,
     kUserMessageCancelWait = 8,
@@ -26,15 +29,15 @@ enum UserMessage {
 class MutexInterface {
 public:
     virtual MutexInterface* CreateInstance() = 0;
-    virtual int AddRef() = 0;
-    virtual int Release() = 0;
+    virtual int AddRef() { return 0; }
+    virtual int Release() { return 0; }
     virtual void Lock() = 0;
     virtual void Unlock() = 0;
-    virtual ~MutexInterface();
 };
 
 // The game supplies the four platform services consumed by the memory-card library.
 struct SystemInterface {
+    SystemInterface() : mAllocator(0), mThread(0), mMutex(0), mGetLocaleString(0) {}
     EA::Allocator::IAllocator* mAllocator;
     ThreadInterface* mThread;
     MutexInterface* mMutex;
