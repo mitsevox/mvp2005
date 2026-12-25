@@ -74,7 +74,7 @@ int gScriptHasSides[SCRIPT_COUNT] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 160
 };
 
-// What StopDemo resets with the demo. Nothing reads the first.
+// What StopDemo resets with the demo. Nothing reads either.
 int gScriptDemoUnk0 = -1;
 int gScriptDemoUnk4 = 0;
 // What the demo writes under DMA USAGE. No code adds to it.
