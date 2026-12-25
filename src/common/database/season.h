@@ -526,6 +526,9 @@ public:
     // Whether a part of the year has just ended.
     int IsRegularSeasonOver();
     int ArePlayoffsOver();
+    // Books what the year brought the clubs: the first part when the regular season is over, the
+    // second once the playoffs have begun.
+    void CountAwards(int isEndOfYear);
     int IsSpringTrainingOver();
     int IsScheduleOver();
 
@@ -639,7 +642,6 @@ private:
     void SetNextVisitor();
     void SetStreaks();
     void AdvancePayrolls();
-    void CountAwards(int isEndOfYear);
     void CountAward(cDatabaseTableManager* manager, int honor, unsigned int team);
 
     static cSeason* sSeason;

@@ -8,7 +8,7 @@
 
 class cFEGridGroup;
 
-// The jukebox: the songs of the game, with artist and album. In progress.
+// The jukebox: the songs of the game, with artist and album.
 class cFEJukebox : public cFEMenuScreen, public cFECardAccess {
 public:
     cFEJukebox(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -30,7 +30,7 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
 
     void ToggleSelectedSong();
-    static bool Unk804E2108(int choice, int screen);
+    static bool MayNotLeave();
 
     // Puts a song on the list of songs that are played, or takes it off.
     void ToggleSong(int row);
@@ -42,6 +42,8 @@ public:
     static void OnDiscardAnswer(int choice, cFEMenuScreen* owner);
 
 private:
+    enum eCommand { COMMAND_BACK, COMMAND_ACCEPT };
+
     bool mChanged;
     cFEGridGroup* mCell;
     unsigned short mSongsOn; // one bit for each song that is played
