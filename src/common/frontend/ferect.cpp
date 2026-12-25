@@ -46,7 +46,7 @@ void cFERect::Draw()
             float y = mY * pixelHeight;
             float width = mWidth * pixelWidth;
             float height = mHeight * pixelHeight;
-            lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width, height,
+            gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width, height,
                                     0.0f, mUnkBit8, mUnkBit9);
         } else {
             {
@@ -54,7 +54,7 @@ void cFERect::Draw()
                 float y = mY * pixelHeight;
                 float width = mWidth * pixelWidth;
                 float height = mBorderHeight * pixelHeight;
-                lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
+                gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
                                         height, 0.0f, mUnkBit8, mUnkBit9);
             }
             {
@@ -62,7 +62,7 @@ void cFERect::Draw()
                 float y = (mY + mHeight - mBorderHeight) * pixelHeight;
                 float width = mWidth * pixelWidth;
                 float height = mBorderHeight * pixelHeight;
-                lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
+                gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
                                         height, 0.0f, mUnkBit8, mUnkBit9);
             }
             {
@@ -70,7 +70,7 @@ void cFERect::Draw()
                 float y = mY * pixelHeight;
                 float width = mBorderWidth * pixelWidth;
                 float height = mHeight * pixelHeight;
-                lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
+                gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
                                         height, 0.0f, mUnkBit8, mUnkBit9);
             }
             {
@@ -78,7 +78,7 @@ void cFERect::Draw()
                 float y = mY * pixelHeight;
                 float width = mBorderWidth * pixelWidth;
                 float height = mHeight * pixelHeight;
-                lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
+                gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
                                         height, 0.0f, mUnkBit8, mUnkBit9);
             }
         }
@@ -88,7 +88,7 @@ void cFERect::Draw()
         float y = (mY + mBorderHeight) * pixelHeight;
         float width = (mWidth - 2 * mBorderWidth) * pixelWidth;
         float height = (mHeight - 2 * mBorderHeight) * pixelHeight;
-        lbl_8061FEDC->DrawStamp(mImage, &mImageArea, mLayer, fillColor, x, y, width, height, 0.0f,
+        gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, fillColor, x, y, width, height, 0.0f,
                                 mUnkBit8, mUnkBit9);
     }
 }

@@ -22,21 +22,13 @@
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/synctask.h"
 #include "common/calendar.h"
+#include "common/ai/general/fieldpoints.h"
 
 #include <ctype.h>
 #include <string.h>
 
 // The rating of everyone on a club's staff in a dynasty.
 static const int DYNASTY_STAFF_RATING = 70;
-
-// Settings of the programmers' menu that force a club's strength, the fans' interest and the rating
-// of a starting pitcher.
-extern int lbl_8061994C;
-extern float lbl_80619950;
-extern int lbl_80619954;
-extern int lbl_80619958;
-extern int lbl_8061995C;
-extern float lbl_80619960;
 
 // A strength of 100 is a club that wins every game.
 extern const float lbl_805FF3E4;
@@ -55,18 +47,21 @@ int fn_80531264(int index);
 int fn_80599A64();
 int fn_80599A6C(int index);
 
-// The simulator.
-void fn_8057001C(cGameSimulator* simulator, cBackend* game);
-void fn_805700C0(cGameSimulator* simulator, cBackend* game);
-void fn_80570138(cGameSimulator* simulator);
-void fn_80570170(cGameSimulator* simulator);
-void fn_805701AC(cGameSimulator* simulator);
-int fn_805701E4(cGameSimulator* simulator);
-void fn_805702CC(cGameSimulator* simulator, int offensePlay, int defensePlay, int userSide);
-
 int fn_805421B8(cAudioNames* names, const char* name);
 
 }
+
+// The season, or 0 outside of one.
+cSeason* cSeason::sSeason = 0;
+
+// The programmers' menu can put other numbers in the place of how strong a club is, how much its fans
+// care about a game and how good its next starter is.
+int gUsesForcedStrength = 0;
+float gForcedStrength = 0.0f;
+int gUsesForcedFanInterest = 0;
+int gForcedFanInterest = 5;
+int gUsesForcedStarterRating = 0;
+float gForcedStarterRating = 0.5f;
 
 // Nothing is made before the season is played.
 cSeasonData::cSeasonData()
@@ -135,7 +130,7 @@ void cSeasonData::Create(cDatabaseTableManager* manager, cSeasonCalendar* calend
 void cSeasonData::Delete()
 {
     if (mSimulator)
-        fn_80570138(mSimulator);
+        mSimulator->Stop();
     DELETE_AND_CLEAR(mAudioNames);
     DELETE_AND_CLEAR(mStaffDemands);
     DELETE_AND_CLEAR(mPlayerDemands);
@@ -216,8 +211,8 @@ void cSeason::ClientSlot5()
     case SEASON_STEP_GAME:
         if (mState != SEASON_STOPPED) {
             cSeasonData& data = mData;
-            fn_80570170(data.mSimulator);
-            fn_805701AC(data.mSimulator);
+            data.mSimulator->StartGame();
+            data.mSimulator->PlayGame();
             FinishGame();
         }
         break;
@@ -1171,13 +1166,13 @@ void cSeason::SetUpUserGame(int level, int isSimulated, int hasFanInterest)
 void cSeason::ShowSimulatedGame()
 {
     if (mData.mSimulator->mActive == 1)
-        fn_80570170(mData.mSimulator);
+        mData.mSimulator->StartGame();
 }
 
 // Simulates the rest of the half inning, until the other club is at bat. Whether the game is over.
 int cSeason::SimulateHalfInning()
 {
-    return fn_805701E4(mData.mSimulator);
+    return mData.mSimulator->PlayHalfInning();
 }
 
 // Simulates one plate appearance with the orders of the user, whose club is on a side. Whether that ended the
@@ -1185,7 +1180,7 @@ int cSeason::SimulateHalfInning()
 int cSeason::SimulateAtBat(int offensePlay, int defensePlay, int userSide)
 {
     cGameSimulator* simulator = mData.mSimulator;
-    fn_805702CC(simulator, offensePlay, defensePlay, userSide);
+    simulator->PlayAtBat(offensePlay, defensePlay, userSide);
     return simulator->mBackend->IsGameOver();
 }
 
@@ -1200,7 +1195,7 @@ cBackend* cSeason::ChooseFavorite()
 // Gets the simulator ready to go on with the user's game from where it stands. It plays nothing yet.
 void cSeason::SetUpSimulator()
 {
-    fn_805700C0(mData.mSimulator, lbl_806192E0->mGames[0]);
+    mData.mSimulator->SetUpToGoOn(lbl_806192E0->mGames[0]);
 }
 
 // Stores a game that is over in the season: its result, the injuries, the goals of the users who
@@ -1213,7 +1208,7 @@ void cSeason::FinishGame()
     cSeasonData& data = mData;
     NoteInjuries(wasHurt);
     database->RecordGame(game);
-    fn_80570138(data.mSimulator);
+    data.mSimulator->Stop();
     for (int side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
         if (!data.mIsSimulated)
             AwardGameStatistics(side);
@@ -1265,8 +1260,8 @@ float cSeason::GetStrengthDifference(unsigned int team, int isAway)
 {
     float difference = 0.0f;
     difference = (GetTeamStrength(team) - 0.5f) * 2.0f;
-    if (lbl_8061994C)
-        difference = lbl_80619950;
+    if (gUsesForcedStrength)
+        difference = gForcedStrength;
     if (isAway == 1)
         difference = -difference;
     return difference;
@@ -1359,7 +1354,7 @@ int cSeason::GetSeasonPart(int game, unsigned int team)
 // and about a race in the standings. A setting of the programmers' menu forces it.
 int cSeason::GetFanInterest(int game, unsigned int team)
 {
-    if (!lbl_80619954) {
+    if (!gUsesForcedFanInterest) {
         cDatabaseTableManager* database = lbl_8061930C;
         int level = database->GetTeamLevel(team);
         if (level == kTeamLevelCount)
@@ -1380,7 +1375,7 @@ int cSeason::GetFanInterest(int game, unsigned int team)
         return cFEBEASTMomentumLogic::Get()->GetGameImpact(game, level, isPlayoffs, isSpringTraining, team,
                                                            numGames, standings, opponentKind);
     }
-    return lbl_80619958;
+    return gForcedFanInterest;
 }
 
 // Does nothing.
@@ -1405,16 +1400,15 @@ void cSeason::AfterLoad()
     mDay = lbl_8061930C->GetCurrentDay();
 }
 
-// The message event of each day of the week, from Sunday on.
-static const int sWeekdayEvents[] = {
-    kEmailEventSunday, kEmailEventMonday, kEmailEventNone, kEmailEventWednesday,
-    kEmailEventNone, kEmailEventFriday, kEmailEventNone
-};
-
 // Starts the next day. A new date brings messages for the owner and roster moves, and the season
 // stops for the trade deadline and the all-star game. On the same day, the next game is played.
 void cSeason::StartDay()
 {
+    // The message event of each day of the week, from Sunday on.
+    static const int weekdayEvents[] = {
+        kEmailEventSunday, kEmailEventMonday, kEmailEventNone, kEmailEventWednesday,
+        kEmailEventNone, kEmailEventFriday, kEmailEventNone
+    };
     cDatabaseTableManager* database = lbl_8061930C;
     if (mPhase == SEASON_PHASE_NONE)
         UpdatePhase();
@@ -1451,7 +1445,7 @@ void cSeason::StartDay()
         }
         lbl_8061930C->GetEmailInbox()->Update(kEmailEventDay, day);
         lbl_8061930C->GetEmailInbox()->RemoveExpired(day);
-        lbl_8061930C->GetEmailInbox()->Update(sWeekdayEvents[GregorianWeekday(date.month - 1, date.day, date.year)],
+        lbl_8061930C->GetEmailInbox()->Update(weekdayEvents[GregorianWeekday(date.month - 1, date.day, date.year)],
                                               day);
         unsigned char daysInMonth = GetDaysInMonth(date.month - 1, date.year);
         if (daysInMonth == date.day)
@@ -1735,10 +1729,10 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     }
     game->GetTeam(TEAM_HOME)->mInjuriesLeft = homeInjuries;
     game->GetTeam(TEAM_AWAY)->mInjuriesLeft = awayInjuries;
-    fn_8057001C(data.mSimulator, game);
+    data.mSimulator->SetUp(game);
 
     int row = lbl_8061930C->GetSelectedStoredRow();
-    game->mConditions->mUnk8C = 0;
+    game->mConditions->mHasRivalryJoke = 0;
     if (row != -1) {
         unsigned short label[32];
         char name[32];
@@ -1752,7 +1746,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
             name[i] = letter;
         }
         if (strcmp(name, "murdoch") == 0)
-            game->mConditions->mUnk8C = 1;
+            game->mConditions->mHasRivalryJoke = 1;
     }
     if (mKind != SEASON_MANAGER && IsUserGame(level) == 1) {
         if (hasFanInterest == 1)
@@ -2061,7 +2055,7 @@ void cSeason::ResetCalendar()
 // rotation. A setting of the programmers' menu forces it.
 float cSeason::GetStarterRating(unsigned int team)
 {
-    if (!lbl_8061995C) {
+    if (!gUsesForcedStarterRating) {
         cDatabaseTableManager* database = lbl_8061930C;
         int section = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_AWAY].mLineup.mType;
         float total = 0.0f;
@@ -2080,7 +2074,7 @@ float cSeason::GetStarterRating(unsigned int team)
         count += count;
         return total / (count * 5.0f);
     }
-    return lbl_80619960;
+    return gForcedStarterRating;
 }
 
 // Tells the game how good the visitors are, by their starting pitcher. In the minors they are all

@@ -142,7 +142,6 @@ declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::GetUnk94	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
 declared	cRecordCallbackDriver::SetUnk44	src/common/memorycard/recordcallbackdriver.h
-declared	cRenderClientPool::ClientSlot5	src/common/render/native_render_model.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
@@ -697,6 +696,8 @@ symbol	ClientSlot5__14cGeometryAnims	0x8031B97C
 symbol	ClientSlot5__23cPresentationTransition	0x8031C714
 symbol	ClientSlot5__14cPictureCopier	0x8031CE10
 symbol	Slot8__9cViewport	0x8031DBAC
+symbol	Slot18__12cCrowdRender	0x8032394C
+symbol	ClientSlot5__17cRenderClientPool	0x80323954
 symbol	Slot3__14cLevelOfDetail	0x80323970
 symbol	ClientSlot5__19cSharedRenderClient	0x803239BC
 symbol	ClientSlot5__5cRain	0x80323AE0
@@ -993,6 +994,15 @@ symbol	gUnk8061EDC4	0x8061EDC4
 symbol	gUnk8061EE08	0x8061EE08
 symbol	gUnk8061EE20	0x8061EE20
 symbol	gUnk8061F67C	0x8061F67C
+symbol	gUnk806251EC	0x806251EC
+symbol	gUnk80625C74	0x80625C74
+symbol	gUnk80625C78	0x80625C78
+symbol	gUnk80626188	0x80626188
+symbol	gUnk80626260	0x80626260
+symbol	gUnk80626288	0x80626288
+symbol	gUnk806263F4	0x806263F4
+symbol	gUnk80626E14	0x80626E14
+symbol	gUnk80627284	0x80627284
 symbol	gUnk806279CC	0x806279CC
 symbol	sTuningUnkCCF0	0x8068CCF0
 symbol	gUnk8068CD10	0x8068CD10

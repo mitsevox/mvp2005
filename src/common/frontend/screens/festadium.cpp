@@ -231,10 +231,10 @@ void cFEStadium::Init() {
     details->Get("BLACK", true)->SetLayer(layer);
     details->Get("LOCKART", true)->SetLayer(layer);
     details->Get("LOCKTEXT", true)->SetLayer(layer);
-    if (lbl_8061FEDC->GetWideAspectMode() || lbl_8061FEDC->GetWideAspectOverride()) {
+    if (gRenderManager->GetWideAspectMode() || gRenderManager->GetWideAspectOverride()) {
         mViewWidth = 0.75f;
         mViewAcceleration = 0.00045f;
-    } else if (lbl_8061FEDC->GetRenderWidth() == 800) {
+    } else if (gRenderManager->GetRenderWidth() == 800) {
         mViewWidth = 0.6f;
         mViewAcceleration = 0.00025f;
     } else {

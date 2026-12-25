@@ -5,6 +5,12 @@
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
 #include "gamelib/corelib/hashtable.h"
+#include "common/database/seasoncalendar.h"
+
+// The levels of the leagues.
+const char* gLevelNames[5] = {
+    "MLB", "AAA", "AA", "A", "Unknown",
+};
 
 // The first and the last league of a level.
 void GetLevelLeagues(int level, eLeague* first, eLeague* last)

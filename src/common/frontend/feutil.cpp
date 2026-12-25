@@ -1583,7 +1583,7 @@ void LoadLogos(int memoryClass)
         assets->PrimeArchiveRecord(BIG_entryname(header, i, name), 1);
         if (i % part == 1) {
             progress += step;
-            lbl_8061FEDC->DrawLoadingProgress(4, progress);
+            gRenderManager->DrawLoadingProgress(4, progress);
         }
     }
     FILESYS_delbigsync(archive, 100);
