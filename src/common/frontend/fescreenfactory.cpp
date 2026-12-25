@@ -1,6 +1,7 @@
 // fescreenfactory.cpp: builds layouts and their screens from text files. See fescreenfactory.h.
 #include "common/frontend/fescreenfactory.h"
 
+#include "common/ai/general/stadium.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
@@ -203,6 +204,7 @@
 #include "common/frontend/screens/festaffinfobar.h"
 #include "common/frontend/screens/festaffing.h"
 #include "common/frontend/screens/festandings.h"
+#include "common/frontend/screens/festart.h"
 #include "common/frontend/screens/festartinglineup.h"
 #include "common/frontend/screens/festartingpitcher.h"
 #include "common/frontend/screens/festatsmenu.h"
@@ -212,6 +214,7 @@
 #include "common/frontend/screens/feteamselect.h"
 #include "common/frontend/screens/feteamsmatchup.h"
 #include "common/frontend/screens/fetestscreen.h"
+#include "common/frontend/screens/fetitle.h"
 #include "common/frontend/screens/fetkeyboard.h"
 #include "common/frontend/screens/fetradeblock.h"
 #include "common/frontend/screens/fetradeconfirm.h"
@@ -261,6 +264,22 @@ static const char* sMiniGameLayouts = "frontend/minigame.big";
 static const char* sAptLayouts = "frontend/apt.big";
 // What Init loads has not been put off yet (InitFirst).
 static int sFirstInit = 1;
+
+// The heap of the front end's layouts, 0 while there is none.
+cMemHeap* gMenuHeap = 0;
+
+// The names of the pictures of the ballparks, by the numbers of the ballparks' files.
+const char* gStadiumPictureNames[NUM_STADIUM_ASSETS] = {
+    "tex", "ari", "stl", "det", "cws", "col", "cros", "la", "ana", "bos",
+    "forb", "cin", "giff", "cle", "kc", "mil", "hou", "oak", "bal", "sf",
+    "sd", "cit", "pit", "polo", "fla", "sea", "nym", "shib", "tor", "sprt",
+    "atl", "chc", "nyy", "1a01", "ven", "1a02", "1a03", "mi14", "mi24", "fenw",
+    "rfk", "texn", "arin", "stln", "detn", "cwsn", "coln", "lan", "anan", "bosn",
+    "cinn", "clen", "kcn", "miln", "houn", "oakn", "baln", "sfn", "sdn", "citn",
+    "pitn", "flan", "sean", "nymn", "torn", "tigr", "atln", "chcn", "nyyn", "astr",
+    "min", "olym", "tb", "vete", "qual", "clev", "metr", "hira", "aaa1", "aaa2",
+    "aaa3", "aa01", "aa02", "aa03", "rfkn", "venn", "cine",
+};
 
 // Nothing is loaded.
 cFEScreenFactory::cFEScreenFactory()
@@ -2257,7 +2276,7 @@ void cFEScreenFactory::CreateHeap(int kilobytes)
     ReleaseHeap();
     mHeapMemory = new ((cMemHeap*)0) char[size];
     mHeap = MEMCLASS_findunused();
-    lbl_8061A5A8 = (cMemHeap*)mHeap;
+    gMenuHeap = (cMemHeap*)mHeap;
     MEMCLASS_create(mHeap, "FE Memory", mHeapMemory, size, 4, 128, 0, 0, 0, useMutex);
 }
 
@@ -2269,7 +2288,7 @@ void cFEScreenFactory::ReleaseHeap()
         MEMCLASS_remove(mHeap);
         delete (char*)mHeapMemory;
         mHeap = 0;
-        lbl_8061A5A8 = 0;
+        gMenuHeap = 0;
         mHeapMemory = 0;
     }
 }

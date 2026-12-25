@@ -9,7 +9,7 @@
 #include "gamelib/animlib/animgraph.h"
 #include "common/debug/debughitpage.h"
 #include "common/script/scriptrequest.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/debug/debugpages.h"
 #include "common/frontend/febeastmomentumlogic.h"
 #include "common/ai/general/fieldpoints.h"

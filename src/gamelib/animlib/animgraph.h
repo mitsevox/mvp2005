@@ -1,7 +1,7 @@
 #ifndef GAMELIB_ANIMLIB_ANIMGRAPH_H
 #define GAMELIB_ANIMLIB_ANIMGRAPH_H
 
-#include "common/animation/chooser.h"
+#include "gamelib/animlib/animrecord.h"
 #include "gamelib/corelib/hashtable.h"
 
 class cAnimInfo;

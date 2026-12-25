@@ -29,10 +29,21 @@
 
 #include <string.h>
 
-// Set when the menus are left to run by themselves: questions are answered without the user.
-extern int lbl_8061A48C;
 // Whether the letter beside the e-mail command is on: it flies in when it goes off.
 extern bool sIsEmailIconShown;
+
+// The parts are found when the screen comes up. The screens after this one begin with today.
+cFEFMgrDecision::cFEFMgrDecision(const char* name, bool visible, bool enabled, int x, int y,
+                                 int width, int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
+    mFranchiseGrid = 0;
+    mPopup = 0;
+    mSimulation = 0;
+    mNextStep = STEP_SIMULATE_DAY;
+    mHasGame = 0;
+    strcpy(mNextScreen, "");
+    cFESettings::Get()->mData.SetDayToCurrent();
+}
 
 // Settles whose turn it is when nobody has been chosen yet.
 void cFEFMgrDecision::Init() {
@@ -567,7 +578,7 @@ void cFEFMgrDecision::AskToQuit() {
 
 // Yes: ends the season and leaves.
 void cFEFMgrDecision::OnQuitAnswer(int choice, cFEMenuScreen* owner) {
-    if (lbl_8061A48C)
+    if (gFEAutoAdvance)
         choice = 1;
     switch (choice) {
     case 0:
@@ -584,7 +595,7 @@ void cFEFMgrDecision::OnQuitAnswer(int choice, cFEMenuScreen* owner) {
 
 // Yes: goes on to the off-season, or out of spring training.
 void cFEFMgrDecision::OnEndStageAnswer(int choice, cFEMenuScreen* owner) {
-    if (lbl_8061A48C)
+    if (gFEAutoAdvance)
         choice = 1;
     switch (choice) {
     case 0:
@@ -621,7 +632,7 @@ void cFEFMgrDecision::AskToEndSpringTraining() {
 
 // Yes: simulates the playoffs.
 void cFEFMgrDecision::OnSimulatePlayoffsAnswer(int choice, cFEMenuScreen* owner) {
-    if (lbl_8061A48C)
+    if (gFEAutoAdvance)
         choice = 1;
     switch (choice) {
     case 0:

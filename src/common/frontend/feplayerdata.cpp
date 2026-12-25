@@ -19,8 +19,71 @@
 #include <stdio.h>
 #include <string.h>
 
+// Seven tables of ranges between 0 and 4, which nothing in the game reads. Each has five rows, and
+// most of the ranges rise from the first row to the last.
+struct cUnkRange {
+    int mLow;
+    int mHigh;
+};
+static cUnkRange sUnk8061AE04[2][5][5] = {
+    {
+        { { 0, 1 }, { 0, 2 }, { 0, 1 }, { 0, 1 }, { 0, 2 } },
+        { { 0, 2 }, { 0, 1 }, { 0, 2 }, { 0, 2 }, { 0, 1 } },
+        { { 1, 2 }, { 1, 3 }, { 1, 2 }, { 1, 2 }, { 1, 2 } },
+        { { 2, 3 }, { 2, 4 }, { 2, 3 }, { 2, 3 }, { 2, 3 } },
+        { { 2, 4 }, { 3, 4 }, { 2, 4 }, { 3, 4 }, { 2, 4 } },
+    },
+    {
+        { { 0, 1 }, { 0, 2 }, { 0, 1 }, { 0, 1 }, { 0, 2 } },
+        { { 0, 2 }, { 0, 1 }, { 0, 2 }, { 0, 2 }, { 0, 1 } },
+        { { 1, 2 }, { 1, 3 }, { 1, 2 }, { 1, 2 }, { 1, 2 } },
+        { { 2, 3 }, { 2, 4 }, { 2, 3 }, { 2, 3 }, { 2, 3 } },
+        { { 2, 4 }, { 3, 4 }, { 2, 4 }, { 3, 4 }, { 2, 4 } },
+    },
+};
+static cUnkRange sUnk8061AF94[5][5][4] = {
+    {
+        { { 1, 2 }, { 0, 2 }, { 0, 1 }, { 0, 1 } },
+        { { 2, 3 }, { 0, 2 }, { 0, 1 }, { 0, 1 } },
+        { { 2, 3 }, { 1, 3 }, { 0, 1 }, { 0, 1 } },
+        { { 2, 4 }, { 1, 3 }, { 1, 2 }, { 1, 2 } },
+        { { 3, 4 }, { 2, 4 }, { 1, 2 }, { 2, 3 } },
+    },
+    {
+        { { 0, 1 }, { 0, 2 }, { 1, 2 }, { 1, 2 } },
+        { { 0, 2 }, { 1, 2 }, { 2, 3 }, { 2, 3 } },
+        { { 1, 3 }, { 1, 3 }, { 2, 3 }, { 2, 3 } },
+        { { 2, 3 }, { 2, 3 }, { 3, 4 }, { 3, 4 } },
+        { { 2, 4 }, { 2, 4 }, { 3, 4 }, { 3, 4 } },
+    },
+    {
+        { { 0, 2 }, { 0, 2 }, { 0, 1 }, { 2, 3 } },
+        { { 1, 2 }, { 1, 2 }, { 0, 1 }, { 2, 3 } },
+        { { 1, 3 }, { 1, 3 }, { 0, 1 }, { 3, 4 } },
+        { { 2, 3 }, { 2, 3 }, { 1, 2 }, { 3, 4 } },
+        { { 2, 4 }, { 2, 4 }, { 1, 2 }, { 3, 4 } },
+    },
+    {
+        { { 1, 2 }, { 1, 2 }, { 0, 1 }, { 0, 1 } },
+        { { 1, 3 }, { 1, 2 }, { 0, 1 }, { 1, 2 } },
+        { { 2, 3 }, { 1, 3 }, { 1, 2 }, { 1, 2 } },
+        { { 2, 4 }, { 2, 3 }, { 2, 3 }, { 2, 3 } },
+        { { 3, 4 }, { 2, 4 }, { 2, 3 }, { 2, 3 } },
+    },
+    {
+        { { 0, 2 }, { 1, 2 }, { 1, 2 }, { 1, 2 } },
+        { { 1, 2 }, { 1, 2 }, { 1, 2 }, { 1, 2 } },
+        { { 2, 3 }, { 2, 3 }, { 1, 2 }, { 2, 3 } },
+        { { 2, 4 }, { 2, 4 }, { 2, 3 }, { 3, 4 } },
+        { { 3, 4 }, { 3, 4 }, { 3, 4 }, { 3, 4 } },
+    },
+};
+
 // Whether StartSeason has started a season that is not cleared yet.
-static int sSeasonStarted;
+static int sSeasonStarted = 0;
+
+// The side whose ratings a lineup or a pitcher menu showed last. Nothing reads it.
+int gLineupSide = NO_TEAM_SIDE;
 
 // Shows the score by innings of the game that is on: a line for each club, with its runs, hits and
 // errors at the end. After the ninth inning the last nine are shown. The half inning being played
@@ -613,7 +676,7 @@ void FindPlayerTeam(cInGameTeam** teams, int* side, unsigned int player)
         cTPScene* scene = GetSceneAt(0);
         *teams = scene->mBackend->mGame.GetState()->mTeams;
         *side = scene->FindPlayer(player)->mInt708;
-    } else if (cFESettings::Get()->mData.mUnk648 == 1) {
+    } else if (cFESettings::Get()->mData.mShowsGameStats == 1) {
         *teams = lbl_806192E0->mGames[0]->mGame.GetState()->mTeams;
         *side = (*teams)[TEAM_AWAY].FindRosterIndex(player, 0) == NO_ROSTER_INDEX
                     ? TEAM_HOME
