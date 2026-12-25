@@ -12,8 +12,8 @@
 #include <string.h>
 
 // What is left of the functions that write a file: they return at once.
-extern "C" void fn_80172118(const char* name);                              // starts it
-extern "C" void fn_8017211C(const char* name, const char* text, int length); // adds to it
+extern "C" void StartTextFile(const char* name);
+extern "C" void AppendTextFile(const char* name, const char* text, int length);
 
 // Starts a new record, in the buffer of the last one if there is one.
 void BeginDiagnosticSamples() {
@@ -26,8 +26,8 @@ void BeginDiagnosticSamples() {
 void WriteDiagnosticSamples() {
     const char* const header =
         "Date,MLB Chemistry,MLB Win%,AAA Chemistry,AAA Win%,AA Chemistry,AA Win%,Grade\n";
-    fn_80172118("HappyTrack.csv");
-    fn_8017211C("HappyTrack.csv", header, strlen(header));
+    StartTextFile("HappyTrack.csv");
+    AppendTextFile("HappyTrack.csv", header, strlen(header));
     for (int i = 0; i < lbl_806215E0; ++i) {
         char line[64];
         char grade[128];
@@ -38,7 +38,7 @@ void WriteDiagnosticSamples() {
                 lbl_806215DC[i].mWinning[0], lbl_806215DC[i].mChemistry[1],
                 lbl_806215DC[i].mWinning[1], lbl_806215DC[i].mChemistry[2],
                 lbl_806215DC[i].mWinning[2], grade);
-        fn_8017211C("HappyTrack.csv", line, strlen(line));
+        AppendTextFile("HappyTrack.csv", line, strlen(line));
     }
 }
 
@@ -46,8 +46,8 @@ void WriteDiagnosticSamples() {
 void WriteTeamHappiness() {
     const char* const header =
         "Last,First,Star,Type,Overall,MAX,Indiv,MAX,Team,MAX,Role,MAX,Contract,MAX\n";
-    fn_80172118("TeamHappiness.csv");
-    fn_8017211C("TeamHappiness.csv", header, strlen(header));
+    StartTextFile("TeamHappiness.csv");
+    AppendTextFile("TeamHappiness.csv", header, strlen(header));
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, database->GetLabelRowWord(0));
     int count = database->CountTeamPlayers(team);
@@ -79,7 +79,7 @@ void WriteTeamHappiness() {
         sprintf(line, "%s,%s,%d,%s,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f\n",
                 last, first, stars, types[type], overall, mostOverall, own, mostOwn, teamPart,
                 mostTeam, role, mostRole, contract, mostContract);
-        fn_8017211C("TeamHappiness.csv", line, strlen(line));
+        AppendTextFile("TeamHappiness.csv", line, strlen(line));
     }
 }
 

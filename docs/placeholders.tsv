@@ -145,9 +145,6 @@ declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
 declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::GetUnk94	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
-declared	cRecordCallbackDriver::GetUnk118	src/unk/unk_8016FF40.h
-declared	cRecordCallbackDriver::SetUnk48	src/unk/unk_8016FF40.h
-declared	cRecordCallbackDriver::SetUnk4C	src/unk/unk_8016FF40.h
 declared	cRenderClientPool::ClientSlot5	src/common/render/native_render_model.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
@@ -155,8 +152,6 @@ declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
 declared	cScenePair::PairSlot17	src/common/ai/scenes/scenepair.h
 declared	cScenePair::PairSlot18	src/common/ai/scenes/scenepair.h
 declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
-declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
-declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h
 declared	cThrowMeterTunables::GetUnkD610	src/common/ai/player/player.h
 symbol	Slot11__11cSampledPad	0x8000C214
@@ -423,8 +418,6 @@ symbol	Slot8__23cScriptStopSavingReplay	0x8016F618
 symbol	Slot8__23cScriptCrowdCameraFlash	0x8016F668
 symbol	Slot8__13cSpawnProcess	0x8016FAB8
 symbol	Slot48__22cCardRecordSessionBase	0x80170B3C
-symbol	Unk801722D0__21cRecordCallbackDriver	0x801722D0
-symbol	Slot20__22cCardRecordSessionBase	0x801757C8
 symbol	Slot8__13cEmotionMixer	0x8017F424
 symbol	ClientSlot5__8cStadium	0x8018255C
 symbol	ClientSlot5__18cStadiumScoreboard	0x801868D4
@@ -1023,10 +1016,8 @@ symbol	gUnk806EF9B0	0x806EF9B0
 unit	unk/unk_800034A0.cpp	0x800034A0
 unit	unk/unk_8000C840.cpp	0x8000C840
 unit	unk/unk_8006902C.cpp	0x8006902C
-unit	unk/unk_8016FF40.cpp	0x8016FF40
 unit	unk/unk_80175810.cpp	0x80175810
 unit	unk/unk_80323B3C.cpp	0x80323B3C
-unit	unk/unk_803249D4.cpp	0x803249D4
 unit	gamelib/corelib/Unk80377048.cpp	0x80377048
 unit	gamelib/animlib/Unk8037B3AC.cpp	0x8037B3AC
 unit	rcmp/Unk8038E748.cpp	0x8038E748

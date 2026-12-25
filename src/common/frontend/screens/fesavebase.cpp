@@ -2,7 +2,7 @@
 
 #include "common/frontend/femanager.h"
 #include "common/frontend/fepopup.h"
-#include "unk/unk_8016FF40.h"
+#include "common/memorycard/recordcallbackdriver.h"
 
 // The screen whose question the popup shows.
 static cFESaveBase* sAsking = 0;
@@ -49,7 +49,7 @@ void cFESaveBase::Ask(cTextRecordSource* question) {
     if (count && choices[0][0] == 0)
         count = 0;
     int pad = cFEPopup::PAD_ANY;
-    if (count == 0 && question->GetUnk08() == 0)
+    if (count == 0 && question->NeedsAnswer() == 0)
         pad = cFEPopup::PAD_NONE;
     mPopup->SetPad(pad);
     mPopup->SetVisible(true);
