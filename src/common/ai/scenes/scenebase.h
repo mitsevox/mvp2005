@@ -8,7 +8,7 @@
 #include "common/ai/scenes/presentationview.h"
 #include "common/animation/animactor.h"
 #include "realcore/realmath.h"
-#include "unk/unk_803249D4.h"
+#include "common/replay/timelinesamples.h"
 
 class cRandomGenerator;
 
