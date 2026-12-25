@@ -250,7 +250,7 @@ void cTextureAnims::SetTrack(int track, const unsigned int* from, const unsigned
 void cTextureAnims::CopyTrack(int track)
 {
     cPoseTrack* state = &mTracks[track];
-    *state = mTracks[1];
+    *state = mTracks[cSceneBase::kMainLayer];
 }
 
 // Takes the animations to show from the later of the track's samples.

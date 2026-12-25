@@ -16,6 +16,9 @@
 #include "common/render/debugtext.cpp"
 #include "common/render/actorrenderclient.cpp"
 #include "common/render/crowdrender.cpp"
+#include "common/render/flagrender.cpp"
+#include "common/render/viewvolume.cpp"
+#include "common/render/jumbotronactor.cpp"
 #include "common/render/loadingscreens.cpp"
 #include "common/render/rendermanager.cpp"
 #include "common/render/gputimer.cpp"
@@ -96,15 +99,6 @@ int BackBufferCopy::Release()
     }
     EndBackBufferCopy();
     return 1;
-}
-
-extern "C" void fn_80308E5C(RenderModelBinding* binding);
-
-// Takes ownership of an archive after releasing the binding's existing resources.
-extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::TAR* texture)
-{
-    fn_80308E5C(binding);
-    binding->mTexture = texture;
 }
 
 extern cRenderClientPool* lbl_8061FF44;
