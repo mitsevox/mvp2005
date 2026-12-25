@@ -137,7 +137,7 @@ struct FielderTask {
     int mUnkA4;                   // 0xA4 set to 1 when resetting the first task's options
     int mUseSelectedCatchPoint;   // 0xA8 1 selects the shared catch point
     int mUnkAC;                   // 0xAC cleared when resetting the first task's options
-    int mUnkB0;                   // 0xB0 cleared when made
+    bool mUnkB0;                  // 0xB0 cleared when made
     int mUnkB4;                   // 0xB4 cleared when made
     int mUnkB8;                   // 0xB8 cleared when made
     int mUnkBC;                   // 0xBC cleared when made
@@ -212,25 +212,37 @@ struct FielderTaskLists {
     FielderTaskRecord mRecords[9]; // 0x00 by defensive slot
 };
 
-// One of the options the live-play AI weighs when it gives out assignments. In progress: the
-// roles of its members are unknown.
+// What the fielder of an option would do. The names are ours.
+enum eOptionKind {
+    OPTION_CATCH = 1,       // catch the ball in the air
+    OPTION_PICK_UP = 2,     // pick it up
+    OPTION_CHASE = 3,       // go after it and miss, along with the best fielder or on a foul ball
+    OPTION_WALL_CATCH = 4,  // take a ball back that is going over the wall
+    OPTION_OVER_WALL = 6,   // see it go over the wall
+    OPTION_COMEBACKER = 7   // stop a hard one through the middle, for the pitcher
+};
+
+// One of the options the live-play AI weighs when it gives out assignments: a fielder and what they
+// would do about the ball.
 struct AssignmentOption {
     AssignmentOption() { Clear(); }
     virtual ~AssignmentOption() {}
     void Clear()
     {
-        mUnk0 = -1;
-        mUnk4 = 0;
-        mUnk8 = 0.0f;
-        mUnkC = 0.0f;
-        mUnk10 = 0.0f;
+        mSlot = -1;
+        mKind = 0;
+        mTime = 0.0f;
+        mRankTime = 0.0f;
+        mDistance = 0.0f;
     }
+    // What is done to each option when a full list starts again: nothing in this build.
+    void Drop() {}
 
-    int mUnk0;                     // 0x00 -1 when unset
-    int mUnk4;                     // 0x04 cleared when unset
-    float mUnk8;                   // 0x08 0 when unset
-    float mUnkC;                   // 0x0C 0 when unset
-    float mUnk10;                  // 0x10 0 when unset
+    int mSlot;                     // 0x00 the fielder, -1 when unset
+    int mKind;                     // 0x04 what they would do, eOptionKind
+    float mTime;                   // 0x08 scene time when they get to the ball
+    float mRankTime;               // 0x0C that time with what counts against them
+    float mDistance;               // 0x10 how far they have to go, in inches
 };
 
 // The options for the current play, the first mCount of them in use. The name is ours.
@@ -241,6 +253,19 @@ struct AssignmentOptionList {
         for (int i = 0; i < mCount; i++)
             mOptions[i].AssignmentOption::~AssignmentOption();
         mCount = 0;
+    }
+    AssignmentOption* Get(int index) { return &mOptions[index]; }
+    AssignmentOption* Add()
+    {
+        if (mCount > 8) {
+            for (int i = 0; i < mCount; i++)
+                mOptions[i].Drop();
+            Clear();
+        }
+        mOptions[mCount].Clear();
+        AssignmentOption* option = &mOptions[mCount];
+        mCount++;
+        return option;
     }
 
     int mCount;                    // 0x00
@@ -296,7 +321,7 @@ struct LivePlayPredictions {
     char mPad574[0xC];             // 0x574 role unknown
     COORD3 mUnk580;                // 0x580
     COORD3 mUnk58C;                // 0x58C
-    COORD3 mUnk598;                // 0x598
+    COORD3 mOverWallPoint;         // 0x598 where the ball goes over the wall
     COORD3 mUnk5A4;                // 0x5A4
     float mUnk5B0;                 // 0x5B0 -1 on reset
     float mUnk5B4;                 // 0x5B4 0 on reset
@@ -305,9 +330,9 @@ struct LivePlayPredictions {
     char mPad5C0[4];               // 0x5C0 role unknown
     float mUnk5C4;                 // 0x5C4 -1 on reset
     float mUnk5C8;                 // 0x5C8 -1 on reset
-    float mUnk5CC;                 // 0x5CC unknown use; over 1 has the cutoff keep its base
+    float mGroundTime;             // 0x5CC scene time when the ball comes down, or -1
     float mBallEventTime;          // 0x5D0 scene time for a predicted ball event, or -1
-    float mUnk5D4;                 // 0x5D4 -1 on reset
+    float mOverWallTime;           // 0x5D4 scene time when it goes over the wall, or -1
     float mUnk5D8;                 // 0x5D8 -1 on reset
     float mUnk5DC;                 // 0x5DC -1 on reset
     LivePlayAction mAction;        // 0x5E0
@@ -425,7 +450,7 @@ struct LivePlaySituation {
     int mUnkC;                    // 0x00C -1 on reset
     int mUnk10;                   // 0x010 cleared when the ball holder takes the primary assignment
     int mUnk14;                   // 0x014 flag checked alongside the live-play state
-    int mUnk18;                   // 0x018 set by assignment option bit 0
+    int mUnk18;                   // 0x018 1 on a foul ball, set by assignment option bit 0
     int mUnk1C;                   // 0x01C set by assignment option bit 2
     int mUnk20;                   // 0x020 set by assignment option bit 3
     int mUnk24;                   // 0x024 first flag in the paired state check

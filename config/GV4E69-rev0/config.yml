@@ -21,6 +21,11 @@ add_relocations:
   type: ha
   target: sIsEmailIconShown
   addend: 0
+# The frame rate constant in GetSelectedFielderTimeLeft of cLivePlayAI: the low half sits after a branch.
+- source: .text:0x801E9D34
+  type: ha
+  target: lbl_805D4A20
+  addend: 0
 # The language texts in AskAboutJob of cFEFTeamGoals: the low half sits after a branch.
 - source: .text:0x8049F3CC
   type: ha

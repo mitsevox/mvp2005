@@ -579,7 +579,7 @@ void BaseballSounds::JudgeHit()
     }
     ScaleBy(mState.mLanding, 1.0f / 12.0f);
     ScaleBy(mState.mCatchPoint, 1.0f / 12.0f);
-    mState.mFielderTime = mScenes[0]->mUnk700->mFielderAI->GetCachedUnk7B8();
+    mState.mFielderTime = mScenes[0]->mUnk700->mFielderAI->GetFielderTimeLeft();
     mState.mFielder = mScenes[0]->mUnk700->mFielderAI->GetSelectedFielder();
     if (mState.mFielder) {
         mState.mUnk464 = ball->GetTimeUntilBelowSixFeet()

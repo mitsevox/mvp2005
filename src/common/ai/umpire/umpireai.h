@@ -264,4 +264,7 @@ private:
     cBlownCallTunables* mBlownCallTunables; // 0x68 blown-call settings for the umpire
 };
 
+// Whether a point is on the foul side of either line from home plate.
+bool IsOutsideFoulLines(const COORD3& position);
+
 #endif
