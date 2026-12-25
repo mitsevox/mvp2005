@@ -135,7 +135,7 @@ extern int lbl_8061B9A4;
 extern int gRandomSeed;
 extern int lbl_8061B990;
 extern int lbl_8061FF3C;
-extern int lbl_806221E0;
+extern int gReturnsToStart;
 extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
 extern cLevelOfDetail* lbl_8068F1F8;
@@ -451,7 +451,7 @@ void RunFrontend()
         cFEManager::Get()->Purge();
         cTunablesList::Get()->ClearOverrides();
         cTunablesList::Get()->LoadFallback();
-        if (lbl_806221E0 == 1)
+        if (gReturnsToStart == 1)
             cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND_START);
         else
             cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND);

@@ -334,6 +334,15 @@ private:
     bool mInitialized;
 };
 
+// What PlayCrowdReaction has the crowd do.
+enum eCrowdReaction
+{
+    CROWD_CHEERS,
+    CROWD_CHEERS_AND_CLAPS,
+    CROWD_SIGHS,
+    CROWD_BOOS
+};
+
 // What the menus and the minigames use to make sounds.
 class FrontendAudio
 {

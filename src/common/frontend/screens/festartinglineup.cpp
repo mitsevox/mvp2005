@@ -13,7 +13,7 @@
 // Gives each side its panel, and finds the buttons and the colours of the clubs in the layout.
 void cFEStartingLineup::Init()
 {
-    cFESettings::Get()->mData.SetUnk648(1);
+    cFESettings::Get()->mData.SetShowsGameStats(1);
     mCanSwitchSides = 1;
     mAwayPanels.Add(&mAwayLineup);
     mHomePanels.Add(&mHomeLineup);
@@ -96,7 +96,7 @@ void cFEStartingLineup::OnExit()
 {
     cOnDemandManager::Get()->CancelLoads();
     cFETwoTeamScreen::OnExit();
-    cFESettings::Get()->mData.SetUnk648(0);
+    cFESettings::Get()->mData.SetShowsGameStats(0);
 }
 
 // A game that is simulated in front of the user goes on with these batting orders.

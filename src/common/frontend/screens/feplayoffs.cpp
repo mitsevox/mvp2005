@@ -1,7 +1,11 @@
 #include "common/frontend/screens/feplayoffs.h"
 
 #include "common/database/databasetablemanager.h"
+#include "common/database/ingamedata/ingamestate.h"
+#include "common/database/playoffs.h"
 #include "common/database/standings.h"
+#include "common/database/teamrecords.h"
+#include "common/frontend/fesettings.h"
 
 // The texts for the three rounds of the playoffs of each league, the last round first.
 extern const int lbl_80621970[10];
@@ -129,4 +133,35 @@ int GetPlayoffTrophy(int league) {
         break;
     }
     return result;
+}
+
+// Finds the playoff series that a game of the season belongs to and gives the settings its round, its
+// length and the games that both teams have won. The game's visitors can be the series' home team.
+void SetGameSeries(unsigned int game, int level) {
+    if (cFESettings::Get()->IsFranchise()) {
+        cDatabaseTableManager* database = lbl_8061930C;
+        if (database) {
+            unsigned int homeTeam = database->GetGameTeam(game, TEAM_HOME, level);
+            unsigned int awayTeam = database->GetGameTeam(game, TEAM_AWAY, level);
+            cPlayoffSeries playoffSeries;
+            int index = -1;
+            int round = GetPlayoffRound(level);
+            FindPlayoffSeries(&playoffSeries, &index, round, homeTeam);
+            unsigned int seriesHomeTeam = playoffSeries.GetHomeTeam();
+            int homeWins = 0;
+            int awayWins = 0;
+            playoffSeries.CountWins(&homeWins, &awayWins);
+            cFESeries series;
+            series.mRound = round;
+            series.mLength = GetPlayoffSeriesLength(round, playoffSeries.GetLeague());
+            if (awayTeam == seriesHomeTeam) {
+                series.mWins[0] = homeWins;
+                series.mWins[1] = awayWins;
+            } else {
+                series.mWins[0] = awayWins;
+                series.mWins[1] = homeWins;
+            }
+            cFESettings::Get()->SetSeries(series);
+        }
+    }
 }

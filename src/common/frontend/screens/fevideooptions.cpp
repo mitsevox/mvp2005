@@ -7,6 +7,21 @@
 #include "common/frontend/fespingroup.h"
 #include "common/audio/audio.h"
 
+cFEVideoOptions::cFEVideoOptions(const char* name, bool visible, bool enabled, int x, int y,
+                                 int width, int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), cFECardAccess(false) {
+    mCell = 0;
+    mPopup = 0;
+    mChoice = 0;
+    mLastChoice = 0;
+    mChoiceCount = 0;
+    mUnk194 = 0;
+    mIsChanged = 0;
+}
+
+// Has nothing of its own to give back.
+cFEVideoOptions::~cFEVideoOptions() {}
+
 // Offers the buttons of the screen and finds the list of options.
 void cFEVideoOptions::OnEnter() {
     cFEMenuScreen::OnEnter();
@@ -33,8 +48,8 @@ bool cFEVideoOptions::OnAccept(int pad) {
 
 // Asks first when something was changed, else leaves the screen.
 bool cFEVideoOptions::OnBack(int pad) {
-    if (mUnk198) {
-        mPopup->Set(this, Unk804DE55C, MayNotLeave, 13156, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    if (mIsChanged) {
+        mPopup->Set(this, OnDiscardAnswer, MayNotLeave, 13156, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
         mPopup->Open();
     } else {
         cFEScreenName name;
@@ -85,10 +100,34 @@ bool cFEVideoOptions::OnDownReleased(int pad) {
     return true;
 }
 
+// Turns the choice in the selected row back. The first row has one of its own.
+bool cFEVideoOptions::OnLeft(int pad) {
+    if (mCell->GetRow() == 0) {
+        mLastChoice = mChoice;
+        mChoice = (mChoice + (mChoiceCount - 1)) % mChoiceCount;
+        Unk804DE13C();
+    } else {
+        mCell->GetSelectedCell()->AsGroup()->Get("SG", true)->AsSpinGroup()->OnPrevious(true);
+    }
+    return true;
+}
+
 // Left was let go: the choice in the selected row stops turning back. The first row has none.
 bool cFEVideoOptions::OnLeftReleased(int pad) {
     if (mCell->GetRow())
         mCell->GetSelectedCell()->AsGroup()->Get("SG", true)->AsSpinGroup()->OnPreviousReleased();
+    return true;
+}
+
+// Turns the choice in the selected row on. The first row has one of its own.
+bool cFEVideoOptions::OnRight(int pad) {
+    if (mCell->GetRow() == 0) {
+        mLastChoice = mChoice;
+        mChoice = (mChoice + 1) % mChoiceCount;
+        Unk804DE13C();
+    } else {
+        mCell->GetSelectedCell()->AsGroup()->Get("SG", true)->AsSpinGroup()->OnNext(true);
+    }
     return true;
 }
 
@@ -104,3 +143,18 @@ void cFEVideoOptions::GetNextScreen(char* name) {}
 
 // Does nothing.
 void cFEVideoOptions::Unk804DE558() {}
+
+// The second answer leaves without keeping what was changed.
+void cFEVideoOptions::OnDiscardAnswer(int choice, cFEMenuScreen* owner) {
+    switch (choice) {
+    case 0:
+        break;
+    case 1: {
+        ((cFEVideoOptions*)owner)->Unk804DE558();
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name, owner);
+        break;
+    }
+    }
+}

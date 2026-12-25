@@ -128,7 +128,8 @@ public:
         mUnk614 = value;
         mUnk618 = pad;
     }
-    void SetUnk648(int value) { mUnk648 = value; }
+    void SetStealBatter(int batter) { mStealBatter = batter; }
+    void SetShowsGameStats(int shows) { mShowsGameStats = shows; }
     // The home games of the day that the user plans a promotion for; the second one is -1 when there
     // is none.
     void GetPromotionGames(int* game, int* secondGame)
@@ -238,17 +239,18 @@ public:
     int mUnk614;
     int mUnk618;
     int mMoundVisit;              // 0x61C what the overlay of a mound visit tells, an eMoundVisit
-    int mUnk620;
-    int mUnk624;
-    int mUnk628;
-    int mUnk62C;
+    int mPlayerToReplace;         // 0x620 on LINEUPPINCHHITTER, or 0
+    int mIsStealOrdered;          // 0x624 FSIMPERATBAT: the user has told a runner to steal
+    int mStealBatter;             // 0x628 and who was at bat then
+    unsigned short* mSimText;     // 0x62C what has happened in FSIMPERATBAT's game, while another
+                                  //       screen is up
     int mFreeAgentRound; // 0x630 of offers
     int mOffseasonStep; // 0x634 how many rows of the off-season's menu are done
     int mUnk638;
     int mUnk63C;
     int mDay;                     // 0x640 day of the season to show
     int mUnk644;
-    int mUnk648;
+    int mShowsGameStats;          // 0x648 players are shown with their game that is set up or simulated
     int mStadiumUpgrade;          // 0x64C the part of the ballpark to build up
     int mPromotionGame;           // 0x650 the home game that CSPROMOTIONS plans for,
     int mPromotionSecondGame;     // 0x654 and the second one of that day or -1

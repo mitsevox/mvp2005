@@ -5,10 +5,13 @@
 
 #include "common/frontend/fescreen.h"
 
-// Simulates a game of the franchise inning by inning, with the options when to step in. In
-// progress.
+// Simulates a game of the franchise play by play while the user watches the line score and the two
+// pitchers. The user picks how fast it goes, and can step in to play on or to give orders.
 class cFEFsimperinning : public cFEMenuScreen {
 public:
+    // What the buttons work on.
+    enum { MODE_WATCH, MODE_INTERVENE };
+
     cFEFsimperinning(const char* name, bool visible, bool enabled, int x, int y, int width,
                      int height, int layer);
 
@@ -22,17 +25,34 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
+    void SetMode(int mode);
     void UpdateNavBar();
 
 private:
-    int mUnk134;
-    char mPad138[0x18]; // Not read yet.
+    enum eCommand { COMMAND_ACCEPT, COMMAND_BACK, COMMAND_SWAP_STATISTICS };
+    enum { SPEED_SLOW, SPEED_NORMAL, SPEED_FAST, NUM_SPEEDS };
+
+    static const float sPlayTimes[NUM_SPEEDS]; // seconds from one play to the next
+
+    int mMode;
+    int mIsGameOver; // stays 0: Update keeps the answer of the simulator to itself
+    unsigned int mTeam; // the user's, or the all-star team of its league
+    int mGame; // its place in the schedule, or kNoGame
+    float mTime; // since the last play
+    int mSpeed;
+    int mUserSide;
     cFEGroup* mOptions;
-    char mPad154[0x10]; // Not read yet.
-    float mUnk164;
-    char mPad168[0x10]; // Not read yet.
+    cFEShapeList* mHomeLogo;
+    cFEShapeList* mAwayLogo;
+    cFEShapeList* mRightTeam;
+    cFEShapeList* mLeftTeam;
+    float mRatingBoost; // how far the home club's ratings are raised, when the screen was built
+    cFEGroup* mRightPlayer;
+    cFEGroup* mLeftPlayer;
+    int mHomePitcher;
+    int mAwayPitcher;
 };
 
 #endif

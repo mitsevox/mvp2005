@@ -52,7 +52,7 @@ void cFELineupPinchHitter::OnEnter() {
     mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 1, 1, 0);
     mPlayerInfoBar->SetPage(0, 9281);
     mPlayerInfoBar->SetPage(1, 9281);
-    mPlayerToReplace = cFESettings::Get()->mData.mUnk620;
+    mPlayerToReplace = cFESettings::Get()->mData.mPlayerToReplace;
     mMustReplace = mPlayerToReplace != 0;
     mIsDefensiveSub = mPlayerToReplace != 0;
     mIsDefensiveSub |= cFESettings::Get()->mStamp == FE_STAMP_DEFENSIVE_SUB;
@@ -515,7 +515,7 @@ void cFELineupPinchHitter::SwapPlayers(int row1, int row2) {
     PlayerPosition position = team->FindPositionByPlayer(mPlayers1[row1]);
     state->Substitute(side, position, rosterIndex);
     if (mIsDefensiveSub == true && mMustReplace == true) {
-        cFESettings::Get()->mData.mUnk620 = 0;
+        cFESettings::Get()->mData.mPlayerToReplace = 0;
         mNavBar->AddBack();
         mMustReplace = false;
     }

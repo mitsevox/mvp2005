@@ -183,6 +183,8 @@ public:
     // Takes the player's answer: the tag of the record that was picked. Whether it was expected.
     int Answer(int tag); // 0x801723F8
     int GetUnk118() const { return mUnk118; }
+    void SetUnk40(int value) { mUnk40 = value; }
+    void SetUnk44(int value) { mUnk44 = value; }
     void SetUnk48(int value) { mUnk48 = value; }
     void SetUnk4C(int value) { mUnk4C = value; }
 
@@ -195,7 +197,8 @@ private:
     unsigned char mUnknown18[4]; // Unresolved word before the checksum regions.
     cEncodedRecord::Segment mRegions[kRegionCount];
     cTextRecordCollection* mTextCollection;
-    unsigned char mUnknown40[8]; // Unresolved words before the two flags.
+    int mUnk40; // Set with the next one for the options that are loaded when the game starts.
+    int mUnk44;
     int mUnk48; // Set when the options and the profiles are handled.
     int mUnk4C; // Set when a season is loaded.
     unsigned char mUnknown50[4]; // The word before the input text presence flag.
