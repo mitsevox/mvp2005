@@ -157,7 +157,8 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
   (docs/compiler.md "Compiler-made functions"). It has no source of its own: its compiled side is
   gathered from the other objects (`tools/linkonce_pool.py`). It is not one EA object: ngcld kept
   one copy of each weak function, in the link order of the objects that emitted them. It splits by
-  owning object once those objects are split.
+  owning object once those objects are split. The class tables, the other weak sections, are split
+  that way: 31 units `linkonce/vtables/<object>.s`, 0x806492A8..0x80686860 of `.data`.
 - **25 EAGL render methods**, 0x80365C10..0x80377048, 4 functions each, ending in a static
   initializer. Each static constructor registers the method with EAGL::RenderMethod under a name
   string ("Texture_Skin", "MVPField"), which is also the file's name in the disc's `libmatz.a`
@@ -326,8 +327,8 @@ Left in dtk's auto units:
 - **The two mode-code objects' data.** Their `.text` follows the SDK, but their `.rodata` and `.bss`
   sit before the libraries' data. dtk derives one link order from all sections, so it rejects these
   cuts as a cycle. The scorecard still lists them.
-- **`.data`.** Vtables and pooled data interleave there, and four game objects read no `.data` of
-  their own, so read order alone can't cut it. It needs its own method. The seven `gc` files have
+- **`.data`.** Four game objects read no `.data` of their own, so read order alone can't cut it. It
+  needs its own method. The class tables at its end are cut (2026-12-25). The seven `gc` files have
   theirs since they link (2026-12-23): it stands in the order of their `.text`.
 - **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
   `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects static

@@ -469,6 +469,28 @@ def GameObject(status: bool, unit: str) -> Object:
     )
 
 
+# The vtables that one game object gave the original (tools/linkonce_vtables.py): a unit of their own,
+# gathered from the object we compile for that file. Matching when all of them are there and right.
+def VtablesObject(status: bool, source: str) -> Object:
+    unit = f"linkonce/vtables/{source.rsplit('.', 1)[0]}.s"
+    return Object(
+        status,
+        unit,
+        gathered_by=Path("tools/linkonce_vtables.py"),
+        gathered_from=source,
+        progress_category="ealib" if source.startswith(("gamelib/", "eagl/")) else "game",
+        gather_args=["--unit", unit, *(["--strict"] if status else [])],
+        post_build_implicit=[
+            Path("tools/linkonce_pool.py"),
+            Path("tools/linkonce_data.py"),
+            Path("tools/literal_check.py"),
+            Path("tools/strip_unused.py"),
+            Path("config") / config.version / "splits.txt",
+            Path("config") / config.version / "symbols.txt",
+        ],
+    )
+
+
 # An EAGLAnim file: in the EAGL library list, built with cflags_eaglanim.
 def EaglAnimObject(status: bool, unit: str) -> Object:
     obj = GameObject(status, unit)
@@ -1006,6 +1028,39 @@ config.libs = [
                     Path("config") / config.version / "symbols.txt",
                 ],
             ),
+            # The vtables, which ngcld put after every object's .data: one run for each game object,
+            # in link order (docs/compiler.md "Vtables").
+            VtablesObject(Matching, "gc/cardsession.cpp"),
+            VtablesObject(Matching, "gc/nativepad.cpp"),
+            VtablesObject(NonMatching, "common/audio/audio_all.cpp"),
+            VtablesObject(NonMatching, "common/database/database_all.cpp"),
+            VtablesObject(NonMatching, "common/frontend/frontend_all.cpp"),
+            VtablesObject(NonMatching, "gc/exception/exception_all.cpp"),
+            VtablesObject(NonMatching, "common/script/script_all.cpp"),
+            VtablesObject(NonMatching, "unk/unk_8016FF40.cpp"),
+            VtablesObject(Matching, "common/ai/ai_all.cpp"),
+            VtablesObject(Matching, "common/ai/batter/batter_all.cpp"),
+            VtablesObject(NonMatching, "common/ai/fielder/fielder_all.cpp"),
+            VtablesObject(NonMatching, "common/ai/pitcher/pitcher_all.cpp"),
+            VtablesObject(Matching, "common/ai/player/player_all.cpp"),
+            VtablesObject(Matching, "common/ai/runner/runner_all.cpp"),
+            VtablesObject(NonMatching, "common/animation/animation_all.cpp"),
+            VtablesObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
+            VtablesObject(NonMatching, "common/camera/camera_all.cpp"),
+            VtablesObject(Matching, "common/input/input_all.cpp"),
+            VtablesObject(Matching, "common/geomlib/geomlib_all.cpp"),
+            VtablesObject(NonMatching, "common/interface/interface_all.cpp"),
+            VtablesObject(NonMatching, "common/render/render_all.cpp"),
+            VtablesObject(Matching, "unk/unk_803249D4.cpp"),
+            VtablesObject(NonMatching, "common/debug/debug_all.cpp"),
+            VtablesObject(NonMatching, "common/frontend/screens/screens_all.cpp"),
+            VtablesObject(NonMatching, "common/tourneylogic/tourneylogic_all.cpp"),
+            VtablesObject(NonMatching, "gamelib/corelib/Unk80377048.cpp"),
+            VtablesObject(NonMatching, "gamelib/animlib/Unk8037B3AC.cpp"),
+            VtablesObject(Matching, "eagl/Unk803BA9DC.cpp"),
+            VtablesObject(NonMatching, "eagl/Unk803BD944.cpp"),
+            VtablesObject(Matching, "eagl/rendercontext.cpp"),
+            VtablesObject(Matching, "eagl/texturerc.cpp"),
         ],
     ),
     # EA's gamelib (C:/mvp2004/libraries/gamelib/source/), linked after the render methods: two
@@ -1173,6 +1228,7 @@ config.libs = [
             SdkObject(Matching, "dolphin/os/OSSync.c"),
             SdkObject(Matching, "dolphin/os/OSThread.c"),
             SdkObject(Matching, "dolphin/os/OSTime.c"),
+            SdkObject(Matching, "dolphin/os/OSUtf.c"),
             SdkObject(Matching, "dolphin/os/__ppc_eabi_init.c"),
         ],
     ),
@@ -1345,6 +1401,7 @@ config.libs = [
             Object(Matching, "libsn/FSasync.c"),
             Object(Matching, "libsn/sndvd.c"),
             Object(Matching, "libsn/dummy.c"),
+            Object(NonMatching, "libsn/tors.c"),
         ],
     ),
     SnLib(

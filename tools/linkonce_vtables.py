@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Take the vtables that one game object gave the original into an object of their own.
+
+GCC 2.95 puts each vtable in a weak `.gnu.linkonce.d._vt.<class>` section. SN's ngcld put them all
+after every object's .data, object by object in link order, and kept the first copy of each class
+(docs/compiler.md "Vtables"). So each game object has one unbroken run of them, and each run is a unit:
+linkonce/vtables/<path of the game object>.s. `linkonce_data.py` takes the tables out of our objects,
+because dtk cannot give a game object a range that far back.
+
+This tool makes the compiled side of such a unit. For every vtable symbols.txt names in the unit's
+range, in address order, it takes the copy of that one game object. It does not look for a copy in
+another object: a table that ours does not make there stays absent. It adds no data. A copy stays absent
+too when a pointer in it does not reach the address the original's has, because objdiff compares the
+numbers and not where a pointer goes. The build prints how many are absent; --verbose, and a build that
+fails, says which and why.
+
+A unit whose tables are all there is Matching in configure.py: the game then links this object, and
+main.dol: OK proves every number and every pointer of it. With --strict (configure.py passes it for
+those units) an absent table fails the build.
+
+usage: linkonce_vtables.py --unit <unit> [--strict] [--verbose] --out <object> @<file naming the game object's file>
+"""
+import argparse
+import os
+from pathlib import Path
+import struct
+import sys
+
+from linkonce_data import ROOT, VER, dol_reader
+from linkonce_pool import STB_GLOBAL, Pool, Section, named
+from literal_check import R_PPC_ADDR32, Elf, Symbols
+from strip_unused import unit_ranges
+
+PREFIX = ".gnu.linkonce.d."
+STT_OBJECT = 1
+
+
+def pointers(path, elf, index):
+    """[(offset, name, addend)] of the pointers in a vtable's section, the empty first entries aside."""
+    found = []
+    for off, typ, sym, addend in elf.relocs.get(index, []):
+        target = named(path, elf, elf.symbols[sym], addend)
+        if typ != R_PPC_ADDR32 or not target:
+            sys.exit(f"linkonce_vtables: {path}: {elf.sections[index]['name']}+{off:#x} is not a pointer to a function")
+        found.append((off, *target))
+    return found
+
+
+def wrong_pointer(address, found, symbols, read):
+    """What is wrong with the first pointer that does not reach the original's address, or None."""
+    for off, name, addend in found:
+        reached, = struct.unpack(">I", read(address + off, 4))
+        if name not in symbols.by_name:
+            return f"it has {name} at +{off:#x}, which symbols.txt does not name"
+        if reached not in [a + addend for a in symbols.by_name[name]]:
+            return f"it has {name} at +{off:#x} and the original has {reached:#010x}"
+    return None
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Take one game object's vtables into an object of their own.")
+    parser.add_argument("--unit", required=True)
+    parser.add_argument("--strict", action="store_true")
+    parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("object", help="@file with the game object's path")
+    args = parser.parse_args()
+    (start, end), = unit_ranges(args.unit)[".data"]
+    symbols, read = Symbols(os.path.join(ROOT, "config", VER, "symbols.txt")), dol_reader()
+    path, = Path(args.object.lstrip("@")).read_text().split()
+    elf = Elf(path)
+    ours = {s["name"][len(PREFIX):]: i for i, s in enumerate(elf.sections) if s["name"].startswith(PREFIX)}
+
+    pool = Pool()
+    data = Section(".data", False)
+    pool.sections = {".data": data}
+    absent, kept = [], 0
+    for address, (name, size) in sorted(symbols.by_address.items()):
+        if not start <= address < end:
+            continue
+        if name not in ours:
+            absent.append(f"{name}: absent, our object does not make it")
+            continue
+        found = pointers(path, elf, ours[name])
+        wrong = wrong_pointer(address, found, symbols, read)
+        if wrong:
+            absent.append(f"{name}: left out, {wrong}")
+            continue
+        body = bytearray(elf.section_bytes(ours[name]))
+        for off, _, _ in found:
+            body[off:off + 4] = bytes(4)  # SN's assembler leaves a number under each pointer
+        at = data.add(body, 8)
+        kept += 1
+        pool.symbols["", name] = (name, at, len(body), STB_GLOBAL, STT_OBJECT, ".data")
+        for off, target, addend in found:
+            data.relocs.append((at + off, R_PPC_ADDR32, pool.external(target), addend))
+    pool.write(args.out)
+    if absent:
+        print(f"linkonce_vtables: {args.unit}: {len(absent)} of {len(absent) + kept} tables are absent",
+              file=sys.stderr)
+    if args.verbose or args.strict:
+        for line in absent:
+            print(f"  {line}", file=sys.stderr)
+    if absent and args.strict:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
