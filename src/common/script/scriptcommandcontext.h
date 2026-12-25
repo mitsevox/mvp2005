@@ -93,8 +93,7 @@ public:
     }
 };
 
-// The retail constructor builds cParsable before installing the sequence table.
-// In progress. The sequence's playback interface is only partially modeled.
+// The commands of one track of a script, in the order in which they run.
 class cScriptTrackSequence : public cParsable {
 public:
     cScriptTrackSequence();
