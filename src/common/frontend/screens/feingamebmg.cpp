@@ -120,7 +120,7 @@ inline bool cFEIngameBMG::CanShowPitchTypes() {
     return can;
 }
 
-// Writes how far a home run went over the field and lets it fade. Starts the screen again when the
+// Writes how far a long hit went over the field and lets it fade. Starts the screen again when the
 // next batter stands on the other side of the plate. With the trail of the pitches turned on, the
 // player can hold a button before the pitch: the game then stands still and shows which color each
 // pitch has.

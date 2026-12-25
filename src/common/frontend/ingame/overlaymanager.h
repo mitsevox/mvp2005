@@ -60,6 +60,9 @@ public:
 
 class cOverlayManager : public cAnimClient {
 public:
+    // Stands for no event where a game event's code is kept.
+    enum { NO_EVENT = 0xC7 };
+
     cOverlayManager(cTPScene** scenes, int count);
     // Whether a game or a practice has made its overlays.
     static bool Exists();
@@ -139,8 +142,6 @@ protected:
     // Whether an event waits.
     bool HasKeptEvent() const { return mKeptEvent != NO_EVENT; }
     int GetPayloadSize(int event);
-
-    enum { NO_EVENT = 0xC7 };
 
     int mSceneCount;                // 0x24
     int mFinished;                  // 0x28
