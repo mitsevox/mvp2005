@@ -39,7 +39,7 @@ void cFESearchTbs::OnEnter() {
     mSpinList = mSpin->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
     mNavBar->Attach(this);
     mNavBar->AddBack(COMMAND_BACK);
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 0, 1, 0);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, false, true, false);
     mSpinList->Clear();
     mSpinList->Add(16310, TEAMS_ALL);
     mSpinList->Add(16311, TEAMS_MAJORS);

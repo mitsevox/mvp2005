@@ -8,6 +8,540 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/animation/catchgoal.h"
 #include "common/animation/chooser.h"
+#include "common/clamp.h"
+#include "gc/exception/floatcolor.h"
+
+extern "C" int fn_801F53A4(cLivePlayAI* ai, const COORD3* from, const COORD3* to, COORD3* normal,
+                           COORD3* way);
+
+// Seconds from picking up the ball to letting go of the throw to first.
+float gFirstThrowDelay = 0.75f;
+
+// Has the selected fielder field a batted ball, on the ground or once it has bounced. An outfielder
+// the user plays gets half a second more of help from the game in play state 1, and in state 2
+// while the ball is not thrown. Without a user an outfielder first waits in their stance as long as
+// their record says. When the user takes the fielder over, nothing more is queued.
+// When the way to the ball is not clear they go somewhere else first: in play state 1 to the
+// record's first point, in their wait and 70 percent of the time left, and in another state to a
+// point three feet off what is in the way and four feet along it. When a wall stands within 12
+// feet of the pickup, on the line from home through it, they field the ball at the wall.
+void cLivePlayAI::FieldBall()
+{
+    cPlayer* fielder = GetTaskPlayer();
+    cBallActor* ball = mBall;
+    FielderPositionRecord* record = &mPredictions.mPositions[mTaskFielderSlot];
+    float wait = 0.0f;
+    if (IsUserFielding() == 1) {
+        if (IsOutfieldSlot(mTaskFielderSlot) == 1
+            && (mSituation.mUnk0 == 1 || (mSituation.mUnk0 == 2 && ball->mAction != BALL_THROWN)))
+            mAssistTime += 0.5f;
+    } else if (record->mUnk54 > 0.0f) {
+        if (IsOutfieldSlot(mTaskFielderSlot))
+            QueueFacingTaskIfReady(record->mUnk54, 1, 0, 3, 3);
+        wait = record->mUnk54;
+    }
+    PickupPlan plan = PlanPickup(ball, fielder, record);
+    mSituation.mUnk3C = 1;
+    if (StartUserCatch(fielder->mInt460, plan.mTime, &plan.mPoint) == 1)
+        return;
+    COORD3 normal = gZeroCoord3;
+    COORD3 way = gZeroCoord3;
+    if (!fn_801F53A4(this, &fielder->mPosition, &plan.mPoint, &normal, &way)) {
+        if (mSituation.mUnk0 == 1) {
+            float time = record->mArrivalTime;
+            if (time > plan.mTime)
+                time = plan.mTime;
+            time -= mScene->GetFrameTime();
+            time *= 0.7f;
+            time += wait;
+            time += mScene->GetFrameTime();
+            QueueTask27(&record->mPosition, -1.0f, time, 3, kPaceSprint);
+        } else {
+            const float off = 36.0f;
+            const float along = 48.0f;
+            COORD3 point = plan.mPoint;
+            point = Add(Add(point, Scale(normal, off)), Scale(way, along));
+            QueueTask27(&point, -1.0f, -1.0f, 3, kPaceAllOut);
+        }
+    }
+    const float reach = 144.0f;
+    const float height = 6.0f;
+    COORD3 out = Normalize(plan.mPoint);
+    COORD3 from = Subtract(plan.mPoint, Scale(out, reach));
+    COORD3 to = Add(plan.mPoint, Scale(out, reach));
+    from.y = height;
+    to.y = height;
+    COORD3 hit = gZeroCoord3;
+    if (FindWallBetween(&from, &to, &normal, &hit, 0.0f) == 1) {
+        FieldBallAtWall(&hit, &normal);
+        return;
+    }
+    float left = plan.mTime - mScene->GetFrameTime();
+    if (left < 0.0f)
+        left = 0.0f;
+    COORD3 velocity = ball->GetVelocityAfter(left);
+    int kind = record->mUnk4C == 1 ? 19 : 18;
+    FielderTask* task = mTaskFielder->Add();
+    task->SetCode(9, 16);
+    task->mUnk9C = 1;
+    task->mUnkC = plan.mPace;
+    task->mUnk8 = plan.mUnk14;
+    task->mUnk10 = 9;
+    task->mUnk84 = plan.mTime;
+    task->mUnk98 = 1;
+    task->mUnk80 = task->mUnk84 + 5.0f / 60.0f;
+    task->mUnk44 = plan.mPoint;
+    task->mUnk50 = Negate(velocity);
+    task->mUnk94 = 1;
+    task->mUnk74 = velocity;
+    task->mUnk24 = kind;
+    task->mBobbles = fielder->RollBobble();
+    task->mDrops = fielder->RollDrop();
+    task->mFailsToCatch = 0;
+    mSituation.mUnk78 = task->mUnk84;
+    mSituation.mSelectedFielderSlot = mTaskFielderSlot;
+    mSituation.mUnk7C = task->mUnk44;
+    mSituation.mUnk70 = 1;
+    COORD3 ground = task->mUnk44;
+    DrawDebugCylinder(ground, cFloatColor(245, 5, 45, 255), 15.0f, 6.0f);
+}
+
+// Plans where and when a fielder picks up a batted ball. An infielder may wait for it, to throw the
+// batter out at first with little to spare: in play state 1, when the batter is the only runner or
+// two are out, when their record's first point is low enough to reach, and when they get there no
+// sooner than to its second one. Everybody else goes to the second point.
+PickupPlan cLivePlayAI::PlanPickup(cBallActor* ball, cPlayer* fielder,
+                                   const FielderPositionRecord* record)
+{
+    PickupPlan plan;
+    bool infielder = IsOutsideOutfield(fielder->mInt460);
+    bool firstOnly = !HasRunnerForTest(1) || GetOutCount() == 2;
+    bool reachable = record->mArrivalTime >= 0.0f
+        && record->mPosition.y <= fielder->GetFieldingTuning()->GetReachHeight();
+    if (infielder == true && reachable == true && record->mArrivalTime < record->mUnk44) {
+        plan.mPoint = record->mUnk38;
+        plan.mTime = record->mUnk44;
+        plan.mPace = record->mUnk58;
+        plan.mUnk14 = 3;
+    } else if (infielder == true && reachable == true && firstOnly == true
+               && mSituation.mUnk0 == 1) {
+        plan = PlanThrowToFirst(ball, fielder, record);
+    } else {
+        plan.mPoint = record->mUnk38;
+        plan.mTime = record->mUnk44;
+        plan.mPace = record->mUnk58;
+        plan.mUnk14 = 3;
+    }
+    return plan;
+}
+
+// Plans the latest pickup after which a throw still gets to first 0.85 seconds before the batter.
+// The pickup lies between the record's second point and its first, or the ball's place 1.2 seconds
+// after the second when the first comes later than that. When a throw from the soonest pickup is
+// too late the fielder picks the ball up there, and when one from the latest is in time, there. In
+// between it guesses by the share of the time, up to six times, until a throw comes within a
+// quarter of a second, and takes the soonest one left when none does.
+PickupPlan cLivePlayAI::PlanThrowToFirst(cBallActor* ball, cPlayer* fielder,
+                                         const FielderPositionRecord* record)
+{
+    PickupPlan soonest;
+    PickupPlan latest;
+    float soonestArrival;
+    float latestArrival;
+    const float margin = 0.85f;
+    const float close = 0.25f;
+    const float gap = 1.2f;
+    const float maxTries = 5.0f;
+    float batterTime = GuessBatterTime(fielder);
+    batterTime -= margin;
+    soonest.mTime = record->mUnk44;
+    soonest.mPoint = record->mUnk38;
+    if (record->mArrivalTime < record->mUnk44 + gap) {
+        latest.mTime = record->mArrivalTime;
+        latest.mPoint = record->mPosition;
+    } else {
+        latest.mTime = record->mUnk44 + gap;
+        latest.mPoint = ball->GetPositionAfter(latest.mTime - mScene->GetFrameTime());
+    }
+    bool found = false;
+    int tries = 0;
+    soonestArrival = GetThrowArrival(fielder, &soonest);
+    latestArrival = GetThrowArrival(fielder, &latest);
+    PickupPlan best;
+    while (!found) {
+        if (Abs(latestArrival - batterTime) < close) {
+            best = latest;
+            found = true;
+        } else if (Abs(soonestArrival - batterTime) < close) {
+            best = soonest;
+            found = true;
+        } else if (soonestArrival > batterTime || tries > maxTries) {
+            best = soonest;
+            found = true;
+        } else if (latestArrival < batterTime) {
+            best = latest;
+            found = true;
+        } else {
+            PickupPlan middle;
+            float arrival;
+            float share = (batterTime - soonestArrival) / (latestArrival - soonestArrival);
+            middle.mTime = soonest.mTime + (latest.mTime - soonest.mTime) * share;
+            tries++;
+            middle.mPoint = ball->GetPositionAfter(middle.mTime - mScene->GetFrameTime());
+            arrival = GetThrowArrival(fielder, &middle);
+            if (arrival < batterTime) {
+                soonest = middle;
+                soonestArrival = arrival;
+            } else {
+                latest = middle;
+                latestArrival = arrival;
+            }
+        }
+    }
+    best.mPace = record->mUnk58;
+    best.mUnk14 = 3;
+    return best;
+}
+
+// When the fielder thinks the batter gets to first, on the scene's clock. The guess of the time
+// left is off by up to 11 percent for the worst fielder and 1 percent for the best.
+float cLivePlayAI::GuessBatterTime(cPlayer* fielder)
+{
+#line 423 "/mvp2004/source/common/ai/fielder/liveplaycatchball.cpp"
+    float error = mScene->RandomFloat(0.2f, __FILE__, __LINE__) + -0.1f;
+    error *= 1.1f - fielder->mFielding;
+    error += 1.0f;
+    float time = mScene->mUnk700->mRunnerAI->EstimateRunnerTime(kSlotBatter, BASE_FIRST);
+    time *= error;
+    return time + mScene->GetFrameTime();
+}
+
+// When a throw made after a planned pickup would get to first, on the scene's clock, with the
+// throw meter at its highest.
+float cLivePlayAI::GetThrowArrival(cPlayer* fielder, const PickupPlan* plan)
+{
+    COORD3 target = kBasePositions[BASE_FIRST];
+    cBallActor* ball = mBall;
+    target.y = fielder->GetFieldingTuning()->GetThrowTargetHeight();
+    float time = plan->mTime + gFirstThrowDelay;
+    const float speed = 60.0f;
+    float throwSpeed =
+        fielder->GetHardestThrowSpeed(Length(Subtract(plan->mPoint, target)), speed);
+    time += ball->GetThrowTime(fielder, plan->mPoint, target, throwSpeed);
+    return time;
+}
+
+// Has the selected fielder catch a fly ball at their record's catch point. When the user takes the
+// fielder over, nothing more is queued. An outfielder the user plays gets half a second more of
+// help from the game in play state 1, and without a user an outfielder first waits as long as
+// their record says. When a wall stands within ten feet of the catch, on the line from home
+// through it, they catch the ball at the wall.
+void cLivePlayAI::CatchFly()
+{
+    cPlayer* fielder = GetDefender(mTaskFielderSlot);
+    FielderPositionRecord* record = &mPredictions.mPositions[mTaskFielderSlot];
+    if (StartUserCatch(mTaskFielderSlot, record->mUnk18, &record->mUnk8) == 1)
+        return;
+    mPredictions.mUnk0 = 1;
+    mSituation.mUnk3C = 1;
+    mPredictions.mUnk8 = 0;
+    if (IsUserFielding() == 1) {
+        if (IsOutfieldSlot(mTaskFielderSlot) == 1 && mSituation.mUnk0 == 1)
+            mAssistTime += 0.5f;
+    } else if (record->mUnk54 > 0.0f && IsOutfieldSlot(mTaskFielderSlot)) {
+        QueueFacingTaskIfReady(record->mUnk54, 1, 0, 3, 3);
+    }
+    const float reach = 120.0f;
+    const float height = 6.0f;
+    COORD3 out = Normalize(record->mUnk8);
+    COORD3 from = Subtract(record->mUnk8, Scale(out, reach));
+    COORD3 to = Add(record->mUnk8, Scale(out, reach));
+    from.y = height;
+    to.y = height;
+    COORD3 hit = gZeroCoord3;
+    COORD3 normal = gZeroCoord3;
+    if (FindWallBetween(&from, &to, &normal, &hit, 0.0f) == 1) {
+        CatchFlyAtWall(&hit, &normal);
+        return;
+    }
+    float left = record->mUnk18 - mScene->GetFrameTime();
+    COORD3 velocity = mBall->GetVelocityAfter(left);
+    FielderTask* task = mTaskFielder->Add();
+    task->mCode = 9;
+    task->mUnk4 = 16;
+    task->mUnk9C = 1;
+    task->mUnkC = record->mUnk58;
+    task->mUnk8 = 3;
+    task->mUnk10 = 9;
+    task->mUnk84 = record->mUnk18;
+    task->mUnk98 = 1;
+    task->mUnk80 = task->mUnk84 + 5.0f / 60.0f;
+    task->mUnk44 = record->mUnk8;
+    task->mUnk50 = Negate(velocity);
+    task->mUnk94 = 1;
+    task->mUnk74 = velocity;
+    task->mUnk24 = 20;
+    mSituation.mUnk78 = task->mUnk84;
+    mSituation.mSelectedFielderSlot = mTaskFielderSlot;
+    mSituation.mUnk7C = task->mUnk44;
+    mSituation.mUnk70 = 1;
+    task->mBobbles = fielder->RollBobble();
+    task->mDrops = fielder->RollDrop();
+    task->mFailsToCatch = 0;
+    COORD3 ground = task->mUnk44;
+    DrawDebugCylinder(ground, cFloatColor(245, 45, 45, 255), 15.0f, 6.0f);
+}
+
+// Has the selected fielder, the pitcher, go for a ball hit hard back at them. They never bobble or
+// drop it, but the worse they field, the more often they fail to catch it.
+void cLivePlayAI::CatchComebacker()
+{
+    FielderPositionRecord* record = &mPredictions.mPositions[mTaskFielderSlot];
+    float left = record->mArrivalTime - mScene->GetFrameTime();
+    COORD3 velocity = mBall->GetVelocityAfter(left);
+    FielderTask* task = mTaskFielder->Add();
+    task->SetCode(9, 16);
+    task->mUnk9C = 1;
+    task->mUnkC = record->mUnk58;
+    task->mUnk8 = 3;
+    task->mUnk10 = 9;
+    task->mUnk84 = record->mArrivalTime;
+    task->mUnk98 = 1;
+    task->mUnk80 = task->mUnk84 + 5.0f / 60.0f;
+    task->mUnk44 = record->mPosition;
+    task->mUnk50 = Negate(velocity);
+    task->mUnk94 = 1;
+    task->mUnk74 = velocity;
+    task->mUnk24 = 19;
+    mSituation.mUnk78 = task->mUnk84;
+    mSituation.mSelectedFielderSlot = mTaskFielderSlot;
+    mSituation.mUnk7C = task->mUnk44;
+    mSituation.mUnk70 = 1;
+    cPlayer* fielder = GetDefender(mTaskFielderSlot);
+    task->mUnk20 = 9;
+    task->mFailsToCatch = fielder->RollFailedCatch();
+    task->mBobbles = 0;
+    task->mDrops = 0;
+    COORD3 ground = task->mUnk44;
+    DrawDebugCylinder(ground, cFloatColor(245, 45, 5, 255), 15.0f, 6.0f);
+}
+
+// Has the selected fielder go for a ball and fail to catch it. They try at their record's first
+// point when it comes before the second and is low enough to reach, else at the second. An
+// outfielder first waits in their stance, and an infielder stands still, as long as the record
+// says.
+void cLivePlayAI::FailToCatchBall()
+{
+    FielderPositionRecord* record = &mPredictions.mPositions[mTaskFielderSlot];
+    if (record->mUnk54 > 0.0f) {
+        if (IsOutfieldSlot(mTaskFielderSlot))
+            QueueFacingTaskIfReady(record->mUnk54, 1, 0, 3, 3);
+        else
+            QueueTask38(record->mUnk54);
+    }
+    cPlayer* fielder = GetDefender(mTaskFielderSlot);
+    float reach = fielder->GetFieldingTuning()->GetReachHeight();
+    COORD3 point = gNoCoords;
+    float time = 0.0f;
+    if (record->mArrivalTime >= 0.0f && record->mArrivalTime < record->mUnk44
+        && record->mPosition.y <= reach) {
+        point = record->mPosition;
+        time = record->mArrivalTime;
+    } else {
+        point = record->mUnk38;
+        time = record->mUnk44;
+    }
+    FielderTask* task = mTaskFielder->Add();
+    task->SetCode(28, 23);
+    task->mUnk9C = 1;
+    task->mUnkC = record->mUnk58;
+    task->mUnk8 = 3;
+    task->mUnk10 = 9;
+    task->mUnk84 = time;
+    task->mUnk80 = task->mUnk84 + 5.0f / 60.0f;
+    task->mUnk98 = 1;
+    task->mUnk44 = point;
+    task->mUnk50 = Scale(mPredictions.mUnk55C, -1.0f);
+    task->mUnk94 = 1;
+    QueueTask41();
+}
+
+// Moves the catch of a task at the wall to where the fielder has to go for the ball. Nothing
+// changes when a wall is five feet high within two feet of the record's catch point, on the line
+// from home through it, and the catch is no higher than ten feet.
+// The new catch is where the ball comes down through ten feet, or through five feet when the wall
+// is lower than that, if it does. It is made when that point is close to where the ball goes over
+// the wall: within 1.5 feet of it, or 4.5 at the low wall. Farther away the fielder goes there and
+// fails to catch the ball, but at a low wall with a catch no higher than ten feet only within six
+// feet.
+void cLivePlayAI::AimWallCatch(FielderTask* task)
+{
+    FielderPositionRecord* record = &mPredictions.mPositions[mTaskFielderSlot];
+    const float reach = 24.0f;
+    const float height = 60.0f;
+    COORD3 out = Normalize(record->mUnk8);
+    COORD3 from = Subtract(record->mUnk8, Scale(out, reach));
+    COORD3 to = Add(record->mUnk8, Scale(out, reach));
+    from.y = height;
+    to.y = height;
+    COORD3 normal;
+    bool blocked = false;
+    if (FindWallBetween(&from, &to, &normal, 0, 0.0f))
+        blocked = true;
+    if (!blocked || task->mUnk44.y > 120.0f) {
+        COORD3 point = mPredictions.mTenFeetPoint;
+        float time = mPredictions.mTenFeetTime;
+        float near = 1.5f;
+        float far = 999.0f;
+        if (!blocked) {
+            point = mPredictions.mFiveFeetPoint;
+            time = mPredictions.mFiveFeetTime;
+            near = 4.5f;
+            far = 6.0f;
+            if (task->mUnk44.y > 120.0f)
+                far = 999.0f;
+        }
+        COORD3 over = mBall->GetPositionAfter(mPredictions.mOverWallTime - mScene->GetFrameTime());
+        if (time > 0.0f) {
+            float distance = FlatDistanceSquared(point, over);
+            if (distance < FEET_SQUARED(near)) {
+                task->mUnk44 = point;
+                task->mUnk84 = time;
+                task->mUnk80 = task->mUnk84 + 5.0f / 60.0f;
+                task->mFailsToCatch = 0;
+            } else if (distance < FEET_SQUARED(far)) {
+                task->mUnk44 = point;
+                task->mUnk84 = time;
+                task->mUnk80 = task->mUnk84 + 10.0f / 60.0f;
+                task->mFailsToCatch = 1;
+            }
+        }
+    }
+}
+
+// Has the selected fielder field a batted ball next to a wall, at their record's second point.
+void cLivePlayAI::FieldBallAtWall(const COORD3* hit, const COORD3* normal)
+{
+    FielderPositionRecord* record = &mPredictions.mPositions[mTaskFielderSlot];
+    float left = record->mUnk44 - mScene->GetFrameTime();
+    COORD3 velocity = mBall->GetVelocityAfter(left);
+    int kind = record->mUnk4C == 1 ? 19 : 18;
+    FielderTask* task = mTaskFielder->Add();
+    task->SetCode(10, 20);
+    task->mUnk9C = 1;
+    task->mUnkC = record->mUnk58;
+    task->mUnk8 = 3;
+    task->mUnk10 = 9;
+    task->mUnk84 = record->mUnk44;
+    task->mUnk98 = 1;
+    task->mUnk80 = task->mUnk84 + 5.0f / 60.0f;
+    task->mUnk44 = record->mUnk38;
+    task->mUnk50 = Negate(velocity);
+    task->mUnk94 = 1;
+    task->mUnk74 = velocity;
+    task->mUnk5C = *normal;
+    task->mUnk68 = *hit;
+    task->mUnk24 = kind;
+    AimWallCatch(task);
+    mSituation.mUnk78 = task->mUnk84;
+    mSituation.mSelectedFielderSlot = mTaskFielderSlot;
+    mSituation.mUnk7C = task->mUnk44;
+    mSituation.mUnk70 = 1;
+    mSituation.mUnk58++;
+}
+
+// Has the selected fielder catch a fly ball next to a wall, at their record's catch point.
+void cLivePlayAI::CatchFlyAtWall(const COORD3* hit, const COORD3* normal)
+{
+    FielderPositionRecord* record = &mPredictions.mPositions[mTaskFielderSlot];
+    float left = record->mUnk44 - mScene->GetFrameTime();
+    COORD3 velocity = mBall->GetVelocityAfter(left);
+    FielderTask* task = mTaskFielder->Add();
+    task->SetCode(10, 20);
+    task->mUnk9C = 1;
+    task->mUnkC = record->mUnk58;
+    task->mUnk8 = 3;
+    task->mUnk10 = 9;
+    task->mUnk84 = record->mUnk18;
+    task->mUnk98 = 1;
+    task->mUnk80 = task->mUnk84 + 5.0f / 60.0f;
+    task->mUnk44 = record->mUnk8;
+    task->mUnk50 = Negate(velocity);
+    task->mUnk94 = 1;
+    task->mUnk74 = velocity;
+    task->mUnk5C = *normal;
+    task->mUnk68 = *hit;
+    task->mUnk24 = 20;
+    AimWallCatch(task);
+    mSituation.mUnk78 = task->mUnk84;
+    mSituation.mSelectedFielderSlot = mTaskFielderSlot;
+    mSituation.mUnk7C = task->mUnk44;
+    mSituation.mUnk70 = 1;
+    mSituation.mUnk58++;
+}
+
+// Has the selected fielder leap at the wall for a ball at their record's catch point. The wall is
+// looked for within two feet of the catch, on the line from home through it; without one the way
+// out from home stands in for it. When the user takes the fielder over, nothing more is queued. An
+// outfielder the user plays gets half a second more of help from the game in play state 1. Without
+// a user an outfielder first waits in their stance, and an infielder stands still, as long as the
+// record says.
+void cLivePlayAI::LeapAtWall()
+{
+    FielderPositionRecord* record = &mPredictions.mPositions[mTaskFielderSlot];
+    mPredictions.mUnk0 = 1;
+    mPredictions.mUnk8 = 0;
+    mSituation.mUnk3C = 1;
+    if (StartUserCatch(mTaskFielderSlot, record->mUnk18, &record->mUnk8) == 1)
+        return;
+    if (IsUserFielding() == 1) {
+        if (IsOutfieldSlot(mTaskFielderSlot) == 1 && mSituation.mUnk0 == 1)
+            mAssistTime += 0.5f;
+    } else if (record->mUnk54 > 0.0f) {
+        if (IsOutfieldSlot(mTaskFielderSlot))
+            QueueFacingTaskIfReady(record->mUnk54, 1, 0, 3, 3);
+        else
+            QueueTask38(record->mUnk54);
+    }
+    float left = record->mUnk18 - mScene->GetFrameTime();
+    COORD3 velocity = mBall->GetVelocityAfter(left);
+    const float reach = 24.0f;
+    const float height = 6.0f;
+    COORD3 out = Normalize(record->mUnk8);
+    COORD3 from = Subtract(record->mUnk8, Scale(out, reach));
+    COORD3 to = Add(record->mUnk8, Scale(out, reach));
+    COORD3 normal = gZeroCoord3;
+    COORD3 hit = gZeroCoord3;
+    from.y = height;
+    to.y = height;
+    if (!FindWallBetween(&from, &to, &normal, &hit, 0.0f)) {
+        normal = out;
+        normal.y = 0.0f;
+    }
+    FielderTask* task = mTaskFielder->Add();
+    task->mCode = 11;
+    task->mUnk4 = 21;
+    task->mUnk9C = 1;
+    task->mUnkC = record->mUnk58;
+    task->mUnk8 = 3;
+    task->mUnk10 = 9;
+    task->mUnk84 = record->mUnk18;
+    task->mUnk98 = 1;
+    task->mUnk80 = task->mUnk84 + 5.0f / 60.0f;
+    task->mUnk44 = record->mUnk8;
+    task->mUnk5C = normal;
+    task->mUnk68 = hit;
+    task->mUnk50 = Negate(velocity);
+    task->mUnk94 = 1;
+    task->mUnk74 = velocity;
+    AimWallCatch(task);
+    mSituation.mUnk78 = task->mUnk84;
+    mSituation.mSelectedFielderSlot = mTaskFielderSlot;
+    mSituation.mUnk7C = task->mUnk44;
+    mSituation.mUnk70 = 1;
+    COORD3 ground = task->mUnk44;
+    DrawDebugCylinder(ground, cFloatColor(45, 245, 45, 255), 7.0f, 6.0f);
+}
 
 // Finds somebody to cover the base of a fielder who goes for the batted ball, when it is some
 // runner's next base. When Unk801EA458 passes, a runner who has reached it counts too.
@@ -191,22 +725,22 @@ void LivePlayPredictions::Reset()
     mUnkC = -1.0f;
     mUnk5B8 = -1.0f;
     mUnk5BC = -1.0f;
-    mUnk5C4 = -1.0f;
+    mFiveFeetTime = -1.0f;
     mBallEventTime = -1.0f;
     mUnk5C8 = -1.0f;
     mUnk5DC = -1.0f;
-    mUnk5D4 = -1.0f;
+    mOverWallTime = -1.0f;
     mUnk5D8 = -1.0f;
     mUnk5B0 = -1.0f;
     mUnk520 = gZeroCoord3;
     mUnk52C = gZeroCoord3;
-    mUnk544 = gZeroCoord3;
+    mFiveFeetPoint = gZeroCoord3;
     mUnk550 = gZeroCoord3;
     mUnk55C = gZeroCoord3;
     mUnk568 = gZeroCoord3;
     mUnk580 = gZeroCoord3;
     mUnk58C = gZeroCoord3;
-    mUnk598 = gZeroCoord3;
+    mOverWallPoint = gZeroCoord3;
     mUnk5A4 = gZeroCoord3;
     mAction.Reset();
 }
@@ -227,9 +761,9 @@ void FielderTask::Reset()
     mUnk24 = 0;
     mUnkC0 = 0;
     mUnkC4 = 0;
-    mUnkB4 = 0;
-    mUnkB8 = 0;
-    mUnkBC = 0;
+    mBobbles = 0;
+    mDrops = 0;
+    mFailsToCatch = 0;
     mUnk9C = 0;
     mUnk94 = 0;
     mUnk98 = 0;

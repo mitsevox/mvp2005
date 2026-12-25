@@ -29,11 +29,12 @@ public:
     virtual void SetPressed(bool pressed);
     virtual void SetEnabled(bool enabled);
     virtual void SetSelected(bool selected);
-    virtual void Unk0A8(float value);
 
     // Without find, the picture looks for the texture whenever it draws.
     virtual void SetTexture(const char* name, bool find);
     virtual const char* GetTexture() { return mTexture; }
+    // Fades between nothing and the alpha the picture was made with.
+    virtual void Unk0A8(float value) { SetAlpha(value * mFullAlpha); }
     virtual void SetColor(const cFloatColor& color);
 
     void SetAngle(float angle);
@@ -65,7 +66,7 @@ private:
     EAGL::TAR* mImage;         // 0x7C
     COORD4 mImageArea;         // 0x80 the part of the texture that is the picture
     float mAngle;              // 0x90 in radians
-    float mUnk94;
+    float mFullAlpha;          // 0x94 the alpha it was made with
 };
 
 // A picture that shows one of several textures, picked by the value each was added with.

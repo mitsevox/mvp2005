@@ -32,9 +32,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// Shows what the scouts report about a player in the given group.
-extern "C" void fn_80129A44(cFEGroup* group, unsigned int player);
-
 // Starts with no team and with the parts of the screen not looked up yet.
 cFEFDraftPlayer::cFEFDraftPlayer(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
@@ -198,8 +195,9 @@ void cFEFDraftPlayer::OnEnter() {
     UpdateNavBar();
     bool isInOffseason = IsInOffseason();
     bool isRookieDraft = mMode == MODE_ROOKIE_DRAFT && mActiveGrid == mUnsignedGrid;
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, !isInOffseason, OnInfoChanged, isRookieDraft, 1, 1, 0,
-                                !mIsFranchise);
+    mPlayerInfoBar->ShowPlayers(0, 0, false,
+                                isInOffseason ? STATS_LAST_YEAR : STATS_THIS_YEAR, OnInfoChanged,
+                                isRookieDraft, true, true, false, !mIsFranchise);
     mPositionSpin->SetEnabled(true);
     mUnsignedGrid->SetEnabled(true);
     mTeamGrid->SetEnabled(true);
@@ -754,7 +752,7 @@ void cFEFDraftPlayer::ShowSelectedPlayer() {
                 if (player) {
                     cOnDemandManager::Get()->LoadFaceByKey(rookie->Get("FACE", true)->AsShape(),
                                                            player);
-                    fn_80129A44(rookie, player);
+                    cFEPlayerInfoBar::ShowScouting(rookie, player);
                     unsigned short name[256];
                     FormatPlayerName(name, player, FENAME_NUMBER_LAST | FENAME_POSITION);
                     rookie->Get("NAME", true)->AsText()->SetText(name);

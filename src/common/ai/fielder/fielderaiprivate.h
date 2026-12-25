@@ -71,6 +71,13 @@ struct cFielderCommand {
         SetHasDirection(1);
     }
     void SetHasDirection(int hasDirection) { mHasDirection = hasDirection; }
+    void SetCatchPoint(const COORD3& point) { mCatchPoint = point; }
+    void SetVelocity(const COORD3& velocity) { mVelocity = velocity; }
+    void SetUnk4C(const COORD3& point) { mUnk4C = point; }
+    void SetUnk58(const COORD3& point) { mUnk58 = point; }
+    void SetTime(float time) { mTime = time; }
+    void SetArrivalTime(float time) { mArrivalTime = time; }
+    void SetRunSpeed(float speed) { mRunSpeed = speed; }
 
     COORD3 GetDestination() { return mDestination; }
     COORD3 GetCatchPoint() { return mCatchPoint; }
@@ -184,8 +191,8 @@ public:
     void Reset();
     void ResetForPlay();
     void PreparePitch();
-    void Unk801DD98C(int);
-    void Unk801DDADC(cPlayer* player, bool refresh, int option);
+    void PlaceFielders(int spotMode);
+    void PlaceFielder(cPlayer* player, bool move, int spotMode);
     void RefreshDefaultDefensiveAssignments();
     void ResetCatcherWatchForLivePlay();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
@@ -224,14 +231,14 @@ public:
     void RumbleForCatch(int controller, float speed);
     void KeepFieldersOffWalls();
     void RestoreRecentFielderFlag();
-    void ForgetFieldingDistance()
+    void ForgetFielderTime()
     {
-        mFieldingDistanceCached = 0;
-        mFieldingDistance = 0.0f;
+        mFielderTimeKnown = 0;
+        mFielderTimeLeft = 0.0f;
     }
-    float GetCachedFieldingDistance();
+    float GetFielderTimeLeft();
     bool PassesMode7Check();
-    bool PassesFieldingDistanceCheck();
+    bool KnowsFielderTime();
     bool PassesRunnerLivePlayCheck();
     void OnFielderHurt(cPlayer* fielder, int kind);
     bool IsLivePlayControl196Active();
@@ -266,7 +273,10 @@ public:
     int Unk801E85D0(int, COORD3, COORD3*, float*, int*);
     bool ReadThrowBase(int slot, int* base, float* unused);
     int ReadPickoffInput(int, int* base, float*, int* safe);
+    bool UpdateThrowMeter(float time, int slot, int base, float* push);
     int WatchBaseControl(int slot, int ignoredBase);
+    bool ReadBaseRun(int slot, int* base, cPlayer** runner);
+    bool FindRunnerToChase(int slot, cPlayer** runner);
     void EnterMode5();
     void EnterMode7Unless8();
     void EnterMode8(int);
@@ -302,8 +312,8 @@ private:
     int mPrimaryFielderCount;      // 0x798
     int mSecondaryFielderSlots[3]; // 0x79C
     int mPrimaryFielderSlots[3];   // 0x7A8
-    int mFieldingDistanceCached;  // 0x7B4 zero until the distance has been computed
-    float mFieldingDistance;      // 0x7B8 negative when the cached distance is unavailable
+    int mFielderTimeKnown;         // 0x7B4 whether the next is worked out for this frame
+    float mFielderTimeLeft;        // 0x7B8 seconds until the selected fielder has the ball
 };
 
 // Whether a point is to the left of a line from home plate, looking out from there.
@@ -315,6 +325,14 @@ static inline bool IsLeftOf(COORD3 line, COORD3 point)
 inline void cFielderAI::ForgetRecentFielders()
 {
     mPrivate->mRecentFielders.Reset();
+}
+
+// The goal of a standing player's action, or 0 when the player is doing something else.
+static inline cActionGoalUnk2* GetStandGoal(cPlayerAction* action)
+{
+    if (action != 0)
+        return action->mKind == 2 ? (cActionGoalUnk2*)action->mPayload : 0;
+    return 0;
 }
 
 #endif

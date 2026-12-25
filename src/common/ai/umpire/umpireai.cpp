@@ -52,8 +52,6 @@ cStolenBaseEvent gHeldStolenBase;
 // The name the tuning record of the blown calls is filed under.
 static const unsigned int gBlownCallTunablesName = HashString("blowncall", 0);
 
-// Tests whether the ball lies on the foul side of either line from home plate.
-bool IsOutsideFoulLines(const COORD3& position);
 bool IsOutsideUmpireFieldBounds(const COORD3& position);
 bool IsNearMound(const COORD3& position);
 

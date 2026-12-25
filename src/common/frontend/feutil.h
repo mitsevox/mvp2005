@@ -203,6 +203,8 @@ void ShowFanHappiness(cFEGroup* group);
 void ShowHomeGame(cFEGroup* group, int game, unsigned int team);
 float GetClubValue();
 
+// How often a franchise can play each minigame of spring training in a season.
+enum { MAX_MINI_GAMES = 5 };
 int CountMiniGames(int miniGame);
 int GetMiniGamePoints(int player, int miniGame, int hand);
 int GetMiniGame(int stamp);

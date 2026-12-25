@@ -180,7 +180,8 @@ void cFEFOfferStatus::OnNavBar(int command, int pad) {
         if (selected >= 0) {
             cFreeAgentOffers* list = cSeason::Get()->mData.mOffers;
             mCell->SetHighlighted(true);
-            mPlayerInfoBar->ShowPlayers(list->GetPlayer(selected), 0, 0, 0, 0, 0, 1, 1, 1, 0);
+            mPlayerInfoBar->ShowPlayers(list->GetPlayer(selected), 0, false, STATS_LAST_YEAR, 0, 0,
+                                        true, true, true, false);
             mPlayerInfoBar->SelectSide(0, false);
             mPlayerInfoBar->ShowArrows(0, mCell->GetRowCount() > 1);
             mNavBar->Add(3, 14242, COMMAND_HIDE_PLAYER);

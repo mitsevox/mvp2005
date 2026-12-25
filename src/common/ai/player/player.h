@@ -471,6 +471,8 @@ public:
 
     float GetAssistTimeScale() { return sAssistTimeScale; }
     float GetStickAimCosine() { return sStickAimCosine; }
+    // How near a base, squared in inches, a fielder with the ball has to be to run to it.
+    float GetRunToBaseDistanceSquared() { return sRunToBaseFeet * 144.0f * sRunToBaseFeet; }
     float GetPlayTimeLimit() { return sPlayTimeLimit; }
     float GetRelayFeet() { return sRelayFeet; }
     float GetWindDownLeast() { return sWindDownLeast; }
@@ -482,16 +484,18 @@ public:
     float GetInfieldFeet() { return sInfieldFeet; }
     float GetShallowFeet() { return sShallowFeet; }
     float GetShallowTime() { return sShallowTime; }
-    // These three are in inches, as positions are.
+    // These four are in inches, as positions are.
     float GetThrowTargetHeight() { return sThrowTargetFeet * 12.0f; }
+    float GetReachHeight() { return sReachFeet * 12.0f; }
+    float GetSecondCatchHeight() { return sSecondCatchFeet * 12.0f; }
     float GetReturnExtraHeight() { return sReturnExtraFeet * 12.0f; }
     float GetRelayMinimumDistance() { return sRelayMinimumFeet * 12.0f; }
 
     static float sReturnExtraFeet;
     static float sThrowTargetFeet;
     static float sUnkD564;
-    static float sUnkD568;
-    static float sUnkD56C;
+    static float sReachFeet;
+    static float sSecondCatchFeet;
     static float sUnkD570;
     static float sAssistTimeScale;
     static float sUnkD578;
@@ -507,7 +511,7 @@ public:
     static float sUnkD5A0;
     static float sUnkD5A4;
     static float sUnkD5A8;
-    static float sUnkD5AC;
+    static float sRunToBaseFeet;
     static float sStickAimCosine;
     static float sUnkD5B4;
     static float sPlayTimeLimit;
@@ -788,6 +792,9 @@ public:
     // Sets +0x74; Reset goes through it.
     void SetFloat74(float v) { mFloat74 = v; }
     void SetFloat90(float v) { mFloat90 = v; }
+    float GetThrowAccuracy() const { return mThrowAccuracy; }
+    float GetFielding() const { return mFielding; }
+    int GetUnk94() const { return mInt94; }
     bool HasUnk94() const { return mInt94 != -1; }
 
     // Unknown; sets +0x80 to 0, +0x84 to -1 and +0x88 to 0. Reset calls it before its last
@@ -1965,15 +1972,15 @@ public:
     bool RollCatchTip(int catchKind);
     bool RollCleanCatch(int catchKind);
     int GetFieldingBand(float fielding);
-    bool Unk8024E468();
+    bool RollFailedCatch();
     bool RollBobble();
     bool RollDrop();
     bool RollPickoff(int);
     int GetPickoffBand(float pickoff);
-    // Whether a dive at target makes sense, given the player's heading and the square of the
-    // distance to go. Any of the three may be left out.
+    // Whether a dive at target makes sense, given the way back along the ball's path and the
+    // square of the ball's speed. Any of the three may be left out.
     bool CanDive(int byUser, const COORD3* target, const float* heading,
-                 const float* distanceSquared);
+                 const float* speedSquared);
     bool RollDive();
     // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
     // player itself.
