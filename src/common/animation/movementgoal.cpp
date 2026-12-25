@@ -1,6 +1,7 @@
 // Movement goals share the layout set by the retail action initializer at 0x8027A84C.
 // The grouping and original file edges in animation_all are provisional.
 #include "common/animation/movementgoal.h"
+#include "common/animation/animationsettings.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/catchgoal.h"

@@ -791,7 +791,7 @@ void FielderTask::Reset()
 }
 
 // EA's names of the tasks, by FielderTask::mCode. Nothing in the game prints them.
-const char* gFielderTaskNames[50] = {
+const char* gFielderTaskNames[NUM_FIELDER_TASKS] = {
     "Not In Use",
     "Manual",
     "ThrowToFielder",

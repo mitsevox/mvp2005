@@ -10,6 +10,7 @@
 #include "common/ai/runner/runattrib.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/animationmarkers.h"
+#include "common/animation/animationsettings.h"
 #include "common/animation/chooser.h"
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"

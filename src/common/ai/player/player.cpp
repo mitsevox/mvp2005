@@ -38,6 +38,7 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/animation/actiongoal5.h"
 #include "common/animation/animationmarkers.h"
+#include "common/animation/animationsettings.h"
 #include "common/animation/chooser.h"
 #include "common/animation/movegoal.h"
 #include "common/animation/userpickupballgoal.h"
@@ -4305,8 +4306,6 @@ float cPlayer::GetRunTime(const COORD3& point, int mode, int allowance)
 }
 
 extern unsigned int lbl_806242B0;
-
-extern bool gDisableNewUserControlLocomotion;
 
 // How long a fielder takes to get to a point and reach for the ball there, in seconds. ball is
 // where a dive would be aimed, and facing the way the fielder has to face at the point, or 0. A

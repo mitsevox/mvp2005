@@ -3,6 +3,7 @@
 // the live-play AI. The file edge between them is not in the binary.
 #include "common/camera/camerasettings.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/fielder/fieldersettings.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/player/player.h"

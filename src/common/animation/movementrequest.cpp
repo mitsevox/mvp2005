@@ -1,6 +1,7 @@
 #include "common/animation/movementgoal.h"
 #include "common/animation/actiongoal2.h"
 #include "common/animation/actiongoal5.h"
+#include "common/animation/animationsettings.h"
 #include "common/animation/catchgoal.h"
 #include "common/animation/movegoal.h"
 #include "common/animation/userpickupballgoal.h"

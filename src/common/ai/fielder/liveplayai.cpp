@@ -4,6 +4,7 @@
 // the next file is first named at 0x802027B0. The exact edges are not in the binary.
 #include "common/ai/fielder/liveplayai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/fielder/fieldersettings.h"
 #include "common/ai/fielder/liveplaytasks.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
@@ -76,7 +77,7 @@ static const float kSecondCatchDistances[NUM_INFIELDERS + NUM_OUTFIELDERS] = {
 };
 
 // How the fielders cover each play, and the play's name.
-void (cLivePlayAI::*gPlayCoverage[70])() = {
+void (cLivePlayAI::*gPlayCoverage[NUM_PLAYS])() = {
     &cLivePlayAI::DefaultPlayCoverage,
     &cLivePlayAI::StandardPitchCoverage,
     &cLivePlayAI::CoverLeftFieldSingleBasesEmpty,
@@ -148,7 +149,7 @@ void (cLivePlayAI::*gPlayCoverage[70])() = {
     &cLivePlayAI::LooseDroppedStrikeCoverage,
     &cLivePlayAI::ResetAssignmentOptions
 };
-const char* gPlayNames[70] = {
+const char* gPlayNames[NUM_PLAYS] = {
     "Default Play",
     "Standard Pitch",
     "Single to Left: Bases Empty",

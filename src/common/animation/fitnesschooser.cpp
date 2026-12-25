@@ -3,6 +3,7 @@
 #include "common/animation/fitnesschooser.h"
 #include "common/ai/runner/runattrib.h"
 #include "common/animation/animationmarkers.h"
+#include "common/animation/animationsettings.h"
 #include "common/animation/movementgoal.h"
 #include "common/ai/physics/ball.h"
 #include "common/clamp.h"
