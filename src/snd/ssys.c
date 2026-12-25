@@ -9,6 +9,6 @@ bool Snd::System::IsInited() {
 // Restores the sound system and releases its reference to the caller's heap.
 Snd::Result Snd::System::Restore() {
     SNDSYS_restore();
-    lbl_8062543C = 0;
+    gSoundHeap = 0;
     return RESULT_OK;
 }

@@ -36,8 +36,8 @@ void cBackend::Reset()
     mGame.Reset();
     mConditions->Reset();
     ClearPlay();
-    if (lbl_8061FEDC)
-        lbl_8061FEDC->GetClientPool()->ResetQueues();
+    if (gRenderManager)
+        gRenderManager->GetClientPool()->ResetQueues();
     mRandomSeed = 0;
 }
 
@@ -1565,7 +1565,7 @@ cGameConditions::cGameConditions()
     : mPitchLog(0), mAttendance(1.0f), mFanInterest(0), mVisitorStrength(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
       mPark(0x38), mClimate(4), mWindSpeed(0x1F), mWindDirection(0x10), mUnk38(0), mDate(kTradeDeadline),
       mTimeOfDay(0),
-      mLevel(4), mSeasonGame(-1), mUnk8C(0), mHomeRunFactor(0.0f), mHitFactor(0.0f), mTripleFactor(0.0f),
+      mLevel(4), mSeasonGame(-1), mHasRivalryJoke(0), mHomeRunFactor(0.0f), mHitFactor(0.0f), mTripleFactor(0.0f),
       mDoubleFactor(0.0f)
 {
     mShortGame = 0;
