@@ -32,9 +32,9 @@ struct DatabaseStoredSectionText {
         unsigned int mWord;
         struct {
             unsigned int mYearOffset : 8;
-            unsigned int mField1 : 5;
-            unsigned int mField2 : 3;
-            unsigned int mField3 : 5;
+            unsigned int mPosition : 5;
+            unsigned int mLeague : 3;
+            unsigned int mDivision : 5;
             unsigned int : 11; // Remaining attribute bits are unresolved.
         } mFields;
     } mAttributes;
@@ -85,11 +85,12 @@ enum eProfileColumn {
 // The credits are kept in steps of this many.
 enum { CREDITS_STEP = 25 };
 
-// What a profile keeps of an honor, beside the number of its kind.
-enum eHonorForm {
-    HONOR_COUNTED,   // nothing
-    HONOR_OF_PLAYER, // the year, the club and the player
-    HONOR_OF_CLUB    // the year and the club
+// The numbers that a profile keeps of a player's honor.
+enum eHonorField {
+    HONOR_FIELD_YEAR,
+    HONOR_FIELD_POSITION, // of the player
+    HONOR_FIELD_LEAGUE,   // of the club
+    HONOR_FIELD_DIVISION  // of the club
 };
 
 // What a profile has unlocked, one bit for each reward.
@@ -215,7 +216,7 @@ struct DatabaseRewards {
     unsigned int mUniform117 : 1;
     unsigned int mUniform118 : 1;
     // The special uniform that UnlockUniform gives.
-    unsigned int mStatus : 1;
+    unsigned int mSpecialUniform : 1;
     // The ballparks.
     unsigned int mBallpark0 : 1;
     unsigned int mBallpark1 : 1;
@@ -354,6 +355,7 @@ struct DatabaseStoredRow {
     unsigned int GetHonorField(int kind, int index, int field) const;
     unsigned int GetHonorYear(int kind, int index) const;
     unsigned int GetHonorTeam(int kind, int index) const;
+    int GetHonorStart(int kind) const;
 
     // The rewards. Each Buy function returns whether the profile now has a new one.
     void AddCredits(unsigned int amount);

@@ -1664,7 +1664,7 @@ void ShowProfile(int profile, cFEGroup* group)
         unsigned int teamKey = database->GetRowWord(profile, 0);
         FormatTeamAndLeague(teamKey, text);
         team->SetText(text);
-        sprintf(number, "%d", database->GetRowColumn(profile, 8));
+        sprintf(number, "%d", database->GetRowColumn(profile, PROFILE_CREDITS));
         credits->SetText(number);
         logos->SelectTeam(teamKey, false);
         logos->SetVisible(true);

@@ -176,7 +176,7 @@ void cFEUnlockables::Update() {
 // Buys the reward of the selected row.
 bool cFEUnlockables::OnAccept(int pad) {
     cDatabaseTableManager* database = lbl_8061930C;
-    unsigned int credits = database->GetRowColumn(mProfile, 8);
+    unsigned int credits = database->GetRowColumn(mProfile, PROFILE_CREDITS);
     int row = mGrid->GetRow();
     switch (mReward) {
     case REWARD_PLAYERS: {
@@ -416,7 +416,7 @@ void cFEUnlockables::ShowCredits() {
     char text[400];
     int count;
     cDatabaseTableManager* database = lbl_8061930C;
-    sprintf(text, "%d", database->GetRowColumn(mProfile, 8));
+    sprintf(text, "%d", database->GetRowColumn(mProfile, PROFILE_CREDITS));
     mUser->Get("CREDITS", true)->AsText()->SetText(text);
     switch (mReward) {
     case REWARD_PLAYERS:

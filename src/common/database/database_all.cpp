@@ -1015,7 +1015,6 @@ unsigned int cDatabaseTableManager::GetRowKey(int table, int row) const
     }
 }
 
-
 // Selects an available key and copies the record into table 0's storage.
 unsigned int cDatabaseTableManager::InsertTable0StorageRow(unsigned int firstKey, const DatabaseCompactIndexRow* row)
 {
@@ -1237,7 +1236,6 @@ int cDatabaseTableManager::FindExtendedRowOrDefault(unsigned int key) const
     return mExtendedTable.mIndex->FindIndexOrDefault(key);
 }
 
-
 // The record copier may refresh a fallback label before filling the caller's buffer.
 void cDatabaseTableManager::CopyRowLabel(unsigned int row, unsigned short* text,
                                           unsigned int capacity) const
@@ -1281,7 +1279,7 @@ void cDatabaseTableManager::UpdateRowColumn(unsigned int row, int field, unsigne
     AccumulateDatabaseStoredColumn(mRows->GetRow(row), field, value);
 }
 
-// Passes the same increment to the record's paired counter update.
+// Gives the profile credits for the rewards.
 void cDatabaseTableManager::AccumulateRowCounters(unsigned int row, unsigned int amount)
 {
     mRows->GetRow(row)->AddCredits(amount);
@@ -5505,19 +5503,19 @@ int cDatabaseTableManager::GetRowTailFlag(unsigned int row, int field) const
     return ReadDatabaseStoredRowTailFlag(mRows->GetRow(row), field);
 }
 
-// Returns the threshold associated with a flag in the first group.
+// What a uniform costs.
 unsigned int cDatabaseTableManager::GetRowPrimaryFlagThreshold(unsigned int row, int field) const
 {
     return mRows->GetRow(row)->GetUniformPrice(field);
 }
 
-// Returns the threshold associated with a flag in the second group.
+// What a ballpark costs.
 unsigned int cDatabaseTableManager::GetRowSecondaryFlagThreshold(unsigned int row, int field) const
 {
     return mRows->GetRow(row)->GetBallparkPrice(field);
 }
 
-// Returns the threshold associated with an extended flag.
+// What a legend costs.
 unsigned int cDatabaseTableManager::GetRowExtendedFlagThreshold(unsigned int row, int field) const
 {
     return mRows->GetRow(row)->GetPlayerPrice(field);
@@ -5553,13 +5551,13 @@ unsigned int cDatabaseTableManager::GetRowSectionCount(unsigned int row, int sec
     return CountDatabaseStoredSectionEntries(mRows->GetRow(row), section);
 }
 
-// Reads the unsigned halfword at the start of the selected section entry.
+// The year of a club's honor.
 unsigned int cDatabaseTableManager::GetRowSectionEntryHalfword(unsigned int row, int section, int index) const
 {
     return mRows->GetRow(row)->GetHonorYear(section, index);
 }
 
-// Reads the separate 32-bit word in the selected section entry.
+// The club of a club's honor.
 unsigned int cDatabaseTableManager::GetRowSectionEntryWord(unsigned int row, int section, int index) const
 {
     return mRows->GetRow(row)->GetHonorTeam(section, index);
@@ -5571,13 +5569,13 @@ void cDatabaseTableManager::IncrementRowCounterPairs(unsigned int row, int won, 
     mRows->GetRow(row)->RecordGame(won, againstComputer, inPlayoffs);
 }
 
-// Reads the threshold for a flag in the tail group.
+// What a team of legends costs.
 unsigned int cDatabaseTableManager::GetRowTailFlagThreshold(unsigned int row, int field) const
 {
     return mRows->GetRow(row)->GetTeamPrice(field);
 }
 
-// Appends one entry to a stored row section.
+// Adds an honor to the profile.
 void cDatabaseTableManager::AppendRowSectionEntry(unsigned int row, int section, int first, int second, int third)
 {
     mRows->GetRow(row)->AddHonor(section, first, second, third);
@@ -5648,7 +5646,6 @@ unsigned int cDatabaseTableManager::GetStoredRowCount() const
 {
     return mRows->mCount;
 }
-
 
 // Writes the label and its accompanying word, returning the written index or -1.
 int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
@@ -7977,7 +7974,6 @@ void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer&
     transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
 }
 
-
 // Initializes the owned pointers before storage is created.
 DatabasePayloadDescriptor::DatabasePayloadDescriptor()
 {
@@ -10248,7 +10244,6 @@ void cDatabaseTableManager::EraseTreeNode(int key)
 {
     mNodeTreeOwner->EraseNode(key);
 }
-
 
 // Discards the current tree before restoring its contents from the archive.
 void cDatabaseTableManager::ReloadTreeArchive()

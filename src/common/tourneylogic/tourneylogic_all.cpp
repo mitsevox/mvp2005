@@ -18251,12 +18251,12 @@ float cStadiumFactors::GetDoubles(unsigned int team) const
 void cStandings::Clear()
 {
     for (unsigned int i = 0; i < NUM_DIVISIONS; ++i) {
-        mDivisions[i].mClubs.Clear();
-        mDivisions[i].mClubs.ClearSkipped();
+        mDivisions[i].mList.Clear();
+        mDivisions[i].mList.ClearSkipped();
     }
     for (unsigned int i = 0; i < NUM_WILD_CARD_RACES; ++i) {
-        mWildCards[i].mClubs.Clear();
-        mWildCards[i].mClubs.ClearSkipped();
+        mWildCards[i].mList.Clear();
+        mWildCards[i].mList.ClearSkipped();
     }
 }
 
@@ -18789,10 +18789,10 @@ void cSplitSeasonStandings::Clear()
 {
     cStandings::Clear();
     for (unsigned int i = 0; i < NUM_DIVISIONS; ++i) {
-        mSecondHalf[i].mClubs.Clear();
-        mSecondHalf[i].mClubs.ClearSkipped();
-        mDivisionWildCards[i].mClubs.Clear();
-        mDivisionWildCards[i].mClubs.ClearSkipped();
+        mSecondHalf[i].mList.Clear();
+        mSecondHalf[i].mList.ClearSkipped();
+        mDivisionWildCards[i].mList.Clear();
+        mDivisionWildCards[i].mList.ClearSkipped();
     }
 }
 
@@ -26343,8 +26343,7 @@ int GetRecordInterest(unsigned int team)
 float GetBallparkInterest()
 {
     unsigned int year = GetDayDate(cSeason::Get()->mDay).year - kFirstOwnerYear;
-    if (year > 14)
-        year = 14;
+    year = MIN(year, 14);
     int expected = kExpectedBallparkGrades[year];
     float interest = GetBallparkGrade() - expected;
     return interest;
@@ -28857,12 +28856,12 @@ extern "C" unsigned int ReadDatabaseStoredSectionTextField(const DatabaseStoredS
 {
     unsigned int value = 0;
     switch (field) {
-    case 0: value = row->mAttributes.mFields.mYearOffset; break;
-    case 1: value = row->mAttributes.mFields.mField1; break;
-    case 2: value = row->mAttributes.mFields.mField2; break;
-    case 3: value = row->mAttributes.mFields.mField3; break;
+    case HONOR_FIELD_YEAR: value = row->mAttributes.mFields.mYearOffset; break;
+    case HONOR_FIELD_POSITION: value = row->mAttributes.mFields.mPosition; break;
+    case HONOR_FIELD_LEAGUE: value = row->mAttributes.mFields.mLeague; break;
+    case HONOR_FIELD_DIVISION: value = row->mAttributes.mFields.mDivision; break;
     }
-    if (field == 0)
+    if (field == HONOR_FIELD_YEAR)
         value += 2004;
     return value;
 }
@@ -28960,7 +28959,8 @@ void DatabaseStoredRow::Clear()
     mPayload.Reset();
 }
 
-// Counts a game that the user has played, and once more if it was against the computer or in the playoffs.
+// Counts a game that the user has played, and once more each if it was against the computer and if it was in the
+// playoffs.
 void DatabaseStoredRow::RecordGame(int won, int againstComputer, int inPlayoffs)
 {
     SetColumn(PROFILE_GAMES, GetColumn(PROFILE_GAMES) + 1);
@@ -28984,37 +28984,37 @@ void DatabaseStoredRow::AddHonor(int kind, int year, unsigned int team, unsigned
     SetHonorCount(kind, CountDatabaseStoredSectionEntries(this, kind) + 1);
     switch (kind) {
     case HONOR_ENTRY_WORLD_SERIES:
-        StoreHonor(HONOR_OF_CLUB, 0, 3, mSectionCounts[HONOR_ENTRY_WORLD_SERIES], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_CLUB, 0, 3, mSectionCounts[HONOR_ENTRY_WORLD_SERIES], year, team, player);
         break;
     case HONOR_ENTRY_WORLD_SERIES_MVP:
-        StoreHonor(HONOR_OF_PLAYER, 0, 3, mSectionCounts[HONOR_ENTRY_WORLD_SERIES_MVP], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_PLAYER, 0, 3, mSectionCounts[HONOR_ENTRY_WORLD_SERIES_MVP], year, team, player);
         break;
     case HONOR_ENTRY_LEAGUE_SERIES:
-        StoreHonor(HONOR_OF_CLUB, 3, 1, mSectionCounts[HONOR_ENTRY_LEAGUE_SERIES], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_CLUB, 3, 1, mSectionCounts[HONOR_ENTRY_LEAGUE_SERIES], year, team, player);
         break;
     case HONOR_ENTRY_MVP:
-        StoreHonor(HONOR_OF_PLAYER, 3, 1, mSectionCounts[HONOR_ENTRY_MVP], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_PLAYER, 3, 1, mSectionCounts[HONOR_ENTRY_MVP], year, team, player);
         break;
     case HONOR_ENTRY_CY_YOUNG:
-        StoreHonor(HONOR_OF_PLAYER, 4, 1, mSectionCounts[HONOR_ENTRY_CY_YOUNG], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_PLAYER, 4, 1, mSectionCounts[HONOR_ENTRY_CY_YOUNG], year, team, player);
         break;
     case HONOR_ENTRY_ROOKIE:
-        StoreHonor(HONOR_OF_PLAYER, 5, 1, mSectionCounts[HONOR_ENTRY_ROOKIE], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_PLAYER, 5, 1, mSectionCounts[HONOR_ENTRY_ROOKIE], year, team, player);
         break;
     case HONOR_ENTRY_DIVISION_SERIES:
-        StoreHonor(HONOR_COUNTED, 0, 0, mSectionCounts[HONOR_ENTRY_DIVISION_SERIES], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_DIVISION_SERIES], year, team, player);
         break;
     case HONOR_ENTRY_RELIEVER:
-        StoreHonor(HONOR_COUNTED, 0, 0, mSectionCounts[HONOR_ENTRY_RELIEVER], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_RELIEVER], year, team, player);
         break;
     case HONOR_ENTRY_SILVER_SLUGGER:
-        StoreHonor(HONOR_COUNTED, 0, 0, mSectionCounts[HONOR_ENTRY_SILVER_SLUGGER], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_SILVER_SLUGGER], year, team, player);
         break;
     case HONOR_ENTRY_GOLD_GLOVE:
-        StoreHonor(HONOR_COUNTED, 0, 0, mSectionCounts[HONOR_ENTRY_GOLD_GLOVE], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_GOLD_GLOVE], year, team, player);
         break;
     case HONOR_ENTRY_ALL_STAR_MVP:
-        StoreHonor(HONOR_COUNTED, 0, 0, mSectionCounts[HONOR_ENTRY_ALL_STAR_MVP], year, team, player);
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_ALL_STAR_MVP], year, team, player);
         break;
     }
 }
@@ -29042,38 +29042,45 @@ extern "C" int GetDatabaseStoredSectionCapacity(const DatabaseStoredRow*, int se
 extern "C" int GetDatabaseStoredSectionType(const DatabaseStoredRow*, int section)
 {
     switch (section) {
-    case 0: return 2;
-    case 1: return 1;
-    case 2: return 2;
-    case 3: return 1;
-    case 4: return 1;
-    case 5: return 1;
-    case 6: return 0;
-    case 7: return 0;
-    case 8: return 0;
-    case 9: return 0;
-    case 10: return 0;
+    case HONOR_ENTRY_WORLD_SERIES: return HONOR_ENTRY_TYPE_CLUB;
+    case HONOR_ENTRY_WORLD_SERIES_MVP: return HONOR_ENTRY_TYPE_PLAYER;
+    case HONOR_ENTRY_LEAGUE_SERIES: return HONOR_ENTRY_TYPE_CLUB;
+    case HONOR_ENTRY_MVP: return HONOR_ENTRY_TYPE_PLAYER;
+    case HONOR_ENTRY_CY_YOUNG: return HONOR_ENTRY_TYPE_PLAYER;
+    case HONOR_ENTRY_ROOKIE: return HONOR_ENTRY_TYPE_PLAYER;
+    case HONOR_ENTRY_DIVISION_SERIES: return HONOR_ENTRY_TYPE_TOTAL;
+    case HONOR_ENTRY_RELIEVER: return HONOR_ENTRY_TYPE_TOTAL;
+    case HONOR_ENTRY_SILVER_SLUGGER: return HONOR_ENTRY_TYPE_TOTAL;
+    case HONOR_ENTRY_GOLD_GLOVE: return HONOR_ENTRY_TYPE_TOTAL;
+    case HONOR_ENTRY_ALL_STAR_MVP: return HONOR_ENTRY_TYPE_TOTAL;
     }
     return 0;
+}
+
+// The place of the first entry that a kind of honor has in its list.
+inline int DatabaseStoredRow::GetHonorStart(int kind) const
+{
+    int start = 0;
+    switch (kind) {
+    case HONOR_ENTRY_WORLD_SERIES: start = 0; break;
+    case HONOR_ENTRY_WORLD_SERIES_MVP: start = 0; break;
+    case HONOR_ENTRY_LEAGUE_SERIES: start = 3; break;
+    case HONOR_ENTRY_MVP: start = 3; break;
+    case HONOR_ENTRY_CY_YOUNG: start = 4; break;
+    case HONOR_ENTRY_ROOKIE: start = 5; break;
+    case HONOR_ENTRY_DIVISION_SERIES: start = 0; break;
+    case HONOR_ENTRY_RELIEVER: start = 0; break;
+    case HONOR_ENTRY_SILVER_SLUGGER: start = 0; break;
+    case HONOR_ENTRY_GOLD_GLOVE: start = 0; break;
+    case HONOR_ENTRY_ALL_STAR_MVP: start = 0; break;
+    }
+    return start;
 }
 
 // Copies the selected section entry through the wide-text reader.
 extern "C" void CopyDatabaseStoredRowSectionText(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue)
 {
-    int start = 0;
-    switch (section) {
-    case 0: start = 0; break;
-    case 1: start = 0; break;
-    case 2: start = 3; break;
-    case 3: start = 3; break;
-    case 4: start = 4; break;
-    case 5: start = 5; break;
-    case 6: start = 0; break;
-    case 7: start = 0; break;
-    case 8: start = 0; break;
-    case 9: start = 0; break;
-    case 10: start = 0; break;
-    }
+    int start = row->GetHonorStart(section);
     CopyDatabaseStoredSectionText(&row->mTextEntries[start + index], output, forwardedValue);
 }
 
@@ -29081,66 +29088,24 @@ extern "C" void CopyDatabaseStoredRowSectionText(const DatabaseStoredRow* row, i
 unsigned int DatabaseStoredRow::GetHonorField(int kind, int index, int field) const
 {
     int start = 0;
-    int entry = 0;
-    switch (kind) {
-    case HONOR_ENTRY_WORLD_SERIES: start = 0; break;
-    case HONOR_ENTRY_WORLD_SERIES_MVP: start = 0; break;
-    case HONOR_ENTRY_LEAGUE_SERIES: start = 3; break;
-    case HONOR_ENTRY_MVP: start = 3; break;
-    case HONOR_ENTRY_CY_YOUNG: start = 4; break;
-    case HONOR_ENTRY_ROOKIE: start = 5; break;
-    case HONOR_ENTRY_DIVISION_SERIES: start = 0; break;
-    case HONOR_ENTRY_RELIEVER: start = 0; break;
-    case HONOR_ENTRY_SILVER_SLUGGER: start = 0; break;
-    case HONOR_ENTRY_GOLD_GLOVE: start = 0; break;
-    case HONOR_ENTRY_ALL_STAR_MVP: start = 0; break;
-    }
-    entry = start + index;
-    return ReadDatabaseStoredSectionTextField(mTextEntries + entry, field);
+    start = GetHonorStart(kind);
+    return ReadDatabaseStoredSectionTextField(&mTextEntries[start + index], field);
 }
 
 // The year of a club's honor.
 unsigned int DatabaseStoredRow::GetHonorYear(int kind, int index) const
 {
     int start = 0;
-    int entry = 0;
-    switch (kind) {
-    case HONOR_ENTRY_WORLD_SERIES: start = 0; break;
-    case HONOR_ENTRY_WORLD_SERIES_MVP: start = 0; break;
-    case HONOR_ENTRY_LEAGUE_SERIES: start = 3; break;
-    case HONOR_ENTRY_MVP: start = 3; break;
-    case HONOR_ENTRY_CY_YOUNG: start = 4; break;
-    case HONOR_ENTRY_ROOKIE: start = 5; break;
-    case HONOR_ENTRY_DIVISION_SERIES: start = 0; break;
-    case HONOR_ENTRY_RELIEVER: start = 0; break;
-    case HONOR_ENTRY_SILVER_SLUGGER: start = 0; break;
-    case HONOR_ENTRY_GOLD_GLOVE: start = 0; break;
-    case HONOR_ENTRY_ALL_STAR_MVP: start = 0; break;
-    }
-    entry = start + index;
-    return (mWordEntries + entry)->mFirstWord;
+    start = GetHonorStart(kind);
+    return (mWordEntries + (start + index))->mFirstWord;
 }
 
 // The club of a club's honor.
 unsigned int DatabaseStoredRow::GetHonorTeam(int kind, int index) const
 {
     int start = 0;
-    int entry = 0;
-    switch (kind) {
-    case HONOR_ENTRY_WORLD_SERIES: start = 0; break;
-    case HONOR_ENTRY_WORLD_SERIES_MVP: start = 0; break;
-    case HONOR_ENTRY_LEAGUE_SERIES: start = 3; break;
-    case HONOR_ENTRY_MVP: start = 3; break;
-    case HONOR_ENTRY_CY_YOUNG: start = 4; break;
-    case HONOR_ENTRY_ROOKIE: start = 5; break;
-    case HONOR_ENTRY_DIVISION_SERIES: start = 0; break;
-    case HONOR_ENTRY_RELIEVER: start = 0; break;
-    case HONOR_ENTRY_SILVER_SLUGGER: start = 0; break;
-    case HONOR_ENTRY_GOLD_GLOVE: start = 0; break;
-    case HONOR_ENTRY_ALL_STAR_MVP: start = 0; break;
-    }
-    entry = start + index;
-    return (mWordEntries + entry)->mSecondWord;
+    start = GetHonorStart(kind);
+    return (mWordEntries + (start + index))->mSecondWord;
 }
 
 // Keeps an honor in full. When there is no room left the oldest one goes. EA moves the entries from the first
@@ -29152,7 +29117,7 @@ void DatabaseStoredRow::StoreHonor(int form, int start, int capacity, int count,
     int i;
     int index = start + count - 1;
     switch (form) {
-    case HONOR_OF_PLAYER:
+    case HONOR_ENTRY_TYPE_PLAYER:
         if (count) {
             if (count > capacity) {
                 for (i = 0; i < capacity - 1; ++i)
@@ -29162,7 +29127,7 @@ void DatabaseStoredRow::StoreHonor(int form, int start, int capacity, int count,
             mTextEntries[index].Set(year, team, player);
         }
         break;
-    case HONOR_OF_CLUB:
+    case HONOR_ENTRY_TYPE_CLUB:
         if (count) {
             if (count > capacity) {
                 for (i = 0; i < capacity - 1; ++i)
@@ -29199,47 +29164,47 @@ void DatabaseStoredRow::SetHonorCount(int kind, unsigned int count)
 {
     switch (kind) {
     case HONOR_ENTRY_WORLD_SERIES:
-        mSectionCounts[HONOR_ENTRY_WORLD_SERIES] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_WORLD_SERIES] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_WORLD_SERIES_MVP:
-        mSectionCounts[HONOR_ENTRY_WORLD_SERIES_MVP] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_WORLD_SERIES_MVP] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_LEAGUE_SERIES:
-        mSectionCounts[HONOR_ENTRY_LEAGUE_SERIES] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_LEAGUE_SERIES] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_MVP:
-        mSectionCounts[HONOR_ENTRY_MVP] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_MVP] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_CY_YOUNG:
-        mSectionCounts[HONOR_ENTRY_CY_YOUNG] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_CY_YOUNG] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_ROOKIE:
-        mSectionCounts[HONOR_ENTRY_ROOKIE] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_ROOKIE] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_DIVISION_SERIES:
-        mSectionCounts[HONOR_ENTRY_DIVISION_SERIES] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_DIVISION_SERIES] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_RELIEVER:
-        mSectionCounts[HONOR_ENTRY_RELIEVER] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_RELIEVER] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_SILVER_SLUGGER:
-        mSectionCounts[HONOR_ENTRY_SILVER_SLUGGER] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_SILVER_SLUGGER] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_GOLD_GLOVE:
-        mSectionCounts[HONOR_ENTRY_GOLD_GLOVE] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_GOLD_GLOVE] = MIN(count, 65535);
         SetDirty();
         break;
     case HONOR_ENTRY_ALL_STAR_MVP:
-        mSectionCounts[HONOR_ENTRY_ALL_STAR_MVP] = count > 65535 ? 65535 : count;
+        mSectionCounts[HONOR_ENTRY_ALL_STAR_MVP] = MIN(count, 65535);
         SetDirty();
         break;
     }
@@ -29294,7 +29259,7 @@ void DatabaseStoredRow::SetColumn(int column, unsigned int value)
     }
     switch (column) {
     case PROFILE_COLUMN_0:
-        mStatistics.mColumn0 = value > 7 ? 7 : value;
+        mStatistics.mColumn0 = MIN(value, 7);
         SetDirty();
         break;
     case PROFILE_COLUMN_1:
@@ -29302,35 +29267,35 @@ void DatabaseStoredRow::SetColumn(int column, unsigned int value)
         SetDirty();
         break;
     case PROFILE_COLUMN_2:
-        mStatistics.mColumn2 = value > 1023 ? 1023 : value;
+        mStatistics.mColumn2 = MIN(value, 1023);
         SetDirty();
         break;
     case PROFILE_NO_HITTERS:
-        mStatistics.mNoHitters = value > 16383 ? 16383 : value;
+        mStatistics.mNoHitters = MIN(value, 16383);
         SetDirty();
         break;
     case PROFILE_SHUTOUTS:
-        mStatistics.mShutouts = value > 16383 ? 16383 : value;
+        mStatistics.mShutouts = MIN(value, 16383);
         SetDirty();
         break;
     case PROFILE_PERFECT_GAMES:
-        mStatistics.mPerfectGames = value > 16383 ? 16383 : value;
+        mStatistics.mPerfectGames = MIN(value, 16383);
         SetDirty();
         break;
     case PROFILE_PLAYOFF_GAMES:
-        mStatistics.mPlayoffGames = value > 32767 ? 32767 : value;
+        mStatistics.mPlayoffGames = MIN(value, 32767);
         SetDirty();
         break;
     case PROFILE_PLAYOFF_WINS:
-        mStatistics.mPlayoffWins = value > 4095 ? 4095 : value;
+        mStatistics.mPlayoffWins = MIN(value, 4095);
         SetDirty();
         break;
     case PROFILE_CREDITS:
-        mStatistics.mCredits = value > 65535 ? 65535 : value;
+        mStatistics.mCredits = MIN(value, 65535);
         SetDirty();
         break;
     case PROFILE_CREDITS_EARNED:
-        mStatistics.mCreditsEarned = value > 65535 ? 65535 : value;
+        mStatistics.mCreditsEarned = MIN(value, 65535);
         SetDirty();
         break;
     case PROFILE_GAMES:
@@ -29365,9 +29330,9 @@ extern "C" void WriteDatabaseStoredLabelWord(DatabaseStoredRow* row, int field, 
 extern "C" void AccumulateDatabaseStoredColumn(DatabaseStoredRow* row, int field, unsigned int value)
 {
     unsigned int oldValue = row->GetColumn(field);
-    if (field == 2) {
+    if (field == PROFILE_COLUMN_2) {
         if (value > oldValue)
-            row->SetColumn(2, value);
+            row->SetColumn(PROFILE_COLUMN_2, value);
     } else {
         row->SetColumn(field, oldValue + value);
     }
@@ -29661,8 +29626,8 @@ int DatabaseStoredRow::BuyLastReward(int reward, int isFree)
 // Only selector zero sets the status bit. Returns one in every case.
 extern "C" int SetDatabaseStoredRowStatusFlag(DatabaseStoredRow* row, int field)
 {
-    if (field == 0 && !row->mRewards.mStatus)
-        row->mRewards.mStatus = 1;
+    if (field == 0 && !row->mRewards.mSpecialUniform)
+        row->mRewards.mSpecialUniform = 1;
     return 1;
 }
 
@@ -29670,7 +29635,7 @@ extern "C" int SetDatabaseStoredRowStatusFlag(DatabaseStoredRow* row, int field)
 extern "C" int ReadDatabaseStoredRowStatusFlag(const DatabaseStoredRow* row, int field)
 {
     if (field == 0)
-        return row->mRewards.mStatus;
+        return row->mRewards.mSpecialUniform;
     return 0;
 }
 
@@ -30276,7 +30241,8 @@ unsigned int DatabaseLinkStore::AddLink(const DatabaseLinkRow* row)
 }
 
 // Adds an entry to the first list and returns its place. EA counts only 29 of the 30 places: from then on the
-// oldest entry goes, the others move up and the new one gets the last place, which the count leaves out.
+// oldest entry goes, the others move up and the new one gets the last place, which the count leaves out. The first
+// time that leaves an empty entry in front of it.
 unsigned int DatabaseLinkStore::AddToFirstList(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
 {
     unsigned int index;
@@ -30312,10 +30278,10 @@ unsigned int DatabaseLinkStore::AddToSecondList(unsigned int firstWord, unsigned
 extern "C" void WriteDatabaseStoredSectionTextField(DatabaseStoredSectionText* row, int field, unsigned int value)
 {
     switch (field) {
-    case 0: row->mAttributes.mFields.mYearOffset = value > 255 ? 255 : value; break;
-    case 1: row->mAttributes.mFields.mField1 = value > 31 ? 31 : value; break;
-    case 2: row->mAttributes.mFields.mField2 = value > 7 ? 7 : value; break;
-    case 3: row->mAttributes.mFields.mField3 = value > 31 ? 31 : value; break;
+    case HONOR_FIELD_YEAR: row->mAttributes.mFields.mYearOffset = value > 255 ? 255 : value; break;
+    case HONOR_FIELD_POSITION: row->mAttributes.mFields.mPosition = value > 31 ? 31 : value; break;
+    case HONOR_FIELD_LEAGUE: row->mAttributes.mFields.mLeague = value > 7 ? 7 : value; break;
+    case HONOR_FIELD_DIVISION: row->mAttributes.mFields.mDivision = value > 31 ? 31 : value; break;
     }
 }
 
@@ -30325,17 +30291,17 @@ void DatabaseStoredSectionText::Set(int year, unsigned int team, unsigned int pl
 {
     cDatabaseTableManager* manager = lbl_8061930C;
     unsigned short name[32];
-    manager->ReadAuxiliaryWideTextByKey(0, player, name);
+    manager->ReadAuxiliaryWideTextByKey(PLAYERTEXT_FIRSTNAME, player, name);
     mPrefix = name[0];
-    manager->ReadAuxiliaryWideTextByKey(1, player, name);
+    manager->ReadAuxiliaryWideTextByKey(PLAYERTEXT_LASTNAME, player, name);
     unsigned int length = USTR_strlen(name);
-    if (length > 14)
-        length = 14;
+    length = MIN(length, 14);
     USTR_strncpy(mText, name, length);
-    WriteDatabaseStoredSectionTextField(this, 0, year - 2004);
-    WriteDatabaseStoredSectionTextField(this, 1, manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player));
-    WriteDatabaseStoredSectionTextField(this, 2, manager->ReadLookupIntByKey(TEAM_LEAGUE, team));
-    WriteDatabaseStoredSectionTextField(this, 3, manager->ReadLookupIntByKey(TEAM_DIVISION, team));
+    WriteDatabaseStoredSectionTextField(this, HONOR_FIELD_YEAR, year - 2004);
+    WriteDatabaseStoredSectionTextField(this, HONOR_FIELD_POSITION,
+                                        manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player));
+    WriteDatabaseStoredSectionTextField(this, HONOR_FIELD_LEAGUE, manager->ReadLookupIntByKey(TEAM_LEAGUE, team));
+    WriteDatabaseStoredSectionTextField(this, HONOR_FIELD_DIVISION, manager->ReadLookupIntByKey(TEAM_DIVISION, team));
 }
 
 // Reads the selected primary flag from its stored word.
