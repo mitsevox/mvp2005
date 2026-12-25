@@ -48,7 +48,7 @@ cFEMiniPlaySel::~cFEMiniPlaySel() {}
 void cFEMiniPlaySel::Init() {
     mRatings.Load(kTeamLevelMajor);
     cFEOneTeamScreen::Init();
-    if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+    if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         mPanels.SetController(0);
         mPlayerInfoBar->SetController(0);
         lbl_806192E0->mGames[0]->mSettings->SetController(TEAM_AWAY, 0);
@@ -104,7 +104,7 @@ void cFEMiniPlaySel::Update() {
         } else {
             navBar->AddAccept(PANEL_COMMAND_FORWARD);
         }
-        if (!(cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE)) {
+        if (!cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE)) {
             if (!cFESettings::Get()->IsFranchise()) {
                 cFEScreen* popup = cFEManager::Get()->FindScreen("USERPROFPOPUP");
                 if (popup->Get("AWAYTEAM", true)->IsVisible()) {

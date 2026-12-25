@@ -1,15 +1,19 @@
 #include "common/frontend/screens/feuserprofedit.h"
 
+#include "common/database/databaselocale.h"
+#include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/festamps.h"
 #include "common/frontend/fetext.h"
-#include "common/frontend/screens/fetkeyboard.h"
 #include "common/frontend/feutil.h"
+#include "common/frontend/screens/fetkeyboard.h"
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
@@ -26,11 +30,48 @@ cFEUserProfEdit::cFEUserProfEdit(const char* name, bool visible, bool enabled, i
     mLeagueList = 0;
     mKeyboard = 0;
     mPopup = 0;
-    mUnk154 = 0;
-    mUnk160 = -1;
+    mIsEdit = 0;
+    mPad = -1;
     mNavBar = 0;
-    mUnk168 = 0;
+    mSaves = 0;
     mUnk16C = 0;
+}
+
+// Finds what the screen shows and fills the lists of leagues and teams. The title says whether a
+// profile is changed or a new one made.
+void cFEUserProfEdit::Init() {
+    cFEMenuScreen::Init();
+    mCell = Get("CELL", true)->AsGridGroup();
+    mTeamSpin = mCell->GetPath("X0Y1/TEAMSG")->AsSpinGroup();
+    mLeagueSpin = mCell->GetPath("X0Y2/LEAGUESG")->AsSpinGroup();
+    mLeagueList = mLeagueSpin->Get("LEAGUETL", true)->AsTextList();
+    mTeamList = mTeamSpin->Get("TEAMTL", true)->AsTextList();
+    mTeamShapes = mTeamSpin->Get("TEAMSL", true)->AsShapeList();
+    mTeamList->SetExtraTeams(false);
+    mTeamShapes->SetExtraTeams(false);
+    mTeamList->SetUnk20(1);
+    mTeamShapes->SetUnk20(1);
+    mLeagueList->SetValueAt(0, 0);
+    mLeagueList->SetValueAt(1, 1);
+    mLeagueList->SetValueAt(2, 2);
+    mLeagueList->SetValueAt(3, 3);
+    mKeyboard = (cFETKeyboard*)cFEManager::Get()->GetScreen("TKEYBOARD");
+    mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    mConsoleName = mCell->GetPath("X0Y0/CONSOLENAME")->AsTextButton();
+    cFEText* title = GetPath("TITLESLIDE/TITLE")->AsText();
+    cFEShape* plate = GetPath("TITLESLIDE/SH1")->AsShape();
+    cFEText* active = Get("ACTIVEPROFILE", true)->AsText();
+    if (cFESettings::Get()->mStamp == FE_STAMP_EDIT) {
+        mIsEdit = 1;
+        title->SetTextId(16620);
+        mProfile = cFESettings::Get()->mData.mUnk610;
+        active->SetTextId(23928);
+    } else {
+        title->SetTextId(16616);
+        mProfile = -1;
+        active->SetTextId(23927);
+    }
+    PlaceTitle(title, plate);
 }
 
 // Offers the buttons and shows the profile. The keyboard for the name is made ready.
@@ -38,11 +79,11 @@ void cFEUserProfEdit::OnEnter() {
     cFEMenuScreen::OnEnter();
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     mNavBar->Attach(this);
-    mNavBar->AddBack(1);
+    mNavBar->AddBack(COMMAND_BACK);
     if (cFESettings::Get()->mStamp != FE_STAMP_EDIT)
-        mNavBar->Add(0, 16, 0);
+        mNavBar->Add(0, 16, COMMAND_ACCEPT);
     mKeyboard->SetMaxLength(8);
-    Unk804E8780();
+    ShowProfile();
 }
 
 // Nothing to do.
@@ -60,8 +101,71 @@ void cFEUserProfEdit::ShowInfo() {
     group->Get("CREDITS", true)->AsText()->SetText(text);
 }
 
-// Does nothing.
-void cFEUserProfEdit::Unk804E8B40() {}
+// Shows the name and the team of the profile that is changed. A new one gets the first numbered
+// name that no other profile has, and the team that the menus begin with.
+void cFEUserProfEdit::ShowProfile() {
+    unsigned short label[9];
+    unsigned short text[9];
+    cDatabaseTableManager* database = lbl_8061930C;
+    unsigned int team = cFESettings::GetDefaultHomeTeamKey();
+    if (mIsEdit == 1) {
+        database->CopyRowLabel(mProfile, label, 9);
+        mConsoleName->SetText(label);
+        mCell->SetCellEnabled(0, 0, false);
+        team = database->GetRowWord(mProfile, 0);
+        mCell->SetSelection(1, 0);
+    } else {
+        int i;
+        int count = database->GetStoredRowCount();
+        for (i = 0; i < count; i++) {
+            bool isTaken = false;
+            USTR_sprintf(text, lbl_8061977C->GetText(15344), i + 1);
+            for (int row = 0; row < count; row++) {
+                database->CopyRowLabel(row, label, 0);
+                if (!USTR_strcmp(label, text)) {
+                    isTaken = true;
+                    break;
+                }
+            }
+            if (!isTaken)
+                break;
+        }
+        if (i >= count) {
+            USTR_sprintf(text, lbl_8061977C->GetText(15344), count + 1);
+            database->CopyRowLabel(0, label, 0);
+        }
+        mConsoleName->SetText(text);
+        mCell->SetSelection(0, 0);
+        if (database->GetStoredRowCount() < MAX_PROFILES)
+            lbl_8061930C->SetStoredReplacementRow(-1);
+    }
+    mTeamList->SelectTeam(team, false);
+    mTeamShapes->SelectTeam(team, false);
+    mLeagueList->SelectValue(database->GetTeamLevel(team));
+    ShowInfo();
+}
+
+// Tells the user when another profile has the name already.
+bool cFEUserProfEdit::WarnIfNameTaken(const unsigned short* name) {
+    unsigned short label[9];
+    cDatabaseTableManager* database = lbl_8061930C;
+    int profile = mProfile;
+    for (int i = 0; i < lbl_8061930C->GetStoredRowCount(); i++) {
+        if (i != profile) {
+            database->CopyRowLabel(i, label, 0);
+            if (!USTR_strcmp(label, name)) {
+                mPopup->Set(this, OnNameTakenAnswer, 0, 16343, 1, -1, 1, 9950, 0, 0, 0, 0, false);
+                mPopup->SetOpenSound(0);
+                mPopup->Open();
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// The user has read that the name is taken.
+void cFEUserProfEdit::OnNameTakenAnswer(int choice, cFEMenuScreen* owner) {}
 
 // The keyboard was closed with a name: takes it in capitals, if it is not empty and no other
 // profile has it.
@@ -72,7 +176,7 @@ void cFEUserProfEdit::OnNameEntered(const unsigned short* text) {
     CapitalizeText(name);
     screen->SetEnabled(true);
     screen->SetVisible(true);
-    if (USTR_strlen(name) > 0 && !screen->Unk804E8A30(name))
+    if (USTR_strlen(name) > 0 && !screen->WarnIfNameTaken(name))
         screen->SetProfileName(name);
 }
 
@@ -99,8 +203,8 @@ void cFEUserProfEdit::OnActivateAnswer(int choice, cFEMenuScreen* owner) {
     screen->SetVisible(true);
     screen->mUnk16C = 0;
     if (!choice)
-        UseProfile(screen->mProfile, screen->mUnk160);
-    if (screen->mUnk168)
+        UseProfile(screen->mProfile, screen->mPad);
+    if (screen->mSaves)
         name = "SAVE";
     else
         name = "DONE";
@@ -108,11 +212,38 @@ void cFEUserProfEdit::OnActivateAnswer(int choice, cFEMenuScreen* owner) {
     cFEManager::Get()->GoToScreen(name.mText, owner);
 }
 
+// Asks whether to save the profile, and after that whether to use it from now on, when it is not
+// in use already. With nothing left to ask, the screen is left.
+void cFEUserProfEdit::AskNext(int asksToSave) {
+    int question = mIsEdit == 1 ? 16328 : 16329;
+    if (lbl_8061930C->GetSelectedStoredRow() != mProfile && !asksToSave) {
+        unsigned short text[400];
+        USTR_substitute(text, lbl_8061977C->GetText(mIsEdit == 1 ? 16340 : 16341), mConsoleName->GetText());
+        mPopup->Set(this, OnActivateAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1000),
+                    lbl_8061977C->GetText(1001), 0, 0, 0, false);
+        mPopup->SkipSound();
+        mPopup->Open();
+    } else if (asksToSave) {
+        mSaves = 0;
+        mPopup->Set(this, OnSaveAnswer, 0, question, 2, -1, 1, 1000, 1001, 0, 0, 0, false);
+        mPopup->SetOpenSound(1);
+        mPopup->Open();
+    } else {
+        cFEScreenName name;
+        if (mSaves)
+            name = "SAVE";
+        else
+            name = "DONE";
+        SetUnk130(1);
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    }
+}
+
 // The answer to the question whether to save the profile. It is kept in any case, but only the
 // first choice writes it to the memory card.
 void cFEUserProfEdit::OnSaveAnswer(int choice, cFEMenuScreen* owner) {
     cFEUserProfEdit* screen = (cFEUserProfEdit*)cFEManager::Get()->FindScreen("USERPROFEDIT");
-    if (screen->mUnk154 == 1) {
+    if (screen->mIsEdit == 1) {
         lbl_8061930C->SetRowWord(screen->mProfile, 0, screen->mTeamList->GetTeam());
         lbl_8061930C->SetRowLabel(screen->mProfile, screen->mConsoleName->GetText());
     } else {
@@ -121,14 +252,14 @@ void cFEUserProfEdit::OnSaveAnswer(int choice, cFEMenuScreen* owner) {
     }
     switch (choice) {
     case 0:
-        screen->mUnk168 = 1;
+        screen->mSaves = 1;
         screen->SaveProfile();
         break;
     case 1:
-        screen->mUnk168 = 0;
+        screen->mSaves = 0;
         break;
     }
-    screen->Unk804E8E54(0);
+    screen->AskNext(0);
 }
 
 // Asks the memory card to save the profile.
@@ -149,7 +280,7 @@ void cFEUserProfEdit::SetEnabled(bool enabled) {
 bool cFEUserProfEdit::OnUp(int pad) {
     mCell->OnUp();
     if (mCell->GetRow() + 1 == mCell->GetRowCount() || mCell->GetRow() == 0)
-        mNavBar->Add(0, 16, 0);
+        mNavBar->Add(0, 16, COMMAND_ACCEPT);
     else
         mNavBar->Remove(0);
     return true;
@@ -165,7 +296,7 @@ bool cFEUserProfEdit::OnUpReleased(int pad) {
 bool cFEUserProfEdit::OnDown(int pad) {
     mCell->OnDown();
     if (mCell->GetRow() + 1 == mCell->GetRowCount() || mCell->GetRow() == 0)
-        mNavBar->Add(0, 16, 0);
+        mNavBar->Add(0, 16, COMMAND_ACCEPT);
     else
         mNavBar->Remove(0);
     return true;
@@ -202,7 +333,7 @@ bool cFEUserProfEdit::OnRightReleased(int pad) {
 }
 
 // Leaves the button alone.
-bool cFEUserProfEdit::OnPointer(cFEElement* element, int row, int column, int value) {
+bool cFEUserProfEdit::OnPointer(cFEElement* element, int cell, int row, int column) {
     return false;
 }
 
@@ -218,18 +349,18 @@ void cFEUserProfEdit::OnSpin(cFESpinGroup* spin, bool next) {
 // command leaves.
 void cFEUserProfEdit::OnNavBar(int command, int pad) {
     switch (command) {
-    case 0:
+    case COMMAND_ACCEPT:
         if (!mCell->GetRow()) {
             SetEnabled(false);
             mKeyboard->AskFor(OnNameEntered, OnTypingCancelled, mConsoleName->GetText(), 8,
                               cFETKeyboard::ALLOW_LETTERS | cFETKeyboard::ALLOW_DIGITS, true, 0);
         } else if (mCell->GetRow() == 3) {
-            mUnk160 = pad;
-            if (!Unk804E8A30(mConsoleName->GetText()))
-                Unk804E8E54(1);
+            mPad = pad;
+            if (!WarnIfNameTaken(mConsoleName->GetText()))
+                AskNext(1);
         }
         break;
-    case 1: {
+    case COMMAND_BACK: {
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, this);

@@ -1,27 +1,94 @@
 #include "common/frontend/screens/fesearchtbs.h"
 
+#include "common/audio/audio.h"
+#include "common/clamp.h"
+#include "common/database/databasecolumns.h"
+#include "common/database/databaselocale.h"
+#include "common/database/databasetablemanager.h"
+#include "common/database/leagues.h"
+#include "common/database/playerlists.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feplayerinfobar.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
-#include "common/audio/audio.h"
+#include "common/frontend/festamps.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
+#include "common/frontend/screens/fetbplayerinfo.h"
+
+#include <stdio.h>
+
+// Starts with nothing looked up or chosen.
+cFESearchTbs::cFESearchTbs(const char* name, bool visible, bool enabled, int x, int y, int width,
+                           int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mNavBar(0),
+      mPlayerInfoBar(0), mPlayerInfo(0), mCell(0), mSpin(0), mSpinList(0), mSortColumn(-1),
+      mIsDescending(false) {}
+
+// Offers the leagues to search and lists what they offer, the best players first. From an email,
+// the search starts in the league of the player that it is about, with that player selected.
+void cFESearchTbs::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
+    mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
+    mPlayerInfo = (cFETbPlayerInfo*)cFEManager::Get()->GetScreen("TBPLAYERINFO");
+    mCell = Get("CELL", true)->AsGridGroup();
+    mSpin = Get("SG", true)->AsSpinGroup();
+    mSpinList = mSpin->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
+    mNavBar->Attach(this);
+    mNavBar->AddBack(COMMAND_BACK);
+    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 0, 1, 0);
+    mSpinList->Clear();
+    mSpinList->Add(16310, TEAMS_ALL);
+    mSpinList->Add(16311, TEAMS_MAJORS);
+    mSpinList->Add(16312, TEAMS_AAA);
+    mSpinList->Add(16313, TEAMS_AA);
+    mSpinList->Add(23066, TEAMS_A);
+    unsigned int player = 0;
+    if (cFESettings::Get()->mStamp == FE_STAMP_EMAIL) {
+        player = cFESettings::Get()->mData.mUnk070;
+        unsigned int team = lbl_8061930C->GetPlayerTeam(player);
+        mSpinList->SetIndex(lbl_8061930C->GetTeamLevel(team) + 1);
+        ListPlayers();
+    } else {
+        mSpinList->SelectValue(TEAMS_ALL);
+        ListPlayers();
+    }
+    mSortColumn = COLUMN_RATING;
+    mIsDescending = true;
+    mCell->SortRows(COLUMN_RATING, true, &mPlayers);
+    mIsDescending = !mIsDescending;
+    if (player) {
+        int count = mPlayers.GetCount();
+        for (int i = 0; i < count; i++) {
+            if (mPlayers[i] == player) {
+                mCell->SetRow(i);
+                break;
+            }
+        }
+    }
+    ShowSelectedPlayer();
+    UpdateNavBar();
+}
 
 // Runs the command that was picked on the navigation bar.
 void cFESearchTbs::OnNavBar(int command, int pad) {
     switch (command) {
-    case 0:
+    case COMMAND_BACK:
         GoBack();
         break;
-    case 1:
+    case COMMAND_TRADE:
         GoToTrade();
         break;
-    case 2:
+    case COMMAND_SORT:
         SortByColumn();
         break;
-    case 3:
+    case COMMAND_SHOW_INFO:
         ShowPlayerInfo();
         break;
-    case 4:
+    case COMMAND_HIDE_INFO:
         HidePlayerInfo();
         break;
     }
@@ -30,7 +97,21 @@ void cFESearchTbs::OnNavBar(int command, int pad) {
 // Another player was selected: shows that player and what can be done.
 void cFESearchTbs::OnGridMove(cFEGridGroup* grid) {
     if (grid == mCell) {
-        Unk804AB774();
+        ShowSelectedPlayer();
+        UpdateNavBar();
+    }
+}
+
+// Another league was picked: lists its players in the same order as before.
+void cFESearchTbs::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mSpin) {
+        int column = mCell->GetColumn();
+        ListPlayers();
+        mCell->SortRows(mSortColumn, !mIsDescending, &mPlayers);
+        mCell->SetColumn(column);
+        if (!mCell->GetRowCount())
+            mCell->SetHighlighted(false);
+        ShowSelectedPlayer();
         UpdateNavBar();
     }
 }
@@ -114,6 +195,40 @@ void cFESearchTbs::GoBack() {
     cFEManager::Get()->GoToScreen(name.mText, this);
 }
 
+// Goes to the screen that the layout calls TRADE, with the selected player.
+void cFESearchTbs::GoToTrade() {
+    cFEScreenName name;
+    unsigned int player = mPlayers[mCell->GetRow()];
+    cFESettings::Get()->mData.mUnk60C = player;
+    name = "TRADE";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+}
+
+// Sorts the players by the selected column, the other way round the second time. Ratings start with
+// the best player, the other columns with the first in the alphabet. Players who are equal there
+// are in the order of their names, from A to Z when the column goes up and from Z to A when it goes
+// down, because the second sort turns equal rows round.
+void cFESearchTbs::SortByColumn() {
+    FrontendAudio::Get()->Play(157);
+    int column = mCell->GetColumn();
+    if (column != mSortColumn) {
+        mSortColumn = column;
+        mIsDescending = column == COLUMN_RATING;
+    }
+    mCell->SortRows(COLUMN_NAME, !mIsDescending, &mPlayers);
+    mCell->SortRows(column, mIsDescending, &mPlayers);
+    mIsDescending = !mIsDescending;
+    ShowSelectedPlayer();
+}
+
+// Shows the selected player in the player information bar, and holds the choice of the league.
+void cFESearchTbs::ShowPlayerInfo() {
+    FrontendAudio::Get()->Play(157);
+    mPlayerInfoBar->SetPlayer2(mPlayers[mCell->GetRow()]);
+    UpdateNavBar();
+    mSpin->SetEnabled(false);
+}
+
 // Closes the player information bar and frees the spinner again.
 void cFESearchTbs::HidePlayerInfo() {
     FrontendAudio::Get()->Play(157);
@@ -122,15 +237,69 @@ void cFESearchTbs::HidePlayerInfo() {
     mSpin->SetEnabled(true);
 }
 
+// Lists up to three players that each team of the picked league would trade away: position, name,
+// rating, team and level.
+void cFESearchTbs::ListPlayers() {
+    unsigned short name[100];
+    char text[100];
+    cDatabaseTableManager* database = lbl_8061930C;
+    mPlayers.Clear();
+    cTeamList<130> teams;
+    ListTeams(&teams, mSpinList->GetValue() | TEAMS_IN_LEAGUES);
+    for (unsigned int i = 0; i < teams.GetCount(); i++) {
+        cPlayerList<40> offered;
+        ListTradeBlock(&offered, teams[i]);
+        unsigned int count = MIN(3, offered.GetCount());
+        for (unsigned int j = 0; j < count; j++)
+            mPlayers.Append(offered[j]);
+    }
+    mCell->SetRowCount(mPlayers.GetCount(), false);
+    mCell->SetTextCapacity(50);
+    mCell->Init();
+    for (unsigned int i = 0; i < mPlayers.GetCount(); i++) {
+        unsigned int player = mPlayers[i];
+        int position = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+        mCell->SetCellText(i, COLUMN_POSITION, GetPositionName(position), FEELEMENT_TEXT);
+        FormatPlayerName(name, player, FENAME_INITIAL);
+        mCell->SetCellText(i, COLUMN_NAME, name, FEELEMENT_TEXT);
+        float rating = GetOverallRating(GetPlayerOverall(player, 0));
+        sprintf(text, "%f", rating);
+        mCell->SetCellText(i, COLUMN_RATING, text, FEELEMENT_TEXT);
+        unsigned int team = database->GetPlayerTeam(player);
+        database->ReadLookupTextByKey(TEAMTEXT_NAME, team, text);
+        mCell->SetCellText(i, COLUMN_TEAM, text, FEELEMENT_TEXT);
+        int levelText = GetLevelText(GetLeagueLevel(database->ReadLookupIntByKey(TEAM_LEAGUE, team)));
+        mCell->SetCellText(i, COLUMN_LEVEL, lbl_8061977C->GetText(levelText), FEELEMENT_TEXT);
+    }
+    if (mCell->GetRowCount() > 0) {
+        mCell->SetHighlighted(true);
+        mCell->SetEnabled(true);
+        Get("EMPTYMSG", true)->SetVisible(false);
+    } else {
+        mCell->SetHighlighted(false);
+        mCell->SetEnabled(false);
+        Get("EMPTYMSG", true)->SetVisible(true);
+    }
+}
+
+// Shows the selected player in the panel, and in the player information bar while that is open.
+void cFESearchTbs::ShowSelectedPlayer() {
+    int row = mCell->GetRow();
+    unsigned int player = mPlayers.GetCount() ? mPlayers[row] : 0;
+    if (mPlayerInfoBar->GetPlayer2())
+        mPlayerInfoBar->SetPlayer2(player);
+    mPlayerInfo->ShowPlayer(player, true, 2, true, false, 0, false);
+}
+
 // Offers what can be done with a player of the list, if the search found any.
 void cFESearchTbs::UpdateNavBar() {
-    if (mUnk150) {
-        mNavBar->Add(0, 16, 1);
+    if (mPlayers.GetCount()) {
+        mNavBar->Add(0, 16, COMMAND_TRADE);
         if (!mPlayerInfoBar->GetPlayer2()) {
-            mNavBar->Add(3, 6703, 3);
-            mNavBar->Add(2, 8218, 2);
+            mNavBar->Add(3, 6703, COMMAND_SHOW_INFO);
+            mNavBar->Add(2, 8218, COMMAND_SORT);
         } else {
-            mNavBar->Add(3, 14242, 4);
+            mNavBar->Add(3, 14242, COMMAND_HIDE_INFO);
             mNavBar->Remove(2);
         }
     } else {

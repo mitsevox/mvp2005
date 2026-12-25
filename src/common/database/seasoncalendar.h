@@ -101,7 +101,7 @@ public:
     int GetSeriesResult(int* game, int level) const;
     int CountGamesBefore(unsigned int game, unsigned int team) const;
     int CountGames(unsigned int team) const;
-    unsigned int GetStartingPitcher(unsigned int game, unsigned int team) const;
+    unsigned int GetStartingPitcher(unsigned int game, unsigned int team, int unused) const;
     int IsNextGameDay(int day, unsigned int organization) const;
 
     int HasGame(int day, unsigned int team) const;

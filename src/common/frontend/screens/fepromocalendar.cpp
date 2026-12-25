@@ -169,8 +169,8 @@ void cFEPromoCalendar::OnDayPicked(cFECalendarCell* cell) {
     int game = cell->mGame;
     int secondGame = cell->mSecondGame;
     cFEScreenData& data = cFESettings::Get()->mData;
-    data.mUnk650 = game;
-    data.mUnk654 = secondGame;
+    data.mPromotionGame = game;
+    data.mPromotionSecondGame = secondGame;
     MarkEntered();
     cFEScreenName name;
     name = "PROMO";

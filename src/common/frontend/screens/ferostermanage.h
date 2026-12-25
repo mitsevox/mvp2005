@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The menu for the rosters: load, save, delete and reset them. In progress.
+// The menu for the rosters: load, save, delete and reset them.
 class cFERosterManage : public cFEMenuScreen {
 public:
     cFERosterManage(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -22,12 +22,15 @@ public:
     virtual bool OnUpReleased(int pad);
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
+    void SetNextScreen(const char* name) { strcpy(mNextScreen, name); }
     // Loads, saves, deletes or resets the rosters, as the selected entry says.
     bool RunSelected();
     static void OnResetAnswer(int choice, cFEMenuScreen* owner);
+    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
+    void AskToFixRoster(unsigned int team, int problem);
     static void OnAutoRosterAnswer(int choice, cFEMenuScreen* owner);
     // Nothing has to be done once the message is closed.
     static void OnResetClosed(int choice, cFEMenuScreen* owner) {}
@@ -36,8 +39,8 @@ public:
 
 private:
     cFEGridGroup* mCell;
-    char mUnk138[100];
-    int mUnk19C;
+    char mNextScreen[100];
+    unsigned int mTeam; // whose roster breaks a rule
 };
 
 #endif

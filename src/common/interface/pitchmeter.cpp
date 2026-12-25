@@ -1523,8 +1523,8 @@ void cPitchMeter::ShowGameStatus()
 
 // The meter is a picture whose 255 colors run along it, from 1 at the top to 255 at the bottom.
 // This paints the colors: the power that is set with a tail behind it, the band of full power at
-// the top, the places where the line has to stop, and the lines themselves. The other picture around
-// it is left clear.
+// the top, the places where the line has to stop, and the lines themselves. The other picture
+// around it is left clear.
 void cPitchMeter::PaintMeter(int shown, int state, float line, float power, float stop)
 {
     cFEPitchDisplay* display = cOverlayManager::sManager->GetPitchDisplay(mScene);

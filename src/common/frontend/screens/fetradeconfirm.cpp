@@ -1,5 +1,6 @@
 #include "common/frontend/screens/fetradeconfirm.h"
 
+#include "common/ai/general/fieldpoints.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
@@ -19,8 +20,6 @@
 
 #include <stdio.h>
 
-// The day that ages are counted on outside franchise mode: March 29, 2005.
-extern PackedCalendarDate lbl_80691FA0;
 // The screens that a trade can be asked on: CALENDAR, TRADEPLAYERS and FMGRDECISION.
 extern const char* lbl_80622650[3];
 
@@ -294,7 +293,7 @@ void cFETradeConfirm::ShowPlayer(unsigned int player, int side, int row, unsigne
     if (cFESettings::Get()->IsFranchise())
         today = lbl_8061930C->GetCurrentDay();
     else
-        today = GetDayNumber(lbl_80691FA0);
+        today = GetDayNumber(kSeasonDate1);
     const float daysPerYear = 365.25f;
     sprintf(age, "%d", (int)((today - birthday + 1) / daysPerYear));
     group->Get("AGEVAL", true)->AsText()->SetText(age);

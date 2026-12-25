@@ -5,17 +5,14 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFECreditsFile;
+class cFECreditsRecord;
 class cFEGridGroup;
 class cFENavBar;
 class cFEText;
 
-// The pages of the credits. In progress.
-struct cCreditsPages {
-    char mPad0[0xb90]; // Not read yet.
-    int mPageCount;
-};
-
-// The people who made the game, and its songs. In progress.
+// The people who made the game, and its songs, page by page with a film behind them. A second way to
+// show them, lines that scroll up, is never switched on.
 class cFECredits : public cFEMenuScreen {
 public:
     cFECredits(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -29,14 +26,26 @@ public:
     virtual bool OnButton2(int pad);
     virtual bool OnButton3(int pad);
 
-    void SetUnk15C(int value);
-    void NextPage();
-    void Unk804EBCB4();
+    void SetTextIndex(int value);
+    void NextRecord();
+    void ShowNextPage();
     static void PlayFilm();
 
 private:
-    cCreditsPages* mPages;
-    char mPad138[0x4]; // Not read yet.
+    enum { MAX_LINES = 25 };
+
+    cFECreditsRecord* GetRecord(int index);
+    void ShowCategory(cFECreditsRecord* record);
+    void ShowPeople(cFECreditsRecord* record);
+    void ShowSongs(cFECreditsRecord* record);
+    bool ShowSong(cFECreditsRecord* record, cFEGridGroup* grid, int* row);
+    void ShowRecord(cFECreditsRecord* record);
+    void AddLines();
+    cFEText* AddLine(cFECreditsRecord* record);
+    void DropFirstLine();
+
+    cFECreditsFile* mFile;
+    cFECreditsRecord* mHeading; // of the group that is being shown
     cFENavBar* mNavBar;
     cFEGridGroup* mPersonCell;
     cFEGridGroup* mSongCell;
@@ -44,15 +53,17 @@ private:
     cFEText* mCategory1Text2;
     cFEText* mCategory2Text3;
     cFEText* mCategory2Text4;
-    int mPage;
-    int mUnk15C;
-    char mPad160[0x4]; // Not read yet.
-    int mNextFrame;
-    char mPad168[0x4]; // Not read yet.
+    int mRecord; // the next one in the file
+    int mTextIndex; // the first text of it that is not shown yet
+    int mLineCount; // lines on the screen
+    int mNextFrame; // when the page turns
+    int mScrolls; // always 0
     int mStopped;
-    char mPad170[0x8]; // Not read yet.
+    int mUnk170; // nothing reads it
+    int mUnk174; // nothing reads it
     int mCanSkip;
-    char mPad17C[0xc8]; // Not read yet.
+    cFEText* mLines[MAX_LINES];
+    cFECreditsRecord* mLineRecords[MAX_LINES]; // what each line belongs to
 };
 
 #endif

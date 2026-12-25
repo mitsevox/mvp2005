@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The choice of the user profile to edit, to save or to play with. In progress.
+// The choice of the user profile to edit, to save or to play with.
 class cFEUserProfSelect : public cFEMenuScreen {
 public:
     cFEUserProfSelect(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -22,14 +22,19 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     int GetSelectedProfile();
+    void ShowProfiles();
 
 private:
+    enum { COMMAND_ACCEPT, COMMAND_BACK };
+    // What a profile is chosen for.
+    enum { FOR_USE, FOR_EDIT, FOR_SAVE };
+
     cFEGridGroup* mProfiles;
     cFEGroup* mInfo;
-    int mUnk13C;
+    int mPurpose;
 };
 
 #endif

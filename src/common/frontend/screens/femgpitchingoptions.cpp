@@ -33,7 +33,7 @@ void cFEMGPitchingOptions::OnExited() {
 bool cFEMGPitchingOptions::OnAccept(int pad) {
     if (IsPadAllowed(pad) == true) {
         StoreRows();
-        if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT)
+        if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT))
             StoreSavedRows();
         MarkEntered();
         cFEScreenName name;

@@ -42,7 +42,7 @@ cFETeamPanel::cFETeamPanel(const char* name, bool visible, bool enabled, int x, 
 void cFETeamPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
 {
     cFEPanel::Attach(screen, isHome, team);
-    bool isFixed = cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE;
+    bool isFixed = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE);
     mCanChangeTeam = !isFixed;
     mEnterAnim = screen->FindAnim("ENTER");
     if (isHome == 1) {
@@ -62,7 +62,7 @@ void cFETeamPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
         mLogo = mSide->GetPath("HOMELOGOS/SG/GR1/ANIMHOMELOGO/HOMELOGO")->AsShapeList();
         mOldLogo = mSide->GetPath("HOMELOGOS/ANIMOLDHOMELOGO/OLDHOMELOGO")->AsShapeList();
         if (!cFESettings::Get()->IsFranchise()
-            && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+            && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
             if (cFESettings::Get()->IsHomeRunDerby() == 1
                 || cFESettings::Get()->IsPitcherShowdown() == 1
                 || cFESettings::Get()->IsBatterPitcherDuel() == 1)
@@ -87,7 +87,7 @@ void cFETeamPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
         mLogo = mSide->GetPath("AWAYLOGOS/SG/GR1/ANIMAWAYLOGO/AWAYLOGO")->AsShapeList();
         mOldLogo = mSide->GetPath("AWAYLOGOS/ANIMOLDAWAYLOGO/OLDAWAYLOGO")->AsShapeList();
         if (!cFESettings::Get()->IsFranchise()
-            && cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
+            && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
             if (cFESettings::Get()->IsHomeRunDerby() == 1
                 || cFESettings::Get()->IsPitcherShowdown() == 1
                 || cFESettings::Get()->IsBatterPitcherDuel() == 1)

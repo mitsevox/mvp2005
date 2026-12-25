@@ -7,9 +7,10 @@
 
 class cFEGridGroup;
 class cFEShapeList;
+class cFENotifiedSimProg;
 class cFETextList;
 
-// The result of the user's game after it was played or simulated. In progress.
+// The result of the user's game after it was played or simulated.
 class cFEFResults : public cFEMenuScreen {
 public:
     cFEFResults(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -23,11 +24,21 @@ public:
     virtual bool OnLeftReleased(int pad);
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+
+    // Who FindPitcher looks for.
+    enum { DECISION_WIN, DECISION_LOSS, DECISION_SAVE };
+
+    static void OnSimulationDone(int cancelled, int value);
+    void ShowScore();
+    unsigned int FindPitcher(int side, int decision);
+    int DidWin(int side);
+    void ShowPitchers(int side);
+    void ShowResult();
 
 private:
-    int mUnk134;
-    int mUnk138;
+    unsigned int mTeam; // the user's club, or the all-star team of its league
+    int mGame;          // its place in the season's schedule
     cFETextList* mHomeTeamNames;
     cFETextList* mAwayTeamNames;
     cFEShapeList* mHomeLogos;
@@ -35,7 +46,7 @@ private:
     cFEShapeList* mHomeStripes;
     cFEShapeList* mAwayStripes;
     cFEGridGroup* mResultsOption;
-    char mPad158[0x4]; // Not read yet.
+    cFENotifiedSimProg* mSimProg;
 };
 
 #endif

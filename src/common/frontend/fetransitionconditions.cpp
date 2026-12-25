@@ -295,8 +295,8 @@ bool cFECheckList::Check(const cFEScreenName&)
             return !cSeason::Get()->IsSpringTraining();
         if (mChecks & (1 << 6)) {
             cSeason* season = cSeason::Get();
-            for (int team = 0; team < 4; ++team) {
-                if (season->GetPoints()->mTeams[team].mUnk4F0 * (season->GetPoints()->mTeams[team].mUnk004 + 1))
+            for (int profile = 0; profile < cSeasonPoints::NUM_PROFILES; ++profile) {
+                if (season->GetPoints()->mProfiles[profile].mTotal * (season->GetPoints()->mProfiles[profile].mDifficulty + 1))
                     return false;
             }
         }

@@ -8,7 +8,7 @@
 class cFEGridGroup;
 class cFEShapeList;
 
-// Creates, loads, saves and deletes user profiles. In progress.
+// Creates, loads, saves and deletes user profiles.
 class cFEUserProfiles : public cFEMenuScreen {
 public:
     cFEUserProfiles(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -28,11 +28,14 @@ public:
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
+    void OpenReplace();
     void CloseReplace(bool picked);
 
 private:
+    enum { COMMAND_ACCEPT, COMMAND_BACK };
+
     cFEGridGroup* mActions;
     int mSlot;
     cFEShapeList* mGradient;
