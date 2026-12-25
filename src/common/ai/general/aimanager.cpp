@@ -27,6 +27,8 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/frontend/fesettings.h"
+#include "common/interface/animationpreview.h"
+#include "common/interface/pitchmeter.h"
 #include "common/main/processorclock.h"
 #include "common/script/scriptcommandcontext.h"
 #include "gc/exception/gameloop.h"
@@ -40,7 +42,6 @@
 extern const float lbl_805EBA04;          // the margin of a call that anyone could see, for a pitch
 extern const float lbl_805EBA08;          // and for a play at a base
 extern bool gReloadCurrentPlayOnRestart;  // debug menu: a restart goes back to the last play
-extern int lbl_8061F92C;                  // holds the AI still
 extern bool gDifferentRandomWhenReloading; // debug menu: the play goes another way each time
 
 // What became of the catches that the fielders have tried, and how hard those catches were.
@@ -270,7 +271,7 @@ void cAIManager::Clear()
 // play. A side without a controller argues on until it has made its point.
 void cAIManager::Update()
 {
-    if (lbl_8061F92C)
+    if (gAnimationPreviewOn)
         return;
     if (gFastForward) {
         float time = mScene->mFrameCount / 60.0f;
@@ -498,7 +499,7 @@ void cAIManager::StartPlay()
         mScene->SetTime(gFastForwardTime);
         gFastForward = 1;
     }
-    mScene->mPitchMeter->mUnk2C = 1;
+    mScene->mPitchMeter->mPlayStarted = 1;
     if (gFastForward && gFastForwardInning > 0 &&
         gFastForwardInning <= mScene->mBackend->mGame.mState->mState.mInning) {
         gFastForward = 0;

@@ -29,8 +29,9 @@ enum eControlGroup {
 
 enum { NUM_ALL_CONTROLS = 266 };
 
-// The controls that are a whole stick or the whole cross: ReadControllerValue gives how far it is
-// pushed, ReadControllerAngle the way. A control's number is its place in the mapping table.
+// The controls that have a name so far. A control's number is its place in the mapping table
+// (padinput.cpp). For a whole stick or the whole cross ReadControllerValue gives how far it is
+// pushed, ReadControllerAngle the way.
 enum eControl {
     CONTROL_RIGHT_STICK = 58,
     CONTROL_LEFT_STICK = 59,
@@ -38,7 +39,41 @@ enum eControl {
     CONTROL_CROSS_X = 61, // to the sides
     CONTROL_DEBUG_CAMERA_MOVE = 65,
     CONTROL_DEBUG_CAMERA_TURN = 66,
+    CONTROL_PREVIEW_UNUSED = 94, // up to 102 the page that previews an animation; it drops this one
+    CONTROL_PREVIEW_HEADING = 95,
+    CONTROL_PREVIEW_PITCH = 96,
+    CONTROL_PREVIEW_BACK = 97,
+    CONTROL_PREVIEW_PLAY = 98,
+    CONTROL_PREVIEW_FORWARD = 99,
+    CONTROL_PREVIEW_DISTANCE = 100,
+    CONTROL_PREVIEW_PREVIOUS = 101,
+    CONTROL_PREVIEW_NEXT = 102,
+    CONTROL_THROW_PITCH_1 = 103, // the five pitches: 162 to 166 pick one, these hold it to throw
+    CONTROL_THROW_PITCH_2 = 104,
+    CONTROL_THROW_PITCH_3 = 105,
+    CONTROL_THROW_PITCH_4 = 106,
+    CONTROL_THROW_PITCH_5 = 107,
+    CONTROL_PAST_PITCHES_CLOSE = 113,
+    CONTROL_PAST_PITCHES_PREVIOUS = 114,
+    CONTROL_PAST_PITCHES_NEXT = 115,
     CONTROL_PITCH_AIM = 116,
+    CONTROL_DEFENSIVE_COVERAGE = 117,
+    CONTROL_PICK_PITCH_1 = 162,
+    CONTROL_PICK_PITCH_2 = 163,
+    CONTROL_PICK_PITCH_3 = 164,
+    CONTROL_PICK_PITCH_4 = 165,
+    CONTROL_PICK_PITCH_5 = 166,
+    CONTROL_PICKOFF_FIRST = 167,
+    CONTROL_PICKOFF_SECOND = 168,
+    CONTROL_PICKOFF_THIRD = 169,
+    CONTROL_PITCHOUT = 170,
+    CONTROL_KEEP_AIM = 171,
+    CONTROL_INTENTIONAL_WALK = 172,
+    CONTROL_THROW_AT_BATTER = 173,
+    CONTROL_PAST_PITCHES_OPEN = 174,
+    CONTROL_PICKOFF_FIRST_2 = 176, // the same three picks with another button held
+    CONTROL_PICKOFF_SECOND_2 = 177,
+    CONTROL_PICKOFF_THIRD_2 = 178,
     CONTROL_SWING_AIM = 179,
     CONTROL_FIELDER_MOVE = 188,
     CONTROL_FIELDER_RIGHT_STICK = 189,

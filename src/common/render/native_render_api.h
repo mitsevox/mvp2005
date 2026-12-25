@@ -129,6 +129,13 @@ struct cDepthOfField
         if (mClient)
             mClient->AddQuad(texture, textureArea, a, b, c, d, packed);
     }
+    // The same with the color already packed.
+    void DrawQuad(EAGL::TAR* texture, COORD4 textureArea, COORD3 a, COORD3 b, COORD3 c, COORD3 d,
+                  unsigned int packed)
+    {
+        if (mClient)
+            mClient->AddQuad(texture, textureArea, a, b, c, d, EAGL::Colour(packed));
+    }
 
     cSharedRenderClient* mClient;
     cDepthOfFieldBlend mState;
@@ -341,6 +348,20 @@ public:
                    unsigned char layer, cFloatColor color, bool flag8 = false, bool flag9 = false)
     {
         mClientPool->AddTexture(image, corners, textureCorners, layer, color, flag8, flag9);
+    }
+    // Draw a picture at a place in fractions of the screen, kept in one of the pool's lists.
+    void DrawStamp(EAGL::TAR* image, const COORD4* area, COORD2 position, COORD2 size,
+                   unsigned int color, float angle, unsigned char layer, int list)
+    {
+        fn_803181E4(mClientPool, image, area, layer, color, list, 0, false, position.x, position.y,
+                    size.x, size.y, angle, false, 0);
+    }
+    // The same with one of the pool's drawing options, which nobody has named yet.
+    void DrawStamp(EAGL::TAR* image, const COORD4* area, float x, float y, float width, float height,
+                   const cFloatColor& color, float angle, int unk2)
+    {
+        fn_80318140(mClientPool, image, area, 0, color, 0, 0, false, x, y, width, height, angle, false,
+                    unk2);
     }
     // Draw a line of text of the menus, at a position in fractions of the screen.
     void DrawText(const unsigned short* text, float x, float y, unsigned char layer,

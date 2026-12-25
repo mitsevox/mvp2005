@@ -41,7 +41,7 @@ public:
     // The batter's last pitches.
     virtual void SetPitchHistoryShown(cTPScene* scene, bool shown);
     // The meter of a throw to the plate, and how well it was timed.
-    virtual void SetPitcherMeterShown(cTPScene* scene, bool shown);
+    virtual void SetPitcherMeterShown(cTPScene* scene, int shown);
     virtual void ShowPitchTiming(cTPScene* scene, int early, int late);
     // The frame around the small view, the hole in it, and the start of a replay there.
     virtual void SetReplayViewShown(bool shown);

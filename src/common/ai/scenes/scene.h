@@ -36,6 +36,7 @@ class cOffSubstitutionMgr;
 class cStadium;
 class cPlayer;
 class cPitcherAI;
+class cPitchMeter;
 class cBatterAI;
 class cBallActor;
 class cBatActor;
@@ -46,7 +47,7 @@ class cGameEvent;
 class cPickoffThrowEvent;
 class cRunnerAI;
 class cFielderAI;
-class cSceneUnk724;
+class cRunnerInsets;
 class cFielderGameCannon;
 class cThrowTargets;
 class cBatPhysicsActor;
@@ -55,7 +56,7 @@ class cCrowdRender;
 class cFlagRender;
 class cParticleManager;
 class cThrowSolver;
-class Unk802FF6B4;
+class cFielderMarkers;
 class cTextureAnims;
 class cGeometryAnims;
 class cShadowMap;
@@ -314,40 +315,6 @@ public:
     int mUnk428;                // 0x428 cleared when the game is entered
 };
 
-
-// The pitching meter the scene keeps at +0x720 (0xF4 bytes; the scene builds it at 0x801A1404,
-// constructor 0x802F42A4). The class name is ours: its code is in the unsplit text, next to the
-// function that registers the "PitchMeter" tuning record and its curves (0x802FBC7C). In progress:
-// only what pitcher code reads is declared.
-class cPitchMeter : public cAnimClient {
-public:
-    cPitchMeter(cTPScene* scene);
-    virtual ~cPitchMeter();
-    virtual void ClientSlot5();
-    virtual void Update();
-
-    char mPad24[8];              // 0x024 layout unknown
-    int mUnk2C;                  // 0x02C set when a play starts
-    char mPad30[0x34];           // 0x030 layout unknown
-    cTPScene* mScene;            // 0x064 the scene that holds it
-    char mPad68[0x38];           // 0x068
-    int mUnkA0;                  // 0x0A0
-    int mUnkA4;                  // 0x0A4
-    char mPadA8[0x20];           // 0x0A8
-    int mUnkC8;                  // 0x0C8 set once the batter has stepped to a new place in the box
-    int mUnkCC;                  // 0x0CC -1 unless the meter keeps the play waiting
-    char mPadD0[0x24];           // 0x0D0
-
-    void Reset();
-    // The meter keeps the play waiting.
-    bool IsWaiting() const { return mUnkCC != -1; }
-    // Whether the size of the pitcher AI's +0x24 is no more than the "GoodAccuracyXlat" curve's
-    // value at 1.
-    bool IsGoodAccuracy();
-    // Adjusts the aim coordinate from the assigned controller and previous position.
-    void UpdateAim(int controller, COORD2* aim, const COORD2* previous);
-};
-
 class cStadium;
 class cStadiumScoreboard;
 class cSceneReplay;
@@ -465,9 +432,9 @@ public:
     cScriptInput* mScriptInput;  // 0x714 lets the controllers skip the scripts
     cThrowTargets* mThrowTargets; // 0x718 the throwing practice's targets, built in mode 9 only
     cFielderGameCannon* mGameCannon; // 0x71C the throwing practice's cannon, built in mode 9 only
-    cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
-    cSceneUnk724* mUnk724;       // 0x724 keeps three views that each follow a runner
-    Unk802FF6B4* mUnk728;        // 0x728
+    cPitchMeter* mPitchMeter;    // 0x720 the strike zone, the pitching cursor and the meter
+    cRunnerInsets* mRunnerInsets; // 0x724 the small pictures of the runners
+    cFielderMarkers* mFielderMarkers; // 0x728 the marks that a user who fields goes by
     cTextureAnims* mTextureAnims;   // 0x72C
     cGeometryAnims* mGeometryAnims; // 0x730
     cCrowdRender* mCrowd;        // 0x734 the rest of the spectators
@@ -660,6 +627,8 @@ public:
         return 0;
     }
 
+    bool HasPlayer(ePlayerSlot slot) { return GetPlayer(slot) != 0; }
+    cStadium* GetStadium() const { return mStadium; }
     // The runner in the slot that belongs to a base, or 0.
     cPlayer* GetBaseRunner(int base) { return GetPlayer(BaseToRunnerSlot(base)); }
 

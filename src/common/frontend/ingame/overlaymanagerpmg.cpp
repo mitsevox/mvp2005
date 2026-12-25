@@ -7,13 +7,10 @@
 #include "common/database/gamesettings.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/ingame/feeventhandlerpmg.h"
+#include "common/interface/pitchmeter.h"
 #include "gc/exception/floatcolor.h"
 #include "common/audio/soundbank.h"
 #include "common/input/controllers.h"
-
-extern "C" {
-bool fn_802F922C(cPitchMeter* meter);
-}
 
 // The smaller of two numbers.
 inline float Min(float a, float b)
@@ -556,7 +553,7 @@ void cPitchingGrid::OnPitch() {
         }
     }
     bool hit = most > 0;
-    mScore.mPerfect = fn_802F922C(mScene->mPitchMeter);
+    mScore.mPerfect = mScene->mPitchMeter->IsPerfect();
     mScore.mColumn = bestColumn;
     mScore.mRow = bestRow;
     int pitch = GetCellPitch(bestColumn, bestRow);

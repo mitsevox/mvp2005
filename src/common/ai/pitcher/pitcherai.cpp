@@ -14,6 +14,7 @@
 #include "common/animation/actiongoal2.h"
 #include "common/animation/animationevent.h"
 #include "common/database/ingamedata/pitchlog.h"
+#include "common/interface/pitchmeter.h"
 #include <cmath>
 #include <math.h>
 #include <stdlib.h>
@@ -1113,7 +1114,7 @@ int cPitcherAIState::UpdatePitchSelection()
                 }
             }
         } else {
-            fn_802FABC4(meter, controller, &input);
+            meter->ReadInput(controller, &input);
             if (input.mUnk20 == 0) {
                 if (input.mPitchSelected == 1) {
                     mUnkC = input.mPitch;
@@ -1132,8 +1133,8 @@ int cPitcherAIState::UpdatePitchSelection()
                 }
             }
             if (!selected) {
-                meter->mUnkA4 = 0;
-                meter->mUnkA0 = 1;
+                meter->mMeterShown = 0;
+                meter->mPitchTypesShown = 1;
             }
         }
     }
@@ -1148,7 +1149,7 @@ void cPitcherAIState::UpdateDeliveryMeter()
     if (mUnk18) {
         cPitcherAI::DeliveryInput& input = mAI->mDelivery;
         if (controller != -1)
-            fn_802FAD5C(meter, controller, &input);
+            meter->UpdateDelivery(controller, &input);
         mAccuracy = input.mAccuracy;
         mEffectiveness = input.mEffectiveness;
     }
@@ -1319,7 +1320,7 @@ bool cPitcherAIState::ThrowMistake(cPitcherAIUnk38::PitchEntry* entry, COORD2* t
 void cPitcherAIState::MissTarget(cPitcherAIUnk38::PitchEntry* entry)
 {
     mAim = mUnk20;
-    if (!fn_802F922C(mScene->mPitchMeter)) {
+    if (!mScene->mPitchMeter->IsPerfect()) {
         COORD2 primary = GetPitchBreak(entry, 1);
         COORD2 secondary = {0.0f, 0.0f};
         secondary.x = -primary.y;
@@ -1392,7 +1393,7 @@ void cPitcherAIState::ReleasePitch(const COORD3& position)
         return;
 
     COORD3 release = position;
-    mScene->mPitchMeter->mUnkA4 = 0;
+    mScene->mPitchMeter->mMeterShown = 0;
     cBallActor* ball = GetBall();
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
     cPitcherAIUnk38::PitchEntry entry;
@@ -1672,7 +1673,7 @@ void cPitcherAIState::TirePitcher()
 void cPitcherAI::UpdateState0()
 {
     mState->PrepareDelivery();
-    fn_802F44D0(GetScene()->mPitchMeter);
+    GetScene()->mPitchMeter->Prepare();
     unsigned char batterReady = IsBatterTransitionReady();
     bool fieldersReady = mManager->mFielderAI->IsMode3_5Or6();
     if (GetScene()->GetRules()->mUnk7C) {

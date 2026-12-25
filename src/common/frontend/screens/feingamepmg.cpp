@@ -17,6 +17,7 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/ingame/feeventhandlerpmg.h"
 #include "common/frontend/ingame/overlaymanagerpmg.h"
+#include "common/interface/pitchmeter.h"
 
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
@@ -236,7 +237,7 @@ cFEShape* cFEIngamePMG::GetPitchBar(int place) {
 // left-handed batter. Otherwise it is the left one for a left-handed pitcher and the right one for a
 // right-handed pitcher. It stands where the camera says, and the words about the throw move along
 // with it, in all arrangements that they animate between.
-void cFEIngamePMG::SetPitcherMeterShown(cTPScene* scene, bool shown) {
+void cFEIngamePMG::SetPitcherMeterShown(cTPScene* scene, int shown) {
     if (!shown) {
         mMeterLeft->SetVisible(false);
         mMeterRight->SetVisible(false);

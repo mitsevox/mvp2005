@@ -12,17 +12,11 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/screens/feingameoverlay.h"
+#include "common/interface/pitchmeter.h"
+#include "common/interface/runnerinsets.h"
 #include "gc/exception/gameloop.h"
 #include <stdio.h>
 #include <string.h>
-
-extern "C" {
-// Which side of the screen the pitch is shown on.
-bool fn_802FD4F8(cSceneUnk724* views);
-// Whether the small view shows a runner.
-bool fn_802FDAB4(cSceneUnk724* views);
-void fn_802F6294(cPitchMeter* meter);
-}
 
 extern bool gDrawGameStatus;
 
@@ -76,7 +70,7 @@ void cFEEventHandlerGame::SetPitchTypesShown(bool shown) {
 }
 
 // Shows or hides the meter next to the pitcher.
-void cFEEventHandlerGame::SetPitcherMeterShown(bool shown) {
+void cFEEventHandlerGame::SetPitcherMeterShown(int shown) {
     if (mScreen)
         mScreen->SetPitcherMeterShown(mScene, shown);
 }
@@ -297,7 +291,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
                     group->SetAlpha(0.0f);
                     mPitchInfoFade = 15;
                     const char* place;
-                    if (fn_802FD4F8(GetSceneAt(0)->mUnk724))
+                    if (GetSceneAt(0)->mRunnerInsets->IsOnLeft())
                         place = "PITCHINFOLEFT";
                     else
                         place = "PITCHINFORIGHT";
@@ -374,7 +368,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
             }
         }
         if (event == FE_EVENT_RETURN_FROM_PAUSE_MENU)
-            fn_802F6294(mScene->mPitchMeter);
+            mScene->mPitchMeter->DrawStrikeZone();
         break;
     case PLAYEREVENT_BATTER_READY:
         if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1) {
@@ -417,7 +411,7 @@ int cFEEventHandlerGame::Show(int view) {
                 || mScene->mPitchMeter->IsWaiting()) {
                 mScreen->SetGameStatusShown(false);
             } else {
-                mScreen->SetGameStatusShown(fn_802FDAB4(mScene->mUnk724));
+                mScreen->SetGameStatusShown(mScene->mRunnerInsets->IsAllowed());
                 mScreen->UpdateGameStatus();
             }
         }

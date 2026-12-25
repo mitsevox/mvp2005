@@ -171,7 +171,7 @@ void cFEIngameBMG::Update() {
         name = "LOOPBACK";
         cFEManager::Get()->GoToScreen(name.mText, this);
     }
-    if (IsControllerControlActive(mController, 174)) {
+    if (IsControllerControlActive(mController, CONTROL_PAST_PITCHES_OPEN)) {
         if (!gFirstGameLoop->mPaused && scene->mBackend->mSettings->mShowPitchTrail == 1 &&
             CanShowPitchTypes()) {
             mPitchTypesShown = true;

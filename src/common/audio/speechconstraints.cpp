@@ -11,6 +11,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/frontend/fesettings.h"
+#include "common/interface/pitchmeter.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/audio/audio.h"
 #include "common/audio/speechevents.h"

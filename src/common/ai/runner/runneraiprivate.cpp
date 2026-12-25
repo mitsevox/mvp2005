@@ -24,6 +24,7 @@
 #include "gc/exception/basepositions.h"
 #include "gc/exception/positioniterator.h"
 #include "realcore/realmem.h"
+#include "common/interface/runnerinsets.h"
 #include "common/render/debugtext.h"
 #include "common/input/controllers.h"
 
@@ -41,7 +42,6 @@ cPlayerAction* CreateFlyBallAction(cTPScene* scene, cPlayer* runner, cRunnerComm
 extern "C" {
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
-cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
 extern int gForceRunnerLeadoffLength;
 extern int gStolenBaseHeld;
 extern cStolenBaseEvent gHeldStolenBase;
@@ -1303,13 +1303,13 @@ void cRunnerAIPrivate::SteerLeads(cPlayer* selected) {
 void cRunnerAIPrivate::SelectRunnerFromInset() {
     cPlayer* runner = 0;
     int controller = mScene->GetControllerSlot(3);
-    cSceneUnk724* insets = mScene->mUnk724;
+    cRunnerInsets* insets = mScene->mRunnerInsets;
     if (IsControllerControlActive(controller, 0xCC))
-        runner = fn_802FDA84(insets, 0);
+        runner = insets->GetRunner(0);
     if (IsControllerControlActive(controller, 0xCD))
-        runner = fn_802FDA84(insets, 1);
+        runner = insets->GetRunner(1);
     if (IsControllerControlActive(controller, 0xCE))
-        runner = fn_802FDA84(insets, 2);
+        runner = insets->GetRunner(2);
     if (runner)
         mSelectedRunner = runner;
 }

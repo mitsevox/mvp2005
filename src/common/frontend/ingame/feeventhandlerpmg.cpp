@@ -453,7 +453,7 @@ void cFEEventHandlerPMG::SetPitchTypesShown(bool shown) {
 }
 
 // Shows or hides the meter of the throw.
-void cFEEventHandlerPMG::SetPitcherMeterShown(bool shown) {
+void cFEEventHandlerPMG::SetPitcherMeterShown(int shown) {
     if (mScreen)
         mScreen->SetPitcherMeterShown(mScene, shown);
 }

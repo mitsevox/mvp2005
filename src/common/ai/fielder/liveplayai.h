@@ -24,6 +24,8 @@ struct cFielderAIUnkC4 {
     cFielderAIUnkC4(cTPScene* scene);
     void Reset(cTPScene* scene);
     void ClearReleasedBaseControl();
+    float GetUnk8() const { return mUnk8; }
+    void SetUnkC(float value) { mUnkC = value; }
 
     cTPScene* mScene;            // 0x00 the scene that owns the defensive controller
     int mUnk4;                   // 0x04 word cleared on reset
@@ -353,6 +355,8 @@ public:
     int GetSelectedFielderSlot();
     bool HasFieldingDisplayTimeExpired();
     float GetElapsedFieldingTime();
+    // What the user does with the fielders' controls.
+    cFielderAIUnkC4* GetBaseControls() { return &mBaseControls; }
     void ClearRecentFielderSlots();
     // The slot of the fielder who had the ball before the last one, or -1.
     int GetPreviousFielderSlot() const { return mRecentFielders.mPreviousSlot; }

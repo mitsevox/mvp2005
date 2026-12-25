@@ -27,6 +27,7 @@
 #include "common/animation/animactor.h"
 #include "common/animation/chooser.h"
 #include "common/clamp.h"
+#include "common/interface/animationpreview.h"
 #include "common/script/scriptcommandcontext.h"
 #include "gamelib/corelib/geometry.h"
 #include "common/camera/cameraprivate.h"
@@ -37,13 +38,6 @@ extern const COORD3 gNoCoords;
 extern int gUpdatingAnimClients;
 extern bool gJamesOptimizationTest;
 
-
-// The player that a screen shows on their own. In progress: what the camera reads.
-struct cPlayerPreview {
-    char mPad0[0x224]; // 0x000 layout unknown
-    cPlayer* mPlayer;  // 0x224
-};
-extern "C" cPlayerPreview* fn_80301FD8();
 
 // Which side of zero a number is on: 1, -1, or 0 at zero itself.
 static inline float GetSign(float value) {
@@ -695,7 +689,7 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
         player = mScene->mUnk700->mBenchAI->GetOnDeckBatter();
         break;
     case kCameraPreviewPlayer:
-        player = fn_80301FD8()->mPlayer;
+        player = cAnimationPreview::Get()->GetPlayer();
         break;
     case kCameraFieldingGameWall: {
         COORD3 ball;

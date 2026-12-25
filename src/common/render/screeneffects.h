@@ -38,6 +38,8 @@ public:
     void Start(int kind, int length, int replace);
     // Whether the transition is still covering the old picture.
     bool IsFadingOut();
+    // Whether there is one.
+    bool IsRunning() const { return mKind != 0; }
 
 private:
     void GetCorners(COORD2* corners);

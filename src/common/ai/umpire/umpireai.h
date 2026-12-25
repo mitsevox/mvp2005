@@ -149,6 +149,11 @@ public:
     int HasPitchBounced();
     int HasCatcherMissedPitch();
     int GetPlayEndCode();
+    // Whether the umpire has stopped the play, for one of ePlayEnd.
+    bool HasPlayEnded()
+    {
+        return GetPlayEndCode() != PLAY_END_NONE;
+    }
     int GetBlownCall() { return mBlownCall; }
     // The phase saved with the umpire's last call.
     int GetDecisionPhase();
@@ -191,6 +196,12 @@ public:
     void StopPlateUmpireTracking();
     void RecordBaseCall(cPlayer* player, int base);
     void RecordBaseArrival(cPlayer* player, int base);
+
+    // The strike zone that this umpire calls by.
+    float GetStrikeZoneTop() const { return mStrikeZoneTop; }
+    float GetStrikeZoneBottom() const { return mStrikeZoneBottom; }
+    float GetStrikeZoneLeft() const { return mStrikeZoneLeft; }
+    float GetStrikeZoneRight() const { return mStrikeZoneRight; }
 
 private:
     friend class cUmpireDecision;

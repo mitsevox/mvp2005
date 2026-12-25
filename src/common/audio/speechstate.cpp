@@ -8,15 +8,10 @@
 #include "common/ai/fielder/fielderai.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/clamp.h"
+#include "common/interface/pitchmeter.h"
 #include "common/audio/speechparms.h"
 
 int ComparePitchSelectionScores(const void* lhs, const void* rhs);
-
-extern "C" {
-// Whether the meter was stopped as well as it can be, and whether it was stopped outside the good part.
-bool fn_802F922C(cPitchMeter* meter);
-bool fn_802F92A4(cPitchMeter* meter);
-}
 
 int GetPitches(cBackend* game, cInGameTeam* teams, int side, int player, int** pitchTypes, int** pitchRatings);
 
@@ -940,11 +935,11 @@ int PlayState::GetAccuracyMask()
 {
     int mask = 0;
     cPitchMeter* meter = mPitcher->mScene->mPitchMeter;
-    if (fn_802F922C(meter)) {
+    if (meter->IsPerfect()) {
         mask = 1;
     } else if (meter->IsGoodAccuracy()) {
         mask = 2;
-    } else if (fn_802F92A4(meter)) {
+    } else if (meter->IsMistake()) {
         mask = 4;
     }
     return mask;

@@ -166,6 +166,9 @@ extern const COORD3 gUnitY;
 
 // The zero 2-component vector.
 extern const COORD2 gZeroCoord2;
+// One to the side, and one up.
+extern const COORD2 gUnitX2;
+extern const COORD2 gUnitY2;
 
 // A plane: the points p with mNormal . p == mDistance. The names are ours.
 struct cPlane {
@@ -319,6 +322,11 @@ inline COORD2 Divide(const COORD2& v, float d) {
 inline void ScaleBy(COORD2& v, float s) {
     v.x *= s;
     v.y *= s;
+}
+
+inline void SubtractFrom(COORD2& a, const COORD2& b) {
+    a.x -= b.x;
+    a.y -= b.y;
 }
 
 inline void AddTo(COORD2& a, const COORD2& b) {
@@ -479,6 +487,10 @@ inline float ClampToUnit(float value) {
 }
 
 // The value a fraction of the way from start to end.
+inline COORD2 Interpolate(COORD2 start, const float& fraction, COORD2 end) {
+    return Add(start, Scale(Subtract(end, start), fraction));
+}
+
 inline float Interpolate(float start, float fraction, float end) {
     return start + fraction * (end - start);
 }

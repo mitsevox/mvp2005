@@ -423,20 +423,20 @@ class cPitcherAI : public cAIBase {
 public:
     // The pitch's meter input and the pitch codes currently offered by the AI.
     struct DeliveryInput {
-        int mUnk0;             // 0x00 gates the lead-off response
+        int mUnk0;             // 0x00 1 once the user has picked a pitch; gates the lead-off response
         int mPitch;            // 0x04 pitch code the user picked
-        int mUnk8;             // 0x08
-        int mUnkC;             // 0x0C
+        int mUnk8;             // 0x08 the control that raises the pitching meter while it is held
+        int mUnkC;             // 0x0C the control that stops the meter's line, on the same button
         int mPitchSelected;    // 0x10 1 once a pitch is picked
         float mEffectiveness;  // 0x14 copied to the pitch state during delivery
         float mAccuracy;       // 0x18 copied to the pitch state during delivery
-        float mUnk1C;          // 0x1C
-        int mUnk20;            // 0x20 gates the lead-off response
+        float mUnk1C;          // 0x1C how far off the line stopped, in parts of the zone it hit
+        int mUnk20;            // 0x20 1 for a pickoff throw; gates the lead-off response
         int mUnk24;            // 0x24 1 when the runner beats the pickoff throw back
         int mUnk28;            // 0x28 base of the pickoff the user asked for
         int mPitchout;         // 0x2C the user asked for a pitchout
         int mThrowAtBatter;    // 0x30 the user asked for a pitch at the batter
-        int mUnk34;            // 0x34
+        int mUnk34;            // 0x34 1 while the user picks how the defense stands
         int mDeliveryReady;   // 0x38 set by event 0x3D
         int mPitchCount;      // 0x3C number of offered pitch codes
         int mPitches[5];      // 0x40 offered pitch codes
@@ -540,11 +540,5 @@ public:
     int FindUnk4C(int unused, int value);
     cTPScene* GetScene();
 };
-
-// Reads the assigned controller's pitch choice into the delivery input.
-extern "C" void fn_802FABC4(cPitchMeter* meter, int controller, cPitcherAI::DeliveryInput* input);
-
-// Uses the assigned controller to update the pitch delivery input.
-extern "C" void fn_802FAD5C(cPitchMeter* meter, int controller, cPitcherAI::DeliveryInput* input);
 
 #endif
