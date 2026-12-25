@@ -152,16 +152,16 @@ bool cFEFResults::OnAccept(int pad) {
 void cFEFResults::OnSimulationDone(int cancelled, int value) {
     cFEFResults* screen = (cFEFResults*)cFEManager::Get()->FindScreen("FRESULTS");
     cFEScreenData* data = &cFESettings::Get()->mData;
-    int gamesLeft = data->mUnk63C;
+    int gamesLeft = data->mGamesToPlay;
     if (!value) {
         cFENotifiedSimProg* progress =
             (cFENotifiedSimProg*)cFEManager::Get()->FindScreen("NOTIFIEDSIMPROG");
         progress->SetEndCallback(OnSimulationDone);
         if (gamesLeft == 1) {
-            data->mUnk63C = 0;
+            data->mGamesToPlay = 0;
             progress->PlayNextGame(0, 1, 3, 1);
         } else {
-            data->mUnk63C = gamesLeft - 1;
+            data->mGamesToPlay = gamesLeft - 1;
             progress->PlaySchedule(0, 1, 2, 1);
         }
     } else {

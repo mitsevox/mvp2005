@@ -116,6 +116,8 @@ inline void FormatMillions(unsigned short* text, float amount)
 {
     FormatMoney(text, amount, 0, 3);
 }
+// An amount to the nearest whole dollar.
+#define ROUND_MONEY(amount) ((int)((amount) + 0.5f))
 void FormatSalary(unsigned short* text, unsigned int player);
 void AppendText(unsigned short* text, const char* suffix);
 void AppendText(unsigned short* text, const unsigned short* suffix);
@@ -203,6 +205,8 @@ int GetAverageAttendance(int games);
 void ShowFanHappiness(cFEGroup* group);
 void ShowHomeGame(cFEGroup* group, int game, unsigned int team);
 float GetClubValue();
+// The text for how much the fans of a club care, which rates its owner.
+int GetFanInterestText(unsigned int team);
 
 // How often a franchise can play each minigame of spring training in a season.
 enum { MAX_MINI_GAMES = 5 };
@@ -218,6 +222,14 @@ int GetHandTextId(int hand);
 
 // The one team that has a uniform to unlock: Boston.
 enum { SPECIAL_UNIFORM_TEAM = 4 };
+
+// How many rewards of each kind a profile can unlock.
+enum {
+    NUM_UNLOCKABLE_JERSEYS = 119,
+    NUM_UNLOCKABLE_STADIUMS = 15,
+    NUM_LEGENDS = 63,
+    NUM_ALL_STAR_TEAMS = 2
+};
 
 void UnlockEverythingAndUniform();
 void UnlockEverything();
