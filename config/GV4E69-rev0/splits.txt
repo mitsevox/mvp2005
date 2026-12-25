@@ -203,7 +203,7 @@ common/frontend/screens/screens_all.cpp:
 	.bss        start:0x80691DFC end:0x80692668
 
 common/tourneylogic/tourneylogic_all.cpp:
-	.text       start:0x8052A208 end:0x805A2BB0
+	.text       start:0x8052A208 end:0x805A2BC0
 	.rodata     start:0x805FDA00 end:0x80602ED0
 	.bss        start:0x80692668 end:0x80693C98
 

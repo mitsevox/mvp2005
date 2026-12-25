@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import dol_split
 
-CUT, NAME = 0x80010020, ".modetext"
+CUT, NAME = 0x80010020, "text"
 SYMBOLS = """\
 Early = .text:0x80010000; // type:function size:0x20
 Late = .text:0x80010020; // type:function size:0x20
@@ -56,7 +56,7 @@ class CutHeader(unittest.TestCase):
 class Names(unittest.TestCase):
     def test_only_code_from_the_cut_on_gets_the_second_name(self):
         text = dol_split.split_symbols(SYMBOLS, CUT, NAME)
-        self.assertEqual(text, SYMBOLS.replace("Late = .text", "Late = .modetext", 1))
+        self.assertEqual(text, SYMBOLS.replace("Late = .text", "Late = text", 1))
 
     def test_symbols_come_back_unchanged(self):
         self.assertEqual(dol_split.join_symbols(dol_split.split_symbols(SYMBOLS, CUT, NAME), NAME), SYMBOLS)
@@ -64,12 +64,12 @@ class Names(unittest.TestCase):
     def test_ranges_from_the_cut_on_keep_the_name_text_in_their_objects(self):
         text = dol_split.split_ranges(SPLITS, CUT, NAME)
         self.assertIn("\t.text       start:0x80010000 end:0x80010020\n", text)
-        self.assertIn("\t.modetext       start:0x80010020 end:0x80010040 align:32 rename:.text\n", text)
-        self.assertLess(text.index("\t.text       type:code"), text.index("\t.modetext type:code"))
+        self.assertIn("\ttext       start:0x80010020 end:0x80010040 align:32 rename:.text\n", text)
+        self.assertLess(text.index("\t.text       type:code"), text.index("\ttext type:code"))
 
     def test_ranges_come_back_unchanged(self):
         # dtk pads the section names to its own column when it writes the file
-        text = dol_split.split_ranges(SPLITS, CUT, NAME).replace("\t.modetext       start", "\t.modetext   start")
+        text = dol_split.split_ranges(SPLITS, CUT, NAME).replace("\ttext       start", "\ttext   start")
         self.assertEqual(dol_split.join_ranges(text, NAME), SPLITS)
 
     def test_refuses_a_range_that_runs_over_the_cut(self):

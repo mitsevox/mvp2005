@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Split the original into objects with dtk when part of its .text was linked out of order.
 
-EA's linker put the mode code (the menu screens and the franchise code) at the end of .text, after
-the SDK, but the data of the same two objects between the game's and the libraries'. dtk works out
+The mode code (the menu screens and the franchise code) stands at the end of .text, after the SDK,
+but the data of the same two objects between the game's and the libraries'. dtk works out
 one order of the objects for the whole link, so it sees them both before and after the libraries and
 stops with "Cyclic dependency encountered while resolving link order".
 
