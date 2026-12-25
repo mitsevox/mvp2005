@@ -2,6 +2,27 @@
 #include "decodemv.h"
 #include "dframer.h"
 
+const unsigned char lbl_80608A88[2][17] = {
+    {
+        237, 246, 253, 253, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 250, 250,
+        252
+    },
+    {
+        231, 243, 245, 253, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 251, 251,
+        254
+    }
+};
+
+const unsigned char lbl_80608AAA[2][7] = {
+    {225, 146, 172, 147, 214,  39, 156},
+    {204, 170, 119, 235, 140, 230, 228}
+};
+
+const unsigned char lbl_80608AB8[2][8] = {
+    {247, 210, 135,  68, 138, 220, 239, 246},
+    {244, 184, 201,  44, 173, 221, 239, 253}
+};
+
 // Apply compressed probability updates to both components of the motion vector.
 void VP6_ConfigureMvEntropyDecoder(PB_INSTANCE *pbi, int frameType)
 {
