@@ -21,7 +21,6 @@
 
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
-float fn_801DBFA8(cFielderAI* fielder, int base);
 }
 
 // The squared distance between a and b on the ground (x and z).
@@ -684,7 +683,7 @@ void cRunnerAI::PlayPickoff(cPlayer* runner, int safe, int leaning) {
     int situation = mPrivate->Unk802665DC(movement.Unk8035E318(), steps,
                                                        mPrivate->mRunAssignments.mUnk0);
     float runnerTime = mPrivate->mLeadTuning.GetDefault(situation);
-    float throwTime = fn_801DBFA8(mManager->mFielderAI, mPrivate->mPickoffBase);
+    float throwTime = mManager->mFielderAI->EstimatePickoffTime(mPrivate->mPickoffBase);
     if (caught) {
         if (RollBreakOnPickoff(runner, leaning)) {
             mPrivate->SetPhase(RUNPHASE_PICKOFF);

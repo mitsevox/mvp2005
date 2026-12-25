@@ -4,8 +4,18 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "realcore/realmath.h"
 
+class cFloatColor;
 class cLivePlayData;
 class cPlayer;
+
+// Markers that show where the fielders go. This build draws nothing.
+static inline void DrawDebugSphere(const COORD3&, const cFloatColor&, float)
+{
+}
+
+static inline void DrawDebugCylinder(const COORD3&, const cFloatColor&, float, float)
+{
+}
 
 // The live-play update a result was worked out in, so it is worked out once an update. The name is
 // ours.
