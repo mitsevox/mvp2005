@@ -51,7 +51,7 @@ void SNDI_precalcaztospkrvol() {
             lbl_806AA4E8[i][angle] = 0;
         }
         if (azimuth <= lbl_8069CBA8[0]) {
-            if (sndgs.sso.set.outputchannels > 4u) {
+            if (sndgs.sso.set.outputchannels > 4) {
                 SNDI_equalpower(&gains, lbl_8069CBA8[0], lbl_8069CBA8[1], azimuth);
                 lbl_806AA4E8[0][angle] = SNDI_ftoiround(gains.first * 255.0f);
                 lbl_806AA4E8[1][angle] = SNDI_ftoiround(gains.second * 255.0f);

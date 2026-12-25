@@ -15,10 +15,29 @@ enum {
     STREAMINPUT_MAX = 12
 };
 
+// A stream channel is new until the stream task has queued its files.
+enum {
+    STREAMSTATE_NEW = 0,
+    STREAMSTATE_QUEUED = 1
+};
+
+// A handle is the number of the channel, and above it a count that goes up each time the channel is taken.
+enum {
+    STREAMHANDLE_CHANNEL = 0x7F,
+    STREAMHANDLE_COUNT_ONE = 0x80,
+    STREAMHANDLE_LIMIT = 0x3FFFFFFF // Keeps the count from reaching the sign.
+};
+
+// What each player's stream gets room for.
+enum {
+    STREAM_MAX_REQUESTS = 3,
+    STREAM_MAX_CHUNKS = 45
+};
+
 // Finds the stream channel a handle names, or none when another sound has taken the channel over.
 static inline AemsDef::SNDAEMSSTREAMCHANNEL *SNDAEMSI_getstreamchannel(int handle) {
     AemsDef::SNDAEMSSTREAMCHANNEL *stream = 0;
-    AemsDef::SNDAEMSSTREAMCHANNEL *entry = &sndaems.pstreamchannel[handle & 0x7F];
+    AemsDef::SNDAEMSSTREAMCHANNEL *entry = &sndaems.pstreamchannel[handle & STREAMHANDLE_CHANNEL];
     if (handle == entry->handle) {
         stream = entry;
     }
@@ -50,7 +69,7 @@ int SNDAEMSI_streamgethandle(int priority) {
         }
         SNDSTRM_purge(stream->sndstrmhandle);
     }
-    stream->handle = (stream->handle & 0x3FFFFFFF) + 0x80;
+    stream->handle = (stream->handle & STREAMHANDLE_LIMIT) + STREAMHANDLE_COUNT_ONE;
     stream->timestamp = sndgs.audiotick;
     stream->priority = priority;
     return stream->handle;
@@ -118,7 +137,7 @@ AemsDef::PLAYERHANDLE SNDAEMSI_playerplaystream(AemsDef::PLAYERSTATE *player, Ae
         stream->psampleentry = sample;
         stream->filename = player->settings.pModuleBank->streamfilepath;
         stream->fileoffset = player->settings.pModuleBank->streamfileoffset;
-        stream->state = 0;
+        stream->state = STREAMSTATE_NEW;
         values[STREAMINPUT_PITCHMULT] = 0x1000;
         values[STREAMINPUT_TIMEMULT] = 0x1000;
         values[STREAMINPUT_VOL] = 0x7FFF;
@@ -162,12 +181,12 @@ void SNDAEMSI_playerunpausestream(AemsDef::PLAYERSTATE *player) {
     if (stream != 0) {
         AemsDef::PLAYERINPUTSTATE *input = reinterpret_cast<AemsDef::PLAYERINPUTSTATE *>(player + 1);
         for (int i = 0; i < player->settings.numinputs; ++i, ++input) {
-            if (input->settings.type == 0 || input->settings.type == 2) {
+            if (input->settings.type == STREAMINPUT_PITCHMULT || input->settings.type == STREAMINPUT_VOL) {
                 stream->input[input->settings.type] = input->value;
             }
         }
-        SNDAEMSI_streampitchmult(stream->sndstrmhandle, stream->input[0]);
-        SNDAEMSI_streamvol(stream->sndstrmhandle, stream->input[2]);
+        SNDAEMSI_streampitchmult(stream->sndstrmhandle, stream->input[STREAMINPUT_PITCHMULT]);
+        SNDAEMSI_streamvol(stream->sndstrmhandle, stream->input[STREAMINPUT_VOL]);
     }
 }
 
@@ -192,7 +211,7 @@ int SNDAEMSI_playerupdatestream(AemsDef::PLAYERSTATE *player) {
         return SNDAEMSI_playerresetoutputs(player);
     }
     SNDSTREAMCHANNEL *channel = SNDSTRMI_getstreamptr(stream->sndstrmhandle);
-    if (stream->state == 1 && channel->allocatedrequests.items == 0 && stream->psampleentry->type == SAMPLETYPE_STREAM) {
+    if (stream->state == STREAMSTATE_QUEUED && channel->allocatedrequests.items == 0 && stream->psampleentry->type == SAMPLETYPE_STREAM) {
         sndaems.allocatedstreams.Remove(&stream->ln);
         sndaems.freestreams.Push(&stream->ln);
         return SNDAEMSI_playerresetoutputs(player);
@@ -206,7 +225,7 @@ int SNDAEMSI_playerupdatestream(AemsDef::PLAYERSTATE *player) {
     }
     AemsDef::PLAYEROUTPUTS *outputs = reinterpret_cast<AemsDef::PLAYEROUTPUTS *>(input);
     if (player->settings.updateoutputs) {
-        if (stream->state == 1) {
+        if (stream->state == STREAMSTATE_QUEUED) {
             Snd::SNDSTREAMREQUEST *request = (Snd::SNDSTREAMREQUEST *)channel->allocatedrequests.phead;
             if (channel->cursf.samplerate != 0) {
                 float msPerFrame = 1000.0f / channel->cursf.samplerate;
@@ -235,7 +254,7 @@ void SNDAEMSI_streamsystemtask() {
     SNDSYS_entercritical();
     for (AemsDef::SNDAEMSSTREAMCHANNEL *stream = (AemsDef::SNDAEMSSTREAMCHANNEL *)sndaems.allocatedstreams.GetHead(); stream;
          stream = (AemsDef::SNDAEMSSTREAMCHANNEL *)stream->ln.GetNext()) {
-        if (stream->state == 0) {
+        if (stream->state == STREAMSTATE_NEW) {
             stream->leadinrequesthandle = -1;
             stream->leadinsamples = 0;
             if (stream->psampleentry->type == SAMPLETYPE_STREAM) {
@@ -249,9 +268,9 @@ void SNDAEMSI_streamsystemtask() {
                 );
                 SNDSYS_entercritical();
             }
-            stream->state = 1;
+            stream->state = STREAMSTATE_QUEUED;
         }
-        if (stream->state == 1 && stream->psampleentry->type == SAMPLETYPE_LOOPEDSTREAM
+        if (stream->state == STREAMSTATE_QUEUED && stream->psampleentry->type == SAMPLETYPE_LOOPEDSTREAM
             && SNDSTRMI_getstreamptr(stream->sndstrmhandle)->freerequests.items > 0) {
             SNDSYS_leavecritical();
             SNDSTRM_queuefile(stream->sndstrmhandle, 0, stream->filename, stream->fileoffset + stream->psampleentry->u.loopedstream.loopoffset);
@@ -293,7 +312,7 @@ extern "C" int SNDAEMS_streaminit(void *memory, int memorySize, int streams) {
     for (i = 0; i < streams; ++i) {
         AemsDef::SNDAEMSSTREAMCHANNEL *stream = &sndaems.pstreamchannel[i];
         sndaems.freestreams.Push(&stream->ln);
-        stream->sndstrmhandle = SNDSTRM_create(&options, 3, 45, memory, streamSize);
+        stream->sndstrmhandle = SNDSTRM_create(&options, STREAM_MAX_REQUESTS, STREAM_MAX_CHUNKS, memory, streamSize);
         memory = (char *)memory + streamSize;
         stream->handle = i;
         stream->input[STREAMINPUT_PITCHMULT] = 0x1000;
@@ -308,7 +327,7 @@ extern "C" int SNDAEMS_streaminit(void *memory, int memorySize, int streams) {
     }
     iSNDserveraddclient(SNDAEMSI_streamsystemtask);
     SNDSYS_leavecritical();
-    return streamSize - SNDSTRM_overhead(3, 45);
+    return streamSize - SNDSTRM_overhead(STREAM_MAX_REQUESTS, STREAM_MAX_CHUNKS);
 }
 
 // Closes the players' streams and forgets their channels.

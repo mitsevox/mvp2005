@@ -97,12 +97,10 @@ int SFILTER_rsf(void *data, int count, void *input, void *output, int) {
     } else {
         state->primed = 1;
     }
-    {
-        int position = 0;
-        unsigned int phase = state->phase << 16;
-        state->resample(count, source, (float *)output, &position, &phase, (unsigned int)state->pitch >> 16, state->pitch << 16);
-        state->phase = position << 16 | phase >> 16;
-    }
+    int position = 0;
+    unsigned int phase = state->phase << 16;
+    state->resample(count, source, (float *)output, &position, &phase, (unsigned int)state->pitch >> 16, state->pitch << 16);
+    state->phase = position << 16 | phase >> 16;
     last = source + ((state->phase >> 16) - state->historyCount);
     state->history[0] = last[0];
     state->history[1] = last[1];

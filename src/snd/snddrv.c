@@ -10,23 +10,13 @@
 #include <dolphin/ai.h>
 #include <string.h>
 
-extern "C" {
-void AXSetCompressor(u32 compressor);
-void SNDSYS_linkmaincpumixer();
-}
-
 extern int lbl_80625C68;
 extern float lbl_80625C6C;
 extern int lbl_80625C70;
-extern unsigned int lbl_8069CAD4;
 
 // The effect bus input that the driver filled last, with the samples of a callback.
 float *lbl_8069E1E0;
 SNDDRVSTATE lbl_8069E200 __attribute__((aligned(32)));
-
-void SNDSYSI_100hzserver();
-void SNDSYSI_variabletimerservice();
-void SNDDRV_freeaxvoice(int voice, int freeMode);
 
 enum {
     SND_SAMPLEREP_DSP_ADPCM = 0x12
@@ -96,7 +86,7 @@ int SNDDRV_allocateaxvoice(int voice) {
         if (channel->priority == SNDDRV_PRIORITY_MAX) {
             priority = 31;
         } else {
-            priority = (unsigned char)(channel->priority / 3);
+            priority = channel->priority / 3;
         }
         if (priority <= 0) {
             priority = 1;
@@ -108,7 +98,7 @@ int SNDDRV_allocateaxvoice(int voice) {
         if (ax) {
             int isLfe;
             lbl_8069E200.voices[channel->voices[i]].released = 0;
-            if (i > 4) {
+            if (i >= Snd::CHANNEL_LFE) {
                 isLfe = 1;
                 auxGain = 0;
             } else {
@@ -472,7 +462,7 @@ int SNDPLATFORM_init(StartMode mode) {
         lbl_8069E200.silence = SNDPLATFORM_memalloc(0, SNDDRV_SILENCE_BYTES);
         lbl_8069E200.silence16 = lbl_8069E200.silence >> 1;
         lbl_8069E200.silenceNibble = lbl_8069E200.silence << 1;
-        lbl_8069E200.alignedSilence = (void *)(((unsigned int)lbl_8069E200.silenceBuffer + 31) & ~31U);
+        lbl_8069E200.alignedSilence = (void *)OSRoundUp32B(lbl_8069E200.silenceBuffer);
         SNDDRV_dmapost(1, lbl_8069E200.alignedSilence, (void *)lbl_8069E200.silence, SNDDRV_SILENCE_BYTES, -1);
         SNDDRV_dmapost(1, lbl_8069E200.alignedSilence, (void *)ARGetBaseAddress(), 256, -1);
     }

@@ -57,5 +57,5 @@ void SNDSTRMI_startstream(SNDSTREAMCHANNEL *stream) {
             SNDCTRL_filteradd(stream->shandle, &stream->filter[i]);
         }
     }
-    stream->state = 1;
+    stream->state = SNDSTREAM_PLAYING;
 }

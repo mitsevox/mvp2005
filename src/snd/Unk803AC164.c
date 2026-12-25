@@ -9,10 +9,6 @@ extern int lbl_8062544C;
 extern int lbl_80625450;
 extern char lbl_806262B4[0x40];
 
-void SNDI_randomseed(unsigned int seed);
-void SNDMEMI_init(void *pheap, int size);
-int SNDMEMI_restore();
-
 float lbl_8069CBA8[5];
 unsigned char lbl_8069CBBC;
 Snd::FoldDownTarget Snd::gFoldDownTarget;
@@ -85,6 +81,8 @@ int SNDSYSI_chanpubinit() {
 int SNDSYSI_init(void *heap, int heapSize, int) {
     int result;
 
+    // The text with the author and version of the library starts with an S already. The store changes nothing, and
+    // probably keeps the text in the program.
     lbl_806262B4[0] = 'S';
     if (sndgs.installed) {
         return SND_OK;

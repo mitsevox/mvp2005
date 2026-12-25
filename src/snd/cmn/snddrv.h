@@ -38,8 +38,12 @@ struct SNDDRVMIXCHANNEL {
     unsigned short newAuxBSurround;
 };
 
+// These join the play locations of sndo.h.
 enum {
-    SND_PLAYLOC_DSP = 0x200 // Joins the play locations of sndo.h.
+    SND_PLAYLOC_DSP = 0x200,
+    SND_PLAYLOC_SOUNDRAM = 0x308, // The devices that play from a memory of their own.
+    SND_PLAYLOC_DEVICES = 0x70C,
+    SND_PLAYLOC_SPACES = 0x60 // Not a device: how the sound stands in the room, as mono, stereo or surround.
 };
 
 // What the next mixer update has to do for a channel. A change of the pan ramps from one update to
@@ -151,6 +155,7 @@ enum {
 };
 
 int SNDDRV_allocateaxvoice(int voice);
+void SNDDRV_freeaxvoice(int voice, int freeMode);
 void SNDDRV_audiocallback(void *data, void *context);
 void SNDDRV_fillbufwithpackets(int slot, SNDDRVPKTCHAN *packet, CHANPUB *channel);
 void *SNDDRV_thread(void *argument);
@@ -164,7 +169,11 @@ enum StartMode {
     STARTMODE_FULL = 0
 };
 
+extern unsigned int lbl_8069CAD4; // The tick up to which the variable timers have to run.
+
 void iSNDserve();
+void SNDSYSI_100hzserver();
+void SNDSYSI_variabletimerservice();
 int SNDPLATFORM_init(StartMode mode);
 int SNDPLATFORM_restore(StartMode mode);
 void SNDI_mutexalloc();

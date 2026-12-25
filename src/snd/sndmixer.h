@@ -51,6 +51,7 @@ void MIX_stop(int voice);
 void SNDMIX_setdrygain(int voice, int channel, float gain);
 void SNDMIX_setmasterlowpass(float);
 void SNDMIX_setwetgain(int voice, int channel, float gain);
+void SNDSYS_linkmaincpumixer();
 }
 
 int SNDMIXI_volramp(SNDMIXVOICE *voice);

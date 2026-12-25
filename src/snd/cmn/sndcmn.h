@@ -611,6 +611,8 @@ void SNDI_patchtohdrgen(void *, Sndgendef::GENTAGGEDPATCH *patch, SNDSAMPLEFORMA
 // smemman.c
 void SNDMEMI_free(void *paddr);
 void *SNDMEMI_allocz(int size);
+void SNDMEMI_init(void *pheap, int size);
+int SNDMEMI_restore();
 
 // sbvalid.c
 int SNDBANKI_valid(int bhandle);
@@ -626,6 +628,7 @@ int SNDtimeremaining(int shandle);
 
 // srandom.c
 unsigned int iSNDrandom();
+void SNDI_randomseed(unsigned int seed);
 
 // snddrv.c
 int SNDPLATFORM_setpitch(int voice);

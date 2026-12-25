@@ -188,7 +188,7 @@ int SNDSTRM_purge(int sndstreamhandle) {
         }
     } while (request);
     stream->parsingrequest = 0;
-    stream->state = 0;
+    stream->state = SNDSTREAM_STOPPED;
     memset(&stream->cursf, 0, sizeof(stream->cursf));
     memset(&stream->newsf, 0, sizeof(stream->newsf));
     memset(&stream->cursa, 0, sizeof(stream->cursa));

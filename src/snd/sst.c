@@ -117,16 +117,16 @@ int SNDSTRMI_parseheader(int handle, STREAMCHUNKHDR *chunk) {
     if (memcmp(&stream->cursf, &stream->newsf, sizeof(stream->cursf)) != 0
         || memcmp(&stream->cursa, &stream->newsa, sizeof(stream->cursa)) != 0 || stream->newsa.ptsdata[0]) {
         if (stream->cursf.samplerate) {
-            stream->state = 2;
+            stream->state = SNDSTREAM_CHANGING;
             return 0;
         }
         stream->cursf = stream->newsf;
         stream->cursa = stream->newsa;
         stream->newsa.ptsdata[0] = 0;
     }
-    if (stream->state != 1) {
+    if (stream->state != SNDSTREAM_PLAYING) {
         SNDSTRMI_startstream(stream);
-        stream->state = 1;
+        stream->state = SNDSTREAM_PLAYING;
     }
     return 0;
 }
@@ -199,11 +199,11 @@ bool SNDSTRMI_isheld(SNDSTREAMCHANNEL *stream) {
             if (bytes > 4000000) {
                 bytes = 4000000;
             }
-            if (bytes * 1000 / request->avgdatarate >= (unsigned int)request->holdtime || STREAM_state(stream->streamhandle) == 2) {
+            if (bytes * 1000 / request->avgdatarate >= (unsigned int)request->holdtime || STREAM_state(stream->streamhandle) == STREAM_FULL) {
                 request->holdtime = 0;
                 return false;
             }
-            if (stream->freerequests.items <= 0 && STREAM_state(stream->streamhandle) == 0) {
+            if (stream->freerequests.items <= 0 && STREAM_state(stream->streamhandle) == STREAM_IDLE) {
                 request->holdtime = 0;
             } else {
                 return true;
@@ -232,7 +232,7 @@ void SNDSTRMI_service() {
         if (!stream || !stream->allocatedrequests.items) {
             continue;
         }
-        if (stream->state == 2) {
+        if (stream->state == SNDSTREAM_CHANGING) {
             if (SNDPKTPLAY_framesoutstanding(stream->packetinstancehandle) > 0) {
                 continue;
             }
@@ -246,7 +246,7 @@ void SNDSTRMI_service() {
             continue;
         }
         int packets;
-        if (stream->state == 1) {
+        if (stream->state == SNDSTREAM_PLAYING) {
             packets = SNDPKTPLAY_submitspace(stream->packetinstancehandle);
             if (packets <= 0) {
                 continue;

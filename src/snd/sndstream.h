@@ -9,6 +9,13 @@ extern SNDSTREAMSTATE lbl_8069CADC;
 extern int lbl_80625448;
 extern const signed char lbl_80625418[6][6]; // Which source channel each voice plays, by the number of channels.
 
+// What a sound stream does. When the next request has another format, the stream first plays out what it has.
+enum {
+    SNDSTREAM_STOPPED = 0,
+    SNDSTREAM_PLAYING = 1,
+    SNDSTREAM_CHANGING = 2
+};
+
 namespace Snd {
 // The azimuth of a source channel that nobody turned: it plays at the usual angle of its channel.
 const float AZIMUTH_DEFAULT = -1000000.0f;

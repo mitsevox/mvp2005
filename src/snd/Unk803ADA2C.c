@@ -177,39 +177,48 @@ void SNDDRV_DSPMixerInitChannel(_AXVPB *voice, unsigned long flags, int volume, 
     int interrupts = OSDisableInterrupts();
     voice->pb.ve.currentVolume = channel->currentVolume;
     voice->pb.ve.currentDelta = 0;
-    if ((voice->pb.mix.vL = channel->left)) {
+    voice->pb.mix.vL = channel->left;
+    if (voice->pb.mix.vL) {
         control |= MIXCTRL_LEFT;
     }
     voice->pb.mix.vDeltaL = 0;
-    if ((voice->pb.mix.vR = channel->right)) {
+    voice->pb.mix.vR = channel->right;
+    if (voice->pb.mix.vR) {
         control |= MIXCTRL_RIGHT;
     }
     voice->pb.mix.vDeltaR = 0;
-    if ((voice->pb.mix.vAuxAL = channel->auxALeft)) {
+    voice->pb.mix.vAuxAL = channel->auxALeft;
+    if (voice->pb.mix.vAuxAL) {
         control |= MIXCTRL_AUXA_LEFT;
     }
     voice->pb.mix.vDeltaAuxAL = 0;
-    if ((voice->pb.mix.vAuxAR = channel->auxARight)) {
+    voice->pb.mix.vAuxAR = channel->auxARight;
+    if (voice->pb.mix.vAuxAR) {
         control |= MIXCTRL_AUXA_RIGHT;
     }
     voice->pb.mix.vDeltaAuxAR = 0;
-    if ((voice->pb.mix.vAuxBL = channel->auxBLeft)) {
+    voice->pb.mix.vAuxBL = channel->auxBLeft;
+    if (voice->pb.mix.vAuxBL) {
         control |= MIXCTRL_AUXB_LEFT;
     }
     voice->pb.mix.vDeltaAuxBL = 0;
-    if ((voice->pb.mix.vAuxBR = channel->auxBRight)) {
+    voice->pb.mix.vAuxBR = channel->auxBRight;
+    if (voice->pb.mix.vAuxBR) {
         control |= MIXCTRL_AUXB_RIGHT;
     }
     voice->pb.mix.vDeltaAuxBR = 0;
-    if ((voice->pb.mix.vAuxBS = channel->auxBSurround)) {
+    voice->pb.mix.vAuxBS = channel->auxBSurround;
+    if (voice->pb.mix.vAuxBS) {
         control |= MIXCTRL_AUXB_SURROUND;
     }
     voice->pb.mix.vDeltaAuxBS = 0;
-    if ((voice->pb.mix.vS = channel->surround)) {
+    voice->pb.mix.vS = channel->surround;
+    if (voice->pb.mix.vS) {
         control |= MIXCTRL_SURROUND;
     }
     voice->pb.mix.vDeltaS = 0;
-    if ((voice->pb.mix.vAuxAS = channel->auxASurround)) {
+    voice->pb.mix.vAuxAS = channel->auxASurround;
+    if (voice->pb.mix.vAuxAS) {
         control |= MIXCTRL_AUXA_SURROUND;
     }
     voice->pb.mix.vDeltaAuxAS = 0;
@@ -279,62 +288,76 @@ void SNDDRV_DSPMixerUpdate() {
                 voice->sync |= AX_SYNC_FLAG_COPYVOL;
             }
             if (panChanged) {
-                if ((voice->pb.mix.vL = channel->left)) {
+                voice->pb.mix.vL = channel->left;
+                if (voice->pb.mix.vL) {
                     control |= MIXCTRL_LEFT;
                 }
-                if ((voice->pb.mix.vDeltaL = (channel->newLeft - channel->left) / SNDDRV_MIX_RAMP_FRAMES)) {
+                voice->pb.mix.vDeltaL = (channel->newLeft - channel->left) / SNDDRV_MIX_RAMP_FRAMES;
+                if (voice->pb.mix.vDeltaL) {
                     control |= MIXCTRL_RAMP;
                 }
-                if ((voice->pb.mix.vR = channel->right)) {
+                voice->pb.mix.vR = channel->right;
+                if (voice->pb.mix.vR) {
                     control |= MIXCTRL_RIGHT;
                 }
-                if ((voice->pb.mix.vDeltaR = (channel->newRight - channel->right) / SNDDRV_MIX_RAMP_FRAMES)) {
+                voice->pb.mix.vDeltaR = (channel->newRight - channel->right) / SNDDRV_MIX_RAMP_FRAMES;
+                if (voice->pb.mix.vDeltaR) {
                     control |= MIXCTRL_RAMP;
                 }
-                if ((voice->pb.mix.vAuxAL = channel->auxALeft)) {
+                voice->pb.mix.vAuxAL = channel->auxALeft;
+                if (voice->pb.mix.vAuxAL) {
                     control |= MIXCTRL_AUXA_LEFT;
                 }
-                if ((voice->pb.mix.vDeltaAuxAL = (channel->newAuxALeft - channel->auxALeft) / SNDDRV_MIX_RAMP_FRAMES)) {
+                voice->pb.mix.vDeltaAuxAL = (channel->newAuxALeft - channel->auxALeft) / SNDDRV_MIX_RAMP_FRAMES;
+                if (voice->pb.mix.vDeltaAuxAL) {
                     control |= MIXCTRL_AUXA_RAMP;
                 }
-                if ((voice->pb.mix.vAuxAR = channel->auxARight)) {
+                voice->pb.mix.vAuxAR = channel->auxARight;
+                if (voice->pb.mix.vAuxAR) {
                     control |= MIXCTRL_AUXA_RIGHT;
                 }
-                if ((voice->pb.mix.vDeltaAuxAR =
-                         (channel->newAuxARight - channel->auxARight) / SNDDRV_MIX_RAMP_FRAMES)) {
+                voice->pb.mix.vDeltaAuxAR = (channel->newAuxARight - channel->auxARight) / SNDDRV_MIX_RAMP_FRAMES;
+                if (voice->pb.mix.vDeltaAuxAR) {
                     control |= MIXCTRL_AUXA_RAMP;
                 }
-                if ((voice->pb.mix.vAuxBL = channel->auxBLeft)) {
+                voice->pb.mix.vAuxBL = channel->auxBLeft;
+                if (voice->pb.mix.vAuxBL) {
                     control |= MIXCTRL_AUXB_LEFT;
                 }
-                if ((voice->pb.mix.vDeltaAuxBL = (channel->newAuxBLeft - channel->auxBLeft) / SNDDRV_MIX_RAMP_FRAMES)) {
+                voice->pb.mix.vDeltaAuxBL = (channel->newAuxBLeft - channel->auxBLeft) / SNDDRV_MIX_RAMP_FRAMES;
+                if (voice->pb.mix.vDeltaAuxBL) {
                     control |= MIXCTRL_AUXB_RAMP;
                 }
-                if ((voice->pb.mix.vAuxBR = channel->auxBRight)) {
+                voice->pb.mix.vAuxBR = channel->auxBRight;
+                if (voice->pb.mix.vAuxBR) {
                     control |= MIXCTRL_AUXB_RIGHT;
                 }
-                if ((voice->pb.mix.vDeltaAuxBR =
-                         (channel->newAuxBRight - channel->auxBRight) / SNDDRV_MIX_RAMP_FRAMES)) {
+                voice->pb.mix.vDeltaAuxBR = (channel->newAuxBRight - channel->auxBRight) / SNDDRV_MIX_RAMP_FRAMES;
+                if (voice->pb.mix.vDeltaAuxBR) {
                     control |= MIXCTRL_AUXB_RAMP;
                 }
-                if ((voice->pb.mix.vAuxBS = channel->auxBSurround)) {
+                voice->pb.mix.vAuxBS = channel->auxBSurround;
+                if (voice->pb.mix.vAuxBS) {
                     control |= MIXCTRL_AUXB_SURROUND;
                 }
-                if ((voice->pb.mix.vDeltaAuxBS =
-                         (channel->newAuxBSurround - channel->auxBSurround) / SNDDRV_MIX_RAMP_FRAMES)) {
+                voice->pb.mix.vDeltaAuxBS = (channel->newAuxBSurround - channel->auxBSurround) / SNDDRV_MIX_RAMP_FRAMES;
+                if (voice->pb.mix.vDeltaAuxBS) {
                     control |= MIXCTRL_AUXB_SURROUND_RAMP;
                 }
-                if ((voice->pb.mix.vS = channel->surround)) {
+                voice->pb.mix.vS = channel->surround;
+                if (voice->pb.mix.vS) {
                     control |= MIXCTRL_SURROUND;
                 }
-                if ((voice->pb.mix.vDeltaS = (channel->newSurround - channel->surround) / SNDDRV_MIX_RAMP_FRAMES)) {
+                voice->pb.mix.vDeltaS = (channel->newSurround - channel->surround) / SNDDRV_MIX_RAMP_FRAMES;
+                if (voice->pb.mix.vDeltaS) {
                     control |= MIXCTRL_RAMP;
                 }
-                if ((voice->pb.mix.vAuxAS = channel->auxASurround)) {
+                voice->pb.mix.vAuxAS = channel->auxASurround;
+                if (voice->pb.mix.vAuxAS) {
                     control |= MIXCTRL_AUXA_SURROUND;
                 }
-                if ((voice->pb.mix.vDeltaAuxAS =
-                         (channel->newAuxASurround - channel->auxASurround) / SNDDRV_MIX_RAMP_FRAMES)) {
+                voice->pb.mix.vDeltaAuxAS = (channel->newAuxASurround - channel->auxASurround) / SNDDRV_MIX_RAMP_FRAMES;
+                if (voice->pb.mix.vDeltaAuxAS) {
                     control |= MIXCTRL_AUXA_SURROUND_RAMP;
                 }
                 if (sndgs.sso.set.outputchannels == 4) {
