@@ -1,4 +1,6 @@
-// Comparison source for the database object. Member file boundaries are unresolved.
+// database_all.cpp: the game's database and what is built on it: the state of a game in progress, the rows
+// and columns of the tables, leagues, staff, seasons and high scores. EA built these files into one object.
+// The names of the files and where one ends and the next starts are ours.
 #include "common/main/tp.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/render/stadiumrender.h"
@@ -46,7 +48,6 @@
 #include "common/database/databasepackedrows.cpp"
 #include "common/database/ingamedata/ingamestate.cpp"
 #include "common/database/databasetree.cpp"
-// A header: its constant is worked out after the empty node.
 #include "common/testhash.h"
 #include "common/database/leagues.cpp"
 #include "common/database/databasemanagers.cpp"

@@ -1602,7 +1602,7 @@ void cGameConditions::ClearLog()
 }
 
 // The seats in each park.
-static const int gParkCapacities[56] = {
+static const int gParkCapacities[NUM_BALLPARKS] = {
     49115, 45050, 49033, 50345, 43500, 40120, 50449, 56000, 34898, 42059, 48678, 43389, 40793, 41900,
     40950, 43662, 48190, 42500, 38365, 36331, 45016, 47772, 41584, 57405, 50516, 43772, 50091, 47098,
     39558, 57478, 47690, 39000, 74483, 30274, 35000, 35000, 32000, 55600, 45919, 46500, 55000, 67544,
@@ -1645,8 +1645,8 @@ void cGameConditions::SetStadium(int stadium)
 }
 
 // Four chances in percent for each stadium: in March and April, in May and June, in July and August,
-// and in the rest of the year.
-cStadiumChances gStadiumChances[90] = {
+// and in the rest of the year. Stadiums 73, 75 and 77 are listed twice, and only the first of the two counts.
+cStadiumChances gStadiumChances[NUM_STADIUM_CHANCES] = {
     { 8, { 10, 0, 0, 10 } }, { 17, { 40, 20, 0, 40 } }, { 25, { 40, 20, 0, 40 } }, { 0, { 10, 0, 0, 10 } },
     { 4, { 30, 10, 0, 30 } }, { 13, { 30, 10, 0, 30 } }, { 3, { 30, 10, 0, 30 } },
     { 14, { 20, 0, 0, 20 } }, { 18, { 30, 10, 0, 30 } }, { 9, { 30, 10, 0, 30 } },
@@ -1682,7 +1682,7 @@ cStadiumChances gStadiumChances[90] = {
 void cGameConditions::Unk8006F918(int roll)
 {
     int chance = -1;
-    for (unsigned int i = 0; i < 90; ++i) {
+    for (unsigned int i = 0; i < NUM_STADIUM_CHANCES; ++i) {
         if (gStadiumChances[i].mStadium == mStadium) {
             if (mDate.month >= 3 && mDate.month <= 4) {
                 chance = gStadiumChances[i].mChances[0];

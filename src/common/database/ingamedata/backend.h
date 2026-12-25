@@ -246,7 +246,8 @@ struct cStadiumChances {
     int mStadium;             // 0x0
     signed char mChances[4];  // 0x4
 };
-extern cStadiumChances gStadiumChances[90];
+enum { NUM_STADIUM_CHANCES = 90 };
+extern cStadiumChances gStadiumChances[NUM_STADIUM_CHANCES];
 
 // The strikes that make an out.
 extern const int* lbl_8061B9C4;

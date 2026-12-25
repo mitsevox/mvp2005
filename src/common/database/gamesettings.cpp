@@ -22,7 +22,12 @@ const char* gGameModeNames[NUM_GAMEMODES] = {
     "Tourney4", "Tourney5", "Tourney6", "Tourney7", "Tourney8",
 };
 int gGameModeScenes[NUM_GAMEMODES] = {
-    0, 0, 0, 4, 5, 6, 7, 1, 2, 3, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0,
+    kSceneTypeBaseball, kSceneTypeBaseball, kSceneTypeBaseball, kSceneTypeBattingPractice,
+    kSceneTypeBattingMinigame, kSceneTypePitchingMinigame, kSceneTypeFieldingMinigame,
+    kSceneTypeHomeRunShowdown, kSceneTypePitcherShowdown, kSceneTypeDuel, kSceneTypeBaseball,
+    kSceneTypeBaseball, kSceneTypeBaseball, kSceneTypeBaseball, kSceneTypeBaseball, kSceneTypePreviewStadium,
+    kSceneTypeBaseball, kSceneTypeBaseball, kSceneTypeBaseball, kSceneTypeBaseball, kSceneTypeBaseball,
+    kSceneTypeBaseball, kSceneTypeBaseball, kSceneTypeBaseball,
 };
 
 // Finds the variant of a uniform by its letter.

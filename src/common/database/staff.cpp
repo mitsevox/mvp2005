@@ -12,8 +12,11 @@
 enum { NUM_SKILL_GROUPS = 12, NUM_SKILL_OUTCOMES = 5 };
 
 // The kind of staff for each job.
-int gStaffKinds[STAFF_POSITION_COUNT] = {
-    0, 0, 1, 1, 2, 2, 3, 3, 3, 4,
+eStaffTable gStaffKinds[STAFF_POSITION_COUNT] = {
+    STAFF_TABLE_MANAGERS,         STAFF_TABLE_MANAGERS,         STAFF_TABLE_HITTING_COACHES,
+    STAFF_TABLE_HITTING_COACHES,  STAFF_TABLE_PITCHING_COACHES, STAFF_TABLE_PITCHING_COACHES,
+    STAFF_TABLE_SCOUTS,           STAFF_TABLE_SCOUTS,           STAFF_TABLE_SCOUTS,
+    STAFF_TABLE_TRAINERS,
 };
 
 // The names that made-up people get, while they are in memory.
@@ -189,7 +192,9 @@ int GetStaffPositionText(int position)
     return 0;
 }
 
-// The chances of the five outcomes for each group, and the rating below which each group ends.
+// The chances of the five outcomes for each group, and the rating below which each group ends. The row for
+// ratings of 70 to 74 adds up to 1.15 and passes 1 with its fourth chance, so the fifth outcome never comes
+// up there.
 static const float gSkillChances[NUM_SKILL_GROUPS][NUM_SKILL_OUTCOMES] = {
     { 0.2f, 0.25f, 0.1f, 0.25f, 0.2f },
     { 0.15f, 0.25f, 0.2f, 0.25f, 0.15f },
