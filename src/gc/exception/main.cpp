@@ -64,7 +64,7 @@ void FreeTuningMembers();
 void ResetThrowErrorSpline();
 cCollisionResource* GetCollisionResource();
 
-// Two sets of tables: how "Apt" shares out its memory, and four numbers that are all 0 in both.
+// Two sets of tables: an entry for "Apt", and four numbers that are all 0 in both.
 extern const Unk805F31CC lbl_805F31CC[1];
 extern const Unk805F31CC lbl_805F31EC[1];
 extern const int lbl_805F320C[4];
@@ -171,7 +171,7 @@ extern int lbl_8061B9A4;
 extern int gRandomSeed;
 extern int lbl_8061B990;
 extern int lbl_8061FF3C;
-extern int lbl_806221E0;
+extern int gReturnsToStart;
 extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
 extern cLevelOfDetail* lbl_8068F1F8;
@@ -487,7 +487,7 @@ void RunFrontend()
         cFEManager::Get()->Purge();
         cTunablesList::Get()->ClearOverrides();
         cTunablesList::Get()->LoadFallback();
-        if (lbl_806221E0 == 1)
+        if (gReturnsToStart == 1)
             cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND_START);
         else
             cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND);

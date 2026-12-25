@@ -22,7 +22,8 @@ struct Unk80357A80 {
     int mUnk8;
 };
 
-// How many blocks of one size to set aside, in the lists that Unk805F31CC points to. In progress.
+// Four numbers of the lists that Unk805F31CC points to, the first perhaps the size of a block of
+// memory. In progress.
 struct Unk805F30EC {
     int mBlockSize;
     int mUnk4;
@@ -30,7 +31,7 @@ struct Unk805F30EC {
     int mUnkC;
 };
 
-// What the game's tables say about one named part of the memory. In progress.
+// A named entry of the game's tables, perhaps about a part of the memory. In progress.
 struct Unk805F31CC {
     const char* mName;
     int mUnk4;

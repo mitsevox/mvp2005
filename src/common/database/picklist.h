@@ -224,9 +224,10 @@ public:
     }
 
     void SetFilled() { mIsFilled = 1; }
+    int IsFilled() const { return mIsFilled; }
 
 protected:
-    int mIsFilled;  // 0x14 set when the list has been filled, and read by nothing known
+    int mIsFilled;  // 0x14 set when the list has been filled
 };
 
 // The same list with room for N values of its own.
