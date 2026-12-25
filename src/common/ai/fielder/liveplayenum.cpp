@@ -5,16 +5,18 @@
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
+#include "common/ai/physics/collider.h"
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/animation/actiongoal5.h"
 #include "common/animation/catchgoal.h"
 #include "common/animation/chooser.h"
 #include "common/clamp.h"
+#include "common/interface/fieldermarkers.h"
 
-extern "C" void fn_8020D5D4(FielderSlotRules* rules, cBallActor* ball, cPlayer* fielder,
-                            const float* delay, BallMeetingPoint* meeting);
 extern "C" int fn_8020B944(FieldingPredictor* predictor, cFielderCommandSet* commands);
+extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player, int base,
+                              float* time);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 extern "C" int ReportDebugMessage(const char* format, ...);
 
@@ -387,6 +389,359 @@ bool FieldingPredictor::FindDoublePlay(OutPair* pair, int lenient)
     return false;
 }
 
+// Works out what the ball will do from now on: how it moves, where it stops, comes down, hits
+// something in the ballpark or goes over the wall, and where and when it can be caught. Last it
+// picks the spot where a fielder waits for a ball that peaks above 10 feet and does not come down
+// too flat: at the wall when it lands within 6 feet of one, else where it goes over the wall or
+// hits something before it lands, or 5 feet short of where it lands. The throwing practice picks
+// one for every ball.
+void FieldingPredictor::PredictBall()
+{
+    cBallActor* ball = mBall;
+    mPredictions.mVelocity = ball->GetVelocityAfter(0.0f);
+    mPredictions.mSpeed = Length(mPredictions.mVelocity);
+    if (mPredictions.mSpeed > 12.0f)
+        mPredictions.mDirection = Normalize(mPredictions.mVelocity);
+    mPredictions.mTime = mScene->GetFrameTime();
+    mPredictions.mFlightTime = ball->GetFlightTime();
+    mPredictions.mStopTime = ball->FindNextEventTime(FLIGHT_STOPPED, ball->mFlightTime);
+    if (mPredictions.mStopTime > 0.0f) {
+        mPredictions.mStopTime -= ball->mFlightTime;
+        mPredictions.mStopPoint = ball->GetPositionAfter(mPredictions.mStopTime);
+        mPredictions.mStopTime += mScene->GetFrameTime();
+    } else {
+        const float longest = 25.0f;
+        mPredictions.mStopPoint = ball->GetPositionAfter(longest);
+    }
+    mPredictions.mBallEventTime =
+        ball->FindNextEventTime(FLIGHT_BALLPARK, mPredictions.mFlightTime);
+    if (mPredictions.mBallEventTime > 0.0f) {
+        mPredictions.mBallEventTime -= mPredictions.mFlightTime;
+        mPredictions.mBallEventPoint = ball->GetPositionAfter(mPredictions.mBallEventTime);
+        mPredictions.mBallEventTime += mScene->GetFrameTime();
+    } else {
+        mPredictions.mBallEventPoint = gZeroCoord3;
+    }
+    mPredictions.mGroundTime = ball->FindNextEventTime(FLIGHT_GROUND, mPredictions.mFlightTime);
+    if (mPredictions.mGroundTime > 0.0f) {
+        mPredictions.mGroundTime -= mPredictions.mFlightTime;
+        mPredictions.mGroundPoint = ball->GetPositionAfter(mPredictions.mGroundTime);
+        mPredictions.mGroundTime += mScene->GetFrameTime();
+    } else {
+        mPredictions.mGroundPoint = mPredictions.mStopPoint;
+    }
+    if (mSituation.mUnk0 == 1 && ball->mAction == BALL_HIT)
+        mPredictions.mPeakHeight = ball->GetPeakHeight();
+    else
+        mPredictions.mPeakHeight = -12.0f;
+    if (mSituation.mUnk0 == 1 && ball->mAction == BALL_HIT) {
+        mPredictions.mOverWallTime = ball->FindNextEventTime(FLIGHT_OVER_WALL, ball->mFlightTime);
+        if (mPredictions.mOverWallTime > 0.0f) {
+            mPredictions.mOverWallTime -= mPredictions.mFlightTime;
+            mPredictions.mOverWallPoint = ball->GetPositionAfter(mPredictions.mOverWallTime);
+            mPredictions.mOverWallTime += mScene->GetFrameTime();
+        } else {
+            mPredictions.mOverWallPoint = gZeroCoord3;
+        }
+    } else {
+        mPredictions.mOverWallTime = -1.0f;
+        mPredictions.mOverWallPoint = gZeroCoord3;
+    }
+    mPredictions.mHighCatchTime = -1.0f;
+    mPredictions.mHighCatchPoint = gZeroCoord3;
+    mPredictions.mLowCatchTime = -1.0f;
+    mPredictions.mLowCatchPoint = gZeroCoord3;
+    mPredictions.mFiveFeetTime = -1.0f;
+    mPredictions.mFiveFeetPoint = gZeroCoord3;
+    if (mSituation.mUnk0 == 1 && ball->mAction == BALL_HIT) {
+        float highTime = ball->GetTimeUntilBelowTenFeet();
+        if (highTime > 0.0f && highTime < ball->GetRemainingTime()) {
+            mPredictions.mHighCatchPoint = ball->GetPositionAfter(highTime);
+            mPredictions.mHighCatchTime = mPredictions.mTime + highTime;
+            float lowTime = ball->GetTimeUntilBelowSixFeet();
+            if (lowTime > 0.0f && lowTime < ball->GetRemainingTime()) {
+                mPredictions.mLowCatchPoint = ball->GetPositionAfter(lowTime);
+                mPredictions.mLowCatchTime = mPredictions.mTime + lowTime;
+            } else {
+                lowTime = ball->GetRemainingTime();
+                mPredictions.mLowCatchPoint = ball->GetPositionAfter(lowTime);
+                mPredictions.mLowCatchTime = mPredictions.mTime + lowTime;
+            }
+        }
+        float tenFeetTime = ball->GetTimeUntilBelowTenFeetAgain();
+        if (tenFeetTime > 0.0f && tenFeetTime < ball->GetRemainingTime()) {
+            mPredictions.mTenFeetPoint = ball->GetPositionAfter(tenFeetTime);
+            mPredictions.mTenFeetTime = mPredictions.mTime + tenFeetTime;
+        } else {
+            mPredictions.mTenFeetPoint = gZeroCoord3;
+            mPredictions.mTenFeetTime = -1.0f;
+        }
+        float fiveFeetTime = ball->GetTimeUntilBelowFiveFeet();
+        if (fiveFeetTime > 0.0f && fiveFeetTime < ball->GetRemainingTime()) {
+            mPredictions.mFiveFeetPoint = ball->GetPositionAfter(fiveFeetTime);
+            mPredictions.mFiveFeetTime = mPredictions.mTime + fiveFeetTime;
+        } else {
+            COORD3 end = ball->GetPositionAfter(ball->GetRemainingTime());
+            if (end.y < 72.0f) {
+                mPredictions.mFiveFeetPoint = end;
+                mPredictions.mFiveFeetTime = mPredictions.mTime + ball->GetRemainingTime();
+            } else {
+                mPredictions.mFiveFeetPoint = gZeroCoord3;
+                mPredictions.mFiveFeetTime = -1.0f;
+            }
+        }
+    }
+    if (mSituation.mUnk0 == 1 && ball->mAction == BALL_HIT) {
+        const float highest = 120.0f;
+        const float flat = 0.22f;
+        COORD3 offset = gZeroCoord3;
+        bool found = false;
+        bool atWall = false;
+        float time = 0.0f;
+        float slope = 1.0f;
+        if (mPredictions.mGroundTime > 0.0f) {
+            float landTime = mPredictions.mGroundTime - mScene->GetFrameTime();
+            COORD3 way = ball->GetVelocityAfter(landTime);
+            way = Normalize(way);
+            float drop = Abs(way.y);
+            float run = FlatLength(way);
+            if (run > 0.1f)
+                slope = drop / run;
+            else
+                slope = 10.0f;
+        }
+        if (mScene->mMode == 9 || (mPredictions.mPeakHeight > highest && slope > flat)) {
+            if (mPredictions.mOverWallTime > 0.0f
+                && (mPredictions.mOverWallTime < mPredictions.mGroundTime
+                    || mPredictions.mGroundTime < 0.0f)) {
+                time = mPredictions.mOverWallTime - 2.0f / 60.0f;
+                found = true;
+                cCollider* collider = mScene->mCollider;
+                if (collider) {
+                    float caughtUpTime =
+                        ball->FindNextEventTime(FLIGHT_CAUGHT_UP, mPredictions.mFlightTime);
+                    if (mPredictions.mGroundTime > 0.0f || caughtUpTime > 0.0f) {
+                        COORD3 landing = mPredictions.mGroundPoint;
+                        landing.y = 0.0f;
+                        COORD3 wall = gZeroCoord3;
+                        float distance = collider->FindNearestWallPoint(&landing, &wall);
+                        const float near = 72.0f;
+                        if (distance < near) {
+                            wall.y = 0.0f;
+                            atWall = true;
+                            mPredictions.mWallPlayPoint = wall;
+                        }
+                    }
+                }
+            }
+            if (!found && mPredictions.mBallEventTime > 0.0f && mPredictions.mGroundTime > 0.0f
+                && mPredictions.mBallEventTime < mPredictions.mGroundTime) {
+                time = mPredictions.mBallEventTime;
+                found = true;
+            }
+            if (!found && mPredictions.mGroundTime > 0.0f) {
+                time = mPredictions.mGroundTime;
+                found = true;
+                float landTime = time - mScene->GetFrameTime();
+                COORD3 way = Normalize(ball->GetVelocityAfter(landTime));
+                const float back = 60.0f;
+                offset = Scale(way, back);
+                offset.y = 0.0f;
+            }
+        }
+        if (found == true) {
+            mPredictions.mWallPlayTime = time;
+            float landTime = time - mScene->GetFrameTime();
+            if (!atWall) {
+                COORD3 spot = Subtract(ball->GetPositionAfter(landTime), offset);
+                spot.y = 0.0f;
+                mPredictions.mWallPlayPoint = spot;
+                gWallPlay = 0;
+            } else {
+                gWallPlay = 1;
+            }
+        } else {
+            mPredictions.mWallPlayTime = mScene->GetFrameTime() - 1.0f / 60.0f;
+            mPredictions.mWallPlayPoint = gZeroCoord3;
+        }
+    }
+}
+
+// Rolls how long each fielder takes to react to the ball: 0.3 seconds for the pitcher and 0.1 for
+// a team that a user runs. For the others it depends on the ball. One that peaks under 15 feet is
+// fast when it comes down more than 128 feet from home, else slow, and it passes a fielder when
+// its line runs within 20 feet of them. Once it passes one, it counts as passing the rest too. A
+// better range rating shortens the delay. When the ball was not just hit there is no delay. All but
+// the pitcher and the catcher also get an extra delay of 0.05 to 0.15 seconds.
+void FieldingPredictor::RollReactionDelays()
+{
+    for (cPositionIterator it(mScene, POSITIONS_BEHIND_BATTERY);
+         it.GetPosition() != cPositionIterator::END; ++it) {
+        FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+#line 1625 "/mvp2004/source/common/ai/fielder/liveplayenum.cpp"
+        record.mUnk50 = mScene->RandomFloat(0.1f, __FILE__, __LINE__) + 0.05f;
+    }
+    int slowBall = 0;
+    if (mSituation.mUnk0 == 1) {
+        const float high = 180.0f;
+        float distance = GroundLengthSquared(mPredictions.mGroundPoint);
+        cBallReaction reaction(slowBall);
+        if (mPredictions.mPeakHeight < high) {
+            const float far = 1536.0f * 1536.0f;
+            if (distance > far)
+                reaction.mFastBall = 1;
+            else
+                reaction.mSlowBall = 1;
+        }
+        cBallActor* ball = mBall;
+        for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
+             it.GetPosition() != cPositionIterator::END; ++it) {
+            FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+            if (it.GetPosition() == INFIELD_PITCHER) {
+                record.mUnk54 = 0.3f;
+            } else if (IsUserFielding() == 1) {
+                record.mUnk54 = 0.1f;
+            } else {
+                cPlayer* fielder = GetDefender(it.GetPosition());
+                COORD3 from = Flatten(ball->mPosition);
+                COORD3 to = mPredictions.mGroundPoint;
+                COORD3 way = Subtract(to, from);
+                COORD3 here = Flatten(fielder->mPosition);
+                float length = GroundLengthSquared(way);
+                if (length > 0.0f) {
+                    float share = DotProduct(Subtract(here, from), way);
+                    const float near = 240.0f * 240.0f;
+                    share /= length;
+                    COORD3 nearest = Add(from, Scale(way, share));
+                    float distance = FlatLengthSquared(Subtract(here, nearest));
+                    if (distance < near)
+                        reaction.mPassingBall = 1;
+                }
+                record.mUnk54 = fielder->RollReactionDelay(&reaction);
+            }
+            cPlayer* fielder = GetDefender(it.GetPosition());
+            const float leastScale = 0.5f;
+            const float mostScale = 1.0f;
+            const float leastSpread = 0.25f;
+            const float mostSpread = 0.5f;
+            float range = fielder->mRange;
+            float least = (1.0f - range) * (mostScale - leastScale) + leastScale;
+            float spread = (1.0f - range) * (mostSpread - leastSpread) + leastSpread;
+#line 1714
+            float scale = mScene->RandomFloat(spread, __FILE__, __LINE__) + least;
+            record.mUnk54 *= scale;
+        }
+    } else {
+        for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
+             it.GetPosition() != cPositionIterator::END; ++it)
+            (mPredictions.mPositions + it.GetPosition())->mUnk54 = 0.0f;
+    }
+}
+
+// Works out which fielders can catch the ball in the air. They try for it at six feet first and
+// then at ten, and nobody can once it is over the wall by then. When it hits something in the
+// ballpark or goes over the wall between the two, the lower point moves to just before that. If
+// anybody can, the fielders are put in order of when they get there.
+void FieldingPredictor::PredictCatches()
+{
+    if (mPredictions.mHighCatchTime > 0.0f) {
+        cBallActor* ball = mBall;
+        int cut = 0;
+        bool gone = false;
+        const float early = 0.01f;
+        float eventTime = mPredictions.mBallEventTime;
+        if (eventTime > 0.0f && mPredictions.mHighCatchTime < eventTime
+            && mPredictions.mLowCatchTime > eventTime) {
+            mPredictions.mLowCatchTime = eventTime - early;
+            mPredictions.mLowCatchPoint =
+                ball->GetPositionAfter(mPredictions.mLowCatchTime - mScene->GetFrameTime());
+            cut = 1;
+        }
+        eventTime = mPredictions.mOverWallTime;
+        if (eventTime > 0.0f && mPredictions.mHighCatchTime < eventTime
+            && mPredictions.mLowCatchTime > eventTime) {
+            mPredictions.mLowCatchTime = eventTime - early;
+            mPredictions.mLowCatchPoint =
+                ball->GetPositionAfter(mPredictions.mLowCatchTime - mScene->GetFrameTime());
+            cut = 1;
+        } else if (eventTime > 0.0f && mPredictions.mHighCatchTime > eventTime) {
+            gone = true;
+        }
+        int count = 0;
+        for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
+             it.GetPosition() != cPositionIterator::END; ++it) {
+            cPlayer* fielder = GetDefender(it.GetPosition());
+            FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+            record.mUnk14 = -1.0f;
+            COORD3 way = Scale(
+                ball->GetVelocityAfter(mPredictions.mLowCatchTime - mScene->GetFrameTime()), -1.0f);
+            float heading = GetHeading(way);
+            float fielderTime =
+                fielder->GetFieldingTime(mPredictions.mLowCatchPoint, &mPredictions.mLowCatchPoint,
+                                         3, 10, 0, &heading);
+            float time = mScene->GetFrameTime() + record.mUnk54 + fielderTime;
+            if (time <= mPredictions.mLowCatchTime && !gone) {
+                record.mUnk0 = 1;
+                count++;
+                record.mUnk14 = time;
+                record.mUnk4 = cut;
+                record.mUnk8 = mPredictions.mLowCatchPoint;
+                record.mUnk18 = mPredictions.mLowCatchTime;
+            } else {
+                way = Scale(
+                    ball->GetVelocityAfter(mPredictions.mHighCatchTime - mScene->GetFrameTime()),
+                    -1.0f);
+                float heading = GetHeading(way);
+                time = mScene->GetFrameTime() + record.mUnk54
+                    + fielder->GetFieldingTime(mPredictions.mHighCatchPoint,
+                                               &mPredictions.mHighCatchPoint, 3, 10, 0, &heading);
+                if (time <= mPredictions.mHighCatchTime && !gone) {
+                    record.mUnk14 = time;
+                    record.mUnk0 = 1;
+                    record.mUnk4 = 0;
+                    count++;
+                    record.mUnk8 = mPredictions.mHighCatchPoint;
+                    record.mUnk18 = mPredictions.mHighCatchTime;
+                } else {
+                    record.mUnk0 = 0;
+                    record.mUnk4 = 0;
+                    record.mUnk14 = -1.0f;
+                    record.mUnk18 = -1.0f;
+                    record.mUnk8 = gZeroCoord3;
+                }
+            }
+        }
+        if (count > 0) {
+            mPredictions.mUnk0 = 1;
+            cPositionIterator it(mScene, POSITIONS_FIELDERS);
+            for (it.Restart(POSITIONS_FIELDERS); it.GetPosition() != cPositionIterator::END;
+                 ++it) {
+                (mPredictions.mUnk4B4 + it.GetPosition())->mSlot = it.GetPosition();
+                if ((mPredictions.mPositions + it.GetPosition())->mUnk14 > 0.0f)
+                    (mPredictions.mUnk4B4 + it.GetPosition())->mScore =
+                        (mPredictions.mPositions + it.GetPosition())->mUnk14;
+                else
+                    (mPredictions.mUnk4B4 + it.GetPosition())->mScore =
+                        mScene->GetFrameTime() + 21.0f;
+            }
+            qsort(mPredictions.mUnk4B4, 9, sizeof(LivePlayRank), CompareLivePlayScores);
+            for (it.Restart(POSITIONS_FIELDERS); it.GetPosition() != cPositionIterator::END; ++it)
+                mPredictions.mPositions[(mPredictions.mUnk4B4 + it.GetPosition())->mSlot].mUnk1C =
+                    it.GetPosition();
+        }
+    } else {
+        mPredictions.mUnk0 = 0;
+        for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
+             it.GetPosition() != cPositionIterator::END; ++it) {
+            FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+            record.mUnk0 = 0;
+            record.mUnk14 = -1.0f;
+            record.mUnk18 = -1.0f;
+            record.mUnk8 = gZeroCoord3;
+        }
+    }
+}
+
 // Restarts the predictions for each fielder.
 void FieldingPredictor::ResetPositions()
 {
@@ -395,14 +750,62 @@ void FieldingPredictor::ResetPositions()
         mPredictions.mPositions[it.GetPosition()].Reset();
 }
 
-// Works out where a fielder can meet the ball, delay seconds from now at the earliest, and whether
+// Finds where the ball passes nearest to each fielder, between its first catch height and the
+// place where it hits something in the ballpark, goes over the wall or stops, and puts the
+// fielders in order of how near that is. A nearest point at either end of that stretch does not
+// count. With no more than 0.1 seconds of it left, everybody gets the point where the ball is.
+void FieldingPredictor::RankByNearestPoint()
+{
+    cBallActor* ball = mBall;
+    float start = 0.0f;
+    float end = ball->GetRemainingTime();
+    if (mPredictions.mHighCatchTime > mScene->GetFrameTime())
+        start = mPredictions.mHighCatchTime - mScene->GetFrameTime();
+    if (mPredictions.mBallEventTime > 0.0f)
+        end = mPredictions.mBallEventTime - mScene->GetFrameTime();
+    else if (mPredictions.mOverWallTime > 0.0f)
+        end = mPredictions.mOverWallTime - mScene->GetFrameTime();
+    cPositionIterator it(mScene, POSITIONS_FIELDERS);
+    if (end > 0.1f) {
+        for (; it.GetPosition() != cPositionIterator::END; ++it) {
+            COORD3 here = GetDefender(it.GetPosition())->mPosition;
+            FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+            record.mArrivalTime =
+                ball->FindNearestTime(here, start, end, &record.mPosition, &record.mUnk30);
+            if (record.mArrivalTime == start || record.mArrivalTime == end) {
+                record.mArrivalTime = -1.0f;
+                record.mPosition = gZeroCoord3;
+                record.mUnk30 = -1.0f;
+            } else {
+                record.mArrivalTime += mScene->GetFrameTime();
+            }
+        }
+    } else {
+        for (; it.GetPosition() != cPositionIterator::END; ++it) {
+            FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+            record.mPosition = ball->GetPositionAfter(0.0f);
+            record.mArrivalTime = start;
+            record.mArrivalTime += mScene->GetFrameTime();
+        }
+    }
+    for (it.Restart(POSITIONS_FIELDERS); it.GetPosition() != cPositionIterator::END; ++it) {
+        (mPredictions.mUnk3DC + it.GetPosition())->mSlot = it.GetPosition();
+        (mPredictions.mUnk3DC + it.GetPosition())->mScore =
+            (mPredictions.mPositions + it.GetPosition())->mUnk30;
+    }
+    qsort(mPredictions.mUnk3DC, 9, sizeof(LivePlayRank), CompareLivePlayScores);
+    for (int i = 0; i < 9; ++i)
+        (mPredictions.mPositions + mPredictions.mUnk3DC[i].mSlot)->mUnk34 = i;
+}
+
+// Works out where a fielder can meet the ball while it is low enough to catch, and whether
 // that is in the air. When it is not, it also works out whether being a second quicker would do.
 // Last it says whether they are late by less than a second.
-void FieldingPredictor::FindMeetingPoint(cBallActor* ball, cPlayer* fielder, const float* delay,
-                                         BallMeetingPoint* meeting)
+void FieldingPredictor::FindMeetingPoint(cBallActor* ball, cPlayer* fielder,
+                                         const CatchWindows* windows, BallMeetingPoint* meeting)
 {
     meeting->mInAir = 0;
-    fn_8020D5D4(this, ball, fielder, delay, meeting);
+    FindEarliestMeeting(ball, fielder, windows, meeting);
     if (meeting->mFound) {
         meeting->mInAir = HasTimeBeforeBallEvent(meeting->mTime);
         if (!meeting->mInAir) {
@@ -1038,7 +1441,7 @@ int FieldingPredictor::GetHitDepth(int given, const COORD3* point)
                 depth = 1;
         }
     } else {
-        float distance = GroundLengthSquared(mPredictions.mUnk568);
+        float distance = GroundLengthSquared(mPredictions.mStopPoint);
         if (distance < FEET_SQUARED(tuning->GetInfieldFeet()))
             depth = 2;
         else if (distance < FEET_SQUARED(tuning->GetShallowFeet()))
@@ -1210,6 +1613,208 @@ COORD3 FielderSlotRules::FindNearestPointOnPath(cPlayer* player, COORD3 from, CO
             nearest = Add(from, Scale(way, share));
     }
     return nearest;
+}
+
+// Finds the stretches of time in which the ball is less than ten feet up, from now until it stops
+// or goes over a wall. Where it hits something in the ballpark they end for good, or else the
+// stretch is split there.
+void FielderSlotRules::FindCatchWindows(cBallActor* ball, cTPScene* scene, CatchWindows* windows)
+{
+    float now = ball->mFlightTime;
+    const float step = 0.000001f;
+    int count = 0;
+    bool low = false;
+    float length = ball->GetRemainingTime();
+    float stopTime = ball->FindNextEventTime(FLIGHT_STOPPED, now);
+    if (stopTime > now && length + now > stopTime)
+        length = stopTime - now;
+    float overTime = ball->FindNextEventTime(FLIGHT_OVER_WALL, now);
+    if (overTime > now && length + now > overTime)
+        length = overTime - now;
+    float start = 0.0f;
+    float end = length;
+    if (windows->mBeforeBallpark) {
+        float hitTime = ball->FindNextEventTime(FLIGHT_BALLPARK, now);
+        if (hitTime > now)
+            end = hitTime - now;
+    }
+    float time = start;
+    while (time < end) {
+        if (time == start)
+            low = ball->GetPositionAfter(start).y < 120.0f;
+        if (low) {
+            windows->mStart[count] = time;
+            float riseTime = ball->FindNextEventTime(FLIGHT_ABOVE_TEN_FEET, time + step + now);
+            if (!windows->mBeforeBallpark) {
+                float limit = end;
+                if (riseTime > time + step + now)
+                    limit = riseTime;
+                float hitTime = ball->FindNextEventTime(FLIGHT_BALLPARK, time + step + now);
+                if (hitTime > time + now && hitTime < limit) {
+                    time = windows->mEnd[count++] = hitTime - now;
+                    if (count >= CatchWindows::MAX_WINDOWS)
+                        break;
+                    windows->mStart[count] = time;
+                }
+            }
+            if (riseTime > time + step + now && time < end) {
+                time = windows->mEnd[count++] = riseTime - now;
+                if (count >= CatchWindows::MAX_WINDOWS)
+                    break;
+                low = false;
+            } else {
+                time = windows->mEnd[count++] = end;
+                break;
+            }
+        } else {
+            float fallTime = ball->FindNextEventTime(FLIGHT_BELOW_TEN_FEET, time + step + now);
+            if (fallTime > time + step + now && time < end) {
+                time = fallTime - now;
+                low = true;
+            } else {
+                break;
+            }
+        }
+    }
+    windows->mCount = count;
+}
+
+float gSlowBallSpeedSquared = 180.0f * 180.0f; // inches a second, squared: 15 feet a second
+float gSlowBallTime = 1.0f;                    // how many seconds from now its speed is tested
+int gSlowBallTries = 15;                       // one more than the points tried
+float gSlowBallReach = 2.5f;                   // feet the ball may roll while they come
+float gSlowBallStep = 0.1f;                    // seconds between the points tried
+
+// Finds the first place where a fielder can meet the ball while it is low enough to catch. For a
+// ball that will be slow in a second they go straight for it, when it moves less than 2.5 feet
+// while they do. Otherwise each stretch of time is searched, from the time when the ball is
+// nearest to the fielder: when that leaves time to spare the search halves what is left of the
+// stretch, and when it does not it moves by a third of the time that is missing. A fielder who is
+// late by less than 15% of the wait beyond half a second still makes it. When no place is found
+// the meeting is where the ball stops, or where the last stretch ends when they end for good at
+// the ballpark.
+void FielderSlotRules::FindEarliestMeeting(cBallActor* ball, cPlayer* fielder,
+                                           const CatchWindows* windows, BallMeetingPoint* meeting)
+{
+    meeting->mFound = 0;
+    COORD3 slow = ball->GetVelocityAfter(gSlowBallTime);
+    if (DotProduct(slow, slow) < gSlowBallSpeedSquared) {
+        float wait = 0.0f;
+        COORD3 point = gZeroCoord3;
+        for (int i = 1; i < gSlowBallTries; ++i) {
+            COORD3 start = ball->GetPositionAfter(wait);
+            float time = windows->mDelay + fielder->GetFieldingTime(start, &start, 3, 10, 21, 0);
+            COORD3 end = ball->GetPositionAfter(time);
+            point = end;
+            if (point.y <= 144.0f) {
+                float distance = LengthSquared(Subtract(point, start));
+                if (distance < FEET_SQUARED(gSlowBallReach)) {
+                    meeting->mTime = time;
+                    meeting->mPoint = point;
+                    meeting->mFound = 1;
+                    return;
+                }
+            }
+            wait += gSlowBallStep;
+        }
+    }
+    float shortest = 0.05f;
+    float share = 1.0f - 0.85f;
+    float longWait = 0.5f;
+    float close = 3.0f * (1.0f / 60.0f);
+    float nudge = 0.01f;
+    COORD3 here = Flatten(fielder->GetPosition());
+    float nearest = -1.0f;
+    float best = -1.0f;
+    COORD3 point = gZeroCoord3;
+    COORD3 facing = gZeroCoord3;
+    int i = 0;
+    int attempts = 20;
+    meeting->mFound = 0;
+    for (; i < windows->mCount; ++i) {
+        float start = windows->mStart[i];
+        float end = windows->mEnd[i];
+        float fielderTime = -1.0f;
+        float time = -1.0f;
+        float margin = -1.0f;
+        bool early = false;
+        for (int attempt = 1; attempt < attempts; ++attempt) {
+            if (attempt == 1) {
+                nearest = ball->FindNearestTime(here, windows->mStart[i], windows->mEnd[i], 0, 0);
+                time = nearest;
+                if (time > windows->mStart[i]) {
+                    time += nudge;
+                    time = CLAMP(time, windows->mStart[i], windows->mEnd[i]);
+                }
+            }
+            point = ball->GetPositionAfter(time);
+            facing = Scale(ball->GetVelocityAfter(time), -1.0f);
+            float heading = 0.0f;
+            const float slowest = 264.0f;
+            const float* way = 0;
+            if (DotProduct(facing, facing) > slowest * slowest) {
+                heading = GetHeading(facing);
+                way = &heading;
+            }
+            fielderTime = windows->mDelay
+                + fielder->GetFieldingTime(point, &point, windows->mMode, 10, 21, way);
+            margin = time - fielderTime;
+            if (attempt == 1) {
+                meeting->mMargin = margin;
+                early = margin > 0.0f;
+            }
+            if (margin > 0.0f) {
+                meeting->mFound = 1;
+                best = time;
+            }
+            if (margin < 0.0f && time > longWait && -margin / (time - longWait) < share) {
+                meeting->mFound = 1;
+                best = time;
+                break;
+            }
+            if (Abs(margin) < close) {
+                meeting->mFound = 1;
+                best = time;
+                break;
+            }
+            if (early) {
+                if (end - start < shortest)
+                    break;
+                if (margin > 0.0f)
+                    end = time;
+                else
+                    start = time;
+                time = (start + end) * 0.5f;
+            } else {
+                if (time == end)
+                    break;
+                time -= margin * 0.33f;
+                time = CLAMP(time, start, end);
+            }
+        }
+        if (meeting->mFound) {
+            if (best < 0.0f)
+                best = ball->GetRemainingTime();
+            meeting->mTime = best;
+            meeting->mPoint = ball->GetPositionAfter(best);
+            return;
+        }
+    }
+    float last = -1.0f;
+    if (windows->mBeforeBallpark && windows->mCount > 1)
+        last = windows->mEnd[windows->mCount - 1];
+    else
+        last = ball->GetRemainingTime();
+    last -= 0.001f;
+    COORD3 lastPoint = ball->GetPositionAfter(last);
+    meeting->mPoint = lastPoint;
+    float time = windows->mDelay
+        + fielder->GetFieldingTime(meeting->mPoint, &meeting->mPoint, windows->mMode, 10, 21, 0);
+    COORD3 there = ball->GetPositionAfter(time);
+    if (FlatDistanceSquared(there, lastPoint) < 576.0f)
+        meeting->mTime = time;
+    else
+        meeting->mTime = MAX(last, time);
 }
 
 // Whether something that moves in a direction from one point is headed for another: within 75
@@ -1509,6 +2114,238 @@ float cLivePlayAI::RateThrow(cPlayer* fielder, COORD3 target, int animation)
     rating += tuning;
     rating = CLAMP(rating, 0.0f, 1.0f);
     return rating;
+}
+
+// Chooses the side of a base for a throw, and where its receiver stands, to keep clear of a
+// runner. On a steal it is close when the ball beats the runner there or is less than 0.35 seconds
+// behind, for a runner who did not start from a base past it. A receiver who has to slow down to
+// turn to the base stands behind it.
+ThrowSide cLivePlayAI::PlanThrowSide(cPlayer* thrower, cPlayer* player, cBallActor* ball,
+                                     const COORD3& from, int base, const COORD3& position,
+                                     int steal, int dodge)
+{
+    ThrowSide side;
+    bool close = false;
+    COORD3 basePoint = GetBasePosition(base);
+    basePoint.y += player->GetFieldingTuning()->GetThrowTargetHeight();
+    RunnerInWay runner = FindRunnerInWay(base, from, basePoint);
+    if ((steal == 1 || steal == 2) && runner.mRunner
+        && base >= runner.mRunner->Unk8035E318()) {
+        const float margin = 0.35f;
+        float runnerTime =
+            mScene->mUnk700->mRunnerAI->EstimateRunnerTime(runner.mRunner->mSlot, base);
+        float ballTime = EstimateBallTransferTime(ball, thrower, base, basePoint, 1, 0, 0);
+        close = ballTime < runnerTime + margin;
+    }
+    if (runner.mRunner)
+        side = ChooseThrowSide(thrower, player, base, from, basePoint, position, runner, close,
+                               dodge);
+    if (dodge == 1 && player->MustSlowDownFor(basePoint) == 1)
+        side.SetStand(THROW_STAND_BEHIND);
+    return side;
+}
+
+float gRunnerInWayDistanceSquared = 18.0f * 18.0f;      // inches from the throw's line, squared
+float gRunnerAtBaseDistanceSquared = 48.0f * 48.0f;     // farther out, one at the base comes first
+float gRunnerNearThrowDistanceSquared = 180.0f * 180.0f; // farther out, a runner may not count
+float gRunnerInWayTurn = 3.0f;                          // degrees, for a runner on the line
+float gRunnerSideTurn = 30.0f;                          // degrees, for one to a side of it
+
+// Finds the runner who is most in the way of a throw to a base. A runner counts within 15 feet of
+// the throw's line, bound for the base, or live and bound for the one before it. The one nearest
+// to the line is taken. A runner bound for the base also replaces another one who is more than 4
+// feet from the line, and only gives way to one who is bound for it too.
+RunnerInWay cLivePlayAI::FindRunnerInWay(int base, const COORD3& from, const COORD3& basePoint)
+{
+    RunnerInWay best;
+    cRunnerAI* runners = mScene->mUnk700->mRunnerAI;
+    cPlayer* runner = runners->GetLeadingRunnerBySlot();
+    float throwAngle = HeadingTo(basePoint, from) * 57.295773f;
+    for (; runner; runner = runners->GetRunnerBehind(runner, 0)) {
+        int testBase = -1;
+        HasBaseForRunnerTest(1, runner, &testBase);
+        int runnerBase = runner->Unk80255028();
+        COORD3 position = Flatten(runner->GetPosition());
+        COORD3 way = testBase == base && base != BASE_HOME ? GetBasePosition(base + 1) : position;
+        float angle = HeadingTo(basePoint, way) * 57.295773f;
+        float turn = WrapDegrees(throwAngle - angle);
+        COORD3 nearest = NearestPointOnSegment(from, basePoint, position, 0.0f, 1.0f, 0);
+        float distance = FlatLengthSquared(Subtract(nearest, position));
+        bool counts = false;
+        if (distance < gRunnerNearThrowDistanceSquared || runnerBase == base)
+            counts = true;
+        else if (runner->IsLiveRunner() == 1 && runnerBase == base - 1)
+            counts = true;
+        if (counts == true) {
+            bool better = false;
+            if (!best.mRunner
+                || (runnerBase == base
+                    && ((best.mBase != runnerBase && best.mDistance > gRunnerAtBaseDistanceSquared)
+                        || distance < best.mDistance))
+                || (best.mBase != base && distance < best.mDistance))
+                better = true;
+            if (better == true) {
+                best.mRunner = runner;
+                best.mTestBase = testBase;
+                best.mBase = runnerBase;
+                best.mDistance = distance;
+                best.mTurn = turn;
+            }
+        }
+    }
+    return best;
+}
+
+// Chooses the side of a throw by the runner. When the receiver runs along with the runner, a throw
+// within 30 degrees of the runner's way goes to the runner's side of its line, and a wider one to
+// the other side and is caught behind the base. Else, with a runner right on the line, it goes to
+// the side the receiver comes from, or to the left for a left-handed thrower when that is not
+// known. With a runner within 30 degrees it goes to the side away from them. The receiver of a
+// close throw stands close to the base.
+ThrowSide cLivePlayAI::ChooseThrowSide(cPlayer* thrower, cPlayer* player, int base,
+                                       const COORD3& from, const COORD3& basePoint,
+                                       const COORD3& position, const RunnerInWay& runner,
+                                       int close, int dodge)
+{
+    ThrowSide side;
+    if (dodge == 1 && IsBesideRunner(player, base, from, basePoint, runner) == 1) {
+        if (Abs(runner.mTurn) < gRunnerSideTurn) {
+            side.SetSides(runner.mTurn > 0.0f ? THROW_SIDE_RIGHT : THROW_SIDE_LEFT);
+        } else {
+            side.SetSides(runner.mTurn > 0.0f ? THROW_SIDE_LEFT : THROW_SIDE_RIGHT);
+            side.SetStand(THROW_STAND_BEHIND);
+        }
+    } else {
+        if (runner.mDistance < gRunnerInWayDistanceSquared
+            && Abs(runner.mTurn) < gRunnerInWayTurn) {
+            if (position == gNoCoords) {
+                side.SetSides(thrower->SceneSlot4() == 1 ? THROW_SIDE_LEFT : THROW_SIDE_RIGHT);
+            } else {
+                COORD3 throwWay = GetGroundPoint(Subtract(from, basePoint));
+                float throwAngle = GetHeading(throwWay) * 57.295773f;
+                COORD3 way = GetGroundPoint(Subtract(position, basePoint));
+                float angle = GetHeading(way) * 57.295773f;
+                float turn = WrapDegrees(angle - throwAngle);
+                side.SetSides(turn > 0.0f ? THROW_SIDE_LEFT : THROW_SIDE_RIGHT);
+            }
+        } else if (Abs(runner.mTurn) < gRunnerSideTurn) {
+            side.SetSides(runner.mTurn > 0.0f ? THROW_SIDE_LEFT : THROW_SIDE_RIGHT);
+        }
+        if (close == 1)
+            side.SetStand(THROW_STAND_CLOSE);
+    }
+    return side;
+}
+
+// Whether a fielder and the runner reach a base side by side: both more than 6 feet from it, on
+// the same side of the throw, the fielder at least as far round from its line as the runner less
+// 5 degrees, and less than a quarter of a second apart. Never for a runner whose test gives them
+// the base, nor in a live play that started the third way.
+int cLivePlayAI::IsBesideRunner(cPlayer* player, int base, const COORD3& from,
+                                const COORD3& basePoint, const RunnerInWay& runner)
+{
+    if (mSituation.mUnk4 == 3)
+        return 0;
+    int beside = 0;
+    if (runner.mTestBase != base) {
+        COORD3 playerWay = Subtract(Flatten(player->GetPosition()), basePoint);
+        COORD3 runnerWay = Subtract(Flatten(runner.mRunner->GetPosition()), basePoint);
+        if (GroundLengthSquared(playerWay) > 72.0f * 72.0f
+            && GroundLengthSquared(runnerWay) > 72.0f * 72.0f) {
+            COORD3 throwWay = GetGroundPoint(Subtract(from, basePoint));
+            float throwAngle = GetHeading(throwWay) * 57.295773f;
+            float playerAngle = GetHeading(playerWay) * 57.295773f;
+            float playerTurn = WrapDegrees(playerAngle - throwAngle);
+            float runnerAngle = GetHeading(runnerWay) * 57.295773f;
+            float runnerTurn = WrapDegrees(runnerAngle - throwAngle);
+            bool same = false;
+            if (runnerTurn < 0.0f && playerTurn < 0.0f && playerTurn < runnerTurn + 5.0f)
+                same = true;
+            if (runnerTurn > 0.0f && playerTurn > 0.0f && playerTurn > runnerTurn - 5.0f)
+                same = true;
+            if (same == true) {
+                const float near = 0.25f;
+                float playerTime = player->GetRunTime(basePoint, 3, 6);
+                float runnerTime = runner.mRunner->GetRunTime(GetBasePosition(base), 3, 6);
+                if (Abs(playerTime - runnerTime) < near)
+                    beside = 1;
+            }
+        }
+    }
+    return beside;
+}
+
+// Works out where a fielder catches a throw to a base, clear of a runner: 30 inches from the base
+// toward the ball, 12 inches for a close throw, or 54 inches behind it. The side of the throw
+// turns that way to the left or right. For plays 2 and 3 the fielder stays on the base.
+CoverageJobSpot cLivePlayAI::GetThrowSpot(cBallActor* ball, cPlayer* thrower, cPlayer* player,
+                                          int base, int play, const COORD3& position, int kind,
+                                          int dodge)
+{
+    COORD3 basePoint = GetBasePosition(base);
+    CoverageJobSpot result;
+    float time = 0.0f;
+    COORD3 from = fn_801F2A44(this, ball, player, base, &time);
+    COORD3 way = Subtract(from, basePoint);
+    COORD3 spot = basePoint;
+    bool steal = kind == 5 || kind == 6 || kind == 10;
+    result.mSide = PlanThrowSide(thrower, player, ball, from, base, position, steal, dodge);
+    COORD3 up = gUnitY;
+    COORD3 toward = Normalize(GetGroundPoint(way));
+    COORD3 across = Normalize(CrossProduct(up, toward));
+    if (play == 2 || play == 3) {
+        COORD3 offset = gZeroCoord3;
+        switch (result.mSide.mStandSide) {
+        case THROW_SIDE_LEFT:
+            offset = across;
+            break;
+        case THROW_SIDE_RIGHT:
+            offset = Negate(across);
+            break;
+        }
+    } else {
+        float front = 30.0f;
+        float close = 12.0f;
+        float behind = 54.0f;
+        COORD3 offset = gZeroCoord3;
+        switch (result.mSide.mStand) {
+        case THROW_STAND_FRONT:
+        case THROW_STAND_CLOSE:
+            switch (result.mSide.mStandSide) {
+            case THROW_SIDE_NONE:
+                offset = toward;
+                break;
+            case THROW_SIDE_LEFT:
+                offset = Normalize(Add(toward, Scale(across, 3.0f)));
+                break;
+            case THROW_SIDE_RIGHT:
+                offset = Normalize(Subtract(toward, Scale(across, 3.0f)));
+                break;
+            }
+            if (result.mSide.mStand == THROW_STAND_FRONT)
+                AddTo(spot, Scale(offset, front));
+            else
+                AddTo(spot, Scale(offset, close));
+            break;
+        case THROW_STAND_BEHIND:
+            switch (result.mSide.mStandSide) {
+            case THROW_SIDE_NONE:
+                offset = Negate(toward);
+                break;
+            case THROW_SIDE_LEFT:
+                offset = Normalize(Add(Scale(toward, -2.0f), across));
+                break;
+            case THROW_SIDE_RIGHT:
+                offset = Normalize(Add(Scale(toward, -2.0f), Negate(across)));
+                break;
+            }
+            AddTo(spot, Scale(offset, behind));
+            break;
+        }
+    }
+    result.mPoint = spot;
+    result.mFrom = way;
+    return result;
 }
 
 // Works out a fielder's catch of a throw before it is made: how many seconds it takes, and where

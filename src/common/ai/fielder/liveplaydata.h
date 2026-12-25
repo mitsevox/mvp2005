@@ -17,22 +17,22 @@ struct FielderPositionRecord {
     FielderPositionRecord() { Reset(); }
     void Reset();
 
-    int mUnk0;                    // 0x00 cleared when starting a prediction
-    int mUnk4;                    // 0x04 cleared when starting a prediction
-    COORD3 mUnk8;                 // 0x08 starts at the field origin
-    float mUnk14;                 // 0x14 -1 when unset
-    float mUnk18;                 // 0x18 -1 when unset
-    int mUnk1C;                   // 0x1C -1 when unset
-    COORD3 mPosition;             // 0x20 in inches on the field
-    float mArrivalTime;           // 0x2C -1 until a prediction gives an arrival time
-    float mUnk30;                 // 0x30 -1 when unset
-    int mUnk34;                   // 0x34 -1 when unset
+    int mUnk0;                    // 0x00 1 if they can catch the ball in the air
+    int mUnk4;                    // 0x04 1 if a wall or something in the ballpark cuts that short
+    COORD3 mUnk8;                 // 0x08 where they catch it
+    float mUnk14;                 // 0x14 scene time when they get there, or -1
+    float mUnk18;                 // 0x18 and when the ball does, or -1
+    int mUnk1C;                   // 0x1C their place in the order of getting there, from 0, or -1
+    COORD3 mPosition;             // 0x20 where the ball passes nearest to them, in inches
+    float mArrivalTime;           // 0x2C scene time when it is there, or -1
+    float mUnk30;                 // 0x30 how near that is, or -1
+    int mUnk34;                   // 0x34 their place in the order of nearness, from 0, or -1
     COORD3 mUnk38;                // 0x38 starts at the field origin
     float mUnk44;                 // 0x44 -1 when unset
     int mUnk48;                   // 0x48 -1 when unset
     int mUnk4C;                   // 0x4C cleared when starting a prediction
-    float mUnk50;                 // 0x50 cleared when starting a prediction
-    float mUnk54;                 // 0x54 cleared when starting a prediction
+    float mUnk50;                 // 0x50 seconds of extra delay, 0.05 to 0.15
+    float mUnk54;                 // 0x54 seconds they take to react to the ball
     int mUnk58;                   // 0x58 starts in state 3
 };
 
@@ -305,36 +305,36 @@ struct LivePlayPredictions {
     int mUnk0;                     // 0x000 cleared on reset
     int mUnk4;                     // 0x004 set once a fielder's position says so
     int mUnk8;                     // 0x008 cleared on reset
-    float mUnkC;                   // 0x00C -1 on reset
+    float mTime;                   // 0x00C scene time they were made at, or -1
     FielderPositionRecord mPositions[9];    // 0x010 indexed by defensive slot
     FielderAssignmentState mAssignments[9]; // 0x34C indexed by defensive slot
     LivePlayRank mUnk3DC[9];       // 0x3DC
     LivePlayRank mUnk448[9];       // 0x448 fielders sorted by time and distance
     LivePlayRank mUnk4B4[9];       // 0x4B4
-    COORD3 mUnk520;                // 0x520
-    COORD3 mUnk52C;                // 0x52C
+    COORD3 mHighCatchPoint;        // 0x520 where the ball first comes down to ten feet
+    COORD3 mLowCatchPoint;         // 0x52C and to six feet, or where its path ends
     COORD3 mTenFeetPoint;          // 0x538 where a batted ball comes down through ten feet
     COORD3 mFiveFeetPoint;         // 0x544 and through five feet
-    COORD3 mUnk550;                // 0x550
-    COORD3 mUnk55C;                // 0x55C
-    COORD3 mUnk568;                // 0x568
-    char mPad574[0xC];             // 0x574 role unknown
-    COORD3 mUnk580;                // 0x580
+    COORD3 mVelocity;              // 0x550 the ball's, when they were made
+    COORD3 mDirection;             // 0x55C of mVelocity, kept when the ball hardly moves
+    COORD3 mStopPoint;             // 0x568 where the ball stops
+    COORD3 mGroundPoint;           // 0x574 where it comes down, or else mStopPoint
+    COORD3 mBallEventPoint;        // 0x580 where it hits something in the ballpark
     COORD3 mUnk58C;                // 0x58C
     COORD3 mOverWallPoint;         // 0x598 where the ball goes over the wall
-    COORD3 mUnk5A4;                // 0x5A4
-    float mUnk5B0;                 // 0x5B0 -1 on reset
-    float mUnk5B4;                 // 0x5B4 0 on reset
-    float mUnk5B8;                 // 0x5B8 -1 on reset
-    float mUnk5BC;                 // 0x5BC -1 on reset
+    COORD3 mWallPlayPoint;         // 0x5A4 where a fielder goes to take it at the wall
+    float mFlightTime;             // 0x5B0 the ball's own time then, or -1
+    float mSpeed;                  // 0x5B4 of mVelocity, in inches a second
+    float mHighCatchTime;          // 0x5B8 when the ball is at mHighCatchPoint, or -1
+    float mLowCatchTime;           // 0x5BC when it is at mLowCatchPoint, or -1
     float mTenFeetTime;            // 0x5C0 when the ball is at mTenFeetPoint, or -1
     float mFiveFeetTime;           // 0x5C4 when the ball is at mFiveFeetPoint, or -1
-    float mUnk5C8;                 // 0x5C8 -1 on reset
+    float mStopTime;               // 0x5C8 scene time when it stops, or -1
     float mGroundTime;             // 0x5CC scene time when the ball comes down, or -1
     float mBallEventTime;          // 0x5D0 scene time for a predicted ball event, or -1
     float mOverWallTime;           // 0x5D4 scene time when it goes over the wall, or -1
-    float mUnk5D8;                 // 0x5D8 -1 on reset
-    float mUnk5DC;                 // 0x5DC -1 on reset
+    float mWallPlayTime;           // 0x5D8 when the ball gets there, or -1
+    float mPeakHeight;             // 0x5DC of a batted ball in inches, else -12
     LivePlayAction mAction;        // 0x5E0
     int mStealTargets[4];          // 0x5EC set for each base a runner is stealing
 };

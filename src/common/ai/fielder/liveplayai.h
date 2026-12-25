@@ -123,7 +123,11 @@ public:
     int FindUnassistedForce();
     int FindLastEligibleRunnerSlot();
     int ChooseMode4Action();
-    void FindMeetingPoint(cBallActor* ball, cPlayer* fielder, const float* delay,
+    void PredictBall();
+    void RollReactionDelays();
+    void PredictCatches();
+    void RankByNearestPoint();
+    void FindMeetingPoint(cBallActor* ball, cPlayer* fielder, const CatchWindows* windows,
                           BallMeetingPoint* meeting);
     void UpdateEstimates(int option);
     bool ChoosePlay(cFielderCommandSet* commands);
@@ -163,14 +167,53 @@ struct PickupPlan {
     int mUnk14;                  // 0x14 passed on as the task's mUnk8
 };
 
-// Where a fielder goes for a job at a base. The name is ours. In progress: the last three members'
-// roles are unknown.
+// The runner who is most in the way of a throw to a base. The name is ours.
+struct RunnerInWay {
+    RunnerInWay() : mRunner(0), mTestBase(-1), mBase(-1), mDistance(0.0f), mTurn(0.0f) {}
+
+    cPlayer* mRunner;            // 0x00 0 when there is none
+    int mTestBase;               // 0x04 the base HasBaseForRunnerTest gives for them, or -1
+    int mBase;                   // 0x08 the base Unk80255028 gives for them
+    float mDistance;             // 0x0C from the line of the throw, squared, in inches
+    float mTurn;                 // 0x10 how many degrees the throw's way is turned from theirs
+};
+
+// A side of the line of a throw, as its receiver sees it who looks at the thrower.
+enum eThrowSide {
+    THROW_SIDE_NONE = 0,
+    THROW_SIDE_LEFT = 1,
+    THROW_SIDE_RIGHT = 2
+};
+
+// How far from the base a fielder stands to catch a throw.
+enum eThrowStand {
+    THROW_STAND_FRONT = 0,       // 30 inches toward the ball
+    THROW_STAND_CLOSE = 1,       // 12 inches toward the ball
+    THROW_STAND_BEHIND = 2       // 54 inches away from the ball
+};
+
+// On which side of a base a throw goes, and where its receiver stands. The name is ours.
+struct ThrowSide {
+    ThrowSide() : mSide(0), mStandSide(0), mStand(0) {}
+    void SetSides(int side)
+    {
+        mStandSide = side;
+        mSide = side;
+    }
+    void SetStand(int stand) { mStand = stand; }
+
+    int mSide;                   // 0x00 an eThrowSide, the throw's
+    int mStandSide;              // 0x04 an eThrowSide, the receiver's
+    int mStand;                  // 0x08 an eThrowStand
+};
+
+// Where a fielder goes for a job at a base. The name is ours.
 struct CoverageJobSpot {
+    CoverageJobSpot() : mPoint(gZeroCoord3), mFrom(gZeroCoord3) {}
+
     COORD3 mPoint;               // 0x00 in inches on the field
     COORD3 mFrom;                // 0x0C from the base to where the ball is
-    int mUnk18;                  // 0x18 role unknown
-    int mUnk1C;                  // 0x1C role unknown
-    int mUnk20;                  // 0x20 role unknown
+    ThrowSide mSide;             // 0x18
 };
 
 // How long the fielders have had the play, and when the user may switch fielders. The name is ours.
@@ -379,6 +422,8 @@ public:
                      int miss, COORD3 point, COORD3 facing, float* time, COORD3* glove, int quick,
                      int unused);
     int ChooseThrowAnimation(cPlayer* player, COORD3 target, int base, int hurry, int kind);
+    void PlanBaseCover(int slot, FielderTask* task);
+    void PredictBallControl(COORD3* point, float* time, int onTheWay);
     int ChooseCatchPlay(cPlayer* catcher, int base, cPlayer* runner, int animation,
                         float runnerTime, float ballTime);
     COORD3 GetThrowTarget(cPlayer* fielder, cPlayer* receiver, int base, int play, int* sides,
@@ -436,6 +481,17 @@ public:
     void Unk801F683C(cPlayer* player);
     void Unk801F67E0();
     COORD3 GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job, int team, int context);
+    ThrowSide PlanThrowSide(cPlayer* thrower, cPlayer* player, cBallActor* ball,
+                            const COORD3& from, int base, const COORD3& position, int steal,
+                            int dodge);
+    RunnerInWay FindRunnerInWay(int base, const COORD3& from, const COORD3& basePoint);
+    ThrowSide ChooseThrowSide(cPlayer* thrower, cPlayer* player, int base, const COORD3& from,
+                              const COORD3& basePoint, const COORD3& position,
+                              const RunnerInWay& runner, int close, int dodge);
+    int IsBesideRunner(cPlayer* player, int base, const COORD3& from, const COORD3& basePoint,
+                       const RunnerInWay& runner);
+    CoverageJobSpot GetThrowSpot(cBallActor* ball, cPlayer* thrower, cPlayer* player, int base,
+                                 int play, const COORD3& position, int kind, int dodge);
     bool GetTimedFieldingPoint(COORD3* point, float* secondsRemaining);
     bool IsBallControlImminent();
     void QueueFacingTaskIfReady(float time, int mode, const COORD3* point, int first,
@@ -652,6 +708,7 @@ protected:
     void UpdateTask41(int slot, FielderTaskRecord* record);
     void FindOutfielderJob(int slot, FielderTaskRecord* record);
     void FindCatcherJob(int slot, FielderTaskRecord* record);
+    void FindInfielderJob(int slot, FielderTaskRecord* record);
     void StartThrowMeter(cPlayer* fielder, int animation, COORD3 target);
     void QueueThrow(int receiver, int base, int hurry, int kind);
     void QueueThrowToPoint(COORD3 target, int base, int hurry, int kind);
